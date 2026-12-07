@@ -14,7 +14,13 @@ PunchPress desktop wraps the same editor in an Electron shell.
 
 - Desktop features extend the web editor; they do not redefine editor behavior.
 - Native document commands act on the active workspace tab.
-- Desktop open-file events open or focus file-backed tabs.
+- Desktop open-file events open or focus file-backed tabs. PunchPress also
+  appears under Open With for PNG and JPG (without becoming their default
+  app); those open as new image documents.
+- `punchpress://open?url=<image url>[&name=<file name>]` downloads an HTTPS
+  PNG or JPG and opens it as a new image document, so a web page (such as
+  Atlas's Export menu) can hand artwork to the app. Plain HTTP is accepted
+  only from localhost. Failures show a native error dialog.
 - Local file and local font capabilities are platform boundaries around the
   same editor and document model.
 

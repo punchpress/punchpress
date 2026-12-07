@@ -5,6 +5,10 @@ import { EditorContext } from "@/editor-react/editor-context";
 import { useEditorClipboardEvents } from "@/editor-react/use-editor-clipboard-events";
 import { exposesEditorAutomationHandle } from "@/platform/editor-automation-handle";
 import { getDocumentBaseName } from "@/platform/web-document-files";
+import {
+  createImageDocumentEditor,
+  type OpenedImage,
+} from "./create-image-document-editor";
 import { createScratchpadAutosave } from "./scratchpad-autosave";
 import {
   loadScratchpadDocument,
@@ -216,6 +220,17 @@ export const WorkspaceProvider = ({ children }) => {
     [focusTab, updateTabs]
   );
 
+  const openImageTab = useCallback(
+    async (openedImage: OpenedImage) => {
+      const { baseName, editor } = await createImageDocumentEditor(openedImage);
+      const nextTab = createFileTab({ baseName, editor });
+
+      updateTabs((currentTabs) => [...currentTabs, nextTab]);
+      await focusTab(nextTab.id);
+    },
+    [focusTab, updateTabs]
+  );
+
   const createNewFileTab = useCallback(
     (request = {}) => {
       const editor = createConfiguredEditor();
@@ -339,6 +354,7 @@ export const WorkspaceProvider = ({ children }) => {
       createNewFileTab,
       focusTab,
       openDocumentTab,
+      openImageTab,
       tabs: tabSummaries,
       updateActiveFileIdentity,
       updateTabFileIdentity,
@@ -351,6 +367,7 @@ export const WorkspaceProvider = ({ children }) => {
       createNewFileTab,
       focusTab,
       openDocumentTab,
+      openImageTab,
       tabSummaries,
       updateActiveFileIdentity,
       updateTabFileIdentity,

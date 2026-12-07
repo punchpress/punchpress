@@ -78,7 +78,7 @@ describe("getDocumentBaseName", () => {
   });
 });
 
-describe("openPunchDocumentFile", () => {
+describe("openDocumentFile", () => {
   test("opens punch documents through the browser open dialog", async () => {
     Object.defineProperty(globalThis, "window", {
       configurable: true,
@@ -94,14 +94,18 @@ describe("openPunchDocumentFile", () => {
       name: "design.punch",
     });
 
-    const { openPunchDocumentFile } = await importWebDocumentFiles();
-    const result = await openPunchDocumentFile();
+    const { openDocumentFile } = await importWebDocumentFiles();
+    const result = await openDocumentFile();
 
     expect(fileOpenMock).toHaveBeenCalledWith({
-      description: "PunchPress document",
+      description: "PunchPress documents and images",
       excludeAcceptAllOption: true,
-      extensions: [".punch"],
-      mimeTypes: ["application/vnd.punchpress.document"],
+      extensions: [".punch", ".png", ".jpg", ".jpeg"],
+      mimeTypes: [
+        "application/vnd.punchpress.document",
+        "image/png",
+        "image/jpeg",
+      ],
     });
     expect(result).toEqual({
       contents: '{"version":"1.8","nodes":[]}',
@@ -110,6 +114,25 @@ describe("openPunchDocumentFile", () => {
         name: "design.punch",
       },
       fileName: "design.punch",
+    });
+  });
+});
+
+describe("openDocumentFile with images", () => {
+  test("returns picked PNGs as images to open as new documents", async () => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {},
+    });
+    const picked = { name: "proud-aunt.png", type: "image/png" };
+    fileOpenMock.mockResolvedValueOnce(picked);
+
+    const { openDocumentFile } = await importWebDocumentFiles();
+
+    expect(await openDocumentFile()).toEqual({
+      contents: picked,
+      fileName: "proud-aunt.png",
+      kind: "image",
     });
   });
 });

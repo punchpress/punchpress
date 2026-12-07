@@ -100,7 +100,9 @@ class FakeBrowserWindow {
 const appQuitMock = mock(() => undefined);
 const appSetNameMock = mock((_name: string) => undefined);
 const appSetPathMock = mock((_name: string, _value: string) => undefined);
-const buildFromTemplateMock = mock((template: TestMenuItem[]) => ({ template }));
+const buildFromTemplateMock = mock((template: TestMenuItem[]) => ({
+  template,
+}));
 const configurePrivilegedStaticAppSchemeMock = mock(() => undefined);
 const fromPartitionMock = mock((_partition: string) => ({ id: "shared" }));
 const getAppPathMock = mock(() => "/Applications/PunchPress.app");
@@ -144,7 +146,9 @@ const registerDocumentFileHandlersMock = mock(
 const registerLocalFontHandlersMock = mock(() => undefined);
 const requestSingleInstanceLockMock = mock(() => requestSingleInstanceLock);
 const serveStaticAtMock = mock(async (_path: string) => undefined);
-const setStaticAppRouteHandlerMock = mock((_routeHandler: unknown) => undefined);
+const setStaticAppRouteHandlerMock = mock(
+  (_routeHandler: unknown) => undefined
+);
 const setApplicationMenuMock = mock((_menu: unknown) => undefined);
 const shellOpenExternalMock = mock((_url: string) => undefined);
 const getAutoUpdaterStatusMock = mock(() => ({ phase: "idle" }));
@@ -164,6 +168,7 @@ const requestQuitAndInstallUpdateMock = mock(() => {
 const requestCheckForUpdatesMock = mock(async () => undefined);
 const startAutoUpdaterMock = mock(() => undefined);
 const whenReadyMock = mock(() => whenReadyPromise);
+const setAsDefaultProtocolClientMock = mock(() => true);
 
 mock.module("electron", () => ({
   app: {
@@ -175,11 +180,15 @@ mock.module("electron", () => ({
     },
     quit: appQuitMock,
     requestSingleInstanceLock: requestSingleInstanceLockMock,
+    setAsDefaultProtocolClient: setAsDefaultProtocolClientMock,
     setName: appSetNameMock,
     setPath: appSetPathMock,
     whenReady: whenReadyMock,
   },
   BrowserWindow: FakeBrowserWindow,
+  dialog: {
+    showErrorBox: mock(() => undefined),
+  },
   ipcMain: {
     handle: ipcHandleMock,
     on: ipcOnMock,
@@ -327,6 +336,16 @@ describe("desktop index bootstrap", () => {
     ipcHandlers.get(RENDERER_READY_CHANNEL)?.({
       sender: mainWindow.webContents,
     });
+  });
+
+  test("registers punchpress:// links and listens for them", async () => {
+    await importDesktopIndex();
+
+    expect(setAsDefaultProtocolClientMock).toHaveBeenCalled();
+    expect(setAsDefaultProtocolClientMock.mock.calls.at(-1)?.[0]).toBe(
+      "punchpress"
+    );
+    expect(appHandlers.has("open-url")).toBe(true);
   });
 
   test("rebuilds the menu and notifies the renderer when recent documents change", async () => {

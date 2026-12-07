@@ -13,7 +13,9 @@ The desktop shell wraps the web editor with native macOS capabilities.
 
 - main window controller creates and manages the renderer window
 - preload exposes typed `window.electron` APIs
-- document file handlers open/save `.punch`, SVG, PNG, and recent documents
+- document file handlers open/save `.punch`, SVG, PNG, and recent documents;
+  `openable-files.ts` classifies opened paths and `open-links.ts` parses and
+  downloads `punchpress://open` links
 - native menu sends document and editor commands
 - local font handlers list fonts and read font bytes
 - updater reports status and restarts into downloaded updates

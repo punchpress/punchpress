@@ -8,7 +8,7 @@ import { importSvgToNodes } from "@/platform/svg-import-document";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
-  openPunchDocumentFile,
+  openDocumentFile,
   openRecentPunchDocumentFile,
   openSvgImportFile,
   type PunchRecentDocument,
@@ -143,6 +143,11 @@ export const useDocumentCommands = () => {
       return;
     }
 
+    if (openedDocument.kind === "image") {
+      await workspace.openImageTab(openedDocument);
+      return;
+    }
+
     try {
       const resolution = await workspace.openDocumentTab(openedDocument);
       showMissingFontWarning(resolution);
@@ -201,7 +206,7 @@ export const useDocumentCommands = () => {
   });
 
   const handleOpenDocument = useEffectEvent(async () => {
-    const openedDocument = await openPunchDocumentFile();
+    const openedDocument = await openDocumentFile();
     await finishOpenedDocument(openedDocument);
   });
 

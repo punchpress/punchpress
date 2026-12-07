@@ -15,6 +15,11 @@ PunchPress documents store editable design recipes.
 - File-backed tabs can be opened, saved, saved as, and closed.
 - Save and export act on the active tab.
 - Opening a file creates or focuses a file-backed tab.
+- Opening a PNG or JPG creates a new untitled tab: one transparent artboard
+  sized to the image, with the image inside it and no undo history. Like any
+  untitled tab it shows as unsaved until saved. Saving writes a new `.punch`;
+  the source image is never overwritten and images do not appear in recent
+  documents.
 - Dirty state belongs to file-backed tabs.
 - Scratchpad content is not a file-backed document unless the user copies,
   exports, or saves content through normal product flows.

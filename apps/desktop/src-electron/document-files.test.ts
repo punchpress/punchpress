@@ -125,8 +125,8 @@ describe("registerDocumentFileHandlers", () => {
       expect.objectContaining({
         filters: [
           {
-            extensions: ["punch"],
-            name: "PunchPress documents",
+            extensions: ["punch", "png", "jpg", "jpeg"],
+            name: "PunchPress documents and images",
           },
         ],
         properties: ["openFile"],
@@ -144,6 +144,36 @@ describe("registerDocumentFileHandlers", () => {
       fileHandle: "/tmp/from-dialog.punch",
       fileName: "from-dialog.punch",
     });
+  });
+
+  test("opens a PNG from the dialog as an untitled image without updating recents", async () => {
+    tempDir = await createTempDir();
+    const imagePath = path.join(tempDir, "proud-aunt.png");
+    await writeFile(imagePath, new Uint8Array([137, 80, 78, 71]));
+    showOpenDialogMock.mockResolvedValueOnce({
+      canceled: false,
+      filePaths: [imagePath],
+    });
+
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+
+    const opened = await handlers.get("document:open")?.();
+
+    expect(opened).toMatchObject({
+      fileHandle: null,
+      fileName: "proud-aunt.png",
+      kind: "image",
+      mimeType: "image/png",
+    });
+    expect(new Uint8Array(opened.contents)).toEqual(
+      new Uint8Array([137, 80, 78, 71])
+    );
+    expect(readDocumentAtPathMock).not.toHaveBeenCalled();
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
+    expect(recentDocumentsChanged).not.toHaveBeenCalled();
   });
 
   test("opens svg artwork for import without updating recents", async () => {

@@ -17,12 +17,21 @@ files:
   - package.json
   - '!**/*.map'
 
+protocols:
+  - name: PunchPress Link
+    schemes: [punchpress]
 fileAssociations:
   - ext: punch
     icon: punch.icns
     mimeType: application/vnd.punchpress.document
     name: PunchPress Document
     role: Editor
+  # Images open as new documents. `Alternate` lists PunchPress under
+  # Open With without claiming to be the default PNG/JPG app.
+  - ext: [png, jpg, jpeg]
+    name: Image
+    rank: Alternate
+    role: Viewer
 
 mac:
   category: public.app-category.graphics-design

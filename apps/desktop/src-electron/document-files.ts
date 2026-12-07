@@ -2,6 +2,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import {
+  getOpenableFileKind,
+  OPEN_DIALOG_EXTENSIONS,
+  readImageAtPath,
+} from "./openable-files.js";
+import {
   clearRecentDocuments,
   getRecentDocuments,
   openRecentDocument,
@@ -61,8 +66,8 @@ export const registerDocumentFileHandlers = ({
     const result = await dialog.showOpenDialog(getDialogWindow(), {
       filters: [
         {
-          extensions: ["punch"],
-          name: "PunchPress documents",
+          extensions: OPEN_DIALOG_EXTENSIONS,
+          name: "PunchPress documents and images",
         },
       ],
       properties: ["openFile"],
@@ -73,6 +78,10 @@ export const registerDocumentFileHandlers = ({
     }
 
     const filePath = result.filePaths[0];
+
+    if (getOpenableFileKind(filePath) === "image") {
+      return readImageAtPath(filePath);
+    }
     const openedDocument = await readDocumentAtPath(filePath);
 
     await rememberRecentDocument(filePath);

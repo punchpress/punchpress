@@ -8,6 +8,9 @@ export interface DesktopDocumentFileResult {
   contents: ArrayBuffer | string;
   fileHandle: string | null;
   fileName: string;
+  // PNG/JPG opens arrive as `image` and become a new untitled document.
+  kind?: "image";
+  mimeType?: string;
 }
 
 export interface DesktopRecentDocument {

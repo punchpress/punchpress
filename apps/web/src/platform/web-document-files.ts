@@ -58,8 +58,8 @@ const readPunchDocumentContents = async (file: File) => {
 };
 
 const normalizeDesktopPunchDocument = (openedDocument) => {
-  if (!openedDocument) {
-    return null;
+  if (!openedDocument || openedDocument.kind === "image") {
+    return openedDocument;
   }
 
   const contents = openedDocument.contents;
@@ -112,7 +112,20 @@ const isUserAbortError = (error: unknown) => {
     : error instanceof Error && error.name === "AbortError";
 };
 
-export const openPunchDocumentFile = async () => {
+// PNG and JPG open as new documents built around the image.
+const OPENABLE_IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg"];
+const OPENABLE_IMAGE_MIME_TYPES = ["image/png", "image/jpeg"];
+
+const isOpenableImageFile = (file: { name: string; type?: string }) => {
+  const fileName = file.name.toLowerCase();
+
+  return (
+    OPENABLE_IMAGE_MIME_TYPES.includes(file.type ?? "") ||
+    OPENABLE_IMAGE_EXTENSIONS.some((extension) => fileName.endsWith(extension))
+  );
+};
+
+export const openDocumentFile = async () => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
 
   if (desktopDocumentFiles) {
@@ -123,11 +136,15 @@ export const openPunchDocumentFile = async () => {
 
   try {
     const file = await fileOpen({
-      description: "PunchPress document",
+      description: "PunchPress documents and images",
       excludeAcceptAllOption: true,
-      extensions: [PUNCH_DOCUMENT_EXTENSION],
-      mimeTypes: [PUNCH_DOCUMENT_MIME_TYPE],
+      extensions: [PUNCH_DOCUMENT_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
+      mimeTypes: [PUNCH_DOCUMENT_MIME_TYPE, ...OPENABLE_IMAGE_MIME_TYPES],
     });
+
+    if (isOpenableImageFile(file)) {
+      return { contents: file, fileName: file.name, kind: "image" as const };
+    }
 
     const openedDocument = {
       contents: await readPunchDocumentContents(file),

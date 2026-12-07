@@ -1,4 +1,10 @@
 import path from "node:path";
+import { fetchOpenLinkImage, parseOpenLink } from "./open-links.js";
+import {
+  type DesktopOpenedImage,
+  getOpenableFileKind,
+  readImageAtPath,
+} from "./openable-files.js";
 import {
   clearRecentDocuments,
   type DesktopOpenedDocument,
@@ -6,17 +12,19 @@ import {
   openRecentDocument,
 } from "./recent-documents.js";
 
-const SUPPORTED_OPEN_DOCUMENT_EXTENSIONS = new Set([".punch"]);
+type OpenedFile = DesktopOpenedDocument | DesktopOpenedImage;
 
 interface CreateDocumentOpeningControllerOptions {
-  emitOpenedDocument: (openedDocument: DesktopOpenedDocument) => void;
+  emitOpenedDocument: (openedDocument: OpenedFile) => void;
   emitRecentDocumentsChanged: () => void;
   ensureMainWindow: () => void;
   focusMainWindow: () => void;
   initialOpenDocumentPaths?: string[];
+  initialOpenLinks?: string[];
   installApplicationMenu: () => Promise<void>;
   isAppReady: () => boolean;
   isRendererReady: () => boolean;
+  reportOpenError?: (message: string) => void;
 }
 
 const normalizeOpenDocumentPath = (value: unknown) => {
@@ -32,11 +40,7 @@ const normalizeOpenDocumentPath = (value: unknown) => {
 
   const resolvedFilePath = path.resolve(trimmedValue);
 
-  return SUPPORTED_OPEN_DOCUMENT_EXTENSIONS.has(
-    path.extname(resolvedFilePath).toLowerCase()
-  )
-    ? resolvedFilePath
-    : null;
+  return getOpenableFileKind(resolvedFilePath) ? resolvedFilePath : null;
 };
 
 export const extractOpenDocumentPathsFromArgv = (argv: string[]) => {
@@ -54,14 +58,17 @@ export const createDocumentOpeningController = ({
   focusMainWindow,
   installApplicationMenu,
   initialOpenDocumentPaths = [],
+  initialOpenLinks = [],
   isAppReady,
   isRendererReady,
+  reportOpenError = (message) => console.error(message),
 }: CreateDocumentOpeningControllerOptions) => {
   const pendingOpenDocumentPaths = [...initialOpenDocumentPaths];
-  const pendingOpenedDocuments: DesktopOpenedDocument[] = [];
+  const pendingOpenLinks = [...initialOpenLinks];
+  const pendingOpenedDocuments: OpenedFile[] = [];
   let isFlushingPendingOpenDocumentPaths = false;
 
-  const sendOpenedDocument = (openedDocument: DesktopOpenedDocument) => {
+  const sendOpenedDocument = (openedDocument: OpenedFile) => {
     if (!isRendererReady()) {
       pendingOpenedDocuments.push(openedDocument);
       return;
@@ -96,6 +103,11 @@ export const createDocumentOpeningController = ({
   };
 
   const openDocumentFromPath = async (filePath: string) => {
+    if (getOpenableFileKind(filePath) === "image") {
+      sendOpenedDocument(await readImageAtPath(filePath));
+      return;
+    }
+
     const openedDocument = await openDocumentAtPath(filePath);
 
     await refreshRecentDocuments();
@@ -124,11 +136,30 @@ export const createDocumentOpeningController = ({
     await refreshRecentDocuments();
   };
 
+  const openLink = async (link: string) => {
+    const request = parseOpenLink(link);
+
+    if (!request) {
+      reportOpenError("This PunchPress link can't be opened.");
+      return;
+    }
+
+    try {
+      sendOpenedDocument(await fetchOpenLinkImage(request));
+    } catch (error) {
+      reportOpenError(
+        error instanceof Error
+          ? error.message
+          : "The image could not be opened."
+      );
+    }
+  };
+
   const flushPendingOpenDocumentPaths = async () => {
     if (
       !isAppReady() ||
       isFlushingPendingOpenDocumentPaths ||
-      pendingOpenDocumentPaths.length === 0
+      (pendingOpenDocumentPaths.length === 0 && pendingOpenLinks.length === 0)
     ) {
       return;
     }
@@ -136,6 +167,10 @@ export const createDocumentOpeningController = ({
     isFlushingPendingOpenDocumentPaths = true;
 
     try {
+      for (const link of pendingOpenLinks.splice(0)) {
+        await openLink(link);
+      }
+
       while (pendingOpenDocumentPaths.length > 0) {
         const filePath = pendingOpenDocumentPaths.shift();
 
@@ -181,9 +216,24 @@ export const createDocumentOpeningController = ({
     });
   };
 
+  const enqueueOpenLink = (link: string) => {
+    pendingOpenLinks.push(link);
+
+    if (!isAppReady()) {
+      return;
+    }
+
+    ensureMainWindow();
+    focusMainWindow();
+    flushPendingOpenDocumentPaths().catch((error) => {
+      console.error(error);
+    });
+  };
+
   return {
     clearRecentDocumentsFromMenu,
     enqueueOpenDocumentPath,
+    enqueueOpenLink,
     flushPendingOpenDocumentPaths,
     flushPendingOpenedDocuments,
     notifyRecentDocumentsChanged,

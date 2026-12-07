@@ -233,7 +233,9 @@ const CanvasArtboardCheckerboard = () => {
   return (
     <div
       className="canvas-artboard-checkerboard absolute inset-0"
-      style={{ backgroundSize: `${CHECKER_SCREEN_PX / zoom}px` }}
+      style={{
+        backgroundSize: `${CHECKER_SCREEN_PX / zoom}px ${CHECKER_SCREEN_PX / zoom}px`,
+      }}
     />
   );
 };

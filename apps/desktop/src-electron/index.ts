@@ -1,5 +1,5 @@
 import path from "node:path";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import type {
   DesktopAppMenuState,
   DesktopEditorCommand,
@@ -37,6 +37,7 @@ import {
 } from "./helpers/serve-static-app.js";
 import { registerLocalFontHandlers } from "./local-fonts.js";
 import { createMainWindowController } from "./main-window-controller.js";
+import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
 import { isDev } from "./utils/is-dev.js";
 
 app.setName("PunchPress");
@@ -95,9 +96,13 @@ documentOpeningController = createDocumentOpeningController({
     mainWindowController.focusMainWindow();
   },
   initialOpenDocumentPaths: extractOpenDocumentPathsFromArgv(process.argv),
+  initialOpenLinks: extractOpenLinksFromArgv(process.argv),
   installApplicationMenu: syncApplicationMenu,
   isAppReady: () => app.isReady(),
   isRendererReady: () => mainWindowController.isRendererReady(),
+  reportOpenError: (message) => {
+    dialog.showErrorBox("Couldn't open image", message);
+  },
 });
 
 const requestUpdateInstallation = () => {
@@ -213,6 +218,19 @@ const launch = async () => {
   });
 };
 
+// Packaged builds declare the scheme in electron-builder.yml; a dev run
+// registers the Electron binary plus this app's entry so links reach it.
+const registerOpenLinkScheme = () => {
+  if (process.defaultApp && process.argv[1]) {
+    app.setAsDefaultProtocolClient(OPEN_LINK_SCHEME, process.execPath, [
+      path.resolve(process.argv[1]),
+    ]);
+    return;
+  }
+
+  app.setAsDefaultProtocolClient(OPEN_LINK_SCHEME);
+};
+
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
     app.quit();
@@ -220,9 +238,15 @@ app.on("window-all-closed", () => {
 });
 
 if (app.requestSingleInstanceLock()) {
+  registerOpenLinkScheme();
+
   app.on("second-instance", (_event, argv) => {
     for (const filePath of extractOpenDocumentPathsFromArgv(argv)) {
       documentOpeningController.enqueueOpenDocumentPath(filePath);
+    }
+
+    for (const link of extractOpenLinksFromArgv(argv)) {
+      documentOpeningController.enqueueOpenLink(link);
     }
 
     if (!app.isReady()) {
@@ -236,6 +260,12 @@ if (app.requestSingleInstanceLock()) {
   app.on("open-file", (event, filePath) => {
     event.preventDefault();
     documentOpeningController.enqueueOpenDocumentPath(filePath);
+  });
+
+  // macOS delivers punchpress:// links here; other platforms use argv.
+  app.on("open-url", (event, link) => {
+    event.preventDefault();
+    documentOpeningController.enqueueOpenLink(link);
   });
 
   launch().catch((error) => {

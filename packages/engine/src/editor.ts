@@ -305,6 +305,7 @@ import {
 } from "./tools/brush-target";
 import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
+import { openImage as openEditorImage } from "./document/open-image";
 import { HandTool } from "./tools/hand-tool";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
@@ -2477,6 +2478,11 @@ export class Editor {
     this.cancelRasterResize();
     this.rasterAspectRatioLocks.clear();
     return loadEditorDocument(this, contents);
+  }
+
+  /** Fills this (empty) editor with an image wrapped in a matching artboard. */
+  openImage(imageNode, options: { name: string }) {
+    return openEditorImage(this, imageNode, options);
   }
 
   newDocument() {
