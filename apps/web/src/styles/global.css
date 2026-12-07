@@ -491,14 +491,20 @@ textarea,
   cursor: var(--canvas-cursor-default);
 }
 
+/* Placement tools keep their cursor over artboards and existing nodes, whose
+   hit targets otherwise force the default arrow. */
 .canvas-host[data-tool="shape"] .canvas-surface,
-.canvas-host[data-tool="text"] .canvas-surface {
-  cursor: var(--canvas-cursor-add);
+.canvas-host[data-tool="shape"] [data-artboard-body],
+.canvas-host[data-tool="shape"] .canvas-node,
+.canvas-host[data-tool="shape"] .canvas-node * {
+  cursor: var(--canvas-cursor-add) !important;
 }
 
-.canvas-host[data-tool="shape"] .canvas-node,
-.canvas-host[data-tool="text"] .canvas-node {
-  cursor: var(--canvas-cursor-add);
+.canvas-host[data-tool="text"] .canvas-surface,
+.canvas-host[data-tool="text"] [data-artboard-body],
+.canvas-host[data-tool="text"] .canvas-node,
+.canvas-host[data-tool="text"] .canvas-node * {
+  cursor: text !important;
 }
 
 .canvas-host[data-tool="node"] .canvas-surface,
@@ -805,6 +811,17 @@ body[data-color-picker-open="true"] {
   --tab-slot-gap: 4px;
   --tab-add-gap: 6px;
   --tab-add-hover: --alpha(var(--color-black) / 6%);
+}
+
+.canvas-artboard-checkerboard {
+  pointer-events: none;
+  background-color: var(--color-white);
+  background-image: conic-gradient(
+    var(--color-neutral-200) 0 25%,
+    var(--color-white) 0 50%,
+    var(--color-neutral-200) 0 75%,
+    var(--color-white) 0
+  );
 }
 
 @keyframes canvas-caret-blink {

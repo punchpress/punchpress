@@ -17,7 +17,10 @@ Artboards are the production surfaces inside the open PunchPress canvas.
   no fixed document size.
 - Artboards are rectangular, selectable, named, lockable, visible in layers,
   and editable through the properties panel.
-- Artboards may have a background color or transparent background.
+- Artboards may have a background color or transparent background. A
+  transparent artboard shows a constant-size checkerboard on the canvas so
+  light artwork stays visible; the properties panel's Color row has a
+  Transparent toggle.
 - Artboard width and height use explicit document-unit values.
 - Users can rename, move, resize, duplicate, hide, lock, delete, align, and
   distribute artboards through the same editor command model used by other

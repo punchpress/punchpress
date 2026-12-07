@@ -14,6 +14,8 @@ Text editing happens directly on the canvas.
 
 - Entering edit mode keeps the node visibly selected.
 - Edit mode shows a caret and does not pre-highlight text by default.
+- The caret keeps a constant on-screen weight at any zoom and stays visible on
+  both light and dark artwork.
 - Opaque editing backgrounds appear only when the user is selecting text.
 - The editing surface preserves material styling: fill, stroke, spacing, and
   centered stroke behavior.
@@ -33,5 +35,6 @@ Text editing happens directly on the canvas.
 ## Commit And Cancel
 
 - Commit updates the same text node.
-- Cancel restores prior text content.
+- Enter, Escape, and clicking away all commit; Escape does not discard typing.
+- Cancel (the editor command) restores prior text content.
 - Leaving edit mode without content changes is a no-op for history.

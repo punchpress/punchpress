@@ -12,5 +12,6 @@ The Text tool places live text on the canvas.
 - Empty canvas click places a new text node.
 - The new text node enters edit mode immediately.
 - Placement uses ergonomic starter size and default styling.
-- Existing text under the cursor shows text-edit intent.
+- The cursor is an I-beam everywhere a click would place or edit text,
+  including over artboards and existing nodes.
 - Leaving the active text field returns canvas behavior to Pointer interaction.

@@ -21,6 +21,10 @@ Image nodes represent raster artwork in a PunchPress document.
 - Import uses the browser-decoded, orientation-corrected natural pixel size for
   both node geometry and the resident Canvas. A `2000 × 2000` source therefore
   enters the document as a `2000 × 2000` Raster, never as a viewport-sized copy.
+- Dropping, pasting, or importing an image onto an artboard makes it a child of
+  that artboard. An image larger than the artboard scales down to fit and
+  centers in it; a smaller one stays at the drop point, nudged inside the
+  artboard edges. The Raster keeps its natural pixel size either way.
 - The first Raster in an empty document may fit and center by moving the camera.
   Import beside existing content preserves the current camera.
 - Image nodes reference raster assets in the document asset table.

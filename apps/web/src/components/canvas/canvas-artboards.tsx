@@ -1,7 +1,13 @@
-import { hasPointerMovedAtLeast, round } from "@punchpress/engine";
+import {
+  hasPointerMovedAtLeast,
+  isTransparentArtboardBackground,
+  round,
+} from "@punchpress/engine";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+
+const CHECKER_SCREEN_PX = 16;
 
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
@@ -200,17 +206,34 @@ const CanvasArtboardBody = ({ nodeId }) => {
     return null;
   }
 
+  const isTransparent = isTransparentArtboardBackground(artboard.background);
+
   return (
     <div
       className="pointer-events-auto absolute border border-[var(--designer-border)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
       data-artboard-body={nodeId}
       style={{
-        backgroundColor: artboard.background || "transparent",
+        backgroundColor: isTransparent ? "transparent" : artboard.background,
         height: `${artboard.height}px`,
         left: `${artboard.minX}px`,
         top: `${artboard.minY}px`,
         width: `${artboard.width}px`,
       }}
+    >
+      {isTransparent ? <CanvasArtboardCheckerboard /> : null}
+    </div>
+  );
+};
+
+// Transparent artboards show a checkerboard at a constant screen size, so
+// light artwork on a transparent background stays visible at any zoom.
+const CanvasArtboardCheckerboard = () => {
+  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
+
+  return (
+    <div
+      className="canvas-artboard-checkerboard absolute inset-0"
+      style={{ backgroundSize: `${CHECKER_SCREEN_PX / zoom}px` }}
     />
   );
 };

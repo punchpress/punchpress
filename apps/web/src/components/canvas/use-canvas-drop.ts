@@ -112,7 +112,7 @@ export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
 
           // kind === "none": no embedded recipe — fall back to geometry import
           const nodes = await importSvgToNodes(svgText, { targetCenter });
-          editor.insertNodes(nodes);
+          editor.insertNodes(nodes, { at: targetCenter });
           showToast({
             message: `Imported ${file.name}`,
             type: "success",
@@ -124,7 +124,7 @@ export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
         const shouldFocusImportedImage = editor.nodes.every(
           (node) => node.type === "empty"
         );
-        editor.insertNodes(nodes);
+        editor.insertNodes(nodes, { at: targetCenter });
 
         if (shouldFocusImportedImage) {
           editor.scheduleViewportFocus(nodes.map((node) => node.id));

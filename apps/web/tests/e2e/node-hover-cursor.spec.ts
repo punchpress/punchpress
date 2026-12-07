@@ -153,7 +153,7 @@ test("uses contrasting fill and stroke colors for custom cursors", async ({
   expect(rotateSvg).toContain("<feGaussianBlur");
 });
 
-test("uses the add cursor on the canvas surface while placement tools are armed", async ({
+test("placement tools keep their cursor over the canvas and existing nodes", async ({
   page,
 }) => {
   await gotoEditor(page);
@@ -173,17 +173,27 @@ test("uses the add cursor on the canvas surface while placement tools are armed"
     .toBe(addSvg);
 
   await page.keyboard.press("t");
-  await expect
-    .poll(async () => getCursorSvgFromValue(await getSurfaceCursor()))
-    .toBe(addSvg);
+  await expect.poll(getSurfaceCursor).toBe("text");
 
   await loadDocumentFixture(page, "hover-preview.punch");
   const nodeId = "hover-node";
   await waitForNodeReady(page, nodeId);
+  const box = await page.locator(`[data-node-id="${nodeId}"]`).boundingBox();
+  const nodeCenter = {
+    x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  };
+
+  // The cursor under the pointer comes from the node's hit target, not the
+  // node shell, so read it from the element at the node's center.
   await page.keyboard.press("t");
-  await page.locator(`[data-node-id="${nodeId}"]`).hover();
+  await expect.poll(() => getCursorAtPoint(page, nodeCenter)).toBe("text");
+
+  await page.keyboard.press("r");
   await expect
-    .poll(async () => getCursorSvgFromValue(await getNodeCursor(page, nodeId)))
+    .poll(async () =>
+      getCursorSvgFromValue(await getCursorAtPoint(page, nodeCenter))
+    )
     .toBe(addSvg);
 });
 

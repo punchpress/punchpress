@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { clickNodeCenter, doubleClickNodeCenter } from "./helpers/canvas";
-import { gotoEditor, loadDocument, pauseForUi } from "./helpers/editor";
+import {
+  getNodeSnapshot,
+  gotoEditor,
+  loadDocument,
+  pauseForUi,
+} from "./helpers/editor";
 
 const STROKED_TEXT_DOCUMENT = {
   nodes: [
@@ -69,7 +74,7 @@ test("uses a visible caret color in dark mode while editing text", async ({
         backgroundColor: styles.backgroundColor,
         boxShadow: styles.boxShadow,
         mixBlendMode: styles.mixBlendMode,
-        width: styles.width,
+        screenWidth: element.getBoundingClientRect().width,
       };
     });
   const inputCursor = await textInput.evaluate((element) => {
@@ -93,7 +98,7 @@ test("uses a visible caret color in dark mode while editing text", async ({
   expect(customCaretStyles.backgroundColor).toBe("rgb(17, 17, 17)");
   expect(customCaretStyles.boxShadow).not.toBe("none");
   expect(customCaretStyles.mixBlendMode).toBe("normal");
-  expect(customCaretStyles.width).toBe("1px");
+  expect(customCaretStyles.screenWidth).toBeCloseTo(1.5, 1);
   expect(inputCursor).toBe("text");
   expect(editingSelectionStyles).toEqual({
     borderTopWidth: "0px",
@@ -129,14 +134,14 @@ test("uses the same caret blend source in light mode", async ({ page }) => {
         backgroundColor: styles.backgroundColor,
         boxShadow: styles.boxShadow,
         mixBlendMode: styles.mixBlendMode,
-        width: styles.width,
+        screenWidth: element.getBoundingClientRect().width,
       };
     });
 
   expect(customCaretStyles.backgroundColor).toBe("rgb(17, 17, 17)");
   expect(customCaretStyles.boxShadow).not.toBe("none");
   expect(customCaretStyles.mixBlendMode).toBe("normal");
-  expect(customCaretStyles.width).toBe("1px");
+  expect(customCaretStyles.screenWidth).toBeCloseTo(1.5, 1);
 });
 
 test("keeps stroked text paint order consistent between normal render and edit preview", async ({
@@ -232,4 +237,27 @@ test("flipped text edits with artwork, input, and caret in one coordinate system
 
   expect(transforms.node).toContain("scale(-1");
   expect(transforms.editor).toBe(transforms.node);
+});
+
+test("Escape leaves text editing and keeps the typed text", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadDocument(page, JSON.stringify(STROKED_TEXT_DOCUMENT));
+  await pauseForUi(page);
+  await clickNodeCenter(page, "stroked-text-node");
+  await pauseForUi(page);
+  await doubleClickNodeCenter(page, "stroked-text-node");
+  await pauseForUi(page);
+
+  const textInput = page.getByTestId("canvas-text-input");
+  await expect(textInput).toBeVisible();
+  await textInput.press("End");
+  await textInput.pressSequentially("IE");
+  await textInput.press("Escape");
+  await pauseForUi(page);
+
+  await expect(textInput).toHaveCount(0);
+  const node = await getNodeSnapshot(page, "stroked-text-node");
+  expect(node?.text).toBe("TESTIE");
 });

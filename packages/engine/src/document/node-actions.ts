@@ -1,5 +1,6 @@
 import { duplicateClipboardContent } from "../clipboard/clipboard-actions";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { placeNodesInArtboardAt } from "../placement/artboard-insert";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { isSelected } from "../selection/selection-actions";
@@ -223,14 +224,16 @@ export const updateSelectedNode = (editor, updater) => {
   });
 };
 
-export const insertNodes = (editor, nodes) => {
+export const insertNodes = (editor, nodes, { at = null } = {}) => {
   finishEditingIfNeeded(editor);
   if (!(Array.isArray(nodes) && nodes.length > 0)) {
     return;
   }
 
+  const placedNodes = at ? placeNodesInArtboardAt(editor, nodes, at) : nodes;
+
   editor.run(() => {
-    editor.getState().insertNodes(nodes);
+    editor.getState().insertNodes(placedNodes);
   });
 };
 

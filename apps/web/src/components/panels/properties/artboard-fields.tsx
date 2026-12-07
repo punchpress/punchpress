@@ -1,9 +1,16 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import {
+  isTransparentArtboardBackground,
+  PERF_COUNTERS,
+} from "@punchpress/engine";
+import { Grid2x2Icon } from "lucide-react";
+import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { ColorField, FieldPair, FieldRow, Section } from "./field-primitives";
 import { NumberField } from "./number-field";
+
+const DEFAULT_ARTBOARD_BACKGROUND = "#ffffff";
 
 export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
@@ -22,6 +29,9 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
       background: background?.isMixed ? null : background?.value,
       height: height?.value ?? node?.height,
       isBackgroundMixed: Boolean(background?.isMixed),
+      isTransparent:
+        !background?.isMixed &&
+        isTransparentArtboardBackground(background?.value),
       width: width?.value ?? node?.width,
     };
   });
@@ -55,15 +65,42 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
       </FieldPair>
 
       <FieldRow label="Color">
-        <ColorField
-          onChange={(nextBackground) => {
-            editor.setSelectionProperty("background", nextBackground);
-          }}
-          placeholder={fields.isBackgroundMixed ? "Mixed" : undefined}
-          stateKey="artboard-background"
-          value={fields.background}
-        />
+        <div className="flex min-w-0 items-center gap-(--field-gap)">
+          <div className="min-w-0 flex-1">
+            <ColorField
+              onChange={(nextBackground) => {
+                editor.setSelectionProperty("background", nextBackground);
+              }}
+              placeholder={getBackgroundPlaceholder(fields)}
+              stateKey="artboard-background"
+              value={fields.isTransparent ? null : fields.background}
+            />
+          </div>
+          <Toggle
+            aria-label="Transparent background"
+            onPressedChange={(transparent) => {
+              editor.setSelectionProperty(
+                "background",
+                transparent ? null : DEFAULT_ARTBOARD_BACKGROUND
+              );
+            }}
+            pressed={fields.isTransparent}
+            size="icon-field"
+            title="Transparent background"
+            type="button"
+          >
+            <Grid2x2Icon />
+          </Toggle>
+        </div>
       </FieldRow>
     </Section>
   );
+};
+
+const getBackgroundPlaceholder = ({ isBackgroundMixed, isTransparent }) => {
+  if (isBackgroundMixed) {
+    return "Mixed";
+  }
+
+  return isTransparent ? "Transparent" : undefined;
 };

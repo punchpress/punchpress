@@ -93,6 +93,7 @@ export {
   setSelectionColor,
   setSelectionProperty,
 } from "./inspection/selection-properties";
+export { isTransparentArtboardBackground } from "./nodes/artboard/artboard-background";
 export { createDefaultArtboardNode } from "./nodes/artboard/model";
 export { createDefaultEmptyNode } from "./nodes/empty/model";
 export { createDefaultGroupNode } from "./nodes/group/model";

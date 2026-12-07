@@ -1541,8 +1541,8 @@ export class Editor {
     return addEditorEmptyLayer(this);
   }
 
-  insertNodes(nodes) {
-    insertEditorNodes(this, nodes);
+  insertNodes(nodes, options?: { at?: { x: number; y: number } | null }) {
+    insertEditorNodes(this, nodes, options);
   }
 
   cancelEditing() {

@@ -68,7 +68,7 @@ const pasteClipboardImage = async (editor, file, isActive) => {
   try {
     const node = await importImageFile({ file, targetCenter });
     if (isActive()) {
-      editor.insertNodes([node]);
+      editor.insertNodes([node], { at: targetCenter });
     }
   } catch (error) {
     console.error(error);

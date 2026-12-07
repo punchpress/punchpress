@@ -175,7 +175,7 @@ export const CommandMenu = () => {
           targetCenter,
         });
 
-        editor.insertNodes(nodes);
+        editor.insertNodes(nodes, { at: targetCenter });
         return;
       }
 
@@ -193,7 +193,7 @@ export const CommandMenu = () => {
         (node) => node.type === "empty"
       );
 
-      editor.insertNodes([imageNode]);
+      editor.insertNodes([imageNode], { at: targetCenter });
 
       if (shouldFocusImportedImage) {
         editor.scheduleViewportFocus([imageNode.id]);

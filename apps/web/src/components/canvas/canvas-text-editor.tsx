@@ -2,6 +2,13 @@ import { isNodeVisible, resolveTrackingPx } from "@punchpress/engine";
 import { useEffect, useRef, useState } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+
+// The caret lives in document space, so its stroke is divided by zoom to
+// keep a constant on-screen weight. A dark core with a light ring stays
+// visible on both light and dark artwork.
+const CARET_SCREEN_WIDTH_PX = 1.5;
+const CARET_RING_SCREEN_PX = 1;
 
 const measurementCanvas =
   typeof document === "undefined" ? null : document.createElement("canvas");
@@ -38,6 +45,7 @@ export const CanvasTextEditor = () => {
   );
   const editingText = useEditorValue((_, state) => state.editingText);
   const fontFamily = useEditorValue((editor) => editor.editingFontFamily);
+  const zoom = useEditorViewportValue((editor) => editor.zoom);
   const ignoreInitialBlurRef = useRef(false);
   const inputRef = useRef(null);
   const [caretRevision, setCaretRevision] = useState(0);
@@ -166,10 +174,10 @@ export const CanvasTextEditor = () => {
               ? "none"
               : "canvas-caret-blink 1.1s steps(1, end) infinite",
             backgroundColor: "#111111",
-            boxShadow: "0 0 2px rgba(255, 255, 255, 0.95)",
+            boxShadow: `0 0 0 ${CARET_RING_SCREEN_PX / zoom}px rgba(255, 255, 255, 0.95)`,
             height: `${caretHeight}px`,
             left: `${caretLeft}px`,
-            width: "1px",
+            width: `${CARET_SCREEN_WIDTH_PX / zoom}px`,
           }}
         />
       ) : null}
@@ -197,9 +205,10 @@ export const CanvasTextEditor = () => {
             return;
           }
 
+          // Escape leaves editing and keeps the typed text, like Enter.
           if (event.key === "Escape") {
             event.preventDefault();
-            editor.cancelEditing();
+            editor.finalizeEditing();
           }
         }}
         onKeyUp={syncSelectionRange}
