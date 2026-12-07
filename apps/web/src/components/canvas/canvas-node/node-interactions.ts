@@ -169,11 +169,7 @@ export const startCanvasNodeDragSession = ({
     x: event.clientX,
     y: event.clientY,
   };
-  let previousCanvasPoint = getCanvasPoint(
-    editor,
-    event.clientX,
-    event.clientY
-  );
+  const startCanvasPoint = getCanvasPoint(editor, event.clientX, event.clientY);
   let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
   let didMove = false;
   const beginDragSession = () => {
@@ -227,14 +223,12 @@ export const startCanvasNodeDragSession = ({
       );
 
       editor.updateSelectionDrag(dragSession, {
-        delta: {
-          x: round(nextCanvasPoint.x - previousCanvasPoint.x, 2),
-          y: round(nextCanvasPoint.y - previousCanvasPoint.y, 2),
+        lockAxis: moveEvent.shiftKey,
+        offset: {
+          x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
+          y: round(nextCanvasPoint.y - startCanvasPoint.y, 2),
         },
-        queueRefresh: true,
       });
-
-      previousCanvasPoint = nextCanvasPoint;
     });
 
   const finishDrag = (cancel = false) =>

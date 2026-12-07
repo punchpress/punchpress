@@ -5,6 +5,11 @@ import {
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 import {
+  getFromCenterPointer,
+  getNodeWorldCenter,
+} from "../primitives/resize-from-center";
+import {
+  getLocalBoundsCenter,
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
 } from "../primitives/rotation";
@@ -206,13 +211,16 @@ export const getRasterBoxResizeUpdate = (
   anchorCanvas,
   pointCanvas,
   handle,
-  { preserveAspectRatio = false } = {}
+  { fromCenter = false, preserveAspectRatio = false } = {}
 ) => {
   if (!(node?.type === "image" && anchorCanvas && pointCanvas && handle)) {
     return null;
   }
 
-  const pointer = getNodeLocalPoint(node, bounds, pointCanvas);
+  const rawPointer = getNodeLocalPoint(node, bounds, pointCanvas);
+  const pointer = fromCenter
+    ? getFromCenterPointer(bounds, rawPointer, handle)
+    : rawPointer;
   let width = node.width;
   let height = node.height;
 
@@ -256,7 +264,9 @@ export const getRasterBoxResizeUpdate = (
     width,
   };
   const nextBounds = getImageNodeBounds(nextNode);
-  const anchorLocal = getOppositeHandlePoint(nextBounds, handle);
+  const anchorLocal = fromCenter
+    ? getLocalBoundsCenter(nextBounds)
+    : getOppositeHandlePoint(nextBounds, handle);
 
   return {
     ...nextNode,
@@ -266,7 +276,7 @@ export const getRasterBoxResizeUpdate = (
         nextNode,
         nextBounds,
         anchorLocal,
-        anchorCanvas
+        fromCenter ? getNodeWorldCenter(node, bounds) : anchorCanvas
       ),
     },
   };

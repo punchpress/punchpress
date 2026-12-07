@@ -1,4 +1,4 @@
-import { clamp, hasPointerMovedAtLeast } from "@punchpress/engine";
+import { hasPointerMovedAtLeast } from "@punchpress/engine";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
@@ -10,7 +10,10 @@ import {
   getCanvasRotateCursor,
   getCanvasScaleCursor,
 } from "../../canvas-cursor-assets";
-import { attachCanvasGestureEvents } from "../../canvas-gesture-events";
+import {
+  attachCanvasGestureEvents,
+  type GesturePointer,
+} from "../../canvas-gesture-events";
 import { drillIntoGroupSelection } from "../../canvas-group-drill-in";
 import { openCanvasNodeEditingMode } from "../../canvas-node-editing";
 import {
@@ -116,19 +119,6 @@ const getRotateCursorForCorner = (
 ) => {
   return getCanvasRotateCursor(
     getRotateCursorRotationDegrees(corner, nodeRotationDegrees)
-  );
-};
-
-const getResizeScale = (pointer, anchorClient, startDistance) => {
-  if (!(pointer && anchorClient && Number.isFinite(startDistance))) {
-    return null;
-  }
-
-  return clamp(
-    Math.hypot(pointer.x - anchorClient.x, pointer.y - anchorClient.y) /
-      startDistance,
-    0.001,
-    20
   );
 };
 
@@ -290,7 +280,6 @@ export const CanvasMultiSelectionForeground = ({
       return;
     }
 
-    let previousCanvasPoint = startCanvasPoint;
     let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
     let didMove = false;
     const beginDragSession = () => {
@@ -329,7 +318,7 @@ export const CanvasMultiSelectionForeground = ({
 
       didMove = true;
 
-      if (!(beginDragSession() && previousCanvasPoint)) {
+      if (!beginDragSession()) {
         return;
       }
 
@@ -344,13 +333,12 @@ export const CanvasMultiSelectionForeground = ({
       }
 
       editor.updateSelectionDrag(dragSession, {
-        delta: {
-          x: nextCanvasPoint.x - previousCanvasPoint.x,
-          y: nextCanvasPoint.y - previousCanvasPoint.y,
+        lockAxis: moveEvent.shiftKey,
+        offset: {
+          x: nextCanvasPoint.x - startCanvasPoint.x,
+          y: nextCanvasPoint.y - startCanvasPoint.y,
         },
       });
-
-      previousCanvasPoint = nextCanvasPoint;
     };
 
     const finishDrag = (cancel = false) => {
@@ -407,9 +395,11 @@ export const CanvasMultiSelectionForeground = ({
       return;
     }
 
+    const pointerCanvas = getCanvasPoint(editor, pointer.x, pointer.y);
     const resizeSession = editor.beginResizeSelection({
       anchorCanvas,
       nodeIds,
+      pointerCanvas,
     });
 
     if (!resizeSession) {
@@ -419,23 +409,22 @@ export const CanvasMultiSelectionForeground = ({
     setActiveResizeCorner(corner);
     editor.setHoveringSuppressed(true);
     const historyMark = editor.markHistoryStep("resize selection");
-    const startDistance = Math.max(
-      Math.hypot(pointer.x - anchorClient.x, pointer.y - anchorClient.y),
-      1
-    );
 
-    const handlePointerMove = (moveEvent) => {
-      const scale = getResizeScale(
-        getClientPoint(moveEvent),
-        anchorClient,
-        startDistance
+    const handlePointerMove = (moveEvent: GesturePointer) => {
+      const pointCanvas = getCanvasPoint(
+        editor,
+        moveEvent.clientX,
+        moveEvent.clientY
       );
 
-      if (!Number.isFinite(scale)) {
+      if (!pointCanvas) {
         return;
       }
 
-      editor.updateResizeSelection(resizeSession, { scale });
+      editor.updateResizeSelection(resizeSession, {
+        fromCenter: moveEvent.altKey,
+        pointCanvas,
+      });
     };
 
     const finishResize = (cancel: boolean) => {
@@ -502,6 +491,7 @@ export const CanvasMultiSelectionForeground = ({
 
       editor.updateRotateSelection(rotateSession, {
         deltaRotation: totalRotation,
+        snapAngle: moveEvent.shiftKey,
       });
     };
 

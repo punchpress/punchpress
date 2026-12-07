@@ -8,15 +8,31 @@ import {
   updateMoveSelection,
 } from "./move-selection";
 
-const hasAbsoluteMoveInput = ({ dragEvents = undefined, left = undefined, top = undefined } = {}) => {
+type SelectionDragOptions = {
+  cancel?: boolean;
+  delta?: { x: number; y: number };
+  dragEvents?: any;
+  left?: number;
+  lockAxis?: boolean;
+  offset?: { x: number; y: number };
+  top?: number;
+};
+
+const hasAbsoluteMoveInput = ({ dragEvents = undefined, left = undefined, offset = undefined, top = undefined }: SelectionDragOptions = {}) => {
   return Boolean(
-    dragEvents?.length > 0 || (Number.isFinite(left) && Number.isFinite(top))
+    offset ||
+      dragEvents?.length > 0 ||
+      (Number.isFinite(left) && Number.isFinite(top))
   );
 };
 
-const hasVisibleMoveInput = ({ delta = undefined, dragEvents = undefined, left = undefined, top = undefined } = {}) => {
+const hasVisibleMoveInput = ({ delta = undefined, dragEvents = undefined, left = undefined, offset = undefined, top = undefined }: SelectionDragOptions = {}) => {
   if (delta) {
     return Boolean(delta.x || delta.y);
+  }
+
+  if (offset) {
+    return Boolean(offset.x || offset.y);
   }
 
   return hasAbsoluteMoveInput({ dragEvents, left, top });
@@ -64,7 +80,7 @@ export const beginSelectionDrag = (
   });
 };
 
-export const updateSelectionDrag = (editor, session, options: { delta?: any; dragEvents?: any; left?: any; top?: any; cancel?: any } = {}) => {
+export const updateSelectionDrag = (editor, session, options: SelectionDragOptions = {}) => {
   return measurePerf(PERF_SPANS.transformDragUpdate, () => {
     if (!session) {
       return [];
@@ -89,7 +105,7 @@ export const updateSelectionDrag = (editor, session, options: { delta?: any; dra
   });
 };
 
-export const endSelectionDrag = (editor, session, options: { delta?: any; dragEvents?: any; left?: any; top?: any; cancel?: any } = {}) => {
+export const endSelectionDrag = (editor, session, options: SelectionDragOptions = {}) => {
   return measurePerf(PERF_SPANS.transformDragEnd, () => {
     if (!session) {
       return false;

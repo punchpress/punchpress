@@ -17,6 +17,8 @@ import {
   getScaledGroupNodeUpdate,
   getScaledPathEditingNodeUpdate,
 } from "../primitives/group-resize";
+import { clamp } from "../primitives/math";
+import { getNodeWorldCenter } from "../primitives/resize-from-center";
 import { getNodeWorldPoint } from "../primitives/rotation";
 import { getResizedShapeNodeUpdate } from "../primitives/shape-resize";
 import { getRasterBoxResizeUpdate } from "../raster/resize";
@@ -28,7 +30,15 @@ const CORNER_DIRECTION = {
   sw: [-1, 1],
 } as const;
 
-const getResizedArtboardNodeUpdate = (node, bbox, pointCanvas, handle) => {
+const MIN_RESIZE_SCALE = 0.001;
+const MAX_RESIZE_SCALE = 20;
+
+const getResizedArtboardNodeUpdate = (
+  node,
+  bbox,
+  pointCanvas,
+  { fromCenter = false, handle }
+) => {
   if (!(node && bbox && pointCanvas && handle)) {
     return null;
   }
@@ -38,7 +48,22 @@ const getResizedArtboardNodeUpdate = (node, bbox, pointCanvas, handle) => {
   let minY = bbox.minY;
   let maxY = bbox.maxY;
 
-  if (handle.endsWith("w")) {
+  if (fromCenter) {
+    const centerX = (bbox.minX + bbox.maxX) / 2;
+    const centerY = (bbox.minY + bbox.maxY) / 2;
+
+    if (handle.endsWith("w") || handle.endsWith("e")) {
+      const halfWidth = Math.max(Math.abs(pointCanvas.x - centerX), 0.5);
+      minX = centerX - halfWidth;
+      maxX = centerX + halfWidth;
+    }
+
+    if (handle.startsWith("n") || handle.startsWith("s")) {
+      const halfHeight = Math.max(Math.abs(pointCanvas.y - centerY), 0.5);
+      minY = centerY - halfHeight;
+      maxY = centerY + halfHeight;
+    }
+  } else if (handle.endsWith("w")) {
     minX = Math.min(pointCanvas.x, bbox.maxX - 1);
   } else if (handle.endsWith("e")) {
     maxX = Math.max(pointCanvas.x, bbox.minX + 1);
@@ -117,6 +142,7 @@ const getSingleNodeResizeSession = (
   }
 
   const resizeMode = editor.getNodeResizeMode(resizedNodeId);
+  const centerCanvas = getNodeWorldCenter(resizedNode, bbox);
 
   if (resizedNode.type === "image" && handle) {
     return {
@@ -134,6 +160,7 @@ const getSingleNodeResizeSession = (
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
       baseNode: { ...resizedNode },
+      centerCanvas,
       direction: [...direction],
       mode: "raster-scale",
       nodeIds: [resizedNodeId],
@@ -164,6 +191,7 @@ const getSingleNodeResizeSession = (
     anchorCanvas: { ...anchorCanvas },
     baseBBox: { ...bbox },
     baseNode: { ...resizedNode },
+    centerCanvas,
     direction: [...direction],
     nodeIds: [resizedNodeId],
     pathEditing: editor.isPathEditing(resizedNodeId),
@@ -234,7 +262,7 @@ const setResizeSelectionPreview = (editor, session, scale) => {
     nodeIdSet: new Set([...session.nodeIds, ...previewNodeIds]),
     nodeIds: previewNodeIds,
     resize: {
-      anchorCanvas: { ...session.anchorCanvas },
+      anchorCanvas: { ...session.pivotCanvas },
       scale,
     },
   });
@@ -244,17 +272,23 @@ const setResizeSelectionPreview = (editor, session, scale) => {
 
 export const beginResizeSelection = (
   editor,
-  { anchorCanvas = undefined, direction = undefined, handle = undefined, nodeId = undefined, nodeIds = undefined } = {}
+  { anchorCanvas = undefined, direction = undefined, handle = undefined, nodeId = undefined, nodeIds = undefined, pointerCanvas = undefined } = {}
 ) => {
-  return measurePerf(PERF_SPANS.transformResizeBegin, () =>
-    beginResizeSelectionMeasured(editor, {
+  return measurePerf(PERF_SPANS.transformResizeBegin, () => {
+    const session = beginResizeSelectionMeasured(editor, {
       anchorCanvas,
       direction,
       handle,
       nodeId,
       nodeIds,
-    })
-  );
+    });
+
+    if (!(session && pointerCanvas)) {
+      return session;
+    }
+
+    return { ...session, startPointCanvas: { ...pointerCanvas } };
+  });
 };
 
 const beginResizeSelectionMeasured = (
@@ -298,8 +332,17 @@ const beginResizeSelectionMeasured = (
     return singleNodeSession;
   }
 
+  const selectionBounds = editor.getSelectionBounds(requestedNodeIds);
+
   return {
     anchorCanvas: { ...anchorCanvas },
+    centerCanvas: selectionBounds
+      ? {
+          x: (selectionBounds.minX + selectionBounds.maxX) / 2,
+          y: (selectionBounds.minY + selectionBounds.maxY) / 2,
+        }
+      : { ...anchorCanvas },
+    pivotCanvas: { ...anchorCanvas },
     baseNodes: new Map(
       resolvedNodeIds.flatMap((resolvedNodeId) => {
         const baseNode = editor.getNode(resolvedNodeId);
@@ -325,10 +368,11 @@ const beginResizeSelectionMeasured = (
 export const updateResizeSelection = (
   editor,
   session,
-  { pointCanvas = undefined, preserveAspectRatio = false, preview = false, queueRefresh = undefined, scale = 1 } = {}
+  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, queueRefresh = undefined, scale = undefined } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformResizeUpdate, () =>
     updateResizeSelectionMeasured(editor, session, {
+      fromCenter,
       pointCanvas,
       preserveAspectRatio,
       preview,
@@ -337,14 +381,62 @@ export const updateResizeSelection = (
   );
 };
 
+/**
+ * Uniform scale for the pointer relative to where the drag began, measured
+ * from the opposite anchor, or from the center when scaling from center.
+ */
+const getPointerResizeScale = (session, pointCanvas, fromCenter) => {
+  const pivot = fromCenter ? session.centerCanvas : session.anchorCanvas;
+  const start = session.startPointCanvas;
+
+  if (!(pointCanvas && start && pivot)) {
+    return null;
+  }
+
+  const startDistance = Math.hypot(start.x - pivot.x, start.y - pivot.y);
+
+  if (startDistance < 1e-6) {
+    return null;
+  }
+
+  return clamp(
+    Math.hypot(pointCanvas.x - pivot.x, pointCanvas.y - pivot.y) /
+      startDistance,
+    MIN_RESIZE_SCALE,
+    MAX_RESIZE_SCALE
+  );
+};
+
+/**
+ * Where the opposite corner lands so scaling about it matches scaling about
+ * the center.
+ */
+const getScaledFixedAnchor = (session, scale, fromCenter) => {
+  const { anchorCanvas, centerCanvas } = session;
+
+  if (!(fromCenter && centerCanvas)) {
+    return anchorCanvas;
+  }
+
+  return {
+    x: centerCanvas.x + (anchorCanvas.x - centerCanvas.x) * scale,
+    y: centerCanvas.y + (anchorCanvas.y - centerCanvas.y) * scale,
+  };
+};
+
 const updateResizeSelectionMeasured = (
   editor,
   session,
-  { pointCanvas = undefined, preserveAspectRatio = false, preview = false, scale = 1 } = {}
+  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, scale: requestedScale = undefined } = {}
 ) => {
   if (!session) {
     return [];
   }
+
+  const scale =
+    requestedScale ??
+    getPointerResizeScale(session, pointCanvas, fromCenter) ??
+    1;
 
   if (session.mode === "shape-box") {
     const nodeUpdate = getResizedShapeNodeUpdate(
@@ -353,7 +445,7 @@ const updateResizeSelectionMeasured = (
       session.anchorCanvas,
       pointCanvas,
       session.handle,
-      { preserveAspectRatio }
+      { fromCenter, preserveAspectRatio }
     );
 
     if (!nodeUpdate) {
@@ -376,7 +468,7 @@ const updateResizeSelectionMeasured = (
     const nodeUpdate = getResizedNodeUpdate(
       session.baseNode,
       session.baseBBox,
-      session.anchorCanvas,
+      getScaledFixedAnchor(session, scale, fromCenter),
       scale,
       session.direction
     );
@@ -392,7 +484,7 @@ const updateResizeSelectionMeasured = (
       session.anchorCanvas,
       pointCanvas,
       session.handle,
-      { preserveAspectRatio }
+      { fromCenter, preserveAspectRatio }
     );
 
     if (!nodeUpdate) {
@@ -409,7 +501,7 @@ const updateResizeSelectionMeasured = (
       session.baseNode,
       session.baseBBox,
       pointCanvas,
-      session.handle
+      { fromCenter, handle: session.handle }
     );
 
     if (!nodeUpdate) {
@@ -433,13 +525,13 @@ const updateResizeSelectionMeasured = (
         ? getScaledPathEditingNodeUpdate(
             session.baseNode,
             session.baseBBox,
-            session.anchorCanvas,
+            fromCenter ? session.centerCanvas : session.anchorCanvas,
             scale
           )
         : getResizedNodeUpdate(
             session.baseNode,
             session.baseBBox,
-            session.anchorCanvas,
+            getScaledFixedAnchor(session, scale, fromCenter),
             scale,
             session.direction
           )
@@ -453,6 +545,10 @@ const updateResizeSelectionMeasured = (
   }
 
   if (isAggregateResizeSession(session)) {
+    session.pivotCanvas =
+      fromCenter && session.centerCanvas
+        ? session.centerCanvas
+        : session.anchorCanvas;
     return setResizeSelectionPreview(editor, session, scale);
   }
 
@@ -531,7 +627,7 @@ export const commitResizeSelection = (editor, session) => {
       return getScaledGroupNodeUpdate(
         baseNode,
         baseNode.bbox,
-        session.anchorCanvas,
+        session.pivotCanvas,
         scale
       );
     });

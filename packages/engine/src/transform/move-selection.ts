@@ -163,14 +163,46 @@ export const commitMoveSelection = (editor, session) => {
   return session.nodeIds;
 };
 
+const AXIS_DIRECTIONS = [
+  { x: 1, y: 0 },
+  { x: Math.SQRT1_2, y: Math.SQRT1_2 },
+  { x: 0, y: 1 },
+  { x: -Math.SQRT1_2, y: Math.SQRT1_2 },
+];
+
+/** Projects a drag onto the nearest horizontal, vertical, or 45 degree axis. */
+const getAxisLockedOffset = (offset) => {
+  let best = { x: offset.x, y: 0 };
+  let bestLength = -1;
+
+  for (const direction of AXIS_DIRECTIONS) {
+    const length = offset.x * direction.x + offset.y * direction.y;
+
+    if (Math.abs(length) > bestLength) {
+      bestLength = Math.abs(length);
+      best = { x: length * direction.x + 0, y: length * direction.y + 0 };
+    }
+  }
+
+  return best;
+};
+
 export const updateMoveSelection = (
   editor,
   session,
-  { delta = undefined, dragEvents = undefined, left = undefined, top = undefined } = {}
+  { delta = undefined, dragEvents = undefined, left = undefined, lockAxis = false, offset = undefined, top = undefined } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformMoveAbsolute, () => {
     if (!session) {
       return [];
+    }
+
+    if (offset) {
+      return setMoveSelectionPreview(
+        editor,
+        session,
+        lockAxis ? getAxisLockedOffset(offset) : offset
+      );
     }
 
     if (delta) {

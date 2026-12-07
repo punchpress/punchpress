@@ -257,8 +257,8 @@ test("holding shift preserves a rectangle shape aspect ratio while resizing from
   await page.mouse.down();
   await page.keyboard.down("Shift");
   await page.mouse.move(start.x + 140, start.y + 20, { steps: 24 });
-  await page.keyboard.up("Shift");
   await page.mouse.up();
+  await page.keyboard.up("Shift");
   await pauseForUi(page);
 
   const after = await waitForNodeReady(page, nodeId);

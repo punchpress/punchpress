@@ -1,4 +1,4 @@
-import { clamp, hasPointerMovedAtLeast } from "@punchpress/engine";
+import { hasPointerMovedAtLeast } from "@punchpress/engine";
 import { useMemo, useRef, useState } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
@@ -12,7 +12,10 @@ import {
   getCanvasRotateCursor,
   getCanvasScaleCursor,
 } from "../../canvas-cursor-assets";
-import { attachCanvasGestureEvents } from "../../canvas-gesture-events";
+import {
+  attachCanvasGestureEvents,
+  type GesturePointer,
+} from "../../canvas-gesture-events";
 import { openCanvasNodeEditingMode } from "../../canvas-node-editing";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 import { canStartSelectionInteraction } from "../canvas-overlay-interactions";
@@ -151,48 +154,23 @@ const getResizeSession = (
   if (!(resolvedAnchorClient && pointer)) {
     return null;
   }
-  const resolvedAnchorCanvas = resolvedAnchorClient
-    ? getCanvasPoint(editor, resolvedAnchorClient.x, resolvedAnchorClient.y)
-    : null;
+  const resolvedAnchorCanvas = getCanvasPoint(
+    editor,
+    resolvedAnchorClient.x,
+    resolvedAnchorClient.y
+  );
+  const pointerCanvas = getCanvasPoint(editor, pointer.x, pointer.y);
 
-  if (!(resolvedAnchorCanvas && resolvedAnchorClient && pointer)) {
+  if (!(resolvedAnchorCanvas && pointerCanvas)) {
     return null;
   }
 
-  const resizeSession = editor.beginResizeSelection({
+  return editor.beginResizeSelection({
     anchorCanvas: resolvedAnchorCanvas,
     ...(useShapeBoxResize ? { handle } : { direction }),
     nodeId,
+    pointerCanvas,
   });
-
-  if (!resizeSession) {
-    return null;
-  }
-
-  return {
-    anchorClient: resolvedAnchorClient,
-    resizeSession,
-    startDistance: Math.max(
-      Math.hypot(
-        pointer.x - resolvedAnchorClient.x,
-        pointer.y - resolvedAnchorClient.y
-      ),
-      1
-    ),
-  };
-};
-
-const getResizeScale = (pointer, anchorClient, startDistance) => {
-  if (!(pointer && anchorClient && Number.isFinite(startDistance))) {
-    return null;
-  }
-
-  return clamp(
-    Math.hypot(pointer.x - anchorClient.x, pointer.y - anchorClient.y) /
-      startDistance,
-    0.001,
-    20
-  );
 };
 
 const handlePositionStyle = {
@@ -520,7 +498,6 @@ export const CanvasSingleSelectionForeground = ({
       x: event.clientX,
       y: event.clientY,
     };
-    let previousCanvasPoint = startCanvasPoint;
     let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
     let didMove = false;
     const beginDragSession = () => {
@@ -559,7 +536,7 @@ export const CanvasSingleSelectionForeground = ({
 
       didMove = true;
 
-      if (!(beginDragSession() && previousCanvasPoint)) {
+      if (!(beginDragSession() && startCanvasPoint)) {
         return;
       }
 
@@ -574,13 +551,12 @@ export const CanvasSingleSelectionForeground = ({
       }
 
       editor.updateSelectionDrag(dragSession, {
-        delta: {
-          x: nextCanvasPoint.x - previousCanvasPoint.x,
-          y: nextCanvasPoint.y - previousCanvasPoint.y,
+        lockAxis: moveEvent.shiftKey,
+        offset: {
+          x: nextCanvasPoint.x - startCanvasPoint.x,
+          y: nextCanvasPoint.y - startCanvasPoint.y,
         },
       });
-
-      previousCanvasPoint = nextCanvasPoint;
     };
 
     const finishDrag = (cancel = false) => {
@@ -614,7 +590,7 @@ export const CanvasSingleSelectionForeground = ({
     event.stopPropagation();
 
     const pointer = getClientPoint(event);
-    const resizeState = getResizeSession(
+    const resizeSession = getResizeSession(
       editor,
       handleElementsRef,
       edgeElementsRef,
@@ -624,7 +600,7 @@ export const CanvasSingleSelectionForeground = ({
       usesBoxResize
     );
 
-    if (!resizeState) {
+    if (!resizeSession) {
       return;
     }
 
@@ -632,37 +608,23 @@ export const CanvasSingleSelectionForeground = ({
     editor.setHoveringSuppressed(true);
     const historyMark = editor.markHistoryStep("resize selection");
 
-    const handlePointerMove = (moveEvent) => {
-      if (usesBoxResize) {
-        const pointCanvas = getCanvasPoint(
-          editor,
-          moveEvent.clientX,
-          moveEvent.clientY
-        );
-
-        if (!pointCanvas) {
-          return;
-        }
-
-        editor.updateResizeSelection(resizeState.resizeSession, {
-          pointCanvas,
-          preview: true,
-          preserveAspectRatio: moveEvent.shiftKey,
-        });
-        return;
-      }
-
-      const scale = getResizeScale(
-        getClientPoint(moveEvent),
-        resizeState.anchorClient,
-        resizeState.startDistance
+    const handlePointerMove = (moveEvent: GesturePointer) => {
+      const pointCanvas = getCanvasPoint(
+        editor,
+        moveEvent.clientX,
+        moveEvent.clientY
       );
 
-      if (!Number.isFinite(scale)) {
+      if (!pointCanvas) {
         return;
       }
 
-      editor.updateResizeSelection(resizeState.resizeSession, { scale });
+      editor.updateResizeSelection(resizeSession, {
+        fromCenter: moveEvent.altKey,
+        pointCanvas,
+        preserveAspectRatio: moveEvent.shiftKey,
+        preview: usesBoxResize,
+      });
     };
 
     const finishResize = (cancel: boolean) => {
@@ -671,7 +633,7 @@ export const CanvasSingleSelectionForeground = ({
       if (cancel) {
         editor.cancelGesture(historyMark);
       } else {
-        editor.commitResizeSelection(resizeState.resizeSession);
+        editor.commitResizeSelection(resizeSession);
         editor.commitHistoryStep(historyMark);
       }
     };
@@ -729,6 +691,7 @@ export const CanvasSingleSelectionForeground = ({
 
       editor.updateRotateSelection(rotateSession, {
         deltaRotation: totalRotation,
+        snapAngle: moveEvent.shiftKey,
       });
     };
 

@@ -1,5 +1,6 @@
 import { getPaintExtent } from "../appearance/paint-extent";
 import { round } from "./math";
+import { getFromCenterPointer, getNodeWorldCenter } from "./resize-from-center";
 import {
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
@@ -163,13 +164,16 @@ export const getResizedShapeNodeUpdate = (
   anchorCanvas,
   pointCanvas,
   handle,
-  { preserveAspectRatio = false } = {}
+  { fromCenter = false, preserveAspectRatio = false } = {}
 ) => {
   if (!(anchorCanvas && pointCanvas && handle)) {
     return null;
   }
 
-  const pointerLocal = getNodeLocalPoint(node, bounds, pointCanvas);
+  const rawPointerLocal = getNodeLocalPoint(node, bounds, pointCanvas);
+  const pointerLocal = fromCenter
+    ? getFromCenterPointer(bounds, rawPointerLocal, handle)
+    : rawPointerLocal;
   const rawBounds = getClampedFreeformBounds(
     bounds,
     pointerLocal,
@@ -194,12 +198,19 @@ export const getResizedShapeNodeUpdate = (
 
   return {
     height,
-    transform: getNodeTransformForPinnedWorldPoint(
-      node,
-      nextShapeBounds,
-      getBoundsForHandle(nextShapeBounds, resizeHandle),
-      anchorCanvas
-    ),
+    transform: fromCenter
+      ? getNodeTransformForPinnedWorldPoint(
+          node,
+          nextShapeBounds,
+          { x: 0, y: 0 },
+          getNodeWorldCenter(node, bounds)
+        )
+      : getNodeTransformForPinnedWorldPoint(
+          node,
+          nextShapeBounds,
+          getBoundsForHandle(nextShapeBounds, resizeHandle),
+          anchorCanvas
+        ),
     width,
   };
 };

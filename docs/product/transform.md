@@ -2,6 +2,7 @@
 summary: Defines product behavior for moving, resizing, rotating, drag previews, selection frames, group transforms, and active transform feedback.
 read_when:
   - changing move, resize, rotate, drag preview, transform handles, selection frames, or group/multi-selection transforms
+  - changing transform modifier keys (Shift, Option) or their live mid-gesture behavior
   - debugging transform boxes that jump, resize from the wrong anchor, or diverge from visible artwork
 ---
 
@@ -42,6 +43,19 @@ Transforms move, resize, and rotate selected objects.
   asynchronous backing-plane resample publishes at integer dimensions.
 - Holding Shift while dragging a Raster resize handle preserves its aspect
   ratio for that gesture, including when the Image dimensions lock is off.
+
+## Modifier Keys
+
+Modifiers are read live: pressing or releasing one mid-gesture updates the
+preview immediately, and the state at release is what commits.
+
+| Gesture | Key | Effect |
+|---|---|---|
+| Resize | Shift | Preserve aspect ratio (box resizes; scale resizes are always proportional). |
+| Resize | Option | Resize from the center instead of the opposite handle. |
+| Rotate | Shift | Snap a single object to absolute 15° angles; a multi-selection rotates in 15° steps. |
+| Move | Shift | Lock to the nearest horizontal, vertical, or 45° axis. |
+| Move | Option at press | Duplicate, then move the copy. |
 
 ## Feedback
 

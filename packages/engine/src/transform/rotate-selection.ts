@@ -211,15 +211,37 @@ const beginRotateSelectionMeasured = (editor, { nodeId = undefined, nodeIds = un
   };
 };
 
+const ROTATION_SNAP_DEGREES = 15;
+
+/**
+ * Snaps a single node to absolute 15 degree angles, and a multi-selection to
+ * 15 degree steps of the drag, since a group has no shared angle.
+ */
+const getSnappedDeltaRotation = (session, deltaRotation: number) => {
+  const baseRotation =
+    session.mode === "live" && session.baseNodes.size === 1
+      ? getTransformNumber([...session.baseNodes.values()][0], "rotation")
+      : 0;
+  const snapped =
+    Math.round((baseRotation + deltaRotation) / ROTATION_SNAP_DEGREES) *
+    ROTATION_SNAP_DEGREES;
+
+  return snapped - baseRotation;
+};
+
 export const updateRotateSelection = (
   editor,
   session,
-  { deltaRotation = 0, queueRefresh = undefined } = {}
+  { deltaRotation: requestedDeltaRotation = 0, queueRefresh = undefined, snapAngle = false } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformRotateUpdate, () => {
-    if (!(session && Number.isFinite(deltaRotation))) {
+    if (!(session && Number.isFinite(requestedDeltaRotation))) {
       return [];
     }
+
+    const deltaRotation = snapAngle
+      ? getSnappedDeltaRotation(session, requestedDeltaRotation)
+      : requestedDeltaRotation;
 
     if (session.mode === "aggregate") {
       session.previewDeltaRotation = deltaRotation;

@@ -6,6 +6,7 @@ import {
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+import { attachCanvasGestureEvents } from "./canvas-gesture-events";
 
 const CHECKER_SCREEN_PX = 16;
 
@@ -101,11 +102,7 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
     x: event.clientX,
     y: event.clientY,
   };
-  let previousCanvasPoint = getCanvasPoint(
-    editor,
-    event.clientX,
-    event.clientY
-  );
+  const startCanvasPoint = getCanvasPoint(editor, event.clientX, event.clientY);
   let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
 
   const handlePointerMove = (moveEvent) => {
@@ -144,23 +141,21 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
     );
 
     editor.updateSelectionDrag(dragSession, {
-      delta: {
-        x: round(nextCanvasPoint.x - previousCanvasPoint.x, 2),
-        y: round(nextCanvasPoint.y - previousCanvasPoint.y, 2),
+      lockAxis: moveEvent.shiftKey,
+      offset: {
+        x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
+        y: round(nextCanvasPoint.y - startCanvasPoint.y, 2),
       },
-      queueRefresh: true,
     });
-
-    previousCanvasPoint = nextCanvasPoint;
   };
 
-  const handlePointerEnd = () => {
-    window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointercancel", handlePointerEnd);
-    window.removeEventListener("pointerup", handlePointerEnd);
-
+  const handlePointerEnd = (cancel = false) => {
     if (dragSession) {
-      editor.endSelectionDrag(dragSession);
+      editor.endSelectionDrag(dragSession, { cancel });
+      return;
+    }
+
+    if (cancel) {
       return;
     }
 
@@ -174,9 +169,12 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
     }
   };
 
-  window.addEventListener("pointermove", handlePointerMove);
-  window.addEventListener("pointercancel", handlePointerEnd);
-  window.addEventListener("pointerup", handlePointerEnd);
+  attachCanvasGestureEvents({
+    onCancel: () => handlePointerEnd(true),
+    onFinish: () => handlePointerEnd(),
+    onMove: handlePointerMove,
+    pointerId: event.pointerId,
+  });
 };
 
 export const CanvasArtboards = () => {
