@@ -32,6 +32,7 @@ Text editing happens directly on the canvas.
 - Font loading after placement must not change the intended center.
 - New text starts at an ergonomic whole-number size and stroke width.
 - New text starts with a balanced outline treatment and no warp.
+- New text on a dark artboard starts white; otherwise it starts black.
 
 ## Commit And Cancel
 

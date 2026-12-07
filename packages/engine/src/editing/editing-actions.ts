@@ -1,3 +1,4 @@
+import { getContrastTextPatch } from "../placement/text-contrast-fill";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { createDefaultArtboardNode } from "../nodes/artboard/model";
 import { createDefaultPathNode } from "../nodes/path/model";
@@ -60,7 +61,8 @@ export const addTextNode = (editor, point) => {
   const font = editor.getDefaultFont();
   const nodePatch = mergePlacementPatches(
     getArtboardParentPatch(editor, point),
-    getErgonomicTextPatch(editor, point)
+    getErgonomicTextPatch(editor, point),
+    getContrastTextPatch(editor, point)
   );
   const shouldFit = shouldFitFirstAddedNode(editor);
   const placementOrigin = point
