@@ -8,7 +8,7 @@ const DOCUMENT_RECENT_DOCUMENTS_CHANGED_CHANNEL =
 const EDITOR_COMMAND_CHANNEL = "editor:command";
 const RENDERER_READY_CHANNEL = "document:renderer-ready";
 
-type TestMenuItem = {
+interface TestMenuItem {
   accelerator?: string;
   checked?: boolean;
   click?: () => void;
@@ -16,7 +16,7 @@ type TestMenuItem = {
   label?: string;
   submenu?: TestMenuItem[];
   type?: string;
-};
+}
 
 const appHandlers = new Map<string, (...args: unknown[]) => void>();
 const ipcInvokeHandlers = new Map<string, (...args: unknown[]) => unknown>();
