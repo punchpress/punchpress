@@ -61,6 +61,7 @@ export const getNodeContextMenuState = ({
 
   return {
     canGroupSelection: getCanGroupSelection(editor, targetNodeIds),
+    canFlip: editor.canFlip(targetNodeIds),
     canConvertShapeToPath: Boolean(
       singleTargetNodeId && editor.canConvertShapeToPath(singleTargetNodeId)
     ),

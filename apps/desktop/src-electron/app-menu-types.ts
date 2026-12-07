@@ -28,6 +28,7 @@ export interface DesktopVectorStyleMenuState {
 
 export interface DesktopAppMenuState {
   canDelete: boolean;
+  canFlip: boolean;
   canJoinCurves: boolean;
   canMakeCompoundPath: boolean;
   canMergeCurves: boolean;
@@ -36,11 +37,13 @@ export interface DesktopAppMenuState {
   compoundOperation: DesktopMenuChoiceState<DesktopVectorCompoundOperation> | null;
   selectedNodeType: DesktopSelectedNodeType | null;
   selectionKind: DesktopSelectionKind;
+  snappingEnabled: boolean;
   vectorStyle: DesktopVectorStyleMenuState | null;
 }
 
 export type DesktopEditorCommand =
   | { action: "redo" | "undo"; type: "history" }
+  | { action: "toggle-snapping"; type: "view" }
   | {
       type: "vector-compound-operation";
       value: DesktopVectorCompoundOperation;
@@ -48,6 +51,8 @@ export type DesktopEditorCommand =
   | {
       action:
         | "delete-selected"
+        | "flip-horizontal"
+        | "flip-vertical"
         | "join-curves"
         | "make-compound-path"
         | "merge-curves"

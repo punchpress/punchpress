@@ -21,6 +21,15 @@ const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
   return true;
 };
 
+const handleViewCommand = (editor, command: DesktopEditorCommand) => {
+  if (command.type !== "view") {
+    return false;
+  }
+
+  editor.toggleSnapping();
+  return true;
+};
+
 const handleCompoundOperationCommand = (
   editor,
   command: DesktopEditorCommand
@@ -49,6 +58,16 @@ const handleSelectionCommand = (
 
   if (command.action === "delete-selected") {
     editor.deleteSelected();
+    return true;
+  }
+
+  if (command.action === "flip-horizontal") {
+    editor.flip("horizontal");
+    return true;
+  }
+
+  if (command.action === "flip-vertical") {
+    editor.flip("vertical");
     return true;
   }
 
@@ -104,6 +123,7 @@ export const DesktopNativeMenuBridge = () => {
     (command: DesktopEditorCommand) => {
       if (
         handleHistoryCommand(editor, command) ||
+        handleViewCommand(editor, command) ||
         handleCompoundOperationCommand(editor, command) ||
         handleSelectionCommand(editor, mergeCurves, command)
       ) {

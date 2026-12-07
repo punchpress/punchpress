@@ -421,6 +421,7 @@ describe("desktop index bootstrap", () => {
       },
       {
         canDelete: true,
+        canFlip: true,
         canJoinCurves: false,
         compoundOperation: {
           enabled: true,
@@ -433,6 +434,7 @@ describe("desktop index bootstrap", () => {
         canSeparateCurves: false,
         selectedNodeType: "vector",
         selectionKind: "single",
+        snappingEnabled: false,
         vectorStyle: {
           fillRule: {
             enabled: true,
@@ -502,6 +504,9 @@ describe("desktop index bootstrap", () => {
     });
 
     expect(objectMenuLabels).toEqual([
+      "Flip Horizontal",
+      "Flip Vertical",
+      "---",
       "Merge Curves",
       "Separate Curves",
       "Join Curves",
@@ -525,9 +530,30 @@ describe("desktop index bootstrap", () => {
     expect(evenOddItem?.checked).toBe(true);
     expect(nonZeroItem?.checked).toBe(false);
 
+    const flipHorizontalItem = objectMenu?.submenu?.find(
+      (item) => item.label === "Flip Horizontal"
+    );
+    const snapItem = template
+      .find((item) => item.label === "View")
+      ?.submenu?.find((item) => item.label === "Snap");
+
+    expect(flipHorizontalItem?.enabled).toBe(true);
+    expect(snapItem?.checked).toBe(false);
+
     makeCompoundPathItem?.click?.();
     subtractCompoundItem?.click?.();
     nonZeroItem?.click?.();
+    flipHorizontalItem?.click?.();
+    snapItem?.click?.();
+
+    expect(mainWindow.webContents.send).toHaveBeenCalledWith(
+      EDITOR_COMMAND_CHANNEL,
+      { action: "flip-horizontal", type: "selection" }
+    );
+    expect(mainWindow.webContents.send).toHaveBeenCalledWith(
+      EDITOR_COMMAND_CHANNEL,
+      { action: "toggle-snapping", type: "view" }
+    );
 
     expect(mainWindow.webContents.send).toHaveBeenCalledWith(
       EDITOR_COMMAND_CHANNEL,

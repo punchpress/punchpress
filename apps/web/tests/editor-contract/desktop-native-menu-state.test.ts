@@ -33,6 +33,7 @@ describe("desktop native menu state", () => {
 
     expect(getDesktopAppMenuState(editor, [shapeNode.id])).toEqual({
       canDelete: true,
+      canFlip: true,
       canJoinCurves: false,
       compoundOperation: null,
       canMakeCompoundPath: false,
@@ -41,6 +42,7 @@ describe("desktop native menu state", () => {
       canSeparateCurves: false,
       selectedNodeType: "shape",
       selectionKind: "single",
+      snappingEnabled: true,
       vectorStyle: null,
     });
   });

@@ -24,6 +24,14 @@ PunchPress desktop wraps the same editor in an Electron shell.
 - Local file and local font capabilities are platform boundaries around the
   same editor and document model.
 
+## Menu Bar
+
+- Object › Flip Horizontal and Flip Vertical mirror the selection; their
+  Shift+H and Shift+V shortcuts are shown but handled by the editor, so typing
+  in text fields is unaffected.
+- View › Snap shows and toggles whether moves and handle resizes snap
+  (Shift+Command+;).
+
 ## Auto-Update Visibility
 
 - Packaged builds check for updates after launch and periodically while open.

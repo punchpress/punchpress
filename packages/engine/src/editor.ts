@@ -332,6 +332,11 @@ import {
   updateRotateSelection as updateEditorRotateSelection,
 } from "./transform/rotate-selection";
 import {
+  canFlip as canEditorFlip,
+  type FlipAxis,
+  flipSelection as flipEditorSelection,
+} from "./transform/flip-selection";
+import {
   beginSelectionDrag as beginEditorSelectionDrag,
   endSelectionDrag as endEditorSelectionDrag,
   updateSelectionDrag as updateEditorSelectionDrag,
@@ -2398,6 +2403,15 @@ export class Editor {
 
   rotateSelectionBy(options) {
     return rotateEditorSelectionBy(this, options);
+  }
+
+  /** Mirrors the selection (or `nodeIds`) across its center. */
+  flip(axis: FlipAxis, nodeIds?: string[]) {
+    return flipEditorSelection(this, axis, nodeIds);
+  }
+
+  canFlip(nodeIds?: string[]) {
+    return canEditorFlip(this, nodeIds);
   }
 
   beginResizeSelection(options) {

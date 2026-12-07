@@ -58,6 +58,7 @@ export const getDesktopAppMenuState = (
 
   return {
     canDelete: selectionProperties.canDelete,
+    canFlip: editor.canFlip(selectedNodeIds),
     canJoinCurves: editor.canJoinCurves(selectedNodeIds),
     compoundOperation:
       getChoiceState<DesktopVectorCompoundOperation>(compoundOperation),
@@ -67,6 +68,7 @@ export const getDesktopAppMenuState = (
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
     selectedNodeType: selectedNode?.type || null,
     selectionKind: selectionProperties.selectionKind,
+    snappingEnabled: editor.snappingEnabled,
     vectorStyle:
       fillRule || strokeLineCap || strokeLineJoin
         ? {

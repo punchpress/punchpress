@@ -1,0 +1,162 @@
+import { describe, expect, test } from "bun:test";
+import { Editor } from "@punchpress/engine";
+
+const addShape = (editor: Editor, point: { x: number; y: number }) => {
+  editor.addShapeNode(point, "polygon");
+  return editor.selectedNodeId as string;
+};
+
+const getCenter = (editor: Editor, nodeId: string) => {
+  const bounds = editor.getSelectionBounds([nodeId]);
+  return {
+    x: (bounds.minX + bounds.maxX) / 2,
+    y: (bounds.minY + bounds.maxY) / 2,
+  };
+};
+
+const pressShortcut = (editor: Editor, key: string, code: string) => {
+  editor.handleCanvasShortcutKeyDown(
+    {
+      altKey: false,
+      code,
+      ctrlKey: false,
+      key,
+      metaKey: false,
+      preventDefault: () => undefined,
+      shiftKey: true,
+      target: null,
+    },
+    key.toLowerCase()
+  );
+};
+
+describe("Selection flip", () => {
+  test("flipping horizontally mirrors a shape in place", () => {
+    const editor = new Editor();
+    const nodeId = addShape(editor, { x: 100, y: 50 });
+    editor.updateNode(nodeId, { transform: { rotation: 30 } });
+
+    editor.flip("horizontal");
+
+    expect(editor.getNode(nodeId)?.transform).toMatchObject({
+      rotation: -30,
+      scaleX: -1,
+      scaleY: 1,
+    });
+    expect(getCenter(editor, nodeId)).toEqual({ x: 100, y: 50 });
+  });
+
+  test("flipping vertically twice restores the original", () => {
+    const editor = new Editor();
+    const nodeId = addShape(editor, { x: 0, y: 0 });
+    const before = editor.getNode(nodeId)?.transform;
+
+    editor.flip("vertical");
+    expect(editor.getNode(nodeId)?.transform.scaleY).toBe(-1);
+
+    editor.flip("vertical");
+    expect(editor.getNode(nodeId)?.transform).toEqual(before);
+  });
+
+  test("a multi-selection flips across its shared center", () => {
+    const editor = new Editor();
+    const leftId = addShape(editor, { x: 0, y: 0 });
+    const rightId = addShape(editor, { x: 600, y: 100 });
+    editor.setSelectedNodes([leftId, rightId]);
+
+    editor.flip("horizontal");
+
+    expect(getCenter(editor, leftId)).toEqual({ x: 600, y: 0 });
+    expect(getCenter(editor, rightId)).toEqual({ x: 0, y: 100 });
+    expect(editor.getNode(leftId)?.transform.scaleX).toBe(-1);
+  });
+
+  test("flipping is one undo step", () => {
+    const editor = new Editor();
+    const leftId = addShape(editor, { x: 0, y: 0 });
+    const rightId = addShape(editor, { x: 600, y: 0 });
+    editor.setSelectedNodes([leftId, rightId]);
+
+    editor.flip("vertical");
+    editor.undo();
+
+    expect(editor.getNode(leftId)?.transform.scaleY).toBe(1);
+    expect(editor.getNode(rightId)?.transform.scaleY).toBe(1);
+  });
+
+  test("artboards are not flippable", () => {
+    const editor = new Editor();
+    editor.addArtboardNode({ x: 0, y: 0 });
+    const artboardId = editor.selectedNodeId as string;
+
+    expect(editor.canFlip()).toBe(false);
+    editor.flip("horizontal");
+    expect(editor.getNode(artboardId)?.transform.scaleX).toBe(1);
+  });
+
+  test("Shift+H and Shift+V flip the selection", () => {
+    const editor = new Editor();
+    const nodeId = addShape(editor, { x: 0, y: 0 });
+
+    pressShortcut(editor, "H", "KeyH");
+    pressShortcut(editor, "V", "KeyV");
+
+    expect(editor.getNode(nodeId)?.transform).toMatchObject({
+      scaleX: -1,
+      scaleY: -1,
+    });
+    expect(editor.activeTool).toBe("pointer");
+  });
+
+  test("the on-screen east handle still grows a flipped shape to the right", () => {
+    const editor = new Editor();
+    const nodeId = addShape(editor, { x: 0, y: 0 });
+    editor.flip("horizontal");
+    const session = editor.beginResizeSelection({
+      anchorCanvas: { x: -140, y: 0 },
+      handle: "e",
+      nodeId,
+      pointerCanvas: { x: 140, y: 0 },
+    });
+
+    editor.updateResizeSelection(session, {
+      pointCanvas: { x: 240, y: 0 },
+      preview: true,
+    });
+    editor.commitResizeSelection(session);
+
+    expect(editor.getSelectionBounds([nodeId])).toMatchObject({
+      maxX: 240,
+      minX: -140,
+    });
+    expect(editor.getNode(nodeId)?.transform.scaleX).toBe(-1);
+  });
+
+  test("corner-scaling flipped text keeps the on-screen opposite corner fixed", () => {
+    const editor = new Editor();
+    editor.addTextNode({ x: 500, y: 500 });
+    editor.finalizeEditing();
+    const nodeId = editor.selectedNodeId as string;
+    editor.flip("horizontal");
+    const before = editor.getSelectionBounds([nodeId]);
+    const session = editor.beginResizeSelection({
+      anchorCanvas: { x: before.minX, y: before.minY },
+      direction: [1, 1],
+      nodeId,
+      pointerCanvas: { x: before.maxX, y: before.maxY },
+    });
+
+    editor.updateResizeSelection(session, {
+      pointCanvas: {
+        x: before.minX + before.width * 2,
+        y: before.minY + before.height * 2,
+      },
+    });
+    editor.commitResizeSelection(session);
+
+    const after = editor.getSelectionBounds([nodeId]);
+    expect(after.minX).toBeCloseTo(before.minX, 0);
+    expect(after.minY).toBeCloseTo(before.minY, 0);
+    expect(after.width).toBeCloseTo(before.width * 2, 0);
+  });
+});

@@ -172,6 +172,21 @@ export const installApplicationMenu = async ({
       submenu: buildObjectSubmenu(appMenuState, sendEditorCommand),
     },
     {
+      label: "View",
+      submenu: [
+        {
+          accelerator: "CmdOrCtrl+Shift+;",
+          checked: appMenuState?.snappingEnabled ?? true,
+          click: () =>
+            sendEditorCommand({ action: "toggle-snapping", type: "view" }),
+          // The editor owns the shortcut so it also works in the browser.
+          registerAccelerator: false,
+          label: "Snap",
+          type: "checkbox",
+        },
+      ],
+    },
+    {
       label: "Window",
       submenu: [
         { role: "minimize" },
@@ -191,6 +206,7 @@ const buildObjectSubmenu = (
 ): MenuItemConstructorOptions[] => {
   const objectMenuState = appMenuState ?? {
     canDelete: false,
+    canFlip: false,
     canJoinCurves: false,
     compoundOperation: null,
     canMakeCompoundPath: false,
@@ -199,6 +215,7 @@ const buildObjectSubmenu = (
     canSeparateCurves: false,
     selectedNodeType: null,
     selectionKind: "none" as const,
+    snappingEnabled: true,
     vectorStyle: null,
   };
 
@@ -332,6 +349,24 @@ const buildObjectSubmenu = (
   );
 
   return [
+    {
+      accelerator: "Shift+H",
+      click: () =>
+        sendEditorCommand({ action: "flip-horizontal", type: "selection" }),
+      enabled: objectMenuState.canFlip,
+      label: "Flip Horizontal",
+      // Unmodified keys stay with the editor so typing text is unaffected.
+      registerAccelerator: false,
+    },
+    {
+      accelerator: "Shift+V",
+      click: () =>
+        sendEditorCommand({ action: "flip-vertical", type: "selection" }),
+      enabled: objectMenuState.canFlip,
+      label: "Flip Vertical",
+      registerAccelerator: false,
+    },
+    { type: "separator" },
     {
       click: () =>
         sendEditorCommand({

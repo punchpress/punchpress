@@ -117,6 +117,32 @@ const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
   };
 };
 
+// Handles come from the on-screen frame; a mirrored node's local frame runs
+// the other way on each flipped axis.
+const getMirroredHandle = (node, handle: string) => {
+  const flipX = (node.transform?.scaleX ?? 1) < 0;
+  const flipY = (node.transform?.scaleY ?? 1) < 0;
+
+  return handle.replace(/[nsew]/g, (side) => {
+    if (flipY && (side === "n" || side === "s")) {
+      return side === "n" ? "s" : "n";
+    }
+
+    if (flipX && (side === "e" || side === "w")) {
+      return side === "e" ? "w" : "e";
+    }
+
+    return side;
+  });
+};
+
+const getMirroredDirection = (node, direction: number[]) => {
+  return [
+    direction[0] * Math.sign(node.transform?.scaleX ?? 1),
+    direction[1] * Math.sign(node.transform?.scaleY ?? 1),
+  ];
+};
+
 const getSingleNodeResizeSession = (
   editor,
   { anchorCanvas, direction, handle, includesContainerSelection, nodeIds }
@@ -145,13 +171,17 @@ const getSingleNodeResizeSession = (
 
   const resizeMode = editor.getNodeResizeMode(resizedNodeId);
   const centerCanvas = getNodeWorldCenter(resizedNode, bbox);
+  const mirroredHandle = handle ? getMirroredHandle(resizedNode, handle) : handle;
+  const mirroredDirection = direction
+    ? getMirroredDirection(resizedNode, direction)
+    : direction;
 
   if (resizedNode.type === "image" && handle) {
     return {
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
       baseNode: { ...resizedNode },
-      handle,
+      handle: mirroredHandle,
       mode: "raster-box",
       nodeIds: [resizedNodeId],
     };
@@ -163,7 +193,7 @@ const getSingleNodeResizeSession = (
       baseBBox: { ...bbox },
       baseNode: { ...resizedNode },
       centerCanvas,
-      direction: [...direction],
+      direction: [...mirroredDirection],
       mode: "raster-scale",
       nodeIds: [resizedNodeId],
     };
@@ -174,7 +204,7 @@ const getSingleNodeResizeSession = (
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
       baseNode: { ...resizedNode },
-      handle,
+      handle: mirroredHandle,
       mode: "shape-box",
       nodeIds: [resizedNodeId],
     };
@@ -194,7 +224,7 @@ const getSingleNodeResizeSession = (
     baseBBox: { ...bbox },
     baseNode: { ...resizedNode },
     centerCanvas,
-    direction: [...direction],
+    direction: [...mirroredDirection],
     nodeIds: [resizedNodeId],
     pathEditing: editor.isPathEditing(resizedNodeId),
   };

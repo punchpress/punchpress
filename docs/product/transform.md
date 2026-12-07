@@ -4,6 +4,7 @@ read_when:
   - changing move, resize, rotate, drag preview, transform handles, selection frames, or group/multi-selection transforms
   - changing transform modifier keys (Shift, Option) or their live mid-gesture behavior
   - changing snapping targets, thresholds, or snap guides
+  - changing flip behavior or where flip is offered
   - debugging transform boxes that jump, resize from the wrong anchor, or diverge from visible artwork
 ---
 
@@ -73,7 +74,23 @@ preview immediately, and the state at release is what commits.
   line, spanning the moving object and the target. Guides clear on release or
   cancel.
 - A Shift axis lock only snaps along its axis; a diagonal lock does not snap.
-- Shift+Command+; toggles snapping for the session.
+- Shift+Command+; or View › Snap (desktop) toggles snapping for the session.
+
+## Flip
+
+- Flip Horizontal (Shift+H) and Flip Vertical (Shift+V) mirror the selection
+  across its center. A single object flips in place; a multi-selection also
+  swaps positions. Groups flip their contents as one.
+- Flip is non-destructive: each object gains a negative scale on the flipped
+  axis and its rotation is negated, so flipping twice restores it exactly.
+  Image pixels are not rewritten.
+- Artboards do not flip. With nothing flippable selected, Shift+H and Shift+V
+  fall through to the Hand and Pointer tools.
+- Flipped objects keep transforming naturally: on-screen handles resize toward
+  the dragged side, and brush or eraser strokes on a flipped image land under
+  the cursor.
+- Flip is available from the keyboard, the canvas and Layers context menus,
+  and Object › Flip Horizontal / Flip Vertical in the desktop menu bar.
 
 ## Feedback
 

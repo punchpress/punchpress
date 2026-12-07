@@ -2,6 +2,8 @@ import {
   Copy01Icon,
   Delete02Icon,
   Edit01Icon,
+  FlipHorizontalIcon,
+  FlipVerticalIcon,
   GeometricShapes01Icon,
   GroupLayersIcon,
   LayerBringToFrontIcon,
@@ -186,6 +188,33 @@ const CompoundNodeContextMenuItems = ({
   );
 };
 
+const FlipNodeContextMenuItems = ({ canFlip, targetNodeIds }) => {
+  const editor = useEditor();
+
+  if (!canFlip) {
+    return null;
+  }
+
+  return (
+    <>
+      <ContextMenuItem onClick={() => editor.flip("horizontal", targetNodeIds)}>
+        <LayerGlyph icon={FlipHorizontalIcon} strokeWidth={1.7} />
+        Flip horizontal
+        <ContextMenuShortcut>
+          {LAYER_SHORTCUTS.flipHorizontal}
+        </ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => editor.flip("vertical", targetNodeIds)}>
+        <LayerGlyph icon={FlipVerticalIcon} strokeWidth={1.7} />
+        Flip vertical
+        <ContextMenuShortcut>
+          {LAYER_SHORTCUTS.flipVertical}
+        </ContextMenuShortcut>
+      </ContextMenuItem>
+    </>
+  );
+};
+
 interface NodeContextMenuItemsProps {
   nodeId: string;
   onStartRenaming?: (() => void) | null;
@@ -250,6 +279,10 @@ const NodeContextMenuContent = ({
         />
         {contextMenuState.visibilityLabel}
       </ContextMenuItem>
+      <FlipNodeContextMenuItems
+        canFlip={contextMenuState.canFlip}
+        targetNodeIds={contextMenuState.targetNodeIds}
+      />
       <CompoundNodeContextMenuItems
         canConvertShapeToPath={contextMenuState.canConvertShapeToPath}
         canJoinCurves={contextMenuState.canJoinCurves}

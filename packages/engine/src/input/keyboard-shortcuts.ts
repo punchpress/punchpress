@@ -189,6 +189,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return false;
   }
 
+  if (handleFlipShortcutKeyDown(editor, event)) {
+    return true;
+  }
+
   if (handleToolShortcutKeyDown(editor, event)) {
     return true;
   }
@@ -224,6 +228,25 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   }
 
   return handleDeleteShortcutKeyDown(editor, event, key);
+};
+
+const FLIP_SHORTCUT_AXES = {
+  KeyH: "horizontal",
+  KeyV: "vertical",
+} as const;
+
+// Shift+H / Shift+V flip when something flippable is selected; otherwise the
+// keys fall through to the H and V tool shortcuts.
+const handleFlipShortcutKeyDown = (editor, event) => {
+  const axis = FLIP_SHORTCUT_AXES[event.code];
+
+  if (!(event.shiftKey && axis && editor.canFlip())) {
+    return false;
+  }
+
+  event.preventDefault();
+  editor.flip(axis);
+  return true;
 };
 
 export const handleWindowKeyDown = (editor, event) => {

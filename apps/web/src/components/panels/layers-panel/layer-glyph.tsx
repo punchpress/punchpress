@@ -2,6 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 export const LAYER_SHORTCUTS = {
   duplicate: "⌘J",
+  flipHorizontal: "⇧H",
+  flipVertical: "⇧V",
   bringToFront: "]",
   group: "⌘G",
   sendToBack: "[",
