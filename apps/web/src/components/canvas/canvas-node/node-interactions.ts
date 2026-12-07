@@ -228,6 +228,7 @@ export const startCanvasNodeDragSession = ({
           x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
           y: round(nextCanvasPoint.y - startCanvasPoint.y, 2),
         },
+        snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
       });
     });
 

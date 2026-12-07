@@ -3,6 +3,8 @@ import { getNodeX, getNodeY } from "../nodes/text/model";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { round } from "../primitives/math";
+import { SNAP_SCREEN_PX, snapBounds } from "../snapping/snap-match";
+import { getSnapTargets, getUnionSnapBounds } from "../snapping/snap-targets";
 
 export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undefined } = {}) => {
   const requestedNodeIds =
@@ -53,12 +55,14 @@ export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undef
   // placement resolution is cached across delta-only updates.
   return {
     baseBBoxes,
+    baseSnapBounds: getUnionSnapBounds(editor, requestedNodeIds),
     baseTransforms,
     effectiveNodeIdSet: new Set(resolvedNodeIds),
     nodeIds: [...resolvedNodeIds],
     previewNodeIdSet: new Set([...resolvedNodeIds, ...requestedNodeIds]),
     previewNodeIds: [...requestedNodeIds],
     previewDelta: { x: 0, y: 0 },
+    snapTargets: null,
   };
 };
 
@@ -170,6 +174,39 @@ const AXIS_DIRECTIONS = [
   { x: -Math.SQRT1_2, y: Math.SQRT1_2 },
 ];
 
+/**
+ * Snaps the dragged selection bounds to nearby edges and centers. An axis
+ * lock only snaps along its own axis; a diagonal lock does not snap.
+ */
+const getSnappedMoveOffset = (editor, session, offset, lockAxis: boolean) => {
+  const bounds = session.baseSnapBounds;
+  const axes = {
+    x: !lockAxis || offset.y === 0,
+    y: !lockAxis || offset.x === 0,
+  };
+
+  if (!(bounds && (axes.x || axes.y))) {
+    return { guides: [], offset };
+  }
+
+  session.snapTargets ??= getSnapTargets(editor, session.nodeIds);
+  const result = snapBounds(
+    {
+      maxX: bounds.maxX + offset.x,
+      maxY: bounds.maxY + offset.y,
+      minX: bounds.minX + offset.x,
+      minY: bounds.minY + offset.y,
+    },
+    session.snapTargets,
+    { axes, threshold: SNAP_SCREEN_PX / editor.zoom }
+  );
+
+  return {
+    guides: result.guides,
+    offset: { x: offset.x + result.delta.x, y: offset.y + result.delta.y },
+  };
+};
+
 /** Projects a drag onto the nearest horizontal, vertical, or 45 degree axis. */
 const getAxisLockedOffset = (offset) => {
   let best = { x: offset.x, y: 0 };
@@ -190,7 +227,7 @@ const getAxisLockedOffset = (offset) => {
 export const updateMoveSelection = (
   editor,
   session,
-  { delta = undefined, dragEvents = undefined, left = undefined, lockAxis = false, offset = undefined, top = undefined } = {}
+  { delta = undefined, dragEvents = undefined, left = undefined, lockAxis = false, offset = undefined, snap = false, top = undefined } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformMoveAbsolute, () => {
     if (!session) {
@@ -198,11 +235,14 @@ export const updateMoveSelection = (
     }
 
     if (offset) {
-      return setMoveSelectionPreview(
-        editor,
-        session,
-        lockAxis ? getAxisLockedOffset(offset) : offset
-      );
+      const lockedOffset = lockAxis ? getAxisLockedOffset(offset) : offset;
+      const snapped =
+        snap && editor.snappingEnabled
+        ? getSnappedMoveOffset(editor, session, lockedOffset, lockAxis)
+        : { guides: [], offset: lockedOffset };
+
+      editor.setSnapGuides(snapped.guides);
+      return setMoveSelectionPreview(editor, session, snapped.offset);
     }
 
     if (delta) {

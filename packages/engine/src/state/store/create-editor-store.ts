@@ -107,6 +107,8 @@ export const createEditorStore = ({
       penPointTypeToggleModifierPressed: false,
       rasterCropSession: null,
       selectedNodeIds: [],
+      snapGuides: [],
+      snappingEnabled: true,
       spacePressed: false,
       viewport: {
         x: 0,
@@ -115,6 +117,12 @@ export const createEditorStore = ({
       },
       setBrushResizeAnchor: (brushResizeAnchor) => {
         setEditorState({ brushResizeAnchor });
+      },
+      setSnapGuides: (snapGuides) => {
+        setEditorState({ snapGuides });
+      },
+      setSnappingEnabled: (snappingEnabled) => {
+        setEditorState({ snappingEnabled, snapGuides: [] });
       },
       setBrushSettings: (patch, toolId) => {
         setEditorState((state) => ({

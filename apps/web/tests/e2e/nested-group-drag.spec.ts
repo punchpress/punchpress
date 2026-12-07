@@ -7,6 +7,7 @@ import {
 } from "@punchpress/engine";
 import { saveDesignDocument } from "@punchpress/punch-schema";
 import {
+  disableSnapping,
   expectCoordinateShift,
   expectRectShift,
   getNodeSnapshot,
@@ -106,6 +107,7 @@ test("dragging nested groups with a leaf previews every shell and commits one un
   };
 
   await page.mouse.move(start.x, start.y);
+  await disableSnapping(page);
   await page.mouse.down();
   await page.mouse.move(start.x + DELTA.x, start.y + DELTA.y, { steps: 10 });
 

@@ -5,6 +5,14 @@
     vector-effect: non-scaling-stroke;
   }
 
+  .canvas-snap-guide {
+    pointer-events: none;
+    stroke: var(--canvas-snap-guide);
+    stroke-opacity: var(--canvas-snap-guide-opacity);
+    stroke-width: var(--canvas-snap-guide-width);
+    vector-effect: non-scaling-stroke;
+  }
+
   .canvas-guide-hit-target {
     fill: none;
     pointer-events: stroke;

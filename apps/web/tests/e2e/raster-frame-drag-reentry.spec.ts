@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { gotoEditor, loadDocument, resetViewport } from "./helpers/editor";
+import {
+  disableSnapping,
+  gotoEditor,
+  loadDocument,
+  resetViewport,
+} from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
 const RASTER_COLOR = { blue: 122, green: 0, red: 230 };
@@ -104,6 +109,7 @@ test("Frame reveals Raster pixels that re-enter during one held drag", async ({
   }
 
   await page.mouse.move(strokeStart.x, strokeStart.y);
+  await disableSnapping(page);
   await page.mouse.down();
   for (const point of remainingStrokePoints) {
     await page.mouse.move(point.x, point.y, { steps: 4 });
@@ -427,6 +433,7 @@ test("canvas drag keeps a Raster nested and clipped by its Frame", async ({
   const outsidePoint = { x: start.x + deltaX, y: start.y };
 
   await page.mouse.move(start.x, start.y);
+  await disableSnapping(page);
   await page.mouse.down();
   await page.mouse.move(outsidePoint.x, outsidePoint.y, { steps: 8 });
   await waitForPaint(page);

@@ -556,6 +556,7 @@ export const CanvasSingleSelectionForeground = ({
           x: nextCanvasPoint.x - startCanvasPoint.x,
           y: nextCanvasPoint.y - startCanvasPoint.y,
         },
+        snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
       });
     };
 
@@ -624,6 +625,7 @@ export const CanvasSingleSelectionForeground = ({
         pointCanvas,
         preserveAspectRatio: moveEvent.shiftKey,
         preview: usesBoxResize,
+        snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
       });
     };
 

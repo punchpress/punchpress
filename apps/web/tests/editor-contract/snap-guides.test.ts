@@ -1,0 +1,156 @@
+import { describe, expect, test } from "bun:test";
+import { Editor } from "@punchpress/engine";
+
+const addShape = (editor: Editor, point: { x: number; y: number }) => {
+  editor.addShapeNode(point, "polygon");
+  return editor.selectedNodeId as string;
+};
+
+// Default polygon shapes are 280 x 180, centered on the insertion point.
+const createScene = () => {
+  const editor = new Editor();
+  const anchorId = addShape(editor, { x: 0, y: 0 });
+  const movingId = addShape(editor, { x: 1000, y: 300 });
+  return { anchorId, editor, movingId };
+};
+
+const dragBy = (editor: Editor, nodeId: string, offset, options = {}) => {
+  const session = editor.beginSelectionDrag({ nodeId });
+  editor.updateSelectionDrag(session, { offset, ...options });
+  return session;
+};
+
+describe("Snap guides", () => {
+  test("a dragged edge snaps to a nearby edge and guides every aligned line", () => {
+    const { editor, movingId } = createScene();
+
+    const session = dragBy(
+      editor,
+      movingId,
+      { x: -997, y: -150 },
+      { snap: true }
+    );
+
+    // Equal widths align left edges, centers, and right edges together.
+    expect(editor.snapGuides).toEqual([
+      { axis: "x", end: 240, position: -140, start: -90 },
+      { axis: "x", end: 240, position: 0, start: -90 },
+      { axis: "x", end: 240, position: 140, start: -90 },
+    ]);
+
+    editor.endSelectionDrag(session);
+
+    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 0, y: 150 });
+    expect(editor.snapGuides).toEqual([]);
+  });
+
+  test("snapping matches centers as well as edges", () => {
+    const { editor, movingId } = createScene();
+
+    const session = dragBy(
+      editor,
+      movingId,
+      { x: -600, y: -296 },
+      { snap: true }
+    );
+    editor.endSelectionDrag(session);
+
+    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 400, y: 0 });
+  });
+
+  test("dragging with snapping off moves freely", () => {
+    const { editor, movingId } = createScene();
+
+    const session = dragBy(editor, movingId, { x: -997, y: -150 });
+
+    expect(editor.snapGuides).toEqual([]);
+    editor.endSelectionDrag(session);
+    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
+  });
+
+  test("a resize handle snaps to a neighbor's edge", () => {
+    const editor = new Editor();
+    addShape(editor, { x: 400, y: 0 });
+    const nodeId = addShape(editor, { x: 0, y: 500 });
+    const session = editor.beginResizeSelection({
+      anchorCanvas: { x: -140, y: 500 },
+      handle: "e",
+      nodeId,
+      pointerCanvas: { x: 140, y: 500 },
+    });
+
+    editor.updateResizeSelection(session, {
+      pointCanvas: { x: 263, y: 520 },
+      preview: true,
+      snap: true,
+    });
+
+    expect(editor.snapGuides).toEqual([
+      { axis: "x", end: 590, position: 260, start: -90 },
+    ]);
+
+    editor.commitResizeSelection(session);
+
+    expect(editor.getNodeTransformFrame(nodeId)?.bounds).toMatchObject({
+      maxX: 260,
+      minX: -140,
+    });
+    expect(editor.snapGuides).toEqual([]);
+  });
+
+  test("cancelling a snapped drag clears the guides", () => {
+    const { editor, movingId } = createScene();
+    const mark = editor.markHistoryStep("resize");
+    const session = editor.beginResizeSelection({
+      anchorCanvas: { x: 860, y: 300 },
+      handle: "e",
+      nodeId: movingId,
+      pointerCanvas: { x: 1140, y: 300 },
+    });
+
+    editor.updateResizeSelection(session, {
+      pointCanvas: { x: 1141, y: 300 },
+      preview: true,
+      snap: true,
+    });
+    editor.cancelGesture(mark);
+
+    expect(editor.snapGuides).toEqual([]);
+  });
+});
+
+describe("Snapping toggle", () => {
+  test("Shift+Command+; turns snapping off for later drags", () => {
+    const { editor, movingId } = createScene();
+    let prevented = false;
+
+    editor.handleCanvasShortcutKeyDown(
+      {
+        altKey: false,
+        code: "Semicolon",
+        ctrlKey: false,
+        key: ":",
+        metaKey: true,
+        preventDefault: () => {
+          prevented = true;
+        },
+        shiftKey: true,
+        target: null,
+      },
+      ":"
+    );
+
+    expect(prevented).toBe(true);
+    expect(editor.snappingEnabled).toBe(false);
+
+    const session = dragBy(
+      editor,
+      movingId,
+      { x: -997, y: -150 },
+      { snap: true }
+    );
+    editor.endSelectionDrag(session);
+
+    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
+  });
+});

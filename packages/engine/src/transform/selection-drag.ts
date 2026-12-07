@@ -15,6 +15,7 @@ type SelectionDragOptions = {
   left?: number;
   lockAxis?: boolean;
   offset?: { x: number; y: number };
+  snap?: boolean;
   top?: number;
 };
 
@@ -114,6 +115,8 @@ export const endSelectionDrag = (editor, session, options: SelectionDragOptions 
     if (options.delta || hasAbsoluteMoveInput(options)) {
       updateSelectionDrag(editor, session, options);
     }
+
+    editor.setSnapGuides([]);
 
     if (options.cancel || !session.changed) {
       editor.setSelectionDragPreview(null);

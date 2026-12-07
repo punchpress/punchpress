@@ -169,6 +169,16 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return true;
   }
 
+  if (
+    (event.metaKey || event.ctrlKey) &&
+    event.shiftKey &&
+    event.code === "Semicolon"
+  ) {
+    event.preventDefault();
+    editor.toggleSnapping();
+    return true;
+  }
+
   if ((event.metaKey || event.ctrlKey) && event.shiftKey && key === "n") {
     event.preventDefault();
     editor.addEmptyLayer();

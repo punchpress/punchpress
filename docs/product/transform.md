@@ -3,6 +3,7 @@ summary: Defines product behavior for moving, resizing, rotating, drag previews,
 read_when:
   - changing move, resize, rotate, drag preview, transform handles, selection frames, or group/multi-selection transforms
   - changing transform modifier keys (Shift, Option) or their live mid-gesture behavior
+  - changing snapping targets, thresholds, or snap guides
   - debugging transform boxes that jump, resize from the wrong anchor, or diverge from visible artwork
 ---
 
@@ -56,6 +57,23 @@ preview immediately, and the state at release is what commits.
 | Rotate | Shift | Snap a single object to absolute 15° angles; a multi-selection rotates in 15° steps. |
 | Move | Shift | Lock to the nearest horizontal, vertical, or 45° axis. |
 | Move | Option at press | Duplicate, then move the copy. |
+| Move, box resize | Command | Turn snapping off while held. |
+
+## Snapping
+
+- Moving a selection snaps its left, center, or right edge (and top, middle,
+  or bottom) to the same lines of artboards and top-level objects, including
+  the artboard that contains it. Objects in the moving selection, and groups
+  that contain it, are never targets.
+- Dragging a resize handle of an unrotated shape, image, or artboard snaps that
+  handle to the same lines along the axes it controls. Scale resizes (text,
+  multi-selection) and rotated objects do not snap.
+- Snapping engages within 6 screen pixels at any zoom.
+- While snapped, a faint 1px line in the selection color marks every aligned
+  line, spanning the moving object and the target. Guides clear on release or
+  cancel.
+- A Shift axis lock only snaps along its axis; a diagonal lock does not snap.
+- Shift+Command+; toggles snapping for the session.
 
 ## Feedback
 

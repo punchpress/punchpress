@@ -1426,6 +1426,32 @@ export class Editor {
     return this.getState().brushResizeAnchor;
   }
 
+  /** Alignment lines shown while a move or resize is snapped. */
+  get snapGuides() {
+    return this.getState().snapGuides;
+  }
+
+  /** Whether drags and handle resizes snap to nearby edges and centers. */
+  get snappingEnabled() {
+    return this.getState().snappingEnabled;
+  }
+
+  setSnapping(enabled: boolean) {
+    this.getState().setSnappingEnabled(enabled);
+  }
+
+  toggleSnapping() {
+    this.setSnapping(!this.snappingEnabled);
+  }
+
+  setSnapGuides(guides) {
+    if (guides.length === 0 && this.snapGuides.length === 0) {
+      return;
+    }
+
+    this.getState().setSnapGuides(guides);
+  }
+
   getBrushToolPresetId(toolId = this.activeTool) {
     if (!(toolId === "brush" || toolId === "eraser")) {
       return null;
@@ -2542,6 +2568,7 @@ export class Editor {
 
   cancelGesture(mark) {
     this.setSelectionDragPreview(null);
+    this.setSnapGuides([]);
     return this.history.revertToMark(mark);
   }
 

@@ -338,6 +338,7 @@ export const CanvasMultiSelectionForeground = ({
           x: nextCanvasPoint.x - startCanvasPoint.x,
           y: nextCanvasPoint.y - startCanvasPoint.y,
         },
+        snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
       });
     };
 

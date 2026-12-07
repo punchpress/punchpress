@@ -2,6 +2,7 @@ import { PERF_COUNTERS } from "@punchpress/engine";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasRasterCropOverlay } from "./raster-crop-overlay";
 import { CanvasHoverPreview } from "./visuals/hover-preview";
+import { CanvasSnapGuides } from "./visuals/snap-guides";
 
 // Stage-local overlays scroll and zoom with canvas content.
 export const CanvasStageOverlays = () => {
@@ -11,6 +12,7 @@ export const CanvasStageOverlays = () => {
     <>
       <CanvasHoverPreview />
       <CanvasRasterCropOverlay />
+      <CanvasSnapGuides />
     </>
   );
 };

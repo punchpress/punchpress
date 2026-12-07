@@ -85,6 +85,13 @@ export const gotoEditor = async (page) => {
   await expect(page.getByRole("button", { name: "Text (T)" })).toBeVisible();
 };
 
+/** For specs asserting exact drag distances that snapping would adjust. */
+export const disableSnapping = (page) => {
+  return page.evaluate(() => {
+    window.__PUNCHPRESS_EDITOR__?.setSnapping(false);
+  });
+};
+
 export const pauseForUi = async (page, duration = stepDelayMs) => {
   if (duration <= 0) {
     return;

@@ -22,6 +22,8 @@ import { getNodeWorldCenter } from "../primitives/resize-from-center";
 import { getNodeWorldPoint } from "../primitives/rotation";
 import { getResizedShapeNodeUpdate } from "../primitives/shape-resize";
 import { getRasterBoxResizeUpdate } from "../raster/resize";
+import { SNAP_SCREEN_PX, snapPoint } from "../snapping/snap-match";
+import { getNodeSnapBounds, getSnapTargets } from "../snapping/snap-targets";
 
 const CORNER_DIRECTION = {
   ne: [1, -1],
@@ -283,11 +285,18 @@ export const beginResizeSelection = (
       nodeIds,
     });
 
-    if (!(session && pointerCanvas)) {
+    if (!session) {
       return session;
     }
 
-    return { ...session, startPointCanvas: { ...pointerCanvas } };
+    return {
+      ...session,
+      baseSnapBounds:
+        "handle" in session && session.handle
+          ? getNodeSnapBounds(editor, session.nodeIds[0])
+          : null,
+      startPointCanvas: pointerCanvas ? { ...pointerCanvas } : null,
+    };
   });
 };
 
@@ -368,17 +377,60 @@ const beginResizeSelectionMeasured = (
 export const updateResizeSelection = (
   editor,
   session,
-  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, queueRefresh = undefined, scale = undefined } = {}
+  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, queueRefresh = undefined, scale = undefined, snap = false } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformResizeUpdate, () =>
     updateResizeSelectionMeasured(editor, session, {
       fromCenter,
-      pointCanvas,
+      pointCanvas:
+        snap && editor.snappingEnabled
+        ? getSnappedResizePoint(editor, session, pointCanvas)
+        : clearResizeSnap(editor, pointCanvas),
       preserveAspectRatio,
       preview,
       scale,
     })
   );
+};
+
+const BOX_RESIZE_MODES = new Set(["artboard-box", "raster-box", "shape-box"]);
+
+const clearResizeSnap = (editor, pointCanvas) => {
+  editor.setSnapGuides([]);
+  return pointCanvas;
+};
+
+/**
+ * Snaps the dragged handle of an unrotated box resize to nearby edges and
+ * centers along the axes that handle controls.
+ */
+const getSnappedResizePoint = (editor, session, pointCanvas) => {
+  const handle = session?.handle;
+
+  if (
+    !(
+      pointCanvas &&
+      handle &&
+      session.baseSnapBounds &&
+      BOX_RESIZE_MODES.has(session.mode) &&
+      !session.baseNode?.transform?.rotation
+    )
+  ) {
+    return clearResizeSnap(editor, pointCanvas);
+  }
+
+  session.snapTargets ??= getSnapTargets(editor, session.nodeIds);
+  const result = snapPoint(pointCanvas, session.snapTargets, {
+    axes: {
+      x: handle.endsWith("e") || handle.endsWith("w"),
+      y: handle.startsWith("n") || handle.startsWith("s"),
+    },
+    span: session.baseSnapBounds,
+    threshold: SNAP_SCREEN_PX / editor.zoom,
+  });
+
+  editor.setSnapGuides(result.guides);
+  return result.point;
 };
 
 /**
@@ -557,6 +609,8 @@ const updateResizeSelectionMeasured = (
 
 export const commitResizeSelection = (editor, session) => {
   return measurePerf(PERF_SPANS.transformResizeCommit, () => {
+    editor.setSnapGuides([]);
+
     if (
       session?.mode === "raster-scale" ||
       session?.mode === "raster-box"
