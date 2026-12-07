@@ -1,4 +1,9 @@
 import {
+  handleCharacterAdjustmentKeyDown,
+  kern as kernEditingCharacters,
+  shiftBaseline as shiftEditingBaseline,
+} from "./editing/character-adjustments";
+import {
   createLocalFontDescriptor,
   DEFAULT_LOCAL_FONT,
   type LocalFontDescriptor,
@@ -607,6 +612,11 @@ export class Editor {
 
   get editingNode() {
     return this.getNode(this.editingNodeId);
+  }
+
+  /** Caret or selected character range inside the text being edited. */
+  get editingSelection() {
+    return this.getState().editingSelection;
   }
 
   get editingText() {
@@ -2333,6 +2343,22 @@ export class Editor {
 
   setEditingText(value) {
     setEditorEditingText(this, value);
+  }
+
+  setEditingSelection(range: { end: number; start: number }) {
+    this.getState().setEditingSelection(range);
+  }
+
+  kern(amount: number) {
+    return kernEditingCharacters(this, amount);
+  }
+
+  shiftBaseline(amount: number) {
+    return shiftEditingBaseline(this, amount);
+  }
+
+  handleTextEditingKeyDown(event) {
+    return handleCharacterAdjustmentKeyDown(this, event);
   }
 
   setSelectedText(text) {

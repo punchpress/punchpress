@@ -86,6 +86,15 @@ export const localFontSchema = z
   })
   .strict();
 
+// Per-character adjustments in 1/1000 em, indexed by code point. `kerning`
+// adds space after the character; `baselineShift` raises it.
+const characterStyleSchema = z
+  .object({
+    baselineShift: finiteNumber.optional(),
+    kerning: finiteNumber.optional(),
+  })
+  .strict();
+
 export const textNodeSchema = baseNodeSchema
   .extend({
     type: z.literal("text"),
@@ -94,6 +103,7 @@ export const textNodeSchema = baseNodeSchema
     transform: transformSchema,
     fontSize: finiteNumber,
     tracking: finiteNumber,
+    characterStyles: z.array(characterStyleSchema).optional(),
     appearance: appearanceSchema,
     effects: effectsSchema.optional(),
     warp: warpSchema,

@@ -6,7 +6,7 @@ export const measureStraightText = (node, font) => {
   const mergedContours: ReturnType<typeof translateContours> = [];
 
   for (const glyph of layout.glyphs) {
-    mergedContours.push(...translateContours(glyph.contours, glyph.baseX, 0));
+    mergedContours.push(...translateContours(glyph.contours, glyph.baseX, glyph.baseY));
   }
 
   if (mergedContours.length === 0) {

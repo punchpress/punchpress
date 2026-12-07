@@ -404,17 +404,18 @@ export const buildCircleTextGeometry = (layout, node) => {
         Number(format(point.x)),
         Number(format(point.y)),
         Number(format(rotationDeg)),
-        Number(format(-glyph.centerX))
+        Number(format(-glyph.centerX)),
+        Number(format(glyph.baseY))
       ),
       transform: `translate(${format(point.x)} ${format(point.y)}) rotate(${format(
         rotationDeg
-      )}) translate(${format(-glyph.centerX)} 0)`,
+      )}) translate(${format(-glyph.centerX)} ${format(glyph.baseY)})`,
     });
 
     mergedContours.push(
       ...mapContours(glyph.contours, (contourPoint) => {
         const shiftedX = contourPoint.x - glyph.centerX;
-        const shiftedY = contourPoint.y;
+        const shiftedY = contourPoint.y + glyph.baseY;
         const angleRad = (rotationDeg * Math.PI) / 180;
         const rotatedX =
           shiftedX * Math.cos(angleRad) - shiftedY * Math.sin(angleRad);
@@ -440,13 +441,14 @@ export const buildCircleTextGeometry = (layout, node) => {
   };
 };
 
-// translate(x y) rotate(deg) translate(shift 0), from the same rounded values
+// translate(x y) rotate(deg) translate(shift shiftY), from the same rounded values
 // the glyph's transform string uses, so paint servers can undo it exactly.
 const getGlyphLayoutMatrix = (
   x: number,
   y: number,
   deg: number,
-  shift: number
+  shift: number,
+  shiftY = 0
 ) => {
   const radians = (deg * Math.PI) / 180;
   const cos = Math.cos(radians);
@@ -457,7 +459,7 @@ const getGlyphLayoutMatrix = (
     b: sin,
     c: -sin,
     d: cos,
-    e: x + cos * shift,
-    f: y + sin * shift,
+    e: x + cos * shift - sin * shiftY,
+    f: y + sin * shift + cos * shiftY,
   };
 };

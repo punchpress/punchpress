@@ -1,5 +1,6 @@
 import { measurePerf } from "../../perf/perf-hooks";
 import { PERF_SPANS } from "../../perf/perf-labels";
+import { remapCharacterStyles } from "../../nodes/text/character-styles";
 import { commitEditingState, finalizeEditingState } from "./editing-state";
 import {
   enterTextEditingInteractionState,
@@ -30,9 +31,15 @@ export const createEditingStoreActions = (set) => {
           editingOriginalText: "",
           editingText: state.editingOriginalText,
           ...resetTransientCanvasInteractionState(),
-          nodes: mapNodeById(state.nodes, state.editingNodeId, {
+          nodes: mapNodeById(state.nodes, state.editingNodeId, (node) => ({
+            ...node,
+            characterStyles: remapCharacterStyles(
+              node.characterStyles,
+              state.editingText,
+              state.editingOriginalText
+            ),
             text: state.editingOriginalText,
-          }),
+          })),
         });
       });
     },
@@ -70,9 +77,15 @@ export const createEditingStoreActions = (set) => {
 
         return withDocumentMutation(state, {
           editingText: value,
-          nodes: mapNodeById(state.nodes, state.editingNodeId, {
+          nodes: mapNodeById(state.nodes, state.editingNodeId, (node) => ({
+            ...node,
+            characterStyles: remapCharacterStyles(
+              node.characterStyles,
+              state.editingText,
+              value
+            ),
             text: value.length > 0 ? value : " ",
-          }),
+          })),
         });
       });
     },
@@ -94,6 +107,10 @@ export const createEditingStoreActions = (set) => {
           activeTool: "pointer",
           editingNodeId: node.id,
           editingOriginalText: node.text,
+          editingSelection: {
+            end: [...node.text].length,
+            start: [...node.text].length,
+          },
           editingText: node.text,
           ...enterTextEditingInteractionState(),
           selectedNodeIds: [node.id],

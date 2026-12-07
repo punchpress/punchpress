@@ -84,7 +84,7 @@ const getMergedGlyphContours = (layout) => {
     /** @type {Array<{ closed: boolean, points: Array<{ x: number, y: number }> }>} */ ([]);
 
   for (const glyph of layout.glyphs) {
-    contours.push(...translateContours(glyph.contours, glyph.baseX, 0));
+    contours.push(...translateContours(glyph.contours, glyph.baseX, glyph.baseY));
   }
 
   return contours;
@@ -262,14 +262,15 @@ const buildFlatGeometry = (layout, node) => {
 
   for (const [index, glyph] of layout.glyphs.entries()) {
     const x = Number(format(glyph.baseX));
+    const y = Number(format(glyph.baseY));
 
     paths.push({
       // Glyph-local, like `d`; sizes outside-stroke masks per glyph.
       bounds: glyph.bounds ?? null,
       key: `glyph-${index}`,
       d: glyph.path,
-      layoutMatrix: { a: 1, b: 0, c: 0, d: 1, e: x, f: 0 },
-      transform: `translate(${format(glyph.baseX)} 0)`,
+      layoutMatrix: { a: 1, b: 0, c: 0, d: 1, e: x, f: y },
+      transform: `translate(${format(glyph.baseX)} ${format(glyph.baseY)})`,
     });
   }
 

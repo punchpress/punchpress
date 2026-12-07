@@ -1,4 +1,8 @@
-import { isNodeVisible, resolveTrackingPx } from "@punchpress/engine";
+import {
+  getKerningWidthPx,
+  isNodeVisible,
+  resolveTrackingPx,
+} from "@punchpress/engine";
 import { useEffect, useRef, useState } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
@@ -18,7 +22,7 @@ const clamp = (value, min, max) => {
   return Math.min(Math.max(value, min), max);
 };
 
-const measureTextWidth = (input, text, tracking, fontSize) => {
+const measureTextWidth = (input, text, node) => {
   if (!measurementContext) {
     return 0;
   }
@@ -26,10 +30,20 @@ const measureTextWidth = (input, text, tracking, fontSize) => {
   measurementContext.font = window.getComputedStyle(input).font;
 
   const width = measurementContext.measureText(text).width;
+  const characterCount = [...text].length;
   const trackingWidth =
-    Math.max(text.length - 1, 0) * resolveTrackingPx(tracking, fontSize);
+    Math.max(characterCount - 1, 0) *
+    resolveTrackingPx(node.tracking, node.fontSize);
 
-  return Math.max(width + trackingWidth, 0);
+  return Math.max(
+    width + trackingWidth + getKerningWidthPx(node, characterCount),
+    0
+  );
+};
+
+// Input offsets count UTF-16 units; character styles count code points.
+const toCharacterIndex = (value: string, offset: number) => {
+  return [...value.slice(0, offset)].length;
 };
 
 export const CanvasTextEditor = () => {
@@ -44,6 +58,7 @@ export const CanvasTextEditor = () => {
     (editor) => editor.editingRenderFrame || editor.editingFrame
   );
   const editingText = useEditorValue((_, state) => state.editingText);
+  const editingNodeId = editingNode?.id;
   const fontFamily = useEditorValue((editor) => editor.editingFontFamily);
   const zoom = useEditorViewportValue((editor) => editor.zoom);
   const ignoreInitialBlurRef = useRef(false);
@@ -53,9 +68,13 @@ export const CanvasTextEditor = () => {
   const [isCaretSettling, setIsCaretSettling] = useState(true);
 
   const updateSelectionRange = (input) => {
-    setSelectionRange({
-      end: input.selectionEnd ?? input.value.length,
-      start: input.selectionStart ?? input.value.length,
+    const end = input.selectionEnd ?? input.value.length;
+    const start = input.selectionStart ?? input.value.length;
+
+    setSelectionRange({ end, start });
+    editor.setEditingSelection({
+      end: toCharacterIndex(input.value, end),
+      start: toCharacterIndex(input.value, start),
     });
     setCaretRevision((value) => value + 1);
   };
@@ -71,8 +90,10 @@ export const CanvasTextEditor = () => {
     });
   };
 
+  // Focus once per edit session; node updates while typing or kerning must
+  // not move the caret.
   useEffect(() => {
-    if (!editingNode) {
+    if (!editingNodeId) {
       return;
     }
 
@@ -99,7 +120,7 @@ export const CanvasTextEditor = () => {
       window.clearTimeout(timeoutId);
       ignoreInitialBlurRef.current = false;
     };
-  }, [editingNode]);
+  }, [editingNodeId]);
 
   useEffect(() => {
     setIsCaretSettling(true);
@@ -127,20 +148,10 @@ export const CanvasTextEditor = () => {
   const caretIndex = hasCollapsedSelection ? selectionRange.end : null;
   const caretOffset =
     input && caretIndex !== null
-      ? measureTextWidth(
-          input,
-          editingText.slice(0, caretIndex),
-          editingNode.tracking,
-          editingNode.fontSize
-        )
+      ? measureTextWidth(input, editingText.slice(0, caretIndex), editingNode)
       : 0;
   const totalTextWidth = input
-    ? measureTextWidth(
-        input,
-        editingText,
-        editingNode.tracking,
-        editingNode.fontSize
-      )
+    ? measureTextWidth(input, editingText, editingNode)
     : 0;
   const caretLeft =
     caretIndex !== null
@@ -199,6 +210,12 @@ export const CanvasTextEditor = () => {
           updateSelectionRange(event.currentTarget);
         }}
         onKeyDown={(event) => {
+          // Sync first: arrow keys move the caret a frame before keyup.
+          updateSelectionRange(event.currentTarget);
+          if (editor.handleTextEditingKeyDown(event)) {
+            return;
+          }
+
           if (event.key === "Enter") {
             event.preventDefault();
             editor.finalizeEditing();

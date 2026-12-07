@@ -159,6 +159,7 @@ export const textNodeCapabilities = {
 
   getGeometrySignature: (node, fontRevision) => {
     return JSON.stringify({
+      characterStyles: node.characterStyles,
       fontRevision,
       font: node.font,
       fontSize: node.fontSize,

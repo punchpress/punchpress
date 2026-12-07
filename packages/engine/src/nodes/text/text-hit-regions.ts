@@ -70,10 +70,14 @@ export const buildWordBridgeContours = (layout, node) => {
       createBridgeContour(
         left,
         right,
-        Math.min(leftGlyph.bounds.minY, rightGlyph.bounds.minY) -
-          verticalPadding,
-        Math.max(leftGlyph.bounds.maxY, rightGlyph.bounds.maxY) +
-          verticalPadding
+        Math.min(
+          leftGlyph.baseY + leftGlyph.bounds.minY,
+          rightGlyph.baseY + rightGlyph.bounds.minY
+        ) - verticalPadding,
+        Math.max(
+          leftGlyph.baseY + leftGlyph.bounds.maxY,
+          rightGlyph.baseY + rightGlyph.bounds.maxY
+        ) + verticalPadding
       )
     );
   }

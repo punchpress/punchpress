@@ -1,0 +1,164 @@
+import { describe, expect, test } from "bun:test";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { getLocalFontId } from "@punchpress/punch-schema";
+
+const FONT = {
+  family: "Arial",
+  fullName: "Arial",
+  postscriptName: "ArialMT",
+  style: "Regular",
+} as const;
+const NODE_ID = "kern-text";
+const TRANSLATE_PATTERN = /^translate\(([-\d.]+) ([-\d.]+)\)/;
+
+// Every glyph advances 500/1000 em and draws a 40px-wide box.
+const createFixedWidthFont = () => ({
+  charToGlyph: () => ({
+    advanceWidth: 500,
+    getPath: (_x: number, _y: number, fontSize: number) => ({
+      commands: [
+        { type: "M", x: 0, y: -0.8 * fontSize },
+        { type: "L", x: 40, y: -0.8 * fontSize },
+        { type: "L", x: 40, y: 0.2 * fontSize },
+        { type: "L", x: 0, y: 0.2 * fontSize },
+        { type: "Z" },
+      ],
+      toPathData: () => "",
+    }),
+  }),
+  unitsPerEm: 1000,
+});
+
+const createEditingEditor = (text = "ABCD") => {
+  const editor = new Editor();
+  editor.applyLocalFontCatalog({
+    error: "",
+    fonts: [{ ...FONT, id: "arialmt" }],
+    state: "ready",
+  });
+  editor.fonts.cache.set(getLocalFontId(FONT), {
+    descriptor: FONT,
+    font: createFixedWidthFont(),
+    status: "ready",
+  });
+  editor.getState().loadNodes([
+    {
+      appearance: createSolidAppearance({ fill: "#000000" }),
+      font: FONT,
+      fontSize: 100,
+      id: NODE_ID,
+      parentId: "root",
+      text,
+      tracking: 0,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "text",
+      visible: true,
+      warp: { kind: "none" },
+    },
+  ]);
+  editor.startEditing(editor.getNode(NODE_ID));
+
+  return editor;
+};
+
+const getGlyphOffsets = (editor: Editor) => {
+  return (
+    editor.getNodeGeometry(NODE_ID)?.paths.map((path) => {
+      const match = path.transform?.match(TRANSLATE_PATTERN);
+      return { x: Number(match?.[1]), y: Number(match?.[2]) };
+    }) ?? []
+  );
+};
+
+const getGaps = (editor: Editor) => {
+  const offsets = getGlyphOffsets(editor);
+  return offsets.slice(1).map((offset, index) => {
+    return Math.round((offset.x - (offsets[index]?.x ?? 0)) * 100) / 100;
+  });
+};
+
+const press = (
+  editor: Editor,
+  key: string,
+  modifiers: { metaKey?: boolean; shiftKey?: boolean } = {}
+) => {
+  return editor.handleTextEditingKeyDown({
+    altKey: true,
+    ctrlKey: false,
+    key,
+    metaKey: modifiers.metaKey ?? false,
+    preventDefault: () => undefined,
+    shiftKey: modifiers.shiftKey ?? false,
+  });
+};
+
+describe("Text character adjustments", () => {
+  test("Option+Right at the caret widens only the gap at the caret", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 2, start: 2 });
+    expect(getGaps(editor)).toEqual([50, 50, 50]);
+
+    expect(press(editor, "ArrowRight")).toBe(true);
+    press(editor, "ArrowRight", { metaKey: true });
+
+    // 20 + 100 thousandths of a 100px em = 12px wider than the natural 50px.
+    expect(getGaps(editor)).toEqual([50, 62, 50]);
+  });
+
+  test("Option+Left on a selection tightens the space after each selected glyph", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 3, start: 0 });
+
+    press(editor, "ArrowLeft");
+
+    expect(getGaps(editor)).toEqual([48, 48, 48]);
+  });
+
+  test("Option+Shift+Down lowers only the selected glyph", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 2, start: 1 });
+
+    press(editor, "ArrowDown", { shiftKey: true });
+
+    expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
+      0, 2, 0, 0,
+    ]);
+  });
+
+  test("typing keeps adjustments on the characters they were made on", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 2, start: 2 });
+    press(editor, "ArrowRight");
+
+    editor.setEditingText("XABCD");
+
+    expect(getGaps(editor)).toEqual([50, 50, 52, 50]);
+  });
+
+  test("adjustments save with the document and undo with the edit", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 1, start: 0 });
+    press(editor, "ArrowUp", { shiftKey: true });
+    editor.finalizeEditing();
+
+    const saved = JSON.parse(editor.serializeDocument());
+    const savedNode = saved.nodes.find((node) => node.id === NODE_ID);
+    expect(savedNode.characterStyles).toEqual([{ baselineShift: 20 }]);
+
+    editor.undo();
+    expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
+  });
+
+  test("plain arrows and Option without arrows are left to the text field", () => {
+    const editor = createEditingEditor();
+
+    expect(press(editor, "a")).toBe(false);
+    expect(
+      editor.handleTextEditingKeyDown({
+        altKey: false,
+        key: "ArrowLeft",
+        preventDefault: () => undefined,
+      })
+    ).toBe(false);
+  });
+});

@@ -23,6 +23,15 @@ Text editing happens directly on the canvas.
 - Editing may use a simplified straight preview for reliable caret and text
   selection behavior, as long as styling remains aligned with the designed text.
 
+## Kerning And Baseline Shift
+
+- Option+Left/Right kerns the gap at the caret; with a selection it adjusts the
+  space after each selected character. Each press is 20/1000 em.
+- Option+Shift+Up/Down raises or lowers the selected characters by 20/1000 em.
+- Holding Command makes either step five times larger.
+- Adjustments stay with their characters as text is typed or deleted, scale
+  with the font size, and follow warps.
+
 ## Create Text
 
 - Placing a text node immediately enters edit mode.

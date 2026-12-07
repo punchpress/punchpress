@@ -88,6 +88,7 @@ export const createEditorStore = ({
       eraserSettings: normalizeBrushSettings({}, DEFAULT_BRUSH_SETTINGS),
       editingNodeId: null,
       editingOriginalText: "",
+      editingSelection: { end: 0, start: 0 },
       editingText: "",
       fontCatalogError: "",
       fontCatalogState: "loading",
@@ -117,6 +118,9 @@ export const createEditorStore = ({
       },
       setBrushResizeAnchor: (brushResizeAnchor) => {
         setEditorState({ brushResizeAnchor });
+      },
+      setEditingSelection: (editingSelection) => {
+        setEditorState({ editingSelection });
       },
       setSnapGuides: (snapGuides) => {
         setEditorState({ snapGuides });

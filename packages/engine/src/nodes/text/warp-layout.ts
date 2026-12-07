@@ -1,3 +1,7 @@
+import {
+  getCharacterBaselineShiftPx,
+  getCharacterKerningPx,
+} from "./character-styles";
 import { commandsToContours, getBounds } from "../../primitives/path-geometry";
 import { resolveTrackingPx } from "./tracking";
 
@@ -34,11 +38,11 @@ export const layoutGlyphs = (node, font) => {
   const scale = node.fontSize / font.unitsPerEm;
 
   const glyphs =
-    /** @type {Array<{ advance: number, baseX: number, bounds: ReturnType<typeof getBounds>, centerX: number, char: string, contours: ReturnType<typeof commandsToContours>, path: string }>} */ ([]);
+    /** @type {Array<{ advance: number, baseX: number, baseY: number, bounds: ReturnType<typeof getBounds>, centerX: number, char: string, contours: ReturnType<typeof commandsToContours>, path: string }>} */ ([]);
   const naturalGlyphCenters = /** @type {number[]} */ ([]);
   let naturalCursorX = 0;
 
-  for (const char of text) {
+  for (const [characterIndex, char] of text.entries()) {
     const glyph = font.charToGlyph(char);
     const path = glyph.getPath(0, 0, node.fontSize);
     const contours = commandsToContours(path.commands, 1);
@@ -54,10 +58,15 @@ export const layoutGlyphs = (node, font) => {
       bounds,
       advance: naturalAdvance,
       baseX: naturalCursorX,
+      // Glyph space is y-down, so a raised baseline is a negative offset.
+      baseY: -getCharacterBaselineShiftPx(node, characterIndex),
       centerX,
     });
     naturalGlyphCenters.push(naturalCursorX + centerX);
     naturalCursorX += naturalAdvance;
+    if (characterIndex < text.length - 1) {
+      naturalCursorX += getCharacterKerningPx(node, characterIndex);
+    }
   }
 
   const naturalTotalWidth = Math.max(naturalCursorX, 0);

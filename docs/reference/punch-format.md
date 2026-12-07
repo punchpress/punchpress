@@ -42,7 +42,7 @@ not store image bytes inline.
 | `artboard` | Rectangular production surface: name, size, background, lock, transform. |
 | `empty` | Named layer placeholder with no rendered content yet. |
 | `group` | Named container with transform. |
-| `text` | Editable text, local font descriptor, size, tracking, appearance, warp, transform. |
+| `text` | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
 | `shape` | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform. |
 | `image` | Raster artwork that references a document raster asset. |
 | `vector` | Vector object with optional child paths and path composition. |
