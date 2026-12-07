@@ -81,11 +81,12 @@ test("uses a visible caret color in dark mode while editing text", async ({
     return window.getComputedStyle(element).cursor;
   });
   const editingSelectionStyles = await page
-    .locator(".canvas-shape-indicator")
+    .getByTestId("canvas-text-edit-underline")
     .evaluate((element) => {
       const styles = window.getComputedStyle(element);
 
       return {
+        borderBottomWidth: styles.borderBottomWidth,
         borderTopWidth: styles.borderTopWidth,
         outlineStyle: styles.outlineStyle,
       };
@@ -100,9 +101,11 @@ test("uses a visible caret color in dark mode while editing text", async ({
   expect(customCaretStyles.mixBlendMode).toBe("normal");
   expect(customCaretStyles.screenWidth).toBeCloseTo(1.5, 1);
   expect(inputCursor).toBe("text");
+  // Editing shows a thin underline, not a box around the text.
   expect(editingSelectionStyles).toEqual({
+    borderBottomWidth: "1px",
     borderTopWidth: "0px",
-    outlineStyle: "solid",
+    outlineStyle: "none",
   });
   expect(inputBlendMode).toBe("normal");
 });

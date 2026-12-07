@@ -12,7 +12,8 @@ Text editing happens directly on the canvas.
 
 ## Editing Mode
 
-- Entering edit mode keeps the node visibly selected.
+- Edit mode marks the text with a thin underline along its bottom edge instead
+  of a selection box.
 - Edit mode shows a caret and does not pre-highlight text by default.
 - The caret keeps a constant on-screen weight at any zoom and stays visible on
   both light and dark artwork.

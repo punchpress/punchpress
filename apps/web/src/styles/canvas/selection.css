@@ -1,8 +1,7 @@
 @layer components {
-  .canvas-shape-indicator {
+  .canvas-text-edit-underline {
     z-index: 8;
-    outline: var(--canvas-transform-width) solid var(--canvas-shape-indicator);
-    outline-offset: 0;
-    box-shadow: var(--canvas-shape-indicator-shadow);
+    border-bottom: 1px solid var(--canvas-text-edit-underline);
+    box-shadow: var(--canvas-text-edit-underline-halo);
   }
 }

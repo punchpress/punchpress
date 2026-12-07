@@ -1,5 +1,5 @@
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
-import { CanvasShapeIndicator } from "../visuals/shape-indicator";
+import { CanvasTextEditUnderline } from "../visuals/text-edit-underline";
 import { CanvasMultiSelectionForeground } from "./multi-selection-foreground";
 import { CanvasSingleSelectionForeground } from "./single-selection-foreground";
 
@@ -18,7 +18,7 @@ export const CanvasSelectionForeground = ({ viewportRevision }) => {
           nodeId={overlayState.selectedNodeId}
           selectionGhost={overlayState.selectionGhost || null}
         />
-        <CanvasShapeIndicator viewportRevision={viewportRevision} />
+        <CanvasTextEditUnderline viewportRevision={viewportRevision} />
       </>
     );
   }
@@ -33,10 +33,10 @@ export const CanvasSelectionForeground = ({ viewportRevision }) => {
           nodeIds={overlayState.nodeIds}
           selectedGroupNodeId={overlayState.selectedGroupNodeId}
         />
-        <CanvasShapeIndicator viewportRevision={viewportRevision} />
+        <CanvasTextEditUnderline viewportRevision={viewportRevision} />
       </>
     );
   }
 
-  return <CanvasShapeIndicator viewportRevision={viewportRevision} />;
+  return <CanvasTextEditUnderline viewportRevision={viewportRevision} />;
 };

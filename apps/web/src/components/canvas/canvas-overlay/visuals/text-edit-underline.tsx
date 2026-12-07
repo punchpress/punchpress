@@ -3,7 +3,9 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 
-export const CanvasShapeIndicator = ({ viewportRevision }) => {
+// Photoshop-style edit cue: a thin line along the bottom of the text frame
+// instead of a full box, so it stays out of the way of the glyphs.
+export const CanvasTextEditUnderline = ({ viewportRevision }) => {
   const editor = useEditor();
   const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
   const visibleSelectedNodeIds = useEditorValue((editor, state) => {
@@ -24,7 +26,8 @@ export const CanvasShapeIndicator = ({ viewportRevision }) => {
 
   return (
     <div
-      className="canvas-shape-indicator pointer-events-none absolute"
+      className="canvas-text-edit-underline pointer-events-none absolute"
+      data-testid="canvas-text-edit-underline"
       data-viewport-revision={viewportRevision}
       style={{
         height: `${editingSelectionRect.height}px`,
