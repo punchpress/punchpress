@@ -21,6 +21,7 @@ type CreateRasterStrokeInput = {
 export type RasterStroke = {
   append: (points: readonly RasterPoint[]) => void;
   cancel: () => void;
+  catchUp: () => void;
   commit: () => RasterCommit;
 };
 
@@ -83,6 +84,11 @@ export const createRasterStroke = ({
       requireActive();
       state = "cancelled";
       surfaceSession.cancel();
+    },
+    catchUp: () => {
+      if (state === "active") {
+        surfaceSession.applyDabs(generator.catchUp());
+      }
     },
     commit: () => {
       requireActive();
@@ -200,6 +206,7 @@ const createBoundedDabGenerator = (
 
       return dabs;
     },
+    catchUp: () => generator?.catchUp() || [],
     finish: () => generator?.finish() || [],
   };
 };

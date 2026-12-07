@@ -9,6 +9,8 @@ interface PlacementSessionUpdate {
   spaceKey?: boolean;
 }
 
+const SETTLE_DELAY_MS = 60;
+
 export const getPlacementSessionEventNames = (event) => {
   if (typeof event.pointerId === "number") {
     return {
@@ -56,6 +58,21 @@ export const startCanvasToolPlacementSession = ({
   const shouldCancelOnEscape = editor.activeTool === "shape";
   let pendingUpdates: PlacementSessionUpdate[] = [];
   let updateFrameId = 0;
+  let settleTimerId = 0;
+
+  // A resting pointer lets smoothed brush strokes catch up to the cursor.
+  const scheduleSettle = () => {
+    if (!session.settle) {
+      return;
+    }
+
+    window.clearTimeout(settleTimerId);
+    settleTimerId = window.setTimeout(() => {
+      settleTimerId = 0;
+      flushPendingUpdates();
+      session.settle();
+    }, SETTLE_DELAY_MS);
+  };
 
   const flushPendingUpdates = () => {
     updateFrameId = 0;
@@ -105,6 +122,8 @@ export const startCanvasToolPlacementSession = ({
       window.removeEventListener("contextmenu", preventContextMenu, true);
     }
     window.cancelAnimationFrame(updateFrameId);
+    window.clearTimeout(settleTimerId);
+    settleTimerId = 0;
     updateFrameId = 0;
     pendingUpdates = [];
   };
@@ -134,6 +153,7 @@ export const startCanvasToolPlacementSession = ({
       : [];
     const samples = coalescedEvents.length > 0 ? coalescedEvents : [moveEvent];
     const updates = samples.map(getSessionUpdate);
+    scheduleSettle();
 
     if (session.preservePointerSamples) {
       if (session.updateBatch && updates.length > 1) {

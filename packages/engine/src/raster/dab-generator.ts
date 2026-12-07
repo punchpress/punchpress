@@ -13,6 +13,9 @@ export type RasterDabGenerator = {
     points: readonly RasterPoint[],
     shouldEmit?: (center: Readonly<RasterPoint>) => boolean
   ) => RasterDab[];
+  catchUp: (
+    shouldEmit?: (center: Readonly<RasterPoint>) => boolean
+  ) => RasterDab[];
   finish: (
     shouldEmit?: (center: Readonly<RasterPoint>) => boolean
   ) => RasterDab[];
@@ -131,6 +134,26 @@ export const createRasterDabGenerator = (
     lastInputPoint = clonePoint(point);
   };
 
+  // Smoothing trails the pointer; this pulls the dab path to the last input
+  // point so a resting cursor shows the stroke under it.
+  const catchUpToInput = (
+    shouldEmit?: (center: Readonly<RasterPoint>) => boolean
+  ) => {
+    if (
+      smoothingDistance === 0 ||
+      !lastInputPoint ||
+      pointsEqual(lastInputPoint, lastDabPathPoint)
+    ) {
+      return [];
+    }
+
+    const dabs: RasterDab[] = [];
+
+    appendDabPathPoint(lastInputPoint, dabs, shouldEmit);
+    smoothedPoint = clonePoint(lastInputPoint);
+    return dabs;
+  };
+
   return {
     append: (points, shouldEmit) => {
       if (finished) {
@@ -147,25 +170,14 @@ export const createRasterDabGenerator = (
 
       return dabs;
     },
+    catchUp: (shouldEmit) => (finished ? [] : catchUpToInput(shouldEmit)),
     finish: (shouldEmit) => {
       if (finished) {
         return [];
       }
 
       finished = true;
-
-      if (
-        smoothingDistance === 0 ||
-        !lastInputPoint ||
-        pointsEqual(lastInputPoint, lastDabPathPoint)
-      ) {
-        return [];
-      }
-
-      const dabs: RasterDab[] = [];
-
-      appendDabPathPoint(lastInputPoint, dabs, shouldEmit);
-      return dabs;
+      return catchUpToInput(shouldEmit);
     },
     translate: ({ x, y }) => {
       if (!(Number.isFinite(x) && Number.isFinite(y))) {

@@ -33,6 +33,8 @@ export type RasterStrokeRuntimeSession = {
   readonly ready?: Promise<unknown>;
   cancel: () => void;
   complete: (input: { point: RasterPoint }) => Promise<unknown> | unknown;
+  /** Catches smoothed strokes up to the cursor while the pointer rests. */
+  settle?: () => void;
   update: (input: { point: RasterPoint }) => void;
 };
 
@@ -242,6 +244,12 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
   restart({ point }: { point: RasterPoint }) {
     this.update({ point });
+  }
+
+  settle() {
+    if (!(this.cancelled || this.completed)) {
+      this.stroke?.catchUp();
+    }
   }
 
   complete({ point }: { point: RasterPoint }) {
@@ -525,6 +533,10 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
     return Promise.resolve();
   }
 
+  settle() {
+    this.delegate?.settle?.();
+  }
+
   cancel() {
     this.delegate?.cancel();
     this.tool.clearActiveSession(this);
@@ -720,6 +732,7 @@ const makeRasterSessionIdempotent = <Session extends ManagedRasterStrokeSession>
   const complete = session.complete.bind(session);
   const update = session.update.bind(session);
   const updateBatch = session.updateBatch?.bind(session);
+  const settle = session.settle?.bind(session);
   let completion = Promise.resolve();
   let state: "active" | "cancelled" | "completed" = "active";
 
@@ -747,6 +760,13 @@ const makeRasterSessionIdempotent = <Session extends ManagedRasterStrokeSession>
     session.updateBatch = (inputs) => {
       if (state === "active") {
         updateBatch(inputs);
+      }
+    };
+  }
+  if (settle) {
+    session.settle = () => {
+      if (state === "active") {
+        settle();
       }
     };
   }

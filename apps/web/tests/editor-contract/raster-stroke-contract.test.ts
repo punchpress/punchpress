@@ -98,3 +98,48 @@ describe("raster stroke contract", () => {
     expect(recorder.commits[0]?.dabs[0]?.center.x).toBeGreaterThan(-10);
   });
 });
+
+describe("raster stroke catch-up", () => {
+  const createCollectingSurface = () => {
+    const applied: { x: number; y: number }[] = [];
+    const surface = {
+      beginStroke: () => ({
+        applyDabs: (dabs) => {
+          applied.push(...dabs.map((dab) => dab.center));
+        },
+        cancel: () => undefined,
+        commit: () => ({
+          dirtyRegion: { height: 0, width: 0, x: 0, y: 0 },
+          targetId: target.id,
+        }),
+      }),
+    };
+
+    return { applied, surface };
+  };
+
+  test("a paused smoothed stroke catches up to the cursor before release", () => {
+    const { applied, surface } = createCollectingSurface();
+    const stroke = createRasterStroke({
+      operation: "erase",
+      point: { x: 60, y: 110 },
+      settings: { ...settings, size: 400, smoothing: 0.1, spacing: 0 },
+      surface,
+      target,
+    });
+
+    stroke.append([
+      { x: 60, y: 90 },
+      { x: 60, y: 70 },
+      { x: 60, y: 50 },
+    ]);
+    expect(applied.at(-1)?.y).toBeGreaterThan(60);
+
+    stroke.catchUp();
+    expect(applied.at(-1)).toEqual({ x: 60, y: 50 });
+
+    stroke.append([{ x: 60, y: 40 }]);
+    stroke.commit();
+    expect(applied.at(-1)).toEqual({ x: 60, y: 40 });
+  });
+});
