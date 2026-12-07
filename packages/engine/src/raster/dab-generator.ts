@@ -7,6 +7,9 @@ import { getRasterDabSpacing } from "./dab-spacing";
 import { assertValidRasterDynamics } from "./settings";
 
 const RESAMPLE_EPSILON = 1e-9;
+// Smoothing scales with brush size up to this size; past it, huge brushes
+// would trail the cursor by hundreds of pixels.
+const SMOOTHING_SIZE_CAP = 200;
 
 export type RasterDabGenerator = {
   append: (
@@ -31,7 +34,8 @@ export const createRasterDabGenerator = (
   assertValidRasterDynamics(fixedSettings);
 
   const spacing = getRasterDabSpacing(fixedSettings);
-  const smoothingDistance = fixedSettings.size * fixedSettings.smoothing;
+  const smoothingDistance =
+    Math.min(fixedSettings.size, SMOOTHING_SIZE_CAP) * fixedSettings.smoothing;
   const smoothingSampleDistance =
     smoothingDistance > 0
       ? Math.min(spacing, Math.max(0.25, smoothingDistance / 4))

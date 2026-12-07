@@ -154,6 +154,23 @@ describe("raster dab generation", () => {
     ]);
   });
 
+  test("smoothing lag stops growing with brush size on huge brushes", () => {
+    const generator = createRasterDabGenerator({
+      ...hardRoundSettings,
+      size: 2000,
+      smoothing: 0.1,
+      spacing: 0,
+    });
+    const points = Array.from({ length: 101 }, (_, index) => ({
+      x: index * 10,
+      y: 0,
+    }));
+    const dabs = generator.append(points);
+
+    // Lag is capped at smoothing × 200px rather than smoothing × size.
+    expect(dabs.at(-1)?.center.x).toBeGreaterThan(1000 - 25);
+  });
+
   test("rejects invalid smoothing before processing input", () => {
     expect(() =>
       createRasterDabGenerator({
