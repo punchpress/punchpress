@@ -104,10 +104,11 @@ const ActiveBrushCursor = ({
     y: viewportY,
     zoom,
   } = useLiveViewportPresentation(editor);
-  const { activeTool, settings, targetRevision } = useEditorValue(
+  const { activeTool, resizeAnchor, settings, targetRevision } = useEditorValue(
     (editor, state) => {
       return {
         activeTool: state.activeTool,
+        resizeAnchor: state.brushResizeAnchor,
         settings: editor.getBrushToolSettings(state.activeTool),
         targetRevision: `${state.activeLayerId || ""}:${state.selectedNodeIds.join(",")}:${state.nodes
           .map((node) => `${node.id}:${node.visible}:${node.locked ?? ""}`)
@@ -199,6 +200,7 @@ const ActiveBrushCursor = ({
     targetRevision &&
       point &&
       isRasterTool(activeTool) &&
+      !resizeAnchor &&
       !editor.currentTool.hasActiveSession?.() &&
       !editor.getRasterTargetState({ point, tool: activeTool }).enabled
   );
@@ -234,6 +236,13 @@ const ActiveBrushCursor = ({
   }
 
   const size = Math.max(2, settings.size * zoom);
+  // A Ctrl+Option resize drag pins the preview to where it started.
+  const center = resizeAnchor
+    ? {
+        x: (resizeAnchor.x - viewportX) * zoom,
+        y: (resizeAnchor.y - viewportY) * zoom,
+      }
+    : position;
 
   return (
     <div
@@ -243,7 +252,7 @@ const ActiveBrushCursor = ({
       data-testid="brush-cursor"
       style={{
         height: size,
-        transform: `translate(${position.x}px, ${position.y}px) translate(-50%, -50%)`,
+        transform: `translate(${center.x}px, ${center.y}px) translate(-50%, -50%)`,
         width: size,
       }}
     />

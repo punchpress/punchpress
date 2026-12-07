@@ -99,4 +99,13 @@ export class Tool {
   onKeyDown(_event?) {
     return false;
   }
+
+  /**
+   * Unmodified keys this tool owns while active, keyed by `KeyboardEvent.code`.
+   * They run before canvas-wide shortcuts, so a tool can reuse a key such as
+   * `[` that means something else for the selection.
+   */
+  getShortcuts(): Record<string, () => void> {
+    return {};
+  }
 }

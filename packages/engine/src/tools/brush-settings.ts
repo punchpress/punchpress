@@ -17,7 +17,20 @@ export const DEFAULT_BRUSH_SETTINGS = {
 };
 
 const BRUSH_ANGLE_RANGE = { max: 180, min: -180 };
-const BRUSH_SIZE_RANGE = { max: 500, min: 1 };
+// Dab diameter in document units. The ceiling matches large print artboards
+// (4500 × 5400), where erasing whole words needs a brush thousands wide.
+export const BRUSH_SIZE_RANGE = { max: 5000, min: 1 };
+
+// Bracket-key steps grow with the brush so small brushes stay precise and
+// large ones change in useful increments. Each tier applies below `below`.
+const BRUSH_SIZE_STEP_TIERS = [
+  { below: 10, step: 1 },
+  { below: 100, step: 10 },
+  { below: 200, step: 25 },
+  { below: 300, step: 50 },
+  { below: 1000, step: 100 },
+  { below: Number.POSITIVE_INFINITY, step: 250 },
+];
 const BRUSH_ROUNDNESS_RANGE = { max: 1, min: 0.01 };
 const BRUSH_UNIT_RANGE = { max: 1, min: 0 };
 const BRUSH_SPACING_RANGE = { max: 2, min: 0 };
@@ -241,4 +254,16 @@ export const normalizeBrushSettings = (
   }
 
   return nextSettings;
+};
+
+/** Next brush size one step up or down, snapped to that tier's step. */
+export const getSteppedBrushSize = (size: number, direction: 1 | -1) => {
+  const tierSize = direction > 0 ? size : size - 1e-6;
+  const { step } = BRUSH_SIZE_STEP_TIERS.find((tier) => tierSize < tier.below);
+  const next =
+    direction > 0
+      ? Math.floor(size / step) * step + step
+      : Math.ceil(size / step) * step - step;
+
+  return clamp(next, BRUSH_SIZE_RANGE.min, BRUSH_SIZE_RANGE.max);
 };

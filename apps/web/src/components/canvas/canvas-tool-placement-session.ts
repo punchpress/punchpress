@@ -101,6 +101,9 @@ export const startCanvasToolPlacementSession = ({
     if (shouldCancelOnEscape) {
       window.removeEventListener("keydown", handleKeyDown, true);
     }
+    if (session.suppressContextMenu) {
+      window.removeEventListener("contextmenu", preventContextMenu, true);
+    }
     window.cancelAnimationFrame(updateFrameId);
     updateFrameId = 0;
     pendingUpdates = [];
@@ -188,9 +191,20 @@ export const startCanvasToolPlacementSession = ({
     window.addEventListener("keydown", handleKeyDown, true);
   }
 
+  // Ctrl-based gestures (brush resize) would otherwise open the macOS
+  // Ctrl-click context menu mid-drag.
+  if (session.suppressContextMenu) {
+    window.addEventListener("contextmenu", preventContextMenu, true);
+  }
+
   if (eventNames.cancel) {
     window.addEventListener(eventNames.cancel, handlePointerCancel);
   }
 
   return true;
+};
+
+const preventContextMenu = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
 };

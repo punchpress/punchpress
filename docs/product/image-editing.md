@@ -75,13 +75,25 @@ when they exist.
 
 Brush and Eraser expose their parameters in the properties panel while the tool
 is active, even when no layer is selected. These controls are tool properties,
-not action bar items and not selected-layer properties.
+not action bar items and not selected-layer properties. Preset, color, size,
+opacity, flow, and hardness stay visible; Spacing, Angle, Roundness, Smoothing,
+Scatter, and the jitters sit in a Dynamics section that starts collapsed.
+
+Size also changes from the canvas:
+
+- `[` and `]` step the active brush smaller or larger. Steps grow with the
+  brush (1px below 10, then 10, 25, 50, 100, and 250px above 1000). While a
+  raster tool is active these keys resize the brush instead of reordering
+  layers.
+- Ctrl+Option drag resizes the brush without painting. The preview stays
+  centered where the drag started and its edge follows the pointer; a
+  cancelled pointer restores the starting size.
 
 | Option | Behavior |
 | --- | --- |
 | Preset | Loads one immutable built-in into a temporary working copy. |
 | Brush color | Controls painted pixel color. |
-| Brush size | Controls Dab diameter in document pixels. |
+| Brush size | Controls Dab diameter in document pixels, from 1 to 5000. The slider uses a log scale so small sizes stay precise. |
 | Brush opacity | Controls painted pixel opacity. |
 | Flow | Controls opacity applied by each Dab. |
 | Hardness | Controls brush edge falloff. |

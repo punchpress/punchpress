@@ -95,6 +95,7 @@ export {
 } from "./inspection/selection-properties";
 export { isTransparentArtboardBackground } from "./nodes/artboard/artboard-background";
 export { createDefaultArtboardNode } from "./nodes/artboard/model";
+export { BRUSH_SIZE_RANGE } from "./tools/brush-settings";
 export { createDefaultEmptyNode } from "./nodes/empty/model";
 export { createDefaultGroupNode } from "./nodes/group/model";
 export { createDefaultImageNode } from "./nodes/image/model";

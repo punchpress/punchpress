@@ -5,6 +5,11 @@ import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import {
+  getScrubRatio,
+  getScrubValueAtRatio,
+  type ScrubScale,
+} from "./scrub-scale";
 
 interface ScrubSliderProps {
   ariaLabel?: string;
@@ -22,6 +27,7 @@ interface ScrubSliderProps {
   pixelsPerStep?: number;
   preserveDisplayValueWhileDragging?: boolean;
   preserveTypedValue?: boolean;
+  scale?: ScrubScale;
   scrubMax?: number;
   scrubMin?: number;
   size?: "field";
@@ -126,12 +132,13 @@ const beginScrubDrag = ({
   event.currentTarget.focus();
   event.currentTarget.setPointerCapture(event.pointerId);
 
+  const trackWidth = event.currentTarget.getBoundingClientRect().width;
   const dragValuePerPixel = getDragValuePerPixel(
     dragMin,
     dragMax,
     step,
     pixelsPerStep,
-    event.currentTarget.getBoundingClientRect().width
+    trackWidth
   );
 
   setIsDragging(true);
@@ -142,6 +149,7 @@ const beginScrubDrag = ({
     dragMin,
     overflowRecoveryValueSpan: overflowRecoveryPixels * dragValuePerPixel,
     pointerId: event.pointerId,
+    positionPerPixel: 1 / Math.max((trackWidth * SCRUB_PERCENT_SPAN) / 100, 1),
     startValue,
     startX: event.clientX,
   };
@@ -153,6 +161,7 @@ const getScrubDragDeltaValue = ({
 }: {
   dragState: {
     dragValuePerPixel: number;
+    positionPerPixel: number;
     dragMax: number;
     dragMin: number;
     overflowRecoveryValueSpan: number;
@@ -219,10 +228,12 @@ const handleScrubSliderPointerMove = ({
   hardMax,
   hardMin,
   onValueChange,
+  scale,
   step,
 }: {
   dragState: {
     dragValuePerPixel: number;
+    positionPerPixel: number;
     dragMax: number;
     dragMin: number;
     overflowRecoveryValueSpan: number;
@@ -234,6 +245,7 @@ const handleScrubSliderPointerMove = ({
   hardMax: number;
   hardMin: number;
   onValueChange: (value: number) => void;
+  scale: ScrubScale;
   step: number;
 }) => {
   const dragUpdate = getScrubDragDeltaValue({
@@ -242,6 +254,24 @@ const handleScrubSliderPointerMove = ({
   });
 
   if (!dragUpdate) {
+    return;
+  }
+
+  if (scale === "log") {
+    const { dragMax, dragMin, positionPerPixel, startValue, startX } =
+      dragUpdate.dragState;
+    const ratio =
+      getScrubRatio(startValue, dragMin, dragMax, scale) +
+      (event.clientX - startX) * positionPerPixel;
+
+    onValueChange(
+      normalizeValue(
+        getScrubValueAtRatio(ratio, dragMin, dragMax, scale),
+        hardMin,
+        hardMax,
+        step
+      )
+    );
     return;
   }
 
@@ -334,6 +364,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
     pixelsPerStep = 2,
     preserveTypedValue = false,
     preserveDisplayValueWhileDragging = false,
+    scale = "linear",
     scrubMax = max,
     scrubMin = min,
     size = "field",
@@ -344,6 +375,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStateRef = useRef<{
     dragValuePerPixel: number;
+    positionPerPixel: number;
     dragMax: number;
     dragMin: number;
     overflowRecoveryValueSpan: number;
@@ -484,6 +516,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
           hardMax: max,
           hardMin: min,
           onValueChange,
+          scale,
           step,
         });
       }}
@@ -502,7 +535,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
           <div
             className="absolute inset-y-0 left-0 bg-muted"
             style={{
-              width: getScrubPercent(value, dragMin, dragMax),
+              width: getScrubPercent(value, dragMin, dragMax, scale),
             }}
           />
           <div
@@ -516,7 +549,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
             data-slot="scrub-slider-indicator"
             ref={scrubLineRef}
             style={{
-              left: getScrubPercent(value, dragMin, dragMax),
+              left: getScrubPercent(value, dragMin, dragMax, scale),
             }}
           />
         </div>
@@ -730,14 +763,15 @@ const recoverFromLowerOverflow = (
 export const getScrubPercent = (
   value: number,
   min: number,
-  max: number
+  max: number,
+  scale: ScrubScale = "linear"
 ): string => {
   const hasFiniteRange = Number.isFinite(min) && Number.isFinite(max);
   if (!hasFiniteRange || max === min) {
     return "50%";
   }
 
-  const ratio = clamp((value - min) / (max - min), 0, 1);
+  const ratio = getScrubRatio(value, min, max, scale);
   const percent = SCRUB_PERCENT_PADDING + ratio * SCRUB_PERCENT_SPAN;
   return `${percent}%`;
 };

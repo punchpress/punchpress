@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { getScrubValueAtRatio } from "@/components/ui/scrub-scale";
 import {
   getScrubPercent,
   resolveScrubValue,
@@ -36,5 +37,12 @@ describe("ScrubSlider", () => {
     expect(nextValue).toBeLessThan(850);
     expect(nextValue).toBeLessThan(500);
     expect(nextValue).toBeGreaterThan(450);
+  });
+
+  test("log scale gives each tenfold step the same track distance", () => {
+    expect(getScrubPercent(1, 1, 10_000, "log")).toBe("4%");
+    expect(getScrubPercent(100, 1, 10_000, "log")).toBe("50%");
+    expect(getScrubPercent(10_000, 1, 10_000, "log")).toBe("96%");
+    expect(getScrubValueAtRatio(0.75, 1, 10_000, "log")).toBeCloseTo(1000);
   });
 });

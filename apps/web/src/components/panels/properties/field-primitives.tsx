@@ -17,15 +17,17 @@ export const Section = ({
   actions,
   children,
   className,
+  defaultOpen = true,
   title,
   ...props
 }: {
   actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  defaultOpen?: boolean;
   title?: string;
 } & React.ComponentProps<"section">) => {
-  const [isOpen, setOpen] = useState(true);
+  const [isOpen, setOpen] = useState(defaultOpen);
 
   return (
     <section

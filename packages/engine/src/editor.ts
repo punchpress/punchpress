@@ -303,6 +303,7 @@ import {
   getRasterTargetState as getEditorRasterTargetState,
   getRasterWritableBounds as getEditorRasterWritableBounds,
 } from "./tools/brush-target";
+import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { HandTool } from "./tools/hand-tool";
 import { NodeTool } from "./tools/node-tool";
@@ -1419,6 +1420,11 @@ export class Editor {
     return this.tools.get(toolId)?.getSettings?.() || null;
   }
 
+  /** Document point a Ctrl+Option brush-resize drag is centered on. */
+  get brushResizeAnchor() {
+    return this.getState().brushResizeAnchor;
+  }
+
   getBrushToolPresetId(toolId = this.activeTool) {
     if (!(toolId === "brush" || toolId === "eraser")) {
       return null;
@@ -1471,6 +1477,17 @@ export class Editor {
 
   setBrushSettings(patch, toolId) {
     this.getState().setBrushSettings(patch, toolId);
+  }
+
+  stepBrushSize(direction: 1 | -1, toolId = this.activeTool) {
+    const settings = this.getBrushToolSettings(toolId);
+
+    if (settings) {
+      this.setBrushSettings(
+        { size: getSteppedBrushSize(settings.size, direction) },
+        toolId
+      );
+    }
   }
 
   selectBrushPreset(presetId, toolId) {

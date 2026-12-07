@@ -3,11 +3,16 @@ import type {
   RasterPoint,
   RasterStrokeSettings,
 } from "../raster/contracts";
+import {
+  isBrushResizeGesture,
+  startBrushResizeSession,
+} from "./brush-resize-session";
 import { DEFAULT_BRUSH_SETTINGS } from "./brush-settings";
 import { RasterStrokeRuntime } from "./raster-stroke-runtime";
 import { selectToolFromShortcut, Tool } from "./tool";
 
 type BrushPointerInput = {
+  event?: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean };
   point: RasterPoint;
 };
 
@@ -43,11 +48,23 @@ export class BrushTool extends Tool {
     return this.runtime.hasActiveSession();
   }
 
-  onCanvasPointerDown({ point }: BrushPointerInput) {
-    return this.beginStroke({ point });
+  get toolId() {
+    return this.operation === "erase" ? "eraser" : "brush";
   }
 
-  onNodePointerDown({ point }: BrushPointerInput) {
+  onCanvasPointerDown(input: BrushPointerInput) {
+    return this.beginPointerSession(input);
+  }
+
+  onNodePointerDown(input: BrushPointerInput) {
+    return this.beginPointerSession(input);
+  }
+
+  beginPointerSession({ event, point }: BrushPointerInput) {
+    if (isBrushResizeGesture(event)) {
+      return startBrushResizeSession(this.editor, this.toolId, point);
+    }
+
     return this.beginStroke({ point });
   }
 
@@ -57,6 +74,13 @@ export class BrushTool extends Tool {
       point,
       settings: this.getSettings(),
     });
+  }
+
+  getShortcuts() {
+    return {
+      BracketLeft: () => this.editor.stepBrushSize(-1, this.toolId),
+      BracketRight: () => this.editor.stepBrushSize(1, this.toolId),
+    };
   }
 
   onKeyDown({ event, key }) {

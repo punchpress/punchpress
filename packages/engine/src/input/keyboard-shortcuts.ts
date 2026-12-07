@@ -179,6 +179,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return false;
   }
 
+  if (handleToolShortcutKeyDown(editor, event)) {
+    return true;
+  }
+
   if (handlePathPointNudgeShortcutKeyDown(editor, event)) {
     return true;
   }
@@ -313,4 +317,16 @@ export const handleWindowBlur = (editor) => {
   editor.getState().setPenDirectSelectionModifierPressed(false);
   editor.getState().setPenPointTypeToggleModifierPressed(false);
   editor.getState().setSpacePressed(false);
+};
+
+const handleToolShortcutKeyDown = (editor, event) => {
+  const shortcut = editor.currentTool?.getShortcuts?.()[event.code];
+
+  if (!shortcut) {
+    return false;
+  }
+
+  event.preventDefault();
+  shortcut();
+  return true;
 };

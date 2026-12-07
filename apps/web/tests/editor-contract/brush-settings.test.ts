@@ -152,7 +152,7 @@ describe("brush settings", () => {
       roundness: 0.01,
       scatter: 1,
       seed: 0,
-      size: 500,
+      size: 5000,
       sizeJitter: 1,
       smoothing: 1,
       spacing: 2,

@@ -6,11 +6,14 @@ import {
   setViewport,
 } from "./helpers/editor";
 
-const CONTROL_NAMES = [
+const CORE_CONTROL_NAMES = [
   "Brush size",
   "Brush opacity",
   "Brush flow",
   "Brush hardness",
+];
+
+const DYNAMICS_CONTROL_NAMES = [
   "Brush spacing",
   "Brush angle",
   "Brush roundness",
@@ -29,7 +32,18 @@ test("edits temporary built-in settings independently for Brush and Eraser", asy
   const preset = page.getByRole("combobox", { name: "Brush preset" });
 
   await expect(preset).toHaveText("Hard Round");
-  for (const name of CONTROL_NAMES) {
+  for (const name of CORE_CONTROL_NAMES) {
+    await expect(
+      page.getByRole("slider", { exact: true, name })
+    ).toBeAttached();
+  }
+
+  // Tip dynamics start collapsed and open on demand.
+  await expect(
+    page.getByRole("slider", { exact: true, name: "Brush spacing" })
+  ).toHaveCount(0);
+  await page.getByRole("button", { exact: true, name: "Dynamics" }).click();
+  for (const name of DYNAMICS_CONTROL_NAMES) {
     await expect(
       page.getByRole("slider", { exact: true, name })
     ).toBeAttached();
@@ -44,7 +58,7 @@ test("edits temporary built-in settings independently for Brush and Eraser", asy
   await expect(preset).toHaveText("Hard Round");
   await preset.click();
   await page.getByRole("option", { name: "Pixel" }).click();
-  await setSliderValue(page, "Brush size", 12);
+  await setSliderValue(page, "Brush size", 1000);
 
   await page.keyboard.press("b");
   await expect(preset).toHaveText("Chalk");
@@ -76,7 +90,7 @@ test("edits temporary built-in settings independently for Brush and Eraser", asy
     eraser: {
       presetId: "pixel",
       settings: {
-        size: 12,
+        size: 1000,
         tip: { kind: "sampled", sampleId: "pixel" },
       },
     },

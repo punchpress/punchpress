@@ -82,6 +82,7 @@ export const createEditorStore = ({
       activeLayerId: null,
       activeTool: "pointer",
       brushPresetId: "hard-round",
+      brushResizeAnchor: null,
       brushSettings: normalizeBrushSettings({}, DEFAULT_BRUSH_SETTINGS),
       eraserPresetId: "hard-round",
       eraserSettings: normalizeBrushSettings({}, DEFAULT_BRUSH_SETTINGS),
@@ -111,6 +112,9 @@ export const createEditorStore = ({
         x: 0,
         y: 0,
         zoom: initialZoom,
+      },
+      setBrushResizeAnchor: (brushResizeAnchor) => {
+        setEditorState({ brushResizeAnchor });
       },
       setBrushSettings: (patch, toolId) => {
         setEditorState((state) => ({
