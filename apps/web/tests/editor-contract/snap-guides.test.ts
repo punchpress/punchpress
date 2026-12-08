@@ -154,3 +154,22 @@ describe("Snapping toggle", () => {
     expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
   });
 });
+
+describe("Snap guides with a Shift axis lock", () => {
+  test("a Shift-locked move follows the pointer exactly instead of snapping", () => {
+    const { editor, movingId } = createScene();
+    const before = editor.getNode(movingId)?.transform.x ?? 0;
+
+    // Without the lock this offset snaps the left edges together (-997 → -1000).
+    const session = dragBy(
+      editor,
+      movingId,
+      { x: -997, y: 0 },
+      { lockAxis: true, snap: true }
+    );
+    editor.endSelectionDrag(session);
+
+    expect(editor.snapGuides).toEqual([]);
+    expect((editor.getNode(movingId)?.transform.x ?? 0) - before).toBe(-997);
+  });
+});

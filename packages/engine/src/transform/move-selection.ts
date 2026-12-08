@@ -175,17 +175,13 @@ const AXIS_DIRECTIONS = [
 ];
 
 /**
- * Snaps the dragged selection bounds to nearby edges and centers. An axis
- * lock only snaps along its own axis; a diagonal lock does not snap.
+ * Snaps the dragged selection bounds to nearby edges and centers. A Shift
+ * axis lock is a precise constrained move, so it never snaps.
  */
-const getSnappedMoveOffset = (editor, session, offset, lockAxis: boolean) => {
+const getSnappedMoveOffset = (editor, session, offset) => {
   const bounds = session.baseSnapBounds;
-  const axes = {
-    x: !lockAxis || offset.y === 0,
-    y: !lockAxis || offset.x === 0,
-  };
 
-  if (!(bounds && (axes.x || axes.y))) {
+  if (!bounds) {
     return { guides: [], offset };
   }
 
@@ -198,7 +194,7 @@ const getSnappedMoveOffset = (editor, session, offset, lockAxis: boolean) => {
       minY: bounds.minY + offset.y,
     },
     session.snapTargets,
-    { axes, threshold: SNAP_SCREEN_PX / editor.zoom }
+    { threshold: SNAP_SCREEN_PX / editor.zoom }
   );
 
   return {
@@ -237,8 +233,8 @@ export const updateMoveSelection = (
     if (offset) {
       const lockedOffset = lockAxis ? getAxisLockedOffset(offset) : offset;
       const snapped =
-        snap && editor.snappingEnabled
-        ? getSnappedMoveOffset(editor, session, lockedOffset, lockAxis)
+        snap && editor.snappingEnabled && !lockAxis
+        ? getSnappedMoveOffset(editor, session, lockedOffset)
         : { guides: [], offset: lockedOffset };
 
       editor.setSnapGuides(snapped.guides);

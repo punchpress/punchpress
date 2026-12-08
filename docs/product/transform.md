@@ -73,7 +73,7 @@ preview immediately, and the state at release is what commits.
 - While snapped, a faint 1px line in the selection color marks every aligned
   line, spanning the moving object and the target. Guides clear on release or
   cancel.
-- A Shift axis lock only snaps along its axis; a diagonal lock does not snap.
+- A Shift axis lock never snaps, so the move stays exactly on its axis.
 - Shift+Command+; or View › Snap (desktop) toggles snapping for the session.
 
 ## Flip
