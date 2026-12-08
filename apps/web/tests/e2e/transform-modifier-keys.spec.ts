@@ -71,3 +71,44 @@ test("pressing Shift mid-drag locks the move axis without moving the mouse", asy
   expect(after?.x).toBeCloseTo(before.x + 120 / zoom, 0);
   expect(after?.y).toBe(before.y);
 });
+
+test("Shift-dragging a rotated shape mostly downward moves it straight down on screen", async ({
+  page,
+}) => {
+  await selectShape(page);
+  await page.evaluate((id) => {
+    window.__PUNCHPRESS_EDITOR__.updateNode(id, {
+      transform: { rotation: 45 },
+    });
+  }, NODE_ID);
+  await pauseForUi(page);
+  const node = page.locator(`[data-node-id="${NODE_ID}"]`);
+  const start = await node.boundingBox();
+  const startCenter = {
+    x: start.x + start.width / 2,
+    y: start.y + start.height / 2,
+  };
+
+  // A real hand drag: mostly down, drifting right by up to ~40 degrees.
+  await page.mouse.move(startCenter.x, startCenter.y);
+  await page.keyboard.down("Shift");
+  await page.mouse.down();
+  for (const [dx, dy] of [
+    [6, 8],
+    [30, 40],
+    [70, 90],
+    [95, 120],
+  ]) {
+    await page.mouse.move(startCenter.x + dx, startCenter.y + dy);
+  }
+  const during = await node.boundingBox();
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  await pauseForUi(page);
+  const after = await node.boundingBox();
+
+  for (const box of [during, after]) {
+    expect(box.x + box.width / 2).toBeCloseTo(startCenter.x, 0);
+    expect(box.y + box.height / 2 - startCenter.y).toBeCloseTo(120, 0);
+  }
+});

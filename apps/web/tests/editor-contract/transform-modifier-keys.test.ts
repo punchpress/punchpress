@@ -166,10 +166,11 @@ describe("Transform modifier keys", () => {
     expect(editor.getNode(nodeId)?.transform.rotation).toBe(47);
   });
 
-  test("Shift locks a drag to the nearest horizontal, vertical, or diagonal axis", () => {
-    const dragBy = (offset) => {
+  test("Shift locks a drag to whichever screen axis it moves along most", () => {
+    const dragBy = (offset, rotation = 0) => {
       const editor = new Editor();
       const nodeId = addShape(editor);
+      editor.updateNode(nodeId, { transform: { rotation } });
       const session = editor.beginSelectionDrag({ nodeId });
       editor.updateSelectionDrag(session, { lockAxis: true, offset });
       editor.endSelectionDrag(session);
@@ -179,6 +180,11 @@ describe("Transform modifier keys", () => {
 
     expect(dragBy({ x: 100, y: 20 })).toEqual({ x: 100, y: 0 });
     expect(dragBy({ x: -30, y: 100 })).toEqual({ x: 0, y: 100 });
-    expect(dragBy({ x: 100, y: 90 })).toEqual({ x: 95, y: 95 });
+    // Wobbly hand drags near 45 degrees stay on a screen axis, never diagonal.
+    expect(dragBy({ x: 100, y: 90 })).toEqual({ x: 100, y: 0 });
+    expect(dragBy({ x: 88, y: 95 })).toEqual({ x: 0, y: 95 });
+    // The object's own rotation never changes the lock axis.
+    expect(dragBy({ x: 40, y: 150 }, 45)).toEqual({ x: 0, y: 150 });
+    expect(dragBy({ x: -150, y: -60 }, -30)).toEqual({ x: -150, y: 0 });
   });
 });

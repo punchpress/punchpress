@@ -167,13 +167,6 @@ export const commitMoveSelection = (editor, session) => {
   return session.nodeIds;
 };
 
-const AXIS_DIRECTIONS = [
-  { x: 1, y: 0 },
-  { x: Math.SQRT1_2, y: Math.SQRT1_2 },
-  { x: 0, y: 1 },
-  { x: -Math.SQRT1_2, y: Math.SQRT1_2 },
-];
-
 /**
  * Snaps the dragged selection bounds to nearby edges and centers. A Shift
  * axis lock is a precise constrained move, so it never snaps.
@@ -203,21 +196,15 @@ const getSnappedMoveOffset = (editor, session, offset) => {
   };
 };
 
-/** Projects a drag onto the nearest horizontal, vertical, or 45 degree axis. */
+/**
+ * Keeps a Shift drag on the screen axis it moves along most. Only horizontal
+ * and vertical count: a hand drag drifts too much for a 45 degree option to
+ * feel stable, and the object's rotation never matters.
+ */
 const getAxisLockedOffset = (offset) => {
-  let best = { x: offset.x, y: 0 };
-  let bestLength = -1;
-
-  for (const direction of AXIS_DIRECTIONS) {
-    const length = offset.x * direction.x + offset.y * direction.y;
-
-    if (Math.abs(length) > bestLength) {
-      bestLength = Math.abs(length);
-      best = { x: length * direction.x + 0, y: length * direction.y + 0 };
-    }
-  }
-
-  return best;
+  return Math.abs(offset.x) >= Math.abs(offset.y)
+    ? { x: offset.x, y: 0 }
+    : { x: 0, y: offset.y };
 };
 
 export const updateMoveSelection = (

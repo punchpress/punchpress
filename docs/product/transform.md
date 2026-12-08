@@ -56,7 +56,7 @@ preview immediately, and the state at release is what commits.
 | Resize | Shift | Preserve aspect ratio (box resizes; scale resizes are always proportional). |
 | Resize | Option | Resize from the center instead of the opposite handle. |
 | Rotate | Shift | Snap a single object to absolute 15° angles; a multi-selection rotates in 15° steps. |
-| Move | Shift | Lock to the nearest horizontal, vertical, or 45° axis. |
+| Move | Shift | Lock to horizontal or vertical, whichever the drag follows more, regardless of the object's rotation. |
 | Move | Option at press | Duplicate, then move the copy. |
 | Move, box resize | Command | Turn snapping off while held. |
 
