@@ -17,17 +17,6 @@ export const getCharacterBaselineShiftPx = (node, index: number) => {
     node.fontSize;
 };
 
-/** Total kerning inside the first `count` characters, in document px. */
-export const getKerningWidthPx = (node, count: number) => {
-  let width = 0;
-
-  for (let index = 0; index < count - 1; index += 1) {
-    width += getCharacterKerningPx(node, index);
-  }
-
-  return width;
-};
-
 /**
  * Keeps per-character styles attached to their characters when text changes:
  * styles before and after the edited span stay put, inserted characters

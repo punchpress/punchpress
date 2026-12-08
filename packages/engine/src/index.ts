@@ -147,7 +147,6 @@ export {
   WAVE_CYCLES_MIN,
   withNodeTransform,
 } from "./nodes/text/model";
-export { getKerningWidthPx } from "./nodes/text/character-styles";
 export { resolveTrackingPx, TEXT_TRACKING_RANGE } from "./nodes/text/tracking";
 export {
   estimateBounds,

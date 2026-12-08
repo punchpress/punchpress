@@ -5,3 +5,14 @@
     box-shadow: var(--canvas-text-edit-underline-halo);
   }
 }
+
+@layer components {
+  /* The input stays invisible; selection is drawn from the glyph layout. */
+  .canvas-text-input::selection {
+    background: transparent;
+  }
+
+  .canvas-text-selection {
+    background: var(--canvas-text-selection);
+  }
+}

@@ -8,6 +8,15 @@ const getEditedNode = (page) => {
   });
 };
 
+const getPx = async (locator, property) => {
+  return Number.parseFloat(
+    await locator.evaluate(
+      (element, name) => window.getComputedStyle(element)[name],
+      property
+    )
+  );
+};
+
 const getGlyphOffsets = (page) => {
   return page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
@@ -37,6 +46,15 @@ test("Option+arrows kern and shift glyphs while typing in a text box", async ({
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Alt+ArrowLeft");
   await page.keyboard.press("Alt+ArrowLeft");
+  await pauseForUi(page);
+
+  // The caret sits in the tightened W|A gap, not where the old gap was.
+  const stops = await page.evaluate(
+    () => window.__PUNCHPRESS_EDITOR__.editingCaretStops
+  );
+  expect(
+    await getPx(page.getByTestId("canvas-text-caret"), "left")
+  ).toBeCloseTo(stops[1], 2);
 
   // Select the E and drop it below the baseline.
   await page.keyboard.press("ArrowRight");
@@ -45,6 +63,11 @@ test("Option+arrows kern and shift glyphs while typing in a text box", async ({
   await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("Alt+Shift+ArrowDown");
   await pauseForUi(page);
+
+  // The highlight covers exactly the selected glyph's slot.
+  const highlight = page.getByTestId("canvas-text-selection");
+  expect(await getPx(highlight, "left")).toBeCloseTo(stops[3], 1);
+  expect(await getPx(highlight, "width")).toBeCloseTo(stops[4] - stops[3], 1);
 
   expect(await input.inputValue()).toBe("WAVE");
   expect((await getEditedNode(page)).characterStyles).toEqual([

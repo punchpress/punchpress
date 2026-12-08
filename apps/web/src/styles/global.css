@@ -287,6 +287,11 @@
     0 0 0 2px color-mix(in srgb, var(--canvas-surface) 92%, transparent),
     0 6px 14px rgb(23 37 84 / 0.18);
   --canvas-text-edit-underline: var(--canvas-selected);
+  --canvas-text-selection: color-mix(
+    in srgb,
+    var(--canvas-selected) 30%,
+    transparent
+  );
   --canvas-text-edit-underline-halo: 0 1px 0
     color-mix(in srgb, white 70%, transparent);
   --canvas-hover-fill: color-mix(

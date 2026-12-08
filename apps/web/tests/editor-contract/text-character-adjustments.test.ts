@@ -161,4 +161,16 @@ describe("Text character adjustments", () => {
       })
     ).toBe(false);
   });
+
+  test("caret stops follow kerned glyphs, measured from the edit frame", () => {
+    const editor = createEditingEditor();
+    // Glyphs are 40px boxes on a 50px advance: gaps sit between them.
+    expect(editor.editingCaretStops).toEqual([0, 45, 95, 145, 190]);
+
+    editor.setEditingSelection({ end: 3, start: 3 });
+    press(editor, "ArrowLeft", { metaKey: true });
+
+    // The C|D gap closes by 10px; the caret moves into the tightened gap.
+    expect(editor.editingCaretStops).toEqual([0, 45, 95, 140, 180]);
+  });
 });

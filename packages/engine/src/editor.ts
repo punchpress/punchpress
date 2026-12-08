@@ -1,3 +1,5 @@
+import { getNodeX } from "./nodes/text/model";
+import { getTextCaretStops } from "./nodes/text/text-caret-stops";
 import {
   handleCharacterAdjustmentKeyDown,
   kern as kernEditingCharacters,
@@ -693,6 +695,25 @@ export class Editor {
       geometry,
       "render"
     );
+  }
+
+  /**
+   * Caret x positions (index 0..n) for the text being edited, measured from
+   * the left edge of `editingRenderFrame`.
+   */
+  get editingCaretStops() {
+    const node = this.editingPreviewNode;
+    const frame = this.editingRenderFrame;
+
+    if (!(node?.type === "text" && this.editingFont && frame)) {
+      return null;
+    }
+
+    const offset = getNodeX(node) - frame.bounds.minX;
+
+    return getTextCaretStops(node, this.editingFont).map((stop) => {
+      return stop + offset;
+    });
   }
 
   get fontRevision() {
