@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.10.0 - 2026-12-08
+
+### Added
+
+- Snap moved and resized objects to nearby edges and centers, with faint guide lines showing the alignment. Hold Command to drag freely, or toggle snapping with Shift+Command+; or View › Snap.
+- Flip selections horizontally or vertically with Shift+H and Shift+V, the right-click menu, or Object › Flip.
+- Kern letter pairs with Option+Left/Right and raise or lower letters with Option+Shift+Up/Down while editing text, or use the new Kerning and Baseline fields in the properties panel.
+- Hold Option while resizing to scale from the center, and Shift while rotating to snap to 15° steps. Shift and Option take effect mid-drag.
+- Open PNG and JPG images directly as new documents.
+- Make artboards transparent, shown with a checkerboard background.
+- Use much larger brush and eraser sizes, and resize the brush with [ and ] or by dragging.
+
+### Changed
+
+- Shift-dragging locks movement to a steady horizontal or vertical axis, whatever the object's rotation.
+- Imported, dropped, and pasted images land inside the artboard under them and fit when they are larger.
+- Text in edit mode shows a thin underline instead of a box, and new text on a dark artboard starts white.
+- Escape now keeps your typing when leaving text edit mode.
+- Documents that use kerning or baseline shift require this release or newer.
+
+### Fixed
+
+- Large erasers and brushes paint all the way to the cursor edge while the mouse rests mid-stroke.
+- The text caret stays visible on dark artwork and lines up with kerned letters, and the selection highlight covers exactly the selected letters.
+- The text tool shows an I-beam over artboards and existing objects.
+
 ## v0.9.0 - 2026-10-10
 
 ### Added
