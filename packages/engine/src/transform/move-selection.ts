@@ -62,6 +62,7 @@ export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undef
     previewNodeIdSet: new Set([...resolvedNodeIds, ...requestedNodeIds]),
     previewNodeIds: [...requestedNodeIds],
     previewDelta: { x: 0, y: 0 },
+    lockedAxis: null as "x" | "y" | null,
     snapTargets: null,
   };
 };
@@ -196,13 +197,32 @@ const getSnappedMoveOffset = (editor, session, offset) => {
   };
 };
 
+// Screen pixels the pointer must travel before a Shift lock picks an axis.
+const AXIS_LOCK_DEAD_ZONE_PX = 6;
+// The other axis must lead by this factor (about 55 degrees) to switch, so
+// drags near 45 degrees hold their axis instead of flickering.
+const AXIS_LOCK_SWITCH_RATIO = 1.4;
+
 /**
- * Keeps a Shift drag on the screen axis it moves along most. Only horizontal
- * and vertical count: a hand drag drifts too much for a 45 degree option to
- * feel stable, and the object's rotation never matters.
+ * Keeps a Shift drag on the horizontal or vertical screen axis it moves along
+ * most. The choice is sticky for the gesture and ignores object rotation.
  */
-const getAxisLockedOffset = (offset) => {
-  return Math.abs(offset.x) >= Math.abs(offset.y)
+const getAxisLockedOffset = (editor, session, offset) => {
+  const absX = Math.abs(offset.x);
+  const absY = Math.abs(offset.y);
+
+  if (!session.lockedAxis) {
+    if (Math.hypot(offset.x, offset.y) * editor.zoom < AXIS_LOCK_DEAD_ZONE_PX) {
+      return { x: 0, y: 0 };
+    }
+    session.lockedAxis = absX >= absY ? "x" : "y";
+  } else if (session.lockedAxis === "x" && absY > absX * AXIS_LOCK_SWITCH_RATIO) {
+    session.lockedAxis = "y";
+  } else if (session.lockedAxis === "y" && absX > absY * AXIS_LOCK_SWITCH_RATIO) {
+    session.lockedAxis = "x";
+  }
+
+  return session.lockedAxis === "x"
     ? { x: offset.x, y: 0 }
     : { x: 0, y: offset.y };
 };
@@ -218,7 +238,12 @@ export const updateMoveSelection = (
     }
 
     if (offset) {
-      const lockedOffset = lockAxis ? getAxisLockedOffset(offset) : offset;
+      if (!lockAxis) {
+        session.lockedAxis = null;
+      }
+      const lockedOffset = lockAxis
+        ? getAxisLockedOffset(editor, session, offset)
+        : offset;
       const snapped =
         snap && editor.snappingEnabled && !lockAxis
         ? getSnappedMoveOffset(editor, session, lockedOffset)

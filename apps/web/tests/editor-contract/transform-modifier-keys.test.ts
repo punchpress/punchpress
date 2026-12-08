@@ -187,4 +187,27 @@ describe("Transform modifier keys", () => {
     expect(dragBy({ x: 40, y: 150 }, 45)).toEqual({ x: 0, y: 150 });
     expect(dragBy({ x: -150, y: -60 }, -30)).toEqual({ x: -150, y: 0 });
   });
+
+  test("a Shift drag keeps its axis until the pointer clearly turns", () => {
+    const editor = new Editor();
+    const nodeId = addShape(editor);
+    const session = editor.beginSelectionDrag({ nodeId });
+    // Mid-drag moves live in the drag preview until the gesture ends.
+    const dragTo = (offset, lockAxis = true) => {
+      editor.updateSelectionDrag(session, { lockAxis, offset });
+      return session.moveSession.previewDelta;
+    };
+
+    // Inside the dead zone no axis is chosen yet, so nothing moves.
+    expect(dragTo({ x: 2, y: 3 })).toEqual({ x: 0, y: 0 });
+    expect(dragTo({ x: 100, y: 10 })).toEqual({ x: 100, y: 0 });
+    // Near 45 degrees the chosen axis holds instead of flickering.
+    expect(dragTo({ x: 100, y: 120 })).toEqual({ x: 100, y: 0 });
+    // A clear turn switches axes.
+    expect(dragTo({ x: 100, y: 160 })).toEqual({ x: 0, y: 160 });
+    // Releasing Shift and pressing it again picks the axis afresh.
+    dragTo({ x: 150, y: 120 }, false);
+    expect(dragTo({ x: 150, y: 120 })).toEqual({ x: 150, y: 0 });
+    editor.endSelectionDrag(session);
+  });
 });
