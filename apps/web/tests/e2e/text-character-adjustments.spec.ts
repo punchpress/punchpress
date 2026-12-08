@@ -90,3 +90,44 @@ test("Option+arrows kern and shift glyphs while typing in a text box", async ({
   await pauseForUi(page);
   expect((await getEditedNode(page)).characterStyles).toHaveLength(4);
 });
+
+test("the Character panel fields edit selected glyphs without leaving edit mode", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await page.getByRole("button", { name: "Text (T)" }).click();
+  await pauseForUi(page);
+  await page
+    .getByTestId("canvas-stage")
+    .click({ position: { x: 400, y: 300 } });
+  await pauseForUi(page);
+  const input = page.getByTestId("canvas-text-input");
+  await input.fill("WAVE");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await pauseForUi(page);
+
+  const baseline = page.getByRole("slider", { name: "Baseline shift" });
+  const kerning = page.getByRole("slider", { name: "Kerning" });
+  await expect(kerning).toHaveAttribute("aria-disabled", "true");
+
+  const box = await baseline.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await pauseForUi(page);
+
+  const state = await page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    return {
+      editing: Boolean(editor.editingNodeId),
+      styles: editor.editingNode?.characterStyles,
+    };
+  });
+  expect(state.editing).toBe(true);
+  expect(state.styles).toHaveLength(4);
+  expect(state.styles[3].baselineShift).toBeGreaterThan(0);
+  expect(state.styles.slice(0, 3)).toEqual([{}, {}, {}]);
+});

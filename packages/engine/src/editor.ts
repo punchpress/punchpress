@@ -1,8 +1,10 @@
 import { getNodeX } from "./nodes/text/model";
 import { getTextCaretStops } from "./nodes/text/text-caret-stops";
 import {
+  getCharacterStyle as getEditorCharacterStyle,
   handleCharacterAdjustmentKeyDown,
   kern as kernEditingCharacters,
+  setCharacterStyle as setEditorCharacterStyle,
   shiftBaseline as shiftEditingBaseline,
 } from "./editing/character-adjustments";
 import {
@@ -2376,6 +2378,14 @@ export class Editor {
 
   shiftBaseline(amount: number) {
     return shiftEditingBaseline(this, amount);
+  }
+
+  getCharacterStyle(key: "baselineShift" | "kerning") {
+    return getEditorCharacterStyle(this, key);
+  }
+
+  setCharacterStyle(key: "baselineShift" | "kerning", value: number) {
+    return setEditorCharacterStyle(this, key, value);
   }
 
   handleTextEditingKeyDown(event) {

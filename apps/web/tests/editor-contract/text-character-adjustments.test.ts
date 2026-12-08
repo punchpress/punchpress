@@ -173,4 +173,41 @@ describe("Text character adjustments", () => {
     // The C|D gap closes by 10px; the caret moves into the tightened gap.
     expect(editor.editingCaretStops).toEqual([0, 45, 95, 140, 180]);
   });
+
+  test("panel values read and set the caret gap or the selected glyphs", () => {
+    const editor = createEditingEditor();
+    editor.setEditingSelection({ end: 2, start: 2 });
+
+    expect(editor.getCharacterStyle("kerning")).toEqual({
+      enabled: true,
+      value: 0,
+    });
+    editor.setCharacterStyle("kerning", -75);
+    expect(editor.getCharacterStyle("kerning").value).toBe(-75);
+    expect(getGaps(editor)).toEqual([50, 42.5, 50]);
+
+    // A collapsed caret has no glyphs to shift.
+    expect(editor.getCharacterStyle("baselineShift").enabled).toBe(false);
+    editor.setEditingSelection({ end: 4, start: 2 });
+    editor.setCharacterStyle("baselineShift", 100);
+    expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
+      0, 0, -10, -10,
+    ]);
+    expect(editor.editingNodeId).toBe(NODE_ID);
+  });
+
+  test("outside edit mode baseline shift applies to the whole layer", () => {
+    const editor = createEditingEditor();
+    editor.finalizeEditing();
+    editor.select(NODE_ID);
+
+    expect(editor.getCharacterStyle("kerning").enabled).toBe(false);
+    editor.setCharacterStyle("baselineShift", -50);
+
+    expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
+      5, 5, 5, 5,
+    ]);
+    editor.undo();
+    expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
+  });
 });

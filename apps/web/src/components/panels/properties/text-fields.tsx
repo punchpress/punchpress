@@ -10,6 +10,7 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { FieldPair, FieldRow, Section } from "./field-primitives";
+import { TextCharacterFields } from "./text-character-fields";
 
 const FONT_SIZE_RANGE = { min: 1, max: 2000 };
 const TRACKING_SCRUB_RANGE = { min: -500, max: 500 };
@@ -123,6 +124,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
           />
         </FieldRow>
       </FieldPair>
+
+      <TextCharacterFields />
     </Section>
   );
 };

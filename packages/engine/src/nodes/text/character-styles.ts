@@ -93,11 +93,11 @@ export const getSelectedCharacterIndexes = (
   });
 };
 
-export const adjustCharacterStyles = (
+export const updateCharacterStyles = (
   node,
   indexes: readonly number[],
   key: keyof CharacterStyle,
-  delta: number
+  update: (value: number) => number
 ) => {
   const length = [...node.text].length;
   const styles: CharacterStyle[] = Array.from({ length }, (_, index) => ({
@@ -108,7 +108,7 @@ export const adjustCharacterStyles = (
     const style = styles[index];
 
     if (style) {
-      style[key] = (style[key] ?? 0) + delta;
+      style[key] = update(style[key] ?? 0);
     }
   }
 

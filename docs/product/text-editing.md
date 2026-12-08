@@ -29,6 +29,11 @@ Text editing happens directly on the canvas.
   space after each selected character. Each press is 20/1000 em.
 - Option+Shift+Up/Down raises or lowers the selected characters by 20/1000 em.
 - Holding Command makes either step five times larger.
+- The properties panel's Character row shows and sets Kerning and Baseline for
+  the caret or selection; using it keeps edit mode. With the layer selected
+  but not in edit mode, Baseline shifts every character and Kerning is
+  unavailable.
+- The caret and selection highlight follow the kerned, shifted glyphs.
 - Adjustments stay with their characters as text is typed or deleted, scale
   with the font size, and follow warps.
 

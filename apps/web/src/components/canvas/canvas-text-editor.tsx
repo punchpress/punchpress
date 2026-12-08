@@ -102,8 +102,15 @@ export const CanvasTextEditor = () => {
         className="canvas-text-input block h-full w-full min-w-0 appearance-none border-0 bg-transparent px-0 py-0 text-center font-normal leading-[1.05] shadow-none focus:outline-none"
         data-testid="canvas-text-input"
         key={editingNode.id}
-        onBlur={() => {
-          if (ignoreInitialBlurRef.current) {
+        onBlur={(event) => {
+          // Character fields in the properties panel edit this text, so
+          // moving focus there keeps edit mode.
+          const nextFocus = event.relatedTarget;
+          if (
+            ignoreInitialBlurRef.current ||
+            (nextFocus instanceof Element &&
+              nextFocus.closest("[data-keeps-text-editing]"))
+          ) {
             return;
           }
 

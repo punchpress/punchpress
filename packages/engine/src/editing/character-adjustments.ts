@@ -1,27 +1,86 @@
+import { isTextNode } from "../nodes/node-tree";
 import {
-  adjustCharacterStyles,
+  type CharacterStyle,
   getKerningIndexes,
   getSelectedCharacterIndexes,
+  updateCharacterStyles,
 } from "../nodes/text/character-styles";
+
+type CharacterStyleKey = keyof CharacterStyle;
 
 // Photoshop steps: 20/1000 em per press, 100 with Command.
 const KERNING_STEP = 20;
 const BASELINE_SHIFT_STEP = 20;
 const LARGE_STEP_MULTIPLIER = 5;
 
-/** Kerns the gap at the caret, or every gap inside the text selection. */
+/** Kerns the gap at the caret, or the space after each selected glyph. */
 export const kern = (editor, amount: number) => {
-  return adjustEditingCharacters(editor, "kerning", amount, getKerningIndexes);
+  return updateEditingCharacters(editor, "kerning", (value) => value + amount);
 };
 
-/** Raises (positive) or lowers the selected characters' baseline. */
+/** Raises (positive) or lowers the selected glyphs' baseline. */
 export const shiftBaseline = (editor, amount: number) => {
-  return adjustEditingCharacters(
+  return updateEditingCharacters(
     editor,
     "baselineShift",
-    amount,
-    getSelectedCharacterIndexes
+    (value) => value + amount
   );
+};
+
+/**
+ * The panel value for a character style. While editing it reads the caret
+ * gap or selected glyphs; otherwise baseline shift covers the whole layer and
+ * kerning, which needs a caret, is unavailable.
+ */
+export const getCharacterStyle = (editor, key: CharacterStyleKey) => {
+  if (editor.editingNodeId) {
+    const indexes = getEditingIndexes(editor, key);
+    const node = editor.editingNode;
+
+    return {
+      enabled: indexes.length > 0,
+      value: node?.characterStyles?.[indexes[0]]?.[key] ?? 0,
+    };
+  }
+
+  const node = getSelectedTextNodes(editor)[0];
+
+  return key === "kerning" || !node
+    ? { enabled: false, value: 0 }
+    : { enabled: true, value: node.characterStyles?.[0]?.[key] ?? 0 };
+};
+
+export const setCharacterStyle = (
+  editor,
+  key: CharacterStyleKey,
+  value: number
+) => {
+  if (!Number.isFinite(value)) {
+    return false;
+  }
+
+  if (editor.editingNodeId) {
+    return updateEditingCharacters(editor, key, () => value);
+  }
+
+  const nodes = key === "baselineShift" ? getSelectedTextNodes(editor) : [];
+
+  if (nodes.length === 0) {
+    return false;
+  }
+
+  editor.updateNodes(
+    nodes.map((node) => node.id),
+    (node) => ({
+      characterStyles: updateCharacterStyles(
+        node,
+        [...node.text].map((_, index) => index),
+        key,
+        () => value
+      ),
+    })
+  );
+  return true;
 };
 
 /**
@@ -52,27 +111,39 @@ export const handleCharacterAdjustmentKeyDown = (editor, event) => {
   return false;
 };
 
-const adjustEditingCharacters = (editor, key, amount, getIndexes) => {
+const getEditingIndexes = (editor, key: CharacterStyleKey) => {
+  const getIndexes =
+    key === "kerning" ? getKerningIndexes : getSelectedCharacterIndexes;
+
+  return getIndexes(editor.editingText, editor.editingSelection);
+};
+
+const getSelectedTextNodes = (editor) => {
+  return editor.selectedNodeIds
+    .map((nodeId) => editor.getNode(nodeId))
+    .filter((node) => isTextNode(node));
+};
+
+const updateEditingCharacters = (
+  editor,
+  key: CharacterStyleKey,
+  update: (value: number) => number
+) => {
   const node = editor.editingNode;
+  const indexes = getEditingIndexes(editor, key);
 
-  if (!(node && Number.isFinite(amount) && amount !== 0)) {
-    return false;
-  }
-
-  const indexes = getIndexes(editor.editingText, editor.editingSelection);
-
-  if (indexes.length === 0) {
+  if (!node || indexes.length === 0) {
     return false;
   }
 
   // Write straight to the store: `updateNode` would end the edit session,
   // and these changes belong to its history step.
   editor.getState().updateNodeById(node.id, {
-    characterStyles: adjustCharacterStyles(
+    characterStyles: updateCharacterStyles(
       { ...node, text: editor.editingText },
       indexes,
       key,
-      amount
+      update
     ),
   });
   return true;
