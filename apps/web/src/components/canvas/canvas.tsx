@@ -33,6 +33,7 @@ import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { useCanvasDrop } from "./use-canvas-drop";
+import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
   syncHostPenCursorMode,
   useCanvasPenHover,
@@ -233,6 +234,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
     useCanvasViewer(hostElement);
   useCanvasZoomRaster(hostElement);
+  const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({
     activeTool,
     hostRef,
@@ -355,7 +357,10 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
         onPointerLeave={penHover.handlePointerLeave}
-        onPointerMoveCapture={penHover.handlePointerMove}
+        onPointerMoveCapture={(event) => {
+          penHover.handlePointerMove(event);
+          trackLasso(event);
+        }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
         style={getCanvasCursorStyle()}

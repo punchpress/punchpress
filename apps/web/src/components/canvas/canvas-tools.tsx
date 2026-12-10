@@ -14,7 +14,10 @@ import {
   CircleDashed,
   EraserIcon,
   HandIcon,
+  Lasso,
+  Magnet,
   PenToolIcon,
+  Pentagon,
   SquareDashed,
 } from "lucide-react";
 
@@ -56,6 +59,17 @@ export const MARQUEE_OPTIONS = [
     label: "Elliptical Marquee",
     shortcut: "⇧M",
   },
+] as const;
+
+export const LASSO_OPTIONS = [
+  { icon: Lasso, key: "freehand", label: "Lasso", shortcut: "L" },
+  {
+    icon: Pentagon,
+    key: "polygonal",
+    label: "Polygonal Lasso",
+    shortcut: "⇧L",
+  },
+  { icon: Magnet, key: "magnetic", label: "Magnetic Lasso", shortcut: "⇧L" },
 ] as const;
 
 export const ARTBOARD_ICON = ArtboardToolIcon;
