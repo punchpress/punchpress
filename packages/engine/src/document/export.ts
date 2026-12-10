@@ -1,8 +1,8 @@
 import {
   getFontFaceKey,
   getFontFaceKeyId,
-  PUNCH_FILE_FORMAT_VERSION,
   type NodeDocument,
+  PUNCH_FILE_FORMAT_VERSION,
   type TextNodeDocument,
 } from "@punchpress/punch-schema";
 
@@ -28,13 +28,15 @@ interface SvgExportOptions {
   // Crop box relative to the artboard's top-left.
   region?: ExportRegion;
 }
-import {
-  buildNodeCapabilityGeometry,
-  getNodeFrameFromGeometry,
-} from "../nodes/node-capabilities";
+
+import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
 import { buildSvgExport } from "../nodes/node-svg-export";
 import { isDescendantOf } from "../nodes/node-tree";
 import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
+import {
+  createOutputInkReader,
+  getDocumentInkSource,
+} from "../render-tree/output-ink";
 
 const escapeMetadata = (value: string) => {
   return value
@@ -141,7 +143,9 @@ const withDocumentMetadata = (
     "</metadata>",
   ].join("");
 
-  return svg.replace("</svg>", () => `${markup}</svg>`);
+  // Raster layers nest their own <svg>, so the root closes last.
+  const rootClose = svg.lastIndexOf("</svg>");
+  return `${svg.slice(0, rootClose)}${markup}${svg.slice(rootClose)}`;
 };
 
 export const exportDesignDocument = async (
@@ -220,7 +224,8 @@ export const exportRegionSvg = async (
   return withDocumentMetadata(svg, document, options.metadata);
 };
 
-// A node's drawn bounds in document space, rotation included.
+// A node's drawn ink in document space: rotation, effects, and a group's
+// visible children included.
 export const getNodeExportBounds = async (
   document: ExportDocument,
   nodeId: string,
@@ -241,19 +246,18 @@ export const getNodeExportBounds = async (
     };
   }
 
+  const nodeById = getNodeById(document);
   const geometryById = await buildGeometryById(document, loadFont);
-  const bounds = getNodeFrameFromGeometry(
-    node,
-    geometryById.get(node.id),
-    "selection"
-  )?.bounds;
+  const ink = createOutputInkReader(
+    getDocumentInkSource(document.nodes, geometryById, (id) => nodeById.get(id))
+  )(node.id);
 
-  return bounds
+  return ink
     ? {
-        height: bounds.maxY - bounds.minY,
-        width: bounds.maxX - bounds.minX,
-        x: bounds.minX,
-        y: bounds.minY,
+        height: ink.maxY - ink.minY,
+        width: ink.maxX - ink.minX,
+        x: ink.minX,
+        y: ink.minY,
       }
     : null;
 };

@@ -22,7 +22,7 @@ export const resolveRenderTarget = async (
   loadFont
 ): Promise<ResolvedTarget> => {
   if ("frame" in target) {
-    const frame = findNode(
+    const frame = findVisibleNode(
       document,
       target.frame,
       "artboard"
@@ -31,7 +31,7 @@ export const resolveRenderTarget = async (
     return {
       frame,
       kind: "frame",
-      region: target.region ?? {
+      region: assertRegion(target.region) ?? {
         height: frame.height,
         width: frame.width,
         x: 0,
@@ -41,10 +41,10 @@ export const resolveRenderTarget = async (
   }
 
   if ("region" in target) {
-    return { kind: "region", region: target.region };
+    return { kind: "region", region: assertRegion(target.region) };
   }
 
-  const node = findNode(document, target.node);
+  const node = findVisibleNode(document, target.node);
   const bounds = await getNodeExportBounds(document, node.id, loadFont);
 
   if (!bounds || bounds.width <= 0 || bounds.height <= 0) {
@@ -93,6 +93,42 @@ export const isNodeInTarget = (
   return insideFrame;
 };
 
+const assertRegion = (region: ExportRegion | undefined) => {
+  if (
+    region &&
+    !(
+      [region.x, region.y, region.width, region.height].every(
+        Number.isFinite
+      ) &&
+      region.width > 0 &&
+      region.height > 0
+    )
+  ) {
+    throw new RenderTargetError(
+      `A region needs finite x and y and a positive width and height; got ${JSON.stringify(region)}.`
+    );
+  }
+
+  return region;
+};
+
+const findVisibleNode = (
+  document: ExportDocument,
+  idOrName: string,
+  type?: NodeDocument["type"]
+) => {
+  const node = findNode(document, idOrName, type);
+  const nodeById = new Map(document.nodes.map((entry) => [entry.id, entry]));
+
+  for (let current = node; current; current = nodeById.get(current.parentId)) {
+    if (current.visible === false) {
+      throw new RenderTargetError(`"${idOrName}" is hidden.`);
+    }
+  }
+
+  return node;
+};
+
 const findNode = (
   document: ExportDocument,
   idOrName: string,
@@ -136,14 +172,17 @@ const findAncestorFrame = (document: ExportDocument, node: NodeDocument) => {
   return (parent as ArtboardNodeDocument | undefined) ?? null;
 };
 
+// Out to whole units, ignoring float noise from rotation math.
 const snapToPixels = (bounds: ExportRegion): ExportRegion => {
-  const x = Math.floor(bounds.x);
-  const y = Math.floor(bounds.y);
+  const x = Math.floor(bounds.x + SNAP_EPSILON);
+  const y = Math.floor(bounds.y + SNAP_EPSILON);
 
   return {
-    height: Math.ceil(bounds.y + bounds.height) - y,
-    width: Math.ceil(bounds.x + bounds.width) - x,
+    height: Math.ceil(bounds.y + bounds.height - SNAP_EPSILON) - y,
+    width: Math.ceil(bounds.x + bounds.width - SNAP_EPSILON) - x,
     x,
     y,
   };
 };
+
+const SNAP_EPSILON = 1e-6;

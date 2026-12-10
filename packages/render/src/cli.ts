@@ -27,6 +27,7 @@ const main = async (argv: string[]) => {
       font: { multiple: true, type: "string" },
       fonts: { multiple: true, type: "string" },
       format: { type: "string" },
+      help: { short: "h", type: "boolean" },
       frame: { type: "string" },
       node: { type: "string" },
       out: { type: "string" },
@@ -36,7 +37,7 @@ const main = async (argv: string[]) => {
   });
   const [command, file] = positionals;
 
-  if (command !== "render" || !file || !values.out) {
+  if (values.help || command !== "render" || !file || !values.out) {
     throw new UsageError(USAGE);
   }
 
@@ -68,6 +69,12 @@ const getTarget = (values: {
   const region = values.region ? parseRegion(values.region) : undefined;
 
   if (values.node) {
+    if (values.frame || values.region) {
+      throw new UsageError(
+        "--node cannot be combined with --frame or --region."
+      );
+    }
+
     return { node: values.node };
   }
 
@@ -83,9 +90,13 @@ const getTarget = (values: {
 };
 
 const parseRegion = (value: string): ExportRegion => {
-  const [x, y, width, height] = value.split(",").map(Number);
+  const parts = value.split(",");
+  const [x, y, width, height] = parts.map((part) =>
+    part.trim() === "" ? Number.NaN : Number(part)
+  );
 
   if (
+    parts.length !== 4 ||
     ![x, y, width, height].every(Number.isFinite) ||
     width <= 0 ||
     height <= 0

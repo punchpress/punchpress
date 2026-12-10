@@ -15,7 +15,15 @@ export const loadFontDirectory = async (
     FONT_EXTENSIONS.has(extname(file).toLowerCase())
   );
 
-  return Promise.all(files.map((file) => readFontFile(join(directory, file))));
+  // A folder of fonts often holds files this reader can't parse; they are
+  // skipped, and text that needs them fails later as a missing font.
+  const faces = await Promise.allSettled(
+    files.map((file) => readFontFile(join(directory, file)))
+  );
+
+  return faces.flatMap((face) =>
+    face.status === "fulfilled" ? [face.value] : []
+  );
 };
 
 export const readFontFile = async (path: string): Promise<PunchFontFace> => {

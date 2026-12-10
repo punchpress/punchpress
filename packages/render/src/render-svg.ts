@@ -10,7 +10,7 @@ export const renderSvg = async (
   request: Pick<RenderRequest, "document" | "fontFaces" | "target">,
   options: { metadata: boolean }
 ) => {
-  const document = readDocument(request.document);
+  const document = await readDocument(request.document);
   const fontFaces = request.fontFaces ?? [];
   const loadFont = createExportFontLoader(fontFaces);
   const target = await resolveRenderTarget(document, request.target, loadFont);
@@ -30,5 +30,10 @@ export const renderSvg = async (
         })
       : await exportRegionSvg(document, target.region, loadFont, options);
 
-  return { height: target.region.height, svg, width: target.region.width };
+  return {
+    height: target.region.height,
+    kind: target.kind,
+    svg,
+    width: target.region.width,
+  };
 };

@@ -4,6 +4,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   createDefaultArtboardNode,
   createDefaultImageNode,
@@ -231,6 +232,31 @@ describe("punchpress render", () => {
     });
 
     expect([result.width, result.height]).toEqual([500, 400]);
+  });
+
+  test("a rotated layer stored at a host URL screenshots whole", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "punchpress-render-"));
+    const rasterPath = join(directory, "layer.png");
+    await writeFile(rasterPath, encodeRgbaPng(raster));
+    const layer = {
+      ...createDefaultImageNode({
+        height: RASTER.height,
+        src: pathToFileURL(rasterPath).href,
+        width: RASTER.width,
+      }),
+      transform: { rotation: 90, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+    };
+
+    const result = await renderer.render({
+      document: createPunchFileFromNodes([layer] as any),
+      format: "png",
+      target: { node: layer.id },
+    });
+    const image = decodeRgbaPng(result.bytes);
+    const center = (400 * image.width + 500) * 4;
+
+    expect([result.width, result.height]).toEqual([800, 1000]);
+    expect(image.data[center + 3]).toBeGreaterThan(0);
   });
 
   test("a scale past the canvas limits fails with the largest scale that fits", async () => {

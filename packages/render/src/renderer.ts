@@ -25,19 +25,28 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
   let browser: Promise<Browser> | null = null;
 
   const getBrowser = () => {
-    browser ??= chromium.launch({ args: CHROMIUM_ARGS }).then((launched) => {
-      launched.on("disconnected", () => {
-        browser = null;
-      });
-      return launched;
-    });
+    if (!browser) {
+      const launching = chromium.launch({ args: CHROMIUM_ARGS });
+      const forget = () => {
+        if (browser === launching) {
+          browser = null;
+        }
+      };
+      launching.then((launched) => launched.on("disconnected", forget), forget);
+      browser = launching;
+    }
 
     return browser;
   };
 
   const render = async (request: RenderRequest): Promise<RenderResult> => {
     const scale = request.scale ?? 1;
-    const { height, svg, width } = await renderSvg(request, {
+    assertPositive("scale", scale);
+    if (request.dpi !== undefined) {
+      assertPositive("dpi", request.dpi);
+    }
+
+    const { height, kind, svg, width } = await renderSvg(request, {
       metadata: request.format === "svg",
     });
 
@@ -54,33 +63,50 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
     const pixelHeight = Math.round(height * scale);
     assertWithinLimits(pixelWidth, pixelHeight, scale);
 
-    const context = await (await getBrowser()).newContext();
+    const launched = getBrowser();
+    let context: BrowserContext | null = null;
 
     try {
       const png = await withTimeout(
-        rasterizeInPage(context, {
-          height: pixelHeight,
-          svg,
-          width: pixelWidth,
-        }),
+        (async () => {
+          context = await (await launched).newContext();
+          return rasterizeInPage(context, {
+            height: pixelHeight,
+            svg,
+            width: pixelWidth,
+          });
+        })(),
         timeoutMs
       );
 
       return {
-        bytes: addPngMetadata(png, request.dpi ?? 72 * scale),
+        // Frames are print files; other targets are screen pictures.
+        bytes: addPngMetadata(
+          png,
+          request.dpi ?? (kind === "frame" ? 300 : 72 * scale)
+        ),
         height: pixelHeight,
         mimeType: "image/png",
         width: pixelWidth,
       };
+    } catch (error) {
+      // A hung Chromium never closes its context; replace the whole browser.
+      if (error instanceof RenderTimeoutError) {
+        if (browser === launched) {
+          browser = null;
+        }
+        await launched.then((stuck) => stuck.close()).catch(() => undefined);
+      }
+      throw error;
     } finally {
-      await context.close().catch(() => undefined);
+      await context?.close().catch(() => undefined);
     }
   };
 
   const close = async () => {
     const current = browser;
     browser = null;
-    await (await current)?.close();
+    await current?.then((launched) => launched.close()).catch(() => undefined);
   };
 
   return { close, render };
@@ -93,6 +119,12 @@ export const renderDocument = async (request: RenderRequest) => {
     return await renderer.render(request);
   } finally {
     await renderer.close();
+  }
+};
+
+const assertPositive = (name: string, value: number) => {
+  if (!(Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`${name} must be a positive number; got ${value}.`);
   }
 };
 
@@ -156,7 +188,13 @@ const rasterizeInPage = async (
   });
   await page.evaluate(
     async ({ height, width }) => {
-      const svg = await (await fetch("/svg")).text();
+      const response = await fetch("/svg");
+      if (!response.ok) {
+        throw new Error(
+          `The page could not read the SVG (${response.status}).`
+        );
+      }
+      const svg = await response.text();
       const blob = await (
         window as unknown as { rasterizeSvg: typeof rasterizeSvg }
       ).rasterizeSvg({
@@ -165,7 +203,12 @@ const rasterizeInPage = async (
         svg,
         width,
       });
-      await fetch("/out", { body: blob, method: "POST" });
+      const upload = await fetch("/out", { body: blob, method: "POST" });
+      if (!upload.ok) {
+        throw new Error(
+          `The page could not return the PNG (${upload.status}).`
+        );
+      }
     },
     { height: options.height, width: options.width }
   );
@@ -184,9 +227,16 @@ const withTimeout = <T>(promise: Promise<T>, timeoutMs: number) => {
     promise,
     new Promise<never>((_, reject) => {
       timer = setTimeout(
-        () => reject(new Error(`Render timed out after ${timeoutMs} ms.`)),
+        () => reject(new RenderTimeoutError(timeoutMs)),
         timeoutMs
       );
     }),
   ]).finally(() => clearTimeout(timer));
 };
+
+class RenderTimeoutError extends Error {
+  constructor(timeoutMs: number) {
+    super(`Render timed out after ${timeoutMs} ms.`);
+    this.name = "RenderTimeoutError";
+  }
+}
