@@ -839,7 +839,9 @@ const getSerializedDocument = async (page) => {
 const getSerializedPathNodeCount = async (page) => {
   const document = await getSerializedDocument(page);
 
-  return document?.nodes?.filter((entry) => entry.type === "path").length || 0;
+  return (
+    document?.records?.filter((entry) => entry.type === "path").length || 0
+  );
 };
 
 const getVectorOverlayInkCountAroundTarget = (page, padding = 20) => {
@@ -887,7 +889,7 @@ const getVectorNodeDocument = (page, nodeId = "vector-node") => {
     const document = dump?.document?.serialized
       ? JSON.parse(dump.document.serialized)
       : null;
-    const node = document?.nodes?.find((entry) => entry.id === currentNodeId);
+    const node = document?.records?.find((entry) => entry.id === currentNodeId);
 
     if (!node) {
       return null;
@@ -920,7 +922,7 @@ const getVectorNodeDocument = (page, nodeId = "vector-node") => {
     if (node.type === "vector") {
       return {
         ...node,
-        contours: (document?.nodes || [])
+        contours: (document?.records || [])
           .filter((entry) => {
             return entry.parentId === node.id && entry.type === "path";
           })
@@ -5285,7 +5287,7 @@ test("dragging the vector body in path edit mode moves the node", async ({
     const document = dump?.document?.serialized
       ? JSON.parse(dump.document.serialized)
       : null;
-    const vectorNode = document?.nodes?.find(
+    const vectorNode = document?.records?.find(
       (entry) => entry.id === "vector-node"
     );
 
@@ -5311,7 +5313,7 @@ test("dragging the vector body in path edit mode moves the node", async ({
       const document = dump?.document?.serialized
         ? JSON.parse(dump.document.serialized)
         : null;
-      const vectorNode = document?.nodes?.find(
+      const vectorNode = document?.records?.find(
         (entry) => entry.id === "vector-node"
       );
 
@@ -5327,7 +5329,7 @@ test("dragging the vector body in path edit mode moves the node", async ({
     const document = dump?.document?.serialized
       ? JSON.parse(dump.document.serialized)
       : null;
-    const vectorNode = document?.nodes?.find(
+    const vectorNode = document?.records?.find(
       (entry) => entry.id === "vector-node"
     );
 
