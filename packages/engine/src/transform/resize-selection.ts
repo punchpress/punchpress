@@ -101,7 +101,7 @@ const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
 
   const artboardNode = editor.getNode(requestedNodeIds[0]);
   const bbox = artboardNode
-    ? editor.getNodeTransformFrame(artboardNode.id)?.bounds
+    ? editor.getNodeWorldBounds(artboardNode.id)
     : null;
 
   if (!(artboardNode && bbox)) {

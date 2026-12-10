@@ -10,7 +10,7 @@ export const fitFirstAddedNode = (editor, nodeId) => {
   }
 
   if (node.type === "artboard") {
-    const bounds = editor.getNodeRenderFrame(nodeId)?.bounds;
+    const bounds = editor.getNodeWorldBounds(nodeId);
 
     if (!bounds) {
       return;

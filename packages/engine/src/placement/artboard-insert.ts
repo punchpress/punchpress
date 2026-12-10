@@ -11,7 +11,7 @@ import { round } from "../primitives/math";
 export const placeNodesInArtboardAt = (editor, nodes, point) => {
   const artboard = getTopmostArtboardAtPoint(editor, point);
   const bounds = artboard
-    ? editor.getNodeRenderFrame(artboard.id)?.bounds
+    ? editor.getNodeWorldBounds(artboard.id)
     : null;
 
   if (!(artboard && bounds)) {

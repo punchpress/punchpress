@@ -1,3 +1,4 @@
+import { getConvexHull } from "../primitives/convex-polygon";
 import {
   getNodeEditablePathSession as getNodeSurfaceEditablePathSession,
   getNodeEditCapabilities as getNodeSurfaceEditCapabilities,
@@ -28,7 +29,7 @@ import {
 import {
   getLocalBoundsCenter,
   getNodeLocalPoint,
-  getNodeTransformFrame as getPrimitiveNodeTransformFrame,
+  getNodeWorldTransform,
   getNodeWorldPoint,
   getWorldPointFromTransformFrame,
   rotatePointAround,
@@ -40,9 +41,11 @@ export const getNode = (editor, nodeId) => {
     return null;
   }
 
-  return editor.nodeTree?.getNode(editor.nodes, nodeId) ||
+  return (
+    editor.nodeTree?.getNode(editor.nodes, nodeId) ||
     editor.nodes.find((node) => node.id === nodeId) ||
-    null;
+    null
+  );
 };
 
 const isNodeEffectivelyVisible = (editor, node) => {
@@ -75,7 +78,8 @@ export const getLayerRow = (editor, nodeId) => {
   let label = node.name || `Group ${getGeneratedLayerLabelIndex(editor, node)}`;
 
   if (isArtboardNode(node)) {
-    label = node.name || `Artboard ${getGeneratedLayerLabelIndex(editor, node)}`;
+    label =
+      node.name || `Artboard ${getGeneratedLayerLabelIndex(editor, node)}`;
   } else if (isEmptyNode(node)) {
     label = node.name || `Layer ${getGeneratedLayerLabelIndex(editor, node)}`;
   } else if (isTextNode(node)) {
@@ -122,12 +126,7 @@ export const getNodeRenderGeometry = (editor, nodeId) => {
   return getNodeSurfaceGeometry(editor, nodeId);
 };
 
-export const hitTestNodePoint = (
-  editor,
-  nodeId,
-  point,
-  options = {}
-) => {
+export const hitTestNodePoint = (editor, nodeId, point, options = {}) => {
   const node = editor.getNode(nodeId);
   const geometry = editor.getNodeRenderGeometry(nodeId);
 
@@ -413,74 +412,6 @@ interface OrientedSelectionFrame {
   rotation: number;
 }
 
-const comparePointPosition = (
-  left: SelectionFramePoint,
-  right: SelectionFramePoint
-) => {
-  if (left.x !== right.x) {
-    return left.x - right.x;
-  }
-
-  return left.y - right.y;
-};
-
-const getCrossProduct = (
-  origin: SelectionFramePoint,
-  left: SelectionFramePoint,
-  right: SelectionFramePoint
-) => {
-  return (
-    (left.x - origin.x) * (right.y - origin.y) -
-    (left.y - origin.y) * (right.x - origin.x)
-  );
-};
-
-const getConvexHull = (points: SelectionFramePoint[]) => {
-  if (points.length <= 1) {
-    return [...points];
-  }
-
-  const sortedPoints = [...points].sort(comparePointPosition);
-  const lowerHull: SelectionFramePoint[] = [];
-
-  for (const point of sortedPoints) {
-    while (lowerHull.length >= 2) {
-      const left = lowerHull.at(-2);
-      const right = lowerHull.at(-1);
-
-      if (!(left && right && getCrossProduct(left, right, point) <= 0)) {
-        break;
-      }
-
-      lowerHull.pop();
-    }
-
-    lowerHull.push(point);
-  }
-
-  const upperHull: SelectionFramePoint[] = [];
-
-  for (const point of [...sortedPoints].reverse()) {
-    while (upperHull.length >= 2) {
-      const left = upperHull.at(-2);
-      const right = upperHull.at(-1);
-
-      if (!(left && right && getCrossProduct(left, right, point) <= 0)) {
-        break;
-      }
-
-      upperHull.pop();
-    }
-
-    upperHull.push(point);
-  }
-
-  lowerHull.pop();
-  upperHull.pop();
-
-  return [...lowerHull, ...upperHull];
-};
-
 const normalizeSelectionFrameRotation = (rotation) => {
   let nextRotation = normalizeRotationDelta(rotation);
 
@@ -593,8 +524,8 @@ const getVectorChildPathWorldPoints = (editor, nodeId) => {
     return [];
   }
 
-  const childFrame = getPrimitiveNodeTransformFrame(node, bounds);
-  const parentFrame = getPrimitiveNodeTransformFrame(
+  const childFrame = getNodeWorldTransform(node, bounds);
+  const parentFrame = getNodeWorldTransform(
     parentNode,
     parentGeometry.bbox
   );
@@ -736,7 +667,11 @@ const getSelectionFrameNodeIds = (editor, requestedNodeIds) => {
   return [...new Set(selectionFrameNodeIds)];
 };
 
-const getSelectionFrameWorldPoints = (editor, nodeId) => {
+// The world-space outline of what a layer covers on the canvas, rotation
+// included: its selection box corners, or a vector's selection points. Use
+// this (or getNodeWorldBounds) for canvas geometry. A frame's `bounds` is the
+// unrotated box an overlay draws before applying the frame's CSS transform.
+export const getNodeWorldCorners = (editor, nodeId) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -753,6 +688,13 @@ const getSelectionFrameWorldPoints = (editor, nodeId) => {
     return editor.getNodeRenderGeometry(nodeId)?.selectionPoints || [];
   }
 
+  // A group covers what its layers cover.
+  if (isGroupNode(node)) {
+    return editor
+      .getDescendantLeafNodeIds(nodeId)
+      .flatMap((leafId) => getNodeWorldCorners(editor, leafId));
+  }
+
   const bounds = editor.getNodeTransformBounds(nodeId);
 
   if (!bounds) {
@@ -765,6 +707,24 @@ const getSelectionFrameWorldPoints = (editor, nodeId) => {
     { x: bounds.maxX, y: bounds.maxY },
     { x: bounds.minX, y: bounds.maxY },
   ].map((point) => getNodeWorldPoint(node, bounds, point));
+};
+
+/** World-space axis-aligned bounds of getNodeWorldCorners. */
+export const getNodeWorldBounds = (editor, nodeId) => {
+  const corners = getNodeWorldCorners(editor, nodeId);
+
+  if (corners.length === 0) {
+    return null;
+  }
+
+  const xs = corners.map((point) => point.x);
+  const ys = corners.map((point) => point.y);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+
+  return { height: maxY - minY, maxX, maxY, minX, minY, width: maxX - minX };
 };
 
 export const getSelectionTransformFrame = (
@@ -809,7 +769,7 @@ export const getSelectionTransformFrame = (
     selectionFrameNodeIds
   );
   const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
-    return getSelectionFrameWorldPoints(editor, nodeId);
+    return getNodeWorldCorners(editor, nodeId);
   });
 
   if (!selectionBounds) {

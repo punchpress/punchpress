@@ -1,0 +1,19 @@
+{
+  "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
+  "vcs": { "enabled": false },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**/packages/engine/src/**",
+      "!**/packages/engine/src/queries",
+      "!**/packages/engine/src/nodes",
+      "!**/packages/engine/src/editor.ts",
+      "!**/packages/engine/src/debug-dump.ts"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": { "enabled": true, "rules": { "recommended": false } },
+  "plugins": ["./no-engine-frame-geometry.grit"]
+}

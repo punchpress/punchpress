@@ -52,17 +52,12 @@ export const getSnapTargets = (editor, movingNodeIds: string[]) => {
   return targets;
 };
 
-/** World-space axis-aligned bounds of a node's selection frame. */
-export const getNodeSnapBounds = (editor, nodeId: string): SnapBounds | null => {
-  const bounds = editor.getNodeSelectionFrame(nodeId)?.bounds;
-
-  if (!bounds) {
-    return null;
-  }
-
-  const rotation = editor.getNode(nodeId)?.transform?.rotation ?? 0;
-
-  return rotation ? getRotatedBounds(bounds, rotation) : bounds;
+/** World-space axis-aligned bounds of a node's rotated outline. */
+export const getNodeSnapBounds = (
+  editor,
+  nodeId: string
+): SnapBounds | null => {
+  return editor.getNodeWorldBounds(nodeId);
 };
 
 export const getUnionSnapBounds = (editor, nodeIds: string[]) => {
@@ -93,7 +88,8 @@ const isSnapCandidate = (editor, node) => {
     return true;
   }
 
-  const parent = node.parentId === "root" ? null : editor.getNode(node.parentId);
+  const parent =
+    node.parentId === "root" ? null : editor.getNode(node.parentId);
 
   return node.parentId === "root" || isArtboardNode(parent);
 };
@@ -109,23 +105,4 @@ const addBoundsLines = (targets: SnapTargets, bounds: SnapBounds) => {
   for (const value of [bounds.minY, centerY, bounds.maxY]) {
     targets.y.push({ end: bounds.maxX, start: bounds.minX, value });
   }
-};
-
-const getRotatedBounds = (bounds: SnapBounds, rotation: number) => {
-  const radians = (rotation * Math.PI) / 180;
-  const cos = Math.cos(radians);
-  const sin = Math.sin(radians);
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const centerY = (bounds.minY + bounds.maxY) / 2;
-  const halfWidth = (bounds.maxX - bounds.minX) / 2;
-  const halfHeight = (bounds.maxY - bounds.minY) / 2;
-  const extentX = Math.abs(halfWidth * cos) + Math.abs(halfHeight * sin);
-  const extentY = Math.abs(halfWidth * sin) + Math.abs(halfHeight * cos);
-
-  return {
-    maxX: centerX + extentX,
-    maxY: centerY + extentY,
-    minX: centerX - extentX,
-    minY: centerY - extentY,
-  };
 };

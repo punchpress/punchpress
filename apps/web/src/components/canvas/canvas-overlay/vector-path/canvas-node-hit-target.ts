@@ -148,5 +148,6 @@ export const getCanvasDeepLeafNodeIdAtPoint = (editor, clientX, clientY) => {
     }
   }
 
-  return null;
+  // No artwork under the point: a layer whose bounds hold it takes the hit.
+  return editor.getBoundsNodeIdAtPoint(canvasPoint);
 };

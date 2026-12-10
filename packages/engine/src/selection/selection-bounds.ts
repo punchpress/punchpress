@@ -41,15 +41,9 @@ export const getSelectionBounds = (editor, nodeIds) => {
       return cachedBounds;
     }
 
+    // What the layers cover, rotation included.
     const bounds = nodeIds
-      .map((nodeId) => {
-        const frame = editor.getNodeSelectionFrame(nodeId);
-        if (!frame) {
-          return null;
-        }
-
-        return frame.bounds;
-      })
+      .map((nodeId) => editor.getNodeWorldBounds(nodeId))
       .filter(Boolean);
 
     if (bounds.length === 0) {

@@ -22,8 +22,10 @@ The layers panel exposes the document tree as editable layer rows.
 - Deleting the active layer activates the nearest surviving sibling, then its
   parent Frame. An empty document has no active layer.
 - Reordering rows changes document order.
-- Reparenting and detaching are explicit Layers-panel actions. Canvas geometry
-  transforms never change a row's parent or nesting.
+- Reparenting and detaching are Layers-panel actions. The one canvas exception
+  is dragging a layer across an artboard edge (see
+  [Artboards](./artboards.md#containment)); nudges, resizes, rotations, and
+  drags elsewhere never change a row's parent or nesting.
 - Visibility toggles update node visibility.
 - Group and vector rows can expose child rows.
 - Generated labels use per-parent source-family numbering. A label is assigned

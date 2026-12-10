@@ -1,3 +1,4 @@
+import { isEditableCurveNode } from "@punchpress/engine";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Selecto from "react-selecto";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -26,16 +27,6 @@ const getNodeIdsFromSelectedTargets = (targets) => {
         return target.dataset.nodeId || null;
       })
       .filter(Boolean)
-  );
-};
-
-const isEditableCurveNode = (node) => {
-  return (
-    node?.type === "path" ||
-    node?.type === "shape" ||
-    (node?.type === "vector" &&
-      Array.isArray(node.contours) &&
-      node.contours.length > 0)
   );
 };
 
@@ -115,24 +106,6 @@ const getMarqueeCanvasBounds = (editor, event, fallbackRect = null) => {
   };
 };
 
-const boundsIntersect = (a, b) => {
-  return !(
-    a.maxX < b.minX ||
-    a.minX > b.maxX ||
-    a.maxY < b.minY ||
-    a.minY > b.maxY
-  );
-};
-
-const boundsContain = (outer, inner) => {
-  return (
-    inner.minX >= outer.minX &&
-    inner.maxX <= outer.maxX &&
-    inner.minY >= outer.minY &&
-    inner.maxY <= outer.maxY
-  );
-};
-
 const getNodeToolMarqueeGeometryNodeIds = (
   editor,
   event,
@@ -144,21 +117,7 @@ const getNodeToolMarqueeGeometryNodeIds = (
     return null;
   }
 
-  return editor.nodes
-    .filter((node) => {
-      if (
-        !(isEditableCurveNode(node) && editor.isNodeEffectivelyVisible(node.id))
-      ) {
-        return false;
-      }
-
-      const frame = editor.getNodeRenderFrame(node.id);
-
-      return Boolean(
-        frame?.bounds && boundsIntersect(frame.bounds, marqueeBounds)
-      );
-    })
-    .map((node) => node.id);
+  return editor.getCurveNodeIdsTouchingMarquee(marqueeBounds);
 };
 
 const getNodeToolMarqueeNodeIds = (editor, event, fallbackRect = null) => {
@@ -206,18 +165,7 @@ const getPointerToolMarqueeNodeIds = (editor, event, fallbackRect = null) => {
     );
   }
 
-  const targetNodeIds = editor.nodes
-    .filter((node) => editor.isNodeEffectivelyVisible(node.id))
-    .map((node) => editor.getSelectionTargetNodeId(node.id))
-    .filter(Boolean);
-
-  return getUniqueNodeIds(targetNodeIds).filter((nodeId) => {
-    const frame =
-      editor.getSelectionTransformFrame([nodeId], { includePreview: false }) ||
-      editor.getNodeFrame(nodeId);
-
-    return Boolean(frame?.bounds && boundsContain(marqueeBounds, frame.bounds));
-  });
+  return editor.getNodeIdsInMarquee(marqueeBounds);
 };
 
 const selectNodeToolMarqueeNodeIds = (editor, nodeIds) => {

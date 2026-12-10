@@ -263,6 +263,8 @@ import {
   getNodeHitBounds as getEditorNodeHitBounds,
   getNodeRenderBounds as getEditorNodeRenderBounds,
   getNodeRenderFrame as getEditorNodeRenderFrame,
+  getNodeWorldBounds as getEditorNodeWorldBounds,
+  getNodeWorldCorners as getEditorNodeWorldCorners,
   getNodeRenderGeometry as getEditorNodeRenderGeometry,
   getNodeResizeMode as getEditorNodeResizeMode,
   getNodeRotateMode as getEditorNodeRotateMode,
@@ -304,6 +306,10 @@ import {
   setSelectedNodes as setEditorSelectedNodes,
   toggleSelection as toggleEditorSelection,
 } from "./selection/selection-actions";
+import {
+  getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
+  getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
+} from "./selection/marquee-select";
 import { getSelectionBounds as getEditorSelectionBounds } from "./selection/selection-bounds";
 import { createEditorStore } from "./state/store/create-editor-store";
 import {
@@ -370,6 +376,7 @@ import {
 } from "./viewport/viewport-move";
 import {
   clickInsideSelection as clickEditorInsideSelection,
+  findBoundsNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection/selection-press";
 import {
@@ -1055,6 +1062,14 @@ export class Editor {
     return getEditorNodeRenderFrame(this, nodeId);
   }
 
+  getNodeWorldCorners(nodeId) {
+    return getEditorNodeWorldCorners(this, nodeId);
+  }
+
+  getNodeWorldBounds(nodeId) {
+    return getEditorNodeWorldBounds(this, nodeId);
+  }
+
   getHoveredNodePreview() {
     return getEditorHoveredNodePreview(this);
   }
@@ -1567,6 +1582,14 @@ export class Editor {
     return getEditorSelectionFrameKey(this, nodeIds);
   }
 
+  getNodeIdsInMarquee(marquee) {
+    return getEditorNodeIdsInMarquee(this, marquee);
+  }
+
+  getCurveNodeIdsTouchingMarquee(marquee) {
+    return getEditorCurveNodeIdsTouchingMarquee(this, marquee);
+  }
+
   getSelectionBounds(nodeIds = this.selectedNodeIds) {
     return getEditorSelectionBounds(this, nodeIds);
   }
@@ -1792,6 +1815,12 @@ export class Editor {
 
   clickInsideSelection(point, options) {
     return clickEditorInsideSelection(this, point, options);
+  }
+
+  // The topmost layer whose bounds hold the point, for hits that miss all
+  // artwork.
+  getBoundsNodeIdAtPoint(point) {
+    return findBoundsNodeIdAtPoint(this, point);
   }
 
   toggleSelection(nodeId) {

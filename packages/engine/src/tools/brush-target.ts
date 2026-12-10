@@ -41,7 +41,7 @@ export const getNodeArtboardClipBounds = (editor, node) => {
     return null;
   }
 
-  return editor.getNodeRenderFrame(frame.id)?.bounds || null;
+  return editor.getNodeWorldBounds(frame.id) || null;
 };
 
 export const getImageLocalClipPolygon = (editor, node) => {

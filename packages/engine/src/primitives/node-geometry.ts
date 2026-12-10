@@ -227,6 +227,8 @@ const withPaintOverride = (region, paint: HitTestOptions["paint"]) => {
 };
 
 interface HitTestOptions {
+  // Anywhere inside the bounds hits, whatever the hit regions say.
+  box?: boolean;
   hitInside?: boolean;
   margin?: number;
   paint?: { filled: boolean; insideReach: number; outsideReach: number };
@@ -241,6 +243,10 @@ const hitTestGeometryPoint = (
 
   if (!isPointInBounds(point, geometry?.bbox, margin)) {
     return false;
+  }
+
+  if (options.box) {
+    return true;
   }
 
   if (geometry.hitRegions?.length > 0) {

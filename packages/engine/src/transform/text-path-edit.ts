@@ -18,7 +18,7 @@ import {
   getLocalBoundsCenter,
   getLocalPointFromTransformFrame,
   getNodeTransformForPinnedWorldPoint,
-  getNodeTransformFrame,
+  getNodeWorldTransform,
   getWorldPointFromTransformFrame,
 } from "../primitives/rotation";
 
@@ -44,7 +44,7 @@ const getEditableGuideState = (editor, nodeId) => {
     bbox,
     guide,
     node,
-    transformFrame: getNodeTransformFrame(node, bbox),
+    transformFrame: getNodeWorldTransform(node, bbox),
   };
 };
 

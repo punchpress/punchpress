@@ -2,6 +2,7 @@ import { duplicateForDrag } from "../document/node-actions";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
+import { reparentAcrossArtboardEdges } from "./artboard-reparent";
 import {
   beginMoveSelection,
   commitMoveSelection,
@@ -133,6 +134,7 @@ export const endSelectionDrag = (editor, session, options: SelectionDragOptions 
     }
 
     commitMoveSelection(editor, session.moveSession);
+    reparentAcrossArtboardEdges(editor, session.moveSession.previewNodeIds);
 
     if (session.isActive) {
       editor.endSelectionDragInteraction();

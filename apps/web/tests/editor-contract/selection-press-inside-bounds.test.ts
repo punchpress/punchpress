@@ -402,12 +402,28 @@ describe("presses inside an existing selection", () => {
   });
 
   test("shift-click on empty space inside the bounds keeps the selection", () => {
-    const editor = createEditor([createLShapeNode("shape")]);
+    const editor = createEditor([
+      createSquareNode("left", 100, 100),
+      createSquareNode("right", 300, 100),
+    ]);
 
-    editor.select("shape");
+    editor.setSelectedNodes(["left", "right"]);
+    // Between the squares: inside the selection bounds, outside both boxes.
+    editor.clickInsideSelection({ x: 200, y: 100 }, { shiftKey: true });
+
+    expect(editor.selectedNodeIds).toEqual(["left", "right"]);
+  });
+
+  test("shift-click off-ink inside a layer's bounds toggles that layer", () => {
+    const editor = createEditor([
+      createLShapeNode("shape"),
+      createSquareNode("other", 600, 600),
+    ]);
+
+    editor.setSelectedNodes(["shape", "other"]);
     editor.clickInsideSelection(INSIDE_EMPTY, { shiftKey: true });
 
-    expect(editor.selectedNodeIds).toEqual(["shape"]);
+    expect(editor.selectedNodeIds).toEqual(["other"]);
   });
 
   test("clicking one member of a multi-selection selects only that member", () => {

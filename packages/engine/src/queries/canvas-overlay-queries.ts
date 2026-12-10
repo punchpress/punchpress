@@ -5,7 +5,7 @@ import {
 } from "../nodes/node-tree";
 import { format } from "../primitives/math";
 import {
-  getNodeTransformFrame as getPrimitiveNodeTransformFrame,
+  getNodeWorldTransform,
   getWorldPointFromTransformFrame,
   rotatePointAround,
 } from "../primitives/rotation";
@@ -144,8 +144,8 @@ const getVectorChildSelectionGhostPreview = ({
     return null;
   }
 
-  const childFrame = getPrimitiveNodeTransformFrame(node, geometry.bbox);
-  const parentFrame = getPrimitiveNodeTransformFrame(
+  const childFrame = getNodeWorldTransform(node, geometry.bbox);
+  const parentFrame = getNodeWorldTransform(
     parentNode,
     parentGeometry.bbox
   );

@@ -29,6 +29,10 @@ tools.
 - Hit testing respects transforms, visibility, layer order, focused groups, and
   active tool scope.
 - When visible objects overlap, the topmost eligible object wins.
+- A layer's bounding box is its fallback hit area: a point that hits no
+  artwork at all (between letters, inside an unfilled shape) hovers and clicks
+  the topmost layer whose bounds hold it. Artwork anywhere under the point,
+  even behind that layer, still wins.
 - Hover previews describe what a click would select or edit.
 - Hidden or clipped-away content does not win ordinary canvas targeting.
 - Already-selected hidden vector child geometry may show edit chrome without
@@ -57,6 +61,8 @@ Figma. Unselected objects keep visible-artwork hit testing.
 ## Marquee
 
 - Marquee selection selects fully enclosed canvas nodes in normal object mode.
+- Enclosure and overlap are judged on a layer's rotated outline, the box the
+  user sees, never its unrotated box.
 - Partially intersected objects are not selected by default.
 - During path or shape direct editing, marquee targets the editing domain, such
   as points, not unrelated canvas nodes.

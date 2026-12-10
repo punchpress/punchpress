@@ -112,6 +112,7 @@ const getRotateSelectionCenter = (
   requestedNodeIds,
   resolvedNodeIds
 ) => {
+  // biome-ignore lint/plugin/no-engine-frame-geometry: the pivot is the frame center, which rotation does not move
   const selectionFrame = editor.getSelectionTransformFrame(requestedNodeIds);
   const frameCenter = getBoundsCenter(selectionFrame?.bounds);
 
@@ -155,6 +156,7 @@ const beginRotateSelectionMeasured = (editor, { nodeId = undefined, nodeIds = un
     const rotatedNode = editor.getNode(currentNodeId);
     const bbox = rotatedNode
       ? editor.getNodeTransformBounds(currentNodeId) ||
+        // biome-ignore lint/plugin/no-engine-frame-geometry: rotation math wants the unrotated box
         editor.getNodeFrame(currentNodeId)?.bounds
       : null;
 

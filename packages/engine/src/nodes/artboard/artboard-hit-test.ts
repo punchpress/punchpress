@@ -26,7 +26,7 @@ export const getTopmostArtboardAtPoint = (
         return false;
       }
 
-      return containsPoint(editor.getNodeRenderFrame(node.id)?.bounds, point);
+      return containsPoint(editor.getNodeWorldBounds(node.id), point);
     }) || null
   );
 };

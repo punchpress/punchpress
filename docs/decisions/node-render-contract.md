@@ -37,6 +37,15 @@ Every node type provides durable capability surfaces for:
 
 Transient interaction preview stays separate from document-derived geometry.
 
+A frame is overlay output: its `bounds` are the unrotated box, and its
+`transform` rotates that box when drawn. Canvas geometry that must match what
+the user sees (selection bounds, marquee, snapping, artboard reparenting,
+placement) reads the rotated outline from `getNodeWorldCorners` or its
+axis-aligned `getNodeWorldBounds`, never a frame's `bounds`. Outside
+`queries/`, `nodes/`, and the editor surface, engine code does not call frame
+getters at all; the `no-engine-frame-geometry` lint rule enforces this, and the
+rare site that truly needs the unrotated box suppresses it with a reason.
+
 ## Interaction Model
 
 Selection drag follows this model:

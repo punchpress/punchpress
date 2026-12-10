@@ -59,10 +59,13 @@ export const clickInsideSelection = (
   return true;
 };
 
-// Topmost visible artwork under the point, resolved to the object a pointer
-// click selects (the outer group unless a group is focused).
+// Topmost visible artwork under the point, else the topmost layer whose
+// bounds hold it, resolved to the object a pointer click selects (the outer group unless
+// a group is focused).
 const getSelectableNodeIdAtPoint = (editor, point) => {
-  const hitNodeId = findPaintedNodeIdAtPoint(editor, point);
+  const hitNodeId =
+    findPaintedNodeIdAtPoint(editor, point) ||
+    findBoundsNodeIdAtPoint(editor, point);
 
   return hitNodeId
     ? editor.getSelectionTargetNodeId(hitNodeId) || hitNodeId
@@ -112,6 +115,37 @@ const findPaintedNodeIdAtPoint = (editor, point) => {
 
     if (childHitNodeId) {
       return childHitNodeId;
+    }
+  }
+
+  return null;
+};
+
+// A layer's bounding box is its hit area wherever no artwork is hit: a point
+// between letters or inside an unfilled shape reaches the topmost visible
+// layer whose bounds hold it. Callers try artwork first, so painted layers
+// behind still win. Vectors count as one box unless drilled into.
+export const findBoundsNodeIdAtPoint = (editor, point) => {
+  const nodes = editor.nodes;
+
+  for (let index = nodes.length - 1; index >= 0; index -= 1) {
+    const node = nodes[index];
+    const parentNode = editor.getNode(node.parentId);
+
+    if (
+      node.type === "group" ||
+      node.type === "artboard" ||
+      (parentNode?.type === "vector" && !isDrilledVector(editor, parentNode)) ||
+      (node.type === "vector" && isDrilledVector(editor, node)) ||
+      !editor.isNodeEffectivelyVisible(node.id) ||
+      isComposedTransparent(editor, node) ||
+      isClippedByFrame(editor, node, point)
+    ) {
+      continue;
+    }
+
+    if (editor.hitTestNodePoint(node.id, point, { box: true })) {
+      return node.id;
     }
   }
 
@@ -188,7 +222,7 @@ const isDrilledVector = (editor, node) => {
 };
 
 const isInsideFrame = (editor, frameNodeId, point) => {
-  const bounds = editor.getNodeRenderFrame(frameNodeId)?.bounds;
+  const bounds = editor.getNodeWorldBounds(frameNodeId);
 
   return (
     !bounds ||

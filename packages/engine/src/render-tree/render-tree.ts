@@ -207,7 +207,7 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
   };
   const getLayerClip = (node) => {
     return node.type === "artboard"
-      ? (editor.getNodeRenderFrame(node.id)?.bounds ?? null)
+      ? (editor.getNodeWorldBounds(node.id) ?? null)
       : null;
   };
 
@@ -305,7 +305,7 @@ const isDenseGroup = (editor, leafCount: number, nodeId: string) => {
     return false;
   }
 
-  const bounds = editor.getNodeRenderFrame(nodeId)?.bounds;
+  const bounds = editor.getNodeWorldBounds(nodeId);
 
   return (
     (bounds?.width || 0) * (bounds?.height || 0) > LARGE_GROUP_AREA_THRESHOLD

@@ -1,0 +1,182 @@
+import { expect, test } from "@playwright/test";
+import { gotoEditor, waitForNodeReady } from "./helpers/editor";
+
+const TEXT_NODE = {
+  fill: "#000000",
+  font: {
+    family: "Arial",
+    fullName: "Arial",
+    postscriptName: "ArialMT",
+    style: "Regular",
+  },
+  fontSize: 120,
+  id: "text-node",
+  parentId: "root",
+  stroke: null,
+  strokeWidth: 0,
+  text: "A    A",
+  tracking: 0,
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 400 },
+  type: "text",
+  visible: true,
+  warp: { kind: "none" },
+};
+
+const BEHIND_SHAPE = {
+  fill: "#3366ff",
+  height: 500,
+  id: "shape-node",
+  parentId: "root",
+  shape: "ellipse",
+  stroke: null,
+  strokeWidth: 0,
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 400 },
+  type: "shape",
+  visible: true,
+  width: 900,
+};
+
+const UNFILLED_SHAPE = {
+  ...BEHIND_SHAPE,
+  fill: null,
+  stroke: "#3366ff",
+  strokeWidth: 6,
+  transform: { ...BEHIND_SHAPE.transform, x: 600, y: 900 },
+};
+
+const loadNodes = async (page, nodes) => {
+  await page.evaluate((documentNodes) => {
+    window.__PUNCHPRESS_EDITOR__?.loadDocument(
+      JSON.stringify({ nodes: documentNodes, version: "1.8" })
+    );
+  }, nodes);
+  await waitForNodeReady(page, "text-node");
+  await page.keyboard.press("Escape");
+};
+
+// The client point in the middle of the widest stretch of the text's box,
+// along its vertical center, where the pointer misses every letter.
+const getLetterGapPoint = (page) => {
+  return page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    const element = document.querySelector(
+      ".canvas-node[data-node-id='text-node']"
+    );
+    const host = editor?.hostRef?.getBoundingClientRect();
+    const viewer = editor?.viewerRef;
+
+    if (!(editor && element && host && viewer)) {
+      return null;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const y = rect.top + rect.height / 2;
+    let run = { length: 0, start: 0 };
+    let best = run;
+
+    for (let x = rect.left + 1; x < rect.right - 1; x += 1) {
+      const isMiss = !editor.hitTestNodePoint("text-node", {
+        x: viewer.getScrollLeft() + (x - host.left) / editor.zoom,
+        y: viewer.getScrollTop() + (y - host.top) / editor.zoom,
+      });
+
+      run = isMiss
+        ? { length: run.length + 1, start: run.length ? run.start : x }
+        : { length: 0, start: 0 };
+      best = run.length > best.length ? run : best;
+    }
+
+    return best.length > 4 ? { x: best.start + best.length / 2, y } : null;
+  });
+};
+
+const readPointerTargets = (page) => {
+  return page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+
+    return {
+      hovered: editor?.hoveredNodeId ?? null,
+      selected: editor?.selectedNodeIds ?? [],
+    };
+  });
+};
+
+test("hovering and clicking between letters targets the text", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadNodes(page, [TEXT_NODE]);
+
+  const gap = await getLetterGapPoint(page);
+
+  expect(gap).not.toBeNull();
+
+  if (!gap) {
+    return;
+  }
+
+  await page.mouse.move(gap.x, gap.y);
+  await expect
+    .poll(async () => (await readPointerTargets(page)).hovered)
+    .toBe("text-node");
+
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await readPointerTargets(page)).selected)
+    .toEqual(["text-node"]);
+});
+
+test("between letters, artwork behind the text takes the hover and click", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadNodes(page, [BEHIND_SHAPE, TEXT_NODE]);
+
+  const gap = await getLetterGapPoint(page);
+
+  expect(gap).not.toBeNull();
+
+  if (!gap) {
+    return;
+  }
+
+  await page.mouse.move(gap.x, gap.y);
+  await expect
+    .poll(async () => (await readPointerTargets(page)).hovered)
+    .toBe("shape-node");
+
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await readPointerTargets(page)).selected)
+    .toEqual(["shape-node"]);
+});
+
+test("hovering inside an unfilled shape targets the shape", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadNodes(page, [UNFILLED_SHAPE, TEXT_NODE]);
+
+  const center = await page.evaluate(() => {
+    const rect = document
+      .querySelector(".canvas-node[data-node-id='shape-node']")
+      ?.getBoundingClientRect();
+
+    return rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : null;
+  });
+
+  expect(center).not.toBeNull();
+
+  if (!center) {
+    return;
+  }
+
+  await page.mouse.move(center.x, center.y);
+  await expect
+    .poll(async () => (await readPointerTargets(page)).hovered)
+    .toBe("shape-node");
+});

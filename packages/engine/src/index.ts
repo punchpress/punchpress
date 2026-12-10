@@ -119,6 +119,7 @@ export {
   isVectorNode,
   rebuildTreeOrder,
 } from "./nodes/node-tree";
+export { isEditableCurveNode } from "./selection/marquee-select";
 export { createDefaultPathNode } from "./nodes/path/model";
 export {
   getPathNodeContour,

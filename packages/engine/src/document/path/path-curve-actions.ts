@@ -9,7 +9,7 @@ import {
 import { createId } from "../../nodes/text/model";
 import {
   getLocalPointFromTransformFrame,
-  getNodeTransformFrame,
+  getNodeWorldTransform,
   getWorldPointFromTransformFrame,
   rotateVector,
 } from "../../primitives/rotation";
@@ -44,7 +44,7 @@ const hasSameParent = (nodes) => {
 const getPathTransformFrame = (editor, node) => {
   const bbox = editor.getNodeGeometry(node.id)?.bbox;
 
-  return bbox ? getNodeTransformFrame(node, bbox) : null;
+  return bbox ? getNodeWorldTransform(node, bbox) : null;
 };
 
 const transformVectorBetweenFrames = (vector, sourceFrame, targetFrame) => {

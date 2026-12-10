@@ -138,7 +138,7 @@ const getLockedTargetProjection = (editor, targetState) => {
   }
 
   const frame = editor.getNode(targetState.frameId);
-  const bounds = editor.getNodeRenderFrame(frame?.id)?.bounds;
+  const bounds = editor.getNodeWorldBounds(frame?.id);
 
   if (!(frame?.type === "artboard" && bounds)) {
     return null;

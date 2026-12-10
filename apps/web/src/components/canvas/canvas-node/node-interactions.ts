@@ -102,7 +102,12 @@ export const getCanvasInteractionNodeId = (
       );
     }
 
-    return nodeId;
+    // A press resolves through the canvas so artwork hit behind this layer
+    // wins; otherwise it stays here, since a layer's bounds are its hit area.
+    return (
+      getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY) ||
+      nodeId
+    );
   }
 
   return (

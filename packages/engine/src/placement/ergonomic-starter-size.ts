@@ -14,7 +14,7 @@ const roundToStep = (value, step = 10) => {
 const getReferenceBounds = (editor, point) => {
   const artboard = getTopmostArtboardAtPoint(editor, point);
   const artboardBounds = artboard
-    ? editor.getNodeRenderFrame(artboard.id)?.bounds
+    ? editor.getNodeWorldBounds(artboard.id)
     : null;
 
   return artboardBounds || getViewportWorldBounds(editor);

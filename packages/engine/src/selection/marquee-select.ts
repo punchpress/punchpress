@@ -1,0 +1,72 @@
+import {
+  convexPolygonsOverlap,
+  getConvexHull,
+} from "../primitives/convex-polygon";
+
+type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
+
+// Pointer marquee: the selection targets whose whole rotated outline sits
+// inside the marquee.
+export const getNodeIdsInMarquee = (editor, marquee: Bounds) => {
+  const targetIds = new Set<string>();
+
+  for (const node of editor.nodes) {
+    if (editor.isNodeEffectivelyVisible(node.id)) {
+      const targetId = editor.getSelectionTargetNodeId(node.id);
+
+      if (targetId) {
+        targetIds.add(targetId);
+      }
+    }
+  }
+
+  return [...targetIds].filter((nodeId) => {
+    const corners = editor.getNodeWorldCorners(nodeId);
+
+    return (
+      corners.length > 0 &&
+      corners.every((point) => {
+        return (
+          point.x >= marquee.minX &&
+          point.x <= marquee.maxX &&
+          point.y >= marquee.minY &&
+          point.y <= marquee.maxY
+        );
+      })
+    );
+  });
+};
+
+// Node tool marquee: visible curve layers whose rotated outline crosses the
+// marquee.
+export const getCurveNodeIdsTouchingMarquee = (editor, marquee: Bounds) => {
+  const marqueeOutline = [
+    { x: marquee.minX, y: marquee.minY },
+    { x: marquee.maxX, y: marquee.minY },
+    { x: marquee.maxX, y: marquee.maxY },
+    { x: marquee.minX, y: marquee.maxY },
+  ];
+
+  return editor.nodes
+    .filter((node) => {
+      return (
+        isEditableCurveNode(node) &&
+        editor.isNodeEffectivelyVisible(node.id) &&
+        convexPolygonsOverlap(
+          getConvexHull(editor.getNodeWorldCorners(node.id)),
+          marqueeOutline
+        )
+      );
+    })
+    .map((node) => node.id);
+};
+
+export const isEditableCurveNode = (node) => {
+  return (
+    node?.type === "path" ||
+    node?.type === "shape" ||
+    (node?.type === "vector" &&
+      Array.isArray(node.contours) &&
+      node.contours.length > 0)
+  );
+};

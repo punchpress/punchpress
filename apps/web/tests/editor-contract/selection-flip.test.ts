@@ -8,9 +8,10 @@ const addShape = (editor: Editor, point: { x: number; y: number }) => {
 
 const getCenter = (editor: Editor, nodeId: string) => {
   const bounds = editor.getSelectionBounds([nodeId]);
+  // Rounded: a rotated outline's corners carry floating-point noise.
   return {
-    x: (bounds.minX + bounds.maxX) / 2,
-    y: (bounds.minY + bounds.maxY) / 2,
+    x: Math.round(((bounds.minX + bounds.maxX) / 2) * 1000) / 1000,
+    y: Math.round(((bounds.minY + bounds.maxY) / 2) * 1000) / 1000,
   };
 };
 

@@ -23,6 +23,7 @@ export interface InkSource {
 export const getEditorInkSource = (editor): InkSource => ({
   getChildNodeIds: (nodeId) => editor.getChildNodeIds(nodeId),
   getNode: (nodeId) => editor.getNode(nodeId),
+  // biome-ignore lint/plugin/no-engine-frame-geometry: ink rotates the unrotated box itself
   getRenderFrame: (nodeId) => editor.getNodeRenderFrame(nodeId),
   getRenderGeometry: (nodeId) => editor.getNodeRenderGeometry(nodeId),
   isVisible: (nodeId) => editor.isNodeEffectivelyVisible(nodeId),
@@ -106,6 +107,7 @@ export const createOutputInkReader = (source: InkSource) => {
   };
 
   const readLeaf = (nodeId: string, node) => {
+    // biome-ignore lint/plugin/no-engine-frame-geometry: rotated by transformAboutCenter below
     const frame = source.getRenderFrame(nodeId)?.bounds;
 
     if (!(node && frame)) {
