@@ -1,4 +1,7 @@
-import type { RasterPlaneMask, RasterSurfaceResolver } from "@punchpress/engine";
+import type {
+  RasterPlaneMask,
+  RasterSurfaceResolver,
+} from "@punchpress/engine";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
@@ -46,10 +49,7 @@ export const createCanvas2dPngCodec = (
     return toBlob(canvas);
   },
   encodeMaskPng: (mask) => {
-    const canvas = capabilities.createCanvas(
-      mask.planeWidth,
-      mask.planeHeight
-    );
+    const canvas = capabilities.createCanvas(mask.planeWidth, mask.planeHeight);
     const context = requireCanvas2dContext(canvas);
     const image = context.createImageData(mask.planeWidth, mask.planeHeight);
 
@@ -86,16 +86,16 @@ const forEachMaskPixel = (
   }
 };
 
-const getSourceSize = (
-  image: CanvasImageSource,
-  axis: "height" | "width"
-) => {
+const getSourceSize = (image: CanvasImageSource, axis: "height" | "width") => {
   const natural =
     axis === "width"
       ? (image as HTMLImageElement).naturalWidth
       : (image as HTMLImageElement).naturalHeight;
 
-  return Math.max(1, natural || Number((image as { width?: number })[axis]) || 1);
+  return Math.max(
+    1,
+    natural || Number((image as { width?: number })[axis]) || 1
+  );
 };
 
 const toBlob = (canvas: HTMLCanvasElement) =>
@@ -108,4 +108,3 @@ const toBlob = (canvas: HTMLCanvasElement) =>
       }
     }, "image/png");
   });
-

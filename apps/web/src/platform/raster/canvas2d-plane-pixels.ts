@@ -6,6 +6,7 @@ import {
   type RasterRect,
   type RasterSurfaceResolver,
 } from "@punchpress/engine";
+import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
@@ -14,7 +15,6 @@ import {
   type Canvas2dRasterPresentation,
   getCanvas2dRasterDisplay,
 } from "./canvas2d-raster-display";
-import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   applyRasterPatches,
   type Canvas2dRasterSurface,

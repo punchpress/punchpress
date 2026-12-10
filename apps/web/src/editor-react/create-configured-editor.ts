@@ -11,7 +11,9 @@ import { getStoredLastUsedFont, rememberLastUsedFont } from "./default-font";
 
 export const createConfiguredEditor = ({
   pixelSelectionHost = getPixelSelectionHost(),
-}: { pixelSelectionHost?: PixelSelectionHost | null } = {}) => {
+}: {
+  pixelSelectionHost?: PixelSelectionHost | null;
+} = {}) => {
   const editor = new Editor({
     pixelSelectionHost,
     rasterSurface: createCanvas2dRasterRuntime(),

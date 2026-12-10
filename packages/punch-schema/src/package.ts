@@ -2,11 +2,7 @@ import { PUNCH_DOCUMENT_MIME_TYPE } from "./constants";
 import { parseDesignDocument } from "./load";
 import { createRasterAssetRecord } from "./raster-assets";
 import { serializeDesignDocument } from "./save";
-import type {
-  DesignDocument,
-  ImageMimeTypeDocument,
-  RasterAssetDocument,
-} from "./schema";
+import type { DesignDocument, ImageMimeTypeDocument } from "./schema";
 import { createZipArchive, readZipArchive } from "./zip";
 
 const MIMETYPE_PATH = "mimetype";
@@ -65,11 +61,7 @@ const stripRuntimeImageFields = (node: DesignDocument["nodes"][number]) => {
     return node;
   }
 
-  const {
-    mimeType: _mimeType,
-    src: _src,
-    ...packagedNode
-  } = node;
+  const { mimeType: _mimeType, src: _src, ...packagedNode } = node;
   return packagedNode;
 };
 
@@ -111,7 +103,8 @@ const createSingleRasterPackageEntry = (
 };
 
 export const isPunchPackageBytes = (contents: ArrayBuffer | Uint8Array) => {
-  const bytes = contents instanceof Uint8Array ? contents : new Uint8Array(contents);
+  const bytes =
+    contents instanceof Uint8Array ? contents : new Uint8Array(contents);
 
   return (
     bytes.length >= 4 &&
@@ -164,7 +157,8 @@ export const createPunchPackage = (contents: string) => {
 export const loadPunchPackageContents = (
   contents: ArrayBuffer | Uint8Array
 ) => {
-  const bytes = contents instanceof Uint8Array ? contents : new Uint8Array(contents);
+  const bytes =
+    contents instanceof Uint8Array ? contents : new Uint8Array(contents);
   const entries = readZipArchive(bytes);
   const mimetype = entries.get(MIMETYPE_PATH);
 
@@ -189,7 +183,9 @@ export const loadPunchPackageContents = (
     const asset = document.assets[node.assetId];
 
     if (asset?.kind !== "raster") {
-      throw new Error(`Image node ${node.id} references a missing raster asset.`);
+      throw new Error(
+        `Image node ${node.id} references a missing raster asset.`
+      );
     }
 
     const assetEntry = entries.get(asset.ref);
