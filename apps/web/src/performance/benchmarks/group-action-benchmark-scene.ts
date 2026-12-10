@@ -5,9 +5,12 @@ import {
   incrementPerfCounter,
   PERF_COUNTERS,
 } from "@punchpress/engine";
-import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { importSvgToNodes } from "../../platform/svg-import-document";
+import {
+  createPunchFileFromNodes,
+  type NodeDocument,
+} from "@punchpress/punch-schema";
 import { createDropShadow } from "./drop-shadow-benchmark-scene";
+import { importSvgNodes } from "./import-svg-nodes";
 
 // Every fixture is an imported SVG in a print artboard: an import wrapper
 // group, sections, 4 subgroups per section, 6 clusters per subgroup, and
@@ -42,9 +45,9 @@ export const loadGroupActionScene = async (
   waitForFrame: () => Promise<number>
 ): Promise<GroupActionScene> => {
   const artboard = createDefaultArtboardNode("Print");
-  const [wrapper, ...imported] = importSvgToNodes(
+  const [wrapper, ...imported] = await importSvgNodes(
     createGroupActionSvg(nodeCount, fixture === "dense" ? 2 : 4),
-    { targetCenter: { x: 2250, y: 2700 } }
+    { x: 2250, y: 2700 }
   );
   const keepWrapper = fixture !== "expanded";
   const nodes = keepWrapper
@@ -54,7 +57,9 @@ export const loadGroupActionScene = async (
       );
   const sectionParentId = keepWrapper ? wrapper.id : artboard.id;
 
-  editor.loadDocument(createPunchFileFromNodes([artboard, ...nodes]));
+  editor.loadDocument(
+    createPunchFileFromNodes([artboard, ...nodes] as NodeDocument[])
+  );
   editor.cancelPendingViewportFocus();
 
   const sectionIds = editor.getChildNodeIds(sectionParentId);

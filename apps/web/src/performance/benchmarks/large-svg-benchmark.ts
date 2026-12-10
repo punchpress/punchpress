@@ -5,8 +5,8 @@ import {
   PERF_SPANS,
 } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { importSvgToNodes } from "../../platform/svg-import-document";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
+import { importSvgNodes } from "./import-svg-nodes";
 import {
   captureViewportHost,
   getPanCamera,
@@ -70,10 +70,10 @@ export const recordLargeSvgStats = (editor) => {
 
 export const loadLargeSvgDocument = async (editor) => {
   const svg = await getLargeSvgSource();
-  const nodes = measurePerf(PERF_SPANS.importSvgParse, () =>
-    importSvgToNodes(svg, {
-      targetCenter: { x: 2250, y: 2700 },
-    })
+  // The parse runs synchronously before the first await, so the span
+  // covers it.
+  const nodes = await measurePerf(PERF_SPANS.importSvgParse, () =>
+    importSvgNodes(svg, { x: 2250, y: 2700 })
   );
 
   measurePerf(PERF_SPANS.documentLoadApply, () => {

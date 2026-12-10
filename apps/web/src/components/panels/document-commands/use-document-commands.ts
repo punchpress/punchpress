@@ -12,7 +12,7 @@ import {
 } from "@/platform/artboard-image-export";
 import { type SaveFormat, saveFileAs } from "@/platform/save-file-as";
 import { tryParseEmbeddedDocument } from "@/platform/svg-embedded-import";
-import { importSvgToNodes } from "@/platform/svg-import-document";
+import { showSvgImportToast } from "@/platform/svg-import-toast";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
@@ -205,15 +205,12 @@ export const useDocumentCommands = () => {
       throw embedded.error;
     }
 
-    const importedNodes = await importSvgToNodes(openedSvg.contents, {
-      targetCenter: getSvgImportTargetCenter(editor),
+    const result = await editor.putExternalContent({
+      point: getSvgImportTargetCenter(editor),
+      text: openedSvg.contents,
+      type: "svg-text",
     });
-
-    editor.insertNodes(importedNodes);
-    showToast({
-      message: `Imported ${openedSvg.fileName}`,
-      type: "success",
-    });
+    showSvgImportToast(openedSvg.fileName, result);
   });
 
   // Export offers PNG and JPG of the artboard (the selected one, or the

@@ -2941,7 +2941,7 @@ export class Editor {
     pasteEditorText(this, text);
   }
 
-  scheduleViewportFocus(nodeIds, options) {
+  scheduleViewportFocus(nodeIds, options = {}) {
     scheduleEditorViewportFocus(this, nodeIds, options);
   }
 
