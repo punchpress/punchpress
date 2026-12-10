@@ -1,12 +1,19 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useEditor } from "../../../editor-react/use-editor";
+import { useCommentDismissal } from "./use-comment-dismissal";
 
 const OFFSET_X = 32;
 const EDGE_PX = 8;
 
-// A floating card beside a pin, kept inside the canvas. It owns the keyboard
-// while focused, so typing and Backspace never reach canvas shortcuts;
-// Escape closes it.
+// A floating card beside a pin, kept inside the canvas as it resizes. It
+// owns the keyboard while focused, so typing and Backspace never reach
+// canvas shortcuts; Escape or a press outside closes it.
 export const CommentPopoverFrame = ({
   children,
   label,
@@ -18,6 +25,8 @@ export const CommentPopoverFrame = ({
 }) => {
   const editor = useEditor();
   const ref = useRef<HTMLDivElement>(null);
+  useCommentDismissal(ref);
+  useRenderOnResize(editor.hostRef);
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -39,13 +48,7 @@ export const CommentPopoverFrame = ({
       aria-label={label}
       className="text-(length:--chrome-text) pointer-events-auto absolute flex w-72 flex-col rounded-(--surface-radius) border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5"
       data-comment-popover=""
-      onKeyDown={(event) => {
-        event.stopPropagation();
-
-        if (event.key === "Escape") {
-          editor.closeComments();
-        }
-      }}
+      onKeyDown={(event) => event.stopPropagation()}
       onKeyUp={(event) => event.stopPropagation()}
       ref={ref}
       role="dialog"
@@ -53,4 +56,21 @@ export const CommentPopoverFrame = ({
       {children}
     </div>
   );
+};
+
+const useRenderOnResize = (element: HTMLElement | null) => {
+  const [, setRevision] = useState(0);
+
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() =>
+      setRevision((revision) => revision + 1)
+    );
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [element]);
 };

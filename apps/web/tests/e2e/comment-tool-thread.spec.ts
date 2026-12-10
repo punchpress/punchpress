@@ -110,6 +110,62 @@ test("comment tool posts a pinned thread that resolves and hides", async ({
   await expect(pin(page, 1)).toHaveAttribute("data-status", "resolved");
 });
 
+const postThreadAt = (page: Page, client: { x: number; y: number }) => {
+  return page.evaluate(({ x, y }) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    const rect = editor.hostRef.getBoundingClientRect();
+    const zoom = editor.zoom;
+    const viewer = editor.viewerRef;
+    const world = {
+      x: (x - rect.left + viewer.getScrollLeft()) / zoom,
+      y: (y - rect.top + viewer.getScrollTop()) / zoom,
+    };
+    return editor.postComment({ type: "point", ...world }, "Too dark");
+  }, client);
+};
+
+test("an open thread closes on Escape or an outside press with any tool", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await closeLayers(page);
+  await loadDocumentFixture(page, "star-node-transform.punch");
+  await waitForNodeReady(page, "star-node");
+  await postThreadAt(page, { x: 300, y: 560 });
+  await clickNodeCenter(page, "star-node");
+
+  const popover = page.getByRole("dialog", { name: "Comment 1" });
+  await pin(page, 1).click();
+  await expect(popover).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+  expect(
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.selectedNodeIds)
+  ).toEqual(["star-node"]);
+
+  await pin(page, 1).click();
+  await expect(popover).toBeVisible();
+  await page.mouse.click(700, 200);
+  await expect(popover).toHaveCount(0);
+
+  // A short thread has nothing to scroll, so the wheel pans the canvas.
+  await pin(page, 1).click();
+  const list = popover.locator("[data-comment-scroll]");
+  const box = await list.boundingBox();
+  const scrollTop = () =>
+    page.evaluate(() => window.__PUNCHPRESS_EDITOR__.viewerRef.getScrollTop());
+  const before = await scrollTop();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(scrollTop).toBeGreaterThan(before);
+
+  await popover.getByRole("button", { name: "Resolve" }).click();
+  await expect(popover.getByRole("textbox", { name: "Reply" })).toHaveCount(0);
+  await popover.getByRole("button", { name: "Reopen" }).click();
+  await expect(popover.getByRole("textbox", { name: "Reply" })).toBeVisible();
+});
+
 test("Escape cancels a comment region drag and secondary presses place nothing", async ({
   page,
 }) => {
