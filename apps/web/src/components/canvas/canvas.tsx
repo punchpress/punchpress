@@ -18,7 +18,6 @@ import {
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { useTheme } from "../../theme/theme-provider";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
-import { CanvasAgentPresence } from "./canvas-agent-presence";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
@@ -32,6 +31,7 @@ import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/can
 import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
+import { CanvasCollaborators } from "./collaborators/canvas-collaborators";
 import { useCanvasDrop } from "./use-canvas-drop";
 import {
   syncHostPenCursorMode,
@@ -360,8 +360,16 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
-        onPointerLeave={penHover.handlePointerLeave}
-        onPointerMoveCapture={penHover.handlePointerMove}
+        onPointerLeave={(event) => {
+          penHover.handlePointerLeave(event);
+          editor.setPointer(null);
+        }}
+        onPointerMoveCapture={(event) => {
+          penHover.handlePointerMove(event);
+          editor.setPointer(
+            getCanvasClientPoint(editor, event.clientX, event.clientY)
+          );
+        }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
         style={getCanvasCursorStyle()}
@@ -396,7 +404,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
               <CanvasNodes />
               <CanvasPixelGrid />
               <CanvasStageOverlays />
-              <CanvasAgentPresence />
+              <CanvasCollaborators />
               <CanvasTextEditor />
             </Profiler>
           </div>

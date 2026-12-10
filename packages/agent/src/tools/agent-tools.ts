@@ -1,20 +1,19 @@
-import { toBase64 } from "../base64";
 import type { Editor } from "@punchpress/engine";
+import { toBase64 } from "../base64";
 import { z } from "zod";
-import type { AgentIdentity } from "../agent-context";
 import type { AgentHost } from "../agent-host";
 import { applyAgentEdit } from "../edit/apply-agent-edit";
 import { fetchImageWithGlobalFetch } from "../edit/load-image";
-import { finishAgentPresence, touchAgentPresence } from "../presence/agent-presence";
+import { finishWorking, markWorking } from "../presence/agent-presence";
 import { readDocument, readNodes, readSelection } from "../read/read-document";
+import type { AgentSession } from "../session/agent-session";
 import { AGENT_GUIDES } from "./agent-guides";
 import { AgentToolError } from "./tool-error";
 import { listAgentFonts, resolveFrameId } from "./tool-targets";
 
 export interface ToolCall {
-  agent: AgentIdentity;
-  editor: Editor;
   host: AgentHost;
+  session: AgentSession;
 }
 
 export type ToolContent =
@@ -37,26 +36,27 @@ export const agentTools = {
   read_document: {
     description: "Orient: the open document's frames, selection, fonts, missing fonts, and which agents are working where. Call this first.",
     input: z.object({}),
-    run: ({ editor }: ToolCall) => json(readDocument(editor)),
+    run: ({ session }: ToolCall) => json(readDocument(session)),
   },
   read_nodes: {
     description: "A frame's or node's layers as a tree of focused nodes: record fields plus frame-local x/y (see `origin`) and drawn `bounds`.",
     input: z.object({ ...target, node: z.string().optional().describe("Read under this node instead of a frame."), depth: z.number().int().min(1).optional() }),
-    run: ({ editor }: ToolCall, args: { frame?: string; node?: string; depth?: number }) =>
-      json(readNodes(editor, args.node ?? resolveFrameId(editor, args.frame, { optional: true }) ?? "root", args.depth)),
+    run: ({ session }: ToolCall, args: { frame?: string; node?: string; depth?: number }) =>
+      json(readNodes(session.editor, args.node ?? resolveFrameId(session, args.frame, { optional: true }) ?? "root", args.depth)),
   },
   read_selection: {
     description: "The nodes the person has selected, as focused nodes. For 'this' / 'the selected ...'.",
     input: z.object({}),
-    run: ({ editor }: ToolCall) => json(readSelection(editor)),
+    run: ({ session }: ToolCall) => json(readSelection(session)),
   },
   edit: {
     description: "Apply typed ops atomically: create (frame/text/shape/group), update, delete, move, place_image. Ops run in order and may reference ids created earlier in the batch. Any failure applies nothing and names the op. Writes never enter the person's undo history. Read the `ops` guide for every field.",
     input: z.object({ ...target, ops: z.array(z.record(z.string(), z.unknown())).min(1) }),
-    run: async ({ agent, editor, host }: ToolCall, args: { frame?: string; ops: unknown[] }) => {
+    run: async ({ host, session }: ToolCall, args: { frame?: string; ops: unknown[] }) => {
+      const { editor } = session;
       const result = await applyAgentEdit(
-        { agent, editor, fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch, fonts: listAgentFonts(host, editor), isOpen: () => host.isOpen?.(editor) ?? true },
-        { frameId: resolveFrameId(editor, args.frame, { optional: true }), ops: args.ops }
+        { fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch, fonts: listAgentFonts(host, editor), isOpen: () => host.isOpen?.(editor) ?? true, session },
+        { frameId: resolveFrameId(session, args.frame, { optional: true }), ops: args.ops }
       );
       return "error" in result ? error(`Op ${result.opIndex}: ${result.error}`) : json(result);
     },
@@ -64,8 +64,9 @@ export const agentTools = {
   get_screenshot: {
     description: "Look at a frame as it renders (inline PNG). Call after a batch of edits and before finishing. `region` is frame-local.",
     input: z.object({ ...target, region: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }).optional(), scale: z.number().min(0.05).max(2).optional() }),
-    run: async ({ editor, host }: ToolCall, args: { frame?: string; region?: { x: number; y: number; width: number; height: number }; scale?: number }) => {
-      const frameId = resolveFrameId(editor, args.frame);
+    run: async ({ host, session }: ToolCall, args: { frame?: string; region?: { x: number; y: number; width: number; height: number }; scale?: number }) => {
+      const { editor } = session;
+      const frameId = resolveFrameId(session, args.frame);
       assertNotEditingText(editor);
       const frame: any = editor.getNode(frameId);
       const box = args.region ?? { height: frame.height, width: frame.width, x: 0, y: 0 };
@@ -80,8 +81,9 @@ export const agentTools = {
   export_frame: {
     description: "Save a frame at full print size as PNG or SVG (fonts embedded). For deliverables; use get_screenshot to look.",
     input: z.object({ ...target, format: z.enum(["png", "svg"]).optional(), scale: z.number().min(0.1).max(4).optional(), to: z.string().optional().describe("Folder; host default when omitted.") }),
-    run: async ({ editor, host }: ToolCall, args: { frame?: string; format?: "png" | "svg"; scale?: number; to?: string }) => {
-      const frameId = resolveFrameId(editor, args.frame);
+    run: async ({ host, session }: ToolCall, args: { frame?: string; format?: "png" | "svg"; scale?: number; to?: string }) => {
+      const { editor } = session;
+      const frameId = resolveFrameId(session, args.frame);
       assertNotEditingText(editor);
       const frame: any = editor.getNode(frameId);
       const scale = args.scale ?? 1;
@@ -97,25 +99,25 @@ export const agentTools = {
   start_working: {
     description: "Show the person you are working on these frames or nodes (a shimmer), e.g. before a long image generation. Edits mark what they touch on their own.",
     input: z.object({ nodeIds: z.array(z.string()).min(1) }),
-    run: ({ agent, editor }: ToolCall, args: { nodeIds: string[] }) => {
-      touchAgentPresence(editor, agent, args.nodeIds);
+    run: ({ session }: ToolCall, args: { nodeIds: string[] }) => {
+      markWorking(session, args.nodeIds);
       return json({ ok: true });
     },
   },
   finish_working: {
     description: "Tell the canvas you are done. Call after your last look, when the task is finished. Changes nothing else.",
     input: z.object({}),
-    run: ({ agent, editor }: ToolCall) => {
-      finishAgentPresence(editor, agent);
+    run: ({ session }: ToolCall) => {
+      finishWorking(session);
       return json({ ok: true });
     },
   },
   list_fonts: {
     description: "Font families and styles the host can supply. Text ops must name one of these.",
     input: z.object({ query: z.string().optional() }),
-    run: ({ editor, host }: ToolCall, args: { query?: string }) =>
+    run: ({ host, session }: ToolCall, args: { query?: string }) =>
       json(
-        listAgentFonts(host, editor)
+        listAgentFonts(host, session.editor)
           .filter((font) => !args.query || font.family.toLowerCase().includes(args.query.toLowerCase()))
           .map((font) => ({ family: font.family, postscriptName: font.postscriptName, style: font.style }))
       ),

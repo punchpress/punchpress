@@ -201,7 +201,6 @@
   );
   --canvas-selected-base: #165dfc;
   --canvas-selected: var(--editor-accent, var(--canvas-selected-base));
-  --canvas-agent-working: var(--color-violet-500);
   --canvas-selected-muted: color-mix(
     in srgb,
     var(--canvas-selected) 72%,

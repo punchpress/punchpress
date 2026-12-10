@@ -1,11 +1,12 @@
-import type { Editor } from "@punchpress/engine";
+import { type Editor, getCollaboratorState } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { getActiveAgentPresence } from "../presence/agent-presence";
+import type { AgentSession } from "../session/agent-session";
 import { createReadCopy, toFocusedNode } from "./to-focused";
 
 // Cape `read_page`: the orient call. Everything an agent needs before its
 // first write, small enough to read every time.
-export const readDocument = (editor: Editor) => {
+export const readDocument = (session: AgentSession) => {
+  const { editor } = session;
   const copy = createReadCopy(editor.store.getRecords());
   const top = copy.children(ROOT_PARENT_ID);
   const fonts = new Map<string, { family: string; style: string }>();
@@ -30,13 +31,21 @@ export const readDocument = (editor: Editor) => {
         nodeCount: copy.descendants(frame.id).length,
       })),
     looseNodeIds: top.filter((node) => node.type !== "artboard").map((node) => node.id),
-    selection: editor.selectedNodeIds,
+    selection: session.getPersonSelection(),
     fonts: [...fonts.values()],
     missingFonts: editor.getMissingFonts().map((font) => ({ family: font.family, style: font.style })),
-    agentsWorking: getActiveAgentPresence(editor).map((presence) => ({
-      name: presence.name,
-      nodeIds: presence.nodeIds,
-    })),
+    agentsWorking: editor
+      .getCollaborators()
+      .filter(
+        (presence) =>
+          presence.kind === "agent" &&
+          presence.workingNodeIds.length > 0 &&
+          getCollaboratorState(presence) !== "inactive"
+      )
+      .map((presence) => ({
+        name: presence.userName,
+        nodeIds: presence.workingNodeIds,
+      })),
   };
 };
 
@@ -58,9 +67,11 @@ export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIV
   return [{ ...root, children: walk(rootId, 1) }];
 };
 
-export const readSelection = (editor: Editor) => {
+export const readSelection = (session: AgentSession) => {
+  const { editor } = session;
   const copy = createReadCopy(editor.store.getRecords());
-  return editor.selectedNodeIds
+  return session
+    .getPersonSelection()
     .filter((nodeId) => copy.hasNode(nodeId))
     .map((nodeId) => toFocusedNode(editor, copy, copy.node(nodeId)));
 };

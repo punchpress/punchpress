@@ -2,7 +2,8 @@ import {
   AGENT_INSTRUCTIONS,
   type AgentHost,
   agentToolDefinitions,
-  finishAgentPresence,
+  createLocalAgentSession,
+  finishWorking,
   handleToolCall,
 } from "@punchpress/agent";
 import type { Editor } from "@punchpress/engine";
@@ -36,7 +37,7 @@ export const DesktopAgentBridge = () => {
         }
 
         if (request.kind === "session-closed") {
-          finishAgentPresence(editor, request.agent);
+          finishWorking(createLocalAgentSession(editor, request.agent));
           reply?.(requestId, { ok: true });
           return;
         }
@@ -81,7 +82,7 @@ const createDesktopAgentHost = (
     });
     return { location };
   },
-  getEditor: () => editor,
+  getSession: (agent) => createLocalAgentSession(editor, agent),
   isOpen: (target) => target === getActiveEditor(),
   renderFrame: renderFramePng,
 });

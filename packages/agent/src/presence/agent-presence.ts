@@ -1,42 +1,117 @@
-import type { Editor } from "@punchpress/engine";
-import {
-  type AgentPresenceRecord,
-  AgentPresenceRecordType,
-} from "@punchpress/punch-schema";
-import type { AgentIdentity } from "../agent-context";
+import type { AgentPresence, AgentSession } from "../session/agent-session";
 
-// Presence older than this is stale: an agent that crashed without
-// `finish_working` stops shimmering on its own.
-export const AGENT_PRESENCE_TTL_MS = 2 * 60 * 1000;
+const WALK_STEP_MS = 250;
+const WALK_MAX_STOPS = 6;
 
-const presenceId = (agent: AgentIdentity) => `agent-presence:${agent.id}`;
+interface PresenceState {
+  presence: AgentPresence;
+  walk: ReturnType<typeof setTimeout> | null;
+}
 
-// Paper's start-working on nodes and Cape's implicit "at work on a page":
-// reads and writes both keep the agent's presence alive.
-export const touchAgentPresence = (
-  editor: Editor,
-  agent: AgentIdentity,
-  nodeIds: readonly string[] = []
-) => {
-  const current = editor.store.get<AgentPresenceRecord>(presenceId(agent));
-  const record = AgentPresenceRecordType.create({
-    id: presenceId(agent),
-    lastActiveAt: Date.now(),
-    name: agent.name,
-    nodeIds: [...new Set([...(current?.nodeIds ?? []), ...nodeIds])],
+const states = new WeakMap<AgentSession, PresenceState>();
+
+// Paper's start_working: the shimmer goes on these nodes and stays until
+// finish_working (or the inactive TTL).
+export const markWorking = (session: AgentSession, nodeIds: readonly string[]) => {
+  const state = stateOf(session);
+  update(session, state, {
+    workingNodeIds: union(state.presence.workingNodeIds, nodeIds),
   });
-  editor.store.mergeRemoteChanges(() => editor.store.put([record]));
 };
 
-export const finishAgentPresence = (editor: Editor, agent: AgentIdentity) => {
-  if (editor.store.has(presenceId(agent))) {
-    editor.store.mergeRemoteChanges(() => editor.store.remove([presenceId(agent)]));
+// After a committed batch the cursor visits each touched node in op order,
+// selecting it, one stop every 250 ms. The tool result does not wait; a
+// newer batch or finish_working cancels the walk.
+export const walkPresence = (
+  session: AgentSession,
+  touchedNodeIds: readonly string[],
+  frameIds: readonly string[]
+) => {
+  const state = stateOf(session);
+  cancelWalk(state);
+  update(session, state, {
+    workingNodeIds: union(state.presence.workingNodeIds, frameIds),
+  });
+
+  const stops = touchedNodeIds.slice(0, WALK_MAX_STOPS);
+  const step = (index: number) => {
+    state.walk = null;
+    const next = stops.slice(index).findIndex((nodeId) => centerOf(session, nodeId));
+
+    if (next === -1) {
+      return;
+    }
+
+    const nodeId = stops[index + next] as string;
+    update(session, state, {
+      cursor: centerOf(session, nodeId),
+      selectedNodeIds: [nodeId],
+    });
+
+    if (index + next + 1 < stops.length) {
+      state.walk = setTimeout(() => step(index + next + 1), WALK_STEP_MS);
+    }
+  };
+
+  step(0);
+};
+
+export const finishWorking = (session: AgentSession) => {
+  const state = states.get(session);
+
+  if (state) {
+    cancelWalk(state);
+    states.delete(session);
+  }
+
+  session.setPresence(null);
+};
+
+const stateOf = (session: AgentSession) => {
+  let state = states.get(session);
+
+  if (!state) {
+    state = {
+      presence: { cursor: null, selectedNodeIds: [], workingNodeIds: [] },
+      walk: null,
+    };
+    states.set(session, state);
+  }
+
+  return state;
+};
+
+const update = (
+  session: AgentSession,
+  state: PresenceState,
+  patch: Partial<AgentPresence>
+) => {
+  state.presence = {
+    ...state.presence,
+    ...patch,
+    workingNodeIds: (patch.workingNodeIds ?? state.presence.workingNodeIds).filter(
+      (nodeId) => session.editor.getNode(nodeId)
+    ),
+  };
+  session.setPresence(state.presence);
+};
+
+const cancelWalk = (state: PresenceState) => {
+  if (state.walk) {
+    clearTimeout(state.walk);
+    state.walk = null;
   }
 };
 
-export const getActiveAgentPresence = (editor: Editor, now = Date.now()) =>
-  Object.values(editor.store.getRecords()).filter(
-    (record): record is AgentPresenceRecord =>
-      record.typeName === "agent-presence" &&
-      now - record.lastActiveAt < AGENT_PRESENCE_TTL_MS
-  );
+// Nodes deleted since the batch (by the person or a later write) are skipped.
+const centerOf = (session: AgentSession, nodeId: string) => {
+  const bounds = session.editor.getNode(nodeId)
+    ? session.editor.getNodeWorldBounds(nodeId)
+    : null;
+
+  return bounds
+    ? { x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2 }
+    : null;
+};
+
+const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a, ...b])];

@@ -425,6 +425,12 @@ import {
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
 
 import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
+import { getCollaborators } from "./collaboration/collaborators";
+import {
+  type PointerPoint,
+  setPointer as setEditorPointer,
+  subscribePointer as subscribeEditorPointer,
+} from "./collaboration/pointer";
 import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
 import * as commentMutations from "./comments/comment-mutations";
 import { getCommentPins } from "./comments/comment-pins";
@@ -474,6 +480,8 @@ export interface Editor {
   pendingViewportFocusFrame: any;
   persistLastUsedFont: any;
   placementSurfaceListeners: any;
+  pointerListeners: Set<() => void>;
+  pointerPoint: PointerPoint | null;
   rasterAspectRatioLocks: Map<string, boolean>;
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
@@ -609,6 +617,8 @@ export class Editor {
     this.pathEditingPreviewRevision = 0;
     this.selectionColorPreviewState = null;
     this.placementSurfaceListeners = new Set();
+    this.pointerPoint = null;
+    this.pointerListeners = new Set();
     this.viewportApplyDepth = 0;
     this.viewportGestureActive = false;
     this.viewportHeld = false;
@@ -918,6 +928,23 @@ export class Editor {
 
   get zoom() {
     return this.viewportState.zoom;
+  }
+
+  // The person's pointer in world coordinates; null off the canvas.
+  get pointer() {
+    return this.pointerPoint;
+  }
+
+  setPointer(point: PointerPoint | null) {
+    setEditorPointer(this, point);
+  }
+
+  subscribePointer(listener: () => void) {
+    return subscribeEditorPointer(this, listener);
+  }
+
+  getCollaborators() {
+    return getCollaborators(this);
   }
 
   get viewport() {

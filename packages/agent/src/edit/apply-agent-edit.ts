@@ -4,7 +4,7 @@ import {
   findRecordIssues,
   type PunchRecord,
 } from "@punchpress/punch-schema";
-import { touchAgentPresence } from "../presence/agent-presence";
+import { walkPresence } from "../presence/agent-presence";
 import type { AgentContext } from "../agent-context";
 import { type LoadedImage, loadImage } from "./load-image";
 import { opHandlers } from "./node-ops";
@@ -20,13 +20,14 @@ const IDLE_POLL_MS = 50;
 
 // tldraw agent kit's act loop (`sanitizeAction` → `applyAction` →
 // `getResult`) as one atomic batch: every op runs against a working copy,
-// the result is validated, then one `mergeRemoteChanges` writes it. Remote
-// source keeps agent writes off the person's undo stack.
+// the result is validated, then one session `commit` writes it, off the
+// person's undo stack.
 export const applyAgentEdit = async (
   context: AgentContext,
   input: { frameId?: string | null; ops: unknown[] }
 ): Promise<AgentEditResult> => {
-  const { editor } = context;
+  const { session } = context;
+  const { editor } = session;
   const ops: AgentOp[] = [];
 
   for (const [opIndex, raw] of input.ops.entries()) {
@@ -79,7 +80,7 @@ export const applyAgentEdit = async (
   }
 
   const diff = diffRecords(before, copy.records);
-  editor.store.mergeRemoteChanges(() => {
+  session.commit(() => {
     editor.store.put(diff.puts);
     editor.store.remove(diff.removed);
   });
@@ -90,7 +91,7 @@ export const applyAgentEdit = async (
     }
   }
 
-  touchAgentPresence(editor, context.agent, framesOf(copy, new WorkingCopy(before), touched));
+  walkPresence(session, [...touched], framesOf(copy, new WorkingCopy(before), touched));
 
   return {
     created: diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id),

@@ -19,6 +19,12 @@ export {
 } from "./appearance/appearance-layers";
 export { resolveDrawPaint } from "./appearance/appearance-paint-servers";
 export {
+  type CollaboratorState,
+  getCollaboratorState,
+  isCursorInViewport,
+} from "./collaboration/collaborators";
+export { createPresenceState } from "./collaboration/presence-state";
+export {
   answerComment,
   type CommentAgentResult,
   type CommentRefusal,

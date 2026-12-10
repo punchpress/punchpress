@@ -1,17 +1,18 @@
-import type { Editor } from "@punchpress/engine";
 import type { AgentFont } from "./edit/resolve-font";
 import type { FetchImage } from "./edit/load-image";
+import type { AgentSession } from "./session/agent-session";
 
 export interface AgentIdentity {
   id: string;
   name: string;
+  // Cursor and shimmer color; derived from `id` when omitted.
+  color?: string;
 }
 
-// What one tool call runs against: the document, who is asking, and the
-// host's font list and network.
+// What one tool call runs against: the agent's session on the document and
+// the host's font list and network.
 export interface AgentContext {
-  agent: AgentIdentity;
-  editor: Editor;
+  session: AgentSession;
   fetchImage: FetchImage;
   fonts: readonly AgentFont[];
   isOpen: () => boolean;

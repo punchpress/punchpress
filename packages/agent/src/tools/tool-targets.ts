@@ -3,22 +3,23 @@ import { createLocalFontDescriptor } from "@punchpress/punch-schema";
 import type { AgentHost } from "../agent-host";
 import type { AgentFont } from "../edit/resolve-font";
 import { createReadCopy } from "../read/to-focused";
+import type { AgentSession } from "../session/agent-session";
 import { AgentToolError } from "./tool-error";
 
 // Cape's addressing: an omitted frame is the one the person is looking at
 // (holding the selection), else the document's only frame.
-export function resolveFrameId(editor: Editor, frameId: string | undefined): string;
+export function resolveFrameId(session: AgentSession, frameId: string | undefined): string;
 export function resolveFrameId(
-  editor: Editor,
+  session: AgentSession,
   frameId: string | undefined,
   options: { optional: true }
 ): string | null;
 export function resolveFrameId(
-  editor: Editor,
+  session: AgentSession,
   frameId: string | undefined,
   { optional = false } = {}
 ) {
-  const copy = createReadCopy(editor.store.getRecords());
+  const copy = createReadCopy(session.editor.store.getRecords());
 
   if (frameId) {
     if (copy.records.get(frameId)?.typeName !== "node" || copy.node(frameId).type !== "artboard") {
@@ -27,7 +28,7 @@ export function resolveFrameId(
     return frameId;
   }
 
-  const selected = editor.selectedNodeIds.find((nodeId) => copy.hasNode(nodeId));
+  const selected = session.getPersonSelection().find((nodeId) => copy.hasNode(nodeId));
   const selectedFrame = selected ? copy.frameOf(selected) : null;
 
   if (selectedFrame) {
