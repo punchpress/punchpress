@@ -21,7 +21,8 @@ const STATUS_CHIPS = {
 };
 
 // The open thread: its comments, a reply box, Resolve or Reopen, Delete.
-// A just-resolved thread stays open until closed.
+// A just-resolved thread stays open until closed; it takes no replies until
+// reopened.
 export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
   const editor = useEditor();
   const threadId = pin.thread.id;
@@ -78,13 +79,15 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         </Button>
       </div>
       <ThreadCommentList threadId={threadId} />
-      <div className="border-t">
-        <CommentComposer
-          label="Reply"
-          onSubmit={(body) => editor.postComment({ threadId }, body)}
-          placeholder="Reply"
-        />
-      </div>
+      {isResolved ? null : (
+        <div className="border-t">
+          <CommentComposer
+            label="Reply"
+            onSubmit={(body) => editor.postComment({ threadId }, body)}
+            placeholder="Reply"
+          />
+        </div>
+      )}
     </CommentPopoverFrame>
   );
 };
