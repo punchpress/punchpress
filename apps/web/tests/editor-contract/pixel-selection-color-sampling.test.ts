@@ -164,6 +164,16 @@ describe("Magic Wand", () => {
     expect(coverage(editor, 65, 30)).toBe(0);
   });
 
+  test("a hidden active Raster is not sampled", async () => {
+    const { editor, reads } = createScene();
+
+    editor.toggleVisibility("raster");
+    editor.setActiveTool("magicWand");
+    await click(editor, 30, 30);
+
+    expect([reads, editor.pixelSelection.current]).toEqual([[], null]);
+  });
+
   test("W picks Quick Selection and Shift+W switches to Magic Wand and back", () => {
     const { editor } = createScene();
     const press = (shiftKey: boolean) =>
