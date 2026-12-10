@@ -3,6 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { useContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 import { PopoverContent } from "../popover";
 import { expireClickGuard } from "../select";
@@ -21,20 +22,33 @@ interface ColorPickerFieldProps {
   value?: string | null;
 }
 
-const colorPickerOpenState = new Map<
-  string,
-  { open: boolean; resetTimeoutId: number | null }
+interface ColorPickerOpenEntry {
+  open: boolean;
+  resetTimeoutId: number | null;
+}
+
+// Open state outlives remounts of the field (selection changes), per editor.
+const colorPickerOpenStateByEditor = new WeakMap<
+  object,
+  Map<string, ColorPickerOpenEntry>
 >();
 
-const getColorPickerOpenEntry = (stateKey: string) => {
-  let entry = colorPickerOpenState.get(stateKey);
+const getColorPickerOpenEntry = (editor: object, stateKey: string) => {
+  let editorState = colorPickerOpenStateByEditor.get(editor);
+
+  if (!editorState) {
+    editorState = new Map();
+    colorPickerOpenStateByEditor.set(editor, editorState);
+  }
+
+  let entry = editorState.get(stateKey);
 
   if (!entry) {
     entry = {
       open: false,
       resetTimeoutId: null,
     };
-    colorPickerOpenState.set(stateKey, entry);
+    editorState.set(stateKey, entry);
   }
 
   return entry;
@@ -117,7 +131,8 @@ const ColorPickerField = ({
   value,
 }: ColorPickerFieldProps) => {
   const editor = useEditor();
-  const openStateEntry = getColorPickerOpenEntry(stateKey);
+  const container = useContainer();
+  const openStateEntry = getColorPickerOpenEntry(editor, stateKey);
   const fieldRef = useRef<HTMLDivElement>(null);
   const isPopupDismissSuppressedRef = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -205,6 +220,11 @@ const ColorPickerField = ({
         return;
       }
 
+      if (!event.composedPath().includes(container)) {
+        setOpen(false);
+        return;
+      }
+
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
@@ -216,26 +236,25 @@ const ColorPickerField = ({
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown, true);
     };
-  }, [open, setOpen]);
+  }, [container, open, setOpen]);
 
   useEffect(() => {
-    if (!(open && typeof document !== "undefined")) {
+    if (!open) {
       return;
     }
 
-    const body = document.body;
-    const previousState = body.dataset.colorPickerOpen;
+    const previousState = container.dataset.colorPickerOpen;
 
-    body.dataset.colorPickerOpen = "true";
+    container.dataset.colorPickerOpen = "true";
 
     return () => {
       if (previousState) {
-        body.dataset.colorPickerOpen = previousState;
+        container.dataset.colorPickerOpen = previousState;
       } else {
-        delete body.dataset.colorPickerOpen;
+        delete container.dataset.colorPickerOpen;
       }
     };
-  }, [open]);
+  }, [container, open]);
 
   const handlePopupPointerDownCapture = () => {
     if (typeof window === "undefined") {

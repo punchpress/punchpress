@@ -10,6 +10,7 @@ import { SortableList } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
+import { useContainer } from "../../../embed/container-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import {
   getLayerEditableContours,
@@ -30,7 +31,7 @@ const LAYER_ROW_OVERSCAN = 8;
 const LAYERS_PANEL_CHROME_HEIGHT = 70;
 // The sidebar slot (pane container tokens) minus the menu and header rows.
 // A layout that hosts the list elsewhere sets `--layers-list-max-height`.
-const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100vh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
+const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
 
 const getDisplayedChildIds = (editor, parentId = ROOT_PARENT_ID) => {
   return [...editor.getChildNodeIds(parentId)].reverse();
@@ -114,11 +115,9 @@ const getVisibleLayerRowKeys = (
 };
 
 // Virtualization needs the row pitch in pixels; layout reads the token itself.
-const readLayerRowHeight = () => {
+const readLayerRowHeight = (container: HTMLElement) => {
   return Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(
-      "--layer-row-height"
-    )
+    getComputedStyle(container).getPropertyValue("--layer-row-height")
   );
 };
 
@@ -268,7 +267,8 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   const [isLayerReorderActive, setIsLayerReorderActive] = useState(false);
   const [layerScrollTop, setLayerScrollTop] = useState(0);
   const [layerViewportHeight, setLayerViewportHeight] = useState(0);
-  const [layerRowHeight] = useState(readLayerRowHeight);
+  const container = useContainer();
+  const [layerRowHeight] = useState(() => readLayerRowHeight(container));
   const [collapsedGroupIds, setCollapsedGroupIds] = useState(() => new Set());
   const [expandedDenseGroupIds, setExpandedDenseGroupIds] = useState(
     () => new Set()

@@ -9,6 +9,7 @@ import {
 import { createPortal } from "react-dom";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../editor-react/use-editor-preview-value";
+import { useContainer } from "../../embed/container-context";
 import {
   getPixelGridPaths,
   getVisiblePixelGridBounds,
@@ -56,6 +57,7 @@ export const CanvasPixelGridLines = ({
   const viewportInteracting = useEditorPreviewValue(
     (currentEditor) => currentEditor.viewportInteracting
   );
+  const container = useContainer();
   const sourceRef = useRef<SVGGElement | null>(null);
   const [screenProjection, setScreenProjection] =
     useState<ScreenProjection | null>(null);
@@ -146,9 +148,10 @@ export const CanvasPixelGridLines = ({
     return () => window.cancelAnimationFrame(frameId);
   }, [syncScreenMatrix, viewportInteracting]);
   useEffect(() => {
-    window.addEventListener("resize", syncScreenMatrix);
-    return () => window.removeEventListener("resize", syncScreenMatrix);
-  }, [syncScreenMatrix]);
+    const observer = new ResizeObserver(syncScreenMatrix);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container, syncScreenMatrix]);
 
   return (
     <>

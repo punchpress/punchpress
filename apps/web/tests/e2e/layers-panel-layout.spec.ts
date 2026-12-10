@@ -52,7 +52,7 @@ const createNestedDocument = () =>
 
 const measureLayerRows = (page: Page) => {
   return page.getByTestId("layers-list").evaluate((list) => {
-    const rootStyle = getComputedStyle(document.documentElement);
+    const rootStyle = getComputedStyle(list);
     const listRight = list.getBoundingClientRect().right;
     const rows = [...list.querySelectorAll("[data-layer-row-id]")];
 
@@ -172,17 +172,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     };
     const theme = await page.evaluate(() => {
       const pane = window.document.querySelector("[data-layers-panel]");
+      const container = window.document.querySelector(".pp-container");
       const probe = window.document.createElement("div");
 
       probe.style.color = "var(--canvas-selected)";
-      window.document.body.append(probe);
+      container?.append(probe);
       const accent = getComputedStyle(probe).color;
 
       probe.remove();
       return {
         accent,
-        dark: window.document.documentElement.classList.contains("dark"),
-        foreground: getComputedStyle(window.document.body).color,
+        dark: container?.classList.contains("pp-theme__dark") ?? false,
+        foreground: container ? getComputedStyle(container).color : "",
         surface: pane ? getComputedStyle(pane).backgroundColor : "",
       };
     });

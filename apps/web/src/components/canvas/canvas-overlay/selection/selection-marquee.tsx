@@ -1,8 +1,15 @@
 import { isEditableCurveNode } from "@punchpress/engine";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Selecto from "react-selecto";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
+import { useContainer } from "../../../../embed/container-context";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 import { shouldBlockSelectionStart } from "../canvas-overlay-interactions";
 import {
@@ -285,7 +292,12 @@ export const CanvasSelectionMarquee = () => {
   });
 
   const hostElement = useCanvasHostElement(editor);
-  const keyContainer = typeof window === "undefined" ? undefined : window;
+  const container = useContainer();
+  const dragContainer = container.ownerDocument.defaultView;
+  const getSelectableNodes = useCallback(
+    () => [...container.querySelectorAll<HTMLElement>(".canvas-node")],
+    [container]
+  );
   const suppressHover = () => {
     editor.setHoveringSuppressed(true);
   };
@@ -335,9 +347,9 @@ export const CanvasSelectionMarquee = () => {
         boundContainer={hostElement}
         className="canvas-selecto"
         container={hostElement}
-        dragContainer={keyContainer}
+        dragContainer={dragContainer}
         hitRate={100}
-        keyContainer={keyContainer}
+        keyContainer={container}
         onDrag={(event) => {
           const dragRect = updateDragRect(event);
 
@@ -356,6 +368,7 @@ export const CanvasSelectionMarquee = () => {
         }}
         onDragStart={(event) => {
           if (
+            startsInOtherUi(event.inputEvent.target, container) ||
             spacePressed ||
             editingNodeId ||
             pathEditingNodeId ||
@@ -448,7 +461,7 @@ export const CanvasSelectionMarquee = () => {
         preventClickEventOnDragStart
         ref={selectoRef}
         rootContainer={hostElement}
-        selectableTargets={[".canvas-node"]}
+        selectableTargets={[getSelectableNodes]}
         selectByClick={false}
         selectFromInside={canSelectFromInside}
         toggleContinueSelectWithoutDeselect={["shift"]}
@@ -468,4 +481,13 @@ const useCanvasHostElement = (editor) => {
   }, [editor]);
 
   return hostElement;
+};
+
+// A marquee may start on this editor or on the page around it (the window
+// edge), never inside another editor or the host's own UI.
+const startsInOtherUi = (target: EventTarget | null, container: Element) => {
+  return (
+    target instanceof Node &&
+    !(container.contains(target) || target.contains(container))
+  );
 };
