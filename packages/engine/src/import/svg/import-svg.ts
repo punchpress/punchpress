@@ -17,12 +17,25 @@ import { DEFAULT_SVG_IMPORT_LIMITS, parseSvgXml } from "./parse-xml";
 import { ROOT_STYLE, resolveStyle } from "./resolve-styles";
 import type {
   SvgImportIssue,
+  SvgImportLimits,
   SvgImportOptions,
   SvgImportResult,
 } from "./svg-import-types";
-import { IDENTITY, type Matrix, multiply } from "./svg-matrix";
+import { IDENTITY, type Matrix, multiply, translate } from "./svg-matrix";
 import { roundValue } from "./svg-values";
-import { fitBox, getViewport } from "./svg-viewport";
+import {
+  fitBox,
+  getViewport,
+  hasIntrinsicSize,
+  readViewBox,
+} from "./svg-viewport";
+
+interface Box {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
 
 const DEFAULT_VIEWPORT = { height: 150, width: 300 };
 
@@ -40,14 +53,11 @@ export const importSvg = async (
     return createEmptyResult([{ kind: "invalid", message: parsed.error }]);
   }
 
-  const session = createImportSession(parsed.root, options, limits);
-  let rootId: string;
-
-  try {
-    rootId = importRoot(session, parsed.root);
-  } finally {
-    session.dispose();
-  }
+  const content =
+    options.target?.kind === "frame" && !hasIntrinsicSize(parsed.root)
+      ? measureContent(parsed.root, options, limits)
+      : null;
+  const { rootId, session } = runImport(parsed.root, options, limits, content);
 
   const nodes = pruneEmptyGroups(session.nodes);
 
@@ -73,15 +83,61 @@ export const importSvg = async (
   };
 };
 
-const importRoot = (session: ImportSession, root: Element) => {
+const runImport = (
+  root: Element,
+  options: SvgImportOptions,
+  limits: SvgImportLimits,
+  content: Box | null
+) => {
+  const session = createImportSession(root, options, limits);
+
+  try {
+    return { rootId: importRoot(session, root, content), session };
+  } finally {
+    session.dispose();
+  }
+};
+
+// A dry run with no target finds the extent of an SVG that has no size.
+const measureContent = (
+  root: Element,
+  options: SvgImportOptions,
+  limits: SvgImportLimits
+): Box | null => {
+  const { bounds } = runImport(
+    root,
+    { ...options, target: undefined },
+    limits,
+    null
+  ).session;
+
+  return Number.isFinite(bounds.minX)
+    ? {
+        height: bounds.maxY - bounds.minY,
+        width: bounds.maxX - bounds.minX,
+        x: bounds.minX,
+        y: bounds.minY,
+      }
+    : null;
+};
+
+// A frame target fits the SVG's viewport, or its drawn content when it has
+// no size, into the frame bounds.
+const importRoot = (
+  session: ImportSession,
+  root: Element,
+  content: Box | null
+) => {
   const { target } = session.options;
   const style = resolveStyle(root, ROOT_STYLE);
-  const viewport = getViewport(root, DEFAULT_VIEWPORT);
+  // Root percentages resolve against the viewBox, the only size there is.
+  const viewport = getViewport(root, readViewBox(root) ?? DEFAULT_VIEWPORT);
+  const fitted = content ?? { x: 0, y: 0, ...viewport.size };
   const placement: Matrix =
     target?.kind === "frame"
       ? multiply(
-          [1, 0, 0, 1, target.bounds.x, target.bounds.y],
-          fitBox(null, viewport.size, target.bounds)
+          translate(target.bounds.x, target.bounds.y),
+          fitBox(null, fitted, target.bounds, fitted)
         )
       : IDENTITY;
   const id = createId();

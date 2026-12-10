@@ -19,20 +19,21 @@ const WHITESPACE = /\s+/;
 // children measure percentages against, and the matrix from user space into
 // the viewport (viewBox + preserveAspectRatio + x/y).
 export const getViewport = (element: Element, parent: Size) => {
-  const viewBox = parseNumberList(element.getAttribute("viewBox"));
-  const hasViewBox = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0;
+  const viewBox = readViewBox(element);
   const width =
     parseLength(element.getAttribute("width"), { percentOf: parent.width }) ??
-    (hasViewBox ? viewBox[2] : parent.width);
+    viewBox?.width ??
+    parent.width;
   const height =
     parseLength(element.getAttribute("height"), { percentOf: parent.height }) ??
-    (hasViewBox ? viewBox[3] : parent.height);
+    viewBox?.height ??
+    parent.height;
   const offset = translate(
     parseLength(element.getAttribute("x"), { percentOf: parent.width }) ?? 0,
     parseLength(element.getAttribute("y"), { percentOf: parent.height }) ?? 0
   );
 
-  if (!hasViewBox) {
+  if (!viewBox) {
     return {
       matrix: offset,
       size: { height, width },
@@ -40,21 +41,38 @@ export const getViewport = (element: Element, parent: Size) => {
     };
   }
 
-  const [minX, minY, boxWidth, boxHeight] = viewBox;
-
   return {
     matrix: multiply(
       offset,
       fitBox(
         element.getAttribute("preserveAspectRatio"),
-        { height: boxHeight, width: boxWidth },
+        viewBox,
         { height, width },
-        { x: minX, y: minY }
+        viewBox
       )
     ),
     size: { height, width },
-    userSize: { height: boxHeight, width: boxWidth },
+    userSize: { height: viewBox.height, width: viewBox.width },
   };
+};
+
+export const readViewBox = (element: Element) => {
+  const [x, y, width, height] = parseNumberList(
+    element.getAttribute("viewBox")
+  );
+
+  return width > 0 && height > 0 ? { height, width, x, y } : null;
+};
+
+// An outermost `<svg>` sizes itself from its viewBox or absolute
+// width/height; otherwise its extent is whatever it draws.
+export const hasIntrinsicSize = (root: Element) => {
+  const isAbsolute = (name: string) => {
+    const value = root.getAttribute(name)?.trim() ?? "";
+    return parseLength(value) !== null && !value.endsWith("%");
+  };
+
+  return readViewBox(root) !== null || (isAbsolute("width") && isAbsolute("height"));
 };
 
 // Scales `box` into `into` per an SVG `preserveAspectRatio` value.
