@@ -1,4 +1,8 @@
-import type { CompositeNode } from "@punchpress/engine";
+import type {
+  CompositeNode,
+  CompositePlan,
+  CompositeUnit,
+} from "@punchpress/engine";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-runtime";
 
 type ImageContent = Extract<CompositeNode["content"], { kind: "image" }>;
@@ -14,7 +18,11 @@ export interface MaskSource {
   canvas: OffscreenCanvas;
 }
 
-const MAX_IMAGES = 64;
+// Decoded images kept past what mounted composites need.
+const SPARE_IMAGES = 32;
+// Bytes per putImageData band, so a full upload never holds a second
+// full-size RGBA copy of a large mask.
+const UPLOAD_BAND_BYTES = 4 * 1024 * 1024;
 
 interface MaskEntry {
   canvas: OffscreenCanvas;
@@ -29,14 +37,15 @@ interface MaskEntry {
 // step with the plane by dirty rect. One per editor, shared by composites.
 export class CompositeSources {
   private readonly editor;
+  // Least recently used first; null until decoded.
   private readonly images = new Map<string, HTMLImageElement | null>();
   private readonly masks = new Map<string, MaskEntry>();
   private readonly listeners = new Set<() => void>();
-  private readonly releaseMaskPixels: () => void;
+  private readonly plans = new Map<CompositePlan, number>();
 
   constructor(editor) {
     this.editor = editor;
-    this.releaseMaskPixels = editor.subscribeMaskPixels((nodeId, rect) => {
+    editor.subscribeMaskPixels((nodeId, rect) => {
       const entry = this.masks.get(nodeId);
 
       if (entry?.dirty) {
@@ -45,6 +54,11 @@ export class CompositeSources {
         } else {
           entry.dirty = null;
         }
+      }
+    });
+    editor.sessionStore.subscribe((state, previous) => {
+      if (state.nodes !== previous.nodes) {
+        this.evictMasks();
       }
     });
   }
@@ -56,8 +70,20 @@ export class CompositeSources {
     };
   }
 
-  dispose() {
-    this.releaseMaskPixels();
+  // A mounted composite's plan: its images stay decoded while it is held,
+  // so painting one composite never evicts what another needs.
+  retain(plan: CompositePlan) {
+    this.plans.set(plan, (this.plans.get(plan) ?? 0) + 1);
+
+    return () => {
+      const count = (this.plans.get(plan) ?? 1) - 1;
+
+      if (count > 0) {
+        this.plans.set(plan, count);
+      } else {
+        this.plans.delete(plan);
+      }
+    };
   }
 
   // The resident Canvas2D surface, or the decoded source until it exists.
@@ -90,9 +116,7 @@ export class CompositeSources {
   }
 
   getSvg(markup: string) {
-    return this.getImage(
-      `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
-    );
+    return this.getImage(markup);
   }
 
   // The mask plane as an alpha canvas (RGB 0, A = value).
@@ -114,6 +138,8 @@ export class CompositeSources {
       entry.canvas.width !== bounds.width ||
       entry.canvas.height !== bounds.height
     ) {
+      // Drop the old backing before allocating its replacement.
+      this.masks.delete(nodeId);
       entry = {
         canvas: new OffscreenCanvas(bounds.width, bounds.height),
         data,
@@ -132,31 +158,42 @@ export class CompositeSources {
     return { bounds, canvas: entry.canvas };
   }
 
-  // Decoded on first ask; a paint before the decode skips the source and
-  // the decode repaints. The oldest entries go first past the cap.
-  private getImage(src: string) {
-    if (this.images.has(src)) {
-      return this.images.get(src) ?? null;
+  // Alpha canvases of masks that no longer exist (deleted nodes, removed or
+  // reset masks, a replaced document).
+  private evictMasks() {
+    for (const nodeId of this.masks.keys()) {
+      const bounds = this.editor.getNode(nodeId)?.mask?.bounds;
+
+      if (!(bounds?.width && bounds.height)) {
+        this.masks.delete(nodeId);
+      }
+    }
+  }
+
+  // Decoded on first ask; a paint before the decode skips the source and the
+  // decode repaints. `key` is a URL, or SVG markup.
+  private getImage(key: string) {
+    if (this.images.has(key)) {
+      const image = this.images.get(key) ?? null;
+
+      this.images.delete(key);
+      this.images.set(key, image);
+      return image;
     }
 
     const image = new Image();
 
-    this.images.set(src, null);
-
-    for (const key of this.images.keys()) {
-      if (this.images.size <= MAX_IMAGES) {
-        break;
-      }
-      this.images.delete(key);
-    }
-
+    this.images.set(key, null);
+    this.evictImages();
     image.decoding = "async";
-    image.src = src;
+    image.src = key.startsWith("<")
+      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(key)}`
+      : key;
     image
       .decode()
       .then(() => {
-        if (this.images.has(src)) {
-          this.images.set(src, image);
+        if (this.images.has(key)) {
+          this.images.set(key, image);
           this.notify();
         }
       })
@@ -165,12 +202,55 @@ export class CompositeSources {
     return null;
   }
 
+  // Least recently used images past the spare allowance, never one a
+  // mounted composite paints: evicting those would re-decode and repaint
+  // forever.
+  private evictImages() {
+    if (this.images.size <= SPARE_IMAGES) {
+      return;
+    }
+
+    const needed = new Set<string>();
+
+    for (const plan of this.plans.keys()) {
+      collectImageKeys(plan.unit, needed);
+    }
+
+    for (const key of this.images.keys()) {
+      if (this.images.size <= needed.size + SPARE_IMAGES) {
+        break;
+      }
+
+      if (!needed.has(key)) {
+        this.images.delete(key);
+      }
+    }
+  }
+
   private notify() {
     for (const listener of this.listeners) {
       listener();
     }
   }
 }
+
+const collectImageKeys = (unit: CompositeUnit, keys: Set<string>) => {
+  for (const node of unit.kind === "node"
+    ? [unit.node]
+    : [unit.base, ...unit.clipped]) {
+    const { content } = node;
+
+    if (content.kind === "svg") {
+      keys.add(content.markup);
+    } else if (content.kind === "image" && content.src) {
+      keys.add(content.src);
+    } else if (content.kind === "group") {
+      for (const child of content.units) {
+        collectImageKeys(child, keys);
+      }
+    }
+  }
+};
 
 const writeMask = (
   entry: MaskEntry,
@@ -187,18 +267,30 @@ const writeMask = (
     : [{ height: bounds.height, width: bounds.width, x: 0, y: 0 }];
 
   for (const rect of rects) {
-    const image = new ImageData(rect.width, rect.height);
+    const band = Math.max(
+      1,
+      Math.min(rect.height, Math.floor(UPLOAD_BAND_BYTES / (rect.width * 4)))
+    );
+    let image: ImageData | null = null;
 
-    for (let row = 0; row < rect.height; row += 1) {
-      const offset = (rect.y + row) * bounds.width + rect.x;
+    for (let top = 0; top < rect.height; top += band) {
+      const rows = Math.min(band, rect.height - top);
 
-      for (let column = 0; column < rect.width; column += 1) {
-        image.data[(row * rect.width + column) * 4 + 3] =
-          entry.data[offset + column];
+      if (image?.height !== rows) {
+        image = new ImageData(rect.width, rows);
       }
-    }
 
-    context.putImageData(image, rect.x, rect.y);
+      for (let row = 0; row < rows; row += 1) {
+        const offset = (rect.y + top + row) * bounds.width + rect.x;
+
+        for (let column = 0; column < rect.width; column += 1) {
+          image.data[(row * rect.width + column) * 4 + 3] =
+            entry.data[offset + column];
+        }
+      }
+
+      context.putImageData(image, rect.x, rect.y + top);
+    }
   }
 };
 

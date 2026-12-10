@@ -13,7 +13,7 @@ import {
   getUnitNodes,
   paintComposite,
 } from "./composite-frame";
-import { CompositeLayers } from "./composite-layers";
+import { getCompositeLayers } from "./composite-layers";
 import { getCompositeSources } from "./composite-sources";
 
 type Rect = CompositeFrame["rect"];
@@ -38,7 +38,8 @@ export const useCompositePaint = (
       return;
     }
 
-    const layers = new CompositeLayers();
+    const layers = getCompositeLayers(editor);
+    const sources = getCompositeSources(editor);
     const nodes = collectNodes(plan.unit);
     let previous: CompositeFrame | null = null;
     // Document rects to repaint; null repaints everything.
@@ -81,7 +82,8 @@ export const useCompositePaint = (
           request(rect && plane ? getMaskDirtyRect(node, plane, rect) : null);
         }
       }),
-      getCompositeSources(editor).subscribe(repaint),
+      sources.subscribe(repaint),
+      sources.retain(plan),
       runtime?.subscribe?.(repaint),
       ...[...nodes.keys()].map((id) =>
         runtime?.subscribePresentation?.(id, repaint)

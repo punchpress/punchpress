@@ -1,11 +1,4 @@
-import { buildAppearanceElements } from "../appearance/appearance-elements";
-import { buildAppearanceObjects } from "../appearance/appearance-render-plan";
-import {
-  createPaintIdAllocator,
-  serializeSvgElements,
-} from "../appearance/appearance-svg";
 import type { Bounds } from "../appearance/appearance-types";
-import { getLeafEffectInk } from "../effects/effect-ink";
 import { type Effect, getNodeEffects } from "../effects/effect-model";
 import {
   getMaskPlan,
@@ -15,7 +8,12 @@ import {
 } from "../masks/mask-plan";
 import { getContentMatrix, getMaskMatrix } from "../masks/mask-space";
 import { getVectorMaskPathData } from "../masks/vector-mask";
-import { format } from "../primitives/math";
+import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
+import {
+  getNodeLocalMatrix,
+  IDENTITY_MATRIX,
+} from "../transform/node-transform-matrix";
+import { getSvgContent, type SvgContent } from "./composite-svg-content";
 import { createOutputInkReader, getEditorInkSource } from "./output-ink";
 
 // What the canvas compositor paints for one composite render item, mirroring
@@ -32,7 +30,7 @@ export type CompositeContent =
   // resident raster surface (or the decoded source before one exists).
   | { base: Bounds; height: number; kind: "image"; src: string; width: number }
   // Leaf artwork as a standalone SVG document covering `bounds`.
-  | { bounds: Bounds; kind: "svg"; markup: string }
+  | SvgContent
   | { kind: "none" };
 
 export interface CompositeNode {
@@ -40,6 +38,8 @@ export interface CompositeNode {
   effects: readonly Effect[];
   id: string;
   mask: MaskPlan | null;
+  // Linked masks move with their layer; unlinked ones keep their placement.
+  maskLinked: boolean;
   // Layer and vector mask space into document space.
   maskMatrix: Matrix | null;
   // The layer mask's value outside its pixels, for mask view.
@@ -49,8 +49,10 @@ export interface CompositeNode {
   opacity: number;
   // Mask view: the layer mask alone, as grayscale, in place of the layer.
   showMask: boolean;
+  vectorMaskLinked: boolean;
   vectorMaskMatrix: Matrix | null;
-  // The vector mask's outline as SVG path data, in its mask space.
+  // The vector mask's outline as SVG path data, in its mask space; "" for a
+  // mask with no contours, which hides everything.
   vectorMaskPath: string | null;
 }
 
@@ -64,14 +66,36 @@ export interface CompositePlan {
   unit: CompositeUnit;
 }
 
+// A single-node resize preview: the node as the gesture would commit it.
+interface PreviewNode {
+  geometry: any;
+  node: any;
+}
+
+interface PlanReader {
+  editor;
+  preview: PreviewNode | null;
+}
+
 const cacheByEditor = new WeakMap<
   object,
-  Map<string, { inputs: unknown[]; plan: CompositePlan | null }>
+  Map<string, { inputs: unknown[]; plan: CompositePlan }>
 >();
 
-// The paint unit rooted at `nodeId` (a masked node or a clip base), rebuilt
-// only when the document, fonts, or mask view change.
-export const getCompositePlan = (editor, nodeId: string) => {
+// The paint unit rooted at `nodeId` (a masked node or a clip base). Rebuilt
+// when the document, fonts, or mask view change, but an equal rebuild returns
+// the previous plan, so composites an edit does not touch keep their paint.
+// With `resize`, the plan as a single-node resize preview would leave it,
+// uncached.
+export const getCompositePlan = (
+  editor,
+  nodeId: string,
+  resize?: { nodeId: string; nodeUpdate: unknown }
+) => {
+  if (resize) {
+    return getResizePlan(editor, nodeId, resize.nodeId, resize.nodeUpdate);
+  }
+
   const state = editor.getState();
   const inputs = [state.nodes, state.fontRevision, editor.getMaskView()];
   let byId = cacheByEditor.get(editor);
@@ -87,57 +111,109 @@ export const getCompositePlan = (editor, nodeId: string) => {
     return cached.plan;
   }
 
-  const unit = buildRootUnit(editor, nodeId);
-  const plan = unit
-    ? {
-        ink: editor.getMaskView()
-          ? null
-          : createOutputInkReader(getEditorInkSource(editor))(nodeId),
-        unit,
-      }
-    : null;
+  const built = buildPlan({ editor, preview: null }, nodeId);
+
+  if (!built) {
+    byId.delete(nodeId);
+    return null;
+  }
+
+  const plan = cached && isEqual(cached.plan, built) ? cached.plan : built;
 
   byId.set(nodeId, { inputs, plan });
   return plan;
 };
 
-const buildRootUnit = (editor, nodeId: string): CompositeUnit | null => {
-  const node = editor.getNode(nodeId);
+// `nodeUpdate` merged into `previewId`, its geometry rebuilt.
+const getResizePlan = (
+  editor,
+  nodeId: string,
+  previewId: string,
+  nodeUpdate
+) => {
+  const node = editor.getNode(previewId);
 
   if (!node) {
     return null;
   }
 
-  const siblings: any[] = editor
-    .getChildNodeIds(node.parentId)
-    .map((id) => editor.getNode(id))
-    .filter(Boolean);
-  const unit = getPaintUnits(siblings).find((candidate) =>
+  const merged = {
+    ...node,
+    ...(nodeUpdate as object),
+    transform: {
+      ...node.transform,
+      ...((nodeUpdate as { transform?: object })?.transform || {}),
+    },
+  };
+
+  return buildPlan(
+    {
+      editor,
+      preview: { geometry: buildNodeCapabilityGeometry(merged), node: merged },
+    },
+    nodeId
+  );
+};
+
+const buildPlan = (reader: PlanReader, nodeId: string): CompositePlan | null => {
+  const { editor } = reader;
+  const unit = buildRootUnit(reader, nodeId);
+
+  if (!unit) {
+    return null;
+  }
+
+  return {
+    ink:
+      reader.preview || hasMaskView(unit)
+        ? null
+        : createOutputInkReader(getEditorInkSource(editor))(nodeId),
+    unit,
+  };
+};
+
+const buildRootUnit = (
+  reader: PlanReader,
+  nodeId: string
+): CompositeUnit | null => {
+  const node = reader.editor.getNode(nodeId);
+
+  if (!node) {
+    return null;
+  }
+
+  const unit = getSiblingUnits(reader, node.parentId).find((candidate) =>
     candidate.kind === "clip"
       ? candidate.base.id === nodeId
       : candidate.node.id === nodeId
   );
 
-  return unit ? buildUnit(editor, unit) : null;
+  return unit ? buildUnit(reader, unit) : null;
 };
 
-const buildUnits = (editor, parentId: string): CompositeUnit[] => {
+const getSiblingUnits = (reader: PlanReader, parentId: string) => {
+  const { editor, preview } = reader;
   const siblings: any[] = editor
     .getChildNodeIds(parentId)
-    .map((id) => editor.getNode(id))
+    .map((id) =>
+      id === preview?.node.id ? preview.node : editor.getNode(id)
+    )
     .filter(Boolean);
 
-  return getPaintUnits(siblings).flatMap((unit) => {
-    const built = buildUnit(editor, unit);
-    return built ? [built] : [];
-  });
+  return getPaintUnits(siblings);
 };
 
-const buildUnit = (editor, unit): CompositeUnit | null => {
+const buildUnits = (reader: PlanReader, parentId: string): CompositeUnit[] =>
+  getSiblingUnits(reader, parentId).flatMap((unit) => {
+    const built = buildUnit(reader, unit);
+    return built ? [built] : [];
+  });
+
+const buildUnit = (reader: PlanReader, unit): CompositeUnit | null => {
   if (unit.kind === "node") {
     return unit.node.visible === false
       ? null
-      : { kind: "node", node: buildNode(editor, unit.node) };
+      : { kind: "node", node: buildNode(reader, unit.node) };
   }
 
   if (unit.base.visible === false) {
@@ -145,39 +221,60 @@ const buildUnit = (editor, unit): CompositeUnit | null => {
   }
 
   return {
-    base: buildNode(editor, unit.base),
+    base: buildNode(reader, unit.base),
     clipped: unit.clipped
       .filter((node) => node.visible !== false)
-      .map((node) => buildNode(editor, node)),
+      .map((node) => buildNode(reader, node)),
     kind: "clip",
   };
 };
 
-const buildNode = (editor, node): CompositeNode => {
+const buildNode = (reader: PlanReader, node): CompositeNode => {
+  const { editor } = reader;
+  const matrix = getNodeContentMatrix(reader, node);
+  const getMatrix = (mask) =>
+    mask.linked || !mask.placement ? matrix : getMaskMatrix(editor, node, mask);
+
   return {
-    content: getContent(editor, node),
+    content: getContent(reader, node),
     effects: getNodeEffects(node).filter(
       (effect) => effect.enabled && effect.opacity > 0
     ),
     id: node.id,
     mask: getMaskPlan(node, { livePixels: true }),
-    maskMatrix: node.mask ? getMaskMatrix(editor, node, node.mask) : null,
+    maskLinked: node.mask ? isLinked(node.mask) : true,
+    maskMatrix: node.mask ? getMatrix(node.mask) : null,
     maskOutside: node.mask?.outside ?? null,
-    matrix: getContentMatrix(editor, node),
+    matrix,
     opacity: typeof node.opacity === "number" ? node.opacity : 1,
     showMask: editor.getMaskView() === node.id,
-    vectorMaskMatrix: node.vectorMask
-      ? getMaskMatrix(editor, node, node.vectorMask)
-      : null,
+    vectorMaskLinked: node.vectorMask ? isLinked(node.vectorMask) : true,
+    vectorMaskMatrix: node.vectorMask ? getMatrix(node.vectorMask) : null,
     vectorMaskPath: node.vectorMask
       ? getVectorMaskPathData(node.vectorMask.contours)
       : null,
   };
 };
 
-const getContent = (editor, node): CompositeContent => {
+const isLinked = (mask: { linked: boolean; placement: unknown }) =>
+  mask.linked || !mask.placement;
+
+// getContentMatrix, but from the preview's geometry for the resized node.
+const getNodeContentMatrix = (reader: PlanReader, node): Matrix => {
+  if (reader.preview?.node !== node) {
+    return getContentMatrix(reader.editor, node);
+  }
+
+  return node.type === "group"
+    ? IDENTITY_MATRIX
+    : getNodeLocalMatrix(node, reader.preview.geometry?.bbox);
+};
+
+const getContent = (reader: PlanReader, node): CompositeContent => {
+  const { editor, preview } = reader;
+
   if (node.type === "group") {
-    return { kind: "group", units: buildUnits(editor, node.id) };
+    return { kind: "group", units: buildUnits(reader, node.id) };
   }
 
   if (node.type === "image") {
@@ -197,8 +294,11 @@ const getContent = (editor, node): CompositeContent => {
     };
   }
 
-  const geometry = editor.getNodeRenderGeometry(node.id);
-  const paintNode = editor.getPaintNode(node.id) || node;
+  const isPreview = preview?.node === node;
+  const geometry = isPreview
+    ? preview.geometry
+    : editor.getNodeRenderGeometry(node.id);
+  const paintNode = isPreview ? node : editor.getPaintNode(node.id) || node;
 
   if (!geometry?.paths?.length) {
     return { kind: "none" };
@@ -207,53 +307,33 @@ const getContent = (editor, node): CompositeContent => {
   return getSvgContent(paintNode, geometry, (id) => editor.getPaintNode(id));
 };
 
-const svgByGeometry = new WeakMap<object, WeakMap<object, CompositeContent>>();
-
-// Appearance only: masks, shadows, and opacity composite on the canvas.
-const getSvgContent = (
-  paintNode,
-  geometry,
-  getPaintNode: (id: string) => unknown
-): CompositeContent => {
-  let byNode = svgByGeometry.get(geometry);
-  const cached = byNode?.get(paintNode);
-
-  if (cached) {
-    return cached;
-  }
-
-  const ink = getLeafEffectInk(paintNode, geometry) ?? geometry.bbox;
-  const bounds = padBounds(ink, 1);
-  const body = serializeSvgElements(
-    buildAppearanceElements(
-      buildAppearanceObjects(paintNode, geometry, getPaintNode),
-      createPaintIdAllocator()
-    )
+const hasMaskView = (unit: CompositeUnit): boolean =>
+  (unit.kind === "node" ? [unit.node] : [unit.base, ...unit.clipped]).some(
+    (node) =>
+      node.showMask ||
+      (node.content.kind === "group" && node.content.units.some(hasMaskView))
   );
-  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${format(bounds.width)}" height="${format(bounds.height)}" viewBox="${format(bounds.minX)} ${format(bounds.minY)} ${format(bounds.width)} ${format(bounds.height)}">${body}</svg>`;
-  const content: CompositeContent = { bounds, kind: "svg", markup };
 
-  if (!byNode) {
-    byNode = new WeakMap();
-    svgByGeometry.set(geometry, byNode);
+// Structural equality over plan data (numbers, strings, arrays, objects).
+const isEqual = (left: unknown, right: unknown): boolean => {
+  if (left === right) {
+    return true;
   }
 
-  byNode.set(paintNode, content);
-  return content;
-};
+  if (
+    !(left && right && typeof left === "object" && typeof right === "object")
+  ) {
+    return false;
+  }
 
-const padBounds = (bounds: Bounds, pad: number): Bounds => {
-  const minX = Math.floor(bounds.minX) - pad;
-  const minY = Math.floor(bounds.minY) - pad;
-  const maxX = Math.ceil(bounds.maxX) + pad;
-  const maxY = Math.ceil(bounds.maxY) + pad;
+  if (Array.isArray(left) !== Array.isArray(right)) {
+    return false;
+  }
 
-  return {
-    height: maxY - minY,
-    maxX,
-    maxY,
-    minX,
-    minY,
-    width: maxX - minX,
-  };
+  const leftKeys = Object.keys(left);
+
+  return (
+    leftKeys.length === Object.keys(right).length &&
+    leftKeys.every((key) => isEqual(left[key], right[key]))
+  );
 };

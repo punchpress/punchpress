@@ -1,7 +1,7 @@
 import type { CompositeNode } from "@punchpress/engine";
 import type { CompositeLayer } from "./composite-layers";
 import { getScale, toDomMatrix } from "./composite-matrix";
-import type { CompositeScene } from "./composite-painter";
+import type { CompositeCarry, CompositeScene } from "./composite-painter";
 
 // alpha = content · layer mask' · vector mask', each mask shaped as
 // m' = (1 - d) + d · blur(m, feather / 2), all in device pixels.
@@ -9,7 +9,7 @@ export const applyMasks = (
   layer: CompositeLayer,
   node: CompositeNode,
   scene: CompositeScene,
-  carry: DOMMatrix
+  carry: CompositeCarry
 ) => {
   const plan = node.mask;
 
@@ -26,7 +26,7 @@ export const applyMasks = (
     context.fillStyle = `rgba(0, 0, 0, ${plan.layer.alpha})`;
     scene.layers.fill(layer);
   } else if (plan.layer && node.maskMatrix) {
-    const space = getMaskSpace(scene, carry, node.maskMatrix);
+    const space = getMaskSpace(scene, carry, node.maskMatrix, node.maskLinked);
     const mask = shape(
       paintPixelMask(node, plan.layer.outside, scene, space),
       plan.layer,
@@ -38,8 +38,14 @@ export const applyMasks = (
     scene.layers.release(mask);
   }
 
-  if (plan.vector && node.vectorMaskMatrix && node.vectorMaskPath) {
-    const space = getMaskSpace(scene, carry, node.vectorMaskMatrix);
+  // An empty path (no contours) hides everything, as in export.
+  if (plan.vector && node.vectorMaskMatrix && node.vectorMaskPath !== null) {
+    const space = getMaskSpace(
+      scene,
+      carry,
+      node.vectorMaskMatrix,
+      node.vectorMaskLinked
+    );
     const mask = scene.layers.acquire();
     const path = new Path2D(node.vectorMaskPath);
 
@@ -67,12 +73,14 @@ export const paintMaskView = (
   layer: CompositeLayer,
   node: CompositeNode,
   scene: CompositeScene,
-  carry: DOMMatrix
+  carry: CompositeCarry
 ) => {
   const { context } = layer;
-  const content = scene.view.multiply(carry).multiply(toDomMatrix(node.matrix));
+  const content = scene.view
+    .multiply(carry.node)
+    .multiply(toDomMatrix(node.matrix));
   const space = node.maskMatrix
-    ? getMaskSpace(scene, carry, node.maskMatrix)
+    ? getMaskSpace(scene, carry, node.maskMatrix, node.maskLinked)
     : content;
   const extent = getContentExtent(node);
   const bounds = scene.sources.getMask(node.id)?.bounds;
@@ -107,7 +115,9 @@ export const paintMaskView = (
   scene.layers.release(white);
 };
 
-// The raw mask: the plane over its bounds, `outside` everywhere else.
+// The raw mask: the plane over its bounds, `outside` everywhere else. With
+// outside = 255 the plane adds onto a hole cut for it, so a bounds edge pixel
+// covered c gets (1 - c) + c · value and no seam shows at fractional scale.
 const paintPixelMask = (
   node: CompositeNode,
   outside: number,
@@ -130,9 +140,10 @@ const paintPixelMask = (
     if (outside === 255) {
       context.globalCompositeOperation = "destination-out";
       context.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
-      context.globalCompositeOperation = "source-over";
     }
 
+    context.globalCompositeOperation =
+      outside === 255 ? "lighter" : "source-over";
     context.drawImage(
       source.canvas,
       bounds.x,
@@ -178,11 +189,17 @@ const shape = (
   return current;
 };
 
+// A linked mask follows its layer's drag preview; an unlinked one stays put
+// unless an ancestor moves.
 const getMaskSpace = (
   scene: CompositeScene,
-  carry: DOMMatrix,
-  matrix: CompositeNode["matrix"]
-) => scene.view.multiply(carry).multiply(toDomMatrix(matrix));
+  carry: CompositeCarry,
+  matrix: CompositeNode["matrix"],
+  linked: boolean
+) =>
+  scene.view
+    .multiply(linked ? carry.node : carry.parent)
+    .multiply(toDomMatrix(matrix));
 
 const getContentExtent = (node: CompositeNode) => {
   const { content } = node;

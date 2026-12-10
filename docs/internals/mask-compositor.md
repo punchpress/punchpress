@@ -47,7 +47,20 @@ DOM layers cannot express layer masks over a resident raster, clipping
 ## Limits
 
 - Each painted layer mask keeps a full-resolution RGBA alpha canvas (a
-  4500 × 5400 mask is about 97 MB).
-- Drag previews apply move, rotate, and anchor-scale previews; frame-based
-  resize previews show the committed state until release.
+  4500 × 5400 mask is about 97 MB) so pan and zoom only rescale it. It is
+  uploaded in bands and freed when the mask or its layer goes away.
+- Feather and shadow reach is capped at 2048 device pixels per side, so a
+  feather wider than about a third of that darkens near the paint edge.
 - Hit testing still uses the layer outline, masked areas included.
+
+## Caching
+
+- `getCompositePlan` rebuilds on any document change but returns the
+  previous plan when the rebuild is structurally equal, so an edit repaints
+  only the composites it touches.
+- Decoded leaf SVGs and images are least recently used first, and the ones
+  a mounted composite paints are never evicted, so decode completion cannot
+  loop. Scratch layers come from one pool per editor.
+- Drag previews: move, rotate, and anchor scale transform the painted unit
+  (an unlinked mask stays put unless an ancestor moves); a single-node frame
+  resize rebuilds the unit from the previewed node.
