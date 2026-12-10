@@ -22,10 +22,18 @@ export interface CompositeScene {
   view: DOMMatrix;
 }
 
+// Drag previews carried into a node: its own (with any ancestor's), and its
+// parent's alone, which unlinked masks follow.
+export interface CompositeCarry {
+  node: DOMMatrix;
+  parent: DOMMatrix;
+}
+
 // Paints one unit the way export does: each node's content, its layer and
 // vector masks, then its shadows, then its opacity; clip stacks composite
 // source-atop onto their base's masked content, so the group keeps the
-// base's alpha, and the base's shadows and opacity apply to the group.
+// base's alpha, and the base's shadows and opacity apply to the group. A
+// clipped layer in mask view shows its mask unclipped, over the group.
 export const paintUnit = (
   target: Context2d,
   unit: CompositeUnit,
@@ -42,10 +50,12 @@ export const paintUnit = (
 
   paintBody(base, unit.base, scene, baseCarry);
 
-  if (!unit.base.showMask && unit.clipped.length > 0) {
+  const clipped = unit.clipped.filter((node) => !node.showMask);
+
+  if (!unit.base.showMask && clipped.length > 0) {
     const stack = scene.layers.acquire();
 
-    for (const node of unit.clipped) {
+    for (const node of clipped) {
       paintNode(stack.context, node, scene, carry);
     }
 
@@ -56,8 +66,14 @@ export const paintUnit = (
     scene.layers.release(stack);
   }
 
-  composite(target, base, unit.base, scene, baseCarry);
+  composite(target, base, unit.base, scene, baseCarry.node);
   scene.layers.release(base);
+
+  for (const node of unit.clipped) {
+    if (node.showMask) {
+      paintNode(target, node, scene, carry);
+    }
+  }
 };
 
 const paintNode = (
@@ -70,7 +86,7 @@ const paintNode = (
   const layer = scene.layers.acquire();
 
   paintBody(layer, node, scene, carry);
-  composite(target, layer, node, scene, carry);
+  composite(target, layer, node, scene, carry.node);
   scene.layers.release(layer);
 };
 
@@ -79,14 +95,14 @@ const paintBody = (
   layer: CompositeLayer,
   node: CompositeNode,
   scene: CompositeScene,
-  carry: DOMMatrix
+  carry: CompositeCarry
 ) => {
   if (node.showMask) {
     paintMaskView(layer, node, scene, carry);
     return;
   }
 
-  paintContent(layer.context, node, scene, carry);
+  paintContent(layer.context, node, scene, carry.node);
   applyMasks(layer, node, scene, carry);
 };
 
@@ -222,8 +238,8 @@ const paintShadows = (
 const withPreview = (
   nodeId: string,
   scene: CompositeScene,
-  carry: DOMMatrix
-) => {
+  parent: DOMMatrix
+): CompositeCarry => {
   const preview = scene.preview(nodeId);
-  return preview ? preview.multiply(carry) : carry;
+  return { node: preview ? preview.multiply(parent) : parent, parent };
 };

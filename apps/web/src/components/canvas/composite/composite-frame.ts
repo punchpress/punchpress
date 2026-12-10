@@ -1,10 +1,11 @@
-import type {
-  CompositeNode,
-  CompositePlan,
-  CompositeUnit,
+import {
+  type CompositeNode,
+  type CompositePlan,
+  type CompositeUnit,
+  getCompositePlan,
 } from "@punchpress/engine";
 import { type CompositeLayers, reset } from "./composite-layers";
-import { toDomMatrix } from "./composite-matrix";
+import { getMaxScale, toDomMatrix } from "./composite-matrix";
 import { paintUnit } from "./composite-painter";
 import { getCompositeSources } from "./composite-sources";
 
@@ -25,6 +26,10 @@ export interface CompositeFrame {
 }
 
 const INK_PAD = 2;
+// Device pixels of paint reach past the region, at most: 3σ of a feather
+// about a third of a large viewport wide, bounded so scratch layers stay
+// allocatable at extreme zoom.
+const MAX_REACH = 2048;
 
 // Sizes the canvas to the unit's ink on screen (the whole viewport while a
 // drag preview moves part of it) at device resolution, then paints all of
@@ -59,6 +64,7 @@ export const paintComposite = ({
     .scale(scale)
     .translate(-viewer.getScrollLeft(), -viewer.getScrollTop());
   const preview = getPreview(editor, plan.unit);
+  const unit = preview?.unit ?? plan.unit;
   const rect = getDeviceRect(camera, preview ? null : plan.ink, {
     height: Math.round(hostRect.height * devicePixelRatio),
     width: Math.round(hostRect.width * devicePixelRatio),
@@ -75,14 +81,16 @@ export const paintComposite = ({
     rect,
     view,
   };
+  const previewScale = preview?.matrix ? getMaxScale(preview.matrix) : 1;
   const reach = Math.min(
-    Math.ceil(getPaintReach(plan.unit) * scale) + INK_PAD,
-    Math.max(rect.width, rect.height)
+    Math.ceil(getPaintReach(unit) * scale * previewScale) + INK_PAD,
+    MAX_REACH
   );
   const scene = {
     devicePixelRatio,
     layers,
-    preview: (id: string) => (preview?.ids.has(id) ? preview.matrix : null),
+    preview: (id: string) =>
+      preview?.matrix && preview.ids.has(id) ? preview.matrix : null,
     sources: getCompositeSources(editor),
     view,
   };
@@ -91,7 +99,7 @@ export const paintComposite = ({
     const region = getDirtyRegion(dirty, view, reach, rect);
 
     if (region) {
-      paintRegion(context, plan.unit, scene, region, reach);
+      paintRegion(context, unit, scene, region, reach);
     }
 
     return frame;
@@ -111,7 +119,7 @@ export const paintComposite = ({
   canvas.style.height = `${rect.height / scale}px`;
   paintRegion(
     context,
-    plan.unit,
+    unit,
     scene,
     { height: rect.height, width: rect.width, x: 0, y: 0 },
     reach
@@ -235,21 +243,30 @@ const getDirtyRegion = (
 };
 
 // How far (document units) a pixel's paint can spread: feather blurs
-// (3σ = 1.5 · feather) and shadow offsets plus blur.
+// (3σ = 1.5 · feather) in their mask's space and shadow offsets plus blur in
+// the owner's content space, each scaled into the document.
 const getPaintReach = (unit: CompositeUnit): number =>
   Math.max(0, ...getUnitNodes(unit).map(getNodeReach));
 
 const getNodeReach = (node: CompositeNode): number => {
+  const layer = node.mask?.layer;
+  const vector = node.mask?.vector;
   const feather = Math.max(
-    node.mask?.layer?.kind === "pixels" ? node.mask.layer.feather : 0,
-    node.mask?.vector?.feather ?? 0
+    layer?.kind === "pixels" && node.maskMatrix
+      ? layer.feather * getMaxScale(toDomMatrix(node.maskMatrix))
+      : 0,
+    vector && node.vectorMaskMatrix
+      ? vector.feather * getMaxScale(toDomMatrix(node.vectorMaskMatrix))
+      : 0
   );
-  const shadow = Math.max(
-    0,
-    ...node.effects.map(
-      (effect) => Math.abs(effect.x) + Math.abs(effect.y) + effect.blur * 1.5
-    )
-  );
+  const shadow =
+    getMaxScale(toDomMatrix(node.matrix)) *
+    Math.max(
+      0,
+      ...node.effects.map(
+        (effect) => Math.abs(effect.x) + Math.abs(effect.y) + effect.blur * 1.5
+      )
+    );
   const children =
     node.content.kind === "group"
       ? Math.max(0, ...node.content.units.map(getPaintReach))
@@ -261,12 +278,13 @@ const getNodeReach = (node: CompositeNode): number => {
 export const getUnitNodes = (unit: CompositeUnit): CompositeNode[] =>
   unit.kind === "node" ? [unit.node] : [unit.base, ...unit.clipped];
 
-// The drag preview moving any node of the unit, as a document matrix.
+// The drag preview moving any node of the unit: a document matrix for
+// move, rotate, and anchor scale; for a single-node frame resize, the unit
+// rebuilt as the resize would commit it.
 const getPreview = (editor, unit: CompositeUnit) => {
   const preview = editor.selectionDragPreview;
-  const matrix = preview ? getPreviewMatrix(preview) : null;
 
-  if (!matrix) {
+  if (!preview) {
     return null;
   }
 
@@ -276,7 +294,24 @@ const getPreview = (editor, unit: CompositeUnit) => {
     (node.content.kind === "group" &&
       node.content.units.some((child) => getUnitNodes(child).some(touches)));
 
-  return getUnitNodes(unit).some(touches) ? { ids, matrix } : null;
+  if (!getUnitNodes(unit).some(touches)) {
+    return null;
+  }
+
+  const nodeUpdate = preview.resize?.nodeUpdate;
+
+  if (nodeUpdate && ids.size === 1) {
+    const resized = getCompositePlan(editor, getUnitNodes(unit)[0].id, {
+      nodeId: [...ids][0],
+      nodeUpdate,
+    });
+
+    return resized ? { ids, matrix: null, unit: resized.unit } : null;
+  }
+
+  const matrix = getPreviewMatrix(preview);
+
+  return matrix ? { ids, matrix, unit: null } : null;
 };
 
 const getPreviewMatrix = (preview): DOMMatrix | null => {
