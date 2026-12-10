@@ -9,7 +9,7 @@ import {
 import { toLab } from "./lab";
 
 /** A Quick Selection brush stroke in plane px. */
-export type QuickSelectStroke = {
+type QuickSelectStroke = {
   points: readonly RasterPoint[];
   radius: number;
 };

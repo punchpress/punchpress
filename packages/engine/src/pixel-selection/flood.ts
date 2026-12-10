@@ -14,7 +14,7 @@ export type PixelRegion = {
   rect: RasterRect;
 };
 
-export type FloodOptions = {
+type FloodOptions = {
   contiguous: boolean;
   /** Largest per-channel (RGBA) difference from the seed color, 0..255. */
   tolerance: number;

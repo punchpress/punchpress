@@ -10,7 +10,7 @@ import { worldToPlanePoint } from "./plane";
 import { samplePlane } from "./sample-plane";
 import { resolveSamplingPlane } from "./sampling-commands";
 
-export type ColorRangeEyedropper = "add" | "set" | "subtract";
+type ColorRangeEyedropper = "add" | "set" | "subtract";
 
 /** The open Select > Color Range dialog, as the engine sees it. */
 export type ColorRangeState = {

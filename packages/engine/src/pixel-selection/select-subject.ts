@@ -43,6 +43,7 @@ export const selectSubject = async (
   });
 
   if (
+    !mask ||
     signal?.aborted ||
     editor.nodes !== nodes ||
     editor.pixelSelection.current !== selection
