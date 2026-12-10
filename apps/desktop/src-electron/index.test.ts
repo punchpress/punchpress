@@ -432,6 +432,7 @@ describe("desktop index bootstrap", () => {
         canMergeCurves: false,
         canReleaseCompoundPath: false,
         canSeparateCurves: false,
+        clippingAction: null,
         selectedNodeType: "vector",
         selectionKind: "single",
         snappingEnabled: false,
@@ -506,6 +507,8 @@ describe("desktop index bootstrap", () => {
     expect(objectMenuLabels).toEqual([
       "Flip Horizontal",
       "Flip Vertical",
+      "---",
+      "Create Clipping Mask",
       "---",
       "Merge Curves",
       "Separate Curves",
