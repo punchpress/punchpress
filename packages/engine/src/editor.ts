@@ -403,6 +403,7 @@ import {
 import {
   clickInsideSelection as clickEditorInsideSelection,
   findBoundsNodeIdAtPoint,
+  findPaintedNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection/selection-press";
 import {
@@ -1883,6 +1884,16 @@ export class Editor {
   // artwork.
   getBoundsNodeIdAtPoint(point) {
     return findBoundsNodeIdAtPoint(this, point);
+  }
+
+  // The layer a press hits, as the pointer tool sees it before resolving
+  // groups: topmost painted artwork, else the topmost layer whose bounds
+  // hold the point.
+  getNodeIdAtPoint(point) {
+    return (
+      findPaintedNodeIdAtPoint(this, point) ||
+      findBoundsNodeIdAtPoint(this, point)
+    );
   }
 
   toggleSelection(nodeId) {

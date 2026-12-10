@@ -4,15 +4,21 @@ import { selectToolFromShortcut, Tool } from "./tool";
 
 // tldraw `comment-tool.tsx`: idle → pointing → dragging. A click pins a
 // comment on the layer under it (Alt pins the exact spot) or on the canvas;
-// a drag past the threshold marks a region. The composer opens on release
-// and the tool stays active after posting. A press while a thread or
+// a drag past the threshold marks a region, unless it ends flat or back at
+// its start. The composer opens on release and the tool stays active after
+// posting. Only the primary button places. A press while a thread or
 // composer is open only closes it.
 
 const DRAG_THRESHOLD_PX = 4;
 
 export class CommentTool extends Tool {
-  onCanvasPointerDown({ point }) {
+  onCanvasPointerDown({ event, point }) {
     const editor = this.editor;
+
+    if ((event.button ?? 0) !== 0) {
+      return null;
+    }
+
     const { openThreadId, pending } = editor.getState().comments;
 
     if (openThreadId || pending) {
@@ -25,11 +31,15 @@ export class CommentTool extends Tool {
     return {
       cancel: () => editor.getState().setCommentUi({ regionDraft: null }),
       complete: ({ altKey, dragDistancePx, point: end }) => {
+        const region = getRegionAnchor(point, end);
+        const isRegion =
+          (isDragging || dragDistancePx >= DRAG_THRESHOLD_PX) &&
+          region.w > 0 &&
+          region.h > 0;
+
         editor.getState().setCommentUi({ regionDraft: null });
         editor.startComment(
-          isDragging || dragDistancePx >= DRAG_THRESHOLD_PX
-            ? getRegionAnchor(point, end)
-            : this.getClickAnchor(point, altKey)
+          isRegion ? region : this.getClickAnchor(point, altKey)
         );
       },
       update: ({ dragDistancePx, point: current }) => {
@@ -69,7 +79,7 @@ export class CommentTool extends Tool {
 
   private getClickAnchor(point, isPrecise: boolean) {
     const nodeId =
-      this.editor.getBoundsNodeIdAtPoint(point) ??
+      this.editor.getNodeIdAtPoint(point) ??
       findFrameAt(this.editor, { ...point, h: 0, w: 0 })?.id;
 
     return nodeId

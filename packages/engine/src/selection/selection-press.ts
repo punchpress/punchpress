@@ -76,7 +76,7 @@ const getSelectableNodeIdAtPoint = (editor, point) => {
 // walk it topmost-first. Containers paint nothing themselves (their effects
 // never hit); frames clip their content; a vector paints its children as one
 // composed result unless the user has drilled in.
-const findPaintedNodeIdAtPoint = (editor, point) => {
+export const findPaintedNodeIdAtPoint = (editor, point) => {
   const nodes = editor.nodes;
 
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
