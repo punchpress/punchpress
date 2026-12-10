@@ -24,8 +24,10 @@ Every Pixel Selection lives on one plane, measured at 1 pixel per unit:
 With no active layer, a gesture uses the topmost visible Frame under the
 pointer. Making a layer on another plane active hides the selection without
 deleting it, along with its ants, Quick Mask tint, and any open Transform
-Selection; a new selection gesture there replaces it. Deleting the plane's
-Frame or Raster drops its selection. Opening or creating a document clears it.
+Selection; a new selection gesture there replaces it. Resizing the plane
+hides its selection (and disables Reselect) until Undo restores the size.
+Deleting the plane's Frame or Raster drops its selection. Opening or creating
+a document clears it.
 
 ## Marquee
 
@@ -115,8 +117,11 @@ color; **Shift**-click or the Add
 dropper adds colors, **Option**-click or Subtract removes them. **Fuzziness**
 (0 to 200, default 40) keeps colors within half of it fully selected and
 fades to unselected at it, so near colors come out partly selected. The
-dialog previews the selection in grayscale; **Invert** flips it. OK makes
-one undo step; Cancel changes nothing.
+dialog previews the selection in grayscale; **Invert** flips it. OK needs at
+least one sampled color and makes one undo step; Cancel changes nothing.
+Like Photoshop's modal dialog, it holds the keyboard: **Enter** is OK,
+**Esc** is Cancel, **Space** pans, and other shortcuts do nothing. Canvas
+clicks sample even with the Hand tool.
 
 ## Select Subject
 
@@ -143,7 +148,12 @@ active or the command has a selection to act on.
 The Select menu (desktop menu bar and command palette) also lists Color
 Range, Select Subject, Modify (Feather ⇧F6, Expand, Contract, Smooth, Border),
 Transform Selection, Quick Mask, Save Selection, and Load Selection; Edit
-lists Fill and Image lists Crop. Items dim when they cannot run.
+lists Fill and Image lists Crop. Items dim when they cannot run, and all of
+them dim while Crop, Color Range, or Transform Selection is open.
+
+A change that would leave the selection exactly as it is (an empty marquee
+with nothing selected, the same rectangle again) adds no undo step and keeps
+Redo.
 
 ## Pixel Commands
 
@@ -167,12 +177,17 @@ selection's plane. Coverage weights every edit, so soft edges stay soft.
 - Pasting onto the plane the pixels came from puts them back in place;
   pasting onto another Frame centers them there.
 - Layer via Copy and Cut put the new Raster in place directly above the
-  source and deselect. Without a selection, ⌘J duplicates the layer.
+  source and deselect. Without a selection, ⌘J duplicates the layer and ⌘⇧J
+  does nothing.
+- Cut clears the pixels only after the clipboard accepts them. Delete and
+  Cut leave pixels hidden by a Raster's crop alone.
+- Each pasted or duplicated Raster gets its own pixels in the saved file.
 - A fill that reaches past a Frame child's content grows the child, like a
   brush stroke.
 - **Image > Crop** trims the plane to the selection's bounds and deselects. A
   Frame shrinks around its children without moving them; a standalone
-  Raster crops its pixels.
+  Raster crops its pixels. Reselect afterwards brings the selection back at
+  its place in the cropped plane.
 
 Each command is one undo step, and undo brings back a selection the command
 dropped.
@@ -228,9 +243,11 @@ selection. While it is open, every press on the canvas drives the box:
   **Option** scaling from the center;
 - drag outside the box to rotate, **Shift** snapping to 15°.
 
-The marching ants follow the box live. **Enter** or the check button
-commits as one undo step; **Esc** or the cross button cancels. Committing
-resamples the selection bilinearly, so scaled edges soften by about a pixel.
+The marching ants follow the box live. Arrow keys nudge the box 1 pixel,
+**Shift** 10. **Enter** or the check button commits as one undo step; **Esc**
+or the cross button cancels. Other selection and layer shortcuts wait until
+then; Undo drops the transform. Committing resamples the selection
+bilinearly, so scaled edges soften by about a pixel.
 
 ## Quick Mask
 
@@ -242,8 +259,13 @@ ants hide. Brush and Eraser then paint the mask instead of any layer:
   partially selects; opacity and flow apply.
 - Eraser paints white, so it selects.
 
-Each stroke is one undo step, and entering and leaving Quick Mask are steps
+Each stroke is one undo step; **Esc** cancels a stroke in progress, and
+pressing **Q** mid-stroke drops it. Entering and leaving Quick Mask are steps
 too. Other tools keep Quick Mask on. Opening a document turns it off.
+
+While Quick Mask is on, pixel commands (Delete, Fill, Cut, Layer via Copy and
+Cut, Crop, Transform Selection, Generative Fill) do nothing, and Delete never
+deletes the layer. Leave Quick Mask to apply them to the selection.
 
 ## Painting Inside a Selection
 
