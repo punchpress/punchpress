@@ -46,6 +46,8 @@ export const loadDocumentSnapshot = (
     history: "ignore",
   });
   editor.getState().loadNodes(editor.nodes);
+  editor.getState().setMaskTarget(null);
+  editor.getState().setMaskView(null);
   editor.resetHistory();
   editor.resetPasteSequence();
 };

@@ -31,8 +31,8 @@ export const getMaskableNode = (editor, nodeId = editor.activeLayerId) => {
   return isMaskableNode(editor, node) ? node : null;
 };
 
-const hasPart = (node, part: MaskPart) =>
-  part === "content" || Boolean(node?.[part]);
+const hasPart = (node, part: MaskPart): boolean =>
+  Boolean(node) && (part === "content" || Boolean(node[part]));
 
 // The active layer's edit target; a stored target on another layer, or on a
 // mask that no longer exists, falls back to the layer's content.
@@ -67,7 +67,45 @@ export const editMask = (
   }
 
   editor.getState().setMaskTarget({ nodeId: node.id, part });
+
+  if (part === "content") {
+    editor.getState().setMaskView(null);
+  }
+
   return true;
+};
+
+// Keeps the session's mask state pointing at masks that exist: the edit
+// target belongs to the active layer (choosing another layer edits its
+// content, a simplification of Photoshop's per-layer targets), and the
+// viewed mask must still be there. Returns only what changed.
+export const reconcileMaskSession = (
+  state: {
+    activeLayerId: string | null;
+    maskTarget: MaskTarget | null;
+    maskView: string | null;
+  },
+  nodes: readonly { id: string }[]
+) => {
+  const findNode = (nodeId: string) => nodes.find((node) => node.id === nodeId);
+  const { maskTarget, maskView } = state;
+  const patch: { maskTarget?: null; maskView?: null } = {};
+
+  if (
+    maskTarget &&
+    !(
+      maskTarget.nodeId === state.activeLayerId &&
+      hasPart(findNode(maskTarget.nodeId), maskTarget.part)
+    )
+  ) {
+    patch.maskTarget = null;
+  }
+
+  if (maskView && !hasPart(findNode(maskView), "mask")) {
+    patch.maskView = null;
+  }
+
+  return patch;
 };
 
 export const getMaskView = (editor): string | null => {

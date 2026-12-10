@@ -16,6 +16,7 @@ import { createSelectionStoreActions } from "./create-selection-store-actions";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
 import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
 import { withoutBottomClipFlags } from "../../masks/clipping";
+import { reconcileMaskSession } from "../../masks/mask-target";
 
 // Session state plus a paint-ordered `nodes` projection of the record store.
 // Every `nodes` write goes through `writeNodes`, which commits it to the
@@ -87,6 +88,7 @@ export const createEditorStore = ({
         return {
           ...patch,
           activeLayerId,
+          ...reconcileMaskSession({ ...state, ...patch, activeLayerId }, nodes),
         };
       });
     };

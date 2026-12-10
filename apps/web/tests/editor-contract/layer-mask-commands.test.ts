@@ -109,6 +109,72 @@ describe("layer mask commands", () => {
   });
 });
 
+describe("mask edit target and view", () => {
+  test("undo and redo keep the mask targeted and viewed", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask("hide");
+    editor.viewMask("photo");
+    editor.setMask({ feather: 4 });
+
+    editor.undo();
+
+    expect(editor.getNode("photo").mask.feather).toBe(0);
+    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
+    expect(editor.getMaskView()).toBe("photo");
+
+    editor.redo();
+    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
+    expect(editor.getMaskView()).toBe("photo");
+  });
+
+  test("choosing another layer returns the target to content for good", () => {
+    const editor = createEditor([image("photo"), image("logo")]);
+    editor.select("photo");
+    editor.addMask("hide");
+
+    editor.select("logo");
+    editor.select("photo");
+
+    expect(editor.getMaskTarget()).toEqual({
+      nodeId: "photo",
+      part: "content",
+    });
+  });
+
+  test("deleting the mask drops the stored target; undo leaves content targeted", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask("hide");
+    editor.viewMask("photo");
+
+    editor.deleteMask();
+    editor.undo();
+
+    expect(editor.getNode("photo").mask.outside).toBe(0);
+    expect(editor.getMaskTarget()).toEqual({
+      nodeId: "photo",
+      part: "content",
+    });
+    expect(editor.getMaskView()).toBeNull();
+  });
+
+  test("editing the content leaves the mask view", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask("hide");
+    editor.viewMask("photo");
+
+    expect(editor.editMask("content")).toBe(true);
+
+    expect(editor.getMaskView()).toBeNull();
+    expect(editor.getMaskTarget()).toEqual({
+      nodeId: "photo",
+      part: "content",
+    });
+  });
+});
+
 describe("link", () => {
   test("unlinking captures the layer's matrix; relinking folds it back", () => {
     const editor = createEditor([
