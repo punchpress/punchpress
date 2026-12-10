@@ -14,7 +14,8 @@ const WHITESPACE = /\s+/g;
 // Hashes assets, then keeps only records the store validators accept: a
 // record that fails is reported as `invalid` and dropped with its children
 // and any image over it, so a bad layer never throws inside the editor.
-// `place` moves the surviving nodes before the final validation pass.
+// `place` moves the surviving nodes before the final validation pass, and
+// assets no surviving image uses are dropped.
 export const buildRecords = async (
   session: ImportSession,
   place?: (nodes: NodeDraft[]) => void
@@ -30,7 +31,13 @@ export const buildRecords = async (
     nodes = keepValid(session, nodes, assetIds);
   }
 
-  return { assets, nodes: pruneEmptyGroups(nodes) };
+  nodes = pruneEmptyGroups(nodes);
+  const usedAssetIds = new Set(nodes.map((node) => node.assetId));
+
+  return {
+    assets: assets.filter((asset) => usedAssetIds.has(asset.id)),
+    nodes,
+  };
 };
 
 export const toNodeRecords = (nodes: NodeDraft[]) => {
