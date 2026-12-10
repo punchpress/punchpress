@@ -55,7 +55,10 @@ export class PixelSelectionQuickMask {
 
     return {
       height: plane.height,
-      mask: mask?.planeWidth === plane.width ? mask : null,
+      mask:
+        mask?.planeWidth === plane.width && mask.planeHeight === plane.height
+          ? mask
+          : null,
       planeId: plane.id,
       planeToWorld,
       stroke: this.stroke,
