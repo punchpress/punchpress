@@ -35,18 +35,19 @@ export const CanvasHostOverlays = () => {
     };
   }, [editor]);
 
-  if (isRasterCropping) {
-    return null;
-  }
-
+  // Comments stay mounted through a raster crop, hidden, so drafts survive.
   return (
     <>
-      <CanvasSelectionMarquee />
-      <CanvasSelectionToolbar />
-      <CanvasTextPathGuides viewportRevision={viewportRevision} />
-      <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
-      <CanvasVectorEditor viewportRevision={viewportRevision} />
-      <CanvasSelectionForeground viewportRevision={viewportRevision} />
+      {isRasterCropping ? null : (
+        <>
+          <CanvasSelectionMarquee />
+          <CanvasSelectionToolbar />
+          <CanvasTextPathGuides viewportRevision={viewportRevision} />
+          <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
+          <CanvasVectorEditor viewportRevision={viewportRevision} />
+          <CanvasSelectionForeground viewportRevision={viewportRevision} />
+        </>
+      )}
       <CommentsOverlay />
     </>
   );

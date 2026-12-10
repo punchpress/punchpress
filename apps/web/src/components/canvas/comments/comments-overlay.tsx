@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { CommentPin } from "./comment-pin";
 import { PendingComposer } from "./pending-composer";
@@ -7,8 +8,10 @@ import { useCommentPins } from "./use-comment-pins";
 
 // Comment pins, the region being drawn, the composer and the open thread,
 // in screen space above the canvas. Wheel events over it pan the canvas.
+// A raster crop hides it but keeps it mounted, so a draft survives.
 export const CommentsOverlay = () => {
   const pins = useCommentPins();
+  const isRasterCropping = useEditorValue(selectIsRasterCropping);
   const { openThreadId, pending, regionDraft } =
     useEditorValue(selectCommentUi);
   const openPin = pins.find((pin) => pin.thread.id === openThreadId);
@@ -19,7 +22,10 @@ export const CommentsOverlay = () => {
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
+      className={cn(
+        "pointer-events-none absolute inset-0 z-20 overflow-hidden",
+        isRasterCropping && "hidden"
+      )}
       data-comment-overlay=""
     >
       {region ? <RegionBox rect={region} /> : null}
@@ -37,5 +43,7 @@ export const CommentsOverlay = () => {
 };
 
 const selectCommentUi = (_, state) => state.comments;
+
+const selectIsRasterCropping = (_, state) => Boolean(state.rasterCropSession);
 
 const getRegion = (anchor) => (anchor?.type === "region" ? anchor : null);
