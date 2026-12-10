@@ -186,7 +186,8 @@ Crop is an isolated modal interaction for one selected Raster.
 ## Out Of Scope
 
 - Background Eraser.
-- Rect Select, Lasso, Magic Wand, and selection delete.
+- Lasso, Magic Wand, and selection delete. Rectangular and Elliptical
+  Marquee selection ship as [Pixel Selection](pixel-selection.md).
 - Masks.
 - Rasterize prompts for existing vector, text, group, or artboard content.
 - Imported brush presets, custom tip images, and Photoshop-style brush packs.
