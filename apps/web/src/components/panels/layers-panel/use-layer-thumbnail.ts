@@ -14,8 +14,8 @@ const IDLE_TIMEOUT_MS = 400;
 // since a child edit leaves the container record untouched.
 const cache = new WeakMap<object, Map<string, LayerThumbnail | null>>();
 
-// A layer thumbnail (SVG data URL or pixel canvas), redrawn when idle after the layer's
-// record, fonts, mask pixels, or raster pixels change.
+// A layer thumbnail (SVG data URL or pixel canvas), redrawn when idle after
+// the layer's record, fonts, mask pixels, or raster pixels change.
 export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
   const editor = useEditor();
   const { fontRevision, source } = useEditorValue((nextEditor, state) => {
@@ -29,6 +29,11 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
           : node,
     };
   });
+  // Pixel edits leave the record alone, and a row scrolled out of view hears
+  // none of them, so a cached pixel thumbnail only fills the slot until a
+  // fresh draw.
+  const drawsPixels =
+    part === "mask" || (part === "content" && source?.type === "image");
   const cacheKey = `${part}:${fontRevision}`;
   const [src, setSrc] = useState<LayerThumbnail | null>(
     () => (source && cache.get(source)?.get(cacheKey)) ?? null
@@ -41,14 +46,25 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
     }
 
     let handle: number | null = null;
+    let latest = 0;
     const render = () => {
       handle = null;
-      const next = renderLayerThumbnail(editor, nodeId, part);
-      const entries = cache.get(source) ?? new Map();
+      latest += 1;
+      const request = latest;
 
-      entries.set(cacheKey, next);
-      cache.set(source, entries);
-      setSrc(next);
+      Promise.resolve(renderLayerThumbnail(editor, nodeId, part)).then(
+        (next) => {
+          if (request !== latest) {
+            return;
+          }
+
+          const entries = cache.get(source) ?? new Map();
+
+          entries.set(cacheKey, next);
+          cache.set(source, entries);
+          setSrc(next);
+        }
+      );
     };
     const schedule = () => {
       if (handle === null) {
@@ -59,23 +75,25 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
 
     if (cached?.has(cacheKey)) {
       setSrc(cached.get(cacheKey) ?? null);
-    } else {
+    }
+
+    if (drawsPixels || !cached?.has(cacheKey)) {
       schedule();
     }
 
-    const unsubscribe = subscribePixels(editor, nodeId, part, () => {
-      cache.get(source)?.delete(cacheKey);
-      schedule();
-    });
+    const unsubscribe = drawsPixels
+      ? subscribePixels(editor, nodeId, part, schedule)
+      : null;
 
     return () => {
+      latest += 1;
       unsubscribe?.();
 
       if (handle !== null) {
         cancelIdle(handle);
       }
     };
-  }, [cacheKey, editor, nodeId, part, source]);
+  }, [cacheKey, drawsPixels, editor, nodeId, part, source]);
 
   return src;
 };
@@ -95,11 +113,12 @@ const cancelIdle = (handle: number) => {
   }
 };
 
-// Pixel edits that never touch the record: mask strokes and raster strokes.
+// Pixel changes that never touch the record: mask strokes, raster strokes,
+// and an image's resident surface arriving or being swapped by undo.
 const subscribePixels = (
   editor,
   nodeId: string,
-  part,
+  part: LayerThumbnailPart,
   onChange: () => void
 ) => {
   if (part === "mask") {
@@ -110,9 +129,20 @@ const subscribePixels = (
     });
   }
 
-  if (part === "content" && editor.getNode(nodeId)?.type === "image") {
-    return editor.rasterSurface?.subscribePresentation?.(nodeId, onChange);
-  }
+  const raster = editor.rasterSurface;
+  let presentation = raster?.getPresentation?.(nodeId) ?? null;
+  const unsubscribeSurfaces = raster?.subscribe?.(() => {
+    const next = raster.getPresentation?.(nodeId) ?? null;
 
-  return null;
+    if (next !== presentation) {
+      presentation = next;
+      onChange();
+    }
+  });
+  const unsubscribeStrokes = raster?.subscribePresentation?.(nodeId, onChange);
+
+  return () => {
+    unsubscribeSurfaces?.();
+    unsubscribeStrokes?.();
+  };
 };

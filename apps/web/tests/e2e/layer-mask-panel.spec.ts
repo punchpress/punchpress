@@ -86,6 +86,19 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
   });
   expect((await readNode(page, "top"))?.clipped).toBe(false);
 
+  const maskBox = await maskThumbnail.boundingBox();
+
+  if (!maskBox) {
+    throw new Error("Expected the mask thumbnail bounds");
+  }
+
+  await maskThumbnail.click({
+    modifiers: ["Alt"],
+    position: { x: maskBox.width / 2, y: maskBox.height - 1 },
+  });
+  await expect(maskThumbnail).not.toHaveAttribute("data-mask-viewed");
+  expect((await readNode(page, "top"))?.clipped).toBe(false);
+
   const density = page
     .locator("[data-mask-fields]")
     .getByRole("slider", { name: "Mask density" });
@@ -97,4 +110,15 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
   await expect
     .poll(async () => (await readNode(page, "top"))?.mask?.density)
     .toBeCloseTo(0.4);
+
+  await page.evaluate(() =>
+    window.__PUNCHPRESS_EDITOR__?.addVectorMask("reveal", "top")
+  );
+  await row(page, "top").locator('[data-layer-thumbnail="content"]').click();
+  await expect(maskThumbnail).toHaveAttribute("aria-pressed", "false");
+  await page
+    .locator("[data-mask-fields]")
+    .getByRole("button", { exact: true, name: "Layer mask" })
+    .click();
+  await expect(maskThumbnail).toHaveAttribute("aria-pressed", "true");
 });

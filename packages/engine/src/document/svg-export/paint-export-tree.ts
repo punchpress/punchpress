@@ -56,10 +56,11 @@ const compositeLayer = (
 
 // Photoshop clipping: the clipped stack composites source-atop onto the
 // base's masked content (not its shadows), so the group's alpha is exactly
-// the base's: out = A·αb + B·(1 - αA). The base paints inside the atop
-// filter through feImage; its shadows paint underneath on their own. Base
-// opacity applies to the whole group. Chromium places an feImage element
-// reference at its subregion origin, so the referenced copy is shifted back.
+// the base's: out = A·αb + B·(1 - αA). The base content is written once, in
+// defs: the atop filter reads it through feImage, and its shadows paint
+// underneath from a <use> of it. Base opacity applies to the whole group.
+// Chromium places an feImage element reference at its subregion origin, so
+// the referenced copy is shifted back.
 const paintClipGroup = (
   base,
   clipped: readonly any[],
@@ -83,6 +84,7 @@ const paintClipGroup = (
   }
 
   const baseId = context.makeId(JSON.stringify(["clip-base", base.id]));
+  const contentId = context.makeId(JSON.stringify(["clip-content", base.id]));
   const atopId = context.makeId(JSON.stringify(["clip-atop", base.id]));
   const x = Math.floor(ink.minX - context.offsetX) - 1;
   const y = Math.floor(ink.minY - context.offsetY) - 1;
@@ -92,7 +94,12 @@ const paintClipGroup = (
     x: format(x),
     y: format(y),
   };
-  const shadows = layer.effects ? paintShadows(base, context) : [];
+  const shadows = layer.effects
+    ? compositeLayer({ ...layer, content: [reference(contentId)] }, context, {
+        opacity: 1,
+        shadowsOnly: true,
+      })
+    : [];
   const atop: SvgElement = {
     attributes: {
       "color-interpolation-filters": "sRGB",
@@ -120,12 +127,12 @@ const paintClipGroup = (
     group(
       "shift",
       { transform: `translate(${format(-x)} ${format(-y)})` },
-      frame(layer, layer.content)
+      frame(layer, [group(contentId, { id: contentId }, layer.content)])
     ),
   ]);
   const elements = [
-    ...shadows,
     defs(`${atopId}-defs`, [baseCopy, atop]),
+    ...shadows,
     group(`${atopId}-stack`, { filter: `url(#${atopId})` }, stack),
   ];
 
@@ -134,26 +141,17 @@ const paintClipGroup = (
     : elements;
 };
 
-// The base's shadows alone, from a second copy of its content with its own
-// def ids.
-const paintShadows = (base, context: ExportContext) => {
-  const copyContext = {
-    ...context,
-    makeId: (key: string) =>
-      context.makeId(JSON.stringify(["clip-shadow", base.id, key])),
-  };
-  const copy = getExportLayer(base, copyContext);
-
-  return copy
-    ? compositeLayer(copy, copyContext, { opacity: 1, shadowsOnly: true })
-    : [];
-};
-
 const frame = (layer: ExportLayer, children: SvgElement[]) => {
   return layer.frame
     ? [group(`${layer.key}-frame`, { transform: layer.frame }, children)]
     : children;
 };
+
+const reference = (id: string): SvgElement => ({
+  attributes: { href: `#${id}` },
+  key: `${id}-use`,
+  tag: "use",
+});
 
 const defs = (key: string, children: SvgElement[]): SvgElement => ({
   attributes: {},

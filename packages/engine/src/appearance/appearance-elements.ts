@@ -39,7 +39,8 @@ export interface SvgElement {
     | "path"
     | "rect"
     | "stop"
-    | "svg";
+    | "svg"
+    | "use";
 }
 
 type MakeId = (key: string) => string;

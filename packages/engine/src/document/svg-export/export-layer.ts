@@ -86,9 +86,20 @@ export const getExportLayer = (
 };
 
 // Containers paint their children in export space. A group's shadows read
-// its children's stage ink; artboards only add opacity.
+// its children's stage ink; artboards clip to their frame and add opacity.
 const getContainerLayer = (node, context: ExportContext): ExportLayer => {
   const children = context.paintChildren(node.id, context);
+
+  if (node.type === "artboard") {
+    return {
+      content: clipToArtboard(node, children, context),
+      effects: null,
+      frame: null,
+      key: node.id,
+      opacity: node.opacity ?? 1,
+    };
+  }
+
   const ink = unionBounds(
     context.inkSource
       .getChildNodeIds(node.id)
@@ -96,7 +107,7 @@ const getContainerLayer = (node, context: ExportContext): ExportLayer => {
       .filter(Boolean) as Bounds[]
   );
 
-  if (node.type === "artboard" || !ink) {
+  if (!ink) {
     return {
       content: children,
       effects: null,
@@ -152,6 +163,50 @@ const maskContent = (
     makeId: context.makeId,
     ownerKey: node.id,
   });
+};
+
+const clipToArtboard = (
+  node,
+  children: SvgElement[],
+  context: ExportContext
+): SvgElement[] => {
+  if (children.length === 0) {
+    return children;
+  }
+
+  const id = context.makeId(JSON.stringify(["artboard-clip", node.id]));
+  const rect: SvgElement = {
+    attributes: {
+      x: format(getNodeX(node) - context.offsetX),
+      y: format(getNodeY(node) - context.offsetY),
+      width: format(node.width),
+      height: format(node.height),
+    },
+    key: "rect",
+    tag: "rect",
+  };
+
+  return [
+    {
+      attributes: {},
+      children: [
+        {
+          attributes: { id, clipPathUnits: "userSpaceOnUse" },
+          children: [rect],
+          key: id,
+          tag: "clipPath",
+        },
+      ],
+      key: `${id}-defs`,
+      tag: "defs",
+    },
+    {
+      attributes: { "clip-path": `url(#${id})` },
+      children,
+      key: `${id}-content`,
+      tag: "g",
+    },
+  ];
 };
 
 // The payload placed at its base rect, clipped to the visible bounds.

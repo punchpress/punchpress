@@ -45,7 +45,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
               editor.editMask(values[0], nodeId);
             }
           }}
-          value={[kind]}
+          value={fields.editPart === kind ? [kind] : []}
         >
           <ToggleGroupItem size="field" value="mask">
             Layer mask
@@ -78,6 +78,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
           onScrubStart={history.onScrubStart}
           onValueChange={(value) => setSettings({ feather: value })}
           size="field"
+          step={0.1}
           value={fields.feather}
         />
       </FieldRow>
@@ -140,6 +141,7 @@ const getMaskFieldValues = (editor, nodeId: string) => {
   return {
     canApply: kind === "mask" && node.type === "image",
     density: mask.density as number,
+    editPart: state.editPart,
     enabled: mask.enabled as boolean,
     feather: mask.feather as number,
     hasMask: Boolean(state.mask),

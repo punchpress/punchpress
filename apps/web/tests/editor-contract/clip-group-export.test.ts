@@ -18,6 +18,46 @@ const image = (id: string, extra = {}) => ({
   ...extra,
 });
 
+const shadow = {
+  blur: 0,
+  color: "#000000",
+  enabled: true,
+  id: "shadow",
+  kind: "drop-shadow",
+  opacity: 1,
+  x: 4,
+  y: 4,
+};
+
+// Four clip groups nested in each other, each base a shadowed group holding
+// the next level, with one image at the bottom.
+const nestedClipGroups = () => {
+  const nodes: unknown[] = [];
+  let parentId = "root";
+
+  for (let level = 1; level <= 4; level += 1) {
+    const groupId = `group-${level}`;
+
+    nodes.push(
+      {
+        effects: [shadow],
+        id: groupId,
+        name: groupId,
+        opacity: 1,
+        parentId,
+        transform: IDENTITY,
+        type: "group",
+        visible: true,
+      },
+      image(`texture-${level}`, { clipped: true, parentId })
+    );
+    parentId = groupId;
+  }
+
+  nodes.push(image("leaf", { parentId }));
+  return nodes;
+};
+
 const exportBody = async (nodes: unknown[]) => {
   const editor = new Editor();
   editor.getState().loadNodes(nodes as never);
@@ -67,5 +107,13 @@ describe("clip group export", () => {
     ]);
 
     expect(body).not.toContain("base64,texture");
+  });
+
+  test("nested shadowed clip bases paint their content once", async () => {
+    const body = await exportBody(nestedClipGroups());
+
+    expect(body.split("base64,leaf")).toHaveLength(2);
+    expect(body.split(ATOP)).toHaveLength(5);
+    expect(body.length).toBeLessThan(8000);
   });
 });

@@ -11,7 +11,11 @@ export const toggleClippingAtRowBoundary = (
   nodeId: string,
   event: React.MouseEvent<HTMLElement>
 ) => {
-  if (!event.altKey) {
+  // Alt-click on a thumbnail views its mask instead.
+  if (
+    !event.altKey ||
+    (event.target as Element).closest("[data-layer-thumbnail]")
+  ) {
     return false;
   }
 
