@@ -4,9 +4,9 @@ import type {
   RasterRect,
 } from "../raster/contracts";
 import { expandFrameRasterToBounds } from "../tools/raster-stroke-runtime";
-import { combinePatches } from "./plane-raster-layer";
-import { preparePlaneLayer } from "./plane-layer";
 import { isPixelTargetCurrent, resolvePixelTarget } from "./pixel-target";
+import { preparePlaneLayer } from "./plane-layer";
+import { combinePatches } from "./plane-raster-layer";
 
 /** Photoshop's Edit > Fill "Contents" choices. */
 export type FillContents =

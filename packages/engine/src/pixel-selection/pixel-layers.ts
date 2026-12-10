@@ -3,27 +3,27 @@ import {
   PUNCH_CLIPBOARD_MIME_TYPE,
   PUNCH_DOCUMENT_VERSION,
 } from "@punchpress/punch-schema";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getNextLayerName } from "../nodes/empty/model";
+import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { createId } from "../nodes/text/model";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
+import {
+  isPixelTargetCurrent,
+  type PixelTarget,
+  resolvePixelTarget,
+} from "./pixel-target";
 import {
   planeToWorldPoint,
   resolveSelectionPlane,
   type SelectionPlane,
 } from "./plane";
+import { preparePlaneLayer } from "./plane-layer";
 import {
   combinePatches,
   createPlaneImageNode,
   getPlaneInsertion,
   insertLayerAbove,
 } from "./plane-raster-layer";
-import { preparePlaneLayer } from "./plane-layer";
-import {
-  isPixelTargetCurrent,
-  type PixelTarget,
-  resolvePixelTarget,
-} from "./pixel-target";
 
 /** A clipboard payload whose one image node came from a Pixel Selection. */
 export type PixelClipboardContent = {
@@ -93,7 +93,9 @@ export const pastePixels = (editor, content: PixelClipboardContent) => {
   const id = createId();
   const node = { ...source, assetId: createRasterAssetId(id), id };
   const placed =
-    plane.id === content.pixelPlaneId ? node : centerOnPlane(editor, node, plane);
+    plane.id === content.pixelPlaneId
+      ? node
+      : centerOnPlane(editor, node, plane);
 
   editor.run(() => {
     insertLayerAbove(editor, placed, getPlaneInsertion(editor, plane));
@@ -107,9 +109,7 @@ type ExtractedSelection = {
   target: PixelTarget;
 };
 
-const extractSelection = async (
-  editor
-): Promise<ExtractedSelection | null> => {
+const extractSelection = async (editor): Promise<ExtractedSelection | null> => {
   const target = resolvePixelTarget(editor);
   const layer = target
     ? await preparePlaneLayer(editor, target.plane, target.node.id)

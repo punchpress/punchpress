@@ -1,7 +1,7 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
-import { getCroppedImageNode } from "../raster/crop";
 import type { RasterRect } from "../raster/contracts";
+import { getCroppedImageNode } from "../raster/crop";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";
 
 /**
@@ -68,8 +68,9 @@ const snapshotResidentPixels = (editor, node) => {
   });
 
   if (snapshot) {
-    editor
-      .getState()
-      .updateNodeById(node.id, (current) => ({ ...current, src: snapshot.src }));
+    editor.getState().updateNodeById(node.id, (current) => ({
+      ...current,
+      src: snapshot.src,
+    }));
   }
 };

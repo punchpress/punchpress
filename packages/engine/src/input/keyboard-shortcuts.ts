@@ -1,10 +1,10 @@
+import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "../primitives/dom";
 import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
 import { handlePixelSelectionShortcutKeyDown } from "./pixel-selection-shortcuts";
-import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 
 export const handleEditingShortcutKeyDown = (editor, event, key) => {
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {

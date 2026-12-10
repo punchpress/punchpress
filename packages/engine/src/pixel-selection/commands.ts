@@ -99,14 +99,9 @@ export const canRunPixelSelectionCommand = (
   id: PixelSelectionCommandId
 ) => COMMANDS[id]?.canRun(editor) ?? false;
 
+/** The command's own result (a Promise for async ones); false when it cannot run. */
 export const runPixelSelectionCommand = (
   editor,
   id: PixelSelectionCommandId
-) => {
-  if (!canRunPixelSelectionCommand(editor, id)) {
-    return false;
-  }
-
-  COMMANDS[id].run(editor);
-  return true;
-};
+): unknown =>
+  canRunPixelSelectionCommand(editor, id) ? COMMANDS[id].run(editor) : false;

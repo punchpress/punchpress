@@ -4,8 +4,8 @@ import { createDefaultImageNode } from "../nodes/image/model";
 import { getChildIdsByParent } from "../nodes/node-tree";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
 import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
-import { planeToWorldPoint, type SelectionPlane } from "./plane";
 import { isOnPlane } from "./pixel-target";
+import { planeToWorldPoint, type SelectionPlane } from "./plane";
 
 /**
  * A new image node holding `src`, sized to `rect` in plane px and placed so
@@ -88,9 +88,9 @@ export const insertLayerAbove = (
 
   state.insertNodes([{ ...node, parentId }]);
 
-  const siblings = (getChildIdsByParent(editor.nodes).get(parentId) ?? []).filter(
-    (id) => id !== node.id
-  );
+  const siblings = (
+    getChildIdsByParent(editor.nodes).get(parentId) ?? []
+  ).filter((id) => id !== node.id);
   const anchorIndex = anchorId ? siblings.indexOf(anchorId) : -1;
 
   siblings.splice(

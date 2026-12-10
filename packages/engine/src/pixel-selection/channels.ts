@@ -7,8 +7,8 @@ import {
   type SelectionMode,
   trimMask,
 } from "./mask";
-import { blobToDataUrl } from "./plane-raster-layer";
 import type { SelectionPlane } from "./plane";
+import { blobToDataUrl } from "./plane-raster-layer";
 
 /** A saved selection (Photoshop alpha channel), persisted on its plane node. */
 export type SelectionChannel = {
@@ -101,18 +101,14 @@ export const deleteSelectionChannel = (editor, channelId: string) => {
 
   editor.run(() => {
     editor.getState().updateNodeById(plane.id, (node) => {
-      const next = {
+      const remaining = (node.selectionChannels ?? []).filter(
+        (entry) => entry.id !== channelId
+      );
+
+      return {
         ...node,
-        selectionChannels: (node.selectionChannels ?? []).filter(
-          (entry) => entry.id !== channelId
-        ),
+        selectionChannels: remaining.length > 0 ? remaining : undefined,
       };
-
-      if (next.selectionChannels.length === 0) {
-        delete next.selectionChannels;
-      }
-
-      return next;
     });
   });
   return true;

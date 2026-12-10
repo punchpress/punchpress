@@ -1,37 +1,4 @@
 import {
-  contoursToSvgPath,
-  traceMaskContours,
-} from "../pixel-selection/contour";
-import { featherMask } from "../pixel-selection/feather";
-import {
-  combineMasks,
-  createFullMask,
-  invertMask,
-  type SelectionMask,
-  translateMask,
-} from "../pixel-selection/mask";
-import {
-  EMPTY_PIXEL_SELECTION_STATE,
-  type PixelSelection,
-  type PixelSelectionCommitOptions,
-  type PixelSelectionOverlay,
-  type PixelSelectionPreview,
-  type PixelSelectionShapeOptions,
-  type PixelSelectionState,
-} from "../pixel-selection/pixel-selection-state";
-import {
-  getPlaneToWorldMatrix,
-  resolveSelectionPlane,
-  resolveSelectionPlaneAtPoint,
-  type SelectionPlane,
-} from "../pixel-selection/plane";
-import {
-  rasterizeEllipse,
-  rasterizePolygon,
-  rasterizeRect,
-} from "../pixel-selection/rasterize";
-import type { RasterPoint, RasterRect } from "../raster/contracts";
-import {
   deleteSelectionChannel,
   getNextChannelName,
   getSelectionChannels,
@@ -45,7 +12,12 @@ import {
   type PixelSelectionDialogId,
   runPixelSelectionCommand,
 } from "../pixel-selection/commands";
+import {
+  contoursToSvgPath,
+  traceMaskContours,
+} from "../pixel-selection/contour";
 import { cropToSelection } from "../pixel-selection/crop-to-selection";
+import { featherMask } from "../pixel-selection/feather";
 import {
   type ApplyEditOptions,
   applyEdit,
@@ -54,17 +26,45 @@ import {
   requestEdit,
 } from "../pixel-selection/generative-edit";
 import {
-  clearSelectedPixels,
-  type FillOptions,
-  fillSelection,
-} from "../pixel-selection/pixel-operations";
+  combineMasks,
+  createFullMask,
+  invertMask,
+  type SelectionMask,
+  translateMask,
+} from "../pixel-selection/mask";
 import {
   copyPixels,
   createLayerFromSelection,
   cutPixels,
 } from "../pixel-selection/pixel-layers";
+import {
+  clearSelectedPixels,
+  type FillOptions,
+  fillSelection,
+} from "../pixel-selection/pixel-operations";
+import {
+  EMPTY_PIXEL_SELECTION_STATE,
+  type PixelSelection,
+  type PixelSelectionCommitOptions,
+  type PixelSelectionOverlay,
+  type PixelSelectionPreview,
+  type PixelSelectionShapeOptions,
+  type PixelSelectionState,
+} from "../pixel-selection/pixel-selection-state";
 import { resolvePixelTarget } from "../pixel-selection/pixel-target";
+import {
+  getPlaneToWorldMatrix,
+  resolveSelectionPlane,
+  resolveSelectionPlaneAtPoint,
+  type SelectionPlane,
+} from "../pixel-selection/plane";
+import {
+  rasterizeEllipse,
+  rasterizePolygon,
+  rasterizeRect,
+} from "../pixel-selection/rasterize";
 import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
+import type { RasterPoint, RasterRect } from "../raster/contracts";
 
 /**
  * `editor.pixelSelection`: owns the session-scoped Pixel Selection, its

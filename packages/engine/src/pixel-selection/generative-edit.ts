@@ -1,13 +1,13 @@
 import type { RasterPlanePixels, RasterRect } from "../raster/contracts";
 import type { SelectionMask } from "./mask";
+import { isOnPlane } from "./pixel-target";
+import { preparePlaneLayer } from "./plane-layer";
 import {
   blobToDataUrl,
   createPlaneImageNode,
   getPlaneInsertion,
   insertLayerAbove,
 } from "./plane-raster-layer";
-import { preparePlaneLayer } from "./plane-layer";
-import { isOnPlane } from "./pixel-target";
 
 export type ExportedSelectionMask = {
   planeHeight: number;
@@ -153,7 +153,10 @@ export const requestEdit = async (
       signal,
     });
   } catch (error) {
-    if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+    if (
+      signal?.aborted ||
+      (error instanceof Error && error.name === "AbortError")
+    ) {
       return "cancelled";
     }
 
