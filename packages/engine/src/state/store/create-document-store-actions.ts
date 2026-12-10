@@ -1,6 +1,7 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 
 type AddNodeOptions = { activatePointer?: boolean; patch?: any; selectionNodeId?: string };
+import { INITIAL_COMMENT_UI } from "../../comments/comment-ui-state";
 import {
   createDefaultArtboardNode,
   getNextArtboardName,
@@ -376,6 +377,11 @@ export const createDocumentStoreActions = (set, resolveDefaultFont) => {
 
       set((state) => ({
         activeTool: "pointer",
+        comments: {
+          ...INITIAL_COMMENT_UI,
+          revision: state.comments.revision,
+          showResolved: state.comments.showResolved,
+        },
         editingNodeId: null,
         editingOriginalText: "",
         editingText: "",

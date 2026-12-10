@@ -25,10 +25,14 @@ when the file was saved.
 | `com.punchpress.page` | record | `page` records |
 | `com.punchpress.node` | record | `node` records |
 | `com.punchpress.asset` | record | `asset` records |
-| `com.punchpress.comment-thread` | record | `comment-thread` records |
+| `com.punchpress.comment-thread` | store | `comment-thread` records |
 | `com.punchpress.comment` | record | `comment` records |
 
-All sequences are empty at v1. A migration id is `<sequenceId>/<n>`.
+A migration id is `<sequenceId>/<n>`. Shipped migrations:
+
+- `com.punchpress.comment-thread/1` numbers threads in `createdAt` order
+  (deleted threads included) and sets `work: null`. Store scope, since
+  numbering reads every thread.
 
 ## Rules
 

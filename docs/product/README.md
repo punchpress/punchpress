@@ -52,6 +52,7 @@ edge cases, and intentional omissions without becoming source tours.
 | Vector path authoring and point insertion | [Pen tool](pen-tool.md) |
 | Text placement and inline text editing | [Text tool](text-tool.md) |
 | Polygon, ellipse, and star creation | [Shape tool](shape-tool.md) |
+| Comment pins, threads, and agent fix status | [Comments](comments.md) |
 
 ## Text
 

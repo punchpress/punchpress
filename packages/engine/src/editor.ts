@@ -346,6 +346,7 @@ import {
 import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { openImage as openEditorImage } from "./document/open-image";
+import { CommentTool } from "./tools/comment-tool";
 import { HandTool } from "./tools/hand-tool";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
@@ -402,6 +403,7 @@ import {
 import {
   clickInsideSelection as clickEditorInsideSelection,
   findBoundsNodeIdAtPoint,
+  findPaintedNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection/selection-press";
 import {
@@ -422,10 +424,25 @@ import {
 } from "./viewport/continuous-zoom";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
 
+import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
+import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
+import * as commentMutations from "./comments/comment-mutations";
+import { getCommentPins } from "./comments/comment-pins";
+import { registerCommentUiSync } from "./comments/comment-ui-state";
+import {
+  type CommentAuthor,
+  type CommentThreadStatus,
+  getLiveCommentThreads,
+  getThreadComments,
+  getThreadStatus,
+} from "./comments/comment-store";
+
 // Intentional facade: keep the public editor API and durable subsystem wiring
 // here, and move behavior-heavy implementation into capability modules.
 export interface Editor {
   accent: any;
+  commentAnchors: { reset(): void };
+  commentAuthor: CommentAuthor;
   availableFonts: any;
   bundledFonts: LocalFontOption[];
   defaultFont: any;
@@ -489,17 +506,20 @@ export class Editor {
   constructor({
     accent = UI_ACCENT,
     assets = null,
+    commentAuthor = { id: "local", name: "You" },
     fontFaces = [],
     initialZoom = 1,
     rasterSurface = null,
   }: {
     accent?: string;
     assets?: PunchAssetStore | null;
+    commentAuthor?: CommentAuthor;
     fontFaces?: readonly PunchFontFace[];
     initialZoom?: number;
     rasterSurface?: any;
   } = {}) {
     this.accent = accent;
+    this.commentAuthor = commentAuthor;
     this.availableFonts = [];
     this.bundledFonts = [];
     this.defaultFont = createLocalFontDescriptor(DEFAULT_LOCAL_FONT);
@@ -571,7 +591,10 @@ export class Editor {
       ["pen", new PenTool(this)],
       ["shape", new ShapeTool(this)],
       ["text", new TextTool(this)],
+      ["comment", new CommentTool(this)],
     ]);
+    this.commentAnchors = registerCommentAnchorLifecycle(this);
+    registerCommentUiSync(this);
     this.editingHistoryMark = null;
     this.lastPasteCount = 0;
     this.lastPasteKey = null;
@@ -1863,6 +1886,16 @@ export class Editor {
     return findBoundsNodeIdAtPoint(this, point);
   }
 
+  // The layer a press hits, as the pointer tool sees it before resolving
+  // groups: topmost painted artwork, else the topmost layer whose bounds
+  // hold the point.
+  getNodeIdAtPoint(point) {
+    return (
+      findPaintedNodeIdAtPoint(this, point) ||
+      findBoundsNodeIdAtPoint(this, point)
+    );
+  }
+
   toggleSelection(nodeId) {
     if (this.rasterCropSession) {
       this.commitCrop();
@@ -2730,6 +2763,82 @@ export class Editor {
     return measurePerf(PERF_SPANS.historyUndoApply, () =>
       this.replayHistory("undo")
     );
+  }
+
+  // Comments. Writes stay out of undo; the author is the editor's person
+  // unless an agent surface passes its own id.
+  getCommentThreads(status?: CommentThreadStatus) {
+    const threads = getLiveCommentThreads(this);
+    return status
+      ? threads.filter((thread) => getThreadStatus(thread) === status)
+      : threads;
+  }
+
+  getThreadComments(threadId: string) {
+    return getThreadComments(this, threadId);
+  }
+
+  getCommentPins() {
+    return getCommentPins(this);
+  }
+
+  // A reply when `target` names a thread, else a new thread at the anchor.
+  postComment(
+    target: CommentAnchor | { threadId: string },
+    body: string,
+    authorId = this.commentAuthor.id
+  ) {
+    return "threadId" in target
+      ? commentMutations.replyToThread(this, target.threadId, { authorId, body })
+      : commentMutations.postThread(this, target, { authorId, body });
+  }
+
+  editComment(commentId: string, body: string) {
+    commentMutations.editComment(this, commentId, body);
+  }
+
+  deleteComment(commentId: string) {
+    commentMutations.deleteComment(this, commentId);
+  }
+
+  deleteThread(threadId: string) {
+    commentMutations.deleteThread(this, threadId);
+  }
+
+  resolveThread(threadId: string) {
+    commentMutations.resolveThread(this, threadId, this.commentAuthor.id);
+  }
+
+  reopenThread(threadId: string) {
+    commentMutations.reopenThread(this, threadId);
+  }
+
+  setThreadWork(
+    threadId: string,
+    status: CommentWork["status"] | null,
+    by = this.commentAuthor.id
+  ) {
+    commentMutations.setThreadWork(this, threadId, status, by);
+  }
+
+  moveThread(threadId: string, anchor: CommentAnchor) {
+    commentMutations.moveThread(this, threadId, anchor);
+  }
+
+  openThread(threadId: string | null) {
+    this.getState().setCommentUi({ openThreadId: threadId, pending: null });
+  }
+
+  startComment(anchor: CommentAnchor) {
+    this.getState().setCommentUi({ openThreadId: null, pending: { anchor } });
+  }
+
+  closeComments() {
+    this.getState().setCommentUi({ openThreadId: null, pending: null });
+  }
+
+  setShowResolvedComments(showResolved: boolean) {
+    this.getState().setCommentUi({ showResolved });
   }
 
   resetHistory() {

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { CommentsOverlay } from "../comments/comments-overlay";
 import { CanvasSelectionForeground } from "./selection/selection-foreground";
 import { CanvasSelectionMarquee } from "./selection/selection-marquee";
 import { CanvasTextPathGuides } from "./text/path-guides";
@@ -34,18 +35,20 @@ export const CanvasHostOverlays = () => {
     };
   }, [editor]);
 
-  if (isRasterCropping) {
-    return null;
-  }
-
+  // Comments stay mounted through a raster crop, hidden, so drafts survive.
   return (
     <>
-      <CanvasSelectionMarquee />
-      <CanvasSelectionToolbar />
-      <CanvasTextPathGuides viewportRevision={viewportRevision} />
-      <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
-      <CanvasVectorEditor viewportRevision={viewportRevision} />
-      <CanvasSelectionForeground viewportRevision={viewportRevision} />
+      {isRasterCropping ? null : (
+        <>
+          <CanvasSelectionMarquee />
+          <CanvasSelectionToolbar />
+          <CanvasTextPathGuides viewportRevision={viewportRevision} />
+          <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
+          <CanvasVectorEditor viewportRevision={viewportRevision} />
+          <CanvasSelectionForeground viewportRevision={viewportRevision} />
+        </>
+      )}
+      <CommentsOverlay />
     </>
   );
 };
