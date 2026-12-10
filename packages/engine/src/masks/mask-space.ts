@@ -23,8 +23,13 @@ export const getContentMatrix = (editor, node): Matrix => {
     return IDENTITY_MATRIX;
   }
 
-  return getNodeLocalMatrix(node, editor.getNodeGeometry(node.id)?.bbox);
+  return getNodeLocalMatrix(node, getContentGeometry(editor, node.id)?.bbox);
 };
+
+// A node's drawn geometry: its own, or for a vector that draws child paths,
+// the vector's render geometry over them.
+export const getContentGeometry = (editor, nodeId: string) =>
+  editor.getNodeGeometry(nodeId) ?? editor.getNodeRenderGeometry(nodeId);
 
 // A mask's own space into document space: its layer's content space while
 // linked, the placement captured at unlink otherwise.
@@ -100,7 +105,7 @@ export const getContentRegion = (editor, node): RasterRect | null => {
       : null;
   }
 
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = getContentGeometry(editor, node.id)?.bbox;
 
   return bbox
     ? {

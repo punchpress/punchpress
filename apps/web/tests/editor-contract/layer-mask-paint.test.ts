@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+import {
+  createDefaultShapeNode,
+  createSolidAppearance,
+  Editor,
+} from "@punchpress/engine";
 import { getSnapshotNodes, parsePunchFile } from "@punchpress/punch-schema";
 import {
   decodePngDataUrl,
@@ -67,7 +71,7 @@ const paint = async (
 const stroke = async (editor: Editor, points: { x: number; y: number }[]) => {
   const [first, ...rest] = points;
   const session = editor.currentTool.onNodePointerDown({
-    node: editor.getNode("photo"),
+    node: editor.getNode(editor.activeLayerId),
     point: first,
   });
 
@@ -365,6 +369,69 @@ describe("copies keep unsaved mask strokes", () => {
     const [pastedId] = target.selectedNodeIds;
     expect(maskValueOf(target, pastedId, 50, 50)).toBe(255);
     expect(maskValueOf(target, pastedId, 10, 10)).toBe(0);
+  });
+});
+
+test("a vector drawing child paths takes mask strokes and has thumbnails", async () => {
+  const corner = (x: number, y: number) => ({
+    handleIn: { x: 0, y: 0 },
+    handleOut: { x: 0, y: 0 },
+    point: { x, y },
+    pointType: "corner",
+  });
+  const triangle = (id: string, x: number) => ({
+    appearance: createSolidAppearance({
+      fill: "#ffffff",
+      stroke: "#000000",
+      strokeWidth: 3,
+    }),
+    closed: true,
+    fillRule: "nonzero",
+    id,
+    parentId: "badge",
+    segments: [corner(0, 0), corner(120, 0), corner(120, 80)],
+    transform: { ...IDENTITY, x, y: 180 },
+    type: "path",
+    visible: true,
+  });
+  const editor = new Editor();
+  editor.getState().loadNodes([
+    {
+      id: "badge",
+      name: "Badge",
+      parentId: "root",
+      transform: IDENTITY,
+      type: "vector",
+      visible: true,
+    },
+    triangle("left", 180),
+    triangle("right", 380),
+  ] as never);
+  editor.select("badge");
+  editor.addMask("hide");
+  editor.setActiveTool("brush");
+  editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
+
+  await stroke(editor, [{ x: 200, y: 185 }]);
+
+  expect(editor.getMaskPixels("badge")?.bounds).toEqual({
+    height: 212,
+    width: 452,
+    x: 114,
+    y: 114,
+  });
+  expect(maskValueOf(editor, "badge", 200, 185)).toBe(255);
+  expect(editor.getLayerThumbnail("badge", "mask")?.frame).toEqual({
+    height: 83,
+    width: 323,
+    x: 178.5,
+    y: 178.5,
+  });
+  expect(editor.getLayerThumbnail("badge", "content")?.frame).toEqual({
+    height: 84,
+    width: 324,
+    x: 178,
+    y: 178,
   });
 });
 
