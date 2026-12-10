@@ -10,3 +10,5 @@ export const RENDERER_READY_CHANNEL = "document:renderer-ready";
 export const DESKTOP_UPDATE_STATUS_CHANNEL = "updater:status-changed";
 export const DESKTOP_UPDATE_GET_STATUS_CHANNEL = "updater:get-status";
 export const DESKTOP_UPDATE_RESTART_CHANNEL = "updater:restart-and-install";
+export const AGENT_TOOL_CALL_CHANNEL = "agent:tool-call";
+export const AGENT_TOOL_RESULT_CHANNEL = "agent:tool-result";

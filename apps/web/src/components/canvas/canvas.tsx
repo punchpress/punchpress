@@ -18,6 +18,7 @@ import {
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { useTheme } from "../../theme/theme-provider";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
+import { CanvasAgentPresence } from "./canvas-agent-presence";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
@@ -380,6 +381,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
               <CanvasNodes />
               <CanvasPixelGrid />
               <CanvasStageOverlays />
+              <CanvasAgentPresence />
               <CanvasTextEditor />
             </Profiler>
           </div>

@@ -94,8 +94,12 @@ export const agentOpSchema = z.discriminatedUnion("op", [
     .object({
       op: z.literal("update"),
       id,
+      ...placement,
       font: fontRef.optional(),
       fill: color.optional(),
+      fontSize: z.number().positive().optional(),
+      width: z.number().positive().optional(),
+      height: z.number().positive().optional(),
     })
     .catchall(z.unknown())
     .describe(

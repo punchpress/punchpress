@@ -7,6 +7,7 @@ import {
   createDefaultNode,
   createDefaultShapeNode,
   createSolidAppearance,
+  getScaledImageNodeUpdate,
 } from "@punchpress/engine";
 import {
   AssetRecordType,
@@ -90,19 +91,25 @@ export const opHandlers: {
     }
 
     const { mimeType: _mimeType, src: _src, ...node } = base;
+    // Display size is document px; pixels keep their own resolution.
+    // One side given keeps the image's aspect.
+    const width = op.width ?? (op.height ? (op.height * size.w) / size.h : size.w);
+    const height = op.height ?? (width * size.h) / size.w;
     const record = {
       ...node,
       assetId,
-      height: op.height ?? size.h,
       id: newId(copy, op.id, base.id),
       index: copy.indexAt(parentId, op.index),
       meta: {},
       parentId,
+      baseHeight: height,
+      baseWidth: width,
+      height,
       pixelHeight: size.h,
       pixelWidth: size.w,
       transform: { ...base.transform, x: origin.x + (op.x ?? 0), y: origin.y + (op.y ?? 0) },
       typeName: "node",
-      width: op.width ?? size.w,
+      width,
     } as NodeRecord;
     copy.put(record);
     return [record.id];
@@ -121,8 +128,8 @@ export const opHandlers: {
       if ((TRANSFORM_KEYS as readonly string[]).includes(key)) {
         next.transform[key] = key === "x" ? origin.x + value : key === "y" ? origin.y + value : value;
       } else if (node.type === "image" && (key === "width" || key === "height")) {
-        // Image pixels stay; size is a non-destructive scale.
-        next.transform[key === "width" ? "scaleX" : "scaleY"] = value / node[key];
+        // The engine's image resize: display box scales, pixels stay.
+        Object.assign(next, getScaledImageNodeUpdate(next, key === "width" ? value / next.width : 1, key === "height" ? value / next.height : 1));
       } else {
         next[key] = value;
       }
