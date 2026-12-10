@@ -189,8 +189,4 @@ export type RasterPlanePixelAccess = {
     plane: RasterPixelSize;
     rect: RasterRect;
   }) => RasterPlanePixels | null;
-  /** Encodes RGBA pixels (as `readPlanePixels` returns them) to a PNG. */
-  encodePlanePng?: (pixels: RasterPlanePixels) => Promise<Blob>;
-  /** Decodes an image (a mask PNG) to RGBA pixels at its own size. */
-  decodePlanePng?: (image: Blob) => Promise<RasterPlanePixels>;
 };

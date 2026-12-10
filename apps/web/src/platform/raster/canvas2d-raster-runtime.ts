@@ -5,7 +5,7 @@ import {
 } from "@punchpress/engine";
 import { createCanvas2dBrushTipCache } from "./brush-tip-cache";
 import { createCanvas2dPlanePixels } from "./canvas2d-plane-pixels";
-import { createCanvas2dPlanePng } from "./canvas2d-plane-png";
+import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   browserCanvas2dCapabilities,
   type Canvas2dRasterCapabilities,
@@ -104,7 +104,7 @@ export const createCanvas2dRasterRuntime = (
       getRecord: (targetId) => records.get(targetId),
       notifyPresentation,
     }),
-    ...createCanvas2dPlanePng(capabilities),
+    ...createCanvas2dPngCodec(capabilities),
     cancelResample: (targetId) => {
       resampleVersions.set(targetId, (resampleVersions.get(targetId) ?? 0) + 1);
     },

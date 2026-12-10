@@ -63,21 +63,22 @@ const findSubject = async (
   signal?: AbortSignal
 ): Promise<SelectionMask | null> => {
   const host = editor.pixelSelectionHost?.selectSubject;
-  const { decodePlanePng, encodePlanePng } = editor.rasterSurface ?? {};
+  const { decodePng, encodePng } = editor.rasterSurface ?? {};
 
-  if (!(host && decodePlanePng && encodePlanePng)) {
+  if (!(host && decodePng && encodePng)) {
     return findSubjectOnPlainGround(pixels);
   }
 
-  const image = await encodePlanePng(pixels);
+  const image = await encodePng(pixels);
   const result = await host({
     height: pixels.height,
     image,
     signal,
     width: pixels.width,
   });
+  const subject = await decodePng(result);
 
-  return toCoverageMask(await decodePlanePng(result), pixels);
+  return subject ? toCoverageMask(subject, pixels) : null;
 };
 
 const findSubjectOnPlainGround = (pixels: RasterPlanePixels) => {

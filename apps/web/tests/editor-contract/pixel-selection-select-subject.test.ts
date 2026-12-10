@@ -50,8 +50,8 @@ const createScene = (pixelSelectionHost: PixelSelectionHost | null = null) => {
   const editor = new Editor({
     pixelSelectionHost,
     rasterSurface: {
-      decodePlanePng: () => Promise.resolve(createHalfSizeMask()),
-      encodePlanePng: () => Promise.resolve(new Blob(["composite"])),
+      decodePng: () => Promise.resolve(createHalfSizeMask()),
+      encodePng: () => Promise.resolve(new Blob(["composite"])),
       readPlanePixels: () => createPlaneImage(),
       resolveSurface: () => ({ beginStroke: () => null }),
     },

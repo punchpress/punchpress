@@ -6,7 +6,6 @@ import {
   type RasterSurfaceResolver,
 } from "@punchpress/engine";
 import { getPixelRegion } from "./canvas2d-pixel-rect";
-import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
@@ -29,12 +28,7 @@ interface ResidentRecord {
 type PlanePixelAccess = Required<
   Pick<
     RasterSurfaceResolver,
-    | "applyPlaneMask"
-    | "decodePng"
-    | "encodeMaskPng"
-    | "encodePng"
-    | "extractPlanePixels"
-    | "readPlanePixels"
+    "applyPlaneMask" | "extractPlanePixels" | "readPlanePixels"
   >
 >;
 
@@ -149,7 +143,6 @@ export const createCanvas2dPlanePixels = ({
       notifyPresentation(targetId);
       return { redo: () => apply(after), undo: () => apply(before) };
     },
-    ...createCanvas2dPngCodec(capabilities),
     extractPlanePixels: async ({ mask, planeToSurface, targetId }) => {
       const pixels = readPlanePixels({
         layers: [{ opacity: 1, planeToSurface, targetId }],
