@@ -104,6 +104,34 @@ test("pressing a portaled menu marked as an editor's chrome keeps it focused", a
   });
 });
 
+test("a drag starting on the host page selects nothing in either editor", async ({
+  page,
+}) => {
+  await mountEditors(page);
+  await page.locator(editorCanvas("a")).click({ position: { x: 40, y: 40 } });
+  await page.keyboard.press("r");
+  await dragOnCanvas(page, "a");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.__EMBED__.a?.setSelectedNodes([]));
+  const box = await page.locator(editorCanvas("a")).boundingBox();
+
+  if (!box) {
+    throw new Error("editor a has no layout box");
+  }
+
+  await page.mouse.move(box.x - 12, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 320, box.y + 320, { steps: 8 });
+  await page.mouse.up();
+
+  expect(
+    await page.evaluate(() => ({
+      a: window.__EMBED__.a?.selectedNodeIds,
+      b: window.__EMBED__.b?.selectedNodeIds,
+    }))
+  ).toEqual({ a: [], b: [] });
+});
+
 test("mounting editors leaves host styles alone and themes each container", async ({
   page,
 }) => {

@@ -368,7 +368,7 @@ export const CanvasSelectionMarquee = () => {
         }}
         onDragStart={(event) => {
           if (
-            startsInOtherUi(event.inputEvent.target, container) ||
+            startsOutsideEditor(event.inputEvent, container) ||
             spacePressed ||
             editingNodeId ||
             pathEditingNodeId ||
@@ -483,11 +483,21 @@ const useCanvasHostElement = (editor) => {
   return hostElement;
 };
 
-// A marquee may start on this editor or on the page around it (the window
-// edge), never inside another editor or the host's own UI.
-const startsInOtherUi = (target: EventTarget | null, container: Element) => {
-  return (
-    target instanceof Node &&
-    !(container.contains(target) || target.contains(container))
+// A marquee starts only from inside this editor's container, never from the
+// host page around it or from another editor. Presses past the window edge
+// (synthetic input; the Studio marquee e2e specs start there) have no page
+// target and stay allowed.
+const startsOutsideEditor = (event: PointerEvent, container: Element) => {
+  const view = container.ownerDocument.defaultView;
+  const isPastWindowEdge =
+    !!view &&
+    (event.clientX < 0 ||
+      event.clientY < 0 ||
+      event.clientX >= view.innerWidth ||
+      event.clientY >= view.innerHeight);
+
+  return !(
+    (event.target instanceof Node && container.contains(event.target)) ||
+    isPastWindowEdge
   );
 };
