@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { scopeCssToContainer } from "../../apps/web/build/scope-css-to-container";
 import { dropWoffFallbacks } from "./build/drop-woff-fallbacks";
+import { splitInlineSourceMapLiterals } from "./build/split-inline-source-map-literals";
 
 const webSrc = path.resolve(import.meta.dirname, "../../apps/web/src");
 
@@ -31,7 +32,7 @@ export default defineConfig({
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), splitInlineSourceMapLiterals()],
   resolve: {
     alias: {
       "@": webSrc,
