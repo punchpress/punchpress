@@ -259,6 +259,53 @@ describe("punchpress render", () => {
     expect(image.data[center + 3]).toBeGreaterThan(0);
   });
 
+  test("a layer mask stored at a host URL still hides its half of the layer", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "punchpress-render-"));
+    const maskPath = join(directory, "mask.png");
+    await writeFile(
+      maskPath,
+      encodeRgbaPng({
+        data: new Uint8Array(100 * 100 * 4),
+        height: 100,
+        width: 100,
+      })
+    );
+    const opaque = {
+      data: new Uint8Array(200 * 100 * 4).fill(255),
+      height: 100,
+      width: 200,
+    };
+    const layer = {
+      ...createDefaultImageNode({
+        height: 100,
+        src: `data:image/png;base64,${encodeRgbaPng(opaque).toString("base64")}`,
+        width: 200,
+      }),
+      mask: {
+        assetId: "asset:mask",
+        bounds: { height: 100, width: 100, x: 0, y: 0 },
+        density: 1,
+        enabled: true,
+        feather: 0,
+        linked: true,
+        outside: 255,
+        placement: null,
+        src: pathToFileURL(maskPath).href,
+      },
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+    };
+
+    const result = await renderer.render({
+      document: createPunchFileFromNodes([layer] as any),
+      format: "png",
+      target: { node: layer.id },
+    });
+    const image = decodeRgbaPng(result.bytes);
+    const alphaAt = (x: number) => image.data[(50 * image.width + x) * 4 + 3];
+
+    expect([alphaAt(50), alphaAt(150)]).toEqual([0, 255]);
+  });
+
   test("a scale past the canvas limits fails with the largest scale that fits", async () => {
     const render = renderer.render({
       document: fixture.bytes,
