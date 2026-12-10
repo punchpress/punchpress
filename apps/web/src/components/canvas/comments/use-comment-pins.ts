@@ -1,5 +1,4 @@
 import { type CommentPin, getCommentAnchorPoint } from "@punchpress/engine";
-import { useSyncExternalStore } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -11,11 +10,10 @@ export interface HostPin extends CommentPin {
   top: number;
 }
 
-// Pins in host (screen) coordinates. They move with comment records, the
-// layers they sit on, live drags and the camera.
+// Pins in host (screen) coordinates. They move with comment records (the
+// comment UI revision), the layers they sit on, live drags and the camera.
 export const useCommentPins = (): HostPin[] => {
   const editor = useEditor();
-  useCommentRecords();
   useEditorValue(selectPinInputs);
   useEditorViewportValue(getCameraKey);
   useEditorSelectionDragPreviewValue(getDragRevision);
@@ -26,14 +24,8 @@ export const useCommentPins = (): HostPin[] => {
   });
 };
 
-export const useCommentRecords = () => {
-  const editor = useEditor();
-
-  return useSyncExternalStore(
-    (listener) => editor.store.listen(listener),
-    () => editor.store.getRecords()
-  );
-};
+// Re-renders when any comment record changes, and only then.
+export const useCommentRevision = () => useEditorValue(selectCommentRevision);
 
 export const useAnchorHostPoint = (anchor) => {
   const editor = useEditor();
@@ -58,6 +50,8 @@ const selectPinInputs = (_, state) => [
   state.comments,
   state.fontRevision,
 ];
+
+const selectCommentRevision = (_, state) => state.comments.revision;
 
 const getCameraKey = (editor) => {
   const viewer = editor.viewerRef;

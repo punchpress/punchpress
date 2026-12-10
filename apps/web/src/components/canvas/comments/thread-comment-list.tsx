@@ -1,12 +1,12 @@
 import { getCommentAuthorName, isAgentAuthorId } from "@punchpress/engine";
 import { useEditor } from "../../../editor-react/use-editor";
-import { useCommentRecords } from "./use-comment-pins";
+import { useCommentRevision } from "./use-comment-pins";
 
 // A thread's comments, oldest first, each with its author and an Agent badge
 // for agent replies.
 export const ThreadCommentList = ({ threadId }: { threadId: string }) => {
   const editor = useEditor();
-  useCommentRecords();
+  useCommentRevision();
   const comments = editor.getThreadComments(threadId);
 
   return (
