@@ -69,7 +69,10 @@ export class HistoryManager {
     const state = this.captureState();
     const cached = this.dirtyCheck;
 
-    if (cached?.state === state && cached.savedSnapshot === this.savedSnapshot) {
+    if (
+      cached?.state === state &&
+      cached.savedSnapshot === this.savedSnapshot
+    ) {
       return cached.isDirty;
     }
 
@@ -138,15 +141,21 @@ export class HistoryManager {
       return false;
     }
 
+    // A session-only step (Pixel Selection) is undoable but leaves the
+    // document state id alone, so it never makes the document dirty.
+    const isSessionStep = Boolean(effect?.session && !stateChange);
+    const afterStateId = isSessionStep ? this.currentStateId : this.nextStateId;
     const change = {
-      afterStateId: this.nextStateId,
+      afterStateId,
       beforeStateId: this.currentStateId,
       effect,
       stateChange,
     };
 
-    this.currentStateId = this.nextStateId;
-    this.nextStateId += 1;
+    this.currentStateId = afterStateId;
+    if (!isSessionStep) {
+      this.nextStateId += 1;
+    }
     this.currentRevision += 1;
     this.undoStack.push(change);
     this.trimStack(this.undoStack);
