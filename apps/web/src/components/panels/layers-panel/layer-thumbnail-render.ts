@@ -1,4 +1,6 @@
 import type { Editor } from "@punchpress/engine";
+import { renderImageThumbnail } from "./image-thumbnail";
+import { createCanvas, fitThumbnail } from "./thumbnail-canvas";
 
 export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
 
@@ -6,27 +8,22 @@ export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
 // `toDataURL` on every raster or mask stroke commit.
 export type LayerThumbnail = string | HTMLCanvasElement;
 
-// Device pixels on the thumbnail's long side: the 18px slot at 2x.
-const THUMBNAIL_PX = 36;
-
 // One layer thumbnail (an SVG data URL or a pixel canvas), or null when there
-// is nothing to draw. Images draw from their resident raster so painted pixels
-// show before save.
+// is nothing to draw. Images draw their crop window from pixels, never by
+// embedding the source in SVG.
 export const renderLayerThumbnail = (
   editor: Editor,
   nodeId: string,
   part: LayerThumbnailPart
-): LayerThumbnail | null => {
+): LayerThumbnail | null | Promise<LayerThumbnail | null> => {
   if (part === "mask") {
     return renderMaskThumbnail(editor, nodeId);
   }
 
-  if (part === "content" && editor.getNode(nodeId)?.type === "image") {
-    const canvas = editor.rasterSurface?.getPresentation?.(nodeId)?.canvas;
+  const node = editor.getNode(nodeId);
 
-    if (canvas) {
-      return renderRasterThumbnail(canvas);
-    }
+  if (part === "content" && node?.type === "image") {
+    return renderImageThumbnail(editor, node);
   }
 
   const svg = editor.getLayerThumbnail(nodeId, part)?.svg;
@@ -34,14 +31,6 @@ export const renderLayerThumbnail = (
   return svg
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     : null;
-};
-
-const renderRasterThumbnail = (source: HTMLCanvasElement) => {
-  const size = fitThumbnail(source.width, source.height);
-  const canvas = createCanvas(size);
-
-  canvas.getContext("2d")?.drawImage(source, 0, 0, size.width, size.height);
-  return canvas;
 };
 
 // Grayscale, sampled straight from the mask plane at thumbnail size so a
@@ -106,21 +95,4 @@ const samplePlane = (
   }
 
   return plane.data[row * plane.bounds.width + column] ?? outside;
-};
-
-const fitThumbnail = (width: number, height: number) => {
-  const scale = THUMBNAIL_PX / Math.max(width, height, 1);
-
-  return {
-    height: Math.max(1, Math.round(height * scale)),
-    width: Math.max(1, Math.round(width * scale)),
-  };
-};
-
-const createCanvas = ({ height, width }: { height: number; width: number }) => {
-  const canvas = document.createElement("canvas");
-
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
 };
