@@ -1,10 +1,14 @@
 import type { Editor } from "@punchpress/engine";
-import { ImagesIcon } from "lucide-react";
-import { PIXEL_SELECTION_COMMANDS } from "./pixel-selection-commands";
+import { ImagesIcon, SquareDashedIcon } from "lucide-react";
+import {
+  canRunSelectCommand,
+  runSelectCommand,
+  SELECT_COMMANDS,
+} from "../pixel-selection/select-commands";
 
 export interface CommandItemModel {
   icon?: typeof ImagesIcon;
-  keywords: string[];
+  keywords: readonly string[];
   label: string;
   onSelect: () => void;
   shortcut?: string;
@@ -42,16 +46,18 @@ export const getCommandGroups = (
         : [],
       value: "Actions",
     },
-    ...["Select", "Edit"].map((group) => ({
-      items: PIXEL_SELECTION_COMMANDS.filter(
+    ...["Select", "Edit", "Image"].map((group) => ({
+      items: SELECT_COMMANDS.filter(
         (command) =>
-          command.group === group && editor.pixelSelection.canRun(command.id)
+          ("group" in command ? command.group : "Select") === group &&
+          canRunSelectCommand(editor, command.id)
       ).map((command) => ({
+        icon: "icon" in command ? command.icon : SquareDashedIcon,
         keywords: command.keywords,
         label: command.label,
         onSelect: () => {
           closeMenu();
-          editor.pixelSelection.run(command.id);
+          runSelectCommand(editor, command.id);
         },
         shortcut: command.shortcut,
         value: command.id,

@@ -33,6 +33,7 @@ import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { useCanvasDrop } from "./use-canvas-drop";
+import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
   syncHostPenCursorMode,
   useCanvasPenHover,
@@ -169,6 +170,10 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
+  if (event.target.closest("[data-pixel-selection-transform-controls]")) {
+    return true;
+  }
+
   // Selection tools select pixels wherever the press lands, over layers,
   // Frames, and transform handles alike.
   if (isPixelSelectionTool(activeTool)) {
@@ -196,6 +201,31 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
   }
 
   return Boolean(!isRasterTool && event.target.closest(".canvas-moveable"));
+};
+
+// While Transform Selection is open, every canvas press drives its box.
+const isSelectionTransformPress = (editor, event) =>
+  Boolean(editor.pixelSelection.transform.session) &&
+  event.target instanceof Element &&
+  Boolean(event.target.closest(".canvas-surface")) &&
+  !event.target.closest("[data-pixel-selection-transform-controls]");
+
+const startSelectionTransformPress = (editor, event) => {
+  const getCanvasPoint = (clientX, clientY) => {
+    const point = getCanvasClientPoint(editor, clientX, clientY);
+
+    return { x: round(point.x, 2), y: round(point.y, 2) };
+  };
+
+  startCanvasToolPlacementSession({
+    editor,
+    event,
+    getCanvasPoint,
+    session: editor.dispatchCanvasPointerDown({
+      event,
+      point: getCanvasPoint(event.clientX, event.clientY),
+    }),
+  });
 };
 
 const commitCropFromOutsidePress = (editor, event) => {
@@ -233,6 +263,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
     useCanvasViewer(hostElement);
   useCanvasZoomRaster(hostElement);
+  const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({
     activeTool,
     hostRef,
@@ -268,6 +299,11 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         event.target instanceof Element &&
         event.target.closest(".canvas-vector-paper")
       ) {
+        return;
+      }
+
+      if (isSelectionTransformPress(editor, event)) {
+        startSelectionTransformPress(editor, event);
         return;
       }
 
@@ -355,7 +391,10 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
         onPointerLeave={penHover.handlePointerLeave}
-        onPointerMoveCapture={penHover.handlePointerMove}
+        onPointerMoveCapture={(event) => {
+          penHover.handlePointerMove(event);
+          trackLasso(event);
+        }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
         style={getCanvasCursorStyle()}

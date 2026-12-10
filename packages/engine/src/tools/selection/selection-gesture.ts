@@ -10,7 +10,12 @@ import type { RasterPoint } from "../../raster/contracts";
 import type { StateNode } from "../state-node";
 
 /** Tools that make Pixel Selections. Later selection tools add their id. */
-export const PIXEL_SELECTION_TOOL_IDS = new Set(["marquee"]);
+export const PIXEL_SELECTION_TOOL_IDS = new Set([
+  "marquee",
+  "lasso",
+  "magicWand",
+  "quickSelection",
+]);
 
 export const isPixelSelectionTool = (toolId: string) =>
   PIXEL_SELECTION_TOOL_IDS.has(toolId);

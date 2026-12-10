@@ -2,6 +2,7 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import {
   CANVAS_TOOLS,
+  LASSO_OPTIONS,
   MARQUEE_OPTIONS,
   SHAPE_OPTIONS,
 } from "../../canvas/canvas-tools";
@@ -17,6 +18,9 @@ export const useToolItems = () => {
   const nextShapeKind = useEditorValue((_, state) => state.nextShapeKind);
   const marqueeShape = useEditorValue(
     (_, state) => state.selectionToolSettings.marqueeShape
+  );
+  const lassoKind = useEditorValue(
+    (_, state) => state.selectionToolSettings.lassoKind
   );
 
   const tools = (...keys: ToolKey[]): RailToolItem[] => {
@@ -58,5 +62,17 @@ export const useToolItems = () => {
     shortcut: option.shortcut,
   }));
 
-  return { marquees, shapes, tools };
+  const lassos: RailToolItem[] = LASSO_OPTIONS.map((option) => ({
+    activate: () => {
+      editor.setSelectionToolSettings({ lassoKind: option.key });
+      editor.setActiveTool("lasso");
+    },
+    icon: option.icon,
+    isActive: activeTool === "lasso" && lassoKind === option.key,
+    key: `lasso-${option.key}`,
+    label: option.label,
+    shortcut: option.shortcut,
+  }));
+
+  return { lassos, marquees, shapes, tools };
 };

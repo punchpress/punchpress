@@ -15,23 +15,23 @@ export type DesktopVectorStrokeLineCap = "butt" | "round" | "square";
 export type DesktopVectorStrokeLineJoin = "bevel" | "miter" | "round";
 
 export type DesktopPixelSelectionCommand =
-  | "border"
-  | "color-range"
-  | "contract"
-  | "crop"
-  | "deselect"
-  | "expand"
-  | "feather"
-  | "fill"
-  | "inverse"
-  | "load-selection"
-  | "quick-mask"
-  | "reselect"
-  | "save-selection"
-  | "select-all"
-  | "select-subject"
-  | "smooth"
-  | "transform-selection";
+  | "edit.fill"
+  | "image.crop"
+  | "select.all"
+  | "select.color-range"
+  | "select.deselect"
+  | "select.inverse"
+  | "select.load"
+  | "select.modify.border"
+  | "select.modify.contract"
+  | "select.modify.expand"
+  | "select.modify.feather"
+  | "select.modify.smooth"
+  | "select.quick-mask"
+  | "select.reselect"
+  | "select.save"
+  | "select.subject"
+  | "select.transform";
 
 export interface DesktopMenuChoiceState<Value extends string> {
   enabled: boolean;

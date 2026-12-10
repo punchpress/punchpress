@@ -1,4 +1,8 @@
-import { type Editor, PIXEL_SELECTION_COMMAND_IDS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
+import {
+  canRunSelectCommand,
+  SELECT_COMMANDS,
+} from "../../components/pixel-selection/select-commands";
 import { getDesktopCompoundOperationState } from "./desktop-native-menu-compound";
 import type {
   DesktopAppMenuState,
@@ -29,13 +33,13 @@ const getChoiceState = <Value extends string>(
   };
 };
 
-// Fails to compile when the engine adds a command the menu mirror lacks.
-const PIXEL_SELECTION_COMMANDS: readonly DesktopPixelSelectionCommand[] =
-  PIXEL_SELECTION_COMMAND_IDS;
+// Fails to compile when the registry gains a command the menu mirror lacks.
+const SELECT_COMMAND_IDS: readonly DesktopPixelSelectionCommand[] =
+  SELECT_COMMANDS.map((command) => command.id);
 
 export const getPixelSelectionCommandState = (editor: Editor) =>
   Object.fromEntries(
-    PIXEL_SELECTION_COMMANDS.map((id) => [id, editor.pixelSelection.canRun(id)])
+    SELECT_COMMAND_IDS.map((id) => [id, canRunSelectCommand(editor, id)])
   ) as Record<DesktopPixelSelectionCommand, boolean>;
 
 export const getDesktopAppMenuState = (

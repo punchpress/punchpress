@@ -3,6 +3,7 @@ import type {
   RasterOperation,
   RasterPoint,
   RasterStrokeContext,
+  RasterStrokeSelection,
   RasterStrokeSettings,
   RasterSurface,
   RasterTarget,
@@ -13,6 +14,7 @@ import { getRasterStrokeReach } from "./settings";
 type CreateRasterStrokeInput = {
   operation: RasterOperation;
   point: RasterPoint;
+  selection?: RasterStrokeSelection;
   settings: RasterStrokeSettings;
   surface: RasterSurface;
   target: RasterTarget;
@@ -58,11 +60,12 @@ export const clipRasterSegmentToTarget = ({
 export const createRasterStroke = ({
   operation,
   point,
+  selection,
   settings,
   surface,
   target,
 }: CreateRasterStrokeInput): RasterStroke => {
-  const context = freezeContext({ operation, settings, target });
+  const context = freezeContext({ operation, selection, settings, target });
   const generator = createBoundedDabGenerator(context);
   const surfaceSession = surface.beginStroke(context);
   let state: "active" | "cancelled" | "committed" = "active";
@@ -101,11 +104,13 @@ export const createRasterStroke = ({
 
 const freezeContext = ({
   operation,
+  selection,
   settings,
   target,
 }: RasterStrokeContext): RasterStrokeContext =>
   Object.freeze({
     operation,
+    ...(selection ? { selection: Object.freeze({ ...selection }) } : {}),
     settings: Object.freeze({
       ...settings,
       tip: Object.freeze({ ...settings.tip }),

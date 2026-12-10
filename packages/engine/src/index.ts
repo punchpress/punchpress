@@ -236,6 +236,7 @@ export type {
   RasterPoint,
   RasterRect,
   RasterStrokeContext,
+  RasterStrokeSelection,
   RasterStrokeSettings,
   RasterSurface,
   RasterSurfaceResolver,
@@ -244,6 +245,10 @@ export type {
 } from "./raster/contracts";
 export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
+export {
+  MODIFY_LIMITS,
+  type ModifyCommand,
+} from "./pixel-selection/modify";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
 export type { SelectionChannel } from "./pixel-selection/channels";
 export {
@@ -261,6 +266,10 @@ export type {
   FillOptions,
 } from "./pixel-selection/pixel-operations";
 export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
+export type { SelectionMode } from "./pixel-selection/mask";
+export type { LassoKind } from "./tools/selection/selection-tool-settings";
+export { COLOR_RANGE_FUZZINESS } from "./pixel-selection/color-range";
+export type { ColorRangeState } from "./pixel-selection/color-range-session";
 export {
   getCroppedImageNode,
   MAX_RASTER_CROP_AREA,

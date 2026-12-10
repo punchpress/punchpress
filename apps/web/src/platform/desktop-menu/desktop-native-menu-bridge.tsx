@@ -6,6 +6,7 @@ import {
 } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
+import { runSelectCommand } from "../../components/pixel-selection/select-commands";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getDesktopCompoundVectorSelection } from "./desktop-native-menu-compound";
@@ -43,7 +44,7 @@ const handlePixelSelectionCommand = (editor, command: DesktopEditorCommand) => {
     return false;
   }
 
-  editor.pixelSelection.run(command.command);
+  runSelectCommand(editor, command.command);
   return true;
 };
 

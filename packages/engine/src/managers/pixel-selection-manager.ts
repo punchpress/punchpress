@@ -1,3 +1,4 @@
+import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   deleteSelectionChannel,
   getNextChannelName,
@@ -26,6 +27,11 @@ import {
   requestEdit,
 } from "../pixel-selection/generative-edit";
 import {
+  type ContractOptions,
+  type ModifyCommand,
+  modifyMask,
+} from "../pixel-selection/modify";
+import {
   combineMasks,
   createFullMask,
   invertMask,
@@ -53,6 +59,7 @@ import {
 } from "../pixel-selection/pixel-selection-state";
 import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 import {
+  getPlaneToSurfaceMatrix,
   getPlaneToWorldMatrix,
   resolveSelectionPlane,
   resolveSelectionPlaneAtPoint,
@@ -64,7 +71,11 @@ import {
   rasterizeRect,
 } from "../pixel-selection/rasterize";
 import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
+import * as sampling from "../pixel-selection/sampling-commands";
+import { selectSubject } from "../pixel-selection/select-subject";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
+import { PixelSelectionTransform } from "./pixel-selection-transform";
 
 /**
  * `editor.pixelSelection`: owns the session-scoped Pixel Selection, its
@@ -72,6 +83,8 @@ import type { RasterPoint, RasterRect } from "../raster/contracts";
  * lives in `pixel-selection/*`; this stays a thin facade.
  */
 export class PixelSelectionManager {
+  /** Select > Color Range while its dialog is open. */
+  readonly colorRange: ColorRangeSession;
   private readonly contourPaths = new WeakMap<PixelSelection, string>();
   private readonly editor;
   /** The command dialog the app should show, opened by a shortcut or menu. */
@@ -79,9 +92,14 @@ export class PixelSelectionManager {
   private preview: PixelSelectionPreview | null = null;
   private revision = 0;
   private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
+  readonly quickMask: PixelSelectionQuickMask;
+  readonly transform: PixelSelectionTransform;
 
   constructor(editor) {
     this.editor = editor;
+    this.colorRange = new ColorRangeSession(editor);
+    this.quickMask = new PixelSelectionQuickMask(editor);
+    this.transform = new PixelSelectionTransform(editor);
     editor.store.subscribe((next, previous) => {
       if (next.nodes !== previous.nodes) {
         this.dropOrphans();
@@ -95,6 +113,35 @@ export class PixelSelectionManager {
 
   get previous() {
     return this.state.previous;
+  }
+
+  get isQuickMask() {
+    return this.state.quickMask;
+  }
+
+  /** Q: Quick Mask shows the selection as an editable red-tinted mask. */
+  toggleQuickMask() {
+    const quickMask = !this.state.quickMask;
+
+    this.transform.commit();
+    return this.commit(
+      { ...this.state, quickMask },
+      quickMask ? "quick mask" : "exit quick mask"
+    );
+  }
+
+  /**
+   * The mask Brush and Eraser strokes on `nodeId` composite through, in
+   * that Raster's surface units. Null paints everywhere.
+   */
+  getStrokeSelection(nodeId: string) {
+    const mask = this.state.quickMask ? null : this.getMask();
+    const plane = mask ? this.getPlane() : null;
+    const planeToSurface = plane
+      ? getPlaneToSurfaceMatrix(this.editor, plane, nodeId)
+      : null;
+
+    return mask && planeToSurface ? { mask, planeToSurface } : null;
   }
 
   /** True when a selection shows on the active layer's plane. */
@@ -151,10 +198,13 @@ export class PixelSelectionManager {
   getOverlay(): PixelSelectionOverlay | null {
     const planeId = this.preview?.planeId ?? this.getPlane()?.id;
     const plane = planeId ? resolveSelectionPlane(this.editor, planeId) : null;
-    const planeToWorld = plane
+    const planeMatrix = plane
       ? getPlaneToWorldMatrix(this.editor, plane)
       : null;
-    const antsPath = this.getContourPath();
+    const planeToWorld = planeMatrix
+      ? this.transform.applyTo(planeMatrix)
+      : null;
+    const antsPath = this.state.quickMask ? null : this.getContourPath();
     const previewPath =
       this.preview?.kind === "outline" ? this.preview.path : null;
 
@@ -400,10 +450,67 @@ export class PixelSelectionManager {
     return { redo: () => this.apply(after), undo: () => this.apply(before) };
   }
 
+  /** Magic Wand at a plane point; unset options use the tool settings. */
+  magicWand(point: RasterPoint, options?: sampling.MagicWandOptions) {
+    return sampling.magicWand(this.editor, point, options);
+  }
+
+  /** One Quick Selection stroke along plane points. */
+  quickSelect(
+    points: readonly RasterPoint[],
+    options?: sampling.QuickSelectOptions
+  ) {
+    return sampling.quickSelect(this.editor, points, options);
+  }
+
+  selectColorRange(options: sampling.ColorRangeCommandOptions) {
+    return sampling.selectColorRange(this.editor, options);
+  }
+
+  selectSubject(options?: { planeId?: string; signal?: AbortSignal }) {
+    return selectSubject(this.editor, options);
+  }
+
+  feather(radius: number) {
+    return this.modify("feather", radius);
+  }
+
+  expand(radius: number) {
+    return this.modify("expand", radius);
+  }
+
+  contract(radius: number, options?: ContractOptions) {
+    return this.modify("contract", radius, options);
+  }
+
+  smooth(radius: number) {
+    return this.modify("smooth", radius);
+  }
+
+  border(width: number) {
+    return this.modify("border", width);
+  }
+
+  /** Select > Modify: one undo step named after the command. */
+  modify(command: ModifyCommand, amount: number, options?: ContractOptions) {
+    const mask = this.getMask();
+    const planeId = this.state.current?.planeId;
+
+    return mask && planeId
+      ? this.set(modifyMask(mask, command, amount, options), {
+          historyName: command,
+          planeId,
+        })
+      : false;
+  }
+
   /** Clears selection state without history: document load, new, reset. */
   reset() {
+    this.colorRange.close();
     this.state = EMPTY_PIXEL_SELECTION_STATE;
     this.preview = null;
+    this.transform.cancel();
+    this.quickMask.reset();
     this.editor.notifyInteractionPreviewChanged();
   }
 
@@ -449,6 +556,7 @@ export class PixelSelectionManager {
 
   private apply(state: PixelSelectionState) {
     this.state = state;
+    this.transform.sync();
     this.editor.notifyInteractionPreviewChanged();
   }
 

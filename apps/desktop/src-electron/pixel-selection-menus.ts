@@ -14,31 +14,31 @@ type PixelSelectionMenuEntry = [
 ];
 
 const SELECT_MENU: (PixelSelectionMenuEntry | "separator")[] = [
-  ["select-all", "All", "CmdOrCtrl+A"],
-  ["deselect", "Deselect", "CmdOrCtrl+D"],
-  ["reselect", "Reselect", "CmdOrCtrl+Shift+D"],
-  ["inverse", "Inverse", "CmdOrCtrl+Shift+I"],
+  ["select.all", "All", "CmdOrCtrl+A"],
+  ["select.deselect", "Deselect", "CmdOrCtrl+D"],
+  ["select.reselect", "Reselect", "CmdOrCtrl+Shift+D"],
+  ["select.inverse", "Inverse", "CmdOrCtrl+Shift+I"],
   "separator",
-  ["color-range", "Color Range..."],
-  ["select-subject", "Select Subject"],
+  ["select.color-range", "Color Range..."],
+  ["select.subject", "Select Subject"],
   "separator",
 ];
 
 const MODIFY_MENU: PixelSelectionMenuEntry[] = [
-  ["feather", "Feather...", "Shift+F6"],
-  ["expand", "Expand..."],
-  ["contract", "Contract..."],
-  ["smooth", "Smooth..."],
-  ["border", "Border..."],
+  ["select.modify.feather", "Feather...", "Shift+F6"],
+  ["select.modify.expand", "Expand..."],
+  ["select.modify.contract", "Contract..."],
+  ["select.modify.smooth", "Smooth..."],
+  ["select.modify.border", "Border..."],
 ];
 
 const SELECT_MENU_TAIL: (PixelSelectionMenuEntry | "separator")[] = [
-  ["transform-selection", "Transform Selection"],
+  ["select.transform", "Transform Selection"],
   "separator",
-  ["quick-mask", "Edit in Quick Mask Mode", "Q"],
+  ["select.quick-mask", "Edit in Quick Mask Mode", "Q"],
   "separator",
-  ["save-selection", "Save Selection..."],
-  ["load-selection", "Load Selection..."],
+  ["select.save", "Save Selection..."],
+  ["select.load", "Load Selection..."],
 ];
 
 export const buildSelectSubmenu = (
@@ -68,7 +68,11 @@ export const buildImageSubmenu = (
   appMenuState: DesktopAppMenuState | null,
   sendEditorCommand: SendEditorCommand
 ): MenuItemConstructorOptions[] => [
-  buildPixelSelectionItem(["crop", "Crop"], appMenuState, sendEditorCommand),
+  buildPixelSelectionItem(
+    ["image.crop", "Crop"],
+    appMenuState,
+    sendEditorCommand
+  ),
 ];
 
 export const buildFillMenuItem = (
@@ -76,7 +80,7 @@ export const buildFillMenuItem = (
   sendEditorCommand: SendEditorCommand
 ) =>
   buildPixelSelectionItem(
-    ["fill", "Fill...", "Shift+F5"],
+    ["edit.fill", "Fill...", "Shift+F5"],
     appMenuState,
     sendEditorCommand
   );

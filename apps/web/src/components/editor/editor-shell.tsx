@@ -3,6 +3,7 @@ import { NewFileDialog } from "@/workspace/new-file-dialog";
 import { useEditor } from "../../editor-react/use-editor";
 import { useTheme } from "../../theme/theme-provider";
 import { getCanvasCursorStyle } from "../canvas/canvas-cursor-assets";
+import { ColorRangeDialog } from "../color-range/color-range-dialog";
 import { CommandMenu } from "../command-menu/command-menu";
 import { Designer, DesignerContent } from "../designer/designer";
 import { StudioLayout } from "../layouts/studio/studio-layout";
@@ -10,6 +11,7 @@ import { useDocumentCommands } from "../panels/document-commands/use-document-co
 import { MissingFontsExportDialog } from "../panels/missing-fonts-export-dialog";
 import { UnsavedDocumentDialog } from "../panels/unsaved-document-dialog";
 import { PerformanceHud } from "../performance/performance-hud";
+import { ModifySelectionDialog } from "../pixel-selection/modify-selection-dialog";
 import { PixelSelectionDialogHost } from "../pixel-selection/pixel-selection-dialog-host";
 
 const SHELL_CHROME_VARS = {
@@ -98,6 +100,8 @@ export const EditorShell = () => {
 
         <PerformanceHud />
         <CommandMenu />
+        <ColorRangeDialog />
+        <ModifySelectionDialog />
       </DesignerContent>
       <NewFileDialog {...documentCommands.newFileDialogProps} />
       <MissingFontsExportDialog

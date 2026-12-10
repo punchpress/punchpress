@@ -4,7 +4,11 @@ import {
   shouldIgnoreGlobalShortcutTarget,
 } from "../primitives/dom";
 import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
-import { handlePixelSelectionShortcutKeyDown } from "./pixel-selection-shortcuts";
+import {
+  handlePixelSelectionShortcutKeyDown,
+  handleQuickMaskKeyDown,
+  handleSelectionTransformKeyDown,
+} from "./pixel-selection-shortcuts";
 
 export const handleEditingShortcutKeyDown = (editor, event, key) => {
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
@@ -174,6 +178,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return true;
   }
 
+  if (handleSelectionTransformKeyDown(editor, event, key)) {
+    return true;
+  }
+
   if (handlePixelOperationShortcutKeyDown(editor, event, key)) {
     return true;
   }
@@ -211,6 +219,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   }
 
   if (handleFlipShortcutKeyDown(editor, event)) {
+    return true;
+  }
+
+  if (handleQuickMaskKeyDown(editor, event, key)) {
     return true;
   }
 

@@ -324,7 +324,10 @@ import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { openImage as openEditorImage } from "./document/open-image";
 import { HandTool } from "./tools/hand-tool";
+import { LassoTool } from "./tools/selection/lasso-tool";
+import { MagicWandTool } from "./tools/selection/magic-wand-tool";
 import { MarqueeTool } from "./tools/selection/marquee-tool";
+import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
 import type { SelectionToolSettings } from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
@@ -522,6 +525,9 @@ export class Editor {
       ["node", new NodeTool(this)],
       ["hand", new HandTool(this)],
       ["marquee", new MarqueeTool(this)],
+      ["lasso", new LassoTool(this)],
+      ["magicWand", new MagicWandTool(this)],
+      ["quickSelection", new QuickSelectionTool(this)],
       ["pen", new PenTool(this)],
       ["shape", new ShapeTool(this)],
       ["text", new TextTool(this)],
@@ -617,7 +623,11 @@ export class Editor {
   }
 
   get currentTool() {
-    return this.tools.get(this.activeTool) || this.tools.get("pointer");
+    return (
+      this.pixelSelection.colorRange.samplingTool ||
+      this.tools.get(this.activeTool) ||
+      this.tools.get("pointer")
+    );
   }
 
   get canRedo() {
@@ -1741,6 +1751,9 @@ export class Editor {
   }
 
   dispatchCanvasPointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onCanvasPointerDown(info);
   }
 
@@ -1753,6 +1766,9 @@ export class Editor {
   }
 
   dispatchNodePointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onNodePointerDown(info);
   }
 

@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
 import { useEditor } from "../../../../editor-react/use-editor";
+import {
+  canRunSelectCommand,
+  runSelectCommand,
+} from "../../../pixel-selection/select-commands";
 import { GenerativeFillPrompt } from "./generative-fill-prompt";
 import { useGenerativeFill } from "./use-generative-fill";
 import { useTaskBarLayout } from "./use-task-bar-layout";
@@ -18,7 +22,7 @@ export const PixelSelectionTaskBar = () => {
   }
 
   const { pixelSelection } = editor;
-  const canSelectSubject = pixelSelection.canRun("select-subject");
+  const canSelectSubject = canRunSelectCommand(editor, "select.subject");
 
   return (
     <div
@@ -37,7 +41,7 @@ export const PixelSelectionTaskBar = () => {
           <>
             {canSelectSubject ? (
               <TaskBarButton
-                onClick={() => pixelSelection.run("select-subject")}
+                onClick={() => runSelectCommand(editor, "select.subject")}
               >
                 Select Subject
               </TaskBarButton>
@@ -51,15 +55,23 @@ export const PixelSelectionTaskBar = () => {
             {canSelectSubject || pixelSelection.canEdit ? (
               <ToolbarSeparator />
             ) : null}
-            <TaskBarButton onClick={() => pixelSelection.run("inverse")}>
+            <TaskBarButton
+              onClick={() => runSelectCommand(editor, "select.inverse")}
+            >
               Invert
             </TaskBarButton>
-            {pixelSelection.canRun("feather") ? (
-              <TaskBarButton onClick={() => pixelSelection.run("feather")}>
+            {canRunSelectCommand(editor, "select.modify.feather") ? (
+              <TaskBarButton
+                onClick={() =>
+                  runSelectCommand(editor, "select.modify.feather")
+                }
+              >
                 Feather…
               </TaskBarButton>
             ) : null}
-            <TaskBarButton onClick={() => pixelSelection.run("deselect")}>
+            <TaskBarButton
+              onClick={() => runSelectCommand(editor, "select.deselect")}
+            >
               Deselect
             </TaskBarButton>
           </>

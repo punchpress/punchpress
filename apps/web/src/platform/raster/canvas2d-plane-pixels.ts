@@ -204,7 +204,7 @@ const getPlaneToPixels = (
   );
 };
 
-const getPixelRegion = (
+export const getPixelRegion = (
   matrix: RasterMatrix,
   rect: Readonly<RasterRect>,
   canvas: HTMLCanvasElement
@@ -235,7 +235,7 @@ const getPixelRegion = (
 };
 
 // The mask as alpha, white for "clear" and the fill color otherwise.
-const createMaskCanvas = (
+export const createMaskCanvas = (
   capabilities: Canvas2dRasterCapabilities,
   mask: RasterPlaneMask,
   operation: "clear" | { fill: string; opacity: number }
@@ -245,11 +245,11 @@ const createMaskCanvas = (
   const context = requireCanvas2dContext(canvas);
   const image = context.createImageData(width, height);
 
+  // White RGBA words with coverage as alpha (little-endian byte order).
+  const pixels = new Uint32Array(image.data.buffer);
+
   for (let index = 0; index < mask.data.length; index += 1) {
-    image.data[index * 4] = 255;
-    image.data[index * 4 + 1] = 255;
-    image.data[index * 4 + 2] = 255;
-    image.data[index * 4 + 3] = mask.data[index];
+    pixels[index] = mask.data[index] * 0x1_00_00_00 + 0xff_ff_ff;
   }
 
   context.putImageData(image, 0, 0);

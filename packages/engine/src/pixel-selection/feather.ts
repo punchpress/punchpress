@@ -1,3 +1,4 @@
+import { boxSumAxis } from "./box-sum";
 import { createMask, type SelectionMask, trimMask } from "./mask";
 
 const BOX_PASSES = 3;
@@ -38,9 +39,13 @@ export const featherMask = (
     }
   }
 
-  for (let pass = 0; pass < BOX_PASSES; pass += 1) {
-    buffer = blurAxis(buffer, width, height, box, 1, width);
-    buffer = blurAxis(buffer, width, height, box, width, 1);
+  const size = box * 2 + 1;
+
+  for (let pass = 0; pass < BOX_PASSES * 2; pass += 1) {
+    buffer = boxSumAxis(buffer, width, height, box, pass % 2 === 0);
+    for (let index = 0; index < buffer.length; index += 1) {
+      buffer[index] /= size;
+    }
   }
 
   const result = createMask(mask.planeWidth, mask.planeHeight, {
@@ -55,38 +60,4 @@ export const featherMask = (
   }
 
   return trimMask(result);
-};
-
-// One sliding-window pass along an axis: `step` walks within a line and
-// `lineStep` moves between lines.
-const blurAxis = (
-  source: Float32Array,
-  width: number,
-  height: number,
-  box: number,
-  step: number,
-  lineStep: number
-) => {
-  const target = new Float32Array(source.length);
-  const length = step === 1 ? width : height;
-  const lines = step === 1 ? height : width;
-  const size = box * 2 + 1;
-
-  for (let line = 0; line < lines; line += 1) {
-    const start = line * lineStep;
-    const at = (index: number) =>
-      index < 0 || index >= length ? 0 : source[start + index * step];
-    let sum = 0;
-
-    for (let index = -box; index <= box; index += 1) {
-      sum += at(index);
-    }
-
-    for (let index = 0; index < length; index += 1) {
-      target[start + index * step] = sum / size;
-      sum += at(index + box + 1) - at(index - box);
-    }
-  }
-
-  return target;
 };

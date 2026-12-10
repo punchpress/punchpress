@@ -10,10 +10,18 @@ export type PixelSelectionEditRequest = {
 };
 
 /**
- * Optional AI services the app or an embed provides. Each hook is absent
- * when the host cannot serve it, and the UI hides what it cannot run.
+ * Optional host services for Pixel Selection, passed as
+ * `new Editor({ pixelSelectionHost })`. Without them the engine falls back
+ * to its own headless approximations, and the UI hides what cannot run.
  */
 export type PixelSelectionHost = {
-  /** Resolves a PNG sized to the plane or to `rect`. */
+  /** Generative Fill: resolves a PNG sized to the plane or to `rect`. */
   editSelection?: (request: PixelSelectionEditRequest) => Promise<Blob>;
+  /** Returns a mask PNG of the subject in `image` (white = subject). */
+  selectSubject?: (request: {
+    height: number;
+    image: Blob;
+    signal?: AbortSignal;
+    width: number;
+  }) => Promise<Blob>;
 };

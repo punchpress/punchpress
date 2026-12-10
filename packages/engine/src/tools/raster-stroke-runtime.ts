@@ -373,6 +373,9 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       createRasterStroke({
         operation: this.operation,
         point: getImageLocalPoint(this.node, firstPoint),
+        selection:
+          this.tool.editor.pixelSelection.getStrokeSelection(this.node.id) ??
+          undefined,
         settings: this.settings,
         surface,
         target: this.target,
