@@ -27,16 +27,24 @@ const createRasterDocument = (src: string) =>
     version: "1.8",
   });
 
-// A transparent 256 px Raster with its left 100 px column selected.
-const loadSelectedRaster = async (page: Page) => {
+// A 256 px Raster (transparent unless `fill` is given) with its left 100 px
+// column selected.
+const loadSelectedRaster = async (page: Page, fill?: string) => {
   await gotoEditor(page);
-  const src = await page.evaluate(() => {
+  const src = await page.evaluate((color) => {
     const canvas = document.createElement("canvas");
+    const size = color ? 256 : 1;
 
-    canvas.width = 1;
-    canvas.height = 1;
+    canvas.width = size;
+    canvas.height = size;
+    if (color) {
+      const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+      context.fillStyle = color;
+      context.fillRect(0, 0, size, size);
+    }
     return canvas.toDataURL("image/png");
-  });
+  }, fill);
 
   await loadDocument(page, createRasterDocument(src));
   await resetViewport(page);
@@ -82,6 +90,62 @@ test("a brush stroke across the selection edge paints only selected pixels", asy
   expect(await sampleAlpha(canvas, { x: 60, y: 128 })).toBe(0);
 });
 
+test("a long brush stroke across a feathered edge keeps unselected pixels and blends the feather", async ({
+  page,
+}) => {
+  const canvas = await loadSelectedRaster(page, "#ff0000");
+
+  await page.evaluate(async () => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+
+    await editor.pixelSelection.feather(8);
+    editor.setBrushSettings(
+      { color: "#000000", hardness: 1, size: 24 },
+      "brush"
+    );
+  });
+  const before = await readPixels(canvas);
+  const box = await canvas.boundingBox();
+
+  if (!box) {
+    throw new Error("Expected the resident Raster canvas bounds");
+  }
+
+  // Back and forth across the edge so later dabs overlap earlier ones.
+  await page.keyboard.press("b");
+  await page.mouse.move(box.x + 230, box.y + 128);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 30, box.y + 128, { steps: 24 });
+  await page.mouse.move(box.x + 230, box.y + 140, { steps: 24 });
+  await page.mouse.move(box.x + 30, box.y + 116, { steps: 24 });
+  await page.mouse.up();
+
+  await expect
+    .poll(async () => (await readPixels(canvas)).at(128 * 256 * 4 + 40 * 4))
+    .toBe(0);
+  const after = await readPixels(canvas);
+  const pixel = (pixels: number[], x: number, y: number) =>
+    pixels.slice((y * 256 + x) * 4, (y * 256 + x) * 4 + 4);
+  const changedOutside: number[][] = [];
+
+  for (let y = 100; y < 160; y += 1) {
+    for (let x = 130; x < 256; x += 1) {
+      if (pixel(after, x, y).join() !== pixel(before, x, y).join()) {
+        changedOutside.push([x, y]);
+      }
+    }
+  }
+
+  expect(changedOutside).toEqual([]);
+  expect(pixel(after, 40, 128)).toEqual([0, 0, 0, 255]);
+  const [red, green, blue, alpha] = pixel(after, 100, 128);
+
+  expect(alpha).toBe(255);
+  expect(red).toBeGreaterThan(20);
+  expect(red).toBeLessThan(235);
+  expect([green, blue]).toEqual([0, 0]);
+});
+
 test("Quick Mask tints unselected pixels and repaints only the brushed area", async ({
   page,
 }) => {
@@ -124,6 +188,13 @@ test("Quick Mask tints unselected pixels and repaints only the brushed area", as
   ).toEqual(["clipped-raster"]);
   expect(await sampleAlpha(canvas, { x: 50, y: 128 })).toBe(0);
 });
+
+const readPixels = (canvas: Locator) =>
+  canvas.evaluate((element: HTMLCanvasElement) => [
+    ...(element
+      .getContext("2d")
+      ?.getImageData(0, 0, element.width, element.height).data ?? []),
+  ]);
 
 const sampleAlpha = (canvas: Locator, point: { x: number; y: number }) =>
   canvas.evaluate(

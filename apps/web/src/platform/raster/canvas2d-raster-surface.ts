@@ -15,14 +15,12 @@ import {
   type Canvas2dBrushTipCache,
   createCanvas2dBrushTipCache,
 } from "./brush-tip-cache";
+import { intersect } from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
-import {
-  createCanvas2dSelectionClip,
-  intersect,
-} from "./canvas2d-selection-clip";
+import { createCanvas2dSelectionClip } from "./canvas2d-selection-clip";
 
 export interface Canvas2dRasterSurface extends RasterSurface {
   getUncommittedPatches: () => readonly Canvas2dRasterPatch[];
@@ -75,7 +73,7 @@ const createCanvas2dRasterSurfaceSession = (
   const rollbackPatches: Canvas2dRasterPatch[] = [];
   let isFirstDab = true;
   let state: "active" | "cancelled" | "committed" = "active";
-  const selectionClip = createCanvas2dSelectionClip({
+  let selectionClip = createCanvas2dSelectionClip({
     canvas,
     capabilities,
     strokeContext,
@@ -85,6 +83,21 @@ const createCanvas2dRasterSurfaceSession = (
     if (state !== "active") {
       throw new Error(`Canvas2D Raster session is already ${state}`);
     }
+  };
+  // Returns the pre-stroke pixels and frees the stroke's working copies.
+  const finish = (nextState: "cancelled" | "committed") => {
+    state = nextState;
+    setUncommittedPatches([]);
+    selectionClip?.release();
+    selectionClip = null;
+    const beforePatch = createCombinedBeforePatch({
+      capabilities,
+      dirtyRegion,
+      patches: rollbackPatches,
+    });
+
+    rollbackPatches.length = 0;
+    return beforePatch;
   };
 
   return {
@@ -144,15 +157,9 @@ const createCanvas2dRasterSurfaceSession = (
     },
     cancel: () => {
       requireActive();
-      state = "cancelled";
-      setUncommittedPatches([]);
 
       measurePerf(PERF_SPANS.rasterStrokeCancel, () => {
-        const beforePatch = createCombinedBeforePatch({
-          capabilities,
-          dirtyRegion,
-          patches: rollbackPatches,
-        });
+        const beforePatch = finish("cancelled");
 
         if (beforePatch) {
           applyRasterPatches(context, [beforePatch]);
@@ -162,8 +169,6 @@ const createCanvas2dRasterSurfaceSession = (
     },
     commit: () => {
       requireActive();
-      state = "committed";
-      setUncommittedPatches([]);
       return measurePerf(PERF_SPANS.rasterStrokeCommit, () => {
         if (dirtyRegion) {
           incrementPerfCounter(
@@ -179,30 +184,17 @@ const createCanvas2dRasterSurfaceSession = (
               source: canvas,
             })
           : null;
-        const beforePatch = createCombinedBeforePatch({
-          capabilities,
-          dirtyRegion,
-          patches: rollbackPatches,
-        });
+        const beforePatch = finish("committed");
 
         return {
           dirtyRegion,
-          ...(dirtyRegion
+          ...(afterPatch && beforePatch
             ? {
-                patch: {
-                  redo: () => {
-                    if (afterPatch) {
-                      applyRasterPatches(context, [afterPatch]);
-                    }
-                    notifyPresentationChanged();
-                  },
-                  undo: () => {
-                    if (beforePatch) {
-                      applyRasterPatches(context, [beforePatch]);
-                    }
-                    notifyPresentationChanged();
-                  },
-                },
+                patch: createStrokePatch(
+                  context,
+                  { after: afterPatch, before: beforePatch },
+                  notifyPresentationChanged
+                ),
               }
             : {}),
           targetId: strokeContext.target.id,
@@ -211,6 +203,26 @@ const createCanvas2dRasterSurfaceSession = (
     },
   };
 };
+
+// Module scope on purpose: undo/redo must hold only the two patches, not
+// the session scope with its clip tiles and rollback copies.
+const createStrokePatch = (
+  context: CanvasRenderingContext2D,
+  {
+    after,
+    before,
+  }: { after: Canvas2dRasterPatch; before: Canvas2dRasterPatch },
+  notifyPresentationChanged: () => void
+) => ({
+  redo: () => {
+    applyRasterPatches(context, [after]);
+    notifyPresentationChanged();
+  },
+  undo: () => {
+    applyRasterPatches(context, [before]);
+    notifyPresentationChanged();
+  },
+});
 
 const clipContextToWritablePolygon = (
   context: CanvasRenderingContext2D,

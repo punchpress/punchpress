@@ -3,9 +3,9 @@ import {
   multiplyMatrix,
   type RasterMatrix,
   type RasterPlaneMask,
-  type RasterRect,
   type RasterSurfaceResolver,
 } from "@punchpress/engine";
+import { getPixelRegion } from "./canvas2d-pixel-rect";
 import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   type Canvas2dRasterCapabilities,
@@ -204,38 +204,8 @@ const getPlaneToPixels = (
   );
 };
 
-export const getPixelRegion = (
-  matrix: RasterMatrix,
-  rect: Readonly<RasterRect>,
-  canvas: HTMLCanvasElement
-) => {
-  const corners = [
-    [rect.x, rect.y],
-    [rect.x + rect.width, rect.y],
-    [rect.x, rect.y + rect.height],
-    [rect.x + rect.width, rect.y + rect.height],
-  ].map(([x, y]) => ({
-    x: matrix.a * x + matrix.c * y + matrix.e,
-    y: matrix.b * x + matrix.d * y + matrix.f,
-  }));
-  const x = Math.max(0, Math.floor(Math.min(...corners.map((p) => p.x))));
-  const y = Math.max(0, Math.floor(Math.min(...corners.map((p) => p.y))));
-  const right = Math.min(
-    canvas.width,
-    Math.ceil(Math.max(...corners.map((p) => p.x)))
-  );
-  const bottom = Math.min(
-    canvas.height,
-    Math.ceil(Math.max(...corners.map((p) => p.y)))
-  );
-
-  return right > x && bottom > y
-    ? { height: bottom - y, width: right - x, x, y }
-    : null;
-};
-
 // The mask as alpha, white for "clear" and the fill color otherwise.
-export const createMaskCanvas = (
+const createMaskCanvas = (
   capabilities: Canvas2dRasterCapabilities,
   mask: RasterPlaneMask,
   operation: "clear" | { fill: string; opacity: number }

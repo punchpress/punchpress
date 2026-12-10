@@ -1,21 +1,29 @@
 import {
+  invertMatrix,
   multiplyMatrix,
   type RasterDirtyRegion,
-  type RasterMatrix,
-  type RasterPlaneMask,
   type RasterStrokeContext,
 } from "@punchpress/engine";
-import { createMaskCanvas, getPixelRegion } from "./canvas2d-plane-pixels";
+import {
+  getPixelRegion,
+  getSurfaceToPixels,
+  intersect,
+} from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
+import {
+  createCoverageCanvas,
+  isCanvasFullySelected,
+} from "./canvas2d-selection-coverage";
 
 /**
  * Brush and Eraser under a Pixel Selection. Dabs paint an unclipped copy
- * of the Canvas; each touched region then becomes
+ * of the Canvas; each touched pixel then becomes
  * `painted * coverage + before * (1 - coverage)`, so unselected pixels keep
- * their exact bytes and feathered edges take partial paint.
+ * their exact bytes and feathered edges take partial paint. Copies live in
+ * tiles allocated where the stroke reaches, never across the whole Canvas.
  */
 export interface Canvas2dSelectionClip {
   paint: (
@@ -24,7 +32,21 @@ export interface Canvas2dSelectionClip {
   ) => void;
   /** Canvas px the selection can reach; null when it misses the Canvas. */
   region: RasterDirtyRegion | null;
+  /** Frees the tiles; the stroke is over. */
+  release: () => void;
 }
+
+interface ClipTile {
+  /** Selection coverage as alpha. */
+  coverage: HTMLCanvasElement;
+  /** The Canvas before the stroke, times (1 - coverage). */
+  kept: HTMLCanvasElement;
+  /** The Canvas before the stroke, with every dab painted unclipped. */
+  layer: HTMLCanvasElement;
+  rect: RasterDirtyRegion;
+}
+
+const TILE_SIZE = 256;
 
 export const createCanvas2dSelectionClip = ({
   canvas,
@@ -41,81 +63,115 @@ export const createCanvas2dSelectionClip = ({
     return null;
   }
 
-  const scaleX = target.pixelSize.width / target.bounds.width;
-  const scaleY = target.pixelSize.height / target.bounds.height;
   const planeToPixels = multiplyMatrix(
-    {
-      a: scaleX,
-      b: 0,
-      c: 0,
-      d: scaleY,
-      e: -target.bounds.x * scaleX,
-      f: -target.bounds.y * scaleY,
-    },
+    getSurfaceToPixels(target.pixelSize, target.bounds),
     selection.planeToSurface
   );
-  const roi = getPixelRegion(planeToPixels, selection.mask.rect, canvas);
+  const pixelsToPlane = invertMatrix(planeToPixels);
+  const roi = pixelsToPlane
+    ? getPixelRegion(planeToPixels, selection.mask.rect, canvas)
+    : null;
 
-  if (!roi) {
-    return { paint: () => undefined, region: null };
+  if (!(roi && pixelsToPlane)) {
+    return { paint: () => undefined, region: null, release: () => undefined };
   }
 
-  if (coversCanvas(roi, canvas) && isFullySelected(selection.mask)) {
+  if (isCanvasFullySelected(selection.mask, pixelsToPlane, canvas)) {
     return null;
   }
 
-  const unselected = getUnselectedCanvas(
-    capabilities,
-    selection.mask,
-    planeToPixels,
-    roi
-  );
-  const layer = capabilities.createCanvas(roi.width, roi.height);
-  const layerContext = requireCanvas2dContext(layer);
-  const kept = capabilities.createCanvas(roi.width, roi.height);
-  const keptContext = requireCanvas2dContext(kept);
-  const scratch = capabilities.createCanvas(roi.width, roi.height);
-  const scratchContext = requireCanvas2dContext(scratch);
   const context = requireCanvas2dContext(canvas);
-  let ready: RasterDirtyRegion | null = null;
+  const tiles = new Map<number, ClipTile>();
+  let scratch: HTMLCanvasElement | null = null;
 
-  // Copies the untouched Canvas into `layer` and its unselected share into
-  // `kept`, only where a stroke reaches for the first time.
-  const prepare = (area: RasterDirtyRegion) => {
-    const next = ready ? union(ready, area) : area;
+  const createTile = (rect: RasterDirtyRegion): ClipTile => {
+    const layer = capabilities.createCanvas(rect.width, rect.height);
+    const kept = capabilities.createCanvas(rect.width, rect.height);
+    const keptContext = requireCanvas2dContext(kept);
+    const coverage = createCoverageCanvas(
+      capabilities,
+      selection.mask,
+      planeToPixels,
+      rect
+    );
 
-    for (const piece of subtract(next, ready)) {
-      const x = piece.x - roi.x;
-      const y = piece.y - roi.y;
-      const { height, width } = piece;
+    requireCanvas2dContext(layer).drawImage(
+      canvas,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      0,
+      0,
+      rect.width,
+      rect.height
+    );
+    keptContext.drawImage(layer, 0, 0);
+    keptContext.globalCompositeOperation = "destination-out";
+    keptContext.drawImage(coverage, 0, 0);
+    return { coverage, kept, layer, rect };
+  };
 
-      layerContext.drawImage(
-        canvas,
-        piece.x,
-        piece.y,
-        width,
-        height,
-        x,
-        y,
-        width,
-        height
-      );
-      keptContext.globalCompositeOperation = "source-over";
-      keptContext.drawImage(layer, x, y, width, height, x, y, width, height);
-      keptContext.globalCompositeOperation = "destination-in";
-      keptContext.drawImage(
-        unselected,
-        x,
-        y,
-        width,
-        height,
-        x,
-        y,
-        width,
-        height
-      );
-    }
-    ready = next;
+  // Writes `painted * coverage + kept` over `part` of the Canvas.
+  const compose = (tile: ClipTile, part: RasterDirtyRegion) => {
+    scratch ??= capabilities.createCanvas(TILE_SIZE, TILE_SIZE);
+    const scratchContext = requireCanvas2dContext(scratch);
+    const x = part.x - tile.rect.x;
+    const y = part.y - tile.rect.y;
+    const { height, width } = part;
+
+    scratchContext.globalCompositeOperation = "copy";
+    scratchContext.drawImage(
+      tile.layer,
+      x,
+      y,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height
+    );
+    scratchContext.globalCompositeOperation = "destination-in";
+    scratchContext.drawImage(
+      tile.coverage,
+      x,
+      y,
+      width,
+      height,
+      0,
+      0,
+      width,
+      height
+    );
+
+    context.save();
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(part.x, part.y, width, height);
+    context.drawImage(
+      tile.kept,
+      x,
+      y,
+      width,
+      height,
+      part.x,
+      part.y,
+      width,
+      height
+    );
+    context.globalCompositeOperation = "lighter";
+    context.drawImage(
+      scratch,
+      0,
+      0,
+      width,
+      height,
+      part.x,
+      part.y,
+      width,
+      height
+    );
+    context.restore();
   };
 
   return {
@@ -126,181 +182,60 @@ export const createCanvas2dSelectionClip = ({
         return;
       }
 
-      prepare(area);
-      layerContext.save();
-      layerContext.setTransform(1, 0, 0, 1, -roi.x, -roi.y);
-      painter(layerContext);
-      layerContext.restore();
+      for (const cell of getTileCells(area)) {
+        const rect = intersect(cell.rect, roi) as RasterDirtyRegion;
+        let tile = tiles.get(cell.key);
 
-      const x = area.x - roi.x;
-      const y = area.y - roi.y;
-      const { height, width } = area;
+        if (!tile) {
+          tile = createTile(rect);
+          tiles.set(cell.key, tile);
+        }
 
-      scratchContext.globalCompositeOperation = "copy";
-      scratchContext.drawImage(layer, x, y, width, height, x, y, width, height);
-      scratchContext.globalCompositeOperation = "destination-out";
-      scratchContext.drawImage(
-        unselected,
-        x,
-        y,
-        width,
-        height,
-        x,
-        y,
-        width,
-        height
-      );
+        const layerContext = requireCanvas2dContext(tile.layer);
 
-      context.save();
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(area.x, area.y, width, height);
-      context.drawImage(
-        kept,
-        x,
-        y,
-        width,
-        height,
-        area.x,
-        area.y,
-        width,
-        height
-      );
-      context.globalCompositeOperation = "lighter";
-      context.drawImage(
-        scratch,
-        x,
-        y,
-        width,
-        height,
-        area.x,
-        area.y,
-        width,
-        height
-      );
-      context.restore();
+        layerContext.save();
+        layerContext.setTransform(1, 0, 0, 1, -rect.x, -rect.y);
+        painter(layerContext);
+        layerContext.restore();
+        compose(tile, intersect(area, rect) as RasterDirtyRegion);
+      }
     },
     region: roi,
+    release: () => {
+      for (const tile of tiles.values()) {
+        for (const tileCanvas of [tile.coverage, tile.kept, tile.layer]) {
+          tileCanvas.width = 0;
+          tileCanvas.height = 0;
+        }
+      }
+      tiles.clear();
+      scratch = null;
+    },
   };
 };
 
-// Strokes repeat under one selection, so the last mask's rasterized
-// inverse is kept. One entry only: history holds many masks.
-let lastUnselected: {
-  canvas: HTMLCanvasElement;
-  key: string;
-  mask: RasterPlaneMask;
-} | null = null;
+const getTileCells = (area: RasterDirtyRegion) => {
+  const cells: { key: number; rect: RasterDirtyRegion }[] = [];
+  const lastColumn = Math.floor((area.x + area.width - 1) / TILE_SIZE);
+  const lastRow = Math.floor((area.y + area.height - 1) / TILE_SIZE);
 
-// Opaque where unselected: (1 - coverage) as alpha, in Canvas px of `roi`.
-const getUnselectedCanvas = (
-  capabilities: Canvas2dRasterCapabilities,
-  mask: RasterPlaneMask,
-  planeToPixels: RasterMatrix,
-  roi: RasterDirtyRegion
-) => {
-  const { a, b, c, d, e, f } = planeToPixels;
-  const key = [a, b, c, d, e, f, roi.x, roi.y, roi.width, roi.height].join();
-
-  if (lastUnselected?.mask === mask && lastUnselected.key === key) {
-    return lastUnselected.canvas;
-  }
-
-  const canvas = capabilities.createCanvas(roi.width, roi.height);
-  const context = requireCanvas2dContext(canvas);
-
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, roi.width, roi.height);
-  context.globalCompositeOperation = "destination-out";
-  context.setTransform(a, b, c, d, e - roi.x, f - roi.y);
-  context.drawImage(
-    createMaskCanvas(capabilities, mask, "clear"),
-    mask.rect.x,
-    mask.rect.y
-  );
-  lastUnselected = { canvas, key, mask };
-  return canvas;
-};
-
-const coversCanvas = (roi: RasterDirtyRegion, canvas: HTMLCanvasElement) =>
-  roi.x === 0 &&
-  roi.y === 0 &&
-  roi.width === canvas.width &&
-  roi.height === canvas.height;
-
-const fullySelected = new WeakMap<RasterPlaneMask, boolean>();
-
-const isFullySelected = (mask: RasterPlaneMask) => {
-  let full = fullySelected.get(mask);
-
-  if (full === undefined) {
-    const { data } = mask;
-    let index = 0;
-
-    while (index < data.length && data[index] === 255) {
-      index += 1;
+  for (let row = Math.floor(area.y / TILE_SIZE); row <= lastRow; row += 1) {
+    for (
+      let column = Math.floor(area.x / TILE_SIZE);
+      column <= lastColumn;
+      column += 1
+    ) {
+      cells.push({
+        key: row * 65_536 + column,
+        rect: {
+          height: TILE_SIZE,
+          width: TILE_SIZE,
+          x: column * TILE_SIZE,
+          y: row * TILE_SIZE,
+        },
+      });
     }
-    full = index === data.length;
-    fullySelected.set(mask, full);
   }
 
-  return full;
-};
-
-const union = (
-  a: RasterDirtyRegion,
-  b: RasterDirtyRegion
-): RasterDirtyRegion => {
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-
-  return {
-    height: Math.max(a.y + a.height, b.y + b.height) - y,
-    width: Math.max(a.x + a.width, b.x + b.width) - x,
-    x,
-    y,
-  };
-};
-
-// `outer` minus `inner`, where `inner` lies inside `outer`.
-const subtract = (
-  outer: RasterDirtyRegion,
-  inner: RasterDirtyRegion | null
-): RasterDirtyRegion[] => {
-  if (!inner) {
-    return [outer];
-  }
-
-  const innerRight = inner.x + inner.width;
-  const innerBottom = inner.y + inner.height;
-
-  return [
-    { height: inner.y - outer.y, width: outer.width, x: outer.x, y: outer.y },
-    {
-      height: outer.y + outer.height - innerBottom,
-      width: outer.width,
-      x: outer.x,
-      y: innerBottom,
-    },
-    { height: inner.height, width: inner.x - outer.x, x: outer.x, y: inner.y },
-    {
-      height: inner.height,
-      width: outer.x + outer.width - innerRight,
-      x: innerRight,
-      y: inner.y,
-    },
-  ].filter(({ height, width }) => height > 0 && width > 0);
-};
-
-export const intersect = (
-  a: RasterDirtyRegion,
-  b: RasterDirtyRegion
-): RasterDirtyRegion | null => {
-  const x = Math.max(a.x, b.x);
-  const y = Math.max(a.y, b.y);
-  const right = Math.min(a.x + a.width, b.x + b.width);
-  const bottom = Math.min(a.y + a.height, b.y + b.height);
-
-  return right > x && bottom > y
-    ? { height: bottom - y, width: right - x, x, y }
-    : null;
+  return cells;
 };
