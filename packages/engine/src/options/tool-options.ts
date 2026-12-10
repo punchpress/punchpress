@@ -2,15 +2,18 @@ import { RASTER_BRUSH_PRESETS } from "../raster/brush-preset";
 import { BRUSH_SIZE_RANGE } from "../tools/brush-settings";
 import { SHAPE_KIND_VALUES } from "./option-values";
 import type { OptionGroup, OptionSpec } from "./option-types";
+import { SELECTION_TOOL_OPTIONS } from "./selection-tool-options";
 
 // Tool options read and write existing editor state; they never touch history.
-interface ToolOption {
+export interface ToolOption {
   get(editor): unknown;
+  /** Absent options are left out of the group and ignore `setOption`. */
+  isAvailable?(editor): boolean;
   set(editor, value: unknown): void;
   spec: OptionSpec;
 }
 
-interface ToolOptionsEntry {
+export interface ToolOptionsEntry {
   label: string;
   options: readonly ToolOption[];
   // Store slices the options read; an unchanged list returns the cached group.
@@ -99,6 +102,7 @@ const brushEntry = (toolId: "brush" | "eraser", label: string) => ({
 });
 
 export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
+  ...SELECTION_TOOL_OPTIONS,
   brush: brushEntry("brush", "Brush"),
   eraser: brushEntry("eraser", "Eraser"),
   shape: {
@@ -156,10 +160,12 @@ export const getToolOptions = (
   const group: OptionGroup = {
     id: toolId,
     label: entry.label,
-    options: entry.options.map((option) => ({
-      spec: option.spec,
-      value: { type: "shared", value: option.get(editor) },
-    })),
+    options: entry.options
+      .filter((option) => option.isAvailable?.(editor) ?? true)
+      .map((option) => ({
+        spec: option.spec,
+        value: { type: "shared", value: option.get(editor) },
+      })),
   };
 
   cache.set(toolId, { deps, group });
@@ -167,10 +173,14 @@ export const getToolOptions = (
   return group;
 };
 
-export const getToolOption = (toolId: string, optionId: string) => {
-  return (
-    TOOL_OPTIONS[toolId]?.options.find(
-      (option) => option.spec.id === optionId
-    ) ?? null
+export const getToolOption = (
+  editor,
+  toolId: string,
+  optionId: string
+): ToolOption | null => {
+  const option = TOOL_OPTIONS[toolId]?.options.find(
+    (candidate) => candidate.spec.id === optionId
   );
+
+  return option && (option.isAvailable?.(editor) ?? true) ? option : null;
 };

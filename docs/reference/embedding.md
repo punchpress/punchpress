@@ -98,7 +98,8 @@ All hooks read the editor from context: inside the container, or under
 
 `kbd` strings are display data: `+`-joined, lowercase, `mod` is Cmd on macOS
 and Ctrl elsewhere (`mod+shift+z`, `shift+h`, `]`). The editor owns the
-shortcuts themselves.
+shortcuts themselves. Tools sharing a letter list it unshifted: `w` picks
+Quick Selection, and Shift+W cycles to Magic Wand.
 
 ## Option schemas
 
@@ -120,7 +121,12 @@ type SharedValue<T> = { type: "shared"; value: T } | { type: "mixed" };
 - Each control from the hooks adds `set(value)` and `beginScrub()`.
 - Tool options: Brush and Eraser (preset, color on Brush, size, opacity, flow,
   hardness; advanced spacing, angle, roundness, smoothing, scatter, size and
-  angle jitter), Shape (kind), Text (font).
+  angle jitter), Shape (kind), Text (font), and the pixel selection tools:
+  Marquee (mode, shape, feather, `antiAlias`), Lasso (mode, kind, feather,
+  `antiAlias`; `magneticWidth`, `magneticContrast`, `magneticFrequency` only
+  while kind is `magnetic`), Magic Wand (mode, tolerance 0 to 255,
+  `antiAlias`, contiguous, `sampleAllLayers`), Quick Selection (mode with New,
+  Add, Subtract only; size, `antiAlias`, `sampleAllLayers`).
 - Selection options, grouped Layout, Shape, Text, Appearance: x, y, width,
   height, shape kind, corner radius (max is the tightest across the
   selection), font, font size, tracking, warp kind, opacity, `fillColor`,

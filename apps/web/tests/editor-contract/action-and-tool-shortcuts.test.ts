@@ -112,17 +112,34 @@ describe("action and tool shortcuts", () => {
   });
 
   test("each tool's kbd activates that tool", () => {
+    // A letter shared by a tool family picks its first tool; Shift+letter
+    // then cycles to the next, as in Photoshop.
     const activated = TOOL_DEFINITIONS.map((tool) => {
       const editor = new Editor();
 
       editor.focus();
       pressKbd(editor, tool.kbd);
+      if (editor.activeTool !== tool.id) {
+        pressKbd(editor, `shift+${tool.kbd}`);
+      }
       return [tool.id, editor.activeTool];
     });
 
-    expect(activated).toEqual(
-      TOOL_DEFINITIONS.map((tool) => [tool.id, tool.id])
-    );
+    expect(activated).toEqual([
+      ["pointer", "pointer"],
+      ["node", "node"],
+      ["marquee", "marquee"],
+      ["lasso", "lasso"],
+      ["quickSelection", "quickSelection"],
+      ["magicWand", "magicWand"],
+      ["pen", "pen"],
+      ["shape", "shape"],
+      ["text", "text"],
+      ["brush", "brush"],
+      ["eraser", "eraser"],
+      ["comment", "comment"],
+      ["hand", "hand"],
+    ]);
   });
 
   test("subscribe fires for history and default-font changes outside the store", () => {
