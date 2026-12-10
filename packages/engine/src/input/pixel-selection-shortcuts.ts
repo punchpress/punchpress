@@ -1,0 +1,57 @@
+import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
+
+/**
+ * Select menu shortcuts. They own their keys only while a selection tool is
+ * active or a Pixel Selection exists, so ⌘A elsewhere keeps its default.
+ */
+const PIXEL_SELECTION_SHORTCUTS = [
+  {
+    applies: (selection) => selection.isActive,
+    key: "a",
+    run: (selection) => selection.selectAll(),
+    shiftKey: false,
+  },
+  {
+    applies: (selection) => Boolean(selection.current),
+    key: "d",
+    run: (selection) => selection.deselect(),
+    shiftKey: false,
+  },
+  {
+    applies: (selection) => Boolean(selection.previous),
+    key: "d",
+    run: (selection) => selection.reselect(),
+    shiftKey: true,
+  },
+  {
+    applies: (selection) => selection.isActive,
+    key: "i",
+    run: (selection) => selection.invert(),
+    shiftKey: true,
+  },
+];
+
+export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+    return false;
+  }
+
+  const shortcut = PIXEL_SELECTION_SHORTCUTS.find(
+    (candidate) =>
+      candidate.key === key && candidate.shiftKey === Boolean(event.shiftKey)
+  );
+
+  if (
+    !(
+      shortcut &&
+      (isPixelSelectionTool(editor.activeTool) ||
+        shortcut.applies(editor.pixelSelection))
+    )
+  ) {
+    return false;
+  }
+
+  event.preventDefault();
+  shortcut.run(editor.pixelSelection);
+  return true;
+};

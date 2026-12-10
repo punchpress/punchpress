@@ -95,7 +95,7 @@ export type RasterSurface = {
   beginStroke: (context: Readonly<RasterStrokeContext>) => RasterSurfaceSession;
 };
 
-export type RasterSurfaceResolver = {
+export type RasterSurfaceResolver = RasterPlanePixelAccess & {
   getSurfaceGeometry?: (
     targetId: string,
     sourceBounds: Readonly<RasterRect>
@@ -113,4 +113,66 @@ export type RasterSurfaceResolver = {
     targetId: string;
   }) => Promise<RasterHistoryPatch | null>;
   resolveSurface: (target: Readonly<RasterTarget>) => RasterSurface | null;
+};
+
+/** 2D affine matrix in canvas `setTransform(a, b, c, d, e, f)` order. */
+export type RasterMatrix = {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+};
+
+/** 8-bit coverage over `rect` of a plane; see `pixel-selection/mask.ts`. */
+export type RasterPlaneMask = {
+  readonly data: Uint8ClampedArray;
+  readonly planeHeight: number;
+  readonly planeWidth: number;
+  readonly rect: Readonly<RasterRect>;
+};
+
+/**
+ * One resident Raster as seen from a Selection Plane. `planeToSurface` maps
+ * plane px to the surface-local units of `RasterTarget.bounds`.
+ */
+export type RasterPlaneLayer = {
+  opacity: number;
+  planeToSurface: RasterMatrix;
+  targetId: string;
+};
+
+export type RasterPlanePixels = {
+  data: Uint8ClampedArray;
+  height: number;
+  width: number;
+};
+
+export type RasterPlaneMaskOperation =
+  | "clear"
+  | { fill: string; opacity: number };
+
+/**
+ * Masked pixel access in plane space. Every method returns null when a
+ * target is not resident; callers ready targets with `preparePlaneLayer`.
+ */
+export type RasterPlanePixelAccess = {
+  applyPlaneMask?: (request: {
+    mask: RasterPlaneMask;
+    operation: RasterPlaneMaskOperation;
+    planeToSurface: RasterMatrix;
+    targetId: string;
+  }) => RasterHistoryPatch | null;
+  encodeMaskPng?: (mask: RasterPlaneMask) => Promise<Blob>;
+  extractPlanePixels?: (request: {
+    mask: RasterPlaneMask;
+    planeToSurface: RasterMatrix;
+    targetId: string;
+  }) => Promise<{ rect: RasterRect; src: string } | null>;
+  readPlanePixels?: (request: {
+    layers: readonly RasterPlaneLayer[];
+    plane: RasterPixelSize;
+    rect: RasterRect;
+  }) => RasterPlanePixels | null;
 };

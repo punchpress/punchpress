@@ -2,6 +2,7 @@ import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "../primitives/dom";
+import { handlePixelSelectionShortcutKeyDown } from "./pixel-selection-shortcuts";
 
 export const handleEditingShortcutKeyDown = (editor, event, key) => {
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
@@ -156,6 +157,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
       editor.activeTool === "pen" &&
       currentTool?.hasActiveSession?.()
   );
+
+  if (handlePixelSelectionShortcutKeyDown(editor, event, key)) {
+    return true;
+  }
 
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "g") {
     event.preventDefault();
@@ -360,6 +365,6 @@ const handleToolShortcutKeyDown = (editor, event) => {
   }
 
   event.preventDefault();
-  shortcut();
+  shortcut(event);
   return true;
 };

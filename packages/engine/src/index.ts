@@ -227,7 +227,12 @@ export type {
   RasterDab,
   RasterDirtyRegion,
   RasterOperation,
+  RasterMatrix,
   RasterPixelSize,
+  RasterPlaneLayer,
+  RasterPlaneMask,
+  RasterPlaneMaskOperation,
+  RasterPlanePixels,
   RasterPoint,
   RasterRect,
   RasterStrokeContext,
@@ -238,6 +243,8 @@ export type {
   RasterTarget,
 } from "./raster/contracts";
 export type { RasterCropRect } from "./raster/crop";
+export { getMaskCoverage } from "./pixel-selection/mask";
+export { preparePlaneLayer } from "./pixel-selection/plane-layer";
 export {
   getCroppedImageNode,
   MAX_RASTER_CROP_AREA,

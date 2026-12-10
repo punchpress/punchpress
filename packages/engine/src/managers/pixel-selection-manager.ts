@@ -1,0 +1,318 @@
+import {
+  contoursToSvgPath,
+  traceMaskContours,
+} from "../pixel-selection/contour";
+import { featherMask } from "../pixel-selection/feather";
+import {
+  combineMasks,
+  createFullMask,
+  invertMask,
+  type SelectionMask,
+  translateMask,
+} from "../pixel-selection/mask";
+import {
+  EMPTY_PIXEL_SELECTION_STATE,
+  type PixelSelection,
+  type PixelSelectionCommitOptions,
+  type PixelSelectionOverlay,
+  type PixelSelectionPreview,
+  type PixelSelectionShapeOptions,
+  type PixelSelectionState,
+} from "../pixel-selection/pixel-selection-state";
+import {
+  getPlaneToWorldMatrix,
+  resolveSelectionPlane,
+  resolveSelectionPlaneAtPoint,
+  type SelectionPlane,
+} from "../pixel-selection/plane";
+import {
+  rasterizeEllipse,
+  rasterizePolygon,
+  rasterizeRect,
+} from "../pixel-selection/rasterize";
+import type { RasterPoint, RasterRect } from "../raster/contracts";
+
+/**
+ * `editor.pixelSelection`: owns the session-scoped Pixel Selection, its
+ * undoable history steps, gesture preview, and the contour cache. Geometry
+ * lives in `pixel-selection/*`; this stays a thin facade.
+ */
+export class PixelSelectionManager {
+  private readonly contourPaths = new WeakMap<PixelSelection, string>();
+  private readonly editor;
+  private preview: PixelSelectionPreview | null = null;
+  private revision = 0;
+  private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
+
+  constructor(editor) {
+    this.editor = editor;
+    editor.store.subscribe((next, previous) => {
+      if (next.nodes !== previous.nodes) {
+        this.dropOrphans();
+      }
+    });
+  }
+
+  get current() {
+    return this.state.current;
+  }
+
+  get previous() {
+    return this.state.previous;
+  }
+
+  /** True when a selection shows on the active layer's plane. */
+  get isActive() {
+    return Boolean(this.getMask());
+  }
+
+  /** The visible selection's mask; hidden when another plane is active. */
+  getMask(): SelectionMask | null {
+    const { current } = this.state;
+    const activePlane = resolveSelectionPlane(this.editor);
+
+    if (
+      !(current && this.editor.getNode(current.planeId)) ||
+      (activePlane && activePlane.id !== current.planeId)
+    ) {
+      return null;
+    }
+
+    return current.mask;
+  }
+
+  /** The plane selection commands act on. */
+  getPlane(): SelectionPlane | null {
+    const planeId = this.getMask() ? this.state.current?.planeId : null;
+
+    return planeId
+      ? resolveSelectionPlane(this.editor, planeId)
+      : resolveSelectionPlane(this.editor);
+  }
+
+  /** The plane a gesture at a world point selects on. */
+  getGesturePlane(point: RasterPoint): SelectionPlane | null {
+    return this.getPlane() || resolveSelectionPlaneAtPoint(this.editor, point);
+  }
+
+  getContourPath(): string | null {
+    const current = this.getMask() ? this.state.current : null;
+
+    if (!current) {
+      return null;
+    }
+
+    let path = this.contourPaths.get(current);
+
+    if (path === undefined) {
+      path = contoursToSvgPath(traceMaskContours(current.mask));
+      this.contourPaths.set(current, path);
+    }
+
+    return path;
+  }
+
+  getOverlay(): PixelSelectionOverlay | null {
+    const planeId = this.preview?.planeId ?? this.getPlane()?.id;
+    const plane = planeId ? resolveSelectionPlane(this.editor, planeId) : null;
+    const planeToWorld = plane
+      ? getPlaneToWorldMatrix(this.editor, plane)
+      : null;
+    const antsPath = this.getContourPath();
+    const previewPath =
+      this.preview?.kind === "outline" ? this.preview.path : null;
+
+    if (!(planeToWorld && (antsPath || previewPath))) {
+      return null;
+    }
+
+    return {
+      antsOffset:
+        this.preview?.kind === "move" ? this.preview.offset : { x: 0, y: 0 },
+      antsPath,
+      planeToWorld,
+      previewPath,
+    };
+  }
+
+  setPreview(preview: PixelSelectionPreview | null) {
+    this.preview = preview;
+    this.editor.notifyInteractionPreviewChanged();
+  }
+
+  subscribe(listener: () => void) {
+    return this.editor.subscribeInteractionPreview(listener);
+  }
+
+  /** Combines `mask` into the selection as one undoable step. */
+  set(mask: SelectionMask | null, options: PixelSelectionCommitOptions = {}) {
+    const planeId = options.planeId ?? this.getPlane()?.id;
+
+    if (!planeId) {
+      return false;
+    }
+
+    const { current } = this.state;
+    const base =
+      current?.planeId === planeId &&
+      (!mask ||
+        (current.mask.planeWidth === mask.planeWidth &&
+          current.mask.planeHeight === mask.planeHeight))
+        ? current.mask
+        : null;
+    const combined = combineMasks(base, mask, options.mode ?? "replace");
+
+    if (combined === current?.mask) {
+      return false;
+    }
+
+    return this.commit(
+      {
+        ...this.state,
+        current: combined ? this.toSelection(planeId, combined) : null,
+        previous: combined
+          ? this.state.previous
+          : (current ?? this.state.previous),
+      },
+      options.historyName ?? "pixel selection"
+    );
+  }
+
+  selectRect(rect: RasterRect, options: PixelSelectionShapeOptions = {}) {
+    return this.selectShape(rasterizeRect, rect, options);
+  }
+
+  selectEllipse(rect: RasterRect, options: PixelSelectionShapeOptions = {}) {
+    return this.selectShape(rasterizeEllipse, rect, options);
+  }
+
+  selectPolygon(
+    points: readonly RasterPoint[],
+    options: PixelSelectionShapeOptions = {}
+  ) {
+    return this.selectShape(rasterizePolygon, points, options);
+  }
+
+  selectAll() {
+    const plane = this.getPlane();
+
+    return plane
+      ? this.set(createFullMask(plane.width, plane.height), {
+          historyName: "select all",
+          planeId: plane.id,
+        })
+      : false;
+  }
+
+  deselect() {
+    const { current } = this.state;
+
+    return current
+      ? this.commit(
+          { ...this.state, current: null, previous: current },
+          "deselect"
+        )
+      : false;
+  }
+
+  reselect() {
+    const { current, previous } = this.state;
+
+    return previous && previous !== current
+      ? this.commit({ ...this.state, current: previous }, "reselect")
+      : false;
+  }
+
+  invert() {
+    const plane = this.getPlane();
+    const mask = this.getMask();
+
+    return plane && mask
+      ? this.set(invertMask(mask, plane.width, plane.height), {
+          historyName: "inverse selection",
+          planeId: plane.id,
+        })
+      : false;
+  }
+
+  /** Moves the selection outline (not pixels) by whole plane px. */
+  translate(dx: number, dy: number) {
+    const mask = this.getMask();
+    const planeId = this.state.current?.planeId;
+
+    if (!(mask && planeId) || (Math.round(dx) === 0 && Math.round(dy) === 0)) {
+      return false;
+    }
+
+    return this.set(translateMask(mask, dx, dy), {
+      historyName: "move selection",
+      planeId,
+    });
+  }
+
+  /** Clears selection state without history: document load, new, reset. */
+  reset() {
+    this.state = EMPTY_PIXEL_SELECTION_STATE;
+    this.preview = null;
+    this.editor.notifyInteractionPreviewChanged();
+  }
+
+  private selectShape<T>(
+    rasterize: (
+      plane: SelectionPlane,
+      shape: T,
+      antiAlias?: boolean
+    ) => SelectionMask | null,
+    shape: T,
+    { antiAlias = true, feather = 0, ...options }: PixelSelectionShapeOptions
+  ) {
+    const plane = options.planeId
+      ? resolveSelectionPlane(this.editor, options.planeId)
+      : this.getPlane();
+
+    if (!plane) {
+      return false;
+    }
+
+    const mask = featherMask(rasterize(plane, shape, antiAlias), feather);
+
+    return this.set(mask, { ...options, planeId: plane.id });
+  }
+
+  private toSelection(planeId: string, mask: SelectionMask): PixelSelection {
+    this.revision += 1;
+    return { mask, planeId, revision: this.revision };
+  }
+
+  private commit(next: PixelSelectionState, historyName: string) {
+    const before = this.state;
+    const mark = this.editor.markHistoryStep(historyName);
+
+    this.apply(next);
+    this.editor.commitHistoryStep(mark, {
+      redo: () => this.apply(next),
+      session: true,
+      undo: () => this.apply(before),
+    });
+    return true;
+  }
+
+  private apply(state: PixelSelectionState) {
+    this.state = state;
+    this.editor.notifyInteractionPreviewChanged();
+  }
+
+  private dropOrphans() {
+    const { current, previous } = this.state;
+    const exists = (selection: PixelSelection | null) =>
+      Boolean(selection && this.editor.getNode(selection.planeId));
+
+    if ((current && !exists(current)) || (previous && !exists(previous))) {
+      this.apply({
+        ...this.state,
+        current: exists(current) ? current : null,
+        previous: exists(previous) ? previous : null,
+      });
+    }
+  }
+}

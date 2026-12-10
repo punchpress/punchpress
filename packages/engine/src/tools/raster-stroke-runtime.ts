@@ -105,6 +105,44 @@ const getRasterStrokeTarget = (editor, node): RasterTarget => {
   };
 };
 
+/**
+ * Makes an image node's Canvas resident, decoding it when needed, and
+ * returns its current target plus surface (null when the runtime has none).
+ */
+export const ensureResidentRasterSurface = async (
+  editor,
+  node,
+  target: RasterTarget = getRasterStrokeTarget(editor, node)
+) => {
+  const runtime = editor.rasterSurface;
+  const surface = runtime?.resolveSurface?.(target);
+
+  if (surface || !runtime?.ensureSurface) {
+    return { surface: surface || null, target };
+  }
+
+  await runtime.ensureSurface({
+    authoritative: true,
+    bounds: target.bounds,
+    height: target.pixelSize.height,
+    id: node.id,
+    sourceBounds: {
+      height: node.baseHeight ?? node.height,
+      width: node.baseWidth ?? node.width,
+      x: node.baseX ?? 0,
+      y: node.baseY ?? 0,
+    },
+    src: node.src,
+    width: target.pixelSize.width,
+  });
+  const nextTarget = getRasterStrokeTarget(editor, node);
+
+  return {
+    surface: runtime.resolveSurface?.(nextTarget) || null,
+    target: nextTarget,
+  };
+};
+
 const containsRasterBounds = (outer, inner) =>
   inner.x >= outer.x &&
   inner.y >= outer.y &&
@@ -306,29 +344,13 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 
   private async prepare() {
-    let target = this.target;
-    const runtime = this.tool.editor.rasterSurface;
-    let surface = runtime?.resolveSurface?.(target);
-
-    if (!surface && runtime?.ensureSurface) {
-      await runtime.ensureSurface({
-        authoritative: true,
-        bounds: target.bounds,
-        height: target.pixelSize.height,
-        id: this.node.id,
-        sourceBounds: {
-          height: this.node.baseHeight ?? this.node.height,
-          width: this.node.baseWidth ?? this.node.width,
-          x: this.node.baseX ?? 0,
-          y: this.node.baseY ?? 0,
-        },
-        src: this.node.src,
-        width: target.pixelSize.width,
-      });
-      target = getRasterStrokeTarget(this.tool.editor, this.node);
-      this.target = target;
-      surface = runtime.resolveSurface?.(target);
-    }
+    const resident = await ensureResidentRasterSurface(
+      this.tool.editor,
+      this.node,
+      this.target
+    );
+    const { surface } = resident;
+    this.target = resident.target;
 
     if (this.cancelled) {
       return;
@@ -353,7 +375,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
         point: getImageLocalPoint(this.node, firstPoint),
         settings: this.settings,
         surface,
-        target,
+        target: this.target,
       })
     );
     this.pendingPoints = [];
