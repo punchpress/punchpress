@@ -47,6 +47,8 @@ export class QuickSelectionPaintingState extends StateNode {
       this.previewTimer = null;
     }
 
+    // Lets the sampled plane and its Lab tiles go once the stroke commits.
+    this.pixels = Promise.resolve(null);
     this.editor.pixelSelection.setPreview(null);
     this.editor.getState().setPixelSelectionGestureActive(false);
   }

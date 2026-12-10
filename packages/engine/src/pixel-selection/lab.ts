@@ -1,4 +1,4 @@
-import type { RasterPlanePixels, RasterRect } from "../raster/contracts";
+import type { RasterPlanePixels } from "../raster/contracts";
 
 const LINEAR = Float32Array.from({ length: 256 }, (_, value) => {
   const channel = value / 255;
@@ -8,18 +8,63 @@ const LINEAR = Float32Array.from({ length: 256 }, (_, value) => {
     : ((channel + 0.055) / 1.055) ** 2.4;
 });
 
-/**
- * CIE Lab (D65) plus alpha on Lab's 0..100 scale, four floats per pixel of
- * `rect`, so one Euclidean distance compares color and transparency.
- */
-export const toLab = (pixels: RasterPlanePixels, rect: RasterRect) => {
-  const lab = new Float32Array(rect.width * rect.height * 4);
-  const { data, width } = pixels;
+export const LAB_TILE_SIZE = 64;
+const TILE_SHIFT = 6;
+const TILE_MASK = LAB_TILE_SIZE - 1;
 
-  for (let y = 0; y < rect.height; y += 1) {
-    for (let x = 0; x < rect.width; x += 1) {
-      const source = ((rect.y + y) * width + rect.x + x) * 4;
-      const target = (y * rect.width + x) * 4;
+/** Plane px converted to Lab on first touch, one 64 px tile at a time. */
+export type LabTiles = {
+  tile: (x: number, y: number) => Float32Array;
+};
+
+// One cache per sampled plane, so a stroke's live previews share it and it
+// goes away with the pixels.
+const cache = new WeakMap<RasterPlanePixels, LabTiles>();
+
+/**
+ * CIE Lab (D65) plus alpha on Lab's 0..100 scale, four floats per pixel, so
+ * one Euclidean distance compares color and transparency. Read a pixel at
+ * `tile(x, y)[labOffset(x, y)]`.
+ */
+export const getLabTiles = (pixels: RasterPlanePixels): LabTiles => {
+  let tiles = cache.get(pixels);
+
+  if (!tiles) {
+    const columns = Math.ceil(pixels.width / LAB_TILE_SIZE);
+    const computed: Float32Array[] = [];
+
+    tiles = {
+      tile: (x, y) => {
+        const key = (y >> TILE_SHIFT) * columns + (x >> TILE_SHIFT);
+
+        computed[key] ??= computeTile(
+          pixels,
+          x & ~TILE_MASK,
+          y & ~TILE_MASK
+        );
+        return computed[key];
+      },
+    };
+    cache.set(pixels, tiles);
+  }
+
+  return tiles;
+};
+
+export const labOffset = (x: number, y: number) =>
+  (((y & TILE_MASK) << TILE_SHIFT) + (x & TILE_MASK)) << 2;
+
+const computeTile = (
+  { data, height, width }: RasterPlanePixels,
+  left: number,
+  top: number
+) => {
+  const lab = new Float32Array(LAB_TILE_SIZE * LAB_TILE_SIZE * 4);
+
+  for (let y = top; y < Math.min(height, top + LAB_TILE_SIZE); y += 1) {
+    for (let x = left; x < Math.min(width, left + LAB_TILE_SIZE); x += 1) {
+      const source = (y * width + x) * 4;
+      const target = labOffset(x, y);
       const r = LINEAR[data[source]];
       const g = LINEAR[data[source + 1]];
       const b = LINEAR[data[source + 2]];

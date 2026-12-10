@@ -83,6 +83,20 @@ describe("Quick Mask", () => {
     expect(coverage(editor, [[50, 50]])).toEqual([255]);
   });
 
+  test("leaving Quick Mask releases the last stroke's plane buffer", () => {
+    const editor = createScene();
+
+    pressQ(editor);
+    dab(editor, "#000000");
+    expect(editor.pixelSelection.quickMask.getOverlay()?.stroke?.planeId).toBe(
+      "frame"
+    );
+
+    pressQ(editor);
+    pressQ(editor);
+    expect(editor.pixelSelection.quickMask.getOverlay()?.stroke).toBeNull();
+  });
+
   test("white paint selects from an empty selection", () => {
     const editor = createScene();
 

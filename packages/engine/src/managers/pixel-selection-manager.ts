@@ -557,6 +557,10 @@ export class PixelSelectionManager {
   private apply(state: PixelSelectionState) {
     this.state = state;
     this.transform.sync();
+
+    if (!state.quickMask) {
+      this.quickMask.reset();
+    }
     this.editor.notifyInteractionPreviewChanged();
   }
 
