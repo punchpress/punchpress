@@ -100,6 +100,11 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
 // One root per top-level render item, read from the engine render tree.
 const getArtRoots = (editor): HTMLElement[] => {
   return editor.getRenderTree().items.flatMap((item) => {
+    // A composite repaints its own canvas at every camera.
+    if (item.kind === "composite") {
+      return [];
+    }
+
     const element =
       item.kind === "layer"
         ? getPresentationElement(editor, item.nodeId)
