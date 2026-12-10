@@ -429,8 +429,13 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
           )
         : null;
     const patch = composeRasterHistoryPatch(commit.patch, rebase);
+    const checkpoints = this.tool.editor.rasterCheckpoints;
 
-    this.tool.editor.commitHistoryStep(this.historyMark, patch);
+    this.tool.editor.commitHistoryStep(
+      this.historyMark,
+      patch && checkpoints.track(this.node.id, patch)
+    );
+    checkpoints.markChanged(this.node.id);
     this.tool.clearActiveSession(this);
     return commit;
   }

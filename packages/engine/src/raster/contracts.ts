@@ -96,15 +96,35 @@ export type RasterSurface = {
 };
 
 export type RasterSurfaceResolver = {
+  // The surface already holds these pixels: future geometry reads map
+  // `bounds` 1:1 and `src` counts as its source, so nothing re-decodes.
+  adoptSnapshot?: (
+    targetId: string,
+    snapshot: { bounds: RasterRect; src: string }
+  ) => void;
   getSurfaceGeometry?: (
     targetId: string,
     sourceBounds: Readonly<RasterRect>
   ) => { bounds: RasterRect; pixelSize: RasterPixelSize } | null;
+  // Drops one resident surface so the next render decodes the node's src.
+  releaseSurface?: (targetId: string) => void;
   resetSurfaces?: () => void;
   snapshotSurface?: (
     targetId: string,
     sourceBounds?: Readonly<RasterRect>
   ) => (RasterRect & { src: string }) | null;
+  snapshotSurfaceAsync?: (
+    targetId: string,
+    region: RasterRect,
+    sourceBounds?: RasterRect
+  ) => Promise<
+    | (RasterPixelSize & {
+        pixelHeight: number;
+        pixelWidth: number;
+        src: string;
+      })
+    | null
+  >;
   retainTargets?: (targetIds: readonly string[]) => void;
   resampleSurface?: (request: {
     bounds: RasterRect;

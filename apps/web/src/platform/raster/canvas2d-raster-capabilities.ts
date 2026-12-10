@@ -15,7 +15,9 @@ export const browserCanvas2dCapabilities: Canvas2dRasterCapabilities = {
   },
   decodeImage: async (src) => {
     const image = new Image();
-
+    // Room assets are cross-origin; without CORS a painted canvas taints and
+    // the idle checkpoint cannot encode it.
+    image.crossOrigin = "anonymous";
     image.src = src;
     await image.decode();
     return image;

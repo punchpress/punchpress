@@ -8,6 +8,7 @@ import { finishEditingIfNeeded } from "../editing/editing-actions";
 import { recordPerfSpan } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
+import { snapshotRasterNode } from "../raster/snapshot-raster-node";
 import { exportArtboardSvg, exportDesignDocument } from "./export";
 import { getSnapshotWithNodes, loadDocumentSnapshot } from "./snapshot";
 
@@ -23,20 +24,7 @@ const getOutputNodes = async (editor) => {
       continue;
     }
 
-    const sourceBounds = {
-      height: node.baseHeight ?? node.height,
-      width: node.baseWidth ?? node.width,
-      x: node.baseX ?? 0,
-      y: node.baseY ?? 0,
-    };
-    const snapshotRegion =
-      editor.rasterSurface?.getSurfaceGeometry?.(node.id, sourceBounds)
-        ?.bounds ?? sourceBounds;
-    const snapshot = await editor.rasterSurface?.snapshotSurfaceAsync?.(
-      node.id,
-      snapshotRegion,
-      sourceBounds
-    );
+    const snapshot = await snapshotRasterNode(editor, node);
 
     if (!snapshot) {
       nodes.push(node);
@@ -45,10 +33,10 @@ const getOutputNodes = async (editor) => {
 
     nodes.push({
       ...node,
-      baseHeight: snapshotRegion.height,
-      baseWidth: snapshotRegion.width,
-      baseX: snapshotRegion.x,
-      baseY: snapshotRegion.y,
+      baseHeight: snapshot.bounds.height,
+      baseWidth: snapshot.bounds.width,
+      baseX: snapshot.bounds.x,
+      baseY: snapshot.bounds.y,
       mimeType: "image/png",
       pixelHeight: snapshot.pixelHeight,
       pixelWidth: snapshot.pixelWidth,
@@ -78,6 +66,7 @@ export const getDocumentAsync = async (editor) => {
     editor.finalizeEditing();
   }
 
+  await editor.rasterCheckpoints.flush();
   const nodes = await getOutputNodes(editor);
 
   return {
