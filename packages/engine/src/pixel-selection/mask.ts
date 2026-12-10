@@ -157,24 +157,25 @@ export const invertMask = (
   return trimMask(result);
 };
 
-export const translateMask = (mask: SelectionMask, dx: number, dy: number) => {
+/** Moves the mask by whole px, optionally onto a plane of another size. */
+export const translateMask = (
+  mask: SelectionMask,
+  dx: number,
+  dy: number,
+  plane = { height: mask.planeHeight, width: mask.planeWidth }
+) => {
   const moved = {
     ...mask.rect,
     x: mask.rect.x + Math.round(dx),
     y: mask.rect.y + Math.round(dy),
   };
-  const rect = intersectRect(moved, {
-    height: mask.planeHeight,
-    width: mask.planeWidth,
-    x: 0,
-    y: 0,
-  });
+  const rect = intersectRect(moved, { ...plane, x: 0, y: 0 });
 
   if (!rect) {
     return null;
   }
 
-  const result = createMask(mask.planeWidth, mask.planeHeight, rect);
+  const result = createMask(plane.width, plane.height, rect);
 
   copyMask(result, { ...mask, rect: moved });
   return trimMask(result);

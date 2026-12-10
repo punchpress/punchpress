@@ -113,8 +113,11 @@ export class PixelSelectionManager {
     return this.state.current;
   }
 
+  /** What Reselect restores; null while it no longer fits its plane. */
   get previous() {
-    return this.state.previous;
+    const { previous } = this.state;
+
+    return previous && this.fitsPlane(previous) ? previous : null;
   }
 
   get isQuickMask() {
@@ -164,13 +167,16 @@ export class PixelSelectionManager {
     return Boolean(this.getMask());
   }
 
-  /** The visible selection's mask; hidden when another plane is active. */
+  /**
+   * The visible selection's mask; hidden when another plane is active or
+   * the plane was resized under it (Undo of the resize shows it again).
+   */
   getMask(): SelectionMask | null {
     const { current } = this.state;
     const activePlane = resolveSelectionPlane(this.editor);
 
     if (
-      !(current && this.editor.getNode(current.planeId)) ||
+      !(current && this.fitsPlane(current)) ||
       (activePlane && activePlane.id !== current.planeId)
     ) {
       return null;
@@ -318,7 +324,8 @@ export class PixelSelectionManager {
   }
 
   reselect() {
-    const { current, previous } = this.state;
+    const { current } = this.state;
+    const { previous } = this;
 
     return previous && previous !== current
       ? this.commit({ ...this.state, current: previous }, "reselect")
@@ -456,12 +463,17 @@ export class PixelSelectionManager {
 
   /**
    * Deselects inside a caller's history step (crop, layer via copy) and
-   * returns the effect that restores the selection on undo.
+   * returns the effect that restores the selection on undo. `reselect` is
+   * what Reselect brings back, when the step moved the plane under it.
    */
-  deselectInStep() {
+  deselectInStep(reselect?: SelectionMask | null) {
     const before = this.state;
+    const previous =
+      before.current && reselect !== undefined
+        ? reselect && this.toSelection(before.current.planeId, reselect)
+        : before.current;
     const after = before.current
-      ? { ...before, current: null, previous: before.current }
+      ? { ...before, current: null, previous }
       : before;
 
     this.apply(after);
@@ -552,6 +564,16 @@ export class PixelSelectionManager {
     const mask = featherMask(rasterize(plane, shape, antiAlias), feather);
 
     return this.set(mask, { ...options, planeId: plane.id });
+  }
+
+  private fitsPlane(selection: PixelSelection) {
+    const plane = resolveSelectionPlane(this.editor, selection.planeId);
+
+    return (
+      plane?.id === selection.planeId &&
+      plane.width === selection.mask.planeWidth &&
+      plane.height === selection.mask.planeHeight
+    );
   }
 
   private toSelection(planeId: string, mask: SelectionMask): PixelSelection {
