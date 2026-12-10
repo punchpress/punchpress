@@ -28,4 +28,5 @@ scan.
 | Electron menu command bridge | [Desktop menu commands](desktop-menu-commands.md) |
 | SVG import behavior and normalization | [SVG import](svg-import.md) |
 | SVG export behavior | [SVG export](svg-export.md) |
+| Headless PNG/SVG render CLI and API | [Render command](render-command.md) |
 | Clipboard payloads and paste precedence | [Clipboard formats](clipboard-formats.md) |

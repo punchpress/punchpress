@@ -30,6 +30,7 @@
     "@hugeicons/react": "1.1.5",
     "@punchpress/engine": "workspace:*",
     "@punchpress/punch-schema": "workspace:*",
+    "@punchpress/render": "workspace:*",
     "@use-gesture/react": "10.3.1",
     "browser-fs-access": "0.31.0",
     "class-variance-authority": "0.7.1",

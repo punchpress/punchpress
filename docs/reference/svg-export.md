@@ -14,7 +14,10 @@ SVG export produces production output from editable document state.
 - Export reads the current document, not transient hover or drag state.
 - Hidden nodes are excluded.
 - Selected artboard export uses the artboard bounds as crop boundary.
-- Artboard background is included when set.
+- Artboard background is included when set. A `null` background exports
+  transparent.
+- Pixel output (PNG, JPG, headless render) omits the editable-document
+  metadata.
 - Text may be converted to outlines for production reliability.
 - Vector and path nodes export from current editable source and composition
   semantics.

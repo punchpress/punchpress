@@ -1,4 +1,6 @@
 import {
+  getFontFaceKey,
+  getFontFaceKeyId,
   PUNCH_FILE_FORMAT_VERSION,
   type NodeDocument,
   type TextNodeDocument,
@@ -10,7 +12,26 @@ export interface ExportDocument {
   contents: string;
   nodes: readonly NodeDocument[];
 }
-import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
+
+export interface ExportRegion {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+type LoadExportFont = (font: TextNodeDocument["font"]) => Promise<unknown>;
+
+interface SvgExportOptions {
+  // Off for pixel output: the metadata copy of the file repeats every raster.
+  metadata?: boolean;
+  // Crop box relative to the artboard's top-left.
+  region?: ExportRegion;
+}
+import {
+  buildNodeCapabilityGeometry,
+  getNodeFrameFromGeometry,
+} from "../nodes/node-capabilities";
 import { buildSvgExport } from "../nodes/node-svg-export";
 import { isDescendantOf } from "../nodes/node-tree";
 import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
@@ -67,14 +88,14 @@ const buildGeometryById = async (document, loadFont) => {
   const geometryById = new Map();
 
   for (const node of document.nodes) {
-    if (node.type === "text" && !fontPromises.has(node.font.postscriptName)) {
-      fontPromises.set(node.font.postscriptName, loadFont(node.font));
+    const fontKey =
+      node.type === "text" ? getFontFaceKeyId(getFontFaceKey(node.font)) : null;
+
+    if (fontKey && !fontPromises.has(fontKey)) {
+      fontPromises.set(fontKey, loadFont(node.font));
     }
 
-    const font =
-      node.type === "text"
-        ? await fontPromises.get(node.font.postscriptName)
-        : null;
+    const font = fontKey ? await fontPromises.get(fontKey) : null;
 
     if (node.type === "vector") {
       continue;
@@ -103,8 +124,16 @@ const buildGeometryById = async (document, loadFont) => {
   return geometryById;
 };
 
-const withDocumentMetadata = (svg, document: ExportDocument) => {
-  const metadata = [
+const withDocumentMetadata = (
+  svg,
+  document: ExportDocument,
+  metadata = true
+) => {
+  if (!metadata) {
+    return svg;
+  }
+
+  const markup = [
     "<metadata>",
     `<punchpress-document version="${PUNCH_FILE_FORMAT_VERSION}">`,
     escapeMetadata(JSON.stringify(JSON.parse(document.contents))),
@@ -112,12 +141,12 @@ const withDocumentMetadata = (svg, document: ExportDocument) => {
     "</metadata>",
   ].join("");
 
-  return svg.replace("</svg>", `${metadata}</svg>`);
+  return svg.replace("</svg>", () => `${markup}</svg>`);
 };
 
 export const exportDesignDocument = async (
   document: ExportDocument,
-  loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
+  loadFont: LoadExportFont
 ) => {
   const nodes = document.nodes.filter((node) =>
     shouldExportNode(document, node)
@@ -133,7 +162,8 @@ export const exportDesignDocument = async (
 export const exportArtboardSvg = async (
   document: ExportDocument,
   artboardId: string,
-  loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
+  loadFont: LoadExportFont,
+  options: SvgExportOptions = {}
 ) => {
   const artboard = document.nodes.find((node) => node.id === artboardId);
 
@@ -148,15 +178,82 @@ export const exportArtboardSvg = async (
       shouldExportNode(document, node)
     );
   });
+  const region = options.region ?? {
+    height: artboard.height,
+    width: artboard.width,
+    x: 0,
+    y: 0,
+  };
   const geometryById = await buildGeometryById(document, loadFont);
   const svg = buildSvgExport(nodes, geometryById, {
     background: artboard.background,
-    height: artboard.height,
+    height: region.height,
     nodeById: getNodeById(document),
-    offsetX: artboard.transform.x,
-    offsetY: artboard.transform.y,
-    width: artboard.width,
+    offsetX: artboard.transform.x + region.x,
+    offsetY: artboard.transform.y + region.y,
+    width: region.width,
   });
 
-  return withDocumentMetadata(svg, document);
+  return withDocumentMetadata(svg, document, options.metadata);
+};
+
+// Every visible node over a document-space box, on a transparent background.
+export const exportRegionSvg = async (
+  document: ExportDocument,
+  region: ExportRegion,
+  loadFont: LoadExportFont,
+  options: Pick<SvgExportOptions, "metadata"> = {}
+) => {
+  const nodes = document.nodes.filter((node) =>
+    shouldExportNode(document, node)
+  );
+  const geometryById = await buildGeometryById(document, loadFont);
+  const svg = buildSvgExport(nodes, geometryById, {
+    background: null,
+    height: region.height,
+    nodeById: getNodeById(document),
+    offsetX: region.x,
+    offsetY: region.y,
+    width: region.width,
+  });
+
+  return withDocumentMetadata(svg, document, options.metadata);
+};
+
+// A node's drawn bounds in document space, rotation included.
+export const getNodeExportBounds = async (
+  document: ExportDocument,
+  nodeId: string,
+  loadFont: LoadExportFont
+): Promise<ExportRegion | null> => {
+  const node = document.nodes.find((candidate) => candidate.id === nodeId);
+
+  if (!node) {
+    return null;
+  }
+
+  if (node.type === "artboard") {
+    return {
+      height: node.height,
+      width: node.width,
+      x: node.transform.x,
+      y: node.transform.y,
+    };
+  }
+
+  const geometryById = await buildGeometryById(document, loadFont);
+  const bounds = getNodeFrameFromGeometry(
+    node,
+    geometryById.get(node.id),
+    "selection"
+  )?.bounds;
+
+  return bounds
+    ? {
+        height: bounds.maxY - bounds.minY,
+        width: bounds.maxX - bounds.minX,
+        x: bounds.minX,
+        y: bounds.minY,
+      }
+    : null;
 };

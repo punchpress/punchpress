@@ -14,14 +14,19 @@ const textDecoder = new TextDecoder();
 
 const DATA_URL_PATTERN = /^data:([^;,]+)(;base64)?,(.*)$/;
 
-const encodeBase64 = (bytes: Uint8Array) => {
-  let binary = "";
+const BASE64_CHUNK = 0x80_00;
 
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
+// Chunked: per-byte concatenation stalls on 30 MB print rasters.
+const encodeBase64 = (bytes: Uint8Array) => {
+  const chunks: string[] = [];
+
+  for (let offset = 0; offset < bytes.length; offset += BASE64_CHUNK) {
+    chunks.push(
+      String.fromCharCode(...bytes.subarray(offset, offset + BASE64_CHUNK))
+    );
   }
 
-  return btoa(binary);
+  return btoa(chunks.join(""));
 };
 
 const decodeBase64 = (value: string) => {

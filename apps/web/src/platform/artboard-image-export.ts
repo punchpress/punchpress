@@ -1,4 +1,6 @@
 import type { Editor } from "@punchpress/engine";
+import { addPngMetadata } from "@punchpress/render/png-metadata";
+import { rasterizeSvg } from "@punchpress/render/rasterize-svg";
 import { getSaveFormatMimeType } from "./save-file-as";
 
 const JPEG_QUALITY = 0.92;
@@ -26,59 +28,28 @@ export const renderArtboardImage = async (
   artboard,
   format: "jpg" | "png"
 ) => {
-  const svg = await editor.exportSelectedArtboardSvg(artboard.id);
+  const svg = await editor.exportSelectedArtboardSvg(artboard.id, {
+    metadata: false,
+  });
 
   if (!svg) {
     throw new Error("Could not render the artboard.");
   }
 
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(artboard.width));
-  canvas.height = Math.max(1, Math.round(artboard.height));
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw new Error("Could not create an image canvas.");
-  }
+  const blob = await rasterizeSvg({
+    fill:
+      format === "jpg" ? artboard.background || JPEG_FALLBACK_BACKGROUND : null,
+    height: Math.max(1, Math.round(artboard.height)),
+    mimeType: getSaveFormatMimeType(format),
+    quality: JPEG_QUALITY,
+    svg,
+    width: Math.max(1, Math.round(artboard.width)),
+  });
 
   if (format === "jpg") {
-    context.fillStyle = artboard.background || JPEG_FALLBACK_BACKGROUND;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    return blob;
   }
 
-  await drawSvg(context, svg);
-
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob);
-          return;
-        }
-
-        reject(new Error(`Could not encode the artboard as ${format}.`));
-      },
-      getSaveFormatMimeType(format),
-      JPEG_QUALITY
-    );
-  });
-};
-
-const drawSvg = async (context: CanvasRenderingContext2D, svg: string) => {
-  const image = new Image();
-  const objectUrl = URL.createObjectURL(
-    new Blob([svg], { type: "image/svg+xml" })
-  );
-
-  try {
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Could not render the artboard."));
-      image.src = objectUrl;
-    });
-
-    context.drawImage(image, 0, 0);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
+  const png = addPngMetadata(new Uint8Array(await blob.arrayBuffer()), 72);
+  return new Blob([png], { type: "image/png" });
 };

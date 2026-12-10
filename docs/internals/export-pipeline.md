@@ -14,6 +14,8 @@ Export converts editable document state into production output.
 - Engine document actions expose export commands.
 - Node export helpers serialize node output.
 - Artboard export crops to selected artboard bounds.
+- `@punchpress/render` owns SVG-to-pixels (`rasterizeSvg`, PNG metadata) for
+  both the app and the headless [render command](../reference/render-command.md).
 - Platform adapters save the exported bytes.
 
 ## Rules
