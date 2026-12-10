@@ -47,12 +47,7 @@ export const createImportSession = (
   const nodes: NodeDraft[] = [];
   const images: ImageDraft[] = [];
   const fonts = new Map<string, LocalFontDescriptor>();
-  const bounds = {
-    maxX: Number.NEGATIVE_INFINITY,
-    maxY: Number.NEGATIVE_INFINITY,
-    minX: Number.POSITIVE_INFINITY,
-    minY: Number.POSITIVE_INFINITY,
-  };
+  const extents = new Map<string, readonly Point[]>();
   const report = createIssueReport();
   let remainingElements = limits.maxElements;
 
@@ -72,15 +67,9 @@ export const createImportSession = (
       fonts.set(key, font);
       return true;
     },
-    bounds,
-    // Content extent in import space, used to center a point placement.
-    coverPoints: (points: readonly Point[]) => {
-      for (const { x, y } of points) {
-        bounds.minX = Math.min(bounds.minX, x);
-        bounds.minY = Math.min(bounds.minY, y);
-        bounds.maxX = Math.max(bounds.maxX, x);
-        bounds.maxY = Math.max(bounds.maxY, y);
-      }
+    // A node's extent in import space, for centering and content fitting.
+    coverPoints: (nodeId: string, points: readonly Point[]) => {
+      extents.set(nodeId, points);
     },
     dispose: () => {
       project.remove();
@@ -88,6 +77,26 @@ export const createImportSession = (
       previousScope.activate();
     },
     elementsById: indexElementsById(root),
+    // The box around `nodes`, or null when none of them has an extent.
+    measure: (nodes: readonly NodeDraft[]) => {
+      const box = {
+        maxX: Number.NEGATIVE_INFINITY,
+        maxY: Number.NEGATIVE_INFINITY,
+        minX: Number.POSITIVE_INFINITY,
+        minY: Number.POSITIVE_INFINITY,
+      };
+
+      for (const node of nodes) {
+        for (const { x, y } of extents.get(node.id) ?? []) {
+          box.minX = Math.min(box.minX, x);
+          box.minY = Math.min(box.minY, y);
+          box.maxX = Math.max(box.maxX, x);
+          box.maxY = Math.max(box.maxY, y);
+        }
+      }
+
+      return Object.values(box).every(Number.isFinite) ? box : null;
+    },
     fonts,
     images,
     nodes,

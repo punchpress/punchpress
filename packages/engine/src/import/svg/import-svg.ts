@@ -49,23 +49,24 @@ export const importSvg = async (
     return createEmptyResult([{ kind: "invalid", message: parsed.error }]);
   }
 
+  const { target } = options;
   const content =
-    options.target?.kind === "frame" && !hasIntrinsicSize(parsed.root)
+    target?.kind === "frame" && !hasIntrinsicSize(parsed.root)
       ? measureContent(parsed.root, options, limits)
       : null;
   const { rootId, session } = runImport(parsed.root, options, limits, content);
-
-  const { assets, nodes } = await buildRecords(session);
+  const { assets, nodes } = await buildRecords(
+    session,
+    target?.kind === "point"
+      ? (kept) => centerOn(kept, session.measure(kept), target)
+      : undefined
+  );
 
   if (nodes.length <= 1) {
     return createEmptyResult([
       ...session.report.issues,
       { kind: "invalid", message: "No importable SVG content found." },
     ]);
-  }
-
-  if (options.target?.kind === "point") {
-    centerOn(nodes, session.bounds, options.target);
   }
 
   return {
@@ -100,14 +101,15 @@ const measureContent = (
   options: SvgImportOptions,
   limits: SvgImportLimits
 ): Box | null => {
-  const { bounds } = runImport(
+  const { session } = runImport(
     root,
     { ...options, target: undefined },
     limits,
     null
-  ).session;
+  );
+  const bounds = session.measure(session.nodes);
 
-  return Number.isFinite(bounds.minX)
+  return bounds
     ? {
         height: bounds.maxY - bounds.minY,
         width: bounds.maxX - bounds.minX,
@@ -168,9 +170,13 @@ const importRoot = (
 
 const centerOn = (
   nodes: NodeDraft[],
-  bounds: ImportSession["bounds"],
+  bounds: ReturnType<ImportSession["measure"]>,
   point: { x: number; y: number }
 ) => {
+  if (!bounds) {
+    return;
+  }
+
   const dx = point.x - (bounds.minX + bounds.maxX) / 2;
   const dy = point.y - (bounds.minY + bounds.maxY) / 2;
 

@@ -132,6 +132,7 @@ export const importImage = (
     src: `data:${image.mimeType};base64,${decoded.payload}`,
   });
   session.coverPoints(
+    node.id,
     [
       { x: frame.x, y: frame.y },
       { x: frame.x + frame.width, y: frame.y },

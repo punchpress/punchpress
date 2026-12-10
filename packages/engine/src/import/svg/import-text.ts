@@ -131,8 +131,9 @@ const createTextNode = (
     { x: userBox.minX, y: userBox.maxY },
     { x: userBox.maxX, y: userBox.maxY },
   ].map((point) => applyMatrix(scope.matrix, point));
+  const id = createId();
 
-  session.coverPoints(corners);
+  session.coverPoints(id, corners);
 
   return {
     appearance: buildAppearance(
@@ -151,7 +152,7 @@ const createTextNode = (
     ),
     font: resolveFont(session, style),
     fontSize,
-    id: createId(),
+    id,
     opacity,
     parentId: scope.parentId,
     text: line.text,

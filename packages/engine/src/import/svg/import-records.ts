@@ -14,14 +14,43 @@ const WHITESPACE = /\s+/g;
 // Hashes assets, then keeps only records the store validators accept: a
 // record that fails is reported as `invalid` and dropped with its children
 // and any image over it, so a bad layer never throws inside the editor.
-export const buildRecords = async (session: ImportSession) => {
-  const assets = await createAssets(session);
-  const validAssets = assets.filter((asset) =>
+// `place` moves the surviving nodes before the final validation pass.
+export const buildRecords = async (
+  session: ImportSession,
+  place?: (nodes: NodeDraft[]) => void
+) => {
+  const assets = (await createAssets(session)).filter((asset) =>
     passes(session, "image asset", () => AssetRecordType.validate(asset))
   );
-  const assetIds = new Set(validAssets.map((asset) => asset.id));
+  const assetIds = new Set(assets.map((asset) => asset.id));
+  let nodes = keepValid(session, session.nodes, assetIds);
+
+  if (place) {
+    place(nodes);
+    nodes = keepValid(session, nodes, assetIds);
+  }
+
+  return { assets, nodes: pruneEmptyGroups(nodes) };
+};
+
+export const toNodeRecords = (nodes: NodeDraft[]) => {
+  const lastIndex = new Map<string, string>();
+
+  return nodes.map((node) => {
+    const index = getIndexBetween(lastIndex.get(node.parentId) ?? null, null);
+    lastIndex.set(node.parentId, index);
+    return toNodeRecord(node, index);
+  });
+};
+
+const keepValid = (
+  session: ImportSession,
+  drafts: NodeDraft[],
+  assetIds: Set<string>
+) => {
   const dropped = new Set<string>();
-  const nodes = session.nodes.filter((node) => {
+
+  return drafts.filter((node) => {
     const kept =
       !dropped.has(node.parentId) &&
       (node.type !== "image" || assetIds.has(node.assetId as string)) &&
@@ -34,18 +63,6 @@ export const buildRecords = async (session: ImportSession) => {
     }
 
     return kept;
-  });
-
-  return { assets: validAssets, nodes: pruneEmptyGroups(nodes) };
-};
-
-export const toNodeRecords = (nodes: NodeDraft[]) => {
-  const lastIndex = new Map<string, string>();
-
-  return nodes.map((node) => {
-    const index = getIndexBetween(lastIndex.get(node.parentId) ?? null, null);
-    lastIndex.set(node.parentId, index);
-    return toNodeRecord(node, index);
   });
 };
 

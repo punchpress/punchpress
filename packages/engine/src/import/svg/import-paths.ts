@@ -53,11 +53,13 @@ export const importShape = (
       return;
     }
 
+    const id = createId();
+
     session.addNode({
       appearance,
       contours,
       fillRule: scope.style.fillRule === "evenodd" ? "evenodd" : "nonzero",
-      id: createId(),
+      id,
       opacity: scope.style.opacity,
       parentId: scope.parentId,
       transform: {
@@ -70,7 +72,7 @@ export const importShape = (
       type: "path",
       visible: !isHidden(scope.style),
     });
-    session.coverPoints([
+    session.coverPoints(id, [
       { x: worldBox.minX, y: worldBox.minY },
       { x: worldBox.maxX, y: worldBox.maxY },
     ]);
