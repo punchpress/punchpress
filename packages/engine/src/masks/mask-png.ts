@@ -25,6 +25,21 @@ export const decodePngDataUrl = (
   }
 };
 
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+// Straight RGBA from PNG file bytes, or null when the bytes are not a PNG.
+export const decodePngBytes = (bytes: Uint8Array): RgbaPixels | null => {
+  if (!PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) {
+    return null;
+  }
+
+  try {
+    return toRgba(decode(bytes));
+  } catch {
+    return null;
+  }
+};
+
 export const encodePngDataUrl = ({ data, height, width }: RgbaPixels) =>
   `data:image/png;base64,${toBase64(
     encode({ channels: 4, data, depth: 8, height, width })

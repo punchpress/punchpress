@@ -543,6 +543,36 @@ describe("images the editor must decode first", () => {
     expect(savedAlpha(src, 1, 0, 2)).toBe(0);
   });
 
+  test("From Transparency keeps hidden color in a PNG served from a host", async () => {
+    const png = Buffer.from(createPhotoSrc(4).split(",")[1], "base64");
+    const server = Bun.serve({
+      fetch: () =>
+        new Response(png, { headers: { "content-type": "image/png" } }),
+      port: 0,
+    });
+    const editor = new Editor();
+    editor.getState().loadNodes([
+      {
+        ...createPhotoEditor(4).getNode("photo"),
+        src: `http://localhost:${server.port}/photo.png`,
+      },
+    ] as never);
+    editor.select("photo");
+
+    try {
+      expect(await editor.addMask("transparency")).toBe(true);
+    } finally {
+      server.stop();
+    }
+
+    const pixels = decodePngDataUrl(editor.getNode("photo").src);
+    expect(Array.from(pixels?.data.slice(0, 4) ?? [])).toEqual([
+      255, 0, 0, 255,
+    ]);
+    expect(maskValue(editor, 0, 0)).toBe(0);
+    expect(maskValue(editor, 1, 0)).toBe(255);
+  });
+
   test("Apply leaves the mask when the image cannot be decoded", async () => {
     const editor = createJpegEditor();
 

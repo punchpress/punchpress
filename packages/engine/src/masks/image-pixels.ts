@@ -1,5 +1,6 @@
 import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
 import {
+  decodePngBytes,
   decodePngDataUrl,
   encodePngDataUrl,
   type RgbaPixels,
@@ -43,36 +44,47 @@ export const readImagePixels = (editor, node): ImagePixels | null => {
 };
 
 // For images `readImagePixels` cannot read synchronously (a JPEG, or a host
-// URL, with no resident surface): the browser decodes them. Null when the
-// runtime has no decoder or the image fails to load.
+// URL, with no resident surface). PNG bytes decode in JS, keeping color
+// under transparent pixels; other formats go to the browser's decoder. Null
+// when nothing can decode the image or it fails to load.
 export const decodeImagePixels = async (node): Promise<ImagePixels | null> => {
+  if (!node.src) {
+    return null;
+  }
+
+  try {
+    const bytes = await (await fetch(node.src)).arrayBuffer();
+    const pixels =
+      decodePngBytes(new Uint8Array(bytes)) ?? (await decodeWithBrowser(bytes));
+
+    return pixels && { ...pixels, bounds: getSourceBounds(node) };
+  } catch {
+    return null;
+  }
+};
+
+const decodeWithBrowser = async (
+  bytes: ArrayBuffer
+): Promise<RgbaPixels | null> => {
   if (
-    !node.src ||
     typeof createImageBitmap !== "function" ||
     typeof OffscreenCanvas !== "function"
   ) {
     return null;
   }
 
-  try {
-    const blob = await (await fetch(node.src)).blob();
-    const bitmap = await createImageBitmap(blob, {
-      colorSpaceConversion: "none",
-      premultiplyAlpha: "none",
-    });
-    const { height, width } = bitmap;
-    const context = new OffscreenCanvas(width, height).getContext("2d");
+  const bitmap = await createImageBitmap(new Blob([bytes]), {
+    colorSpaceConversion: "none",
+    premultiplyAlpha: "none",
+  });
+  const { height, width } = bitmap;
+  const context = new OffscreenCanvas(width, height).getContext("2d");
 
-    context?.drawImage(bitmap, 0, 0);
-    bitmap.close();
-    const image = context?.getImageData(0, 0, width, height);
+  context?.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const image = context?.getImageData(0, 0, width, height);
 
-    return image
-      ? { bounds: getSourceBounds(node), data: image.data, height, width }
-      : null;
-  } catch {
-    return null;
-  }
+  return image ? { data: image.data, height, width } : null;
 };
 
 // Writes pixels covering the same rect `readImagePixels` returned. Resident
