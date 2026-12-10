@@ -1,4 +1,7 @@
-import { isInputElement } from "@punchpress/engine";
+import {
+  isInputElement,
+  shouldIgnoreGlobalShortcutTarget,
+} from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
@@ -27,7 +30,8 @@ const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
   return true;
 };
 
-// Edit > Select All: a focused text field selects its own text.
+// Edit > Select All: a focused text field selects its own text; an open
+// dialog or menu keeps the canvas selection as it is.
 const handleEditCommand = (editor, command: DesktopEditorCommand) => {
   if (command.type !== "edit") {
     return false;
@@ -42,7 +46,7 @@ const handleEditCommand = (editor, command: DesktopEditorCommand) => {
     field.select();
   } else if (isInputElement(field)) {
     window.getSelection()?.selectAllChildren(field as HTMLElement);
-  } else {
+  } else if (!shouldIgnoreGlobalShortcutTarget(field)) {
     runSelectCommand(editor, "select.all");
   }
 

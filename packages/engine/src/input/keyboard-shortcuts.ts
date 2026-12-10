@@ -44,8 +44,13 @@ export const handleEditingShortcutKeyDown = (editor, event, key) => {
       return true;
     }
 
-    // Quick Mask edits the selection, so no layer is copied out of it.
-    if (editor.selectedNodeIds.length === 0 || editor.pixelSelection.isQuickMask) {
+    // Layer via Cut needs selected Raster pixels, and Quick Mask edits the
+    // selection, so neither falls back to duplicating the layer.
+    if (
+      event.shiftKey ||
+      editor.pixelSelection.isQuickMask ||
+      editor.selectedNodeIds.length === 0
+    ) {
       return true;
     }
 

@@ -172,8 +172,9 @@ export type SelectCommandId = (typeof SELECT_COMMANDS)[number]["id"];
 const findCommand = (id: SelectCommandId) =>
   SELECT_COMMANDS.find((command) => command.id === id);
 
+// Photoshop greys these menus out while a modal edit is open.
 export const canRunSelectCommand = (editor: Editor, id: SelectCommandId) =>
-  findCommand(id)?.canRun(editor) ?? false;
+  !editor.pixelSelection.isModal && (findCommand(id)?.canRun(editor) ?? false);
 
 export const runSelectCommand = (editor: Editor, id: SelectCommandId) =>
   canRunSelectCommand(editor, id)

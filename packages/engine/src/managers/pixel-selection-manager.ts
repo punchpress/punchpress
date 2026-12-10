@@ -162,6 +162,15 @@ export class PixelSelectionManager {
     );
   }
 
+  /** True while Crop, Color Range, or Transform Selection holds the canvas. */
+  get isModal() {
+    return Boolean(
+      this.editor.rasterCropSession ||
+        this.colorRange.state ||
+        this.transform.session
+    );
+  }
+
   /** True when a selection shows on the active layer's plane. */
   get isActive() {
     return Boolean(this.getMask());
