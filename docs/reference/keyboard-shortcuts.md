@@ -18,6 +18,7 @@ read_when:
 | `h` | Hand tool |
 | `b` | Brush tool |
 | `e` | Eraser tool |
+| `c` | Comment tool |
 | `r` | Shape tool, polygon |
 | `o` | Shape tool, ellipse |
 | `s` | Shape tool, star |

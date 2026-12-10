@@ -31,6 +31,7 @@ and future clients should converge here instead of inventing parallel behavior.
 | Clipboard | `copySelection`, `pasteClipboardContent`, `pasteText`. |
 | History | `undo`, `redo`, `markHistoryStep`, `commitHistoryStep(mark, effect?)`, `cancelGesture`, `revertToMark`, `hasOpenHistoryStep`, `isDirty`, `subscribeDirtyState`. |
 | Inspection | debug dump, selection properties (`getSelectionInspection()` for panel structure, `getSelectionProperty(id)`, `getSelectionColors()`), path corner inspection, overlay state, node geometry, layer rows. |
+| Comments | `getCommentThreads(status?)`, `getThreadComments(threadId)`, `getCommentPins()`, `postComment(anchor \| { threadId }, body, authorId?)`, `editComment`, `deleteComment`, `deleteThread`, `resolveThread`, `reopenThread`, `setThreadWork(threadId, "fixing" \| "fixed" \| null, by?)`, `moveThread`; UI state `openThread`, `startComment`, `closeComments`, `setShowResolvedComments`. Never undoable. The author is the `commentAuthor` constructor option. Agents use `readComments`, `answerComment`, `writeComment` (package exports) with frame-local coordinates and typed refusals. |
 | Raster host | Constructor-injected `RasterSurfaceResolver` for finite browser or headless Raster targets. |
 | Raster editing | Raster aspect lock and async resize session commands; `getRasterTargetState`; Crop start, update, commit, cancel, and preview. |
 
