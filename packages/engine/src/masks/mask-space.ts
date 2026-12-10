@@ -82,7 +82,7 @@ export const getMaskAllocationBounds = (
   };
 };
 
-const getContentRegion = (editor, node): RasterRect | null => {
+export const getContentRegion = (editor, node): RasterRect | null => {
   if (node.type === "image") {
     return getRasterSurfaceBounds(editor, node);
   }

@@ -74,7 +74,7 @@ export const applyClip = (
 };
 
 // SVG path data for vector mask contours (handles are relative to points).
-const getVectorMaskPathData = (contours: readonly VectorContourDocument[]) => {
+export const getVectorMaskPathData = (contours: readonly VectorContourDocument[]) => {
   return contours.map(getContourPathData).join(" ");
 };
 
