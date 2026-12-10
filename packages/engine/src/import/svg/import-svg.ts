@@ -4,6 +4,7 @@ import { importChildren } from "./import-elements";
 import { buildRecords, toNodeRecords } from "./import-records";
 import {
   createImportSession,
+  getContainerPath,
   type ImportSession,
   isHidden,
   type NodeDraft,
@@ -146,6 +147,14 @@ const importRoot = (
     type: "group",
     visible: !isHidden(style),
   });
+  for (const sheet of Array.from(root.getElementsByTagName("style"))) {
+    session.report.count({
+      element: "style",
+      kind: "unsupported-element",
+      path: getContainerPath(sheet),
+    });
+  }
+
   importChildren(session, root, {
     matrix: multiply(placement, viewport.matrix),
     parentId: id,

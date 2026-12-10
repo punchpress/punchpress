@@ -152,6 +152,22 @@ export const describeElement = (element: Element) => {
   return id ? `${element.localName}#${id}` : element.localName;
 };
 
+// The report path of the element containing `element`, as importers build
+// it while descending (`svg/defs`).
+export const getContainerPath = (element: Element) => {
+  const names: string[] = [];
+
+  for (
+    let parent = element.parentNode as Element | null;
+    parent?.parentNode && parent.parentNode.nodeType === 1;
+    parent = parent.parentNode as Element
+  ) {
+    names.unshift(describeElement(parent));
+  }
+
+  return ["svg", ...names].join("/");
+};
+
 export const isHidden = (style: SvgStyle) => {
   return style.display === "none" || style.visibility !== "visible";
 };

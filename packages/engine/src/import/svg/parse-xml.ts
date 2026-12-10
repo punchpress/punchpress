@@ -13,7 +13,8 @@ const ENTITY_DECLARATION = /<!ENTITY/i;
 
 // Parses SVG text without a DOM. Entity declarations are refused outright so
 // nested expansion (billion laughs) never runs; xmldom resolves no external
-// entities.
+// entities. Recoverable errors (an undefined `&nbsp;`) keep the document;
+// only fatal ones reject it.
 export const parseSvgXml = (
   source: string,
   limits: SvgImportLimits
@@ -29,9 +30,7 @@ export const parseSvgXml = (
   let fatal: string | null = null;
   const document = new DOMParser({
     errorHandler: {
-      error: (message: string) => {
-        fatal ??= message;
-      },
+      error: () => undefined,
       fatalError: (message: string) => {
         fatal ??= message;
       },

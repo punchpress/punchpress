@@ -44,6 +44,8 @@ const ELEMENT_IMPORTERS: Record<string, ElementImporter | null> = {
   polyline: importShape,
   radialGradient: null,
   rect: importShape,
+  // Stylesheets are reported once per sheet by the root import.
+  style: null,
   svg: (session, element, scope) => importNestedSvg(session, element, scope),
   symbol: null,
   text: importText,

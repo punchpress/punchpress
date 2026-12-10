@@ -122,18 +122,38 @@ const isPng = (bytes: Uint8Array) =>
 const readAscii = (bytes: Uint8Array, start: number, length: number) =>
   String.fromCharCode(...bytes.subarray(start, start + length));
 
-// Walks JPEG segments to the first start-of-frame marker.
+// Walks JPEG segments to the first start-of-frame marker. Any number of
+// 0xFF fill bytes may precede a marker, and standalone markers (TEM, RSTn)
+// carry no length; end-of-image ends the search.
 const readJpegSize = (bytes: Uint8Array) => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let offset = 2;
 
-  while (offset + 9 < bytes.length) {
+  while (offset + 1 < bytes.length) {
     if (bytes[offset] !== 0xff) {
       return null;
     }
 
     const marker = bytes[offset + 1];
-    const length = view.getUint16(offset + 2);
+
+    if (marker === 0xff) {
+      offset += 1;
+      continue;
+    }
+
+    if (marker === 0xd9) {
+      return null;
+    }
+
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+      offset += 2;
+      continue;
+    }
+
+    if (offset + 9 >= bytes.length) {
+      return null;
+    }
+
     const isFrame =
       marker >= 0xc0 &&
       marker <= 0xcf &&
@@ -148,7 +168,7 @@ const readJpegSize = (bytes: Uint8Array) => {
       };
     }
 
-    offset += 2 + length;
+    offset += 2 + view.getUint16(offset + 2);
   }
 
   return null;

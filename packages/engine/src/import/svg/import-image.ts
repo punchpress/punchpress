@@ -19,6 +19,7 @@ interface Rect {
 
 const FIT_EPSILON = 1e-6;
 const MAX_REPORTED_HREF = 120;
+const DATA_URI = /^data:/i;
 
 // A base64 PNG or JPEG `<image>` becomes an image node over a content-hashed
 // asset. External hrefs are reported, never fetched.
@@ -30,7 +31,7 @@ export const importImage = (
   const href =
     element.getAttribute("href") || element.getAttribute("xlink:href") || "";
 
-  if (!href.startsWith("data:")) {
+  if (!DATA_URI.test(href)) {
     if (href) {
       session.report.add({
         href: href.slice(0, MAX_REPORTED_HREF),
