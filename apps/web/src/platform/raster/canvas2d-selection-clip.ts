@@ -3,11 +3,11 @@ import {
   type RasterDirtyRegion,
   type RasterStrokeContext,
 } from "@punchpress/engine";
+import { createMaskCanvas, getPixelRegion } from "./canvas2d-plane-pixels";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
-import { createMaskCanvas, getPixelRegion } from "./canvas2d-plane-pixels";
 
 /**
  * Brush and Eraser under a Pixel Selection. Dabs paint an unclipped copy
@@ -142,7 +142,17 @@ export const createCanvas2dSelectionClip = ({
       context.save();
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(area.x, area.y, width, height);
-      context.drawImage(kept, x, y, width, height, area.x, area.y, width, height);
+      context.drawImage(
+        kept,
+        x,
+        y,
+        width,
+        height,
+        area.x,
+        area.y,
+        width,
+        height
+      );
       context.globalCompositeOperation = "lighter";
       context.drawImage(
         scratch,

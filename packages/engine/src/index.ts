@@ -245,6 +245,10 @@ export type {
 } from "./raster/contracts";
 export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
+export {
+  MODIFY_LIMITS,
+  type ModifyCommand,
+} from "./pixel-selection/modify";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
 export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
 export {

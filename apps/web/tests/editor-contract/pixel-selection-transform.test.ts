@@ -74,7 +74,12 @@ describe("Transform Selection", () => {
     });
 
     editor.undo();
-    expect(coverage(editor, [[25, 25], [35, 35]])).toEqual([255, 0]);
+    expect(
+      coverage(editor, [
+        [25, 25],
+        [35, 35],
+      ])
+    ).toEqual([255, 0]);
   });
 
   test("drag inside moves and Alt scales from the center", () => {
@@ -95,7 +100,7 @@ describe("Transform Selection", () => {
 
   test("Escape cancels without a history step", () => {
     const editor = createScene();
-    const escape = {
+    const escapeKey = {
       altKey: false,
       code: "Escape",
       ctrlKey: false,
@@ -107,7 +112,7 @@ describe("Transform Selection", () => {
 
     editor.pixelSelection.transform.begin();
     drag(editor, { x: 30, y: 30 }, { x: 50, y: 50 });
-    editor.handleCanvasShortcutKeyDown(escape, "escape");
+    editor.handleCanvasShortcutKeyDown(escapeKey, "escape");
 
     expect(editor.pixelSelection.transform.session).toBeNull();
     expect(editor.pixelSelection.getMask()?.rect).toEqual({

@@ -20,7 +20,6 @@ export const CanvasQuickMaskOverlay = () => {
 
   return (
     <canvas
-      aria-hidden="true"
       className="canvas-quick-mask z-30"
       data-testid="quick-mask-overlay"
       ref={canvasRef}

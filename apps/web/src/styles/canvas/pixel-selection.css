@@ -25,12 +25,12 @@
   }
 
   .canvas-quick-mask {
-    image-rendering: pixelated;
-    left: 0;
-    opacity: var(--canvas-quick-mask-opacity);
-    pointer-events: none;
     position: absolute;
     top: 0;
+    left: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+    opacity: var(--canvas-quick-mask-opacity);
     transform-origin: 0 0;
   }
 

@@ -209,6 +209,24 @@ const isSelectionTransformPress = (editor, event) =>
   Boolean(event.target.closest(".canvas-surface")) &&
   !event.target.closest("[data-pixel-selection-transform-controls]");
 
+const startSelectionTransformPress = (editor, event) => {
+  const getCanvasPoint = (clientX, clientY) => {
+    const point = getCanvasClientPoint(editor, clientX, clientY);
+
+    return { x: round(point.x, 2), y: round(point.y, 2) };
+  };
+
+  startCanvasToolPlacementSession({
+    editor,
+    event,
+    getCanvasPoint,
+    session: editor.dispatchCanvasPointerDown({
+      event,
+      point: getCanvasPoint(event.clientX, event.clientY),
+    }),
+  });
+};
+
 const commitCropFromOutsidePress = (editor, event) => {
   if (
     editor.rasterCropSession &&
@@ -282,12 +300,12 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         return;
       }
 
-      const transformingSelection = isSelectionTransformPress(editor, event);
+      if (isSelectionTransformPress(editor, event)) {
+        startSelectionTransformPress(editor, event);
+        return;
+      }
 
-      if (
-        !transformingSelection &&
-        shouldIgnoreCanvasPointerTarget(event, activeTool)
-      ) {
+      if (shouldIgnoreCanvasPointerTarget(event, activeTool)) {
         return;
       }
 
@@ -308,7 +326,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
       }
 
       const hitNodeId =
-        activeTool === "pointer" && !transformingSelection
+        activeTool === "pointer"
           ? measurePerf(PERF_SPANS.pointerDownHitTestDeep, () =>
               getCanvasDeepLeafNodeIdAtPoint(
                 editor,
@@ -318,7 +336,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
             )
           : null;
       const artboardBodyNodeId =
-        activeTool === "pointer" && !(hitNodeId || transformingSelection)
+        activeTool === "pointer" && !hitNodeId
           ? measurePerf(PERF_SPANS.pointerDownHitTestArtboard, () =>
               getTopmostVisibleArtboardIdAtPoint(editor, point)
             )
