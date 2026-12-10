@@ -64,12 +64,12 @@ export const readViewBox = (element: Element) => {
   return width > 0 && height > 0 ? { height, width, x, y } : null;
 };
 
-// An outermost `<svg>` sizes itself from its viewBox or absolute
+// An outermost `<svg>` sizes itself from its viewBox or positive absolute
 // width/height; otherwise its extent is whatever it draws.
 export const hasIntrinsicSize = (root: Element) => {
   const isAbsolute = (name: string) => {
     const value = root.getAttribute(name)?.trim() ?? "";
-    return parseLength(value) !== null && !value.endsWith("%");
+    return (parseLength(value) ?? 0) > 0 && !value.endsWith("%");
   };
 
   return (
