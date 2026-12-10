@@ -1,3 +1,4 @@
+import { carryMasks, flipAbout } from "../masks/mask-rebase";
 import { isArtboardNode } from "../nodes/node-tree";
 import { getNodeRotation, getNodeScaleX, getNodeScaleY } from "../nodes/text/model";
 import { round } from "../primitives/math";
@@ -40,9 +41,12 @@ export const flipSelection = (
     ])
   );
 
-  editor.updateNodes(flipNodeIds, (node) => {
-    const transform = updates.get(node.id);
-    return transform ? { transform } : node;
+  editor.run(() => {
+    editor.updateNodes(flipNodeIds, (node) => {
+      const transform = updates.get(node.id);
+      return transform ? { transform } : node;
+    });
+    carryMasks(editor, requestedNodeIds, flipAbout(pivot, axis));
   });
 
   return flipNodeIds;

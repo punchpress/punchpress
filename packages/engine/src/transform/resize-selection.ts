@@ -1,4 +1,9 @@
 import {
+  carryMasks,
+  scaleAbout,
+  scaleResizedMasks,
+} from "../masks/mask-rebase";
+import {
   getBakedEffectContainers,
   scaleEffects,
 } from "../effects/effect-transform";
@@ -667,17 +672,20 @@ export const commitResizeSelection = (editor, session) => {
       const nodeUpdate = session.previewNodeUpdate;
 
       editor.setSelectionDragPreview(null);
+      editor.run(() => {
+        if (nodeId && nodeUpdate) {
+          editor.updateNode(nodeId, nodeUpdate);
+        }
 
-      if (!(nodeId && nodeUpdate)) {
-        return [];
-      }
-
-      editor.updateNode(nodeId, nodeUpdate);
-      return [nodeId];
+        scaleSessionMasks(editor, session);
+      });
+      return nodeId && nodeUpdate ? [nodeId] : [];
     }
 
     if (!isAggregateResizeSession(session)) {
       editor.setSelectionDragPreview(null);
+
+      editor.run(() => scaleSessionMasks(editor, session));
       return [];
     }
 
@@ -695,29 +703,46 @@ export const commitResizeSelection = (editor, session) => {
       session.nodeIds
     );
 
-    editor.updateNodes([...session.nodeIds, ...containers.keys()], (node) => {
-      const containerEffects = containers.get(node.id);
+    editor.run(() => {
+      editor.updateNodes([...session.nodeIds, ...containers.keys()], (node) => {
+        const containerEffects = containers.get(node.id);
 
-      if (containerEffects) {
-        return { effects: scaleEffects(containerEffects, scale) };
-      }
+        if (containerEffects) {
+          return { effects: scaleEffects(containerEffects, scale) };
+        }
 
-      const baseNode = session.baseNodes.get(node.id);
+        const baseNode = session.baseNodes.get(node.id);
 
-      if (!baseNode) {
-        return node;
-      }
+        if (!baseNode) {
+          return node;
+        }
 
-      return getScaledGroupNodeUpdate(
-        baseNode,
-        baseNode.bbox,
-        session.pivotCanvas,
-        scale
+        return getScaledGroupNodeUpdate(
+          baseNode,
+          baseNode.bbox,
+          session.pivotCanvas,
+          scale
+        );
+      });
+      scaleResizedMasks(editor, session.baseNodes.values());
+      carryMasks(
+        editor,
+        session.previewNodeIds,
+        scaleAbout(session.pivotCanvas, scale)
       );
     });
 
     return session.nodeIds;
   });
+};
+
+// Single-layer resizes edit the node live, so linked masks catch up once
+// from the gesture's base node.
+const scaleSessionMasks = (editor, session) => {
+  if (session?.baseNode && !session.masksScaled) {
+    session.masksScaled = true;
+    scaleResizedMasks(editor, [session.baseNode]);
+  }
 };
 
 export const resizeSelectionFromCorner = (
@@ -762,16 +787,20 @@ export const resizeSelectionFromCorner = (
       nodeId: selectedNode.id,
     });
 
-    const resizedNodeIds = updateResizeSelection(editor, resizeSession, {
-      queueRefresh: true,
-      scale,
-    });
+    if (resizeSession && "mode" in resizeSession && resizeSession.mode === "raster-scale") {
+      updateResizeSelection(editor, resizeSession, { queueRefresh: true, scale });
+      return commitResizeSelection(editor, resizeSession);
+    }
 
-    return resizeSession &&
-      "mode" in resizeSession &&
-      resizeSession.mode === "raster-scale"
-      ? commitResizeSelection(editor, resizeSession)
-      : resizedNodeIds;
+    return editor.run(() => {
+      const resizedNodeIds = updateResizeSelection(editor, resizeSession, {
+        queueRefresh: true,
+        scale,
+      });
+
+      scaleSessionMasks(editor, resizeSession);
+      return resizedNodeIds;
+    });
   }
 
   const selectionNodeIds =

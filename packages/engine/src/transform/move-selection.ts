@@ -1,3 +1,5 @@
+import { getMovableMask, placeMovedMask } from "../masks/mask-move";
+import { carryMasks, translation } from "../masks/mask-rebase";
 import { getDescendantLeafNodeIds, isArtboardNode } from "../nodes/node-tree";
 import { getNodeX, getNodeY } from "../nodes/text/model";
 import { measurePerf } from "../perf/perf-hooks";
@@ -27,6 +29,24 @@ export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undef
 
   if (resolvedNodeIds.length === 0) {
     return null;
+  }
+
+  const maskMove = getMovableMask(editor, requestedNodeIds);
+
+  if (maskMove) {
+    return {
+      baseBBoxes: new Map(),
+      baseSnapBounds: null,
+      baseTransforms: new Map(),
+      effectiveNodeIdSet: new Set<string>(),
+      lockedAxis: null as "x" | "y" | null,
+      maskMove,
+      nodeIds: [maskMove.nodeId],
+      previewDelta: { x: 0, y: 0 },
+      previewNodeIdSet: new Set([maskMove.nodeId]),
+      previewNodeIds: [maskMove.nodeId],
+      snapTargets: null,
+    };
   }
 
   const baseBBoxes = new Map();
@@ -64,6 +84,7 @@ export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undef
     previewDelta: { x: 0, y: 0 },
     lockedAxis: null as "x" | "y" | null,
     snapTargets: null,
+    maskMove: null,
   };
 };
 
@@ -81,6 +102,13 @@ const setMoveSelectionPreview = (editor, session, nextDelta) => {
 
   measurePerf(PERF_SPANS.transformMovePreviewSet, () => {
     session.previewDelta = resolvedDelta;
+
+    // An unlinked mask moves alone, through the document so it renders.
+    if (session.maskMove) {
+      editor.run(() => placeMovedMask(editor, session.maskMove, resolvedDelta));
+      return;
+    }
+
     editor.setSelectionDragPreview({
       delta: resolvedDelta,
       effectiveNodeIdSet: session.effectiveNodeIdSet,
@@ -150,19 +178,30 @@ export const commitMoveSelection = (editor, session) => {
     return [];
   }
 
-  editor.updateNodes(session.nodeIds, (node) => {
-    const baseTransform = session.baseTransforms.get(node.id);
+  if (session.maskMove) {
+    return session.nodeIds;
+  }
 
-    if (!baseTransform) {
-      return node;
-    }
+  editor.run(() => {
+    editor.updateNodes(session.nodeIds, (node) => {
+      const baseTransform = session.baseTransforms.get(node.id);
 
-    return {
-      transform: {
-        x: round(baseTransform.x + previewDelta.x, 2),
-        y: round(baseTransform.y + previewDelta.y, 2),
-      },
-    };
+      if (!baseTransform) {
+        return node;
+      }
+
+      return {
+        transform: {
+          x: round(baseTransform.x + previewDelta.x, 2),
+          y: round(baseTransform.y + previewDelta.y, 2),
+        },
+      };
+    });
+    carryMasks(
+      editor,
+      session.previewNodeIds,
+      translation(previewDelta.x, previewDelta.y)
+    );
   });
 
   return session.nodeIds;
@@ -292,12 +331,22 @@ export const moveSelectionBy = (editor, { x = 0, y = 0 } = {}) => {
       return [];
     }
 
-    editor.updateNodes(effectiveSelectedNodeIds, (node) => ({
-      transform: {
-        x: round(getNodeX(node) + x, 2),
-        y: round(getNodeY(node) + y, 2),
-      },
-    }));
+    const maskMove = getMovableMask(editor, editor.selectedNodeIds);
+
+    if (maskMove) {
+      editor.run(() => placeMovedMask(editor, maskMove, { x, y }));
+      return [maskMove.nodeId];
+    }
+
+    editor.run(() => {
+      editor.updateNodes(effectiveSelectedNodeIds, (node) => ({
+        transform: {
+          x: round(getNodeX(node) + x, 2),
+          y: round(getNodeY(node) + y, 2),
+        },
+      }));
+      carryMasks(editor, editor.selectedNodeIds, translation(x, y));
+    });
 
     return effectiveSelectedNodeIds;
   });

@@ -436,6 +436,7 @@ import {
 } from "./masks/layer-mask-commands";
 import { applyMask as applyEditorMask } from "./masks/mask-bake";
 import type { MaskSettingsPatch } from "./masks/mask-link";
+import { moveMask as moveEditorMask } from "./masks/mask-move";
 import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
 import type { MaskPixelsListener } from "./masks/mask-surfaces";
 import {
@@ -1708,6 +1709,11 @@ export class Editor {
 
   getClippingAction(nodeIds = this.selectedNodeIds) {
     return getEditorClippingAction(this, nodeIds);
+  }
+
+  // Moves a layer's unlinked mask without the layer.
+  moveMask(delta: { x: number; y: number }, nodeId = this.activeLayerId) {
+    return moveEditorMask(this, delta, nodeId);
   }
 
   editMask(part: MaskPart, nodeId = this.activeLayerId) {
