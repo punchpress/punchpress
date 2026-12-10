@@ -22,6 +22,7 @@ export const StudioToolRail = () => {
         <RailToolGroup items={tools("pointer", "node")} />
         <RailToolGroup items={tools("hand")} />
         <RailToolGroup items={marquees} />
+        <RailToolGroup items={tools("quickSelection", "magicWand")} />
         <RailSeparator />
         <RailToolGroup items={tools("pen")} />
         <RailToolGroup items={tools("text")} />

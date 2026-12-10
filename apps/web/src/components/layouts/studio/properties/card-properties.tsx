@@ -6,6 +6,7 @@ import { EffectsPanel } from "../../../panels/properties/effects/effects";
 import { NodeFields } from "../../../panels/properties/node-fields";
 import { PathCornerFields } from "../../../panels/properties/path-corner-fields";
 import { PathPointFields } from "../../../panels/properties/path-point-fields";
+import { PixelSamplingFields } from "../../../panels/properties/pixel-sampling-fields";
 import { SectionLookProvider } from "../../../panels/properties/section-look";
 import { SelectionColorsFields } from "../../../panels/properties/selection-colors-fields";
 import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
@@ -26,6 +27,7 @@ export const CardProperties = () => {
     >
       <SectionLookProvider look="card">
         {layout.rasterTool ? <BrushFields tool={layout.rasterTool} /> : null}
+        <PixelSamplingFields />
         {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
         {pathNodeId && layout.showsPathPointCorner ? (
           <PathPointFields nodeId={pathNodeId} />

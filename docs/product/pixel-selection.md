@@ -1,5 +1,5 @@
 ---
-summary: Defines PunchPress Pixel Selection behavior: Selection Planes, the Rectangular and Elliptical Marquee, combine modes, Select menu shortcuts, history, and marching ants.
+summary: Defines PunchPress Pixel Selection behavior: Selection Planes, the Marquee, Magic Wand, Quick Selection, Color Range, Select Subject, combine modes, Select menu shortcuts, history, and marching ants.
 read_when:
   - changing a pixel selection tool, Select command, or how a selection combines, moves, or undoes
   - deciding which Frame or Raster a pixel selection applies to
@@ -42,6 +42,53 @@ Frame or Raster drops its selection. Opening or creating a document clears it.
   outline (not pixels). Arrow keys nudge it 1 pixel, **Shift** 10 pixels.
 - **Esc** cancels a drag in progress.
 
+## Sampling Pixels
+
+The Magic Wand, Quick Selection, Color Range, and Select Subject read the
+plane's pixels: the active Raster alone, or, with **Sample All Layers** (or
+when the active layer is not a Raster), every visible Raster on the plane in
+layer order with its opacity. Vector and text layers are not sampled. With
+no pixels to read, these tools do nothing.
+
+## Magic Wand
+
+- **W** picks Quick Selection; **Shift+W** switches between it and the Magic
+  Wand. The tool rail shows both in one family.
+- Click to select pixels whose red, green, blue, and alpha each differ from
+  the clicked pixel by at most **Tolerance** (0 to 255, default 32).
+- **Contiguous** (on by default) keeps only pixels connected to the clicked
+  one; off, every matching pixel on the plane joins.
+- **Anti-alias** (on by default) softens the one-pixel band on each side of
+  the edge without moving the outline.
+- Shift, Option, and Shift+Option add, subtract, and intersect as with the
+  Marquee. Dragging from inside the selection moves its outline.
+
+## Quick Selection
+
+- Paint over an area and the selection grows out to its edges, previewed
+  live while dragging. Each stroke is one undo step.
+- After the first stroke the tool switches to add, so later strokes extend
+  the selection. **Option** subtracts.
+- **[** and **]** resize the brush; the canvas shows it as a circle.
+
+## Color Range
+
+Select > Color Range (or the command palette) opens a dialog beside the
+canvas. Click the canvas to sample a color; **Shift**-click or the Add
+dropper adds colors, **Option**-click or Subtract removes them. **Fuzziness**
+(0 to 200, default 40) keeps colors within half of it fully selected and
+fades to unselected at it, so near colors come out partly selected. The
+dialog previews the selection in grayscale; **Invert** flips it. OK makes
+one undo step; Cancel changes nothing.
+
+## Select Subject
+
+Select > Subject (or the command palette) selects the main subject. When the
+app provides a subject service it decides; otherwise PunchPress selects what
+a plain background surrounds, flooding from the plane's edges at tolerance
+32 and inverting. If the document or selection changes before the result
+arrives, the result is dropped.
+
 ## Select Commands
 
 | Shortcut | Command |
@@ -66,9 +113,8 @@ drawn as a 1 px black-and-white animated dash at every zoom.
 
 ## Not Yet
 
-Lasso, Magic Wand, Quick Selection, Color Range, Modify and Transform
-Selection, Quick Mask, deleting or filling selected pixels, copy, saved
-selections, and AI edits on a selection.
+Lasso, Modify and Transform Selection, Quick Mask, deleting or filling
+selected pixels, copy, saved selections, and AI edits on a selection.
 
 ## Related
 

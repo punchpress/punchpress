@@ -31,11 +31,17 @@ import { useEditor } from "@/editor-react/use-editor";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
 import { importSvgToNodes } from "@/platform/svg-import-document";
+import {
+  PIXEL_SELECTION_COMMANDS,
+  runPixelSelectionCommand,
+} from "./pixel-selection-commands";
 
 interface CommandItemModel {
   icon: typeof ImagesIcon;
-  keywords: string[];
+  keywords: readonly string[];
   label: string;
+  /** Runs a command; items without it open their view. */
+  run?: boolean;
   value: string;
 }
 
@@ -63,6 +69,16 @@ const getCommandGroups = (): CommandGroupModel[] => [
         ]
       : [],
     value: "Actions",
+  },
+  {
+    items: PIXEL_SELECTION_COMMANDS.map((command) => ({
+      icon: command.icon,
+      keywords: command.keywords,
+      label: command.label,
+      run: true,
+      value: command.id,
+    })),
+    value: "Select",
   },
 ];
 
@@ -228,12 +244,22 @@ export const CommandMenu = () => {
                           return (
                             <CommandItem
                               key={item.value}
-                              onClick={openAssets}
+                              onClick={() => {
+                                if (!item.run) {
+                                  openAssets();
+                                  return;
+                                }
+
+                                closeMenu();
+                                runPixelSelectionCommand(editor, item.value);
+                              }}
                               value={item}
                             >
                               <Icon className="text-muted-foreground" />
                               <span className="flex-1">{item.label}</span>
-                              <CommandShortcut>Open</CommandShortcut>
+                              <CommandShortcut>
+                                {item.run ? "Run" : "Open"}
+                              </CommandShortcut>
                             </CommandItem>
                           );
                         }}

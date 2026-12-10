@@ -18,6 +18,17 @@ const isRasterTool = (toolId: string) => {
   return toolId === "brush" || toolId === "eraser";
 };
 
+// Quick Selection paints a selection with the same round cursor.
+const hasBrushCursor = (toolId: string) => {
+  return isRasterTool(toolId) || toolId === "quickSelection";
+};
+
+const getBrushCursorSize = (editor, toolId: string): number | null => {
+  return toolId === "quickSelection"
+    ? editor.selectionToolSettings.quickSelectionSize
+    : (editor.getBrushToolSettings(toolId)?.size ?? null);
+};
+
 const isBrushCursorTarget = (target: EventTarget | null) => {
   return Boolean(
     target instanceof Element &&
@@ -62,7 +73,9 @@ export const CanvasBrushCursor = ({
 }: {
   hostElement: HTMLDivElement | null;
 }) => {
-  const isActive = useEditorValue((_, state) => isRasterTool(state.activeTool));
+  const isActive = useEditorValue((_, state) =>
+    hasBrushCursor(state.activeTool)
+  );
   const restingPointerRef = useRef<RestingPointer | null>(null);
 
   useEffect(() => {
@@ -104,18 +117,17 @@ const ActiveBrushCursor = ({
     y: viewportY,
     zoom,
   } = useLiveViewportPresentation(editor);
-  const { activeTool, resizeAnchor, settings, targetRevision } = useEditorValue(
-    (editor, state) => {
+  const { activeTool, brushSize, resizeAnchor, targetRevision } =
+    useEditorValue((editor, state) => {
       return {
         activeTool: state.activeTool,
+        brushSize: getBrushCursorSize(editor, state.activeTool),
         resizeAnchor: state.brushResizeAnchor,
-        settings: editor.getBrushToolSettings(state.activeTool),
         targetRevision: `${state.activeLayerId || ""}:${state.selectedNodeIds.join(",")}:${state.nodes
           .map((node) => `${node.id}:${node.visible}:${node.locked ?? ""}`)
           .join("|")}`,
       };
-    }
-  );
+    });
   const [position, setPosition] = useState<BrushCursorPosition | null>(null);
 
   // Resolve the resting pointer after the tool switch commits: chrome under
@@ -205,7 +217,7 @@ const ActiveBrushCursor = ({
       !editor.getRasterTargetState({ point, tool: activeTool }).enabled
   );
   const enabled = Boolean(
-    position && settings && isRasterTool(activeTool) && !disabled
+    position && brushSize && hasBrushCursor(activeTool) && !disabled
   );
 
   useLayoutEffect(() => {
@@ -235,7 +247,7 @@ const ActiveBrushCursor = ({
     return null;
   }
 
-  const size = Math.max(2, settings.size * zoom);
+  const size = Math.max(2, (brushSize ?? 0) * zoom);
   // A Ctrl+Option resize drag pins the preview to where it started.
   const center = resizeAnchor
     ? {

@@ -14,8 +14,10 @@ import {
   CircleDashed,
   EraserIcon,
   HandIcon,
+  PaintbrushIcon,
   PenToolIcon,
   SquareDashed,
+  WandIcon,
 } from "lucide-react";
 
 // The canvas tools the tool rail offers. Icons come from two
@@ -33,6 +35,18 @@ export const CANVAS_TOOLS = {
     shortcut: "V",
   },
   text: { icon: TextFontIcon, id: "text", label: "Text", shortcut: "T" },
+  quickSelection: {
+    icon: PaintbrushIcon,
+    id: "quickSelection",
+    label: "Quick Selection",
+    shortcut: "W",
+  },
+  magicWand: {
+    icon: WandIcon,
+    id: "magicWand",
+    label: "Magic Wand",
+    shortcut: "⇧W",
+  },
 };
 
 export type CanvasTool = (typeof CANVAS_TOOLS)[keyof typeof CANVAS_TOOLS];

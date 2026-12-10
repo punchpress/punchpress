@@ -3,6 +3,7 @@ import { NewFileDialog } from "@/workspace/new-file-dialog";
 import { useEditor } from "../../editor-react/use-editor";
 import { useTheme } from "../../theme/theme-provider";
 import { getCanvasCursorStyle } from "../canvas/canvas-cursor-assets";
+import { ColorRangeDialog } from "../color-range/color-range-dialog";
 import { CommandMenu } from "../command-menu/command-menu";
 import { Designer, DesignerContent } from "../designer/designer";
 import { StudioLayout } from "../layouts/studio/studio-layout";
@@ -97,6 +98,7 @@ export const EditorShell = () => {
 
         <PerformanceHud />
         <CommandMenu />
+        <ColorRangeDialog />
       </DesignerContent>
       <NewFileDialog {...documentCommands.newFileDialogProps} />
       <MissingFontsExportDialog
