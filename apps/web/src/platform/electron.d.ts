@@ -100,14 +100,19 @@ declare global {
           defaultFileName: string;
           fileHandle?: string | null;
         }) => Promise<DesktopSaveFileResult>;
-        saveSvg: (payload: {
-          contents: string;
-          defaultFileName: string;
-        }) => Promise<DesktopSaveFileResult>;
-        savePng: (payload: {
-          contents: ArrayBuffer;
-          defaultFileName: string;
-        }) => Promise<DesktopSaveFileResult>;
+        chooseSavePath: (payload: {
+          defaultBaseName: string;
+          directoryPath?: string | null;
+          formats: Array<"jpg" | "png" | "punch" | "svg">;
+        }) => Promise<{
+          fileName: string;
+          filePath: string;
+          format: "jpg" | "png" | "punch" | "svg";
+        } | null>;
+        writeSavedFile: (payload: {
+          contents: ArrayBuffer | string;
+          filePath: string;
+        }) => Promise<void>;
         getRecentDocuments: () => Promise<DesktopRecentDocument[]>;
         clearRecentDocuments: () => Promise<void>;
       };

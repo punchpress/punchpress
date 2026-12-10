@@ -17,7 +17,8 @@ PunchPress documents store editable design recipes.
 - Opening a file creates or focuses a file-backed tab.
 - Opening a PNG or JPG creates a new untitled tab: one transparent artboard
   sized to the image, with the image inside it and no undo history. Like any
-  untitled tab it shows as unsaved until saved. Saving writes a new `.punch`;
+  untitled tab it shows as unsaved until saved. Saving writes a new `.punch`
+  (Save As and Export can also write it back out as PNG or JPG);
   the source image is never overwritten and images do not appear in recent
   documents.
 - Dirty state belongs to file-backed tabs.

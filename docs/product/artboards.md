@@ -31,7 +31,17 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 - An artboard is a container node.
 - Nodes may live inside an artboard or directly on the pasteboard.
 - Content inside an artboard is clipped to artboard bounds.
-- Moving content into or out of an artboard reparents that content.
+- Dragging reparents across artboard edges on release:
+  - A layer dragged entirely outside its artboard moves onto the pasteboard,
+    just above that artboard.
+  - A pasteboard layer dragged entirely inside an artboard joins it, on top of
+    its content.
+  - A layer that straddles an edge keeps its parent, so artboard content stays
+    clipped while it is only partly out.
+  - "Entirely" is judged on the layer's rotated outline, the box you see, not
+    its unrotated box.
+  - Only direct children of an artboard or the pasteboard move; layers inside
+    groups stay in their group. Nudges and resizes never reparent.
 - Moving an artboard moves its children.
 - Resizing an artboard changes the production surface without scaling children
   by default.
@@ -50,11 +60,12 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 
 ## Export
 
-- Exporting a selected artboard uses the artboard bounds as the crop area.
+- PNG and JPG export the selected artboard, or the document's only artboard,
+  using its bounds as the crop area.
 - Export includes visible child content and excludes loose pasteboard content.
 - Content outside artboard bounds is clipped.
 - Background color is included when set; transparent artboards export with
-  transparency.
+  transparency in PNG and onto white in JPG.
 - Export filenames default to the artboard name.
 
 ## Intentionally Missing

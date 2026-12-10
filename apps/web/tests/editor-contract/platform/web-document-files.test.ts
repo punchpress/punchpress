@@ -29,11 +29,11 @@ afterEach(() => {
 });
 
 describe("savePunchDocumentFile", () => {
-  test("keeps the current desktop file path as save-as dialog context", async () => {
+  test("writes over the current desktop file without asking", async () => {
     const saveDocumentMock = mock(async () => ({
       canceled: false,
-      fileHandle: "/tmp/renamed-design.punch",
-      fileName: "renamed-design.punch",
+      fileHandle: "/tmp/original-folder/original-design.punch",
+      fileName: "original-design.punch",
     }));
 
     Object.defineProperty(globalThis, "window", {
@@ -48,25 +48,19 @@ describe("savePunchDocumentFile", () => {
     });
 
     const { savePunchDocumentFile } = await importWebDocumentFiles();
-    const result = await savePunchDocumentFile(
+    await savePunchDocumentFile(
       '{"version":"1.8","nodes":[]}',
-      "renamed-design",
-      "/tmp/original-folder/original-design.punch",
-      true
+      "original-design",
+      "/tmp/original-folder/original-design.punch"
     );
 
     expect(saveDocumentMock).toHaveBeenCalledWith({
       contents: expect.any(ArrayBuffer),
-      defaultFileName: "renamed-design.punch",
+      defaultFileName: "original-design.punch",
       directoryPath: "/tmp/original-folder/original-design.punch",
-      fileHandle: null,
+      fileHandle: "/tmp/original-folder/original-design.punch",
     });
     expect(fileSaveMock).not.toHaveBeenCalled();
-    expect(result).toEqual({
-      canceled: false,
-      fileHandle: "/tmp/renamed-design.punch",
-      fileName: "renamed-design.punch",
-    });
   });
 });
 

@@ -1,8 +1,16 @@
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "@punchpress/engine";
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
-import { MissingDocumentFontsError } from "@punchpress/punch-schema";
+import {
+  getMissingDocumentFonts,
+  MissingDocumentFontsError,
+} from "@punchpress/punch-schema";
 import { useEffectEvent, useState } from "react";
 import { showToast } from "@/components/ui/toast";
+import {
+  getImageExportArtboard,
+  renderArtboardImage,
+} from "@/platform/artboard-image-export";
+import { type SaveFormat, saveFileAs } from "@/platform/save-file-as";
 import { tryParseEmbeddedDocument } from "@/platform/svg-embedded-import";
 import { importSvgToNodes } from "@/platform/svg-import-document";
 import {
@@ -12,8 +20,6 @@ import {
   openRecentPunchDocumentFile,
   openSvgImportFile,
   type PunchRecentDocument,
-  savePunchPngFile,
-  savePunchSvgFile,
 } from "@/platform/web-document-files";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -22,7 +28,10 @@ import {
   formatFontList,
   getDocumentCommandErrorTitle,
 } from "./document-command-utils";
-import { saveDocumentTab as saveFileTab } from "./save-document-tab";
+import {
+  saveDocumentTab as saveFileTab,
+  saveDocumentTabAs as saveFileTabAs,
+} from "./save-document-tab";
 import { useDocumentCommandTriggers } from "./use-document-command-triggers";
 import { useEditorModalBlocking } from "./use-editor-modal-blocking";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
@@ -34,49 +43,6 @@ const getSvgImportTargetCenter = (editor: ReturnType<typeof useEditor>) => {
       y: ARTBOARD_HEIGHT / 2,
     }
   );
-};
-
-const renderSvgToPngBlob = async (
-  svg: string,
-  width: number,
-  height: number
-) => {
-  const image = new Image();
-  const objectUrl = URL.createObjectURL(
-    new Blob([svg], { type: "image/svg+xml" })
-  );
-
-  try {
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Could not render artboard PNG."));
-      image.src = objectUrl;
-    });
-
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(width));
-    canvas.height = Math.max(1, Math.round(height));
-    const context = canvas.getContext("2d");
-
-    if (!context) {
-      throw new Error("Could not create PNG canvas.");
-    }
-
-    context.drawImage(image, 0, 0);
-
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error("Could not encode artboard PNG."));
-          return;
-        }
-
-        resolve(blob);
-      }, "image/png");
-    });
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
 };
 
 export const useDocumentCommands = () => {
@@ -157,7 +123,7 @@ export const useDocumentCommands = () => {
   });
 
   const saveDocumentTab = useEffectEvent(
-    async (tab = workspace.activeTab, forceDialog = false) => {
+    async (tab = workspace.activeTab, saveAs = false) => {
       if (tab.kind === "scratchpad") {
         showToast({
           message: "Scratchpad saves automatically.",
@@ -166,8 +132,8 @@ export const useDocumentCommands = () => {
         return false;
       }
 
-      const saved = await saveFileTab({
-        forceDialog,
+      const save = saveAs ? saveFileTabAs : saveFileTab;
+      const saved = await save({
         tab,
         updateIdentity: workspace.updateTabFileIdentity,
       });
@@ -176,8 +142,11 @@ export const useDocumentCommands = () => {
         return false;
       }
 
+      const fileName = saved.fileName || `${tab.baseName}.punch`;
       showToast({
-        message: `Saved ${saved.fileName || `${tab.baseName}.punch`}`,
+        message: saved.copy
+          ? `Saved a copy as ${fileName}`
+          : `Saved ${fileName}`,
         type: "success",
       });
       await refreshRecentDocuments();
@@ -247,46 +216,38 @@ export const useDocumentCommands = () => {
     });
   });
 
+  // Export offers PNG and JPG of the artboard (the selected one, or the
+  // document's only one) and SVG of the whole document.
   const handleExportDocument = useEffectEvent(async () => {
-    const selectedNode = editor.selectedNode;
-    const documentBaseName = workspace.activeTab.baseName;
+    // Fonts block every export format, so say so before asking where to save.
+    const missingFonts = getMissingDocumentFonts(
+      editor.nodes,
+      editor.availableFonts
+    );
 
-    if (selectedNode?.type === "artboard") {
-      const svg = await editor.exportSelectedArtboardSvg(selectedNode.id);
-
-      if (!svg) {
-        throw new Error("Select an artboard before exporting PNG.");
-      }
-
-      const png = await renderSvgToPngBlob(
-        svg,
-        selectedNode.width,
-        selectedNode.height
-      );
-      const result = await savePunchPngFile(png, selectedNode.name);
-
-      if (result.canceled) {
-        return;
-      }
-
-      showToast({
-        message: `Exported ${result.fileName || `${selectedNode.name}.png`}`,
-        type: "success",
-      });
-      return;
+    if (missingFonts.length > 0) {
+      throw new MissingDocumentFontsError(missingFonts);
     }
 
-    const svg = await editor.exportDocument();
-    const result = await savePunchSvgFile(svg, documentBaseName);
+    const artboard = getImageExportArtboard(editor);
+    const formats: SaveFormat[] = artboard ? ["png", "jpg", "svg"] : ["svg"];
+    const result = await saveFileAs({
+      baseName: artboard?.name || workspace.activeTab.baseName,
+      encode: async (format) => {
+        if (format === "png" || format === "jpg") {
+          return renderArtboardImage(editor, artboard, format);
+        }
 
-    if (result.canceled) {
-      return;
-    }
-
-    showToast({
-      message: `Exported ${result.fileName || `${documentBaseName}.svg`}`,
-      type: "success",
+        return new Blob([await editor.exportDocument()], {
+          type: "image/svg+xml",
+        });
+      },
+      formats,
     });
+
+    if (result) {
+      showToast({ message: `Exported ${result.fileName}`, type: "success" });
+    }
   });
 
   const runDocumentCommand = useEffectEvent(

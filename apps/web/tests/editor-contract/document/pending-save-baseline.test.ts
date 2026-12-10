@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
-import { saveDocumentTab } from "../../../src/components/panels/document-commands/save-document-tab";
+import { loadPunchPackageContents } from "@punchpress/punch-schema";
+import {
+  saveDocumentTab,
+  saveDocumentTabAs,
+} from "../../../src/components/panels/document-commands/save-document-tab";
 import type { PunchFileSaveResult } from "../../../src/platform/web-document-files";
 
 const createFileTab = (id: string, fileHandle: string | null = null) => {
@@ -94,7 +98,7 @@ describe("pending document save", () => {
       fileName: "first.punch",
     });
 
-    expect(await saving).toEqual({ fileName: "first.punch" });
+    expect(await saving).toEqual({ copy: false, fileName: "first.punch" });
     expect(updatedTabs).toEqual(["first"]);
     expect(tab.editor.isDirty).toBe(true);
     expect(otherTab.editor.isDirty).toBe(true);
@@ -145,22 +149,26 @@ describe("pending document save", () => {
     const tab = createFileTab("original", "/tmp/original.punch");
     const write = deferredWrite();
     const identities: unknown[] = [];
-    let forceDialogRequested = false;
     let writtenSnapshot = "";
     let signalWriteStarted!: () => void;
     const writeStarted = new Promise<void>((resolve) => {
       signalWriteStarted = resolve;
     });
-    const saving = saveDocumentTab({
-      forceDialog: true,
+    const saving = saveDocumentTabAs({
+      saveFile: async ({ encode }) => {
+        writtenSnapshot = loadPunchPackageContents(
+          await (await encode("punch")).arrayBuffer()
+        );
+        signalWriteStarted();
+        await write.promise;
+        return {
+          fileHandle: "/tmp/renamed.punch",
+          fileName: "renamed.punch",
+          format: "punch",
+        };
+      },
       tab,
       updateIdentity: (_id, identity) => identities.push(identity),
-      writeFile: (snapshot, _name, _handle, forceDialog) => {
-        writtenSnapshot = snapshot;
-        forceDialogRequested = forceDialog === true;
-        signalWriteStarted();
-        return write.promise;
-      },
     });
 
     await writeStarted;
@@ -171,8 +179,7 @@ describe("pending document save", () => {
       fileName: "renamed.punch",
     });
 
-    expect(await saving).toEqual({ fileName: "renamed.punch" });
-    expect(forceDialogRequested).toBe(true);
+    expect(await saving).toEqual({ copy: false, fileName: "renamed.punch" });
     expect(identities).toEqual([
       { baseName: "renamed", fileHandle: "/tmp/renamed.punch" },
     ]);

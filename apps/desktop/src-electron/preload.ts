@@ -92,8 +92,10 @@ contextBridge.exposeInMainWorld("electron", {
     openRecentDocument: (filePath) =>
       ipcRenderer.invoke("document:open-recent", filePath),
     saveDocument: (payload) => ipcRenderer.invoke("document:save", payload),
-    saveSvg: (payload) => ipcRenderer.invoke("document:save-svg", payload),
-    savePng: (payload) => ipcRenderer.invoke("document:save-png", payload),
+    chooseSavePath: (payload) =>
+      ipcRenderer.invoke("document:choose-save-path", payload),
+    writeSavedFile: (payload) =>
+      ipcRenderer.invoke("document:write-saved-file", payload),
     getRecentDocuments: () =>
       ipcRenderer.invoke("document:get-recent-documents"),
     clearRecentDocuments: () =>

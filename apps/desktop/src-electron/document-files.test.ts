@@ -107,16 +107,18 @@ describe("registerDocumentFileHandlers", () => {
       onRecentDocumentsChanged: recentDocumentsChanged,
     });
 
-    expect([...handlers.keys()].sort()).toEqual([
-      "document:clear-recent-documents",
-      "document:get-recent-documents",
-      "document:open",
-      "document:open-recent",
-      "document:open-svg",
-      "document:save",
-      "document:save-png",
-      "document:save-svg",
-    ]);
+    expect([...handlers.keys()].sort()).toEqual(
+      [
+        "document:clear-recent-documents",
+        "document:get-recent-documents",
+        "document:choose-save-path",
+        "document:open",
+        "document:open-recent",
+        "document:open-svg",
+        "document:save",
+        "document:write-saved-file",
+      ].sort()
+    );
 
     const openedDocument = await handlers.get("document:open")?.();
 
@@ -310,5 +312,113 @@ describe("registerDocumentFileHandlers", () => {
         defaultPath: path.join(tempDir, "save-as-target.punch"),
       })
     );
+  });
+  test("save as lists every format and reports the one picked", async () => {
+    tempDir = await createTempDir();
+    const pickedPath = path.join(tempDir, "proud-aunt.jpg");
+    showSaveDialogMock.mockImplementationOnce(async () => ({
+      canceled: false,
+      filePath: pickedPath,
+    }));
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers();
+
+    const target = await handlers.get("document:choose-save-path")?.(
+      {},
+      { defaultBaseName: "proud-aunt", formats: ["punch", "png", "jpg"] }
+    );
+
+    expect(showSaveDialogMock).toHaveBeenCalledWith(
+      { id: "focused-window" },
+      expect.objectContaining({
+        filters: [
+          { extensions: ["punch"], name: "PunchPress document" },
+          { extensions: ["png"], name: "PNG image" },
+          { extensions: ["jpg", "jpeg"], name: "JPEG image" },
+        ],
+      })
+    );
+    expect(target).toEqual({
+      fileName: "proud-aunt.jpg",
+      filePath: pickedPath,
+      format: "jpg",
+    });
+  });
+
+  test("a name without a listed extension gets the first format's", async () => {
+    tempDir = await createTempDir();
+    showSaveDialogMock.mockImplementationOnce(async () => ({
+      canceled: false,
+      filePath: path.join(tempDir, "untitled"),
+    }));
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers();
+
+    const target = await handlers.get("document:choose-save-path")?.(
+      {},
+      { defaultBaseName: "untitled", formats: ["png", "jpg", "svg"] }
+    );
+
+    expect(target).toEqual({
+      fileName: "untitled.png",
+      filePath: path.join(tempDir, "untitled.png"),
+      format: "png",
+    });
+  });
+
+  test("writes only to a path the save dialog returned, once", async () => {
+    tempDir = await createTempDir();
+    const pickedPath = path.join(tempDir, "art.png");
+    showSaveDialogMock.mockImplementationOnce(async () => ({
+      canceled: false,
+      filePath: pickedPath,
+    }));
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+    const write = handlers.get("document:write-saved-file");
+    const bytes = new Uint8Array([137, 80, 78, 71]).buffer;
+
+    await expect(
+      write?.({}, { contents: bytes, filePath: pickedPath })
+    ).rejects.toThrow();
+
+    await handlers.get("document:choose-save-path")?.(
+      {},
+      { defaultBaseName: "art", formats: ["png"] }
+    );
+    await write?.({}, { contents: bytes, filePath: pickedPath });
+
+    expect([...(await readFile(pickedPath))]).toEqual([137, 80, 78, 71]);
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
+    await expect(
+      write?.({}, { contents: bytes, filePath: pickedPath })
+    ).rejects.toThrow();
+  });
+
+  test("a .punch written through save as joins recents", async () => {
+    tempDir = await createTempDir();
+    const pickedPath = path.join(tempDir, "design.punch");
+    showSaveDialogMock.mockImplementationOnce(async () => ({
+      canceled: false,
+      filePath: pickedPath,
+    }));
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+
+    await handlers.get("document:choose-save-path")?.(
+      {},
+      { defaultBaseName: "design", formats: ["punch", "png"] }
+    );
+    await handlers.get("document:write-saved-file")?.(
+      {},
+      { contents: new Uint8Array([1, 2]).buffer, filePath: pickedPath }
+    );
+
+    expect(rememberRecentDocumentMock).toHaveBeenCalledWith(pickedPath);
+    expect(recentDocumentsChanged).toHaveBeenCalled();
   });
 });

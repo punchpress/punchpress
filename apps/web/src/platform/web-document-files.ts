@@ -5,8 +5,6 @@ import {
   loadPunchPackageContents,
   PUNCH_DOCUMENT_EXTENSION,
   PUNCH_DOCUMENT_MIME_TYPE,
-  PUNCH_PNG_EXTENSION,
-  PUNCH_PNG_MIME_TYPE,
   PUNCH_SVG_EXTENSION,
   PUNCH_SVG_MIME_TYPE,
 } from "@punchpress/punch-schema";
@@ -253,12 +251,10 @@ export const clearRecentPunchDocumentFiles = async () => {
 export const savePunchDocumentFile = async (
   contents: string,
   baseName = DEFAULT_DOCUMENT_BASE_NAME,
-  existingHandle: PunchDocumentHandle = null,
-  forceDialog = false
+  existingHandle: PunchDocumentHandle = null
 ): Promise<PunchFileSaveResult> => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
   const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_DOCUMENT_EXTENSION}`;
-  const nextHandle = forceDialog ? null : existingHandle;
 
   if (desktopDocumentFiles) {
     const packageContents = createPunchPackage(contents);
@@ -269,13 +265,13 @@ export const savePunchDocumentFile = async (
       ),
       defaultFileName,
       directoryPath: typeof existingHandle === "string" ? existingHandle : null,
-      fileHandle: typeof nextHandle === "string" ? nextHandle : null,
+      fileHandle: typeof existingHandle === "string" ? existingHandle : null,
     });
 
     return {
       canceled: result.canceled,
-      fileHandle: result.canceled ? nextHandle : result.fileHandle,
-      fileName: result.fileName || getHandleFileName(nextHandle),
+      fileHandle: result.canceled ? existingHandle : result.fileHandle,
+      fileName: result.fileName || getHandleFileName(existingHandle),
     };
   }
 
@@ -291,10 +287,11 @@ export const savePunchDocumentFile = async (
         fileName: defaultFileName,
         mimeTypes: [PUNCH_DOCUMENT_MIME_TYPE],
       },
-      typeof nextHandle === "string" ? null : nextHandle
+      typeof existingHandle === "string" ? null : existingHandle
     );
     const savedHandle =
-      fileHandle || (typeof nextHandle === "string" ? null : nextHandle);
+      fileHandle ||
+      (typeof existingHandle === "string" ? null : existingHandle);
 
     if (savedHandle) {
       await rememberBrowserRecentDocument(savedHandle);
@@ -302,113 +299,18 @@ export const savePunchDocumentFile = async (
 
     return {
       canceled: false,
-      fileHandle: savedHandle || nextHandle,
+      fileHandle: savedHandle || existingHandle,
       fileName:
-        savedHandle?.name || getHandleFileName(nextHandle) || defaultFileName,
+        savedHandle?.name ||
+        getHandleFileName(existingHandle) ||
+        defaultFileName,
     };
   } catch (error) {
     if (isUserAbortError(error)) {
       return {
         canceled: true,
-        fileHandle: nextHandle,
-        fileName: getHandleFileName(nextHandle),
-      };
-    }
-
-    throw error;
-  }
-};
-
-export const savePunchSvgFile = async (
-  contents: string,
-  baseName = DEFAULT_DOCUMENT_BASE_NAME
-): Promise<PunchFileSaveResult> => {
-  const desktopDocumentFiles = getDesktopDocumentFiles();
-  const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_SVG_EXTENSION}`;
-
-  if (desktopDocumentFiles) {
-    const result = await desktopDocumentFiles.saveSvg({
-      contents,
-      defaultFileName,
-    });
-
-    return {
-      canceled: result.canceled,
-      fileHandle: result.fileHandle,
-      fileName: result.fileName,
-    };
-  }
-
-  try {
-    const fileHandle = await fileSave(
-      new Blob([contents], { type: PUNCH_SVG_MIME_TYPE }),
-      {
-        description: "SVG export",
-        excludeAcceptAllOption: true,
-        extensions: [PUNCH_SVG_EXTENSION],
-        fileName: defaultFileName,
-        mimeTypes: [PUNCH_SVG_MIME_TYPE],
-      }
-    );
-
-    return {
-      canceled: false,
-      fileHandle,
-      fileName: fileHandle?.name || defaultFileName,
-    };
-  } catch (error) {
-    if (isUserAbortError(error)) {
-      return {
-        canceled: true,
-        fileHandle: null,
-        fileName: null,
-      };
-    }
-
-    throw error;
-  }
-};
-
-export const savePunchPngFile = async (
-  contents: Blob,
-  baseName = DEFAULT_DOCUMENT_BASE_NAME
-): Promise<PunchFileSaveResult> => {
-  const desktopDocumentFiles = getDesktopDocumentFiles();
-  const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_PNG_EXTENSION}`;
-
-  if (desktopDocumentFiles?.savePng) {
-    const result = await desktopDocumentFiles.savePng({
-      contents: await contents.arrayBuffer(),
-      defaultFileName,
-    });
-
-    return {
-      canceled: result.canceled,
-      fileHandle: result.fileHandle,
-      fileName: result.fileName,
-    };
-  }
-
-  try {
-    const fileHandle = await fileSave(contents, {
-      description: "PNG export",
-      excludeAcceptAllOption: true,
-      extensions: [PUNCH_PNG_EXTENSION],
-      fileName: defaultFileName,
-      mimeTypes: [PUNCH_PNG_MIME_TYPE],
-    });
-
-    return {
-      canceled: false,
-      fileHandle,
-      fileName: fileHandle?.name || defaultFileName,
-    };
-  } catch (error) {
-    if (isUserAbortError(error)) {
-      return {
-        canceled: true,
-        fileHandle: null,
-        fileName: null,
+        fileHandle: existingHandle,
+        fileName: getHandleFileName(existingHandle),
       };
     }
 
