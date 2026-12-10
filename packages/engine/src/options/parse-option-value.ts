@@ -1,5 +1,8 @@
 import {
+  createFontFaceDescriptor,
   createLocalFontDescriptor,
+  type FontFaceInput,
+  type LocalFontDescriptor,
   parseColor,
 } from "@punchpress/punch-schema";
 import type { OptionSpec } from "./option-types";
@@ -30,13 +33,21 @@ export const parseOptionValue = (spec: OptionSpec, value: unknown) => {
       }
       return parseColor(value)?.color ?? INVALID;
     case "font":
-      return isFontLike(value) ? createLocalFontDescriptor(value) : INVALID;
+      return isFontLike(value) ? parseFont(value) : INVALID;
     default:
       return INVALID;
   }
 };
 
 export const isInvalidOptionValue = (value: unknown) => value === INVALID;
+
+// A full descriptor (from the font catalog) keeps its PostScript name; a
+// family with an optional CSS weight and style resolves like a host font face.
+const parseFont = (value: FontFaceInput & Partial<LocalFontDescriptor>) => {
+  return value.postscriptName
+    ? createLocalFontDescriptor(value)
+    : createFontFaceDescriptor(value);
+};
 
 const isFontLike = (value: unknown): value is { family: string } => {
   return (

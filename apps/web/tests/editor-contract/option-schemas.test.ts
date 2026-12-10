@@ -4,6 +4,7 @@ import {
   createDefaultShapeNode,
   Editor,
 } from "@punchpress/engine";
+import { createConfiguredEditor } from "../../src/editor-react/create-configured-editor";
 
 const shape = (id: string, extra = {}) => ({
   ...createDefaultShapeNode("polygon"),
@@ -116,6 +117,29 @@ describe("option schemas", () => {
 
     editor.setOption("selection", "background", null);
     expect(editor.getNode("board").background).toBeNull();
+  });
+
+  test("a font set by family and CSS weight resolves to the host's font face", () => {
+    const editor = createConfiguredEditor({
+      fontFaces: [
+        { family: "Inter", src: { url: "/inter.woff2" } },
+        { family: "Inter", src: { url: "/inter-bold.woff2" }, weight: "bold" },
+      ],
+      localFonts: false,
+    });
+
+    editor.setActiveTool("text");
+    editor.setOption("tool", "font", { family: "Inter", weight: "700" });
+    expect(editor.getDefaultFont().postscriptName).toBe("Inter-Bold");
+    expect(editor.getFontAvailability(editor.getDefaultFont())).toBe(
+      "available"
+    );
+
+    editor.setOption("tool", "font", { family: "Inter", weight: "normal" });
+    expect(editor.getDefaultFont().postscriptName).toBe("Inter-Regular");
+    expect(editor.getFontAvailability(editor.getDefaultFont())).toBe(
+      "available"
+    );
   });
 
   test("differing opacities read mixed until set, then both match", () => {

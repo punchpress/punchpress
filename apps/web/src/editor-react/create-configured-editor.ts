@@ -1,9 +1,9 @@
 import { Editor } from "@punchpress/engine";
-import { DEFAULT_LOCAL_FONT } from "@punchpress/punch-schema";
 import {
-  createFontFaceBytesLoader,
-  toFontDescriptor,
-} from "../embed/font-faces";
+  createFontFaceDescriptor,
+  DEFAULT_LOCAL_FONT,
+} from "@punchpress/punch-schema";
+import { createFontFaceBytesLoader } from "../embed/font-faces";
 import type { PunchFontFace } from "../embed/types";
 import {
   getInitialLocalFontCatalog,
@@ -27,16 +27,7 @@ export const createConfiguredEditor = ({
     rasterSurface: createCanvas2dRasterRuntime(),
   });
 
-  editor.setFontBytesLoader(
-    createFontFaceBytesLoader(
-      fontFaces,
-      localFonts ? readLocalFontBytes : readBundledFontBytes
-    )
-  );
-  editor.setBundledFonts([
-    DEFAULT_LOCAL_FONT,
-    ...fontFaces.map(toFontDescriptor),
-  ]);
+  applyFontFaces(editor, fontFaces, localFonts);
 
   if (!localFonts) {
     editor.getState().setFontCatalogState("ready");
@@ -57,4 +48,22 @@ export const createConfiguredEditor = ({
   });
 
   return editor;
+};
+
+// Host font faces become bundled fonts whose bytes come from `src.url`.
+export const applyFontFaces = (
+  editor: Editor,
+  fontFaces: PunchFontFace[],
+  localFonts: boolean
+) => {
+  editor.setFontBytesLoader(
+    createFontFaceBytesLoader(
+      fontFaces,
+      localFonts ? readLocalFontBytes : readBundledFontBytes
+    )
+  );
+  editor.setBundledFonts([
+    DEFAULT_LOCAL_FONT,
+    ...fontFaces.map(createFontFaceDescriptor),
+  ]);
 };

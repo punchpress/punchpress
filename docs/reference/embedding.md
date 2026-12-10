@@ -51,7 +51,7 @@ import "@punchpress/react/punchpress.css";
 | `colorScheme` | `"light"` | `"light"`, `"dark"`, or `"system"` (follows the container window's `prefers-color-scheme`). Persisting a preference is the host's job. |
 | `components` | none | Slot components, see below. |
 | `assets` | data URLs | `PunchAssetStore`. Image import calls `upload` and stores the returned `src`. |
-| `fontFaces` | none | `PunchFontFace[]`. Added as bundled fonts; bytes are fetched from `src.url`. |
+| `fontFaces` | none | `PunchFontFace[]`. Added as bundled fonts; bytes are fetched from `src.url`. A changed list applies after mount. `weight` takes `100`-`900`, `normal`, or `bold`. |
 | `localFonts` | `true` | `false` drops local font catalog loading and the per-origin last-used font. |
 | `className` | none | Added to the container. |
 | `children` | none | Rendered in front of the canvas, inside every editor context. |
@@ -125,6 +125,9 @@ type SharedValue<T> = { type: "shared"; value: T } | { type: "mixed" };
   `mixed` when their colors differ.
 - Precedence: selection options are empty unless the Select or Node tool is
   active; tool options are the active tool's. A host shows both lists.
+- Font values: `{ family, weight?, style? }` resolves to the same font as a
+  matching `fontFaces` entry; a catalog descriptor with `postscriptName` is
+  kept as is.
 - Validation: `set` clamps finite numbers to `min`/`max` and ignores
   non-numbers, unlisted enum values, unparseable colors, and options absent
   for the current state.

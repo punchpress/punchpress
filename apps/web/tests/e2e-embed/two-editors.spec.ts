@@ -132,6 +132,32 @@ test("a drag starting on the host page selects nothing in either editor", async 
   ).toEqual({ a: [], b: [] });
 });
 
+test("font faces the host passes after mount become available fonts", async ({
+  page,
+}) => {
+  await mountEditors(page);
+  await page.evaluate(() =>
+    window.__EMBED__.setFontFaces.a?.([
+      { family: "Host Sans", src: { url: "/host-sans.woff2" }, weight: "bold" },
+    ])
+  );
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        ["a", "b"].map((id) =>
+          window.__EMBED__[id as "a" | "b"]?.getFontAvailability({
+            family: "Host Sans",
+            fullName: "Host Sans Bold",
+            postscriptName: "HostSans-Bold",
+            style: "Bold",
+          })
+        )
+      )
+    )
+    .toEqual(["available", "action-required"]);
+});
+
 test("mounting editors leaves host styles alone and themes each container", async ({
   page,
 }) => {

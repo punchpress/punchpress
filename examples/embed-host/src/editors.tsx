@@ -2,6 +2,7 @@ import {
   type Editor,
   EditorProvider,
   type PunchColorScheme,
+  type PunchFontFace,
   PunchPressEditor,
 } from "@punchpress/react";
 import "@punchpress/react/punchpress.css";
@@ -18,6 +19,8 @@ interface EmbedRecord {
   a?: Editor;
   b?: Editor;
   cleanups: EditorId[];
+  // Stands in for a host that fetches its font list after mounting.
+  setFontFaces: Partial<Record<EditorId, (faces: PunchFontFace[]) => void>>;
 }
 
 declare global {
@@ -26,7 +29,7 @@ declare global {
   }
 }
 
-window.__EMBED__ = { cleanups: [] };
+window.__EMBED__ = { cleanups: [], setFontFaces: {} };
 
 const schemeOverride = new URLSearchParams(window.location.search).get(
   "scheme"
@@ -60,6 +63,9 @@ const HostEditor = ({
   id: EditorId;
 }) => {
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [fontFaces, setFontFaces] = useState<PunchFontFace[]>([]);
+
+  window.__EMBED__.setFontFaces[id] = setFontFaces;
 
   const handleMount = (mounted: Editor) => {
     window.__EMBED__[id] = mounted;
@@ -83,6 +89,7 @@ const HostEditor = ({
           <PunchPressEditor
             colorScheme={colorScheme}
             components={EDITOR_COMPONENTS}
+            fontFaces={fontFaces}
             onMount={handleMount}
           />
         </div>

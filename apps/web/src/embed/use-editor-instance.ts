@@ -1,6 +1,9 @@
 import type { Editor } from "@punchpress/engine";
-import { useRef } from "react";
-import { createConfiguredEditor } from "../editor-react/create-configured-editor";
+import { useEffect, useRef } from "react";
+import {
+  applyFontFaces,
+  createConfiguredEditor,
+} from "../editor-react/create-configured-editor";
 import type { PunchPressEditorProps } from "./types";
 
 type EditorInstanceOptions = Pick<
@@ -9,19 +12,18 @@ type EditorInstanceOptions = Pick<
 >;
 
 // Adopts a host-owned editor, or creates one (once) and loads `snapshot`.
+// A created editor picks up `fontFaces` the host passes later.
 export const useEditorInstance = ({
   editor,
-  fontFaces,
-  localFonts,
+  fontFaces = [],
+  localFonts = true,
   snapshot,
 }: EditorInstanceOptions): Editor => {
   const ownEditorRef = useRef<Editor | null>(null);
+  const appliedFontFacesRef = useRef("");
+  const fontFacesKey = JSON.stringify(fontFaces);
 
-  if (editor) {
-    return editor;
-  }
-
-  if (!ownEditorRef.current) {
+  if (!(editor || ownEditorRef.current)) {
     const ownEditor = createConfiguredEditor({ fontFaces, localFonts });
 
     if (snapshot) {
@@ -30,7 +32,19 @@ export const useEditorInstance = ({
     }
 
     ownEditorRef.current = ownEditor;
+    appliedFontFacesRef.current = fontFacesKey;
   }
 
-  return ownEditorRef.current;
+  const ownEditor = editor ? null : ownEditorRef.current;
+
+  useEffect(() => {
+    if (!ownEditor || appliedFontFacesRef.current === fontFacesKey) {
+      return;
+    }
+
+    appliedFontFacesRef.current = fontFacesKey;
+    applyFontFaces(ownEditor, JSON.parse(fontFacesKey), localFonts);
+  }, [fontFacesKey, localFonts, ownEditor]);
+
+  return editor ?? (ownEditorRef.current as Editor);
 };
