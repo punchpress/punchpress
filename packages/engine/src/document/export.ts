@@ -1,7 +1,15 @@
-import type {
-  DesignDocument,
-  TextNodeDocument,
+import {
+  PUNCH_FILE_FORMAT_VERSION,
+  type NodeDocument,
+  type TextNodeDocument,
 } from "@punchpress/punch-schema";
+
+// Paint-ordered nodes to draw plus the v1 file embedded as SVG metadata so
+// the export reopens as an editable document.
+export interface ExportDocument {
+  contents: string;
+  nodes: readonly NodeDocument[];
+}
 import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
 import { buildSvgExport } from "../nodes/node-svg-export";
 import { isDescendantOf } from "../nodes/node-tree";
@@ -95,11 +103,11 @@ const buildGeometryById = async (document, loadFont) => {
   return geometryById;
 };
 
-const withDocumentMetadata = (svg, document) => {
+const withDocumentMetadata = (svg, document: ExportDocument) => {
   const metadata = [
     "<metadata>",
-    `<punchpress-document version="${document.version}">`,
-    escapeMetadata(JSON.stringify(document)),
+    `<punchpress-document version="${PUNCH_FILE_FORMAT_VERSION}">`,
+    escapeMetadata(JSON.stringify(JSON.parse(document.contents))),
     "</punchpress-document>",
     "</metadata>",
   ].join("");
@@ -108,7 +116,7 @@ const withDocumentMetadata = (svg, document) => {
 };
 
 export const exportDesignDocument = async (
-  document: DesignDocument,
+  document: ExportDocument,
   loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
 ) => {
   const nodes = document.nodes.filter((node) =>
@@ -123,7 +131,7 @@ export const exportDesignDocument = async (
 };
 
 export const exportArtboardSvg = async (
-  document: DesignDocument,
+  document: ExportDocument,
   artboardId: string,
   loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
 ) => {

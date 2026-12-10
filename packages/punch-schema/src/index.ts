@@ -97,6 +97,7 @@ export type { PunchFile, PunchSnapshot } from "./file-format";
 export {
   createPunchFileFromNodes,
   createSnapshotFromNodes,
+  getSnapshotNodes,
   PUNCH_FILE_FORMAT_VERSION,
   parsePunchFile,
   serializePunchFile,

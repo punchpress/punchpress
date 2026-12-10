@@ -81,7 +81,7 @@ describe("viewport camera publication", () => {
     const { calls } = mountViewer(editor);
     const presentations = countPresentations(editor);
     let storeWrites = 0;
-    const unsubscribe = editor.store.subscribe((state, previous) => {
+    const unsubscribe = editor.sessionStore.subscribe((state, previous) => {
       if (state.viewport !== previous.viewport) {
         storeWrites += 1;
       }

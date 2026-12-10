@@ -15,7 +15,7 @@ export const mountEditor = (editor) => {
   if (!editor.unsubscribe) {
     let previousNodes = editor.nodes;
 
-    editor.unsubscribe = editor.store.subscribe((state) => {
+    editor.unsubscribe = editor.sessionStore.subscribe((state) => {
       if (state.nodes === previousNodes) {
         return;
       }

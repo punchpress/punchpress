@@ -4,7 +4,7 @@ import {
   PERF_COUNTERS,
   PERF_SPANS,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { importSvgToNodes } from "../../platform/svg-import-document";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 import {
@@ -77,7 +77,7 @@ export const loadLargeSvgDocument = async (editor) => {
   );
 
   measurePerf(PERF_SPANS.documentLoadApply, () => {
-    editor.loadDocument(saveDesignDocument(nodes).contents);
+    editor.loadDocument(createPunchFileFromNodes(nodes));
   });
 
   return nodes[0]?.id || null;

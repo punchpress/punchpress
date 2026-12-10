@@ -16,9 +16,17 @@ import { createSelectionStoreActions } from "./create-selection-store-actions";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
 import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
 
+// Session state plus a paint-ordered `nodes` projection of the record store.
+// Every `nodes` write goes through `writeNodes`, which commits it to the
+// record store and returns the projection to keep.
 export const createEditorStore = ({
   initialZoom = 1,
   resolveDefaultFont = undefined,
+  writeNodes = (nodes) => nodes,
+}: {
+  initialZoom?: number;
+  resolveDefaultFont?: () => any;
+  writeNodes?: (nodes: any[]) => any[];
 } = {}) => {
   const getDefaultFont = () => {
     return createLocalFontDescriptor(
@@ -29,9 +37,13 @@ export const createEditorStore = ({
   return createStore((set) => {
     const setEditorState = (update) => {
       set((state) => {
-        const patch = withCanonicalTreeOrder(
+        const patch = withRecordNodes(
           state,
-          typeof update === "function" ? update(state) : update
+          withCanonicalTreeOrder(
+            state,
+            typeof update === "function" ? update(state) : update
+          ),
+          writeNodes
         );
 
         if (!(patch && typeof patch === "object")) {
@@ -181,6 +193,18 @@ export const createEditorStore = ({
       ...createSelectionStoreActions(setEditorState),
     };
   });
+};
+
+const withRecordNodes = (state, patch, writeNodes) => {
+  if (
+    !(patch && typeof patch === "object" && Array.isArray(patch.nodes)) ||
+    patch === state ||
+    patch.nodes === state.nodes
+  ) {
+    return patch;
+  }
+
+  return { ...patch, nodes: writeNodes(patch.nodes) };
 };
 
 // Every document write keeps each group's descendants contiguous in paint

@@ -5,7 +5,7 @@ import {
   createDefaultPathNode,
   createDefaultShapeNode,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   disableSnapping,
   expectCoordinateShift,
@@ -42,7 +42,7 @@ const path = createDefaultPathNode("v");
 
 // A three-deep translucent stack and a group holding a leaf and a vector inside
 // an artboard, plus a selected loose leaf and an unselected bystander.
-const SCENE = saveDesignDocument([
+const SCENE = createPunchFileFromNodes([
   {
     ...createDefaultArtboardNode("Print"),
     height: 900,
@@ -69,7 +69,7 @@ const SCENE = saveDesignDocument([
   { ...path, id: "p", transform: { ...path.transform, x: 260, y: 440 } },
   shape("f", "art", 600, 300),
   shape("u", "art", 480, 420),
-] as never).contents;
+] as never);
 
 // Placed shells that must follow the gesture, and the leaves it commits.
 const MOVED_SHELLS = ["a", "b", "c", "d", "v", "f"];

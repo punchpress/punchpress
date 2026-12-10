@@ -1,5 +1,5 @@
 import { createDefaultNode, createSolidAppearance } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
 const createBenchmarkNodes = (nodeCount: number) => {
@@ -139,7 +139,7 @@ function createTextDragBenchmark({
     setup: async ({ editor, options, waitForFrame, waitForFrames }) => {
       const nodes = createBenchmarkNodes(options.nodeCount);
 
-      editor.loadDocument(saveDesignDocument(nodes).contents);
+      editor.loadDocument(createPunchFileFromNodes(nodes));
       editor.setSelectedNodes(nodes.map((node) => node.id));
       await waitForFrame();
       await waitForGeometryReady(

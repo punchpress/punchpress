@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   canonicalizeTreeOrder,
   findParentCycleIds,
-  PUNCH_CLIPBOARD_MIME_TYPE,
   LEGACY_DOCUMENT_VERSION,
+  PUNCH_CLIPBOARD_MIME_TYPE,
   parseClipboardContent,
   parseDesignDocument,
 } from "@punchpress/punch-schema";

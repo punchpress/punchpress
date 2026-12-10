@@ -26,6 +26,7 @@ import {
   toggleNodeVisibilityState,
 } from "./document-state";
 import { exitPathEditingInteractionState } from "./interaction-state";
+import { reconcileReceivedNodesState } from "./received-nodes-state";
 import {
   mapNodeById,
   mapNodesByIds,
@@ -362,6 +363,12 @@ export const createDocumentStoreActions = (set, resolveDefaultFont) => {
           selectedNodeIds: getInsertedRootNodeIds(normalizedNodes),
         })
       );
+    },
+
+    // Store changes made outside the session (undo, remote merges, direct
+    // record writes) drop session references to nodes that no longer exist.
+    receiveNodes: (nodes) => {
+      set((state) => reconcileReceivedNodesState(state, nodes));
     },
 
     loadNodes: (nodes) => {

@@ -1,25 +1,14 @@
 import {
-  getMissingDocumentFonts,
-  loadDesignDocument,
   MissingDocumentFontsError,
-  saveDesignDocument,
+  parsePunchFile,
+  serializePunchFile,
 } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
 import { recordPerfSpan } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import {
-  toInternalEditorNodes,
-  toSerializableDocumentNodes,
-} from "../nodes/vector/vector-document-conversion";
+import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
 import { exportArtboardSvg, exportDesignDocument } from "./export";
-
-export const getDocument = (editor) => {
-  if (editor.editingNodeId) {
-    editor.finalizeEditing();
-  }
-
-  return saveDesignDocument(toSerializableDocumentNodes(editor.nodes)).document;
-};
+import { getSnapshotWithNodes, loadDocumentSnapshot } from "./snapshot";
 
 const getOutputNodes = async (editor) => {
   const startedAt = getNow();
@@ -81,14 +70,23 @@ const getOutputNodes = async (editor) => {
 const getNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
 
-export const getDocumentAsync = async (editor) =>
-  saveDesignDocument(await getOutputNodes(editor)).document;
+// Paint-ordered output nodes (raster pixels flushed from their surfaces)
+// and the v1 file they serialize to.
+export const getDocumentAsync = async (editor) => {
+  if (editor.editingNodeId) {
+    editor.finalizeEditing();
+  }
+
+  const nodes = await getOutputNodes(editor);
+
+  return {
+    contents: serializePunchFile(getSnapshotWithNodes(editor, nodes)),
+    nodes,
+  };
+};
 
 export const exportDocument = async (editor) => {
-  const missingFonts = getMissingDocumentFonts(
-    editor.nodes,
-    editor.availableFonts
-  );
+  const missingFonts = editor.getMissingFonts();
 
   if (missingFonts.length > 0) {
     throw new MissingDocumentFontsError(missingFonts);
@@ -106,10 +104,7 @@ export const exportSelectedArtboardSvg = async (editor, artboardId = editor.sele
     return null;
   }
 
-  const missingFonts = getMissingDocumentFonts(
-    editor.nodes,
-    editor.availableFonts
-  );
+  const missingFonts = editor.getMissingFonts();
 
   if (missingFonts.length > 0) {
     throw new MissingDocumentFontsError(missingFonts);
@@ -121,26 +116,17 @@ export const exportSelectedArtboardSvg = async (editor, artboardId = editor.sele
 };
 
 export const loadDocument = (editor, contents) => {
-  const { nodes } = loadDesignDocument(contents);
-  const internalNodes = toInternalEditorNodes(nodes);
-  const resolution = {
-    catalogState: editor.fontCatalogState,
-    missingFonts: getMissingDocumentFonts(internalNodes, editor.availableFonts),
-    replacementFont: null,
-  };
-
-  editor.cancelRasterStroke();
-  editor.rasterSurface?.resetSurfaces?.();
-  editor.nodeTree.resetGeneratedLayerLabels();
-  editor.getState().loadNodes(internalNodes);
-  editor.resetHistory();
-  editor.resetPasteSequence();
+  loadDocumentSnapshot(editor, parsePunchFile(contents));
 
   if (typeof window !== "undefined") {
-    editor.scheduleViewportFocus(internalNodes.map((node) => node.id));
+    editor.scheduleViewportFocus(editor.nodes.map((node) => node.id));
   }
 
-  return resolution;
+  return {
+    catalogState: editor.fontCatalogState,
+    missingFonts: editor.getMissingFonts(),
+    replacementFont: null,
+  };
 };
 
 export const newDocument = (editor) => {
@@ -153,8 +139,10 @@ export const newDocument = (editor) => {
 };
 
 export const serializeDocument = (editor) => {
-  return saveDesignDocument(toSerializableDocumentNodes(editor.nodes)).contents;
+  return serializePunchFile(
+    getSnapshotWithNodes(editor, toSerializableDocumentNodes(editor.nodes))
+  );
 };
 
 export const serializeDocumentAsync = async (editor) =>
-  saveDesignDocument(await getOutputNodes(editor)).contents;
+  (await getDocumentAsync(editor)).contents;

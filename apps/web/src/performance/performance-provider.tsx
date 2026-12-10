@@ -63,7 +63,7 @@ export const PerformanceProvider = ({ children }) => {
 
       previousRuntimeActive = runtimeActive;
     });
-    const unsubscribeStore = editor.store.subscribe((state) => {
+    const unsubscribeStore = editor.sessionStore.subscribe((state) => {
       const nodesChanged = state.nodes !== previousNodes;
       const selectionChanged =
         state.selectedNodeIds !== previousSelectedNodeIds;

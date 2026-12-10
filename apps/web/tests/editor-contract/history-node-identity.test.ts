@@ -68,11 +68,12 @@ const getArtRevisions = (editor: Editor, nodeIds: string[]) => {
 describe("history node identity", () => {
   test("loading keeps an already normalized path node", () => {
     const editor = new Editor();
-    const node = path("p", "root", 0);
 
-    editor.getState().loadNodes([node] as never);
+    editor.getState().loadNodes([path("p", "root", 0)] as never);
+    const loaded = editor.getNode("p");
+    editor.getState().loadNodes([loaded] as never);
 
-    expect(editor.getNode("p")).toBe(node);
+    expect(editor.getNode("p")).toBe(loaded);
   });
 
   test("loading still mirrors a legacy segments patch into contours", () => {

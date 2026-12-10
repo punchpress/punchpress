@@ -3,11 +3,14 @@ import {
   createPunchPackage,
   DocumentParseError,
   DocumentValidationError,
-  loadPunchPackageContents,
+  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
+  loadPunchPackageContents,
   parseDesignDocument,
+  parsePunchFile,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
+import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
 
 const VALID_DOCUMENT = {
   version: LEGACY_DOCUMENT_VERSION,
@@ -128,18 +131,17 @@ describe("Punch package", () => {
     });
 
     const packageBytes = createPunchPackage(contents);
-    const hydrated = parseDesignDocument(
-      loadPunchPackageContents(packageBytes)
-    );
-    const imageNode = hydrated.nodes[0];
+    const hydrated = parsePunchFile(loadPunchPackageContents(packageBytes));
+    const imageNode = getSnapshotNodes(hydrated)[0];
 
     expect(imageNode.type).toBe("image");
     expect(imageNode.type === "image" ? imageNode.src : null).toBe(src);
-    expect(hydrated.assets.asset_image_node).toMatchObject({
-      currentMimeType: "image/png",
-      kind: "raster",
-      ref: "assets/raster/asset_image_node.png",
-      storage: "single",
+    expect(hydrated.store["asset:asset_image_node"]).toMatchObject({
+      props: { mimeType: "image/png", src },
+      typeName: "asset",
     });
+    expect([...readZipArchive(packageBytes).keys()]).toContain(
+      "assets/raster/asset_image_node.png"
+    );
   });
 });

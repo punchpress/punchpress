@@ -12,5 +12,9 @@ export const useEditorPathEditingPreviewSurfaceValue = (selector) => {
     () => 0
   );
 
-  return useStore(editor.store, (state) => selector(editor, state), shallow);
+  return useStore(
+    editor.sessionStore,
+    (state) => selector(editor, state),
+    shallow
+  );
 };

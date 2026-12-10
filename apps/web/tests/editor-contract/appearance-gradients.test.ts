@@ -13,8 +13,8 @@ import {
 } from "@punchpress/engine";
 import {
   DEFAULT_LOCAL_FONT,
-  linearGradientPaintSchema,
   LEGACY_DOCUMENT_VERSION,
+  linearGradientPaintSchema,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 

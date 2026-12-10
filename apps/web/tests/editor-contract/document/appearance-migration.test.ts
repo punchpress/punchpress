@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 import {
-  PUNCH_CLIPBOARD_MIME_TYPE,
+  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
+  PUNCH_CLIPBOARD_MIME_TYPE,
+  PUNCH_FILE_FORMAT_VERSION,
   parseClipboardContent,
   parseDesignDocument,
+  parsePunchFile,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
 
@@ -131,9 +134,11 @@ describe("1.8 → 1.9 appearance migration", () => {
 
     const saved = editor.serializeDocument();
 
-    expect(JSON.parse(saved).version).toBe(LEGACY_DOCUMENT_VERSION);
-    expect(parseDesignDocument(saved).nodes).toEqual(
-      parseDesignDocument(legacyDocument([legacyShape])).nodes
+    expect(JSON.parse(saved).punchFileFormatVersion).toBe(
+      PUNCH_FILE_FORMAT_VERSION
+    );
+    expect(getSnapshotNodes(parsePunchFile(saved))).toEqual(
+      getSnapshotNodes(parsePunchFile(legacyDocument([legacyShape])))
     );
     expect(editor.canUndo).toBe(false);
   });

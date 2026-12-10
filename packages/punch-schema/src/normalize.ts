@@ -1,5 +1,5 @@
 export const createRasterAssetId = (nodeId: string) => {
-  return `asset_${nodeId.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+  return `asset:${nodeId.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
 };
 
 export const normalizeNodeForSchema = (node: Record<string, unknown>) => {

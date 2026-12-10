@@ -19,5 +19,5 @@ export const useEditorValue = (selector, perfLabel = null) => {
     [editor, perfLabel, selector]
   );
 
-  return useStore(editor.store, selectState, shallow);
+  return useStore(editor.sessionStore, selectState, shallow);
 };

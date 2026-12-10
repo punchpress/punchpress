@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   createRasterAssetId,
-  migrateDocument,
   LEGACY_DOCUMENT_VERSION,
+  migrateDocument,
   parseDesignDocument,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
@@ -208,7 +208,7 @@ describe("document normalization", () => {
     expect(result.nodes[0].opacity).toBe(1);
   });
 
-  test("image node without assetId gets synthesized asset_<sanitized-nodeId>", () => {
+  test("image node without assetId gets synthesized asset:<sanitized-nodeId>", () => {
     const doc = {
       version: LEGACY_DOCUMENT_VERSION,
       nodes: [
@@ -222,13 +222,13 @@ describe("document normalization", () => {
 
     const result = migrateDocument(doc) as { nodes: Record<string, unknown>[] };
     const node = result.nodes[0];
-    expect(node.assetId).toBe("asset_img_node_1");
+    expect(node.assetId).toBe("asset:img_node_1");
   });
 
   test("createRasterAssetId sanitizes chars outside [a-zA-Z0-9_-]", () => {
-    expect(createRasterAssetId("img/node:1")).toBe("asset_img_node_1");
-    expect(createRasterAssetId("simple")).toBe("asset_simple");
-    expect(createRasterAssetId("a.b.c")).toBe("asset_a_b_c");
+    expect(createRasterAssetId("img/node:1")).toBe("asset:img_node_1");
+    expect(createRasterAssetId("simple")).toBe("asset:simple");
+    expect(createRasterAssetId("a.b.c")).toBe("asset:a_b_c");
   });
 
   test("asset map constructed from image node via parseDesignDocument", () => {

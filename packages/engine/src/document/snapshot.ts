@@ -1,0 +1,128 @@
+import {
+  areRecordsEqual,
+} from "@punchpress/store";
+import {
+  createPunchStore,
+  findRecordIssues,
+  normalizeNodesForSchema,
+  type PunchRecord,
+  type PunchSnapshot,
+  punchSchema,
+} from "@punchpress/punch-schema";
+import { NodeProjection } from "./records/node-projection";
+import type { HistoryEffect } from "../history/history-manager";
+import { writeNodesToStore } from "./records/write-nodes";
+
+// tldraw `TLEditorSnapshot.ts` (`getSnapshot` / `loadSnapshot`), document
+// scope only: camera and selection are session state.
+export const getDocumentSnapshot = (editor): PunchSnapshot => {
+  if (editor.editingNodeId) {
+    editor.finalizeEditing();
+  }
+
+  return editor.store.getStoreSnapshot("document");
+};
+
+// Replaces the document without an undo step and starts a clean history.
+export const loadDocumentSnapshot = (editor, snapshot: PunchSnapshot) => {
+  const migrated = editor.store.migrateSnapshot(snapshot);
+  const issues = findRecordIssues(migrated.store);
+
+  if (issues.length > 0) {
+    throw new Error(`Invalid document: ${issues.join("; ")}`);
+  }
+
+  editor.cancelRasterStroke();
+  editor.rasterSurface?.resetSurfaces?.();
+  editor.nodeTree.resetGeneratedLayerLabels();
+  editor.run(() => editor.store.loadStoreSnapshot(migrated), {
+    history: "ignore",
+  });
+  editor.getState().loadNodes(editor.nodes);
+  editor.resetHistory();
+  editor.resetPasteSequence();
+};
+
+// The document as it will be saved: the store snapshot with `nodes` (which
+// may carry raster pixels newer than their assets) written over it.
+export const getSnapshotWithNodes = (
+  editor,
+  nodes: readonly any[]
+): PunchSnapshot => {
+  const store = createPunchStore();
+  store.put(Object.values(editor.store.serialize("document")));
+  const projection = new NodeProjection((asset) => asset.props.src);
+  projection.project(store.getRecords());
+  writeNodesToStore(normalizeNodesForSchema(nodes as any[]), {
+    onAssetCreated: () => undefined,
+    projection,
+    resolveSrc: (asset) => asset.props.src,
+    store,
+  });
+
+  return { schema: punchSchema.serialize(), store: withoutUnusedAssets(store.serialize("document")) };
+};
+
+export interface DocumentSaveCheckpoint {
+  effects: readonly HistoryEffect[];
+  records: Readonly<Record<string, PunchRecord>>;
+}
+
+export const isDocumentDirty = (editor) => {
+  const records = editor.store.getRecords();
+  const { effects, records: saved } = editor.savedCheckpoint;
+
+  if (!haveSameEffects(editor.history.getAppliedEffects(), effects)) {
+    return true;
+  }
+
+  if (records === saved) {
+    return false;
+  }
+
+  if (editor.dirtyCache?.records === records && editor.dirtyCache.saved === saved) {
+    return editor.dirtyCache.isDirty;
+  }
+
+  const isDirty = !areRecordMapsEqual(records, saved);
+  editor.dirtyCache = { isDirty, records, saved };
+  return isDirty;
+};
+
+const haveSameEffects = (
+  a: readonly HistoryEffect[],
+  b: readonly HistoryEffect[]
+) => {
+  return a.length === b.length && a.every((effect, index) => effect === b[index]);
+};
+
+const areRecordMapsEqual = (
+  a: Readonly<Record<string, PunchRecord>>,
+  b: Readonly<Record<string, PunchRecord>>
+) => {
+  const aKeys = Object.keys(a);
+
+  if (aKeys.length !== Object.keys(b).length) {
+    return false;
+  }
+
+  return aKeys.every((id) => a[id] === b[id] || areRecordsEqual(a[id], b[id]));
+};
+
+// Assets stay in the store after their node is deleted so undo can bring the
+// node back; files only carry the ones still in use.
+const withoutUnusedAssets = (store: Record<string, PunchRecord>) => {
+  const used = new Set<string>();
+
+  for (const record of Object.values(store)) {
+    if (record.typeName === "node" && record.type === "image") {
+      used.add(record.assetId);
+    }
+  }
+
+  return Object.fromEntries(
+    Object.entries(store).filter(
+      ([id, record]) => record.typeName !== "asset" || used.has(id)
+    )
+  );
+};

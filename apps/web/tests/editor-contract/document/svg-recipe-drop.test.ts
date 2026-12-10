@@ -6,8 +6,8 @@ import {
   recipeToComponentNodes,
 } from "@punchpress/engine";
 import {
-  LEGACY_DOCUMENT_VERSION,
-  parseEmbeddedDesignDocument,
+  getSnapshotNodes,
+  parseEmbeddedPunchFile,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 
@@ -115,11 +115,7 @@ const buildShapeRecipeNode = (
   };
 };
 
-const buildDocument = (nodes: Record<string, unknown>[]) => ({
-  assets: {},
-  nodes,
-  version: LEGACY_DOCUMENT_VERSION,
-});
+const buildDocument = (nodes: Record<string, unknown>[]) => ({ nodes });
 
 // ---------------------------------------------------------------------------
 // describe: recipeToComponentNodes
@@ -230,12 +226,14 @@ describe("recipeToComponentNodes", () => {
     editor.addShapeNode({ x: 500, y: 500 });
 
     const svg = await editor.exportDocument();
-    const recovered = parseEmbeddedDesignDocument(svg);
+    const snapshot = parseEmbeddedPunchFile(svg);
 
-    expect(recovered).not.toBeNull();
-    if (!recovered) {
+    expect(snapshot).not.toBeNull();
+    if (!snapshot) {
       return;
     }
+
+    const recovered = { nodes: getSnapshotNodes(snapshot) };
 
     const originalArtboardCount = editor.nodes.filter(
       (node) => node.type === "artboard"
@@ -280,7 +278,6 @@ describe("recipeToComponentNodes", () => {
     expect(artboard).toBeDefined();
 
     const recipe = {
-      version: LEGACY_DOCUMENT_VERSION,
       nodes: [buildShapeRecipeNode(400, 400)],
     };
     const { nodes } = recipeToComponentNodes(recipe, {
@@ -307,7 +304,6 @@ describe("recipeToComponentNodes", () => {
   test("insertComponentNodes recenters content on measured bounds", () => {
     const editor = new Editor();
     const recipe = {
-      version: LEGACY_DOCUMENT_VERSION,
       // Real size matters here: naive pre-insert centering (transform x/y
       // only) cannot know it; the measured recenter must correct for it.
       nodes: [buildShapeRecipeNode(400, 400, 200, 400)],

@@ -6,7 +6,7 @@ import {
   createSolidAppearance,
   Editor,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 describe("Editor node art revision", () => {
   test("a property edit invalidates only the edited node and its ancestors", () => {
@@ -137,13 +137,13 @@ const createScene = () => {
   const editor = new Editor();
 
   editor.loadDocument(
-    saveDesignDocument([
+    createPunchFileFromNodes([
       artboard,
       looseShape,
       group,
       groupedShape,
       siblingShape,
-    ]).contents
+    ])
   );
 
   return {

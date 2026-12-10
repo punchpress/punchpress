@@ -21,7 +21,7 @@ export const useEditorSurfaceSelection = (selector) => {
   const subscribe = useCallback(
     (listener: () => void) => {
       const unsubscribePreview = editor.subscribeInteractionPreview(listener);
-      const unsubscribeStore = editor.store.subscribe(listener);
+      const unsubscribeStore = editor.sessionStore.subscribe(listener);
 
       return () => {
         unsubscribePreview();

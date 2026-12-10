@@ -5,9 +5,9 @@ import {
   getDefaultWarp,
 } from "@punchpress/engine";
 import {
+  createPunchFileFromNodes,
   DEFAULT_LOCAL_FONT,
   type DesignDocument,
-  saveDesignDocument,
 } from "@punchpress/punch-schema";
 
 type StrokeAlign = "center" | "inside" | "outside";
@@ -79,7 +79,7 @@ export const loadStrokeTextScene = async (
   };
   const textNode = { ...node, warp: getTextWarp(warp, node) };
 
-  editor.loadDocument(saveDesignDocument([textNode]).contents);
+  editor.loadDocument(createPunchFileFromNodes([textNode]));
   editor.cancelPendingViewportFocus();
   await waitForGeometryReady(editor, textNode.id, waitForFrame);
 

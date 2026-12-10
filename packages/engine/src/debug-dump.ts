@@ -17,7 +17,7 @@ export const getEditorDebugDump = (editor) => {
       isDirty: editor.isDirty,
       nodeCount: editor.nodes.length,
       serialized: serializedDocument,
-      version: document.version,
+      version: document.punchFileFormatVersion,
     },
     editing: {
       focusedGroupId: state.focusedGroupId,

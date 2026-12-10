@@ -1,7 +1,7 @@
 interface ScratchpadEditor {
   hasOpenHistoryStep?: boolean;
   serializeDocumentAsync: () => Promise<string>;
-  store: { subscribe: (listener: () => void) => () => void };
+  sessionStore: { subscribe: (listener: () => void) => () => void };
 }
 
 export const createScratchpadAutosave = (
@@ -88,7 +88,7 @@ export const createScratchpadAutosave = (
     arm();
   };
 
-  const unsubscribe = editor.store.subscribe(schedule);
+  const unsubscribe = editor.sessionStore.subscribe(schedule);
 
   return {
     flush,

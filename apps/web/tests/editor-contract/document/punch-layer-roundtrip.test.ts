@@ -3,8 +3,8 @@ import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
   createPunchPackage,
   DEFAULT_LOCAL_FONT,
-  loadPunchPackageContents,
   LEGACY_DOCUMENT_VERSION,
+  loadPunchPackageContents,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
@@ -200,17 +200,35 @@ const createHistoryRasterNode = (src: string) => ({
   width: 32,
 });
 
-const getPackagedRasterState = (packageBytes: Uint8Array) => {
-  const entries = readZipArchive(packageBytes);
+const withoutFileSize = (snapshot: ReturnType<Editor["getSnapshot"]>) =>
+  JSON.parse(JSON.stringify(snapshot), (key, value) =>
+    key === "fileSize" ? undefined : value
+  );
+
+interface PackagedRecord {
+  id: string;
+  props?: Record<string, unknown>;
+  typeName: string;
+}
+
+const readPackagedRecords = (entries: Map<string, Uint8Array>) => {
   const packagedDocumentBytes = entries.get("document.json");
 
   if (!packagedDocumentBytes) {
     throw new Error("Expected packaged document.json");
   }
 
-  const packagedDocument = parseDesignDocument(
-    textDecoder.decode(packagedDocumentBytes)
-  );
+  const file = JSON.parse(textDecoder.decode(packagedDocumentBytes)) as {
+    punchFileFormatVersion: number;
+    records: PackagedRecord[];
+  };
+
+  return file.records;
+};
+
+const getPackagedRasterState = (packageBytes: Uint8Array) => {
+  const entries = readZipArchive(packageBytes);
+  const records = readPackagedRecords(entries);
   const rasterEntries = [...entries.keys()].filter((path) =>
     path.startsWith("assets/raster/")
   );
@@ -221,7 +239,8 @@ const getPackagedRasterState = (packageBytes: Uint8Array) => {
   }
 
   return {
-    document: packagedDocument,
+    assets: records.filter((record) => record.typeName === "asset"),
+    nodes: records.filter((record) => record.typeName === "node"),
     rasterEntries,
     rasterPayload: textDecoder.decode(rasterBytes),
   };
@@ -232,18 +251,22 @@ describe(".punch layer persistence", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
-    const beforeDocument = editor.getDocument();
+    const beforeSnapshot = editor.getSnapshot();
+    const beforeNodes = [...editor.nodes];
     const packageBytes = createPunchPackage(editor.serializeDocument());
     const hydratedContents = loadPunchPackageContents(packageBytes);
     const reloadedEditor = new Editor();
 
     reloadedEditor.loadDocument(hydratedContents);
-    const afterDocument = reloadedEditor.getDocument();
+    const afterSnapshot = reloadedEditor.getSnapshot();
 
-    expect(getLayerSignature(afterDocument.nodes)).toEqual(
-      getLayerSignature(beforeDocument.nodes)
+    expect(getLayerSignature(reloadedEditor.nodes)).toEqual(
+      getLayerSignature(beforeNodes)
     );
-    expect(afterDocument).toEqual(beforeDocument);
+    // Packaging stamps each asset with its encoded byte size.
+    expect(withoutFileSize(afterSnapshot)).toEqual(
+      withoutFileSize(beforeSnapshot)
+    );
   });
 
   test("stores image bytes as package raster assets without inline document sources", () => {
@@ -252,31 +275,22 @@ describe(".punch layer persistence", () => {
 
     const packageBytes = createPunchPackage(editor.serializeDocument());
     const entries = readZipArchive(packageBytes);
-    const packagedDocumentBytes = entries.get("document.json");
-
-    if (!packagedDocumentBytes) {
-      throw new Error("Expected packaged document.json");
-    }
-
-    const packagedDocument = parseDesignDocument(
-      new TextDecoder().decode(packagedDocumentBytes)
-    );
-    const packagedImageNode = packagedDocument.nodes.find(
-      (node) => node.id === "image-layer"
+    const records = readPackagedRecords(entries);
+    const packagedImageNode = records.find(
+      (record) => record.id === "image-layer"
     );
 
-    expect(packagedImageNode?.type).toBe("image");
-    if (packagedImageNode?.type !== "image") {
-      throw new Error("Expected packaged image node");
-    }
-    expect(packagedImageNode.src).toBeUndefined();
-    expect(packagedImageNode.mimeType).toBeUndefined();
-    expect(packagedDocument.assets.asset_image_layer).toMatchObject({
-      currentMimeType: "image/png",
-      kind: "raster",
-      ref: "assets/raster/asset_image_layer.png",
-      storage: "single",
-    });
+    expect(packagedImageNode?.typeName).toBe("node");
+    expect(packagedImageNode).not.toHaveProperty("src");
+    expect(packagedImageNode?.props?.src).toBeUndefined();
+    expect(records.find((record) => record.typeName === "asset")).toMatchObject(
+      {
+        props: {
+          mimeType: "image/png",
+          src: "assets/raster/asset_image_layer.png",
+        },
+      }
+    );
     expect(entries.has("assets/raster/asset_image_layer.png")).toBe(true);
   });
 
@@ -305,20 +319,11 @@ describe(".punch layer persistence", () => {
     const entries = readZipArchive(
       createPunchPackage(editor.serializeDocument())
     );
-    const packagedDocumentBytes = entries.get("document.json");
-
-    if (!packagedDocumentBytes) {
-      throw new Error("Expected packaged document.json");
-    }
-
-    const packagedDocument = parseDesignDocument(
-      textDecoder.decode(packagedDocumentBytes)
+    const asset = readPackagedRecords(entries).find(
+      (record) => record.typeName === "asset"
     );
 
-    expect(packagedDocument.assets.asset_image_layer).toMatchObject({
-      height: 1,
-      width: 1,
-    });
+    expect(asset?.props).toMatchObject({ h: 1, w: 1 });
   });
 
   test("rejects unsupported tiled prototype Raster assets", () => {
@@ -397,13 +402,14 @@ describe(".punch layer persistence", () => {
       "assets/raster/asset_history_image.png",
     ]);
     expect(undoPackageState.rasterPayload).toBe("current-raster-state");
-    expect(undoPackageState.document.nodes[0]).not.toHaveProperty("src");
-    expect(undoPackageState.document.assets).toEqual({
-      asset_history_image: expect.objectContaining({
-        id: "asset_history_image",
-        ref: "assets/raster/asset_history_image.png",
+    expect(undoPackageState.nodes[0]).not.toHaveProperty("src");
+    expect(undoPackageState.assets).toEqual([
+      expect.objectContaining({
+        props: expect.objectContaining({
+          src: "assets/raster/asset_history_image.png",
+        }),
       }),
-    });
+    ]);
 
     expect(editor.redo()).toBe(true);
 
@@ -415,12 +421,13 @@ describe(".punch layer persistence", () => {
       "assets/raster/asset_history_image.png",
     ]);
     expect(redoPackageState.rasterPayload).toBe("undone-raster-state");
-    expect(redoPackageState.document.nodes[0]).not.toHaveProperty("src");
-    expect(redoPackageState.document.assets).toEqual({
-      asset_history_image: expect.objectContaining({
-        id: "asset_history_image",
-        ref: "assets/raster/asset_history_image.png",
+    expect(redoPackageState.nodes[0]).not.toHaveProperty("src");
+    expect(redoPackageState.assets).toEqual([
+      expect.objectContaining({
+        props: expect.objectContaining({
+          src: "assets/raster/asset_history_image.png",
+        }),
       }),
-    });
+    ]);
   });
 });

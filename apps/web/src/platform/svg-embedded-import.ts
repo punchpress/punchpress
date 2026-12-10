@@ -1,11 +1,16 @@
-import type { DesignDocument } from "@punchpress/punch-schema";
+import type { NodeDocument } from "@punchpress/punch-schema";
 import {
-  parseEmbeddedDesignDocument,
-  serializeDesignDocument,
+  getSnapshotNodes,
+  parseEmbeddedPunchFile,
+  serializePunchFile,
 } from "@punchpress/punch-schema";
 
 export type SvgEmbeddedImportResult =
-  | { kind: "document"; document: DesignDocument; documentJson: string }
+  | {
+      kind: "document";
+      document: { nodes: NodeDocument[] };
+      documentJson: string;
+    }
   | { kind: "error"; error: unknown }
   | { kind: "none" };
 
@@ -21,15 +26,15 @@ export const tryParseEmbeddedDocument = (
   svgText: string
 ): SvgEmbeddedImportResult => {
   try {
-    const document = parseEmbeddedDesignDocument(svgText);
+    const snapshot = parseEmbeddedPunchFile(svgText);
 
-    if (document === null) {
+    if (snapshot === null) {
       return { kind: "none" };
     }
 
     return {
-      document,
-      documentJson: serializeDesignDocument(document),
+      document: { nodes: getSnapshotNodes(snapshot) },
+      documentJson: serializePunchFile(snapshot),
       kind: "document",
     };
   } catch (error) {

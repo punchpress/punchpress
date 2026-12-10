@@ -39,6 +39,9 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   readonly schema: StoreSchema<R>;
   private atomicDepth = 0;
   private draft: Record<string, R> | null = null;
+  // Readers get immutable snapshots: a draft handed out by getRecords is
+  // copied before the next write so identity still means "unchanged".
+  private isDraftShared = false;
   private readonly interceptors = new Set<HistoryInterceptor<R>>();
   private isMergingRemoteChanges = false;
   private readonly listeners = new Set<{
@@ -47,6 +50,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }>();
   private pending: RecordsDiff<R> | null = null;
   private records: Readonly<Record<string, R>> = {};
+  private strictDepth = 0;
 
   constructor({
     initialData,
@@ -69,19 +73,24 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }
 
   getRecords(): Readonly<Record<string, R>> {
-    return this.draft ?? this.records;
+    if (this.draft) {
+      this.isDraftShared = true;
+      return this.draft;
+    }
+
+    return this.records;
   }
 
   get<T extends R = R>(id: string): T | undefined {
-    return this.getRecords()[id] as T | undefined;
+    return (this.draft ?? this.records)[id] as T | undefined;
   }
 
   has(id: string) {
-    return Object.hasOwn(this.getRecords(), id);
+    return Object.hasOwn(this.draft ?? this.records, id);
   }
 
   allRecords(): R[] {
-    return Object.values(this.getRecords());
+    return Object.values(this.draft ?? this.records);
   }
 
   put(records: readonly R[]) {
@@ -91,7 +100,9 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
 
       for (const input of records) {
         const before = draft[input.id] ?? null;
-        const record = this.schema.validateRecord(input, before);
+        const record = this.schema.validateRecord(input, before, {
+          strict: this.strictDepth > 0 || this.isMergingRemoteChanges,
+        });
 
         if (record === before) {
           continue;
@@ -269,7 +280,16 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   // records stay.
   loadStoreSnapshot(snapshot: StoreSnapshot<R>) {
     const migrated = this.migrateSnapshot(snapshot);
+    this.strictDepth += 1;
 
+    try {
+      this.loadMigratedSnapshot(migrated);
+    } finally {
+      this.strictDepth -= 1;
+    }
+  }
+
+  private loadMigratedSnapshot(migrated: StoreSnapshot<R>) {
     this.atomic(() => {
       this.remove(
         Object.keys(this.serialize("document")).filter(
@@ -281,8 +301,9 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }
 
   private getDraft() {
-    if (!this.draft) {
-      this.draft = { ...this.records };
+    if (!this.draft || this.isDraftShared) {
+      this.draft = { ...(this.draft ?? this.records) };
+      this.isDraftShared = false;
     }
 
     return this.draft;

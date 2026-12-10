@@ -405,7 +405,7 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
     );
 
     return {
-      historyRevision: editor?.history.currentRevision,
+      historyRevision: editor?.history.getNumUndos(),
       node: node ? structuredClone(node) : null,
       surfaceIdentity:
         residentCanvas instanceof HTMLCanvasElement
@@ -450,7 +450,7 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
 
     return {
       cropActive: Boolean(editor?.rasterCropSession),
-      historyRevision: editor?.history.currentRevision,
+      historyRevision: editor?.history.getNumUndos(),
       node: node ? structuredClone(node) : null,
     };
   });
@@ -527,7 +527,7 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
     const node = editor?.getNode("crop-render");
 
     return {
-      historyRevision: editor?.history.currentRevision,
+      historyRevision: editor?.history.getNumUndos(),
       node: node ? structuredClone(node) : null,
     };
   });
@@ -551,7 +551,7 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
     const node = editor?.getNode("crop-render");
 
     return {
-      historyRevision: editor?.history.currentRevision,
+      historyRevision: editor?.history.getNumUndos(),
       node: node ? structuredClone(node) : null,
     };
   });
@@ -1315,7 +1315,7 @@ const placeAndStroke = async (
         },
       };
       const { endPoint, startPoint } = strokePoints[strokeMode];
-      const historyRevision = editor.history.currentRevision;
+      const historyRevision = editor.history.getNumUndos();
 
       const session =
         placementMode === "reselected"
@@ -1344,7 +1344,7 @@ const placeAndStroke = async (
 
       return {
         height: result.height,
-        historyRevisionDelta: editor.history.currentRevision - historyRevision,
+        historyRevisionDelta: editor.history.getNumUndos() - historyRevision,
         residentSurface: Boolean(
           editor.rasterSurface.getPresentation("placed-raster")
         ),

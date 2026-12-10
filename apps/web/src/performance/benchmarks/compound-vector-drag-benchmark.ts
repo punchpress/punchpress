@@ -2,7 +2,7 @@ import {
   createDefaultPathNode,
   createDefaultVectorContainerNode,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
 type BenchmarkVectorNode = ReturnType<typeof createDefaultVectorContainerNode>;
@@ -150,7 +150,7 @@ export const compoundVectorDragBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, options, waitForFrame, waitForFrames }) => {
     const scene = createCompoundVectorScene(options.nodeCount);
 
-    editor.loadDocument(saveDesignDocument(scene.nodes).contents);
+    editor.loadDocument(createPunchFileFromNodes(scene.nodes));
     editor.setSelectedNodes(scene.vectorIds);
     await waitForFrame();
     await waitForFrames(2);

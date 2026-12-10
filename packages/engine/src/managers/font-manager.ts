@@ -2,7 +2,9 @@ import {
   areLocalFontsEqual,
   createLocalFontDescriptor,
   DEFAULT_LOCAL_FONT,
+  findFontFace,
   getLocalFontId,
+  type PunchFontFace,
 } from "@punchpress/punch-schema";
 import opentype from "opentype.js";
 
@@ -33,12 +35,16 @@ const getEditableFamilyName = (font) => {
   return family;
 };
 
-const loadFont = async (font, loadFontBytes) => {
-  if (!loadFontBytes) {
+// Host-supplied faces (tldraw `TLFontFace`) win over local font access, so
+// a hosted app can render documents without the user's installed fonts.
+const loadFont = async (font, loadFontBytes, fontFaces) => {
+  const face = findFontFace(fontFaces, font);
+
+  if (!(face || loadFontBytes)) {
     throw new Error("No local font bytes loader is configured.");
   }
 
-  const bytes = await loadFontBytes(font);
+  const bytes = face ? await fetchFontFaceBytes(face) : await loadFontBytes(font);
 
   if (!bytes) {
     throw new Error(`Unable to read font bytes for ${font.fullName}.`);
@@ -48,6 +54,11 @@ const loadFont = async (font, loadFontBytes) => {
     bytes,
     font: opentype.parse(bytes),
   };
+};
+
+const fetchFontFaceBytes = async (face: PunchFontFace) => {
+  const response = await fetch(face.src.url);
+  return response.ok ? await response.arrayBuffer() : null;
 };
 
 const ensureEditableFontFamilyLoaded = async (font, bytes) => {
@@ -69,13 +80,21 @@ const ensureEditableFontFamilyLoaded = async (font, bytes) => {
 
 export interface FontManager {
   cache: any;
+  fontFaces: readonly PunchFontFace[];
   loadFontBytes: any;
   onChange: any;
 }
 
 export class FontManager {
-  constructor({ onChange }) {
+  constructor({
+    fontFaces = [],
+    onChange,
+  }: {
+    fontFaces?: readonly PunchFontFace[];
+    onChange: () => void;
+  }) {
     this.cache = new Map();
+    this.fontFaces = fontFaces;
     this.loadFontBytes = null;
     this.onChange = onChange;
   }
@@ -144,7 +163,8 @@ export class FontManager {
     try {
       const { bytes, font: loadedFont } = await loadFont(
         descriptor,
-        this.loadFontBytes
+        this.loadFontBytes,
+        this.fontFaces
       );
       await ensureEditableFontFamilyLoaded(descriptor, bytes);
       this.cache.set(fontId, {
@@ -176,7 +196,8 @@ export class FontManager {
 
     const { bytes, font: loadedFont } = await loadFont(
       descriptor,
-      this.loadFontBytes
+      this.loadFontBytes,
+      this.fontFaces
     );
     await ensureEditableFontFamilyLoaded(descriptor, bytes).catch(
       () => undefined

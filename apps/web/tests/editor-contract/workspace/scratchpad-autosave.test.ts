@@ -8,7 +8,7 @@ const createEditor = () => {
   return {
     editor: {
       serializeDocumentAsync: async () => contents,
-      store: {
+      sessionStore: {
         subscribe: (listener: () => void) => {
           listeners.add(listener);
           return () => listeners.delete(listener);

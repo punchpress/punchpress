@@ -7,8 +7,8 @@ import {
   type Editor,
 } from "@punchpress/engine";
 import {
+  createPunchFileFromNodes,
   DEFAULT_LOCAL_FONT,
-  saveDesignDocument,
 } from "@punchpress/punch-schema";
 import { captureViewportHost, getCameraCenteredOn } from "./viewport-motion";
 
@@ -99,7 +99,7 @@ export const loadAppearanceBenchmarkScene = async (
   }
 
   editor.loadDocument(
-    saveDesignDocument([artboard, ...groups, ...children]).contents
+    createPunchFileFromNodes([artboard, ...groups, ...children])
   );
   editor.cancelPendingViewportFocus();
   await waitForGeometryReady(

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
-  PUNCH_CLIPBOARD_MIME_TYPE,
   LEGACY_DOCUMENT_VERSION,
+  PUNCH_CLIPBOARD_MIME_TYPE,
   parseClipboardContent,
 } from "@punchpress/punch-schema";
 

@@ -16,6 +16,7 @@ export interface RecordValidator<R> {
 
 export class RecordType<R extends UnknownRecord> {
   readonly createDefaultProperties: () => Partial<Omit<R, "id" | "typeName">>;
+  readonly envelopeValidator: RecordValidator<R> | null;
   readonly scope: RecordScope;
   readonly typeName: R["typeName"];
   readonly validator: RecordValidator<R>;
@@ -24,10 +25,14 @@ export class RecordType<R extends UnknownRecord> {
     typeName: R["typeName"],
     config: {
       createDefaultProperties?: () => Partial<Omit<R, "id" | "typeName">>;
+      // Cheaper check for local writes; `validator` still runs on snapshots,
+      // files and remote merges.
+      envelopeValidator?: RecordValidator<R>;
       scope?: RecordScope;
       validator: RecordValidator<R>;
     }
   ) {
+    this.envelopeValidator = config.envelopeValidator ?? null;
     this.typeName = typeName;
     this.createDefaultProperties = config.createDefaultProperties ?? (() => ({}));
     this.scope = config.scope ?? "document";
@@ -61,12 +66,14 @@ export class RecordType<R extends UnknownRecord> {
 
   // Returns `recordBefore` when the record did not change, like tldraw's
   // `validateUsingKnownGoodVersion`, so callers can skip no-op writes.
-  validate(record: unknown, recordBefore?: R): R {
+  validate(record: unknown, recordBefore?: R, { strict = true } = {}): R {
     if (recordBefore && areRecordsEqual(recordBefore, record)) {
       return recordBefore;
     }
 
-    return this.validator.validate(record);
+    return (strict ? this.validator : (this.envelopeValidator ?? this.validator)).validate(
+      record
+    );
   }
 }
 
@@ -75,6 +82,8 @@ export const createRecordType = <R extends UnknownRecord>(
   config: ConstructorParameters<typeof RecordType<R>>[1]
 ) => new RecordType<R>(typeName, config);
 
+// Deep equality with JSON semantics: a key holding `undefined` counts as
+// absent, since records serialize that way.
 export const areRecordsEqual = (a: unknown, b: unknown): boolean => {
   if (a === b) {
     return true;
@@ -88,15 +97,21 @@ export const areRecordsEqual = (a: unknown, b: unknown): boolean => {
     return false;
   }
 
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-
-  if (aKeys.length !== bKeys.length) {
-    return false;
+  if (Array.isArray(a)) {
+    return (
+      a.length === (b as unknown[]).length &&
+      a.every((value, index) => areRecordsEqual(value, (b as unknown[])[index]))
+    );
   }
 
-  for (const key of aKeys) {
-    if (!areRecordsEqual(a[key], b[key])) {
+  for (const key in a) {
+    if (a[key] !== undefined && !areRecordsEqual(a[key], b[key])) {
+      return false;
+    }
+  }
+
+  for (const key in b) {
+    if (b[key] !== undefined && a[key] === undefined) {
       return false;
     }
   }

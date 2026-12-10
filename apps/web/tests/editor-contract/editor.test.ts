@@ -7,8 +7,11 @@ import {
 import {
   createLocalFontDescriptor,
   getLocalFontId,
-  MissingDocumentFontsError,
+  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
+  MissingDocumentFontsError,
+  PUNCH_FILE_FORMAT_VERSION,
+  parsePunchFile,
 } from "@punchpress/punch-schema";
 
 const AVAILABLE_FONT = {
@@ -1805,7 +1808,7 @@ describe("Editor.getDebugDump", () => {
 
     expect(dump.bootstrap.fontCatalogState).toBe("ready");
     expect(dump.document.nodeCount).toBe(1);
-    expect(dump.document.version).toBe(LEGACY_DOCUMENT_VERSION);
+    expect(dump.document.version).toBe(PUNCH_FILE_FORMAT_VERSION);
     expect(dump.nodes).toHaveLength(1);
     expect(dump.nodes[0]?.id).toBe("debug-node");
     expect(dump.nodes[0]?.text).toBe("DEBUG");
@@ -1857,8 +1860,8 @@ describe("Editor.getDebugDump", () => {
     expect(editor.editingNodeId).toBe("editing-node");
     expect(dump.editing.nodeId).toBe("editing-node");
     expect(dump.editing.text).toBe("WORK IN PROGRESS");
-    expect(JSON.parse(dump.document.serialized).nodes[0]?.text).toBe(
-      "WORK IN PROGRESS"
-    );
+    expect(
+      getSnapshotNodes(parsePunchFile(dump.document.serialized))[0]?.text
+    ).toBe("WORK IN PROGRESS");
   });
 });

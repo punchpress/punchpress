@@ -133,11 +133,13 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
     syncPreviewPlacement();
 
     // Shells sit in world space, so a camera-only store write moves none.
-    const unsubscribeStore = editor.store.subscribe((state, previousState) => {
-      if (!isCameraOnlyChange(state, previousState)) {
-        scheduleDurableSync();
+    const unsubscribeStore = editor.sessionStore.subscribe(
+      (state, previousState) => {
+        if (!isCameraOnlyChange(state, previousState)) {
+          scheduleDurableSync();
+        }
       }
-    });
+    );
     const unsubscribePreview =
       editor.subscribeSelectionDragPreview(syncPreviewPlacement);
 

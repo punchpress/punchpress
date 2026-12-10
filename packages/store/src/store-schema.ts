@@ -48,14 +48,14 @@ export class StoreSchema<R extends UnknownRecord> {
     return Object.hasOwn(this.types, typeName) ? this.types[typeName] : null;
   }
 
-  validateRecord(record: R, recordBefore: R | null): R {
+  validateRecord(record: R, recordBefore: R | null, { strict = true } = {}): R {
     const recordType = this.getType(record?.typeName);
 
     if (!recordType) {
       throw new Error(`Missing definition for record type ${record?.typeName}`);
     }
 
-    return recordType.validate(record, recordBefore ?? undefined);
+    return recordType.validate(record, recordBefore ?? undefined, { strict });
   }
 
   serialize(): SerializedSchema {

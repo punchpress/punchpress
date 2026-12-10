@@ -5,7 +5,7 @@ import {
   incrementPerfCounter,
   PERF_COUNTERS,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { importSvgToNodes } from "../../platform/svg-import-document";
 import { createDropShadow } from "./drop-shadow-benchmark-scene";
 
@@ -54,7 +54,7 @@ export const loadGroupActionScene = async (
       );
   const sectionParentId = keepWrapper ? wrapper.id : artboard.id;
 
-  editor.loadDocument(saveDesignDocument([artboard, ...nodes]).contents);
+  editor.loadDocument(createPunchFileFromNodes([artboard, ...nodes]));
   editor.cancelPendingViewportFocus();
 
   const sectionIds = editor.getChildNodeIds(sectionParentId);

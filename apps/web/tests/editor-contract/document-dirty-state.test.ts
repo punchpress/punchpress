@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { createDefaultShapeNode, Editor } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 // Workspace tabs re-render only when a dirty-state notification flips the
 // value, so each transition must notify after `isDirty` has its final value.
 test("dirty-state listeners observe edits, saves, undo, and redo", () => {
   const shape = createDefaultShapeNode("ellipse");
   const editor = new Editor();
-  editor.loadDocument(saveDesignDocument([shape]).contents);
+  editor.loadDocument(createPunchFileFromNodes([shape]));
   editor.markDocumentSaved();
 
   const observed: boolean[] = [];
@@ -37,7 +37,7 @@ test("dirty-state listeners observe edits, saves, undo, and redo", () => {
 test("uncommitted gesture edits read as dirty until reverted", () => {
   const shape = createDefaultShapeNode("ellipse");
   const editor = new Editor();
-  editor.loadDocument(saveDesignDocument([shape]).contents);
+  editor.loadDocument(createPunchFileFromNodes([shape]));
   editor.markDocumentSaved();
 
   const mark = editor.markHistoryStep("scrub");

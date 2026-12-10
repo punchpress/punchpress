@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
-import { designDocumentSchema } from "@punchpress/punch-schema";
+import { parsePunchFile } from "@punchpress/punch-schema";
 
 const createKeyEvent = (patch = {}) => {
   let prevented = false;
@@ -52,9 +52,7 @@ describe("empty layers", () => {
     });
 
     const serializedDocument = editor.serializeDocument();
-    const parsedDocument = JSON.parse(serializedDocument);
-
-    expect(designDocumentSchema.safeParse(parsedDocument).success).toBe(true);
+    expect(() => parsePunchFile(serializedDocument)).not.toThrow();
 
     const loadedEditor = new Editor();
     loadedEditor.loadDocument(serializedDocument);

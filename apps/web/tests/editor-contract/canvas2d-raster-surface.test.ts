@@ -10,6 +10,7 @@ import {
   type RasterStrokeSettings,
   type RasterTarget,
 } from "@punchpress/engine";
+import { getSnapshotNodes, parsePunchFile } from "@punchpress/punch-schema";
 import { createCanvas2dBrushTipCache } from "../../src/platform/raster/brush-tip-cache";
 import { createCanvas2dRasterRuntime } from "../../src/platform/raster/canvas2d-raster-runtime";
 
@@ -788,7 +789,7 @@ describe("Editor Raster surface injection", () => {
     editor.insertNodes([node]);
     editor.setActiveTool("brush");
     editor.markDocumentSaved();
-    const revisionBeforeStroke = editor.history.currentRevision;
+    const revisionBeforeStroke = editor.history.getNumUndos();
     const session = editor.currentTool.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
@@ -796,7 +797,7 @@ describe("Editor Raster surface injection", () => {
 
     await session?.complete({ point: { x: 2285, y: 2730 } });
 
-    expect(editor.history.currentRevision).toBe(revisionBeforeStroke + 1);
+    expect(editor.history.getNumUndos()).toBe(revisionBeforeStroke + 1);
     expect(editor.isDirty).toBe(true);
     expect(patchActions).toEqual([]);
     expect(editor.undo()).toBe(true);
@@ -912,7 +913,8 @@ describe("Editor Raster surface injection", () => {
     await session?.ready;
     expect(editor.nodes.some((node) => node.type === "image")).toBe(true);
 
-    const serialized = JSON.parse(await editor.serializeDocumentAsync());
+    const contents = await editor.serializeDocumentAsync();
+    const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
 
     expect(serialized.nodes).toEqual([frame]);
     session?.cancel();
@@ -957,10 +959,11 @@ describe("Editor Raster surface injection", () => {
     });
     await session?.complete({ point: { x: 2285, y: 2730 } });
 
-    const serialized = JSON.parse(await editor.serializeDocumentAsync());
+    const contents = await editor.serializeDocumentAsync();
+    const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
     const reopened = new Editor();
 
-    reopened.loadDocument(JSON.stringify(serialized));
+    reopened.loadDocument(contents);
 
     expect(serialized.nodes[0].src).toBe(latestSource);
     expect(reopened.getNode(target.id)?.src).toBe(latestSource);
@@ -1006,7 +1009,8 @@ describe("Editor Raster surface injection", () => {
 
     editor.getState().loadNodes([cropped]);
 
-    const serialized = JSON.parse(await editor.serializeDocumentAsync());
+    const contents = await editor.serializeDocumentAsync();
+    const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
 
     expect(snapshotRegions).toEqual([{ height: 100, width: 100, x: 0, y: 0 }]);
     expect(serialized.nodes[0]).toMatchObject({

@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { getLocalFontId } from "@punchpress/punch-schema";
+import {
+  getLocalFontId,
+  getSnapshotNodes,
+  parsePunchFile,
+} from "@punchpress/punch-schema";
 
 const FONT = {
   family: "Arial",
@@ -141,8 +145,9 @@ describe("Text character adjustments", () => {
     press(editor, "ArrowUp", { shiftKey: true });
     editor.finalizeEditing();
 
-    const saved = JSON.parse(editor.serializeDocument());
-    const savedNode = saved.nodes.find((node) => node.id === NODE_ID);
+    const savedNode = getSnapshotNodes(
+      parsePunchFile(editor.serializeDocument())
+    ).find((node) => node.id === NODE_ID);
     expect(savedNode.characterStyles).toEqual([{ baselineShift: 20 }]);
 
     editor.undo();

@@ -65,7 +65,6 @@ import {
   newDocument as createNewEditorDocument,
   exportDocument as exportEditorDocument,
   exportSelectedArtboardSvg as exportEditorSelectedArtboardSvg,
-  getDocument as getEditorDocument,
   loadDocument as loadEditorDocument,
   serializeDocument as serializeEditorDocument,
   serializeDocumentAsync as serializeEditorDocumentAsync,
@@ -176,9 +175,36 @@ import {
   setLastUsedFont as setEditorLastUsedFont,
 } from "./fonts/font-catalog-actions";
 import {
-  applyDocumentChange,
-  createDocumentChange,
-} from "./history/document-change";
+  COMMENT_RECORD_TYPE_NAMES,
+  createPunchStore,
+  DEFAULT_PAGE_ID,
+  DOCUMENT_RECORD_ID,
+  DocumentRecordType,
+  PageRecordType,
+  findFontFace,
+  getMissingDocumentFonts,
+  type PunchFontFace,
+  type PunchRecord,
+  type PunchSnapshot,
+  type PunchStore,
+} from "@punchpress/punch-schema";
+import { NodeProjection } from "./document/records/node-projection";
+import { writeNodesToStore } from "./document/records/write-nodes";
+import {
+  type HistoryEffect,
+  HistoryManager,
+  type HistoryMode,
+} from "./history/history-manager";
+import {
+  type DocumentSaveCheckpoint,
+  getDocumentSnapshot,
+  isDocumentDirty,
+  loadDocumentSnapshot,
+} from "./document/snapshot";
+import {
+  AssetManager,
+  type PunchAssetStore,
+} from "./managers/asset-manager";
 import {
   handleCanvasShortcutKeyDown as handleEditorCanvasShortcutKeyDown,
   handleEditingShortcutKeyDown as handleEditorEditingShortcutKeyDown,
@@ -236,7 +262,6 @@ import {
   FontManager,
 } from "./managers/font-manager";
 import { GeometryManager } from "./managers/geometry-manager";
-import { HistoryManager } from "./managers/history-manager";
 import { NodeTreeManager } from "./managers/node-tree-manager";
 import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
 import {
@@ -408,7 +433,13 @@ export interface Editor {
   fonts: any;
   geometry: any;
   getInitialLocalFontCatalog: any;
-  history: any;
+  assets: AssetManager;
+  history: HistoryManager<PunchRecord>;
+  dirtyCache: { isDirty: boolean; records: unknown; saved: unknown } | null;
+  isWritingNodes: boolean;
+  projection: NodeProjection;
+  savedCheckpoint: DocumentSaveCheckpoint;
+  sessionStore: any;
   hostRef: any;
   interactionPreviewListeners: any;
   interactionPreviewRevision: any;
@@ -439,7 +470,7 @@ export interface Editor {
   selectionDragPreviewRevision: any;
   selectionDragPreviewState: any;
   selectionPropertiesSnapshotCache: any;
-  store: any;
+  store: PunchStore;
   tools: any;
   unsubscribe: any;
   vectorRenderSurfaces: any;
@@ -457,8 +488,16 @@ export interface Editor {
 export class Editor {
   constructor({
     accent = UI_ACCENT,
+    assets = null,
+    fontFaces = [],
     initialZoom = 1,
     rasterSurface = null,
+  }: {
+    accent?: string;
+    assets?: PunchAssetStore | null;
+    fontFaces?: readonly PunchFontFace[];
+    initialZoom?: number;
+    rasterSurface?: any;
   } = {}) {
     this.accent = accent;
     this.availableFonts = [];
@@ -474,14 +513,35 @@ export class Editor {
     this.pendingViewportFocusFrame = null;
     this.requestLocalFontCatalog = null;
     this.viewportFocusRequest = 0;
-    this.store = createEditorStore({
+    this.store = createPunchStore();
+    this.store.put([
+      DocumentRecordType.create({ id: DOCUMENT_RECORD_ID }),
+      PageRecordType.create({ id: DEFAULT_PAGE_ID }),
+    ]);
+    this.assets = new AssetManager({
+      assetStore: assets,
+      onResolved: () => this.syncNodesFromStore({ force: true }),
+      store: this.store,
+      writeWithoutHistory: (write) => this.run(write, { history: "ignore" }),
+    });
+    this.projection = new NodeProjection((asset) => this.assets.getSrc(asset));
+    this.isWritingNodes = false;
+    this.sessionStore = createEditorStore({
       initialZoom,
       resolveDefaultFont: () => this.defaultFont,
+      writeNodes: (nodes) => this.writeNodes(nodes),
+    });
+    this.store.listen(() => {
+      if (!this.isWritingNodes) {
+        this.syncNodesFromStore();
+      }
+
+      this.notifyDirtyStateChanged();
     });
     this.viewportState = { ...this.getState().viewport };
     this.continuousZoomState = createContinuousZoomState();
     // Editing during a continuous zoom ends raster reuse first.
-    this.store.subscribe((state, previousState) => {
+    this.sessionStore.subscribe((state, previousState) => {
       if (
         this.continuousZoomState.active &&
         isEditingStoreChange(state, previousState)
@@ -490,7 +550,8 @@ export class Editor {
       }
     });
     this.fonts = new FontManager({
-      onChange: () => this.store.getState().bumpFontRevision(),
+      fontFaces,
+      onChange: () => this.sessionStore.getState().bumpFontRevision(),
     });
     this.geometry = new GeometryManager(this.fonts);
     this.nodeTree = new NodeTreeManager();
@@ -530,38 +591,12 @@ export class Editor {
     this.viewportHeld = false;
     this.viewportPresentationListeners = new Set();
     this.viewportPresentationRevision = 0;
-    this.history = new HistoryManager({
-      applyChange: applyDocumentChange,
-      applyState: (nodes) => {
-        const previousSelectedNodeIds = this.selectedNodeIds;
-        this.getState().loadNodes(nodes);
-        const restoredNodeIds = new Set(nodes.map((node) => node.id));
-        const nextSelectedNodeIds = previousSelectedNodeIds.filter((nodeId) => {
-          return restoredNodeIds.has(nodeId);
-        });
-
-        if (nextSelectedNodeIds.length > 0) {
-          this.getState().selectNodes(nextSelectedNodeIds);
-        }
-
-        if (typeof window === "undefined") {
-          this.onViewportChange?.();
-          return;
-        }
-
-        window.requestAnimationFrame(() => {
-          this.onViewportChange?.();
-        });
-      },
-      captureState: () => this.nodes,
-      captureSnapshot: () => this.serializeDocument(),
-      createChange: createDocumentChange,
-      onChange: () => {
-        for (const listener of this.dirtyStateListeners) {
-          listener();
-        }
-      },
+    this.history = new HistoryManager<PunchRecord>({
+      onChange: () => this.notifyDirtyStateChanged(),
+      shouldRecord: (record) => !COMMENT_RECORD_TYPE_NAMES.has(record.typeName),
+      store: this.store,
     });
+    this.savedCheckpoint = this.createDocumentSaveCheckpoint();
     this.handleWindowKeyDown = this.handleWindowKeyDown.bind(this);
     this.handlePenDirectSelectionModifierDown =
       this.handlePenDirectSelectionModifierDown.bind(this);
@@ -590,7 +625,7 @@ export class Editor {
   }
 
   getState() {
-    return this.store.getState();
+    return this.sessionStore.getState();
   }
 
   get activeTool() {
@@ -782,12 +817,12 @@ export class Editor {
   }
 
   get isDirty() {
-    return this.history.isDirty;
+    return isDocumentDirty(this);
   }
 
   // True while a gesture (drag, scrub, stroke) holds an open history step.
   get hasOpenHistoryStep() {
-    return this.history.activeMarks.size > 0;
+    return this.history.hasOpenMark;
   }
 
   get isHoveringSuppressed() {
@@ -897,6 +932,13 @@ export class Editor {
 
   getDefaultFont() {
     return getEditorDefaultFont(this);
+  }
+
+  // Document fonts neither installed nor supplied as a host font face.
+  getMissingFonts() {
+    return getMissingDocumentFonts(this.nodes, this.availableFonts).filter(
+      (font) => !findFontFace(this.fonts.fontFaces, font)
+    );
   }
 
   get fontCatalogState() {
@@ -1622,10 +1664,6 @@ export class Editor {
     return getEditorDebugDump(this);
   }
 
-  getDocument() {
-    return getEditorDocument(this);
-  }
-
   addArtboardNode(point) {
     return addEditorArtboardNode(this, point);
   }
@@ -2033,7 +2071,7 @@ export class Editor {
   // Fires after document edits and history or save transitions; read
   // `isDirty` in the listener.
   subscribeDirtyState(listener) {
-    const unsubscribeStore = this.store.subscribe(listener);
+    const unsubscribeStore = this.sessionStore.subscribe(listener);
     this.dirtyStateListeners.add(listener);
 
     return () => {
@@ -2650,65 +2688,132 @@ export class Editor {
     return await serializeEditorDocumentAsync(this);
   }
 
-  createDocumentSaveCheckpoint() {
-    return this.history.captureSaveCheckpoint();
+  createDocumentSaveCheckpoint(): DocumentSaveCheckpoint {
+    return {
+      effects: this.history.getAppliedEffects(),
+      records: this.store.getRecords(),
+    };
   }
 
-  markDocumentSaved(checkpoint?) {
-    this.history.markSaved(checkpoint);
+  markDocumentSaved(checkpoint = this.createDocumentSaveCheckpoint()) {
+    this.savedCheckpoint = checkpoint;
+    this.notifyDirtyStateChanged();
   }
 
-  markHistoryStep(name) {
+  markHistoryStep(name?: string) {
     return this.history.mark(name);
   }
 
-  commitHistoryStep(mark, effect = null) {
-    return this.history.commitMark(mark, effect);
+  commitHistoryStep(mark: string | null, effect: HistoryEffect | null = null) {
+    return this.history.commit(mark, effect);
   }
 
-  cancelGesture(mark) {
+  cancelGesture(mark: string | null) {
     this.setSelectionDragPreview(null);
     this.setSnapGuides([]);
-    return this.history.revertToMark(mark);
+    return this.history.bailToMark(mark);
   }
 
-  revertToMark(mark) {
-    return this.history.revertToMark(mark);
+  revertToMark(mark: string | null) {
+    return this.history.bailToMark(mark);
   }
 
   redo() {
-    return measurePerf(PERF_SPANS.historyRedoApply, () => {
-      const historyTool = this.currentTool;
-      this.cancelRasterResize();
-      this.cancelRasterStroke();
-      const didRedo = this.history.redo();
-
-      if (didRedo) {
-        historyTool.onHistoryChanged?.("redo");
-      }
-
-      return didRedo;
-    });
+    return measurePerf(PERF_SPANS.historyRedoApply, () =>
+      this.replayHistory("redo")
+    );
   }
 
   undo() {
-    return measurePerf(PERF_SPANS.historyUndoApply, () => {
-      const historyTool = this.currentTool;
-      this.cancelRasterResize();
-      this.cancelRasterStroke();
-      const didUndo = this.history.undo();
-
-      if (didUndo) {
-        historyTool.onHistoryChanged?.("undo");
-      }
-
-      return didUndo;
-    });
+    return measurePerf(PERF_SPANS.historyUndoApply, () =>
+      this.replayHistory("undo")
+    );
   }
 
   resetHistory() {
-    this.history.reset();
+    this.history.clear();
     this.editingHistoryMark = null;
+    this.markDocumentSaved();
+  }
+
+  // tldraw `Editor.run`: one store transaction and, outside a gesture, one
+  // undo step. `history: "ignore"` keeps the change out of undo.
+  run<T>(fn: () => T, { history = "record" }: { history?: HistoryMode } = {}) {
+    return this.history.run(fn, history);
+  }
+
+  getSnapshot(): PunchSnapshot {
+    return getDocumentSnapshot(this);
+  }
+
+  loadSnapshot(snapshot: PunchSnapshot) {
+    loadDocumentSnapshot(this, snapshot);
+  }
+
+  // Store changes the session did not make itself (undo, remote merges,
+  // snapshots, direct record writes) reach the `nodes` projection here.
+  syncNodesFromStore({ force = false } = {}) {
+    const nodes = this.projection.project(this.store.getRecords(), { force });
+    this.getState().receiveNodes(nodes);
+  }
+
+  writeNodes(nodes: any[]) {
+    this.isWritingNodes = true;
+
+    try {
+      writeNodesToStore(nodes, {
+        onAssetCreated: (asset) => {
+          this.assets.upload(asset);
+        },
+        projection: this.projection,
+        resolveSrc: (asset) => this.assets.getSrc(asset),
+        store: this.store,
+      });
+    } finally {
+      this.isWritingNodes = false;
+    }
+
+    return this.projection.project(this.store.getRecords());
+  }
+
+  notifyDirtyStateChanged() {
+    for (const listener of this.dirtyStateListeners) {
+      listener();
+    }
+  }
+
+  private replayHistory(direction: "redo" | "undo") {
+    const historyTool = this.currentTool;
+    const previousSelectedNodeIds = this.selectedNodeIds;
+    this.cancelRasterResize();
+    this.cancelRasterStroke();
+    const didReplay =
+      direction === "undo" ? this.history.undo() : this.history.redo();
+
+    if (!didReplay) {
+      return false;
+    }
+
+    this.getState().loadNodes(this.nodes);
+    const restoredNodeIds = new Set(this.nodes.map((node) => node.id));
+    const nextSelectedNodeIds = previousSelectedNodeIds.filter((nodeId) =>
+      restoredNodeIds.has(nodeId)
+    );
+
+    if (nextSelectedNodeIds.length > 0) {
+      this.getState().selectNodes(nextSelectedNodeIds);
+    }
+
+    if (typeof window === "undefined") {
+      this.onViewportChange?.();
+    } else {
+      window.requestAnimationFrame(() => {
+        this.onViewportChange?.();
+      });
+    }
+
+    historyTool.onHistoryChanged?.(direction);
+    return true;
   }
 
   resetPasteSequence() {
@@ -2717,10 +2822,6 @@ export class Editor {
 
   finishEditingIfNeeded() {
     finishEditorEditingIfNeeded(this);
-  }
-
-  run(runChange) {
-    this.history.run(runChange);
   }
 
   getNodeElement(nodeId) {

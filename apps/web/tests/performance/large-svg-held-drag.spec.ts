@@ -246,14 +246,16 @@ const startFrameCapture = async (page) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const capture = window.__PUNCHPRESS_HELD_DRAG_CAPTURE__;
 
-    if (editor?.store && capture) {
-      capture.storeUnsubscribe = editor.store.subscribe((state, previous) => {
-        for (const key of Object.keys(state)) {
-          if (state[key] !== previous[key]) {
-            capture.storeChanges[key] = (capture.storeChanges[key] || 0) + 1;
+    if (editor?.sessionStore && capture) {
+      capture.storeUnsubscribe = editor.sessionStore.subscribe(
+        (state, previous) => {
+          for (const key of Object.keys(state)) {
+            if (state[key] !== previous[key]) {
+              capture.storeChanges[key] = (capture.storeChanges[key] || 0) + 1;
+            }
           }
         }
-      });
+      );
     }
     window.__PUNCHPRESS_PERF_SINK__ = {
       incrementCounter: (name, amount = 1) => {

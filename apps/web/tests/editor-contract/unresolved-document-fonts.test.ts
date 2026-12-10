@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
   getLocalFontId,
-  MissingDocumentFontsError,
+  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
+  MissingDocumentFontsError,
+  parsePunchFile,
 } from "@punchpress/punch-schema";
 
 const INTENDED_FONT = {
@@ -62,9 +64,9 @@ describe("unresolved document fonts", () => {
       state === "ready" ? "missing" : state
     );
     expect(editor.nodes[0]?.font).toEqual(INTENDED_FONT);
-    expect(JSON.parse(editor.serializeDocument()).nodes[0].font).toEqual(
-      INTENDED_FONT
-    );
+    expect(
+      getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font
+    ).toEqual(INTENDED_FONT);
   });
 
   test("later availability restores the intended font without changing saved data", () => {
@@ -103,9 +105,9 @@ describe("unresolved document fonts", () => {
     editor.select("font-fixture");
     editor.setSelectionProperty("font", REPLACEMENT_FONT);
 
-    expect(JSON.parse(editor.serializeDocument()).nodes[0].font).toEqual(
-      REPLACEMENT_FONT
-    );
+    expect(
+      getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font
+    ).toEqual(REPLACEMENT_FONT);
   });
 
   test("does not reuse old glyphs when the same node loads an unresolved font", () => {

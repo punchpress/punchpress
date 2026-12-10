@@ -3,8 +3,9 @@ import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
   DocumentParseError,
   extractEmbeddedDocumentJson,
+  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
-  parseEmbeddedDesignDocument,
+  parseEmbeddedPunchFile,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
 
@@ -45,9 +46,9 @@ describe("extractEmbeddedDocumentJson", () => {
   });
 });
 
-describe("parseEmbeddedDesignDocument", () => {
+describe("parseEmbeddedPunchFile", () => {
   test("returns null when no metadata is present", () => {
-    expect(parseEmbeddedDesignDocument("<svg></svg>")).toBeNull();
+    expect(parseEmbeddedPunchFile("<svg></svg>")).toBeNull();
   });
 
   test("throws DocumentParseError for corrupt inner JSON", () => {
@@ -55,7 +56,7 @@ describe("parseEmbeddedDesignDocument", () => {
       `<svg><metadata><punchpress-document version="${LEGACY_DOCUMENT_VERSION}">` +
       escapeMetadata("{not: valid json}") +
       "</punchpress-document></metadata></svg>";
-    expect(() => parseEmbeddedDesignDocument(svg)).toThrow(DocumentParseError);
+    expect(() => parseEmbeddedPunchFile(svg)).toThrow(DocumentParseError);
   });
 
   test("throws UnsupportedDocumentVersionError for unsupported embedded version", () => {
@@ -64,7 +65,7 @@ describe("parseEmbeddedDesignDocument", () => {
       nodes: [],
     });
     const svg = wrapInSvgMetadata(badVersionDoc);
-    expect(() => parseEmbeddedDesignDocument(svg)).toThrow(
+    expect(() => parseEmbeddedPunchFile(svg)).toThrow(
       UnsupportedDocumentVersionError
     );
   });
@@ -74,13 +75,13 @@ describe("parseEmbeddedDesignDocument", () => {
     editor.setNextShapeKind("star");
     editor.addShapeNode({ x: 480, y: 360 });
 
-    const originalDocument = editor.getDocument();
+    const originalSnapshot = editor.getSnapshot();
     const svg = await editor.exportDocument();
 
-    const recovered = parseEmbeddedDesignDocument(svg);
+    const recovered = parseEmbeddedPunchFile(svg);
 
     expect(recovered).not.toBeNull();
-    expect(recovered).toEqual(originalDocument);
+    expect(recovered).toEqual(originalSnapshot);
   });
 
   test("text node with special characters round-trips without corruption", () => {
@@ -115,11 +116,10 @@ describe("parseEmbeddedDesignDocument", () => {
     };
 
     const svg = wrapInSvgMetadata(JSON.stringify(VALID_DOCUMENT));
-    const recovered = parseEmbeddedDesignDocument(svg);
+    const recovered = parseEmbeddedPunchFile(svg);
 
     expect(recovered).not.toBeNull();
-    expect(
-      recovered?.nodes[0].type === "text" ? recovered.nodes[0].text : null
-    ).toBe(`A & <B> "C"`);
+    const [node] = recovered ? getSnapshotNodes(recovered) : [];
+    expect(node?.type === "text" ? node.text : null).toBe(`A & <B> "C"`);
   });
 });

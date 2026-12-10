@@ -3,7 +3,7 @@ import {
   createDefaultVectorContainerNode,
   offsetEditablePathPoints,
 } from "@punchpress/engine";
-import { saveDesignDocument } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 import {
   loadLargeSvgDocument,
@@ -165,7 +165,7 @@ export const simpleVectorPathPointDragBenchmark: PerformanceBenchmarkDefinition 
     setup: async ({ editor, waitForFrames }) => {
       const scene = createSimpleVectorScene();
 
-      editor.loadDocument(saveDesignDocument(scene.nodes).contents);
+      editor.loadDocument(createPunchFileFromNodes(scene.nodes));
       editor.moveViewportTo({ x: 1650, y: 2100, zoom: 1 });
       await setupPathPointDrag({
         editor,

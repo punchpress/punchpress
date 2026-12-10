@@ -1,10 +1,9 @@
 import { expect, test } from "@playwright/test";
 import {
-  createDesignDocument,
+  createPunchFileFromNodes,
   createPunchPackage,
   loadPunchPackageContents,
-  parseDesignDocument,
-  serializeDesignDocument,
+  parsePunchFile,
 } from "@punchpress/punch-schema";
 import {
   gotoEditor,
@@ -219,8 +218,9 @@ const createPackageLoadNodes = () => [
 ];
 
 const createHydratedPunchPackageContents = () => {
-  const document = createDesignDocument(createPackageLoadNodes());
-  const packageBytes = createPunchPackage(serializeDesignDocument(document));
+  const packageBytes = createPunchPackage(
+    createPunchFileFromNodes(createPackageLoadNodes())
+  );
 
   return loadPunchPackageContents(packageBytes);
 };
@@ -337,8 +337,8 @@ test("packaged .punch files hydrate and render each loaded layer kind", async ({
 
   const browserSerialized = await serializeDocument(page);
 
-  expect(parseDesignDocument(browserSerialized)).toEqual(
-    parseDesignDocument(hydratedContents)
+  expect(parsePunchFile(browserSerialized)).toEqual(
+    parsePunchFile(hydratedContents)
   );
 
   const imageNode = await page.evaluate(() => {
