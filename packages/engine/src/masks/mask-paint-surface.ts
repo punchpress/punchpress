@@ -94,7 +94,7 @@ const beginMaskStroke = (
 
   surfaces.setPendingRestore(plane, restoreBefore);
 
-  const paintDab = (dab: RasterDab) => {
+  const paintDab = (dab: RasterDab): RasterRect | null => {
     const reach = getBrushDabRenderBounds(dab);
     const minX = Math.max(0, reach.minX - bounds.x);
     const minY = Math.max(0, reach.minY - bounds.y);
@@ -128,28 +128,26 @@ const beginMaskStroke = (
       }
     }
 
-    if (painted) {
-      dirty = unionRect(dirty, {
-        height: maxY - minY,
-        width: maxX - minX,
-        x: minX,
-        y: minY,
-      });
+    if (!painted) {
+      return null;
     }
 
-    return painted;
+    const rect = { height: maxY - minY, width: maxX - minX, x: minX, y: minY };
+    dirty = unionRect(dirty, rect);
+    return rect;
   };
 
   return {
     applyDabs: (dabs) => {
-      let painted = false;
+      let painted: RasterRect | null = null;
 
       for (const dab of dabs) {
-        painted = paintDab(dab) || painted;
+        const rect = paintDab(dab);
+        painted = rect ? unionRect(painted, rect) : painted;
       }
 
       if (painted) {
-        surfaces.markEdited(nodeId, plane);
+        surfaces.markEdited(nodeId, plane, painted);
       }
     },
     cancel: () => {

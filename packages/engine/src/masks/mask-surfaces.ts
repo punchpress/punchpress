@@ -9,7 +9,9 @@ interface MaskFields {
   src?: string;
 }
 
-export type MaskPixelsListener = (nodeId: string) => void;
+// `rect` bounds the changed pixels in plane coordinates (0, 0 at the plane's
+// top left); absent when the whole plane may have changed.
+export type MaskPixelsListener = (nodeId: string, rect?: RasterRect) => void;
 
 // Resident layer-mask pixels, one byte per mask unit. Like raster layers,
 // strokes edit these in place as history effects and PNG encoding waits for
@@ -81,9 +83,9 @@ export class MaskSurfaces {
     return this.edits.get(plane.data) ?? 0;
   }
 
-  markEdited(nodeId: string, plane: MaskPlane) {
+  markEdited(nodeId: string, plane: MaskPlane, rect?: RasterRect) {
     this.edits.set(plane.data, this.getEditCount(plane) + 1);
-    this.notify(nodeId);
+    this.notify(nodeId, rect);
   }
 
   // While a stroke is open, snapshots read the pixels it started from.
@@ -132,9 +134,9 @@ export class MaskSurfaces {
     };
   }
 
-  notify(nodeId: string) {
+  notify(nodeId: string, rect?: RasterRect) {
     for (const listener of this.listeners) {
-      listener(nodeId);
+      listener(nodeId, rect);
     }
   }
 
