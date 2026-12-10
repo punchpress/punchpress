@@ -91,6 +91,41 @@ describe("Pixel Selection layer via copy", () => {
       y: 70,
     });
   });
+
+  test("Cut clears the selected pixels only once its clipboard write lands", async () => {
+    const { editor, log } = createPixelScene();
+    editor.pixelSelection.selectRect(SELECTION);
+    const stepsBefore = editor.history.undoStack.length;
+
+    const cut = await editor.pixelSelection.cut();
+
+    expect(cut?.content.pixelPlaneId).toBe("frame");
+    expect(log.masks).toEqual([]);
+    expect(cut?.commit()).toBe(true);
+    expect(log.masks).toEqual([
+      { operation: "clear", rect: SELECTION, targetId: "raster" },
+    ]);
+    expect(editor.history.undoStack.length).toBe(stepsBefore + 1);
+  });
+
+  test("each paste outside a plane gets its own Raster asset", async () => {
+    const { editor } = createPixelScene();
+    editor.pixelSelection.selectRect(SELECTION);
+    const content = await editor.pixelSelection.copy();
+
+    editor.clearSelection();
+    editor.store.setState({ activeLayerId: null });
+    editor.pasteClipboardContent(content);
+    editor.pasteClipboardContent(content);
+    editor.duplicate(editor.nodes.at(-1)?.id);
+
+    const assetIds = editor.nodes
+      .filter((node) => node.type === "image" && node.id !== "raster")
+      .map((node) => node.assetId);
+
+    expect(assetIds).toHaveLength(3);
+    expect(new Set([...assetIds, content?.nodes[0].assetId]).size).toBe(4);
+  });
 });
 
 describe("Image > Crop to the Pixel Selection", () => {

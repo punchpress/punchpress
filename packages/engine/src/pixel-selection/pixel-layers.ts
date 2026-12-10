@@ -45,16 +45,27 @@ export const copyPixels = async (
   return extracted ? toClipboardContent(extracted) : null;
 };
 
-/** ⌘X: copy, then clear the selected pixels in one history step. */
-export const cutPixels = async (
-  editor
-): Promise<PixelClipboardContent | null> => {
-  const extracted = await extractSelection(editor);
-  const committed = extracted
-    ? commitLayerEdit(editor, extracted, { clear: true, historyName: "cut" })
-    : false;
+/** A Cut's payload; `commit` clears the pixels once the clipboard has them. */
+export type PixelCut = {
+  commit: () => boolean;
+  content: PixelClipboardContent;
+};
 
-  return extracted && committed ? toClipboardContent(extracted) : null;
+/** ⌘X: the payload now, the clear (one history step) on `commit`. */
+export const cutPixels = async (editor): Promise<PixelCut | null> => {
+  const extracted = await extractSelection(editor);
+
+  return extracted
+    ? {
+        commit: () =>
+          isPixelTargetCurrent(editor, extracted.target) &&
+          commitLayerEdit(editor, extracted, {
+            clear: true,
+            historyName: "cut",
+          }),
+        content: toClipboardContent(extracted),
+      }
+    : null;
 };
 
 /** ⌘J / ⌘⇧J: the selected pixels as a new Raster above, in place. */

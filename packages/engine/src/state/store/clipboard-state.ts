@@ -1,4 +1,5 @@
 import {
+  createRasterAssetId,
   PUNCH_CLIPBOARD_MIME_TYPE,
   PUNCH_DOCUMENT_VERSION,
   ROOT_PARENT_ID,
@@ -67,9 +68,14 @@ const cloneClipboardContentState = (
       parentId = preserveRootParents ? getNodeParentId(node) : ROOT_PARENT_ID;
     }
 
+    const id = idMap.get(node.id);
+
     return {
       ...node,
-      id: idMap.get(node.id),
+      // A copy is a separate Raster; sharing the asset would save one's
+      // pixels for both.
+      ...(node.type === "image" ? { assetId: createRasterAssetId(id) } : {}),
+      id,
       parentId,
       transform: node.transform
         ? {
