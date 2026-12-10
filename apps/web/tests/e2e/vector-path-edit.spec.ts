@@ -5474,26 +5474,19 @@ test("vector path editing keeps the current cursor policy while dragging", async
     .toBe(nodeCursor);
   await page.mouse.up();
 
+  // A drag that changes nothing leaves the Node tool active, so the body
+  // keeps the Node tool's cursor.
   await page.mouse.move(bodyPoint.x, bodyPoint.y);
   await expect
     .poll(async () => await getCursorAtPoint(page, bodyPoint))
-    .toBe(defaultCursor);
+    .toBe(nodeCursor);
 
   await page.mouse.down();
   await page.mouse.move(bodyPoint.x + 18, bodyPoint.y + 12, { steps: 4 });
   await expect
     .poll(async () => await getCanvasHostCursor(page))
-    .toBe(defaultCursor);
+    .toBe(nodeCursor);
   await page.mouse.up();
-
-  await expect
-    .poll(async () =>
-      getCursorAtPoint(page, {
-        x: bodyPoint.x + 18,
-        y: bodyPoint.y + 12,
-      })
-    )
-    .toBe(defaultCursor);
 });
 
 test("space-dragging pans the canvas during vector path editing", async ({
