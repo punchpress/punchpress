@@ -219,7 +219,7 @@ const getPlaneToPixels = (
   );
 };
 
-const getPixelRegion = (
+export const getPixelRegion = (
   matrix: RasterMatrix,
   rect: Readonly<RasterRect>,
   canvas: HTMLCanvasElement
@@ -250,7 +250,7 @@ const getPixelRegion = (
 };
 
 // The mask as alpha, white for "clear" and the fill color otherwise.
-const createMaskCanvas = (
+export const createMaskCanvas = (
   capabilities: Canvas2dRasterCapabilities,
   mask: RasterPlaneMask,
   operation: "clear" | { fill: string; opacity: number }

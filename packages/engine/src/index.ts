@@ -236,6 +236,7 @@ export type {
   RasterPoint,
   RasterRect,
   RasterStrokeContext,
+  RasterStrokeSelection,
   RasterStrokeSettings,
   RasterSurface,
   RasterSurfaceResolver,
