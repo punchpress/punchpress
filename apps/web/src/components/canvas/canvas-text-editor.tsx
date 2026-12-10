@@ -9,6 +9,16 @@ const toCharacterIndex = (value: string, offset: number) => {
   return [...value.slice(0, offset)].length;
 };
 
+const syncEditingSelection = (editor, input) => {
+  const end = input.selectionEnd ?? input.value.length;
+  const start = input.selectionStart ?? input.value.length;
+
+  editor.setEditingSelection({
+    end: toCharacterIndex(input.value, end),
+    start: toCharacterIndex(input.value, start),
+  });
+};
+
 export const CanvasTextEditor = () => {
   const editor = useEditor();
   const editingNode = useEditorValue((editor) => {
@@ -26,15 +36,7 @@ export const CanvasTextEditor = () => {
   const ignoreInitialBlurRef = useRef(false);
   const inputRef = useRef(null);
 
-  const updateSelectionRange = (input) => {
-    const end = input.selectionEnd ?? input.value.length;
-    const start = input.selectionStart ?? input.value.length;
-
-    editor.setEditingSelection({
-      end: toCharacterIndex(input.value, end),
-      start: toCharacterIndex(input.value, start),
-    });
-  };
+  const updateSelectionRange = (input) => syncEditingSelection(editor, input);
 
   const syncSelectionRange = () => {
     const input = inputRef.current;
@@ -73,6 +75,26 @@ export const CanvasTextEditor = () => {
     return () => {
       window.clearTimeout(timeoutId);
       ignoreInitialBlurRef.current = false;
+    };
+  }, [editor, editingNodeId]);
+
+  // The native highlight is hidden, and `select` only fires on release, so
+  // follow `selectionchange` to draw the highlight live while dragging.
+  useEffect(() => {
+    if (!editingNodeId) {
+      return;
+    }
+
+    const handleSelectionChange = () => {
+      const input = inputRef.current;
+      if (input && document.activeElement === input) {
+        syncEditingSelection(editor, input);
+      }
+    };
+
+    document.addEventListener("selectionchange", handleSelectionChange);
+    return () => {
+      document.removeEventListener("selectionchange", handleSelectionChange);
     };
   }, [editor, editingNodeId]);
 
