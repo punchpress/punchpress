@@ -39,12 +39,14 @@ export const migrateDocument = (value: unknown) => {
     return normalizeDocumentRecord(value);
   }
 
-  // 1.9 → 1.10 widened paint to gradients, 1.10 → 1.11 stroke alignment, and
-  // 1.11 → 1.12 added effects; none changes existing data.
+  // 1.9 → 1.10 widened paint to gradients, 1.10 → 1.11 stroke alignment,
+  // 1.11 → 1.12 added effects, and 1.12 → 1.13 saved selection channels;
+  // none changes existing data.
   if (
     value.version === "1.9" ||
     value.version === "1.10" ||
-    value.version === "1.11"
+    value.version === "1.11" ||
+    value.version === "1.12"
   ) {
     return normalizeDocumentRecord({
       ...value,

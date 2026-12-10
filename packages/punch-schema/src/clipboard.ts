@@ -14,6 +14,8 @@ export const clipboardContentSchema = z
   .object({
     documentVersion: z.literal(PUNCH_DOCUMENT_VERSION),
     nodes: z.array(nodeSchema),
+    /** Set when the one image node holds pixels copied from this plane. */
+    pixelPlaneId: z.string().min(1).optional(),
     rootNodeIds: z.array(z.string().min(1)),
     type: z.literal(PUNCH_CLIPBOARD_MIME_TYPE),
     version: z.literal(1),
@@ -25,8 +27,14 @@ export const clipboardContentSchema = z
   });
 
 // Payloads copied from older builds upgrade the same way documents do: 1.8
-// folds flat paint into stacks; 1.9 through 1.11 pass through.
-const UPGRADABLE_CLIPBOARD_VERSIONS = new Set(["1.8", "1.9", "1.10", "1.11"]);
+// folds flat paint into stacks; 1.9 through 1.12 pass through.
+const UPGRADABLE_CLIPBOARD_VERSIONS = new Set([
+  "1.8",
+  "1.9",
+  "1.10",
+  "1.11",
+  "1.12",
+]);
 
 export const parseClipboardContent = (value) => {
   const content = JSON.parse(value);

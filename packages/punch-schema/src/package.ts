@@ -126,7 +126,9 @@ export const createPunchPackage = (contents: string) => {
   const document = parseDesignDocument(contents);
   const packageAssets: DesignDocument["assets"] = {};
   const assetEntries: Array<{ data: Uint8Array; path: string }> = [];
-  const packagedNodes = document.nodes.map((node) => {
+  const packagedNodes = document.nodes.map((documentNode) => {
+    const node = packageSelectionChannels(documentNode, assetEntries);
+
     if (node.type !== "image") {
       return node;
     }
@@ -177,7 +179,9 @@ export const loadPunchPackageContents = (
   }
 
   const document = parseDesignDocument(textDecoder.decode(documentEntry));
-  const hydratedNodes = document.nodes.map((node) => {
+  const hydratedNodes = document.nodes.map((packagedNode) => {
+    const node = hydrateSelectionChannels(packagedNode, entries);
+
     if (node.type !== "image") {
       return node;
     }
@@ -205,4 +209,49 @@ export const loadPunchPackageContents = (
     ...document,
     nodes: hydratedNodes,
   });
+};
+
+type DocumentNode = DesignDocument["nodes"][number];
+
+// Saved selections ride in the ZIP as PNG entries; document.json keeps
+// their paths in `src` until load turns them back into data URLs.
+const packageSelectionChannels = (
+  node: DocumentNode,
+  assetEntries: Array<{ data: Uint8Array; path: string }>
+): DocumentNode => {
+  if (!("selectionChannels" in node && node.selectionChannels)) {
+    return node;
+  }
+
+  return {
+    ...node,
+    selectionChannels: node.selectionChannels.map((channel) => {
+      const path = `assets/channels/${node.id}/${channel.id}.png`;
+
+      assetEntries.push({ data: decodeDataUrl(channel.src).bytes, path });
+      return { ...channel, src: path };
+    }),
+  };
+};
+
+const hydrateSelectionChannels = (
+  node: DocumentNode,
+  entries: Map<string, Uint8Array>
+): DocumentNode => {
+  if (!("selectionChannels" in node && node.selectionChannels)) {
+    return node;
+  }
+
+  return {
+    ...node,
+    selectionChannels: node.selectionChannels.map((channel) => {
+      const entry = entries.get(channel.src);
+
+      if (!entry) {
+        throw new Error(`Punch package is missing selection ${channel.src}.`);
+      }
+
+      return { ...channel, src: encodeDataUrl(entry, "image/png") };
+    }),
+  };
 };
