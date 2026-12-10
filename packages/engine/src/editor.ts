@@ -238,6 +238,7 @@ import {
 import { GeometryManager } from "./managers/geometry-manager";
 import { HistoryManager } from "./managers/history-manager";
 import { PixelSelectionManager } from "./managers/pixel-selection-manager";
+import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { NodeTreeManager } from "./managers/node-tree-manager";
 import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
 import {
@@ -323,7 +324,9 @@ import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { openImage as openEditorImage } from "./document/open-image";
 import { HandTool } from "./tools/hand-tool";
+import { MagicWandTool } from "./tools/selection/magic-wand-tool";
 import { MarqueeTool } from "./tools/selection/marquee-tool";
+import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
 import type { SelectionToolSettings } from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
@@ -433,6 +436,7 @@ export interface Editor {
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
   pixelSelection: PixelSelectionManager;
+  pixelSelectionHost: PixelSelectionHost | null;
   rasterStrokeRuntime: RasterStrokeRuntime;
   rasterSurface: any;
   requestLocalFontCatalog: any;
@@ -462,6 +466,7 @@ export class Editor {
   constructor({
     accent = UI_ACCENT,
     initialZoom = 1,
+    pixelSelectionHost = null as PixelSelectionHost | null,
     rasterSurface = null,
   } = {}) {
     this.accent = accent;
@@ -505,6 +510,7 @@ export class Editor {
     this.rasterResizeStates = new Map();
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
     this.pixelSelection = new PixelSelectionManager(this);
+    this.pixelSelectionHost = pixelSelectionHost;
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -513,6 +519,8 @@ export class Editor {
       ["node", new NodeTool(this)],
       ["hand", new HandTool(this)],
       ["marquee", new MarqueeTool(this)],
+      ["magicWand", new MagicWandTool(this)],
+      ["quickSelection", new QuickSelectionTool(this)],
       ["pen", new PenTool(this)],
       ["shape", new ShapeTool(this)],
       ["text", new TextTool(this)],
@@ -608,7 +616,11 @@ export class Editor {
   }
 
   get currentTool() {
-    return this.tools.get(this.activeTool) || this.tools.get("pointer");
+    return (
+      this.pixelSelection.colorRange.samplingTool ||
+      this.tools.get(this.activeTool) ||
+      this.tools.get("pointer")
+    );
   }
 
   get canRedo() {

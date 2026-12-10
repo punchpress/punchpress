@@ -11,6 +11,8 @@ import type { StateNode } from "../state-node";
 
 /** Tools that make Pixel Selections. Later selection tools add their id. */
 export const PIXEL_SELECTION_TOOL_IDS = new Set(["marquee"]);
+PIXEL_SELECTION_TOOL_IDS.add("magicWand");
+PIXEL_SELECTION_TOOL_IDS.add("quickSelection");
 
 export const isPixelSelectionTool = (toolId: string) =>
   PIXEL_SELECTION_TOOL_IDS.has(toolId);

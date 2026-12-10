@@ -246,6 +246,9 @@ export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
 export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
+export { COLOR_RANGE_FUZZINESS } from "./pixel-selection/color-range";
+export type { ColorRangeState } from "./pixel-selection/color-range-session";
+export type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 export {
   getCroppedImageNode,
   MAX_RASTER_CROP_AREA,
