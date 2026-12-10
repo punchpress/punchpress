@@ -205,6 +205,22 @@ describe("Pixel Selection lasso", () => {
     expect(editor.pixelSelection.getMask()?.rect.x).toBe(10);
   });
 
+  test("Backspace in an open path drops its last vertex, not the selected pixels", () => {
+    const editor = createScene();
+
+    editor.pixelSelection.selectRect({ height: 20, width: 20, x: 0, y: 0 });
+    editor.setSelectionToolSettings({ lassoKind: "polygonal" });
+    click(editor, [100, 10], { shiftKey: true });
+    click(editor, [150, 10]);
+    click(editor, [150, 60]);
+    press(editor, "Backspace");
+    hover(editor, [120, 50]);
+
+    expect(editor.pixelSelection.getOverlay()?.previewPath).toBe(
+      "M100 10L150 10L120 50"
+    );
+  });
+
   test("magnetic segments snap onto a sharp edge in the plane composite", async () => {
     const editor = createScene();
 
