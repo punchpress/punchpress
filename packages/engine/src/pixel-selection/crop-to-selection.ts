@@ -1,6 +1,7 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
 import type { RasterRect } from "../raster/contracts";
+import { shiftMask } from "../masks/mask-rebase";
 import { getCroppedImageNode } from "../raster/crop";
 import { translateMask } from "./mask";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";
@@ -26,7 +27,7 @@ export const cropToSelection = (editor) => {
   const cropped =
     plane.kind === "frame"
       ? getCroppedFrame(editor, plane, node, mask.rect)
-      : getCroppedImageNode(editor.getNode(node.id), mask.rect);
+      : getCroppedRaster(editor, editor.getNode(node.id), mask.rect);
   const mark = editor.markHistoryStep("crop");
   // Photoshop's Reselect brings the selection back where the crop moved it.
   const { height, width, x, y } = mask.rect;
@@ -36,6 +37,11 @@ export const cropToSelection = (editor) => {
   editor.commitHistoryStep(mark, editor.pixelSelection.deselectInStep(reselect));
   return true;
 };
+
+const getCroppedRaster = (editor, raster, rect: Readonly<RasterRect>) => ({
+  ...getCroppedImageNode(raster, rect),
+  ...shiftMask(editor, raster, -rect.x, -rect.y),
+});
 
 const getCroppedFrame = (
   editor,

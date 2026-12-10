@@ -293,6 +293,23 @@ describe("resizes scale linked masks with the content", () => {
 
     expect(points(editor, "photo")[0]).toEqual([-3, -2]);
   });
+
+  test("Image > Crop to a selection shifts a linked vector mask too", () => {
+    const editor = new Editor({
+      rasterSurface: { resolveSurface: () => null },
+    });
+    editor
+      .getState()
+      .loadNodes([
+        image("photo", "root", 0, { vectorMask: vectorMask(square) }),
+      ] as never);
+    editor.select("photo");
+
+    editor.pixelSelection.selectRect({ height: 6, width: 6, x: 3, y: 2 });
+    editor.pixelSelection.crop();
+
+    expect(points(editor, "photo")[0]).toEqual([-3, -2]);
+  });
 });
 
 describe("moving an unlinked mask alone", () => {
