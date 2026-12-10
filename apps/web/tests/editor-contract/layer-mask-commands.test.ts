@@ -18,6 +18,20 @@ const image = (id: string, extra = {}) => ({
   ...extra,
 });
 
+const artboard = (id: string) => ({
+  background: "#ffffff",
+  height: 600,
+  id,
+  locked: false,
+  name: id,
+  opacity: 1,
+  parentId: "root",
+  transform: IDENTITY,
+  type: "artboard",
+  visible: true,
+  width: 800,
+});
+
 const createEditor = (nodes: unknown[]) => {
   const editor = new Editor();
   editor.getState().loadNodes(nodes as never);
@@ -274,5 +288,54 @@ describe("clipping", () => {
     expect(clippedIds(editor)).toEqual([]);
     editor.undo();
     expect(clippedIds(editor)).toEqual(["texture"]);
+  });
+
+  test("an artboard is no clip base: the layer above it cannot clip", () => {
+    const editor = createEditor([artboard("board"), image("texture")]);
+
+    expect(editor.getClippingAction(["texture"])).toBeNull();
+    expect(editor.toggleClipping(["texture"])).toBe(false);
+    expect(clippedIds(editor)).toEqual([]);
+  });
+
+  test("a clipped flag directly above an artboard is dropped on load", () => {
+    const editor = createEditor([
+      artboard("board"),
+      image("texture", { clipped: true }),
+    ]);
+
+    expect(clippedIds(editor)).toEqual([]);
+  });
+
+  test("deleting a base clips its layers to the next base below", () => {
+    const editor = createEditor([
+      image("paper"),
+      image("base"),
+      image("texture", { clipped: true }),
+    ]);
+
+    editor.deleteNode("base");
+
+    expect(clippedIds(editor)).toEqual(["texture"]);
+  });
+
+  test("with only an artboard below, deleting the base releases its layers", () => {
+    const editor = createEditor([
+      artboard("board"),
+      image("base"),
+      image("texture", { clipped: true }),
+    ]);
+
+    editor.deleteNode("base");
+
+    expect(clippedIds(editor)).toEqual([]);
+  });
+
+  test("clipping two layers at once clips both to the base below them", () => {
+    const editor = createEditor([image("base"), image("a"), image("b")]);
+
+    expect(editor.toggleClipping(["a", "b"])).toBe(true);
+
+    expect(clippedIds(editor)).toEqual(["a", "b"]);
   });
 });

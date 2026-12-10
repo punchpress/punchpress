@@ -3,25 +3,31 @@ import { getMaskableNode } from "./mask-target";
 interface ClipFields {
   clipped?: boolean;
   parentId: string;
+  type: string;
 }
 
-// The bottom child of a parent has nothing to clip to. Every document write
-// passes through here (like vector-child effects), so reorders, deletes, and
-// loads never leave a bottom child flagged.
-export const withoutBottomClipFlags = <TNode extends object>(
+// The one rule for what a clipped layer can clip to: its nearest unclipped
+// sibling below, unless that is an artboard. With no such base it paints
+// unclipped, so the flag is dropped.
+export const canBeClipBase = (node: { type: string }) =>
+  node.type !== "artboard";
+
+// Every document write passes through here (like vector-child effects), so
+// reorders, deletes, pastes, and loads never leave a flag without a base;
+// clipped layers whose base goes away clip to the next base below.
+export const withoutOrphanClipFlags = <TNode extends object>(
   nodes: TNode[]
 ): TNode[] => {
-  const seenParents = new Set<string>();
+  const hasBase = new Map<string, boolean>();
   let next: TNode[] | null = null;
 
   for (const [index, node] of (nodes as unknown as ClipFields[]).entries()) {
-    if (seenParents.has(node.parentId)) {
+    if (!node.clipped) {
+      hasBase.set(node.parentId, canBeClipBase(node));
       continue;
     }
 
-    seenParents.add(node.parentId);
-
-    if (node.clipped) {
+    if (!hasBase.get(node.parentId)) {
       next ??= [...nodes];
       next[index] = withoutClipped(node) as unknown as TNode;
     }
@@ -80,18 +86,36 @@ export const getClippingAction = (
   return targets.every((node) => node.clipped) ? "release" : "create";
 };
 
-const getClipTargets = (editor, nodeIds: readonly string[]) =>
-  nodeIds
+const getClipTargets = (editor, nodeIds: readonly string[]) => {
+  const targets = nodeIds
     .map((nodeId) => getMaskableNode(editor, nodeId))
-    .filter((node) => node && !isBottomChild(editor, node));
+    .filter(Boolean);
+  const targetIds = new Set(targets.map((node) => node.id));
+
+  return targets.filter((node) => hasClipBase(editor, node, targetIds));
+};
+
+// Whether `node` would have a base once `targetIds` are clipped.
+const hasClipBase = (editor, node, targetIds: ReadonlySet<string>) => {
+  const siblingIds = editor.getChildNodeIds(node.parentId);
+
+  for (const nodeId of siblingIds
+    .slice(0, siblingIds.indexOf(node.id))
+    .reverse()) {
+    const sibling = editor.getNode(nodeId);
+
+    if (!(sibling?.clipped || targetIds.has(nodeId))) {
+      return Boolean(sibling) && canBeClipBase(sibling);
+    }
+  }
+
+  return false;
+};
 
 const withoutClipped = <TNode extends ClipFields>(node: TNode) =>
   Object.fromEntries(
     Object.entries(node).filter(([key]) => key !== "clipped")
   ) as TNode;
-
-const isBottomChild = (editor, node) =>
-  editor.getChildNodeIds(node.parentId)[0] === node.id;
 
 const getClippedAbove = (editor, node) => {
   const siblingIds = editor.getChildNodeIds(node.parentId);

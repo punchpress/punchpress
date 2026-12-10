@@ -5,6 +5,7 @@ import type {
   VectorMaskDocument,
 } from "@punchpress/punch-schema";
 import { IDENTITY_MATRIX } from "../transform/node-transform-matrix";
+import { canBeClipBase } from "./clipping";
 
 export interface Matrix {
   a: number;
@@ -171,7 +172,7 @@ export const getPaintUnits = <TNode extends PaintNode>(
 
     flush();
 
-    if (node.clipped || node.type === "artboard") {
+    if (node.clipped || !canBeClipBase(node)) {
       units.push({ kind: "node", node });
     } else {
       base = node;

@@ -15,7 +15,7 @@ import { createFontStoreActions } from "./create-font-store-actions";
 import { createSelectionStoreActions } from "./create-selection-store-actions";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
 import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
-import { withoutBottomClipFlags } from "../../masks/clipping";
+import { withoutOrphanClipFlags } from "../../masks/clipping";
 import { reconcileMaskSession } from "../../masks/mask-target";
 
 // Session state plus a paint-ordered `nodes` projection of the record store.
@@ -220,7 +220,7 @@ const withRecordNodes = (state, patch, writeNodes) => {
 
 // Every document write keeps each group's descendants contiguous in paint
 // order (renderers and export rely on it), drops effects from vector
-// children, and unclips bottom children. Canonical arrays pass through
+// children, and unclips layers with no clip base. Canonical arrays pass through
 // unchanged, so caches keyed on the nodes array survive.
 const withCanonicalTreeOrder = (state, patch) => {
   if (
@@ -231,7 +231,7 @@ const withCanonicalTreeOrder = (state, patch) => {
     return patch;
   }
 
-  const nodes = withoutBottomClipFlags(
+  const nodes = withoutOrphanClipFlags(
     withoutVectorChildEffects(canonicalizeTreeOrder(patch.nodes))
   );
 
