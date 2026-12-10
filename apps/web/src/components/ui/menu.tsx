@@ -8,6 +8,7 @@ import {
   CommandIcon,
 } from "lucide-react";
 
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const MenuPrimitive = BaseMenuPrimitive;
@@ -61,7 +62,9 @@ const MenuCreateHandle = BaseMenuPrimitive.createHandle;
 
 const Menu = BaseMenuPrimitive.Root;
 
-const MenuPortal = BaseMenuPrimitive.Portal;
+const MenuPortal = (props) => (
+  <BaseMenuPrimitive.Portal container={usePortalContainer()} {...props} />
+);
 
 function MenuTrigger({ className, children, ...props }) {
   return (
@@ -86,7 +89,7 @@ function MenuPopup({
   ...props
 }) {
   return (
-    <BaseMenuPrimitive.Portal>
+    <BaseMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseMenuPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

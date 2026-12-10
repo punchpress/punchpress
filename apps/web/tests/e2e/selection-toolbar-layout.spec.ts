@@ -72,9 +72,9 @@ test("the zoom dock uses square toolbar buttons and both toolbars fit a 1024px v
       ".canvas-selection-toolbar [data-slot='toolbar']"
     );
     const buttonSize = Number.parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue(
-        "--toolbar-button"
-      )
+      getComputedStyle(
+        document.querySelector(".pp-container") ?? document.documentElement
+      ).getPropertyValue("--toolbar-button")
     );
     const toRect = (element: Element | null) => {
       const rect = element?.getBoundingClientRect();

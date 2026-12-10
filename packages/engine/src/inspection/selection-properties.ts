@@ -232,6 +232,17 @@ export const setSelectionProperty = (
   value,
   nodeIds = editor.selectedNodeIds
 ) => {
+  return setSelectionPropertyPerNode(editor, propertyId, () => value, nodeIds);
+};
+
+// Writes a value resolved per target node, for options whose stored value
+// depends on the node (a warp kind becomes that node's default warp).
+export const setSelectionPropertyPerNode = (
+  editor,
+  propertyId,
+  resolveValue: (node) => unknown,
+  nodeIds = editor.selectedNodeIds
+) => {
   const descriptor = getPropertyDescriptor(propertyId);
   if (!descriptor) {
     return false;
@@ -259,6 +270,7 @@ export const setSelectionProperty = (
   }
 
   editor.updateNodes(targetNodeIds, (node) => {
+    const value = resolveValue(node) as number;
     const nextValue =
       propertyId === "cornerRadius" && node?.type === "shape"
         ? Math.min(

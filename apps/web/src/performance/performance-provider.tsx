@@ -5,6 +5,7 @@ import {
 } from "@punchpress/engine";
 import { useEffect, useState } from "react";
 import { useEditor } from "../editor-react/use-editor";
+import { useFocusedEditorKeyDown } from "../embed/use-focused-editor-key-down";
 import type { PerformanceBenchmarkOptions } from "./performance-benchmark-types";
 import {
   findPerformanceBenchmark,
@@ -84,28 +85,20 @@ export const PerformanceProvider = ({ children }) => {
     };
   }, [controller, editor]);
 
-  useEffect(() => {
-    const handleWindowKeyDown = (event: KeyboardEvent) => {
-      if (
-        shouldIgnoreGlobalShortcutTarget(event.target) ||
-        event.altKey ||
-        !event.shiftKey ||
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== HUD_SHORTCUT_KEY
-      ) {
-        return;
-      }
+  useFocusedEditorKeyDown((event) => {
+    if (
+      shouldIgnoreGlobalShortcutTarget(event.target) ||
+      event.altKey ||
+      !event.shiftKey ||
+      !(event.metaKey || event.ctrlKey) ||
+      event.key.toLowerCase() !== HUD_SHORTCUT_KEY
+    ) {
+      return;
+    }
 
-      event.preventDefault();
-      controller.toggleHud();
-    };
-
-    window.addEventListener("keydown", handleWindowKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleWindowKeyDown);
-    };
-  }, [controller]);
+    event.preventDefault();
+    controller.toggleHud();
+  });
 
   useEffect(() => {
     const win = window as Window & {

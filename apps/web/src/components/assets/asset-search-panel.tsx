@@ -14,7 +14,7 @@ import {
   InputGroupInput,
 } from "../ui/input-group";
 import { ScrollArea } from "../ui/scroll-area";
-import { showToast } from "../ui/toast";
+import { useShowToast } from "../ui/toast";
 
 export const getAssetTitle = (asset: Asset) => {
   return asset.title || `Asset #${asset.id}`;
@@ -30,6 +30,7 @@ export const AssetSearchPanel = ({
   ) => Promise<void> | void;
   onAdded?: () => void;
 }) => {
+  const showToast = useShowToast();
   const [term, setTerm] = useState("");
   const [submittedTerm, setSubmittedTerm] = useState("");
   const [page, setPage] = useState(1);
@@ -143,7 +144,7 @@ export const AssetSearchPanel = ({
         setImportingAssetId(null);
       }
     },
-    [onAddAsset, onAdded]
+    [onAddAsset, onAdded, showToast]
   );
 
   const loadMoreAssets = useCallback(() => {

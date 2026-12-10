@@ -9,14 +9,14 @@ import type { Appearance, FillLayer, StrokeLayer } from "./appearance-types";
 import { getNodeAppearance } from "./node-appearance";
 import { getRenderedAppearancePaths } from "./rendered-appearance";
 
-interface PrimaryStrokeStyle {
+export interface PrimaryStrokeStyle {
   cap: StrokeLayer["cap"] | null;
   isCapMixed: boolean;
   isJoinMixed: boolean;
   join: StrokeLayer["join"] | null;
 }
 
-interface SelectionAppearance {
+export interface SelectionAppearance {
   // The shared stack (the first target's stored stack), or the first target's
   // stack when stacks differ.
   appearance: Appearance | null;

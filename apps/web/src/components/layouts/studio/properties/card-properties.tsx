@@ -25,7 +25,7 @@ export const CardProperties = () => {
       data-properties-panel=""
     >
       <SectionLookProvider look="card">
-        {layout.rasterTool ? <BrushFields tool={layout.rasterTool} /> : null}
+        {layout.rasterTool ? <BrushFields /> : null}
         {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
         {pathNodeId && layout.showsPathPointCorner ? (
           <PathPointFields nodeId={pathNodeId} />

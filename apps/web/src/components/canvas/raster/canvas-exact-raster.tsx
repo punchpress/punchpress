@@ -8,6 +8,7 @@ import {
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
+import { useContainer } from "../../../embed/container-context";
 import {
   getExactRasterCanvasLayout,
   getNativeRasterViewportPresentation,
@@ -168,7 +169,7 @@ export const useExactRasterPresentation = ({
 }) => {
   const editor = useEditor();
   const surfaceRef = useRef<SVGGElement | null>(null);
-  const windowSize = useWindowSize();
+  const hostSize = useContainerSize();
   const [, setPlacementRevision] = useState(0);
   const [presentation, setPresentation] = useState<ReturnType<
     typeof getNativeRasterViewportPresentation
@@ -208,8 +209,8 @@ export const useExactRasterPresentation = ({
         host &&
         sampleSize &&
         surface &&
-        windowSize.height > 0 &&
-        windowSize.width > 0
+        hostSize.height > 0 &&
+        hostSize.width > 0
       )
     ) {
       setPresentation(null);
@@ -290,26 +291,27 @@ const getPresentationKey = (
   ].join(":");
 };
 
-const useWindowSize = () => {
-  const [size, setSize] = useState(() => ({
-    height: typeof window === "undefined" ? 0 : window.innerHeight,
-    width: typeof window === "undefined" ? 0 : window.innerWidth,
-  }));
+// The canvas host fills the editor container, so the container's size stands
+// in for it (the host ref is not attached yet when this first runs).
+const useContainerSize = () => {
+  const container = useContainer();
+  const [size, setSize] = useState({ height: 0, width: 0 });
 
   useLayoutEffect(() => {
     const update = () => {
       setSize({
-        height: window.innerHeight,
-        width: window.innerWidth,
+        height: container.clientHeight,
+        width: container.clientWidth,
       });
     };
+    const observer = new ResizeObserver(update);
 
-    window.addEventListener("resize", update);
-
+    update();
+    observer.observe(container);
     return () => {
-      window.removeEventListener("resize", update);
+      observer.disconnect();
     };
-  }, []);
+  }, [container]);
 
   return size;
 };

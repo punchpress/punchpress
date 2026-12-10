@@ -60,6 +60,7 @@ export {
 } from "./errors";
 export { parseDesignDocument } from "./load";
 export type {
+  FontFaceInput,
   LocalFontCatalogResult,
   LocalFontCatalogState,
   LocalFontDescriptor,
@@ -67,6 +68,7 @@ export type {
 } from "./local-fonts";
 export {
   areLocalFontsEqual,
+  createFontFaceDescriptor,
   createLocalFontDescriptor,
   createLocalFontOption,
   DEFAULT_LOCAL_FONT,

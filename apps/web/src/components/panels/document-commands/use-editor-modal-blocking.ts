@@ -1,22 +1,37 @@
 import { useLayoutEffect } from "react";
+import { useContainer } from "@/embed/container-context";
+
+// Blocks the editor UI behind a blocking dialog. The portal host (where the
+// dialog renders) and toasts stay live.
+const LIVE_LAYER_SELECTOR =
+  '[data-pp-portal-host], [data-slot="toast-viewport"]';
 
 export const useEditorModalBlocking = (isBlockingDialogOpen: boolean) => {
-  useLayoutEffect(() => {
-    const editorShell = document.querySelector("[data-editor-shell-root]");
+  const container = useContainer();
 
-    if (!(editorShell instanceof HTMLElement)) {
+  useLayoutEffect(() => {
+    if (!isBlockingDialogOpen) {
       return;
     }
 
-    const previousPointerEvents = editorShell.style.pointerEvents;
-    editorShell.inert = isBlockingDialogOpen;
-    editorShell.style.pointerEvents = isBlockingDialogOpen
-      ? "none"
-      : previousPointerEvents;
+    const blockedElements = [...container.children].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && !element.matches(LIVE_LAYER_SELECTOR)
+    );
+    const previousPointerEvents = blockedElements.map(
+      (element) => element.style.pointerEvents
+    );
+
+    for (const element of blockedElements) {
+      element.inert = true;
+      element.style.pointerEvents = "none";
+    }
 
     return () => {
-      editorShell.inert = false;
-      editorShell.style.pointerEvents = previousPointerEvents;
+      blockedElements.forEach((element, index) => {
+        element.inert = false;
+        element.style.pointerEvents = previousPointerEvents[index];
+      });
     };
-  }, [isBlockingDialogOpen]);
+  }, [container, isBlockingDialogOpen]);
 };

@@ -249,8 +249,11 @@ const handleFlipShortcutKeyDown = (editor, event) => {
   return true;
 };
 
-export const handleWindowKeyDown = (editor, event) => {
-  if (shouldIgnoreGlobalShortcutTarget(event.target)) {
+export const handleKeyDown = (editor, event) => {
+  if (
+    !editor.getIsFocused() ||
+    shouldIgnoreGlobalShortcutTarget(event.target)
+  ) {
     return;
   }
 
@@ -277,6 +280,7 @@ export const handleWindowKeyDown = (editor, event) => {
 
 export const handlePenDirectSelectionModifierDown = (editor, event) => {
   if (
+    !editor.getIsFocused() ||
     isInputElement(event.target) ||
     (event.code !== "MetaLeft" && event.code !== "MetaRight")
   ) {
@@ -300,6 +304,7 @@ export const handlePenDirectSelectionModifierUp = (editor, event) => {
 
 export const handlePenPointTypeToggleModifierDown = (editor, event) => {
   if (
+    !editor.getIsFocused() ||
     isInputElement(event.target) ||
     (event.code !== "AltLeft" && event.code !== "AltRight")
   ) {
@@ -322,7 +327,11 @@ export const handlePenPointTypeToggleModifierUp = (editor, event) => {
 };
 
 export const handleSpaceDown = (editor, event) => {
-  if (event.code !== "Space" || isInputElement(event.target)) {
+  if (
+    !editor.getIsFocused() ||
+    event.code !== "Space" ||
+    isInputElement(event.target)
+  ) {
     return;
   }
 
@@ -343,7 +352,7 @@ export const handleSpaceUp = (editor, event) => {
   editor.getState().setSpacePressed(false);
 };
 
-export const handleWindowBlur = (editor) => {
+export const handleBlur = (editor) => {
   // A pointer released outside the window never ends a held viewport
   // interaction (zoom scrub), so blur settles the camera.
   editor.setViewportInteracting(false);

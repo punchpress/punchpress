@@ -6,6 +6,7 @@ import {
   FolderOpenIcon,
   SaveIcon,
 } from "lucide-react";
+import logoUrl from "@/assets/logo.svg";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -114,7 +115,7 @@ const LogoMark = () => {
       aria-hidden="true"
       className="size-4"
       height="16"
-      src="/logo.svg"
+      src={logoUrl}
       width="16"
     />
   );

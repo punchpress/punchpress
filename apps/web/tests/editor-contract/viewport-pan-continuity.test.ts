@@ -27,6 +27,7 @@ describe("viewport pan continuity", () => {
     globalThis.HTMLElement = class {} as typeof HTMLElement;
 
     try {
+      editor.focus();
       editor.setViewportInteracting(true);
       editor.setViewport({ x: 260, y: 180, zoom: 16 });
       editor.handleSpaceDown({

@@ -10,6 +10,7 @@ export const Designer = ({ children, className, ...props }) => {
         "[--designer-border-strong:var(--input)]",
         className
       )}
+      data-designer-root=""
       {...props}
     >
       {children}
@@ -19,7 +20,11 @@ export const Designer = ({ children, className, ...props }) => {
 
 export const DesignerContent = ({ children, className, ...props }) => {
   return (
-    <main className={cn("relative z-[1] h-full w-full", className)} {...props}>
+    <main
+      className={cn("relative z-[1] h-full w-full", className)}
+      data-designer-content=""
+      {...props}
+    >
       {children}
     </main>
   );

@@ -214,8 +214,8 @@ import {
   handlePenPointTypeToggleModifierUp as handleEditorPenPointTypeToggleModifierUp,
   handleSpaceDown as handleEditorSpaceDown,
   handleSpaceUp as handleEditorSpaceUp,
-  handleWindowBlur as handleEditorWindowBlur,
-  handleWindowKeyDown as handleEditorWindowKeyDown,
+  handleBlur as handleEditorBlur,
+  handleKeyDown as handleEditorKeyDown,
 } from "./input/keyboard-shortcuts";
 import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "./inspection/path/path-edit-inspector";
 import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "./inspection/selection-boolean-operations";
@@ -256,6 +256,7 @@ import {
   setPathEditingPreview as setEditorPathEditingPreview,
   subscribePathEditingPreview as subscribeEditorPathEditingPreview,
 } from "./interaction/path-editing-preview";
+import { blurEditor, focusEditor } from "./lifecycle/editor-focus";
 import { disposeEditor, mountEditor } from "./lifecycle/editor-lifecycle";
 import {
   DEFAULT_EDITABLE_FONT_FAMILY,
@@ -269,6 +270,18 @@ import {
   getNodeFrameFromGeometry,
 } from "./nodes/node-capabilities";
 import { isArtboardNode, isGroupNode } from "./nodes/node-tree";
+import type {
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+} from "./options/option-types";
+import { getSelectionOptions as getEditorSelectionOptions } from "./options/selection-options";
+import {
+  beginOptionScrub as beginEditorOptionScrub,
+  commitOpenOptionScrub,
+  setOption as setEditorOption,
+} from "./options/set-option";
+import { getToolOptions as getEditorToolOptions } from "./options/tool-options";
 import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
 import { measurePerf } from "./perf/perf-hooks";
 import { PERF_SPANS } from "./perf/perf-labels";
@@ -335,7 +348,10 @@ import {
   getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
   getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
 } from "./selection/marquee-select";
-import { getSelectionBounds as getEditorSelectionBounds } from "./selection/selection-bounds";
+import {
+  getSelectionBounds as getEditorSelectionBounds,
+  getSelectionPreviewBounds as getEditorSelectionPreviewBounds,
+} from "./selection/selection-bounds";
 import { createEditorStore } from "./state/store/create-editor-store";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
@@ -427,7 +443,9 @@ import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport
 export interface Editor {
   accent: any;
   availableFonts: any;
+  container: HTMLElement | null;
   bundledFonts: LocalFontOption[];
+  changeListeners: Set<() => void>;
   defaultFont: any;
   editingHistoryMark: any;
   fonts: any;
@@ -441,6 +459,7 @@ export interface Editor {
   savedCheckpoint: DocumentSaveCheckpoint;
   sessionStore: any;
   hostRef: any;
+  id: string;
   interactionPreviewListeners: any;
   interactionPreviewRevision: any;
   lastPasteCount: any;
@@ -485,6 +504,8 @@ export interface Editor {
   viewportState: any;
 }
 
+let editorCount = 0;
+
 export class Editor {
   constructor({
     accent = UI_ACCENT,
@@ -499,8 +520,12 @@ export class Editor {
     initialZoom?: number;
     rasterSurface?: any;
   } = {}) {
+    editorCount += 1;
+    this.id = `pp-editor-${editorCount}`;
+    this.changeListeners = new Set();
     this.accent = accent;
     this.availableFonts = [];
+    this.container = null;
     this.bundledFonts = [];
     this.defaultFont = createLocalFontDescriptor(DEFAULT_LOCAL_FONT);
     this.getInitialLocalFontCatalog = null;
@@ -539,6 +564,7 @@ export class Editor {
       this.notifyDirtyStateChanged();
     });
     this.viewportState = { ...this.getState().viewport };
+    this.sessionStore.subscribe(() => this.notifyChange());
     this.continuousZoomState = createContinuousZoomState();
     // Editing during a continuous zoom ends raster reuse first.
     this.sessionStore.subscribe((state, previousState) => {
@@ -599,7 +625,7 @@ export class Editor {
       store: this.store,
     });
     this.savedCheckpoint = this.createDocumentSaveCheckpoint();
-    this.handleWindowKeyDown = this.handleWindowKeyDown.bind(this);
+    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handlePenDirectSelectionModifierDown =
       this.handlePenDirectSelectionModifierDown.bind(this);
     this.handlePenDirectSelectionModifierUp =
@@ -610,7 +636,7 @@ export class Editor {
       this.handlePenPointTypeToggleModifierUp.bind(this);
     this.handleSpaceDown = this.handleSpaceDown.bind(this);
     this.handleSpaceUp = this.handleSpaceUp.bind(this);
-    this.handleWindowBlur = this.handleWindowBlur.bind(this);
+    this.handleBlur = this.handleBlur.bind(this);
     this.onViewportChange = null;
     this.selectionBoundsCache = null;
     this.selectionPropertiesSnapshotCache = null;
@@ -618,8 +644,64 @@ export class Editor {
     this.pathEditingPreviewState = null;
   }
 
-  mount() {
-    mountEditor(this);
+  mount(options?: { container?: HTMLElement | null }) {
+    mountEditor(this, options);
+  }
+
+  getContainer(): HTMLElement | null {
+    return this.container;
+  }
+
+  focus(options?: { focusContainer?: boolean }) {
+    focusEditor(this, options);
+  }
+
+  blur() {
+    commitOpenOptionScrub(this);
+    blurEditor(this);
+  }
+
+  /**
+   * One change signal for hosts: store writes, history and save
+   * transitions, viewport presentation, and default-font changes.
+   */
+  subscribe(listener: () => void) {
+    this.changeListeners.add(listener);
+
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  notifyChange() {
+    for (const listener of this.changeListeners) {
+      listener();
+    }
+  }
+
+  /** The active (or given) tool's options; null for tools without any. */
+  getToolOptions(toolId?: string): OptionGroup | null {
+    return getEditorToolOptions(this, toolId);
+  }
+
+  /** Options for the selection; empty unless a selecting tool is active. */
+  getSelectionOptions(): OptionGroup[] {
+    return getEditorSelectionOptions(this);
+  }
+
+  setOption(scope: OptionScope, id: string, value: unknown) {
+    setEditorOption(this, scope, id, value);
+  }
+
+  beginOptionScrub(
+    scope: OptionScope = "selection",
+    optionId?: string
+  ): OptionScrub {
+    return beginEditorOptionScrub(this, scope, optionId);
+  }
+
+  getIsFocused(): boolean {
+    return this.getState().isFocused;
   }
 
   dispose() {
@@ -949,6 +1031,7 @@ export class Editor {
 
   setDefaultFont(font) {
     this.defaultFont = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
+    this.notifyChange();
   }
 
   setBundledFonts(fonts: readonly (LocalFontDescriptor | LocalFontOption)[]) {
@@ -957,6 +1040,14 @@ export class Editor {
 
   setFontBytesLoader(loadFontBytes) {
     this.fonts.setFontBytesLoader(loadFontBytes);
+  }
+
+  // Host faces passed after construction (tldraw `TLFontFace`) replace the
+  // current list; text redraws with them.
+  setFontFaces(fontFaces: readonly PunchFontFace[]) {
+    this.fonts.fontFaces = fontFaces;
+    this.fonts.cache.clear();
+    this.sessionStore.getState().bumpFontRevision();
   }
 
   setLocalFontCatalogLoaders({ getInitialCatalog, requestCatalog }) {
@@ -1638,6 +1729,11 @@ export class Editor {
     return getEditorSelectionBounds(this, nodeIds);
   }
 
+  /** Selection bounds as drawn mid-gesture: move and resize previews. */
+  getSelectionPreviewBounds(nodeIds = this.selectedNodeIds) {
+    return getEditorSelectionPreviewBounds(this, nodeIds);
+  }
+
   getSelectionProperties(nodeIds = this.selectedNodeIds) {
     return getEditorSelectionProperties(this, nodeIds);
   }
@@ -1801,8 +1897,8 @@ export class Editor {
     return handleEditorCanvasShortcutKeyDown(this, event, key);
   }
 
-  handleWindowKeyDown(event) {
-    handleEditorWindowKeyDown(this, event);
+  handleKeyDown(event) {
+    handleEditorKeyDown(this, event);
   }
 
   handlePenDirectSelectionModifierDown(event) {
@@ -1821,8 +1917,8 @@ export class Editor {
     handleEditorPenPointTypeToggleModifierUp(this, event);
   }
 
-  handleWindowBlur() {
-    handleEditorWindowBlur(this);
+  handleBlur() {
+    handleEditorBlur(this);
   }
 
   get penPointTypeToggleModifierPressed() {
@@ -2024,6 +2120,7 @@ export class Editor {
     for (const listener of this.viewportPresentationListeners) {
       listener();
     }
+    this.notifyChange();
   }
 
   getViewportPresentationRevision() {
@@ -2703,6 +2800,7 @@ export class Editor {
   }
 
   markHistoryStep(name?: string) {
+    commitOpenOptionScrub(this);
     return this.history.mark(name);
   }
 
@@ -2721,12 +2819,14 @@ export class Editor {
   }
 
   redo() {
+    commitOpenOptionScrub(this);
     return measurePerf(PERF_SPANS.historyRedoApply, () =>
       this.replayHistory("redo")
     );
   }
 
   undo() {
+    commitOpenOptionScrub(this);
     return measurePerf(PERF_SPANS.historyUndoApply, () =>
       this.replayHistory("undo")
     );
@@ -2741,6 +2841,10 @@ export class Editor {
   // tldraw `Editor.run`: one store transaction and, outside a gesture, one
   // undo step. `history: "ignore"` keeps the change out of undo.
   run<T>(fn: () => T, { history = "record" }: { history?: HistoryMode } = {}) {
+    if (history !== "ignore") {
+      commitOpenOptionScrub(this);
+    }
+
     return this.history.run(fn, history);
   }
 
@@ -2782,6 +2886,8 @@ export class Editor {
     for (const listener of this.dirtyStateListeners) {
       listener();
     }
+
+    this.notifyChange();
   }
 
   private replayHistory(direction: "redo" | "undo") {

@@ -12,7 +12,7 @@ export const StudioInspector = () => {
 
   return (
     <aside
-      className="pointer-events-none absolute top-(--pane-top) right-(--pane-inset) bottom-(--pane-bottom) z-30 flex w-(--pane-width) flex-col justify-between gap-1.5 [--field-radius:6px] [--field-scrub-radius:6px] [--layers-height:min(320px,40vh)] [--pane-radius:12px] [--section-card-radius:12px] *:pointer-events-auto"
+      className="pointer-events-none absolute top-(--pane-top) right-(--pane-inset) bottom-(--pane-bottom) z-30 flex w-(--pane-width) flex-col justify-between gap-1.5 [--field-radius:6px] [--field-scrub-radius:6px] [--layers-height:min(320px,40cqh)] [--pane-radius:12px] [--section-card-radius:12px] *:pointer-events-auto"
       data-side="right"
     >
       {hasProperties ? <CardProperties /> : <DocumentProperties />}

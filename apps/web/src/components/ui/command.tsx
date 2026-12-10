@@ -13,12 +13,15 @@ import {
   AutocompleteList,
   AutocompleteSeparator,
 } from "@/components/ui/autocomplete";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const CommandDialogPrimitive = BaseCommandDialogPrimitive;
 
 export const CommandDialog = CommandDialogPrimitive.Root;
-export const CommandDialogPortal = CommandDialogPrimitive.Portal;
+export const CommandDialogPortal = (props) => (
+  <CommandDialogPrimitive.Portal container={usePortalContainer()} {...props} />
+);
 export const CommandCreateHandle = CommandDialogPrimitive.createHandle;
 
 export function CommandDialogTrigger(props) {

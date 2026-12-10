@@ -780,7 +780,7 @@ const getCursorForCanvasToken = (page, datasetName, token) => {
     ({ currentDatasetName, currentToken }) => {
       const probe = document.createElement("div");
       probe.dataset[currentDatasetName] = currentToken;
-      document.body.appendChild(probe);
+      document.querySelector(".pp-container")?.appendChild(probe);
       const cursor = getComputedStyle(probe).cursor;
       probe.remove();
       return cursor;

@@ -6,17 +6,18 @@ import {
   recordPerfSpan,
   round,
 } from "@punchpress/engine";
-import { Profiler, type ReactNode, useCallback, useRef, useState } from "react";
+import { Profiler, useCallback, useRef, useState } from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useComponents } from "../../embed/components-context";
+import { useColorScheme } from "../../embed/theme-context";
 import {
   getInteractionTimingStart,
   logInteractionCheckpoint,
   logInteractionNextPaint,
 } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
-import { useTheme } from "../../theme/theme-provider";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
@@ -203,9 +204,10 @@ const commitCropFromOutsidePress = (editor, event) => {
 
 // The canvas fills its frame. The layout docks a toolbar at the bottom;
 // the selection toolbar anchors above it.
-export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
+export const Canvas = () => {
   const editor = useEditor();
-  useTheme();
+  const { Toolbar } = useComponents();
+  useColorScheme();
   const activeTool = useEditorValue((_, state) => state.activeTool);
   const pathEditingNodeId = useEditorValue(
     (_, state) => state.pathEditingNodeId
@@ -385,8 +387,10 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
           </div>
         </InfiniteViewer>
 
-        {toolbar ? (
-          <DesignerFloatingToolbar>{toolbar}</DesignerFloatingToolbar>
+        {Toolbar ? (
+          <DesignerFloatingToolbar>
+            <Toolbar />
+          </DesignerFloatingToolbar>
         ) : null}
 
         <CanvasCursorCompanion hostElement={hostElement} />

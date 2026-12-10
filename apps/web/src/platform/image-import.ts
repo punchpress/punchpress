@@ -149,6 +149,7 @@ export const importImageFile = async ({
     throw new Error("Unsupported image file type.");
   }
 
+  const name = file.name || "Image";
   const src = normalizeImageDataUrlMimeType({
     mimeType,
     src: await readFileAsDataUrl(file),
@@ -156,7 +157,7 @@ export const importImageFile = async ({
 
   return createImageNodeFromDataUrl({
     mimeType,
-    name: file.name || "Image",
+    name,
     src,
     targetCenter,
   });

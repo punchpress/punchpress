@@ -70,7 +70,7 @@ The editor follows a five-layer architecture:
 
 1. **Engine core** (`packages/engine/src/`) — Plain TypeScript `Editor` class. Owns state, tools, managers, node logic, transforms, geometry, and export behavior. No React imports.
 2. **Schema/document layer** (`packages/punch-schema/src/`) — `.punch` schema, parse/load/save/migrate helpers, and shared font descriptor utilities.
-3. **React bindings** (`apps/web/src/editor-react/`) — `EditorProvider`, `useEditor()`, and `useEditorValue(selector)` bridge the engine to React.
+3. **React bindings** (`apps/web/src/editor-react/`, `apps/web/src/embed/`) — `<PunchPressEditor>`, `useEditor()`, and `useEditorValue(selector)` bridge the engine to React.
 4. **Components** (`apps/web/src/components/`) — Flat siblings under `canvas/` and `panels/`. Each calls `useEditor()` directly. No prop drilling for editor state.
 5. **Platform layer** (`apps/web/src/platform/` and desktop shell boundaries) — Browser and Electron capabilities such as file flows, recent documents, local font access, and command bridges.
 

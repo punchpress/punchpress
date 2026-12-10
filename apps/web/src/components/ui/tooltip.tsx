@@ -1,6 +1,7 @@
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 export const TooltipCreateHandle = TooltipPrimitive.createHandle;
@@ -35,7 +36,7 @@ export function TooltipPopup({
   "children" | "className"
 >) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={usePortalContainer()}>
       <TooltipPrimitive.Positioner
         align={align}
         anchor={anchor}

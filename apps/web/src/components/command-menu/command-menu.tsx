@@ -6,7 +6,7 @@ import {
   CornerDownLeftIcon,
   ImagesIcon,
 } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import { AssetSearchPanel } from "@/components/assets/asset-search-panel";
 import { useAutocompleteFilter } from "@/components/ui/autocomplete";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { useEditor } from "@/editor-react/use-editor";
+import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
 import { importSvgToNodes } from "@/platform/svg-import-document";
@@ -110,26 +111,18 @@ export const CommandMenu = () => {
     [closeMenu]
   );
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== "k"
-      ) {
-        return;
-      }
+  useFocusedEditorKeyDown((event) => {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") {
+      return;
+    }
 
-      event.preventDefault();
-      if (open) {
-        closeMenu();
-      } else {
-        setOpen(true);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [closeMenu, open]);
+    event.preventDefault();
+    if (open) {
+      closeMenu();
+    } else {
+      setOpen(true);
+    }
+  });
 
   const filterItem = useCallback(
     (itemValue: unknown, query: string): boolean => {

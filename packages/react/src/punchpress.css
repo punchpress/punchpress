@@ -1,0 +1,12 @@
+/* The package stylesheet scans only the apps/web/src directories its entry
+   reaches, so Studio-only panels, menus, and dialogs don't ship. */
+@import "../../../apps/web/src/styles/global.css";
+
+@source "../../../apps/web/src/components/canvas";
+@source "../../../apps/web/src/components/designer";
+@source "../../../apps/web/src/components/ui";
+@source "../../../apps/web/src/editor-react";
+@source "../../../apps/web/src/embed";
+@source "../../../apps/web/src/lib";
+@source "../../../apps/web/src/performance";
+@source "../../../apps/web/src/platform";

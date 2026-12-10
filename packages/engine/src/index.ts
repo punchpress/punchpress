@@ -84,7 +84,25 @@ export {
   insertComponentNodes,
   recipeToComponentNodes,
 } from "./document/recipe-component-nodes";
+export { ACTIONS, type EditorAction } from "./actions/editor-actions";
 export { Editor } from "./editor";
+export type {
+  BoolOptionSpec,
+  ColorOptionSpec,
+  EnumOptionSpec,
+  FontOptionSpec,
+  NumberOptionSpec,
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+  OptionSpec,
+  OptionState,
+  SharedValue,
+} from "./options/option-types";
+export {
+  TOOL_DEFINITIONS,
+  type ToolId,
+} from "./tools/tool-definitions";
 export {
   getNodePropertySupport,
   getSelectionProperties,
@@ -307,3 +325,4 @@ export {
 } from "./transform/node-transform-matrix";
 export type { PixelGridTarget } from "./viewport/pixel-grid-target";
 export { getPixelGridTarget } from "./viewport/pixel-grid-target";
+export type { PunchAssetStore } from "./managers/asset-manager";

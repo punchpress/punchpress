@@ -5,7 +5,7 @@ import {
   MissingDocumentFontsError,
 } from "@punchpress/punch-schema";
 import { useEffectEvent, useState } from "react";
-import { showToast } from "@/components/ui/toast";
+import { useShowToast } from "@/components/ui/toast";
 import {
   getImageExportArtboard,
   renderArtboardImage,
@@ -48,6 +48,7 @@ const getSvgImportTargetCenter = (editor: ReturnType<typeof useEditor>) => {
 export const useDocumentCommands = () => {
   const editor = useEditor();
   const workspace = useWorkspace();
+  const showToast = useShowToast();
   const electronDocumentCommands =
     typeof window === "undefined"
       ? undefined

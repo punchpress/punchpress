@@ -14,6 +14,7 @@ import {
   menuViewportClassName,
   renderMenuShortcut,
 } from "@/components/ui/menu";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const ContextMenuPrimitive = BaseContextMenuPrimitive;
@@ -44,7 +45,7 @@ function ContextMenuPopup({
   ...props
 }) {
   return (
-    <BaseContextMenuPrimitive.Portal>
+    <BaseContextMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseContextMenuPrimitive.Positioner
         align={align}
         className="z-50"
@@ -162,7 +163,7 @@ function ContextMenuSubPopup({
   ...props
 }) {
   return (
-    <BaseContextMenuPrimitive.Portal>
+    <BaseContextMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseContextMenuPrimitive.Positioner
         align={align}
         className="z-50"

@@ -47,10 +47,7 @@ const resolveCanvasThemeCssProperty = (
   fallback: string
 ) => {
   const documentRoot = element.ownerDocument;
-  const host =
-    documentRoot?.body ||
-    documentRoot?.documentElement ||
-    element.parentElement;
+  const host = element.closest(".pp-container") || element.parentElement;
   const probe = documentRoot?.createElement("div");
 
   if (!(host && probe)) {

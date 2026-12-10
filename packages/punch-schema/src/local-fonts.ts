@@ -73,6 +73,46 @@ export const createLocalFontDescriptor = (
   };
 };
 
+export interface FontFaceInput {
+  family: string;
+  style?: string;
+  weight?: string;
+}
+
+const WEIGHT_NAMES: Record<string, string> = {
+  "100": "Thin",
+  "200": "ExtraLight",
+  "300": "Light",
+  "500": "Medium",
+  "600": "SemiBold",
+  "700": "Bold",
+  "800": "ExtraBold",
+  "900": "Black",
+  bold: "Bold",
+};
+
+// A font named by CSS family, weight, and style (a host's `@font-face`
+// list, or a font option set by family). Both resolve to the same id.
+export const createFontFaceDescriptor = (
+  face: FontFaceInput
+): LocalFontDescriptor => {
+  const family = normalizePart(face.family);
+  const style =
+    [
+      WEIGHT_NAMES[face.weight?.trim().toLowerCase() ?? ""],
+      face.style === "italic" ? "Italic" : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || "Regular";
+
+  return {
+    family,
+    fullName: `${family} ${style}`,
+    postscriptName: `${family}-${style}`.replace(/\s+/g, ""),
+    style,
+  };
+};
+
 export const areLocalFontsEqual = (
   left: Partial<LocalFontDescriptor> | null | undefined,
   right: Partial<LocalFontDescriptor> | null | undefined

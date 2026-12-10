@@ -3,16 +3,16 @@
  * 8px from the window edges over a full-window canvas, with an 8px radius, a
  * hairline border, an almost flat shadow, and tight padding. The editor shell
  * (components/designer) and both panes read only these tokens. They live on
- * the shell root because they derive from its `--desktop-*` chrome variables.
+ * the editor container; `--pane-top` lives on the Studio content because it
+ * derives from the Studio root's `--desktop-chrome-height`.
  */
-[data-editor-shell-root] {
+.pp-container {
   --pane-width: 240px;
   --pane-inset: 8px;
-  --pane-top: calc(var(--desktop-chrome-height, 0px) + var(--pane-inset));
   --pane-bottom: 8px;
   --pane-radius: 8px;
   --panel-px: 8px;
-  --pane-surface: var(--card);
+  --pane-surface: var(--pp-pane-surface, var(--card));
   --pane-border: rgb(0 0 0 / 9%);
   --pane-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
   --pane-divider: rgb(0 0 0 / 6%);
@@ -32,8 +32,11 @@
   --pane-selected-foreground: var(--foreground);
 }
 
-.dark [data-editor-shell-root] {
-  --pane-surface: color-mix(in srgb, var(--background) 94%, #fff);
+.pp-container.pp-theme__dark {
+  --pane-surface: var(
+    --pp-pane-surface,
+    color-mix(in srgb, var(--background) 94%, #fff)
+  );
   --pane-border: rgb(255 255 255 / 9%);
   --pane-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   --pane-divider: rgb(255 255 255 / 6%);
@@ -49,8 +52,19 @@
   );
 }
 
-@media (min-width: 1024px) {
-  [data-editor-shell-root] {
+/* The Studio root is the size container for pane and list sizing. Not
+   `.pp-container`: its layout containment would trap the fixed portal host. */
+[data-designer-root] {
+  container: pp-studio / size;
+}
+
+[data-designer-content] {
+  --pane-top: calc(var(--desktop-chrome-height, 0px) + var(--pane-inset));
+}
+
+/* Pane width follows the editor's width, not the viewport's. */
+@container pp-studio (min-width: 1024px) {
+  [data-designer-content] {
     --pane-width: 280px;
   }
 }

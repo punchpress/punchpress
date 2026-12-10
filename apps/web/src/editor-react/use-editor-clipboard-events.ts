@@ -6,7 +6,8 @@ import {
   serializeClipboardContent,
 } from "@punchpress/punch-schema";
 import { useEffect } from "react";
-import { showToast } from "@/components/ui/toast";
+import { useShowToast } from "@/components/ui/toast";
+import { useContainer } from "@/embed/container-context";
 import { importImageFile, isSupportedImageFile } from "@/platform/image-import";
 
 const getClipboardText = (content) => {
@@ -58,7 +59,7 @@ const getClipboardImageFile = (clipboardData: DataTransfer) => {
   return files.find(isSupportedImageFile) || null;
 };
 
-const pasteClipboardImage = async (editor, file, isActive) => {
+const pasteClipboardImage = async ({ editor, file, isActive, showToast }) => {
   const targetCenter = editor.getViewportCenter();
 
   if (!(file && targetCenter)) {
@@ -82,17 +83,19 @@ const pasteClipboardImage = async (editor, file, isActive) => {
   }
 };
 
+// Clipboard events fire on the owner document; only the focused editor of
+// several on a page handles them.
 export const useEditorClipboardEvents = (editor) => {
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
+  const container = useContainer();
+  const showToast = useShowToast();
 
-    const ownerDocument = window.document;
+  useEffect(() => {
+    const ownerDocument = container.ownerDocument;
     let active = true;
 
     const handleCopy = (event) => {
       if (
+        !editor.getIsFocused() ||
         editor.selectedNodeIds.length === 0 ||
         editor.editingNodeId ||
         shouldIgnoreGlobalShortcutTarget(event.target)
@@ -119,6 +122,7 @@ export const useEditorClipboardEvents = (editor) => {
 
     const handlePaste = (event) => {
       if (
+        !editor.getIsFocused() ||
         editor.editingNodeId ||
         shouldIgnoreGlobalShortcutTarget(event.target) ||
         !event.clipboardData
@@ -143,7 +147,12 @@ export const useEditorClipboardEvents = (editor) => {
       if (hasClipboardFiles(event.clipboardData)) {
         event.preventDefault();
         const file = getClipboardImageFile(event.clipboardData);
-        pasteClipboardImage(editor, file, () => active);
+        pasteClipboardImage({
+          editor,
+          file,
+          isActive: () => active,
+          showToast,
+        });
         return;
       }
 
@@ -164,5 +173,5 @@ export const useEditorClipboardEvents = (editor) => {
       ownerDocument.removeEventListener("copy", handleCopy);
       ownerDocument.removeEventListener("paste", handlePaste);
     };
-  }, [editor]);
+  }, [container, editor, showToast]);
 };

@@ -9,7 +9,14 @@ import {
   InformationCircleIcon,
   Loading03Icon,
 } from "@hugeicons-pro/core-stroke-rounded";
-import type { ReactElement, ReactNode } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useState,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -23,7 +30,9 @@ const TOAST_ICONS = {
   warning: Alert01Icon,
 } as const;
 
-export const toastManager = BaseToast.createToastManager();
+type ToastManager = ReturnType<typeof BaseToast.createToastManager>;
+
+const ToastManagerContext = createContext<ToastManager | null>(null);
 
 export type ToastPosition =
   | "top-left"
@@ -44,13 +53,21 @@ interface ShowToastOptions {
   type?: keyof typeof TOAST_ICONS;
 }
 
-export const showToast = ({ message, ...options }: ShowToastOptions) => {
-  return toastManager.add({
-    priority: options.priority,
-    timeout: options.timeout ?? 4000,
-    title: message,
-    type: options.type,
-  });
+// Without a ToastProvider (a bare embedded canvas) toasts are dropped.
+export const useShowToast = () => {
+  const toastManager = useContext(ToastManagerContext);
+
+  return useCallback(
+    ({ message, ...options }: ShowToastOptions) => {
+      return toastManager?.add({
+        priority: options.priority,
+        timeout: options.timeout ?? 4000,
+        title: message,
+        type: options.type,
+      });
+    },
+    [toastManager]
+  );
 };
 
 export const ToastProvider = ({
@@ -58,11 +75,15 @@ export const ToastProvider = ({
   position = "bottom-right",
   ...props
 }: ToastProviderProps): ReactElement => {
+  const [toastManager] = useState(BaseToast.createToastManager);
+
   return (
-    <BaseToast.Provider toastManager={toastManager} {...props}>
-      {children}
-      <Toasts position={position} />
-    </BaseToast.Provider>
+    <ToastManagerContext.Provider value={toastManager}>
+      <BaseToast.Provider toastManager={toastManager} {...props}>
+        {children}
+        <Toasts position={position} />
+      </BaseToast.Provider>
+    </ToastManagerContext.Provider>
   );
 };
 
@@ -70,24 +91,22 @@ const Toasts = ({ position }: { position: ToastPosition }): ReactElement => {
   const { toasts } = BaseToast.useToastManager();
 
   return (
-    <BaseToast.Portal data-slot="toast-portal">
-      <BaseToast.Viewport
-        className={cn(
-          "fixed z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-[42rem] [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
-          "data-[position*=top]:top-(--toast-inset)",
-          "data-[position*=bottom]:bottom-(--toast-inset)",
-          "data-[position*=left]:left-(--toast-inset)",
-          "data-[position*=right]:right-(--toast-inset)",
-          "data-[position*=center]:left-1/2 data-[position*=center]:-translate-x-1/2"
-        )}
-        data-position={position}
-        data-slot="toast-viewport"
-      >
-        {toasts.map((toast) => (
-          <ToastCard key={toast.id} position={position} toast={toast} />
-        ))}
-      </BaseToast.Viewport>
-    </BaseToast.Portal>
+    <BaseToast.Viewport
+      className={cn(
+        "absolute z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-[42rem] [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
+        "data-[position*=top]:top-(--toast-inset)",
+        "data-[position*=bottom]:bottom-(--toast-inset)",
+        "data-[position*=left]:left-(--toast-inset)",
+        "data-[position*=right]:right-(--toast-inset)",
+        "data-[position*=center]:left-1/2 data-[position*=center]:-translate-x-1/2"
+      )}
+      data-position={position}
+      data-slot="toast-viewport"
+    >
+      {toasts.map((toast) => (
+        <ToastCard key={toast.id} position={position} toast={toast} />
+      ))}
+    </BaseToast.Viewport>
   );
 };
 

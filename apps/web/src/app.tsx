@@ -1,27 +1,46 @@
-import { EditorShell } from "./components/editor/editor-shell";
-import { MergeCurvesProvider } from "./components/editor/merge-curves-confirmation";
-import { ToastProvider } from "./components/ui/toast";
-import { TooltipProvider } from "./components/ui/tooltip";
+import { AppTopBar } from "./components/editor/app-top-bar";
+import { PerformanceHud } from "./components/performance/performance-hud";
+import { PunchPress } from "./embed/punch-press";
 import { PerformanceProvider } from "./performance/performance-provider";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
-import { ThemeProvider } from "./theme/theme-provider";
+import { useEditorAutomationHandle } from "./platform/editor-automation-handle";
+import {
+  ThemePreferenceProvider,
+  useThemePreference,
+} from "./theme/theme-provider";
+import { useWorkspace } from "./workspace/use-workspace";
 import { WorkspaceProvider } from "./workspace/workspace-provider";
+
+const APP_COMPONENTS = { TopBar: AppTopBar };
 
 export const App = () => {
   return (
-    <ThemeProvider>
-      <TooltipProvider delay={0}>
-        <ToastProvider>
-          <WorkspaceProvider>
-            <PerformanceProvider>
-              <MergeCurvesProvider>
-                <DesktopNativeMenuBridge />
-                <EditorShell />
-              </MergeCurvesProvider>
-            </PerformanceProvider>
-          </WorkspaceProvider>
-        </ToastProvider>
-      </TooltipProvider>
-    </ThemeProvider>
+    <ThemePreferenceProvider>
+      <WorkspaceProvider>
+        <StandaloneEditor />
+      </WorkspaceProvider>
+    </ThemePreferenceProvider>
+  );
+};
+
+// The web and desktop app is one host of `<PunchPress>`: it owns tabs,
+// document commands, the native menu bridge, and the perf HUD.
+const StandaloneEditor = () => {
+  const { activeEditor } = useWorkspace();
+  const themePreference = useThemePreference();
+
+  useEditorAutomationHandle(activeEditor);
+
+  return (
+    <PunchPress
+      colorScheme={themePreference?.theme}
+      components={APP_COMPONENTS}
+      editor={activeEditor}
+    >
+      <PerformanceProvider>
+        <DesktopNativeMenuBridge />
+        <PerformanceHud />
+      </PerformanceProvider>
+    </PunchPress>
   );
 };

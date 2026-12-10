@@ -49,7 +49,7 @@ const getResolvedRootColor = (page, variableName) => {
   return page.evaluate((targetVariableName) => {
     const probe = document.createElement("div");
     probe.style.color = `var(${targetVariableName})`;
-    document.body.appendChild(probe);
+    document.querySelector(".pp-container")?.appendChild(probe);
     const resolvedColor = window.getComputedStyle(probe).color;
     probe.remove();
     return resolvedColor;

@@ -1,38 +1,40 @@
 import { useEffect } from "react";
+import { useContainer } from "../../../embed/container-context";
 
 export const useActiveTransformCursor = (cursor: string | null) => {
+  const container = useContainer();
+
   useEffect(() => {
-    if (!(cursor && typeof document !== "undefined")) {
+    if (!cursor) {
       return;
     }
 
-    const previousCursor = document.body.style.getPropertyValue(
+    const previousCursor = container.style.getPropertyValue(
       "--active-transform-cursor"
     );
-    const previousState = document.body.dataset.activeTransformCursor;
-    document.body.dataset.activeTransformCursor = "true";
-    document.body.style.setProperty("--active-transform-cursor", cursor);
+    const previousState = container.dataset.activeTransformCursor;
+    container.dataset.activeTransformCursor = "true";
+    container.style.setProperty("--active-transform-cursor", cursor);
 
     return () => {
       if (
-        document.body.style.getPropertyValue("--active-transform-cursor") ===
-        cursor
+        container.style.getPropertyValue("--active-transform-cursor") === cursor
       ) {
         if (previousCursor) {
-          document.body.style.setProperty(
+          container.style.setProperty(
             "--active-transform-cursor",
             previousCursor
           );
         } else {
-          document.body.style.removeProperty("--active-transform-cursor");
+          container.style.removeProperty("--active-transform-cursor");
         }
       }
 
       if (previousState) {
-        document.body.dataset.activeTransformCursor = previousState;
+        container.dataset.activeTransformCursor = previousState;
       } else {
-        delete document.body.dataset.activeTransformCursor;
+        delete container.dataset.activeTransformCursor;
       }
     };
-  }, [cursor]);
+  }, [container, cursor]);
 };

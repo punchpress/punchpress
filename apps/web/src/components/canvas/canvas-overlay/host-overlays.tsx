@@ -2,11 +2,11 @@ import { PERF_COUNTERS } from "@punchpress/engine";
 import { useEffect, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
+import { useComponents } from "../../../embed/components-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasSelectionForeground } from "./selection/selection-foreground";
 import { CanvasSelectionMarquee } from "./selection/selection-marquee";
 import { CanvasTextPathGuides } from "./text/path-guides";
-import { CanvasSelectionToolbar } from "./toolbar/selection-toolbar";
 import {
   CanvasMultiVectorEditor,
   CanvasVectorEditor,
@@ -16,6 +16,7 @@ import {
 export const CanvasHostOverlays = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasOverlay);
   const editor = useEditor();
+  const { SelectionToolbar } = useComponents();
   const isRasterCropping = useEditorValue((_, state) =>
     Boolean(state.rasterCropSession)
   );
@@ -41,7 +42,7 @@ export const CanvasHostOverlays = () => {
   return (
     <>
       <CanvasSelectionMarquee />
-      <CanvasSelectionToolbar />
+      {SelectionToolbar ? <SelectionToolbar /> : null}
       <CanvasTextPathGuides viewportRevision={viewportRevision} />
       <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
       <CanvasVectorEditor viewportRevision={viewportRevision} />

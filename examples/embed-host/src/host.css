@@ -1,0 +1,72 @@
+/* Imitates a Tailwind v4 + HeroUI host: layered element styles plus
+   unlayered tokens that share Punch Press's internal token names. */
+@layer base {
+  body {
+    margin: 24px;
+    font-family: Georgia, serif;
+    background: rgb(250 240 230);
+  }
+
+  button {
+    color: white;
+    background: rgb(200 30 30);
+  }
+}
+
+:root {
+  --background: hotpink;
+  --primary: lime;
+  --border: red;
+}
+
+.host-editors {
+  display: flex;
+  gap: 16px;
+}
+
+.host-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.host-editor-canvas {
+  width: 420px;
+  height: 420px;
+}
+
+.host-editor-body {
+  display: flex;
+  gap: 8px;
+}
+
+.host-panel {
+  width: 200px;
+  font: 13px system-ui, sans-serif;
+}
+
+.host-panel fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.host-field {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.host-field input[type="range"],
+.host-field input[type="number"],
+.host-field select {
+  min-width: 0;
+}
+
+.host-selection-outline {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px dashed rgb(200 30 30);
+  outline-offset: 6px;
+}
