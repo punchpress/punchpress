@@ -142,6 +142,23 @@ describe("option schemas", () => {
     );
   });
 
+  test("remembering a last-used font signals hosts with the new text font", () => {
+    const editor = new Editor();
+    const seen: unknown[] = [];
+    const arial = {
+      family: "Arial",
+      fullName: "Arial",
+      postscriptName: "ArialMT",
+      style: "Regular",
+    };
+
+    editor.setActiveTool("text");
+    editor.subscribe(() => seen.push(readToolOption(editor, "font")));
+    editor.setLastUsedFont(arial);
+
+    expect(seen.at(-1)).toEqual({ type: "shared", value: arial });
+  });
+
   test("differing opacities read mixed until set, then both match", () => {
     const editor = editorWithShapes([
       shape("a", { opacity: 0.2 }),

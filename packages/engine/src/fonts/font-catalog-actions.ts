@@ -126,8 +126,8 @@ export const requestLocalFonts = async (editor) => {
 export const setLastUsedFont = (editor, font) => {
   const descriptor = createLocalFontDescriptor(font);
   editor.lastUsedFont = descriptor;
-  editor.defaultFont = descriptor;
   editor.persistLastUsedFont?.(descriptor);
+  editor.setDefaultFont(descriptor);
 };
 
 export const setBundledFonts = (
