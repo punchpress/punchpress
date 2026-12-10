@@ -64,7 +64,7 @@ test("preserves saved font through access changes and explicit replacement", asy
     page.evaluate(() => {
       const contents = window.__PUNCHPRESS_EDITOR__?.serializeDocument();
       return contents
-        ? (JSON.parse(contents).nodes.find(
+        ? (JSON.parse(contents).records.find(
             (node) => node.id === "font-access-node"
           )?.font ?? null)
         : null;

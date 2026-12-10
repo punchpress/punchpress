@@ -12,8 +12,9 @@ test("selecting a different local font updates the selected node", async ({
   await loadDocumentFixture(page, "font-picker.punch");
   await page.getByRole("button", { name: "FONT TEST" }).first().click();
   const currentFont =
-    JSON.parse(await serializeDocument(page)).nodes?.[0]?.font?.fullName ||
-    "Arial";
+    JSON.parse(await serializeDocument(page)).records.find(
+      (record) => record.typeName === "node"
+    )?.font?.fullName || "Arial";
 
   await page.getByRole("button", { name: currentFont }).click();
   await page.getByPlaceholder("Search fonts").fill("PunchPress Sans");
@@ -22,7 +23,8 @@ test("selecting a different local font updates the selected node", async ({
   await expect
     .poll(async () => {
       const document = JSON.parse(await serializeDocument(page));
-      return document.nodes[0]?.font?.fullName;
+      return document.records.find((record) => record.typeName === "node")?.font
+        ?.fullName;
     })
     .toBe("PunchPress Sans");
 
@@ -37,7 +39,9 @@ test("selecting a different local font updates the selected node", async ({
   await expect
     .poll(async () => {
       const document = JSON.parse(await serializeDocument(page));
-      return document.nodes.at(-1)?.font?.fullName;
+      return document.records
+        .filter((record) => record.typeName === "node")
+        .at(-1)?.font?.fullName;
     })
     .toBe("PunchPress Sans");
 });

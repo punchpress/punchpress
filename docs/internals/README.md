@@ -17,7 +17,7 @@ lives and what boundaries code must preserve.
 | Public editor command and inspection surface | [Editor facade](editor-facade.md) |
 | React bridge to the editor | [React bindings](react-bindings.md) |
 | Browser and Electron capability boundary | [Platform boundaries](platform-boundaries.md) |
-| Zustand-backed editor state and history | [Store and history](store-and-history.md) |
+| Record store, session store, undo, lanes, and dirty state | [Store and history](store-and-history.md) |
 | `.punch` load/save and file identity | [Document files](document-files.md) |
 | Clipboard data ownership | [Clipboard data](clipboard-data.md) |
 | Font discovery, loading, preview, and missing-font handling | [Font loading](font-loading.md) |

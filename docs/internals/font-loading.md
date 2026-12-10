@@ -1,7 +1,7 @@
 ---
-summary: Explains local font discovery, font catalog state, font byte loading, default font resolution, preview state, and missing-font export safeguards.
+summary: Explains host font faces, local font discovery, font catalog state, font byte loading, default font resolution, preview state, and missing-font export safeguards.
 read_when:
-  - changing font manager behavior, local font platform adapters, font picker previews, default font resolution, or missing-font dialogs
+  - changing font manager behavior, host `fontFaces`, local font platform adapters, font picker previews, default font resolution, or missing-font dialogs
   - debugging mismatched text layout between load, edit, render, and export paths
 ---
 
@@ -22,6 +22,16 @@ The web editor registers the bundled Source Sans Pro descriptor with
 `Editor.setBundledFonts` and supplies its bytes through the font loader before
 it asks the host for local fonts. This gives new text a stable, usable default
 while preserving local descriptors for loaded documents.
+
+## Host Font Faces
+
+`new Editor({ fontFaces })` takes `PunchFontFace[]` (tldraw `TLFontFace`:
+`family`, `src: { url, format? }`, optional `weight`, `style`). Byte loading
+checks them before the local font loader. A text font matches a face by one
+key: lower-cased family plus the CSS weight and style parsed from its
+subfamily (`"Bold Italic"` → `700 italic`).
+`getMissingFonts()` lists document fonts that neither the local catalog nor a
+face provides.
 
 ## Rules
 

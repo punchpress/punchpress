@@ -27,7 +27,7 @@ Image nodes represent raster artwork in a PunchPress document.
   artboard edges. The Raster keeps its natural pixel size either way.
 - The first Raster in an empty document may fit and center by moving the camera.
   Import beside existing content preserves the current camera.
-- Image nodes reference raster assets in the document asset table.
+- Image nodes reference an asset record; several nodes may share one until a pixel edit copies it.
 - Image node bounds come from explicit width and height values.
 - Image node natural pixel dimensions belong to the raster asset.
 - Brush-authored image nodes use the current non-transparent pixel bounds as

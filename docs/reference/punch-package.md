@@ -1,77 +1,58 @@
 ---
-summary: Defines the `.punch` ZIP package, single-payload Raster assets, image references, hydration, and integrity rules.
+summary: Defines the `.punch` ZIP entries (mimetype, document.json, side-lane JSON such as comments.json, raster asset files), how asset `src` maps to package paths, and package integrity rules.
 read_when:
-  - changing `.punch` packaging, Raster persistence, image asset references, save, reopen, or package validation
-  - debugging a saved file that loses current resident Raster pixels or cannot resolve an asset ref
+  - changing `.punch` packaging, raster asset persistence, side-lane entries, save, or reopen
+  - debugging a saved file that loses raster pixels, comments, or cannot resolve an asset entry
 ---
 
 # Punch Package
 
-`.punch` is a ZIP package with JSON structure and binary assets.
+`.punch` is a ZIP package. `packages/punch-schema/src/package.ts` writes and
+reads it.
 
 ```text
 design.punch
   mimetype
   document.json
+  comments.json
   assets/
     raster/
-      asset_1.jpg
-      asset_2.png
+      <asset-id>.png
+      <asset-id>.jpg
 ```
 
-`mimetype` contains `application/vnd.punchpress.document`.
+| Entry | Contents |
+| --- | --- |
+| `mimetype` | `application/vnd.punchpress.document` |
+| `document.json` | The [Punch file](punch-format.md) without `lanes`: `punchFileFormatVersion`, `schema`, `records`. |
+| `<lane>.json` | `{ "records": [...] }` for each non-empty side lane. `comments.json` holds comment threads and comments. |
+| `assets/raster/<id>.<ext>` | Pixel bytes for one asset record. `<id>` is the asset id without `asset:`, non-alphanumerics replaced by `_`; `<ext>` is `jpg` for JPEG, else `png`. |
 
-## Document Root
+## Asset Sources
 
-```ts
-type DesignDocument = {
-  version: string;
-  assets: Record<string, DocumentAsset>;
-  nodes: Node[];
-};
-```
+- **Write.** Each asset whose `src` is a data URL moves its bytes to
+  `assets/raster/...`; the record's `src` becomes that path and `fileSize` the
+  byte length. Host URLs pass through unchanged.
+- **Read.** Each asset whose `src` starts with `assets/` gets its entry's bytes
+  back as a data URL, so files open standalone with the built-in asset store.
+- Pixel edits write PNG so alpha stays representable. Imported JPEGs stay JPEG
+  until edited. Async serialization snapshots resident Raster surfaces first,
+  so the package carries the latest committed pixels.
 
-## Raster Asset
+## Reading
 
-```ts
-type RasterAsset = {
-  id: string;
-  kind: "raster";
-  name: string;
-  width: number;
-  height: number;
-  hasAlpha: boolean;
-  colorSpace: "srgb";
-  originalMimeType: "image/jpeg" | "image/png";
-  currentMimeType: "image/jpeg" | "image/png";
-  preferredExportMimeType: "image/jpeg" | "image/png";
-  storage: "single";
-  ref: string;
-};
-```
-
-Imported payloads may retain JPEG or PNG. Pixel edits normally write PNG so
-alpha remains representable. Before package creation, asynchronous document
-serialization snapshots the latest committed retained Canvas revision. Asset
-width and height describe its committed intrinsic samples. Raster resize
-rewrites the single payload and these dimensions before the next package save.
-
-Each image node references one asset id. Runtime `src` is hydrated from the
-asset file on open and stripped from `document.json` on package write.
-
-## Intentional Prototype Break
-
-Prototype assets with `storage: "tiled"`, tile refs, or runtime `tileSources`
-are unsupported and may fail validation or load. There is no migration,
-compatibility reader, or legacy hydration path.
+Root-level `*.json` entries other than `document.json` fold back into the
+file's `lanes` by file name before parsing. `document.json` may also be a
+legacy `{ version, nodes, assets }` document; legacy asset `ref` paths resolve
+through the same `assets/` lookup. See
+[Schema versioning](schema-migration.md#legacy-documents).
 
 ## Integrity
 
-- Asset ids are unique.
-- Every image `assetId` resolves to a Raster asset.
-- Every Raster `ref` remains inside the package and names an existing file.
-- Unknown unreferenced files are ignored.
-- Missing or escaping refs are load errors.
+- A `mimetype` entry, when present, must match the Punch MIME type.
+- `document.json` must exist.
+- Every asset `src` under `assets/` must name an existing entry.
+- Unknown files are ignored.
 
 ## Related
 

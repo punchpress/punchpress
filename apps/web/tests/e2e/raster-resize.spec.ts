@@ -133,20 +133,20 @@ test("publishes square Raster pixels and a new backing Canvas after resize", asy
       throw new Error("Expected a serialized resized Raster");
     }
 
-    const document = JSON.parse(serialized);
-    const node = document.nodes.find(
-      (candidate) => candidate.id === "raster-resize"
-    );
+    const { records } = JSON.parse(serialized);
+    const node = records.find((record) => record.id === "raster-resize");
+    const savedSource = records.find((record) => record.id === node.assetId)
+      .props.src;
     const image = new Image();
 
-    image.src = node.src;
+    image.src = savedSource;
     await image.decode();
     const exported = await editor.exportDocument();
 
     editor.loadDocument(serialized);
     editor.select("raster-resize");
     return {
-      exportIncludesCommittedPixels: exported.includes(node.src),
+      exportIncludesCommittedPixels: exported.includes(savedSource),
       naturalHeight: image.naturalHeight,
       naturalWidth: image.naturalWidth,
       pixelHeight: node.pixelHeight,

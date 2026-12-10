@@ -1,5 +1,5 @@
 ---
-summary: Explains the PunchPress architecture layers from schema and engine through React bindings, canvas UI, platform adapters, and Electron shell.
+summary: Explains the PunchPress architecture layers from record store, schema, and engine through React bindings, canvas UI, platform adapters, and Electron shell.
 read_when:
   - orienting before broad editor work
   - moving behavior between engine, schema, React, platform, or desktop shell
@@ -14,8 +14,9 @@ PunchPress is a Bun workspace with one product engine and multiple clients.
 
 | Layer | Owner |
 | --- | --- |
-| Schema | `packages/punch-schema` owns `.punch` constants, schema, version checks, load, save, normalization, font descriptors, and clipboard types. |
-| Engine | `packages/engine` owns `Editor`, document state, commands, nodes, tools, geometry, selection, history, viewport, export, and inspection. |
+| Store | `packages/store` (`@punchpress/store`) is a generic typed record store ported from tldraw: records, diffs, listeners, side effects, migrations, fractional indices. It knows nothing about nodes. |
+| Schema | `packages/punch-schema` owns Punch record types and migrations, the v1 file format, legacy conversion, packaging, normalization, font descriptors and faces, and clipboard types. |
+| Engine | `packages/engine` owns `Editor`, the document record store and its nodes projection, commands, nodes, tools, geometry, selection, history, viewport, export, and inspection. |
 | React bindings | `apps/web/src/editor-react` provides editor context, subscriptions, configured editor creation, and clipboard events. |
 | Web app | `apps/web/src/components`, `workspace`, `platform`, and `performance` render the editor and adapt browser capabilities. |
 | Desktop shell | `apps/desktop/src-electron` owns Electron windows, native menus, local file IPC, local fonts, recent documents, and updates. |

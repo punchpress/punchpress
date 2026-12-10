@@ -9,7 +9,6 @@ export interface PunchFontFaceSource {
 
 export interface PunchFontFace {
   family: string;
-  postscriptName?: string;
   src: PunchFontFaceSource;
   style?: string;
   weight?: string;
@@ -51,32 +50,25 @@ export const getFontFaceKeyId = (key: FontFaceKey) => {
   return `${key.family}|${key.weight}|${key.style}`;
 };
 
+// One key: lower-cased family + CSS weight + style.
 export const findFontFace = (
   faces: readonly PunchFontFace[],
-  font: Pick<LocalFontDescriptor, "family" | "postscriptName" | "style">
+  font: Pick<LocalFontDescriptor, "family" | "style">
 ) => {
-  const exact = faces.find(
-    (face) =>
-      face.postscriptName &&
-      face.postscriptName.toLowerCase() === font.postscriptName?.toLowerCase()
-  );
-
-  if (exact) {
-    return exact;
-  }
-
   const target = getFontFaceKeyId(getFontFaceKey(font));
 
   return (
-    faces.find((face) => {
-      const key = {
-        family: face.family.trim().toLowerCase(),
-        style: face.style === "italic" || face.style === "oblique" ? "italic" : "normal",
-        weight: normalizeWeight(face.weight),
-      } as FontFaceKey;
-
-      return getFontFaceKeyId(key) === target;
-    }) ?? null
+    faces.find(
+      (face) =>
+        getFontFaceKeyId({
+          family: face.family.trim().toLowerCase(),
+          style:
+            face.style === "italic" || face.style === "oblique"
+              ? "italic"
+              : "normal",
+          weight: normalizeWeight(face.weight),
+        }) === target
+    ) ?? null
   );
 };
 

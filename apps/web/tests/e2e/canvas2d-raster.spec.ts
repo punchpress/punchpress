@@ -215,10 +215,12 @@ test("async persistence excludes an uncommitted active Stroke", async ({
     const liveAlpha =
       presentation?.canvas.getContext("2d")?.getImageData(80, 80, 1, 1)
         .data[3] || 0;
-    const serialized = JSON.parse(await editor.serializeDocumentAsync());
-    const serializedSource = serialized.nodes.find(
-      (node) => node.id === "canvas2d-raster"
-    )?.src;
+    const { records } = JSON.parse(await editor.serializeDocumentAsync());
+    const assetId = records.find(
+      (record) => record.id === "canvas2d-raster"
+    )?.assetId;
+    const serializedSource = records.find((record) => record.id === assetId)
+      ?.props.src;
     const image = new Image();
 
     image.src = serializedSource;
@@ -595,13 +597,11 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
     if (!serialized) {
       throw new Error("Expected serialized Crop document");
     }
-    const savedDocument = JSON.parse(serialized);
-    const node = savedDocument.nodes.find(
-      (candidate) => candidate.id === "crop-render"
-    );
+    const { records } = JSON.parse(serialized);
+    const node = records.find((record) => record.id === "crop-render");
     const image = new Image();
 
-    image.src = node.src;
+    image.src = records.find((record) => record.id === node.assetId).props.src;
     await image.decode();
     const canvas = document.createElement("canvas");
 
@@ -1145,13 +1145,11 @@ test("imported Raster landmarks preview live and commit to a resampled Canvas", 
     if (!serialized) {
       throw new Error("Expected serialized resized Raster document");
     }
-    const savedDocument = JSON.parse(serialized);
-    const node = savedDocument.nodes.find(
-      (candidate) => candidate.id === "canvas2d-raster"
-    );
+    const { records } = JSON.parse(serialized);
+    const node = records.find((record) => record.id === "canvas2d-raster");
     const image = new Image();
 
-    image.src = node.src;
+    image.src = records.find((record) => record.id === node.assetId).props.src;
     await image.decode();
     editor.loadDocument(serialized);
     editor.select("canvas2d-raster");
@@ -1232,11 +1230,15 @@ test("Scratchpad autosave snapshots the latest committed resident pixels", async
             return false;
           }
 
-          const node = JSON.parse(contents).nodes?.find(
-            (candidate) => candidate.id === "canvas2d-raster"
+          const { records } = JSON.parse(contents);
+          const node = records.find(
+            (record) => record.id === "canvas2d-raster"
           );
+          const savedSource = records.find(
+            (record) => record.id === node?.assetId
+          )?.props.src;
 
-          return node?.src !== previousSource;
+          return Boolean(savedSource) && savedSource !== previousSource;
         }, src),
       { timeout: 5000 }
     )

@@ -1,39 +1,77 @@
 ---
-summary: Defines the packaged `.punch` document constants, version, root shape, node families, transforms, warps, vector contours, and validation constraints.
+summary: Defines the `.punch` v1 file root, version constants, record types and ids, record lanes, node families, transforms, warps, vector contours, and validation constraints.
 read_when:
-  - changing `packages/punch-schema/src/schema.ts`, document load/save, or persisted node fields
-  - debugging a `.punch` file that fails validation or loses editable source data
-  - deciding whether a field belongs in saved document state or transient editor state
+  - changing `packages/punch-schema/src/file-format.ts`, record schemas under `records/`, or persisted node fields
+  - debugging a `.punch` file that fails validation, opens with missing records, or loses editable source data
+  - deciding whether a field belongs in a saved record or in transient editor state
 ---
 
 # Punch Format
 
-`.punch` files are packaged design documents. The package layout is defined in
-[Punch package](punch-package.md).
+A Punch file is a serialized record store, modeled on tldraw's `.tldr`. The
+ZIP layout is in [Punch package](punch-package.md); versioning and legacy
+conversion are in [Schema versioning](schema-migration.md).
 
 | Constant | Value |
 | --- | --- |
 | Extension | `.punch` |
 | MIME type | `application/vnd.punchpress.document` |
-| Current version | `1.12` |
+| `PUNCH_FILE_FORMAT_VERSION` | `1` |
+| Store `schemaVersion` | `2` |
+| `LEGACY_DOCUMENT_VERSION` (legacy files, clipboard payloads) | `1.12` |
 | Root parent id | `root` |
 | Default basename | `untitled-design` |
 
 ## Root
 
 ```ts
-type DesignDocument = {
-  version: "1.12";
-  assets: Record<string, DocumentAsset>;
-  nodes: Node[];
+type PunchFile = {
+  punchFileFormatVersion: 1;
+  schema: { schemaVersion: 2; sequences: Record<string, number> };
+  records: PunchRecord[]; // the `main` lane
+  lanes?: Record<string, PunchRecord[]>; // side lanes, e.g. `comments`
 };
 ```
 
-`document.json` stores package-safe design data. Runtime editor snapshots may
-hydrate image nodes with transient `src` data URLs; saved package documents do
-not store image bytes inline.
+Serialization orders `records` as document, page, assets, nodes in paint
+order, then the rest by type and id. `lanes` is omitted when no side lane
+holds records. Record ids are unique across `records` and every lane.
 
-`nodes` is ordered tree order. Relationships use string ids and `parentId`.
+## Records
+
+Every record is `{ id, typeName, ...fields }` with a `meta` object for
+host data.
+
+| `typeName` | Id | Lane | Fields |
+| --- | --- | --- | --- |
+| `document` | `document:document` (singleton) | `main` | `name` |
+| `page` | `page:<id>`; v1 has one, `page:page` | `main` | `name`, `index` |
+| `node` | bare node id (no prefix) | `main` | node fields below, `parentId`, `index` |
+| `asset` | `asset:<id>` | `main` | `type: "image"`, `props: { name, src, w, h, mimeType, fileSize? }` |
+| `comment-thread` | `comment-thread:<id>` | `comments` | `pageId`, `anchor`, `createdBy`, `createdAt`, `resolved: { at, by } \| null`, `isDeleted` |
+| `comment` | `comment:<id>` | `comments` | `threadId`, `pageId`, `authorId`, `createdAt`, `editedAt`, `body` (plain text), `isDeleted` |
+
+- **Order.** `index` is a fractional index key (base62 string). Siblings that
+  share a `parentId` sort ascending by `index`, ties by id. Paint order is a
+  depth-first walk from `root`.
+- **Top level.** Top-level nodes use `parentId: "root"`, not the page id.
+- **Assets.** `src` is whatever the asset store produced: a data URL
+  in memory, an `assets/raster/...` path inside a package, or a host URL.
+  `mimeType` is `image/png` or `image/jpeg`. Saved files carry only assets
+  referenced by an image node.
+- **Comment anchors.** `{ type: "shape", shapeId, x, y, isPrecise }`
+  (x/y normalized 0–1), `{ type: "point", x, y }`,
+  `{ type: "region", x, y, w, h, pinX?, pinY? }`, or `{ type: "page" }`.
+
+## Lanes
+
+A record type's lane decides where it lives in the file and whether it joins
+the drawing:
+
+| Lane | Types | File | Snapshot and undo |
+| --- | --- | --- | --- |
+| `main` | document, page, node, asset | `records` | yes |
+| `comments` | comment-thread, comment | `lanes.comments` | no |
 
 ## Node Families
 
@@ -44,7 +82,7 @@ not store image bytes inline.
 | `group` | Named container with transform. |
 | `text` | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
 | `shape` | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform. |
-| `image` | Raster artwork that references a document raster asset. |
+| `image` | Raster artwork that references an `asset` record by `assetId`. |
 | `vector` | Vector object with optional child paths and path composition. |
 | `path` | Editable contours, fill rule, appearance, transform. |
 
@@ -101,7 +139,7 @@ writable plane:
 ```ts
 type ImageNode = {
   type: "image";
-  assetId: string;
+  assetId: `asset:${string}`; // pixels live on the asset, never the node
   width: number;
   height: number;
   baseX?: number;
@@ -134,13 +172,18 @@ into these fields.
 
 ## Common Fields
 
-Every node has:
+Every node record has:
 
 ```ts
 {
   id: string;
+  typeName: "node";
+  type: NodeType;
   parentId: "root" | string;
+  index: IndexKey;
   visible: boolean;
+  opacity: number; // 0..1
+  meta: Record<string, unknown>;
 }
 ```
 
@@ -195,15 +238,15 @@ type VectorSvgSource = {
 
 ## Validation Rules
 
-- Documents are strict. Unknown fields are rejected.
+- Records are strict. Unknown fields are rejected.
 - Numeric fields must be finite numbers.
-- Node ids must be unique.
-- Nodes cannot parent themselves.
-- Non-root parents must exist.
+- Ids are unique and non-empty, with no surrounding whitespace. Prefixed
+  types carry their prefix.
+- Nodes cannot parent themselves. Non-root parents must exist.
 - Artboards must live at root.
 - Vector nodes may contain only path children.
 - Path nodes may live at root, under artboards, under groups, or under vectors.
-- Saved documents store durable design data only, not selection, hover, viewport,
+- Every image node `assetId` resolves to an `asset` record.
+- Every comment `threadId` resolves to a `comment-thread` record.
+- Files store durable design data only, not selection, hover, viewport,
   compiled render surfaces, Paper sessions, or overlay state.
-- Every image node `assetId` resolves to a raster asset.
-- Package `document.json` does not store image `src` fields.

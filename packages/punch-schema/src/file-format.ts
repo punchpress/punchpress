@@ -12,6 +12,7 @@ import {
 } from "./errors";
 import { convertLegacyDocument, convertLegacyNodes } from "./legacy-document";
 import { getOrderedNodes } from "./node-order";
+import { normalizeNodesForSchema } from "./normalize";
 import { createDocumentAssetsFromNodes } from "./raster-assets";
 import { findRecordIssues } from "./records/validate-records";
 import type { NodeDocument } from "./schema";
@@ -56,16 +57,19 @@ export const serializePunchFile = (snapshot: PunchSnapshot) => {
   return `${JSON.stringify(file, null, 2)}\n`;
 };
 
-// Builds a v1 snapshot from paint-ordered nodes whose images carry `src`,
-// the shape hand-written fixtures and imports produce.
+// Builds a v1 snapshot from paint-ordered nodes in the engine's shape
+// (images carry `src`, paths may carry the `segments` mirror), as fixtures,
+// imports and benchmarks produce them.
 export const createSnapshotFromNodes = (
   nodes: readonly NodeDocument[]
 ): PunchSnapshot => {
+  const normalized = normalizeNodesForSchema(nodes as any[]) as NodeDocument[];
+
   return validateSnapshot({
     schema: punchSchema.serialize(),
     store: convertLegacyNodes({
-      assets: createDocumentAssetsFromNodes(nodes),
-      nodes: [...nodes],
+      assets: createDocumentAssetsFromNodes(normalized),
+      nodes: normalized,
     }),
   });
 };

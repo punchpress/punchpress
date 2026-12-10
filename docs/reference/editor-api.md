@@ -1,5 +1,5 @@
 ---
-summary: Groups the public Editor facade by document, node, selection, path, tool, viewport, font, clipboard, history, and inspection responsibilities.
+summary: Groups the public Editor facade by construction options, record store, document, node, selection, path, tool, viewport, font, clipboard, history, and inspection responsibilities.
 read_when:
   - adding, renaming, or removing methods on `packages/engine/src/editor.ts`
   - deciding whether React, tests, or automation should call an existing editor command
@@ -15,6 +15,8 @@ and future clients should converge here instead of inventing parallel behavior.
 
 | Group | Examples |
 | --- | --- |
+| Construction | `new Editor({ assets, fontFaces, rasterSurface, initialZoom, accent })`: `assets` is a host `PunchAssetStore`, `fontFaces` host `PunchFontFace[]`. |
+| Records | `store` (record store: `put`, `update`, `remove`, `get`, `listen`, `mergeRemoteChanges`, `sideEffects`), `sessionStore` (Zustand session state), `run(fn, { history })`, `getSnapshot`, `loadSnapshot`. |
 | Document | `newDocument`, `loadDocument`, `serializeDocument`, `serializeDocumentAsync`, `exportDocument`, `createDocumentSaveCheckpoint`, `markDocumentSaved`. |
 | Nodes | `addTextNode`, `addShapeNode`, `addArtboardNode`, `insertNodes`, `updateNode`, `deleteSelected`, `duplicate`, `groupSelected`, `ungroup`. |
 | Active layer and selection | `activeLayerId`, `activeLayer`, `select`, `setSelectedNodes`, `toggleSelection`, `clearSelection`, `ensureSelected`, `isSelected`. |
@@ -25,12 +27,15 @@ and future clients should converge here instead of inventing parallel behavior.
 | Vector/path | point movement, point deletion, topology operations, curve merge/separate/join, compound paths, boolean operations. |
 | Transform | move, resize, rotate, selection drag, text path positioning. |
 | Viewport | `zoomIn`, `zoomOut`, `zoomTo`, wheel zoom, focus canvas bounds, pending focus. |
-| Fonts | initialize/request local fonts, preload fonts, set last used font. |
+| Fonts | initialize/request local fonts, preload fonts, set last used font, `getMissingFonts`. |
 | Clipboard | `copySelection`, `pasteClipboardContent`, `pasteText`. |
-| History | undo, redo, commit or cancel a gesture, dirty/saved marks. |
+| History | `undo`, `redo`, `markHistoryStep`, `commitHistoryStep(mark, effect?)`, `cancelGesture`, `revertToMark`, `hasOpenHistoryStep`, `isDirty`, `subscribeDirtyState`. |
 | Inspection | debug dump, selection properties (`getSelectionInspection()` for panel structure, `getSelectionProperty(id)`, `getSelectionColors()`), path corner inspection, overlay state, node geometry, layer rows. |
 | Raster host | Constructor-injected `RasterSurfaceResolver` for finite browser or headless Raster targets. |
 | Raster editing | Raster aspect lock and async resize session commands; `getRasterTargetState`; Crop start, update, commit, cancel, and preview. |
+
+`getSnapshot`/`loadSnapshot` cover the drawing (`main` lane) only; files
+carry comments too. See [Store and history](../internals/store-and-history.md).
 
 Capture a save checkpoint before asynchronous serialization and pass it to
 `markDocumentSaved(checkpoint)` after the file write succeeds. Edits committed

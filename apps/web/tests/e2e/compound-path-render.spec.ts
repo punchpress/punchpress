@@ -292,13 +292,13 @@ test("making a compound path collapses the vector render to one boolean-add svg 
 
         return {
           vectorNode: dump?.document?.serialized
-            ? JSON.parse(dump.document.serialized).nodes.find(
+            ? JSON.parse(dump.document.serialized).records.find(
                 (node) => node.id === "vector-node"
               )
             : null,
           childPaths: dump?.document?.serialized
             ? JSON.parse(dump.document.serialized)
-                .nodes.filter((node) => node.parentId === "vector-node")
+                .records.filter((node) => node.parentId === "vector-node")
                 .map((node) => ({
                   fillRule: node.fillRule || null,
                   id: node.id,

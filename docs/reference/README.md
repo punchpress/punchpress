@@ -12,9 +12,9 @@ scan.
 
 | Contract | Doc |
 | --- | --- |
-| Saved document shape | [Punch format](punch-format.md) |
-| `.punch` package layout and asset records | [Punch package](punch-package.md) |
-| Schema versioning | [Schema versioning](schema-migration.md) |
+| File root, records, lanes, and node fields | [Punch format](punch-format.md) |
+| `.punch` ZIP entries and asset files | [Punch package](punch-package.md) |
+| Record migrations and legacy conversion | [Schema versioning](schema-migration.md) |
 | Public editor methods and grouped responsibilities | [Editor API](editor-api.md) |
 | Node capability methods and extension points | [Node capabilities](node-capabilities.md) |
 | Tool event lifecycle | [Tool events](tool-events.md) |
