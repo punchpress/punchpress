@@ -1,72 +1,52 @@
-import type { ReactNode } from "react";
-import { Canvas } from "../components/canvas/canvas";
-import {
-  Designer,
-  DesignerCanvas,
-  DesignerContent,
-} from "../components/designer/designer";
-import { useComponents } from "./components-context";
-import { PunchPressEditor } from "./punch-press-editor";
+import { type CSSProperties, useMemo } from "react";
+import { MergeCurvesProvider } from "../components/editor/merge-curves-confirmation";
+import { ToastProvider } from "../components/ui/toast";
+import { TooltipProvider } from "../components/ui/tooltip";
+import { STUDIO_COMPONENTS } from "./default-components";
+import { EditorCanvasLayout } from "./editor-canvas-layout";
+import { EditorRoot } from "./editor-root";
 import type { PunchPressProps } from "./types";
 
+// Studio, the standalone app's UI: tools on a rail down the left, the
+// selection's settings and a docked Layers panel on the right, the canvas
+// filling the rest. Not part of the embeddable package.
 export const PunchPress = ({
   children,
-  hideUi = false,
+  components,
   ...editorProps
 }: PunchPressProps) => {
-  return (
-    <PunchPressEditor {...editorProps}>
-      {hideUi ? (
-        <CanvasOnly>{children}</CanvasOnly>
-      ) : (
-        <StudioUi>{children}</StudioUi>
-      )}
-    </PunchPressEditor>
-  );
-};
+  const { canvasSlots, chrome } = useMemo(() => {
+    const { CommandMenu, Inspector, ToolRail, TopBar, ...canvas } = {
+      ...STUDIO_COMPONENTS,
+      ...components,
+    };
 
-// The Studio layout: tools on a rail down the left, the selection's settings
-// and a docked Layers panel on the right, the canvas filling the rest.
-const StudioUi = ({ children }: { children?: ReactNode }) => {
-  const {
-    CommandMenu,
-    InFrontOfTheCanvas,
-    Inspector,
-    ToolRail,
-    TopBar,
-    ZoomControl,
-  } = useComponents();
+    return {
+      canvasSlots: canvas,
+      chrome: { CommandMenu, Inspector, ToolRail, TopBar },
+    };
+  }, [components]);
+  const { CommandMenu, Inspector, ToolRail, TopBar } = chrome;
+  const style = {
+    "--desktop-chrome-height": TopBar ? "40px" : "0px",
+    "--desktop-drag-left-inset": "0px",
+  } as CSSProperties;
 
   return (
-    <Designer
-      style={{
-        "--desktop-chrome-height": TopBar ? "40px" : "0px",
-        "--desktop-drag-left-inset": "0px",
-      }}
-    >
-      <DesignerContent>
-        {TopBar ? <TopBar /> : null}
-        <DesignerCanvas>
-          <Canvas toolbar={ZoomControl ? <ZoomControl /> : null} />
-        </DesignerCanvas>
-        {ToolRail ? <ToolRail /> : null}
-        {Inspector ? <Inspector /> : null}
-        {InFrontOfTheCanvas ? <InFrontOfTheCanvas /> : null}
-        {children}
-        {CommandMenu ? <CommandMenu /> : null}
-      </DesignerContent>
-    </Designer>
-  );
-};
-
-const CanvasOnly = ({ children }: { children?: ReactNode }) => {
-  const { InFrontOfTheCanvas } = useComponents();
-
-  return (
-    <DesignerCanvas>
-      <Canvas />
-      {InFrontOfTheCanvas ? <InFrontOfTheCanvas /> : null}
-      {children}
-    </DesignerCanvas>
+    <EditorRoot {...editorProps} components={canvasSlots}>
+      <TooltipProvider delay={0}>
+        <ToastProvider>
+          <MergeCurvesProvider>
+            <EditorCanvasLayout style={style}>
+              {TopBar ? <TopBar /> : null}
+              {ToolRail ? <ToolRail /> : null}
+              {Inspector ? <Inspector /> : null}
+              {children}
+              {CommandMenu ? <CommandMenu /> : null}
+            </EditorCanvasLayout>
+          </MergeCurvesProvider>
+        </ToastProvider>
+      </TooltipProvider>
+    </EditorRoot>
   );
 };

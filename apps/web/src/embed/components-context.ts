@@ -1,13 +1,13 @@
 import { createContext, useContext } from "react";
-import type { PunchPressComponents } from "./types";
+import type { PunchPressEditorComponents } from "./types";
 
-export const ComponentsContext = createContext<Required<PunchPressComponents>>({
-  CommandMenu: null,
+export const ComponentsContext = createContext<
+  Required<PunchPressEditorComponents>
+>({
+  ContextMenu: null,
   InFrontOfTheCanvas: null,
-  Inspector: null,
-  ToolRail: null,
-  TopBar: null,
-  ZoomControl: null,
+  SelectionToolbar: null,
+  Toolbar: null,
 });
 
 export const useComponents = () => {

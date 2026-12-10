@@ -53,16 +53,13 @@ interface ShowToastOptions {
   type?: keyof typeof TOAST_ICONS;
 }
 
+// Without a ToastProvider (a bare embedded canvas) toasts are dropped.
 export const useShowToast = () => {
   const toastManager = useContext(ToastManagerContext);
 
-  if (!toastManager) {
-    throw new Error("useShowToast must be used within ToastProvider");
-  }
-
   return useCallback(
     ({ message, ...options }: ShowToastOptions) => {
-      return toastManager.add({
+      return toastManager?.add({
         priority: options.priority,
         timeout: options.timeout ?? 4000,
         title: message,

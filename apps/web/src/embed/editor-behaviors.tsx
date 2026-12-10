@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
 import { useEditor } from "../editor-react/use-editor";
-import { useEditorClipboardEvents } from "../editor-react/use-editor-clipboard-events";
 import { useContainer } from "./container-context";
 import type { PunchPressMountHandler } from "./types";
 import { useContainerEvents } from "./use-container-events";
@@ -37,7 +36,6 @@ export const EditorBehaviors = ({
 
   useFocusManager(editor, container, autoFocus);
   useContainerEvents(editor, container);
-  useEditorClipboardEvents(editor);
 
   return null;
 };

@@ -1,7 +1,7 @@
 import {
   type Editor,
   type PunchColorScheme,
-  PunchPress,
+  PunchPressEditor,
 } from "@punchpress/react";
 import "@punchpress/react/punchpress.css";
 import { useState } from "react";
@@ -67,7 +67,7 @@ const HostEditor = ({
     <div className="host-editor" data-host-editor={id}>
       <HostToolbar editor={editor} />
       <div className="host-editor-canvas">
-        <PunchPress colorScheme={colorScheme} hideUi onMount={handleMount} />
+        <PunchPressEditor colorScheme={colorScheme} onMount={handleMount} />
       </div>
     </div>
   );

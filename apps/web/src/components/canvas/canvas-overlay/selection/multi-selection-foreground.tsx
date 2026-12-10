@@ -1,11 +1,10 @@
 import { hasPointerMovedAtLeast } from "@punchpress/engine";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
-import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../../../editor-react/use-editor-viewport-value";
+import { CanvasContextMenu } from "../../canvas-context-menu";
 import {
   getCanvasRotateCursor,
   getCanvasScaleCursor,
@@ -560,25 +559,21 @@ export const CanvasMultiSelectionForeground = ({
   };
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger
-        render={
-          // biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces
-          // biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls
-          <div
-            className={`canvas-moveable canvas-multi-selection moveable-control-box absolute ${cursorClassName}`}
-            onDoubleClick={handleDoubleClick}
-            onPointerDown={startSelectionDrag}
-            style={{
-              height: `${overlayRect.height}px`,
-              left: `${overlayRect.left}px`,
-              top: `${overlayRect.top}px`,
-              transform: overlayRect.transform,
-              transformOrigin: "center center",
-              width: `${overlayRect.width}px`,
-            }}
-          />
-        }
+    <CanvasContextMenu nodeId={contextMenuNodeId}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces */}
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls */}
+      <div
+        className={`canvas-moveable canvas-multi-selection moveable-control-box absolute ${cursorClassName}`}
+        onDoubleClick={handleDoubleClick}
+        onPointerDown={startSelectionDrag}
+        style={{
+          height: `${overlayRect.height}px`,
+          left: `${overlayRect.left}px`,
+          top: `${overlayRect.top}px`,
+          transform: overlayRect.transform,
+          transformOrigin: "center center",
+          width: `${overlayRect.width}px`,
+        }}
       >
         <div
           className="moveable-line absolute top-0 left-0 w-full"
@@ -638,10 +633,7 @@ export const CanvasMultiSelectionForeground = ({
             </div>
           );
         })}
-      </ContextMenuTrigger>
-      {contextMenuNodeId ? (
-        <NodeContextMenuItems nodeId={contextMenuNodeId} />
-      ) : null}
-    </ContextMenu>
+      </div>
+    </CanvasContextMenu>
   );
 };

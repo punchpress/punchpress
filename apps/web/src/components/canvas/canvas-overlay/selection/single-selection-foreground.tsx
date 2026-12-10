@@ -1,13 +1,12 @@
 import { hasPointerMovedAtLeast } from "@punchpress/engine";
 import { useMemo, useRef, useState } from "react";
-import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
-import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../../editor-react/use-editor-preview-value";
 import { useEditorSelectionDragPreviewValue } from "../../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../../../editor-react/use-editor-viewport-value";
+import { CanvasContextMenu } from "../../canvas-context-menu";
 import {
   getCanvasRotateCursor,
   getCanvasScaleCursor,
@@ -718,34 +717,30 @@ export const CanvasSingleSelectionForeground = ({
   };
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger
-        render={
-          // biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces
-          // biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls
-          <div
-            className={`canvas-moveable canvas-single-selection moveable-control-box absolute ${cursorClassName}`}
-            onDoubleClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              openCanvasNodeEditingMode(editor, nodeId, {
-                clientPoint: {
-                  x: event.clientX,
-                  y: event.clientY,
-                },
-              });
-            }}
-            onPointerDown={startSelectionDrag}
-            style={{
-              height: `${overlayRect.height}px`,
-              left: `${overlayRect.left}px`,
-              top: `${overlayRect.top}px`,
-              transform: overlayRect.transform,
-              transformOrigin: "center center",
-              width: `${overlayRect.width}px`,
-            }}
-          />
-        }
+    <CanvasContextMenu nodeId={nodeId}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces */}
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls */}
+      <div
+        className={`canvas-moveable canvas-single-selection moveable-control-box absolute ${cursorClassName}`}
+        onDoubleClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openCanvasNodeEditingMode(editor, nodeId, {
+            clientPoint: {
+              x: event.clientX,
+              y: event.clientY,
+            },
+          });
+        }}
+        onPointerDown={startSelectionDrag}
+        style={{
+          height: `${overlayRect.height}px`,
+          left: `${overlayRect.left}px`,
+          top: `${overlayRect.top}px`,
+          transform: overlayRect.transform,
+          transformOrigin: "center center",
+          width: `${overlayRect.width}px`,
+        }}
       >
         <CanvasSelectionGhost ghost={selectionGhost} />
 
@@ -819,8 +814,7 @@ export const CanvasSingleSelectionForeground = ({
             </div>
           );
         })}
-      </ContextMenuTrigger>
-      <NodeContextMenuItems nodeId={nodeId} />
-    </ContextMenu>
+      </div>
+    </CanvasContextMenu>
   );
 };
