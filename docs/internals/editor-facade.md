@@ -19,6 +19,20 @@ commands and inspection surfaces while delegating behavior to focused modules.
 - expose derived state needed by React, tests, automation, and desktop menus
 - keep operation names product-shaped and caller-neutral
 
+## Lifecycle and Focus
+
+- `mount({ container })` attaches the editor to its UI container and starts
+  font and raster subscriptions; `dispose()` detaches it. Neither adds `window`
+  or `document` listeners: the React layer binds keyboard events and forwards
+  them to `handleKeyDown`, the pen modifier handlers, `handleSpaceDown`/`Up`,
+  and `handleBlur`.
+- `isFocused` is session state in the store (not document, not history).
+  `focus({ focusContainer })` sets it and moves DOM focus into the container
+  unless focus is already inside; `blur()` clears it and releases held keys
+  (space-pan, pen modifiers). `getIsFocused()` reads it.
+- Keydown handlers return early unless the editor is focused, so two editors on
+  one page never both react to a key.
+
 ## Boundary
 
 The facade may know about host refs because browser clients need them for

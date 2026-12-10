@@ -117,6 +117,12 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
+    setFocused: (isFocused) => {
+      set(() => ({
+        isFocused,
+      }));
+    },
+
     setSpacePressed: (spacePressed) => {
       set(() => ({
         spacePressed,

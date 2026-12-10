@@ -95,6 +95,7 @@ export const createEditorStore = ({
       fontRevision: 0,
       focusedGroupId: null,
       hoveredNodeId: null,
+      isFocused: false,
       isHoveringSuppressed: false,
       isTextPathPositioning: false,
       isSelectionDragging: false,

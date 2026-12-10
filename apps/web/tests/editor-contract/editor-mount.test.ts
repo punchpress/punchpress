@@ -19,17 +19,23 @@ afterEach(() => {
   globalWithWindow.window = originalWindow;
 });
 
+const createMountableEditor = () => {
+  const editor = new Editor();
+
+  editor.preloadFonts = () => undefined;
+  editor.initializeLocalFonts = () => Promise.resolve();
+  return editor;
+};
+
 describe("Editor.mount", () => {
-  test("does not subscribe to the desktop editor command bridge", () => {
+  test("adds no window listeners and skips the desktop editor command bridge", () => {
     const addEventListener = mock(() => undefined);
     const removeEventListener = mock(() => undefined);
     const onCommand = mock(() => {
       return () => undefined;
     });
-    const editor = new Editor();
+    const editor = createMountableEditor();
 
-    editor.preloadFonts = () => undefined;
-    editor.initializeLocalFonts = () => Promise.resolve();
     globalWithWindow.window = {
       addEventListener,
       electron: {
@@ -44,7 +50,18 @@ describe("Editor.mount", () => {
     editor.dispose();
 
     expect(onCommand).not.toHaveBeenCalled();
-    expect(addEventListener).toHaveBeenCalled();
-    expect(removeEventListener).toHaveBeenCalled();
+    expect(addEventListener).not.toHaveBeenCalled();
+    expect(removeEventListener).not.toHaveBeenCalled();
+  });
+
+  test("keeps the mounted container until dispose", () => {
+    const editor = createMountableEditor();
+    const container = { focus: () => undefined };
+
+    editor.mount({ container });
+    expect(editor.getContainer()).toBe(container);
+
+    editor.dispose();
+    expect(editor.getContainer()).toBeNull();
   });
 });

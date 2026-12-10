@@ -188,8 +188,8 @@ import {
   handlePenPointTypeToggleModifierUp as handleEditorPenPointTypeToggleModifierUp,
   handleSpaceDown as handleEditorSpaceDown,
   handleSpaceUp as handleEditorSpaceUp,
-  handleWindowBlur as handleEditorWindowBlur,
-  handleWindowKeyDown as handleEditorWindowKeyDown,
+  handleBlur as handleEditorBlur,
+  handleKeyDown as handleEditorKeyDown,
 } from "./input/keyboard-shortcuts";
 import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "./inspection/path/path-edit-inspector";
 import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "./inspection/selection-boolean-operations";
@@ -230,6 +230,7 @@ import {
   setPathEditingPreview as setEditorPathEditingPreview,
   subscribePathEditingPreview as subscribeEditorPathEditingPreview,
 } from "./interaction/path-editing-preview";
+import { blurEditor, focusEditor } from "./lifecycle/editor-focus";
 import { disposeEditor, mountEditor } from "./lifecycle/editor-lifecycle";
 import {
   DEFAULT_EDITABLE_FONT_FAMILY,
@@ -402,6 +403,7 @@ import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport
 export interface Editor {
   accent: any;
   availableFonts: any;
+  container: HTMLElement | null;
   bundledFonts: LocalFontOption[];
   defaultFont: any;
   editingHistoryMark: any;
@@ -462,6 +464,7 @@ export class Editor {
   } = {}) {
     this.accent = accent;
     this.availableFonts = [];
+    this.container = null;
     this.bundledFonts = [];
     this.defaultFont = createLocalFontDescriptor(DEFAULT_LOCAL_FONT);
     this.getInitialLocalFontCatalog = null;
@@ -562,7 +565,7 @@ export class Editor {
         }
       },
     });
-    this.handleWindowKeyDown = this.handleWindowKeyDown.bind(this);
+    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handlePenDirectSelectionModifierDown =
       this.handlePenDirectSelectionModifierDown.bind(this);
     this.handlePenDirectSelectionModifierUp =
@@ -573,7 +576,7 @@ export class Editor {
       this.handlePenPointTypeToggleModifierUp.bind(this);
     this.handleSpaceDown = this.handleSpaceDown.bind(this);
     this.handleSpaceUp = this.handleSpaceUp.bind(this);
-    this.handleWindowBlur = this.handleWindowBlur.bind(this);
+    this.handleBlur = this.handleBlur.bind(this);
     this.onViewportChange = null;
     this.selectionBoundsCache = null;
     this.selectionPropertiesSnapshotCache = null;
@@ -581,8 +584,24 @@ export class Editor {
     this.pathEditingPreviewState = null;
   }
 
-  mount() {
-    mountEditor(this);
+  mount(options?: { container?: HTMLElement | null }) {
+    mountEditor(this, options);
+  }
+
+  getContainer(): HTMLElement | null {
+    return this.container;
+  }
+
+  focus(options?: { focusContainer?: boolean }) {
+    focusEditor(this, options);
+  }
+
+  blur() {
+    blurEditor(this);
+  }
+
+  getIsFocused(): boolean {
+    return this.getState().isFocused;
   }
 
   dispose() {
@@ -1761,8 +1780,8 @@ export class Editor {
     return handleEditorCanvasShortcutKeyDown(this, event, key);
   }
 
-  handleWindowKeyDown(event) {
-    handleEditorWindowKeyDown(this, event);
+  handleKeyDown(event) {
+    handleEditorKeyDown(this, event);
   }
 
   handlePenDirectSelectionModifierDown(event) {
@@ -1781,8 +1800,8 @@ export class Editor {
     handleEditorPenPointTypeToggleModifierUp(this, event);
   }
 
-  handleWindowBlur() {
-    handleEditorWindowBlur(this);
+  handleBlur() {
+    handleEditorBlur(this);
   }
 
   get penPointTypeToggleModifierPressed() {
