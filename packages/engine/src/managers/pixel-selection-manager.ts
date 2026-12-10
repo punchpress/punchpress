@@ -4,6 +4,11 @@ import {
 } from "../pixel-selection/contour";
 import { featherMask } from "../pixel-selection/feather";
 import {
+  type ContractOptions,
+  type ModifyCommand,
+  modifyMask,
+} from "../pixel-selection/modify";
+import {
   combineMasks,
   createFullMask,
   invertMask,
@@ -248,6 +253,39 @@ export class PixelSelectionManager {
       historyName: "move selection",
       planeId,
     });
+  }
+
+  feather(radius: number) {
+    return this.modify("feather", radius);
+  }
+
+  expand(radius: number) {
+    return this.modify("expand", radius);
+  }
+
+  contract(radius: number, options?: ContractOptions) {
+    return this.modify("contract", radius, options);
+  }
+
+  smooth(radius: number) {
+    return this.modify("smooth", radius);
+  }
+
+  border(width: number) {
+    return this.modify("border", width);
+  }
+
+  /** Select > Modify: one undo step named after the command. */
+  modify(command: ModifyCommand, amount: number, options?: ContractOptions) {
+    const mask = this.getMask();
+    const planeId = this.state.current?.planeId;
+
+    return mask && planeId
+      ? this.set(modifyMask(mask, command, amount, options), {
+          historyName: command,
+          planeId,
+        })
+      : false;
   }
 
   /** Clears selection state without history: document load, new, reset. */
