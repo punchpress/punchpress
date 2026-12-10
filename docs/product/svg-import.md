@@ -36,6 +36,8 @@ PNG or JPEG layers.
 - Each line of SVG text becomes a live text node with the SVG's font family,
   weight, style, size, color, and letter spacing. Multi-line text becomes a
   group of single-line text nodes.
+- Text set on a curve keeps its curve: text on a circle becomes circle text,
+  and text on any other arc becomes arched text.
 - Base64 PNG and JPEG images become image layers. Identical images share one
   asset.
 - Solid fills and strokes, and linear gradients, stay editable appearance
@@ -49,7 +51,7 @@ exactly, one toast counts it by kind: unsupported features (clip paths, masks,
 filters, markers, blend modes, unknown elements, CSS stylesheets), unsupported
 paints (radial gradients and patterns fall back to a solid color or none),
 unsupported or linked images, approximated details (text position without
-font metrics, shifted text baselines, skewed text or images, mixed styles in
+font metrics, text on a curve, shifted text baselines, skewed text or images, mixed styles in
 one line), empty shapes, and fonts the editor does not have. Missing fonts are flagged, never swapped.
 
 ## Fidelity
