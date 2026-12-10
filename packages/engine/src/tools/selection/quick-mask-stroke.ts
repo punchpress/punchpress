@@ -59,19 +59,23 @@ export const beginQuickMaskStroke = (
     }
   };
   let active = true;
+  // Pressing Q mid-stroke leaves Quick Mask; the stroke then ends unapplied.
+  const live = () => active && selection.quickMask.isPainting(stroke);
 
   selection.quickMask.setStroke(stroke);
   paint(generator.append([start]));
 
   return {
     cancel: () => {
-      if (active) {
-        active = false;
+      if (live()) {
         selection.quickMask.setStroke(null);
       }
+      active = false;
     },
+    cancelOnEscape: true,
     complete: (input: { point: RasterPoint }) => {
-      if (!active) {
+      if (!live()) {
+        active = false;
         return;
       }
 
@@ -90,17 +94,17 @@ export const beginQuickMaskStroke = (
     },
     preservePointerSamples: true,
     settle: () => {
-      if (active) {
+      if (live()) {
         paint(generator.catchUp());
       }
     },
     update: (input: { point: RasterPoint }) => {
-      if (active) {
+      if (live()) {
         paint(generator.append([toPlane(input.point)]));
       }
     },
     updateBatch: (inputs: readonly { point: RasterPoint }[]) => {
-      if (active) {
+      if (live()) {
         paint(generator.append(inputs.map((input) => toPlane(input.point))));
       }
     },

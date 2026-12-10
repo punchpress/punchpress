@@ -16,11 +16,11 @@ export type PixelTarget = {
 /**
  * The visible selection plus the active layer when it is a visible,
  * unlocked Raster on the selection's plane. Null means the command is a
- * no-op.
+ * no-op, as it is in Quick Mask, where the selection is being edited.
  */
 export const resolvePixelTarget = (editor): PixelTarget | null => {
   const selection = editor.pixelSelection;
-  const mask = selection.getMask();
+  const mask = selection.isQuickMask ? null : selection.getMask();
   const plane = selection.getPlane();
   const target = getRasterTargetState(editor, { tool: "eraser" });
 

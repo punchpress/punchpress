@@ -51,7 +51,11 @@ export class PixelSelectionTransform {
     const mask = this.editor.pixelSelection.getMask();
     const planeId = this.editor.pixelSelection.current?.planeId;
 
-    if (!(mask && planeId) || this.current) {
+    if (
+      !(mask && planeId) ||
+      this.current ||
+      this.editor.pixelSelection.isQuickMask
+    ) {
       return false;
     }
 

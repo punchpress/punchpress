@@ -77,6 +77,11 @@ export class PixelSelectionQuickMask {
     return dirty;
   }
 
+  /** False once Quick Mask exits or another stroke replaces `stroke`. */
+  isPainting(stroke: QuickMaskStroke) {
+    return this.stroke === stroke && this.editor.pixelSelection.isQuickMask;
+  }
+
   reset() {
     this.stroke = null;
   }

@@ -36,7 +36,8 @@ const dialog = (
 
 const COMMANDS: Record<PixelSelectionCommandId, Command> = {
   crop: {
-    canRun: (editor) => editor.pixelSelection.isActive,
+    canRun: (editor) =>
+      editor.pixelSelection.isActive && !editor.pixelSelection.isQuickMask,
     run: (editor) => editor.pixelSelection.crop(),
   },
   fill: dialog("fill", (editor) => Boolean(resolvePixelTarget(editor))),

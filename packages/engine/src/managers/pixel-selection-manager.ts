@@ -125,6 +125,7 @@ export class PixelSelectionManager {
   toggleQuickMask() {
     const quickMask = !this.state.quickMask;
 
+    this.editor.cancelRasterStroke();
     this.transform.commit();
     return this.commit(
       { ...this.state, quickMask },
@@ -446,7 +447,9 @@ export class PixelSelectionManager {
 
   /** Where the contextual task bar anchors; null while a gesture runs. */
   getTaskBarRect() {
-    return this.preview || this.editor.rasterStrokeRuntime.hasActiveSession()
+    return this.preview ||
+      this.state.quickMask ||
+      this.editor.rasterStrokeRuntime.hasActiveSession()
       ? null
       : getSelectionScreenRect(this.editor);
   }

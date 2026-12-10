@@ -128,7 +128,10 @@ export const requestEdit = async (
   const editSelection = editor.pixelSelectionHost?.editSelection;
   const current = editor.pixelSelection.current;
 
-  if (!(editSelection && current && editor.pixelSelection.getMask())) {
+  if (
+    !(editSelection && current && editor.pixelSelection.getMask()) ||
+    editor.pixelSelection.isQuickMask
+  ) {
     return "unavailable";
   }
 

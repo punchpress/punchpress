@@ -14,7 +14,7 @@ export const cropToSelection = (editor) => {
   const mask = editor.pixelSelection.getMask();
   const node = plane ? editor.getNode(plane.id) : null;
 
-  if (!(plane && mask && node)) {
+  if (!(plane && mask && node) || editor.pixelSelection.isQuickMask) {
     return false;
   }
 

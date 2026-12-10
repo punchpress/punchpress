@@ -40,7 +40,8 @@ export const handleEditingShortcutKeyDown = (editor, event, key) => {
       return true;
     }
 
-    if (editor.selectedNodeIds.length === 0) {
+    // Quick Mask edits the selection, so no layer is copied out of it.
+    if (editor.selectedNodeIds.length === 0 || editor.pixelSelection.isQuickMask) {
       return true;
     }
 
