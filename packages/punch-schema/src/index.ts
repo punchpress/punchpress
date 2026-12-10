@@ -104,6 +104,8 @@ export {
 } from "./file-format";
 export { convertLegacyNodes, toAssetRecordId } from "./legacy-document";
 export { getOrderedNodes } from "./node-order";
+export type { AgentPresenceRecord } from "./records/agent-presence-record";
+export { AgentPresenceRecordType } from "./records/agent-presence-record";
 export type { AssetRecord } from "./records/asset-record";
 export { AssetRecordType } from "./records/asset-record";
 export type {

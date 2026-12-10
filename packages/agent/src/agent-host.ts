@@ -1,0 +1,26 @@
+import type { Editor } from "@punchpress/engine";
+import type { FetchImage } from "./edit/load-image";
+import type { AgentFont } from "./edit/resolve-font";
+
+export interface FrameImageRequest {
+  frameId: string;
+  // Frame-local box; whole frame when omitted.
+  region?: { x: number; y: number; width: number; height: number };
+  // Output pixels per document pixel.
+  scale: number;
+}
+
+// How a host plugs into the agent tools (tldraw `TLAssetStore`-style hook):
+// Electron implements it over the live renderer editor, Factory over its
+// headless editor and pp-render. Optional members have built-in defaults.
+export interface AgentHost {
+  // The document a call targets. Omitted id = what the person has open.
+  getEditor(documentId?: string): Editor;
+  renderFrame(editor: Editor, request: FrameImageRequest): Promise<{ png: Uint8Array; width: number; height: number }>;
+  exportFrame(
+    editor: Editor,
+    request: { frameId: string; format: "png" | "svg"; scale: number; to?: string }
+  ): Promise<{ location: string }>;
+  listFonts?(editor: Editor): readonly AgentFont[];
+  fetchImage?: FetchImage;
+}
