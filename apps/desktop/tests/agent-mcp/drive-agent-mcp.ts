@@ -31,7 +31,7 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
 };
 
 const { tools } = await client.listTools();
-assert(tools.length === 10, `lists 10 tools (${tools.map((tool) => tool.name).join(", ")})`);
+assert(tools.length === 13, `lists 13 tools (${tools.map((tool) => tool.name).join(", ")})`);
 assert(client.getInstructions()?.includes("read_document"), "server instructions name the orient call");
 
 const before = JSON.parse((await call("read_document")).text);
@@ -81,6 +81,17 @@ if (outDir) {
   await mkdir(outDir, { recursive: true });
   await writeFile(path.join(outDir, "agent-screenshot.png"), Buffer.from(shot.image.data, "base64"));
 }
+
+const written = JSON.parse(
+  (await call("write_comment", { target: { nodeId: "agent-title" }, text: "Is the arch too strong?" })).text
+);
+assert(written.number > 0, `write_comment pinned thread ${written.number} on the title`);
+const fixedThread = JSON.parse(
+  (await call("answer_comment", { number: written.number, reply: "Softened it.", status: "fixed" })).text
+).thread;
+assert(fixedThread.status === "fixed" && fixedThread.comments.length === 2, "answer_comment replies and marks it fixed");
+const openThreads = JSON.parse((await call("read_comments", { status: "fixed" })).text);
+assert(openThreads.some((thread) => thread.number === written.number), "read_comments lists the fixed thread");
 
 await call("start_working", { nodeIds: ["agent-front"] });
 const working = JSON.parse((await call("read_document")).text);
