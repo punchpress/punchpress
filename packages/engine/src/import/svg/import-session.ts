@@ -38,6 +38,7 @@ export const createImportSession = (
   options: SvgImportOptions,
   limits: SvgImportLimits
 ) => {
+  const previousScope = getActivePaperScope();
   const scope = new (paper as any).PaperScope();
   const project = new scope.Project(new scope.Size(1, 1));
   // Without a view, item changes never request an animation frame; paper's
@@ -84,6 +85,7 @@ export const createImportSession = (
     dispose: () => {
       project.remove();
       scope.remove();
+      previousScope.activate();
     },
     elementsById: indexElementsById(root),
     fonts,
@@ -109,6 +111,16 @@ export const createImportSession = (
 };
 
 export type ImportSession = ReturnType<typeof createImportSession>;
+
+// Paper has no getter for its active scope, and creating a scope activates
+// it. A throwaway tool records which scope was active so dispose can hand it
+// back instead of leaving a removed scope global.
+const getActivePaperScope = () => {
+  const probe = new (paper as any).Tool();
+  const active = probe._scope;
+  probe.remove();
+  return active;
+};
 
 const indexElementsById = (root: Element) => {
   const elements = new Map<string, Element>();
