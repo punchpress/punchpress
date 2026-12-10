@@ -3,9 +3,11 @@ import { parseLength } from "./svg-values";
 // The computed SVG style an importer reads. Inherited properties flow from
 // the parent; the rest reset per element.
 export interface SvgStyle {
+  alignmentBaseline: string;
   clipPath: string | null;
   color: string;
   display: string;
+  dominantBaseline: string;
   fill: string;
   fillOpacity: number;
   fillRule: string;
@@ -30,9 +32,11 @@ export interface SvgStyle {
 }
 
 export const ROOT_STYLE: SvgStyle = {
+  alignmentBaseline: "auto",
   clipPath: null,
   color: "#000000",
   display: "inline",
+  dominantBaseline: "auto",
   fill: "#000000",
   fillOpacity: 1,
   fillRule: "nonzero",
@@ -57,6 +61,7 @@ export const ROOT_STYLE: SvgStyle = {
 };
 
 const RESET_PROPERTIES = {
+  alignmentBaseline: "auto",
   clipPath: null,
   display: "inline",
   filter: null,
@@ -81,6 +86,11 @@ const keyword =
   (key: keyof SvgStyle): Resolver =>
   (value) => ({ [key]: value });
 
+// CSS keywords match case-insensitively.
+const lowercase =
+  (key: keyof SvgStyle): Resolver =>
+  (value) => ({ [key]: value.toLowerCase() });
+
 const unit =
   (key: keyof SvgStyle): Resolver =>
   (value) => {
@@ -104,16 +114,18 @@ const PROPERTIES: [string, Resolver][] = [
       return size && size > 0 ? { fontSize: size } : {};
     },
   ],
+  ["alignment-baseline", lowercase("alignmentBaseline")],
   ["clip-path", reference("clipPath")],
   ["color", keyword("color")],
-  ["display", keyword("display")],
+  ["display", lowercase("display")],
+  ["dominant-baseline", lowercase("dominantBaseline")],
   ["fill", keyword("fill")],
   ["fill-opacity", unit("fillOpacity")],
   ["fill-rule", keyword("fillRule")],
   ["filter", reference("filter")],
   ["font-family", keyword("fontFamily")],
-  ["font-style", keyword("fontStyle")],
-  ["font-weight", keyword("fontWeight")],
+  ["font-style", lowercase("fontStyle")],
+  ["font-weight", lowercase("fontWeight")],
   [
     "letter-spacing",
     (value, style) => ({
@@ -144,8 +156,8 @@ const PROPERTIES: [string, Resolver][] = [
       return width === null ? {} : { strokeWidth: Math.max(0, width) };
     },
   ],
-  ["text-anchor", keyword("textAnchor")],
-  ["visibility", keyword("visibility")],
+  ["text-anchor", lowercase("textAnchor")],
+  ["visibility", lowercase("visibility")],
   ["xml:space", keyword("xmlSpace")],
 ];
 
