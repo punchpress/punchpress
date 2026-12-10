@@ -1,5 +1,6 @@
 import { shouldIgnoreGlobalShortcutTarget } from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
+import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import type { PunchOpenedDocumentFile } from "@/platform/web-document-files";
 import type { DocumentCommand } from "./document-command-utils";
@@ -68,32 +69,23 @@ export const useDocumentCommandTriggers = ({
     }
   );
 
-  useEffect(() => {
-    if (window.electron?.documentCommands) {
+  useFocusedEditorKeyDown((event) => {
+    if (
+      electronDocumentCommands ||
+      shouldIgnoreGlobalShortcutTarget(event.target)
+    ) {
       return;
     }
 
-    const handleWindowKeyDown = (event: KeyboardEvent) => {
-      if (shouldIgnoreGlobalShortcutTarget(event.target)) {
-        return;
-      }
+    const command = getDocumentCommandFromKeyEvent(event);
 
-      const command = getDocumentCommandFromKeyEvent(event);
+    if (!command) {
+      return;
+    }
 
-      if (!command) {
-        return;
-      }
-
-      event.preventDefault();
-      handleDocumentCommand(command);
-    };
-
-    window.addEventListener("keydown", handleWindowKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleWindowKeyDown);
-    };
-  }, []);
+    event.preventDefault();
+    handleDocumentCommand(command);
+  });
 
   useEffect(() => {
     electronDocumentCommands?.markReady?.();

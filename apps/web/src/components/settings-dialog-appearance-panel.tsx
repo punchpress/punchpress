@@ -1,6 +1,9 @@
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type ThemePreference, useTheme } from "@/theme/theme-provider";
+import {
+  type ThemePreference,
+  useThemePreference,
+} from "@/theme/theme-provider";
 
 const THEME_OPTIONS: {
   value: ThemePreference;
@@ -29,7 +32,13 @@ const THEME_OPTIONS: {
 ];
 
 export const SettingsDialogAppearancePanel = () => {
-  const { theme, setTheme } = useTheme();
+  const themePreference = useThemePreference();
+
+  if (!themePreference) {
+    return null;
+  }
+
+  const { theme, setTheme } = themePreference;
 
   return (
     <>

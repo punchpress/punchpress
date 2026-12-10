@@ -13,12 +13,14 @@ React is a client of the editor.
 ## Owners
 
 - `create-configured-editor.ts` creates app-configured editor instances.
-- `EditorContext` and `EditorProvider` expose the active editor.
+- `EditorContext` exposes the editor; `<PunchPressEditor>`
+  (`apps/web/src/embed/`) provides it along with the container, portal host,
+  slots, and toasts. See [Embedding](../reference/embedding.md).
 - `useEditor()` reads the current editor object.
 - `useEditorValue()` subscribes to selected editor state.
 - `useEditorViewportValue()` subscribes to the live camera.
-- `useEditorClipboardEvents()` connects browser clipboard events to editor
-  clipboard commands.
+- `useEditorClipboardEvents()` connects owner-document clipboard events to
+  the focused editor's clipboard commands.
 
 ## Rules
 

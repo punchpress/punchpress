@@ -26,8 +26,8 @@ export const CANVAS_FILE_DROP_IMPORTERS = [
   },
   {
     canImport: isSupportedImageFile,
-    importFile: async ({ file, targetCenter }) => {
-      return [await importImageFile({ file, targetCenter })];
+    importFile: async ({ assets, file, targetCenter }) => {
+      return [await importImageFile({ assets, file, targetCenter })];
     },
     label: "image",
   },

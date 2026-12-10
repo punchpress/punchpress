@@ -4,12 +4,13 @@ export const Designer = ({ children, className, ...props }) => {
   return (
     <div
       className={cn(
-        "@container/pp-studio relative h-full w-full overflow-hidden bg-[var(--designer-bg)] text-foreground",
+        "relative h-full w-full overflow-hidden bg-[var(--designer-bg)] text-foreground",
         "[--designer-bg:var(--background)]",
         "[--designer-border:var(--border)]",
         "[--designer-border-strong:var(--input)]",
         className
       )}
+      data-designer-root=""
       {...props}
     >
       {children}

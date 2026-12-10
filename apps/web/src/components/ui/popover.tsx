@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover as BasePopoverPrimitive } from "@base-ui/react/popover";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const Popover = BasePopoverPrimitive.Root;
@@ -19,7 +20,7 @@ function PopoverContent({
   ...props
 }) {
   return (
-    <BasePopoverPrimitive.Portal>
+    <BasePopoverPrimitive.Portal container={usePortalContainer()}>
       <BasePopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

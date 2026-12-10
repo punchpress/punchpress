@@ -4,6 +4,7 @@ import {
   MAX_RASTER_CROP_DIMENSION,
   round,
 } from "@punchpress/engine";
+import type { PunchAssetStore } from "@/embed/types";
 
 const DEFAULT_IMAGE_SIZE = 360;
 const SUPPORTED_IMAGE_MIME_TYPES = ["image/png", "image/jpeg"];
@@ -137,9 +138,11 @@ export const createImageNodeFromDataUrl = async ({
 };
 
 export const importImageFile = async ({
+  assets,
   file,
   targetCenter,
 }: {
+  assets?: PunchAssetStore | null;
   file: File;
   targetCenter: { x: number; y: number };
 }) => {
@@ -149,14 +152,18 @@ export const importImageFile = async ({
     throw new Error("Unsupported image file type.");
   }
 
-  const src = normalizeImageDataUrlMimeType({
-    mimeType,
-    src: await readFileAsDataUrl(file),
-  });
+  const name = file.name || "Image";
+  const src = assets
+    ? (await assets.upload({ id: crypto.randomUUID(), mimeType, name }, file))
+        .src
+    : normalizeImageDataUrlMimeType({
+        mimeType,
+        src: await readFileAsDataUrl(file),
+      });
 
   return createImageNodeFromDataUrl({
     mimeType,
-    name: file.name || "Image",
+    name,
     src,
     targetCenter,
   });

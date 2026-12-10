@@ -1,9 +1,6 @@
 import { DEFAULT_DOCUMENT_BASE_NAME } from "@punchpress/punch-schema";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createConfiguredEditor } from "@/editor-react/create-configured-editor";
-import { EditorContext } from "@/editor-react/editor-context";
-import { useEditorClipboardEvents } from "@/editor-react/use-editor-clipboard-events";
-import { exposesEditorAutomationHandle } from "@/platform/editor-automation-handle";
 import { getDocumentBaseName } from "@/platform/web-document-files";
 import {
   createImageDocumentEditor,
@@ -65,7 +62,6 @@ export const WorkspaceProvider = ({ children }) => {
   const [tabs, setTabs] = useState(() => [createScratchpadTab()]);
   const tabsRef = useRef(tabs);
   const [activeTabId, setActiveTabId] = useState(SCRATCHPAD_TAB_ID);
-  const mountedEditorRef = useRef(null);
   const scratchpadAutosaveRef = useRef(null);
   const tabSwitchRequestRef = useRef(0);
   const fileOpenQueueRef = useRef(null);
@@ -91,8 +87,6 @@ export const WorkspaceProvider = ({ children }) => {
 
   const dirtyTabIds = useDirtyTabIds(tabs);
 
-  useEditorClipboardEvents(activeEditor);
-
   useEffect(() => {
     let canceled = false;
 
@@ -114,36 +108,6 @@ export const WorkspaceProvider = ({ children }) => {
       canceled = true;
     };
   }, [scratchpadEditor, updateTabs]);
-
-  useEffect(() => {
-    const previousEditor = mountedEditorRef.current;
-
-    if (previousEditor && previousEditor !== activeEditor) {
-      previousEditor.dispose();
-    }
-
-    activeEditor.mount();
-    mountedEditorRef.current = activeEditor;
-
-    if (exposesEditorAutomationHandle && typeof window !== "undefined") {
-      window.__PUNCHPRESS_EDITOR__ = activeEditor;
-    }
-
-    return () => {
-      if (mountedEditorRef.current === activeEditor) {
-        activeEditor.dispose();
-        mountedEditorRef.current = null;
-      }
-
-      if (
-        exposesEditorAutomationHandle &&
-        typeof window !== "undefined" &&
-        window.__PUNCHPRESS_EDITOR__ === activeEditor
-      ) {
-        window.__PUNCHPRESS_EDITOR__ = undefined;
-      }
-    };
-  }, [activeEditor]);
 
   useEffect(() => {
     const autosave = createScratchpadAutosave(
@@ -376,9 +340,7 @@ export const WorkspaceProvider = ({ children }) => {
 
   return (
     <WorkspaceContext.Provider value={value}>
-      <EditorContext.Provider value={activeEditor}>
-        {children}
-      </EditorContext.Provider>
+      {children}
     </WorkspaceContext.Provider>
   );
 };

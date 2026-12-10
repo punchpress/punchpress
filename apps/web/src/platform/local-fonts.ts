@@ -145,7 +145,7 @@ const toArrayBuffer = (value: ArrayBuffer | Uint8Array) => {
   );
 };
 
-const readBundledFontBytes = async (font: LocalFontDescriptor) => {
+export const readBundledFontBytes = async (font: LocalFontDescriptor) => {
   if (getLocalFontId(font) !== getLocalFontId(DEFAULT_LOCAL_FONT)) {
     return null;
   }

@@ -16,6 +16,7 @@ scan.
 | `.punch` package layout and asset records | [Punch package](punch-package.md) |
 | Schema versioning | [Schema versioning](schema-migration.md) |
 | Public editor methods and grouped responsibilities | [Editor API](editor-api.md) |
+| Embedding props, slots, focus, CSS scoping, theme tokens | [Embedding](embedding.md) |
 | Node capability methods and extension points | [Node capabilities](node-capabilities.md) |
 | Tool event lifecycle | [Tool events](tool-events.md) |
 | Finite Raster Strokes, Dabs, surfaces, presets, and fixtures | [Raster engine contracts](raster-engine-contracts.md) |

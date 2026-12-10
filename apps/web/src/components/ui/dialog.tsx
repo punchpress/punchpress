@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const DialogPrimitive = BaseDialogPrimitive;
@@ -70,7 +71,9 @@ const Dialog = ({
   );
 };
 
-const DialogPortal = BaseDialogPrimitive.Portal;
+const DialogPortal = (props) => (
+  <BaseDialogPrimitive.Portal container={usePortalContainer()} {...props} />
+);
 
 function DialogTrigger(props) {
   return <BaseDialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;

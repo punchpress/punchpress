@@ -8,7 +8,8 @@ import {
   PUNCH_SVG_MIME_TYPE,
 } from "@punchpress/punch-schema";
 import { useCallback } from "react";
-import { showToast } from "@/components/ui/toast";
+import { useShowToast } from "@/components/ui/toast";
+import { useAssetStore } from "@/embed/asset-store-context";
 import {
   type SvgEmbeddedImportResult,
   tryParseEmbeddedDocument,
@@ -33,7 +34,8 @@ const insertRecipeAsGroup = (
   editor,
   embedded: Extract<SvgEmbeddedImportResult, { kind: "document" }>,
   fileName: string,
-  targetCenter: { x: number; y: number }
+  targetCenter: { x: number; y: number },
+  showToast: ReturnType<typeof useShowToast>
 ) => {
   const { nodes, skippedImageCount } = recipeToComponentNodes(
     embedded.document,
@@ -57,6 +59,8 @@ const insertRecipeAsGroup = (
 };
 
 export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
+  const showToast = useShowToast();
+  const assets = useAssetStore();
   const handleCanvasDragOver = useCallback((event) => {
     if (!hasDraggedFiles(event.dataTransfer)) {
       return;
@@ -102,7 +106,13 @@ export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
           const embedded = tryParseEmbeddedDocument(svgText);
 
           if (embedded.kind === "document") {
-            insertRecipeAsGroup(editor, embedded, file.name, targetCenter);
+            insertRecipeAsGroup(
+              editor,
+              embedded,
+              file.name,
+              targetCenter,
+              showToast
+            );
             return;
           }
 
@@ -120,7 +130,11 @@ export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
           return;
         }
 
-        const nodes = await importer.importFile({ file, targetCenter });
+        const nodes = await importer.importFile({
+          assets,
+          file,
+          targetCenter,
+        });
         const shouldFocusImportedImage = editor.nodes.every(
           (node) => node.type === "empty"
         );
@@ -147,7 +161,7 @@ export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
         });
       });
     },
-    [editor, getCanvasPoint]
+    [assets, editor, getCanvasPoint, showToast]
   );
 
   return {

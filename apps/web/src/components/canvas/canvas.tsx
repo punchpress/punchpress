@@ -10,13 +10,13 @@ import { Profiler, type ReactNode, useCallback, useRef, useState } from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useColorScheme } from "../../embed/theme-context";
 import {
   getInteractionTimingStart,
   logInteractionCheckpoint,
   logInteractionNextPaint,
 } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
-import { useTheme } from "../../theme/theme-provider";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
@@ -205,7 +205,7 @@ const commitCropFromOutsidePress = (editor, event) => {
 // the selection toolbar anchors above it.
 export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
   const editor = useEditor();
-  useTheme();
+  useColorScheme();
   const activeTool = useEditorValue((_, state) => state.activeTool);
   const pathEditingNodeId = useEditorValue(
     (_, state) => state.pathEditingNodeId

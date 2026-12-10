@@ -52,13 +52,17 @@
   );
 }
 
+/* The Studio root is the size container for pane and list sizing. Not
+   `.pp-container`: its layout containment would trap the fixed portal host. */
+[data-designer-root] {
+  container: pp-studio / size;
+}
+
 [data-designer-content] {
   --pane-top: calc(var(--desktop-chrome-height, 0px) + var(--pane-inset));
 }
 
-/* Pane width follows the editor's width, not the viewport's. The query
-   container is the Studio root, not `.pp-container`: its layout containment
-   would trap the fixed portal host. */
+/* Pane width follows the editor's width, not the viewport's. */
 @container pp-studio (min-width: 1024px) {
   [data-designer-content] {
     --pane-width: 280px;

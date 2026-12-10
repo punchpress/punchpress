@@ -391,6 +391,19 @@
   isolation: isolate;
 }
 
+/* Popovers, menus, tooltips, and dialogs portal here so they inherit the
+   editor's tokens. Fixed, so the container's overflow cannot clip them. */
+.pp-portal-host {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.pp-portal-host > * {
+  pointer-events: auto;
+}
+
 /* Document text keeps its own font features and spacing. */
 .canvas-surface {
   font-feature-settings: normal;

@@ -12,6 +12,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 
 import { getCanvasCursorStyle } from "@/components/canvas/canvas-cursor-assets";
 import { useEditor } from "@/editor-react/use-editor";
+import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
 const SelectPrimitive = BaseSelectPrimitive;
@@ -160,7 +161,7 @@ function SelectPopup({
   };
 
   return (
-    <BaseSelectPrimitive.Portal>
+    <BaseSelectPrimitive.Portal container={usePortalContainer()}>
       <BaseSelectPrimitive.Positioner
         align={align}
         alignItemWithTrigger={alignItemWithTrigger}
