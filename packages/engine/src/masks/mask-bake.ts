@@ -5,6 +5,7 @@ import {
   multiplyMatrix,
 } from "../transform/node-transform-matrix";
 import {
+  decodeImagePixels,
   getPixelToLocal,
   type ImagePixels,
   readImagePixels,
@@ -23,47 +24,44 @@ import { getMaskableNode } from "./mask-target";
 
 // From Transparency: the image's alpha moves into a new mask and the image
 // becomes opaque, so painting the mask white can bring back what was
-// transparent. One undo step.
+// transparent. One undo step. Images the editor cannot read synchronously
+// are decoded first; the result is false only if that decode fails.
 export const addMaskFromTransparency = (editor, node) => {
   if (node.type !== "image") {
     return false;
   }
 
-  const pixels = readImagePixels(editor, node);
+  return withImagePixels(editor, node, (pixels) => {
+    const plane = resampleGrid(
+      getAlphaChannel(pixels),
+      getPixelToLocal(pixels),
+      0
+    );
 
-  if (!pixels) {
-    return false;
-  }
+    if (!plane) {
+      return false;
+    }
 
-  const plane = resampleGrid(
-    getAlphaChannel(pixels),
-    getPixelToLocal(pixels),
-    0
-  );
+    const mask = {
+      ...NEW_MASK_SETTINGS,
+      assetId: null,
+      bounds: plane.bounds,
+      outside: 0 as const,
+      src: encodeMaskPng(plane),
+    };
 
-  if (!plane) {
-    return false;
-  }
+    for (let index = 3; index < pixels.data.length; index += 4) {
+      pixels.data[index] = 255;
+    }
 
-  const mask = {
-    ...NEW_MASK_SETTINGS,
-    assetId: null,
-    bounds: plane.bounds,
-    outside: 0 as const,
-    src: encodeMaskPng(plane),
-  };
-
-  for (let index = 3; index < pixels.data.length; index += 4) {
-    pixels.data[index] = 255;
-  }
-
-  editor.maskSurfaces.install(node.id, mask, plane);
-  bakeImage(editor, node, pixels, mask, "mask from transparency");
-  return true;
+    editor.maskSurfaces.install(node.id, mask, plane);
+    return bakeImage(editor, node, pixels, mask, "mask from transparency");
+  });
 };
 
 // Apply: multiplies the image's alpha by the mask (feather and density
-// included) and removes the mask. Raster images only.
+// included) and removes the mask. Raster images only; decodes like From
+// Transparency.
 export const applyMask = (editor, nodeId = editor.activeLayerId) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -75,39 +73,53 @@ export const applyMask = (editor, nodeId = editor.activeLayerId) => {
     return bakeImage(editor, node, null, null, "apply mask");
   }
 
-  const pixels = readImagePixels(editor, node);
-  const sample = pixels && getMaskSampler(editor, node);
-
-  if (!(pixels && sample)) {
-    return false;
-  }
-
+  const sample = getMaskSampler(editor, node);
   const fromDocument = invertMatrix(getMaskMatrix(editor, node, node.mask));
 
-  if (!fromDocument) {
+  if (!(sample && fromDocument)) {
     return false;
   }
 
-  const toMask = multiplyMatrix(
-    fromDocument,
-    multiplyMatrix(getContentMatrix(editor, node), getPixelToLocal(pixels))
-  );
-  const density = node.mask.density;
+  return withImagePixels(editor, node, (pixels) => {
+    const toMask = multiplyMatrix(
+      fromDocument,
+      multiplyMatrix(getContentMatrix(editor, node), getPixelToLocal(pixels))
+    );
+    const density = node.mask.density;
 
-  for (let row = 0; row < pixels.height; row += 1) {
-    for (let column = 0; column < pixels.width; column += 1) {
-      const point = applyMatrixToPoint(toMask, {
-        x: column + 0.5,
-        y: row + 0.5,
-      });
-      const value = 1 - density + (density * sample(point.x, point.y)) / 255;
-      const alpha = (row * pixels.width + column) * 4 + 3;
+    for (let row = 0; row < pixels.height; row += 1) {
+      for (let column = 0; column < pixels.width; column += 1) {
+        const point = applyMatrixToPoint(toMask, {
+          x: column + 0.5,
+          y: row + 0.5,
+        });
+        const value = 1 - density + (density * sample(point.x, point.y)) / 255;
+        const alpha = (row * pixels.width + column) * 4 + 3;
 
-      pixels.data[alpha] *= value;
+        pixels.data[alpha] *= value;
+      }
     }
+
+    return bakeImage(editor, node, pixels, null, "apply mask");
+  });
+};
+
+// Runs `bake` on the image's pixels now when they are readable, otherwise
+// after decoding them, as long as the node is still the one that was asked.
+const withImagePixels = (
+  editor,
+  node,
+  bake: (pixels: ImagePixels) => boolean
+): boolean | Promise<boolean> => {
+  const pixels = readImagePixels(editor, node);
+
+  if (pixels) {
+    return bake(pixels);
   }
 
-  return bakeImage(editor, node, pixels, null, "apply mask");
+  return decodeImagePixels(node).then((decoded) =>
+    decoded && editor.getNode(node.id) === node ? bake(decoded) : false
+  );
 };
 
 // One step: new image pixels (a surface swap effect, or a new PNG when

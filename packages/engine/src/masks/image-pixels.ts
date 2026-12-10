@@ -42,6 +42,39 @@ export const readImagePixels = (editor, node): ImagePixels | null => {
   return pixels;
 };
 
+// For images `readImagePixels` cannot read synchronously (a JPEG, or a host
+// URL, with no resident surface): the browser decodes them. Null when the
+// runtime has no decoder or the image fails to load.
+export const decodeImagePixels = async (node): Promise<ImagePixels | null> => {
+  if (
+    !node.src ||
+    typeof createImageBitmap !== "function" ||
+    typeof OffscreenCanvas !== "function"
+  ) {
+    return null;
+  }
+
+  try {
+    const blob = await (await fetch(node.src)).blob();
+    const bitmap = await createImageBitmap(blob, {
+      colorSpaceConversion: "none",
+      premultiplyAlpha: "none",
+    });
+    const { height, width } = bitmap;
+    const context = new OffscreenCanvas(width, height).getContext("2d");
+
+    context?.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const image = context?.getImageData(0, 0, width, height);
+
+    return image
+      ? { bounds: getSourceBounds(node), data: image.data, height, width }
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 // Writes pixels covering the same rect `readImagePixels` returned. Resident
 // surfaces swap in place and return the undo effect; headless images get a
 // new PNG in the same history step.

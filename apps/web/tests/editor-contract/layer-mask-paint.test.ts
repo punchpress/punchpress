@@ -474,6 +474,112 @@ describe("baking masks into image pixels", () => {
   });
 });
 
+describe("images the editor must decode first", () => {
+  const createJpegEditor = () => {
+    const editor = new Editor();
+    editor.getState().loadNodes([
+      {
+        height: 2,
+        id: "photo",
+        mimeType: "image/jpeg",
+        name: "Photo",
+        opacity: 1,
+        parentId: "root",
+        src: "data:image/jpeg;base64,/9j/",
+        transform: IDENTITY,
+        type: "image",
+        visible: true,
+        width: 2,
+      },
+    ] as never);
+    editor.select("photo");
+    editor.addMask({
+      coverage: {
+        data: new Uint8ClampedArray([255, 0, 255, 0]),
+        height: 2,
+        matrix: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
+        width: 2,
+      },
+    });
+    return editor;
+  };
+
+  // The browser's decoder, standing in for a 2 × 2 opaque white JPEG.
+  const withBrowserDecoder = async (run: () => Promise<void>) => {
+    const globals = globalThis as Record<string, unknown>;
+    const saved = [globals.createImageBitmap, globals.OffscreenCanvas];
+    globals.createImageBitmap = async () => ({
+      close: () => undefined,
+      height: 2,
+      width: 2,
+    });
+    globals.OffscreenCanvas = class {
+      getContext() {
+        return {
+          drawImage: () => undefined,
+          getImageData: () => ({ data: new Uint8ClampedArray(16).fill(255) }),
+        };
+      }
+    };
+
+    try {
+      await run();
+    } finally {
+      [globals.createImageBitmap, globals.OffscreenCanvas] = saved;
+    }
+  };
+
+  test("Apply decodes a JPEG with no resident pixels and bakes the mask", async () => {
+    const editor = createJpegEditor();
+
+    await withBrowserDecoder(async () => {
+      expect(await editor.applyMask()).toBe(true);
+    });
+
+    const { mask, mimeType, src } = editor.getNode("photo");
+    expect(mask).toBeNull();
+    expect(mimeType).toBe("image/png");
+    expect(savedAlpha(src, 0, 0, 2)).toBe(255);
+    expect(savedAlpha(src, 1, 0, 2)).toBe(0);
+  });
+
+  test("Apply leaves the mask when the image cannot be decoded", async () => {
+    const editor = createJpegEditor();
+
+    expect(await editor.applyMask()).toBe(false);
+
+    expect(editor.getNode("photo").mask.outside).toBe(0);
+  });
+
+  test("relinking a mask whose pixels cannot be decoded keeps it in place", () => {
+    const editor = new Editor();
+    editor.getState().loadNodes([
+      {
+        ...createPhotoEditor(10).getNode("photo"),
+        mask: {
+          assetId: null,
+          bounds: { height: 4, width: 4, x: 0, y: 0 },
+          density: 1,
+          enabled: true,
+          feather: 0,
+          linked: false,
+          outside: 0,
+          placement: [1, 0, 0, 1, 5, 5],
+          src: "https://example.test/mask.png",
+        },
+      },
+    ] as never);
+    editor.select("photo");
+
+    editor.setMask({ linked: true });
+
+    expect(editor.getNode("photo").mask).toMatchObject({
+      linked: false,
+      placement: [1, 0, 0, 1, 5, 5],
+    });
+  });
+});
+
 describe("linked image masks follow the image's plane", () => {
   test("crop moves painted mask pixels with the content", async () => {
     const editor = createPhotoEditor();

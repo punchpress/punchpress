@@ -73,16 +73,23 @@ export const patchMaskSettings = (
     return relinked;
   }
 
-  return "contours" in mask
-    ? { ...relinked, contours: transformContours(mask.contours, toContent) }
-    : resampleLayerMask(editor, node, relinked, toContent);
+  if ("contours" in mask) {
+    return {
+      ...relinked,
+      contours: transformContours(mask.contours, toContent),
+    };
+  }
+
+  // Pixels the editor cannot decode cannot move into content space, so the
+  // mask stays unlinked where it is.
+  return resampleLayerMask(editor, node, relinked, toContent) ?? next;
 };
 
 const resampleLayerMask = (editor, node, mask, toContent: Matrix) => {
   const plane = editor.maskSurfaces.get(node.id, node.mask);
 
   if (!plane) {
-    return mask;
+    return node.mask.src ? null : mask;
   }
 
   const resampled = resampleGrid(
@@ -103,7 +110,7 @@ const resampleLayerMask = (editor, node, mask, toContent: Matrix) => {
   );
 
   if (!resampled) {
-    return mask;
+    return null;
   }
 
   const next = {

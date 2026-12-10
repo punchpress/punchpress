@@ -43,16 +43,20 @@ export const addMask = (
     return false;
   }
 
-  const added =
-    from === "transparency"
-      ? addMaskFromTransparency(editor, node)
-      : setNodeMask(editor, node.id, getNewMask(editor, node, from));
+  const target = (added: boolean) => {
+    if (added) {
+      editor.getState().setMaskTarget({ nodeId: node.id, part: "mask" });
+    }
 
-  if (added) {
-    editor.getState().setMaskTarget({ nodeId: node.id, part: "mask" });
+    return added;
+  };
+
+  if (from !== "transparency") {
+    return target(setNodeMask(editor, node.id, getNewMask(editor, node, from)));
   }
 
-  return added;
+  const added = addMaskFromTransparency(editor, node);
+  return typeof added === "boolean" ? target(added) : added.then(target);
 };
 
 export const deleteMask = (editor, nodeId = editor.activeLayerId) => {
