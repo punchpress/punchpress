@@ -89,7 +89,7 @@ All hooks read the editor from context: inside the container, or under
 | `useToolOptions()` | The active tool's option group with controls, or `null`. |
 | `useSelectionOptions()` | The selection's option groups with controls. |
 | `useSelectionScreenBounds()` | `{ left, top, width, height }` in container pixels, live during pan, zoom, and drag; `null` without a selection. |
-| `useChromeProps()` | `{ "data-pp-chrome": editor.id }` to spread on host chrome. |
+| `useChromeProps()` | `{ "data-pp-chrome": editor.id }` to spread on host chrome, including popover and menu content the host portals to `document.body`. |
 
 `kbd` strings are display data: `+`-joined, lowercase, `mod` is Cmd on macOS
 and Ctrl elsewhere (`mod+shift+z`, `shift+h`, `]`). The editor owns the
@@ -133,16 +133,22 @@ type SharedValue<T> = { type: "shared"; value: T } | { type: "mixed" };
 - Scrubs: call `beginScrub()` on pointerdown and `commit()` on pointerup.
   Selection writes in between preview live and land as one undo step;
   `cancel()` restores the values from before. Tool options never touch
-  history. The editor commits an open scrub on blur, undo, redo, and the next
-  `beginScrub()`, so an unmounted slider can't leave history coalescing.
+  history. The editor commits an open scrub on blur and before the next
+  history-recording command (any other command, undo, redo, setting a
+  different option, the next `beginScrub()`), so an unmounted slider can't
+  leave history coalescing. Hosts should still commit on unmount and on
+  `lostpointercapture`.
 
 ## Focus and keyboard
 
 - One editor on a page is focused. Pointerdown inside an editor focuses it;
   pointerdown or focus outside it blurs it. Focus falling to `body` keeps it.
+  However an editor gains focus (pointer, Tab, `autoFocus`, `editor.focus()`),
+  every other editor in the same document blurs.
   The container gets `pp-container__focused` while focused.
 - Host chrome outside the container that spreads `useChromeProps()` counts as
-  inside its editor: pressing it focuses that editor without taking DOM focus
+  inside its editor wherever it sits in the document, so spread it on
+  portaled popover content too: pressing it focuses that editor without taking DOM focus
   from the control, and blurs every other editor. Shortcuts skip key events
   whose target is an `input`, `textarea`, `select`, or contenteditable.
 - Keydown/keyup and copy/paste listen on the owner document and act only for

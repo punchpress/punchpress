@@ -67,6 +67,43 @@ test("keyboard, undo, and focus stay with the editor the user is in", async ({
   });
 });
 
+test("focusing one editor after using the other's chrome leaves one focused", async ({
+  page,
+}) => {
+  await mountEditors(page);
+
+  await page
+    .locator('[data-host-editor="a"]')
+    .getByRole("button", { name: "Shape" })
+    .click();
+  await page.evaluate(() => window.__EMBED__.b?.focus());
+
+  expect(await readEditors(page)).toEqual({
+    a: { focused: false, nodes: 0 },
+    b: { focused: true, nodes: 0 },
+  });
+});
+
+test("pressing a portaled menu marked as an editor's chrome keeps it focused", async ({
+  page,
+}) => {
+  await mountEditors(page);
+  await page.locator(editorCanvas("a")).click({ position: { x: 40, y: 40 } });
+  await page.evaluate(() => {
+    const menu = document.createElement("div");
+    menu.setAttribute("data-pp-chrome", window.__EMBED__.a?.id ?? "");
+    menu.innerHTML = '<button type="button">Portaled option</button>';
+    document.body.append(menu);
+  });
+
+  await page.getByRole("button", { name: "Portaled option" }).click();
+
+  expect(await readEditors(page)).toEqual({
+    a: { focused: true, nodes: 0 },
+    b: { focused: false, nodes: 0 },
+  });
+});
+
 test("mounting editors leaves host styles alone and themes each container", async ({
   page,
 }) => {

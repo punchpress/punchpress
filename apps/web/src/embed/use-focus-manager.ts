@@ -3,6 +3,10 @@ import { useEffect } from "react";
 
 const FOCUSED_CLASS = "pp-container__focused";
 
+// Mounted editors per owner document. Whichever path focuses an editor
+// (pointer, Tab, autoFocus, `editor.focus()`), the others on the page blur.
+const mountedEditors = new WeakMap<Document, Set<Editor>>();
+
 const FOCUSABLE_SELECTOR = [
   "input",
   "textarea",
@@ -16,8 +20,9 @@ const FOCUSABLE_SELECTOR = [
 // Exactly one editor on a page is focused: pressing inside an editor focuses
 // it, pressing or focusing anything outside blurs it. Focus falling to `body`
 // (an input unmounts, a popup closes) keeps the editor focused. Host chrome
-// marked `data-pp-chrome=<editor id>` counts as inside without taking DOM
-// focus from its own controls.
+// marked `data-pp-chrome=<editor id>`, anywhere in the document (portaled
+// menus included), counts as inside without taking DOM focus from its own
+// controls.
 export const useFocusManager = (
   editor: Editor,
   container: HTMLElement,
@@ -78,9 +83,23 @@ export const useFocusManager = (
         editor.focus();
       }
     };
+    const editors = mountedEditors.get(ownerDocument) ?? new Set<Editor>();
+    mountedEditors.set(ownerDocument, editors);
+    editors.add(editor);
+
     const unsubscribe = editor.store.subscribe((state, previousState) => {
-      if (state.isFocused !== previousState.isFocused) {
-        syncFocusedClass();
+      if (state.isFocused === previousState.isFocused) {
+        return;
+      }
+
+      syncFocusedClass();
+
+      if (state.isFocused) {
+        for (const other of editors) {
+          if (other !== editor && other.getIsFocused()) {
+            other.blur();
+          }
+        }
       }
     });
 
@@ -95,6 +114,7 @@ export const useFocusManager = (
     ownerDocument.addEventListener("keyup", handleEscapeToBody);
 
     return () => {
+      editors.delete(editor);
       unsubscribe();
       container.removeEventListener("focusin", handleFocusIn);
       container.removeEventListener("focusout", handleFocusOut);
