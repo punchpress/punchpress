@@ -64,7 +64,7 @@ const measureLayerRows = (page: Page) => {
       rows: rows.map((row) => {
         const rect = row.getBoundingClientRect();
         const icon = row
-          .querySelector("[data-layer-node-id] svg")
+          .querySelector('[data-layer-thumbnail="content"]')
           ?.getBoundingClientRect();
         const label = row.querySelector("[data-layer-node-id] span:last-child");
 
