@@ -14,7 +14,7 @@
 @import "./canvas/handles.css";
 @import "./panel-container.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.pp-theme__dark *));
 
 @theme inline {
   --color-destructive-foreground: var(--destructive-foreground);
@@ -117,44 +117,52 @@
   -webkit-app-region: no-drag;
 }
 
-:root {
+.pp-container {
   /* The platform UI face: SF Pro on macOS (the browser picks the Text optical
      size and its tracking), Segoe UI Variable on Windows. */
   --font-heading:
     -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
     system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
-    system-ui, sans-serif;
+  --font-sans: var(
+    --pp-font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif
+  );
   /* OpenType features and tracking for UI text; the canvas resets both. */
   --font-features: normal;
   --ui-tracking: 0;
   --menu-min-width: 14rem;
-  --radius: 0.75rem;
-  --background: var(--color-neutral-50);
-  --foreground: var(--color-neutral-800);
-  --card: var(--color-white);
-  --card-foreground: var(--color-neutral-800);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-neutral-800);
-  --primary: var(--color-neutral-800);
-  --primary-foreground: var(--color-neutral-50);
-  --secondary: --alpha(var(--color-black) / 5%);
-  --secondary-foreground: var(--color-neutral-800);
-  --muted: --alpha(var(--color-black) / 5%);
-  --muted-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-500) 90%,
-    var(--color-black)
+  --radius: var(--pp-radius, 0.75rem);
+  --background: var(--pp-background, var(--color-neutral-50));
+  --foreground: var(--pp-foreground, var(--color-neutral-800));
+  --card: var(--pp-card, var(--color-white));
+  --card-foreground: var(--pp-card-foreground, var(--color-neutral-800));
+  --popover: var(--pp-popover, var(--color-white));
+  --popover-foreground: var(--pp-popover-foreground, var(--color-neutral-800));
+  --primary: var(--pp-primary, var(--color-neutral-800));
+  --primary-foreground: var(--pp-primary-foreground, var(--color-neutral-50));
+  --secondary: var(--pp-secondary, --alpha(var(--color-black) / 5%));
+  --secondary-foreground: var(
+    --pp-secondary-foreground,
+    var(--color-neutral-800)
+  );
+  --muted: var(--pp-muted, --alpha(var(--color-black) / 5%));
+  --muted-foreground: var(
+    --pp-muted-foreground,
+    color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-black))
   );
   --surface-hover: --alpha(var(--color-black) / 7%);
-  --accent: --alpha(var(--color-black) / 5%);
-  --accent-foreground: var(--color-neutral-800);
-  --destructive: var(--color-red-500);
-  --border: --alpha(var(--color-black) / 4%);
-  --input: --alpha(var(--color-black) / 6%);
-  --ring: var(--color-neutral-300);
+  --accent: var(--pp-accent, --alpha(var(--color-black) / 5%));
+  --accent-foreground: var(--pp-accent-foreground, var(--color-neutral-800));
+  --destructive: var(--pp-destructive, var(--color-red-500));
+  --border: var(--pp-border, --alpha(var(--color-black) / 4%));
+  --input: var(--pp-input, --alpha(var(--color-black) / 6%));
+  --ring: var(--pp-ring, var(--color-neutral-300));
   --control-surface: var(--muted);
   --control-surface-hover: --alpha(var(--color-black) / 8%);
   --control-surface-active: --alpha(var(--color-black) / 8%);
@@ -179,7 +187,10 @@
   --sidebar-accent-foreground: var(--color-neutral-800);
   --sidebar-border: --alpha(var(--color-black) / 3%);
   --sidebar-ring: var(--color-neutral-300);
-  --destructive-foreground: var(--color-red-700);
+  --destructive-foreground: var(
+    --pp-destructive-foreground,
+    var(--color-red-700)
+  );
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
   --success: var(--color-emerald-500);
@@ -200,7 +211,7 @@
     transparent
   );
   --canvas-selected-base: #165dfc;
-  --canvas-selected: var(--editor-accent, var(--canvas-selected-base));
+  --canvas-selected: var(--pp-canvas-selected, var(--canvas-selected-base));
   --canvas-selected-muted: color-mix(
     in srgb,
     var(--canvas-selected) 72%,
@@ -364,24 +375,11 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
+.pp-container {
+  position: relative;
   width: 100%;
   height: 100%;
-  margin: 0;
   overflow: hidden;
-}
-
-#root {
-  position: relative;
-  min-height: 100svh;
-  isolation: isolate;
-}
-
-body {
-  position: relative;
-  min-height: 100svh;
   font-family: var(--font-sans);
   font-feature-settings: var(--font-features);
   -webkit-font-smoothing: antialiased;
@@ -389,6 +387,8 @@ body {
   letter-spacing: var(--ui-tracking);
   -webkit-user-select: none;
   user-select: none;
+  outline: none;
+  isolation: isolate;
 }
 
 /* Document text keeps its own font features and spacing. */
@@ -431,14 +431,10 @@ textarea,
   cursor: var(--canvas-cursor-default);
 }
 
-[data-editor-shell-root] button:not(:disabled),
-[data-slot="color-picker"] button:not(:disabled),
-[data-editor-shell-root] [role="button"]:not([aria-disabled="true"]),
-[data-slot="color-picker"] [role="button"]:not([aria-disabled="true"]),
-[data-editor-shell-root] a[href],
-[data-slot="color-picker"] a[href],
-[data-editor-shell-root] .cursor-pointer,
-[data-slot="color-picker"] .cursor-pointer {
+.pp-container button:not(:disabled),
+.pp-container [role="button"]:not([aria-disabled="true"]),
+.pp-container a[href],
+.pp-container .cursor-pointer {
   cursor: var(--canvas-cursor-default);
 }
 
@@ -632,12 +628,12 @@ textarea,
   cursor: var(--canvas-cursor-node) !important;
 }
 
-body[data-active-transform-cursor="true"],
-body[data-active-transform-cursor="true"] * {
+.pp-container[data-active-transform-cursor="true"],
+.pp-container[data-active-transform-cursor="true"] * {
   cursor: var(--active-transform-cursor) !important;
 }
 
-body[data-color-picker-open="true"] {
+.pp-container[data-color-picker-open="true"] {
   cursor: var(--canvas-cursor-default);
 }
 
@@ -735,7 +731,7 @@ body[data-color-picker-open="true"] {
  * surface: 22px rows, 4px radii, a 68px left label column, and small
  * uppercase section headers.
  */
-:root {
+.pp-container {
   --field-height: 22px;
   --field-text: 11px;
   --field-px: 6px;
@@ -769,7 +765,7 @@ body[data-color-picker-open="true"] {
  * and toolbars use the same Pro scale as the inspector. Controls are 4px
  * radius; floating surfaces round a little more.
  */
-:root {
+.pp-container {
   --chrome-text: 12px;
   --chrome-text-sm: 11px;
   --chrome-icon: 14px;
@@ -800,7 +796,7 @@ body[data-color-picker-open="true"] {
  * surface. Content centers on the bar; the desktop traffic lights are
  * positioned to match.
  */
-:root {
+.pp-container {
   --titlebar-bg: color-mix(in srgb, var(--background) 95%, var(--color-black));
   --titlebar-border: --alpha(var(--color-black) / 9%);
   --titlebar-shadow: inset 0 -1px 0 var(--titlebar-border);
@@ -848,37 +844,43 @@ body[data-color-picker-open="true"] {
   }
 }
 
-.dark {
-  --background: color-mix(
-    in srgb,
-    var(--color-neutral-950) 95%,
-    var(--color-white)
+.pp-container.pp-theme__dark {
+  --background: var(
+    --pp-background,
+    color-mix(in srgb, var(--color-neutral-950) 95%, var(--color-white))
   );
-  --foreground: var(--color-neutral-100);
-  --card: color-mix(in srgb, var(--background) 98%, var(--color-white));
-  --card-foreground: var(--color-neutral-100);
-  --popover: color-mix(in srgb, var(--background) 98%, var(--color-white));
-  --popover-foreground: var(--color-neutral-100);
-  --primary: var(--color-neutral-100);
-  --primary-foreground: var(--color-neutral-800);
-  --secondary: --alpha(var(--color-white) / 4%);
-  --secondary-foreground: var(--color-neutral-100);
-  --muted: --alpha(var(--color-white) / 4%);
-  --muted-foreground: color-mix(
-    in srgb,
-    var(--color-neutral-500) 90%,
-    var(--color-white)
+  --foreground: var(--pp-foreground, var(--color-neutral-100));
+  --card: var(
+    --pp-card,
+    color-mix(in srgb, var(--background) 98%, var(--color-white))
   );
-  --accent: --alpha(var(--color-white) / 4%);
-  --accent-foreground: var(--color-neutral-100);
-  --destructive: color-mix(
-    in srgb,
-    var(--color-red-500) 90%,
-    var(--color-white)
+  --card-foreground: var(--pp-card-foreground, var(--color-neutral-100));
+  --popover: var(
+    --pp-popover,
+    color-mix(in srgb, var(--background) 98%, var(--color-white))
   );
-  --border: --alpha(var(--color-white) / 4%);
-  --input: --alpha(var(--color-white) / 10%);
-  --ring: var(--color-neutral-500);
+  --popover-foreground: var(--pp-popover-foreground, var(--color-neutral-100));
+  --primary: var(--pp-primary, var(--color-neutral-100));
+  --primary-foreground: var(--pp-primary-foreground, var(--color-neutral-800));
+  --secondary: var(--pp-secondary, --alpha(var(--color-white) / 4%));
+  --secondary-foreground: var(
+    --pp-secondary-foreground,
+    var(--color-neutral-100)
+  );
+  --muted: var(--pp-muted, --alpha(var(--color-white) / 4%));
+  --muted-foreground: var(
+    --pp-muted-foreground,
+    color-mix(in srgb, var(--color-neutral-500) 90%, var(--color-white))
+  );
+  --accent: var(--pp-accent, --alpha(var(--color-white) / 4%));
+  --accent-foreground: var(--pp-accent-foreground, var(--color-neutral-100));
+  --destructive: var(
+    --pp-destructive,
+    color-mix(in srgb, var(--color-red-500) 90%, var(--color-white))
+  );
+  --border: var(--pp-border, --alpha(var(--color-white) / 4%));
+  --input: var(--pp-input, --alpha(var(--color-white) / 10%));
+  --ring: var(--pp-ring, var(--color-neutral-500));
   --control-surface: --alpha(var(--color-white) / 3.2%);
   --control-surface-hover: --alpha(var(--color-white) / 6.4%);
   --control-surface-active: --alpha(var(--color-white) / 6.4%);
@@ -907,7 +909,10 @@ body[data-color-picker-open="true"] {
   --sidebar-accent-foreground: var(--color-neutral-100);
   --sidebar-border: --alpha(var(--color-white) / 5%);
   --sidebar-ring: var(--color-neutral-400);
-  --destructive-foreground: var(--color-red-400);
+  --destructive-foreground: var(
+    --pp-destructive-foreground,
+    var(--color-red-400)
+  );
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-400);
   --success: var(--color-emerald-500);
@@ -939,6 +944,7 @@ body[data-color-picker-open="true"] {
   --canvas-hover-base: oklch(0.42 0 0);
   --canvas-handle-icon-shadow: 0 4px 10px rgb(5 8 15 / 0.42);
   --canvas-handle-icon-active-shadow: 0 2px 6px rgb(5 8 15 / 0.3);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -971,7 +977,7 @@ body[data-color-picker-open="true"] {
     background-color: var(--scrollbar-thumb-hover);
   }
 
-  body {
+  .pp-container {
     @apply bg-background text-foreground;
   }
 
