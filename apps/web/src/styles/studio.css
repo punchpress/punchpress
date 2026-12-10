@@ -1,0 +1,5 @@
+/* The standalone app's stylesheet: global.css plus every class in apps/web,
+   as Tailwind auto-detection found them. @punchpress/react lists its own. */
+@import "./global.css";
+
+@source "../..";

@@ -34,6 +34,11 @@ import "@punchpress/react/punchpress.css";
 - Assets are inlined as data URLs: the Source Sans woff2 subsets in the CSS
   (woff fallbacks dropped), the bundled default font, and the logo. The host
   needs no asset or worker config.
+- `packages/react/src/punchpress.css` lists the `apps/web/src` directories
+  the package entry reaches as Tailwind sources (`global.css` turns off
+  auto-detection), so Studio-only panel and dialog utilities don't ship. A new
+  directory the entry imports needs an `@source` line there. The standalone
+  app's `studio.css` scans all of `apps/web`.
 - Types import only `react` and `zod`; `zod` is a dependency for types alone.
 - `examples/embed-host` is a hostile host page (unlayered `:root` tokens,
   `.dark` on `<html>`, element styles) with two bare editors, each with a

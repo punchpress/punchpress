@@ -1,5 +1,5 @@
 // biome-ignore-all lint/performance/noBarrelFile: package root public API
-import "@/styles/global.css";
+import "./punchpress.css";
 
 export type {
   BoolOptionSpec,
