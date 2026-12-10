@@ -379,6 +379,7 @@ export const createDocumentStoreActions = (set, resolveDefaultFont) => {
         activeTool: "pointer",
         comments: {
           ...INITIAL_COMMENT_UI,
+          revision: state.comments.revision,
           showResolved: state.comments.showResolved,
         },
         editingNodeId: null,

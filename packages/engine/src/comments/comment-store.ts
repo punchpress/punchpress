@@ -43,9 +43,14 @@ export const getLiveCommentThreads = (editor): CommentThreadRecord[] => {
     .sort((a, b) => a.number - b.number);
 };
 
+// A deleted thread takes its comments with it.
 export const getLiveComments = (editor): CommentRecord[] => {
   return queryRecords<CommentRecord>(editor, "comment").filter(
-    (comment) => !comment.isDeleted
+    (comment) =>
+      !(
+        comment.isDeleted ||
+        getCommentThread(editor, comment.threadId)?.isDeleted
+      )
   );
 };
 

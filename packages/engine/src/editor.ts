@@ -427,6 +427,7 @@ import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
 import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
 import * as commentMutations from "./comments/comment-mutations";
 import { getCommentPins } from "./comments/comment-pins";
+import { registerCommentUiSync } from "./comments/comment-ui-state";
 import {
   type CommentAuthor,
   type CommentThreadStatus,
@@ -592,6 +593,7 @@ export class Editor {
       ["comment", new CommentTool(this)],
     ]);
     this.commentAnchors = registerCommentAnchorLifecycle(this);
+    registerCommentUiSync(this);
     this.editingHistoryMark = null;
     this.lastPasteCount = 0;
     this.lastPasteKey = null;
