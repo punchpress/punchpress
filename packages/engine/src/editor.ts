@@ -3233,6 +3233,7 @@ export class Editor {
   private replayHistory(direction: "redo" | "undo") {
     const historyTool = this.currentTool;
     const previousSelectedNodeIds = this.selectedNodeIds;
+    const previousNodes = this.nodes;
     this.cancelRasterResize();
     this.cancelRasterStroke();
     const didReplay =
@@ -3242,14 +3243,18 @@ export class Editor {
       return false;
     }
 
-    this.getState().loadNodes(this.nodes);
-    const restoredNodeIds = new Set(this.nodes.map((node) => node.id));
-    const nextSelectedNodeIds = previousSelectedNodeIds.filter((nodeId) =>
-      restoredNodeIds.has(nodeId)
-    );
+    // Session-only steps (pixel selection) leave the nodes alone, so the
+    // tool and layer selection stay as they are.
+    if (this.nodes !== previousNodes) {
+      this.getState().loadNodes(this.nodes);
+      const restoredNodeIds = new Set(this.nodes.map((node) => node.id));
+      const nextSelectedNodeIds = previousSelectedNodeIds.filter((nodeId) =>
+        restoredNodeIds.has(nodeId)
+      );
 
-    if (nextSelectedNodeIds.length > 0) {
-      this.getState().selectNodes(nextSelectedNodeIds);
+      if (nextSelectedNodeIds.length > 0) {
+        this.getState().selectNodes(nextSelectedNodeIds);
+      }
     }
 
     if (typeof window === "undefined") {

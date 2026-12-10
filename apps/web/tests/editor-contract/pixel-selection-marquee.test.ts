@@ -127,6 +127,27 @@ describe("Pixel Selection marquee", () => {
     });
   });
 
+  test("undoing a selection step keeps the active tool and selected layer", () => {
+    const editor = createScene();
+
+    drag(editor, { x: 10, y: 10 }, { x: 50, y: 40 });
+    drag(editor, { x: 60, y: 10 }, { x: 90, y: 40 });
+    editor.undo();
+
+    expect([
+      editor.activeTool,
+      editor.selectedNodeIds,
+      coverage(editor, 20, 20),
+      coverage(editor, 70, 20),
+    ]).toEqual(["marquee", ["raster"], 255, 0]);
+
+    editor.redo();
+    expect([editor.activeTool, coverage(editor, 70, 20)]).toEqual([
+      "marquee",
+      255,
+    ]);
+  });
+
   test("deselect, reselect, and undo/redo restore selections without dirtying", () => {
     const editor = createScene();
 
