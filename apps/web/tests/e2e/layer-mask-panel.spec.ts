@@ -16,8 +16,6 @@ const shape = (id: string, fill: string, x: number) => ({
   width: 140,
 });
 
-const PNG_DATA_URL = /^data:image\/png/;
-
 const row = (page: Page, nodeId: string) =>
   page.locator(`[data-layer-row-id="${nodeId}"]`);
 
@@ -48,10 +46,14 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
   );
 
   await expect(maskThumbnail).toHaveAttribute("aria-pressed", "true");
-  await expect(maskThumbnail.locator("img")).toHaveAttribute(
-    "src",
-    PNG_DATA_URL
-  );
+  await expect
+    .poll(() =>
+      maskThumbnail.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+        const pixel = canvas.getContext("2d")?.getImageData(0, 0, 1, 1).data;
+        return pixel ? Array.from(pixel) : null;
+      })
+    )
+    .toEqual([0, 0, 0, 255]);
   expect((await readNode(page, "top"))?.mask?.outside).toBe(0);
 
   await maskThumbnail.click({ modifiers: ["Shift"] });

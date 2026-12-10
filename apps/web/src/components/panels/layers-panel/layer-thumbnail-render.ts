@@ -2,16 +2,21 @@ import type { Editor } from "@punchpress/engine";
 
 export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
 
+// Pixel thumbnails stay canvases: encoding them to data URLs would run
+// `toDataURL` on every raster or mask stroke commit.
+export type LayerThumbnail = string | HTMLCanvasElement;
+
 // Device pixels on the thumbnail's long side: the 18px slot at 2x.
 const THUMBNAIL_PX = 36;
 
-// A data URL for one layer thumbnail, or null when there is nothing to draw.
-// Images draw from their resident raster so painted pixels show before save.
+// One layer thumbnail (an SVG data URL or a pixel canvas), or null when there
+// is nothing to draw. Images draw from their resident raster so painted pixels
+// show before save.
 export const renderLayerThumbnail = (
   editor: Editor,
   nodeId: string,
   part: LayerThumbnailPart
-): string | null => {
+): LayerThumbnail | null => {
   if (part === "mask") {
     return renderMaskThumbnail(editor, nodeId);
   }
@@ -36,7 +41,7 @@ const renderRasterThumbnail = (source: HTMLCanvasElement) => {
   const canvas = createCanvas(size);
 
   canvas.getContext("2d")?.drawImage(source, 0, 0, size.width, size.height);
-  return canvas.toDataURL();
+  return canvas;
 };
 
 // Grayscale, sampled straight from the mask plane at thumbnail size so a
@@ -76,7 +81,7 @@ const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   const canvas = createCanvas(size);
 
   canvas.getContext("2d")?.putImageData(image, 0, 0);
-  return canvas.toDataURL();
+  return canvas;
 };
 
 const samplePlane = (

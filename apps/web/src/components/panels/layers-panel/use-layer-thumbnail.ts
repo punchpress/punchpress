@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import {
+  type LayerThumbnail,
   type LayerThumbnailPart,
   renderLayerThumbnail,
 } from "./layer-thumbnail-render";
@@ -11,9 +12,9 @@ const IDLE_TIMEOUT_MS = 400;
 // Rendered thumbnails by the record they were drawn from, so rows that
 // scroll back into view reuse them. Containers key on the whole node list,
 // since a child edit leaves the container record untouched.
-const cache = new WeakMap<object, Map<string, string | null>>();
+const cache = new WeakMap<object, Map<string, LayerThumbnail | null>>();
 
-// A layer thumbnail as a data URL, redrawn when idle after the layer's
+// A layer thumbnail (SVG data URL or pixel canvas), redrawn when idle after the layer's
 // record, fonts, mask pixels, or raster pixels change.
 export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
   const editor = useEditor();
@@ -29,7 +30,7 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
     };
   });
   const cacheKey = `${part}:${fontRevision}`;
-  const [src, setSrc] = useState<string | null>(
+  const [src, setSrc] = useState<LayerThumbnail | null>(
     () => (source && cache.get(source)?.get(cacheKey)) ?? null
   );
 

@@ -1,4 +1,5 @@
 import { CornerDownRightIcon, Link2Icon } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -215,18 +216,52 @@ const ThumbnailImage = ({
   nodeId: string;
   part: "content" | "mask" | "vectorMask";
 }) => {
-  const src = useLayerThumbnail(nodeId, part);
+  const thumbnail = useLayerThumbnail(nodeId, part);
 
-  return src ? (
+  if (!thumbnail) {
+    return null;
+  }
+
+  return typeof thumbnail === "string" ? (
     <img
       alt=""
       className="pointer-events-none max-h-full max-w-full object-contain"
       draggable={false}
       height={18}
-      src={src}
+      src={thumbnail}
       width={18}
     />
-  ) : null;
+  ) : (
+    <ThumbnailCanvas source={thumbnail} />
+  );
+};
+
+const ThumbnailCanvas = ({ source }: { source: HTMLCanvasElement }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+
+    if (!canvas) {
+      return;
+    }
+
+    canvas.width = source.width;
+    canvas.height = source.height;
+    canvas.getContext("2d")?.drawImage(source, 0, 0);
+  }, [source]);
+
+  return (
+    <canvas
+      className="pointer-events-none max-h-full max-w-full object-contain"
+      ref={ref}
+      style={{
+        aspectRatio: `${source.width} / ${source.height}`,
+        width: source.width >= source.height ? 18 : "auto",
+        height: source.height > source.width ? 18 : "auto",
+      }}
+    />
+  );
 };
 
 // The thumbnail slot. `target` draws Photoshop's corner brackets around the
