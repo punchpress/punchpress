@@ -21,24 +21,11 @@ import {
 // own store lane, which history never records, so writes need no history
 // mode: `store.atomic` only batches them.
 
-interface CommentMutationWriter {
-  put(records: any[]): void;
-}
-
 export interface CommentBody {
   authorId: string;
   body: string;
   meta?: Record<string, unknown>;
 }
-
-export const commitCommentMutation = <T>(
-  editor,
-  fn: (writer: CommentMutationWriter) => T
-): T => {
-  return editor.store.atomic(() =>
-    fn({ put: (records) => editor.store.put(records) })
-  );
-};
 
 export const postThread = (
   editor,
@@ -55,9 +42,10 @@ export const postThread = (
     pageId: DEFAULT_PAGE_ID,
   });
 
-  commitCommentMutation(editor, ({ put }) =>
-    put([thread, createCommentRecord(thread.id, { authorId, body, meta })])
-  );
+  editor.store.put([
+    thread,
+    createCommentRecord(thread.id, { authorId, body, meta }),
+  ]);
 
   return thread.id;
 };
@@ -69,7 +57,7 @@ export const replyToThread = (
   threadId: string,
   { authorId, body, meta = {} }: CommentBody
 ) => {
-  return commitCommentMutation(editor, ({ put }) => {
+  return editor.store.atomic(() => {
     const thread = getCommentThread(editor, threadId);
 
     if (!thread || thread.isDeleted) {
@@ -85,17 +73,19 @@ export const replyToThread = (
     const reopensWork =
       thread.work?.status === "fixed" && !isAgentAuthorId(authorId);
 
-    put(reopensWork ? [{ ...thread, work: null }, comment] : [comment]);
+    editor.store.put(
+      reopensWork ? [{ ...thread, work: null }, comment] : [comment]
+    );
     return comment.id;
   });
 };
 
 export const editComment = (editor, commentId: string, body: string) => {
-  commitCommentMutation(editor, ({ put }) => {
+  editor.store.atomic(() => {
     const current = getComment(editor, commentId);
 
     if (current && !current.isDeleted) {
-      put([{ ...current, body, editedAt: Date.now() }]);
+      editor.store.put([{ ...current, body, editedAt: Date.now() }]);
     }
   });
 };
@@ -129,11 +119,7 @@ export const setThreadWork = (
   }));
 };
 
-export const moveThread = (
-  editor,
-  threadId: string,
-  anchor: CommentAnchor
-) => {
+export const moveThread = (editor, threadId: string, anchor: CommentAnchor) => {
   updateThread(editor, threadId, (thread) => ({ ...thread, anchor }));
 };
 
@@ -144,7 +130,7 @@ export const deleteThread = (editor, threadId: string) => {
 
 // Deleting a thread's last comment deletes the thread.
 export const deleteComment = (editor, commentId: string) => {
-  commitCommentMutation(editor, ({ put }) => {
+  editor.store.atomic(() => {
     const current = getComment(editor, commentId);
 
     if (!current || current.isDeleted) {
@@ -153,10 +139,10 @@ export const deleteComment = (editor, commentId: string) => {
 
     const isLast = getThreadComments(editor, current.threadId).length <= 1;
     const thread = getCommentThread(editor, current.threadId);
-    put([{ ...current, isDeleted: true }]);
+    editor.store.put([{ ...current, isDeleted: true }]);
 
     if (isLast && thread && !thread.isDeleted) {
-      put([{ ...thread, isDeleted: true }]);
+      editor.store.put([{ ...thread, isDeleted: true }]);
     }
   });
 };
@@ -166,11 +152,11 @@ const updateThread = (
   threadId: string,
   update: (thread: CommentThreadRecord) => CommentThreadRecord
 ) => {
-  commitCommentMutation(editor, ({ put }) => {
+  editor.store.atomic(() => {
     const current = getCommentThread(editor, threadId);
 
     if (current && !current.isDeleted) {
-      put([update(current)]);
+      editor.store.put([update(current)]);
     }
   });
 };

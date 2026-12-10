@@ -1,6 +1,5 @@
 import type { CommentAnchor } from "@punchpress/punch-schema";
 import { getAnchorPinPoint } from "./anchor-geometry";
-import { commitCommentMutation } from "./comment-mutations";
 import { getCommentThread, getCommentThreads } from "./comment-store";
 
 // tldraw `commenting/src/canvas/anchor-lifecycle.ts`, single page:
@@ -68,7 +67,7 @@ export const registerCommentAnchorLifecycle = (editor) => {
     ];
 
     if (updates.length > 0) {
-      commitCommentMutation(editor, ({ put }) => put(updates));
+      editor.store.put(updates);
     }
   });
 
