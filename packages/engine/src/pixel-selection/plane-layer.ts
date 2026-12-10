@@ -19,21 +19,13 @@ export const preparePlaneLayer = async (
     return null;
   }
 
-  const resident = await ensureResidentRasterSurface(editor, node).catch(
-    (error) => {
-      console.warn(
-        `Skipping layer ${nodeId}: its pixels failed to load.`,
-        error
-      );
-      return null;
-    }
-  );
-  const surface = resident?.surface;
-  const target = resident?.target;
+  const bounds =
+    getResidentBounds(editor, node) ??
+    (await loadResidentBounds(editor, node));
   const planeToSurface = getPlaneToSurfaceMatrix(editor, plane, nodeId);
 
   if (
-    !(surface && target && planeToSurface) ||
+    !(bounds && planeToSurface) ||
     editor.rasterResizeOperations.has(nodeId) ||
     editor.getNode(nodeId) !== node
   ) {
@@ -41,10 +33,36 @@ export const preparePlaneLayer = async (
   }
 
   return {
-    bounds: target.bounds,
+    bounds,
     opacity: node.opacity ?? 1,
     planeToSurface,
     targetId: nodeId,
     visibleBounds: { height: node.height, width: node.width, x: 0, y: 0 },
   };
+};
+
+// A resident Canvas may hold unsaved pixels and predate the node's latest
+// move or growth, so it is read through its own geometry, never replaced.
+const getResidentBounds = (editor, node) =>
+  editor.rasterSurface?.getSurfaceGeometry?.(node.id, {
+    height: node.baseHeight ?? node.height,
+    width: node.baseWidth ?? node.width,
+    x: node.baseX ?? 0,
+    y: node.baseY ?? 0,
+  })?.bounds ?? null;
+
+const loadResidentBounds = async (editor, node) => {
+  const resident = await ensureResidentRasterSurface(editor, node).catch(
+    (error) => {
+      console.warn(
+        `Skipping layer ${node.id}: its pixels failed to load.`,
+        error
+      );
+      return null;
+    }
+  );
+
+  return resident?.surface
+    ? (getResidentBounds(editor, node) ?? resident.target.bounds)
+    : null;
 };
