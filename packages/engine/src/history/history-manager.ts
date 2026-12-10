@@ -79,6 +79,24 @@ export class HistoryManager<R extends UnknownRecord> {
     );
   }
 
+  // Every record version an undo or redo can restore.
+  *getRecordedRecords(): Generator<R> {
+    for (const diff of [
+      this.pending,
+      ...[...this.undos, ...this.redos].flatMap((entry) =>
+        entry.type === "diff" ? [entry.diff] : []
+      ),
+    ]) {
+      yield* Object.values(diff.added);
+      yield* Object.values(diff.removed);
+
+      for (const [from, to] of Object.values(diff.updated)) {
+        yield from;
+        yield to;
+      }
+    }
+  }
+
   // Undo steps on the stack (tldraw `getNumUndos`): each stop opens one.
   getNumUndos() {
     return this.undos.filter((entry) => entry.type === "stop").length;

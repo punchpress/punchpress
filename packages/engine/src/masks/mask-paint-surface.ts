@@ -1,3 +1,5 @@
+import { parseColor, toRgb } from "@punchpress/punch-schema";
+import type { HistoryEffect } from "../history/history-manager";
 import type {
   RasterDab,
   RasterRect,
@@ -13,7 +15,7 @@ import type { MaskPlane } from "./mask-plane";
 import type { MaskSurfaces } from "./mask-surfaces";
 
 const TILE_SIZE = 64;
-const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
+const MIN_SOFT_PEAK_COVERAGE = 0.08;
 
 interface StrokeTile {
   before: Uint8ClampedArray;
@@ -24,49 +26,76 @@ interface StrokeTile {
   y: number;
 }
 
+interface SavedTile {
+  after: Uint8ClampedArray;
+  before: Uint8ClampedArray;
+  rect: RasterRect;
+}
+
+// The pixels a stroke paints. `resolve` returns the plane, allocating it the
+// first time a dab lands inside `bounds`, so a stroke that never reaches the
+// mask allocates nothing.
+export interface MaskPaintTarget {
+  bounds: RasterRect;
+  resolve: () => MaskPlane;
+}
+
 // Brush and Eraser on a layer mask, with Photoshop semantics: a stroke moves
 // mask values toward the brush's gray instead of only adding. Dabs build up
 // stroke coverage C (each at its flow); every pixel the stroke touches is
-// lerp(before, gray, min(C, opacity)) from the value it had when the stroke
-// began, so Opacity caps the stroke and each pixel rounds once.
+// lerp(before, gray, C · opacity) from the value it had when the stroke
+// began, so Opacity caps the stroke, soft edges keep their falloff, and each
+// pixel rounds once.
 export const createMaskPaintSurface = (
   nodeId: string,
-  plane: MaskPlane,
+  target: MaskPaintTarget,
   surfaces: MaskSurfaces
 ): RasterSurface => ({
-  beginStroke: (context) => beginMaskStroke(nodeId, plane, surfaces, context),
+  beginStroke: (context) => beginMaskStroke(nodeId, target, surfaces, context),
 });
-
-// Eraser paints white: Punch Press has no background swatch, and white is
-// Photoshop's default background (reveal).
-export const getMaskPaintValue = (context: Readonly<RasterStrokeContext>) =>
-  context.operation === "erase" ? 255 : getLuminance(context.settings.color);
 
 const beginMaskStroke = (
   nodeId: string,
-  plane: MaskPlane,
+  target: MaskPaintTarget,
   surfaces: MaskSurfaces,
   context: Readonly<RasterStrokeContext>
 ): RasterSurfaceSession => {
-  const { bounds, data } = plane;
-  const value = getMaskPaintValue(context);
+  const { bounds } = target;
+  const value =
+    context.operation === "erase" ? 255 : getLuminance(context.settings.color);
   const cap = Math.min(1, Math.max(0, context.settings.opacity ?? 1));
   const tiles = new Map<number, StrokeTile>();
   const columns = Math.ceil(bounds.width / TILE_SIZE);
+  let plane: MaskPlane | null = null;
+  let editsAtStart = 0;
   let dirty: RasterRect | null = null;
 
-  const getTile = (x: number, y: number) => {
-    const key = Math.floor(y / TILE_SIZE) * columns + Math.floor(x / TILE_SIZE);
+  const resolvePlane = () => {
+    if (!plane) {
+      plane = target.resolve();
+      editsAtStart = surfaces.getEditCount(plane);
+      surfaces.setPendingRestore(plane, (copy) => {
+        for (const tile of tiles.values()) {
+          writeRect(copy, bounds.width, tile, tile.before);
+        }
+      });
+    }
+
+    return plane;
+  };
+
+  const getTile = (data: Uint8ClampedArray, column: number, row: number) => {
+    const key = row * columns + column;
     let tile = tiles.get(key);
 
     if (!tile) {
-      const tileX = x - (x % TILE_SIZE);
-      const tileY = y - (y % TILE_SIZE);
+      const x = column * TILE_SIZE;
+      const y = row * TILE_SIZE;
       const rect = {
-        height: Math.min(TILE_SIZE, bounds.height - tileY),
-        width: Math.min(TILE_SIZE, bounds.width - tileX),
-        x: tileX,
-        y: tileY,
+        height: Math.min(TILE_SIZE, bounds.height - y),
+        width: Math.min(TILE_SIZE, bounds.width - x),
+        x,
+        y,
       };
 
       tile = {
@@ -80,51 +109,70 @@ const beginMaskStroke = (
     return tile;
   };
 
-  const writeTiles = (pick: (tile: StrokeTile) => Uint8ClampedArray) => {
-    for (const tile of tiles.values()) {
-      writeRect(data, bounds.width, tile, pick(tile));
-    }
-  };
-
-  const restoreBefore = (copy: Uint8ClampedArray) => {
-    for (const tile of tiles.values()) {
-      writeRect(copy, bounds.width, tile, tile.before);
-    }
-  };
-
-  surfaces.setPendingRestore(plane, restoreBefore);
-
   const paintDab = (dab: RasterDab): RasterRect | null => {
     const reach = getBrushDabRenderBounds(dab);
     const minX = Math.max(0, reach.minX - bounds.x);
     const minY = Math.max(0, reach.minY - bounds.y);
     const maxX = Math.min(bounds.width, reach.maxX - bounds.x);
     const maxY = Math.min(bounds.height, reach.maxY - bounds.y);
+
+    if (minX >= maxX || minY >= maxY) {
+      return null;
+    }
+
+    const { data } = resolvePlane();
+    const kernel = getDabKernel(dab);
+    const offsetX = bounds.x + 0.5 - dab.center.x;
+    const offsetY = bounds.y + 0.5 - dab.center.y;
+    const stride = bounds.width;
     const flow = dab.flow ?? 1;
     let painted = false;
 
-    for (let y = minY; y < maxY; y += 1) {
-      for (let x = minX; x < maxX; x += 1) {
-        const dabCoverage =
-          getRasterDabCoverageAtPoint(dab, {
-            x: bounds.x + x + 0.5,
-            y: bounds.y + y + 0.5,
-          }) * flow;
+    for (
+      let row = Math.floor(minY / TILE_SIZE);
+      row * TILE_SIZE < maxY;
+      row++
+    ) {
+      const top = Math.max(minY, row * TILE_SIZE);
+      const bottom = Math.min(maxY, row * TILE_SIZE + TILE_SIZE);
 
-        if (dabCoverage <= 0) {
-          continue;
+      for (
+        let column = Math.floor(minX / TILE_SIZE);
+        column * TILE_SIZE < maxX;
+        column++
+      ) {
+        const left = Math.max(minX, column * TILE_SIZE);
+        const right = Math.min(maxX, column * TILE_SIZE + TILE_SIZE);
+        let tile: StrokeTile | null = null;
+
+        for (let y = top; y < bottom; y++) {
+          const dy = y + offsetY;
+
+          for (let x = left; x < right; x++) {
+            const dx = x + offsetX;
+            const dabCoverage =
+              (kernel
+                ? sampleKernel(kernel, dx, dy)
+                : getRasterDabCoverageAtPoint(dab, {
+                    x: dab.center.x + dx,
+                    y: dab.center.y + dy,
+                  })) * flow;
+
+            if (dabCoverage <= 0) {
+              continue;
+            }
+
+            tile ??= getTile(data, column, row);
+            const index = (y - tile.y) * tile.width + x - tile.x;
+            const previous = tile.coverage[index];
+            const coverage = previous + dabCoverage * (1 - previous);
+            const before = tile.before[index];
+
+            tile.coverage[index] = coverage;
+            data[y * stride + x] = before + (value - before) * coverage * cap;
+            painted = true;
+          }
         }
-
-        const tile = getTile(x, y);
-        const index = (y - tile.y) * tile.width + x - tile.x;
-        const coverage =
-          tile.coverage[index] + dabCoverage * (1 - tile.coverage[index]);
-        const before = tile.before[index];
-
-        tile.coverage[index] = coverage;
-        data[y * bounds.width + x] =
-          before + (value - before) * Math.min(coverage, cap);
-        painted = true;
       }
     }
 
@@ -146,43 +194,134 @@ const beginMaskStroke = (
         painted = rect ? unionRect(painted, rect) : painted;
       }
 
-      if (painted) {
+      if (plane && painted) {
         surfaces.markEdited(nodeId, plane, painted);
       }
     },
     cancel: () => {
-      writeTiles((tile) => tile.before);
+      if (!plane) {
+        return;
+      }
+
+      for (const tile of tiles.values()) {
+        writeRect(plane.data, bounds.width, tile, tile.before);
+      }
+
       surfaces.setPendingRestore(plane, null);
-      surfaces.markEdited(nodeId, plane);
+      surfaces.markRestored(nodeId, plane, editsAtStart);
     },
     commit: () => {
-      surfaces.setPendingRestore(plane, null);
+      const painted = plane;
 
-      if (!dirty) {
+      if (painted) {
+        surfaces.setPendingRestore(painted, null);
+      }
+
+      if (!(painted && dirty)) {
         return { dirtyRegion: null, targetId: context.target.id };
       }
 
-      const after = new Map(
-        [...tiles.values()].map((tile) => [
-          tile,
-          readRect(data, bounds.width, tile),
-        ])
+      const saved = [...tiles.values()].map(
+        ({ before, height, width, x, y }) => {
+          const rect = { height, width, x, y };
+
+          return {
+            after: readRect(painted.data, bounds.width, rect),
+            before,
+            rect,
+          };
+        }
       );
-      const apply = (pick: (tile: StrokeTile) => Uint8ClampedArray) => () => {
-        writeTiles(pick);
-        surfaces.markEdited(nodeId, plane);
-      };
 
       return {
         dirtyRegion: dirty,
-        patch: {
-          redo: apply((tile) => after.get(tile) as Uint8ClampedArray),
-          undo: apply((tile) => tile.before),
-        },
+        patch: createStrokePatch(nodeId, painted, surfaces, saved),
         targetId: context.target.id,
       };
     },
   };
+};
+
+// Undo keeps only each touched tile's bytes before and after; built outside
+// the stroke's scope so the closures cannot pin its coverage buffers.
+const createStrokePatch = (
+  nodeId: string,
+  plane: MaskPlane,
+  surfaces: MaskSurfaces,
+  saved: SavedTile[]
+): HistoryEffect => {
+  const apply = (pick: "after" | "before") => () => {
+    for (const tile of saved) {
+      writeRect(plane.data, plane.bounds.width, tile.rect, tile[pick]);
+    }
+
+    surfaces.markEdited(nodeId, plane);
+  };
+
+  return { redo: apply("after"), undo: apply("before") };
+};
+
+interface DabKernel {
+  cos: number;
+  hardness: number;
+  limit: number;
+  peak: number;
+  radius: number;
+  scaleX: number;
+  scaleY: number;
+  sin: number;
+}
+
+// Round tips inline the brush falloff (tools/brush-mask) so the pixel loop
+// makes no calls; sampled tips return null and use the shared sampler.
+const getDabKernel = (dab: RasterDab): DabKernel | null => {
+  const radiusX = dab.size / 2;
+  const radiusY = (dab.size * dab.roundness) / 2;
+
+  if (dab.tip.kind !== "round" || !(radiusX > 0 && radiusY > 0)) {
+    return null;
+  }
+
+  const angle = (-dab.angle * Math.PI) / 180;
+  const hardness = Math.min(1, Math.max(0, dab.hardness));
+  const radius = Math.min(radiusX, radiusY);
+
+  return {
+    cos: Math.cos(angle),
+    hardness,
+    limit: hardness >= 1 ? ((radius + 0.5) / radius) ** 2 : 1,
+    peak:
+      MIN_SOFT_PEAK_COVERAGE +
+      (1 - MIN_SOFT_PEAK_COVERAGE) * (1 - (1 - hardness) ** 4),
+    radius,
+    scaleX: 1 / radiusX,
+    scaleY: 1 / radiusY,
+    sin: Math.sin(angle),
+  };
+};
+
+const sampleKernel = (kernel: DabKernel, dx: number, dy: number) => {
+  const nx = (dx * kernel.cos - dy * kernel.sin) * kernel.scaleX;
+  const ny = (dx * kernel.sin + dy * kernel.cos) * kernel.scaleY;
+  const distanceSquared = nx * nx + ny * ny;
+
+  if (distanceSquared >= kernel.limit) {
+    return 0;
+  }
+
+  const distance = Math.sqrt(distanceSquared);
+
+  if (kernel.hardness >= 1) {
+    const edge = kernel.radius + 0.5 - distance * kernel.radius;
+    return edge > 1 ? 1 : edge;
+  }
+
+  if (distance <= kernel.hardness) {
+    return kernel.peak;
+  }
+
+  const t = (distance - kernel.hardness) / (1 - kernel.hardness);
+  return (1 - t * t * (3 - 2 * t)) * kernel.peak;
 };
 
 const readRect = (
@@ -233,18 +372,14 @@ const unionRect = (
   };
 };
 
-// Rec. 601 luma of a `#RRGGBB` brush color, 0..255.
+// Rec. 601 luma of the brush color, 0..255; unparseable colors paint black.
 const getLuminance = (color: string) => {
-  const hex = HEX_COLOR.exec(color.trim())?.[1];
+  const parsed = parseColor(color);
 
-  if (!hex) {
+  if (!parsed) {
     return 0;
   }
 
-  const channel = (offset: number) =>
-    Number.parseInt(hex.slice(offset, offset + 2), 16);
-
-  return Math.round(
-    0.299 * channel(0) + 0.587 * channel(2) + 0.114 * channel(4)
-  );
+  const { b, g, r } = toRgb(parsed.color);
+  return Math.round(0.299 * r + 0.587 * g + 0.114 * b);
 };

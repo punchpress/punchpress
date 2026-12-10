@@ -61,6 +61,10 @@ const paint = async (
     smoothing: 0,
     spacing: 0.1,
   });
+  await stroke(editor, points);
+};
+
+const stroke = async (editor: Editor, points: { x: number; y: number }[]) => {
   const [first, ...rest] = points;
   const session = editor.currentTool.onNodePointerDown({
     node: editor.getNode("photo"),
@@ -146,6 +150,118 @@ describe("layer mask painting", () => {
     editor.redo();
     expect(maskValue(editor, 50, 50)).toBe(255);
     expect(savedAlpha(savedMask(editor).src, 50, 50, 100)).toBe(255);
+  });
+
+  test("Opacity scales a dab's antialiased edge instead of flattening it", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+
+    await paint(editor, "#FFFFFF", [{ x: 50.25, y: 50.5 }], 0.5);
+
+    expect(maskValue(editor, 50, 50)).toBe(128);
+    expect(maskValue(editor, 55, 50)).toBe(32);
+  });
+
+  test("brush colors paint their gray whether hex or rgb()", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+
+    await paint(editor, "#fff", [{ x: 20, y: 20 }]);
+    await paint(editor, "rgb(128, 128, 128)", [{ x: 50, y: 50 }]);
+
+    expect(maskValue(editor, 20, 20)).toBe(255);
+    expect(maskValue(editor, 50, 50)).toBe(128);
+  });
+
+  test("a stroke that never reaches the image allocates nothing and adds no undo step", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    const undoSteps = editor.history.getNumUndos();
+
+    await paint(editor, "#FFFFFF", [
+      { x: 400, y: 400 },
+      { x: 420, y: 400 },
+    ]);
+
+    expect(editor.getMaskPixels("photo")).toBeNull();
+    expect(editor.getNode("photo").mask.bounds).toEqual({
+      height: 0,
+      width: 0,
+      x: 0,
+      y: 0,
+    });
+    expect(editor.history.getNumUndos()).toBe(undoSteps);
+  });
+
+  test("undoing the first stroke hands listeners the painted plane, not a fresh blank one", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    const painted = editor.getMaskPixels("photo");
+    const seen = new Set<unknown>();
+    editor.subscribeMaskPixels(() => {
+      seen.add(editor.getMaskPixels("photo"));
+    });
+
+    editor.undo();
+
+    expect([...seen].filter(Boolean)).toEqual([painted]);
+    expect(editor.getMaskPixels("photo")).toBeNull();
+  });
+
+  test("a cancelled stroke restores the pixels and leaves the saved PNG current", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    const saved = savedMask(editor).src;
+    const plane = editor.getMaskPixels("photo");
+    const edits = editor.maskSurfaces.getEditCount(plane);
+    const session = editor.currentTool.onNodePointerDown({
+      node: editor.getNode("photo"),
+      point: { x: 20, y: 20 },
+    });
+
+    session.cancel();
+
+    expect(maskValue(editor, 20, 20)).toBe(0);
+    expect(editor.maskSurfaces.getEditCount(plane)).toBe(edits);
+    expect(savedMask(editor).src).toBe(saved);
+  });
+
+  test("undoing a relink brings back the unsaved strokes it resampled", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    editor.setMask({ linked: false });
+    editor.updateNode("photo", (node) => ({
+      ...node,
+      transform: { ...node.transform, x: 30 },
+    }));
+    editor.setMask({ linked: true });
+    expect(maskValue(editor, 20, 50)).toBe(255);
+
+    editor.undo();
+
+    expect(editor.getNode("photo").mask.linked).toBe(false);
+    expect(maskValue(editor, 50, 50)).toBe(255);
+    expect(maskValue(editor, 20, 50)).toBe(0);
+  });
+
+  test("a deleted layer's plane is released once undo can no longer restore it", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    const painted = editor.getMaskPixels("photo");
+    const mask = editor.getNode("photo").mask;
+    editor.deleteNode("photo");
+
+    editor.undo();
+    expect(editor.getMaskPixels("photo")).toBe(painted);
+    editor.redo();
+    editor.resetHistory();
+
+    expect(editor.maskSurfaces.get("photo", mask)).not.toBe(painted);
+    expect(editor.maskSurfaces.get("photo", mask)?.data[50 * 100 + 50]).toBe(0);
   });
 
   test("Eraser on a mask paints white", async () => {

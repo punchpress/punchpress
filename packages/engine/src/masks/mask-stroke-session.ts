@@ -1,7 +1,7 @@
-import type { HistoryEffect } from "../history/history-manager";
 import type {
   RasterOperation,
   RasterPoint,
+  RasterRect,
   RasterStrokeSettings,
 } from "../raster/contracts";
 import { createRasterStroke, type RasterStroke } from "../raster/stroke";
@@ -19,12 +19,11 @@ interface MaskStrokeInput {
 }
 
 // One Brush or Eraser stroke on a layer mask: one undo step whose effect
-// patches exactly the pixels the stroke changed. The first stroke on an
-// unpainted mask allocates its pixels in the same step.
+// patches exactly the pixels the stroke changed. The first stroke to reach
+// an unpainted mask allocates its pixels in the same step.
 export class MaskStrokeSession {
   readonly preservePointerSamples = true;
   readonly ready = Promise.resolve();
-  private readonly allocation: HistoryEffect | null;
   private readonly committedNodes: readonly unknown[];
   private readonly editor: any;
   private readonly historyMark: string;
@@ -42,17 +41,17 @@ export class MaskStrokeSession {
       return null;
     }
 
-    return new MaskStrokeSession(input);
+    const bounds =
+      input.editor.maskSurfaces.get(node.id, mask)?.bounds ??
+      getMaskAllocationBounds(input.editor, node, mask);
+
+    return bounds ? new MaskStrokeSession(input, bounds) : null;
   }
 
-  private constructor({
-    editor,
-    nodeId,
-    onEnd,
-    operation,
-    point,
-    settings,
-  }: MaskStrokeInput) {
+  private constructor(
+    { editor, nodeId, onEnd, operation, point, settings }: MaskStrokeInput,
+    bounds: RasterRect
+  ) {
     this.editor = editor;
     this.onEnd = onEnd;
     this.committedNodes = editor.nodes;
@@ -61,40 +60,20 @@ export class MaskStrokeSession {
     );
 
     const node = editor.getNode(nodeId);
-    let plane = editor.maskSurfaces.get(nodeId, node.mask);
-    let allocation: HistoryEffect | null = null;
-
-    if (!plane) {
-      const bounds = getMaskAllocationBounds(editor, node, node.mask) ?? {
-        height: 1,
-        width: 1,
-        x: 0,
-        y: 0,
-      };
-
-      editor.getState().updateNodeById(nodeId, (current) => ({
-        ...current,
-        mask: { ...current.mask, bounds },
-      }));
-      plane = createMaskPlane(bounds, node.mask.outside);
-      allocation = editor.maskSurfaces.install(
-        nodeId,
-        editor.getNode(nodeId).mask,
-        plane
-      );
-    }
-
-    this.allocation = allocation;
     this.toMask = getDocumentToMask(editor, node, node.mask);
     this.stroke = createRasterStroke({
       operation,
       point: this.toMask(point),
       settings,
-      surface: createMaskPaintSurface(nodeId, plane, editor.maskSurfaces),
+      surface: createMaskPaintSurface(
+        nodeId,
+        { bounds, resolve: () => resolvePlane(editor, nodeId, bounds) },
+        editor.maskSurfaces
+      ),
       target: {
-        bounds: plane.bounds,
+        bounds,
         id: `${nodeId}:mask`,
-        pixelSize: { height: plane.bounds.height, width: plane.bounds.width },
+        pixelSize: { height: bounds.height, width: bounds.width },
       },
     });
   }
@@ -129,22 +108,15 @@ export class MaskStrokeSession {
 
     this.ended = true;
     const { patch } = this.stroke.commit();
-    const allocation = this.allocation;
-    const effect =
-      patch || allocation
-        ? {
-            redo: () => {
-              allocation?.redo();
-              patch?.redo();
-            },
-            undo: () => {
-              patch?.undo();
-              allocation?.undo();
-            },
-          }
-        : null;
 
-    this.editor.commitHistoryStep(this.historyMark, effect);
+    // A stroke that changed no pixels leaves no step, and drops the
+    // allocation its first dab may have made.
+    if (patch) {
+      this.editor.commitHistoryStep(this.historyMark, patch);
+    } else {
+      this.editor.revertToMark(this.historyMark);
+    }
+
     this.onEnd(this);
     return this.ready;
   }
@@ -156,7 +128,6 @@ export class MaskStrokeSession {
 
     this.ended = true;
     this.stroke.cancel();
-    this.allocation?.undo();
     this.editor.revertToMark(this.historyMark);
     this.onEnd(this);
   }
@@ -169,3 +140,23 @@ export class MaskStrokeSession {
     return null;
   }
 }
+
+// The plane the stroke paints: the resident one, or on an unpainted mask a
+// new one at the allocation bounds, recorded in the stroke's undo step.
+const resolvePlane = (editor, nodeId: string, bounds: RasterRect) => {
+  const resident = editor.maskSurfaces.get(nodeId, editor.getNode(nodeId).mask);
+
+  if (resident) {
+    return resident;
+  }
+
+  editor.getState().updateNodeById(nodeId, (current) => ({
+    ...current,
+    mask: { ...current.mask, bounds },
+  }));
+  const mask = editor.getNode(nodeId).mask;
+  const plane = createMaskPlane(bounds, mask.outside);
+
+  editor.maskSurfaces.install(nodeId, mask, plane);
+  return plane;
+};

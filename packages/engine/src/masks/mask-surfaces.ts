@@ -1,4 +1,3 @@
-import type { HistoryEffect } from "../history/history-manager";
 import type { RasterRect } from "../raster/contracts";
 import { createMaskPlane, type MaskPlane, resampleGrid } from "./mask-plane";
 import { decodePngDataUrl, encodeMaskPng, getAlphaChannel } from "./mask-png";
@@ -9,6 +8,39 @@ interface MaskFields {
   src?: string;
 }
 
+interface PlaneEntry {
+  bounds: RasterRect;
+  plane: MaskPlane;
+  src: string | undefined;
+}
+
+// Mask states that undo or redo can still reach: which nodes have a mask at
+// which bounds, and every mask PNG those states may resolve to.
+export interface ReachableMasks {
+  bounds: Map<string, RasterRect[]>;
+  sources: Set<string>;
+}
+
+// Collects the mask states that `records` (the document and every record
+// undo or redo can restore) describe.
+export const getReachableMasks = (records: Iterable<any>): ReachableMasks => {
+  const bounds = new Map<string, RasterRect[]>();
+  const sources = new Set<string>();
+
+  for (const record of records) {
+    if (record?.typeName === "asset" && typeof record.props?.src === "string") {
+      sources.add(record.props.src);
+    } else if (record?.typeName === "node" && record.mask) {
+      bounds.set(record.id, [
+        ...(bounds.get(record.id) ?? []),
+        record.mask.bounds,
+      ]);
+    }
+  }
+
+  return { bounds, sources };
+};
+
 // `rect` bounds the changed pixels in plane coordinates (0, 0 at the plane's
 // top left); absent when the whole plane may have changed.
 export type MaskPixelsListener = (nodeId: string, rect?: RasterRect) => void;
@@ -17,12 +49,13 @@ export type MaskPixelsListener = (nodeId: string, rect?: RasterRect) => void;
 // strokes edit these in place as history effects and PNG encoding waits for
 // save or export.
 //
-// Each node keeps one plane per mask state it has been in, keyed by the
+// Each node keeps one plane per mask state it has been in, matched by the
 // record's `src` and `bounds`. Commands that change pixels write a new
 // `src`, so undoing them finds the old plane again; rebases that only move a
-// mask share the pixel buffer under the new bounds.
+// mask share the pixel buffer under the new bounds. `retain` drops the
+// planes no reachable state refers to.
 export class MaskSurfaces {
-  private readonly planes = new Map<string, Map<string, MaskPlane>>();
+  private readonly planes = new Map<string, PlaneEntry[]>();
   private readonly edits = new WeakMap<Uint8ClampedArray, number>();
   private readonly encoded = new WeakMap<
     Uint8ClampedArray,
@@ -41,11 +74,10 @@ export class MaskSurfaces {
       return null;
     }
 
-    const key = getKey(mask);
-    const cached = this.planes.get(nodeId)?.get(key);
+    const cached = this.find(nodeId, mask);
 
     if (cached) {
-      return cached;
+      return cached.plane;
     }
 
     const plane = mask.src
@@ -53,28 +85,55 @@ export class MaskSurfaces {
       : createMaskPlane(mask.bounds, mask.outside);
 
     if (plane) {
-      this.setPlane(nodeId, key, plane);
+      this.put(nodeId, mask, plane);
     }
 
     return plane;
   }
 
-  // Makes `plane` the pixels for `mask`; the returned effect restores what
-  // that state resolved to before.
-  install(nodeId: string, mask: MaskFields, plane: MaskPlane): HistoryEffect {
-    const key = getKey(mask);
-    const previous = this.planes.get(nodeId)?.get(key) ?? null;
-    const apply = (next: MaskPlane | null) => {
-      if (next) {
-        this.setPlane(nodeId, key, next);
-      } else {
-        this.planes.get(nodeId)?.delete(key);
-      }
-      this.notify(nodeId);
-    };
+  // Makes `plane` the pixels for `mask`. Earlier states keep their planes,
+  // so undo needs no effect to find them.
+  install(nodeId: string, mask: MaskFields, plane: MaskPlane) {
+    this.put(nodeId, mask, plane);
+    this.notify(nodeId);
+  }
 
-    apply(plane);
-    return { redo: () => apply(plane), undo: () => apply(previous) };
+  private put(nodeId: string, mask: MaskFields, plane: MaskPlane) {
+    const entry = { bounds: { ...mask.bounds }, plane, src: mask.src };
+    const entries = this.planes.get(nodeId) ?? [];
+    const index = entries.findIndex((current) => matches(current, mask));
+
+    if (index === -1) {
+      entries.push(entry);
+    } else {
+      entries[index] = entry;
+    }
+
+    this.planes.set(nodeId, entries);
+  }
+
+  // Drops planes for mask states nothing can return to.
+  retain(getReachable: () => ReachableMasks) {
+    if (this.planes.size === 0) {
+      return;
+    }
+
+    const reachable = getReachable();
+
+    for (const [nodeId, entries] of this.planes) {
+      const bounds = reachable.bounds.get(nodeId) ?? [];
+      const kept = entries.filter(
+        (entry) =>
+          bounds.some((rect) => isSameRect(rect, entry.bounds)) &&
+          (entry.src === undefined || reachable.sources.has(entry.src))
+      );
+
+      if (kept.length === 0) {
+        this.planes.delete(nodeId);
+      } else if (kept.length < entries.length) {
+        this.planes.set(nodeId, kept);
+      }
+    }
   }
 
   // Pixel edits since the plane was decoded or created; zero means the
@@ -86,6 +145,12 @@ export class MaskSurfaces {
   markEdited(nodeId: string, plane: MaskPlane, rect?: RasterRect) {
     this.edits.set(plane.data, this.getEditCount(plane) + 1);
     this.notify(nodeId, rect);
+  }
+
+  // A cancelled stroke put back the pixels it found at `editCount` edits.
+  markRestored(nodeId: string, plane: MaskPlane, editCount: number) {
+    this.edits.set(plane.data, editCount);
+    this.notify(nodeId);
   }
 
   // While a stroke is open, snapshots read the pixels it started from.
@@ -145,16 +210,20 @@ export class MaskSurfaces {
     this.pendingRestores.clear();
   }
 
-  private setPlane(nodeId: string, key: string, plane: MaskPlane) {
-    const byKey = this.planes.get(nodeId) ?? new Map<string, MaskPlane>();
-
-    byKey.set(key, plane);
-    this.planes.set(nodeId, byKey);
+  private find(nodeId: string, mask: MaskFields) {
+    return this.planes.get(nodeId)?.find((entry) => matches(entry, mask));
   }
 }
 
-const getKey = ({ bounds, src }: MaskFields) =>
-  `${src ?? ""}|${bounds.x},${bounds.y},${bounds.width},${bounds.height}`;
+// Same instance in the common case, so the string compare is a pointer check.
+const matches = (entry: PlaneEntry, mask: MaskFields) =>
+  entry.src === mask.src && isSameRect(entry.bounds, mask.bounds);
+
+const isSameRect = (first: RasterRect, second: RasterRect) =>
+  first.x === second.x &&
+  first.y === second.y &&
+  first.width === second.width &&
+  first.height === second.height;
 
 const decodeMaskPlane = (
   src: string,

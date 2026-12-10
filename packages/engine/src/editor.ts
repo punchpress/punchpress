@@ -436,7 +436,7 @@ import {
 } from "./masks/layer-mask-commands";
 import { applyMask as applyEditorMask } from "./masks/mask-bake";
 import type { MaskSettingsPatch } from "./masks/mask-link";
-import { MaskSurfaces } from "./masks/mask-surfaces";
+import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
 import type { MaskPixelsListener } from "./masks/mask-surfaces";
 import {
   editMask as editEditorMask,
@@ -625,7 +625,15 @@ export class Editor {
     this.viewportPresentationListeners = new Set();
     this.viewportPresentationRevision = 0;
     this.history = new HistoryManager<PunchRecord>({
-      onChange: () => this.notifyDirtyStateChanged(),
+      onChange: () => {
+        this.notifyDirtyStateChanged();
+        this.maskSurfaces.retain(() =>
+          getReachableMasks([
+            ...Object.values(this.store.getRecords()),
+            ...this.history.getRecordedRecords(),
+          ])
+        );
+      },
       // Undo covers the drawing; comments and other lanes stay out.
       shouldRecord: (record) =>
         this.store.schema.getType(record.typeName)?.lane === MAIN_LANE,
