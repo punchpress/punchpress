@@ -85,7 +85,7 @@ const resolvePaint = (
   const server = session.elementsById.get(id);
 
   if (server?.localName === "linearGradient") {
-    const paint = buildLinearGradient(session, server, geometry, scope.path);
+    const paint = buildLinearGradient(session, server, geometry, scope);
     return paint ? { opacity: 1, paint } : null;
   }
 

@@ -1,7 +1,8 @@
 import { parseColor } from "@punchpress/punch-schema";
 import type { Paint } from "../../appearance/appearance-types";
-import type { ImportSession } from "./import-session";
+import type { ImportScope, ImportSession } from "./import-session";
 import { getChildElements } from "./parse-xml";
+import { parseUnit, readDeclarations } from "./resolve-styles";
 import {
   applyMatrix,
   type Matrix,
@@ -34,6 +35,7 @@ interface Stop {
 
 const MAX_STOPS = 8;
 const MAX_HREF_DEPTH = 8;
+const STOP_PROPERTIES = ["stop-color", "stop-opacity"];
 
 export const getGradientStops = (session: ImportSession, element: Element) => {
   const chain = getHrefChain(session, element);
@@ -50,7 +52,7 @@ export const buildLinearGradient = (
   session: ImportSession,
   element: Element,
   geometry: PaintGeometry,
-  path: string
+  scope: ImportScope
 ): Paint | null => {
   const stops = normalizeStops(getGradientStops(session, element));
 
@@ -71,16 +73,24 @@ export const buildLinearGradient = (
   if ((read("spreadMethod") ?? "pad") !== "pad") {
     session.report.count({
       kind: "approximated",
-      path,
+      path: scope.path,
       what: "gradient-spread",
     });
   }
 
   const userSpace = read("gradientUnits") === "userSpaceOnUse";
-  // Bounding-box units read `50%` as 0.5; user-space percentages (relative
-  // to the viewport) are rare and read as 0.
-  const coordinate = (name: string, fallback: string) =>
-    parseLength(read(name) ?? fallback, { percentOf: userSpace ? 0 : 1 }) ?? 0;
+  // Bounding-box units read `50%` as 0.5; user-space percentages are of the
+  // viewport.
+  const coordinate = (name: string, fallback: string) => {
+    const extent = name.startsWith("x")
+      ? scope.viewport.width
+      : scope.viewport.height;
+    return (
+      parseLength(read(name) ?? fallback, {
+        percentOf: userSpace ? extent : 1,
+      }) ?? 0
+    );
+  };
   const box = geometry.userBox;
   const unitSpace: Matrix = userSpace
     ? [1, 0, 0, 1, 0, 0]
@@ -130,13 +140,9 @@ const readStops = (element: Element): Stop[] => {
   return getChildElements(element)
     .filter((child) => child.localName === "stop")
     .map((stop) => {
-      const style = readInlineStyle(stop);
-      const parsed = parseColor(
-        style.get("stop-color") ?? stop.getAttribute("stop-color") ?? "#000000"
-      );
-      const opacity = Number.parseFloat(
-        style.get("stop-opacity") ?? stop.getAttribute("stop-opacity") ?? "1"
-      );
+      const style = readDeclarations(stop, STOP_PROPERTIES);
+      const parsed = parseColor(style.get("stop-color") ?? "#000000");
+      const opacity = parseUnit(style.get("stop-opacity") ?? "1");
       const offset = stop.getAttribute("offset") ?? "0";
 
       return {
@@ -144,8 +150,7 @@ const readStops = (element: Element): Stop[] => {
         offset: offset.trim().endsWith("%")
           ? Number.parseFloat(offset) / 100
           : Number.parseFloat(offset),
-        opacity:
-          (parsed?.opacity ?? 0) * (Number.isFinite(opacity) ? opacity : 1),
+        opacity: (parsed?.opacity ?? 0) * (opacity ?? 1),
       };
     });
 };
@@ -183,17 +188,3 @@ const normalizePoint = ({ x, y }: { x: number; y: number }, box: Box) => {
 
 const clampUnit = (value: number) =>
   Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
-
-const readInlineStyle = (element: Element) => {
-  const entries = new Map<string, string>();
-
-  for (const entry of (element.getAttribute("style") ?? "").split(";")) {
-    const [name, value] = entry.split(":");
-
-    if (name && value) {
-      entries.set(name.trim(), value.trim());
-    }
-  }
-
-  return entries;
-};

@@ -9,10 +9,10 @@ import {
   isHidden,
 } from "./import-session";
 import { importText } from "./import-text";
+import { applyUseStyle, importUse } from "./import-use";
 import { getChildElements, SVG_NAMESPACE } from "./parse-xml";
-import { resolveStyle } from "./resolve-styles";
-import { multiply, parseTransform, translate } from "./svg-matrix";
-import { parseLength } from "./svg-values";
+import { resolveStyle, type SvgStyle } from "./resolve-styles";
+import { multiply, parseTransform } from "./svg-matrix";
 import { getViewport } from "./svg-viewport";
 
 type ElementImporter = (
@@ -73,10 +73,13 @@ export const importChildren = (
   }
 };
 
-const importElement = (
+// `useStyle` is the style of a `<use>` expanding this element: its opacity
+// and display apply on top of the element's own.
+export const importElement = (
   session: ImportSession,
   element: Element,
-  parentScope: ImportScope
+  parentScope: ImportScope,
+  useStyle?: SvgStyle
 ) => {
   const importer = ELEMENT_IMPORTERS[element.localName];
 
@@ -93,7 +96,10 @@ const importElement = (
     return;
   }
 
-  const style = resolveStyle(element, parentScope.style);
+  const style = applyUseStyle(
+    resolveStyle(element, parentScope.style),
+    useStyle
+  );
 
   for (const [key, name] of UNSUPPORTED_REFERENCES) {
     if (style[key]) {
@@ -133,7 +139,7 @@ const importElement = (
 
 // Groups keep their name and opacity; their transform is baked into the
 // children so group transforms stay identity. Empty groups are pruned later.
-const importGroup = (
+export const importGroup = (
   session: ImportSession,
   element: Element,
   scope: ImportScope
@@ -168,58 +174,4 @@ const importNestedSvg = (
     matrix: multiply(scope.matrix, viewport.matrix),
     viewport: viewport.userSize,
   });
-};
-
-// `<use>` imports its target in place: the target inherits the use's style
-// and sits under its x/y. Cycles are cut; expansion counts against the
-// element budget.
-const importUse = (
-  session: ImportSession,
-  element: Element,
-  scope: ImportScope
-) => {
-  const href =
-    element.getAttribute("href") || element.getAttribute("xlink:href") || "";
-  const target = href.startsWith("#")
-    ? session.elementsById.get(href.slice(1))
-    : null;
-
-  if (!target || session.activeUses.has(element)) {
-    session.report.count({
-      element: "use",
-      kind: "unsupported-element",
-      path: scope.path,
-    });
-    return;
-  }
-
-  const placed = {
-    ...scope,
-    matrix: multiply(
-      scope.matrix,
-      translate(
-        parseLength(element.getAttribute("x"), {
-          percentOf: scope.viewport.width,
-        }) ?? 0,
-        parseLength(element.getAttribute("y"), {
-          percentOf: scope.viewport.height,
-        }) ?? 0
-      )
-    ),
-  };
-
-  session.activeUses.add(element);
-
-  try {
-    if (target.localName === "symbol") {
-      importGroup(session, target, {
-        ...placed,
-        style: resolveStyle(target, placed.style),
-      });
-    } else {
-      importElement(session, target, placed);
-    }
-  } finally {
-    session.activeUses.delete(element);
-  }
 };
