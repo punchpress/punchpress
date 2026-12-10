@@ -288,30 +288,70 @@ const getPreview = (editor, unit: CompositeUnit) => {
     return null;
   }
 
-  const ids = new Set<string>(preview.nodeIds ?? []);
-  const touches = (node: CompositeNode): boolean =>
-    ids.has(node.id) ||
-    (node.content.kind === "group" &&
-      node.content.units.some((child) => getUnitNodes(child).some(touches)));
+  const unitIds = new Set(getUnitNodeIds(unit));
+  const moving = getPreviewNodeIds(preview).filter((nodeId) =>
+    unitIds.has(nodeId)
+  );
 
-  if (!getUnitNodes(unit).some(touches)) {
+  if (moving.length === 0) {
     return null;
   }
 
   const nodeUpdate = preview.resize?.nodeUpdate;
 
-  if (nodeUpdate && ids.size === 1) {
+  if (nodeUpdate && preview.nodeIds?.length === 1) {
     const resized = getCompositePlan(editor, getUnitNodes(unit)[0].id, {
-      nodeId: [...ids][0],
+      nodeId: preview.nodeIds[0],
       nodeUpdate,
     });
 
-    return resized ? { ids, matrix: null, unit: resized.unit } : null;
+    return resized
+      ? { ids: new Set(moving), matrix: null, unit: resized.unit }
+      : null;
   }
 
   const matrix = getPreviewMatrix(preview);
+  const ids = new Set(moving);
 
-  return matrix ? { ids, matrix, unit: null } : null;
+  // Nodes under a moving node in this unit take its matrix as they paint.
+  return matrix
+    ? {
+        ids: new Set(
+          moving.filter((nodeId) => !hasAncestorIn(editor, nodeId, ids))
+        ),
+        matrix,
+        unit: null,
+      }
+    : null;
+};
+
+// Resizing a group scales each of its leaves in place (no group transform
+// carries them), so a resize preview moves every node it changes.
+const getPreviewNodeIds = (preview): string[] => [
+  ...(preview.nodeIds ?? []),
+  ...(preview.resize ? (preview.effectiveNodeIdSet ?? []) : []),
+];
+
+const getUnitNodeIds = (unit: CompositeUnit): string[] =>
+  getUnitNodes(unit).flatMap((node) => [
+    node.id,
+    ...(node.content.kind === "group"
+      ? node.content.units.flatMap(getUnitNodeIds)
+      : []),
+  ]);
+
+const hasAncestorIn = (editor, nodeId: string, ids: ReadonlySet<string>) => {
+  for (
+    let parentId = editor.getNode(nodeId)?.parentId;
+    parentId;
+    parentId = editor.getNode(parentId)?.parentId
+  ) {
+    if (ids.has(parentId)) {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 const getPreviewMatrix = (preview): DOMMatrix | null => {

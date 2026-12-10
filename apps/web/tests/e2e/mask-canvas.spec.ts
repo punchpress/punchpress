@@ -423,6 +423,58 @@ test("an unlinked mask stays put while its layer's drag previews", async ({
   ).toEqual([RED, background]);
 });
 
+test("a masked layer follows its group's resize preview", async ({ page }) => {
+  await open(page, [
+    {
+      id: "art",
+      name: "art",
+      opacity: 1,
+      parentId: "root",
+      transform: at(0, 0),
+      type: "group",
+      visible: true,
+    },
+    image(
+      "photo",
+      0,
+      100,
+      encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
+      {
+        mask: {
+          assetId: null,
+          bounds: { height: 20, width: 20, x: 0, y: 0 },
+          density: 1,
+          enabled: true,
+          feather: 0,
+          linked: true,
+          outside: 255,
+          placement: null,
+          src: encodePngDataUrl(20, 20, () => [0, 0, 0, 0]),
+        },
+        parentId: "art",
+      }
+    ),
+  ]);
+  const [background] = await readCanvas(page, [[300, 300]]);
+
+  await page.evaluate(() =>
+    window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
+      effectiveNodeIdSet: new Set(["photo"]),
+      nodeIdSet: new Set(["art", "photo"]),
+      nodeIds: ["art"],
+      resize: { anchorCanvas: { x: 0, y: 0 }, scale: 2 },
+    })
+  );
+
+  expect(
+    await readCanvas(page, [
+      [30, 30],
+      [50, 50],
+      [150, 150],
+    ])
+  ).toEqual([background, RED, RED]);
+});
+
 test("a clipped layer in mask view shows its mask past the base", async ({
   page,
 }) => {
