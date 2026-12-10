@@ -1,5 +1,5 @@
 import type { OptionControl, OptionScrub } from "@punchpress/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 // One generic control per spec kind. Range drags run as a scrub, so a drag
 // is one undo step for selection options.
@@ -90,6 +90,8 @@ const RangeControl = ({ option }: { option: OptionControl }) => {
     scrub.current = null;
   };
 
+  useEffect(() => () => scrub.current?.commit(), []);
+
   if (spec.kind !== "range") {
     return null;
   }
@@ -103,8 +105,10 @@ const RangeControl = ({ option }: { option: OptionControl }) => {
         max={spec.max}
         min={spec.min}
         onChange={(event) => option.set(event.target.valueAsNumber)}
+        onLostPointerCapture={settle}
         onPointerCancel={settle}
-        onPointerDown={() => {
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
           scrub.current = option.beginScrub();
         }}
         onPointerUp={settle}

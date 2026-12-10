@@ -126,6 +126,33 @@ describe("option schemas", () => {
     expect(editor.canUndo).toBe(false);
   });
 
+  test("an abandoned scrub commits before the next command", () => {
+    const editor = editorWithShapes([shape("a", { opacity: 1 })]);
+
+    editor.beginOptionScrub("selection", "opacity");
+    editor.setOption("selection", "opacity", 0.5);
+    editor.flip("horizontal");
+
+    expect(editor.canUndo).toBe(true);
+    editor.undo();
+    expect(editor.getNode("a").opacity).toBe(0.5);
+    editor.undo();
+    expect(editor.getNode("a").opacity).toBe(1);
+  });
+
+  test("setting another option commits an open scrub first", () => {
+    const editor = editorWithShapes([shape("a", { opacity: 1 })]);
+
+    editor.beginOptionScrub("selection", "opacity");
+    editor.setOption("selection", "opacity", 0.5);
+    editor.setOption("selection", "width", 40);
+
+    editor.undo();
+    expect(editor.getNode("a")).toMatchObject({ opacity: 0.5, width: 100 });
+    editor.undo();
+    expect(editor.getNode("a")).toMatchObject({ opacity: 1, width: 100 });
+  });
+
   test("a cancelled scrub restores the original value", () => {
     const editor = editorWithShapes([shape("a", { opacity: 0.4 })]);
     const scrub = editor.beginOptionScrub();

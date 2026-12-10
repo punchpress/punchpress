@@ -654,8 +654,11 @@ export class Editor {
     setEditorOption(this, scope, id, value);
   }
 
-  beginOptionScrub(scope: OptionScope = "selection"): OptionScrub {
-    return beginEditorOptionScrub(this, scope);
+  beginOptionScrub(
+    scope: OptionScope = "selection",
+    optionId?: string
+  ): OptionScrub {
+    return beginEditorOptionScrub(this, scope, optionId);
   }
 
   getIsFocused(): boolean {
@@ -2738,6 +2741,7 @@ export class Editor {
   }
 
   markHistoryStep(name) {
+    commitOpenOptionScrub(this);
     return this.history.mark(name);
   }
 
@@ -2801,6 +2805,7 @@ export class Editor {
   }
 
   run(runChange) {
+    commitOpenOptionScrub(this);
     this.history.run(runChange);
   }
 

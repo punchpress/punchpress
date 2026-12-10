@@ -53,7 +53,7 @@ const withControls = (
   ...group,
   options: group.options.map((option) => ({
     ...option,
-    beginScrub: () => editor.beginOptionScrub(scope),
+    beginScrub: () => editor.beginOptionScrub(scope, option.spec.id),
     set: (value: unknown) => editor.setOption(scope, option.spec.id, value),
   })),
 });

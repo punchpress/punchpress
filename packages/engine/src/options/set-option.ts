@@ -26,6 +26,12 @@ export const setOption = (
     return;
   }
 
+  const scrub = openScrubs.get(editor);
+
+  if (scrub && scrub.optionId !== undefined && scrub.optionId !== id) {
+    commitOpenOptionScrub(editor);
+  }
+
   const option = getSelectionOptions(editor)
     .flatMap((group) => group.options)
     .find((state) => state.spec.id === id);
@@ -35,6 +41,22 @@ export const setOption = (
     return;
   }
 
+  const write = openScrubs.get(editor);
+
+  if (write) {
+    write.isWriting = true;
+  }
+
+  try {
+    writeSelectionOption(editor, id, parsed);
+  } finally {
+    if (write) {
+      write.isWriting = false;
+    }
+  }
+};
+
+const writeSelectionOption = (editor, id: string, parsed: unknown) => {
   if (id === "fillColor") {
     editor.updateAppearanceLayer(
       { index: 0, list: "fills" },
@@ -55,7 +77,13 @@ export const setOption = (
   setSelectionProperty(editor, id, parsed);
 };
 
-const openScrubs = new WeakMap<object, { mark: unknown }>();
+interface OpenScrub {
+  isWriting: boolean;
+  mark: unknown;
+  optionId: string | undefined;
+}
+
+const openScrubs = new WeakMap<object, OpenScrub>();
 
 const NOOP_SCRUB: OptionScrub = {
   cancel: () => undefined,
@@ -64,17 +92,23 @@ const NOOP_SCRUB: OptionScrub = {
 
 // Selection writes between begin and commit preview live and land as one
 // undo step; cancel restores the values from before the scrub. Tool options
-// never touch history.
+// never touch history. With `optionId`, setting any other option commits the
+// scrub first.
 export const beginOptionScrub = (
   editor,
-  scope: OptionScope = "selection"
+  scope: OptionScope = "selection",
+  optionId?: string
 ): OptionScrub => {
   if (scope === "tool") {
     return NOOP_SCRUB;
   }
 
   commitOpenOptionScrub(editor);
-  const scrub = { mark: editor.markHistoryStep("option-scrub") };
+  const scrub: OpenScrub = {
+    isWriting: false,
+    mark: editor.markHistoryStep("option-scrub"),
+    optionId,
+  };
   openScrubs.set(editor, scrub);
 
   const finish = (settle: (mark: unknown) => void) => {
@@ -93,11 +127,12 @@ export const beginOptionScrub = (
 };
 
 // A scrub left open (its control unmounted mid-drag) must not keep undo
-// coalescing; blur and history commands settle it first.
+// coalescing: blur, history commands, and any other history-recording
+// command settle it first. The scrub's own writes pass through.
 export const commitOpenOptionScrub = (editor) => {
   const scrub = openScrubs.get(editor);
 
-  if (scrub) {
+  if (scrub && !scrub.isWriting) {
     openScrubs.delete(editor);
     editor.commitHistoryStep(scrub.mark);
   }
