@@ -1,3 +1,4 @@
+import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   contoursToSvgPath,
   traceMaskContours,
@@ -30,6 +31,8 @@ import {
   rasterizePolygon,
   rasterizeRect,
 } from "../pixel-selection/rasterize";
+import * as sampling from "../pixel-selection/sampling-commands";
+import { selectSubject } from "../pixel-selection/select-subject";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
 
 /**
@@ -38,6 +41,8 @@ import type { RasterPoint, RasterRect } from "../raster/contracts";
  * lives in `pixel-selection/*`; this stays a thin facade.
  */
 export class PixelSelectionManager {
+  /** Select > Color Range while its dialog is open. */
+  readonly colorRange: ColorRangeSession;
   private readonly contourPaths = new WeakMap<PixelSelection, string>();
   private readonly editor;
   private preview: PixelSelectionPreview | null = null;
@@ -46,6 +51,7 @@ export class PixelSelectionManager {
 
   constructor(editor) {
     this.editor = editor;
+    this.colorRange = new ColorRangeSession(editor);
     editor.store.subscribe((next, previous) => {
       if (next.nodes !== previous.nodes) {
         this.dropOrphans();
@@ -250,8 +256,30 @@ export class PixelSelectionManager {
     });
   }
 
+  /** Magic Wand at a plane point; unset options use the tool settings. */
+  magicWand(point: RasterPoint, options?: sampling.MagicWandOptions) {
+    return sampling.magicWand(this.editor, point, options);
+  }
+
+  /** One Quick Selection stroke along plane points. */
+  quickSelect(
+    points: readonly RasterPoint[],
+    options?: sampling.QuickSelectOptions
+  ) {
+    return sampling.quickSelect(this.editor, points, options);
+  }
+
+  selectColorRange(options: sampling.ColorRangeCommandOptions) {
+    return sampling.selectColorRange(this.editor, options);
+  }
+
+  selectSubject(options?: { planeId?: string; signal?: AbortSignal }) {
+    return selectSubject(this.editor, options);
+  }
+
   /** Clears selection state without history: document load, new, reset. */
   reset() {
+    this.colorRange.close();
     this.state = EMPTY_PIXEL_SELECTION_STATE;
     this.preview = null;
     this.editor.notifyInteractionPreviewChanged();

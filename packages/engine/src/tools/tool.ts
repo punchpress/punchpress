@@ -8,6 +8,13 @@ const TOOL_SHORTCUTS = {
   p: "pen",
   t: "text",
   v: "pointer",
+  w: "quickSelection",
+};
+
+// Letters shared by several tools: the letter keeps whichever is active,
+// and Shift+letter cycles through them.
+const TOOL_FAMILIES = {
+  w: ["quickSelection", "magicWand"],
 };
 
 const SHAPE_SHORTCUTS = {
@@ -28,7 +35,9 @@ export const selectToolFromShortcut = (editor, key, event) => {
     return true;
   }
 
-  const nextTool = TOOL_SHORTCUTS[key];
+  const nextTool = TOOL_FAMILIES[key]?.includes(editor.activeTool)
+    ? editor.activeTool
+    : TOOL_SHORTCUTS[key];
   if (!nextTool) {
     return false;
   }
