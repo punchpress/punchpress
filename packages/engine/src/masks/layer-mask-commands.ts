@@ -11,13 +11,13 @@ import {
 import type { Matrix } from "./mask-plan";
 import { resampleGrid, trimPlane, type ValueGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";
+import { getSelectionCoverage } from "./mask-selection";
 import { getContentMatrix } from "./mask-space";
 import { getMaskableNode } from "./mask-target";
 
 // 8-bit selection coverage and where its pixels sit: `matrix` takes coverage
-// pixel (column, row) to document space. A pp-selection `SelectionMask`
-// adapts as `{ data, width: rect.width, height: rect.height, matrix:
-// planeToDocument · translate(rect.x, rect.y) }`.
+// pixel (column, row) to document space. `getSelectionCoverage` adapts the
+// Pixel Selection.
 export interface SelectionCoverage extends ValueGrid {
   matrix: Matrix;
 }
@@ -25,6 +25,7 @@ export interface SelectionCoverage extends ValueGrid {
 export type MaskSource =
   | "hide"
   | "reveal"
+  | "selection"
   | "transparency"
   | { coverage: SelectionCoverage };
 
@@ -51,12 +52,47 @@ export const addMask = (
     return added;
   };
 
+  if (from === "selection") {
+    return target(addMaskFromSelection(editor, node));
+  }
+
   if (from !== "transparency") {
     return target(setNodeMask(editor, node.id, getNewMask(editor, node, from)));
   }
 
   const added = addMaskFromTransparency(editor, node);
   return typeof added === "boolean" ? target(added) : added.then(target);
+};
+
+export const canAddMask = (
+  editor,
+  from: MaskSource,
+  nodeId = editor.activeLayerId
+) => {
+  const node = getMaskableNode(editor, nodeId);
+
+  return Boolean(
+    node &&
+      !node.mask &&
+      (from !== "selection" || getSelectionCoverage(editor, node.id))
+  );
+};
+
+// Photoshop's Add Layer Mask with a selection: Reveal Selection, which
+// consumes the selection in the same undo step.
+const addMaskFromSelection = (editor, node) => {
+  const coverage = getSelectionCoverage(editor, node.id);
+
+  if (!coverage) {
+    return false;
+  }
+
+  const mark = editor.markHistoryStep("add mask");
+  const mask = getNewMask(editor, node, { coverage });
+
+  editor.getState().updateNodeById(node.id, (next) => ({ ...next, mask }));
+  editor.commitHistoryStep(mark, editor.pixelSelection.deselectInStep());
+  return true;
 };
 
 export const deleteMask = (editor, nodeId = editor.activeLayerId) => {
@@ -124,7 +160,7 @@ const setNodeMask = (editor, nodeId: string, mask) => {
 const getNewMask = (
   editor,
   node,
-  from: Exclude<MaskSource, "transparency">
+  from: Exclude<MaskSource, "selection" | "transparency">
 ) => {
   if (typeof from === "string") {
     return {

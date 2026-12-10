@@ -1,4 +1,4 @@
-import type { Editor } from "@punchpress/engine";
+import { type Editor, getModifierMode } from "@punchpress/engine";
 import { CornerDownRightIcon, Link2Icon } from "lucide-react";
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
@@ -119,6 +119,8 @@ const Masks = () => {
 };
 
 // Click edits the mask, Shift-click disables it, Alt-click shows it alone.
+// ⌘-click loads it as the selection; adding Shift, Alt, or both adds,
+// subtracts, or intersects, as the selection tools do.
 const MaskThumbnail = () => {
   const editor = useEditor();
   const { nodeId, state } = useRow();
@@ -135,6 +137,13 @@ const MaskThumbnail = () => {
       data-mask-viewed={viewed ? "" : undefined}
       onClick={(event) => {
         event.stopPropagation();
+
+        if (event.metaKey || event.ctrlKey) {
+          editor.pixelSelection.loadMask(nodeId, {
+            mode: getModifierMode(event.shiftKey, event.altKey, "replace"),
+          });
+          return;
+        }
 
         if (event.shiftKey) {
           editor.setMask({ enabled: disabled }, nodeId);

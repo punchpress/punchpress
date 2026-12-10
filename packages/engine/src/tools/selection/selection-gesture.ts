@@ -132,7 +132,7 @@ export const getSelectionNudgeShortcuts = (editor) => {
   );
 };
 
-const getModifierMode = (
+export const getModifierMode = (
   shift: boolean,
   alt: boolean,
   fallback: SelectionMode

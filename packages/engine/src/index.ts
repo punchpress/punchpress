@@ -314,7 +314,10 @@ export type {
   FillContents,
   FillOptions,
 } from "./pixel-selection/pixel-operations";
-export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
+export {
+  getModifierMode,
+  isPixelSelectionTool,
+} from "./tools/selection/selection-gesture";
 export type { SelectionMode } from "./pixel-selection/mask";
 export type { LassoKind } from "./tools/selection/selection-tool-settings";
 export { COLOR_RANGE_FUZZINESS } from "./pixel-selection/color-range";

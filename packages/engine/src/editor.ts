@@ -464,6 +464,7 @@ import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask
 import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
 import {
   addMask as addEditorMask,
+  canAddMask as canAddEditorMask,
   deleteMask as deleteEditorMask,
   invertMask as invertEditorMask,
   type MaskSource,
@@ -1847,6 +1848,10 @@ export class Editor {
 
   addMask(from: MaskSource, nodeId = this.activeLayerId) {
     return addEditorMask(this, from, nodeId);
+  }
+
+  canAddMask(from: MaskSource, nodeId = this.activeLayerId) {
+    return canAddEditorMask(this, from, nodeId);
   }
 
   deleteMask(nodeId = this.activeLayerId) {

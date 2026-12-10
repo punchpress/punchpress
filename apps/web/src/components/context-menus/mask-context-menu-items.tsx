@@ -82,6 +82,13 @@ const LayerMaskItems = ({
           Add Layer Mask
         </ContextMenuSubTrigger>
         <ContextMenuSubPopup>
+          {menu.canRevealSelection ? (
+            <ContextMenuItem
+              onClick={() => editor.addMask("selection", target)}
+            >
+              Reveal Selection
+            </ContextMenuItem>
+          ) : null}
           <ContextMenuItem onClick={() => editor.addMask("reveal", target)}>
             Reveal All
           </ContextMenuItem>
@@ -225,6 +232,9 @@ const getMaskMenuState = (
 ) => {
   return {
     canAddFromPath: editor.canAddVectorMask("path"),
+    canRevealSelection: Boolean(
+      singleTargetNodeId && editor.canAddMask("selection", singleTargetNodeId)
+    ),
     clipping: editor.getClippingAction(targetNodeIds),
     isImage: Boolean(
       singleTargetNodeId && editor.getNode(singleTargetNodeId)?.type === "image"

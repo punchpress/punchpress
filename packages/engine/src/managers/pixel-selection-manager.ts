@@ -1,3 +1,4 @@
+import { getLayerMaskSelection } from "../masks/mask-selection";
 import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   deleteSelectionChannel,
@@ -37,6 +38,7 @@ import {
   invertMask,
   masksEqual,
   type SelectionMask,
+  type SelectionMode,
   translateMask,
 } from "../pixel-selection/mask";
 import {
@@ -433,6 +435,22 @@ export class PixelSelectionManager {
 
   loadSelection(channelId: string, options?: LoadSelectionOptions) {
     return loadSelection(this.editor, channelId, options);
+  }
+
+  /** ⌘-click on a layer-mask thumbnail: the mask's values as a selection. */
+  loadMask(
+    nodeId: string = this.editor.activeLayerId,
+    { mode = "replace" }: { mode?: SelectionMode } = {}
+  ) {
+    const loaded = getLayerMaskSelection(this.editor, nodeId);
+
+    return loaded
+      ? this.set(loaded.mask, {
+          historyName: "load selection",
+          mode,
+          planeId: loaded.plane.id,
+        })
+      : false;
   }
 
   deleteChannel(channelId: string) {

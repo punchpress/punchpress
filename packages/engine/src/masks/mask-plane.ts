@@ -171,7 +171,7 @@ export const trimPlane = (
 };
 
 // `plane` read over `rect` (mask space), `outside` where it has no pixels.
-const cropPlane = (
+export const cropPlane = (
   plane: MaskPlane,
   rect: RasterRect,
   outside: number
