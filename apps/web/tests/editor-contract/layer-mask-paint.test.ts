@@ -5,6 +5,7 @@ import {
   Editor,
 } from "@punchpress/engine";
 import { getSnapshotNodes, parsePunchFile } from "@punchpress/punch-schema";
+import { serve } from "bun";
 import {
   decodePngDataUrl,
   encodePngDataUrl,
@@ -545,7 +546,7 @@ describe("images the editor must decode first", () => {
 
   test("From Transparency keeps hidden color in a PNG served from a host", async () => {
     const png = Buffer.from(createPhotoSrc(4).split(",")[1], "base64");
-    const server = Bun.serve({
+    const server = serve({
       fetch: () =>
         new Response(png, { headers: { "content-type": "image/png" } }),
       port: 0,
