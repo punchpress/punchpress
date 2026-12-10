@@ -35,6 +35,7 @@ import {
   combineMasks,
   createFullMask,
   invertMask,
+  masksEqual,
   type SelectionMask,
   translateMask,
 } from "../pixel-selection/mask";
@@ -261,7 +262,8 @@ export class PixelSelectionManager {
         : null;
     const combined = combineMasks(base, mask, options.mode ?? "replace");
 
-    if (combined === current?.mask) {
+    // An empty result deselects only a selection that exists somewhere.
+    if (masksEqual(combined, base) && (combined || !current)) {
       return false;
     }
 

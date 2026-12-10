@@ -40,6 +40,42 @@ export const createFullMask = (planeWidth: number, planeHeight: number) => {
   return mask;
 };
 
+/** True when both are empty or cover the same plane px identically. */
+export const masksEqual = (
+  first: SelectionMask | null,
+  second: SelectionMask | null
+) => {
+  if (first === second) {
+    return true;
+  }
+
+  if (!(first && second)) {
+    return false;
+  }
+
+  const a = first.rect;
+  const b = second.rect;
+
+  if (
+    first.planeWidth !== second.planeWidth ||
+    first.planeHeight !== second.planeHeight ||
+    a.x !== b.x ||
+    a.y !== b.y ||
+    a.width !== b.width ||
+    a.height !== b.height
+  ) {
+    return false;
+  }
+
+  for (let index = 0; index < first.data.length; index += 1) {
+    if (first.data[index] !== second.data[index]) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
 export const getMaskCoverage = (
   mask: SelectionMask | null,
   x: number,
