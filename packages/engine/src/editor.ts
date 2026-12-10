@@ -1548,6 +1548,13 @@ export class Editor {
     return getEditorRasterTargetState(this, input);
   }
 
+  /** True when a Brush or Eraser press at `point` would paint something. */
+  canPaintAt(point, tool = this.activeTool) {
+    return this.pixelSelection.isQuickMask
+      ? Boolean(this.pixelSelection.getGesturePlane(point))
+      : this.getRasterTargetState({ point, tool }).enabled;
+  }
+
   getRasterWritableBounds(nodeId) {
     return getEditorRasterWritableBounds(this, this.getNode(nodeId));
   }
