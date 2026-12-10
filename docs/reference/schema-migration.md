@@ -28,7 +28,11 @@ when the file was saved.
 | `com.punchpress.comment-thread` | record | `comment-thread` records |
 | `com.punchpress.comment` | record | `comment` records |
 
-All sequences are empty at v1. A migration id is `<sequenceId>/<n>`.
+A migration id is `<sequenceId>/<n>`.
+
+| Migration | Change |
+| --- | --- |
+| `com.punchpress.node/1` | Optional `mask`, `vectorMask`, and `clipped`. No data change; older apps refuse the file as newer. |
 
 ## Rules
 

@@ -10,11 +10,13 @@ import {
   textNodeSchema,
   vectorNodeSchema,
 } from "../schema";
+import { maskRecordFields } from "../mask-schema";
 import { createValidator, indexKeySchema, metaSchema } from "./shared";
 
 // tldraw `records/TLShape.ts`: one `node` record type, discriminated by
 // `type`. `index` orders siblings that share a `parentId`. Image nodes point
-// at an `asset` record; pixels never live on the node.
+// at an `asset` record, and so does a layer mask; pixels never live on the
+// node.
 const recordFields = {
   index: indexKeySchema,
   meta: metaSchema,
@@ -22,16 +24,20 @@ const recordFields = {
 };
 
 export const nodeRecordSchema = z.discriminatedUnion("type", [
-  textNodeSchema.extend(recordFields),
-  groupNodeSchema.extend(recordFields),
+  textNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
+  groupNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
   emptyNodeSchema.extend(recordFields),
   artboardNodeSchema.extend(recordFields),
-  shapeNodeSchema.extend(recordFields),
+  shapeNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
   imageNodeSchema
     .omit({ mimeType: true, src: true })
-    .extend({ ...recordFields, assetId: z.string().startsWith("asset:") }),
-  vectorNodeSchema.extend(recordFields),
-  pathNodeSchema.extend(recordFields),
+    .extend({
+      ...recordFields,
+      ...maskRecordFields,
+      assetId: z.string().startsWith("asset:"),
+    }),
+  vectorNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
+  pathNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
 ]);
 
 export type NodeRecord = z.infer<typeof nodeRecordSchema>;

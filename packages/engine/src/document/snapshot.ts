@@ -2,6 +2,7 @@ import { areRecordsEqual, type LaneOptions, MAIN_LANE } from "@punchpress/store"
 import {
   createPunchStore,
   findRecordIssues,
+  getNodeAssetIds,
   normalizeNodesForSchema,
   type PunchRecord,
   type PunchSnapshot,
@@ -123,8 +124,10 @@ const withoutUnusedAssets = (store: Record<string, PunchRecord>) => {
   const used = new Set<string>();
 
   for (const record of Object.values(store)) {
-    if (record.typeName === "node" && record.type === "image") {
-      used.add(record.assetId);
+    if (record.typeName === "node") {
+      for (const assetId of getNodeAssetIds(record)) {
+        used.add(assetId);
+      }
     }
   }
 
