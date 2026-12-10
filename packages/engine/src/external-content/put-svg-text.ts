@@ -15,8 +15,9 @@ import { getTopmostArtboardAtPoint } from "../nodes/artboard/artboard-hit-test";
 
 // Default `svg-text` handler: imports the SVG as editable layers, inserts
 // assets and nodes as one undo step on top of the artboard under the point
-// (or the page), selects the new group, and hands new pixels to the asset
-// store. The report goes back to the caller; the engine shows nothing.
+// (or the page), and selects the new group. New pixels go to the host asset
+// store first, so undo and redo keep the uploaded src. The report goes back
+// to the caller; the engine shows nothing.
 export const putSvgText = async (
   editor,
   {
@@ -35,6 +36,12 @@ export const putSvgText = async (
     return result;
   }
 
+  const assets = await Promise.all(
+    result.records.assets
+      .filter((asset) => !editor.store.has(asset.id))
+      .map((asset) => editor.assets.uploadPending(asset))
+  );
+
   finishEditingIfNeeded(editor);
   const parentId =
     (point && getTopmostArtboardAtPoint(editor, point)?.id) || ROOT_PARENT_ID;
@@ -43,20 +50,22 @@ export const putSvgText = async (
       ? { ...node, index: getTopIndex(editor, parentId), parentId }
       : node
   );
-  const assets = result.records.assets.filter(
-    (asset) => !editor.store.has(asset.id)
-  );
-
   editor.run(() => {
     editor.store.put([...assets, ...nodes]);
   });
   editor.select(result.rootId);
 
-  for (const asset of assets) {
-    editor.assets.upload(asset);
-  }
+  const uploaded = new Map(assets.map((asset) => [asset.id, asset]));
 
-  return { ...result, records: { ...result.records, nodes } };
+  return {
+    ...result,
+    records: {
+      assets: result.records.assets.map(
+        (asset) => uploaded.get(asset.id) ?? asset
+      ),
+      nodes,
+    },
+  };
 };
 
 const getTopIndex = (editor, parentId: string) => {

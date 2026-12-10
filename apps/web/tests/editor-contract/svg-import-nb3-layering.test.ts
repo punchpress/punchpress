@@ -146,4 +146,26 @@ describe("svg import: NB3 layering", () => {
     expect(editor.nodes.map((node) => node.id)).toEqual([artboard.id]);
     expect(getAssetPixelSizes(editor)).toEqual([]);
   });
+
+  test("redo restores assets at the host store's uploaded src", async () => {
+    const editor = new Editor({
+      assets: {
+        upload: async (asset) => ({ src: `https://assets.test/${asset.id}` }),
+      },
+    });
+    const getAssetSrcs = () =>
+      editor.store
+        .allRecords()
+        .filter((record) => record.typeName === "asset")
+        .map((record) => record.props.src.split(":")[0]);
+
+    await editor.putExternalContent({ text: NB3_LAYERING, type: "svg-text" });
+
+    expect(getAssetSrcs()).toEqual(["https", "https"]);
+
+    editor.undo();
+    editor.redo();
+
+    expect(getAssetSrcs()).toEqual(["https", "https"]);
+  });
 });
