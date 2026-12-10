@@ -33,13 +33,13 @@ describe("Pixel Selection overlays follow the plane", () => {
       transform: { ...node.transform, x: 50, y: 30 },
     }));
 
-    expect(translation(editor.pixelSelection.getOverlay()?.planeToWorld)).toEqual(
-      [50, 30]
-    );
     expect(
-      editor.pixelSelection.transform.getOverlay()?.handles.find(
-        ({ handle }) => handle === "nw"
-      )?.point
+      translation(editor.pixelSelection.getOverlay()?.planeToWorld)
+    ).toEqual([50, 30]);
+    expect(
+      editor.pixelSelection.transform
+        .getOverlay()
+        ?.handles.find(({ handle }) => handle === "nw")?.point
     ).toEqual({ x: 60, y: 40 });
 
     editor.pixelSelection.transform.cancel();

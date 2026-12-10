@@ -37,11 +37,7 @@ export const getLabTiles = (pixels: RasterPlanePixels): LabTiles => {
       tile: (x, y) => {
         const key = (y >> TILE_SHIFT) * columns + (x >> TILE_SHIFT);
 
-        computed[key] ??= computeTile(
-          pixels,
-          x & ~TILE_MASK,
-          y & ~TILE_MASK
-        );
+        computed[key] ??= computeTile(pixels, x & ~TILE_MASK, y & ~TILE_MASK);
         return computed[key];
       },
     };

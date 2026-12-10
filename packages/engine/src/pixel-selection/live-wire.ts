@@ -240,7 +240,9 @@ const findBoundary = (
 
   while (low !== high) {
     const middle =
-      direction > 0 ? Math.ceil((low + high) / 2) : Math.floor((low + high) / 2);
+      direction > 0
+        ? Math.ceil((low + high) / 2)
+        : Math.floor((low + high) / 2);
 
     if (inside(middle)) {
       low = middle;

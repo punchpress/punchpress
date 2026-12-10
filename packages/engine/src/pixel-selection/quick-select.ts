@@ -151,7 +151,10 @@ const getReachableTiles = (stroke: QuickSelectStroke, window: Window) => {
     Math.floor((window.y + window.height - 1) / LAB_TILE_SIZE) - top + 1;
   const reachable = new Uint8Array(columns * rows);
   const toTile = (value: number, origin: number, count: number) =>
-    Math.min(count - 1, Math.max(0, Math.floor(value / LAB_TILE_SIZE) - origin));
+    Math.min(
+      count - 1,
+      Math.max(0, Math.floor(value / LAB_TILE_SIZE) - origin)
+    );
 
   forEachStrokeStep(stroke.points, LAB_TILE_SIZE / 2, ({ x, y }) => {
     const x0 = toTile(x - margin, left, columns);
