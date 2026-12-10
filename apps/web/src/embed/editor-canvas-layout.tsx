@@ -28,7 +28,14 @@ export const EditorCanvasLayout = ({
         <DesignerCanvas>
           <Canvas />
         </DesignerCanvas>
-        {InFrontOfTheCanvas ? <InFrontOfTheCanvas /> : null}
+        {InFrontOfTheCanvas ? (
+          // Above selection overlays, below the brush cursor and crop shade.
+          // Pass-through except for the slot's own elements (tldraw
+          // `tl-canvas__in-front`).
+          <div className="pointer-events-none absolute inset-0 z-[35] *:pointer-events-auto">
+            <InFrontOfTheCanvas />
+          </div>
+        ) : null}
         {children}
       </DesignerContent>
     </Designer>
