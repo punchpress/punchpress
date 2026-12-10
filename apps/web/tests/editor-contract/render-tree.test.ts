@@ -308,4 +308,37 @@ describe("render tree", () => {
       "g@1[shell:inner]",
     ]);
   });
+
+  test("viewing a disabled mask inside a dense group composites it", () => {
+    const editor = new Editor();
+
+    editor.getState().loadNodes([
+      group("dense"),
+      ...Array.from({ length: 300 }, (_, index) =>
+        shape(`leaf-${index}`, "dense")
+      ),
+      shape("masked-leaf", "dense", {
+        mask: {
+          assetId: null,
+          bounds: { height: 0, width: 0, x: 0, y: 0 },
+          density: 1,
+          enabled: false,
+          feather: 0,
+          linked: true,
+          outside: 0,
+          placement: null,
+        },
+      }),
+    ] as never);
+
+    expect(describeItems(editor.getRenderTree().items)).toEqual([
+      "dense@1[surface:dense]",
+    ]);
+
+    editor.viewMask("masked-leaf");
+
+    expect(describeItems(editor.getRenderTree().items)[0]).toContain(
+      "composite:masked-leaf{shell:masked-leaf}"
+    );
+  });
 });

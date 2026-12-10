@@ -5,7 +5,7 @@ import {
   getEffectPresentation,
 } from "../effects/effect-filter";
 import { getNodeEffects } from "../effects/effect-model";
-import { getMaskPlan, getPaintUnits } from "../masks/mask-plan";
+import { getPaintUnits } from "../masks/mask-plan";
 import { isContainerNode } from "../nodes/node-tree";
 import { isCompositedNode } from "./composite-plan";
 import {
@@ -206,7 +206,7 @@ const haveSameIds = (previous: string[], next: string[]) => {
 
 const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
   const expandedGroupIds = getExpandedGroupIds(editor, inputs);
-  const facts = createSubtreeFacts(editor);
+  const facts = createSubtreeFacts(editor, inputs.maskView);
   const placedNodeIds: string[] = [];
   const readInk = createOutputInkReader(getEditorInkSource(editor));
   const getLayerEffects = (node) => {
@@ -259,8 +259,7 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
 
       const members = [unit.base, ...unit.clipped];
       const plain =
-        inComposite ||
-        members.some((node) => node.id === inputs.editingNodeId);
+        inComposite || members.some((node) => node.id === inputs.editingNodeId);
       const children = members.flatMap((node) =>
         visitNode(node, plain ? inComposite : true)
       );
@@ -387,7 +386,7 @@ const hasActiveEffects = (effects) => {
 
 // Per-build subtree facts, memoized so nested groups are walked once instead
 // of once per ancestor.
-const createSubtreeFacts = (editor) => {
+const createSubtreeFacts = (editor, maskView: string | null) => {
   const leafCounts = new Map<string, number>();
   const shadowedGroups = new Map<string, boolean>();
   const composites = new Map<string, boolean>();
@@ -439,7 +438,9 @@ const createSubtreeFacts = (editor) => {
         const child = editor.getNode(childId);
 
         return (
-          Boolean(child?.clipped || getMaskPlan(child, { livePixels: true })) ||
+          Boolean(
+            child && (child.clipped || isCompositedNode(child, maskView))
+          ) ||
           (isContainerNode(child) && hasComposite(childId))
         );
       });
