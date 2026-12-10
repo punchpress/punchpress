@@ -58,8 +58,13 @@ export interface MaskPlan {
 
 // One resolved mask definition per node, read by every renderer. Null when
 // nothing would change the node's pixels. Alpha = content · layer · vector.
-export const getMaskPlan = (node): MaskPlan | null => {
-  const layer = getLayerMaskPlan(node.mask);
+// `livePixels`: a mask with allocated bounds reads the resident plane, so
+// pixels painted since load (not yet encoded into `src`) still mask.
+export const getMaskPlan = (
+  node,
+  { livePixels = false } = {}
+): MaskPlan | null => {
+  const layer = getLayerMaskPlan(node.mask, livePixels);
   const vector = getVectorMaskPlan(node.vectorMask);
 
   return layer || vector ? { layer, vector } : null;
@@ -67,13 +72,18 @@ export const getMaskPlan = (node): MaskPlan | null => {
 
 // Density and feather: m' = (1 - d) + d · blur(m, feather / 2).
 const getLayerMaskPlan = (
-  mask: LayerMaskDocument | null | undefined
+  mask: LayerMaskDocument | null | undefined,
+  livePixels: boolean
 ): PixelMaskPlan | UniformMaskPlan | null => {
   if (!mask?.enabled || mask.density === 0) {
     return null;
   }
 
-  if (!mask.src || mask.bounds.width === 0 || mask.bounds.height === 0) {
+  if (
+    !(mask.src || livePixels) ||
+    mask.bounds.width === 0 ||
+    mask.bounds.height === 0
+  ) {
     const alpha = 1 - mask.density + (mask.density * mask.outside) / 255;
     return alpha >= 1 ? null : { alpha, kind: "uniform" };
   }
@@ -83,7 +93,7 @@ const getLayerMaskPlan = (
     bounds: mask.bounds,
     kind: "pixels",
     outside: mask.outside,
-    src: mask.src,
+    src: mask.src ?? "",
   };
 };
 

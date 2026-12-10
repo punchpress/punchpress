@@ -285,7 +285,14 @@ export type {
   PreviewPresentationPlan,
   PreviewTarget,
 } from "./render-tree/preview-placement";
+export {
+  type CompositeNode,
+  type CompositePlan,
+  type CompositeUnit,
+  getCompositePlan,
+} from "./render-tree/composite-plan";
 export type {
+  RenderComposite,
   RenderItem,
   RenderLayer,
   RenderLeaf,

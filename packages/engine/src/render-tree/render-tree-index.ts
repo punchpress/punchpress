@@ -1,4 +1,8 @@
-import type { RenderItem, RenderTree } from "./render-tree";
+import {
+  isContainerItem,
+  type RenderItem,
+  type RenderTree,
+} from "./render-tree";
 
 interface RenderTreeIndex {
   // Paint position per item.
@@ -34,6 +38,8 @@ export const getRenderTreeIndex = (tree: RenderTree): RenderTreeIndex => {
 
       if (item.kind === "layer") {
         visit(item.children, item.nodeId);
+      } else if (isContainerItem(item)) {
+        visit(item.children, parentLayerId);
       } else {
         index.placedKinds.set(item.nodeId, item.kind);
       }

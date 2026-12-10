@@ -5,7 +5,9 @@ import {
   getEffectPresentation,
 } from "../effects/effect-filter";
 import { getNodeEffects } from "../effects/effect-model";
+import { getMaskPlan, getPaintUnits } from "../masks/mask-plan";
 import { isContainerNode } from "../nodes/node-tree";
+import { isCompositedNode } from "./composite-plan";
 import {
   createOutputInkReader,
   getEditorInkSource,
@@ -38,7 +40,17 @@ export interface RenderLeaf {
   nodeId: string;
 }
 
-export type RenderItem = RenderLayer | RenderLeaf;
+// A paint unit DOM layers cannot express, which the canvas composites into
+// one bitmap: a masked node, a clip group (`nodeId` is its base), or
+// a node shown in mask view. `children` are the unit's ordinary items,
+// mounted unpainted for hit testing and placement.
+export interface RenderComposite {
+  children: RenderItem[];
+  kind: "composite";
+  nodeId: string;
+}
+
+export type RenderItem = RenderComposite | RenderLayer | RenderLeaf;
 
 export interface RenderTree {
   items: RenderItem[];
@@ -50,6 +62,7 @@ interface RenderTreeInputs {
   editingNodeId: string | null;
   focusedGroupId: string | null;
   fontRevision: number;
+  maskView: string | null;
   nodes: readonly unknown[];
   pathEditingNodeId: string | null;
 }
@@ -68,6 +81,7 @@ export const getRenderTree = (editor): RenderTree => {
     editingNodeId: state.editingNodeId ?? null,
     focusedGroupId: state.focusedGroupId ?? null,
     fontRevision: state.fontRevision ?? 0,
+    maskView: editor.getMaskView(),
     nodes: state.nodes,
     pathEditingNodeId: state.pathEditingNodeId ?? null,
   };
@@ -105,7 +119,7 @@ const shareRenderTree = (
     for (const item of items) {
       previousItems.set(getItemKey(item), item);
 
-      if (item.kind === "layer") {
+      if (isContainerItem(item)) {
         index(item.children);
       }
     }
@@ -149,32 +163,35 @@ const shareItem = (
   next: RenderItem,
   previousItems: Map<string, RenderItem>
 ): RenderItem => {
-  if (!previous || previous.kind !== next.kind) {
-    return next.kind === "layer"
-      ? {
-          ...next,
-          children: shareItems([], next.children, previousItems),
-        }
-      : next;
+  if (!isContainerItem(next)) {
+    return previous?.kind === next.kind ? previous : next;
   }
 
-  if (previous.kind !== "layer" || next.kind !== "layer") {
-    return previous;
+  if (!(previous && isContainerItem(previous) && previous.kind === next.kind)) {
+    return {
+      ...next,
+      children: shareItems([], next.children, previousItems),
+    };
   }
 
   const children = shareItems(previous.children, next.children, previousItems);
+  const sameLayer =
+    previous.kind !== "layer" ||
+    next.kind !== "layer" ||
+    (previous.opacity === next.opacity &&
+      haveSameValue(previous.clip, next.clip) &&
+      haveSameValue(previous.effects, next.effects));
 
-  if (
-    children === previous.children &&
-    previous.opacity === next.opacity &&
-    haveSameValue(previous.clip, next.clip) &&
-    haveSameValue(previous.effects, next.effects)
-  ) {
-    return previous;
-  }
-
-  return { ...next, children };
+  return children === previous.children && sameLayer
+    ? previous
+    : { ...next, children };
 };
+
+// Layers and composites hold items; shells and surfaces are placed leaves.
+export const isContainerItem = (
+  item: RenderItem
+): item is RenderComposite | RenderLayer =>
+  item.kind === "layer" || item.kind === "composite";
 
 // A dense group is both a layer and its own surface, so items are keyed by
 // kind as well as node id.
@@ -211,41 +228,69 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
       : null;
   };
 
-  const visit = (parentId: string): RenderItem[] => {
-    return editor.getChildNodeIds(parentId).flatMap((nodeId) => {
-      const node = editor.getNode(nodeId);
+  // Paint units in order. Outside a composite, a masked node or a clip group
+  // becomes one composite item; inside one, everything renders as ordinary
+  // unpainted items, since the composite paints the whole unit. The text
+  // being edited paints its live preview in its shell, so its unit paints
+  // uncomposited until the edit ends.
+  const visit = (parentId: string, inComposite = false): RenderItem[] => {
+    const siblings: any[] = editor
+      .getChildNodeIds(parentId)
+      .map((nodeId) => editor.getNode(nodeId))
+      .filter(Boolean);
 
-      if (!node || node.visible === false) {
+    return getPaintUnits(siblings).flatMap((unit) => {
+      if (unit.kind === "node") {
+        if (
+          inComposite ||
+          unit.node.id === inputs.editingNodeId ||
+          !isCompositedNode(unit.node, inputs.maskView)
+        ) {
+          return visitNode(unit.node, inComposite);
+        }
+
+        const items = visitNode(unit.node, true);
+        return items.length > 0 ? [composite(unit.node.id, items)] : [];
+      }
+
+      if (unit.base.visible === false) {
         return [];
       }
 
-      if (node.type === "group" || node.type === "artboard") {
-        // A dense surface paints nested groups as plain SVG groups, so a
-        // group holding shadowed groups stays expanded.
-        if (
-          node.type === "group" &&
-          !expandedGroupIds.has(node.id) &&
-          isDenseGroup(editor, facts.getLeafCount(node.id), node.id) &&
-          !facts.hasShadowedGroup(node.id)
-        ) {
-          placedNodeIds.push(node.id);
+      const members = [unit.base, ...unit.clipped];
+      const plain =
+        inComposite ||
+        members.some((node) => node.id === inputs.editingNodeId);
+      const children = members.flatMap((node) =>
+        visitNode(node, plain ? inComposite : true)
+      );
 
-          return [
-            {
-              children: [{ kind: "surface", nodeId: node.id }],
-              clip: null,
-              effects: getLayerEffects(node),
-              kind: "layer",
-              nodeId: node.id,
-              opacity: getOpacity(node),
-            } satisfies RenderLayer,
-          ];
-        }
+      return plain ? children : [composite(unit.base.id, children)];
+    });
+  };
+
+  const visitNode = (node, inComposite: boolean): RenderItem[] => {
+    if (node.visible === false) {
+      return [];
+    }
+
+    if (node.type === "group" || node.type === "artboard") {
+      // A dense surface paints nested groups as plain SVG groups, so a
+      // group holding shadowed groups stays expanded, and one holding
+      // masks or clips keeps its composites.
+      if (
+        node.type === "group" &&
+        !expandedGroupIds.has(node.id) &&
+        isDenseGroup(editor, facts.getLeafCount(node.id), node.id) &&
+        !facts.hasShadowedGroup(node.id) &&
+        !facts.hasComposite(node.id)
+      ) {
+        placedNodeIds.push(node.id);
 
         return [
           {
-            children: visit(node.id),
-            clip: getLayerClip(node),
+            children: [{ kind: "surface", nodeId: node.id }],
+            clip: null,
             effects: getLayerEffects(node),
             kind: "layer",
             nodeId: node.id,
@@ -254,18 +299,38 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
         ];
       }
 
-      if (node.type === "empty") {
-        return [];
-      }
+      return [
+        {
+          children: visit(node.id, inComposite),
+          clip: getLayerClip(node),
+          effects: getLayerEffects(node),
+          kind: "layer",
+          nodeId: node.id,
+          opacity: getOpacity(node),
+        } satisfies RenderLayer,
+      ];
+    }
 
-      placedNodeIds.push(node.id);
+    if (node.type === "empty") {
+      return [];
+    }
 
-      return [{ kind: "shell", nodeId: node.id } satisfies RenderLeaf];
-    });
+    placedNodeIds.push(node.id);
+
+    return [{ kind: "shell", nodeId: node.id } satisfies RenderLeaf];
   };
 
   return { items: visit(ROOT_PARENT_ID), placedNodeIds };
 };
+
+const composite = (
+  nodeId: string,
+  children: RenderItem[]
+): RenderComposite => ({
+  children,
+  kind: "composite",
+  nodeId,
+});
 
 // Groups that must show their children as individual shells: the focused
 // group itself (drill-in), and every group on the path to the text or path
@@ -325,6 +390,7 @@ const hasActiveEffects = (effects) => {
 const createSubtreeFacts = (editor) => {
   const leafCounts = new Map<string, number>();
   const shadowedGroups = new Map<string, boolean>();
+  const composites = new Map<string, boolean>();
 
   // Descendants that are not containers, matching getDescendantLeafNodeIds.
   const getLeafCount = (nodeId: string): number => {
@@ -364,7 +430,26 @@ const createSubtreeFacts = (editor) => {
     return shadowed;
   };
 
-  return { getLeafCount, hasShadowedGroup };
+  // Whether anything strictly below `nodeId` is masked or clipped.
+  const hasComposite = (nodeId: string): boolean => {
+    let found = composites.get(nodeId);
+
+    if (found === undefined) {
+      found = editor.getChildNodeIds(nodeId).some((childId) => {
+        const child = editor.getNode(childId);
+
+        return (
+          Boolean(child?.clipped || getMaskPlan(child, { livePixels: true })) ||
+          (isContainerNode(child) && hasComposite(childId))
+        );
+      });
+      composites.set(nodeId, found);
+    }
+
+    return found;
+  };
+
+  return { getLeafCount, hasComposite, hasShadowedGroup };
 };
 
 // Clips and effect presentations are small plain values rebuilt per build.
