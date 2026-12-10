@@ -101,10 +101,12 @@ describe("Quick Mask", () => {
   test("the Brush can paint Quick Mask over a shape layer it cannot rasterize", () => {
     const editor = createScene();
 
-    editor.getState().loadNodes([
-      ...editor.nodes,
-      { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
-    ]);
+    editor
+      .getState()
+      .loadNodes([
+        ...editor.nodes,
+        { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
+      ]);
     editor.select("shape");
     editor.setActiveTool("brush");
     expect(editor.canPaintAt({ x: 50, y: 50 })).toBe(false);
