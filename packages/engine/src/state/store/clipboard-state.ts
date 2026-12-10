@@ -58,6 +58,9 @@ const cloneClipboardContentState = (
   const selectedNodeIds = content.rootNodeIds
     .map((nodeId) => idMap.get(nodeId))
     .filter(Boolean);
+  const unclippedRootIds = preserveRootParents
+    ? new Set<string>()
+    : getStrayClippedRootIds(content.nodes, rootNodeIdSet);
   const nodes = content.nodes.map((node) => {
     const isRootNode = rootNodeIdSet.has(node.id);
     const mappedParentId = idMap.get(node.parentId);
@@ -67,7 +70,7 @@ const cloneClipboardContentState = (
       parentId = preserveRootParents ? getNodeParentId(node) : ROOT_PARENT_ID;
     }
 
-    return {
+    const copy = {
       ...node,
       id: idMap.get(node.id),
       parentId,
@@ -79,6 +82,12 @@ const cloneClipboardContentState = (
           }
         : node.transform,
     };
+
+    if (unclippedRootIds.has(node.id)) {
+      delete copy.clipped;
+    }
+
+    return copy;
   });
 
   return {
@@ -86,6 +95,28 @@ const cloneClipboardContentState = (
     selectedNodeIds,
     sourceRootNodeIds: content.rootNodeIds,
   };
+};
+
+// Pasted roots land on top of the root stack, so a clipped root would clip
+// to whatever layer is there. It pastes as a normal layer, as in Photoshop,
+// unless it was copied with the layers below it in its stack.
+const getStrayClippedRootIds = (nodes, rootNodeIdSet: ReadonlySet<unknown>) => {
+  const stray = new Set<string>();
+  let previousRoot: { parentId: string } | null = null;
+
+  for (const node of nodes) {
+    if (!rootNodeIdSet.has(node.id)) {
+      continue;
+    }
+
+    if (node.clipped && previousRoot?.parentId !== node.parentId) {
+      stray.add(node.id);
+    }
+
+    previousRoot = node;
+  }
+
+  return stray;
 };
 
 const insertNodesAfterSourceRoots = (

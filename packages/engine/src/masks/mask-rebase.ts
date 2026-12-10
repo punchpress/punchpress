@@ -76,6 +76,25 @@ export const carryMasks = (
   applyPatches(editor, getCarriedMasks(editor, rootIds, matrix));
 };
 
+// Copies land `offset` from their sources with every node transform
+// shifted, so the masks outside node-local space shift too: linked masks of
+// groups and child-path vectors, and every unlinked placement, the copied
+// roots' own included. Call inside the copy's history step.
+export const offsetCopiedMasks = (
+  editor,
+  rootIds: readonly string[],
+  offset: { x: number; y: number }
+) => {
+  if (offset.x !== 0 || offset.y !== 0) {
+    applyPatches(
+      editor,
+      getCarriedMasks(editor, rootIds, translation(offset.x, offset.y), {
+        carryRootPlacements: true,
+      })
+    );
+  }
+};
+
 // After a resize: scales each resized leaf's linked masks by how much its
 // content space grew, comparing the node before the gesture with now.
 export const scaleResizedMasks = (editor, baseNodes: Iterable<any>) => {
@@ -114,7 +133,8 @@ const applyPatches = (
 const getCarriedMasks = (
   editor,
   rootIds: readonly string[],
-  matrix: Matrix
+  matrix: Matrix,
+  { carryRootPlacements = false } = {}
 ) => {
   const patches = new Map<string, Record<string, unknown>>();
   const nested = new Set<string>();
@@ -132,7 +152,14 @@ const getCarriedMasks = (
     const node = editor.getNode(nodeId);
     patches.set(
       nodeId,
-      node ? getCarriedNodeMasks(editor, node, matrix, !nested.has(nodeId)) : {}
+      node
+        ? getCarriedNodeMasks(
+            editor,
+            node,
+            matrix,
+            !(carryRootPlacements || nested.has(nodeId))
+          )
+        : {}
     );
 
     for (const childId of editor.getChildNodeIds(nodeId)) {

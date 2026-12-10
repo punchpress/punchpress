@@ -1,4 +1,5 @@
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { offsetCopiedMasks } from "../masks/mask-rebase";
 import { withOutputMask } from "../masks/mask-surfaces";
 import { getSubtreeNodeIds } from "../nodes/node-tree";
 import { createClipboardContentState } from "../state/store/clipboard-state";
@@ -56,6 +57,7 @@ export const pasteClipboardContent = (editor, content) => {
 
   editor.run(() => {
     editor.getState().pasteClipboardContent(content, offset);
+    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
   });
 };
 
@@ -80,8 +82,9 @@ export const duplicateClipboardContent = (
       offset,
       preserveRootParents,
     });
+    copyMaskPixels(editor, content.rootNodeIds, editor.selectedNodeIds);
+    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
   });
-  copyMaskPixels(editor, content.rootNodeIds, editor.selectedNodeIds);
 };
 
 // Duplicates keep their sources' unsaved mask strokes by copying the
