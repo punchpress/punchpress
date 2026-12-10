@@ -19,9 +19,10 @@ export const createPaintIdAllocator = () => {
 };
 
 // Serializes the engine element tree (the same tree the canvas renders) as
-// SVG 1.1 markup: concrete <path>s (no <use>), alpha in opacity attributes
-// rather than rgba(), and gradients, clips, masks, and filters as
-// userSpaceOnUse definitions inside their owner's group.
+// SVG 1.1 markup: concrete <path>s (export's clip-base shadow pass is the one
+// <use>), alpha in opacity attributes rather than rgba(), and gradients,
+// clips, masks, and filters as userSpaceOnUse definitions inside their
+// owner's group.
 export const serializeSvgElements = (elements: readonly SvgElement[]) => {
   return elements.map(serializeElement).join("");
 };
