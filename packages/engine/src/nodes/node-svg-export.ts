@@ -103,7 +103,10 @@ export const buildSvgExport = (
   const height = options.height ?? ARTBOARD_HEIGHT;
   const offsetX = options.offsetX ?? 0;
   const offsetY = options.offsetY ?? 0;
-  const background = options.background ?? "#2d2d2d";
+  // A null artboard background is transparent; only a whole-document export
+  // (no artboard) paints the stage color.
+  const background =
+    options.background === undefined ? "#2d2d2d" : options.background;
   const nodeById =
     options.nodeById ?? new Map(nodes.map((node) => [node.id, node]));
   const getNode = (nodeId: string) => nodeById.get(nodeId);

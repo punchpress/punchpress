@@ -112,7 +112,9 @@ const withDocumentMetadata = (svg, document: ExportDocument) => {
     "</metadata>",
   ].join("");
 
-  return svg.replace("</svg>", `${metadata}</svg>`);
+  const end = svg.lastIndexOf("</svg>");
+
+  return `${svg.slice(0, end)}${metadata}</svg>`;
 };
 
 export const exportDesignDocument = async (
