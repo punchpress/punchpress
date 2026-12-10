@@ -84,7 +84,26 @@ export {
   insertComponentNodes,
   recipeToComponentNodes,
 } from "./document/recipe-component-nodes";
+export { ACTIONS, type EditorAction } from "./actions/editor-actions";
 export { Editor } from "./editor";
+export type {
+  BoolOptionSpec,
+  ColorOptionSpec,
+  EnumOptionSpec,
+  FontOptionSpec,
+  NumberOptionSpec,
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+  OptionSpec,
+  OptionState,
+  SharedValue,
+} from "./options/option-types";
+export {
+  TOOL_DEFINITIONS,
+  type ToolDefinition,
+  type ToolId,
+} from "./tools/tool-definitions";
 export {
   getNodePropertySupport,
   getSelectionProperties,

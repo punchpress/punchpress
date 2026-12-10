@@ -245,6 +245,18 @@ import {
   getNodeFrameFromGeometry,
 } from "./nodes/node-capabilities";
 import { isArtboardNode, isGroupNode } from "./nodes/node-tree";
+import type {
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+} from "./options/option-types";
+import { getSelectionOptions as getEditorSelectionOptions } from "./options/selection-options";
+import {
+  beginOptionScrub as beginEditorOptionScrub,
+  commitOpenOptionScrub,
+  setOption as setEditorOption,
+} from "./options/set-option";
+import { getToolOptions as getEditorToolOptions } from "./options/tool-options";
 import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
 import { measurePerf } from "./perf/perf-hooks";
 import { PERF_SPANS } from "./perf/perf-labels";
@@ -405,6 +417,7 @@ export interface Editor {
   availableFonts: any;
   container: HTMLElement | null;
   bundledFonts: LocalFontOption[];
+  changeListeners: Set<() => void>;
   defaultFont: any;
   editingHistoryMark: any;
   fonts: any;
@@ -412,6 +425,7 @@ export interface Editor {
   getInitialLocalFontCatalog: any;
   history: any;
   hostRef: any;
+  id: string;
   interactionPreviewListeners: any;
   interactionPreviewRevision: any;
   lastPasteCount: any;
@@ -456,12 +470,17 @@ export interface Editor {
   viewportState: any;
 }
 
+let editorCount = 0;
+
 export class Editor {
   constructor({
     accent = UI_ACCENT,
     initialZoom = 1,
     rasterSurface = null,
   } = {}) {
+    editorCount += 1;
+    this.id = `pp-editor-${editorCount}`;
+    this.changeListeners = new Set();
     this.accent = accent;
     this.availableFonts = [];
     this.container = null;
@@ -482,6 +501,7 @@ export class Editor {
       resolveDefaultFont: () => this.defaultFont,
     });
     this.viewportState = { ...this.getState().viewport };
+    this.store.subscribe(() => this.notifyChange());
     this.continuousZoomState = createContinuousZoomState();
     // Editing during a continuous zoom ends raster reuse first.
     this.store.subscribe((state, previousState) => {
@@ -563,6 +583,7 @@ export class Editor {
         for (const listener of this.dirtyStateListeners) {
           listener();
         }
+        this.notifyChange();
       },
     });
     this.handleKeyDown = this.handleKeyDown.bind(this);
@@ -597,7 +618,44 @@ export class Editor {
   }
 
   blur() {
+    commitOpenOptionScrub(this);
     blurEditor(this);
+  }
+
+  /**
+   * One change signal for hosts: store writes, history and save
+   * transitions, viewport presentation, and default-font changes.
+   */
+  subscribe(listener: () => void) {
+    this.changeListeners.add(listener);
+
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  notifyChange() {
+    for (const listener of this.changeListeners) {
+      listener();
+    }
+  }
+
+  /** The active (or given) tool's options; null for tools without any. */
+  getToolOptions(toolId?: string): OptionGroup | null {
+    return getEditorToolOptions(this, toolId);
+  }
+
+  /** Options for the selection; empty unless a selecting tool is active. */
+  getSelectionOptions(): OptionGroup[] {
+    return getEditorSelectionOptions(this);
+  }
+
+  setOption(scope: OptionScope, id: string, value: unknown) {
+    setEditorOption(this, scope, id, value);
+  }
+
+  beginOptionScrub(scope: OptionScope = "selection"): OptionScrub {
+    return beginEditorOptionScrub(this, scope);
   }
 
   getIsFocused(): boolean {
@@ -924,6 +982,7 @@ export class Editor {
 
   setDefaultFont(font) {
     this.defaultFont = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
+    this.notifyChange();
   }
 
   setBundledFonts(fonts: readonly (LocalFontDescriptor | LocalFontOption)[]) {
@@ -2003,6 +2062,7 @@ export class Editor {
     for (const listener of this.viewportPresentationListeners) {
       listener();
     }
+    this.notifyChange();
   }
 
   getViewportPresentationRevision() {
@@ -2696,6 +2756,7 @@ export class Editor {
   }
 
   redo() {
+    commitOpenOptionScrub(this);
     return measurePerf(PERF_SPANS.historyRedoApply, () => {
       const historyTool = this.currentTool;
       this.cancelRasterResize();
@@ -2711,6 +2772,7 @@ export class Editor {
   }
 
   undo() {
+    commitOpenOptionScrub(this);
     return measurePerf(PERF_SPANS.historyUndoApply, () => {
       const historyTool = this.currentTool;
       this.cancelRasterResize();

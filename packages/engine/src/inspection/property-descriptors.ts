@@ -1,4 +1,5 @@
-import { getNodeX, getNodeY } from "../nodes/text/model";
+import { getDefaultWarp, getNodeX, getNodeY } from "../nodes/text/model";
+import { TEXT_TRACKING_RANGE } from "../nodes/text/tracking";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
 import {
@@ -13,22 +14,47 @@ import {
 import { appearanceSchema } from "@punchpress/punch-schema";
 import { areAppearancesEqual } from "../appearance/appearance-layers";
 import { getNodeAppearance } from "../appearance/node-appearance";
+import { SHAPE_KIND_VALUES, WARP_KIND_VALUES } from "../options/option-values";
+import type { OptionSpec } from "../options/option-types";
 import { fillRuleStyleDescriptor } from "../styles/style-descriptors";
 
+interface PropertyDescriptor {
+  // Maps an option value to the stored value for one node (warp kind → warp).
+  fromOption?: (value: unknown, node) => unknown;
+  getValue: (node) => unknown;
+  id: string;
+  isEqual?: (left, right) => boolean;
+  scopes?: string[];
+  setValue: (node, value) => Record<string, unknown>;
+  // The host-facing option schema; descriptors without one stay internal.
+  spec?: OptionSpec;
+  toOption?: (value: unknown) => unknown;
+}
+
 const createPropertyDescriptor = ({
+  fromOption,
   id,
   scopes = ["single"],
   getValue,
   setValue,
   isEqual = Object.is,
-}) => {
+  spec,
+  toOption,
+}: PropertyDescriptor): PropertyDescriptor => {
   return {
+    fromOption,
     getValue,
     id,
     isEqual,
     scopes,
     setValue,
+    spec,
+    toOption,
   };
+};
+
+const pxNumber = (id: string, label: string, min?: number, max?: number) => {
+  return { id, kind: "number", label, max, min, step: 1, unit: "px" } as const;
 };
 
 // Read-only through selection properties: stacks change through the
@@ -48,6 +74,15 @@ const appearanceDescriptor = createPropertyDescriptor({
 });
 
 const opacityDescriptor = createPropertyDescriptor({
+  spec: {
+    id: "opacity",
+    kind: "range",
+    label: "Opacity",
+    max: 1,
+    min: 0,
+    step: 0.01,
+    unit: "percent",
+  },
   getValue: (node) => (typeof node.opacity === "number" ? node.opacity : 1),
   id: "opacity",
   scopes: ["single", "multi"],
@@ -57,6 +92,7 @@ const opacityDescriptor = createPropertyDescriptor({
 });
 
 const backgroundDescriptor = createPropertyDescriptor({
+  spec: { id: "background", kind: "color", label: "Background" },
   getValue: (node) => node.background,
   id: "background",
   scopes: ["single", "multi"],
@@ -64,6 +100,7 @@ const backgroundDescriptor = createPropertyDescriptor({
 });
 
 const fontDescriptor = createPropertyDescriptor({
+  spec: { id: "font", kind: "font", label: "Font" },
   getValue: (node) => node.font,
   id: "font",
   isEqual: (left, right) => JSON.stringify(left) === JSON.stringify(right),
@@ -71,6 +108,7 @@ const fontDescriptor = createPropertyDescriptor({
 });
 
 const fontSizeDescriptor = createPropertyDescriptor({
+  spec: pxNumber("fontSize", "Size", 1, 2000),
   getValue: (node) => node.fontSize,
   id: "fontSize",
   setValue: (_node, value) => ({ fontSize: value }),
@@ -113,12 +151,14 @@ const setImageDimensionFromCenter = (node, propertyId, value) => {
 };
 
 const heightDescriptor = createPropertyDescriptor({
+  spec: pxNumber("height", "H", 1),
   getValue: (node) => node.height,
   id: "height",
   setValue: (node, value) => setImageDimensionFromCenter(node, "height", value),
 });
 
 const cornerRadiusDescriptor = createPropertyDescriptor({
+  spec: pxNumber("cornerRadius", "Corners", 0),
   getValue: (node) => clampCornerRadius(node.cornerRadius ?? 0),
   id: "cornerRadius",
   isEqual: areCornerRadiiEquivalent,
@@ -129,6 +169,7 @@ const cornerRadiusDescriptor = createPropertyDescriptor({
 });
 
 const shapeDescriptor = createPropertyDescriptor({
+  spec: { id: "shape", kind: "enum", label: "Type", values: SHAPE_KIND_VALUES },
   getValue: (node) => node.shape,
   id: "shape",
   setValue: (node, value) => {
@@ -163,12 +204,23 @@ const textDescriptor = createPropertyDescriptor({
 });
 
 const trackingDescriptor = createPropertyDescriptor({
+  spec: {
+    id: "tracking",
+    kind: "number",
+    label: "Tracking",
+    max: TEXT_TRACKING_RANGE.max,
+    min: TEXT_TRACKING_RANGE.min,
+    step: 1,
+  },
   getValue: (node) => node.tracking,
   id: "tracking",
   setValue: (_node, value) => ({ tracking: value }),
 });
 
 const warpDescriptor = createPropertyDescriptor({
+  fromOption: (kind, node) => getDefaultWarp(kind, node),
+  spec: { id: "warp", kind: "enum", label: "Warp", values: WARP_KIND_VALUES },
+  toOption: (warp) => (warp as { kind?: string } | null)?.kind ?? "none",
   getValue: (node) => node.warp,
   id: "warp",
   isEqual: (left, right) => JSON.stringify(left) === JSON.stringify(right),
@@ -176,12 +228,14 @@ const warpDescriptor = createPropertyDescriptor({
 });
 
 const widthDescriptor = createPropertyDescriptor({
+  spec: pxNumber("width", "W", 1),
   getValue: (node) => node.width,
   id: "width",
   setValue: (node, value) => setImageDimensionFromCenter(node, "width", value),
 });
 
 const xDescriptor = createPropertyDescriptor({
+  spec: pxNumber("x", "X"),
   getValue: (node) => getNodeX(node),
   id: "x",
   setValue: (_node, value) => ({
@@ -192,6 +246,7 @@ const xDescriptor = createPropertyDescriptor({
 });
 
 const yDescriptor = createPropertyDescriptor({
+  spec: pxNumber("y", "Y"),
   getValue: (node) => getNodeY(node),
   id: "y",
   setValue: (_node, value) => ({
@@ -201,7 +256,7 @@ const yDescriptor = createPropertyDescriptor({
   }),
 });
 
-const PROPERTY_DESCRIPTORS = {
+const PROPERTY_DESCRIPTORS: Record<string, PropertyDescriptor> = {
   appearance: appearanceDescriptor,
   background: backgroundDescriptor,
   cornerRadius: cornerRadiusDescriptor,
@@ -219,6 +274,8 @@ const PROPERTY_DESCRIPTORS = {
   y: yDescriptor,
 };
 
-export const getPropertyDescriptor = (propertyId) => {
+export const getPropertyDescriptor = (
+  propertyId: string
+): PropertyDescriptor | null => {
   return PROPERTY_DESCRIPTORS[propertyId] || null;
 };

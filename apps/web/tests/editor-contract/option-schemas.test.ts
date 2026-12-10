@@ -1,0 +1,181 @@
+import { describe, expect, test } from "bun:test";
+import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+
+const shape = (id: string, extra = {}) => ({
+  ...createDefaultShapeNode("polygon"),
+  height: 100,
+  id,
+  width: 100,
+  ...extra,
+});
+
+const solidFill = (color: string) => ({
+  fills: [
+    {
+      enabled: true,
+      id: "fill-1",
+      opacity: 1,
+      paint: { color, kind: "solid" },
+    },
+  ],
+  strokes: [],
+});
+
+const gradientFill = {
+  fills: [
+    {
+      enabled: true,
+      id: "fill-1",
+      opacity: 1,
+      paint: {
+        end: { x: 1, y: 0.5 },
+        kind: "linear-gradient",
+        start: { x: 0, y: 0.5 },
+        stops: [
+          { color: "#000000", id: "s1", offset: 0, opacity: 1 },
+          { color: "#ffffff", id: "s2", offset: 1, opacity: 1 },
+        ],
+      },
+    },
+  ],
+  strokes: [],
+};
+
+const editorWithShapes = (nodes: object[]) => {
+  const editor = new Editor();
+
+  editor.getState().loadNodes(nodes as never);
+  editor.setSelectedNodes(nodes.map((node) => (node as { id: string }).id));
+  return editor;
+};
+
+const readSelectionOption = (editor: Editor, id: string) => {
+  return editor
+    .getSelectionOptions()
+    .flatMap((group) => group.options)
+    .find((option) => option.spec.id === id)?.value;
+};
+
+const readToolOption = (editor: Editor, id: string) => {
+  return editor
+    .getToolOptions()
+    ?.options.find((option) => option.spec.id === id)?.value;
+};
+
+describe("option schemas", () => {
+  test("brush size set past the range clamps to 5000", () => {
+    const editor = new Editor();
+
+    editor.setActiveTool("brush");
+    editor.setOption("tool", "size", 9999);
+
+    expect(readToolOption(editor, "size")).toEqual({
+      type: "shared",
+      value: 5000,
+    });
+    expect(editor.getBrushToolSettings("brush")?.size).toBe(5000);
+  });
+
+  test("an unknown brush preset is ignored and a listed one applies", () => {
+    const editor = new Editor();
+
+    editor.setActiveTool("brush");
+    editor.setOption("tool", "preset", "not-a-preset");
+    expect(readToolOption(editor, "preset")).toEqual({
+      type: "shared",
+      value: "hard-round",
+    });
+
+    editor.setOption("tool", "preset", "chalk");
+    expect(readToolOption(editor, "preset")).toEqual({
+      type: "shared",
+      value: "chalk",
+    });
+  });
+
+  test("differing opacities read mixed until set, then both match", () => {
+    const editor = editorWithShapes([
+      shape("a", { opacity: 0.2 }),
+      shape("b", { opacity: 0.8 }),
+    ]);
+
+    expect(readSelectionOption(editor, "opacity")).toEqual({ type: "mixed" });
+
+    editor.setOption("selection", "opacity", 0.5);
+
+    expect(editor.getNode("a").opacity).toBe(0.5);
+    expect(editor.getNode("b").opacity).toBe(0.5);
+    expect(readSelectionOption(editor, "opacity")).toEqual({
+      type: "shared",
+      value: 0.5,
+    });
+  });
+
+  test("a committed scrub of ten writes is one undo step", () => {
+    const editor = editorWithShapes([shape("a", { opacity: 1 })]);
+    const scrub = editor.beginOptionScrub();
+
+    for (let step = 1; step <= 10; step += 1) {
+      editor.setOption("selection", "opacity", 1 - step / 20);
+    }
+    scrub.commit();
+
+    expect(editor.getNode("a").opacity).toBe(0.5);
+    editor.undo();
+    expect(editor.getNode("a").opacity).toBe(1);
+    expect(editor.canUndo).toBe(false);
+  });
+
+  test("a cancelled scrub restores the original value", () => {
+    const editor = editorWithShapes([shape("a", { opacity: 0.4 })]);
+    const scrub = editor.beginOptionScrub();
+
+    editor.setOption("selection", "opacity", 0.9);
+    expect(editor.getNode("a").opacity).toBe(0.9);
+    scrub.cancel();
+
+    expect(editor.getNode("a").opacity).toBe(0.4);
+    expect(editor.canUndo).toBe(false);
+  });
+
+  test("selection options are empty while the brush is active", () => {
+    const editor = editorWithShapes([shape("a")]);
+
+    expect(editor.getSelectionOptions().map((group) => group.id)).toEqual([
+      "layout",
+      "shape",
+      "appearance",
+    ]);
+
+    editor.setActiveTool("brush");
+    expect(editor.getSelectionOptions()).toEqual([]);
+  });
+
+  test("fillColor is absent when a first fill is a gradient", () => {
+    const solid = editorWithShapes([
+      shape("a", { appearance: solidFill("#ff0000") }),
+      shape("b", { appearance: solidFill("#ff0000") }),
+    ]);
+    const mixed = editorWithShapes([
+      shape("a", { appearance: solidFill("#ff0000") }),
+      shape("b", { appearance: gradientFill }),
+    ]);
+
+    expect(readSelectionOption(solid, "fillColor")).toEqual({
+      type: "shared",
+      value: "#ff0000",
+    });
+    expect(readSelectionOption(mixed, "fillColor")).toBeUndefined();
+  });
+
+  test("identical state returns the same option objects", () => {
+    const editor = editorWithShapes([shape("a")]);
+    const groups = editor.getSelectionOptions();
+
+    editor.setHoveredNode("a");
+    expect(editor.getSelectionOptions()).toBe(groups);
+
+    editor.setOption("selection", "opacity", 0.3);
+    expect(editor.getSelectionOptions()).not.toBe(groups);
+  });
+});
