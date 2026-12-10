@@ -146,12 +146,15 @@ export type RasterPlaneMask = {
 
 /**
  * One resident Raster as seen from a Selection Plane. `planeToSurface` maps
- * plane px to the surface-local units of `RasterTarget.bounds`.
+ * plane px to surface-local units, where the resident Canvas spans `bounds`
+ * (the stroke target's current bounds) and the node shows `visibleBounds`.
  */
 export type RasterPlaneLayer = {
+  bounds: RasterRect;
   opacity: number;
   planeToSurface: RasterMatrix;
   targetId: string;
+  visibleBounds: RasterRect;
 };
 
 export type RasterPlanePixels = {
@@ -169,21 +172,20 @@ export type RasterPlaneMaskOperation =
  * target is not resident; callers ready targets with `preparePlaneLayer`.
  */
 export type RasterPlanePixelAccess = {
-  applyPlaneMask?: (request: {
-    mask: RasterPlaneMask;
-    operation: RasterPlaneMaskOperation;
-    planeToSurface: RasterMatrix;
-    targetId: string;
-  }) => RasterHistoryPatch | null;
+  applyPlaneMask?: (
+    request: RasterPlaneLayer & {
+      mask: RasterPlaneMask;
+      operation: RasterPlaneMaskOperation;
+    }
+  ) => RasterHistoryPatch | null;
   /** RGBA pixels of a PNG (Blob or data URL); null when it cannot decode. */
   decodePng?: (src: Blob | string) => Promise<RasterPlanePixels | null>;
   encodeMaskPng?: (mask: RasterPlaneMask) => Promise<Blob>;
   encodePng?: (pixels: RasterPlanePixels) => Promise<Blob>;
-  extractPlanePixels?: (request: {
-    mask: RasterPlaneMask;
-    planeToSurface: RasterMatrix;
-    targetId: string;
-  }) => Promise<{ rect: RasterRect; src: string } | null>;
+  /** The node's visible pixels under the mask, as a PNG data URL. */
+  extractPlanePixels?: (
+    request: RasterPlaneLayer & { mask: RasterPlaneMask }
+  ) => Promise<{ rect: RasterRect; src: string } | null>;
   readPlanePixels?: (request: {
     layers: readonly RasterPlaneLayer[];
     plane: RasterPixelSize;

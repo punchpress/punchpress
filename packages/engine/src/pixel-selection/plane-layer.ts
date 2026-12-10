@@ -17,7 +17,7 @@ export const preparePlaneLayer = async (
     return null;
   }
 
-  const { surface } = await ensureResidentRasterSurface(editor, node);
+  const { surface, target } = await ensureResidentRasterSurface(editor, node);
   const planeToSurface = getPlaneToSurfaceMatrix(editor, plane, nodeId);
 
   if (
@@ -28,5 +28,11 @@ export const preparePlaneLayer = async (
     return null;
   }
 
-  return { opacity: node.opacity ?? 1, planeToSurface, targetId: nodeId };
+  return {
+    bounds: target.bounds,
+    opacity: node.opacity ?? 1,
+    planeToSurface,
+    targetId: nodeId,
+    visibleBounds: { height: node.height, width: node.width, x: 0, y: 0 },
+  };
 };

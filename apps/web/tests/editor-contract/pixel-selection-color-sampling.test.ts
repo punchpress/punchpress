@@ -118,9 +118,11 @@ describe("Magic Wand", () => {
     expect(reads).toEqual([
       [
         {
+          bounds: { height: 100, width: 200, x: 0, y: 0 },
           opacity: 1,
           planeToSurface: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
           targetId: "raster",
+          visibleBounds: { height: 100, width: 200, x: 0, y: 0 },
         },
       ],
     ]);

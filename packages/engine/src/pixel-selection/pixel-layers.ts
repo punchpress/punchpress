@@ -7,6 +7,7 @@ import { getNextLayerName } from "../nodes/empty/model";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { createId } from "../nodes/text/model";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
+import type { RasterPlaneLayer } from "../raster/contracts";
 import {
   isPixelTargetCurrent,
   type PixelTarget,
@@ -104,8 +105,8 @@ export const pastePixels = (editor, content: PixelClipboardContent) => {
 };
 
 type ExtractedSelection = {
+  layer: RasterPlaneLayer;
   node: any;
-  planeToSurface: any;
   target: PixelTarget;
 };
 
@@ -116,9 +117,8 @@ const extractSelection = async (editor): Promise<ExtractedSelection | null> => {
     : null;
   const pixels = layer
     ? await editor.rasterSurface?.extractPlanePixels?.({
+        ...layer,
         mask: target.mask,
-        planeToSurface: layer.planeToSurface,
-        targetId: layer.targetId,
       })
     : null;
 
@@ -127,20 +127,20 @@ const extractSelection = async (editor): Promise<ExtractedSelection | null> => {
   }
 
   return {
+    layer,
     node: createPlaneImageNode(
       editor,
       target.plane,
       pixels,
       getNextLayerName(editor.nodes)
     ),
-    planeToSurface: layer.planeToSurface,
     target,
   };
 };
 
 const commitLayerEdit = (
   editor,
-  { node, planeToSurface, target }: ExtractedSelection,
+  { layer, node, target }: ExtractedSelection,
   {
     clear,
     deselect = false,
@@ -156,10 +156,9 @@ const commitLayerEdit = (
   const mark = editor.markHistoryStep(historyName);
   const clearPatch = clear
     ? editor.rasterSurface?.applyPlaneMask?.({
+        ...layer,
         mask: target.mask,
         operation: "clear",
-        planeToSurface,
-        targetId: target.node.id,
       })
     : null;
 

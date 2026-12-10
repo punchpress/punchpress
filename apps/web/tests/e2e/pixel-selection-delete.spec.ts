@@ -102,6 +102,65 @@ test("Delete clears marquee-selected pixels, Shift+F5 opens Fill, and Cmd+J lift
   }).toEqual({ height: 80, width: 80, x: 360, y: 260 });
 });
 
+test("a cropped Raster reads and clears the pixels its selection shows", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  const src = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+    canvas.width = 256;
+    canvas.height = 256;
+    context.fillStyle = "#ff0000";
+    context.fillRect(0, 0, 128, 256);
+    context.fillStyle = "#0000ff";
+    context.fillRect(128, 0, 128, 256);
+    return canvas.toDataURL("image/png");
+  });
+
+  await loadDocument(page, createPaintedDocument(src));
+  await resetViewport(page);
+  await setViewport(page, { x: 0, y: 0, zoom: 1 });
+  await expect(
+    page.locator(
+      `[data-node-id="${RASTER_ID}"] [data-testid="raster-resident-canvas"] canvas`
+    )
+  ).toBeVisible();
+
+  const result = await page.evaluate(async (id) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    const readPlane = async () => {
+      const png = await editor.pixelSelection.exportPlaneImage();
+      const bitmap = await createImageBitmap(png as Blob);
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      context.drawImage(bitmap, 0, 0);
+      const at = (x: number) => [...context.getImageData(x, 128, 1, 1).data];
+
+      return { at10: at(10), at60: at(60), width: bitmap.width };
+    };
+
+    editor.select(id);
+    editor.startCrop(id);
+    editor.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
+    editor.commitCrop();
+    editor.pixelSelection.selectRect({ height: 256, width: 20, x: 0, y: 0 });
+    const cropped = await readPlane();
+
+    await editor.pixelSelection.clear();
+    return { cleared: await readPlane(), cropped };
+  }, RASTER_ID);
+
+  expect(result).toEqual({
+    cleared: { at10: [0, 0, 0, 0], at60: [0, 0, 255, 255], width: 128 },
+    cropped: { at10: [0, 0, 255, 255], at60: [0, 0, 255, 255], width: 128 },
+  });
+});
+
 const getImageNodeIds = (page) =>
   page.evaluate(() =>
     (window.__PUNCHPRESS_EDITOR__?.nodes ?? [])

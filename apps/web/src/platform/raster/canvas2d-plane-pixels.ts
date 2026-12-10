@@ -5,15 +5,12 @@ import {
   type RasterPlaneMask,
   type RasterSurfaceResolver,
 } from "@punchpress/engine";
-import { getPixelRegion } from "./canvas2d-pixel-rect";
+import { getPixelRegion, getSurfaceToPixels } from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
-import {
-  type Canvas2dRasterPresentation,
-  getCanvas2dRasterDisplay,
-} from "./canvas2d-raster-display";
+import type { Canvas2dRasterPresentation } from "./canvas2d-raster-display";
 import {
   applyRasterPatches,
   type Canvas2dRasterSurface,
@@ -67,19 +64,29 @@ export const createCanvas2dPlanePixels = ({
     const context = requireCanvas2dContext(canvas);
 
     layers.forEach((layer, index) => {
-      const presentation = (records[index] as ResidentRecord).presentation;
-      const surfaceToPlane = invertMatrix(
-        getPlaneToPixels(presentation, layer.planeToSurface)
+      const { canvas: source } = (records[index] as ResidentRecord)
+        .presentation;
+      const surfaceToPlane = invertMatrix(layer.planeToSurface);
+      const pixelsToSurface = invertMatrix(
+        getSurfaceToPixels(source, layer.bounds)
       );
 
-      if (!surfaceToPlane) {
+      if (!(surfaceToPlane && pixelsToSurface)) {
         return;
       }
 
+      const { height, width, x, y } = layer.visibleBounds;
+
+      context.save();
       context.setTransform(1, 0, 0, 1, -rect.x, -rect.y);
       context.transform(...toArgs(surfaceToPlane));
+      context.beginPath();
+      context.rect(x, y, width, height);
+      context.clip();
+      context.transform(...toArgs(pixelsToSurface));
       context.globalAlpha = layer.opacity;
-      context.drawImage(presentation.canvas, 0, 0);
+      context.drawImage(source, 0, 0);
+      context.restore();
     });
 
     const image = context.getImageData(0, 0, rect.width, rect.height);
@@ -88,7 +95,8 @@ export const createCanvas2dPlanePixels = ({
   };
 
   return {
-    applyPlaneMask: ({ mask, operation, planeToSurface, targetId }) => {
+    applyPlaneMask: ({ mask, operation, ...layer }) => {
+      const { targetId } = layer;
       const record = getIdleRecord(targetId);
 
       if (!record) {
@@ -96,9 +104,9 @@ export const createCanvas2dPlanePixels = ({
       }
 
       const { canvas } = record.presentation;
-      const planeToPixels = getPlaneToPixels(
-        record.presentation,
-        planeToSurface
+      const planeToPixels = multiplyMatrix(
+        getSurfaceToPixels(canvas, layer.bounds),
+        layer.planeToSurface
       );
       const region = getPixelRegion(planeToPixels, mask.rect, canvas);
 
@@ -143,9 +151,9 @@ export const createCanvas2dPlanePixels = ({
       notifyPresentation(targetId);
       return { redo: () => apply(after), undo: () => apply(before) };
     },
-    extractPlanePixels: async ({ mask, planeToSurface, targetId }) => {
+    extractPlanePixels: async ({ mask, ...layer }) => {
       const pixels = readPlanePixels({
-        layers: [{ opacity: 1, planeToSurface, targetId }],
+        layers: [{ ...layer, opacity: 1 }],
         plane: { height: mask.planeHeight, width: mask.planeWidth },
         rect: mask.rect,
       });
@@ -173,28 +181,6 @@ export const createCanvas2dPlanePixels = ({
     },
     readPlanePixels,
   };
-};
-
-// Plane px -> surface-local units -> resident canvas px.
-const getPlaneToPixels = (
-  presentation: Canvas2dRasterPresentation,
-  planeToSurface: RasterMatrix
-): RasterMatrix => {
-  const display = getCanvas2dRasterDisplay(presentation);
-  const scaleX = presentation.canvas.width / display.width;
-  const scaleY = presentation.canvas.height / display.height;
-
-  return multiplyMatrix(
-    {
-      a: scaleX,
-      b: 0,
-      c: 0,
-      d: scaleY,
-      e: -display.x * scaleX,
-      f: -display.y * scaleY,
-    },
-    planeToSurface
-  );
 };
 
 // The mask as alpha, white for "clear" and the fill color otherwise.

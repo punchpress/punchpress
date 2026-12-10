@@ -73,10 +73,9 @@ const applyMaskOperation = async (
 
   const mark = editor.markHistoryStep(historyName);
   const patch = editor.rasterSurface?.applyPlaneMask?.({
+    ...layer,
     mask: target.mask,
     operation,
-    planeToSurface: layer.planeToSurface,
-    targetId: layer.targetId,
   });
 
   if (!patch) {

@@ -37,14 +37,16 @@ const createScene = (resident: boolean) => {
 };
 
 describe("Pixel Selection plane layers", () => {
-  test("maps Frame plane px into a child Raster's surface units", async () => {
+  test("maps Frame plane px into a child Raster's surface units, Canvas bounds, and visible box", async () => {
     const editor = createScene(true);
     const plane = editor.pixelSelection.getPlane();
 
     expect(await preparePlaneLayer(editor, plane, "raster")).toEqual({
+      bounds: { height: 100, width: 200, x: -50, y: -30 },
       opacity: 0.5,
       planeToSurface: { a: 1, b: 0, c: 0, d: 1, e: -50, f: -30 },
       targetId: "raster",
+      visibleBounds: { height: 40, width: 50, x: 0, y: 0 },
     });
   });
 
