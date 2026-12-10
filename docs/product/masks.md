@@ -1,0 +1,54 @@
+---
+summary: Defines layer masks, vector masks, and clipping as editor behavior: which layers take masks, the mask edit target, mask painting, linking, apply, and how masks follow image geometry.
+read_when:
+  - changing mask or clipping commands, the mask edit target, or Brush and Eraser routing to a mask
+  - debugging mask pixels that move, resample, or disappear after crop, resize, undo, save, or reopen
+---
+
+# Masks
+
+Groups, images, paths, shapes, text, and vectors take one layer mask, one
+vector mask, and a clipping flag. Paths inside a vector are masked through the
+vector. Each mask and clipping command is one undo step.
+
+## Layer Masks
+
+- Reveal All and Hide All add an unpainted mask: every pixel is white or black
+  until painted. From Selection reveals the selected coverage. From
+  Transparency (images only) moves the image's alpha into the mask, makes the
+  pixels opaque, and keeps the color that sat under clear pixels.
+- Adding a mask makes it the edit target. While the active layer's mask is the
+  target, Brush and Eraser paint the mask instead of pixels: the brush color's
+  gray value is painted, Eraser paints white, and Opacity caps how far one
+  stroke moves a pixel toward that gray. Selecting another layer returns the
+  target to content.
+- The first stroke on an unpainted mask allocates it: an image's full pixel
+  plane, or any other layer's bounds plus a 64-unit margin.
+- Density and Feather are live settings. Invert flips painted and unpainted
+  values. Disable keeps the mask but stops applying it.
+- Apply (images only) bakes the mask, Density, and Feather into the image
+  alpha and removes the mask.
+- Linked masks move with their layer. Unlinking pins the mask in the document;
+  relinking folds it back into the layer, resampling once.
+- A linked image mask follows Crop, Resize, and stroke-driven frame growth, so
+  painted mask pixels stay over the same image pixels.
+
+## Vector Masks
+
+- Reveal All and Hide All add an empty vector mask. From Path consumes the
+  selected paths as the mask shape and deletes them.
+
+## Clipping
+
+- Clipping a layer clips it to the layer directly below it in the same parent.
+  The bottom layer of a parent cannot clip; a layer that becomes the bottom
+  layer stops clipping.
+- The clipping command releases the selection when every selected layer is
+  clipped and clips it otherwise. Releasing a layer also releases the clipped
+  layers above it.
+
+## Related
+
+- [Image editing](image-editing.md)
+- [Layers](layers.md)
+- [Punch format](../reference/punch-format.md)
