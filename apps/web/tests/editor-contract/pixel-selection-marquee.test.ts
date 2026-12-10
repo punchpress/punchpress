@@ -185,6 +185,24 @@ describe("Pixel Selection marquee", () => {
     expect(editor.pixelSelection.current).toBeNull();
   });
 
+  test("⌘A selects all pixels from any tool while the active layer is on a plane", () => {
+    const editor = createScene();
+
+    editor.setActiveTool("pointer");
+    expect(shortcut(editor, "a")).toBe(true);
+    expect(editor.pixelSelection.getMask()?.rect).toEqual({
+      height: 100,
+      width: 200,
+      x: 0,
+      y: 0,
+    });
+
+    const empty = new Editor({ rasterSurface: { resolveSurface: () => null } });
+
+    expect(shortcut(empty, "a")).toBe(false);
+    expect(empty.pixelSelection.current).toBeNull();
+  });
+
   test("dragging inside a selection moves its outline and arrows nudge it", () => {
     const editor = createScene();
 

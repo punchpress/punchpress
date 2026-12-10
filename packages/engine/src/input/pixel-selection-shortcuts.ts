@@ -1,12 +1,14 @@
 import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
 
 /**
- * Select menu shortcuts. They own their keys only while a selection tool is
- * active or a Pixel Selection exists, so ⌘A elsewhere keeps its default.
+ * Select menu shortcuts. They own their keys while a selection tool is
+ * active or the command has something to act on. ⌘A is Photoshop's Select >
+ * All from any tool whenever the active layer sits on a plane; elsewhere it
+ * keeps its default.
  */
 const PIXEL_SELECTION_SHORTCUTS = [
   {
-    applies: (selection) => selection.isActive,
+    applies: (selection) => Boolean(selection.getPlane()),
     key: "a",
     run: (selection) => selection.selectAll(),
     shiftKey: false,
