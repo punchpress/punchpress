@@ -377,6 +377,8 @@ const buildObjectSubmenu = (
         objectMenuState.clippingAction === "release"
           ? "Release Clipping Mask"
           : "Create Clipping Mask",
+      // The editor owns the shortcut so its text-editing and crop guards apply.
+      registerAccelerator: false,
     },
     { type: "separator" },
     {

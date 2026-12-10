@@ -38,9 +38,10 @@ export const LayerRowPrimary = ({
   const hasCompoundMenu = useEditorValue((editor) => {
     return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
   });
-  const clip = useEditorValue(
-    (editor) => editor.getLayerMaskState(nodeId)?.clip ?? null
+  const maskState = useEditorValue((editor) =>
+    editor.getLayerMaskState(nodeId)
   );
+  const clip = maskState?.clip ?? null;
   const icon = (
     <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
   );
@@ -83,31 +84,32 @@ export const LayerRowPrimary = ({
   );
 
   return (
-    <div className={PRIMARY_CLASS_NAME}>
-      <LayerRowThumbnails.ClipArrow nodeId={nodeId} />
-      {hasCompoundMenu ? (
-        // The icon is the compound-operation menu trigger here, so it stays
-        // exposed to assistive technology.
-        <LayerTreeRowParts.Icon aria-hidden={undefined}>
-          <LayerCompoundOperationMenu
-            className="inline-flex items-center justify-center"
-            label={layer.label}
-            nodeId={layer.node.id}
-            nodeType={layer.node.type}
+    <LayerRowThumbnails.Root nodeId={nodeId} state={maskState}>
+      <div className={PRIMARY_CLASS_NAME}>
+        <LayerRowThumbnails.ClipArrow />
+        {hasCompoundMenu ? (
+          // The icon is the compound-operation menu trigger here, so it stays
+          // exposed to assistive technology.
+          <LayerTreeRowParts.Icon aria-hidden={undefined}>
+            <LayerCompoundOperationMenu
+              className="inline-flex items-center justify-center"
+              label={layer.label}
+              nodeId={layer.node.id}
+              nodeType={layer.node.type}
+              onSelect={onSelect}
+            />
+          </LayerTreeRowParts.Icon>
+        ) : (
+          <LayerRowThumbnails.Content
+            onDoubleClick={onDoubleClick}
             onSelect={onSelect}
-          />
-        </LayerTreeRowParts.Icon>
-      ) : (
-        <LayerRowThumbnails.Content
-          nodeId={nodeId}
-          onDoubleClick={onDoubleClick}
-          onSelect={onSelect}
-        >
-          {showsIcon ? icon : undefined}
-        </LayerRowThumbnails.Content>
-      )}
-      <LayerRowThumbnails.Masks nodeId={nodeId} />
-      {label}
-    </div>
+          >
+            {showsIcon ? icon : undefined}
+          </LayerRowThumbnails.Content>
+        )}
+        <LayerRowThumbnails.Masks />
+        {label}
+      </div>
+    </LayerRowThumbnails.Root>
   );
 };
