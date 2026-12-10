@@ -6,7 +6,7 @@ import {
   type ImportSession,
   isHidden,
 } from "./import-session";
-import { applyMatrix, decompose } from "./svg-matrix";
+import { applyMatrix, decompose, isSingular } from "./svg-matrix";
 import { parseLength, placeNode, roundValue } from "./svg-values";
 import { fitBox } from "./svg-viewport";
 
@@ -74,7 +74,7 @@ export const importImage = (
       }) ?? 0,
   };
 
-  if (viewport.width <= 0 || viewport.height <= 0) {
+  if (viewport.width <= 0 || viewport.height <= 0 || isSingular(scope.matrix)) {
     session.report.count({ kind: "empty-geometry", path: scope.path });
     return;
   }

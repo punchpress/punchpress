@@ -72,7 +72,9 @@ export const hasIntrinsicSize = (root: Element) => {
     return parseLength(value) !== null && !value.endsWith("%");
   };
 
-  return readViewBox(root) !== null || (isAbsolute("width") && isAbsolute("height"));
+  return (
+    readViewBox(root) !== null || (isAbsolute("width") && isAbsolute("height"))
+  );
 };
 
 // Scales `box` into `into` per an SVG `preserveAspectRatio` value.

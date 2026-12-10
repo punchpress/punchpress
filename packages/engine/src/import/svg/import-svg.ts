@@ -1,12 +1,7 @@
-import {
-  type AssetRecord,
-  type NodeRecord,
-  ROOT_PARENT_ID,
-} from "@punchpress/punch-schema";
-import { getIndexBetween } from "@punchpress/store";
+import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { createId } from "../../nodes/text/model";
-import { hashBytes } from "./image-bytes";
 import { importChildren } from "./import-elements";
+import { buildRecords, toNodeRecords } from "./import-records";
 import {
   createImportSession,
   type ImportSession,
@@ -59,7 +54,7 @@ export const importSvg = async (
       : null;
   const { rootId, session } = runImport(parsed.root, options, limits, content);
 
-  const nodes = pruneEmptyGroups(session.nodes);
+  const { assets, nodes } = await buildRecords(session);
 
   if (nodes.length <= 1) {
     return createEmptyResult([
@@ -76,7 +71,7 @@ export const importSvg = async (
     fonts: [...session.fonts.values()],
     issues: session.report.issues,
     records: {
-      assets: await createAssets(session),
+      assets,
       nodes: toNodeRecords(nodes),
     },
     rootId,
@@ -144,7 +139,7 @@ const importRoot = (
 
   session.addNode({
     id,
-    name: session.options.name ?? "Imported SVG",
+    name: session.options.name?.trim() || "Imported SVG",
     opacity: style.opacity,
     parentId: target?.kind === "frame" ? target.frameId : ROOT_PARENT_ID,
     transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
@@ -160,24 +155,6 @@ const importRoot = (
   });
 
   return id;
-};
-
-// Drops groups that ended up with no children, innermost first.
-const pruneEmptyGroups = (drafts: NodeDraft[]) => {
-  let nodes = drafts;
-
-  for (;;) {
-    const parents = new Set(nodes.map((node) => node.parentId));
-    const kept = nodes.filter(
-      (node) => node.type !== "group" || parents.has(node.id)
-    );
-
-    if (kept.length === nodes.length) {
-      return nodes;
-    }
-
-    nodes = kept;
-  }
 };
 
 const centerOn = (
@@ -198,42 +175,6 @@ const centerOn = (
       };
     }
   }
-};
-
-// Assets are keyed by a hash of their bytes, so repeated layers share one.
-const createAssets = async (session: ImportSession) => {
-  const assets = new Map<string, AssetRecord>();
-
-  for (const image of session.images) {
-    const id = `asset:${await hashBytes(image.bytes)}`;
-    image.node.assetId = id;
-    assets.set(id, {
-      id,
-      meta: {},
-      props: {
-        fileSize: image.bytes.length,
-        h: image.pixelHeight,
-        mimeType: image.mimeType,
-        name: image.name,
-        src: image.src,
-        w: image.pixelWidth,
-      },
-      type: "image",
-      typeName: "asset",
-    });
-  }
-
-  return [...assets.values()];
-};
-
-const toNodeRecords = (nodes: NodeDraft[]) => {
-  const lastIndex = new Map<string, string>();
-
-  return nodes.map((node) => {
-    const index = getIndexBetween(lastIndex.get(node.parentId) ?? null, null);
-    lastIndex.set(node.parentId, index);
-    return { ...node, index, meta: {}, typeName: "node" } as NodeRecord;
-  });
 };
 
 const createEmptyResult = (issues: SvgImportIssue[]): SvgImportResult => ({

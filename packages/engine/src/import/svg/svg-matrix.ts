@@ -102,6 +102,10 @@ export const decompose = ([a, b, c, d]: Matrix): DecomposedMatrix => {
   };
 };
 
+// A matrix that collapses the plane to a line or point (`scale(0)`).
+export const isSingular = ([a, b, c, d]: Matrix) =>
+  !(Math.abs(a * d - b * c) > 1e-12);
+
 export const getMeanScale = ([a, b, c, d]: Matrix) => {
   return Math.sqrt(Math.abs(a * d - b * c));
 };

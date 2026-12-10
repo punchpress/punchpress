@@ -36,22 +36,14 @@ export const sniffImage = (
   bytes: Uint8Array,
   declared: string
 ): SniffedImage => {
-  if (isPng(bytes)) {
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    return {
-      height: view.getUint32(20),
-      kind: "raster",
-      mimeType: "image/png",
-      width: view.getUint32(16),
-    };
+  const image = readRasterSize(bytes);
+
+  if (image && !(image.width > 0 && image.height > 0)) {
+    return { format: image.mimeType, kind: "unsupported" };
   }
 
-  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
-    const size = readJpegSize(bytes);
-
-    if (size) {
-      return { ...size, kind: "raster", mimeType: "image/jpeg" };
-    }
+  if (image) {
+    return image;
   }
 
   if (
@@ -63,6 +55,32 @@ export const sniffImage = (
   }
 
   return { format: declared, kind: "unsupported" };
+};
+
+const readRasterSize = (bytes: Uint8Array) => {
+  if (isPng(bytes)) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return {
+      height: view.getUint32(20),
+      kind: "raster" as const,
+      mimeType: "image/png" as const,
+      width: view.getUint32(16),
+    };
+  }
+
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    const size = readJpegSize(bytes);
+
+    if (size) {
+      return {
+        ...size,
+        kind: "raster" as const,
+        mimeType: "image/jpeg" as const,
+      };
+    }
+  }
+
+  return null;
 };
 
 export const hashBytes = async (bytes: Uint8Array) => {

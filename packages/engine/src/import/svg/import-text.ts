@@ -8,7 +8,7 @@ import {
   isHidden,
 } from "./import-session";
 import type { SvgStyle } from "./resolve-styles";
-import { applyMatrix, decompose } from "./svg-matrix";
+import { applyMatrix, decompose, isSingular } from "./svg-matrix";
 import { placeNode, roundValue } from "./svg-values";
 import { collectTextLines, type TextLine } from "./text-lines";
 
@@ -50,6 +50,11 @@ export const importText = (
   const lines = collectTextLines(session, element, scope);
 
   if (lines.length === 0) {
+    return;
+  }
+
+  if (isSingular(scope.matrix)) {
+    session.report.count({ kind: "empty-geometry", path: scope.path });
     return;
   }
 
