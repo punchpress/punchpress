@@ -1,0 +1,75 @@
+import { describe, expect, test } from "bun:test";
+import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+
+const createEditor = () => {
+  const editor = new Editor();
+  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.select("shape");
+  return editor;
+};
+
+const getShapeRecord = (editor: Editor) => editor.store.get("shape") as any;
+
+describe("remote changes", () => {
+  test("a remote edit updates the canvas without entering undo", () => {
+    const editor = createEditor();
+    const sources: string[] = [];
+    editor.store.listen(({ source }) => sources.push(source), {
+      source: "remote",
+    });
+
+    editor.store.mergeRemoteChanges(() => {
+      editor.store.put([{ ...getShapeRecord(editor), opacity: 0.4 }]);
+    });
+
+    expect(editor.getNode("shape")?.opacity).toBe(0.4);
+    expect(sources).toEqual(["remote"]);
+
+    editor.undo();
+
+    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.canUndo).toBe(false);
+  });
+
+  test("a remote delete drops the node from the selection", () => {
+    const editor = createEditor();
+
+    editor.store.mergeRemoteChanges(() => {
+      editor.store.remove(["shape"]);
+    });
+
+    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.selectedNodeIds).toEqual([]);
+  });
+});
+
+describe("editor.run history modes", () => {
+  test("one run is one undo step", () => {
+    const editor = createEditor();
+
+    editor.run(() => {
+      editor.store.put([{ ...getShapeRecord(editor), opacity: 0.5 }]);
+      editor.store.put([{ ...getShapeRecord(editor), visible: false }]);
+    });
+    editor.undo();
+
+    expect(getShapeRecord(editor)).toMatchObject({ opacity: 1, visible: true });
+  });
+
+  test("an ignored run changes the document but not undo", () => {
+    const editor = createEditor();
+    editor.insertNodes([{ ...createDefaultShapeNode(), id: "other" }]);
+    const other = editor.store.get("other") as any;
+
+    editor.run(() =>
+      editor.store.put([{ ...getShapeRecord(editor), visible: false }])
+    );
+    editor.run(() => editor.store.put([{ ...other, opacity: 0.25 }]), {
+      history: "ignore",
+    });
+    editor.undo();
+
+    expect(editor.getNode("shape")?.visible).toBe(true);
+    expect(editor.getNode("other")?.opacity).toBe(0.25);
+  });
+});

@@ -14,9 +14,12 @@ export interface RecordValidator<R> {
   validate: (value: unknown) => R;
 }
 
+export const MAIN_LANE = "main";
+
 export class RecordType<R extends UnknownRecord> {
   readonly createDefaultProperties: () => Partial<Omit<R, "id" | "typeName">>;
   readonly envelopeValidator: RecordValidator<R> | null;
+  readonly lane: string;
   readonly scope: RecordScope;
   readonly typeName: R["typeName"];
   readonly validator: RecordValidator<R>;
@@ -28,6 +31,9 @@ export class RecordType<R extends UnknownRecord> {
       // Cheaper check for local writes; `validator` still runs on snapshots,
       // files and remote merges.
       envelopeValidator?: RecordValidator<R>;
+      // Document records split into lanes that save together but snapshot,
+      // load and undo apart (comments live beside the drawing, not in it).
+      lane?: string;
       scope?: RecordScope;
       validator: RecordValidator<R>;
     }
@@ -35,6 +41,7 @@ export class RecordType<R extends UnknownRecord> {
     this.envelopeValidator = config.envelopeValidator ?? null;
     this.typeName = typeName;
     this.createDefaultProperties = config.createDefaultProperties ?? (() => ({}));
+    this.lane = config.lane ?? MAIN_LANE;
     this.scope = config.scope ?? "document";
     this.validator = config.validator;
   }

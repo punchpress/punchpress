@@ -1,5 +1,9 @@
 import { PUNCH_DOCUMENT_MIME_TYPE } from "./constants";
-import { parsePunchFile, serializePunchFile } from "./file-format";
+import {
+  type PunchFile,
+  parsePunchFile,
+  serializePunchFile,
+} from "./file-format";
 import type { AssetRecord } from "./records/asset-record";
 import { createZipArchive, readZipArchive, type ZipEntry } from "./zip";
 
@@ -68,7 +72,8 @@ export const isPunchPackageBytes = (contents: ArrayBuffer | Uint8Array) => {
 
 // The built-in asset store keeps pixels as data URLs in memory; a saved
 // `.punch` package moves them into `assets/raster/*` entries and points each
-// asset's `src` at its entry. Host URLs pass through untouched.
+// asset's `src` at its entry. Host URLs pass through untouched. Each side
+// lane (comments) gets its own `<lane>.json` entry beside `document.json`.
 export const createPunchPackage = (contents: string) => {
   const snapshot = parsePunchFile(contents);
   const store = { ...snapshot.store };
@@ -89,15 +94,21 @@ export const createPunchPackage = (contents: string) => {
     };
   }
 
+  const { lanes = {}, ...file }: PunchFile = JSON.parse(
+    serializePunchFile({ ...snapshot, store })
+  );
+  const laneEntries = Object.entries(lanes).map(([lane, records]) => ({
+    data: encodeJson({ records }),
+    path: `${lane}${LANE_EXTENSION}`,
+  }));
+
   return createZipArchive([
     {
       data: textEncoder.encode(PUNCH_DOCUMENT_MIME_TYPE),
       path: MIMETYPE_PATH,
     },
-    {
-      data: textEncoder.encode(serializePunchFile({ ...snapshot, store })),
-      path: DOCUMENT_PATH,
-    },
+    { data: encodeJson(file), path: DOCUMENT_PATH },
+    ...laneEntries,
     ...assetEntries,
   ]);
 };
@@ -119,7 +130,9 @@ export const loadPunchPackageContents = (
     throw new Error("Punch package is missing document.json.");
   }
 
-  const snapshot = parsePunchFile(textDecoder.decode(documentEntry));
+  const snapshot = parsePunchFile(
+    JSON.stringify(withLaneEntries(textDecoder.decode(documentEntry), entries))
+  );
   const store = { ...snapshot.store };
 
   for (const record of Object.values(store)) {
@@ -146,6 +159,37 @@ export const loadPunchPackageContents = (
 };
 
 const ASSET_DIRECTORY = "assets/";
+const LANE_EXTENSION = ".json";
+
+const encodeJson = (value: unknown) => {
+  return textEncoder.encode(`${JSON.stringify(value, null, 2)}\n`);
+};
+
+// Folds root `<lane>.json` entries back into the file's `lanes`.
+const withLaneEntries = (
+  documentJson: string,
+  entries: ReadonlyMap<string, Uint8Array>
+) => {
+  const file = JSON.parse(documentJson);
+
+  for (const [path, data] of entries) {
+    if (
+      path === DOCUMENT_PATH ||
+      path.includes("/") ||
+      !path.endsWith(LANE_EXTENSION)
+    ) {
+      continue;
+    }
+
+    const lane = path.slice(0, -LANE_EXTENSION.length);
+    file.lanes = {
+      ...file.lanes,
+      [lane]: JSON.parse(textDecoder.decode(data)).records,
+    };
+  }
+
+  return file;
+};
 
 const getAssetEntryPath = (asset: AssetRecord, mimeType: string) => {
   const name = asset.id.slice("asset:".length).replace(/[^a-zA-Z0-9_-]/g, "_");

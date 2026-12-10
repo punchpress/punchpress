@@ -162,3 +162,21 @@ describe("unresolved document fonts", () => {
     );
   });
 });
+
+describe("host font faces", () => {
+  test("a font the host supplies is not flagged missing", () => {
+    const editor = new Editor({
+      fontFaces: [
+        {
+          family: "Fixture Serif",
+          src: { format: "truetype", url: "https://fonts.example/serif.ttf" },
+          style: "normal",
+          weight: "400",
+        },
+      ],
+    });
+    editor.applyLocalFontCatalog(catalog("ready"));
+
+    expect(editor.loadDocument(documentContents).missingFonts).toEqual([]);
+  });
+});

@@ -64,9 +64,12 @@ export type CommentAnchor = z.infer<typeof commentAnchorSchema>;
 export type CommentThreadRecord = z.infer<typeof commentThreadRecordSchema>;
 export type CommentRecord = z.infer<typeof commentRecordSchema>;
 
+export const COMMENTS_LANE = "comments";
+
 export const CommentThreadRecordType = createRecordType<CommentThreadRecord>(
   "comment-thread",
   {
+    lane: COMMENTS_LANE,
     createDefaultProperties: () => ({
       isDeleted: false,
       meta: {},
@@ -77,8 +80,8 @@ export const CommentThreadRecordType = createRecordType<CommentThreadRecord>(
 );
 
 export const CommentRecordType = createRecordType<CommentRecord>("comment", {
+  lane: COMMENTS_LANE,
   createDefaultProperties: () => ({ editedAt: null, isDeleted: false, meta: {} }),
   validator: createValidator(commentRecordSchema),
 });
 
-export const COMMENT_RECORD_TYPE_NAMES = new Set(["comment-thread", "comment"]);

@@ -112,7 +112,7 @@ export type {
   CommentThreadRecord,
 } from "./records/comment-records";
 export {
-  COMMENT_RECORD_TYPE_NAMES,
+  COMMENTS_LANE,
   CommentRecordType,
   CommentThreadRecordType,
 } from "./records/comment-records";

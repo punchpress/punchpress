@@ -1,7 +1,8 @@
-import type {
-  SerializedSchema,
-  SerializedStore,
-  StoreSnapshot,
+import {
+  MAIN_LANE,
+  type SerializedSchema,
+  type SerializedStore,
+  type StoreSnapshot,
 } from "@punchpress/store";
 import { type PunchRecord, punchSchema } from "./create-punch-schema";
 import {
@@ -16,9 +17,12 @@ import { findRecordIssues } from "./records/validate-records";
 import type { NodeDocument } from "./schema";
 
 // tldraw `.tldr` (`TldrawFile`): format version, serialized schema, records.
+// `records` holds the drawing; `lanes` holds records that save with it but
+// snapshot and undo apart (comments), keyed by lane name.
 export const PUNCH_FILE_FORMAT_VERSION = 1;
 
 export interface PunchFile {
+  lanes?: Record<string, PunchRecord[]>;
   punchFileFormatVersion: typeof PUNCH_FILE_FORMAT_VERSION;
   records: PunchRecord[];
   schema: SerializedSchema;
@@ -26,7 +30,7 @@ export interface PunchFile {
 
 export type PunchSnapshot = StoreSnapshot<PunchRecord>;
 
-const TYPE_ORDER = ["document", "page", "asset", "node", "comment-thread", "comment"];
+const TYPE_ORDER = ["document", "page", "asset", "comment-thread", "comment"];
 
 // Accepts a v1 file or a legacy 1.8–1.12 document and returns a snapshot
 // migrated to the current schema and checked for cross-record integrity.
@@ -41,9 +45,11 @@ export const parsePunchFile = (contents: string): PunchSnapshot => {
 
 export const serializePunchFile = (snapshot: PunchSnapshot) => {
   const { store } = validateSnapshot(snapshot);
+  const { [MAIN_LANE]: records = [], ...lanes } = groupByLane(sortRecords(store));
   const file: PunchFile = {
+    ...(Object.keys(lanes).length > 0 ? { lanes } : {}),
     punchFileFormatVersion: PUNCH_FILE_FORMAT_VERSION,
-    records: sortRecords(store),
+    records,
     schema: snapshot.schema,
   };
 
@@ -109,13 +115,15 @@ const migrateFile = (file: PunchFile): SerializedStore<PunchRecord> => {
     );
   }
 
-  if (!Array.isArray(file.records)) {
+  const laneRecords = Object.values(file.lanes ?? {});
+
+  if (!(Array.isArray(file.records) && laneRecords.every(Array.isArray))) {
     throw new DocumentValidationError("records: Expected an array.");
   }
 
   const store: SerializedStore<PunchRecord> = {};
 
-  for (const record of file.records) {
+  for (const record of [file.records, ...laneRecords].flat()) {
     if (store[record?.id]) {
       throw new DocumentValidationError(`Duplicate record id: ${record.id}`);
     }
@@ -160,6 +168,8 @@ const validateSnapshot = (snapshot: PunchSnapshot): PunchSnapshot => {
   return snapshot;
 };
 
+// Stable, reviewable order: document, page, assets, nodes in paint order,
+// then everything else by type and id.
 const sortRecords = (store: SerializedStore<PunchRecord>) => {
   const records = Object.values(store);
   const nodes = getOrderedNodes(
@@ -169,16 +179,33 @@ const sortRecords = (store: SerializedStore<PunchRecord>) => {
     .filter((record) => record.typeName !== "node")
     .sort(
       (a, b) =>
-        TYPE_ORDER.indexOf(a.typeName) - TYPE_ORDER.indexOf(b.typeName) ||
+        getTypeRank(a.typeName) - getTypeRank(b.typeName) ||
         (a.id < b.id ? -1 : 1)
     );
-  const commentsAt = others.findIndex((record) =>
-    record.typeName.startsWith("comment")
+  const nodesAt = others.findIndex(
+    (record) => getTypeRank(record.typeName) > getTypeRank("asset")
   );
 
-  return commentsAt === -1
+  return nodesAt === -1
     ? [...others, ...nodes]
-    : [...others.slice(0, commentsAt), ...nodes, ...others.slice(commentsAt)];
+    : [...others.slice(0, nodesAt), ...nodes, ...others.slice(nodesAt)];
+};
+
+const getTypeRank = (typeName: string) => {
+  const rank = TYPE_ORDER.indexOf(typeName);
+  return rank === -1 ? TYPE_ORDER.length : rank;
+};
+
+const groupByLane = (records: readonly PunchRecord[]) => {
+  const lanes: Record<string, PunchRecord[]> = {};
+
+  for (const record of records) {
+    const lane = punchSchema.getType(record.typeName)?.lane ?? MAIN_LANE;
+    lanes[lane] ??= [];
+    lanes[lane].push(record);
+  }
+
+  return lanes;
 };
 
 const parseJson = (contents: string) => {

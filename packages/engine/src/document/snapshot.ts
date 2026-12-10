@@ -1,6 +1,4 @@
-import {
-  areRecordsEqual,
-} from "@punchpress/store";
+import { areRecordsEqual, type LaneOptions, MAIN_LANE } from "@punchpress/store";
 import {
   createPunchStore,
   findRecordIssues,
@@ -15,16 +13,23 @@ import { writeNodesToStore } from "./records/write-nodes";
 
 // tldraw `TLEditorSnapshot.ts` (`getSnapshot` / `loadSnapshot`), document
 // scope only: camera and selection are session state.
+// Comments and other side lanes are not part of it; files carry them.
 export const getDocumentSnapshot = (editor): PunchSnapshot => {
   if (editor.editingNodeId) {
     editor.finalizeEditing();
   }
 
-  return editor.store.getStoreSnapshot("document");
+  return editor.store.getStoreSnapshot("document", { lane: MAIN_LANE });
 };
 
 // Replaces the document without an undo step and starts a clean history.
-export const loadDocumentSnapshot = (editor, snapshot: PunchSnapshot) => {
+// `lane` limits the replacement: a drawing snapshot leaves comments alone,
+// while opening a file replaces every lane.
+export const loadDocumentSnapshot = (
+  editor,
+  snapshot: PunchSnapshot,
+  options: LaneOptions = {}
+) => {
   const migrated = editor.store.migrateSnapshot(snapshot);
   const issues = findRecordIssues(migrated.store);
 
@@ -35,7 +40,7 @@ export const loadDocumentSnapshot = (editor, snapshot: PunchSnapshot) => {
   editor.cancelRasterStroke();
   editor.rasterSurface?.resetSurfaces?.();
   editor.nodeTree.resetGeneratedLayerLabels();
-  editor.run(() => editor.store.loadStoreSnapshot(migrated), {
+  editor.run(() => editor.store.loadStoreSnapshot(migrated, options), {
     history: "ignore",
   });
   editor.getState().loadNodes(editor.nodes);

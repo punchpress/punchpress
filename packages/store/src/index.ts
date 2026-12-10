@@ -29,7 +29,12 @@ export type {
   RecordValidator,
   UnknownRecord,
 } from "./record-type";
-export { areRecordsEqual, createRecordType, RecordType } from "./record-type";
+export {
+  areRecordsEqual,
+  createRecordType,
+  MAIN_LANE,
+  RecordType,
+} from "./record-type";
 export type { RecordsDiff } from "./records-diff";
 export {
   createEmptyRecordsDiff,
@@ -40,11 +45,14 @@ export {
   squashRecordDiffsMutable,
 } from "./records-diff";
 export type {
+  AtomicOptions,
   ChangeSource,
   HistoryEntry,
+  LaneOptions,
   StoreListener,
   StoreListenerFilters,
 } from "./store";
 export { Store } from "./store";
 export type { SerializedSchema, StoreSnapshot } from "./store-schema";
 export { StoreSchema } from "./store-schema";
+export { StoreSideEffects } from "./store-side-effects";

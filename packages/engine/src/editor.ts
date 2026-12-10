@@ -1,3 +1,4 @@
+import { MAIN_LANE } from "@punchpress/store";
 import { getNodeX } from "./nodes/text/model";
 import { getTextCaretStops } from "./nodes/text/text-caret-stops";
 import {
@@ -175,7 +176,6 @@ import {
   setLastUsedFont as setEditorLastUsedFont,
 } from "./fonts/font-catalog-actions";
 import {
-  COMMENT_RECORD_TYPE_NAMES,
   createPunchStore,
   DEFAULT_PAGE_ID,
   DOCUMENT_RECORD_ID,
@@ -593,7 +593,9 @@ export class Editor {
     this.viewportPresentationRevision = 0;
     this.history = new HistoryManager<PunchRecord>({
       onChange: () => this.notifyDirtyStateChanged(),
-      shouldRecord: (record) => !COMMENT_RECORD_TYPE_NAMES.has(record.typeName),
+      // Undo covers the drawing; comments and other lanes stay out.
+      shouldRecord: (record) =>
+        this.store.schema.getType(record.typeName)?.lane === MAIN_LANE,
       store: this.store,
     });
     this.savedCheckpoint = this.createDocumentSaveCheckpoint();
@@ -2747,7 +2749,7 @@ export class Editor {
   }
 
   loadSnapshot(snapshot: PunchSnapshot) {
-    loadDocumentSnapshot(this, snapshot);
+    loadDocumentSnapshot(this, snapshot, { lane: MAIN_LANE });
   }
 
   // Store changes the session did not make itself (undo, remote merges,

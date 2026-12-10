@@ -9,6 +9,7 @@ import {
   squashRecordDiffsMutable,
 } from "./records-diff";
 import type { StoreSchema, StoreSnapshot } from "./store-schema";
+import { StoreSideEffects } from "./store-side-effects";
 
 // Mirrors tldraw `packages/store/src/lib/Store.ts`. Records live in an
 // immutable object replaced once per outermost `atomic` instead of signals,
@@ -25,6 +26,17 @@ export type StoreListener<R extends UnknownRecord> = (
   entry: HistoryEntry<R>
 ) => void;
 
+export interface AtomicOptions {
+  // False skips side-effect handlers for writes in this block (loads).
+  runCallbacks?: boolean;
+}
+
+// Narrows serialization and snapshot loads to one record lane (see
+// `RecordType.lane`); omitted means every lane.
+export interface LaneOptions {
+  lane?: string;
+}
+
 export interface StoreListenerFilters {
   scope: RecordScope | "all";
   source: ChangeSource | "all";
@@ -37,6 +49,11 @@ type HistoryInterceptor<R extends UnknownRecord> = (
 
 export class Store<R extends UnknownRecord = UnknownRecord> {
   readonly schema: StoreSchema<R>;
+  readonly sideEffects = new StoreSideEffects<R>();
+  private afterEvents: (() => void)[] = [];
+  // Whether the open transaction wrote anything with callbacks on; only then
+  // do operation-complete handlers run (loads stay silent).
+  private hasCallbackWrites = false;
   private atomicDepth = 0;
   private draft: Record<string, R> | null = null;
   // Readers get immutable snapshots: a draft handed out by getRecords is
@@ -50,6 +67,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }>();
   private pending: RecordsDiff<R> | null = null;
   private records: Readonly<Record<string, R>> = {};
+  private runCallbacks = true;
   private strictDepth = 0;
 
   constructor({
@@ -96,11 +114,12 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   put(records: readonly R[]) {
     this.atomic(() => {
       const diff = createEmptyRecordsDiff<R>();
-      const draft = this.getDraft();
+      const source = this.source;
 
       for (const input of records) {
-        const before = draft[input.id] ?? null;
-        const record = this.schema.validateRecord(input, before, {
+        const before = this.get(input.id) ?? null;
+        const candidate = this.runBeforeWrite(before, input, source);
+        const record = this.schema.validateRecord(candidate, before, {
           strict: this.strictDepth > 0 || this.isMergingRemoteChanges,
         });
 
@@ -108,12 +127,18 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
           continue;
         }
 
-        draft[record.id] = record;
+        this.getDraft()[record.id] = record;
 
         if (before) {
           diff.updated[record.id] = [before, record];
+          this.queueAfter(() =>
+            this.sideEffects.handleAfterChange(before, record, source)
+          );
         } else {
           diff.added[record.id] = record;
+          this.queueAfter(() =>
+            this.sideEffects.handleAfterCreate(record, source)
+          );
         }
       }
 
@@ -135,17 +160,22 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   remove(ids: readonly string[]) {
     this.atomic(() => {
       const diff = createEmptyRecordsDiff<R>();
-      const draft = this.getDraft();
+      const source = this.source;
 
       for (const id of ids) {
-        const record = draft[id];
+        const record = this.get(id);
 
-        if (!record) {
+        if (
+          !record ||
+          (this.runCallbacks &&
+            !this.sideEffects.handleBeforeDelete(record, source))
+        ) {
           continue;
         }
 
-        delete draft[id];
+        delete this.getDraft()[id];
         diff.removed[id] = record;
+        this.queueAfter(() => this.sideEffects.handleAfterDelete(record, source));
       }
 
       this.record(diff);
@@ -157,24 +187,32 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }
 
   // Groups writes into one listener notification. A throw rolls every write
-  // in the outermost block back.
-  atomic<T>(fn: () => T): T {
+  // in the outermost block back. After handlers run before the block ends;
+  // operation-complete handlers run once listeners have seen the change.
+  atomic<T>(fn: () => T, { runCallbacks = true }: AtomicOptions = {}): T {
+    const previousRunCallbacks = this.runCallbacks;
+    const isOutermost = this.atomicDepth === 0;
+    this.runCallbacks = isOutermost
+      ? runCallbacks
+      : previousRunCallbacks && runCallbacks;
     this.atomicDepth += 1;
     let didThrow = true;
 
     try {
       const result = fn();
+
+      if (isOutermost) {
+        this.drainAfterEvents();
+      }
+
       didThrow = false;
       return result;
     } finally {
       this.atomicDepth -= 1;
+      this.runCallbacks = previousRunCallbacks;
 
-      if (this.atomicDepth === 0) {
-        if (didThrow) {
-          this.abort();
-        } else {
-          this.flush();
-        }
+      if (isOutermost) {
+        this.finish(didThrow);
       }
     }
   }
@@ -247,13 +285,18 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     );
   }
 
-  serialize(scope: RecordScope | "all" = "document"): SerializedStore<R> {
+  serialize(
+    scope: RecordScope | "all" = "document",
+    { lane }: LaneOptions = {}
+  ): SerializedStore<R> {
     const result: SerializedStore<R> = {};
 
     for (const record of this.allRecords()) {
+      const type = this.schema.getType(record.typeName);
+
       if (
-        scope === "all" ||
-        this.schema.getType(record.typeName)?.scope === scope
+        (scope === "all" || type?.scope === scope) &&
+        (lane === undefined || type?.lane === lane)
       ) {
         result[record.id] = record;
       }
@@ -262,8 +305,14 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     return result;
   }
 
-  getStoreSnapshot(scope: RecordScope | "all" = "document"): StoreSnapshot<R> {
-    return { schema: this.schema.serialize(), store: this.serialize(scope) };
+  getStoreSnapshot(
+    scope: RecordScope | "all" = "document",
+    options: LaneOptions = {}
+  ): StoreSnapshot<R> {
+    return {
+      schema: this.schema.serialize(),
+      store: this.serialize(scope, options),
+    };
   }
 
   migrateSnapshot(snapshot: StoreSnapshot<R>): StoreSnapshot<R> {
@@ -276,28 +325,74 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     return { schema: this.schema.serialize(), store: result.value };
   }
 
-  // Replaces every document record with the snapshot's. Session and presence
-  // records stay.
-  loadStoreSnapshot(snapshot: StoreSnapshot<R>) {
+  // Replaces the document records of `lane` (default: every lane) with the
+  // snapshot's, without side effects. Session and presence records stay.
+  loadStoreSnapshot(snapshot: StoreSnapshot<R>, options: LaneOptions = {}) {
     const migrated = this.migrateSnapshot(snapshot);
+    const current = this.serialize("document", options);
+    const incoming = Object.values(migrated.store).filter(
+      (record) =>
+        options.lane === undefined ||
+        this.schema.getType(record.typeName)?.lane === options.lane
+    );
     this.strictDepth += 1;
 
     try {
-      this.loadMigratedSnapshot(migrated);
+      this.atomic(
+        () => {
+          this.remove(
+            Object.keys(current).filter(
+              (id) => !Object.hasOwn(migrated.store, id)
+            )
+          );
+          this.put(incoming);
+        },
+        { runCallbacks: false }
+      );
     } finally {
       this.strictDepth -= 1;
     }
   }
 
-  private loadMigratedSnapshot(migrated: StoreSnapshot<R>) {
-    this.atomic(() => {
-      this.remove(
-        Object.keys(this.serialize("document")).filter(
-          (id) => !Object.hasOwn(migrated.store, id)
-        )
-      );
-      this.put(Object.values(migrated.store));
-    });
+  private runBeforeWrite(before: R | null, input: R, source: ChangeSource) {
+    if (!this.runCallbacks) {
+      return input;
+    }
+
+    return before
+      ? this.sideEffects.handleBeforeChange(before, input, source)
+      : this.sideEffects.handleBeforeCreate(input, source);
+  }
+
+  private queueAfter(event: () => void) {
+    if (this.runCallbacks) {
+      this.afterEvents.push(event);
+      this.hasCallbackWrites = true;
+    }
+  }
+
+  // Handlers may write; their writes queue further events in the same
+  // transaction until none remain.
+  private drainAfterEvents() {
+    while (this.afterEvents.length > 0) {
+      this.afterEvents.shift()?.();
+    }
+  }
+
+  private finish(didThrow: boolean) {
+    const source = this.source;
+    const hasCallbackWrites = this.hasCallbackWrites;
+    this.afterEvents = [];
+    this.hasCallbackWrites = false;
+
+    if (didThrow) {
+      this.abort();
+      return;
+    }
+
+    if (this.flush() && hasCallbackWrites) {
+      this.sideEffects.handleOperationComplete(source);
+    }
   }
 
   private getDraft() {
@@ -342,6 +437,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     }
   }
 
+  // Publishes the transaction; true when anything changed.
   private flush() {
     const changes = this.pending;
     const source = this.source;
@@ -354,7 +450,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     this.pending = null;
 
     if (!changes || isRecordsDiffEmpty(changes)) {
-      return;
+      return false;
     }
 
     let firstError: unknown = null;
@@ -383,5 +479,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     if (firstError) {
       throw firstError;
     }
+
+    return true;
   }
 }
