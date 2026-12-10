@@ -116,7 +116,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       if (!isZoomWheel) {
         // The viewer scrolls ordinary wheel pans itself; transform handles
         // swallow wheel events, so pan the viewer for them.
-        if (!isTransformOverlayWheelTarget(event.target)) {
+        if (!isTransformOverlayWheelTarget(event)) {
           return;
         }
 
@@ -152,15 +152,32 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
 };
 
 // Transform handles and comment pins and popovers sit over the canvas but
-// outside the viewer; their wheel events pan it. A comment list that
-// scrolls keeps its own wheel.
-const isTransformOverlayWheelTarget = (target) => {
+// outside the viewer; their wheel events pan it. A comment list keeps the
+// wheel only while it can still scroll that way (tldraw
+// `usePassThroughWheelEvents`).
+const isTransformOverlayWheelTarget = ({ deltaY, target }) => {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+
+  if (target.closest(".canvas-moveable")) {
+    return true;
+  }
+
   return Boolean(
-    target instanceof Element &&
-      (target.closest(".canvas-moveable") ||
-        (target.closest("[data-comment-overlay]") &&
-          !target.closest("[data-comment-scroll]")))
+    target.closest("[data-comment-overlay]") &&
+      !canScrollBy(target.closest("[data-comment-scroll]"), deltaY)
   );
+};
+
+const canScrollBy = (element: Element | null, deltaY: number) => {
+  if (!element || deltaY === 0) {
+    return false;
+  }
+
+  return deltaY > 0
+    ? element.scrollTop + element.clientHeight < element.scrollHeight - 1
+    : element.scrollTop > 0;
 };
 
 const getWheelScrollDelta = (event, zoom) => {
