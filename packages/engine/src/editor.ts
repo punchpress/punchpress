@@ -1732,6 +1732,9 @@ export class Editor {
   }
 
   dispatchCanvasPointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onCanvasPointerDown(info);
   }
 
@@ -1744,6 +1747,9 @@ export class Editor {
   }
 
   dispatchNodePointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onNodePointerDown(info);
   }
 

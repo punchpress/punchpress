@@ -169,6 +169,10 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
+  if (event.target.closest("[data-pixel-selection-transform-controls]")) {
+    return true;
+  }
+
   // Selection tools select pixels wherever the press lands, over layers,
   // Frames, and transform handles alike.
   if (isPixelSelectionTool(activeTool)) {
@@ -197,6 +201,13 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
 
   return Boolean(!isRasterTool && event.target.closest(".canvas-moveable"));
 };
+
+// While Transform Selection is open, every canvas press drives its box.
+const isSelectionTransformPress = (editor, event) =>
+  Boolean(editor.pixelSelection.transform.session) &&
+  event.target instanceof Element &&
+  Boolean(event.target.closest(".canvas-surface")) &&
+  !event.target.closest("[data-pixel-selection-transform-controls]");
 
 const commitCropFromOutsidePress = (editor, event) => {
   if (
@@ -271,7 +282,12 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         return;
       }
 
-      if (shouldIgnoreCanvasPointerTarget(event, activeTool)) {
+      const transformingSelection = isSelectionTransformPress(editor, event);
+
+      if (
+        !transformingSelection &&
+        shouldIgnoreCanvasPointerTarget(event, activeTool)
+      ) {
         return;
       }
 
@@ -292,7 +308,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
       }
 
       const hitNodeId =
-        activeTool === "pointer"
+        activeTool === "pointer" && !transformingSelection
           ? measurePerf(PERF_SPANS.pointerDownHitTestDeep, () =>
               getCanvasDeepLeafNodeIdAtPoint(
                 editor,
@@ -302,7 +318,7 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
             )
           : null;
       const artboardBodyNodeId =
-        activeTool === "pointer" && !hitNodeId
+        activeTool === "pointer" && !(hitNodeId || transformingSelection)
           ? measurePerf(PERF_SPANS.pointerDownHitTestArtboard, () =>
               getTopmostVisibleArtboardIdAtPoint(editor, point)
             )

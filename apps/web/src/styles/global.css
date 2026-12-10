@@ -264,6 +264,9 @@
   --canvas-snap-guide-width: 1px;
   --canvas-pixel-selection-ants-light: var(--color-white);
   --canvas-pixel-selection-ants-dark: var(--color-black);
+  /* Photoshop's Quick Mask default: 50% red over unselected pixels. */
+  --canvas-quick-mask-tint: rgb(255 0 0);
+  --canvas-quick-mask-opacity: 0.5;
   --canvas-transform-box-lines: oklch(0.92 0 0);
   --canvas-transform-box-handles: oklch(0.85 0 0);
   --canvas-transform-box-handles-border: oklch(0.75 0 0);

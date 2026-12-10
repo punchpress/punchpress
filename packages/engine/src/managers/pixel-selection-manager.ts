@@ -36,6 +36,7 @@ import {
   rasterizeRect,
 } from "../pixel-selection/rasterize";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import { PixelSelectionTransform } from "./pixel-selection-transform";
 
 /**
  * `editor.pixelSelection`: owns the session-scoped Pixel Selection, its
@@ -48,9 +49,11 @@ export class PixelSelectionManager {
   private preview: PixelSelectionPreview | null = null;
   private revision = 0;
   private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
+  readonly transform: PixelSelectionTransform;
 
   constructor(editor) {
     this.editor = editor;
+    this.transform = new PixelSelectionTransform(editor);
     editor.store.subscribe((next, previous) => {
       if (next.nodes !== previous.nodes) {
         this.dropOrphans();
@@ -120,8 +123,11 @@ export class PixelSelectionManager {
   getOverlay(): PixelSelectionOverlay | null {
     const planeId = this.preview?.planeId ?? this.getPlane()?.id;
     const plane = planeId ? resolveSelectionPlane(this.editor, planeId) : null;
-    const planeToWorld = plane
+    const planeMatrix = plane
       ? getPlaneToWorldMatrix(this.editor, plane)
+      : null;
+    const planeToWorld = planeMatrix
+      ? this.transform.applyTo(planeMatrix)
       : null;
     const antsPath = this.getContourPath();
     const previewPath =
@@ -292,6 +298,7 @@ export class PixelSelectionManager {
   reset() {
     this.state = EMPTY_PIXEL_SELECTION_STATE;
     this.preview = null;
+    this.transform.cancel();
     this.editor.notifyInteractionPreviewChanged();
   }
 
@@ -337,6 +344,7 @@ export class PixelSelectionManager {
 
   private apply(state: PixelSelectionState) {
     this.state = state;
+    this.transform.sync();
     this.editor.notifyInteractionPreviewChanged();
   }
 
