@@ -2,8 +2,10 @@ import type { ImportScope, ImportSession } from "./import-session";
 import { resolveStyle, type SvgStyle } from "./resolve-styles";
 import type { Point } from "./svg-matrix";
 import { parseLengthList } from "./svg-values";
+import type { TextPathRef } from "./text-on-path";
 
 export interface TextLine {
+  path: TextPathRef | null;
   style: SvgStyle;
   text: string;
   x: number;
@@ -11,6 +13,7 @@ export interface TextLine {
 }
 
 interface DraftLine {
+  path: TextPathRef | null;
   runs: Array<{ style: SvgStyle; text: string }>;
   x: number;
   y: number;
@@ -39,7 +42,12 @@ export const collectTextLines = (
 ): TextLine[] => {
   const start = readMove(session, element, scope.style, scope);
   const lines: DraftLine[] = [
-    { runs: [], x: (start.x ?? 0) + start.dx, y: (start.y ?? 0) + start.dy },
+    {
+      path: null,
+      runs: [],
+      x: (start.x ?? 0) + start.dx,
+      y: (start.y ?? 0) + start.dy,
+    },
   ];
   const position = { x: lines[0].x, y: lines[0].y };
   let shifted = isShifted(scope.style);
@@ -56,6 +64,14 @@ export const collectTextLines = (
           position.x = (move.x ?? position.x) + move.dx;
           position.y = (move.y ?? position.y) + move.dy;
           placeRun(session, lines, { move, position, scope });
+
+          if ((node as Element).localName === "textPath") {
+            (lines.at(-1) as DraftLine).path = findTextPath(
+              session,
+              node as Element
+            );
+          }
+
           visit(node as Element, runStyle);
         }
       }
@@ -72,8 +88,9 @@ export const collectTextLines = (
 };
 
 // A run element's style, or null when it lays no text: unsupported children
-// and runs hidden inside visible text are skipped, `textPath` is reported but
-// kept. Runs of hidden text stay, so the text imports as a hidden layer.
+// and runs hidden inside visible text are skipped, and a `textPath` without a
+// `<path>` to follow is reported but kept. Runs of hidden text stay, so the
+// text imports as a hidden layer.
 const getRunStyle = (
   session: ImportSession,
   child: Element,
@@ -82,7 +99,10 @@ const getRunStyle = (
 ) => {
   const supported = RUN_ELEMENTS.has(child.localName);
 
-  if (!supported || child.localName === "textPath") {
+  if (
+    !supported ||
+    (child.localName === "textPath" && !findTextPath(session, child))
+  ) {
     session.report.count({
       element: child.localName,
       kind: "unsupported-element",
@@ -148,7 +168,7 @@ const placeRun = (
   const breaks = move.x !== undefined || move.y !== undefined || move.dy !== 0;
 
   if (breaks) {
-    lines.push({ runs: [], x: position.x, y: position.y });
+    lines.push({ path: null, runs: [], x: position.x, y: position.y });
   }
 
   if (breaks ? move.x === undefined : move.dx !== 0) {
@@ -198,5 +218,20 @@ const finishLine = (
     });
   }
 
-  return [{ style: first.style, text, x: line.x, y: line.y }];
+  return [{ path: line.path, style: first.style, text, x: line.x, y: line.y }];
+};
+
+const findTextPath = (
+  session: ImportSession,
+  element: Element
+): TextPathRef | null => {
+  const href =
+    element.getAttribute("href") || element.getAttribute("xlink:href") || "";
+  const path = href.startsWith("#")
+    ? session.elementsById.get(href.slice(1))
+    : undefined;
+
+  return path?.localName === "path"
+    ? { path, startOffset: element.getAttribute("startOffset") }
+    : null;
 };

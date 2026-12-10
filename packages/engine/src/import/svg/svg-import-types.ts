@@ -58,6 +58,7 @@ type SvgApproximation =
   | "mixed-run-style"
   | "skew"
   | "text-baseline"
+  | "text-path"
   | "text-position";
 
 export interface SvgImportResult {
