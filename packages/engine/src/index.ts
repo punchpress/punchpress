@@ -18,6 +18,12 @@ export {
   createSolidAppearance,
 } from "./appearance/appearance-layers";
 export { resolveDrawPaint } from "./appearance/appearance-paint-servers";
+export { importSvg } from "./import/svg/import-svg";
+export type {
+  SvgImportIssue,
+  SvgImportOptions,
+  SvgImportResult,
+} from "./import/svg/svg-import-types";
 export {
   buildEffectFilter,
   type EffectPresentation,

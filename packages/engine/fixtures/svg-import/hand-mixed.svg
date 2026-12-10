@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 100">
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7e5f"/>
+      <stop offset="1" stop-color="#feb47b" stop-opacity="0.5"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+    <path id="dot" d="M0 0 h4 v4 h-4 z"/>
+  </defs>
+  <rect id="panel" x="10" y="10" width="80" height="40" rx="6" fill="url(#sunset)"/>
+  <circle id="sun" cx="150" cy="30" r="20" fill="url(#glow)" stroke="rgb(0, 0, 0)" stroke-width="2"/>
+  <path id="arc" d="M10 80 A 30 30 0 0 1 70 80" fill="none" stroke="#336699" stroke-width="3"/>
+  <path id="lone-move" d="M 5 5"/>
+  <use href="#dot" x="120" y="70" fill="#00aa00"/>
+  <script>alert(1)</script>
+</svg>

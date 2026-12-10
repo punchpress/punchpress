@@ -1,0 +1,145 @@
+import type { LocalFontDescriptor } from "@punchpress/punch-schema";
+import { getFontFaceKey, getFontFaceKeyId } from "@punchpress/punch-schema";
+import paper from "paper/dist/paper-core.js";
+import { createIssueReport } from "./import-report";
+import type { SvgStyle } from "./resolve-styles";
+import type { SvgImportLimits, SvgImportOptions } from "./svg-import-types";
+import type { Matrix, Point } from "./svg-matrix";
+
+// Where an element sits while importing: its transform into import space,
+// computed style, layer parent, and a readable location for the report.
+export interface ImportScope {
+  matrix: Matrix;
+  parentId: string;
+  path: string;
+  style: SvgStyle;
+  viewport: { height: number; width: number };
+}
+
+// An engine node without its record envelope (`typeName`, `index`, `meta`),
+// in paint order.
+export type NodeDraft = { id: string; parentId: string; type: string } & Record<
+  string,
+  unknown
+>;
+
+interface ImageDraft {
+  bytes: Uint8Array;
+  mimeType: "image/jpeg" | "image/png";
+  name: string;
+  node: NodeDraft;
+  pixelHeight: number;
+  pixelWidth: number;
+  src: string;
+}
+
+export const createImportSession = (
+  root: Element,
+  options: SvgImportOptions,
+  limits: SvgImportLimits
+) => {
+  const scope = new (paper as any).PaperScope();
+  const project = new scope.Project(new scope.Size(1, 1));
+  // Without a view, item changes never request an animation frame; paper's
+  // headless frame fallback is a process-wide interval that never clears.
+  project.view.remove();
+  const nodes: NodeDraft[] = [];
+  const images: ImageDraft[] = [];
+  const fonts = new Map<string, LocalFontDescriptor>();
+  const bounds = {
+    maxX: Number.NEGATIVE_INFINITY,
+    maxY: Number.NEGATIVE_INFINITY,
+    minX: Number.POSITIVE_INFINITY,
+    minY: Number.POSITIVE_INFINITY,
+  };
+  const report = createIssueReport();
+  let remainingElements = limits.maxElements;
+
+  return {
+    activeUses: new Set<Element>(),
+    addNode: (node: NodeDraft) => {
+      nodes.push(node);
+    },
+    // True the first time a face is seen.
+    addFont: (font: LocalFontDescriptor) => {
+      const key = getFontFaceKeyId(getFontFaceKey(font));
+
+      if (fonts.has(key)) {
+        return false;
+      }
+
+      fonts.set(key, font);
+      return true;
+    },
+    bounds,
+    // Content extent in import space, used to center a point placement.
+    coverPoints: (points: readonly Point[]) => {
+      for (const { x, y } of points) {
+        bounds.minX = Math.min(bounds.minX, x);
+        bounds.minY = Math.min(bounds.minY, y);
+        bounds.maxX = Math.max(bounds.maxX, x);
+        bounds.maxY = Math.max(bounds.maxY, y);
+      }
+    },
+    dispose: () => {
+      project.remove();
+      scope.remove();
+    },
+    elementsById: indexElementsById(root),
+    fonts,
+    images,
+    nodes,
+    options,
+    paper: scope,
+    report,
+    // `<use>` can expand a small file past the element cap; stop there.
+    spendElement: () => {
+      remainingElements -= 1;
+
+      if (remainingElements === -1) {
+        report.add({
+          kind: "invalid",
+          message: `SVG expands past ${limits.maxElements} elements; the rest was skipped.`,
+        });
+      }
+
+      return remainingElements >= 0;
+    },
+  };
+};
+
+export type ImportSession = ReturnType<typeof createImportSession>;
+
+const indexElementsById = (root: Element) => {
+  const elements = new Map<string, Element>();
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    const id = element.getAttribute("id");
+
+    if (id && !elements.has(id)) {
+      elements.set(id, element);
+    }
+  }
+
+  return elements;
+};
+
+export const getElementName = (element: Element) => {
+  for (const attribute of ["inkscape:label", "data-name", "id", "aria-label"]) {
+    const value = element.getAttribute(attribute)?.trim();
+
+    if (value) {
+      return value;
+    }
+  }
+
+  return null;
+};
+
+export const describeElement = (element: Element) => {
+  const id = element.getAttribute("id");
+  return id ? `${element.localName}#${id}` : element.localName;
+};
+
+export const isHidden = (style: SvgStyle) => {
+  return style.display === "none" || style.visibility !== "visible";
+};
