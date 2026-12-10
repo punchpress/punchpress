@@ -251,3 +251,59 @@ describe("baking masks into image pixels", () => {
     expect(maskValue(editor, 1, 0)).toBe(255);
   });
 });
+
+describe("linked image masks follow the image's plane", () => {
+  test("crop moves painted mask pixels with the content", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+
+    editor.startCrop("photo");
+    editor.updateCrop({ height: 60, width: 60, x: 30, y: 20 });
+    editor.commitCrop();
+
+    const mask = savedMask(editor);
+    expect(mask.bounds).toEqual({ height: 100, width: 100, x: -30, y: -20 });
+    expect(savedAlpha(mask.src, 50, 50, 100)).toBe(255);
+    expect(maskValue(editor, 20, 30)).toBe(255);
+
+    editor.undo();
+    expect(maskValue(editor, 50, 50)).toBe(255);
+  });
+
+  test("resize resamples the mask with the pixels", async () => {
+    const editor = new Editor({
+      rasterSurface: {
+        resampleSurface: async () => ({
+          redo: () => undefined,
+          undo: () => undefined,
+        }),
+        resolveSurface: () => null,
+      },
+    });
+    editor
+      .getState()
+      .loadNodes([
+        { ...createPhotoEditor(10).getNode("photo"), id: "photo" },
+      ] as never);
+    editor.select("photo");
+    editor.addMask({
+      coverage: {
+        data: new Uint8ClampedArray([255, 255, 255, 255]),
+        height: 2,
+        matrix: { a: 1, b: 0, c: 0, d: 1, e: 4, f: 4 },
+        width: 2,
+      },
+    });
+
+    expect(await editor.resizeRaster("photo", { width: 20 })).toBe(true);
+
+    expect(editor.getMaskPixels("photo")?.bounds).toEqual({
+      height: 4,
+      width: 4,
+      x: 8,
+      y: 8,
+    });
+    expect(maskValue(editor, 9, 9)).toBe(255);
+  });
+});

@@ -1,3 +1,4 @@
+import { scaleMask } from "../masks/mask-rebase";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
@@ -120,7 +121,10 @@ export const resizeRaster = async (
     }
 
     effect?.redo();
-    editor.getState().updateNodeById(nodeId, nextNode);
+    editor.getState().updateNodeById(nodeId, {
+      ...nextNode,
+      ...scaleMask(editor, node, scaleX, scaleY),
+    });
     editor.commitHistoryStep(historyMark, effect);
     return true;
   } catch {

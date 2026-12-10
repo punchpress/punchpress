@@ -1,4 +1,5 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
+import { shiftMask } from "../masks/mask-rebase";
 import { MaskStrokeSession } from "../masks/mask-stroke-session";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
@@ -708,12 +709,13 @@ const expandFrameRasterToDirtyRegion = (
     { x: -minX, y: -minY },
     pinnedWorldPoint
   );
-  const afterNode = {
-    ...nextNode,
-    transform: { ...nextNode.transform, ...transform },
-  };
   const shiftX = -minX;
   const shiftY = -minY;
+  const afterNode = {
+    ...nextNode,
+    ...shiftMask(editor, beforeNode, shiftX, shiftY),
+    transform: { ...nextNode.transform, ...transform },
+  };
   const apply = (next, x, y) => {
     editor.getState().updateNodeById(node.id, next);
     editor.rasterSurface?.shiftSurfaceBounds?.(node.id, x, y);

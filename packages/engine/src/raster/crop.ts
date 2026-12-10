@@ -1,3 +1,4 @@
+import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getContentRasterTargetState } from "../tools/brush-target";
 import {
@@ -108,7 +109,10 @@ export const commitRasterCrop = (editor) => {
         return currentNode;
       }
 
-      return getCroppedImageNode(currentNode, rect);
+      return {
+        ...getCroppedImageNode(currentNode, rect),
+        ...shiftMask(editor, currentNode, -rect.x, -rect.y),
+      };
     });
   });
   return true;
