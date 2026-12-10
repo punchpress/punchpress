@@ -26,6 +26,39 @@ const pinOf = (editor: Editor, threadId: string) => {
   return pin ? { x: Math.round(pin.x), y: Math.round(pin.y) } : null;
 };
 
+// A 40×40 filled path centred on (300, 300) inside `parentId`.
+const vectorSquare = (id: string, parentId: string) => ({
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill",
+        opacity: 1,
+        paint: { color: "#0000ff", kind: "solid" },
+      },
+    ],
+    strokes: [],
+  },
+  closed: true,
+  fillRule: "nonzero",
+  id,
+  parentId,
+  segments: [
+    { x: -20, y: -20 },
+    { x: 20, y: -20 },
+    { x: 20, y: 20 },
+    { x: -20, y: 20 },
+  ].map((point) => ({
+    handleIn: { x: 0, y: 0 },
+    handleOut: { x: 0, y: 0 },
+    point,
+    pointType: "corner",
+  })),
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 300, y: 300 },
+  type: "path",
+  visible: true,
+});
+
 describe("comment node anchors", () => {
   test("a pin rides its node through move and rotate, survives delete, and re-attaches on undo", () => {
     const editor = createEditorWithShape();
@@ -138,6 +171,34 @@ describe("comment node anchors", () => {
         },
       },
       regionDraft: null,
+    });
+  });
+
+  // The vector doubles its width about its centre (300, 300), so the path's
+  // right edge (local x 320) draws at x 340.
+  test("a pin on a path inside a scaled vector follows the vector", () => {
+    const editor = new Editor();
+    editor.getState().loadNodes([
+      {
+        id: "vector",
+        name: "Vector",
+        parentId: "root",
+        transform: { rotation: 0, scaleX: 2, scaleY: 1, x: 0, y: 0 },
+        type: "vector",
+        visible: true,
+      },
+      vectorSquare("vector-path", "vector"),
+    ]);
+
+    const threadId = editor.postComment(
+      { isPrecise: true, shapeId: "vector-path", type: "shape", x: 1, y: 0.5 },
+      "Round this corner"
+    );
+    const pin = editor.getCommentPins().find((p) => p.thread.id === threadId);
+
+    expect({ x: Math.round(pin.x), y: Math.round(pin.y) }).toEqual({
+      x: 340,
+      y: 300,
     });
   });
 });

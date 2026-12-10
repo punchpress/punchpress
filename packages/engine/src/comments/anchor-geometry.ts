@@ -1,13 +1,18 @@
 import type { CommentAnchor } from "@punchpress/punch-schema";
 import { isGroupNode, isVectorNode } from "../nodes/node-tree";
-import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
+import {
+  getLocalPointFromTransformFrame,
+  getNodeWorldTransform,
+  getWorldPointFromTransformFrame,
+} from "../primitives/rotation";
 import { getSelectionPreviewDelta } from "../queries/node-queries";
 
 // tldraw `thread-state.ts` (`anchorPagePoint`, `impreciseShapePinInset`,
 // `regionAnchorPinCorner`). Shape anchors store a spot normalized to the
 // node's own box and map it through the node's world transform, so pins
-// ride move, resize, rotate and flip. Groups and vectors have no single
-// box; they use their world bounds.
+// ride move, resize, rotate and flip. A path inside a vector also rides
+// the vector's own transform. Groups and vectors have no single box; they
+// use their world bounds.
 
 type Point = { x: number; y: number };
 type ShapeAnchor = Extract<CommentAnchor, { type: "shape" }>;
@@ -126,19 +131,27 @@ const getNodeBox = (editor, nodeId: string): NodeBox | null => {
       : editor.getNodeTransformBounds(nodeId);
 
   if (bounds && bounds.width > 0 && bounds.height > 0) {
+    const frames = getNodeFrames(editor, node, bounds);
+
     return {
       toLocal: (world) => {
-        const local = getNodeLocalPoint(node, bounds, world);
+        const local = frames.reduceRight(
+          (point, frame) => getLocalPointFromTransformFrame(frame, point),
+          { x: world.x - delta.x, y: world.y - delta.y }
+        );
         return {
           x: (local.x - bounds.minX) / bounds.width,
           y: (local.y - bounds.minY) / bounds.height,
         };
       },
       toWorld: (spot) => {
-        const world = getNodeWorldPoint(node, bounds, {
-          x: bounds.minX + spot.x * bounds.width,
-          y: bounds.minY + spot.y * bounds.height,
-        });
+        const world = frames.reduce(
+          (point, frame) => getWorldPointFromTransformFrame(frame, point),
+          {
+            x: bounds.minX + spot.x * bounds.width,
+            y: bounds.minY + spot.y * bounds.height,
+          }
+        );
         return { x: world.x + delta.x, y: world.y + delta.y };
       },
     };
@@ -160,6 +173,22 @@ const getNodeBox = (editor, nodeId: string): NodeBox | null => {
       y: world.minY + spot.y * world.height + delta.y,
     }),
   };
+};
+
+// Innermost first: the node's own frame, then its vector's (node-queries
+// `getVectorChildPathWorldPoints`).
+const getNodeFrames = (editor, node, bounds) => {
+  const frames = [getNodeWorldTransform(node, bounds)];
+  const parent = editor.getNode(node.parentId);
+  const parentBox = isVectorNode(parent)
+    ? editor.getNodeRenderGeometry(parent.id)?.bbox
+    : null;
+
+  if (parentBox) {
+    frames.push(getNodeWorldTransform(parent, parentBox));
+  }
+
+  return frames;
 };
 
 // A live drag moves nodes by a preview delta before it commits; a node
