@@ -5,6 +5,7 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasSelectionForeground } from "./selection/selection-foreground";
 import { CanvasSelectionMarquee } from "./selection/selection-marquee";
+import { PixelSelectionTaskBar } from "./task-bar/task-bar";
 import { CanvasTextPathGuides } from "./text/path-guides";
 import { CanvasSelectionToolbar } from "./toolbar/selection-toolbar";
 import {
@@ -42,6 +43,7 @@ export const CanvasHostOverlays = () => {
     <>
       <CanvasSelectionMarquee />
       <CanvasSelectionToolbar />
+      <PixelSelectionTaskBar />
       <CanvasTextPathGuides viewportRevision={viewportRevision} />
       <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
       <CanvasVectorEditor viewportRevision={viewportRevision} />
