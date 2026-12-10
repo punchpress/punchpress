@@ -93,6 +93,7 @@ describe("svg import: headless", () => {
       ["root", "group", "caption", 0, 0, 1, true],
       ["caption", "text", "Line&nbsp;1", 200, 20, 1, true],
       ["caption", "text", "Line 2", 200, 44, 1, true],
+      ["root", "text", "Tilt", 305.6, 165.6, 1, true],
       ["root", "image", "photo", 0, 0, 1, true],
     ]);
     expect(
@@ -125,6 +126,19 @@ describe("svg import: headless", () => {
       { x: 0, y: 0 },
       { x: 1, y: 0 },
     ]);
+    // A rotated node keeps its rotation, so its gradient stays horizontal in
+    // the node's own box.
+    const tilt = records.nodes.find(
+      (node) => node.type === "text" && node.text === "Tilt"
+    );
+    expect(
+      tilt?.type === "text" &&
+        tilt.appearance.fills[0].paint.kind === "linear-gradient" && [
+          tilt.transform.rotation,
+          tilt.appearance.fills[0].paint.start,
+          tilt.appearance.fills[0].paint.end,
+        ]
+    ).toEqual([90, { x: 0, y: 0 }, { x: 1, y: 0 }]);
     // An uppercase DATA: URI whose JPEG pads markers with 0xFF fill bytes.
     expect(
       records.assets.map((asset) => [

@@ -19,8 +19,8 @@ export interface Box {
 }
 
 // Where a paint lands: the element's box in its own user space (for
-// `objectBoundingBox` units) and the node's box in import space, which the
-// schema normalizes gradient points against.
+// `objectBoundingBox` units), and the node's paint box in the space `matrix`
+// maps user space into, which the schema normalizes gradient points against.
 export interface PaintGeometry {
   matrix: Matrix;
   userBox: Box;

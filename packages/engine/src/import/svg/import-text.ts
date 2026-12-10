@@ -8,7 +8,7 @@ import {
   isHidden,
 } from "./import-session";
 import type { SvgStyle } from "./resolve-styles";
-import { applyMatrix, decompose, isSingular } from "./svg-matrix";
+import { applyMatrix, decompose, IDENTITY, isSingular } from "./svg-matrix";
 import { placeNode, roundValue } from "./svg-values";
 import { collectTextLines, type TextLine } from "./text-lines";
 
@@ -136,19 +136,12 @@ const createTextNode = (
   session.coverPoints(id, corners);
 
   return {
+    // The node keeps the rotation and flips, so its paint box is the
+    // unrotated user box.
     appearance: buildAppearance(
       session,
       { ...scope, style },
-      {
-        matrix: scope.matrix,
-        userBox,
-        worldBox: {
-          maxX: Math.max(...corners.map((point) => point.x)),
-          maxY: Math.max(...corners.map((point) => point.y)),
-          minX: Math.min(...corners.map((point) => point.x)),
-          minY: Math.min(...corners.map((point) => point.y)),
-        },
-      }
+      { matrix: IDENTITY, userBox, worldBox: userBox }
     ),
     font: resolveFont(session, style),
     fontSize,
