@@ -49,8 +49,8 @@ exactly, one toast counts it by kind: unsupported features (clip paths, masks,
 filters, markers, blend modes, unknown elements, CSS stylesheets), unsupported
 paints (radial gradients and patterns fall back to a solid color or none),
 unsupported or linked images, approximated details (text position without
-font metrics, skewed text or images, mixed styles in one line), empty shapes,
-and fonts the editor does not have. Missing fonts are flagged, never swapped.
+font metrics, shifted text baselines, skewed text or images, mixed styles in
+one line), empty shapes, and fonts the editor does not have. Missing fonts are flagged, never swapped.
 
 ## Fidelity
 
