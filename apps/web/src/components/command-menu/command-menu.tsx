@@ -30,7 +30,6 @@ import { useEditor } from "@/editor-react/use-editor";
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
-import { importSvgToNodes } from "@/platform/svg-import-document";
 import {
   type CommandGroupModel,
   type CommandItemModel,
@@ -139,11 +138,12 @@ export const CommandMenu = () => {
       };
 
       if (importedAsset.svg) {
-        const nodes = importSvgToNodes(importedAsset.svg, {
-          targetCenter,
+        await editor.putExternalContent({
+          name: asset.title || undefined,
+          point: targetCenter,
+          text: importedAsset.svg,
+          type: "svg-text",
         });
-
-        editor.insertNodes(nodes, { at: targetCenter });
         return;
       }
 

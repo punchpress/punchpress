@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor, importSvg } from "@punchpress/engine";
 
 const createShapeNode = (
   id: string,
@@ -463,5 +463,27 @@ describe("boolean selection", () => {
     expect(editor.undo()).toBe(true);
     expect(editor.redo()).toBe(true);
     expect(() => editor.serializeDocument()).not.toThrow();
+  });
+
+  test("a boolean after an SVG import still builds geometry", async () => {
+    const unite = () => {
+      const editor = new Editor();
+      editor
+        .getState()
+        .loadNodes([
+          createShapeNode("shape-back", 180, "#3366FF"),
+          createShapeNode("shape-front", 240, "#FF3366"),
+        ]);
+      editor.setSelectedNodes(["shape-back", "shape-front"]);
+      return editor.uniteSelection();
+    };
+
+    expect(unite()).toBe(true);
+
+    await importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0H9V9Z"/></svg>'
+    );
+
+    expect(unite()).toBe(true);
   });
 });

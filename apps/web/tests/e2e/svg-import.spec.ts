@@ -31,12 +31,11 @@ const importSvgIntoDocument = (page, source) => {
       return null;
     }
 
-    const module = await import("/src/platform/svg-import-document.ts");
-    const nodes = await module.importSvgToNodes(nextSource, {
-      targetCenter: editor.getViewportCenter?.(),
+    await editor.putExternalContent({
+      point: editor.getViewportCenter(),
+      text: nextSource,
+      type: "svg-text",
     });
-
-    editor.insertNodes(nodes);
     return editor.getDebugDump();
   }, source);
 };

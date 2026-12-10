@@ -79,32 +79,46 @@ export class AssetManager {
   // points at the returned URL. Ignored by history, and skipped if the asset
   // changed while uploading.
   async upload(asset: AssetRecord) {
+    const uploaded = await this.uploadPending(asset);
+    const current = this.store.get<AssetRecord>(asset.id);
+
+    if (uploaded === asset || current?.props.src !== asset.props.src) {
+      return;
+    }
+
+    this.writeWithoutHistory(() => {
+      this.store.put([
+        {
+          ...current,
+          meta: { ...current.meta, ...uploaded.meta },
+          props: { ...current.props, ...uploaded.props },
+        },
+      ]);
+    });
+  }
+
+  // Uploads an asset before it enters the store, so the undo step that
+  // inserts it records the host's src (tldraw creates assets from the upload
+  // result). Returns the asset unchanged without a host store or on failure.
+  async uploadPending(asset: AssetRecord): Promise<AssetRecord> {
     const original = asset.props.src;
 
     if (!(this.assetStore && original?.startsWith("data:"))) {
-      return;
+      return asset;
     }
 
     try {
       const blob = await (await fetch(original)).blob();
       const { meta, src } = await this.assetStore.upload(asset, blob);
-      const current = this.store.get<AssetRecord>(asset.id);
 
-      if (current?.props.src !== original) {
-        return;
-      }
-
-      this.writeWithoutHistory(() => {
-        this.store.put([
-          {
-            ...current,
-            meta: { ...current.meta, ...meta },
-            props: { ...current.props, fileSize: blob.size, src },
-          },
-        ]);
-      });
+      return {
+        ...asset,
+        meta: { ...asset.meta, ...meta },
+        props: { ...asset.props, fileSize: blob.size, src },
+      };
     } catch (error) {
       console.error(`Failed to upload asset ${asset.id}`, error);
+      return asset;
     }
   }
 }

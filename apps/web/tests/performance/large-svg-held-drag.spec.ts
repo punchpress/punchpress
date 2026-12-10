@@ -101,13 +101,12 @@ const loadLargeSvg = (page) => {
 
     const response = await fetch("/performance/large-svg.svg");
     const svg = await response.text();
-    const module = await import("/src/platform/svg-import-document.ts");
-    const nodes = await module.importSvgToNodes(svg, {
-      targetCenter: { x: 2250, y: 2700 },
+    const result = await editor.putExternalContent({
+      point: { x: 2250, y: 2700 },
+      text: svg,
+      type: "svg-text",
     });
-
-    editor.insertNodes(nodes);
-    const rootId = nodes[0]?.id || null;
+    const rootId = result?.rootId || null;
     const rootBounds = rootId
       ? editor.getNodeRenderFrame(rootId)?.bounds
       : null;
