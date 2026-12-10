@@ -1,8 +1,9 @@
-import type { Editor } from "@punchpress/engine";
+import { type Editor, PIXEL_SELECTION_COMMAND_IDS } from "@punchpress/engine";
 import { getDesktopCompoundOperationState } from "./desktop-native-menu-compound";
 import type {
   DesktopAppMenuState,
   DesktopMenuChoiceState,
+  DesktopPixelSelectionCommand,
   DesktopVectorCompoundOperation,
   DesktopVectorFillRule,
   DesktopVectorStrokeLineCap,
@@ -27,6 +28,15 @@ const getChoiceState = <Value extends string>(
     value: property.isMixed ? null : property.value,
   };
 };
+
+// Fails to compile when the engine adds a command the menu mirror lacks.
+const PIXEL_SELECTION_COMMANDS: readonly DesktopPixelSelectionCommand[] =
+  PIXEL_SELECTION_COMMAND_IDS;
+
+export const getPixelSelectionCommandState = (editor: Editor) =>
+  Object.fromEntries(
+    PIXEL_SELECTION_COMMANDS.map((id) => [id, editor.pixelSelection.canRun(id)])
+  ) as Record<DesktopPixelSelectionCommand, boolean>;
 
 export const getDesktopAppMenuState = (
   editor: Editor,
@@ -66,6 +76,7 @@ export const getDesktopAppMenuState = (
     canMergeCurves: editor.canMergeCurves(selectedNodeIds),
     canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
+    pixelSelectionCommands: getPixelSelectionCommandState(editor),
     selectedNodeType: selectedNode?.type || null,
     selectionKind: selectionProperties.selectionKind,
     snappingEnabled: editor.snappingEnabled,

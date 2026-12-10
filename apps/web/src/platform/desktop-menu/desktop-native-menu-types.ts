@@ -14,6 +14,25 @@ export type DesktopVectorStrokeLineCap = "butt" | "round" | "square";
 
 export type DesktopVectorStrokeLineJoin = "bevel" | "miter" | "round";
 
+export type DesktopPixelSelectionCommand =
+  | "border"
+  | "color-range"
+  | "contract"
+  | "crop"
+  | "deselect"
+  | "expand"
+  | "feather"
+  | "fill"
+  | "inverse"
+  | "load-selection"
+  | "quick-mask"
+  | "reselect"
+  | "save-selection"
+  | "select-all"
+  | "select-subject"
+  | "smooth"
+  | "transform-selection";
+
 export interface DesktopMenuChoiceState<Value extends string> {
   enabled: boolean;
   isMixed: boolean;
@@ -35,6 +54,7 @@ export interface DesktopAppMenuState {
   canReleaseCompoundPath: boolean;
   canSeparateCurves: boolean;
   compoundOperation: DesktopMenuChoiceState<DesktopVectorCompoundOperation> | null;
+  pixelSelectionCommands: Record<DesktopPixelSelectionCommand, boolean>;
   selectedNodeType: DesktopSelectedNodeType | null;
   selectionKind: DesktopSelectionKind;
   snappingEnabled: boolean;
@@ -44,6 +64,7 @@ export interface DesktopAppMenuState {
 export type DesktopEditorCommand =
   | { action: "redo" | "undo"; type: "history" }
   | { action: "toggle-snapping"; type: "view" }
+  | { command: DesktopPixelSelectionCommand; type: "pixel-selection" }
   | {
       type: "vector-compound-operation";
       value: DesktopVectorCompoundOperation;

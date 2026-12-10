@@ -1,10 +1,18 @@
-import { useEffect, useEffectEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useSyncExternalStore,
+} from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getDesktopCompoundVectorSelection } from "./desktop-native-menu-compound";
-import { getDesktopAppMenuState } from "./desktop-native-menu-state";
+import {
+  getDesktopAppMenuState,
+  getPixelSelectionCommandState,
+} from "./desktop-native-menu-state";
 import type { DesktopEditorCommand } from "./desktop-native-menu-types";
 
 const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
@@ -27,6 +35,15 @@ const handleViewCommand = (editor, command: DesktopEditorCommand) => {
   }
 
   editor.toggleSnapping();
+  return true;
+};
+
+const handlePixelSelectionCommand = (editor, command: DesktopEditorCommand) => {
+  if (command.type !== "pixel-selection") {
+    return false;
+  }
+
+  editor.pixelSelection.run(command.command);
   return true;
 };
 
@@ -113,17 +130,37 @@ export const DesktopNativeMenuBridge = () => {
       : null
   );
 
+  // Pixel Selection state lives outside the store and notifies on the
+  // interaction preview channel.
+  const subscribePreview = useCallback(
+    (listener: () => void) => editor.subscribeInteractionPreview(listener),
+    [editor]
+  );
+  const getPixelCommandsJson = () =>
+    window.electron?.appMenu
+      ? JSON.stringify(getPixelSelectionCommandState(editor))
+      : null;
+  const pixelCommandsJson = useSyncExternalStore(
+    subscribePreview,
+    getPixelCommandsJson,
+    getPixelCommandsJson
+  );
+
   useEffect(() => {
-    if (menuStateJson) {
-      window.electron?.appMenu?.updateState(JSON.parse(menuStateJson));
+    if (menuStateJson && pixelCommandsJson) {
+      window.electron?.appMenu?.updateState({
+        ...JSON.parse(menuStateJson),
+        pixelSelectionCommands: JSON.parse(pixelCommandsJson),
+      });
     }
-  }, [menuStateJson]);
+  }, [menuStateJson, pixelCommandsJson]);
 
   const handleEditorCommand = useEffectEvent(
     (command: DesktopEditorCommand) => {
       if (
         handleHistoryCommand(editor, command) ||
         handleViewCommand(editor, command) ||
+        handlePixelSelectionCommand(editor, command) ||
         handleCompoundOperationCommand(editor, command) ||
         handleSelectionCommand(editor, mergeCurves, command)
       ) {
