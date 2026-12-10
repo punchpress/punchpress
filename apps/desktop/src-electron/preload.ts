@@ -6,6 +6,22 @@ import type {
 import { APP_MENU_STATE_CHANNEL } from "./desktop-channels.js";
 
 contextBridge.exposeInMainWorld("electron", {
+  agentTools: {
+    onRequest: (callback) => {
+      const listener = (_event, requestId, request) =>
+        callback(requestId, request);
+
+      ipcRenderer.on("agent:tool-call", listener);
+
+      return () => {
+        ipcRenderer.removeListener("agent:tool-call", listener);
+      };
+    },
+    writeExport: (payload) => ipcRenderer.invoke("agent:write-export", payload),
+    reply: (requestId, reply) => {
+      ipcRenderer.send("agent:tool-result", requestId, reply);
+    },
+  },
   appMenu: {
     updateState: (state: DesktopAppMenuState) => {
       ipcRenderer.send(APP_MENU_STATE_CHANNEL, state);

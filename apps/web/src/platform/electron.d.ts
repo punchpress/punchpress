@@ -46,10 +46,34 @@ export interface DesktopLocalFont {
   style: string;
 }
 
+type AgentBridgeRequest =
+  | { kind: "config" }
+  | {
+      kind: "call";
+      agent: { id: string; name: string };
+      name: string;
+      args: unknown;
+    }
+  | { kind: "session-closed"; agent: { id: string; name: string } };
+
 declare global {
   interface Window {
     __PUNCHPRESS_EDITOR__?: Editor;
     electron?: {
+      agentTools?: {
+        onRequest: (
+          callback: (requestId: string, request: AgentBridgeRequest) => void
+        ) => () => void;
+        reply: (
+          requestId: string,
+          reply: { ok: boolean; value?: unknown; error?: string }
+        ) => void;
+        writeExport: (payload: {
+          bytes: Uint8Array;
+          fileName: string;
+          folder?: string;
+        }) => Promise<string>;
+      };
       appMenu?: {
         updateState: (state: DesktopAppMenuState) => void;
       };

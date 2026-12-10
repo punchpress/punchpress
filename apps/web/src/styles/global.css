@@ -213,6 +213,7 @@
   );
   --canvas-selected-base: #165dfc;
   --canvas-selected: var(--pp-canvas-selected, var(--canvas-selected-base));
+  --canvas-agent-working: var(--color-violet-500);
   --canvas-selected-muted: color-mix(
     in srgb,
     var(--canvas-selected) 72%,
@@ -849,6 +850,29 @@ textarea,
     var(--color-neutral-200) 0 75%,
     var(--color-white) 0
   );
+}
+
+/* An agent is at work on this frame (Cape/Paper shimmer). */
+@keyframes canvas-agent-working {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.canvas-agent-working-glow {
+  animation: canvas-agent-working 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-agent-working-glow {
+    opacity: 0.7;
+    animation: none;
+  }
 }
 
 @keyframes canvas-caret-blink {

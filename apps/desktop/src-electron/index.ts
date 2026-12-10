@@ -37,6 +37,9 @@ import {
 } from "./helpers/serve-static-app.js";
 import { registerLocalFontHandlers } from "./local-fonts.js";
 import { createMainWindowController } from "./main-window-controller.js";
+import { registerAgentExportHandler } from "./mcp/agent-export-files.js";
+import { createAgentToolBridge } from "./mcp/agent-tool-bridge.js";
+import { DEFAULT_MCP_PORT, startMcpServer } from "./mcp/mcp-server.js";
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
 import { isDev } from "./utils/is-dev.js";
 
@@ -118,6 +121,17 @@ onRequestQuitAndInstallUpdate(requestUpdateInstallation);
 const launch = async () => {
   await app.whenReady();
   await syncApplicationMenu();
+
+  registerAgentExportHandler();
+  startMcpServer({
+    bridge: createAgentToolBridge(() =>
+      mainWindowController.isRendererReady()
+        ? (mainWindowController.getMainWindow()?.webContents ?? null)
+        : null
+    ),
+    port: Number(process.env.PUNCHPRESS_MCP_PORT) || DEFAULT_MCP_PORT,
+    version: app.getVersion(),
+  });
 
   ipcMain.on(
     DOCUMENT_CLOSE_RESPONSE_CHANNEL,

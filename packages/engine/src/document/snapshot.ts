@@ -92,7 +92,9 @@ export const isDocumentDirty = (editor) => {
     return editor.dirtyCache.isDirty;
   }
 
-  const isDirty = !areRecordMapsEqual(records, saved);
+  const isSaved = (record: PunchRecord) =>
+    editor.store.schema.getType(record.typeName)?.scope === "document";
+  const isDirty = !areRecordMapsEqual(records, saved, isSaved);
   editor.dirtyCache = { isDirty, records, saved };
   return isDirty;
 };
@@ -104,13 +106,15 @@ const haveSameEffects = (
   return a.length === b.length && a.every((effect, index) => effect === b[index]);
 };
 
+// Presence and session records change without touching the file.
 const areRecordMapsEqual = (
   a: Readonly<Record<string, PunchRecord>>,
-  b: Readonly<Record<string, PunchRecord>>
+  b: Readonly<Record<string, PunchRecord>>,
+  isSaved: (record: PunchRecord) => boolean
 ) => {
-  const aKeys = Object.keys(a);
+  const aKeys = Object.keys(a).filter((id) => isSaved(a[id]));
 
-  if (aKeys.length !== Object.keys(b).length) {
+  if (aKeys.length !== Object.keys(b).filter((id) => isSaved(b[id])).length) {
     return false;
   }
 

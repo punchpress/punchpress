@@ -2,6 +2,7 @@ import { AppTopBar } from "./components/editor/app-top-bar";
 import { PerformanceHud } from "./components/performance/performance-hud";
 import { PunchPress } from "./embed/punch-press";
 import { PerformanceProvider } from "./performance/performance-provider";
+import { DesktopAgentBridge } from "./platform/agent/desktop-agent-bridge";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
 import { useEditorAutomationHandle } from "./platform/editor-automation-handle";
 import {
@@ -39,6 +40,7 @@ const StandaloneEditor = () => {
     >
       <PerformanceProvider>
         <DesktopNativeMenuBridge />
+        <DesktopAgentBridge />
         <PerformanceHud />
       </PerformanceProvider>
     </PunchPress>

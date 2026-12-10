@@ -19,6 +19,7 @@ import {
 } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
+import { CanvasAgentPresence } from "./canvas-agent-presence";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
@@ -457,6 +458,7 @@ export const Canvas = () => {
               <CanvasNodes />
               <CanvasPixelGrid />
               <CanvasStageOverlays />
+              <CanvasAgentPresence />
               <CanvasTextEditor />
             </Profiler>
           </div>

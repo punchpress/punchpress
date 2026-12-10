@@ -1,0 +1,18 @@
+{
+  "name": "@punchpress/agent",
+  "private": true,
+  "version": "0.2.2",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@punchpress/engine": "workspace:*",
+    "@punchpress/punch-schema": "workspace:*",
+    "@punchpress/store": "workspace:*",
+    "zod": "4.3.6"
+  }
+}

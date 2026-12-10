@@ -208,7 +208,10 @@ export {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "./primitives/dom";
-export { getResizeCorner } from "./primitives/group-resize";
+export {
+  getResizeCorner,
+  getScaledImageNodeUpdate,
+} from "./primitives/group-resize";
 export { clamp, format, round, toNumber, toSafeHex } from "./primitives/math";
 export type { GestureTolerance } from "./primitives/pointer-distance";
 export {

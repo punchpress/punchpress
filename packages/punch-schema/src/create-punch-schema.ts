@@ -6,6 +6,10 @@ import {
   StoreSchema,
   type SerializedStore,
 } from "@punchpress/store";
+import {
+  AgentPresenceRecordType,
+  type AgentPresenceRecord,
+} from "./records/agent-presence-record";
 import { AssetRecordType, type AssetRecord } from "./records/asset-record";
 import {
   CommentRecordType,
@@ -23,6 +27,7 @@ import { PageRecordType, type PageRecord } from "./records/page-record";
 // tldraw `createTLSchema.ts` + `TLStore.ts`.
 
 export type PunchRecord =
+  | AgentPresenceRecord
   | AssetRecord
   | CommentRecord
   | CommentThreadRecord
@@ -49,6 +54,7 @@ const migrations = [
   recordSequence("asset"),
   recordSequence("comment-thread"),
   recordSequence("comment"),
+  recordSequence("agent-presence"),
 ];
 
 export const createPunchSchema = ({
@@ -56,6 +62,7 @@ export const createPunchSchema = ({
 }: { migrations?: MigrationSequence[] } = {}) => {
   return StoreSchema.create<PunchRecord>(
     {
+      "agent-presence": AgentPresenceRecordType,
       asset: AssetRecordType,
       comment: CommentRecordType,
       "comment-thread": CommentThreadRecordType,
