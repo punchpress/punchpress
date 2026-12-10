@@ -1,9 +1,10 @@
+import { isPixelSelectionTool } from "@punchpress/engine";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 // Which sections the panel shows, as primitives. Value edits leave every
 // field here unchanged, so the panel root re-renders only when the selection,
-// the inspected node, the path-editing mode, or the raster tool changes; each
-// section subscribes to its own values.
+// the inspected node, the path-editing mode, or the raster or selection tool
+// changes; each section subscribes to its own values.
 export const usePropertiesPanelLayout = () => {
   return useEditorValue((editor, state) => {
     const inspection = editor.getSelectionInspection(state.selectedNodeIds);
@@ -27,6 +28,9 @@ export const usePropertiesPanelLayout = () => {
     const rasterTool = editor.getBrushToolSettings(state.activeTool)
       ? (state.activeTool as string)
       : null;
+    const selectionTool = isPixelSelectionTool(state.activeTool)
+      ? (state.activeTool as string)
+      : null;
 
     return {
       bootstrapError: editor.bootstrapError as string | null,
@@ -39,6 +43,7 @@ export const usePropertiesPanelLayout = () => {
       pathNodeId,
       rasterTool,
       selectionKind: inspection.selectionKind,
+      selectionTool,
       showsPathCorners,
       showsPathPointCorner,
     };
