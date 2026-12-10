@@ -25,6 +25,7 @@ import {
   type PixelSelectionState,
 } from "../pixel-selection/pixel-selection-state";
 import {
+  getPlaneToSurfaceMatrix,
   getPlaneToWorldMatrix,
   resolveSelectionPlane,
   resolveSelectionPlaneAtPoint,
@@ -36,6 +37,7 @@ import {
   rasterizeRect,
 } from "../pixel-selection/rasterize";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
 import { PixelSelectionTransform } from "./pixel-selection-transform";
 
 /**
@@ -49,10 +51,12 @@ export class PixelSelectionManager {
   private preview: PixelSelectionPreview | null = null;
   private revision = 0;
   private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
+  readonly quickMask: PixelSelectionQuickMask;
   readonly transform: PixelSelectionTransform;
 
   constructor(editor) {
     this.editor = editor;
+    this.quickMask = new PixelSelectionQuickMask(editor);
     this.transform = new PixelSelectionTransform(editor);
     editor.store.subscribe((next, previous) => {
       if (next.nodes !== previous.nodes) {
@@ -67,6 +71,35 @@ export class PixelSelectionManager {
 
   get previous() {
     return this.state.previous;
+  }
+
+  get isQuickMask() {
+    return this.state.quickMask;
+  }
+
+  /** Q: Quick Mask shows the selection as an editable red-tinted mask. */
+  toggleQuickMask() {
+    const quickMask = !this.state.quickMask;
+
+    this.transform.commit();
+    return this.commit(
+      { ...this.state, quickMask },
+      quickMask ? "quick mask" : "exit quick mask"
+    );
+  }
+
+  /**
+   * The mask Brush and Eraser strokes on `nodeId` composite through, in
+   * that Raster's surface units. Null paints everywhere.
+   */
+  getStrokeSelection(nodeId: string) {
+    const mask = this.state.quickMask ? null : this.getMask();
+    const plane = mask ? this.getPlane() : null;
+    const planeToSurface = plane
+      ? getPlaneToSurfaceMatrix(this.editor, plane, nodeId)
+      : null;
+
+    return mask && planeToSurface ? { mask, planeToSurface } : null;
   }
 
   /** True when a selection shows on the active layer's plane. */
@@ -129,7 +162,7 @@ export class PixelSelectionManager {
     const planeToWorld = planeMatrix
       ? this.transform.applyTo(planeMatrix)
       : null;
-    const antsPath = this.getContourPath();
+    const antsPath = this.state.quickMask ? null : this.getContourPath();
     const previewPath =
       this.preview?.kind === "outline" ? this.preview.path : null;
 
@@ -299,6 +332,7 @@ export class PixelSelectionManager {
     this.state = EMPTY_PIXEL_SELECTION_STATE;
     this.preview = null;
     this.transform.cancel();
+    this.quickMask.reset();
     this.editor.notifyInteractionPreviewChanged();
   }
 

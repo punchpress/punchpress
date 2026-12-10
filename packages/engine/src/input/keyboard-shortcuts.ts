@@ -4,6 +4,7 @@ import {
 } from "../primitives/dom";
 import {
   handlePixelSelectionShortcutKeyDown,
+  handleQuickMaskKeyDown,
   handleSelectionTransformKeyDown,
 } from "./pixel-selection-shortcuts";
 
@@ -202,6 +203,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   }
 
   if (handleFlipShortcutKeyDown(editor, event)) {
+    return true;
+  }
+
+  if (handleQuickMaskKeyDown(editor, event, key)) {
     return true;
   }
 

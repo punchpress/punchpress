@@ -72,3 +72,14 @@ export const handleSelectionTransformKeyDown = (editor, event, key) => {
   }
   return true;
 };
+
+/** Q toggles Quick Mask, as in Photoshop, whatever tool is active. */
+export const handleQuickMaskKeyDown = (editor, event, key) => {
+  if (key !== "q" || event.shiftKey) {
+    return false;
+  }
+
+  event.preventDefault();
+  editor.pixelSelection.toggleQuickMask();
+  return true;
+};
