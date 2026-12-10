@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   gotoEditor,
   loadDocument,
@@ -27,9 +27,8 @@ const createRasterDocument = (src: string) =>
     version: "1.8",
   });
 
-test("a brush stroke across the selection edge paints only selected pixels", async ({
-  page,
-}) => {
+// A transparent 256 px Raster with its left 100 px column selected.
+const loadSelectedRaster = async (page: Page) => {
   await gotoEditor(page);
   const src = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -54,7 +53,13 @@ test("a brush stroke across the selection edge paints only selected pixels", asy
     editor.select("clipped-raster");
     editor.pixelSelection.selectRect({ height: 256, width: 100, x: 0, y: 0 });
   });
+  return canvas;
+};
 
+test("a brush stroke across the selection edge paints only selected pixels", async ({
+  page,
+}) => {
+  const canvas = await loadSelectedRaster(page);
   const box = await canvas.boundingBox();
 
   if (!box) {
@@ -75,6 +80,49 @@ test("a brush stroke across the selection edge paints only selected pixels", asy
 
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
   expect(await sampleAlpha(canvas, { x: 60, y: 128 })).toBe(0);
+});
+
+test("Quick Mask tints unselected pixels and repaints only the brushed area", async ({
+  page,
+}) => {
+  const canvas = await loadSelectedRaster(page);
+
+  await page.keyboard.press("q");
+
+  const tint = page.getByTestId("quick-mask-overlay");
+
+  await expect(tint).toBeVisible();
+  expect(await sampleAlpha(tint, { x: 50, y: 128 })).toBe(0);
+  expect(await sampleAlpha(tint, { x: 180, y: 128 })).toBe(255);
+
+  const box = await tint.boundingBox();
+
+  if (!box) {
+    throw new Error("Expected the Quick Mask overlay bounds");
+  }
+
+  await page.evaluate(() =>
+    window.__PUNCHPRESS_EDITOR__.setBrushSettings(
+      { color: "#000000", hardness: 1, size: 20 },
+      "brush"
+    )
+  );
+  await page.keyboard.press("b");
+  await page.mouse.move(box.x + 50, box.y + 128);
+  await page.mouse.down();
+  await page.mouse.up();
+
+  await expect.poll(() => sampleAlpha(tint, { x: 50, y: 128 })).toBe(255);
+  expect(await sampleAlpha(tint, { x: 50, y: 60 })).toBe(0);
+
+  await page.keyboard.press("q");
+  await expect(tint).toHaveCount(0);
+  expect(
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__.nodes.map((node) => node.id)
+    )
+  ).toEqual(["clipped-raster"]);
+  expect(await sampleAlpha(canvas, { x: 50, y: 128 })).toBe(0);
 });
 
 const sampleAlpha = (canvas: Locator, point: { x: number; y: number }) =>
