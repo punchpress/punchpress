@@ -114,7 +114,7 @@ export const invertMask = (editor, nodeId = editor.activeLayerId) => {
   return true;
 };
 
-export const setNodeMask = (editor, nodeId: string, mask) => {
+const setNodeMask = (editor, nodeId: string, mask) => {
   editor.run(() => {
     editor.getState().updateNodeById(nodeId, (node) => ({ ...node, mask }));
   });

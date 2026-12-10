@@ -1,4 +1,3 @@
-import { format } from "../primitives/math";
 import type { SvgElement } from "./appearance-elements";
 
 // Allocates export-unique definition ids for one whole document export; the
@@ -24,14 +23,6 @@ export const createPaintIdAllocator = () => {
 // userSpaceOnUse definitions inside their owner's group.
 export const serializeSvgElements = (elements: readonly SvgElement[]) => {
   return elements.map(serializeElement).join("");
-};
-
-export const wrapSvgOpacity = (markup: string, opacity: number) => {
-  if (!markup || opacity >= 1) {
-    return markup;
-  }
-
-  return `<g opacity="${format(opacity)}">${markup}</g>`;
 };
 
 const serializeElement = (element: SvgElement): string => {

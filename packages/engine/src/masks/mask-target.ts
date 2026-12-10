@@ -18,7 +18,7 @@ const MASKABLE_TYPES = new Set([
 ]);
 
 // Paths inside a vector are drawn by the vector, so the vector takes the mask.
-export const isMaskableNode = (editor, node) =>
+const isMaskableNode = (editor, node) =>
   Boolean(
     node &&
       MASKABLE_TYPES.has(node.type) &&
