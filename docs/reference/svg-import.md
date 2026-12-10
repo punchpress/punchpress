@@ -55,13 +55,16 @@ previously active Paper scope is active again when it returns.
 | `<g>`, `<a>`, nested `<svg>`, `<symbol>` via `<use>` | group; transforms baked into children, group transform stays identity |
 | `<path>`, `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<polygon>` | path node; full matrix baked into contours, transform is the bounds center |
 | `<text>`, `<tspan>` | one text node per line; several lines share a group |
+| `<textPath>` on a `<path>` | text node with a `circle` warp when the run sits on a circular arc, else an `arch` warp fit through the run's ends and middle |
 | `<image>` base64 PNG/JPEG | image node + asset; `preserveAspectRatio` maps to the frame and base crop box |
 | `<use>` | the referenced element, in place, with the use's opacity and `display`; a `<symbol>` viewBox fits the use's `width`/`height` (default 100%) |
 | `<defs>`, gradients, `<clipPath>`, `<mask>`, `<filter>`, `<marker>`, `<pattern>`, `<title>`, `<desc>`, `<metadata>` | nothing |
 
 - Names prefer `inkscape:label`, `data-name`, `id`, `aria-label`.
 - Styles come from presentation attributes and inline `style`; `<style>`
-  sheets, wherever they sit, are reported, not applied.
+  sheets, wherever they sit, are reported, not applied. A sheet holding only
+  `@import` and `@font-face` rules (how Nano Banana 3 loads its Google Fonts)
+  loses nothing and is not reported.
 - Color alpha and `fill-opacity`/`stroke-opacity` go to the paint layer;
   element `opacity` to the node. Stroke width scales by the matrix's mean
   scale.
@@ -77,6 +80,12 @@ previously active Paper scope is active again when it returns.
   line. `display="none"` and hidden runs in visible text contribute no text.
   Baselines other than alphabetic, set on the text or inherited, are kept
   alphabetic and reported. Keyword values match in any case.
+- Text on a path: the run's advance is estimated and laid from
+  `startOffset` along the path. A circle warp takes the circle's radius,
+  `pathPosition` from the run's middle, `inverted` when glyphs face the
+  center, and the letter spacing inside `sweepDeg` (`tracking` 0). Any other
+  path, a quadratic headline arc included, gets an arch whose `bend` puts the
+  run's middle on the path. Reported as `approximated` `text-path`.
 - Coordinates round to three decimals. Paths with no paint are skipped
   silently; zero-extent geometry is reported.
 
@@ -85,7 +94,7 @@ previously active Paper scope is active again when it returns.
 `SvgImportIssue` kinds: `unsupported-element` (tag or effect, by location),
 `unsupported-paint` (radial gradient or pattern, with its fallback),
 `unsupported-image` (by format), `external-image` (never fetched),
-`approximated` (`text-position`, `text-baseline`, `skew`, `mixed-run-style`,
+`approximated` (`text-position`, `text-baseline`, `text-path`, `skew`, `mixed-run-style`,
 `gradient-spread`), `empty-geometry` (including text or images under a
 singular transform), `missing-font`, and `invalid` (parse failure, limits,
 nothing importable, or a record the store validators reject, which is

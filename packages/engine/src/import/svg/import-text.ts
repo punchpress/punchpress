@@ -8,9 +8,17 @@ import {
   isHidden,
 } from "./import-session";
 import type { SvgStyle } from "./resolve-styles";
-import { applyMatrix, decompose, IDENTITY, isSingular } from "./svg-matrix";
+import {
+  applyMatrix,
+  decompose,
+  IDENTITY,
+  isSingular,
+  multiply,
+  rotate,
+} from "./svg-matrix";
 import { placeNode, roundValue } from "./svg-values";
 import { collectTextLines, type TextLine } from "./text-lines";
+import { type PathPlacement, placeOnPath } from "./text-on-path";
 
 // Without font metrics, advance width and ink box are estimated from the
 // font size. The pivot is the engine's rotation center: roughly mid
@@ -98,16 +106,28 @@ const createTextNode = (
   const anchorShift =
     { end: -advance / 2, middle: 0, start: advance / 2 }[style.textAnchor] ??
     advance / 2;
-  const centerX = line.x + anchorShift;
-  const { rotation, scaleX, scaleY, skewed } = decompose(scope.matrix);
+  const onPath = line.path
+    ? placeOnPath(session, line.path, {
+        advance,
+        anchorShift,
+        glyphAdvance: size * AVERAGE_ADVANCE_EM,
+        halfHeight: (size * (ASCENT_EM + DESCENT_EM)) / 2,
+      })
+    : null;
+  const anchor = onPath?.origin ?? { x: line.x + anchorShift, y: line.y };
+  const matrix =
+    onPath?.kind === "arch"
+      ? multiply(scope.matrix, rotate(onPath.rotation, anchor.x, anchor.y))
+      : scope.matrix;
+  const { rotation, scaleX, scaleY, skewed } = decompose(matrix);
   const meanScale = Math.sqrt(Math.abs(scaleX * scaleY));
   const fontSize = roundValue(size * meanScale);
 
-  if (anchorShift !== 0) {
+  if (onPath || anchorShift !== 0) {
     session.report.count({
       kind: "approximated",
       path: scope.path,
-      what: "text-position",
+      what: onPath ? "text-path" : "text-position",
     });
   }
 
@@ -119,18 +139,13 @@ const createTextNode = (
     });
   }
 
-  const userBox = {
-    maxX: centerX + advance / 2,
-    maxY: line.y + size * DESCENT_EM,
-    minX: centerX - advance / 2,
-    minY: line.y - size * ASCENT_EM,
-  };
+  const userBox = getUserBox(anchor, { advance, onPath, size });
   const corners = [
     { x: userBox.minX, y: userBox.minY },
     { x: userBox.maxX, y: userBox.minY },
     { x: userBox.minX, y: userBox.maxY },
     { x: userBox.maxX, y: userBox.maxY },
-  ].map((point) => applyMatrix(scope.matrix, point));
+  ].map((point) => applyMatrix(matrix, point));
   const id = createId();
 
   session.coverPoints(id, corners);
@@ -149,16 +164,63 @@ const createTextNode = (
     opacity,
     parentId: scope.parentId,
     text: line.text,
-    tracking: size > 0 ? roundValue((style.letterSpacing / size) * 1000) : 0,
+    // A circle warp spreads glyphs by its sweep, which already holds the
+    // letter spacing.
+    tracking:
+      size > 0 && onPath?.kind !== "circle"
+        ? roundValue((style.letterSpacing / size) * 1000)
+        : 0,
     transform: placeNode(
-      applyMatrix(scope.matrix, { x: centerX, y: line.y }),
+      applyMatrix(matrix, anchor),
       { x: 0, y: -fontSize * PIVOT_EM },
       { rotation, scaleX: scaleX / meanScale, scaleY: scaleY / meanScale }
     ),
     type: "text",
     visible: !isHidden(style),
-    warp: { kind: "none" },
+    warp: getWarp(onPath, meanScale),
   };
+};
+
+// The estimated ink box in the text's user space. A circle run may sit
+// anywhere on its circle, so the whole circle stands in for it.
+const getUserBox = (
+  anchor: { x: number; y: number },
+  {
+    advance,
+    onPath,
+    size,
+  }: { advance: number; onPath: PathPlacement | null; size: number }
+) => {
+  if (onPath?.kind === "circle") {
+    const { radius } = onPath.warp;
+
+    return {
+      maxX: anchor.x + radius,
+      maxY: anchor.y + radius * 2,
+      minX: anchor.x - radius,
+      minY: anchor.y,
+    };
+  }
+
+  const lift = onPath ? (onPath.bend * size * (ASCENT_EM + DESCENT_EM)) / 2 : 0;
+
+  return {
+    maxX: anchor.x + advance / 2,
+    maxY: anchor.y + size * DESCENT_EM + Math.max(0, lift),
+    minX: anchor.x - advance / 2,
+    minY: anchor.y - size * ASCENT_EM + Math.min(0, lift),
+  };
+};
+
+const getWarp = (onPath: PathPlacement | null, meanScale: number) => {
+  if (onPath?.kind === "circle") {
+    return {
+      ...onPath.warp,
+      radius: roundValue(onPath.warp.radius * meanScale),
+    };
+  }
+
+  return onPath ? { bend: onPath.bend, kind: "arch" } : { kind: "none" };
 };
 
 // The host's face when it has one; otherwise a synthesized descriptor that

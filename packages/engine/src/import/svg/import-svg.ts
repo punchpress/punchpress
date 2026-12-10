@@ -34,6 +34,8 @@ interface Box {
 }
 
 const DEFAULT_VIEWPORT = { height: 150, width: 300 };
+const CSS_COMMENTS = /\/\*[\s\S]*?\*\//g;
+const CSS_FONT_RULES = /@import\s[^;]*;|@font-face\s*\{[^}]*\}/gi;
 
 // Turns SVG text into Punch Press records with no DOM: one top-level group
 // holding groups, paths, text, and images, plus a report of everything that
@@ -150,6 +152,10 @@ const importRoot = (
     visible: !isHidden(style),
   });
   for (const sheet of Array.from(root.getElementsByTagName("style"))) {
+    if (declaresOnlyFonts(sheet.textContent ?? "")) {
+      continue;
+    }
+
     session.report.count({
       element: "style",
       kind: "unsupported-element",
@@ -167,6 +173,14 @@ const importRoot = (
 
   return id;
 };
+
+// Nano Banana 3 loads its fonts with `@import` rules. Font families already
+// reach text nodes as font refs, so such a sheet loses nothing.
+const declaresOnlyFonts = (css: string) =>
+  css
+    .replace(CSS_COMMENTS, "")
+    .replace(CSS_FONT_RULES, "")
+    .trim() === "";
 
 const centerOn = (
   nodes: NodeDraft[],

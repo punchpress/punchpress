@@ -31,7 +31,7 @@ const TRANSFORM_PATTERN =
 const NUMBER_SEPARATOR = /[\s,]+/;
 const DEGREES = Math.PI / 180;
 
-const rotate = (degrees: number, cx = 0, cy = 0): Matrix => {
+export const rotate = (degrees: number, cx = 0, cy = 0): Matrix => {
   const cos = Math.cos(degrees * DEGREES);
   const sin = Math.sin(degrees * DEGREES);
   const rotation: Matrix = [cos, sin, -sin, cos, 0, 0];
