@@ -1,5 +1,5 @@
 import type { CommentThreadRecord } from "@punchpress/punch-schema";
-import { getThreadPinWorldPoint } from "./anchor-geometry";
+import { getAnchorPinPoint } from "./anchor-geometry";
 import {
   type CommentThreadStatus,
   getLiveCommentThreads,
@@ -40,7 +40,7 @@ export const getCommentPins = (editor): CommentPin[] => {
       continue;
     }
 
-    const point = getThreadPinWorldPoint(editor, thread);
+    const point = getAnchorPinPoint(editor, anchor);
 
     if (!point) {
       continue;

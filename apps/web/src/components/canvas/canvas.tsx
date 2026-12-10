@@ -168,6 +168,12 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
+  // The comment tool owns every press on the canvas, layers and frames
+  // included.
+  if (activeTool === "comment") {
+    return Boolean(event.target.closest("[data-testid='canvas-text-input']"));
+  }
+
   if (
     event.target.closest("[data-node-id], [data-testid='canvas-text-input']")
   ) {
@@ -267,6 +273,10 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
 
       const point = getCanvasClientPoint(editor, event.clientX, event.clientY);
 
+      if (activeTool === "comment") {
+        event.stopPropagation();
+      }
+
       logCanvasPointerDownAccepted({
         activeTool,
         editor,
@@ -341,6 +351,11 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
           spacePressed || activeTool === "hand" ? "true" : undefined
         }
         data-tool={activeTool}
+        onDoubleClickCapture={(event) => {
+          if (activeTool === "comment") {
+            event.stopPropagation();
+          }
+        }}
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}

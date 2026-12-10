@@ -1,5 +1,5 @@
 import type { CommentAnchor } from "@punchpress/punch-schema";
-import { getThreadPinWorldPoint } from "./anchor-geometry";
+import { getAnchorPinPoint } from "./anchor-geometry";
 import { commitCommentMutation } from "./comment-mutations";
 import { getCommentThread, getCommentThreads } from "./comment-store";
 
@@ -39,7 +39,7 @@ export const registerCommentAnchorLifecycle = (editor) => {
       }
 
       const pins = pendingByNode.get(node.id) ?? new Map();
-      pins.set(thread.id, getThreadPinWorldPoint(editor, thread));
+      pins.set(thread.id, getAnchorPinPoint(editor, thread.anchor));
       pendingByNode.set(node.id, pins);
     }
   });

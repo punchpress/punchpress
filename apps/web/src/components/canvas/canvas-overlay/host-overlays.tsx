@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { CommentsOverlay } from "../comments/comments-overlay";
 import { CanvasSelectionForeground } from "./selection/selection-foreground";
 import { CanvasSelectionMarquee } from "./selection/selection-marquee";
 import { CanvasTextPathGuides } from "./text/path-guides";
@@ -46,6 +47,7 @@ export const CanvasHostOverlays = () => {
       <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
       <CanvasVectorEditor viewportRevision={viewportRevision} />
       <CanvasSelectionForeground viewportRevision={viewportRevision} />
+      <CommentsOverlay />
     </>
   );
 };

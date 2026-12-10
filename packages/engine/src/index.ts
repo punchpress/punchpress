@@ -26,6 +26,7 @@ export {
   readComments,
   writeComment,
 } from "./comments/comment-agent";
+export { getAnchorPinPoint as getCommentAnchorPoint } from "./comments/anchor-geometry";
 export type { CommentPin } from "./comments/comment-pins";
 export {
   type CommentAuthor,

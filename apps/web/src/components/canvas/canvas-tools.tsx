@@ -9,12 +9,24 @@ import {
   TextFontIcon,
 } from "@hugeicons-pro/core-stroke-rounded";
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "@punchpress/engine";
-import { BrushIcon, EraserIcon, HandIcon, PenToolIcon } from "lucide-react";
+import {
+  BrushIcon,
+  EraserIcon,
+  HandIcon,
+  MessageCircleIcon,
+  PenToolIcon,
+} from "lucide-react";
 
 // The canvas tools the tool rail offers. Icons come from two
 // libraries; `ToolIcon` draws either.
 export const CANVAS_TOOLS = {
   brush: { icon: BrushIcon, id: "brush", label: "Brush", shortcut: "B" },
+  comment: {
+    icon: MessageCircleIcon,
+    id: "comment",
+    label: "Comment",
+    shortcut: "C",
+  },
   eraser: { icon: EraserIcon, id: "eraser", label: "Eraser", shortcut: "E" },
   hand: { icon: HandIcon, id: "hand", label: "Hand", shortcut: "H" },
   node: { icon: Cursor02Icon, id: "node", label: "Node", shortcut: "A" },

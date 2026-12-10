@@ -151,9 +151,15 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   return { handlePanEnd, handleScroll, handleWheel, viewerRef };
 };
 
+// Transform handles and comment pins and popovers sit over the canvas but
+// outside the viewer; their wheel events pan it. A comment list that
+// scrolls keeps its own wheel.
 const isTransformOverlayWheelTarget = (target) => {
   return Boolean(
-    target instanceof Element && target.closest(".canvas-moveable")
+    target instanceof Element &&
+      (target.closest(".canvas-moveable") ||
+        (target.closest("[data-comment-overlay]") &&
+          !target.closest("[data-comment-scroll]")))
   );
 };
 

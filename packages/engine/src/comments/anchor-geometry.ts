@@ -1,7 +1,4 @@
-import type {
-  CommentAnchor,
-  CommentThreadRecord,
-} from "@punchpress/punch-schema";
+import type { CommentAnchor } from "@punchpress/punch-schema";
 import { isGroupNode, isVectorNode } from "../nodes/node-tree";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import { getSelectionPreviewDelta } from "../queries/node-queries";
@@ -48,12 +45,11 @@ export const getAnchorWorldPoint = (
 
 // Where the pin draws, in world units at the current zoom: imprecise node
 // pins step inward from the corner along the node's own axes.
-export const getThreadPinWorldPoint = (
+export const getAnchorPinPoint = (
   editor,
-  thread: CommentThreadRecord
+  anchor: CommentAnchor
 ): Point | null => {
-  const point = getAnchorWorldPoint(editor, thread.anchor);
-  const anchor = thread.anchor;
+  const point = getAnchorWorldPoint(editor, anchor);
 
   if (!point || anchor.type !== "shape" || anchor.isPrecise) {
     return point;
