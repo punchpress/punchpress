@@ -154,6 +154,46 @@ test("with Color Range open, one click on a Raster samples one color and moves n
   ).toEqual({ colors: 1, x: ORIGIN.x });
 });
 
+test("with Color Range open, the Hand tool samples instead of panning", async ({
+  page,
+}) => {
+  const at = await openRasterDocument(page);
+
+  await page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+
+    editor?.setActiveTool("hand");
+    editor?.pixelSelection.colorRange.open();
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.__PUNCHPRESS_EDITOR__?.pixelSelection.colorRange.state?.status
+      )
+    )
+    .toBe("ready");
+  const viewportBefore = await page.evaluate(
+    () => window.__PUNCHPRESS_EDITOR__?.viewport
+  );
+
+  await page.mouse.move(at(100, 100).x, at(100, 100).y);
+  await page.mouse.down();
+  await page.mouse.move(at(160, 160).x, at(160, 160).y, { steps: 4 });
+  await page.mouse.up();
+
+  expect(
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      return {
+        colors: editor?.pixelSelection.colorRange.state?.colors.length,
+        viewport: editor?.viewport,
+      };
+    })
+  ).toEqual({ colors: 1, viewport: viewportBefore });
+});
+
 test("a right-button drag with the Marquee starts no selection", async ({
   page,
 }) => {

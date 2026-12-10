@@ -208,7 +208,7 @@ const isPixelSelectionPress = (editor, event) =>
 
 // Dispatched once: layers under the press must not dispatch it again when
 // the tool returns no session (a click that closes a lasso path or samples
-// Color Range).
+// Color Range), and the default is prevented so Selecto never sees it.
 const startPixelSelectionPress = (editor, event) => {
   const getCanvasPoint = (clientX, clientY) => {
     const point = getCanvasClientPoint(editor, clientX, clientY);
@@ -216,6 +216,7 @@ const startPixelSelectionPress = (editor, event) => {
     return { x: round(point.x, 2), y: round(point.y, 2) };
   };
 
+  event.preventDefault();
   event.stopPropagation();
   startCanvasToolPlacementSession({
     editor,
@@ -288,23 +289,31 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
     (event) => {
       const timingStartedAt = getInteractionTimingStart();
 
-      // Secondary buttons open the context menu, never a gesture.
-      if (event.button !== 0 || spacePressed || activeTool === "hand") {
+      const pixelSelectionPress = isPixelSelectionPress(editor, event);
+
+      // Secondary buttons open the context menu, never a gesture. Color
+      // Range's eyedropper and Transform Selection outrank the Hand tool.
+      if (
+        event.button !== 0 ||
+        spacePressed ||
+        (activeTool === "hand" && !pixelSelectionPress)
+      ) {
         return;
       }
 
       commitCropFromOutsidePress(editor, event);
+
+      // They also outrank vector path editing.
+      if (pixelSelectionPress) {
+        startPixelSelectionPress(editor, event);
+        return;
+      }
 
       if (
         pathEditingNodeId &&
         event.target instanceof Element &&
         event.target.closest(".canvas-vector-paper")
       ) {
-        return;
-      }
-
-      if (isPixelSelectionPress(editor, event)) {
-        startPixelSelectionPress(editor, event);
         return;
       }
 

@@ -36,6 +36,9 @@ export const ColorRangeDialog = () => {
   const state = useEditorPreviewValue(
     (editor) => editor.pixelSelection.colorRange.state
   );
+  const canCommit = useEditorPreviewValue(
+    (editor) => editor.pixelSelection.colorRange.canCommit
+  );
   const colorRange = editor.pixelSelection.colorRange;
 
   return (
@@ -122,7 +125,7 @@ export const ColorRangeDialog = () => {
             Cancel
           </Button>
           <Button
-            disabled={state?.status !== "ready"}
+            disabled={!canCommit}
             onClick={() => colorRange.commit()}
           >
             OK

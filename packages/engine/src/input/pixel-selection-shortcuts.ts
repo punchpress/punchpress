@@ -58,6 +58,26 @@ export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
   return true;
 };
 
+/**
+ * Color Range is modal in Photoshop: while it is open Enter is OK, Esc is
+ * Cancel, Space still pans, and every other shortcut is swallowed.
+ */
+export const handleColorRangeKeyDown = (editor, event, key) => {
+  const { colorRange } = editor.pixelSelection;
+
+  if (!colorRange.state || event.code === "Space") {
+    return false;
+  }
+
+  event.preventDefault();
+  if (key === "enter") {
+    colorRange.commit();
+  } else if (key === "escape") {
+    colorRange.close();
+  }
+  return true;
+};
+
 /** Enter commits and Esc cancels an open Transform Selection. */
 export const handleSelectionTransformKeyDown = (editor, event, key) => {
   const { transform } = editor.pixelSelection;

@@ -5,12 +5,17 @@ import {
 } from "../primitives/dom";
 import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
 import {
+  handleColorRangeKeyDown,
   handlePixelSelectionShortcutKeyDown,
   handleQuickMaskKeyDown,
   handleSelectionTransformKeyDown,
 } from "./pixel-selection-shortcuts";
 
 export const handleEditingShortcutKeyDown = (editor, event, key) => {
+  if (handleColorRangeKeyDown(editor, event, key)) {
+    return true;
+  }
+
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
     event.preventDefault();
 
@@ -166,6 +171,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     }
 
     return false;
+  }
+
+  if (handleColorRangeKeyDown(editor, event, key)) {
+    return true;
   }
 
   const currentTool = editor.currentTool;

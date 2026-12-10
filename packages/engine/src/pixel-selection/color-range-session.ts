@@ -152,8 +152,19 @@ export class ColorRangeSession {
     return true;
   }
 
+  /** OK needs pixels and at least one sampled color. */
+  get canCommit() {
+    return Boolean(
+      this.pixels && this.state?.status === "ready" && this.state.colors.length
+    );
+  }
+
   commit() {
     const { pixels, state } = this;
+
+    if (!this.canCommit) {
+      return false;
+    }
 
     this.close();
 
