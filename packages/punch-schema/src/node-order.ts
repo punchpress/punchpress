@@ -9,7 +9,7 @@ interface OrderedRecord {
 
 // Paint order: depth-first from the root, siblings ascending by `index`
 // (ties by id, like tldraw `sortByIndex`). Every group's subtree is
-// contiguous. Nodes under a missing parent come last in index order.
+// contiguous.
 export const getOrderedNodes = <T extends OrderedRecord>(
   nodes: Iterable<T>
 ): T[] => {
@@ -32,25 +32,30 @@ export const getOrderedNodes = <T extends OrderedRecord>(
   }
 
   const ordered: T[] = [];
-  const visit = (parentId: string) => {
-    for (const child of childrenByParent.get(parentId) ?? []) {
-      ordered.push(child);
-      visit(child.id);
+  const visited = new Set<string>();
+  const visit = (node: T) => {
+    if (visited.has(node.id)) {
+      return;
+    }
+
+    visited.add(node.id);
+    ordered.push(node);
+
+    for (const child of childrenByParent.get(node.id) ?? []) {
+      visit(child);
     }
   };
 
-  visit(ROOT_PARENT_ID);
+  for (const node of childrenByParent.get(ROOT_PARENT_ID) ?? []) {
+    visit(node);
+  }
 
-  if (ordered.length < ids.size) {
-    const visited = new Set(ordered.map((node) => node.id));
-
-    for (const [parentId, siblings] of childrenByParent) {
-      if (parentId !== ROOT_PARENT_ID && !ids.has(parentId)) {
-        for (const node of siblings) {
-          if (!visited.has(node.id)) {
-            ordered.push(node);
-          }
-        }
+  // Unreachable nodes (missing parent, parent cycle) still come back, last,
+  // so validation can report them and nothing is silently dropped.
+  if (visited.size < ids.size) {
+    for (const siblings of childrenByParent.values()) {
+      for (const node of siblings) {
+        visit(node);
       }
     }
   }

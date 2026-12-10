@@ -44,7 +44,10 @@ const loadFont = async (font, loadFontBytes, fontFaces) => {
     throw new Error("No local font bytes loader is configured.");
   }
 
-  const bytes = face ? await fetchFontFaceBytes(face) : await loadFontBytes(font);
+  const faceBytes = face
+    ? await fetchFontFaceBytes(face).catch(() => null)
+    : null;
+  const bytes = faceBytes ?? (loadFontBytes ? await loadFontBytes(font) : null);
 
   if (!bytes) {
     throw new Error(`Unable to read font bytes for ${font.fullName}.`);

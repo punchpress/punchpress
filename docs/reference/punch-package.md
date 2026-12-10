@@ -26,7 +26,7 @@ design.punch
 | `mimetype` | `application/vnd.punchpress.document` |
 | `document.json` | The [Punch file](punch-format.md) without `lanes`: `punchFileFormatVersion`, `schema`, `records`. |
 | `<lane>.json` | `{ "records": [...] }` for each non-empty side lane. `comments.json` holds comment threads and comments. |
-| `assets/raster/<id>.<ext>` | Pixel bytes for one asset record. `<id>` is the asset id without `asset:`, non-alphanumerics replaced by `_`; `<ext>` is `jpg` for JPEG, else `png`. |
+| `assets/raster/<id>.<ext>` | Pixel bytes for one asset record. `<id>` is the asset id without `asset:`, percent-encoded; `<ext>` is `jpg` for JPEG, else `png`. |
 
 ## Asset Sources
 

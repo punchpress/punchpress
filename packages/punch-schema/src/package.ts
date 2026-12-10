@@ -192,6 +192,7 @@ const withLaneEntries = (
 };
 
 const getAssetEntryPath = (asset: AssetRecord, mimeType: string) => {
-  const name = asset.id.slice("asset:".length).replace(/[^a-zA-Z0-9_-]/g, "_");
+  // Percent-encoding keeps distinct ids on distinct entries.
+  const name = encodeURIComponent(asset.id.slice("asset:".length));
   return `${ASSET_DIRECTORY}raster/${name}.${mimeType === "image/jpeg" ? "jpg" : "png"}`;
 };

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
+  createDefaultGroupNode,
+  createDefaultShapeNode,
+  Editor,
+} from "@punchpress/engine";
+import {
   createPunchPackage,
   DocumentParseError,
   DocumentValidationError,
@@ -143,5 +148,20 @@ describe("Punch package", () => {
     expect([...readZipArchive(packageBytes).keys()]).toContain(
       "assets/raster/asset_image_node.png"
     );
+  });
+});
+
+describe("record integrity on open", () => {
+  test("a file whose nodes form a parent cycle is refused, not silently pruned", () => {
+    const editor = new Editor();
+    editor.insertNodes([
+      { ...createDefaultGroupNode(), id: "a" },
+      { ...createDefaultGroupNode(), id: "b", parentId: "a" },
+      { ...createDefaultShapeNode(), id: "leaf", parentId: "b" },
+    ]);
+    const file = JSON.parse(editor.serializeDocument());
+    file.records.find((record) => record.id === "a").parentId = "b";
+
+    expect(() => new Editor().loadDocument(JSON.stringify(file))).toThrow();
   });
 });

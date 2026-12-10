@@ -83,12 +83,13 @@ export const squashRecordDiffsMutable = <R extends UnknownRecord>(
         continue;
       }
 
-      const existing = target.updated[id];
+      const from = target.updated[id]?.[0] ?? diff.updated[id][0];
 
-      if (existing) {
-        target.updated[id] = [existing[0], to];
+      // A change and its reversal (rollback, drag out and back) cancel.
+      if (from === to) {
+        delete target.updated[id];
       } else {
-        target.updated[id] = [diff.updated[id][0], to];
+        target.updated[id] = [from, to];
       }
 
       delete target.removed[id];

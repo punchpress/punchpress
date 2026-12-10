@@ -73,3 +73,21 @@ describe("editor.run history modes", () => {
     expect(editor.getNode("other")?.opacity).toBe(0.25);
   });
 });
+
+describe("rolled-back runs", () => {
+  test("a run that throws leaves the document and undo stack as they were", () => {
+    const editor = createEditor();
+    const before = getShapeRecord(editor);
+
+    expect(() =>
+      editor.run(() => {
+        editor.store.put([{ ...before, opacity: 0.1 }]);
+        throw new Error("boom");
+      })
+    ).toThrow("boom");
+    editor.undo();
+
+    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.canUndo).toBe(false);
+  });
+});

@@ -15,7 +15,7 @@ import type { NodeProjection } from "./node-projection";
 type Records = Readonly<Record<string, PunchRecord>>;
 
 interface WriteContext {
-  onAssetCreated: (asset: AssetRecord) => void;
+  onAssetWritten: (asset: AssetRecord) => void;
   projection: NodeProjection;
   resolveSrc: (asset: AssetRecord) => string | null;
   store: PunchStore;
@@ -28,7 +28,7 @@ const DATA_URL_MIME_TYPE = /^data:(image\/(?:png|jpeg))[;,]/;
 // sibling `index`, and image pixels move onto asset records.
 export const writeNodesToStore = (
   nodes: readonly any[],
-  { onAssetCreated, projection, resolveSrc, store }: WriteContext
+  { onAssetWritten, projection, resolveSrc, store }: WriteContext
 ) => {
   const records = store.getRecords();
   const getNodeRecord = (id: string) => {
@@ -76,9 +76,7 @@ export const writeNodesToStore = (
   });
 
   for (const asset of assetPuts.values()) {
-    if (!records[asset.id]) {
-      onAssetCreated(asset);
-    }
+    onAssetWritten(asset);
   }
 };
 

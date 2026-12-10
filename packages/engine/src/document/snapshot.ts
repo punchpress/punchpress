@@ -56,12 +56,15 @@ export const getSnapshotWithNodes = (
 ): PunchSnapshot => {
   const store = createPunchStore();
   store.put(Object.values(editor.store.serialize("document")));
-  const projection = new NodeProjection((asset) => asset.props.src);
+  // The live resolver: a host URL the editor resolved for display is the
+  // same pixels as the asset's durable `src`, not an edit.
+  const resolveSrc = (asset) => editor.assets.getSrc(asset);
+  const projection = new NodeProjection(resolveSrc);
   projection.project(store.getRecords());
   writeNodesToStore(normalizeNodesForSchema(nodes as any[]), {
-    onAssetCreated: () => undefined,
+    onAssetWritten: () => undefined,
     projection,
-    resolveSrc: (asset) => asset.props.src,
+    resolveSrc,
     store,
   });
 

@@ -89,3 +89,15 @@ describe("comment lane", () => {
     });
   });
 });
+
+describe("new document", () => {
+  test("starts without the previous document's comments", () => {
+    const editor = createEditorWithShape();
+    addThread(editor);
+
+    editor.newDocument();
+
+    expect(editor.store.has(THREAD_ID)).toBe(false);
+    expect(editor.nodes).toEqual([]);
+  });
+});

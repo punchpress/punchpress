@@ -2764,7 +2764,7 @@ export class Editor {
 
     try {
       writeNodesToStore(nodes, {
-        onAssetCreated: (asset) => {
+        onAssetWritten: (asset) => {
           this.assets.upload(asset);
         },
         projection: this.projection,

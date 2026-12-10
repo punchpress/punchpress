@@ -267,6 +267,7 @@ export class HistoryManager<R extends UnknownRecord> {
     if (isRecordsDiffEmpty(pending)) {
       while (this.undos.at(-1)?.type === "stop") {
         const stop = this.undos.pop() as HistoryEntry<R> & { type: "stop" };
+        this.openMarks.delete(stop.id);
 
         if (pushToRedo) {
           this.redos.push(stop);
@@ -296,6 +297,9 @@ export class HistoryManager<R extends UnknownRecord> {
         entry.effect.undo();
         continue;
       }
+
+      // Marks nested inside the one being reverted close with it.
+      this.openMarks.delete(entry.id);
 
       if (!toMark || entry.id === toMark) {
         break;

@@ -39,3 +39,46 @@ describe("image asset sharing", () => {
     expect(editor.getNode(copyId)?.src).toBe(ORIGINAL);
   });
 });
+
+describe("host asset store", () => {
+  test("saving keeps the durable asset src, not the resolved display URL", () => {
+    const editor = new Editor({
+      assets: {
+        resolve: (asset) => `https://cdn.example/signed/${asset.id}`,
+        upload: async () => ({ src: "unused" }),
+      },
+    });
+    editor.store.put([
+      {
+        id: "asset:hosted",
+        meta: {},
+        props: {
+          h: 10,
+          mimeType: "image/png",
+          name: "Hosted",
+          src: "s3://bucket/hosted.png",
+          w: 10,
+        },
+        type: "image",
+        typeName: "asset",
+      } as any,
+    ]);
+    editor.insertNodes([
+      {
+        ...createDefaultImageNode({ height: 10, src: ORIGINAL, width: 10 }),
+        assetId: "asset:hosted",
+        id: "hosted-image",
+        src: undefined,
+      } as any,
+    ]);
+
+    const saved = JSON.parse(editor.serializeDocument());
+
+    expect(editor.getNode("hosted-image")?.src).toBe(
+      "https://cdn.example/signed/asset:hosted"
+    );
+    expect(
+      saved.records.find((record) => record.id === "asset:hosted")?.props.src
+    ).toBe("s3://bucket/hosted.png");
+  });
+});

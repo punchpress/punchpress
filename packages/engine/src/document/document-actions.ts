@@ -1,4 +1,5 @@
 import {
+  createSnapshotFromNodes,
   MissingDocumentFontsError,
   parsePunchFile,
   serializePunchFile,
@@ -129,13 +130,11 @@ export const loadDocument = (editor, contents) => {
   };
 };
 
+// Every lane is replaced: a new document carries no comments, assets or
+// metadata over from the last one.
 export const newDocument = (editor) => {
   finishEditingIfNeeded(editor);
-  editor.rasterSurface?.resetSurfaces?.();
-  editor.nodeTree.resetGeneratedLayerLabels();
-  editor.getState().loadNodes([]);
-  editor.resetHistory();
-  editor.resetPasteSequence();
+  loadDocumentSnapshot(editor, createSnapshotFromNodes([]));
 };
 
 export const serializeDocument = (editor) => {

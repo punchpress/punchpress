@@ -47,6 +47,8 @@ type HistoryInterceptor<R extends UnknownRecord> = (
   source: ChangeSource
 ) => void;
 
+const MAX_AFTER_EVENTS = 10_000;
+
 export class Store<R extends UnknownRecord = UnknownRecord> {
   readonly schema: StoreSchema<R>;
   readonly sideEffects = new StoreSideEffects<R>();
@@ -129,8 +131,11 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
 
         this.getDraft()[record.id] = record;
 
-        if (before) {
-          diff.updated[record.id] = [before, record];
+        if (diff.added[record.id]) {
+          diff.added[record.id] = record;
+        } else if (before) {
+          // Repeated ids in one put keep the first `from`.
+          diff.updated[record.id] = [diff.updated[record.id]?.[0] ?? before, record];
           this.queueAfter(() =>
             this.sideEffects.handleAfterChange(before, record, source)
           );
@@ -330,20 +335,22 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   loadStoreSnapshot(snapshot: StoreSnapshot<R>, options: LaneOptions = {}) {
     const migrated = this.migrateSnapshot(snapshot);
     const current = this.serialize("document", options);
-    const incoming = Object.values(migrated.store).filter(
-      (record) =>
-        options.lane === undefined ||
-        this.schema.getType(record.typeName)?.lane === options.lane
-    );
+    const isLoaded = (record: R) => {
+      const type = this.schema.getType(record.typeName);
+      return (
+        type?.scope === "document" &&
+        (options.lane === undefined || type.lane === options.lane)
+      );
+    };
+    const incoming = Object.values(migrated.store).filter(isLoaded);
+    const incomingIds = new Set(incoming.map((record) => record.id));
     this.strictDepth += 1;
 
     try {
       this.atomic(
         () => {
           this.remove(
-            Object.keys(current).filter(
-              (id) => !Object.hasOwn(migrated.store, id)
-            )
+            Object.keys(current).filter((id) => !incomingIds.has(id))
           );
           this.put(incoming);
         },
@@ -374,23 +381,34 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   // Handlers may write; their writes queue further events in the same
   // transaction until none remain.
   private drainAfterEvents() {
+    let remaining = MAX_AFTER_EVENTS;
+
     while (this.afterEvents.length > 0) {
+      remaining -= 1;
+
+      if (remaining < 0) {
+        throw new Error("Store side effects did not settle (handler loop?).");
+      }
+
       this.afterEvents.shift()?.();
     }
   }
 
   private finish(didThrow: boolean) {
     const source = this.source;
+    // Listener and operation-complete writes are the local user's, not the
+    // remote merge that triggered them.
+    this.isMergingRemoteChanges = false;
     const hasCallbackWrites = this.hasCallbackWrites;
     this.afterEvents = [];
     this.hasCallbackWrites = false;
 
     if (didThrow) {
-      this.abort();
+      this.abort(source);
       return;
     }
 
-    if (this.flush() && hasCallbackWrites) {
+    if (this.flush(source) && hasCallbackWrites) {
       this.sideEffects.handleOperationComplete(source);
     }
   }
@@ -421,7 +439,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     }
   }
 
-  private abort() {
+  private abort(source: ChangeSource) {
     const pending = this.pending;
     this.draft = null;
     this.pending = null;
@@ -433,14 +451,13 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     const reverse = reverseRecordsDiff(pending);
 
     for (const interceptor of this.interceptors) {
-      interceptor({ changes: reverse, source: this.source }, this.source);
+      interceptor({ changes: reverse, source }, source);
     }
   }
 
   // Publishes the transaction; true when anything changed.
-  private flush() {
+  private flush(source: ChangeSource) {
     const changes = this.pending;
-    const source = this.source;
 
     if (this.draft) {
       this.records = this.draft;
