@@ -21,11 +21,11 @@ punchpress render doc.punch --frame Print --font Brand.otf --dpi 300 --out print
 | Flag | Meaning |
 | --- | --- |
 | `--frame <id\|name>` | Frame (artboard) at native size. A name must be unique. |
-| `--node <id\|name>` | One node's drawn bounds, snapped out to whole units. |
+| `--node <id\|name>` | One node's drawn ink (rotation, effects, group children), snapped out to whole units. |
 | `--region x,y,w,h` | Box in document units; frame-relative with `--frame`. |
 | `--format png\|svg` | Defaults to the `--out` extension. |
 | `--scale <n>` | Pixels per document unit. Default 1. |
-| `--dpi <n>` | PNG `pHYs`. Default 72 × scale. |
+| `--dpi <n>` | PNG `pHYs`. Default 300 for frames, 72 × scale otherwise. |
 | `--fonts <dir>`, `--font <file>` | `.otf`, `.ttf`, `.woff` faces, named by their own family and subfamily. Repeatable. |
 
 ## API
@@ -52,6 +52,10 @@ render({
   render throws `MissingDocumentFontsError` listing them. Text outside the
   target does not block it.
 - A frame with `background: null` is transparent.
+- Image assets stored at `https:` or `file:` URLs are inlined before
+  rasterizing. One that cannot be read fails the render.
+- Hidden frames and nodes, empty regions, and non-positive scale or dpi are
+  rejected.
 - PNG limits are 16,384 px per side and 100 MP. Past them, `RenderLimitError`
   reports the largest scale that fits. Nothing is clamped.
 - Opaque raster pixels and every alpha value pass through exactly at scale 1.
