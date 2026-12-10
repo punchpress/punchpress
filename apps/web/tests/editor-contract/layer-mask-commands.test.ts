@@ -338,4 +338,28 @@ describe("clipping", () => {
 
     expect(clippedIds(editor)).toEqual(["a", "b"]);
   });
+
+  test("a duplicated clipped layer stays in its clip group", () => {
+    const editor = createEditor([
+      image("base"),
+      image("texture", { clipped: true }),
+    ]);
+
+    editor.duplicate("texture");
+
+    expect(clippedIds(editor)).toEqual(["texture", editor.selectedNodeIds[0]]);
+  });
+
+  test("a clipped layer pasted with nothing below it pastes unclipped", () => {
+    const source = createEditor([
+      image("base"),
+      image("texture", { clipped: true }),
+    ]);
+    source.select("texture");
+    const target = createEditor([]);
+
+    target.pasteClipboardContent(source.copySelection());
+
+    expect(target.nodes.map((node) => node.clipped ?? false)).toEqual([false]);
+  });
 });

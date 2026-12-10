@@ -91,6 +91,13 @@ const maskValue = (editor: Editor, x: number, y: number) => {
   ];
 };
 
+const maskValueOf = (editor: Editor, nodeId: string, x: number, y: number) => {
+  const plane = editor.getMaskPixels(nodeId);
+  return plane?.data[
+    (y - plane.bounds.y) * plane.bounds.width + x - plane.bounds.x
+  ];
+};
+
 const savedAlpha = (src: string, x: number, y: number, width: number) =>
   decodePngDataUrl(src)?.data[(y * width + x) * 4 + 3];
 
@@ -327,6 +334,38 @@ test("a shape's first mask stroke allocates its ink plus a 64-unit margin", asyn
         plane.bounds.x
     ]
   ).toBe(255);
+});
+
+describe("copies keep unsaved mask strokes", () => {
+  test("a duplicate paints with the strokes and keeps its own pixels", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+
+    editor.duplicate("photo");
+    const [copyId] = editor.selectedNodeIds;
+    editor.editMask("mask", "photo");
+    await paint(editor, "#FFFFFF", [{ x: 20, y: 20 }]);
+
+    expect(copyId).not.toBe("photo");
+    expect(maskValueOf(editor, copyId, 50, 50)).toBe(255);
+    expect(maskValueOf(editor, copyId, 20, 20)).toBe(0);
+    expect(maskValueOf(editor, "photo", 20, 20)).toBe(255);
+  });
+
+  test("copy and paste carry the strokes through the clipboard", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    const content = editor.copySelection();
+    const target = new Editor();
+
+    target.pasteClipboardContent(content);
+
+    const [pastedId] = target.selectedNodeIds;
+    expect(maskValueOf(target, pastedId, 50, 50)).toBe(255);
+    expect(maskValueOf(target, pastedId, 10, 10)).toBe(0);
+  });
 });
 
 describe("baking masks into image pixels", () => {

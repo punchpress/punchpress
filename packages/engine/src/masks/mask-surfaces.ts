@@ -41,6 +41,13 @@ export const getReachableMasks = (records: Iterable<any>): ReachableMasks => {
   return { bounds, sources };
 };
 
+// The node with its layer mask's live pixels encoded into `src`, for saves
+// and for copies that leave the node's resident plane behind.
+export const withOutputMask = (editor, node) =>
+  node.mask
+    ? { ...node, mask: editor.maskSurfaces.getOutputMask(node.id, node.mask) }
+    : node;
+
 // `rect` bounds the changed pixels in plane coordinates (0, 0 at the plane's
 // top left); absent when the whole plane may have changed.
 export type MaskPixelsListener = (nodeId: string, rect?: RasterRect) => void;
@@ -110,6 +117,27 @@ export class MaskSurfaces {
     }
 
     this.planes.set(nodeId, entries);
+  }
+
+  // Gives a duplicate its own copy of the source's edited pixels; unedited
+  // ones it decodes from the shared `src` when first read.
+  copy(
+    sourceId: string,
+    sourceMask: MaskFields,
+    targetId: string,
+    targetMask: MaskFields
+  ) {
+    const plane = this.find(sourceId, sourceMask)?.plane;
+    const edits = plane ? this.getEditCount(plane) : 0;
+
+    if (!(plane && edits > 0)) {
+      return;
+    }
+
+    const copy = { bounds: { ...plane.bounds }, data: plane.data.slice() };
+
+    this.edits.set(copy.data, edits);
+    this.install(targetId, targetMask, copy);
   }
 
   // Drops planes for mask states nothing can return to.

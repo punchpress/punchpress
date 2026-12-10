@@ -5,6 +5,7 @@ import {
   serializePunchFile,
 } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { withOutputMask } from "../masks/mask-surfaces";
 import { recordPerfSpan } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
@@ -149,12 +150,6 @@ export const serializeDocument = (editor) => {
     )
   );
 };
-
-// Painted mask pixels live in resident planes until a save encodes them.
-const withOutputMask = (editor, node) =>
-  node.mask
-    ? { ...node, mask: editor.maskSurfaces.getOutputMask(node.id, node.mask) }
-    : node;
 
 export const serializeDocumentAsync = async (editor) =>
   (await getDocumentAsync(editor)).contents;
