@@ -1,3 +1,5 @@
+import { getOptionSpec } from "@punchpress/engine";
+import { describeOptionSpec, OPTION_FIELDS, OPTION_ID_BY_FIELD } from "../edit/option-fields";
 // Cape `read_guide`: detail an agent pulls only when it needs it. The core
 // rules live in AGENT_INSTRUCTIONS, sent once at connect.
 
@@ -5,6 +7,7 @@ export const AGENT_INSTRUCTIONS = `Punch Press is a design canvas for print. A d
 Start with read_document. Write with edit: one call per batch of related changes, ops applied atomically and in order. Node ids are stable; keep them across calls.
 Coordinates are frame-local px. A node's x/y is its own origin (images and frames: top-left; text and shapes: center); read_nodes also gives each node's drawn bounds.
 Look with get_screenshot after a batch and once before finishing. Call finish_working when done. The person may be editing at the same time; your writes never enter their undo history.
+The person leaves feedback as numbered comment threads: read_comments, then answer_comment with status "fixing" while you work and "fixed" when done (the person resolves). write_comment starts a thread for them.
 read_guide topic "ops" lists every op and field.`;
 
 export const AGENT_GUIDES = {
@@ -29,3 +32,15 @@ Print files are 4500x5400 px frames (15x18 in at 300 dpi). Keep artwork inside t
 Images are the default content. Generated art goes in with place_image at full frame size: {"op":"place_image","source":{"url":"..."},"x":0,"y":0,"width":4500}.
 export_frame writes the print file at scale 1 (full size); get_screenshot is a downscaled look.`,
 } as const;
+
+// Generated from the host option specs, so the ranges an agent reads are the
+// ones a host panel enforces.
+export const getOptionsGuide = () =>
+  [
+    "# option fields",
+    "create and update parse these fields like the host's option panel: numbers clamp to the range, colors normalize to #rrggbb.",
+    ...OPTION_FIELDS.map((field) => {
+      const spec = getOptionSpec(OPTION_ID_BY_FIELD[field]);
+      return spec ? `${field}: ${describeOptionSpec(spec)}` : null;
+    }).filter(Boolean),
+  ].join("\n");

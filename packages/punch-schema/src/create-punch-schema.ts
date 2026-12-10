@@ -80,8 +80,8 @@ const migrations = [
   recordSequence("page"),
   recordSequence("node", [
     // Optional `mask`, `vectorMask`, `clipped`, and `selectionChannels`: no
-    // data changes, but the
-    // version bump makes older apps refuse files that may use them.
+    // data changes, but the version bump makes older apps refuse files that
+    // may use them.
     { id: "com.punchpress.node/1", up: () => undefined },
   ]),
   recordSequence("asset"),

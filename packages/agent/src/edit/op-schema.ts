@@ -31,7 +31,7 @@ const placement = {
   rotation: z.number().optional().describe("Degrees."),
   scaleX: z.number().optional(),
   scaleY: z.number().optional(),
-  opacity: z.number().min(0).max(1).optional(),
+  opacity: z.number().optional().describe("0..1, clamped like the host's Opacity option."),
   visible: z.boolean().optional(),
 };
 
@@ -79,7 +79,7 @@ const createNode = z.discriminatedUnion("type", [
     shape: z.enum(["polygon", "ellipse", "star"]),
     width: z.number().positive(),
     height: z.number().positive(),
-    cornerRadius: z.number().min(0).optional(),
+    cornerRadius: z.number().optional(),
     fill: color.optional(),
     appearance: z.any().optional(),
   }),

@@ -1,5 +1,10 @@
 import { toBase64 } from "../base64";
-import type { Editor } from "@punchpress/engine";
+import {
+  answerComment,
+  type Editor,
+  readComments,
+  writeComment,
+} from "@punchpress/engine";
 import { z } from "zod";
 import type { AgentIdentity } from "../agent-context";
 import type { AgentHost } from "../agent-host";
@@ -7,7 +12,7 @@ import { applyAgentEdit } from "../edit/apply-agent-edit";
 import { fetchImageWithGlobalFetch } from "../edit/load-image";
 import { finishAgentPresence, touchAgentPresence } from "../presence/agent-presence";
 import { readDocument, readNodes, readSelection } from "../read/read-document";
-import { AGENT_GUIDES } from "./agent-guides";
+import { AGENT_GUIDES, getOptionsGuide } from "./agent-guides";
 import { AgentToolError } from "./tool-error";
 import { listAgentFonts, resolveFrameId } from "./tool-targets";
 
@@ -110,6 +115,35 @@ export const agentTools = {
       return json({ ok: true });
     },
   },
+  read_comments: {
+    description: "The person's comment threads: number, status (open, fixing, fixed, resolved), anchor in frame-local coordinates, the anchored layer, and every comment oldest first. Defaults to open and fixing threads.",
+    input: z.object({ status: z.enum(["open", "fixing", "fixed", "resolved", "all"]).optional() }),
+    run: ({ editor }: ToolCall, args: { status?: "open" | "fixing" | "fixed" | "resolved" | "all" }) =>
+      json(readComments(editor, args)),
+  },
+  answer_comment: {
+    description: "Reply to a thread and/or set its work status: `fixing` while you work on it, `fixed` when done (the person reviews and resolves), `open` to hand it back. Agents cannot resolve.",
+    input: z.object({
+      number: z.number().int().positive().describe("Thread number from read_comments."),
+      reply: z.string().min(1).optional(),
+      status: z.enum(["open", "fixing", "fixed"]).optional(),
+    }),
+    run: ({ agent, editor }: ToolCall, args: { number: number; reply?: string; status?: "open" | "fixing" | "fixed" }) =>
+      commentResult(answerComment(editor, { ...args, agentName: agent.name })),
+  },
+  write_comment: {
+    description: "Start a new comment thread for the person: on a layer (`nodeId`), at a frame-local point (`x`, `y`), or over a frame-local region (`x`, `y`, `w`, `h`). `frameId` defaults to the frame under the point.",
+    input: z.object({
+      target: z.union([
+        z.object({ nodeId: z.string().min(1) }),
+        z.object({ frameId: z.string().optional(), x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive() }),
+        z.object({ frameId: z.string().optional(), x: z.number(), y: z.number() }),
+      ]),
+      text: z.string().min(1),
+    }),
+    run: ({ agent, editor }: ToolCall, args: { target: Parameters<typeof writeComment>[1]["target"]; text: string }) =>
+      commentResult(writeComment(editor, { agentName: agent.name, target: args.target, text: args.text })),
+  },
   list_fonts: {
     description: "Font families and styles the host can supply. Text ops must name one of these.",
     input: z.object({ query: z.string().optional() }),
@@ -121,9 +155,10 @@ export const agentTools = {
       ),
   },
   read_guide: {
-    description: "Detailed guides, on demand: `ops` (every op and field, with examples), `print` (print frames).",
-    input: z.object({ topic: z.enum(["ops", "print"]).optional() }),
-    run: (_call: ToolCall, args: { topic?: "ops" | "print" }) => text(AGENT_GUIDES[args.topic ?? "ops"]),
+    description: "Detailed guides, on demand: `ops` (every op and field, with examples), `options` (ranges and formats of fields the host also shows as options), `print` (print frames).",
+    input: z.object({ topic: z.enum(["ops", "options", "print"]).optional() }),
+    run: (_call: ToolCall, args: { topic?: "ops" | "options" | "print" }) =>
+      text(args.topic === "options" ? getOptionsGuide() : AGENT_GUIDES[args.topic ?? "ops"]),
   },
 } as const;
 
@@ -132,6 +167,11 @@ export type AgentToolName = keyof typeof agentTools;
 const text = (value: string): ToolContent[] => [{ text: value, type: "text" }];
 const json = (value: unknown) => text(JSON.stringify(value));
 const round = (value: number) => Math.round(value * 1000) / 1000;
+
+// Comment refusals (tldraw `CommentWriteRefusal`) come back as tool errors
+// that name the refusal.
+const commentResult = (result: { ok: true } | { ok: false; refusal: string }) =>
+  "refusal" in result ? error(`Refused: ${result.refusal}.`) : json(result);
 
 const error = (message: string): never => {
   throw new AgentToolError(message);

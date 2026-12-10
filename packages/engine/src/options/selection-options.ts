@@ -30,6 +30,16 @@ export const FILL_COLOR_SPEC: OptionSpec = {
   label: "Fill",
 };
 
+// The spec for one selection option id, whatever is selected: hosts render
+// it and agents validate the same field against it.
+export const getOptionSpec = (optionId: string): OptionSpec | null => {
+  if (optionId === FILL_COLOR_SPEC.id) {
+    return FILL_COLOR_SPEC;
+  }
+
+  return getPropertyDescriptor(optionId)?.spec ?? null;
+};
+
 const EMPTY_GROUPS: OptionGroup[] = [];
 
 const groupsCache = new WeakMap<

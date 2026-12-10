@@ -123,6 +123,11 @@ export type {
   SharedValue,
 } from "./options/option-types";
 export {
+  isInvalidOptionValue,
+  parseOptionValue,
+} from "./options/parse-option-value";
+export { getOptionSpec } from "./options/selection-options";
+export {
   TOOL_DEFINITIONS,
   type ToolId,
 } from "./tools/tool-definitions";

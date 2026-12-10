@@ -17,6 +17,7 @@ import {
 import type { LoadedImage } from "./load-image";
 import type { AgentOp, CreateNodeInput } from "./op-schema";
 import { type AgentFont, resolveFont } from "./resolve-font";
+import { parseOptionFields } from "./option-fields";
 import { AgentOpError, type WorkingCopy } from "./working-copy";
 
 export interface OpContext {
@@ -123,7 +124,7 @@ export const opHandlers: {
   update: (op, ctx) => {
     const { copy } = ctx;
     const node = copy.node(op.id) as any;
-    const { op: _op, id: _id, font, fill, ...fields } = op as Record<string, any>;
+    const { op: _op, id: _id, font, fill, ...fields } = parseOptionFields(op as Record<string, any>);
     const origin = copy.frameOrigin(node.parentId);
     const next = node.transform ? { ...node, transform: { ...node.transform } } : { ...node };
 
@@ -155,8 +156,9 @@ export const opHandlers: {
   },
 };
 
-const create = (input: CreateNodeInput, ctx: OpContext) => {
+const create = (rawInput: CreateNodeInput, ctx: OpContext) => {
   const { copy } = ctx;
+  const input = parseOptionFields(rawInput);
 
   if (input.type === "frame") {
     const base = createDefaultArtboardNode(input.name ?? `Frame ${copy.children(ROOT_PARENT_ID).length + 1}`);
