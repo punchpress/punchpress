@@ -1,6 +1,10 @@
 import type { ImportScope, ImportSession } from "./import-session";
-import { resolveStyle, type SvgStyle } from "./resolve-styles";
-import { parseNumberList } from "./svg-values";
+import {
+  readDeclarations,
+  resolveStyle,
+  type SvgStyle,
+} from "./resolve-styles";
+import { parseLengthList } from "./svg-values";
 
 export interface TextLine {
   style: SvgStyle;
@@ -24,12 +28,19 @@ const RUN_STYLE_KEYS = [
   "fontWeight",
   "stroke",
 ] as const;
+const BASELINE_PROPERTIES = ["alignment-baseline", "dominant-baseline"];
+const ALPHABETIC_BASELINES = new Set([
+  "alphabetic",
+  "auto",
+  "baseline",
+  "inherit",
+]);
 const COLLAPSIBLE_SPACE = /\s+/g;
 const PRESERVED_SPACE = /[\n\r\t]/g;
 
 // Splits one `<text>` into single-line runs. A `tspan` that sets `x`, `y`, or
 // `dy` after text has been laid starts a new line; per-glyph position lists
-// keep only their first value.
+// keep only their first value. Hidden (`display: none`) runs lay nothing.
 export const collectTextLines = (
   session: ImportSession,
   element: Element,
@@ -37,23 +48,38 @@ export const collectTextLines = (
 ): TextLine[] => {
   const position = { x: 0, y: 0 };
   const lines: DraftLine[] = [];
-  const moveTo = (positioned: Element) => {
-    const x = parseNumberList(positioned.getAttribute("x"));
-    const y = parseNumberList(positioned.getAttribute("y"));
-    const dy = parseNumberList(positioned.getAttribute("dy"));
-
-    if (x.length > 1 || y.length > 1 || positioned.hasAttribute("rotate")) {
-      session.report.count({
-        kind: "approximated",
-        path: scope.path,
-        what: "text-position",
+  const approximate = (what: "text-baseline" | "text-position") =>
+    session.report.count({ kind: "approximated", path: scope.path, what });
+  const moveTo = (positioned: Element, style: SvgStyle) => {
+    const read = (name: string, percentOf: number) =>
+      parseLengthList(positioned.getAttribute(name), {
+        fontSize: style.fontSize,
+        percentOf,
       });
+    const x = read("x", scope.viewport.width);
+    const y = read("y", scope.viewport.height);
+    const dx = read("dx", scope.viewport.width);
+    const dy = read("dy", scope.viewport.height);
+
+    if (
+      [x, y, dx, dy].some((list) => list.length > 1) ||
+      positioned.hasAttribute("rotate")
+    ) {
+      approximate("text-position");
     }
 
-    position.x = x[0] ?? position.x;
+    if (hasShiftedBaseline(positioned)) {
+      approximate("text-baseline");
+    }
+
+    position.x = (x[0] ?? position.x) + (dx[0] ?? 0);
     position.y = (y[0] ?? position.y) + (dy[0] ?? 0);
 
-    return x.length > 0 || y.length > 0 || (dy[0] ?? 0) !== 0;
+    return {
+      breaks: x.length > 0 || y.length > 0 || (dy[0] ?? 0) !== 0,
+      setsX: x.length > 0,
+      shifts: (dx[0] ?? 0) !== 0,
+    };
   };
   const visit = (parent: Element, style: SvgStyle) => {
     for (let node = parent.firstChild; node; node = node.nextSibling) {
@@ -77,6 +103,12 @@ export const collectTextLines = (
         continue;
       }
 
+      const childStyle = resolveStyle(child, style);
+
+      if (childStyle.display === "none") {
+        continue;
+      }
+
       if (child.localName === "textPath") {
         session.report.count({
           element: "textPath",
@@ -86,25 +118,40 @@ export const collectTextLines = (
       }
 
       const current = lines.at(-1) as DraftLine;
+      const move = moveTo(child, childStyle);
 
-      if (moveTo(child)) {
-        if (current.runs.some((run) => run.text.trim())) {
-          lines.push({ runs: [], x: position.x, y: position.y });
-        } else {
-          current.x = position.x;
-          current.y = position.y;
+      if (!current.runs.some((run) => run.text.trim())) {
+        current.x = position.x;
+        current.y = position.y;
+      } else if (move.breaks) {
+        lines.push({ runs: [], x: position.x, y: position.y });
+
+        // SVG continues after the previous run when `x` is not reset.
+        if (!move.setsX) {
+          approximate("text-position");
         }
+      } else if (move.shifts) {
+        approximate("text-position");
       }
 
-      visit(child, resolveStyle(child, style));
+      visit(child, childStyle);
     }
   };
 
-  moveTo(element);
+  moveTo(element, scope.style);
   lines.push({ runs: [], x: position.x, y: position.y });
   visit(element, scope.style);
 
   return lines.flatMap((line) => finishLine(session, line, scope));
+};
+
+const hasShiftedBaseline = (element: Element) => {
+  const declarations = readDeclarations(element, BASELINE_PROPERTIES);
+
+  return BASELINE_PROPERTIES.some((name) => {
+    const value = declarations.get(name)?.toLowerCase();
+    return value !== undefined && !ALPHABETIC_BASELINES.has(value);
+  });
 };
 
 const finishLine = (

@@ -68,7 +68,8 @@ const RESET_PROPERTIES = {
 type Declarations = Map<string, string>;
 type Resolver = (value: string, style: SvgStyle) => Partial<SvgStyle>;
 
-const parseUnit = (value: string) => {
+// `0.5` or `50%`, clamped to 0..1.
+export const parseUnit = (value: string) => {
   const amount = value.endsWith("%")
     ? Number.parseFloat(value) / 100
     : Number.parseFloat(value);
@@ -148,10 +149,12 @@ const PROPERTIES: [string, Resolver][] = [
   ["xml:space", keyword("xmlSpace")],
 ];
 
+const PROPERTY_NAMES = PROPERTIES.map(([name]) => name);
+
 // Presentation attributes, then the inline `style` attribute on top.
 // Stylesheets (`<style>`) are not applied; the importer reports them.
 export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
-  const declarations = readDeclarations(element);
+  const declarations = readDeclarations(element, PROPERTY_NAMES);
   let style: SvgStyle = { ...parent, ...RESET_PROPERTIES };
 
   for (const [name, resolve] of PROPERTIES) {
@@ -165,10 +168,15 @@ export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
   return style;
 };
 
-const readDeclarations = (element: Element): Declarations => {
+// Presentation attributes named in `names`, then every inline `style`
+// declaration on top.
+export const readDeclarations = (
+  element: Element,
+  names: readonly string[]
+): Declarations => {
   const declarations: Declarations = new Map();
 
-  for (const [name] of PROPERTIES) {
+  for (const name of names) {
     const value = element.getAttribute(name);
 
     if (value) {

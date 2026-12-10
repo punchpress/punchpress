@@ -57,6 +57,7 @@ type SvgApproximation =
   | "gradient-spread"
   | "mixed-run-style"
   | "skew"
+  | "text-baseline"
   | "text-position";
 
 export interface SvgImportResult {

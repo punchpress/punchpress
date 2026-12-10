@@ -49,6 +49,19 @@ export const parseNumberList = (value: string | null | undefined) => {
     .filter(Number.isFinite);
 };
 
+// A list of SVG lengths (`x="10 2em 5%"`); entries that do not parse are
+// dropped.
+export const parseLengthList = (
+  value: string | null | undefined,
+  options: { fontSize?: number; percentOf?: number }
+) => {
+  return (value ?? "")
+    .trim()
+    .split(LIST_SEPARATOR)
+    .map((entry) => parseLength(entry, options))
+    .filter((entry): entry is number => entry !== null);
+};
+
 export const roundValue = (value: number) =>
   Math.round(value * 1000) / 1000 + 0;
 
