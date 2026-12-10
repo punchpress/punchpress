@@ -36,7 +36,9 @@ export const useSelectionScreenBounds = (): ScreenBounds | null => {
 
 const readSelectionScreenBounds = (editor): ScreenBounds | null => {
   const bounds =
-    editor.selectedNodeIds.length > 0 ? editor.getSelectionBounds() : null;
+    editor.selectedNodeIds.length > 0
+      ? editor.getSelectionPreviewBounds()
+      : null;
   const host = editor.hostRef;
   const container = editor.getContainer();
   const viewer = editor.viewerRef;

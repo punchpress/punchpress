@@ -88,7 +88,7 @@ All hooks read the editor from context: inside the container, or under
 | `useLayers()` | Layer rows (`editor.getLayerRow`) front to back, each with `children`. |
 | `useToolOptions()` | The active tool's option group with controls, or `null`. |
 | `useSelectionOptions()` | The selection's option groups with controls. |
-| `useSelectionScreenBounds()` | `{ left, top, width, height }` in container pixels, live during pan, zoom, and drag; `null` without a selection. |
+| `useSelectionScreenBounds()` | `{ left, top, width, height }` in container pixels, live during pan, zoom, move, rotate, and multi-selection resize (a single node's box resize lands on release); `null` without a selection. |
 | `useChromeProps()` | `{ "data-pp-chrome": editor.id }` to spread on host chrome, including popover and menu content the host portals to `document.body`. |
 
 `kbd` strings are display data: `+`-joined, lowercase, `mod` is Cmd on macOS

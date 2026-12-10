@@ -323,7 +323,10 @@ import {
   getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
   getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
 } from "./selection/marquee-select";
-import { getSelectionBounds as getEditorSelectionBounds } from "./selection/selection-bounds";
+import {
+  getSelectionBounds as getEditorSelectionBounds,
+  getSelectionPreviewBounds as getEditorSelectionPreviewBounds,
+} from "./selection/selection-bounds";
 import { createEditorStore } from "./state/store/create-editor-store";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
@@ -1673,6 +1676,11 @@ export class Editor {
 
   getSelectionBounds(nodeIds = this.selectedNodeIds) {
     return getEditorSelectionBounds(this, nodeIds);
+  }
+
+  /** Selection bounds as drawn mid-gesture: move and resize previews. */
+  getSelectionPreviewBounds(nodeIds = this.selectedNodeIds) {
+    return getEditorSelectionPreviewBounds(this, nodeIds);
   }
 
   getSelectionProperties(nodeIds = this.selectedNodeIds) {
