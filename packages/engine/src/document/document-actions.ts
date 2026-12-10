@@ -98,7 +98,11 @@ export const exportDocument = async (editor) => {
   );
 };
 
-export const exportSelectedArtboardSvg = async (editor, artboardId = editor.selectedNodeId) => {
+export const exportSelectedArtboardSvg = async (
+  editor,
+  artboardId = editor.selectedNodeId,
+  options: { metadata?: boolean } = {}
+) => {
   const node = editor.getNode(artboardId);
 
   if (node?.type !== "artboard") {
@@ -111,8 +115,11 @@ export const exportSelectedArtboardSvg = async (editor, artboardId = editor.sele
     throw new MissingDocumentFontsError(missingFonts);
   }
 
-  return exportArtboardSvg(await getDocumentAsync(editor), node.id, (font) =>
-    editor.fonts.loadFontForExport(font)
+  return exportArtboardSvg(
+    await getDocumentAsync(editor),
+    node.id,
+    (font) => editor.fonts.loadFontForExport(font),
+    options
   );
 };
 

@@ -1,0 +1,26 @@
+{
+  "name": "@punchpress/render",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "punchpress": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./png-metadata": "./src/png-metadata.ts",
+    "./rasterize-svg": "./src/rasterize-svg.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@punchpress/engine": "workspace:*",
+    "@punchpress/punch-schema": "workspace:*",
+    "opentype.js": "1.3.4",
+    "playwright-core": "1.58.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.15"
+  }
+}

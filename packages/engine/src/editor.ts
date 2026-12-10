@@ -1945,8 +1945,11 @@ export class Editor {
     return await exportEditorDocument(this);
   }
 
-  async exportSelectedArtboardSvg(nodeId = this.selectedNodeId) {
-    return await exportEditorSelectedArtboardSvg(this, nodeId);
+  async exportSelectedArtboardSvg(
+    nodeId = this.selectedNodeId,
+    options: { metadata?: boolean } = {}
+  ) {
+    return await exportEditorSelectedArtboardSvg(this, nodeId, options);
   }
 
   finalizeEditing() {

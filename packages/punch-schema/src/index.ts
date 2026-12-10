@@ -94,7 +94,11 @@ export type {
   PunchFontFace,
   PunchFontFaceSource,
 } from "./font-faces";
-export { findFontFace, getFontFaceKey } from "./font-faces";
+export {
+  findFontFace,
+  getFontFaceKey,
+  getFontFaceKeyId,
+} from "./font-faces";
 export type { PunchFile, PunchSnapshot } from "./file-format";
 export {
   createPunchFileFromNodes,

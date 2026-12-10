@@ -358,3 +358,10 @@ export {
 export type { PixelGridTarget } from "./viewport/pixel-grid-target";
 export { getPixelGridTarget } from "./viewport/pixel-grid-target";
 export type { PunchAssetStore } from "./managers/asset-manager";
+export {
+  type ExportDocument,
+  type ExportRegion,
+  exportArtboardSvg,
+  exportRegionSvg,
+  getNodeExportBounds,
+} from "./document/export";
