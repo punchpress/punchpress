@@ -1,5 +1,5 @@
 import type { Editor } from "@punchpress/engine";
-import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-runtime";
+import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import {
   createCanvas,
   fitThumbnail,
