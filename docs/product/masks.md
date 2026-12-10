@@ -41,7 +41,9 @@ vector. Each mask and clipping command is one undo step.
   its linked masks once. A linked mask also follows Crop, Resize, and
   stroke-driven frame growth, so painted mask pixels stay over the same image
   pixels.
-- Duplicate, copy, and paste keep mask strokes that were not saved yet.
+- Duplicate, copy, and paste keep mask strokes that were not saved yet. A
+  copy placed at an offset keeps every mask over its content, unlinked masks
+  included.
 
 ## Vector Masks
 
@@ -54,6 +56,9 @@ vector. Each mask and clipping command is one undo step.
   parent. An artboard is never a base: a layer with only an artboard or
   nothing below it cannot clip, and stops clipping when it ends up there.
   Deleting or moving a base clips its layers to the next base below.
+- Duplicate keeps a clipped layer in its clip group. Paste lands on top of
+  the layer stack, so a pasted clipped layer becomes a normal layer unless it
+  was copied together with the layers below it.
 - The clipping command releases the selection when every selected layer is
   clipped and clips it otherwise. Releasing a layer also releases the clipped
   layers above it.
@@ -82,6 +87,9 @@ vector. Each mask and clipping command is one undo step.
   Density (0 to 100%) and Feather (0 to 250 px) and offers Invert, Apply
   (image layer masks), Disable or Enable, and Delete.
 - `Cmd/Ctrl+Alt+G` toggles clipping for the selection.
+- Clicking a layer's content thumbnail targets its content. A compound
+  vector's row shows its compound menu there instead, so clicking its name
+  targets content and leaves mask view. Other layer names keep the target.
 - Loading a mask as a selection waits on selections; there is no Cmd-click
   on mask thumbnails yet.
 

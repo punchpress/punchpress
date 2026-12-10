@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getCompoundVectorOperationTarget } from "@/lib/vector-compound-operation";
+import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerCompoundOperationMenu } from "./layer-compound-operation-menu";
 import { LayerNodeIcon } from "./layer-node-icon";
@@ -34,6 +35,7 @@ export const LayerRowPrimary = ({
   onSelect,
   rename,
 }: LayerRowPrimaryProps) => {
+  const editor = useEditor();
   const nodeId = layer.node.id;
   const hasCompoundMenu = useEditorValue((editor) => {
     return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
@@ -53,7 +55,17 @@ export const LayerRowPrimary = ({
     "aria-label": layer.label,
     "aria-pressed": layer.isSelected,
     "data-layer-node-id": layer.node.id,
-    onClick: onSelect,
+    // A compound vector's menu stands in for its content thumbnail, so its
+    // name is the way back from a mask to the content, out of mask view.
+    onClick: hasCompoundMenu
+      ? (event: { shiftKey: boolean }) => {
+          onSelect(event);
+
+          if (!event.shiftKey) {
+            editor.editMask("content", nodeId);
+          }
+        }
+      : onSelect,
     onDoubleClick,
     type: "button" as const,
   };

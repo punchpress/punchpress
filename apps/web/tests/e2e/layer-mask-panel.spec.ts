@@ -122,3 +122,77 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
     .click();
   await expect(maskThumbnail).toHaveAttribute("aria-pressed", "true");
 });
+
+const triangle = (id: string, x: number) => ({
+  closed: true,
+  fill: "#c05a53",
+  fillRule: "nonzero",
+  id,
+  parentId: "compound",
+  segments: [
+    [0, 0],
+    [80, 0],
+    [40, 80],
+  ].map(([px, py]) => ({
+    handleIn: { x: 0, y: 0 },
+    handleOut: { x: 0, y: 0 },
+    point: { x: px, y: py },
+    pointType: "corner",
+  })),
+  stroke: null,
+  strokeLineCap: "round",
+  strokeLineJoin: "round",
+  strokeMiterLimit: 4,
+  strokeWidth: 0,
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x, y: 220 },
+  type: "path",
+  visible: true,
+});
+
+test("a compound vector's name returns it from its mask to its content", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadDocument(
+    page,
+    JSON.stringify({
+      nodes: [
+        {
+          id: "compound",
+          name: "Compound",
+          pathComposition: "compound-fill",
+          parentId: "root",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+          type: "vector",
+          visible: true,
+        },
+        triangle("left", 200),
+        triangle("right", 240),
+      ],
+      version: "1.8",
+    })
+  );
+  await page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    editor?.select("compound");
+    editor?.addMask("reveal");
+    editor?.viewMask("compound");
+  });
+
+  const maskThumbnail = row(page, "compound").locator(
+    '[data-layer-thumbnail="mask"]'
+  );
+
+  await expect(maskThumbnail).toHaveAttribute("aria-pressed", "true");
+  await expect(maskThumbnail).toHaveAttribute("data-mask-viewed", "");
+
+  await row(page, "compound")
+    .getByRole("button", { exact: true, name: "Compound" })
+    .click();
+
+  await expect(maskThumbnail).toHaveAttribute("aria-pressed", "false");
+  await expect(maskThumbnail).not.toHaveAttribute("data-mask-viewed");
+  expect(
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.getMaskTarget())
+  ).toEqual({ nodeId: "compound", part: "content" });
+});
