@@ -1,4 +1,8 @@
-import { MODIFY_LIMITS, type ModifyCommand } from "@punchpress/engine";
+import {
+  MODIFY_LIMITS,
+  type ModifyCommand,
+  shouldIgnoreGlobalShortcutTarget,
+} from "@punchpress/engine";
 import { useEffect, useRef } from "react";
 import { useEditor } from "@/editor-react/use-editor";
 import { NumericDialog, type NumericDialogSpec } from "../numeric-dialog";
@@ -49,6 +53,8 @@ export const ModifySelectionDialog = () => {
         event.key === "F6" &&
         event.shiftKey &&
         !(event.metaKey || event.ctrlKey || event.altKey) &&
+        !shouldIgnoreGlobalShortcutTarget(event.target) &&
+        !editor.rasterCropSession &&
         editor.pixelSelection.isActive
       ) {
         event.preventDefault();
