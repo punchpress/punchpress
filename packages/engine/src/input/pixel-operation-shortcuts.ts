@@ -9,8 +9,11 @@ const ERASE_KEYS = new Set(["backspace", "delete"]);
  * Raster, so the key never deletes the layer under a selection.
  */
 export const handlePixelOperationShortcutKeyDown = (editor, event, key) => {
+  // Without a fillable selection ⇧F5 stays the browser's hard reload.
   if (event.code === "F5" && event.shiftKey) {
-    return openFillDialog(editor, event);
+    return editor.pixelSelection.canRun("fill")
+      ? openFillDialog(editor, event)
+      : false;
   }
 
   if (!(ERASE_KEYS.has(key) && editor.pixelSelection.isActive)) {

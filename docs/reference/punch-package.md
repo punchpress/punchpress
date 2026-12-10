@@ -17,6 +17,8 @@ design.punch
     raster/
       asset_1.jpg
       asset_2.png
+    channels/
+      <nodeId>/<channelId>.png
 ```
 
 `mimetype` contains `application/vnd.punchpress.document`.
@@ -58,6 +60,14 @@ rewrites the single payload and these dimensions before the next package save.
 
 Each image node references one asset id. Runtime `src` is hydrated from the
 asset file on open and stripped from `document.json` on package write.
+
+## Saved Selections
+
+Artboard and image nodes may carry `selectionChannels` (Select > Save
+Selection). Each channel is a plane-sized grayscale PNG, white = selected.
+Package write moves each PNG to `assets/channels/<nodeId>/<channelId>.png` and
+stores that path in the channel's `src`; open turns it back into a data URL.
+A missing channel file is a load error.
 
 ## Intentional Prototype Break
 

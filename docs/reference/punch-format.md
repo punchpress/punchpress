@@ -15,7 +15,7 @@ read_when:
 | --- | --- |
 | Extension | `.punch` |
 | MIME type | `application/vnd.punchpress.document` |
-| Current version | `1.12` |
+| Current version | `1.13` |
 | Root parent id | `root` |
 | Default basename | `untitled-design` |
 
@@ -23,7 +23,7 @@ read_when:
 
 ```ts
 type DesignDocument = {
-  version: "1.12";
+  version: "1.13";
   assets: Record<string, DocumentAsset>;
   nodes: Node[];
 };
@@ -39,12 +39,12 @@ not store image bytes inline.
 
 | Type | Saved responsibility |
 | --- | --- |
-| `artboard` | Rectangular production surface: name, size, background, lock, transform. |
+| `artboard` | Rectangular production surface: name, size, background, lock, transform, optional saved selections (`selectionChannels`). |
 | `empty` | Named layer placeholder with no rendered content yet. |
 | `group` | Named container with transform. |
 | `text` | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
 | `shape` | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform. |
-| `image` | Raster artwork that references a document raster asset. |
+| `image` | Raster artwork that references a document raster asset, plus optional saved selections (`selectionChannels`). |
 | `vector` | Vector object with optional child paths and path composition. |
 | `path` | Editable contours, fill rule, appearance, transform. |
 
