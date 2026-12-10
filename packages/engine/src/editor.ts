@@ -421,6 +421,31 @@ import {
   subscribeContinuousZoom as subscribeEditorContinuousZoom,
 } from "./viewport/continuous-zoom";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
+import { toggleClipping as toggleEditorClipping } from "./masks/clipping";
+import {
+  addMask as addEditorMask,
+  deleteMask as deleteEditorMask,
+  invertMask as invertEditorMask,
+  type MaskSource,
+  setMask as setEditorMask,
+} from "./masks/layer-mask-commands";
+import { applyMask as applyEditorMask } from "./masks/mask-bake";
+import type { MaskSettingsPatch } from "./masks/mask-link";
+import { MaskSurfaces } from "./masks/mask-surfaces";
+import type { MaskPixelsListener } from "./masks/mask-surfaces";
+import {
+  editMask as editEditorMask,
+  getMaskTarget as getEditorMaskTarget,
+  getMaskView as getEditorMaskView,
+  type MaskPart,
+  viewMask as viewEditorMask,
+} from "./masks/mask-target";
+import {
+  addVectorMask as addEditorVectorMask,
+  deleteVectorMask as deleteEditorVectorMask,
+  setVectorMask as setEditorVectorMask,
+  type VectorMaskSource,
+} from "./masks/vector-mask-commands";
 
 // Intentional facade: keep the public editor API and durable subsystem wiring
 // here, and move behavior-heavy implementation into capability modules.
@@ -461,6 +486,7 @@ export interface Editor {
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
   rasterStrokeRuntime: RasterStrokeRuntime;
+  maskSurfaces: MaskSurfaces;
   rasterSurface: any;
   requestLocalFontCatalog: any;
   selectionBoundsCache: any;
@@ -561,6 +587,7 @@ export class Editor {
     this.rasterResizeOperations = new Map();
     this.rasterResizeStates = new Map();
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
+    this.maskSurfaces = new MaskSurfaces();
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -1620,6 +1647,71 @@ export class Editor {
 
   cancelRasterStroke() {
     this.rasterStrokeRuntime.cancelActiveStroke();
+  }
+
+  addMask(from: MaskSource, nodeId = this.activeLayerId) {
+    return addEditorMask(this, from, nodeId);
+  }
+
+  deleteMask(nodeId = this.activeLayerId) {
+    return deleteEditorMask(this, nodeId);
+  }
+
+  applyMask(nodeId = this.activeLayerId) {
+    return applyEditorMask(this, nodeId);
+  }
+
+  setMask(patch: MaskSettingsPatch, nodeId = this.activeLayerId) {
+    return setEditorMask(this, patch, nodeId);
+  }
+
+  invertMask(nodeId = this.activeLayerId) {
+    return invertEditorMask(this, nodeId);
+  }
+
+  addVectorMask(from: VectorMaskSource, nodeId?: string) {
+    return addEditorVectorMask(this, from, nodeId);
+  }
+
+  deleteVectorMask(nodeId = this.activeLayerId) {
+    return deleteEditorVectorMask(this, nodeId);
+  }
+
+  setVectorMask(
+    patch: MaskSettingsPatch & { invert?: boolean },
+    nodeId = this.activeLayerId
+  ) {
+    return setEditorVectorMask(this, patch, nodeId);
+  }
+
+  toggleClipping(nodeIds = this.selectedNodeIds) {
+    return toggleEditorClipping(this, nodeIds);
+  }
+
+  editMask(part: MaskPart, nodeId = this.activeLayerId) {
+    return editEditorMask(this, part, nodeId);
+  }
+
+  viewMask(nodeId: string | null) {
+    return viewEditorMask(this, nodeId);
+  }
+
+  getMaskTarget() {
+    return getEditorMaskTarget(this);
+  }
+
+  getMaskView() {
+    return getEditorMaskView(this);
+  }
+
+  // Live layer-mask pixels (one byte per mask unit over `bounds`, mask
+  // space), including an open stroke. Null until the mask has pixels.
+  getMaskPixels(nodeId: string) {
+    return this.maskSurfaces.get(nodeId, this.getNode(nodeId)?.mask);
+  }
+
+  subscribeMaskPixels(listener: MaskPixelsListener) {
+    return this.maskSurfaces.subscribe(listener);
   }
 
   getSelectionFrameKey(nodeIds = this.selectedNodeIds) {

@@ -1,0 +1,138 @@
+import type { RasterRect } from "../raster/contracts";
+import { getRasterSurfaceBounds } from "../tools/brush-target";
+import {
+  applyMatrixToPoint,
+  getNodeLocalMatrix,
+  IDENTITY_MATRIX,
+  invertMatrix,
+  multiplyMatrix,
+} from "../transform/node-transform-matrix";
+import type { Matrix } from "./mask-plan";
+import { getTransformedRect } from "./mask-plane";
+
+type MatrixArray = [number, number, number, number, number, number];
+
+// Unpainted text, shape, and vector masks get this much room around the ink.
+const MASK_ALLOCATION_MARGIN = 64;
+
+// A node's content space into document space: node-local units for leaves
+// (an image's sample plane, where its payload is placed), document space for
+// groups, which have no transform of their own.
+export const getContentMatrix = (editor, node): Matrix => {
+  if (node.type === "group") {
+    return IDENTITY_MATRIX;
+  }
+
+  return getNodeLocalMatrix(node, editor.getNodeGeometry(node.id)?.bbox);
+};
+
+// A mask's own space into document space: its layer's content space while
+// linked, the placement captured at unlink otherwise.
+export const getMaskMatrix = (
+  editor,
+  node,
+  mask: { linked: boolean; placement: readonly number[] | null }
+): Matrix =>
+  mask.linked || !mask.placement
+    ? getContentMatrix(editor, node)
+    : fromMatrixArray(mask.placement);
+
+// Document points into mask space, for painting.
+export const getDocumentToMask = (
+  editor,
+  node,
+  mask: { linked: boolean; placement: readonly number[] | null }
+) => {
+  const inverse = invertMatrix(getMaskMatrix(editor, node, mask));
+
+  return (point: { x: number; y: number }) =>
+    inverse ? applyMatrixToPoint(inverse, point) : point;
+};
+
+// Where the first stroke on an unpainted mask allocates its pixels, once: an
+// image's whole writable plane; other kinds their ink plus a margin.
+export const getMaskAllocationBounds = (
+  editor,
+  node,
+  mask
+): RasterRect | null => {
+  const content = getContentRegion(editor, node);
+
+  if (!content) {
+    return null;
+  }
+
+  const inverse = invertMatrix(getMaskMatrix(editor, node, mask));
+
+  if (!inverse) {
+    return null;
+  }
+
+  const rect = getTransformedRect(
+    multiplyMatrix(inverse, getContentMatrix(editor, node)),
+    content
+  );
+  const margin = node.type === "image" ? 0 : MASK_ALLOCATION_MARGIN;
+
+  return {
+    height: Math.max(1, rect.height + margin * 2),
+    width: Math.max(1, rect.width + margin * 2),
+    x: rect.x - margin,
+    y: rect.y - margin,
+  };
+};
+
+const getContentRegion = (editor, node): RasterRect | null => {
+  if (node.type === "image") {
+    return getRasterSurfaceBounds(editor, node);
+  }
+
+  if (node.type === "group") {
+    const bounds = editor.getNodeWorldBounds(node.id);
+
+    return bounds
+      ? {
+          height: bounds.height,
+          width: bounds.width,
+          x: bounds.minX,
+          y: bounds.minY,
+        }
+      : null;
+  }
+
+  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+
+  return bbox
+    ? {
+        height: bbox.maxY - bbox.minY,
+        width: bbox.maxX - bbox.minX,
+        x: bbox.minX,
+        y: bbox.minY,
+      }
+    : null;
+};
+
+export const toMatrixArray = (matrix: Matrix): MatrixArray => [
+  matrix.a,
+  matrix.b,
+  matrix.c,
+  matrix.d,
+  matrix.e,
+  matrix.f,
+];
+
+export const fromMatrixArray = ([
+  a,
+  b,
+  c,
+  d,
+  e,
+  f,
+]: readonly number[]): Matrix => ({
+  a,
+  b,
+  c,
+  d,
+  e,
+  f,
+});

@@ -1,0 +1,212 @@
+import { describe, expect, test } from "bun:test";
+import { Editor } from "@punchpress/engine";
+import { getSnapshotNodes, parsePunchFile } from "@punchpress/punch-schema";
+
+const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
+
+const image = (id: string, extra = {}) => ({
+  height: 10,
+  id,
+  name: id,
+  opacity: 1,
+  parentId: "root",
+  src: `data:image/png;base64,${id}`,
+  transform: IDENTITY,
+  type: "image",
+  visible: true,
+  width: 10,
+  ...extra,
+});
+
+const createEditor = (nodes: unknown[]) => {
+  const editor = new Editor();
+  editor.getState().loadNodes(nodes as never);
+  return editor;
+};
+
+const savedNode = (editor: Editor, nodeId: string) =>
+  getSnapshotNodes(parsePunchFile(editor.serializeDocument())).find(
+    (node) => node.id === nodeId
+  ) as any;
+
+const clippedIds = (editor: Editor) =>
+  editor.nodes.filter((node) => node.clipped).map((node) => node.id);
+
+describe("layer mask commands", () => {
+  test("Hide All saves an unpainted mask and targets it for painting", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+
+    expect(editor.addMask("hide")).toBe(true);
+
+    expect(savedNode(editor, "photo").mask).toEqual({
+      assetId: null,
+      bounds: { height: 0, width: 0, x: 0, y: 0 },
+      density: 1,
+      enabled: true,
+      feather: 0,
+      linked: true,
+      outside: 0,
+      placement: null,
+    });
+    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
+    expect(editor.addMask("reveal")).toBe(false);
+  });
+
+  test("delete is one undo step and redo removes the mask again", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask("reveal");
+
+    editor.deleteMask();
+    expect(editor.getNode("photo").mask).toBeNull();
+    expect(editor.getMaskTarget()).toEqual({
+      nodeId: "photo",
+      part: "content",
+    });
+
+    editor.undo();
+    expect(editor.getNode("photo").mask.outside).toBe(255);
+
+    editor.redo();
+    expect(editor.getNode("photo").mask).toBeNull();
+  });
+
+  test("invert turns Reveal All into Hide All", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask("reveal");
+
+    editor.invertMask();
+
+    expect(editor.getNode("photo").mask.outside).toBe(0);
+    editor.undo();
+    expect(editor.getNode("photo").mask.outside).toBe(255);
+  });
+
+  test("a selection's coverage becomes the mask's pixels in layer space", () => {
+    const editor = createEditor([
+      image("photo", { transform: { ...IDENTITY, x: 100, y: 50 } }),
+    ]);
+    editor.select("photo");
+
+    editor.addMask({
+      coverage: {
+        data: new Uint8ClampedArray([0, 255, 255, 0]),
+        height: 1,
+        matrix: { a: 1, b: 0, c: 0, d: 1, e: 102, f: 53 },
+        width: 4,
+      },
+    });
+
+    expect(editor.getMaskPixels("photo")).toEqual({
+      bounds: { height: 1, width: 2, x: 3, y: 3 },
+      data: new Uint8ClampedArray([255, 255]),
+    });
+    expect(savedNode(editor, "photo").mask.src).toStartWith(
+      "data:image/png;base64,"
+    );
+  });
+});
+
+describe("link", () => {
+  test("unlinking captures the layer's matrix; relinking folds it back", () => {
+    const editor = createEditor([
+      image("photo", {
+        transform: { rotation: 90, scaleX: 1, scaleY: 1, x: 20, y: 30 },
+      }),
+    ]);
+    editor.select("photo");
+    editor.addMask("hide");
+
+    editor.setMask({ linked: false });
+
+    const { linked, placement } = editor.getNode("photo").mask;
+
+    // 90° about the 10 × 10 box's center (5, 5), then (20, 30).
+    expect(linked).toBe(false);
+    expect(
+      placement.map((value: number) => Math.round(value * 1e6) / 1e6)
+    ).toEqual([0, 1, -1, 0, 30, 30]);
+
+    editor.setMask({ linked: true });
+
+    expect(editor.getNode("photo").mask).toMatchObject({
+      linked: true,
+      placement: null,
+    });
+  });
+
+  test("relinking after the layer moved resamples the pixels where they stayed", () => {
+    const editor = createEditor([image("photo")]);
+    editor.select("photo");
+    editor.addMask({
+      coverage: {
+        data: new Uint8ClampedArray([255]),
+        height: 1,
+        matrix: { a: 1, b: 0, c: 0, d: 1, e: 4, f: 4 },
+        width: 1,
+      },
+    });
+    editor.setMask({ linked: false });
+    editor.updateNode("photo", (node) => ({
+      ...node,
+      transform: { ...node.transform, x: 3 },
+    }));
+
+    editor.setMask({ linked: true });
+
+    expect(editor.getMaskPixels("photo")?.bounds).toEqual({
+      height: 1,
+      width: 1,
+      x: 1,
+      y: 4,
+    });
+    expect(savedNode(editor, "photo").mask.placement).toBeNull();
+  });
+});
+
+describe("clipping", () => {
+  test("clips to the layer below and releases when every target is clipped", () => {
+    const editor = createEditor([image("base"), image("texture")]);
+
+    expect(editor.toggleClipping(["texture"])).toBe(true);
+    expect(clippedIds(editor)).toEqual(["texture"]);
+
+    expect(editor.toggleClipping(["texture"])).toBe(true);
+    expect(clippedIds(editor)).toEqual([]);
+  });
+
+  test("the bottom layer of a parent cannot be clipped", () => {
+    const editor = createEditor([image("base"), image("texture")]);
+
+    expect(editor.toggleClipping(["base"])).toBe(false);
+    expect(clippedIds(editor)).toEqual([]);
+  });
+
+  test("releasing a middle layer releases the clipped layers above it", () => {
+    const editor = createEditor([
+      image("base"),
+      image("a", { clipped: true }),
+      image("b", { clipped: true }),
+      image("c", { clipped: true }),
+    ]);
+
+    editor.toggleClipping(["b"]);
+
+    expect(clippedIds(editor)).toEqual(["a"]);
+  });
+
+  test("deleting the base leaves no clipped layer at the bottom", () => {
+    const editor = createEditor([
+      image("base"),
+      image("texture", { clipped: true }),
+    ]);
+
+    editor.deleteNode("base");
+
+    expect(clippedIds(editor)).toEqual([]);
+    editor.undo();
+    expect(clippedIds(editor)).toEqual(["texture"]);
+  });
+});

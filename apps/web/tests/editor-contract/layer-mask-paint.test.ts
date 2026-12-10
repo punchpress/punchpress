@@ -1,0 +1,253 @@
+import { describe, expect, test } from "bun:test";
+import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+import { getSnapshotNodes, parsePunchFile } from "@punchpress/punch-schema";
+import {
+  decodePngDataUrl,
+  encodePngDataUrl,
+} from "../../../../packages/engine/src/masks/mask-png";
+
+const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
+
+// Opaque red, except a fully transparent pixel at (0, 0) that keeps its color.
+const createPhotoSrc = (size: number) => {
+  const data = new Uint8ClampedArray(size * size * 4);
+
+  for (let index = 0; index < data.length; index += 4) {
+    data.set([255, 0, 0, 255], index);
+  }
+  data[3] = 0;
+
+  return encodePngDataUrl({ data, height: size, width: size });
+};
+
+const createPhotoEditor = (size = 100) => {
+  const editor = new Editor();
+  editor.getState().loadNodes([
+    {
+      baseHeight: size,
+      baseWidth: size,
+      baseX: 0,
+      baseY: 0,
+      height: size,
+      id: "photo",
+      mimeType: "image/png",
+      name: "Photo",
+      opacity: 1,
+      parentId: "root",
+      src: createPhotoSrc(size),
+      transform: IDENTITY,
+      type: "image",
+      visible: true,
+      width: size,
+    },
+  ] as never);
+  editor.select("photo");
+  return editor;
+};
+
+const paint = async (
+  editor: Editor,
+  color: string,
+  points: { x: number; y: number }[],
+  opacity = 1
+) => {
+  editor.setActiveTool("brush");
+  editor.setBrushSettings({
+    color,
+    flow: 1,
+    hardness: 1,
+    opacity,
+    size: 10,
+    smoothing: 0,
+    spacing: 0.1,
+  });
+  const [first, ...rest] = points;
+  const session = editor.currentTool.onNodePointerDown({
+    node: editor.getNode("photo"),
+    point: first,
+  });
+
+  for (const point of rest) {
+    session.update({ point });
+  }
+  await session.complete({ point: points.at(-1) });
+};
+
+const savedMask = (editor: Editor) =>
+  (
+    getSnapshotNodes(parsePunchFile(editor.serializeDocument())).find(
+      (node) => node.id === "photo"
+    ) as any
+  ).mask;
+
+const maskValue = (editor: Editor, x: number, y: number) => {
+  const plane = editor.getMaskPixels("photo");
+  return plane?.data[
+    (y - plane.bounds.y) * plane.bounds.width + x - plane.bounds.x
+  ];
+};
+
+const savedAlpha = (src: string, x: number, y: number, width: number) =>
+  decodePngDataUrl(src)?.data[(y * width + x) * 4 + 3];
+
+describe("layer mask painting", () => {
+  test("white on Hide All reveals the dab and nothing else in the saved PNG", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+
+    const mask = savedMask(editor);
+    expect(mask.bounds).toEqual({ height: 100, width: 100, x: 0, y: 0 });
+    expect(savedAlpha(mask.src, 50, 50, 100)).toBe(255);
+    expect(savedAlpha(mask.src, 10, 10, 100)).toBe(0);
+  });
+
+  test("50% gray paints toward 128 and repeated strokes stay there", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+
+    await paint(editor, "#808080", [{ x: 50, y: 50 }]);
+    expect(maskValue(editor, 50, 50)).toBe(128);
+
+    await paint(editor, "#808080", [{ x: 50, y: 50 }]);
+    expect(maskValue(editor, 50, 50)).toBe(128);
+  });
+
+  test("Opacity caps one stroke however often its dabs overlap", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+
+    await paint(
+      editor,
+      "#FFFFFF",
+      [
+        { x: 50, y: 50 },
+        { x: 52, y: 50 },
+        { x: 50, y: 50 },
+      ],
+      0.5
+    );
+    expect(maskValue(editor, 51, 50)).toBe(128);
+
+    await paint(editor, "#FFFFFF", [{ x: 51, y: 50 }], 0.5);
+    expect(maskValue(editor, 51, 50)).toBe(192);
+  });
+
+  test("undo removes the stroke and its allocation; redo brings both back", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+
+    editor.undo();
+    expect(editor.getMaskPixels("photo")).toBeNull();
+    expect(savedMask(editor).src).toBeUndefined();
+
+    editor.redo();
+    expect(maskValue(editor, 50, 50)).toBe(255);
+    expect(savedAlpha(savedMask(editor).src, 50, 50, 100)).toBe(255);
+  });
+
+  test("Eraser on a mask paints white", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    editor.setActiveTool("eraser");
+    const session = editor.currentTool.onNodePointerDown({
+      node: editor.getNode("photo"),
+      point: { x: 30, y: 30 },
+    });
+    await session.complete({ point: { x: 30, y: 30 } });
+
+    expect(maskValue(editor, 30, 30)).toBe(255);
+  });
+
+  test("a saved mask reopens with its painted pixels", async () => {
+    const editor = createPhotoEditor();
+    editor.addMask("hide");
+    await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
+    const reopened = new Editor();
+
+    reopened.loadDocument(editor.serializeDocument());
+
+    expect(maskValue(reopened, 50, 50)).toBe(255);
+    expect(maskValue(reopened, 10, 10)).toBe(0);
+  });
+});
+
+test("a shape's first mask stroke allocates its ink plus a 64-unit margin", async () => {
+  const editor = new Editor();
+  const shape = {
+    ...createDefaultShapeNode("ellipse"),
+    id: "badge",
+    transform: { ...IDENTITY, x: 200, y: 100 },
+  };
+  editor.getState().loadNodes([shape] as never);
+  editor.select("badge");
+  editor.addMask("hide");
+  const bbox = editor.getNodeGeometry("badge").bbox;
+  editor.setActiveTool("brush");
+  editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
+
+  const session = editor.currentTool.onNodePointerDown({
+    node: editor.getNode("badge"),
+    point: { x: 200 + bbox.minX + 1, y: 100 + bbox.minY + 1 },
+  });
+  await session.complete({
+    point: { x: 200 + bbox.minX + 1, y: 100 + bbox.minY + 1 },
+  });
+
+  const plane = editor.getMaskPixels("badge");
+  expect(plane?.bounds).toEqual({
+    height: Math.ceil(bbox.maxY) - Math.floor(bbox.minY) + 128,
+    width: Math.ceil(bbox.maxX) - Math.floor(bbox.minX) + 128,
+    x: Math.floor(bbox.minX) - 64,
+    y: Math.floor(bbox.minY) - 64,
+  });
+  expect(
+    plane?.data[
+      (Math.floor(bbox.minY) + 1 - plane.bounds.y) * plane.bounds.width +
+        Math.floor(bbox.minX) +
+        1 -
+        plane.bounds.x
+    ]
+  ).toBe(255);
+});
+
+describe("baking masks into image pixels", () => {
+  test("Apply multiplies the image's alpha by the mask and removes it", () => {
+    const editor = createPhotoEditor(4);
+    editor.addMask({
+      coverage: {
+        data: new Uint8ClampedArray([255, 255, 255, 255]),
+        height: 2,
+        matrix: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
+        width: 2,
+      },
+    });
+    const before = editor.getNode("photo").src;
+
+    expect(editor.applyMask()).toBe(true);
+
+    const { mask, src } = editor.getNode("photo");
+    expect(mask).toBeNull();
+    expect(savedAlpha(src, 1, 1, 4)).toBe(255);
+    expect(savedAlpha(src, 3, 3, 4)).toBe(0);
+
+    editor.undo();
+    expect(editor.getNode("photo").src).toBe(before);
+    expect(editor.getNode("photo").mask.outside).toBe(0);
+  });
+
+  test("From Transparency moves alpha into the mask and keeps hidden color", () => {
+    const editor = createPhotoEditor(4);
+
+    expect(editor.addMask("transparency")).toBe(true);
+
+    const pixels = decodePngDataUrl(editor.getNode("photo").src);
+    expect(Array.from(pixels?.data.slice(0, 4) ?? [])).toEqual([
+      255, 0, 0, 255,
+    ]);
+    expect(maskValue(editor, 0, 0)).toBe(0);
+    expect(maskValue(editor, 1, 0)).toBe(255);
+  });
+});

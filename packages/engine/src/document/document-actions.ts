@@ -17,7 +17,9 @@ const getOutputNodes = async (editor) => {
   const committedDocumentNodes =
     editor.rasterStrokeRuntime.getCommittedDocumentNodes();
 
-  for (const node of committedDocumentNodes) {
+  for (const committedNode of committedDocumentNodes) {
+    const node = withOutputMask(editor, committedNode);
+
     if (node.type !== "image") {
       nodes.push(node);
       continue;
@@ -139,9 +141,20 @@ export const newDocument = (editor) => {
 
 export const serializeDocument = (editor) => {
   return serializePunchFile(
-    getSnapshotWithNodes(editor, toSerializableDocumentNodes(editor.nodes))
+    getSnapshotWithNodes(
+      editor,
+      toSerializableDocumentNodes(
+        editor.nodes.map((node) => withOutputMask(editor, node))
+      )
+    )
   );
 };
+
+// Painted mask pixels live in resident planes until a save encodes them.
+const withOutputMask = (editor, node) =>
+  node.mask
+    ? { ...node, mask: editor.maskSurfaces.getOutputMask(node.id, node.mask) }
+    : node;
 
 export const serializeDocumentAsync = async (editor) =>
   (await getDocumentAsync(editor)).contents;

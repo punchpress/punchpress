@@ -40,6 +40,7 @@ export const loadDocumentSnapshot = (
 
   editor.cancelRasterStroke();
   editor.rasterSurface?.resetSurfaces?.();
+  editor.maskSurfaces.reset();
   editor.nodeTree.resetGeneratedLayerLabels();
   editor.run(() => editor.store.loadStoreSnapshot(migrated, options), {
     history: "ignore",

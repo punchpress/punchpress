@@ -15,6 +15,7 @@ import { createFontStoreActions } from "./create-font-store-actions";
 import { createSelectionStoreActions } from "./create-selection-store-actions";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
 import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
+import { withoutBottomClipFlags } from "../../masks/clipping";
 
 // Session state plus a paint-ordered `nodes` projection of the record store.
 // Every `nodes` write goes through `writeNodes`, which commits it to the
@@ -111,6 +112,8 @@ export const createEditorStore = ({
       isTextPathPositioning: false,
       isSelectionDragging: false,
       isSelectionRotating: false,
+      maskTarget: null,
+      maskView: null,
       nextShapeKind: "polygon",
       nodes: [],
       pathEditingNodeId: null,
@@ -187,6 +190,12 @@ export const createEditorStore = ({
       setRasterCropSession: (rasterCropSession) => {
         setEditorState({ rasterCropSession });
       },
+      setMaskTarget: (maskTarget) => {
+        setEditorState({ maskTarget });
+      },
+      setMaskView: (maskView) => {
+        setEditorState({ maskView });
+      },
       ...createDocumentStoreActions(setEditorState, getDefaultFont),
       ...createEditingStoreActions(setEditorState),
       ...createFontStoreActions(setEditorState),
@@ -208,8 +217,8 @@ const withRecordNodes = (state, patch, writeNodes) => {
 };
 
 // Every document write keeps each group's descendants contiguous in paint
-// order (renderers and export rely on it) and drops effects from vector
-// children. Canonical arrays pass through
+// order (renderers and export rely on it), drops effects from vector
+// children, and unclips bottom children. Canonical arrays pass through
 // unchanged, so caches keyed on the nodes array survive.
 const withCanonicalTreeOrder = (state, patch) => {
   if (
@@ -220,7 +229,9 @@ const withCanonicalTreeOrder = (state, patch) => {
     return patch;
   }
 
-  const nodes = withoutVectorChildEffects(canonicalizeTreeOrder(patch.nodes));
+  const nodes = withoutBottomClipFlags(
+    withoutVectorChildEffects(canonicalizeTreeOrder(patch.nodes))
+  );
 
   return nodes === patch.nodes ? patch : { ...patch, nodes };
 };

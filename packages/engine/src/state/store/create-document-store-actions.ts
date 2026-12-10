@@ -386,6 +386,8 @@ export const createDocumentStoreActions = (set, resolveDefaultFont) => {
         pathEditingNodeId: null,
         pathEditingPoint: null,
         pathEditingPoints: [],
+        maskTarget: null,
+        maskView: null,
         rasterCropSession: null,
         selectedNodeIds: [],
         viewport: state.viewport,

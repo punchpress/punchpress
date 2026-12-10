@@ -1,4 +1,5 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
+import { MaskStrokeSession } from "../masks/mask-stroke-session";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import type {
@@ -811,15 +812,29 @@ export class RasterStrokeRuntime {
         return null;
       }
 
-      const session = makeRasterSessionIdempotent(
-        new DeferredRasterStrokeSession({
-          operation,
-          point,
-          settings,
-          targetState,
-          tool: this,
-        })
-      );
+      const strokeSession =
+        targetState.kind === "mask"
+          ? MaskStrokeSession.begin({
+              editor: this.editor,
+              nodeId: targetState.nodeId,
+              onEnd: (ended) => this.clearActiveSession(ended),
+              operation,
+              point,
+              settings,
+            })
+          : new DeferredRasterStrokeSession({
+              operation,
+              point,
+              settings,
+              targetState,
+              tool: this,
+            });
+
+      if (!strokeSession) {
+        return null;
+      }
+
+      const session = makeRasterSessionIdempotent(strokeSession);
       this.activeSession = session;
       this.editor.notifyInteractionPreviewChanged();
       return session;
