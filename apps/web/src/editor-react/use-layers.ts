@@ -6,9 +6,36 @@ type LayerRow = NonNullable<ReturnType<Editor["getLayerRow"]>>;
 
 export type LayerTreeItem = LayerRow & { children: LayerTreeItem[] };
 
-// The layer tree front to back, as the Layers panel lists it.
+interface CachedTree {
+  activeLayerId: string | null;
+  nodes: unknown;
+  selectedNodeIds: readonly string[];
+  tree: LayerTreeItem[];
+}
+
+const treeCache = new WeakMap<Editor, CachedTree>();
+
+// The layer tree front to back, as the Layers panel lists it. Rebuilt only
+// when the nodes, selection, or active layer change, not on hover or pan.
 export const useLayers = (): LayerTreeItem[] => {
-  return useValue((editor) => getLayerTree(editor, ROOT_PARENT_ID));
+  return useValue(readLayerTree, Object.is);
+};
+
+const readLayerTree = (editor: Editor) => {
+  const { activeLayerId, nodes, selectedNodeIds } = editor;
+  const cached = treeCache.get(editor);
+
+  if (
+    cached?.nodes === nodes &&
+    cached.selectedNodeIds === selectedNodeIds &&
+    cached.activeLayerId === activeLayerId
+  ) {
+    return cached.tree;
+  }
+
+  const tree = getLayerTree(editor, ROOT_PARENT_ID);
+  treeCache.set(editor, { activeLayerId, nodes, selectedNodeIds, tree });
+  return tree;
 };
 
 const getLayerTree = (editor: Editor, parentId: string): LayerTreeItem[] => {

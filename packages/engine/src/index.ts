@@ -101,7 +101,6 @@ export type {
 } from "./options/option-types";
 export {
   TOOL_DEFINITIONS,
-  type ToolDefinition,
   type ToolId,
 } from "./tools/tool-definitions";
 export {

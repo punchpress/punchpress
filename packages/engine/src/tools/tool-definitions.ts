@@ -12,5 +12,5 @@ export const TOOL_DEFINITIONS = [
   { id: "hand", kbd: "h", label: "Hand" },
 ] as const;
 
-export type ToolDefinition = (typeof TOOL_DEFINITIONS)[number];
+type ToolDefinition = (typeof TOOL_DEFINITIONS)[number];
 export type ToolId = ToolDefinition["id"];
