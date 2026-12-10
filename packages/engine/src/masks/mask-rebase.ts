@@ -38,7 +38,7 @@ export const scaleMask = (editor, node, scaleX: number, scaleY: number) =>
 // How much a resize scaled a leaf's content space, or null when its content
 // space did not change size (paths and vectors scale through their
 // transform, which linked masks already follow).
-const getContentScale = (before, after) => {
+export const getContentScale = (before, after) => {
   const ratio = (next: number, previous: number) =>
     previous > 0 && Number.isFinite(next / previous) ? next / previous : 1;
   let scale: { x: number; y: number } | null = null;

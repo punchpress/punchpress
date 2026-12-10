@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+import {
+  createDefaultShapeNode,
+  Editor,
+  getCompositePlan,
+} from "@punchpress/engine";
 import { encodePngDataUrl } from "../../../../packages/engine/src/masks/mask-png";
 
 const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
@@ -204,6 +208,48 @@ describe("resizes scale linked masks with the content", () => {
       [30, -30],
       [30, 30],
     ]);
+  });
+
+  test("a shape's resize preview stretches its linked mask as commit will", () => {
+    const editor = new Editor();
+    editor.getState().loadNodes([
+      {
+        ...createDefaultShapeNode("ellipse"),
+        height: 40,
+        id: "badge",
+        transform: IDENTITY,
+        vectorMask: vectorMask([
+          [-20, -20],
+          [20, -20],
+          [20, 20],
+        ]),
+        width: 40,
+      },
+    ] as never);
+    editor.select("badge");
+    const session = editor.beginResizeSelection({
+      anchorCanvas: { x: -20, y: -20 },
+      handle: "se",
+      nodeId: "badge",
+      pointerCanvas: { x: 20, y: 20 },
+    });
+    editor.updateResizeSelection(session, {
+      pointCanvas: { x: 60, y: 20 },
+      preview: true,
+    });
+
+    const plan = getCompositePlan(editor, "badge", {
+      nodeId: "badge",
+      nodeUpdate: editor.selectionDragPreview?.resize?.nodeUpdate,
+    });
+    const node = plan?.unit.kind === "node" ? plan.unit.node : null;
+    const matrix = node?.vectorMaskMatrix;
+    const corner = matrix && {
+      x: matrix.a * 20 + matrix.c * 20 + matrix.e,
+      y: matrix.b * 20 + matrix.d * 20 + matrix.f,
+    };
+
+    expect(corner).toEqual({ x: 60, y: 20 });
   });
 
   test("a group resize scales each child's linked pixel mask in its own space", () => {

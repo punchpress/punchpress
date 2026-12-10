@@ -6,12 +6,14 @@ import {
   type MaskPlan,
   type Matrix,
 } from "../masks/mask-plan";
+import { getContentScale } from "../masks/mask-rebase";
 import { getContentMatrix, getMaskMatrix } from "../masks/mask-space";
 import { getVectorMaskPathData } from "../masks/vector-mask";
 import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
 import {
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
+  multiplyMatrix,
 } from "../transform/node-transform-matrix";
 import { getSvgContent, type SvgContent } from "./composite-svg-content";
 import { createOutputInkReader, getEditorInkSource } from "./output-ink";
@@ -155,7 +157,10 @@ const getResizePlan = (
   );
 };
 
-const buildPlan = (reader: PlanReader, nodeId: string): CompositePlan | null => {
+const buildPlan = (
+  reader: PlanReader,
+  nodeId: string
+): CompositePlan | null => {
   const { editor } = reader;
   const unit = buildRootUnit(reader, nodeId);
 
@@ -195,9 +200,7 @@ const getSiblingUnits = (reader: PlanReader, parentId: string) => {
   const { editor, preview } = reader;
   const siblings: any[] = editor
     .getChildNodeIds(parentId)
-    .map((id) =>
-      id === preview?.node.id ? preview.node : editor.getNode(id)
-    )
+    .map((id) => (id === preview?.node.id ? preview.node : editor.getNode(id)))
     .filter(Boolean);
 
   return getPaintUnits(siblings);
@@ -232,8 +235,11 @@ const buildUnit = (reader: PlanReader, unit): CompositeUnit | null => {
 const buildNode = (reader: PlanReader, node): CompositeNode => {
   const { editor } = reader;
   const matrix = getNodeContentMatrix(reader, node);
+  const linkedMatrix = getLinkedMaskMatrix(reader, node, matrix);
   const getMatrix = (mask) =>
-    mask.linked || !mask.placement ? matrix : getMaskMatrix(editor, node, mask);
+    mask.linked || !mask.placement
+      ? linkedMatrix
+      : getMaskMatrix(editor, node, mask);
 
   return {
     content: getContent(reader, node),
@@ -260,6 +266,19 @@ const isLinked = (mask: { linked: boolean; placement: unknown }) =>
   mask.linked || !mask.placement;
 
 // getContentMatrix, but from the preview's geometry for the resized node.
+// Linked masks live in content space. A resize preview that grows a leaf's
+// content space stretches them by the scale the commit applies to them.
+const getLinkedMaskMatrix = (reader: PlanReader, node, matrix: Matrix) => {
+  const scale =
+    reader.preview?.node === node
+      ? getContentScale(reader.editor.getNode(node.id), node)
+      : null;
+
+  return scale
+    ? multiplyMatrix(matrix, { a: scale.x, b: 0, c: 0, d: scale.y, e: 0, f: 0 })
+    : matrix;
+};
+
 const getNodeContentMatrix = (reader: PlanReader, node): Matrix => {
   if (reader.preview?.node !== node) {
     return getContentMatrix(reader.editor, node);
