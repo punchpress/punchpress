@@ -10,6 +10,7 @@ import { useDocumentCommands } from "../panels/document-commands/use-document-co
 import { MissingFontsExportDialog } from "../panels/missing-fonts-export-dialog";
 import { UnsavedDocumentDialog } from "../panels/unsaved-document-dialog";
 import { PerformanceHud } from "../performance/performance-hud";
+import { PixelSelectionDialogHost } from "../pixel-selection/pixel-selection-dialog-host";
 
 const SHELL_CHROME_VARS = {
   desktop: {
@@ -103,6 +104,7 @@ export const EditorShell = () => {
         {...documentCommands.missingFontsExportDialogProps}
       />
       <UnsavedDocumentDialog {...documentCommands.unsavedDocumentDialogProps} />
+      <PixelSelectionDialogHost />
     </Designer>
   );
 };
