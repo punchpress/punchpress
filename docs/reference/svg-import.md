@@ -30,11 +30,11 @@ previously active Paper scope is active again when it returns.
 ## Options and Result
 
 - `target`: none keeps SVG user units with the viewport's top-left at 0,0;
-  `{ kind: "point" }` centers the content bounds on the point;
+  `{ kind: "point" }` centers the bounds of the valid layers on the point;
   `{ kind: "frame", frameId, bounds }` fits the viewport into `bounds` and
   parents the root group to `frameId`. Root percentage sizes resolve against
-  the viewBox; an SVG with no viewBox and no absolute size fits by its drawn
-  content.
+  the viewBox; an SVG with no viewBox and no positive absolute size fits by
+  its drawn content.
 - `resolveFont(font)`: host face or null. Without it, fonts are synthesized
   (`Family-Style` PostScript name) and not flagged.
 - `limits`: `maxBytes` (64 MB), `maxElements` (50k, counted again through
@@ -43,7 +43,9 @@ previously active Paper scope is active again when it returns.
   not.
 - Result: `records.nodes` (paint order, fractional `index` per parent),
   `records.assets` (`asset:<sha-256 prefix>`, data URL `src`), `fonts`,
-  `issues`, and `rootId` (null when nothing was importable).
+  `issues`, and `rootId` (null when nothing was importable). Layers that fail
+  the store validators are dropped and reported, and so are assets no kept
+  image uses.
 
 ## Mapping
 
@@ -65,14 +67,16 @@ previously active Paper scope is active again when it returns.
   scale.
 - Linear gradients map start/end onto the node's paint box; 1 stop becomes
   solid, more than 8 are subsampled. User-space percentages are of the
-  viewport.
+  viewport. Rotated or flipped text keeps its transform, so its gradient maps
+  onto the unrotated text box.
 - Text: `font-weight` + `font-style` become the subfamily (`Bold Italic`),
   `letter-spacing` becomes `tracking` (1/1000 em), size scales by the matrix.
   Only `text-anchor="middle"` positions exactly; `start`/`end` estimate the
   advance width. `x`/`y`/`dx`/`dy` take units (`em` of the element's font
   size, `%` of the viewport); `x`, `y`, or `dy` after laid text starts a new
-  line. `display="none"` runs contribute no text. Baselines other than
-  alphabetic are kept alphabetic and reported.
+  line. `display="none"` and hidden runs in visible text contribute no text.
+  Baselines other than alphabetic, set on the text or inherited, are kept
+  alphabetic and reported. Keyword values match in any case.
 - Coordinates round to three decimals. Paths with no paint are skipped
   silently; zero-extent geometry is reported.
 
