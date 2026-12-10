@@ -9,7 +9,7 @@ import {
   withPathNodeContours,
 } from "@punchpress/engine";
 import {
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 
@@ -137,7 +137,7 @@ describe("drop shadows", () => {
     const base = {
       assets: {},
       nodes: [vector("v"), { ...childPath("p", "v"), effects: [shadow("s")] }],
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
     };
 
     expect(() => parseDesignDocument(JSON.stringify(base))).toThrow();
@@ -150,7 +150,7 @@ describe("drop shadows", () => {
       })
     );
 
-    expect(upgraded.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(upgraded.version).toBe(LEGACY_DOCUMENT_VERSION);
   });
 
   test("one filter graph branches every shadow from the source alpha", () => {

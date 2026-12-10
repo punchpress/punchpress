@@ -1,4 +1,4 @@
-import { PUNCH_DOCUMENT_VERSION } from "./constants";
+import { LEGACY_DOCUMENT_VERSION } from "./constants";
 import { UnsupportedDocumentVersionError } from "./errors";
 import { upgradeNodeAppearance1_8 } from "./migrate-appearance";
 import { normalizeNodesForSchema } from "./normalize";
@@ -35,7 +35,7 @@ export const migrateDocument = (value: unknown) => {
     };
   };
 
-  if (value.version === PUNCH_DOCUMENT_VERSION) {
+  if (value.version === LEGACY_DOCUMENT_VERSION) {
     return normalizeDocumentRecord(value);
   }
 
@@ -48,7 +48,7 @@ export const migrateDocument = (value: unknown) => {
   ) {
     return normalizeDocumentRecord({
       ...value,
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
     });
   }
 
@@ -60,7 +60,7 @@ export const migrateDocument = (value: unknown) => {
       nodes: Array.isArray(value.nodes)
         ? upgradeNodesAppearance1_8(value.nodes)
         : value.nodes,
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
     });
   }
 

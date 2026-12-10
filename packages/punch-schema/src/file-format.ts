@@ -1,0 +1,175 @@
+import type {
+  SerializedSchema,
+  SerializedStore,
+  StoreSnapshot,
+} from "@punchpress/store";
+import { type PunchRecord, punchSchema } from "./create-punch-schema";
+import {
+  DocumentParseError,
+  DocumentValidationError,
+  UnsupportedDocumentVersionError,
+} from "./errors";
+import { convertLegacyDocument, convertLegacyNodes } from "./legacy-document";
+import { getOrderedNodes } from "./node-order";
+import { createDocumentAssetsFromNodes } from "./raster-assets";
+import { findRecordIssues } from "./records/validate-records";
+import type { NodeDocument } from "./schema";
+
+// tldraw `.tldr` (`TldrawFile`): format version, serialized schema, records.
+export const PUNCH_FILE_FORMAT_VERSION = 1;
+
+export interface PunchFile {
+  punchFileFormatVersion: typeof PUNCH_FILE_FORMAT_VERSION;
+  records: PunchRecord[];
+  schema: SerializedSchema;
+}
+
+export type PunchSnapshot = StoreSnapshot<PunchRecord>;
+
+const TYPE_ORDER = ["document", "page", "asset", "node", "comment-thread", "comment"];
+
+// Accepts a v1 file or a legacy 1.8–1.12 document and returns a snapshot
+// migrated to the current schema and checked for cross-record integrity.
+export const parsePunchFile = (contents: string): PunchSnapshot => {
+  const value = parseJson(contents);
+  const store = isPunchFile(value)
+    ? migrateFile(value)
+    : convertLegacyDocument(contents);
+
+  return validateSnapshot({ schema: punchSchema.serialize(), store });
+};
+
+export const serializePunchFile = (snapshot: PunchSnapshot) => {
+  const { store } = validateSnapshot(snapshot);
+  const file: PunchFile = {
+    punchFileFormatVersion: PUNCH_FILE_FORMAT_VERSION,
+    records: sortRecords(store),
+    schema: snapshot.schema,
+  };
+
+  return `${JSON.stringify(file, null, 2)}\n`;
+};
+
+// Builds a v1 snapshot from paint-ordered nodes whose images carry `src`,
+// the shape hand-written fixtures and imports produce.
+export const createSnapshotFromNodes = (
+  nodes: readonly NodeDocument[]
+): PunchSnapshot => {
+  return validateSnapshot({
+    schema: punchSchema.serialize(),
+    store: convertLegacyNodes({
+      assets: createDocumentAssetsFromNodes(nodes),
+      nodes: [...nodes],
+    }),
+  });
+};
+
+export const createPunchFileFromNodes = (nodes: readonly NodeDocument[]) => {
+  return serializePunchFile(createSnapshotFromNodes(nodes));
+};
+
+const isPunchFile = (value: unknown): value is PunchFile => {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    "punchFileFormatVersion" in value
+  );
+};
+
+const migrateFile = (file: PunchFile): SerializedStore<PunchRecord> => {
+  if (file.punchFileFormatVersion !== PUNCH_FILE_FORMAT_VERSION) {
+    throw new UnsupportedDocumentVersionError(
+      `Unsupported file format version: ${file.punchFileFormatVersion}`
+    );
+  }
+
+  if (!Array.isArray(file.records)) {
+    throw new DocumentValidationError("records: Expected an array.");
+  }
+
+  const store: SerializedStore<PunchRecord> = {};
+
+  for (const record of file.records) {
+    if (store[record?.id]) {
+      throw new DocumentValidationError(`Duplicate record id: ${record.id}`);
+    }
+
+    store[record?.id] = record;
+  }
+
+  const result = punchSchema.migrateStoreSnapshot({
+    schema: file.schema,
+    store,
+  });
+
+  if (result.type === "error") {
+    throw new UnsupportedDocumentVersionError(
+      result.reason === "target-version-too-new"
+        ? "This file was saved by a newer version of Punch Press."
+        : `Could not upgrade this file (${result.reason}).`
+    );
+  }
+
+  return result.value;
+};
+
+const validateSnapshot = (snapshot: PunchSnapshot): PunchSnapshot => {
+  for (const record of Object.values(snapshot.store)) {
+    try {
+      punchSchema.validateRecord(record, null);
+    } catch (error) {
+      throw new DocumentValidationError(
+        `${record?.id ?? "record"}: ${formatError(error)}`,
+        { cause: error }
+      );
+    }
+  }
+
+  const issues = findRecordIssues(snapshot.store);
+
+  if (issues.length > 0) {
+    throw new DocumentValidationError(issues.join("; "));
+  }
+
+  return snapshot;
+};
+
+const sortRecords = (store: SerializedStore<PunchRecord>) => {
+  const records = Object.values(store);
+  const nodes = getOrderedNodes(
+    records.filter((record) => record.typeName === "node")
+  );
+  const others = records
+    .filter((record) => record.typeName !== "node")
+    .sort(
+      (a, b) =>
+        TYPE_ORDER.indexOf(a.typeName) - TYPE_ORDER.indexOf(b.typeName) ||
+        (a.id < b.id ? -1 : 1)
+    );
+  const commentsAt = others.findIndex((record) =>
+    record.typeName.startsWith("comment")
+  );
+
+  return commentsAt === -1
+    ? [...others, ...nodes]
+    : [...others.slice(0, commentsAt), ...nodes, ...others.slice(commentsAt)];
+};
+
+const parseJson = (contents: string) => {
+  try {
+    return JSON.parse(contents);
+  } catch (error) {
+    throw new DocumentParseError("Document is not valid JSON.", {
+      cause: error,
+    });
+  }
+};
+
+const formatError = (error: unknown) => {
+  const issues = (error as { issues?: Array<{ message: string; path: unknown[] }> })
+    ?.issues;
+
+  return issues
+    ? issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")
+    : String(error);
+};

@@ -4,13 +4,13 @@ import {
   DocumentParseError,
   DocumentValidationError,
   loadPunchPackageContents,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
 
 const VALID_DOCUMENT = {
-  version: PUNCH_DOCUMENT_VERSION,
+  version: LEGACY_DOCUMENT_VERSION,
   nodes: [
     {
       id: "node_1",
@@ -102,7 +102,7 @@ describe("Punch package", () => {
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFgwJ/lhL1WQAAAABJRU5ErkJggg==";
     const contents = JSON.stringify({
       assets: {},
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [
         {
           assetId: "asset_image_node",

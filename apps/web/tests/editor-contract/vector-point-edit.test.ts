@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { PUNCH_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
 import {
   setVectorPointHandlesFromAnchorDrag,
   setVectorPointType,
@@ -314,7 +314,7 @@ describe("vector point editing", () => {
             visible: true,
           },
         ],
-        version: PUNCH_DOCUMENT_VERSION,
+        version: LEGACY_DOCUMENT_VERSION,
       })
     );
 
@@ -322,6 +322,6 @@ describe("vector point editing", () => {
     const segment = node?.type === "path" ? node.segments[0] : null;
 
     expect(segment?.pointType).toBe("corner");
-    expect(editor.getDebugDump().document.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(editor.getDebugDump().document.version).toBe(LEGACY_DOCUMENT_VERSION);
   });
 });

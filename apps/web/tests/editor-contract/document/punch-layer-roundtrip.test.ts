@@ -4,7 +4,7 @@ import {
   createPunchPackage,
   DEFAULT_LOCAL_FONT,
   loadPunchPackageContents,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
@@ -364,7 +364,7 @@ describe(".punch layer persistence", () => {
           width: 64,
         },
       ],
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
     };
 
     expect(() => parseDesignDocument(JSON.stringify(tiledPrototype))).toThrow();

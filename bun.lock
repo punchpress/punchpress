@@ -11,7 +11,7 @@
     },
     "apps/desktop": {
       "name": "@punchpress/desktop",
-      "version": "0.8.0",
+      "version": "0.10.0",
       "dependencies": {
         "electron-updater": "6.8.3",
         "opentype.js": "1.3.4",
@@ -27,7 +27,7 @@
     },
     "apps/web": {
       "name": "@punchpress/web",
-      "version": "0.8.0",
+      "version": "0.10.0",
       "dependencies": {
         "@base-ui/react": "1.3.0",
         "@dnd-kit/core": "6.3.1",
@@ -79,6 +79,7 @@
       "version": "0.2.2",
       "dependencies": {
         "@punchpress/punch-schema": "workspace:*",
+        "@punchpress/store": "workspace:*",
         "opentype.js": "1.3.4",
         "paper": "0.12.18",
         "zustand": "4.1.1",
@@ -88,8 +89,13 @@
       "name": "@punchpress/punch-schema",
       "version": "0.2.2",
       "dependencies": {
+        "@punchpress/store": "workspace:*",
         "zod": "4.3.6",
       },
+    },
+    "packages/store": {
+      "name": "@punchpress/store",
+      "version": "0.2.2",
     },
   },
   "overrides": {
@@ -387,6 +393,8 @@
     "@punchpress/engine": ["@punchpress/engine@workspace:packages/engine"],
 
     "@punchpress/punch-schema": ["@punchpress/punch-schema@workspace:packages/punch-schema"],
+
+    "@punchpress/store": ["@punchpress/store@workspace:packages/store"],
 
     "@punchpress/web": ["@punchpress/web@workspace:apps/web"],
 

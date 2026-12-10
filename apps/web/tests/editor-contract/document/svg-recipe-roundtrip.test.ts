@@ -3,7 +3,7 @@ import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
   DocumentParseError,
   extractEmbeddedDocumentJson,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseEmbeddedDesignDocument,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
@@ -16,7 +16,7 @@ const escapeMetadata = (value: string) =>
     .replaceAll(">", "&gt;");
 
 const wrapInSvgMetadata = (documentJson: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg"><metadata><punchpress-document version="${PUNCH_DOCUMENT_VERSION}">${escapeMetadata(documentJson)}</punchpress-document></metadata></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg"><metadata><punchpress-document version="${LEGACY_DOCUMENT_VERSION}">${escapeMetadata(documentJson)}</punchpress-document></metadata></svg>`;
 
 describe("extractEmbeddedDocumentJson", () => {
   test("returns null when no punchpress-document tag is present", () => {
@@ -31,7 +31,7 @@ describe("extractEmbeddedDocumentJson", () => {
   });
 
   test("extracts and unescapes JSON from a well-formed SVG", () => {
-    const doc = JSON.stringify({ version: PUNCH_DOCUMENT_VERSION, nodes: [] });
+    const doc = JSON.stringify({ version: LEGACY_DOCUMENT_VERSION, nodes: [] });
     const svg = wrapInSvgMetadata(doc);
     const result = extractEmbeddedDocumentJson(svg);
     expect(result).toBe(doc);
@@ -40,7 +40,7 @@ describe("extractEmbeddedDocumentJson", () => {
   test("correctly unescapes special characters (amp last, inverts escapeMetadata)", () => {
     const special = `A & <B> "C"`;
     const escaped = escapeMetadata(special);
-    const svg = `<svg><metadata><punchpress-document version="${PUNCH_DOCUMENT_VERSION}">${escaped}</punchpress-document></metadata></svg>`;
+    const svg = `<svg><metadata><punchpress-document version="${LEGACY_DOCUMENT_VERSION}">${escaped}</punchpress-document></metadata></svg>`;
     expect(extractEmbeddedDocumentJson(svg)).toBe(special);
   });
 });
@@ -52,7 +52,7 @@ describe("parseEmbeddedDesignDocument", () => {
 
   test("throws DocumentParseError for corrupt inner JSON", () => {
     const svg =
-      `<svg><metadata><punchpress-document version="${PUNCH_DOCUMENT_VERSION}">` +
+      `<svg><metadata><punchpress-document version="${LEGACY_DOCUMENT_VERSION}">` +
       escapeMetadata("{not: valid json}") +
       "</punchpress-document></metadata></svg>";
     expect(() => parseEmbeddedDesignDocument(svg)).toThrow(DocumentParseError);
@@ -85,7 +85,7 @@ describe("parseEmbeddedDesignDocument", () => {
 
   test("text node with special characters round-trips without corruption", () => {
     const VALID_DOCUMENT = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [
         {
           id: "node_1",

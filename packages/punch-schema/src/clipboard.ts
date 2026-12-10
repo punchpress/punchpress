@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PUNCH_DOCUMENT_VERSION } from "./constants";
+import { LEGACY_DOCUMENT_VERSION } from "./constants";
 import { upgradeNodesAppearance1_8 } from "./migrate";
 import { normalizeNodesForSchema } from "./normalize";
 import { addVectorChildEffectIssues } from "./effects-schema";
@@ -12,7 +12,7 @@ export const PUNCH_CLIPBOARD_HTML_ATTRIBUTE = "data-punchpress-clipboard";
 
 export const clipboardContentSchema = z
   .object({
-    documentVersion: z.literal(PUNCH_DOCUMENT_VERSION),
+    documentVersion: z.literal(LEGACY_DOCUMENT_VERSION),
     nodes: z.array(nodeSchema),
     rootNodeIds: z.array(z.string().min(1)),
     type: z.literal(PUNCH_CLIPBOARD_MIME_TYPE),
@@ -38,7 +38,7 @@ export const parseClipboardContent = (value) => {
   return clipboardContentSchema.parse({
     ...content,
     documentVersion: UPGRADABLE_CLIPBOARD_VERSIONS.has(content?.documentVersion)
-      ? PUNCH_DOCUMENT_VERSION
+      ? LEGACY_DOCUMENT_VERSION
       : content?.documentVersion,
     nodes: canonicalizeTreeOrder(
       normalizeNodesForSchema(nodes) as unknown as { id: string }[]

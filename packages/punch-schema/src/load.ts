@@ -37,12 +37,3 @@ export const parseDesignDocument = (contents: string): DesignDocument => {
 
   return result.data;
 };
-
-export const loadDesignDocument = (contents: string) => {
-  const document = parseDesignDocument(contents);
-
-  return {
-    document,
-    nodes: document.nodes,
-  };
-};

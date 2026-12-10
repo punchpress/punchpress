@@ -1,5 +1,4 @@
-import { parseDesignDocument } from "./load";
-import type { DesignDocument } from "./schema";
+import { type PunchSnapshot, parsePunchFile } from "./file-format";
 
 const OPEN_TAG_RE = /<punchpress-document[^>]*>/;
 const CLOSE_TAG = "</punchpress-document>";
@@ -29,7 +28,9 @@ export const extractEmbeddedDocumentJson = (svgSource: string): string | null =>
     .replaceAll("&amp;", "&");
 };
 
-export const parseEmbeddedDesignDocument = (svgSource: string): DesignDocument | null => {
+export const parseEmbeddedPunchFile = (
+  svgSource: string
+): PunchSnapshot | null => {
   const json = extractEmbeddedDocumentJson(svgSource);
 
   if (json === null) {
@@ -37,5 +38,5 @@ export const parseEmbeddedDesignDocument = (svgSource: string): DesignDocument |
   }
 
   // Intentionally let parse/validation/version errors propagate.
-  return parseDesignDocument(json);
+  return parsePunchFile(json);
 };

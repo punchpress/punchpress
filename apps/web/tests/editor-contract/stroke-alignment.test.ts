@@ -10,7 +10,7 @@ import {
 } from "@punchpress/engine";
 import {
   getLocalFontId,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 
@@ -526,7 +526,7 @@ describe("stroke alignment", () => {
       })
     );
 
-    expect(document.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(document.version).toBe(LEGACY_DOCUMENT_VERSION);
     expect(document.nodes[0].appearance.strokes[0].align).toBe("outside");
   });
 });

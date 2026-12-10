@@ -3,7 +3,7 @@ import {
   canonicalizeTreeOrder,
   findParentCycleIds,
   PUNCH_CLIPBOARD_MIME_TYPE,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseClipboardContent,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
@@ -88,7 +88,7 @@ describe("parent cycles at ingress", () => {
         JSON.stringify({
           assets: {},
           nodes: [group("a", "b"), group("b", "a")],
-          version: PUNCH_DOCUMENT_VERSION,
+          version: LEGACY_DOCUMENT_VERSION,
         })
       )
     ).toThrow(PARENT_CYCLE_ERROR);
@@ -98,7 +98,7 @@ describe("parent cycles at ingress", () => {
     expect(() =>
       parseClipboardContent(
         JSON.stringify({
-          documentVersion: PUNCH_DOCUMENT_VERSION,
+          documentVersion: LEGACY_DOCUMENT_VERSION,
           nodes: [group("a", "b"), group("b", "a")],
           rootNodeIds: ["a"],
           type: PUNCH_CLIPBOARD_MIME_TYPE,
@@ -123,7 +123,7 @@ describe("parent cycles at ingress", () => {
     });
     const content = parseClipboardContent(
       JSON.stringify({
-        documentVersion: PUNCH_DOCUMENT_VERSION,
+        documentVersion: LEGACY_DOCUMENT_VERSION,
         nodes: [
           group("g", "root"),
           shape("a", "g"),

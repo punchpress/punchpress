@@ -8,7 +8,7 @@ import {
   createLocalFontDescriptor,
   getLocalFontId,
   MissingDocumentFontsError,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
 } from "@punchpress/punch-schema";
 
 const AVAILABLE_FONT = {
@@ -29,7 +29,7 @@ const createDocument = (
   id: string,
   text: string,
   font = MISSING_FONT,
-  version = PUNCH_DOCUMENT_VERSION
+  version = LEGACY_DOCUMENT_VERSION
 ) => {
   return JSON.stringify({
     nodes: [
@@ -87,7 +87,7 @@ const createCircleDocument = (id: string, pathPosition?: number) => {
         },
       },
     ],
-    version: PUNCH_DOCUMENT_VERSION,
+    version: LEGACY_DOCUMENT_VERSION,
   });
 };
 
@@ -1805,7 +1805,7 @@ describe("Editor.getDebugDump", () => {
 
     expect(dump.bootstrap.fontCatalogState).toBe("ready");
     expect(dump.document.nodeCount).toBe(1);
-    expect(dump.document.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(dump.document.version).toBe(LEGACY_DOCUMENT_VERSION);
     expect(dump.nodes).toHaveLength(1);
     expect(dump.nodes[0]?.id).toBe("debug-node");
     expect(dump.nodes[0]?.text).toBe("DEBUG");

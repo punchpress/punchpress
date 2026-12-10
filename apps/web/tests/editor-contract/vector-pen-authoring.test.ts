@@ -4,7 +4,7 @@ import {
   Editor,
   getGestureTolerancePx,
 } from "@punchpress/engine";
-import { PUNCH_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
 import { getNodeWorldPoint } from "../../../../packages/engine/src/primitives/rotation";
 
 const createRectanglePathDocument = () => {
@@ -69,7 +69,7 @@ const createRectanglePathDocument = () => {
         visible: true,
       },
     ],
-    version: PUNCH_DOCUMENT_VERSION,
+    version: LEGACY_DOCUMENT_VERSION,
   };
 };
 
@@ -367,7 +367,7 @@ const createOpenPathDocument = () => {
         visible: true,
       },
     ],
-    version: PUNCH_DOCUMENT_VERSION,
+    version: LEGACY_DOCUMENT_VERSION,
   };
 };
 

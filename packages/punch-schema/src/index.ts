@@ -44,7 +44,7 @@ export {
   DEFAULT_DOCUMENT_BASE_NAME,
   PUNCH_DOCUMENT_EXTENSION,
   PUNCH_DOCUMENT_MIME_TYPE,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   PUNCH_PNG_EXTENSION,
   PUNCH_PNG_MIME_TYPE,
   PUNCH_SVG_EXTENSION,
@@ -58,7 +58,7 @@ export {
   MissingDocumentFontsError,
   UnsupportedDocumentVersionError,
 } from "./errors";
-export { loadDesignDocument, parseDesignDocument } from "./load";
+export { parseDesignDocument } from "./load";
 export type {
   LocalFontCatalogResult,
   LocalFontCatalogState,
@@ -81,16 +81,55 @@ export {
   normalizeNodeForSchema,
   normalizeNodesForSchema,
 } from "./normalize";
+export type { PunchRecord, PunchStore } from "./create-punch-schema";
+export {
+  createPunchSchema,
+  createPunchStore,
+  punchSchema,
+} from "./create-punch-schema";
+export type {
+  FontFaceKey,
+  PunchFontFace,
+  PunchFontFaceSource,
+} from "./font-faces";
+export { findFontFace, getFontFaceKey } from "./font-faces";
+export type { PunchFile, PunchSnapshot } from "./file-format";
+export {
+  createPunchFileFromNodes,
+  createSnapshotFromNodes,
+  PUNCH_FILE_FORMAT_VERSION,
+  parsePunchFile,
+  serializePunchFile,
+} from "./file-format";
+export { convertLegacyNodes, toAssetRecordId } from "./legacy-document";
+export { getOrderedNodes } from "./node-order";
+export type { AssetRecord } from "./records/asset-record";
+export { AssetRecordType } from "./records/asset-record";
+export type {
+  CommentAnchor,
+  CommentRecord,
+  CommentThreadRecord,
+} from "./records/comment-records";
+export {
+  COMMENT_RECORD_TYPE_NAMES,
+  CommentRecordType,
+  CommentThreadRecordType,
+} from "./records/comment-records";
+export type { DocumentRecord } from "./records/document-record";
+export {
+  DOCUMENT_RECORD_ID,
+  DocumentRecordType,
+} from "./records/document-record";
+export type { NodeRecord } from "./records/node-record";
+export { NodeRecordType } from "./records/node-record";
+export type { PageRecord } from "./records/page-record";
+export { DEFAULT_PAGE_ID, PageRecordType } from "./records/page-record";
+export { findRecordIssues } from "./records/validate-records";
 export {
   createPunchPackage,
   isPunchPackageBytes,
   loadPunchPackageContents,
 } from "./package";
-export {
-  createDesignDocument,
-  saveDesignDocument,
-  serializeDesignDocument,
-} from "./save";
 export type {
   ArtboardNodeDocument,
   DesignDocument,
@@ -145,7 +184,7 @@ export {
 } from "./schema";
 export {
   extractEmbeddedDocumentJson,
-  parseEmbeddedDesignDocument,
+  parseEmbeddedPunchFile,
 } from "./svg-embedded-document";
 export { canonicalizeTreeOrder, findParentCycleIds } from "./tree-order";
 export {

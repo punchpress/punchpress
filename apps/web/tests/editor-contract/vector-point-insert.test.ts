@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { PUNCH_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
 
 const createRectangleContour = () => {
   return {
@@ -69,7 +69,7 @@ const createPathDocument = () => {
         visible: true,
       },
     ],
-    version: PUNCH_DOCUMENT_VERSION,
+    version: LEGACY_DOCUMENT_VERSION,
   };
 };
 

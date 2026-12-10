@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 import {
   PUNCH_CLIPBOARD_MIME_TYPE,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseClipboardContent,
   parseDesignDocument,
   UnsupportedDocumentVersionError,
@@ -85,7 +85,7 @@ describe("1.8 → 1.9 appearance migration", () => {
     );
     const [text, shape, path] = document.nodes as Record<string, any>[];
 
-    expect(document.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(document.version).toBe(LEGACY_DOCUMENT_VERSION);
     expect(text.appearance).toEqual({
       fills: [
         {
@@ -131,7 +131,7 @@ describe("1.8 → 1.9 appearance migration", () => {
 
     const saved = editor.serializeDocument();
 
-    expect(JSON.parse(saved).version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(JSON.parse(saved).version).toBe(LEGACY_DOCUMENT_VERSION);
     expect(parseDesignDocument(saved).nodes).toEqual(
       parseDesignDocument(legacyDocument([legacyShape])).nodes
     );
@@ -149,7 +149,7 @@ describe("1.8 → 1.9 appearance migration", () => {
       parseDesignDocument(
         legacyDocument(
           [{ ...legacyShape, appearance: { fills: [], strokes: [] } }],
-          PUNCH_DOCUMENT_VERSION
+          LEGACY_DOCUMENT_VERSION
         )
       )
     ).toThrow();
@@ -166,7 +166,7 @@ describe("1.8 → 1.9 appearance migration", () => {
       })
     );
 
-    expect(content.documentVersion).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(content.documentVersion).toBe(LEGACY_DOCUMENT_VERSION);
     expect(content.nodes[0]).toMatchObject({
       appearance: { fills: [{ opacity: 0.5, paint: { color: "#ff0000" } }] },
     });

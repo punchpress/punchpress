@@ -1,13 +1,7 @@
 import { PUNCH_DOCUMENT_MIME_TYPE } from "./constants";
-import { parseDesignDocument } from "./load";
-import { createRasterAssetRecord } from "./raster-assets";
-import { serializeDesignDocument } from "./save";
-import type {
-  DesignDocument,
-  ImageMimeTypeDocument,
-  RasterAssetDocument,
-} from "./schema";
-import { createZipArchive, readZipArchive } from "./zip";
+import { parsePunchFile, serializePunchFile } from "./file-format";
+import type { AssetRecord } from "./records/asset-record";
+import { createZipArchive, readZipArchive, type ZipEntry } from "./zip";
 
 const MIMETYPE_PATH = "mimetype";
 const DOCUMENT_PATH = "document.json";
@@ -44,7 +38,7 @@ const decodeDataUrl = (src: string) => {
     throw new Error("Raster asset source is not a data URL.");
   }
 
-  const mimeType = match[1] as ImageMimeTypeDocument;
+  const mimeType = match[1];
   const isBase64 = Boolean(match[2]);
   const payload = match[3] || "";
 
@@ -60,56 +54,6 @@ const encodeDataUrl = (bytes: Uint8Array, mimeType: string) => {
   return `data:${mimeType};base64,${encodeBase64(bytes)}`;
 };
 
-const stripRuntimeImageFields = (node: DesignDocument["nodes"][number]) => {
-  if (node.type !== "image") {
-    return node;
-  }
-
-  const {
-    mimeType: _mimeType,
-    src: _src,
-    ...packagedNode
-  } = node;
-  return packagedNode;
-};
-
-const getCurrentMimeType = (
-  mimeType: string,
-  fallback: ImageMimeTypeDocument
-) => {
-  return mimeType === "image/jpeg" || mimeType === "image/png"
-    ? mimeType
-    : fallback;
-};
-
-const createSingleRasterPackageEntry = (
-  node: Extract<DesignDocument["nodes"][number], { type: "image" }>
-) => {
-  if (!node.src) {
-    throw new Error(`Image node ${node.id} is missing raster source data.`);
-  }
-
-  const asset = createRasterAssetRecord(node);
-  const { bytes, mimeType } = decodeDataUrl(node.src);
-  const currentMimeType = getCurrentMimeType(mimeType, asset.currentMimeType);
-
-  return {
-    asset: {
-      ...asset,
-      currentMimeType,
-      hasAlpha: currentMimeType !== "image/jpeg",
-      originalMimeType: currentMimeType,
-      preferredExportMimeType: currentMimeType,
-    },
-    entries: [
-      {
-        data: bytes,
-        path: asset.ref,
-      },
-    ],
-  };
-};
-
 export const isPunchPackageBytes = (contents: ArrayBuffer | Uint8Array) => {
   const bytes = contents instanceof Uint8Array ? contents : new Uint8Array(contents);
 
@@ -122,27 +66,28 @@ export const isPunchPackageBytes = (contents: ArrayBuffer | Uint8Array) => {
   );
 };
 
+// The built-in asset store keeps pixels as data URLs in memory; a saved
+// `.punch` package moves them into `assets/raster/*` entries and points each
+// asset's `src` at its entry. Host URLs pass through untouched.
 export const createPunchPackage = (contents: string) => {
-  const document = parseDesignDocument(contents);
-  const packageAssets: DesignDocument["assets"] = {};
-  const assetEntries: Array<{ data: Uint8Array; path: string }> = [];
-  const packagedNodes = document.nodes.map((node) => {
-    if (node.type !== "image") {
-      return node;
+  const snapshot = parsePunchFile(contents);
+  const store = { ...snapshot.store };
+  const assetEntries: ZipEntry[] = [];
+
+  for (const record of Object.values(store)) {
+    if (record.typeName !== "asset" || !record.props.src?.startsWith("data:")) {
+      continue;
     }
 
-    const packageEntry = createSingleRasterPackageEntry(node);
+    const { bytes, mimeType } = decodeDataUrl(record.props.src);
+    const path = getAssetEntryPath(record, mimeType);
 
-    packageAssets[packageEntry.asset.id] = packageEntry.asset;
-    assetEntries.push(...packageEntry.entries);
-
-    return stripRuntimeImageFields(node);
-  });
-  const packageDocument = {
-    assets: packageAssets,
-    nodes: packagedNodes,
-    version: document.version,
-  };
+    assetEntries.push({ data: bytes, path });
+    store[record.id] = {
+      ...record,
+      props: { ...record.props, fileSize: bytes.length, src: path },
+    };
+  }
 
   return createZipArchive([
     {
@@ -150,9 +95,7 @@ export const createPunchPackage = (contents: string) => {
       path: MIMETYPE_PATH,
     },
     {
-      data: textEncoder.encode(
-        serializeDesignDocument(packageDocument as DesignDocument)
-      ),
+      data: textEncoder.encode(serializePunchFile({ ...snapshot, store })),
       path: DOCUMENT_PATH,
     },
     ...assetEntries,
@@ -176,33 +119,35 @@ export const loadPunchPackageContents = (
     throw new Error("Punch package is missing document.json.");
   }
 
-  const document = parseDesignDocument(textDecoder.decode(documentEntry));
-  const hydratedNodes = document.nodes.map((node) => {
-    if (node.type !== "image") {
-      return node;
+  const snapshot = parsePunchFile(textDecoder.decode(documentEntry));
+  const store = { ...snapshot.store };
+
+  for (const record of Object.values(store)) {
+    if (record.typeName !== "asset" || !record.props.src?.startsWith(ASSET_DIRECTORY)) {
+      continue;
     }
 
-    const asset = document.assets[node.assetId];
+    const entry = entries.get(record.props.src);
 
-    if (asset?.kind !== "raster") {
-      throw new Error(`Image node ${node.id} references a missing raster asset.`);
+    if (!entry) {
+      throw new Error(`Punch package is missing raster asset ${record.props.src}.`);
     }
 
-    const assetEntry = entries.get(asset.ref);
-
-    if (!assetEntry) {
-      throw new Error(`Punch package is missing raster asset ${asset.ref}.`);
-    }
-
-    return {
-      ...node,
-      mimeType: asset.currentMimeType,
-      src: encodeDataUrl(assetEntry, asset.currentMimeType),
+    store[record.id] = {
+      ...record,
+      props: {
+        ...record.props,
+        src: encodeDataUrl(entry, record.props.mimeType),
+      },
     };
-  });
+  }
 
-  return serializeDesignDocument({
-    ...document,
-    nodes: hydratedNodes,
-  });
+  return serializePunchFile({ ...snapshot, store });
+};
+
+const ASSET_DIRECTORY = "assets/";
+
+const getAssetEntryPath = (asset: AssetRecord, mimeType: string) => {
+  const name = asset.id.slice("asset:".length).replace(/[^a-zA-Z0-9_-]/g, "_");
+  return `${ASSET_DIRECTORY}raster/${name}.${mimeType === "image/jpeg" ? "jpg" : "png"}`;
 };

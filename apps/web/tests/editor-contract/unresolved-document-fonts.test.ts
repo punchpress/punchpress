@@ -3,7 +3,7 @@ import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
   getLocalFontId,
   MissingDocumentFontsError,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
 } from "@punchpress/punch-schema";
 
 const INTENDED_FONT = {
@@ -36,7 +36,7 @@ const documentContents = JSON.stringify({
       warp: { kind: "none" },
     },
   ],
-  version: PUNCH_DOCUMENT_VERSION,
+  version: LEGACY_DOCUMENT_VERSION,
 });
 
 const catalog = (state: "action-required" | "permission-denied" | "ready") => ({

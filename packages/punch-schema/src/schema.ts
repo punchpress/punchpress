@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { appearanceSchema } from "./appearance-schema";
 import { addVectorChildEffectIssues, effectsSchema } from "./effects-schema";
-import { PUNCH_DOCUMENT_VERSION, ROOT_PARENT_ID } from "./constants";
+import { LEGACY_DOCUMENT_VERSION, ROOT_PARENT_ID } from "./constants";
 import { findParentCycleIds } from "./tree-order";
 import {
   VECTOR_STROKE_LINE_CAP_VALUES,
@@ -286,15 +286,27 @@ export const nodeSchema = z.discriminatedUnion("type", [
 export const designDocumentSchema = z
   .object({
     assets: z.record(z.string(), documentAssetSchema).default({}),
-    version: z.literal(PUNCH_DOCUMENT_VERSION),
+    version: z.literal(LEGACY_DOCUMENT_VERSION),
     nodes: z.array(nodeSchema),
   })
   .strict()
   .superRefine((document, context) => {
-    const seenNodeIds = new Set<string>();
-    const nodeIds = new Set(document.nodes.map((node) => node.id));
+    addNodeTreeIssues(
+      document.nodes,
+      (assetId) => Boolean(document.assets[assetId]),
+      context
+    );
+  });
 
-    for (const [index, node] of document.nodes.entries()) {
+export const addNodeTreeIssues = (
+  nodes: readonly NodeDocument[],
+  hasAsset: (assetId: string) => boolean,
+  context: z.RefinementCtx
+) => {
+    const seenNodeIds = new Set<string>();
+    const nodeIds = new Set(nodes.map((node) => node.id));
+
+    for (const [index, node] of nodes.entries()) {
       if (seenNodeIds.has(node.id)) {
         context.addIssue({
           code: z.ZodIssueCode.custom,
@@ -322,7 +334,7 @@ export const designDocumentSchema = z
         });
       }
 
-      if (node.type === "image" && !document.assets[node.assetId]) {
+      if (node.type === "image" && !hasAsset(node.assetId)) {
         context.addIssue({
           code: z.ZodIssueCode.custom,
           message: `Unknown raster asset id: ${node.assetId}`,
@@ -331,7 +343,7 @@ export const designDocumentSchema = z
       }
 
       if (node.type === "path" && node.parentId !== ROOT_PARENT_ID) {
-        const parentNode = document.nodes.find(
+        const parentNode = nodes.find(
           (entry) => entry.id === node.parentId
         );
 
@@ -352,7 +364,7 @@ export const designDocumentSchema = z
       }
 
       if (node.type === "vector") {
-        const childNodes = document.nodes.filter(
+        const childNodes = nodes.filter(
           (entry) => entry.parentId === node.id
         );
 
@@ -374,7 +386,7 @@ export const designDocumentSchema = z
           });
         }
 
-        const childNodes = document.nodes.filter(
+        const childNodes = nodes.filter(
           (entry) => entry.parentId === node.id
         );
 
@@ -388,9 +400,9 @@ export const designDocumentSchema = z
       }
     }
 
-    addParentCycleIssues(document.nodes, context);
-    addVectorChildEffectIssues(document.nodes, context);
-  });
+    addParentCycleIssues(nodes, context);
+    addVectorChildEffectIssues(nodes, context);
+  };
 
 export const addParentCycleIssues = (
   nodes: readonly { id: string; parentId: string }[],

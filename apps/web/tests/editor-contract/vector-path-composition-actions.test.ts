@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { PUNCH_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
 
 const createPathNode = (id: string, parentId: string, x: number) => {
   return {
@@ -129,7 +129,7 @@ describe("vector path composition actions", () => {
               compoundPathId: "compound-1",
             },
           ],
-          version: PUNCH_DOCUMENT_VERSION,
+          version: LEGACY_DOCUMENT_VERSION,
         })
       )
     ).toThrow();

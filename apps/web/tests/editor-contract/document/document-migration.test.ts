@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   createRasterAssetId,
   migrateDocument,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
@@ -117,9 +117,9 @@ describe("migrateDocument", () => {
   });
 
   test("passes through current-version document without a nodes array as-is", () => {
-    const input = { version: PUNCH_DOCUMENT_VERSION, nodes: undefined };
+    const input = { version: LEGACY_DOCUMENT_VERSION, nodes: undefined };
     const result = migrateDocument(input) as typeof input;
-    expect(result.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(result.version).toBe(LEGACY_DOCUMENT_VERSION);
     expect(result.nodes).toBeUndefined();
   });
 });
@@ -144,7 +144,7 @@ describe("document normalization", () => {
     };
 
     const doc = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [legacyPathNode],
     };
 
@@ -173,7 +173,7 @@ describe("document normalization", () => {
     };
 
     const json = JSON.stringify({
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [legacyPathNode],
     });
 
@@ -183,7 +183,7 @@ describe("document normalization", () => {
 
   test("opacity clamping: value > 1 → 1", () => {
     const doc = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [{ type: "empty", id: "n1", parentId: "root", opacity: 7 }],
     };
     const result = migrateDocument(doc) as { nodes: Record<string, unknown>[] };
@@ -192,7 +192,7 @@ describe("document normalization", () => {
 
   test("opacity clamping: value < 0 → 0", () => {
     const doc = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [{ type: "empty", id: "n1", parentId: "root", opacity: -2 }],
     };
     const result = migrateDocument(doc) as { nodes: Record<string, unknown>[] };
@@ -201,7 +201,7 @@ describe("document normalization", () => {
 
   test("opacity defaults to 1 when missing", () => {
     const doc = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [{ type: "empty", id: "n1", parentId: "root" }],
     };
     const result = migrateDocument(doc) as { nodes: Record<string, unknown>[] };
@@ -210,7 +210,7 @@ describe("document normalization", () => {
 
   test("image node without assetId gets synthesized asset_<sanitized-nodeId>", () => {
     const doc = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [
         {
           ...VALID_IMAGE_NODE,
@@ -234,7 +234,7 @@ describe("document normalization", () => {
   test("asset map constructed from image node via parseDesignDocument", () => {
     const json = JSON.stringify({
       assets: {},
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [VALID_IMAGE_NODE],
     });
 
@@ -267,7 +267,7 @@ describe("document normalization", () => {
 
     const json = JSON.stringify({
       assets: { [assetId]: preExistingAsset },
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [VALID_IMAGE_NODE],
     });
 

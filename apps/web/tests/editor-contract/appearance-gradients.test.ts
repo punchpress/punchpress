@@ -14,7 +14,7 @@ import {
 import {
   DEFAULT_LOCAL_FONT,
   linearGradientPaintSchema,
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
 
@@ -67,7 +67,7 @@ describe("linear gradients", () => {
       JSON.stringify({ assets: {}, nodes: [], version: "1.9" })
     );
 
-    expect(document.version).toBe(PUNCH_DOCUMENT_VERSION);
+    expect(document.version).toBe(LEGACY_DOCUMENT_VERSION);
   });
 
   test("gradients map through the paint box in user space", () => {

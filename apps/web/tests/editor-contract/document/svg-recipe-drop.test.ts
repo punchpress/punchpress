@@ -6,7 +6,7 @@ import {
   recipeToComponentNodes,
 } from "@punchpress/engine";
 import {
-  PUNCH_DOCUMENT_VERSION,
+  LEGACY_DOCUMENT_VERSION,
   parseEmbeddedDesignDocument,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
@@ -118,7 +118,7 @@ const buildShapeRecipeNode = (
 const buildDocument = (nodes: Record<string, unknown>[]) => ({
   assets: {},
   nodes,
-  version: PUNCH_DOCUMENT_VERSION,
+  version: LEGACY_DOCUMENT_VERSION,
 });
 
 // ---------------------------------------------------------------------------
@@ -280,7 +280,7 @@ describe("recipeToComponentNodes", () => {
     expect(artboard).toBeDefined();
 
     const recipe = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       nodes: [buildShapeRecipeNode(400, 400)],
     };
     const { nodes } = recipeToComponentNodes(recipe, {
@@ -307,7 +307,7 @@ describe("recipeToComponentNodes", () => {
   test("insertComponentNodes recenters content on measured bounds", () => {
     const editor = new Editor();
     const recipe = {
-      version: PUNCH_DOCUMENT_VERSION,
+      version: LEGACY_DOCUMENT_VERSION,
       // Real size matters here: naive pre-insert centering (transform x/y
       // only) cannot know it; the measured recenter must correct for it.
       nodes: [buildShapeRecipeNode(400, 400, 200, 400)],
