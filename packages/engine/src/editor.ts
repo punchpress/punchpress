@@ -323,6 +323,7 @@ import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { openImage as openEditorImage } from "./document/open-image";
 import { HandTool } from "./tools/hand-tool";
+import { LassoTool } from "./tools/selection/lasso-tool";
 import { MarqueeTool } from "./tools/selection/marquee-tool";
 import type { SelectionToolSettings } from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
@@ -513,6 +514,7 @@ export class Editor {
       ["node", new NodeTool(this)],
       ["hand", new HandTool(this)],
       ["marquee", new MarqueeTool(this)],
+      ["lasso", new LassoTool(this)],
       ["pen", new PenTool(this)],
       ["shape", new ShapeTool(this)],
       ["text", new TextTool(this)],

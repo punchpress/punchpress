@@ -3,6 +3,7 @@ const TOOL_SHORTCUTS = {
   b: "brush",
   e: "eraser",
   h: "hand",
+  l: "lasso",
   m: "marquee",
   p: "pen",
   t: "text",
