@@ -18,6 +18,10 @@ export {
   createSolidAppearance,
 } from "./appearance/appearance-layers";
 export { resolveDrawPaint } from "./appearance/appearance-paint-servers";
+export type {
+  ExternalContent,
+  ExternalContentHandler,
+} from "./external-content/external-content";
 export { importSvg } from "./import/svg/import-svg";
 export type {
   SvgImportIssue,

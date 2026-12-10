@@ -1,4 +1,10 @@
 import { MAIN_LANE } from "@punchpress/store";
+import {
+  createDefaultExternalContentHandlers,
+  type ExternalContent,
+  type ExternalContentHandler,
+  type ExternalContentType,
+} from "./external-content/external-content";
 import { getNodeX } from "./nodes/text/model";
 import { getTextCaretStops } from "./nodes/text/text-caret-stops";
 import {
@@ -486,6 +492,9 @@ export interface Editor {
 }
 
 export class Editor {
+  private readonly externalContentHandlers =
+    createDefaultExternalContentHandlers();
+
   constructor({
     accent = UI_ACCENT,
     assets = null,
@@ -2736,6 +2745,25 @@ export class Editor {
     this.history.clear();
     this.editingHistoryMark = null;
     this.markDocumentSaved();
+  }
+
+  // tldraw `Editor.registerExternalContentHandler`: a null handler makes
+  // that content kind a no-op.
+  registerExternalContentHandler<Type extends ExternalContentType>(
+    type: Type,
+    handler: ExternalContentHandler<Type> | null
+  ) {
+    (this.externalContentHandlers as Record<string, unknown>)[type] = handler;
+  }
+
+  putExternalContent<Type extends ExternalContentType>(
+    content: Extract<ExternalContent, { type: Type }>
+  ) {
+    const handler = this.externalContentHandlers[
+      content.type
+    ] as ExternalContentHandler<Type> | null;
+
+    return handler ? handler(this, content) : Promise.resolve(null);
   }
 
   // tldraw `Editor.run`: one store transaction and, outside a gesture, one
