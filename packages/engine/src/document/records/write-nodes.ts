@@ -62,14 +62,18 @@ export const writeNodesToStore = (
       getPixelAssetId(pixels, records, assetPuts, resolveSrc);
 
     nodePuts.push(
-      toNodeRecord(withMaskAssetId(node, writePixels), index as string, current?.meta ?? {}, (imageNode) =>
-        writePixels({
-          assetId: imageNode.assetId || createRasterAssetId(imageNode.id),
-          create: (id, src, assetMeta) =>
-            createImageAsset(id, imageNode, src, assetMeta),
-          nodeId: imageNode.id,
-          src: imageNode.src || null,
-        })
+      toNodeRecord(
+        withMaskAssetId(node, writePixels),
+        index as string,
+        current?.meta ?? {},
+        (imageNode) =>
+          writePixels({
+            assetId: imageNode.assetId || createRasterAssetId(imageNode.id),
+            create: (id, src, assetMeta) =>
+              createImageAsset(id, imageNode, src, assetMeta),
+            nodeId: imageNode.id,
+            src: imageNode.src || null,
+          })
       )
     );
   }
@@ -78,7 +82,11 @@ export const writeNodesToStore = (
     (id) => records[id].typeName === "node" && !nextIds.has(id)
   );
 
-  if (assetPuts.size === 0 && nodePuts.length === 0 && removedIds.length === 0) {
+  if (
+    assetPuts.size === 0 &&
+    nodePuts.length === 0 &&
+    removedIds.length === 0
+  ) {
     return;
   }
 
@@ -101,8 +109,11 @@ const toNodeRecord = (
   const node = input.parentId ? input : { ...input, parentId: ROOT_PARENT_ID };
 
   if (node.type === "path") {
-    const { closed: _closed, segments: _segments, ...pathNode } =
-      normalizePathNodeContours(node);
+    const {
+      closed: _closed,
+      segments: _segments,
+      ...pathNode
+    } = normalizePathNodeContours(node);
     return { ...pathNode, index, meta, typeName: "node" };
   }
 
@@ -133,7 +144,10 @@ interface PixelRef {
 }
 
 // A layer mask's pixels move onto their own asset like image pixels do.
-const withMaskAssetId = (node: any, writePixels: (pixels: PixelRef) => string) => {
+const withMaskAssetId = (
+  node: any,
+  writePixels: (pixels: PixelRef) => string
+) => {
   if (!node.mask?.src) {
     return node;
   }

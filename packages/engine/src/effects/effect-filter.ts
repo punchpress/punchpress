@@ -48,12 +48,14 @@ export const getEffectPresentation = (
 
 // One SVG filter graph per owner: every shadow branches from SourceAlpha
 // (offset, optional blur, flood, composite) and merges in list order under
-// SourceGraphic. Blur follows CSS box-shadow: stdDeviation = blur / 2. The
+// SourceGraphic (or alone, with `shadowsOnly`, for a clip base whose content
+// paints separately). Blur follows CSS box-shadow: stdDeviation = blur / 2. The
 // region is the ink plus each shadow's offset ink grown by 4σ, in the owner's
 // local coordinates.
 export const buildEffectFilter = (
   { effects, ink }: EffectPresentation,
-  id: string
+  id: string,
+  { shadowsOnly = false }: { shadowsOnly?: boolean } = {}
 ): SvgElement => {
   const region = getEffectRegion(effects, ink);
   const primitives: SvgElement[] = [];
@@ -118,7 +120,15 @@ export const buildEffectFilter = (
         key: `m${index}`,
         tag: "feMergeNode" as const,
       })),
-      { attributes: { in: "SourceGraphic" }, key: "source", tag: "feMergeNode" },
+      ...(shadowsOnly
+        ? []
+        : [
+            {
+              attributes: { in: "SourceGraphic" },
+              key: "source",
+              tag: "feMergeNode" as const,
+            },
+          ]),
     ],
     key: "merge",
     tag: "feMerge",

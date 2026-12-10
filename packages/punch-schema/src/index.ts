@@ -177,11 +177,7 @@ export type {
   LayerMaskDocument,
   VectorMaskDocument,
 } from "./mask-schema";
-export {
-  createMaskAssetRecord,
-  withMaskSrc,
-  withoutMaskSrc,
-} from "./mask-assets";
+export { createMaskAssetRecord, withoutMaskSrc } from "./mask-assets";
 export {
   getNodeAssetIds,
   layerMaskSchema,

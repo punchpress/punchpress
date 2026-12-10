@@ -22,19 +22,24 @@ export interface SvgElement {
   tag:
     | "clipPath"
     | "defs"
+    | "feComponentTransfer"
     | "feComposite"
     | "feFlood"
+    | "feFuncA"
     | "feGaussianBlur"
+    | "feImage"
     | "feMerge"
     | "feMergeNode"
     | "feOffset"
     | "filter"
     | "g"
+    | "image"
     | "linearGradient"
     | "mask"
     | "path"
     | "rect"
-    | "stop";
+    | "stop"
+    | "svg";
 }
 
 type MakeId = (key: string) => string;

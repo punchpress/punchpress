@@ -118,7 +118,9 @@ export class NodeProjection {
   // primary contour that engine code reads.
   private toNode(record: NodeRecord, records: Records) {
     const src =
-      record.type === "image" ? this.getAssetSrc(record.assetId, records) : null;
+      record.type === "image"
+        ? this.getAssetSrc(record.assetId, records)
+        : null;
     const maskSrc =
       "mask" in record && record.mask?.assetId
         ? this.getAssetSrc(record.mask.assetId, records)
@@ -129,8 +131,12 @@ export class NodeProjection {
       return cached.node;
     }
 
-    const { index: _index, meta: _meta, typeName: _typeName, ...node } =
-      record as NodeRecord & Record<string, unknown>;
+    const {
+      index: _index,
+      meta: _meta,
+      typeName: _typeName,
+      ...node
+    } = record as NodeRecord & Record<string, unknown>;
     const asset = record.type === "image" ? records[record.assetId] : null;
 
     if (maskSrc) {

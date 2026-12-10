@@ -1,5 +1,6 @@
 import {
   PUNCH_FILE_FORMAT_VERSION,
+  ROOT_PARENT_ID,
   type NodeDocument,
   type TextNodeDocument,
 } from "@punchpress/punch-schema";
@@ -11,8 +12,7 @@ export interface ExportDocument {
   nodes: readonly NodeDocument[];
 }
 import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
-import { buildSvgExport } from "../nodes/node-svg-export";
-import { isDescendantOf } from "../nodes/node-tree";
+import { buildSvgExport } from "./svg-export/svg-export";
 import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
 
 const escapeMetadata = (value: string) => {
@@ -20,46 +20,6 @@ const escapeMetadata = (value: string) => {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-};
-
-const isNodeVisibleForExport = (document, node) => {
-  if (node.visible === false) {
-    return false;
-  }
-
-  return !document.nodes.some((ancestorNode) => {
-    return (
-      ancestorNode.id !== node.id &&
-      ancestorNode.visible === false &&
-      isDescendantOf(document.nodes, node.id, ancestorNode.id)
-    );
-  });
-};
-
-const shouldExportNode = (document, node) => {
-  if (node.type === "group" || node.visible === false) {
-    return false;
-  }
-
-  if (
-    node.type === "path" &&
-    document.nodes.find((parentNode) => parentNode.id === node.parentId)
-      ?.type === "vector"
-  ) {
-    return false;
-  }
-
-  return isNodeVisibleForExport(document, node);
-};
-
-const getNodeOpacity = (node) => {
-  return typeof node.opacity === "number" ? node.opacity : 1;
-};
-
-const getNodeById = (document) => {
-  return new Map<string, unknown>(
-    document.nodes.map((node) => [node.id, node])
-  );
 };
 
 const buildGeometryById = async (document, loadFont) => {
@@ -121,12 +81,9 @@ export const exportDesignDocument = async (
   document: ExportDocument,
   loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
 ) => {
-  const nodes = document.nodes.filter((node) =>
-    shouldExportNode(document, node)
-  );
   const geometryById = await buildGeometryById(document, loadFont);
-  const svg = buildSvgExport(nodes, geometryById, {
-    nodeById: getNodeById(document),
+  const svg = buildSvgExport(document.nodes, geometryById, {
+    rootId: ROOT_PARENT_ID,
   });
 
   return withDocumentMetadata(svg, document);
@@ -143,20 +100,13 @@ export const exportArtboardSvg = async (
     return null;
   }
 
-  const nodes = document.nodes.filter((node) => {
-    return (
-      node.id !== artboard.id &&
-      isDescendantOf(document.nodes, node.id, artboard.id) &&
-      shouldExportNode(document, node)
-    );
-  });
   const geometryById = await buildGeometryById(document, loadFont);
-  const svg = buildSvgExport(nodes, geometryById, {
+  const svg = buildSvgExport(document.nodes, geometryById, {
     background: artboard.background,
     height: artboard.height,
-    nodeById: getNodeById(document),
     offsetX: artboard.transform.x,
     offsetY: artboard.transform.y,
+    rootId: artboard.id,
     width: artboard.width,
   });
 

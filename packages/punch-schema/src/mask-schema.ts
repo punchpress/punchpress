@@ -60,7 +60,7 @@ export const layerMaskSchema = z
   })
   .strict();
 
-export const layerMaskRecordSchema = layerMaskSchema
+const layerMaskRecordSchema = layerMaskSchema
   .omit({ src: true })
   .extend({ assetId: z.string().startsWith("asset:").nullable() });
 
@@ -91,7 +91,11 @@ export const maskRecordFields = {
 interface MaskableNode {
   clipped?: boolean;
   id: string;
-  mask?: { assetId?: string | null; linked: boolean; placement?: unknown } | null;
+  mask?: {
+    assetId?: string | null;
+    linked: boolean;
+    placement?: unknown;
+  } | null;
   parentId: string;
   type: string;
   vectorMask?: { linked: boolean; placement?: unknown } | null;
@@ -133,11 +137,21 @@ export const addMaskIssues = (
       vectorIds.has(node.parentId) &&
       (node.mask || node.vectorMask || node.clipped)
     ) {
-      addIssue(context, index, "mask", `Paths inside a vector have no masks: ${node.id}`);
+      addIssue(
+        context,
+        index,
+        "mask",
+        `Paths inside a vector have no masks: ${node.id}`
+      );
     }
 
     if (node.mask?.assetId && !hasAsset(node.mask.assetId)) {
-      addIssue(context, index, "mask", `Unknown mask asset id: ${node.mask.assetId}`);
+      addIssue(
+        context,
+        index,
+        "mask",
+        `Unknown mask asset id: ${node.mask.assetId}`
+      );
     }
 
     for (const key of ["mask", "vectorMask"] as const) {
