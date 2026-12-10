@@ -104,8 +104,9 @@ export const createCanvas2dPlanePixels = ({
       }
 
       const { canvas } = record.presentation;
+      const surfaceToPixels = getSurfaceToPixels(canvas, layer.bounds);
       const planeToPixels = multiplyMatrix(
-        getSurfaceToPixels(canvas, layer.bounds),
+        surfaceToPixels,
         layer.planeToSurface
       );
       const region = getPixelRegion(planeToPixels, mask.rect, canvas);
@@ -126,6 +127,17 @@ export const createCanvas2dPlanePixels = ({
       context.beginPath();
       context.rect(region.x, region.y, region.width, region.height);
       context.clip();
+      if (operation === "clear") {
+        // Delete and Cut reach only what the layer shows (and Cut copied);
+        // pixels a crop hides survive. Fill may grow the layer, so it is not
+        // clipped.
+        const { height, width, x, y } = layer.visibleBounds;
+
+        context.setTransform(...toArgs(surfaceToPixels));
+        context.beginPath();
+        context.rect(x, y, width, height);
+        context.clip();
+      }
       context.setTransform(...toArgs(planeToPixels));
       if (operation === "clear") {
         context.globalCompositeOperation = "destination-out";

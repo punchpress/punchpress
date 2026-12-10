@@ -161,6 +161,88 @@ test("a cropped Raster reads and clears the pixels its selection shows", async (
   });
 });
 
+test("Delete over a cropped Frame-child Raster keeps the pixels its crop hides", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  const src = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+    canvas.width = 256;
+    canvas.height = 256;
+    context.fillStyle = "#ff0000";
+    context.fillRect(0, 0, 256, 256);
+    return canvas.toDataURL("image/png");
+  });
+  const placement = { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 };
+
+  await loadDocument(
+    page,
+    JSON.stringify({
+      nodes: [
+        {
+          background: "#ffffff",
+          height: 256,
+          id: "frame",
+          locked: false,
+          name: "Frame",
+          parentId: "root",
+          transform: placement,
+          type: "artboard",
+          visible: true,
+          width: 256,
+        },
+        {
+          ...JSON.parse(createPaintedDocument(src)).nodes[0],
+          parentId: "frame",
+        },
+      ],
+      version: "1.12",
+    })
+  );
+  await resetViewport(page);
+  await setViewport(page, { x: 0, y: 0, zoom: 1 });
+  await expect(
+    page.locator(
+      `[data-node-id="${RASTER_ID}"] [data-testid="raster-resident-canvas"] canvas`
+    )
+  ).toBeVisible();
+
+  const alpha = await page.evaluate(async (id) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+
+    editor.select(id);
+    editor.startCrop(id);
+    editor.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
+    editor.commitCrop();
+    const node = editor.getNode(id);
+    const { bounds } = editor.rasterSurface.getSurfaceGeometry(id, {
+      height: node.baseHeight ?? node.height,
+      width: node.baseWidth ?? node.width,
+      x: node.baseX ?? 0,
+      y: node.baseY ?? 0,
+    });
+    const { canvas } = editor.rasterSurface.getPresentation(id);
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+    const at = (x: number) =>
+      context.getImageData(
+        Math.floor(((x - bounds.x) * canvas.width) / bounds.width),
+        Math.floor(((128 - bounds.y) * canvas.height) / bounds.height),
+        1,
+        1
+      ).data[3];
+    const hiddenBefore = at(-64);
+
+    editor.pixelSelection.selectRect({ height: 256, width: 256, x: 0, y: 0 });
+    await editor.pixelSelection.clear();
+
+    return { hidden: at(-64), hiddenBefore, visible: at(64) };
+  }, RASTER_ID);
+
+  expect(alpha).toEqual({ hidden: 255, hiddenBefore: 255, visible: 0 });
+});
+
 const getImageNodeIds = (page) =>
   page.evaluate(() =>
     (window.__PUNCHPRESS_EDITOR__?.nodes ?? [])
