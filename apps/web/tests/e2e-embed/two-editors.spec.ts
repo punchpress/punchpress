@@ -243,7 +243,7 @@ test("dragging a host opacity slider is one undo step in that editor", async ({
 
   await hostB.getByRole("button", { name: "Shape" }).click();
   await dragOnCanvas(page, "b");
-  await hostB.getByRole("button", { name: "Select" }).click();
+  await hostB.getByRole("button", { exact: true, name: "Select" }).click();
   const canvasBox = await page.locator(editorCanvas("b")).boundingBox();
   const outlineBox = await page
     .locator('[data-host-editor="b"] [data-testid="host-selection-outline"]')

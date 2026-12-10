@@ -3,7 +3,7 @@ import { translation } from "./mask-rebase";
 import { fromMatrixArray, toMatrixArray } from "./mask-space";
 import { getMaskTarget, type MaskPart } from "./mask-target";
 
-interface MovableMask {
+export interface MovableMask {
   nodeId: string;
   part: Exclude<MaskPart, "content">;
   placement: readonly number[];
