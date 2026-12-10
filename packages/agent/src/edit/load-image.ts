@@ -28,8 +28,8 @@ export const loadImage = async (
       : (await fetchImage(source.url)).bytes;
   const info = readImageInfo(bytes);
 
-  if (!info) {
-    throw new AgentOpError("Images must be PNG or JPEG.");
+  if (!info || info.width === 0 || info.height === 0) {
+    throw new AgentOpError("Images must be PNG or JPEG with a size in their header.");
   }
 
   if (
@@ -48,14 +48,31 @@ export const loadImage = async (
   };
 };
 
+// Stays under the desktop bridge's 30 s call timeout, so a slow host
+// fails the call instead of committing after the agent gave up.
+const FETCH_TIMEOUT_MS = 20_000;
+const MAX_BYTES = 64 * 1024 * 1024;
+
 export const fetchImageWithGlobalFetch: FetchImage = async (url) => {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch((error) => {
+    throw new AgentOpError(`Fetching ${url} failed: ${error instanceof Error ? error.message : error}.`);
+  });
 
   if (!response.ok) {
     throw new AgentOpError(`Fetching ${url} failed: ${response.status}.`);
   }
 
-  return { bytes: new Uint8Array(await response.arrayBuffer()) };
+  if (Number(response.headers.get("content-length")) > MAX_BYTES) {
+    throw new AgentOpError(`${url} is over ${MAX_BYTES / 1024 / 1024} MB.`);
+  }
+
+  const bytes = new Uint8Array(await response.arrayBuffer());
+
+  if (bytes.byteLength > MAX_BYTES) {
+    throw new AgentOpError(`${url} is over ${MAX_BYTES / 1024 / 1024} MB.`);
+  }
+
+  return { bytes };
 };
 
 const decodeDataUrl = (dataUrl: string) => {
@@ -87,7 +104,17 @@ const readImageInfo = (bytes: Uint8Array) => {
     let offset = 2;
 
     while (offset + 9 < bytes.length) {
+      if (bytes[offset] !== 0xff) return null;
+      // Fill bytes and standalone markers (TEM, RSTn) carry no length.
+      if (bytes[offset + 1] === 0xff) {
+        offset += 1;
+        continue;
+      }
       const marker = view.getUint16(offset);
+      if (marker === 0xff01 || (marker >= 0xffd0 && marker <= 0xffd7)) {
+        offset += 2;
+        continue;
+      }
       const length = view.getUint16(offset + 2);
       const isFrame =
         marker >= 0xffc0 && marker <= 0xffcf && ![0xffc4, 0xffc8, 0xffcc].includes(marker);

@@ -52,6 +52,10 @@ export const applyAgentEdit = async (
     return { error: "busy: the person is mid-gesture; retry shortly.", ok: false, opIndex: -1 };
   }
 
+  if (!context.isOpen()) {
+    return { error: "The document was closed or switched away from; read_document again.", ok: false, opIndex: -1 };
+  }
+
   const before = editor.store.getRecords();
   const copy = new WorkingCopy(before);
   const touched = new Set<string>();
@@ -86,7 +90,7 @@ export const applyAgentEdit = async (
     }
   }
 
-  touchAgentPresence(editor, context.agent, framesOf(copy, touched));
+  touchAgentPresence(editor, context.agent, framesOf(copy, new WorkingCopy(before), touched));
 
   return {
     created: diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id),
@@ -132,11 +136,13 @@ const diffRecords = (before: Readonly<Record<string, PunchRecord>>, after: Map<s
   removed: Object.keys(before).filter((id) => !after.has(id)),
 });
 
-const framesOf = (copy: WorkingCopy, nodeIds: Set<string>) => {
+// Deleted nodes find their frame in the pre-batch records.
+const framesOf = (copy: WorkingCopy, before: WorkingCopy, nodeIds: Set<string>) => {
   const frames = new Set<string>();
   for (const nodeId of nodeIds) {
-    const frame = copy.hasNode(nodeId) ? copy.frameOf(nodeId) : null;
-    if (frame) frames.add(frame.id);
+    const source = copy.hasNode(nodeId) ? copy : before.hasNode(nodeId) ? before : null;
+    const frame = source?.frameOf(nodeId);
+    if (frame && copy.hasNode(frame.id)) frames.add(frame.id);
   }
   return [...frames];
 };

@@ -40,6 +40,8 @@ export const opHandlers: {
   create: (op, ctx) => [create(op.node, ctx)],
   delete: (op, { copy }) => {
     for (const nodeId of op.ids) {
+      // Already gone with an ancestor or an emptied group earlier in this op.
+      if (!copy.hasNode(nodeId)) continue;
       const node = copy.node(nodeId);
       for (const childId of copy.descendants(nodeId)) {
         copy.remove(childId);
@@ -49,8 +51,12 @@ export const opHandlers: {
     }
     return op.ids;
   },
-  move: (op, { copy, defaultParentId }) => {
-    const parentId = op.parentId ?? defaultParentId;
+  move: (op, { copy }) => {
+    // No parentId = reorder within the current parent.
+    const parentId = op.parentId ?? copy.node(op.ids[0]).parentId;
+    if (!op.parentId && op.ids.some((nodeId) => copy.node(nodeId).parentId !== parentId)) {
+      throw new AgentOpError("Nodes reordered without parentId must share a parent.");
+    }
     assertContainer(copy, parentId);
     const indices = copy.indicesAt(parentId, op.index, op.ids.length, new Set(op.ids));
 
@@ -119,13 +125,16 @@ export const opHandlers: {
     const node = copy.node(op.id) as any;
     const { op: _op, id: _id, font, fill, ...fields } = op as Record<string, any>;
     const origin = copy.frameOrigin(node.parentId);
-    const next = { ...node, transform: { ...node.transform } };
+    const next = node.transform ? { ...node, transform: { ...node.transform } } : { ...node };
 
     for (const [key, value] of Object.entries(fields)) {
       if (RESERVED_KEYS.has(key)) {
         throw new AgentOpError(`${key} cannot be updated here${key === "parentId" || key === "index" ? "; use move" : ""}.`);
       }
       if ((TRANSFORM_KEYS as readonly string[]).includes(key)) {
+        if (!node.transform || node.type === "group") {
+          throw new AgentOpError(`A ${node.type} has no ${key} of its own; update its children.`);
+        }
         next.transform[key] = key === "x" ? origin.x + value : key === "y" ? origin.y + value : value;
       } else if (node.type === "image" && (key === "width" || key === "height")) {
         // The engine's image resize: display box scales, pixels stay.

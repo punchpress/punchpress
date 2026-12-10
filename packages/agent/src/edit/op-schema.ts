@@ -79,7 +79,6 @@ const createNode = z.discriminatedUnion("type", [
     shape: z.enum(["polygon", "ellipse", "star"]),
     width: z.number().positive(),
     height: z.number().positive(),
-    points: z.number().int().min(3).optional(),
     cornerRadius: z.number().min(0).optional(),
     fill: color.optional(),
     appearance: z.any().optional(),
@@ -93,7 +92,7 @@ const createNode = z.discriminatedUnion("type", [
 ]);
 
 const imageSource = z.union([
-  z.object({ url: z.string().url() }),
+  z.object({ url: z.string().url().regex(/^https?:\/\//i, "url must be http or https") }),
   z.object({ dataUrl: z.string().startsWith("data:image/") }),
   z.object({ assetId: z.string().startsWith("asset:") }),
 ]);

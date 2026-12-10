@@ -22,6 +22,9 @@ export type ToolContent =
   | { type: "image"; data: string; mimeType: "image/png" };
 
 const SCREENSHOT_LONG_EDGE = 1568;
+// Chromium's canvas limits: 16,384 px a side, about 268 MP.
+const MAX_CANVAS_EDGE = 16_384;
+const MAX_CANVAS_PIXELS = 268_000_000;
 
 const target = {
   frame: z.string().optional().describe("Frame id. Omitted: the frame holding the selection, else the only frame."),
@@ -40,7 +43,7 @@ export const agentTools = {
     description: "A frame's or node's layers as a tree of focused nodes: record fields plus frame-local x/y (see `origin`) and drawn `bounds`.",
     input: z.object({ ...target, node: z.string().optional().describe("Read under this node instead of a frame."), depth: z.number().int().min(1).optional() }),
     run: ({ editor }: ToolCall, args: { frame?: string; node?: string; depth?: number }) =>
-      json(readNodes(editor, args.node ?? resolveFrameId(editor, args.frame) ?? "root", args.depth)),
+      json(readNodes(editor, args.node ?? resolveFrameId(editor, args.frame, { optional: true }) ?? "root", args.depth)),
   },
   read_selection: {
     description: "The nodes the person has selected, as focused nodes. For 'this' / 'the selected ...'.",
@@ -52,7 +55,7 @@ export const agentTools = {
     input: z.object({ ...target, ops: z.array(z.record(z.string(), z.unknown())).min(1) }),
     run: async ({ agent, editor, host }: ToolCall, args: { frame?: string; ops: unknown[] }) => {
       const result = await applyAgentEdit(
-        { agent, editor, fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch, fonts: listAgentFonts(host, editor) },
+        { agent, editor, fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch, fonts: listAgentFonts(host, editor), isOpen: () => host.isOpen?.(editor) ?? true },
         { frameId: resolveFrameId(editor, args.frame, { optional: true }), ops: args.ops }
       );
       return "error" in result ? error(`Op ${result.opIndex}: ${result.error}`) : json(result);
@@ -63,6 +66,7 @@ export const agentTools = {
     input: z.object({ ...target, region: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }).optional(), scale: z.number().min(0.05).max(2).optional() }),
     run: async ({ editor, host }: ToolCall, args: { frame?: string; region?: { x: number; y: number; width: number; height: number }; scale?: number }) => {
       const frameId = resolveFrameId(editor, args.frame);
+      assertNotEditingText(editor);
       const frame: any = editor.getNode(frameId);
       const box = args.region ?? { height: frame.height, width: frame.width, x: 0, y: 0 };
       const scale = args.scale ?? Math.min(1, SCREENSHOT_LONG_EDGE / Math.max(box.width, box.height));
@@ -76,8 +80,19 @@ export const agentTools = {
   export_frame: {
     description: "Save a frame at full print size as PNG or SVG (fonts embedded). For deliverables; use get_screenshot to look.",
     input: z.object({ ...target, format: z.enum(["png", "svg"]).optional(), scale: z.number().min(0.1).max(4).optional(), to: z.string().optional().describe("Folder; host default when omitted.") }),
-    run: async ({ editor, host }: ToolCall, args: { frame?: string; format?: "png" | "svg"; scale?: number; to?: string }) =>
-      json(await host.exportFrame(editor, { format: args.format ?? "png", frameId: resolveFrameId(editor, args.frame), scale: args.scale ?? 1, to: args.to })),
+    run: async ({ editor, host }: ToolCall, args: { frame?: string; format?: "png" | "svg"; scale?: number; to?: string }) => {
+      const frameId = resolveFrameId(editor, args.frame);
+      assertNotEditingText(editor);
+      const frame: any = editor.getNode(frameId);
+      const scale = args.scale ?? 1;
+      const tooBig =
+        Math.max(frame.width, frame.height) * scale > MAX_CANVAS_EDGE ||
+        frame.width * frame.height * scale * scale > MAX_CANVAS_PIXELS;
+      if (args.format !== "svg" && tooBig) {
+        throw new AgentToolError(`At scale ${scale} this frame is too large to render (${MAX_CANVAS_EDGE} px a side, 268 MP); use a smaller scale.`);
+      }
+      return json(await host.exportFrame(editor, { format: args.format ?? "png", frameId, scale, to: args.to }));
+    },
   },
   start_working: {
     description: "Show the person you are working on these frames or nodes (a shimmer), e.g. before a long image generation. Edits mark what they touch on their own.",
@@ -120,4 +135,12 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 const error = (message: string): never => {
   throw new AgentToolError(message);
+};
+
+// Rendering commits the person's open text edit (engine `getDocumentAsync`),
+// so looking waits until they finish typing.
+const assertNotEditingText = (editor: Editor) => {
+  if (editor.editingNodeId) {
+    throw new AgentToolError("busy: the person is editing text; retry shortly.");
+  }
 };

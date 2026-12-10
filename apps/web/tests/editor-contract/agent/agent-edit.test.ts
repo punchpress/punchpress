@@ -200,6 +200,44 @@ describe("agent edit", () => {
     expect(error).toContain("arch bend must be between -2 and 2");
   });
 
+  test("move without parentId reorders in place; delete tolerates overlapping ids", async () => {
+    const { call, editor } = setup();
+    const shape = (id: string) => ({
+      op: "create",
+      node: {
+        type: "shape",
+        id,
+        parentId: "f",
+        shape: "ellipse",
+        width: 10,
+        height: 10,
+      },
+    });
+    await call("edit", {
+      ops: [
+        { op: "create", node: { type: "frame", id: "f" } },
+        { op: "create", node: { type: "frame", id: "g" } },
+        shape("a"),
+        shape("b"),
+        {
+          op: "create",
+          node: { type: "group", id: "grp", childIds: ["a", "b"] },
+        },
+      ],
+    });
+
+    const moved = await call("edit", {
+      ops: [{ op: "move", ids: ["b"], index: 0 }],
+    });
+    expect(moved.error).toBeUndefined();
+    expect(editor.getNode("b").parentId).toBe("grp");
+
+    const deleted = await call("edit", {
+      ops: [{ op: "delete", ids: ["f", "a"] }],
+    });
+    expect(deleted.value.deleted.sort()).toEqual(["a", "b", "f", "grp"]);
+  });
+
   test("moving a frame carries its contents; reparenting keeps canvas position", async () => {
     const { call, editor } = setup();
     await call("edit", {

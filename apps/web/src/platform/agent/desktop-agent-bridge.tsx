@@ -5,6 +5,8 @@ import {
   finishAgentPresence,
   handleToolCall,
 } from "@punchpress/agent";
+import type { Editor } from "@punchpress/engine";
+import { useRef } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useEditor } from "../../editor-react/use-editor";
 import { renderFramePng } from "./render-frame-png";
@@ -13,6 +15,8 @@ import { renderFramePng } from "./render-frame-png";
 // here, where the live editor of the active tab answers it.
 export const DesktopAgentBridge = () => {
   const editor = useEditor();
+  const activeEditor = useRef(editor);
+  activeEditor.current = editor;
 
   useElectronIpcEvent(
     window.electron?.agentTools?.onRequest,
@@ -38,7 +42,7 @@ export const DesktopAgentBridge = () => {
         }
 
         const value = await handleToolCall(
-          createDesktopAgentHost(editor),
+          createDesktopAgentHost(editor, () => activeEditor.current),
           request.agent,
           {
             args: request.args,
@@ -58,7 +62,10 @@ export const DesktopAgentBridge = () => {
   return null;
 };
 
-const createDesktopAgentHost = (editor): AgentHost => ({
+const createDesktopAgentHost = (
+  editor: Editor,
+  getActiveEditor: () => Editor
+): AgentHost => ({
   exportFrame: async (editor, { format, frameId, scale, to }) => {
     const frame = editor.getNode(frameId);
     const bytes =
@@ -69,11 +76,12 @@ const createDesktopAgentHost = (editor): AgentHost => ({
         : (await renderFramePng(editor, { frameId, scale })).png;
     const location = await window.electron.agentTools.writeExport({
       bytes,
-      fileName: `${frame.name || "frame"}.${format}`,
+      fileName: `${(frame.name || "frame").replace(/[/\\:]/g, "-")}.${format}`,
       folder: to,
     });
     return { location };
   },
   getEditor: () => editor,
+  isOpen: (target) => target === getActiveEditor(),
   renderFrame: renderFramePng,
 });

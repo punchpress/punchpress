@@ -11,14 +11,18 @@ export const CanvasAgentPresence = () => {
   const presence = useAgentPresence();
   const zoom = useEditorViewportValue((editor) => editor.zoom);
   const targets = presence.flatMap((agent) =>
-    agent.nodeIds.map((nodeId) => ({ name: agent.name, nodeId }))
+    agent.nodeIds.map((nodeId) => ({
+      agentId: agent.id,
+      name: agent.name,
+      nodeId,
+    }))
   );
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
       {targets.map((target) => (
         <AgentWorkingOutline
-          key={`${target.name}:${target.nodeId}`}
+          key={`${target.agentId}:${target.nodeId}`}
           name={target.name}
           nodeId={target.nodeId}
           zoom={zoom}

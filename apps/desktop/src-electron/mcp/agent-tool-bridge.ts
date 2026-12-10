@@ -61,7 +61,11 @@ export const createAgentToolBridge = (getRenderer: () => WebContents | null) => 
 
       if (!watched.has(renderer)) {
         watched.add(renderer);
-        renderer.on("did-start-navigation", () => rejectAll("The editor reloaded during the call. Retry."));
+        renderer.on("did-start-navigation", (details) => {
+          if (details.isMainFrame && !details.isSameDocument) {
+            rejectAll("The editor reloaded during the call. Retry.");
+          }
+        });
         renderer.on("render-process-gone", () => rejectAll("The editor crashed during the call. Retry."));
         renderer.on("destroyed", () => rejectAll("The window closed during the call."));
       }

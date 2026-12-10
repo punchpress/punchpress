@@ -22,5 +22,8 @@ export interface AgentHost {
     request: { frameId: string; format: "png" | "svg"; scale: number; to?: string }
   ): Promise<{ location: string }>;
   listFonts?(editor: Editor): readonly AgentFont[];
+  // False once the person closed or left this document; edits that awaited
+  // an image or idle then fail instead of writing to it.
+  isOpen?(editor: Editor): boolean;
   fetchImage?: FetchImage;
 }

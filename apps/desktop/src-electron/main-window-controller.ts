@@ -124,6 +124,13 @@ export const createMainWindowController = () => {
       nextWindow.show();
     });
 
+    // A reload unmounts the renderer until it reports ready again.
+    nextWindow.webContents.on("did-start-navigation", (details) => {
+      if (details.isMainFrame && !details.isSameDocument) {
+        isMainWindowRendererReady = false;
+      }
+    });
+
     nextWindow.on("closed", () => {
       mainWindow = null;
       isMainWindowCloseApproved = false;

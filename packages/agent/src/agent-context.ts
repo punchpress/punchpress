@@ -14,4 +14,5 @@ export interface AgentContext {
   editor: Editor;
   fetchImage: FetchImage;
   fonts: readonly AgentFont[];
+  isOpen: () => boolean;
 }

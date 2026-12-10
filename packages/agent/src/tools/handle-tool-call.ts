@@ -1,8 +1,6 @@
 import type { AgentIdentity } from "../agent-context";
 import type { AgentHost } from "../agent-host";
-import { AgentOpError } from "../edit/working-copy";
 import { type AgentToolName, agentTools, type ToolContent } from "./agent-tools";
-import { AgentToolError } from "./tool-error";
 
 export interface ToolResult {
   content: ToolContent[];
@@ -33,7 +31,7 @@ export const handleToolCall = async (
     const run = tool.run as (call: unknown, args: unknown) => ToolContent[] | Promise<ToolContent[]>;
     return { content: await run({ agent, editor, host }, args.data) };
   } catch (error) {
-    if (error instanceof AgentToolError || error instanceof AgentOpError) {
+    if (error instanceof Error) {
       return failure(error.message);
     }
     throw error;

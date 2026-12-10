@@ -91,6 +91,10 @@ export const startMcpServer = ({
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     const reply = (status: number, body?: object) => {
+      if (response.headersSent) {
+        response.end();
+        return;
+      }
       response.writeHead(status, body ? { "content-type": "application/json" } : undefined);
       response.end(body ? JSON.stringify(body) : undefined);
     };

@@ -1,5 +1,5 @@
 import { getActiveAgentPresence } from "@punchpress/agent";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useEditor } from "./use-editor";
 
 const STALE_CHECK_MS = 30_000;
@@ -8,22 +8,27 @@ const STALE_CHECK_MS = 30_000;
 // this subscribes to presence-scope changes only.
 export const useAgentPresence = () => {
   const editor = useEditor();
-  const records = useSyncExternalStore(
-    (onChange) => editor.store.listen(onChange, { scope: "presence" }),
-    () => editor.store.getRecords()
+  const subscribe = useCallback(
+    (onChange: () => void) =>
+      editor.store.listen(onChange, { scope: "presence" }),
+    [editor]
   );
-  const [now, setNow] = useState(() => Date.now());
-  const presence = getActiveAgentPresence(editor, now);
+  useSyncExternalStore(subscribe, () => editor.store.getRecords());
+  const [, setTick] = useState(0);
+  const presence = getActiveAgentPresence(editor, Date.now());
   const hasPresence = presence.length > 0;
 
-  // Re-check so an agent that vanished without finishing stops shimmering.
+  // Re-render so an agent that vanished without finishing stops shimmering.
   useEffect(() => {
     if (!hasPresence) {
       return;
     }
-    const timer = setInterval(() => setNow(Date.now()), STALE_CHECK_MS);
+    const timer = setInterval(
+      () => setTick((tick) => tick + 1),
+      STALE_CHECK_MS
+    );
     return () => clearInterval(timer);
   }, [hasPresence]);
 
-  return records ? presence : [];
+  return presence;
 };
