@@ -1,6 +1,10 @@
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
-import { CANVAS_TOOLS, SHAPE_OPTIONS } from "../../canvas/canvas-tools";
+import {
+  CANVAS_TOOLS,
+  MARQUEE_OPTIONS,
+  SHAPE_OPTIONS,
+} from "../../canvas/canvas-tools";
 import type { RailToolItem } from "./rail-tool-group";
 
 type ToolKey = keyof typeof CANVAS_TOOLS;
@@ -11,6 +15,9 @@ export const useToolItems = () => {
   const editor = useEditor();
   const activeTool = useEditorValue((_, state) => state.activeTool);
   const nextShapeKind = useEditorValue((_, state) => state.nextShapeKind);
+  const marqueeShape = useEditorValue(
+    (_, state) => state.selectionToolSettings.marqueeShape
+  );
 
   const tools = (...keys: ToolKey[]): RailToolItem[] => {
     return keys.map((key) => {
@@ -39,5 +46,17 @@ export const useToolItems = () => {
     shortcut: option.shortcut,
   }));
 
-  return { shapes, tools };
+  const marquees: RailToolItem[] = MARQUEE_OPTIONS.map((option) => ({
+    activate: () => {
+      editor.setSelectionToolSettings({ marqueeShape: option.key });
+      editor.setActiveTool("marquee");
+    },
+    icon: option.icon,
+    isActive: activeTool === "marquee" && marqueeShape === option.key,
+    key: `marquee-${option.key}`,
+    label: option.label,
+    shortcut: option.shortcut,
+  }));
+
+  return { marquees, shapes, tools };
 };

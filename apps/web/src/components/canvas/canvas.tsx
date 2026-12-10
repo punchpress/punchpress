@@ -1,4 +1,5 @@
 import {
+  isPixelSelectionTool,
   MAX_ZOOM,
   MIN_ZOOM,
   measurePerf,
@@ -168,6 +169,12 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
+  // Selection tools select pixels wherever the press lands, over layers,
+  // Frames, and transform handles alike.
+  if (isPixelSelectionTool(activeTool)) {
+    return false;
+  }
+
   if (
     event.target.closest("[data-node-id], [data-testid='canvas-text-input']")
   ) {
@@ -215,7 +222,10 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
       state.activeTool === "pen" && state.penDirectSelectionModifierPressed
     );
   });
-  const spacePressed = useEditorValue((_, state) => state.spacePressed);
+  // Space repositions an in-progress marquee instead of panning.
+  const spacePressed = useEditorValue(
+    (_, state) => state.spacePressed && !state.isPixelSelectionGestureActive
+  );
   const shouldRenderOverlay = !shouldDisableCanvasOverlay();
 
   const hostRef = useRef<HTMLDivElement | null>(null);

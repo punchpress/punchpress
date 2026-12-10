@@ -245,6 +245,7 @@ export type {
 export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
+export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
 export {
   getCroppedImageNode,
   MAX_RASTER_CROP_AREA,

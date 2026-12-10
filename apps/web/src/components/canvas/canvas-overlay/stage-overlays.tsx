@@ -1,5 +1,6 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { CanvasPixelSelectionOverlay } from "./pixel-selection-overlay";
 import { CanvasRasterCropOverlay } from "./raster-crop-overlay";
 import { CanvasHoverPreview } from "./visuals/hover-preview";
 import { CanvasSnapGuides } from "./visuals/snap-guides";
@@ -13,6 +14,7 @@ export const CanvasStageOverlays = () => {
       <CanvasHoverPreview />
       <CanvasRasterCropOverlay />
       <CanvasSnapGuides />
+      <CanvasPixelSelectionOverlay />
     </>
   );
 };

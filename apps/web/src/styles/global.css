@@ -11,6 +11,7 @@
 @import "./canvas/toolbar.css";
 @import "./canvas/preview.css";
 @import "./canvas/guide.css";
+@import "./canvas/pixel-selection.css";
 @import "./canvas/handles.css";
 @import "./panel-container.css";
 
@@ -261,6 +262,8 @@
   --canvas-snap-guide: var(--canvas-selected);
   --canvas-snap-guide-opacity: 0.75;
   --canvas-snap-guide-width: 1px;
+  --canvas-pixel-selection-ants-light: var(--color-white);
+  --canvas-pixel-selection-ants-dark: var(--color-black);
   --canvas-transform-box-lines: oklch(0.92 0 0);
   --canvas-transform-box-handles: oklch(0.85 0 0);
   --canvas-transform-box-handles-border: oklch(0.75 0 0);

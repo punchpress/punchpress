@@ -1,0 +1,24 @@
+@layer components {
+  .canvas-pixel-selection-ants {
+    fill: none;
+    pointer-events: none;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .canvas-pixel-selection-ants[data-stroke="light"] {
+    stroke: var(--canvas-pixel-selection-ants-light);
+  }
+
+  .canvas-pixel-selection-ants[data-stroke="dark"] {
+    stroke: var(--canvas-pixel-selection-ants-dark);
+    stroke-dasharray: 4 4;
+    animation: canvas-pixel-selection-march 0.5s linear infinite;
+  }
+}
+
+@keyframes canvas-pixel-selection-march {
+  to {
+    stroke-dashoffset: -8;
+  }
+}

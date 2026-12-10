@@ -14,13 +14,14 @@ import { useToolItems } from "./use-tool-items";
 // rest of each family a hover away, and the selection's color at the foot.
 export const StudioToolRail = () => {
   const editor = useEditor();
-  const { shapes, tools } = useToolItems();
+  const { marquees, shapes, tools } = useToolItems();
 
   return (
     <div className="pointer-events-none absolute top-(--pane-top) left-(--pane-inset) z-30">
       <Rail aria-label="Tools">
         <RailToolGroup items={tools("pointer", "node")} />
         <RailToolGroup items={tools("hand")} />
+        <RailToolGroup items={marquees} />
         <RailSeparator />
         <RailToolGroup items={tools("pen")} />
         <RailToolGroup items={tools("text")} />
