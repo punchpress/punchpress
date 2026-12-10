@@ -36,6 +36,7 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
+    "test:e2e:embed": "playwright test --config playwright.embed.config.ts",
     "test:performance:unit": "bun test apps/web/tests/performance/unit",
     "test:performance": "playwright test --config playwright.performance.config.ts",
     "test:performance:headed": "playwright test --config playwright.performance.config.ts --headed",

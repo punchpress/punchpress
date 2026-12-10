@@ -27,18 +27,20 @@ export const useFocusManager = (
     const syncFocusedClass = () => {
       container.classList.toggle(FOCUSED_CLASS, editor.getIsFocused());
     };
-    const handlePointerDownInside = (event: PointerEvent) => {
+    // Listen on the document in capture phase: canvas handlers stop
+    // propagation at the host's React root, before a container listener runs.
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!isInside(event)) {
+        editor.blur();
+        return;
+      }
+
       const target = event.target as Element | null;
       const focusable = target?.closest?.(FOCUSABLE_SELECTOR);
 
       editor.focus({
         focusContainer: !focusable || focusable === container,
       });
-    };
-    const handlePointerDownOutside = (event: PointerEvent) => {
-      if (!isInside(event)) {
-        editor.blur();
-      }
     };
     const handleFocusIn = () => {
       editor.focus({ focusContainer: false });
@@ -70,30 +72,16 @@ export const useFocusManager = (
     }
 
     syncFocusedClass();
-    container.addEventListener("pointerdown", handlePointerDownInside, true);
     container.addEventListener("focusin", handleFocusIn);
     container.addEventListener("focusout", handleFocusOut);
-    ownerDocument.addEventListener(
-      "pointerdown",
-      handlePointerDownOutside,
-      true
-    );
+    ownerDocument.addEventListener("pointerdown", handlePointerDown, true);
     ownerDocument.addEventListener("keyup", handleEscapeToBody);
 
     return () => {
       unsubscribe();
-      container.removeEventListener(
-        "pointerdown",
-        handlePointerDownInside,
-        true
-      );
       container.removeEventListener("focusin", handleFocusIn);
       container.removeEventListener("focusout", handleFocusOut);
-      ownerDocument.removeEventListener(
-        "pointerdown",
-        handlePointerDownOutside,
-        true
-      );
+      ownerDocument.removeEventListener("pointerdown", handlePointerDown, true);
       ownerDocument.removeEventListener("keyup", handleEscapeToBody);
       container.classList.remove(FOCUSED_CLASS);
     };

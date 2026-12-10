@@ -8,10 +8,31 @@ read_when:
 
 # Embedding
 
-`apps/web/src/embed/index.ts` is the public entry. It exports `PunchPress`,
-`PunchPressEditor`, `useEditor`, `useEditorValue`, the `Editor` type, and the
-prop, slot, asset, and font types. The standalone web and desktop app is one
-host of `<PunchPress>`.
+`@punchpress/react` (`packages/react/src/index.ts`) is the public entry. It
+exports `PunchPress`, `PunchPressEditor`, `useEditor`, `useEditorValue`, the
+`Editor` type, and the prop, slot, asset, and font types. The standalone web
+and desktop app is one host of `<PunchPress>`.
+
+## Package
+
+`bun run --cwd packages/react build` bundles `apps/web/src` with Vite library
+mode into `dist/index.js` (ESM), `dist/punchpress.css`, and a rolled-up
+`dist/index.d.ts`. `pack` writes a tarball to `packages/react/artifacts/`.
+
+```tsx
+import { PunchPress } from "@punchpress/react";
+import "@punchpress/react/punchpress.css";
+```
+
+- `react` and `react-dom` (`^19`) are peer dependencies and the only
+  externals. Engine, schema, Base UI, and Hugeicons are bundled.
+- Assets are inlined as data URLs: the Source Sans woff2 subsets in the CSS
+  (woff fallbacks dropped), the bundled default font, and the logo. The host
+  needs no asset or worker config.
+- Types import only `react` and `zod`; `zod` is a dependency for types alone.
+- `examples/embed-host` is a hostile host page (unlayered `:root` tokens,
+  `.dark` on `<html>`, element styles) with two bare editors;
+  `bun run test:e2e:embed` runs `apps/web/tests/e2e-embed` against it.
 
 ## Props
 
