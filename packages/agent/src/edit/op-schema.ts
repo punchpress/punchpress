@@ -1,3 +1,5 @@
+import { ARCH_BEND_LIMIT } from "@punchpress/engine";
+import { warpSchema } from "@punchpress/punch-schema";
 import { z } from "zod";
 
 // tldraw `templates/agent/shared/schema/AgentActionSchemas.ts`: one zod
@@ -14,6 +16,14 @@ const fontRef = z
     z.object({ postscriptName: z.string() }),
   ])
   .describe("A font from list_fonts. Style defaults to Regular.");
+
+const warp = warpSchema
+  .refine((value) => value.kind !== "arch" || Math.abs(value.bend) <= ARCH_BEND_LIMIT, {
+    message: `arch bend must be between -${ARCH_BEND_LIMIT} and ${ARCH_BEND_LIMIT}`,
+  })
+  .describe(
+    "Text warp. arch bend is the middle's offset in half text heights: 0.4 gentle, 1 strong, negative arches up."
+  );
 
 const placement = {
   x: z.number().optional(),
@@ -59,7 +69,7 @@ const createNode = z.discriminatedUnion("type", [
     tracking: z.number().optional(),
     fill: color.optional(),
     appearance: z.any().optional(),
-    warp: z.any().optional(),
+    warp: warp.optional(),
   }),
   z.object({
     type: z.literal("shape"),
@@ -98,6 +108,7 @@ export const agentOpSchema = z.discriminatedUnion("op", [
       font: fontRef.optional(),
       fill: color.optional(),
       fontSize: z.number().positive().optional(),
+      warp: warp.optional(),
       width: z.number().positive().optional(),
       height: z.number().positive().optional(),
     })

@@ -14,6 +14,7 @@ Each op is an object in \`ops\`. Omitted parentId = the target frame (\`frame\` 
 create frame:  {"op":"create","node":{"type":"frame","name":"Front","width":4500,"height":5400,"background":"#ffffff"}}  (x/y default: right of the last frame)
 create text:   {"op":"create","node":{"type":"text","id":"title","text":"HELLO","x":2250,"y":900,"fontSize":420,"font":{"family":"Inter","style":"Bold"},"fill":"#111111"}}
                optional: tracking (1/1000 em), rotation, opacity, warp {"kind":"arch","bend":0.4} | {"kind":"wave","amplitude":24,"cycles":1} | {"kind":"slant","rise":-120} | {"kind":"circle",...}, appearance (full fill/stroke stack)
+               arch bend moves the middle of the line by bend × half the text height (-2..2): 0.4 is gentle, 1 is a clear arch, negative arches upward. A long one-line title needs ~1 to read as curved.
 create shape:  {"op":"create","node":{"type":"shape","shape":"ellipse","width":800,"height":800,"x":2250,"y":2700,"fill":"#ffcc00"}}  shape: polygon (4 points = rectangle; set points for others) | ellipse | star; cornerRadius
 create group:  {"op":"create","node":{"type":"group","name":"Badge","childIds":["a","b"]}}  (children must share a parent)
 place_image:   {"op":"place_image","source":{"url":"https://..."},"x":0,"y":0,"width":4500}  source: url | dataUrl (PNG/JPEG) | assetId; width/height default to the image's pixels

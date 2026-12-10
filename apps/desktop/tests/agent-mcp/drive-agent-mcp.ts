@@ -50,7 +50,7 @@ const edit = JSON.parse(
         { op: "create", node: { type: "frame", id: "agent-front", name: "Agent Front", background: "#f4efe6" } },
         { op: "place_image", id: "agent-art", parentId: "agent-front", source: { dataUrl }, x: 450, y: 900, width: 3600, height: 4320 },
         { op: "create", node: { type: "shape", id: "agent-badge", parentId: "agent-front", shape: "ellipse", width: 1100, height: 1100, x: 3700, y: 950, fill: "#e4572e" } },
-        { op: "create", node: { type: "text", id: "agent-title", parentId: "agent-front", text: "MADE BY AN AGENT", x: 2250, y: 520, fontSize: 380, fill: "#1d1d1f", warp: { kind: "arch", bend: 0.25 } } },
+        { op: "create", node: { type: "text", id: "agent-title", parentId: "agent-front", text: "MADE BY AN AGENT", x: 2250, y: 520, fontSize: 380, fill: "#1d1d1f", warp: { kind: "arch", bend: -1.2 } } },
       ],
     })
   ).text
@@ -67,6 +67,9 @@ assert((await call("read_nodes", { frame: "agent-front" })).text === beforeFailu
 
 const nodes = JSON.parse((await call("read_nodes", { frame: "agent-front" })).text);
 assert(nodes[0].children.length === 3, "read_nodes returns the frame's three layers");
+const title = nodes[0].children.find((node) => node.id === "agent-title");
+assert(title.warp?.kind === "arch" && title.warp.bend === -1.2, "the title keeps its arch warp");
+assert(title.bounds.h > title.fontSize, `the arch lifts the title's middle (bounds ${title.bounds.w}x${title.bounds.h})`);
 
 const shot = await call("get_screenshot", { frame: "agent-front" });
 assert(shot.image?.mimeType === "image/png" && shot.image.data.length > 1000, `get_screenshot returns an inline PNG (${shot.text})`);

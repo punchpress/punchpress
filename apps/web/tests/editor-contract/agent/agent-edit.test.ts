@@ -167,6 +167,39 @@ describe("agent edit", () => {
     expect(editor.store.getRecords()).toBe(before);
   });
 
+  test("text warp is applied, and an out-of-range bend is refused", async () => {
+    const { call } = setup();
+    const text = (id: string, warp?: unknown) => ({
+      op: "create",
+      node: {
+        type: "text",
+        id,
+        parentId: "f",
+        text: "MADE BY AN AGENT",
+        fontSize: 380,
+        ...(warp ? { warp } : {}),
+      },
+    });
+    const created = await call("edit", {
+      ops: [
+        { op: "create", node: { type: "frame", id: "f" } },
+        text("flat"),
+        text("arched", { kind: "arch", bend: -1.2 }),
+      ],
+    });
+    expect(created.error).toBeUndefined();
+    const [flat, arched] = (await call("read_nodes", { frame: "f" })).value[0]
+      .children;
+    expect(flat.warp).toEqual({ kind: "none" });
+
+    expect(arched.warp).toEqual({ bend: -1.2, kind: "arch" });
+
+    const { error } = await call("edit", {
+      ops: [text("bad", { kind: "arch", bend: 5 })],
+    });
+    expect(error).toContain("arch bend must be between -2 and 2");
+  });
+
   test("moving a frame carries its contents; reparenting keeps canvas position", async () => {
     const { call, editor } = setup();
     await call("edit", {
