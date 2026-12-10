@@ -44,6 +44,8 @@ export class ColorRangeSession {
   state: ColorRangeState | null = null;
   private readonly editor;
   private pixels: RasterPlanePixels | null = null;
+  /** Bumps per sample request so a slower, older one cannot land last. */
+  private request = 0;
   private readonly sampler;
   private thumbnail: RasterPlanePixels | null = null;
 
@@ -87,12 +89,17 @@ export class ColorRangeSession {
       return;
     }
 
-    this.setState({ ...state, ...patch });
-
-    if (
+    const resample =
       patch.sampleAllLayers !== undefined &&
-      patch.sampleAllLayers !== state.sampleAllLayers
-    ) {
+      patch.sampleAllLayers !== state.sampleAllLayers;
+
+    this.setState({
+      ...state,
+      ...patch,
+      status: resample ? "loading" : state.status,
+    });
+
+    if (resample) {
       this.load();
     }
   }
@@ -161,6 +168,7 @@ export class ColorRangeSession {
   }
 
   close() {
+    this.request += 1;
     this.pixels = null;
     this.thumbnail = null;
     this.state = null;
@@ -168,6 +176,8 @@ export class ColorRangeSession {
   }
 
   private async load() {
+    this.request += 1;
+    const request = this.request;
     const opened = this.state;
     const plane = opened
       ? resolveSamplingPlane(this.editor, opened.planeId)
@@ -178,7 +188,7 @@ export class ColorRangeSession {
         })
       : null;
 
-    if (!this.state || this.state.planeId !== opened?.planeId) {
+    if (!this.state || request !== this.request) {
       return;
     }
 

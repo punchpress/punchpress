@@ -96,8 +96,24 @@ export const resolveSamplingPlane = (
     ? resolveSelectionPlane(editor, planeId)
     : editor.pixelSelection.getPlane();
 
+/**
+ * What a sample is read against: true while the plane node and the
+ * selection are unchanged, so a commit after the sample settles can drop
+ * results that a newer selection or a plane edit made stale.
+ */
+export const captureSamplingBasis = (editor, planeId: string) => {
+  const node = editor.getNode(planeId);
+  const selection = editor.pixelSelection.current;
+
+  return () =>
+    Boolean(node) &&
+    editor.getNode(planeId) === node &&
+    editor.pixelSelection.current === selection;
+};
+
 // Samples the plane, builds a mask, and commits it as one history step.
-// False when nothing could be sampled or the plane went away meanwhile.
+// False when nothing could be sampled or the plane or selection changed
+// meanwhile.
 const selectFromPixels = async (
   editor,
   { mode, planeId, sampleAllLayers, historyName }: SamplingOptions,
@@ -105,6 +121,7 @@ const selectFromPixels = async (
   defaultHistoryName: string
 ) => {
   const plane = resolveSamplingPlane(editor, planeId);
+  const isCurrent = plane ? captureSamplingBasis(editor, plane.id) : null;
   const pixels = plane
     ? await samplePlane(editor, plane, {
         sampleAllLayers:
@@ -112,7 +129,7 @@ const selectFromPixels = async (
       })
     : null;
 
-  if (!(plane && pixels && editor.getNode(plane.id))) {
+  if (!(plane && pixels && isCurrent?.())) {
     return false;
   }
 

@@ -3,7 +3,10 @@ import {
   traceMaskContours,
 } from "../../pixel-selection/contour";
 import { samplePlane } from "../../pixel-selection/sample-plane";
-import { quickSelectMask } from "../../pixel-selection/sampling-commands";
+import {
+  captureSamplingBasis,
+  quickSelectMask,
+} from "../../pixel-selection/sampling-commands";
 import type { RasterPlanePixels, RasterPoint } from "../../raster/contracts";
 import { StateNode } from "../state-node";
 import {
@@ -24,6 +27,7 @@ const PREVIEW_INTERVAL_MS = 50;
 export class QuickSelectionPaintingState extends StateNode {
   static override id = "painting";
 
+  private isCurrent: () => boolean = () => false;
   private pixels: Promise<RasterPlanePixels | null> = Promise.resolve(null);
   private points: RasterPoint[] = [];
   private previewTimer: ReturnType<typeof setTimeout> | null = null;
@@ -35,6 +39,7 @@ export class QuickSelectionPaintingState extends StateNode {
     this.editor.getState().setPixelSelectionGestureActive(true);
     this.stroke += 1;
     this.points = [gesture.start];
+    this.isCurrent = captureSamplingBasis(this.editor, gesture.plane.id);
     this.pixels = samplePlane(this.editor, gesture.plane, {
       sampleAllLayers: this.editor.selectionToolSettings.sampleAllLayers,
     });
@@ -64,12 +69,11 @@ export class QuickSelectionPaintingState extends StateNode {
     this.onPointerMove(info);
 
     const { gesture } = this.parent as SelectionGestureOwner;
-    const points = this.points;
-    const pixels = this.pixels;
+    const { isCurrent, pixels, points } = this;
 
     this.parent?.transition("idle");
     pixels.then((sampled) => {
-      if (!(sampled && this.editor.getNode(gesture.plane.id))) {
+      if (!(sampled && isCurrent())) {
         return;
       }
 
