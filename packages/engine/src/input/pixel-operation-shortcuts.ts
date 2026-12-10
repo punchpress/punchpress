@@ -1,0 +1,55 @@
+import type { FillContents } from "../pixel-selection/pixel-operations";
+import { resolvePixelTarget } from "../pixel-selection/pixel-target";
+
+const ERASE_KEYS = new Set(["backspace", "delete"]);
+
+/**
+ * Photoshop's selection-aware Delete and Fill keys. With a visible Pixel
+ * Selection they own Delete/Backspace even when the active layer is not a
+ * Raster, so the key never deletes the layer under a selection.
+ */
+export const handlePixelOperationShortcutKeyDown = (editor, event, key) => {
+  if (event.code === "F5" && event.shiftKey) {
+    return openFillDialog(editor, event);
+  }
+
+  if (!(ERASE_KEYS.has(key) && editor.pixelSelection.isActive)) {
+    return false;
+  }
+
+  if (editor.pathEditingNodeId) {
+    return false;
+  }
+
+  event.preventDefault();
+
+  if (event.shiftKey) {
+    return openFillDialog(editor, event);
+  }
+
+  const fill = getFillContents(event);
+
+  if (resolvePixelTarget(editor)) {
+    if (fill) {
+      editor.pixelSelection.fill({ contents: fill });
+    } else {
+      editor.pixelSelection.clear();
+    }
+  }
+
+  return true;
+};
+
+const getFillContents = (event): FillContents | null => {
+  if (event.altKey) {
+    return "foreground";
+  }
+
+  return event.metaKey || event.ctrlKey ? "background" : null;
+};
+
+const openFillDialog = (editor, event) => {
+  event.preventDefault();
+  editor.pixelSelection.run("fill");
+  return true;
+};

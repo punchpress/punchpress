@@ -151,7 +151,7 @@ export type RasterPlanePixels = {
 
 export type RasterPlaneMaskOperation =
   | "clear"
-  | { fill: string; opacity: number };
+  | { fill: string; opacity: number; preserveTransparency?: boolean };
 
 /**
  * Masked pixel access in plane space. Every method returns null when a
@@ -164,7 +164,10 @@ export type RasterPlanePixelAccess = {
     planeToSurface: RasterMatrix;
     targetId: string;
   }) => RasterHistoryPatch | null;
+  /** RGBA pixels of a PNG (Blob or data URL); null when it cannot decode. */
+  decodePng?: (src: Blob | string) => Promise<RasterPlanePixels | null>;
   encodeMaskPng?: (mask: RasterPlaneMask) => Promise<Blob>;
+  encodePng?: (pixels: RasterPlanePixels) => Promise<Blob>;
   extractPlanePixels?: (request: {
     mask: RasterPlaneMask;
     planeToSurface: RasterMatrix;

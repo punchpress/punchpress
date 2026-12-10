@@ -14,6 +14,7 @@ import {
   type Canvas2dRasterPresentation,
   getCanvas2dRasterDisplay,
 } from "./canvas2d-raster-display";
+import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   applyRasterPatches,
   type Canvas2dRasterSurface,
@@ -29,7 +30,9 @@ type PlanePixelAccess = Required<
   Pick<
     RasterSurfaceResolver,
     | "applyPlaneMask"
+    | "decodePng"
     | "encodeMaskPng"
+    | "encodePng"
     | "extractPlanePixels"
     | "readPlanePixels"
   >
@@ -126,6 +129,9 @@ export const createCanvas2dPlanePixels = ({
         context.globalCompositeOperation = "destination-out";
       } else {
         context.globalAlpha = operation.opacity;
+        if (operation.preserveTransparency) {
+          context.globalCompositeOperation = "source-atop";
+        }
       }
       context.drawImage(maskCanvas, mask.rect.x, mask.rect.y);
       context.restore();
@@ -143,28 +149,7 @@ export const createCanvas2dPlanePixels = ({
       notifyPresentation(targetId);
       return { redo: () => apply(after), undo: () => apply(before) };
     },
-    encodeMaskPng: (mask) => {
-      const canvas = capabilities.createCanvas(
-        mask.planeWidth,
-        mask.planeHeight
-      );
-      const context = requireCanvas2dContext(canvas);
-      const image = context.createImageData(mask.planeWidth, mask.planeHeight);
-
-      for (let index = 0; index < image.data.length; index += 4) {
-        image.data[index + 3] = 255;
-      }
-
-      forEachMaskPixel(mask, (x, y, value) => {
-        const offset = (y * mask.planeWidth + x) * 4;
-
-        image.data[offset] = value;
-        image.data[offset + 1] = value;
-        image.data[offset + 2] = value;
-      });
-      context.putImageData(image, 0, 0);
-      return toBlob(canvas);
-    },
+    ...createCanvas2dPngCodec(capabilities),
     extractPlanePixels: async ({ mask, planeToSurface, targetId }) => {
       const pixels = readPlanePixels({
         layers: [{ opacity: 1, planeToSurface, targetId }],
@@ -277,34 +262,6 @@ const createMaskCanvas = (
 
   return canvas;
 };
-
-const forEachMaskPixel = (
-  mask: RasterPlaneMask,
-  visit: (x: number, y: number, value: number) => void
-) => {
-  const { rect } = mask;
-
-  for (let row = 0; row < rect.height; row += 1) {
-    for (let column = 0; column < rect.width; column += 1) {
-      visit(
-        rect.x + column,
-        rect.y + row,
-        mask.data[row * rect.width + column]
-      );
-    }
-  }
-};
-
-const toBlob = (canvas: HTMLCanvasElement) =>
-  new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) {
-        resolve(blob);
-      } else {
-        reject(new Error("Could not encode the selection mask."));
-      }
-    }, "image/png");
-  });
 
 const toArgs = (m: RasterMatrix) =>
   [m.a, m.b, m.c, m.d, m.e, m.f] as [

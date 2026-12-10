@@ -1,5 +1,6 @@
-import { Editor } from "@punchpress/engine";
+import { Editor, type PixelSelectionHost } from "@punchpress/engine";
 import { DEFAULT_LOCAL_FONT } from "@punchpress/punch-schema";
+import { getPixelSelectionHost } from "../platform/ai/pixel-selection-host";
 import {
   getInitialLocalFontCatalog,
   readLocalFontBytes,
@@ -8,8 +9,11 @@ import {
 import { createCanvas2dRasterRuntime } from "../platform/raster/canvas2d-raster-runtime";
 import { getStoredLastUsedFont, rememberLastUsedFont } from "./default-font";
 
-export const createConfiguredEditor = () => {
+export const createConfiguredEditor = ({
+  pixelSelectionHost = getPixelSelectionHost(),
+}: { pixelSelectionHost?: PixelSelectionHost | null } = {}) => {
   const editor = new Editor({
+    pixelSelectionHost,
     rasterSurface: createCanvas2dRasterRuntime(),
   });
   const storedLastUsedFont = getStoredLastUsedFont();

@@ -245,6 +245,21 @@ export type {
 export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
+export type { SelectionChannel } from "./pixel-selection/channels";
+export {
+  PIXEL_SELECTION_COMMAND_IDS,
+  type PixelSelectionCommandId,
+  type PixelSelectionDialogId,
+} from "./pixel-selection/commands";
+export type { SelectionEditResult } from "./pixel-selection/generative-edit";
+export type {
+  PixelSelectionEditRequest,
+  PixelSelectionHost,
+} from "./pixel-selection/pixel-selection-host";
+export type {
+  FillContents,
+  FillOptions,
+} from "./pixel-selection/pixel-operations";
 export { isPixelSelectionTool } from "./tools/selection/selection-gesture";
 export {
   getCroppedImageNode,

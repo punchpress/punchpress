@@ -31,6 +31,40 @@ import {
   rasterizeRect,
 } from "../pixel-selection/rasterize";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import {
+  deleteSelectionChannel,
+  getNextChannelName,
+  getSelectionChannels,
+  type LoadSelectionOptions,
+  loadSelection,
+  saveSelection,
+} from "../pixel-selection/channels";
+import {
+  canRunPixelSelectionCommand,
+  type PixelSelectionCommandId,
+  type PixelSelectionDialogId,
+  runPixelSelectionCommand,
+} from "../pixel-selection/commands";
+import { cropToSelection } from "../pixel-selection/crop-to-selection";
+import {
+  type ApplyEditOptions,
+  applyEdit,
+  exportMask,
+  exportPlaneImage,
+  requestEdit,
+} from "../pixel-selection/generative-edit";
+import {
+  clearSelectedPixels,
+  type FillOptions,
+  fillSelection,
+} from "../pixel-selection/pixel-operations";
+import {
+  copyPixels,
+  createLayerFromSelection,
+  cutPixels,
+} from "../pixel-selection/pixel-layers";
+import { resolvePixelTarget } from "../pixel-selection/pixel-target";
+import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
 
 /**
  * `editor.pixelSelection`: owns the session-scoped Pixel Selection, its
@@ -40,6 +74,8 @@ import type { RasterPoint, RasterRect } from "../raster/contracts";
 export class PixelSelectionManager {
   private readonly contourPaths = new WeakMap<PixelSelection, string>();
   private readonly editor;
+  /** The command dialog the app should show, opened by a shortcut or menu. */
+  dialog: PixelSelectionDialogId | null = null;
   private preview: PixelSelectionPreview | null = null;
   private revision = 0;
   private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
@@ -248,6 +284,120 @@ export class PixelSelectionManager {
       historyName: "move selection",
       planeId,
     });
+  }
+
+  canRun(id: PixelSelectionCommandId) {
+    return canRunPixelSelectionCommand(this.editor, id);
+  }
+
+  run(id: PixelSelectionCommandId) {
+    return runPixelSelectionCommand(this.editor, id);
+  }
+
+  openDialog(dialog: PixelSelectionDialogId) {
+    this.dialog = dialog;
+    this.editor.notifyInteractionPreviewChanged();
+  }
+
+  closeDialog() {
+    this.dialog = null;
+    this.editor.notifyInteractionPreviewChanged();
+  }
+
+  /** True when the active layer is a Raster pixel commands can edit. */
+  get canEditPixels() {
+    return Boolean(resolvePixelTarget(this.editor));
+  }
+
+  /** Delete/Backspace: clears the selected pixels of the active Raster. */
+  clear() {
+    return clearSelectedPixels(this.editor);
+  }
+
+  fill(options: FillOptions) {
+    return fillSelection(this.editor, options);
+  }
+
+  copy() {
+    return copyPixels(this.editor);
+  }
+
+  cut() {
+    return cutPixels(this.editor);
+  }
+
+  layerViaCopy() {
+    return createLayerFromSelection(this.editor, { cut: false });
+  }
+
+  layerViaCut() {
+    return createLayerFromSelection(this.editor, { cut: true });
+  }
+
+  crop() {
+    return cropToSelection(this.editor);
+  }
+
+  getChannels() {
+    return getSelectionChannels(this.editor);
+  }
+
+  getNextChannelName() {
+    return getNextChannelName(this.getChannels());
+  }
+
+  saveSelection(name?: string) {
+    return saveSelection(this.editor, name);
+  }
+
+  loadSelection(channelId: string, options?: LoadSelectionOptions) {
+    return loadSelection(this.editor, channelId, options);
+  }
+
+  deleteChannel(channelId: string) {
+    return deleteSelectionChannel(this.editor, channelId);
+  }
+
+  /** True when the host can run Generative Fill on a selection. */
+  get canEdit() {
+    return Boolean(this.editor.pixelSelectionHost?.editSelection);
+  }
+
+  exportMask() {
+    return exportMask(this.editor);
+  }
+
+  exportPlaneImage() {
+    return exportPlaneImage(this.editor);
+  }
+
+  applyEdit(png: Blob, options: ApplyEditOptions) {
+    return applyEdit(this.editor, png, options);
+  }
+
+  requestEdit(prompt: string, options?: { signal?: AbortSignal }) {
+    return requestEdit(this.editor, prompt, options);
+  }
+
+  /** Where the contextual task bar anchors; null while a gesture runs. */
+  getTaskBarRect() {
+    return this.preview || this.editor.rasterStrokeRuntime.hasActiveSession()
+      ? null
+      : getSelectionScreenRect(this.editor);
+  }
+
+  /**
+   * Deselects inside a caller's history step (crop, layer via copy) and
+   * returns the effect that restores the selection on undo.
+   */
+  deselectInStep() {
+    const before = this.state;
+    const after = before.current
+      ? { ...before, current: null, previous: before.current }
+      : before;
+
+    this.apply(after);
+    return { redo: () => this.apply(after), undo: () => this.apply(before) };
   }
 
   /** Clears selection state without history: document load, new, reset. */

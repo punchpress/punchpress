@@ -238,6 +238,7 @@ import {
 import { GeometryManager } from "./managers/geometry-manager";
 import { HistoryManager } from "./managers/history-manager";
 import { PixelSelectionManager } from "./managers/pixel-selection-manager";
+import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { NodeTreeManager } from "./managers/node-tree-manager";
 import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
 import {
@@ -433,6 +434,7 @@ export interface Editor {
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
   pixelSelection: PixelSelectionManager;
+  pixelSelectionHost: PixelSelectionHost | null;
   rasterStrokeRuntime: RasterStrokeRuntime;
   rasterSurface: any;
   requestLocalFontCatalog: any;
@@ -462,7 +464,13 @@ export class Editor {
   constructor({
     accent = UI_ACCENT,
     initialZoom = 1,
+    pixelSelectionHost = null,
     rasterSurface = null,
+  }: {
+    accent?: string;
+    initialZoom?: number;
+    pixelSelectionHost?: PixelSelectionHost | null;
+    rasterSurface?: any;
   } = {}) {
     this.accent = accent;
     this.availableFonts = [];
@@ -505,6 +513,7 @@ export class Editor {
     this.rasterResizeStates = new Map();
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
     this.pixelSelection = new PixelSelectionManager(this);
+    this.pixelSelectionHost = pixelSelectionHost;
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],

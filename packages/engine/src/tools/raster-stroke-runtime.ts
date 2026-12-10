@@ -692,18 +692,34 @@ const expandFrameRasterToDirtyRegion = (
   target: RasterTarget,
   dirtyRegion
 ): RasterHistoryPatch | null => {
-  if (!(dirtyRegion && node.parentId !== "root")) {
+  if (!dirtyRegion) {
     return null;
   }
 
   const scaleX = target.pixelSize.width / target.bounds.width;
   const scaleY = target.pixelSize.height / target.bounds.height;
-  const dirty = {
+
+  return expandFrameRasterToBounds(editor, node, {
     maxX: target.bounds.x + (dirtyRegion.x + dirtyRegion.width) / scaleX,
     maxY: target.bounds.y + (dirtyRegion.y + dirtyRegion.height) / scaleY,
     minX: target.bounds.x + dirtyRegion.x / scaleX,
     minY: target.bounds.y + dirtyRegion.y / scaleY,
-  };
+  });
+};
+
+/**
+ * Grows a Frame child's content bounds to cover `dirty` (surface-local
+ * units) after pixels landed outside them, pinning its world position.
+ */
+export const expandFrameRasterToBounds = (
+  editor,
+  node,
+  dirty: { maxX: number; maxY: number; minX: number; minY: number }
+): RasterHistoryPatch | null => {
+  if (node.parentId === "root") {
+    return null;
+  }
+
   const minX = Math.min(0, Math.floor(dirty.minX));
   const minY = Math.min(0, Math.floor(dirty.minY));
   const maxX = Math.max(node.width, Math.ceil(dirty.maxX));
