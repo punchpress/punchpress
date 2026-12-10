@@ -27,6 +27,10 @@ import {
   materializeBrushTarget,
   resolveBrushTargetState,
 } from "./brush-target";
+import {
+  containsRasterBounds,
+  extendResidentSurface,
+} from "./raster-surface-extension";
 
 export type RasterStrokeRuntimeSession = {
   readonly preservePointerSamples?: boolean;
@@ -105,12 +109,6 @@ const getRasterStrokeTarget = (editor, node): RasterTarget => {
   };
 };
 
-const containsRasterBounds = (outer, inner) =>
-  inner.x >= outer.x &&
-  inner.y >= outer.y &&
-  inner.x + inner.width <= outer.x + outer.width &&
-  inner.y + inner.height <= outer.y + outer.height;
-
 const unionRasterBounds = (first, second) => {
   const x = Math.min(first.x, second.x);
   const y = Math.min(first.y, second.y);
@@ -178,6 +176,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private presentationDirtyBounds: RasterTarget["bounds"] | null = null;
   private settings: RasterStrokeSettings;
   private stroke: ReturnType<typeof createRasterStroke> | null = null;
+  private surfaceExtension: RasterHistoryPatch | null = null;
   private target: RasterTarget;
   private tool: RasterStrokeRuntime;
 
@@ -202,7 +201,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       if (!this.cancelled) {
         this.cancelled = true;
         this.pendingPoints = [];
-        this.tool.editor.revertToMark(this.historyMark);
+        this.revert();
         this.tool.clearActiveSession(this);
       }
 
@@ -301,13 +300,33 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     this.cancelled = true;
     this.pendingPoints = [];
     this.stroke?.cancel();
-    this.tool.editor.revertToMark(this.historyMark);
+    this.revert();
     this.tool.clearActiveSession(this);
   }
 
+  private revert() {
+    this.discardSurfaceExtension();
+    this.tool.editor.revertToMark(this.historyMark);
+  }
+
+  private discardSurfaceExtension() {
+    this.surfaceExtension?.undo();
+    this.surfaceExtension = null;
+  }
+
   private async prepare() {
-    let target = this.target;
     const runtime = this.tool.editor.rasterSurface;
+    this.surfaceExtension = extendResidentSurface(
+      this.tool.editor,
+      this.node,
+      this.target.writableBounds
+    );
+
+    if (this.surfaceExtension) {
+      this.target = getRasterStrokeTarget(this.tool.editor, this.node);
+    }
+
+    let target = this.target;
     let surface = runtime?.resolveSurface?.(target);
 
     if (!surface && runtime?.ensureSurface) {
@@ -335,7 +354,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     }
 
     if (!surface) {
-      this.tool.editor.revertToMark(this.historyMark);
+      this.revert();
       this.cancelled = true;
       this.tool.clearActiveSession(this);
       throw new Error(`Raster ${this.node.id} has no resident Canvas surface.`);
@@ -404,6 +423,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
   private commitPreparedStroke() {
     if (this.cancelled || !this.stroke) {
+      this.discardSurfaceExtension();
       return null;
     }
 
@@ -414,6 +434,10 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     const commit = measurePerf(PERF_SPANS.rasterStrokePointerRelease, () =>
       this.stroke?.commit()
     );
+
+    if (!commit?.patch) {
+      this.discardSurfaceExtension();
+    }
 
     if (!commit) {
       return null;
@@ -428,7 +452,11 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
             commit.dirtyRegion
           )
         : null;
-    const patch = composeRasterHistoryPatch(commit.patch, rebase);
+    const patch = composeRasterHistoryPatches([
+      this.surfaceExtension,
+      rebase,
+      commit.patch,
+    ]);
 
     this.tool.editor.commitHistoryStep(this.historyMark, patch);
     this.tool.clearActiveSession(this);
@@ -644,22 +672,25 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 }
 
-const composeRasterHistoryPatch = (
-  pixelPatch: RasterHistoryPatch | undefined,
-  rebase: RasterHistoryPatch | null
+const composeRasterHistoryPatches = (
+  candidates: readonly (RasterHistoryPatch | null | undefined)[]
 ): RasterHistoryPatch | null => {
-  if (!(pixelPatch || rebase)) {
+  const patches = candidates.filter((patch) => patch != null);
+
+  if (patches.length === 0) {
     return null;
   }
 
   return {
     redo: () => {
-      rebase?.redo();
-      pixelPatch?.redo();
+      for (const patch of patches) {
+        patch.redo();
+      }
     },
     undo: () => {
-      pixelPatch?.undo();
-      rebase?.undo();
+      for (const patch of [...patches].reverse()) {
+        patch.undo();
+      }
     },
   };
 };

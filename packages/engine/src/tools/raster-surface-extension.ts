@@ -1,0 +1,67 @@
+import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
+
+// A resident Canvas can hold unsaved pixels and predate the node's latest move
+// or growth, so it grows to cover the writable region instead of being decoded
+// again from the saved src. Whole-pixel margins keep the copy exact.
+export const extendResidentSurface = (
+  editor,
+  node,
+  writableBounds: RasterRect | undefined
+): RasterHistoryPatch | null => {
+  const runtime = editor.rasterSurface;
+  const sourceBounds = {
+    height: node.baseHeight ?? node.height,
+    width: node.baseWidth ?? node.width,
+    x: node.baseX ?? 0,
+    y: node.baseY ?? 0,
+  };
+  const geometry = runtime?.getSurfaceGeometry?.(node.id, sourceBounds);
+
+  if (
+    !(geometry && writableBounds && runtime.extendSurface) ||
+    containsRasterBounds(geometry.bounds, writableBounds)
+  ) {
+    return null;
+  }
+
+  const { bounds, pixelSize } = geometry;
+  const scaleX = pixelSize.width / bounds.width;
+  const scaleY = pixelSize.height / bounds.height;
+  const left = Math.ceil(Math.max(0, bounds.x - writableBounds.x) * scaleX);
+  const top = Math.ceil(Math.max(0, bounds.y - writableBounds.y) * scaleY);
+  const right = Math.ceil(
+    Math.max(
+      0,
+      writableBounds.x + writableBounds.width - (bounds.x + bounds.width)
+    ) * scaleX
+  );
+  const bottom = Math.ceil(
+    Math.max(
+      0,
+      writableBounds.y + writableBounds.height - (bounds.y + bounds.height)
+    ) * scaleY
+  );
+  const width = pixelSize.width + left + right;
+  const height = pixelSize.height + top + bottom;
+
+  return runtime.extendSurface({
+    bounds: {
+      height: height / scaleY,
+      width: width / scaleX,
+      x: bounds.x - left / scaleX,
+      y: bounds.y - top / scaleY,
+    },
+    pixelSize: { height, width },
+    sourceBounds,
+    targetId: node.id,
+  });
+};
+
+export const containsRasterBounds = (
+  outer: RasterRect,
+  inner: RasterRect
+) =>
+  inner.x >= outer.x &&
+  inner.y >= outer.y &&
+  inner.x + inner.width <= outer.x + outer.width &&
+  inner.y + inner.height <= outer.y + outer.height;

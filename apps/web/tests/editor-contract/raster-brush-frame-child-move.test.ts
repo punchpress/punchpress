@@ -85,9 +85,7 @@ test("a stroke after a move that resizes the surface keeps unsaved pixels", asyn
 
   expect(decodes).toEqual([SAVED_SRC]);
   expect(extended).not.toBe(painted);
-  expect(browser.contexts.get(extended)?.drawImageCalls[0]?.[0]).toBe(
-    painted
-  );
+  expect(browser.contexts.get(extended)?.drawImageCalls[0]?.[0]).toBe(painted);
 
   expect(editor.undo()).toBe(true);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(painted);

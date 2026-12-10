@@ -41,16 +41,6 @@ export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
   getPresentation: (targetId: string) => Canvas2dRasterPresentation | null;
   resetSurfaces: () => void;
   shiftSurfaceBounds: (targetId: string, x: number, y: number) => void;
-  snapshotSurface: (
-    targetId: string,
-    sourceBounds?: { height: number; width: number; x: number; y: number }
-  ) => {
-    height: number;
-    src: string;
-    width: number;
-    x: number;
-    y: number;
-  } | null;
   snapshotSurfaceAsync: (
     targetId: string,
     region: { height: number; width: number; x: number; y: number },
@@ -100,6 +90,36 @@ export const createCanvas2dRasterRuntime = (
       listener();
     }
   };
+
+  const publishRecord = (targetId: string, record) => {
+    records.set(targetId, record);
+    notify();
+    notifyPresentation(targetId);
+  };
+  const createRecord = ({
+    bounds,
+    canvas,
+    source,
+    sourceBounds,
+    targetId,
+  }) => ({
+    key: `${canvas.width}:${canvas.height}:${bounds.x}:${bounds.y}:${source}`,
+    presentation: {
+      canvas,
+      height: bounds.height,
+      sourceBounds: { ...sourceBounds },
+      width: bounds.width,
+      x: bounds.x,
+      y: bounds.y,
+    },
+    source,
+    surface: createCanvas2dRasterSurface(
+      canvas,
+      capabilities,
+      () => notifyPresentation(targetId),
+      brushTipCache
+    ),
+  });
 
   return {
     cancelResample: (targetId) => {
@@ -156,6 +176,46 @@ export const createCanvas2dRasterRuntime = (
           pending.delete(input.id);
         }
       }
+    },
+    extendSurface: ({ bounds, pixelSize, sourceBounds, targetId }) => {
+      const beforeRecord = records.get(targetId);
+
+      if (!beforeRecord) {
+        return null;
+      }
+
+      const canvas = capabilities.createCanvas(
+        pixelSize.width,
+        pixelSize.height
+      );
+      const display = getCanvas2dRasterDisplay(
+        beforeRecord.presentation,
+        sourceBounds
+      );
+      const scaleX = pixelSize.width / bounds.width;
+      const scaleY = pixelSize.height / bounds.height;
+
+      requireCanvas2dContext(canvas).drawImage(
+        beforeRecord.presentation.canvas,
+        (display.x - bounds.x) * scaleX,
+        (display.y - bounds.y) * scaleY,
+        display.width * scaleX,
+        display.height * scaleY
+      );
+
+      const afterRecord = createRecord({
+        bounds,
+        canvas,
+        source: beforeRecord.source,
+        sourceBounds,
+        targetId,
+      });
+      publishRecord(targetId, afterRecord);
+
+      return {
+        redo: () => publishRecord(targetId, afterRecord),
+        undo: () => publishRecord(targetId, beforeRecord),
+      };
     },
     getPresentation: (targetId) => records.get(targetId)?.presentation || null,
     getSurfaceGeometry: (targetId, sourceBounds) => {
@@ -231,33 +291,17 @@ export const createCanvas2dRasterRuntime = (
         throw new Error(`Raster resample was superseded: ${targetId}`);
       }
 
-      const afterRecord = {
-        key: `${pixelSize.width}:${pixelSize.height}:${bounds.x}:${bounds.y}:${beforeRecord.source}`,
-        presentation: {
-          canvas,
-          height: bounds.height,
-          sourceBounds: { ...sourceBounds },
-          width: bounds.width,
-          x: bounds.x,
-          y: bounds.y,
-        },
+      const afterRecord = createRecord({
+        bounds,
+        canvas,
         source: beforeRecord.source,
-        surface: createCanvas2dRasterSurface(
-          canvas,
-          capabilities,
-          () => notifyPresentation(targetId),
-          brushTipCache
-        ),
-      };
-      const publish = (record) => {
-        records.set(targetId, record);
-        notify();
-        notifyPresentation(targetId);
-      };
+        sourceBounds,
+        targetId,
+      });
 
       return {
-        redo: () => publish(afterRecord),
-        undo: () => publish(beforeRecord),
+        redo: () => publishRecord(targetId, afterRecord),
+        undo: () => publishRecord(targetId, beforeRecord),
       };
     },
     resolveSurface: (target) => {
@@ -274,21 +318,6 @@ export const createCanvas2dRasterRuntime = (
       }
 
       return record.surface;
-    },
-    snapshotSurface: (targetId, sourceBounds) => {
-      const record = records.get(targetId);
-      const presentation = record?.presentation;
-
-      if (!presentation) {
-        return null;
-      }
-
-      const display = getCanvas2dRasterDisplay(presentation, sourceBounds);
-
-      return {
-        ...display,
-        src: presentation.canvas.toDataURL("image/png"),
-      };
     },
     snapshotSurfaceAsync: async (targetId, region, sourceBounds) => {
       const record = records.get(targetId);

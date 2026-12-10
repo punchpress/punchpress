@@ -1254,45 +1254,6 @@ describe("Raster Crop", () => {
     expect(editor.rasterCropSession).toBeNull();
   });
 
-  test("Crop snapshots authoritative pixels without adopting resident plane bounds", () => {
-    const editor = new Editor({
-      rasterSurface: {
-        resolveSurface: () => null,
-        snapshotSurface: () => ({
-          height: 200,
-          src: "data:image/png;base64,resident",
-          width: 200,
-          x: 0,
-          y: 0,
-        }),
-      },
-    });
-    const image = createImage("raster");
-
-    editor.insertNodes([image]);
-    editor.resetHistory();
-    editor.select(image.id);
-    editor.startCrop();
-    editor.updateCrop({ height: 80, width: 70, x: 20, y: 10 });
-    editor.commitCrop();
-
-    expect(editor.getNode(image.id)).toMatchObject({
-      baseHeight: 100,
-      baseWidth: 100,
-      baseX: -20,
-      baseY: -10,
-      height: 80,
-      src: "data:image/png;base64,resident",
-      width: 70,
-    });
-    expect(editor.undo()).toBe(true);
-    expect(editor.getNode(image.id)).toMatchObject({
-      height: 100,
-      src: "data:image/png;base64,resident",
-      width: 100,
-    });
-  });
-
   test("SVG export clips retained Crop pixels to visible Raster bounds", async () => {
     const editor = new Editor();
     const image = createImage("raster", {
