@@ -201,4 +201,27 @@ describe("comment node anchors", () => {
       y: 300,
     });
   });
+
+  test("deleting a layer keeps each fanned-out pin where it was drawn", () => {
+    const editor = createEditorWithShape();
+    const threadIds = [1, 2, 3].map(() => {
+      const anchor = clickWithCommentTool(editor, { x: 2250, y: 2700 });
+      return editor.postComment(anchor, "Fix");
+    });
+    const drawn = editor
+      .getCommentPins()
+      .map((pin) => ({ x: pin.x, y: pin.y }));
+
+    expect(new Set(drawn.map((point) => point.x)).size).toBe(3);
+
+    editor.select("shape");
+    editor.deleteSelected();
+
+    expect(
+      threadIds.map((id) => {
+        const { x, y } = editor.store.get(id).anchor;
+        return { x, y };
+      })
+    ).toEqual(drawn);
+  });
 });

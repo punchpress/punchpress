@@ -1,10 +1,11 @@
 import type { CommentAnchor } from "@punchpress/punch-schema";
 import { getAnchorPinPoint } from "./anchor-geometry";
+import { getCommentPins } from "./comment-pins";
 import { getCommentThread, getCommentThreads } from "./comment-store";
 
 // tldraw `commenting/src/canvas/anchor-lifecycle.ts`, single page:
 // - A node is deleted: its threads become `point` anchors where the pin last
-//   sat, so the conversation outlives the node. Deleting an artboard or group
+//   drew, so the conversation outlives the node. Deleting an artboard or group
 //   removes each descendant record, so their threads convert too.
 // - The node comes back (undo): threads re-attach, unless the pin was moved
 //   in the meantime.
@@ -32,15 +33,30 @@ export const registerCommentAnchorLifecycle = (editor) => {
       return;
     }
 
-    for (const thread of getCommentThreads(editor)) {
-      if (!isAnchoredTo(thread.anchor, node.id)) {
-        continue;
-      }
+    const threads = getCommentThreads(editor).filter((thread) =>
+      isAnchoredTo(thread.anchor, node.id)
+    );
 
-      const pins = pendingByNode.get(node.id) ?? new Map();
-      pins.set(thread.id, getAnchorPinPoint(editor, thread.anchor));
-      pendingByNode.set(node.id, pins);
+    if (threads.length === 0) {
+      return;
     }
+
+    // Where each pin draws, fan-out included, so imprecise pins that shared
+    // the node's corner stay apart.
+    const drawn = new Map(
+      getCommentPins(editor).map((pin) => [pin.thread.id, pin])
+    );
+    const pins = pendingByNode.get(node.id) ?? new Map();
+
+    for (const thread of threads) {
+      const pin = drawn.get(thread.id);
+      pins.set(
+        thread.id,
+        pin ? { x: pin.x, y: pin.y } : getAnchorPinPoint(editor, thread.anchor)
+      );
+    }
+
+    pendingByNode.set(node.id, pins);
   });
 
   sideEffects.registerAfterCreateHandler("node", (node, source) => {
