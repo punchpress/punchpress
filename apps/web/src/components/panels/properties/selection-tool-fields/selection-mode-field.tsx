@@ -13,50 +13,58 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { FieldRow } from "../field-primitives";
 
-const MODES: { icon: typeof SquareIcon; label: string; mode: SelectionMode }[] =
-  [
-    { icon: SquareIcon, label: "New selection", mode: "replace" },
-    { icon: SquaresUnite, label: "Add to selection (Shift)", mode: "add" },
-    {
-      icon: SquaresSubtract,
-      label: "Subtract from selection (Option)",
-      mode: "subtract",
-    },
-    {
+const MODES: Record<SelectionMode, { icon: typeof SquareIcon; label: string }> =
+  {
+    add: { icon: SquaresUnite, label: "Add to selection (Shift)" },
+    intersect: {
       icon: SquaresIntersect,
       label: "Intersect with selection (Shift+Option)",
-      mode: "intersect",
     },
-  ];
+    replace: { icon: SquareIcon, label: "New selection" },
+    subtract: {
+      icon: SquaresSubtract,
+      label: "Subtract from selection (Option)",
+    },
+  };
+
+// The active tool's own mode: Quick Selection offers New, Add, Subtract.
+const selectModeOptions = (editor) => ({
+  mode: editor.selectionMode,
+  modes: editor.selectionModes,
+});
 
 export const SelectionModeField = () => {
   const editor = useEditor();
-  const mode = useEditorValue((_, state) => state.selectionToolSettings.mode);
+  const { mode, modes } = useEditorValue(selectModeOptions);
 
   return (
     <FieldRow label="Mode">
       <IconSegmentedControl
-        className="grid-cols-4"
+        className={modes.length === 3 ? "grid-cols-3" : "grid-cols-4"}
         onValueChange={(values) => {
           const next = values[0] as SelectionMode | undefined;
 
           if (next) {
-            editor.setSelectionToolSettings({ mode: next });
+            editor.setSelectionMode(next);
           }
         }}
         value={[mode]}
       >
-        {MODES.map(({ icon: Icon, label, mode: value }) => (
-          <IconSegmentedControlItem
-            aria-label={label}
-            key={value}
-            size="field"
-            title={label}
-            value={value}
-          >
-            <Icon />
-          </IconSegmentedControlItem>
-        ))}
+        {modes.map((value) => {
+          const { icon: Icon, label } = MODES[value];
+
+          return (
+            <IconSegmentedControlItem
+              aria-label={label}
+              key={value}
+              size="field"
+              title={label}
+              value={value}
+            >
+              <Icon />
+            </IconSegmentedControlItem>
+          );
+        })}
       </IconSegmentedControl>
     </FieldRow>
   );

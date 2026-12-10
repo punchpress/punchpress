@@ -259,4 +259,30 @@ describe("Quick Selection", () => {
     expect(coverage(editor, 130, 40)).toBe(255);
     expect(coverage(editor, 30, 30)).toBe(255);
   });
+
+  test("the options-bar mode is Quick Selection's own New, Add, or Subtract", async () => {
+    const { editor } = createScene();
+
+    editor.setActiveTool("quickSelection");
+    editor.setSelectionToolSettings({ quickSelectionSize: 6 });
+    editor.pixelSelection.selectRect({ height: 100, width: 200, x: 0, y: 0 });
+    expect([editor.selectionMode, editor.selectionModes]).toEqual([
+      "replace",
+      ["replace", "add", "subtract"],
+    ]);
+
+    editor.setSelectionMode("subtract");
+    const session = editor.dispatchCanvasPointerDown({
+      event: {},
+      point: world(30, 30),
+    });
+
+    session.complete({ dragDistancePx: 0, point: world(30, 30) });
+    await settle();
+
+    expect([coverage(editor, 30, 30), coverage(editor, 130, 40)]).toEqual([
+      0, 255,
+    ]);
+    expect(editor.selectionToolSettings.mode).toBe("replace");
+  });
 });

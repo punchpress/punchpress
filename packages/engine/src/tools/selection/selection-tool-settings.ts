@@ -53,3 +53,28 @@ export const DEFAULT_SELECTION_TOOL_SETTINGS: SelectionToolSettings = {
   quickSelectionSize: 30,
   quickSelectionMode: "replace",
 };
+
+const ALL_MODES: readonly SelectionMode[] = [
+  "replace",
+  "add",
+  "subtract",
+  "intersect",
+];
+
+/**
+ * Which setting holds a tool's options-bar mode and the modes it offers.
+ * Quick Selection keeps its own (New, Add, Subtract) as in Photoshop.
+ */
+const MODE_SETTINGS: Record<
+  string,
+  { key: "mode" | "quickSelectionMode"; modes: readonly SelectionMode[] }
+> = {
+  quickSelection: {
+    key: "quickSelectionMode",
+    modes: ["replace", "add", "subtract"],
+  },
+};
+const SHARED_MODE_SETTING = { key: "mode", modes: ALL_MODES } as const;
+
+export const getSelectionModeSetting = (toolId: string) =>
+  MODE_SETTINGS[toolId] ?? SHARED_MODE_SETTING;
