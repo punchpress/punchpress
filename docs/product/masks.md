@@ -47,6 +47,16 @@ vector. Each mask and clipping command is one undo step.
   clipped and clips it otherwise. Releasing a layer also releases the clipped
   layers above it.
 
+## On Canvas
+
+- Masks, clipping, and Density and Feather show live on canvas exactly as they
+  export, including while a mask stroke is in progress.
+- A clipped stack takes the base's alpha: it shows only where the base paints,
+  the base's opacity fades the whole group, and the base's shadow is not
+  clipped. A hidden base hides its clipped layers.
+- Mask view shows the layer mask alone as grayscale in place of the layer.
+- Clicks still hit a masked layer's full outline.
+
 ## Related
 
 - [Image editing](image-editing.md)
