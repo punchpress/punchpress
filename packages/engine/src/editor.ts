@@ -421,7 +421,12 @@ import {
   subscribeContinuousZoom as subscribeEditorContinuousZoom,
 } from "./viewport/continuous-zoom";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
-import { toggleClipping as toggleEditorClipping } from "./masks/clipping";
+import {
+  getClippingAction as getEditorClippingAction,
+  toggleClipping as toggleEditorClipping,
+} from "./masks/clipping";
+import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask-state";
+import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
 import {
   addMask as addEditorMask,
   deleteMask as deleteEditorMask,
@@ -443,6 +448,7 @@ import {
 import {
   addVectorMask as addEditorVectorMask,
   deleteVectorMask as deleteEditorVectorMask,
+  getVectorMaskPlan,
   setVectorMask as setEditorVectorMask,
   type VectorMaskSource,
 } from "./masks/vector-mask-commands";
@@ -1673,6 +1679,10 @@ export class Editor {
     return addEditorVectorMask(this, from, nodeId);
   }
 
+  canAddVectorMask(from: VectorMaskSource, nodeId?: string) {
+    return getVectorMaskPlan(this, from, nodeId) !== null;
+  }
+
   deleteVectorMask(nodeId = this.activeLayerId) {
     return deleteEditorVectorMask(this, nodeId);
   }
@@ -1686,6 +1696,10 @@ export class Editor {
 
   toggleClipping(nodeIds = this.selectedNodeIds) {
     return toggleEditorClipping(this, nodeIds);
+  }
+
+  getClippingAction(nodeIds = this.selectedNodeIds) {
+    return getEditorClippingAction(this, nodeIds);
   }
 
   editMask(part: MaskPart, nodeId = this.activeLayerId) {
@@ -1712,6 +1726,16 @@ export class Editor {
 
   subscribeMaskPixels(listener: MaskPixelsListener) {
     return this.maskSurfaces.subscribe(listener);
+  }
+
+  // A maskable layer's masks, clip role, and edit target, for the layers
+  // panel and properties; null for layers that take no masks.
+  getLayerMaskState(nodeId: string) {
+    return getEditorLayerMaskState(this, nodeId);
+  }
+
+  getLayerThumbnail(nodeId: string, part: MaskPart = "content") {
+    return getEditorLayerThumbnail(this, nodeId, part);
   }
 
   getSelectionFrameKey(nodeIds = this.selectedNodeIds) {

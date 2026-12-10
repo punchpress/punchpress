@@ -1,7 +1,7 @@
 ---
 summary: Defines layers panel behavior for document tree display, persistent active layer state, empty layer materialization, source kind, transform-selection sync, ordering, visibility, groups, vectors, and compounds.
 read_when:
-  - changing layer rows, empty layer materialization, source-kind display, drag reorder, layer selection, visibility toggles, group rows, vector child rows, or compound layer actions
+  - changing layer rows, row thumbnails, empty layer materialization, source-kind display, drag reorder, layer selection, visibility toggles, group rows, vector child rows, or compound layer actions
   - debugging a mismatch between canvas selection and the layers panel
   - deciding whether an action belongs in the layer row, layer menu, context menu, materialization flow, or editor command surface
 ---
@@ -38,6 +38,31 @@ The layers panel exposes the document tree as editable layer rows.
 - Layer menus route to editor commands; they do not mutate private panel state.
 - The New Layer button and `Cmd/Ctrl+Shift+N` create an empty layer. The first
   content action materializes its source kind.
+
+## Row Thumbnails
+
+Rows follow Photoshop's thumbnail strip. Masks are defined in
+[Masks](./masks.md).
+
+- Every row except containers and empty layers shows a content thumbnail.
+  Groups and Frames keep their node icon.
+- Masked rows add a chain and a layer-mask thumbnail (grayscale; an unpainted
+  mask is solid white or black), and a chain and a vector-mask thumbnail
+  (revealed area white on gray). A cleared chain means the mask is unlinked.
+- Corner brackets mark the part Brush and Eraser edit. A disabled mask shows a
+  red X. A mask shown alone is outlined.
+- Clipped rows show a clip arrow; the clip base's name is underlined.
+- Thumbnails redraw when idle after the layer changes, so painting never waits
+  on them.
+
+| Gesture | Action |
+| --- | --- |
+| Click content thumbnail | Select the layer and edit its content |
+| Click mask thumbnail | Edit the mask |
+| Shift-click mask thumbnail | Disable or enable the mask |
+| Alt-click layer mask thumbnail | Edit the mask and show it alone, or stop showing it |
+| Click chain | Link or unlink the mask |
+| Alt-click the boundary between two rows | Clip or release the upper row |
 
 ## Containers
 

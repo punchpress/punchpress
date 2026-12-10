@@ -83,6 +83,7 @@ export class NodeTreeManager {
         layerMetaById.set(nodeId, {
           isBackmost: siblingIndex === 0,
           isFrontmost: siblingIndex === childIds.length - 1,
+          siblingIndex,
         });
       });
     }

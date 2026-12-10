@@ -157,6 +157,18 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
       currentTool?.hasActiveSession?.()
   );
 
+  // ⌥⌘G. With ⌥ held, macOS reports a composed `key`, so match the code.
+  if (
+    (event.metaKey || event.ctrlKey) &&
+    event.altKey &&
+    !event.shiftKey &&
+    event.code === "KeyG"
+  ) {
+    event.preventDefault();
+    editor.toggleClipping();
+    return true;
+  }
+
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "g") {
     event.preventDefault();
 

@@ -38,9 +38,7 @@ export const toggleClipping = (
   editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
-  const targets = nodeIds
-    .map((nodeId) => getMaskableNode(editor, nodeId))
-    .filter((node) => node && !isBottomChild(editor, node));
+  const targets = getClipTargets(editor, nodeIds);
 
   if (targets.length === 0) {
     return false;
@@ -66,6 +64,26 @@ export const toggleClipping = (
   });
   return true;
 };
+
+// What ⌥⌘G would do to these layers: the menu label, or null when none can
+// clip.
+export const getClippingAction = (
+  editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): "create" | "release" | null => {
+  const targets = getClipTargets(editor, nodeIds);
+
+  if (targets.length === 0) {
+    return null;
+  }
+
+  return targets.every((node) => node.clipped) ? "release" : "create";
+};
+
+const getClipTargets = (editor, nodeIds: readonly string[]) =>
+  nodeIds
+    .map((nodeId) => getMaskableNode(editor, nodeId))
+    .filter((node) => node && !isBottomChild(editor, node));
 
 const withoutClipped = <TNode extends ClipFields>(node: TNode) =>
   Object.fromEntries(

@@ -40,6 +40,7 @@ describe("desktop native menu state", () => {
       canMergeCurves: false,
       canReleaseCompoundPath: false,
       canSeparateCurves: false,
+      clippingAction: null,
       selectedNodeType: "shape",
       selectionKind: "single",
       snappingEnabled: true,

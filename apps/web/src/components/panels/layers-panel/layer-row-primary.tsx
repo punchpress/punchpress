@@ -1,8 +1,10 @@
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { getCompoundVectorOperationTarget } from "@/lib/vector-compound-operation";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerCompoundOperationMenu } from "./layer-compound-operation-menu";
 import { LayerNodeIcon } from "./layer-node-icon";
+import { LayerRowThumbnails } from "./layer-row-thumbnails";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 import type { useLayerRename } from "./use-layer-rename";
 
@@ -23,8 +25,9 @@ interface LayerRowPrimaryProps {
   rename: ReturnType<typeof useLayerRename>;
 }
 
-// The icon and name of a layer row: a select button, the rename input while
-// renaming, or a compound-operation menu on the icon for compound vectors.
+// The thumbnails and name of a layer row: the content thumbnail (or node
+// icon, or compound-operation menu for compound vectors), mask thumbnails,
+// and the name's select button, or the rename input while renaming.
 export const LayerRowPrimary = ({
   layer,
   onDoubleClick,
@@ -35,9 +38,15 @@ export const LayerRowPrimary = ({
   const hasCompoundMenu = useEditorValue((editor) => {
     return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
   });
+  const clip = useEditorValue(
+    (editor) => editor.getLayerMaskState(nodeId)?.clip ?? null
+  );
   const icon = (
     <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
   );
+  // Containers and empty layers keep their node icon, as Photoshop groups
+  // show a folder; every other layer shows its content thumbnail.
+  const showsIcon = layer.isContainer || layer.node.type === "empty";
   const selectButtonProps = {
     "aria-current": layer.isActive ? ("true" as const) : undefined,
     "aria-label": layer.label,
@@ -62,31 +71,43 @@ export const LayerRowPrimary = ({
     );
   }
 
-  if (!hasCompoundMenu) {
-    return (
-      <button className={PRIMARY_CLASS_NAME} {...selectButtonProps}>
-        <LayerTreeRowParts.Icon>{icon}</LayerTreeRowParts.Icon>
-        <LayerTreeRowParts.Label>{layer.label}</LayerTreeRowParts.Label>
-      </button>
-    );
-  }
+  const label = (
+    <button className={PRIMARY_CLASS_NAME} {...selectButtonProps}>
+      <LayerTreeRowParts.Label
+        className={cn(clip === "base" && "underline underline-offset-2")}
+        data-clip-base={clip === "base" ? "" : undefined}
+      >
+        {layer.label}
+      </LayerTreeRowParts.Label>
+    </button>
+  );
 
   return (
     <div className={PRIMARY_CLASS_NAME}>
-      {/* The icon is the compound-operation menu trigger here, so it stays
-          exposed to assistive technology. */}
-      <LayerTreeRowParts.Icon aria-hidden={undefined}>
-        <LayerCompoundOperationMenu
-          className="inline-flex items-center justify-center"
-          label={layer.label}
-          nodeId={layer.node.id}
-          nodeType={layer.node.type}
+      <LayerRowThumbnails.ClipArrow nodeId={nodeId} />
+      {hasCompoundMenu ? (
+        // The icon is the compound-operation menu trigger here, so it stays
+        // exposed to assistive technology.
+        <LayerTreeRowParts.Icon aria-hidden={undefined}>
+          <LayerCompoundOperationMenu
+            className="inline-flex items-center justify-center"
+            label={layer.label}
+            nodeId={layer.node.id}
+            nodeType={layer.node.type}
+            onSelect={onSelect}
+          />
+        </LayerTreeRowParts.Icon>
+      ) : (
+        <LayerRowThumbnails.Content
+          nodeId={nodeId}
+          onDoubleClick={onDoubleClick}
           onSelect={onSelect}
-        />
-      </LayerTreeRowParts.Icon>
-      <button className={PRIMARY_CLASS_NAME} {...selectButtonProps}>
-        <LayerTreeRowParts.Label>{layer.label}</LayerTreeRowParts.Label>
-      </button>
+        >
+          {showsIcon ? icon : undefined}
+        </LayerRowThumbnails.Content>
+      )}
+      <LayerRowThumbnails.Masks nodeId={nodeId} />
+      {label}
     </div>
   );
 };

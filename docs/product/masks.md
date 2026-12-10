@@ -57,6 +57,23 @@ vector. Each mask and clipping command is one undo step.
 - Mask view shows the layer mask alone as grayscale in place of the layer.
 - Clicks still hit a masked layer's full outline.
 
+## Where The Commands Live
+
+- The layer context menu (Layers panel and canvas) offers Add Layer Mask
+  (Reveal All, Hide All, From Transparency for images), Apply (images),
+  Disable, Link, Invert, and Delete for an existing mask, Add Vector Mask
+  (Reveal All, Hide All, Current Path), Delete Vector Mask, and Create or
+  Release Clipping Mask. Commands that do not apply are hidden.
+- Current Path applies when the selection holds paths or vectors plus one
+  other layer to receive them.
+- The Properties Masks section appears for a layer with a mask. With both
+  masks it switches between them, which also sets the edit target. It edits
+  Density (0 to 100%) and Feather (0 to 250 px) and offers Invert, Apply
+  (image layer masks), Disable or Enable, and Delete.
+- `Cmd/Ctrl+Alt+G` toggles clipping for the selection.
+- Loading a mask as a selection waits on selections; there is no Cmd-click
+  on mask thumbnails yet.
+
 ## Related
 
 - [Image editing](image-editing.md)

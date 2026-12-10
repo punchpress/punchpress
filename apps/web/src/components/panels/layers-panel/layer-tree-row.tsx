@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { toggleClippingAtRowBoundary } from "./clip-boundary-click";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerRowPrimary } from "./layer-row-primary";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
@@ -165,6 +166,12 @@ export const LayerTreeRow = memo(function LayerTreeRow({
               data-layer-row-id={nodeId}
               depth={depth}
               muted={!layer.isVisible}
+              onClickCapture={(event) => {
+                if (toggleClippingAtRowBoundary(editor, nodeId, event)) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              }}
               state={rowState}
               {...(rename.isRenaming ? {} : dragHandleProps)}
             >
