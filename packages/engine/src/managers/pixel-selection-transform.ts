@@ -98,10 +98,29 @@ export class PixelSelectionTransform {
     }
   }
 
-  /** Composes the live transform onto a plane-to-world matrix for the ants. */
-  applyTo(planeToWorld) {
-    return this.current
-      ? multiplyMatrix(planeToWorld, getTransformMatrix(this.current))
+  /** Arrow keys: moves the box by whole plane px. */
+  nudge(dx: number, dy: number) {
+    const session = this.session;
+
+    if (!session) {
+      return false;
+    }
+
+    const { center } = session.box;
+
+    this.update({
+      ...session,
+      box: { ...session.box, center: { x: center.x + dx, y: center.y + dy } },
+    });
+    return true;
+  }
+
+  /** Composes the live transform onto `planeId`'s plane-to-world matrix. */
+  applyTo(planeId: string, planeToWorld) {
+    const session = this.session;
+
+    return session?.planeId === planeId
+      ? multiplyMatrix(planeToWorld, getTransformMatrix(session))
       : planeToWorld;
   }
 

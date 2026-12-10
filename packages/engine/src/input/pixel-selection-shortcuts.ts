@@ -78,22 +78,61 @@ export const handleColorRangeKeyDown = (editor, event, key) => {
   return true;
 };
 
-/** Enter commits and Esc cancels an open Transform Selection. */
+const NUDGES = {
+  ArrowDown: { x: 0, y: 1 },
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+} as const;
+
+const TRANSFORM_PASS_THROUGH_CODES = new Set([
+  "AltLeft",
+  "AltRight",
+  "ControlLeft",
+  "ControlRight",
+  "MetaLeft",
+  "MetaRight",
+  "ShiftLeft",
+  "ShiftRight",
+  "Space",
+]);
+
+/**
+ * An open Transform Selection owns the keyboard, as in Photoshop: Enter
+ * commits, Esc cancels, arrows nudge the box (Shift: 10 px). Space pans
+ * and Undo still drops the transform; other shortcuts wait for the commit.
+ */
 export const handleSelectionTransformKeyDown = (editor, event, key) => {
   const { transform } = editor.pixelSelection;
+  const isUndo =
+    (event.metaKey || event.ctrlKey) && (key === "z" || key === "y");
 
-  if (!transform.session || (key !== "enter" && key !== "escape")) {
+  if (
+    !transform.session ||
+    isUndo ||
+    TRANSFORM_PASS_THROUGH_CODES.has(event.code)
+  ) {
     return false;
   }
 
   event.preventDefault();
+  const nudge = NUDGES[event.code];
+  const distance = event.shiftKey ? 10 : 1;
+
   if (key === "enter") {
     transform.commit();
-  } else {
+  } else if (key === "escape") {
     transform.cancel();
+  } else if (nudge) {
+    transform.nudge(nudge.x * distance, nudge.y * distance);
   }
   return true;
 };
+
+/** Keys owned by an open Color Range dialog or Transform Selection. */
+export const handlePixelSelectionModalKeyDown = (editor, event, key) =>
+  handleColorRangeKeyDown(editor, event, key) ||
+  handleSelectionTransformKeyDown(editor, event, key);
 
 /** Q toggles Quick Mask, as in Photoshop, whatever tool is active. */
 export const handleQuickMaskKeyDown = (editor, event, key) => {

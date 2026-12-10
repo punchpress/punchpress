@@ -222,9 +222,8 @@ export class PixelSelectionManager {
     const planeMatrix = plane
       ? getPlaneToWorldMatrix(this.editor, plane)
       : null;
-    const planeToWorld = planeMatrix
-      ? this.transform.applyTo(planeMatrix)
-      : null;
+    const planeToWorld =
+      plane && planeMatrix ? this.transform.applyTo(plane.id, planeMatrix) : null;
     const antsPath = this.state.quickMask ? null : this.getContourPath();
     const previewPath =
       this.preview?.kind === "outline" ? this.preview.path : null;
