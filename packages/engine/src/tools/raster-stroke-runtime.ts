@@ -1,4 +1,6 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
+import { shiftMask } from "../masks/mask-rebase";
+import { MaskStrokeSession } from "../masks/mask-stroke-session";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import type {
@@ -748,12 +750,13 @@ export const expandFrameRasterToBounds = (
     { x: -minX, y: -minY },
     pinnedWorldPoint
   );
-  const afterNode = {
-    ...nextNode,
-    transform: { ...nextNode.transform, ...transform },
-  };
   const shiftX = -minX;
   const shiftY = -minY;
+  const afterNode = {
+    ...nextNode,
+    ...shiftMask(editor, beforeNode, shiftX, shiftY),
+    transform: { ...nextNode.transform, ...transform },
+  };
   const apply = (next, x, y) => {
     editor.getState().updateNodeById(node.id, next);
     editor.rasterSurface?.shiftSurfaceBounds?.(node.id, x, y);
@@ -852,15 +855,29 @@ export class RasterStrokeRuntime {
         return null;
       }
 
-      const session = makeRasterSessionIdempotent(
-        new DeferredRasterStrokeSession({
-          operation,
-          point,
-          settings,
-          targetState,
-          tool: this,
-        })
-      );
+      const strokeSession =
+        targetState.kind === "mask"
+          ? MaskStrokeSession.begin({
+              editor: this.editor,
+              nodeId: targetState.nodeId,
+              onEnd: (ended) => this.clearActiveSession(ended),
+              operation,
+              point,
+              settings,
+            })
+          : new DeferredRasterStrokeSession({
+              operation,
+              point,
+              settings,
+              targetState,
+              tool: this,
+            });
+
+      if (!strokeSession) {
+        return null;
+      }
+
+      const session = makeRasterSessionIdempotent(strokeSession);
       this.activeSession = session;
       this.editor.notifyInteractionPreviewChanged();
       return session;

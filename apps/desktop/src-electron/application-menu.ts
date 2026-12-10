@@ -234,6 +234,7 @@ const buildObjectSubmenu = (
     canMergeCurves: false,
     canReleaseCompoundPath: false,
     canSeparateCurves: false,
+    clippingAction: null,
     selectedNodeType: null,
     selectionKind: "none" as const,
     snappingEnabled: true,
@@ -385,6 +386,19 @@ const buildObjectSubmenu = (
         sendEditorCommand({ action: "flip-vertical", type: "selection" }),
       enabled: objectMenuState.canFlip,
       label: "Flip Vertical",
+      registerAccelerator: false,
+    },
+    { type: "separator" },
+    {
+      accelerator: "Alt+CmdOrCtrl+G",
+      click: () =>
+        sendEditorCommand({ action: "toggle-clipping", type: "selection" }),
+      enabled: objectMenuState.clippingAction !== null,
+      label:
+        objectMenuState.clippingAction === "release"
+          ? "Release Clipping Mask"
+          : "Create Clipping Mask",
+      // The editor owns the shortcut so its text-editing and crop guards apply.
       registerAccelerator: false,
     },
     { type: "separator" },

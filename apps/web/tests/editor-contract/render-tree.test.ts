@@ -30,6 +30,10 @@ const describeItems = (items: RenderItem[]): string[] => {
       return `${item.nodeId}@${item.opacity}[${describeItems(item.children).join(",")}]`;
     }
 
+    if (item.kind === "composite") {
+      return `composite:${item.nodeId}{${describeItems(item.children).join(",")}}`;
+    }
+
     return `${item.kind}:${item.nodeId}`;
   });
 };
@@ -254,5 +258,87 @@ describe("render tree", () => {
     editor.bringToFront("g1");
     expect(editor.getRenderTree().placedNodeIds).toEqual(["c", "d", "a", "b"]);
     expect(editor.getRenderTree().items[1]).toBe(g1);
+  });
+
+  test("masked nodes and clip groups become composites; their units stay mounted inside", () => {
+    const editor = new Editor();
+    const mask = {
+      assetId: null,
+      bounds: { height: 0, width: 0, x: 0, y: 0 },
+      density: 1,
+      enabled: true,
+      feather: 0,
+      linked: true,
+      outside: 0,
+      placement: null,
+    };
+    const leaves = (parentId: string, count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        shape(`${parentId}-${index}`, parentId)
+      );
+
+    editor
+      .getState()
+      .loadNodes([
+        shape("base"),
+        shape("texture", "root", { clipped: true }),
+        group("g", "root", { mask }),
+        shape("inner", "g", { clipped: true }),
+        shape("plain"),
+        group("dense"),
+        ...leaves("dense", 300),
+        shape("masked-leaf", "dense", { mask }),
+      ] as never);
+
+    const items = describeItems(editor.getRenderTree().items);
+
+    // A clipped bottom child paints unclipped; the dense group keeps its
+    // composite instead of collapsing to one surface.
+    expect(items.slice(0, 3)).toEqual([
+      "composite:base{shell:base,shell:texture}",
+      "composite:g{g@1[shell:inner]}",
+      "shell:plain",
+    ]);
+    expect(items[3]).toContain("composite:masked-leaf{shell:masked-leaf}");
+
+    editor.setMask({ enabled: false }, "g");
+    editor.viewMask("masked-leaf");
+
+    expect(describeItems(editor.getRenderTree().items).slice(1, 2)).toEqual([
+      "g@1[shell:inner]",
+    ]);
+  });
+
+  test("viewing a disabled mask inside a dense group composites it", () => {
+    const editor = new Editor();
+
+    editor.getState().loadNodes([
+      group("dense"),
+      ...Array.from({ length: 300 }, (_, index) =>
+        shape(`leaf-${index}`, "dense")
+      ),
+      shape("masked-leaf", "dense", {
+        mask: {
+          assetId: null,
+          bounds: { height: 0, width: 0, x: 0, y: 0 },
+          density: 1,
+          enabled: false,
+          feather: 0,
+          linked: true,
+          outside: 0,
+          placement: null,
+        },
+      }),
+    ] as never);
+
+    expect(describeItems(editor.getRenderTree().items)).toEqual([
+      "dense@1[surface:dense]",
+    ]);
+
+    editor.viewMask("masked-leaf");
+
+    expect(describeItems(editor.getRenderTree().items)[0]).toContain(
+      "composite:masked-leaf{shell:masked-leaf}"
+    );
   });
 });

@@ -51,10 +51,7 @@ export {
 } from "./effects/effect-filter";
 export type { SelectionEffects } from "./effects/effect-inspection";
 export type { DropShadow, Effect } from "./effects/effect-model";
-export {
-  getLeafEffectPresentation,
-  wrapEffectElements,
-} from "./effects/effect-owner";
+export { getLeafEffectPresentation } from "./effects/effect-owner";
 export {
   buildAppearanceObjects,
   getAppearanceDraws,
@@ -364,7 +361,14 @@ export type {
   PreviewPresentationPlan,
   PreviewTarget,
 } from "./render-tree/preview-placement";
+export {
+  type CompositeNode,
+  type CompositePlan,
+  type CompositeUnit,
+  getCompositePlan,
+} from "./render-tree/composite-plan";
 export type {
+  RenderComposite,
   RenderItem,
   RenderLayer,
   RenderLeaf,

@@ -1,13 +1,15 @@
 import {
   buildEffectFilter,
   PERF_COUNTERS,
+  type RenderComposite,
   type RenderItem,
   type RenderLayer,
 } from "@punchpress/engine";
-import { type CSSProperties, memo, type ReactNode, useId } from "react";
+import { type CSSProperties, memo, type ReactNode, useId, useRef } from "react";
 import { usePerformanceRenderCounter } from "../../performance/use-performance-render-counter";
 import { CanvasNode } from "./canvas-node/canvas-node";
 import { renderSvgElement } from "./canvas-node/svg-element";
+import { useCompositePaint } from "./composite/use-composite-paint";
 import { getCssDropShadow } from "./css-drop-shadow";
 import { usePresentationElementRef } from "./placement/presentation-elements";
 import { useLayerComposite } from "./use-layer-composite";
@@ -118,10 +120,46 @@ const ArtboardClip = ({
   );
 };
 
+// A masked node or clip group, painted by the compositor into one
+// viewport canvas. The unit's ordinary items stay mounted, unpainted, so hit
+// testing, placement, and resident raster surfaces work as for any layer.
+const CanvasComposite = memo(function CanvasComposite({
+  composite,
+}: {
+  composite: RenderComposite;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useCompositePaint(composite.nodeId, canvasRef);
+
+  return (
+    <>
+      <canvas
+        className="pointer-events-none absolute"
+        data-composite-node-id={composite.nodeId}
+        ref={canvasRef}
+      />
+      <div
+        className="pointer-events-none absolute top-0 left-0 h-0 w-0"
+        data-composite-items={composite.nodeId}
+        style={{ opacity: 0 }}
+      >
+        <CanvasRenderItems items={composite.children} />
+      </div>
+    </>
+  );
+});
+
 export const CanvasRenderItems = ({ items }: { items: RenderItem[] }) => {
   return items.map((item) => {
     if (item.kind === "layer") {
       return <CanvasRenderLayer key={item.nodeId} layer={item} />;
+    }
+
+    if (item.kind === "composite") {
+      return (
+        <CanvasComposite composite={item} key={`composite:${item.nodeId}`} />
+      );
     }
 
     return <CanvasNode key={item.nodeId} nodeId={item.nodeId} />;

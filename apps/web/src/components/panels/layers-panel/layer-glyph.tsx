@@ -8,6 +8,7 @@ export const LAYER_SHORTCUTS = {
   group: "⌘G",
   sendToBack: "[",
   ungroup: "⇧⌘G",
+  clip: "⌥⌘G",
 };
 
 export const LayerGlyph = ({

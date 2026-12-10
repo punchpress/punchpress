@@ -77,6 +77,18 @@ while SVG clipping keeps output bounds tight. During an
 active Stroke, exact rollback strips replace uncommitted pixels in the snapshot
 copy; the visible authoritative Canvas is never rolled back for persistence.
 
+## Mask Strokes
+
+When the active layer's mask is the edit target, the runtime starts a
+`MaskStrokeSession` instead of a Raster stroke. Mask pixels live in
+engine-owned 8-bit planes (`editor.maskSurfaces`), not Canvas2D, so values
+round once and tests run headless. Planes are keyed by mask `src` and bounds,
+so undo restoring an older mask record finds its plane again. A stroke keeps
+per-pixel coverage and writes `before + (gray - before) * min(coverage,
+opacity)`; commit is one dirty-tile effect. Planes encode to gray+alpha PNG
+only on save, async serialize, and export. `editor.getMaskPixels(nodeId)` and
+`editor.subscribeMaskPixels(listener)` are the display read path.
+
 ## Related
 
 - [Raster image editor](raster-image-editor.md)

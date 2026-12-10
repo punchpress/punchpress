@@ -1,12 +1,15 @@
 import {
   type AssetRecord,
   AssetRecordType,
+  createMaskAssetRecord,
   createRasterAssetId,
+  getNodeAssetIds,
   type NodeRecord,
   type PunchRecord,
   type PunchStore,
   ROOT_PARENT_ID,
   toAssetRecordId,
+  withoutMaskSrc,
 } from "@punchpress/punch-schema";
 import { normalizePathNodeContours } from "../../nodes/path/path-contours";
 import { assignNodeIndices } from "./node-indices";
@@ -55,9 +58,22 @@ export const writeNodesToStore = (
       continue;
     }
 
+    const writePixels = (pixels: PixelRef) =>
+      getPixelAssetId(pixels, records, assetPuts, resolveSrc);
+
     nodePuts.push(
-      toNodeRecord(node, index as string, current?.meta ?? {}, (imageNode) =>
-        getImageAssetId(imageNode, records, assetPuts, resolveSrc)
+      toNodeRecord(
+        withMaskAssetId(node, writePixels),
+        index as string,
+        current?.meta ?? {},
+        (imageNode) =>
+          writePixels({
+            assetId: imageNode.assetId || createRasterAssetId(imageNode.id),
+            create: (id, src, assetMeta) =>
+              createImageAsset(id, imageNode, src, assetMeta),
+            nodeId: imageNode.id,
+            src: imageNode.src || null,
+          })
       )
     );
   }
@@ -66,7 +82,11 @@ export const writeNodesToStore = (
     (id) => records[id].typeName === "node" && !nextIds.has(id)
   );
 
-  if (assetPuts.size === 0 && nodePuts.length === 0 && removedIds.length === 0) {
+  if (
+    assetPuts.size === 0 &&
+    nodePuts.length === 0 &&
+    removedIds.length === 0
+  ) {
     return;
   }
 
@@ -89,8 +109,11 @@ const toNodeRecord = (
   const node = input.parentId ? input : { ...input, parentId: ROOT_PARENT_ID };
 
   if (node.type === "path") {
-    const { closed: _closed, segments: _segments, ...pathNode } =
-      normalizePathNodeContours(node);
+    const {
+      closed: _closed,
+      segments: _segments,
+      ...pathNode
+    } = normalizePathNodeContours(node);
     return { ...pathNode, index, meta, typeName: "node" };
   }
 
@@ -109,22 +132,51 @@ const toNodeRecord = (
   };
 };
 
-// Reuses the node's asset while its pixels match, writes new pixels onto it
-// when no other node shares it, and copies on write when one does.
-const getImageAssetId = (
+interface PixelRef {
+  assetId: string;
+  create: (
+    id: string,
+    src: string | null,
+    meta?: AssetRecord["meta"]
+  ) => AssetRecord;
+  nodeId: string;
+  src: string | null;
+}
+
+// A layer mask's pixels move onto their own asset like image pixels do.
+const withMaskAssetId = (
   node: any,
+  writePixels: (pixels: PixelRef) => string
+) => {
+  if (!node.mask?.src) {
+    return node;
+  }
+
+  const assetId = writePixels({
+    assetId: node.mask.assetId || createRasterAssetId(`${node.id}-mask`),
+    create: (id, src, meta) => createMaskAssetRecord(id, node.mask, src, meta),
+    nodeId: node.id,
+    src: node.mask.src,
+  });
+
+  return withoutMaskSrc({ ...node, mask: { ...node.mask, assetId } });
+};
+
+// Reuses the asset while its pixels match, writes new pixels onto it when no
+// other node shares it, and copies on write when one does.
+const getPixelAssetId = (
+  { assetId: requestedId, create, nodeId, src }: PixelRef,
   records: Records,
   assetPuts: Map<string, AssetRecord>,
   resolveSrc: (asset: AssetRecord) => string | null
 ) => {
-  const assetId = toAssetRecordId(node.assetId || createRasterAssetId(node.id));
+  const assetId = toAssetRecordId(requestedId);
   const asset = (assetPuts.get(assetId) ?? records[assetId]) as
     | AssetRecord
     | undefined;
-  const src: string | null = node.src || null;
 
   if (asset?.typeName !== "asset") {
-    assetPuts.set(assetId, createImageAsset(assetId, node, src));
+    assetPuts.set(assetId, create(assetId, src));
     return assetId;
   }
 
@@ -132,13 +184,13 @@ const getImageAssetId = (
     return assetId;
   }
 
-  if (!isAssetShared(assetId, node.id, records)) {
-    assetPuts.set(assetId, createImageAsset(assetId, node, src, asset.meta));
+  if (!isAssetShared(assetId, nodeId, records)) {
+    assetPuts.set(assetId, create(assetId, src, asset.meta));
     return assetId;
   }
 
   const copyId = AssetRecordType.createId();
-  assetPuts.set(copyId, createImageAsset(copyId, node, src));
+  assetPuts.set(copyId, create(copyId, src));
   return copyId;
 };
 
@@ -148,9 +200,8 @@ const isAssetShared = (assetId: string, nodeId: string, records: Records) => {
 
     if (
       record.typeName === "node" &&
-      record.type === "image" &&
-      record.assetId === assetId &&
-      record.id !== nodeId
+      record.id !== nodeId &&
+      getNodeAssetIds(record).includes(assetId)
     ) {
       return true;
     }

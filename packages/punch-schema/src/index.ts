@@ -156,12 +156,7 @@ export type {
   ShapeNodeDocument,
   TextNodeDocument,
   TransformDocument,
-  VectorContourDocument,
-  VectorFillRuleDocument,
-  VectorHandleDocument,
   VectorNodeDocument,
-  VectorPointTypeDocument,
-  VectorSegmentDocument,
   VectorStrokeLineCapDocument,
   VectorStrokeLineJoinDocument,
   WarpDocument,
@@ -182,16 +177,36 @@ export {
   shapeNodeSchema,
   textNodeSchema,
   transformSchema,
-  vectorContourSchema,
-  vectorFillRuleSchema,
-  vectorHandleSchema,
   vectorNodeSchema,
-  vectorPointTypeSchema,
-  vectorSegmentSchema,
   vectorStrokeLineCapSchema,
   vectorStrokeLineJoinSchema,
   warpSchema,
 } from "./schema";
+export type {
+  LayerMaskDocument,
+  VectorMaskDocument,
+} from "./mask-schema";
+export { createMaskAssetRecord, withoutMaskSrc } from "./mask-assets";
+export {
+  getNodeAssetIds,
+  layerMaskSchema,
+  MAX_MASK_FEATHER,
+  vectorMaskSchema,
+} from "./mask-schema";
+export type {
+  VectorContourDocument,
+  VectorFillRuleDocument,
+  VectorHandleDocument,
+  VectorPointTypeDocument,
+  VectorSegmentDocument,
+} from "./vector-contour-schema";
+export {
+  vectorContourSchema,
+  vectorFillRuleSchema,
+  vectorHandleSchema,
+  vectorPointTypeSchema,
+  vectorSegmentSchema,
+} from "./vector-contour-schema";
 export {
   extractEmbeddedDocumentJson,
   parseEmbeddedPunchFile,

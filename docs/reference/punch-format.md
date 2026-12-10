@@ -133,6 +133,39 @@ type Effect = {
 // effects: Effect[] — at most 4, painted in list order under the owner
 ```
 
+Image, text, shape, standalone path, vector, and group nodes may store masks
+and a clipping flag (absent means none and unclipped). Paths inside a vector
+never do.
+
+```ts
+type LayerMask = {
+  assetId: `asset:${string}` | null; // alpha-coded PNG; null = never painted
+  bounds: { x: number; y: number; width: number; height: number }; // integer px
+  outside: 0 | 255; // mask value outside `bounds`
+  enabled: boolean;
+  linked: boolean;
+  placement: [a, b, c, d, e, f] | null; // parent space; null exactly when linked
+  density: number; // 0..1
+  feather: number; // 0..250 px, σ = feather / 2
+};
+type VectorMask = {
+  contours: VectorContour[]; // filled area shows the layer
+  fillRule: "evenodd" | "nonzero";
+  invert: boolean;
+  enabled: boolean;
+  linked: boolean;
+  placement: [a, b, c, d, e, f] | null;
+  density: number;
+  feather: number;
+};
+// mask?: LayerMask | null; vectorMask?: VectorMask | null; clipped?: boolean
+```
+
+A mask's value is its PNG's alpha; RGB is ignored. Mask space is the node's
+local units (an image's sample plane, the coordinates its payload is placed
+in); a group's mask lives in its parent's space. `clipped` clips the node to
+the nearest unclipped sibling below it in the same parent.
+
 Image nodes store logical Raster bounds and an optional finite standalone
 writable plane:
 
@@ -246,7 +279,8 @@ type VectorSvgSource = {
 - Artboards must live at root.
 - Vector nodes may contain only path children.
 - Path nodes may live at root, under artboards, under groups, or under vectors.
-- Every image node `assetId` resolves to an `asset` record.
+- Every image node `assetId` and layer mask `assetId` resolves to an `asset`
+  record.
 - Every comment `threadId` resolves to a `comment-thread` record.
 - Files store durable design data only, not selection, hover, viewport,
   compiled render surfaces, Paper sessions, or overlay state.

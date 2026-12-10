@@ -63,19 +63,18 @@ export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
   subscribePresentation: (targetId: string, listener: () => void) => () => void;
 }
 
+interface SurfaceRecord {
+  key: string;
+  presentation: Canvas2dRasterPresentation;
+  source: string;
+  surface: Canvas2dRasterSurface;
+}
+
 export const createCanvas2dRasterRuntime = (
   capabilities: Canvas2dRasterCapabilities = browserCanvas2dCapabilities
 ): Canvas2dRasterRuntime => {
   const brushTipCache = createCanvas2dBrushTipCache(capabilities);
-  const records = new Map<
-    string,
-    {
-      key: string;
-      presentation: Canvas2dRasterPresentation;
-      source: string;
-      surface: Canvas2dRasterSurface;
-    }
-  >();
+  const records = new Map<string, SurfaceRecord>();
   const pending = new Map<
     string,
     {
@@ -96,6 +95,31 @@ export const createCanvas2dRasterRuntime = (
     for (const listener of presentationListeners.get(targetId) ?? []) {
       listener();
     }
+  };
+  const createSurface = (targetId: string, canvas: HTMLCanvasElement) =>
+    createCanvas2dRasterSurface(
+      canvas,
+      capabilities,
+      () => notifyPresentation(targetId),
+      brushTipCache
+    );
+  // Undo and redo republish whole surface records, so strokes made before
+  // the swap still patch the canvas they were made on.
+  const createSwapPatch = (
+    targetId: string,
+    beforeRecord: SurfaceRecord,
+    afterRecord: SurfaceRecord
+  ) => {
+    const publish = (record: SurfaceRecord) => {
+      records.set(targetId, record);
+      notify();
+      notifyPresentation(targetId);
+    };
+
+    return {
+      redo: () => publish(afterRecord),
+      undo: () => publish(beforeRecord),
+    };
   };
 
   return {
@@ -234,7 +258,7 @@ export const createCanvas2dRasterRuntime = (
         throw new Error(`Raster resample was superseded: ${targetId}`);
       }
 
-      const afterRecord = {
+      return createSwapPatch(targetId, beforeRecord, {
         key: `${pixelSize.width}:${pixelSize.height}:${bounds.x}:${bounds.y}:${beforeRecord.source}`,
         presentation: {
           canvas,
@@ -245,23 +269,46 @@ export const createCanvas2dRasterRuntime = (
           y: bounds.y,
         },
         source: beforeRecord.source,
-        surface: createCanvas2dRasterSurface(
-          canvas,
-          capabilities,
-          () => notifyPresentation(targetId),
-          brushTipCache
-        ),
-      };
-      const publish = (record) => {
-        records.set(targetId, record);
-        notify();
-        notifyPresentation(targetId);
-      };
+        surface: createSurface(targetId, canvas),
+      });
+    },
+    readSurfacePixels: (targetId) => {
+      const canvas = records.get(targetId)?.presentation.canvas;
 
-      return {
-        redo: () => publish(afterRecord),
-        undo: () => publish(beforeRecord),
-      };
+      if (!canvas) {
+        return null;
+      }
+
+      const { data, height, width } = requireCanvas2dContext(
+        canvas
+      ).getImageData(0, 0, canvas.width, canvas.height);
+
+      return { data, height, width };
+    },
+    writeSurfacePixels: (targetId, data) => {
+      const beforeRecord = records.get(targetId);
+
+      if (!beforeRecord) {
+        return null;
+      }
+
+      const { height, width } = beforeRecord.presentation.canvas;
+      const canvas = capabilities.createCanvas(width, height);
+
+      requireCanvas2dContext(canvas).putImageData(
+        new ImageData(data as Uint8ClampedArray<ArrayBuffer>, width, height),
+        0,
+        0
+      );
+
+      const patch = createSwapPatch(targetId, beforeRecord, {
+        ...beforeRecord,
+        presentation: { ...beforeRecord.presentation, canvas },
+        surface: createSurface(targetId, canvas),
+      });
+
+      patch.redo();
+      return patch;
     },
     resolveSurface: (target) => {
       const record = records.get(target.id);

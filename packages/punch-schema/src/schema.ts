@@ -2,7 +2,12 @@ import { z } from "zod";
 import { appearanceSchema } from "./appearance-schema";
 import { addVectorChildEffectIssues, effectsSchema } from "./effects-schema";
 import { LEGACY_DOCUMENT_VERSION, ROOT_PARENT_ID } from "./constants";
+import { addMaskIssues, maskFields } from "./mask-schema";
 import { findParentCycleIds } from "./tree-order";
+import {
+  vectorContourSchema,
+  vectorFillRuleSchema,
+} from "./vector-contour-schema";
 import {
   VECTOR_STROKE_LINE_CAP_VALUES,
   VECTOR_STROKE_LINE_JOIN_VALUES,
@@ -97,6 +102,7 @@ const characterStyleSchema = z
 
 export const textNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     type: z.literal("text"),
     text: z.string(),
     font: localFontSchema,
@@ -112,6 +118,7 @@ export const textNodeSchema = baseNodeSchema
 
 export const groupNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     effects: effectsSchema.optional(),
     name: z.string().min(1),
     type: z.literal("group"),
@@ -159,6 +166,7 @@ export const shapePointSchema = z
 
 export const shapeNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     cornerRadii: z.array(finiteNumber).optional(),
     cornerRadius: finiteNumber.optional(),
     appearance: appearanceSchema,
@@ -174,6 +182,7 @@ export const shapeNodeSchema = baseNodeSchema
 
 export const imageNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     assetId: z.string().min(1),
     baseHeight: finiteNumber.optional(),
     baseWidth: finiteNumber.optional(),
@@ -222,32 +231,6 @@ export const rasterAssetSchema = singleRasterAssetSchema;
 
 export const documentAssetSchema = rasterAssetSchema;
 
-export const vectorHandleSchema = z
-  .object({
-    x: finiteNumber,
-    y: finiteNumber,
-  })
-  .strict();
-
-export const vectorPointTypeSchema = z.enum(["corner", "smooth"]);
-
-export const vectorSegmentSchema = z
-  .object({
-    handleIn: vectorHandleSchema,
-    handleOut: vectorHandleSchema,
-    point: vectorHandleSchema,
-    pointType: vectorPointTypeSchema,
-  })
-  .strict();
-
-export const vectorContourSchema = z
-  .object({
-    closed: z.boolean(),
-    segments: z.array(vectorSegmentSchema).min(1),
-  })
-  .strict();
-
-export const vectorFillRuleSchema = z.enum(["evenodd", "nonzero"]);
 export const vectorPathCompositionSchema = z.enum([
   "independent",
   "compound-fill",
@@ -263,6 +246,7 @@ export const vectorStrokeLineJoinSchema = z.enum(
 
 export const vectorNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     compoundWrapper: z.boolean().optional(),
     effects: effectsSchema.optional(),
     name: z.string().min(1),
@@ -274,6 +258,7 @@ export const vectorNodeSchema = baseNodeSchema
 
 export const pathNodeSchema = baseNodeSchema
   .extend({
+    ...maskFields,
     appearance: appearanceSchema,
     effects: effectsSchema.optional(),
     contours: z.array(vectorContourSchema).min(1),
@@ -413,6 +398,7 @@ export const addNodeTreeIssues = (
 
     addParentCycleIssues(nodes, context);
     addVectorChildEffectIssues(nodes, context);
+    addMaskIssues(nodes, hasAsset, context);
   };
 
 export const addParentCycleIssues = (
@@ -453,12 +439,7 @@ export type LocalFontDocument = z.infer<typeof localFontSchema>;
 export type PathNodeDocument = z.infer<typeof pathNodeSchema>;
 export type TransformDocument = z.infer<typeof transformSchema>;
 export type WarpDocument = z.infer<typeof warpSchema>;
-export type VectorContourDocument = z.infer<typeof vectorContourSchema>;
-export type VectorFillRuleDocument = z.infer<typeof vectorFillRuleSchema>;
-export type VectorHandleDocument = z.infer<typeof vectorHandleSchema>;
 export type VectorNodeDocument = z.infer<typeof vectorNodeSchema>;
-export type VectorPointTypeDocument = z.infer<typeof vectorPointTypeSchema>;
-export type VectorSegmentDocument = z.infer<typeof vectorSegmentSchema>;
 export type VectorStrokeLineCapDocument = z.infer<
   typeof vectorStrokeLineCapSchema
 >;

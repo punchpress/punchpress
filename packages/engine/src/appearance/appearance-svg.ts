@@ -1,4 +1,3 @@
-import { format } from "../primitives/math";
 import type { SvgElement } from "./appearance-elements";
 
 // Allocates export-unique definition ids for one whole document export; the
@@ -19,19 +18,12 @@ export const createPaintIdAllocator = () => {
 };
 
 // Serializes the engine element tree (the same tree the canvas renders) as
-// SVG 1.1 markup: concrete <path>s (no <use>), alpha in opacity attributes
-// rather than rgba(), and gradients, clips, masks, and filters as
-// userSpaceOnUse definitions inside their owner's group.
+// SVG 1.1 markup: concrete <path>s (export's clip-base shadow pass is the one
+// <use>), alpha in opacity attributes rather than rgba(), and gradients,
+// clips, masks, and filters as userSpaceOnUse definitions inside their
+// owner's group.
 export const serializeSvgElements = (elements: readonly SvgElement[]) => {
   return elements.map(serializeElement).join("");
-};
-
-export const wrapSvgOpacity = (markup: string, opacity: number) => {
-  if (!markup || opacity >= 1) {
-    return markup;
-  }
-
-  return `<g opacity="${format(opacity)}">${markup}</g>`;
 };
 
 const serializeElement = (element: SvgElement): string => {

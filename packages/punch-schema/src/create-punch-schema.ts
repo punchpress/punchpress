@@ -37,10 +37,13 @@ export type PunchRecord =
 
 export type PunchStore = Store<PunchRecord>;
 
-const recordSequence = (recordType: string): MigrationSequence =>
+const recordSequence = (
+  recordType: string,
+  sequence: Parameters<typeof createRecordMigrationSequence>[0]["sequence"] = []
+): MigrationSequence =>
   createRecordMigrationSequence({
     recordType,
-    sequence: [],
+    sequence,
     sequenceId: `com.punchpress.${recordType}`,
   });
 
@@ -75,7 +78,12 @@ const migrations = [
   createMigrationSequence({ sequence: [], sequenceId: "com.punchpress.store" }),
   recordSequence("document"),
   recordSequence("page"),
-  recordSequence("node"),
+  recordSequence("node", [
+    // Optional `mask`, `vectorMask`, `clipped`, and `selectionChannels`: no
+    // data changes, but the
+    // version bump makes older apps refuse files that may use them.
+    { id: "com.punchpress.node/1", up: () => undefined },
+  ]),
   recordSequence("asset"),
   commentThreadMigrations,
   recordSequence("comment"),

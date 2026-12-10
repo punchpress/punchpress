@@ -11,6 +11,7 @@ import {
   UnsupportedDocumentVersionError,
 } from "./errors";
 import { convertLegacyDocument, convertLegacyNodes } from "./legacy-document";
+import { withMaskSrc } from "./mask-assets";
 import { getOrderedNodes } from "./node-order";
 import { normalizeNodesForSchema } from "./normalize";
 import { createDocumentAssetsFromNodes } from "./raster-assets";
@@ -78,8 +79,8 @@ export const createPunchFileFromNodes = (nodes: readonly NodeDocument[]) => {
   return serializePunchFile(createSnapshotFromNodes(nodes));
 };
 
-// Paint-ordered nodes in the pre-store shape: no record envelope, and image
-// nodes carry their asset's `src` and `mimeType`. For readers that work on
+// Paint-ordered nodes in the pre-store shape: no record envelope, image
+// nodes carry their asset's `src` and `mimeType`, and layer masks their `src`. For readers that work on
 // whole documents outside an editor (imports, tests).
 export const getSnapshotNodes = (snapshot: PunchSnapshot): NodeDocument[] => {
   const records = Object.values(snapshot.store);
@@ -87,17 +88,23 @@ export const getSnapshotNodes = (snapshot: PunchSnapshot): NodeDocument[] => {
     records.filter((record) => record.typeName === "node")
   );
 
+  const getAsset = (assetId: string) => {
+    const asset = snapshot.store[assetId];
+    return asset?.typeName === "asset" && asset.props.src ? asset : null;
+  };
+
   return nodes.map((record) => {
-    const { index: _index, meta: _meta, typeName: _typeName, ...node } = record;
+    const { index: _index, meta: _meta, typeName: _typeName, ...node } =
+      withMaskSrc(record, (assetId) => getAsset(assetId)?.props.src ?? null);
 
     if (node.type !== "image") {
       return node as NodeDocument;
     }
 
-    const asset = snapshot.store[node.assetId];
+    const asset = getAsset(node.assetId);
 
     return (
-      asset?.typeName === "asset" && asset.props.src
+      asset
         ? { ...node, mimeType: asset.props.mimeType, src: asset.props.src }
         : node
     ) as NodeDocument;

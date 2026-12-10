@@ -137,6 +137,11 @@ const handleSelectionCommand = (
     return true;
   }
 
+  if (command.action === "toggle-clipping") {
+    editor.toggleClipping();
+    return true;
+  }
+
   return true;
 };
 

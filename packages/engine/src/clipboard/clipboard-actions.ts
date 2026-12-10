@@ -1,5 +1,8 @@
 import { finishEditingIfNeeded } from "../editing/editing-actions";
 import { pastePixels } from "../pixel-selection/pixel-layers";
+import { offsetCopiedMasks } from "../masks/mask-rebase";
+import { withOutputMask } from "../masks/mask-surfaces";
+import { getSubtreeNodeIds } from "../nodes/node-tree";
 import { createClipboardContentState } from "../state/store/clipboard-state";
 import {
   getClipboardPasteOffset,
@@ -25,7 +28,19 @@ export const copySelection = (editor) => {
   }
 
   resetPasteSequence(editor);
-  return createClipboardContentState(editor.getState(), editor.selectedNodeIds);
+  const content = createClipboardContentState(
+    editor.getState(),
+    editor.selectedNodeIds
+  );
+
+  // Mask strokes since the last save live only in the source nodes'
+  // resident planes, so the clipboard carries them encoded.
+  return (
+    content && {
+      ...content,
+      nodes: content.nodes.map((node) => withOutputMask(editor, node)),
+    }
+  );
 };
 
 export const pasteClipboardContent = (editor, content) => {
@@ -47,6 +62,7 @@ export const pasteClipboardContent = (editor, content) => {
 
   editor.run(() => {
     editor.getState().pasteClipboardContent(content, offset);
+    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
   });
 };
 
@@ -70,6 +86,26 @@ export const duplicateClipboardContent = (
       insertAfterSourceRoots,
       offset,
       preserveRootParents,
+    });
+    copyMaskPixels(editor, content.rootNodeIds, editor.selectedNodeIds);
+    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
+  });
+};
+
+// Duplicates keep their sources' unsaved mask strokes by copying the
+// resident planes, which skips a PNG encode. Each copy's subtree mirrors
+// its source's child order, so the two walks pair node for node.
+const copyMaskPixels = (editor, sourceRootIds, copyRootIds) => {
+  sourceRootIds.forEach((sourceRootId, index) => {
+    const copyIds = getSubtreeNodeIds(editor.nodes, copyRootIds[index]);
+
+    getSubtreeNodeIds(editor.nodes, sourceRootId).forEach((sourceId, at) => {
+      const source = editor.getNode(sourceId);
+      const copy = editor.getNode(copyIds[at]);
+
+      if (source?.mask && copy?.mask) {
+        editor.maskSurfaces.copy(source.id, source.mask, copy.id, copy.mask);
+      }
     });
   });
 };

@@ -1,6 +1,8 @@
 import { getIndicesBetween, type SerializedStore } from "@punchpress/store";
 import type { PunchRecord } from "./create-punch-schema";
 import { parseDesignDocument } from "./load";
+import { createMaskAssetRecord, withoutMaskSrc } from "./mask-assets";
+import { createRasterAssetId } from "./normalize";
 import { getImageMimeTypeFromDataUrl } from "./raster-assets";
 import type { AssetRecord } from "./records/asset-record";
 import {
@@ -35,7 +37,10 @@ export const convertLegacyNodes = (
       store[asset.id] ??= asset;
     }
 
-    const record = toNodeRecord(node, indexById.get(node.id) as string);
+    const record = toNodeRecord(
+      withMaskAsset(node, store),
+      indexById.get(node.id) as string
+    );
     store[record.id] = record;
   }
 
@@ -65,6 +70,23 @@ const getLegacyIndices = (nodes: readonly NodeDocument[]) => {
   }
 
   return indexById;
+};
+
+// Engine-shaped nodes (fixtures, imports) may carry mask pixels as `src`.
+const withMaskAsset = (
+  node: NodeDocument,
+  store: SerializedStore<PunchRecord>
+): NodeDocument => {
+  if (!("mask" in node && node.mask?.src)) {
+    return node;
+  }
+
+  const assetId = toAssetRecordId(
+    node.mask.assetId || createRasterAssetId(`${node.id}-mask`)
+  );
+  store[assetId] ??= createMaskAssetRecord(assetId, node.mask, node.mask.src);
+
+  return withoutMaskSrc({ ...node, mask: { ...node.mask, assetId } });
 };
 
 const toNodeRecord = (node: NodeDocument, index: string): NodeRecord => {

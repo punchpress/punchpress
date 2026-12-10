@@ -124,6 +124,15 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
     targetId: string;
   }) => Promise<RasterHistoryPatch | null>;
   resolveSurface: (target: Readonly<RasterTarget>) => RasterSurface | null;
+  // Whole-surface straight RGBA, for commands that rewrite every pixel.
+  readSurfacePixels?: (
+    targetId: string
+  ) => { data: Uint8ClampedArray; height: number; width: number } | null;
+  // Replaces every pixel (same size as read) and returns the swap effect.
+  writeSurfacePixels?: (
+    targetId: string,
+    data: Uint8ClampedArray
+  ) => RasterHistoryPatch | null;
 };
 
 /** 2D affine matrix in canvas `setTransform(a, b, c, d, e, f)` order. */

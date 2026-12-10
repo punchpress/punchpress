@@ -1,3 +1,4 @@
+import { carryMasks, rotateAbout } from "../masks/mask-rebase";
 import {
   getBakedEffectContainers,
   rotateEffects,
@@ -292,7 +293,14 @@ export const commitRotateSelection = (editor, session) => {
       return [];
     }
 
-    applyAggregateRotation(editor, session, deltaRotation);
+    editor.run(() => {
+      applyAggregateRotation(editor, session, deltaRotation);
+      carryMasks(
+        editor,
+        session.previewNodeIds,
+        rotateAbout(session.selectionCenter, deltaRotation)
+      );
+    });
 
     return session.nodeIds;
   });

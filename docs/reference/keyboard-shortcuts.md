@@ -45,6 +45,7 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | `Cmd/Ctrl+Shift+N` | New layer |
 | `Cmd/Ctrl+G` | Group |
 | `Cmd/Ctrl+Shift+G` | Ungroup |
+| `Cmd/Ctrl+Alt+G` | Create or release clipping mask (also Object menu on desktop) |
 | `Delete` / `Backspace` | Delete selection or selected path points, depending on active mode |
 | `Esc` | Clear inner edit selection, exit tool/session, or return to Pointer depending on context |
 | `Enter` | Commit supported editing sessions |

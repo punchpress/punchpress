@@ -82,6 +82,7 @@ export const getDesktopAppMenuState = (
     canMergeCurves: editor.canMergeCurves(selectedNodeIds),
     canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
+    clippingAction: editor.getClippingAction(selectedNodeIds),
     selectedNodeType: selectedNode?.type || null,
     selectionKind: selectionProperties.selectionKind,
     snappingEnabled: editor.snappingEnabled,

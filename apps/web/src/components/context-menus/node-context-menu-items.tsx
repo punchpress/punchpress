@@ -34,6 +34,7 @@ import {
   LAYER_SHORTCUTS,
   LayerGlyph,
 } from "../panels/layers-panel/layer-glyph";
+import { MaskContextMenuItems } from "./mask-context-menu-items";
 import {
   applyNodeContextVisibility,
   getNodeContextMenuState,
@@ -303,6 +304,10 @@ const NodeContextMenuContent = ({
       contextMenuState.compoundOperationTarget ? null : (
         <ContextMenuSeparator />
       )}
+      <MaskContextMenuItems
+        singleTargetNodeId={contextMenuState.singleTargetNodeId}
+        targetNodeIds={contextMenuState.targetNodeIds}
+      />
       <ContextMenuItem
         disabled={
           !contextMenuState.isMultiTarget &&

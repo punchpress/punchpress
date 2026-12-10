@@ -14,7 +14,10 @@ type ResolveAssetSrc = (asset: AssetRecord) => string | null;
 // image nodes are joined with their asset's resolved `src`. Unchanged
 // records keep their projected objects so React memoization holds.
 export class NodeProjection {
-  private joinedNodes = new WeakMap<NodeRecord, { node: any; src: string | null }>();
+  private joinedNodes = new WeakMap<
+    NodeRecord,
+    { maskSrc: string | null; node: any; src: string | null }
+  >();
   private nodes: any[] = [];
   private readonly recordByNode = new WeakMap<object, NodeRecord>();
   private records: Records | null = null;
@@ -110,20 +113,35 @@ export class NodeProjection {
   }
 
   // Engine nodes are records without the envelope (`typeName`, `index`,
-  // `meta`): array position carries order. Image nodes gain their asset's
-  // resolved `src`; path nodes gain the `segments`/`closed` mirror of their
+  // `meta`): array position carries order. Image nodes and layer masks gain
+  // their asset's resolved `src`; path nodes gain the `segments`/`closed` mirror of their
   // primary contour that engine code reads.
   private toNode(record: NodeRecord, records: Records) {
-    const asset = record.type === "image" ? records[record.assetId] : null;
-    const src = asset?.typeName === "asset" ? this.resolveSrc(asset) : null;
+    const src =
+      record.type === "image"
+        ? this.getAssetSrc(record.assetId, records)
+        : null;
+    const maskSrc =
+      "mask" in record && record.mask?.assetId
+        ? this.getAssetSrc(record.mask.assetId, records)
+        : null;
     const cached = this.joinedNodes.get(record);
 
-    if (cached && cached.src === src) {
+    if (cached && cached.src === src && cached.maskSrc === maskSrc) {
       return cached.node;
     }
 
-    const { index: _index, meta: _meta, typeName: _typeName, ...node } =
-      record as NodeRecord & Record<string, unknown>;
+    const {
+      index: _index,
+      meta: _meta,
+      typeName: _typeName,
+      ...node
+    } = record as NodeRecord & Record<string, unknown>;
+    const asset = record.type === "image" ? records[record.assetId] : null;
+
+    if (maskSrc) {
+      node.mask = { ...(node.mask as object), src: maskSrc };
+    }
 
     if (record.type === "path") {
       const primary = record.contours[0];
@@ -137,8 +155,13 @@ export class NodeProjection {
       Object.assign(node, { mimeType: asset.props.mimeType, src });
     }
 
-    this.joinedNodes.set(record, { node, src });
+    this.joinedNodes.set(record, { maskSrc, node, src });
     this.recordByNode.set(node, record);
     return node;
+  }
+
+  private getAssetSrc(assetId: string, records: Records) {
+    const asset = records[assetId];
+    return asset?.typeName === "asset" ? this.resolveSrc(asset) : null;
   }
 }

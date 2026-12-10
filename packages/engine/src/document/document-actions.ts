@@ -5,6 +5,7 @@ import {
   serializePunchFile,
 } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { withOutputMask } from "../masks/mask-surfaces";
 import { recordPerfSpan } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
@@ -17,7 +18,9 @@ const getOutputNodes = async (editor) => {
   const committedDocumentNodes =
     editor.rasterStrokeRuntime.getCommittedDocumentNodes();
 
-  for (const node of committedDocumentNodes) {
+  for (const committedNode of committedDocumentNodes) {
+    const node = withOutputMask(editor, committedNode);
+
     if (node.type !== "image") {
       nodes.push(node);
       continue;
@@ -146,7 +149,12 @@ export const newDocument = (editor) => {
 
 export const serializeDocument = (editor) => {
   return serializePunchFile(
-    getSnapshotWithNodes(editor, toSerializableDocumentNodes(editor.nodes))
+    getSnapshotWithNodes(
+      editor,
+      toSerializableDocumentNodes(
+        editor.nodes.map((node) => withOutputMask(editor, node))
+      )
+    )
   );
 };
 

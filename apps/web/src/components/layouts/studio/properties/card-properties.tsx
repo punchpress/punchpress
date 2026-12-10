@@ -3,6 +3,7 @@ import { usePerformanceRenderCounter } from "../../../../performance/use-perform
 import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
 import { BrushFields } from "../../../panels/properties/brush-fields";
 import { EffectsPanel } from "../../../panels/properties/effects/effects";
+import { MaskFields } from "../../../panels/properties/mask-fields";
 import { NodeFields } from "../../../panels/properties/node-fields";
 import { PathCornerFields } from "../../../panels/properties/path-corner-fields";
 import { PathPointFields } from "../../../panels/properties/path-point-fields";
@@ -31,6 +32,7 @@ export const CardProperties = () => {
           <SelectionToolFields tool={layout.selectionTool} />
         ) : null}
         {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
+        {nodeId ? <MaskFields nodeId={nodeId} /> : null}
         {pathNodeId && layout.showsPathPointCorner ? (
           <PathPointFields nodeId={pathNodeId} />
         ) : null}

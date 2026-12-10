@@ -33,6 +33,7 @@ lives and what boundaries code must preserve.
 | Paper-backed vector editing boundary | [Vector editor](vector-editor.md) |
 | Raster image editing overlay, assets, buffers, and history | [Raster image editor](raster-image-editor.md) |
 | Raster stable Canvas, direct Stroke mutation, and patch history | [Raster brush runtime](raster-brush-runtime.md) |
+| Live canvas painting of masks, clipping, and mask view | [Mask compositor](mask-compositor.md) |
 | Dense SVG and vector render performance plan | [Vector render performance plan](vector-render-performance-plan.md) |
 | Appearance stack rollout, budgets, and sweep | [Appearance stack plan](appearance-stack-plan.md) |
 | Text metrics, editing, warps, and font use | [Text system](text-system.md) |

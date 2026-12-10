@@ -235,7 +235,38 @@ const isRasterWritable = (editor, node) => {
   return !frame || isFrameWritable(editor, frame);
 };
 
+// Brush and Eraser paint the active layer's mask while it is the edit
+// target, and its pixels (or a new layer) otherwise.
 export const getRasterTargetState = (
+  editor,
+  { tool = editor.activeTool }
+) => {
+  const maskTarget = editor.getMaskTarget();
+
+  if (
+    (tool === "brush" || tool === "eraser") &&
+    maskTarget &&
+    maskTarget.part !== "content"
+  ) {
+    const node = editor.getNode(maskTarget.nodeId);
+
+    return maskTarget.part === "mask" && isMaskWritable(editor, node)
+      ? { enabled: true, kind: "mask", nodeId: node.id }
+      : { enabled: false, kind: "invalid" };
+  }
+
+  return getContentRasterTargetState(editor, { tool });
+};
+
+const isMaskWritable = (editor, node) =>
+  Boolean(
+    node?.mask &&
+      editor.isNodeEffectivelyVisible(node.id) &&
+      isNodeTreeUnlocked(editor, node) &&
+      !editor.getRasterResizeState?.(node.id)
+  );
+
+export const getContentRasterTargetState = (
   editor,
   { tool = editor.activeTool }
 ) => {

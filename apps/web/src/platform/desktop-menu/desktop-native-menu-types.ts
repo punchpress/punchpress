@@ -53,6 +53,7 @@ export interface DesktopAppMenuState {
   canMergeCurves: boolean;
   canReleaseCompoundPath: boolean;
   canSeparateCurves: boolean;
+  clippingAction: "create" | "release" | null;
   compoundOperation: DesktopMenuChoiceState<DesktopVectorCompoundOperation> | null;
   pixelSelectionCommands: Record<DesktopPixelSelectionCommand, boolean>;
   selectedNodeType: DesktopSelectedNodeType | null;
@@ -79,7 +80,8 @@ export type DesktopEditorCommand =
         | "make-compound-path"
         | "merge-curves"
         | "release-compound-path"
-        | "separate-curves";
+        | "separate-curves"
+        | "toggle-clipping";
       type: "selection";
     }
   | {

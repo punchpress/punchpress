@@ -1,4 +1,6 @@
+import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
+import { getContentRasterTargetState } from "../tools/brush-target";
 import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
@@ -16,10 +18,7 @@ export type RasterCropRect = {
 
 export const startRasterCrop = (editor, nodeId = editor.selectedNodeId) => {
   const node = editor.getNode(nodeId);
-  const target = editor.getRasterTargetState({
-    point: { x: 0, y: 0 },
-    tool: "brush",
-  });
+  const target = getContentRasterTargetState(editor, { tool: "brush" });
 
   if (
     !(
@@ -110,7 +109,10 @@ export const commitRasterCrop = (editor) => {
         return currentNode;
       }
 
-      return getCroppedImageNode(currentNode, rect);
+      return {
+        ...getCroppedImageNode(currentNode, rect),
+        ...shiftMask(editor, currentNode, -rect.x, -rect.y),
+      };
     });
   });
   return true;

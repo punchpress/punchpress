@@ -456,6 +456,38 @@ import {
   subscribeContinuousZoom as subscribeEditorContinuousZoom,
 } from "./viewport/continuous-zoom";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
+import {
+  getClippingAction as getEditorClippingAction,
+  toggleClipping as toggleEditorClipping,
+} from "./masks/clipping";
+import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask-state";
+import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
+import {
+  addMask as addEditorMask,
+  deleteMask as deleteEditorMask,
+  invertMask as invertEditorMask,
+  type MaskSource,
+  setMask as setEditorMask,
+} from "./masks/layer-mask-commands";
+import { applyMask as applyEditorMask } from "./masks/mask-bake";
+import type { MaskSettingsPatch } from "./masks/mask-link";
+import { moveMask as moveEditorMask } from "./masks/mask-move";
+import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
+import type { MaskPixelsListener } from "./masks/mask-surfaces";
+import {
+  editMask as editEditorMask,
+  getMaskTarget as getEditorMaskTarget,
+  getMaskView as getEditorMaskView,
+  type MaskPart,
+  viewMask as viewEditorMask,
+} from "./masks/mask-target";
+import {
+  addVectorMask as addEditorVectorMask,
+  deleteVectorMask as deleteEditorVectorMask,
+  getVectorMaskPlan,
+  setVectorMask as setEditorVectorMask,
+  type VectorMaskSource,
+} from "./masks/vector-mask-commands";
 
 import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
 import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
@@ -516,6 +548,7 @@ export interface Editor {
   pixelSelection: PixelSelectionManager;
   pixelSelectionHost: PixelSelectionHost | null;
   rasterStrokeRuntime: RasterStrokeRuntime;
+  maskSurfaces: MaskSurfaces;
   rasterSurface: any;
   requestLocalFontCatalog: any;
   selectionBoundsCache: any;
@@ -633,6 +666,7 @@ export class Editor {
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
     this.pixelSelection = new PixelSelectionManager(this);
     this.pixelSelectionHost = pixelSelectionHost;
+    this.maskSurfaces = new MaskSurfaces();
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -671,7 +705,15 @@ export class Editor {
     this.viewportPresentationListeners = new Set();
     this.viewportPresentationRevision = 0;
     this.history = new HistoryManager<PunchRecord>({
-      onChange: () => this.notifyDirtyStateChanged(),
+      onChange: () => {
+        this.notifyDirtyStateChanged();
+        this.maskSurfaces.retain(() =>
+          getReachableMasks([
+            ...Object.values(this.store.getRecords()),
+            ...this.history.getRecordedRecords(),
+          ])
+        );
+      },
       // Undo covers the drawing; comments and other lanes stay out.
       shouldRecord: (record) =>
         this.store.schema.getType(record.typeName)?.lane === MAIN_LANE,
@@ -1801,6 +1843,94 @@ export class Editor {
 
   cancelRasterStroke() {
     this.rasterStrokeRuntime.cancelActiveStroke();
+  }
+
+  addMask(from: MaskSource, nodeId = this.activeLayerId) {
+    return addEditorMask(this, from, nodeId);
+  }
+
+  deleteMask(nodeId = this.activeLayerId) {
+    return deleteEditorMask(this, nodeId);
+  }
+
+  applyMask(nodeId = this.activeLayerId) {
+    return applyEditorMask(this, nodeId);
+  }
+
+  setMask(patch: MaskSettingsPatch, nodeId = this.activeLayerId) {
+    return setEditorMask(this, patch, nodeId);
+  }
+
+  invertMask(nodeId = this.activeLayerId) {
+    return invertEditorMask(this, nodeId);
+  }
+
+  addVectorMask(from: VectorMaskSource, nodeId?: string) {
+    return addEditorVectorMask(this, from, nodeId);
+  }
+
+  canAddVectorMask(from: VectorMaskSource, nodeId?: string) {
+    return getVectorMaskPlan(this, from, nodeId) !== null;
+  }
+
+  deleteVectorMask(nodeId = this.activeLayerId) {
+    return deleteEditorVectorMask(this, nodeId);
+  }
+
+  setVectorMask(
+    patch: MaskSettingsPatch & { invert?: boolean },
+    nodeId = this.activeLayerId
+  ) {
+    return setEditorVectorMask(this, patch, nodeId);
+  }
+
+  toggleClipping(nodeIds = this.selectedNodeIds) {
+    return toggleEditorClipping(this, nodeIds);
+  }
+
+  getClippingAction(nodeIds = this.selectedNodeIds) {
+    return getEditorClippingAction(this, nodeIds);
+  }
+
+  // Moves a layer's unlinked mask without the layer.
+  moveMask(delta: { x: number; y: number }, nodeId = this.activeLayerId) {
+    return moveEditorMask(this, delta, nodeId);
+  }
+
+  editMask(part: MaskPart, nodeId = this.activeLayerId) {
+    return editEditorMask(this, part, nodeId);
+  }
+
+  viewMask(nodeId: string | null) {
+    return viewEditorMask(this, nodeId);
+  }
+
+  getMaskTarget() {
+    return getEditorMaskTarget(this);
+  }
+
+  getMaskView() {
+    return getEditorMaskView(this);
+  }
+
+  // Live layer-mask pixels (one byte per mask unit over `bounds`, mask
+  // space), including an open stroke. Null until the mask has pixels.
+  getMaskPixels(nodeId: string) {
+    return this.maskSurfaces.get(nodeId, this.getNode(nodeId)?.mask);
+  }
+
+  subscribeMaskPixels(listener: MaskPixelsListener) {
+    return this.maskSurfaces.subscribe(listener);
+  }
+
+  // A maskable layer's masks, clip role, and edit target, for the layers
+  // panel and properties; null for layers that take no masks.
+  getLayerMaskState(nodeId: string) {
+    return getEditorLayerMaskState(this, nodeId);
+  }
+
+  getLayerThumbnail(nodeId: string, part: MaskPart = "content") {
+    return getEditorLayerThumbnail(this, nodeId, part);
   }
 
   getSelectionFrameKey(nodeIds = this.selectedNodeIds) {

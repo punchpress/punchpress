@@ -28,11 +28,12 @@ when the file was saved.
 | `com.punchpress.comment-thread` | store | `comment-thread` records |
 | `com.punchpress.comment` | record | `comment` records |
 
-A migration id is `<sequenceId>/<n>`. Shipped migrations:
+A migration id is `<sequenceId>/<n>`.
 
-- `com.punchpress.comment-thread/1` numbers threads in `createdAt` order
-  (deleted threads included) and sets `work: null`. Store scope, since
-  numbering reads every thread.
+| Migration | Change |
+| --- | --- |
+| `com.punchpress.comment-thread/1` | Numbers threads in `createdAt` order (deleted threads included) and sets `work: null`. Store scope, since numbering reads every thread. |
+| `com.punchpress.node/1` | Optional `mask`, `vectorMask`, `clipped`, and `selectionChannels`. No data change; older apps refuse the file as newer. |
 
 ## Rules
 

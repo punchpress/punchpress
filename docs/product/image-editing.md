@@ -188,7 +188,6 @@ Crop is an isolated modal interaction for one selected Raster.
 - Background Eraser.
 - Lasso, Magic Wand, and selection delete. Rectangular and Elliptical
   Marquee selection ship as [Pixel Selection](pixel-selection.md).
-- Masks.
 - Rasterize prompts for existing vector, text, group, or artboard content.
 - Imported brush presets, custom tip images, and Photoshop-style brush packs.
 - Saving, duplicating, renaming, deleting, or organizing custom presets.
@@ -197,5 +196,6 @@ Crop is an isolated modal interaction for one selected Raster.
 ## Related
 
 - [Image nodes](image-nodes.md)
+- [Masks](masks.md)
 - [Punch package](../reference/punch-package.md)
 - [Raster image editor internals](../internals/raster-image-editor.md)

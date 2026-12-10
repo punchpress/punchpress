@@ -1,8 +1,8 @@
-import type { RenderItem, RenderLayer, RenderTree } from "./render-tree";
 import {
   isCommittedPlacement,
   resolvePlacedPreviewNodeIds,
 } from "./preview-shell-placement";
+import type { RenderItem, RenderLayer, RenderTree } from "./render-tree";
 import { getRenderTreeIndex } from "./render-tree-index";
 
 // A moving presentation root for one gesture. `layer` moves a group's (or a
@@ -261,6 +261,11 @@ const getCoveredLayerRoots = (
 
   const visit = (items: RenderItem[], isUnderRequested: boolean) => {
     for (const item of items) {
+      if (item.kind === "composite") {
+        visit(item.children, isUnderRequested);
+        continue;
+      }
+
       if (item.kind !== "layer") {
         continue;
       }
@@ -336,6 +341,10 @@ const createLayerCoverage = (
       return getCoverage(child);
     }
 
+    if (child.kind === "composite") {
+      return combineCoverage(child.children.map(getChildCoverage));
+    }
+
     return isCommittedPlacement(editor, child.nodeId, committedNodeIdSet)
       ? "covered"
       : "partial";
@@ -351,13 +360,32 @@ const collectCarried = (
 ) => {
   carriedLayerIds.add(layer.nodeId);
 
-  for (const child of layer.children) {
+  collectCarriedItems(layer.children, carriedLayerIds, movedPlacedNodeIds);
+};
+
+const collectCarriedItems = (
+  items: RenderItem[],
+  carriedLayerIds: Set<string>,
+  movedPlacedNodeIds: Set<string>
+) => {
+  for (const child of items) {
     if (child.kind === "layer") {
       collectCarried(child, carriedLayerIds, movedPlacedNodeIds);
+    } else if (child.kind === "composite") {
+      collectCarriedItems(child.children, carriedLayerIds, movedPlacedNodeIds);
     } else {
       movedPlacedNodeIds.add(child.nodeId);
     }
   }
+};
+
+// A composite is covered when everything in it is, empty when nothing is.
+const combineCoverage = (coverages: LayerCoverage[]): LayerCoverage => {
+  if (coverages.includes("partial")) {
+    return "partial";
+  }
+
+  return coverages.includes("covered") ? "covered" : "empty";
 };
 
 const getTargetKey = (target: PreviewTarget) => {

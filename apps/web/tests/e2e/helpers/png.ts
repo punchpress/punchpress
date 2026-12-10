@@ -1,4 +1,4 @@
-import { inflateSync } from "node:zlib";
+import { crc32, deflateSync, inflateSync } from "node:zlib";
 
 interface PngHeader {
   bytesPerPixel: number;
@@ -18,6 +18,44 @@ export const decodePng = (png: Buffer) => {
     height: header.height,
     width: header.width,
   };
+};
+
+// An RGBA PNG data URL from a per-pixel color function, for fixture pixels.
+export const encodePngDataUrl = (
+  width: number,
+  height: number,
+  getPixel: (x: number, y: number) => readonly number[]
+) => {
+  const rows = Buffer.alloc((width * 4 + 1) * height);
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      rows.set(getPixel(x, y), y * (width * 4 + 1) + 1 + x * 4);
+    }
+  }
+
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 6, 0, 0, 0], 8);
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", header),
+    pngChunk("IDAT", deflateSync(rows)),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+
+  return `data:image/png;base64,${png.toString("base64")}`;
+};
+
+const pngChunk = (type: string, data: Buffer) => {
+  const length = Buffer.alloc(4);
+  const crc = Buffer.alloc(4);
+  const typeAndData = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  length.writeUInt32BE(data.length);
+  crc.writeUInt32BE(crc32(typeAndData));
+
+  return Buffer.concat([length, typeAndData, crc]);
 };
 
 const readPng = (png: Buffer) => {
