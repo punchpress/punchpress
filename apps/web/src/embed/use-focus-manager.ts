@@ -15,7 +15,9 @@ const FOCUSABLE_SELECTOR = [
 
 // Exactly one editor on a page is focused: pressing inside an editor focuses
 // it, pressing or focusing anything outside blurs it. Focus falling to `body`
-// (an input unmounts, a popup closes) keeps the editor focused.
+// (an input unmounts, a popup closes) keeps the editor focused. Host chrome
+// marked `data-pp-chrome=<editor id>` counts as inside without taking DOM
+// focus from its own controls.
 export const useFocusManager = (
   editor: Editor,
   container: HTMLElement,
@@ -23,14 +25,25 @@ export const useFocusManager = (
 ) => {
   useEffect(() => {
     const ownerDocument = container.ownerDocument;
-    const isInside = (event: Event) => event.composedPath().includes(container);
+    const isOwnChrome = (target: EventTarget | null) => {
+      return (
+        target instanceof Element &&
+        target.closest("[data-pp-chrome]")?.getAttribute("data-pp-chrome") ===
+          editor.id
+      );
+    };
     const syncFocusedClass = () => {
       container.classList.toggle(FOCUSED_CLASS, editor.getIsFocused());
     };
     // Listen on the document in capture phase: canvas handlers stop
     // propagation at the host's React root, before a container listener runs.
     const handlePointerDown = (event: PointerEvent) => {
-      if (!isInside(event)) {
+      if (isOwnChrome(event.target)) {
+        editor.focus({ focusContainer: false });
+        return;
+      }
+
+      if (!event.composedPath().includes(container)) {
         editor.blur();
         return;
       }
@@ -48,7 +61,11 @@ export const useFocusManager = (
     const handleFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget;
 
-      if (next instanceof Node && !container.contains(next)) {
+      if (
+        next instanceof Node &&
+        !container.contains(next) &&
+        !isOwnChrome(next)
+      ) {
         editor.blur();
       }
     };

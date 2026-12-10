@@ -1,10 +1,16 @@
 import {
   type Editor,
+  EditorProvider,
   type PunchColorScheme,
   PunchPressEditor,
 } from "@punchpress/react";
 import "@punchpress/react/punchpress.css";
 import { useState } from "react";
+import { HostPanel } from "./host-panel";
+import { HostToolbar } from "./host-toolbar";
+import { SelectionOutline } from "./selection-outline";
+
+const EDITOR_COMPONENTS = { InFrontOfTheCanvas: SelectionOutline };
 
 type EditorId = "a" | "b";
 
@@ -44,6 +50,8 @@ export const Editors = () => {
   );
 };
 
+// The host's own chrome around a bare canvas: the toolbar and panel sit
+// outside the editor container and reach it through EditorProvider.
 const HostEditor = ({
   colorScheme,
   id,
@@ -65,38 +73,25 @@ const HostEditor = ({
 
   return (
     <div className="host-editor" data-host-editor={id}>
-      <HostToolbar editor={editor} />
-      <div className="host-editor-canvas">
-        <PunchPressEditor colorScheme={colorScheme} onMount={handleMount} />
+      {editor ? (
+        <EditorProvider editor={editor}>
+          <HostToolbar />
+        </EditorProvider>
+      ) : null}
+      <div className="host-editor-body">
+        <div className="host-editor-canvas">
+          <PunchPressEditor
+            colorScheme={colorScheme}
+            components={EDITOR_COMPONENTS}
+            onMount={handleMount}
+          />
+        </div>
+        {editor ? (
+          <EditorProvider editor={editor}>
+            <HostPanel />
+          </EditorProvider>
+        ) : null}
       </div>
-    </div>
-  );
-};
-
-// Plain host chrome that drives the editor directly.
-const HostToolbar = ({ editor }: { editor: Editor | null }) => {
-  const selectShape = (kind: string) => {
-    editor?.setNextShapeKind(kind);
-    editor?.setActiveTool("shape");
-  };
-
-  return (
-    <div aria-label="Host toolbar" role="toolbar">
-      <button onClick={() => editor?.setActiveTool("pointer")} type="button">
-        Select
-      </button>
-      <button onClick={() => selectShape("polygon")} type="button">
-        Rectangle
-      </button>
-      <button onClick={() => selectShape("ellipse")} type="button">
-        Ellipse
-      </button>
-      <button onClick={() => editor?.undo()} type="button">
-        Undo
-      </button>
-      <button onClick={() => editor?.redo()} type="button">
-        Redo
-      </button>
     </div>
   );
 };

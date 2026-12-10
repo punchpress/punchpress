@@ -1,10 +1,44 @@
 // biome-ignore-all lint/performance/noBarrelFile: package root public API
 import "@/styles/global.css";
 
-export type { Editor } from "@punchpress/engine";
+export type {
+  BoolOptionSpec,
+  ColorOptionSpec,
+  Editor,
+  EnumOptionSpec,
+  FontOptionSpec,
+  NumberOptionSpec,
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+  OptionSpec,
+  OptionState,
+  SharedValue,
+  ToolId,
+} from "@punchpress/engine";
+export { EditorProvider } from "@/editor-react/editor-provider";
+export {
+  type ActionItem,
+  useActions,
+  useCanRedo,
+  useCanUndo,
+} from "@/editor-react/use-actions";
+export { useChromeProps } from "@/editor-react/use-chrome-props";
 export { useEditor } from "@/editor-react/use-editor";
-export { useEditorValue } from "@/editor-react/use-editor-value";
-export { PunchPress } from "@/embed/punch-press";
+export { type LayerTreeItem, useLayers } from "@/editor-react/use-layers";
+export {
+  type OptionControl,
+  type OptionControlGroup,
+  useSelectionOptions,
+  useToolOptions,
+} from "@/editor-react/use-options";
+export { useSelection } from "@/editor-react/use-selection";
+export {
+  type ScreenBounds,
+  useSelectionScreenBounds,
+} from "@/editor-react/use-selection-screen-bounds";
+export { type ToolItem, useTools } from "@/editor-react/use-tools";
+export { useValue } from "@/editor-react/use-value";
 export { PunchPressEditor } from "@/embed/punch-press-editor";
 export type {
   AssetRecord,
@@ -13,9 +47,9 @@ export type {
   PunchAssetStore,
   PunchColorScheme,
   PunchFontFace,
-  PunchPressComponents,
+  PunchPressContextMenuProps,
+  PunchPressEditorComponents,
   PunchPressEditorProps,
   PunchPressMountHandler,
-  PunchPressProps,
   PunchPressSlot,
 } from "@/embed/types";

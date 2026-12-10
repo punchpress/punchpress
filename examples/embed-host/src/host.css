@@ -31,6 +31,42 @@
 }
 
 .host-editor-canvas {
-  width: 560px;
+  width: 420px;
   height: 420px;
+}
+
+.host-editor-body {
+  display: flex;
+  gap: 8px;
+}
+
+.host-panel {
+  width: 200px;
+  font: 13px system-ui, sans-serif;
+}
+
+.host-panel fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.host-field {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.host-field input[type="range"],
+.host-field input[type="number"],
+.host-field select {
+  min-width: 0;
+}
+
+.host-selection-outline {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px dashed rgb(200 30 30);
+  outline-offset: 6px;
 }
