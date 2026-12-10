@@ -5,6 +5,8 @@ import { TooltipProvider } from "./components/ui/tooltip";
 import { PerformanceProvider } from "./performance/performance-provider";
 import { DesktopAgentBridge } from "./platform/agent/desktop-agent-bridge";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
+import { roomLink } from "./platform/sync/room-link";
+import { RoomSync } from "./platform/sync/room-sync";
 import { ThemeProvider } from "./theme/theme-provider";
 import { WorkspaceProvider } from "./workspace/workspace-provider";
 
@@ -19,6 +21,7 @@ export const App = () => {
                 <DesktopNativeMenuBridge />
                 <DesktopAgentBridge />
                 <EditorShell />
+                {roomLink ? <RoomSync link={roomLink} /> : null}
               </MergeCurvesProvider>
             </PerformanceProvider>
           </WorkspaceProvider>

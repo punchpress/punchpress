@@ -79,18 +79,11 @@ export class AssetManager {
   // points at the returned URL. Ignored by history, and skipped if the asset
   // changed while uploading.
   async upload(asset: AssetRecord) {
-    const original = asset.props.src;
-
-    if (!(this.assetStore && original?.startsWith("data:"))) {
-      return;
-    }
-
     try {
-      const blob = await (await fetch(original)).blob();
-      const { meta, src } = await this.assetStore.upload(asset, blob);
+      const uploaded = await this.uploadPixels(asset);
       const current = this.store.get<AssetRecord>(asset.id);
 
-      if (current?.props.src !== original) {
+      if (uploaded === asset || current?.props.src !== asset.props.src) {
         return;
       }
 
@@ -98,13 +91,32 @@ export class AssetManager {
         this.store.put([
           {
             ...current,
-            meta: { ...current.meta, ...meta },
-            props: { ...current.props, fileSize: blob.size, src },
+            meta: { ...current.meta, ...uploaded.meta },
+            props: { ...current.props, fileSize: uploaded.props.fileSize, src: uploaded.props.src },
           },
         ]);
       });
     } catch (error) {
       console.error(`Failed to upload asset ${asset.id}`, error);
     }
+  }
+
+  // The asset as the host store keeps it, before any record points at it, so
+  // room peers never see a data URL. Unchanged without a host store.
+  async uploadPixels(asset: AssetRecord): Promise<AssetRecord> {
+    const original = asset.props.src;
+
+    if (!(this.assetStore && original?.startsWith("data:"))) {
+      return asset;
+    }
+
+    const blob = await (await fetch(original)).blob();
+    const { meta, src } = await this.assetStore.upload(asset, blob);
+
+    return {
+      ...asset,
+      meta: { ...asset.meta, ...meta },
+      props: { ...asset.props, fileSize: blob.size, src },
+    };
   }
 }

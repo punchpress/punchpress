@@ -39,5 +39,6 @@ lives and what boundaries code must preserve.
 | Shape creation and shape-to-path behavior | [Shape system](shape-system.md) |
 | Panels, dialogs, context menus, and commands | [Panels and commands](panels-and-commands.md) |
 | Workspace tab lifecycle | [Workspace tabs](workspace-tabs.md) |
+| Rooms, sync clients, room agent peers, and the sync server | [Live sync](sync.md) |
 | Electron shell, native menus, updater, and local files | [Desktop shell](desktop-shell.md) |
 | Live frame capture, benchmarks, and slow-frame diagnostics | [Performance](performance.md) |

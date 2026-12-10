@@ -1,12 +1,13 @@
 import type { Editor } from "@punchpress/engine";
 import {
   type AssetRecord,
+  AssetRecordType,
   findRecordIssues,
   type PunchRecord,
 } from "@punchpress/punch-schema";
 import { walkPresence } from "../presence/agent-presence";
 import type { AgentContext } from "../agent-context";
-import { type LoadedImage, loadImage } from "./load-image";
+import { loadImage } from "./load-image";
 import { opHandlers } from "./node-ops";
 import { type AgentOp, agentOpSchema } from "./op-schema";
 import { AgentOpError, WorkingCopy } from "./working-copy";
@@ -38,11 +39,19 @@ export const applyAgentEdit = async (
     ops.push(parsed.data);
   }
 
-  const images = new Map<number, LoadedImage>();
+  // With a host asset store the pixels upload before the commit, so the
+  // records the room sees carry URLs, not data URLs.
+  const images = new Map<number, AssetRecord>();
   for (const [opIndex, op] of ops.entries()) {
     if (op.op === "place_image" && !("assetId" in op.source)) {
       try {
-        images.set(opIndex, await loadImage(op.source, context.fetchImage));
+        const image = await loadImage(op.source, context.fetchImage);
+        const asset = AssetRecordType.create({
+          id: AssetRecordType.createId(),
+          props: { h: image.height, mimeType: image.mimeType, name: op.name ?? "Image", src: image.dataUrl, w: image.width },
+          type: "image",
+        });
+        images.set(opIndex, await editor.assets.uploadPixels(asset));
       } catch (error) {
         return { error: messageOf(error), ok: false, opIndex };
       }
@@ -91,10 +100,23 @@ export const applyAgentEdit = async (
     }
   }
 
+  const created = diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id);
+
+  // A room peer resolves once the room answered the push; a rejected push
+  // rolled back, so its nodes are gone.
+  try {
+    await session.settle?.();
+  } catch (error) {
+    return { error: `The room did not confirm the edit: ${messageOf(error)}`, ok: false, opIndex: -1 };
+  }
+  if (created.some((nodeId) => !editor.getNode(nodeId))) {
+    return { error: "The room rejected the edit; read_document again.", ok: false, opIndex: -1 };
+  }
+
   walkPresence(session, [...touched], framesOf(copy, new WorkingCopy(before), touched));
 
   return {
-    created: diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id),
+    created,
     deleted: diff.removed.filter((id) => before[id]?.typeName === "node"),
     ok: true,
     updated: diff.puts.filter((r) => r.typeName === "node" && before[r.id]).map((r) => r.id),

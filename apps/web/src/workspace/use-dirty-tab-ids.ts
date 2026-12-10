@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-// Untitled file tabs stay dirty until saved; the scratchpad autosaves.
+// Untitled file tabs stay dirty until saved; the scratchpad autosaves and a
+// room tab lives in its room.
 const getTabIsDirty = (tab) => {
-  if (tab.kind === "scratchpad") {
+  if (tab.kind !== "file") {
     return false;
   }
 

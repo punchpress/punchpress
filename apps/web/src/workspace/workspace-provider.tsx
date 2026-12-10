@@ -4,6 +4,8 @@ import { createConfiguredEditor } from "@/editor-react/create-configured-editor"
 import { EditorContext } from "@/editor-react/editor-context";
 import { useEditorClipboardEvents } from "@/editor-react/use-editor-clipboard-events";
 import { exposesEditorAutomationHandle } from "@/platform/editor-automation-handle";
+import { createRoomAssetStore } from "@/platform/sync/room-asset-store";
+import { roomLink } from "@/platform/sync/room-link";
 import { getDocumentBaseName } from "@/platform/web-document-files";
 import {
   createImageDocumentEditor,
@@ -36,6 +38,10 @@ const getFileKey = (fileHandle) => {
 };
 
 const getTabTitle = (tab) => {
+  if (tab.kind === "room") {
+    return tab.baseName;
+  }
+
   if (tab.kind === "scratchpad") {
     return "Scratchpad";
   }
@@ -43,14 +49,28 @@ const getTabTitle = (tab) => {
   return tab.baseName || DEFAULT_DOCUMENT_BASE_NAME;
 };
 
-const createScratchpadTab = () => ({
-  baseName: "Scratchpad",
-  editor: createConfiguredEditor(),
-  fileHandle: null,
-  fileKey: null,
-  id: SCRATCHPAD_TAB_ID,
-  kind: "scratchpad",
-});
+// With a room link the first tab is the room's document, in the
+// scratchpad's place: never closed, never autosaved locally.
+const createScratchpadTab = () =>
+  roomLink
+    ? {
+        baseName: roomLink.roomId,
+        editor: createConfiguredEditor(
+          createRoomAssetStore(roomLink.serverUrl)
+        ),
+        fileHandle: null,
+        fileKey: null,
+        id: SCRATCHPAD_TAB_ID,
+        kind: "room",
+      }
+    : {
+        baseName: "Scratchpad",
+        editor: createConfiguredEditor(),
+        fileHandle: null,
+        fileKey: null,
+        id: SCRATCHPAD_TAB_ID,
+        kind: "scratchpad",
+      };
 
 const createFileTab = ({ baseName = DEFAULT_DOCUMENT_BASE_NAME, editor }) => ({
   baseName,
@@ -94,6 +114,10 @@ export const WorkspaceProvider = ({ children }) => {
   useEditorClipboardEvents(activeEditor);
 
   useEffect(() => {
+    if (roomLink) {
+      return;
+    }
+
     let canceled = false;
 
     loadScratchpadDocument()
@@ -146,6 +170,10 @@ export const WorkspaceProvider = ({ children }) => {
   }, [activeEditor]);
 
   useEffect(() => {
+    if (roomLink) {
+      return;
+    }
+
     const autosave = createScratchpadAutosave(
       scratchpadEditor,
       saveScratchpadDocument
@@ -303,7 +331,7 @@ export const WorkspaceProvider = ({ children }) => {
       const tabIndex = currentTabs.findIndex((tab) => tab.id === tabId);
       const tab = currentTabs[tabIndex];
 
-      if (!(tab && tab.kind !== "scratchpad")) {
+      if (!(tab && tab.id !== SCRATCHPAD_TAB_ID)) {
         return;
       }
 
@@ -327,7 +355,7 @@ export const WorkspaceProvider = ({ children }) => {
       tabs.map((tab) => ({
         id: tab.id,
         isActive: tab.id === activeTabId,
-        isClosable: tab.kind !== "scratchpad",
+        isClosable: tab.id !== SCRATCHPAD_TAB_ID,
         isDirty: dirtyTabIds.has(tab.id),
         kind: tab.kind,
         title: getTabTitle(tab),

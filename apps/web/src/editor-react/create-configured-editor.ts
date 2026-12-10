@@ -1,4 +1,4 @@
-import { Editor } from "@punchpress/engine";
+import { Editor, type PunchAssetStore } from "@punchpress/engine";
 import { DEFAULT_LOCAL_FONT } from "@punchpress/punch-schema";
 import {
   getInitialLocalFontCatalog,
@@ -8,8 +8,9 @@ import {
 import { createCanvas2dRasterRuntime } from "../platform/raster/canvas2d-raster-runtime";
 import { getStoredLastUsedFont, rememberLastUsedFont } from "./default-font";
 
-export const createConfiguredEditor = () => {
+export const createConfiguredEditor = (assets?: PunchAssetStore) => {
   const editor = new Editor({
+    assets,
     rasterSurface: createCanvas2dRasterRuntime(),
   });
   const storedLastUsedFont = getStoredLastUsedFont();

@@ -14,6 +14,9 @@ export interface AgentSession {
   editor: Editor;
   // Every agent write. Never on the person's undo stack.
   commit(write: () => void): void;
+  // Resolves once the last commit is durable where peers read it (a room
+  // peer: the room answered the push). Omitted: commits land synchronously.
+  settle?(): Promise<void>;
   setPresence(presence: AgentPresence | null): void;
   // What "this" / "the selected" means: the person's selection, not the
   // agent's own.

@@ -10,11 +10,10 @@ import {
   getScaledImageNodeUpdate,
 } from "@punchpress/engine";
 import {
-  AssetRecordType,
+  type AssetRecord,
   type NodeRecord,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import type { LoadedImage } from "./load-image";
 import type { AgentOp, CreateNodeInput } from "./op-schema";
 import { type AgentFont, resolveFont } from "./resolve-font";
 import { AgentOpError, type WorkingCopy } from "./working-copy";
@@ -24,7 +23,8 @@ export interface OpContext {
   defaultFont: AgentFont;
   defaultParentId: string;
   fonts: readonly AgentFont[];
-  images: Map<number, LoadedImage>;
+  // New image assets by op index, created and uploaded before the batch.
+  images: Map<number, AssetRecord>;
   opIndex: number;
 }
 
@@ -79,22 +79,14 @@ export const opHandlers: {
     const { copy } = ctx;
     const parentId = op.parentId ?? ctx.defaultParentId;
     assertContainer(copy, parentId);
-    const assetId =
-      "assetId" in op.source ? op.source.assetId : AssetRecordType.createId();
-    const size = getImageSize(ctx, op.source, assetId);
+    const loaded = ctx.images.get(ctx.opIndex);
+    const assetId = loaded?.id ?? ("assetId" in op.source ? op.source.assetId : "");
+    if (loaded) {
+      copy.put(loaded);
+    }
+    const size = getImageSize(ctx, assetId);
     const base = createDefaultImageNode({ height: size.h, name: op.name ?? "Image", width: size.w });
     const origin = copy.frameOrigin(parentId);
-    const loaded = ctx.images.get(ctx.opIndex);
-
-    if (loaded) {
-      copy.put({
-        id: assetId,
-        meta: {},
-        props: { h: loaded.height, mimeType: loaded.mimeType, name: op.name ?? "Image", src: loaded.dataUrl, w: loaded.width },
-        type: "image",
-        typeName: "asset",
-      });
-    }
 
     const { mimeType: _mimeType, src: _src, ...node } = base;
     // Display size is document px; pixels keep their own resolution.
@@ -257,9 +249,7 @@ const shiftDescendants = (copy: WorkingCopy, frameId: string, dx: number, dy: nu
   }
 };
 
-const getImageSize = (ctx: OpContext, source: unknown, assetId: string) => {
-  const loaded = ctx.images.get(ctx.opIndex);
-  if (loaded) return { h: loaded.height, w: loaded.width };
+const getImageSize = (ctx: OpContext, assetId: string) => {
   const asset = ctx.copy.records.get(assetId);
   if (asset?.typeName !== "asset") {
     throw new AgentOpError(`No asset ${assetId}.`);

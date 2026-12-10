@@ -352,6 +352,7 @@ import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
 import { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
+import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
 import { ShapeTool } from "./tools/shape-tool";
 import { TextTool } from "./tools/text-tool";
 import {
@@ -483,6 +484,7 @@ export interface Editor {
   pointerListeners: Set<() => void>;
   pointerPoint: PointerPoint | null;
   rasterAspectRatioLocks: Map<string, boolean>;
+  rasterCheckpoints: RasterCheckpoints;
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
   rasterStrokeRuntime: RasterStrokeRuntime;
@@ -589,6 +591,7 @@ export class Editor {
     this.rasterResizeOperations = new Map();
     this.rasterResizeStates = new Map();
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
+    this.rasterCheckpoints = new RasterCheckpoints(this);
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -656,7 +659,14 @@ export class Editor {
   }
 
   dispose() {
+    this.rasterCheckpoints.dispose();
     disposeEditor(this);
+  }
+
+  // Room wiring turns this on: committed raster pixels publish to the room
+  // at an idle checkpoint instead of only at save.
+  setRasterCheckpoints(enabled: boolean, options?: { idleMs?: number }) {
+    this.rasterCheckpoints.setEnabled(enabled, options);
   }
 
   getState() {

@@ -23,7 +23,12 @@ export {
   getCollaboratorState,
   isCursorInViewport,
 } from "./collaboration/collaborators";
-export { createPresenceState } from "./collaboration/presence-state";
+export { getCollaboratorColor } from "./collaboration/collaborator-color";
+export type { PunchAssetStore } from "./managers/asset-manager";
+export {
+  createPresenceState,
+  type PresenceUser,
+} from "./collaboration/presence-state";
 export {
   answerComment,
   type CommentAgentResult,

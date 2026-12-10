@@ -1,23 +1,7 @@
-import type { Editor } from "@punchpress/engine";
+import { type Editor, getCollaboratorColor } from "@punchpress/engine";
 import { InstancePresenceRecordType } from "@punchpress/punch-schema";
 import type { AgentIdentity } from "../agent-context";
 import type { AgentSession } from "./agent-session";
-
-// tldraw `USER_COLORS`.
-const AGENT_COLORS = [
-  "#FF802B",
-  "#EC5E41",
-  "#F2555A",
-  "#F04F88",
-  "#E34BA9",
-  "#BD54C6",
-  "#9D5BD2",
-  "#7B66DC",
-  "#02B1CC",
-  "#11B3A3",
-  "#39B178",
-  "#55B467",
-];
 
 const sessionsByEditor = new WeakMap<Editor, Map<string, AgentSession>>();
 
@@ -42,7 +26,7 @@ export const createLocalAgentSession = (
   }
 
   const presenceId = InstancePresenceRecordType.createId(agent.id);
-  const color = agent.color ?? agentColor(agent.id);
+  const color = agent.color ?? getCollaboratorColor(agent.id);
   const commit = (write: () => void) => editor.store.mergeRemoteChanges(write);
 
   const session: AgentSession = {
@@ -72,14 +56,4 @@ export const createLocalAgentSession = (
 
   sessions.set(agent.id, session);
   return session;
-};
-
-const agentColor = (agentId: string) => {
-  let hash = 0;
-
-  for (const char of agentId) {
-    hash = (hash * 31 + char.charCodeAt(0)) | 0;
-  }
-
-  return AGENT_COLORS[Math.abs(hash) % AGENT_COLORS.length] as string;
 };

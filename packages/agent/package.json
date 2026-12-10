@@ -13,6 +13,7 @@
     "@punchpress/engine": "workspace:*",
     "@punchpress/punch-schema": "workspace:*",
     "@punchpress/store": "workspace:*",
+    "@punchpress/sync-core": "workspace:*",
     "zod": "4.3.6"
   }
 }
