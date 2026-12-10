@@ -109,3 +109,39 @@ test("comment tool posts a pinned thread that resolves and hides", async ({
   await page.getByRole("button", { name: "Show resolved comments" }).click();
   await expect(pin(page, 1)).toHaveAttribute("data-status", "resolved");
 });
+
+test("Escape cancels a comment region drag and secondary presses place nothing", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await closeLayers(page);
+  await page.getByRole("button", { name: "Comment (C)" }).click();
+
+  await page.mouse.click(400, 400, { button: "right" });
+  await page.mouse.click(400, 400, { button: "middle" });
+  await expect(page.getByRole("dialog", { name: "New comment" })).toHaveCount(
+    0
+  );
+  await page.keyboard.press("Escape");
+  await page.evaluate(() =>
+    window.__PUNCHPRESS_EDITOR__.setActiveTool("comment")
+  );
+
+  await page.mouse.move(300, 300);
+  await page.mouse.down();
+  await page.mouse.move(400, 380, { steps: 4 });
+  await expect(page.locator("[data-comment-region]")).toHaveCount(1);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-comment-region]")).toHaveCount(0);
+
+  await page.mouse.move(450, 420, { steps: 2 });
+  await page.mouse.up();
+  await expect(page.locator("[data-comment-region]")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "New comment" })).toHaveCount(
+    0
+  );
+  expect(
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.activeTool)
+  ).toBe("comment");
+});
