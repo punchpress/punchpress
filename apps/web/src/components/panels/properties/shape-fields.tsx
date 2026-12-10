@@ -18,16 +18,11 @@ const formatCornerRadiusDisplay = (value: number) => {
   return Math.round(value).toString();
 };
 
-const SHAPE_OPTIONS = [
-  { label: "Poly", value: "polygon" },
-  { label: "Oval", value: "ellipse" },
-  { label: "Star", value: "star" },
-];
-
 export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const fields = useShapeFieldValues(nodeId);
+  const kindValues = getShapeKindValues(editor);
   const {
     displayValue,
     preserveDisplayValueWhileDragging,
@@ -60,7 +55,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
           }}
           value={fields.shape ? [fields.shape] : []}
         >
-          {SHAPE_OPTIONS.map((option) => {
+          {kindValues.map((option) => {
             return (
               <ToggleGroupItem
                 key={option.value}
@@ -157,4 +152,13 @@ const useShapeFieldValues = (nodeId: string) => {
       width: width?.value ?? node?.width,
     };
   });
+};
+
+// The kinds and labels come from the shape tool's option schema.
+const getShapeKindValues = (editor) => {
+  const spec = editor
+    .getToolOptions("shape")
+    ?.options.find((option) => option.spec.id === "kind")?.spec;
+
+  return spec?.kind === "enum" ? spec.values : [];
 };

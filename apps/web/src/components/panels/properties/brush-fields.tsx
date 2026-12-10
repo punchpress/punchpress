@@ -1,8 +1,4 @@
-import {
-  BRUSH_SIZE_RANGE,
-  PERF_COUNTERS,
-  RASTER_BRUSH_PRESETS,
-} from "@punchpress/engine";
+import { PERF_COUNTERS } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
   Select,
@@ -11,131 +7,103 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEditor } from "../../../editor-react/use-editor";
-import { useEditorValue } from "../../../editor-react/use-editor-value";
-import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import {
-  BRUSH_CORE_PERCENT_FIELDS,
-  BRUSH_DYNAMICS_FIELDS,
-  type BrushScrubField,
-} from "./brush-field-specs";
+  type OptionControl,
+  useToolOptions,
+} from "../../../editor-react/use-options";
+import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { ColorField, FieldRow, Section } from "./field-primitives";
 
-// Everyday controls stay visible; tip dynamics sit in a collapsed section.
-export const BrushFields = ({ tool }: { tool: string }) => {
+// Rendered from the active Brush or Eraser tool's option schema. Everyday
+// controls stay visible; advanced tip dynamics sit in a collapsed section.
+export const BrushFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
-  const editor = useEditor();
-  // Stored settings and preset id, both stable until a brush edit.
-  const { presetId, settings } = useEditorValue((editor) => {
-    return {
-      presetId: editor.getBrushToolPresetId(tool),
-      settings: editor.getBrushToolSettings(tool),
-    };
-  });
-  const selectedPreset = RASTER_BRUSH_PRESETS.find(
-    (preset) => preset.id === presetId
-  );
+  const group = useToolOptions();
 
-  if (!settings) {
+  if (!group) {
     return null;
   }
 
+  const renderRow = (option: OptionControl) => (
+    <BrushOptionRow key={option.spec.id} option={option} />
+  );
+
   return (
     <>
-      <Section title={tool === "eraser" ? "Eraser" : "Brush"}>
-        <FieldRow label="Preset">
-          <Select
-            onValueChange={(nextPresetId) => {
-              editor.selectBrushPreset(nextPresetId, tool);
-            }}
-            value={presetId}
-          >
-            <SelectTrigger aria-label="Brush preset" size="field">
-              <SelectValue>{() => selectedPreset?.name ?? null}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {RASTER_BRUSH_PRESETS.map((preset) => (
-                <SelectItem key={preset.id} value={preset.id}>
-                  {preset.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldRow>
-
-        {tool === "eraser" ? null : (
-          <FieldRow label="Color">
-            <ColorField
-              onChange={(color) => editor.setBrushSettings({ color }, tool)}
-              stateKey="brush-color"
-              value={settings.color}
-            />
-          </FieldRow>
-        )}
-
-        <FieldRow label="Size">
-          <ScrubSlider
-            ariaLabel="Brush size"
-            max={BRUSH_SIZE_RANGE.max}
-            min={BRUSH_SIZE_RANGE.min}
-            onValueChange={(size) => {
-              editor.setBrushSettings({ size }, tool);
-            }}
-            scale="log"
-            size="field"
-            value={settings.size}
-          />
-        </FieldRow>
-
-        {BRUSH_CORE_PERCENT_FIELDS.map((field) => (
-          <BrushScrubRow
-            field={field}
-            key={field.key}
-            settings={settings}
-            tool={tool}
-          />
-        ))}
+      <Section title={group.label}>
+        {group.options.filter((option) => !option.spec.advanced).map(renderRow)}
       </Section>
 
       <Section defaultOpen={false} title="Dynamics">
-        {BRUSH_DYNAMICS_FIELDS.map((field) => (
-          <BrushScrubRow
-            field={field}
-            key={field.key}
-            settings={settings}
-            tool={tool}
-          />
-        ))}
+        {group.options.filter((option) => option.spec.advanced).map(renderRow)}
       </Section>
     </>
   );
 };
 
-const BrushScrubRow = ({
-  field,
-  settings,
-  tool,
-}: {
-  field: BrushScrubField;
-  settings: Record<string, number>;
-  tool: string;
-}) => {
-  const editor = useEditor();
-  const scale = field.scale ?? 1;
+const BrushOptionRow = ({ option }: { option: OptionControl }) => {
+  const { spec, value } = option;
+  const current = value.type === "shared" ? value.value : undefined;
+
+  if (spec.kind === "enum") {
+    const selected = spec.values.find((entry) => entry.value === current);
+
+    return (
+      <FieldRow label={spec.label}>
+        <Select onValueChange={option.set} value={current as string}>
+          <SelectTrigger aria-label={`Brush ${spec.id}`} size="field">
+            <SelectValue>{() => selected?.label ?? null}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {spec.values.map((entry) => (
+              <SelectItem key={entry.value} value={entry.value}>
+                {entry.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FieldRow>
+    );
+  }
+
+  if (spec.kind === "color") {
+    return (
+      <FieldRow label={spec.label}>
+        <ColorField
+          onChange={option.set}
+          stateKey="brush-color"
+          value={current as string}
+        />
+      </FieldRow>
+    );
+  }
+
+  if (!(spec.kind === "range" || spec.kind === "number")) {
+    return null;
+  }
+
+  // Percent options store 0–1 and show 0–100.
+  const scale = spec.unit === "percent" ? 100 : 1;
+  const display = UNIT_FORMATS[spec.unit ?? ""];
+  const numeric = Number(current) * scale;
 
   return (
-    <FieldRow label={field.label}>
+    <FieldRow label={spec.label}>
       <ScrubSlider
-        ariaLabel={`Brush ${field.label.toLowerCase()}`}
-        formatValue={field.format}
-        max={field.range.max}
-        min={field.range.min}
-        onValueChange={(value) => {
-          editor.setBrushSettings({ [field.key]: value / scale }, tool);
-        }}
+        ariaLabel={`Brush ${spec.label.toLowerCase()}`}
+        formatValue={display}
+        max={(spec.max ?? 0) * scale}
+        min={(spec.min ?? 0) * scale}
+        onValueChange={(next) => option.set(next / scale)}
+        scale={spec.curve}
         size="field"
-        value={Math.round(settings[field.key] * scale)}
+        value={display ? Math.round(numeric) : numeric}
       />
     </FieldRow>
   );
+};
+
+const UNIT_FORMATS: Record<string, ((value: number) => string) | undefined> = {
+  deg: (value) => `${Math.round(value)}°`,
+  percent: (value) => `${Math.round(value)}%`,
 };
