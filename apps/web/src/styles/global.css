@@ -14,6 +14,9 @@
 @import "./canvas/handles.css";
 @import "./panel-container.css";
 
+/* Scan apps/web/src even when another package (packages/react) builds it. */
+@source "..";
+
 @custom-variant dark (&:is(.pp-theme__dark *));
 
 @theme inline {

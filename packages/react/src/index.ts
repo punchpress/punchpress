@@ -1,10 +1,11 @@
 // biome-ignore-all lint/performance/noBarrelFile: package root public API
+import "@/styles/global.css";
 
 export type { Editor } from "@punchpress/engine";
-export { useEditor } from "../editor-react/use-editor";
-export { useEditorValue } from "../editor-react/use-editor-value";
-export { PunchPress } from "./punch-press";
-export { PunchPressEditor } from "./punch-press-editor";
+export { useEditor } from "@/editor-react/use-editor";
+export { useEditorValue } from "@/editor-react/use-editor-value";
+export { PunchPress } from "@/embed/punch-press";
+export { PunchPressEditor } from "@/embed/punch-press-editor";
 export type {
   AssetRecord,
   JsonObject,
@@ -17,4 +18,4 @@ export type {
   PunchPressMountHandler,
   PunchPressProps,
   PunchPressSlot,
-} from "./types";
+} from "@/embed/types";

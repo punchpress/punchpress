@@ -1,0 +1,41 @@
+{
+  "name": "@punchpress/react",
+  "version": "0.10.0",
+  "description": "The Punch Press editor as an embeddable React component.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./punchpress.css": "./dist/punchpress.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "vite build && bun run scripts/build-types.ts",
+    "pack": "bun run build && mkdir -p artifacts && bun pm pack --destination artifacts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.2.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "5.1.4",
+    "rollup": "4.59.0",
+    "rollup-plugin-dts": "6.5.1",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.3"
+  }
+}

@@ -1,0 +1,36 @@
+/* Imitates a Tailwind v4 + HeroUI host: layered element styles plus
+   unlayered tokens that share Punch Press's internal token names. */
+@layer base {
+  body {
+    margin: 24px;
+    font-family: Georgia, serif;
+    background: rgb(250 240 230);
+  }
+
+  button {
+    color: white;
+    background: rgb(200 30 30);
+  }
+}
+
+:root {
+  --background: hotpink;
+  --primary: lime;
+  --border: red;
+}
+
+.host-editors {
+  display: flex;
+  gap: 16px;
+}
+
+.host-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.host-editor-canvas {
+  width: 560px;
+  height: 420px;
+}
