@@ -53,7 +53,9 @@ const cloneClipboardContentState = (
     return null;
   }
 
-  const idMap = new Map(content.nodes.map((node) => [node.id, createId()]));
+  const idMap = new Map<unknown, string>(
+    content.nodes.map((node) => [node.id, createId()])
+  );
   const rootNodeIdSet = new Set(content.rootNodeIds);
   const selectedNodeIds = content.rootNodeIds
     .map((nodeId) => idMap.get(nodeId))
@@ -67,9 +69,11 @@ const cloneClipboardContentState = (
       parentId = preserveRootParents ? getNodeParentId(node) : ROOT_PARENT_ID;
     }
 
+    const id = idMap.get(node.id);
+
     return {
       ...node,
-      id: idMap.get(node.id),
+      id,
       parentId,
       transform: node.transform
         ? {

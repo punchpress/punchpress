@@ -1,0 +1,48 @@
+@layer components {
+  .canvas-pixel-selection-ants {
+    fill: none;
+    pointer-events: none;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .canvas-pixel-selection-ants[data-stroke="light"] {
+    stroke: var(--canvas-pixel-selection-ants-light);
+  }
+
+  .canvas-pixel-selection-transform-outline {
+    fill: none;
+    stroke: var(--canvas-transform);
+    stroke-width: var(--canvas-transform-width);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .canvas-pixel-selection-transform-handle {
+    fill: var(--color-white);
+    stroke: var(--canvas-handle);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .canvas-quick-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+    opacity: var(--canvas-quick-mask-opacity);
+    transform-origin: 0 0;
+  }
+
+  .canvas-pixel-selection-ants[data-stroke="dark"] {
+    stroke: var(--canvas-pixel-selection-ants-dark);
+    stroke-dasharray: 4 4;
+    animation: canvas-pixel-selection-march 0.5s linear infinite;
+  }
+}
+
+@keyframes canvas-pixel-selection-march {
+  to {
+    stroke-dashoffset: -8;
+  }
+}

@@ -4,11 +4,17 @@ import {
   recordPerfSpan,
 } from "@punchpress/engine";
 import { createCanvas2dBrushTipCache } from "./brush-tip-cache";
+import { createCanvas2dPlanePixels } from "./canvas2d-plane-pixels";
+import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
   browserCanvas2dCapabilities,
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
+import {
+  type Canvas2dRasterPresentation,
+  getCanvas2dRasterDisplay,
+} from "./canvas2d-raster-display";
 import {
   type Canvas2dRasterSurface,
   createCanvas2dRasterSurface,
@@ -22,15 +28,6 @@ interface EnsureCanvas2dRasterSurfaceInput {
   sourceBounds?: { height: number; width: number; x: number; y: number };
   src: string;
   width: number;
-}
-
-export interface Canvas2dRasterPresentation {
-  canvas: HTMLCanvasElement;
-  height: number;
-  sourceBounds: { height: number; width: number; x: number; y: number };
-  width: number;
-  x: number;
-  y: number;
 }
 
 export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
@@ -102,6 +99,12 @@ export const createCanvas2dRasterRuntime = (
   };
 
   return {
+    ...createCanvas2dPlanePixels({
+      capabilities,
+      getRecord: (targetId) => records.get(targetId),
+      notifyPresentation,
+    }),
+    ...createCanvas2dPngCodec(capabilities),
     cancelResample: (targetId) => {
       resampleVersions.set(targetId, (resampleVersions.get(targetId) ?? 0) + 1);
     },
@@ -578,21 +581,6 @@ const prepareSurface = async (
       notifyPresentationChanged,
       brushTipCache
     ),
-  };
-};
-
-export const getCanvas2dRasterDisplay = (
-  presentation: Canvas2dRasterPresentation,
-  sourceBounds = presentation.sourceBounds
-) => {
-  const scaleX = sourceBounds.width / presentation.sourceBounds.width;
-  const scaleY = sourceBounds.height / presentation.sourceBounds.height;
-
-  return {
-    height: presentation.height * scaleY,
-    width: presentation.width * scaleX,
-    x: sourceBounds.x + (presentation.x - presentation.sourceBounds.x) * scaleX,
-    y: sourceBounds.y + (presentation.y - presentation.sourceBounds.y) * scaleY,
   };
 };
 

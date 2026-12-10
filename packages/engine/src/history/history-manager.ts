@@ -22,6 +22,9 @@ export type HistoryMode = "ignore" | "record" | "record-preserveRedoStack";
 
 export interface HistoryEffect {
   redo: () => void;
+  // Undoable but not document state (Pixel Selection): never makes the
+  // document dirty.
+  session?: boolean;
   undo: () => void;
 }
 
@@ -75,7 +78,7 @@ export class HistoryManager<R extends UnknownRecord> {
   // pixels) change the document without a record diff.
   getAppliedEffects() {
     return this.undos.flatMap((entry) =>
-      entry.type === "effect" ? [entry.effect] : []
+      entry.type === "effect" && !entry.effect.session ? [entry.effect] : []
     );
   }
 

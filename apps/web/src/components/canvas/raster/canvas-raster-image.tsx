@@ -11,7 +11,7 @@ import {
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
-import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-runtime";
+import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import {
   CanvasExactRaster,
   useExactRasterPresentation,

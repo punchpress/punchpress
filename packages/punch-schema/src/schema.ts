@@ -126,12 +126,22 @@ export const emptyNodeSchema = baseNodeSchema
   })
   .strict();
 
+/** A saved Pixel Selection (Photoshop alpha channel): a grayscale PNG. */
+const selectionChannelSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    src: z.string().min(1),
+  })
+  .strict();
+
 export const artboardNodeSchema = baseNodeSchema
   .extend({
     background: z.string().min(1).nullable(),
     height: finiteNumber,
     locked: z.boolean(),
     name: z.string().min(1),
+    selectionChannels: z.array(selectionChannelSchema).optional(),
     transform: transformSchema,
     type: z.literal("artboard"),
     width: finiteNumber,
@@ -174,6 +184,7 @@ export const imageNodeSchema = baseNodeSchema
     name: z.string().min(1),
     pixelHeight: positiveFiniteNumber.optional(),
     pixelWidth: positiveFiniteNumber.optional(),
+    selectionChannels: z.array(selectionChannelSchema).optional(),
     src: z.string().min(1).optional(),
     transform: transformSchema,
     type: z.literal("image"),

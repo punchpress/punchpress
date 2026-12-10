@@ -9,6 +9,11 @@ import type {
   DesktopVectorStrokeLineCap,
   DesktopVectorStrokeLineJoin,
 } from "./app-menu-types.js";
+import {
+  buildFillMenuItem,
+  buildImageSubmenu,
+  buildSelectSubmenu,
+} from "./pixel-selection-menus.js";
 import { getRecentDocuments } from "./recent-documents.js";
 
 interface InstallApplicationMenuOptions {
@@ -164,8 +169,24 @@ export const installApplicationMenu = async ({
         { role: "paste" },
         { role: "pasteAndMatchStyle" },
         { role: "delete" },
-        { role: "selectAll" },
+        // The renderer selects a focused field's text, else Select > All.
+        {
+          accelerator: "CmdOrCtrl+A",
+          click: () =>
+            sendEditorCommand({ action: "select-all", type: "edit" }),
+          label: "Select All",
+        },
+        { type: "separator" },
+        buildFillMenuItem(appMenuState, sendEditorCommand),
       ],
+    },
+    {
+      label: "Select",
+      submenu: buildSelectSubmenu(appMenuState, sendEditorCommand),
+    },
+    {
+      label: "Image",
+      submenu: buildImageSubmenu(appMenuState, sendEditorCommand),
     },
     {
       label: "Object",

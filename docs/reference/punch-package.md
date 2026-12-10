@@ -19,6 +19,8 @@ design.punch
     raster/
       <asset-id>.png
       <asset-id>.jpg
+    channels/
+      <nodeId>/<channelId>.png
 ```
 
 | Entry | Contents |
@@ -46,6 +48,14 @@ file's `lanes` by file name before parsing. `document.json` may also be a
 legacy `{ version, nodes, assets }` document; legacy asset `ref` paths resolve
 through the same `assets/` lookup. See
 [Schema versioning](schema-migration.md#legacy-documents).
+
+## Saved Selections
+
+Artboard and image node records may carry `selectionChannels` (Select > Save
+Selection). Each channel is a plane-sized grayscale PNG, white = selected.
+Package write moves each PNG to `assets/channels/<nodeId>/<channelId>.png` and
+stores that path in the channel's `src`; open turns it back into a data URL.
+A missing channel file is a load error.
 
 ## Integrity
 

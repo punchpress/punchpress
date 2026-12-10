@@ -4,7 +4,6 @@ import {
   ArrowLeftIcon,
   ArrowUpIcon,
   CornerDownLeftIcon,
-  ImagesIcon,
 } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { AssetSearchPanel } from "@/components/assets/asset-search-panel";
@@ -32,40 +31,11 @@ import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
 import { importSvgToNodes } from "@/platform/svg-import-document";
-
-interface CommandItemModel {
-  icon: typeof ImagesIcon;
-  keywords: string[];
-  label: string;
-  value: string;
-}
-
-interface CommandGroupModel {
-  items: CommandItemModel[];
-  value: string;
-}
-
-const canUseAssetSearch = () => {
-  return (
-    import.meta.env.DEV || Boolean(window.electron?.assets?.isSearchAvailable)
-  );
-};
-
-const getCommandGroups = (): CommandGroupModel[] => [
-  {
-    items: canUseAssetSearch()
-      ? [
-          {
-            icon: ImagesIcon,
-            keywords: ["assets", "artwork", "svg", "image"],
-            label: "Assets",
-            value: "assets",
-          },
-        ]
-      : [],
-    value: "Actions",
-  },
-];
+import {
+  type CommandGroupModel,
+  type CommandItemModel,
+  getCommandGroups,
+} from "./command-groups";
 
 type CommandView = "commands" | "assets";
 
@@ -74,7 +44,6 @@ export const CommandMenu = () => {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<CommandView>("commands");
   const [searchQuery, setSearchQuery] = useState("");
-  const commandGroups = useMemo(() => getCommandGroups(), []);
   const { contains } = useAutocompleteFilter({ sensitivity: "base" });
 
   const reset = useCallback(() => {
@@ -124,6 +93,17 @@ export const CommandMenu = () => {
     }
   });
 
+  const openAssets = useCallback(() => {
+    reset();
+    setView("assets");
+  }, [reset]);
+
+  // Rebuilt on open so commands reflect the selection the palette acts on.
+  const commandGroups = useMemo(
+    () => (open ? getCommandGroups(editor, { closeMenu, openAssets }) : []),
+    [closeMenu, editor, open, openAssets]
+  );
+
   const filterItem = useCallback(
     (itemValue: unknown, query: string): boolean => {
       if (typeof itemValue !== "object" || itemValue === null) {
@@ -149,11 +129,6 @@ export const CommandMenu = () => {
       )
     );
   }, [commandGroups, filterItem, searchQuery]);
-
-  const openAssets = useCallback(() => {
-    reset();
-    setView("assets");
-  }, [reset]);
 
   const addAsset = useCallback(
     async (asset: Asset, importedAsset: ImportedAsset) => {
@@ -221,12 +196,18 @@ export const CommandMenu = () => {
                           return (
                             <CommandItem
                               key={item.value}
-                              onClick={openAssets}
+                              onClick={item.onSelect}
                               value={item}
                             >
-                              <Icon className="text-muted-foreground" />
+                              {Icon ? (
+                                <Icon className="text-muted-foreground" />
+                              ) : null}
                               <span className="flex-1">{item.label}</span>
-                              <CommandShortcut>Open</CommandShortcut>
+                              {item.shortcut ? (
+                                <CommandShortcut>
+                                  {item.shortcut}
+                                </CommandShortcut>
+                              ) : null}
                             </CommandItem>
                           );
                         }}

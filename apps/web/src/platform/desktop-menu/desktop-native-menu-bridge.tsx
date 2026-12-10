@@ -1,10 +1,19 @@
+import {
+  isInputElement,
+  shouldIgnoreGlobalShortcutTarget,
+} from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
+import { runSelectCommand } from "../../components/pixel-selection/select-commands";
 import { useEditor } from "../../editor-react/use-editor";
+import { useEditorSurfaceValue } from "../../editor-react/use-editor-surface-value";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getDesktopCompoundVectorSelection } from "./desktop-native-menu-compound";
-import { getDesktopAppMenuState } from "./desktop-native-menu-state";
+import {
+  getDesktopAppMenuState,
+  getPixelSelectionCommandState,
+} from "./desktop-native-menu-state";
 import type { DesktopEditorCommand } from "./desktop-native-menu-types";
 
 const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
@@ -21,12 +30,44 @@ const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
   return true;
 };
 
+// Edit > Select All: a focused text field selects its own text; an open
+// dialog or menu keeps the canvas selection as it is.
+const handleEditCommand = (editor, command: DesktopEditorCommand) => {
+  if (command.type !== "edit") {
+    return false;
+  }
+
+  const field = document.activeElement;
+
+  if (
+    field instanceof HTMLInputElement ||
+    field instanceof HTMLTextAreaElement
+  ) {
+    field.select();
+  } else if (isInputElement(field)) {
+    window.getSelection()?.selectAllChildren(field as HTMLElement);
+  } else if (!shouldIgnoreGlobalShortcutTarget(field)) {
+    runSelectCommand(editor, "select.all");
+  }
+
+  return true;
+};
+
 const handleViewCommand = (editor, command: DesktopEditorCommand) => {
   if (command.type !== "view") {
     return false;
   }
 
   editor.toggleSnapping();
+  return true;
+};
+
+const handlePixelSelectionCommand = (editor, command: DesktopEditorCommand) => {
+  if (command.type !== "pixel-selection") {
+    return false;
+  }
+
+  runSelectCommand(editor, command.command);
   return true;
 };
 
@@ -113,17 +154,29 @@ export const DesktopNativeMenuBridge = () => {
       : null
   );
 
+  // Pixel Selection state also changes on the interaction preview channel.
+  const pixelCommandsJson = useEditorSurfaceValue((activeEditor) =>
+    window.electron?.appMenu
+      ? JSON.stringify(getPixelSelectionCommandState(activeEditor))
+      : null
+  );
+
   useEffect(() => {
-    if (menuStateJson) {
-      window.electron?.appMenu?.updateState(JSON.parse(menuStateJson));
+    if (menuStateJson && pixelCommandsJson) {
+      window.electron?.appMenu?.updateState({
+        ...JSON.parse(menuStateJson),
+        pixelSelectionCommands: JSON.parse(pixelCommandsJson),
+      });
     }
-  }, [menuStateJson]);
+  }, [menuStateJson, pixelCommandsJson]);
 
   const handleEditorCommand = useEffectEvent(
     (command: DesktopEditorCommand) => {
       if (
         handleHistoryCommand(editor, command) ||
+        handleEditCommand(editor, command) ||
         handleViewCommand(editor, command) ||
+        handlePixelSelectionCommand(editor, command) ||
         handleCompoundOperationCommand(editor, command) ||
         handleSelectionCommand(editor, mergeCurves, command)
       ) {

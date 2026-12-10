@@ -8,7 +8,10 @@ import { DocumentProperties } from "./document/document-properties";
 // selected the document's own cards take the top.
 export const StudioInspector = () => {
   const layout = usePropertiesPanelLayout();
-  const hasProperties = layout.selectionKind !== "none" || layout.rasterTool;
+  const hasProperties =
+    layout.selectionKind !== "none" ||
+    layout.rasterTool ||
+    layout.selectionTool;
 
   return (
     <aside

@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useContainer } from "@/embed/container-context";
 import { importImageFile, isSupportedImageFile } from "@/platform/image-import";
+import { writePixelClipboard } from "./pixel-clipboard";
 
 const getClipboardText = (content) => {
   return content.nodes
@@ -93,12 +94,16 @@ export const useEditorClipboardEvents = (editor) => {
     const ownerDocument = container.ownerDocument;
     let active = true;
 
+    // Only the focused editor of several on a page handles clipboard events.
+    const isEditorTarget = (event) =>
+      editor.getIsFocused() &&
+      !(editor.editingNodeId || shouldIgnoreGlobalShortcutTarget(event.target));
+
     const handleCopy = (event) => {
       if (
-        !editor.getIsFocused() ||
-        editor.selectedNodeIds.length === 0 ||
-        editor.editingNodeId ||
-        shouldIgnoreGlobalShortcutTarget(event.target)
+        !isEditorTarget(event) ||
+        writePixelClipboard(editor, event, "copy", createClipboardHtml) ||
+        editor.selectedNodeIds.length === 0
       ) {
         return;
       }
@@ -118,6 +123,13 @@ export const useEditorClipboardEvents = (editor) => {
         "text/plain",
         getClipboardText(content) || " "
       );
+    };
+
+    // Cut claims only Pixel Selections; nodes have no cut command yet.
+    const handleCut = (event) => {
+      if (isEditorTarget(event)) {
+        writePixelClipboard(editor, event, "cut", createClipboardHtml);
+      }
     };
 
     const handlePaste = (event) => {
@@ -166,11 +178,13 @@ export const useEditorClipboardEvents = (editor) => {
     };
 
     ownerDocument.addEventListener("copy", handleCopy);
+    ownerDocument.addEventListener("cut", handleCut);
     ownerDocument.addEventListener("paste", handlePaste);
 
     return () => {
       active = false;
       ownerDocument.removeEventListener("copy", handleCopy);
+      ownerDocument.removeEventListener("cut", handleCut);
       ownerDocument.removeEventListener("paste", handlePaste);
     };
   }, [container, editor, showToast]);

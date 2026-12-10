@@ -1,4 +1,5 @@
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { pastePixels } from "../pixel-selection/pixel-layers";
 import { createClipboardContentState } from "../state/store/clipboard-state";
 import {
   getClipboardPasteOffset,
@@ -33,6 +34,10 @@ export const pasteClipboardContent = (editor, content) => {
   }
 
   finishEditingIfNeeded(editor);
+
+  if (content.pixelPlaneId && pastePixels(editor, content)) {
+    return;
+  }
 
   const offset = getClipboardPasteOffset(
     editor,

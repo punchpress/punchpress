@@ -8,6 +8,7 @@ import { PathCornerFields } from "../../../panels/properties/path-corner-fields"
 import { PathPointFields } from "../../../panels/properties/path-point-fields";
 import { SectionLookProvider } from "../../../panels/properties/section-look";
 import { SelectionColorsFields } from "../../../panels/properties/selection-colors-fields";
+import { SelectionToolFields } from "../../../panels/properties/selection-tool-fields/selection-tool-fields";
 import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { QuickActionsCard } from "./quick-actions";
@@ -26,6 +27,9 @@ export const CardProperties = () => {
     >
       <SectionLookProvider look="card">
         {layout.rasterTool ? <BrushFields /> : null}
+        {layout.selectionTool ? (
+          <SelectionToolFields tool={layout.selectionTool} />
+        ) : null}
         {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
         {pathNodeId && layout.showsPathPointCorner ? (
           <PathPointFields nodeId={pathNodeId} />

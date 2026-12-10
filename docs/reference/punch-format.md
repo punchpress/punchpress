@@ -77,12 +77,12 @@ the drawing:
 
 | Type | Saved responsibility |
 | --- | --- |
-| `artboard` | Rectangular production surface: name, size, background, lock, transform. |
+| `artboard` | Rectangular production surface: name, size, background, lock, transform, optional saved selections (`selectionChannels`). |
 | `empty` | Named layer placeholder with no rendered content yet. |
 | `group` | Named container with transform. |
 | `text` | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
 | `shape` | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform. |
-| `image` | Raster artwork that references an `asset` record by `assetId`. |
+| `image` | Raster artwork that references an `asset` record by `assetId`, plus optional saved selections (`selectionChannels`). |
 | `vector` | Vector object with optional child paths and path composition. |
 | `path` | Editable contours, fill rule, appearance, transform. |
 

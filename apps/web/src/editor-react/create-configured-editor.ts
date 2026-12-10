@@ -1,9 +1,14 @@
-import { Editor, type PunchAssetStore } from "@punchpress/engine";
+import {
+  Editor,
+  type PixelSelectionHost,
+  type PunchAssetStore,
+} from "@punchpress/engine";
 import {
   createFontFaceDescriptor,
   DEFAULT_LOCAL_FONT,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
+import { getPixelSelectionHost } from "../platform/ai/pixel-selection-host";
 import {
   getInitialLocalFontCatalog,
   readBundledFontBytes,
@@ -17,16 +22,19 @@ interface ConfiguredEditorOptions {
   assets?: PunchAssetStore;
   fontFaces?: PunchFontFace[];
   localFonts?: boolean;
+  pixelSelectionHost?: PixelSelectionHost | null;
 }
 
 export const createConfiguredEditor = ({
   assets,
   fontFaces = [],
   localFonts = true,
+  pixelSelectionHost = getPixelSelectionHost(),
 }: ConfiguredEditorOptions = {}) => {
   const editor = new Editor({
     assets,
     fontFaces,
+    pixelSelectionHost,
     rasterSurface: createCanvas2dRasterRuntime(),
   });
 

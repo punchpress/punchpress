@@ -1,8 +1,13 @@
 import type { Editor } from "@punchpress/engine";
+import {
+  canRunSelectCommand,
+  SELECT_COMMANDS,
+} from "../../components/pixel-selection/select-commands";
 import { getDesktopCompoundOperationState } from "./desktop-native-menu-compound";
 import type {
   DesktopAppMenuState,
   DesktopMenuChoiceState,
+  DesktopPixelSelectionCommand,
   DesktopVectorCompoundOperation,
   DesktopVectorFillRule,
   DesktopVectorStrokeLineCap,
@@ -28,10 +33,21 @@ const getChoiceState = <Value extends string>(
   };
 };
 
+// Fails to compile when the registry gains a command the menu mirror lacks.
+const SELECT_COMMAND_IDS: readonly DesktopPixelSelectionCommand[] =
+  SELECT_COMMANDS.map((command) => command.id);
+
+export const getPixelSelectionCommandState = (editor: Editor) =>
+  Object.fromEntries(
+    SELECT_COMMAND_IDS.map((id) => [id, canRunSelectCommand(editor, id)])
+  ) as Record<DesktopPixelSelectionCommand, boolean>;
+
+// Everything but `pixelSelectionCommands`, which also change on the
+// interaction preview channel and are read separately.
 export const getDesktopAppMenuState = (
   editor: Editor,
   selectedNodeIds: string[]
-): DesktopAppMenuState => {
+): Omit<DesktopAppMenuState, "pixelSelectionCommands"> => {
   const selectionProperties =
     editor.getSelectionPropertiesSnapshot(selectedNodeIds).selectionProperties;
   const selectedNode = selectionProperties.selectedNode;

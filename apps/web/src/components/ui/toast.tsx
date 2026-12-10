@@ -30,7 +30,7 @@ const TOAST_ICONS = {
   warning: Alert01Icon,
 } as const;
 
-type ToastManager = ReturnType<typeof BaseToast.createToastManager>;
+export type ToastManager = ReturnType<typeof BaseToast.createToastManager>;
 
 const ToastManagerContext = createContext<ToastManager | null>(null);
 
@@ -46,7 +46,7 @@ type ToastProviderProps = BaseToast.Provider.Props & {
   position?: ToastPosition;
 };
 
-interface ShowToastOptions {
+export interface ShowToastOptions {
   message: ReactNode;
   priority?: "high" | "low";
   timeout?: number;
@@ -55,19 +55,26 @@ interface ShowToastOptions {
 
 // Without a ToastProvider (a bare embedded canvas) toasts are dropped.
 export const useShowToast = () => {
-  const toastManager = useContext(ToastManagerContext);
+  const toastManager = useToastManager();
 
   return useCallback(
-    ({ message, ...options }: ShowToastOptions) => {
-      return toastManager?.add({
-        priority: options.priority,
-        timeout: options.timeout ?? 4000,
-        title: message,
-        type: options.type,
-      });
-    },
+    (options: ShowToastOptions) => showToastWith(toastManager, options),
     [toastManager]
   );
+};
+
+export const useToastManager = () => useContext(ToastManagerContext);
+
+export const showToastWith = (
+  toastManager: ToastManager | null | undefined,
+  { message, ...options }: ShowToastOptions
+) => {
+  return toastManager?.add({
+    priority: options.priority,
+    timeout: options.timeout ?? 4000,
+    title: message,
+    type: options.type,
+  });
 };
 
 export const ToastProvider = ({

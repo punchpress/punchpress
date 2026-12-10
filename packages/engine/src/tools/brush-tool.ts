@@ -9,6 +9,7 @@ import {
 } from "./brush-resize-session";
 import { DEFAULT_BRUSH_SETTINGS } from "./brush-settings";
 import { RasterStrokeRuntime } from "./raster-stroke-runtime";
+import { beginQuickMaskStroke } from "./selection/quick-mask-stroke";
 import { selectToolFromShortcut, Tool } from "./tool";
 
 type BrushPointerInput = {
@@ -69,6 +70,14 @@ export class BrushTool extends Tool {
   }
 
   beginStroke({ point }: BrushPointerInput) {
+    if (this.editor.pixelSelection.isQuickMask) {
+      return beginQuickMaskStroke(this.editor, {
+        operation: this.operation,
+        point,
+        settings: this.getSettings(),
+      });
+    }
+
     return this.runtime.beginStroke({
       operation: this.operation,
       point,

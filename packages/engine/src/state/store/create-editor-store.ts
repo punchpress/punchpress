@@ -9,6 +9,7 @@ import {
   DEFAULT_BRUSH_SETTINGS,
   normalizeBrushSettings,
 } from "../../tools/brush-settings";
+import { DEFAULT_SELECTION_TOOL_SETTINGS } from "../../tools/selection/selection-tool-settings";
 import { createDocumentStoreActions } from "./create-document-store-actions";
 import { createEditingStoreActions } from "./create-editing-store-actions";
 import { createFontStoreActions } from "./create-font-store-actions";
@@ -108,6 +109,7 @@ export const createEditorStore = ({
       focusedGroupId: null,
       hoveredNodeId: null,
       isFocused: false,
+      isPixelSelectionGestureActive: false,
       isHoveringSuppressed: false,
       isTextPathPositioning: false,
       isSelectionDragging: false,
@@ -121,6 +123,7 @@ export const createEditorStore = ({
       penPointTypeToggleModifierPressed: false,
       rasterCropSession: null,
       selectedNodeIds: [],
+      selectionToolSettings: DEFAULT_SELECTION_TOOL_SETTINGS,
       snapGuides: [],
       snappingEnabled: true,
       spacePressed: false,
@@ -184,6 +187,14 @@ export const createEditorStore = ({
             ? { eraserPresetId: preset.id, eraserSettings: nextSettings }
             : { brushPresetId: preset.id, brushSettings: nextSettings };
         });
+      },
+      setPixelSelectionGestureActive: (isPixelSelectionGestureActive) => {
+        setEditorState({ isPixelSelectionGestureActive });
+      },
+      setSelectionToolSettings: (patch) => {
+        setEditorState((state) => ({
+          selectionToolSettings: { ...state.selectionToolSettings, ...patch },
+        }));
       },
       setRasterCropSession: (rasterCropSession) => {
         setEditorState({ rasterCropSession });

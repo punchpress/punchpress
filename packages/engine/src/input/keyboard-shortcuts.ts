@@ -1,9 +1,20 @@
+import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "../primitives/dom";
+import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
+import {
+  handlePixelSelectionModalKeyDown,
+  handlePixelSelectionShortcutKeyDown,
+  handleQuickMaskKeyDown,
+} from "./pixel-selection-shortcuts";
 
 export const handleEditingShortcutKeyDown = (editor, event, key) => {
+  if (handlePixelSelectionModalKeyDown(editor, event, key)) {
+    return true;
+  }
+
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
     event.preventDefault();
 
@@ -23,7 +34,23 @@ export const handleEditingShortcutKeyDown = (editor, event, key) => {
   }
 
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "j") {
-    if (editor.selectedNodeIds.length === 0) {
+    if (resolvePixelTarget(editor)) {
+      event.preventDefault();
+      if (event.shiftKey) {
+        editor.pixelSelection.layerViaCut();
+      } else {
+        editor.pixelSelection.layerViaCopy();
+      }
+      return true;
+    }
+
+    // Layer via Cut needs selected Raster pixels, and Quick Mask edits the
+    // selection, so neither falls back to duplicating the layer.
+    if (
+      event.shiftKey ||
+      editor.pixelSelection.isQuickMask ||
+      editor.selectedNodeIds.length === 0
+    ) {
       return true;
     }
 
@@ -150,12 +177,33 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return false;
   }
 
+  if (handlePixelSelectionModalKeyDown(editor, event, key)) {
+    return true;
+  }
+
   const currentTool = editor.currentTool;
   const toolOwnsEscape = Boolean(
     key === "escape" &&
       editor.activeTool === "pen" &&
       currentTool?.hasActiveSession?.()
   );
+
+  if (handlePixelSelectionShortcutKeyDown(editor, event, key)) {
+    return true;
+  }
+
+  // A tool mid-gesture (an open lasso path) owns its keys over Delete/Fill.
+  if (
+    currentTool?.hasActiveSession?.() &&
+    !(event.metaKey || event.ctrlKey || event.altKey) &&
+    handleToolShortcutKeyDown(editor, event)
+  ) {
+    return true;
+  }
+
+  if (handlePixelOperationShortcutKeyDown(editor, event, key)) {
+    return true;
+  }
 
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "g") {
     event.preventDefault();
@@ -190,6 +238,10 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   }
 
   if (handleFlipShortcutKeyDown(editor, event)) {
+    return true;
+  }
+
+  if (handleQuickMaskKeyDown(editor, event, key)) {
     return true;
   }
 
@@ -369,6 +421,6 @@ const handleToolShortcutKeyDown = (editor, event) => {
   }
 
   event.preventDefault();
-  shortcut();
+  shortcut(event);
   return true;
 };

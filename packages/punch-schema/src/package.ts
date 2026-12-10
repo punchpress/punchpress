@@ -5,6 +5,7 @@ import {
   serializePunchFile,
 } from "./file-format";
 import type { AssetRecord } from "./records/asset-record";
+import type { NodeRecord } from "./records/node-record";
 import { createZipArchive, readZipArchive, type ZipEntry } from "./zip";
 
 const MIMETYPE_PATH = "mimetype";
@@ -80,6 +81,11 @@ export const createPunchPackage = (contents: string) => {
   const assetEntries: ZipEntry[] = [];
 
   for (const record of Object.values(store)) {
+    if (record.typeName === "node") {
+      store[record.id] = packageSelectionChannels(record, assetEntries);
+      continue;
+    }
+
     if (record.typeName !== "asset" || !record.props.src?.startsWith("data:")) {
       continue;
     }
@@ -136,6 +142,11 @@ export const loadPunchPackageContents = (
   const store = { ...snapshot.store };
 
   for (const record of Object.values(store)) {
+    if (record.typeName === "node") {
+      store[record.id] = hydrateSelectionChannels(record, entries);
+      continue;
+    }
+
     if (record.typeName !== "asset" || !record.props.src?.startsWith(ASSET_DIRECTORY)) {
       continue;
     }
@@ -195,4 +206,59 @@ const getAssetEntryPath = (asset: AssetRecord, mimeType: string) => {
   // Percent-encoding keeps distinct ids on distinct entries.
   const name = encodeURIComponent(asset.id.slice("asset:".length));
   return `${ASSET_DIRECTORY}raster/${name}.${mimeType === "image/jpeg" ? "jpg" : "png"}`;
+};
+
+type NodeRecordWithChannels = NodeRecord & {
+  selectionChannels?: Array<{ id: string; name: string; src: string }>;
+};
+
+// Saved selections (pp-selection) ride in the ZIP as PNG entries; the node
+// record keeps each entry path in `src` until load turns it back into a data
+// URL.
+const packageSelectionChannels = (
+  record: NodeRecordWithChannels,
+  assetEntries: ZipEntry[]
+): NodeRecord => {
+  if (!record.selectionChannels) {
+    return record;
+  }
+
+  return {
+    ...record,
+    selectionChannels: record.selectionChannels.map((channel) => {
+      if (!channel.src.startsWith("data:")) {
+        return channel;
+      }
+
+      const path = `${ASSET_DIRECTORY}channels/${encodeURIComponent(record.id)}/${encodeURIComponent(channel.id)}.png`;
+      assetEntries.push({ data: decodeDataUrl(channel.src).bytes, path });
+      return { ...channel, src: path };
+    }),
+  } as NodeRecord;
+};
+
+const hydrateSelectionChannels = (
+  record: NodeRecordWithChannels,
+  entries: ReadonlyMap<string, Uint8Array>
+): NodeRecord => {
+  if (!record.selectionChannels) {
+    return record;
+  }
+
+  return {
+    ...record,
+    selectionChannels: record.selectionChannels.map((channel) => {
+      if (!channel.src.startsWith(ASSET_DIRECTORY)) {
+        return channel;
+      }
+
+      const entry = entries.get(channel.src);
+
+      if (!entry) {
+        throw new Error(`Punch package is missing selection ${channel.src}.`);
+      }
+
+      return { ...channel, src: encodeDataUrl(entry, "image/png") };
+    }),
+  } as NodeRecord;
 };

@@ -6,6 +6,7 @@ import { useComponents } from "../../../embed/components-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasSelectionForeground } from "./selection/selection-foreground";
 import { CanvasSelectionMarquee } from "./selection/selection-marquee";
+import { PixelSelectionTaskBar } from "./task-bar/task-bar";
 import { CanvasTextPathGuides } from "./text/path-guides";
 import {
   CanvasMultiVectorEditor,
@@ -43,6 +44,7 @@ export const CanvasHostOverlays = () => {
     <>
       <CanvasSelectionMarquee />
       {SelectionToolbar ? <SelectionToolbar /> : null}
+      <PixelSelectionTaskBar />
       <CanvasTextPathGuides viewportRevision={viewportRevision} />
       <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
       <CanvasVectorEditor viewportRevision={viewportRevision} />

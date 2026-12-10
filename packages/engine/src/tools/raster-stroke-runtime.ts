@@ -105,6 +105,44 @@ const getRasterStrokeTarget = (editor, node): RasterTarget => {
   };
 };
 
+/**
+ * Makes an image node's Canvas resident, decoding it when needed, and
+ * returns its current target plus surface (null when the runtime has none).
+ */
+export const ensureResidentRasterSurface = async (
+  editor,
+  node,
+  target: RasterTarget = getRasterStrokeTarget(editor, node)
+) => {
+  const runtime = editor.rasterSurface;
+  const surface = runtime?.resolveSurface?.(target);
+
+  if (surface || !runtime?.ensureSurface) {
+    return { surface: surface || null, target };
+  }
+
+  await runtime.ensureSurface({
+    authoritative: true,
+    bounds: target.bounds,
+    height: target.pixelSize.height,
+    id: node.id,
+    sourceBounds: {
+      height: node.baseHeight ?? node.height,
+      width: node.baseWidth ?? node.width,
+      x: node.baseX ?? 0,
+      y: node.baseY ?? 0,
+    },
+    src: node.src,
+    width: target.pixelSize.width,
+  });
+  const nextTarget = getRasterStrokeTarget(editor, node);
+
+  return {
+    surface: runtime.resolveSurface?.(nextTarget) || null,
+    target: nextTarget,
+  };
+};
+
 const containsRasterBounds = (outer, inner) =>
   inner.x >= outer.x &&
   inner.y >= outer.y &&
@@ -306,29 +344,13 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 
   private async prepare() {
-    let target = this.target;
-    const runtime = this.tool.editor.rasterSurface;
-    let surface = runtime?.resolveSurface?.(target);
-
-    if (!surface && runtime?.ensureSurface) {
-      await runtime.ensureSurface({
-        authoritative: true,
-        bounds: target.bounds,
-        height: target.pixelSize.height,
-        id: this.node.id,
-        sourceBounds: {
-          height: this.node.baseHeight ?? this.node.height,
-          width: this.node.baseWidth ?? this.node.width,
-          x: this.node.baseX ?? 0,
-          y: this.node.baseY ?? 0,
-        },
-        src: this.node.src,
-        width: target.pixelSize.width,
-      });
-      target = getRasterStrokeTarget(this.tool.editor, this.node);
-      this.target = target;
-      surface = runtime.resolveSurface?.(target);
-    }
+    const resident = await ensureResidentRasterSurface(
+      this.tool.editor,
+      this.node,
+      this.target
+    );
+    const { surface } = resident;
+    this.target = resident.target;
 
     if (this.cancelled) {
       return;
@@ -351,9 +373,12 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       createRasterStroke({
         operation: this.operation,
         point: getImageLocalPoint(this.node, firstPoint),
+        selection:
+          this.tool.editor.pixelSelection.getStrokeSelection(this.node.id) ??
+          undefined,
         settings: this.settings,
         surface,
-        target,
+        target: this.target,
       })
     );
     this.pendingPoints = [];
@@ -670,18 +695,34 @@ const expandFrameRasterToDirtyRegion = (
   target: RasterTarget,
   dirtyRegion
 ): RasterHistoryPatch | null => {
-  if (!(dirtyRegion && node.parentId !== "root")) {
+  if (!dirtyRegion) {
     return null;
   }
 
   const scaleX = target.pixelSize.width / target.bounds.width;
   const scaleY = target.pixelSize.height / target.bounds.height;
-  const dirty = {
+
+  return expandFrameRasterToBounds(editor, node, {
     maxX: target.bounds.x + (dirtyRegion.x + dirtyRegion.width) / scaleX,
     maxY: target.bounds.y + (dirtyRegion.y + dirtyRegion.height) / scaleY,
     minX: target.bounds.x + dirtyRegion.x / scaleX,
     minY: target.bounds.y + dirtyRegion.y / scaleY,
-  };
+  });
+};
+
+/**
+ * Grows a Frame child's content bounds to cover `dirty` (surface-local
+ * units) after pixels landed outside them, pinning its world position.
+ */
+export const expandFrameRasterToBounds = (
+  editor,
+  node,
+  dirty: { maxX: number; maxY: number; minX: number; minY: number }
+): RasterHistoryPatch | null => {
+  if (node.parentId === "root") {
+    return null;
+  }
+
   const minX = Math.min(0, Math.floor(dirty.minX));
   const minY = Math.min(0, Math.floor(dirty.minY));
   const maxX = Math.max(node.width, Math.ceil(dirty.maxX));

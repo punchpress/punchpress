@@ -263,6 +263,8 @@ import {
   FontManager,
 } from "./managers/font-manager";
 import { GeometryManager } from "./managers/geometry-manager";
+import { PixelSelectionManager } from "./managers/pixel-selection-manager";
+import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { NodeTreeManager } from "./managers/node-tree-manager";
 import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
 import {
@@ -363,6 +365,15 @@ import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
 import { openImage as openEditorImage } from "./document/open-image";
 import { HandTool } from "./tools/hand-tool";
+import { LassoTool } from "./tools/selection/lasso-tool";
+import { MagicWandTool } from "./tools/selection/magic-wand-tool";
+import { MarqueeTool } from "./tools/selection/marquee-tool";
+import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
+import type { SelectionMode } from "./pixel-selection/mask";
+import {
+  getSelectionModeSetting,
+  type SelectionToolSettings,
+} from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
@@ -479,6 +490,8 @@ export interface Editor {
   rasterAspectRatioLocks: Map<string, boolean>;
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
+  pixelSelection: PixelSelectionManager;
+  pixelSelectionHost: PixelSelectionHost | null;
   rasterStrokeRuntime: RasterStrokeRuntime;
   rasterSurface: any;
   requestLocalFontCatalog: any;
@@ -512,12 +525,14 @@ export class Editor {
     assets = null,
     fontFaces = [],
     initialZoom = 1,
+    pixelSelectionHost = null,
     rasterSurface = null,
   }: {
     accent?: string;
     assets?: PunchAssetStore | null;
     fontFaces?: readonly PunchFontFace[];
     initialZoom?: number;
+    pixelSelectionHost?: PixelSelectionHost | null;
     rasterSurface?: any;
   } = {}) {
     editorCount += 1;
@@ -587,6 +602,8 @@ export class Editor {
     this.rasterResizeOperations = new Map();
     this.rasterResizeStates = new Map();
     this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
+    this.pixelSelection = new PixelSelectionManager(this);
+    this.pixelSelectionHost = pixelSelectionHost;
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -594,6 +611,10 @@ export class Editor {
       ["eraser", new BrushTool(this, this.rasterStrokeRuntime, "erase")],
       ["node", new NodeTool(this)],
       ["hand", new HandTool(this)],
+      ["marquee", new MarqueeTool(this)],
+      ["lasso", new LassoTool(this)],
+      ["magicWand", new MagicWandTool(this)],
+      ["quickSelection", new QuickSelectionTool(this)],
       ["pen", new PenTool(this)],
       ["shape", new ShapeTool(this)],
       ["text", new TextTool(this)],
@@ -721,7 +742,11 @@ export class Editor {
   }
 
   get currentTool() {
-    return this.tools.get(this.activeTool) || this.tools.get("pointer");
+    return (
+      this.pixelSelection.colorRange.samplingTool ||
+      this.tools.get(this.activeTool) ||
+      this.tools.get("pointer")
+    );
   }
 
   get canRedo() {
@@ -1654,6 +1679,13 @@ export class Editor {
     return getEditorRasterTargetState(this, input);
   }
 
+  /** True when a Brush or Eraser press at `point` would paint something. */
+  canPaintAt(point, tool = this.activeTool) {
+    return this.pixelSelection.isQuickMask
+      ? Boolean(this.pixelSelection.getGesturePlane(point))
+      : this.getRasterTargetState({ point, tool }).enabled;
+  }
+
   getRasterWritableBounds(nodeId) {
     return getEditorRasterWritableBounds(this, this.getNode(nodeId));
   }
@@ -1664,6 +1696,32 @@ export class Editor {
 
   getRasterSurfacePixelSize(nodeId) {
     return getEditorRasterSurfacePixelSize(this, this.getNode(nodeId));
+  }
+
+  get selectionToolSettings(): SelectionToolSettings {
+    return this.getState().selectionToolSettings;
+  }
+
+  setSelectionToolSettings(patch: Partial<SelectionToolSettings>) {
+    this.getState().setSelectionToolSettings(patch);
+  }
+
+  /** The active selection tool's options-bar mode (no modifier held). */
+  get selectionMode() {
+    return this.selectionToolSettings[
+      getSelectionModeSetting(this.activeTool).key
+    ];
+  }
+
+  /** The modes the active selection tool's options bar offers. */
+  get selectionModes() {
+    return getSelectionModeSetting(this.activeTool).modes;
+  }
+
+  setSelectionMode(mode: SelectionMode) {
+    this.setSelectionToolSettings({
+      [getSelectionModeSetting(this.activeTool).key]: mode,
+    });
   }
 
   get rasterCropSession() {
@@ -1854,6 +1912,9 @@ export class Editor {
   }
 
   dispatchCanvasPointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onCanvasPointerDown(info);
   }
 
@@ -1866,6 +1927,9 @@ export class Editor {
   }
 
   dispatchNodePointerDown(info) {
+    if (this.pixelSelection.transform.session) {
+      return this.pixelSelection.transform.onPointerDown(info);
+    }
     return this.currentTool.onNodePointerDown(info);
   }
 
@@ -2834,6 +2898,7 @@ export class Editor {
 
   resetHistory() {
     this.history.clear();
+    this.pixelSelection.reset();
     this.editingHistoryMark = null;
     this.markDocumentSaved();
   }

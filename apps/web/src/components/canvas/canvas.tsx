@@ -33,6 +33,7 @@ import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { useCanvasDrop } from "./use-canvas-drop";
+import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
   syncHostPenCursorMode,
   useCanvasPenHover,
@@ -169,6 +170,10 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
+  if (event.target.closest("[data-pixel-selection-transform-controls]")) {
+    return true;
+  }
+
   if (
     event.target.closest("[data-node-id], [data-testid='canvas-text-input']")
   ) {
@@ -191,6 +196,49 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
 
   return Boolean(!isRasterTool && event.target.closest(".canvas-moveable"));
 };
+
+// Selection tools, Color Range, and Transform Selection take every press on
+// the surface, over layers, Frames, and the layer transform box alike.
+const isPixelSelectionPress = (editor, event) =>
+  editor.pixelSelection.capturesCanvasPresses &&
+  event.target instanceof Element &&
+  Boolean(event.target.closest(".canvas-surface, .canvas-moveable")) &&
+  !event.target.closest(
+    "[data-pixel-selection-transform-controls], [data-raster-crop-overlay]"
+  );
+
+// Dispatched once: layers under the press must not dispatch it again when
+// the tool returns no session (a click that closes a lasso path or samples
+// Color Range), and the default is prevented so Selecto never sees it.
+const startPixelSelectionPress = (editor, event) => {
+  const getCanvasPoint = (clientX, clientY) => {
+    const point = getCanvasClientPoint(editor, clientX, clientY);
+
+    return { x: round(point.x, 2), y: round(point.y, 2) };
+  };
+
+  event.preventDefault();
+  event.stopPropagation();
+  startCanvasToolPlacementSession({
+    editor,
+    event,
+    getCanvasPoint,
+    session: editor.dispatchCanvasPointerDown({
+      event,
+      point: getCanvasPoint(event.clientX, event.clientY),
+    }),
+  });
+};
+
+// Secondary buttons open the context menu, never a gesture. Space and the
+// Hand tool pan, except over Color Range's eyedropper and Transform Selection.
+const isPanOrMenuPress = (
+  event,
+  { activeTool, pixelSelectionPress, spacePressed }
+) =>
+  event.button !== 0 ||
+  spacePressed ||
+  (activeTool === "hand" && !pixelSelectionPress);
 
 const commitCropFromOutsidePress = (editor, event) => {
   if (
@@ -217,7 +265,10 @@ export const Canvas = () => {
       state.activeTool === "pen" && state.penDirectSelectionModifierPressed
     );
   });
-  const spacePressed = useEditorValue((_, state) => state.spacePressed);
+  // Space repositions an in-progress marquee instead of panning.
+  const spacePressed = useEditorValue(
+    (_, state) => state.spacePressed && !state.isPixelSelectionGestureActive
+  );
   const shouldRenderOverlay = !shouldDisableCanvasOverlay();
 
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -225,6 +276,7 @@ export const Canvas = () => {
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
     useCanvasViewer(hostElement);
   useCanvasZoomRaster(hostElement);
+  const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({
     activeTool,
     hostRef,
@@ -249,11 +301,25 @@ export const Canvas = () => {
     (event) => {
       const timingStartedAt = getInteractionTimingStart();
 
-      if (spacePressed || activeTool === "hand") {
+      const pixelSelectionPress = isPixelSelectionPress(editor, event);
+
+      if (
+        isPanOrMenuPress(event, {
+          activeTool,
+          pixelSelectionPress,
+          spacePressed,
+        })
+      ) {
         return;
       }
 
       commitCropFromOutsidePress(editor, event);
+
+      // Pixel Selection presses also outrank vector path editing.
+      if (pixelSelectionPress) {
+        startPixelSelectionPress(editor, event);
+        return;
+      }
 
       if (
         pathEditingNodeId &&
@@ -343,11 +409,20 @@ export const Canvas = () => {
           spacePressed || activeTool === "hand" ? "true" : undefined
         }
         data-tool={activeTool}
+        onDoubleClickCapture={(event) => {
+          // A double click with a selection tool never enters layer editing.
+          if (isPixelSelectionPress(editor, event)) {
+            event.stopPropagation();
+          }
+        }}
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
         onPointerLeave={penHover.handlePointerLeave}
-        onPointerMoveCapture={penHover.handlePointerMove}
+        onPointerMoveCapture={(event) => {
+          penHover.handlePointerMove(event);
+          trackLasso(event);
+        }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
         style={getCanvasCursorStyle()}

@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { getDesktopAppMenuState } from "../../src/platform/desktop-menu/desktop-native-menu-state";
+import {
+  getDesktopAppMenuState,
+  getPixelSelectionCommandState,
+} from "../../src/platform/desktop-menu/desktop-native-menu-state";
 
 const createShapeNode = (id: string) => {
   return {
@@ -44,6 +47,26 @@ describe("desktop native menu state", () => {
       selectionKind: "single",
       snappingEnabled: true,
       vectorStyle: null,
+    });
+
+    expect(getPixelSelectionCommandState(editor)).toEqual({
+      "edit.fill": false,
+      "image.crop": false,
+      "select.all": false,
+      "select.color-range": false,
+      "select.deselect": false,
+      "select.inverse": false,
+      "select.load": false,
+      "select.modify.border": false,
+      "select.modify.contract": false,
+      "select.modify.expand": false,
+      "select.modify.feather": false,
+      "select.modify.smooth": false,
+      "select.quick-mask": false,
+      "select.reselect": false,
+      "select.save": false,
+      "select.subject": false,
+      "select.transform": false,
     });
   });
 

@@ -126,6 +126,7 @@ function DialogViewport({ className, ...props }) {
 }
 
 function DialogPopup({
+  backdrop = true,
   blockOutsidePointerEvents = false,
   className,
   children,
@@ -135,15 +136,17 @@ function DialogPopup({
   onClick,
   onMouseDown,
   onPointerDown,
+  viewportClassName = undefined,
   ...props
 }) {
   return (
     <DialogPortal>
-      <DialogBackdrop />
+      {backdrop ? <DialogBackdrop /> : null}
       <DialogViewport
         className={cn(
           bottomStickOnMobile &&
-            "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12"
+            "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12",
+          viewportClassName
         )}
       >
         {blockOutsidePointerEvents ? (
