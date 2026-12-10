@@ -1,0 +1,32 @@
+import { CheckCheckIcon } from "lucide-react";
+import { Toggle } from "@/components/ui/toggle";
+import { useEditor } from "../../../editor-react/use-editor";
+import { useEditorValue } from "../../../editor-react/use-editor-value";
+
+// Beside the Comment tool while it is active: brings resolved pins back.
+export const ShowResolvedCommentsToggle = () => {
+  const editor = useEditor();
+  const { isCommentTool, showResolved } = useEditorValue(selectState);
+
+  if (!isCommentTool) {
+    return null;
+  }
+
+  return (
+    <Toggle
+      aria-label="Show resolved comments"
+      onPressedChange={(pressed) => editor.setShowResolvedComments(pressed)}
+      pressed={showResolved}
+      size="icon-toolbar"
+      title="Show resolved comments"
+      variant="accent"
+    >
+      <CheckCheckIcon strokeWidth={1.7} />
+    </Toggle>
+  );
+};
+
+const selectState = (_, state) => ({
+  isCommentTool: state.activeTool === "comment",
+  showResolved: state.comments.showResolved,
+});

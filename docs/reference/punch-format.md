@@ -48,7 +48,7 @@ host data.
 | `page` | `page:<id>`; v1 has one, `page:page` | `main` | `name`, `index` |
 | `node` | bare node id (no prefix) | `main` | node fields below, `parentId`, `index` |
 | `asset` | `asset:<id>` | `main` | `type: "image"`, `props: { name, src, w, h, mimeType, fileSize? }` |
-| `comment-thread` | `comment-thread:<id>` | `comments` | `pageId`, `anchor`, `createdBy`, `createdAt`, `resolved: { at, by } \| null`, `isDeleted` |
+| `comment-thread` | `comment-thread:<id>` | `comments` | `pageId`, `anchor`, `createdBy`, `createdAt`, `number` (stable pin number, never reused), `resolved: { at, by } \| null`, `work: { status: "fixing" \| "fixed", at, by } \| null`, `isDeleted` |
 | `comment` | `comment:<id>` | `comments` | `threadId`, `pageId`, `authorId`, `createdAt`, `editedAt`, `body` (plain text), `isDeleted` |
 
 - **Order.** `index` is a fractional index key (base62 string). Siblings that

@@ -1,6 +1,7 @@
 const TOOL_SHORTCUTS = {
   a: "node",
   b: "brush",
+  c: "comment",
   e: "eraser",
   h: "hand",
   l: "lasso",

@@ -24,6 +24,7 @@ const createEditorWithPinnedShape = () => {
       createdAt: 1,
       createdBy: "reviewer",
       id: THREAD_ID,
+      number: 1,
       pageId: DEFAULT_PAGE_ID,
     }),
   ]);

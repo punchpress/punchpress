@@ -158,6 +158,14 @@ const logCanvasPointerDownDispatched = (editor, timingStartedAt) => {
   }));
 };
 
+// Vector path editing owns presses on its own paper.
+const isVectorPaperPress = (event, pathEditingNodeId) =>
+  Boolean(
+    pathEditingNodeId &&
+      event.target instanceof Element &&
+      event.target.closest(".canvas-vector-paper")
+  );
+
 const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
   if (!(event.target instanceof Element)) {
     return true;
@@ -173,6 +181,12 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
 
   if (event.target.closest("[data-pixel-selection-transform-controls]")) {
     return true;
+  }
+
+  // The comment tool owns every press on the canvas, layers and frames
+  // included.
+  if (activeTool === "comment") {
+    return Boolean(event.target.closest("[data-testid='canvas-text-input']"));
   }
 
   if (
@@ -323,18 +337,17 @@ export const Canvas = () => {
       }
 
       if (
-        pathEditingNodeId &&
-        event.target instanceof Element &&
-        event.target.closest(".canvas-vector-paper")
+        isVectorPaperPress(event, pathEditingNodeId) ||
+        shouldIgnoreCanvasPointerTarget(event, activeTool)
       ) {
         return;
       }
 
-      if (shouldIgnoreCanvasPointerTarget(event, activeTool)) {
-        return;
-      }
-
       const point = getCanvasClientPoint(editor, event.clientX, event.clientY);
+
+      if (activeTool === "comment") {
+        event.stopPropagation();
+      }
 
       logCanvasPointerDownAccepted({
         activeTool,
@@ -411,8 +424,12 @@ export const Canvas = () => {
         }
         data-tool={activeTool}
         onDoubleClickCapture={(event) => {
-          // A double click with a selection tool never enters layer editing.
-          if (isPixelSelectionPress(editor, event)) {
+          // A double click with a selection or comment tool never enters
+          // layer editing.
+          if (
+            activeTool === "comment" ||
+            isPixelSelectionPress(editor, event)
+          ) {
             event.stopPropagation();
           }
         }}

@@ -7,6 +7,7 @@ import {
 } from "../../canvas/canvas-tools";
 import { Rail, RailSeparator } from "./rail";
 import { RailToolGroup } from "./rail-tool-group";
+import { ShowResolvedCommentsToggle } from "./show-resolved-comments-toggle";
 import { StudioColorWell } from "./studio-color-well";
 import { useToolItems } from "./use-tool-items";
 
@@ -39,6 +40,9 @@ export const StudioToolRail = () => {
         >
           <ToolIcon icon={ARTBOARD_ICON} strokeWidth={1.6} />
         </Button>
+        <RailSeparator />
+        <RailToolGroup items={tools("comment")} />
+        <ShowResolvedCommentsToggle />
         <RailSeparator />
         <StudioColorWell />
       </Rail>

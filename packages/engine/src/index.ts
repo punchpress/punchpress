@@ -19,6 +19,22 @@ export {
 } from "./appearance/appearance-layers";
 export { resolveDrawPaint } from "./appearance/appearance-paint-servers";
 export {
+  answerComment,
+  type CommentAgentResult,
+  type CommentRefusal,
+  type CommentTarget,
+  readComments,
+  writeComment,
+} from "./comments/comment-agent";
+export { getAnchorPinPoint as getCommentAnchorPoint } from "./comments/anchor-geometry";
+export type { CommentPin } from "./comments/comment-pins";
+export {
+  type CommentAuthor,
+  type CommentThreadStatus,
+  getCommentAuthorName,
+  isAgentAuthorId,
+} from "./comments/comment-store";
+export {
   buildEffectFilter,
   type EffectPresentation,
   getEffectRegion,

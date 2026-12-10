@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCAL_FONT,
 } from "@punchpress/punch-schema";
 import createStore from "zustand/vanilla";
+import { INITIAL_COMMENT_UI } from "../../comments/comment-ui-state";
 import { getRasterBrushPreset } from "../../raster/brush-preset";
 import {
   DEFAULT_BRUSH_SETTINGS,
@@ -96,6 +97,7 @@ export const createEditorStore = ({
       activeTool: "pointer",
       brushPresetId: "hard-round",
       brushResizeAnchor: null,
+      comments: INITIAL_COMMENT_UI,
       brushSettings: normalizeBrushSettings({}, DEFAULT_BRUSH_SETTINGS),
       eraserPresetId: "hard-round",
       eraserSettings: normalizeBrushSettings({}, DEFAULT_BRUSH_SETTINGS),
@@ -131,6 +133,11 @@ export const createEditorStore = ({
         x: 0,
         y: 0,
         zoom: initialZoom,
+      },
+      setCommentUi: (patch) => {
+        setEditorState((state) => ({
+          comments: { ...state.comments, ...patch },
+        }));
       },
       setBrushResizeAnchor: (brushResizeAnchor) => {
         setEditorState({ brushResizeAnchor });

@@ -16,6 +16,7 @@ import {
   HandIcon,
   Lasso,
   Magnet,
+  MessageCircleIcon,
   PaintbrushIcon,
   PenToolIcon,
   Pentagon,
@@ -27,6 +28,12 @@ import {
 // libraries; `ToolIcon` draws either.
 export const CANVAS_TOOLS = {
   brush: { icon: BrushIcon, id: "brush", label: "Brush", shortcut: "B" },
+  comment: {
+    icon: MessageCircleIcon,
+    id: "comment",
+    label: "Comment",
+    shortcut: "C",
+  },
   eraser: { icon: EraserIcon, id: "eraser", label: "Eraser", shortcut: "E" },
   hand: { icon: HandIcon, id: "hand", label: "Hand", shortcut: "H" },
   node: { icon: Cursor02Icon, id: "node", label: "Node", shortcut: "A" },
