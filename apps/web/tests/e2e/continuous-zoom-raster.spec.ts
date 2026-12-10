@@ -320,7 +320,11 @@ test("ctrl-wheel zoom reuses raster and settles within a few frames", async ({
 
       return { framesToSettle: 99, ownerDuringWheel: owner };
     },
-    { x: (box?.x ?? 0) + 300, y: (box?.y ?? 0) + 300 }
+    // The canvas middle, clear of the floating Layers and inspector cards.
+    {
+      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    }
   );
 
   expect(ownerDuringWheel).toBe("wheel");

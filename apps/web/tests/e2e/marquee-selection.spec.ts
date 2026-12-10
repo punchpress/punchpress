@@ -8,6 +8,7 @@ import {
   loadDocumentFixture,
   marqueeSelect,
   pauseForUi,
+  selectNodeTool,
   setViewport,
   waitForNodeReady,
   waitForSelectionHandles,
@@ -775,7 +776,7 @@ test("node tool marquee selection selects compound vector curves", async ({
 }) => {
   await gotoEditor(page);
   await loadDocument(page, COMPOUND_VECTOR_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const vectorNode = page.locator('[data-node-id="compound-vector"]');
 
@@ -823,7 +824,7 @@ test("node tool marquee selection selects editable vector nodes", async ({
 
     return nodeId;
   });
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const vectorNode = page.locator(`[data-node-id="${vectorId}"]`);
 
@@ -861,7 +862,7 @@ test("node tool marquee selection selects editable vector nodes", async ({
 test("node tool marquee selection selects nested curves", async ({ page }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -918,7 +919,7 @@ test("node tool marquee selected curves expose editable anchors", async ({
 }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -987,7 +988,7 @@ test("node tool marquee drag does not select the curve under the pointer before 
 }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
 
@@ -1020,7 +1021,7 @@ test("node tool marquee can start over unselected artwork", async ({
 }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -1072,7 +1073,7 @@ test("node tool marquee can start over unselected artwork with an existing selec
 }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -1133,7 +1134,7 @@ test("node tool marquee previews intersecting curve candidates while dragging", 
 }) => {
   await gotoEditor(page);
   await loadDocument(page, NESTED_CURVE_DOCUMENT);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -1199,7 +1200,7 @@ test("node tool marquee uses current zoom for curve candidate geometry", async (
   await expect
     .poll(() => page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.zoom))
     .toBe(0.25);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const firstPath = page.locator('[data-node-id="nested-path-a"]');
   const secondPath = page.locator('[data-node-id="nested-path-b"]');
@@ -1291,7 +1292,7 @@ test("node tool marquee preview follows transformed ancestor groups", async ({
   await gotoEditor(page);
   await loadDocument(page, TRANSFORMED_NESTED_CURVE_DOCUMENT);
   await setViewport(page, { x: 0, y: 0, zoom: 0.2 });
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
 
   const targetPath = page.locator('[data-node-id="transformed-nested-path"]');
 

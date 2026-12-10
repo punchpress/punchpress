@@ -1,0 +1,46 @@
+import { PERF_COUNTERS } from "@punchpress/engine";
+import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
+import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
+import { BrushFields } from "../../../panels/properties/brush-fields";
+import { EffectsPanel } from "../../../panels/properties/effects/effects";
+import { NodeFields } from "../../../panels/properties/node-fields";
+import { PathCornerFields } from "../../../panels/properties/path-corner-fields";
+import { PathPointFields } from "../../../panels/properties/path-point-fields";
+import { SectionLookProvider } from "../../../panels/properties/section-look";
+import { SelectionColorsFields } from "../../../panels/properties/selection-colors-fields";
+import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
+import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
+import { QuickActionsCard } from "./quick-actions";
+
+// Every inspector section as its own card with an icon, in reading order:
+// what the thing is, how it's painted, the effects on top, then actions.
+export const CardProperties = () => {
+  usePerformanceRenderCounter(PERF_COUNTERS.renderPanelProperties);
+  const layout = usePropertiesPanelLayout();
+  const { nodeId, nodeType, pathNodeId } = layout;
+
+  return (
+    <div
+      className="flex min-h-0 flex-col gap-1.5 overflow-y-auto"
+      data-properties-panel=""
+    >
+      <SectionLookProvider look="card">
+        {layout.rasterTool ? <BrushFields tool={layout.rasterTool} /> : null}
+        {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
+        {pathNodeId && layout.showsPathPointCorner ? (
+          <PathPointFields nodeId={pathNodeId} />
+        ) : null}
+        {pathNodeId && layout.showsPathCorners ? (
+          <PathCornerFields nodeId={pathNodeId} />
+        ) : null}
+        {nodeId && nodeType === "text" ? (
+          <TextWarpFields nodeId={nodeId} />
+        ) : null}
+        {layout.hasAppearance ? <AppearancePanel /> : null}
+        {layout.hasSelectionColors ? <SelectionColorsFields /> : null}
+        {layout.selectionKind === "none" ? null : <EffectsPanel />}
+      </SectionLookProvider>
+      <QuickActionsCard />
+    </div>
+  );
+};

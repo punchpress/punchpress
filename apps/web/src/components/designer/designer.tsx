@@ -25,29 +25,6 @@ export const DesignerContent = ({ children, className, ...props }) => {
   );
 };
 
-// A Layers or Properties pane slot, floating over the canvas. Placement and
-// size come from the pane tokens in styles/panel-container.css.
-export const DesignerPanel = ({
-  children,
-  className,
-  side = "left",
-  ...props
-}) => {
-  return (
-    <aside
-      className={cn(
-        "absolute top-(--pane-top) z-30 hidden max-h-[calc(100%-var(--pane-top)-var(--pane-bottom))] md:flex md:w-(--pane-width) md:flex-col",
-        side === "left" ? "left-(--pane-inset)" : "right-(--pane-inset)",
-        className
-      )}
-      data-side={side}
-      {...props}
-    >
-      {children}
-    </aside>
-  );
-};
-
 // The pane card inside a slot: a flat card with a hairline border.
 export const DesignerPane = ({ children, className, ...props }) => {
   return (

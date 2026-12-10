@@ -8,7 +8,13 @@ import { useWorkspace } from "./use-workspace";
 // The title bar's tab strip: the pinned Scratchpad, the file tabs (scrolling
 // when they overflow), then the new-tab button. Tabs are `no-drag`; the empty
 // bar space after them stays a window drag region on desktop.
-export const WorkspaceTabs = ({ onCloseTab, onNewFile }) => {
+export const WorkspaceTabs = ({
+  onCloseTab,
+  onNewFile,
+}: {
+  onCloseTab: (tabId: string) => void;
+  onNewFile: () => void;
+}) => {
   const workspace = useWorkspace();
   const scratchpadTab =
     workspace.tabs.find((tab) => tab.kind === "scratchpad") ||
@@ -16,7 +22,7 @@ export const WorkspaceTabs = ({ onCloseTab, onNewFile }) => {
   const fileTabs = workspace.tabs.filter((tab) => tab.id !== scratchpadTab?.id);
 
   return (
-    <div className="flex h-full min-w-0 flex-1" data-workspace-tabs="">
+    <div className="flex h-full min-w-0 flex-1 gap-1" data-workspace-tabs="">
       {scratchpadTab ? (
         <div className="no-drag flex shrink-0">
           <Tab active={scratchpadTab.isActive} size="icon">
@@ -35,7 +41,7 @@ export const WorkspaceTabs = ({ onCloseTab, onNewFile }) => {
         </div>
       ) : null}
 
-      <div className="no-drag flex min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="no-drag flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {fileTabs.map((tab) => (
           <Tab active={tab.isActive} dirty={tab.isDirty} key={tab.id}>
             <TabTrigger onSelect={() => workspace.focusTab(tab.id)}>
@@ -51,7 +57,7 @@ export const WorkspaceTabs = ({ onCloseTab, onNewFile }) => {
         ))}
       </div>
 
-      <div className="flex shrink-0 items-center pl-(--tab-add-gap)">
+      <div className="flex shrink-0 items-center">
         <Button
           aria-label="New file"
           className="no-drag"

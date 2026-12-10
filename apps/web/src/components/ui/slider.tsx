@@ -272,7 +272,7 @@ const SliderComfortable = forwardRef<HTMLDivElement, SliderComfortableProps>(
     return (
       <BaseSliderPrimitive.Root
         className={cn(
-          "group/comfortable relative flex min-h-9 w-full min-w-0 touch-none select-none items-center overflow-hidden rounded-lg border border-[var(--control-border)] bg-[var(--control-surface)] px-3 text-foreground text-sm outline-none transition-colors focus-within:border-[var(--control-border-focus)] hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)]",
+          "group/comfortable relative flex min-h-9 w-full min-w-0 touch-none select-none items-center overflow-hidden rounded-lg border border-[var(--control-border)] bg-[var(--control-surface)] px-3 text-foreground text-sm outline-none focus-within:border-[var(--control-border-focus)] hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)]",
           variant === "pips" && "gap-3",
           disabled && "pointer-events-none opacity-64",
           className

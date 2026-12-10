@@ -67,9 +67,9 @@ controls, and `--surface-radius` (8px) for floating surfaces.
   popups with edge-to-edge sections. `PopoverTitle` is a section header.
 - Tooltips are 20px, 11px text; dialogs use `--dialog-radius`, `--dialog-pad`,
   a 13px title, and `chrome` footer buttons.
-- The tool dock and selection toolbar are the `Toolbar` primitives:
-  `--toolbar-radius` surface, `--toolbar-pad`, and 28px `icon-toolbar` buttons
-  (`toolbar` for text actions).
+- The selection toolbar (the `Toolbar` primitive) and the Studio tool rail and
+  zoom dock (`Rail`) share the `--toolbar-radius` surface, `--toolbar-pad`, and
+  28px `icon-toolbar` buttons (`toolbar` for text actions).
 - Layers rows read `--layer-row-height`, `--layer-indent`, and `--layer-icon`.
 
 Button sizes: `chrome` / `icon-chrome` (24px, the default), `toolbar` /
@@ -87,12 +87,11 @@ the `--titlebar-bg` surface, a bottom hairline (`--titlebar-shadow`), and
 content starting after the desktop traffic-light inset. Empty bar space drags
 the desktop window; tab controls are `no-drag`.
 
-Tabs are the `Tab` family in `ui/tab.tsx`: flat full-height segments, no
-radius, each with a `--tab-divider` hairline on both sides (neighbors overlap
-by 1px), so the last tab always ends on a divider. Inactive tabs show the bar
-surface with `--tab-fg` text and a `--tab-bg-hover` wash. The active tab takes
-`--designer-bg`, medium `--tab-fg-active` text, and covers the bar's hairline
-so it joins the canvas. Text tabs fit their content (padding, title, the
+Tabs are the `Tab` family in `ui/tab.tsx`: `--tab-pill-height` (28px) pills
+with `--tab-pill-radius`, centered in the bar. Inactive tabs show the bar
+surface with `--tab-fg` text and a `--tab-bg-hover` wash. The active tab lifts
+onto `--tab-pill-active-bg` with `--tab-pill-active-shadow` and medium
+`--tab-fg-active` text. Text tabs fit their content (padding, title, the
 reserved status slot), clamped to `--tab-min-width` (96px) and
 `--tab-max-width` (200px); titles truncate at the max, and overflowing tabs
 shrink toward the min before the strip scrolls. `TabClose` owns the status
@@ -102,11 +101,11 @@ button on hover, keyboard focus, or a clean active tab. The Scratchpad is a
 pinned icon tab (`size="icon"`, `TabIconTrigger` with a tooltip, a
 `--tab-icon` 16px glyph). The new-tab button is not a tab: a borderless
 `variant="tab"` `icon-chrome` button with a rounded `--tab-add-hover` wash,
-`--tab-add-gap` after the last divider.
+just after the last tab.
 
 Title bar content centers on the 40px bar (20px). On desktop, Electron
 places the traffic lights at {x: 15, y: 13} to match, with even gaps around
-them, and the strip starts at `--desktop-drag-left-inset` (88px).
+them, and bar content starts after `--desktop-drag-left-inset` (88px).
 
 ## UI Typography
 
@@ -120,14 +119,15 @@ figures.
 
 ## Pane Containers
 
-The Layers and Properties panes are flat floating cards over a full-window
-canvas: 8px from the window edges and below the tab bar, an 8px radius, a
-hairline border (9% black, 9% white in dark), an almost flat shadow, and 8px
-panel padding. The tokens live in `styles/panel-container.css` on the shell
-root (they derive from its `--desktop-*` chrome variables): `--pane-*` for
-placement and the card, `--pane-hover` / `--pane-selected` for rows.
-`DesignerPanel` places a pane slot and `DesignerPane` is the card; panes hide
-below the md breakpoint. The canvas never moves or resizes with the panes.
+Studio's Layers card and inspector cards float over a full-window canvas
+below the title bar. The right column sits 8px from the right edge: inspector
+cards on top, Layers docked at the bottom at a fixed height, as in Photoshop and
+Affinity. The tool rail sits 8px from the left edge. Cards use a hairline border (9% black, 9% white in dark), an almost
+flat shadow, and 8px panel padding. The tokens live in
+`styles/panel-container.css` on the shell root (they derive from its
+`--desktop-*` chrome variables): `--pane-*` for placement and the card,
+`--pane-hover` / `--pane-selected` for rows. `DesignerPane` is the Layers
+card. The canvas never moves or resizes with the cards.
 
 Selected layer rows are a quiet accent tint (`--pane-selected`, 13% of the
 accent over the pane surface, 24% in dark; `--pane-selected-hover` on hover)

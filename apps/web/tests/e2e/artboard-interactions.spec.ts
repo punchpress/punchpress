@@ -318,7 +318,10 @@ test("toolbar-created artboards use the production default and fit in view", asy
 }) => {
   await gotoEditor(page);
 
-  await page.getByRole("button", { name: "Add artboard" }).click();
+  await page
+    .locator("[data-slot='rail'][aria-label='Tools']")
+    .getByRole("button", { name: "Add artboard" })
+    .click();
 
   await expect
     .poll(async () => {
@@ -401,7 +404,10 @@ test("toolbar-created artboards do not auto-fit after content exists", async ({
   );
   await resetViewport(page);
 
-  await page.getByRole("button", { name: "Add artboard" }).click();
+  await page
+    .locator("[data-slot='rail'][aria-label='Tools']")
+    .getByRole("button", { name: "Add artboard" })
+    .click();
 
   await expect
     .poll(async () => {

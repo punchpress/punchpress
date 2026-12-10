@@ -10,6 +10,7 @@ import {
   loadDocumentFixture,
   pauseForUi,
   rotateSelectionFromCorner,
+  selectNodeTool,
   waitForNodeReady,
 } from "./helpers/editor";
 
@@ -1641,7 +1642,7 @@ test("single-path vector selections enter editing through the Node tool", async 
       toolbarButtons: ["Edit path with Node", "Delete (Delete)"],
     });
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   await expect

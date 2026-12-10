@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowDown01Icon } from "@hugeicons-pro/core-stroke-rounded";
 import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { PlusIcon } from "lucide-react";
@@ -5,20 +7,16 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SortableList } from "@/components/ui/sortable-list";
+import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
-import { DesignerPane } from "../../designer/designer";
-import { SettingsDialog } from "../../settings-dialog";
 import {
   getLayerEditableContours,
   LayerContourListRow,
 } from "./layer-contour-list-row";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
-import { LayersMainMenu } from "./layers-main-menu";
-import { getDuplicateRecentDocumentNames } from "./recent-documents";
-import { RecentDocumentsMenu } from "./recent-documents-menu";
 
 const isContainerLayerNode = (node) => {
   return (
@@ -31,7 +29,8 @@ const isContainerLayerNode = (node) => {
 const LAYER_ROW_OVERSCAN = 8;
 const LAYERS_PANEL_CHROME_HEIGHT = 70;
 // The sidebar slot (pane container tokens) minus the menu and header rows.
-const LAYERS_PANEL_LIST_MAX_HEIGHT = `calc(100vh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px)`;
+// A layout that hosts the list elsewhere sets `--layers-list-max-height`.
+const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100vh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
 
 const getDisplayedChildIds = (editor, parentId = ROOT_PARENT_ID) => {
   return [...editor.getChildNodeIds(parentId)].reverse();
@@ -254,11 +253,17 @@ const getLayerListHeight = (visibleLayerCount: number) => {
   return `calc(${getLayerRowsHeight(Math.max(1, visibleLayerCount))} + var(--spacing))`;
 };
 
-export const LayersPanel = ({ documentCommands }) => {
+interface LayersListProps {
+  // Collapses the list to its header, like an inspector section.
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}
+
+// The Layers header and the virtualized, sortable layer tree.
+export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayers);
   const editor = useEditor();
   const scrollViewportRef = useRef(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLayerPointerInside, setIsLayerPointerInside] = useState(false);
   const [isLayerReorderActive, setIsLayerReorderActive] = useState(false);
   const [layerScrollTop, setLayerScrollTop] = useState(0);
@@ -286,14 +291,6 @@ export const LayersPanel = ({ documentCommands }) => {
     () => visibleLayerRowKeys.map(decodeLayerRow),
     [visibleLayerRowKeys]
   );
-  const {
-    clearRecentDocumentsSafely,
-    openRecentDocumentSafely,
-    recentDocuments,
-    runDocumentCommandSafely,
-  } = documentCommands;
-  const duplicateRecentDocumentNames =
-    getDuplicateRecentDocumentNames(recentDocuments);
   const layerListHeight = getLayerListHeight(
     layerNodeIds.length > 0 ? visibleLayerRows.length : 1
   );
@@ -413,39 +410,36 @@ export const LayersPanel = ({ documentCommands }) => {
 
   return (
     <>
-      <DesignerPane data-layers-panel="">
-        <div className="flex items-center gap-2 px-(--panel-px) pt-(--panel-px) pb-1.5">
-          <LayersMainMenu
-            onOpenSettings={setIsSettingsOpen}
-            runDocumentCommandSafely={runDocumentCommandSafely}
-          >
-            <RecentDocumentsMenu
-              clearRecentDocumentsSafely={clearRecentDocumentsSafely}
-              duplicateRecentDocumentNames={duplicateRecentDocumentNames}
-              openRecentDocumentSafely={openRecentDocumentSafely}
-              recentDocuments={recentDocuments}
-            />
-          </LayersMainMenu>
-        </div>
-
-        <div className="mx-(--panel-px) h-px bg-(--pane-divider)" />
-
-        <div className="flex min-h-(--section-header-height) items-center justify-between ps-3 pe-2 pt-1.5 pb-0.5">
-          <h2 className="text-(length:--section-title-text) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
-            Layers
-          </h2>
-          <Button
-            aria-label="New layer"
-            onClick={() => editor.addEmptyLayer()}
-            size="icon-field"
-            title="New layer"
+      <div className="flex min-h-(--section-header-height) items-center justify-between ps-3 pe-2 pt-1.5 pb-0.5">
+        <h2>
+          <button
+            aria-expanded={open}
+            className="text-(length:--section-title-text) flex items-center gap-1 font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]"
+            onClick={() => onOpenChange(!open)}
             type="button"
-            variant="ghost"
           >
-            <PlusIcon strokeWidth={2} />
-          </Button>
-        </div>
+            Layers
+            <HugeiconsIcon
+              className={cn("opacity-60", !open && "-rotate-90")}
+              icon={ArrowDown01Icon}
+              size={12}
+              strokeWidth={2}
+            />
+          </button>
+        </h2>
+        <Button
+          aria-label="New layer"
+          onClick={() => editor.addEmptyLayer()}
+          size="icon-field"
+          title="New layer"
+          type="button"
+          variant="ghost"
+        >
+          <PlusIcon strokeWidth={2} />
+        </Button>
+      </div>
 
+      {open ? (
         <ScrollArea
           className="min-h-0"
           onPointerEnter={() => setIsLayerPointerInside(true)}
@@ -473,9 +467,7 @@ export const LayersPanel = ({ documentCommands }) => {
             ) : null}
           </div>
         </ScrollArea>
-      </DesignerPane>
-
-      <SettingsDialog onOpenChange={setIsSettingsOpen} open={isSettingsOpen} />
+      ) : null}
     </>
   );
 };

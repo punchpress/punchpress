@@ -3,7 +3,7 @@ import { gotoEditor } from "./helpers/editor";
 
 // The selection toolbar positions itself from canvas DOM layout rather than
 // editor state, so it must follow a canvas resize without a selection change.
-test("the selection toolbar stays centered over the bottom toolbar after a resize", async ({
+test("the selection toolbar stays centered over the zoom dock after a resize", async ({
   page,
 }) => {
   await gotoEditor(page);
@@ -50,7 +50,7 @@ test("the selection toolbar stays centered over the bottom toolbar after a resiz
   await expect.poll(getOffset).toBeLessThan(2);
 });
 
-test("the tool dock uses square toolbar buttons and both toolbars fit a 1024px viewport", async ({
+test("the zoom dock uses square toolbar buttons and both toolbars fit a 1024px viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 720, width: 1024 });

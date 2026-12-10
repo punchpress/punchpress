@@ -37,6 +37,8 @@ const TEST_FONT_DESCRIPTORS = [
   },
 ];
 const HANDLE_ROTATION_DEG_REGEX = /rotate\((-?\d+(?:\.\d+)?)deg\)/;
+const POINTER_FAMILY_NAME_REGEX = /^(Pointer \(V\)|Node \(A\))$/;
+const NODE_TOOL_ITEM_REGEX = /^Node/;
 const getDocumentFixtureContents = (fileName) => {
   return readFileSync(
     new URL(`../fixtures/documents/${fileName}`, import.meta.url),
@@ -83,6 +85,36 @@ export const gotoEditor = async (page) => {
     return window.__PUNCHPRESS_EDITOR__?.requestLocalFonts();
   });
   await expect(page.getByRole("button", { name: "Text (T)" })).toBeVisible();
+};
+
+// Collapses the docked Layers panel to its header, clearing the canvas corner
+// it covers for specs that drive the canvas at fixed points.
+export const closeLayers = async (page) => {
+  await setLayersOpen(page, false);
+};
+
+// Layers starts open; specs that collapsed it reopen it here.
+export const openLayers = async (page) => {
+  await setLayersOpen(page, true);
+};
+
+const setLayersOpen = async (page, open: boolean) => {
+  const toggle = page
+    .locator("[data-layers-panel]")
+    .getByRole("button", { exact: true, name: "Layers" });
+
+  if ((await toggle.getAttribute("aria-expanded")) !== String(open)) {
+    await toggle.click();
+  }
+
+  await expect(page.getByTestId("layers-list")).toHaveCount(open ? 1 : 0);
+};
+
+// The Node tool shares a rail button with Pointer; hovering that button opens
+// the family's menu.
+export const selectNodeTool = async (page) => {
+  await page.getByRole("button", { name: POINTER_FAMILY_NAME_REGEX }).hover();
+  await page.getByRole("menuitem", { name: NODE_TOOL_ITEM_REGEX }).click();
 };
 
 /** For specs asserting exact drag distances that snapping would adjust. */

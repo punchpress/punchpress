@@ -28,6 +28,7 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { FieldPair, FieldRow, Section } from "./field-primitives";
+import { useSectionLook } from "./section-look";
 import { warpIcons } from "./warp-icons";
 
 const ARCH_BEND_RANGE = { min: -ARCH_BEND_LIMIT, max: ARCH_BEND_LIMIT };
@@ -51,6 +52,9 @@ const startPathEditing = (editor, nodeId) => {
 export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
+  // Cards title the section "Warp" already, so the kinds sit in one row with
+  // no "Type" label and no slots held for future kinds.
+  const isCard = useSectionLook() === "card";
   // The warp and its font readiness only; other edits to the node leave
   // these unchanged.
   const { warp, warpAvailable } = useEditorValue((editor) => {
@@ -71,6 +75,47 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   }
 
   const node = { id: nodeId, warp };
+  const kindPicker = (
+    <IconSegmentedControl
+      className={isCard ? "grid-cols-4" : "grid-cols-3"}
+      disabled={!warpAvailable}
+      onValueChange={(values) => {
+        const nextKind = values[0] ?? "none";
+        editor.updateSelectedNode({
+          warp: getDefaultWarp(nextKind, editor.getNode(nodeId)),
+        });
+
+        if (nextKind === "circle") {
+          startPathEditing(editor, node.id);
+          return;
+        }
+
+        if (editor.isPathEditing(node.id)) {
+          editor.stopPathEditing();
+        }
+      }}
+      value={node.warp.kind === "none" ? [] : [node.warp.kind]}
+      variant="unframed"
+    >
+      {(["arch", "wave", "circle", "slant"] as const).map((kind) => {
+        const { icon: Icon, label } = warpIcons[kind];
+
+        return (
+          <IconSegmentedControlItem
+            aria-label={label}
+            key={kind}
+            size="field"
+            title={label}
+            value={kind}
+          >
+            <Icon />
+          </IconSegmentedControlItem>
+        );
+      })}
+      {isCard ? null : <WarpOptionPlaceholder />}
+      {isCard ? null : <WarpOptionPlaceholder />}
+    </IconSegmentedControl>
+  );
 
   return (
     <Section title="Warp">
@@ -79,47 +124,7 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
           The saved font must be loaded to preview or edit warp controls.
         </output>
       )}
-      <FieldRow label="Type">
-        <IconSegmentedControl
-          className="grid-cols-3"
-          disabled={!warpAvailable}
-          onValueChange={(values) => {
-            const nextKind = values[0] ?? "none";
-            editor.updateSelectedNode({
-              warp: getDefaultWarp(nextKind, editor.getNode(nodeId)),
-            });
-
-            if (nextKind === "circle") {
-              startPathEditing(editor, node.id);
-              return;
-            }
-
-            if (editor.isPathEditing(node.id)) {
-              editor.stopPathEditing();
-            }
-          }}
-          value={node.warp.kind === "none" ? [] : [node.warp.kind]}
-          variant="unframed"
-        >
-          {(["arch", "wave", "circle", "slant"] as const).map((kind) => {
-            const { icon: Icon, label } = warpIcons[kind];
-
-            return (
-              <IconSegmentedControlItem
-                aria-label={label}
-                key={kind}
-                size="field"
-                title={label}
-                value={kind}
-              >
-                <Icon />
-              </IconSegmentedControlItem>
-            );
-          })}
-          <WarpOptionPlaceholder />
-          <WarpOptionPlaceholder />
-        </IconSegmentedControl>
-      </FieldRow>
+      {isCard ? kindPicker : <FieldRow label="Type">{kindPicker}</FieldRow>}
 
       {node.warp.kind !== "none" ? (
         <TextWarpKindFields disabled={!warpAvailable} node={node} />

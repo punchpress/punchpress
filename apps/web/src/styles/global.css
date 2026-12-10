@@ -156,8 +156,9 @@
   --input: --alpha(var(--color-black) / 6%);
   --ring: var(--color-neutral-300);
   --control-surface: var(--muted);
-  --control-surface-hover: var(--accent);
-  --control-surface-active: var(--accent);
+  --control-surface-hover: --alpha(var(--color-black) / 8%);
+  --control-surface-active: --alpha(var(--color-black) / 8%);
+  --scrub-fill: --alpha(var(--color-black) / 6%);
   --control-border: transparent;
   --control-border-hover: var(--input);
   --control-border-focus: var(--ring);
@@ -294,18 +295,17 @@
   );
   --canvas-text-edit-underline-halo: 0 1px 0
     color-mix(in srgb, white 70%, transparent);
+  /* The hover highlight on a layer: the border carries it, so it reads the
+     same on small text and large shapes; the wash stays barely there. */
+  --canvas-hover-base: oklch(0.72 0 0);
   --canvas-hover-fill: color-mix(
     in srgb,
-    var(--canvas-transform-preview-box-lines) 10%,
+    var(--canvas-hover-base) 3%,
     transparent
   );
-  --canvas-hover: var(--canvas-transform-preview-box-lines);
+  --canvas-hover: var(--canvas-hover-base);
   --canvas-hover-shadow: 0 0 0 1px
-    color-mix(
-      in srgb,
-      var(--canvas-transform-preview-box-lines) 18%,
-      transparent
-    );
+    color-mix(in srgb, var(--canvas-hover-base) 18%, transparent);
   --canvas-warning: var(--destructive);
   --canvas-warning-soft: color-mix(
     in srgb,
@@ -446,7 +446,7 @@ textarea,
 .canvas-bottom-toolbar button:not(:disabled),
 .canvas-bottom-toolbar [role="button"]:not([aria-disabled="true"]),
 .canvas-bottom-toolbar .cursor-pointer {
-  cursor: var(--canvas-active-tool-cursor, var(--canvas-cursor-default));
+  cursor: var(--canvas-cursor-default);
 }
 
 .canvas-host .canvas-node {
@@ -761,6 +761,7 @@ body[data-color-picker-open="true"] {
   --section-title-case: uppercase;
   --section-title-tracking: 0.04em;
   --section-title-color: var(--muted-foreground);
+  --section-card-radius: 10px;
 }
 
 /*
@@ -794,17 +795,15 @@ body[data-color-picker-open="true"] {
 }
 
 /*
- * Title bar: the full-width strip that holds the workspace tabs. Tabs are flat
- * full-height segments split by hairline dividers. Inactive tabs show the bar
- * surface; the active tab takes the canvas background (`--designer-bg`) and
- * covers the bar's bottom hairline so it joins the document below. Content
- * centers on the bar; the desktop traffic lights are positioned to match.
+ * Title bar: the full-width strip that holds the workspace tabs. Tabs are
+ * rounded pills on the bar surface; the active one lifts onto the card
+ * surface. Content centers on the bar; the desktop traffic lights are
+ * positioned to match.
  */
 :root {
   --titlebar-bg: color-mix(in srgb, var(--background) 95%, var(--color-black));
   --titlebar-border: --alpha(var(--color-black) / 9%);
   --titlebar-shadow: inset 0 -1px 0 var(--titlebar-border);
-  --tab-divider: --alpha(var(--color-black) / 7%);
   --tab-bg-hover: --alpha(var(--color-black) / 4%);
   --tab-fg: var(--muted-foreground);
   --tab-fg-active: var(--foreground);
@@ -817,8 +816,13 @@ body[data-color-picker-open="true"] {
   --tab-px: 12px;
   --tab-slot: var(--field-icon-button);
   --tab-slot-gap: 4px;
-  --tab-add-gap: 6px;
   --tab-add-hover: --alpha(var(--color-black) / 6%);
+  --tab-pill-height: 28px;
+  --tab-pill-radius: 6px;
+  --tab-pill-active-bg: var(--card);
+  --tab-pill-active-shadow:
+    0 0 0 1px --alpha(var(--color-black) / 7%),
+    0 1px 2px --alpha(var(--color-black) / 6%);
 }
 
 .canvas-artboard-checkerboard {
@@ -878,6 +882,7 @@ body[data-color-picker-open="true"] {
   --control-surface: --alpha(var(--color-white) / 3.2%);
   --control-surface-hover: --alpha(var(--color-white) / 6.4%);
   --control-surface-active: --alpha(var(--color-white) / 6.4%);
+  --scrub-fill: --alpha(var(--color-white) / 7%);
   --control-border: transparent;
   --control-border-hover: var(--input);
   --control-border-focus: var(--ring);
@@ -921,15 +926,17 @@ body[data-color-picker-open="true"] {
   --surface-hover: --alpha(var(--color-white) / 7%);
   --titlebar-bg: color-mix(in srgb, var(--background) 60%, var(--color-black));
   --titlebar-border: --alpha(var(--color-white) / 8%);
-  --tab-divider: --alpha(var(--color-white) / 7%);
   /* Dark hover stays well short of the active tab's canvas tone. */
   --tab-bg-hover: --alpha(var(--color-white) / 2.5%);
   --tab-add-hover: --alpha(var(--color-white) / 7%);
+  --tab-pill-active-bg: --alpha(var(--color-white) / 9%);
+  --tab-pill-active-shadow: 0 0 0 1px --alpha(var(--color-white) / 6%);
   --canvas-transform-box-lines: oklch(0.32 0 0);
   --canvas-transform-box-handles: oklch(0.32 0 0);
   --canvas-transform-box-handles-border: oklch(0.42 0 0);
   --canvas-transform-box-handles-ring: oklch(0.42 0 0);
   --canvas-transform-preview-box-lines: oklch(0.31 0 0);
+  --canvas-hover-base: oklch(0.42 0 0);
   --canvas-handle-icon-shadow: 0 4px 10px rgb(5 8 15 / 0.42);
   --canvas-handle-icon-active-shadow: 0 2px 6px rgb(5 8 15 / 0.3);
 }

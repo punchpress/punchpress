@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
 const BAR_HEIGHT = 40;
+const TAB_PILL_HEIGHT = 28;
 const DESKTOP_LEFT_INSET = 88;
 // Content centers on the bar; the desktop traffic lights match it.
 const BAR_CENTER_Y = BAR_HEIGHT / 2;
@@ -29,7 +30,6 @@ const readBarLayout = (page: Page) => {
     const bar = document.querySelector("[data-titlebar]");
     const barRect = bar?.getBoundingClientRect();
     const active = document.querySelector("[data-slot='tab'][data-active]");
-    const shell = document.querySelector("[data-editor-shell-root]");
 
     return {
       activeBg: active ? getComputedStyle(active).backgroundColor : null,
@@ -37,7 +37,6 @@ const readBarLayout = (page: Page) => {
         ? { height: barRect.height, top: barRect.top, width: barRect.width }
         : null,
       barBg: bar ? getComputedStyle(bar).backgroundColor : null,
-      canvasBg: shell ? getComputedStyle(shell).backgroundColor : null,
       tabs: [...document.querySelectorAll("[data-slot='tab']")].map(
         (element) => {
           const rect = element.getBoundingClientRect();
@@ -50,7 +49,7 @@ const readBarLayout = (page: Page) => {
 
 test.describe("workspace tab bar", () => {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`tabs are full-height segments and the active tab takes the canvas background (${colorScheme})`, async ({
+    test(`tabs are pills centered in the bar and the active one lifts off it (${colorScheme})`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme });
@@ -62,44 +61,14 @@ test.describe("workspace tab bar", () => {
       expect(layout.bar).toEqual({ height: BAR_HEIGHT, top: 0, width: 1280 });
       expect(layout.tabs).toHaveLength(2);
       for (const tab of layout.tabs) {
-        expect(tab).toEqual({ height: BAR_HEIGHT, top: 0 });
+        expect(tab).toEqual({
+          height: TAB_PILL_HEIGHT,
+          top: (BAR_HEIGHT - TAB_PILL_HEIGHT) / 2,
+        });
       }
-      expect(layout.activeBg).toBe(layout.canvasBg);
-      expect(layout.barBg).not.toBe(layout.canvasBg);
+      expect(layout.activeBg).not.toBe(layout.barBg);
     });
   }
-
-  test("every tab, Scratchpad and active included, has dividers on both sides", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
-    await addFileTab(page);
-
-    const borders = await page
-      .locator("[data-slot='tab']")
-      .evaluateAll((elements) =>
-        elements.map((element) => {
-          const style = getComputedStyle(element);
-          const rect = element.getBoundingClientRect();
-          return {
-            left: rect.left,
-            right: rect.right,
-            widths: [style.borderLeftWidth, style.borderRightWidth],
-          };
-        })
-      );
-
-    expect(borders.map((tab) => tab.widths)).toEqual([
-      ["1px", "1px"],
-      ["1px", "1px"],
-      ["1px", "1px"],
-    ]);
-    // Neighbors share one hairline instead of doubling it.
-    for (let index = 1; index < borders.length; index += 1) {
-      expect(borders[index].left).toBe(borders[index - 1].right - 1);
-    }
-  });
 
   test("the Scratchpad home icon renders at 16px", async ({ page }) => {
     await gotoEditor(page);
@@ -112,45 +81,35 @@ test.describe("workspace tab bar", () => {
     expect(icon?.height).toBe(16);
   });
 
-  test("the new-tab button is a borderless control after the last divider", async ({
+  test("the new-tab button is a borderless control just after the last tab", async ({
     page,
   }) => {
     await gotoEditor(page);
-    const readLayout = () =>
-      page.evaluate(() => {
-        const tabs = [...document.querySelectorAll("[data-slot='tab']")];
-        const last = tabs.at(-1);
-        const button = document.querySelector("button[aria-label='New file']");
-        const style = button ? getComputedStyle(button) : null;
-
-        return {
-          borders: style
-            ? [
-                style.borderTopWidth,
-                style.borderRightWidth,
-                style.borderBottomWidth,
-                style.borderLeftWidth,
-              ]
-            : null,
-          buttonLeft: button?.getBoundingClientRect().left,
-          buttonSize: button?.getBoundingClientRect().height,
-          lastRight: last?.getBoundingClientRect().right,
-          lastRightBorder: last
-            ? getComputedStyle(last).borderRightWidth
-            : null,
-          radius: style?.borderTopLeftRadius,
-        };
-      });
-
-    // Scratchpad only, then after a file tab.
-    const scratchpadOnly = await readLayout();
-    expect(scratchpadOnly.buttonLeft).toBe((scratchpadOnly.lastRight ?? 0) + 6);
     await addFileTab(page);
-    const layout = await readLayout();
+
+    const layout = await page.evaluate(() => {
+      const last = [...document.querySelectorAll("[data-slot='tab']")].at(-1);
+      const button = document.querySelector("button[aria-label='New file']");
+      const style = button ? getComputedStyle(button) : null;
+
+      return {
+        borders: style
+          ? [
+              style.borderTopWidth,
+              style.borderRightWidth,
+              style.borderBottomWidth,
+              style.borderLeftWidth,
+            ]
+          : null,
+        buttonLeft: button?.getBoundingClientRect().left,
+        buttonSize: button?.getBoundingClientRect().height,
+        lastRight: last?.getBoundingClientRect().right,
+        radius: style?.borderTopLeftRadius,
+      };
+    });
 
     expect(layout.borders).toEqual(["0px", "0px", "0px", "0px"]);
-    expect(layout.lastRightBorder).toBe("1px");
-    expect(layout.buttonLeft).toBe((layout.lastRight ?? 0) + 6);
+    expect(layout.buttonLeft).toBe((layout.lastRight ?? 0) + 4);
     expect(layout.buttonSize).toBe(24);
     expect(layout.radius).toBe("4px");
   });
@@ -314,40 +273,18 @@ test.describe("desktop title bar", () => {
     });
   });
 
-  test("tabs start after the traffic lights and center on them", async ({
+  test("title bar controls start after the traffic lights", async ({
     page,
   }) => {
     await gotoEditor(page);
-    await addFileTab(page);
 
-    const layout = await page.evaluate(() => {
-      const first = document.querySelector("[data-slot='tab']");
-      const bar = document.querySelector("[data-titlebar]");
+    const firstControlLeft = await page.evaluate(() => {
+      const control = document.querySelector("[data-titlebar] button");
 
-      return {
-        barLeft: bar?.getBoundingClientRect().left,
-        firstDivider: first ? getComputedStyle(first).borderLeftWidth : null,
-        stripLeft: first?.getBoundingClientRect().left,
-      };
+      return control?.getBoundingClientRect().left;
     });
 
-    expect(layout.barLeft).toBe(0);
-    expect(layout.stripLeft).toBe(DESKTOP_LEFT_INSET);
-    expect(layout.firstDivider).toBe("1px");
-
-    const centers = [
-      ...(await centerY(page, "[data-slot='tab-title']")),
-      ...(await centerY(page, "[data-slot='tab-dirty-dot']")),
-      ...(await centerY(page, "button[aria-label='New file'] svg")),
-      ...(await centerY(page, "button[aria-label='Scratchpad'] svg")),
-    ];
-    expect(centers).toHaveLength(4);
-    for (const center of centers) {
-      expect(Math.abs(center - BAR_CENTER_Y)).toBeLessThanOrEqual(1);
-    }
-    for (const tab of (await readBarLayout(page)).tabs) {
-      expect(tab).toEqual({ height: BAR_HEIGHT, top: 0 });
-    }
+    expect(firstControlLeft).toBeGreaterThanOrEqual(DESKTOP_LEFT_INSET);
   });
 
   test("empty bar space drags the window and tab controls opt out", async ({

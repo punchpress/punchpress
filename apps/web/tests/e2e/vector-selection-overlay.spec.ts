@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { gotoEditor, loadDocument, pauseForUi } from "./helpers/editor";
+import {
+  closeLayers,
+  gotoEditor,
+  loadDocument,
+  pauseForUi,
+} from "./helpers/editor";
 
 const VECTOR_DOCUMENT = JSON.stringify({
   nodes: [
@@ -990,6 +995,8 @@ test("rotating two compound vectors keeps the multi-selection box aligned after 
   page,
 }) => {
   await gotoEditor(page);
+  // The rotate drag ends in the corner the docked Layers panel covers.
+  await closeLayers(page);
   await loadDocument(page, MULTI_COMPOUND_VECTOR_DOCUMENT);
 
   await page.evaluate(() => {

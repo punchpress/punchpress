@@ -7,7 +7,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[border-color,background-color] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:border-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0",
   {
     defaultVariants: {
       size: "chrome",
@@ -36,13 +36,14 @@ const buttonVariants = cva(
         default:
           "border-primary bg-primary text-primary-foreground hover:bg-primary/90 data-pressed:bg-primary/90",
         "destructive-outline":
-          "border-transparent bg-muted text-destructive-foreground hover:bg-destructive/4 data-pressed:bg-destructive/4 dark:bg-input/32",
+          "border-transparent bg-(--control-surface) text-destructive-foreground hover:bg-destructive/8 data-pressed:bg-destructive/8",
         "destructive-soft":
           "border-destructive/18 bg-destructive/8 text-destructive-foreground hover:border-destructive/26 hover:bg-destructive/12 data-pressed:border-destructive/26 data-pressed:bg-destructive/12 dark:border-destructive/30 dark:bg-destructive/14 dark:data-pressed:bg-destructive/18 dark:hover:bg-destructive/18",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent",
+        // Filled like a field, with the field hover and pressed washes.
         outline:
-          "border-transparent bg-muted text-foreground hover:bg-accent data-pressed:bg-accent dark:bg-input/32 dark:data-pressed:bg-input/64 dark:hover:bg-input/64",
+          "border-transparent bg-(--control-surface) text-foreground hover:bg-(--control-surface-hover) data-pressed:bg-(--control-surface-active)",
         // Quiet borderless title bar control: muted icon, a rounded wash.
         tab: "border-0 text-(--tab-fg) hover:bg-(--tab-add-hover) hover:text-(--tab-fg-active) focus-visible:ring-1 focus-visible:ring-ring data-pressed:bg-(--tab-add-hover)",
         secondary:

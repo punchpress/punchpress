@@ -81,6 +81,8 @@ test("fill color picker fits a 1280x640 window", async ({ page }) => {
     .first()
     .getByLabel("Hex color")
     .locator("xpath=..");
+  // The inspector scrolls above the docked Layers panel on short windows.
+  await swatch.scrollIntoViewIfNeeded();
   const box = await swatch.boundingBox();
 
   if (!box) {

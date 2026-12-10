@@ -5,6 +5,7 @@ import { ColorPickerField } from "@/components/ui/color-picker/color-picker-fiel
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { FieldLabelsProvider, useFieldLabels } from "./field-layout";
+import { SECTION_ICONS, useSectionLook } from "./section-look";
 
 const LABEL_CLASS =
   "select-none truncate text-(length:--field-label-text) text-sidebar-foreground/72 leading-normal sm:text-(length:--field-label-text) sm:leading-normal";
@@ -12,7 +13,8 @@ const LABELED_GRID =
   "grid grid-cols-[var(--field-label-width)_minmax(0,1fr)] items-center";
 
 // One inspector section: a collapsible header with an optional actions slot
-// (add buttons), then rows. Sections divide themselves from the one above.
+// (add buttons), then rows. The surrounding section look decides whether
+// sections divide with hairlines, sit in their own cards, or nest quietly.
 export const Section = ({
   actions,
   children,
@@ -28,32 +30,40 @@ export const Section = ({
   title?: string;
 } & React.ComponentProps<"section">) => {
   const [isOpen, setOpen] = useState(defaultOpen);
+  const look = useSectionLook();
+  const icon = look === "card" && title ? SECTION_ICONS[title] : null;
 
   return (
     <section
-      className={cn(
-        "border-border border-t py-(--section-py) first:border-t-0 first:pt-0 last:pb-0",
-        className
-      )}
+      className={cn(SECTION_CLASS_BY_LOOK[look], className)}
+      data-look={look}
       {...props}
     >
       {title ? (
-        <div
-          className={cn(
-            "flex min-h-(--section-header-height) items-center justify-between gap-2",
-            isOpen && "mb-(--section-title-gap)"
-          )}
-        >
-          <h3 className="text-(length:--section-title-text) min-w-0 font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
+        <div className="flex min-h-(--section-header-height) items-center justify-between gap-2">
+          <h3 className={cn("min-w-0", SECTION_TITLE_CLASS_BY_LOOK[look])}>
             <button
               aria-expanded={isOpen}
-              className="-ms-1 flex cursor-pointer items-center gap-0.5 rounded-sm ps-1 pe-1.5 outline-none [text-transform:inherit] hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+              className="group/section-title -ms-1 flex cursor-pointer items-center gap-1 rounded-sm ps-1 pe-1.5 outline-none [text-transform:inherit] hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
               onClick={() => setOpen(!isOpen)}
               type="button"
             >
+              {icon ? (
+                <HugeiconsIcon
+                  className="text-muted-foreground"
+                  icon={icon}
+                  size={14}
+                  strokeWidth={1.7}
+                />
+              ) : null}
               {title}
               <HugeiconsIcon
-                className={cn("opacity-60", !isOpen && "-rotate-90")}
+                className={cn(
+                  "opacity-60",
+                  look === "card" &&
+                    "opacity-0 group-hover/section-title:opacity-60",
+                  !isOpen && "-rotate-90 opacity-60"
+                )}
                 icon={ArrowDown01Icon}
                 size={12}
                 strokeWidth={2}
@@ -65,9 +75,31 @@ export const Section = ({
           ) : null}
         </div>
       ) : null}
-      {isOpen ? <div className="grid gap-(--field-gap)">{children}</div> : null}
+      {isOpen || !title ? (
+        // An empty body collapses so a header-only section stays evenly padded.
+        <div
+          className={cn(
+            "grid gap-(--field-gap) empty:hidden",
+            title && "mt-(--section-title-gap)"
+          )}
+        >
+          {children}
+        </div>
+      ) : null}
     </section>
   );
+};
+
+const SECTION_CLASS_BY_LOOK = {
+  card: "rounded-(--section-card-radius) border border-(--pane-border) bg-(--pane-surface) px-(--panel-px) py-2 shadow-(--pane-shadow)",
+  divided:
+    "border-border border-t py-(--section-py) first:border-t-0 first:pt-0 last:pb-0",
+};
+
+const SECTION_TITLE_CLASS_BY_LOOK = {
+  card: "text-(length:--chrome-text) font-medium text-foreground",
+  divided:
+    "text-(length:--section-title-text) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]",
 };
 
 // A labeled control. Left labels sit in a fixed column; inline labels draw
@@ -94,8 +126,6 @@ export const FieldRow = ({
         style={
           {
             "--field-label-inset": `calc(${label.length}ch + 0.375rem)`,
-            "--field-track-start":
-              "calc(var(--field-px) + var(--field-label-inset))",
           } as React.CSSProperties
         }
       >

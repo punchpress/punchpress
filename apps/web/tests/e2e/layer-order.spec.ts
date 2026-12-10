@@ -75,7 +75,7 @@ test("renaming a group keeps the explicit name", async ({ page }) => {
     button: "right",
   });
   await page.getByRole("menuitem", { name: "Rename group…" }).click();
-  const renameInput = page.locator("input").first();
+  const renameInput = page.locator("[data-layers-panel] input").first();
   await expect(renameInput).toBeVisible();
   await expect(renameInput).toHaveValue("Basic Group");
   await renameInput.fill("Hero lockup");

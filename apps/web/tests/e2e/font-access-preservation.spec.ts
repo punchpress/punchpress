@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { openLayers } from "./helpers/editor";
 
 const FONT_PATH = [
   "/System/Library/Fonts/Supplemental/Arial.ttf",
@@ -52,6 +53,7 @@ test("preserves saved font through access changes and explicit replacement", asy
   );
 
   await page.goto("/");
+  await openLayers(page);
   await page.getByRole("button", { name: "Open main menu" }).click();
   const chooserPromise = page.waitForEvent("filechooser");
   await page.getByRole("menuitem", { name: "Open Command O" }).click();

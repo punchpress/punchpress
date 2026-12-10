@@ -22,9 +22,21 @@ toolbar, dialogs, and platform shell around one active editor.
 
 ## Layout
 
+The editor has one layout, Studio; there is no layout picker.
+
 - The canvas fills the workspace.
-- Workspace tabs sit in the top titlebar lane.
-- Layers live on the left.
-- Properties live on the right.
-- Tool controls stay close to the canvas.
+- The title bar holds the document menu, workspace tabs, and undo/redo.
+- Tools sit on a rail at the top of the left edge; each family (Pointer and Node, the
+  shapes) shares one button and shows the rest on hover.
+- One column on the right holds the selection's properties as cards, with
+  Layers docked beneath them at a fixed height (the smaller of 320px and 40% of
+  the window). Properties scroll when they run past Layers; Layers stays put
+  either way.
+- With nothing selected, the column shows the document's own cards instead:
+  Artboards (each one's size; a row selects it and brings it into view, plus
+  Add artboard), Canvas (Snap to objects), and Fonts (the fonts the document's
+  text uses, flagging any missing on this machine; hidden when there is no
+  text).
+- Layers collapses to its header, in place, from its title.
+- Zoom controls sit in a dock at the bottom of the canvas.
 - Dialogs block conflicting editor commands while open.

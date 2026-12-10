@@ -5,6 +5,7 @@ import {
   gotoEditor,
   panViewportBy,
   resizeSelectionFromCorner,
+  selectNodeTool,
   waitForSelectionHandles,
   zoomOut,
 } from "./helpers/editor";
@@ -1374,7 +1375,7 @@ test("node tool can direct-edit a child path through a compiled svg group surfac
   expect(targetPath).toBeTruthy();
   expect(targetClientPoint).not.toBeNull();
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await page.mouse.click(targetClientPoint.x, targetClientPoint.y);
 
   await expect

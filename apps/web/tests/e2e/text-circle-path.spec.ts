@@ -7,6 +7,7 @@ import {
   resizeSelectionFromCorner,
   rotateSelectionFromCorner,
   rotateSelectionFromCornerWithoutRelease,
+  selectNodeTool,
   waitForNodeReady,
 } from "./helpers/editor";
 
@@ -257,7 +258,7 @@ test("resizes the circle path and repositions text along it", async ({
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const positionHandle = page.getByTestId("text-path-handle-position");
@@ -317,7 +318,7 @@ test("rotates the circle handle as text moves around the path", async ({
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const positionHandle = page.getByTestId("text-path-handle-position");
@@ -563,7 +564,7 @@ test("keeps the circle path overlay aligned after entering path edit on a rotate
   });
   await pauseForUi(page);
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const expected = await getExpectedTextPathGuideScreenPoint(
@@ -590,7 +591,7 @@ test("keeps the rotated circle guide aligned when entering path edit", async ({
   });
   await pauseForUi(page);
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const expected = await getExpectedTextPathGuideScreenPoint(
@@ -620,7 +621,7 @@ test("centers the rotated path edit selection box on the circle guide", async ({
   });
   await pauseForUi(page);
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const overlayBox = await page
@@ -653,7 +654,7 @@ test("hides selection bounds while repositioning text on the path", async ({
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const positionHandle = page.getByTestId("text-path-handle-position");
@@ -694,7 +695,7 @@ test("keeps the circle guide stable while repositioning text on the path", async
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const positionHandle = page.getByTestId("text-path-handle-position");
@@ -748,7 +749,7 @@ test("keeps the rotated circle guide stable while repositioning text on the path
   });
   await pauseForUi(page);
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const positionHandle = page.getByTestId("text-path-handle-position");
@@ -842,7 +843,7 @@ test("exits path edit mode when circle warp is cleared", async ({ page }) => {
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   await expect(
@@ -945,7 +946,7 @@ test("empty circle path target click exits path edit mode", async ({
   await loadCircleDocument(page);
   await page.locator('.canvas-node[data-node-id="circle-node"]').click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   await expect
@@ -1056,7 +1057,7 @@ test("moves a circle path node by dragging the visible text while path editing",
 
   await node.click();
   await pauseForUi(page);
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await pauseForUi(page);
 
   const before = await getStateSnapshot(page);

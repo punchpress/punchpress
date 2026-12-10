@@ -6,7 +6,7 @@ import {
   recordPerfSpan,
   round,
 } from "@punchpress/engine";
-import { Profiler, useCallback, useRef, useState } from "react";
+import { Profiler, type ReactNode, useCallback, useRef, useState } from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
@@ -31,7 +31,6 @@ import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/can
 import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
-import { CanvasToolbar } from "./canvas-toolbar";
 import { useCanvasDrop } from "./use-canvas-drop";
 import {
   syncHostPenCursorMode,
@@ -202,7 +201,9 @@ const commitCropFromOutsidePress = (editor, event) => {
   }
 };
 
-export const Canvas = () => {
+// The canvas fills its frame. The layout docks a toolbar at the bottom;
+// the selection toolbar anchors above it.
+export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
   const editor = useEditor();
   useTheme();
   const activeTool = useEditorValue((_, state) => state.activeTool);
@@ -384,9 +385,9 @@ export const Canvas = () => {
           </div>
         </InfiniteViewer>
 
-        <DesignerFloatingToolbar>
-          <CanvasToolbar />
-        </DesignerFloatingToolbar>
+        {toolbar ? (
+          <DesignerFloatingToolbar>{toolbar}</DesignerFloatingToolbar>
+        ) : null}
 
         <CanvasCursorCompanion hostElement={hostElement} />
         <CanvasBrushCursor hostElement={hostElement} />

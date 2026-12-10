@@ -46,57 +46,74 @@ const loadTallSelection = (page: Page, warp: object = ARCH_WARP) => {
   );
 };
 
-// Right edges of every control in the panel against the content box's right
-// edge (the scroll body minus its padding).
+const getPanel = (page: Page) => page.locator("[data-properties-panel]");
+
+// Right edges of every control in the inspector against its card's content
+// box (the card minus its border and padding).
 const measureControlOverflow = (page: Page) => {
-  return page.getByTestId("properties-panel-body").evaluate((body) => {
-    const style = getComputedStyle(body);
-    const contentRight =
-      body.getBoundingClientRect().right -
-      Number.parseFloat(style.paddingRight) -
-      (body.offsetWidth - body.clientWidth);
-    const controls = body.querySelectorAll(
+  return getPanel(page).evaluate((panel) => {
+    const controls = panel.querySelectorAll(
       "button, input, [role='slider'], [data-slot='select-trigger']"
     );
 
     return [...controls]
-      .map((control) => ({
-        label:
-          control.getAttribute("aria-label") ??
-          control.textContent?.trim() ??
-          control.tagName,
-        overflow: control.getBoundingClientRect().right - contentRight,
-      }))
+      .map((control) => {
+        const card = control.closest("[data-properties-panel] > *");
+        const style = card ? getComputedStyle(card) : null;
+        const contentRight = card
+          ? card.getBoundingClientRect().right -
+            Number.parseFloat(style?.borderRightWidth ?? "0") -
+            Number.parseFloat(style?.paddingRight ?? "0")
+          : panel.getBoundingClientRect().right;
+
+        return {
+          label:
+            control.getAttribute("aria-label") ??
+            control.textContent?.trim() ??
+            control.tagName,
+          overflow: control.getBoundingClientRect().right - contentRight,
+        };
+      })
       .filter((entry) => entry.overflow > 0.5);
   });
 };
 
-// Groups the panel's value controls into visual rows and reports each row's
-// right edge against the content box. Every row of value controls must end
-// exactly at the content edge: nothing short, nothing past it.
+// Groups each card's value controls into visual rows and reports each row's
+// right edge against the card's content box. Every row of value controls
+// must end exactly at the content edge: nothing short, nothing past it.
 const measureRowRightEdges = (page: Page) => {
-  return page.getByTestId("properties-panel-body").evaluate((body) => {
-    const style = getComputedStyle(body);
-    const contentRight =
-      body.getBoundingClientRect().right -
-      Number.parseFloat(style.paddingRight) -
-      (body.offsetWidth - body.clientWidth);
-    const controls = body.querySelectorAll(
+  return getPanel(page).evaluate((panel) => {
+    const controls = panel.querySelectorAll(
       "[data-slot='select-trigger'], [data-slot='scrub-slider'], [data-slot='input-control'], [data-slot='color-picker-trigger'], [data-slot='icon-segmented-control'], button:not(h3 button, [data-slot='icon-segmented-control-item'])"
     );
-    const rows = new Map<number, number>();
+    const rows = new Map<string, { contentRight: number; right: number }>();
 
     for (const control of controls) {
-      const box = control.getBoundingClientRect();
-      const top = Math.round(box.top + box.height / 2);
+      const card = control.closest("[data-properties-panel] > *");
 
-      rows.set(top, Math.max(rows.get(top) ?? 0, box.right));
+      if (!card) {
+        continue;
+      }
+
+      const style = getComputedStyle(card);
+      const contentRight =
+        card.getBoundingClientRect().right -
+        Number.parseFloat(style.borderRightWidth) -
+        Number.parseFloat(style.paddingRight);
+      const box = control.getBoundingClientRect();
+      const key = String(Math.round(box.top + box.height / 2));
+      const row = rows.get(key);
+
+      rows.set(key, {
+        contentRight,
+        right: Math.max(row?.right ?? 0, box.right),
+      });
     }
 
     return [...rows.entries()]
-      .map(([top, right]) => ({
-        offset: Math.round(right - contentRight),
-        top,
+      .map(([top, row]) => ({
+        offset: Math.round(row.right - row.contentRight),
+        top: Number(top),
       }))
       .filter((row) => Math.abs(row.offset) > 0.5);
   });
@@ -145,9 +162,9 @@ test("a tall panel scrolls inside the window", async ({ page }) => {
   await gotoEditor(page);
   await loadTallSelection(page);
 
-  const body = page.getByTestId("properties-panel-body");
-  // Warp is the last section for a warped text node.
-  const lastControl = body.getByRole("slider", { name: "Bend" });
+  const body = getPanel(page);
+  // Whatever control closes the inspector for this selection.
+  const lastControl = body.getByRole("button").last();
 
   await expect(lastControl).toBeAttached();
 
@@ -167,14 +184,14 @@ test("a tall panel scrolls inside the window", async ({ page }) => {
   await expect(lastControl).toBeInViewport();
 });
 
-test("rows share one right edge and the panel fits the window", async ({
+test("rows share one right edge and the panel stays above Layers", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 640, width: 1280 });
   await gotoEditor(page);
   await loadTallSelection(page);
 
-  const body = page.getByTestId("properties-panel-body");
+  const body = getPanel(page);
 
   await expect(body.getByRole("slider", { name: "Bend" })).toBeAttached();
   expect(await measureRowRightEdges(page)).toEqual([]);
@@ -183,22 +200,23 @@ test("rows share one right edge and the panel fits the window", async ({
     return element.getBoundingClientRect().bottom;
   });
 
-  expect(bottom).toBeLessThanOrEqual(640);
+  const layersTop = await page
+    .locator("[data-layers-panel]")
+    .evaluate((element) => element.getBoundingClientRect().top);
 
-  // The last control in the panel is fully reachable.
+  expect(bottom).toBeLessThan(layersTop);
+
+  // The last control in the panel is fully reachable by scrolling.
   await body.hover();
   await page.mouse.wheel(0, 4000);
-  await expect(body.getByRole("button", { name: "Clear warp" })).toBeInViewport(
-    { ratio: 1 }
-  );
+  await expect(body.getByRole("button").last()).toBeInViewport({ ratio: 1 });
 });
 
 test("warp type icons stay legible inside their segments", async ({ page }) => {
   await gotoEditor(page);
   await loadTallSelection(page);
 
-  const sizes = await page
-    .getByTestId("properties-panel-body")
+  const sizes = await getPanel(page)
     .locator("[data-slot='icon-segmented-control-item']")
     .evaluateAll((items) => {
       return items.map((item) => {
@@ -242,9 +260,7 @@ test("stroke settings open beside the panel and edit the stroke", async ({
           .right ?? Number.POSITIVE_INFINITY
       );
     }),
-    page
-      .locator("[data-properties-panel]")
-      .evaluate((element) => element.getBoundingClientRect().left),
+    getPanel(page).evaluate((element) => element.getBoundingClientRect().left),
   ]);
 
   expect(popupRight).toBeLessThanOrEqual(panelLeft);
@@ -299,8 +315,7 @@ test("paired values truncate before their inline labels", async ({ page }) => {
     kind: "wave",
   });
 
-  const overlaps = await page
-    .getByTestId("properties-panel-body")
+  const overlaps = await getPanel(page)
     .locator("[data-slot='field-row']:has(> label)")
     .evaluateAll((rows) => {
       return rows.flatMap((row) => {
@@ -351,9 +366,7 @@ test("numeric fields use tabular figures", async ({ page }) => {
   });
 
   // Frame W/H are field Inputs; scrub sliders cover the other numeric fields.
-  const inputs = page
-    .getByTestId("properties-panel-body")
-    .locator("input[inputmode='decimal']");
+  const inputs = getPanel(page).locator("input[inputmode='decimal']");
 
   await expect(inputs).toHaveCount(2);
   expect(

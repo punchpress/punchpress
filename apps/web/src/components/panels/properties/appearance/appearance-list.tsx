@@ -60,21 +60,23 @@ export const AppearanceListSection = ({
         data-testid={`appearance-${list}`}
         title={title}
       >
-        <SortableList
-          items={displayIds}
-          onMove={({ activeId, overId }) => {
-            // Stored order is bottom-to-top; moving onto a row takes its
-            // slot. Both resolve against the current stack.
-            const slot = editor.getAppearanceLayer(list, activeId)?.slot;
-            const target = editor.getAppearanceLayer(list, overId)?.slot;
+        {displayIds.length > 0 ? (
+          <SortableList
+            items={displayIds}
+            onMove={({ activeId, overId }) => {
+              // Stored order is bottom-to-top; moving onto a row takes its
+              // slot. Both resolve against the current stack.
+              const slot = editor.getAppearanceLayer(list, activeId)?.slot;
+              const target = editor.getAppearanceLayer(list, overId)?.slot;
 
-            if (slot && target) {
-              editor.moveAppearanceLayer(slot, target.index);
-            }
-          }}
-        >
-          {displayIds.map((layerId) => children(layerId))}
-        </SortableList>
+              if (slot && target) {
+                editor.moveAppearanceLayer(slot, target.index);
+              }
+            }}
+          >
+            {displayIds.map((layerId) => children(layerId))}
+          </SortableList>
+        ) : null}
       </Section>
     </AppearanceListContext.Provider>
   );

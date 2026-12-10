@@ -59,7 +59,7 @@ document.
 - Tree queries such as `getSelectionTargetNodeId` use the cached node-tree
   index; selectors must not rebuild node maps.
 - Menu content subscribes inside its popup so closed menus do no work.
-- The properties panel root subscribes to its layout only (inspected node,
+- The inspector root subscribes to its layout only (inspected node,
   section availability, path-editing mode, raster tool). Each section, row,
   and value control subscribes to its own primitives, so a scrub re-renders
   only the scrubbed control. Lists subscribe to ordered id arrays returned

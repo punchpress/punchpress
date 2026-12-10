@@ -7,7 +7,7 @@ export function InputGroup({ className, ...props }) {
   return (
     <div
       className={cn(
-        "text-(length:--chrome-text) relative inline-flex h-(--menu-item-height) w-full min-w-0 items-center rounded-(--chrome-radius) border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground transition-[border-color,background-color] hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] has-focus-visible:border-[var(--control-border-focus)] has-disabled:opacity-64",
+        "text-(length:--chrome-text) relative inline-flex h-(--menu-item-height) w-full min-w-0 items-center rounded-(--chrome-radius) border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] has-focus-visible:border-[var(--control-border-focus)] has-disabled:opacity-64",
         className
       )}
       data-slot="input-group"

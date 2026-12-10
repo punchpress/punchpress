@@ -24,30 +24,7 @@ export const LayersMainMenu = ({
 }) => {
   return (
     <Menu modal={false}>
-      <Button
-        aria-label="Open main menu"
-        className="group h-8 rounded-xl px-0 hover:bg-transparent data-pressed:bg-transparent"
-        render={<MenuTrigger />}
-        style={{
-          marginLeft: "var(--shell-logo-offset-x, 0px)",
-        }}
-        type="button"
-        variant="ghost"
-      >
-        <span className="flex h-10 translate-x-px items-center gap-1.5 rounded-lg px-[9px] group-hover:bg-accent">
-          <span className="flex size-5 items-center justify-center">
-            <img
-              alt=""
-              aria-hidden="true"
-              className="h-4.5 w-4.5"
-              height="18"
-              src="/logo.svg"
-              width="18"
-            />
-          </span>
-          <ChevronDownIcon className="size-4 opacity-80" strokeWidth={2.2} />
-        </span>
-      </Button>
+      <LogoMenuTrigger />
       <MenuPopup align="start" sideOffset={12}>
         <MenuGroup>
           <MenuItem
@@ -111,5 +88,34 @@ export const LayersMainMenu = ({
         </MenuGroup>
       </MenuPopup>
     </Menu>
+  );
+};
+
+const LogoMenuTrigger = () => {
+  return (
+    <Button
+      aria-label="Open main menu"
+      className="gap-1 px-1.5"
+      render={<MenuTrigger />}
+      size="toolbar"
+      type="button"
+      variant="ghost"
+    >
+      <LogoMark />
+      <ChevronDownIcon className="size-3.5 opacity-70" strokeWidth={2.2} />
+    </Button>
+  );
+};
+
+const LogoMark = () => {
+  return (
+    <img
+      alt=""
+      aria-hidden="true"
+      className="size-4"
+      height="16"
+      src="/logo.svg"
+      width="16"
+    />
   );
 };

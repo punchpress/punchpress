@@ -11,9 +11,11 @@ Panels render editor state and dispatch editor commands.
 
 ## Owners
 
-- Layers panel renders tree rows, layer menus, visibility, reorder, and recent
-  document surfaces.
-- Properties panel renders selection-specific fields.
+- `components/layouts/studio/` composes the only editor layout: title bar,
+  tool rail, on-demand Layers card, inspector cards, and zoom dock.
+- The layers list renders tree rows, layer menus, visibility, and reorder; the
+  title bar's document menu holds file commands and recent documents.
+- The Studio inspector renders selection-specific fields as cards.
 - Context menus expose node and selection commands.
 - Document command hooks coordinate New, Open, Save, Save As, Export, Close, and
   modal blocking.

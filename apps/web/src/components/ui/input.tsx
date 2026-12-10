@@ -41,7 +41,7 @@ function Input({
       className={
         cn(
           !unstyled &&
-            "relative inline-flex w-full border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground transition-[border-color,background-color] hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] has-focus-visible:has-aria-invalid:border-destructive has-aria-invalid:border-destructive/36 has-focus-visible:border-[var(--control-border-focus)] has-autofill:bg-foreground/4 has-disabled:opacity-64 has-disabled:hover:border-[var(--control-border)] dark:has-autofill:bg-foreground/8",
+            "relative inline-flex w-full border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] has-focus-visible:has-aria-invalid:border-destructive has-aria-invalid:border-destructive/36 has-focus-visible:border-[var(--control-border-focus)] has-autofill:bg-foreground/4 has-disabled:opacity-64 has-disabled:hover:border-[var(--control-border)] dark:has-autofill:bg-foreground/8",
           !unstyled && INPUT_CONTROL_SIZE_CLASSES[size],
           className
         ) || undefined

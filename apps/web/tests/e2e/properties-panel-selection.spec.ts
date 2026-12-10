@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import {
   getStateSnapshot,
   gotoEditor,
@@ -1049,7 +1049,7 @@ test("applies path stroke cap and join from the properties panel without clearin
   await expect(joinTrigger).toContainText("Bevel");
 });
 
-test("keeps the miter scrub indicator aligned with pointer drag distance", async ({
+test("keeps the miter scrub fill edge aligned with pointer drag distance", async ({
   page,
 }) => {
   await gotoEditor(page);
@@ -1067,18 +1067,18 @@ test("keeps the miter scrub indicator aligned with pointer drag distance", async
   const miterSlider = settings.getByRole("slider", {
     name: "Stroke miter limit",
   });
-  const indicator = miterSlider.locator("[data-slot='scrub-slider-indicator']");
+  const fill = miterSlider.locator("[data-slot='scrub-slider-fill']");
 
   await expect(miterSlider).toBeVisible();
-  await expect(indicator).toBeVisible();
+  await expect(fill).toBeVisible();
 
   const sliderBox = await miterSlider.boundingBox();
-  const indicatorBefore = await indicator.boundingBox();
+  const edgeBefore = await readFillEdge(fill);
 
   expect(sliderBox).not.toBeNull();
-  expect(indicatorBefore).not.toBeNull();
+  expect(edgeBefore).not.toBeNull();
 
-  if (!(sliderBox && indicatorBefore)) {
+  if (!(sliderBox && edgeBefore !== null)) {
     return;
   }
 
@@ -1090,23 +1090,23 @@ test("keeps the miter scrub indicator aligned with pointer drag distance", async
   await page.mouse.down();
   await page.mouse.move(startX + dragDistance, startY, { steps: 6 });
 
-  const indicatorAfter = await indicator.boundingBox();
+  const edgeAfter = await readFillEdge(fill);
 
   await page.mouse.up();
 
-  expect(indicatorAfter).not.toBeNull();
+  expect(edgeAfter).not.toBeNull();
 
-  if (!indicatorAfter) {
+  if (edgeAfter === null) {
     return;
   }
 
-  const indicatorDelta = indicatorAfter.x - indicatorBefore.x;
+  const edgeDelta = edgeAfter - edgeBefore;
 
-  expect(indicatorDelta).toBeGreaterThan(dragDistance - 4);
-  expect(indicatorDelta).toBeLessThan(dragDistance + 4);
+  expect(edgeDelta).toBeGreaterThan(dragDistance - 4);
+  expect(edgeDelta).toBeLessThan(dragDistance + 4);
 });
 
-test("keeps the path corner scrub indicator aligned with pointer drag distance", async ({
+test("keeps the path corner scrub fill edge aligned with pointer drag distance", async ({
   page,
 }) => {
   await gotoEditor(page);
@@ -1121,44 +1121,50 @@ test("keeps the path corner scrub indicator aligned with pointer drag distance",
   });
 
   const cornerSlider = page.getByRole("slider", { name: "Path corner radius" });
-  const indicator = cornerSlider.locator(
-    "[data-slot='scrub-slider-indicator']"
-  );
+  const fill = cornerSlider.locator("[data-slot='scrub-slider-fill']");
 
   await expect(cornerSlider).toBeVisible();
-  await expect(indicator).toBeVisible();
+  await expect(fill).toBeVisible();
   await expect(cornerSlider).toHaveAttribute("aria-valuetext", "12");
 
-  const indicatorBefore = await indicator.boundingBox();
+  const edgeBefore = await readFillEdge(fill);
 
-  expect(indicatorBefore).not.toBeNull();
+  expect(edgeBefore).not.toBeNull();
 
-  if (!indicatorBefore) {
+  if (edgeBefore === null) {
     return;
   }
 
   const dragDistance = 28;
-  const startX = indicatorBefore.x + indicatorBefore.width / 2;
-  const startY = indicatorBefore.y + indicatorBefore.height / 2;
+  const sliderBox = await cornerSlider.boundingBox();
+
+  expect(sliderBox).not.toBeNull();
+
+  if (!sliderBox) {
+    return;
+  }
+
+  const startX = edgeBefore;
+  const startY = sliderBox.y + sliderBox.height / 2;
 
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(startX + dragDistance, startY, { steps: 6 });
 
-  const indicatorAfter = await indicator.boundingBox();
+  const edgeAfter = await readFillEdge(fill);
 
   await page.mouse.up();
 
-  expect(indicatorAfter).not.toBeNull();
+  expect(edgeAfter).not.toBeNull();
 
-  if (!indicatorAfter) {
+  if (edgeAfter === null) {
     return;
   }
 
-  const indicatorDelta = indicatorAfter.x - indicatorBefore.x;
+  const edgeDelta = edgeAfter - edgeBefore;
 
-  expect(indicatorDelta).toBeGreaterThan(dragDistance - 4);
-  expect(indicatorDelta).toBeLessThan(dragDistance + 4);
+  expect(edgeDelta).toBeGreaterThan(dragDistance - 4);
+  expect(edgeDelta).toBeLessThan(dragDistance + 4);
 });
 
 test("shows capped path corner sliders as maxed", async ({ page }) => {
@@ -1188,11 +1194,9 @@ test("shows capped path corner sliders as maxed", async ({ page }) => {
   }
 
   const cornerSlider = page.getByRole("slider", { name: "Path corner radius" });
-  const indicator = cornerSlider.locator(
-    "[data-slot='scrub-slider-indicator']"
-  );
+  const fill = cornerSlider.locator("[data-slot='scrub-slider-fill']");
   const sliderBox = await cornerSlider.boundingBox();
-  const indicatorBox = await indicator.boundingBox();
+  const edgeX = await readFillEdge(fill);
   const sliderVisualMax = Number(
     (await cornerSlider.getAttribute("aria-valuemax")) || "0"
   );
@@ -1205,17 +1209,16 @@ test("shows capped path corner sliders as maxed", async ({ page }) => {
   await expect(cornerSlider).toContainText(MAX_TEXT_PREFIX_REGEX);
 
   expect(sliderBox).not.toBeNull();
-  expect(indicatorBox).not.toBeNull();
+  expect(edgeX).not.toBeNull();
   expect(sliderVisualMax).toBeCloseTo(cappedValue.value, 2);
 
-  if (!(sliderBox && indicatorBox)) {
+  if (!(sliderBox && edgeX !== null)) {
     return;
   }
 
-  const indicatorCenterX = indicatorBox.x + indicatorBox.width / 2;
   const sliderMaxX = sliderBox.x + sliderBox.width * 0.96;
 
-  expect(indicatorCenterX).toBeGreaterThan(sliderMaxX - 6);
+  expect(edgeX).toBeGreaterThan(sliderMaxX - 6);
 });
 
 test("dragging the path corner slider to the edge uses a stable source shape", async ({
@@ -1266,3 +1269,10 @@ test("dragging the path corner slider to the edge uses a stable source shape", a
 
   expect(new Set(observedValueTexts).size).toBe(1);
 });
+
+// The scrub fill's right edge marks the slider's value.
+const readFillEdge = async (fill: Locator) => {
+  const box = await fill.boundingBox();
+
+  return box ? box.x + box.width : null;
+};

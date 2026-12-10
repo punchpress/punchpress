@@ -11,6 +11,7 @@ import {
   loadDocument,
   loadDocumentFixture,
   pauseForUi,
+  selectNodeTool,
 } from "./helpers/editor";
 
 const createSquareContour = () => ({
@@ -322,7 +323,7 @@ test("node tool selects nested path layers directly", async ({ page }) => {
   await gotoEditor(page);
   await loadDocument(page, createNestedPathDocument());
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await clickNodeCenter(page, "left-path");
   await pauseForUi(page);
 
@@ -351,7 +352,7 @@ test("path editing can switch to an overlapping path in a parallel group", async
   await gotoEditor(page);
   await loadDocument(page, createOverlappingParallelGroupDocument());
 
-  await page.getByRole("button", { name: "Node (A)" }).click();
+  await selectNodeTool(page);
   await clickNodeCenter(page, "black-eye-path");
   await pauseForUi(page);
 

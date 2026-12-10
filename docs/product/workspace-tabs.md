@@ -24,8 +24,8 @@ files.
 
 ## Tab Bar
 
-- Tabs sit in a full-width title bar as flat segments; the active tab shares
-  the canvas background and joins the document below.
+- Tabs sit in a full-width title bar as rounded pills; the active tab lifts
+  onto the card surface.
 - The scratchpad is a compact pinned icon tab, always first.
 - File tabs show their name and a slot on the right: a dot for unsaved
   changes, replaced by the close button on hover or on a clean active tab.

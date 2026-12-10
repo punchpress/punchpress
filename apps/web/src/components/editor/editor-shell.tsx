@@ -1,36 +1,24 @@
 import { useEffect } from "react";
 import { NewFileDialog } from "@/workspace/new-file-dialog";
-import { WorkspaceTabs } from "@/workspace/workspace-tabs";
 import { useEditor } from "../../editor-react/use-editor";
 import { useTheme } from "../../theme/theme-provider";
-import { Canvas } from "../canvas/canvas";
 import { getCanvasCursorStyle } from "../canvas/canvas-cursor-assets";
 import { CommandMenu } from "../command-menu/command-menu";
-import {
-  Designer,
-  DesignerCanvas,
-  DesignerContent,
-  DesignerPanel,
-  DesignerTitleBar,
-} from "../designer/designer";
+import { Designer, DesignerContent } from "../designer/designer";
+import { StudioLayout } from "../layouts/studio/studio-layout";
 import { useDocumentCommands } from "../panels/document-commands/use-document-commands";
-import { LayersPanel } from "../panels/layers-panel/layers-panel";
 import { MissingFontsExportDialog } from "../panels/missing-fonts-export-dialog";
-import { PropertiesPanel } from "../panels/properties/properties-panel";
 import { UnsavedDocumentDialog } from "../panels/unsaved-document-dialog";
 import { PerformanceHud } from "../performance/performance-hud";
-import { DesktopUpdateIndicator } from "./desktop-update-indicator";
 
 const SHELL_CHROME_VARS = {
   desktop: {
     "--desktop-chrome-height": "40px",
     "--desktop-drag-left-inset": "88px",
-    "--shell-logo-offset-x": "-7px",
   },
   web: {
     "--desktop-chrome-height": "40px",
     "--desktop-drag-left-inset": "0px",
-    "--shell-logo-offset-x": "-7px",
   },
 };
 
@@ -105,25 +93,7 @@ export const EditorShell = () => {
       }}
     >
       <DesignerContent>
-        <DesignerTitleBar>
-          <WorkspaceTabs
-            onCloseTab={documentCommands.closeTabSafely}
-            onNewFile={() => documentCommands.runDocumentCommandSafely("new")}
-          />
-          <DesktopUpdateIndicator />
-        </DesignerTitleBar>
-
-        <DesignerCanvas>
-          <Canvas />
-        </DesignerCanvas>
-
-        <DesignerPanel side="left">
-          <LayersPanel documentCommands={documentCommands} />
-        </DesignerPanel>
-
-        <DesignerPanel side="right">
-          <PropertiesPanel />
-        </DesignerPanel>
+        <StudioLayout documentCommands={documentCommands} />
 
         <PerformanceHud />
         <CommandMenu />

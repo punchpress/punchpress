@@ -9,12 +9,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-// Title bar tabs: flat full-height segments with a hairline divider on both
-// sides (neighbors overlap theirs by 1px). The active tab takes the canvas
-// background and covers the bar's bottom hairline, so it reads as part of the
-// document below. Tokens live in the "Title bar" blocks of styles/global.css.
+// Title bar tabs: rounded pills that float in the bar; the active one lifts
+// onto the card surface. Tokens live in the "Title bar" blocks of
+// styles/global.css.
 const tabVariants = cva(
-  "group text-(length:--chrome-text) relative flex h-full border-(--tab-divider) border-x",
+  "group text-(length:--chrome-text) relative my-auto flex h-(--tab-pill-height) rounded-(--tab-pill-radius)",
   {
     defaultVariants: {
       active: false,
@@ -23,13 +22,12 @@ const tabVariants = cva(
     variants: {
       active: {
         false: "text-(--tab-fg) hover:bg-(--tab-bg-hover)",
-        true: "z-[1] bg-(--designer-bg) font-medium text-(--tab-fg-active)",
+        true: "z-[1] bg-(--tab-pill-active-bg) font-medium text-(--tab-fg-active) shadow-(--tab-pill-active-shadow)",
       },
       size: {
         // Content-fit: padding, title, and the reserved status slot,
         // clamped; overflow shrinks tabs toward the min before scrolling.
-        // Text tabs always follow another tab; -ml-px shares the divider.
-        default: "-ml-px min-w-(--tab-min-width) max-w-(--tab-max-width)",
+        default: "min-w-(--tab-min-width) max-w-(--tab-max-width)",
         icon: "aspect-square shrink-0",
       },
     },

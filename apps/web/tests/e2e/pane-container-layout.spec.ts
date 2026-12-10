@@ -4,9 +4,10 @@ import { gotoEditor } from "./helpers/editor";
 const TAB_BAR_HEIGHT = 40;
 const PANE_INSET = 8;
 
-// The Layers and Properties panes float as flat cards over a full-window
-// canvas: 8px from the window edges, below the tab bar, 8px radius.
-test("panes float 8px inside the window over a full-window canvas", async ({
+// Studio floats over a full-window canvas below the title bar: the tool rail
+// 8px from the left edge, and one right column 8px from the right edge with
+// the selection's cards on top and Layers docked at the bottom.
+test("inspector and layers cards float over a full-window canvas", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 720, width: 1280 });
@@ -50,24 +51,51 @@ test("panes float 8px inside the window over a full-window canvas", async ({
           }
         : null;
     };
-    const pane = document.querySelector("[data-properties-panel]");
-    const style = pane ? getComputedStyle(pane) : null;
 
     return {
       canvas: box(".canvas-host"),
-      left: box("[data-layers-panel]"),
-      paneBorder: style?.borderTopWidth,
-      paneRadius: style?.borderTopLeftRadius,
-      right: box("[data-properties-panel]"),
+      layers: box("[data-layers-panel]"),
+      rail: box("[data-slot='rail'][aria-label='Tools']"),
+      inspector: box("[data-properties-panel]"),
     };
   });
 
   expect(layout.canvas).toEqual({ bottom: 720, left: 0, right: 1280, top: 0 });
-  expect(layout.left?.left).toBe(PANE_INSET);
-  expect(layout.right?.right).toBe(1280 - PANE_INSET);
-  expect(layout.left?.top).toBe(TAB_BAR_HEIGHT + PANE_INSET);
-  expect(layout.right?.top).toBe(TAB_BAR_HEIGHT + PANE_INSET);
-  expect(layout.right?.bottom).toBeLessThanOrEqual(720 - PANE_INSET);
-  expect(layout.paneRadius).toBe("8px");
-  expect(layout.paneBorder).toBe("1px");
+  expect(layout.inspector?.right).toBe(1280 - PANE_INSET);
+  expect(layout.inspector?.top).toBe(TAB_BAR_HEIGHT + PANE_INSET);
+  expect(layout.inspector?.bottom).toBeLessThanOrEqual(720 - PANE_INSET);
+  expect(layout.layers?.right).toBe(1280 - PANE_INSET);
+  expect(layout.layers?.bottom).toBe(720 - PANE_INSET);
+  expect(layout.inspector?.bottom).toBeLessThan(layout.layers?.top ?? 0);
+  expect(layout.rail?.left).toBe(PANE_INSET);
+});
+
+// Layers keeps one height as its list changes, and collapses to its header in
+// place, like an inspector section.
+test("Layers holds a fixed height and collapses to its header", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 720, width: 1280 });
+  await gotoEditor(page);
+
+  const panel = page.locator("[data-layers-panel]");
+  const emptyBox = await panel.boundingBox();
+
+  await page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    for (let index = 0; index < 30; index += 1) {
+      editor?.addShapeNode({ x: index * 20, y: 0 }, "polygon");
+    }
+  });
+
+  expect(await panel.boundingBox()).toEqual(emptyBox);
+
+  await panel.getByRole("button", { exact: true, name: "Layers" }).click();
+
+  await expect(page.getByTestId("layers-list")).toHaveCount(0);
+  const collapsedBox = await panel.boundingBox();
+  expect(collapsedBox?.height).toBeLessThan(60);
+  expect((collapsedBox?.y ?? 0) + (collapsedBox?.height ?? 0)).toBe(
+    720 - PANE_INSET
+  );
 });

@@ -41,9 +41,6 @@ const SCRUB_SIZE_CLASSES = {
   field:
     "h-(--field-height) rounded-(--field-scrub-radius) px-(--field-px) text-(length:--field-text)",
 };
-const SCRUB_INDICATOR_INSET_CLASSES = {
-  field: "inset-y-1/4",
-};
 
 const SCRUB_PERCENT_PADDING = 4;
 const SCRUB_PERCENT_SPAN = 100 - SCRUB_PERCENT_PADDING * 2;
@@ -384,7 +381,6 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
     startX: number;
   } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const scrubLineRef = useRef<HTMLDivElement>(null);
   const [draftValue, setDraftValue] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -462,7 +458,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
       aria-valuenow={value}
       aria-valuetext={ariaValueText}
       className={cn(
-        "canvas-cursor-scroll-horizontal group relative flex w-full touch-none select-none items-center overflow-hidden border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground outline-none transition-[border-color,background-color] hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] focus-visible:border-[var(--control-border-focus)]",
+        "canvas-cursor-scroll-horizontal group relative flex w-full touch-none select-none items-center overflow-hidden border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground outline-none hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] focus-visible:border-[var(--control-border-focus)]",
         SCRUB_SIZE_CLASSES[size],
         disabled && "pointer-events-none opacity-64",
         isDragging &&
@@ -526,30 +522,15 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
       tabIndex={disabled ? -1 : 0}
       title="Drag horizontally to scrub. Double-click or press Enter to type a value."
     >
-      {/* The track starts after an inline label when a field row draws one. */}
+      {/* The whole field is the track: the fill runs from the left edge to the
+          value, its edge marks the value, and an inline label draws over it. */}
       {!isEditing && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 start-[var(--field-track-start,0px)] end-0"
-        >
+        <div aria-hidden className="pointer-events-none absolute inset-0">
           <div
-            className="absolute inset-y-0 left-0 bg-muted"
+            className="absolute inset-y-0 left-0 bg-(--scrub-fill)"
+            data-slot="scrub-slider-fill"
             style={{
               width: getScrubPercent(value, dragMin, dragMax, scale),
-            }}
-          />
-          <div
-            className={cn(
-              "absolute w-0.5 -translate-x-1/2 rounded-full",
-              SCRUB_INDICATOR_INSET_CLASSES[size],
-              isDragging
-                ? "bg-foreground/45"
-                : "bg-foreground/24 group-hover:bg-foreground/36"
-            )}
-            data-slot="scrub-slider-indicator"
-            ref={scrubLineRef}
-            style={{
-              left: getScrubPercent(value, dragMin, dragMax, scale),
             }}
           />
         </div>
