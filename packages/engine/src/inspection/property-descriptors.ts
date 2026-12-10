@@ -92,7 +92,12 @@ const opacityDescriptor = createPropertyDescriptor({
 });
 
 const backgroundDescriptor = createPropertyDescriptor({
-  spec: { id: "background", kind: "color", label: "Background" },
+  spec: {
+    allowNone: true,
+    id: "background",
+    kind: "color",
+    label: "Background",
+  },
   getValue: (node) => node.background,
   id: "background",
   scopes: ["single", "multi"],

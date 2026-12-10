@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createDefaultShapeNode, Editor } from "@punchpress/engine";
+import {
+  createDefaultArtboardNode,
+  createDefaultShapeNode,
+  Editor,
+} from "@punchpress/engine";
 
 const shape = (id: string, extra = {}) => ({
   ...createDefaultShapeNode("polygon"),
@@ -91,6 +95,27 @@ describe("option schemas", () => {
       type: "shared",
       value: "chalk",
     });
+  });
+
+  test("a CSS color name sets the brush color as hex", () => {
+    const editor = new Editor();
+
+    editor.setActiveTool("brush");
+    editor.setOption("tool", "color", "red");
+
+    expect(editor.getBrushToolSettings("brush")?.color).toBe("#FF0000");
+  });
+
+  test("an artboard background normalizes colors and accepts none", () => {
+    const editor = editorWithShapes([
+      { ...createDefaultArtboardNode(), id: "board" },
+    ]);
+
+    editor.setOption("selection", "background", "rgb(0, 128, 255)");
+    expect(editor.getNode("board").background).toBe("#0080ff");
+
+    editor.setOption("selection", "background", null);
+    expect(editor.getNode("board").background).toBeNull();
   });
 
   test("differing opacities read mixed until set, then both match", () => {
