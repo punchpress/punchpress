@@ -23,7 +23,8 @@ Every Pixel Selection lives on one plane, measured at 1 pixel per unit:
 
 With no active layer, a gesture uses the topmost visible Frame under the
 pointer. Making a layer on another plane active hides the selection without
-deleting it; a new selection gesture there replaces it. Deleting the plane's
+deleting it, along with its ants, Quick Mask tint, and any open Transform
+Selection; a new selection gesture there replaces it. Deleting the plane's
 Frame or Raster drops its selection. Opening or creating a document clears it.
 
 ## Marquee
@@ -70,15 +71,18 @@ Frame or Raster drops its selection. Opening or creating a document clears it.
 ## Selection Options
 
 While a selection tool is active, the properties panel shows its options:
-New, Add, Subtract, or Intersect as the default mode, Feather (applied when
+New, Add, Subtract, or Intersect as the default mode (Quick Selection offers
+its own New, Add, and Subtract), Feather (applied when
 a selection commits), Anti-alias, and the tool's own variant and settings.
 ## Sampling Pixels
 
 The Magic Wand, Quick Selection, Color Range, and Select Subject read the
 plane's pixels: the active Raster alone, or, with **Sample All Layers** (or
-when the active layer is not a Raster), every visible Raster on the plane in
-layer order with its opacity. Vector and text layers are not sampled. With
-no pixels to read, these tools do nothing.
+when the active layer is not a visible Raster), every visible Raster on the
+plane in layer order with its opacity. Hidden, vector, and text layers are
+not sampled; a layer whose pixels fail to load is skipped. With no pixels to
+read, these tools do nothing. A result that arrives after the plane or the
+selection changed is dropped.
 
 ## Magic Wand
 
@@ -100,11 +104,14 @@ no pixels to read, these tools do nothing.
 - After the first stroke the tool switches to add, so later strokes extend
   the selection. **Option** subtracts.
 - **[** and **]** resize the brush; the canvas shows it as a circle.
+- The Mode field picks New, Add, or Subtract for the next stroke.
 
 ## Color Range
 
 Select > Color Range (or the command palette) opens a dialog beside the
-canvas. Click the canvas to sample a color; **Shift**-click or the Add
+canvas. While it is open every canvas click samples exactly once, whatever
+tool is active or layer is under the pointer. Click the canvas to sample a
+color; **Shift**-click or the Add
 dropper adds colors, **Option**-click or Subtract removes them. **Fuzziness**
 (0 to 200, default 40) keeps colors within half of it fully selected and
 fades to unselected at it, so near colors come out partly selected. The
@@ -128,8 +135,10 @@ arrives, the result is dropped.
 | ⌘⇧D | Reselect the last deselected selection |
 | ⌘⇧I | Inverse |
 
-These keys act only while a selection tool is active or a selection exists,
-so ⌘A elsewhere keeps its default.
+⌘A selects all from any tool whenever the active layer is on a plane, as in
+Photoshop; with no plane it keeps its default, and in a text field it
+selects the field's text. The other keys act while a selection tool is
+active or the command has a selection to act on.
 
 The Select menu (desktop menu bar and command palette) also lists Color
 Range, Select Subject, Modify (Feather ⇧F6, Expand, Contract, Smooth, Border),
@@ -153,6 +162,8 @@ selection's plane. Coverage weights every edit, so soft edges stay soft.
 
 - With a selection showing and a non-Raster active layer, Delete does
   nothing. It never deletes the layer.
+- While a Polygonal or Magnetic Lasso path is open, Backspace and Delete
+  remove its last corner instead.
 - Pasting onto the plane the pixels came from puts them back in place;
   pasting onto another Frame centers them there.
 - Layer via Copy and Cut put the new Raster in place directly above the
