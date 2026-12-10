@@ -1,4 +1,3 @@
-import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   deleteSelectionChannel,
   getNextChannelName,
@@ -7,6 +6,7 @@ import {
   loadSelection,
   saveSelection,
 } from "../pixel-selection/channels";
+import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   canRunPixelSelectionCommand,
   type PixelSelectionCommandId,
@@ -27,17 +27,17 @@ import {
   requestEdit,
 } from "../pixel-selection/generative-edit";
 import {
-  type ContractOptions,
-  type ModifyCommand,
-  modifyMask,
-} from "../pixel-selection/modify";
-import {
   combineMasks,
   createFullMask,
   invertMask,
   type SelectionMask,
   translateMask,
 } from "../pixel-selection/mask";
+import {
+  type ContractOptions,
+  type ModifyCommand,
+  modifyMask,
+} from "../pixel-selection/modify";
 import {
   copyPixels,
   createLayerFromSelection,
@@ -70,10 +70,11 @@ import {
   rasterizePolygon,
   rasterizeRect,
 } from "../pixel-selection/rasterize";
-import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
 import * as sampling from "../pixel-selection/sampling-commands";
 import { selectSubject } from "../pixel-selection/select-subject";
+import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
 import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
 import { PixelSelectionTransform } from "./pixel-selection-transform";
 
@@ -142,6 +143,18 @@ export class PixelSelectionManager {
       : null;
 
     return mask && planeToSurface ? { mask, planeToSurface } : null;
+  }
+
+  /**
+   * True while every canvas press belongs to Pixel Selection, over layers
+   * and handles alike: a selection tool, Color Range, or Transform Selection.
+   */
+  get capturesCanvasPresses() {
+    return Boolean(
+      this.transform.session ||
+        this.colorRange.state ||
+        isPixelSelectionTool(this.editor.activeTool)
+    );
   }
 
   /** True when a selection shows on the active layer's plane. */
