@@ -10,7 +10,8 @@ import type { OptionSpec } from "./option-types";
 const INVALID = Symbol("invalid option value");
 
 // Parses host input against its spec: finite numbers clamp to the range,
-// enums must be listed, colors parse to canonical `#rrggbb`. Invalid input returns `INVALID`.
+// enums must be listed, colors parse to canonical `#rrggbb`. Invalid input
+// returns `INVALID`.
 export const parseOptionValue = (spec: OptionSpec, value: unknown) => {
   switch (spec.kind) {
     case "number":
