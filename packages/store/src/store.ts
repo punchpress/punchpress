@@ -31,6 +31,12 @@ export interface AtomicOptions {
   runCallbacks?: boolean;
 }
 
+export interface ApplyDiffOptions extends AtomicOptions {
+  // False keeps the cheap envelope check inside `mergeRemoteChanges`, for a
+  // sync client re-applying its own local changes.
+  strict?: boolean;
+}
+
 // Narrows serialization and snapshot loads to one record lane (see
 // `RecordType.lane`); omitted means every lane.
 export interface LaneOptions {
@@ -71,6 +77,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   private records: Readonly<Record<string, R>> = {};
   private runCallbacks = true;
   private strictDepth = 0;
+  private looseDepth = 0;
 
   constructor({
     initialData,
@@ -122,7 +129,9 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
         const before = this.get(input.id) ?? null;
         const candidate = this.runBeforeWrite(before, input, source);
         const record = this.schema.validateRecord(candidate, before, {
-          strict: this.strictDepth > 0 || this.isMergingRemoteChanges,
+          strict:
+            this.strictDepth > 0 ||
+            (this.isMergingRemoteChanges && this.looseDepth === 0),
         });
 
         if (record === before) {
@@ -223,6 +232,12 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
   }
 
   mergeRemoteChanges(fn: () => void) {
+    // Sync rebases nest merges (a failed rebase resets presence inside one).
+    if (this.isMergingRemoteChanges) {
+      fn();
+      return;
+    }
+
     if (this.atomicDepth > 0) {
       throw new Error("Cannot merge remote changes inside an atomic block.");
     }
@@ -236,19 +251,33 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     }
   }
 
-  applyDiff(diff: RecordsDiff<R>) {
-    this.atomic(() => {
-      this.put([
-        ...Object.values(diff.added),
-        ...Object.values(diff.updated).map(([, to]) => to),
-      ]);
-      this.remove(Object.keys(diff.removed));
-    });
+  applyDiff(
+    diff: RecordsDiff<R>,
+    { runCallbacks = true, strict = true }: ApplyDiffOptions = {}
+  ) {
+    this.looseDepth += strict ? 0 : 1;
+
+    try {
+      this.atomic(
+        () => {
+          this.put([
+            ...Object.values(diff.added),
+            ...Object.values(diff.updated).map(([, to]) => to),
+          ]);
+          this.remove(Object.keys(diff.removed));
+        },
+        { runCallbacks }
+      );
+    } finally {
+      this.looseDepth -= strict ? 0 : 1;
+    }
   }
 
+  // Captures writes as they happen, so it also works inside an open
+  // transaction (sync rebases run inside `mergeRemoteChanges`).
   extractingChanges(fn: () => void): RecordsDiff<R> {
     const changes = createEmptyRecordsDiff<R>();
-    const dispose = this.listen(({ changes: next }) => {
+    const dispose = this.addHistoryInterceptor(({ changes: next }) => {
       squashRecordDiffsMutable(changes, [next]);
     });
 

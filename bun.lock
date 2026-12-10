@@ -47,6 +47,8 @@
         "@punchpress/agent": "workspace:*",
         "@punchpress/engine": "workspace:*",
         "@punchpress/punch-schema": "workspace:*",
+        "@punchpress/store": "workspace:*",
+        "@punchpress/sync-core": "workspace:*",
         "@use-gesture/react": "10.3.1",
         "browser-fs-access": "0.31.0",
         "class-variance-authority": "0.7.1",
@@ -108,6 +110,13 @@
     "packages/store": {
       "name": "@punchpress/store",
       "version": "0.2.2",
+    },
+    "packages/sync-core": {
+      "name": "@punchpress/sync-core",
+      "version": "0.2.2",
+      "dependencies": {
+        "@punchpress/store": "workspace:*",
+      },
     },
   },
   "overrides": {
@@ -409,6 +418,8 @@
     "@punchpress/punch-schema": ["@punchpress/punch-schema@workspace:packages/punch-schema"],
 
     "@punchpress/store": ["@punchpress/store@workspace:packages/store"],
+
+    "@punchpress/sync-core": ["@punchpress/sync-core@workspace:packages/sync-core"],
 
     "@punchpress/web": ["@punchpress/web@workspace:apps/web"],
 
