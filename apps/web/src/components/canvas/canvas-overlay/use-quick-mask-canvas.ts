@@ -35,7 +35,7 @@ interface Drawn {
 /**
  * Keeps a plane-sized canvas showing the Quick Mask tint (opaque where
  * unselected). Redraws only the stroke's dirty px or the area two masks
- * can differ in, never the whole plane after the first draw.
+ * can differ in; outside the mask's ROI a redraw is a single fill.
  */
 export const useQuickMaskCanvas = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -98,35 +98,71 @@ export const useQuickMaskCanvas = (
   });
 };
 
+// Rows per ImageData band: bounds the CPU copy to one band, not the plane.
+const BAND_ROWS = 256;
+
+// One tint fill for the region, then per-pixel alpha only where the mask's
+// ROI overlaps it.
 const drawRegion = (
   context: CanvasRenderingContext2D,
   mask: CoverageMask | null,
   [red, green, blue]: [number, number, number],
   region: Rect
 ) => {
-  const image = context.createImageData(region.width, region.height);
-  const { data } = image;
+  context.fillStyle = `rgb(${red} ${green} ${blue})`;
+  context.clearRect(region.x, region.y, region.width, region.height);
+  context.fillRect(region.x, region.y, region.width, region.height);
 
-  for (let row = 0; row < region.height; row += 1) {
-    const y = region.y + row - (mask?.rect.y ?? 0);
-    const inRows = mask && y >= 0 && y < mask.rect.height;
+  const covered = mask ? intersect(region, mask.rect) : null;
 
-    for (let column = 0; column < region.width; column += 1) {
-      const x = region.x + column - (mask?.rect.x ?? 0);
-      const offset = (row * region.width + column) * 4;
-      const coverage =
-        inRows && x >= 0 && x < mask.rect.width
-          ? mask.data[y * mask.rect.width + x]
-          : 0;
-
-      data[offset] = red;
-      data[offset + 1] = green;
-      data[offset + 2] = blue;
-      data[offset + 3] = 255 - coverage;
-    }
+  if (!(mask && covered)) {
+    return;
   }
 
-  context.putImageData(image, region.x, region.y);
+  const image = context.createImageData(
+    covered.width,
+    Math.min(BAND_ROWS, covered.height)
+  );
+  // Tint RGBA words (little-endian byte order); alpha is filled per px.
+  const words = new Uint32Array(image.data.buffer);
+  const rgb = red + green * 0x1_00 + blue * 0x1_00_00;
+
+  for (let top = 0; top < covered.height; top += BAND_ROWS) {
+    const rows = Math.min(BAND_ROWS, covered.height - top);
+
+    for (let row = 0; row < rows; row += 1) {
+      const from =
+        (covered.y + top + row - mask.rect.y) * mask.rect.width +
+        covered.x -
+        mask.rect.x;
+
+      for (let column = 0; column < covered.width; column += 1) {
+        words[row * covered.width + column] =
+          (255 - mask.data[from + column]) * 0x1_00_00_00 + rgb;
+      }
+    }
+
+    context.putImageData(
+      image,
+      covered.x,
+      covered.y + top,
+      0,
+      0,
+      covered.width,
+      rows
+    );
+  }
+};
+
+const intersect = (a: Readonly<Rect>, b: Readonly<Rect>): Rect | null => {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const right = Math.min(a.x + a.width, b.x + b.width);
+  const bottom = Math.min(a.y + a.height, b.y + b.height);
+
+  return right > x && bottom > y
+    ? { height: bottom - y, width: right - x, x, y }
+    : null;
 };
 
 // Resolves the tint token to RGB through the canvas's own color parser.
