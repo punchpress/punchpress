@@ -19,6 +19,10 @@ import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
+import {
+  createCanvas2dSelectionClip,
+  intersect,
+} from "./canvas2d-selection-clip";
 
 export interface Canvas2dRasterSurface extends RasterSurface {
   getUncommittedPatches: () => readonly Canvas2dRasterPatch[];
@@ -71,6 +75,11 @@ const createCanvas2dRasterSurfaceSession = (
   const rollbackPatches: Canvas2dRasterPatch[] = [];
   let isFirstDab = true;
   let state: "active" | "cancelled" | "committed" = "active";
+  const selectionClip = createCanvas2dSelectionClip({
+    canvas,
+    capabilities,
+    strokeContext,
+  });
 
   const requireActive = () => {
     if (state !== "active") {
@@ -85,7 +94,11 @@ const createCanvas2dRasterSurfaceSession = (
         return;
       }
 
-      const nextDirtyRegion = getDabsDirtyRegion(dabs, strokeContext.target);
+      const dabsRegion = getDabsDirtyRegion(dabs, strokeContext.target);
+      const nextDirtyRegion =
+        dabsRegion && selectionClip
+          ? selectionClip.region && intersect(dabsRegion, selectionClip.region)
+          : dabsRegion;
 
       if (!nextDirtyRegion) {
         return;
@@ -101,10 +114,18 @@ const createCanvas2dRasterSurfaceSession = (
         }
         setUncommittedPatches(rollbackPatches);
         dirtyRegion = nextUnion;
-        context.save();
-        clipContextToWritablePolygon(context, strokeContext.target);
-        paintDabs(context, dabs, strokeContext, brushTipCache);
-        context.restore();
+        const paint = (target: CanvasRenderingContext2D) => {
+          target.save();
+          clipContextToWritablePolygon(target, strokeContext.target);
+          paintDabs(target, dabs, strokeContext, brushTipCache);
+          target.restore();
+        };
+
+        if (selectionClip) {
+          selectionClip.paint(nextDirtyRegion, paint);
+        } else {
+          paint(context);
+        }
         notifyPresentationChanged();
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDabs, dabs.length);
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDirectPresentation);

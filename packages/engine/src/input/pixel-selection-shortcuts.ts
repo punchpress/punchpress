@@ -55,3 +55,31 @@ export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
   shortcut.run(editor.pixelSelection);
   return true;
 };
+
+/** Enter commits and Esc cancels an open Transform Selection. */
+export const handleSelectionTransformKeyDown = (editor, event, key) => {
+  const { transform } = editor.pixelSelection;
+
+  if (!transform.session || (key !== "enter" && key !== "escape")) {
+    return false;
+  }
+
+  event.preventDefault();
+  if (key === "enter") {
+    transform.commit();
+  } else {
+    transform.cancel();
+  }
+  return true;
+};
+
+/** Q toggles Quick Mask, as in Photoshop, whatever tool is active. */
+export const handleQuickMaskKeyDown = (editor, event, key) => {
+  if (key !== "q" || event.shiftKey) {
+    return false;
+  }
+
+  event.preventDefault();
+  editor.pixelSelection.toggleQuickMask();
+  return true;
+};

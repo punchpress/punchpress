@@ -59,8 +59,19 @@ export type RasterTarget = {
   writablePolygon?: readonly RasterPoint[];
 };
 
+/**
+ * The active Pixel Selection as a stroke sees it: paint lands only where
+ * the mask covers, weighted by coverage. `planeToSurface` maps plane px to
+ * the target's surface units.
+ */
+export type RasterStrokeSelection = {
+  readonly mask: RasterPlaneMask;
+  readonly planeToSurface: Readonly<RasterMatrix>;
+};
+
 export type RasterStrokeContext = {
   readonly operation: RasterOperation;
+  readonly selection?: RasterStrokeSelection;
   readonly settings: Readonly<Omit<RasterStrokeSettings, "tip">> & {
     readonly tip: Readonly<RasterBrushTip>;
   };

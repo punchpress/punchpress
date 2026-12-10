@@ -5,6 +5,7 @@ import {
   ArrowUpIcon,
   CornerDownLeftIcon,
   ImagesIcon,
+  SquareDashedIcon,
 } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { AssetSearchPanel } from "@/components/assets/asset-search-panel";
@@ -31,17 +32,15 @@ import { useEditor } from "@/editor-react/use-editor";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
 import { importSvgToNodes } from "@/platform/svg-import-document";
-import {
-  PIXEL_SELECTION_COMMANDS,
-  runPixelSelectionCommand,
-} from "./pixel-selection-commands";
+import { SELECT_COMMANDS } from "../pixel-selection/select-commands";
 
 interface CommandItemModel {
   icon: typeof ImagesIcon;
   keywords: readonly string[];
   label: string;
-  /** Runs a command; items without it open their view. */
-  run?: boolean;
+  /** Runs instead of opening a view. */
+  run?: (editor: ReturnType<typeof useEditor>) => unknown;
+  shortcut?: string;
   value: string;
 }
 
@@ -71,11 +70,12 @@ const getCommandGroups = (): CommandGroupModel[] => [
     value: "Actions",
   },
   {
-    items: PIXEL_SELECTION_COMMANDS.map((command) => ({
-      icon: command.icon,
+    items: SELECT_COMMANDS.map((command) => ({
+      icon: "icon" in command ? command.icon : SquareDashedIcon,
       keywords: command.keywords,
       label: command.label,
-      run: true,
+      run: command.run,
+      shortcut: command.shortcut,
       value: command.id,
     })),
     value: "Select",
@@ -244,21 +244,20 @@ export const CommandMenu = () => {
                           return (
                             <CommandItem
                               key={item.value}
-                              onClick={() => {
-                                if (!item.run) {
-                                  openAssets();
-                                  return;
-                                }
-
-                                closeMenu();
-                                runPixelSelectionCommand(editor, item.value);
-                              }}
+                              onClick={
+                                item.run
+                                  ? () => {
+                                      closeMenu();
+                                      item.run?.(editor);
+                                    }
+                                  : openAssets
+                              }
                               value={item}
                             >
                               <Icon className="text-muted-foreground" />
                               <span className="flex-1">{item.label}</span>
                               <CommandShortcut>
-                                {item.run ? "Run" : "Open"}
+                                {item.run ? item.shortcut : "Open"}
                               </CommandShortcut>
                             </CommandItem>
                           );
