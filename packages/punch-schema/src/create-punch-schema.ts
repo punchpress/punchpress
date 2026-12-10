@@ -39,6 +39,31 @@ const recordSequence = (recordType: string): MigrationSequence =>
     sequenceId: `com.punchpress.${recordType}`,
   });
 
+// Threads get a stable pin number in creation order (tombstones included, so
+// numbers never repeat) and no agent work. Store scope: numbering needs every
+// thread at once.
+const commentThreadMigrations = createMigrationSequence({
+  sequence: [
+    {
+      id: "com.punchpress.comment-thread/1",
+      scope: "store",
+      up: (store) => {
+        const threads = Object.values(store)
+          .filter((record) => record.typeName === "comment-thread")
+          .sort(
+            (a: any, b: any) =>
+              a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1)
+          );
+
+        threads.forEach((thread: any, index) => {
+          store[thread.id] = { ...thread, number: index + 1, work: null };
+        });
+      },
+    },
+  ],
+  sequenceId: "com.punchpress.comment-thread",
+});
+
 // Add a migration by appending to the matching sequence; never edit a
 // shipped one. Store-scope migrations go in `com.punchpress.store`.
 const migrations = [
@@ -47,7 +72,7 @@ const migrations = [
   recordSequence("page"),
   recordSequence("node"),
   recordSequence("asset"),
-  recordSequence("comment-thread"),
+  commentThreadMigrations,
   recordSequence("comment"),
 ];
 

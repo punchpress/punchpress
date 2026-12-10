@@ -110,6 +110,7 @@ export type {
   CommentAnchor,
   CommentRecord,
   CommentThreadRecord,
+  CommentWork,
 } from "./records/comment-records";
 export {
   COMMENTS_LANE,
