@@ -220,7 +220,7 @@ const clipContextToWritablePolygon = (
   context.clip();
 };
 
-const captureRasterPatch = ({
+export const captureRasterPatch = ({
   capabilities,
   region,
   source,
@@ -247,7 +247,7 @@ const captureRasterPatch = ({
   return { canvas, region };
 };
 
-const applyRasterPatches = (
+export const applyRasterPatches = (
   context: CanvasRenderingContext2D,
   patches: readonly {
     canvas: HTMLCanvasElement;
