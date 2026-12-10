@@ -79,4 +79,15 @@ describe("Pixel Selection Modify", () => {
     editor.undo();
     expect(row(editor, 30, [18, 20])).toEqual([0, 255]);
   });
+
+  test("a sub-pixel feather still softens the edge, more as it grows", () => {
+    const editor = createScene();
+
+    editor.pixelSelection.feather(0.5);
+    expect(row(editor, 30, [18, 19, 20, 30])).toEqual([2, 34, 221, 255]);
+
+    editor.undo();
+    editor.pixelSelection.feather(0.9);
+    expect(row(editor, 30, [18, 19, 20, 30])).toEqual([7, 59, 196, 255]);
+  });
 });

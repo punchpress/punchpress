@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   createDefaultArtboardNode,
+  createDefaultShapeNode,
   Editor,
   getMaskCoverage,
 } from "@punchpress/engine";
@@ -81,6 +82,37 @@ describe("Quick Mask", () => {
     expect(editor.pixelSelection.isQuickMask).toBe(true);
     editor.undo();
     expect(coverage(editor, [[50, 50]])).toEqual([255]);
+  });
+
+  test("leaving Quick Mask releases the last stroke's plane buffer", () => {
+    const editor = createScene();
+
+    pressQ(editor);
+    dab(editor, "#000000");
+    expect(editor.pixelSelection.quickMask.getOverlay()?.stroke?.planeId).toBe(
+      "frame"
+    );
+
+    pressQ(editor);
+    pressQ(editor);
+    expect(editor.pixelSelection.quickMask.getOverlay()?.stroke).toBeNull();
+  });
+
+  test("the Brush can paint Quick Mask over a shape layer it cannot rasterize", () => {
+    const editor = createScene();
+
+    editor
+      .getState()
+      .loadNodes([
+        ...editor.nodes,
+        { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
+      ]);
+    editor.select("shape");
+    editor.setActiveTool("brush");
+    expect(editor.canPaintAt({ x: 50, y: 50 })).toBe(false);
+
+    pressQ(editor);
+    expect(editor.canPaintAt({ x: 50, y: 50 })).toBe(true);
   });
 
   test("white paint selects from an empty selection", () => {

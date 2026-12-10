@@ -42,10 +42,12 @@ export const getPixelSelectionCommandState = (editor: Editor) =>
     SELECT_COMMAND_IDS.map((id) => [id, canRunSelectCommand(editor, id)])
   ) as Record<DesktopPixelSelectionCommand, boolean>;
 
+// Everything but `pixelSelectionCommands`, which also change on the
+// interaction preview channel and are read separately.
 export const getDesktopAppMenuState = (
   editor: Editor,
   selectedNodeIds: string[]
-): DesktopAppMenuState => {
+): Omit<DesktopAppMenuState, "pixelSelectionCommands"> => {
   const selectionProperties =
     editor.getSelectionPropertiesSnapshot(selectedNodeIds).selectionProperties;
   const selectedNode = selectionProperties.selectedNode;
@@ -80,7 +82,6 @@ export const getDesktopAppMenuState = (
     canMergeCurves: editor.canMergeCurves(selectedNodeIds),
     canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
-    pixelSelectionCommands: getPixelSelectionCommandState(editor),
     selectedNodeType: selectedNode?.type || null,
     selectionKind: selectionProperties.selectionKind,
     snappingEnabled: editor.snappingEnabled,

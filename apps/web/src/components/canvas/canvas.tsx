@@ -1,5 +1,4 @@
 import {
-  isPixelSelectionTool,
   MAX_ZOOM,
   MIN_ZOOM,
   measurePerf,
@@ -174,12 +173,6 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
     return true;
   }
 
-  // Selection tools select pixels wherever the press lands, over layers,
-  // Frames, and transform handles alike.
-  if (isPixelSelectionTool(activeTool)) {
-    return false;
-  }
-
   if (
     event.target.closest("[data-node-id], [data-testid='canvas-text-input']")
   ) {
@@ -203,20 +196,27 @@ const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
   return Boolean(!isRasterTool && event.target.closest(".canvas-moveable"));
 };
 
-// While Transform Selection is open, every canvas press drives its box.
-const isSelectionTransformPress = (editor, event) =>
-  Boolean(editor.pixelSelection.transform.session) &&
+// Selection tools, Color Range, and Transform Selection take every press on
+// the surface, over layers, Frames, and the layer transform box alike.
+const isPixelSelectionPress = (editor, event) =>
+  editor.pixelSelection.capturesCanvasPresses &&
   event.target instanceof Element &&
-  Boolean(event.target.closest(".canvas-surface")) &&
-  !event.target.closest("[data-pixel-selection-transform-controls]");
+  Boolean(event.target.closest(".canvas-surface, .canvas-moveable")) &&
+  !event.target.closest(
+    "[data-pixel-selection-transform-controls], [data-raster-crop-overlay]"
+  );
 
-const startSelectionTransformPress = (editor, event) => {
+// Dispatched once: layers under the press must not dispatch it again when
+// the tool returns no session (a click that closes a lasso path or samples
+// Color Range).
+const startPixelSelectionPress = (editor, event) => {
   const getCanvasPoint = (clientX, clientY) => {
     const point = getCanvasClientPoint(editor, clientX, clientY);
 
     return { x: round(point.x, 2), y: round(point.y, 2) };
   };
 
+  event.stopPropagation();
   startCanvasToolPlacementSession({
     editor,
     event,
@@ -288,7 +288,8 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
     (event) => {
       const timingStartedAt = getInteractionTimingStart();
 
-      if (spacePressed || activeTool === "hand") {
+      // Secondary buttons open the context menu, never a gesture.
+      if (event.button !== 0 || spacePressed || activeTool === "hand") {
         return;
       }
 
@@ -302,8 +303,8 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
         return;
       }
 
-      if (isSelectionTransformPress(editor, event)) {
-        startSelectionTransformPress(editor, event);
+      if (isPixelSelectionPress(editor, event)) {
+        startPixelSelectionPress(editor, event);
         return;
       }
 
@@ -387,6 +388,12 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
           spacePressed || activeTool === "hand" ? "true" : undefined
         }
         data-tool={activeTool}
+        onDoubleClickCapture={(event) => {
+          // A double click with a selection tool never enters layer editing.
+          if (isPixelSelectionPress(editor, event)) {
+            event.stopPropagation();
+          }
+        }}
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}

@@ -2,6 +2,7 @@ import type { SelectionEditResult } from "@punchpress/engine";
 import { useEffect, useRef, useState } from "react";
 import { showToast } from "@/components/ui/toast";
 import { useEditor } from "../../../../editor-react/use-editor";
+import { useEditorPreviewValue } from "../../../../editor-react/use-editor-preview-value";
 
 type GenerativeFillState =
   | { phase: "closed" }
@@ -39,8 +40,19 @@ export const useGenerativeFill = () => {
   const editor = useEditor();
   const [state, setState] = useState<GenerativeFillState>({ phase: "closed" });
   const controllerRef = useRef<AbortController | null>(null);
+  const hasSelection = useEditorPreviewValue((activeEditor) =>
+    Boolean(activeEditor.pixelSelection.current)
+  );
 
-  useEffect(() => () => controllerRef.current?.abort(), []);
+  // Unmounting or deselecting cancels the request and clears the prompt.
+  useEffect(() => () => abortRequest(controllerRef), []);
+
+  useEffect(() => {
+    if (!hasSelection) {
+      abortRequest(controllerRef);
+      setState({ phase: "closed" });
+    }
+  }, [hasSelection]);
 
   const generate = async () => {
     if (state.phase !== "prompting") {
@@ -100,4 +112,10 @@ export const useGenerativeFill = () => {
     setPrompt: (prompt: string) => setState({ phase: "prompting", prompt }),
     state,
   };
+};
+
+// Clearing the ref keeps a settled request from toasting or setting state.
+const abortRequest = (controllerRef: { current: AbortController | null }) => {
+  controllerRef.current?.abort();
+  controllerRef.current = null;
 };

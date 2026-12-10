@@ -74,6 +74,7 @@ import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect
 import * as sampling from "../pixel-selection/sampling-commands";
 import { selectSubject } from "../pixel-selection/select-subject";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
+import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
 import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
 import { PixelSelectionTransform } from "./pixel-selection-transform";
 
@@ -142,6 +143,18 @@ export class PixelSelectionManager {
       : null;
 
     return mask && planeToSurface ? { mask, planeToSurface } : null;
+  }
+
+  /**
+   * True while every canvas press belongs to Pixel Selection, over layers
+   * and handles alike: a selection tool, Color Range, or Transform Selection.
+   */
+  get capturesCanvasPresses() {
+    return Boolean(
+      this.transform.session ||
+        this.colorRange.state ||
+        isPixelSelectionTool(this.editor.activeTool)
+    );
   }
 
   /** True when a selection shows on the active layer's plane. */
@@ -557,6 +570,10 @@ export class PixelSelectionManager {
   private apply(state: PixelSelectionState) {
     this.state = state;
     this.transform.sync();
+
+    if (!state.quickMask) {
+      this.quickMask.reset();
+    }
     this.editor.notifyInteractionPreviewChanged();
   }
 

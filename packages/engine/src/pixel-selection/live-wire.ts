@@ -35,17 +35,11 @@ export const traceLiveWire = (
 ): RasterPoint[] => {
   const start = toPixel(edges, from);
   const end = toPixel(edges, to);
-  const radius = Math.max(1, options.width);
-  const left = Math.max(0, Math.min(start.x, end.x) - radius);
-  const top = Math.max(0, Math.min(start.y, end.y) - radius);
-  const right = Math.min(edges.width - 1, Math.max(start.x, end.x) + radius);
-  const bottom = Math.min(edges.height - 1, Math.max(start.y, end.y) + radius);
-  const width = right - left + 1;
-  const size = width * (bottom - top + 1);
-  const cost = new Float64Array(size).fill(Number.POSITIVE_INFINITY);
-  const previous = new Int32Array(size).fill(-1);
-  const startIndex = (start.y - top) * width + (start.x - left);
-  const endIndex = (end.y - top) * width + (end.x - left);
+  const band = createCorridor(edges, start, end, Math.max(1, options.width));
+  const cost = new Float64Array(band.size).fill(Number.POSITIVE_INFINITY);
+  const previous = new Int32Array(band.size).fill(-1);
+  const startIndex = band.indexOf(start.x, start.y);
+  const endIndex = band.indexOf(end.x, end.y);
   const heap = new MinHeap();
 
   cost[startIndex] = 0;
@@ -62,24 +56,17 @@ export const traceLiveWire = (
       continue;
     }
 
-    const x = (index % width) + left;
-    const y = Math.floor(index / width) + top;
+    const { x, y } = band.pointOf(index);
 
     for (const [dx, dy] of NEIGHBORS) {
       const nx = x + dx;
       const ny = y + dy;
+      const next = band.indexOf(nx, ny);
 
-      if (
-        nx < left ||
-        ny < top ||
-        nx > right ||
-        ny > bottom ||
-        distanceToSegment(nx, ny, start, end) > radius
-      ) {
+      if (next < 0) {
         continue;
       }
 
-      const next = (ny - top) * width + (nx - left);
       const step =
         (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1) *
         getPixelCost(edges, nx, ny, options.contrast);
@@ -96,10 +83,9 @@ export const traceLiveWire = (
   const path: RasterPoint[] = [];
 
   for (let index = endIndex; index !== startIndex && index >= 0; ) {
-    path.push({
-      x: (index % width) + left + 0.5,
-      y: Math.floor(index / width) + top + 0.5,
-    });
+    const { x, y } = band.pointOf(index);
+
+    path.push({ x: x + 0.5, y: y + 0.5 });
     index = previous[index];
   }
 
@@ -140,6 +126,132 @@ export const snapToEdge = (
   }
 
   return best ?? point;
+};
+
+/**
+ * The pixels within `radius` of the segment, packed row by row so buffers
+ * scale with the corridor's area rather than the segment's bounding box.
+ */
+const createCorridor = (
+  plane: { height: number; width: number },
+  start: RasterPoint,
+  end: RasterPoint,
+  radius: number
+) => {
+  const top = Math.max(0, Math.min(start.y, end.y) - Math.ceil(radius));
+  const bottom = Math.min(
+    plane.height - 1,
+    Math.max(start.y, end.y) + Math.ceil(radius)
+  );
+  const left = Math.max(0, Math.min(start.x, end.x) - Math.ceil(radius));
+  const right = Math.min(
+    plane.width - 1,
+    Math.max(start.x, end.x) + Math.ceil(radius)
+  );
+  const rows = bottom - top + 1;
+  const rowLeft = new Int32Array(rows);
+  const rowOffset = new Int32Array(rows + 1);
+  const inside = (x: number, y: number) =>
+    distanceToSegment(x, y, start, end) <= radius;
+
+  for (let row = 0; row < rows; row += 1) {
+    const y = top + row;
+    const nearest = findNearestColumn(left, right, (x) =>
+      distanceToSegment(x, y, start, end)
+    );
+    let width = 0;
+
+    if (inside(nearest, y)) {
+      const first = findBoundary(left, nearest, (x) => inside(x, y));
+      const last = findBoundary(right, nearest, (x) => inside(x, y));
+
+      rowLeft[row] = first;
+      width = last - first + 1;
+    }
+
+    rowOffset[row + 1] = rowOffset[row] + width;
+  }
+
+  return {
+    indexOf: (x: number, y: number) => {
+      const row = y - top;
+
+      if (row < 0 || row >= rows) {
+        return -1;
+      }
+
+      const column = x - rowLeft[row];
+
+      return column >= 0 && column < rowOffset[row + 1] - rowOffset[row]
+        ? rowOffset[row] + column
+        : -1;
+    },
+    pointOf: (index: number) => {
+      let low = 0;
+      let high = rows - 1;
+
+      while (low < high) {
+        const middle = (low + high + 1) >> 1;
+
+        if (rowOffset[middle] <= index) {
+          low = middle;
+        } else {
+          high = middle - 1;
+        }
+      }
+
+      return { x: rowLeft[low] + index - rowOffset[low], y: top + low };
+    },
+    size: rowOffset[rows],
+  };
+};
+
+/** The integer column in [left, right] that minimizes a convex function. */
+const findNearestColumn = (
+  left: number,
+  right: number,
+  distance: (x: number) => number
+) => {
+  let low = left;
+  let high = right;
+
+  while (low < high) {
+    const middle = (low + high) >> 1;
+
+    if (distance(middle) <= distance(middle + 1)) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
+
+  return low;
+};
+
+/** The farthest column from `inner` toward `outer` still inside the band. */
+const findBoundary = (
+  outer: number,
+  inner: number,
+  inside: (x: number) => boolean
+) => {
+  let low = inner;
+  let high = outer;
+  const direction = Math.sign(outer - inner);
+
+  while (low !== high) {
+    const middle =
+      direction > 0
+        ? Math.ceil((low + high) / 2)
+        : Math.floor((low + high) / 2);
+
+    if (inside(middle)) {
+      low = middle;
+    } else {
+      high = middle - direction;
+    }
+  }
+
+  return low;
 };
 
 const getPixelCost = (

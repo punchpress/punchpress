@@ -46,12 +46,17 @@ export const useCanvasLassoTracking = () => {
 
   return useCallback(
     (event: ReactPointerEvent) => {
-      if (activeTool !== "lasso" || event.buttons !== 0) {
+      if (activeTool !== "lasso") {
         return;
       }
 
+      // Recorded during drags too, so an Alt release right after a drag
+      // closes at the pointer, not where it was before the drag.
       lastClientPointRef.current = { x: event.clientX, y: event.clientY };
-      dispatchLassoTracking(editor, lastClientPointRef.current, event);
+
+      if (event.buttons === 0) {
+        dispatchLassoTracking(editor, lastClientPointRef.current, event);
+      }
     },
     [activeTool, editor]
   );

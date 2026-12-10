@@ -1,7 +1,7 @@
 import { CheckIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../editor-react/use-editor";
-import { useEditorPreviewValue } from "../../../editor-react/use-editor-preview-value";
+import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
 
 const HANDLE_PX = 8;
@@ -11,7 +11,7 @@ const OUTLINE_HANDLES = ["nw", "ne", "se", "sw"];
 // canvas reach `editor.pixelSelection.transform` through the canvas host.
 export const CanvasPixelSelectionTransformOverlay = () => {
   const editor = useEditor();
-  const overlay = useEditorPreviewValue((activeEditor) =>
+  const overlay = useEditorSurfaceValue((activeEditor) =>
     activeEditor.pixelSelection.transform.getOverlay()
   );
   const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);

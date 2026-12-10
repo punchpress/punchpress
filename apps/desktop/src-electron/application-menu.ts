@@ -169,7 +169,13 @@ export const installApplicationMenu = async ({
         { role: "paste" },
         { role: "pasteAndMatchStyle" },
         { role: "delete" },
-        { role: "selectAll" },
+        // The renderer selects a focused field's text, else Select > All.
+        {
+          accelerator: "CmdOrCtrl+A",
+          click: () =>
+            sendEditorCommand({ action: "select-all", type: "edit" }),
+          label: "Select All",
+        },
         { type: "separator" },
         buildFillMenuItem(appMenuState, sendEditorCommand),
       ],

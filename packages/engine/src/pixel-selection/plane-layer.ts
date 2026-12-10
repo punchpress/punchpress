@@ -4,7 +4,9 @@ import { getPlaneToSurfaceMatrix, type SelectionPlane } from "./plane";
 
 /**
  * Readies one image node for a masked pixel operation on a plane: its
- * Canvas is resident and no resize is pending. Null means "do nothing".
+ * Canvas is resident and no resize is pending. Null means "do nothing",
+ * including when the layer's pixels fail to decode (reported, then
+ * skipped, so one bad layer never sinks a multi-layer read).
  */
 export const preparePlaneLayer = async (
   editor,
@@ -17,11 +19,21 @@ export const preparePlaneLayer = async (
     return null;
   }
 
-  const { surface, target } = await ensureResidentRasterSurface(editor, node);
+  const resident = await ensureResidentRasterSurface(editor, node).catch(
+    (error) => {
+      console.warn(
+        `Skipping layer ${nodeId}: its pixels failed to load.`,
+        error
+      );
+      return null;
+    }
+  );
+  const surface = resident?.surface;
+  const target = resident?.target;
   const planeToSurface = getPlaneToSurfaceMatrix(editor, plane, nodeId);
 
   if (
-    !(surface && planeToSurface) ||
+    !(surface && target && planeToSurface) ||
     editor.rasterResizeOperations.has(nodeId) ||
     editor.getNode(nodeId) !== node
   ) {

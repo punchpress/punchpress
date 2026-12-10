@@ -46,15 +46,20 @@ export const saveSelection = async (editor, name?: string) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
   const png = mask ? await editor.rasterSurface?.encodeMaskPng?.(mask) : null;
+  const src = png ? await blobToDataUrl(png) : null;
 
-  if (!(plane && png && editor.pixelSelection.getMask() === mask)) {
+  // The selection or plane may have changed while the PNG encoded.
+  if (
+    !(plane && src && editor.getNode(plane.id)) ||
+    editor.pixelSelection.getMask() !== mask
+  ) {
     return null;
   }
 
   const channel: SelectionChannel = {
     id: createId(),
     name: name?.trim() || getNextChannelName(getSelectionChannels(editor)),
-    src: await blobToDataUrl(png),
+    src,
   };
 
   editor.run(() => {

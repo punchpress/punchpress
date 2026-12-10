@@ -328,7 +328,11 @@ import { LassoTool } from "./tools/selection/lasso-tool";
 import { MagicWandTool } from "./tools/selection/magic-wand-tool";
 import { MarqueeTool } from "./tools/selection/marquee-tool";
 import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
-import type { SelectionToolSettings } from "./tools/selection/selection-tool-settings";
+import type { SelectionMode } from "./pixel-selection/mask";
+import {
+  getSelectionModeSetting,
+  type SelectionToolSettings,
+} from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
@@ -1544,6 +1548,13 @@ export class Editor {
     return getEditorRasterTargetState(this, input);
   }
 
+  /** True when a Brush or Eraser press at `point` would paint something. */
+  canPaintAt(point, tool = this.activeTool) {
+    return this.pixelSelection.isQuickMask
+      ? Boolean(this.pixelSelection.getGesturePlane(point))
+      : this.getRasterTargetState({ point, tool }).enabled;
+  }
+
   getRasterWritableBounds(nodeId) {
     return getEditorRasterWritableBounds(this, this.getNode(nodeId));
   }
@@ -1562,6 +1573,24 @@ export class Editor {
 
   setSelectionToolSettings(patch: Partial<SelectionToolSettings>) {
     this.getState().setSelectionToolSettings(patch);
+  }
+
+  /** The active selection tool's options-bar mode (no modifier held). */
+  get selectionMode() {
+    return this.selectionToolSettings[
+      getSelectionModeSetting(this.activeTool).key
+    ];
+  }
+
+  /** The modes the active selection tool's options bar offers. */
+  get selectionModes() {
+    return getSelectionModeSetting(this.activeTool).modes;
+  }
+
+  setSelectionMode(mode: SelectionMode) {
+    this.setSelectionToolSettings({
+      [getSelectionModeSetting(this.activeTool).key]: mode,
+    });
   }
 
   get rasterCropSession() {

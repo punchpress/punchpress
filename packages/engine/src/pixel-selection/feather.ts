@@ -4,18 +4,23 @@ import { createMask, type SelectionMask, trimMask } from "./mask";
 const BOX_PASSES = 3;
 
 /**
- * Softens a mask edge by `radius` plane px: three box blurs approximate a
- * Gaussian. The mask grows by the blur reach, clipped to the plane.
+ * Softens a mask edge by `radius` plane px: three box blurs of half-width
+ * radius / 2 approximate a Gaussian of variance b(b + 1). Below 2 px no whole
+ * box fits, so each pass mixes a 1 px box with the unblurred mask to keep
+ * that variance, and Photoshop's 0.1 px minimum still softens. The mask
+ * grows by the blur reach, clipped to the plane.
  */
 export const featherMask = (
   mask: SelectionMask | null,
   radius: number
 ): SelectionMask | null => {
-  const box = Math.round(radius / 2);
-
-  if (!mask || box < 1) {
+  if (!(mask && radius > 0)) {
     return mask;
   }
+
+  const half = radius / 2;
+  const box = radius >= 2 ? Math.round(half) : 1;
+  const mix = radius >= 2 ? 1 : (half * (half + 1)) / 2;
 
   const reach = box * BOX_PASSES;
   const x = Math.max(0, mask.rect.x - reach);
@@ -42,10 +47,12 @@ export const featherMask = (
   const size = box * 2 + 1;
 
   for (let pass = 0; pass < BOX_PASSES * 2; pass += 1) {
-    buffer = boxSumAxis(buffer, width, height, box, pass % 2 === 0);
-    for (let index = 0; index < buffer.length; index += 1) {
-      buffer[index] /= size;
+    const sums = boxSumAxis(buffer, width, height, box, pass % 2 === 0);
+
+    for (let index = 0; index < sums.length; index += 1) {
+      sums[index] = (1 - mix) * buffer[index] + (mix * sums[index]) / size;
     }
+    buffer = sums;
   }
 
   const result = createMask(mask.planeWidth, mask.planeHeight, {

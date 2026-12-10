@@ -1,13 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useSyncExternalStore,
-} from "react";
+import { isInputElement } from "@punchpress/engine";
+import { useEffect, useEffectEvent } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
 import { runSelectCommand } from "../../components/pixel-selection/select-commands";
 import { useEditor } from "../../editor-react/use-editor";
+import { useEditorSurfaceValue } from "../../editor-react/use-editor-surface-value";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getDesktopCompoundVectorSelection } from "./desktop-native-menu-compound";
 import {
@@ -27,6 +24,28 @@ const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
   }
 
   editor.redo();
+  return true;
+};
+
+// Edit > Select All: a focused text field selects its own text.
+const handleEditCommand = (editor, command: DesktopEditorCommand) => {
+  if (command.type !== "edit") {
+    return false;
+  }
+
+  const field = document.activeElement;
+
+  if (
+    field instanceof HTMLInputElement ||
+    field instanceof HTMLTextAreaElement
+  ) {
+    field.select();
+  } else if (isInputElement(field)) {
+    window.getSelection()?.selectAllChildren(field as HTMLElement);
+  } else {
+    runSelectCommand(editor, "select.all");
+  }
+
   return true;
 };
 
@@ -131,20 +150,11 @@ export const DesktopNativeMenuBridge = () => {
       : null
   );
 
-  // Pixel Selection state lives outside the store and notifies on the
-  // interaction preview channel.
-  const subscribePreview = useCallback(
-    (listener: () => void) => editor.subscribeInteractionPreview(listener),
-    [editor]
-  );
-  const getPixelCommandsJson = () =>
+  // Pixel Selection state also changes on the interaction preview channel.
+  const pixelCommandsJson = useEditorSurfaceValue((activeEditor) =>
     window.electron?.appMenu
-      ? JSON.stringify(getPixelSelectionCommandState(editor))
-      : null;
-  const pixelCommandsJson = useSyncExternalStore(
-    subscribePreview,
-    getPixelCommandsJson,
-    getPixelCommandsJson
+      ? JSON.stringify(getPixelSelectionCommandState(activeEditor))
+      : null
   );
 
   useEffect(() => {
@@ -160,6 +170,7 @@ export const DesktopNativeMenuBridge = () => {
     (command: DesktopEditorCommand) => {
       if (
         handleHistoryCommand(editor, command) ||
+        handleEditCommand(editor, command) ||
         handleViewCommand(editor, command) ||
         handlePixelSelectionCommand(editor, command) ||
         handleCompoundOperationCommand(editor, command) ||

@@ -182,6 +182,15 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
     return true;
   }
 
+  // A tool mid-gesture (an open lasso path) owns its keys over Delete/Fill.
+  if (
+    currentTool?.hasActiveSession?.() &&
+    !(event.metaKey || event.ctrlKey || event.altKey) &&
+    handleToolShortcutKeyDown(editor, event)
+  ) {
+    return true;
+  }
+
   if (handlePixelOperationShortcutKeyDown(editor, event, key)) {
     return true;
   }

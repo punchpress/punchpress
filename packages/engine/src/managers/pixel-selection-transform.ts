@@ -40,8 +40,11 @@ export class PixelSelectionTransform {
     this.editor = editor;
   }
 
+  /** The open session; hidden with the selection when another plane is active. */
   get session() {
-    return this.current;
+    return this.current && this.editor.pixelSelection.getMask()
+      ? this.current
+      : null;
   }
 
   begin() {
@@ -100,17 +103,18 @@ export class PixelSelectionTransform {
 
   /** The box outline and scale handles in world units. */
   getOverlay() {
+    const session = this.session;
     const plane = this.getPlane();
     const planeToWorld = plane
       ? getPlaneToWorldMatrix(this.editor, plane)
       : null;
 
-    if (!(this.current && planeToWorld)) {
+    if (!(session && planeToWorld)) {
       return null;
     }
 
     return {
-      handles: getTransformHandles(this.current.box).map(
+      handles: getTransformHandles(session.box).map(
         ({ handle, point }) => ({
           handle,
           point: applyMatrixToPoint(planeToWorld, point),
@@ -121,7 +125,7 @@ export class PixelSelectionTransform {
 
   /** A pointer session for any canvas press while transforming. */
   onPointerDown({ point }: { point: RasterPoint }) {
-    const session = this.current;
+    const session = this.session;
     const plane = this.getPlane();
     const start = plane ? worldToPlanePoint(this.editor, plane, point) : null;
 
@@ -158,8 +162,8 @@ export class PixelSelectionTransform {
   }
 
   private getPlane() {
-    return this.current
-      ? resolveSelectionPlane(this.editor, this.current.planeId)
+    return this.session
+      ? resolveSelectionPlane(this.editor, this.session.planeId)
       : null;
   }
 

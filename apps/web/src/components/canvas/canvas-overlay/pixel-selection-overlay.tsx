@@ -1,9 +1,9 @@
-import { useEditorPreviewValue } from "../../../editor-react/use-editor-preview-value";
+import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 
 // Stage-local marching ants: the engine traces the outline in plane px and
 // supplies the plane-to-world matrix, so strokes stay 1px on screen.
 export const CanvasPixelSelectionOverlay = () => {
-  const overlay = useEditorPreviewValue((editor) =>
+  const overlay = useEditorSurfaceValue((editor) =>
     editor.pixelSelection.getOverlay()
   );
 

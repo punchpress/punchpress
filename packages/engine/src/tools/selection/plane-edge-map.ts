@@ -15,7 +15,7 @@ export const createPlaneEdgeMap = (editor, plane: SelectionPlane): EdgeMap => {
   if (runtime?.readPlanePixels) {
     Promise.all(
       getPlaneRasterIds(editor, plane).map((nodeId) =>
-        preparePlaneLayer(editor, plane, nodeId).catch(() => null)
+        preparePlaneLayer(editor, plane, nodeId)
       )
     ).then((prepared) => {
       layers = prepared.filter((layer) => layer !== null);

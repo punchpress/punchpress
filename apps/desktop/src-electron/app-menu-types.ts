@@ -63,6 +63,7 @@ export interface DesktopAppMenuState {
 
 export type DesktopEditorCommand =
   | { action: "redo" | "undo"; type: "history" }
+  | { action: "select-all"; type: "edit" }
   | { action: "toggle-snapping"; type: "view" }
   | { command: DesktopPixelSelectionCommand; type: "pixel-selection" }
   | {
