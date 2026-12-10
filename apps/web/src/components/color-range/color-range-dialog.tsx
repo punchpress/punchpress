@@ -124,10 +124,7 @@ export const ColorRangeDialog = () => {
           <Button onClick={() => colorRange.close()} variant="ghost">
             Cancel
           </Button>
-          <Button
-            disabled={!canCommit}
-            onClick={() => colorRange.commit()}
-          >
+          <Button disabled={!canCommit} onClick={() => colorRange.commit()}>
             OK
           </Button>
         </DialogFooter>

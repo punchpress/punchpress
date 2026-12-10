@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createPixelScene, FRAME_ORIGIN, settle } from "./pixel-selection-scene";
+import {
+  createPixelScene,
+  FRAME_ORIGIN,
+  settle,
+} from "./pixel-selection-scene";
 
 const RECT = { height: 40, width: 30, x: 10, y: 20 };
 

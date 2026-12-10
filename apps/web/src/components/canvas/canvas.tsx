@@ -229,6 +229,16 @@ const startPixelSelectionPress = (editor, event) => {
   });
 };
 
+// Secondary buttons open the context menu, never a gesture. Space and the
+// Hand tool pan, except over Color Range's eyedropper and Transform Selection.
+const isPanOrMenuPress = (
+  event,
+  { activeTool, pixelSelectionPress, spacePressed }
+) =>
+  event.button !== 0 ||
+  spacePressed ||
+  (activeTool === "hand" && !pixelSelectionPress);
+
 const commitCropFromOutsidePress = (editor, event) => {
   if (
     editor.rasterCropSession &&
@@ -291,19 +301,19 @@ export const Canvas = ({ toolbar }: { toolbar?: ReactNode }) => {
 
       const pixelSelectionPress = isPixelSelectionPress(editor, event);
 
-      // Secondary buttons open the context menu, never a gesture. Color
-      // Range's eyedropper and Transform Selection outrank the Hand tool.
       if (
-        event.button !== 0 ||
-        spacePressed ||
-        (activeTool === "hand" && !pixelSelectionPress)
+        isPanOrMenuPress(event, {
+          activeTool,
+          pixelSelectionPress,
+          spacePressed,
+        })
       ) {
         return;
       }
 
       commitCropFromOutsidePress(editor, event);
 
-      // They also outrank vector path editing.
+      // Pixel Selection presses also outrank vector path editing.
       if (pixelSelectionPress) {
         startPixelSelectionPress(editor, event);
         return;
