@@ -35,7 +35,7 @@ fileAssociations:
 
 mac:
   category: public.app-category.graphics-design
-  icon: build_resources/logo.icns
+  icon: build_resources/Icon.icon
   hardenedRuntime: true
   gatekeeperAssess: false
   entitlements: build_resources/entitlements.mac.plist
@@ -47,7 +47,6 @@ mac:
 dmg:
   sign: false
   format: ULFO
-  icon: build_resources/logo.icns
 
 publish:
   - provider: s3
