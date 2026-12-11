@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.11.2 - 2026-12-11
+
+### Fixed
+
+- Drawing on a newly created layer now starts immediately without a lag spike before the stroke appears.
+- Background scratchpad saving no longer interrupts brush strokes or re-saves unchanged painted layers when hovering, selecting, or switching tools.
+- Dragging, panning, and painting stay smoother when masked layers are on the canvas and when comments, collaborators, or pixel selections are not active.
+
 ## v0.11.1 - 2026-12-10
 
 ### Added
