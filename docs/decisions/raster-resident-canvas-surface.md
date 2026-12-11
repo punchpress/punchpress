@@ -33,6 +33,10 @@ One resident Raster owns one stable, full-resolution Canvas2D surface.
   never bridge working pixels to durable pixels.
 - Frame children edit the stable Frame-local writable plane. Content bounds may
   remain tight while the writable plane stays fixed and finite.
+- The saved `src` is never decoded over a resident Canvas. When a move or Frame
+  change leaves writable area outside the Canvas, the next Stroke publishes a
+  larger Canvas holding a whole-pixel copy of the old one, inside that Stroke's
+  history step. Crop changes geometry only and encodes nothing.
 - Raster import allocates the resident Canvas at the browser-decoded natural
   pixel dimensions and gives the node matching geometry. Fitting a first import
   is a camera operation, never a pixel resample.

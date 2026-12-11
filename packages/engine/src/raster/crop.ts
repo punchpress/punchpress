@@ -84,25 +84,6 @@ export const commitRasterCrop = (editor) => {
   }
 
   const rect = normalizeRasterCropRect(session.rect);
-  const residentSnapshot =
-    editor.rasterSurface?.snapshotSurface?.(node.id, {
-      height: node.baseHeight ?? node.height,
-      width: node.baseWidth ?? node.width,
-      x: node.baseX ?? 0,
-      y: node.baseY ?? 0,
-    }) || null;
-
-  if (residentSnapshot) {
-    editor.getState().updateNodeById(node.id, (currentNode) =>
-      currentNode.type === "image"
-        ? {
-            ...currentNode,
-            src: residentSnapshot.src,
-          }
-        : currentNode
-    );
-  }
-
   editor.run(() => {
     editor.getState().updateNodeById(node.id, (currentNode) => {
       if (currentNode.type !== "image") {

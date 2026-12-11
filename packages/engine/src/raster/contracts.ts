@@ -107,15 +107,17 @@ export type RasterSurface = {
 };
 
 export type RasterSurfaceResolver = RasterPlanePixelAccess & {
+  extendSurface?: (request: {
+    bounds: RasterRect;
+    pixelSize: RasterPixelSize;
+    sourceBounds: RasterRect;
+    targetId: string;
+  }) => RasterHistoryPatch | null;
   getSurfaceGeometry?: (
     targetId: string,
     sourceBounds: Readonly<RasterRect>
   ) => { bounds: RasterRect; pixelSize: RasterPixelSize } | null;
   resetSurfaces?: () => void;
-  snapshotSurface?: (
-    targetId: string,
-    sourceBounds?: Readonly<RasterRect>
-  ) => (RasterRect & { src: string }) | null;
   retainTargets?: (targetIds: readonly string[]) => void;
   resampleSurface?: (request: {
     bounds: RasterRect;

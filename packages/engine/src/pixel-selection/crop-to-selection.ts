@@ -20,10 +20,6 @@ export const cropToSelection = (editor) => {
     return false;
   }
 
-  if (plane.kind === "raster") {
-    snapshotResidentPixels(editor, node);
-  }
-
   const cropped =
     plane.kind === "frame"
       ? getCroppedFrame(editor, plane, node, mask.rect)
@@ -69,18 +65,3 @@ const getCroppedFrame = (
 };
 
 // Raster crop re-reads node.src, so it must hold the painted pixels first.
-const snapshotResidentPixels = (editor, node) => {
-  const snapshot = editor.rasterSurface?.snapshotSurface?.(node.id, {
-    height: node.baseHeight ?? node.height,
-    width: node.baseWidth ?? node.width,
-    x: node.baseX ?? 0,
-    y: node.baseY ?? 0,
-  });
-
-  if (snapshot) {
-    editor.getState().updateNodeById(node.id, (current) => ({
-      ...current,
-      src: snapshot.src,
-    }));
-  }
-};

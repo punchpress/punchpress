@@ -155,14 +155,6 @@ describe("Canvas2D Raster surface", () => {
       bounds: { height: 200, width: 240, x: -40, y: -20 },
       pixelSize: { height: 100, width: 120 },
     });
-    expect(
-      runtime.snapshotSurface(target.id, {
-        height: 120,
-        width: 160,
-        x: 0,
-        y: 0,
-      })
-    ).toMatchObject({ height: 200, width: 240, x: -40, y: -20 });
     expect(runtime.getPresentation(target.id)?.canvas).toBe(
       presentation.canvas
     );
