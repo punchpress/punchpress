@@ -1,30 +1,32 @@
 import { MagnetIcon } from "@/components/canvas/tool-glyphs";
-
+import { CheckIcon, SettingsIcon } from "@/components/icons/editing";
 import { Toggle } from "@/components/ui/toggle";
-import { useEditor } from "../../../../../editor-react/use-editor";
-import { useEditorValue } from "../../../../../editor-react/use-editor-value";
-import { StudioCard } from "../studio-card";
+import { useEditor } from "@/editor-react/use-editor";
+import { useEditorValue } from "@/editor-react/use-editor-value";
 
-// Canvas behavior that applies to the whole document.
 export const CanvasCard = () => {
   const editor = useEditor();
-  const snappingEnabled = useEditorValue(selectSnappingEnabled);
-
+  const snappingEnabled = useEditorValue((_, state) => state.snappingEnabled);
   return (
-    <StudioCard icon={MagnetIcon} title="Canvas">
-      <div className="text-(length:--chrome-text) flex items-center justify-between gap-2">
-        <span>Snap to objects</span>
-        <Toggle
-          aria-label="Snap to objects"
-          onPressedChange={(pressed) => editor.setSnapping(pressed)}
-          pressed={snappingEnabled}
-          variant="accent"
-        >
-          {snappingEnabled ? "On" : "Off"}
-        </Toggle>
-      </div>
-    </StudioCard>
+    <div className="text-(length:--chrome-text) px-(--panel-px) pb-1">
+      <h2 className="flex h-(--panel-heading-height) items-center gap-1.5 font-semibold">
+        <SettingsIcon size={14} />
+        Canvas
+      </h2>
+      <Toggle
+        className="w-full justify-start gap-1.5 px-2"
+        onPressedChange={(next) => editor.setSnapping(next)}
+        pressed={snappingEnabled}
+        size="field"
+      >
+        <MagnetIcon />
+        Snap to objects
+        {snappingEnabled ? (
+          <span className="ms-auto">
+            <CheckIcon />
+          </span>
+        ) : null}
+      </Toggle>
+    </div>
   );
 };
-
-const selectSnappingEnabled = (_editor, state) => state.snappingEnabled;

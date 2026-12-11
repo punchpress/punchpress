@@ -11,16 +11,16 @@
   --pane-shadow: 0 1px 3px rgb(0 0 0 / 4%), 0 4px 14px rgb(0 0 0 / 3%);
   --pane-divider: rgb(0 0 0 / 6%);
   --pane-hover: var(--surface-hover);
-  /* Selected layer rows: a quiet accent tint under normal text. The canvas
+  /* Selected layer rows: a neutral tint under normal text. The canvas
      selection itself stays saturated. */
   --pane-selected: color-mix(
     in srgb,
-    var(--canvas-selected) 13%,
+    var(--foreground) 12%,
     var(--pane-surface)
   );
   --pane-selected-hover: color-mix(
     in srgb,
-    var(--canvas-selected) 19%,
+    var(--foreground) 17%,
     var(--pane-surface)
   );
   --pane-selected-foreground: var(--foreground);
@@ -36,12 +36,12 @@
   --pane-divider: rgb(255 255 255 / 6%);
   --pane-selected: color-mix(
     in srgb,
-    var(--canvas-selected) 24%,
+    var(--foreground) 19%,
     var(--pane-surface)
   );
   --pane-selected-hover: color-mix(
     in srgb,
-    var(--canvas-selected) 32%,
+    var(--foreground) 25%,
     var(--pane-surface)
   );
 }
@@ -53,7 +53,10 @@
 }
 
 [data-designer-content] {
-  --pane-top: calc(var(--desktop-chrome-height, 0px) + var(--pane-inset));
+  --pane-top: max(
+    var(--pane-inset),
+    calc(var(--desktop-chrome-height, 0px) + 6px)
+  );
 }
 
 .pp-container {
@@ -70,27 +73,30 @@
   border-radius: var(--pane-radius);
   box-shadow: var(--pane-shadow);
 }
-.studio-zoom[data-slot="rail"] {
-  padding: 0;
-  margin-inline-start: 6px;
-  background: transparent;
-  border: none;
+.studio-dock {
+  grid-template-columns: minmax(90px, 1fr) minmax(0, max-content) minmax(
+      90px,
+      1fr
+    );
+  gap: 8px;
 }
-.canvas-bottom-toolbar[data-slot="rail"] {
+:is(.canvas-bottom-toolbar, .studio-history, .studio-zoom)[data-slot="rail"] {
   --toolbar-button: 36px;
   --toolbar-icon: 19px;
   --toolbar-pad: 6px;
   --toolbar-radius: 28px;
-  --chrome-radius: 50%;
+  --chrome-radius: var(--toolbar-radius);
   gap: 2px;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
   background: var(--pane-surface);
   border-color: var(--pane-border);
   box-shadow:
     0 2px 5px rgb(0 0 0 / 4%),
     0 6px 20px rgb(0 0 0 / 6%);
+}
+.canvas-bottom-toolbar[data-slot="rail"] {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .canvas-bottom-toolbar [data-slot="toggle"][data-pressed] {
   --tool-glyph-wash: color-mix(in srgb, currentColor 14%, transparent);
@@ -120,14 +126,22 @@
     --pane-width: 226px;
     --pane-inset: 7px;
   }
-  .canvas-bottom-toolbar[data-slot="rail"] {
+  :is(.canvas-bottom-toolbar, .studio-history, .studio-zoom)[data-slot="rail"] {
     --toolbar-button: 30px;
     --toolbar-icon: 16px;
   }
 }
-@container pp-studio (width < 690px) {
-  .studio-history,
-  .studio-zoom[data-slot="rail"] {
+@container pp-studio (width < 760px) {
+  .studio-dock {
+    grid-template-columns: minmax(78px, 1fr) minmax(0, max-content) minmax(
+        78px,
+        1fr
+      );
+  }
+  .studio-dock .canvas-bottom-toolbar {
+    grid-column: 2;
+  }
+  .studio-dock .studio-history {
     display: none;
   }
 }

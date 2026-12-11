@@ -28,7 +28,7 @@ export const CardProperties = () => {
       className="studio-inspector flex max-h-full min-h-0 flex-col overflow-y-auto"
       data-properties-panel=""
     >
-      <h2 className="text-(length:--chrome-text) flex h-(--panel-heading-height) shrink-0 items-center gap-1.5 border-(--pane-divider) border-b px-(--panel-px) font-semibold">
+      <h2 className="text-(length:--chrome-text) flex h-(--panel-heading-height) shrink-0 items-center gap-1.5 px-(--panel-px) font-semibold">
         <SettingsIcon size={14} />
         Properties
       </h2>

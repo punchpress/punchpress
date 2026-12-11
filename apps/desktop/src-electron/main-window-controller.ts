@@ -95,11 +95,11 @@ export const createMainWindowController = () => {
         : {}),
       frame: false,
       backgroundColor: "#121212",
-      // Centers the ~13px lights on the 40px title bar (y 13 to 26), with
+      // Centers the ~13px lights on the 48px title bar (y 17 to 30), with
       // the left gap matching the top gap.
       trafficLightPosition: {
-        x: 15,
-        y: 13,
+        x: 17,
+        y: 17,
       },
       webPreferences: {
         preload: path.join(import.meta.dirname, "../preload/preload.cjs"),

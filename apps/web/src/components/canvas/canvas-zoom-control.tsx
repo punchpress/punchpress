@@ -5,6 +5,7 @@ import {
 } from "@punchpress/engine";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PopoverTrigger } from "@/components/ui/popover";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 
@@ -13,6 +14,7 @@ const ZOOM_DOUBLE_DISTANCE = 120;
 export const CanvasZoomControl = () => {
   const editor = useEditor();
   const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
+  const moved = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     session: ContinuousZoomSession;
@@ -81,6 +83,7 @@ export const CanvasZoomControl = () => {
         }
 
         event.preventDefault();
+        moved.current = false;
         event.currentTarget.focus();
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = {
@@ -99,6 +102,10 @@ export const CanvasZoomControl = () => {
           return;
         }
 
+        if (!moved.current && Math.abs(event.clientX - drag.startX) < 3) {
+          return;
+        }
+        moved.current = true;
         editor.zoomTo(
           drag.startZoom *
             2 ** ((event.clientX - drag.startX) / ZOOM_DOUBLE_DISTANCE),
@@ -106,9 +113,18 @@ export const CanvasZoomControl = () => {
         );
       }}
       onPointerUp={stopScrubbing}
+      render={
+        <PopoverTrigger
+          onClick={(event) => {
+            if (moved.current && event.detail) {
+              event.preventBaseUIHandler();
+            }
+          }}
+        />
+      }
       role="slider"
-      size="chrome"
-      title="Drag horizontally to zoom"
+      size="toolbar"
+      title="Click for Navigator or drag horizontally to zoom"
       type="button"
       variant="ghost"
     >

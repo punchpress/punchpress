@@ -1048,7 +1048,7 @@ textarea,
   translate: -50% 0;
 }
 [data-slot="toast-viewport"][data-position*="top"] {
-  top: calc(var(--desktop-chrome-height, 40px) + 12px);
+  top: calc(var(--desktop-chrome-height, 48px) + 12px);
 }
 [data-slot="toast-viewport"][data-position*="bottom"] {
   bottom: 12px;

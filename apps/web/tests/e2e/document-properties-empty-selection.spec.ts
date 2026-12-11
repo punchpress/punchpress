@@ -31,7 +31,8 @@ test("document cards fill the inspector when nothing is selected", async ({
   const documentCards = page.locator("[data-document-properties]");
   await expect(documentCards).toBeVisible();
 
-  await documentCards.getByRole("button", { name: FRONT_PRINT_ROW }).click();
+  await documentCards.getByRole("button", { name: "Artboards" }).click();
+  await page.getByRole("menuitem", { name: FRONT_PRINT_ROW }).click();
   await expect(documentCards).toHaveCount(0);
   await expect(page.locator("[data-properties-panel]")).toBeVisible();
   expect(

@@ -9,7 +9,7 @@ export const Example = () => {
     show({ message: `${name} · Library preview` });
   return (
     <div className="w-full overflow-x-auto">
-      <div className="relative h-10 min-w-[650px] [--desktop-chrome-height:40px] [--desktop-drag-left-inset:0px]">
+      <div className="relative h-12 min-w-[650px] [--desktop-chrome-height:48px] [--desktop-drag-left-inset:0px]">
         <StudioHeader onExport={() => action("Export")}>
           <LayersMainMenu
             onOpenSettings={() => action("Settings")}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
-const TAB_BAR_HEIGHT = 40;
+const TAB_BAR_HEIGHT = 48;
 const PANE_INSET = 12;
 
 test("inspector and layers cards float over a full-window canvas", async ({
@@ -59,7 +59,7 @@ test("inspector and layers cards float over a full-window canvas", async ({
 
   expect(layout.canvas).toEqual({ bottom: 720, left: 0, right: 1280, top: 0 });
   expect(layout.inspector?.right).toBe(1280 - PANE_INSET);
-  expect(layout.inspector?.top).toBe(TAB_BAR_HEIGHT + PANE_INSET);
+  expect(layout.inspector?.top).toBe(TAB_BAR_HEIGHT + 6);
   expect(layout.inspector?.bottom).toBeLessThanOrEqual(720 - PANE_INSET);
   expect(layout.layers?.left).toBe(PANE_INSET);
   expect(layout.layers?.top).toBe(layout.inspector?.top);

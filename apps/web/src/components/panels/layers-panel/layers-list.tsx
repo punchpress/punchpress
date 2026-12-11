@@ -411,7 +411,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
 
   return (
     <>
-      <div className="flex h-(--panel-heading-height) shrink-0 items-center justify-between border-(--pane-divider) border-b ps-2.5 pe-2">
+      <div className="flex h-(--panel-heading-height) shrink-0 items-center justify-between ps-2.5 pe-2">
         <h2>
           <button
             aria-expanded={open}

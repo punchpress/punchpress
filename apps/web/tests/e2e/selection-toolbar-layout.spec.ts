@@ -112,3 +112,35 @@ test("the tool dock uses square toolbar buttons and both toolbars fit a 1024px v
     expect(rect?.right).toBeLessThanOrEqual(layout.viewportWidth);
   }
 });
+
+test("the dock hugs its tools and stays clear of zoom across compact widths", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  for (const width of [540, 690, 739, 740, 759, 760, 960]) {
+    await page.setViewportSize({ width, height: 700 });
+    const layout = await page
+      .locator(".canvas-bottom-toolbar")
+      .evaluate((dock) => {
+        const rect = dock.getBoundingClientRect();
+        const last = dock.lastElementChild.getBoundingClientRect();
+        const zoom = document
+          .querySelector(".studio-zoom")
+          .getBoundingClientRect();
+        return {
+          center: (rect.left + rect.right) / 2,
+          dockHeight: rect.height,
+          zoomHeight: zoom.height,
+          endGap: rect.right - last.right,
+          right: rect.right,
+          zoomLeft: zoom.left,
+          zoomRight: zoom.right,
+        };
+      });
+    expect(layout.center).toBeCloseTo(width / 2, 0);
+    expect(layout.zoomHeight).toBe(layout.dockHeight);
+    expect(layout.endGap).toBeLessThanOrEqual(12);
+    expect(layout.right).toBeLessThan(layout.zoomLeft);
+    expect(layout.zoomRight).toBeLessThanOrEqual(width);
+  }
+});

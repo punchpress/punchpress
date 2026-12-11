@@ -1,35 +1,20 @@
-import { MinusIcon, PlusIcon } from "@/components/icons/editing";
-import { Icon } from "@/components/icons/icon";
-
-import { Button } from "@/components/ui/button";
-import { useEditor } from "../../../editor-react/use-editor";
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { CanvasZoomControl } from "../../canvas/canvas-zoom-control";
+import { NavigatorPanel } from "./navigator";
 import { Rail } from "./rail";
 
-export const ZoomPill = ({ className }: { className?: string }) => {
-  const editor = useEditor();
-
-  return (
-    <Rail className={className} orientation="horizontal">
-      <Button
-        aria-label="Zoom out"
-        onClick={() => editor.zoomOut()}
-        size="icon-toolbar"
-        title="Zoom out"
-        variant="ghost"
-      >
-        <Icon color="currentColor" icon={MinusIcon} strokeWidth={1.8} />
-      </Button>
+export const ZoomPill = () => (
+  <Rail className="studio-zoom justify-self-end" orientation="horizontal">
+    <Popover modal={false}>
       <CanvasZoomControl />
-      <Button
-        aria-label="Zoom in"
-        onClick={() => editor.zoomIn()}
-        size="icon-toolbar"
-        title="Zoom in"
-        variant="ghost"
+      <PopoverContent
+        align="end"
+        className="flex flex-col gap-2"
+        side="top"
+        sideOffset={8}
       >
-        <Icon color="currentColor" icon={PlusIcon} strokeWidth={1.8} />
-      </Button>
-    </Rail>
-  );
-};
+        <NavigatorPanel />
+      </PopoverContent>
+    </Popover>
+  </Rail>
+);

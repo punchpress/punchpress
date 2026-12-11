@@ -13,6 +13,7 @@ test("rapid Zoom In clicks apply every requested zoom step", async ({
   await gotoEditor(page);
   await resetViewport(page);
 
+  await page.getByRole("slider", { name: "Canvas zoom" }).click();
   const zoomIn = page.getByRole("button", { name: "Zoom in" });
   const box = await zoomIn.boundingBox();
 
@@ -69,6 +70,7 @@ test("dragging the zoom percentage horizontally scrubs zoom", async ({
 
   await expect.poll(() => getViewportZoom(page)).toBeCloseTo(2, 2);
   await expect(zoom).toHaveAttribute("aria-valuenow", "200");
+  await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
 });
 
 test("a zoom scrub interrupted by window blur settles the camera", async ({
@@ -111,4 +113,27 @@ test("a zoom scrub interrupted by window blur settles the camera", async ({
   expect(settled.store).toBe(settled.live);
   expect(settled.live).toBeCloseTo(2, 2);
   await page.mouse.up();
+});
+
+test("Navigator pans without changing zoom and can refit the artwork", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await page.evaluate(() => {
+    const e = window.__PUNCHPRESS_EDITOR__;
+    e.addShapeNode({ x: 300, y: 300 }, "rectangle");
+    e.setSelectedNodes([]);
+  });
+  await page.getByRole("slider", { name: "Canvas zoom" }).click();
+  const map = page.getByRole("img", { name: "Canvas overview" });
+  const camera = () =>
+    page.evaluate(() => window.__PUNCHPRESS_EDITOR__.viewport);
+  await page.getByRole("button", { name: "100%", exact: true }).click();
+  const start = await camera();
+  await map.click({ position: { x: 25, y: 55 } });
+  const moved = await camera();
+  expect(moved.zoom).toBe(1);
+  expect(moved.x).not.toBe(start.x);
+  await page.getByRole("button", { name: "Fit all" }).click();
+  await expect.poll(async () => (await camera()).x).not.toBe(moved.x);
 });

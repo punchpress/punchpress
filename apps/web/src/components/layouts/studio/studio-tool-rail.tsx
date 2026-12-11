@@ -5,15 +5,24 @@ import {
   ARTBOARD_ICON,
   addArtboardToCurrentView,
 } from "../../canvas/canvas-tools";
+import { HistoryButtons } from "./history-buttons";
 import { Rail, RailSeparator } from "./rail";
 import { RailToolGroup } from "./rail-tool-group";
 import { ShowResolvedCommentsToggle } from "./show-resolved-comments-toggle";
 import { StudioColorWell } from "./studio-color-well";
 import { useToolItems } from "./use-tool-items";
+import { ZoomPill } from "./zoom-pill";
 
 export const StudioToolRail = () => (
-  <div className="studio-dock pointer-events-none absolute bottom-4 left-1/2 z-30 max-w-[calc(100%-16px)] -translate-x-1/2">
+  <div className="studio-dock pointer-events-none absolute inset-x-(--pane-inset) bottom-4 z-30 grid items-center">
+    <Rail
+      className="studio-history justify-self-start"
+      orientation="horizontal"
+    >
+      <HistoryButtons />
+    </Rail>
     <ToolDock />
+    <ZoomPill />
   </div>
 );
 

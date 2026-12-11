@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
-const BAR_HEIGHT = 40;
+const BAR_HEIGHT = 48;
 const TAB_PILL_HEIGHT = 32;
 const DESKTOP_LEFT_INSET = 88;
 // Content centers on the bar; the desktop traffic lights match it.

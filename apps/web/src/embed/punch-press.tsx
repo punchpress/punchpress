@@ -29,7 +29,7 @@ export const PunchPress = ({
   }, [components]);
   const { CommandMenu, Inspector, ToolRail, TopBar } = chrome;
   const style = {
-    "--desktop-chrome-height": TopBar ? "40px" : "0px",
+    "--desktop-chrome-height": TopBar ? "48px" : "0px",
     "--desktop-drag-left-inset": "0px",
   } as CSSProperties;
 

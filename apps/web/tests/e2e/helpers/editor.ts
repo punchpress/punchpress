@@ -713,6 +713,7 @@ const getViewportZoom = async (page) => {
 };
 
 const clickZoomControl = async (page, name, times) => {
+  await page.getByRole("slider", { name: "Canvas zoom" }).click();
   for (let index = 0; index < times; index += 1) {
     const before = await getViewportZoom(page);
 
@@ -721,6 +722,7 @@ const clickZoomControl = async (page, name, times) => {
       .poll(async () => Math.abs((await getViewportZoom(page)) - before))
       .toBeGreaterThan(0.001);
   }
+  await page.keyboard.press("Escape");
 };
 
 export const zoomIn = async (page, times = 1) => {

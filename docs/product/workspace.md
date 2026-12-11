@@ -25,18 +25,18 @@ toolbar, dialogs, and platform shell around one active editor.
 The editor has one layout, Studio; there is no layout picker.
 
 - The canvas fills the workspace.
-- The title bar holds the document menu, floating workspace tabs, history,
-  zoom, panel visibility controls and Export.
+- The title bar holds the document menu, floating workspace tabs, panel
+  visibility controls and Export. Drag the bottom-right percentage to zoom or click
+  it to open Navigator. Drag in the overview to pan, fit all visible artwork,
+  or return to 100%. Undo and Redo sit at the bottom left when space allows.
 - The bottom dock keeps one button per tool family. Hover or right-click a
   grouped tool to see its variants and shortcuts. Choosing a variant makes it
   the family's current tool.
 - Layers floats on the left and grows with the tree. Properties scrolls
   independently on the right. Both panels start below the title bar and
   leave room for the dock.
-- With nothing selected, Properties shows the document settings:
-  Artboards (each one's size; a row selects it and brings it into view, plus
-  Add artboard), Canvas (Snap to objects), and Fonts (the fonts the document's
-  text uses, flagging any missing on this machine; hidden when there is no
-  text).
+- With nothing selected, Canvas shows snapping and an artboard menu. A menu
+  item selects its artboard and brings it into view. The plus button adds
+  an artboard. Only missing fonts are listed.
 - Layers collapses to its header, in place, from its title.
 - Dialogs block conflicting editor commands while open.

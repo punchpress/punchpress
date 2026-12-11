@@ -331,7 +331,7 @@ export const catalog = [
     slug: "header",
     title: "Workspace header",
     description:
-      "Check the menu, file tabs, history, zoom, panel toggles and Export together. File commands show a local confirmation in this preview.",
+      "Check the menu, file tabs, panel toggles and Export together. File commands show a local confirmation in this preview.",
     group: "Workspace",
     path: "layouts/studio/studio-title-bar",
     fixture: "shape",
@@ -366,7 +366,8 @@ export const catalog = [
   {
     slug: "zoom",
     title: "Zoom",
-    description: "Use the buttons or drag the percentage to scrub zoom.",
+    description:
+      "Drag the percentage to zoom or click it to open the Navigator. Drag on the overview to pan.",
     group: "Workspace",
     path: "layouts/studio/zoom-pill",
     fixture: "shape",
@@ -383,7 +384,7 @@ export const catalog = [
     slug: "document",
     title: "Document properties",
     description:
-      "Inspect artboards, canvas snapping and document fonts when the selection is empty.",
+      "Adjust snapping, jump to an artboard or check missing fonts with nothing selected.",
     group: "Workspace",
     path: "layouts/studio/properties/document/document-properties",
     fixture: "document",

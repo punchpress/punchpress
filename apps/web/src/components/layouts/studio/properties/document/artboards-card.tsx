@@ -1,50 +1,68 @@
+import type { ArtboardNodeDocument } from "@punchpress/punch-schema";
 import { ArtboardIcon } from "@/components/canvas/tool-glyphs";
 import { PlusIcon } from "@/components/icons/editing";
-import { Icon } from "@/components/icons/icon";
-
+import { ChevronDownIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
-import { useEditor } from "../../../../../editor-react/use-editor";
-import { useEditorValue } from "../../../../../editor-react/use-editor-value";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
+import { useEditor } from "@/editor-react/use-editor";
+import { useEditorValue } from "@/editor-react/use-editor-value";
 import { addArtboardToCurrentView } from "../../../../canvas/canvas-tools";
-import { StudioCard } from "../studio-card";
 
-// The document's artboards. A row selects its artboard and brings it into view.
 export const ArtboardsCard = () => {
   const editor = useEditor();
-  const artboards = useEditorValue(selectArtboards);
+  const artboards = useEditorValue((_, state) =>
+    state.nodes.filter((node) => node.type === "artboard")
+  ) as ArtboardNodeDocument[];
+  const add = () => addArtboardToCurrentView(editor);
 
   return (
-    <StudioCard icon={ArtboardIcon} title="Artboards">
-      <div className="flex flex-col gap-0.5">
-        {artboards.map((artboard) => (
-          <button
-            className="text-(length:--chrome-text) -mx-1.5 flex h-(--field-height) items-center justify-between gap-2 rounded-(--field-radius) px-1.5 text-start hover:bg-accent"
-            key={artboard.id}
-            onClick={() => {
-              editor.select(artboard.id);
-              editor.scheduleViewportFocus([artboard.id]);
-            }}
-            type="button"
+    <div className="flex items-center gap-1 px-(--panel-px) pb-2">
+      {artboards.length ? (
+        <Menu modal={false}>
+          <Button
+            className="flex-1"
+            render={<MenuTrigger />}
+            size="toolbar"
+            variant="outline"
           >
-            <span className="truncate">{artboard.name}</span>
-            <span className="shrink-0 text-muted-foreground tabular-nums">
-              {Math.round(artboard.width)} × {Math.round(artboard.height)}
+            <ArtboardIcon />
+            Artboards
+            <span className="ms-auto text-muted-foreground tabular-nums">
+              {artboards.length}
             </span>
-          </button>
-        ))}
-        <Button
-          className="mt-1 justify-start"
-          onClick={() => addArtboardToCurrentView(editor)}
-          size="toolbar"
-          variant="outline"
-        >
-          <Icon icon={PlusIcon} strokeWidth={1.7} />
-          Add artboard
-        </Button>
-      </div>
-    </StudioCard>
+            <ChevronDownIcon />
+          </Button>
+          <MenuPopup align="end" className="w-72 max-w-[90vw]">
+            {artboards.map((artboard) => (
+              <MenuItem
+                key={artboard.id}
+                onClick={() => {
+                  editor.select(artboard.id);
+                  editor.scheduleViewportFocus([artboard.id]);
+                }}
+              >
+                <span className="truncate" title={artboard.name}>
+                  {artboard.name}
+                </span>
+                <span className="ms-auto shrink-0 ps-3 text-muted-foreground tabular-nums">
+                  {Math.round(artboard.width)} × {Math.round(artboard.height)}
+                </span>
+              </MenuItem>
+            ))}
+          </MenuPopup>
+        </Menu>
+      ) : null}
+      <Button
+        aria-label="Add artboard"
+        className={artboards.length ? "" : "flex-1"}
+        onClick={add}
+        size={artboards.length ? "icon-toolbar" : "toolbar"}
+        title="Add artboard"
+        variant="outline"
+      >
+        <PlusIcon />
+        {artboards.length ? null : "Add artboard"}
+      </Button>
+    </div>
   );
 };
-
-const selectArtboards = (_editor, state) =>
-  state.nodes.filter((node) => node.type === "artboard");
