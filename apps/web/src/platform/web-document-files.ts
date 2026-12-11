@@ -1,4 +1,8 @@
-import type { OpenedFolderFontFile } from "@punchpress/engine";
+import type {
+  OpenedFolderFontFile,
+  OpenedMultiFileCanvas,
+  OpenedMultiFileItem,
+} from "@punchpress/engine";
 import {
   DEFAULT_DOCUMENT_BASE_NAME,
   PUNCH_SVG_EXTENSION,
@@ -52,7 +56,73 @@ const toUint8Array = (value: ArrayBuffer | Uint8Array): Uint8Array => {
   return value instanceof Uint8Array ? value : new Uint8Array(value);
 };
 
-const normalizeDesktopDocument = (openedDocument) => {
+export interface PunchOpenedMultiFileCanvas extends OpenedMultiFileCanvas {
+  kind: "multi-file";
+}
+
+const normalizeAssetsMap = (
+  assets?: Record<string, ArrayBuffer | Uint8Array>
+): Record<string, Uint8Array> | undefined => {
+  if (!assets) {
+    return undefined;
+  }
+
+  return Object.fromEntries(
+    Object.entries(assets).map(([key, value]) => [key, toUint8Array(value)])
+  );
+};
+
+const normalizeProjectFonts = (
+  fonts?: Array<{
+    bytes: ArrayBuffer | Uint8Array;
+    fileName: string;
+    relativePath: string;
+  }>
+): OpenedFolderFontFile[] | undefined => {
+  if (!fonts) {
+    return undefined;
+  }
+
+  return fonts.map((entry) => ({
+    bytes: toUint8Array(entry.bytes),
+    fileName: entry.fileName,
+    relativePath: entry.relativePath,
+  }));
+};
+
+export const normalizeOpenedMultiFile = (
+  openedDocument
+): PunchOpenedMultiFileCanvas => {
+  const files: OpenedMultiFileItem[] = (openedDocument.files || []).map(
+    (entry) =>
+      entry.kind === "image"
+        ? {
+            bytes: toUint8Array(entry.bytes),
+            kind: "image" as const,
+            mimeType: entry.mimeType,
+            name: entry.name,
+          }
+        : {
+            ...(entry.assets
+              ? { assets: normalizeAssetsMap(entry.assets) }
+              : {}),
+            ...(entry.fonts
+              ? { fonts: normalizeProjectFonts(entry.fonts) }
+              : {}),
+            kind: "svg" as const,
+            name: entry.name,
+            text: entry.text,
+          }
+  );
+
+  return {
+    files,
+    kind: "multi-file",
+    title: openedDocument.title,
+  };
+};
+
+export const normalizeDesktopDocument = (openedDocument) => {
   if (
     !openedDocument ||
     openedDocument.kind === "image" ||
@@ -61,28 +131,17 @@ const normalizeDesktopDocument = (openedDocument) => {
     return openedDocument;
   }
 
+  if (openedDocument.kind === "multi-file") {
+    return normalizeOpenedMultiFile(openedDocument);
+  }
+
   const contents =
     typeof openedDocument.contents === "string"
       ? openedDocument.contents
       : new TextDecoder().decode(openedDocument.contents);
 
-  const assets: Record<string, Uint8Array> | undefined = openedDocument.assets
-    ? Object.fromEntries(
-        Object.entries(openedDocument.assets).map(([key, value]) => [
-          key,
-          toUint8Array(value as ArrayBuffer | Uint8Array),
-        ])
-      )
-    : undefined;
-
-  const projectFonts: OpenedFolderFontFile[] | undefined =
-    openedDocument.projectFonts
-      ? openedDocument.projectFonts.map((entry) => ({
-          bytes: toUint8Array(entry.bytes),
-          fileName: entry.fileName,
-          relativePath: entry.relativePath,
-        }))
-      : undefined;
+  const assets = normalizeAssetsMap(openedDocument.assets);
+  const projectFonts = normalizeProjectFonts(openedDocument.projectFonts);
 
   return {
     ...openedDocument,
@@ -145,12 +204,53 @@ export const openDocumentFile = async () => {
   }
 
   try {
-    const file = await fileOpen({
+    const selected = await fileOpen({
       description: "SVG documents and images",
       excludeAcceptAllOption: true,
       extensions: [PUNCH_SVG_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
       mimeTypes: [PUNCH_SVG_MIME_TYPE, ...OPENABLE_IMAGE_MIME_TYPES],
+      multiple: true,
     });
+    const fileList = Array.isArray(selected) ? selected : [selected];
+
+    if (fileList.length === 0) {
+      return null;
+    }
+
+    if (fileList.length > 1) {
+      const items: OpenedMultiFileItem[] = [];
+
+      for (const file of fileList) {
+        if (isOpenableImageFile(file)) {
+          const mimeType =
+            file.type === "image/jpeg" ||
+            file.name.toLowerCase().endsWith(".jpg") ||
+            file.name.toLowerCase().endsWith(".jpeg")
+              ? ("image/jpeg" as const)
+              : ("image/png" as const);
+          items.push({
+            bytes: new Uint8Array(await file.arrayBuffer()),
+            kind: "image",
+            mimeType,
+            name: file.name,
+          });
+          continue;
+        }
+
+        items.push({
+          kind: "svg",
+          name: file.name,
+          text: await file.text(),
+        });
+      }
+
+      return {
+        files: items,
+        kind: "multi-file" as const,
+      };
+    }
+
+    const file = fileList[0];
 
     if (isOpenableImageFile(file)) {
       return { contents: file, fileName: file.name, kind: "image" as const };

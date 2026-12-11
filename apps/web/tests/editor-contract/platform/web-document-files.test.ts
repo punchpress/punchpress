@@ -95,6 +95,7 @@ describe("openDocumentFile", () => {
       excludeAcceptAllOption: true,
       extensions: [".svg", ".png", ".jpg", ".jpeg"],
       mimeTypes: ["image/svg+xml", "image/png", "image/jpeg"],
+      multiple: true,
     });
     expect(result).toEqual({
       contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
@@ -103,6 +104,40 @@ describe("openDocumentFile", () => {
         name: "design.svg",
       },
       fileName: "design.svg",
+    });
+  });
+
+  test("opens multiple files through the browser open dialog as a multi-file payload", async () => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {},
+    });
+    fileOpenMock.mockResolvedValueOnce([
+      {
+        name: "a.svg",
+        text: async () => "<svg/>",
+      },
+      {
+        arrayBuffer: async () => new Uint8Array([137, 80, 78, 71]).buffer,
+        name: "b.png",
+        type: "image/png",
+      },
+    ]);
+
+    const { openDocumentFile } = await importWebDocumentFiles();
+    const result = (await openDocumentFile()) as any;
+
+    expect(result.kind).toBe("multi-file");
+    expect(result.files).toHaveLength(2);
+    expect(result.files[0]).toEqual({
+      kind: "svg",
+      name: "a.svg",
+      text: "<svg/>",
+    });
+    expect(result.files[1]).toMatchObject({
+      kind: "image",
+      mimeType: "image/png",
+      name: "b.png",
     });
   });
 });

@@ -20,12 +20,16 @@ import { showSvgImportToast } from "@/platform/svg-import-toast";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
+  normalizeDesktopDocument,
   openDocumentFile,
   openRecentPunchDocumentFile,
   openSvgImportFile,
   type PunchRecentDocument,
 } from "@/platform/web-document-files";
-import { openFolderWorkspace } from "@/platform/web-folder-workspace";
+import {
+  normalizeDesktopFolder,
+  openFolderWorkspace,
+} from "@/platform/web-folder-workspace";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { useEditor } from "../../../editor-react/use-editor";
 import {
@@ -159,13 +163,28 @@ export const useDocumentCommands = () => {
     }
   });
 
-  const finishOpenedDocument = useEffectEvent(async (openedDocument) => {
+  const finishOpenedDocument = useEffectEvent(async (rawOpenedDocument) => {
+    if (!rawOpenedDocument) {
+      return;
+    }
+
+    const openedDocument =
+      rawOpenedDocument.kind === "folder"
+        ? normalizeDesktopFolder(rawOpenedDocument)
+        : normalizeDesktopDocument(rawOpenedDocument);
+
     if (!openedDocument) {
       return;
     }
 
     if (openedDocument.kind === "image") {
       await workspace.openImageTab(openedDocument);
+      return;
+    }
+
+    if (openedDocument.kind === "multi-file") {
+      const resolution = await workspace.openMultiFileTab(openedDocument);
+      showOpenNotices(resolution, openedDocument);
       return;
     }
 

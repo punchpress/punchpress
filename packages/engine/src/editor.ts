@@ -70,12 +70,14 @@ import { UI_ACCENT } from "./constants";
 import { getEditorDebugDump } from "./debug-dump";
 import {
   buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
+  buildFrameExportBundleAsync as buildEditorFrameExportBundleAsync,
   createDocumentShadowRecoverySnapshotAsync as createEditorShadowRecoverySnapshotAsync,
   newDocument as createNewEditorDocument,
   exportDocument as exportEditorDocument,
   exportSelectedArtboardSvg as exportEditorSelectedArtboardSvg,
   loadDocument as loadEditorDocument,
   loadFolderWorkspace as loadEditorFolderWorkspace,
+  loadMultiFileCanvas as loadEditorMultiFileCanvas,
   loadSvgDocument as loadEditorSvgDocument,
   saveDocumentSvgAsync as saveEditorDocumentSvgAsync,
   serializeDocument as serializeEditorDocument,
@@ -83,6 +85,7 @@ import {
 } from "./document/document-actions";
 import type { BakedNodeVisual } from "./document/svg-export/export-context";
 import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
+import type { OpenedMultiFileCanvas } from "./document/svg-document/multi-file-open";
 import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
 import {
   addEmptyLayer as addEditorEmptyLayer,
@@ -2180,6 +2183,13 @@ export class Editor {
     return await buildEditorFolderWorkspaceAsync(this);
   }
 
+  async buildFrameExportBundleAsync(
+    frameIds: readonly string[],
+    options?: { includeSvg?: boolean }
+  ) {
+    return await buildEditorFrameExportBundleAsync(this, frameIds, options);
+  }
+
   async createShadowRecoverySnapshotAsync() {
     return await createEditorShadowRecoverySnapshotAsync(this);
   }
@@ -3086,6 +3096,12 @@ export class Editor {
     this.cancelRasterResize();
     this.rasterAspectRatioLocks.clear();
     return await loadEditorFolderWorkspace(this, folder);
+  }
+
+  async loadMultiFileCanvas(input: OpenedMultiFileCanvas) {
+    this.cancelRasterResize();
+    this.rasterAspectRatioLocks.clear();
+    return await loadEditorMultiFileCanvas(this, input);
   }
 
   /** Fills this (empty) editor with an image wrapped in a matching artboard. */

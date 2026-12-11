@@ -41,6 +41,50 @@ export interface DesktopOpenedFolderResult {
   svgFilesByName: Record<string, string>;
 }
 
+export type DesktopOpenedMultiFileItem =
+  | {
+      assets?: Record<string, ArrayBuffer | Uint8Array>;
+      fonts?: DesktopProjectFontFile[];
+      kind: "svg";
+      name: string;
+      text: string;
+    }
+  | {
+      bytes: ArrayBuffer | Uint8Array;
+      kind: "image";
+      mimeType: "image/jpeg" | "image/png";
+      name: string;
+    };
+
+export interface DesktopOpenedMultiFileResult {
+  files: DesktopOpenedMultiFileItem[];
+  kind: "multi-file";
+  title: string;
+}
+
+export interface DesktopExportTarget {
+  command: string;
+  id: string;
+  includePng: boolean;
+  includeSvg: boolean;
+  name: string;
+}
+
+export interface DesktopExportTargetInput {
+  command: string;
+  id?: string;
+  includePng: boolean;
+  includeSvg: boolean;
+  name: string;
+}
+
+export interface DesktopExportTargetRunResult {
+  exitCode: number;
+  message: string;
+  ok: boolean;
+  url?: string;
+}
+
 export interface DesktopSaveFolderResult {
   canceled: boolean;
   folderHandle: string | null;
@@ -177,6 +221,7 @@ declare global {
             openedDocument:
               | DesktopDocumentFileResult
               | DesktopOpenedFolderResult
+              | DesktopOpenedMultiFileResult
           ) => void
         ) => () => void;
         onRecentDocumentsChanged: (callback: () => void) => () => void;
@@ -188,6 +233,24 @@ declare global {
           callback: (command: DesktopEditorCommand) => void
         ) => () => void;
       };
+      exportTargets?: {
+        delete: (targetId: string) => Promise<DesktopExportTarget[]>;
+        list: () => Promise<DesktopExportTarget[]>;
+        onChange: (callback: () => void) => () => void;
+        openUrl: (url: string) => Promise<boolean>;
+        run: (payload: {
+          files: Array<{
+            bytes?: ArrayBuffer;
+            relativePath: string;
+            text?: string;
+          }>;
+          frameCount: number;
+          targetId: string;
+        }) => Promise<DesktopExportTargetRunResult>;
+        save: (
+          target: DesktopExportTargetInput
+        ) => Promise<DesktopExportTarget[]>;
+      };
       updaterCommands?: {
         getStatus: () => Promise<DesktopUpdateStatus>;
         onStatusChange: (
@@ -196,7 +259,9 @@ declare global {
         restartToUpdate: () => Promise<void>;
       };
       documentFiles?: {
-        openDocument: () => Promise<DesktopDocumentFileResult | null>;
+        openDocument: () => Promise<
+          DesktopDocumentFileResult | DesktopOpenedMultiFileResult | null
+        >;
         openFolder: () => Promise<DesktopOpenedFolderResult | null>;
         openSvg: () => Promise<DesktopDocumentFileResult | null>;
         openRecentDocument: (

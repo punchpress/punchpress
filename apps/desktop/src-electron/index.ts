@@ -16,6 +16,7 @@ import {
   DOCUMENT_CLOSE_RESPONSE_CHANNEL,
   DOCUMENT_COMMAND_CHANNEL,
   EDITOR_COMMAND_CHANNEL,
+  EXPORT_TARGETS_CHANGED_CHANNEL,
   RENDERER_READY_CHANNEL,
 } from "./desktop-channels.js";
 import { registerDocumentFileHandlers } from "./document-files.js";
@@ -23,6 +24,7 @@ import {
   createDocumentOpeningController,
   extractOpenDocumentPathsFromArgv,
 } from "./document-opening.js";
+import { registerExportTargetHandlers } from "./export-targets/export-targets-handlers.js";
 import {
   getAutoUpdaterStatus,
   onAutoUpdaterStatus,
@@ -118,7 +120,7 @@ documentOpeningController = createDocumentOpeningController({
   isAppReady: () => app.isReady(),
   isRendererReady: () => mainWindowController.isRendererReady(),
   reportOpenError: (message) => {
-    dialog.showErrorBox("Couldn't open image", message);
+    dialog.showErrorBox("Couldn't open link", message);
   },
 });
 
@@ -214,6 +216,11 @@ const launch = async () => {
       documentOpeningController.notifyRecentDocumentsChanged();
     },
   });
+  registerExportTargetHandlers({
+    onExportTargetsChanged: () => {
+      mainWindowController.sendToRenderer(EXPORT_TARGETS_CHANGED_CHANNEL);
+    },
+  });
   registerLocalFontHandlers();
 
   if (!isDev) {
@@ -277,8 +284,9 @@ if (app.requestSingleInstanceLock()) {
   registerOpenLinkScheme();
 
   app.on("second-instance", (_event, argv) => {
-    for (const filePath of extractOpenDocumentPathsFromArgv(argv)) {
-      documentOpeningController.enqueueOpenDocumentPath(filePath);
+    const documentPaths = extractOpenDocumentPathsFromArgv(argv);
+    if (documentPaths.length > 0) {
+      documentOpeningController.enqueueOpenDocumentPaths(documentPaths);
     }
 
     for (const link of extractOpenLinksFromArgv(argv)) {

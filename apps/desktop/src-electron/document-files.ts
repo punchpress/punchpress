@@ -5,6 +5,7 @@ import {
   getOpenableFileKind,
   OPEN_DIALOG_EXTENSIONS,
   readImageAtPath,
+  readMultiFileAtPaths,
 } from "./openable-files.js";
 import {
   clearRecentDocuments,
@@ -76,11 +77,15 @@ export const registerDocumentFileHandlers = ({
           name: "SVG documents and images",
         },
       ],
-      properties: ["openFile"],
+      properties: ["openFile", "multiSelections"],
     });
 
     if (result.canceled || result.filePaths.length === 0) {
       return null;
+    }
+
+    if (result.filePaths.length > 1) {
+      return readMultiFileAtPaths(result.filePaths);
     }
 
     const filePath = result.filePaths[0];

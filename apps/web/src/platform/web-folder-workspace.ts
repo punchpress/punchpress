@@ -162,8 +162,8 @@ const readBrowserFolder = async (
   };
 };
 
-const normalizeDesktopFolder = (
-  opened: DesktopOpenedFolderResult | null
+export const normalizeDesktopFolder = (
+  opened: DesktopOpenedFolderResult | OpenedFolderWorkspace | null
 ): OpenedFolderWorkspace | null => {
   if (!opened) {
     return null;

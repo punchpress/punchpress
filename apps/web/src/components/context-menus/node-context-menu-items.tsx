@@ -34,6 +34,7 @@ import {
   LAYER_SHORTCUTS,
   LayerGlyph,
 } from "../panels/layers-panel/layer-glyph";
+import { FrameExportContextMenuItems } from "./frame-export-context-menu-items";
 import { MaskContextMenuItems } from "./mask-context-menu-items";
 import {
   applyNodeContextVisibility,
@@ -332,6 +333,9 @@ const NodeContextMenuContent = ({
         Send to back
         <ContextMenuShortcut>{LAYER_SHORTCUTS.sendToBack}</ContextMenuShortcut>
       </ContextMenuItem>
+      <FrameExportContextMenuItems
+        targetNodeIds={contextMenuState.targetNodeIds}
+      />
       <ContextMenuSeparator />
       <ContextMenuItem
         onClick={() => editor.deleteNode(nodeId)}

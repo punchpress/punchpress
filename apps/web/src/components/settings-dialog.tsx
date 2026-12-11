@@ -1,34 +1,61 @@
-import { BotIcon, BugIcon, PaletteIcon } from "lucide-react";
+import { BotIcon, BugIcon, PaletteIcon, SendIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogPopup } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { SettingsAgentsPanel } from "./settings-agents/settings-agents-panel";
 import { SettingsDialogAppearancePanel } from "./settings-dialog-appearance-panel";
 import { SettingsDialogDebugPanel } from "./settings-dialog-debug-panel";
+import { SettingsExportTargetsPanel } from "./settings-export-targets/settings-export-targets-panel";
 
-const NAV_SECTIONS = [
+interface SettingsNavItem {
+  icon: typeof PaletteIcon;
+  id: SectionId;
+  isAvailable?: () => boolean;
+  label: string;
+}
+
+interface SettingsNavSection {
+  isAvailable?: () => boolean;
+  items: SettingsNavItem[];
+  label: string;
+}
+
+const SECTION_PANELS = {
+  agents: SettingsAgentsPanel,
+  appearance: SettingsDialogAppearancePanel,
+  debug: () => <SettingsDialogDebugPanel isActive />,
+  "export-targets": SettingsExportTargetsPanel,
+};
+
+type SectionId = keyof typeof SECTION_PANELS;
+
+const NAV_SECTIONS: SettingsNavSection[] = [
   {
     label: "General",
     items: [{ id: "appearance", label: "Appearance", icon: PaletteIcon }],
   },
   {
     label: "Integrations",
-    items: [{ id: "agents", label: "Agents", icon: BotIcon }],
-    isAvailable: () => Boolean(window.electron?.agents),
+    items: [
+      {
+        id: "agents",
+        label: "Agents",
+        icon: BotIcon,
+        isAvailable: () => Boolean(window.electron?.agents),
+      },
+      {
+        id: "export-targets",
+        label: "Export Targets",
+        icon: SendIcon,
+        isAvailable: () => Boolean(window.electron?.exportTargets),
+      },
+    ],
   },
   {
     label: "Developer",
     items: [{ id: "debug", label: "Debug", icon: BugIcon }],
   },
 ];
-
-const SECTION_PANELS = {
-  agents: SettingsAgentsPanel,
-  appearance: SettingsDialogAppearancePanel,
-  debug: () => <SettingsDialogDebugPanel isActive />,
-};
-
-type SectionId = keyof typeof SECTION_PANELS;
 
 const DEFAULT_SECTION_ID: SectionId = "appearance";
 
@@ -45,6 +72,13 @@ export const SettingsDialog = ({ onOpenChange, open }) => {
     setActiveSectionId(DEFAULT_SECTION_ID);
   }, [open]);
 
+  const visibleSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => item.isAvailable?.() ?? true),
+  })).filter(
+    (section) => (section.isAvailable?.() ?? true) && section.items.length > 0
+  );
+
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogPopup
@@ -60,9 +94,7 @@ export const SettingsDialog = ({ onOpenChange, open }) => {
                 aria-label="Settings sections"
                 className="flex flex-col gap-4"
               >
-                {NAV_SECTIONS.filter(
-                  (section) => section.isAvailable?.() ?? true
-                ).map((section) => (
+                {visibleSections.map((section) => (
                   <div className="flex flex-col gap-0.5" key={section.label}>
                     <span className="text-(length:--section-title-text) px-(--menu-item-px) pb-(--section-title-gap) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
                       {section.label}

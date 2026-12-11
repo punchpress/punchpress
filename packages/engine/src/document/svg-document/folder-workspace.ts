@@ -1,14 +1,6 @@
 import {
   type ArtboardNodeDocument,
-  createRasterAssetId,
   createSnapshotFromNodes,
-  decodeDataUrl,
-  detectStandaloneFontExtension,
-  encodeDataUrl,
-  formatAssetRelativePath,
-  formatFontRelativePath,
-  getLocalFontId,
-  type ImageNodeDocument,
   type LocalFontDescriptor,
   type NodeDocument,
   normalizeNodesForSchema,
@@ -19,19 +11,19 @@ import {
   type PunchSnapshot,
   ROOT_PARENT_ID,
   serializeWorkspaceManifest,
-  sha256Hex,
   slugifyFrameFileName,
   type WorkspaceFrameEntry,
   type WorkspaceManifest,
 } from "@punchpress/punch-schema";
-import { sniffImage } from "../../import/svg/image-bytes";
-import { DEFAULT_SVG_IMPORT_LIMITS, parseSvgXml } from "../../import/svg/parse-xml";
-import { readViewBox } from "../../import/svg/svg-viewport";
 import { getSubtreeNodeIds } from "../../nodes/node-tree";
-import { createId } from "../../nodes/text/model";
 import { buildGeometryByIdSafe } from "../export";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import { buildSvgExport } from "../svg-export/svg-export";
+import {
+  collectContentAddressedAssets,
+  collectContentAddressedFonts,
+} from "./content-addressed-resources";
+import { parseMultiFileCanvas } from "./multi-file-open";
 import {
   type ExternalVisualEditInfo,
   mergeCommentRecordsIntoSnapshot,
@@ -39,7 +31,6 @@ import {
 } from "./parse-svg-document";
 
 export const WORKSPACE_COMMENTS_FILE_NAME = "comments.json";
-const TIER2_FRAME_GAP = 120;
 
 export interface FolderWorkspaceBundle {
   assets: Map<string, Uint8Array>;
@@ -106,98 +97,6 @@ export type ParsedFolderWorkspaceResult =
       kind: "empty";
       tier: 3;
     };
-
-const collectContentAddressedAssets = async (
-  nodes: readonly NodeDocument[]
-): Promise<{
-  assets: Map<string, Uint8Array>;
-  hrefBySrc: Map<string, string>;
-}> => {
-  const assets = new Map<string, Uint8Array>();
-  const hrefBySrc = new Map<string, string>();
-
-  const registerDataUrl = async (src: string | undefined | null) => {
-    if (!src || !src.startsWith("data:") || hrefBySrc.has(src)) {
-      return;
-    }
-
-    const { bytes, mimeType } = decodeDataUrl(src);
-    const digest = await sha256Hex(bytes);
-    const relativePath = formatAssetRelativePath(digest, mimeType);
-    assets.set(relativePath, bytes);
-    hrefBySrc.set(src, relativePath);
-  };
-
-  for (const node of nodes) {
-    if (node.type === "image") {
-      await registerDataUrl(node.src);
-    }
-
-    if ("mask" in node && node.mask?.src) {
-      await registerDataUrl(node.mask.src);
-    }
-
-    if (
-      (node.type === "image" || node.type === "artboard") &&
-      node.selectionChannels
-    ) {
-      for (const channel of node.selectionChannels) {
-        await registerDataUrl(channel.src);
-      }
-    }
-  }
-
-  return { assets, hrefBySrc };
-};
-
-const collectContentAddressedFonts = async (
-  nodes: readonly NodeDocument[],
-  readFontBytes?: BuildFolderWorkspaceOptions["readFontBytes"]
-): Promise<{
-  fontFilesByFontId: Map<string, string>;
-  fonts: Map<string, Uint8Array>;
-}> => {
-  const fonts = new Map<string, Uint8Array>();
-  const fontFilesByFontId = new Map<string, string>();
-
-  if (!readFontBytes) {
-    return { fontFilesByFontId, fonts };
-  }
-
-  const seenFontIds = new Set<string>();
-
-  for (const node of nodes) {
-    if (node.type !== "text") {
-      continue;
-    }
-
-    const fontId = getLocalFontId(node.font);
-    if (seenFontIds.has(fontId)) {
-      continue;
-    }
-    seenFontIds.add(fontId);
-
-    const rawBytes = await readFontBytes(node.font).catch(() => null);
-    if (!rawBytes) {
-      continue;
-    }
-
-    const bytes = new Uint8Array(rawBytes);
-    const extension = detectStandaloneFontExtension(bytes);
-
-    // Explicitly skip .ttc collections and non-standalone font containers.
-    if (!extension) {
-      continue;
-    }
-
-    const digest = await sha256Hex(bytes);
-    const relativePath = formatFontRelativePath(digest, extension);
-    fonts.set(relativePath, bytes);
-    fontFilesByFontId.set(fontId, relativePath);
-  }
-
-  return { fontFilesByFontId, fonts };
-};
 
 export const buildFolderWorkspaceBundle = async ({
   commentRecords = [],
@@ -301,116 +200,6 @@ export const buildFolderWorkspaceBundle = async ({
     manifestJson: serializeWorkspaceManifest(manifest),
     pasteboardSvg,
   };
-};
-
-const stripFileExtension = (fileName: string) => {
-  const dotIndex = fileName.lastIndexOf(".");
-  return dotIndex > 0 ? fileName.slice(0, dotIndex) : fileName;
-};
-
-const shiftNodesBy = (
-  nodes: readonly NodeDocument[],
-  dx: number,
-  dy: number
-): NodeDocument[] => {
-  if (dx === 0 && dy === 0) {
-    return [...nodes];
-  }
-
-  return nodes.map((node) => {
-    if (node.type === "empty") {
-      return node;
-    }
-
-    const shiftMaskPlacement = <T extends { placement?: any } | null | undefined>(
-      mask: T
-    ): T => {
-      if (!mask?.placement) {
-        return mask;
-      }
-
-      return {
-        ...mask,
-        placement: [
-          mask.placement[0],
-          mask.placement[1],
-          mask.placement[2],
-          mask.placement[3],
-          mask.placement[4] + dx,
-          mask.placement[5] + dy,
-        ],
-      };
-    };
-
-    const nextMask =
-      "mask" in node && node.mask
-        ? { mask: shiftMaskPlacement(node.mask) }
-        : {};
-    const nextVectorMask =
-      "vectorMask" in node && node.vectorMask
-        ? { vectorMask: shiftMaskPlacement(node.vectorMask) }
-        : {};
-
-    if (node.type === "group" || node.type === "vector") {
-      return {
-        ...node,
-        ...nextMask,
-        ...nextVectorMask,
-      } as NodeDocument;
-    }
-
-    return {
-      ...node,
-      ...nextMask,
-      ...nextVectorMask,
-      transform: {
-        ...node.transform,
-        x: node.transform.x + dx,
-        y: node.transform.y + dy,
-      },
-    } as NodeDocument;
-  });
-};
-
-const remapNodeIds = (nodes: readonly NodeDocument[]): NodeDocument[] => {
-  const idMap = new Map<string, string>();
-  for (const node of nodes) {
-    idMap.set(node.id, createId());
-  }
-
-  return nodes.map((node) => ({
-    ...node,
-    id: idMap.get(node.id) ?? node.id,
-    parentId:
-      node.parentId === ROOT_PARENT_ID
-        ? ROOT_PARENT_ID
-        : (idMap.get(node.parentId) ?? node.parentId),
-  })) as NodeDocument[];
-};
-
-const getSvgIntrinsicSize = (svgText: string) => {
-  const parsed = parseSvgXml(svgText, DEFAULT_SVG_IMPORT_LIMITS);
-  if ("error" in parsed) {
-    return { height: 1000, width: 1000 };
-  }
-
-  const viewBox = readViewBox(parsed.root);
-  const rawW = Number(parsed.root.getAttribute("width"));
-  const rawH = Number(parsed.root.getAttribute("height"));
-  const width =
-    Number.isFinite(rawW) && rawW > 0
-      ? rawW
-      : viewBox && viewBox.width > 0
-        ? viewBox.width
-        : 1000;
-  const height =
-    Number.isFinite(rawH) && rawH > 0
-      ? rawH
-      : viewBox && viewBox.height > 0
-        ? viewBox.height
-        : 1000;
-
-  return { height, width };
 };
 
 export const parseFolderWorkspace = async (
@@ -534,142 +323,23 @@ export const parseFolderWorkspace = async (
   const sortedFiles = [...folder.rootVisualFiles].sort((left, right) =>
     left.name.localeCompare(right.name)
   );
-  const allNodes: NodeDocument[] = [];
-  const bakedVisualsByNodeId = new Map<string, BakedNodeVisual>();
-  const externalVisualEdits: ExternalVisualEditInfo[] = [];
-  const rehydratedFromSourceIds: string[] = [];
-  let cursorX = 0;
-
-  for (const file of sortedFiles) {
-    const frameName = stripFileExtension(file.name) || "Frame";
-
-    if (file.kind === "image") {
-      const sniffed = sniffImage(file.bytes, file.mimeType);
-      const width = sniffed.kind === "raster" ? sniffed.width : 1000;
-      const height = sniffed.kind === "raster" ? sniffed.height : 1000;
-      const mimeType =
-        sniffed.kind === "raster" ? sniffed.mimeType : file.mimeType;
-      const frameId = createId();
-      const imageId = createId();
-      const src = encodeDataUrl(file.bytes, mimeType);
-
-      const frameNode: ArtboardNodeDocument = {
-        background: null,
-        height,
-        id: frameId,
-        locked: false,
-        name: frameName,
-        opacity: 1,
-        parentId: ROOT_PARENT_ID,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: cursorX,
-          y: 0,
-        },
-        type: "artboard",
-        visible: true,
-        width,
-      };
-      const imageNode: ImageNodeDocument = {
-        assetId: createRasterAssetId(imageId),
-        baseHeight: height,
-        baseWidth: width,
-        baseX: 0,
-        baseY: 0,
-        height,
-        id: imageId,
-        mimeType,
-        name: frameName,
-        opacity: 1,
-        parentId: frameId,
-        pixelHeight: height,
-        pixelWidth: width,
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: cursorX,
-          y: 0,
-        },
-        type: "image",
-        visible: true,
-        width,
-      };
-
-      allNodes.push(frameNode, imageNode);
-      cursorX += width + TIER2_FRAME_GAP;
-      continue;
-    }
-
-    const parsed = await parseSvgDocument(file.text, { resolveAssetBytes });
-    const parsedArtboards = parsed.nodes.filter(
-      (node): node is ArtboardNodeDocument => node.type === "artboard"
-    );
-
-    if (parsedArtboards.length === 1 && parsed.isPunchPressSvg) {
-      const sourceFrame = parsedArtboards[0];
-      const dx = cursorX - sourceFrame.transform.x;
-      const dy = -sourceFrame.transform.y;
-      const shifted = remapNodeIds(shiftNodesBy(parsed.nodes, dx, dy));
-      for (const node of shifted) {
-        allNodes.push(node);
-      }
-      externalVisualEdits.push(...parsed.externalVisualEdits);
-      rehydratedFromSourceIds.push(...parsed.rehydratedFromSourceIds);
-      cursorX += sourceFrame.width + TIER2_FRAME_GAP;
-      continue;
-    }
-
-    const { height, width } = getSvgIntrinsicSize(file.text);
-    const frameId = createId();
-    const frameNode: ArtboardNodeDocument = {
-      background: "#ffffff",
-      height,
-      id: frameId,
-      locked: false,
-      name: frameName,
-      opacity: 1,
-      parentId: ROOT_PARENT_ID,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: cursorX,
-        y: 0,
-      },
-      type: "artboard",
-      visible: true,
-      width,
-    };
-
-    const remapped = remapNodeIds(shiftNodesBy(parsed.nodes, cursorX, 0)).map(
-      (node) =>
-        node.parentId === ROOT_PARENT_ID && node.type !== "artboard"
-          ? ({ ...node, parentId: frameId } as NodeDocument)
-          : node
-    );
-
-    allNodes.push(frameNode, ...remapped.filter((n) => n.type !== "artboard"));
-    cursorX += width + TIER2_FRAME_GAP;
-  }
-
-  const normalized = normalizeNodesForSchema(
-    allNodes as any[]
-  ) as NodeDocument[];
+  const parsed = await parseMultiFileCanvas({
+    assets: folder.assets,
+    files: sortedFiles,
+    fonts: folder.fonts,
+    title: folder.folderName,
+  });
 
   return {
-    bakedVisualsByNodeId,
-    externalVisualEdits,
+    bakedVisualsByNodeId: parsed.bakedVisualsByNodeId,
+    externalVisualEdits: parsed.externalVisualEdits,
     folderName: folder.folderName,
-    fonts: folder.fonts,
-    importedFileCount: sortedFiles.length,
+    fonts: parsed.fonts,
+    importedFileCount: parsed.importedFileCount,
     kind: "loaded",
-    nodes: normalized,
-    rehydratedFromSourceIds,
-    snapshot: createSnapshotFromNodes(normalized),
+    nodes: parsed.nodes,
+    rehydratedFromSourceIds: parsed.rehydratedFromSourceIds,
+    snapshot: parsed.snapshot,
     tier: 2,
   };
 };

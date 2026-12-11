@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 mock.module("electron", () => ({
-  app: { getPath: () => os.tmpdir() },
+  app: {
+    addRecentDocument: () => undefined,
+    clearRecentDocuments: () => undefined,
+    getPath: () => os.tmpdir(),
+  },
 }));
 
 const { createDocumentOpeningController, extractOpenDocumentPathsFromArgv } =
@@ -19,7 +23,7 @@ afterEach(async () => {
   }
 });
 
-describe("document opening from Finder and argv", () => {
+describe("document opening from Finder, CLI argv, and punchpress:// links", () => {
   test("accepts SVG documents and PNG/JPG images, ignores everything else", () => {
     expect(
       extractOpenDocumentPathsFromArgv([
@@ -33,9 +37,9 @@ describe("document opening from Finder and argv", () => {
     ).toEqual(["/tmp/a.svg", "/tmp/b.PNG", "/tmp/c.jpeg"]);
   });
 
-  test("sends an opened image to the renderer without touching recents", async () => {
+  test("sends a single opened image to the renderer without touching recents", async () => {
     tempDir = await mkdtemp(path.join(os.tmpdir(), "punchpress-open-"));
-    const imagePath = path.join(tempDir, "proud-aunt.jpg");
+    const imagePath = path.join(tempDir, "sample.jpg");
     await writeFile(imagePath, new Uint8Array([255, 216, 255]));
     const emitOpenedDocument = mock(() => undefined);
     const installApplicationMenu = mock(async () => undefined);
@@ -56,10 +60,112 @@ describe("document opening from Finder and argv", () => {
     expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
     expect(emitOpenedDocument.mock.calls[0][0]).toMatchObject({
       fileHandle: null,
-      fileName: "proud-aunt.jpg",
+      fileName: "sample.jpg",
       kind: "image",
       mimeType: "image/jpeg",
     });
     expect(installApplicationMenu).not.toHaveBeenCalled();
+  });
+
+  test("coalesces rapid open-file events into a single multi-file payload with sibling assets and fonts", async () => {
+    tempDir = await mkdtemp(path.join(os.tmpdir(), "punchpress-multi-open-"));
+    const svgPath = path.join(tempDir, "poster.svg");
+    const pngPath = path.join(tempDir, "photo.png");
+    await mkdir(path.join(tempDir, "assets"));
+    await mkdir(path.join(tempDir, "fonts"));
+    await writeFile(
+      svgPath,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"/>',
+      "utf8"
+    );
+    await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
+    await writeFile(
+      path.join(tempDir, "assets", "abc.png"),
+      new Uint8Array([1, 2, 3])
+    );
+    await writeFile(
+      path.join(tempDir, "fonts", "custom.otf"),
+      new Uint8Array([0x4f, 0x54, 0x54, 0x4f])
+    );
+
+    const emitOpenedDocument = mock(() => undefined);
+    const controller = createDocumentOpeningController({
+      emitOpenedDocument,
+      emitRecentDocumentsChanged: () => undefined,
+      ensureMainWindow: () => undefined,
+      focusMainWindow: () => undefined,
+      installApplicationMenu: async () => undefined,
+      isAppReady: () => true,
+      isRendererReady: () => true,
+      openFileBatchDelayMs: 15,
+    });
+
+    // Simulate macOS firing two open-file events back-to-back
+    controller.enqueueOpenDocumentPath(svgPath);
+    controller.enqueueOpenDocumentPath(pngPath);
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
+    const payload = emitOpenedDocument.mock.calls[0][0] as any;
+    expect(payload.kind).toBe("multi-file");
+    expect(payload.files).toHaveLength(2);
+    expect(payload.files[0]).toMatchObject({
+      kind: "svg",
+      name: "poster.svg",
+    });
+    expect(Object.keys(payload.files[0].assets)).toEqual(["assets/abc.png"]);
+    expect(payload.files[0].fonts).toHaveLength(1);
+    expect(payload.files[0].fonts[0].relativePath).toBe("fonts/custom.otf");
+    expect(payload.files[1]).toMatchObject({
+      kind: "image",
+      mimeType: "image/png",
+      name: "photo.png",
+    });
+  });
+
+  test("opens punchpress://open?path=... for multiple files onto one canvas and reports errors on invalid paths", async () => {
+    tempDir = await mkdtemp(path.join(os.tmpdir(), "punchpress-deeplink-"));
+    const svgPath = path.join(tempDir, "a.svg");
+    const pngPath = path.join(tempDir, "b.png");
+    await writeFile(
+      svgPath,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"/>',
+      "utf8"
+    );
+    await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
+
+    const emitOpenedDocument = mock(() => undefined);
+    const reportOpenError = mock(() => undefined);
+    const controller = createDocumentOpeningController({
+      emitOpenedDocument,
+      emitRecentDocumentsChanged: () => undefined,
+      ensureMainWindow: () => undefined,
+      focusMainWindow: () => undefined,
+      installApplicationMenu: async () => undefined,
+      isAppReady: () => true,
+      isRendererReady: () => true,
+      reportOpenError,
+    });
+
+    const multiLink = `punchpress://open?path=${encodeURIComponent(svgPath)}&path=${encodeURIComponent(pngPath)}`;
+    controller.enqueueOpenLink(multiLink);
+    await controller.flushPendingOpenDocumentPaths();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(reportOpenError).not.toHaveBeenCalled();
+    expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
+    expect((emitOpenedDocument.mock.calls[0][0] as any).kind).toBe(
+      "multi-file"
+    );
+
+    const missingLink = `punchpress://open?path=${encodeURIComponent(path.join(tempDir, "nope.svg"))}`;
+    controller.enqueueOpenLink(missingLink);
+    await controller.flushPendingOpenDocumentPaths();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(reportOpenError).toHaveBeenCalledTimes(1);
+    expect(reportOpenError.mock.calls[0][0]).toContain("does not exist");
+    expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
   });
 });

@@ -133,7 +133,7 @@ describe("registerDocumentFileHandlers", () => {
             name: "SVG documents and images",
           },
         ],
-        properties: ["openFile"],
+        properties: ["openFile", "multiSelections"],
       })
     );
     expect(readDocumentAtPathMock).toHaveBeenCalledWith(
@@ -178,6 +178,39 @@ describe("registerDocumentFileHandlers", () => {
     expect(readDocumentAtPathMock).not.toHaveBeenCalled();
     expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
     expect(recentDocumentsChanged).not.toHaveBeenCalled();
+  });
+
+  test("opens multiple selected files from the dialog as a single multi-file payload", async () => {
+    tempDir = await createTempDir();
+    const svgPath = path.join(tempDir, "poster.svg");
+    const pngPath = path.join(tempDir, "photo.png");
+    await writeFile(
+      svgPath,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"/>',
+      "utf8"
+    );
+    await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
+    showOpenDialogMock.mockResolvedValueOnce({
+      canceled: false,
+      filePaths: [svgPath, pngPath],
+    });
+
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+
+    const opened = (await handlers.get("document:open")?.()) as any;
+
+    expect(opened.kind).toBe("multi-file");
+    expect(opened.files).toHaveLength(2);
+    expect(opened.files[0]).toMatchObject({ kind: "svg", name: "poster.svg" });
+    expect(opened.files[1]).toMatchObject({
+      kind: "image",
+      mimeType: "image/png",
+      name: "photo.png",
+    });
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
   });
 
   test("opens svg artwork for import without updating recents", async () => {

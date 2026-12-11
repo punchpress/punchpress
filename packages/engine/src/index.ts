@@ -431,6 +431,19 @@ export {
   WORKSPACE_COMMENTS_FILE_NAME,
 } from "./document/svg-document/folder-workspace";
 export {
+  buildFrameExportBundle,
+  type BuildFrameExportBundleOptions,
+  type FrameExportBundle,
+  type FrameExportEntry,
+} from "./document/svg-document/frame-export-bundle";
+export {
+  MULTI_FILE_FRAME_GAP,
+  type OpenedMultiFileCanvas,
+  type OpenedMultiFileItem,
+  type ParsedMultiFileCanvasResult,
+  parseMultiFileCanvas,
+} from "./document/svg-document/multi-file-open";
+export {
   type ExternalVisualEditInfo,
   type FrameOverride,
   isPunchPressSvg,

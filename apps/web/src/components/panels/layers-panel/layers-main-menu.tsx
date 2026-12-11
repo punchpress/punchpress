@@ -6,6 +6,7 @@ import {
   FolderIcon,
   FolderOpenIcon,
   SaveIcon,
+  SendIcon,
 } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,13 @@ import {
   MenuShortcut,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { useEditorValue } from "@/editor-react/use-editor-value";
+import {
+  formatSendToTargetLabel,
+  getExportTargetFrameIds,
+} from "@/platform/export-targets";
+import { useExportTargets } from "@/platform/use-export-targets";
+import { useRunExportTarget } from "@/platform/use-run-export-target";
 
 export const LayersMainMenu = ({
   children,
@@ -100,12 +108,42 @@ export const LayersMainMenu = ({
             <MenuShortcut>⌘E</MenuShortcut>
           </MenuItem>
         </MenuGroup>
+        <ExportTargetsMainMenuSection />
         <MenuSeparator />
         <MenuGroup>
           <MenuItem onClick={() => onOpenSettings(true)}>Settings</MenuItem>
         </MenuGroup>
       </MenuPopup>
     </Menu>
+  );
+};
+
+const ExportTargetsMainMenuSection = () => {
+  const { targets } = useExportTargets();
+  const runExportTarget = useRunExportTarget();
+  const targetFrameIds = useEditorValue((editor) =>
+    getExportTargetFrameIds(editor, undefined, { allowSingleFallback: true })
+  );
+
+  if (targets.length === 0 || targetFrameIds.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      <MenuSeparator />
+      <MenuGroup>
+        {targets.map((target) => (
+          <MenuItem
+            key={target.id}
+            onClick={() => runExportTarget(target, targetFrameIds)}
+          >
+            <SendIcon />
+            {formatSendToTargetLabel(target.name, targetFrameIds.length)}
+          </MenuItem>
+        ))}
+      </MenuGroup>
+    </>
   );
 };
 

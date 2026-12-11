@@ -1,9 +1,16 @@
 import path from "node:path";
-import { fetchOpenLinkImage, parseOpenLink } from "./open-links.js";
+import {
+  fetchOpenLinkImage,
+  parseOpenLink,
+  type ValidatedOpenLinkPath,
+  validateOpenLinkPaths,
+} from "./open-links.js";
 import {
   type DesktopOpenedImage,
+  type DesktopOpenedMultiFilePayload,
   getOpenableFileKind,
   readImageAtPath,
+  readMultiFileAtPaths,
 } from "./openable-files.js";
 import {
   clearRecentDocuments,
@@ -11,13 +18,15 @@ import {
   openDocumentAtPath,
   openRecentDocument,
 } from "./recent-documents.js";
-
 import type { DesktopOpenedFolderPayload } from "./workspace-folders.js";
+
+const DEFAULT_OPEN_FILE_BATCH_DELAY_MS = 40;
 
 type OpenedFile =
   | DesktopOpenedDocument
   | DesktopOpenedFolderPayload
-  | DesktopOpenedImage;
+  | DesktopOpenedImage
+  | DesktopOpenedMultiFilePayload;
 
 interface CreateDocumentOpeningControllerOptions {
   emitOpenedDocument: (openedDocument: OpenedFile) => void;
@@ -29,6 +38,7 @@ interface CreateDocumentOpeningControllerOptions {
   installApplicationMenu: () => Promise<void>;
   isAppReady: () => boolean;
   isRendererReady: () => boolean;
+  openFileBatchDelayMs?: number;
   reportOpenError?: (message: string) => void;
 }
 
@@ -66,12 +76,21 @@ export const createDocumentOpeningController = ({
   initialOpenLinks = [],
   isAppReady,
   isRendererReady,
+  openFileBatchDelayMs = DEFAULT_OPEN_FILE_BATCH_DELAY_MS,
   reportOpenError = (message) => console.error(message),
 }: CreateDocumentOpeningControllerOptions) => {
   const pendingOpenDocumentPaths = [...initialOpenDocumentPaths];
   const pendingOpenLinks = [...initialOpenLinks];
   const pendingOpenedDocuments: OpenedFile[] = [];
   let isFlushingPendingOpenDocumentPaths = false;
+  let openFileBatchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearOpenFileBatchTimer = () => {
+    if (openFileBatchTimer !== null) {
+      clearTimeout(openFileBatchTimer);
+      openFileBatchTimer = null;
+    }
+  };
 
   const sendOpenedDocument = (openedDocument: OpenedFile) => {
     if (!isRendererReady()) {
@@ -124,6 +143,56 @@ export const createDocumentOpeningController = ({
     sendOpenedDocument(openedDocument);
   };
 
+  const openDocumentPathBatch = async (filePaths: readonly string[]) => {
+    if (filePaths.length === 0) {
+      return;
+    }
+
+    if (filePaths.length === 1) {
+      await openDocumentFromPath(filePaths[0]);
+      return;
+    }
+
+    const multiFilePayload = await readMultiFileAtPaths(filePaths);
+    if (multiFilePayload.files.length === 0) {
+      return;
+    }
+
+    if (multiFilePayload.files.length === 1) {
+      await openDocumentFromPath(filePaths[0]);
+      return;
+    }
+
+    sendOpenedDocument(multiFilePayload);
+  };
+
+  const openValidatedLinkEntries = async (
+    entries: readonly ValidatedOpenLinkPath[]
+  ) => {
+    if (entries.length === 1) {
+      await openDocumentFromPath(entries[0].path);
+      return;
+    }
+
+    const directoryEntries = entries.filter(
+      (entry) => entry.kind === "directory"
+    );
+    const visualEntries = entries.filter((entry) => entry.kind !== "directory");
+
+    for (const directoryEntry of directoryEntries) {
+      await openDocumentFromPath(directoryEntry.path);
+    }
+
+    if (visualEntries.length === 1) {
+      await openDocumentFromPath(visualEntries[0].path);
+      return;
+    }
+
+    if (visualEntries.length > 1) {
+      await openDocumentPathBatch(visualEntries.map((entry) => entry.path));
+    }
+  };
+
   const openRecentDocumentFromMenu = async (filePath: string) => {
     const openedDocument = await openRecentDocument(filePath);
 
@@ -149,6 +218,26 @@ export const createDocumentOpeningController = ({
       return;
     }
 
+    if (request.kind === "paths") {
+      const validation = await validateOpenLinkPaths(request.paths);
+
+      if (!validation.ok) {
+        reportOpenError(validation.error);
+        return;
+      }
+
+      try {
+        await openValidatedLinkEntries(validation.entries);
+      } catch (error) {
+        reportOpenError(
+          error instanceof Error
+            ? error.message
+            : "The linked path could not be opened."
+        );
+      }
+      return;
+    }
+
     try {
       sendOpenedDocument(await fetchOpenLinkImage(request));
     } catch (error) {
@@ -161,6 +250,8 @@ export const createDocumentOpeningController = ({
   };
 
   const flushPendingOpenDocumentPaths = async () => {
+    clearOpenFileBatchTimer();
+
     if (
       !isAppReady() ||
       isFlushingPendingOpenDocumentPaths ||
@@ -177,16 +268,15 @@ export const createDocumentOpeningController = ({
       }
 
       while (pendingOpenDocumentPaths.length > 0) {
-        const filePath = pendingOpenDocumentPaths.shift();
-
-        if (!filePath) {
-          continue;
-        }
+        const batch = pendingOpenDocumentPaths.splice(0);
 
         try {
-          await openDocumentFromPath(filePath);
+          await openDocumentPathBatch(batch);
         } catch (error) {
-          console.error(`Failed to open document at ${filePath}`, error);
+          console.error(
+            `Failed to open documents (${batch.join(", ")})`,
+            error
+          );
         }
       }
     } finally {
@@ -195,11 +285,29 @@ export const createDocumentOpeningController = ({
     }
   };
 
-  const enqueueOpenDocumentPath = (filePath: string) => {
+  const scheduleOpenFileBatchFlush = () => {
+    clearOpenFileBatchTimer();
+
+    if (openFileBatchDelayMs <= 0) {
+      flushPendingOpenDocumentPaths().catch((error) => {
+        console.error(error);
+      });
+      return;
+    }
+
+    openFileBatchTimer = setTimeout(() => {
+      openFileBatchTimer = null;
+      flushPendingOpenDocumentPaths().catch((error) => {
+        console.error(error);
+      });
+    }, openFileBatchDelayMs);
+  };
+
+  const appendPendingPath = (filePath: string) => {
     const normalizedFilePath = normalizeOpenDocumentPath(filePath);
 
     if (!normalizedFilePath) {
-      return;
+      return false;
     }
 
     const existingIndex = pendingOpenDocumentPaths.indexOf(normalizedFilePath);
@@ -209,8 +317,33 @@ export const createDocumentOpeningController = ({
     }
 
     pendingOpenDocumentPaths.push(normalizedFilePath);
+    return true;
+  };
+
+  const enqueueOpenDocumentPath = (filePath: string) => {
+    if (!appendPendingPath(filePath)) {
+      return;
+    }
 
     if (!isAppReady()) {
+      return;
+    }
+
+    ensureMainWindow();
+    focusMainWindow();
+    scheduleOpenFileBatchFlush();
+  };
+
+  const enqueueOpenDocumentPaths = (filePaths: readonly string[]) => {
+    let addedAny = false;
+
+    for (const filePath of filePaths) {
+      if (appendPendingPath(filePath)) {
+        addedAny = true;
+      }
+    }
+
+    if (!(addedAny && isAppReady())) {
       return;
     }
 
@@ -238,6 +371,7 @@ export const createDocumentOpeningController = ({
   return {
     clearRecentDocumentsFromMenu,
     enqueueOpenDocumentPath,
+    enqueueOpenDocumentPaths,
     enqueueOpenLink,
     flushPendingOpenDocumentPaths,
     flushPendingOpenedDocuments,

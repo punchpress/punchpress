@@ -24,6 +24,14 @@ import {
   parseFolderWorkspace,
 } from "./svg-document/folder-workspace";
 import {
+  buildFrameExportBundle,
+  type FrameExportBundle,
+} from "./svg-document/frame-export-bundle";
+import {
+  type OpenedMultiFileCanvas,
+  parseMultiFileCanvas,
+} from "./svg-document/multi-file-open";
+import {
   type ParseSvgDocumentOptions,
   parseSvgDocument,
 } from "./svg-document/parse-svg-document";
@@ -138,6 +146,25 @@ export const buildFolderWorkspaceAsync = async (
   });
 };
 
+// Builds a frame-scoped export bundle for one or more selected frames with
+// SHA-256 deduplicated assets/ and fonts/ used only by those frames.
+export const buildFrameExportBundleAsync = async (
+  editor,
+  frameIds: readonly string[],
+  options: { includeSvg?: boolean } = {}
+): Promise<FrameExportBundle> => {
+  const doc = await getDocumentAsync(editor);
+
+  return buildFrameExportBundle({
+    fallbackVisuals: editor.bakedVisualsByNodeId,
+    frameIds,
+    includeSvg: options.includeSvg ?? true,
+    loadFont: (font) => editor.fonts.loadFontForExport(font),
+    nodes: doc.nodes,
+    readFontBytes: (font) => editor.fonts.readFontBytes(font),
+  });
+};
+
 export const exportDocument = async (editor) => {
   const missingFonts = editor.getMissingFonts();
 
@@ -235,6 +262,34 @@ export const loadFolderWorkspace = async (
     rehydratedFromSourceIds: result.rehydratedFromSourceIds,
     replacementFont: null,
     tier: result.tier,
+  };
+};
+
+export const loadMultiFileCanvas = async (
+  editor,
+  input: OpenedMultiFileCanvas
+) => {
+  const result = await parseMultiFileCanvas(input);
+
+  if (result.fonts.length > 0) {
+    editor.setProjectFonts(result.fonts);
+  }
+
+  editor.bakedVisualsByNodeId = result.bakedVisualsByNodeId;
+  loadDocumentSnapshot(editor, result.snapshot);
+
+  if (typeof window !== "undefined") {
+    editor.scheduleViewportFocus(editor.nodes.map((node) => node.id));
+  }
+
+  return {
+    catalogState: editor.fontCatalogState,
+    externalVisualEdits: result.externalVisualEdits,
+    importedFileCount: result.importedFileCount,
+    missingFonts: editor.getMissingFonts(),
+    rehydratedFromSourceIds: result.rehydratedFromSourceIds,
+    replacementFont: null,
+    title: result.title,
   };
 };
 

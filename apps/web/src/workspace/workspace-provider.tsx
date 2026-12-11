@@ -7,7 +7,10 @@ import {
 } from "@/platform/shadow-recovery";
 import { createRoomAssetStore } from "@/platform/sync/room-asset-store";
 import { roomLink } from "@/platform/sync/room-link";
-import { getDocumentBaseName } from "@/platform/web-document-files";
+import {
+  getDocumentBaseName,
+  normalizeOpenedMultiFile,
+} from "@/platform/web-document-files";
 import {
   createImageDocumentEditor,
   type OpenedImage,
@@ -334,6 +337,30 @@ export const WorkspaceProvider = ({ children }) => {
     [focusTab, updateTabs]
   );
 
+  const openMultiFileTab = useCallback(
+    (openedMultiFile) => {
+      return fileOpenQueueRef.current(async () => {
+        const normalized = normalizeOpenedMultiFile(openedMultiFile);
+        const editor = createConfiguredEditor();
+        await editor.initializeLocalFonts().catch(() => undefined);
+        const resolution = await editor.loadMultiFileCanvas(normalized);
+
+        editor.markDocumentSaved();
+
+        const nextTab = createFileTab({
+          baseName: resolution.title || DEFAULT_DOCUMENT_BASE_NAME,
+          editor,
+        });
+
+        updateTabs([...tabsRef.current, nextTab]);
+        await focusTab(nextTab.id);
+
+        return { ...resolution, editor };
+      });
+    },
+    [focusTab, updateTabs]
+  );
+
   const createNewFileTab = useCallback(
     (request = {}) => {
       const editor = createConfiguredEditor();
@@ -462,6 +489,7 @@ export const WorkspaceProvider = ({ children }) => {
       openDocumentTab,
       openFolderTab,
       openImageTab,
+      openMultiFileTab,
       // The room tab's editor, whichever tab is active (room mode only).
       roomEditor: roomLink ? scratchpadEditor : null,
       tabs: tabSummaries,
@@ -478,6 +506,7 @@ export const WorkspaceProvider = ({ children }) => {
       openDocumentTab,
       openFolderTab,
       openImageTab,
+      openMultiFileTab,
       scratchpadEditor,
       tabSummaries,
       updateActiveFileIdentity,

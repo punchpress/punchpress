@@ -47,6 +47,7 @@ type ToastProviderProps = BaseToast.Provider.Props & {
 };
 
 export interface ShowToastOptions {
+  actionProps?: BaseToast.Action.Props;
   message: ReactNode;
   priority?: "high" | "low";
   timeout?: number;
@@ -70,6 +71,7 @@ export const showToastWith = (
   { message, ...options }: ShowToastOptions
 ) => {
   return toastManager?.add({
+    actionProps: options.actionProps,
     priority: options.priority,
     timeout: options.timeout ?? 4000,
     title: message,
