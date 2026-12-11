@@ -89,28 +89,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify required release secrets
+      - name: Verify 1Password service account tokens
         env:
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          HUGEICONS_LICENSE_KEY: ${{ secrets.HUGEICONS_LICENSE_KEY }}
+          GH_CI_OP_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
+          GH_RELEASE_AGENT_TOOLING_OP_TOKEN: ${{ secrets.GH_RELEASE_AGENT_TOOLING_OP_TOKEN }}
         run: |
           set -euo pipefail
           missing=()
-          for var in \
-            CSC_LINK \
-            CSC_KEY_PASSWORD \
-            APPLE_ID \
-            APPLE_APP_SPECIFIC_PASSWORD \
-            APPLE_TEAM_ID \
-            AWS_ACCESS_KEY_ID \
-            AWS_SECRET_ACCESS_KEY \
-            HUGEICONS_LICENSE_KEY; do
+          for var in GH_CI_OP_TOKEN GH_RELEASE_AGENT_TOOLING_OP_TOKEN; do
             if [[ -z "${!var:-}" ]]; then
               missing+=("${var}")
             fi
@@ -119,6 +105,27 @@ jobs:
             echo "Missing required 'production' environment secrets: ${missing[*]}" >&2
             exit 1
           fi
+
+      - name: Load HugeIcons install token from 1Password (CI vault)
+        uses: 1password/load-secrets-action@v3
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
+          HUGEICONS_LICENSE_KEY: op://CI/HugeIcons Pro - Merchbase/credential
+
+      - name: Load Apple signing, notarization, and S3 credentials from 1Password (Tooling vault)
+        uses: 1password/load-secrets-action@v3
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_RELEASE_AGENT_TOOLING_OP_TOKEN }}
+          APPLE_ID: op://Tooling/Apple Notarization - Merchbase/username
+          APPLE_APP_SPECIFIC_PASSWORD: op://Tooling/Apple Notarization - Merchbase/credential
+          CSC_LINK: op://Tooling/Apple Signing - Haus/certificates p12 base64
+          CSC_KEY_PASSWORD: op://Tooling/Apple Signing - Haus/password
+          AWS_ACCESS_KEY_ID: op://Tooling/S3 Release - Merchbase Desktop/username
+          AWS_SECRET_ACCESS_KEY: op://Tooling/S3 Release - Merchbase Desktop/credential
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -131,19 +138,11 @@ jobs:
           bun-version: 1.3.5
 
       - name: Install dependencies
-        env:
-          HUGEICONS_LICENSE_KEY: ${{ secrets.HUGEICONS_LICENSE_KEY }}
         run: bun install --frozen-lockfile
 
       - name: Build, sign, notarize, and upload desktop artifacts to S3
         env:
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          CSC_LINK: ${{ secrets.CSC_LINK }}
+          APPLE_TEAM_ID: XJ8RZZT99R
         run: bun run publish:desktop
 
       - name: Verify desktop release artifacts

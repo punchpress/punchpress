@@ -43,14 +43,12 @@ Prefer clean breaks over compatibility layers unless the user asks otherwise.
 
 ### Automated GitHub Actions release (default)
 
-Configure these secrets in the `production` GitHub Actions Environment
+Configure these 2 shared 1Password Service Account tokens (the same ones used by
+Grotto) in the `production` GitHub Actions Environment
 (`Settings › Environments › production`):
 
-- `CSC_LINK` — base64-encoded Apple `Developer ID Application` `.p12` certificate (`base64 -i cert.p12 | pbcopy`)
-- `CSC_KEY_PASSWORD` — password for the `.p12` certificate
-- `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` — Apple notarization credentials
-- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` — S3 publish credentials for `punchpress-electron-app-209596837609-us-east-1-an`
-- `HUGEICONS_LICENSE_KEY` — npm registry token for `@hugeicons-pro/*`
+- `GH_CI_OP_TOKEN` — read-only on the `CI` vault (loads `op://CI/HugeIcons Pro - Merchbase/credential`)
+- `GH_RELEASE_AGENT_TOOLING_OP_TOKEN` — read-only on the `Tooling` vault (loads Apple signing `.p12`, Apple notarization, and S3 release credentials)
 
 ### Manual Mac fallback
 
