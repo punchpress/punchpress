@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "punchpress",
+  "display_name": "Punch Press",
+  "version": "0.11.0",
+  "description": "Let Claude read and edit the document open in Punch Press.",
+  "long_description": "Connects Claude Desktop to the Punch Press desktop app running on this Mac. Punch Press must be open; Claude talks to its local MCP server.",
+  "author": { "name": "Punch Press" },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.cjs"],
+      "env": { "PUNCHPRESS_MCP_URL": "${user_config.url}" }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Punch Press MCP URL",
+      "description": "The local server Punch Press runs while open.",
+      "default": "http://127.0.0.1:29981/mcp",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": ["darwin"],
+    "runtimes": { "node": ">=18.0.0" }
+  },
+  "tools_generated": true
+}
