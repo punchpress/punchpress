@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.11.0 - 2026-12-10
+
+### Added
+
+- Select pixels the way Photoshop does: Marquee, Lasso, Polygonal and Magnetic Lasso, Magic Wand, Quick Selection, and Select › Color Range. Add, subtract, and intersect with Shift and Option, then Feather, Expand, Contract, Smooth, Border, Inverse, Transform Selection, and save selections as channels.
+- Paint a selection directly in Quick Mask mode with Q.
+- Cut, copy, fill, clear, and crop to the active pixel selection, and run Generative Fill on it.
+- Add layer masks, vector masks, and clipping masks (Option+Command+G). Paint masks with the brush, Option-click a mask to view it, Shift-click to disable it, Command-click to load it as a selection, and make a mask from the selection or from transparency.
+- Leave comments pinned to a layer, a point, or a region, with threads you can reply to and resolve. Comments save inside the document.
+- Edit a document together live: open it in a shared room and see other people's cursors, selections, and edits, including painted pixels.
+- Let AI agents edit documents over MCP. Agents create and change text, shapes, images, and artboards, read and answer comments, take screenshots, and show a named cursor while they work.
+- Import layered SVGs, including AI-generated layered artwork, as editable text, shapes, gradients, and images. Text on a circle or arch stays editable as curved text.
+- Render documents to PNG or SVG from the command line without opening the app.
+
+### Changed
+
+- Documents now store artboards, comments, assets, and fonts in a new versioned format. Documents saved by this release need this release or newer.
+- Moving or resizing a layer brings its mask along unless the mask is unlinked.
+
+### Fixed
+
+- Painting on a layer after moving it inside an artboard lands where you paint and keeps unsaved strokes.
+- Cropping can be undone in one step.
+- Transparent artboards export with a transparent background.
+
 ## v0.10.0 - 2026-12-08
 
 ### Added
