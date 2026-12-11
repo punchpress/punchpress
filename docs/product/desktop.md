@@ -1,5 +1,5 @@
 ---
-summary: Defines desktop-shell product behavior for update visibility, native document commands, open-file events, local files, and packaged app expectations.
+summary: Defines desktop-shell product behavior for update visibility, agent connection setup, native document commands, open-file events, local files, and packaged app expectations.
 read_when:
   - changing Electron shell behavior, update indicators, native menus, desktop file opening, or packaged app UX
   - debugging update prompts, app relaunch behavior, or desktop commands that target the wrong tab
@@ -49,6 +49,25 @@ PunchPress desktop wraps the same editor in an Electron shell.
   editing.
 - Manual install DMGs and auto-update ZIP artifacts are separate release
   surfaces.
+
+## Connecting Agents
+
+Settings › Agents connects coding agents to the desktop app's local MCP
+server (`http://127.0.0.1:29981/mcp`, or `PUNCHPRESS_MCP_PORT`).
+
+- Each listed agent (Claude Code, Codex, Cursor, OpenCode, Antigravity,
+  GitHub Copilot CLI, VS Code) opens a setup page. Add writes a `punchpress`
+  entry to that agent's own config file; Remove takes it out.
+- Edits change only the `punchpress` entry. Comments, key order and other
+  servers survive. A file that is unreadable or fails to parse is never
+  written; the page shows the error and the copyable command or snippet.
+- Every write is atomic, and the previous file is backed up to
+  `agent-config-backups/` in the app's data folder (last five per agent).
+- "Connected" means the agent has a live MCP session right now, matched by
+  the client name it sends. Agents load configs at startup, so after Add the
+  page says to start a new session.
+- `bun run --cwd apps/desktop build:mcpb` packs `punchpress.mcpb` for Claude
+  Desktop; it proxies stdio to the same local endpoint.
 
 ## Intentionally Missing
 
