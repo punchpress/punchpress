@@ -20,9 +20,13 @@ if [[ -n "${PUNCHPRESS_RELEASE_KEYCHAIN_PATH:-}" && -e "${PUNCHPRESS_RELEASE_KEY
   security delete-keychain "${PUNCHPRESS_RELEASE_KEYCHAIN_PATH}" || cleanup_failed=1
 fi
 
-if [[ -n "${PUNCHPRESS_RELEASE_CERTIFICATE_PATH:-}" ]]; then
-  rm -f "${PUNCHPRESS_RELEASE_CERTIFICATE_PATH}" || cleanup_failed=1
-fi
+for material_path in \
+  "${PUNCHPRESS_RELEASE_CERTIFICATE_PATH:-}" \
+  "${PUNCHPRESS_RELEASE_DEV_ID_CA_PATH:-}"; do
+  if [[ -n "${material_path}" ]]; then
+    rm -f "${material_path}" || cleanup_failed=1
+  fi
+done
 
 if [[ "${cleanup_failed}" -ne 0 ]]; then
   echo "Apple signing material cleanup failed." >&2

@@ -32,6 +32,14 @@ security unlock-keychain -p "${keychain_password}" "${keychain_path}"
 security import "${certificate_path}" \
   -P "${APPLE_SIGNING_P12_PASSWORD}" \
   -A -t cert -f pkcs12 -k "${keychain_path}"
+
+# Import Apple's Developer ID G2 intermediate CA into the temporary keychain so
+# codesign validates the full chain even on fresh Macs without it installed.
+dev_id_ca_path="${RUNNER_TEMP}/DeveloperIDG2CA.cer"
+echo "PUNCHPRESS_RELEASE_DEV_ID_CA_PATH=${dev_id_ca_path}" >>"${GITHUB_ENV}"
+curl -fsSL -o "${dev_id_ca_path}" "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer"
+security import "${dev_id_ca_path}" -t cert -k "${keychain_path}"
+
 security set-key-partition-list \
   -S apple-tool:,apple: \
   -k "${keychain_password}" \
