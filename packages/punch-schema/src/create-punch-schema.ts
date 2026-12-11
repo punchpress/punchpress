@@ -80,6 +80,11 @@ const migrations = [
   commentThreadMigrations,
   recordSequence("comment"),
   recordSequence("instance-presence"),
+  // Retired with its record type; files saved while it existed still list it.
+  createMigrationSequence({
+    sequence: [],
+    sequenceId: "com.punchpress.agent-presence",
+  }),
 ];
 
 export const createPunchSchema = ({
