@@ -1,0 +1,160 @@
+import { appendEffectRecipe, type Editor } from "@punchpress/engine";
+import { type ComponentType, type ReactNode, useState } from "react";
+import { StudioPanels } from "@/components/layouts/studio/studio-panels";
+import { EditorToastRegistration } from "@/components/ui/editor-toasts";
+import { ToastProvider } from "@/components/ui/toast";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { EditorRoot } from "@/embed/editor-root";
+
+const examples = import.meta.glob<ComponentType>("./examples/*.tsx", {
+  eager: true,
+  import: "Example",
+});
+
+export const Sample = ({ slug }: { slug: string }) => {
+  const Component = examples[`./examples/${slug}.tsx`];
+  return <Component />;
+};
+
+export const Preview = ({
+  dark,
+  fixture,
+  children,
+}: {
+  dark: boolean;
+  fixture: string;
+  children: ReactNode;
+}) => {
+  const [ready, setReady] = useState(false);
+  return (
+    <EditorRoot
+      autoFocus={false}
+      className="sample-editor"
+      colorScheme={dark ? "dark" : "light"}
+      onMount={(editor) => {
+        if (!editor.nodes.length) {
+          seed(editor, fixture);
+        }
+        setReady(true);
+        return undefined;
+      }}
+    >
+      <TooltipProvider delay={250}>
+        <ToastProvider>
+          <EditorToastRegistration />
+          <StudioPanels>{ready ? children : null}</StudioPanels>
+        </ToastProvider>
+      </TooltipProvider>
+    </EditorRoot>
+  );
+};
+
+const seed = (editor: Editor, fixture: string) => {
+  editor.addArtboardNode({ x: 0, y: 0 });
+  const board = editor.selectedNodeId;
+  editor.addShapeNode({ x: 100, y: 100 }, "star");
+  paintShape(editor, "#ff7053");
+  editor.addShapeNode({ x: 450, y: 320 }, "polygon");
+  paintShape(editor, "#17a27f");
+  const shape = editor.selectedNodeId;
+  if (fixture === "text" || fixture === "document" || fixture === "character") {
+    editor.addTextNode({ x: 160, y: 240 });
+    editor.setEditingText("Peachy");
+    if (fixture === "character") {
+      editor.setEditingSelection({ start: 1, end: 3 });
+      return;
+    }
+    editor.finalizeEditing();
+  }
+  if (fixture === "document") {
+    editor.setSelectedNodes([]);
+  } else if (fixture === "artboard" && board) {
+    editor.select(board);
+  } else if (fixture !== "text" && shape) {
+    editor.select(shape);
+  }
+  if (fixture === "image") {
+    seedImage(editor);
+    return;
+  }
+  configureSelection(editor, fixture, shape);
+};
+
+const seedImage = (editor: Editor) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 120;
+  canvas.height = 80;
+  canvas.getContext("2d")?.fillRect(0, 0, 120, 80);
+  editor.loadDocument(
+    JSON.stringify({
+      version: "1.8",
+      nodes: [
+        {
+          id: "sample-image",
+          parentId: "root",
+          name: "Raster",
+          assetId: "preview-raster",
+          src: canvas.toDataURL(),
+          mimeType: "image/png",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+          type: "image",
+          visible: true,
+          opacity: 1,
+          baseX: 0,
+          baseY: 0,
+          baseWidth: 120,
+          baseHeight: 80,
+          width: 120,
+          height: 80,
+          pixelWidth: 120,
+          pixelHeight: 80,
+        },
+      ],
+    })
+  );
+  editor.select("sample-image");
+};
+const configureSelection = (
+  editor: Editor,
+  fixture: string,
+  shape: string | null
+) => {
+  if (fixture === "colors") {
+    editor.setSelectedNodes(
+      editor.nodes.filter((n) => n.type === "shape").map((n) => n.id)
+    );
+  }
+  if (fixture === "mask" && shape) {
+    editor.addVectorMask("reveal", shape);
+  }
+  if (fixture === "path" || fixture === "point") {
+    editor.convertShapeToPath();
+    if (fixture === "point") {
+      editor.startPathEditing(editor.selectedNodeId);
+      editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
+    }
+  }
+  if (fixture === "depth") {
+    editor.setEffects(appendEffectRecipe([], "bands", 120));
+  }
+  if (fixture === "text") {
+    editor.addEffect();
+  }
+  if (
+    fixture === "eraser" ||
+    fixture === "brush" ||
+    fixture === "marquee" ||
+    fixture === "lasso" ||
+    fixture === "magicWand" ||
+    fixture === "quickSelection"
+  ) {
+    editor.setActiveTool(fixture);
+  }
+};
+
+const paintShape = (editor: Editor, color: string) => {
+  const [fill] = editor.getSelectionColors(editor.selectedNodeIds);
+  if (fill) {
+    editor.setSelectionColor(fill.fieldId, color);
+  }
+};
