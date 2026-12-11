@@ -47,8 +47,15 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
 
     let handle: number | null = null;
     let latest = 0;
+    let pendingAfterStroke = false;
+    const isStrokeActive = () =>
+      Boolean(editor.rasterStrokeRuntime?.hasActiveSession?.());
     const render = () => {
       handle = null;
+      if (isStrokeActive()) {
+        pendingAfterStroke = true;
+        return;
+      }
       latest += 1;
       const request = latest;
 
@@ -67,6 +74,11 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
       );
     };
     const schedule = () => {
+      if (isStrokeActive()) {
+        pendingAfterStroke = true;
+        return;
+      }
+
       if (handle === null) {
         handle = whenIdle(render);
       }
@@ -84,10 +96,19 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
     const unsubscribe = drawsPixels
       ? subscribePixels(editor, nodeId, part, schedule)
       : null;
+    const unsubscribeStrokeEnd = drawsPixels
+      ? editor.subscribeInteractionPreview(() => {
+          if (pendingAfterStroke && !isStrokeActive()) {
+            pendingAfterStroke = false;
+            schedule();
+          }
+        })
+      : null;
 
     return () => {
       latest += 1;
       unsubscribe?.();
+      unsubscribeStrokeEnd?.();
 
       if (handle !== null) {
         cancelIdle(handle);

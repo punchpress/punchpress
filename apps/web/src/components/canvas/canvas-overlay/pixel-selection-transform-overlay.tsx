@@ -1,3 +1,4 @@
+import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
 import { CheckIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -10,15 +11,21 @@ const OUTLINE_HANDLES = ["nw", "ne", "se", "sw"];
 // Render-only: the engine hit-tests and drags the box; presses on the
 // canvas reach `editor.pixelSelection.transform` through the canvas host.
 export const CanvasPixelSelectionTransformOverlay = () => {
-  const editor = useEditor();
   const overlay = useEditorSurfaceValue((activeEditor) =>
     activeEditor.pixelSelection.transform.getOverlay()
   );
-  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
 
   if (!overlay) {
     return null;
   }
+
+  return <ActivePixelSelectionTransformOverlay overlay={overlay} />;
+};
+
+const ActivePixelSelectionTransformOverlay = ({ overlay }) => {
+  incrementPerfCounter(PERF_COUNTERS.renderPixelSelectionOverlay);
+  const editor = useEditor();
+  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
 
   const handleSize = HANDLE_PX / zoom;
   const byHandle = Object.fromEntries(

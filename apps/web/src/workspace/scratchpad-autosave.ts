@@ -1,13 +1,30 @@
+import {
+  incrementPerfCounter,
+  PERF_COUNTERS,
+  PERF_SPANS,
+  recordPerfSpan,
+} from "@punchpress/engine";
+
 interface ScratchpadEditor {
   hasOpenHistoryStep?: boolean;
+  rasterStrokeRuntime?: { hasActiveSession: () => boolean };
   serializeDocumentAsync: () => Promise<string>;
-  sessionStore: { subscribe: (listener: () => void) => () => void };
+  sessionStore?: { subscribe: (listener: () => void) => () => void };
+  subscribeDocumentChange?: (listener: () => void) => () => void;
 }
+
+const getNow = () =>
+  typeof performance === "undefined" ? Date.now() : performance.now();
+
+const isEditorBusy = (editor: ScratchpadEditor) =>
+  Boolean(
+    editor.hasOpenHistoryStep || editor.rasterStrokeRuntime?.hasActiveSession()
+  );
 
 export const createScratchpadAutosave = (
   editor: ScratchpadEditor,
   save: (contents: string) => Promise<unknown>,
-  delayMs = 400
+  delayMs = 2000
 ) => {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   let pendingWrite = Promise.resolve();
@@ -27,7 +44,7 @@ export const createScratchpadAutosave = (
         .then(async () => {
           // A timed write queued behind a slow save can start after a gesture
           // opened; hand it back to the timer instead of serializing now.
-          if (timed && editor.hasOpenHistoryStep) {
+          if (timed && isEditorBusy(editor)) {
             if (queuedRevision === writeRevision) {
               queuedRevision = savedRevision;
             }
@@ -35,7 +52,20 @@ export const createScratchpadAutosave = (
             return false;
           }
 
-          await save(await editor.serializeDocumentAsync());
+          const startedAt = getNow();
+          incrementPerfCounter(PERF_COUNTERS.autosaveSerializeCount);
+          const contents = await editor.serializeDocumentAsync();
+          const endedAt = getNow();
+
+          recordPerfSpan({
+            depth: 0,
+            durationMs: endedAt - startedAt,
+            endMs: endedAt,
+            label: PERF_SPANS.autosaveSerializeRun,
+            startMs: startedAt,
+          });
+
+          await save(contents);
           return true;
         })
         .then(
@@ -74,7 +104,7 @@ export const createScratchpadAutosave = (
   const arm = () => {
     clearTimeout(timeoutId);
     timeoutId = setTimeout(() => {
-      if (editor.hasOpenHistoryStep) {
+      if (isEditorBusy(editor)) {
         arm();
         return;
       }
@@ -88,7 +118,9 @@ export const createScratchpadAutosave = (
     arm();
   };
 
-  const unsubscribe = editor.sessionStore.subscribe(schedule);
+  const unsubscribe = editor.subscribeDocumentChange
+    ? editor.subscribeDocumentChange(schedule)
+    : (editor.sessionStore?.subscribe(schedule) ?? (() => undefined));
 
   return {
     flush,

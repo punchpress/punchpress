@@ -33,6 +33,7 @@ import {
   rasterFrameBrushBenchmark,
   rasterFrameBrushStablePlaneBenchmark,
 } from "./benchmarks/raster-frame-brush-benchmark";
+import { rasterNewLayerBrushColdBenchmark } from "./benchmarks/raster-new-layer-brush-benchmark";
 import { shapeDragBenchmarkLarge } from "./benchmarks/square-drag-benchmark";
 import { strokeAlignmentBenchmarks } from "./benchmarks/stroke-alignment-benchmark";
 import {
@@ -43,6 +44,7 @@ import {
   largeSvgPathPointDragBenchmark,
   simpleVectorPathPointDragBenchmark,
 } from "./benchmarks/vector-path-point-benchmark";
+import { workflowCreativeSessionBenchmark } from "./benchmarks/workflow-creative-session-benchmark";
 
 export const performanceBenchmarks = [
   largeSvgPointerDragBenchmark,
@@ -64,6 +66,7 @@ export const performanceBenchmarks = [
   rasterResizeBenchmark,
   rasterFrameBrushBenchmark,
   rasterFrameBrushStablePlaneBenchmark,
+  rasterNewLayerBrushColdBenchmark,
   rasterHighZoomBrushBenchmark,
   rasterHighZoomBenchmark,
   rasterLargestSupportedPlaneBenchmark,
@@ -74,6 +77,7 @@ export const performanceBenchmarks = [
   ...strokeAlignmentBenchmarks,
   ...dropShadowBenchmarks,
   ...groupActionBenchmarks,
+  workflowCreativeSessionBenchmark,
   idleSoakBenchmark,
   shapeDragBenchmarkLarge,
   textDragBenchmark,

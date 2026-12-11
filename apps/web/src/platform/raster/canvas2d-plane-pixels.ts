@@ -37,10 +37,12 @@ export const createCanvas2dPlanePixels = ({
   capabilities,
   getRecord,
   notifyPresentation,
+  onPixelsMutated,
 }: {
   capabilities: Canvas2dRasterCapabilities;
   getRecord: (targetId: string) => ResidentRecord | undefined;
   notifyPresentation: (targetId: string) => void;
+  onPixelsMutated?: (targetId: string) => void;
 }): PlanePixelAccess => {
   const getIdleRecord = (targetId: string) => {
     const record = getRecord(targetId);
@@ -157,9 +159,11 @@ export const createCanvas2dPlanePixels = ({
       });
       const apply = (patch) => {
         applyRasterPatches(context, [patch]);
+        onPixelsMutated?.(targetId);
         notifyPresentation(targetId);
       };
 
+      onPixelsMutated?.(targetId);
       notifyPresentation(targetId);
       return { redo: () => apply(after), undo: () => apply(before) };
     },

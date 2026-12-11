@@ -4,6 +4,7 @@ import {
   type CompositeUnit,
   getCompositePlan,
 } from "@punchpress/engine";
+import { getCachedHostRect } from "../canvas-client-point";
 import { type CompositeLayers, reset } from "./composite-layers";
 import { getMaxScale, toDomMatrix } from "./composite-matrix";
 import { paintUnit } from "./composite-painter";
@@ -57,7 +58,7 @@ export const paintComposite = ({
     return null;
   }
 
-  const hostRect = host.getBoundingClientRect();
+  const hostRect = getCachedHostRect(host);
   const devicePixelRatio = window.devicePixelRatio || 1;
   const scale = editor.zoom * devicePixelRatio;
   const camera = new DOMMatrix()

@@ -528,6 +528,7 @@ export interface Editor {
   assets: AssetManager;
   history: HistoryManager<PunchRecord>;
   dirtyCache: { isDirty: boolean; records: unknown; saved: unknown } | null;
+  documentHistoryListeners: Set<() => void>;
   isWritingNodes: boolean;
   projection: NodeProjection;
   savedCheckpoint: DocumentSaveCheckpoint;
@@ -718,8 +719,12 @@ export class Editor {
     this.viewportHeld = false;
     this.viewportPresentationListeners = new Set();
     this.viewportPresentationRevision = 0;
+    this.documentHistoryListeners = new Set();
     this.history = new HistoryManager<PunchRecord>({
       onChange: () => {
+        for (const listener of this.documentHistoryListeners) {
+          listener();
+        }
         this.notifyDirtyStateChanged();
         this.maskSurfaces.retain(() =>
           getReachableMasks([
@@ -2457,6 +2462,20 @@ export class Editor {
     return () => {
       unsubscribeStore();
       this.dirtyStateListeners.delete(listener);
+    };
+  }
+
+  // Fires only when saved document records or history effects change
+  // (excludes hover, selection, tool, and viewport session updates).
+  subscribeDocumentChange(listener: () => void) {
+    const unsubscribeStore = this.store.listen(listener, {
+      scope: "document",
+    });
+    this.documentHistoryListeners.add(listener);
+
+    return () => {
+      unsubscribeStore();
+      this.documentHistoryListeners.delete(listener);
     };
   }
 

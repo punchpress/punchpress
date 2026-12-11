@@ -1,13 +1,18 @@
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { shiftMask } from "../masks/mask-rebase";
 import { MaskStrokeSession } from "../masks/mask-stroke-session";
-import { measurePerf } from "../perf/perf-hooks";
-import { PERF_SPANS } from "../perf/perf-labels";
+import {
+  incrementPerfCounter,
+  measurePerf,
+  recordPerfSpan,
+} from "../perf/perf-hooks";
+import { PERF_COUNTERS, PERF_SPANS } from "../perf/perf-labels";
 import type {
   RasterHistoryPatch,
   RasterOperation,
   RasterPoint,
   RasterStrokeSettings,
+  RasterSurface,
   RasterTarget,
 } from "../raster/contracts";
 import { getRasterStrokeReach } from "../raster/settings";
@@ -19,6 +24,7 @@ import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
 } from "../primitives/rotation";
+import { getNow, requestRasterFrame } from "./brush-runtime";
 import {
   getImageLocalPoint,
   getRasterTargetState,
@@ -210,17 +216,28 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private completed = false;
   private completionPoint: RasterPoint | null = null;
   private historyMark: unknown;
+  private isNewBlankTarget: boolean;
   private node: any;
   private operation: RasterOperation;
   private pendingPoints: RasterPoint[];
   private presentationDirtyBounds: RasterTarget["bounds"] | null = null;
   private settings: RasterStrokeSettings;
+  private startedAt: number;
   private stroke: ReturnType<typeof createRasterStroke> | null = null;
   private surfaceExtension: RasterHistoryPatch | null = null;
   private target: RasterTarget;
   private tool: RasterStrokeRuntime;
 
-  constructor({ node, operation, point, settings, tool }) {
+  constructor({
+    isNewBlankTarget = false,
+    node,
+    operation,
+    point,
+    settings,
+    tool,
+  }) {
+    this.startedAt = getNow();
+    this.isNewBlankTarget = isNewBlankTarget;
     this.committedDocumentNodes = tool.editor.nodes;
     this.node = node;
     this.operation = operation;
@@ -237,7 +254,16 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     this.node = tool.editor.getNode(node.id) || node;
     this.target = getRasterStrokeTarget(tool.editor, this.node);
     this.includePresentationPoint(point);
-    this.ready = this.prepare().catch((error) => {
+
+    const immediateSurface = this.resolveImmediateSurface();
+
+    if (immediateSurface) {
+      this.startStroke(immediateSurface);
+      this.ready = Promise.resolve();
+      return;
+    }
+
+    this.ready = this.prepareAsync().catch((error) => {
       if (!this.cancelled) {
         this.cancelled = true;
         this.pendingPoints = [];
@@ -354,7 +380,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     this.surfaceExtension = null;
   }
 
-  private async prepare() {
+  private resolveImmediateSurface(): RasterSurface | null {
     this.surfaceExtension = extendResidentSurface(
       this.tool.editor,
       this.node,
@@ -365,6 +391,39 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       this.target = getRasterStrokeTarget(this.tool.editor, this.node);
     }
 
+    const runtime = this.tool.editor.rasterSurface;
+    const existing = runtime?.resolveSurface?.(this.target) || null;
+
+    if (existing) {
+      return existing;
+    }
+
+    if (!(this.isNewBlankTarget && runtime?.createBlankSurface)) {
+      return null;
+    }
+
+    const created = runtime.createBlankSurface({
+      bounds: this.target.bounds,
+      height: this.target.pixelSize.height,
+      id: this.node.id,
+      sourceBounds: {
+        height: this.node.baseHeight ?? this.node.height,
+        width: this.node.baseWidth ?? this.node.width,
+        x: this.node.baseX ?? 0,
+        y: this.node.baseY ?? 0,
+      },
+      src: this.node.src,
+      width: this.target.pixelSize.width,
+    });
+
+    if (created) {
+      this.target = getRasterStrokeTarget(this.tool.editor, this.node);
+    }
+
+    return created || null;
+  }
+
+  private async prepareAsync() {
     const resident = await ensureResidentRasterSurface(
       this.tool.editor,
       this.node,
@@ -384,10 +443,20 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       throw new Error(`Raster ${this.node.id} has no resident Canvas surface.`);
     }
 
+    this.startStroke(surface);
+  }
+
+  private startStroke(surface: RasterSurface) {
     const [firstPoint, ...remainingPoints] = this.pendingPoints;
 
     if (!firstPoint) {
       return;
+    }
+
+    const lagMs = Math.max(0, getNow() - this.startedAt);
+    const lagFrames = lagMs > 16.7 ? Math.floor(lagMs / 16.667) : 0;
+    if (lagFrames > 0) {
+      incrementPerfCounter(PERF_COUNTERS.rasterStrokeVisualLagFrames, lagFrames);
     }
 
     this.stroke = measurePerf(PERF_SPANS.rasterStrokeBegin, () =>
@@ -409,6 +478,18 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
         remainingPoints.map((point) => getImageLocalPoint(this.node, point))
       );
     }
+
+    const startedAt = this.startedAt;
+    requestRasterFrame(() => {
+      const paintedAt = getNow();
+      recordPerfSpan({
+        depth: 0,
+        durationMs: Math.max(0, paintedAt - startedAt),
+        endMs: paintedAt,
+        label: PERF_SPANS.rasterStrokeFirstVisiblePaint,
+        startMs: startedAt,
+      });
+    });
   }
 
   private includePresentationPoint(point: RasterPoint) {
@@ -632,6 +713,9 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
     }
 
     this.delegate = new StableRasterStrokeSession({
+      isNewBlankTarget:
+        this.targetState.kind === "create" ||
+        this.targetState.kind === "materialize",
       node,
       operation: this.operation,
       point: clippedStartPoint,

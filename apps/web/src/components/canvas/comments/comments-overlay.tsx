@@ -1,3 +1,4 @@
+import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
 import { cn } from "@/lib/utils";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { CommentPin } from "./comment-pin";
@@ -9,7 +10,15 @@ import { useCommentPins } from "./use-comment-pins";
 // Comment pins, the region being drawn, the composer and the open thread,
 // in screen space above the canvas. Wheel events over it pan the canvas.
 // A raster crop hides it but keeps it mounted, so a draft survives.
+// Only mounts camera/drag/node subscriptions when comments or drafts exist.
 export const CommentsOverlay = () => {
+  const hasActiveComments = useEditorValue(selectHasActiveComments);
+
+  return hasActiveComments ? <ActiveCommentsOverlay /> : null;
+};
+
+const ActiveCommentsOverlay = () => {
+  incrementPerfCounter(PERF_COUNTERS.renderCommentsOverlay);
   const pins = useCommentPins();
   const isRasterCropping = useEditorValue(selectIsRasterCropping);
   const { openThreadId, pending, regionDraft } =
@@ -41,6 +50,14 @@ export const CommentsOverlay = () => {
     </div>
   );
 };
+
+const selectHasActiveComments = (editor, state) =>
+  Boolean(
+    state.comments.openThreadId ||
+      state.comments.pending ||
+      state.comments.regionDraft ||
+      editor.getCommentThreads().length > 0
+  );
 
 const selectCommentUi = (_, state) => state.comments;
 

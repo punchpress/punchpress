@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import {
@@ -26,7 +27,7 @@ const listBenchmarks = (json = false) => {
 
 const printUsage = () => {
   console.log(
-    "Usage: bun run perf [--headed] [--json] [--flame] [--trace] [--frames <count>] [--node-count <count>] [--timeout-ms <ms>] [--dpr <scale>] [--browser chromium] [--viewport <width>x<height>] [--prod] <benchmark-id>"
+    "Usage: bun run perf [--headed] [--json] [--flame] [--trace] [--frames <count>] [--node-count <count>] [--timeout-ms <ms>] [--dpr <scale>] [--browser chromium] [--viewport <width>x<height>] [--prod] [--reuse-build] [--trials <count>] <benchmark-id>"
   );
   console.log(
     "Usage: bun run perf:json <benchmark-id> | bun run perf:flame <benchmark-id> | bun run perf:trace <benchmark-id>"
@@ -49,6 +50,24 @@ const formatSummary = (summary: {
     `slow=${summary.slowFrameCount}`,
   ].join(" ");
 };
+
+const summarizeNumbers = (values: number[]) => {
+  const sorted = [...values].sort((left, right) => left - right);
+  const mid = Math.floor(sorted.length / 2);
+  const median =
+    sorted.length % 2 === 1
+      ? (sorted[mid] ?? 0)
+      : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+
+  return {
+    max: sorted.at(-1) ?? 0,
+    median,
+    min: sorted[0] ?? 0,
+  };
+};
+
+const formatRange = (stat: { max: number; median: number; min: number }, unit = "ms") =>
+  `${stat.median.toFixed(1)}${unit} [${stat.min.toFixed(1)}-${stat.max.toFixed(1)}${unit}]`;
 
 const toCliResult = (
   result: Record<string, unknown>,
@@ -91,6 +110,8 @@ const parseArgs = (args: string[]) => {
   let browser: string | null = null;
   let viewport: string | null = null;
   let production = false;
+  let reuseBuild = false;
+  let trials = 1;
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
@@ -137,8 +158,24 @@ const parseArgs = (args: string[]) => {
       continue;
     }
 
+    if (arg === "--trials") {
+      trials = Number(args[index + 1]);
+
+      if (!Number.isInteger(trials) || trials < 1) {
+        throw new Error(`Invalid --trials value: ${args[index + 1]}`);
+      }
+
+      index += 1;
+      continue;
+    }
+
     if (arg === "--prod") {
       production = true;
+      continue;
+    }
+
+    if (arg === "--reuse-build") {
+      reuseBuild = true;
       continue;
     }
 
@@ -220,7 +257,9 @@ const parseArgs = (args: string[]) => {
     list,
     nodeCount,
     production,
+    reuseBuild,
     trace,
+    trials,
     timeoutMs,
     viewport,
   };
@@ -275,68 +314,108 @@ const run = async () => {
     args.push("--headed");
   }
 
-  const exitCode = await new Promise<number>((resolve, reject) => {
-    const child = spawn("bun", args, {
-      cwd: process.cwd(),
-      env: {
-        ...process.env,
-        PUNCHPRESS_BENCHMARK_ID: benchmark.id,
-        PUNCHPRESS_PERFORMANCE_RESULT_PATH: resultArtifactPath,
-        PUNCHPRESS_PERFORMANCE_SNAPSHOT_PATH: snapshotArtifactPath,
-        PUNCHPRESS_PERFORMANCE_TRACE_PATH: traceArtifactPath,
-        PUNCHPRESS_PERFORMANCE_TIMEOUT_MS: String(options.timeoutMs),
-        ...(options.frames
-          ? { PUNCHPRESS_BENCHMARK_FRAMES: String(options.frames) }
-          : {}),
-        ...(options.nodeCount
-          ? { PUNCHPRESS_BENCHMARK_NODE_COUNT: String(options.nodeCount) }
-          : {}),
-        ...(options.production ? { PUNCHPRESS_PERF_PROD: "1" } : {}),
-        ...(options.dpr
-          ? { PUNCHPRESS_BENCHMARK_DPR: String(options.dpr) }
-          : {}),
-        ...(options.browser
-          ? { PUNCHPRESS_BENCHMARK_BROWSER: options.browser }
-          : {}),
-        ...(options.viewport
-          ? { PUNCHPRESS_BENCHMARK_VIEWPORT: options.viewport }
-          : {}),
-        ...(options.flame || options.trace
-          ? { PUNCHPRESS_CAPTURE_FLAME_SPANS: "1" }
-          : {}),
-        ...(options.trace ? { PUNCHPRESS_CAPTURE_CHROME_TRACE: "1" } : {}),
-      },
-      stdio: "inherit",
+  const cpuCount = os.cpus().length;
+  const [load1m = 0] = os.loadavg();
+  if (load1m > cpuCount * 0.75 && !options.json) {
+    console.warn(
+      `[perf] Warning: host load1m=${load1m.toFixed(2)} on ${cpuCount} CPUs (>75%). Results may be noisy.`
+    );
+  }
+
+  const results: Array<Record<string, any>> = [];
+
+  for (let trial = 0; trial < options.trials; trial += 1) {
+    const reuseBuildForTrial = options.reuseBuild || trial > 0;
+    const exitCode = await new Promise<number>((resolve, reject) => {
+      const child = spawn("bun", args, {
+        cwd: process.cwd(),
+        env: {
+          ...process.env,
+          PUNCHPRESS_BENCHMARK_ID: benchmark.id,
+          PUNCHPRESS_PERFORMANCE_RESULT_PATH: resultArtifactPath,
+          PUNCHPRESS_PERFORMANCE_SNAPSHOT_PATH: snapshotArtifactPath,
+          PUNCHPRESS_PERFORMANCE_TRACE_PATH: traceArtifactPath,
+          PUNCHPRESS_PERFORMANCE_TIMEOUT_MS: String(options.timeoutMs),
+          ...(options.frames
+            ? { PUNCHPRESS_BENCHMARK_FRAMES: String(options.frames) }
+            : {}),
+          ...(options.nodeCount
+            ? { PUNCHPRESS_BENCHMARK_NODE_COUNT: String(options.nodeCount) }
+            : {}),
+          ...(options.production ? { PUNCHPRESS_PERF_PROD: "1" } : {}),
+          ...(reuseBuildForTrial ? { PUNCHPRESS_PERF_REUSE_BUILD: "1" } : {}),
+          ...(options.dpr
+            ? { PUNCHPRESS_BENCHMARK_DPR: String(options.dpr) }
+            : {}),
+          ...(options.browser
+            ? { PUNCHPRESS_BENCHMARK_BROWSER: options.browser }
+            : {}),
+          ...(options.viewport
+            ? { PUNCHPRESS_BENCHMARK_VIEWPORT: options.viewport }
+            : {}),
+          ...(options.flame || options.trace
+            ? { PUNCHPRESS_CAPTURE_FLAME_SPANS: "1" }
+            : {}),
+          ...(options.trace ? { PUNCHPRESS_CAPTURE_CHROME_TRACE: "1" } : {}),
+        },
+        stdio: "inherit",
+      });
+
+      child.on("error", reject);
+      child.on("exit", (code) => resolve(code ?? 1));
     });
 
-    child.on("error", reject);
-    child.on("exit", (code) => resolve(code ?? 1));
-  });
+    if (exitCode !== 0) {
+      process.exitCode = exitCode;
+      return;
+    }
 
-  if (exitCode !== 0) {
-    process.exitCode = exitCode;
-    return;
+    if (!existsSync(resultArtifactPath)) {
+      console.error(`Missing benchmark result artifact: ${resultArtifactPath}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    results.push(JSON.parse(readFileSync(resultArtifactPath, "utf8")));
   }
 
-  if (!existsSync(resultArtifactPath)) {
-    console.error(`Missing benchmark result artifact: ${resultArtifactPath}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  const result = JSON.parse(readFileSync(resultArtifactPath, "utf8"));
+  const result = results.at(-1)!;
+  const trialStats =
+    options.trials > 1
+      ? {
+          cpuCount,
+          fps: summarizeNumbers(results.map((r) => r.summary.fps)),
+          load1m: Number(load1m.toFixed(2)),
+          maxFrameMs: summarizeNumbers(
+            results.map((r) => r.summary.maxFrameMs)
+          ),
+          p50FrameMs: summarizeNumbers(
+            results.map((r) => r.summary.p50FrameMs)
+          ),
+          p95FrameMs: summarizeNumbers(
+            results.map((r) => r.summary.p95FrameMs)
+          ),
+          slowFrameCount: summarizeNumbers(
+            results.map((r) => r.summary.slowFrameCount)
+          ),
+          trials: options.trials,
+        }
+      : undefined;
 
   if (options.json) {
     console.log(
       JSON.stringify(
-        options.trace
-          ? toCliResult(
-              result,
-              resultArtifactPath,
-              snapshotArtifactPath,
-              traceArtifactPath
-            )
-          : toCliResult(result, resultArtifactPath, snapshotArtifactPath),
+        {
+          ...(options.trace
+            ? toCliResult(
+                result,
+                resultArtifactPath,
+                snapshotArtifactPath,
+                traceArtifactPath
+              )
+            : toCliResult(result, resultArtifactPath, snapshotArtifactPath)),
+          ...(trialStats ? { trialStats } : {}),
+        },
         null,
         2
       )
@@ -346,7 +425,22 @@ const run = async () => {
 
   console.log("");
   console.log(`${benchmark.label}`);
-  console.log(formatSummary(result.summary));
+  if (trialStats) {
+    console.log(
+      `trials=${trialStats.trials} (${cpuCount} CPUs, load1m=${trialStats.load1m})`
+    );
+    console.log(
+      [
+        `fps=${formatRange(trialStats.fps, "")}`,
+        `p50=${formatRange(trialStats.p50FrameMs)}`,
+        `p95=${formatRange(trialStats.p95FrameMs)}`,
+        `max=${formatRange(trialStats.maxFrameMs)}`,
+        `slow=${formatRange(trialStats.slowFrameCount, "")}`,
+      ].join(" ")
+    );
+  } else {
+    console.log(formatSummary(result.summary));
+  }
   console.log(`result: ${path.relative(process.cwd(), resultArtifactPath)}`);
   console.log(
     `snapshot: ${path.relative(process.cwd(), snapshotArtifactPath)}`

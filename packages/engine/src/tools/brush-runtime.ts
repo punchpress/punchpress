@@ -1,3 +1,9 @@
+import { incrementPerfCounter } from "../perf/perf-hooks";
+import { PERF_COUNTERS } from "../perf/perf-labels";
+
+export const TRANSPARENT_1PX_PNG_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
 export const getNow = () => {
   return typeof performance === "undefined" ? Date.now() : performance.now();
 };
@@ -86,6 +92,7 @@ export const createTransparentImageDataUrl = (width, height) => {
     return "";
   }
 
+  incrementPerfCounter(PERF_COUNTERS.rasterSurfaceSyncEncodeCount);
   return canvas.toDataURL("image/png");
 };
 

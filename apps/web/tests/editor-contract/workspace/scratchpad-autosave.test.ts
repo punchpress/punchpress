@@ -273,3 +273,103 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
   expect(saved).toEqual(["first", "second"]);
   await autosave.dispose();
 });
+
+test("non-document session changes (hover, selection, tool switch, viewport) do not schedule autosave", async () => {
+  const { Editor } = await import("@punchpress/engine");
+  const editor = new Editor();
+  editor.insertNodes([
+    {
+      background: "#ffffff",
+      height: 400,
+      id: "frame-1",
+      locked: false,
+      name: "Frame 1",
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "artboard",
+      visible: true,
+      width: 400,
+    },
+  ]);
+
+  let serializeCount = 0;
+  const originalSerialize = editor.serializeDocumentAsync.bind(editor);
+  editor.serializeDocumentAsync = () => {
+    serializeCount += 1;
+    return originalSerialize();
+  };
+
+  const saved: string[] = [];
+  const autosave = createScratchpadAutosave(
+    editor,
+    (contents) => {
+      saved.push(contents);
+      return Promise.resolve();
+    },
+    15
+  );
+
+  // Pure session / UI state writes — none of these change the saved document.
+  editor.setHoveredNode("frame-1");
+  editor.select("frame-1");
+  editor.setActiveTool("brush");
+  editor.setSnapGuides([{ axis: "x", from: 0, to: 100, value: 50 }]);
+  editor.setViewport({ x: 120, y: 80, zoom: 1.5 });
+  editor.setHoveredNode(null);
+
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(serializeCount).toBe(0);
+  expect(saved).toEqual([]);
+  await autosave.dispose();
+});
+
+test("document edits on a real Editor still trigger scratchpad autosave", async () => {
+  const { Editor } = await import("@punchpress/engine");
+  const editor = new Editor();
+  const saved: string[] = [];
+  const autosave = createScratchpadAutosave(
+    editor,
+    (contents) => {
+      saved.push(contents);
+      return Promise.resolve();
+    },
+    15
+  );
+
+  editor.addEmptyLayer();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(saved.length).toBe(1);
+  await autosave.dispose();
+});
+
+test("an active raster stroke defers timed autosave even when history step is not open", async () => {
+  const { editor, edit } = createEditor();
+  let strokeActive = true;
+  const strokeEditor = {
+    ...editor,
+    hasOpenHistoryStep: false,
+    rasterStrokeRuntime: {
+      hasActiveSession: () => strokeActive,
+    },
+  };
+  const saved: string[] = [];
+  const autosave = createScratchpadAutosave(
+    strokeEditor,
+    (contents) => {
+      saved.push(contents);
+      return Promise.resolve();
+    },
+    10
+  );
+
+  edit("during-stroke");
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  expect(saved).toEqual([]);
+
+  strokeActive = false;
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  expect(saved).toEqual(["during-stroke"]);
+  await autosave.dispose();
+});

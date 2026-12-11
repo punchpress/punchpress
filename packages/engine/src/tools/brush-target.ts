@@ -8,7 +8,7 @@ import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
 } from "../primitives/rotation";
-import { createTransparentImageDataUrl } from "./brush-runtime";
+import { TRANSPARENT_1PX_PNG_DATA_URL } from "./brush-runtime";
 
 const BRUSH_LAYER_PADDING_MULTIPLIER = 2;
 
@@ -174,7 +174,7 @@ const createBrushImageNode = ({
     height,
     mimeType: "image/png",
     name: name || "Layer",
-    src: createTransparentImageDataUrl(width, height),
+    src: TRANSPARENT_1PX_PNG_DATA_URL,
     width,
   });
 

@@ -37,7 +37,8 @@ export const createCanvas2dRasterSurface = (
   notifyPresentationChanged: () => void = () => undefined,
   brushTipCache: Canvas2dBrushTipCache = createCanvas2dBrushTipCache(
     capabilities
-  )
+  ),
+  onPixelsMutated: () => void = () => undefined
 ): Canvas2dRasterSurface => {
   let uncommittedPatches: readonly Canvas2dRasterPatch[] = [];
 
@@ -51,7 +52,8 @@ export const createCanvas2dRasterSurface = (
         brushTipCache,
         (patches) => {
           uncommittedPatches = patches;
-        }
+        },
+        onPixelsMutated
       );
 
       return session;
@@ -66,7 +68,8 @@ const createCanvas2dRasterSurfaceSession = (
   capabilities: Canvas2dRasterCapabilities,
   notifyPresentationChanged: () => void,
   brushTipCache: Canvas2dBrushTipCache,
-  setUncommittedPatches: (patches: readonly Canvas2dRasterPatch[]) => void
+  setUncommittedPatches: (patches: readonly Canvas2dRasterPatch[]) => void,
+  onPixelsMutated: () => void
 ): RasterSurfaceSession => {
   const context = requireCanvas2dContext(canvas);
   let dirtyRegion: RasterDirtyRegion | null = null;
@@ -142,7 +145,6 @@ const createCanvas2dRasterSurfaceSession = (
         notifyPresentationChanged();
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDabs, dabs.length);
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDirectPresentation);
-        incrementPerfCounter(PERF_COUNTERS.rasterStrokeVisualLagFrames, 0);
       };
 
       measurePerf(PERF_SPANS.rasterStrokeApplyDabs, () => {
@@ -175,6 +177,7 @@ const createCanvas2dRasterSurfaceSession = (
             PERF_COUNTERS.rasterStrokeDirtyAreaPixels,
             dirtyRegion.width * dirtyRegion.height
           );
+          onPixelsMutated();
         }
 
         const afterPatch = dirtyRegion
@@ -193,7 +196,8 @@ const createCanvas2dRasterSurfaceSession = (
                 patch: createStrokePatch(
                   context,
                   { after: afterPatch, before: beforePatch },
-                  notifyPresentationChanged
+                  notifyPresentationChanged,
+                  onPixelsMutated
                 ),
               }
             : {}),
@@ -212,14 +216,17 @@ const createStrokePatch = (
     after,
     before,
   }: { after: Canvas2dRasterPatch; before: Canvas2dRasterPatch },
-  notifyPresentationChanged: () => void
+  notifyPresentationChanged: () => void,
+  onPixelsMutated: () => void
 ) => ({
   redo: () => {
     applyRasterPatches(context, [after]);
+    onPixelsMutated();
     notifyPresentationChanged();
   },
   undo: () => {
     applyRasterPatches(context, [before]);
+    onPixelsMutated();
     notifyPresentationChanged();
   },
 });

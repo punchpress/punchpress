@@ -28,6 +28,9 @@ const runBenchmark = async (page, benchmarkId: string) => {
 };
 
 test.describe.configure({ mode: "serial" });
+test.beforeEach(() => {
+  test.setTimeout(120_000);
+});
 
 test("50-node drag does not rerender node wrappers during motion", async ({
   page,

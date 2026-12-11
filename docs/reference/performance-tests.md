@@ -244,6 +244,8 @@ Raster adapter gates:
 | `raster-resize` | Resizes one resident `4500 × 5400` Raster to `3600 × 4320`, gates synchronous pointer release below 50 ms, and records resident/transient RGBA allocation expectations. |
 | `raster-frame-brush` | Draws one rapid default Hard Round stroke through the canvas pointer-event path across an initially empty `4500 × 5400` Frame at 12% zoom. |
 | `raster-frame-brush-stable-plane` | Repeats `raster-frame-brush` after corner marks have expanded the Raster content bounds. Compare the pair to detect latency caused by content-bound growth rather than brush work. |
+| `raster-new-layer-brush-cold` | Creates a new empty layer above an existing painted layer in a `4500 × 5400` Frame, switches to Brush, and immediately draws with zero warmup. Gated structurally by `new-layer-brush-startup.spec.ts`. |
+| `workflow-creative-session` | Multi-step creative session (new layer brush, snapping drag, layer mask paint, Quick Mask, comments pan/zoom, undo/redo) to surface real cross-feature limiters. |
 | `raster-high-zoom` | Pans a resident `4500 × 5400` Frame/Raster at 12,800% with exact samples and the Frame-local pixel grid visible. |
 | `raster-high-zoom-brush` | Draws a continuous 24 px Hard Round curve on a resident `720 × 720` Raster at 1,097% and verifies exact displayed pixels track the working surface. |
 | `raster-largest-supported-plane-exploratory` | Exercises first Dab, held input, release, encode, export, and memory on a `10000 × 10000` resident plane at the current `100,000,000`-pixel area cap. Exploratory only; not a product size promise. |
@@ -268,6 +270,12 @@ dense center control with repeated held-pointer exits and re-entries at the
 Frame edge, measuring event-to-frame and direct working-pixel visibility. The
 gate also verifies sample continuity, round-cap re-entry coverage, and bounded
 working-canvas expansion.
+
+`new-layer-brush-startup.spec.ts` and `idle-overlays-render-path.spec.ts` are
+hardware-independent structural gates: they assert zero blank-PNG decodes, zero
+sync `toDataURL` encodes, zero autosave serializations during strokes, zero
+renders from idle comments/collaborators/pixel-selection overlays during drag,
+and zero unrelated composite repaints.
 
 Together, the `4500 × 5400` Frame scenarios at 12% and the `5000 × 5000`
 held-brush gates at 15% cover normal low-zoom activation, progressively larger
@@ -297,7 +305,9 @@ source of truth for the in-app pane and JSON artifacts.
 
 The command-line runner starts Playwright, opens the app, opens the performance
 pane, runs one benchmark scenario, then writes the controller snapshot and
-result JSON.
+result JSON. Pass `--prod` for production timings, `--reuse-build` to skip
+rebuilding `apps/web/dist/perf`, and `--trials <n>` to run multiple trials and
+report median + min–max range alongside host CPU load.
 
 Timings come from inside the app:
 
@@ -310,6 +320,16 @@ Timings come from inside the app:
 
 Node is not the timing source. It only launches the browser run and prints the
 JSON result.
+
+## Benchmark Checklist
+
+Before trusting a timing number or declaring a win:
+
+1. **Measure in `--prod`** — dev React + StrictMode double effects distort frame times.
+2. **Run multiple trials (`--trials 5`)** — report median and min–max range; reject any delta smaller than the run-to-run spread or measured on a busy host.
+3. **Verify the work ran inside the timed window** — never `await ready` or `probe.reset()` before measuring interactive startup; assert real mutations/dabs happened.
+4. **Separate timing from diagnostics** — collect clean numbers without `--trace`, then run `--flame` / `--trace` separately to find the limiter.
+5. **Prefer structural gates in CI** — assert deterministic counters (renders, decodes, encodes, composite repaints) over noisy wall-clock thresholds.
 
 ## Budgets
 

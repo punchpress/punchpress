@@ -1,4 +1,7 @@
 import {
+  incrementPerfCounter,
+  measurePerf,
+  PERF_COUNTERS,
   PERF_SPANS,
   type RasterSurfaceResolver,
   recordPerfSpan,
@@ -53,8 +56,27 @@ export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
   subscribePresentation: (targetId: string, listener: () => void) => () => void;
 }
 
-interface SurfaceRecord {
+interface CachedSurfaceSnapshot {
   key: string;
+  result: {
+    height: number;
+    pixelHeight: number;
+    pixelWidth: number;
+    src: string;
+    width: number;
+  };
+}
+
+interface PendingSurfaceSnapshot {
+  key: string;
+  promise: Promise<CachedSurfaceSnapshot["result"]>;
+}
+
+interface SurfaceRecord {
+  cachedSnapshot: CachedSurfaceSnapshot | null;
+  key: string;
+  pendingSnapshot: PendingSurfaceSnapshot | null;
+  pixelVersion: number;
   presentation: Canvas2dRasterPresentation;
   source: string;
   surface: Canvas2dRasterSurface;
@@ -86,12 +108,24 @@ export const createCanvas2dRasterRuntime = (
       listener();
     }
   };
+  const markPixelsMutated = (targetId: string) => {
+    const record = records.get(targetId);
+
+    if (!record) {
+      return;
+    }
+
+    record.pixelVersion += 1;
+    record.cachedSnapshot = null;
+    record.pendingSnapshot = null;
+  };
   const createSurface = (targetId: string, canvas: HTMLCanvasElement) =>
     createCanvas2dRasterSurface(
       canvas,
       capabilities,
       () => notifyPresentation(targetId),
-      brushTipCache
+      brushTipCache,
+      () => markPixelsMutated(targetId)
     );
   // Undo and redo republish whole surface records, so strokes made before
   // the swap still patch the canvas they were made on.
@@ -115,8 +149,11 @@ export const createCanvas2dRasterRuntime = (
     source,
     sourceBounds,
     targetId,
-  }) => ({
+  }): SurfaceRecord => ({
+    cachedSnapshot: null,
     key: `${canvas.width}:${canvas.height}:${bounds.x}:${bounds.y}:${source}`,
+    pendingSnapshot: null,
+    pixelVersion: 0,
     presentation: {
       canvas,
       height: bounds.height,
@@ -126,12 +163,7 @@ export const createCanvas2dRasterRuntime = (
       y: bounds.y,
     },
     source,
-    surface: createCanvas2dRasterSurface(
-      canvas,
-      capabilities,
-      () => notifyPresentation(targetId),
-      brushTipCache
-    ),
+    surface: createSurface(targetId, canvas),
   });
 
   return {
@@ -139,6 +171,7 @@ export const createCanvas2dRasterRuntime = (
       capabilities,
       getRecord: (targetId) => records.get(targetId),
       notifyPresentation,
+      onPixelsMutated: markPixelsMutated,
     }),
     ...createCanvas2dPngCodec(capabilities),
     adoptSnapshot: (targetId, { bounds, src }) => {
@@ -156,6 +189,9 @@ export const createCanvas2dRasterRuntime = (
         y: bounds.y,
       });
       record.source = src;
+      record.cachedSnapshot = null;
+      record.pendingSnapshot = null;
+      record.pixelVersion += 1;
       record.key = getSurfaceKey({
         bounds,
         height: record.presentation.canvas.height,
@@ -167,6 +203,23 @@ export const createCanvas2dRasterRuntime = (
     },
     cancelResample: (targetId) => {
       resampleVersions.set(targetId, (resampleVersions.get(targetId) ?? 0) + 1);
+    },
+    createBlankSurface: (input) => {
+      const canvas = measurePerf(PERF_SPANS.rasterSurfaceAllocate, () =>
+        capabilities.createCanvas(input.width, input.height)
+      );
+      const record = createRecord({
+        bounds: input.bounds,
+        canvas,
+        source: input.src,
+        sourceBounds: input.sourceBounds,
+        targetId: input.id,
+      });
+
+      pending.delete(input.id);
+      records.set(input.id, record);
+      notify();
+      return record.surface;
     },
     ensureSurface: async (input) => {
       const current = records.get(input.id);
@@ -196,6 +249,9 @@ export const createCanvas2dRasterRuntime = (
         brushTipCache,
         () => {
           notifyPresentation(input.id);
+        },
+        () => {
+          markPixelsMutated(input.id);
         }
       ).then((record) => {
         if (pending.get(input.id)?.key === key) {
@@ -382,6 +438,9 @@ export const createCanvas2dRasterRuntime = (
 
       const patch = createSwapPatch(targetId, beforeRecord, {
         ...beforeRecord,
+        cachedSnapshot: null,
+        pendingSnapshot: null,
+        pixelVersion: beforeRecord.pixelVersion + 1,
         presentation: { ...beforeRecord.presentation, canvas },
         surface: createSurface(targetId, canvas),
       });
@@ -425,53 +484,90 @@ export const createCanvas2dRasterRuntime = (
         width === presentation.canvas.width &&
         height === presentation.canvas.height;
       const uncommittedPatches = record.surface.getUncommittedPatches();
-      const canvas =
-        isFullSurface && uncommittedPatches.length === 0
-          ? presentation.canvas
-          : capabilities.createCanvas(width, height);
+      const pixelVersionAtStart = record.pixelVersion;
+      const cacheKey = `${pixelVersionAtStart}:${sourceX}:${sourceY}:${width}:${height}:${region.width}:${region.height}`;
 
-      if (canvas !== presentation.canvas) {
-        const context = requireCanvas2dContext(canvas);
+      if (uncommittedPatches.length === 0) {
+        if (record.cachedSnapshot?.key === cacheKey) {
+          return record.cachedSnapshot.result;
+        }
 
-        context.drawImage(
-          presentation.canvas,
-          sourceX,
-          sourceY,
-          width,
-          height,
-          0,
-          0,
-          width,
-          height
-        );
-        restoreCommittedPixels({
-          context,
-          height,
-          patches: uncommittedPatches,
-          source: { height, width, x: sourceX, y: sourceY },
-          width,
-        });
+        if (record.pendingSnapshot?.key === cacheKey) {
+          return await record.pendingSnapshot.promise;
+        }
       }
 
-      const encodeStartedAt = getNow();
-      const src = await capabilities.encodeCanvas(canvas);
-      const encodeEndedAt = getNow();
+      const encodePromise = (async () => {
+        const canvas =
+          isFullSurface && uncommittedPatches.length === 0
+            ? presentation.canvas
+            : capabilities.createCanvas(width, height);
 
-      recordPerfSpan({
-        depth: 0,
-        durationMs: encodeEndedAt - encodeStartedAt,
-        endMs: encodeEndedAt,
-        label: PERF_SPANS.rasterSurfaceEncode,
-        startMs: encodeStartedAt,
-      });
+        if (canvas !== presentation.canvas) {
+          const context = requireCanvas2dContext(canvas);
 
-      return {
-        height: region.height,
-        pixelHeight: height,
-        pixelWidth: width,
-        src,
-        width: region.width,
-      };
+          context.drawImage(
+            presentation.canvas,
+            sourceX,
+            sourceY,
+            width,
+            height,
+            0,
+            0,
+            width,
+            height
+          );
+          restoreCommittedPixels({
+            context,
+            height,
+            patches: uncommittedPatches,
+            source: { height, width, x: sourceX, y: sourceY },
+            width,
+          });
+        }
+
+        const encodeStartedAt = getNow();
+        incrementPerfCounter(PERF_COUNTERS.rasterSurfaceEncodeCount);
+        const src = await capabilities.encodeCanvas(canvas);
+        const encodeEndedAt = getNow();
+
+        recordPerfSpan({
+          depth: 0,
+          durationMs: encodeEndedAt - encodeStartedAt,
+          endMs: encodeEndedAt,
+          label: PERF_SPANS.rasterSurfaceEncode,
+          startMs: encodeStartedAt,
+        });
+
+        const result = {
+          height: region.height,
+          pixelHeight: height,
+          pixelWidth: width,
+          src,
+          width: region.width,
+        };
+
+        if (
+          uncommittedPatches.length === 0 &&
+          record.pixelVersion === pixelVersionAtStart
+        ) {
+          record.cachedSnapshot = { key: cacheKey, result };
+        }
+
+        return result;
+      })();
+
+      if (uncommittedPatches.length === 0) {
+        record.pendingSnapshot = { key: cacheKey, promise: encodePromise };
+      }
+
+      try {
+        return await encodePromise;
+      } finally {
+        if (record.pendingSnapshot?.promise === encodePromise) {
+          record.pendingSnapshot = null;
+        }
+      }
     },
     shiftSurfaceBounds: (targetId, x, y) => {
       const presentation = records.get(targetId)?.presentation;
@@ -636,11 +732,13 @@ const prepareSurface = async (
   input: EnsureCanvas2dRasterSurfaceInput,
   capabilities: Canvas2dRasterCapabilities,
   brushTipCache: ReturnType<typeof createCanvas2dBrushTipCache>,
-  notifyPresentationChanged: () => void
-) => {
+  notifyPresentationChanged: () => void,
+  onPixelsMutated: () => void
+): Promise<SurfaceRecord> => {
   const canvas = capabilities.createCanvas(input.width, input.height);
   const context = requireCanvas2dContext(canvas);
   const decodeStartedAt = getNow();
+  incrementPerfCounter(PERF_COUNTERS.rasterSurfaceDecodeCount);
   const image = await capabilities.decodeImage(input.src);
   const decodeEndedAt = getNow();
 
@@ -676,7 +774,10 @@ const prepareSurface = async (
   );
 
   return {
+    cachedSnapshot: null,
     key: getSurfaceKey(input),
+    pendingSnapshot: null,
+    pixelVersion: 0,
     presentation: {
       canvas,
       height: bounds.height,
@@ -690,7 +791,8 @@ const prepareSurface = async (
       canvas,
       capabilities,
       notifyPresentationChanged,
-      brushTipCache
+      brushTipCache,
+      onPixelsMutated
     ),
   };
 };

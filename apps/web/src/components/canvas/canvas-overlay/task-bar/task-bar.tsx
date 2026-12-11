@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
 import { useEditor } from "../../../../editor-react/use-editor";
+import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
 import {
   canRunSelectCommand,
   runSelectCommand,
@@ -13,6 +14,14 @@ import { useTaskBarLayout } from "./use-task-bar-layout";
 
 /** Photoshop's contextual task bar, floating under the Pixel Selection. */
 export const PixelSelectionTaskBar = () => {
+  const hasSelection = useEditorSurfaceValue((editor) =>
+    Boolean(editor.pixelSelection.current)
+  );
+
+  return hasSelection ? <ActivePixelSelectionTaskBar /> : null;
+};
+
+const ActivePixelSelectionTaskBar = () => {
   const editor = useEditor();
   const { barRef, isMeasured, position } = useTaskBarLayout();
   const generativeFill = useGenerativeFill();

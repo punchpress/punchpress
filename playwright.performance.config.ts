@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PUNCHPRESS_TEST_PORT ?? 4173);
@@ -6,6 +8,11 @@ const port = Number(process.env.PUNCHPRESS_TEST_PORT ?? 4173);
 // the editor automation handle through VITE_PUNCHPRESS_PERF_BUILD.
 const isProductionBuild = process.env.PUNCHPRESS_PERF_PROD === "1";
 const productionOutDir = "dist/perf";
+const hasExistingProductionBuild = existsSync(
+  path.join(process.cwd(), "apps/web", productionOutDir, "index.html")
+);
+const shouldReuseProductionBuild =
+  process.env.PUNCHPRESS_PERF_REUSE_BUILD === "1" && hasExistingProductionBuild;
 
 export default defineConfig({
   testDir: "./apps/web/tests/performance",
@@ -27,7 +34,9 @@ export default defineConfig({
   ],
   webServer: isProductionBuild
     ? {
-        command: `VITE_PUNCHPRESS_PERF_BUILD=1 bun run --cwd apps/web build --outDir ${productionOutDir} && bun run --cwd apps/web preview --outDir ${productionOutDir} --host 127.0.0.1 --port ${port} --strictPort`,
+        command: shouldReuseProductionBuild
+          ? `bun run --cwd apps/web preview --outDir ${productionOutDir} --host 127.0.0.1 --port ${port} --strictPort`
+          : `VITE_PUNCHPRESS_PERF_BUILD=1 bun run --cwd apps/web build --outDir ${productionOutDir} && bun run --cwd apps/web preview --outDir ${productionOutDir} --host 127.0.0.1 --port ${port} --strictPort`,
         port,
         // A running dev server on the port would silently replace the build.
         reuseExistingServer: false,

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { getCachedHostRect } from "./canvas-client-point";
 
 interface BrushCursorPosition {
   x: number;
@@ -47,12 +48,35 @@ const getBrushCursorPosition = (
     return null;
   }
 
-  const rect = hostElement.getBoundingClientRect();
+  const rect = getCachedHostRect(hostElement);
 
   return {
     x: event.clientX - rect.left,
     y: event.clientY - rect.top,
   };
+};
+
+const getActiveTargetRevision = (editor, state) => {
+  const parts: string[] = [
+    state.activeLayerId || "",
+    state.selectedNodeIds.join(","),
+  ];
+  let currentId = state.activeLayerId;
+
+  while (currentId && currentId !== "root") {
+    const node = editor.getNode(currentId);
+
+    if (!node) {
+      break;
+    }
+
+    parts.push(
+      `${node.id}:${node.type}:${node.visible}:${node.locked ?? ""}:${Boolean(node.mask)}`
+    );
+    currentId = node.parentId;
+  }
+
+  return parts.join("|");
 };
 
 interface RestingPointer {
@@ -123,9 +147,7 @@ const ActiveBrushCursor = ({
         activeTool: state.activeTool,
         brushSize: getBrushCursorSize(editor, state.activeTool),
         resizeAnchor: state.brushResizeAnchor,
-        targetRevision: `${state.activeLayerId || ""}:${state.selectedNodeIds.join(",")}:${state.nodes
-          .map((node) => `${node.id}:${node.visible}:${node.locked ?? ""}`)
-          .join("|")}`,
+        targetRevision: getActiveTargetRevision(editor, state),
       };
     });
   const [position, setPosition] = useState<BrushCursorPosition | null>(null);

@@ -113,6 +113,14 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
     targetId: string,
     snapshot: { bounds: RasterRect; src: string }
   ) => void;
+  createBlankSurface?: (input: {
+    bounds: RasterRect;
+    height: number;
+    id: string;
+    sourceBounds: RasterRect;
+    src: string;
+    width: number;
+  }) => RasterSurface | null;
   extendSurface?: (request: {
     bounds: RasterRect;
     pixelSize: RasterPixelSize;
