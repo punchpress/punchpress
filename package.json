@@ -23,6 +23,7 @@
     "release:collect-changelog-context": "node scripts/release/collect-changelog-context.mjs",
     "release:check": "node scripts/release/validate-release-metadata.mjs",
     "release:check-desktop-artifacts": "node scripts/release/check-desktop-artifacts.mjs",
+    "audit": "bun audit --audit-level=moderate --ignore=GHSA-c6wh-w8c3-cv3g --ignore=GHSA-qxr8-q827-836c --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-c859-jr93-m5j4",
     "lint": "bun run --cwd apps/web lint",
     "lint:fix": "bun run --cwd apps/web lint:fix",
     "lint:engine": "apps/web/node_modules/.bin/biome lint --config-path lint/engine-boundaries/biome.jsonc packages/engine/src",
@@ -59,17 +60,6 @@
     "typescript": "5.9.3"
   },
   "overrides": {
-    "@hono/node-server": "1.19.13",
-    "@xmldom/xmldom": "0.8.13",
-    "express-rate-limit": "8.7.5",
-    "fast-uri": "3.1.2",
-    "hono": "4.12.18",
-    "ip-address": "10.2.0",
-    "lodash": "4.18.1",
-    "path-to-regexp": "8.4.2",
-    "picomatch": "4.0.4",
-    "postcss": "8.5.14",
-    "tar": "7.5.15",
-    "vite": "7.3.3"
+    "tar": "8.1.4"
   }
 }

@@ -58,11 +58,34 @@ Release dependency changes must stay locked and reviewable:
   toolchain compatibility. Avoid broad overrides that cross incompatible major
   ranges for transitive consumers.
 - Before committing any dependency update, refresh `bun.lock`, run
-  `bun install --force`, then run `bun audit --audit-level=moderate`.
+  `bun install --force`, then run `bun run audit`. It wraps
+  `bun audit --audit-level=moderate` with the accepted exceptions below.
 - If `bun pm scan` is configured, run it too. If no scanner is configured,
-  `bun audit` is the required vulnerability gate.
+  `bun run audit` is the required vulnerability gate.
+- Refresh transitive resolutions by regenerating `bun.lock` with the lockfile
+  thawed; `minimumReleaseAge` keeps every resolved version at least 3 days old.
+  A plain `bun install` keeps stale nested resolutions that the audit flags.
 - Re-run the package or release command that motivated the dependency update,
   such as `bun run build:desktop:unsigned`.
+
+### Accepted Overrides and Audit Exceptions
+
+- `tar` is overridden to 8.x. Every 7.x release carries high advisories, and
+  `app-builder-lib` and `node-gyp` still ask for `^7`. Their `x`/`c` calls
+  work unchanged on 8.x; `bun run build:desktop:unsigned` proves it. Drop the
+  override once electron-builder depends on tar 8.
+- `bun run audit` ignores four moderate glob/minimatch advisories that reach
+  only build and lint tooling, never the shipped app:
+  - GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: glob 7 and
+    minimatch 9/10 under `app-builder-lib`, which pins `@electron/asar` 3.4.1
+    and `@electron/universal` 2.0.3 exactly and asks for `minimatch` `^10`.
+    Packaging runs them on our own build output with our own patterns.
+  - GHSA-qxr8-q827-836c (plus the minimatch two): glob 13 under the
+    `ultracite` lint CLI. Newer ultracite presets need Biome 2.5 and add
+    thousands of new lint findings, which is a separate lint upgrade.
+  Fixing either needs cross-major overrides of pinned packages. Drop the
+  ignores when electron-builder moves to `@electron/asar` 4 and the lint
+  stack moves past ultracite 7.2.
 
 ## Procedure
 
