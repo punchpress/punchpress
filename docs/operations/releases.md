@@ -44,11 +44,10 @@ Prefer clean breaks over compatibility layers unless the user asks otherwise.
 ### Automated GitHub Actions release (default)
 
 Configure these 2 shared 1Password Service Account tokens (the same ones used by
-Grotto) in the `production` GitHub Actions Environment
-(`Settings › Environments › production`):
+Grotto):
 
-- `GH_CI_OP_TOKEN` — read-only on the `CI` vault (loads `op://CI/HugeIcons Pro - Merchbase/credential`)
-- `GH_RELEASE_AGENT_TOOLING_OP_TOKEN` — read-only on the `Tooling` vault (loads Apple signing `.p12`, Apple notarization, and S3 release credentials)
+- `GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` (Repository secret) — loads `op://CI/HugeIcons Pro - Merchbase/credential`
+- `GH_RELEASE_AGENT_TOOLING_OP_TOKEN` (`production` Environment secret, locked to `main`) — read-only on the `Tooling` vault (loads Apple signing `.p12`, Apple notarization, and S3 release credentials)
 
 ### Manual Mac fallback
 

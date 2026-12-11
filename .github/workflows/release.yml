@@ -91,18 +91,18 @@ jobs:
 
       - name: Verify 1Password service account tokens
         env:
-          GH_CI_OP_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
+          GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
           GH_RELEASE_AGENT_TOOLING_OP_TOKEN: ${{ secrets.GH_RELEASE_AGENT_TOOLING_OP_TOKEN }}
         run: |
           set -euo pipefail
           missing=()
-          for var in GH_CI_OP_TOKEN GH_RELEASE_AGENT_TOOLING_OP_TOKEN; do
+          for var in GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN GH_RELEASE_AGENT_TOOLING_OP_TOKEN; do
             if [[ -z "${!var:-}" ]]; then
               missing+=("${var}")
             fi
           done
           if (( ${#missing[@]} > 0 )); then
-            echo "Missing required 'production' environment secrets: ${missing[*]}" >&2
+            echo "Missing required 1Password service account secrets: ${missing[*]}" >&2
             exit 1
           fi
 
@@ -111,7 +111,7 @@ jobs:
         with:
           export-env: true
         env:
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
           HUGEICONS_LICENSE_KEY: op://CI/HugeIcons Pro - Merchbase/credential
 
       - name: Load Apple signing, notarization, and S3 credentials from 1Password (Tooling vault)
