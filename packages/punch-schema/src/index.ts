@@ -27,6 +27,7 @@ export type {
 } from "./effects-schema";
 export {
   dropShadowSchema,
+  extrudeSchema,
   effectSchema,
   effectsSchema,
   MAX_EFFECTS,

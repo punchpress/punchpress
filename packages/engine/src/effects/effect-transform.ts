@@ -6,12 +6,17 @@ import { type Effect, getNodeEffects } from "./effect-model";
 // follow in the same commit: offsets scale and rotate as vectors, blur scales
 // by the magnitude. Aggregate resize is uniform, so one blur value stays exact.
 
-export const scaleEffects = (effects: readonly Effect[], scale: number) => {
+export const scaleEffects = <T extends Effect>(
+  effects: readonly T[],
+  scale: number
+): T[] => {
   const magnitude = Math.abs(scale);
 
   return effects.map((effect) => ({
     ...effect,
-    blur: round(effect.blur * magnitude, 2),
+    ...(effect.kind === "drop-shadow" && {
+      blur: round(effect.blur * magnitude, 2),
+    }),
     x: round(effect.x * scale, 2),
     y: round(effect.y * scale, 2),
   }));

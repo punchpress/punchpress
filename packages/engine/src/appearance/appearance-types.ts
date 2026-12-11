@@ -1,5 +1,6 @@
 import type {
   AppearanceDocument,
+  EffectDocument,
   FillLayerDocument,
   PaintDocument,
   StrokeLayerDocument,
@@ -86,6 +87,7 @@ export interface AppearancePath {
 // One painted object: a set of geometry paths that share one appearance stack
 // and composite under one opacity group.
 export interface AppearanceObject {
+  extrusions?: readonly Extract<EffectDocument, { kind: "extrude" }>[];
   draws: readonly AppearanceDraw[];
   key: string;
   opacity: number;

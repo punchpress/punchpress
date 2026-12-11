@@ -1,5 +1,5 @@
 import type { Bounds } from "../appearance/appearance-types";
-import { type Effect, getNodeEffects } from "../effects/effect-model";
+import { type DropShadow, getNodeEffects } from "../effects/effect-model";
 import {
   getMaskPlan,
   getPaintUnits,
@@ -37,7 +37,7 @@ export type CompositeContent =
 
 export interface CompositeNode {
   content: CompositeContent;
-  effects: readonly Effect[];
+  effects: readonly DropShadow[];
   id: string;
   mask: MaskPlan | null;
   // Linked masks move with their layer; unlinked ones keep their placement.
@@ -244,7 +244,7 @@ const buildNode = (reader: PlanReader, node): CompositeNode => {
   return {
     content: getContent(reader, node),
     effects: getNodeEffects(node).filter(
-      (effect) => effect.enabled && effect.opacity > 0
+      (effect): effect is DropShadow => effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0
     ),
     id: node.id,
     mask: getMaskPlan(node, { livePixels: true }),

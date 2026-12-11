@@ -1,7 +1,7 @@
 import {
   type CompositeNode,
   type CompositeUnit,
-  type Effect,
+  type DropShadow,
   getRasterSampling,
 } from "@punchpress/engine";
 import { toRgb } from "@punchpress/punch-schema";
@@ -214,7 +214,7 @@ const composite = (
 const paintShadows = (
   target: Context2d,
   layer: CompositeLayer,
-  effects: readonly Effect[],
+  effects: readonly DropShadow[],
   scene: CompositeScene,
   space: DOMMatrix
 ) => {

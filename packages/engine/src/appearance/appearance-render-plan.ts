@@ -1,3 +1,4 @@
+import { getNodeEffects } from "../effects/effect-model";
 import type {
   Appearance,
   AppearanceDraw,
@@ -83,6 +84,9 @@ export const buildAppearanceObjects = (
     return [
       {
         draws,
+        extrusions: getNodeEffects(styleNode)
+          .filter((effect) => effect.kind === "extrude")
+          .filter((effect) => effect.enabled && effect.opacity > 0),
         key: `${node.id}:${styleNodeId}`,
         opacity:
           styleNodeId === node.id
@@ -112,9 +116,7 @@ export const getAppearanceDraws = (
   appearance: Appearance,
   alignable = true
 ): readonly AppearanceDraw[] => {
-  const cache = alignable
-    ? alignedDrawsByAppearance
-    : centeredDrawsByAppearance;
+  const cache = alignable ? alignedDrawsByAppearance : centeredDrawsByAppearance;
   const cached = cache.get(appearance);
 
   if (cached) {
@@ -165,9 +167,7 @@ export const getAppearanceDraws = (
 // Strokes align only when every painted path has a closed contour; an
 // open-only path has no inside, so the whole object strokes on center.
 export const canAlignPaths = (paths: readonly AppearancePath[]) => {
-  return paths.every(
-    (path) => path.d === "" || path.hasClosedContour !== false
-  );
+  return paths.every((path) => path.d === "" || path.hasClosedContour !== false);
 };
 
 // A fill may share an element with the center stroke right after it only when
@@ -242,10 +242,7 @@ const getStyleNodeIds = (nodeId: string, paths: readonly GeometryPath[]) => {
   return [...ids];
 };
 
-const groupPathsByStyleNode = (
-  nodeId: string,
-  paths: readonly GeometryPath[]
-) => {
+const groupPathsByStyleNode = (nodeId: string, paths: readonly GeometryPath[]) => {
   const buckets = new Map<string, GeometryPath[]>();
 
   for (const path of paths) {

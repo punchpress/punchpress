@@ -61,6 +61,9 @@ export {
   getEffectRegion,
 } from "./effects/effect-filter";
 export type { SelectionEffects } from "./effects/effect-inspection";
+export { appendEffectRecipe, EFFECT_RECIPES, type EffectRecipe } from "./effects/effect-recipes";
+export { createOutputInkReader, getEditorInkSource } from "./render-tree/output-ink";
+export { canExtrude } from "./effects/effect-commands";
 export type { DropShadow, Effect } from "./effects/effect-model";
 export { getLeafEffectPresentation } from "./effects/effect-owner";
 export {

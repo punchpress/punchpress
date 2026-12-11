@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { formatColorWithOpacity } from "../appearance/appearance-paint-swatch";
-import { ColorField } from "../field-primitives";
+import { ColorField, FieldRow } from "../field-primitives";
 import { LayerRow } from "../layer-row";
 import { usePropertyScrubHistory } from "../use-property-scrub-history";
+import { EffectLabel } from "./effect-label";
 import {
   useEffectIndex,
   useEffectValue,
@@ -34,6 +35,7 @@ export const EffectsItem = ({
 }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesRow);
   const editor = useEditor();
+  const kind = useEffectValue(effectId, (effect) => effect.kind);
   const enabled = useEffectValue(effectId, (effect) => effect.enabled);
   const resolveIndex = useEffectIndex(effectId);
   const updateEffect = useUpdateEffect(effectId);
@@ -46,7 +48,7 @@ export const EffectsItem = ({
     <SortableItem id={effectId}>
       {({ dragHandleProps, isDragging, itemStyle, setItemRef }) => (
         <LayerRow.Root
-          className={cn(isDragging && "opacity-60")}
+          className={cn("py-0.5", isDragging && "opacity-60")}
           data-effect-id={effectId}
           data-testid="effects-item"
           ref={setItemRef}
@@ -60,7 +62,9 @@ export const EffectsItem = ({
             <Button
               aria-label={enabled ? "Hide effect" : "Show effect"}
               aria-pressed={enabled}
+              className="shrink-0"
               onClick={() => updateEffect({ enabled: !enabled })}
+              render={undefined}
               size="icon-field"
               variant="ghost"
             >
@@ -70,14 +74,18 @@ export const EffectsItem = ({
                 strokeWidth={1.8}
               />
             </Button>
-            <div className={cn("min-w-0 flex-1", !enabled && "opacity-50")}>
-              <EffectColorField effectId={effectId} />
-            </div>
-            {details ? (
-              <LayerRow.Settings title="Shadow">{details}</LayerRow.Settings>
-            ) : null}
+            <LayerRow.Settings
+              summary={<EffectLabel effectId={effectId} />}
+              title={kind === "extrude" ? "Extrude" : "Shadow"}
+            >
+              <FieldRow label="Color">
+                <EffectColorField effectId={effectId} />
+              </FieldRow>
+              {details}
+            </LayerRow.Settings>
             <Button
               aria-label="Remove effect"
+              className="shrink-0"
               onClick={() => {
                 const index = resolveIndex();
 
@@ -85,6 +93,7 @@ export const EffectsItem = ({
                   editor.removeEffect(index);
                 }
               }}
+              render={undefined}
               size="icon-field"
               variant="ghost"
             >

@@ -1,12 +1,12 @@
 import type { SvgElement } from "../appearance/appearance-elements";
 import type { Bounds } from "../appearance/appearance-types";
 import { format } from "../primitives/math";
-import type { Effect } from "./effect-model";
+import type { DropShadow, Effect } from "./effect-model";
 
 // What an effect owner composites through: its enabled shadows and the
 // conservative ink (owner-local) that feeds them.
 export interface EffectPresentation {
-  effects: readonly Effect[];
+  effects: readonly DropShadow[];
   ink: Bounds;
 }
 
@@ -36,8 +36,8 @@ export const getEffectPresentation = (
     return byInk.get(ink) ?? null;
   }
 
-  const active = effects.filter((effect) => {
-    return effect.enabled && effect.opacity > 0;
+  const active = effects.filter((effect): effect is DropShadow => {
+    return effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0;
   });
   const presentation = active.length > 0 ? { effects: active, ink } : null;
 
@@ -91,9 +91,7 @@ export const buildEffectFilter = (
       {
         attributes: {
           "flood-color": effect.color,
-          ...(effect.opacity < 1
-            ? { "flood-opacity": format(effect.opacity) }
-            : {}),
+          ...(effect.opacity < 1 ? { "flood-opacity": format(effect.opacity) } : {}),
           result: `c${index}`,
         },
         key: `c${index}`,
@@ -152,10 +150,7 @@ export const buildEffectFilter = (
 };
 
 // The owner's output ink: its own ink plus every shadow's support.
-export const getEffectRegion = (
-  effects: readonly Effect[],
-  ink: Bounds
-): Bounds => {
+export const getEffectRegion = (effects: readonly Effect[], ink: Bounds): Bounds => {
   let minX = ink.minX;
   let minY = ink.minY;
   let maxX = ink.maxX;
@@ -163,7 +158,7 @@ export const getEffectRegion = (
 
   for (const effect of effects) {
     // 4σ, plus a unit of slack for rounding the region to 2 decimals.
-    const support = 4 * (effect.blur / 2) + 1;
+    const support = effect.kind === "drop-shadow" ? 2 * effect.blur + 1 : 0;
 
     minX = Math.min(minX, ink.minX + effect.x - support);
     minY = Math.min(minY, ink.minY + effect.y - support);

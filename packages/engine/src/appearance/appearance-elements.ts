@@ -1,3 +1,4 @@
+import { buildExtrusions } from "../effects/extrusion";
 import { format } from "../primitives/math";
 import {
   formatPaintNumber,
@@ -73,6 +74,9 @@ const buildObject = (
       return buildPassPath(object, pass, path, makeId, defs);
     });
   });
+  if (object.extrusions?.length && object.draws.some(draw => draw.kind === "fill")) {
+    elements.unshift(...buildExtrusions(object.paths, object.extrusions));
+  }
   const opacity = hidden ? 0 : object.opacity;
   const children = [
     ...(defs.size > 0

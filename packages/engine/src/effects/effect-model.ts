@@ -33,13 +33,17 @@ export const createDropShadow = (id: string): DropShadow => ({
   y: 8,
 });
 
-export const createEffectId = (effects: readonly Effect[]) => {
+export const createEffectId = (
+  effects: readonly Effect[],
+  kind: Effect["kind"] = "drop-shadow"
+) => {
+  const prefix = kind === "extrude" ? "extrude" : "shadow";
   const ids = new Set(effects.map((effect) => effect.id));
   let index = effects.length + 1;
 
-  while (ids.has(`shadow-${index}`)) {
+  while (ids.has(`${prefix}-${index}`)) {
     index += 1;
   }
 
-  return `shadow-${index}`;
+  return `${prefix}-${index}`;
 };

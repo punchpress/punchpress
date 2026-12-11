@@ -27,7 +27,14 @@ export const dropShadowSchema = z
   })
   .strict();
 
-export const effectSchema = dropShadowSchema;
+export const extrudeSchema = dropShadowSchema.omit({ blur: true }).extend({
+  kind: z.literal("extrude"),
+});
+
+export const effectSchema = z.discriminatedUnion("kind", [
+  dropShadowSchema,
+  extrudeSchema,
+]);
 
 export const effectsSchema = z
   .array(effectSchema)

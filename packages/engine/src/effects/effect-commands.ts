@@ -37,17 +37,34 @@ export const getEffectTargetNodeIds = (editor, nodeIds: string[]) => {
   return [...new Set(targets)];
 };
 
+export const canExtrude = (editor, nodeIds = editor.selectedNodeIds) => {
+  const ids = getEffectTargetNodeIds(editor, nodeIds);
+  return (
+    ids.length > 0 &&
+    ids.every((id) => {
+      const node = editor.getNode(id);
+      return node.type === "text" || node.type === "shape" || node.type === "path";
+    })
+  );
+};
+
 export const addEffect = (
   editor,
   kind: Effect["kind"] = "drop-shadow",
   nodeIds = editor.selectedNodeIds
 ) => {
+  if (kind === "extrude" && !canExtrude(editor, nodeIds)) return false;
   return updateEffects(editor, nodeIds, (effects) => {
-    if (kind !== "drop-shadow" || effects.length >= MAX_EFFECTS) {
+    if (effects.length >= MAX_EFFECTS) {
       return null;
     }
 
-    return [...effects, createDropShadow(createEffectId(effects))];
+    const shadow = createDropShadow(createEffectId(effects, kind));
+    if (kind === "extrude") {
+      const { blur: _blur, ...base } = shadow;
+      return [...effects, { ...base, kind }];
+    }
+    return [...effects, shadow];
   });
 };
 
@@ -73,9 +90,7 @@ export const removeEffect = (
   nodeIds = editor.selectedNodeIds
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
-    return effects[index]
-      ? effects.filter((_effect, at) => at !== index)
-      : null;
+    return effects[index] ? effects.filter((_effect, at) => at !== index) : null;
   });
 };
 
@@ -108,7 +123,11 @@ export const setEffects = (
 ) => {
   const result = effectsSchema.safeParse(effects);
 
-  if (!result.success) {
+  if (
+    !result.success ||
+    (result.data.some((effect) => effect.kind === "extrude") &&
+      !canExtrude(editor, nodeIds))
+  ) {
     return false;
   }
 
@@ -165,7 +184,7 @@ const applyEffectPatch = (effect: Effect, patch: EffectPatch) => {
     next.opacity = clamp(patch.opacity as number, 0, 1);
   }
 
-  if (Number.isFinite(patch.blur)) {
+  if (next.kind === "drop-shadow" && Number.isFinite(patch.blur)) {
     next.blur = clamp(patch.blur as number, 0, MAX_BLUR);
   }
 

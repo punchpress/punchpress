@@ -3,6 +3,7 @@ import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { FieldPair, FieldRow } from "../field-primitives";
 import { usePropertyScrubHistory } from "../use-property-scrub-history";
+import { DepthPad } from "./depth-pad";
 import { useEffectValue, useUpdateEffect } from "./use-effect-controls";
 
 const OFFSET_RANGE = { max: 10_000, min: -10_000 };
@@ -40,13 +41,18 @@ type ShadowProperty = keyof typeof SHADOW_FIELDS;
 // subscribes to its own value, so a blur scrub re-renders only the blur
 // field. Each scrub is one undo step.
 export const EffectsShadowFields = ({ effectId }: { effectId: string }) => {
+  const depth = useEffectValue(effectId, (effect) => effect.kind === "extrude");
   return (
     <>
       <FieldPair label="Offset">
         <ShadowField effectId={effectId} property="x" />
         <ShadowField effectId={effectId} property="y" />
       </FieldPair>
-      <ShadowField effectId={effectId} property="blur" />
+      {depth ? (
+        <DepthPad effectId={effectId} />
+      ) : (
+        <ShadowField effectId={effectId} property="blur" />
+      )}
     </>
   );
 };
@@ -60,10 +66,18 @@ const ShadowField = ({
 }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesField);
   const field = SHADOW_FIELDS[property];
+  const isDepth = useEffectValue(
+    effectId,
+    (effect) => effect.kind === "extrude"
+  );
   const history = usePropertyScrubHistory(field.history);
   const updateEffect = useUpdateEffect(effectId);
-  const value = useEffectValue(effectId, (effect) => effect[property]);
-
+  const value = useEffectValue(effectId, (effect) => {
+    if (property !== "blur") {
+      return effect[property];
+    }
+    return effect.kind === "drop-shadow" ? effect.blur : null;
+  });
   if (value === null) {
     return null;
   }
@@ -71,7 +85,11 @@ const ShadowField = ({
   return (
     <FieldRow label={field.label}>
       <ScrubSlider
-        ariaLabel={field.ariaLabel}
+        ariaLabel={
+          isDepth
+            ? field.ariaLabel.replace("Shadow", "Extrude")
+            : field.ariaLabel
+        }
         max={field.range.max}
         min={field.range.min}
         onScrubEnd={history.onScrubEnd}

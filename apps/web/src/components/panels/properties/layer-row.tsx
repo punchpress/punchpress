@@ -62,13 +62,7 @@ const LayerRowFields = ({ children }: { children?: React.ReactNode }) => {
   ) : null;
 };
 
-const LayerRowSettings = ({
-  children,
-  title,
-}: {
-  children: React.ReactNode;
-  title: string;
-}) => {
+export const usePanelAnchor = () => {
   // Opens beside the panel, level with the row, the way a docked inspector
   // hands off to a flyout.
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
@@ -88,7 +82,18 @@ const LayerRowSettings = ({
         }
       : undefined;
   }, [trigger]);
-
+  return { anchor, setTrigger };
+};
+const LayerRowSettings = ({
+  children,
+  title,
+  summary,
+}: {
+  summary?: React.ReactNode;
+  children: React.ReactNode;
+  title: string;
+}) => {
+  const { anchor, setTrigger } = usePanelAnchor();
   return (
     <Popover>
       <PopoverTrigger
@@ -96,11 +101,18 @@ const LayerRowSettings = ({
         render={
           <Button
             aria-label={`${title} settings`}
-            size="icon-field"
+            className={
+              summary
+                ? "text-(length:--field-text) min-w-0 flex-1 justify-between gap-1 px-1"
+                : undefined
+            }
+            render={undefined}
+            size={summary ? "field" : "icon-field"}
             variant="ghost"
           />
         }
       >
+        {summary}
         <HugeiconsIcon
           icon={SlidersHorizontalIcon}
           size={14}
@@ -109,6 +121,7 @@ const LayerRowSettings = ({
       </PopoverTrigger>
       <PopoverContent
         align="start"
+        alignOffset={0}
         anchor={anchor}
         className="max-h-(--available-height) w-64 overflow-y-auto [--field-label-width:56px]"
         side="left"

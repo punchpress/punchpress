@@ -132,13 +132,14 @@ test("adds, scrubs, toggles, reorders, and removes shadows through the panel", a
   const addEffect = section.getByRole("button", { name: "Add effect" });
 
   await addEffect.click();
+  await page.getByRole("button", { name: "Hard shadow" }).click();
   await expect
     .poll(async () => {
       const [effect] = await getEffects(page);
 
       return effect && [effect.x, effect.y, effect.blur, effect.color];
     })
-    .toEqual([8, 8, 0, "#000000"]);
+    .toEqual([16, 16, 0, "#000000"]);
 
   // A full X scrub is one undo step.
   const settings = await openLayerSettings(page, "Shadow");
@@ -160,9 +161,9 @@ test("adds, scrubs, toggles, reorders, and removes shadows through the panel", a
   }
 
   await page.mouse.up();
-  expect((await getEffects(page))[0].x).toBeGreaterThan(8);
+  expect((await getEffects(page))[0].x).toBeGreaterThan(16);
   await page.keyboard.press("ControlOrMeta+z");
-  await expect.poll(async () => (await getEffects(page))[0]?.x).toBe(8);
+  await expect.poll(async () => (await getEffects(page))[0]?.x).toBe(16);
   await page.keyboard.press("Escape");
   await expect(settings).toHaveCount(0);
 
@@ -176,6 +177,7 @@ test("adds, scrubs, toggles, reorders, and removes shadows through the panel", a
   await expect.poll(async () => (await getEffects(page))[0].enabled).toBe(true);
 
   await addEffect.click();
+  await page.getByRole("button", { name: "Hard shadow" }).click();
   await expect(items).toHaveCount(2);
   // Rows follow paint order: the first row is the first stored shadow.
   await expect(items.first()).toHaveAttribute("data-effect-id", "shadow-1");
@@ -209,6 +211,7 @@ test("disables Add effect at four shadows", async ({ page }) => {
 
   for (let count = 0; count < 4; count += 1) {
     await addEffect.click();
+    await page.getByRole("button", { name: "Hard shadow" }).click();
   }
 
   await expect(page.getByTestId("effects-item")).toHaveCount(4);
@@ -226,6 +229,7 @@ test("a group selection shows Effects and writes to the group", async ({
     .getByTestId("effects")
     .getByRole("button", { name: "Add effect" })
     .click();
+  await page.getByRole("button", { name: "Hard shadow" }).click();
   await expect
     .poll(async () => (await getEffects(page, "panel-group")).length)
     .toBe(1);
@@ -243,6 +247,7 @@ test("a path inside a vector adds the shadow to the vector", async ({
     .getByTestId("effects")
     .getByRole("button", { name: "Add effect" })
     .click();
+  await page.getByRole("button", { name: "Hard shadow" }).click();
   await expect
     .poll(async () => (await getEffects(page, "panel-vector")).length)
     .toBe(1);
@@ -259,6 +264,7 @@ test("differing stacks show Mixed until Use first copies the first stack", async
     .getByTestId("effects")
     .getByRole("button", { name: "Add effect" })
     .click();
+  await page.getByRole("button", { name: "Hard shadow" }).click();
   await page.evaluate((nodeId) => {
     window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId, "panel-group"]);
   }, SHAPE_ID);
@@ -271,4 +277,62 @@ test("differing stacks show Mixed until Use first copies the first stack", async
     .poll(async () => (await getEffects(page, "panel-group")).length)
     .toBe(1);
   await expect(page.getByTestId("effects-item")).toHaveCount(1);
+});
+
+test("previews without writing and applies both extrusion bands as one edit", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadDocument(page, PANEL_DOCUMENT);
+  await select(page, SHAPE_ID);
+  const add = page.getByRole("button", { name: "Add effect" });
+  await add.click();
+  const bands = page.getByRole("button", { name: "Banded depth" });
+  await bands.hover();
+  await page.keyboard.press("Escape");
+  expect(await getEffects(page)).toHaveLength(0);
+  await add.click();
+  await bands.click();
+  expect((await getEffects(page)).map((effect) => effect.kind)).toEqual([
+    "extrude",
+    "extrude",
+  ]);
+  const rows = page.getByTestId("effects-item");
+  await expect(rows.first()).toContainText("Far extrusion");
+  await expect(rows.first()).toContainText("30 px");
+  await expect(rows.last()).toContainText("Near extrusion");
+  await expect(rows.last()).toContainText("15 px");
+  await page.getByRole("button", { name: "Extrude settings" }).first().click();
+  const pad = page.getByTestId("depth-pad");
+  await pad.click({ position: { x: 185, y: 32 } });
+  expect((await getEffects(page))[0].x).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(async () => (await getEffects(page))[0].x).toBeLessThan(0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => getEffects(page)).toHaveLength(0);
+});
+
+test("a compact effect row opens its color and opacity controls", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  await loadDocument(page, PANEL_DOCUMENT);
+  await select(page, SHAPE_ID);
+  await page.getByRole("button", { name: "Add effect" }).click();
+  await page.getByRole("button", { name: "Glow", exact: true }).click();
+  await page
+    .getByTestId("effects-item")
+    .getByText("Glow", { exact: true })
+    .click();
+  const settings = page.getByRole("dialog", { name: "Shadow" });
+  const hex = settings.getByLabel("Hex color");
+  await hex.fill("339955");
+  await hex.press("Enter");
+  const opacity = settings.getByLabel("Color opacity");
+  await opacity.fill("42");
+  await opacity.press("Enter");
+  await expect
+    .poll(async () => (await getEffects(page))[0])
+    .toMatchObject({ color: "#339955", opacity: 0.42 });
 });

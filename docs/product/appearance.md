@@ -1,5 +1,5 @@
 ---
-summary: Defines the appearance stack users edit on text, shapes, and paths — ordered fill and stroke layers, layer visibility and opacity, node opacity, mixed selections, and selection colors.
+summary: Defines the appearance stack users edit on text, shapes, and paths — extrusions, drop shadows, ordered fill and stroke layers, layer visibility and opacity, node opacity, mixed selections, and selection colors.
 read_when:
   - changing how fills, strokes, layer order, layer visibility, or node opacity behave for users
   - debugging a stack that edits, reorders, or reads as mixed differently than expected
@@ -34,11 +34,24 @@ white outline.
   fades the whole node, all layers together.
 - **Vectors.** Selecting a multi-path vector edits its child paths' stacks
   together.
-- **Effects.** Text, shapes, paths, vectors, and groups take up to 4 drop
-  shadows, each with color, opacity, X/Y offset, and blur. A new shadow is a
-  hard 8/8 black shadow. Shadows paint in list order (top row first, under the
-  object), rotate and scale with the object, and never take clicks. Selecting
-  a path inside a vector edits the vector's shadows.
+- **Effects.** The plus opens a picker. Its samples use the selection’s
+  silhouette in neutral colors or a sample letter for containers and complex
+  selections. Choosing a tile adds one or two ordinary editable rows in a
+  single undo step. Up to four effects fit per owner.
+- **Row labels.** Click a row to edit its color, opacity and offsets. The small preview follows color and direction. Hard shadows show
+  offset distance, soft shadows and glows show blur, and extrusions show
+  depth. Two extrusions pointing in the same general direction show Far and
+  Near by distance, even after the rows move.
+- **Shadows.** Hard and Soft add one shadow, Retro adds two and Glow uses
+  a centered blurred shadow. Edit color, opacity, offset and blur. Groups
+  and vectors cast shadows together. A vector child targets its parent.
+- **Extrude.** Filled text, shapes and standalone paths can extend their
+  fill along a vector. Drag the point in settings or enter X and Y. Banded
+  depth creates two independently colored extrusions, longer first. Editing
+  text or warp rebuilds the sides. The stroke stays on the face.
+- **Composition.** Depth paints behind the face. Shadows cast from the
+  combined silhouette. Within each kind, later rows paint over earlier ones.
+  Effects follow transforms and do not extend the hit area.
 - **Selection colors.** Group and multi-selections list every distinct layer,
   gradient-stop, and shadow color with its opacity, including the selected
   groups' own shadows; editing one recolors every enabled layer, stop, or

@@ -116,10 +116,15 @@ export const textNodeSchema = baseNodeSchema
   })
   .strict();
 
+const containerEffectsSchema = effectsSchema.refine(
+  (effects): boolean => effects.every(effect => effect.kind === "drop-shadow"),
+  "Extrude requires a text, shape or standalone path."
+);
+
 export const groupNodeSchema = baseNodeSchema
   .extend({
     ...maskFields,
-    effects: effectsSchema.optional(),
+    effects: containerEffectsSchema.optional(),
     name: z.string().min(1),
     type: z.literal("group"),
     transform: transformSchema,
@@ -248,7 +253,7 @@ export const vectorNodeSchema = baseNodeSchema
   .extend({
     ...maskFields,
     compoundWrapper: z.boolean().optional(),
-    effects: effectsSchema.optional(),
+    effects: containerEffectsSchema.optional(),
     name: z.string().min(1),
     pathComposition: vectorPathCompositionSchema.optional(),
     transform: transformSchema,

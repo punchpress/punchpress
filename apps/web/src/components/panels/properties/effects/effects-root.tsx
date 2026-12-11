@@ -1,6 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignIcon } from "@hugeicons-pro/core-stroke-rounded";
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { canExtrude, PERF_COUNTERS } from "@punchpress/engine";
 import { MAX_EFFECTS } from "@punchpress/punch-schema";
 import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +6,7 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { MixedRow, Section } from "../field-primitives";
+import { EffectPicker } from "./effect-picker";
 
 // Shows the selection's effect owners (a vector child path routes to its
 // vector). Multi-selections share a stack only when every stack is equal apart
@@ -16,13 +15,16 @@ import { MixedRow, Section } from "../field-primitives";
 export const EffectsRoot = ({ children }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  const selection = useEditorValue((editor, state) => {
+  const readSelection = (editor, state) => {
     const { effects, isMixed, targetCount } = editor.getSelectionEffects(
       state.selectedNodeIds
     );
 
     return {
       available: targetCount > 0,
+      compatible:
+        !(isMixed && effects.some((effect) => effect.kind === "extrude")) ||
+        canExtrude(editor, state.selectedNodeIds),
       count: effects.length,
       isMixed,
       // Different owners can reuse the same effect ids, so the list remounts
@@ -30,7 +32,10 @@ export const EffectsRoot = ({ children }) => {
       // picker state over to another node's effect.
       scopeKey: state.selectedNodeIds.join("\0"),
     };
-  });
+  };
+  const selection = useEditorValue(readSelection) as ReturnType<
+    typeof readSelection
+  >;
 
   if (!selection.available) {
     return null;
@@ -39,17 +44,10 @@ export const EffectsRoot = ({ children }) => {
   return (
     <Section
       actions={
-        <Button
-          aria-label="Add effect"
+        <EffectPicker
           disabled={selection.isMixed || selection.count >= MAX_EFFECTS}
-          onClick={() => {
-            editor.addEffect("drop-shadow");
-          }}
-          size="icon-field"
-          variant="ghost"
-        >
-          <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={1.8} />
-        </Button>
+          key={selection.scopeKey}
+        />
       }
       data-testid="effects"
       title="Effects"
@@ -57,10 +55,18 @@ export const EffectsRoot = ({ children }) => {
       {selection.isMixed ? (
         <MixedRow>
           <Button
+            className="shrink-0"
+            disabled={!selection.compatible}
             onClick={() => {
               editor.setEffects(editor.getSelectionEffects().effects);
             }}
+            render={undefined}
             size="field"
+            title={
+              selection.compatible
+                ? undefined
+                : "Extrude needs text, shapes or standalone paths"
+            }
             variant="outline"
           >
             Use first
