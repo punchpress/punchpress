@@ -8,6 +8,7 @@ import {
 import { areRecordsEqual } from "@punchpress/store";
 import { walkPresence } from "../presence/agent-presence";
 import type { AgentContext } from "../agent-context";
+import { prepareSvg, type PreparedSvg } from "./place-svg";
 import { loadImage } from "./load-image";
 import { opHandlers } from "./node-ops";
 import { type AgentOp, agentOpSchema } from "./op-schema";
@@ -42,8 +43,16 @@ export const applyAgentEdit = async (
 
   // With a host asset store the pixels upload before the commit, so the
   // records the room sees carry URLs, not data URLs.
+  const svgs = new Map<number, PreparedSvg>();
   const images = new Map<number, AssetRecord>();
   for (const [opIndex, op] of ops.entries()) {
+    if (op.op === "place_svg") {
+      try {
+        svgs.set(opIndex, await prepareSvg(op));
+      } catch (error) {
+        return { error: messageOf(error), ok: false, opIndex };
+      }
+    }
     if (op.op === "place_image" && !("assetId" in op.source)) {
       try {
         const image = await loadImage(op.source, context.fetchImage);
@@ -79,6 +88,7 @@ export const applyAgentEdit = async (
         defaultParentId: input.frameId ?? "root",
         fonts: context.fonts,
         images,
+        svgs,
         opIndex,
       };
       const ids = (opHandlers[op.op] as (op: AgentOp, ctx: unknown) => string[])(op, ctx);

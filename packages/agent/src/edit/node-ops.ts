@@ -14,6 +14,7 @@ import {
   type NodeRecord,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
+import { placeSvg, type PreparedSvg } from "./place-svg";
 import type { AgentOp, CreateNodeInput } from "./op-schema";
 import { type AgentFont, resolveFont } from "./resolve-font";
 import { parseOptionFields } from "./option-fields";
@@ -25,6 +26,7 @@ export interface OpContext {
   defaultParentId: string;
   fonts: readonly AgentFont[];
   // New image assets by op index, created and uploaded before the batch.
+  svgs: Map<number, PreparedSvg>;
   images: Map<number, AssetRecord>;
   opIndex: number;
 }
@@ -76,6 +78,13 @@ export const opHandlers: {
     }
     return op.ids;
   },
+  place_svg: (op, ctx) => {
+    const parentId = op.parentId ?? ctx.defaultParentId;
+    assertContainer(ctx.copy, parentId);
+    const svg = ctx.svgs.get(ctx.opIndex);
+    if (!svg) throw new AgentOpError("Missing SVG artwork.");
+    return placeSvg(ctx.copy, parentId, op, svg);
+  },
   place_image: (op, ctx) => {
     const { copy } = ctx;
     const parentId = op.parentId ?? ctx.defaultParentId;
@@ -116,7 +125,7 @@ export const opHandlers: {
   update: (op, ctx) => {
     const { copy } = ctx;
     const node = copy.node(op.id) as any;
-    const { op: _op, id: _id, font, fill, ...fields } = parseOptionFields(op as Record<string, any>);
+    const { op: _op, id: _id, font, fill, outline, ...fields } = parseOptionFields(op as Record<string, any>);
     const origin = copy.frameOrigin(node.parentId);
     const next = node.transform ? { ...node, transform: { ...node.transform } } : { ...node };
 
@@ -138,7 +147,8 @@ export const opHandlers: {
     }
 
     if (font) next.font = resolveFont(ctx.fonts, font);
-    if (fill) next.appearance = withFill(node.appearance, fill);
+    if (fill) next.appearance = withFill(next.appearance, fill);
+    if (outline !== undefined) next.appearance = withOutline(next.appearance, outline);
     copy.put(next);
 
     if (node.type === "artboard") {
@@ -176,9 +186,10 @@ const create = (rawInput: CreateNodeInput, ctx: OpContext) => {
       throw new AgentOpError("Grouped nodes must share a parent.");
     }
     const base = createDefaultGroupNode(input.name ?? "Group");
+    const effects = input.effects ? { effects: input.effects } : {};
     const groupId = newId(copy, input.id, base.id);
     const bottom = children.reduce((lowest, child) => (child.index < lowest.index ? child : lowest));
-    copy.put({ ...base, id: groupId, index: bottom.index, meta: {}, parentId, typeName: "node" } as NodeRecord);
+    copy.put({ ...base, ...effects, id: groupId, index: bottom.index, meta: {}, parentId, typeName: "node" } as NodeRecord);
     for (const child of children) {
       copy.put({ ...child, parentId: groupId });
     }
@@ -192,7 +203,7 @@ const create = (rawInput: CreateNodeInput, ctx: OpContext) => {
     input.type === "text"
       ? { ...createDefaultNode(ctx.defaultFont), text: input.text }
       : { ...createDefaultShapeNode(input.shape), height: input.height, width: input.width };
-  const { id, type: _type, parentId: _p, index, x, y, rotation, scaleX, scaleY, font, fill, ...fields } = input as any;
+  const { id, type: _type, parentId: _p, index, x, y, rotation, scaleX, scaleY, font, fill, outline, ...fields } = input as any;
   const record = {
     ...base,
     ...fields,
@@ -211,6 +222,7 @@ const create = (rawInput: CreateNodeInput, ctx: OpContext) => {
   };
   if (font) record.font = resolveFont(ctx.fonts, font);
   if (fill) record.appearance = withFill(record.appearance, fill);
+  if (outline !== undefined) record.appearance = withOutline(record.appearance, outline);
   copy.put(record as NodeRecord);
   return record.id;
 };
@@ -235,6 +247,14 @@ const withFill = (appearance: any, color: string) => ({
   ...appearance,
   fills: createSolidAppearance({ fill: color }).fills,
 });
+
+const withOutline = (appearance: unknown, outline: { color: string; width: number } | null) => {
+  if (!appearance || typeof appearance !== "object") throw new AgentOpError("This node cannot own an outline.");
+  const strokes = outline ? createSolidAppearance({
+    stroke: outline.color, strokeWidth: outline.width, join: "round",
+  }).strokes.map(stroke => ({ ...stroke, align: "outside" })) : [];
+  return { ...appearance, strokes };
+};
 
 const nextFrameX = (copy: WorkingCopy) => {
   const frames = copy.children(ROOT_PARENT_ID).filter((node) => node.type === "artboard") as any[];

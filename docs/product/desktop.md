@@ -1,6 +1,7 @@
 ---
 summary: Defines desktop-shell product behavior for update visibility, agent connection setup, native document commands, open-file events, local files, and packaged app expectations.
 read_when:
+  - changing how connected agents create editable artwork through MCP
   - changing Electron shell behavior, update indicators, native menus, desktop file opening, or packaged app UX
   - debugging update prompts, app relaunch behavior, or desktop commands that target the wrong tab
   - deciding whether a browser feature needs a desktop-specific product contract
@@ -49,6 +50,21 @@ PunchPress desktop wraps the same editor in an Electron shell.
   editing.
 - Manual install DMGs and auto-update ZIP artifacts are separate release
   surfaces.
+
+## Artwork through MCP
+
+Agents can mix up to four editable shadows and extrusions on a title and give
+it a round outside outline. Changing the words or warp keeps the treatment.
+Agents can also place an inline SVG illustration as a group of editable
+paths. Summary reads expose geometry and conservative ink bounds without
+path contours. The operation rejects reported import issues, text and images so
+an agent can fix the artwork before committing a partial design. The MCP
+`read_guide` tool documents both workflows under `ops`.
+
+Agents can preview a different background for one screenshot. Omit
+`background` for the current frame color, pass a six-digit hex color to
+replace it or pass `null` for transparency. The preview leaves the frame,
+undo history and subsequent exports unchanged.
 
 ## Connecting Agents
 

@@ -1,8 +1,32 @@
-import type { Editor } from "@punchpress/engine";
+import type { Bounds, Editor } from "@punchpress/engine";
 import type { NodeRecord, PunchRecord } from "@punchpress/punch-schema";
 import { WorkingCopy } from "../edit/working-copy";
 
-const ENVELOPE_KEYS = new Set(["typeName", "index", "meta", "transform", "type", "parentId", "id"]);
+const SUMMARY_FIELDS = new Set([
+  "name",
+  "text",
+  "visible",
+  "locked",
+  "opacity",
+  "effects",
+  "width",
+  "height",
+  "pixelWidth",
+  "pixelHeight",
+  "background",
+  "shape",
+]);
+export type ReadDetail = "summary" | "full";
+
+const ENVELOPE_KEYS = new Set([
+  "typeName",
+  "index",
+  "meta",
+  "transform",
+  "type",
+  "parentId",
+  "id",
+]);
 const LOCAL_ORIGIN: Record<string, string> = {
   artboard: "top-left",
   image: "top-left",
@@ -13,15 +37,29 @@ const LOCAL_ORIGIN: Record<string, string> = {
 // tldraw `convertTldrawShapeToFocusedShape`: the record as the agent sees
 // it. Fields stay the record's own; transform flattens to frame-local
 // x/y/rotation/scale, and `bounds` adds the drawn box for layout.
-export const toFocusedNode = (editor: Editor, copy: WorkingCopy, record: NodeRecord) => {
+export const toFocusedNode = (
+  editor: Editor,
+  copy: WorkingCopy,
+  record: NodeRecord,
+  readInk?: (id: string) => Bounds | null
+) => {
   const frame = record.type === "artboard" ? null : copy.frameOf(record.id);
   const originX = frame && "transform" in frame ? frame.transform.x : 0;
   const originY = frame && "transform" in frame ? frame.transform.y : 0;
   const fields = Object.fromEntries(
-    Object.entries(record).filter(([key]) => !ENVELOPE_KEYS.has(key))
+    Object.entries(record).filter(
+      ([key]) => !ENVELOPE_KEYS.has(key) && (!readInk || SUMMARY_FIELDS.has(key))
+    )
   );
   const transform = "transform" in record ? record.transform : null;
   const bounds = editor.getNodeWorldBounds(record.id);
+  const ink = readInk?.(record.id);
+  const localBox = (box: Bounds) => ({
+    x: round(box.minX - originX),
+    y: round(box.minY - originY),
+    w: round(box.maxX - box.minX),
+    h: round(box.maxY - box.minY),
+  });
 
   return {
     id: record.id,
@@ -37,14 +75,8 @@ export const toFocusedNode = (editor: Editor, copy: WorkingCopy, record: NodeRec
       ...(transform.scaleY !== 1 && { scaleY: transform.scaleY }),
     }),
     ...fields,
-    ...(bounds && {
-      bounds: {
-        x: round(bounds.minX - originX),
-        y: round(bounds.minY - originY),
-        w: round(bounds.maxX - bounds.minX),
-        h: round(bounds.maxY - bounds.minY),
-      },
-    }),
+    ...(bounds && { bounds: localBox(bounds) }),
+    ...(ink && { inkBounds: localBox(ink) }),
   };
 };
 

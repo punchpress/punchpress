@@ -1,7 +1,7 @@
-import { type Editor, getCollaboratorState } from "@punchpress/engine";
+import { createOutputInkReader, type Editor, getEditorInkSource, getCollaboratorState } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { AgentSession } from "../session/agent-session";
-import { createReadCopy, toFocusedNode } from "./to-focused";
+import { createReadCopy, type ReadDetail, toFocusedNode } from "./to-focused";
 
 // Cape `read_page`: the orient call. Everything an agent needs before its
 // first write, small enough to read every time.
@@ -50,11 +50,12 @@ export const readDocument = (session: AgentSession) => {
 };
 
 // Cape `read_layers`: a frame's (or node's) subtree, depth-limited.
-export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIVE_INFINITY) => {
+export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIVE_INFINITY, detail: ReadDetail = "full") => {
   const copy = createReadCopy(editor.store.getRecords());
+  const ink = detail === "summary" ? createOutputInkReader(getEditorInkSource(editor)) : undefined;
   const walk = (parentId: string, level: number): unknown[] =>
     copy.children(parentId).map((child) => {
-      const node = toFocusedNode(editor, copy, child);
+      const node = toFocusedNode(editor, copy, child, ink);
       const children = level < depth ? walk(child.id, level + 1) : [];
       return children.length > 0 ? { ...node, children } : node;
     });
@@ -63,15 +64,16 @@ export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIV
     return walk(ROOT_PARENT_ID, 1);
   }
 
-  const root = toFocusedNode(editor, copy, copy.node(rootId));
+  const root = toFocusedNode(editor, copy, copy.node(rootId), ink);
   return [{ ...root, children: walk(rootId, 1) }];
 };
 
-export const readSelection = (session: AgentSession) => {
+export const readSelection = (session: AgentSession, detail: ReadDetail = "full") => {
   const { editor } = session;
   const copy = createReadCopy(editor.store.getRecords());
+  const ink = detail === "summary" ? createOutputInkReader(getEditorInkSource(editor)) : undefined;
   return session
     .getPersonSelection()
     .filter((nodeId) => copy.hasNode(nodeId))
-    .map((nodeId) => toFocusedNode(editor, copy, copy.node(nodeId)));
+    .map((nodeId) => toFocusedNode(editor, copy, copy.node(nodeId), ink));
 };

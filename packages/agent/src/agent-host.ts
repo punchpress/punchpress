@@ -5,6 +5,8 @@ import type { FetchImage } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
 
 export interface FrameImageRequest {
+  // Preview only. Undefined preserves the frame, null clears the background.
+  background?: string | null;
   frameId: string;
   // Frame-local box; whole frame when omitted.
   region?: { x: number; y: number; width: number; height: number };

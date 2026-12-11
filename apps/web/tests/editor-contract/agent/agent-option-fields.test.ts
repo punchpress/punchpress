@@ -24,7 +24,7 @@ const setup = () => {
     const text = result.content.find((part) => part.type === "text")?.text;
     return { error: result.isError ? text : undefined, text };
   };
-  return { call, editor };
+  return { call, editor, host };
 };
 
 describe("agent option fields", () => {
@@ -65,4 +65,40 @@ describe("agent option fields", () => {
       "opacity: a number from 0 to 1 (0..1, shown as %)"
     );
   });
+});
+
+test("screenshot backgrounds apply to just one render and preserve the original frame", async () => {
+  const { call, editor, host } = setup();
+  await call("edit", {
+    ops: [
+      {
+        op: "create",
+        node: { type: "frame", id: "art", background: "#113355" },
+      },
+    ],
+  });
+  const before = editor.store.getRecords();
+  const snapshots: string[] = [];
+  host.renderFrame = async (e, { frameId, background }) => {
+    snapshots.push(
+      await e.exportSelectedArtboardSvg(frameId, {
+        metadata: false,
+        background,
+      })
+    );
+    return { height: 1, width: 1, png: new Uint8Array([1]) };
+  };
+  for (const background of ["#ff0066", null, undefined]) {
+    expect(
+      (await call("get_screenshot", { frame: "art", background })).error
+    ).toBeUndefined();
+  }
+  expect(snapshots[0]).toContain("#ff0066");
+  expect(snapshots[1]).not.toContain("#113355");
+  expect(snapshots[2]).toContain("#113355");
+  expect(
+    (await call("get_screenshot", { frame: "art", background: "invalid" }))
+      .error
+  ).toBeTruthy();
+  expect(editor.store.getRecords()).toBe(before);
 });

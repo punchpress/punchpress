@@ -32,6 +32,7 @@ const SCREENSHOT_LONG_EDGE = 1568;
 const MAX_CANVAS_EDGE = 16_384;
 const MAX_CANVAS_PIXELS = 268_000_000;
 
+const detail = z.enum(["summary","full"]).optional().describe("summary omits contours and paint stacks, includes conservative inkBounds with effects. full (default) returns record fields.");
 const target = {
   frame: z.string().optional().describe("Frame id. Omitted: the frame holding the selection, else the only frame."),
 };
@@ -47,17 +48,17 @@ export const agentTools = {
   },
   read_nodes: {
     description: "A frame's or node's layers as a tree of focused nodes: record fields plus frame-local x/y (see `origin`) and drawn `bounds`.",
-    input: z.object({ ...target, node: z.string().optional().describe("Read under this node instead of a frame."), depth: z.number().int().min(1).optional() }),
-    run: ({ session }: ToolCall, args: { frame?: string; node?: string; depth?: number }) =>
-      json(readNodes(session.editor, args.node ?? resolveFrameId(session, args.frame, { optional: true }) ?? "root", args.depth)),
+    input: z.object({ ...target, detail, node: z.string().optional().describe("Read under this node instead of a frame."), depth: z.number().int().min(1).optional() }),
+    run: ({ session }: ToolCall, args: { frame?: string; node?: string; detail?: "summary" | "full"; depth?: number }) =>
+      json(readNodes(session.editor, args.node ?? resolveFrameId(session, args.frame, { optional: true }) ?? "root", args.depth, args.detail)),
   },
   read_selection: {
     description: "The nodes the person has selected, as focused nodes. For 'this' / 'the selected ...'.",
-    input: z.object({}),
-    run: ({ session }: ToolCall) => json(readSelection(session)),
+    input: z.object({ detail }),
+    run: ({ session }: ToolCall, args: {detail?: "summary" | "full"}) => json(readSelection(session,args.detail)),
   },
   edit: {
-    description: "Apply typed ops atomically: create (frame/text/shape/group), update, delete, move, place_image. Ops run in order and may reference ids created earlier in the batch. Any failure applies nothing and names the op. Writes never enter the person's undo history. Read the `ops` guide for every field.",
+    description: "Apply typed ops atomically: create (frame/text/shape/group), update, delete, move, place_svg (editable paths), place_image. Use effects for native drop shadows and outline for outside strokes. Ops run in order and may reference ids created earlier in the batch. Any failure applies nothing and names the op. Writes never enter the person's undo history. Read the `ops` guide for every field.",
     input: z.object({ ...target, ops: z.array(z.record(z.string(), z.unknown())).min(1) }),
     run: async ({ host, session }: ToolCall, args: { frame?: string; ops: unknown[] }) => {
       const { editor } = session;
@@ -69,16 +70,16 @@ export const agentTools = {
     },
   },
   get_screenshot: {
-    description: "Look at a frame as it renders (inline PNG). Call after a batch of edits and before finishing. `region` is frame-local.",
-    input: z.object({ ...target, region: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }).optional(), scale: z.number().min(0.05).max(2).optional() }),
-    run: async ({ host, session }: ToolCall, args: { frame?: string; region?: { x: number; y: number; width: number; height: number }; scale?: number }) => {
+    description: "Look at a frame as it renders (inline PNG). Optional background overrides this screenshot only (#rrggbb or null for transparent). Call after a batch of edits and before finishing. `region` is frame-local.",
+    input: z.object({ ...target, background: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(), region: z.object({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }).optional(), scale: z.number().min(0.05).max(2).optional() }),
+    run: async ({ host, session }: ToolCall, args: { frame?: string; background?: string | null; region?: { x: number; y: number; width: number; height: number }; scale?: number }) => {
       const { editor } = session;
       const frameId = resolveFrameId(session, args.frame);
       assertNotEditingText(editor);
       const frame: any = editor.getNode(frameId);
       const box = args.region ?? { height: frame.height, width: frame.width, x: 0, y: 0 };
       const scale = args.scale ?? Math.min(1, SCREENSHOT_LONG_EDGE / Math.max(box.width, box.height));
-      const image = await host.renderFrame(editor, { frameId, region: args.region, scale });
+      const image = await host.renderFrame(editor, { background: args.background, frameId, region: args.region, scale });
       return [
         { data: toBase64(image.png), mimeType: "image/png" as const, type: "image" as const },
         { text: `${frame.name}: ${image.width}x${image.height} px at scale ${round(scale)}.`, type: "text" as const },

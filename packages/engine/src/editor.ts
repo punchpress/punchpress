@@ -2196,7 +2196,7 @@ export class Editor {
 
   async exportSelectedArtboardSvg(
     nodeId = this.selectedNodeId,
-    options: { metadata?: boolean } = {}
+    options: { metadata?: boolean; background?: string | null } = {}
   ) {
     return await exportEditorSelectedArtboardSvg(this, nodeId, options);
   }

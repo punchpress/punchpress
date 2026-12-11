@@ -296,3 +296,179 @@ describe("agent edit", () => {
     expect((await call("read_document")).value.agentsWorking).toEqual([]);
   });
 });
+
+describe("agent print artwork", () => {
+  test("one editable warped title keeps its two shadows and outside stroke through a text change", async () => {
+    const { call, editor } = setup();
+    const effects = [
+      { kind: "drop-shadow", x: -16, y: 52, color: "#ff5548" },
+      { kind: "drop-shadow", x: -36, y: 94, color: "#bb3241", opacity: 0.8 },
+    ];
+    const { error } = await call("edit", {
+      ops: [
+        {
+          op: "create",
+          node: {
+            type: "text",
+            id: "title",
+            text: "Mele",
+            effects,
+            warp: { kind: "slant", rise: -220 },
+            outline: { width: 12, color: "#116655" },
+          },
+        },
+        { op: "update", id: "title", text: "Kaliki", fill: "#fff1cb" },
+      ],
+    });
+    expect(error).toBeUndefined();
+    expect(editor.getNode("title")).toMatchObject({
+      text: "Kaliki",
+      effects: [
+        { ...effects[0], blur: 0, enabled: true, opacity: 1 },
+        effects[1],
+      ],
+      appearance: { strokes: [{ align: "outside", width: 12 }] },
+    });
+    await call("edit", {
+      ops: [{ op: "update", id: "title", outline: null, effects: [] }],
+    });
+    expect(editor.getNode("title")).toMatchObject({
+      effects: [],
+      appearance: { strokes: [] },
+    });
+  });
+
+  test("SVG paths stay editable in a frame created earlier in the batch", async () => {
+    const { call, editor } = setup();
+    const { error } = await call("edit", {
+      ops: [
+        { op: "create", node: { type: "frame", id: "shirt", x: 5000, y: 100 } },
+        {
+          op: "place_svg",
+          parentId: "shirt",
+          id: "leaf",
+          x: 50,
+          y: 60,
+          svg: '<svg width="100" height="50"><g><path d="M0 0 Q50 50 100 0 Z"/></g></svg>',
+        },
+        { op: "update", id: "leaf", name: "Palm" },
+      ],
+    });
+    expect(error).toBeUndefined();
+    expect(editor.getNode("leaf")).toMatchObject({
+      type: "group",
+      name: "Palm",
+      parentId: "shirt",
+    });
+    expect(editor.getNodeWorldBounds("leaf")).toMatchObject({
+      minX: 5050,
+      minY: 160,
+      maxX: 5150,
+    });
+    const path = Object.values(editor.store.getRecords()).find(
+      (r) => r.typeName === "node" && r.type === "path"
+    );
+    if (!path) {
+      throw new Error("Missing imported path");
+    }
+    await call("edit", {
+      ops: [{ op: "update", id: path.id, fill: "#112233" }],
+    });
+    expect(editor.getNode(path.id).appearance.fills[0].paint.color).toBe(
+      "#112233"
+    );
+  });
+
+  test("a group shadow exports once as an SVG filter over native paths", async () => {
+    const { call, editor } = setup();
+    const { error } = await call("edit", {
+      ops: [
+        {
+          op: "place_svg",
+          id: "art",
+          svg: '<svg width="80" height="60"><path d="M0 0 L80 0 L40 60Z"/></svg>',
+        },
+        {
+          op: "create",
+          node: {
+            type: "group",
+            childIds: ["art"],
+            effects: [
+              { kind: "drop-shadow", x: 12, y: 16, color: "#bb3241", blur: 10 },
+            ],
+          },
+        },
+      ],
+    });
+    expect(error).toBeUndefined();
+    const svg = (await editor.exportDocument()).split("<metadata>")[0];
+    expect(svg).toContain("<path");
+    expect(svg.match(/<feOffset/g)).toHaveLength(1);
+    expect(svg).toContain('stdDeviation="5"');
+    expect(svg).not.toContain("<image");
+  });
+
+  test("invalid effects and lossy SVG imports fail atomically", async () => {
+    const { call, editor } = setup();
+    for (const op of [
+      {
+        op: "create",
+        node: {
+          type: "text",
+          text: "test",
+          effects: [{ kind: "drop-shadow", blur: -1 }],
+        },
+      },
+      { op: "place_svg", svg: '<svg><circle r="5"/><foreignObject/></svg>' },
+    ]) {
+      const { error } = await call("edit", {
+        ops: [{ op: "create", node: { type: "frame", id: "f" } }, op],
+      });
+      expect(error).toContain("Op 1");
+      expect(editor.getNode("f")).toBeFalsy();
+    }
+  });
+});
+
+test("summary reads expose local ink without downloading path geometry", async () => {
+  const { call } = setup();
+  const { error } = await call("edit", {
+    ops: [
+      { op: "create", node: { type: "frame", id: "canvas", x: 900, y: 500 } },
+      {
+        op: "place_svg",
+        parentId: "canvas",
+        id: "symbol",
+        svg: '<svg width="100" height="100"><rect width="100" height="100"/></svg>',
+        x: 5,
+        y: 7,
+      },
+    ],
+  });
+  expect(error).toBeUndefined();
+  const read = async () =>
+    (await call("read_nodes", { node: "symbol", detail: "summary" })).value[0]
+      .children[0];
+  const path = await read();
+  expect(path.contours).toBeUndefined();
+  const result = await call("edit", {
+    ops: [
+      {
+        op: "update",
+        id: path.id,
+        effects: [
+          { kind: "extrude", id: "depth", x: -25, y: 15, color: "#883322" },
+        ],
+      },
+    ],
+  });
+  expect(result.error).toBeUndefined();
+  expect(await read()).toMatchObject({
+    bounds: { x: 5, y: 7, w: 100, h: 100 },
+    inkBounds: { x: -20, y: 7, w: 125, h: 115 },
+    effects: [{ id: "depth", kind: "extrude" }],
+  });
+  expect(
+    (await call("read_nodes", { node: path.id })).value[0].contours.length
+  ).toBe(1);
+});

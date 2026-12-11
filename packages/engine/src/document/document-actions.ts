@@ -180,7 +180,7 @@ export const exportDocument = async (editor) => {
 export const exportSelectedArtboardSvg = async (
   editor,
   artboardId = editor.selectedNodeId,
-  options: { metadata?: boolean } = {}
+  options: { metadata?: boolean; background?: string | null } = {}
 ) => {
   const node = editor.getNode(artboardId);
 
@@ -194,8 +194,14 @@ export const exportSelectedArtboardSvg = async (
     throw new MissingDocumentFontsError(missingFonts);
   }
 
+  const document = await getDocumentAsync(editor);
+  if (options.background !== undefined) {
+    document.nodes = document.nodes.map((item) =>
+      item.id === artboardId ? { ...item, background: options.background } : item
+    );
+  }
   return exportArtboardSvg(
-    await getDocumentAsync(editor),
+    document,
     node.id,
     (font) => editor.fonts.loadFontForExport(font),
     options

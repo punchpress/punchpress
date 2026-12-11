@@ -1,5 +1,11 @@
 import { ARCH_BEND_LIMIT } from "@punchpress/engine";
-import { warpSchema } from "@punchpress/punch-schema";
+import {
+  colorSchema,
+  dropShadowSchema,
+  extrudeSchema,
+  effectsSchema,
+  warpSchema,
+} from "@punchpress/punch-schema";
 import { z } from "zod";
 
 // tldraw `templates/agent/shared/schema/AgentActionSchemas.ts`: one zod
@@ -18,12 +24,48 @@ const fontRef = z
   .describe("A font from list_fonts. Style defaults to Regular.");
 
 const warp = warpSchema
-  .refine((value) => value.kind !== "arch" || Math.abs(value.bend) <= ARCH_BEND_LIMIT, {
-    message: `arch bend must be between -${ARCH_BEND_LIMIT} and ${ARCH_BEND_LIMIT}`,
-  })
+  .refine(
+    (value) => value.kind !== "arch" || Math.abs(value.bend) <= ARCH_BEND_LIMIT,
+    {
+      message: `arch bend must be between -${ARCH_BEND_LIMIT} and ${ARCH_BEND_LIMIT}`,
+    }
+  )
   .describe(
     "Text warp. arch bend is the middle's offset in half text heights: 0.4 gentle, 1 strong, negative arches up."
   );
+
+const effects = z
+  .array(
+    z.discriminatedUnion("kind", [
+      dropShadowSchema.partial({
+        id: true,
+        enabled: true,
+        blur: true,
+        opacity: true,
+      }),
+      extrudeSchema.partial({ id: true, enabled: true, opacity: true }),
+    ])
+  )
+  .transform((items) =>
+    items.map((item, i) => ({
+      id: `${item.kind === "extrude" ? "extrude" : "shadow"}-${i + 1}`,
+      enabled: true,
+      ...(item.kind === "drop-shadow" ? { blur: 0 } : {}),
+      opacity: 1,
+      ...item,
+    }))
+  )
+  .pipe(effectsSchema)
+  .optional();
+
+const outline = z
+  .object({
+    color: colorSchema,
+    width: z.number().positive(),
+  })
+  .strict()
+  .nullable()
+  .optional();
 
 const placement = {
   x: z.number().optional(),
@@ -31,7 +73,10 @@ const placement = {
   rotation: z.number().optional().describe("Degrees."),
   scaleX: z.number().optional(),
   scaleY: z.number().optional(),
-  opacity: z.number().optional().describe("0..1, clamped like the host's Opacity option."),
+  opacity: z
+    .number()
+    .optional()
+    .describe("0..1, clamped like the host's Opacity option."),
   visible: z.boolean().optional(),
 };
 
@@ -63,6 +108,8 @@ const createNode = z.discriminatedUnion("type", [
     id: id.optional(),
     ...position,
     ...placement,
+    effects,
+    outline,
     text: z.string(),
     font: fontRef.optional(),
     fontSize: z.number().positive().optional(),
@@ -76,6 +123,8 @@ const createNode = z.discriminatedUnion("type", [
     id: id.optional(),
     ...position,
     ...placement,
+    effects,
+    outline,
     shape: z.enum(["polygon", "ellipse", "star"]),
     width: z.number().positive(),
     height: z.number().positive(),
@@ -87,12 +136,18 @@ const createNode = z.discriminatedUnion("type", [
     type: z.literal("group"),
     id: id.optional(),
     name: z.string().optional(),
+    effects,
     childIds: z.array(id).min(1).describe("Existing siblings to group."),
   }),
 ]);
 
 const imageSource = z.union([
-  z.object({ url: z.string().url().regex(/^https?:\/\//i, "url must be http or https") }),
+  z.object({
+    url: z
+      .string()
+      .url()
+      .regex(/^https?:\/\//i, "url must be http or https"),
+  }),
   z.object({ dataUrl: z.string().startsWith("data:image/") }),
   z.object({ assetId: z.string().startsWith("asset:") }),
 ]);
@@ -104,6 +159,8 @@ export const agentOpSchema = z.discriminatedUnion("op", [
       op: z.literal("update"),
       id,
       ...placement,
+      effects,
+      outline,
       font: fontRef.optional(),
       fill: color.optional(),
       fontSize: z.number().positive().optional(),
@@ -121,6 +178,17 @@ export const agentOpSchema = z.discriminatedUnion("op", [
     ids: z.array(id).min(1),
     ...position,
   }),
+  z
+    .object({
+      op: z.literal("place_svg"),
+      id: id.optional(),
+      ...position,
+      name: z.string().optional(),
+      svg: z.string().min(1),
+      x: z.number().optional(),
+      y: z.number().optional(),
+    })
+    .strict(),
   z.object({
     op: z.literal("place_image"),
     id: id.optional(),

@@ -5,10 +5,13 @@ import type { Editor } from "@punchpress/engine";
 // agent sees is what Export writes. pp-render replaces this headless.
 export const renderFramePng = async (
   editor: Editor,
-  { frameId, region, scale }: FrameImageRequest
+  { background, frameId, region, scale }: FrameImageRequest
 ) => {
   const frame = editor.getNode(frameId);
-  const svg = await editor.exportSelectedArtboardSvg(frameId);
+  const svg = await editor.exportSelectedArtboardSvg(frameId, {
+    background,
+    metadata: false,
+  });
 
   if (!svg) {
     throw new Error(`Could not render frame ${frameId}.`);
