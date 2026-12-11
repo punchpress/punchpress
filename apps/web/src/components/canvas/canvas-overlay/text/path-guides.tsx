@@ -1,7 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { CircleArrowDataTransferHorizontalIcon } from "@hugeicons-pro/core-stroke-rounded";
 import { clamp } from "@punchpress/engine";
 import { useEffect, useState } from "react";
+import { SwapIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
 import {
@@ -169,9 +169,9 @@ const TextPathHandleIcon = ({
         className="flex items-center justify-center"
         style={{ transform: `rotate(${rotationDeg}deg)` }}
       >
-        <HugeiconsIcon
+        <Icon
           color="currentColor"
-          icon={CircleArrowDataTransferHorizontalIcon}
+          icon={SwapIcon}
           size={scaledIconSize}
           strokeWidth={1.9}
         />

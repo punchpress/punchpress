@@ -6,8 +6,8 @@ import {
   type LocalFontCatalogState,
   type LocalFontOption,
 } from "@punchpress/punch-schema";
-import { ChevronDownIcon, SearchIcon } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDownIcon, SearchIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

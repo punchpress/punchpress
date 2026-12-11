@@ -1,5 +1,5 @@
-import { ArrowUpIcon } from "lucide-react";
 import { useState } from "react";
+import { ArrowUpIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 
 // Plain-text comment input. Enter posts, Shift+Enter breaks the line.

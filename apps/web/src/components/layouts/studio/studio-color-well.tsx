@@ -8,8 +8,8 @@ import { AppearancePanel } from "../../panels/properties/appearance/appearance";
 import { StudioPopoverBody } from "./studio-popover-body";
 import { useSelectionFillColor } from "./use-selection-fill-color";
 
-// The selection's fill as a big swatch at the foot of the tool rail. It opens
-// the fill and stroke stack beside the rail.
+// The selection's fill as a big swatch in the dock. It opens
+// the fill and stroke stack above the dock.
 export const StudioColorWell = () => {
   const color = useSelectionFillColor();
   const hasAppearance = useEditorValue((editor, state) => {
@@ -37,7 +37,7 @@ export const StudioColorWell = () => {
           }}
         />
       </PopoverTrigger>
-      <PopoverContent align="end" side="right" sideOffset={10} variant="flush">
+      <PopoverContent align="end" side="top" sideOffset={10} variant="flush">
         <StudioPopoverBody>
           <AppearancePanel />
         </StudioPopoverBody>

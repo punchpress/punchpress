@@ -1,17 +1,20 @@
 import {
-  Copy01Icon,
-  Delete02Icon,
-  Edit01Icon,
+  DeleteIcon,
+  DuplicateIcon,
+  EditIcon,
+} from "@/components/icons/editing";
+import {
+  BackIcon,
   FlipHorizontalIcon,
   FlipVerticalIcon,
-  GeometricShapes01Icon,
-  GroupLayersIcon,
-  LayerBringToFrontIcon,
-  LayerSendToBackIcon,
-  UngroupLayersIcon,
-  ViewIcon,
-  ViewOffIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
+  FrontIcon,
+  GroupIcon,
+  HiddenIcon,
+  UngroupIcon,
+  VisibleIcon,
+} from "@/components/icons/layers";
+import { ShapesIcon } from "@/components/icons/paths";
+
 import {
   ContextMenuItem,
   ContextMenuPopup,
@@ -57,20 +60,20 @@ const GroupNodeContextMenuItems = ({
     <>
       {canGroupSelection && (
         <ContextMenuItem onClick={() => editor.groupSelected()}>
-          <LayerGlyph icon={GroupLayersIcon} strokeWidth={1.7} />
+          <LayerGlyph icon={GroupIcon} strokeWidth={1.7} />
           Group selection
           <ContextMenuShortcut>{LAYER_SHORTCUTS.group}</ContextMenuShortcut>
         </ContextMenuItem>
       )}
       {canUngroup && onStartRenaming ? (
         <ContextMenuItem onClick={onStartRenaming}>
-          <LayerGlyph icon={Edit01Icon} strokeWidth={1.7} />
+          <LayerGlyph icon={EditIcon} strokeWidth={1.7} />
           Rename group…
         </ContextMenuItem>
       ) : null}
       {canUngroup ? (
         <ContextMenuItem onClick={() => editor.ungroup(singleTargetNodeId)}>
-          <LayerGlyph icon={UngroupLayersIcon} strokeWidth={1.7} />
+          <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Ungroup
           <ContextMenuShortcut>{LAYER_SHORTCUTS.ungroup}</ContextMenuShortcut>
         </ContextMenuItem>
@@ -121,7 +124,7 @@ const CompoundNodeContextMenuItems = ({
         <ContextMenuItem
           onClick={() => editor.convertShapeToPath(singleTargetNodeId)}
         >
-          <LayerGlyph icon={GeometricShapes01Icon} strokeWidth={1.7} />
+          <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Convert to path
         </ContextMenuItem>
       ) : null}
@@ -129,38 +132,38 @@ const CompoundNodeContextMenuItems = ({
         <ContextMenuItem
           onClick={() => editor.releaseCompoundPath(targetNodeIds)}
         >
-          <LayerGlyph icon={UngroupLayersIcon} strokeWidth={1.7} />
+          <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Release Compound Path
         </ContextMenuItem>
       ) : null}
       {canMergeCurves ? (
         <ContextMenuItem onClick={() => mergeCurves(targetNodeIds)}>
-          <LayerGlyph icon={GeometricShapes01Icon} strokeWidth={1.7} />
+          <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Merge Curves
         </ContextMenuItem>
       ) : null}
       {canSeparateCurves ? (
         <ContextMenuItem onClick={() => editor.separateCurves(targetNodeIds)}>
-          <LayerGlyph icon={UngroupLayersIcon} strokeWidth={1.7} />
+          <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Separate Curves
         </ContextMenuItem>
       ) : null}
       {canJoinCurves ? (
         <ContextMenuItem onClick={() => editor.joinCurves(targetNodeIds)}>
-          <LayerGlyph icon={GeometricShapes01Icon} strokeWidth={1.7} />
+          <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Join Curves
         </ContextMenuItem>
       ) : null}
       {!canReleaseCompoundPath && canMakeCompoundPath ? (
         <ContextMenuItem onClick={() => editor.makeCompoundPath(targetNodeIds)}>
-          <LayerGlyph icon={GeometricShapes01Icon} strokeWidth={1.7} />
+          <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Make Compound Path
         </ContextMenuItem>
       ) : null}
       {compoundOperationTarget ? (
         <ContextMenuSub>
           <ContextMenuSubTrigger>
-            <LayerGlyph icon={GeometricShapes01Icon} strokeWidth={1.7} />
+            <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
             Compound Operation
           </ContextMenuSubTrigger>
           <ContextMenuSubPopup>
@@ -262,7 +265,7 @@ const NodeContextMenuContent = ({
       />
 
       <ContextMenuItem onClick={() => editor.duplicate(nodeId)}>
-        <LayerGlyph icon={Copy01Icon} strokeWidth={1.7} />
+        <LayerGlyph icon={DuplicateIcon} strokeWidth={1.7} />
         Duplicate
         <ContextMenuShortcut>{LAYER_SHORTCUTS.duplicate}</ContextMenuShortcut>
       </ContextMenuItem>
@@ -276,7 +279,7 @@ const NodeContextMenuContent = ({
         }
       >
         <LayerGlyph
-          icon={contextMenuState.nextVisibility ? ViewIcon : ViewOffIcon}
+          icon={contextMenuState.nextVisibility ? VisibleIcon : HiddenIcon}
           strokeWidth={1.7}
         />
         {contextMenuState.visibilityLabel}
@@ -316,7 +319,7 @@ const NodeContextMenuContent = ({
         }
         onClick={() => editor.bringToFront(nodeId)}
       >
-        <LayerGlyph icon={LayerBringToFrontIcon} strokeWidth={1.7} />
+        <LayerGlyph icon={FrontIcon} strokeWidth={1.7} />
         Bring to front
         <ContextMenuShortcut>
           {LAYER_SHORTCUTS.bringToFront}
@@ -329,7 +332,7 @@ const NodeContextMenuContent = ({
         }
         onClick={() => editor.sendToBack(nodeId)}
       >
-        <LayerGlyph icon={LayerSendToBackIcon} strokeWidth={1.7} />
+        <LayerGlyph icon={BackIcon} strokeWidth={1.7} />
         Send to back
         <ContextMenuShortcut>{LAYER_SHORTCUTS.sendToBack}</ContextMenuShortcut>
       </ContextMenuItem>
@@ -341,7 +344,7 @@ const NodeContextMenuContent = ({
         onClick={() => editor.deleteNode(nodeId)}
         variant="destructive"
       >
-        <LayerGlyph icon={Delete02Icon} strokeWidth={1.7} />
+        <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />
         Delete
       </ContextMenuItem>
     </>

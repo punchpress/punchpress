@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
-import { XIcon } from "lucide-react";
 import { createContext, type ReactNode, useContext } from "react";
+import { CloseIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -35,7 +35,7 @@ const tabVariants = cva(
 );
 
 const triggerClassName =
-  "flex h-full w-full min-w-0 cursor-pointer items-center outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset";
+  "flex h-full w-full min-w-0 cursor-pointer items-center rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 interface TabState {
   active: boolean;
@@ -92,6 +92,19 @@ export const TabTrigger = ({
       title={children}
       type="button"
     >
+      <svg
+        aria-hidden="true"
+        className="mr-1.5 size-(--tab-icon) shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+        viewBox="0 0 20 20"
+      >
+        <path d="M6 2.5h8a2 2 0 0 1 2 2V12l-5.5 5.5H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z" />
+        <path d="M10.5 17.5V14a2 2 0 0 1 2-2H16" />
+        <circle cx="8" cy="6.5" fill="currentColor" r="1.3" stroke="none" />
+      </svg>
       <span className="truncate" data-slot="tab-title">
         {children}
       </span>
@@ -167,7 +180,7 @@ export const TabClose = ({
         size="icon-field"
         variant="ghost"
       >
-        <XIcon />
+        <CloseIcon />
       </Button>
       {dirty ? (
         <span

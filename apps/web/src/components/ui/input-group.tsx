@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 // Sized to the chrome tokens so it lines up with `chrome` buttons.
-export function InputGroup({ className, ...props }) {
+export function InputGroup({ className = "", ...props }) {
   return (
     <div
       className={cn(
@@ -16,7 +16,7 @@ export function InputGroup({ className, ...props }) {
   );
 }
 
-export function InputGroupAddon({ className, ...props }) {
+export function InputGroupAddon({ className = "", ...props }) {
   return (
     <div
       className={cn(
@@ -29,7 +29,7 @@ export function InputGroupAddon({ className, ...props }) {
   );
 }
 
-export function InputGroupInput({ className, ...props }) {
+export function InputGroupInput({ className = "", ...props }) {
   return (
     <input
       className={cn(

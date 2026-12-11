@@ -56,6 +56,7 @@ export const ColorRangeDialog = () => {
         backdrop={false}
         bottomStickOnMobile={false}
         className="max-w-72"
+        variant="prompt"
         viewportClassName="justify-items-end"
       >
         <DialogHeader>
@@ -120,8 +121,8 @@ export const ColorRangeDialog = () => {
             </div>
           </DialogPanel>
         ) : null}
-        <DialogFooter>
-          <Button onClick={() => colorRange.close()} variant="ghost">
+        <DialogFooter variant="bare">
+          <Button onClick={() => colorRange.close()} variant="outline">
             Cancel
           </Button>
           <Button disabled={!canCommit} onClick={() => colorRange.commit()}>

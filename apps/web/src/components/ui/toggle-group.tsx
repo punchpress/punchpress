@@ -6,7 +6,7 @@ import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import { cn } from "@/lib/utils";
 import { toggleVariants } from "./toggle";
 
-function ToggleGroup({ className, ...props }) {
+function ToggleGroup({ className = "", ...props }) {
   return (
     <BaseToggleGroup
       className={cn("flex items-center gap-1", className)}
@@ -16,7 +16,7 @@ function ToggleGroup({ className, ...props }) {
   );
 }
 
-function Toggle({ className, size, ...props }) {
+function Toggle({ className = "", size = undefined, ...props }) {
   return (
     <BaseToggle
       className={cn(toggleVariants({ className, size }))}

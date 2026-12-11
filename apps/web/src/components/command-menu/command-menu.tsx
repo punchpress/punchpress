@@ -1,12 +1,12 @@
 import { round } from "@punchpress/engine";
+import { Fragment, useCallback, useMemo, useState } from "react";
+import { AssetSearchPanel } from "@/components/assets/asset-search-panel";
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowUpIcon,
-  CornerDownLeftIcon,
-} from "lucide-react";
-import { Fragment, useCallback, useMemo, useState } from "react";
-import { AssetSearchPanel } from "@/components/assets/asset-search-panel";
+  ReturnIcon,
+} from "@/components/icons/navigation";
 import { useAutocompleteFilter } from "@/components/ui/autocomplete";
 import { Button } from "@/components/ui/button";
 import {
@@ -235,7 +235,7 @@ export const CommandMenu = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <Kbd>
-                        <CornerDownLeftIcon />
+                        <ReturnIcon />
                       </Kbd>
                       <span>Open</span>
                     </div>

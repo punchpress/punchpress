@@ -1,4 +1,5 @@
-import { ViewIcon, ViewOffIcon } from "@hugeicons-pro/core-stroke-rounded";
+import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
+
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerNodeIcon } from "./layer-node-icon";
@@ -13,7 +14,7 @@ export const LayerTreeDragGhost = ({ nodeId }) => {
     return null;
   }
 
-  const VisibilityIcon = layer.isVisible ? ViewIcon : ViewOffIcon;
+  const VisibilityIcon = layer.isVisible ? VisibleIcon : HiddenIcon;
 
   return (
     <LayerTreeRowParts.Root

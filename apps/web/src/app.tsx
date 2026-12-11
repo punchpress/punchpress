@@ -1,4 +1,5 @@
 import { AppTopBar } from "./components/editor/app-top-bar";
+import { StudioPanels } from "./components/layouts/studio/studio-panels";
 import { PerformanceHud } from "./components/performance/performance-hud";
 import { PunchPress } from "./embed/punch-press";
 import { PerformanceProvider } from "./performance/performance-provider";
@@ -20,7 +21,9 @@ export const App = () => {
   return (
     <ThemePreferenceProvider>
       <WorkspaceProvider>
-        <StandaloneEditor />
+        <StudioPanels>
+          <StandaloneEditor />
+        </StudioPanels>
       </WorkspaceProvider>
     </ThemePreferenceProvider>
   );

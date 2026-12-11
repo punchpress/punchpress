@@ -1,52 +1,47 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArtboardToolIcon,
-  CircleIcon,
-  Cursor01Icon,
-  Cursor02Icon,
-  SquareIcon,
-  StarIcon,
-  TextFontIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "@punchpress/engine";
 import {
+  ArtboardIcon,
   BrushIcon,
-  CircleDashed,
+  CommentIcon,
+  EllipseIcon,
+  EllipseMarqueeIcon,
   EraserIcon,
   HandIcon,
-  Lasso,
-  Magnet,
-  MessageCircleIcon,
-  PaintbrushIcon,
-  PenToolIcon,
-  Pentagon,
-  SquareDashed,
+  LassoIcon,
+  MagnetIcon,
+  MarqueeIcon,
+  NodeIcon,
+  PenIcon,
+  PointerIcon,
+  PolygonLassoIcon,
+  QuickSelectionIcon,
+  RectangleIcon,
+  StarIcon,
+  TextIcon,
   WandIcon,
-} from "lucide-react";
+} from "@/components/canvas/tool-glyphs";
 
-// The canvas tools the tool rail offers. Icons come from two
-// libraries; `ToolIcon` draws either.
 export const CANVAS_TOOLS = {
   brush: { icon: BrushIcon, id: "brush", label: "Brush", shortcut: "B" },
   comment: {
-    icon: MessageCircleIcon,
+    icon: CommentIcon,
     id: "comment",
     label: "Comment",
     shortcut: "C",
   },
   eraser: { icon: EraserIcon, id: "eraser", label: "Eraser", shortcut: "E" },
   hand: { icon: HandIcon, id: "hand", label: "Hand", shortcut: "H" },
-  node: { icon: Cursor02Icon, id: "node", label: "Node", shortcut: "A" },
-  pen: { icon: PenToolIcon, id: "pen", label: "Pen", shortcut: "P" },
+  node: { icon: NodeIcon, id: "node", label: "Node", shortcut: "A" },
+  pen: { icon: PenIcon, id: "pen", label: "Pen", shortcut: "P" },
   pointer: {
-    icon: Cursor01Icon,
+    icon: PointerIcon,
     id: "pointer",
     label: "Pointer",
     shortcut: "V",
   },
-  text: { icon: TextFontIcon, id: "text", label: "Text", shortcut: "T" },
+  text: { icon: TextIcon, id: "text", label: "Text", shortcut: "T" },
   quickSelection: {
-    icon: PaintbrushIcon,
+    icon: QuickSelectionIcon,
     id: "quickSelection",
     label: "Quick Selection",
     shortcut: "W",
@@ -62,20 +57,20 @@ export const CANVAS_TOOLS = {
 export type CanvasTool = (typeof CANVAS_TOOLS)[keyof typeof CANVAS_TOOLS];
 
 export const SHAPE_OPTIONS = [
-  { icon: SquareIcon, key: "polygon", label: "Rectangle", shortcut: "R" },
-  { icon: CircleIcon, key: "ellipse", label: "Ellipse", shortcut: "O" },
+  { icon: RectangleIcon, key: "polygon", label: "Rectangle", shortcut: "R" },
+  { icon: EllipseIcon, key: "ellipse", label: "Ellipse", shortcut: "O" },
   { icon: StarIcon, key: "star", label: "Star", shortcut: "S" },
 ];
 
 export const MARQUEE_OPTIONS = [
   {
-    icon: SquareDashed,
+    icon: MarqueeIcon,
     key: "rect",
     label: "Rectangular Marquee",
     shortcut: "M",
   },
   {
-    icon: CircleDashed,
+    icon: EllipseMarqueeIcon,
     key: "ellipse",
     label: "Elliptical Marquee",
     shortcut: "⇧M",
@@ -83,33 +78,22 @@ export const MARQUEE_OPTIONS = [
 ] as const;
 
 export const LASSO_OPTIONS = [
-  { icon: Lasso, key: "freehand", label: "Lasso", shortcut: "L" },
+  { icon: LassoIcon, key: "freehand", label: "Lasso", shortcut: "L" },
   {
-    icon: Pentagon,
+    icon: PolygonLassoIcon,
     key: "polygonal",
     label: "Polygonal Lasso",
     shortcut: "⇧L",
   },
-  { icon: Magnet, key: "magnetic", label: "Magnetic Lasso", shortcut: "⇧L" },
+  {
+    icon: MagnetIcon,
+    key: "magnetic",
+    label: "Magnetic Lasso",
+    shortcut: "⇧L",
+  },
 ] as const;
 
-export const ARTBOARD_ICON = ArtboardToolIcon;
-
-export const ToolIcon = ({ icon, strokeWidth = 1.7 }) => {
-  if (Array.isArray(icon)) {
-    return (
-      <HugeiconsIcon
-        color="currentColor"
-        icon={icon}
-        strokeWidth={strokeWidth}
-      />
-    );
-  }
-
-  const Icon = icon;
-
-  return <Icon strokeWidth={strokeWidth + 0.1} />;
-};
+export const ARTBOARD_ICON = ArtboardIcon;
 
 export const addArtboardToCurrentView = (editor) => {
   const shouldFitArtboard = editor.nodes.every((node) => node.type === "empty");

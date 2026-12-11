@@ -1,5 +1,5 @@
-import { XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CloseIcon } from "@/components/icons/editing";
 import { cn } from "@/lib/utils";
 import type {
   PerformanceBenchmarkResult,
@@ -173,7 +173,7 @@ export const PerformanceHud = () => {
           onClick={() => controller.setHudOpen(false)}
           type="button"
         >
-          <XIcon className="size-3.5" />
+          <CloseIcon className="size-3.5" />
         </button>
       </div>
     </div>

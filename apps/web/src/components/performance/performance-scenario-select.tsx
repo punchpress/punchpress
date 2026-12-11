@@ -1,4 +1,5 @@
-import { ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsIcon } from "@/components/icons/navigation";
+
 import { selectTriggerVariants } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,7 @@ export const PerformanceScenarioSelect = ({
           </option>
         ))}
       </select>
-      <ChevronsUpDownIcon className="pointer-events-none absolute end-(--field-px) top-1/2 size-3.5 -translate-y-1/2 opacity-80" />
+      <ChevronsIcon className="pointer-events-none absolute end-(--field-px) top-1/2 size-3.5 -translate-y-1/2 opacity-80" />
     </div>
   );
 };

@@ -62,7 +62,11 @@ export const MergeCurvesProvider = ({
         }}
         open={pendingMerge?.editor === editor}
       >
-        <DialogPopup bottomStickOnMobile={false} showCloseButton={false}>
+        <DialogPopup
+          bottomStickOnMobile={false}
+          showCloseButton={false}
+          variant="prompt"
+        >
           <DialogHeader>
             <DialogTitle>Merge curves into one style?</DialogTitle>
             <DialogDescription>
@@ -72,11 +76,11 @@ export const MergeCurvesProvider = ({
               appearance.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter variant="bare">
             <Button
               onClick={() => setPendingMerge(null)}
               size="chrome"
-              variant="ghost"
+              variant="outline"
             >
               Cancel
             </Button>

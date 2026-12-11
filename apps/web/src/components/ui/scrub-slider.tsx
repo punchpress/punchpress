@@ -3,8 +3,9 @@
 import { clamp, format, toNumber } from "@punchpress/engine";
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
-
 import { cn } from "@/lib/utils";
+import { useRatchet } from "@/sound/interface-audio";
+
 import {
   getScrubRatio,
   getScrubValueAtRatio,
@@ -447,6 +448,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
   const ariaValueText = [displayValue || formatValue(value), valueBadge]
     .filter(Boolean)
     .join(" ");
+  const ratchet = useRatchet();
   const resolvedKeyboardStep = keyboardStep ?? step;
 
   return (
@@ -502,6 +504,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
         });
 
         if (dragStateRef.current) {
+          ratchet.reset();
           onScrubStart?.();
         }
       }}
@@ -511,7 +514,12 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
           event,
           hardMax: max,
           hardMin: min,
-          onValueChange,
+          onValueChange: (next) => {
+            if (next !== value) {
+              ratchet.move(next - value, event.clientX);
+            }
+            onValueChange(next);
+          },
           scale,
           step,
         });

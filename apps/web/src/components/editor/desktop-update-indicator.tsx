@@ -1,11 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  AlertCircleIcon,
-  CheckmarkCircle01Icon,
-  Download04Icon,
-  Loading03Icon,
-} from "@hugeicons-pro/core-stroke-rounded";
 import { useEffect, useState } from "react";
+import { ExportIcon } from "@/components/icons/documents";
+import { Icon as GlyphView } from "@/components/icons/icon";
+import { ErrorIcon, LoadingIcon, SuccessIcon } from "@/components/icons/status";
 import { Button } from "@/components/ui/button";
 import { useDesktopUpdateStatus } from "@/hooks/use-desktop-update-status";
 import { cn } from "@/lib/utils";
@@ -49,11 +45,11 @@ export const DesktopUpdateIndicator = () => {
 
   if (!isReady) {
     const label = getFeedbackLabel(status);
-    let Icon = Loading03Icon;
+    let Icon = LoadingIcon;
     if (status.phase === "error") {
-      Icon = AlertCircleIcon;
+      Icon = ErrorIcon;
     } else if (status.phase === "up-to-date") {
-      Icon = CheckmarkCircle01Icon;
+      Icon = SuccessIcon;
     }
 
     return (
@@ -61,7 +57,7 @@ export const DesktopUpdateIndicator = () => {
         aria-live="polite"
         className="no-drag text-(length:--chrome-text) pointer-events-auto flex h-full shrink-0 items-center gap-1.5 pr-3"
       >
-        <HugeiconsIcon
+        <GlyphView
           className={cn(
             "size-(--chrome-icon)",
             (status.phase === "checking" || status.phase === "downloading") &&
@@ -91,11 +87,11 @@ export const DesktopUpdateIndicator = () => {
       setActionState("restart");
     }, 720);
   };
-  let Icon = Download04Icon;
+  let Icon = ExportIcon;
   if (actionState === "preparing") {
-    Icon = Loading03Icon;
+    Icon = LoadingIcon;
   } else if (actionState === "restart") {
-    Icon = CheckmarkCircle01Icon;
+    Icon = SuccessIcon;
   }
   const label =
     actionState === "restart" ? "Restart To Apply Update" : "Update";
@@ -112,7 +108,7 @@ export const DesktopUpdateIndicator = () => {
         size="chrome"
         variant="default"
       >
-        <HugeiconsIcon
+        <GlyphView
           className={actionState === "preparing" ? "animate-spin" : undefined}
           color="currentColor"
           icon={Icon}

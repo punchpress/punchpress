@@ -1,10 +1,8 @@
 import type { Editor, ModifyCommand } from "@punchpress/engine";
-import {
-  CropIcon,
-  PaintBucketIcon,
-  PipetteIcon,
-  ScanFaceIcon,
-} from "lucide-react";
+import { BucketIcon, PipetteIcon } from "@/components/icons/color";
+import { CropIcon } from "@/components/icons/documents";
+import { FaceIcon } from "@/components/icons/system";
+
 import {
   closeEditorToast,
   showEditorToast,
@@ -91,7 +89,7 @@ export const SELECT_COMMANDS = [
   },
   {
     canRun: hasPlane,
-    icon: ScanFaceIcon,
+    icon: FaceIcon,
     id: "select.subject",
     keywords: ["select", "subject", "cut out", "pixels"],
     label: "Select Subject",
@@ -159,7 +157,7 @@ export const SELECT_COMMANDS = [
   {
     canRun: (editor: Editor) => editor.pixelSelection.canRun("fill"),
     group: "Edit",
-    icon: PaintBucketIcon,
+    icon: BucketIcon,
     id: "edit.fill",
     keywords: ["fill", "paint", "color", "selection"],
     label: "Fill…",

@@ -1,6 +1,6 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon } from "@hugeicons-pro/core-stroke-rounded";
 import { useState } from "react";
+import { Icon } from "@/components/icons/icon";
+import { ChevronDownIcon } from "@/components/icons/navigation";
 import { ColorPickerField } from "@/components/ui/color-picker/color-picker-field";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export const Section = ({
               type="button"
             >
               {icon ? (
-                <HugeiconsIcon
+                <Icon
                   className="text-muted-foreground"
                   icon={icon}
                   size={14}
@@ -57,14 +57,14 @@ export const Section = ({
                 />
               ) : null}
               {title}
-              <HugeiconsIcon
+              <Icon
                 className={cn(
                   "opacity-60",
                   look === "card" &&
                     "opacity-0 group-hover/section-title:opacity-60",
                   !isOpen && "-rotate-90 opacity-60"
                 )}
-                icon={ArrowDown01Icon}
+                icon={ChevronDownIcon}
                 size={12}
                 strokeWidth={2}
               />
@@ -91,7 +91,7 @@ export const Section = ({
 };
 
 const SECTION_CLASS_BY_LOOK = {
-  card: "rounded-(--section-card-radius) border border-(--pane-border) bg-(--pane-surface) px-(--panel-px) py-2 shadow-(--pane-shadow)",
+  card: "shrink-0 border-(--pane-divider) border-b px-(--panel-px) py-1.5 last:border-b-0",
   divided:
     "border-border border-t py-(--section-py) first:border-t-0 first:pt-0 last:pb-0",
 };
@@ -145,7 +145,7 @@ export const FieldRow = ({
   );
 };
 
-// Related scalar rows (X/Y, W/H) that share one line under the pair's left
+// Related scalars (X/Y, W/H) share the full row with an accessible group
 // label; the fields inside label inline. An optional `action` (an aspect
 // lock) trails the pair at the row's right edge.
 export const FieldPair = ({
@@ -158,8 +158,8 @@ export const FieldPair = ({
   label: string;
 }) => {
   return (
-    <div className={LABELED_GRID}>
-      <Label className={LABEL_CLASS}>{label}</Label>
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{label}</legend>
       <FieldLabelsProvider labels="inline">
         <div
           className={cn(
@@ -173,7 +173,7 @@ export const FieldPair = ({
           {action}
         </div>
       </FieldLabelsProvider>
-    </div>
+    </fieldset>
   );
 };
 

@@ -11,9 +11,6 @@ import { EditorCanvasLayout } from "./editor-canvas-layout";
 import { EditorRoot } from "./editor-root";
 import type { PunchPressProps } from "./types";
 
-// Studio, the standalone app's UI: tools on a rail down the left, the
-// selection's settings and a docked Layers panel on the right, the canvas
-// filling the rest. Not part of the embeddable package.
 export const PunchPress = ({
   children,
   components,

@@ -1,6 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Home01Icon } from "@hugeicons-pro/core-stroke-rounded";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
+import { HomeIcon } from "@/components/icons/navigation";
+
 import { Button } from "@/components/ui/button";
 import { Tab, TabClose, TabIconTrigger, TabTrigger } from "@/components/ui/tab";
 import { useWorkspace } from "./use-workspace";
@@ -22,7 +23,7 @@ export const WorkspaceTabs = ({
   const fileTabs = workspace.tabs.filter((tab) => tab.id !== scratchpadTab?.id);
 
   return (
-    <div className="flex h-full min-w-0 flex-1 gap-1" data-workspace-tabs="">
+    <div className="flex h-full min-w-0 flex-1 gap-0.5" data-workspace-tabs="">
       {scratchpadTab ? (
         <div className="no-drag flex shrink-0">
           <Tab active={scratchpadTab.isActive} size="icon">
@@ -30,9 +31,9 @@ export const WorkspaceTabs = ({
               label={scratchpadTab.title}
               onSelect={() => workspace.focusTab(scratchpadTab.id)}
             >
-              <HugeiconsIcon
+              <Icon
                 color="currentColor"
-                icon={Home01Icon}
+                icon={HomeIcon}
                 // Matches the 2px Lucide stroke at 14px when drawn at 16px.
                 strokeWidth={1.75}
               />
@@ -41,7 +42,7 @@ export const WorkspaceTabs = ({
         </div>
       ) : null}
 
-      <div className="no-drag flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="no-drag flex min-w-0 gap-1 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {fileTabs.map((tab) => (
           <Tab active={tab.isActive} dirty={tab.isDirty} key={tab.id}>
             <TabTrigger onSelect={() => workspace.focusTab(tab.id)}>

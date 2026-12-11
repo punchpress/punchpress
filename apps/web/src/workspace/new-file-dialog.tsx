@@ -1,5 +1,5 @@
-import { CheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { CheckIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +18,7 @@ import {
 
 const NO_ARTBOARD_ID = "none";
 const PRESET_CARD_CLASS =
-  "flex min-h-12 items-start justify-between rounded-(--surface-radius) border border-border bg-card px-2.5 py-2 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:border-primary data-[selected=true]:bg-primary/8";
+  "h-auto min-h-12 min-w-0 items-start justify-between whitespace-normal px-2.5 py-2 text-left font-normal aria-pressed:border-primary aria-pressed:bg-primary/8";
 const PRESET_DETAIL_CLASS =
   "text-(length:--chrome-text-sm) text-muted-foreground";
 const SECTION_TITLE_CLASS =
@@ -93,7 +93,11 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
 
   return (
     <Dialog modal onOpenChange={onOpenChange} open={open}>
-      <DialogPopup bottomStickOnMobile={false} className="max-w-xl">
+      <DialogPopup
+        bottomStickOnMobile={false}
+        className="max-w-xl"
+        variant="prompt"
+      >
         <DialogHeader>
           <DialogTitle>New File</DialogTitle>
           <DialogDescription>
@@ -108,14 +112,13 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
                 <div className={SECTION_TITLE_CLASS}>{groupName}</div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {presets.map((preset) => (
-                    <button
+                    <Button
+                      aria-pressed={selectedId === preset.id ? "true" : "false"}
                       className={PRESET_CARD_CLASS}
-                      data-selected={
-                        selectedId === preset.id ? "true" : "false"
-                      }
                       key={preset.id}
                       onClick={() => setSelectedId(preset.id)}
                       type="button"
+                      variant="outline"
                     >
                       <span className="grid gap-0.5">
                         <span className="font-medium">{preset.name}</span>
@@ -124,67 +127,68 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
                         </span>
                       </span>
                       {selectedId === preset.id ? <SelectedCheck /> : null}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
             ))}
 
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              <button
-                className={PRESET_CARD_CLASS}
-                data-selected={
-                  selectedId === CUSTOM_ARTBOARD_ID ? "true" : "false"
-                }
-                onClick={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
-                type="button"
-              >
-                <span className="grid gap-1">
+              <div className="relative">
+                <Button
+                  aria-pressed={selectedId === CUSTOM_ARTBOARD_ID}
+                  className={`${PRESET_CARD_CLASS} w-full pb-9`}
+                  onClick={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
+                  variant="outline"
+                >
                   <span className="font-medium">Custom Size</span>
-                  <span className="flex items-center gap-1.5">
-                    <Input
-                      aria-label="Custom width"
-                      className="w-16"
-                      nativeInput
-                      onChange={(event) => setCustomWidth(event.target.value)}
-                      size="field"
-                      value={customWidth}
-                    />
-                    <span className={PRESET_DETAIL_CLASS}>x</span>
-                    <Input
-                      aria-label="Custom height"
-                      className="w-16"
-                      nativeInput
-                      onChange={(event) => setCustomHeight(event.target.value)}
-                      size="field"
-                      value={customHeight}
-                    />
-                  </span>
-                </span>
-                {selectedId === CUSTOM_ARTBOARD_ID ? <SelectedCheck /> : null}
-              </button>
+                  {selectedId === CUSTOM_ARTBOARD_ID ? <SelectedCheck /> : null}
+                </Button>
+                <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5">
+                  <Input
+                    aria-label="Custom width"
+                    className="w-16"
+                    nativeInput
+                    onChange={(event) => setCustomWidth(event.target.value)}
+                    onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
+                    size="field"
+                    value={customWidth}
+                  />
+                  <span className={PRESET_DETAIL_CLASS}>×</span>
+                  <Input
+                    aria-label="Custom height"
+                    className="w-16"
+                    nativeInput
+                    onChange={(event) => setCustomHeight(event.target.value)}
+                    onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
+                    size="field"
+                    value={customHeight}
+                  />
+                </div>
+              </div>
 
-              <button
+              <Button
+                aria-pressed={selectedId === NO_ARTBOARD_ID ? "true" : "false"}
                 className={PRESET_CARD_CLASS}
-                data-selected={selectedId === NO_ARTBOARD_ID ? "true" : "false"}
                 onClick={() => setSelectedId(NO_ARTBOARD_ID)}
                 type="button"
+                variant="outline"
               >
                 <span className="grid gap-0.5">
                   <span className="font-medium">No Artboard</span>
                   <span className={PRESET_DETAIL_CLASS}>Empty pasteboard</span>
                 </span>
                 {selectedId === NO_ARTBOARD_ID ? <SelectedCheck /> : null}
-              </button>
+              </Button>
             </div>
           </div>
         </DialogPanel>
 
-        <DialogFooter>
+        <DialogFooter variant="bare">
           <Button
             onClick={() => onOpenChange(false)}
             size="chrome"
-            variant="ghost"
+            variant="outline"
           >
             Cancel
           </Button>

@@ -184,7 +184,7 @@ test("a tall panel scrolls inside the window", async ({ page }) => {
   await expect(lastControl).toBeInViewport();
 });
 
-test("rows share one right edge and the panel stays above Layers", async ({
+test("rows share one right edge and the panel stays above the tool dock", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 640, width: 1280 });
@@ -200,11 +200,11 @@ test("rows share one right edge and the panel stays above Layers", async ({
     return element.getBoundingClientRect().bottom;
   });
 
-  const layersTop = await page
-    .locator("[data-layers-panel]")
+  const dockTop = await page
+    .locator(".canvas-bottom-toolbar")
     .evaluate((element) => element.getBoundingClientRect().top);
 
-  expect(bottom).toBeLessThan(layersTop);
+  expect(bottom).toBeLessThan(dockTop);
 
   // The last control in the panel is fully reachable by scrolling.
   await body.hover();

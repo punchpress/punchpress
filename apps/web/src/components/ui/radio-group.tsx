@@ -5,7 +5,7 @@ import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 
 import { cn } from "@/lib/utils";
 
-function RadioGroup({ className, ...props }) {
+function RadioGroup({ className = "", ...props }) {
   return (
     <BaseRadioGroup
       className={cn("flex flex-col gap-1.5", className)}
@@ -15,7 +15,7 @@ function RadioGroup({ className, ...props }) {
   );
 }
 
-function Radio({ className, ...props }) {
+function Radio({ className = "", ...props }) {
   return (
     <BaseRadio.Root
       className={cn(

@@ -1,5 +1,6 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, Remove01Icon } from "@hugeicons-pro/core-stroke-rounded";
+import { MinusIcon, PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
+
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../editor-react/use-editor";
 import { CanvasZoomControl } from "../../canvas/canvas-zoom-control";
@@ -17,11 +18,7 @@ export const ZoomPill = ({ className }: { className?: string }) => {
         title="Zoom out"
         variant="ghost"
       >
-        <HugeiconsIcon
-          color="currentColor"
-          icon={Remove01Icon}
-          strokeWidth={1.8}
-        />
+        <Icon color="currentColor" icon={MinusIcon} strokeWidth={1.8} />
       </Button>
       <CanvasZoomControl />
       <Button
@@ -31,11 +28,7 @@ export const ZoomPill = ({ className }: { className?: string }) => {
         title="Zoom in"
         variant="ghost"
       >
-        <HugeiconsIcon
-          color="currentColor"
-          icon={Add01Icon}
-          strokeWidth={1.8}
-        />
+        <Icon color="currentColor" icon={PlusIcon} strokeWidth={1.8} />
       </Button>
     </Rail>
   );

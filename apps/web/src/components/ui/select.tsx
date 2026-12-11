@@ -2,15 +2,14 @@
 
 import { Select as BaseSelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronsUpDownIcon,
-  ChevronUpIcon,
-} from "lucide-react";
 import { createContext, useContext, useEffect, useRef } from "react";
-
 import { getCanvasCursorStyle } from "@/components/canvas/canvas-cursor-assets";
+import { CheckIcon } from "@/components/icons/editing";
+import {
+  ChevronDownIcon,
+  ChevronsIcon,
+  ChevronUpIcon,
+} from "@/components/icons/navigation";
 import { useEditor } from "@/editor-react/use-editor";
 import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,7 @@ const SelectPrimitive = BaseSelectPrimitive;
 
 const SelectValueChangeContext = createContext(null);
 
-function Select({ onValueChange, ...props }) {
+function Select({ onValueChange = undefined, ...props }) {
   return (
     <SelectValueChangeContext.Provider value={onValueChange ?? null}>
       <BaseSelectPrimitive.Root onValueChange={onValueChange} {...props} />
@@ -45,7 +44,7 @@ const selectTriggerVariants = cva(
 
 const selectTriggerIconClassName = "-me-1 size-4.5 opacity-80 sm:size-4";
 
-function SelectTrigger({ className, size = "field", children, ...props }) {
+function SelectTrigger({ className = "", size = "field", children, ...props }) {
   return (
     <BaseSelectPrimitive.Trigger
       className={cn(selectTriggerVariants({ size }), className)}
@@ -54,13 +53,13 @@ function SelectTrigger({ className, size = "field", children, ...props }) {
     >
       {children}
       <BaseSelectPrimitive.Icon data-slot="select-icon">
-        <ChevronsUpDownIcon className={selectTriggerIconClassName} />
+        <ChevronsIcon className={selectTriggerIconClassName} />
       </BaseSelectPrimitive.Icon>
     </BaseSelectPrimitive.Trigger>
   );
 }
 
-function SelectValue({ className, ...props }) {
+function SelectValue({ className = "", ...props }) {
   return (
     <BaseSelectPrimitive.Value
       className={cn(
@@ -74,16 +73,16 @@ function SelectValue({ className, ...props }) {
 }
 
 function SelectPopup({
-  className,
+  className = "",
   children,
   side = "bottom",
   sideOffset = 4,
   align = "start",
   alignOffset = 0,
   alignItemWithTrigger = true,
-  anchor,
-  onPointerDownCapture,
-  style,
+  anchor = undefined,
+  onPointerDownCapture = undefined,
+  style = undefined,
   ...props
 }) {
   const editor = useEditor();
@@ -190,7 +189,7 @@ function SelectPopup({
           >
             <ChevronUpIcon className="relative size-4.5 sm:size-4" />
           </BaseSelectPrimitive.ScrollUpArrow>
-          <div className="relative h-full min-w-(--anchor-width) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]">
+          <div className="relative h-full min-w-(--anchor-width) rounded-(--surface-radius) border bg-popover not-dark:bg-clip-padding shadow-lg/5 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]">
             <BaseSelectPrimitive.List
               className={cn(
                 "max-h-(--available-height) overflow-y-auto p-1",
@@ -214,10 +213,10 @@ function SelectPopup({
 }
 
 function SelectItem({
-  className,
+  className = "",
   children,
-  disabled,
-  onPointerDown,
+  disabled = undefined,
+  onPointerDown = undefined,
   value,
   ...props
 }) {
@@ -258,7 +257,7 @@ function SelectItem({
   );
 }
 
-function SelectSeparator({ className, ...props }) {
+function SelectSeparator({ className = "", ...props }) {
   return (
     <BaseSelectPrimitive.Separator
       className={cn("mx-2 my-1 h-px bg-border", className)}

@@ -31,9 +31,11 @@ export const EffectSample = ({
   recipe,
 }: {
   node: { type: string };
-  geometry: Parameters<typeof buildAppearanceObjects>[1] & {
-    bbox: typeof sample.bbox;
-  };
+  geometry:
+    | (Parameters<typeof buildAppearanceObjects>[1] & {
+        bbox: typeof sample.bbox;
+      })
+    | null;
   effects: Effect[];
   recipe: EffectRecipe;
 }) => {

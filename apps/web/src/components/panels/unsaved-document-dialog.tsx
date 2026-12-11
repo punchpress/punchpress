@@ -67,16 +67,20 @@ export const UnsavedDocumentDialog = ({
         bottomStickOnMobile={false}
         initialFocus={saveButtonRef}
         showCloseButton={false}
+        variant="prompt"
       >
         <DialogHeader>
           <DialogTitle>{dialogContent.title}</DialogTitle>
           <DialogDescription>{dialogContent.description}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="sm:items-center sm:justify-between">
+        <DialogFooter
+          className="sm:items-center sm:justify-between"
+          variant="bare"
+        >
           <Button
             onClick={() => onChoice("cancel")}
             size="chrome"
-            variant="ghost"
+            variant="outline"
           >
             Cancel
           </Button>

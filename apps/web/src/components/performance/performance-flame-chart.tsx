@@ -1,6 +1,6 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ChartBarBigIcon } from "@hugeicons-pro/core-stroke-rounded";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/icons/icon";
+import { ChartIcon } from "@/components/icons/system";
 import { cn } from "@/lib/utils";
 import type { PerformanceFlameSpan } from "../../performance/performance-controller";
 
@@ -403,10 +403,10 @@ export const PerformanceFlameChart = ({
             ) : (
               <div className="flex h-full items-center justify-center">
                 <div className="flex flex-col items-center gap-3 text-center">
-                  <HugeiconsIcon
+                  <Icon
                     className="text-muted-foreground/55"
                     color="currentColor"
-                    icon={ChartBarBigIcon}
+                    icon={ChartIcon}
                     size={52}
                     strokeWidth={1.5}
                   />

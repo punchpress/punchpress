@@ -1,8 +1,8 @@
 "use client";
 
 import { Dialog as BaseDialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { CloseIcon } from "@/components/icons/editing";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,11 +21,11 @@ const DialogContext = createContext({
 });
 
 const Dialog = ({
-  actionsRef,
+  actionsRef = undefined,
   children,
-  disablePointerDismissal,
-  onOpenChange,
-  open,
+  disablePointerDismissal = undefined,
+  onOpenChange = undefined,
+  open = undefined,
   ...props
 }) => {
   const internalActionsRef = useRef(null);
@@ -83,13 +83,17 @@ function DialogClose(props) {
   return <BaseDialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogBackdrop({ className, onPointerDown, ...props }) {
+function DialogBackdrop({
+  className = "",
+  onPointerDown = undefined,
+  ...props
+}) {
   const { close, disablePointerDismissal } = useContext(DialogContext);
 
   return (
     <BaseDialogPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-50 bg-black/12 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/24",
         className
       )}
       data-slot="dialog-backdrop"
@@ -112,7 +116,7 @@ function DialogBackdrop({ className, onPointerDown, ...props }) {
   );
 }
 
-function DialogViewport({ className, ...props }) {
+function DialogViewport({ className = "", ...props }) {
   return (
     <BaseDialogPrimitive.Viewport
       className={cn(
@@ -127,15 +131,16 @@ function DialogViewport({ className, ...props }) {
 
 function DialogPopup({
   backdrop = true,
+  variant = "default",
   blockOutsidePointerEvents = false,
-  className,
+  className = "",
   children,
   showCloseButton = true,
   bottomStickOnMobile = true,
-  closeProps,
-  onClick,
-  onMouseDown,
-  onPointerDown,
+  closeProps = undefined,
+  onClick = undefined,
+  onMouseDown = undefined,
+  onPointerDown = undefined,
   viewportClassName = undefined,
   ...props
 }) {
@@ -144,6 +149,7 @@ function DialogPopup({
       {backdrop ? <DialogBackdrop /> : null}
       <DialogViewport
         className={cn(
+          variant === "prompt" && "grid-rows-[2fr_auto_3fr]",
           bottomStickOnMobile &&
             "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12",
           viewportClassName
@@ -175,6 +181,7 @@ function DialogPopup({
             className
           )}
           data-slot="dialog-popup"
+          data-variant={variant}
           onClick={(event) => {
             event.stopPropagation();
             onClick?.(event);
@@ -197,7 +204,7 @@ function DialogPopup({
               render={<Button size="icon-chrome" variant="ghost" />}
               {...closeProps}
             >
-              <XIcon />
+              <CloseIcon />
             </BaseDialogPrimitive.Close>
           )}
         </BaseDialogPrimitive.Popup>
@@ -206,7 +213,7 @@ function DialogPopup({
   );
 }
 
-function DialogHeader({ className, ...props }) {
+function DialogHeader({ className = "", ...props }) {
   return (
     <div
       className={cn(
@@ -219,7 +226,7 @@ function DialogHeader({ className, ...props }) {
   );
 }
 
-function DialogFooter({ className, variant = "default", ...props }) {
+function DialogFooter({ className = "", variant = "default", ...props }) {
   return (
     <div
       className={cn(
@@ -236,7 +243,21 @@ function DialogFooter({ className, variant = "default", ...props }) {
   );
 }
 
-function DialogTitle({ className, ...props }) {
+function DialogPromptActions({ onCancel, disabled = false, children = null }) {
+  return (
+    <DialogFooter className="flex-row flex-wrap justify-end" variant="bare">
+      {children}
+      <Button onClick={onCancel} type="button" variant="outline">
+        Cancel
+      </Button>
+      <Button disabled={disabled} type="submit">
+        OK
+      </Button>
+    </DialogFooter>
+  );
+}
+
+function DialogTitle({ className = "", ...props }) {
   return (
     <BaseDialogPrimitive.Title
       className={cn(
@@ -249,7 +270,7 @@ function DialogTitle({ className, ...props }) {
   );
 }
 
-function DialogDescription({ className, ...props }) {
+function DialogDescription({ className = "", ...props }) {
   return (
     <BaseDialogPrimitive.Description
       className={cn(
@@ -262,7 +283,7 @@ function DialogDescription({ className, ...props }) {
   );
 }
 
-function DialogPanel({ className, scrollFade = true, ...props }) {
+function DialogPanel({ className = "", scrollFade = true, ...props }) {
   return (
     <ScrollArea scrollFade={scrollFade}>
       <div
@@ -290,6 +311,7 @@ export {
   DialogPopup,
   DialogPopup as DialogContent,
   DialogPortal,
+  DialogPromptActions,
   DialogPrimitive,
   DialogTitle,
   DialogTrigger,

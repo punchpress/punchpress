@@ -1,14 +1,14 @@
+import logoUrl from "@/assets/logo.svg";
 import {
-  ChevronDownIcon,
   DownloadIcon,
-  FileInputIcon,
-  FilePlus2Icon,
   FolderIcon,
   FolderOpenIcon,
+  ImportIcon,
+  NewFileIcon,
   SaveIcon,
-  SendIcon,
-} from "lucide-react";
-import logoUrl from "@/assets/logo.svg";
+} from "@/components/icons/documents";
+import { ChevronDownIcon } from "@/components/icons/navigation";
+import { SendIcon } from "@/components/icons/status";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -28,7 +28,7 @@ import { useExportTargets } from "@/platform/use-export-targets";
 import { useRunExportTarget } from "@/platform/use-run-export-target";
 
 export const LayersMainMenu = ({
-  children,
+  children = null,
   onOpenSettings,
   runDocumentCommandSafely,
 }) => {
@@ -42,7 +42,7 @@ export const LayersMainMenu = ({
               runDocumentCommandSafely("new");
             }}
           >
-            <FilePlus2Icon />
+            <NewFileIcon />
             New
             <MenuShortcut>⌘N</MenuShortcut>
           </MenuItem>
@@ -68,7 +68,7 @@ export const LayersMainMenu = ({
               runDocumentCommandSafely("import-svg");
             }}
           >
-            <FileInputIcon />
+            <ImportIcon />
             Import SVG...
           </MenuItem>
           {children}
@@ -168,7 +168,7 @@ const LogoMark = () => {
     <img
       alt=""
       aria-hidden="true"
-      className="size-4"
+      className="size-6"
       height="16"
       src={logoUrl}
       width="16"

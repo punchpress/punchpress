@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignIcon } from "@hugeicons-pro/core-stroke-rounded";
 import {
   appendEffectRecipe,
   canExtrude,
@@ -8,6 +6,8 @@ import {
 } from "@punchpress/engine";
 import { MAX_EFFECTS } from "@punchpress/punch-schema";
 import { useState } from "react";
+import { PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -19,7 +19,7 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { usePanelAnchor } from "../layer-row";
 import { EffectSample } from "./effect-sample";
 
-const labels: Record<EffectRecipe, string> = {
+export const effectRecipeLabels: Record<EffectRecipe, string> = {
   hard: "Hard shadow",
   soft: "Soft shadow",
   retro: "Retro stack",
@@ -47,7 +47,7 @@ export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
           />
         }
       >
-        <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={1.8} />
+        <Icon icon={PlusIcon} size={14} strokeWidth={1.8} />
       </PopoverTrigger>
       <PopoverContent
         align="center"
@@ -104,7 +104,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
           const disabled = count > available;
           return (
             <Button
-              aria-label={labels[recipe]}
+              aria-label={effectRecipeLabels[recipe]}
               className="h-auto min-w-0 flex-col items-stretch gap-1 rounded-lg p-1 text-left text-xs hover:bg-accent"
               disabled={disabled}
               key={recipe}
@@ -121,7 +121,11 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
               }}
               render={undefined}
               size="field"
-              title={disabled ? "Requires two free effects" : labels[recipe]}
+              title={
+                disabled
+                  ? "Requires two free effects"
+                  : effectRecipeLabels[recipe]
+              }
               variant="ghost"
             >
               <EffectSample
@@ -131,7 +135,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
                 recipe={recipe}
               />
               <span className="flex justify-between px-1 py-0.5">
-                {labels[recipe]}
+                {effectRecipeLabels[recipe]}
                 {count === 2 && (
                   <span className="text-muted-foreground">×2</span>
                 )}

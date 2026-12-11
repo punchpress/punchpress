@@ -5,11 +5,15 @@ import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 
 import { cn } from "@/lib/utils";
 
-function IconSegmentedControl({ className, variant = "filled", ...props }) {
+function IconSegmentedControl({
+  className = "",
+  variant = "filled",
+  ...props
+}) {
   return (
     <BaseToggleGroup
       className={cn(
-        "grid gap-0.5 rounded-xl p-0.5",
+        "grid gap-0.5 rounded-(--field-radius)",
         variant === "filled" && "bg-muted/55",
         className
       )}
@@ -25,7 +29,11 @@ const ICON_SEGMENTED_CONTROL_ITEM_SIZE_CLASSES = {
     "h-(--field-segment-height) rounded-(--field-radius) [&_svg]:size-(--field-segment-icon)",
 };
 
-function IconSegmentedControlItem({ className, size = "field", ...props }) {
+function IconSegmentedControlItem({
+  className = "",
+  size = "field",
+  ...props
+}) {
   return (
     <BaseToggle
       className={cn(

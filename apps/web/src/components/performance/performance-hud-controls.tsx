@@ -1,4 +1,5 @@
-import { PlayIcon } from "lucide-react";
+import { PlayIcon } from "@/components/icons/status";
+
 import { Button } from "@/components/ui/button";
 import { performanceBenchmarks } from "../../performance/performance-benchmarks";
 import {

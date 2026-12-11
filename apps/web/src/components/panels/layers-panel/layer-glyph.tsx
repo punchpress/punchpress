@@ -1,4 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
+import { Icon } from "@/components/icons/icon";
 
 export const LAYER_SHORTCUTS = {
   duplicate: "⌘J",
@@ -18,7 +18,7 @@ export const LayerGlyph = ({
   strokeWidth = 1.8,
 }) => {
   return (
-    <HugeiconsIcon
+    <Icon
       className={className}
       color="currentColor"
       icon={icon}

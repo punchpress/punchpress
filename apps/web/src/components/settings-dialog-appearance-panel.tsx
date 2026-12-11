@@ -1,5 +1,6 @@
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons/system";
 import { cn } from "@/lib/utils";
+import { SoundSettings } from "@/sound/sound-settings";
 import {
   type ThemePreference,
   useThemePreference,
@@ -99,6 +100,7 @@ export const SettingsDialogAppearancePanel = () => {
           })}
         </div>
       </div>
+      <SoundSettings />
     </>
   );
 };

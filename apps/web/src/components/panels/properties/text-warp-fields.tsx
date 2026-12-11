@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { NodeEditIcon } from "@hugeicons-pro/core-stroke-rounded";
 import {
   ARCH_BEND_LIMIT,
   clamp,
@@ -9,6 +7,8 @@ import {
   WAVE_CYCLES_MAX,
   WAVE_CYCLES_MIN,
 } from "@punchpress/engine";
+import { Icon as GlyphView } from "@/components/icons/icon";
+import { EditPathIcon } from "@/components/icons/paths";
 import { Button } from "@/components/ui/button";
 import {
   IconSegmentedControl,
@@ -286,9 +286,9 @@ const TextWarpKindFields = ({ disabled, node }) => {
                   type="button"
                   variant={isPathEditing ? "secondary" : "outline"}
                 >
-                  <HugeiconsIcon
+                  <GlyphView
                     color="currentColor"
-                    icon={NodeEditIcon}
+                    icon={EditPathIcon}
                     size={14}
                     strokeWidth={1.7}
                   />

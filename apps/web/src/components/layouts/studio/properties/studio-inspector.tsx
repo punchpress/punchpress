@@ -1,12 +1,11 @@
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { StudioLayers } from "../studio-layers";
+import { useStudioPanels } from "../studio-panels";
 import { CardProperties } from "./card-properties";
 import { DocumentProperties } from "./document/document-properties";
 
-// Studio's right column: the selection's cards on top, scrolling when they run
-// long, and Layers docked at the bottom at a fixed height. With nothing
-// selected the document's own cards take the top.
 export const StudioInspector = () => {
+  const panels = useStudioPanels();
   const layout = usePropertiesPanelLayout();
   const hasProperties =
     layout.selectionKind !== "none" ||
@@ -14,12 +13,23 @@ export const StudioInspector = () => {
     layout.selectionTool;
 
   return (
-    <aside
-      className="pointer-events-none absolute top-(--pane-top) right-(--pane-inset) bottom-(--pane-bottom) z-30 flex w-(--pane-width) flex-col justify-between gap-1.5 [--field-radius:6px] [--field-scrub-radius:6px] [--layers-height:min(320px,40cqh)] [--pane-radius:12px] [--section-card-radius:12px] *:pointer-events-auto"
-      data-side="right"
-    >
-      {hasProperties ? <CardProperties /> : <DocumentProperties />}
-      <StudioLayers />
-    </aside>
+    <>
+      <aside
+        aria-label="Layers"
+        className="absolute top-(--pane-top) left-(--pane-inset) z-30 max-h-[calc(100%-var(--pane-top)-var(--pane-bottom))] w-(--layers-width)"
+        data-side="left"
+        hidden={panels?.layers === false}
+      >
+        <StudioLayers />
+      </aside>
+      <aside
+        aria-label="Properties"
+        className="pointer-events-none absolute top-(--pane-top) right-(--pane-inset) bottom-(--pane-bottom) z-30 w-(--pane-width) *:pointer-events-auto"
+        data-side="right"
+        hidden={panels?.inspector === false}
+      >
+        {hasProperties ? <CardProperties /> : <DocumentProperties />}
+      </aside>
+    </>
   );
 };

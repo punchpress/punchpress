@@ -7,7 +7,7 @@ import { FontsCard } from "./fonts-card";
 export const DocumentProperties = () => {
   return (
     <div
-      className="flex min-h-0 flex-col gap-1.5 overflow-y-auto"
+      className="studio-inspector flex max-h-full min-h-0 flex-col overflow-y-auto"
       data-document-properties=""
     >
       <ArtboardsCard />

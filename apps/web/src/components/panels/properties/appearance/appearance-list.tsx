@@ -1,11 +1,11 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignIcon } from "@hugeicons-pro/core-stroke-rounded";
 import {
   type AppearanceList as AppearanceListId,
   PERF_COUNTERS,
 } from "@punchpress/engine";
 import { MAX_APPEARANCE_LAYERS } from "@punchpress/punch-schema";
 import { useMemo } from "react";
+import { PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { SortableList } from "@/components/ui/sortable-list";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -54,7 +54,7 @@ export const AppearanceListSection = ({
             size="icon-field"
             variant="ghost"
           >
-            <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={1.8} />
+            <Icon icon={PlusIcon} size={14} strokeWidth={1.8} />
           </Button>
         }
         data-testid={`appearance-${list}`}

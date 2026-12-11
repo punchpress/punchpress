@@ -1,5 +1,7 @@
 import type { Editor } from "@punchpress/engine";
-import { ImagesIcon, SquareDashedIcon } from "lucide-react";
+import { MarqueeIcon } from "@/components/canvas/tool-glyphs";
+import { ImagesIcon } from "@/components/icons/documents";
+
 import {
   canRunSelectCommand,
   runSelectCommand,
@@ -52,7 +54,7 @@ export const getCommandGroups = (
           ("group" in command ? command.group : "Select") === group &&
           canRunSelectCommand(editor, command.id)
       ).map((command) => ({
-        icon: "icon" in command ? command.icon : SquareDashedIcon,
+        icon: "icon" in command ? command.icon : MarqueeIcon,
         keywords: command.keywords,
         label: command.label,
         onSelect: () => {

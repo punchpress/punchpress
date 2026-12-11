@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export function Kbd({ className, ...props }) {
+export function Kbd({ className = "", ...props }) {
   return (
     <kbd
       className={cn(
@@ -13,7 +13,7 @@ export function Kbd({ className, ...props }) {
   );
 }
 
-export function KbdGroup({ className, ...props }) {
+export function KbdGroup({ className = "", ...props }) {
   return (
     <kbd
       className={cn("inline-flex items-center gap-1", className)}

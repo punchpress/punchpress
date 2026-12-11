@@ -1,4 +1,8 @@
-import { ChevronDown, ChevronRight } from "lucide-react";
+import {
+  ChevronDownIcon as ChevronDown,
+  ChevronRightIcon as ChevronRight,
+} from "@/components/icons/navigation";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

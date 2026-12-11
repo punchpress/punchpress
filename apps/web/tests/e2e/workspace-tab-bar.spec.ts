@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
 const BAR_HEIGHT = 40;
-const TAB_PILL_HEIGHT = 28;
+const TAB_PILL_HEIGHT = 32;
 const DESKTOP_LEFT_INSET = 88;
 // Content centers on the bar; the desktop traffic lights match it.
 const BAR_CENTER_Y = BAR_HEIGHT / 2;
@@ -201,12 +201,17 @@ test.describe("workspace tab bar", () => {
           const style = getComputedStyle(element);
           const trigger = element.querySelector("[data-slot='tab-trigger']");
           const title = element.querySelector("[data-slot='tab-title']");
+          const marker = trigger?.firstElementChild;
           const triggerStyle = trigger ? getComputedStyle(trigger) : null;
 
           return {
             contentWidth:
               Number.parseFloat(triggerStyle?.paddingLeft ?? "0") +
               (title?.scrollWidth ?? 0) +
+              (marker
+                ? marker.getBoundingClientRect().width +
+                  Number.parseFloat(getComputedStyle(marker).marginRight)
+                : 0) +
               Number.parseFloat(triggerStyle?.paddingRight ?? "0") +
               Number.parseFloat(style.borderLeftWidth) +
               Number.parseFloat(style.borderRightWidth),

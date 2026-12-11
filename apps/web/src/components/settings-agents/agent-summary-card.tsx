@@ -1,4 +1,5 @@
-import type { LucideIcon } from "lucide-react";
+import type { Glyph } from "@/components/icons/icon";
+
 import { AgentTile } from "./agent-tile";
 import { SettingsGroup } from "./settings-group";
 
@@ -9,7 +10,7 @@ export const AgentSummaryCard = ({
   status,
 }: {
   connectedTitle?: string;
-  icon: LucideIcon;
+  icon: Glyph;
   name: string;
   status: string;
 }) => {

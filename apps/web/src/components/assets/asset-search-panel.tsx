@@ -1,5 +1,8 @@
-import { ImagesIcon, Loader2Icon, PlusIcon, SearchIcon } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
+import { ImagesIcon } from "@/components/icons/documents";
+import { PlusIcon } from "@/components/icons/editing";
+import { SearchIcon } from "@/components/icons/navigation";
+import { LoadingIcon } from "@/components/icons/status";
 import { cn } from "@/lib/utils";
 import {
   type Asset,
@@ -172,7 +175,7 @@ export const AssetSearchPanel = ({
 
   if (loading && assets.length === 0) {
     resultsContent = (
-      <AssetPanelEmpty icon={<Loader2Icon className="animate-spin" />}>
+      <AssetPanelEmpty icon={<LoadingIcon className="animate-spin" />}>
         Searching assets
       </AssetPanelEmpty>
     );
@@ -197,7 +200,7 @@ export const AssetSearchPanel = ({
           <div className="text-(length:--chrome-text-sm) flex h-12 items-center justify-center gap-1.5 text-muted-foreground">
             {loading ? (
               <>
-                <Loader2Icon className="size-(--chrome-icon) animate-spin" />
+                <LoadingIcon className="size-(--chrome-icon) animate-spin" />
                 Loading more
               </>
             ) : (
@@ -233,7 +236,7 @@ export const AssetSearchPanel = ({
           />
         </InputGroup>
         <Button disabled={loading} size="chrome" type="submit">
-          {loading ? <Loader2Icon className="animate-spin" /> : <SearchIcon />}
+          {loading ? <LoadingIcon className="animate-spin" /> : <SearchIcon />}
           Search
         </Button>
       </form>
@@ -341,7 +344,7 @@ const AssetCard = ({
       </span>
       {importing ? (
         <div className="absolute inset-0 grid place-items-center rounded-(--surface-radius) bg-background/72">
-          <Loader2Icon className="size-(--chrome-icon) animate-spin" />
+          <LoadingIcon className="size-(--chrome-icon) animate-spin" />
         </div>
       ) : null}
     </button>

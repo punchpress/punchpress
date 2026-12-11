@@ -1,9 +1,10 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon } from "@hugeicons-pro/core-stroke-rounded";
 import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { PlusIcon } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
+import { LayersIcon } from "@/components/icons/layers";
+import { ChevronDownIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SortableList } from "@/components/ui/sortable-list";
@@ -410,18 +411,18 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
 
   return (
     <>
-      <div className="flex min-h-(--section-header-height) items-center justify-between ps-3 pe-2 pt-1.5 pb-0.5">
+      <div className="flex h-(--panel-heading-height) shrink-0 items-center justify-between border-(--pane-divider) border-b ps-2.5 pe-2">
         <h2>
           <button
             aria-expanded={open}
-            className="text-(length:--section-title-text) flex items-center gap-1 font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]"
+            className="text-(length:--chrome-text) flex items-center gap-1.5 font-semibold"
             onClick={() => onOpenChange(!open)}
             type="button"
           >
-            Layers
-            <HugeiconsIcon
+            <Icon icon={LayersIcon} size={15} strokeWidth={1.7} /> Layers
+            <Icon
               className={cn("opacity-60", !open && "-rotate-90")}
-              icon={ArrowDown01Icon}
+              icon={ChevronDownIcon}
               size={12}
               strokeWidth={2}
             />

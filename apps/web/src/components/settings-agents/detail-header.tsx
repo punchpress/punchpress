@@ -1,4 +1,5 @@
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon } from "@/components/icons/navigation";
+
 import { Button } from "@/components/ui/button";
 import { useAgentSetupContext } from "./agent-setup-context";
 

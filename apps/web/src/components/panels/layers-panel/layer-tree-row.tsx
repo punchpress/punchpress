@@ -1,8 +1,8 @@
-import { ViewIcon, ViewOffIcon } from "@hugeicons-pro/core-stroke-rounded";
 import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { memo } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
+import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { SortableItem } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   const isExpanded =
     !collapsedGroupIds.has(nodeId) &&
     (!isDenseContainer || expandedDenseGroupIds.has(nodeId));
-  const VisibilityIcon = layer.isVisible ? ViewIcon : ViewOffIcon;
+  const VisibilityIcon = layer.isVisible ? VisibleIcon : HiddenIcon;
   const focusParentId = getFocusParentId(layer.node.parentId);
   const isHighlighted = layer.isSelected || layer.isActive;
   let rowState: "hovered" | "idle" | "selected" = "idle";

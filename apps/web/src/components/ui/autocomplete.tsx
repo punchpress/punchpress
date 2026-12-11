@@ -9,7 +9,11 @@ const AutocompletePrimitive = BaseAutocompletePrimitive;
 
 export const Autocomplete = AutocompletePrimitive.Root;
 
-export function AutocompleteInput({ className, startAddon, ...props }) {
+export function AutocompleteInput({
+  className = "",
+  startAddon = undefined,
+  ...props
+}) {
   return (
     <AutocompletePrimitive.InputGroup
       className="relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64"
@@ -38,7 +42,7 @@ export function AutocompleteInput({ className, startAddon, ...props }) {
   );
 }
 
-export function AutocompleteItem({ className, children, ...props }) {
+export function AutocompleteItem({ className = "", children, ...props }) {
   return (
     <AutocompletePrimitive.Item
       className={cn(
@@ -53,7 +57,7 @@ export function AutocompleteItem({ className, children, ...props }) {
   );
 }
 
-export function AutocompleteSeparator({ className, ...props }) {
+export function AutocompleteSeparator({ className = "", ...props }) {
   return (
     <AutocompletePrimitive.Separator
       className={cn(
@@ -66,7 +70,7 @@ export function AutocompleteSeparator({ className, ...props }) {
   );
 }
 
-export function AutocompleteGroup({ className, ...props }) {
+export function AutocompleteGroup({ className = "", ...props }) {
   return (
     <AutocompletePrimitive.Group
       className={cn("[[role=group]+&]:mt-(--menu-pad)", className)}
@@ -76,7 +80,7 @@ export function AutocompleteGroup({ className, ...props }) {
   );
 }
 
-export function AutocompleteGroupLabel({ className, ...props }) {
+export function AutocompleteGroupLabel({ className = "", ...props }) {
   return (
     <AutocompletePrimitive.GroupLabel
       className={cn(
@@ -89,7 +93,7 @@ export function AutocompleteGroupLabel({ className, ...props }) {
   );
 }
 
-export function AutocompleteEmpty({ className, ...props }) {
+export function AutocompleteEmpty({ className = "", ...props }) {
   return (
     <AutocompletePrimitive.Empty
       className={cn(
@@ -102,7 +106,7 @@ export function AutocompleteEmpty({ className, ...props }) {
   );
 }
 
-export function AutocompleteList({ className, ...props }) {
+export function AutocompleteList({ className = "", ...props }) {
   return (
     <ScrollArea scrollbarGutter scrollFade>
       <AutocompletePrimitive.List

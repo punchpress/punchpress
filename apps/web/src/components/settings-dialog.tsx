@@ -1,5 +1,7 @@
-import { BotIcon, BugIcon, PaletteIcon, SendIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { PaletteIcon } from "@/components/icons/color";
+import { SendIcon } from "@/components/icons/status";
+import { BotIcon, BugIcon } from "@/components/icons/system";
 import { Dialog, DialogPanel, DialogPopup } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { SettingsAgentsPanel } from "./settings-agents/settings-agents-panel";

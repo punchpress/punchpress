@@ -1,14 +1,14 @@
+import type { Glyph } from "@/components/icons/icon";
 import {
-  NodeEditIcon,
-  PathfinderExcludeIcon,
-  PathfinderIntersectIcon,
-  PathfinderMergeIcon,
-  PathfinderMinusFrontIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
+  EditPathIcon,
+  ExcludeIcon,
+  IntersectIcon,
+  SubtractIcon,
+  UniteIcon,
+} from "@/components/icons/paths";
 
 interface SelectionToolbarAction {
-  icon?: unknown;
-  iconLibrary?: "hugeicons";
+  icon?: Glyph;
   id: string;
   isActive: boolean;
   isIconOnly?: boolean;
@@ -42,8 +42,7 @@ const getPathEditingToolbarActions = (editor, state) => {
   const actions: SelectionToolbarAction[] = [];
 
   actions.push({
-    icon: NodeEditIcon,
-    iconLibrary: "hugeicons",
+    icon: EditPathIcon,
     id: "stop-path-editing",
     isActive: true,
     isIconOnly: true,
@@ -186,8 +185,7 @@ const getPathModeToolbarActions = (editor, state) => {
 
   return [
     {
-      icon: NodeEditIcon,
-      iconLibrary: "hugeicons",
+      icon: EditPathIcon,
       id: "start-path-editing",
       isActive: false,
       isIconOnly: true,
@@ -214,7 +212,7 @@ const getBooleanToolbarActions = (editor, state) => {
 
   const booleanActions = [
     {
-      icon: PathfinderMergeIcon,
+      icon: UniteIcon,
       id: "unite-selection",
       isVisible: state.selectionBooleanOperations.unite,
       onSelect: () => {
@@ -223,7 +221,7 @@ const getBooleanToolbarActions = (editor, state) => {
       title: "Unite selection",
     },
     {
-      icon: PathfinderMinusFrontIcon,
+      icon: SubtractIcon,
       id: "subtract-selection",
       isVisible: state.selectionBooleanOperations.subtract,
       onSelect: () => {
@@ -232,7 +230,7 @@ const getBooleanToolbarActions = (editor, state) => {
       title: "Subtract selection",
     },
     {
-      icon: PathfinderIntersectIcon,
+      icon: IntersectIcon,
       id: "intersect-selection",
       isVisible: state.selectionBooleanOperations.intersect,
       onSelect: () => {
@@ -241,7 +239,7 @@ const getBooleanToolbarActions = (editor, state) => {
       title: "Intersect selection",
     },
     {
-      icon: PathfinderExcludeIcon,
+      icon: ExcludeIcon,
       id: "exclude-selection",
       isVisible: state.selectionBooleanOperations.exclude,
       onSelect: () => {
@@ -256,7 +254,6 @@ const getBooleanToolbarActions = (editor, state) => {
     .map(({ isVisible: _isVisible, ...action }) => {
       return {
         ...action,
-        iconLibrary: "hugeicons",
         isActive: false,
         isIconOnly: true,
         label: action.title,

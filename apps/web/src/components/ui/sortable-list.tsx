@@ -19,11 +19,11 @@ export const SortableList = ({
   activationDistance = 5,
   children,
   items,
-  onMove,
-  onReorder,
-  onReorderEnd,
-  onReorderStart,
-  renderDragOverlay,
+  onMove = undefined,
+  onReorder = undefined,
+  onReorderEnd = undefined,
+  onReorderStart = undefined,
+  renderDragOverlay = undefined,
 }) => {
   const [activeId, setActiveId] = useState(null);
   const sensors = useSensors(
@@ -53,7 +53,7 @@ export const SortableList = ({
             const newIndex = items.indexOf(over.id);
 
             if (!(oldIndex < 0 || newIndex < 0)) {
-              onReorder(arrayMove(items, oldIndex, newIndex));
+              onReorder?.(arrayMove(items, oldIndex, newIndex));
             }
           }
         }

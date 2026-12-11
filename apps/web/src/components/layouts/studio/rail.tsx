@@ -28,9 +28,6 @@ export const Rail = ({
 
 export const RailSeparator = () => {
   return (
-    <div
-      aria-hidden="true"
-      className="my-(--toolbar-pad) h-px w-full shrink-0 bg-border"
-    />
+    <div aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
   );
 };

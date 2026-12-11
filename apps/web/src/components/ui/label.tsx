@@ -5,7 +5,7 @@ import { useRender } from "@base-ui/react/use-render";
 
 import { cn } from "@/lib/utils";
 
-function Label({ className, render, ...props }) {
+function Label({ className = "", render = undefined, ...props }) {
   const defaultProps = {
     className: cn(
       "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground sm:text-sm/4",

@@ -10,8 +10,8 @@ import {
   type HTMLAttributes,
   useMemo,
 } from "react";
-
 import { cn } from "@/lib/utils";
+import { useRatchet } from "@/sound/interface-audio";
 
 type SliderValue = number | [number, number];
 type ValuePosition = "bottom" | "left" | "right" | "tooltip" | "top";
@@ -115,6 +115,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>(
       ...rootProps
     } = props;
     const values = toArrayValue(value);
+    const ratchet = useRatchet();
     const steps = useMemo(
       () => (showSteps ? getSteps(min, max, step) : []),
       [max, min, showSteps, step]
@@ -129,9 +130,14 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>(
         disabled={disabled}
         max={max}
         min={min}
-        onValueChange={(nextValue) => {
+        onValueChange={(nextValue, details) => {
+          const index = nextValue.findIndex((v, i) => v !== values[i]);
+          if (index !== -1) {
+            ratchet.move(nextValue[index] - values[index], details.event);
+          }
           onChange(normalizeSliderValue(nextValue));
         }}
+        onValueCommitted={ratchet.reset}
         ref={ref}
         step={step}
         thumbAlignment="edge"
@@ -193,7 +199,16 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>(
             data-slider-label={dataSliderLabel}
             max={max}
             min={min}
-            onChange={(event) => onChange(Number(event.currentTarget.value))}
+            onChange={(event) => {
+              const next = event.currentTarget.valueAsNumber;
+              ratchet.move(
+                next - values[0],
+                (getPercent(next, min, max) * event.currentTarget.clientWidth) /
+                  100
+              );
+              onChange(next);
+            }}
+            onPointerDown={ratchet.reset}
             step={step}
             type="range"
             value={values[0]}
@@ -264,6 +279,7 @@ const SliderComfortable = forwardRef<HTMLDivElement, SliderComfortableProps>(
     ref
   ) => {
     const percent = getPercent(value, min, max);
+    const ratchet = useRatchet();
     const steps = useMemo(
       () => (variant === "pips" ? getSteps(min, max, step) : []),
       [max, min, step, variant]
@@ -281,7 +297,12 @@ const SliderComfortable = forwardRef<HTMLDivElement, SliderComfortableProps>(
         disabled={disabled}
         max={max}
         min={min}
-        onValueChange={(nextValue) => onChange(nextValue[0] ?? value)}
+        onValueChange={(nextValue, details) => {
+          const next = nextValue[0] ?? value;
+          ratchet.move(next - value, details.event);
+          onChange(next);
+        }}
+        onValueCommitted={ratchet.reset}
         ref={ref}
         step={step}
         thumbAlignment="edge"
@@ -339,7 +360,7 @@ const SliderComfortable = forwardRef<HTMLDivElement, SliderComfortableProps>(
 
 SliderComfortable.displayName = "SliderComfortable";
 
-function SliderValue({ className, ...props }) {
+function SliderValue({ className = "", ...props }) {
   return (
     <BaseSliderPrimitive.Value
       className={cn("flex justify-end text-sm", className)}
@@ -365,6 +386,5 @@ export {
   SliderValue,
   type SliderComfortableProps,
   type SliderProps,
-  type SliderValue,
   type ValuePosition,
 };

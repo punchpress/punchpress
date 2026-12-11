@@ -2,7 +2,8 @@ import {
   isTransparentArtboardBackground,
   PERF_COUNTERS,
 } from "@punchpress/engine";
-import { Grid2x2Icon } from "lucide-react";
+import { GridIcon } from "@/components/icons/navigation";
+
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -89,7 +90,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
             title="Transparent background"
             type="button"
           >
-            <Grid2x2Icon />
+            <GridIcon />
           </Toggle>
         </div>
       </FieldRow>

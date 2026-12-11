@@ -1,4 +1,6 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
+import { SettingsIcon } from "@/components/icons/editing";
+
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
 import { BrushFields } from "../../../panels/properties/brush-fields";
@@ -14,7 +16,7 @@ import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { QuickActionsCard } from "./quick-actions";
 
-// Every inspector section as its own card with an icon, in reading order:
+// Inspector sections, in reading order:
 // what the thing is, how it's painted, the effects on top, then actions.
 export const CardProperties = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelProperties);
@@ -23,9 +25,13 @@ export const CardProperties = () => {
 
   return (
     <div
-      className="flex min-h-0 flex-col gap-1.5 overflow-y-auto"
+      className="studio-inspector flex max-h-full min-h-0 flex-col overflow-y-auto"
       data-properties-panel=""
     >
+      <h2 className="text-(length:--chrome-text) flex h-(--panel-heading-height) shrink-0 items-center gap-1.5 border-(--pane-divider) border-b px-(--panel-px) font-semibold">
+        <SettingsIcon size={14} />
+        Properties
+      </h2>
       <SectionLookProvider look="card">
         {layout.rasterTool ? <BrushFields /> : null}
         {layout.selectionTool ? (

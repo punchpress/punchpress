@@ -19,8 +19,8 @@ const INPUT_CONTROL_SIZE_CLASSES = {
 };
 
 function Input({
-  className,
-  leading,
+  className = "",
+  leading = undefined,
   size = "chrome",
   unstyled = false,
   nativeInput = false,

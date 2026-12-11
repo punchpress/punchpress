@@ -1,6 +1,7 @@
 import { type Editor, getModifierMode } from "@punchpress/engine";
-import { CornerDownRightIcon, Link2Icon } from "lucide-react";
 import { createContext, useContext } from "react";
+import { LinkIcon } from "@/components/icons/editing";
+import { IndentIcon } from "@/components/icons/navigation";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
@@ -47,7 +48,7 @@ const ClipArrow = () => {
       className="inline-flex w-(--layer-indent) shrink-0 items-center justify-center text-foreground/50"
       data-layer-clip-arrow=""
     >
-      <CornerDownRightIcon className="size-3" strokeWidth={1.8} />
+      <IndentIcon className="size-3" strokeWidth={1.8} />
     </span>
   );
 };
@@ -223,7 +224,7 @@ const Chain = ({
       tabIndex={-1}
       type="button"
     >
-      <Link2Icon
+      <LinkIcon
         className={cn("size-2.5 -rotate-45", !linked && "opacity-0")}
         strokeWidth={2}
       />

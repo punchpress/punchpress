@@ -1,4 +1,5 @@
-import { SendIcon } from "lucide-react";
+import { SendIcon } from "@/components/icons/status";
+
 import {
   ContextMenuItem,
   ContextMenuSeparator,

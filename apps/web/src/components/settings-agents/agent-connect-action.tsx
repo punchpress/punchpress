@@ -1,4 +1,5 @@
-import { LoaderCircleIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/icons/status";
+
 import { Button } from "@/components/ui/button";
 import type { DesktopAgentStatus } from "@/platform/electron";
 import { AGENT_ICONS } from "./agent-icons";
@@ -34,7 +35,7 @@ export const AgentConnectAction = ({
           size="chrome"
           variant="ghost"
         >
-          {isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
+          {isPending ? <LoadingIcon className="animate-spin" /> : null}
           Remove
         </Button>
       </div>
@@ -49,7 +50,7 @@ export const AgentConnectAction = ({
       onClick={() => edit(agent.id, "add")}
       size="chrome"
     >
-      {isPending ? <LoaderCircleIcon className="animate-spin" /> : <Icon />}
+      {isPending ? <LoadingIcon className="animate-spin" /> : <Icon />}
       {verb} {agent.name}
     </Button>
   );

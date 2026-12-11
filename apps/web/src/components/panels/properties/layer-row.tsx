@@ -1,9 +1,6 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  DragDropVerticalIcon,
-  SlidersHorizontalIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
 import { useMemo, useState } from "react";
+import { GripIcon, SettingsIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -48,7 +45,7 @@ const LayerRowDragHandle = (props: React.ComponentProps<"button">) => {
       type="button"
       {...props}
     >
-      <HugeiconsIcon icon={DragDropVerticalIcon} size={14} />
+      <Icon icon={GripIcon} size={14} />
     </button>
   );
 };
@@ -113,11 +110,7 @@ const LayerRowSettings = ({
         }
       >
         {summary}
-        <HugeiconsIcon
-          icon={SlidersHorizontalIcon}
-          size={14}
-          strokeWidth={1.8}
-        />
+        <Icon icon={SettingsIcon} size={14} strokeWidth={1.8} />
       </PopoverTrigger>
       <PopoverContent
         align="start"

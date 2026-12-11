@@ -1,6 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Alert02Icon, TextFontIcon } from "@hugeicons-pro/core-stroke-rounded";
 import { getLocalFontId } from "@punchpress/punch-schema";
+import { TextIcon } from "@/components/canvas/tool-glyphs";
+import { Icon } from "@/components/icons/icon";
+import { WarningIcon } from "@/components/icons/status";
 import { useEditorValue } from "../../../../../editor-react/use-editor-value";
 import { StudioCard } from "../studio-card";
 
@@ -13,7 +14,7 @@ export const FontsCard = () => {
   }
 
   return (
-    <StudioCard icon={TextFontIcon} title="Fonts">
+    <StudioCard icon={TextIcon} title="Fonts">
       <ul className="flex flex-col gap-1">
         {fonts.map((entry) => {
           const [name, availability] = entry.split(SEPARATOR);
@@ -27,11 +28,7 @@ export const FontsCard = () => {
               <span className="truncate">{name}</span>
               {isMissing ? (
                 <span className="flex shrink-0 items-center gap-1 text-destructive-foreground">
-                  <HugeiconsIcon
-                    icon={Alert02Icon}
-                    size={13}
-                    strokeWidth={1.8}
-                  />
+                  <Icon icon={WarningIcon} size={13} strokeWidth={1.8} />
                   Missing
                 </span>
               ) : null}

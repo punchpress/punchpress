@@ -1,4 +1,5 @@
-import { FolderOpenIcon } from "lucide-react";
+import { FolderOpenIcon } from "@/components/icons/documents";
+
 import {
   MenuItem,
   MenuSeparator,

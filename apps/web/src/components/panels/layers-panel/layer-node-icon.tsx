@@ -1,22 +1,21 @@
 import {
-  ArtboardToolIcon,
-  FileImageIcon,
-  Folder02Icon,
-  GeometricShapes01Icon,
-  Layers01Icon,
-  Route01Icon,
-  SquareIcon,
-  TextFontIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
+  ArtboardIcon,
+  RectangleIcon,
+  TextIcon,
+} from "@/components/canvas/tool-glyphs";
+import { FolderIcon, ImageIcon } from "@/components/icons/documents";
+import { LayersIcon } from "@/components/icons/layers";
+import { PathIcon, ShapesIcon } from "@/components/icons/paths";
+
 import { LayerGlyph } from "./layer-glyph";
 
 const NODE_TYPE_ICONS = {
-  artboard: ArtboardToolIcon,
-  empty: Layers01Icon,
-  image: FileImageIcon,
-  path: Route01Icon,
-  shape: SquareIcon,
-  vector: GeometricShapes01Icon,
+  artboard: ArtboardIcon,
+  empty: LayersIcon,
+  image: ImageIcon,
+  path: PathIcon,
+  shape: RectangleIcon,
+  vector: ShapesIcon,
 };
 
 interface LayerNodeIconProps {
@@ -29,8 +28,8 @@ export const LayerNodeIcon = ({
   nodeType = null,
 }: LayerNodeIconProps) => {
   const icon = isGroup
-    ? Folder02Icon
-    : (NODE_TYPE_ICONS[nodeType ?? ""] ?? TextFontIcon);
+    ? FolderIcon
+    : (NODE_TYPE_ICONS[nodeType ?? ""] ?? TextIcon);
 
   return (
     <LayerGlyph className="size-(--layer-icon)" icon={icon} strokeWidth={1.8} />

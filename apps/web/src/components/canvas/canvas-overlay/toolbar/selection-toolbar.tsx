@@ -1,5 +1,5 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment, memo } from "react";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
 import {
@@ -15,7 +15,9 @@ import { useSelectionToolbarState } from "./use-toolbar-state";
 
 const getSelectionToolbarStyle = (editor) => {
   const host = editor.hostRef;
-  const bottomToolbar = host?.querySelector(".canvas-bottom-toolbar");
+  const bottomToolbar = host
+    ?.closest("[data-designer-content]")
+    ?.querySelector(".canvas-bottom-toolbar");
 
   if (!host) {
     return null;
@@ -119,12 +121,8 @@ const SelectionToolbarActionButton = ({ action }) => {
       title={action.title}
       variant={action.variant}
     >
-      {action.icon && action.iconLibrary === "hugeicons" ? (
-        <HugeiconsIcon
-          color="currentColor"
-          icon={action.icon}
-          strokeWidth={1.6}
-        />
+      {action.icon ? (
+        <Icon color="currentColor" icon={action.icon} strokeWidth={1.6} />
       ) : (
         action.label
       )}

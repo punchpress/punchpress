@@ -1,12 +1,9 @@
 "use client";
 
 import { Menu as BaseMenuPrimitive } from "@base-ui/react/menu";
-import {
-  ArrowBigUpDashIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  CommandIcon,
-} from "lucide-react";
+import { CheckIcon } from "@/components/icons/editing";
+import { ChevronRightIcon } from "@/components/icons/navigation";
+import { CommandIcon, ShiftIcon } from "@/components/icons/system";
 
 import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
@@ -66,7 +63,7 @@ const MenuPortal = (props) => (
   <BaseMenuPrimitive.Portal container={usePortalContainer()} {...props} />
 );
 
-function MenuTrigger({ className, children, ...props }) {
+function MenuTrigger({ className = "", children = null, ...props }) {
   return (
     <BaseMenuPrimitive.Trigger
       className={className}
@@ -80,12 +77,12 @@ function MenuTrigger({ className, children, ...props }) {
 
 function MenuPopup({
   children,
-  className,
+  className = "",
   sideOffset = 4,
   align = "center",
-  alignOffset,
+  alignOffset = undefined,
   side = "bottom",
-  anchor,
+  anchor = undefined,
   ...props
 }) {
   return (
@@ -115,7 +112,12 @@ function MenuGroup(props) {
   return <BaseMenuPrimitive.Group data-slot="menu-group" {...props} />;
 }
 
-function MenuItem({ className, inset, variant = "default", ...props }) {
+function MenuItem({
+  className = "",
+  inset = undefined,
+  variant = "default",
+  ...props
+}) {
   return (
     <BaseMenuPrimitive.Item
       className={cn(menuItemClassName, className)}
@@ -128,7 +130,7 @@ function MenuItem({ className, inset, variant = "default", ...props }) {
 }
 
 function MenuCheckboxItem({
-  className,
+  className = "",
   children,
   checked,
   variant = "default",
@@ -175,7 +177,7 @@ function MenuRadioGroup(props) {
   );
 }
 
-function MenuRadioItem({ className, children, ...props }) {
+function MenuRadioItem({ className = "", children, value, ...props }) {
   return (
     <BaseMenuPrimitive.RadioItem
       className={cn(
@@ -184,6 +186,7 @@ function MenuRadioItem({ className, children, ...props }) {
         className
       )}
       data-slot="menu-radio-item"
+      value={value}
       {...props}
     >
       <BaseMenuPrimitive.RadioItemIndicator className="col-start-1">
@@ -194,7 +197,7 @@ function MenuRadioItem({ className, children, ...props }) {
   );
 }
 
-function MenuGroupLabel({ className, inset, ...props }) {
+function MenuGroupLabel({ className = "", inset = undefined, ...props }) {
   return (
     <BaseMenuPrimitive.GroupLabel
       className={cn(menuGroupLabelClassName, className)}
@@ -205,7 +208,7 @@ function MenuGroupLabel({ className, inset, ...props }) {
   );
 }
 
-function MenuSeparator({ className, ...props }) {
+function MenuSeparator({ className = "", ...props }) {
   return (
     <BaseMenuPrimitive.Separator
       className={cn(menuSeparatorClassName, className)}
@@ -215,7 +218,7 @@ function MenuSeparator({ className, ...props }) {
   );
 }
 
-function MenuShortcut({ children, className, ...props }) {
+function MenuShortcut({ children, className = "", ...props }) {
   return (
     <kbd
       className={cn(menuShortcutClassName, className)}
@@ -231,7 +234,12 @@ function MenuSub(props) {
   return <BaseMenuPrimitive.SubmenuRoot data-slot="menu-sub" {...props} />;
 }
 
-function MenuSubTrigger({ className, inset, children, ...props }) {
+function MenuSubTrigger({
+  className = "",
+  inset = undefined,
+  children,
+  ...props
+}) {
   return (
     <BaseMenuPrimitive.SubmenuTrigger
       className={cn(menuSubTriggerClassName, className)}
@@ -246,9 +254,10 @@ function MenuSubTrigger({ className, inset, children, ...props }) {
 }
 
 function MenuSubPopup({
-  className,
+  children,
+  className = "",
   sideOffset = 0,
-  alignOffset,
+  alignOffset = undefined,
   align = "start",
   ...props
 }) {
@@ -265,7 +274,9 @@ function MenuSubPopup({
       side="inline-end"
       sideOffset={sideOffset}
       {...props}
-    />
+    >
+      {children}
+    </MenuPopup>
   );
 }
 
@@ -284,7 +295,7 @@ const renderMenuShortcut = (shortcut) => {
     if (token === "⇧") {
       return (
         <ShortcutToken key={key} label="Shift">
-          <ArrowBigUpDashIcon className="size-(--chrome-text-sm) stroke-[2.2]" />
+          <ShiftIcon className="size-(--chrome-text-sm) stroke-[2.2]" />
         </ShortcutToken>
       );
     }

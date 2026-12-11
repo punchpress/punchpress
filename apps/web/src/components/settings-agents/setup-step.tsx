@@ -1,5 +1,5 @@
-import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { CheckIcon } from "@/components/icons/editing";
 
 export const SetupStep = ({
   children,

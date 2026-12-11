@@ -1,4 +1,5 @@
-import { Loader2Icon } from "lucide-react";
+import { LoadingIcon } from "@/components/icons/status";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { useGenerativeFill } from "./use-generative-fill";
@@ -13,7 +14,7 @@ export const GenerativeFillPrompt = ({
   if (state.phase === "pending") {
     return (
       <div className="text-(length:--chrome-text) flex items-center gap-2 ps-2">
-        <Loader2Icon className="size-(--chrome-icon) animate-spin text-muted-foreground" />
+        <LoadingIcon className="size-(--chrome-icon) animate-spin text-muted-foreground" />
         <span className="max-w-60 truncate text-muted-foreground">
           {state.prompt ? `Generating “${state.prompt}”` : "Generating"}
         </span>

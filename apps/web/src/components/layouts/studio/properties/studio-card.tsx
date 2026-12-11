@@ -1,5 +1,5 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/icons/icon";
 
 // A standalone card in the Studio inspector, drawn like the card-look
 // inspector sections it sits beside.
@@ -9,13 +9,13 @@ export const StudioCard = ({
   title,
 }: {
   children?: ReactNode;
-  icon: Parameters<typeof HugeiconsIcon>[0]["icon"];
+  icon: Parameters<typeof Icon>[0]["icon"];
   title: string;
 }) => {
   return (
-    <section className="rounded-(--section-card-radius) border border-(--pane-border) bg-(--pane-surface) px-(--panel-px) py-2 shadow-(--pane-shadow)">
+    <section className="shrink-0 border-(--pane-divider) border-b px-(--panel-px) py-1.5 last:border-b-0">
       <h3 className="text-(length:--chrome-text) flex min-h-(--section-header-height) items-center gap-1 font-medium">
-        <HugeiconsIcon
+        <Icon
           className="text-muted-foreground"
           icon={icon}
           size={14}

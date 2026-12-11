@@ -1,7 +1,8 @@
 "use client";
 
 import { Dialog as BaseCommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon } from "@/components/icons/navigation";
+
 import {
   Autocomplete,
   AutocompleteCollection,
@@ -33,11 +34,11 @@ export function CommandDialogTrigger(props) {
   );
 }
 
-export function CommandDialogBackdrop({ className, ...props }) {
+export function CommandDialogBackdrop({ className = "", ...props }) {
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-50 bg-black/12 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/24",
         className
       )}
       data-slot="command-dialog-backdrop"
@@ -46,7 +47,7 @@ export function CommandDialogBackdrop({ className, ...props }) {
   );
 }
 
-export function CommandDialogViewport({ className, ...props }) {
+export function CommandDialogViewport({ className = "", ...props }) {
   return (
     <CommandDialogPrimitive.Viewport
       className={cn(
@@ -60,7 +61,7 @@ export function CommandDialogViewport({ className, ...props }) {
 }
 
 export function CommandDialogPopup({
-  className,
+  className = "",
   children,
   onBackdropPointerDown,
   portalProps,
@@ -73,7 +74,7 @@ export function CommandDialogPopup({
         <CommandDialogPrimitive.Popup
           className={cn(
             "pointer-events-auto",
-            "relative row-start-2 flex max-h-[min(760px,calc(100vh-64px))] min-h-0 w-full min-w-0 max-w-4xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-(--dialog-radius) border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--dialog-radius)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            "relative row-start-2 flex max-h-[min(760px,calc(100vh-64px))] min-h-0 w-full min-w-0 max-w-2xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-(--dialog-radius) border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--dialog-radius)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
             className
           )}
           data-slot="command-dialog-popup"
@@ -102,7 +103,7 @@ export function Command({
   );
 }
 
-export function CommandInput({ className, placeholder, ...props }) {
+export function CommandInput({ className = "", placeholder, ...props }) {
   return (
     <div className="p-(--menu-pad)">
       <AutocompleteInput
@@ -123,13 +124,13 @@ export function CommandList(props) {
   return <AutocompleteList {...props} />;
 }
 
-export function CommandEmpty({ className, ...props }) {
+export function CommandEmpty({ className = "", ...props }) {
   return (
     <AutocompleteEmpty className={cn("not-empty:p-4", className)} {...props} />
   );
 }
 
-export function CommandPanel({ className, ...props }) {
+export function CommandPanel({ className = "", ...props }) {
   return (
     <div
       className={cn(
@@ -162,7 +163,7 @@ export function CommandSeparator(props) {
   return <AutocompleteSeparator {...props} />;
 }
 
-export function CommandShortcut({ className, ...props }) {
+export function CommandShortcut({ className = "", ...props }) {
   return (
     <span
       className={cn(
@@ -175,7 +176,7 @@ export function CommandShortcut({ className, ...props }) {
   );
 }
 
-export function CommandFooter({ className, ...props }) {
+export function CommandFooter({ className = "", ...props }) {
   return (
     <div
       className={cn(

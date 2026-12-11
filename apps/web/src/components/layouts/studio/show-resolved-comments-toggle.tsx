@@ -1,4 +1,5 @@
-import { CheckCheckIcon } from "lucide-react";
+import { ResolvedIcon } from "@/components/icons/editing";
+
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -21,7 +22,7 @@ export const ShowResolvedCommentsToggle = () => {
       title="Show resolved comments"
       variant="accent"
     >
-      <CheckCheckIcon strokeWidth={1.7} />
+      <ResolvedIcon strokeWidth={1.7} />
     </Toggle>
   );
 };

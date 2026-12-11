@@ -1,8 +1,9 @@
 "use client";
 
 import { ContextMenu as BaseContextMenuPrimitive } from "@base-ui/react/context-menu";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { forwardRef } from "react";
+import { CheckIcon } from "@/components/icons/editing";
+import { ChevronRightIcon } from "@/components/icons/navigation";
 import {
   menuCheckableItemClassName,
   menuIndicatorColumnsClassName,
@@ -22,7 +23,7 @@ const ContextMenuPrimitive = BaseContextMenuPrimitive;
 const ContextMenu = BaseContextMenuPrimitive.Root;
 
 const ContextMenuTrigger = forwardRef(function ContextMenuTrigger(
-  { className, children, ...props },
+  { className = "", children, ...props },
   ref
 ) {
   return (
@@ -39,7 +40,7 @@ const ContextMenuTrigger = forwardRef(function ContextMenuTrigger(
 
 function ContextMenuPopup({
   children,
-  className,
+  className = "",
   sideOffset = 6,
   align = "start",
   ...props
@@ -70,7 +71,12 @@ function ContextMenuGroup(props) {
   );
 }
 
-function ContextMenuItem({ className, inset, variant = "default", ...props }) {
+function ContextMenuItem({
+  className = "",
+  inset = undefined,
+  variant = "default",
+  ...props
+}) {
   return (
     <BaseContextMenuPrimitive.Item
       className={cn(menuItemClassName, className)}
@@ -91,7 +97,7 @@ function ContextMenuRadioGroup(props) {
   );
 }
 
-function ContextMenuRadioItem({ className, children, ...props }) {
+function ContextMenuRadioItem({ className = "", children, ...props }) {
   return (
     <BaseContextMenuPrimitive.RadioItem
       className={cn(
@@ -110,7 +116,7 @@ function ContextMenuRadioItem({ className, children, ...props }) {
   );
 }
 
-function ContextMenuSeparator({ className, ...props }) {
+function ContextMenuSeparator({ className = "", ...props }) {
   return (
     <BaseContextMenuPrimitive.Separator
       className={cn(menuSeparatorClassName, className)}
@@ -120,7 +126,7 @@ function ContextMenuSeparator({ className, ...props }) {
   );
 }
 
-function ContextMenuShortcut({ children, className, ...props }) {
+function ContextMenuShortcut({ children, className = "", ...props }) {
   return (
     <kbd
       className={cn(menuShortcutClassName, className)}
@@ -141,7 +147,12 @@ function ContextMenuSub(props) {
   );
 }
 
-function ContextMenuSubTrigger({ className, inset, children, ...props }) {
+function ContextMenuSubTrigger({
+  className = "",
+  inset = undefined,
+  children,
+  ...props
+}) {
   return (
     <BaseContextMenuPrimitive.SubmenuTrigger
       className={cn(menuSubTriggerClassName, className)}
@@ -157,7 +168,7 @@ function ContextMenuSubTrigger({ className, inset, children, ...props }) {
 
 function ContextMenuSubPopup({
   children,
-  className,
+  className = "",
   sideOffset = 0,
   align = "start",
   ...props

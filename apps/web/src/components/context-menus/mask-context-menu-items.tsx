@@ -1,16 +1,14 @@
-import {
-  ArrowTurnDownIcon,
-  Delete02Icon,
-  Exchange01Icon,
-  ImageDoneIcon,
-  LayerMaskIcon,
-  Link01Icon,
-  PenToolIcon,
-  Unlink01Icon,
-  ViewIcon,
-  ViewOffIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
 import type { Editor } from "@punchpress/engine";
+import { PenIcon } from "@/components/canvas/tool-glyphs";
+import { ImageDoneIcon } from "@/components/icons/documents";
+import {
+  DeleteIcon,
+  LinkIcon,
+  SwapIcon,
+  UnlinkIcon,
+} from "@/components/icons/editing";
+import { HiddenIcon, MaskIcon, VisibleIcon } from "@/components/icons/layers";
+import { TurnDownIcon } from "@/components/icons/navigation";
 import {
   ContextMenuItem,
   ContextMenuSeparator,
@@ -78,7 +76,7 @@ const LayerMaskItems = ({
     return (
       <ContextMenuSub>
         <ContextMenuSubTrigger>
-          <LayerGlyph icon={LayerMaskIcon} strokeWidth={1.7} />
+          <LayerGlyph icon={MaskIcon} strokeWidth={1.7} />
           Add Layer Mask
         </ContextMenuSubTrigger>
         <ContextMenuSubPopup>
@@ -120,27 +118,30 @@ const LayerMaskItems = ({
       <ContextMenuItem
         onClick={() => editor.setMask({ enabled: !enabled }, target)}
       >
-        <LayerGlyph icon={enabled ? ViewOffIcon : ViewIcon} strokeWidth={1.7} />
+        <LayerGlyph
+          icon={enabled ? HiddenIcon : VisibleIcon}
+          strokeWidth={1.7}
+        />
         {enabled ? "Disable Layer Mask" : "Enable Layer Mask"}
       </ContextMenuItem>
       <ContextMenuItem
         onClick={() => editor.setMask({ linked: !masks.maskLinked }, target)}
       >
         <LayerGlyph
-          icon={masks.maskLinked ? Unlink01Icon : Link01Icon}
+          icon={masks.maskLinked ? UnlinkIcon : LinkIcon}
           strokeWidth={1.7}
         />
         {masks.maskLinked ? "Unlink Layer Mask" : "Link Layer Mask"}
       </ContextMenuItem>
       <ContextMenuItem onClick={() => editor.invertMask(target)}>
-        <LayerGlyph icon={Exchange01Icon} strokeWidth={1.7} />
+        <LayerGlyph icon={SwapIcon} strokeWidth={1.7} />
         Invert Layer Mask
       </ContextMenuItem>
       <ContextMenuItem
         onClick={() => editor.deleteMask(target)}
         variant="destructive"
       >
-        <LayerGlyph icon={Delete02Icon} strokeWidth={1.7} />
+        <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />
         Delete Layer Mask
       </ContextMenuItem>
     </>
@@ -166,7 +167,7 @@ const VectorMaskItems = ({
         onClick={() => editor.deleteVectorMask(target)}
         variant="destructive"
       >
-        <LayerGlyph icon={Delete02Icon} strokeWidth={1.7} />
+        <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />
         Delete Vector Mask
       </ContextMenuItem>
     );
@@ -179,7 +180,7 @@ const VectorMaskItems = ({
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>
-        <LayerGlyph icon={PenToolIcon} strokeWidth={1.7} />
+        <LayerGlyph icon={PenIcon} strokeWidth={1.7} />
         Add Vector Mask
       </ContextMenuSubTrigger>
       <ContextMenuSubPopup>
@@ -218,7 +219,7 @@ const ClippingItem = ({
 
   return (
     <ContextMenuItem onClick={() => editor.toggleClipping(nodeIds)}>
-      <LayerGlyph icon={ArrowTurnDownIcon} strokeWidth={1.7} />
+      <LayerGlyph icon={TurnDownIcon} strokeWidth={1.7} />
       {action === "create" ? "Create Clipping Mask" : "Release Clipping Mask"}
       <ContextMenuShortcut>{LAYER_SHORTCUTS.clip}</ContextMenuShortcut>
     </ContextMenuItem>

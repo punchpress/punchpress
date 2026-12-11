@@ -2,11 +2,8 @@ import { expect, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
 const TAB_BAR_HEIGHT = 40;
-const PANE_INSET = 8;
+const PANE_INSET = 12;
 
-// Studio floats over a full-window canvas below the title bar: the tool rail
-// 8px from the left edge, and one right column 8px from the right edge with
-// the selection's cards on top and Layers docked at the bottom.
 test("inspector and layers cards float over a full-window canvas", async ({
   page,
 }) => {
@@ -64,17 +61,24 @@ test("inspector and layers cards float over a full-window canvas", async ({
   expect(layout.inspector?.right).toBe(1280 - PANE_INSET);
   expect(layout.inspector?.top).toBe(TAB_BAR_HEIGHT + PANE_INSET);
   expect(layout.inspector?.bottom).toBeLessThanOrEqual(720 - PANE_INSET);
-  expect(layout.layers?.right).toBe(1280 - PANE_INSET);
-  expect(layout.layers?.bottom).toBe(720 - PANE_INSET);
-  expect(layout.inspector?.bottom).toBeLessThan(layout.layers?.top ?? 0);
-  expect(layout.rail?.left).toBe(PANE_INSET);
+  expect(layout.layers?.left).toBe(PANE_INSET);
+  expect(layout.layers?.top).toBe(layout.inspector?.top);
+  expect((layout.rail.left + layout.rail.right) / 2).toBe(640);
+  expect(layout.rail.bottom).toBe(704);
+  for (const name of ["layers", "properties"]) {
+    const toggle = page.getByRole("button", {
+      name: `Toggle ${name}`,
+      exact: true,
+    });
+    const pane = page.locator(`[data-${name}-panel]`);
+    await toggle.click();
+    await expect(pane).toBeHidden();
+    await toggle.click();
+    await expect(pane).toBeVisible();
+  }
 });
 
-// Layers keeps one height as its list changes, and collapses to its header in
-// place, like an inspector section.
-test("Layers holds a fixed height and collapses to its header", async ({
-  page,
-}) => {
+test("Layers grows with content and collapses in place", async ({ page }) => {
   await page.setViewportSize({ height: 720, width: 1280 });
   await gotoEditor(page);
 
@@ -88,14 +92,39 @@ test("Layers holds a fixed height and collapses to its header", async ({
     }
   });
 
-  expect(await panel.boundingBox()).toEqual(emptyBox);
+  const fullBox = await panel.boundingBox();
+  expect(fullBox.height).toBeGreaterThan(emptyBox.height);
+  expect(fullBox.y + fullBox.height).toBeLessThanOrEqual(720 - 82);
 
   await panel.getByRole("button", { exact: true, name: "Layers" }).click();
 
   await expect(page.getByTestId("layers-list")).toHaveCount(0);
   const collapsedBox = await panel.boundingBox();
   expect(collapsedBox?.height).toBeLessThan(60);
-  expect((collapsedBox?.y ?? 0) + (collapsedBox?.height ?? 0)).toBe(
-    720 - PANE_INSET
-  );
+  expect(collapsedBox.y).toBe(emptyBox.y);
+});
+
+test("a tool family opens above the dock and remembers the chosen tool", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  const rectangle = page.getByRole("button", {
+    name: "Rectangle (R)",
+    exact: true,
+  });
+  await rectangle.click({ button: "right" });
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  const rect = await rectangle.boundingBox();
+  const box = await menu.boundingBox();
+  expect(box.y + box.height).toBeLessThan(rect.y);
+  await menu.getByRole("menuitem", { name: "Star" }).click();
+  const star = page.getByRole("button", { name: "Star (S)" });
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Pointer (V)" }).click();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+  await star.click({ delay: 420 });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
 });

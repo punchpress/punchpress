@@ -1,10 +1,11 @@
 import type { SelectionMode } from "@punchpress/engine";
+import { RectangleIcon } from "@/components/canvas/tool-glyphs";
 import {
-  SquareIcon,
-  SquaresIntersect,
-  SquaresSubtract,
-  SquaresUnite,
-} from "lucide-react";
+  IntersectIcon,
+  SubtractIcon,
+  UniteIcon,
+} from "@/components/icons/paths";
+
 import {
   IconSegmentedControl,
   IconSegmentedControlItem,
@@ -13,19 +14,21 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { FieldRow } from "../field-primitives";
 
-const MODES: Record<SelectionMode, { icon: typeof SquareIcon; label: string }> =
-  {
-    add: { icon: SquaresUnite, label: "Add to selection (Shift)" },
-    intersect: {
-      icon: SquaresIntersect,
-      label: "Intersect with selection (Shift+Option)",
-    },
-    replace: { icon: SquareIcon, label: "New selection" },
-    subtract: {
-      icon: SquaresSubtract,
-      label: "Subtract from selection (Option)",
-    },
-  };
+const MODES: Record<
+  SelectionMode,
+  { icon: typeof RectangleIcon; label: string }
+> = {
+  add: { icon: UniteIcon, label: "Add to selection (Shift)" },
+  intersect: {
+    icon: IntersectIcon,
+    label: "Intersect with selection (Shift+Option)",
+  },
+  replace: { icon: RectangleIcon, label: "New selection" },
+  subtract: {
+    icon: SubtractIcon,
+    label: "Subtract from selection (Option)",
+  },
+};
 
 // The active tool's own mode: Quick Selection offers New, Add, Subtract.
 const selectModeOptions = (editor) => ({

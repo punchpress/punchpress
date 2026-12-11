@@ -1,12 +1,14 @@
+import type { Glyph } from "@/components/icons/icon";
+import { Icon } from "@/components/icons/icon";
 import {
   IconSegmentedControl,
   IconSegmentedControlItem,
 } from "@/components/ui/icon-segmented-control";
-import { ToolIcon } from "../../../canvas/canvas-tools";
+
 import { FieldRow } from "../field-primitives";
 
 interface ToolVariant {
-  icon: unknown;
+  icon: Glyph;
   key: string;
   label: string;
   shortcut: string;
@@ -40,7 +42,7 @@ export const ToolVariantField = ({
           title={`${variant.label} (${variant.shortcut})`}
           value={variant.key}
         >
-          <ToolIcon icon={variant.icon} />
+          <Icon icon={variant.icon} />
         </IconSegmentedControlItem>
       ))}
     </IconSegmentedControl>

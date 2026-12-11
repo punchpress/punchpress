@@ -34,6 +34,7 @@ export const MissingFontsExportDialog = ({
         blockOutsidePointerEvents
         bottomStickOnMobile={false}
         showCloseButton={false}
+        variant="prompt"
       >
         <DialogHeader>
           <DialogTitle>
@@ -55,7 +56,7 @@ export const MissingFontsExportDialog = ({
             </AlertDescription>
           </Alert>
         </DialogPanel>
-        <DialogFooter>
+        <DialogFooter variant="bare">
           <Button
             onClick={() => onOpenChange(false)}
             size="chrome"

@@ -1,5 +1,6 @@
-import { ChevronLeftIcon, Trash2Icon } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { DeleteIcon } from "@/components/icons/editing";
+import { ChevronLeftIcon } from "@/components/icons/navigation";
 import { SettingsGroup } from "@/components/settings-agents/settings-group";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -212,7 +213,7 @@ export const ExportTargetForm = ({
             size="chrome"
             variant="destructive-soft"
           >
-            <Trash2Icon />
+            <DeleteIcon />
             Delete
           </Button>
         ) : (

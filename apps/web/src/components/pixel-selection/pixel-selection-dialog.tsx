@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogPopup,
+  DialogPromptActions,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useEditor } from "@/editor-react/use-editor";
@@ -43,8 +42,10 @@ export const PixelSelectionDialog = ({
         className="max-w-sm"
         data-testid="pixel-selection-dialog"
         showCloseButton={false}
+        variant="prompt"
       >
         <form
+          className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             onConfirm();
@@ -58,15 +59,9 @@ export const PixelSelectionDialog = ({
               {children}
             </div>
           </DialogPanel>
-          <DialogFooter>
+          <DialogPromptActions onCancel={close}>
             {extraAction ? <div className="me-auto">{extraAction}</div> : null}
-            <Button onClick={close} size="chrome" type="button" variant="ghost">
-              Cancel
-            </Button>
-            <Button size="chrome" type="submit">
-              OK
-            </Button>
-          </DialogFooter>
+          </DialogPromptActions>
         </form>
       </DialogPopup>
     </Dialog>

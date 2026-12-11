@@ -1,5 +1,6 @@
-import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import type { Glyph } from "@/components/icons/icon";
+import { ChevronRightIcon } from "@/components/icons/navigation";
 import { AgentTile } from "./agent-tile";
 import { SettingsGroup } from "./settings-group";
 
@@ -10,7 +11,7 @@ export const AgentListRow = ({
   onOpen,
 }: {
   children?: ReactNode;
-  icon: LucideIcon;
+  icon: Glyph;
   name: string;
   onOpen: () => void;
 }) => {

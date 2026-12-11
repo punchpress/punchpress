@@ -1,23 +1,24 @@
+import { GithubIcon } from "lucide-react";
+import { PointerIcon } from "@/components/canvas/tool-glyphs";
+import type { Glyph } from "@/components/icons/icon";
 import {
   AsteriskIcon,
   CableIcon,
-  CodeXmlIcon,
-  GithubIcon,
-  MousePointer2Icon,
+  CodeIcon,
+  ConsoleIcon,
   OrbitIcon,
-  SquareTerminalIcon,
   TerminalIcon,
-} from "lucide-react";
+} from "@/components/icons/system";
 import type { DesktopAgentId } from "@/platform/electron";
 
-export const AGENT_ICONS: Record<DesktopAgentId, typeof TerminalIcon> = {
+export const AGENT_ICONS: Record<DesktopAgentId, Glyph> = {
   antigravity: OrbitIcon,
   "claude-code": AsteriskIcon,
   codex: TerminalIcon,
   copilot: GithubIcon,
-  cursor: MousePointer2Icon,
-  opencode: SquareTerminalIcon,
-  vscode: CodeXmlIcon,
+  cursor: PointerIcon,
+  opencode: ConsoleIcon,
+  vscode: CodeIcon,
 };
 
 export const OtherAgentsIcon = CableIcon;

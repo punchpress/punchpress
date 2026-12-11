@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 const ScrollAreaPrimitive = BaseScrollAreaPrimitive;
 
 function ScrollArea({
-  className,
+  className = "",
   children,
-  onViewportScroll,
+  onViewportScroll = undefined,
   scrollFade = false,
   scrollbarGutter = false,
-  viewportRef,
+  viewportRef = undefined,
   ...props
 }) {
   return (
@@ -41,7 +41,7 @@ function ScrollArea({
   );
 }
 
-function ScrollBar({ className, orientation = "vertical", ...props }) {
+function ScrollBar({ className = "", orientation = "vertical", ...props }) {
   return (
     <BaseScrollAreaPrimitive.Scrollbar
       className={cn(

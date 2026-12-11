@@ -15,7 +15,9 @@ export const useToolbarAnchorLayout = (editor) => {
     const observer = new ResizeObserver(() => {
       setLayoutRevision((revision) => revision + 1);
     });
-    const bottomToolbar = host.querySelector(".canvas-bottom-toolbar");
+    const bottomToolbar = host
+      .closest("[data-designer-content]")
+      ?.querySelector(".canvas-bottom-toolbar");
 
     observer.observe(host);
 

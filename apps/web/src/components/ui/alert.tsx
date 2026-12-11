@@ -22,7 +22,7 @@ const alertVariants = cva(
   }
 );
 
-function Alert({ className, variant, ...props }) {
+function Alert({ className = "", variant = undefined, ...props }) {
   return (
     <div
       className={cn(alertVariants({ variant }), className)}
@@ -33,7 +33,7 @@ function Alert({ className, variant, ...props }) {
   );
 }
 
-function AlertTitle({ className, ...props }) {
+function AlertTitle({ className = "", ...props }) {
   return (
     <div
       className={cn("font-medium [svg~&]:col-start-2", className)}
@@ -43,7 +43,7 @@ function AlertTitle({ className, ...props }) {
   );
 }
 
-function AlertDescription({ className, ...props }) {
+function AlertDescription({ className = "", ...props }) {
   return (
     <div
       className={cn(
@@ -56,7 +56,7 @@ function AlertDescription({ className, ...props }) {
   );
 }
 
-function AlertAction({ className, ...props }) {
+function AlertAction({ className = "", ...props }) {
   return (
     <div
       className={cn(

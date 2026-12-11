@@ -768,8 +768,8 @@ textarea,
   --field-swatch-radius: 2px;
   --field-handle-width: 12px;
   /* Icon segments run taller than a field row so their glyphs stay legible. */
-  --field-segment-height: 28px;
-  --field-segment-icon: 22px;
+  --field-segment-height: var(--field-height);
+  --field-segment-icon: 20px;
   --panel-px: 0.625rem;
   --panel-pt: 0.25rem;
   --panel-pb: 0.5rem;
@@ -820,9 +820,9 @@ textarea,
  * positioned to match.
  */
 .pp-container {
-  --titlebar-bg: color-mix(in srgb, var(--background) 95%, var(--color-black));
+  --titlebar-bg: var(--background);
   --titlebar-border: --alpha(var(--color-black) / 9%);
-  --titlebar-shadow: inset 0 -1px 0 var(--titlebar-border);
+  --titlebar-shadow: none;
   --tab-bg-hover: --alpha(var(--color-black) / 4%);
   --tab-fg: var(--muted-foreground);
   --tab-fg-active: var(--foreground);
@@ -832,12 +832,12 @@ textarea,
   --tab-icon: 16px;
   --tab-min-width: 96px;
   --tab-max-width: 200px;
-  --tab-px: 12px;
+  --tab-px: 8px;
   --tab-slot: var(--field-icon-button);
   --tab-slot-gap: 4px;
   --tab-add-hover: --alpha(var(--color-black) / 6%);
-  --tab-pill-height: 28px;
-  --tab-pill-radius: 6px;
+  --tab-pill-height: 32px;
+  --tab-pill-radius: 10px;
   --tab-pill-active-bg: var(--card);
   --tab-pill-active-shadow:
     0 0 0 1px --alpha(var(--color-black) / 7%),
@@ -1033,4 +1033,45 @@ textarea,
   pre {
     font-family: var(--font-mono);
   }
+}
+
+/* Prompt layout only. Controls use their standard chrome variants. */
+[data-variant="prompt"] [data-slot="dialog-panel"] {
+  padding-block: 6px 12px;
+}
+[data-variant="prompt"] [data-slot="dialog-footer"] [data-slot="button"] {
+  min-width: 72px;
+}
+[data-slot="toast-viewport"][data-position*="center"] {
+  left: 50%;
+  align-items: center;
+  translate: -50% 0;
+}
+[data-slot="toast-viewport"][data-position*="top"] {
+  top: calc(var(--desktop-chrome-height, 40px) + 12px);
+}
+[data-slot="toast-viewport"][data-position*="bottom"] {
+  bottom: 12px;
+  flex-direction: column-reverse;
+}
+[data-slot="toast-viewport"][data-position*="left"] {
+  left: 12px;
+  align-items: flex-start;
+}
+[data-slot="toast-viewport"][data-position*="right"] {
+  right: 12px;
+  align-items: flex-end;
+}
+[data-slot="toast-card"] {
+  translate: var(--toast-swipe-movement-x, 0px)
+    var(--toast-swipe-movement-y, 0px);
+}
+[data-slot="toast-card"][data-starting-style] {
+  translate: 0 -4px;
+}
+[data-slot="dialog-popup"],
+[data-slot="command-dialog-popup"] {
+  box-shadow:
+    0 14px 44px -6px rgb(0 0 0 / 23%),
+    0 2px 8px rgb(0 0 0 / 8%);
 }

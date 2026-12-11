@@ -9,10 +9,10 @@ const PopoverTrigger = BasePopoverPrimitive.Trigger;
 
 function PopoverContent({
   align = "center",
-  alignOffset,
-  anchor,
+  alignOffset = undefined,
+  anchor = undefined,
   children,
-  className,
+  className = "",
   side = "bottom",
   sideOffset = 4,
   // `flush` drops the padding for popups with edge-to-edge sections.
@@ -46,7 +46,7 @@ function PopoverContent({
   );
 }
 
-function PopoverTitle({ className, ...props }) {
+function PopoverTitle({ className = "", ...props }) {
   return (
     <BasePopoverPrimitive.Title
       className={cn(

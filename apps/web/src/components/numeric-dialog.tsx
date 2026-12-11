@@ -1,11 +1,10 @@
 import { type FormEvent, useId, useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogPopup,
+  DialogPromptActions,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -42,7 +41,12 @@ export const NumericDialog = ({
     }}
     open={Boolean(spec)}
   >
-    <DialogPopup bottomStickOnMobile={false} className="max-w-xs">
+    <DialogPopup
+      bottomStickOnMobile={false}
+      className="max-w-xs"
+      showCloseButton={false}
+      variant="prompt"
+    >
       {spec ? (
         <NumericDialogForm
           key={spec.title}
@@ -77,16 +81,13 @@ const NumericDialogForm = ({
   };
 
   return (
-    <form onSubmit={submit}>
+    <form className="flex min-h-0 flex-col" onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{spec.title}</DialogTitle>
       </DialogHeader>
       <DialogPanel>
-        <label
-          className="text-(length:--chrome-text) flex items-center gap-2"
-          htmlFor={inputId}
-        >
-          <span className="shrink-0">{spec.label}</span>
+        <label className="flex items-center gap-2" htmlFor={inputId}>
+          <span className="shrink-0">{spec.label}:</span>
           <Input
             aria-invalid={!isValid}
             autoFocus
@@ -94,23 +95,19 @@ const NumericDialogForm = ({
             max={spec.max}
             min={spec.min}
             onChange={(event) => setText(event.target.value)}
+            onFocus={(event) => event.currentTarget.select()}
             step={spec.step ?? 1}
             type="number"
             value={text}
           />
           {spec.unit ? (
-            <span className="shrink-0 text-muted-foreground">{spec.unit}</span>
+            <span aria-hidden="true" className="shrink-0 text-muted-foreground">
+              {spec.unit}
+            </span>
           ) : null}
         </label>
       </DialogPanel>
-      <DialogFooter>
-        <Button onClick={onClose} size="chrome" type="button" variant="ghost">
-          Cancel
-        </Button>
-        <Button disabled={!isValid} size="chrome" type="submit">
-          OK
-        </Button>
-      </DialogFooter>
+      <DialogPromptActions disabled={!isValid} onCancel={onClose} />
     </form>
   );
 };

@@ -1,4 +1,10 @@
-import { CheckIcon, RotateCcwIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CloseIcon,
+  DeleteIcon,
+  ResetIcon,
+} from "@/components/icons/editing";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -53,7 +59,7 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
           }
           variant="ghost"
         >
-          {isResolved ? <RotateCcwIcon /> : <CheckIcon />}
+          {isResolved ? <ResetIcon /> : <CheckIcon />}
           {isResolved ? "Reopen" : "Resolve"}
         </Button>
         <Button
@@ -66,7 +72,7 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
           title="Delete thread"
           variant="ghost"
         >
-          <Trash2Icon />
+          <DeleteIcon />
         </Button>
         <Button
           aria-label="Close"
@@ -75,7 +81,7 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
           title="Close"
           variant="ghost"
         >
-          <XIcon />
+          <CloseIcon />
         </Button>
       </div>
       <ThreadCommentList threadId={threadId} />

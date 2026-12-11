@@ -1,5 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, ArtboardIcon } from "@hugeicons-pro/core-stroke-rounded";
+import { ArtboardIcon } from "@/components/canvas/tool-glyphs";
+import { PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
+
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../../editor-react/use-editor-value";
@@ -36,7 +38,7 @@ export const ArtboardsCard = () => {
           size="toolbar"
           variant="outline"
         >
-          <HugeiconsIcon icon={Add01Icon} strokeWidth={1.7} />
+          <Icon icon={PlusIcon} strokeWidth={1.7} />
           Add artboard
         </Button>
       </div>

@@ -1,9 +1,10 @@
 "use client";
+import { PipetteIcon } from "@/components/icons/color";
+import { HashIcon } from "@/components/icons/type";
 
 // Adapted from Fluid Functionalism Color Picker:
 // https://www.fluidfunctionalism.com/docs/color-picker
 
-import { HashIcon, PipetteIcon } from "lucide-react";
 import {
   type ChangeEvent,
   type CSSProperties,

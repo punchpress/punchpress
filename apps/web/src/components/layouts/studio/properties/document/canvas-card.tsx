@@ -1,4 +1,5 @@
-import { MagnetIcon } from "@hugeicons-pro/core-stroke-rounded";
+import { MagnetIcon } from "@/components/canvas/tool-glyphs";
+
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../../editor-react/use-editor-value";

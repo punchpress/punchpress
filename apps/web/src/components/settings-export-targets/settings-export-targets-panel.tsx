@@ -1,5 +1,6 @@
-import { PencilIcon, PlusIcon, TerminalIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
+import { DeleteIcon, EditIcon, PlusIcon } from "@/components/icons/editing";
+import { TerminalIcon } from "@/components/icons/system";
 import { SettingsGroup } from "@/components/settings-agents/settings-group";
 import { Button } from "@/components/ui/button";
 import type { DesktopExportTarget } from "@/platform/electron";
@@ -125,7 +126,7 @@ export const SettingsExportTargetsPanel = () => {
                     title="Edit target"
                     variant="ghost"
                   >
-                    <PencilIcon />
+                    <EditIcon />
                   </Button>
                   <Button
                     aria-label={`Delete ${target.name}`}
@@ -138,7 +139,7 @@ export const SettingsExportTargetsPanel = () => {
                     title="Delete target"
                     variant="ghost"
                   >
-                    <Trash2Icon />
+                    <DeleteIcon />
                   </Button>
                 </div>
               </SettingsGroup.Row>

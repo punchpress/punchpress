@@ -1,20 +1,14 @@
-/*
- * Pane containers: flat floating cards. The Layers and Properties panes sit
- * 8px from the window edges over a full-window canvas, with an 8px radius, a
- * hairline border, an almost flat shadow, and tight padding. The editor shell
- * (components/designer) and both panes read only these tokens. They live on
- * the editor container; `--pane-top` lives on the Studio content because it
- * derives from the Studio root's `--desktop-chrome-height`.
- */
+/* The Studio content derives pane placement from the title bar. */
 .pp-container {
-  --pane-width: 240px;
-  --pane-inset: 8px;
-  --pane-bottom: 8px;
-  --pane-radius: 8px;
+  --pane-width: 244px;
+  --pane-inset: 12px;
+  --pane-bottom: 82px;
+  --pane-radius: 10px;
   --panel-px: 8px;
+  --panel-heading-height: 34px;
   --pane-surface: var(--pp-pane-surface, var(--card));
   --pane-border: rgb(0 0 0 / 9%);
-  --pane-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  --pane-shadow: 0 1px 3px rgb(0 0 0 / 4%), 0 4px 14px rgb(0 0 0 / 3%);
   --pane-divider: rgb(0 0 0 / 6%);
   --pane-hover: var(--surface-hover);
   /* Selected layer rows: a quiet accent tint under normal text. The canvas
@@ -62,9 +56,78 @@
   --pane-top: calc(var(--desktop-chrome-height, 0px) + var(--pane-inset));
 }
 
-/* Pane width follows the editor's width, not the viewport's. */
-@container pp-studio (min-width: 1024px) {
+.pp-container {
+  --layers-width: 204px;
+}
+
+.studio-inspector {
+  --section-header-height: 21px;
+  --section-title-gap: 3px;
+  --panel-px: 10px;
+  scrollbar-width: thin;
+  background: var(--pane-surface);
+  border: 1px solid var(--pane-border);
+  border-radius: var(--pane-radius);
+  box-shadow: var(--pane-shadow);
+}
+.studio-zoom[data-slot="rail"] {
+  padding: 0;
+  margin-inline-start: 6px;
+  background: transparent;
+  border: none;
+}
+.canvas-bottom-toolbar[data-slot="rail"] {
+  --toolbar-button: 36px;
+  --toolbar-icon: 19px;
+  --toolbar-pad: 6px;
+  --toolbar-radius: 28px;
+  --chrome-radius: 50%;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--pane-surface);
+  border-color: var(--pane-border);
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 4%),
+    0 6px 20px rgb(0 0 0 / 6%);
+}
+.canvas-bottom-toolbar [data-slot="toggle"][data-pressed] {
+  --tool-glyph-wash: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--tool-accent, light-dark(#245dde, #91b8ff));
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.canvas-bottom-toolbar
+  :is(
+    [data-tool="hand"],
+    [data-tool="brush"],
+    [data-tool="quickSelection"],
+    [data-tool="magicWand"]
+  ) {
+  --tool-accent: light-dark(#087764, #58d6be);
+}
+.canvas-bottom-toolbar
+  :is([data-tool="pen"], [data-tool="eraser"], [data-tool^="marquee-"]) {
+  --tool-accent: light-dark(#bd4522, #ff987a);
+}
+.canvas-bottom-toolbar
+  :is([data-tool="text"], [data-tool="comment"], [data-tool^="lasso-"]) {
+  --tool-accent: light-dark(#673ecd, #bba8ff);
+}
+@container pp-studio (width < 960px) {
   [data-designer-content] {
-    --pane-width: 280px;
+    --layers-width: 175px;
+    --pane-width: 226px;
+    --pane-inset: 7px;
+  }
+  .canvas-bottom-toolbar[data-slot="rail"] {
+    --toolbar-button: 30px;
+    --toolbar-icon: 16px;
+  }
+}
+@container pp-studio (width < 690px) {
+  .studio-history,
+  .studio-zoom[data-slot="rail"] {
+    display: none;
   }
 }

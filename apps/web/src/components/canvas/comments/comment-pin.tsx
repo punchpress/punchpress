@@ -1,4 +1,5 @@
-import { CheckIcon } from "lucide-react";
+import { CheckIcon } from "@/components/icons/editing";
+
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import type { HostPin } from "./use-comment-pins";

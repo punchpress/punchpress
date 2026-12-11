@@ -1,5 +1,5 @@
-import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { EffectsIcon } from "@/components/icons/color";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -57,7 +57,7 @@ const ActivePixelSelectionTaskBar = () => {
             ) : null}
             {pixelSelection.canEdit ? (
               <TaskBarButton onClick={generativeFill.open}>
-                <SparklesIcon />
+                <EffectsIcon />
                 Generative Fill
               </TaskBarButton>
             ) : null}

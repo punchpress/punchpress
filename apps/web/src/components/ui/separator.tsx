@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const SeparatorPrimitive = BaseSeparatorPrimitive;
 
-function Separator({ className, orientation = "horizontal", ...props }) {
+function Separator({ className = "", orientation = "horizontal", ...props }) {
   return (
     <BaseSeparatorPrimitive
       className={cn(

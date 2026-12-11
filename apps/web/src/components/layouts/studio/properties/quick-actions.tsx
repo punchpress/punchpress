@@ -1,13 +1,13 @@
-import { HugeiconsIcon } from "@hugeicons/react";
+import { BoltIcon } from "@/components/icons/color";
+import { DeleteIcon, DuplicateIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import {
-  Copy01Icon,
-  Delete02Icon,
-  FlashIcon,
+  BackIcon,
   FlipHorizontalIcon,
   FlipVerticalIcon,
-  LayerBringToFrontIcon,
-  LayerSendToBackIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
+  FrontIcon,
+} from "@/components/icons/layers";
+
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
@@ -26,17 +26,17 @@ export const QuickActionsCard = () => {
 
   const actions = [
     nodeId && {
-      icon: Copy01Icon,
+      icon: DuplicateIcon,
       label: "Duplicate",
       run: () => editor.duplicate(nodeId),
     },
     nodeId && {
-      icon: LayerBringToFrontIcon,
+      icon: FrontIcon,
       label: "To front",
       run: () => editor.bringToFront(nodeId),
     },
     nodeId && {
-      icon: LayerSendToBackIcon,
+      icon: BackIcon,
       label: "To back",
       run: () => editor.sendToBack(nodeId),
     },
@@ -53,28 +53,28 @@ export const QuickActionsCard = () => {
   ].filter(Boolean);
 
   return (
-    <StudioCard icon={FlashIcon} title="Quick actions">
-      <div className="grid grid-cols-2 gap-1">
+    <StudioCard icon={BoltIcon} title="Quick actions">
+      <div className="flex items-center justify-between">
         {actions.map((action) => (
           <Button
-            className="justify-start"
+            aria-label={action.label}
             key={action.label}
             onClick={action.run}
-            size="toolbar"
-            variant="outline"
+            size="icon-toolbar"
+            title={action.label}
+            variant="ghost"
           >
-            <HugeiconsIcon icon={action.icon} strokeWidth={1.7} />
-            {action.label}
+            <Icon icon={action.icon} strokeWidth={1.7} />
           </Button>
         ))}
         <Button
-          className="justify-start"
+          aria-label="Delete"
           onClick={() => editor.deleteSelected()}
-          size="toolbar"
+          size="icon-toolbar"
+          title="Delete"
           variant="destructive-outline"
         >
-          <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.7} />
-          Delete
+          <Icon icon={DeleteIcon} strokeWidth={1.7} />
         </Button>
       </div>
     </StudioCard>

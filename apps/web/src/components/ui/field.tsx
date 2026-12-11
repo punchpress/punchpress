@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const FieldPrimitive = BaseFieldPrimitive;
 
-function Field({ className, ...props }) {
+function Field({ className = "", ...props }) {
   return (
     <BaseFieldPrimitive.Root
       className={cn("flex flex-col items-start gap-2", className)}
@@ -16,7 +16,7 @@ function Field({ className, ...props }) {
   );
 }
 
-function FieldLabel({ className, ...props }) {
+function FieldLabel({ className = "", ...props }) {
   return (
     <BaseFieldPrimitive.Label
       className={cn(
@@ -29,7 +29,7 @@ function FieldLabel({ className, ...props }) {
   );
 }
 
-function FieldItem({ className, ...props }) {
+function FieldItem({ className = "", ...props }) {
   return (
     <BaseFieldPrimitive.Item
       className={cn("flex", className)}
@@ -39,7 +39,7 @@ function FieldItem({ className, ...props }) {
   );
 }
 
-function FieldDescription({ className, ...props }) {
+function FieldDescription({ className = "", ...props }) {
   return (
     <BaseFieldPrimitive.Description
       className={cn("text-muted-foreground text-xs", className)}
@@ -49,7 +49,7 @@ function FieldDescription({ className, ...props }) {
   );
 }
 
-function FieldError({ className, ...props }) {
+function FieldError({ className = "", ...props }) {
   return (
     <BaseFieldPrimitive.Error
       className={cn("text-destructive-foreground text-xs", className)}

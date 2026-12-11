@@ -1,6 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { RedoIcon, UndoIcon } from "@hugeicons-pro/core-stroke-rounded";
+import { RedoIcon, UndoIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
+import { feedback } from "@/sound/interface-audio";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
@@ -14,22 +15,28 @@ export const HistoryButtons = () => {
       <Button
         aria-label="Undo"
         disabled={!canUndo}
-        onClick={() => editor.undo()}
+        onClick={() => {
+          editor.undo();
+          feedback("clack");
+        }}
         size="icon-toolbar"
         title="Undo (⌘Z)"
         variant="ghost"
       >
-        <HugeiconsIcon color="currentColor" icon={UndoIcon} strokeWidth={1.8} />
+        <Icon color="currentColor" icon={UndoIcon} strokeWidth={1.8} />
       </Button>
       <Button
         aria-label="Redo"
         disabled={!canRedo}
-        onClick={() => editor.redo()}
+        onClick={() => {
+          editor.redo();
+          feedback("clack");
+        }}
         size="icon-toolbar"
         title="Redo (⇧⌘Z)"
         variant="ghost"
       >
-        <HugeiconsIcon color="currentColor" icon={RedoIcon} strokeWidth={1.8} />
+        <Icon color="currentColor" icon={RedoIcon} strokeWidth={1.8} />
       </Button>
     </>
   );

@@ -1,6 +1,7 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
-import { Link2Icon, Loader2Icon, UnlinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LinkIcon, UnlinkIcon } from "@/components/icons/editing";
+import { LoadingIcon } from "@/components/icons/status";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -97,7 +98,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
               title={lockLabel}
               type="button"
             >
-              {resize.locked ? <Link2Icon /> : <UnlinkIcon />}
+              {resize.locked ? <LinkIcon /> : <UnlinkIcon />}
             </Toggle>
           }
           label="Size"
@@ -138,7 +139,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
           className="text-(length:--field-text) flex min-w-0 items-center gap-1.5 ps-(--field-label-width) text-foreground/56"
           data-image-resize-status=""
         >
-          <Loader2Icon className="size-3 animate-spin" />
+          <LoadingIcon className="size-3 animate-spin" />
           <span>Resizing…</span>
         </div>
       ) : null}

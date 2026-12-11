@@ -1,10 +1,7 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Delete02Icon,
-  ViewIcon,
-  ViewOffIcon,
-} from "@hugeicons-pro/core-stroke-rounded";
 import { PERF_COUNTERS } from "@punchpress/engine";
+import { DeleteIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
+import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { Button } from "@/components/ui/button";
 import { SortableItem } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
@@ -68,8 +65,8 @@ export const AppearanceItem = ({
               size="icon-field"
               variant="ghost"
             >
-              <HugeiconsIcon
-                icon={enabled ? ViewIcon : ViewOffIcon}
+              <Icon
+                icon={enabled ? VisibleIcon : HiddenIcon}
                 size={14}
                 strokeWidth={1.8}
               />
@@ -94,7 +91,7 @@ export const AppearanceItem = ({
               size="icon-field"
               variant="ghost"
             >
-              <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} />
+              <Icon icon={DeleteIcon} size={14} strokeWidth={1.8} />
             </Button>
           </LayerRow.Header>
           <LayerRow.Fields>{children}</LayerRow.Fields>

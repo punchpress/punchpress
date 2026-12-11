@@ -1,5 +1,9 @@
-import { CheckIcon, CopyIcon, RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  CheckIcon,
+  DuplicateIcon,
+  RefreshIcon,
+} from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../editor-react/use-editor";
 
@@ -73,11 +77,11 @@ export const SettingsDialogDebugPanel = ({ isActive }) => {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={refreshDump} size="chrome" variant="outline">
-          <RefreshCwIcon />
+          <RefreshIcon />
           Refresh dump
         </Button>
         <Button onClick={handleCopyDump} size="chrome">
-          {copyState === "copied" ? <CheckIcon /> : <CopyIcon />}
+          {copyState === "copied" ? <CheckIcon /> : <DuplicateIcon />}
           {copyState === "copied" ? "Copied" : "Copy dump"}
         </Button>
         {copyState === "error" ? (

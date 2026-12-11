@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const ToolbarPrimitive = BaseToolbarPrimitive;
 
-function Toolbar({ className, ...props }) {
+function Toolbar({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Root
       className={cn(
@@ -19,7 +19,7 @@ function Toolbar({ className, ...props }) {
   );
 }
 
-function ToolbarButton({ className, ...props }) {
+function ToolbarButton({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Button
       className={cn(className)}
@@ -29,7 +29,7 @@ function ToolbarButton({ className, ...props }) {
   );
 }
 
-function ToolbarLink({ className, ...props }) {
+function ToolbarLink({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Link
       className={cn(className)}
@@ -39,7 +39,7 @@ function ToolbarLink({ className, ...props }) {
   );
 }
 
-function ToolbarInput({ className, ...props }) {
+function ToolbarInput({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Input
       className={cn(className)}
@@ -49,7 +49,7 @@ function ToolbarInput({ className, ...props }) {
   );
 }
 
-function ToolbarGroup({ className, ...props }) {
+function ToolbarGroup({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Group
       className={cn("flex items-center gap-px", className)}
@@ -59,7 +59,7 @@ function ToolbarGroup({ className, ...props }) {
   );
 }
 
-function ToolbarSeparator({ className, ...props }) {
+function ToolbarSeparator({ className = "", ...props }) {
   return (
     <BaseToolbarPrimitive.Separator
       className={cn(

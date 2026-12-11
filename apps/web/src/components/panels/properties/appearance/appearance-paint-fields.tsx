@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Delete02Icon, PlusSignIcon } from "@hugeicons-pro/core-stroke-rounded";
 import {
   insertGradientStop,
   type Paint,
@@ -7,6 +5,8 @@ import {
   removeGradientStop,
 } from "@punchpress/engine";
 import { MAX_GRADIENT_STOPS, parseColor } from "@punchpress/punch-schema";
+import { DeleteIcon, PlusIcon } from "@/components/icons/editing";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
@@ -192,7 +192,7 @@ const GradientFields = ({
             size="icon-field"
             variant="ghost"
           >
-            <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.8} />
+            <Icon icon={DeleteIcon} size={14} strokeWidth={1.8} />
           </Button>
         </div>
       ))}
@@ -207,7 +207,7 @@ const GradientFields = ({
           size="field"
           variant="ghost"
         >
-          <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={1.8} />
+          <Icon icon={PlusIcon} size={14} strokeWidth={1.8} />
           Add stop
         </Button>
       </div>
