@@ -1,5 +1,6 @@
 import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { registerAgentSetupHandlers } from "./agent-setup/agent-setup-handlers.js";
 import type {
   DesktopAppMenuState,
   DesktopEditorCommand,
@@ -7,6 +8,7 @@ import type {
 import { installApplicationMenu } from "./application-menu.js";
 import { createMagnificAssetsProtocolHandler } from "./assets/magnific-assets-api.js";
 import {
+  AGENTS_CHANGED_CHANNEL,
   APP_MENU_STATE_CHANNEL,
   DESKTOP_UPDATE_GET_STATUS_CHANNEL,
   DESKTOP_UPDATE_RESTART_CHANNEL,
@@ -39,7 +41,11 @@ import { registerLocalFontHandlers } from "./local-fonts.js";
 import { createMainWindowController } from "./main-window-controller.js";
 import { registerAgentExportHandler } from "./mcp/agent-export-files.js";
 import { createAgentToolBridge } from "./mcp/agent-tool-bridge.js";
-import { DEFAULT_MCP_PORT, startMcpServer } from "./mcp/mcp-server.js";
+import {
+  DEFAULT_MCP_PORT,
+  mcpServerUrl,
+  startMcpServer,
+} from "./mcp/mcp-server.js";
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
 import { isDev } from "./utils/is-dev.js";
 
@@ -123,14 +129,22 @@ const launch = async () => {
   await syncApplicationMenu();
 
   registerAgentExportHandler();
-  startMcpServer({
+  const mcpPort = Number(process.env.PUNCHPRESS_MCP_PORT) || DEFAULT_MCP_PORT;
+  const mcpServer = startMcpServer({
     bridge: createAgentToolBridge(() =>
       mainWindowController.isRendererReady()
         ? (mainWindowController.getMainWindow()?.webContents ?? null)
         : null
     ),
-    port: Number(process.env.PUNCHPRESS_MCP_PORT) || DEFAULT_MCP_PORT,
+    onClientsChange: () => {
+      mainWindowController.sendToRenderer(AGENTS_CHANGED_CHANNEL);
+    },
+    port: mcpPort,
     version: app.getVersion(),
+  });
+  registerAgentSetupHandlers({
+    getUrl: () => mcpServerUrl(mcpPort),
+    listClients: mcpServer.listClients,
   });
 
   ipcMain.on(

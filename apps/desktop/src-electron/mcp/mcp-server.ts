@@ -11,6 +11,9 @@ import type { AgentToolBridge } from "./agent-tool-bridge.js";
 export const DEFAULT_MCP_PORT = 29_981;
 const MCP_PATH = "/mcp";
 
+export const mcpServerUrl = (port: number) =>
+  `http://127.0.0.1:${port}${MCP_PATH}`;
+
 interface ServerConfig {
   instructions: string;
   tools: { name: string; description: string; inputSchema: { type: "object" } }[];
@@ -27,10 +30,12 @@ interface Session {
 // one MCP session per connected agent.
 export const startMcpServer = ({
   bridge,
+  onClientsChange,
   port,
   version,
 }: {
   bridge: AgentToolBridge;
+  onClientsChange?: () => void;
   port: number;
   version: string;
 }) => {
@@ -47,6 +52,7 @@ export const startMcpServer = ({
 
     server.oninitialized = () => {
       agent.name = server.getClientVersion()?.name ?? "agent";
+      onClientsChange?.();
     };
     server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: config.tools }));
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -86,6 +92,7 @@ export const startMcpServer = ({
     }
 
     sessions.delete(sessionId);
+    onClientsChange?.();
     bridge.request({ agent: session.agent, kind: "session-closed" }).catch(() => undefined);
   };
 
@@ -153,8 +160,12 @@ export const startMcpServer = ({
   });
 
   httpServer.listen(port, "127.0.0.1", () => {
-    console.log(`[mcp] Punch Press MCP server on http://127.0.0.1:${port}${MCP_PATH}`);
+    console.log(`[mcp] Punch Press MCP server on ${mcpServerUrl(port)}`);
   });
 
-  return httpServer;
+  // clientInfo names of sessions that finished the initialize handshake.
+  const listClients = () =>
+    [...sessions.values()].flatMap(({ server }) => server.getClientVersion()?.name ?? []);
+
+  return { httpServer, listClients };
 };

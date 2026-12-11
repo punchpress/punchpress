@@ -6,6 +6,20 @@ import type {
 import { APP_MENU_STATE_CHANNEL } from "./desktop-channels.js";
 
 contextBridge.exposeInMainWorld("electron", {
+  agents: {
+    add: (agentId: string) => ipcRenderer.invoke("agents:add", agentId),
+    getStatus: () => ipcRenderer.invoke("agents:get-status"),
+    onChange: (callback: () => void) => {
+      const listener = () => callback();
+
+      ipcRenderer.on("agents:changed", listener);
+
+      return () => {
+        ipcRenderer.removeListener("agents:changed", listener);
+      };
+    },
+    remove: (agentId: string) => ipcRenderer.invoke("agents:remove", agentId),
+  },
   agentTools: {
     onRequest: (callback) => {
       const listener = (_event, requestId, request) =>

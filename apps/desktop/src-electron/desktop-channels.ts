@@ -12,3 +12,7 @@ export const DESKTOP_UPDATE_GET_STATUS_CHANNEL = "updater:get-status";
 export const DESKTOP_UPDATE_RESTART_CHANNEL = "updater:restart-and-install";
 export const AGENT_TOOL_CALL_CHANNEL = "agent:tool-call";
 export const AGENT_TOOL_RESULT_CHANNEL = "agent:tool-result";
+export const AGENTS_GET_STATUS_CHANNEL = "agents:get-status";
+export const AGENTS_ADD_CHANNEL = "agents:add";
+export const AGENTS_REMOVE_CHANNEL = "agents:remove";
+export const AGENTS_CHANGED_CHANNEL = "agents:changed";
