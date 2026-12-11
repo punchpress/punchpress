@@ -12,6 +12,8 @@ import { createUploads } from "./uploads";
 //   POST|GET|DELETE /mcp?room=<id>   MCP (Streamable HTTP) for agents
 const { values } = parseArgs({
   options: {
+    // Extra browser origins allowed to open room sockets (repeatable).
+    "allow-origin": { default: [], multiple: true, type: "string" },
     data: { default: ".sync-data", type: "string" },
     host: { default: "127.0.0.1", type: "string" },
     port: { default: "5858", type: "string" },
@@ -25,6 +27,14 @@ const CORS = {
   "access-control-allow-methods": "GET, PUT, OPTIONS",
   "access-control-allow-origin": "*",
 };
+
+// Any page can open a WebSocket here, so browsers must come from a local
+// dev origin or one passed with `--allow-origin`. Non-browser clients send
+// no Origin.
+const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const allowedOrigins = new Set(values["allow-origin"]);
+const isAllowedOrigin = (origin: string | null) =>
+  origin === null || LOCAL_ORIGIN.test(origin) || allowedOrigins.has(origin);
 
 interface SocketData {
   roomId: string;
@@ -50,6 +60,10 @@ const server = Bun.serve<SocketData>({
 
       if (!(SAFE_ID.test(id) && SAFE_ID.test(sessionId))) {
         return new Response("Invalid room or session id", { status: 400 });
+      }
+
+      if (!isAllowedOrigin(request.headers.get("origin"))) {
+        return new Response("Origin not allowed", { status: 403 });
       }
 
       return server.upgrade(request, { data: { roomId: id, sessionId } })

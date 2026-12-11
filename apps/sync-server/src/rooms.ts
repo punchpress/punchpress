@@ -49,7 +49,7 @@ export const createRooms = (dataDir: string): Rooms => {
       schema: punchSchema,
       validateChanges: validateNodeTree,
     });
-    persist = createPersister(() => writeAtomically(file, JSON.stringify(room.getCurrentSnapshot())));
+    persist = createPersister(room, (snapshot) => writeAtomically(file, JSON.stringify(snapshot)));
     rooms.set(roomId, { persist, room });
     return room;
   };
@@ -73,9 +73,19 @@ export const createRooms = (dataDir: string): Rooms => {
 
 // Per-record validators run in the room already; this adds the cross-record
 // tree invariants a push can break: every changed node's parent chain
-// reaches the root without a cycle. (`findRecordIssues` needs the whole
-// store; the room hands validation a lookup over the staged changes.)
-const validateNodeTree: ValidateChanges<PunchRecord> = (get, changedIds) => {
+// reaches the root without a cycle, and no deleted node leaves a child
+// behind (a peer may have added one the deleting push never saw).
+const validateNodeTree: ValidateChanges<PunchRecord> = (get, changedIds, values) => {
+  const deletedIds = new Set(changedIds.filter((id) => !get(id)));
+
+  if (deletedIds.size > 0) {
+    for (const record of values()) {
+      if (record.typeName === "node" && deletedIds.has(record.parentId)) {
+        throw new Error(`${record.id}: parent ${record.parentId} was deleted`);
+      }
+    }
+  }
+
   for (const id of changedIds) {
     let record = get(id);
 
@@ -117,23 +127,33 @@ interface Persister {
   flush(): void;
 }
 
-const createPersister = (write: () => void): Persister => {
+// Writes on a timer after changes, and on `flush` whenever the room moved
+// past the last write: the room reports changes a microtask late, so a
+// flush right after a push would otherwise find nothing scheduled.
+const createPersister = (
+  room: SocketRoom<PunchRecord>,
+  write: (snapshot: RoomSnapshot) => void
+): Persister => {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const flush = () => {
+  let writtenClock = room.getCurrentDocumentClock();
+  const writeNow = () => {
     if (timer) {
       clearTimeout(timer);
       timer = null;
-      write();
+    }
+
+    const clock = room.getCurrentDocumentClock();
+
+    if (clock !== writtenClock) {
+      write(room.getCurrentSnapshot());
+      writtenClock = clock;
     }
   };
 
   return {
-    flush,
+    flush: writeNow,
     schedule: () => {
-      timer ??= setTimeout(() => {
-        timer = null;
-        write();
-      }, PERSIST_INTERVAL_MS);
+      timer ??= setTimeout(writeNow, PERSIST_INTERVAL_MS);
     },
   };
 };

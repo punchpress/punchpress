@@ -4,6 +4,9 @@ import type { PunchAssetStore } from "@punchpress/engine";
 import { SAFE_ID, writeAtomically } from "./rooms";
 
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+// Raster image types only: anything a browser would render as a document
+// (HTML, SVG) served from this origin could run script.
+const IMAGE_TYPES = new Set(["image/gif", "image/jpeg", "image/png", "image/webp"]);
 
 // tldraw `simple-server-example/assets.ts`: bytes on disk by id, content
 // type beside them. Ids are single path segments, so no traversal.
@@ -32,6 +35,22 @@ export const createUploads = (dataDir: string) => {
       }
 
       if (request.method === "PUT") {
+        const length = Number(request.headers.get("content-length"));
+
+        if (!(length > 0)) {
+          return new Response("Content-Length required", { status: 411 });
+        }
+
+        if (length > MAX_UPLOAD_BYTES) {
+          return new Response("Upload too large", { status: 413 });
+        }
+
+        const type = request.headers.get("content-type") ?? "";
+
+        if (!IMAGE_TYPES.has(type)) {
+          return new Response("Unsupported upload type", { status: 415 });
+        }
+
         const blob = await request.blob();
 
         if (blob.size > MAX_UPLOAD_BYTES) {
@@ -42,7 +61,7 @@ export const createUploads = (dataDir: string) => {
           return new Response("Upload exists", { status: 409 });
         }
 
-        await save(id, new Blob([blob], { type: request.headers.get("content-type") ?? "" }));
+        await save(id, new Blob([blob], { type }));
         return Response.json({ ok: true });
       }
 
@@ -51,10 +70,13 @@ export const createUploads = (dataDir: string) => {
           return new Response("Not found", { status: 404 });
         }
 
+        const type = readFileSync(join(dir, `${id}.type`), "utf8");
+
         return new Response(Bun.file(join(dir, id)), {
           headers: {
             "cache-control": "public, max-age=31536000, immutable",
-            "content-type": readFileSync(join(dir, `${id}.type`), "utf8"),
+            "content-type": IMAGE_TYPES.has(type) ? type : "application/octet-stream",
+            "x-content-type-options": "nosniff",
           },
         });
       }

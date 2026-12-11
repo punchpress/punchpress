@@ -5,6 +5,7 @@ import {
   findRecordIssues,
   type PunchRecord,
 } from "@punchpress/punch-schema";
+import { areRecordsEqual } from "@punchpress/store";
 import { walkPresence } from "../presence/agent-presence";
 import type { AgentContext } from "../agent-context";
 import { loadImage } from "./load-image";
@@ -102,14 +103,15 @@ export const applyAgentEdit = async (
 
   const created = diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id);
 
-  // A room peer resolves once the room answered the push; a rejected push
-  // rolled back, so its nodes are gone.
+  // A room peer resolves once the room answered the push; a discarded push
+  // rolled back to `before`: created records gone, deleted ones back,
+  // updated ones equal to what they were.
   try {
     await session.settle?.();
   } catch (error) {
     return { error: `The room did not confirm the edit: ${messageOf(error)}`, ok: false, opIndex: -1 };
   }
-  if (created.some((nodeId) => !editor.getNode(nodeId))) {
+  if (wasRolledBack(editor, before, diff)) {
     return { error: "The room rejected the edit; read_document again.", ok: false, opIndex: -1 };
   }
 
@@ -122,6 +124,19 @@ export const applyAgentEdit = async (
     updated: diff.puts.filter((r) => r.typeName === "node" && before[r.id]).map((r) => r.id),
   };
 };
+
+const wasRolledBack = (
+  editor: Editor,
+  before: Readonly<Record<string, PunchRecord>>,
+  diff: { puts: PunchRecord[]; removed: string[] }
+) =>
+  diff.removed.some((id) => editor.store.has(id)) ||
+  diff.puts.some((record) => {
+    const previous = before[record.id];
+    const current = editor.store.get(record.id);
+    if (!previous) return !current;
+    return !areRecordsEqual(record, previous) && areRecordsEqual(current, previous);
+  });
 
 // Gestures (drag, scrub, stroke) and a text edit on a node the batch touches
 // would fold the agent's write into, or overwrite it with, the person's.

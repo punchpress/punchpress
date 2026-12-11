@@ -23,11 +23,12 @@ afterEach(() => {
   }
 });
 
-const createRoom = () => {
+const createRoom = (validateChanges?: () => void) => {
   const seed = new Editor();
   const room = new SocketRoom<PunchRecord>({
     initialSnapshot: seed.store.getStoreSnapshot("document"),
     schema: seed.store.schema,
+    validateChanges,
   });
   cleanups.push(() => room.close());
   return room;
@@ -206,5 +207,51 @@ describe("room agent peer", () => {
     peer.close();
     await waitFor(() => !agentOf(ada.editor));
     expect(ada.editor.getCollaborators()).toEqual([]);
+  });
+
+  test("an edit the room discards reports an error even with nothing created", async () => {
+    let refuse = false;
+    const room = createRoom(() => {
+      if (refuse) {
+        throw new Error("room refuses");
+      }
+    });
+    const peer = createRoomAgentPeer({ agent: claude, room });
+    cleanups.push(() => peer.close());
+    await peer.ready;
+    const host: AgentHost = {
+      exportFrame: () => Promise.reject(new Error("no renderer")),
+      getSession: () => peer.session,
+      renderFrame: () => Promise.reject(new Error("no renderer")),
+    };
+    const edit = (ops: unknown[]) =>
+      handleToolCall(host, claude, { args: { ops }, name: "edit" });
+
+    const created = await edit([
+      {
+        node: {
+          height: 10,
+          id: "dot",
+          shape: "ellipse",
+          type: "shape",
+          width: 10,
+          x: 0,
+          y: 0,
+        },
+        op: "create",
+      },
+    ]);
+    expect(created.isError).toBeUndefined();
+
+    refuse = true;
+    const warn = console.warn;
+    console.warn = () => undefined;
+    const moved = await edit([{ id: "dot", op: "update", x: 50 }]);
+    const deleted = await edit([{ ids: ["dot"], op: "delete" }]);
+    console.warn = warn;
+
+    expect(moved.isError).toBe(true);
+    expect(deleted.isError).toBe(true);
+    expect(room.getRecord("dot")?.typeName).toBe("node");
   });
 });
