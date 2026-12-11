@@ -52,6 +52,7 @@ class FakeBrowserWindow {
   setWindowButtonVisibility = mock((_visible: boolean) => undefined);
   show = mock(() => undefined);
   webContents = {
+    on: mock((_event: string, _handler: (...args: unknown[]) => void) => undefined),
     send: mock((_channel: string, _payload?: unknown) => undefined),
     setWindowOpenHandler: mock(
       (_handler: (details: { url: string }) => { action: string }) => undefined
@@ -174,6 +175,7 @@ mock.module("electron", () => ({
   app: {
     getAppPath: getAppPathMock,
     getPath: getPathMock,
+    getVersion: () => "0.0.0-test",
     isReady: () => appReady,
     on: (event: string, handler: (...args: unknown[]) => void) => {
       appHandlers.set(event, handler);
