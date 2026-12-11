@@ -64,9 +64,11 @@ export interface RoomSnapshot {
 
 // Cross-record invariants (parent exists, no cycles). Throwing discards the
 // whole push; the client rebases back to the room's state.
+// `get` and `values` see the room as it would be after the changes.
 export type ValidateChanges<R extends UnknownRecord> = (
   get: (id: string) => R | undefined,
-  changedIds: string[]
+  changedIds: string[],
+  values: () => Iterable<R>
 ) => void;
 
 export const DATA_MESSAGE_DEBOUNCE_INTERVAL = 1000 / 60;
@@ -505,7 +507,8 @@ export class SyncRoom<R extends UnknownRecord> {
     try {
       this.validateChanges(
         (id) => (next.has(id) ? (next.get(id) ?? undefined) : txn.get(id)),
-        [...next.keys()]
+        [...next.keys()],
+        () => stagedValues(txn.values(), next)
       );
       return staged;
     } catch (error) {
@@ -909,3 +912,20 @@ const truncateCloseReason = (reason: string) => {
 
   return out + suffix(totalBytes - outBytes);
 };
+
+export function* stagedValues<R extends UnknownRecord>(
+  current: Iterable<R>,
+  next: ReadonlyMap<string, R | null>
+) {
+  for (const record of current) {
+    if (!next.has(record.id)) {
+      yield record;
+    }
+  }
+
+  for (const record of next.values()) {
+    if (record) {
+      yield record;
+    }
+  }
+}

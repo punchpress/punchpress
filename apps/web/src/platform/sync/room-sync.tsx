@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { useEditor } from "@/editor-react/use-editor";
 import { useSync } from "@/editor-react/use-sync";
+import { useWorkspace } from "@/workspace/use-workspace";
 import { getRoomSocketUrl, type RoomLink, TAB_ID } from "./room-link";
 
 // Connects the room tab's editor to its room. Blocks editing until the room
 // hydrated the document, and for good when the room refused this client.
+// Binds the room tab's editor, not the active one: other tabs are local files.
 export const RoomSync = ({ link }: { link: RoomLink }) => {
-  const editor = useEditor();
+  const editor = useWorkspace().roomEditor;
   const sync = useSync({
     editor,
     sessionId: TAB_ID,

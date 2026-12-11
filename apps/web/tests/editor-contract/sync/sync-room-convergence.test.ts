@@ -156,6 +156,22 @@ describe("sync room convergence", () => {
     expect(roomNode(room, nodeB)?.width).toBe(333);
   });
 
+  test("a server-side write the room's validation rejects writes nothing", async () => {
+    const room = createRoom();
+    const a = connectEditor(room, "a");
+    await waitFor(() => a.client.isConnectedToRoom);
+    const nodeA = addShape(a.editor, 400);
+    a.editor.updateNode(nodeA, { width: 333 });
+    await a.client.flush();
+
+    await expect(
+      room.updateStore((store) => {
+        store.put({ ...store.get(nodeA), width: MAX_WIDTH + 1 } as any);
+      })
+    ).rejects.toThrow("width over the room limit");
+    expect(roomNode(room, nodeA)?.width).toBe(333);
+  });
+
   test("a client whose schema is ahead of the room is rejected", async () => {
     const room = createRoom();
     const futureSchema = createPunchSchema({

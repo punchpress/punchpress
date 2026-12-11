@@ -12,6 +12,7 @@ import {
   type RoomSnapshot,
   type RoomSocket,
   SyncRoom,
+  stagedValues,
   type ValidateChanges,
 } from "./sync-room";
 import {
@@ -228,7 +229,8 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
     });
   }
 
-  // Server-side writes, validated like client pushes and broadcast to every
+  // Server-side writes, validated like client pushes (a failed
+  // `validateChanges` throws and writes nothing) and broadcast to every
   // session.
   async updateStore(
     updater: (store: RoomStoreMethods<R>) => void | Promise<void>
@@ -248,12 +250,23 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
       context.close();
     }
 
+    const { deletes, puts } = context.updates;
     this.storage.transaction((txn) => {
-      for (const [id, record] of Object.entries(context.updates.puts)) {
+      const next = new Map<string, R | null>([
+        ...Object.entries(puts),
+        ...[...deletes].map((id) => [id, null] as [string, null]),
+      ]);
+      this.opts.validateChanges?.(
+        (id) => (next.has(id) ? (next.get(id) ?? undefined) : txn.get(id)),
+        [...next.keys()],
+        () => stagedValues(txn.values(), next)
+      );
+
+      for (const [id, record] of Object.entries(puts)) {
         txn.set(id, record);
       }
 
-      for (const id of context.updates.deletes) {
+      for (const id of deletes) {
         txn.delete(id);
       }
     });

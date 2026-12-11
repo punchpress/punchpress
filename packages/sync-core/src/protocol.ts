@@ -17,7 +17,6 @@ export type ServerSentEvent<R extends UnknownRecord> =
     }
   | { type: "pong" }
   | { data: ServerSentDataEvent<R>[]; type: "data" }
-  | { data: unknown; type: "custom" }
   | ServerSentDataEvent<R>;
 
 export type ServerSentDataEvent<R extends UnknownRecord> =

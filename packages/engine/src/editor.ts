@@ -2902,7 +2902,15 @@ export class Editor {
   // snapshots, direct record writes) reach the `nodes` projection here.
   syncNodesFromStore({ force = false } = {}) {
     const nodes = this.projection.project(this.store.getRecords(), { force });
+    const wasEditing = this.editingNodeId;
     this.getState().receiveNodes(nodes);
+
+    // The edited text went away (a peer deleted it); its edit step ends
+    // with it, or every later change folds into it and sync holds forever.
+    if (wasEditing && !this.editingNodeId && this.editingHistoryMark) {
+      this.commitHistoryStep(this.editingHistoryMark);
+      this.editingHistoryMark = null;
+    }
   }
 
   writeNodes(nodes: any[]) {

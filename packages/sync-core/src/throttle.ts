@@ -16,15 +16,6 @@ export class FpsScheduler {
     this.targetTimePerFrame = getTargetTimePerFrame(targetFps);
   }
 
-  updateTargetFps(targetFps: number) {
-    const next = getTargetTimePerFrame(targetFps);
-
-    if (next !== this.targetTimePerFrame) {
-      this.targetTimePerFrame = next;
-      this.lastFlushTime = Number.NEGATIVE_INFINITY;
-    }
-  }
-
   fpsThrottle(fn: () => void): Throttled {
     const throttled = () => {
       if (!this.queue.includes(fn)) {

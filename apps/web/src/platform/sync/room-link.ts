@@ -8,6 +8,7 @@ export interface RoomLink {
 }
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const SERVER_SCHEME = /^(http|ws)s?:\/\//;
 const WS_SCHEME = /^ws/;
 const HTTP_SCHEME = /^http/;
 const TRAILING_SLASHES = /\/+$/;
@@ -23,13 +24,15 @@ export const readRoomLink = (search: string): RoomLink | null => {
   const roomId = params.get("room");
   const sync = params.get("sync");
 
-  if (!(roomId && sync && SAFE_ID.test(roomId))) {
+  const serverUrl = sync ? parseServerUrl(sync) : null;
+
+  if (!(roomId && serverUrl && SAFE_ID.test(roomId))) {
     return null;
   }
 
   return {
     roomId,
-    serverUrl: sync.replace(WS_SCHEME, "http").replace(TRAILING_SLASHES, ""),
+    serverUrl,
     user: {
       color: getCollaboratorColor(TAB_ID),
       id: TAB_ID,
@@ -38,8 +41,18 @@ export const readRoomLink = (search: string): RoomLink | null => {
   };
 };
 
-export const roomLink =
-  typeof window === "undefined" ? null : readRoomLink(window.location.search);
-
 export const getRoomSocketUrl = (link: RoomLink) =>
   `${link.serverUrl.replace(HTTP_SCHEME, "ws")}/connect/${link.roomId}`;
+
+// http(s) or ws(s) origins only; anything else opens the standalone app.
+const parseServerUrl = (sync: string) => {
+  if (!(SERVER_SCHEME.test(sync) && URL.canParse(sync))) {
+    return null;
+  }
+
+  return sync.replace(WS_SCHEME, "http").replace(TRAILING_SLASHES, "");
+};
+
+// Last: it runs at module load and needs the helpers above.
+export const roomLink =
+  typeof window === "undefined" ? null : readRoomLink(window.location.search);

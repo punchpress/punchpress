@@ -5,6 +5,7 @@ import {
   type PunchRecord,
   type PunchStore,
 } from "@punchpress/punch-schema";
+import type { RecordsDiff } from "@punchpress/store";
 import type { HistoryEffect } from "../history/history-manager";
 import type { AssetManager } from "../managers/asset-manager";
 import {
@@ -13,6 +14,7 @@ import {
 } from "../raster/snapshot-raster-node";
 
 const DEFAULT_IDLE_MS = 1500;
+const MAX_RETRY_MS = 30_000;
 
 type ImageNodeRecord = Extract<NodeRecord, { type: "image" }>;
 
@@ -40,6 +42,8 @@ export class RasterCheckpoints {
   private readonly changed = new Map<string, number>();
   private readonly editor: CheckpointEditor;
   private enabled = false;
+  // Consecutive passes with a failed upload; each doubles the next delay.
+  private failures = 0;
   private idleMs = DEFAULT_IDLE_MS;
   private inFlight: Promise<void> | null = null;
   private nextRevision = 0;
@@ -50,7 +54,7 @@ export class RasterCheckpoints {
   constructor(editor: CheckpointEditor) {
     this.editor = editor;
     this.unlisten = editor.store.listen(
-      ({ changes }) => this.redrawRemoteRasters(changes.updated),
+      ({ changes }) => this.redrawRemoteRasters(changes),
       { scope: "document", source: "remote" }
     );
   }
@@ -109,10 +113,13 @@ export class RasterCheckpoints {
     }
 
     this.clearTimer();
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.publish();
-    }, this.idleMs);
+    this.timer = setTimeout(
+      () => {
+        this.timer = null;
+        this.publish();
+      },
+      Math.min(this.idleMs * 2 ** this.failures, MAX_RETRY_MS)
+    );
   }
 
   private clearTimer() {
@@ -140,13 +147,18 @@ export class RasterCheckpoints {
   }
 
   private async publishChanged() {
+    let failed = false;
+
     for (const [nodeId, revision] of [...this.changed]) {
       try {
         await this.publishNode(nodeId, revision);
       } catch (error) {
+        failed = true;
         console.error(`Failed to checkpoint raster ${nodeId}`, error);
       }
     }
+
+    this.failures = failed ? this.failures + 1 : 0;
   }
 
   private async publishNode(nodeId: string, revision: number) {
@@ -161,7 +173,8 @@ export class RasterCheckpoints {
       return;
     }
 
-    if (this.changed.get(nodeId) !== revision) {
+    // Disabled (left the room) or disposed while encoding.
+    if (!this.enabled || this.changed.get(nodeId) !== revision) {
       return;
     }
 
@@ -171,6 +184,7 @@ export class RasterCheckpoints {
     const record = this.editor.store.get(nodeId) as ImageNodeRecord | undefined;
 
     if (
+      !this.enabled ||
       this.changed.get(nodeId) !== revision ||
       this.isEditingRaster() ||
       record?.type !== "image"
@@ -220,17 +234,27 @@ export class RasterCheckpoints {
 
   // A peer's checkpoint (or crop) points a node at new pixels: drop the
   // resident surface so it decodes them, unless this editor holds pixels
-  // the room has not seen yet. Those win at its own next checkpoint.
-  private redrawRemoteRasters(
-    updated: Record<string, [PunchRecord, PunchRecord]>
-  ) {
+  // the room has not seen yet. Those win at its own next checkpoint. A
+  // removed node's surface goes too, so a peer re-adding the node (undo of
+  // a delete) decodes the pixels it points at.
+  private redrawRemoteRasters(changes: RecordsDiff<PunchRecord>) {
     const surface = this.editor.rasterSurface;
 
     if (!surface?.releaseSurface) {
       return;
     }
 
-    for (const nodeId of getRepointedRasterIds(this.editor.store, updated)) {
+    for (const record of Object.values(changes.removed)) {
+      if (record.typeName === "node" && record.type === "image") {
+        this.changed.delete(record.id);
+        surface.releaseSurface(record.id);
+      }
+    }
+
+    for (const nodeId of getRepointedRasterIds(
+      this.editor.store,
+      changes.updated
+    )) {
       const record = this.editor.store.get(nodeId) as ImageNodeRecord;
 
       if (

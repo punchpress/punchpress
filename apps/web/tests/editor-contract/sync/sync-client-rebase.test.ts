@@ -1,0 +1,183 @@
+import { afterEach, expect, test } from "bun:test";
+import { Editor } from "@punchpress/engine";
+import {
+  type ClientSentEvent,
+  type PersistentClientSocket,
+  RecordOpType,
+  type ServerSentEvent,
+  type SocketStatusListener,
+  SYNC_PROTOCOL_VERSION,
+  SyncClient,
+  ValueOpType,
+} from "@punchpress/sync-core";
+
+const cleanups: (() => void)[] = [];
+
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) {
+    cleanup();
+  }
+});
+
+// A socket the test answers by hand, so a rebase can be fed exactly.
+const createScriptedSocket = () => {
+  const sent: ClientSentEvent<any>[] = [];
+  const messageListeners = new Set<(msg: ServerSentEvent<any>) => void>();
+  const statusListeners = new Set<SocketStatusListener>();
+  let status: "online" | "offline" = "online";
+  const setStatus = (next: "online" | "offline") => {
+    status = next;
+    for (const cb of [...statusListeners]) {
+      cb({ status: next });
+    }
+  };
+  const socket: PersistentClientSocket<
+    ClientSentEvent<any>,
+    ServerSentEvent<any>
+  > = {
+    close: () => undefined,
+    get connectionStatus() {
+      return status;
+    },
+    onReceiveMessage: (cb) => {
+      messageListeners.add(cb);
+      return () => messageListeners.delete(cb);
+    },
+    onStatusChange: (cb) => {
+      statusListeners.add(cb);
+      return () => statusListeners.delete(cb);
+    },
+    restart: () => {
+      setStatus("offline");
+      setStatus("online");
+    },
+    sendMessage: (msg) => {
+      sent.push(msg);
+    },
+  };
+  const receive = (msg: ServerSentEvent<any>) => {
+    for (const cb of messageListeners) {
+      cb(msg);
+    }
+  };
+  const connects = () =>
+    sent.filter((msg) => msg.type === "connect") as Extract<
+      ClientSentEvent<any>,
+      { type: "connect" }
+    >[];
+
+  return { connects, receive, socket };
+};
+
+test("a rebase whose own changes no longer apply rolls back and rehydrates from scratch", async () => {
+  const editor = new Editor();
+  const { connects, receive, socket } = createScriptedSocket();
+  const client = new SyncClient({
+    fps: 1000,
+    onLoad: () => undefined,
+    onSyncError: () => undefined,
+    socket,
+    store: editor.store,
+  });
+  cleanups.push(() => client.close());
+
+  receive({
+    connectRequestId: client.latestConnectRequestId as string,
+    diff: {},
+    hydrationType: "wipe_presence",
+    protocolVersion: SYNC_PROTOCOL_VERSION,
+    schema: editor.store.schema.serialize(),
+    serverClock: 0,
+    type: "connect",
+  });
+
+  editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
+  const localId = editor.selectedNodeId as string;
+  const remoteRecord = { ...editor.store.get(localId), id: "remote-shape" };
+  client.flush().catch(() => undefined);
+
+  let refuseLocal = false;
+  editor.store.sideEffects.registerBeforeCreateHandler("node", (record) => {
+    if (refuseLocal && record.id === localId) {
+      throw new Error("own change no longer applies");
+    }
+    return record;
+  });
+  refuseLocal = true;
+
+  const errors = console.error;
+  console.error = () => undefined;
+  receive({
+    diff: { "remote-shape": [RecordOpType.Put, remoteRecord] } as any,
+    serverClock: 1,
+    type: "patch",
+  });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  console.error = errors;
+
+  expect(editor.store.get("remote-shape" as any)).toBe(undefined);
+  expect(connects().at(-1)?.lastServerClock).toBe(-1);
+});
+
+test("presence buffered during a gesture applies every op in order", async () => {
+  const editor = new Editor();
+  const { receive, socket } = createScriptedSocket();
+  let busy = false;
+  const client = new SyncClient({
+    fps: 1000,
+    isBusy: () => busy,
+    onLoad: () => undefined,
+    onSyncError: () => undefined,
+    socket,
+    store: editor.store,
+  });
+  cleanups.push(() => client.close());
+
+  receive({
+    connectRequestId: client.latestConnectRequestId as string,
+    diff: {},
+    hydrationType: "wipe_presence",
+    protocolVersion: SYNC_PROTOCOL_VERSION,
+    schema: editor.store.schema.serialize(),
+    serverClock: 0,
+    type: "connect",
+  });
+  busy = true;
+
+  const id = "instance-presence:peer";
+  receive({
+    diff: {
+      [id]: [
+        RecordOpType.Put,
+        {
+          color: "#ff0000",
+          cursor: null,
+          id,
+          kind: "person",
+          lastActivityTimestamp: null,
+          meta: {},
+          selectedNodeIds: [],
+          typeName: "instance-presence",
+          userId: "peer",
+          userName: "Peer",
+          workingNodeIds: [],
+        },
+      ],
+    } as any,
+    serverClock: 1,
+    type: "patch",
+  });
+  receive({
+    diff: {
+      [id]: [RecordOpType.Patch, { cursor: [ValueOpType.Put, { x: 4, y: 5 }] }],
+    } as any,
+    serverClock: 2,
+    type: "patch",
+  });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(editor.store.get(id as any)).toMatchObject({
+    cursor: { x: 4, y: 5 },
+    userName: "Peer",
+  });
+});

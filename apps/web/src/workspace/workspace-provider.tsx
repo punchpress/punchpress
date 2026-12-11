@@ -383,6 +383,8 @@ export const WorkspaceProvider = ({ children }) => {
       focusTab,
       openDocumentTab,
       openImageTab,
+      // The room tab's editor, whichever tab is active (room mode only).
+      roomEditor: roomLink ? scratchpadEditor : null,
       tabs: tabSummaries,
       updateActiveFileIdentity,
       updateTabFileIdentity,
@@ -396,6 +398,7 @@ export const WorkspaceProvider = ({ children }) => {
       focusTab,
       openDocumentTab,
       openImageTab,
+      scratchpadEditor,
       tabSummaries,
       updateActiveFileIdentity,
       updateTabFileIdentity,

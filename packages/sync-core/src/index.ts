@@ -40,7 +40,6 @@ export type {
   Observable,
   PersistentClientSocket,
   PersistentClientSocketStatus,
-  PresenceMode,
   SocketStatusChangeEvent,
   SocketStatusListener,
   SyncClientConfig,

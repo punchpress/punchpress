@@ -75,9 +75,7 @@ export interface PersistentClientSocket<
   sendMessage(msg: ClientSentMessage): void;
 }
 
-export type PresenceMode = "solo" | "full";
-
-// Punch Press has no signals: presence and mode are a getter plus a change
+// Punch Press has no signals: presence is a getter plus a change
 // subscription.
 export interface Observable<T> {
   get(): T;
@@ -85,8 +83,8 @@ export interface Observable<T> {
 }
 
 export interface SyncClientConfig<R extends UnknownRecord> {
-  // Fixed send rate; omitted means 30 fps, 1 fps in solo mode. In-memory
-  // peers pass a high rate to send right away.
+  // Fixed send rate; omitted means 30 fps. In-memory peers pass a high rate
+  // to send right away.
   fps?: number;
   // While true, buffered document patches wait (presence still applies): an
   // open gesture would otherwise write stale nodes back over a peer's edit.
@@ -95,13 +93,11 @@ export interface SyncClientConfig<R extends UnknownRecord> {
   onLoad: (client: SyncClient<R>) => void;
   onSyncError: (reason: string) => void;
   presence?: Observable<R | null>;
-  presenceMode?: Observable<PresenceMode>;
   socket: PersistentClientSocket<ClientSentEvent<R>, ServerSentEvent<R>>;
   store: Store<R>;
 }
 
-const SOLO_MODE_FPS = 1;
-const COLLABORATIVE_MODE_FPS = 30;
+const DEFAULT_FPS = 30;
 const PING_INTERVAL = 5000;
 const MAX_TIME_TO_WAIT_FOR_SERVER_INTERACTION = PING_INTERVAL * 2;
 const PONG_TIMEOUT = PING_INTERVAL * 2;
@@ -155,7 +151,7 @@ export class SyncClient<R extends UnknownRecord> {
       Object.values(this.store.schema.types).find(
         (type) => type.scope === "presence"
       )?.typeName ?? null;
-    this.fpsScheduler = new FpsScheduler(this.getSyncFps());
+    this.fpsScheduler = new FpsScheduler(config.fps ?? DEFAULT_FPS);
     this.sendUnsentChanges = this.fpsScheduler.fpsThrottle(() =>
       this.sendUnsentChangesNow()
     );
@@ -202,18 +198,9 @@ export class SyncClient<R extends UnknownRecord> {
 
     if (config.presence) {
       const presence = config.presence;
-      const onPresence = () => {
-        this.fpsScheduler.updateTargetFps(this.getSyncFps());
-
-        if (config.presenceMode?.get() !== "solo") {
-          this.pushPresence(presence.get());
-        }
-      };
-      this.disposables.push(presence.subscribe(onPresence));
-
-      if (config.presenceMode) {
-        this.disposables.push(config.presenceMode.subscribe(onPresence));
-      }
+      this.disposables.push(
+        presence.subscribe(() => this.pushPresence(presence.get()))
+      );
     }
 
     if (this.socket.connectionStatus === "online") {
@@ -270,8 +257,9 @@ export class SyncClient<R extends UnknownRecord> {
   }
 
   private resetConnection(hard = false) {
+    // -1 predates every clock, so the room answers with `wipe_all`.
     if (hard) {
-      this.lastServerClock = 0;
+      this.lastServerClock = -1;
     }
 
     const presenceIds = Object.keys(this.store.serialize("presence"));
@@ -400,8 +388,7 @@ export class SyncClient<R extends UnknownRecord> {
         this.bufferDataEvents(event.data);
         break;
       default:
-        // `pong` only refreshes the interaction timestamp; tldraw's
-        // `custom` messages are dropped.
+        // `pong` only refreshes the interaction timestamp.
         break;
     }
   }
@@ -469,15 +456,6 @@ export class SyncClient<R extends UnknownRecord> {
     this.clientClock++;
     this.pendingPushRequests.push(pushRequest);
     this.unsentChanges = {};
-  }
-
-  private getSyncFps() {
-    return (
-      this.config.fps ??
-      (this.config.presenceMode?.get() === "solo"
-        ? SOLO_MODE_FPS
-        : COLLABORATIVE_MODE_FPS)
-    );
   }
 
   private applyNetworkDiff(
@@ -574,65 +552,74 @@ export class SyncClient<R extends UnknownRecord> {
         }
 
         // Own pending and unsent changes re-apply with the local (envelope)
-        // validation they were written under.
-        try {
-          this.speculativeChanges = this.store.extractingChanges(() => {
-            for (const request of this.pendingPushRequests) {
-              if (request.diff) {
-                this.applyNetworkDiff(request.diff, {
-                  runCallbacks: true,
-                  strict: false,
-                });
-              }
-            }
-
-            const unsent = this.unsentChanges.nextDiff
-              ? getNetworkDiff(this.unsentChanges.nextDiff)
-              : null;
-
-            if (unsent) {
-              this.applyNetworkDiff(unsent, {
+        // validation they were written under. A throw here rolls the whole
+        // merge back.
+        this.speculativeChanges = this.store.extractingChanges(() => {
+          for (const request of this.pendingPushRequests) {
+            if (request.diff) {
+              this.applyNetworkDiff(request.diff, {
                 runCallbacks: true,
                 strict: false,
               });
             }
-          });
-        } catch (error) {
-          console.error(error);
-          this.speculativeChanges = createEmptyRecordsDiff();
-          this.resetConnection();
-        }
+          }
+
+          const unsent = this.unsentChanges.nextDiff
+            ? getNetworkDiff(this.unsentChanges.nextDiff)
+            : null;
+
+          if (unsent) {
+            this.applyNetworkDiff(unsent, {
+              runCallbacks: true,
+              strict: false,
+            });
+          }
+        });
       });
       this.lastServerClock = diffs.at(-1)?.serverClock ?? this.lastServerClock;
       this.resolveFlushWaiters();
     } catch (error) {
+      // The store is back where it was before this rebase; local changes
+      // the room cannot take are dropped and the document rehydrates whole.
       console.error(error);
-      this.resetConnection();
+      this.speculativeChanges = createEmptyRecordsDiff();
+      this.resetConnection(true);
     }
   }
 
   // Presence ops apply while document patches wait, and leave the buffer:
-  // array Append ops are not idempotent.
+  // array Append ops are not idempotent. Each event's ops apply in order, so
+  // a Put followed by a Patch for one peer both land.
   private applyBufferedPresence() {
-    const presenceDiff: NetworkDiff<R> = {};
+    const presenceDiffs: NetworkDiff<R>[] = [];
+    const presenceIds = new Set<string>();
 
     for (const event of this.incomingDiffBuffer) {
       if (event.type !== "patch") {
         continue;
       }
 
+      const presenceDiff: NetworkDiff<R> = {};
+
       for (const [id, op] of Object.entries(event.diff)) {
-        if (this.isPresenceOp(id, op)) {
+        if (presenceIds.has(id) || this.isPresenceOp(id, op)) {
+          presenceIds.add(id);
           presenceDiff[id] = op;
           delete event.diff[id];
         }
       }
+
+      if (Object.keys(presenceDiff).length > 0) {
+        presenceDiffs.push(presenceDiff);
+      }
     }
 
-    if (Object.keys(presenceDiff).length > 0) {
-      this.store.mergeRemoteChanges(() =>
-        this.applyNetworkDiff(presenceDiff, { runCallbacks: true })
-      );
+    if (presenceDiffs.length > 0) {
+      this.store.mergeRemoteChanges(() => {
+        for (const presenceDiff of presenceDiffs) {
+          this.applyNetworkDiff(presenceDiff, { runCallbacks: true });
+        }
+      });
     }
   }
 

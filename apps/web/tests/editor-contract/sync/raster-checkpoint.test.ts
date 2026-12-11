@@ -291,6 +291,50 @@ describe("raster idle checkpoint", () => {
     expect(peerSurface.version(IMAGE_ID)).toBe(1);
   });
 
+  test("leaving the room mid-upload writes no checkpoint", async () => {
+    const { assets, initialAssetId, painter } = await setUpPainterAndPeer();
+    const releaseUpload = assets.hold();
+
+    await stroke(painter.editor);
+    await waitFor(() => assets.uploads.length === 1, "the upload");
+    painter.editor.setRasterCheckpoints(false);
+    releaseUpload();
+    await sleep(IDLE_MS * 3);
+
+    expect(assetIdOf(painter.editor)).toBe(initialAssetId);
+  });
+
+  test("failing uploads retry with a growing delay", async () => {
+    const { assets, painter } = await setUpPainterAndPeer();
+    const upload = assets.upload;
+    let attempts = 0;
+    assets.upload = () => {
+      attempts += 1;
+      return Promise.reject(new Error("offline"));
+    };
+    const error = console.error;
+    console.error = () => undefined;
+
+    await stroke(painter.editor);
+    // Delays 20, 40, 80, 160 ms: four attempts in ~300 ms, not fifteen.
+    await sleep(IDLE_MS * 15);
+    console.error = error;
+    assets.upload = upload;
+
+    expect(attempts).toBeGreaterThanOrEqual(2);
+    expect(attempts).toBeLessThanOrEqual(5);
+  });
+
+  test("a peer deleting the image releases its resident surface", async () => {
+    const { painter, peerSurface } = await setUpPainterAndPeer();
+
+    painter.editor.deleteNode(IMAGE_ID);
+    await waitFor(
+      () => peerSurface.released.includes(IMAGE_ID),
+      "the released surface"
+    );
+  });
+
   test("a standalone editor never uploads painted pixels", async () => {
     const assets = createAssetStore();
     const surface = createResidentSurface();
