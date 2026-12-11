@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.12.0 - 2026-12-11
+
+### Added
+
+- Open and save multi-frame designs as plain-folder workspaces (Open Folder... and Save as Folder...), storing one standalone `.svg` per Frame alongside shared assets and comments.
+- Automatically load project-local `.otf` and `.ttf` fonts from a `fonts/` directory next to an opened `.svg` file or workspace folder before falling back to system fonts.
+- Open multiple `.svg`, `.png`, or `.jpg` files at once onto a single canvas, arranged side by side as separate frames.
+- Open local files, workspace folders, or multiple paths directly via `punchpress://open?path=...` links.
+- Configure custom Export Targets in Settings › Export Targets to run local scripts or CLI tools on selected frames (as SVG, PNG, or both) directly from the Frame context menu or menu bar.
+
+### Changed
+
+- **Breaking:** Documents now save and open as standalone editable `.svg` files instead of `.punch` ZIP archives, and legacy `.punch` files are no longer supported. Saved `.svg` files render in any browser or viewer while keeping PunchPress layers, text, warps, effects, masks, and embedded images editable, and offer recovery if another tool strips PunchPress metadata.
+
 ## v0.11.2 - 2026-12-11
 
 ### Fixed
