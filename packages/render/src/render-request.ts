@@ -9,7 +9,7 @@ export type RenderTarget =
   | { region: ExportRegion };
 
 export interface RenderRequest {
-  // `.punch` package bytes, or a v1 / legacy JSON document.
+  // PunchPress editable `.svg` bytes/text, or a serialized snapshot document.
   document: Uint8Array | string;
   // PNG pixels-per-inch. Defaults to 72 × scale, as tldraw does.
   dpi?: number;

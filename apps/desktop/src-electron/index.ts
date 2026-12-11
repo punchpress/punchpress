@@ -65,7 +65,15 @@ let documentOpeningController: ReturnType<
 let appMenuState: DesktopAppMenuState | null = null;
 
 const sendDocumentCommand = (
-  command: "export" | "import-svg" | "new" | "open" | "save" | "save-as"
+  command:
+    | "export"
+    | "import-svg"
+    | "new"
+    | "open"
+    | "open-folder"
+    | "save"
+    | "save-as"
+    | "save-folder"
 ) => {
   mainWindowController.sendToRenderer(DOCUMENT_COMMAND_CHANNEL, command);
 };

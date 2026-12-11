@@ -4,13 +4,47 @@ import type {
   DesktopEditorCommand,
 } from "./desktop-menu/desktop-native-menu-types";
 
+export interface DesktopProjectFontFile {
+  bytes: ArrayBuffer | Uint8Array;
+  fileName: string;
+  relativePath: string;
+}
+
 export interface DesktopDocumentFileResult {
+  assets?: Record<string, ArrayBuffer | Uint8Array>;
   contents: ArrayBuffer | string;
   fileHandle: string | null;
   fileName: string;
   // PNG/JPG opens arrive as `image` and become a new untitled document.
   kind?: "image";
   mimeType?: string;
+  projectFonts?: DesktopProjectFontFile[];
+}
+
+export interface DesktopOpenedFolderResult {
+  assets: Record<string, ArrayBuffer | Uint8Array>;
+  commentsJson: string | null;
+  folderHandle: string;
+  folderName: string;
+  fonts: DesktopProjectFontFile[];
+  kind: "folder";
+  manifestJson: string | null;
+  rootVisualFiles: Array<
+    | { kind: "svg"; name: string; text: string }
+    | {
+        bytes: ArrayBuffer | Uint8Array;
+        kind: "image";
+        mimeType: "image/jpeg" | "image/png";
+        name: string;
+      }
+  >;
+  svgFilesByName: Record<string, string>;
+}
+
+export interface DesktopSaveFolderResult {
+  canceled: boolean;
+  folderHandle: string | null;
+  folderName: string | null;
 }
 
 export interface DesktopRecentDocument {
@@ -132,12 +166,18 @@ declare global {
               | "import-svg"
               | "new"
               | "open"
+              | "open-folder"
               | "save"
               | "save-as"
+              | "save-folder"
           ) => void
         ) => () => void;
         onOpenDocument: (
-          callback: (openedDocument: DesktopDocumentFileResult) => void
+          callback: (
+            openedDocument:
+              | DesktopDocumentFileResult
+              | DesktopOpenedFolderResult
+          ) => void
         ) => () => void;
         onRecentDocumentsChanged: (callback: () => void) => () => void;
         onBeforeClose: (callback: (requestId: number) => void) => () => void;
@@ -157,24 +197,36 @@ declare global {
       };
       documentFiles?: {
         openDocument: () => Promise<DesktopDocumentFileResult | null>;
+        openFolder: () => Promise<DesktopOpenedFolderResult | null>;
         openSvg: () => Promise<DesktopDocumentFileResult | null>;
         openRecentDocument: (
           filePath: string
-        ) => Promise<DesktopDocumentFileResult | null>;
+        ) => Promise<
+          DesktopDocumentFileResult | DesktopOpenedFolderResult | null
+        >;
         saveDocument: (payload: {
           contents: ArrayBuffer | string;
           directoryPath?: string | null;
           defaultFileName: string;
           fileHandle?: string | null;
         }) => Promise<DesktopSaveFileResult>;
+        saveFolder: (payload: {
+          defaultFolderName: string;
+          files: Array<{
+            bytes?: ArrayBuffer;
+            relativePath: string;
+            text?: string;
+          }>;
+          folderPath?: string | null;
+        }) => Promise<DesktopSaveFolderResult>;
         chooseSavePath: (payload: {
           defaultBaseName: string;
           directoryPath?: string | null;
-          formats: Array<"jpg" | "png" | "punch" | "svg">;
+          formats: Array<"jpg" | "png" | "svg">;
         }) => Promise<{
           fileName: string;
           filePath: string;
-          format: "jpg" | "png" | "punch" | "svg";
+          format: "jpg" | "png" | "svg";
         } | null>;
         writeSavedFile: (payload: {
           contents: ArrayBuffer | string;

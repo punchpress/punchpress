@@ -1,13 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { getMaskCoverage } from "@punchpress/engine";
-import {
-  createPunchPackage,
-  loadPunchPackageContents,
-} from "@punchpress/punch-schema";
 import { createPixelScene } from "./pixel-selection-scene";
 
 describe("Pixel Selection saved channels", () => {
-  test("Save Selection survives a .punch package round trip and loads with Subtract", async () => {
+  test("Save Selection survives an SVG document round trip and loads with Subtract", async () => {
     const { editor } = createPixelScene();
     editor.markDocumentSaved();
     editor.pixelSelection.selectRect({ height: 40, width: 30, x: 10, y: 20 });
@@ -18,11 +14,9 @@ describe("Pixel Selection saved channels", () => {
     expect(editor.pixelSelection.getNextChannelName()).toBe("Alpha 2");
     expect(editor.isDirty).toBe(true);
 
-    const contents = loadPunchPackageContents(
-      createPunchPackage(editor.serializeDocument())
-    );
+    const svg = await editor.saveDocumentSvgAsync();
     const reopened = createPixelScene().editor;
-    reopened.loadDocument(contents);
+    await reopened.loadSvgDocument(svg);
     reopened.select("raster");
 
     const [channel] = reopened.pixelSelection.getChannels();

@@ -27,6 +27,10 @@ export const serializeSvgElements = (elements: readonly SvgElement[]) => {
 };
 
 const serializeElement = (element: SvgElement): string => {
+  if (element.rawMarkup !== undefined) {
+    return element.rawMarkup;
+  }
+
   const attributes = Object.entries(element.attributes)
     .map(([name, value]) => ` ${name}="${escapeAttribute(value)}"`)
     .join("");
@@ -43,5 +47,9 @@ const escapeAttribute = (value: string) => {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;");
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("\r", "&#13;")
+    .replaceAll("\n", "&#10;")
+    .replaceAll("\t", "&#9;");
 };

@@ -2,16 +2,32 @@ import {
   createSnapshotFromNodes,
   MissingDocumentFontsError,
   parsePunchFile,
+  type PunchRecord,
   serializePunchFile,
 } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
 import { withOutputMask } from "../masks/mask-surfaces";
+import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
 import { recordPerfSpan } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
 import { snapshotRasterNode } from "../raster/snapshot-raster-node";
-import { exportArtboardSvg, exportDesignDocument } from "./export";
+import {
+  exportArtboardSvg,
+  exportDesignDocument,
+  saveDesignDocumentSvg,
+} from "./export";
 import { getSnapshotWithNodes, loadDocumentSnapshot } from "./snapshot";
+import {
+  buildFolderWorkspaceBundle,
+  type FolderWorkspaceBundle,
+  type OpenedFolderContents,
+  parseFolderWorkspace,
+} from "./svg-document/folder-workspace";
+import {
+  type ParseSvgDocumentOptions,
+  parseSvgDocument,
+} from "./svg-document/parse-svg-document";
+import { createShadowRecoverySnapshot } from "./svg-document/shadow-recovery";
 
 const getOutputNodes = async (editor) => {
   const startedAt = getNow();
@@ -62,8 +78,18 @@ const getOutputNodes = async (editor) => {
 const getNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
 
+const getCommentRecords = (snapshot): PunchRecord[] => {
+  return Object.values(snapshot.store).filter(
+    (record): record is PunchRecord =>
+      Boolean(record) &&
+      typeof record === "object" &&
+      "typeName" in record &&
+      (record.typeName === "comment-thread" || record.typeName === "comment")
+  );
+};
+
 // Paint-ordered output nodes (raster pixels flushed from their surfaces)
-// and the v1 file they serialize to.
+// and the snapshot they serialize to.
 export const getDocumentAsync = async (editor) => {
   if (editor.editingNodeId) {
     editor.finalizeEditing();
@@ -71,11 +97,45 @@ export const getDocumentAsync = async (editor) => {
 
   await editor.rasterCheckpoints.flush();
   const nodes = await getOutputNodes(editor);
+  const snapshot = getSnapshotWithNodes(editor, nodes);
 
   return {
-    contents: serializePunchFile(getSnapshotWithNodes(editor, nodes)),
+    commentRecords: getCommentRecords(snapshot),
+    contents: serializePunchFile(snapshot),
     nodes,
+    snapshot,
   };
+};
+
+// Saves the current document as a standalone dual-layer editable SVG.
+// Never throws MissingDocumentFontsError: unresolved text nodes keep their
+// previously baked <path> subtree (or empty visuals) and all punch:* attrs.
+export const saveDocumentSvgAsync = async (editor): Promise<string> => {
+  const doc = await getDocumentAsync(editor);
+
+  return saveDesignDocumentSvg(
+    doc,
+    (font) => editor.fonts.loadFontForExport(font),
+    {
+      fallbackVisuals: editor.bakedVisualsByNodeId,
+    }
+  );
+};
+
+// Builds a plain-folder workspace bundle (punchpress.json, per-frame SVGs,
+// optional pasteboard.svg, SHA-256 deduplicated assets/ and fonts/).
+export const buildFolderWorkspaceAsync = async (
+  editor
+): Promise<FolderWorkspaceBundle> => {
+  const doc = await getDocumentAsync(editor);
+
+  return buildFolderWorkspaceBundle({
+    commentRecords: doc.commentRecords,
+    fallbackVisuals: editor.bakedVisualsByNodeId,
+    loadFont: (font) => editor.fonts.loadFontForExport(font),
+    nodes: doc.nodes,
+    readFontBytes: (font) => editor.fonts.readFontBytes(font),
+  });
 };
 
 export const exportDocument = async (editor) => {
@@ -115,7 +175,71 @@ export const exportSelectedArtboardSvg = async (
   );
 };
 
+export const loadSvgDocument = async (
+  editor,
+  svgSource: string,
+  options: ParseSvgDocumentOptions = {}
+) => {
+  const parsed = await parseSvgDocument(svgSource, options);
+  editor.bakedVisualsByNodeId = parsed.bakedVisualsByNodeId;
+  loadDocumentSnapshot(editor, parsed.snapshot);
+
+  if (typeof window !== "undefined") {
+    editor.scheduleViewportFocus(editor.nodes.map((node) => node.id));
+  }
+
+  return {
+    catalogState: editor.fontCatalogState,
+    externalVisualEdits: parsed.externalVisualEdits,
+    fontFiles: parsed.fontFiles,
+    isPunchPressSvg: parsed.isPunchPressSvg,
+    missingFonts: editor.getMissingFonts(),
+    permissiveImportedCount: parsed.permissiveImportedCount,
+    rehydratedFromSourceIds: parsed.rehydratedFromSourceIds,
+    replacementFont: null,
+  };
+};
+
+export const loadFolderWorkspace = async (
+  editor,
+  folder: OpenedFolderContents
+) => {
+  if (folder.fonts.length > 0) {
+    editor.setProjectFonts(folder.fonts);
+  }
+
+  const result = await parseFolderWorkspace(folder);
+
+  if (result.kind === "empty") {
+    return {
+      empty: true as const,
+      folderName: result.folderName,
+      tier: 3 as const,
+    };
+  }
+
+  editor.bakedVisualsByNodeId = result.bakedVisualsByNodeId;
+  loadDocumentSnapshot(editor, result.snapshot);
+
+  if (typeof window !== "undefined") {
+    editor.scheduleViewportFocus(editor.nodes.map((node) => node.id));
+  }
+
+  return {
+    catalogState: editor.fontCatalogState,
+    empty: false as const,
+    externalVisualEdits: result.externalVisualEdits,
+    folderName: result.folderName,
+    importedFileCount: result.importedFileCount,
+    missingFonts: editor.getMissingFonts(),
+    rehydratedFromSourceIds: result.rehydratedFromSourceIds,
+    replacementFont: null,
+    tier: result.tier,
+  };
+};
+
 export const loadDocument = (editor, contents) => {
+  editor.bakedVisualsByNodeId = new Map();
   loadDocumentSnapshot(editor, parsePunchFile(contents));
 
   if (typeof window !== "undefined") {
@@ -129,10 +253,16 @@ export const loadDocument = (editor, contents) => {
   };
 };
 
+export const createDocumentShadowRecoverySnapshotAsync = async (editor) => {
+  const { snapshot } = await getDocumentAsync(editor);
+  return createShadowRecoverySnapshot(snapshot);
+};
+
 // Every lane is replaced: a new document carries no comments, assets or
 // metadata over from the last one.
 export const newDocument = (editor) => {
   finishEditingIfNeeded(editor);
+  editor.bakedVisualsByNodeId = new Map();
   loadDocumentSnapshot(editor, createSnapshotFromNodes([]));
 };
 

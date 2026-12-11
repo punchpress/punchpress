@@ -20,10 +20,12 @@ import { applyClip, buildVectorMask } from "./vector-mask";
 interface MaskTarget {
   // Everything the masked content can paint, in content space.
   content: Bounds;
+  editable?: boolean;
   // A mask's own space into content space.
   getToContent: (mask: PixelMaskPlan | VectorMaskPlan) => Matrix;
   makeId: (key: string) => string;
   ownerKey: string;
+  resolveMaskHref?: (src: string) => string;
 }
 
 // Wraps content in its masks, inside effects and opacity: the layer mask,
@@ -44,7 +46,10 @@ export const wrapMaskElements = (
     elements = [
       group(
         `${target.ownerKey}-mask`,
-        { opacity: format(plan.layer.alpha) },
+        {
+          ...(target.editable ? { "punch:role": "mask" } : {}),
+          opacity: format(plan.layer.alpha),
+        },
         elements
       ),
     ];
@@ -53,11 +58,15 @@ export const wrapMaskElements = (
       ...target,
       toContent: target.getToContent(plan.layer),
     };
+    const resolvedLayer = target.resolveMaskHref
+      ? { ...plan.layer, src: target.resolveMaskHref(plan.layer.src) }
+      : plan.layer;
     elements = applyMask(
       elements,
-      buildPixelMask(plan.layer, layerTarget),
+      buildPixelMask(resolvedLayer, layerTarget, target.editable),
       layerTarget,
-      "mask"
+      "mask",
+      target.editable
     );
   }
 
@@ -71,14 +80,28 @@ export const wrapMaskElements = (
   };
 
   if (plan.vector.hard) {
-    return applyClip(elements, plan.vector, vectorTarget);
+    const clipped = applyClip(elements, plan.vector, vectorTarget);
+    if (target.editable && clipped.length > 0) {
+      const last = clipped.at(-1);
+      if (last && last.tag === "g") {
+        return [
+          ...clipped.slice(0, -1),
+          {
+            ...last,
+            attributes: { ...last.attributes, "punch:role": "mask" },
+          },
+        ];
+      }
+    }
+    return clipped;
   }
 
   elements = applyMask(
     elements,
     buildVectorMask(plan.vector, vectorTarget),
     vectorTarget,
-    "vector-mask"
+    "vector-mask",
+    target.editable
   );
 
   return elements;
@@ -88,7 +111,8 @@ const applyMask = (
   children: SvgElement[],
   { primitives, region, source }: ReturnType<typeof shapeMask>,
   target: MaskSpaceTarget,
-  kind: string
+  kind: string,
+  editable = false
 ): SvgElement[] => {
   const maskId = target.makeId(JSON.stringify([kind, target.ownerKey]));
   const filterId = target.makeId(
@@ -135,6 +159,13 @@ const applyMask = (
       key: `${maskId}-defs`,
       tag: "defs",
     },
-    group(`${maskId}-owner`, { mask: `url(#${maskId})` }, children),
+    group(
+      `${maskId}-owner`,
+      {
+        ...(editable ? { "punch:role": "mask" } : {}),
+        mask: `url(#${maskId})`,
+      },
+      children
+    ),
   ];
 };

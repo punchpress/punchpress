@@ -118,10 +118,12 @@ contextBridge.exposeInMainWorld("electron", {
   },
   documentFiles: {
     openDocument: () => ipcRenderer.invoke("document:open"),
+    openFolder: () => ipcRenderer.invoke("document:open-folder"),
     openSvg: () => ipcRenderer.invoke("document:open-svg"),
     openRecentDocument: (filePath) =>
       ipcRenderer.invoke("document:open-recent", filePath),
     saveDocument: (payload) => ipcRenderer.invoke("document:save", payload),
+    saveFolder: (payload) => ipcRenderer.invoke("document:save-folder", payload),
     chooseSavePath: (payload) =>
       ipcRenderer.invoke("document:choose-save-path", payload),
     writeSavedFile: (payload) =>

@@ -1,18 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
-  createPunchPackage,
   DEFAULT_LOCAL_FONT,
   LEGACY_DOCUMENT_VERSION,
-  loadPunchPackageContents,
   parseDesignDocument,
 } from "@punchpress/punch-schema";
-import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
 
 const PNG_SRC =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFgwJ/lhL1WQAAAABJRU5ErkJggg==";
 const CURRENT_RASTER_SRC = "data:image/png,current-raster-state";
 const UNDONE_RASTER_SRC = "data:image/png,undone-raster-state";
+const SHA256_PNG_ASSET_RE = /^assets\/[0-9a-f]{64}\.png$/;
 const textDecoder = new TextDecoder();
 
 const transform = (x: number, y: number, rotation = 0) => ({
@@ -200,101 +198,60 @@ const createHistoryRasterNode = (src: string) => ({
   width: 32,
 });
 
-const withoutFileSize = (snapshot: ReturnType<Editor["getSnapshot"]>) =>
-  JSON.parse(JSON.stringify(snapshot), (key, value) =>
-    key === "fileSize" ? undefined : value
-  );
+const getFolderRasterState = async (editor: Editor) => {
+  const bundle = await editor.buildFolderWorkspaceAsync();
+  const rasterEntries = [...bundle.assets.keys()];
+  const firstEntry = rasterEntries[0];
 
-interface PackagedRecord {
-  id: string;
-  props?: Record<string, unknown>;
-  typeName: string;
-}
-
-const readPackagedRecords = (entries: Map<string, Uint8Array>) => {
-  const packagedDocumentBytes = entries.get("document.json");
-
-  if (!packagedDocumentBytes) {
-    throw new Error("Expected packaged document.json");
+  if (!firstEntry) {
+    throw new Error("Expected content-addressed raster asset");
   }
 
-  const file = JSON.parse(textDecoder.decode(packagedDocumentBytes)) as {
-    punchFileFormatVersion: number;
-    records: PackagedRecord[];
-  };
-
-  return file.records;
-};
-
-const getPackagedRasterState = (packageBytes: Uint8Array) => {
-  const entries = readZipArchive(packageBytes);
-  const records = readPackagedRecords(entries);
-  const rasterEntries = [...entries.keys()].filter((path) =>
-    path.startsWith("assets/raster/")
-  );
-  const rasterBytes = entries.get("assets/raster/asset_history_image.png");
-
-  if (!rasterBytes) {
-    throw new Error("Expected packaged history raster asset");
-  }
+  const rasterBytes = bundle.assets.get(firstEntry) as Uint8Array;
+  const svgContent =
+    bundle.pasteboardSvg ?? [...bundle.frameSvgs.values()][0] ?? "";
 
   return {
-    assets: records.filter((record) => record.typeName === "asset"),
-    nodes: records.filter((record) => record.typeName === "node"),
     rasterEntries,
     rasterPayload: textDecoder.decode(rasterBytes),
+    svgContent,
   };
 };
 
-describe(".punch layer persistence", () => {
-  test("round-trips every layer source kind through packaged save and load", () => {
+describe("SVG and folder layer persistence", () => {
+  test("round-trips every layer source kind through editable SVG save and load", async () => {
     const editor = new Editor();
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
-    const beforeSnapshot = editor.getSnapshot();
     const beforeNodes = [...editor.nodes];
-    const packageBytes = createPunchPackage(editor.serializeDocument());
-    const hydratedContents = loadPunchPackageContents(packageBytes);
+    const svg = await editor.saveDocumentSvgAsync();
     const reloadedEditor = new Editor();
 
-    reloadedEditor.loadDocument(hydratedContents);
-    const afterSnapshot = reloadedEditor.getSnapshot();
+    await reloadedEditor.loadSvgDocument(svg);
 
     expect(getLayerSignature(reloadedEditor.nodes)).toEqual(
       getLayerSignature(beforeNodes)
     );
-    // Packaging stamps each asset with its encoded byte size.
-    expect(withoutFileSize(afterSnapshot)).toEqual(
-      withoutFileSize(beforeSnapshot)
-    );
   });
 
-  test("stores image bytes as package raster assets without inline document sources", () => {
+  test("stores image bytes once as content-addressed folder assets without inline data URLs", async () => {
     const editor = new Editor();
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
-    const packageBytes = createPunchPackage(editor.serializeDocument());
-    const entries = readZipArchive(packageBytes);
-    const records = readPackagedRecords(entries);
-    const packagedImageNode = records.find(
-      (record) => record.id === "image-layer"
-    );
+    const bundle = await editor.buildFolderWorkspaceAsync();
+    const allSvgs = [
+      ...bundle.frameSvgs.values(),
+      ...(bundle.pasteboardSvg ? [bundle.pasteboardSvg] : []),
+    ].join("\n");
 
-    expect(packagedImageNode?.typeName).toBe("node");
-    expect(packagedImageNode).not.toHaveProperty("src");
-    expect(packagedImageNode?.props?.src).toBeUndefined();
-    expect(records.find((record) => record.typeName === "asset")).toMatchObject(
-      {
-        props: {
-          mimeType: "image/png",
-          src: "assets/raster/asset_image_layer.png",
-        },
-      }
-    );
-    expect(entries.has("assets/raster/asset_image_layer.png")).toBe(true);
+    expect(bundle.assets.size).toBe(1);
+    const [assetPath] = [...bundle.assets.keys()];
+    expect(assetPath).toMatch(SHA256_PNG_ASSET_RE);
+    expect(allSvgs).toContain(`href="${assetPath}"`);
+    expect(allSvgs).not.toContain("data:image/png;base64,");
   });
 
-  test("stores encoded Raster sample dimensions independently from resized geometry", () => {
+  test("stores encoded Raster sample dimensions independently from resized geometry", async () => {
     const editor = new Editor();
     const image = createLayerRoundTripNodes().find(
       (node) => node.id === "image-layer"
@@ -316,14 +273,19 @@ describe(".punch layer persistence", () => {
         width: 160,
       },
     ]);
-    const entries = readZipArchive(
-      createPunchPackage(editor.serializeDocument())
-    );
-    const asset = readPackagedRecords(entries).find(
-      (record) => record.typeName === "asset"
-    );
+    const svg = await editor.saveDocumentSvgAsync();
+    const reloaded = new Editor();
+    await reloaded.loadSvgDocument(svg);
+    const restored = reloaded.getNode("image-layer");
 
-    expect(asset?.props).toMatchObject({ h: 1, w: 1 });
+    expect(restored).toMatchObject({
+      baseHeight: 120,
+      baseWidth: 160,
+      height: 120,
+      pixelHeight: 1,
+      pixelWidth: 1,
+      width: 160,
+    });
   });
 
   test("rejects unsupported tiled prototype Raster assets", () => {
@@ -375,7 +337,7 @@ describe(".punch layer persistence", () => {
     expect(() => parseDesignDocument(JSON.stringify(tiledPrototype))).toThrow();
   });
 
-  test("packages only the current raster payload after undo and redo", () => {
+  test("writes only the current raster payload after undo and redo", async () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createHistoryRasterNode(CURRENT_RASTER_SRC)]);
@@ -394,40 +356,16 @@ describe(".punch layer persistence", () => {
 
     expect(editor.undo()).toBe(true);
 
-    const undoPackageState = getPackagedRasterState(
-      createPunchPackage(editor.serializeDocument())
-    );
-
-    expect(undoPackageState.rasterEntries).toEqual([
-      "assets/raster/asset_history_image.png",
-    ]);
-    expect(undoPackageState.rasterPayload).toBe("current-raster-state");
-    expect(undoPackageState.nodes[0]).not.toHaveProperty("src");
-    expect(undoPackageState.assets).toEqual([
-      expect.objectContaining({
-        props: expect.objectContaining({
-          src: "assets/raster/asset_history_image.png",
-        }),
-      }),
-    ]);
+    const undoState = await getFolderRasterState(editor);
+    expect(undoState.rasterEntries).toHaveLength(1);
+    expect(undoState.rasterPayload).toBe("current-raster-state");
+    expect(undoState.svgContent).toContain(undoState.rasterEntries[0]);
 
     expect(editor.redo()).toBe(true);
 
-    const redoPackageState = getPackagedRasterState(
-      createPunchPackage(editor.serializeDocument())
-    );
-
-    expect(redoPackageState.rasterEntries).toEqual([
-      "assets/raster/asset_history_image.png",
-    ]);
-    expect(redoPackageState.rasterPayload).toBe("undone-raster-state");
-    expect(redoPackageState.nodes[0]).not.toHaveProperty("src");
-    expect(redoPackageState.assets).toEqual([
-      expect.objectContaining({
-        props: expect.objectContaining({
-          src: "assets/raster/asset_history_image.png",
-        }),
-      }),
-    ]);
+    const redoState = await getFolderRasterState(editor);
+    expect(redoState.rasterEntries).toHaveLength(1);
+    expect(redoState.rasterPayload).toBe("undone-raster-state");
+    expect(redoState.svgContent).toContain(redoState.rasterEntries[0]);
   });
 });

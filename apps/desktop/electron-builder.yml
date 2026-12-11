@@ -21,10 +21,10 @@ protocols:
   - name: PunchPress Link
     schemes: [punchpress]
 fileAssociations:
-  - ext: punch
-    icon: punch.icns
-    mimeType: application/vnd.punchpress.document
-    name: PunchPress Document
+  - ext: svg
+    mimeType: image/svg+xml
+    name: PunchPress SVG Document
+    rank: Alternate
     role: Editor
   # Images open as new documents. `Alternate` lists PunchPress under
   # Open With without claiming to be the default PNG/JPG app.

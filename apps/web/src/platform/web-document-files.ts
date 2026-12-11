@@ -1,10 +1,6 @@
+import type { OpenedFolderFontFile } from "@punchpress/engine";
 import {
-  createPunchPackage,
   DEFAULT_DOCUMENT_BASE_NAME,
-  isPunchPackageBytes,
-  loadPunchPackageContents,
-  PUNCH_DOCUMENT_EXTENSION,
-  PUNCH_DOCUMENT_MIME_TYPE,
   PUNCH_SVG_EXTENSION,
   PUNCH_SVG_MIME_TYPE,
 } from "@punchpress/punch-schema";
@@ -16,11 +12,18 @@ import {
   rememberBrowserRecentDocument,
 } from "./browser-recent-documents";
 
-export type PunchDocumentHandle = FileSystemFileHandle | string | null;
+export type PunchDocumentHandle =
+  | FileSystemDirectoryHandle
+  | FileSystemFileHandle
+  | string
+  | null;
+
 export interface PunchOpenedDocumentFile {
+  assets?: Record<string, Uint8Array>;
   contents: string;
   fileHandle: PunchDocumentHandle;
   fileName: string;
+  projectFonts?: OpenedFolderFontFile[];
 }
 
 export interface PunchRecentDocument {
@@ -45,44 +48,55 @@ const stripExtension = (value: string, extension: string) => {
     : value;
 };
 
-const readPunchDocumentContents = async (file: File) => {
-  const bytes = await file.arrayBuffer();
-
-  if (isPunchPackageBytes(bytes)) {
-    return loadPunchPackageContents(bytes);
-  }
-
-  return new TextDecoder().decode(bytes);
+const toUint8Array = (value: ArrayBuffer | Uint8Array): Uint8Array => {
+  return value instanceof Uint8Array ? value : new Uint8Array(value);
 };
 
-const normalizeDesktopPunchDocument = (openedDocument) => {
-  if (!openedDocument || openedDocument.kind === "image") {
+const normalizeDesktopDocument = (openedDocument) => {
+  if (
+    !openedDocument ||
+    openedDocument.kind === "image" ||
+    openedDocument.kind === "folder"
+  ) {
     return openedDocument;
   }
 
-  const contents = openedDocument.contents;
+  const contents =
+    typeof openedDocument.contents === "string"
+      ? openedDocument.contents
+      : new TextDecoder().decode(openedDocument.contents);
 
-  if (typeof contents === "string") {
-    return openedDocument;
-  }
+  const assets: Record<string, Uint8Array> | undefined = openedDocument.assets
+    ? Object.fromEntries(
+        Object.entries(openedDocument.assets).map(([key, value]) => [
+          key,
+          toUint8Array(value as ArrayBuffer | Uint8Array),
+        ])
+      )
+    : undefined;
+
+  const projectFonts: OpenedFolderFontFile[] | undefined =
+    openedDocument.projectFonts
+      ? openedDocument.projectFonts.map((entry) => ({
+          bytes: toUint8Array(entry.bytes),
+          fileName: entry.fileName,
+          relativePath: entry.relativePath,
+        }))
+      : undefined;
 
   return {
     ...openedDocument,
-    contents: isPunchPackageBytes(contents)
-      ? loadPunchPackageContents(contents)
-      : new TextDecoder().decode(contents),
+    assets,
+    contents,
+    projectFonts,
   };
 };
 
 export const getDocumentBaseName = (value?: string) => {
   const normalized = (value || DEFAULT_DOCUMENT_BASE_NAME).trim();
-  const withoutPunchExtension = stripExtension(
-    normalized,
-    PUNCH_DOCUMENT_EXTENSION
-  );
 
   return (
-    stripExtension(withoutPunchExtension, PUNCH_SVG_EXTENSION).trim() ||
+    stripExtension(normalized, PUNCH_SVG_EXTENSION).trim() ||
     DEFAULT_DOCUMENT_BASE_NAME
   );
 };
@@ -127,25 +141,23 @@ export const openDocumentFile = async () => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
 
   if (desktopDocumentFiles) {
-    return normalizeDesktopPunchDocument(
-      await desktopDocumentFiles.openDocument()
-    );
+    return normalizeDesktopDocument(await desktopDocumentFiles.openDocument());
   }
 
   try {
     const file = await fileOpen({
-      description: "PunchPress documents and images",
+      description: "SVG documents and images",
       excludeAcceptAllOption: true,
-      extensions: [PUNCH_DOCUMENT_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
-      mimeTypes: [PUNCH_DOCUMENT_MIME_TYPE, ...OPENABLE_IMAGE_MIME_TYPES],
+      extensions: [PUNCH_SVG_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
+      mimeTypes: [PUNCH_SVG_MIME_TYPE, ...OPENABLE_IMAGE_MIME_TYPES],
     });
 
     if (isOpenableImageFile(file)) {
       return { contents: file, fileName: file.name, kind: "image" as const };
     }
 
-    const openedDocument = {
-      contents: await readPunchDocumentContents(file),
+    const openedDocument: PunchOpenedDocumentFile = {
+      contents: await file.text(),
       fileHandle: file.handle || null,
       fileName: file.name,
     };
@@ -202,7 +214,7 @@ export const openRecentPunchDocumentFile = (
     return recentDocument.filePath
       ? desktopDocumentFiles
           .openRecentDocument(recentDocument.filePath)
-          .then(normalizeDesktopPunchDocument)
+          .then(normalizeDesktopDocument)
       : Promise.resolve(null);
   }
 
@@ -210,7 +222,7 @@ export const openRecentPunchDocumentFile = (
     ? openBrowserRecentDocument(
         recentDocument.fileHandle,
         recentDocument.fileName
-      ).then(normalizeDesktopPunchDocument)
+      ).then(normalizeDesktopDocument)
     : Promise.resolve(null);
 };
 
@@ -220,8 +232,8 @@ export const getRecentPunchDocumentFiles = () => {
   if (desktopDocumentFiles) {
     return desktopDocumentFiles.getRecentDocuments().then((recentDocuments) => {
       return recentDocuments.map((recentDocument) => ({
-        fileName: recentDocument.fileName,
         fileHandle: null,
+        fileName: recentDocument.fileName,
         filePath: recentDocument.filePath,
         id: recentDocument.filePath,
         lastOpenedAt: recentDocument.lastOpenedAt,
@@ -248,21 +260,17 @@ export const clearRecentPunchDocumentFiles = async () => {
   return clearBrowserRecentDocuments();
 };
 
-export const savePunchDocumentFile = async (
-  contents: string,
+export const saveSvgDocumentFile = async (
+  svgContents: string,
   baseName = DEFAULT_DOCUMENT_BASE_NAME,
   existingHandle: PunchDocumentHandle = null
 ): Promise<PunchFileSaveResult> => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
-  const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_DOCUMENT_EXTENSION}`;
+  const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_SVG_EXTENSION}`;
 
   if (desktopDocumentFiles) {
-    const packageContents = createPunchPackage(contents);
     const result = await desktopDocumentFiles.saveDocument({
-      contents: packageContents.buffer.slice(
-        packageContents.byteOffset,
-        packageContents.byteOffset + packageContents.byteLength
-      ),
+      contents: svgContents,
       defaultFileName,
       directoryPath: typeof existingHandle === "string" ? existingHandle : null,
       fileHandle: typeof existingHandle === "string" ? existingHandle : null,
@@ -275,23 +283,28 @@ export const savePunchDocumentFile = async (
     };
   }
 
+  const browserHandle =
+    existingHandle &&
+    typeof existingHandle !== "string" &&
+    existingHandle.kind === "file"
+      ? existingHandle
+      : null;
+
   try {
     const fileHandle = await fileSave(
-      new Blob([createPunchPackage(contents)], {
-        type: PUNCH_DOCUMENT_MIME_TYPE,
+      new Blob([svgContents], {
+        type: PUNCH_SVG_MIME_TYPE,
       }),
       {
-        description: "PunchPress document",
+        description: "PunchPress SVG document",
         excludeAcceptAllOption: true,
-        extensions: [PUNCH_DOCUMENT_EXTENSION],
+        extensions: [PUNCH_SVG_EXTENSION],
         fileName: defaultFileName,
-        mimeTypes: [PUNCH_DOCUMENT_MIME_TYPE],
+        mimeTypes: [PUNCH_SVG_MIME_TYPE],
       },
-      typeof existingHandle === "string" ? null : existingHandle
+      browserHandle
     );
-    const savedHandle =
-      fileHandle ||
-      (typeof existingHandle === "string" ? null : existingHandle);
+    const savedHandle = fileHandle || browserHandle;
 
     if (savedHandle) {
       await rememberBrowserRecentDocument(savedHandle);

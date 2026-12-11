@@ -8,7 +8,7 @@ import { loadFontDirectory, readFontFile } from "./font-directory";
 import type { RenderRequest, RenderTarget } from "./render-request";
 import { renderDocument } from "./renderer";
 
-const USAGE = `Usage: punchpress render <file.punch> --out <file.png|file.svg>
+const USAGE = `Usage: punchpress render <file.svg> --out <file.png|file.svg>
   --frame <id|name>       frame to render (whole, or cropped by --region)
   --node <id|name>        render one node's drawn bounds
   --region x,y,w,h        box in document units (frame-relative with --frame)

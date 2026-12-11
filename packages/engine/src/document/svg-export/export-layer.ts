@@ -4,22 +4,15 @@ import {
 } from "../../appearance/appearance-elements";
 import { buildAppearanceObjects } from "../../appearance/appearance-render-plan";
 import type { Bounds } from "../../appearance/appearance-types";
-import { getLeafEffectInk } from "../../effects/effect-ink";
 import {
   type EffectPresentation,
   getEffectPresentation,
 } from "../../effects/effect-filter";
+import { getLeafEffectInk } from "../../effects/effect-ink";
 import { getNodeEffects } from "../../effects/effect-model";
 import { getLeafEffectPresentation } from "../../effects/effect-owner";
 import { wrapMaskElements } from "../../masks/mask-elements";
 import { getMaskPlan, type Matrix } from "../../masks/mask-plan";
-import { format } from "../../primitives/math";
-import {
-  getNodeLocalMatrix,
-  IDENTITY_MATRIX,
-  invertMatrix,
-  multiplyMatrix,
-} from "../../transform/node-transform-matrix";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -27,7 +20,14 @@ import {
   getNodeX,
   getNodeY,
 } from "../../nodes/text/model";
+import { format } from "../../primitives/math";
 import { unionBounds } from "../../render-tree/output-ink";
+import {
+  getNodeLocalMatrix,
+  IDENTITY_MATRIX,
+  invertMatrix,
+  multiplyMatrix,
+} from "../../transform/node-transform-matrix";
 import type { ExportContext } from "./export-context";
 
 // What one node paints, before compositing: its masked content, the
@@ -57,7 +57,7 @@ export const getExportLayer = (
 
   const content =
     node.type === "image"
-      ? [getImageElement(node)]
+      ? [getImageElement(node, context)]
       : buildAppearanceElements(
           buildAppearanceObjects(node, geometry, context.getNode),
           context.makeId
@@ -91,8 +91,29 @@ const getContainerLayer = (node, context: ExportContext): ExportLayer => {
   const children = context.paintChildren(node.id, context);
 
   if (node.type === "artboard") {
+    const backgroundRect: SvgElement[] =
+      context.editable && node.background
+        ? [
+            {
+              attributes: {
+                fill: node.background,
+                height: format(node.height),
+                "punch:role": "background",
+                width: format(node.width),
+                x: format(getNodeX(node) - context.offsetX),
+                y: format(getNodeY(node) - context.offsetY),
+              },
+              key: `${node.id}-bg`,
+              tag: "rect",
+            },
+          ]
+        : [];
+
     return {
-      content: clipToArtboard(node, children, context),
+      content: [
+        ...backgroundRect,
+        ...clipToArtboard(node, children, context),
+      ],
       effects: null,
       frame: null,
       key: node.id,
@@ -159,9 +180,13 @@ const maskContent = (
 
   return wrapMaskElements(content, plan, {
     content: region,
+    editable: context.editable,
     getToContent,
     makeId: context.makeId,
     ownerKey: node.id,
+    resolveMaskHref: context.resolveAssetHref
+      ? (src) => context.resolveAssetHref?.(src, "image/png") ?? src
+      : undefined,
   });
 };
 
@@ -177,10 +202,10 @@ const clipToArtboard = (
   const id = context.makeId(JSON.stringify(["artboard-clip", node.id]));
   const rect: SvgElement = {
     attributes: {
+      height: format(node.height),
+      width: format(node.width),
       x: format(getNodeX(node) - context.offsetX),
       y: format(getNodeY(node) - context.offsetY),
-      width: format(node.width),
-      height: format(node.height),
     },
     key: "rect",
     tag: "rect",
@@ -191,7 +216,7 @@ const clipToArtboard = (
       attributes: {},
       children: [
         {
-          attributes: { id, clipPathUnits: "userSpaceOnUse" },
+          attributes: { clipPathUnits: "userSpaceOnUse", id },
           children: [rect],
           key: id,
           tag: "clipPath",
@@ -201,7 +226,10 @@ const clipToArtboard = (
       tag: "defs",
     },
     {
-      attributes: { "clip-path": `url(#${id})` },
+      attributes: {
+        "clip-path": `url(#${id})`,
+        ...(context.editable ? { "punch:role": "artboard-clip" } : {}),
+      },
       children,
       key: `${id}-content`,
       tag: "g",
@@ -210,33 +238,40 @@ const clipToArtboard = (
 };
 
 // The payload placed at its base rect, clipped to the visible bounds.
-const getImageElement = (node): SvgElement => ({
-  attributes: {
-    x: "0",
-    y: "0",
-    width: format(node.width),
-    height: format(node.height),
-    overflow: "hidden",
-  },
-  children: node.src
-    ? [
-        {
-          attributes: {
-            href: node.src,
-            x: format(node.baseX ?? 0),
-            y: format(node.baseY ?? 0),
-            width: format(node.baseWidth ?? node.width),
-            height: format(node.baseHeight ?? node.height),
-            preserveAspectRatio: "none",
+export const getImageElement = (node, context: ExportContext): SvgElement => {
+  const href =
+    node.src && context.resolveAssetHref
+      ? context.resolveAssetHref(node.src, node.mimeType)
+      : node.src;
+
+  return {
+    attributes: {
+      x: "0",
+      y: "0",
+      width: format(node.width),
+      height: format(node.height),
+      overflow: "hidden",
+    },
+    children: href
+      ? [
+          {
+            attributes: {
+              href,
+              x: format(node.baseX ?? 0),
+              y: format(node.baseY ?? 0),
+              width: format(node.baseWidth ?? node.width),
+              height: format(node.baseHeight ?? node.height),
+              preserveAspectRatio: "none",
+            },
+            key: "image",
+            tag: "image",
           },
-          key: "image",
-          tag: "image",
-        },
-      ]
-    : [],
-  key: node.id,
-  tag: "svg",
-});
+        ]
+      : [],
+    key: node.id,
+    tag: "svg",
+  };
+};
 
 const getLeafFrame = (node, bbox, context: ExportContext) => {
   const translate = `translate(${format(getNodeX(node) - context.offsetX)} ${format(

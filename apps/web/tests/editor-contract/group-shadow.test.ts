@@ -10,7 +10,7 @@ import {
 } from "@punchpress/engine";
 
 const GROUP_FILTER_TAG =
-  /<g opacity="0.5"><defs><filter [^>]*>.*<\/defs><g filter="url\(#pp-g\d+\)">/;
+  /<g opacity="0.5"[^>]*><defs><filter [^>]*>.*<\/defs><g filter="url\(#pp-g\d+\)"[^>]*>/;
 const FILTER_TAG = /<filter /g;
 const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 

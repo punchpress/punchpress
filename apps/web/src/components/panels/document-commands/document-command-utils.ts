@@ -5,8 +5,10 @@ export type DocumentCommand =
   | "import-svg"
   | "new"
   | "open"
+  | "open-folder"
   | "save"
-  | "save-as";
+  | "save-as"
+  | "save-folder";
 
 export const getDocumentCommandFromKeyEvent = (event: KeyboardEvent) => {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) {
@@ -39,7 +41,7 @@ export const getDocumentCommandFromKeyEvent = (event: KeyboardEvent) => {
 };
 
 export const getDocumentCommandErrorTitle = (command: DocumentCommand) => {
-  if (command === "open") {
+  if (command === "open" || command === "open-folder") {
     return "Couldn't open file";
   }
 
@@ -51,7 +53,11 @@ export const getDocumentCommandErrorTitle = (command: DocumentCommand) => {
     return "Couldn't create document";
   }
 
-  if (command === "save" || command === "save-as") {
+  if (
+    command === "save" ||
+    command === "save-as" ||
+    command === "save-folder"
+  ) {
     return "Couldn't save file";
   }
 

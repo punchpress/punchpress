@@ -3,6 +3,7 @@ import {
   DownloadIcon,
   FileInputIcon,
   FilePlus2Icon,
+  FolderIcon,
   FolderOpenIcon,
   SaveIcon,
 } from "lucide-react";
@@ -48,6 +49,14 @@ export const LayersMainMenu = ({
           </MenuItem>
           <MenuItem
             onClick={() => {
+              runDocumentCommandSafely("open-folder");
+            }}
+          >
+            <FolderIcon />
+            Open Folder...
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
               runDocumentCommandSafely("import-svg");
             }}
           >
@@ -72,6 +81,14 @@ export const LayersMainMenu = ({
             <SaveIcon />
             Save As...
             <MenuShortcut>⇧⌘S</MenuShortcut>
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              runDocumentCommandSafely("save-folder");
+            }}
+          >
+            <FolderIcon />
+            Save as Folder...
           </MenuItem>
           <MenuItem
             onClick={() => {

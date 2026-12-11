@@ -1,4 +1,10 @@
 import {
+  type ArtboardNodeDocument,
+  PUNCH_SVG_COMMENT,
+  PUNCH_SVG_FORMAT_VERSION,
+  PUNCH_SVG_NAMESPACE,
+} from "@punchpress/punch-schema";
+import {
   createPaintIdAllocator,
   serializeSvgElements,
 } from "../../appearance/appearance-svg";
@@ -8,8 +14,45 @@ import {
   createOutputInkReader,
   getDocumentInkSource,
 } from "../../render-tree/output-ink";
-import type { ExportContext } from "./export-context";
+import type { BakedNodeVisual, ExportContext } from "./export-context";
 import { paintChildren } from "./paint-export-tree";
+
+export interface BuildSvgExportOptions {
+  background?: string | null;
+  commentsJson?: string | null;
+  editable?: boolean;
+  fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
+  fontFilesByFontId?: ReadonlyMap<string, string>;
+  // When exporting a single artboard as a standalone frame SVG, frame metadata
+  // rides directly on the root <svg> and its children paint at the root level.
+  frameNode?: ArtboardNodeDocument | null;
+  height?: number;
+  offsetX?: number;
+  offsetY?: number;
+  resolveAssetHref?: (src: string, mimeType?: string) => string;
+  role?: "pasteboard";
+  rootId: string;
+  // Optional subset of direct children to paint under rootId (e.g. pasteboard).
+  rootNodes?: readonly any[];
+  width?: number;
+}
+
+const escapeAttr = (value: string) => {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("\r", "&#13;")
+    .replaceAll("\n", "&#10;")
+    .replaceAll("\t", "&#9;");
+};
+
+const formatAttrs = (attrs: Record<string, string>) => {
+  return Object.entries(attrs)
+    .map(([key, value]) => ` ${key}="${escapeAttr(value)}"`)
+    .join("");
+};
 
 // Serializes `rootId` (one artboard) or, for the document root, everything,
 // as SVG in paint order, with `offset` mapping document space to export
@@ -17,14 +60,7 @@ import { paintChildren } from "./paint-export-tree";
 export const buildSvgExport = (
   nodes: readonly any[],
   geometryById: Map<string, any>,
-  options: {
-    background?: string | null;
-    height?: number;
-    offsetX?: number;
-    offsetY?: number;
-    rootId: string;
-    width?: number;
-  }
+  options: BuildSvgExportOptions
 ) => {
   const width = options.width ?? ARTBOARD_WIDTH;
   const height = options.height ?? ARTBOARD_HEIGHT;
@@ -42,28 +78,108 @@ export const buildSvgExport = (
   }
 
   const getNode = (nodeId: string) => nodeById.get(nodeId);
+  const getChildren = (parentId: string) =>
+    childrenByParent.get(parentId) ?? [];
   const inkSource = getDocumentInkSource(nodes, geometryById, getNode);
+  const offsetX = options.offsetX ?? 0;
+  const offsetY = options.offsetY ?? 0;
   const context: ExportContext = {
+    editable: options.editable,
+    fallbackVisuals: options.fallbackVisuals,
+    fontFilesByFontId: options.fontFilesByFontId,
     geometryById,
+    getChildren,
     getNode,
     inkSource,
     makeId: createPaintIdAllocator(),
-    offsetX: options.offsetX ?? 0,
-    offsetY: options.offsetY ?? 0,
+    offsetX,
+    offsetY,
     paintChildren: (parentId, current) =>
       paintChildren(childrenByParent.get(parentId) ?? [], current),
     readInk: createOutputInkReader(inkSource),
+    resolveAssetHref: options.resolveAssetHref,
   };
-  const body = [
-    background
-      ? `<rect width="${format(width)}" height="${format(height)}" fill="${background}"/>`
-      : "",
-    serializeSvgElements(
-      nodeById.has(options.rootId)
-        ? paintChildren([nodeById.get(options.rootId)], context)
-        : context.paintChildren(options.rootId, context)
-    ),
-  ];
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${format(width)}" height="${format(height)}" viewBox="0 0 ${format(width)} ${format(height)}">${body.join("")}</svg>`;
+  let paintedRootElements;
+  if (options.frameNode) {
+    paintedRootElements = context.paintChildren(options.frameNode.id, context);
+  } else if (options.rootNodes) {
+    paintedRootElements = paintChildren(options.rootNodes, context);
+  } else if (nodeById.has(options.rootId)) {
+    paintedRootElements = paintChildren([nodeById.get(options.rootId)], context);
+  } else {
+    paintedRootElements = context.paintChildren(options.rootId, context);
+  }
+
+  const backgroundMarkup = background
+    ? `<rect${options.editable ? ' punch:role="background"' : ""} width="${format(width)}" height="${format(height)}" fill="${escapeAttr(background)}"/>`
+    : "";
+  const body = `${backgroundMarkup}${serializeSvgElements(paintedRootElements)}`;
+
+  const rootAttrs: Record<string, string> = {
+    xmlns: "http://www.w3.org/2000/svg",
+  };
+
+  if (options.editable) {
+    rootAttrs["xmlns:punch"] = PUNCH_SVG_NAMESPACE;
+  }
+
+  rootAttrs.width = format(width);
+  rootAttrs.height = format(height);
+  rootAttrs.viewBox = `0 0 ${format(width)} ${format(height)}`;
+
+  if (options.editable) {
+    rootAttrs["punch:format"] = PUNCH_SVG_FORMAT_VERSION;
+
+    if (options.frameNode) {
+      const frameNode = options.frameNode;
+      rootAttrs["punch:frame-id"] = frameNode.id;
+      rootAttrs["punch:frame-name"] = frameNode.name;
+      rootAttrs["punch:frame-x"] = format(frameNode.transform.x);
+      rootAttrs["punch:frame-y"] = format(frameNode.transform.y);
+      rootAttrs["punch:frame-background"] = frameNode.background ?? "none";
+      rootAttrs["punch:frame-locked"] = frameNode.locked ? "true" : "false";
+
+      const frameOpacity = frameNode.opacity ?? 1;
+      if (frameOpacity !== 1) {
+        rootAttrs["punch:frame-opacity"] = format(frameOpacity);
+      }
+
+      if (frameNode.visible === false) {
+        rootAttrs["punch:frame-visible"] = "false";
+      }
+
+      if (frameNode.selectionChannels?.length) {
+        const channels = frameNode.selectionChannels.map((channel) => ({
+          ...channel,
+          src: options.resolveAssetHref
+            ? options.resolveAssetHref(channel.src, "image/png")
+            : channel.src,
+        }));
+        rootAttrs["punch:selection-channels"] = JSON.stringify(channels);
+      }
+    } else {
+      if (options.role) {
+        rootAttrs["punch:role"] = options.role;
+      }
+
+      if (offsetX !== 0) {
+        rootAttrs["punch:offset-x"] = format(offsetX);
+      }
+
+      if (offsetY !== 0) {
+        rootAttrs["punch:offset-y"] = format(offsetY);
+      }
+    }
+
+    if (options.commentsJson) {
+      rootAttrs["punch:comments"] = options.commentsJson;
+    }
+  }
+
+  const header = options.editable
+    ? `<?xml version="1.0" encoding="UTF-8"?>\n<!--${PUNCH_SVG_COMMENT}-->\n`
+    : '<?xml version="1.0" encoding="UTF-8"?>\n';
+
+  return `${header}<svg${formatAttrs(rootAttrs)}>${body}</svg>`;
 };

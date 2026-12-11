@@ -2,18 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 import {
   createPunchFileFromNodes,
-  createPunchPackage,
   DocumentValidationError,
-  loadPunchPackageContents,
   parsePunchFile,
 } from "@punchpress/punch-schema";
-import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
 
 const IMAGE_SRC =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFgwJ/lhL1WQAAAABJRU5ErkJggg==";
 const MASK_SRC =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mNgYGD4z8DAwMAAAA0AAf8K0qoAAAAASUVORK5CYII=";
 const MASK_ISSUE = /mask/;
+const SHA256_PNG_ASSET_RE = /^assets\/[0-9a-f]{64}\.png$/;
 const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 
 const layerMask = {
@@ -84,23 +82,33 @@ const createMaskedNodes = () => [
   },
 ];
 
-describe("masks in .punch files", () => {
-  test("packaged save and load keep mask fields and mask pixels", () => {
+describe("masks in SVG and folder documents", () => {
+  test("folder workspace save and load keep mask fields and SHA-256 mask pixels", async () => {
     const editor = new Editor();
     editor.getState().loadNodes(createMaskedNodes() as never);
 
-    const packageBytes = createPunchPackage(editor.serializeDocument());
-    const entries = readZipArchive(packageBytes);
-    const maskEntry = [...entries.keys()].find((path) =>
-      path.includes("photo-mask")
+    const bundle = await editor.buildFolderWorkspaceAsync();
+    const maskAssetBytes = Buffer.from(MASK_SRC.split(",")[1], "base64");
+    const matchingAsset = [...bundle.assets.entries()].find(([, bytes]) =>
+      Buffer.from(bytes).equals(maskAssetBytes)
     );
     const reloaded = new Editor();
-    reloaded.loadDocument(loadPunchPackageContents(packageBytes));
+    await reloaded.loadFolderWorkspace({
+      assets: Object.fromEntries(bundle.assets),
+      commentsJson: bundle.commentsJson,
+      folderName: "mask-test",
+      fonts: [],
+      manifestJson: bundle.manifestJson,
+      rootVisualFiles: [],
+      svgFilesByName: {
+        ...Object.fromEntries(bundle.frameSvgs),
+        ...(bundle.pasteboardSvg
+          ? { "pasteboard.svg": bundle.pasteboardSvg }
+          : {}),
+      },
+    });
 
-    expect(maskEntry).toBe("assets/raster/photo-mask.png");
-    expect(Buffer.from(entries.get(maskEntry as string) as Uint8Array)).toEqual(
-      Buffer.from(MASK_SRC.split(",")[1], "base64")
-    );
+    expect(matchingAsset?.[0]).toMatch(SHA256_PNG_ASSET_RE);
     expect(reloaded.getNode("photo")?.mask).toEqual({
       ...layerMask,
       assetId: "asset:photo-mask",

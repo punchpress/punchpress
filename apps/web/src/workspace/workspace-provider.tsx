@@ -1,6 +1,10 @@
 import { DEFAULT_DOCUMENT_BASE_NAME } from "@punchpress/punch-schema";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createConfiguredEditor } from "@/editor-react/create-configured-editor";
+import {
+  getShadowRecovery,
+  getShadowRecoveryKey,
+} from "@/platform/shadow-recovery";
 import { createRoomAssetStore } from "@/platform/sync/room-asset-store";
 import { roomLink } from "@/platform/sync/room-link";
 import { getDocumentBaseName } from "@/platform/web-document-files";
@@ -21,6 +25,46 @@ import {
 } from "./workspace-file-identity";
 
 const SCRATCHPAD_TAB_ID = "scratchpad";
+const LEADING_DOT_SLASH_RE = /^\.\//;
+
+const loadOpenedDocumentIntoEditor = async (editor, openedDocument) => {
+  if (openedDocument.projectFonts?.length) {
+    editor.setProjectFonts(openedDocument.projectFonts);
+  }
+  await editor.initializeLocalFonts().catch(() => undefined);
+
+  if (!openedDocument.contents.trimStart().startsWith("<")) {
+    return editor.loadDocument(openedDocument.contents);
+  }
+
+  const resolveAssetBytes = openedDocument.assets
+    ? (relativePath: string) =>
+        openedDocument.assets?.[
+          relativePath.replace(LEADING_DOT_SLASH_RE, "")
+        ] ?? null
+    : undefined;
+  const resolution = await editor.loadSvgDocument(openedDocument.contents, {
+    resolveAssetBytes,
+  });
+
+  if (resolution.isPunchPressSvg) {
+    return resolution;
+  }
+
+  const shadowKey = getShadowRecoveryKey(
+    openedDocument.fileHandle,
+    openedDocument.fileName
+  );
+  const shadowRecovery = await getShadowRecovery(shadowKey);
+
+  return shadowRecovery
+    ? {
+        ...resolution,
+        shadowRecovery,
+        strippedSvgSource: openedDocument.contents,
+      }
+    : resolution;
+};
 
 const createTabId = () => {
   return `tab-${crypto.randomUUID()}`;
@@ -59,6 +103,7 @@ const createScratchpadTab = () =>
         fileKey: null,
         id: SCRATCHPAD_TAB_ID,
         kind: "room",
+        storageKind: "svg",
       }
     : {
         baseName: "Scratchpad",
@@ -67,15 +112,21 @@ const createScratchpadTab = () =>
         fileKey: null,
         id: SCRATCHPAD_TAB_ID,
         kind: "scratchpad",
+        storageKind: "svg",
       };
 
-const createFileTab = ({ baseName = DEFAULT_DOCUMENT_BASE_NAME, editor }) => ({
+const createFileTab = ({
+  baseName = DEFAULT_DOCUMENT_BASE_NAME,
+  editor,
+  storageKind = "svg",
+}) => ({
   baseName,
   editor,
   fileHandle: null,
   fileKey: null,
   id: createTabId(),
   kind: "file",
+  storageKind,
 });
 
 export const WorkspaceProvider = ({ children }) => {
@@ -190,8 +241,11 @@ export const WorkspaceProvider = ({ children }) => {
         }
 
         const editor = createConfiguredEditor();
-        await editor.initializeLocalFonts().catch(() => undefined);
-        const resolution = editor.loadDocument(openedDocument.contents);
+        const resolution = await loadOpenedDocumentIntoEditor(
+          editor,
+          openedDocument
+        );
+
         editor.markDocumentSaved();
 
         const nextTab = {
@@ -201,6 +255,63 @@ export const WorkspaceProvider = ({ children }) => {
           fileKey: getFileKey(openedDocument.fileHandle),
           id: createTabId(),
           kind: "file",
+          storageKind: "svg",
+        };
+
+        updateTabs([...tabsRef.current, nextTab]);
+        await focusTab(nextTab.id);
+
+        return { ...resolution, editor };
+      });
+    },
+    [focusTab, updateTabs]
+  );
+
+  const openFolderTab = useCallback(
+    (openedFolder) => {
+      return fileOpenQueueRef.current(async () => {
+        const existingTab = await findLiveMatchingFileTab(
+          () => tabsRef.current,
+          openedFolder.folderHandle
+        );
+
+        if (existingTab) {
+          await focusTab(existingTab.id);
+          const stillOpen = await findLiveMatchingFileTab(
+            () => tabsRef.current,
+            openedFolder.folderHandle
+          );
+
+          if (stillOpen) {
+            return {
+              empty: false,
+              folderName: openedFolder.folderName,
+              missingFonts: [],
+              replacementFont: null,
+              tier: 1,
+            };
+          }
+        }
+
+        const editor = createConfiguredEditor();
+        await editor.initializeLocalFonts().catch(() => undefined);
+        const resolution = await editor.loadFolderWorkspace(openedFolder);
+
+        if (resolution.empty) {
+          editor.dispose();
+          return resolution;
+        }
+
+        editor.markDocumentSaved();
+
+        const nextTab = {
+          baseName: openedFolder.folderName || DEFAULT_DOCUMENT_BASE_NAME,
+          editor,
+          fileHandle: openedFolder.folderHandle,
+          fileKey: getFileKey(openedFolder.folderHandle),
+          id: createTabId(),
+          kind: "file",
+          storageKind: "folder",
         };
 
         updateTabs([...tabsRef.current, nextTab]);
@@ -263,7 +374,7 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const updateTabFileIdentity = useCallback(
-    (tabId, { baseName, fileHandle }) => {
+    (tabId, { baseName, fileHandle, storageKind }) => {
       updateTabs((currentTabs) =>
         currentTabs.map((tab) => {
           if (tab.id !== tabId || tab.kind !== "file") {
@@ -275,6 +386,7 @@ export const WorkspaceProvider = ({ children }) => {
             baseName: baseName || tab.baseName,
             fileHandle: fileHandle || tab.fileHandle,
             fileKey: typeof fileHandle === "string" ? fileHandle : tab.fileKey,
+            storageKind: storageKind || tab.storageKind || "svg",
           };
         })
       );
@@ -317,15 +429,16 @@ export const WorkspaceProvider = ({ children }) => {
   const tabSummaries = useMemo(
     () =>
       tabs.map((tab) => ({
+        baseName: tab.baseName,
+        editor: tab.editor,
+        fileHandle: tab.fileHandle,
         id: tab.id,
         isActive: tab.id === activeTabId,
         isClosable: tab.id !== SCRATCHPAD_TAB_ID,
         isDirty: dirtyTabIds.has(tab.id),
         kind: tab.kind,
+        storageKind: tab.storageKind || "svg",
         title: getTabTitle(tab),
-        baseName: tab.baseName,
-        editor: tab.editor,
-        fileHandle: tab.fileHandle,
       })),
     [activeTabId, dirtyTabIds, tabs]
   );
@@ -340,12 +453,14 @@ export const WorkspaceProvider = ({ children }) => {
         id: activeTab.id,
         isDirty: dirtyTabIds.has(activeTab.id),
         kind: activeTab.kind,
+        storageKind: activeTab.storageKind || "svg",
         title: getTabTitle(activeTab),
       },
       closeTab,
       createNewFileTab,
       focusTab,
       openDocumentTab,
+      openFolderTab,
       openImageTab,
       // The room tab's editor, whichever tab is active (room mode only).
       roomEditor: roomLink ? scratchpadEditor : null,
@@ -361,6 +476,7 @@ export const WorkspaceProvider = ({ children }) => {
       createNewFileTab,
       focusTab,
       openDocumentTab,
+      openFolderTab,
       openImageTab,
       scratchpadEditor,
       tabSummaries,

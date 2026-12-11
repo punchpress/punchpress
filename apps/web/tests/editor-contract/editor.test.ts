@@ -1528,7 +1528,7 @@ describe("Editor shape export", () => {
 
     expect(svg).toContain("<path");
     expect(svg).toContain('fill="#000000"');
-    expect(svg).toContain('"shape":"star"');
+    expect(svg).toContain('punch:shape="star"');
   });
 
   test("exports visible paths without requiring fonts", async () => {
@@ -1540,7 +1540,7 @@ describe("Editor shape export", () => {
 
     expect(svg).toContain("<path");
     expect(svg).toContain('fill="#ffffff"');
-    expect(svg).toContain('"type":"path"');
+    expect(svg).toContain('punch:type="path"');
   });
 
   test("exports open vector contours without fill", async () => {
@@ -1612,7 +1612,7 @@ describe("Editor shape export", () => {
 
     expect(svg).toContain('fill="none"');
     expect(svg).toContain('stroke="#000000"');
-    expect(svg).toContain('"closed":false');
+    expect(svg).toContain("&quot;closed&quot;:false");
   });
 
   test("preserves inherited group opacity in SVG export", async () => {

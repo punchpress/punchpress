@@ -69,13 +69,21 @@ import { resetPasteSequence as resetEditorPasteSequence } from "./clipboard/clip
 import { UI_ACCENT } from "./constants";
 import { getEditorDebugDump } from "./debug-dump";
 import {
+  buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
+  createDocumentShadowRecoverySnapshotAsync as createEditorShadowRecoverySnapshotAsync,
   newDocument as createNewEditorDocument,
   exportDocument as exportEditorDocument,
   exportSelectedArtboardSvg as exportEditorSelectedArtboardSvg,
   loadDocument as loadEditorDocument,
+  loadFolderWorkspace as loadEditorFolderWorkspace,
+  loadSvgDocument as loadEditorSvgDocument,
+  saveDocumentSvgAsync as saveEditorDocumentSvgAsync,
   serializeDocument as serializeEditorDocument,
   serializeDocumentAsync as serializeEditorDocumentAsync,
 } from "./document/document-actions";
+import type { BakedNodeVisual } from "./document/svg-export/export-context";
+import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
+import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
 import {
   addEmptyLayer as addEditorEmptyLayer,
   bringToFront as bringEditorToFront,
@@ -180,7 +188,9 @@ import {
   requestLocalFonts as requestEditorLocalFonts,
   setBundledFonts as setEditorBundledFonts,
   setLastUsedFont as setEditorLastUsedFont,
+  setProjectFonts as setEditorProjectFonts,
 } from "./fonts/font-catalog-actions";
+import type { ProjectFontInput } from "./fonts/project-fonts";
 import {
   createPunchStore,
   DEFAULT_PAGE_ID,
@@ -517,8 +527,10 @@ export interface Editor {
   commentAnchors: { reset(): void };
   commentAuthor: CommentAuthor;
   availableFonts: any;
+  bakedVisualsByNodeId: Map<string, BakedNodeVisual>;
   container: HTMLElement | null;
   bundledFonts: LocalFontOption[];
+  projectFonts: LocalFontOption[];
   changeListeners: Set<() => void>;
   defaultFont: any;
   editingHistoryMark: any;
@@ -614,8 +626,10 @@ export class Editor {
     this.accent = accent;
     this.commentAuthor = commentAuthor;
     this.availableFonts = [];
+    this.bakedVisualsByNodeId = new Map();
     this.container = null;
     this.bundledFonts = [];
+    this.projectFonts = [];
     this.defaultFont = createLocalFontDescriptor(DEFAULT_LOCAL_FONT);
     this.getInitialLocalFontCatalog = null;
     this.lastUsedFont = null;
@@ -1178,6 +1192,10 @@ export class Editor {
 
   setBundledFonts(fonts: readonly (LocalFontDescriptor | LocalFontOption)[]) {
     setEditorBundledFonts(this, fonts);
+  }
+
+  setProjectFonts(fonts: readonly ProjectFontInput[]) {
+    return setEditorProjectFonts(this, fonts);
   }
 
   setFontBytesLoader(loadFontBytes) {
@@ -2154,6 +2172,18 @@ export class Editor {
     return await exportEditorDocument(this);
   }
 
+  async saveDocumentSvgAsync() {
+    return await saveEditorDocumentSvgAsync(this);
+  }
+
+  async buildFolderWorkspaceAsync() {
+    return await buildEditorFolderWorkspaceAsync(this);
+  }
+
+  async createShadowRecoverySnapshotAsync() {
+    return await createEditorShadowRecoverySnapshotAsync(this);
+  }
+
   async exportSelectedArtboardSvg(
     nodeId = this.selectedNodeId,
     options: { metadata?: boolean } = {}
@@ -3041,6 +3071,21 @@ export class Editor {
     this.cancelRasterResize();
     this.rasterAspectRatioLocks.clear();
     return loadEditorDocument(this, contents);
+  }
+
+  async loadSvgDocument(
+    svgSource: string,
+    options?: ParseSvgDocumentOptions
+  ) {
+    this.cancelRasterResize();
+    this.rasterAspectRatioLocks.clear();
+    return await loadEditorSvgDocument(this, svgSource, options);
+  }
+
+  async loadFolderWorkspace(folder: OpenedFolderContents) {
+    this.cancelRasterResize();
+    this.rasterAspectRatioLocks.clear();
+    return await loadEditorFolderWorkspace(this, folder);
   }
 
   /** Fills this (empty) editor with an image wrapped in a matching artboard. */

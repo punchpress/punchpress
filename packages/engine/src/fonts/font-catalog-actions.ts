@@ -60,11 +60,12 @@ export const getDefaultFont = (editor) => {
 
 export const getFontAvailability = (editor, font) => {
   const fontId = getLocalFontId(font);
-  const isBundledFont = (editor.bundledFonts || []).some(
-    (bundledFont) => bundledFont.id === fontId
-  );
+  const isBundledOrProjectFont = [
+    ...(editor.projectFonts || []),
+    ...(editor.bundledFonts || []),
+  ].some((bundledFont) => bundledFont.id === fontId);
 
-  if (isBundledFont) {
+  if (isBundledOrProjectFont) {
     return editor.fonts.getLoadState(font) === "error"
       ? "load-error"
       : "available";
@@ -136,6 +137,7 @@ export const setBundledFonts = (
 ) => {
   editor.bundledFonts = mergeFontOptions(fonts);
   editor.availableFonts = mergeFontOptions(
+    editor.projectFonts || [],
     editor.bundledFonts,
     editor.availableFonts
   );
@@ -152,6 +154,26 @@ export const setBundledFonts = (
   editor.getState().bumpFontRevision();
   preloadDefaultFont(editor);
   preloadFonts(editor);
+};
+
+export const setProjectFonts = (
+  editor,
+  fontInputs: readonly unknown[] = []
+) => {
+  const parsedEntries = editor.fonts.setProjectFonts(fontInputs);
+  editor.projectFonts = mergeFontOptions(
+    parsedEntries.map((entry) => entry.descriptor)
+  );
+  editor.availableFonts = mergeFontOptions(
+    editor.projectFonts,
+    editor.bundledFonts || [],
+    editor.availableFonts
+  );
+
+  editor.getState().bumpFontRevision();
+  preloadFonts(editor);
+
+  return parsedEntries;
 };
 
 export const loadLocalFontCatalog = (editor, loadCatalog, { force = false } = {}) => {
@@ -176,7 +198,11 @@ export const applyLocalFontCatalog = (
   editor,
   catalog: LocalFontCatalogResult
 ) => {
-  editor.availableFonts = mergeFontOptions(editor.bundledFonts, catalog.fonts);
+  editor.availableFonts = mergeFontOptions(
+    editor.projectFonts || [],
+    editor.bundledFonts,
+    catalog.fonts
+  );
 
   const preferredFont = resolveDefaultFont(
     editor.availableFonts,

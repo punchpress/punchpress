@@ -12,7 +12,12 @@ import {
   openRecentDocument,
 } from "./recent-documents.js";
 
-type OpenedFile = DesktopOpenedDocument | DesktopOpenedImage;
+import type { DesktopOpenedFolderPayload } from "./workspace-folders.js";
+
+type OpenedFile =
+  | DesktopOpenedDocument
+  | DesktopOpenedFolderPayload
+  | DesktopOpenedImage;
 
 interface CreateDocumentOpeningControllerOptions {
   emitOpenedDocument: (openedDocument: OpenedFile) => void;

@@ -22,7 +22,15 @@ interface InstallApplicationMenuOptions {
   clearRecentDocumentsFromMenu: () => Promise<void>;
   openRecentDocumentFromMenu: (filePath: string) => Promise<void>;
   sendDocumentCommand: (
-    command: "export" | "import-svg" | "new" | "open" | "save" | "save-as"
+    command:
+      | "export"
+      | "import-svg"
+      | "new"
+      | "open"
+      | "open-folder"
+      | "save"
+      | "save-as"
+      | "save-folder"
   ) => void;
   sendEditorCommand: (command: DesktopEditorCommand) => void;
 }
@@ -122,6 +130,10 @@ export const installApplicationMenu = async ({
           label: "Open...",
         },
         {
+          click: () => sendDocumentCommand("open-folder"),
+          label: "Open Folder...",
+        },
+        {
           click: () => sendDocumentCommand("import-svg"),
           label: "Import SVG...",
         },
@@ -134,6 +146,10 @@ export const installApplicationMenu = async ({
           accelerator: "CmdOrCtrl+Shift+S",
           click: () => sendDocumentCommand("save-as"),
           label: "Save As...",
+        },
+        {
+          click: () => sendDocumentCommand("save-folder"),
+          label: "Save as Folder...",
         },
         {
           accelerator: "CmdOrCtrl+E",

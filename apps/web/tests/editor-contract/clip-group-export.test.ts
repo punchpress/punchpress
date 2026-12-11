@@ -89,7 +89,10 @@ describe("clip group export", () => {
       image("above"),
     ]);
 
-    expect(body).not.toContain("base64,texture");
+    expect(body).toContain('<g display="none" punch:role="clip-stack">');
+    expect(body.indexOf("base64,texture")).toBeGreaterThan(
+      body.indexOf('<g display="none" punch:role="clip-stack">')
+    );
     expect(body).toContain("base64,above");
   });
 
@@ -106,7 +109,10 @@ describe("clip group export", () => {
       image("texture", { clipped: true }),
     ]);
 
-    expect(body).not.toContain("base64,texture");
+    expect(body).toContain('<g display="none" punch:role="clip-stack">');
+    expect(body.indexOf("base64,texture")).toBeGreaterThan(
+      body.indexOf('<g display="none" punch:role="clip-stack">')
+    );
   });
 
   test("nested shadowed clip bases paint their content once", async () => {

@@ -6,8 +6,10 @@ import {
   DOCUMENT_RECENT_DOCUMENTS_CHANGED_CHANNEL,
 } from "./desktop-channels.js";
 import { isAllowedExternalUrl } from "./helpers/external-links.js";
+import type { DesktopOpenedImage } from "./openable-files.js";
 import type { DesktopOpenedDocument } from "./recent-documents.js";
 import { isDev } from "./utils/is-dev.js";
+import type { DesktopOpenedFolderPayload } from "./workspace-folders.js";
 
 type CloseAction = "quit" | "quit-and-install" | "window";
 
@@ -215,7 +217,12 @@ export const createMainWindowController = () => {
     return true;
   };
 
-  const sendOpenedDocument = (openedDocument: DesktopOpenedDocument) => {
+  const sendOpenedDocument = (
+    openedDocument:
+      | DesktopOpenedDocument
+      | DesktopOpenedFolderPayload
+      | DesktopOpenedImage
+  ) => {
     sendToRenderer(DOCUMENT_OPENED_CHANNEL, openedDocument);
   };
 

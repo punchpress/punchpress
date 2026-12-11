@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-// Files the app opens: `.punch` documents, and PNG/JPG images that become a
+// Files the app opens: `.svg` documents, and PNG/JPG images that become a
 // new untitled document built around the image (never saved over the source,
 // never listed in recents).
 const IMAGE_MIME_TYPES = {
@@ -10,7 +10,7 @@ const IMAGE_MIME_TYPES = {
   ".png": "image/png",
 } as const;
 
-export const OPEN_DIALOG_EXTENSIONS = ["punch", "png", "jpg", "jpeg"];
+export const OPEN_DIALOG_EXTENSIONS = ["svg", "png", "jpg", "jpeg"];
 
 export type OpenableFileKind = "document" | "image";
 
@@ -19,7 +19,7 @@ export const getOpenableFileKind = (
 ): OpenableFileKind | null => {
   const extension = path.extname(filePath).toLowerCase();
 
-  if (extension === ".punch") {
+  if (extension === ".svg") {
     return "document";
   }
 

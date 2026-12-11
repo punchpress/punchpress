@@ -413,6 +413,38 @@ export {
   type ExportDocument,
   type ExportRegion,
   exportArtboardSvg,
+  exportDesignDocument,
   exportRegionSvg,
   getNodeExportBounds,
+  saveDesignDocumentSvg,
 } from "./document/export";
+export type { BakedNodeVisual } from "./document/svg-export/export-context";
+export {
+  buildFolderWorkspaceBundle,
+  type BuildFolderWorkspaceOptions,
+  type FolderWorkspaceBundle,
+  type OpenedFolderContents,
+  type OpenedFolderFontFile,
+  type OpenedFolderVisualFile,
+  type ParsedFolderWorkspaceResult,
+  parseFolderWorkspace,
+  WORKSPACE_COMMENTS_FILE_NAME,
+} from "./document/svg-document/folder-workspace";
+export {
+  type ExternalVisualEditInfo,
+  type FrameOverride,
+  isPunchPressSvg,
+  type ParsedSvgDocument,
+  type ParseSvgDocumentOptions,
+  parseSvgDocument,
+} from "./document/svg-document/parse-svg-document";
+export {
+  createShadowRecoverySnapshot,
+  restoreFromShadowRecoverySnapshot,
+  type ShadowRecoverySnapshot,
+} from "./document/svg-document/shadow-recovery";
+export {
+  parseProjectFontEntry,
+  type ProjectFontEntry,
+  type ProjectFontInput,
+} from "./fonts/project-fonts";

@@ -1,4 +1,8 @@
-import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "@punchpress/engine";
+import {
+  ARTBOARD_HEIGHT,
+  ARTBOARD_WIDTH,
+  restoreFromShadowRecoverySnapshot,
+} from "@punchpress/engine";
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
 import {
   getMissingDocumentFonts,
@@ -21,6 +25,7 @@ import {
   openSvgImportFile,
   type PunchRecentDocument,
 } from "@/platform/web-document-files";
+import { openFolderWorkspace } from "@/platform/web-folder-workspace";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { useEditor } from "../../../editor-react/use-editor";
 import {
@@ -31,10 +36,13 @@ import {
 import {
   saveDocumentTab as saveFileTab,
   saveDocumentTabAs as saveFileTabAs,
+  saveDocumentTabAsFolder as saveFileTabAsFolder,
 } from "./save-document-tab";
 import { useDocumentCommandTriggers } from "./use-document-command-triggers";
 import { useEditorModalBlocking } from "./use-editor-modal-blocking";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
+
+const LEADING_DOT_SLASH_RE = /^\.\//;
 
 const getSvgImportTargetCenter = (editor: ReturnType<typeof useEditor>) => {
   return (
@@ -89,7 +97,7 @@ export const useDocumentCommands = () => {
   );
 
   const showMissingFontWarning = useEffectEvent((resolution) => {
-    if (resolution.missingFonts.length === 0) {
+    if (!resolution?.missingFonts || resolution.missingFonts.length === 0) {
       return;
     }
 
@@ -105,6 +113,52 @@ export const useDocumentCommands = () => {
     });
   });
 
+  const showOpenNotices = useEffectEvent((resolution, openedDocument) => {
+    showMissingFontWarning(resolution);
+
+    if (resolution?.externalVisualEdits?.length > 0) {
+      const count = resolution.externalVisualEdits.length;
+      showToast({
+        message: `Preserved external vector edits on ${count} layer${count === 1 ? "" : "s"}.`,
+        type: "info",
+      });
+    }
+
+    if (resolution?.shadowRecovery && resolution?.editor) {
+      showToast({
+        actionProps: {
+          children: "Recover",
+          onClick: () => {
+            restoreFromShadowRecoverySnapshot(
+              resolution.shadowRecovery,
+              resolution.strippedSvgSource || "",
+              openedDocument?.assets
+                ? (relativePath: string) =>
+                    openedDocument.assets?.[
+                      relativePath.replace(LEADING_DOT_SLASH_RE, "")
+                    ] ?? null
+                : undefined
+            )
+              .then((restored) => {
+                resolution.editor.loadSnapshot(restored);
+                showToast({
+                  message: "Recovered editable PunchPress layers.",
+                  type: "success",
+                });
+              })
+              .catch((error) => {
+                handleActionError("open", error);
+              });
+          },
+        },
+        message:
+          "External edits stripped PunchPress metadata from this SVG. Recover editable layers?",
+        priority: "high",
+        type: "warning",
+      });
+    }
+  });
+
   const finishOpenedDocument = useEffectEvent(async (openedDocument) => {
     if (!openedDocument) {
       return;
@@ -115,16 +169,36 @@ export const useDocumentCommands = () => {
       return;
     }
 
+    if (openedDocument.kind === "folder") {
+      try {
+        const resolution = await workspace.openFolderTab(openedDocument);
+        if (resolution?.empty) {
+          showToast({
+            message: `No SVG, PNG, or JPG files found in "${resolution.folderName}".`,
+            type: "info",
+          });
+          return;
+        }
+        showOpenNotices(resolution, openedDocument);
+      } finally {
+        await refreshRecentDocuments();
+      }
+      return;
+    }
+
     try {
       const resolution = await workspace.openDocumentTab(openedDocument);
-      showMissingFontWarning(resolution);
+      showOpenNotices(resolution, openedDocument);
     } finally {
       await refreshRecentDocuments();
     }
   });
 
   const saveDocumentTab = useEffectEvent(
-    async (tab = workspace.activeTab, saveAs = false) => {
+    async (
+      tab = workspace.activeTab,
+      mode: "folder" | "save" | "save-as" = "save"
+    ) => {
       if (tab.kind === "scratchpad") {
         showToast({
           message: "Scratchpad saves automatically.",
@@ -133,17 +207,33 @@ export const useDocumentCommands = () => {
         return false;
       }
 
-      const save = saveAs ? saveFileTabAs : saveFileTab;
-      const saved = await save({
-        tab,
-        updateIdentity: workspace.updateTabFileIdentity,
-      });
+      let saved: { copy: boolean; fileName: string | null } | null = null;
+      if (mode === "folder") {
+        saved = await saveFileTabAsFolder({
+          tab,
+          updateIdentity: workspace.updateTabFileIdentity,
+        });
+      } else if (mode === "save-as") {
+        saved = await saveFileTabAs({
+          tab,
+          updateIdentity: workspace.updateTabFileIdentity,
+        });
+      } else {
+        saved = await saveFileTab({
+          tab,
+          updateIdentity: workspace.updateTabFileIdentity,
+        });
+      }
 
       if (!saved) {
         return false;
       }
 
-      const fileName = saved.fileName || `${tab.baseName}.punch`;
+      const fileName =
+        saved.fileName ||
+        (mode === "folder" || tab.storageKind === "folder"
+          ? tab.baseName
+          : `${tab.baseName}.svg`);
       showToast({
         message: saved.copy
           ? `Saved a copy as ${fileName}`
@@ -180,6 +270,11 @@ export const useDocumentCommands = () => {
     await finishOpenedDocument(openedDocument);
   });
 
+  const handleOpenFolder = useEffectEvent(async () => {
+    const openedFolder = await openFolderWorkspace();
+    await finishOpenedDocument(openedFolder);
+  });
+
   const handleImportSvg = useEffectEvent(async () => {
     const openedSvg = await openSvgImportFile();
 
@@ -187,11 +282,11 @@ export const useDocumentCommands = () => {
       return;
     }
 
-    const embedded = tryParseEmbeddedDocument(openedSvg.contents);
+    const embedded = await tryParseEmbeddedDocument(openedSvg.contents);
 
     if (embedded.kind === "document") {
       await workspace.openDocumentTab({
-        contents: embedded.documentJson,
+        contents: openedSvg.contents,
         fileHandle: null,
         fileName: openedSvg.fileName,
       });
@@ -260,18 +355,28 @@ export const useDocumentCommands = () => {
         return;
       }
 
+      if (command === "open-folder") {
+        await handleOpenFolder();
+        return;
+      }
+
       if (command === "import-svg") {
         await handleImportSvg();
         return;
       }
 
       if (command === "save") {
-        await saveDocumentTab(workspace.activeTab);
+        await saveDocumentTab(workspace.activeTab, "save");
         return;
       }
 
       if (command === "save-as") {
-        await saveDocumentTab(workspace.activeTab, true);
+        await saveDocumentTab(workspace.activeTab, "save-as");
+        return;
+      }
+
+      if (command === "save-folder") {
+        await saveDocumentTab(workspace.activeTab, "folder");
         return;
       }
 

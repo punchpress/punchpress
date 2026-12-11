@@ -1,12 +1,9 @@
-import {
-  createPunchPackage,
-  PUNCH_DOCUMENT_MIME_TYPE,
-} from "@punchpress/punch-schema";
+import { PUNCH_SVG_MIME_TYPE } from "@punchpress/punch-schema";
 import { fileSave } from "browser-fs-access";
 import { rememberBrowserRecentDocument } from "./browser-recent-documents";
 import type { PunchDocumentHandle } from "./web-document-files";
 
-export type SaveFormat = "jpg" | "png" | "punch" | "svg";
+export type SaveFormat = "jpg" | "png" | "svg";
 
 export interface SaveFileAsResult {
   fileHandle: PunchDocumentHandle;
@@ -36,20 +33,19 @@ const SAVE_FORMATS: Record<
     extensions: [".png"],
     mimeType: "image/png",
   },
-  punch: {
-    description: "PunchPress document",
-    extensions: [".punch"],
-    mimeType: PUNCH_DOCUMENT_MIME_TYPE,
+  svg: {
+    description: "PunchPress SVG",
+    extensions: [".svg"],
+    mimeType: PUNCH_SVG_MIME_TYPE,
   },
-  svg: { description: "SVG", extensions: [".svg"], mimeType: "image/svg+xml" },
 };
 
 export const getSaveFormatMimeType = (format: SaveFormat) =>
   SAVE_FORMATS[format].mimeType;
 
-export const encodePunchDocument = (contents: string) =>
-  new Blob([createPunchPackage(contents)], {
-    type: PUNCH_DOCUMENT_MIME_TYPE,
+export const encodeSvgDocument = (svgContents: string) =>
+  new Blob([svgContents], {
+    type: PUNCH_SVG_MIME_TYPE,
   });
 
 /**
@@ -120,7 +116,7 @@ const saveWithPicker = async ({
   await writable.write(blob);
   await writable.close();
 
-  if (format === "punch") {
+  if (format === "svg") {
     await rememberBrowserRecentDocument(handle);
   }
 

@@ -19,6 +19,9 @@ export interface SvgElement {
   attributes: Readonly<Record<string, string>>;
   children?: readonly SvgElement[];
   key: string;
+  // Pre-serialized SVG markup used to preserve previously baked visual subtrees
+  // (e.g. text nodes whose font is unavailable during Cmd+S).
+  rawMarkup?: string;
   tag:
     | "clipPath"
     | "defs"

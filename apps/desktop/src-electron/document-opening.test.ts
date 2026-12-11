@@ -20,16 +20,17 @@ afterEach(async () => {
 });
 
 describe("document opening from Finder and argv", () => {
-  test("accepts punch documents and PNG/JPG images, ignores everything else", () => {
+  test("accepts SVG documents and PNG/JPG images, ignores everything else", () => {
     expect(
       extractOpenDocumentPathsFromArgv([
-        "/tmp/a.punch",
+        "/tmp/a.svg",
         "/tmp/b.PNG",
         "/tmp/c.jpeg",
+        "/tmp/legacy.punch",
         "/tmp/notes.txt",
         "--inspect",
       ])
-    ).toEqual(["/tmp/a.punch", "/tmp/b.PNG", "/tmp/c.jpeg"]);
+    ).toEqual(["/tmp/a.svg", "/tmp/b.PNG", "/tmp/c.jpeg"]);
   });
 
   test("sends an opened image to the renderer without touching recents", async () => {
