@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.1 - 2026-12-11
+
+### Changed
+
+- PunchPress has a new four-color logo and matching Mac icon.
+- Click the zoom percentage to open Navigator, where you can pan across the artwork, fit it to the canvas or reset to 100%. Drag the percentage to zoom directly. Undo and Redo sit at the bottom left when space allows, leaving more room for document tabs.
+- With nothing selected, the inspector shows snapping and a compact artboard menu. It lists only missing fonts.
+- Selected layers use a neutral highlight with more separation from the Layers heading.
+
+### Fixed
+
+- The tool dock now fits its contents when the window is narrow, with matching heights and rounded corners across the bottom controls.
+
 ## v0.13.0 - 2026-12-11
 
 ### Added
