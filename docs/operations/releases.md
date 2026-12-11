@@ -41,6 +41,19 @@ Prefer clean breaks over compatibility layers unless the user asks otherwise.
 
 ## Prerequisites
 
+### Automated GitHub Actions release (default)
+
+Configure these secrets in the `production` GitHub Actions Environment
+(`Settings › Environments › production`):
+
+- `CSC_LINK` — base64-encoded Apple `Developer ID Application` `.p12` certificate (`base64 -i cert.p12 | pbcopy`)
+- `CSC_KEY_PASSWORD` — password for the `.p12` certificate
+- `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` — Apple notarization credentials
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` — S3 publish credentials for `punchpress-electron-app-209596837609-us-east-1-an`
+- `HUGEICONS_LICENSE_KEY` — npm registry token for `@hugeicons-pro/*`
+
+### Manual Mac fallback
+
 - Repo `.env` contains `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
   `APPLE_TEAM_ID`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`.
 - Release Mac has the Apple `Developer ID Application` certificate.
@@ -127,46 +140,40 @@ Use `--since-ref <git-ref>` only when the automatic baseline is wrong.
 
 ```bash
 bun run release:check
-bun run build:desktop:unsigned
+```
+
+6. Commit and push to `main` (or merge a release PR):
+
+```bash
+git add CHANGELOG.md apps/desktop/package.json apps/web/package.json
+git commit -m "release: vX.Y.Z"
+git push origin main
+```
+
+Merging or pushing a version bump in `apps/desktop/package.json` to `main`
+automatically triggers `.github/workflows/release.yml`, which:
+
+- validates `bun run release:check` (also runs on PRs touching version files or `CHANGELOG.md`)
+- builds, signs, notarizes, and uploads the macOS DMG, ZIP, blockmaps, and
+  `latest-mac.yml` to S3 on `macos-15`
+- verifies the built artifacts via `bun run release:check-desktop-artifacts`
+- creates the annotated `vX.Y.Z` tag and GitHub Release from `CHANGELOG.md`
+  (idempotent if the tag or release already exists)
+
+You can also trigger `.github/workflows/release.yml` manually from the GitHub
+Actions tab (`workflow_dispatch`) to publish the current version on `main`.
+
+7. Manual fallback (only if publishing directly from a release Mac instead of CI):
+
+```bash
+git tag -a vX.Y.Z -m "release: vX.Y.Z"
+git push origin main --follow-tags
+bun install --frozen-lockfile
+bun run publish:desktop
 bun run release:check-desktop-artifacts
 ```
 
-On the release Mac, also run:
-
-```bash
-bun run build:desktop
-```
-
-6. Commit, tag, and push:
-
-```bash
-git add CHANGELOG.md apps/desktop/package.json apps/web/package.json bun.lock
-git commit -m "release: vX.Y.Z"
-git tag -a vX.Y.Z -m "release: vX.Y.Z"
-git push origin main --follow-tags
-```
-
-7. Create the GitHub Release from the pushed tag:
-
-```bash
-tmp_notes_file="$(mktemp)"
-bun run release:notes -- --version X.Y.Z > "$tmp_notes_file"
-gh release create vX.Y.Z --title vX.Y.Z --notes-file "$tmp_notes_file"
-rm "$tmp_notes_file"
-```
-
-Do not rely on the annotated tag message as the GitHub Release body.
-
-8. Publish desktop artifacts from the release Mac:
-
-```bash
-git checkout vX.Y.Z
-bun install --frozen-lockfile
-bun run build:desktop
-bun run publish:desktop
-```
-
-9. Validate the published updater feed:
+8. Validate the published updater feed:
 
 - confirm `latest-mac.yml`, the DMG, ZIP, and blockmap exist in S3 under the
   `mac/` prefix
