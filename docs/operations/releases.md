@@ -48,6 +48,8 @@ Grotto):
 
 - `GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` (Repository secret) — loads `op://CI/HugeIcons Pro - Merchbase/credential`
 - `GH_RELEASE_AGENT_TOOLING_OP_TOKEN` (`production` Environment secret, locked to `main`) — read-only on the `Tooling` vault (loads Apple signing `.p12`, Apple notarization, and S3 release credentials)
+- A self-hosted Apple Silicon macOS runner registered on `punchpress/punchpress` with label `punchpress` (`runs-on: [self-hosted, punchpress]`)
+- In `Settings › Actions › General`, set fork pull request workflows to **Require approval for all outside collaborators** so untrusted PRs cannot target the self-hosted runner
 
 ### Manual Mac fallback
 
@@ -152,7 +154,7 @@ automatically triggers `.github/workflows/release.yml`, which:
 
 - validates `bun run release:check` (also runs on PRs touching version files or `CHANGELOG.md`)
 - builds, signs, notarizes, and uploads the macOS DMG, ZIP, blockmaps, and
-  `latest-mac.yml` to S3 on `macos-15`
+  `latest-mac.yml` to S3 on the self-hosted `punchpress` macOS runner
 - verifies the built artifacts via `bun run release:check-desktop-artifacts`
 - creates the annotated `vX.Y.Z` tag and GitHub Release from `CHANGELOG.md`
   (idempotent if the tag or release already exists)

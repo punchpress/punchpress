@@ -79,7 +79,7 @@ jobs:
     needs: plan
     if: needs.plan.result == 'success' && needs.plan.outputs.should_publish == 'true'
     environment: production
-    runs-on: macos-15
+    runs-on: [self-hosted, punchpress]
     timeout-minutes: 45
     permissions:
       contents: read
