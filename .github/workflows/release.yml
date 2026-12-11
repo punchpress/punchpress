@@ -122,10 +122,13 @@ jobs:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_RELEASE_AGENT_TOOLING_OP_TOKEN }}
           APPLE_ID: op://Tooling/Apple Notarization - Merchbase/username
           APPLE_APP_SPECIFIC_PASSWORD: op://Tooling/Apple Notarization - Merchbase/credential
-          CSC_LINK: op://Tooling/Apple Signing - Haus/certificates p12 base64
-          CSC_KEY_PASSWORD: op://Tooling/Apple Signing - Haus/password
+          APPLE_SIGNING_P12_BASE64: op://Tooling/Apple Signing - Haus/certificates p12 base64
+          APPLE_SIGNING_P12_PASSWORD: op://Tooling/Apple Signing - Haus/password
           AWS_ACCESS_KEY_ID: op://Tooling/S3 Release - Merchbase Desktop/username
           AWS_SECRET_ACCESS_KEY: op://Tooling/S3 Release - Merchbase Desktop/credential
+
+      - name: Import Apple signing certificate into temporary keychain
+        run: bash scripts/release/setup-apple-signing.sh
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -143,10 +146,15 @@ jobs:
       - name: Build, sign, notarize, and upload desktop artifacts to S3
         env:
           APPLE_TEAM_ID: XJ8RZZT99R
+          CSC_NAME: Zachary Adam Knickerbocker (XJ8RZZT99R)
         run: bun run publish:desktop
 
       - name: Verify desktop release artifacts
         run: bun run release:check-desktop-artifacts
+
+      - name: Clean up Apple signing keychain
+        if: ${{ always() }}
+        run: bash scripts/release/cleanup-apple-signing.sh
 
   finalize_release:
     name: Create tag and GitHub Release
