@@ -12,7 +12,6 @@ import {
 } from "@punchpress/engine";
 import {
   createPunchFileFromNodes,
-  createPunchPackage,
   MissingDocumentFontsError,
 } from "@punchpress/punch-schema";
 import { readFontFile } from "../src/font-directory";
@@ -101,7 +100,7 @@ const createFixture = () => {
   };
 
   return {
-    bytes: createPunchPackage(
+    bytes: new TextEncoder().encode(
       createPunchFileFromNodes([frame, image, text, other, otherText] as any)
     ),
     imageId: image.id,

@@ -1,6 +1,13 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { app } from "electron";
+import {
+  type DesktopOpenedFolderPayload,
+  type DesktopProjectFontPayload,
+  readSiblingAssets,
+  readSiblingProjectFonts,
+  readWorkspaceFolderAtPath,
+} from "./workspace-folders.js";
 
 const MAX_RECENT_DOCUMENTS = 10;
 const RECENT_DOCUMENTS_FILE_NAME = "recent-documents.json";
@@ -12,9 +19,11 @@ export interface DesktopRecentDocument {
 }
 
 export interface DesktopOpenedDocument {
-  contents: ArrayBuffer;
+  assets?: Record<string, ArrayBuffer>;
+  contents: ArrayBuffer | string;
   fileHandle: string;
   fileName: string;
+  projectFonts?: DesktopProjectFontPayload[];
 }
 
 let cachedRecentDocuments: DesktopRecentDocument[] | null = null;
@@ -158,16 +167,29 @@ export const clearRecentDocuments = async () => {
 
 export const readDocumentAtPath = async (
   filePath: string
-): Promise<DesktopOpenedDocument> => {
+): Promise<DesktopOpenedDocument | DesktopOpenedFolderPayload> => {
+  const fileStat = await stat(filePath);
+
+  if (fileStat.isDirectory()) {
+    return readWorkspaceFolderAtPath(filePath);
+  }
+
   const contents = await readFile(filePath);
+  const directory = path.dirname(filePath);
+  const [assets, projectFonts] = await Promise.all([
+    readSiblingAssets(directory),
+    readSiblingProjectFonts(directory),
+  ]);
 
   return {
+    ...(Object.keys(assets).length > 0 ? { assets } : {}),
     contents: contents.buffer.slice(
       contents.byteOffset,
       contents.byteOffset + contents.byteLength
     ),
     fileHandle: filePath,
     fileName: path.basename(filePath),
+    ...(projectFonts.length > 0 ? { projectFonts } : {}),
   };
 };
 

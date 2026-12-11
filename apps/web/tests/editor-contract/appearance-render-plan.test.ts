@@ -281,14 +281,14 @@ describe("appearance render plan", () => {
       ] as never);
     editor.moveNodeToParent("x", "root");
 
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
-    const groupStart = body.indexOf('<g opacity="0.5">');
+    const body = await editor.exportDocument();
+    const groupStart = body.indexOf('<g opacity="0.5"');
     const groupBody = body.slice(groupStart, body.lastIndexOf("</g>"));
 
     // One wrapper owns the group opacity; the opaque child carries none and
     // the 0.5 child carries only its own. Overlap alpha is 0.5, not 0.75.
     expect(groupStart).toBeGreaterThanOrEqual(0);
-    expect(groupBody.match(/opacity="0.25"/g)).toBeNull();
-    expect(body.match(/opacity="/g)).toHaveLength(2);
+    expect(groupBody.match(/ opacity="0.25"/g)).toBeNull();
+    expect(body.match(/ opacity="/g)).toHaveLength(2);
   });
 });

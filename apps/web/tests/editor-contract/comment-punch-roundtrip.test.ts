@@ -1,16 +1,10 @@
 import { expect, test } from "bun:test";
 import { createDefaultShapeNode, Editor } from "@punchpress/engine";
-import {
-  createPunchPackage,
-  loadPunchPackageContents,
-  punchSchema,
-} from "@punchpress/punch-schema";
+import { punchSchema } from "@punchpress/punch-schema";
 
-const reopen = (editor: Editor) => {
+const reopen = async (editor: Editor) => {
   const reopened = new Editor();
-  reopened.loadDocument(
-    loadPunchPackageContents(createPunchPackage(editor.serializeDocument()))
-  );
+  await reopened.loadSvgDocument(await editor.saveDocumentSvgAsync());
   return reopened;
 };
 
@@ -23,7 +17,7 @@ const describeThreads = (editor: Editor) =>
     work: thread.work?.status ?? null,
   }));
 
-test("comments save into the .punch package, reopen equal, and never reuse a number", () => {
+test("comments save into the SVG document, reopen equal, and never reuse a number", async () => {
   const editor = new Editor();
   editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
   editor.markDocumentSaved();
@@ -45,7 +39,7 @@ test("comments save into the .punch package, reopen equal, and never reuse a num
   );
   editor.deleteThread(third);
 
-  const reopened = reopen(editor);
+  const reopened = await reopen(editor);
 
   expect(describeThreads(reopened)).toEqual([
     {

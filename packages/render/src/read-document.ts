@@ -1,36 +1,42 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import type { ExportDocument } from "@punchpress/engine";
+import {
+  type ExportDocument,
+  parseSvgDocument,
+} from "@punchpress/engine";
 import {
   getSnapshotNodes,
-  isPunchPackageBytes,
-  loadPunchPackageContents,
   type NodeDocument,
   parsePunchFile,
+  serializePunchFile,
 } from "@punchpress/punch-schema";
 
-// Package bytes or JSON text → paint-ordered nodes with image `src` joined
-// from their assets, the shape the engine export reads.
+// Editable SVG text/bytes or snapshot JSON → paint-ordered nodes with image
+// `src` joined from their assets, the shape the engine export reads.
 export const readDocument = async (
   document: Uint8Array | string
 ): Promise<ExportDocument> => {
-  const contents = readContents(document);
+  const text =
+    typeof document === "string"
+      ? document
+      : new TextDecoder().decode(document);
 
-  const nodes = await Promise.all(
-    getSnapshotNodes(parsePunchFile(contents)).map(inlineImageSource)
-  );
-
-  return { contents, nodes };
-};
-
-const readContents = (document: Uint8Array | string) => {
-  if (typeof document === "string") {
-    return document;
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith("<")) {
+    const parsed = await parseSvgDocument(text);
+    const nodes = await Promise.all(parsed.nodes.map(inlineImageSource));
+    return {
+      commentRecords: parsed.commentRecords,
+      contents: serializePunchFile(parsed.snapshot),
+      nodes,
+    };
   }
 
-  return isPunchPackageBytes(document)
-    ? loadPunchPackageContents(document)
-    : new TextDecoder().decode(document);
+  const nodes = await Promise.all(
+    getSnapshotNodes(parsePunchFile(text)).map(inlineImageSource)
+  );
+
+  return { contents: text, nodes };
 };
 
 // SVG drawn through an <img> cannot fetch, so a host-stored asset URL becomes

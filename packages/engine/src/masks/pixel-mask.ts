@@ -11,7 +11,8 @@ import type { PixelMaskPlan } from "./mask-plan";
 // them (flood out the inverted pixels), then blur, then density.
 export const buildPixelMask = (
   plan: PixelMaskPlan,
-  target: MaskSpaceTarget
+  target: MaskSpaceTarget,
+  editable = false
 ) => {
   const region = getFilterRegion(plan, target);
   const { height, width, x, y } = plan.bounds;
@@ -26,6 +27,7 @@ export const buildPixelMask = (
       attributes: {
         href: plan.src,
         preserveAspectRatio: "none",
+        ...(editable ? { "punch:role": "layer-mask-image" } : {}),
         ...pixelRegion,
         result: "pixels",
       },

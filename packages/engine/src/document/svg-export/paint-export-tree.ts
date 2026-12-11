@@ -1,9 +1,19 @@
+import {
+  computeNodeSourceHash,
+  getLocalFontId,
+  serializeNodeToPunchAttributes,
+} from "@punchpress/punch-schema";
 import type { SvgElement } from "../../appearance/appearance-elements";
 import { buildEffectFilter } from "../../effects/effect-filter";
 import { getPaintUnits } from "../../masks/mask-plan";
 import { format } from "../../primitives/math";
 import type { ExportContext } from "./export-context";
-import { type ExportLayer, getExportLayer } from "./export-layer";
+import {
+  type ExportLayer,
+  getExportLayer,
+  getImageElement,
+} from "./export-layer";
+import { computeRenderHashFromSvgElements } from "./render-hash";
 
 // Paints a parent's children bottom to top. Containers recurse through
 // `paintChildren`, so groups, masks, and clip groups keep their structure.
@@ -18,7 +28,212 @@ export const paintChildren = (
   });
 };
 
+const hasLayerMaskImage = (elements: readonly SvgElement[]): boolean => {
+  for (const element of elements) {
+    if (element.attributes["punch:role"] === "layer-mask-image") {
+      return true;
+    }
+
+    if (element.children && hasLayerMaskImage(element.children)) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+const resolveNodeMaskHref = (node, context: ExportContext): string | null => {
+  const src = node.mask?.src;
+  if (!src) {
+    return null;
+  }
+
+  return context.resolveAssetHref
+    ? context.resolveAssetHref(src, "image/png")
+    : src;
+};
+
+const resolveSelectionChannels = (node, context: ExportContext) => {
+  if (!node.selectionChannels?.length) {
+    return undefined;
+  }
+
+  return node.selectionChannels.map((channel) => ({
+    ...channel,
+    src: context.resolveAssetHref
+      ? context.resolveAssetHref(channel.src, "image/png")
+      : channel.src,
+  }));
+};
+
+const buildEditableNodeAttrs = (node, context: ExportContext) => {
+  const resolvedMaskHref = resolveNodeMaskHref(node, context);
+  const inlineMaskHrefInAttr =
+    resolvedMaskHref && !resolvedMaskHref.startsWith("data:")
+      ? resolvedMaskHref
+      : null;
+  const fontFile =
+    node.type === "text"
+      ? (context.fontFilesByFontId?.get(getLocalFontId(node.font)) ?? null)
+      : null;
+  const attrs = serializeNodeToPunchAttributes(node, {
+    fontFile,
+    maskHref: inlineMaskHrefInAttr,
+    offsetX: context.offsetX,
+    offsetY: context.offsetY,
+    selectionChannels: resolveSelectionChannels(node, context),
+  });
+  const sourceHash = computeNodeSourceHash(attrs);
+  attrs["punch:source-hash"] = sourceHash;
+
+  return { attrs, resolvedMaskHref, sourceHash };
+};
+
+const withStoredMaskAssetIfNeeded = (
+  nodeId: string,
+  children: SvgElement[],
+  resolvedMaskHref: string | null
+): SvgElement[] => {
+  if (
+    !resolvedMaskHref ||
+    !resolvedMaskHref.startsWith("data:") ||
+    hasLayerMaskImage(children)
+  ) {
+    return children;
+  }
+
+  return [
+    defs(`${nodeId}-mask-asset`, [
+      {
+        attributes: {
+          href: resolvedMaskHref,
+          "punch:role": "layer-mask-image",
+        },
+        key: `${nodeId}-mask-image`,
+        tag: "image",
+      },
+    ]),
+    ...children,
+  ];
+};
+
+const paintEditableVectorChildren = (
+  vectorNode,
+  context: ExportContext
+): SvgElement => {
+  const pathNodes = context
+    .getChildren(vectorNode.id)
+    .filter((child) => child.type === "path");
+  const childElements = pathNodes.map((pathNode) => {
+    const { attrs } = buildEditableNodeAttrs(pathNode, context);
+    return group(`${pathNode.id}-vector-child`, attrs, []);
+  });
+
+  return group(
+    `${vectorNode.id}-vector-children`,
+    { display: "none", "punch:role": "vector-children" },
+    childElements
+  );
+};
+
+const paintEditableNode = (node, context: ExportContext): SvgElement[] => {
+  const { attrs, resolvedMaskHref, sourceHash } = buildEditableNodeAttrs(
+    node,
+    context
+  );
+  const displayAttrs = node.visible === false ? { display: "none" } : {};
+
+  if (node.type === "empty") {
+    return [group(node.id, { ...attrs, ...displayAttrs }, [])];
+  }
+
+  const layer = getExportLayer(node, context);
+
+  if (node.type === "group" || node.type === "artboard") {
+    const content = layer ? compositeLayer(layer, context) : [];
+    const finalChildren = withStoredMaskAssetIfNeeded(
+      node.id,
+      content,
+      resolvedMaskHref
+    );
+    return [group(node.id, { ...attrs, ...displayAttrs }, finalChildren)];
+  }
+
+  if (node.type === "vector") {
+    const visualElements = layer ? compositeLayer(layer, context) : [];
+    const visualChildren = withStoredMaskAssetIfNeeded(
+      node.id,
+      visualElements,
+      resolvedMaskHref
+    );
+    if (visualElements.length > 0) {
+      attrs["punch:render-hash"] =
+        computeRenderHashFromSvgElements(visualElements);
+    }
+
+    return [
+      group(node.id, { ...attrs, ...displayAttrs }, [
+        group(
+          `${node.id}-visual`,
+          { "punch:role": "visual" },
+          visualChildren
+        ),
+        paintEditableVectorChildren(node, context),
+      ]),
+    ];
+  }
+
+  if (node.type === "text" && !layer) {
+    const fallback = context.fallbackVisuals?.get(node.id);
+    const preservedChildren: SvgElement[] =
+      fallback && fallback.sourceHash === sourceHash && fallback.markup
+        ? [
+            {
+              attributes: {},
+              key: `${node.id}-preserved`,
+              rawMarkup: fallback.markup,
+              tag: "g",
+            },
+          ]
+        : [];
+
+    if (fallback && fallback.sourceHash === sourceHash && fallback.renderHash) {
+      attrs["punch:render-hash"] = fallback.renderHash;
+    }
+
+    const finalChildren = withStoredMaskAssetIfNeeded(
+      node.id,
+      preservedChildren,
+      resolvedMaskHref
+    );
+    return [group(node.id, { ...attrs, ...displayAttrs }, finalChildren)];
+  }
+
+  let visualElements = layer ? compositeLayer(layer, context) : [];
+
+  if (node.type === "image" && visualElements.length === 0) {
+    visualElements = [getImageElement(node, context)];
+  }
+
+  if (visualElements.length > 0) {
+    attrs["punch:render-hash"] =
+      computeRenderHashFromSvgElements(visualElements);
+  }
+
+  const finalChildren = withStoredMaskAssetIfNeeded(
+    node.id,
+    visualElements,
+    resolvedMaskHref
+  );
+
+  return [group(node.id, { ...attrs, ...displayAttrs }, finalChildren)];
+};
+
 const paintNode = (node, context: ExportContext): SvgElement[] => {
+  if (context.editable) {
+    return paintEditableNode(node, context);
+  }
+
   if (node.visible === false) {
     return [];
   }
@@ -41,13 +256,27 @@ const compositeLayer = (
       defs(`${filterId}-defs`, [
         buildEffectFilter(layer.effects, filterId, { shadowsOnly }),
       ]),
-      group(`${filterId}-owner`, { filter: `url(#${filterId})` }, elements),
+      group(
+        `${filterId}-owner`,
+        {
+          filter: `url(#${filterId})`,
+          ...(context.editable ? { "punch:role": "effects" } : {}),
+        },
+        elements
+      ),
     ];
   }
 
   if (opacity < 1) {
     elements = [
-      group(`${layer.key}-opacity`, { opacity: format(opacity) }, elements),
+      group(
+        `${layer.key}-opacity`,
+        {
+          opacity: format(opacity),
+          ...(context.editable ? { "punch:role": "opacity" } : {}),
+        },
+        elements
+      ),
     ];
   }
 
@@ -67,20 +296,51 @@ const paintClipGroup = (
   context: ExportContext
 ): SvgElement[] => {
   if (base.visible === false || base.type === "empty") {
-    return [];
+    return context.editable
+      ? [
+          ...paintEditableNode(base, context),
+          group(
+            `${base.id}-hidden-clipped`,
+            { display: "none", "punch:role": "clip-stack" },
+            clipped.flatMap((node) => paintEditableNode(node, context))
+          ),
+        ]
+      : [];
   }
 
   const layer = getExportLayer(base, context);
   const ink = context.readInk(base.id);
 
   if (!(layer && ink)) {
-    return [];
+    return context.editable
+      ? [
+          ...paintEditableNode(base, context),
+          group(
+            `${base.id}-hidden-clipped`,
+            { display: "none", "punch:role": "clip-stack" },
+            clipped.flatMap((node) => paintEditableNode(node, context))
+          ),
+        ]
+      : [];
+  }
+
+  const hasVisibleClipped = clipped.some((node) => node.visible !== false);
+
+  if (!hasVisibleClipped) {
+    return context.editable
+      ? [
+          ...paintEditableNode(base, context),
+          ...clipped.flatMap((node) => paintEditableNode(node, context)),
+        ]
+      : compositeLayer(layer, context);
   }
 
   const stack = clipped.flatMap((node) => paintNode(node, context));
 
   if (stack.length === 0) {
-    return compositeLayer(layer, context);
+    return context.editable
+      ? paintEditableNode(base, context)
+      : compositeLayer(layer, context);
   }
 
   const baseId = context.makeId(JSON.stringify(["clip-base", base.id]));
@@ -123,22 +383,90 @@ const paintClipGroup = (
     key: atopId,
     tag: "filter",
   };
-  const baseCopy = group(baseId, { id: baseId }, [
-    group(
-      "shift",
-      { transform: `translate(${format(-x)} ${format(-y)})` },
-      frame(layer, [group(contentId, { id: contentId }, layer.content)])
-    ),
+  const baseVisuals = frame(layer, [
+    group(contentId, { id: contentId }, layer.content),
   ]);
+  const wrappedBaseVisuals = context.editable
+    ? wrapEditableClipBase(base, baseVisuals, context)
+    : baseVisuals;
+  const baseCopy = group(
+    baseId,
+    {
+      id: baseId,
+      ...(context.editable ? { "punch:role": "clip-base" } : {}),
+    },
+    [
+      group(
+        "shift",
+        { transform: `translate(${format(-x)} ${format(-y)})` },
+        wrappedBaseVisuals
+      ),
+    ]
+  );
   const elements = [
     defs(`${atopId}-defs`, [baseCopy, atop]),
     ...shadows,
-    group(`${atopId}-stack`, { filter: `url(#${atopId})` }, stack),
+    group(
+      `${atopId}-stack`,
+      {
+        filter: `url(#${atopId})`,
+        ...(context.editable ? { "punch:role": "clip-stack" } : {}),
+      },
+      stack
+    ),
   ];
+
+  if (context.editable) {
+    return [
+      group(
+        `${base.id}-clip-group`,
+        {
+          ...(base.opacity < 1 ? { opacity: format(base.opacity) } : {}),
+          "punch:role": "clip-group",
+        },
+        elements
+      ),
+    ];
+  }
 
   return base.opacity < 1
     ? [group(`${base.id}-clip`, { opacity: format(base.opacity) }, elements)]
     : elements;
+};
+
+const wrapEditableClipBase = (
+  base,
+  baseVisuals: SvgElement[],
+  context: ExportContext
+): SvgElement[] => {
+  const { attrs, resolvedMaskHref } = buildEditableNodeAttrs(base, context);
+
+  if (base.type === "vector") {
+    const visualChildren = withStoredMaskAssetIfNeeded(
+      base.id,
+      baseVisuals,
+      resolvedMaskHref
+    );
+    attrs["punch:render-hash"] = computeRenderHashFromSvgElements(baseVisuals);
+    return [
+      group(base.id, attrs, [
+        group(`${base.id}-visual`, { "punch:role": "visual" }, visualChildren),
+        paintEditableVectorChildren(base, context),
+      ]),
+    ];
+  }
+
+  if (base.type !== "group" && base.type !== "artboard") {
+    attrs["punch:render-hash"] = computeRenderHashFromSvgElements(baseVisuals);
+  }
+
+  return [
+    group(
+      base.id,
+      attrs,
+      withStoredMaskAssetIfNeeded(base.id, baseVisuals, resolvedMaskHref)
+    ),
+  ];
 };
 
 const frame = (layer: ExportLayer, children: SvgElement[]) => {

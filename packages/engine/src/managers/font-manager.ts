@@ -4,9 +4,15 @@ import {
   DEFAULT_LOCAL_FONT,
   findFontFace,
   getLocalFontId,
+  type LocalFontDescriptor,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
 import opentype from "opentype.js";
+import {
+  parseProjectFontEntry,
+  type ProjectFontEntry,
+  type ProjectFontInput,
+} from "../fonts/project-fonts";
 
 const editableFamilyById = new Map<string, string>();
 const loadedEditableFamilies = new Set<string>();
@@ -35,9 +41,18 @@ const getEditableFamilyName = (font) => {
   return family;
 };
 
-// Host-supplied faces (tldraw `TLFontFace`) win over local font access, so
-// a hosted app can render documents without the user's installed fonts.
-const loadFont = async (font, loadFontBytes, fontFaces) => {
+// Project-local fonts (./fonts/*.{otf,ttf}) win first, then host-supplied
+// faces, then local system font access.
+const loadFont = async (font, loadFontBytes, fontFaces, projectFonts) => {
+  const projectFont = projectFonts?.get(getLocalFontId(font)) ?? null;
+
+  if (projectFont) {
+    return {
+      bytes: projectFont.bytes.slice(0),
+      font: opentype.parse(projectFont.bytes.slice(0)),
+    };
+  }
+
   const face = findFontFace(fontFaces, font);
 
   if (!(face || loadFontBytes)) {
@@ -86,6 +101,8 @@ export interface FontManager {
   fontFaces: readonly PunchFontFace[];
   loadFontBytes: any;
   onChange: any;
+  projectFonts: Map<string, ProjectFontEntry>;
+  projectFontsByPath: Map<string, ProjectFontEntry>;
 }
 
 export class FontManager {
@@ -100,10 +117,77 @@ export class FontManager {
     this.fontFaces = fontFaces;
     this.loadFontBytes = null;
     this.onChange = onChange;
+    this.projectFonts = new Map();
+    this.projectFontsByPath = new Map();
   }
 
   setFontBytesLoader(loadFontBytes) {
     this.loadFontBytes = loadFontBytes;
+  }
+
+  setProjectFonts(entries: readonly ProjectFontInput[]): ProjectFontEntry[] {
+    this.projectFonts.clear();
+    this.projectFontsByPath.clear();
+    const parsed: ProjectFontEntry[] = [];
+
+    for (const input of entries) {
+      const entry = parseProjectFontEntry(input);
+
+      if (!entry) {
+        continue;
+      }
+
+      this.projectFonts.set(entry.id, entry);
+
+      if (entry.relativePath) {
+        this.projectFontsByPath.set(entry.relativePath, entry);
+      }
+
+      if (this.cache.get(entry.id)?.status === "error") {
+        this.cache.delete(entry.id);
+      }
+
+      parsed.push(entry);
+    }
+
+    return parsed;
+  }
+
+  getProjectFontEntries(): ProjectFontEntry[] {
+    return [...this.projectFonts.values()];
+  }
+
+  getProjectFontByPath(relativePath: string): ProjectFontEntry | null {
+    return this.projectFontsByPath.get(relativePath) ?? null;
+  }
+
+  async readFontBytes(font: LocalFontDescriptor): Promise<ArrayBuffer | null> {
+    const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
+    const fontId = getLocalFontId(descriptor);
+    const projectFont = this.projectFonts.get(fontId);
+
+    if (projectFont) {
+      return projectFont.bytes.slice(0);
+    }
+
+    const face = findFontFace(this.fontFaces, descriptor);
+    if (face) {
+      const faceBytes = await fetchFontFaceBytes(face).catch(() => null);
+      if (faceBytes) {
+        return faceBytes;
+      }
+    }
+
+    if (this.loadFontBytes) {
+      try {
+        const bytes = await this.loadFontBytes(descriptor);
+        return bytes ?? null;
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
   }
 
   preload(nodes) {
@@ -167,7 +251,8 @@ export class FontManager {
       const { bytes, font: loadedFont } = await loadFont(
         descriptor,
         this.loadFontBytes,
-        this.fontFaces
+        this.fontFaces,
+        this.projectFonts
       );
       await ensureEditableFontFamilyLoaded(descriptor, bytes);
       this.cache.set(fontId, {
@@ -200,7 +285,8 @@ export class FontManager {
     const { bytes, font: loadedFont } = await loadFont(
       descriptor,
       this.loadFontBytes,
-      this.fontFaces
+      this.fontFaces,
+      this.projectFonts
     );
     await ensureEditableFontFamilyLoaded(descriptor, bytes).catch(
       () => undefined

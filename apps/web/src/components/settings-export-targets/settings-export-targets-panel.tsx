@@ -1,0 +1,151 @@
+import { PencilIcon, PlusIcon, TerminalIcon, Trash2Icon } from "lucide-react";
+import { useState } from "react";
+import { SettingsGroup } from "@/components/settings-agents/settings-group";
+import { Button } from "@/components/ui/button";
+import type { DesktopExportTarget } from "@/platform/electron";
+import { useExportTargets } from "@/platform/use-export-targets";
+import { ExportTargetForm } from "./export-target-form";
+
+type PanelView =
+  | { kind: "list" }
+  | { kind: "create" }
+  | { kind: "edit"; targetId: string };
+
+const formatIncludedOutputs = (target: DesktopExportTarget) => {
+  const parts: string[] = [];
+  if (target.includeSvg) {
+    parts.push("SVG");
+  }
+  if (target.includePng) {
+    parts.push("PNG");
+  }
+  return parts.join(" + ");
+};
+
+export const SettingsExportTargetsPanel = () => {
+  const { deleteTarget, saveTarget, targets } = useExportTargets();
+  const [view, setView] = useState<PanelView>({ kind: "list" });
+
+  if (view.kind === "create") {
+    return (
+      <ExportTargetForm
+        initialTarget={null}
+        onBack={() => setView({ kind: "list" })}
+        onSave={async (input) => {
+          await saveTarget(input);
+        }}
+      />
+    );
+  }
+
+  if (view.kind === "edit") {
+    const editingTarget =
+      targets.find((candidate) => candidate.id === view.targetId) ?? null;
+
+    if (editingTarget) {
+      return (
+        <ExportTargetForm
+          initialTarget={editingTarget}
+          onBack={() => setView({ kind: "list" })}
+          onDelete={async (targetId) => {
+            await deleteTarget(targetId);
+          }}
+          onSave={async (input) => {
+            await saveTarget(input);
+          }}
+        />
+      );
+    }
+  }
+
+  return (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+            Export Targets
+          </h2>
+          <p className="text-(length:--chrome-text) text-muted-foreground">
+            Send selected frames to local scripts or CLI tools.
+          </p>
+        </div>
+        <Button onClick={() => setView({ kind: "create" })} size="chrome">
+          <PlusIcon />
+          Add Target
+        </Button>
+      </div>
+
+      {targets.length === 0 ? (
+        <SettingsGroup.Root>
+          <SettingsGroup.Row className="flex-col items-start gap-2 py-4">
+            <div className="flex items-center gap-2 text-foreground">
+              <TerminalIcon className="size-4 opacity-70" />
+              <span className="text-(length:--chrome-text) font-medium">
+                No export targets yet
+              </span>
+            </div>
+            <p className="text-(length:--chrome-text-sm) text-muted-foreground">
+              Configure a CLI command such as{" "}
+              <code className="font-mono text-foreground">
+                {'my-tool publish "{dir}"'}
+              </code>{" "}
+              to publish selected frames directly from the Frame context menu or
+              Export menu.
+            </p>
+          </SettingsGroup.Row>
+        </SettingsGroup.Root>
+      ) : (
+        <div className="space-y-2">
+          <SettingsGroup.SectionTitle>
+            Configured Targets
+          </SettingsGroup.SectionTitle>
+          <SettingsGroup.Root>
+            {targets.map((target) => (
+              <SettingsGroup.Row key={target.id}>
+                <SettingsGroup.Text
+                  detail={
+                    <span className="flex min-w-0 items-center gap-2">
+                      <code className="truncate font-mono">
+                        {target.command}
+                      </code>
+                      <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-medium text-[10px] text-muted-foreground">
+                        {formatIncludedOutputs(target)}
+                      </span>
+                    </span>
+                  }
+                  title={target.name}
+                />
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    aria-label={`Edit ${target.name}`}
+                    onClick={() =>
+                      setView({ kind: "edit", targetId: target.id })
+                    }
+                    size="icon-chrome"
+                    title="Edit target"
+                    variant="ghost"
+                  >
+                    <PencilIcon />
+                  </Button>
+                  <Button
+                    aria-label={`Delete ${target.name}`}
+                    onClick={() => {
+                      deleteTarget(target.id).catch((error) =>
+                        console.error(error)
+                      );
+                    }}
+                    size="icon-chrome"
+                    title="Delete target"
+                    variant="ghost"
+                  >
+                    <Trash2Icon />
+                  </Button>
+                </div>
+              </SettingsGroup.Row>
+            ))}
+          </SettingsGroup.Root>
+        </div>
+      )}
+    </>
+  );
+};

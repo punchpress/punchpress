@@ -11,8 +11,7 @@ const WRITE_SAVED_FILE_CHANNEL = "document:write-saved-file";
 const SAVE_FORMATS = {
   jpg: { extensions: ["jpg", "jpeg"], name: "JPEG image" },
   png: { extensions: ["png"], name: "PNG image" },
-  punch: { extensions: ["punch"], name: "PunchPress document" },
-  svg: { extensions: ["svg"], name: "SVG" },
+  svg: { extensions: ["svg"], name: "PunchPress SVG" },
 } as const;
 
 type SaveFormat = keyof typeof SAVE_FORMATS;
@@ -89,7 +88,7 @@ export const registerSaveAsHandlers = ({
           : Buffer.from(payload.contents)
       );
 
-      if (getFormat(payload.filePath) === "punch") {
+      if (getFormat(payload.filePath) === "svg") {
         await rememberRecentDocument(payload.filePath);
         onRecentDocumentsChanged?.();
       }

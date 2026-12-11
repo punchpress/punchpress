@@ -5,6 +5,7 @@ import {
   getOpenableFileKind,
   OPEN_DIALOG_EXTENSIONS,
   readImageAtPath,
+  readMultiFileAtPaths,
 } from "./openable-files.js";
 import {
   clearRecentDocuments,
@@ -14,11 +15,18 @@ import {
   rememberRecentDocument,
 } from "./recent-documents.js";
 import { registerSaveAsHandlers } from "./save-as-files.js";
+import {
+  readWorkspaceFolderAtPath,
+  type WorkspaceWriteFileEntry,
+  writeWorkspaceFolderAtPath,
+} from "./workspace-folders.js";
 
 const OPEN_DOCUMENT_CHANNEL = "document:open";
+const OPEN_FOLDER_CHANNEL = "document:open-folder";
 const OPEN_SVG_CHANNEL = "document:open-svg";
 const OPEN_RECENT_DOCUMENT_CHANNEL = "document:open-recent";
 const SAVE_DOCUMENT_CHANNEL = "document:save";
+const SAVE_FOLDER_CHANNEL = "document:save-folder";
 const GET_RECENT_DOCUMENTS_CHANNEL = "document:get-recent-documents";
 const CLEAR_RECENT_DOCUMENTS_CHANNEL = "document:clear-recent-documents";
 
@@ -66,14 +74,18 @@ export const registerDocumentFileHandlers = ({
       filters: [
         {
           extensions: OPEN_DIALOG_EXTENSIONS,
-          name: "PunchPress documents and images",
+          name: "SVG documents and images",
         },
       ],
-      properties: ["openFile"],
+      properties: ["openFile", "multiSelections"],
     });
 
     if (result.canceled || result.filePaths.length === 0) {
       return null;
+    }
+
+    if (result.filePaths.length > 1) {
+      return readMultiFileAtPaths(result.filePaths);
     }
 
     const filePath = result.filePaths[0];
@@ -87,6 +99,29 @@ export const registerDocumentFileHandlers = ({
     onRecentDocumentsChanged?.();
 
     return openedDocument;
+  });
+
+  ipcMain.handle(OPEN_FOLDER_CHANNEL, async () => {
+    const result = await dialog.showOpenDialog(getDialogWindow(), {
+      properties: ["openDirectory"],
+    });
+
+    if (result.canceled || result.filePaths.length === 0) {
+      return null;
+    }
+
+    const folderPath = result.filePaths[0];
+    const openedFolder = await readWorkspaceFolderAtPath(folderPath);
+
+    if (
+      openedFolder.manifestJson !== null ||
+      openedFolder.rootVisualFiles.length > 0
+    ) {
+      await rememberRecentDocument(folderPath);
+      onRecentDocumentsChanged?.();
+    }
+
+    return openedFolder;
   });
 
   ipcMain.handle(OPEN_SVG_CHANNEL, async () => {
@@ -137,8 +172,8 @@ export const registerDocumentFileHandlers = ({
           payload.defaultFileName,
           [
             {
-              extensions: ["punch"],
-              name: "PunchPress documents",
+              extensions: ["svg"],
+              name: "PunchPress SVG",
             },
           ],
           payload?.directoryPath
@@ -165,6 +200,55 @@ export const registerDocumentFileHandlers = ({
         canceled: false,
         fileHandle: targetPath,
         fileName: path.basename(targetPath),
+      };
+    }
+  );
+
+  ipcMain.handle(
+    SAVE_FOLDER_CHANNEL,
+    async (
+      _event,
+      payload: {
+        defaultFolderName: string;
+        files: WorkspaceWriteFileEntry[];
+        folderPath?: string | null;
+      }
+    ) => {
+      const existingFolderPath = normalizeFilePath(payload?.folderPath);
+      let targetFolderPath = existingFolderPath;
+
+      if (!targetFolderPath) {
+        const result = await dialog.showSaveDialog(getDialogWindow(), {
+          buttonLabel: "Save Folder",
+          defaultPath: path.join(
+            app.getPath("documents"),
+            payload.defaultFolderName || "untitled-project"
+          ),
+          properties: ["createDirectory", "showOverwriteConfirmation"],
+          title: "Save PunchPress Folder",
+        });
+
+        if (result.canceled || !result.filePath) {
+          return {
+            canceled: true,
+            folderHandle: existingFolderPath,
+            folderName: existingFolderPath
+              ? path.basename(existingFolderPath)
+              : null,
+          };
+        }
+
+        targetFolderPath = result.filePath;
+      }
+
+      await writeWorkspaceFolderAtPath(targetFolderPath, payload.files);
+      await rememberRecentDocument(targetFolderPath);
+      onRecentDocumentsChanged?.();
+
+      return {
+        canceled: false,
+        folderHandle: targetFolderPath,
+        folderName: path.basename(targetFolderPath),
       };
     }
   );

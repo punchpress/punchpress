@@ -28,12 +28,12 @@ afterEach(() => {
   restoreWindow();
 });
 
-describe("savePunchDocumentFile", () => {
+describe("saveSvgDocumentFile", () => {
   test("writes over the current desktop file without asking", async () => {
     const saveDocumentMock = mock(async () => ({
       canceled: false,
-      fileHandle: "/tmp/original-folder/original-design.punch",
-      fileName: "original-design.punch",
+      fileHandle: "/tmp/original-folder/original-design.svg",
+      fileName: "original-design.svg",
     }));
 
     Object.defineProperty(globalThis, "window", {
@@ -47,18 +47,18 @@ describe("savePunchDocumentFile", () => {
       },
     });
 
-    const { savePunchDocumentFile } = await importWebDocumentFiles();
-    await savePunchDocumentFile(
-      '{"version":"1.8","nodes":[]}',
+    const { saveSvgDocumentFile } = await importWebDocumentFiles();
+    await saveSvgDocumentFile(
+      '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       "original-design",
-      "/tmp/original-folder/original-design.punch"
+      "/tmp/original-folder/original-design.svg"
     );
 
     expect(saveDocumentMock).toHaveBeenCalledWith({
-      contents: expect.any(ArrayBuffer),
-      defaultFileName: "original-design.punch",
-      directoryPath: "/tmp/original-folder/original-design.punch",
-      fileHandle: "/tmp/original-folder/original-design.punch",
+      contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+      defaultFileName: "original-design.svg",
+      directoryPath: "/tmp/original-folder/original-design.svg",
+      fileHandle: "/tmp/original-folder/original-design.svg",
     });
     expect(fileSaveMock).not.toHaveBeenCalled();
   });
@@ -73,41 +73,71 @@ describe("getDocumentBaseName", () => {
 });
 
 describe("openDocumentFile", () => {
-  test("opens punch documents through the browser open dialog", async () => {
+  test("opens SVG documents through the browser open dialog", async () => {
     Object.defineProperty(globalThis, "window", {
       configurable: true,
       value: {},
     });
     fileOpenMock.mockResolvedValueOnce({
-      arrayBuffer: async () =>
-        new TextEncoder().encode('{"version":"1.8","nodes":[]}').buffer,
       handle: {
         kind: "file",
-        name: "design.punch",
+        name: "design.svg",
       },
-      name: "design.punch",
+      name: "design.svg",
+      text: async () => '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
     });
 
     const { openDocumentFile } = await importWebDocumentFiles();
     const result = await openDocumentFile();
 
     expect(fileOpenMock).toHaveBeenCalledWith({
-      description: "PunchPress documents and images",
+      description: "SVG documents and images",
       excludeAcceptAllOption: true,
-      extensions: [".punch", ".png", ".jpg", ".jpeg"],
-      mimeTypes: [
-        "application/vnd.punchpress.document",
-        "image/png",
-        "image/jpeg",
-      ],
+      extensions: [".svg", ".png", ".jpg", ".jpeg"],
+      mimeTypes: ["image/svg+xml", "image/png", "image/jpeg"],
+      multiple: true,
     });
     expect(result).toEqual({
-      contents: '{"version":"1.8","nodes":[]}',
+      contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       fileHandle: {
         kind: "file",
-        name: "design.punch",
+        name: "design.svg",
       },
-      fileName: "design.punch",
+      fileName: "design.svg",
+    });
+  });
+
+  test("opens multiple files through the browser open dialog as a multi-file payload", async () => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {},
+    });
+    fileOpenMock.mockResolvedValueOnce([
+      {
+        name: "a.svg",
+        text: async () => "<svg/>",
+      },
+      {
+        arrayBuffer: async () => new Uint8Array([137, 80, 78, 71]).buffer,
+        name: "b.png",
+        type: "image/png",
+      },
+    ]);
+
+    const { openDocumentFile } = await importWebDocumentFiles();
+    const result = (await openDocumentFile()) as any;
+
+    expect(result.kind).toBe("multi-file");
+    expect(result.files).toHaveLength(2);
+    expect(result.files[0]).toEqual({
+      kind: "svg",
+      name: "a.svg",
+      text: "<svg/>",
+    });
+    expect(result.files[1]).toMatchObject({
+      kind: "image",
+      mimeType: "image/png",
+      name: "b.png",
     });
   });
 });

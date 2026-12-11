@@ -1,10 +1,14 @@
+import { stat } from "node:fs/promises";
 import path from "node:path";
-import type { DesktopOpenedImage } from "./openable-files.js";
+import {
+  type DesktopOpenedImage,
+  getOpenableFileKind,
+} from "./openable-files.js";
 
 /**
- * `punchpress://open?url=<image url>[&name=<file name>]` opens a PNG or JPG
- * from the web as a new untitled document, so a browser button (Atlas's
- * Export menu) can hand an asset straight to the desktop app.
+ * Supports generic `punchpress://open` deep links:
+ * - `punchpress://open?path=/abs/path/to/file-or-folder` (supports repeated `path` params)
+ * - `punchpress://open?url=<image url>[&name=<file name>]`
  */
 export const OPEN_LINK_SCHEME = "punchpress";
 
@@ -16,10 +20,34 @@ const IMAGE_MIME_BY_EXTENSION = {
 } as const;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-export interface OpenLinkRequest {
+export interface OpenLinkImageRequest {
   fileName: string;
   imageUrl: string;
+  kind: "image-url";
 }
+
+export interface OpenLinkPathsRequest {
+  kind: "paths";
+  paths: string[];
+}
+
+export type OpenLinkRequest = OpenLinkImageRequest | OpenLinkPathsRequest;
+
+export interface ValidatedOpenLinkPath {
+  kind: "directory" | "document" | "image";
+  path: string;
+}
+
+export type ValidateOpenLinkPathsResult =
+  | {
+      entries: ValidatedOpenLinkPath[];
+      ok: true;
+    }
+  | {
+      error: string;
+      invalidPath: string;
+      ok: false;
+    };
 
 export const extractOpenLinksFromArgv = (argv: string[]) => {
   return argv.filter(
@@ -35,6 +63,36 @@ export const parseOpenLink = (link: string): OpenLinkRequest | null => {
     return null;
   }
 
+  const rawPaths = url.searchParams.getAll("path");
+
+  if (rawPaths.length > 0) {
+    const resolvedPaths: string[] = [];
+    const seen = new Set<string>();
+
+    for (const rawPath of rawPaths) {
+      const trimmed = rawPath.trim();
+
+      if (
+        trimmed.length === 0 ||
+        trimmed.includes("\0") ||
+        !path.isAbsolute(trimmed)
+      ) {
+        return null;
+      }
+
+      const resolved = path.resolve(trimmed);
+
+      if (!seen.has(resolved)) {
+        seen.add(resolved);
+        resolvedPaths.push(resolved);
+      }
+    }
+
+    return resolvedPaths.length > 0
+      ? { kind: "paths", paths: resolvedPaths }
+      : null;
+  }
+
   const imageUrl = safeParseUrl(url.searchParams.get("url") ?? "");
 
   if (!(imageUrl && isAllowedImageSource(imageUrl))) {
@@ -46,11 +104,82 @@ export const parseOpenLink = (link: string): OpenLinkRequest | null => {
     decodeURIComponent(path.posix.basename(imageUrl.pathname)) ||
     "image";
 
-  return { fileName: path.basename(fileName), imageUrl: imageUrl.toString() };
+  return {
+    fileName: path.basename(fileName),
+    imageUrl: imageUrl.toString(),
+    kind: "image-url",
+  };
+};
+
+export const validateOpenLinkPaths = async (
+  paths: readonly string[]
+): Promise<ValidateOpenLinkPathsResult> => {
+  if (paths.length === 0) {
+    return {
+      error: "No paths were provided in the PunchPress link.",
+      invalidPath: "",
+      ok: false,
+    };
+  }
+
+  const entries: ValidatedOpenLinkPath[] = [];
+
+  for (const candidatePath of paths) {
+    if (
+      typeof candidatePath !== "string" ||
+      candidatePath.trim().length === 0 ||
+      candidatePath.includes("\0") ||
+      !path.isAbsolute(candidatePath)
+    ) {
+      return {
+        error: `Invalid path in PunchPress link: ${candidatePath}`,
+        invalidPath: String(candidatePath),
+        ok: false,
+      };
+    }
+
+    const resolvedPath = path.resolve(candidatePath);
+
+    try {
+      const stats = await stat(resolvedPath);
+
+      if (stats.isDirectory()) {
+        entries.push({ kind: "directory", path: resolvedPath });
+        continue;
+      }
+
+      if (!stats.isFile()) {
+        return {
+          error: `Path is not a regular file or folder: ${resolvedPath}`,
+          invalidPath: resolvedPath,
+          ok: false,
+        };
+      }
+
+      const fileKind = getOpenableFileKind(resolvedPath);
+      if (!fileKind) {
+        return {
+          error: `Unsupported file type: ${path.basename(resolvedPath)}`,
+          invalidPath: resolvedPath,
+          ok: false,
+        };
+      }
+
+      entries.push({ kind: fileKind, path: resolvedPath });
+    } catch {
+      return {
+        error: `Path does not exist: ${resolvedPath}`,
+        invalidPath: resolvedPath,
+        ok: false,
+      };
+    }
+  }
+
+  return { entries, ok: true };
 };
 
 export const fetchOpenLinkImage = async (
-  request: OpenLinkRequest,
+  request: Pick<OpenLinkImageRequest, "fileName" | "imageUrl">,
   fetchImage: typeof fetch = fetch
 ): Promise<DesktopOpenedImage> => {
   const response = await fetchImage(request.imageUrl);

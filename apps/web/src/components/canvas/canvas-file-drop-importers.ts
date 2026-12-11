@@ -57,7 +57,7 @@ const insertRecipeAsGroup = (
 
 const importSvgFile = async (drop: CanvasFileDrop) => {
   const text = await drop.file.text();
-  const embedded = tryParseEmbeddedDocument(text);
+  const embedded = await tryParseEmbeddedDocument(text);
 
   if (embedded.kind === "document") {
     insertRecipeAsGroup(drop, embedded);

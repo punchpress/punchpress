@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
-import { loadPunchPackageContents } from "@punchpress/punch-schema";
 import {
   saveDocumentTab,
   saveDocumentTabAs,
@@ -29,8 +28,8 @@ const deferredWrite = () => {
 
 describe("pending document save", () => {
   test("an edit during async serialization remains dirty after save", async () => {
-    const tab = createFileTab("serializing", "/tmp/serializing.punch");
-    const serialize = tab.editor.serializeDocumentAsync.bind(tab.editor);
+    const tab = createFileTab("serializing", "/tmp/serializing.svg");
+    const saveSvg = tab.editor.saveDocumentSvgAsync.bind(tab.editor);
     let signalSerializationStarted!: () => void;
     const serializationStarted = new Promise<void>((resolve) => {
       signalSerializationStarted = resolve;
@@ -39,22 +38,22 @@ describe("pending document save", () => {
     const serializationBlocked = new Promise<void>((resolve) => {
       releaseSerialization = resolve;
     });
-    tab.editor.serializeDocumentAsync = async () => {
+    tab.editor.saveDocumentSvgAsync = async () => {
       signalSerializationStarted();
       await serializationBlocked;
-      return serialize();
+      return saveSvg();
     };
-    let writtenSnapshot = "";
+    let writtenSvg = "";
 
     const saving = saveDocumentTab({
       tab,
       updateIdentity: () => undefined,
-      writeFile: (snapshot) => {
-        writtenSnapshot = snapshot;
+      writeFile: (svg) => {
+        writtenSvg = svg;
         return Promise.resolve({
           canceled: false,
-          fileHandle: "/tmp/serializing.punch",
-          fileName: "serializing.punch",
+          fileHandle: "/tmp/serializing.svg",
+          fileName: "serializing.svg",
         });
       },
     });
@@ -63,16 +62,16 @@ describe("pending document save", () => {
     releaseSerialization();
     await saving;
 
-    expect(writtenSnapshot).toBe(tab.editor.serializeDocument());
+    expect(writtenSvg).toContain("xmlns:punch=");
     expect(tab.editor.isDirty).toBe(true);
   });
 
   test("successful slow write saves only its snapshot and stays on its tab", async () => {
-    const tab = createFileTab("first", "/tmp/first.punch");
-    const otherTab = createFileTab("second", "/tmp/second.punch");
+    const tab = createFileTab("first", "/tmp/first.svg");
+    const otherTab = createFileTab("second", "/tmp/second.svg");
     const write = deferredWrite();
     const updatedTabs: string[] = [];
-    let writtenSnapshot = "";
+    let writtenSvg = "";
     let signalWriteStarted!: () => void;
     const writeStarted = new Promise<void>((resolve) => {
       signalWriteStarted = resolve;
@@ -81,8 +80,8 @@ describe("pending document save", () => {
     const saving = saveDocumentTab({
       tab,
       updateIdentity: (id) => updatedTabs.push(id),
-      writeFile: (snapshot) => {
-        writtenSnapshot = snapshot;
+      writeFile: (svg) => {
+        writtenSvg = svg;
         signalWriteStarted();
         return write.promise;
       },
@@ -90,24 +89,24 @@ describe("pending document save", () => {
 
     await writeStarted;
     tab.editor.addShapeNode({ x: 200, y: 200 });
-    const editedSnapshot = tab.editor.serializeDocument();
+    const editedCount = tab.editor.nodes.length;
     otherTab.editor.addShapeNode({ x: 300, y: 300 });
     write.resolve({
       canceled: false,
-      fileHandle: "/tmp/first.punch",
-      fileName: "first.punch",
+      fileHandle: "/tmp/first.svg",
+      fileName: "first.svg",
     });
 
-    expect(await saving).toEqual({ copy: false, fileName: "first.punch" });
+    expect(await saving).toEqual({ copy: false, fileName: "first.svg" });
     expect(updatedTabs).toEqual(["first"]);
     expect(tab.editor.isDirty).toBe(true);
     expect(otherTab.editor.isDirty).toBe(true);
-    expect(tab.editor.serializeDocument()).toBe(editedSnapshot);
+    expect(tab.editor.nodes.length).toBe(editedCount);
 
     const reopened = new Editor();
-    reopened.loadDocument(writtenSnapshot);
-    expect(reopened.serializeDocument()).toBe(writtenSnapshot);
-    expect(reopened.serializeDocument()).not.toBe(editedSnapshot);
+    await reopened.loadSvgDocument(writtenSvg);
+    expect(reopened.nodes.length).toBe(1);
+    expect(reopened.nodes.length).not.toBe(editedCount);
 
     tab.editor.undo();
     expect(tab.editor.isDirty).toBe(false);
@@ -116,7 +115,7 @@ describe("pending document save", () => {
   });
 
   test("failed slow write preserves dirty state and file identity", async () => {
-    const tab = createFileTab("failed", "/tmp/failed.punch");
+    const tab = createFileTab("failed", "/tmp/failed.svg");
     const write = deferredWrite();
     const updatedTabs: string[] = [];
     let signalWriteStarted!: () => void;
@@ -138,7 +137,7 @@ describe("pending document save", () => {
 
     await expect(saving).rejects.toThrow("write failed");
     expect(tab.editor.isDirty).toBe(true);
-    expect(tab.fileHandle).toBe("/tmp/failed.punch");
+    expect(tab.fileHandle).toBe("/tmp/failed.svg");
     expect(updatedTabs).toEqual([]);
 
     tab.editor.undo();
@@ -146,25 +145,23 @@ describe("pending document save", () => {
   });
 
   test("save as updates identity but leaves a later edit dirty", async () => {
-    const tab = createFileTab("original", "/tmp/original.punch");
+    const tab = createFileTab("original", "/tmp/original.svg");
     const write = deferredWrite();
     const identities: unknown[] = [];
-    let writtenSnapshot = "";
+    let writtenSvg = "";
     let signalWriteStarted!: () => void;
     const writeStarted = new Promise<void>((resolve) => {
       signalWriteStarted = resolve;
     });
     const saving = saveDocumentTabAs({
       saveFile: async ({ encode }) => {
-        writtenSnapshot = loadPunchPackageContents(
-          await (await encode("punch")).arrayBuffer()
-        );
+        writtenSvg = await (await encode("svg")).text();
         signalWriteStarted();
         await write.promise;
         return {
-          fileHandle: "/tmp/renamed.punch",
-          fileName: "renamed.punch",
-          format: "punch",
+          fileHandle: "/tmp/renamed.svg",
+          fileName: "renamed.svg",
+          format: "svg",
         };
       },
       tab,
@@ -175,15 +172,22 @@ describe("pending document save", () => {
     tab.editor.addShapeNode({ x: 200, y: 200 });
     write.resolve({
       canceled: false,
-      fileHandle: "/tmp/renamed.punch",
-      fileName: "renamed.punch",
+      fileHandle: "/tmp/renamed.svg",
+      fileName: "renamed.svg",
     });
 
-    expect(await saving).toEqual({ copy: false, fileName: "renamed.punch" });
+    expect(await saving).toEqual({ copy: false, fileName: "renamed.svg" });
     expect(identities).toEqual([
-      { baseName: "renamed", fileHandle: "/tmp/renamed.punch" },
+      {
+        baseName: "renamed",
+        fileHandle: "/tmp/renamed.svg",
+        storageKind: "svg",
+      },
     ]);
     expect(tab.editor.isDirty).toBe(true);
-    expect(tab.editor.serializeDocument()).not.toBe(writtenSnapshot);
+
+    const reopened = new Editor();
+    await reopened.loadSvgDocument(writtenSvg);
+    expect(reopened.nodes.length).toBe(1);
   });
 });

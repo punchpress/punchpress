@@ -10,11 +10,11 @@ const getFocusedWindowMock = mock(() => ({ id: "focused-window" }));
 const getAllWindowsMock = mock(() => [{ id: "fallback-window" }]);
 const showOpenDialogMock = mock(async () => ({
   canceled: false,
-  filePaths: ["/tmp/from-dialog.punch"],
+  filePaths: ["/tmp/from-dialog.svg"],
 }));
 const showSaveDialogMock = mock(async () => ({
   canceled: false,
-  filePath: "/tmp/saved-file.punch",
+  filePath: "/tmp/saved-file.svg",
 }));
 const handleMock = mock(
   (channel: string, handler: (...args: unknown[]) => Promise<unknown>) => {
@@ -27,18 +27,18 @@ const getPathMock = mock((key: string) =>
 const readDocumentAtPathMock = mock(async (filePath: string) => ({
   contents: `loaded:${filePath}`,
   fileHandle: filePath,
-  fileName: filePath.split("/").at(-1) || "document.punch",
+  fileName: filePath.split("/").at(-1) || "document.svg",
 }));
 const rememberRecentDocumentMock = mock((_filePath: string) => undefined);
 const openRecentDocumentMock = mock(async (filePath: string) => ({
   contents: `recent:${filePath}`,
   fileHandle: filePath,
-  fileName: filePath.split("/").at(-1) || "document.punch",
+  fileName: filePath.split("/").at(-1) || "document.svg",
 }));
 const getRecentDocumentsMock = mock(async () => [
   {
-    fileName: "alpha.punch",
-    filePath: "/tmp/alpha.punch",
+    fileName: "alpha.svg",
+    filePath: "/tmp/alpha.svg",
     lastOpenedAt: "2026-03-12T11:00:00.000Z",
   },
 ]);
@@ -113,9 +113,11 @@ describe("registerDocumentFileHandlers", () => {
         "document:get-recent-documents",
         "document:choose-save-path",
         "document:open",
+        "document:open-folder",
         "document:open-recent",
         "document:open-svg",
         "document:save",
+        "document:save-folder",
         "document:write-saved-file",
       ].sort()
     );
@@ -127,24 +129,24 @@ describe("registerDocumentFileHandlers", () => {
       expect.objectContaining({
         filters: [
           {
-            extensions: ["punch", "png", "jpg", "jpeg"],
-            name: "PunchPress documents and images",
+            extensions: ["svg", "png", "jpg", "jpeg"],
+            name: "SVG documents and images",
           },
         ],
-        properties: ["openFile"],
+        properties: ["openFile", "multiSelections"],
       })
     );
     expect(readDocumentAtPathMock).toHaveBeenCalledWith(
-      "/tmp/from-dialog.punch"
+      "/tmp/from-dialog.svg"
     );
     expect(rememberRecentDocumentMock).toHaveBeenCalledWith(
-      "/tmp/from-dialog.punch"
+      "/tmp/from-dialog.svg"
     );
     expect(recentDocumentsChanged).toHaveBeenCalledTimes(1);
     expect(openedDocument).toEqual({
-      contents: "loaded:/tmp/from-dialog.punch",
-      fileHandle: "/tmp/from-dialog.punch",
-      fileName: "from-dialog.punch",
+      contents: "loaded:/tmp/from-dialog.svg",
+      fileHandle: "/tmp/from-dialog.svg",
+      fileName: "from-dialog.svg",
     });
   });
 
@@ -176,6 +178,39 @@ describe("registerDocumentFileHandlers", () => {
     expect(readDocumentAtPathMock).not.toHaveBeenCalled();
     expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
     expect(recentDocumentsChanged).not.toHaveBeenCalled();
+  });
+
+  test("opens multiple selected files from the dialog as a single multi-file payload", async () => {
+    tempDir = await createTempDir();
+    const svgPath = path.join(tempDir, "poster.svg");
+    const pngPath = path.join(tempDir, "photo.png");
+    await writeFile(
+      svgPath,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"/>',
+      "utf8"
+    );
+    await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
+    showOpenDialogMock.mockResolvedValueOnce({
+      canceled: false,
+      filePaths: [svgPath, pngPath],
+    });
+
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+
+    const opened = (await handlers.get("document:open")?.()) as any;
+
+    expect(opened.kind).toBe("multi-file");
+    expect(opened.files).toHaveLength(2);
+    expect(opened.files[0]).toMatchObject({ kind: "svg", name: "poster.svg" });
+    expect(opened.files[1]).toMatchObject({
+      kind: "image",
+      mimeType: "image/png",
+      name: "photo.png",
+    });
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
   });
 
   test("opens svg artwork for import without updating recents", async () => {
@@ -226,17 +261,17 @@ describe("registerDocumentFileHandlers", () => {
 
     const openedDocument = await handlers.get("document:open-recent")?.(
       {},
-      "/tmp/missing.punch"
+      "/tmp/missing.svg"
     );
 
-    expect(openRecentDocumentMock).toHaveBeenCalledWith("/tmp/missing.punch");
+    expect(openRecentDocumentMock).toHaveBeenCalledWith("/tmp/missing.svg");
     expect(recentDocumentsChanged).toHaveBeenCalledTimes(1);
     expect(openedDocument).toBeNull();
   });
 
   test("saves to an existing file handle without prompting and refreshes recents", async () => {
     tempDir = await createTempDir();
-    const existingFilePath = path.join(tempDir, "existing.punch");
+    const existingFilePath = path.join(tempDir, "existing.svg");
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
       onRecentDocumentsChanged: recentDocumentsChanged,
@@ -246,7 +281,7 @@ describe("registerDocumentFileHandlers", () => {
       {},
       {
         contents: "next document",
-        defaultFileName: "ignored-default.punch",
+        defaultFileName: "ignored-default.svg",
         fileHandle: existingFilePath,
       }
     );
@@ -259,7 +294,7 @@ describe("registerDocumentFileHandlers", () => {
     expect(result).toEqual({
       canceled: false,
       fileHandle: existingFilePath,
-      fileName: "existing.punch",
+      fileName: "existing.svg",
     });
   });
 
@@ -272,8 +307,8 @@ describe("registerDocumentFileHandlers", () => {
     expect(getRecentDocumentsMock).toHaveBeenCalledTimes(1);
     expect(result).toEqual([
       {
-        fileName: "alpha.punch",
-        filePath: "/tmp/alpha.punch",
+        fileName: "alpha.svg",
+        filePath: "/tmp/alpha.svg",
         lastOpenedAt: "2026-03-12T11:00:00.000Z",
       },
     ]);
@@ -300,8 +335,8 @@ describe("registerDocumentFileHandlers", () => {
       {},
       {
         contents: "next document",
-        defaultFileName: "save-as-target.punch",
-        directoryPath: path.join(tempDir, "existing.punch"),
+        defaultFileName: "save-as-target.svg",
+        directoryPath: path.join(tempDir, "existing.svg"),
         fileHandle: null,
       }
     );
@@ -309,7 +344,7 @@ describe("registerDocumentFileHandlers", () => {
     expect(showSaveDialogMock).toHaveBeenCalledWith(
       { id: "focused-window" },
       expect.objectContaining({
-        defaultPath: path.join(tempDir, "save-as-target.punch"),
+        defaultPath: path.join(tempDir, "save-as-target.svg"),
       })
     );
   });
@@ -325,14 +360,14 @@ describe("registerDocumentFileHandlers", () => {
 
     const target = await handlers.get("document:choose-save-path")?.(
       {},
-      { defaultBaseName: "proud-aunt", formats: ["punch", "png", "jpg"] }
+      { defaultBaseName: "proud-aunt", formats: ["svg", "png", "jpg"] }
     );
 
     expect(showSaveDialogMock).toHaveBeenCalledWith(
       { id: "focused-window" },
       expect.objectContaining({
         filters: [
-          { extensions: ["punch"], name: "PunchPress document" },
+          { extensions: ["svg"], name: "PunchPress SVG" },
           { extensions: ["png"], name: "PNG image" },
           { extensions: ["jpg", "jpeg"], name: "JPEG image" },
         ],
@@ -397,9 +432,9 @@ describe("registerDocumentFileHandlers", () => {
     ).rejects.toThrow();
   });
 
-  test("a .punch written through save as joins recents", async () => {
+  test("an .svg written through save as joins recents", async () => {
     tempDir = await createTempDir();
-    const pickedPath = path.join(tempDir, "design.punch");
+    const pickedPath = path.join(tempDir, "design.svg");
     showSaveDialogMock.mockImplementationOnce(async () => ({
       canceled: false,
       filePath: pickedPath,
@@ -411,7 +446,7 @@ describe("registerDocumentFileHandlers", () => {
 
     await handlers.get("document:choose-save-path")?.(
       {},
-      { defaultBaseName: "design", formats: ["punch", "png"] }
+      { defaultBaseName: "design", formats: ["svg", "png"] }
     );
     await handlers.get("document:write-saved-file")?.(
       {},

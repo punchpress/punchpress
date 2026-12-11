@@ -150,7 +150,7 @@ export const rememberBrowserRecentDocument = async (
   const nextRecentDocuments = await dedupeRecentDocumentRecords([
     {
       fileHandle,
-      fileName: fileHandle.name || "document.punch",
+      fileName: fileHandle.name || "document.svg",
       id: createRecentDocumentId(),
       lastOpenedAt: new Date().toISOString(),
     },
@@ -196,7 +196,7 @@ export const openBrowserRecentDocument = async (
         ? await file.arrayBuffer()
         : await file.text(),
     fileHandle,
-    fileName: fileName || fileHandle.name || "document.punch",
+    fileName: fileName || fileHandle.name || "document.svg",
   };
   await rememberBrowserRecentDocument(fileHandle);
   return openedDocument;

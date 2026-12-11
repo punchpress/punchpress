@@ -103,6 +103,24 @@ contextBridge.exposeInMainWorld("electron", {
       };
     },
   },
+  exportTargets: {
+    delete: (targetId: string) =>
+      ipcRenderer.invoke("export-targets:delete", targetId),
+    list: () => ipcRenderer.invoke("export-targets:list"),
+    onChange: (callback: () => void) => {
+      const listener = () => callback();
+
+      ipcRenderer.on("export-targets:changed", listener);
+
+      return () => {
+        ipcRenderer.removeListener("export-targets:changed", listener);
+      };
+    },
+    openUrl: (url: string) =>
+      ipcRenderer.invoke("export-targets:open-url", url),
+    run: (payload) => ipcRenderer.invoke("export-targets:run", payload),
+    save: (target) => ipcRenderer.invoke("export-targets:save", target),
+  },
   updaterCommands: {
     getStatus: () => ipcRenderer.invoke("updater:get-status"),
     onStatusChange: (callback) => {
@@ -118,10 +136,12 @@ contextBridge.exposeInMainWorld("electron", {
   },
   documentFiles: {
     openDocument: () => ipcRenderer.invoke("document:open"),
+    openFolder: () => ipcRenderer.invoke("document:open-folder"),
     openSvg: () => ipcRenderer.invoke("document:open-svg"),
     openRecentDocument: (filePath) =>
       ipcRenderer.invoke("document:open-recent", filePath),
     saveDocument: (payload) => ipcRenderer.invoke("document:save", payload),
+    saveFolder: (payload) => ipcRenderer.invoke("document:save-folder", payload),
     chooseSavePath: (payload) =>
       ipcRenderer.invoke("document:choose-save-path", payload),
     writeSavedFile: (payload) =>

@@ -5,17 +5,12 @@ import {
   Editor,
 } from "@punchpress/engine";
 import {
-  createPunchPackage,
   DocumentParseError,
   DocumentValidationError,
-  getSnapshotNodes,
   LEGACY_DOCUMENT_VERSION,
-  loadPunchPackageContents,
   parseDesignDocument,
-  parsePunchFile,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
-import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
 
 const VALID_DOCUMENT = {
   version: LEGACY_DOCUMENT_VERSION,
@@ -101,53 +96,6 @@ describe("parseDesignDocument", () => {
         })
       )
     ).toThrow(UnsupportedDocumentVersionError);
-  });
-});
-
-describe("Punch package", () => {
-  test("stores image payloads as package assets and hydrates them on load", () => {
-    const src =
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFgwJ/lhL1WQAAAABJRU5ErkJggg==";
-    const contents = JSON.stringify({
-      assets: {},
-      version: LEGACY_DOCUMENT_VERSION,
-      nodes: [
-        {
-          assetId: "asset_image_node",
-          height: 1,
-          id: "image-node",
-          mimeType: "image/png",
-          name: "Pixel",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "image",
-          visible: true,
-          width: 1,
-        },
-      ],
-    });
-
-    const packageBytes = createPunchPackage(contents);
-    const hydrated = parsePunchFile(loadPunchPackageContents(packageBytes));
-    const imageNode = getSnapshotNodes(hydrated)[0];
-
-    expect(imageNode.type).toBe("image");
-    expect(imageNode.type === "image" ? imageNode.src : null).toBe(src);
-    expect(hydrated.store["asset:asset_image_node"]).toMatchObject({
-      props: { mimeType: "image/png", src },
-      typeName: "asset",
-    });
-    expect([...readZipArchive(packageBytes).keys()]).toContain(
-      "assets/raster/asset_image_node.png"
-    );
   });
 });
 

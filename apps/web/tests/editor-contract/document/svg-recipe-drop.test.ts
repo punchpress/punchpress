@@ -3,13 +3,10 @@ import {
   createSolidAppearance,
   Editor,
   insertComponentNodes,
+  parseSvgDocument,
   recipeToComponentNodes,
 } from "@punchpress/engine";
-import {
-  getSnapshotNodes,
-  parseEmbeddedPunchFile,
-  ROOT_PARENT_ID,
-} from "@punchpress/punch-schema";
+import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -226,14 +223,11 @@ describe("recipeToComponentNodes", () => {
     editor.addShapeNode({ x: 500, y: 500 });
 
     const svg = await editor.exportDocument();
-    const snapshot = parseEmbeddedPunchFile(svg);
+    const parsed = await parseSvgDocument(svg);
 
-    expect(snapshot).not.toBeNull();
-    if (!snapshot) {
-      return;
-    }
+    expect(parsed.isPunchPressSvg).toBe(true);
 
-    const recovered = { nodes: getSnapshotNodes(snapshot) };
+    const recovered = { nodes: parsed.nodes };
 
     const originalArtboardCount = editor.nodes.filter(
       (node) => node.type === "artboard"

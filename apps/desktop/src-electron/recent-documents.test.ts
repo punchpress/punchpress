@@ -43,8 +43,8 @@ describe("desktop recent documents", () => {
   test("prunes unavailable documents and persists the cleaned list", async () => {
     userDataPath = await createTempDir();
 
-    const existingFilePath = path.join(userDataPath, "existing.punch");
-    const missingFilePath = path.join(userDataPath, "missing.punch");
+    const existingFilePath = path.join(userDataPath, "existing.svg");
+    const missingFilePath = path.join(userDataPath, "missing.svg");
     await writeFile(existingFilePath, "existing contents", "utf8");
     await writeFile(missingFilePath, "temporary contents", "utf8");
 
@@ -62,7 +62,7 @@ describe("desktop recent documents", () => {
 
     expect(recentDocuments).toEqual([
       expect.objectContaining({
-        fileName: "existing.punch",
+        fileName: "existing.svg",
         filePath: existingFilePath,
       }),
     ]);
@@ -74,7 +74,7 @@ describe("desktop recent documents", () => {
   test("removes a missing recent document when it is reopened", async () => {
     userDataPath = await createTempDir();
 
-    const missingFilePath = path.join(userDataPath, "missing-open.punch");
+    const missingFilePath = path.join(userDataPath, "missing-open.svg");
     await writeFile(missingFilePath, "temporary contents", "utf8");
 
     const { getRecentDocuments, openRecentDocument, rememberRecentDocument } =
@@ -92,7 +92,7 @@ describe("desktop recent documents", () => {
   test("clears persisted recent documents", async () => {
     userDataPath = await createTempDir();
 
-    const existingFilePath = path.join(userDataPath, "existing-clear.punch");
+    const existingFilePath = path.join(userDataPath, "existing-clear.svg");
     await writeFile(existingFilePath, "existing contents", "utf8");
 
     const { clearRecentDocuments, getRecentDocuments, rememberRecentDocument } =

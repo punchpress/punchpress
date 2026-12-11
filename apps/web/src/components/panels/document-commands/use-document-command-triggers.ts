@@ -2,7 +2,6 @@ import { shouldIgnoreGlobalShortcutTarget } from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
-import type { PunchOpenedDocumentFile } from "@/platform/web-document-files";
 import type { DocumentCommand } from "./document-command-utils";
 import { getDocumentCommandFromKeyEvent } from "./document-command-utils";
 
@@ -13,9 +12,7 @@ type ElectronDocumentCommands = NonNullable<
 interface UseDocumentCommandTriggersProps {
   confirmQuittingDirtyDocument: () => Promise<boolean>;
   electronDocumentCommands: ElectronDocumentCommands | undefined;
-  finishOpenedDocument: (
-    openedDocument: PunchOpenedDocumentFile | null
-  ) => Promise<void>;
+  finishOpenedDocument: (openedDocument: unknown) => Promise<void>;
   handleActionError: (command: DocumentCommand, error: unknown) => void;
   isDocumentDirty: () => boolean;
   refreshRecentDocuments: () => Promise<void>;

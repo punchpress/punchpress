@@ -41,14 +41,30 @@ export {
 export type { ParsedColor } from "./color";
 export { formatColor, isCanonicalColor, parseColor, toRgb } from "./color";
 export {
+  decodeBase64,
+  decodeDataUrl,
+  detectStandaloneFontExtension,
+  encodeBase64,
+  encodeDataUrl,
+  formatAssetRelativePath,
+  formatFontRelativePath,
+  getMimeTypeForRasterPath,
+  getRasterExtension,
+  sha256Hex,
+} from "./asset-hash";
+export {
   DEFAULT_DOCUMENT_BASE_NAME,
-  PUNCH_DOCUMENT_EXTENSION,
-  PUNCH_DOCUMENT_MIME_TYPE,
   LEGACY_DOCUMENT_VERSION,
+  PUNCH_PASTEBOARD_FILE_NAME,
   PUNCH_PNG_EXTENSION,
   PUNCH_PNG_MIME_TYPE,
+  PUNCH_SVG_COMMENT,
   PUNCH_SVG_EXTENSION,
+  PUNCH_SVG_FORMAT_VERSION,
   PUNCH_SVG_MIME_TYPE,
+  PUNCH_SVG_NAMESPACE,
+  PUNCH_WORKSPACE_FILE_NAME,
+  PUNCH_WORKSPACE_SCHEMA,
   ROOT_PARENT_ID,
 } from "./constants";
 export { getMissingDocumentFonts } from "./document-fonts";
@@ -135,11 +151,29 @@ export { NodeRecordType } from "./records/node-record";
 export type { PageRecord } from "./records/page-record";
 export { DEFAULT_PAGE_ID, PageRecordType } from "./records/page-record";
 export { findRecordIssues } from "./records/validate-records";
+export type {
+  HydratedPunchNodeResult,
+  HydrateNodeAttributesOptions,
+  PunchSvgNodeAttributes,
+  SerializeNodeAttributesOptions,
+} from "./svg-node-attributes";
 export {
-  createPunchPackage,
-  isPunchPackageBytes,
-  loadPunchPackageContents,
-} from "./package";
+  computeNodeSourceHash,
+  computePunchHash,
+  hydrateNodeFromPunchAttributes,
+  serializeNodeToPunchAttributes,
+} from "./svg-node-attributes";
+export type {
+  WorkspaceFrameEntry,
+  WorkspaceManifest,
+} from "./workspace-manifest";
+export {
+  parseWorkspaceManifest,
+  serializeWorkspaceManifest,
+  slugifyFrameFileName,
+  workspaceFrameEntrySchema,
+  workspaceManifestSchema,
+} from "./workspace-manifest";
 export type {
   ArtboardNodeDocument,
   DesignDocument,
@@ -207,10 +241,6 @@ export {
   vectorPointTypeSchema,
   vectorSegmentSchema,
 } from "./vector-contour-schema";
-export {
-  extractEmbeddedDocumentJson,
-  parseEmbeddedPunchFile,
-} from "./svg-embedded-document";
 export { canonicalizeTreeOrder, findParentCycleIds } from "./tree-order";
 export {
   DEFAULT_VECTOR_STROKE_LINE_CAP,

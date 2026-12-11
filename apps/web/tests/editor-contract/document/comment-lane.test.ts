@@ -3,11 +3,8 @@ import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 import {
   CommentRecordType,
   CommentThreadRecordType,
-  createPunchPackage,
   DEFAULT_PAGE_ID,
-  loadPunchPackageContents,
 } from "@punchpress/punch-schema";
-import { readZipArchive } from "../../../../../packages/punch-schema/src/zip";
 
 const THREAD_ID = "comment-thread:review";
 
@@ -58,30 +55,34 @@ describe("comment lane", () => {
     expect(editor.store.has(THREAD_ID)).toBe(true);
   });
 
-  test("a saved package keeps comments in comments.json and reopens with them", () => {
+  test("a saved folder workspace keeps comments in comments.json and reopens with them", async () => {
     const editor = createEditorWithShape();
     addThread(editor);
 
-    const packageBytes = createPunchPackage(editor.serializeDocument());
-    const entries = readZipArchive(packageBytes);
-    const documentJson = JSON.parse(
-      new TextDecoder().decode(entries.get("document.json"))
-    );
-    const commentsJson = JSON.parse(
-      new TextDecoder().decode(entries.get("comments.json"))
-    );
+    const bundle = await editor.buildFolderWorkspaceAsync();
+    const commentsJson = JSON.parse(bundle.commentsJson ?? "{}");
 
-    expect(documentJson.lanes).toBeUndefined();
-    expect(documentJson.records.some((record) => record.id === THREAD_ID)).toBe(
-      false
-    );
+    expect(bundle.manifest.comments).toBe("comments.json");
     expect(commentsJson.records.map((record) => record.typeName)).toEqual([
       "comment-thread",
       "comment",
     ]);
 
     const reopened = new Editor();
-    reopened.loadDocument(loadPunchPackageContents(packageBytes));
+    await reopened.loadFolderWorkspace({
+      assets: Object.fromEntries(bundle.assets),
+      commentsJson: bundle.commentsJson,
+      folderName: "test-project",
+      fonts: [],
+      manifestJson: bundle.manifestJson,
+      rootVisualFiles: [],
+      svgFilesByName: {
+        ...Object.fromEntries(bundle.frameSvgs),
+        ...(bundle.pasteboardSvg
+          ? { "pasteboard.svg": bundle.pasteboardSvg }
+          : {}),
+      },
+    });
 
     expect(reopened.getNode("shape")).not.toBeNull();
     expect(reopened.store.get(THREAD_ID)).toMatchObject({

@@ -116,8 +116,8 @@ const getPathMock = mock((key: string) => {
 });
 const getRecentDocumentsMock = mock(async () => [
   {
-    fileName: "alpha.punch",
-    filePath: "/tmp/alpha.punch",
+    fileName: "alpha.svg",
+    filePath: "/tmp/alpha.svg",
     lastOpenedAt: "2026-03-13T12:00:00.000Z",
   },
 ]);
@@ -134,12 +134,12 @@ const ipcHandleMock = mock(
 const openDocumentAtPathMock = mock(async (filePath: string) => ({
   contents: `contents:${filePath}`,
   fileHandle: filePath,
-  fileName: filePath.split("/").at(-1) || "opened.punch",
+  fileName: filePath.split("/").at(-1) || "opened.svg",
 }));
 const openRecentDocumentMock = mock(async (filePath: string) => ({
   contents: `recent:${filePath}`,
   fileHandle: filePath,
-  fileName: filePath.split("/").at(-1) || "opened.punch",
+  fileName: filePath.split("/").at(-1) || "opened.svg",
 }));
 const registerDocumentFileHandlersMock = mock(
   (_options?: { onRecentDocumentsChanged?: () => void }) => undefined
@@ -236,6 +236,8 @@ mock.module("./recent-documents.js", () => ({
   getRecentDocuments: getRecentDocumentsMock,
   openDocumentAtPath: openDocumentAtPathMock,
   openRecentDocument: openRecentDocumentMock,
+  readDocumentAtPath: openDocumentAtPathMock,
+  rememberRecentDocument: mock(async () => undefined),
 }));
 
 mock.module("./utils/is-dev.js", () => ({
@@ -317,8 +319,8 @@ describe("desktop index bootstrap", () => {
       preventDefault: mock(() => undefined),
     };
 
-    openFileHandler?.(openFileEvent, "/tmp/queued.punch");
-    openFileHandler?.(openFileEvent, "/tmp/queued.punch");
+    openFileHandler?.(openFileEvent, "/tmp/queued.svg");
+    openFileHandler?.(openFileEvent, "/tmp/queued.svg");
     openFileHandler?.(openFileEvent, "/tmp/ignored.txt");
 
     expect(openFileEvent.preventDefault).toHaveBeenCalledTimes(3);
@@ -329,7 +331,7 @@ describe("desktop index bootstrap", () => {
     await flushTasks();
 
     expect(openDocumentAtPathMock).toHaveBeenCalledTimes(1);
-    expect(openDocumentAtPathMock).toHaveBeenCalledWith("/tmp/queued.punch");
+    expect(openDocumentAtPathMock).toHaveBeenCalledWith("/tmp/queued.svg");
 
     const mainWindow = createdWindows[0];
 
