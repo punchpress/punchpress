@@ -106,13 +106,13 @@ jobs:
             exit 1
           fi
 
-      - name: Load HugeIcons install token from 1Password (CI vault)
+      - name: Load HugeIcons install token from 1Password (Development vault)
         uses: 1password/load-secrets-action@v3
         with:
           export-env: true
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
-          HUGEICONS_LICENSE_KEY: op://CI/HugeIcons Pro - Merchbase/credential
+          HUGEICONS_LICENSE_KEY: op://Development/HugeIcons Pro - Merchbase/credential
 
       - name: Load Apple signing, notarization, and S3 credentials from 1Password (Tooling vault)
         uses: 1password/load-secrets-action@v3

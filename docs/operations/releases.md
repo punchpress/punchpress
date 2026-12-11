@@ -46,7 +46,7 @@ Prefer clean breaks over compatibility layers unless the user asks otherwise.
 Configure these 2 shared 1Password Service Account tokens (the same ones used by
 Grotto):
 
-- `GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` (Repository secret) — loads `op://CI/HugeIcons Pro - Merchbase/credential`
+- `GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` (Repository secret) — loads `op://Development/HugeIcons Pro - Merchbase/credential`
 - `GH_RELEASE_AGENT_TOOLING_OP_TOKEN` (`production` Environment secret, locked to `main`) — read-only on the `Tooling` vault (loads Apple signing `.p12`, Apple notarization, and S3 release credentials)
 - A self-hosted Apple Silicon macOS runner registered on `punchpress/punchpress` with label `punchpress` (`runs-on: [self-hosted, punchpress]`)
 - In `Settings › Actions › General`, set fork pull request workflows to **Require approval for all outside collaborators** so untrusted PRs cannot target the self-hosted runner
