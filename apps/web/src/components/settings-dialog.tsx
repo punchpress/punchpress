@@ -1,7 +1,8 @@
-import { BugIcon, PaletteIcon } from "lucide-react";
+import { BotIcon, BugIcon, PaletteIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogPopup } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { SettingsAgentsPanel } from "./settings-agents/settings-agents-panel";
 import { SettingsDialogAppearancePanel } from "./settings-dialog-appearance-panel";
 import { SettingsDialogDebugPanel } from "./settings-dialog-debug-panel";
 
@@ -11,20 +12,30 @@ const NAV_SECTIONS = [
     items: [{ id: "appearance", label: "Appearance", icon: PaletteIcon }],
   },
   {
+    label: "Integrations",
+    items: [{ id: "agents", label: "Agents", icon: BotIcon }],
+    isAvailable: () => Boolean(window.electron?.agents),
+  },
+  {
     label: "Developer",
     items: [{ id: "debug", label: "Debug", icon: BugIcon }],
   },
-] as const;
+];
 
-const DEFAULT_SECTION_ID = "appearance";
+const SECTION_PANELS = {
+  agents: SettingsAgentsPanel,
+  appearance: SettingsDialogAppearancePanel,
+  debug: () => <SettingsDialogDebugPanel isActive />,
+};
+
+type SectionId = keyof typeof SECTION_PANELS;
+
+const DEFAULT_SECTION_ID: SectionId = "appearance";
 
 export const SettingsDialog = ({ onOpenChange, open }) => {
-  const [activeSectionId, setActiveSectionId] = useState(DEFAULT_SECTION_ID);
-  let sectionContent = <SettingsDialogAppearancePanel />;
-
-  if (activeSectionId === "debug") {
-    sectionContent = <SettingsDialogDebugPanel isActive />;
-  }
+  const [activeSectionId, setActiveSectionId] =
+    useState<SectionId>(DEFAULT_SECTION_ID);
+  const SectionPanel = SECTION_PANELS[activeSectionId];
 
   useEffect(() => {
     if (open) {
@@ -49,7 +60,9 @@ export const SettingsDialog = ({ onOpenChange, open }) => {
                 aria-label="Settings sections"
                 className="flex flex-col gap-4"
               >
-                {NAV_SECTIONS.map((section) => (
+                {NAV_SECTIONS.filter(
+                  (section) => section.isAvailable?.() ?? true
+                ).map((section) => (
                   <div className="flex flex-col gap-0.5" key={section.label}>
                     <span className="text-(length:--section-title-text) px-(--menu-item-px) pb-(--section-title-gap) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
                       {section.label}
@@ -78,7 +91,7 @@ export const SettingsDialog = ({ onOpenChange, open }) => {
 
             {/* Content */}
             <section className="flex min-h-0 flex-col gap-5 overflow-y-auto p-(--dialog-pad) pe-[calc(var(--dialog-pad)*2)]">
-              {sectionContent}
+              <SectionPanel />
             </section>
           </div>
         </DialogPanel>

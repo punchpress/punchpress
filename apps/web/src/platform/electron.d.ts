@@ -46,6 +46,43 @@ export interface DesktopLocalFont {
   style: string;
 }
 
+export type DesktopAgentId =
+  | "claude-code"
+  | "codex"
+  | "cursor"
+  | "opencode"
+  | "antigravity"
+  | "copilot"
+  | "vscode";
+
+export type DesktopAgentConfigState =
+  | { kind: "absent" }
+  | { kind: "added"; current: boolean }
+  | { kind: "unreadable"; message: string }
+  | { kind: "invalid"; message: string };
+
+export interface DesktopAgentStatus {
+  config: DesktopAgentConfigState;
+  configPath: string;
+  connectedClients: string[];
+  fallback:
+    | { kind: "command"; text: string }
+    | { kind: "snippet"; container: string; text: string };
+  id: DesktopAgentId;
+  installed: boolean;
+  name: string;
+}
+
+export interface DesktopAgentSetupSnapshot {
+  agents: DesktopAgentStatus[];
+  otherClients: string[];
+  url: string;
+}
+
+export type DesktopAgentEditResult =
+  | { ok: true }
+  | { ok: false; message: string };
+
 type AgentBridgeRequest =
   | { kind: "config" }
   | {
@@ -60,6 +97,12 @@ declare global {
   interface Window {
     __PUNCHPRESS_EDITOR__?: Editor;
     electron?: {
+      agents?: {
+        add: (agentId: DesktopAgentId) => Promise<DesktopAgentEditResult>;
+        getStatus: () => Promise<DesktopAgentSetupSnapshot>;
+        onChange: (callback: () => void) => () => void;
+        remove: (agentId: DesktopAgentId) => Promise<DesktopAgentEditResult>;
+      };
       agentTools?: {
         onRequest: (
           callback: (requestId: string, request: AgentBridgeRequest) => void
