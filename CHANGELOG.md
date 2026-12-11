@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.11.1 - 2026-12-10
+
+### Added
+
+- Connect coding agents from Settings › Agents. Add Punch Press to Claude Code, Codex, Cursor, OpenCode, Antigravity, GitHub Copilot CLI, or VS Code in one click, see which agents are connected, or copy a ready-made command or config snippet.
+- Install Punch Press in Claude Desktop with the punchpress.mcpb bundle.
+
+### Changed
+
+- Updated Electron and the app's dependencies to current, patched versions.
+
 ## v0.11.0 - 2026-12-10
 
 ### Added
