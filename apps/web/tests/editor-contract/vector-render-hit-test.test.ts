@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
-const createComposedVectorDocument = () => ({
-  nodes: [
+const createComposedVectorDocument = () =>
+  createPunchFileFromNodes([
     {
       id: "vector-a",
       name: "Vector A",
@@ -18,8 +19,12 @@ const createComposedVectorDocument = () => ({
       visible: true,
     },
     {
+      appearance: createSolidAppearance({
+        fill: "#ffffff",
+        stroke: "#000000",
+        strokeWidth: 12,
+      }),
       closed: true,
-      fill: "#ffffff",
       fillRule: "nonzero",
       id: "vector-a-path-1",
       parentId: "vector-a",
@@ -49,11 +54,6 @@ const createComposedVectorDocument = () => ({
           pointType: "corner",
         },
       ],
-      stroke: "#000000",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 12,
       transform: {
         rotation: 0,
         scaleX: 1,
@@ -64,15 +64,13 @@ const createComposedVectorDocument = () => ({
       type: "path",
       visible: true,
     },
-  ],
-  version: "1.8",
-});
+  ] as never);
 
 describe("vector render surface hit testing", () => {
   test("composed vector containers hit-test painted child path pixels", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createComposedVectorDocument()));
+    editor.loadDocument(createComposedVectorDocument());
 
     expect(editor.getNodeRenderFrame("vector-a")?.bounds).toMatchObject({
       maxX: 546,

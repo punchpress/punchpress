@@ -1,38 +1,35 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 import { openLayerSettings } from "./helpers/layer-settings";
 
 const SHAPE_ID = "panel-shape";
 
-const PANEL_DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      appearance: {
-        fills: [
-          {
-            enabled: true,
-            id: "fill-1",
-            opacity: 1,
-            paint: { color: "#ff0000", kind: "solid" },
-          },
-        ],
-        strokes: [],
-      },
-      cornerRadius: 0,
-      height: 200,
-      id: SHAPE_ID,
-      opacity: 1,
-      parentId: "root",
-      shape: "polygon",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 400, y: 300 },
-      type: "shape",
-      visible: true,
-      width: 300,
+const PANEL_DOCUMENT = createPunchFileFromNodes([
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff0000", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-  ],
-  version: "1.9",
-});
+    cornerRadius: 0,
+    height: 200,
+    id: SHAPE_ID,
+    opacity: 1,
+    parentId: "root",
+    shape: "polygon",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 400, y: 300 },
+    type: "shape",
+    visible: true,
+    width: 300,
+  },
+] as never);
 
 const getAppearance = (page: Page) => {
   return page.evaluate((nodeId) => {

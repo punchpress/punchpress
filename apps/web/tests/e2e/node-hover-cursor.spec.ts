@@ -175,7 +175,7 @@ test("placement tools keep their cursor over the canvas and existing nodes", asy
   await page.keyboard.press("t");
   await expect.poll(getSurfaceCursor).toBe("text");
 
-  await loadDocumentFixture(page, "hover-preview.punch");
+  await loadDocumentFixture(page, "hover-preview.svg");
   const nodeId = "hover-node";
   await waitForNodeReady(page, nodeId);
   const box = await page.locator(`[data-node-id="${nodeId}"]`).boundingBox();
@@ -240,7 +240,7 @@ test("uses the move cursor for both unselected and selected node hover", async (
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.punch");
+  await loadDocumentFixture(page, "hover-preview.svg");
   const nodeId = "hover-node";
   await waitForNodeReady(page, nodeId);
 
@@ -300,7 +300,7 @@ test("uses the hand cursor only while canvas panning is active", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.punch");
+  await loadDocumentFixture(page, "hover-preview.svg");
   const nodeId = "hover-node";
   await waitForNodeReady(page, nodeId);
 
@@ -331,7 +331,7 @@ test("uses resize and rotate cursors on the single-node transform overlay", asyn
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await waitForNodeReady(page, nodeId);
@@ -397,7 +397,7 @@ test("keeps the scale cursor easier to hit at selected node corners", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await waitForNodeReady(page, nodeId);
@@ -433,7 +433,7 @@ test("does not expose the rotate cursor inside the selected node corner", async 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await waitForNodeReady(page, nodeId);
@@ -473,7 +473,7 @@ test("keeps the rotate cursor locked while rotation is in progress", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await waitForNodeReady(page, nodeId);

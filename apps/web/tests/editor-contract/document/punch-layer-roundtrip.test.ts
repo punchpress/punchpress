@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import {
-  DEFAULT_LOCAL_FONT,
-  LEGACY_DOCUMENT_VERSION,
-  parseDesignDocument,
-} from "@punchpress/punch-schema";
+import { DEFAULT_LOCAL_FONT } from "@punchpress/punch-schema";
 
 const PNG_SRC =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR42mP8z8BQDwAFgwJ/lhL1WQAAAABJRU5ErkJggg==";
@@ -286,55 +282,6 @@ describe("SVG and folder layer persistence", () => {
       pixelWidth: 1,
       width: 160,
     });
-  });
-
-  test("rejects unsupported tiled prototype Raster assets", () => {
-    const tiledPrototype = {
-      assets: {
-        asset_tiled_prototype: {
-          colorSpace: "srgb",
-          currentMimeType: "image/png",
-          hasAlpha: true,
-          height: 64,
-          id: "asset_tiled_prototype",
-          kind: "raster",
-          name: "Tiled prototype",
-          originalMimeType: "image/png",
-          preferredExportMimeType: "image/png",
-          storage: "tiled",
-          tileSize: 32,
-          tiles: [
-            {
-              col: 0,
-              height: 32,
-              ref: "assets/raster/tile.png",
-              row: 0,
-              width: 32,
-              x: 0,
-              y: 0,
-            },
-          ],
-          width: 64,
-        },
-      },
-      nodes: [
-        {
-          assetId: "asset_tiled_prototype",
-          height: 64,
-          id: "tiled-prototype",
-          name: "Tiled prototype",
-          opacity: 1,
-          parentId: "root",
-          transform: transform(0, 0),
-          type: "image",
-          visible: true,
-          width: 64,
-        },
-      ],
-      version: LEGACY_DOCUMENT_VERSION,
-    };
-
-    expect(() => parseDesignDocument(JSON.stringify(tiledPrototype))).toThrow();
   });
 
   test("writes only the current raster payload after undo and redo", async () => {

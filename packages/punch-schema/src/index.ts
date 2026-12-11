@@ -55,7 +55,6 @@ export {
 } from "./asset-hash";
 export {
   DEFAULT_DOCUMENT_BASE_NAME,
-  LEGACY_DOCUMENT_VERSION,
   PUNCH_PASTEBOARD_FILE_NAME,
   PUNCH_PNG_EXTENSION,
   PUNCH_PNG_MIME_TYPE,
@@ -75,7 +74,6 @@ export {
   MissingDocumentFontsError,
   UnsupportedDocumentVersionError,
 } from "./errors";
-export { parseDesignDocument } from "./load";
 export type {
   FontFaceInput,
   LocalFontCatalogResult,
@@ -93,8 +91,6 @@ export {
   getLocalFontLabel,
   getLocalFontSearchText,
 } from "./local-fonts";
-export { migrateDocument } from "./migrate";
-export { upgradeNodeAppearance1_8 } from "./migrate-appearance";
 export {
   createRasterAssetId,
   normalizeNodeForSchema,
@@ -124,8 +120,8 @@ export {
   PUNCH_FILE_FORMAT_VERSION,
   parsePunchFile,
   serializePunchFile,
+  toAssetRecordId,
 } from "./file-format";
-export { convertLegacyNodes, toAssetRecordId } from "./legacy-document";
 export { getOrderedNodes } from "./node-order";
 export type { AssetRecord } from "./records/asset-record";
 export { AssetRecordType } from "./records/asset-record";
@@ -177,8 +173,6 @@ export {
 } from "./workspace-manifest";
 export type {
   ArtboardNodeDocument,
-  DesignDocument,
-  DocumentAsset,
   EmptyNodeDocument,
   GroupNodeDocument,
   ImageMimeTypeDocument,
@@ -186,7 +180,6 @@ export type {
   LocalFontDocument,
   NodeDocument,
   PathNodeDocument,
-  RasterAssetDocument,
   ShapeKindDocument,
   ShapeNodeDocument,
   TextNodeDocument,
@@ -198,8 +191,6 @@ export type {
 } from "./schema";
 export {
   artboardNodeSchema,
-  designDocumentSchema,
-  documentAssetSchema,
   emptyNodeSchema,
   groupNodeSchema,
   imageMimeTypeSchema,
@@ -207,7 +198,6 @@ export {
   localFontSchema,
   nodeSchema,
   pathNodeSchema,
-  rasterAssetSchema,
   shapeKindSchema,
   shapeNodeSchema,
   textNodeSchema,

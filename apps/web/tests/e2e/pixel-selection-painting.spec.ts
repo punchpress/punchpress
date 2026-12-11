@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -7,25 +8,22 @@ import {
 } from "./helpers/editor";
 
 const createRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-clipped-raster",
-        height: 256,
-        id: "clipped-raster",
-        mimeType: "image/png",
-        name: "Clipped Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
-        type: "image",
-        visible: true,
-        width: 256,
-      },
-    ],
-    version: "1.8",
-  });
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-clipped-raster",
+      height: 256,
+      id: "clipped-raster",
+      mimeType: "image/png",
+      name: "Clipped Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
+      type: "image",
+      visible: true,
+      width: 256,
+    },
+  ] as never);
 
 // A 256 px Raster (transparent unless `fill` is given) with its left 100 px
 // column selected.

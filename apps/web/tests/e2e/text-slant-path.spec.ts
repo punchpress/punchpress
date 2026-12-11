@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getHandleIconRotationDeg,
   getStateSnapshot,
@@ -14,96 +15,101 @@ const TEST_FONT = {
 };
 
 const loadSlantDocument = async (page, rotation = 0, rise = -120) => {
-  await page.evaluate(
-    ({ font, rise, rotation }) => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-
-      if (!editor) {
-        return false;
-      }
-
-      editor.loadDocument(
-        JSON.stringify({
-          nodes: [
-            {
-              fill: "#000000",
-              font,
-              fontSize: 120,
-              id: "slant-node",
-              parentId: "root",
-              stroke: null,
-              strokeWidth: 0,
-              text: "SLANT",
-              tracking: 0,
-              transform: {
-                rotation,
-                scaleX: 1,
-                scaleY: 1,
-                x: 380,
-                y: 260,
-              },
-              type: "text",
-              visible: true,
-              warp: {
-                kind: "slant",
-                rise,
-              },
-            },
-          ],
-          version: "1.8",
-        })
-      );
-
-      return true;
+  const contents = createPunchFileFromNodes([
+    {
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+          },
+        ],
+        strokes: [],
+      },
+      font: TEST_FONT,
+      fontSize: 120,
+      id: "slant-node",
+      opacity: 1,
+      parentId: "root",
+      text: "SLANT",
+      tracking: 0,
+      transform: {
+        rotation,
+        scaleX: 1,
+        scaleY: 1,
+        x: 380,
+        y: 260,
+      },
+      type: "text",
+      visible: true,
+      warp: {
+        kind: "slant",
+        rise,
+      },
     },
-    { font: TEST_FONT, rise, rotation }
-  );
-};
-
-test("applies slant from the panel with the default preset", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await page.evaluate((font) => {
+  ]);
+  await page.evaluate((nextContents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+    editor.loadDocument(nextContents);
+    return true;
+  }, contents);
+};
+
+test("applies slant from the panel with the default preset", async ({
+  page,
+}) => {
+  await gotoEditor(page);
+  const plainDocument = createPunchFileFromNodes([
+    {
+      appearance: {
+        fills: [
           {
-            fill: "#000000",
-            font,
-            fontSize: 120,
-            id: "plain-text-node",
-            parentId: "root",
-            stroke: null,
-            strokeWidth: 0,
-            text: "PLAIN",
-            tracking: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 380,
-              y: 260,
-            },
-            type: "text",
-            visible: true,
-            warp: {
-              kind: "none",
-            },
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
+        strokes: [],
+      },
+      font: TEST_FONT,
+      fontSize: 120,
+      id: "plain-text-node",
+      opacity: 1,
+      parentId: "root",
+      text: "PLAIN",
+      tracking: 0,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 380,
+        y: 260,
+      },
+      type: "text",
+      visible: true,
+      warp: {
+        kind: "none",
+      },
+    },
+  ]);
+  await page.evaluate((contents) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
 
+    if (!editor) {
+      return false;
+    }
+
+    editor.loadDocument(contents);
     return true;
-  }, TEST_FONT);
+  }, plainDocument);
 
   await page.locator('.canvas-node[data-node-id="plain-text-node"]').click();
   await pauseForUi(page);

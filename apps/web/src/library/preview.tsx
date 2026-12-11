@@ -1,4 +1,5 @@
 import { appendEffectRecipe, type Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { type ComponentType, type ReactNode, useState } from "react";
 import { StudioPanels } from "@/components/layouts/studio/studio-panels";
 import { EditorToastRegistration } from "@/components/ui/editor-toasts";
@@ -86,31 +87,28 @@ const seedImage = (editor: Editor) => {
   canvas.height = 80;
   canvas.getContext("2d")?.fillRect(0, 0, 120, 80);
   editor.loadDocument(
-    JSON.stringify({
-      version: "1.8",
-      nodes: [
-        {
-          id: "sample-image",
-          parentId: "root",
-          name: "Raster",
-          assetId: "preview-raster",
-          src: canvas.toDataURL(),
-          mimeType: "image/png",
-          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-          type: "image",
-          visible: true,
-          opacity: 1,
-          baseX: 0,
-          baseY: 0,
-          baseWidth: 120,
-          baseHeight: 80,
-          width: 120,
-          height: 80,
-          pixelWidth: 120,
-          pixelHeight: 80,
-        },
-      ],
-    })
+    createPunchFileFromNodes([
+      {
+        id: "sample-image",
+        parentId: "root",
+        name: "Raster",
+        assetId: "preview-raster",
+        src: canvas.toDataURL(),
+        mimeType: "image/png",
+        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+        type: "image",
+        visible: true,
+        opacity: 1,
+        baseX: 0,
+        baseY: 0,
+        baseWidth: 120,
+        baseHeight: 80,
+        width: 120,
+        height: 80,
+        pixelWidth: 120,
+        pixelHeight: 80,
+      },
+    ])
   );
   editor.select("sample-image");
 };

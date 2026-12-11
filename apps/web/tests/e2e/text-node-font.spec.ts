@@ -9,7 +9,7 @@ test("selecting a different local font updates the selected node", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "font-picker.punch");
+  await loadDocumentFixture(page, "font-picker.svg");
   await page.getByRole("button", { name: "FONT TEST" }).first().click();
   const currentFont =
     JSON.parse(await serializeDocument(page)).records.find(

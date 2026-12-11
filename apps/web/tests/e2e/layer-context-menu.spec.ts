@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getDebugDump,
   getSelectionSnapshot,
@@ -6,71 +7,92 @@ import {
   loadDocument,
 } from "./helpers/editor";
 
-const LAYER_CONTEXT_MENU_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      cornerRadius: 0,
-      fill: "#3366ff",
-      height: 110,
-      id: "shape-a",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 180,
-        y: 180,
-      },
-      type: "shape",
-      visible: true,
-      width: 140,
+const LAYER_CONTEXT_MENU_DOCUMENT = createPunchFileFromNodes([
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-    {
-      cornerRadius: 0,
-      fill: "#ff6633",
-      height: 120,
-      id: "shape-b",
-      parentId: "root",
-      shape: "ellipse",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 390,
-        y: 220,
-      },
-      type: "shape",
-      visible: true,
-      width: 130,
+    height: 110,
+    id: "shape-a",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 180,
+      y: 180,
     },
-    {
-      cornerRadius: 0,
-      fill: "#22aa66",
-      height: 100,
-      id: "shape-c",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 600,
-        y: 220,
-      },
-      type: "shape",
-      visible: true,
-      width: 120,
+    type: "shape",
+    visible: true,
+    width: 140,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-  ],
-  version: "1.8",
-});
+    height: 120,
+    id: "shape-b",
+    parentId: "root",
+    shape: "ellipse",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 390,
+      y: 220,
+    },
+    type: "shape",
+    visible: true,
+    width: 130,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#22aa66", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    height: 100,
+    id: "shape-c",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 600,
+      y: 220,
+    },
+    type: "shape",
+    visible: true,
+    width: 120,
+  },
+] as never);
 
 const getLayerButton = (page, nodeId) => {
   return page.locator(`[data-layer-node-id="${nodeId}"]`);

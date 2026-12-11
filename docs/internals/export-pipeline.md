@@ -25,7 +25,7 @@ Export converts editable document state into production output.
 - Image export resolves raster assets, applies crop, applies explicit masks, and
   preserves or flattens alpha according to the requested output format.
 - Export may bake text and vector output.
-- `.punch` remains the editable source of truth.
+- Inline `punch:*` attributes and workspace folders remain the editable source of truth.
 
 ## SVG Structure
 

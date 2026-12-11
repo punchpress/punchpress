@@ -246,7 +246,7 @@ const samplePostDropSelectionFrames = (page, rootSelector, nodeId) => {
 
 test("moves a text node around the canvas", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -329,7 +329,7 @@ test("keeps the selection preview aligned while dragging a text node", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -373,7 +373,7 @@ test("keeps the selection preview aligned with a text node while zoomed out", as
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -418,7 +418,7 @@ test("keeps a rotated selection preview aligned while dragging a text node", asy
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "scaled-text-node.punch");
+  await loadDocumentFixture(page, "scaled-text-node.svg");
   const nodeId = "scaled-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -462,7 +462,7 @@ test("keeps a rotated multiselect preview aligned while dragging text nodes", as
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotated-multiselect.punch");
+  await loadDocumentFixture(page, "text-node-rotated-multiselect.svg");
 
   await page.getByRole("button", { name: "Rotate first" }).first().click();
   await shiftClickLayer(page, "Rotate second");
@@ -506,7 +506,7 @@ test("keeps a multiselect preview aligned with the selected nodes while zoomed o
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.punch");
+  await loadDocumentFixture(page, "text-node-rotate-group.svg");
 
   await page.getByRole("button", { name: "Rotate first" }).first().click();
   await shiftClickLayer(page, "Rotate second");

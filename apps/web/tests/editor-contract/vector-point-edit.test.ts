@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
-  LEGACY_DOCUMENT_VERSION,
+  createPunchFileFromNodes,
   PUNCH_FILE_FORMAT_VERSION,
 } from "@punchpress/punch-schema";
 import {
@@ -277,48 +277,45 @@ describe("vector point editing", () => {
     const editor = new Editor();
 
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            id: "vector-container",
-            name: "Vector",
-            parentId: "root",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
+      createPunchFileFromNodes([
+        {
+          id: "vector-container",
+          name: "Vector",
+          parentId: "root",
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 0,
+            y: 0,
           },
-          {
-            closed: true,
-            appearance: createSolidAppearance({
-              cap: "butt",
-              fill: "#ffffff",
-              join: "miter",
-              stroke: "#000000",
-              strokeWidth: 12,
-            }),
-            fillRule: "nonzero",
-            id: "vector-node",
-            parentId: "vector-container",
-            segments: createRectangleContour().segments,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 240,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
+          type: "vector",
+          visible: true,
+        },
+        {
+          closed: true,
+          appearance: createSolidAppearance({
+            cap: "butt",
+            fill: "#ffffff",
+            join: "miter",
+            stroke: "#000000",
+            strokeWidth: 12,
+          }),
+          fillRule: "nonzero",
+          id: "vector-node",
+          parentId: "vector-container",
+          segments: createRectangleContour().segments,
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 240,
+            y: 180,
           },
-        ],
-        version: LEGACY_DOCUMENT_VERSION,
-      })
+          type: "path",
+          visible: true,
+        },
+      ] as never)
     );
 
     const node = editor.getNode("vector-node");

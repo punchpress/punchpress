@@ -8,7 +8,7 @@ import {
 
 const prepareMove = async (page, testInfo) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   await page.locator('[data-node-id="shape-node"]').click();
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.resetHistory());
   const before = await waitForNodeReady(page, "shape-node");

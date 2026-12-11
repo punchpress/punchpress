@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
+  createPunchFileFromNodes,
   getLocalFontId,
   getSnapshotNodes,
-  LEGACY_DOCUMENT_VERSION,
   MissingDocumentFontsError,
   parsePunchFile,
 } from "@punchpress/punch-schema";
@@ -22,24 +22,22 @@ const REPLACEMENT_FONT = {
   style: "Regular",
 };
 
-const documentContents = JSON.stringify({
-  nodes: [
-    {
-      appearance: createSolidAppearance({ fill: "#222222" }),
-      font: INTENDED_FONT,
-      fontSize: 120,
-      id: "font-fixture",
-      parentId: "root",
-      text: "PRESERVE ME",
-      tracking: 0,
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 200 },
-      type: "text",
-      visible: true,
-      warp: { kind: "none" },
-    },
-  ],
-  version: LEGACY_DOCUMENT_VERSION,
+const createFontFixtureNode = (font = INTENDED_FONT) => ({
+  appearance: createSolidAppearance({ fill: "#222222" }),
+  font,
+  fontSize: 120,
+  id: "font-fixture",
+  opacity: 1,
+  parentId: "root",
+  text: "PRESERVE ME",
+  tracking: 0,
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 200 },
+  type: "text" as const,
+  visible: true,
+  warp: { kind: "none" as const },
 });
+
+const documentContents = createPunchFileFromNodes([createFontFixtureNode()]);
 
 const catalog = (state: "action-required" | "permission-denied" | "ready") => ({
   error: state === "permission-denied" ? "Local font access was denied." : "",
@@ -141,9 +139,9 @@ describe("unresolved document fonts", () => {
     editor.getState().bumpFontRevision();
     expect(editor.getNodeRenderGeometry("font-fixture")?.ready).toBe(true);
 
-    const missingDocument = JSON.parse(documentContents);
-    missingDocument.nodes[0].font = REPLACEMENT_FONT;
-    editor.loadDocument(JSON.stringify(missingDocument));
+    editor.loadDocument(
+      createPunchFileFromNodes([createFontFixtureNode(REPLACEMENT_FONT)])
+    );
 
     const geometry = editor.getNodeRenderGeometry("font-fixture");
     expect(geometry?.ready).toBe(false);

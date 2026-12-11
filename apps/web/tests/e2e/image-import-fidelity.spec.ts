@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
 const dropGeneratedJpeg = async (
@@ -277,24 +278,21 @@ test("does not refit the camera when importing beside existing document content"
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 600,
-          id: "existing-artboard",
-          locked: false,
-          name: "Existing artboard",
-          opacity: 1,
-          parentId: "root",
-          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-          type: "artboard",
-          visible: true,
-          width: 600,
-        },
-      ],
-      version: "1.8",
-    })
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 600,
+        id: "existing-artboard",
+        locked: false,
+        name: "Existing artboard",
+        opacity: 1,
+        parentId: "root",
+        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+        type: "artboard",
+        visible: true,
+        width: 600,
+      },
+    ] as never)
   );
   await setViewport(page, { x: 120, y: 160, zoom: 0.5 });
   await page.evaluate(() => {

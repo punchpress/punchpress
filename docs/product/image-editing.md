@@ -197,5 +197,5 @@ Crop is an isolated modal interaction for one selected Raster.
 
 - [Image nodes](image-nodes.md)
 - [Masks](masks.md)
-- [Punch package](../reference/punch-package.md)
+- [Punch format](../reference/punch-format.md)
 - [Raster image editor internals](../internals/raster-image-editor.md)

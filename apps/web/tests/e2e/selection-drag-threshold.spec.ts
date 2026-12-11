@@ -51,7 +51,7 @@ test("single-selection prewarm keeps sub-threshold motion inert", async ({
   page,
 }, testInfo) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`.canvas-node[data-node-id="${nodeId}"]`).click();
@@ -123,7 +123,7 @@ test("multi-selection prewarm keeps sub-threshold motion inert", async ({
   page,
 }, testInfo) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "properties-panel-selection.punch");
+  await loadDocumentFixture(page, "properties-panel-selection.svg");
 
   await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;

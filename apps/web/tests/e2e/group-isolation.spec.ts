@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
@@ -30,43 +31,39 @@ const solid = (id: string, x: number, parentId = "g") => ({
 });
 
 const createDocument = (fillerCount: number) => {
-  return JSON.stringify({
-    assets: {},
-    nodes: [
-      {
-        background: "#ffffff",
-        height: 800,
-        id: "art",
-        locked: false,
-        name: "Art",
-        opacity: 1,
-        parentId: "root",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "artboard",
-        visible: true,
-        width: 1000,
-      },
-      {
-        id: "g",
-        name: "Group",
-        opacity: 0.5,
-        parentId: "art",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
-      },
-      solid("a", 300),
-      solid("b", 400),
-      // Tiny far-away fillers push the group over the dense threshold.
-      ...Array.from({ length: fillerCount }, (_, index) => ({
-        ...solid(`filler-${index}`, 950),
-        height: 1,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 950, y: 790 },
-        width: 1,
-      })),
-    ],
-    version: "1.9",
-  });
+  return createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: 800,
+      id: "art",
+      locked: false,
+      name: "Art",
+      opacity: 1,
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "artboard",
+      visible: true,
+      width: 1000,
+    },
+    {
+      id: "g",
+      name: "Group",
+      opacity: 0.5,
+      parentId: "art",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    solid("a", 300),
+    solid("b", 400),
+    // Tiny far-away fillers push the group over the dense threshold.
+    ...Array.from({ length: fillerCount }, (_, index) => ({
+      ...solid(`filler-${index}`, 950),
+      height: 1,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 950, y: 790 },
+      width: 1,
+    })),
+  ] as never);
 };
 
 // Left-only, overlap, and right-only sample points in world space.

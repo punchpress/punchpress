@@ -178,7 +178,7 @@ describe("punchpress render", () => {
 
   test("the CLI writes an SVG with text as outlines", async () => {
     const directory = await mkdtemp(join(tmpdir(), "punchpress-render-"));
-    const input = join(directory, "doc.punch");
+    const input = join(directory, "doc.json");
     const output = join(directory, "print.svg");
     await writeFile(input, fixture.bytes);
 

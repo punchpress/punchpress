@@ -10,7 +10,7 @@ test("clicking, shift-clicking, and escape drive selection through the browser",
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-select.punch");
+  await loadDocumentFixture(page, "text-node-select.svg");
   const firstNodeId = "select-first-node";
   const secondNodeId = "select-second-node";
 

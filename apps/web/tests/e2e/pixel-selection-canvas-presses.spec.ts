@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -27,25 +28,22 @@ const openRasterDocument = async (page: Page) => {
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-pressed-raster",
-          height: 256,
-          id: RASTER_ID,
-          mimeType: "image/png",
-          name: "Painted",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: { rotation: 0, scaleX: 1, scaleY: 1, ...ORIGIN },
-          type: "image",
-          visible: true,
-          width: 256,
-        },
-      ],
-      version: "1.12",
-    })
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-pressed-raster",
+        height: 256,
+        id: RASTER_ID,
+        mimeType: "image/png",
+        name: "Painted",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: { rotation: 0, scaleX: 1, scaleY: 1, ...ORIGIN },
+        type: "image",
+        visible: true,
+        width: 256,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });

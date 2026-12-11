@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const createPathNode = (id: string, parentId: string, x: number) => {
   return {
@@ -101,36 +101,33 @@ describe("vector path composition actions", () => {
 
     expect(() =>
       editor.loadDocument(
-        JSON.stringify({
-          nodes: [
-            {
-              compoundWrapper: true,
-              id: "vector-1",
-              name: "Compound",
-              parentId: "root",
-              transform: {
-                rotation: 0,
-                scaleX: 1,
-                scaleY: 1,
-                x: 0,
-                y: 0,
-              },
-              type: "vector",
-              visible: true,
+        createPunchFileFromNodes([
+          {
+            compoundWrapper: true,
+            id: "vector-1",
+            name: "Compound",
+            parentId: "root",
+            transform: {
+              rotation: 0,
+              scaleX: 1,
+              scaleY: 1,
+              x: 0,
+              y: 0,
             },
-            {
-              ...createPathNode("vector-1-path-1", "vector-1", 200),
-              compoundMode: "subtract",
-              compoundPathId: "compound-1",
-            },
-            {
-              ...createPathNode("vector-1-path-2", "vector-1", 240),
-              compoundMode: "subtract",
-              compoundPathId: "compound-1",
-            },
-          ],
-          version: LEGACY_DOCUMENT_VERSION,
-        })
+            type: "vector",
+            visible: true,
+          },
+          {
+            ...createPathNode("vector-1-path-1", "vector-1", 200),
+            compoundMode: "subtract",
+            compoundPathId: "compound-1",
+          },
+          {
+            ...createPathNode("vector-1-path-2", "vector-1", 240),
+            compoundMode: "subtract",
+            compoundPathId: "compound-1",
+          },
+        ] as never)
       )
     ).toThrow();
   });

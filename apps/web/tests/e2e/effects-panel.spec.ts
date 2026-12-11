@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 import { openLayerSettings } from "./helpers/layer-settings";
 
@@ -45,48 +46,44 @@ const shape = (id: string, parentId: string, x: number) => ({
   width: 300,
 });
 
-const PANEL_DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    shape(SHAPE_ID, "root", 400),
-    {
-      id: "panel-group",
-      name: "Group",
-      opacity: 1,
-      parentId: "root",
-      transform: transform(0, 0),
-      type: "group",
-      visible: true,
-    },
-    shape("group-shape", "panel-group", 900),
-    {
-      id: "panel-vector",
-      name: "Vector",
-      opacity: 1,
-      parentId: "root",
-      transform: transform(0, 0),
-      type: "vector",
-      visible: true,
-    },
-    {
-      appearance: solidAppearance("#0000ff"),
-      contours: [
-        {
-          closed: true,
-          segments: [corner(0, 0), corner(120, 0), corner(120, 80)],
-        },
-      ],
-      fillRule: "nonzero",
-      id: "vector-path",
-      opacity: 1,
-      parentId: "panel-vector",
-      transform: transform(400, 700),
-      type: "path",
-      visible: true,
-    },
-  ],
-  version: "1.12",
-});
+const PANEL_DOCUMENT = createPunchFileFromNodes([
+  shape(SHAPE_ID, "root", 400),
+  {
+    id: "panel-group",
+    name: "Group",
+    opacity: 1,
+    parentId: "root",
+    transform: transform(0, 0),
+    type: "group",
+    visible: true,
+  },
+  shape("group-shape", "panel-group", 900),
+  {
+    id: "panel-vector",
+    name: "Vector",
+    opacity: 1,
+    parentId: "root",
+    transform: transform(0, 0),
+    type: "vector",
+    visible: true,
+  },
+  {
+    appearance: solidAppearance("#0000ff"),
+    contours: [
+      {
+        closed: true,
+        segments: [corner(0, 0), corner(120, 0), corner(120, 80)],
+      },
+    ],
+    fillRule: "nonzero",
+    id: "vector-path",
+    opacity: 1,
+    parentId: "panel-vector",
+    transform: transform(400, 700),
+    type: "path",
+    visible: true,
+  },
+] as never);
 
 const getEffects = (page: Page, nodeId = SHAPE_ID) => {
   return page.evaluate((id) => {

@@ -5,102 +5,103 @@ import {
   Editor,
 } from "@punchpress/engine";
 import {
+  createPunchFileFromNodes,
   DocumentParseError,
   DocumentValidationError,
-  LEGACY_DOCUMENT_VERSION,
-  parseDesignDocument,
+  parsePunchFile,
   UnsupportedDocumentVersionError,
 } from "@punchpress/punch-schema";
 
-const VALID_DOCUMENT = {
-  version: LEGACY_DOCUMENT_VERSION,
-  nodes: [
-    {
-      id: "node_1",
-      parentId: "root",
-      type: "text",
-      text: "TEST",
-      font: {
-        family: "Test Sans",
-        fullName: "Test Sans Regular",
-        postscriptName: "TestSans-Regular",
-        style: "Regular",
+const VALID_TEXT_NODE = {
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: "#000000", kind: "solid" as const },
       },
-      transform: {
-        x: 100,
-        y: 200,
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-      },
-      fontSize: 120,
-      tracking: 0,
-      appearance: {
-        fills: [
-          {
-            enabled: true,
-            id: "fill-1",
-            opacity: 1,
-            paint: { color: "#000000", kind: "solid" },
-          },
-        ],
-        strokes: [],
-      },
-      visible: true,
-      warp: {
-        kind: "none",
-      },
-    },
-  ],
-} as const;
+    ],
+    strokes: [],
+  },
+  font: {
+    family: "Test Sans",
+    fullName: "Test Sans Regular",
+    postscriptName: "TestSans-Regular",
+    style: "Regular",
+  },
+  fontSize: 120,
+  id: "node_1",
+  opacity: 1,
+  parentId: "root",
+  text: "TEST",
+  tracking: 0,
+  transform: {
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+    x: 100,
+    y: 200,
+  },
+  type: "text" as const,
+  visible: true,
+  warp: {
+    kind: "none" as const,
+  },
+};
 
-describe("parseDesignDocument", () => {
-  test("accepts the valid fixture document", () => {
-    expect(() =>
-      parseDesignDocument(JSON.stringify(VALID_DOCUMENT))
-    ).not.toThrow();
+const VALID_SNAPSHOT_JSON = createPunchFileFromNodes([VALID_TEXT_NODE]);
+
+describe("parsePunchFile", () => {
+  test("accepts a valid canonical snapshot", () => {
+    expect(() => parsePunchFile(VALID_SNAPSHOT_JSON)).not.toThrow();
   });
 
   test("rejects invalid JSON", () => {
-    expect(() => parseDesignDocument("{")).toThrow(DocumentParseError);
+    expect(() => parsePunchFile("{")).toThrow(DocumentParseError);
   });
 
-  test("rejects unsupported versions", () => {
+  test("rejects legacy versioned document payloads", () => {
     expect(() =>
-      parseDesignDocument(
+      parsePunchFile(
         JSON.stringify({
-          ...VALID_DOCUMENT,
-          version: "2.0",
+          nodes: [VALID_TEXT_NODE],
+          version: "1.12",
         })
       )
     ).toThrow(UnsupportedDocumentVersionError);
   });
 
-  test("rejects duplicate node ids", () => {
+  test("rejects unsupported snapshot format versions", () => {
+    const snapshot = JSON.parse(VALID_SNAPSHOT_JSON);
     expect(() =>
-      parseDesignDocument(
+      parsePunchFile(
         JSON.stringify({
-          ...VALID_DOCUMENT,
-          nodes: [...VALID_DOCUMENT.nodes, { ...VALID_DOCUMENT.nodes[0] }],
+          ...snapshot,
+          punchFileFormatVersion: 99,
+        })
+      )
+    ).toThrow(UnsupportedDocumentVersionError);
+  });
+
+  test("rejects duplicate record ids", () => {
+    const snapshot = JSON.parse(VALID_SNAPSHOT_JSON);
+    const nodeRecord = snapshot.records.find(
+      (record) => record.typeName === "node"
+    );
+    expect(() =>
+      parsePunchFile(
+        JSON.stringify({
+          ...snapshot,
+          records: [...snapshot.records, nodeRecord],
         })
       )
     ).toThrow(DocumentValidationError);
   });
-
-  test("rejects previous document versions", () => {
-    expect(() =>
-      parseDesignDocument(
-        JSON.stringify({
-          ...VALID_DOCUMENT,
-          version: "1.7",
-        })
-      )
-    ).toThrow(UnsupportedDocumentVersionError);
-  });
 });
 
 describe("record integrity on open", () => {
-  test("a file whose nodes form a parent cycle is refused, not silently pruned", () => {
+  test("a snapshot whose nodes form a parent cycle is refused, not silently pruned", () => {
     const editor = new Editor();
     editor.insertNodes([
       { ...createDefaultGroupNode(), id: "a" },

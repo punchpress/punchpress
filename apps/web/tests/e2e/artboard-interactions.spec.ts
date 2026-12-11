@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getDebugDump,
   getSelectionSnapshot,
@@ -8,49 +9,54 @@ import {
   setViewport,
 } from "./helpers/editor";
 
-const ARTBOARD_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 260,
-      id: "artboard-1",
-      locked: false,
-      name: "Artboard 1",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 220,
-        y: 160,
-      },
-      type: "artboard",
-      visible: true,
-      width: 340,
+const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 260,
+    id: "artboard-1",
+    locked: false,
+    name: "Artboard 1",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 220,
+      y: 160,
     },
-    {
-      cornerRadius: 0,
-      fill: "#3366ff",
-      height: 70,
-      id: "shape-1",
-      parentId: "artboard-1",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 330,
-        y: 260,
-      },
-      type: "shape",
-      visible: true,
-      width: 90,
+    type: "artboard",
+    visible: true,
+    width: 340,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-  ],
-  version: "1.8",
-});
+    height: 70,
+    id: "shape-1",
+    parentId: "artboard-1",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 330,
+      y: 260,
+    },
+    type: "shape",
+    visible: true,
+    width: 90,
+  },
+] as never);
 
 const getNode = async (page, nodeId) => {
   const dump = await getDebugDump(page);
@@ -242,32 +248,37 @@ test("shift-click on an artboard label or empty body adds it to the selection", 
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        ...JSON.parse(ARTBOARD_DOCUMENT).nodes,
-        {
-          cornerRadius: 0,
-          fill: "#ef4444",
-          height: 80,
-          id: "shape-2",
-          parentId: "root",
-          shape: "polygon",
-          stroke: null,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 680,
-            y: 180,
-          },
-          type: "shape",
-          visible: true,
-          width: 80,
+    createPunchFileFromNodes([
+      ...JSON.parse(ARTBOARD_DOCUMENT).nodes,
+      {
+        cornerRadius: 0,
+        appearance: {
+          fills: [
+            {
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ef4444", kind: "solid" },
+            },
+          ],
+          strokes: [],
         },
-      ],
-      version: "1.8",
-    })
+        height: 80,
+        id: "shape-2",
+        parentId: "root",
+        shape: "polygon",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 680,
+          y: 180,
+        },
+        type: "shape",
+        visible: true,
+        width: 80,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: -320, y: -80, zoom: 1 });
@@ -376,31 +387,36 @@ test("toolbar-created artboards do not auto-fit after content exists", async ({
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          cornerRadius: 0,
-          fill: "#3366ff",
-          height: 200,
-          id: "existing-shape",
-          parentId: "root",
-          shape: "polygon",
-          stroke: null,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 400,
-            y: 300,
-          },
-          type: "shape",
-          visible: true,
-          width: 300,
+    createPunchFileFromNodes([
+      {
+        cornerRadius: 0,
+        appearance: {
+          fills: [
+            {
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#3366ff", kind: "solid" },
+            },
+          ],
+          strokes: [],
         },
-      ],
-      version: "1.8",
-    })
+        height: 200,
+        id: "existing-shape",
+        parentId: "root",
+        shape: "polygon",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 400,
+          y: 300,
+        },
+        type: "shape",
+        visible: true,
+        width: 300,
+      },
+    ] as never)
   );
   await resetViewport(page);
 
@@ -472,76 +488,78 @@ test("rotated artboard children are not selectable outside the artboard edge", a
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 260,
-          id: "artboard-1",
-          locked: false,
-          name: "Artboard 1",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 220,
-            y: 160,
-          },
-          type: "artboard",
-          visible: true,
-          width: 340,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 260,
+        id: "artboard-1",
+        locked: false,
+        name: "Artboard 1",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 220,
+          y: 160,
         },
-        {
-          closed: true,
-          fill: "#ef4444",
-          fillRule: "nonzero",
-          id: "path-1",
-          parentId: "artboard-1",
-          segments: [
+        type: "artboard",
+        visible: true,
+        width: 340,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -70, y: -20 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 70, y: -20 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 70, y: 20 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -70, y: 20 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ef4444", kind: "solid" },
             },
           ],
-          stroke: null,
-          strokeLineCap: "butt",
-          strokeLineJoin: "miter",
-          strokeMiterLimit: 4,
-          strokeWidth: 0,
-          transform: {
-            rotation: 45,
-            scaleX: 1,
-            scaleY: 1,
-            x: 540,
-            y: 300,
-          },
-          type: "path",
-          visible: true,
+          strokes: [],
         },
-      ],
-      version: "1.8",
-    })
+        fillRule: "nonzero",
+        id: "path-1",
+        parentId: "artboard-1",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -70, y: -20 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 70, y: -20 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 70, y: 20 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -70, y: 20 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 45,
+          scaleX: 1,
+          scaleY: 1,
+          x: 540,
+          y: 300,
+        },
+        type: "path",
+        visible: true,
+      },
+    ] as never)
   );
   await resetViewport(page);
 

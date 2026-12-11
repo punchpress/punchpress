@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   centerOn,
   expectColor,
@@ -58,48 +59,44 @@ const group = (id: string, parentId: string, extra = {}) => ({
 });
 
 // Artboard spans -400..400 × -300..300.
-const DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 600,
-      id: "art",
-      locked: false,
-      name: "Art",
-      opacity: 1,
-      parentId: "root",
-      transform: { ...IDENTITY, x: -400, y: -300 },
-      type: "artboard",
-      visible: true,
-      width: 800,
-    },
-    group("g", "art"),
-    // Spans 250..350 × -50..50, inside the right edge.
-    square("edge", "g", { size: 100, x: 300, y: 0 }),
-    // A 45° square centered at (0, 260): its corner reaches y ≈ 331, past
-    // the bottom edge at 300.
-    square("rotated", "g", { rotation: 45, size: 100, x: 0, y: 260 }),
-    // A square at -520..-440 (outside the left edge) shadows 120 inward to
-    // -400..-320.
-    group("caster", "art", {
-      effects: [
-        {
-          blur: 0,
-          color: "#000000",
-          enabled: true,
-          id: "shadow",
-          kind: "drop-shadow",
-          opacity: 1,
-          x: 120,
-          y: 0,
-        },
-      ],
-    }),
-    square("outside", "caster", { size: 80, x: -480, y: -200 }),
-  ],
-  version: "1.12",
-});
+const DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 600,
+    id: "art",
+    locked: false,
+    name: "Art",
+    opacity: 1,
+    parentId: "root",
+    transform: { ...IDENTITY, x: -400, y: -300 },
+    type: "artboard",
+    visible: true,
+    width: 800,
+  },
+  group("g", "art"),
+  // Spans 250..350 × -50..50, inside the right edge.
+  square("edge", "g", { size: 100, x: 300, y: 0 }),
+  // A 45° square centered at (0, 260): its corner reaches y ≈ 331, past
+  // the bottom edge at 300.
+  square("rotated", "g", { rotation: 45, size: 100, x: 0, y: 260 }),
+  // A square at -520..-440 (outside the left edge) shadows 120 inward to
+  // -400..-320.
+  group("caster", "art", {
+    effects: [
+      {
+        blur: 0,
+        color: "#000000",
+        enabled: true,
+        id: "shadow",
+        kind: "drop-shadow",
+        opacity: 1,
+        x: 120,
+        y: 0,
+      },
+    ],
+  }),
+  square("outside", "caster", { size: 80, x: -480, y: -200 }),
+] as never);
 
 const frames = (page: Page, count = 3) => {
   return page.evaluate(async (frameCount) => {

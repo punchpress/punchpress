@@ -242,7 +242,7 @@ test("rotates a selected text node from the moveable selection", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-single.punch");
+  await loadDocumentFixture(page, "text-node-rotate-single.svg");
   const nodeId = "rotate-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -271,7 +271,7 @@ test("keeps single-node handles centered on the overlay corners", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "scaled-text-node.punch");
+  await loadDocumentFixture(page, "scaled-text-node.svg");
   const nodeId = "scaled-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -301,7 +301,7 @@ test("rotates a selected group of text nodes around the shared selection center"
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.punch");
+  await loadDocumentFixture(page, "text-node-rotate-group.svg");
   const firstNodeId = "rotate-first-node";
   const secondNodeId = "rotate-second-node";
 
@@ -373,7 +373,7 @@ test("rotating an actual group keeps a stable rotated selection box", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
   await zoomOut(page, 5);
   await pauseForUi(page);
 
@@ -425,7 +425,7 @@ test("group rotation overlay stays stable through release", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.punch");
+  await loadDocumentFixture(page, "text-node-rotate-group.svg");
   const firstNodeId = "rotate-first-node";
   const secondNodeId = "rotate-second-node";
 

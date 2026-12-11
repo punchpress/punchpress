@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor } from "./helpers/editor";
 
 const TEXT_ID = "panel-text";
@@ -7,42 +8,47 @@ const ARCH_WARP = { bend: 0.3, kind: "arch" };
 
 // A text node with every stacked section open: fill, stroke, effect, warp.
 const loadTallSelection = (page: Page, warp: object = ARCH_WARP) => {
+  const contents = createPunchFileFromNodes([
+    {
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" as const },
+          },
+        ],
+        strokes: [],
+      },
+      font: {
+        family: "Arial",
+        fullName: "Arial",
+        postscriptName: "ArialMT",
+        style: "Regular",
+      },
+      fontSize: 120,
+      id: TEXT_ID,
+      opacity: 1,
+      parentId: "root",
+      text: "PANEL",
+      tracking: 0,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 380, y: 260 },
+      type: "text",
+      visible: true,
+      warp,
+    } as never,
+  ]);
   return page.evaluate(
-    ([nodeId, nodeWarp]) => {
+    ([nodeId, nextContents]) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.loadDocument(
-        JSON.stringify({
-          nodes: [
-            {
-              fill: "#000000",
-              font: {
-                family: "Arial",
-                fullName: "Arial",
-                postscriptName: "ArialMT",
-                style: "Regular",
-              },
-              fontSize: 120,
-              id: nodeId,
-              parentId: "root",
-              stroke: null,
-              strokeWidth: 0,
-              text: "PANEL",
-              tracking: 0,
-              transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 380, y: 260 },
-              type: "text",
-              visible: true,
-              warp: nodeWarp,
-            },
-          ],
-          version: "1.8",
-        })
-      );
+      editor?.loadDocument(nextContents);
       editor?.setSelectedNodes([nodeId]);
       editor?.addStroke();
       editor?.addEffect("drop-shadow");
     },
-    [TEXT_ID, warp] as const
+    [TEXT_ID, contents] as const
   );
 };
 
@@ -340,30 +346,27 @@ test("paired values truncate before their inline labels", async ({ page }) => {
 
 test("numeric fields use tabular figures", async ({ page }) => {
   await gotoEditor(page);
-  await page.evaluate(() => {
+  const fontArtboardDocument = createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: 260,
+      id: "font-artboard",
+      locked: false,
+      name: "Artboard",
+      opacity: 1,
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 220, y: 160 },
+      type: "artboard",
+      visible: true,
+      width: 340,
+    },
+  ]);
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            background: "#ffffff",
-            height: 260,
-            id: "font-artboard",
-            locked: false,
-            name: "Artboard",
-            parentId: "root",
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 220, y: 160 },
-            type: "artboard",
-            visible: true,
-            width: 340,
-          },
-        ],
-        version: "1.8",
-      })
-    );
+    editor?.loadDocument(contents);
     editor?.setSelectedNodes(["font-artboard"]);
-  });
+  }, fontArtboardDocument);
 
   // Frame W/H are field Inputs; scrub sliders cover the other numeric fields.
   const inputs = getPanel(page).locator("input[inputmode='decimal']");

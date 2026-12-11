@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   dragLayerOnto,
   getDebugDump,
@@ -6,80 +7,94 @@ import {
   loadDocument,
 } from "./helpers/editor";
 
-const VECTOR_LAYER_MOVE_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      id: "source-vector",
-      name: "Source Vector",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 0,
-        y: 0,
-      },
-      type: "vector",
-      visible: true,
+const VECTOR_LAYER_MOVE_DOCUMENT = createPunchFileFromNodes([
+  {
+    id: "source-vector",
+    name: "Source Vector",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
     },
-    {
-      closed: true,
-      fill: "#ffffff",
-      fillRule: "nonzero",
-      id: "source-path",
-      parentId: "source-vector",
-      segments: [
+    type: "vector",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 120, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 120, y: 80 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ffffff", kind: "solid" },
         },
       ],
-      stroke: "#000000",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 3,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 180,
-        y: 180,
-      },
-      type: "path",
-      visible: true,
+      strokes: [
+        {
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 3,
+        },
+      ],
     },
-    {
-      id: "target-vector",
-      name: "Target Vector",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 0,
-        y: 0,
+    fillRule: "nonzero",
+    id: "source-path",
+    parentId: "source-vector",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
       },
-      type: "vector",
-      visible: true,
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 120, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 120, y: 80 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 180,
+      y: 180,
     },
-  ],
-  version: "1.8",
-});
+    type: "path",
+    visible: true,
+  },
+  {
+    id: "target-vector",
+    name: "Target Vector",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
+    },
+    type: "vector",
+    visible: true,
+  },
+] as never);
 
 test("dragging a path onto another vector reparents it and deletes the emptied source vector", async ({
   page,

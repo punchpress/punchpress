@@ -6,7 +6,7 @@ const ANCHOR_ID = "shape-node";
 // Adds a second shape below-right of the fixture shape and returns both frames.
 const setupScene = async (page) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
 
   return page.evaluate((anchorId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;

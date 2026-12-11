@@ -23,11 +23,11 @@ module. They avoid the browser when the browser is not the thing being tested.
 
 ## Shape
 
-1. Construct editor state or load a `.punch` fixture.
+1. Construct editor state or load a canonical `.svg` or snapshot fixture.
 2. Execute real editor commands.
 3. Assert through `getDebugDump()` or the public module API.
 
-`.punch` fixtures are inputs. The contract is the editor behavior they prove.
+Document fixtures are inputs. The contract is the editor behavior they prove.
 
 ## Do Not Use For
 

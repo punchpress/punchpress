@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   clickEmptyCanvas,
   clickNodeCenter,
@@ -45,132 +46,146 @@ const createSquareContour = () => ({
 });
 
 const createNestedPathDocument = () =>
-  JSON.stringify({
-    nodes: [
-      {
-        id: "outer-group",
-        name: "Imported SVG",
-        parentId: "root",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
+  createPunchFileFromNodes([
+    {
+      id: "outer-group",
+      name: "Imported SVG",
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      id: "inner-group",
+      name: "Face",
+      parentId: "outer-group",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      closed: true,
+      contours: [createSquareContour()],
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#494a47", kind: "solid" },
+          },
+        ],
+        strokes: [],
       },
-      {
-        id: "inner-group",
-        name: "Face",
-        parentId: "outer-group",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
+      fillRule: "evenodd",
+      id: "left-path",
+      parentId: "inner-group",
+      segments: createSquareContour().segments,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 520, y: 360 },
+      type: "path",
+      visible: true,
+    },
+    {
+      closed: true,
+      contours: [createSquareContour()],
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#2f6f73", kind: "solid" },
+          },
+        ],
+        strokes: [],
       },
-      {
-        closed: true,
-        contours: [createSquareContour()],
-        fill: "#494a47",
-        fillRule: "evenodd",
-        id: "left-path",
-        parentId: "inner-group",
-        segments: createSquareContour().segments,
-        stroke: null,
-        strokeLineCap: "butt",
-        strokeLineJoin: "miter",
-        strokeMiterLimit: 4,
-        strokeWidth: 0,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 520, y: 360 },
-        type: "path",
-        visible: true,
-      },
-      {
-        closed: true,
-        contours: [createSquareContour()],
-        fill: "#2f6f73",
-        fillRule: "evenodd",
-        id: "right-path",
-        parentId: "inner-group",
-        segments: createSquareContour().segments,
-        stroke: null,
-        strokeLineCap: "butt",
-        strokeLineJoin: "miter",
-        strokeMiterLimit: 4,
-        strokeWidth: 0,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 700, y: 360 },
-        type: "path",
-        visible: true,
-      },
-    ],
-    version: "1.8",
-  });
+      fillRule: "evenodd",
+      id: "right-path",
+      parentId: "inner-group",
+      segments: createSquareContour().segments,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 700, y: 360 },
+      type: "path",
+      visible: true,
+    },
+  ] as never);
 
 const createOverlappingParallelGroupDocument = () =>
-  JSON.stringify({
-    nodes: [
-      {
-        id: "outer-group",
-        name: "Imported SVG",
-        parentId: "root",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
+  createPunchFileFromNodes([
+    {
+      id: "outer-group",
+      name: "Imported SVG",
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      id: "black-eye-group",
+      name: "Black Eye",
+      parentId: "outer-group",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      closed: true,
+      contours: [createSquareContour()],
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#111111", kind: "solid" },
+          },
+        ],
+        strokes: [],
       },
-      {
-        id: "black-eye-group",
-        name: "Black Eye",
-        parentId: "outer-group",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
+      fillRule: "evenodd",
+      id: "black-eye-path",
+      parentId: "black-eye-group",
+      segments: createSquareContour().segments,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 520, y: 360 },
+      type: "path",
+      visible: true,
+    },
+    {
+      id: "white-pupil-group",
+      name: "White Pupil",
+      parentId: "outer-group",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      closed: true,
+      contours: [createSquareContour()],
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#ffffff", kind: "solid" },
+          },
+        ],
+        strokes: [],
       },
-      {
-        closed: true,
-        contours: [createSquareContour()],
-        fill: "#111111",
-        fillRule: "evenodd",
-        id: "black-eye-path",
-        parentId: "black-eye-group",
-        segments: createSquareContour().segments,
-        stroke: null,
-        strokeLineCap: "butt",
-        strokeLineJoin: "miter",
-        strokeMiterLimit: 4,
-        strokeWidth: 0,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 520, y: 360 },
-        type: "path",
-        visible: true,
-      },
-      {
-        id: "white-pupil-group",
-        name: "White Pupil",
-        parentId: "outer-group",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
-      },
-      {
-        closed: true,
-        contours: [createSquareContour()],
-        fill: "#ffffff",
-        fillRule: "evenodd",
-        id: "white-pupil-path",
-        parentId: "white-pupil-group",
-        segments: createSquareContour().segments,
-        stroke: null,
-        strokeLineCap: "butt",
-        strokeLineJoin: "miter",
-        strokeMiterLimit: 4,
-        strokeWidth: 0,
-        transform: { rotation: 0, scaleX: 0.3, scaleY: 0.3, x: 550, y: 360 },
-        type: "path",
-        visible: true,
-      },
-    ],
-    version: "1.8",
-  });
+      fillRule: "evenodd",
+      id: "white-pupil-path",
+      parentId: "white-pupil-group",
+      segments: createSquareContour().segments,
+      transform: { rotation: 0, scaleX: 0.3, scaleY: 0.3, x: 550, y: 360 },
+      type: "path",
+      visible: true,
+    },
+  ] as never);
 
 test("double-clicking grouped content drills into the group and allows child selection", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
 
   const firstNodeId = "basic-group-first-node";
   const groupNodeId = "basic-group-node";

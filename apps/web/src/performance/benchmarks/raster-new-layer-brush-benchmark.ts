@@ -1,3 +1,4 @@
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
 const FRAME_ID = "new-layer-brush-frame";
@@ -184,26 +185,24 @@ const setViewport = (editor) => {
 };
 
 const createFrameDocument = () =>
-  JSON.stringify({
-    nodes: [
-      {
-        background: "#ffffff",
-        height: FRAME_HEIGHT,
-        id: FRAME_ID,
-        locked: false,
-        name: "Frame",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "artboard",
-        visible: true,
-        width: FRAME_WIDTH,
+  createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: FRAME_HEIGHT,
+      id: FRAME_ID,
+      locked: false,
+      name: "Frame",
+      opacity: 1,
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-    ],
-    version: "1.8",
-  });
+      type: "artboard",
+      visible: true,
+      width: FRAME_WIDTH,
+    },
+  ]);

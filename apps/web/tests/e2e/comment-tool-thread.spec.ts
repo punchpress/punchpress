@@ -39,7 +39,7 @@ test("comment tool posts a pinned thread that resolves and hides", async ({
 }) => {
   await gotoEditor(page);
   await closeLayers(page);
-  await loadDocumentFixture(page, "star-node-transform.punch");
+  await loadDocumentFixture(page, "star-node-transform.svg");
   await waitForNodeReady(page, "star-node");
 
   await page.getByRole("button", { name: "Comment (C)" }).click();
@@ -129,7 +129,7 @@ test("an open thread closes on Escape or an outside press with any tool", async 
 }) => {
   await gotoEditor(page);
   await closeLayers(page);
-  await loadDocumentFixture(page, "star-node-transform.punch");
+  await loadDocumentFixture(page, "star-node-transform.svg");
   await waitForNodeReady(page, "star-node");
   await postThreadAt(page, { x: 300, y: 560 });
   await clickNodeCenter(page, "star-node");

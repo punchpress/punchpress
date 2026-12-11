@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { clickNodeCenter, doubleClickNodeCenter } from "./helpers/canvas";
 import {
   getNodeSnapshot,
@@ -7,40 +8,58 @@ import {
   pauseForUi,
 } from "./helpers/editor";
 
-const STROKED_TEXT_DOCUMENT = {
-  nodes: [
-    {
-      fill: "#ffffff",
-      font: {
-        family: "Arial",
-        fullName: "Arial",
-        postscriptName: "ArialMT",
-        style: "Regular",
+const STROKED_TEXT_NODE = {
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: "#ffffff", kind: "solid" as const },
       },
-      fontSize: 220,
-      id: "stroked-text-node",
-      parentId: "root",
-      stroke: "#000000",
-      strokeWidth: 12,
-      text: "TEST",
-      tracking: 10,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 420,
-        y: 260,
+    ],
+    strokes: [
+      {
+        align: "center" as const,
+        cap: "round" as const,
+        enabled: true,
+        id: "stroke-1",
+        join: "round" as const,
+        miterLimit: 4,
+        opacity: 1,
+        paint: { color: "#000000", kind: "solid" as const },
+        width: 12,
       },
-      type: "text",
-      visible: true,
-      warp: {
-        bend: 0.4,
-        kind: "arch",
-      },
-    },
-  ],
-  version: "1.8",
-} as const;
+    ],
+  },
+  font: {
+    family: "Arial",
+    fullName: "Arial",
+    postscriptName: "ArialMT",
+    style: "Regular",
+  },
+  fontSize: 220,
+  id: "stroked-text-node",
+  opacity: 1,
+  parentId: "root",
+  text: "TEST",
+  tracking: 10,
+  transform: {
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+    x: 420,
+    y: 260,
+  },
+  type: "text" as const,
+  visible: true,
+  warp: {
+    bend: 0.4,
+    kind: "arch" as const,
+  },
+};
+
+const STROKED_TEXT_DOCUMENT = createPunchFileFromNodes([STROKED_TEXT_NODE]);
 
 test("uses a visible caret color in dark mode while editing text", async ({
   page,
@@ -151,7 +170,7 @@ test("keeps stroked text paint order consistent between normal render and edit p
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocument(page, JSON.stringify(STROKED_TEXT_DOCUMENT));
+  await loadDocument(page, STROKED_TEXT_DOCUMENT);
   await pauseForUi(page);
 
   const canvasPath = page.locator(
@@ -204,19 +223,16 @@ test("flipped text edits with artwork, input, and caret in one coordinate system
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      ...STROKED_TEXT_DOCUMENT,
-      nodes: [
-        {
-          ...STROKED_TEXT_DOCUMENT.nodes[0],
-          transform: {
-            ...STROKED_TEXT_DOCUMENT.nodes[0].transform,
-            rotation: 18,
-            scaleX: -1,
-          },
+    createPunchFileFromNodes([
+      {
+        ...STROKED_TEXT_NODE,
+        transform: {
+          ...STROKED_TEXT_NODE.transform,
+          rotation: 18,
+          scaleX: -1,
         },
-      ],
-    })
+      },
+    ])
   );
   await pauseForUi(page);
   await clickNodeCenter(page, "stroked-text-node");
@@ -246,7 +262,7 @@ test("Escape leaves text editing and keeps the typed text", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocument(page, JSON.stringify(STROKED_TEXT_DOCUMENT));
+  await loadDocument(page, STROKED_TEXT_DOCUMENT);
   await pauseForUi(page);
   await clickNodeCenter(page, "stroked-text-node");
   await pauseForUi(page);

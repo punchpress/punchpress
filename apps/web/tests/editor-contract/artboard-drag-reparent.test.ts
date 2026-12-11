@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 // The default artboard is 4500×5400 at the given point.
 const setup = ({ inArtboard }: { inArtboard: boolean }) => {
@@ -105,43 +106,40 @@ describe("dragging across an artboard edge", () => {
   const loadRotatedBar = (parentId: string, centerX: number) => {
     const editor = new Editor();
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            background: "#ffffff",
-            height: 2000,
-            id: "artboard",
-            locked: false,
-            name: "Artboard",
-            parentId: "root",
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-            type: "artboard",
-            visible: true,
-            width: 2000,
+      createPunchFileFromNodes([
+        {
+          background: "#ffffff",
+          height: 2000,
+          id: "artboard",
+          locked: false,
+          name: "Artboard",
+          opacity: 1,
+          parentId: "root",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+          type: "artboard",
+          visible: true,
+          width: 2000,
+        },
+        {
+          appearance: createSolidAppearance({ fill: "#000000" }),
+          cornerRadius: 0,
+          height: 40,
+          id: "bar",
+          opacity: 1,
+          parentId,
+          shape: "polygon",
+          transform: {
+            rotation: 90,
+            scaleX: 1,
+            scaleY: 1,
+            x: centerX,
+            y: 1000,
           },
-          {
-            cornerRadius: 0,
-            fill: "#000000",
-            height: 40,
-            id: "bar",
-            parentId,
-            shape: "polygon",
-            stroke: null,
-            strokeWidth: 0,
-            transform: {
-              rotation: 90,
-              scaleX: 1,
-              scaleY: 1,
-              x: centerX,
-              y: 1000,
-            },
-            type: "shape",
-            visible: true,
-            width: 1000,
-          },
-        ],
-        version: "1.8",
-      })
+          type: "shape",
+          visible: true,
+          width: 1000,
+        },
+      ])
     );
     return editor;
   };

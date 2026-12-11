@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
 // A whole-group drag moves one presentation root: the wrapper group's
@@ -55,37 +56,33 @@ const group = (id: string, parentId: string, extra = {}) => ({
   ...extra,
 });
 
-const DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 800,
-      id: "art",
-      locked: false,
-      name: "Art",
-      opacity: 1,
-      parentId: "root",
-      transform: IDENTITY,
-      type: "artboard",
-      visible: true,
-      width: 1200,
-    },
-    group("wrap", "art"),
-    group("one", "wrap", { effects: [shadow("s1")] }),
-    group("inner", "one", { effects: [shadow("s2", { x: -10 })] }),
-    square("a", "inner", 200, 200),
-    square("b", "one", 320, 200),
-    group("two", "wrap", {
-      effects: [shadow("s3"), shadow("s4", { x: -20, y: 30 })],
-      opacity: 0.7,
-    }),
-    square("c", "two", 200, 400),
-    square("d", "two", 260, 430),
-    square("loose", "art", 800, 200),
-  ],
-  version: "1.12",
-});
+const DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 800,
+    id: "art",
+    locked: false,
+    name: "Art",
+    opacity: 1,
+    parentId: "root",
+    transform: IDENTITY,
+    type: "artboard",
+    visible: true,
+    width: 1200,
+  },
+  group("wrap", "art"),
+  group("one", "wrap", { effects: [shadow("s1")] }),
+  group("inner", "one", { effects: [shadow("s2", { x: -10 })] }),
+  square("a", "inner", 200, 200),
+  square("b", "one", 320, 200),
+  group("two", "wrap", {
+    effects: [shadow("s3"), shadow("s4", { x: -20, y: 30 })],
+    opacity: 0.7,
+  }),
+  square("c", "two", 200, 400),
+  square("d", "two", 260, 430),
+  square("loose", "art", 800, 200),
+] as never);
 
 const frames = (page: Page, count = 2) => {
   return page.evaluate(async (frameCount) => {

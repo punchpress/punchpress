@@ -73,7 +73,7 @@ test("settings dialog fits a 1280x640 window", async ({ page }) => {
 
 test("fill color picker fits a 1280x640 window", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   await page.getByRole("button", { name: "Color" }).first().click();
 
   const swatch = page

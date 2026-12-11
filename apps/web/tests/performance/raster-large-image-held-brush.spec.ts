@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "../e2e/helpers/editor";
 
 const IMAGE_EDGE = 5000;
@@ -23,31 +24,28 @@ const loadLargeRaster = async (page: Page) => {
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "large-raster-asset",
-          height: IMAGE_EDGE,
-          id: "large-raster",
-          mimeType: "image/png",
-          name: "Large Raster",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "image",
-          visible: true,
-          width: IMAGE_EDGE,
+    createPunchFileFromNodes([
+      {
+        assetId: "large-raster-asset",
+        height: IMAGE_EDGE,
+        id: "large-raster",
+        mimeType: "image/png",
+        name: "Large Raster",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: IMAGE_EDGE,
+      },
+    ] as never)
   );
   await setViewport(page, {
     x: 0,
@@ -493,29 +491,26 @@ test("leaving a large Frame keeps its held Raster stroke responsive and stationa
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: FRAME_HEIGHT,
-          id: "large-frame",
-          locked: false,
-          name: "Large Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "artboard",
-          visible: true,
-          width: FRAME_WIDTH,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: FRAME_HEIGHT,
+        id: "large-frame",
+        locked: false,
+        name: "Large Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-      ],
-      version: "1.8",
-    })
+        type: "artboard",
+        visible: true,
+        width: FRAME_WIDTH,
+      },
+    ] as never)
   );
   await setViewport(page, {
     x: 0,

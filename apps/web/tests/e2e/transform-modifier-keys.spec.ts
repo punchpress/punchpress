@@ -17,7 +17,7 @@ const getRectCenter = (rect) => ({
 
 const selectShape = async (page) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   await page.locator(`[data-node-id="${NODE_ID}"]`).click();
   await pauseForUi(page);
   return waitForNodeReady(page, NODE_ID);

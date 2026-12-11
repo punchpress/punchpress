@@ -1,6 +1,5 @@
 import {
   PUNCH_CLIPBOARD_MIME_TYPE,
-  LEGACY_DOCUMENT_VERSION,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import {
@@ -37,7 +36,6 @@ export const createClipboardContentState = (state, nodeIds) => {
   );
 
   return {
-    documentVersion: LEGACY_DOCUMENT_VERSION,
     nodes: state.nodes.filter((node) => copiedNodeIds.has(node.id)),
     rootNodeIds,
     type: PUNCH_CLIPBOARD_MIME_TYPE,

@@ -11,7 +11,7 @@ import {
 
 test("keeps resize handles the same size while zooming", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "zoom-handle-size.punch");
+  await loadDocumentFixture(page, "zoom-handle-size.svg");
   const nodeId = "zoom-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();

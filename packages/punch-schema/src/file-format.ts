@@ -1,4 +1,5 @@
 import {
+  getIndicesBetween,
   MAIN_LANE,
   type SerializedSchema,
   type SerializedStore,
@@ -10,17 +11,26 @@ import {
   DocumentValidationError,
   UnsupportedDocumentVersionError,
 } from "./errors";
-import { convertLegacyDocument, convertLegacyNodes } from "./legacy-document";
-import { withMaskSrc } from "./mask-assets";
+import {
+  createMaskAssetRecord,
+  withMaskSrc,
+  withoutMaskSrc,
+} from "./mask-assets";
 import { getOrderedNodes } from "./node-order";
-import { normalizeNodesForSchema } from "./normalize";
-import { createDocumentAssetsFromNodes } from "./raster-assets";
+import { createRasterAssetId, normalizeNodesForSchema } from "./normalize";
+import type { AssetRecord } from "./records/asset-record";
+import {
+  DOCUMENT_RECORD_ID,
+  DocumentRecordType,
+} from "./records/document-record";
+import type { NodeRecord } from "./records/node-record";
+import { DEFAULT_PAGE_ID, PageRecordType } from "./records/page-record";
 import { findRecordIssues } from "./records/validate-records";
-import type { NodeDocument } from "./schema";
+import type { ImageMimeTypeDocument, NodeDocument } from "./schema";
+import { canonicalizeTreeOrder } from "./tree-order";
 
-// tldraw `.tldr` (`TldrawFile`): format version, serialized schema, records.
-// `records` holds the drawing; `lanes` holds records that save with it but
-// snapshot and undo apart (comments), keyed by lane name.
+// Canonical serialized store snapshot format: format version, serialized
+// schema, records (main lane), and optional side lanes (e.g. comments).
 export const PUNCH_FILE_FORMAT_VERSION = 1;
 
 export interface PunchFile {
@@ -33,21 +43,30 @@ export interface PunchFile {
 export type PunchSnapshot = StoreSnapshot<PunchRecord>;
 
 const TYPE_ORDER = ["document", "page", "asset", "comment-thread", "comment"];
+const DATA_URL_MIME_TYPE_PATTERN = /^data:([^;,]+)/;
 
-// Accepts a v1 file or a legacy 1.8–1.12 document and returns a snapshot
-// migrated to the current schema and checked for cross-record integrity.
+// Parses a canonical serialized store snapshot and validates cross-record
+// integrity against the current schema.
 export const parsePunchFile = (contents: string): PunchSnapshot => {
   const value = parseJson(contents);
-  const store = isPunchFile(value)
-    ? migrateFile(value)
-    : convertLegacyDocument(contents);
 
-  return validateSnapshot({ schema: punchSchema.serialize(), store });
+  if (!isPunchFile(value)) {
+    throw new UnsupportedDocumentVersionError(
+      "Document is not a supported PunchPress snapshot."
+    );
+  }
+
+  return validateSnapshot({
+    schema: punchSchema.serialize(),
+    store: migrateFile(value),
+  });
 };
 
 export const serializePunchFile = (snapshot: PunchSnapshot) => {
   const { store } = validateSnapshot(snapshot);
-  const { [MAIN_LANE]: records = [], ...lanes } = groupByLane(sortRecords(store));
+  const { [MAIN_LANE]: records = [], ...lanes } = groupByLane(
+    sortRecords(store)
+  );
   const file: PunchFile = {
     ...(Object.keys(lanes).length > 0 ? { lanes } : {}),
     punchFileFormatVersion: PUNCH_FILE_FORMAT_VERSION,
@@ -58,20 +77,21 @@ export const serializePunchFile = (snapshot: PunchSnapshot) => {
   return `${JSON.stringify(file, null, 2)}\n`;
 };
 
-// Builds a v1 snapshot from paint-ordered nodes in the engine's shape
-// (images carry `src`, paths may carry the `segments` mirror), as fixtures,
-// imports and benchmarks produce them.
+// Builds a canonical snapshot from paint-ordered nodes in the engine's shape
+// (images carry `src`, paths may carry the `segments` mirror), as SVG parsing,
+// imports, fixtures, and benchmarks produce them.
 export const createSnapshotFromNodes = (
   nodes: readonly NodeDocument[]
 ): PunchSnapshot => {
-  const normalized = normalizeNodesForSchema(nodes as any[]) as NodeDocument[];
+  const normalized = canonicalizeTreeOrder(
+    normalizeNodesForSchema(
+      nodes as readonly Record<string, unknown>[]
+    ) as unknown as NodeDocument[]
+  );
 
   return validateSnapshot({
     schema: punchSchema.serialize(),
-    store: convertLegacyNodes({
-      assets: createDocumentAssetsFromNodes(normalized),
-      nodes: normalized,
-    }),
+    store: nodesToStore(normalized),
   });
 };
 
@@ -79,9 +99,8 @@ export const createPunchFileFromNodes = (nodes: readonly NodeDocument[]) => {
   return serializePunchFile(createSnapshotFromNodes(nodes));
 };
 
-// Paint-ordered nodes in the pre-store shape: no record envelope, image
-// nodes carry their asset's `src` and `mimeType`, and layer masks their `src`. For readers that work on
-// whole documents outside an editor (imports, tests).
+// Paint-ordered nodes in the engine's shape: no record envelope, image nodes
+// carry their asset's `src` and `mimeType`, and layer masks their `src`.
 export const getSnapshotNodes = (snapshot: PunchSnapshot): NodeDocument[] => {
   const records = Object.values(snapshot.store);
   const nodes = getOrderedNodes(
@@ -94,8 +113,12 @@ export const getSnapshotNodes = (snapshot: PunchSnapshot): NodeDocument[] => {
   };
 
   return nodes.map((record) => {
-    const { index: _index, meta: _meta, typeName: _typeName, ...node } =
-      withMaskSrc(record, (assetId) => getAsset(assetId)?.props.src ?? null);
+    const {
+      index: _index,
+      meta: _meta,
+      typeName: _typeName,
+      ...node
+    } = withMaskSrc(record, (assetId) => getAsset(assetId)?.props.src ?? null);
 
     if (node.type !== "image") {
       return node as NodeDocument;
@@ -111,6 +134,119 @@ export const getSnapshotNodes = (snapshot: PunchSnapshot): NodeDocument[] => {
   });
 };
 
+export const toAssetRecordId = (assetId: string) => {
+  return assetId.startsWith("asset:") ? assetId : `asset:${assetId}`;
+};
+
+const nodesToStore = (
+  nodes: readonly NodeDocument[]
+): SerializedStore<PunchRecord> => {
+  const store: SerializedStore<PunchRecord> = {
+    [DOCUMENT_RECORD_ID]: DocumentRecordType.create({ id: DOCUMENT_RECORD_ID }),
+    [DEFAULT_PAGE_ID]: PageRecordType.create({ id: DEFAULT_PAGE_ID }),
+  };
+  const indexById = getNodeIndices(nodes);
+
+  for (const node of nodes) {
+    if (node.type === "image") {
+      const asset = toAssetRecord(node);
+      store[asset.id] ??= asset;
+    }
+
+    const record = toNodeRecord(
+      withMaskAsset(node, store),
+      indexById.get(node.id) as string
+    );
+    store[record.id] = record;
+  }
+
+  return store;
+};
+
+const getNodeIndices = (nodes: readonly NodeDocument[]) => {
+  const siblingsByParent = new Map<string, string[]>();
+
+  for (const node of nodes) {
+    const siblings = siblingsByParent.get(node.parentId) ?? [];
+    siblings.push(node.id);
+    siblingsByParent.set(node.parentId, siblings);
+  }
+
+  const indexById = new Map<string, string>();
+
+  for (const siblings of siblingsByParent.values()) {
+    const indices = getIndicesBetween(null, null, siblings.length);
+    siblings.forEach((id, position) => indexById.set(id, indices[position]));
+  }
+
+  return indexById;
+};
+
+const withMaskAsset = (
+  node: NodeDocument,
+  store: SerializedStore<PunchRecord>
+): NodeDocument => {
+  if (!("mask" in node && node.mask?.src)) {
+    return node;
+  }
+
+  const assetId = toAssetRecordId(
+    node.mask.assetId || createRasterAssetId(`${node.id}-mask`)
+  );
+  store[assetId] ??= createMaskAssetRecord(assetId, node.mask, node.mask.src);
+
+  return withoutMaskSrc({ ...node, mask: { ...node.mask, assetId } });
+};
+
+const toNodeRecord = (node: NodeDocument, index: string): NodeRecord => {
+  if (node.type !== "image") {
+    return { ...node, index, meta: {}, typeName: "node" } as NodeRecord;
+  }
+
+  const { mimeType: _mimeType, src: _src, ...imageNode } = node;
+
+  return {
+    ...imageNode,
+    assetId: toAssetRecordId(node.assetId),
+    index,
+    meta: {},
+    typeName: "node",
+  };
+};
+
+const getImageMimeTypeFromDataUrl = (
+  src: unknown
+): ImageMimeTypeDocument | null => {
+  if (typeof src !== "string") {
+    return null;
+  }
+
+  const mimeType = DATA_URL_MIME_TYPE_PATTERN.exec(src)?.[1];
+
+  return mimeType === "image/jpeg" || mimeType === "image/png"
+    ? mimeType
+    : null;
+};
+
+const toAssetRecord = (
+  node: Extract<NodeDocument, { type: "image" }>
+): AssetRecord => {
+  return {
+    id: toAssetRecordId(node.assetId),
+    meta: {},
+    props: {
+      h: node.pixelHeight || node.height || 1,
+      mimeType:
+        getImageMimeTypeFromDataUrl(node.src) || node.mimeType || "image/png",
+      name: node.name,
+      src: node.src ?? null,
+      w: node.pixelWidth || node.width || 1,
+    },
+    type: "image",
+    typeName: "asset",
+  };
+};
+
 const isPunchFile = (value: unknown): value is PunchFile => {
   return (
     !!value &&
@@ -122,7 +258,7 @@ const isPunchFile = (value: unknown): value is PunchFile => {
 const migrateFile = (file: PunchFile): SerializedStore<PunchRecord> => {
   if (file.punchFileFormatVersion !== PUNCH_FILE_FORMAT_VERSION) {
     throw new UnsupportedDocumentVersionError(
-      `Unsupported file format version: ${file.punchFileFormatVersion}`
+      `Unsupported snapshot format version: ${file.punchFileFormatVersion}`
     );
   }
 
@@ -150,8 +286,8 @@ const migrateFile = (file: PunchFile): SerializedStore<PunchRecord> => {
   if (result.type === "error") {
     throw new UnsupportedDocumentVersionError(
       result.reason === "target-version-too-new"
-        ? "This file was saved by a newer version of Punch Press."
-        : `Could not upgrade this file (${result.reason}).`
+        ? "This snapshot was saved by a newer version of Punch Press."
+        : `Could not upgrade this snapshot (${result.reason}).`
     );
   }
 
@@ -159,9 +295,11 @@ const migrateFile = (file: PunchFile): SerializedStore<PunchRecord> => {
 };
 
 const validateSnapshot = (snapshot: PunchSnapshot): PunchSnapshot => {
-  for (const record of Object.values(snapshot.store)) {
+  const validatedStore: SerializedStore<PunchRecord> = {};
+
+  for (const [id, record] of Object.entries(snapshot.store)) {
     try {
-      punchSchema.validateRecord(record, null);
+      validatedStore[id] = punchSchema.validateRecord(record, null);
     } catch (error) {
       throw new DocumentValidationError(
         `${record?.id ?? "record"}: ${formatError(error)}`,
@@ -170,13 +308,16 @@ const validateSnapshot = (snapshot: PunchSnapshot): PunchSnapshot => {
     }
   }
 
-  const issues = findRecordIssues(snapshot.store);
+  const issues = findRecordIssues(validatedStore);
 
   if (issues.length > 0) {
     throw new DocumentValidationError(issues.join("; "));
   }
 
-  return snapshot;
+  return {
+    schema: snapshot.schema,
+    store: validatedStore,
+  };
 };
 
 // Stable, reviewable order: document, page, assets, nodes in paint order,
@@ -230,8 +371,9 @@ const parseJson = (contents: string) => {
 };
 
 const formatError = (error: unknown) => {
-  const issues = (error as { issues?: Array<{ message: string; path: unknown[] }> })
-    ?.issues;
+  const issues = (
+    error as { issues?: Array<{ message: string; path: unknown[] }> }
+  )?.issues;
 
   return issues
     ? issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const MISSING_FONT = {
   family: "Missing Font",
@@ -7,9 +8,9 @@ const MISSING_FONT = {
   style: "Regular",
 };
 
-const loadDocument = async (page, document) => {
+const loadDocument = async (page, document: string) => {
   await page.evaluate((contents) => {
-    window.__PUNCHPRESS_EDITOR__?.loadDocument(JSON.stringify(contents));
+    window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
   }, document);
 };
 
@@ -65,16 +66,26 @@ test("keeps warp editing disabled for an unresolved saved font", async ({
   page,
 }) => {
   await page.goto("/");
-  await loadDocument(page, {
-    nodes: [
+  await loadDocument(
+    page,
+    createPunchFileFromNodes([
       {
-        fill: "#000000",
+        appearance: {
+          fills: [
+            {
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#000000", kind: "solid" as const },
+            },
+          ],
+          strokes: [],
+        },
         font: MISSING_FONT,
         fontSize: 100,
         id: "missing-font-node",
+        opacity: 1,
         parentId: "root",
-        stroke: null,
-        strokeWidth: 0,
         text: "PRINT",
         tracking: 0,
         transform: {
@@ -91,9 +102,8 @@ test("keeps warp editing disabled for an unresolved saved font", async ({
           kind: "arch",
         },
       },
-    ],
-    version: "1.8",
-  });
+    ])
+  );
 
   const node = page.locator('[data-node-id="missing-font-node"]');
   await expect(node).toBeVisible();

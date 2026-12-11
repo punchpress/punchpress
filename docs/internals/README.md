@@ -18,7 +18,7 @@ lives and what boundaries code must preserve.
 | React bridge to the editor | [React bindings](react-bindings.md) |
 | Browser and Electron capability boundary | [Platform boundaries](platform-boundaries.md) |
 | Record store, session store, undo, lanes, and dirty state | [Store and history](store-and-history.md) |
-| `.punch` load/save and file identity | [Document files](document-files.md) |
+| SVG / folder document load/save and file identity | [Document files](document-files.md) |
 | Clipboard data ownership | [Clipboard data](clipboard-data.md) |
 | Font discovery, loading, preview, and missing-font handling | [Font loading](font-loading.md) |
 | Infinite canvas integration | [Infinite canvas](infinite-canvas.md) |

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 
 const artboard = (id: string, x: number) => ({
@@ -50,7 +51,7 @@ test("Export writes the document's artboard as PNG or JPG", async ({
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({ nodes: [artboard("Poster", 0)], version: "1.8" })
+    createPunchFileFromNodes([artboard("Poster", 0)] as never)
   );
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
 
@@ -68,10 +69,10 @@ test("Export offers only SVG with several artboards and none selected", async ({
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [artboard("Front", 0), artboard("Back", 400)],
-      version: "1.8",
-    })
+    createPunchFileFromNodes([
+      artboard("Front", 0),
+      artboard("Back", 400),
+    ] as never)
   );
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   disableSnapping,
   gotoEditor,
@@ -22,29 +23,26 @@ test.use({
 });
 
 const createFrameDocument = () =>
-  JSON.stringify({
-    nodes: [
-      {
-        background: "#ffffff",
-        height: 5500,
-        id: "frame",
-        locked: false,
-        name: "Frame",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 500,
-          y: 600,
-        },
-        type: "artboard",
-        visible: true,
-        width: 4500,
+  createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: 5500,
+      id: "frame",
+      locked: false,
+      name: "Frame",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 500,
+        y: 600,
       },
-    ],
-    version: "1.8",
-  });
+      type: "artboard",
+      visible: true,
+      width: 4500,
+    },
+  ] as never);
 
 test("Frame reveals Raster pixels that re-enter during one held drag", async ({
   page,
@@ -219,46 +217,43 @@ test("Frame reveals a mostly occluded Raster as it enters during a held drag", a
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 260,
-          id: "frame",
-          locked: false,
-          name: "Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 220,
-            y: 160,
-          },
-          type: "artboard",
-          visible: true,
-          width: 340,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 260,
+        id: "frame",
+        locked: false,
+        name: "Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 220,
+          y: 160,
         },
-        {
-          height: 180,
-          id: "raster",
-          name: "Raster",
-          parentId: "frame",
-          src: SOLID_IMAGE_SOURCE,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 500,
-            y: 200,
-          },
-          type: "image",
-          visible: true,
-          width: 200,
+        type: "artboard",
+        visible: true,
+        width: 340,
+      },
+      {
+        height: 180,
+        id: "raster",
+        name: "Raster",
+        parentId: "frame",
+        src: SOLID_IMAGE_SOURCE,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 500,
+          y: 200,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 200,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("raster"));
@@ -363,46 +358,43 @@ test("canvas drag keeps a Raster nested and clipped by its Frame", async ({
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 260,
-          id: "frame",
-          locked: false,
-          name: "Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 220,
-            y: 160,
-          },
-          type: "artboard",
-          visible: true,
-          width: 340,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 260,
+        id: "frame",
+        locked: false,
+        name: "Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 220,
+          y: 160,
         },
-        {
-          height: 180,
-          id: "raster",
-          name: "Raster",
-          parentId: "frame",
-          src: SOLID_IMAGE_SOURCE,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 260,
-            y: 200,
-          },
-          type: "image",
-          visible: true,
-          width: 200,
+        type: "artboard",
+        visible: true,
+        width: 340,
+      },
+      {
+        height: 180,
+        id: "raster",
+        name: "Raster",
+        parentId: "frame",
+        src: SOLID_IMAGE_SOURCE,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 260,
+          y: 200,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 200,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("raster"));
@@ -484,46 +476,43 @@ test("Frame drag moves its child Raster clip shell with it", async ({
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 260,
-          id: "frame",
-          locked: false,
-          name: "Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 220,
-            y: 160,
-          },
-          type: "artboard",
-          visible: true,
-          width: 340,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 260,
+        id: "frame",
+        locked: false,
+        name: "Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 220,
+          y: 160,
         },
-        {
-          height: 180,
-          id: "raster",
-          name: "Raster",
-          parentId: "frame",
-          src: SOLID_IMAGE_SOURCE,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 260,
-            y: 200,
-          },
-          type: "image",
-          visible: true,
-          width: 200,
+        type: "artboard",
+        visible: true,
+        width: 340,
+      },
+      {
+        height: 180,
+        id: "raster",
+        name: "Raster",
+        parentId: "frame",
+        src: SOLID_IMAGE_SOURCE,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 260,
+          y: 200,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 200,
+      },
+    ] as never)
   );
   await resetViewport(page);
 

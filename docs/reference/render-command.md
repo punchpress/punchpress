@@ -15,7 +15,7 @@ Chromium with the same `rasterizeSvg` the app's Export uses.
 ## CLI
 
 ```bash
-punchpress render doc.punch --frame Print --font Brand.otf --dpi 300 --out print.png
+punchpress render doc.svg --frame Print --font Brand.otf --dpi 300 --out print.png
 ```
 
 | Flag | Meaning |
@@ -35,7 +35,7 @@ one Chromium for many renders and returns `{ render, close }`.
 
 ```ts
 render({
-  document,          // .punch bytes or JSON text
+  document,          // editable SVG bytes/text or store snapshot JSON
   target,            // { frame, region? } | { node } | { region }
   format,            // "png" | "svg"
   scale, dpi,

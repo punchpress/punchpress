@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { LEGACY_DOCUMENT_VERSION } from "./constants";
-import { upgradeNodesAppearance1_8 } from "./migrate";
-import { normalizeNodesForSchema } from "./normalize";
 import { addVectorChildEffectIssues } from "./effects-schema";
+import { normalizeNodesForSchema } from "./normalize";
 import { addParentCycleIssues, nodeSchema } from "./schema";
 import { canonicalizeTreeOrder } from "./tree-order";
 
@@ -12,7 +10,6 @@ export const PUNCH_CLIPBOARD_HTML_ATTRIBUTE = "data-punchpress-clipboard";
 
 export const clipboardContentSchema = z
   .object({
-    documentVersion: z.literal(LEGACY_DOCUMENT_VERSION),
     nodes: z.array(nodeSchema),
     /** Set when the one image node holds pixels copied from this plane. */
     pixelPlaneId: z.string().min(1).optional(),
@@ -26,39 +23,28 @@ export const clipboardContentSchema = z
     addVectorChildEffectIssues(content.nodes, context);
   });
 
-// Payloads copied from older builds upgrade the same way documents do: 1.8
-// folds flat paint into stacks; 1.9 through 1.12 pass through.
-const UPGRADABLE_CLIPBOARD_VERSIONS = new Set([
-  "1.8",
-  "1.9",
-  "1.10",
-  "1.11",
-  "1.12",
-]);
-
-export const parseClipboardContent = (value) => {
+export const parseClipboardContent = (value: string) => {
   const content = JSON.parse(value);
-  const nodes =
-    content?.documentVersion === "1.8" && Array.isArray(content.nodes)
-      ? upgradeNodesAppearance1_8(content.nodes)
-      : content?.nodes;
 
   return clipboardContentSchema.parse({
     ...content,
-    documentVersion: UPGRADABLE_CLIPBOARD_VERSIONS.has(content?.documentVersion)
-      ? LEGACY_DOCUMENT_VERSION
-      : content?.documentVersion,
-    nodes: canonicalizeTreeOrder(
-      normalizeNodesForSchema(nodes) as unknown as { id: string }[]
-    ),
+    nodes: Array.isArray(content?.nodes)
+      ? canonicalizeTreeOrder(
+          normalizeNodesForSchema(content.nodes) as unknown as { id: string }[]
+        )
+      : content?.nodes,
   });
 };
 
-export const serializeClipboardContent = (content) => {
+export const serializeClipboardContent = (content: unknown) => {
+  const parsed = content as Record<string, unknown>;
+
   return JSON.stringify(
     clipboardContentSchema.parse({
-      ...content,
-      nodes: normalizeNodesForSchema(content.nodes),
+      ...parsed,
+      nodes: Array.isArray(parsed?.nodes)
+        ? normalizeNodesForSchema(parsed.nodes)
+        : parsed?.nodes,
     })
   );
 };

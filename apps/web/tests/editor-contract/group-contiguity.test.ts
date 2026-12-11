@@ -5,7 +5,10 @@ import {
   createDefaultShapeNode,
   Editor,
 } from "@punchpress/engine";
-import { parseDesignDocument } from "@punchpress/punch-schema";
+import {
+  createSnapshotFromNodes,
+  getSnapshotNodes,
+} from "@punchpress/punch-schema";
 
 const shape = (id: string, parentId = "root") => ({
   ...createDefaultShapeNode("polygon"),
@@ -82,16 +85,20 @@ describe("group contiguity", () => {
     expect(getContiguityViolations(editor.nodes)).toEqual([]);
   });
 
-  test("parsing a document canonicalizes order and keeps orphans for validation", () => {
-    const document = parseDesignDocument(
-      JSON.stringify({
-        assets: {},
-        nodes: [group("g"), shape("a", "g"), shape("x"), shape("b", "g")],
-        version: "1.9",
-      })
-    );
+  test("creating a snapshot canonicalizes node order", () => {
+    const snapshot = createSnapshotFromNodes([
+      group("g"),
+      shape("a", "g"),
+      shape("x"),
+      shape("b", "g"),
+    ] as never);
 
-    expect(document.nodes.map((node) => node.id)).toEqual(["g", "a", "b", "x"]);
+    expect(getSnapshotNodes(snapshot).map((node) => node.id)).toEqual([
+      "g",
+      "a",
+      "b",
+      "x",
+    ]);
   });
 
   test("inserting a child under an earlier parent keeps the subtree contiguous", () => {

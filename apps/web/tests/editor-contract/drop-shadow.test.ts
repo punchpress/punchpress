@@ -8,10 +8,7 @@ import {
   getLeafEffectPresentation,
   withPathNodeContours,
 } from "@punchpress/engine";
-import {
-  LEGACY_DOCUMENT_VERSION,
-  parseDesignDocument,
-} from "@punchpress/punch-schema";
+import { createSnapshotFromNodes } from "@punchpress/punch-schema";
 
 const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 const FILTER_REF = /filter="url\(#pp-g\d+\)"/;
@@ -133,24 +130,13 @@ describe("drop shadows", () => {
     expect(editor.getNode("loose")?.effects).toBe(undefined);
   });
 
-  test("documents reject effects on vector children and accept 1.11", () => {
-    const base = {
-      assets: {},
-      nodes: [vector("v"), { ...childPath("p", "v"), effects: [shadow("s")] }],
-      version: LEGACY_DOCUMENT_VERSION,
-    };
-
-    expect(() => parseDesignDocument(JSON.stringify(base))).toThrow();
-
-    const upgraded = parseDesignDocument(
-      JSON.stringify({
-        assets: {},
-        nodes: [{ ...rect(), parentId: "root" }],
-        version: "1.11",
-      })
-    );
-
-    expect(upgraded.version).toBe(LEGACY_DOCUMENT_VERSION);
+  test("snapshots reject effects on vector children", () => {
+    expect(() =>
+      createSnapshotFromNodes([
+        vector("v"),
+        { ...childPath("p", "v"), effects: [shadow("s")] },
+      ] as never)
+    ).toThrow();
   });
 
   test("one filter graph branches every shadow from the source alpha", () => {

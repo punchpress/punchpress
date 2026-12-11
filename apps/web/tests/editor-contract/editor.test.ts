@@ -6,9 +6,9 @@ import {
 } from "@punchpress/engine";
 import {
   createLocalFontDescriptor,
+  createPunchFileFromNodes,
   getLocalFontId,
   getSnapshotNodes,
-  LEGACY_DOCUMENT_VERSION,
   MissingDocumentFontsError,
   PUNCH_FILE_FORMAT_VERSION,
   parsePunchFile,
@@ -28,70 +28,61 @@ const MISSING_FONT = {
   style: "Regular",
 } as const;
 
-const createDocument = (
-  id: string,
-  text: string,
-  font = MISSING_FONT,
-  version = LEGACY_DOCUMENT_VERSION
-) => {
-  return JSON.stringify({
-    nodes: [
-      {
-        appearance: createSolidAppearance({ fill: "#000000" }),
-        fontSize: 120,
-        font,
-        id,
-        parentId: "root",
-        text,
-        tracking: 0,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 100,
-          y: 200,
-        },
-        type: "text",
-        visible: true,
-        warp: {
-          kind: "none",
-        },
+const createDocument = (id: string, text: string, font = MISSING_FONT) => {
+  return createPunchFileFromNodes([
+    {
+      appearance: createSolidAppearance({ fill: "#000000" }),
+      fontSize: 120,
+      font,
+      id,
+      opacity: 1,
+      parentId: "root",
+      text,
+      tracking: 0,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 100,
+        y: 200,
       },
-    ],
-    version,
-  });
+      type: "text",
+      visible: true,
+      warp: {
+        kind: "none",
+      },
+    },
+  ]);
 };
 
 const createCircleDocument = (id: string, pathPosition?: number) => {
-  return JSON.stringify({
-    nodes: [
-      {
-        appearance: createSolidAppearance({ fill: "#000000" }),
-        font: AVAILABLE_FONT,
-        fontSize: 120,
-        id,
-        parentId: "root",
-        text: "CIRCLE",
-        tracking: 0,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 100,
-          y: 200,
-        },
-        type: "text",
-        visible: true,
-        warp: {
-          kind: "circle",
-          ...(pathPosition === undefined ? {} : { pathPosition }),
-          radius: 900,
-          sweepDeg: 140,
-        },
+  return createPunchFileFromNodes([
+    {
+      appearance: createSolidAppearance({ fill: "#000000" }),
+      font: AVAILABLE_FONT,
+      fontSize: 120,
+      id,
+      opacity: 1,
+      parentId: "root",
+      text: "CIRCLE",
+      tracking: 0,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 100,
+        y: 200,
       },
-    ],
-    version: LEGACY_DOCUMENT_VERSION,
-  });
+      type: "text",
+      visible: true,
+      warp: {
+        kind: "circle",
+        ...(pathPosition === undefined ? {} : { pathPosition }),
+        radius: 900,
+        sweepDeg: 140,
+      },
+    } as never,
+  ]);
 };
 
 const createFakeLoadedFont = () => {

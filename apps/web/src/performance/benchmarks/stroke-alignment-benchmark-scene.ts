@@ -7,7 +7,7 @@ import {
 import {
   createPunchFileFromNodes,
   DEFAULT_LOCAL_FONT,
-  type DesignDocument,
+  type TextNodeDocument,
 } from "@punchpress/punch-schema";
 
 type StrokeAlign = "center" | "inside" | "outside";
@@ -135,10 +135,7 @@ const createStrokeLayer = (id: string, color: string, align: StrokeAlign) => {
   };
 };
 
-type TextWarp = Extract<
-  DesignDocument["nodes"][number],
-  { type: "text" }
->["warp"];
+type TextWarp = TextNodeDocument["warp"];
 
 const getTextWarp = (warp: StrokeTextWarp, node): TextWarp => {
   if (warp === "flat") {

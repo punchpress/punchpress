@@ -52,7 +52,7 @@ test("normalizes a typed fill color and applies it to the selected node", async 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -70,7 +70,7 @@ test("commits a typed hex color when the user clicks the canvas", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -91,7 +91,7 @@ test("discards a typed hex color on Escape before clicking the canvas", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -110,7 +110,7 @@ test("keeps keyboard-entered hex colors intact until they are committed", async 
   await gotoEditor(page);
 
   for (const nextHex of ["123456", "FF0000"]) {
-    await loadDocumentFixture(page, "color-picker-field.punch");
+    await loadDocumentFixture(page, "color-picker-field.svg");
     const nodeId = "color-node";
     await page.getByRole("button", { name: "Color" }).first().click();
     const fillInput = getFillColorInput(page);
@@ -134,7 +134,7 @@ test("reverts an invalid fill draft to the last committed color on blur", async 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -154,7 +154,7 @@ test("updates the selected node when the alpha slider changes", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -183,7 +183,7 @@ test("clicking the alpha slider applies the clicked value instead of resetting t
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);
@@ -222,7 +222,7 @@ test("keeps the color picker open while dragging the alpha slider with the mouse
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.punch");
+  await loadDocumentFixture(page, "color-picker-field.svg");
   const nodeId = "color-node";
   await page.getByRole("button", { name: "Color" }).first().click();
   const fillInput = getFillColorInput(page);

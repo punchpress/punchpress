@@ -38,7 +38,7 @@ export interface PunchRecentDocument {
   lastOpenedAt: string;
 }
 
-export interface PunchFileSaveResult {
+export interface DocumentSaveResult {
   canceled: boolean;
   fileHandle: PunchDocumentHandle;
   fileName: string | null;
@@ -364,7 +364,7 @@ export const saveSvgDocumentFile = async (
   svgContents: string,
   baseName = DEFAULT_DOCUMENT_BASE_NAME,
   existingHandle: PunchDocumentHandle = null
-): Promise<PunchFileSaveResult> => {
+): Promise<DocumentSaveResult> => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
   const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_SVG_EXTENSION}`;
 

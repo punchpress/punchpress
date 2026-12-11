@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const globalWithWindow = globalThis as typeof globalThis & { window?: any };
 const originalWindow = globalWithWindow.window;
@@ -78,24 +79,20 @@ describe("programmatic viewport moves", () => {
 
     mountEchoingViewport(editor);
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            height: 100,
-            id: "shape",
-            parentId: "root",
-            shape: "polygon",
-            stroke: null,
-            strokeWidth: 0,
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 900, y: 900 },
-            type: "shape",
-            visible: true,
-            width: 100,
-          },
-        ],
-        version: "1.8",
-      })
+      createPunchFileFromNodes([
+        {
+          appearance: createSolidAppearance({ fill: "#000000" }),
+          height: 100,
+          id: "shape",
+          opacity: 1,
+          parentId: "root",
+          shape: "polygon",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 900, y: 900 },
+          type: "shape",
+          visible: true,
+          width: 100,
+        },
+      ])
     );
     editor.moveViewportTo({ x: 0, y: 0, zoom: 1 });
 
@@ -112,24 +109,20 @@ describe("programmatic viewport moves", () => {
 
     mountEchoingViewport(editor);
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            height: 1200,
-            id: "shape",
-            parentId: "root",
-            shape: "polygon",
-            stroke: null,
-            strokeWidth: 0,
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 600 },
-            type: "shape",
-            visible: true,
-            width: 1200,
-          },
-        ],
-        version: "1.8",
-      })
+      createPunchFileFromNodes([
+        {
+          appearance: createSolidAppearance({ fill: "#000000" }),
+          height: 1200,
+          id: "shape",
+          opacity: 1,
+          parentId: "root",
+          shape: "polygon",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 600 },
+          type: "shape",
+          visible: true,
+          width: 1200,
+        },
+      ])
     );
     editor.registerNodeElement("shape", {});
 

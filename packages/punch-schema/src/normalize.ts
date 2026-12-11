@@ -19,6 +19,25 @@ export const normalizeNodeForSchema = (node: Record<string, unknown>) => {
     };
   }
 
+  if (node.type === "text") {
+    const warp =
+      node.warp &&
+      typeof node.warp === "object" &&
+      (node.warp as Record<string, unknown>).kind === "circle"
+        ? {
+            inverted: false,
+            pathPosition: 0,
+            ...(node.warp as Record<string, unknown>),
+          }
+        : node.warp;
+
+    return {
+      ...node,
+      opacity,
+      warp,
+    };
+  }
+
   if (node.type !== "path") {
     return {
       ...node,

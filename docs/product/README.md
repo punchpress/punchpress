@@ -93,7 +93,7 @@ edge cases, and intentional omissions without becoming source tours.
 
 | Behavior | Doc |
 | --- | --- |
-| `.punch` open, save, and export flows | [Documents](documents.md) |
+| Editable SVG and folder open, save, and export flows | [Documents](documents.md) |
 | Local autosaved scratchpad | [Scratchpad](scratchpad.md) |
 | Electron shell behavior | [Desktop app](desktop.md) |
 | Recent document surfaces | [Recent documents](recent-documents.md) |

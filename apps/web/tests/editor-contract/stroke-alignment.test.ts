@@ -9,9 +9,9 @@ import {
   withPathNodeContours,
 } from "@punchpress/engine";
 import {
+  createSnapshotFromNodes,
   getLocalFontId,
-  LEGACY_DOCUMENT_VERSION,
-  parseDesignDocument,
+  getSnapshotNodes,
 } from "@punchpress/punch-schema";
 
 const URL_REF = /url\(#(.+)\)/;
@@ -509,24 +509,20 @@ describe("stroke alignment", () => {
     expect(body).toMatch(EXPORT_MASK_REF);
   });
 
-  test("alignment survives a 1.10 document upgrade", () => {
-    const document = parseDesignDocument(
-      JSON.stringify({
-        assets: {},
-        nodes: [
-          {
-            ...rect({
-              fills: [],
-              strokes: [stroke("s", "outside", 3)],
-            }),
-            parentId: "root",
-          },
-        ],
-        version: "1.10",
-      })
-    );
+  test("stroke alignment round-trips through a snapshot", () => {
+    const snapshot = createSnapshotFromNodes([
+      {
+        ...rect({
+          fills: [],
+          strokes: [stroke("s", "outside", 3)],
+        }),
+        parentId: "root",
+      } as never,
+    ]);
+    const [node] = getSnapshotNodes(snapshot);
 
-    expect(document.version).toBe(LEGACY_DOCUMENT_VERSION);
-    expect(document.nodes[0].appearance.strokes[0].align).toBe("outside");
+    expect(node?.type === "shape" && node.appearance.strokes[0]?.align).toBe(
+      "outside"
+    );
   });
 });

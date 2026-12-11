@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -9,25 +10,22 @@ import {
 const RASTER_ID = "painted-raster";
 
 const createPaintedDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-painted-raster",
-        height: 256,
-        id: RASTER_ID,
-        mimeType: "image/png",
-        name: "Painted",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
-        type: "image",
-        visible: true,
-        width: 256,
-      },
-    ],
-    version: "1.12",
-  });
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-painted-raster",
+      height: 256,
+      id: RASTER_ID,
+      mimeType: "image/png",
+      name: "Painted",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
+      type: "image",
+      visible: true,
+      width: 256,
+    },
+  ] as never);
 
 test("Delete clears marquee-selected pixels, Shift+F5 opens Fill, and Cmd+J lifts them to a new layer", async ({
   page,
@@ -179,27 +177,24 @@ test("Delete over a cropped Frame-child Raster keeps the pixels its crop hides",
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 256,
-          id: "frame",
-          locked: false,
-          name: "Frame",
-          parentId: "root",
-          transform: placement,
-          type: "artboard",
-          visible: true,
-          width: 256,
-        },
-        {
-          ...JSON.parse(createPaintedDocument(src)).nodes[0],
-          parentId: "frame",
-        },
-      ],
-      version: "1.12",
-    })
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 256,
+        id: "frame",
+        locked: false,
+        name: "Frame",
+        parentId: "root",
+        transform: placement,
+        type: "artboard",
+        visible: true,
+        width: 256,
+      },
+      {
+        ...JSON.parse(createPaintedDocument(src)).nodes[0],
+        parentId: "frame",
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });

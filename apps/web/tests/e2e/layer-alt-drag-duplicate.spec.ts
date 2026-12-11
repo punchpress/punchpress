@@ -15,7 +15,7 @@ test("alt-drag duplicates an unselected node and drags the copy", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const originalNodeId = "move-node";
   const dragDelta = { x: 140, y: 80 };
 
@@ -49,7 +49,7 @@ test("alt-drag duplicates a selected node and drags the copy", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const originalNodeId = "move-node";
   const dragDelta = { x: 90, y: 60 };
 
@@ -76,7 +76,7 @@ test("alt-drag keeps the duplicated node content visible during the drag", async
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const originalNodeId = "move-node";
   const dragDelta = { x: 120, y: 72 };
 

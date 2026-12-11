@@ -47,52 +47,17 @@ const recordSequence = (
     sequenceId: `com.punchpress.${recordType}`,
   });
 
-// Threads get a stable pin number in creation order (tombstones included, so
-// numbers never repeat) and no agent work. Store scope: numbering needs every
-// thread at once.
-const commentThreadMigrations = createMigrationSequence({
-  sequence: [
-    {
-      id: "com.punchpress.comment-thread/1",
-      scope: "store",
-      up: (store) => {
-        const threads = Object.values(store)
-          .filter((record) => record.typeName === "comment-thread")
-          .sort(
-            (a: any, b: any) =>
-              a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1)
-          );
-
-        threads.forEach((thread: any, index) => {
-          store[thread.id] = { ...thread, number: index + 1, work: null };
-        });
-      },
-    },
-  ],
-  sequenceId: "com.punchpress.comment-thread",
-});
-
-// Add a migration by appending to the matching sequence; never edit a
-// shipped one. Store-scope migrations go in `com.punchpress.store`.
+// Canonical record migration sequences (all at baseline v0).
+// Store-scope migrations go in `com.punchpress.store`.
 const migrations = [
   createMigrationSequence({ sequence: [], sequenceId: "com.punchpress.store" }),
   recordSequence("document"),
   recordSequence("page"),
-  recordSequence("node", [
-    // Optional `mask`, `vectorMask`, `clipped`, and `selectionChannels`: no
-    // data changes, but the version bump makes older apps refuse files that
-    // may use them.
-    { id: "com.punchpress.node/1", up: () => undefined },
-  ]),
+  recordSequence("node"),
   recordSequence("asset"),
-  commentThreadMigrations,
+  recordSequence("comment-thread"),
   recordSequence("comment"),
   recordSequence("instance-presence"),
-  // Retired with its record type; files saved while it existed still list it.
-  createMigrationSequence({
-    sequence: [],
-    sequenceId: "com.punchpress.agent-presence",
-  }),
 ];
 
 export const createPunchSchema = ({

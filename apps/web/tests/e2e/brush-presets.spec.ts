@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -111,35 +112,32 @@ test("renders preset Dabs through the non-resident raster fallback", async ({
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-large-raster",
-          baseHeight: 1600,
-          baseWidth: 2200,
-          baseX: 0,
-          baseY: 0,
-          height: 1600,
-          id: "large-raster",
-          mimeType: "image/png",
-          name: "Large Raster",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 220,
-            y: 160,
-          },
-          type: "image",
-          visible: true,
-          width: 2200,
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-large-raster",
+        baseHeight: 1600,
+        baseWidth: 2200,
+        baseX: 0,
+        baseY: 0,
+        height: 1600,
+        id: "large-raster",
+        mimeType: "image/png",
+        name: "Large Raster",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 220,
+          y: 160,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 2200,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });

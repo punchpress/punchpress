@@ -21,7 +21,7 @@ const REPLACEMENT_FONT = {
   style: "Regular",
 };
 const FIXTURE_PATH = new URL(
-  "./fixtures/documents/font-access.punch",
+  "./fixtures/documents/font-access.svg",
   import.meta.url
 ).pathname;
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { appearanceSchema } from "./appearance-schema";
 import { addVectorChildEffectIssues, effectsSchema } from "./effects-schema";
-import { LEGACY_DOCUMENT_VERSION, ROOT_PARENT_ID } from "./constants";
+import { ROOT_PARENT_ID } from "./constants";
 import { addMaskIssues, maskFields } from "./mask-schema";
 import { findParentCycleIds } from "./tree-order";
 import {
@@ -210,32 +210,6 @@ export const imageNodeSchema = baseNodeSchema
   })
   .strict();
 
-const baseRasterAssetSchema = z
-  .object({
-    colorSpace: z.literal("srgb"),
-    currentMimeType: imageMimeTypeSchema,
-    hasAlpha: z.boolean(),
-    height: finiteNumber,
-    id: z.string().min(1),
-    kind: z.literal("raster"),
-    name: z.string().min(1),
-    originalMimeType: imageMimeTypeSchema,
-    preferredExportMimeType: imageMimeTypeSchema,
-    width: finiteNumber,
-  })
-  .strict();
-
-export const singleRasterAssetSchema = baseRasterAssetSchema
-  .extend({
-    ref: z.string().min(1),
-    storage: z.literal("single"),
-  })
-  .strict();
-
-export const rasterAssetSchema = singleRasterAssetSchema;
-
-export const documentAssetSchema = rasterAssetSchema;
-
 export const vectorPathCompositionSchema = z.enum([
   "independent",
   "compound-fill",
@@ -283,21 +257,6 @@ export const nodeSchema = z.discriminatedUnion("type", [
   vectorNodeSchema,
   pathNodeSchema,
 ]);
-
-export const designDocumentSchema = z
-  .object({
-    assets: z.record(z.string(), documentAssetSchema).default({}),
-    version: z.literal(LEGACY_DOCUMENT_VERSION),
-    nodes: z.array(nodeSchema),
-  })
-  .strict()
-  .superRefine((document, context) => {
-    addNodeTreeIssues(
-      document.nodes,
-      (assetId) => Boolean(document.assets[assetId]),
-      context
-    );
-  });
 
 export const addNodeTreeIssues = (
   nodes: readonly NodeDocument[],
@@ -427,15 +386,12 @@ export const addParentCycleIssues = (
   }
 };
 
-export type DesignDocument = z.infer<typeof designDocumentSchema>;
 export type ArtboardNodeDocument = z.infer<typeof artboardNodeSchema>;
-export type DocumentAsset = z.infer<typeof documentAssetSchema>;
 export type EmptyNodeDocument = z.infer<typeof emptyNodeSchema>;
 export type GroupNodeDocument = z.infer<typeof groupNodeSchema>;
 export type ImageNodeDocument = z.infer<typeof imageNodeSchema>;
 export type ImageMimeTypeDocument = z.infer<typeof imageMimeTypeSchema>;
 export type NodeDocument = z.infer<typeof nodeSchema>;
-export type RasterAssetDocument = z.infer<typeof rasterAssetSchema>;
 export type ShapeKindDocument = z.infer<typeof shapeKindSchema>;
 export type ShapePointDocument = z.infer<typeof shapePointSchema>;
 export type ShapeNodeDocument = z.infer<typeof shapeNodeSchema>;

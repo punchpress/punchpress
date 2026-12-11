@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const createRectPath = (id, parentId, halfWidth, halfHeight) => {
   return {
+    appearance: createSolidAppearance({ fill: "#3366ff" }),
     closed: true,
-    fill: "#3366FF",
     fillRule: "nonzero",
     id,
     parentId,
@@ -19,8 +20,6 @@ const createRectPath = (id, parentId, halfWidth, halfHeight) => {
       point,
       pointType: "corner",
     })),
-    stroke: null,
-    strokeWidth: 0,
     transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 260, y: 260 },
     type: "path",
     visible: true,
@@ -39,7 +38,7 @@ const createVector = (id, name) => {
 };
 
 const loadNodes = (editor: Editor, nodes) => {
-  editor.loadDocument(JSON.stringify({ nodes, version: "1.8" }));
+  editor.loadDocument(createPunchFileFromNodes(nodes as never));
 };
 
 const getChildLabels = (editor: Editor, parentId: string) => {

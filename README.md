@@ -15,8 +15,9 @@ shared document schema package, and app shells:
 
 - `packages/engine` contains the headless `Editor` engine: state, commands,
   tools, geometry, transforms, history, and export behavior.
-- `packages/punch-schema` contains the `.punch` document schema, load/save,
-  migration, and shared document helpers.
+- `packages/punch-schema` contains the canonical store snapshot schema,
+  dual-layer SVG `punch:*` attribute codecs, plain-folder workspace manifest
+  (`punchpress.json`), and shared document helpers.
 - `apps/web` contains the React editor client and browser/platform bindings.
 - `apps/desktop` contains the Electron wrapper that points at the web app in
   development and bundles its production build for desktop distribution.
@@ -149,7 +150,7 @@ _A brief summary of key architectural decisions for engineers and AI assistants 
 
 **Headless editor architecture.** The product engine lives in `packages/engine` as a plain TypeScript `Editor` class. It owns durable state, commands, geometry, transforms, history boundaries, and export behavior. React is a client of that editor, not the source of truth.
 
-**Layered package split.** `packages/punch-schema` owns the persistent `.punch` format and schema helpers. `apps/web/src/editor-react` bridges the editor into React. UI components render editor state and send user intent back as editor commands. Browser and desktop platform concerns stay outside the engine.
+**Layered package split.** `packages/punch-schema` owns the canonical record schema, dual-layer SVG `punch:*` metadata format, and plain-folder workspace manifest (`punchpress.json`, `<frame>.svg`, `assets/`, `fonts/`). `apps/web/src/editor-react` bridges the editor into React. UI components render editor state and send user intent back as editor commands. Browser and desktop platform concerns stay outside the engine.
 
 ### Text & warp engine
 

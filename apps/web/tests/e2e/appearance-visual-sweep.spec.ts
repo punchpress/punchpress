@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   centerOn,
   expectColor,
@@ -43,51 +44,47 @@ const stroke = (id: string, color: string, width: number) => ({
   width,
 });
 
-const SWEEP_DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      background: "#ffffff",
-      height: ARTBOARD.height,
-      id: "sweep-artboard",
-      locked: false,
-      name: "Sweep",
-      opacity: 1,
-      parentId: "root",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-      type: "artboard",
-      visible: true,
-      width: ARTBOARD.width,
+const SWEEP_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: ARTBOARD.height,
+    id: "sweep-artboard",
+    locked: false,
+    name: "Sweep",
+    opacity: 1,
+    parentId: "root",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+    type: "artboard",
+    visible: true,
+    width: ARTBOARD.width,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#1f6feb", kind: "solid" },
+        },
+      ],
+      strokes: [
+        stroke("stroke-1", "#000000", WIDE),
+        stroke("stroke-2", "#ffcc00", THIN),
+      ],
     },
-    {
-      appearance: {
-        fills: [
-          {
-            enabled: true,
-            id: "fill-1",
-            opacity: 1,
-            paint: { color: "#1f6feb", kind: "solid" },
-          },
-        ],
-        strokes: [
-          stroke("stroke-1", "#000000", WIDE),
-          stroke("stroke-2", "#ffcc00", THIN),
-        ],
-      },
-      cornerRadius: 0,
-      height: 500,
-      id: NODE_ID,
-      opacity: 1,
-      parentId: "sweep-artboard",
-      shape: "polygon",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 800, y: 600 },
-      type: "shape",
-      visible: true,
-      width: 700,
-    },
-  ],
-  version: "1.9",
-});
+    cornerRadius: 0,
+    height: 500,
+    id: NODE_ID,
+    opacity: 1,
+    parentId: "sweep-artboard",
+    shape: "polygon",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 800, y: 600 },
+    type: "shape",
+    visible: true,
+    width: 700,
+  },
+] as never);
 
 // World x offsets from the geometry's left edge, each with the layer that
 // must win there and the half-width of the band that layer owns.
@@ -222,62 +219,58 @@ const GRADIENT_BOX = { height: 120, width: 600, x: 800, y: 200 };
 const GRADIENT_SAMPLES = [0.1, 0.5, 0.9];
 const GRADIENT_TOLERANCE = 24;
 
-const GRADIENT_DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      background: "#ffffff",
-      height: ARTBOARD.height,
-      id: "sweep-artboard",
-      locked: false,
-      name: "Sweep",
-      opacity: 1,
-      parentId: "root",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-      type: "artboard",
-      visible: true,
-      width: ARTBOARD.width,
-    },
-    {
-      appearance: {
-        fills: [
-          {
-            enabled: true,
-            id: "fill-1",
-            opacity: 1,
-            paint: {
-              end: { x: 1, y: 0.5 },
-              kind: "linear-gradient",
-              start: { x: 0, y: 0.5 },
-              stops: [
-                { color: "#000000", id: "s1", offset: 0, opacity: 1 },
-                { color: "#ffffff", id: "s2", offset: 1, opacity: 1 },
-              ],
-            },
+const GRADIENT_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: ARTBOARD.height,
+    id: "sweep-artboard",
+    locked: false,
+    name: "Sweep",
+    opacity: 1,
+    parentId: "root",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+    type: "artboard",
+    visible: true,
+    width: ARTBOARD.width,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: {
+            end: { x: 1, y: 0.5 },
+            kind: "linear-gradient",
+            start: { x: 0, y: 0.5 },
+            stops: [
+              { color: "#000000", id: "s1", offset: 0, opacity: 1 },
+              { color: "#ffffff", id: "s2", offset: 1, opacity: 1 },
+            ],
           },
-        ],
-        strokes: [],
-      },
-      cornerRadius: 0,
-      height: GRADIENT_BOX.height,
-      id: GRADIENT_ID,
-      opacity: 1,
-      parentId: "sweep-artboard",
-      shape: "polygon",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: GRADIENT_BOX.x,
-        y: GRADIENT_BOX.y,
-      },
-      type: "shape",
-      visible: true,
-      width: GRADIENT_BOX.width,
+        },
+      ],
+      strokes: [],
     },
-  ],
-  version: "1.10",
-});
+    cornerRadius: 0,
+    height: GRADIENT_BOX.height,
+    id: GRADIENT_ID,
+    opacity: 1,
+    parentId: "sweep-artboard",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: GRADIENT_BOX.x,
+      y: GRADIENT_BOX.y,
+    },
+    type: "shape",
+    visible: true,
+    width: GRADIENT_BOX.width,
+  },
+] as never);
 
 const getGradientPoint = (fraction: number) => ({
   x: GRADIENT_BOX.x - GRADIENT_BOX.width / 2 + GRADIENT_BOX.width * fraction,

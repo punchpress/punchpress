@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -10,31 +11,28 @@ import { decodePng } from "./helpers/png";
 const CLIP_PATH_REFERENCE = /url\(#.+\)/;
 
 const createImageDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-canvas2d-raster",
-        height: 256,
-        id: "canvas2d-raster",
-        mimeType: "image/png",
-        name: "Canvas2D Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "image",
-        visible: true,
-        width: 256,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-canvas2d-raster",
+      height: 256,
+      id: "canvas2d-raster",
+      mimeType: "image/png",
+      name: "Canvas2D Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 256,
+    },
+  ] as never);
 
 test("existing Raster paints, erases, and cancels on one resident Canvas2D surface", async ({
   page,
@@ -325,49 +323,46 @@ test("Crop clips retained resident pixels and later reveals them on expansion", 
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 200,
-          id: "crop-frame",
-          locked: false,
-          name: "Crop Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "artboard",
-          visible: true,
-          width: 200,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 200,
+        id: "crop-frame",
+        locked: false,
+        name: "Crop Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-        {
-          assetId: "asset-crop-render",
-          height: 100,
-          id: "crop-render",
-          mimeType: "image/png",
-          name: "Crop Render",
-          opacity: 1,
-          parentId: "crop-frame",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "image",
-          visible: true,
-          width: 100,
+        type: "artboard",
+        visible: true,
+        width: 200,
+      },
+      {
+        assetId: "asset-crop-render",
+        height: 100,
+        id: "crop-render",
+        mimeType: "image/png",
+        name: "Crop Render",
+        opacity: 1,
+        parentId: "crop-frame",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 100,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });
@@ -788,31 +783,28 @@ test("standalone Raster Crop preview reveals retained pixels before Done", async
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-standalone-crop",
-          height: 100,
-          id: "standalone-crop",
-          mimeType: "image/png",
-          name: "Standalone Crop",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "image",
-          visible: true,
-          width: 100,
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-standalone-crop",
+        height: 100,
+        id: "standalone-crop",
+        mimeType: "image/png",
+        name: "Standalone Crop",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 100,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });
@@ -933,49 +925,46 @@ test("held Frame Brush stroke is visible beyond committed tight Raster bounds", 
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: 200,
-          id: "live-frame",
-          locked: false,
-          name: "Live Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "artboard",
-          visible: true,
-          width: 200,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: 200,
+        id: "live-frame",
+        locked: false,
+        name: "Live Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-        {
-          assetId: "asset-live-frame-raster",
-          height: 40,
-          id: "live-frame-raster",
-          mimeType: "image/png",
-          name: "Live Frame Raster",
-          opacity: 1,
-          parentId: "live-frame",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "image",
-          visible: true,
-          width: 40,
+        type: "artboard",
+        visible: true,
+        width: 200,
+      },
+      {
+        assetId: "asset-live-frame-raster",
+        height: 40,
+        id: "live-frame-raster",
+        mimeType: "image/png",
+        name: "Live Frame Raster",
+        opacity: 1,
+        parentId: "live-frame",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 40,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });
@@ -1411,31 +1400,28 @@ const createImageDocumentWithSize = (
   width: number,
   height: number
 ) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-canvas2d-raster",
-        height,
-        id: "canvas2d-raster",
-        mimeType: "image/png",
-        name: "Canvas2D Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "image",
-        visible: true,
-        width,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-canvas2d-raster",
+      height,
+      id: "canvas2d-raster",
+      mimeType: "image/png",
+      name: "Canvas2D Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width,
+    },
+  ] as never);
 
 const sampleSelectionFraction = async (
   page: Page,

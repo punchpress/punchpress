@@ -2,7 +2,7 @@ import type { AssetRecord, PunchStore } from "@punchpress/punch-schema";
 
 // tldraw `TLAssetStore`: hosts persist and resolve asset bytes. Without one,
 // the built-in store keeps data URLs in memory (tldraw's
-// `inlineBase64AssetStore`) and `.punch` packages carry the bytes.
+// `inlineBase64AssetStore`) and SVG documents / workspace `assets/` carry the bytes.
 export interface PunchAssetStore {
   remove?: (assetIds: string[]) => Promise<void>;
   resolve?: (

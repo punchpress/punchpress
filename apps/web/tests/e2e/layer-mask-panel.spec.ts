@@ -1,15 +1,24 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 
 const shape = (id: string, fill: string, x: number) => ({
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: fill, kind: "solid" as const },
+      },
+    ],
+    strokes: [],
+  },
   cornerRadius: 0,
-  fill,
   height: 120,
   id,
   parentId: "root",
   shape: "polygon",
-  stroke: null,
-  strokeWidth: 0,
   transform: { rotation: 0, scaleX: 1, scaleY: 1, x, y: 220 },
   type: "shape",
   visible: true,
@@ -31,10 +40,10 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [shape("base", "#3366ff", 200), shape("top", "#ff6633", 260)],
-      version: "1.8",
-    })
+    createPunchFileFromNodes([
+      shape("base", "#3366ff", 200),
+      shape("top", "#ff6633", 260),
+    ] as never)
   );
 
   await row(page, "top").click({ button: "right" });
@@ -124,8 +133,18 @@ test("layer mask thumbnails, modifiers, clipping, and the Masks section", async 
 });
 
 const triangle = (id: string, x: number) => ({
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: "#c05a53", kind: "solid" as const },
+      },
+    ],
+    strokes: [],
+  },
   closed: true,
-  fill: "#c05a53",
   fillRule: "nonzero",
   id,
   parentId: "compound",
@@ -139,11 +158,6 @@ const triangle = (id: string, x: number) => ({
     point: { x: px, y: py },
     pointType: "corner",
   })),
-  stroke: null,
-  strokeLineCap: "round",
-  strokeLineJoin: "round",
-  strokeMiterLimit: 4,
-  strokeWidth: 0,
   transform: { rotation: 0, scaleX: 1, scaleY: 1, x, y: 220 },
   type: "path",
   visible: true,
@@ -155,22 +169,19 @@ test("a compound vector's name returns it from its mask to its content", async (
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          id: "compound",
-          name: "Compound",
-          pathComposition: "compound-fill",
-          parentId: "root",
-          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-          type: "vector",
-          visible: true,
-        },
-        triangle("left", 200),
-        triangle("right", 240),
-      ],
-      version: "1.8",
-    })
+    createPunchFileFromNodes([
+      {
+        id: "compound",
+        name: "Compound",
+        pathComposition: "compound-fill",
+        parentId: "root",
+        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+        type: "vector",
+        visible: true,
+      },
+      triangle("left", 200),
+      triangle("right", 240),
+    ] as never)
   );
   await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;

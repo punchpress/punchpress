@@ -41,15 +41,15 @@ describe("saveFileAs on desktop", () => {
 
     const result = await saveFileAs({
       baseName: "proud-aunt",
-      directoryPath: "/tmp/designs/proud-aunt.punch",
+      directoryPath: "/tmp/designs/proud-aunt.svg",
       encode,
-      formats: ["punch", "png", "jpg"],
+      formats: ["svg", "png", "jpg"],
     });
 
     expect(chooseSavePath).toHaveBeenCalledWith({
       defaultBaseName: "proud-aunt",
-      directoryPath: "/tmp/designs/proud-aunt.punch",
-      formats: ["punch", "png", "jpg"],
+      directoryPath: "/tmp/designs/proud-aunt.svg",
+      formats: ["svg", "png", "jpg"],
     });
     expect(encode).toHaveBeenCalledWith("jpg");
     expect(writeSavedFile).toHaveBeenCalledWith({

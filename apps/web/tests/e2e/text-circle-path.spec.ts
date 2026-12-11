@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getHandleIconRotationDeg,
   getStateSnapshot,
@@ -18,50 +19,91 @@ const TEST_FONT = {
   style: "Regular",
 };
 
+const CIRCLE_DOCUMENT = createPunchFileFromNodes([
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    font: TEST_FONT,
+    fontSize: 120,
+    id: "circle-node",
+    opacity: 1,
+    parentId: "root",
+    text: "HEY",
+    tracking: 0,
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 380,
+      y: 220,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      inverted: false,
+      kind: "circle",
+      pathPosition: 0,
+      radius: 320,
+      sweepDeg: 140,
+    },
+  },
+]);
+
+const PLAIN_TEXT_DOCUMENT = createPunchFileFromNodes([
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    font: TEST_FONT,
+    fontSize: 120,
+    id: "plain-text-node",
+    opacity: 1,
+    parentId: "root",
+    text: "HEY",
+    tracking: 0,
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 380,
+      y: 220,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      kind: "none",
+    },
+  },
+]);
+
 const loadCircleDocument = async (page) => {
-  await page.evaluate((font) => {
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            font,
-            fontSize: 120,
-            id: "circle-node",
-            parentId: "root",
-            stroke: null,
-            strokeWidth: 0,
-            text: "HEY",
-            tracking: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 380,
-              y: 220,
-            },
-            type: "text",
-            visible: true,
-            warp: {
-              kind: "circle",
-              pathPosition: 0,
-              radius: 320,
-              sweepDeg: 140,
-            },
-          },
-        ],
-        version: "1.8",
-      })
-    );
-
+    editor.loadDocument(contents);
     return true;
-  }, TEST_FONT);
+  }, CIRCLE_DOCUMENT);
 
   await page.waitForFunction(() => {
     return !window.__PUNCHPRESS_EDITOR__?.pendingViewportFocusFrame;
@@ -69,46 +111,16 @@ const loadCircleDocument = async (page) => {
 };
 
 const loadPlainTextDocument = async (page) => {
-  await page.evaluate((font) => {
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            font,
-            fontSize: 120,
-            id: "plain-text-node",
-            parentId: "root",
-            stroke: null,
-            strokeWidth: 0,
-            text: "HEY",
-            tracking: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 380,
-              y: 220,
-            },
-            type: "text",
-            visible: true,
-            warp: {
-              kind: "none",
-            },
-          },
-        ],
-        version: "1.8",
-      })
-    );
-
+    editor.loadDocument(contents);
     return true;
-  }, TEST_FONT);
+  }, PLAIN_TEXT_DOCUMENT);
 };
 
 const setViewportZoom = async (page, zoom) => {

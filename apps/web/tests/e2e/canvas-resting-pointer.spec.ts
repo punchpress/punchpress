@@ -1,23 +1,21 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
-const ARTBOARD_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 540,
-      id: "artboard-1",
-      locked: false,
-      name: "Artboard 1",
-      parentId: "root",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 100 },
-      type: "artboard",
-      visible: true,
-      width: 450,
-    },
-  ],
-  version: "1.8",
-});
+const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 540,
+    id: "artboard-1",
+    locked: false,
+    name: "Artboard 1",
+    parentId: "root",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 100 },
+    type: "artboard",
+    visible: true,
+    width: 450,
+  },
+] as never);
 
 const getArtboardCenter = async (page) => {
   const box = await page
@@ -105,29 +103,26 @@ test("switching to Brush over a resting pointer shows the brush cursor", async (
 });
 
 const createSolidRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-resting-pointer-raster",
-        baseHeight: 200,
-        baseWidth: 200,
-        baseX: 0,
-        baseY: 0,
-        height: 200,
-        id: "resting-raster",
-        mimeType: "image/png",
-        name: "Resting Pointer Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 100 },
-        type: "image",
-        visible: true,
-        width: 200,
-      },
-    ],
-    version: "1.8",
-  });
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-resting-pointer-raster",
+      baseHeight: 200,
+      baseWidth: 200,
+      baseX: 0,
+      baseY: 0,
+      height: 200,
+      id: "resting-raster",
+      mimeType: "image/png",
+      name: "Resting Pointer Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 100, y: 100 },
+      type: "image",
+      visible: true,
+      width: 200,
+    },
+  ] as never);
 
 test("switching to Brush over a selected Raster's overlay shows the brush cursor", async ({
   page,

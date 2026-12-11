@@ -108,16 +108,13 @@ describe("browser recent documents", () => {
   });
 
   test("persists retained documents after removing duplicates and denied handles", async () => {
-    const primaryHandle = new TestFileSystemFileHandle("poster-a.punch", {
+    const primaryHandle = new TestFileSystemFileHandle("poster-a.svg", {
       identity: "poster-a",
     });
-    const duplicateHandle = new TestFileSystemFileHandle(
-      "poster-a-copy.punch",
-      {
-        identity: "poster-a",
-      }
-    );
-    const deniedHandle = new TestFileSystemFileHandle("poster-b.punch", {
+    const duplicateHandle = new TestFileSystemFileHandle("poster-a-copy.svg", {
+      identity: "poster-a",
+    });
+    const deniedHandle = new TestFileSystemFileHandle("poster-b.svg", {
       identity: "poster-b",
       permissionState: "denied",
     });
@@ -125,19 +122,19 @@ describe("browser recent documents", () => {
     recentDocumentStore.set(RECENT_DOCUMENTS_KEY, [
       {
         fileHandle: deniedHandle,
-        fileName: "poster-b.punch",
+        fileName: "poster-b.svg",
         id: "denied",
         lastOpenedAt: "2026-03-11T12:00:00.000Z",
       },
       {
         fileHandle: duplicateHandle,
-        fileName: "poster-a-copy.punch",
+        fileName: "poster-a-copy.svg",
         id: "duplicate",
         lastOpenedAt: "2026-03-10T12:00:00.000Z",
       },
       {
         fileHandle: primaryHandle,
-        fileName: "poster-a.punch",
+        fileName: "poster-a.svg",
         id: "primary",
         lastOpenedAt: "2026-03-12T12:00:00.000Z",
       },
@@ -148,7 +145,7 @@ describe("browser recent documents", () => {
 
     expect(recentDocuments).toHaveLength(1);
     expect(recentDocuments[0]).toMatchObject({
-      fileName: "poster-a.punch",
+      fileName: "poster-a.svg",
       id: "primary",
     });
     expect(setMock).toHaveBeenCalledTimes(1);
@@ -158,7 +155,7 @@ describe("browser recent documents", () => {
   });
 
   test("returns null when a prompted handle stays denied", async () => {
-    const fileHandle = new TestFileSystemFileHandle("locked.punch", {
+    const fileHandle = new TestFileSystemFileHandle("locked.svg", {
       permissionState: "prompt",
       requestPermissionState: "denied",
     });
@@ -166,7 +163,7 @@ describe("browser recent documents", () => {
     const { openBrowserRecentDocument } = await importBrowserRecentDocuments();
     const openedDocument = await openBrowserRecentDocument(
       fileHandle as FileSystemFileHandle,
-      "locked.punch"
+      "locked.svg"
     );
 
     expect(openedDocument).toBeNull();
@@ -174,8 +171,8 @@ describe("browser recent documents", () => {
   });
 
   test("reopens a prompted handle and refreshes recent documents when access is granted", async () => {
-    const fileHandle = new TestFileSystemFileHandle("granted.punch", {
-      contents: '{"version":"1.8"}',
+    const fileHandle = new TestFileSystemFileHandle("granted.svg", {
+      contents: "<svg/>",
       permissionState: "prompt",
       requestPermissionState: "granted",
     });
@@ -187,15 +184,15 @@ describe("browser recent documents", () => {
     );
 
     expect(openedDocument).toEqual({
-      contents: '{"version":"1.8"}',
+      contents: "<svg/>",
       fileHandle,
-      fileName: "granted.punch",
+      fileName: "granted.svg",
     });
     expect(setMock).toHaveBeenCalledTimes(1);
     expect(recentDocumentStore.get(RECENT_DOCUMENTS_KEY)).toEqual([
       expect.objectContaining({
         fileHandle,
-        fileName: "granted.punch",
+        fileName: "granted.svg",
       }),
     ]);
   });
@@ -203,8 +200,8 @@ describe("browser recent documents", () => {
   test("clears persisted recent documents", async () => {
     recentDocumentStore.set(RECENT_DOCUMENTS_KEY, [
       {
-        fileHandle: new TestFileSystemFileHandle("clear-me.punch"),
-        fileName: "clear-me.punch",
+        fileHandle: new TestFileSystemFileHandle("clear-me.svg"),
+        fileName: "clear-me.svg",
         id: "clear-me",
         lastOpenedAt: "2026-03-13T12:00:00.000Z",
       },

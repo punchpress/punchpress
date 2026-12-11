@@ -74,4 +74,4 @@ Image nodes represent raster artwork in a PunchPress document.
 ## Related
 
 - [Image editing](image-editing.md)
-- [Punch package](../reference/punch-package.md)
+- [Punch format](../reference/punch-format.md)

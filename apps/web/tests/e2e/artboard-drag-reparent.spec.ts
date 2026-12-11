@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getDebugDump,
   gotoEditor,
@@ -8,43 +9,48 @@ import {
   waitForNodeReady,
 } from "./helpers/editor";
 
-const DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 260,
-      id: "artboard-1",
-      locked: false,
-      name: "Artboard 1",
-      parentId: "root",
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 220, y: 160 },
-      type: "artboard",
-      visible: true,
-      width: 340,
+const DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 260,
+    id: "artboard-1",
+    locked: false,
+    name: "Artboard 1",
+    parentId: "root",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 220, y: 160 },
+    type: "artboard",
+    visible: true,
+    width: 340,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-    {
-      fill: "#000000",
-      font: {
-        family: "Arial",
-        fullName: "Arial",
-        postscriptName: "ArialMT",
-        style: "Regular",
-      },
-      fontSize: 40,
-      id: "text-1",
-      parentId: "artboard-1",
-      stroke: null,
-      strokeWidth: 0,
-      text: "YOUR TEXT",
-      tracking: 0,
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 390, y: 290 },
-      type: "text",
-      visible: true,
-      warp: { kind: "none" },
+    font: {
+      family: "Arial",
+      fullName: "Arial",
+      postscriptName: "ArialMT",
+      style: "Regular",
     },
-  ],
-  version: "1.8",
-});
+    fontSize: 40,
+    id: "text-1",
+    parentId: "artboard-1",
+    text: "YOUR TEXT",
+    tracking: 0,
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 390, y: 290 },
+    type: "text",
+    visible: true,
+    warp: { kind: "none" },
+  },
+] as never);
 
 const getParentId = async (page) => {
   const dump = await getDebugDump(page);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -330,35 +331,32 @@ const removeDelayedRasterUploadProbe = (page) => {
 };
 
 const createRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-space-pan-presentation",
-        baseHeight: RASTER_SIZE,
-        baseWidth: RASTER_SIZE,
-        baseX: 0,
-        baseY: 0,
-        height: RASTER_SIZE,
-        id: RASTER_ID,
-        mimeType: "image/png",
-        name: "Space Pan Presentation Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "image",
-        visible: true,
-        width: RASTER_SIZE,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-space-pan-presentation",
+      baseHeight: RASTER_SIZE,
+      baseWidth: RASTER_SIZE,
+      baseX: 0,
+      baseY: 0,
+      height: RASTER_SIZE,
+      id: RASTER_ID,
+      mimeType: "image/png",
+      name: "Space Pan Presentation Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: RASTER_SIZE,
+    },
+  ] as never);
 
 const getChangedPixelRatio = ({ current, hostBox, previous, viewport }) => {
   const scaleX = current.width / viewport.width;

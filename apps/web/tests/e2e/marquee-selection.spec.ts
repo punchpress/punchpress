@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { getBoundingUnion } from "./helpers/canvas";
 import {
   expectHandleAlignedToNodeCorner,
@@ -14,357 +15,416 @@ import {
   waitForSelectionHandles,
 } from "./helpers/editor";
 
-const COMPOUND_VECTOR_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      id: "compound-vector",
-      name: "Compound Vector",
-      pathComposition: "compound-fill",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 0,
-        y: 0,
-      },
-      type: "vector",
-      visible: true,
+const COMPOUND_VECTOR_DOCUMENT = createPunchFileFromNodes([
+  {
+    id: "compound-vector",
+    name: "Compound Vector",
+    pathComposition: "compound-fill",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
     },
-    {
-      closed: true,
-      fill: "#ffffff",
-      fillRule: "nonzero",
-      id: "compound-vector:outer",
-      parentId: "compound-vector",
-      segments: [
+    type: "vector",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 180, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 180, y: 140 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 140 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ffffff", kind: "solid" },
         },
       ],
-      stroke: "#111111",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 4,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 220,
-        y: 180,
-      },
-      type: "path",
-      visible: true,
-    },
-    {
-      closed: true,
-      fill: "#ffffff",
-      fillRule: "nonzero",
-      id: "compound-vector:inner",
-      parentId: "compound-vector",
-      segments: [
+      strokes: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 70, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 70, y: 70 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 70 },
-          pointType: "corner",
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#111111", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 4,
         },
       ],
-      stroke: "#111111",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 4,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 275,
-        y: 215,
-      },
-      type: "path",
-      visible: true,
     },
-  ],
-  version: "1.8",
-});
+    fillRule: "nonzero",
+    id: "compound-vector:outer",
+    parentId: "compound-vector",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 180, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 180, y: 140 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 140 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 220,
+      y: 180,
+    },
+    type: "path",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ffffff", kind: "solid" },
+        },
+      ],
+      strokes: [
+        {
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#111111", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 4,
+        },
+      ],
+    },
+    fillRule: "nonzero",
+    id: "compound-vector:inner",
+    parentId: "compound-vector",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 70, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 70, y: 70 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 70 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 275,
+      y: 215,
+    },
+    type: "path",
+    visible: true,
+  },
+] as never);
 
-const EMPTY_DOCUMENT = JSON.stringify({
-  nodes: [],
-  version: "1.8",
-});
+const EMPTY_DOCUMENT = createPunchFileFromNodes([] as never);
 
-const SIMPLE_MULTISELECT_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      cornerRadius: 0,
-      fill: "#3366ff",
-      height: 120,
-      id: "shape-a",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 180,
-        y: 180,
-      },
-      type: "shape",
-      visible: true,
-      width: 140,
-    },
-    {
-      cornerRadius: 0,
-      fill: "#ff6633",
-      height: 110,
-      id: "shape-b",
-      parentId: "root",
-      shape: "ellipse",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 390,
-        y: 230,
-      },
-      type: "shape",
-      visible: true,
-      width: 130,
-    },
-  ],
-  version: "1.8",
-});
-
-const NESTED_CURVE_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      id: "nested-group",
-      name: "Nested Group",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 0,
-        y: 0,
-      },
-      type: "group",
-      visible: true,
-    },
-    {
-      closed: true,
-      fill: "#3366ff",
-      fillRule: "nonzero",
-      id: "nested-path-a",
-      parentId: "nested-group",
-      segments: [
+const SIMPLE_MULTISELECT_DOCUMENT = createPunchFileFromNodes([
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 100, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 100, y: 100 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 100 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
         },
       ],
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 220,
-        y: 190,
-      },
-      type: "path",
-      visible: true,
+      strokes: [],
     },
-    {
-      closed: true,
-      fill: "#ff6633",
-      fillRule: "nonzero",
-      id: "nested-path-b",
-      parentId: "nested-group",
-      segments: [
+    height: 120,
+    id: "shape-a",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 180,
+      y: 180,
+    },
+    type: "shape",
+    visible: true,
+    width: 140,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 100, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 100, y: 100 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 100 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
         },
       ],
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 380,
-        y: 240,
-      },
-      type: "path",
-      visible: true,
+      strokes: [],
     },
-  ],
-  version: "1.8",
-});
+    height: 110,
+    id: "shape-b",
+    parentId: "root",
+    shape: "ellipse",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 390,
+      y: 230,
+    },
+    type: "shape",
+    visible: true,
+    width: 130,
+  },
+] as never);
 
-const TRANSFORMED_NESTED_CURVE_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      id: "transformed-parent",
-      name: "Transformed Parent",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1.4,
-        scaleY: 1.4,
-        x: 120,
-        y: 80,
-      },
-      type: "group",
-      visible: true,
+const NESTED_CURVE_DOCUMENT = createPunchFileFromNodes([
+  {
+    id: "nested-group",
+    name: "Nested Group",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
     },
-    {
-      id: "transformed-child",
-      name: "Transformed Child",
-      parentId: "transformed-parent",
-      transform: {
-        rotation: 0,
-        scaleX: 0.8,
-        scaleY: 0.8,
-        x: 160,
-        y: 120,
-      },
-      type: "group",
-      visible: true,
-    },
-    {
-      closed: true,
-      fill: "#3366ff",
-      fillRule: "nonzero",
-      id: "transformed-nested-path",
-      parentId: "transformed-child",
-      segments: [
+    type: "group",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 140, y: 0 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 140, y: 90 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 0, y: 90 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
         },
       ],
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 40,
-        y: 40,
-      },
-      type: "path",
-      visible: true,
+      strokes: [],
     },
-  ],
-  version: "1.8",
-});
+    fillRule: "nonzero",
+    id: "nested-path-a",
+    parentId: "nested-group",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 100, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 100, y: 100 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 100 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 220,
+      y: 190,
+    },
+    type: "path",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    fillRule: "nonzero",
+    id: "nested-path-b",
+    parentId: "nested-group",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 100, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 100, y: 100 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 100 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 380,
+      y: 240,
+    },
+    type: "path",
+    visible: true,
+  },
+] as never);
+
+const TRANSFORMED_NESTED_CURVE_DOCUMENT = createPunchFileFromNodes([
+  {
+    id: "transformed-parent",
+    name: "Transformed Parent",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1.4,
+      scaleY: 1.4,
+      x: 120,
+      y: 80,
+    },
+    type: "group",
+    visible: true,
+  },
+  {
+    id: "transformed-child",
+    name: "Transformed Child",
+    parentId: "transformed-parent",
+    transform: {
+      rotation: 0,
+      scaleX: 0.8,
+      scaleY: 0.8,
+      x: 160,
+      y: 120,
+    },
+    type: "group",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    fillRule: "nonzero",
+    id: "transformed-nested-path",
+    parentId: "transformed-child",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 140, y: 0 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 140, y: 90 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 0, y: 90 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 40,
+      y: 40,
+    },
+    type: "path",
+    visible: true,
+  },
+] as never);
 
 const resizeMultiSelectionFromCorner = async (page, { corner, drag }) => {
   await page.evaluate(
@@ -424,7 +484,7 @@ const resizeMultiSelectionFromCorner = async (page, { corner, drag }) => {
 
 test("marquee selection moves multiple layers together", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "marquee-selection-move.punch");
+  await loadDocumentFixture(page, "marquee-selection-move.svg");
   const firstNodeId = "marquee-move-first-node";
   const secondNodeId = "marquee-move-second-node";
 
@@ -591,7 +651,7 @@ test("marquee selection shows one wrapper box around the whole group", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "marquee-selection-wrapper.punch");
+  await loadDocumentFixture(page, "marquee-selection-wrapper.svg");
   const firstNodeId = "marquee-wrapper-first-node";
   const secondNodeId = "marquee-wrapper-second-node";
   const thirdNodeId = "marquee-wrapper-third-node";
@@ -634,7 +694,7 @@ test("marquee selection resizes from the lower-right corner with the upper-left 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "marquee-selection-wrapper.punch");
+  await loadDocumentFixture(page, "marquee-selection-wrapper.svg");
   const firstNodeId = "marquee-wrapper-first-node";
   const secondNodeId = "marquee-wrapper-second-node";
   const thirdNodeId = "marquee-wrapper-third-node";

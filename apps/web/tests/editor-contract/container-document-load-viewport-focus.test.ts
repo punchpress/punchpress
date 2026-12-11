@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const globalWithWindow = globalThis as typeof globalThis & { window?: any };
 const originalWindow = globalWithWindow.window;
@@ -60,17 +61,12 @@ const createSquareSegments = () => {
 
 const createPathNode = (id: string, parentId: string) => {
   return {
+    appearance: createSolidAppearance({ fill: "#000000" }),
     closed: true,
-    fill: "#000000",
     fillRule: "nonzero",
     id,
     parentId,
     segments: createSquareSegments(),
-    stroke: null,
-    strokeLineCap: "butt",
-    strokeLineJoin: "miter",
-    strokeMiterLimit: 4,
-    strokeWidth: 0,
     transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
     type: "path",
     visible: true,
@@ -98,13 +94,10 @@ describe("document load viewport focus with containers", () => {
 
     mountFakeViewport(editor);
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          createContainerNode("vector", "vector"),
-          createPathNode("vector-path", "vector"),
-        ],
-        version: "1.8",
-      })
+      createPunchFileFromNodes([
+        createContainerNode("vector", "vector"),
+        createPathNode("vector-path", "vector"),
+      ] as never)
     );
     // Vector child paths render through their container's canvas element.
     editor.registerNodeElement("vector", {});
@@ -122,13 +115,10 @@ describe("document load viewport focus with containers", () => {
 
     mountFakeViewport(editor);
     editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          createContainerNode("group", "group"),
-          createPathNode("group-path", "group"),
-        ],
-        version: "1.8",
-      })
+      createPunchFileFromNodes([
+        createContainerNode("group", "group"),
+        createPathNode("group-path", "group"),
+      ] as never)
     );
     editor.registerNodeElement("group-path", {});
 

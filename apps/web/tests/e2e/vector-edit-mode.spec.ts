@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   clickNodeCenter,
   doubleClickNodeCenter,
@@ -9,180 +10,228 @@ import { getStateSnapshot, gotoEditor, loadDocument } from "./helpers/editor";
 const loadVectorEditModeDocument = async (page) => {
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          id: "vector-a",
-          name: "Vector A",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "vector",
-          visible: true,
+    createPunchFileFromNodes([
+      {
+        id: "vector-a",
+        name: "Vector A",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-        {
-          closed: true,
-          fill: "#ffffff",
-          fillRule: "nonzero",
-          id: "vector-a-path-1",
-          parentId: "vector-a",
-          segments: [
+        type: "vector",
+        visible: true,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -120, y: -90 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 120, y: -90 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 120, y: 90 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -120, y: 90 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ffffff", kind: "solid" },
             },
           ],
-          stroke: "#000000",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 12,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 420,
-            y: 280,
-          },
-          type: "path",
-          visible: true,
-        },
-        {
-          closed: true,
-          fill: "#ffffff",
-          fillRule: "nonzero",
-          id: "vector-a-path-2",
-          parentId: "vector-a",
-          segments: [
+          strokes: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -100, y: -70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 100, y: -70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 100, y: 70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -100, y: 70 },
-              pointType: "corner",
+              enabled: true,
+              id: "stroke-1",
+              opacity: 1,
+              paint: { color: "#000000", kind: "solid" },
+              align: "center",
+              cap: "round",
+              join: "round",
+              miterLimit: 4,
+              width: 12,
             },
           ],
-          stroke: "#000000",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 12,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 760,
-            y: 280,
-          },
-          type: "path",
-          visible: true,
         },
-        {
-          id: "vector-b",
-          name: "Vector B",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
+        fillRule: "nonzero",
+        id: "vector-a-path-1",
+        parentId: "vector-a",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -120, y: -90 },
+            pointType: "corner",
           },
-          type: "vector",
-          visible: true,
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 120, y: -90 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 120, y: 90 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -120, y: 90 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 420,
+          y: 280,
         },
-        {
-          closed: true,
-          fill: "#ffffff",
-          fillRule: "nonzero",
-          id: "vector-b-path-1",
-          parentId: "vector-b",
-          segments: [
+        type: "path",
+        visible: true,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -90, y: -70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 90, y: -70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 90, y: 70 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -90, y: 70 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ffffff", kind: "solid" },
             },
           ],
-          stroke: "#000000",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 12,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 920,
-            y: 280,
-          },
-          type: "path",
-          visible: true,
+          strokes: [
+            {
+              enabled: true,
+              id: "stroke-1",
+              opacity: 1,
+              paint: { color: "#000000", kind: "solid" },
+              align: "center",
+              cap: "round",
+              join: "round",
+              miterLimit: 4,
+              width: 12,
+            },
+          ],
         },
-      ],
-      version: "1.8",
-    })
+        fillRule: "nonzero",
+        id: "vector-a-path-2",
+        parentId: "vector-a",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -100, y: -70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 100, y: -70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 100, y: 70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -100, y: 70 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 760,
+          y: 280,
+        },
+        type: "path",
+        visible: true,
+      },
+      {
+        id: "vector-b",
+        name: "Vector B",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
+        },
+        type: "vector",
+        visible: true,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
+            {
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ffffff", kind: "solid" },
+            },
+          ],
+          strokes: [
+            {
+              enabled: true,
+              id: "stroke-1",
+              opacity: 1,
+              paint: { color: "#000000", kind: "solid" },
+              align: "center",
+              cap: "round",
+              join: "round",
+              miterLimit: 4,
+              width: 12,
+            },
+          ],
+        },
+        fillRule: "nonzero",
+        id: "vector-b-path-1",
+        parentId: "vector-b",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -90, y: -70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 90, y: -70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 90, y: 70 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -90, y: 70 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 920,
+          y: 280,
+        },
+        type: "path",
+        visible: true,
+      },
+    ] as never)
   );
 
   await expect(
@@ -274,99 +323,106 @@ const getPathLocalPointClientPoint = async (page, nodeId, localPoint) => {
 const loadTransformedSubtractCompoundDocument = async (page) => {
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          closed: true,
-          fill: "#111111",
-          fillRule: "nonzero",
-          id: "compound-square",
-          parentId: "root",
-          segments: [
+    createPunchFileFromNodes([
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -80, y: -80 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 80, y: -80 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 80, y: 80 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -80, y: 80 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#111111", kind: "solid" },
             },
           ],
-          stroke: "#111111",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 430,
-            y: 300,
-          },
-          type: "path",
-          visible: true,
+          strokes: [],
         },
-        {
-          closed: true,
-          fill: "#ffffff",
-          fillRule: "nonzero",
-          id: "compound-triangle",
-          parentId: "root",
-          segments: [
+        fillRule: "nonzero",
+        id: "compound-square",
+        parentId: "root",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -80, y: -80 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 80, y: -80 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 80, y: 80 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -80, y: 80 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 430,
+          y: 300,
+        },
+        type: "path",
+        visible: true,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -60, y: 60 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 60, y: 60 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 0, y: -70 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ffffff", kind: "solid" },
             },
           ],
-          stroke: "#ffffff",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 430,
-            y: 300,
-          },
-          type: "path",
-          visible: true,
+          strokes: [],
         },
-      ],
-      version: "1.8",
-    })
+        fillRule: "nonzero",
+        id: "compound-triangle",
+        parentId: "root",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -60, y: 60 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 60, y: 60 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 0, y: -70 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 430,
+          y: 300,
+        },
+        type: "path",
+        visible: true,
+      },
+    ] as never)
   );
 
   await page.evaluate(() => {
