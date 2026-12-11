@@ -54,6 +54,6 @@ publish:
     bucket: punchpress-electron-app-209596837609-us-east-1-an
     region: us-east-1
     acl: null
-    path: /mac
+    path: mac
 
 afterSign: scripts/notarize.mjs
