@@ -106,7 +106,7 @@ test("the canvas context menu flips the clicked selection", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const node = page.locator('[data-node-id="shape-node"]');
 
   await node.click();

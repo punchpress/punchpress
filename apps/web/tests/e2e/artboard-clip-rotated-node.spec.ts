@@ -1,67 +1,80 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { readPixel, toScreen } from "./helpers/appearance-sweep";
 import { gotoEditor, pauseForUi, resetViewport } from "./helpers/editor";
 
+const CLIP_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 600,
+    id: "artboard-1",
+    locked: false,
+    name: "Frame",
+    opacity: 1,
+    parentId: "root",
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+    type: "artboard",
+    visible: true,
+    width: 600,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    cornerRadius: 0,
+    height: 60,
+    id: "rotated-shape",
+    opacity: 1,
+    parentId: "artboard-1",
+    shape: "ellipse",
+    // Transforms are center-based: a 300x60 box centered at (300, 300)
+    // rotated 60deg paints far outside its unrotated 270..330 y-band
+    // while staying well inside the 600x600 artboard.
+    transform: { rotation: 60, scaleX: 1, scaleY: 1, x: 300, y: 300 },
+    type: "shape",
+    visible: true,
+    width: 300,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    cornerRadius: 0,
+    height: 60,
+    id: "edge-shape",
+    opacity: 1,
+    parentId: "artboard-1",
+    shape: "ellipse",
+    // center (600, 500): box spans x 450..750 against the 600-wide
+    // artboard, straddling its right edge.
+    transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 500 },
+    type: "shape",
+    visible: true,
+    width: 300,
+  },
+]);
+
 const loadClipDocument = (page) => {
-  return page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            background: "#ffffff",
-            height: 600,
-            id: "artboard-1",
-            locked: false,
-            name: "Frame",
-            opacity: 1,
-            parentId: "root",
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-            type: "artboard",
-            visible: true,
-            width: 600,
-          },
-          {
-            cornerRadius: 0,
-            fill: "#3366ff",
-            height: 60,
-            id: "rotated-shape",
-            opacity: 1,
-            parentId: "artboard-1",
-            shape: "ellipse",
-            stroke: null,
-            strokeWidth: 0,
-            // Transforms are center-based: a 300x60 box centered at (300, 300)
-            // rotated 60deg paints far outside its unrotated 270..330 y-band
-            // while staying well inside the 600x600 artboard.
-            transform: { rotation: 60, scaleX: 1, scaleY: 1, x: 300, y: 300 },
-            type: "shape",
-            visible: true,
-            width: 300,
-          },
-          {
-            cornerRadius: 0,
-            fill: "#ff6633",
-            height: 60,
-            id: "edge-shape",
-            opacity: 1,
-            parentId: "artboard-1",
-            shape: "ellipse",
-            stroke: null,
-            strokeWidth: 0,
-            // center (600, 500): box spans x 450..750 against the 600-wide
-            // artboard, straddling its right edge.
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 500 },
-            type: "shape",
-            visible: true,
-            width: 300,
-          },
-        ],
-        version: "1.8",
-      })
-    );
+  return page.evaluate((contents) => {
+    window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
     return true;
-  });
+  }, CLIP_DOCUMENT);
 };
 
 // Artboards clip once, on their render layer, in stage coordinates. Shells

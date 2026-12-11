@@ -4,7 +4,7 @@ import {
   Editor,
   getGestureTolerancePx,
 } from "@punchpress/engine";
-import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { getNodeWorldPoint } from "../../../../packages/engine/src/primitives/rotation";
 
 const createRectanglePathDocument = () => {
@@ -35,42 +35,39 @@ const createRectanglePathDocument = () => {
     },
   ];
 
-  return {
-    nodes: [
-      {
-        id: "vector-container",
-        name: "Vector",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "vector" as const,
-        visible: true,
+  return createPunchFileFromNodes([
+    {
+      id: "vector-container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-      {
-        closed: true,
-        appearance: createSolidAppearance({ fill: "#000000" }),
-        fillRule: "nonzero" as const,
-        id: "vector-node",
-        parentId: "vector-container",
-        segments,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "path" as const,
-        visible: true,
+      type: "vector" as const,
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: createSolidAppearance({ fill: "#000000" }),
+      fillRule: "nonzero" as const,
+      id: "vector-node",
+      parentId: "vector-container",
+      segments,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: LEGACY_DOCUMENT_VERSION,
-  };
+      type: "path" as const,
+      visible: true,
+    },
+  ] as never);
 };
 
 const clickPen = (editor: Editor, point: { x: number; y: number }) => {
@@ -310,65 +307,62 @@ const getRootPathIds = (editor: Editor) => {
 };
 
 const createOpenPathDocument = () => {
-  return {
-    nodes: [
-      {
-        id: "open-vector-container",
-        name: "Vector",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "vector" as const,
-        visible: true,
+  return createPunchFileFromNodes([
+    {
+      id: "open-vector-container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-      {
-        closed: false,
-        appearance: createSolidAppearance({
-          fill: "#000000",
-          stroke: "#000000",
-          strokeWidth: 8,
-        }),
-        fillRule: "nonzero" as const,
-        id: "open-vector-node",
-        parentId: "open-vector-container",
-        segments: [
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 36, y: 0 },
-            point: { x: 0, y: 0 },
-            pointType: "smooth" as const,
-          },
-          {
-            handleIn: { x: -48, y: 0 },
-            handleOut: { x: 48, y: 0 },
-            point: { x: 120, y: 120 },
-            pointType: "smooth" as const,
-          },
-          {
-            handleIn: { x: -36, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: 240, y: 120 },
-            pointType: "smooth" as const,
-          },
-        ],
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 280,
-          y: 180,
+      type: "vector" as const,
+      visible: true,
+    },
+    {
+      closed: false,
+      appearance: createSolidAppearance({
+        fill: "#000000",
+        stroke: "#000000",
+        strokeWidth: 8,
+      }),
+      fillRule: "nonzero" as const,
+      id: "open-vector-node",
+      parentId: "open-vector-container",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 36, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "smooth" as const,
         },
-        type: "path" as const,
-        visible: true,
+        {
+          handleIn: { x: -48, y: 0 },
+          handleOut: { x: 48, y: 0 },
+          point: { x: 120, y: 120 },
+          pointType: "smooth" as const,
+        },
+        {
+          handleIn: { x: -36, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 240, y: 120 },
+          pointType: "smooth" as const,
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 280,
+        y: 180,
       },
-    ],
-    version: LEGACY_DOCUMENT_VERSION,
-  };
+      type: "path" as const,
+      visible: true,
+    },
+  ] as never);
 };
 
 describe("vector pen authoring", () => {
@@ -581,7 +575,7 @@ describe("vector pen authoring", () => {
   test("option-clicking an existing anchor with pen toggles it between corner and smooth", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createOpenPathDocument()));
+    editor.loadDocument(createOpenPathDocument());
     editor.select("open-vector-node");
     editor.startPathEditing("open-vector-node");
     editor.setActiveTool("pen");
@@ -1082,7 +1076,7 @@ describe("vector pen authoring", () => {
   test("pen clicking a segment inserts a point instead of requiring the pointer tool", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createRectanglePathDocument()));
+    editor.loadDocument(createRectanglePathDocument());
 
     editor.select("vector-node");
     editor.startPathEditing("vector-node");
@@ -1121,7 +1115,7 @@ describe("vector pen authoring", () => {
   test("pen clicking an off-center spot on a segment inserts the point at that hovered location", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createRectanglePathDocument()));
+    editor.loadDocument(createRectanglePathDocument());
 
     editor.select("vector-node");
     editor.startPathEditing("vector-node");
@@ -1182,7 +1176,7 @@ describe("vector pen authoring", () => {
   test("pen hover updates the add-point target while moving along the same segment", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createRectanglePathDocument()));
+    editor.loadDocument(createRectanglePathDocument());
 
     editor.select("vector-node");
     editor.startPathEditing("vector-node");
@@ -1238,7 +1232,7 @@ describe("vector pen authoring", () => {
   test("dragging on a segment with the pen inserts a smooth point and authors handles", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createRectanglePathDocument()));
+    editor.loadDocument(createRectanglePathDocument());
 
     editor.select("vector-node");
     editor.startPathEditing("vector-node");

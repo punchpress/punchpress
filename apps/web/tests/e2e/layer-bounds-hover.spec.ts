@@ -1,8 +1,19 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, waitForNodeReady } from "./helpers/editor";
 
 const TEXT_NODE = {
-  fill: "#000000",
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: "#000000", kind: "solid" },
+      },
+    ],
+    strokes: [],
+  },
   font: {
     family: "Arial",
     fullName: "Arial",
@@ -12,8 +23,6 @@ const TEXT_NODE = {
   fontSize: 120,
   id: "text-node",
   parentId: "root",
-  stroke: null,
-  strokeWidth: 0,
   text: "A    A",
   tracking: 0,
   transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 400 },
@@ -23,13 +32,21 @@ const TEXT_NODE = {
 };
 
 const BEHIND_SHAPE = {
-  fill: "#3366ff",
+  appearance: {
+    fills: [
+      {
+        enabled: true,
+        id: "fill-1",
+        opacity: 1,
+        paint: { color: "#3366ff", kind: "solid" },
+      },
+    ],
+    strokes: [],
+  },
   height: 500,
   id: "shape-node",
   parentId: "root",
   shape: "ellipse",
-  stroke: null,
-  strokeWidth: 0,
   transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 600, y: 400 },
   type: "shape",
   visible: true,
@@ -38,18 +55,32 @@ const BEHIND_SHAPE = {
 
 const UNFILLED_SHAPE = {
   ...BEHIND_SHAPE,
-  fill: null,
-  stroke: "#3366ff",
-  strokeWidth: 6,
+  appearance: {
+    fills: [],
+    strokes: [
+      {
+        align: "center" as const,
+        cap: "round" as const,
+        enabled: true,
+        id: "stroke-1",
+        join: "round" as const,
+        miterLimit: 4,
+        opacity: 1,
+        paint: { color: "#3366ff", kind: "solid" as const },
+        width: 6,
+      },
+    ],
+  },
   transform: { ...BEHIND_SHAPE.transform, x: 600, y: 900 },
 };
 
 const loadNodes = async (page, nodes) => {
-  await page.evaluate((documentNodes) => {
-    window.__PUNCHPRESS_EDITOR__?.loadDocument(
-      JSON.stringify({ nodes: documentNodes, version: "1.8" })
-    );
-  }, nodes);
+  await page.evaluate(
+    (contents) => {
+      window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
+    },
+    createPunchFileFromNodes(nodes as never)
+  );
   await waitForNodeReady(page, "text-node");
   await page.keyboard.press("Escape");
 };

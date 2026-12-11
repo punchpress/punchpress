@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor } from "./helpers/editor";
 
 const TAB_BAR_HEIGHT = 40;
@@ -9,30 +10,27 @@ test("inspector and layers cards float over a full-window canvas", async ({
 }) => {
   await page.setViewportSize({ height: 720, width: 1280 });
   await gotoEditor(page);
-  await page.evaluate(() => {
+  const paneDocument = createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: 600,
+      id: "pane-artboard",
+      locked: false,
+      name: "Artboard",
+      opacity: 1,
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "artboard",
+      visible: true,
+      width: 800,
+    },
+  ]);
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            background: "#ffffff",
-            height: 600,
-            id: "pane-artboard",
-            locked: false,
-            name: "Artboard",
-            parentId: "root",
-            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-            type: "artboard",
-            visible: true,
-            width: 800,
-          },
-        ],
-        version: "1.8",
-      })
-    );
+    editor?.loadDocument(contents);
     editor?.setSelectedNodes(["pane-artboard"]);
-  });
+  }, paneDocument);
   await expect(page.locator("[data-properties-panel]")).toBeVisible();
 
   const layout = await page.evaluate(() => {

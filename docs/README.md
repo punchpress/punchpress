@@ -9,7 +9,7 @@ read_when:
 # PunchPress Docs
 
 PunchPress is an AI-native design editor for Print on Demand artwork. Users work
-on an infinite canvas, build editable `.punch` documents from live nodes, refine
+on an infinite canvas, build editable SVG documents and plain-folder workspaces from live nodes, refine
 text and vector geometry, then export print-ready assets.
 
 These docs are the agent-facing operating model for the workspace. They state

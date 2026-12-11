@@ -93,5 +93,5 @@ activation lazily decodes the one saved payload into a new resident Canvas.
 
 - [Image editing](../product/image-editing.md)
 - [Raster brush runtime](raster-brush-runtime.md)
-- [Punch package](../reference/punch-package.md)
+- [Punch format](../reference/punch-format.md)
 - [Resident Canvas2D decision](../decisions/raster-resident-canvas-surface.md)

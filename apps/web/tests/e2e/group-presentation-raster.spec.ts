@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { expectColor, readPixel, toScreen } from "./helpers/appearance-sweep";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
@@ -187,47 +188,44 @@ const createCheckerSource = (page: Page) => {
 };
 
 const createDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        effects: [
-          {
-            blur: 0,
-            color: "#000000",
-            enabled: true,
-            id: "shadow",
-            kind: "drop-shadow",
-            opacity: 1,
-            x: 30,
-            y: 30,
-          },
-        ],
-        id: "rg",
-        name: "Raster group",
-        opacity: 1,
-        parentId: "root",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "group",
-        visible: true,
-      },
-      {
-        assetId: "asset-moving-raster",
-        baseHeight: RASTER_SIZE,
-        baseWidth: RASTER_SIZE,
-        baseX: 0,
-        baseY: 0,
-        height: RASTER_SIZE,
-        id: RASTER_ID,
-        mimeType: "image/png",
-        name: "Moving Raster",
-        opacity: 1,
-        parentId: "rg",
-        src,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "image",
-        visible: true,
-        width: RASTER_SIZE,
-      },
-    ],
-    version: "1.12",
-  });
+  createPunchFileFromNodes([
+    {
+      effects: [
+        {
+          blur: 0,
+          color: "#000000",
+          enabled: true,
+          id: "shadow",
+          kind: "drop-shadow",
+          opacity: 1,
+          x: 30,
+          y: 30,
+        },
+      ],
+      id: "rg",
+      name: "Raster group",
+      opacity: 1,
+      parentId: "root",
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "group",
+      visible: true,
+    },
+    {
+      assetId: "asset-moving-raster",
+      baseHeight: RASTER_SIZE,
+      baseWidth: RASTER_SIZE,
+      baseX: 0,
+      baseY: 0,
+      height: RASTER_SIZE,
+      id: RASTER_ID,
+      mimeType: "image/png",
+      name: "Moving Raster",
+      opacity: 1,
+      parentId: "rg",
+      src,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+      type: "image",
+      visible: true,
+      width: RASTER_SIZE,
+    },
+  ] as never);

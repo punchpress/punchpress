@@ -1,28 +1,50 @@
 ---
-summary: Defines the `.punch` v1 file root, version constants, record types and ids, record lanes, node families, transforms, warps, vector contours, and validation constraints.
+summary: Defines PunchPress's SVG-first dual-layer storage format, plain-folder workspace layout, canonical store snapshot root, record types and ids, record lanes, node families, transforms, warps, vector contours, and validation constraints.
 read_when:
-  - changing `packages/punch-schema/src/file-format.ts`, record schemas under `records/`, or persisted node fields
-  - debugging a `.punch` file that fails validation, opens with missing records, or loses editable source data
+  - changing `packages/punch-schema/src/file-format.ts`, `svg-node-attributes.ts`, `workspace-manifest.ts`, record schemas under `records/`, or persisted node fields
+  - debugging an editable SVG, workspace folder, or store snapshot that fails validation, opens with missing records, or loses editable source data
   - deciding whether a field belongs in a saved record or in transient editor state
 ---
 
 # Punch Format
 
-A Punch file is a serialized record store, modeled on tldraw's `.tldr`. The
-ZIP layout is in [Punch package](punch-package.md); versioning and legacy
-conversion are in [Schema versioning](schema-migration.md).
+PunchPress persists designs as **dual-layer editable SVGs** (standard SVG visuals
+with inline `punch:*` attributes in the `https://punchpress.app/ns/1` namespace)
+and **plain-folder workspaces** (`punchpress.json`, `<frame>.svg`, optional
+`pasteboard.svg`, SHA-256 deduplicated `assets/` and `fonts/`, and optional
+`comments.json`).
+
+In memory, scratchpad storage, sync rooms, clipboard, and headless benchmarks
+use a canonical serialized record store (`PunchSnapshot` / `PunchFile`, modeled
+on tldraw's store snapshots). Store schema versioning is in
+[Schema versioning](schema-migration.md).
 
 | Constant | Value |
 | --- | --- |
-| Extension | `.punch` |
-| MIME type | `application/vnd.punchpress.document` |
-| `PUNCH_FILE_FORMAT_VERSION` | `1` |
+| Document extension | `.svg` |
+| Document MIME type | `image/svg+xml` |
+| `PUNCH_SVG_NAMESPACE` | `https://punchpress.app/ns/1` |
+| `PUNCH_SVG_FORMAT_VERSION` | `1` |
+| `PUNCH_WORKSPACE_FILE_NAME` | `punchpress.json` |
+| `PUNCH_WORKSPACE_SCHEMA` | `punchpress/workspace@1` |
+| `PUNCH_FILE_FORMAT_VERSION` (store snapshot JSON) | `1` |
 | Store `schemaVersion` | `2` |
-| `LEGACY_DOCUMENT_VERSION` (legacy files, clipboard payloads) | `1.12` |
 | Root parent id | `root` |
 | Default basename | `untitled-design` |
 
-## Root
+## Storage Layouts
+
+- **Standalone editable SVG (`<name>.svg`).** Standard SVG markup paired with
+  `punch:*` attributes on each node element (`punch:format="1"` on `<svg>`).
+  Single-frame documents carry frame metadata directly on `<svg>`; comments
+  serialize in `punch:comments`. Raster payloads inline as data URLs.
+- **Plain-folder workspace.** Contains `punchpress.json` (frame list, titles,
+  canvas coordinates, and manifest schema `punchpress/workspace@1`), one
+  `<frame>.svg` per frame, optional `pasteboard.svg` for loose root nodes,
+  SHA-256 deduplicated `assets/<sha256>.<ext>` and `fonts/` subdirectories, and
+  optional `comments.json`.
+
+## Store Snapshot Root
 
 ```ts
 type PunchFile = {
@@ -56,9 +78,10 @@ host data.
   depth-first walk from `root`.
 - **Top level.** Top-level nodes use `parentId: "root"`, not the page id.
 - **Assets.** `src` is whatever the asset store produced: a data URL
-  in memory, an `assets/raster/...` path inside a package, or a host URL.
-  `mimeType` is `image/png` or `image/jpeg`. Saved files carry only assets
-  referenced by an image node.
+  in memory or standalone SVG, a relative `assets/<sha256>.<ext>` path in a
+  folder workspace, or a host URL.
+  `mimeType` is `image/png` or `image/jpeg`. Saved documents carry only assets
+  referenced by an image node or layer mask.
 - **Comment anchors.** `{ type: "shape", shapeId, x, y, isPrecise }`
   (x/y normalized 0–1), `{ type: "point", x, y }`,
   `{ type: "region", x, y, w, h, pinX?, pinY? }`, or `{ type: "page" }`.

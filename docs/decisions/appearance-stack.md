@@ -90,7 +90,7 @@ Paint fields feed geometry signatures (`shape-capabilities.ts`,
 - The only data-reshaping migration is 1.8 → 1.9. It folds the flat fields
   into layers and maps `"none"` to absent.
 - The normalizer stops synthesizing the retired path stroke fields.
-- Clipboard payloads with `documentVersion: "1.8"` take the same upgrade.
+- Paint stacks are stored natively in `punch:appearance` on editable SVGs and in canonical store snapshots.
 - 1.7 and older stay unsupported.
 - Each stage that widens the schema bumps the version freely, with a
   minimal passthrough upgrade step. Versioning resets before the real release,

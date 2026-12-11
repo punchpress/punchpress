@@ -4,7 +4,7 @@ import {
   saveDocumentTab,
   saveDocumentTabAs,
 } from "../../../src/components/panels/document-commands/save-document-tab";
-import type { PunchFileSaveResult } from "../../../src/platform/web-document-files";
+import type { DocumentSaveResult } from "../../../src/platform/web-document-files";
 
 const createFileTab = (id: string, fileHandle: string | null = null) => {
   const editor = new Editor();
@@ -14,9 +14,9 @@ const createFileTab = (id: string, fileHandle: string | null = null) => {
 };
 
 const deferredWrite = () => {
-  let resolve!: (result: PunchFileSaveResult) => void;
+  let resolve!: (result: DocumentSaveResult) => void;
   let reject!: (error: Error) => void;
-  const promise = new Promise<PunchFileSaveResult>(
+  const promise = new Promise<DocumentSaveResult>(
     (resolveWrite, rejectWrite) => {
       resolve = resolveWrite;
       reject = rejectWrite;

@@ -14,7 +14,7 @@ const ARIAL_FONT = {
 } as const;
 
 const SCALED_TEXT_DOCUMENT = readFileSync(
-  new URL("../e2e/fixtures/documents/scaled-text-node.punch", import.meta.url),
+  new URL("../e2e/fixtures/documents/scaled-text-node.svg", import.meta.url),
   "utf8"
 );
 
@@ -249,14 +249,14 @@ describe("Editor.resizeSelectionFromCorner", () => {
     expect(committedNode?.height).toBeGreaterThan(beforeNode.height);
   });
 
-  test("keeps the opposite corner anchored for a loaded scaled node", () => {
+  test("keeps the opposite corner anchored for a loaded scaled node", async () => {
     const editor = new Editor();
     editor.applyLocalFontCatalog({
       error: "",
       fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
       state: "ready",
     });
-    editor.loadDocument(SCALED_TEXT_DOCUMENT);
+    await editor.loadSvgDocument(SCALED_TEXT_DOCUMENT);
     editor.select("scaled-node");
 
     const beforeDump = editor.getDebugDump();

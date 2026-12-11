@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { findEmptyCanvasPoint } from "./helpers/canvas";
 import {
   getDebugDump,
@@ -40,7 +41,7 @@ test("hover preview stays aligned when the viewport scrolls", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.punch");
+  await loadDocumentFixture(page, "hover-preview.svg");
   const nodeId = "hover-node";
   const node = await waitForNodeReady(page, nodeId);
 
@@ -84,7 +85,7 @@ test("hover preview clears when the pointer leaves a canvas node", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.punch");
+  await loadDocumentFixture(page, "hover-preview.svg");
   const nodeId = "hover-node";
   const node = await waitForNodeReady(page, nodeId);
 
@@ -122,99 +123,106 @@ test("hover preview uses the painted node under the pointer, not overlapping emp
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          closed: true,
-          fill: "#5b89ff",
-          fillRule: "nonzero",
-          id: "painted-rect",
-          parentId: "root",
-          segments: [
+    createPunchFileFromNodes([
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -30, y: -30 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 30, y: -30 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 30, y: 30 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -30, y: 30 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#5b89ff", kind: "solid" },
             },
           ],
-          stroke: "none",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 460,
-            y: 360,
-          },
-          type: "path",
-          visible: true,
+          strokes: [],
         },
-        {
-          closed: true,
-          fill: "#ff6b6b",
-          fillRule: "nonzero",
-          id: "empty-bounds-triangle",
-          parentId: "root",
-          segments: [
+        fillRule: "nonzero",
+        id: "painted-rect",
+        parentId: "root",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -30, y: -30 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 30, y: -30 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 30, y: 30 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -30, y: 30 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 460,
+          y: 360,
+        },
+        type: "path",
+        visible: true,
+      },
+      {
+        closed: true,
+        appearance: {
+          fills: [
             {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -80, y: -80 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: 80, y: -80 },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: -80, y: 80 },
-              pointType: "corner",
+              enabled: true,
+              id: "fill-1",
+              opacity: 1,
+              paint: { color: "#ff6b6b", kind: "solid" },
             },
           ],
-          stroke: "none",
-          strokeLineCap: "round",
-          strokeLineJoin: "round",
-          strokeMiterLimit: 4,
-          strokeWidth: 0,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 400,
-            y: 300,
-          },
-          type: "path",
-          visible: true,
+          strokes: [],
         },
-      ],
-      version: "1.8",
-    })
+        fillRule: "nonzero",
+        id: "empty-bounds-triangle",
+        parentId: "root",
+        segments: [
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -80, y: -80 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: 80, y: -80 },
+            pointType: "corner",
+          },
+          {
+            handleIn: { x: 0, y: 0 },
+            handleOut: { x: 0, y: 0 },
+            point: { x: -80, y: 80 },
+            pointType: "corner",
+          },
+        ],
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 400,
+          y: 300,
+        },
+        type: "path",
+        visible: true,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await waitForNodeReady(page, "painted-rect");

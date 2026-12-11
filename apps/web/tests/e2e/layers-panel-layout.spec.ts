@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 
 const LONG_TEXT =
@@ -8,47 +9,52 @@ const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 
 // Root > Outer group > Inner group > long-named text: three indent levels.
 const createNestedDocument = () =>
-  JSON.stringify({
-    nodes: [
-      {
-        id: "outer",
-        name: "Outer",
-        parentId: "root",
-        transform: IDENTITY,
-        type: "group",
-        visible: true,
+  createPunchFileFromNodes([
+    {
+      id: "outer",
+      name: "Outer",
+      parentId: "root",
+      transform: IDENTITY,
+      type: "group",
+      visible: true,
+    },
+    {
+      id: "inner",
+      name: "Inner",
+      parentId: "outer",
+      transform: IDENTITY,
+      type: "group",
+      visible: true,
+    },
+    {
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+          },
+        ],
+        strokes: [],
       },
-      {
-        id: "inner",
-        name: "Inner",
-        parentId: "outer",
-        transform: IDENTITY,
-        type: "group",
-        visible: true,
+      font: {
+        family: "Arial",
+        fullName: "Arial",
+        postscriptName: "ArialMT",
+        style: "Regular",
       },
-      {
-        fill: "#000000",
-        font: {
-          family: "Arial",
-          fullName: "Arial",
-          postscriptName: "ArialMT",
-          style: "Regular",
-        },
-        fontSize: 24,
-        id: "long-text",
-        parentId: "inner",
-        stroke: null,
-        strokeWidth: 0,
-        text: LONG_TEXT,
-        tracking: 0,
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 300, y: 300 },
-        type: "text",
-        visible: true,
-        warp: { kind: "none" },
-      },
-    ],
-    version: "1.8",
-  });
+      fontSize: 24,
+      id: "long-text",
+      parentId: "inner",
+      text: LONG_TEXT,
+      tracking: 0,
+      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 300, y: 300 },
+      type: "text",
+      visible: true,
+      warp: { kind: "none" },
+    },
+  ] as never);
 
 const measureLayerRows = (page: Page) => {
   return page.getByTestId("layers-list").evaluate((list) => {

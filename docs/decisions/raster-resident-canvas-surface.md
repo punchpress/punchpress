@@ -2,7 +2,7 @@
 summary: Records the stable full-resolution Canvas2D authority for Raster editing and the intentional break from tiled prototype persistence.
 read_when:
   - changing Raster editing surfaces, Brush or Eraser commit behavior, pixel history, save, reopen, export, or low-zoom previews
-  - considering tiled Raster execution, working-to-durable handoff, or compatibility with prototype tiled .punch files
+  - considering tiled Raster execution, working-to-durable handoff, or compatibility with retired tiled prototype files
 ---
 
 # Resident Canvas2D Raster Surface
@@ -56,7 +56,7 @@ the editing path.
 
 ## Prototype Format Break
 
-The tiled prototype `.punch` format is intentionally unsupported. `storage:
+The retired tiled prototype format is intentionally unsupported. `storage:
 "tiled"`, tile refs, and runtime `tileSources` fail current validation or load.
 PunchPress provides no migration, read adapter, compatibility hydration, or
 legacy serialization path. Current Raster persistence is one payload per asset.

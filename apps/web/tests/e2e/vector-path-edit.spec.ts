@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   clickNodeCenter,
   doubleClickNodeCenter,
@@ -16,527 +17,576 @@ import {
 
 const _JOIN_ENDPOINTS_BUTTON_NAME = /Join.*endpoints/i;
 
-const loadVectorDocument = async (page) => {
-  await page.evaluate(() => {
+const loadSerializedNodes = async (page, nodes: unknown[]) => {
+  const contents = createPunchFileFromNodes(nodes as never);
+  await page.evaluate((nextContents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+    editor.loadDocument(nextContents);
+    return true;
+  }, contents);
+};
+
+const loadVectorDocument = async (page) => {
+  await loadSerializedNodes(page, [
+    {
+      id: "vector-node:container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
           {
-            id: "vector-node:container",
-            name: "Vector",
-            parentId: "root",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#000000",
-            fillRule: "nonzero",
-            id: "vector-node",
-            parentId: "vector-node:container",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 200, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 200, y: 120 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 120 },
-                pointType: "corner",
-              },
-            ],
-            stroke: null,
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 320,
-              y: 220,
-            },
-            type: "path",
-            visible: true,
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+        strokes: [],
+      },
+      fillRule: "nonzero",
+      id: "vector-node",
+      parentId: "vector-node:container",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 200, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 200, y: 120 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 120 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 
 const loadOpenVectorDocument = async (page) => {
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    if (!editor) {
-      return false;
-    }
-
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+  await loadSerializedNodes(page, [
+    {
+      id: "open-vector-node:container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: false,
+      appearance: {
+        fills: [
           {
-            id: "open-vector-node:container",
-            name: "Vector",
-            parentId: "root",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: false,
-            fill: "#000000",
-            fillRule: "nonzero",
-            id: "open-vector-node",
-            parentId: "open-vector-node:container",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 36, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "smooth",
-              },
-              {
-                handleIn: { x: -48, y: 0 },
-                handleOut: { x: 48, y: 0 },
-                point: { x: 120, y: 120 },
-                pointType: "smooth",
-              },
-              {
-                handleIn: { x: -36, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 240, y: 120 },
-                pointType: "smooth",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 8,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 280,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+        strokes: [
+          {
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 8,
+          },
+        ],
+      },
+      fillRule: "nonzero",
+      id: "open-vector-node",
+      parentId: "open-vector-node:container",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 36, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "smooth",
+        },
+        {
+          handleIn: { x: -48, y: 0 },
+          handleOut: { x: 48, y: 0 },
+          point: { x: 120, y: 120 },
+          pointType: "smooth",
+        },
+        {
+          handleIn: { x: -36, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 240, y: 120 },
+          pointType: "smooth",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 280,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 
 const _loadMultiContourOpenVectorDocument = async (page) => {
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    if (!editor) {
-      return false;
-    }
-
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+  await loadSerializedNodes(page, [
+    {
+      id: "multi-open-vector-node",
+      parentId: "root",
+      name: "Vector",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: false,
+      appearance: {
+        fills: [],
+        strokes: [
           {
-            id: "multi-open-vector-node",
-            parentId: "root",
-            name: "Vector",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: false,
-            fill: null,
-            fillRule: "nonzero",
-            id: "multi-open-vector-node:path:1",
-            parentId: "multi-open-vector-node",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 120, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 220, y: 40 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 8,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 220,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
-          },
-          {
-            closed: false,
-            fill: null,
-            fillRule: "nonzero",
-            id: "multi-open-vector-node:path:2",
-            parentId: "multi-open-vector-node",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 300, y: 40 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 420, y: 40 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 8,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 220,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 8,
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+      },
+      fillRule: "nonzero",
+      id: "multi-open-vector-node:path:1",
+      parentId: "multi-open-vector-node",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 120, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 220, y: 40 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 220,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+    {
+      closed: false,
+      appearance: {
+        fills: [],
+        strokes: [
+          {
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 8,
+          },
+        ],
+      },
+      fillRule: "nonzero",
+      id: "multi-open-vector-node:path:2",
+      parentId: "multi-open-vector-node",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 300, y: 40 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 420, y: 40 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 220,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 
 const _loadMultiContourVectorDocument = async (page) => {
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    if (!editor) {
-      return false;
-    }
-
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+  await loadSerializedNodes(page, [
+    {
+      id: "multi-vector-node",
+      parentId: "root",
+      name: "Vector",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
           {
-            id: "multi-vector-node",
-            parentId: "root",
-            name: "Vector",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#ffffff",
-            fillRule: "nonzero",
-            id: "multi-vector-node:path:1",
-            parentId: "multi-vector-node",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 140, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 140, y: 100 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 100 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 8,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 220,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#ffffff",
-            fillRule: "nonzero",
-            id: "multi-vector-node:path:2",
-            parentId: "multi-vector-node",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 220, y: 20 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 340, y: 20 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 340, y: 120 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 220, y: 120 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 8,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 220,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#ffffff", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+        strokes: [
+          {
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 8,
+          },
+        ],
+      },
+      fillRule: "nonzero",
+      id: "multi-vector-node:path:1",
+      parentId: "multi-vector-node",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 140, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 140, y: 100 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 100 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 220,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#ffffff", kind: "solid" },
+          },
+        ],
+        strokes: [
+          {
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 8,
+          },
+        ],
+      },
+      fillRule: "nonzero",
+      id: "multi-vector-node:path:2",
+      parentId: "multi-vector-node",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 220, y: 20 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 340, y: 20 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 340, y: 120 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 220, y: 120 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 220,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 
 const loadCompoundVectorDocument = async (page) => {
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    if (!editor) {
-      return false;
-    }
-
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+  await loadSerializedNodes(page, [
+    {
+      id: "compound-vector",
+      name: "Vector",
+      parentId: "root",
+      pathComposition: "compound-fill",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
           {
-            id: "compound-vector",
-            name: "Vector",
-            parentId: "root",
-            pathComposition: "compound-fill",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#c05a53",
-            fillRule: "evenodd",
-            id: "compound-vector:path:1",
-            parentId: "compound-vector",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 240, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 240, y: 180 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 180 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#111111",
-            strokeLineCap: "round",
-            strokeLineJoin: "round",
-            strokeMiterLimit: 4,
-            strokeWidth: 6,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 260,
-              y: 180,
-            },
-            type: "path",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#c05a53",
-            fillRule: "evenodd",
-            id: "compound-vector:path:2",
-            parentId: "compound-vector",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 90, y: 0 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 90, y: 90 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 0, y: 90 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#111111",
-            strokeLineCap: "round",
-            strokeLineJoin: "round",
-            strokeMiterLimit: 4,
-            strokeWidth: 6,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 340,
-              y: 240,
-            },
-            type: "path",
-            visible: true,
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#c05a53", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+        strokes: [
+          {
+            align: "center",
+            cap: "round",
+            enabled: true,
+            id: "stroke-1",
+            join: "round",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#111111", kind: "solid" },
+            width: 6,
+          },
+        ],
+      },
+      fillRule: "evenodd",
+      id: "compound-vector:path:1",
+      parentId: "compound-vector",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 240, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 240, y: 180 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 180 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 260,
+        y: 180,
+      },
+      type: "path",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#c05a53", kind: "solid" },
+          },
+        ],
+        strokes: [
+          {
+            align: "center",
+            cap: "round",
+            enabled: true,
+            id: "stroke-1",
+            join: "round",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#111111", kind: "solid" },
+            width: 6,
+          },
+        ],
+      },
+      fillRule: "evenodd",
+      id: "compound-vector:path:2",
+      parentId: "compound-vector",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 90, y: 0 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 90, y: 90 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 0, y: 90 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 340,
+        y: 240,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 
 const loadPolygonShapeDocument = async (
@@ -553,187 +603,192 @@ const loadPolygonShapeDocument = async (
     rotation = 0,
   } = {}
 ) => {
-  await page.evaluate(
-    ({ nextFill, nextPoints, nextRotation }) => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-
-      if (!editor) {
-        return false;
-      }
-
-      editor.loadDocument(
-        JSON.stringify({
-          nodes: [
-            {
-              cornerRadius: 0,
-              fill: nextFill,
-              height: 160,
-              id: "polygon-shape-node",
-              parentId: "root",
-              ...(nextPoints ? { points: nextPoints } : {}),
-              shape: "polygon",
-              stroke: "#000000",
-              strokeWidth: 12,
-              transform: {
-                rotation: nextRotation,
-                scaleX: 1,
-                scaleY: 1,
-                x: 400,
-                y: 280,
-              },
-              type: "shape",
-              visible: true,
-              width: 240,
-            },
-          ],
-          version: "1.8",
-        })
-      );
-
-      return true;
-    },
+  await loadSerializedNodes(page, [
     {
-      nextFill: fill,
-      nextPoints: points,
-      nextRotation: rotation,
-    }
-  );
+      appearance: {
+        fills:
+          fill && fill !== "none" && fill !== "transparent"
+            ? [
+                {
+                  enabled: true,
+                  id: "fill-1",
+                  opacity: 1,
+                  paint: { color: fill, kind: "solid" },
+                },
+              ]
+            : [],
+        strokes: [
+          {
+            align: "center",
+            cap: "round",
+            enabled: true,
+            id: "stroke-1",
+            join: "round",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 12,
+          },
+        ],
+      },
+      cornerRadius: 0,
+      height: 160,
+      id: "polygon-shape-node",
+      parentId: "root",
+      ...(points ? { points } : {}),
+      shape: "polygon",
+      transform: {
+        rotation,
+        scaleX: 1,
+        scaleY: 1,
+        x: 400,
+        y: 280,
+      },
+      type: "shape",
+      visible: true,
+      width: 240,
+    },
+  ]);
 };
 
 const loadStarShapeDocument = async (
   page,
   { fill = "#ffffff", rotation = 0 } = {}
 ) => {
-  await page.evaluate(
-    ({ nextFill, nextRotation }) => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-
-      if (!editor) {
-        return false;
-      }
-
-      editor.loadDocument(
-        JSON.stringify({
-          nodes: [
-            {
-              cornerRadius: 0,
-              fill: nextFill,
-              height: 200,
-              id: "star-shape-node",
-              parentId: "root",
-              shape: "star",
-              stroke: "#000000",
-              strokeWidth: 12,
-              transform: {
-                rotation: nextRotation,
-                scaleX: 1,
-                scaleY: 1,
-                x: 400,
-                y: 280,
-              },
-              type: "shape",
-              visible: true,
-              width: 200,
-            },
-          ],
-          version: "1.8",
-        })
-      );
-
-      return true;
-    },
+  await loadSerializedNodes(page, [
     {
-      nextFill: fill,
-      nextRotation: rotation,
-    }
-  );
+      appearance: {
+        fills:
+          fill && fill !== "none" && fill !== "transparent"
+            ? [
+                {
+                  enabled: true,
+                  id: "fill-1",
+                  opacity: 1,
+                  paint: { color: fill, kind: "solid" },
+                },
+              ]
+            : [],
+        strokes: [
+          {
+            align: "center",
+            cap: "round",
+            enabled: true,
+            id: "stroke-1",
+            join: "round",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 12,
+          },
+        ],
+      },
+      cornerRadius: 0,
+      height: 200,
+      id: "star-shape-node",
+      parentId: "root",
+      shape: "star",
+      transform: {
+        rotation,
+        scaleX: 1,
+        scaleY: 1,
+        x: 400,
+        y: 280,
+      },
+      type: "shape",
+      visible: true,
+      width: 200,
+    },
+  ]);
 };
 
 const loadIrregularVectorDocument = async (page) => {
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    if (!editor) {
-      return false;
-    }
-
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
+  await loadSerializedNodes(page, [
+    {
+      id: "irregular-vector-container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      },
+      type: "vector",
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: {
+        fills: [
           {
-            id: "irregular-vector-container",
-            name: "Vector",
-            parentId: "root",
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "vector",
-            visible: true,
-          },
-          {
-            closed: true,
-            fill: "#ffffff",
-            fillRule: "nonzero",
-            id: "irregular-vector-node",
-            parentId: "irregular-vector-container",
-            segments: [
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: -50, y: -10 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 10, y: -45 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 95, y: -5 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: 75, y: 70 },
-                pointType: "corner",
-              },
-              {
-                handleIn: { x: 0, y: 0 },
-                handleOut: { x: 0, y: 0 },
-                point: { x: -20, y: 85 },
-                pointType: "corner",
-              },
-            ],
-            stroke: "#000000",
-            strokeLineCap: "butt",
-            strokeLineJoin: "miter",
-            strokeMiterLimit: 4,
-            strokeWidth: 12,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 400,
-              y: 280,
-            },
-            type: "path",
-            visible: true,
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#ffffff", kind: "solid" },
           },
         ],
-        version: "1.8",
-      })
-    );
-
-    return true;
-  });
+        strokes: [
+          {
+            align: "center",
+            cap: "butt",
+            enabled: true,
+            id: "stroke-1",
+            join: "miter",
+            miterLimit: 4,
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+            width: 12,
+          },
+        ],
+      },
+      fillRule: "nonzero",
+      id: "irregular-vector-node",
+      parentId: "irregular-vector-container",
+      segments: [
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: -50, y: -10 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 10, y: -45 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 95, y: -5 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: 75, y: 70 },
+          pointType: "corner",
+        },
+        {
+          handleIn: { x: 0, y: 0 },
+          handleOut: { x: 0, y: 0 },
+          point: { x: -20, y: 85 },
+          pointType: "corner",
+        },
+      ],
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 400,
+        y: 280,
+      },
+      type: "path",
+      visible: true,
+    },
+  ]);
 };
 const getViewerScroll = (page) => {
   return page.evaluate(() => {
@@ -3168,7 +3223,7 @@ test("rotated polygon corner drag keeps the rendered node aligned while rounding
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
 
   await page.locator('[data-node-id="shape-node"]').click();
   await waitForNodeReady(page, "shape-node");

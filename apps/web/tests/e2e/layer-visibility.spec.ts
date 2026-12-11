@@ -15,7 +15,7 @@ test("hiding a layer removes it from canvas but keeps it selected", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-hide-single.punch");
+  await loadDocumentFixture(page, "layer-hide-single.svg");
   const nodeId = "hide-single-node";
 
   await waitForNodeReady(page, nodeId);
@@ -59,7 +59,7 @@ test("hiding one layer in a multi-selection keeps the visible layer draggable", 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-hide-multiselect.punch");
+  await loadDocumentFixture(page, "layer-hide-multiselect.svg");
   const firstNodeId = "hide-visible-node";
   const secondNodeId = "hide-selected-node";
 

@@ -50,7 +50,7 @@ import "@punchpress/react/punchpress.css";
 | Prop | Default | Contract |
 | --- | --- | --- |
 | `editor` | created | Host-owned editor. Mounted on adopt, unmounted (`dispose()`) when swapped or on unmount. Without it the component creates one and loads `snapshot`. |
-| `snapshot` | none | Initial `.punch` contents, loaded once into a created editor. |
+| `snapshot` | none | Initial serialized store snapshot JSON, loaded once into a created editor. |
 | `onMount` | none | `(editor) => cleanup?`. Runs after `editor.mount`; cleanup runs on unmount or editor change. Hand this editor to `EditorProvider` for chrome outside the container. |
 | `autoFocus` | `true` | Focus the editor on mount. |
 | `colorScheme` | `"light"` | `"light"`, `"dark"`, or `"system"` (follows the container window's `prefers-color-scheme`). Persisting a preference is the host's job. |

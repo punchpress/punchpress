@@ -8,7 +8,7 @@ read_when:
 
 # Workspace Tabs
 
-Workspace tabs keep an always-available scratchpad next to explicit `.punch`
+Workspace tabs keep an always-available scratchpad next to explicit SVG and folder-backed
 files.
 
 ## Tabs

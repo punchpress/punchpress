@@ -22,7 +22,7 @@ SVG export produces production output from editable document state.
 - Text may be converted to outlines for production reliability.
 - Vector and path nodes export from current editable source and composition
   semantics.
-- Export output may be baked; `.punch` remains the editable source of truth.
+- Visual geometry may be baked for viewers; inline `punch:*` attributes remain the editable source of truth.
 
 ## Boundaries
 

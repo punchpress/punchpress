@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
@@ -57,48 +58,44 @@ const shadow = (blur: number) => ({
   y: 16,
 });
 
-const DOCUMENT = JSON.stringify({
-  assets: {},
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 800,
-      id: "art",
-      locked: false,
-      name: "Art",
-      opacity: 1,
-      parentId: "root",
-      transform: IDENTITY,
-      type: "artboard",
-      visible: true,
-      width: 1200,
-    },
-    ...Array.from({ length: 12 }, (_, index) =>
-      shape(
-        `s${index}`,
-        "art",
-        120 + (index % 4) * 280,
-        140 + Math.floor(index / 4) * 240,
-        {
-          effects: [shadow(index % 2 ? 24 : 0)],
-        }
-      )
-    ),
-    {
-      effects: [shadow(8), { ...shadow(0), id: "group-second", x: -10 }],
-      id: "g",
-      name: "g",
-      opacity: 0.8,
-      parentId: "art",
-      transform: IDENTITY,
-      type: "group",
-      visible: true,
-    },
-    shape("in-group", "g", 600, 700, {}),
-    shape("loose", "root", 1500, 300, { effects: [shadow(24)] }),
-  ],
-  version: "1.12",
-});
+const DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 800,
+    id: "art",
+    locked: false,
+    name: "Art",
+    opacity: 1,
+    parentId: "root",
+    transform: IDENTITY,
+    type: "artboard",
+    visible: true,
+    width: 1200,
+  },
+  ...Array.from({ length: 12 }, (_, index) =>
+    shape(
+      `s${index}`,
+      "art",
+      120 + (index % 4) * 280,
+      140 + Math.floor(index / 4) * 240,
+      {
+        effects: [shadow(index % 2 ? 24 : 0)],
+      }
+    )
+  ),
+  {
+    effects: [shadow(8), { ...shadow(0), id: "group-second", x: -10 }],
+    id: "g",
+    name: "g",
+    opacity: 0.8,
+    parentId: "art",
+    transform: IDENTITY,
+    type: "group",
+    visible: true,
+  },
+  shape("in-group", "g", 600, 700, {}),
+  shape("loose", "root", 1500, 300, { effects: [shadow(24)] }),
+] as never);
 
 const frames = (page: Page, count = 2) => {
   return page.evaluate(async (frameCount) => {

@@ -25,7 +25,7 @@ Platform code adapts host capabilities to editor commands.
 Electron owns:
 
 - native open/save dialogs
-- `.punch` and PNG/JPG file opening, `punchpress://` open links, and recent
+- Editable SVG, folder workspace, and PNG/JPG file opening, `punchpress://` open links, and recent
   documents (main reads or downloads bytes and tags images as `kind: "image"`;
   the workspace turns them into a document through `editor.openImage`)
 - local font enumeration and byte reads

@@ -13,7 +13,7 @@ test("ungroup shortcut removes the group and reselects its children", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
 
   const firstNodeId = "basic-group-first-node";
   const groupNodeId = "basic-group-node";

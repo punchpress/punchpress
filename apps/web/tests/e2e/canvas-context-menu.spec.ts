@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { clickNodeCenter } from "./helpers/canvas";
 import {
   getDebugDump,
@@ -7,171 +8,223 @@ import {
   loadDocument,
 } from "./helpers/editor";
 
-const CANVAS_CONTEXT_MENU_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      cornerRadius: 0,
-      fill: "#3366ff",
-      height: 110,
-      id: "shape-a",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 180,
-        y: 180,
-      },
-      type: "shape",
-      visible: true,
-      width: 140,
+const CANVAS_CONTEXT_MENU_DOCUMENT = createPunchFileFromNodes([
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-    {
-      cornerRadius: 0,
-      fill: "#ff6633",
-      height: 120,
-      id: "shape-b",
-      parentId: "root",
-      shape: "ellipse",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 390,
-        y: 220,
-      },
-      type: "shape",
-      visible: true,
-      width: 130,
+    height: 110,
+    id: "shape-a",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 180,
+      y: 180,
     },
-    {
-      cornerRadius: 0,
-      fill: "#22aa66",
-      height: 100,
-      id: "shape-c",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 600,
-        y: 220,
-      },
-      type: "shape",
-      visible: true,
-      width: 120,
+    type: "shape",
+    visible: true,
+    width: 140,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-  ],
-  version: "1.8",
-});
+    height: 120,
+    id: "shape-b",
+    parentId: "root",
+    shape: "ellipse",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 390,
+      y: 220,
+    },
+    type: "shape",
+    visible: true,
+    width: 130,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#22aa66", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    height: 100,
+    id: "shape-c",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 600,
+      y: 220,
+    },
+    type: "shape",
+    visible: true,
+    width: 120,
+  },
+] as never);
 
-const CANVAS_CONTEXT_MENU_VECTOR_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      closed: true,
-      fill: "#3366FF",
-      fillRule: "nonzero",
-      id: "path-back",
-      parentId: "root",
-      segments: [
+const CANVAS_CONTEXT_MENU_VECTOR_DOCUMENT = createPunchFileFromNodes([
+  {
+    closed: true,
+    appearance: {
+      fills: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: -120, y: -90 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 120, y: -90 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 120, y: 90 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: -120, y: 90 },
-          pointType: "corner",
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
         },
       ],
-      stroke: "#111111",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 6,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 420,
-        y: 260,
-      },
-      type: "path",
-      visible: true,
-    },
-    {
-      closed: true,
-      fill: "#FF3366",
-      fillRule: "nonzero",
-      id: "path-front",
-      parentId: "root",
-      segments: [
+      strokes: [
         {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: -80, y: -40 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 80, y: -40 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: 80, y: 40 },
-          pointType: "corner",
-        },
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: -80, y: 40 },
-          pointType: "corner",
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#111111", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 6,
         },
       ],
-      stroke: "#111111",
-      strokeLineCap: "round",
-      strokeLineJoin: "round",
-      strokeMiterLimit: 4,
-      strokeWidth: 6,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 720,
-        y: 260,
-      },
-      type: "path",
-      visible: true,
     },
-  ],
-  version: "1.8",
-});
+    fillRule: "nonzero",
+    id: "path-back",
+    parentId: "root",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: -120, y: -90 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 120, y: -90 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 120, y: 90 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: -120, y: 90 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 420,
+      y: 260,
+    },
+    type: "path",
+    visible: true,
+  },
+  {
+    closed: true,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff3366", kind: "solid" },
+        },
+      ],
+      strokes: [
+        {
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#111111", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 6,
+        },
+      ],
+    },
+    fillRule: "nonzero",
+    id: "path-front",
+    parentId: "root",
+    segments: [
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: -80, y: -40 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 80, y: -40 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: 80, y: 40 },
+        pointType: "corner",
+      },
+      {
+        handleIn: { x: 0, y: 0 },
+        handleOut: { x: 0, y: 0 },
+        point: { x: -80, y: 40 },
+        pointType: "corner",
+      },
+    ],
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 720,
+      y: 260,
+    },
+    type: "path",
+    visible: true,
+  },
+] as never);
 
 const getCanvasNode = (page, nodeId: string) => {
   return page.locator(`.canvas-node[data-node-id="${nodeId}"]`);

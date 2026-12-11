@@ -12,9 +12,8 @@ scan.
 
 | Contract | Doc |
 | --- | --- |
-| File root, records, lanes, and node fields | [Punch format](punch-format.md) |
-| `.punch` ZIP entries and asset files | [Punch package](punch-package.md) |
-| Record migrations and legacy conversion | [Schema versioning](schema-migration.md) |
+| File format, folder workspaces, records, lanes, and node fields | [Punch format](punch-format.md) |
+| Record schema versioning and forward compatibility | [Schema versioning](schema-migration.md) |
 | Public editor methods and grouped responsibilities | [Editor API](editor-api.md) |
 | Embedding props, slots, focus, CSS scoping, theme tokens | [Embedding](embedding.md) |
 | Node capability methods and extension points | [Node capabilities](node-capabilities.md) |

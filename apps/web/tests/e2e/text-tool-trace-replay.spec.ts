@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getStateSnapshot,
   gotoEditor,
@@ -6,83 +7,120 @@ import {
   pauseForUi,
 } from "./helpers/editor";
 
-const TRACE_REPLAY_DOCUMENT = {
-  nodes: [
-    {
-      id: "e47a3c2f-401a-4730-a333-00525e2a5508",
-      name: "Trace group",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 0,
-        y: 0,
-      },
-      type: "group",
-      visible: true,
+const TRACE_REPLAY_DOCUMENT = createPunchFileFromNodes([
+  {
+    id: "e47a3c2f-401a-4730-a333-00525e2a5508",
+    name: "Trace group",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
     },
-    {
-      fill: "#ffffff",
-      font: {
-        family: "Arial",
-        fullName: "Arial",
-        postscriptName: "ArialMT",
-        style: "Regular",
-      },
-      fontSize: 400,
-      id: "7d66512e-2d6a-49ec-b4bf-0c20de59dac7",
-      parentId: "e47a3c2f-401a-4730-a333-00525e2a5508",
-      stroke: "#000000",
-      strokeWidth: 12,
-      text: "YOUR TEXT",
-      tracking: 10,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 467.71,
-        y: 633.26,
-      },
-      type: "text",
-      visible: true,
-      warp: {
-        bend: 0.4,
-        kind: "arch",
-      },
+    type: "group",
+    visible: true,
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ffffff", kind: "solid" },
+        },
+      ],
+      strokes: [
+        {
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 12,
+        },
+      ],
     },
-    {
-      fill: "#ffffff",
-      font: {
-        family: "Arial",
-        fullName: "Arial",
-        postscriptName: "ArialMT",
-        style: "Regular",
-      },
-      fontSize: 400,
-      id: "3f6ca148-c07e-48ae-8429-047c36c8e371",
-      parentId: "e47a3c2f-401a-4730-a333-00525e2a5508",
-      stroke: "#000000",
-      strokeWidth: 12,
-      text: "YOUR TEXT",
-      tracking: 10,
-      transform: {
-        rotation: -22.73,
-        scaleX: 1,
-        scaleY: 1,
-        x: 532.29,
-        y: 501.52,
-      },
-      type: "text",
-      visible: true,
-      warp: {
-        bend: 0.4,
-        kind: "arch",
-      },
+    font: {
+      family: "Arial",
+      fullName: "Arial",
+      postscriptName: "ArialMT",
+      style: "Regular",
     },
-  ],
-  version: "1.8",
-} as const;
+    fontSize: 400,
+    id: "7d66512e-2d6a-49ec-b4bf-0c20de59dac7",
+    parentId: "e47a3c2f-401a-4730-a333-00525e2a5508",
+    text: "YOUR TEXT",
+    tracking: 10,
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 467.71,
+      y: 633.26,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      bend: 0.4,
+      kind: "arch",
+    },
+  },
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ffffff", kind: "solid" },
+        },
+      ],
+      strokes: [
+        {
+          enabled: true,
+          id: "stroke-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+          align: "center",
+          cap: "round",
+          join: "round",
+          miterLimit: 4,
+          width: 12,
+        },
+      ],
+    },
+    font: {
+      family: "Arial",
+      fullName: "Arial",
+      postscriptName: "ArialMT",
+      style: "Regular",
+    },
+    fontSize: 400,
+    id: "3f6ca148-c07e-48ae-8429-047c36c8e371",
+    parentId: "e47a3c2f-401a-4730-a333-00525e2a5508",
+    text: "YOUR TEXT",
+    tracking: 10,
+    transform: {
+      rotation: -22.73,
+      scaleX: 1,
+      scaleY: 1,
+      x: 532.29,
+      y: 501.52,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      bend: 0.4,
+      kind: "arch",
+    },
+  },
+] as never);
 
 const TRACE_ZOOM = 0.445_612_442_210_268_24;
 // The trace was recorded in a taller window; its raw client points now land on
@@ -171,7 +209,7 @@ test("trace replay creates a text node when clicking with the text tool", async 
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocument(page, JSON.stringify(TRACE_REPLAY_DOCUMENT, null, 2));
+  await loadDocument(page, TRACE_REPLAY_DOCUMENT);
   await alignViewportToTraceAnchor(page);
   await pauseForUi(page);
   await page.evaluate(() => {

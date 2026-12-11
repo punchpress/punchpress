@@ -70,7 +70,7 @@ test("resizes a text node and keeps the selection aligned through zoom", async (
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-resize.punch");
+  await loadDocumentFixture(page, "text-node-resize.svg");
   const nodeId = "resize-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -147,7 +147,7 @@ test("resizing from the lower-left corner keeps the upper-right corner anchored"
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();

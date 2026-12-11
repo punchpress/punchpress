@@ -1,4 +1,5 @@
 import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type {
   PerformanceBenchmarkContext,
   PerformanceBenchmarkDefinition,
@@ -630,100 +631,92 @@ const createBenchmarkDocument = (
   width = TARGET_WIDTH,
   height = TARGET_HEIGHT
 ) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-raster-canvas2d-benchmark",
-        height,
-        id: TARGET_ID,
-        mimeType: "image/png",
-        name: "Raster Canvas2D Benchmark",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "image",
-        visible: true,
-        width,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-raster-canvas2d-benchmark",
+      height,
+      id: TARGET_ID,
+      mimeType: "image/png",
+      name: "Raster Canvas2D Benchmark",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width,
+    },
+  ]);
 
 const createHighZoomBenchmarkDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        background: "#ffffff",
-        height: TARGET_HEIGHT,
-        id: "raster-high-zoom-frame",
-        locked: false,
-        name: "Raster High Zoom Frame",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "artboard",
-        visible: true,
-        width: TARGET_WIDTH,
+  createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: TARGET_HEIGHT,
+      id: "raster-high-zoom-frame",
+      locked: false,
+      name: "Raster High Zoom Frame",
+      opacity: 1,
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-      {
-        assetId: "asset-raster-high-zoom",
-        height: TARGET_HEIGHT,
-        id: TARGET_ID,
-        mimeType: "image/png",
-        name: "Raster High Zoom",
-        opacity: 1,
-        parentId: "raster-high-zoom-frame",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "image",
-        visible: true,
-        width: TARGET_WIDTH,
+      type: "artboard",
+      visible: true,
+      width: TARGET_WIDTH,
+    },
+    {
+      assetId: "asset-raster-high-zoom",
+      height: TARGET_HEIGHT,
+      id: TARGET_ID,
+      mimeType: "image/png",
+      name: "Raster High Zoom",
+      opacity: 1,
+      parentId: "raster-high-zoom-frame",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: TARGET_WIDTH,
+    },
+  ]);
 
 const createHighZoomBrushBenchmarkDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-raster-high-zoom-brush",
-        height: 720,
-        id: TARGET_ID,
-        mimeType: "image/png",
-        name: "Raster High Zoom Brush",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "image",
-        visible: true,
-        width: 720,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-raster-high-zoom-brush",
+      height: 720,
+      id: TARGET_ID,
+      mimeType: "image/png",
+      name: "Raster High Zoom Brush",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 720,
+    },
+  ]);

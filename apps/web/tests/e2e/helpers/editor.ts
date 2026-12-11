@@ -235,8 +235,18 @@ export const getCanvasNodeIds = (page) => {
 };
 
 export const loadDocument = async (page, contents) => {
-  await page.evaluate((nextContents) => {
-    return window.__PUNCHPRESS_EDITOR__?.loadDocument(nextContents);
+  await page.evaluate(async (nextContents) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+
+    if (!editor) {
+      return;
+    }
+
+    if (nextContents.trimStart().startsWith("<")) {
+      return await editor.loadSvgDocument(nextContents);
+    }
+
+    return editor.loadDocument(nextContents);
   }, contents);
 
   await page.waitForFunction(() => {

@@ -58,7 +58,7 @@ const getResolvedRootColor = (page, variableName) => {
 
 test("moves a rectangle shape node around the canvas", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -91,7 +91,7 @@ test("resizes a rectangle shape node from the lower-right corner", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -132,7 +132,7 @@ test("keeps rectangle artwork aligned with the selection box during live resize"
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
   const handle = page.locator(".canvas-moveable .moveable-control.moveable-se");
 
@@ -181,7 +181,7 @@ test("resizes a rectangle shape node from the east edge without changing its hei
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -207,7 +207,7 @@ test("freeform corner resize changes a rectangle shape aspect ratio by default",
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -234,7 +234,7 @@ test("holding shift preserves a rectangle shape aspect ratio while resizing from
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
   const handle = page.locator(".canvas-moveable .moveable-control.moveable-se");
 
@@ -273,7 +273,7 @@ test("rotates a rectangle shape node without drifting away from its transform ou
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -311,7 +311,7 @@ test("keeps a star shape aligned with its transform outline", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "star-node-transform.punch");
+  await loadDocumentFixture(page, "star-node-transform.svg");
   const nodeId = "star-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -333,7 +333,7 @@ test("single selection outline uses the blue selection token", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.punch");
+  await loadDocumentFixture(page, "shape-node-transform.svg");
   const nodeId = "shape-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();

@@ -11,7 +11,7 @@ import {
 
 test("reordering layers updates canvas stacking order", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-order.punch");
+  await loadDocumentFixture(page, "layer-order.svg");
   const backNodeId = "reorder-back-node";
   const frontNodeId = "reorder-front-node";
 
@@ -33,7 +33,7 @@ test("reordering layers within a group updates the grouped child order", async (
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
   const firstNodeId = "basic-group-first-node";
   const secondNodeId = "basic-group-second-node";
 
@@ -57,7 +57,7 @@ test("moving an unrelated layer around a group does not renumber the group label
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-label-stability.punch");
+  await loadDocumentFixture(page, "group-label-stability.svg");
 
   await expect(page.getByRole("button", { name: "Label Group" })).toBeVisible();
 
@@ -69,7 +69,7 @@ test("moving an unrelated layer around a group does not renumber the group label
 
 test("renaming a group keeps the explicit name", async ({ page }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
 
   await page.getByRole("button", { name: "Basic Group" }).click({
     button: "right",

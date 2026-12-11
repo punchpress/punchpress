@@ -1,7 +1,6 @@
 import {
   createRasterAssetId,
   PUNCH_CLIPBOARD_MIME_TYPE,
-  LEGACY_DOCUMENT_VERSION,
 } from "@punchpress/punch-schema";
 import { getNextLayerName } from "../nodes/empty/model";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
@@ -28,7 +27,6 @@ import {
 
 /** A clipboard payload whose one image node came from a Pixel Selection. */
 export type PixelClipboardContent = {
-  documentVersion: string;
   nodes: any[];
   pixelPlaneId: string;
   rootNodeIds: string[];
@@ -198,7 +196,6 @@ const toClipboardContent = ({
   node,
   target,
 }: ExtractedSelection): PixelClipboardContent => ({
-  documentVersion: LEGACY_DOCUMENT_VERSION,
   nodes: [node],
   pixelPlaneId: target.plane.id,
   rootNodeIds: [node.id],

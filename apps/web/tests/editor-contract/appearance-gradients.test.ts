@@ -13,9 +13,7 @@ import {
 } from "@punchpress/engine";
 import {
   DEFAULT_LOCAL_FONT,
-  LEGACY_DOCUMENT_VERSION,
   linearGradientPaintSchema,
-  parseDesignDocument,
 } from "@punchpress/punch-schema";
 
 const gradient = (overrides = {}) => ({
@@ -50,7 +48,7 @@ const getObjects = (editor: Editor, nodeId: string) => {
 };
 
 describe("linear gradients", () => {
-  test("schema requires sorted stops with unique ids; 1.9 documents pass through", () => {
+  test("schema requires sorted stops with unique ids", () => {
     expect(linearGradientPaintSchema.safeParse(gradient()).success).toBe(true);
     expect(
       linearGradientPaintSchema.safeParse(
@@ -62,12 +60,6 @@ describe("linear gradients", () => {
         })
       ).success
     ).toBe(false);
-
-    const document = parseDesignDocument(
-      JSON.stringify({ assets: {}, nodes: [], version: "1.9" })
-    );
-
-    expect(document.version).toBe(LEGACY_DOCUMENT_VERSION);
   });
 
   test("gradients map through the paint box in user space", () => {

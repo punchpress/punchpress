@@ -16,7 +16,7 @@ The scratchpad is the default local workspace.
 - Leaving its tab writes any pending edit immediately; the latest content is
   restored when PunchPress reopens.
 - It has a tab and cannot be closed.
-- It is internal local storage, not a user-selected `.punch` file.
+- It is internal local storage, not a user-selected SVG file or workspace folder.
 - It does not appear in recent documents.
 - It does not participate in save, save-as, open, close, or unsaved-change
   prompts.

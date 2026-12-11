@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, pauseForUi } from "./helpers/editor";
 
 const TEST_FONT = {
@@ -8,47 +9,52 @@ const TEST_FONT = {
   style: "Regular",
 };
 
+const PLAIN_TEXT_DOCUMENT = createPunchFileFromNodes([
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    font: TEST_FONT,
+    fontSize: 120,
+    id: "plain-text-node",
+    opacity: 1,
+    parentId: "root",
+    text: "PLAIN",
+    tracking: 0,
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 380,
+      y: 260,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      kind: "none",
+    },
+  },
+]);
+
 const loadPlainTextDocument = async (page) => {
-  await page.evaluate((font) => {
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            font,
-            fontSize: 120,
-            id: "plain-text-node",
-            parentId: "root",
-            stroke: null,
-            strokeWidth: 0,
-            text: "PLAIN",
-            tracking: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 380,
-              y: 260,
-            },
-            type: "text",
-            visible: true,
-            warp: {
-              kind: "none",
-            },
-          },
-        ],
-        version: "1.8",
-      })
-    );
-
+    editor.loadDocument(contents);
     return true;
-  }, TEST_FONT);
+  }, PLAIN_TEXT_DOCUMENT);
 };
 
 test("uses scrub sliders for all warp panel inputs", async ({ page }) => {

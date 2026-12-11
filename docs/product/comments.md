@@ -37,5 +37,5 @@ People leave numbered comments on the canvas; agents answer them.
   (fanned-out pins stay apart);
   undoing the delete re-attaches them unless a pin was moved since.
 - Comments never enter undo history, but editing them marks the document
-  unsaved. They save in the file (`comments.json` in a `.punch` package) and
+  unsaved. They save in the document (`punch:comments` on standalone SVGs or `comments.json` in a workspace folder) and
   are not part of exports.

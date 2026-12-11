@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -158,244 +159,237 @@ const captureRasterPresentation = (page: Page, nodeId: string) => {
 };
 
 const createFrameDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        background: "#ffffff",
-        height: 120,
-        id: "frame",
-        locked: false,
-        name: "Frame",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 200,
-          y: 180,
-        },
-        type: "artboard",
-        visible: true,
-        width: 160,
+  createPunchFileFromNodes([
+    {
+      background: "#ffffff",
+      height: 120,
+      id: "frame",
+      locked: false,
+      name: "Frame",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 200,
+        y: 180,
       },
-      {
-        assetId: "asset-frame-raster",
-        baseHeight: 32,
-        baseWidth: 48,
-        baseX: 0,
-        baseY: 0,
-        height: 32,
-        id: "frame-raster",
-        mimeType: "image/png",
-        name: "Frame Raster",
-        opacity: 1,
-        parentId: "frame",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 240,
-          y: 220,
-        },
-        type: "image",
-        visible: true,
-        width: 48,
+      type: "artboard",
+      visible: true,
+      width: 160,
+    },
+    {
+      assetId: "asset-frame-raster",
+      baseHeight: 32,
+      baseWidth: 48,
+      baseX: 0,
+      baseY: 0,
+      height: 32,
+      id: "frame-raster",
+      mimeType: "image/png",
+      name: "Frame Raster",
+      opacity: 1,
+      parentId: "frame",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 240,
+        y: 220,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 48,
+    },
+  ] as never);
 
 const createStandaloneRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-standalone-raster",
-        baseHeight: 64,
-        baseWidth: 96,
-        baseX: 0,
-        baseY: 0,
-        height: 64,
-        id: "standalone-raster",
-        mimeType: "image/png",
-        name: "Standalone Raster",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "image",
-        visible: true,
-        width: 96,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-standalone-raster",
+      baseHeight: 64,
+      baseWidth: 96,
+      baseX: 0,
+      baseY: 0,
+      height: 64,
+      id: "standalone-raster",
+      mimeType: "image/png",
+      name: "Standalone Raster",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 96,
+    },
+  ] as never);
 
 const createSolidFrameDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        background: "#808080",
-        height: 8,
-        id: "solid-frame",
-        locked: false,
-        name: "Solid Frame",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "artboard",
-        visible: true,
-        width: 8,
+  createPunchFileFromNodes([
+    {
+      background: "#808080",
+      height: 8,
+      id: "solid-frame",
+      locked: false,
+      name: "Solid Frame",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-      {
-        assetId: "asset-solid-raster",
-        baseHeight: 1,
-        baseWidth: 1,
-        baseX: 0,
-        baseY: 0,
-        height: 1,
-        id: "solid-raster",
-        mimeType: "image/png",
-        name: "Solid Raster",
-        opacity: 1,
-        parentId: "solid-frame",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "image",
-        visible: true,
-        width: 1,
+      type: "artboard",
+      visible: true,
+      width: 8,
+    },
+    {
+      assetId: "asset-solid-raster",
+      baseHeight: 1,
+      baseWidth: 1,
+      baseX: 0,
+      baseY: 0,
+      height: 1,
+      id: "solid-raster",
+      mimeType: "image/png",
+      name: "Solid Raster",
+      opacity: 1,
+      parentId: "solid-frame",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 1,
+    },
+  ] as never);
 
 const createNativeJpegDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-native-jpeg",
-        baseHeight: 8.41,
-        baseWidth: 16.37,
-        baseX: 0,
-        baseY: 0,
-        height: 8.41,
-        id: "native-jpeg",
-        mimeType: "image/jpeg",
-        name: "Imported native JPEG",
-        opacity: 1,
-        parentId: "root",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1.25,
-          scaleY: 0.9,
-          x: 320.3,
-          y: 220.6,
-        },
-        type: "image",
-        visible: true,
-        width: 16.37,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-native-jpeg",
+      baseHeight: 8.41,
+      baseWidth: 16.37,
+      baseX: 0,
+      baseY: 0,
+      height: 8.41,
+      id: "native-jpeg",
+      mimeType: "image/jpeg",
+      name: "Imported native JPEG",
+      opacity: 1,
+      parentId: "root",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1.25,
+        scaleY: 0.9,
+        x: 320.3,
+        y: 220.6,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 16.37,
+    },
+  ] as never);
 
 const createFractionalRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        id: "fractional-render-root",
-        name: "Rendered Raster group",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "group",
-        visible: true,
+  createPunchFileFromNodes([
+    {
+      id: "fractional-render-root",
+      name: "Rendered Raster group",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-      {
-        id: "fractional-group",
-        name: "Scaled Raster group",
-        parentId: "fractional-render-root",
-        transform: {
-          rotation: 0,
-          scaleX: 4,
-          scaleY: 4,
-          x: 0,
-          y: 0,
-        },
-        type: "group",
-        visible: true,
+      type: "group",
+      visible: true,
+    },
+    {
+      id: "fractional-group",
+      name: "Scaled Raster group",
+      parentId: "fractional-render-root",
+      transform: {
+        rotation: 0,
+        scaleX: 4,
+        scaleY: 4,
+        x: 0,
+        y: 0,
       },
-      {
-        assetId: "asset-fractional-raster",
-        baseHeight: 3.6,
-        baseWidth: 7.4,
-        baseX: 0.4,
-        baseY: -0.45,
-        height: 3.6,
-        id: "fractional-raster",
-        mimeType: "image/png",
-        name: "Fractional Raster",
-        opacity: 1,
-        parentId: "fractional-group",
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1.25,
-          scaleY: 0.8,
-          x: 320.3,
-          y: 220.6,
-        },
-        type: "image",
-        visible: true,
-        width: 7.4,
+      type: "group",
+      visible: true,
+    },
+    {
+      assetId: "asset-fractional-raster",
+      baseHeight: 3.6,
+      baseWidth: 7.4,
+      baseX: 0.4,
+      baseY: -0.45,
+      height: 3.6,
+      id: "fractional-raster",
+      mimeType: "image/png",
+      name: "Fractional Raster",
+      opacity: 1,
+      parentId: "fractional-group",
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1.25,
+        scaleY: 0.8,
+        x: 320.3,
+        y: 220.6,
       },
-      ...Array.from({ length: 300 }, (_, index) => ({
-        cornerRadius: 0,
-        fill: "#000000",
-        height: 1,
-        id: `fractional-density-${index}`,
-        opacity: 0,
-        parentId: "fractional-render-root",
-        shape: "polygon",
-        stroke: null,
-        strokeWidth: 0,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320 + (index % 20),
-          y: 220 + Math.floor(index / 20),
-        },
-        type: "shape",
-        visible: true,
-        width: 1,
-      })),
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 7.4,
+    },
+    ...Array.from({ length: 300 }, (_, index) => ({
+      cornerRadius: 0,
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill-1",
+            opacity: 1,
+            paint: { color: "#000000", kind: "solid" },
+          },
+        ],
+        strokes: [],
+      },
+      height: 1,
+      id: `fractional-density-${index}`,
+      opacity: 0,
+      parentId: "fractional-render-root",
+      shape: "polygon",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320 + (index % 20),
+        y: 220 + Math.floor(index / 20),
+      },
+      type: "shape",
+      visible: true,
+      width: 1,
+    })),
+  ] as never);
 
 test("shows only the active finite pixel grid above 500 percent", async ({
   page,
@@ -2446,35 +2440,32 @@ test.describe("high-zoom Raster pixel alignment", () => {
 
     await loadDocument(
       page,
-      JSON.stringify({
-        nodes: [
-          {
-            assetId: "asset-zoom-phase",
-            baseHeight: 8.41,
-            baseWidth: 1084.63,
-            baseX: 0,
-            baseY: 0,
-            height: 8.41,
-            id: "zoom-phase",
-            mimeType: "image/png",
-            name: "Zoom phase",
-            opacity: 1,
-            parentId: "root",
-            src,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 320.3,
-              y: 220.6,
-            },
-            type: "image",
-            visible: true,
-            width: 1084.63,
+      createPunchFileFromNodes([
+        {
+          assetId: "asset-zoom-phase",
+          baseHeight: 8.41,
+          baseWidth: 1084.63,
+          baseX: 0,
+          baseY: 0,
+          height: 8.41,
+          id: "zoom-phase",
+          mimeType: "image/png",
+          name: "Zoom phase",
+          opacity: 1,
+          parentId: "root",
+          src,
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 320.3,
+            y: 220.6,
           },
-        ],
-        version: "1.8",
-      })
+          type: "image",
+          visible: true,
+          width: 1084.63,
+        },
+      ] as never)
     );
     await page.evaluate(() => {
       window.__PUNCHPRESS_EDITOR__?.select("zoom-phase");
@@ -2685,35 +2676,32 @@ test("keeps the exact Raster window filled during an active high-zoom pan", asyn
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-active-pan",
-          baseHeight: 1024,
-          baseWidth: 1024,
-          baseX: 0,
-          baseY: 0,
-          height: 1024,
-          id: "active-pan-raster",
-          mimeType: "image/png",
-          name: "Active pan Raster",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "image",
-          visible: true,
-          width: 1024,
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-active-pan",
+        baseHeight: 1024,
+        baseWidth: 1024,
+        baseX: 0,
+        baseY: 0,
+        height: 1024,
+        id: "active-pan-raster",
+        mimeType: "image/png",
+        name: "Active pan Raster",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 1024,
+      },
+    ] as never)
   );
   await page.evaluate(() => {
     window.__PUNCHPRESS_EDITOR__?.select("active-pan-raster");
@@ -2835,35 +2823,32 @@ test.describe("resident exact Raster viewport coverage", () => {
 
     await loadDocument(
       page,
-      JSON.stringify({
-        nodes: [
-          {
-            assetId: "asset-fractional-viewport-coverage",
-            baseHeight: 720,
-            baseWidth: 720,
-            baseX: 0,
-            baseY: 0,
-            height: 720,
-            id: "fractional-viewport-coverage",
-            mimeType: "image/png",
-            name: "Fractional viewport coverage",
-            opacity: 1,
-            parentId: "root",
-            src,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 0,
-              y: 0,
-            },
-            type: "image",
-            visible: true,
-            width: 720,
+      createPunchFileFromNodes([
+        {
+          assetId: "asset-fractional-viewport-coverage",
+          baseHeight: 720,
+          baseWidth: 720,
+          baseX: 0,
+          baseY: 0,
+          height: 720,
+          id: "fractional-viewport-coverage",
+          mimeType: "image/png",
+          name: "Fractional viewport coverage",
+          opacity: 1,
+          parentId: "root",
+          src,
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 0,
+            y: 0,
           },
-        ],
-        version: "1.8",
-      })
+          type: "image",
+          visible: true,
+          width: 720,
+        },
+      ] as never)
     );
     await page.evaluate(() => {
       window.__PUNCHPRESS_EDITOR__?.select("fractional-viewport-coverage");

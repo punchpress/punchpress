@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import { createSolidAppearance, Editor } from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 // A 1000×40 bar turned upright around (1000, 1000). Its outline spans
 // x 980–1020 and y 500–1500; its unrotated box spans x 500–1500, y 980–1020.
 const BAR = {
+  appearance: createSolidAppearance({ fill: "#000000" }),
   cornerRadius: 0,
-  fill: "#000000",
   height: 40,
   id: "bar",
+  opacity: 1,
   parentId: "root",
   shape: "polygon",
-  stroke: null,
-  strokeWidth: 0,
   transform: { rotation: 90, scaleX: 1, scaleY: 1, x: 1000, y: 1000 },
   type: "shape",
   visible: true,
@@ -20,7 +20,7 @@ const BAR = {
 
 const loadBar = (nodes: object[] = [BAR]) => {
   const editor = new Editor();
-  editor.loadDocument(JSON.stringify({ nodes, version: "1.8" }));
+  editor.loadDocument(createPunchFileFromNodes(nodes as never));
   return editor;
 };
 

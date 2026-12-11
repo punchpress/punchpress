@@ -196,7 +196,7 @@ dropped.
 
 **Select > Save Selection** stores the selection on its plane (Frame or
 Raster) as a channel named Alpha 1, Alpha 2, and so on. Saving is a document
-edit, so it marks the document unsaved and travels in the `.punch` file.
+edit, so it marks the document unsaved and travels with the saved SVG or workspace folder.
 **Load Selection** picks a channel, can invert it, and combines it as a New
 selection or by Add, Subtract, or Intersect. A channel can be deleted from the
 same dialog.

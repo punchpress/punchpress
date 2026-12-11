@@ -53,7 +53,7 @@ test("single-node drag keeps the node wrapper off the render path through drop",
 }) => {
   await gotoEditor(page);
   await installRenderCounterSink(page);
-  await loadDocumentFixture(page, "text-node-move.punch");
+  await loadDocumentFixture(page, "text-node-move.svg");
   const nodeId = "move-node";
 
   await page.locator(`[data-node-id="${nodeId}"]`).click();
@@ -111,7 +111,7 @@ test("multiselect drag keeps node wrappers off the render path through drop", as
 }) => {
   await gotoEditor(page);
   await installRenderCounterSink(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.punch");
+  await loadDocumentFixture(page, "text-node-rotate-group.svg");
 
   await page.getByRole("button", { name: "Rotate first" }).first().click();
   await shiftClickLayer(page, "Rotate second");

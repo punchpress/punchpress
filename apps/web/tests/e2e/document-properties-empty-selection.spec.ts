@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 
 const FRONT_PRINT_ROW = /Front print/;
@@ -22,10 +23,7 @@ test("document cards fill the inspector when nothing is selected", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocument(
-    page,
-    JSON.stringify({ nodes: [ARTBOARD], version: "1.8" })
-  );
+  await loadDocument(page, createPunchFileFromNodes([ARTBOARD] as never));
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
 
   const documentCards = page.locator("[data-document-properties]");

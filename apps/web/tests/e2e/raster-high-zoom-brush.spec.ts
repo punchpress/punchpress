@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "./helpers/editor";
 
 const TARGET_ID = "high-zoom-brush-raster";
@@ -32,31 +33,28 @@ test("active high-zoom Brush pixels reach the exact presentation within two fram
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-high-zoom-brush-raster",
-          height: TARGET_SIZE,
-          id: TARGET_ID,
-          mimeType: "image/png",
-          name: "High Zoom Brush Raster",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "image",
-          visible: true,
-          width: TARGET_SIZE,
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-high-zoom-brush-raster",
+        height: TARGET_SIZE,
+        id: TARGET_ID,
+        mimeType: "image/png",
+        name: "High Zoom Brush Raster",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: TARGET_SIZE,
+      },
+    ] as never)
   );
   await page.evaluate(
     ({ targetId, targetSize, zoom }) => {

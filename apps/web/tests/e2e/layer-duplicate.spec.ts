@@ -15,7 +15,7 @@ test("duplicates the selected layer with the keyboard shortcut", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-duplicate-shortcut.punch");
+  await loadDocumentFixture(page, "layer-duplicate-shortcut.svg");
   const originalNodeId = "duplicate-shortcut-node";
   await page.getByRole("button", { name: "Duplicate me" }).first().click();
 
@@ -41,7 +41,7 @@ test("duplicate exits text editing before selecting the new layer", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-duplicate-while-editing.punch");
+  await loadDocumentFixture(page, "layer-duplicate-while-editing.svg");
   const originalNodeId = "duplicate-editing-node";
 
   await waitForNodeReady(page, originalNodeId);

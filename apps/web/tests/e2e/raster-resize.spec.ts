@@ -1,38 +1,36 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
 const createRasterDocument = (src: string) =>
-  JSON.stringify({
-    nodes: [
-      {
-        assetId: "asset-raster-resize",
-        baseHeight: 60,
-        baseWidth: 80,
-        baseX: 0,
-        baseY: 0,
-        height: 60,
-        id: "raster-resize",
-        mimeType: "image/png",
-        name: "Resizable Raster",
-        opacity: 1,
-        parentId: "root",
-        pixelHeight: 60,
-        pixelWidth: 80,
-        src,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 120,
-          y: 100,
-        },
-        type: "image",
-        visible: true,
-        width: 80,
+  createPunchFileFromNodes([
+    {
+      assetId: "asset-raster-resize",
+      baseHeight: 60,
+      baseWidth: 80,
+      baseX: 0,
+      baseY: 0,
+      height: 60,
+      id: "raster-resize",
+      mimeType: "image/png",
+      name: "Resizable Raster",
+      opacity: 1,
+      parentId: "root",
+      pixelHeight: 60,
+      pixelWidth: 80,
+      src,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 120,
+        y: 100,
       },
-    ],
-    version: "1.8",
-  });
+      type: "image",
+      visible: true,
+      width: 80,
+    },
+  ] as never);
 
 const setupRaster = async (page) => {
   await gotoEditor(page);

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument } from "../e2e/helpers/editor";
 
 const FRAME_HEIGHT = 5400;
@@ -67,29 +68,26 @@ const loadFreshFrame = async (page: Page) => {
   await gotoEditor(page);
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          background: "#ffffff",
-          height: FRAME_HEIGHT,
-          id: FRAME_ID,
-          locked: false,
-          name: "Edge Input Frame",
-          parentId: "root",
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 0,
-            y: 0,
-          },
-          type: "artboard",
-          visible: true,
-          width: FRAME_WIDTH,
+    createPunchFileFromNodes([
+      {
+        background: "#ffffff",
+        height: FRAME_HEIGHT,
+        id: FRAME_ID,
+        locked: false,
+        name: "Edge Input Frame",
+        parentId: "root",
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
         },
-      ],
-      version: "1.8",
-    })
+        type: "artboard",
+        visible: true,
+        width: FRAME_WIDTH,
+      },
+    ] as never)
   );
   await page.evaluate(
     async ({ frameId, origin, zoom }) => {

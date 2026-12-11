@@ -17,7 +17,7 @@ const MAX_EDGE = 16_384;
 const MAX_PIXELS = 100_000_000;
 
 // Runs before the edit transaction: network and decode are async, the store
-// write is not. Only PNG and JPEG, the formats `.punch` assets hold.
+// write is not. Only PNG and JPEG, the formats PunchPress raster assets hold.
 export const loadImage = async (
   source: Exclude<ImageSourceInput, { assetId: string }>,
   fetchImage: FetchImage

@@ -5,7 +5,7 @@ import { getArtboardParentPatch } from "../placement/artboard-parent";
 import { getSelectionBounds } from "../selection/selection-bounds";
 
 /**
- * Converts a parsed recipe (DesignDocument) into a flat node array suitable
+ * Converts a parsed SVG document's nodes into a flat node array suitable
  * for `editor.insertNodes`: artboards are stripped, all surviving top-level
  * nodes are reparented under one fresh group, and every node gets a fresh id
  * so repeated inserts never collide. Content is re-centered on

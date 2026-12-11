@@ -1,31 +1,29 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 
 const ARTBOARD = { height: 540, id: "artboard-1", width: 450, x: 420, y: 260 };
 
-const ARTBOARD_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      background: "#ffffff",
-      height: ARTBOARD.height,
-      id: ARTBOARD.id,
-      locked: false,
-      name: "Artboard 1",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: ARTBOARD.x,
-        y: ARTBOARD.y,
-      },
-      type: "artboard",
-      visible: true,
-      width: ARTBOARD.width,
+const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: ARTBOARD.height,
+    id: ARTBOARD.id,
+    locked: false,
+    name: "Artboard 1",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: ARTBOARD.x,
+      y: ARTBOARD.y,
     },
-  ],
-  version: "1.8",
-});
+    type: "artboard",
+    visible: true,
+    width: ARTBOARD.width,
+  },
+] as never);
 
 // Camera state as the viewer, the engine, the store, and the DOM see it.
 const readCamera = (page) => {

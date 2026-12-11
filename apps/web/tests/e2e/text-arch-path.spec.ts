@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getHandleIconRotationDeg,
   getStateSnapshot,
@@ -13,48 +14,53 @@ const TEST_FONT = {
   style: "Regular",
 };
 
+const ARCH_DOCUMENT = createPunchFileFromNodes([
+  {
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#000000", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    font: TEST_FONT,
+    fontSize: 120,
+    id: "arch-node",
+    opacity: 1,
+    parentId: "root",
+    text: "HEY",
+    tracking: 0,
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 380,
+      y: 260,
+    },
+    type: "text",
+    visible: true,
+    warp: {
+      bend: 0.4,
+      kind: "arch",
+    },
+  },
+]);
+
 const loadArchDocument = async (page) => {
-  await page.evaluate((font) => {
+  await page.evaluate((contents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     if (!editor) {
       return false;
     }
 
-    editor.loadDocument(
-      JSON.stringify({
-        nodes: [
-          {
-            fill: "#000000",
-            font,
-            fontSize: 120,
-            id: "arch-node",
-            parentId: "root",
-            stroke: null,
-            strokeWidth: 0,
-            text: "HEY",
-            tracking: 0,
-            transform: {
-              rotation: 0,
-              scaleX: 1,
-              scaleY: 1,
-              x: 380,
-              y: 260,
-            },
-            type: "text",
-            visible: true,
-            warp: {
-              bend: 0.4,
-              kind: "arch",
-            },
-          },
-        ],
-        version: "1.8",
-      })
-    );
-
+    editor.loadDocument(contents);
     return true;
-  }, TEST_FONT);
+  }, ARCH_DOCUMENT);
 };
 
 test("edits arch bend from the on-canvas handle", async ({ page }) => {

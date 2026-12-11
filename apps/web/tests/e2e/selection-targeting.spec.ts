@@ -1,55 +1,69 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   getSelectionSnapshot,
   gotoEditor,
   loadDocument,
 } from "./helpers/editor";
 
-const OVERLAPPING_SHAPES_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      cornerRadius: 0,
-      fill: "#3366ff",
-      height: 160,
-      id: "bottom-shape",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 220,
-        y: 200,
-      },
-      type: "shape",
-      visible: true,
-      width: 180,
+const OVERLAPPING_SHAPES_DOCUMENT = createPunchFileFromNodes([
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#3366ff", kind: "solid" },
+        },
+      ],
+      strokes: [],
     },
-    {
-      cornerRadius: 0,
-      fill: "#ff6633",
-      height: 160,
-      id: "top-shape",
-      parentId: "root",
-      shape: "polygon",
-      stroke: null,
-      strokeWidth: 0,
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 300,
-        y: 260,
-      },
-      type: "shape",
-      visible: true,
-      width: 180,
+    height: 160,
+    id: "bottom-shape",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 220,
+      y: 200,
     },
-  ],
-  version: "1.8",
-});
+    type: "shape",
+    visible: true,
+    width: 180,
+  },
+  {
+    cornerRadius: 0,
+    appearance: {
+      fills: [
+        {
+          enabled: true,
+          id: "fill-1",
+          opacity: 1,
+          paint: { color: "#ff6633", kind: "solid" },
+        },
+      ],
+      strokes: [],
+    },
+    height: 160,
+    id: "top-shape",
+    parentId: "root",
+    shape: "polygon",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 300,
+      y: 260,
+    },
+    type: "shape",
+    visible: true,
+    width: 180,
+  },
+] as never);
 
 const getCanvasPointClientPoint = async (page, point) => {
   const clientPoint = await page.evaluate((nextPoint) => {

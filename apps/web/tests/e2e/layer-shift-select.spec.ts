@@ -13,7 +13,7 @@ test("shift-click layer selection groups layers in layer order", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-shift-select.punch");
+  await loadDocumentFixture(page, "layer-shift-select.svg");
   const backNodeId = "shift-back-node";
   const middleNodeId = "shift-middle-node";
   const frontNodeId = "shift-front-node";
@@ -35,7 +35,7 @@ test("shift-clicking another layer while editing exits text editing first", asyn
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-shift-select-while-editing.punch");
+  await loadDocumentFixture(page, "layer-shift-select-while-editing.svg");
   const editingNodeId = "shift-editing-node";
   const otherNodeId = "shift-other-node";
 

@@ -21,15 +21,15 @@ const createHandle = (entryId: string, name: string, delayMs = 0) => ({
 
 describe("workspace file identity", () => {
   test("compares native paths and browser handles without using filenames", async () => {
-    const firstHandle = createHandle("entry-a", "design.punch", 10);
-    const sameEntry = createHandle("entry-a", "design.punch");
-    const sameNameDifferentEntry = createHandle("entry-b", "design.punch");
+    const firstHandle = createHandle("entry-a", "design.svg", 10);
+    const sameEntry = createHandle("entry-a", "design.svg");
+    const sameNameDifferentEntry = createHandle("entry-b", "design.svg");
 
     expect(
-      await isSameFileHandle("/designs/design.punch", "/designs/design.punch")
+      await isSameFileHandle("/designs/design.svg", "/designs/design.svg")
     ).toBe(true);
     expect(
-      await isSameFileHandle("/designs/design.punch", "/archive/design.punch")
+      await isSameFileHandle("/designs/design.svg", "/archive/design.svg")
     ).toBe(false);
     expect(await isSameFileHandle(firstHandle, sameEntry)).toBe(true);
     expect(await isSameFileHandle(firstHandle, sameNameDifferentEntry)).toBe(
@@ -38,9 +38,9 @@ describe("workspace file identity", () => {
   });
 
   test("finds a matching tab through an asynchronous handle comparison", async () => {
-    const storedHandle = createHandle("entry-a", "poster.punch");
-    const reopenedHandle = createHandle("entry-a", "poster.punch", 5);
-    const otherHandle = createHandle("entry-b", "poster.punch");
+    const storedHandle = createHandle("entry-a", "poster.svg");
+    const reopenedHandle = createHandle("entry-a", "poster.svg", 5);
+    const otherHandle = createHandle("entry-b", "poster.svg");
 
     await expect(
       findMatchingFileTab(
@@ -59,9 +59,9 @@ describe("workspace file identity", () => {
       fileHandle: ReturnType<typeof createHandle>;
       id: string;
     }> = [];
-    const firstHandle = createHandle("entry-a", "poster.punch", 5);
-    const sameEntry = createHandle("entry-a", "poster.punch");
-    const sameNameDifferentEntry = createHandle("entry-b", "poster.punch");
+    const firstHandle = createHandle("entry-a", "poster.svg", 5);
+    const sameEntry = createHandle("entry-a", "poster.svg");
+    const sameNameDifferentEntry = createHandle("entry-b", "poster.svg");
     const open = (fileHandle: ReturnType<typeof createHandle>) =>
       queue(async () => {
         const existingTab = await findMatchingFileTab(tabs, fileHandle);
@@ -95,17 +95,14 @@ describe("workspace file identity", () => {
             return true;
           },
           kind: "file" as const,
-          name: "poster.punch",
+          name: "poster.svg",
         },
         id: "closed-during-compare",
       },
     ];
 
     await expect(
-      findLiveMatchingFileTab(
-        () => tabs,
-        createHandle("entry-a", "poster.punch")
-      )
+      findLiveMatchingFileTab(() => tabs, createHandle("entry-a", "poster.svg"))
     ).resolves.toBeNull();
   });
 
@@ -129,7 +126,7 @@ describe("workspace file identity", () => {
         return true;
       },
       kind: "file" as const,
-      name: "poster.punch",
+      name: "poster.svg",
     };
     const originalHandle = {
       isSameEntry: async () => {
@@ -144,15 +141,12 @@ describe("workspace file identity", () => {
         return true;
       },
       kind: "file" as const,
-      name: "poster.punch",
+      name: "poster.svg",
     };
     tabs = [{ fileHandle: originalHandle, id: "changed-during-compare" }];
 
     await expect(
-      findLiveMatchingFileTab(
-        () => tabs,
-        createHandle("entry-a", "poster.punch")
-      )
+      findLiveMatchingFileTab(() => tabs, createHandle("entry-a", "poster.svg"))
     ).resolves.toBeNull();
   });
 });

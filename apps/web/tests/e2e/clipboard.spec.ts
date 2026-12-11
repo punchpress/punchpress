@@ -57,7 +57,7 @@ test("copies and pastes the selected node with keyboard shortcuts", async ({
 }) => {
   await grantClipboardPermissions(page);
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-duplicate-shortcut.punch");
+  await loadDocumentFixture(page, "layer-duplicate-shortcut.svg");
   const originalNodeId = "duplicate-shortcut-node";
 
   await page.getByRole("button", { name: "Duplicate me" }).first().click();
@@ -85,7 +85,7 @@ test("copies and pastes the selected node through clipboard events", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-duplicate-shortcut.punch");
+  await loadDocumentFixture(page, "layer-duplicate-shortcut.svg");
   const originalNodeId = "duplicate-shortcut-node";
 
   await page.getByRole("button", { name: "Duplicate me" }).first().click();
@@ -188,7 +188,7 @@ test("native content wins over an accompanying image file", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "layer-duplicate-shortcut.punch");
+  await loadDocumentFixture(page, "layer-duplicate-shortcut.svg");
   await page.getByRole("button", { name: "Duplicate me" }).first().click();
   const copied = await dispatchClipboardEvent(page, "copy");
 

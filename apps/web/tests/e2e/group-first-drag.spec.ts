@@ -12,7 +12,7 @@ test("first drag on grouped content moves the group immediately", async ({
   page,
 }) => {
   await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.punch");
+  await loadDocumentFixture(page, "group-basic.svg");
 
   const firstNodeId = "basic-group-first-node";
   const groupNodeId = "basic-group-node";

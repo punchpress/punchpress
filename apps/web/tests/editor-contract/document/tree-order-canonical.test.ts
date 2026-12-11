@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
   canonicalizeTreeOrder,
+  createSnapshotFromNodes,
   findParentCycleIds,
-  LEGACY_DOCUMENT_VERSION,
   PUNCH_CLIPBOARD_MIME_TYPE,
   parseClipboardContent,
-  parseDesignDocument,
 } from "@punchpress/punch-schema";
 
 const PARENT_CYCLE_ERROR = /parent cycle/;
@@ -84,13 +83,7 @@ describe("parent cycles at ingress", () => {
 
   test("documents with a parent cycle fail validation", () => {
     expect(() =>
-      parseDesignDocument(
-        JSON.stringify({
-          assets: {},
-          nodes: [group("a", "b"), group("b", "a")],
-          version: LEGACY_DOCUMENT_VERSION,
-        })
-      )
+      createSnapshotFromNodes([group("a", "b"), group("b", "a")] as never)
     ).toThrow(PARENT_CYCLE_ERROR);
   });
 
@@ -98,7 +91,6 @@ describe("parent cycles at ingress", () => {
     expect(() =>
       parseClipboardContent(
         JSON.stringify({
-          documentVersion: LEGACY_DOCUMENT_VERSION,
           nodes: [group("a", "b"), group("b", "a")],
           rootNodeIds: ["a"],
           type: PUNCH_CLIPBOARD_MIME_TYPE,
@@ -123,7 +115,6 @@ describe("parent cycles at ingress", () => {
     });
     const content = parseClipboardContent(
       JSON.stringify({
-        documentVersion: LEGACY_DOCUMENT_VERSION,
         nodes: [
           group("g", "root"),
           shape("a", "g"),

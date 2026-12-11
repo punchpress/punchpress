@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
   loadDocument,
@@ -7,29 +8,26 @@ import {
   setViewport,
 } from "./helpers/editor";
 
-const ARTBOARD_DOCUMENT = JSON.stringify({
-  nodes: [
-    {
-      background: "#ffffff",
-      height: 540,
-      id: "artboard-1",
-      locked: false,
-      name: "Artboard 1",
-      parentId: "root",
-      transform: {
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        x: 420,
-        y: 260,
-      },
-      type: "artboard",
-      visible: true,
-      width: 450,
+const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
+  {
+    background: "#ffffff",
+    height: 540,
+    id: "artboard-1",
+    locked: false,
+    name: "Artboard 1",
+    parentId: "root",
+    transform: {
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      x: 420,
+      y: 260,
     },
-  ],
-  version: "1.8",
-});
+    type: "artboard",
+    visible: true,
+    width: 450,
+  },
+] as never);
 
 const getViewerScroll = (page) => {
   return page.evaluate(() => {
@@ -352,31 +350,28 @@ test("space-drag over a selected Raster pans without changing the document", asy
 
   await loadDocument(
     page,
-    JSON.stringify({
-      nodes: [
-        {
-          assetId: "asset-space-pan-raster",
-          height: 64,
-          id: "space-pan-raster",
-          mimeType: "image/png",
-          name: "Space Pan Raster",
-          opacity: 1,
-          parentId: "root",
-          src,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: 320,
-            y: 220,
-          },
-          type: "image",
-          visible: true,
-          width: 64,
+    createPunchFileFromNodes([
+      {
+        assetId: "asset-space-pan-raster",
+        height: 64,
+        id: "space-pan-raster",
+        mimeType: "image/png",
+        name: "Space Pan Raster",
+        opacity: 1,
+        parentId: "root",
+        src,
+        transform: {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          x: 320,
+          y: 220,
         },
-      ],
-      version: "1.8",
-    })
+        type: "image",
+        visible: true,
+        width: 64,
+      },
+    ] as never)
   );
   await resetViewport(page);
   await setViewport(

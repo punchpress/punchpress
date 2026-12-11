@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
 import {
-  LEGACY_DOCUMENT_VERSION,
   PUNCH_CLIPBOARD_MIME_TYPE,
   parseClipboardContent,
 } from "@punchpress/punch-schema";
@@ -192,10 +191,9 @@ describe("Editor clipboard", () => {
     expect(secondPasteNode.transform.y).toBeCloseTo(420, 6);
   });
 
-  test("clipboard parsing accepts same-version nodes copied before opacity existed", () => {
+  test("clipboard parsing accepts nodes missing opacity", () => {
     const content = parseClipboardContent(
       JSON.stringify({
-        documentVersion: LEGACY_DOCUMENT_VERSION,
         nodes: [
           {
             appearance: createSolidAppearance({ fill: "#000000" }),

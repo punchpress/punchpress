@@ -1,4 +1,3 @@
-export const LEGACY_DOCUMENT_VERSION = "1.12";
 export const PUNCH_SVG_EXTENSION = ".svg";
 export const PUNCH_SVG_MIME_TYPE = "image/svg+xml";
 export const PUNCH_SVG_NAMESPACE = "https://punchpress.app/ns/1";

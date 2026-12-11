@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { LEGACY_DOCUMENT_VERSION } from "@punchpress/punch-schema";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 const createRectangleContour = () => {
   return {
@@ -35,49 +35,46 @@ const createRectangleContour = () => {
 };
 
 const createPathDocument = () => {
-  return {
-    nodes: [
-      {
-        id: "vector-container",
-        name: "Vector",
-        parentId: "root",
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 0,
-          y: 0,
-        },
-        type: "vector" as const,
-        visible: true,
+  return createPunchFileFromNodes([
+    {
+      id: "vector-container",
+      name: "Vector",
+      parentId: "root",
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
       },
-      {
-        closed: true,
-        appearance: createSolidAppearance({ fill: "#000000" }),
-        fillRule: "nonzero" as const,
-        id: "vector-node",
-        parentId: "vector-container",
-        segments: createRectangleContour().segments,
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 320,
-          y: 220,
-        },
-        type: "path" as const,
-        visible: true,
+      type: "vector" as const,
+      visible: true,
+    },
+    {
+      closed: true,
+      appearance: createSolidAppearance({ fill: "#000000" }),
+      fillRule: "nonzero" as const,
+      id: "vector-node",
+      parentId: "vector-container",
+      segments: createRectangleContour().segments,
+      transform: {
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: 320,
+        y: 220,
       },
-    ],
-    version: LEGACY_DOCUMENT_VERSION,
-  };
+      type: "path" as const,
+      visible: true,
+    },
+  ] as never);
 };
 
 describe("vector point insertion", () => {
   test("inserting a vector point persists the new contour geometry and selects the inserted point", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createPathDocument()));
+    editor.loadDocument(createPathDocument());
 
     editor.setPathEditingNodeId("vector-node");
 
@@ -140,7 +137,7 @@ describe("vector point insertion", () => {
   test("inserting a point on a straight segment does not invent a live corner radius", () => {
     const editor = new Editor();
 
-    editor.loadDocument(JSON.stringify(createPathDocument()));
+    editor.loadDocument(createPathDocument());
 
     editor.setPathEditingNodeId("vector-node");
 
