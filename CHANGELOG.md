@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.2 - 2026-12-11
+
+### Changed
+
+- PunchPress now uses a Liquid Glass app icon on supported Macs. The star is cut out of the four colored shapes so the background shows through in light and dark appearances.
+
 ## v0.13.1 - 2026-12-11
 
 ### Changed
