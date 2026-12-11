@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { type AgentHost, handleToolCall } from "@punchpress/agent";
+import {
+  type AgentHost,
+  createLocalAgentSession,
+  handleToolCall,
+} from "@punchpress/agent";
 import { Editor } from "@punchpress/engine";
 
 const agent = { id: "codex-1", name: "Codex" };
@@ -8,7 +12,7 @@ const setup = () => {
   const editor = new Editor();
   const host: AgentHost = {
     exportFrame: async () => ({ location: "memory" }),
-    getEditor: () => editor,
+    getSession: (identity) => createLocalAgentSession(editor, identity),
     renderFrame: async () => ({
       height: 1,
       png: new Uint8Array([1]),

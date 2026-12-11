@@ -55,6 +55,7 @@ edge cases, and intentional omissions without becoming source tours.
 | Text placement and inline text editing | [Text tool](text-tool.md) |
 | Polygon, ellipse, and star creation | [Shape tool](shape-tool.md) |
 | Comment pins, threads, and agent fix status | [Comments](comments.md) |
+| Shared rooms, collaborator cursors, and agent presence | [Live sync](live-sync.md) |
 
 ## Text
 

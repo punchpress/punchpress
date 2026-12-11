@@ -17,3 +17,4 @@ npm-debug.log*
 
 # @punchpress/react build output and packed tarballs
 packages/react/artifacts/
+.sync-data/

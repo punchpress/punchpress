@@ -1,4 +1,6 @@
 import type { Editor } from "@punchpress/engine";
+import type { AgentIdentity } from "./agent-context";
+import type { AgentSession } from "./session/agent-session";
 import type { FetchImage } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
 
@@ -14,8 +16,9 @@ export interface FrameImageRequest {
 // Electron implements it over the live renderer editor, Factory over its
 // headless editor and pp-render. Optional members have built-in defaults.
 export interface AgentHost {
-  // The document a call targets. Omitted id = what the person has open.
-  getEditor(documentId?: string): Editor;
+  // The agent's session on a document. Omitted id = what the person has
+  // open. The local host returns `createLocalAgentSession`.
+  getSession(agent: AgentIdentity, documentId?: string): AgentSession;
   renderFrame(editor: Editor, request: FrameImageRequest): Promise<{ png: Uint8Array; width: number; height: number }>;
   exportFrame(
     editor: Editor,

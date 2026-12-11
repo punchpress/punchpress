@@ -141,6 +141,30 @@ export const createCanvas2dRasterRuntime = (
       notifyPresentation,
     }),
     ...createCanvas2dPngCodec(capabilities),
+    adoptSnapshot: (targetId, { bounds, src }) => {
+      const record = records.get(targetId);
+
+      if (!record) {
+        return;
+      }
+
+      Object.assign(record.presentation, {
+        height: bounds.height,
+        sourceBounds: { ...bounds },
+        width: bounds.width,
+        x: bounds.x,
+        y: bounds.y,
+      });
+      record.source = src;
+      record.key = getSurfaceKey({
+        bounds,
+        height: record.presentation.canvas.height,
+        id: targetId,
+        src,
+        width: record.presentation.canvas.width,
+      });
+      notify();
+    },
     cancelResample: (targetId) => {
       resampleVersions.set(targetId, (resampleVersions.get(targetId) ?? 0) + 1);
     },
@@ -255,6 +279,13 @@ export const createCanvas2dRasterRuntime = (
         if (!retainedIds.has(targetId)) {
           pending.delete(targetId);
         }
+      }
+    },
+    releaseSurface: (targetId) => {
+      pending.delete(targetId);
+
+      if (records.delete(targetId)) {
+        notify();
       }
     },
     resetSurfaces: () => {

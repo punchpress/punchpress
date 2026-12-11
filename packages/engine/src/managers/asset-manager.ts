@@ -79,46 +79,44 @@ export class AssetManager {
   // points at the returned URL. Ignored by history, and skipped if the asset
   // changed while uploading.
   async upload(asset: AssetRecord) {
-    const uploaded = await this.uploadPending(asset);
-    const current = this.store.get<AssetRecord>(asset.id);
+    try {
+      const uploaded = await this.uploadPixels(asset);
+      const current = this.store.get<AssetRecord>(asset.id);
 
-    if (uploaded === asset || current?.props.src !== asset.props.src) {
-      return;
+      if (uploaded === asset || current?.props.src !== asset.props.src) {
+        return;
+      }
+
+      this.writeWithoutHistory(() => {
+        this.store.put([
+          {
+            ...current,
+            meta: { ...current.meta, ...uploaded.meta },
+            props: { ...current.props, fileSize: uploaded.props.fileSize, src: uploaded.props.src },
+          },
+        ]);
+      });
+    } catch (error) {
+      console.error(`Failed to upload asset ${asset.id}`, error);
     }
-
-    this.writeWithoutHistory(() => {
-      this.store.put([
-        {
-          ...current,
-          meta: { ...current.meta, ...uploaded.meta },
-          props: { ...current.props, ...uploaded.props },
-        },
-      ]);
-    });
   }
 
-  // Uploads an asset before it enters the store, so the undo step that
-  // inserts it records the host's src (tldraw creates assets from the upload
-  // result). Returns the asset unchanged without a host store or on failure.
-  async uploadPending(asset: AssetRecord): Promise<AssetRecord> {
+  // The asset as the host store keeps it, before any record points at it, so
+  // room peers never see a data URL. Unchanged without a host store.
+  async uploadPixels(asset: AssetRecord): Promise<AssetRecord> {
     const original = asset.props.src;
 
     if (!(this.assetStore && original?.startsWith("data:"))) {
       return asset;
     }
 
-    try {
-      const blob = await (await fetch(original)).blob();
-      const { meta, src } = await this.assetStore.upload(asset, blob);
+    const blob = await (await fetch(original)).blob();
+    const { meta, src } = await this.assetStore.upload(asset, blob);
 
-      return {
-        ...asset,
-        meta: { ...asset.meta, ...meta },
-        props: { ...asset.props, fileSize: blob.size, src },
-      };
-    } catch (error) {
-      console.error(`Failed to upload asset ${asset.id}`, error);
-      return asset;
-    }
+    return {
+      ...asset,
+      meta: { ...asset.meta, ...meta },
+      props: { ...asset.props, fileSize: blob.size, src },
+    };
   }
 }

@@ -5,6 +5,8 @@ import { PerformanceProvider } from "./performance/performance-provider";
 import { DesktopAgentBridge } from "./platform/agent/desktop-agent-bridge";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
 import { useEditorAutomationHandle } from "./platform/editor-automation-handle";
+import { roomLink } from "./platform/sync/room-link";
+import { RoomSync } from "./platform/sync/room-sync";
 import {
   ThemePreferenceProvider,
   useThemePreference,
@@ -42,6 +44,7 @@ const StandaloneEditor = () => {
         <DesktopNativeMenuBridge />
         <DesktopAgentBridge />
         <PerformanceHud />
+        {roomLink ? <RoomSync link={roomLink} /> : null}
       </PerformanceProvider>
     </PunchPress>
   );

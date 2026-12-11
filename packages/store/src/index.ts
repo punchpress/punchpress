@@ -45,6 +45,7 @@ export {
   squashRecordDiffsMutable,
 } from "./records-diff";
 export type {
+  ApplyDiffOptions,
   AtomicOptions,
   ChangeSource,
   HistoryEntry,

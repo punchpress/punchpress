@@ -1,0 +1,257 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import {
+  type AgentHost,
+  createRoomAgentPeer,
+  handleToolCall,
+} from "@punchpress/agent";
+import { createPresenceState, Editor } from "@punchpress/engine";
+import type { AssetRecord, PunchRecord } from "@punchpress/punch-schema";
+import {
+  InMemorySocketPair,
+  SocketRoom,
+  SyncClient,
+} from "@punchpress/sync-core";
+
+const PNG_2x1 =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGP4z8DwHwyhDAA/2wX7+K0jZQAAAABJRU5ErkJggg==";
+const claude = { id: "claude", name: "Claude" };
+const cleanups: (() => void)[] = [];
+
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) {
+    cleanup();
+  }
+});
+
+const createRoom = (validateChanges?: () => void) => {
+  const seed = new Editor();
+  const room = new SocketRoom<PunchRecord>({
+    initialSnapshot: seed.store.getStoreSnapshot("document"),
+    schema: seed.store.schema,
+    validateChanges,
+  });
+  cleanups.push(() => room.close());
+  return room;
+};
+
+const connectPerson = (room: SocketRoom<PunchRecord>, name: string) => {
+  const editor = new Editor();
+  const pair = new InMemorySocketPair(room, name);
+  const client = new SyncClient({
+    onLoad: () => undefined,
+    onSyncError: () => undefined,
+    presence: createPresenceState(editor, { color: "#02B1CC", id: name, name }),
+    socket: pair.clientSocket,
+    store: editor.store,
+  });
+  pair.connect();
+  cleanups.push(() => client.close());
+  return { client, editor };
+};
+
+const waitFor = async (check: () => boolean) => {
+  const deadline = Date.now() + 2000;
+
+  while (!check()) {
+    if (Date.now() > deadline) {
+      throw new Error("Timed out waiting for sync");
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+};
+
+const agentOf = (editor: Editor) =>
+  editor.getCollaborators().find((presence) => presence.userId === claude.id);
+
+describe("room agent peer", () => {
+  test("an agent's MCP edit reaches every person through the room, off their undo stacks", async () => {
+    const room = createRoom();
+    const ada = connectPerson(room, "ada");
+    const grace = connectPerson(room, "grace");
+    const uploads: string[] = [];
+    const peer = createRoomAgentPeer({
+      agent: claude,
+      assets: {
+        upload: () => {
+          uploads.push("upload");
+          return Promise.resolve({
+            src: `https://sync.test/uploads/${uploads.length}`,
+          });
+        },
+      },
+      room,
+    });
+    cleanups.push(() => peer.close());
+    await peer.ready;
+    await waitFor(
+      () => ada.client.isConnectedToRoom && grace.client.isConnectedToRoom
+    );
+
+    // Ada selects a node of her own; the agent's "this" is her selection.
+    ada.editor.addShapeNode({ x: -2000, y: 0 }, "ellipse");
+    const adaNode = ada.editor.selectedNodeId as string;
+    await ada.client.flush();
+    await waitFor(() => peer.session.getPersonSelection().includes(adaNode));
+
+    const host: AgentHost = {
+      exportFrame: () => Promise.reject(new Error("no renderer")),
+      getSession: () => peer.session,
+      renderFrame: () => Promise.reject(new Error("no renderer")),
+    };
+    const result = await handleToolCall(host, claude, {
+      args: {
+        ops: [
+          {
+            node: { id: "front", name: "Front", type: "frame", x: 0, y: 0 },
+            op: "create",
+          },
+          {
+            node: {
+              id: "title",
+              parentId: "front",
+              text: "HELLO",
+              type: "text",
+              x: 400,
+              y: 400,
+            },
+            op: "create",
+          },
+          {
+            node: {
+              height: 300,
+              id: "dot",
+              parentId: "front",
+              shape: "ellipse",
+              type: "shape",
+              width: 300,
+              x: 500,
+              y: 900,
+            },
+            op: "create",
+          },
+          {
+            id: "art",
+            op: "place_image",
+            parentId: "front",
+            source: { dataUrl: PNG_2x1 },
+            width: 400,
+            x: 0,
+            y: 0,
+          },
+        ],
+      },
+      name: "edit",
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text).created).toEqual([
+      "front",
+      "title",
+      "dot",
+      "art",
+    ]);
+    // The tool result means the room has the nodes, not just the peer.
+    for (const id of ["front", "title", "dot", "art"]) {
+      expect(room.getRecord(id)?.typeName).toBe("node");
+    }
+
+    await waitFor(() =>
+      [ada, grace].every(
+        ({ editor }) => !!editor.getNode("art") && agentOf(editor)?.cursor
+      )
+    );
+
+    for (const { editor } of [ada, grace]) {
+      expect(editor.getNode("title").text).toBe("HELLO");
+      expect(editor.getNode("dot").parentId).toBe("front");
+      // Pixels uploaded before the commit: no peer ever sees a data URL.
+      const asset = editor.store.get<AssetRecord>(
+        editor.getNode("art").assetId
+      );
+      expect(asset.props.src).toBe("https://sync.test/uploads/1");
+
+      const agent = agentOf(editor);
+      expect(agent.kind).toBe("agent");
+      expect(agent.userName).toBe("Claude");
+      expect(agent.workingNodeIds).toEqual(["front"]);
+      const bounds = editor.getNodeWorldBounds(agent.selectedNodeIds[0]);
+      expect(agent.cursor).toEqual({
+        x: (bounds.minX + bounds.maxX) / 2,
+        y: (bounds.minY + bounds.maxY) / 2,
+      });
+    }
+    expect(uploads).toEqual(["upload"]);
+
+    // Ada's undo reverts her own shape, never the agent's frame.
+    ada.editor.undo();
+    expect(ada.editor.getNode(adaNode)).toBeFalsy();
+    expect(ada.editor.getNode("front")).toBeTruthy();
+    grace.editor.undo();
+    expect(grace.editor.getNode("front")).toBeTruthy();
+    expect(grace.editor.canUndo).toBe(false);
+  });
+
+  test("closing the peer drops the agent's presence from every person", async () => {
+    const room = createRoom();
+    const ada = connectPerson(room, "ada");
+    const peer = createRoomAgentPeer({ agent: claude, room });
+    await peer.ready;
+    peer.session.setPresence({
+      cursor: { x: 10, y: 20 },
+      selectedNodeIds: [],
+      workingNodeIds: [],
+    });
+    await waitFor(() => agentOf(ada.editor)?.cursor?.x === 10);
+
+    peer.close();
+    await waitFor(() => !agentOf(ada.editor));
+    expect(ada.editor.getCollaborators()).toEqual([]);
+  });
+
+  test("an edit the room discards reports an error even with nothing created", async () => {
+    let refuse = false;
+    const room = createRoom(() => {
+      if (refuse) {
+        throw new Error("room refuses");
+      }
+    });
+    const peer = createRoomAgentPeer({ agent: claude, room });
+    cleanups.push(() => peer.close());
+    await peer.ready;
+    const host: AgentHost = {
+      exportFrame: () => Promise.reject(new Error("no renderer")),
+      getSession: () => peer.session,
+      renderFrame: () => Promise.reject(new Error("no renderer")),
+    };
+    const edit = (ops: unknown[]) =>
+      handleToolCall(host, claude, { args: { ops }, name: "edit" });
+
+    const created = await edit([
+      {
+        node: {
+          height: 10,
+          id: "dot",
+          shape: "ellipse",
+          type: "shape",
+          width: 10,
+          x: 0,
+          y: 0,
+        },
+        op: "create",
+      },
+    ]);
+    expect(created.isError).toBeUndefined();
+
+    refuse = true;
+    const warn = console.warn;
+    console.warn = () => undefined;
+    const moved = await edit([{ id: "dot", op: "update", x: 50 }]);
+    const deleted = await edit([{ ids: ["dot"], op: "delete" }]);
+    console.warn = warn;
+
+    expect(moved.isError).toBe(true);
+    expect(deleted.isError).toBe(true);
+    expect(room.getRecord("dot")?.typeName).toBe("node");
+  });
+});

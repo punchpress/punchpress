@@ -56,6 +56,13 @@ export type CommentTarget =
 
 type ThreadRef = { number: number } | { threadId: string };
 
+// How an agent's comment write lands: the agent session's `commit`, so a
+// room peer pushes it. Default: a remote write on this editor, off undo.
+type CommentCommit = (write: () => void) => void;
+
+const commitAsRemote = (editor) => (write: () => void) =>
+  editor.store.mergeRemoteChanges(write);
+
 const MAX_BODY_LENGTH = 4000;
 const THREAD_PREFIX = "comment-thread:";
 const AGENT_STATUSES = new Set(["fixed", "fixing", "open"]);
@@ -75,7 +82,8 @@ export const answerComment = (
     agentName: string;
     reply?: string;
     status?: "fixed" | "fixing" | "open";
-  }
+  },
+  commit: CommentCommit = commitAsRemote(editor)
 ): CommentAgentResult<{ thread: ReturnType<typeof describeThread> }> => {
   const thread = findThread(editor, input);
 
@@ -103,7 +111,7 @@ export const answerComment = (
 
   const authorId = toAgentAuthorId(input.agentName);
 
-  editor.store.mergeRemoteChanges(() => {
+  commit(() => {
     if (input.status) {
       setThreadWork(
         editor,
@@ -130,7 +138,8 @@ export const answerComment = (
 
 export const writeComment = (
   editor,
-  input: { agentName: string; target: CommentTarget; text: string }
+  input: { agentName: string; target: CommentTarget; text: string },
+  commit: CommentCommit = commitAsRemote(editor)
 ): CommentAgentResult<{ number: number; threadId: string }> => {
   const body = parseBody(input.text);
 
@@ -145,7 +154,7 @@ export const writeComment = (
   }
 
   let threadId = "";
-  editor.store.mergeRemoteChanges(() => {
+  commit(() => {
     threadId = postThread(editor, anchor, {
       authorId: toAgentAuthorId(input.agentName),
       body,

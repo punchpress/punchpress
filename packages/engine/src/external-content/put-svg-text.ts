@@ -39,7 +39,7 @@ export const putSvgText = async (
   const assets = await Promise.all(
     result.records.assets
       .filter((asset) => !editor.store.has(asset.id))
-      .map((asset) => editor.assets.uploadPending(asset))
+      .map((asset) => editor.assets.uploadPixels(asset))
   );
 
   finishEditingIfNeeded(editor);

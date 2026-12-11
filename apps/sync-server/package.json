@@ -1,0 +1,21 @@
+{
+  "name": "@punchpress/sync-server",
+  "private": true,
+  "version": "0.10.0",
+  "type": "module",
+  "description": "Reference live-sync host: rooms over WebSocket, uploads, and MCP for agents.",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@punchpress/agent": "workspace:*",
+    "@punchpress/engine": "workspace:*",
+    "@punchpress/punch-schema": "workspace:*",
+    "@punchpress/sync-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.5"
+  }
+}

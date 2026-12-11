@@ -125,7 +125,11 @@ export const resizeRaster = async (
       ...nextNode,
       ...scaleMask(editor, node, scaleX, scaleY),
     });
-    editor.commitHistoryStep(historyMark, effect);
+    editor.commitHistoryStep(
+      historyMark,
+      effect && editor.rasterCheckpoints.track(nodeId, effect)
+    );
+    editor.rasterCheckpoints.markChanged(nodeId);
     return true;
   } catch {
     editor.commitHistoryStep(historyMark);

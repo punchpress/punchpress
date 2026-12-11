@@ -78,9 +78,9 @@ const installLocalFontMocks = (page) => {
   );
 };
 
-export const gotoEditor = async (page) => {
+export const gotoEditor = async (page, path = "/") => {
   await installLocalFontMocks(page);
-  await page.goto("/");
+  await page.goto(path);
   await page.evaluate(() => {
     return window.__PUNCHPRESS_EDITOR__?.requestLocalFonts();
   });

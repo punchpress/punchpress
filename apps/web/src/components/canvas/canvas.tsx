@@ -19,7 +19,6 @@ import {
 } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
-import { CanvasAgentPresence } from "./canvas-agent-presence";
 import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
@@ -33,6 +32,7 @@ import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/can
 import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
+import { CanvasCollaborators } from "./collaborators/canvas-collaborators";
 import { useCanvasDrop } from "./use-canvas-drop";
 import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
@@ -436,10 +436,16 @@ export const Canvas = () => {
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
-        onPointerLeave={penHover.handlePointerLeave}
+        onPointerLeave={(event) => {
+          penHover.handlePointerLeave(event);
+          editor.setPointer(null);
+        }}
         onPointerMoveCapture={(event) => {
           penHover.handlePointerMove(event);
           trackLasso(event);
+          editor.setPointer(
+            getCanvasClientPoint(editor, event.clientX, event.clientY)
+          );
         }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
@@ -475,7 +481,7 @@ export const Canvas = () => {
               <CanvasNodes />
               <CanvasPixelGrid />
               <CanvasStageOverlays />
-              <CanvasAgentPresence />
+              <CanvasCollaborators />
               <CanvasTextEditor />
             </Profiler>
           </div>

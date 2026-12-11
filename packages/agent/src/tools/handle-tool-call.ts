@@ -27,9 +27,9 @@ export const handleToolCall = async (
   }
 
   try {
-    const editor = host.getEditor(call.documentId);
+    const session = host.getSession(agent, call.documentId);
     const run = tool.run as (call: unknown, args: unknown) => ToolContent[] | Promise<ToolContent[]>;
-    return { content: await run({ agent, editor, host }, args.data) };
+    return { content: await run({ agent, host, session }, args.data) };
   } catch (error) {
     if (error instanceof Error) {
       return failure(error.message);

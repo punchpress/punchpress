@@ -385,6 +385,7 @@ import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
 import { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
+import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
 import { ShapeTool } from "./tools/shape-tool";
 import { TextTool } from "./tools/text-tool";
 import {
@@ -491,6 +492,12 @@ import {
 } from "./masks/vector-mask-commands";
 
 import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
+import { getCollaborators } from "./collaboration/collaborators";
+import {
+  type PointerPoint,
+  setPointer as setEditorPointer,
+  subscribePointer as subscribeEditorPointer,
+} from "./collaboration/pointer";
 import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
 import * as commentMutations from "./comments/comment-mutations";
 import { getCommentPins } from "./comments/comment-pins";
@@ -543,7 +550,10 @@ export interface Editor {
   pendingViewportFocusFrame: any;
   persistLastUsedFont: any;
   placementSurfaceListeners: any;
+  pointerListeners: Set<() => void>;
+  pointerPoint: PointerPoint | null;
   rasterAspectRatioLocks: Map<string, boolean>;
+  rasterCheckpoints: RasterCheckpoints;
   rasterResizeOperations: Map<string, symbol>;
   rasterResizeStates: Map<string, any>;
   pixelSelection: PixelSelectionManager;
@@ -668,6 +678,7 @@ export class Editor {
     this.pixelSelection = new PixelSelectionManager(this);
     this.pixelSelectionHost = pixelSelectionHost;
     this.maskSurfaces = new MaskSurfaces();
+    this.rasterCheckpoints = new RasterCheckpoints(this);
     // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
     this.tools = new Map([
       ["pointer", new PointerTool(this)],
@@ -700,6 +711,8 @@ export class Editor {
     this.pathEditingPreviewRevision = 0;
     this.selectionColorPreviewState = null;
     this.placementSurfaceListeners = new Set();
+    this.pointerPoint = null;
+    this.pointerListeners = new Set();
     this.viewportApplyDepth = 0;
     this.viewportGestureActive = false;
     this.viewportHeld = false;
@@ -801,7 +814,14 @@ export class Editor {
   }
 
   dispose() {
+    this.rasterCheckpoints.dispose();
     disposeEditor(this);
+  }
+
+  // Room wiring turns this on: committed raster pixels publish to the room
+  // at an idle checkpoint instead of only at save.
+  setRasterCheckpoints(enabled: boolean, options?: { idleMs?: number }) {
+    this.rasterCheckpoints.setEnabled(enabled, options);
   }
 
   getState() {
@@ -1077,6 +1097,23 @@ export class Editor {
 
   get zoom() {
     return this.viewportState.zoom;
+  }
+
+  // The person's pointer in world coordinates; null off the canvas.
+  get pointer() {
+    return this.pointerPoint;
+  }
+
+  setPointer(point: PointerPoint | null) {
+    setEditorPointer(this, point);
+  }
+
+  subscribePointer(listener: () => void) {
+    return subscribeEditorPointer(this, listener);
+  }
+
+  getCollaborators() {
+    return getCollaborators(this);
   }
 
   get viewport() {
@@ -3200,7 +3237,15 @@ export class Editor {
   // snapshots, direct record writes) reach the `nodes` projection here.
   syncNodesFromStore({ force = false } = {}) {
     const nodes = this.projection.project(this.store.getRecords(), { force });
+    const wasEditing = this.editingNodeId;
     this.getState().receiveNodes(nodes);
+
+    // The edited text went away (a peer deleted it); its edit step ends
+    // with it, or every later change folds into it and sync holds forever.
+    if (wasEditing && !this.editingNodeId && this.editingHistoryMark) {
+      this.commitHistoryStep(this.editingHistoryMark);
+      this.editingHistoryMark = null;
+    }
   }
 
   writeNodes(nodes: any[]) {

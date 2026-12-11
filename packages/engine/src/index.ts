@@ -29,6 +29,17 @@ export type {
   SvgImportResult,
 } from "./import/svg/svg-import-types";
 export {
+  type CollaboratorState,
+  getCollaboratorState,
+  isCursorInViewport,
+} from "./collaboration/collaborators";
+export { getCollaboratorColor } from "./collaboration/collaborator-color";
+export type { PunchAssetStore } from "./managers/asset-manager";
+export {
+  createPresenceState,
+  type PresenceUser,
+} from "./collaboration/presence-state";
+export {
   answerComment,
   type CommentAgentResult,
   type CommentRefusal,
@@ -398,7 +409,6 @@ export {
 } from "./transform/node-transform-matrix";
 export type { PixelGridTarget } from "./viewport/pixel-grid-target";
 export { getPixelGridTarget } from "./viewport/pixel-grid-target";
-export type { PunchAssetStore } from "./managers/asset-manager";
 export {
   type ExportDocument,
   type ExportRegion,
