@@ -35,7 +35,12 @@ fileAssociations:
 
 mac:
   category: public.app-category.graphics-design
-  icon: build_resources/Icon.icon
+  icon: build_resources/logo.icns
+  extendInfo:
+    CFBundleIconName: Icon
+  extraResources:
+    - from: build_resources/Assets.car
+      to: Assets.car
   hardenedRuntime: true
   gatekeeperAssess: false
   entitlements: build_resources/entitlements.mac.plist

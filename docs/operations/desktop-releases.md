@@ -87,3 +87,20 @@ After publishing, confirm these exist under the S3 `mac/` prefix:
 
 Then install or update from a prior packaged build to verify the updater
 downloads the new release.
+
+## Refresh the macOS icon
+
+Release Macs can package the icon without Icon Composer tooling. After editing
+`Icon.icon`, regenerate both resources on a Mac with Xcode 26 or newer and
+commit them together with the source.
+
+```bash
+cd apps/desktop
+mkdir -p artifacts/icon
+xcrun actool build_resources/Icon.icon --compile artifacts/icon \
+  --output-partial-info-plist artifacts/icon/info.plist --app-icon Icon \
+  --include-all-app-icons --target-device mac --platform macosx \
+  --minimum-deployment-target 26.0
+cp artifacts/icon/Assets.car build_resources/Assets.car
+cp artifacts/icon/Icon.icns build_resources/logo.icns
+```
