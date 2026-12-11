@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.0 - 2026-12-11
+
+### Added
+
+- Preview shadows, glows and layered effects before applying them. Give lettering editable vector depth with extrusion that follows warped text.
+- Turn on interface sounds in Settings › Appearance. Slider ticks rise in pitch as you drag faster.
+- Use MCP to place editable SVG artwork, inspect compact layer summaries, edit effects and preview screenshots against different backgrounds without changing the document.
+
+### Changed
+
+- The workspace now has floating document tabs, compact Layers and Properties panels, and a centered bottom toolbar with grouped tools.
+- New icons, coordinated dialogs and smaller notifications keep more of the canvas visible while you work.
+
 ## v0.12.0 - 2026-12-11
 
 ### Added
