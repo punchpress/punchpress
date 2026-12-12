@@ -1,5 +1,5 @@
 import { useId, useRef } from "react";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { useEffectValue, useUpdateEffect } from "./use-effect-controls";
 
 export const DepthPad = ({ effectId }: { effectId: string }) => {

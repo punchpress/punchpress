@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,10 +27,8 @@ export const MergeCurvesProvider = ({
   const [pendingMerge, setPendingMerge] = useState<PendingMergeCurves | null>(
     null
   );
-
-  useEffect(() => {
-    setPendingMerge((pending) => (pending?.editor === editor ? pending : null));
-  }, [editor]);
+  const activePendingMerge =
+    pendingMerge?.editor === editor ? pendingMerge : null;
 
   const mergeCurves = (nodeIds = editor.selectedNodeIds) => {
     if (!editor.canMergeCurves(nodeIds)) {
@@ -46,7 +44,7 @@ export const MergeCurvesProvider = ({
   };
 
   const confirmMerge = () => {
-    confirmMergeCurves(editor, pendingMerge);
+    confirmMergeCurves(editor, activePendingMerge);
     setPendingMerge(null);
   };
 
@@ -60,7 +58,7 @@ export const MergeCurvesProvider = ({
             setPendingMerge(null);
           }
         }}
-        open={pendingMerge?.editor === editor}
+        open={activePendingMerge !== null}
       >
         <DialogPopup
           bottomStickOnMobile={false}

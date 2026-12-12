@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
+import { useLayerThumbnail } from "@/editor-react/use-layer-thumbnail";
 import { cn } from "@/lib/utils";
-import { useLayerThumbnail } from "./use-layer-thumbnail";
+import { renderLayerThumbnail } from "./layer-thumbnail-render";
 
 export const ThumbnailImage = ({
   nodeId,
@@ -9,7 +10,7 @@ export const ThumbnailImage = ({
   nodeId: string;
   part: "content" | "mask" | "vectorMask";
 }) => {
-  const thumbnail = useLayerThumbnail(nodeId, part);
+  const thumbnail = useLayerThumbnail(nodeId, part, renderLayerThumbnail);
 
   if (!thumbnail) {
     return null;
@@ -30,19 +31,18 @@ export const ThumbnailImage = ({
 };
 
 const ThumbnailCanvas = ({ source }: { source: HTMLCanvasElement }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      if (!canvas) {
+        return;
+      }
 
-  useEffect(() => {
-    const canvas = ref.current;
-
-    if (!canvas) {
-      return;
-    }
-
-    canvas.width = source.width;
-    canvas.height = source.height;
-    canvas.getContext("2d")?.drawImage(source, 0, 0);
-  }, [source]);
+      canvas.width = source.width;
+      canvas.height = source.height;
+      canvas.getContext("2d")?.drawImage(source, 0, 0);
+    },
+    [source]
+  );
 
   return (
     <canvas

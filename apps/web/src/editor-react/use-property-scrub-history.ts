@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useEditor } from "../../../editor-react/use-editor";
+import { useEditor } from "./use-editor";
 
 export const usePropertyScrubHistory = (name = "edit properties") => {
   const editor = useEditor();

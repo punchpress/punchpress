@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type CopyState = "idle" | "copied" | "failed";
+export type CopyState = "idle" | "copied" | "failed";
 
 const COPIED_RESET_MS = 1600;
 
@@ -23,12 +23,22 @@ export const useCopyText = () => {
 
   const copy = async (text: string) => {
     try {
-      await window.navigator.clipboard.writeText(text);
+      const clipboard = window.navigator?.clipboard;
+
+      if (!clipboard) {
+        throw new Error("Clipboard API unavailable");
+      }
+
+      await clipboard.writeText(text);
       setCopyState("copied");
     } catch {
       setCopyState("failed");
     }
   };
 
-  return { copy, copyState };
+  const reset = () => {
+    setCopyState("idle");
+  };
+
+  return { copy, copyState, reset };
 };

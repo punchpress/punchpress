@@ -1,5 +1,5 @@
 import type { DesktopUpdateStatus } from "@punchpress/desktop-ipc";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 import { ExportIcon } from "@/components/icons/documents";
 import { Icon as GlyphView } from "@/components/icons/icon";
 import { ErrorIcon, LoadingIcon, SuccessIcon } from "@/components/icons/status";
@@ -10,26 +10,23 @@ import { cn } from "@/lib/utils";
 export const DesktopUpdateIndicator = () => {
   const { isDesktopShell, restartToUpdate, status } = useDesktopUpdateStatus();
   const isReady = status.phase === "ready";
-  const [actionState, setActionState] = useState<
-    "ready" | "preparing" | "restart"
-  >("ready");
   const [dismissedStatus, setDismissedStatus] =
     useState<DesktopUpdateStatus | null>(null);
 
-  useEffect(() => {
-    if (!isReady) {
-      setActionState("ready");
-    }
-  }, [isReady]);
+  const outputRef = useCallback(
+    (node: HTMLOutputElement | null) => {
+      if (
+        !node ||
+        (status.phase !== "up-to-date" && status.phase !== "error")
+      ) {
+        return;
+      }
 
-  useEffect(() => {
-    if (status.phase !== "up-to-date" && status.phase !== "error") {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => setDismissedStatus(status), 8000);
-    return () => window.clearTimeout(timeout);
-  }, [status]);
+      const timeout = window.setTimeout(() => setDismissedStatus(status), 8000);
+      return () => window.clearTimeout(timeout);
+    },
+    [status]
+  );
 
   const isManualFeedback =
     status.phase === "checking" || status.phase === "downloading"
@@ -56,6 +53,7 @@ export const DesktopUpdateIndicator = () => {
       <output
         aria-live="polite"
         className="no-drag pointer-events-auto flex h-full shrink-0 items-center gap-1.5 pr-3 text-(length:--chrome-text)"
+        ref={outputRef}
       >
         <GlyphView
           className={cn(
@@ -71,6 +69,18 @@ export const DesktopUpdateIndicator = () => {
       </output>
     );
   }
+
+  return <DesktopUpdateReadyButton restartToUpdate={restartToUpdate} />;
+};
+
+const DesktopUpdateReadyButton = ({
+  restartToUpdate,
+}: {
+  restartToUpdate: () => Promise<void>;
+}) => {
+  const [actionState, setActionState] = useState<
+    "ready" | "preparing" | "restart"
+  >("ready");
 
   const handleClick = () => {
     if (actionState === "restart") {

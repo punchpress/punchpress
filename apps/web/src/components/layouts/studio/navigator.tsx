@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons/editing";
 import { ThumbnailImage } from "@/components/panels/layers-panel/layer-thumbnail-frame";
 import { Button } from "@/components/ui/button";
@@ -6,6 +5,7 @@ import { PopoverTitle } from "@/components/ui/popover";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorViewportValue } from "@/editor-react/use-editor-viewport-value";
+import { useElementSize } from "@/platform/use-element-size";
 
 export const NavigatorPanel = () => {
   const editor = useEditor();
@@ -65,20 +65,7 @@ const HEIGHT = 134;
 const Overview = ({ ids }: { ids: string[] }) => {
   const editor = useEditor();
   const host = editor.hostRef;
-  const [size, setSize] = useState({
-    width: host?.clientWidth ?? 0,
-    height: host?.clientHeight ?? 0,
-  });
-  useEffect(() => {
-    if (!host) {
-      return;
-    }
-    const observer = new ResizeObserver(() =>
-      setSize({ width: host.clientWidth, height: host.clientHeight })
-    );
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, [host]);
+  const size = useElementSize(host);
   useEditorValue((_, state) => state.nodes);
   const { x, y, zoom } = useEditorViewportValue((e) => e.viewport);
   const bounds = editor.getSelectionBounds(ids);

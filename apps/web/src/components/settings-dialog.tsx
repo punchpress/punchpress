@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PaletteIcon } from "@/components/icons/color";
 import { SendIcon } from "@/components/icons/status";
 import { BotIcon, BugIcon } from "@/components/icons/system";
@@ -70,15 +70,16 @@ export const SettingsDialog = ({
 }) => {
   const [activeSectionId, setActiveSectionId] =
     useState<SectionId>(DEFAULT_SECTION_ID);
-  const SectionPanel = SECTION_PANELS[activeSectionId];
+  const [wasOpen, setWasOpen] = useState(open);
 
-  useEffect(() => {
-    if (open) {
-      return;
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) {
+      setActiveSectionId(DEFAULT_SECTION_ID);
     }
+  }
 
-    setActiveSectionId(DEFAULT_SECTION_ID);
-  }, [open]);
+  const SectionPanel = SECTION_PANELS[activeSectionId];
 
   const visibleSections = NAV_SECTIONS.map((section) => ({
     ...section,

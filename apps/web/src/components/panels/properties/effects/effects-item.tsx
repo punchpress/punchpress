@@ -5,13 +5,13 @@ import { Icon } from "@/components/icons/icon";
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { Button } from "@/components/ui/button";
 import { SortableItem } from "@/components/ui/sortable-list";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { formatColorWithOpacity } from "../appearance/appearance-paint-swatch";
 import { ColorField, FieldRow } from "../field-primitives";
 import { LayerRow } from "../layer-row";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
 import { EffectLabel } from "./effect-label";
 import {
   useEffectIndex,

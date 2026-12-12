@@ -6,7 +6,7 @@ import {
   type LocalFontCatalogState,
   type LocalFontOption,
 } from "@punchpress/punch-schema";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { ChevronDownIcon, SearchIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,8 +66,18 @@ export const FontPicker = ({
 
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setIsOpen(nextOpen);
+    if (!nextOpen) {
+      setQuery("");
+    }
+  };
+
+  const searchInputRef = useCallback((node: HTMLInputElement | null) => {
+    node?.focus();
+  }, []);
 
   const filteredFonts = useMemo(() => {
     return fonts.filter((font) => {
@@ -83,15 +93,6 @@ export const FontPicker = ({
     );
   }, [fonts, value]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      setQuery("");
-      return;
-    }
-
-    searchInputRef.current?.focus();
-  }, [isOpen]);
-
   const showActionButton =
     (state === "action-required" ||
       state === "permission-denied" ||
@@ -106,7 +107,7 @@ export const FontPicker = ({
     : false;
 
   return (
-    <Popover onOpenChange={setIsOpen} open={isOpen}>
+    <Popover onOpenChange={handleOpenChange} open={isOpen}>
       <PopoverTrigger
         className={selectTriggerVariants({ size: "field" })}
         type="button"
@@ -145,7 +146,7 @@ export const FontPicker = ({
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
                     event.preventDefault();
-                    setIsOpen(false);
+                    handleOpenChange(false);
                     return;
                   }
 
@@ -164,7 +165,7 @@ export const FontPicker = ({
             isOpen={isOpen}
             onSelect={(font) => {
               onValueChange(font);
-              setIsOpen(false);
+              handleOpenChange(false);
             }}
             selectedFont={selectedFont}
           />

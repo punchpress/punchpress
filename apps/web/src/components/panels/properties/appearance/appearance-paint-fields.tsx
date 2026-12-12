@@ -16,12 +16,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { ColorField, FieldRow } from "../field-primitives";
 import { NumberField } from "../number-field";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
 import {
   useAppearanceLayerSlot,
   useAppearanceLayerValue,

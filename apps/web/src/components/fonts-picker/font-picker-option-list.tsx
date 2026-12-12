@@ -2,7 +2,7 @@ import {
   areLocalFontsEqual,
   type LocalFontOption,
 } from "@punchpress/punch-schema";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
@@ -27,8 +27,15 @@ export const FontPickerOptionList = ({
   onSelect,
   selectedFont,
 }: FontPickerOptionListProps) => {
-  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (!isOpen) {
+      setScrollTop(0);
+    }
+  }
 
   const totalHeight = fonts.length * ROW_HEIGHT + LIST_PADDING * 2;
   const viewportHeight = Math.min(totalHeight, MAX_LIST_HEIGHT);
@@ -53,46 +60,42 @@ export const FontPickerOptionList = ({
     };
   }, [fonts.length, scrollTop, viewportHeight]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      setScrollTop(0);
-      return;
-    }
+  const scrollRef = useCallback(
+    (container: HTMLDivElement | null) => {
+      if (!(isOpen && container)) {
+        return;
+      }
 
-    const container = scrollRef.current;
+      const selectedIndex = selectedFont
+        ? fonts.findIndex((font) => areLocalFontsEqual(font, selectedFont))
+        : -1;
 
-    if (!container) {
-      return;
-    }
+      if (selectedIndex < 0) {
+        container.scrollTop = 0;
+        setScrollTop(0);
+        return;
+      }
 
-    const selectedIndex = selectedFont
-      ? fonts.findIndex((font) => areLocalFontsEqual(font, selectedFont))
-      : -1;
+      const rowTop = selectedIndex * ROW_HEIGHT;
+      const rowBottom = rowTop + ROW_HEIGHT;
+      const visibleTop = Math.max(0, container.scrollTop - LIST_PADDING);
+      const visibleBottom =
+        visibleTop + container.clientHeight - LIST_PADDING * 2;
 
-    if (selectedIndex < 0) {
-      container.scrollTop = 0;
-      setScrollTop(0);
-      return;
-    }
+      if (rowTop >= visibleTop && rowBottom <= visibleBottom) {
+        return;
+      }
 
-    const rowTop = selectedIndex * ROW_HEIGHT;
-    const rowBottom = rowTop + ROW_HEIGHT;
-    const visibleTop = Math.max(0, container.scrollTop - LIST_PADDING);
-    const visibleBottom =
-      visibleTop + container.clientHeight - LIST_PADDING * 2;
+      const nextScrollTop = Math.max(
+        0,
+        rowTop - container.clientHeight / 2 + ROW_HEIGHT / 2 + LIST_PADDING
+      );
 
-    if (rowTop >= visibleTop && rowBottom <= visibleBottom) {
-      return;
-    }
-
-    const nextScrollTop = Math.max(
-      0,
-      rowTop - container.clientHeight / 2 + ROW_HEIGHT / 2 + LIST_PADDING
-    );
-
-    container.scrollTop = nextScrollTop;
-    setScrollTop(nextScrollTop);
-  }, [fonts, isOpen, selectedFont]);
+      container.scrollTop = nextScrollTop;
+      setScrollTop(nextScrollTop);
+    },
+    [fonts, isOpen, selectedFont]
+  );
 
   if (fonts.length === 0) {
     return (
@@ -150,9 +153,14 @@ const FontPickerOptionRow = ({
 
   useEditorValue((currentEditor) => currentEditor.fontRevision);
 
-  useEffect(() => {
-    editor.preloadFontOptions([font]);
-  }, [editor, font]);
+  const rowRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (node) {
+        editor.preloadFontOptions([font]);
+      }
+    },
+    [editor, font]
+  );
 
   const previewState = editor.getFontPreviewState(font);
   const isLoading = previewState === "idle" || previewState === "loading";
@@ -166,6 +174,7 @@ const FontPickerOptionRow = ({
           : "text-foreground hover:bg-accent hover:text-accent-foreground"
       )}
       onClick={() => onSelect(font)}
+      ref={rowRef}
       type="button"
     >
       {isLoading ? (

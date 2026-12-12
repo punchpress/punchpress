@@ -1,12 +1,12 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
 import { useState } from "react";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { FieldRow, Section } from "../field-primitives";
 import { NumberField } from "../number-field";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
 
 // Node opacity in percent; it applies to the composited node, every layer at
 // once.

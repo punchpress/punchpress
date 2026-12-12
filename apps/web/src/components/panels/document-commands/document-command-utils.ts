@@ -10,36 +10,6 @@ export type DocumentCommand =
   | "save-as"
   | "save-folder";
 
-export const getDocumentCommandFromKeyEvent = (event: KeyboardEvent) => {
-  if (!(event.metaKey || event.ctrlKey) || event.altKey) {
-    return null;
-  }
-
-  const key = event.key.toLowerCase();
-
-  if (key === "o") {
-    return "open";
-  }
-
-  if (key === "n") {
-    return "new";
-  }
-
-  if (key === "e") {
-    return "export";
-  }
-
-  if (key === "s" && event.shiftKey) {
-    return "save-as";
-  }
-
-  if (key === "s") {
-    return "save";
-  }
-
-  return null;
-};
-
 export const getDocumentCommandErrorTitle = (command: DocumentCommand) => {
   if (command === "open" || command === "open-folder") {
     return "Couldn't open file";
