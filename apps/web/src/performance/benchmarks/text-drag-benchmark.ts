@@ -1,4 +1,8 @@
-import { createDefaultNode, createSolidAppearance } from "@punchpress/engine";
+import {
+  createDefaultNode,
+  createSolidAppearance,
+  type Editor,
+} from "@punchpress/engine";
 import {
   createPunchFileFromNodes,
   DEFAULT_LOCAL_FONT,
@@ -33,7 +37,7 @@ const createBenchmarkNodes = (nodeCount: number) => {
 };
 
 const waitForGeometryReady = async (
-  editor,
+  editor: Editor,
   nodeIds: string[],
   waitForFrame: () => Promise<number>
 ) => {

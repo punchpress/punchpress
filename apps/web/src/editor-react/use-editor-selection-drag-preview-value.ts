@@ -8,7 +8,7 @@ export const useEditorSelectionDragPreviewValue = <Value>(
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener) => editor.subscribeSelectionDragPreview(listener),
+    (listener: () => void) => editor.subscribeSelectionDragPreview(listener),
     () => editor.getSelectionDragPreviewRevision(),
     () => 0
   );

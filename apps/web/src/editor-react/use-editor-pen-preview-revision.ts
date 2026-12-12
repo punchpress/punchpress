@@ -8,7 +8,7 @@ export const useEditorPenPreviewRevision = (isPenToolActive: boolean) => {
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener) => editor.subscribeInteractionPreview(listener),
+    (listener: () => void) => editor.subscribeInteractionPreview(listener),
     () => (isPenToolActive ? editor.getInteractionPreviewRevision() : 0),
     () => 0
   );

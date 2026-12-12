@@ -1,16 +1,28 @@
+import type {
+  DesktopOpenedFolderResult,
+  DesktopOpenedMultiFileResult,
+} from "@punchpress/desktop-ipc";
 import { DEFAULT_DOCUMENT_BASE_NAME } from "@punchpress/punch-schema";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createConfiguredEditor } from "@/editor-react/create-configured-editor";
 import {
-  getShadowRecovery,
-  getShadowRecoveryKey,
-} from "@/platform/shadow-recovery";
-import { createRoomAssetStore } from "@/platform/sync/room-asset-store";
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createConfiguredEditor } from "@/editor-react/create-configured-editor";
 import { roomLink } from "@/platform/sync/room-link";
 import {
   getDocumentBaseName,
   normalizeOpenedMultiFile,
+  type PunchOpenedDocumentFile,
+  type PunchOpenedMultiFileCanvas,
 } from "@/platform/web-document-files";
+import {
+  normalizeDesktopFolder,
+  type OpenedFolderWorkspace,
+} from "@/platform/web-folder-workspace";
 import {
   createImageDocumentEditor,
   type OpenedImage,
@@ -26,137 +38,59 @@ import {
   createFileOpenQueue,
   findLiveMatchingFileTab,
 } from "./workspace-file-identity";
+import {
+  createFileTab,
+  createScratchpadTab,
+  createTabId,
+  getFileKey,
+  getTabTitle,
+  loadOpenedDocumentIntoEditor,
+  SCRATCHPAD_TAB_ID,
+} from "./workspace-tab-helpers";
+import type {
+  WorkspaceContextValue,
+  WorkspaceFileIdentityUpdate,
+  WorkspaceTab,
+} from "./workspace-types";
 
-const SCRATCHPAD_TAB_ID = "scratchpad";
-const LEADING_DOT_SLASH_RE = /^\.\//;
+type TabsUpdater =
+  | WorkspaceTab[]
+  | ((currentTabs: WorkspaceTab[]) => WorkspaceTab[]);
 
-const loadOpenedDocumentIntoEditor = async (editor, openedDocument) => {
-  if (openedDocument.projectFonts?.length) {
-    editor.setProjectFonts(openedDocument.projectFonts);
-  }
-  await editor.initializeLocalFonts().catch(() => undefined);
-
-  if (!openedDocument.contents.trimStart().startsWith("<")) {
-    return editor.loadDocument(openedDocument.contents);
-  }
-
-  const resolveAssetBytes = openedDocument.assets
-    ? (relativePath: string) =>
-        openedDocument.assets?.[
-          relativePath.replace(LEADING_DOT_SLASH_RE, "")
-        ] ?? null
-    : undefined;
-  const resolution = await editor.loadSvgDocument(openedDocument.contents, {
-    resolveAssetBytes,
-  });
-
-  if (resolution.isPunchPressSvg) {
-    return resolution;
-  }
-
-  const shadowKey = getShadowRecoveryKey(
-    openedDocument.fileHandle,
-    openedDocument.fileName
-  );
-  const shadowRecovery = await getShadowRecovery(shadowKey);
-
-  return shadowRecovery
-    ? {
-        ...resolution,
-        shadowRecovery,
-        strippedSvgSource: openedDocument.contents,
-      }
-    : resolution;
-};
-
-const createTabId = () => {
-  return `tab-${crypto.randomUUID()}`;
-};
-
-const getFileKey = (fileHandle) => {
-  if (!fileHandle) {
-    return null;
-  }
-
-  return typeof fileHandle === "string" ? fileHandle : null;
-};
-
-const getTabTitle = (tab) => {
-  if (tab.kind === "room") {
-    return tab.baseName;
-  }
-
-  if (tab.kind === "scratchpad") {
-    return "Scratchpad";
-  }
-
-  return tab.baseName || DEFAULT_DOCUMENT_BASE_NAME;
-};
-
-// With a room link the first tab is the room's document, in the
-// scratchpad's place: never closed, never autosaved locally.
-const createScratchpadTab = () =>
-  roomLink
-    ? {
-        baseName: roomLink.roomId,
-        editor: createConfiguredEditor({
-          assets: createRoomAssetStore(roomLink.serverUrl),
-        }),
-        fileHandle: null,
-        fileKey: null,
-        id: SCRATCHPAD_TAB_ID,
-        kind: "room",
-        storageKind: "svg",
-      }
-    : {
-        baseName: "Scratchpad",
-        editor: createConfiguredEditor(),
-        fileHandle: null,
-        fileKey: null,
-        id: SCRATCHPAD_TAB_ID,
-        kind: "scratchpad",
-        storageKind: "svg",
-      };
-
-const createFileTab = ({
-  baseName = DEFAULT_DOCUMENT_BASE_NAME,
-  editor,
-  storageKind = "svg",
-}) => ({
-  baseName,
-  editor,
-  fileHandle: null,
-  fileKey: null,
-  id: createTabId(),
-  kind: "file",
-  storageKind,
-});
-
-export const WorkspaceProvider = ({ children }) => {
-  const [tabs, setTabs] = useState(() => [createScratchpadTab()]);
-  const tabsRef = useRef(tabs);
+export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
+  const [tabs, setTabs] = useState<WorkspaceTab[]>(() => [
+    createScratchpadTab(),
+  ]);
+  const tabsRef = useRef<WorkspaceTab[]>(tabs);
   const [activeTabId, setActiveTabId] = useState(SCRATCHPAD_TAB_ID);
-  const scratchpadAutosaveRef = useRef(null);
+  const scratchpadAutosaveRef = useRef<ReturnType<
+    typeof createScratchpadAutosave
+  > | null>(null);
   const tabSwitchRequestRef = useRef(0);
-  const fileOpenQueueRef = useRef(null);
+  const fileOpenQueueRef = useRef<ReturnType<
+    typeof createFileOpenQueue
+  > | null>(null);
 
   if (!fileOpenQueueRef.current) {
     fileOpenQueueRef.current = createFileOpenQueue();
   }
+  const enqueueFileOpen = fileOpenQueueRef.current;
 
-  const updateTabs = useCallback((nextTabsOrUpdater) => {
-    const nextTabs =
-      typeof nextTabsOrUpdater === "function"
-        ? nextTabsOrUpdater(tabsRef.current)
-        : nextTabsOrUpdater;
+  const updateTabs: (nextTabsOrUpdater: TabsUpdater) => WorkspaceTab[] =
+    useCallback((nextTabsOrUpdater: TabsUpdater) => {
+      const nextTabs =
+        typeof nextTabsOrUpdater === "function"
+          ? nextTabsOrUpdater(tabsRef.current)
+          : nextTabsOrUpdater;
 
-    tabsRef.current = nextTabs;
-    setTabs(nextTabs);
-    return nextTabs;
-  }, []);
+      tabsRef.current = nextTabs;
+      setTabs(nextTabs);
+      return nextTabs;
+    }, []);
 
   const scratchpadEditor = tabs[0].editor;
-  const activeTab = tabs.find((tab) => tab.id === activeTabId) || tabs[0];
+  const activeTab =
+    tabs.find((tab: WorkspaceTab) => tab.id === activeTabId) || tabs[0];
   const activeEditor = activeTab.editor;
 
   const dirtyTabIds = useDirtyTabIds(tabs);
@@ -205,7 +139,7 @@ export const WorkspaceProvider = ({ children }) => {
   }, [scratchpadEditor]);
 
   const focusTab = useCallback(
-    async (tabId) => {
+    async (tabId: string) => {
       const requestId = ++tabSwitchRequestRef.current;
       if (activeTab.kind === "scratchpad" && tabId !== SCRATCHPAD_TAB_ID) {
         try {
@@ -224,8 +158,8 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const openDocumentTab = useCallback(
-    (openedDocument) => {
-      return fileOpenQueueRef.current(async () => {
+    (openedDocument: PunchOpenedDocumentFile) => {
+      return enqueueFileOpen(async () => {
         const existingTab = await findLiveMatchingFileTab(
           () => tabsRef.current,
           openedDocument.fileHandle
@@ -251,7 +185,7 @@ export const WorkspaceProvider = ({ children }) => {
 
         editor.markDocumentSaved();
 
-        const nextTab = {
+        const nextTab: WorkspaceTab = {
           baseName: getDocumentBaseName(openedDocument.fileName),
           editor,
           fileHandle: openedDocument.fileHandle,
@@ -267,12 +201,12 @@ export const WorkspaceProvider = ({ children }) => {
         return { ...resolution, editor };
       });
     },
-    [focusTab, updateTabs]
+    [enqueueFileOpen, focusTab, updateTabs]
   );
 
   const openFolderTab = useCallback(
-    (openedFolder) => {
-      return fileOpenQueueRef.current(async () => {
+    (openedFolder: DesktopOpenedFolderResult | OpenedFolderWorkspace) => {
+      return enqueueFileOpen(async () => {
         const existingTab = await findLiveMatchingFileTab(
           () => tabsRef.current,
           openedFolder.folderHandle
@@ -298,7 +232,21 @@ export const WorkspaceProvider = ({ children }) => {
 
         const editor = createConfiguredEditor();
         await editor.initializeLocalFonts().catch(() => undefined);
-        const resolution = await editor.loadFolderWorkspace(openedFolder);
+        const normalizedFolder =
+          typeof openedFolder.folderHandle === "string"
+            ? normalizeDesktopFolder(openedFolder as DesktopOpenedFolderResult)
+            : (openedFolder as OpenedFolderWorkspace);
+        if (!normalizedFolder) {
+          editor.dispose();
+          return {
+            empty: true,
+            folderName: openedFolder.folderName,
+            missingFonts: [],
+            replacementFont: null,
+            tier: 1,
+          };
+        }
+        const resolution = await editor.loadFolderWorkspace(normalizedFolder);
 
         if (resolution.empty) {
           editor.dispose();
@@ -307,7 +255,7 @@ export const WorkspaceProvider = ({ children }) => {
 
         editor.markDocumentSaved();
 
-        const nextTab = {
+        const nextTab: WorkspaceTab = {
           baseName: openedFolder.folderName || DEFAULT_DOCUMENT_BASE_NAME,
           editor,
           fileHandle: openedFolder.folderHandle,
@@ -323,7 +271,7 @@ export const WorkspaceProvider = ({ children }) => {
         return resolution;
       });
     },
-    [focusTab, updateTabs]
+    [enqueueFileOpen, focusTab, updateTabs]
   );
 
   const openImageTab = useCallback(
@@ -338,9 +286,13 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const openMultiFileTab = useCallback(
-    (openedMultiFile) => {
-      return fileOpenQueueRef.current(async () => {
-        const normalized = normalizeOpenedMultiFile(openedMultiFile);
+    (
+      openedMultiFile: DesktopOpenedMultiFileResult | PunchOpenedMultiFileCanvas
+    ) => {
+      return enqueueFileOpen(async () => {
+        const normalized = normalizeOpenedMultiFile(
+          openedMultiFile as DesktopOpenedMultiFileResult
+        );
         const editor = createConfiguredEditor();
         await editor.initializeLocalFonts().catch(() => undefined);
         const resolution = await editor.loadMultiFileCanvas(normalized);
@@ -358,7 +310,7 @@ export const WorkspaceProvider = ({ children }) => {
         return { ...resolution, editor };
       });
     },
-    [focusTab, updateTabs]
+    [enqueueFileOpen, focusTab, updateTabs]
   );
 
   const createNewFileTab = useCallback(
@@ -369,7 +321,8 @@ export const WorkspaceProvider = ({ children }) => {
         editor,
       });
 
-      if (request.artboard) {
+      const artboard = request.artboard;
+      if (artboard) {
         editor.run(() => {
           const nodeId = editor.getState().addArtboardNode(
             {
@@ -378,17 +331,17 @@ export const WorkspaceProvider = ({ children }) => {
             },
             {
               patch: {
-                height: request.artboard.height,
-                name: request.artboard.name,
-                width: request.artboard.width,
+                height: artboard.height,
+                name: artboard.name,
+                width: artboard.width,
               },
             }
           );
 
           if (nodeId) {
             editor.scheduleViewportFocus([nodeId], {
-              paddingX: request.artboard.width * 0.1,
-              paddingY: request.artboard.height * 0.1,
+              paddingX: artboard.width * 0.1,
+              paddingY: artboard.height * 0.1,
             });
           }
         });
@@ -401,7 +354,10 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const updateTabFileIdentity = useCallback(
-    (tabId, { baseName, fileHandle, storageKind }) => {
+    (
+      tabId: string,
+      { baseName, fileHandle, storageKind }: WorkspaceFileIdentityUpdate
+    ) => {
       updateTabs((currentTabs) =>
         currentTabs.map((tab) => {
           if (tab.id !== tabId || tab.kind !== "file") {
@@ -422,25 +378,30 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const updateActiveFileIdentity = useCallback(
-    (identity) => {
+    (identity: WorkspaceFileIdentityUpdate) => {
       updateTabFileIdentity(activeTabId, identity);
     },
     [activeTabId, updateTabFileIdentity]
   );
 
   const closeTab = useCallback(
-    (tabId) => {
+    (tabId: string) => {
       const currentTabs = tabsRef.current;
-      const tabIndex = currentTabs.findIndex((tab) => tab.id === tabId);
+      const tabIndex = currentTabs.findIndex(
+        (tab: WorkspaceTab) => tab.id === tabId
+      );
       const tab = currentTabs[tabIndex];
 
       if (!(tab && tab.id !== SCRATCHPAD_TAB_ID)) {
         return;
       }
 
-      const nextTabs = currentTabs.filter((entry) => entry.id !== tabId);
+      const nextTabs = currentTabs.filter(
+        (entry: WorkspaceTab) => entry.id !== tabId
+      );
       const currentActiveTab =
-        currentTabs.find((entry) => entry.id === activeTabId) || currentTabs[0];
+        currentTabs.find((entry: WorkspaceTab) => entry.id === activeTabId) ||
+        currentTabs[0];
       const nextActiveTab =
         activeTabId === tabId
           ? nextTabs[Math.max(0, tabIndex - 1)] || nextTabs[0]
@@ -455,7 +416,7 @@ export const WorkspaceProvider = ({ children }) => {
 
   const tabSummaries = useMemo(
     () =>
-      tabs.map((tab) => ({
+      tabs.map((tab: WorkspaceTab) => ({
         baseName: tab.baseName,
         editor: tab.editor,
         fileHandle: tab.fileHandle,
@@ -470,7 +431,7 @@ export const WorkspaceProvider = ({ children }) => {
     [activeTabId, dirtyTabIds, tabs]
   );
 
-  const value = useMemo(
+  const value = useMemo<WorkspaceContextValue>(
     () => ({
       activeEditor,
       activeTab: {

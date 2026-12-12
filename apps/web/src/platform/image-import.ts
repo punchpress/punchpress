@@ -79,7 +79,13 @@ const loadImageDimensions = (src: string) => {
   });
 };
 
-const getNaturalRasterSize = ({ height, width }) => {
+const getNaturalRasterSize = ({
+  height,
+  width,
+}: {
+  height: number;
+  width: number;
+}) => {
   if (!(width > 0 && height > 0)) {
     return {
       height: DEFAULT_IMAGE_SIZE,

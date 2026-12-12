@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { showEditorToast } from "@/components/ui/editor-toasts";
 
 /**
@@ -8,7 +9,7 @@ import { showEditorToast } from "@/components/ui/editor-toasts";
  * when the event belongs to node copy.
  */
 export const writePixelClipboard = (
-  editor,
+  editor: Editor,
   event: ClipboardEvent,
   kind: "copy" | "cut",
   toHtml: (content: unknown) => string
@@ -25,7 +26,12 @@ export const writePixelClipboard = (
 
   const cut = kind === "cut" ? editor.pixelSelection.cut() : null;
   const content = Promise.resolve(
-    cut ? cut.then((result) => result?.content) : editor.pixelSelection.copy()
+    cut
+      ? cut.then(
+          (result: { commit: () => void; content: unknown } | null) =>
+            result?.content
+        )
+      : editor.pixelSelection.copy()
   ).then((payload) => {
     if (!payload) {
       throw new Error("Nothing to copy.");
@@ -42,7 +48,11 @@ export const writePixelClipboard = (
 
   navigator.clipboard
     .write([item])
-    .then(() => cut?.then((result) => result?.commit()))
+    .then(() =>
+      cut?.then((result: { commit: () => void; content: unknown } | null) =>
+        result?.commit()
+      )
+    )
     .catch((error) => {
       console.error(error);
       showEditorToast(editor, {

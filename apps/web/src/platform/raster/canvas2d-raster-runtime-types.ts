@@ -1,0 +1,77 @@
+import type { RasterSurfaceResolver } from "@punchpress/engine";
+import type { Canvas2dRasterPresentation } from "./canvas2d-raster-display";
+import type { Canvas2dRasterSurface } from "./canvas2d-raster-surface";
+
+export interface RasterBox {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+export interface EnsureCanvas2dRasterSurfaceInput {
+  authoritative?: boolean;
+  bounds?: RasterBox;
+  height: number;
+  id: string;
+  sourceBounds?: RasterBox;
+  src: string;
+  width: number;
+}
+
+export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
+  cancelResample: (targetId: string) => void;
+  ensureSurface: (
+    input: EnsureCanvas2dRasterSurfaceInput
+  ) => Promise<Canvas2dRasterPresentation>;
+  getPresentation: (targetId: string) => Canvas2dRasterPresentation | null;
+  resetSurfaces: () => void;
+  shiftSurfaceBounds: (targetId: string, x: number, y: number) => void;
+  snapshotSurfaceAsync: (
+    targetId: string,
+    region: RasterBox,
+    sourceBounds?: RasterBox
+  ) => Promise<{
+    height: number;
+    pixelHeight: number;
+    pixelWidth: number;
+    src: string;
+    width: number;
+  } | null>;
+  subscribe: (listener: () => void) => () => void;
+  subscribePresentation: (targetId: string, listener: () => void) => () => void;
+}
+
+export interface CachedSurfaceSnapshot {
+  key: string;
+  result: {
+    height: number;
+    pixelHeight: number;
+    pixelWidth: number;
+    src: string;
+    width: number;
+  };
+}
+
+export interface PendingSurfaceSnapshot {
+  key: string;
+  promise: Promise<CachedSurfaceSnapshot["result"]>;
+}
+
+export interface SurfaceRecord {
+  cachedSnapshot: CachedSurfaceSnapshot | null;
+  key: string;
+  pendingSnapshot: PendingSurfaceSnapshot | null;
+  pixelVersion: number;
+  presentation: Canvas2dRasterPresentation;
+  source: string;
+  surface: Canvas2dRasterSurface;
+}
+
+export interface CreateSurfaceRecordInput {
+  bounds: RasterBox;
+  canvas: HTMLCanvasElement;
+  source: string;
+  sourceBounds: RasterBox;
+  targetId: string;
+}

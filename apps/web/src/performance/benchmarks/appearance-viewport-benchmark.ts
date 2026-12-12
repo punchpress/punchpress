@@ -261,66 +261,66 @@ const loadShadowedScene = async (
 
 // Plain, shadowed, and nested scenes share geometry, trajectory, and
 // selection; nested 60% groups have an opacity-1 structural twin.
-export const appearanceViewportBenchmarks = [
-  {
-    ids: {
-      pan: "appearance-pan-200-plain",
-      pinch: "appearance-viewport-200-plain",
-      stops: "appearance-zoom-stops-200-plain",
+export const appearanceViewportBenchmarks: PerformanceBenchmarkDefinition[] = (
+  [
+    {
+      ids: {
+        pan: "appearance-pan-200-plain",
+        pinch: "appearance-viewport-200-plain",
+        stops: "appearance-zoom-stops-200-plain",
+      },
+      label: "200, plain",
+      load: async (context) => {
+        await loadScene(context);
+      },
+      scene: "200 solid-fill shapes and text in one 4500 × 5400 artboard",
     },
-    label: "200, plain",
-    load: async (context) => {
-      await loadScene(context);
+    {
+      ids: {
+        pan: "appearance-pan-200-shadow-hard",
+        pinch: "appearance-viewport-200-shadow-hard",
+        stops: "appearance-zoom-stops-200-shadow-hard",
+      },
+      label: "200, shadow hard",
+      load: (context) => loadShadowedScene(context, hardShadow),
+      scene:
+        "the 200-node appearance scene with one hard 8/8 drop shadow per node",
     },
-    scene: "200 solid-fill shapes and text in one 4500 × 5400 artboard",
-  },
-  {
-    ids: {
-      pan: "appearance-pan-200-shadow-hard",
-      pinch: "appearance-viewport-200-shadow-hard",
-      stops: "appearance-zoom-stops-200-shadow-hard",
+    {
+      ids: {
+        pan: "appearance-pan-200-shadow-blur24",
+        pinch: "appearance-viewport-200-shadow-blur24",
+        stops: "appearance-zoom-stops-200-shadow-blur24",
+      },
+      label: "200, shadow blur 24",
+      load: (context) => loadShadowedScene(context, blurShadow),
+      scene:
+        "the 200-node appearance scene with one blur-24 8/8 drop shadow per node",
     },
-    label: "200, shadow hard",
-    load: (context) => loadShadowedScene(context, hardShadow),
-    scene:
-      "the 200-node appearance scene with one hard 8/8 drop shadow per node",
-  },
-  {
-    ids: {
-      pan: "appearance-pan-200-shadow-blur24",
-      pinch: "appearance-viewport-200-shadow-blur24",
-      stops: "appearance-zoom-stops-200-shadow-blur24",
+    {
+      ids: {
+        pan: "appearance-nested-groups-pan-200",
+        pinch: "appearance-nested-groups-viewport-200",
+        stops: "appearance-nested-groups-zoom-stops-200",
+      },
+      label: "200, nested 60% groups",
+      load: async (context) => {
+        await loadScene(context, { nestedGroups: true });
+      },
+      scene: "the 200 nodes in 20 stacks of three nested 60%-opacity groups",
     },
-    label: "200, shadow blur 24",
-    load: (context) => loadShadowedScene(context, blurShadow),
-    scene:
-      "the 200-node appearance scene with one blur-24 8/8 drop shadow per node",
-  },
-  {
-    ids: {
-      pan: "appearance-nested-groups-pan-200",
-      pinch: "appearance-nested-groups-viewport-200",
-      stops: "appearance-nested-groups-zoom-stops-200",
+    {
+      ids: {
+        pan: "appearance-nested-groups-opaque-pan-200",
+        pinch: "appearance-nested-groups-opaque-viewport-200",
+        stops: "appearance-nested-groups-opaque-zoom-stops-200",
+      },
+      label: "200, nested opaque groups",
+      load: async (context) => {
+        await loadScene(context, { nestedGroupOpacity: 1, nestedGroups: true });
+      },
+      scene:
+        "the nested-groups control: the same 20 stacks of three groups at opacity 1",
     },
-    label: "200, nested 60% groups",
-    load: async (context) => {
-      await loadScene(context, { nestedGroups: true });
-    },
-    scene: "the 200 nodes in 20 stacks of three nested 60%-opacity groups",
-  },
-  {
-    ids: {
-      pan: "appearance-nested-groups-opaque-pan-200",
-      pinch: "appearance-nested-groups-opaque-viewport-200",
-      stops: "appearance-nested-groups-opaque-zoom-stops-200",
-    },
-    label: "200, nested opaque groups",
-    load: async (context) => {
-      await loadScene(context, { nestedGroupOpacity: 1, nestedGroups: true });
-    },
-    scene:
-      "the nested-groups control: the same 20 stacks of three groups at opacity 1",
-  },
-].flatMap((variant: AppearanceViewportVariant) =>
-  createVariantBenchmarks(variant)
-);
+  ] satisfies AppearanceViewportVariant[]
+).flatMap(createVariantBenchmarks);

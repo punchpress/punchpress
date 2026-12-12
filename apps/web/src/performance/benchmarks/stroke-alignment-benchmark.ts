@@ -159,12 +159,14 @@ const unselectedStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
   label: "Stroke Width Scrub (unselected node)",
   run: (context) => {
     const { editor } = context;
-    const target = editor.nodes.find((node) => {
-      return (
-        node.appearance?.strokes?.length === 2 &&
-        !editor.selectedNodeIds.includes(node.id)
-      );
-    });
+    const target = editor.nodes.find(
+      (node: { appearance?: { strokes?: unknown[] }; id: string }) => {
+        return (
+          node.appearance?.strokes?.length === 2 &&
+          !editor.selectedNodeIds.includes(node.id)
+        );
+      }
+    );
 
     if (!target) {
       throw new Error("The stroke scene has no unselected stroked node.");

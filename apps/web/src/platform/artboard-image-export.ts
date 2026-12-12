@@ -2,6 +2,15 @@ import type { Editor } from "@punchpress/engine";
 import { addPngMetadata } from "@punchpress/render/png-metadata";
 import { rasterizeSvg } from "@punchpress/render/rasterize-svg";
 
+interface ExportableArtboard {
+  background?: string | null;
+  height: number;
+  id: string;
+  name?: string;
+  type: "artboard";
+  width: number;
+}
+
 const JPEG_QUALITY = 0.92;
 const JPEG_FALLBACK_BACKGROUND = "#ffffff";
 
@@ -10,23 +19,32 @@ const JPEG_FALLBACK_BACKGROUND = "#ffffff";
  * document's only artboard. Documents with several artboards and none
  * selected have no image target.
  */
-export const getImageExportArtboard = (editor: Editor) => {
+export const getImageExportArtboard = (
+  editor: Editor
+): ExportableArtboard | null => {
   const selected = editor.selectedNode;
 
   if (selected?.type === "artboard") {
     return selected;
   }
 
-  const artboards = editor.nodes.filter((node) => node.type === "artboard");
+  const artboards = editor.nodes.filter(
+    (node: { type: string }): node is ExportableArtboard =>
+      node.type === "artboard"
+  );
   return artboards.length === 1 ? artboards[0] : null;
 };
 
 // JPG has no transparency, so a transparent artboard flattens onto white.
 export const renderArtboardImage = async (
   editor: Editor,
-  artboard,
+  artboard: ExportableArtboard | null,
   format: "jpg" | "png"
 ) => {
+  if (!artboard) {
+    throw new Error("Could not render the artboard.");
+  }
+
   const svg = await editor.exportSelectedArtboardSvg(artboard.id, {
     metadata: false,
   });

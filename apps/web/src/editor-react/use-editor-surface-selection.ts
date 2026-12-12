@@ -1,12 +1,13 @@
+import type { Editor } from "@punchpress/engine";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import shallow from "zustand/shallow";
 import { useEditor } from "./use-editor";
 
-interface SelectionCache {
+interface SelectionCache<Value> {
   revision: number;
-  selector: unknown;
-  state: unknown;
-  value: unknown;
+  selector: (editor: Editor, state: ReturnType<Editor["getState"]>) => Value;
+  state: ReturnType<Editor["getState"]>;
+  value: Value;
 }
 
 // Like `useEditorSurfaceValue`, but re-renders only when the selected value
@@ -15,9 +16,11 @@ interface SelectionCache {
 // not re-render every node in a large document. The selector must read
 // everything the component renders from preview state: render bodies that
 // read live editor previews directly need `useEditorSurfaceValue`.
-export const useEditorSurfaceSelection = (selector) => {
+export const useEditorSurfaceSelection = <Value>(
+  selector: (editor: Editor, state: ReturnType<Editor["getState"]>) => Value
+): Value => {
   const editor = useEditor();
-  const cache = useRef<SelectionCache | null>(null);
+  const cache = useRef<SelectionCache<Value> | null>(null);
   const subscribe = useCallback(
     (listener: () => void) => {
       const unsubscribePreview = editor.subscribeInteractionPreview(listener);
@@ -36,7 +39,8 @@ export const useEditorSurfaceSelection = (selector) => {
     const cached = cache.current;
 
     if (
-      cached?.state === state &&
+      cached &&
+      cached.state === state &&
       cached.revision === revision &&
       cached.selector === selector
     ) {

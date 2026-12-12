@@ -94,7 +94,7 @@ const getSourceSize = (image: CanvasImageSource, axis: "height" | "width") => {
 
   return Math.max(
     1,
-    natural || Number((image as { width?: number })[axis]) || 1
+    natural || Number((image as { height?: number; width?: number })[axis]) || 1
   );
 };
 

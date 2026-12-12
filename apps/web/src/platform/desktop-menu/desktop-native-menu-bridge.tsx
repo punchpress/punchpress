@@ -1,5 +1,6 @@
 import type { DesktopEditorCommand } from "@punchpress/desktop-ipc";
 import {
+  type Editor,
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "@punchpress/engine";
@@ -16,7 +17,10 @@ import {
   getPixelSelectionCommandState,
 } from "./desktop-native-menu-state";
 
-const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
+const handleHistoryCommand = (
+  editor: Editor,
+  command: DesktopEditorCommand
+) => {
   if (command.type !== "history") {
     return false;
   }
@@ -32,7 +36,7 @@ const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
 
 // Edit > Select All: a focused text field selects its own text; an open
 // dialog or menu keeps the canvas selection as it is.
-const handleEditCommand = (editor, command: DesktopEditorCommand) => {
+const handleEditCommand = (editor: Editor, command: DesktopEditorCommand) => {
   if (command.type !== "edit") {
     return false;
   }
@@ -53,7 +57,7 @@ const handleEditCommand = (editor, command: DesktopEditorCommand) => {
   return true;
 };
 
-const handleViewCommand = (editor, command: DesktopEditorCommand) => {
+const handleViewCommand = (editor: Editor, command: DesktopEditorCommand) => {
   if (command.type !== "view") {
     return false;
   }
@@ -62,7 +66,10 @@ const handleViewCommand = (editor, command: DesktopEditorCommand) => {
   return true;
 };
 
-const handlePixelSelectionCommand = (editor, command: DesktopEditorCommand) => {
+const handlePixelSelectionCommand = (
+  editor: Editor,
+  command: DesktopEditorCommand
+) => {
   if (command.type !== "pixel-selection") {
     return false;
   }
@@ -72,7 +79,7 @@ const handlePixelSelectionCommand = (editor, command: DesktopEditorCommand) => {
 };
 
 const handleCompoundOperationCommand = (
-  editor,
+  editor: Editor,
   command: DesktopEditorCommand
 ) => {
   if (command.type !== "vector-compound-operation") {
@@ -89,8 +96,8 @@ const handleCompoundOperationCommand = (
 };
 
 const handleSelectionCommand = (
-  editor,
-  mergeCurves,
+  editor: Editor,
+  mergeCurves: () => void,
   command: DesktopEditorCommand
 ) => {
   if (command.type !== "selection") {

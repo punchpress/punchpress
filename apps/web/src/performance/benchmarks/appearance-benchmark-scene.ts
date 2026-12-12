@@ -128,7 +128,7 @@ const GROUP_OPACITY = 0.6;
 // Reparents the children in place; the store canonicalizes paint order.
 const nestInGroups = (
   artboardId: string,
-  children,
+  children: Array<{ parentId: string }>,
   depth: number,
   opacity: number
 ) => {

@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
@@ -106,11 +107,17 @@ function createRasterFrameBrushBenchmark({
           await waitForFrame();
         }
       } finally {
-        dispatchPointerEvent(window, "pointerup", path.at(-1), pointerId);
+        const lastPoint = path.at(-1);
+        if (lastPoint) {
+          dispatchPointerEvent(window, "pointerup", lastPoint, pointerId);
+        }
       }
       await waitForCommittedRaster(editor, waitForFrame);
 
-      const raster = editor.nodes.find((node) => node.parentId === FRAME_ID);
+      const raster = editor.nodes.find(
+        (node: { id: string; parentId?: string; type: string }) =>
+          node.parentId === FRAME_ID
+      );
 
       if (!(
         raster?.type === "image" &&
@@ -125,7 +132,7 @@ function createRasterFrameBrushBenchmark({
   };
 }
 
-const preExpandFrameRaster = async (editor) => {
+const preExpandFrameRaster = async (editor: Editor) => {
   editor.setActiveTool("brush");
   editor.setBrushSettings(
     {
@@ -166,9 +173,15 @@ const preExpandFrameRaster = async (editor) => {
   await session.complete({ point: points.at(-1) });
 };
 
-const waitForCommittedRaster = async (editor, waitForFrame) => {
+const waitForCommittedRaster = async (
+  editor: Editor,
+  waitForFrame: () => Promise<number>
+) => {
   for (let frame = 0; frame < 120; frame += 1) {
-    const raster = editor.nodes.find((node) => node.parentId === FRAME_ID);
+    const raster = editor.nodes.find(
+      (node: { id: string; parentId?: string; type: string }) =>
+        node.parentId === FRAME_ID
+    );
 
     if (
       raster?.type === "image" &&
@@ -217,7 +230,7 @@ const getPathPoint = (
   };
 };
 
-const setViewport = (editor) => {
+const setViewport = (editor: Editor) => {
   const viewport = {
     x: FRAME_WIDTH / 2,
     y: FRAME_HEIGHT / 2,

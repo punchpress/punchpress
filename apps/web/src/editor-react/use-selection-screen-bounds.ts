@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useCallback } from "react";
 import { useEditor } from "./use-editor";
 import { useEditorSignalValue } from "./use-value";
@@ -34,7 +35,7 @@ export const useSelectionScreenBounds = (): ScreenBounds | null => {
   );
 };
 
-const readSelectionScreenBounds = (editor): ScreenBounds | null => {
+const readSelectionScreenBounds = (editor: Editor): ScreenBounds | null => {
   const bounds =
     editor.selectedNodeIds.length > 0
       ? editor.getSelectionPreviewBounds()

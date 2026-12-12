@@ -88,7 +88,10 @@ export const useFocusManager = (
     editors.add(editor);
 
     const unsubscribe = editor.sessionStore.subscribe(
-      (state, previousState) => {
+      (
+        state: { isFocused: boolean },
+        previousState: { isFocused: boolean }
+      ) => {
         if (state.isFocused === previousState.isFocused) {
           return;
         }

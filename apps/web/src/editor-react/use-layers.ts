@@ -26,7 +26,8 @@ const readLayerTree = (editor: Editor) => {
   const cached = treeCache.get(editor);
 
   if (
-    cached?.nodes === nodes &&
+    cached &&
+    cached.nodes === nodes &&
     cached.selectedNodeIds === selectedNodeIds &&
     cached.activeLayerId === activeLayerId
   ) {

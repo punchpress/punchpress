@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { Button } from "@/components/ui/button";
 import { useSync } from "@/editor-react/use-sync";
 import { useWorkspace } from "@/workspace/use-workspace";
@@ -8,6 +9,21 @@ import { getRoomSocketUrl, type RoomLink, TAB_ID } from "./room-link";
 // Binds the room tab's editor, not the active one: other tabs are local files.
 export const RoomSync = ({ link }: { link: RoomLink }) => {
   const editor = useWorkspace().roomEditor;
+
+  if (!editor) {
+    return null;
+  }
+
+  return <RoomSyncSession editor={editor} link={link} />;
+};
+
+const RoomSyncSession = ({
+  editor,
+  link,
+}: {
+  editor: Editor;
+  link: RoomLink;
+}) => {
   const sync = useSync({
     editor,
     sessionId: TAB_ID,

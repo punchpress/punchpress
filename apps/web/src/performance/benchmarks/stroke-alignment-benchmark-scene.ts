@@ -137,7 +137,10 @@ const createStrokeLayer = (id: string, color: string, align: StrokeAlign) => {
 
 type TextWarp = TextNodeDocument["warp"];
 
-const getTextWarp = (warp: StrokeTextWarp, node): TextWarp => {
+const getTextWarp = (
+  warp: StrokeTextWarp,
+  node: Parameters<typeof getDefaultWarp>[1]
+): TextWarp => {
   if (warp === "flat") {
     return { kind: "none" };
   }

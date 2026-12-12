@@ -25,7 +25,7 @@ export const useCollaborators = () => {
       return;
     }
     const timer = setInterval(
-      () => setTick((tick) => tick + 1),
+      () => setTick((tick: number) => tick + 1),
       STATE_CHECK_MS
     );
     return () => clearInterval(timer);
@@ -34,6 +34,7 @@ export const useCollaborators = () => {
   const now = Date.now();
 
   return collaborators.filter(
-    (presence) => getCollaboratorState(presence, now) !== "inactive"
+    (presence: Parameters<typeof getCollaboratorState>[0]) =>
+      getCollaboratorState(presence, now) !== "inactive"
   );
 };

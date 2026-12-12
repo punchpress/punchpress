@@ -41,7 +41,9 @@ export const getExportTargetFrameIds = (
     return [];
   }
 
-  const allArtboards = editor.nodes.filter((node) => node.type === "artboard");
+  const allArtboards = editor.nodes.filter(
+    (node: { id: string; type: string }) => node.type === "artboard"
+  );
   return allArtboards.length === 1 ? [allArtboards[0].id] : [];
 };
 
@@ -88,7 +90,7 @@ export const runExportTargetForFrames = async ({
       exportedNodeIds.add(id);
     }
   }
-  const exportedNodes = editor.nodes.filter((node) =>
+  const exportedNodes = editor.nodes.filter((node: { id: string }) =>
     exportedNodeIds.has(node.id)
   );
   const missingFonts = getMissingDocumentFonts(

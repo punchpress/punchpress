@@ -388,7 +388,7 @@ export class PerformanceController {
     spanSamples: Map<string, number[]>;
     startedAtIso: string;
     startedAtMs: number;
-  };
+  } = null;
 
   frameId = 0;
   liveCaptureRetainCount = 0;

@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import type { WorkspaceContextValue } from "./workspace-types";
 
 export interface NewFileTabRequest {
   artboard?: {
@@ -9,4 +10,6 @@ export interface NewFileTabRequest {
   baseName?: string;
 }
 
-export const WorkspaceContext = createContext(null);
+export const WorkspaceContext = createContext<WorkspaceContextValue | null>(
+  null
+);

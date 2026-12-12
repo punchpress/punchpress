@@ -3,6 +3,7 @@ import {
   type Editor,
   type PresenceUser,
 } from "@punchpress/engine";
+import type { PunchRecord } from "@punchpress/punch-schema";
 import {
   ClientWebSocketAdapter,
   SyncClient,
@@ -43,7 +44,7 @@ export const useSync = ({
 
   useEffect(() => {
     setState({ status: "loading" });
-    const socket = new ClientWebSocketAdapter(() => {
+    const socket = new ClientWebSocketAdapter<PunchRecord>(() => {
       const url = new URL(uri);
       url.searchParams.set("sessionId", sessionId);
       return url.toString();
