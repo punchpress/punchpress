@@ -238,223 +238,233 @@ const rotateSelectionSlowlyWithoutRelease = async (
   await page.waitForTimeout(16);
 };
 
-test("rotates a selected text node from the moveable selection", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-single.svg");
-  const nodeId = "rotate-node";
+test(
+  "rotates a selected text node from the moveable selection",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-rotate-single.svg");
+    const nodeId = "rotate-node";
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
 
-  await waitForNodeReady(page, nodeId);
-  await zoomOut(page, 5);
-  await pauseForUi(page);
+    await waitForNodeReady(page, nodeId);
+    await zoomOut(page, 5);
+    await pauseForUi(page);
 
-  const before = await waitForNodeReady(page, nodeId);
+    const before = await waitForNodeReady(page, nodeId);
 
-  await rotateSelectionFromCorner(page);
-  await pauseForUi(page);
+    await rotateSelectionFromCorner(page);
+    await pauseForUi(page);
 
-  const after = await waitForNodeReady(page, nodeId);
-  const beforeCenter = getRectCenter(before.elementRect);
-  const afterCenter = getRectCenter(after.elementRect);
+    const after = await waitForNodeReady(page, nodeId);
+    const beforeCenter = getRectCenter(before.elementRect);
+    const afterCenter = getRectCenter(after.elementRect);
 
-  expect(Math.abs(after.rotation)).toBeGreaterThan(5);
-  expect(after.x).toBeCloseTo(before.x, 1);
-  expect(after.y).toBeCloseTo(before.y, 1);
-  expect(afterCenter.x).toBeCloseTo(beforeCenter.x, 1);
-  expect(afterCenter.y).toBeCloseTo(beforeCenter.y, 1);
-});
-
-test("keeps single-node handles centered on the overlay corners", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "scaled-text-node.svg");
-  const nodeId = "scaled-node";
-
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
-  await pauseForUi(page);
-  await waitForSelectionHandles(page);
-
-  const snapshot = await getSingleNodeOverlayCorners(page);
-
-  expect(snapshot).not.toBeNull();
-
-  for (const corner of ["nw", "ne", "sw", "se"]) {
-    const handle = snapshot?.handles?.[corner];
-    const overlayCorner = snapshot?.corners?.[corner];
-
-    expect(handle).not.toBeNull();
-    expect(overlayCorner).not.toBeNull();
-    expect(Math.abs((handle?.x || 0) - (overlayCorner?.x || 0))).toBeLessThan(
-      4
-    );
-    expect(Math.abs((handle?.y || 0) - (overlayCorner?.y || 0))).toBeLessThan(
-      4
-    );
+    expect(Math.abs(after.rotation)).toBeGreaterThan(5);
+    expect(after.x).toBeCloseTo(before.x, 1);
+    expect(after.y).toBeCloseTo(before.y, 1);
+    expect(afterCenter.x).toBeCloseTo(beforeCenter.x, 1);
+    expect(afterCenter.y).toBeCloseTo(beforeCenter.y, 1);
   }
-});
+);
 
-test("rotates a selected group of text nodes around the shared selection center", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.svg");
-  const firstNodeId = "rotate-first-node";
-  const secondNodeId = "rotate-second-node";
+test(
+  "keeps single-node handles centered on the overlay corners",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "scaled-text-node.svg");
+    const nodeId = "scaled-node";
 
-  await waitForNodeReady(page, firstNodeId);
-  await waitForNodeReady(page, secondNodeId);
-  await zoomOut(page, 5);
-  await pauseForUi(page);
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await pauseForUi(page);
+    await waitForSelectionHandles(page);
 
-  const beforeFirst = await waitForNodeReady(page, firstNodeId);
-  const beforeSecond = await waitForNodeReady(page, secondNodeId);
+    const snapshot = await getSingleNodeOverlayCorners(page);
 
-  await page.getByRole("button", { name: "Rotate first" }).first().click();
-  await shiftClickLayer(page, "Rotate second");
-  await pauseForUi(page);
+    expect(snapshot).not.toBeNull();
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([firstNodeId, secondNodeId]);
+    for (const corner of ["nw", "ne", "sw", "se"]) {
+      const handle = snapshot?.handles?.[corner];
+      const overlayCorner = snapshot?.corners?.[corner];
 
-  const groupCenter = {
-    x:
-      (Math.min(beforeFirst.elementRect.left, beforeSecond.elementRect.left) +
-        Math.max(
-          beforeFirst.elementRect.right,
-          beforeSecond.elementRect.right
-        )) /
-      2,
-    y:
-      (Math.min(beforeFirst.elementRect.top, beforeSecond.elementRect.top) +
-        Math.max(
-          beforeFirst.elementRect.bottom,
-          beforeSecond.elementRect.bottom
-        )) /
-      2,
-  };
+      expect(handle).not.toBeNull();
+      expect(overlayCorner).not.toBeNull();
+      expect(Math.abs((handle?.x || 0) - (overlayCorner?.x || 0))).toBeLessThan(
+        4
+      );
+      expect(Math.abs((handle?.y || 0) - (overlayCorner?.y || 0))).toBeLessThan(
+        4
+      );
+    }
+  }
+);
 
-  await rotateSelectionFromCorner(page);
-  await pauseForUi(page);
+test(
+  "rotates a selected group of text nodes around the shared selection center",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-rotate-group.svg");
+    const firstNodeId = "rotate-first-node";
+    const secondNodeId = "rotate-second-node";
 
-  const afterFirst = await waitForNodeReady(page, firstNodeId);
-  const afterSecond = await waitForNodeReady(page, secondNodeId);
-  const rotationDelta = afterFirst.rotation - beforeFirst.rotation;
+    await waitForNodeReady(page, firstNodeId);
+    await waitForNodeReady(page, secondNodeId);
+    await zoomOut(page, 5);
+    await pauseForUi(page);
 
-  const expectedFirstCenter = rotatePointAround(
-    getRectCenter(beforeFirst.elementRect),
-    groupCenter,
-    rotationDelta
-  );
-  const expectedSecondCenter = rotatePointAround(
-    getRectCenter(beforeSecond.elementRect),
-    groupCenter,
-    rotationDelta
-  );
-  const afterFirstCenter = getRectCenter(afterFirst.elementRect);
-  const afterSecondCenter = getRectCenter(afterSecond.elementRect);
+    const beforeFirst = await waitForNodeReady(page, firstNodeId);
+    const beforeSecond = await waitForNodeReady(page, secondNodeId);
 
-  expect(Math.abs(rotationDelta)).toBeGreaterThan(5);
-  expect(afterSecond.rotation - beforeSecond.rotation).toBeCloseTo(
-    rotationDelta,
-    1
-  );
-  expect(afterFirstCenter.x).toBeCloseTo(expectedFirstCenter.x, 1);
-  expect(afterFirstCenter.y).toBeCloseTo(expectedFirstCenter.y, 1);
-  expect(afterSecondCenter.x).toBeCloseTo(expectedSecondCenter.x, 1);
-  expect(afterSecondCenter.y).toBeCloseTo(expectedSecondCenter.y, 1);
-});
+    await page.getByRole("button", { name: "Rotate first" }).first().click();
+    await shiftClickLayer(page, "Rotate second");
+    await pauseForUi(page);
 
-test("rotating an actual group keeps a stable rotated selection box", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.svg");
-  await zoomOut(page, 5);
-  await pauseForUi(page);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([firstNodeId, secondNodeId]);
 
-  const firstNodeId = "basic-group-first-node";
-  const groupNodeId = "basic-group-node";
-  const secondNodeId = "basic-group-second-node";
+    const groupCenter = {
+      x:
+        (Math.min(beforeFirst.elementRect.left, beforeSecond.elementRect.left) +
+          Math.max(
+            beforeFirst.elementRect.right,
+            beforeSecond.elementRect.right
+          )) /
+        2,
+      y:
+        (Math.min(beforeFirst.elementRect.top, beforeSecond.elementRect.top) +
+          Math.max(
+            beforeFirst.elementRect.bottom,
+            beforeSecond.elementRect.bottom
+          )) /
+        2,
+    };
 
-  await waitForNodeReady(page, firstNodeId);
-  await waitForNodeReady(page, secondNodeId);
-  await clickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await rotateSelectionFromCorner(page);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([groupNodeId]);
+    const afterFirst = await waitForNodeReady(page, firstNodeId);
+    const afterSecond = await waitForNodeReady(page, secondNodeId);
+    const rotationDelta = afterFirst.rotation - beforeFirst.rotation;
 
-  await startSelectionHandleAngleCapture(page);
-  await rotateSelectionSlowlyWithoutRelease(page, {
-    drag: { x: 220, y: 160 },
-    steps: 32,
-  });
-  const angleSamples = await stopSelectionHandleAngleCapture(page);
-  const liveRotation = await page.evaluate((nodeId) => {
-    const node = window.__PUNCHPRESS_EDITOR__
-      ?.getDebugDump()
-      ?.nodes.find((item) => item.id === nodeId);
+    const expectedFirstCenter = rotatePointAround(
+      getRectCenter(beforeFirst.elementRect),
+      groupCenter,
+      rotationDelta
+    );
+    const expectedSecondCenter = rotatePointAround(
+      getRectCenter(beforeSecond.elementRect),
+      groupCenter,
+      rotationDelta
+    );
+    const afterFirstCenter = getRectCenter(afterFirst.elementRect);
+    const afterSecondCenter = getRectCenter(afterSecond.elementRect);
 
-    return node?.rotation ?? null;
-  }, firstNodeId);
+    expect(Math.abs(rotationDelta)).toBeGreaterThan(5);
+    expect(afterSecond.rotation - beforeSecond.rotation).toBeCloseTo(
+      rotationDelta,
+      1
+    );
+    expect(afterFirstCenter.x).toBeCloseTo(expectedFirstCenter.x, 1);
+    expect(afterFirstCenter.y).toBeCloseTo(expectedFirstCenter.y, 1);
+    expect(afterSecondCenter.x).toBeCloseTo(expectedSecondCenter.x, 1);
+    expect(afterSecondCenter.y).toBeCloseTo(expectedSecondCenter.y, 1);
+  }
+);
 
-  await page.mouse.up();
+test(
+  "rotating an actual group keeps a stable rotated selection box",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "group-basic.svg");
+    await zoomOut(page, 5);
+    await pauseForUi(page);
 
-  const firstRotatedSampleIndex = angleSamples.findIndex((sample) => {
-    return typeof sample.angle === "number" && Math.abs(sample.angle) > 8;
-  });
+    const firstNodeId = "basic-group-first-node";
+    const groupNodeId = "basic-group-node";
+    const secondNodeId = "basic-group-second-node";
 
-  expect(Math.abs(liveRotation || 0)).toBeGreaterThan(8);
-  expect(firstRotatedSampleIndex).toBeGreaterThanOrEqual(0);
+    await waitForNodeReady(page, firstNodeId);
+    await waitForNodeReady(page, secondNodeId);
+    await clickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  const uprightSamplesAfterRotation = angleSamples
-    .slice(firstRotatedSampleIndex)
-    .filter((sample) => typeof sample.angle === "number")
-    .filter((sample) => Math.abs(sample.angle) < 4);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([groupNodeId]);
 
-  expect(uprightSamplesAfterRotation).toEqual([]);
-});
+    await startSelectionHandleAngleCapture(page);
+    await rotateSelectionSlowlyWithoutRelease(page, {
+      drag: { x: 220, y: 160 },
+      steps: 32,
+    });
+    const angleSamples = await stopSelectionHandleAngleCapture(page);
+    const liveRotation = await page.evaluate((nodeId) => {
+      const node = window.__PUNCHPRESS_EDITOR__
+        ?.getDebugDump()
+        ?.nodes.find((item) => item.id === nodeId);
 
-test("group rotation overlay stays stable through release", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.svg");
-  const firstNodeId = "rotate-first-node";
-  const secondNodeId = "rotate-second-node";
+      return node?.rotation ?? null;
+    }, firstNodeId);
 
-  await waitForNodeReady(page, firstNodeId);
-  await waitForNodeReady(page, secondNodeId);
-  await zoomOut(page, 5);
-  await pauseForUi(page);
+    await page.mouse.up();
 
-  await page.getByRole("button", { name: "Rotate first" }).first().click();
-  await shiftClickLayer(page, "Rotate second");
-  await pauseForUi(page);
+    const firstRotatedSampleIndex = angleSamples.findIndex((sample) => {
+      return typeof sample.angle === "number" && Math.abs(sample.angle) > 8;
+    });
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([firstNodeId, secondNodeId]);
+    expect(Math.abs(liveRotation || 0)).toBeGreaterThan(8);
+    expect(firstRotatedSampleIndex).toBeGreaterThanOrEqual(0);
 
-  await rotateSelectionFromCornerWithoutRelease(page);
-  const beforeReleaseSelection = await waitForSelectionHandles(page);
+    const uprightSamplesAfterRotation = angleSamples
+      .slice(firstRotatedSampleIndex)
+      .filter((sample) => typeof sample.angle === "number")
+      .filter((sample) => Math.abs(sample.angle) < 4);
 
-  await page.mouse.up();
-  await pauseForUi(page);
+    expect(uprightSamplesAfterRotation).toEqual([]);
+  }
+);
 
-  const afterFirst = await waitForNodeReady(page, firstNodeId);
-  const afterSecond = await waitForNodeReady(page, secondNodeId);
-  const afterReleaseSelection = await waitForSelectionHandles(page);
-  const beforeReleaseRect = getHandleRect(beforeReleaseSelection.handles);
-  const afterReleaseRect = getHandleRect(afterReleaseSelection.handles);
+test(
+  "group rotation overlay stays stable through release",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-rotate-group.svg");
+    const firstNodeId = "rotate-first-node";
+    const secondNodeId = "rotate-second-node";
 
-  expect(afterFirst.elementRect).not.toBeNull();
-  expect(afterSecond.elementRect).not.toBeNull();
-  expectRectsClose(beforeReleaseRect, afterReleaseRect);
-});
+    await waitForNodeReady(page, firstNodeId);
+    await waitForNodeReady(page, secondNodeId);
+    await zoomOut(page, 5);
+    await pauseForUi(page);
+
+    await page.getByRole("button", { name: "Rotate first" }).first().click();
+    await shiftClickLayer(page, "Rotate second");
+    await pauseForUi(page);
+
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([firstNodeId, secondNodeId]);
+
+    await rotateSelectionFromCornerWithoutRelease(page);
+    const beforeReleaseSelection = await waitForSelectionHandles(page);
+
+    await page.mouse.up();
+    await pauseForUi(page);
+
+    const afterFirst = await waitForNodeReady(page, firstNodeId);
+    const afterSecond = await waitForNodeReady(page, secondNodeId);
+    const afterReleaseSelection = await waitForSelectionHandles(page);
+    const beforeReleaseRect = getHandleRect(beforeReleaseSelection.handles);
+    const afterReleaseRect = getHandleRect(afterReleaseSelection.handles);
+
+    expect(afterFirst.elementRect).not.toBeNull();
+    expect(afterSecond.elementRect).not.toBeNull();
+    expectRectsClose(beforeReleaseRect, afterReleaseRect);
+  }
+);

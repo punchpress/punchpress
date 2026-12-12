@@ -115,23 +115,25 @@ for (const dpr of [2, 1]) {
       viewport: { height: 900, width: 1400 },
     });
 
-    test("aligned strokes paint on their side across the zoom ladder, after reload, and in export", async ({
-      page,
-    }) => {
-      test.setTimeout(240_000);
-      await gotoEditor(page);
-      await loadDocument(page, ALIGNMENT_DOCUMENT);
-      await sweep(page, dpr, "loaded");
-      await expectStrokedText(page, "loaded");
-      await expectExportParity(page, dpr);
+    test(
+      "aligned strokes paint on their side across the zoom ladder, after reload, and in export",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        test.setTimeout(240_000);
+        await gotoEditor(page);
+        await loadDocument(page, ALIGNMENT_DOCUMENT);
+        await sweep(page, dpr, "loaded");
+        await expectStrokedText(page, "loaded");
+        await expectExportParity(page, dpr);
 
-      const saved = await page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
-      });
+        const saved = await page.evaluate(() => {
+          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+        });
 
-      await loadDocument(page, saved);
-      await sweep(page, dpr, "reloaded");
-      await expectStrokedText(page, "reloaded");
-    });
+        await loadDocument(page, saved);
+        await sweep(page, dpr, "reloaded");
+        await expectStrokedText(page, "reloaded");
+      }
+    );
   });
 }

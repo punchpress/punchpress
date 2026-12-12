@@ -132,82 +132,88 @@ const readPointerTargets = (page) => {
   });
 };
 
-test("hovering and clicking between letters targets the text", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadNodes(page, [TEXT_NODE]);
+test(
+  "hovering and clicking between letters targets the text",
+  { tag: ["@selection", "@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadNodes(page, [TEXT_NODE]);
 
-  const gap = await getLetterGapPoint(page);
+    const gap = await getLetterGapPoint(page);
 
-  expect(gap).not.toBeNull();
+    expect(gap).not.toBeNull();
 
-  if (!gap) {
-    return;
+    if (!gap) {
+      return;
+    }
+
+    await page.mouse.move(gap.x, gap.y);
+    await expect
+      .poll(async () => (await readPointerTargets(page)).hovered)
+      .toBe("text-node");
+
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await readPointerTargets(page)).selected)
+      .toEqual(["text-node"]);
   }
+);
 
-  await page.mouse.move(gap.x, gap.y);
-  await expect
-    .poll(async () => (await readPointerTargets(page)).hovered)
-    .toBe("text-node");
+test(
+  "between letters, artwork behind the text takes the hover and click",
+  { tag: ["@selection", "@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadNodes(page, [BEHIND_SHAPE, TEXT_NODE]);
 
-  await page.mouse.down();
-  await page.mouse.up();
-  await expect
-    .poll(async () => (await readPointerTargets(page)).selected)
-    .toEqual(["text-node"]);
-});
+    const gap = await getLetterGapPoint(page);
 
-test("between letters, artwork behind the text takes the hover and click", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadNodes(page, [BEHIND_SHAPE, TEXT_NODE]);
+    expect(gap).not.toBeNull();
 
-  const gap = await getLetterGapPoint(page);
+    if (!gap) {
+      return;
+    }
 
-  expect(gap).not.toBeNull();
+    await page.mouse.move(gap.x, gap.y);
+    await expect
+      .poll(async () => (await readPointerTargets(page)).hovered)
+      .toBe("shape-node");
 
-  if (!gap) {
-    return;
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await readPointerTargets(page)).selected)
+      .toEqual(["shape-node"]);
   }
+);
 
-  await page.mouse.move(gap.x, gap.y);
-  await expect
-    .poll(async () => (await readPointerTargets(page)).hovered)
-    .toBe("shape-node");
+test(
+  "hovering inside an unfilled shape targets the shape",
+  { tag: ["@selection", "@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadNodes(page, [UNFILLED_SHAPE, TEXT_NODE]);
 
-  await page.mouse.down();
-  await page.mouse.up();
-  await expect
-    .poll(async () => (await readPointerTargets(page)).selected)
-    .toEqual(["shape-node"]);
-});
+    const center = await page.evaluate(() => {
+      const rect = document
+        .querySelector(".canvas-node[data-node-id='shape-node']")
+        ?.getBoundingClientRect();
 
-test("hovering inside an unfilled shape targets the shape", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadNodes(page, [UNFILLED_SHAPE, TEXT_NODE]);
+      return rect
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : null;
+    });
 
-  const center = await page.evaluate(() => {
-    const rect = document
-      .querySelector(".canvas-node[data-node-id='shape-node']")
-      ?.getBoundingClientRect();
+    expect(center).not.toBeNull();
 
-    return rect
-      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-      : null;
-  });
+    if (!center) {
+      return;
+    }
 
-  expect(center).not.toBeNull();
-
-  if (!center) {
-    return;
+    await page.mouse.move(center.x, center.y);
+    await expect
+      .poll(async () => (await readPointerTargets(page)).hovered)
+      .toBe("shape-node");
   }
-
-  await page.mouse.move(center.x, center.y);
-  await expect
-    .poll(async () => (await readPointerTargets(page)).hovered)
-    .toBe("shape-node");
-});
+);

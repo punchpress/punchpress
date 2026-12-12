@@ -982,364 +982,384 @@ const expectVectorTransformOverlay = async (page) => {
   await expect(handle).toBeVisible();
 };
 
-test("selected vector container shows transform overlay", async ({ page }) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_DOCUMENT);
+test(
+  "selected vector container shows transform overlay",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_DOCUMENT);
 
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.select("vector-container");
-  });
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+    });
 
-  await expectVectorTransformOverlay(page);
-});
-
-test("clicking unpainted space inside a selected vector keeps it selected", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_DOCUMENT);
-
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.select("vector-container");
-  });
-  await expectVectorTransformOverlay(page);
-
-  const blankPoint = await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const host = editor?.hostRef;
-    const viewer = editor?.viewerRef;
-    const hostRect = host?.getBoundingClientRect?.();
-    const canvasPoint = { x: 230, y: 160 };
-
-    if (!(editor && hostRect && viewer)) {
-      return null;
-    }
-
-    return {
-      x: hostRect.left + (canvasPoint.x - viewer.getScrollLeft()) * editor.zoom,
-      y: hostRect.top + (canvasPoint.y - viewer.getScrollTop()) * editor.zoom,
-    };
-  });
-
-  expect(blankPoint).not.toBeNull();
-
-  if (!blankPoint) {
-    return;
+    await expectVectorTransformOverlay(page);
   }
+);
 
-  // The selection bounds are the selected object's hit area (Figma-style).
-  await page.mouse.click(blankPoint.x, blankPoint.y);
+test(
+  "clicking unpainted space inside a selected vector keeps it selected",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_DOCUMENT);
 
-  await expect
-    .poll(() => {
-      return page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
-      });
-    })
-    .toEqual(["vector-container"]);
-});
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+    });
+    await expectVectorTransformOverlay(page);
 
-test("clicking the vector row in layers shows transform overlay", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_DOCUMENT);
+    const blankPoint = await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const host = editor?.hostRef;
+      const viewer = editor?.viewerRef;
+      const hostRect = host?.getBoundingClientRect?.();
+      const canvasPoint = { x: 230, y: 160 };
 
-  await page
-    .locator('button[aria-pressed][type="button"]')
-    .filter({ hasText: "Vector" })
-    .click();
+      if (!(editor && hostRect && viewer)) {
+        return null;
+      }
 
-  await expectVectorTransformOverlay(page);
-});
+      return {
+        x:
+          hostRect.left +
+          (canvasPoint.x - viewer.getScrollLeft()) * editor.zoom,
+        y: hostRect.top + (canvasPoint.y - viewer.getScrollTop()) * editor.zoom,
+      };
+    });
 
-test("rotating a compound vector keeps a stable rotated selection box", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_DOCUMENT);
+    expect(blankPoint).not.toBeNull();
 
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.select("vector-container");
-    window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 30 });
-  });
-  await pauseForUi(page);
-
-  const overlayAngle = await getSelectionHandleAngle(page);
-  const childRotation = await page.evaluate(() => {
-    const firstPath = window.__PUNCHPRESS_EDITOR__
-      ?.getDebugDump()
-      ?.nodes.find((node) => node.id === "vector-path");
-
-    return firstPath?.rotation ?? null;
-  });
-
-  expect(Math.abs(overlayAngle || 0)).toBeGreaterThan(8);
-  expect(Math.abs(childRotation || 0)).toBeGreaterThan(8);
-  expect(overlayAngle).toBeCloseTo(childRotation || 0, 1);
-});
-
-test("scaling a compound vector keeps the rendered art aligned live", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_DOCUMENT);
-
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.select("vector-container");
-  });
-
-  const handle = page.locator(".canvas-moveable .moveable-control.moveable-se");
-  const beforeNodeRect = await getElementRect(
-    page,
-    '.canvas-node[data-node-id="vector-container"]'
-  );
-  const handleBox = await handle.boundingBox();
-
-  expect(beforeNodeRect).not.toBeNull();
-  expect(handleBox).not.toBeNull();
-
-  if (!(beforeNodeRect && handleBox)) {
-    return;
-  }
-
-  const start = {
-    x: handleBox.x + handleBox.width / 2,
-    y: handleBox.y + handleBox.height / 2,
-  };
-
-  await handle.hover();
-  await page.mouse.down();
-
-  try {
-    await page.mouse.move(start.x - 90, start.y - 70, { steps: 24 });
-
-    await expect
-      .poll(async () => {
-        const rect = await getElementRect(
-          page,
-          '.canvas-node[data-node-id="vector-container"]'
-        );
-
-        return rect?.width ?? null;
-      })
-      .toBeLessThan(beforeNodeRect.width - 40);
-
-    const duringNodeRect = await getElementRect(
-      page,
-      '.canvas-node[data-node-id="vector-container"]'
-    );
-    const duringArtRect = await getVectorArtRect(page, "vector-container");
-
-    expect(duringNodeRect).not.toBeNull();
-    expect(duringArtRect).not.toBeNull();
-
-    if (!(duringNodeRect && duringArtRect)) {
+    if (!blankPoint) {
       return;
     }
 
-    expect(Math.abs(duringArtRect.width - duringNodeRect.width)).toBeLessThan(
-      6
-    );
-    expect(Math.abs(duringArtRect.height - duringNodeRect.height)).toBeLessThan(
-      6
-    );
-    expect(Math.abs(duringArtRect.x - duringNodeRect.x)).toBeLessThan(6);
-    expect(Math.abs(duringArtRect.y - duringNodeRect.y)).toBeLessThan(6);
-  } finally {
-    await page.mouse.up();
+    // The selection bounds are the selected object's hit area (Figma-style).
+    await page.mouse.click(blankPoint.x, blankPoint.y);
+
+    await expect
+      .poll(() => {
+        return page.evaluate(() => {
+          return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
+        });
+      })
+      .toEqual(["vector-container"]);
   }
+);
 
-  await pauseForUi(page);
-});
+test(
+  "clicking the vector row in layers shows transform overlay",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_DOCUMENT);
 
-test("rotating two compound vectors keeps the multi-selection box aligned after release", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  // The rotate drag ends in the corner the docked Layers panel covers.
-  await closeLayers(page);
-  await loadDocument(page, MULTI_COMPOUND_VECTOR_DOCUMENT);
+    await page
+      .locator('button[aria-pressed][type="button"]')
+      .filter({ hasText: "Vector" })
+      .click();
 
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
-      "compound-vector-a",
-      "compound-vector-b",
-    ]);
-  });
+    await expectVectorTransformOverlay(page);
+  }
+);
 
-  await rotateMultiSelectionFromZone(page, {
-    corner: "se",
-    drag: { x: 160, y: 120 },
-  });
-  await pauseForUi(page);
+test(
+  "rotating a compound vector keeps a stable rotated selection box",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_DOCUMENT);
 
-  const [overlay, firstNode, secondNode] = await getTransformedElementCorners(
-    page,
-    [
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+      window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 30 });
+    });
+    await pauseForUi(page);
+
+    const overlayAngle = await getSelectionHandleAngle(page);
+    const childRotation = await page.evaluate(() => {
+      const firstPath = window.__PUNCHPRESS_EDITOR__
+        ?.getDebugDump()
+        ?.nodes.find((node) => node.id === "vector-path");
+
+      return firstPath?.rotation ?? null;
+    });
+
+    expect(Math.abs(overlayAngle || 0)).toBeGreaterThan(8);
+    expect(Math.abs(childRotation || 0)).toBeGreaterThan(8);
+    expect(overlayAngle).toBeCloseTo(childRotation || 0, 1);
+  }
+);
+
+test(
+  "scaling a compound vector keeps the rendered art aligned live",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_DOCUMENT);
+
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+    });
+
+    const handle = page.locator(
+      ".canvas-moveable .moveable-control.moveable-se"
+    );
+    const beforeNodeRect = await getElementRect(
+      page,
+      '.canvas-node[data-node-id="vector-container"]'
+    );
+    const handleBox = await handle.boundingBox();
+
+    expect(beforeNodeRect).not.toBeNull();
+    expect(handleBox).not.toBeNull();
+
+    if (!(beforeNodeRect && handleBox)) {
+      return;
+    }
+
+    const start = {
+      x: handleBox.x + handleBox.width / 2,
+      y: handleBox.y + handleBox.height / 2,
+    };
+
+    await handle.hover();
+    await page.mouse.down();
+
+    try {
+      await page.mouse.move(start.x - 90, start.y - 70, { steps: 24 });
+
+      await expect
+        .poll(async () => {
+          const rect = await getElementRect(
+            page,
+            '.canvas-node[data-node-id="vector-container"]'
+          );
+
+          return rect?.width ?? null;
+        })
+        .toBeLessThan(beforeNodeRect.width - 40);
+
+      const duringNodeRect = await getElementRect(
+        page,
+        '.canvas-node[data-node-id="vector-container"]'
+      );
+      const duringArtRect = await getVectorArtRect(page, "vector-container");
+
+      expect(duringNodeRect).not.toBeNull();
+      expect(duringArtRect).not.toBeNull();
+
+      if (!(duringNodeRect && duringArtRect)) {
+        return;
+      }
+
+      expect(Math.abs(duringArtRect.width - duringNodeRect.width)).toBeLessThan(
+        6
+      );
+      expect(
+        Math.abs(duringArtRect.height - duringNodeRect.height)
+      ).toBeLessThan(6);
+      expect(Math.abs(duringArtRect.x - duringNodeRect.x)).toBeLessThan(6);
+      expect(Math.abs(duringArtRect.y - duringNodeRect.y)).toBeLessThan(6);
+    } finally {
+      await page.mouse.up();
+    }
+
+    await pauseForUi(page);
+  }
+);
+
+test(
+  "rotating two compound vectors keeps the multi-selection box aligned after release",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    // The rotate drag ends in the corner the docked Layers panel covers.
+    await closeLayers(page);
+    await loadDocument(page, MULTI_COMPOUND_VECTOR_DOCUMENT);
+
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+        "compound-vector-a",
+        "compound-vector-b",
+      ]);
+    });
+
+    await rotateMultiSelectionFromZone(page, {
+      corner: "se",
+      drag: { x: 160, y: 120 },
+    });
+    await pauseForUi(page);
+
+    const [overlay, firstNode, secondNode] = await getTransformedElementCorners(
+      page,
+      [
+        ".canvas-multi-selection",
+        '[data-node-id="compound-vector-a"]',
+        '[data-node-id="compound-vector-b"]',
+      ]
+    );
+    expect(overlay).not.toBeNull();
+    expect(firstNode).not.toBeNull();
+    expect(secondNode).not.toBeNull();
+
+    if (!(overlay && firstNode && secondNode)) {
+      return;
+    }
+
+    const overlayCorners = Object.values(overlay.corners);
+    const overlayCenter = {
+      x:
+        overlayCorners.reduce((sum, point) => sum + point.x, 0) /
+        overlayCorners.length,
+      y:
+        overlayCorners.reduce((sum, point) => sum + point.y, 0) /
+        overlayCorners.length,
+    };
+    const overlayAngle =
+      (Math.atan2(
+        overlay.corners.ne.y - overlay.corners.nw.y,
+        overlay.corners.ne.x - overlay.corners.nw.x
+      ) *
+        180) /
+      Math.PI;
+    const unrotatedOverlayCorners = overlayCorners.map((point) => {
+      return rotatePointAround(point, overlayCenter, -overlayAngle);
+    });
+    const overlayBounds = {
+      maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
+      maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
+      minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
+      minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
+    };
+
+    const overlayTolerancePx = 12;
+
+    for (const point of [
+      ...Object.values(firstNode.corners),
+      ...Object.values(secondNode.corners),
+    ]) {
+      const unrotatedPoint = rotatePointAround(
+        point,
+        overlayCenter,
+        -overlayAngle
+      );
+
+      expect(unrotatedPoint.x).toBeGreaterThanOrEqual(
+        overlayBounds.minX - overlayTolerancePx
+      );
+      expect(unrotatedPoint.x).toBeLessThanOrEqual(
+        overlayBounds.maxX + overlayTolerancePx
+      );
+      expect(unrotatedPoint.y).toBeGreaterThanOrEqual(
+        overlayBounds.minY - overlayTolerancePx
+      );
+      expect(unrotatedPoint.y).toBeLessThanOrEqual(
+        overlayBounds.maxY + overlayTolerancePx
+      );
+    }
+
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.clearSelection();
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+        "compound-vector-a",
+        "compound-vector-b",
+      ]);
+    });
+    await pauseForUi(page);
+
+    const [reselectedOverlay] = await getTransformedElementCorners(page, [
       ".canvas-multi-selection",
-      '[data-node-id="compound-vector-a"]',
-      '[data-node-id="compound-vector-b"]',
-    ]
-  );
-  expect(overlay).not.toBeNull();
-  expect(firstNode).not.toBeNull();
-  expect(secondNode).not.toBeNull();
-
-  if (!(overlay && firstNode && secondNode)) {
-    return;
-  }
-
-  const overlayCorners = Object.values(overlay.corners);
-  const overlayCenter = {
-    x:
-      overlayCorners.reduce((sum, point) => sum + point.x, 0) /
-      overlayCorners.length,
-    y:
-      overlayCorners.reduce((sum, point) => sum + point.y, 0) /
-      overlayCorners.length,
-  };
-  const overlayAngle =
-    (Math.atan2(
-      overlay.corners.ne.y - overlay.corners.nw.y,
-      overlay.corners.ne.x - overlay.corners.nw.x
-    ) *
-      180) /
-    Math.PI;
-  const unrotatedOverlayCorners = overlayCorners.map((point) => {
-    return rotatePointAround(point, overlayCenter, -overlayAngle);
-  });
-  const overlayBounds = {
-    maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
-    maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
-    minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
-    minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
-  };
-
-  const overlayTolerancePx = 12;
-
-  for (const point of [
-    ...Object.values(firstNode.corners),
-    ...Object.values(secondNode.corners),
-  ]) {
-    const unrotatedPoint = rotatePointAround(
-      point,
-      overlayCenter,
-      -overlayAngle
-    );
-
-    expect(unrotatedPoint.x).toBeGreaterThanOrEqual(
-      overlayBounds.minX - overlayTolerancePx
-    );
-    expect(unrotatedPoint.x).toBeLessThanOrEqual(
-      overlayBounds.maxX + overlayTolerancePx
-    );
-    expect(unrotatedPoint.y).toBeGreaterThanOrEqual(
-      overlayBounds.minY - overlayTolerancePx
-    );
-    expect(unrotatedPoint.y).toBeLessThanOrEqual(
-      overlayBounds.maxY + overlayTolerancePx
-    );
-  }
-
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.clearSelection();
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
-      "compound-vector-a",
-      "compound-vector-b",
     ]);
-  });
-  await pauseForUi(page);
 
-  const [reselectedOverlay] = await getTransformedElementCorners(page, [
-    ".canvas-multi-selection",
-  ]);
+    expect(reselectedOverlay).not.toBeNull();
 
-  expect(reselectedOverlay).not.toBeNull();
+    if (!reselectedOverlay) {
+      return;
+    }
 
-  if (!reselectedOverlay) {
-    return;
+    expect(reselectedOverlay.corners.nw.x).toBeCloseTo(overlay.corners.nw.x, 1);
+    expect(reselectedOverlay.corners.nw.y).toBeCloseTo(overlay.corners.nw.y, 1);
+    expect(reselectedOverlay.corners.se.x).toBeCloseTo(overlay.corners.se.x, 1);
+    expect(reselectedOverlay.corners.se.y).toBeCloseTo(overlay.corners.se.y, 1);
   }
+);
 
-  expect(reselectedOverlay.corners.nw.x).toBeCloseTo(overlay.corners.nw.x, 1);
-  expect(reselectedOverlay.corners.nw.y).toBeCloseTo(overlay.corners.nw.y, 1);
-  expect(reselectedOverlay.corners.se.x).toBeCloseTo(overlay.corners.se.x, 1);
-  expect(reselectedOverlay.corners.se.y).toBeCloseTo(overlay.corners.se.y, 1);
-});
+test(
+  "rotating irregular compound vectors keeps the multi-selection box tight to the rendered paths",
+  { tag: ["@vector", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, IRREGULAR_MULTI_COMPOUND_VECTOR_DOCUMENT);
 
-test("rotating irregular compound vectors keeps the multi-selection box tight to the rendered paths", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, IRREGULAR_MULTI_COMPOUND_VECTOR_DOCUMENT);
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+        "compound-a",
+        "compound-b",
+      ]);
+      window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 28 });
+    });
+    await pauseForUi(page);
 
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+    const selectedNodeIds = await page.evaluate(() => {
+      return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
+    });
+
+    expect(selectedNodeIds).toEqual(["compound-a", "compound-b"]);
+
+    const [overlay] = await getTransformedElementCorners(page, [
+      ".canvas-multi-selection",
+    ]);
+    const renderedPoints = await getRenderedPathSamplePoints(page, [
       "compound-a",
       "compound-b",
     ]);
-    window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 28 });
-  });
-  await pauseForUi(page);
 
-  const selectedNodeIds = await page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
-  });
+    expect(overlay).not.toBeNull();
+    expect(renderedPoints.length).toBeGreaterThan(0);
 
-  expect(selectedNodeIds).toEqual(["compound-a", "compound-b"]);
+    if (!(overlay && renderedPoints.length > 0)) {
+      return;
+    }
 
-  const [overlay] = await getTransformedElementCorners(page, [
-    ".canvas-multi-selection",
-  ]);
-  const renderedPoints = await getRenderedPathSamplePoints(page, [
-    "compound-a",
-    "compound-b",
-  ]);
+    const overlayCorners = Object.values(overlay.corners);
+    const overlayCenter = {
+      x:
+        overlayCorners.reduce((sum, point) => sum + point.x, 0) /
+        overlayCorners.length,
+      y:
+        overlayCorners.reduce((sum, point) => sum + point.y, 0) /
+        overlayCorners.length,
+    };
+    const overlayAngle =
+      (Math.atan2(
+        overlay.corners.ne.y - overlay.corners.nw.y,
+        overlay.corners.ne.x - overlay.corners.nw.x
+      ) *
+        180) /
+      Math.PI;
+    const unrotatedOverlayCorners = overlayCorners.map((point) => {
+      return rotatePointAround(point, overlayCenter, -overlayAngle);
+    });
+    const overlayBounds = {
+      maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
+      maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
+      minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
+      minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
+    };
+    const unrotatedRenderedPoints = renderedPoints.map((point) => {
+      return rotatePointAround(point, overlayCenter, -overlayAngle);
+    });
+    const renderedBounds = {
+      maxX: Math.max(...unrotatedRenderedPoints.map((point) => point.x)),
+      maxY: Math.max(...unrotatedRenderedPoints.map((point) => point.y)),
+      minX: Math.min(...unrotatedRenderedPoints.map((point) => point.x)),
+      minY: Math.min(...unrotatedRenderedPoints.map((point) => point.y)),
+    };
 
-  expect(overlay).not.toBeNull();
-  expect(renderedPoints.length).toBeGreaterThan(0);
-
-  if (!(overlay && renderedPoints.length > 0)) {
-    return;
+    expect(Math.abs(overlayBounds.minX - renderedBounds.minX)).toBeLessThan(10);
+    expect(Math.abs(overlayBounds.maxX - renderedBounds.maxX)).toBeLessThan(10);
+    expect(Math.abs(overlayBounds.minY - renderedBounds.minY)).toBeLessThan(10);
+    expect(Math.abs(overlayBounds.maxY - renderedBounds.maxY)).toBeLessThan(10);
   }
-
-  const overlayCorners = Object.values(overlay.corners);
-  const overlayCenter = {
-    x:
-      overlayCorners.reduce((sum, point) => sum + point.x, 0) /
-      overlayCorners.length,
-    y:
-      overlayCorners.reduce((sum, point) => sum + point.y, 0) /
-      overlayCorners.length,
-  };
-  const overlayAngle =
-    (Math.atan2(
-      overlay.corners.ne.y - overlay.corners.nw.y,
-      overlay.corners.ne.x - overlay.corners.nw.x
-    ) *
-      180) /
-    Math.PI;
-  const unrotatedOverlayCorners = overlayCorners.map((point) => {
-    return rotatePointAround(point, overlayCenter, -overlayAngle);
-  });
-  const overlayBounds = {
-    maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
-    maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
-    minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
-    minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
-  };
-  const unrotatedRenderedPoints = renderedPoints.map((point) => {
-    return rotatePointAround(point, overlayCenter, -overlayAngle);
-  });
-  const renderedBounds = {
-    maxX: Math.max(...unrotatedRenderedPoints.map((point) => point.x)),
-    maxY: Math.max(...unrotatedRenderedPoints.map((point) => point.y)),
-    minX: Math.min(...unrotatedRenderedPoints.map((point) => point.x)),
-    minY: Math.min(...unrotatedRenderedPoints.map((point) => point.y)),
-  };
-
-  expect(Math.abs(overlayBounds.minX - renderedBounds.minX)).toBeLessThan(10);
-  expect(Math.abs(overlayBounds.maxX - renderedBounds.maxX)).toBeLessThan(10);
-  expect(Math.abs(overlayBounds.minY - renderedBounds.minY)).toBeLessThan(10);
-  expect(Math.abs(overlayBounds.maxY - renderedBounds.maxY)).toBeLessThan(10);
-});
+);

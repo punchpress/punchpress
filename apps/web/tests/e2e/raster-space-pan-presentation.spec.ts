@@ -17,177 +17,179 @@ test.use({
   viewport: { height: 1206, width: 1460 },
 });
 
-test("keeps imported Raster pixels coherent when a Space-pan compositor frame is stale", async ({
-  page,
-}) => {
-  test.setTimeout(45_000);
-  await gotoEditor(page);
-  const src = await createCheckerSource(page);
+test(
+  "keeps imported Raster pixels coherent when a Space-pan compositor frame is stale",
+  { tag: ["@raster", "@workspace"] },
+  async ({ page }) => {
+    test.setTimeout(45_000);
+    await gotoEditor(page);
+    const src = await createCheckerSource(page);
 
-  await loadDocument(page, createRasterDocument(src));
-  await page.evaluate((nodeId) => {
-    window.__PUNCHPRESS_EDITOR__?.select(nodeId);
-  }, RASTER_ID);
-  await setViewport(
-    page,
-    await page.evaluate(
-      ({ size, zoom }) => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const host = editor?.hostRef?.getBoundingClientRect();
+    await loadDocument(page, createRasterDocument(src));
+    await page.evaluate((nodeId) => {
+      window.__PUNCHPRESS_EDITOR__?.select(nodeId);
+    }, RASTER_ID);
+    await setViewport(
+      page,
+      await page.evaluate(
+        ({ size, zoom }) => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+          const host = editor?.hostRef?.getBoundingClientRect();
 
-        if (!(editor && host)) {
-          throw new Error("Expected editor viewport");
+          if (!(editor && host)) {
+            throw new Error("Expected editor viewport");
+          }
+
+          return {
+            x: size / 2 - host.width / (2 * zoom),
+            y: size / 2 - host.height / (2 * zoom),
+            zoom,
+          };
+        },
+        { size: RASTER_SIZE, zoom: ZOOM }
+      )
+    );
+
+    const host = page.locator(".canvas-host");
+    const exactRaster = page.locator(
+      `[data-node-id="${RASTER_ID}"] canvas[data-raster-exact-backing="true"]`
+    );
+    const samplingSurface = page.locator(
+      `[data-node-id="${RASTER_ID}"] [data-raster-sampling]`
+    );
+    const pixelGrid = page.locator('[data-pixel-grid-kind="raster"]');
+
+    await expect(exactRaster).toBeVisible();
+    await expect(pixelGrid).toBeVisible();
+    await expect(samplingSurface).toHaveAttribute(
+      "data-raster-sampling",
+      "exact"
+    );
+    const textureProbeInstalled = await installDelayedRasterUploadProbe(page);
+    const hostBox = await host.boundingBox();
+    const viewport = page.viewportSize();
+
+    if (!(hostBox && viewport)) {
+      throw new Error("Expected canvas host");
+    }
+
+    const beforeDocument = await serializeDocument(page);
+    const start = {
+      x: hostBox.x + hostBox.width / 2,
+      y: hostBox.y + hostBox.height / 2,
+    };
+    const client = await page.context().newCDPSession(page);
+    const frames: Buffer[] = [];
+    let splitPublicationObserved = false;
+
+    client.on("Page.screencastFrame", (event) => {
+      frames.push(Buffer.from(event.data, "base64"));
+      client
+        .send("Page.screencastFrameAck", { sessionId: event.sessionId })
+        .catch(() => undefined);
+    });
+    // Flush the setup zoom before recording pan frames.
+    await page.screenshot();
+    await client.send("Page.startScreencast", {
+      everyNthFrame: 1,
+      format: "png",
+    });
+
+    await page.keyboard.down("Space");
+    await expect(host).toHaveAttribute("data-panning", "true");
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+
+    try {
+      for (let frame = 0; frame < 120; frame += 1) {
+        const phase = frame / 8;
+
+        if (frame > 0 && frame % 30 === 0) {
+          await page.keyboard.down("Space");
+        }
+        if (frame === 60 && textureProbeInstalled) {
+          await page.evaluate(() => {
+            (
+              window as typeof window & {
+                __PUNCHPRESS_DELAY_RASTER_UPLOADS__?: number;
+              }
+            ).__PUNCHPRESS_DELAY_RASTER_UPLOADS__ = 8;
+          });
         }
 
-        return {
-          x: size / 2 - host.width / (2 * zoom),
-          y: size / 2 - host.height / (2 * zoom),
-          zoom,
-        };
-      },
-      { size: RASTER_SIZE, zoom: ZOOM }
-    )
-  );
-
-  const host = page.locator(".canvas-host");
-  const exactRaster = page.locator(
-    `[data-node-id="${RASTER_ID}"] canvas[data-raster-exact-backing="true"]`
-  );
-  const samplingSurface = page.locator(
-    `[data-node-id="${RASTER_ID}"] [data-raster-sampling]`
-  );
-  const pixelGrid = page.locator('[data-pixel-grid-kind="raster"]');
-
-  await expect(exactRaster).toBeVisible();
-  await expect(pixelGrid).toBeVisible();
-  await expect(samplingSurface).toHaveAttribute(
-    "data-raster-sampling",
-    "exact"
-  );
-  const textureProbeInstalled = await installDelayedRasterUploadProbe(page);
-  const hostBox = await host.boundingBox();
-  const viewport = page.viewportSize();
-
-  if (!(hostBox && viewport)) {
-    throw new Error("Expected canvas host");
-  }
-
-  const beforeDocument = await serializeDocument(page);
-  const start = {
-    x: hostBox.x + hostBox.width / 2,
-    y: hostBox.y + hostBox.height / 2,
-  };
-  const client = await page.context().newCDPSession(page);
-  const frames: Buffer[] = [];
-  let splitPublicationObserved = false;
-
-  client.on("Page.screencastFrame", (event) => {
-    frames.push(Buffer.from(event.data, "base64"));
-    client
-      .send("Page.screencastFrameAck", { sessionId: event.sessionId })
-      .catch(() => undefined);
-  });
-  // Flush the setup zoom before recording pan frames.
-  await page.screenshot();
-  await client.send("Page.startScreencast", {
-    everyNthFrame: 1,
-    format: "png",
-  });
-
-  await page.keyboard.down("Space");
-  await expect(host).toHaveAttribute("data-panning", "true");
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-
-  try {
-    for (let frame = 0; frame < 120; frame += 1) {
-      const phase = frame / 8;
-
-      if (frame > 0 && frame % 30 === 0) {
-        await page.keyboard.down("Space");
+        await page.mouse.move(
+          start.x + Math.sin(phase) * 300,
+          start.y + Math.sin(frame / 10) * 250
+        );
+        await page.waitForTimeout(frame === 60 ? 100 : 8);
       }
-      if (frame === 60 && textureProbeInstalled) {
-        await page.evaluate(() => {
+    } finally {
+      await page.mouse.up();
+      await page.keyboard.up("Space");
+      await client.send("Page.stopScreencast");
+      await client.detach();
+      splitPublicationObserved = await page.evaluate(() => {
+        return Boolean(
           (
             window as typeof window & {
-              __PUNCHPRESS_DELAY_RASTER_UPLOADS__?: number;
+              __PUNCHPRESS_SPLIT_RASTER_PUBLICATION__?: boolean;
             }
-          ).__PUNCHPRESS_DELAY_RASTER_UPLOADS__ = 8;
-        });
+          ).__PUNCHPRESS_SPLIT_RASTER_PUBLICATION__
+        );
+      });
+      await removeDelayedRasterUploadProbe(page);
+    }
+
+    expect(textureProbeInstalled).toBe(true);
+    expect(frames.length).toBeGreaterThan(30);
+    const frameChanges = frames.slice(1).map((frame, index) => ({
+      changedRatio: getChangedPixelRatio({
+        current: decodePng(frame),
+        hostBox,
+        previous: decodePng(frames[index]),
+        viewport,
+      }),
+      frame: index + 1,
+    }));
+    const abruptChanges = frameChanges.filter(
+      ({ changedRatio }) => changedRatio > 0.5
+    );
+    const sourceCoordinates = frames.map((frame, index) => ({
+      coordinate: getDominantSourceCoordinate(
+        decodePng(frame),
+        hostBox,
+        viewport
+      ),
+      frame: index,
+    }));
+    const sourceJumps = sourceCoordinates.slice(1).flatMap((current, index) => {
+      const previous = sourceCoordinates[index];
+
+      if (!(current.coordinate && previous.coordinate)) {
+        return [];
       }
 
-      await page.mouse.move(
-        start.x + Math.sin(phase) * 300,
-        start.y + Math.sin(frame / 10) * 250
-      );
-      await page.waitForTimeout(frame === 60 ? 100 : 8);
-    }
-  } finally {
-    await page.mouse.up();
-    await page.keyboard.up("Space");
-    await client.send("Page.stopScreencast");
-    await client.detach();
-    splitPublicationObserved = await page.evaluate(() => {
-      return Boolean(
-        (
-          window as typeof window & {
-            __PUNCHPRESS_SPLIT_RASTER_PUBLICATION__?: boolean;
-          }
-        ).__PUNCHPRESS_SPLIT_RASTER_PUBLICATION__
-      );
+      const delta = {
+        x: current.coordinate.x - previous.coordinate.x,
+        y: current.coordinate.y - previous.coordinate.y,
+      };
+
+      return Math.abs(delta.x) <= 4 && Math.abs(delta.y) <= 4
+        ? []
+        : [{ current, delta, previous }];
     });
-    await removeDelayedRasterUploadProbe(page);
+
+    expect(abruptChanges, JSON.stringify(frameChanges, null, 2)).toEqual([]);
+    expect(sourceJumps, JSON.stringify(sourceCoordinates, null, 2)).toEqual([]);
+    expect(splitPublicationObserved).toBe(false);
+    await expect(pixelGrid).toBeVisible();
+    await expect(samplingSurface).toHaveAttribute(
+      "data-raster-sampling",
+      "exact"
+    );
+    expect(await serializeDocument(page)).toBe(beforeDocument);
   }
-
-  expect(textureProbeInstalled).toBe(true);
-  expect(frames.length).toBeGreaterThan(30);
-  const frameChanges = frames.slice(1).map((frame, index) => ({
-    changedRatio: getChangedPixelRatio({
-      current: decodePng(frame),
-      hostBox,
-      previous: decodePng(frames[index]),
-      viewport,
-    }),
-    frame: index + 1,
-  }));
-  const abruptChanges = frameChanges.filter(
-    ({ changedRatio }) => changedRatio > 0.5
-  );
-  const sourceCoordinates = frames.map((frame, index) => ({
-    coordinate: getDominantSourceCoordinate(
-      decodePng(frame),
-      hostBox,
-      viewport
-    ),
-    frame: index,
-  }));
-  const sourceJumps = sourceCoordinates.slice(1).flatMap((current, index) => {
-    const previous = sourceCoordinates[index];
-
-    if (!(current.coordinate && previous.coordinate)) {
-      return [];
-    }
-
-    const delta = {
-      x: current.coordinate.x - previous.coordinate.x,
-      y: current.coordinate.y - previous.coordinate.y,
-    };
-
-    return Math.abs(delta.x) <= 4 && Math.abs(delta.y) <= 4
-      ? []
-      : [{ current, delta, previous }];
-  });
-
-  expect(abruptChanges, JSON.stringify(frameChanges, null, 2)).toEqual([]);
-  expect(sourceJumps, JSON.stringify(sourceCoordinates, null, 2)).toEqual([]);
-  expect(splitPublicationObserved).toBe(false);
-  await expect(pixelGrid).toBeVisible();
-  await expect(samplingSurface).toHaveAttribute(
-    "data-raster-sampling",
-    "exact"
-  );
-  expect(await serializeDocument(page)).toBe(beforeDocument);
-});
+);
 
 const createCheckerSource = (page) => {
   return page.evaluate((size) => {

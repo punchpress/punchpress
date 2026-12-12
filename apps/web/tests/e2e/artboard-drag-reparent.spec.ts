@@ -57,30 +57,32 @@ const getParentId = async (page) => {
   return dump?.nodes?.find((node) => node.id === "text-1")?.parentId ?? null;
 };
 
-test("dragging text fully out of its artboard moves it onto the canvas", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, DOCUMENT);
-  await waitForNodeReady(page, "text-1");
-  await resetViewport(page);
-  await setViewport(page, { x: -420, y: -80, zoom: 1 });
+test(
+  "dragging text fully out of its artboard moves it onto the canvas",
+  { tag: ["@workspace", "@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, DOCUMENT);
+    await waitForNodeReady(page, "text-1");
+    await resetViewport(page);
+    await setViewport(page, { x: -420, y: -80, zoom: 1 });
 
-  const text = page.locator(".canvas-node[data-node-id='text-1']");
-  const box = await text.boundingBox();
+    const text = page.locator(".canvas-node[data-node-id='text-1']");
+    const box = await text.boundingBox();
 
-  if (!box) {
-    throw new Error("Missing text bounds");
+    if (!box) {
+      throw new Error("Missing text bounds");
+    }
+
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    // Select it first, then drag the selected box, as a user would.
+    await page.mouse.click(start.x, start.y);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 400, start.y, { steps: 16 });
+    await page.mouse.up();
+
+    await expect.poll(() => getParentId(page)).toBe("root");
   }
-
-  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-
-  // Select it first, then drag the selected box, as a user would.
-  await page.mouse.click(start.x, start.y);
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x - 400, start.y, { steps: 16 });
-  await page.mouse.up();
-
-  await expect.poll(() => getParentId(page)).toBe("root");
-});
+);

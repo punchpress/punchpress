@@ -57,23 +57,27 @@ const loadPlainTextDocument = async (page) => {
   }, PLAIN_TEXT_DOCUMENT);
 };
 
-test("uses scrub sliders for all warp panel inputs", async ({ page }) => {
-  await gotoEditor(page);
-  await loadPlainTextDocument(page);
-  await page.locator('.canvas-node[data-node-id="plain-text-node"]').click();
-  await pauseForUi(page);
+test(
+  "uses scrub sliders for all warp panel inputs",
+  { tag: ["@text"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadPlainTextDocument(page);
+    await page.locator('.canvas-node[data-node-id="plain-text-node"]').click();
+    await pauseForUi(page);
 
-  await page.getByRole("button", { name: "Arch" }).click();
-  await expect(page.getByRole("slider", { name: "Bend" })).toBeVisible();
+    await page.getByRole("button", { name: "Arch" }).click();
+    await expect(page.getByRole("slider", { name: "Bend" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Wave" }).click();
-  await expect(page.getByRole("slider", { name: "Amplitude" })).toBeVisible();
-  await expect(page.getByRole("slider", { name: "Cycles" })).toBeVisible();
+    await page.getByRole("button", { name: "Wave" }).click();
+    await expect(page.getByRole("slider", { name: "Amplitude" })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Cycles" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Circle" }).click();
-  await expect(page.getByRole("slider", { name: "Radius" })).toBeVisible();
-  await expect(page.getByRole("slider", { name: "Sweep" })).toBeVisible();
+    await page.getByRole("button", { name: "Circle" }).click();
+    await expect(page.getByRole("slider", { name: "Radius" })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Sweep" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Slant" }).click();
-  await expect(page.getByRole("slider", { name: "Slant" })).toBeVisible();
-});
+    await page.getByRole("button", { name: "Slant" }).click();
+    await expect(page.getByRole("slider", { name: "Slant" })).toBeVisible();
+  }
+);

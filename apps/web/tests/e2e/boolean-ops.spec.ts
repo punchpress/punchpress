@@ -416,25 +416,85 @@ const getTopLevelBooleanVectorSnapshot = async (page) => {
 };
 
 for (const booleanAction of BOOLEAN_ACTIONS) {
-  test(`layers-panel sibling path selection keeps the result visible for ${booleanAction.buttonName}`, async ({
-    page,
-  }) => {
+  test(
+    `layers-panel sibling path selection keeps the result visible for ${booleanAction.buttonName}`,
+    { tag: ["@vector"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
+
+      await selectSiblingPathsFromLayers(page);
+      await expect(
+        page.getByRole("button", { name: booleanAction.buttonName })
+      ).toBeVisible();
+
+      await page
+        .getByRole("button", { name: booleanAction.buttonName })
+        .click();
+
+      await expect
+        .poll(() => {
+          return getBooleanVectorSnapshot(page);
+        })
+        .toEqual({
+          pathCount: booleanAction.expectedPathCount,
+          pathNodeIds: expect.any(Array),
+          selectedNodeId: "vector-container",
+          selectedNodeIds: ["vector-container"],
+          vectorCount: 1,
+        });
+
+      await expectVectorTransformOverlay(page);
+    }
+  );
+}
+
+test(
+  "undo and redo keyboard shortcuts restore a boolean result created from sibling path layer rows",
+  { tag: ["@vector", "@smoke"] },
+  async ({ page }) => {
     await gotoEditor(page);
     await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
 
     await selectSiblingPathsFromLayers(page);
-    await expect(
-      page.getByRole("button", { name: booleanAction.buttonName })
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: booleanAction.buttonName }).click();
+    await page.getByRole("button", { name: "Unite selection" }).click();
 
     await expect
       .poll(() => {
         return getBooleanVectorSnapshot(page);
       })
       .toEqual({
-        pathCount: booleanAction.expectedPathCount,
+        pathCount: 1,
+        pathNodeIds: expect.any(Array),
+        selectedNodeId: "vector-container",
+        selectedNodeIds: ["vector-container"],
+        vectorCount: 1,
+      });
+
+    await page.keyboard.press("ControlOrMeta+Z");
+
+    await expect
+      .poll(() => {
+        return getBooleanVectorSnapshot(page);
+      })
+      .toEqual({
+        pathCount: 2,
+        pathNodeIds: ["path-back", "path-front"],
+        selectedNodeId: "vector-container",
+        selectedNodeIds: ["vector-container"],
+        vectorCount: 1,
+      });
+
+    await expectVectorTransformOverlay(page);
+
+    await page.keyboard.press("ControlOrMeta+Shift+Z");
+
+    await expect
+      .poll(() => {
+        return getBooleanVectorSnapshot(page);
+      })
+      .toEqual({
+        pathCount: 1,
         pathNodeIds: expect.any(Array),
         selectedNodeId: "vector-container",
         selectedNodeIds: ["vector-container"],
@@ -442,338 +502,302 @@ for (const booleanAction of BOOLEAN_ACTIONS) {
       });
 
     await expectVectorTransformOverlay(page);
-  });
-}
+  }
+);
 
-test("undo and redo keyboard shortcuts restore a boolean result created from sibling path layer rows", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
+test(
+  "selecting a hidden subtract operand shows a ghost path on canvas",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
 
-  await selectSiblingPathsFromLayers(page);
-  await page.getByRole("button", { name: "Unite selection" }).click();
+    await selectSiblingPathsFromLayers(page);
+    await page.getByRole("button", { name: "Subtract selection" }).click();
 
-  await expect
-    .poll(() => {
-      return getBooleanVectorSnapshot(page);
-    })
-    .toEqual({
-      pathCount: 1,
-      pathNodeIds: expect.any(Array),
-      selectedNodeId: "vector-container",
-      selectedNodeIds: ["vector-container"],
-      vectorCount: 1,
-    });
+    await expect
+      .poll(() => {
+        return getBooleanVectorSnapshot(page);
+      })
+      .toEqual({
+        pathCount: 2,
+        pathNodeIds: expect.any(Array),
+        selectedNodeId: "vector-container",
+        selectedNodeIds: ["vector-container"],
+        vectorCount: 1,
+      });
 
-  await page.keyboard.press("ControlOrMeta+Z");
+    // Subtract rebuilds the operands as new nodes that keep their layer labels;
+    // the front (hidden) operand stays "Path 2".
+    await page.getByRole("button", { name: "Path 2" }).first().click();
 
-  await expect
-    .poll(() => {
-      return getBooleanVectorSnapshot(page);
-    })
-    .toEqual({
-      pathCount: 2,
-      pathNodeIds: ["path-back", "path-front"],
-      selectedNodeId: "vector-container",
-      selectedNodeIds: ["vector-container"],
-      vectorCount: 1,
-    });
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+        const selectedNodeId = dump?.selection?.primaryId || null;
+        const selectedNode = dump?.nodes?.find(
+          (node) => node.id === selectedNodeId
+        );
 
-  await expectVectorTransformOverlay(page);
+        return selectedNode?.type === "path" &&
+          selectedNode.parentId === "vector-container"
+          ? selectedNode.id
+          : null;
+      })
+      .not.toBeNull();
 
-  await page.keyboard.press("ControlOrMeta+Shift+Z");
-
-  await expect
-    .poll(() => {
-      return getBooleanVectorSnapshot(page);
-    })
-    .toEqual({
-      pathCount: 1,
-      pathNodeIds: expect.any(Array),
-      selectedNodeId: "vector-container",
-      selectedNodeIds: ["vector-container"],
-      vectorCount: 1,
-    });
-
-  await expectVectorTransformOverlay(page);
-});
-
-test("selecting a hidden subtract operand shows a ghost path on canvas", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
-
-  await selectSiblingPathsFromLayers(page);
-  await page.getByRole("button", { name: "Subtract selection" }).click();
-
-  await expect
-    .poll(() => {
-      return getBooleanVectorSnapshot(page);
-    })
-    .toEqual({
-      pathCount: 2,
-      pathNodeIds: expect.any(Array),
-      selectedNodeId: "vector-container",
-      selectedNodeIds: ["vector-container"],
-      vectorCount: 1,
-    });
-
-  // Subtract rebuilds the operands as new nodes that keep their layer labels;
-  // the front (hidden) operand stays "Path 2".
-  await page.getByRole("button", { name: "Path 2" }).first().click();
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-      const selectedNodeId = dump?.selection?.primaryId || null;
-      const selectedNode = dump?.nodes?.find(
-        (node) => node.id === selectedNodeId
-      );
-
-      return selectedNode?.type === "path" &&
-        selectedNode.parentId === "vector-container"
-        ? selectedNode.id
-        : null;
-    })
-    .not.toBeNull();
-
-  await expect(
-    page.locator('[data-testid="canvas-selection-path-ghost"] path')
-  ).toHaveCount(1);
-});
+    await expect(
+      page.locator('[data-testid="canvas-selection-path-ghost"] path')
+    ).toHaveCount(1);
+  }
+);
 
 for (const booleanAction of BOOLEAN_ACTIONS) {
-  test(`layers-panel top-level vector selection keeps the result visible for ${booleanAction.buttonName}`, async ({
-    page,
-  }) => {
+  test(
+    `layers-panel top-level vector selection keeps the result visible for ${booleanAction.buttonName}`,
+    { tag: ["@vector"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await loadDocument(page, TOP_LEVEL_BOOLEAN_VECTOR_DOCUMENT);
+
+      await selectTopLevelVectorsFromLayers(page);
+      await expect(
+        page.getByRole("button", { name: booleanAction.buttonName })
+      ).toBeVisible();
+
+      await page
+        .getByRole("button", { name: booleanAction.buttonName })
+        .click();
+
+      await expect
+        .poll(() => {
+          return getTopLevelBooleanVectorSnapshot(page);
+        })
+        .toEqual({
+          pathCount:
+            booleanAction.buttonName === "Subtract selection"
+              ? 1
+              : booleanAction.expectedPathCount,
+          selectedNodeId: expect.any(String),
+          selectedNodeIds: expect.any(Array),
+          vectorCount: 1,
+        });
+
+      await expectVectorTransformOverlay(page);
+    }
+  );
+}
+
+test(
+  "canvas shift-selection of top-level vectors exposes boolean ops and keeps the result selected",
+  { tag: ["@vector"] },
+  async ({ page }) => {
     await gotoEditor(page);
     await loadDocument(page, TOP_LEVEL_BOOLEAN_VECTOR_DOCUMENT);
 
-    await selectTopLevelVectorsFromLayers(page);
-    await expect(
-      page.getByRole("button", { name: booleanAction.buttonName })
-    ).toBeVisible();
+    await selectTopLevelVectorsOnCanvas(page);
 
-    await page.getByRole("button", { name: booleanAction.buttonName }).click();
+    await expect
+      .poll(async () => {
+        return (await getSelectionSnapshot(page)).selectedNodeIds;
+      })
+      .toHaveLength(2);
+
+    await expect(
+      page.getByRole("button", { name: "Unite selection" })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Unite selection" }).click();
 
     await expect
       .poll(() => {
         return getTopLevelBooleanVectorSnapshot(page);
       })
       .toEqual({
-        pathCount:
-          booleanAction.buttonName === "Subtract selection"
-            ? 1
-            : booleanAction.expectedPathCount,
+        pathCount: 1,
         selectedNodeId: expect.any(String),
         selectedNodeIds: expect.any(Array),
         vectorCount: 1,
       });
 
     await expectVectorTransformOverlay(page);
-  });
-}
+  }
+);
 
-test("canvas shift-selection of top-level vectors exposes boolean ops and keeps the result selected", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, TOP_LEVEL_BOOLEAN_VECTOR_DOCUMENT);
+test(
+  "clicking a compound layer icon opens the operation menu and updates the vector op",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
 
-  await selectTopLevelVectorsOnCanvas(page);
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-  await expect
-    .poll(async () => {
-      return (await getSelectionSnapshot(page)).selectedNodeIds;
-    })
-    .toHaveLength(2);
-
-  await expect(
-    page.getByRole("button", { name: "Unite selection" })
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Unite selection" }).click();
-
-  await expect
-    .poll(() => {
-      return getTopLevelBooleanVectorSnapshot(page);
-    })
-    .toEqual({
-      pathCount: 1,
-      selectedNodeId: expect.any(String),
-      selectedNodeIds: expect.any(Array),
-      vectorCount: 1,
+      editor?.setVectorPathComposition("vector-container", "unite");
     });
 
-  await expectVectorTransformOverlay(page);
-});
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-test("clicking a compound layer icon opens the operation menu and updates the vector op", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
-
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setVectorPathComposition("vector-container", "unite");
-  });
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.nodes.find((node) => node.id === "vector-container")
-        ?.pathComposition;
-    })
-    .toBe("unite");
-
-  const trigger = page.locator(
-    '[data-layer-compound-operation-node-id="vector-container"]'
-  );
-
-  await expect(
-    page.locator("[data-layer-compound-operation-node-id]")
-  ).toHaveCount(1);
-  await expect(trigger).toBeVisible();
-  await trigger.click();
-
-  await expect(
-    page.getByRole("menuitemradio", { name: "Unite" })
-  ).toHaveAttribute("aria-checked", "true");
-  await page.getByRole("menuitemradio", { name: "Subtract" }).click();
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.nodes.find((node) => node.id === "vector-container")
-        ?.pathComposition;
-    })
-    .toBe("subtract");
-
-  await expect
-    .poll(async () => {
-      return (await getSelectionSnapshot(page)).selectedNodeIds;
-    })
-    .toEqual(["vector-container"]);
-});
-
-test("layer context menu swaps make and release compound path actions", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
-
-  const layerRow = page.getByRole("button", {
-    exact: true,
-    name: "Boolean Vector",
-  });
-
-  await layerRow.click({ button: "right" });
-  await expect(
-    page.getByRole("menuitem", { name: "Make Compound Path" })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("menuitem", { name: "Release Compound Path" })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("menuitem", { name: "Compound Operation" })
-  ).toHaveCount(0);
-  await page.getByRole("menuitem", { name: "Make Compound Path" }).click();
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.nodes.find((node) => node.id === "vector-container")
-        ?.pathComposition;
-    })
-    .toBe("unite");
-
-  await layerRow.click({ button: "right" });
-  await expect(
-    page.getByRole("menuitem", { name: "Release Compound Path" })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("menuitem", { name: "Make Compound Path" })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("menuitem", { name: "Compound Operation" })
-  ).toBeVisible();
-  await page.getByRole("menuitem", { name: "Release Compound Path" }).click();
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.nodes.find((node) => node.id === "vector-container")
-        ?.pathComposition;
-    })
-    .toBe("independent");
-});
-
-test("layer context menu exposes compound operations for a compound vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
-
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setVectorPathComposition("vector-container", "unite");
-  });
-
-  await page
-    .getByRole("button", { exact: true, name: "Boolean Vector" })
-    .click({
-      button: "right",
-    });
-
-  const duplicateItem = page.getByRole("menuitem", { name: "Duplicate" });
-  const compoundItem = page.getByRole("menuitem", {
-    name: "Compound Operation",
-  });
-
-  await expect(compoundItem).toBeVisible();
-
-  const iconOffsets = await Promise.all(
-    [duplicateItem, compoundItem].map((locator) =>
-      locator.evaluate((element) => {
-        const itemRect = element.getBoundingClientRect();
-        const iconRect = element.querySelector("svg")?.getBoundingClientRect();
-
-        if (!iconRect) {
-          throw new Error("Missing context menu icon");
-        }
-
-        return {
-          iconLeft: iconRect.left,
-          itemLeft: itemRect.left,
-        };
+        return dump?.nodes.find((node) => node.id === "vector-container")
+          ?.pathComposition;
       })
-    )
-  );
+      .toBe("unite");
 
-  expect(
-    Math.abs((iconOffsets[0]?.iconLeft || 0) - (iconOffsets[1]?.iconLeft || 0))
-  ).toBeLessThanOrEqual(1);
+    const trigger = page.locator(
+      '[data-layer-compound-operation-node-id="vector-container"]'
+    );
 
-  await compoundItem.hover();
-  await expect(
-    page.getByRole("menuitemradio", { name: "Unite" })
-  ).toHaveAttribute("aria-checked", "true");
-  await page.getByRole("menuitemradio", { name: "Exclude" }).click();
+    await expect(
+      page.locator("[data-layer-compound-operation-node-id]")
+    ).toHaveCount(1);
+    await expect(trigger).toBeVisible();
+    await trigger.click();
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect(
+      page.getByRole("menuitemradio", { name: "Unite" })
+    ).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: "Subtract" }).click();
 
-      return dump?.nodes.find((node) => node.id === "vector-container")
-        ?.pathComposition;
-    })
-    .toBe("exclude");
-});
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+
+        return dump?.nodes.find((node) => node.id === "vector-container")
+          ?.pathComposition;
+      })
+      .toBe("subtract");
+
+    await expect
+      .poll(async () => {
+        return (await getSelectionSnapshot(page)).selectedNodeIds;
+      })
+      .toEqual(["vector-container"]);
+  }
+);
+
+test(
+  "layer context menu swaps make and release compound path actions",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
+
+    const layerRow = page.getByRole("button", {
+      exact: true,
+      name: "Boolean Vector",
+    });
+
+    await layerRow.click({ button: "right" });
+    await expect(
+      page.getByRole("menuitem", { name: "Make Compound Path" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Release Compound Path" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("menuitem", { name: "Compound Operation" })
+    ).toHaveCount(0);
+    await page.getByRole("menuitem", { name: "Make Compound Path" }).click();
+
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+
+        return dump?.nodes.find((node) => node.id === "vector-container")
+          ?.pathComposition;
+      })
+      .toBe("unite");
+
+    await layerRow.click({ button: "right" });
+    await expect(
+      page.getByRole("menuitem", { name: "Release Compound Path" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Make Compound Path" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("menuitem", { name: "Compound Operation" })
+    ).toBeVisible();
+    await page.getByRole("menuitem", { name: "Release Compound Path" }).click();
+
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+
+        return dump?.nodes.find((node) => node.id === "vector-container")
+          ?.pathComposition;
+      })
+      .toBe("independent");
+  }
+);
+
+test(
+  "layer context menu exposes compound operations for a compound vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, BOOLEAN_VECTOR_DOCUMENT);
+
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      editor?.setVectorPathComposition("vector-container", "unite");
+    });
+
+    await page
+      .getByRole("button", { exact: true, name: "Boolean Vector" })
+      .click({
+        button: "right",
+      });
+
+    const duplicateItem = page.getByRole("menuitem", { name: "Duplicate" });
+    const compoundItem = page.getByRole("menuitem", {
+      name: "Compound Operation",
+    });
+
+    await expect(compoundItem).toBeVisible();
+
+    const iconOffsets = await Promise.all(
+      [duplicateItem, compoundItem].map((locator) =>
+        locator.evaluate((element) => {
+          const itemRect = element.getBoundingClientRect();
+          const iconRect = element
+            .querySelector("svg")
+            ?.getBoundingClientRect();
+
+          if (!iconRect) {
+            throw new Error("Missing context menu icon");
+          }
+
+          return {
+            iconLeft: iconRect.left,
+            itemLeft: itemRect.left,
+          };
+        })
+      )
+    );
+
+    expect(
+      Math.abs(
+        (iconOffsets[0]?.iconLeft || 0) - (iconOffsets[1]?.iconLeft || 0)
+      )
+    ).toBeLessThanOrEqual(1);
+
+    await compoundItem.hover();
+    await expect(
+      page.getByRole("menuitemradio", { name: "Unite" })
+    ).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: "Exclude" }).click();
+
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+
+        return dump?.nodes.find((node) => node.id === "vector-container")
+          ?.pathComposition;
+      })
+      .toBe("exclude");
+  }
+);

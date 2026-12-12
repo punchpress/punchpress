@@ -49,45 +49,56 @@ const startDragToward = async (page, scene) => {
   await page.mouse.move(start.x + dx, start.y - 20, { steps: 12 });
 };
 
-test("dragging near another object snaps and shows a guide on the aligned edge", async ({
-  page,
-}) => {
-  const scene = await setupScene(page);
-  await pauseForUi(page);
-  await startDragToward(page, scene);
+test(
+  "dragging near another object snaps and shows a guide on the aligned edge",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    const scene = await setupScene(page);
+    await pauseForUi(page);
+    await startDragToward(page, scene);
 
-  const guide = page.locator(
-    `[data-testid="snap-guides"] line[data-axis="x"][data-position="${scene.anchor.minX}"]`
-  );
-  await expect(guide).toHaveCount(1);
+    const guide = page.locator(
+      `[data-testid="snap-guides"] line[data-axis="x"][data-position="${scene.anchor.minX}"]`
+    );
+    await expect(guide).toHaveCount(1);
 
-  const anchorBox = await page
-    .locator(`[data-node-id="${ANCHOR_ID}"]`)
-    .boundingBox();
-  const guideBox = await guide.boundingBox();
-  expect(Math.abs((guideBox?.x ?? 0) - (anchorBox?.x ?? 0))).toBeLessThan(1.5);
+    const anchorBox = await page
+      .locator(`[data-node-id="${ANCHOR_ID}"]`)
+      .boundingBox();
+    const guideBox = await guide.boundingBox();
+    expect(Math.abs((guideBox?.x ?? 0) - (anchorBox?.x ?? 0))).toBeLessThan(
+      1.5
+    );
 
-  await page.mouse.up();
-  await pauseForUi(page);
+    await page.mouse.up();
+    await pauseForUi(page);
 
-  await expect(page.locator('[data-testid="snap-guides"]')).toHaveCount(0);
-  expect(await getMinX(page, scene.movingId)).toBeCloseTo(scene.anchor.minX, 1);
-});
+    await expect(page.locator('[data-testid="snap-guides"]')).toHaveCount(0);
+    expect(await getMinX(page, scene.movingId)).toBeCloseTo(
+      scene.anchor.minX,
+      1
+    );
+  }
+);
 
-test("holding Command while dragging turns snapping off", async ({ page }) => {
-  const scene = await setupScene(page);
-  await pauseForUi(page);
-  await page.keyboard.down("Meta");
-  await startDragToward(page, scene);
+test(
+  "holding Command while dragging turns snapping off",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    const scene = await setupScene(page);
+    await pauseForUi(page);
+    await page.keyboard.down("Meta");
+    await startDragToward(page, scene);
 
-  await expect(page.locator('[data-testid="snap-guides"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="snap-guides"]')).toHaveCount(0);
 
-  await page.mouse.up();
-  await page.keyboard.up("Meta");
-  await pauseForUi(page);
+    await page.mouse.up();
+    await page.keyboard.up("Meta");
+    await pauseForUi(page);
 
-  expect(await getMinX(page, scene.movingId)).toBeCloseTo(
-    scene.anchor.minX + 2 / scene.zoom,
-    0
-  );
-});
+    expect(await getMinX(page, scene.movingId)).toBeCloseTo(
+      scene.anchor.minX + 2 / scene.zoom,
+      0
+    );
+  }
+);

@@ -113,78 +113,84 @@ for (const [label, fillerCount] of [
   ["expanded", 0],
   ["dense", 301],
 ] as const) {
-  test(`translucent group composites once (${label})`, async ({ page }) => {
-    await gotoEditor(page);
-    await loadDocument(page, createDocument(fillerCount));
+  test(
+    `translucent group composites once (${label})`,
+    { tag: ["@selection", "@appearance"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await loadDocument(page, createDocument(fillerCount));
 
-    const placed = await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__?.getRenderTree().placedNodeIds;
-    });
+      const placed = await page.evaluate(() => {
+        return window.__PUNCHPRESS_EDITOR__?.getRenderTree().placedNodeIds;
+      });
 
-    expect(placed?.includes("g")).toBe(fillerCount > 0);
+      expect(placed?.includes("g")).toBe(fillerCount > 0);
 
-    const [left, overlap, right] = await sampleCanvas(page);
+      const [left, overlap, right] = await sampleCanvas(page);
 
-    // 50% black over white is ~128; a double-darkened overlap would be ~64.
-    expect(Math.abs(left - 128)).toBeLessThanOrEqual(6);
-    expect(Math.abs(overlap - left)).toBeLessThanOrEqual(3);
-    expect(Math.abs(right - left)).toBeLessThanOrEqual(3);
+      // 50% black over white is ~128; a double-darkened overlap would be ~64.
+      expect(Math.abs(left - 128)).toBeLessThanOrEqual(6);
+      expect(Math.abs(overlap - left)).toBeLessThanOrEqual(3);
+      expect(Math.abs(right - left)).toBeLessThanOrEqual(3);
 
-    // Dragged as one presentation root by a fractional delta, the group
-    // still composites once.
-    const delta = { x: 40.5, y: 20.25 };
+      // Dragged as one presentation root by a fractional delta, the group
+      // still composites once.
+      const delta = { x: 40.5, y: 20.25 };
 
-    await page.evaluate((step) => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-      const holder = window as never as { dragSession: unknown };
+      await page.evaluate((step) => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        const holder = window as never as { dragSession: unknown };
 
-      editor?.setSelectedNodes(["g"]);
-      holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ["g"] });
-      editor?.updateSelectionDrag(holder.dragSession, { delta: step });
-    }, delta);
+        editor?.setSelectedNodes(["g"]);
+        holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ["g"] });
+        editor?.updateSelectionDrag(holder.dragSession, { delta: step });
+      }, delta);
 
-    const [movedLeft, movedOverlap, movedRight] = await sampleCanvas(
-      page,
-      delta
-    );
+      const [movedLeft, movedOverlap, movedRight] = await sampleCanvas(
+        page,
+        delta
+      );
 
-    expect(Math.abs(movedLeft - 128)).toBeLessThanOrEqual(6);
-    expect(Math.abs(movedOverlap - movedLeft)).toBeLessThanOrEqual(3);
-    expect(Math.abs(movedRight - movedLeft)).toBeLessThanOrEqual(3);
-  });
+      expect(Math.abs(movedLeft - 128)).toBeLessThanOrEqual(6);
+      expect(Math.abs(movedOverlap - movedLeft)).toBeLessThanOrEqual(3);
+      expect(Math.abs(movedRight - movedLeft)).toBeLessThanOrEqual(3);
+    }
+  );
 }
 
-test("exported artboard composites the translucent group once", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, createDocument(0));
+test(
+  "exported artboard composites the translucent group once",
+  { tag: ["@selection", "@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createDocument(0));
 
-  const values = await page.evaluate(async (points) => {
-    const svg =
-      await window.__PUNCHPRESS_EDITOR__?.exportSelectedArtboardSvg("art");
-    const image = new Image();
+    const values = await page.evaluate(async (points) => {
+      const svg =
+        await window.__PUNCHPRESS_EDITOR__?.exportSelectedArtboardSvg("art");
+      const image = new Image();
 
-    image.src = URL.createObjectURL(
-      new Blob([svg ?? ""], { type: "image/svg+xml" })
-    );
-    await image.decode();
+      image.src = URL.createObjectURL(
+        new Blob([svg ?? ""], { type: "image/svg+xml" })
+      );
+      await image.decode();
 
-    const canvas = document.createElement("canvas");
+      const canvas = document.createElement("canvas");
 
-    canvas.width = image.width;
-    canvas.height = image.height;
+      canvas.width = image.width;
+      canvas.height = image.height;
 
-    const context = canvas.getContext("2d", { willReadFrequently: true });
+      const context = canvas.getContext("2d", { willReadFrequently: true });
 
-    context?.drawImage(image, 0, 0);
+      context?.drawImage(image, 0, 0);
 
-    return points.map((point) => {
-      return context?.getImageData(point.x, point.y, 1, 1).data[0] ?? -1;
-    });
-  }, SAMPLE_POINTS);
+      return points.map((point) => {
+        return context?.getImageData(point.x, point.y, 1, 1).data[0] ?? -1;
+      });
+    }, SAMPLE_POINTS);
 
-  expect(Math.abs(values[0] - 128)).toBeLessThanOrEqual(6);
-  expect(Math.abs(values[1] - values[0])).toBeLessThanOrEqual(3);
-  expect(Math.abs(values[2] - values[0])).toBeLessThanOrEqual(3);
-});
+    expect(Math.abs(values[0] - 128)).toBeLessThanOrEqual(6);
+    expect(Math.abs(values[1] - values[0])).toBeLessThanOrEqual(3);
+    expect(Math.abs(values[2] - values[0])).toBeLessThanOrEqual(3);
+  }
+);

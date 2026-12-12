@@ -8,28 +8,25 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for the layer DAG, invariants, and
 active migration debt. Run `bun run docs:list` before non-trivial changes to
 route yourself to the owning product, internals, reference, or ADR doc.
 
-## Verification Commands
+## Fast Refactoring Loop & Verification Commands
 
 ```bash
-# Single test file (fastest feedback loop)
-bun test apps/web/tests/editor-contract/<file>.test.ts
+# 1. Identify & run targeted unit tests (or pass --git / --json)
+bun run test:for <path...> --run
 
-# Single canonical static + unit verification gate (run before declaring work done)
+# 2. Fast live browser proof (domain-tagged E2E or 0%-flake smoke suite)
+bun run test:e2e -- --grep @<domain>
+bun run test:smoke
+
+# 3. Single canonical static + unit verification gate (run before PR / done)
 bun run verify
 
-# Individual fast gates & suites
-bun run docs:check
-bun run lint
-bun run typecheck
-bun run test:lint-plugin
-bun run test:editor
-bun run test:render
-bun run test:desktop
-
-# Browser E2E & performance benchmarks (when UI, canvas, or hot paths change)
+# Individual fast gates, single test file, & performance benchmarks
+bun test apps/web/tests/editor-contract/<file>.test.ts
+bun run docs:check && bun run lint && bun run typecheck
+bun run test:lint-plugin && bun run test:scripts && bun run test:editor && bun run test:render && bun run test:desktop
 bun run test:e2e
-bun run perf --list --json
-bun run perf:json <benchmark-id>
+bun run perf --list --json && bun run perf:json <benchmark-id>
 ```
 
 ## Execution & Verification Contract

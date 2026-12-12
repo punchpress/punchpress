@@ -57,43 +57,55 @@ const openMainMenuItem = async (page: Page, name: string) => {
   await page.getByRole("menuitem", { name }).click();
 };
 
-test("new file dialog fits a 1280x640 window", async ({ page }) => {
-  await gotoEditor(page);
-  await openMainMenuItem(page, "New");
+test(
+  "new file dialog fits a 1280x640 window",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await openMainMenuItem(page, "New");
 
-  await expectFitsViewport(page.locator("[data-slot='dialog-popup']"));
-});
-
-test("settings dialog fits a 1280x640 window", async ({ page }) => {
-  await gotoEditor(page);
-  await openMainMenuItem(page, "Settings");
-
-  await expectFitsViewport(page.locator("[data-slot='dialog-popup']"));
-});
-
-test("fill color picker fits a 1280x640 window", async ({ page }) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "color-picker-field.svg");
-  await page.getByRole("button", { name: "Color" }).first().click();
-
-  const swatch = page
-    .getByTestId("appearance-fills-item")
-    .first()
-    .getByLabel("Hex color")
-    .locator("xpath=..");
-  // The inspector scrolls above the docked Layers panel on short windows.
-  await swatch.scrollIntoViewIfNeeded();
-  const box = await swatch.boundingBox();
-
-  if (!box) {
-    throw new Error("Missing color swatch bounds");
+    await expectFitsViewport(page.locator("[data-slot='dialog-popup']"));
   }
+);
 
-  await page.mouse.click(box.x + 14, box.y + box.height / 2);
+test(
+  "settings dialog fits a 1280x640 window",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await openMainMenuItem(page, "Settings");
 
-  const popup = page
-    .locator("[data-slot='popover-popup']")
-    .filter({ has: page.locator("[data-slot='color-picker']") });
+    await expectFitsViewport(page.locator("[data-slot='dialog-popup']"));
+  }
+);
 
-  await expectFitsViewport(popup);
-});
+test(
+  "fill color picker fits a 1280x640 window",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "color-picker-field.svg");
+    await page.getByRole("button", { name: "Color" }).first().click();
+
+    const swatch = page
+      .getByTestId("appearance-fills-item")
+      .first()
+      .getByLabel("Hex color")
+      .locator("xpath=..");
+    // The inspector scrolls above the docked Layers panel on short windows.
+    await swatch.scrollIntoViewIfNeeded();
+    const box = await swatch.boundingBox();
+
+    if (!box) {
+      throw new Error("Missing color swatch bounds");
+    }
+
+    await page.mouse.click(box.x + 14, box.y + box.height / 2);
+
+    const popup = page
+      .locator("[data-slot='popover-popup']")
+      .filter({ has: page.locator("[data-slot='color-picker']") });
+
+    await expectFitsViewport(popup);
+  }
+);

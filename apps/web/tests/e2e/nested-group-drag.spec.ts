@@ -76,101 +76,105 @@ const MOVED_SHELLS = ["a", "b", "c", "d", "v", "f"];
 const MOVED_LEAVES = ["a", "b", "c", "d", "p", "f"];
 const DELTA = { x: 120, y: 80 };
 
-test("dragging nested groups with a leaf previews every shell and commits one undo step", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, SCENE);
-  // Keep the scene clear of the layers and properties panels.
-  await setViewport(page, { x: -400, y: -60, zoom: 1 });
+test(
+  "dragging nested groups with a leaf previews every shell and commits one undo step",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, SCENE);
+    // Keep the scene clear of the layers and properties panels.
+    await setViewport(page, { x: -400, y: -60, zoom: 1 });
 
-  const before = {};
+    const before = {};
 
-  for (const nodeId of ["a", "b", "c", "d", "f", "u"]) {
-    before[nodeId] = await waitForNodeReady(page, nodeId);
-  }
+    for (const nodeId of ["a", "b", "c", "d", "f", "u"]) {
+      before[nodeId] = await waitForNodeReady(page, nodeId);
+    }
 
-  // The vector shell paints its child path, which has no shell of its own.
-  await expect
-    .poll(async () => Boolean((await getNodeSnapshot(page, "v"))?.elementRect))
-    .toBe(true);
-  before.v = await getNodeSnapshot(page, "v");
-  before.p = await getNodeSnapshot(page, "p");
-
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(["s0", "s1", "f"]);
-  });
-
-  const start = {
-    x: before.a.elementRect.x + before.a.elementRect.width / 2,
-    y: before.a.elementRect.y + before.a.elementRect.height / 2,
-  };
-
-  await page.mouse.move(start.x, start.y);
-  await disableSnapping(page);
-  await page.mouse.down();
-  await page.mouse.move(start.x + DELTA.x, start.y + DELTA.y, { steps: 10 });
-
-  // Mid-gesture: every selected shell moved on screen; the document did not.
-  for (const nodeId of MOVED_SHELLS) {
+    // The vector shell paints its child path, which has no shell of its own.
     await expect
-      .poll(async () => {
-        const rect = (await getNodeSnapshot(page, nodeId))?.elementRect;
+      .poll(async () =>
+        Boolean((await getNodeSnapshot(page, "v"))?.elementRect)
+      )
+      .toBe(true);
+    before.v = await getNodeSnapshot(page, "v");
+    before.p = await getNodeSnapshot(page, "p");
 
-        return Math.round((rect?.x ?? 0) - before[nodeId].elementRect.x);
-      })
-      .toBe(DELTA.x);
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(["s0", "s1", "f"]);
+    });
 
-    const live = await getNodeSnapshot(page, nodeId);
+    const start = {
+      x: before.a.elementRect.x + before.a.elementRect.width / 2,
+      y: before.a.elementRect.y + before.a.elementRect.height / 2,
+    };
 
-    expectRectShift(before[nodeId].elementRect, live.elementRect, DELTA, 2);
-  }
+    await page.mouse.move(start.x, start.y);
+    await disableSnapping(page);
+    await page.mouse.down();
+    await page.mouse.move(start.x + DELTA.x, start.y + DELTA.y, { steps: 10 });
 
-  for (const nodeId of MOVED_LEAVES) {
-    expect((await getNodeSnapshot(page, nodeId))?.x).toBe(before[nodeId].x);
-  }
+    // Mid-gesture: every selected shell moved on screen; the document did not.
+    for (const nodeId of MOVED_SHELLS) {
+      await expect
+        .poll(async () => {
+          const rect = (await getNodeSnapshot(page, nodeId))?.elementRect;
 
-  expectRectShift(
-    before.u.elementRect,
-    (await getNodeSnapshot(page, "u")).elementRect,
-    { x: 0, y: 0 },
-    1
-  );
+          return Math.round((rect?.x ?? 0) - before[nodeId].elementRect.x);
+        })
+        .toBe(DELTA.x);
 
-  await page.mouse.up();
+      const live = await getNodeSnapshot(page, nodeId);
 
-  for (const nodeId of MOVED_LEAVES) {
-    expectCoordinateShift(
-      before[nodeId],
-      await getNodeSnapshot(page, nodeId),
-      DELTA,
+      expectRectShift(before[nodeId].elementRect, live.elementRect, DELTA, 2);
+    }
+
+    for (const nodeId of MOVED_LEAVES) {
+      expect((await getNodeSnapshot(page, nodeId))?.x).toBe(before[nodeId].x);
+    }
+
+    expectRectShift(
+      before.u.elementRect,
+      (await getNodeSnapshot(page, "u")).elementRect,
+      { x: 0, y: 0 },
       1
     );
+
+    await page.mouse.up();
+
+    for (const nodeId of MOVED_LEAVES) {
+      expectCoordinateShift(
+        before[nodeId],
+        await getNodeSnapshot(page, nodeId),
+        DELTA,
+        1
+      );
+    }
+
+    // No jump after commit: shells stay where the preview left them.
+    for (const nodeId of MOVED_SHELLS) {
+      await expect
+        .poll(async () => {
+          const rect = (await getNodeSnapshot(page, nodeId))?.elementRect;
+
+          return Math.round((rect?.y ?? 0) - before[nodeId].elementRect.y);
+        })
+        .toBe(DELTA.y);
+    }
+
+    expectCoordinateShift(
+      before.u,
+      await getNodeSnapshot(page, "u"),
+      { x: 0, y: 0 },
+      0
+    );
+
+    await page.keyboard.press("ControlOrMeta+z");
+
+    for (const nodeId of MOVED_LEAVES) {
+      await expect
+        .poll(async () => (await getNodeSnapshot(page, nodeId))?.x)
+        .toBe(before[nodeId].x);
+    }
   }
-
-  // No jump after commit: shells stay where the preview left them.
-  for (const nodeId of MOVED_SHELLS) {
-    await expect
-      .poll(async () => {
-        const rect = (await getNodeSnapshot(page, nodeId))?.elementRect;
-
-        return Math.round((rect?.y ?? 0) - before[nodeId].elementRect.y);
-      })
-      .toBe(DELTA.y);
-  }
-
-  expectCoordinateShift(
-    before.u,
-    await getNodeSnapshot(page, "u"),
-    { x: 0, y: 0 },
-    0
-  );
-
-  await page.keyboard.press("ControlOrMeta+z");
-
-  for (const nodeId of MOVED_LEAVES) {
-    await expect
-      .poll(async () => (await getNodeSnapshot(page, nodeId))?.x)
-      .toBe(before[nodeId].x);
-  }
-});
+);

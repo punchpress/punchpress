@@ -67,314 +67,337 @@ const setupRaster = async (page) => {
   ).toBeVisible();
 };
 
-test("publishes square Raster pixels and a new backing Canvas after resize", async ({
-  page,
-}) => {
-  await setupRaster(page);
+test(
+  "publishes square Raster pixels and a new backing Canvas after resize",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page);
 
-  const before = await page.evaluate(() => {
-    const presentation =
-      window.__PUNCHPRESS_EDITOR__?.rasterSurface?.getPresentation?.(
-        "raster-resize"
-      );
+    const before = await page.evaluate(() => {
+      const presentation =
+        window.__PUNCHPRESS_EDITOR__?.rasterSurface?.getPresentation?.(
+          "raster-resize"
+        );
 
-    return presentation
-      ? { height: presentation.canvas.height, width: presentation.canvas.width }
-      : null;
-  });
-
-  expect(before).toEqual({ height: 60, width: 80 });
-  await page.evaluate(async () => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setRasterAspectRatioLocked("raster-resize", false);
-    await editor?.resizeRaster("raster-resize", { height: 75, width: 120 });
-  });
-
-  const committed = await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const node = editor?.getNode("raster-resize");
-    const presentation =
-      editor?.rasterSurface?.getPresentation?.("raster-resize");
-
-    return {
-      canvas: presentation
+      return presentation
         ? {
             height: presentation.canvas.height,
             width: presentation.canvas.width,
           }
-        : null,
-      node: node
-        ? {
-            height: node.height,
-            pixelHeight: node.pixelHeight,
-            pixelWidth: node.pixelWidth,
-            width: node.width,
-          }
-        : null,
-    };
-  });
+        : null;
+    });
 
-  expect(committed).toEqual({
-    canvas: { height: 75, width: 120 },
-    node: { height: 75, pixelHeight: 75, pixelWidth: 120, width: 120 },
-  });
-  const grid = page.locator('[data-pixel-grid-node-id="raster-resize"]');
-  await expect(grid).toHaveAttribute("data-pixel-grid-cell-height", "1");
-  await expect(grid).toHaveAttribute("data-pixel-grid-cell-width", "1");
+    expect(before).toEqual({ height: 60, width: 80 });
+    await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-  const persisted = await page.evaluate(async () => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const serialized = await editor?.serializeDocumentAsync();
+      editor?.setRasterAspectRatioLocked("raster-resize", false);
+      await editor?.resizeRaster("raster-resize", { height: 75, width: 120 });
+    });
 
-    if (!(editor && serialized)) {
-      throw new Error("Expected a serialized resized Raster");
-    }
+    const committed = await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const node = editor?.getNode("raster-resize");
+      const presentation =
+        editor?.rasterSurface?.getPresentation?.("raster-resize");
 
-    const { records } = JSON.parse(serialized);
-    const node = records.find((record) => record.id === "raster-resize");
-    const savedSource = records.find((record) => record.id === node.assetId)
-      .props.src;
-    const image = new Image();
-
-    image.src = savedSource;
-    await image.decode();
-    const exported = await editor.exportDocument();
-
-    editor.loadDocument(serialized);
-    editor.select("raster-resize");
-    return {
-      exportIncludesCommittedPixels: exported.includes(savedSource),
-      naturalHeight: image.naturalHeight,
-      naturalWidth: image.naturalWidth,
-      pixelHeight: node.pixelHeight,
-      pixelWidth: node.pixelWidth,
-    };
-  });
-
-  expect(persisted).toEqual({
-    exportIncludesCommittedPixels: true,
-    naturalHeight: 75,
-    naturalWidth: 120,
-    pixelHeight: 75,
-    pixelWidth: 120,
-  });
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const presentation =
-          window.__PUNCHPRESS_EDITOR__?.rasterSurface?.getPresentation?.(
-            "raster-resize"
-          );
-
-        return presentation
+      return {
+        canvas: presentation
           ? {
               height: presentation.canvas.height,
               width: presentation.canvas.width,
             }
-          : null;
-      })
-    )
-    .toEqual({ height: 75, width: 120 });
-});
-
-test("pairs Width and Height on one row with a trailing aspect lock", async ({
-  page,
-}) => {
-  await setupRaster(page);
-
-  const dimensions = page.getByRole("group", { name: "Image dimensions" });
-  const width = dimensions.getByRole("slider", { name: "Image width" });
-  const height = dimensions.getByRole("slider", { name: "Image height" });
-  const lock = dimensions.getByRole("button", {
-    name: "Unlock image aspect ratio",
-  });
-
-  await expect(width).toBeVisible();
-  await expect(height).toBeVisible();
-  await expect(lock).toBeVisible();
-
-  const [widthBox, heightBox, lockBox] = await Promise.all(
-    [width, height, lock].map((locator) => locator.boundingBox())
-  );
-  const middle = (box) => (box ? box.y + box.height / 2 : Number.NaN);
-
-  expect(Math.abs(middle(widthBox) - middle(heightBox))).toBeLessThan(1);
-  expect(Math.abs(middle(widthBox) - middle(lockBox))).toBeLessThan(1);
-  expect(widthBox?.x ?? 0).toBeLessThan(heightBox?.x ?? 0);
-  expect(heightBox?.x ?? 0).toBeLessThan(lockBox?.x ?? 0);
-});
-
-test("Shift preserves aspect ratio while handle-resizing an unlocked Raster", async ({
-  page,
-}) => {
-  await setupRaster(page);
-  await setViewport(page, { x: 0, y: 0, zoom: 4 });
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setViewportInteracting(false);
-    editor?.getState().setViewport({ x: 0, y: 0, zoom: 4 });
-  });
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom
-      )
-    )
-    .toBe(4);
-
-  await page.getByRole("button", { name: "Unlock image aspect ratio" }).click();
-  await expect(
-    page.getByRole("button", { name: "Lock image aspect ratio" })
-  ).toBeVisible();
-
-  const handle = page.locator(".canvas-moveable .moveable-control.moveable-se");
-  const box = await handle.boundingBox();
-
-  if (!box) {
-    throw new Error("Expected the southeast Raster resize handle");
-  }
-
-  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-
-  await page.keyboard.down("Shift");
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x + 160, start.y + 40, { steps: 12 });
-  await page.mouse.up();
-  await page.keyboard.up("Shift");
-
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.getNode("raster-resize");
-        const canvas =
-          editor?.rasterSurface?.getPresentation?.("raster-resize")?.canvas;
-
-        return node && canvas
+          : null,
+        node: node
           ? {
-              canvasHeight: canvas.height,
-              canvasWidth: canvas.width,
               height: node.height,
+              pixelHeight: node.pixelHeight,
+              pixelWidth: node.pixelWidth,
               width: node.width,
             }
-          : null;
-      })
-    )
-    .toEqual({
-      canvasHeight: 90,
-      canvasWidth: 120,
-      height: 90,
-      width: 120,
+          : null,
+      };
     });
-});
 
-test("keeps a rotated Raster preview aligned with its resize frame", async ({
-  page,
-}) => {
-  await setupRaster(page);
-  await setViewport(page, { x: 0, y: 0, zoom: 2 });
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setViewportInteracting(false);
-    editor?.getState().setViewport({ x: 0, y: 0, zoom: 2 });
-    editor?.updateNode("raster-resize", {
-      transform: { rotation: 35 },
+    expect(committed).toEqual({
+      canvas: { height: 75, width: 120 },
+      node: { height: 75, pixelHeight: 75, pixelWidth: 120, width: 120 },
     });
-  });
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom
+    const grid = page.locator('[data-pixel-grid-node-id="raster-resize"]');
+    await expect(grid).toHaveAttribute("data-pixel-grid-cell-height", "1");
+    await expect(grid).toHaveAttribute("data-pixel-grid-cell-width", "1");
+
+    const persisted = await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const serialized = await editor?.serializeDocumentAsync();
+
+      if (!(editor && serialized)) {
+        throw new Error("Expected a serialized resized Raster");
+      }
+
+      const { records } = JSON.parse(serialized);
+      const node = records.find((record) => record.id === "raster-resize");
+      const savedSource = records.find((record) => record.id === node.assetId)
+        .props.src;
+      const image = new Image();
+
+      image.src = savedSource;
+      await image.decode();
+      const exported = await editor.exportDocument();
+
+      editor.loadDocument(serialized);
+      editor.select("raster-resize");
+      return {
+        exportIncludesCommittedPixels: exported.includes(savedSource),
+        naturalHeight: image.naturalHeight,
+        naturalWidth: image.naturalWidth,
+        pixelHeight: node.pixelHeight,
+        pixelWidth: node.pixelWidth,
+      };
+    });
+
+    expect(persisted).toEqual({
+      exportIncludesCommittedPixels: true,
+      naturalHeight: 75,
+      naturalWidth: 120,
+      pixelHeight: 75,
+      pixelWidth: 120,
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const presentation =
+            window.__PUNCHPRESS_EDITOR__?.rasterSurface?.getPresentation?.(
+              "raster-resize"
+            );
+
+          return presentation
+            ? {
+                height: presentation.canvas.height,
+                width: presentation.canvas.width,
+              }
+            : null;
+        })
       )
-    )
-    .toBe(2);
-  await page.getByRole("button", { name: "Unlock image aspect ratio" }).click();
-
-  const handle = page.locator(".canvas-moveable .moveable-control.moveable-se");
-  const handleBox = await handle.boundingBox();
-
-  if (!handleBox) {
-    throw new Error("Expected the southeast Raster resize handle");
+      .toEqual({ height: 75, width: 120 });
   }
+);
 
-  const start = {
-    x: handleBox.x + handleBox.width / 2,
-    y: handleBox.y + handleBox.height / 2,
-  };
+test(
+  "pairs Width and Height on one row with a trailing aspect lock",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page);
 
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x + 120, start.y + 30, { steps: 12 });
+    const dimensions = page.getByRole("group", { name: "Image dimensions" });
+    const width = dimensions.getByRole("slider", { name: "Image width" });
+    const height = dimensions.getByRole("slider", { name: "Image height" });
+    const lock = dimensions.getByRole("button", {
+      name: "Unlock image aspect ratio",
+    });
 
-  const frameBox = await page.locator(".canvas-single-selection").boundingBox();
-  const rasterBox = await page
-    .locator('[data-node-id="raster-resize"]')
-    .boundingBox();
+    await expect(width).toBeVisible();
+    await expect(height).toBeVisible();
+    await expect(lock).toBeVisible();
 
-  expect(frameBox).not.toBeNull();
-  expect(rasterBox).not.toBeNull();
-  expect.soft(rasterBox?.x).toBeCloseTo(frameBox?.x ?? 0, 0);
-  expect.soft(rasterBox?.y).toBeCloseTo(frameBox?.y ?? 0, 0);
-  expect.soft(rasterBox?.width).toBeCloseTo(frameBox?.width ?? 0, 0);
-  expect.soft(rasterBox?.height).toBeCloseTo(frameBox?.height ?? 0, 0);
+    const [widthBox, heightBox, lockBox] = await Promise.all(
+      [width, height, lock].map((locator) => locator.boundingBox())
+    );
+    const middle = (box) => (box ? box.y + box.height / 2 : Number.NaN);
 
-  await page.mouse.up();
-});
+    expect(Math.abs(middle(widthBox) - middle(heightBox))).toBeLessThan(1);
+    expect(Math.abs(middle(widthBox) - middle(lockBox))).toBeLessThan(1);
+    expect(widthBox?.x ?? 0).toBeLessThan(heightBox?.x ?? 0);
+    expect(heightBox?.x ?? 0).toBeLessThan(lockBox?.x ?? 0);
+  }
+);
 
-test("disables Raster resize controls and delays the Resizing status", async ({
-  page,
-}) => {
-  await setupRaster(page);
+test(
+  "Shift preserves aspect ratio while handle-resizing an unlocked Raster",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page);
+    await setViewport(page, { x: 0, y: 0, zoom: 4 });
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-  const lock = page.getByRole("button", {
-    name: "Unlock image aspect ratio",
-  });
-  const width = page.getByRole("slider", { name: "Image width" });
-  const height = page.getByRole("slider", { name: "Image height" });
+      editor?.setViewportInteracting(false);
+      editor?.getState().setViewport({ x: 0, y: 0, zoom: 4 });
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom
+        )
+      )
+      .toBe(4);
 
-  await expect(lock).toHaveAttribute("data-pressed", "");
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const runtime = editor?.rasterSurface;
+    await page
+      .getByRole("button", { name: "Unlock image aspect ratio" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Lock image aspect ratio" })
+    ).toBeVisible();
 
-    if (!(editor && runtime?.resampleSurface)) {
-      throw new Error("Expected a resample-capable Raster runtime");
+    const handle = page.locator(
+      ".canvas-moveable .moveable-control.moveable-se"
+    );
+    const box = await handle.boundingBox();
+
+    if (!box) {
+      throw new Error("Expected the southeast Raster resize handle");
     }
 
-    const original = runtime.resampleSurface.bind(runtime);
-    let release = () => undefined;
-    const delayed = new Promise<void>((resolve) => {
-      release = resolve;
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    await page.keyboard.down("Shift");
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 160, start.y + 40, { steps: 12 });
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+          const node = editor?.getNode("raster-resize");
+          const canvas =
+            editor?.rasterSurface?.getPresentation?.("raster-resize")?.canvas;
+
+          return node && canvas
+            ? {
+                canvasHeight: canvas.height,
+                canvasWidth: canvas.width,
+                height: node.height,
+                width: node.width,
+              }
+            : null;
+        })
+      )
+      .toEqual({
+        canvasHeight: 90,
+        canvasWidth: 120,
+        height: 90,
+        width: 120,
+      });
+  }
+);
+
+test(
+  "keeps a rotated Raster preview aligned with its resize frame",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page);
+    await setViewport(page, { x: 0, y: 0, zoom: 2 });
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      editor?.setViewportInteracting(false);
+      editor?.getState().setViewport({ x: 0, y: 0, zoom: 2 });
+      editor?.updateNode("raster-resize", {
+        transform: { rotation: 35 },
+      });
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom
+        )
+      )
+      .toBe(2);
+    await page
+      .getByRole("button", { name: "Unlock image aspect ratio" })
+      .click();
+
+    const handle = page.locator(
+      ".canvas-moveable .moveable-control.moveable-se"
+    );
+    const handleBox = await handle.boundingBox();
+
+    if (!handleBox) {
+      throw new Error("Expected the southeast Raster resize handle");
+    }
+
+    const start = {
+      x: handleBox.x + handleBox.width / 2,
+      y: handleBox.y + handleBox.height / 2,
+    };
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 120, start.y + 30, { steps: 12 });
+
+    const frameBox = await page
+      .locator(".canvas-single-selection")
+      .boundingBox();
+    const rasterBox = await page
+      .locator('[data-node-id="raster-resize"]')
+      .boundingBox();
+
+    expect(frameBox).not.toBeNull();
+    expect(rasterBox).not.toBeNull();
+    expect.soft(rasterBox?.x).toBeCloseTo(frameBox?.x ?? 0, 0);
+    expect.soft(rasterBox?.y).toBeCloseTo(frameBox?.y ?? 0, 0);
+    expect.soft(rasterBox?.width).toBeCloseTo(frameBox?.width ?? 0, 0);
+    expect.soft(rasterBox?.height).toBeCloseTo(frameBox?.height ?? 0, 0);
+
+    await page.mouse.up();
+  }
+);
+
+test(
+  "disables Raster resize controls and delays the Resizing status",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page);
+
+    const lock = page.getByRole("button", {
+      name: "Unlock image aspect ratio",
+    });
+    const width = page.getByRole("slider", { name: "Image width" });
+    const height = page.getByRole("slider", { name: "Image height" });
+
+    await expect(lock).toHaveAttribute("data-pressed", "");
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const runtime = editor?.rasterSurface;
+
+      if (!(editor && runtime?.resampleSurface)) {
+        throw new Error("Expected a resample-capable Raster runtime");
+      }
+
+      const original = runtime.resampleSurface.bind(runtime);
+      let release = () => undefined;
+      const delayed = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      window.__PUNCHPRESS_RELEASE_RASTER_RESIZE__ = release;
+      runtime.resampleSurface = async (request) => {
+        await delayed;
+        return await original(request);
+      };
+      window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__ = editor.resizeRaster(
+        "raster-resize",
+        { width: 120 }
+      );
     });
 
-    window.__PUNCHPRESS_RELEASE_RASTER_RESIZE__ = release;
-    runtime.resampleSurface = async (request) => {
-      await delayed;
-      return await original(request);
-    };
-    window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__ = editor.resizeRaster(
-      "raster-resize",
-      { width: 120 }
-    );
-  });
+    await expect(width).toHaveAttribute("aria-disabled", "true");
+    await expect(height).toHaveAttribute("aria-disabled", "true");
+    await expect(lock).toBeDisabled();
+    await expect(page.getByText("Resizing…")).toHaveCount(0);
+    await expect(page.getByText("Resizing…")).toBeVisible({ timeout: 500 });
+    await expect(page.locator("[data-image-resize-status]")).toBeVisible();
 
-  await expect(width).toHaveAttribute("aria-disabled", "true");
-  await expect(height).toHaveAttribute("aria-disabled", "true");
-  await expect(lock).toBeDisabled();
-  await expect(page.getByText("Resizing…")).toHaveCount(0);
-  await expect(page.getByText("Resizing…")).toBeVisible({ timeout: 500 });
-  await expect(page.locator("[data-image-resize-status]")).toBeVisible();
-
-  await page.evaluate(async () => {
-    window.__PUNCHPRESS_RELEASE_RASTER_RESIZE__?.();
-    await window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__;
-  });
-  await expect(width).not.toHaveAttribute("aria-disabled", "true");
-  await expect(height).not.toHaveAttribute("aria-disabled", "true");
-  await expect(lock).toBeEnabled();
-  await expect(page.getByText("Resizing…")).toHaveCount(0);
-});
+    await page.evaluate(async () => {
+      window.__PUNCHPRESS_RELEASE_RASTER_RESIZE__?.();
+      await window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__;
+    });
+    await expect(width).not.toHaveAttribute("aria-disabled", "true");
+    await expect(height).not.toHaveAttribute("aria-disabled", "true");
+    await expect(lock).toBeEnabled();
+    await expect(page.getByText("Resizing…")).toHaveCount(0);
+  }
+);

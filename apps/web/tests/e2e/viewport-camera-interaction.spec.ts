@@ -83,69 +83,73 @@ const nextFrame = (page) => {
   );
 };
 
-test("a held camera move survives unrelated renders and settles the store once", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, ARTBOARD_DOCUMENT);
-  await setViewport(page, { x: 0, y: 0, zoom: 1 });
-  await page.evaluate((artboardId) => {
-    window.__PUNCHPRESS_EDITOR__?.select(artboardId);
-  }, ARTBOARD.id);
-  await nextFrame(page);
-  const before = await readCamera(page);
+test(
+  "a held camera move survives unrelated renders and settles the store once",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, ARTBOARD_DOCUMENT);
+    await setViewport(page, { x: 0, y: 0, zoom: 1 });
+    await page.evaluate((artboardId) => {
+      window.__PUNCHPRESS_EDITOR__?.select(artboardId);
+    }, ARTBOARD.id);
+    await nextFrame(page);
+    const before = await readCamera(page);
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.setViewportInteracting(true);
-    editor?.moveViewportTo({ x: 200, y: 120, zoom: 0.5 });
-    // Unrelated store updates re-render the canvas mid-interaction.
-    editor?.setActiveTool("shape");
-    editor?.setActiveTool("pointer");
-  });
-  await nextFrame(page);
-  await nextFrame(page);
+      editor?.setViewportInteracting(true);
+      editor?.moveViewportTo({ x: 200, y: 120, zoom: 0.5 });
+      // Unrelated store updates re-render the canvas mid-interaction.
+      editor?.setActiveTool("shape");
+      editor?.setActiveTool("pointer");
+    });
+    await nextFrame(page);
+    await nextFrame(page);
 
-  const held = await readCamera(page);
-  const expected = { x: 200, y: 120, zoom: 0.5 };
+    const held = await readCamera(page);
+    const expected = { x: 200, y: 120, zoom: 0.5 };
 
-  expect(held.interacting).toBe(true);
-  expectCamera(held.viewer, expected);
-  expect(held.engine).toEqual(held.viewer);
-  expect(held.store).toEqual(before.store);
-  // Artwork, artboard label, and selection chrome all follow the live camera.
-  expect(held.body.left).toBeCloseTo((ARTBOARD.x - 200) * 0.5, 0);
-  expect(held.body.top).toBeCloseTo((ARTBOARD.y - 120) * 0.5, 0);
-  expect(held.body.width).toBeCloseTo(ARTBOARD.width * 0.5, 0);
-  expect(held.labelHeight).toBeCloseTo(before.labelHeight, 0);
-  expect(held.selection?.left).toBeCloseTo(held.body.left, -1);
-  expect(held.selection?.width).toBeCloseTo(held.body.width, -1);
+    expect(held.interacting).toBe(true);
+    expectCamera(held.viewer, expected);
+    expect(held.engine).toEqual(held.viewer);
+    expect(held.store).toEqual(before.store);
+    // Artwork, artboard label, and selection chrome all follow the live camera.
+    expect(held.body.left).toBeCloseTo((ARTBOARD.x - 200) * 0.5, 0);
+    expect(held.body.top).toBeCloseTo((ARTBOARD.y - 120) * 0.5, 0);
+    expect(held.body.width).toBeCloseTo(ARTBOARD.width * 0.5, 0);
+    expect(held.labelHeight).toBeCloseTo(before.labelHeight, 0);
+    expect(held.selection?.left).toBeCloseTo(held.body.left, -1);
+    expect(held.selection?.width).toBeCloseTo(held.body.width, -1);
 
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.setViewportInteracting(false);
-  });
-  await nextFrame(page);
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.setViewportInteracting(false);
+    });
+    await nextFrame(page);
 
-  const settled = await readCamera(page);
+    const settled = await readCamera(page);
 
-  expect(settled.interacting).toBe(false);
-  expectCamera(settled.viewer, expected);
-  expect(settled.store).toEqual(settled.viewer);
-});
+    expect(settled.interacting).toBe(false);
+    expectCamera(settled.viewer, expected);
+    expect(settled.store).toEqual(settled.viewer);
+  }
+);
 
-test("a programmatic move outside an interaction publishes at once", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, ARTBOARD_DOCUMENT);
-  await setViewport(page, { x: -40, y: 30, zoom: 2 });
-  await nextFrame(page);
+test(
+  "a programmatic move outside an interaction publishes at once",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, ARTBOARD_DOCUMENT);
+    await setViewport(page, { x: -40, y: 30, zoom: 2 });
+    await nextFrame(page);
 
-  const camera = await readCamera(page);
+    const camera = await readCamera(page);
 
-  expect(camera.interacting).toBe(false);
-  expectCamera(camera.viewer, { x: -40, y: 30, zoom: 2 });
-  expect(camera.store).toEqual(camera.viewer);
-  expect(camera.body.left).toBeCloseTo((ARTBOARD.x + 40) * 2, 0);
-});
+    expect(camera.interacting).toBe(false);
+    expectCamera(camera.viewer, { x: -40, y: 30, zoom: 2 });
+    expect(camera.store).toEqual(camera.viewer);
+    expect(camera.body.left).toBeCloseTo((ARTBOARD.x + 40) * 2, 0);
+  }
+);

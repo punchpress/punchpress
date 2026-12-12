@@ -230,115 +230,123 @@ const getCanvasNode = (page, nodeId: string) => {
   return page.locator(`.canvas-node[data-node-id="${nodeId}"]`);
 };
 
-test("right-clicking a selected canvas node preserves multi-selection and duplicates the full target set", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
+test(
+  "right-clicking a selected canvas node preserves multi-selection and duplicates the full target set",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
 
-  await getCanvasNode(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getCanvasNode(page, "shape-b").click();
-  await page.keyboard.up("Shift");
+    await getCanvasNode(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getCanvasNode(page, "shape-b").click();
+    await page.keyboard.up("Shift");
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
 
-  await clickNodeCenter(page, "shape-b", { button: "right" });
+    await clickNodeCenter(page, "shape-b", { button: "right" });
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
 
-  await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.nodes.filter((node) => node.type === "shape").length;
-    })
-    .toBe(5);
-});
-
-test("right-clicking an unselected canvas node collapses the context target to that node", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
-
-  await getCanvasNode(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getCanvasNode(page, "shape-b").click();
-  await page.keyboard.up("Shift");
-
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
-
-  await getCanvasNode(page, "shape-c").click({ button: "right" });
-
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-c"]);
-
-  await page.getByRole("menuitem", { name: "Duplicate" }).click();
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.nodes.filter((node) => node.type === "shape").length;
-    })
-    .toBe(4);
-});
-
-test("canvas node context menu exposes compound actions from the shared node menu", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, CANVAS_CONTEXT_MENU_VECTOR_DOCUMENT);
-
-  await getCanvasNode(page, "path-back").click();
-  await page.keyboard.down("Shift");
-  await getCanvasNode(page, "path-front").click();
-  await page.keyboard.up("Shift");
-
-  await clickNodeCenter(page, "path-front", { button: "right" });
-
-  await expect(
-    page.getByRole("menuitem", { name: "Make Compound Path" })
-  ).toBeVisible();
-});
-
-test("canvas node context menu uses chrome menu density and fits the viewport", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
-
-  await getCanvasNode(page, "shape-c").click({ button: "right" });
-  const popup = page.locator('[data-slot="context-menu-popup"]');
-  await expect(popup).toBeVisible();
-
-  const itemHeights = await popup
-    .getByRole("menuitem")
-    .evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().height)
-    );
-  expect(itemHeights.length).toBeGreaterThan(0);
-  for (const height of itemHeights) {
-    expect(height).toBe(24);
+        return dump?.nodes.filter((node) => node.type === "shape").length;
+      })
+      .toBe(5);
   }
+);
 
-  const box = await popup.boundingBox();
-  const viewport = page.viewportSize();
-  if (!(box && viewport)) {
-    throw new Error("Context menu popup or viewport has no size");
+test(
+  "right-clicking an unselected canvas node collapses the context target to that node",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
+
+    await getCanvasNode(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getCanvasNode(page, "shape-b").click();
+    await page.keyboard.up("Shift");
+
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
+
+    await getCanvasNode(page, "shape-c").click({ button: "right" });
+
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-c"]);
+
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
+
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
+
+        return dump?.nodes.filter((node) => node.type === "shape").length;
+      })
+      .toBe(4);
   }
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-});
+);
+
+test(
+  "canvas node context menu exposes compound actions from the shared node menu",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, CANVAS_CONTEXT_MENU_VECTOR_DOCUMENT);
+
+    await getCanvasNode(page, "path-back").click();
+    await page.keyboard.down("Shift");
+    await getCanvasNode(page, "path-front").click();
+    await page.keyboard.up("Shift");
+
+    await clickNodeCenter(page, "path-front", { button: "right" });
+
+    await expect(
+      page.getByRole("menuitem", { name: "Make Compound Path" })
+    ).toBeVisible();
+  }
+);
+
+test(
+  "canvas node context menu uses chrome menu density and fits the viewport",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, CANVAS_CONTEXT_MENU_DOCUMENT);
+
+    await getCanvasNode(page, "shape-c").click({ button: "right" });
+    const popup = page.locator('[data-slot="context-menu-popup"]');
+    await expect(popup).toBeVisible();
+
+    const itemHeights = await popup
+      .getByRole("menuitem")
+      .evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().height)
+      );
+    expect(itemHeights.length).toBeGreaterThan(0);
+    for (const height of itemHeights) {
+      expect(height).toBe(24);
+    }
+
+    const box = await popup.boundingBox();
+    const viewport = page.viewportSize();
+    if (!(box && viewport)) {
+      throw new Error("Context menu popup or viewport has no size");
+    }
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }
+);

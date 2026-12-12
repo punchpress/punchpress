@@ -198,46 +198,50 @@ test.beforeEach(async ({ page }) => {
   await frames(page, 3);
 });
 
-test("a pinch hints top-level art roots and settles exact", async ({
-  page,
-}) => {
-  await pinchTo(page, [0.9, 0.7, 0.5]);
+test(
+  "a pinch hints top-level art roots and settles exact",
+  { tag: ["@raster", "@workspace"] },
+  async ({ page }) => {
+    await pinchTo(page, [0.9, 0.7, 0.5]);
 
-  expect(await readReuse(page)).toEqual({
-    hinted: ["art", "loose"],
-    mode: "reuse",
-    owner: "pinch",
-  });
+    expect(await readReuse(page)).toEqual({
+      hinted: ["art", "loose"],
+      mode: "reuse",
+      owner: "pinch",
+    });
 
-  await endPinch(page);
+    await endPinch(page);
 
-  expect(await readReuse(page)).toEqual({
-    hinted: [],
-    mode: null,
-    owner: null,
-  });
-});
+    expect(await readReuse(page)).toEqual({
+      hinted: [],
+      mode: null,
+      owner: null,
+    });
+  }
+);
 
-test("a pinch over an empty document clears the reuse mode on settle", async ({
-  page,
-}) => {
-  await loadDocument(
-    page,
-    JSON.stringify({ ...JSON.parse(DOCUMENT), nodes: [] })
-  );
-  await frames(page, 3);
-  await pinchTo(page, [0.9, 0.7]);
+test(
+  "a pinch over an empty document clears the reuse mode on settle",
+  { tag: ["@raster", "@workspace"] },
+  async ({ page }) => {
+    await loadDocument(
+      page,
+      JSON.stringify({ ...JSON.parse(DOCUMENT), nodes: [] })
+    );
+    await frames(page, 3);
+    await pinchTo(page, [0.9, 0.7]);
 
-  expect((await readReuse(page)).mode).toBe("reuse");
+    expect((await readReuse(page)).mode).toBe("reuse");
 
-  await endPinch(page);
+    await endPinch(page);
 
-  expect(await readReuse(page)).toEqual({
-    hinted: [],
-    mode: null,
-    owner: null,
-  });
-});
+    expect(await readReuse(page)).toEqual({
+      hinted: [],
+      mode: null,
+      owner: null,
+    });
+  }
+);
 
 for (const dpr of [1, 2]) {
   test.describe(`settled pixels @ DPR ${dpr}`, () => {
@@ -246,115 +250,122 @@ for (const dpr of [1, 2]) {
       viewport: { height: 800, width: 1200 },
     });
 
-    test("match an exact render at the same camera", async ({
-      page,
-      browser,
-    }) => {
-      // Zoom in past the start and out again, releasing at a fractional zoom.
-      await pinchTo(page, [1.2, 1.6, 1.1, 0.8, 0.6173]);
-      await endPinch(page);
-      await frames(page, 2);
+    test(
+      "match an exact render at the same camera",
+      { tag: ["@raster", "@workspace"] },
+      async ({ page, browser }) => {
+        // Zoom in past the start and out again, releasing at a fractional zoom.
+        await pinchTo(page, [1.2, 1.6, 1.1, 0.8, 0.6173]);
+        await endPinch(page);
+        await frames(page, 2);
 
-      const settled = await captureHost(page);
-      const exactPage = await browser.newPage({
-        deviceScaleFactor: dpr,
-        viewport: { height: 800, width: 1200 },
-      });
+        const settled = await captureHost(page);
+        const exactPage = await browser.newPage({
+          deviceScaleFactor: dpr,
+          viewport: { height: 800, width: 1200 },
+        });
 
-      await gotoEditor(exactPage);
-      await loadDocument(exactPage, DOCUMENT);
-      await setViewport(exactPage, { x: -100, y: -60, zoom: 0.6173 });
-      await frames(exactPage, 3);
+        await gotoEditor(exactPage);
+        await loadDocument(exactPage, DOCUMENT);
+        await setViewport(exactPage, { x: -100, y: -60, zoom: 0.6173 });
+        await frames(exactPage, 3);
 
-      const exact = await captureHost(exactPage);
+        const exact = await captureHost(exactPage);
 
-      await exactPage.close();
+        await exactPage.close();
 
-      expect(settled.width).toBe(exact.width);
-      expect(countMismatches(settled, exact)).toBe(0);
-    });
+        expect(settled.width).toBe(exact.width);
+        expect(countMismatches(settled, exact)).toBe(0);
+      }
+    );
   });
 }
 
-test("ctrl-wheel zoom reuses raster and settles within a few frames", async ({
-  page,
-}) => {
-  const box = await page.locator(".canvas-host").boundingBox();
+test(
+  "ctrl-wheel zoom reuses raster and settles within a few frames",
+  { tag: ["@raster", "@workspace"] },
+  async ({ page }) => {
+    const box = await page.locator(".canvas-host").boundingBox();
 
-  // Wheel events at a 60 Hz cadence, then count frames from the last one
-  // until reuse ends (no gesture-end event exists for wheels).
-  const { framesToSettle, ownerDuringWheel } = await page.evaluate(
-    async (point) => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-      const target = document.elementFromPoint(point.x, point.y);
-      const nextFrame = () =>
-        new Promise((resolve) => requestAnimationFrame(resolve));
-      let owner: string | null = null;
+    // Wheel events at a 60 Hz cadence, then count frames from the last one
+    // until reuse ends (no gesture-end event exists for wheels).
+    const { framesToSettle, ownerDuringWheel } = await page.evaluate(
+      async (point) => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        const target = document.elementFromPoint(point.x, point.y);
+        const nextFrame = () =>
+          new Promise((resolve) => requestAnimationFrame(resolve));
+        let owner: string | null = null;
 
-      for (let index = 0; index < 6; index += 1) {
-        target?.dispatchEvent(
-          new WheelEvent("wheel", {
-            bubbles: true,
-            cancelable: true,
-            clientX: point.x,
-            clientY: point.y,
-            ctrlKey: true,
-            deltaY: -8,
-          })
-        );
-        owner ??= editor?.continuousZoom?.owner ?? null;
-        await nextFrame();
-        await nextFrame();
-      }
-
-      for (let frame = 1; frame <= 30; frame += 1) {
-        await nextFrame();
-
-        if (!editor?.continuousZoom) {
-          return { framesToSettle: frame, ownerDuringWheel: owner };
+        for (let index = 0; index < 6; index += 1) {
+          target?.dispatchEvent(
+            new WheelEvent("wheel", {
+              bubbles: true,
+              cancelable: true,
+              clientX: point.x,
+              clientY: point.y,
+              ctrlKey: true,
+              deltaY: -8,
+            })
+          );
+          owner ??= editor?.continuousZoom?.owner ?? null;
+          await nextFrame();
+          await nextFrame();
         }
+
+        for (let frame = 1; frame <= 30; frame += 1) {
+          await nextFrame();
+
+          if (!editor?.continuousZoom) {
+            return { framesToSettle: frame, ownerDuringWheel: owner };
+          }
+        }
+
+        return { framesToSettle: 99, ownerDuringWheel: owner };
+      },
+      // The canvas middle, clear of the floating Layers and inspector cards.
+      {
+        x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
       }
+    );
 
-      return { framesToSettle: 99, ownerDuringWheel: owner };
-    },
-    // The canvas middle, clear of the floating Layers and inspector cards.
-    {
-      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
-    }
-  );
+    expect(ownerDuringWheel).toBe("wheel");
+    // The loop already waited two quiet frames after the last wheel event;
+    // reuse ends on the next one (the third frame after the last event).
+    expect(framesToSettle).toBe(1);
+    expect(await readReuse(page)).toEqual({
+      hinted: [],
+      mode: null,
+      owner: null,
+    });
+  }
+);
 
-  expect(ownerDuringWheel).toBe("wheel");
-  // The loop already waited two quiet frames after the last wheel event;
-  // reuse ends on the next one (the third frame after the last event).
-  expect(framesToSettle).toBe(1);
-  expect(await readReuse(page)).toEqual({
-    hinted: [],
-    mode: null,
-    owner: null,
-  });
-});
+test(
+  "the zoom scrub reuses raster until release",
+  { tag: ["@raster", "@workspace"] },
+  async ({ page }) => {
+    const control = page.getByRole("slider", { name: "Canvas zoom" });
+    const box = await control.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
 
-test("the zoom scrub reuses raster until release", async ({ page }) => {
-  const control = page.getByRole("slider", { name: "Canvas zoom" });
-  const box = await control.boundingBox();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 40, y, { steps: 4 });
 
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 40, y, { steps: 4 });
+    expect((await readReuse(page)).owner).toBe("scrub");
 
-  expect((await readReuse(page)).owner).toBe("scrub");
+    await page.mouse.up();
 
-  await page.mouse.up();
-
-  expect(await readReuse(page)).toEqual({
-    hinted: [],
-    mode: null,
-    owner: null,
-  });
-});
+    expect(await readReuse(page)).toEqual({
+      hinted: [],
+      mode: null,
+      owner: null,
+    });
+  }
+);
 
 const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
   [
@@ -405,17 +416,21 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
 ];
 
 for (const [label, interrupt] of INTERRUPTIONS) {
-  test(`${label} mid-zoom settles immediately`, async ({ page }) => {
-    await pinchTo(page, [0.9, 0.8]);
+  test(
+    `${label} mid-zoom settles immediately`,
+    { tag: ["@raster", "@workspace"] },
+    async ({ page }) => {
+      await pinchTo(page, [0.9, 0.8]);
 
-    expect((await readReuse(page)).mode).toBe("reuse");
+      expect((await readReuse(page)).mode).toBe("reuse");
 
-    await interrupt(page);
+      await interrupt(page);
 
-    expect(await readReuse(page)).toEqual({
-      hinted: [],
-      mode: null,
-      owner: null,
-    });
-  });
+      expect(await readReuse(page)).toEqual({
+        hinted: [],
+        mode: null,
+        owner: null,
+      });
+    }
+  );
 }

@@ -118,218 +118,241 @@ const dragBetween = async (page: Page, from, to) => {
   await page.mouse.up();
 };
 
-test("adds, scrubs, toggles, reorders, and removes shadows through the panel", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, SHAPE_ID);
+test(
+  "adds, scrubs, toggles, reorders, and removes shadows through the panel",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, SHAPE_ID);
 
-  const section = page.getByTestId("effects");
-  const addEffect = section.getByRole("button", { name: "Add effect" });
+    const section = page.getByTestId("effects");
+    const addEffect = section.getByRole("button", { name: "Add effect" });
 
-  await addEffect.click();
-  await page.getByRole("button", { name: "Hard shadow" }).click();
-  await expect
-    .poll(async () => {
-      const [effect] = await getEffects(page);
-
-      return effect && [effect.x, effect.y, effect.blur, effect.color];
-    })
-    .toEqual([16, 16, 0, "#000000"]);
-
-  // A full X scrub is one undo step.
-  const settings = await openLayerSettings(page, "Shadow");
-  const slider = settings.getByRole("slider", { name: "Shadow X" });
-  const box = await slider.boundingBox();
-
-  if (!box) {
-    throw new Error("Expected shadow X slider");
-  }
-
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-
-  for (let step = 1; step <= 6; step += 1) {
-    await page.mouse.move(
-      box.x + box.width / 2 + step * 12,
-      box.y + box.height / 2
-    );
-  }
-
-  await page.mouse.up();
-  expect((await getEffects(page))[0].x).toBeGreaterThan(16);
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect.poll(async () => (await getEffects(page))[0]?.x).toBe(16);
-  await page.keyboard.press("Escape");
-  await expect(settings).toHaveCount(0);
-
-  const items = page.getByTestId("effects-item");
-
-  await items.first().getByRole("button", { name: "Hide effect" }).click();
-  await expect
-    .poll(async () => (await getEffects(page))[0].enabled)
-    .toBe(false);
-  await items.first().getByRole("button", { name: "Show effect" }).click();
-  await expect.poll(async () => (await getEffects(page))[0].enabled).toBe(true);
-
-  await addEffect.click();
-  await page.getByRole("button", { name: "Hard shadow" }).click();
-  await expect(items).toHaveCount(2);
-  // Rows follow paint order: the first row is the first stored shadow.
-  await expect(items.first()).toHaveAttribute("data-effect-id", "shadow-1");
-
-  const handles = items.getByRole("button", { name: "Reorder effect" });
-
-  await dragBetween(page, handles.first(), handles.last());
-  await expect
-    .poll(async () => (await getEffects(page)).map((effect) => effect.id))
-    .toEqual(["shadow-2", "shadow-1"]);
-
-  // dnd-kit swallows clicks for a moment after a drop; wait like a person.
-  await page.waitForTimeout(150);
-  await items.first().getByRole("button", { name: "Remove effect" }).click();
-  await expect
-    .poll(async () => (await getEffects(page)).map((effect) => effect.id))
-    .toEqual(["shadow-1"]);
-
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect(items).toHaveCount(2);
-});
-
-test("disables Add effect at four shadows", async ({ page }) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, SHAPE_ID);
-
-  const addEffect = page
-    .getByTestId("effects")
-    .getByRole("button", { name: "Add effect" });
-
-  for (let count = 0; count < 4; count += 1) {
     await addEffect.click();
     await page.getByRole("button", { name: "Hard shadow" }).click();
+    await expect
+      .poll(async () => {
+        const [effect] = await getEffects(page);
+
+        return effect && [effect.x, effect.y, effect.blur, effect.color];
+      })
+      .toEqual([16, 16, 0, "#000000"]);
+
+    // A full X scrub is one undo step.
+    const settings = await openLayerSettings(page, "Shadow");
+    const slider = settings.getByRole("slider", { name: "Shadow X" });
+    const box = await slider.boundingBox();
+
+    if (!box) {
+      throw new Error("Expected shadow X slider");
+    }
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+
+    for (let step = 1; step <= 6; step += 1) {
+      await page.mouse.move(
+        box.x + box.width / 2 + step * 12,
+        box.y + box.height / 2
+      );
+    }
+
+    await page.mouse.up();
+    expect((await getEffects(page))[0].x).toBeGreaterThan(16);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(async () => (await getEffects(page))[0]?.x).toBe(16);
+    await page.keyboard.press("Escape");
+    await expect(settings).toHaveCount(0);
+
+    const items = page.getByTestId("effects-item");
+
+    await items.first().getByRole("button", { name: "Hide effect" }).click();
+    await expect
+      .poll(async () => (await getEffects(page))[0].enabled)
+      .toBe(false);
+    await items.first().getByRole("button", { name: "Show effect" }).click();
+    await expect
+      .poll(async () => (await getEffects(page))[0].enabled)
+      .toBe(true);
+
+    await addEffect.click();
+    await page.getByRole("button", { name: "Hard shadow" }).click();
+    await expect(items).toHaveCount(2);
+    // Rows follow paint order: the first row is the first stored shadow.
+    await expect(items.first()).toHaveAttribute("data-effect-id", "shadow-1");
+
+    const handles = items.getByRole("button", { name: "Reorder effect" });
+
+    await dragBetween(page, handles.first(), handles.last());
+    await expect
+      .poll(async () => (await getEffects(page)).map((effect) => effect.id))
+      .toEqual(["shadow-2", "shadow-1"]);
+
+    // dnd-kit swallows clicks for a moment after a drop; wait like a person.
+    await page.waitForTimeout(150);
+    await items.first().getByRole("button", { name: "Remove effect" }).click();
+    await expect
+      .poll(async () => (await getEffects(page)).map((effect) => effect.id))
+      .toEqual(["shadow-1"]);
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(items).toHaveCount(2);
   }
+);
 
-  await expect(page.getByTestId("effects-item")).toHaveCount(4);
-  await expect(addEffect).toBeDisabled();
-});
+test(
+  "disables Add effect at four shadows",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, SHAPE_ID);
 
-test("a group selection shows Effects and writes to the group", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, "panel-group");
+    const addEffect = page
+      .getByTestId("effects")
+      .getByRole("button", { name: "Add effect" });
 
-  await page
-    .getByTestId("effects")
-    .getByRole("button", { name: "Add effect" })
-    .click();
-  await page.getByRole("button", { name: "Hard shadow" }).click();
-  await expect
-    .poll(async () => (await getEffects(page, "panel-group")).length)
-    .toBe(1);
-  expect(await getEffects(page, "group-shape")).toEqual([]);
-});
+    for (let count = 0; count < 4; count += 1) {
+      await addEffect.click();
+      await page.getByRole("button", { name: "Hard shadow" }).click();
+    }
 
-test("a path inside a vector adds the shadow to the vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, "vector-path");
+    await expect(page.getByTestId("effects-item")).toHaveCount(4);
+    await expect(addEffect).toBeDisabled();
+  }
+);
 
-  await page
-    .getByTestId("effects")
-    .getByRole("button", { name: "Add effect" })
-    .click();
-  await page.getByRole("button", { name: "Hard shadow" }).click();
-  await expect
-    .poll(async () => (await getEffects(page, "panel-vector")).length)
-    .toBe(1);
-  expect(await getEffects(page, "vector-path")).toEqual([]);
-});
+test(
+  "a group selection shows Effects and writes to the group",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, "panel-group");
 
-test("differing stacks show Mixed until Use first copies the first stack", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, SHAPE_ID);
-  await page
-    .getByTestId("effects")
-    .getByRole("button", { name: "Add effect" })
-    .click();
-  await page.getByRole("button", { name: "Hard shadow" }).click();
-  await page.evaluate((nodeId) => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId, "panel-group"]);
-  }, SHAPE_ID);
+    await page
+      .getByTestId("effects")
+      .getByRole("button", { name: "Add effect" })
+      .click();
+    await page.getByRole("button", { name: "Hard shadow" }).click();
+    await expect
+      .poll(async () => (await getEffects(page, "panel-group")).length)
+      .toBe(1);
+    expect(await getEffects(page, "group-shape")).toEqual([]);
+  }
+);
 
-  await page
-    .getByTestId("effects")
-    .getByRole("button", { name: "Use first" })
-    .click();
-  await expect
-    .poll(async () => (await getEffects(page, "panel-group")).length)
-    .toBe(1);
-  await expect(page.getByTestId("effects-item")).toHaveCount(1);
-});
+test(
+  "a path inside a vector adds the shadow to the vector",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, "vector-path");
 
-test("previews without writing and applies both extrusion bands as one edit", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, SHAPE_ID);
-  const add = page.getByRole("button", { name: "Add effect" });
-  await add.click();
-  const bands = page.getByRole("button", { name: "Banded depth" });
-  await bands.hover();
-  await page.keyboard.press("Escape");
-  expect(await getEffects(page)).toHaveLength(0);
-  await add.click();
-  await bands.click();
-  expect((await getEffects(page)).map((effect) => effect.kind)).toEqual([
-    "extrude",
-    "extrude",
-  ]);
-  const rows = page.getByTestId("effects-item");
-  await expect(rows.first()).toContainText("Far extrusion");
-  await expect(rows.first()).toContainText("30 px");
-  await expect(rows.last()).toContainText("Near extrusion");
-  await expect(rows.last()).toContainText("15 px");
-  await page.getByRole("button", { name: "Extrude settings" }).first().click();
-  const pad = page.getByTestId("depth-pad");
-  await pad.click({ position: { x: 185, y: 32 } });
-  expect((await getEffects(page))[0].x).toBeGreaterThan(0);
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect.poll(async () => (await getEffects(page))[0].x).toBeLessThan(0);
-  await page.keyboard.press("ControlOrMeta+z");
-  await expect.poll(() => getEffects(page)).toHaveLength(0);
-});
+    await page
+      .getByTestId("effects")
+      .getByRole("button", { name: "Add effect" })
+      .click();
+    await page.getByRole("button", { name: "Hard shadow" }).click();
+    await expect
+      .poll(async () => (await getEffects(page, "panel-vector")).length)
+      .toBe(1);
+    expect(await getEffects(page, "vector-path")).toEqual([]);
+  }
+);
 
-test("a compact effect row opens its color and opacity controls", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, PANEL_DOCUMENT);
-  await select(page, SHAPE_ID);
-  await page.getByRole("button", { name: "Add effect" }).click();
-  await page.getByRole("button", { name: "Glow", exact: true }).click();
-  await page
-    .getByTestId("effects-item")
-    .getByText("Glow", { exact: true })
-    .click();
-  const settings = page.getByRole("dialog", { name: "Shadow" });
-  const hex = settings.getByLabel("Hex color");
-  await hex.fill("339955");
-  await hex.press("Enter");
-  const opacity = settings.getByLabel("Color opacity");
-  await opacity.fill("42");
-  await opacity.press("Enter");
-  await expect
-    .poll(async () => (await getEffects(page))[0])
-    .toMatchObject({ color: "#339955", opacity: 0.42 });
-});
+test(
+  "differing stacks show Mixed until Use first copies the first stack",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, SHAPE_ID);
+    await page
+      .getByTestId("effects")
+      .getByRole("button", { name: "Add effect" })
+      .click();
+    await page.getByRole("button", { name: "Hard shadow" }).click();
+    await page.evaluate((nodeId) => {
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId, "panel-group"]);
+    }, SHAPE_ID);
+
+    await page
+      .getByTestId("effects")
+      .getByRole("button", { name: "Use first" })
+      .click();
+    await expect
+      .poll(async () => (await getEffects(page, "panel-group")).length)
+      .toBe(1);
+    await expect(page.getByTestId("effects-item")).toHaveCount(1);
+  }
+);
+
+test(
+  "previews without writing and applies both extrusion bands as one edit",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, SHAPE_ID);
+    const add = page.getByRole("button", { name: "Add effect" });
+    await add.click();
+    const bands = page.getByRole("button", { name: "Banded depth" });
+    await bands.hover();
+    await page.keyboard.press("Escape");
+    expect(await getEffects(page)).toHaveLength(0);
+    await add.click();
+    await bands.click();
+    expect((await getEffects(page)).map((effect) => effect.kind)).toEqual([
+      "extrude",
+      "extrude",
+    ]);
+    const rows = page.getByTestId("effects-item");
+    await expect(rows.first()).toContainText("Far extrusion");
+    await expect(rows.first()).toContainText("30 px");
+    await expect(rows.last()).toContainText("Near extrusion");
+    await expect(rows.last()).toContainText("15 px");
+    await page
+      .getByRole("button", { name: "Extrude settings" })
+      .first()
+      .click();
+    const pad = page.getByTestId("depth-pad");
+    await pad.click({ position: { x: 185, y: 32 } });
+    expect((await getEffects(page))[0].x).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect
+      .poll(async () => (await getEffects(page))[0].x)
+      .toBeLessThan(0);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(() => getEffects(page)).toHaveLength(0);
+  }
+);
+
+test(
+  "a compact effect row opens its color and opacity controls",
+  { tag: ["@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, PANEL_DOCUMENT);
+    await select(page, SHAPE_ID);
+    await page.getByRole("button", { name: "Add effect" }).click();
+    await page.getByRole("button", { name: "Glow", exact: true }).click();
+    await page
+      .getByTestId("effects-item")
+      .getByText("Glow", { exact: true })
+      .click();
+    const settings = page.getByRole("dialog", { name: "Shadow" });
+    const hex = settings.getByLabel("Hex color");
+    await hex.fill("339955");
+    await hex.press("Enter");
+    const opacity = settings.getByLabel("Color opacity");
+    await opacity.fill("42");
+    await opacity.press("Enter");
+    await expect
+      .poll(async () => (await getEffects(page))[0])
+      .toMatchObject({ color: "#339955", opacity: 0.42 });
+  }
+);

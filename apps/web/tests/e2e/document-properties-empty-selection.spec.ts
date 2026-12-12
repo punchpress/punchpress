@@ -19,33 +19,39 @@ const ARTBOARD = {
 
 // With nothing selected the right column shows the document's own cards; a
 // selection swaps them for the selection's cards.
-test("document cards fill the inspector when nothing is selected", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, createPunchFileFromNodes([ARTBOARD] as never));
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
+test(
+  "document cards fill the inspector when nothing is selected",
+  { tag: ["@workspace", "@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createPunchFileFromNodes([ARTBOARD] as never));
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
+    );
 
-  const documentCards = page.locator("[data-document-properties]");
-  await expect(documentCards).toBeVisible();
+    const documentCards = page.locator("[data-document-properties]");
+    await expect(documentCards).toBeVisible();
 
-  await documentCards.getByRole("button", { name: "Artboards" }).click();
-  await page.getByRole("menuitem", { name: FRONT_PRINT_ROW }).click();
-  await expect(documentCards).toHaveCount(0);
-  await expect(page.locator("[data-properties-panel]")).toBeVisible();
-  expect(
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selectedNodeIds)
-  ).toEqual(["doc-artboard"]);
+    await documentCards.getByRole("button", { name: "Artboards" }).click();
+    await page.getByRole("menuitem", { name: FRONT_PRINT_ROW }).click();
+    await expect(documentCards).toHaveCount(0);
+    await expect(page.locator("[data-properties-panel]")).toBeVisible();
+    expect(
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selectedNodeIds)
+    ).toEqual(["doc-artboard"]);
 
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
-  const snap = page
-    .locator("[data-document-properties]")
-    .getByRole("button", { name: "Snap to objects" });
-  const wasOn = await page.evaluate(
-    () => window.__PUNCHPRESS_EDITOR__?.snappingEnabled
-  );
-  await snap.click();
-  expect(
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.snappingEnabled)
-  ).toBe(!wasOn);
-});
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
+    );
+    const snap = page
+      .locator("[data-document-properties]")
+      .getByRole("button", { name: "Snap to objects" });
+    const wasOn = await page.evaluate(
+      () => window.__PUNCHPRESS_EDITOR__?.snappingEnabled
+    );
+    await snap.click();
+    expect(
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.snappingEnabled)
+    ).toBe(!wasOn);
+  }
+);

@@ -49,223 +49,243 @@ const readBarLayout = (page: Page) => {
 
 test.describe("workspace tab bar", () => {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`tabs are pills centered in the bar and the active one lifts off it (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
+    test(
+      `tabs are pills centered in the bar and the active one lifts off it (${colorScheme})`,
+      { tag: ["@workspace"] },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.setViewportSize({ height: 720, width: 1280 });
+        await gotoEditor(page);
+        await addFileTab(page);
+        const layout = await readBarLayout(page);
+
+        expect(layout.bar).toEqual({ height: BAR_HEIGHT, top: 0, width: 1280 });
+        expect(layout.tabs).toHaveLength(2);
+        for (const tab of layout.tabs) {
+          expect(tab).toEqual({
+            height: TAB_PILL_HEIGHT,
+            top: (BAR_HEIGHT - TAB_PILL_HEIGHT) / 2,
+          });
+        }
+        expect(layout.activeBg).not.toBe(layout.barBg);
+      }
+    );
+  }
+
+  test(
+    "the Scratchpad home icon renders at 16px",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+
+      const icon = await page
+        .locator("button[aria-label='Scratchpad'] svg")
+        .boundingBox();
+
+      expect(icon?.width).toBe(16);
+      expect(icon?.height).toBe(16);
+    }
+  );
+
+  test(
+    "the new-tab button is a borderless control just after the last tab",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await addFileTab(page);
+
+      const layout = await page.evaluate(() => {
+        const last = [...document.querySelectorAll("[data-slot='tab']")].at(-1);
+        const button = document.querySelector("button[aria-label='New file']");
+        const style = button ? getComputedStyle(button) : null;
+
+        return {
+          borders: style
+            ? [
+                style.borderTopWidth,
+                style.borderRightWidth,
+                style.borderBottomWidth,
+                style.borderLeftWidth,
+              ]
+            : null,
+          buttonLeft: button?.getBoundingClientRect().left,
+          buttonSize: button?.getBoundingClientRect().height,
+          lastRight: last?.getBoundingClientRect().right,
+          radius: style?.borderTopLeftRadius,
+        };
+      });
+
+      expect(layout.borders).toEqual(["0px", "0px", "0px", "0px"]);
+      expect(layout.buttonLeft).toBe((layout.lastRight ?? 0) + 4);
+      expect(layout.buttonSize).toBe(24);
+      expect(layout.radius).toBe("4px");
+    }
+  );
+
+  test(
+    "tab title, new-tab button, and scratchpad share one vertical center",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await addFileTab(page);
+
+      const centers = [
+        ...(await centerY(page, "[data-slot='tab-title']")),
+        ...(await centerY(page, "[data-slot='tab-dirty-dot']")),
+        ...(await centerY(page, "button[aria-label='New file'] svg")),
+        ...(await centerY(page, "button[aria-label='Scratchpad'] svg")),
+      ];
+
+      expect(centers).toHaveLength(4);
+      for (const center of centers) {
+        expect(Math.abs(center - BAR_CENTER_Y)).toBeLessThanOrEqual(1);
+      }
+    }
+  );
+
+  test(
+    "the dirty dot and close share the right slot without moving the title",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await addFileTab(page);
+
+      const tab = fileTabs(page).first();
+      const title = tab.locator("[data-slot='tab-title']");
+      const dot = tab.locator("[data-slot='tab-dirty-dot']");
+      const close = tab.locator("[data-slot='tab-close']");
+      const opacity = (locator) =>
+        locator.evaluate((element) => getComputedStyle(element).opacity);
+
+      // Untitled tabs stay dirty until saved: the dot shows, close waits.
+      await page.mouse.move(640, 400);
+      await expect.poll(() => opacity(dot)).toBe("1");
+      expect(await opacity(close)).toBe("0");
+      const titleBefore = await title.boundingBox();
+      const dotBox = await dot.boundingBox();
+      const closeBox = await close.boundingBox();
+      const tabBox = await tab.boundingBox();
+
+      expect(
+        Math.abs(
+          dotBox.x + dotBox.width / 2 - (closeBox.x + closeBox.width / 2)
+        )
+      ).toBeLessThanOrEqual(0.5);
+      expect(dotBox.x).toBeGreaterThan(titleBefore.x + titleBefore.width);
+      expect(dotBox.width).toBeLessThanOrEqual(6);
+      const colors = await tab.evaluate((element) => ({
+        dot: getComputedStyle(
+          element.querySelector("[data-slot='tab-dirty-dot']") as Element
+        ).backgroundColor,
+        title: getComputedStyle(
+          element.querySelector("[data-slot='tab-title']") as Element
+        ).color,
+      }));
+      // Muted, not the foreground ink.
+      expect(colors.dot).not.toBe(colors.title);
+      expect(colors.dot).not.toBe("rgb(0, 0, 0)");
+      expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(
+        tabBox.x + tabBox.width
+      );
+
+      await tab.hover();
+      await expect.poll(() => opacity(close)).toBe("1");
+      expect(await opacity(dot)).toBe("0");
+      expect(await title.boundingBox()).toEqual(titleBefore);
+
+      await close.click();
+      const prompt = page.getByRole("dialog");
+      await expect(prompt).toBeVisible();
+      await prompt.getByRole("button", { name: "Cancel" }).click();
+      await expect(prompt).toHaveCount(0);
+      await expect(fileTabs(page)).toHaveCount(1);
+    }
+  );
+
+  test(
+    "tabs fit their content within the width clamps and overflow scrolls",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
       await page.setViewportSize({ height: 720, width: 1280 });
       await gotoEditor(page);
       await addFileTab(page);
-      const layout = await readBarLayout(page);
 
-      expect(layout.bar).toEqual({ height: BAR_HEIGHT, top: 0, width: 1280 });
-      expect(layout.tabs).toHaveLength(2);
-      for (const tab of layout.tabs) {
-        expect(tab).toEqual({
-          height: TAB_PILL_HEIGHT,
-          top: (BAR_HEIGHT - TAB_PILL_HEIGHT) / 2,
-        });
+      const measure = () =>
+        fileTabs(page).evaluateAll((elements) =>
+          elements.map((element) => {
+            const style = getComputedStyle(element);
+            const trigger = element.querySelector("[data-slot='tab-trigger']");
+            const title = element.querySelector("[data-slot='tab-title']");
+            const marker = trigger?.firstElementChild;
+            const triggerStyle = trigger ? getComputedStyle(trigger) : null;
+
+            return {
+              contentWidth:
+                Number.parseFloat(triggerStyle?.paddingLeft ?? "0") +
+                (title?.scrollWidth ?? 0) +
+                (marker
+                  ? marker.getBoundingClientRect().width +
+                    Number.parseFloat(getComputedStyle(marker).marginRight)
+                  : 0) +
+                Number.parseFloat(triggerStyle?.paddingRight ?? "0") +
+                Number.parseFloat(style.borderLeftWidth) +
+                Number.parseFloat(style.borderRightWidth),
+              maxWidth: style.maxWidth,
+              minWidth: style.minWidth,
+              width: element.getBoundingClientRect().width,
+            };
+          })
+        );
+
+      const [tab] = await measure();
+      expect(tab.minWidth).toBe("96px");
+      expect(tab.maxWidth).toBe("200px");
+      // Content-fit: padding, title, and the reserved slot; no empty void.
+      expect(Math.abs(tab.width - tab.contentWidth)).toBeLessThanOrEqual(1);
+      expect(tab.width).toBeLessThan(200);
+
+      await page.setViewportSize({ height: 720, width: 480 });
+      for (let index = 0; index < 4; index += 1) {
+        await addFileTab(page);
       }
-      expect(layout.activeBg).not.toBe(layout.barBg);
-    });
-  }
 
-  test("the Scratchpad home icon renders at 16px", async ({ page }) => {
-    await gotoEditor(page);
-
-    const icon = await page
-      .locator("button[aria-label='Scratchpad'] svg")
-      .boundingBox();
-
-    expect(icon?.width).toBe(16);
-    expect(icon?.height).toBe(16);
-  });
-
-  test("the new-tab button is a borderless control just after the last tab", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
-
-    const layout = await page.evaluate(() => {
-      const last = [...document.querySelectorAll("[data-slot='tab']")].at(-1);
-      const button = document.querySelector("button[aria-label='New file']");
-      const style = button ? getComputedStyle(button) : null;
-
-      return {
-        borders: style
-          ? [
-              style.borderTopWidth,
-              style.borderRightWidth,
-              style.borderBottomWidth,
-              style.borderLeftWidth,
-            ]
-          : null,
-        buttonLeft: button?.getBoundingClientRect().left,
-        buttonSize: button?.getBoundingClientRect().height,
-        lastRight: last?.getBoundingClientRect().right,
-        radius: style?.borderTopLeftRadius,
-      };
-    });
-
-    expect(layout.borders).toEqual(["0px", "0px", "0px", "0px"]);
-    expect(layout.buttonLeft).toBe((layout.lastRight ?? 0) + 4);
-    expect(layout.buttonSize).toBe(24);
-    expect(layout.radius).toBe("4px");
-  });
-
-  test("tab title, new-tab button, and scratchpad share one vertical center", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
-
-    const centers = [
-      ...(await centerY(page, "[data-slot='tab-title']")),
-      ...(await centerY(page, "[data-slot='tab-dirty-dot']")),
-      ...(await centerY(page, "button[aria-label='New file'] svg")),
-      ...(await centerY(page, "button[aria-label='Scratchpad'] svg")),
-    ];
-
-    expect(centers).toHaveLength(4);
-    for (const center of centers) {
-      expect(Math.abs(center - BAR_CENTER_Y)).toBeLessThanOrEqual(1);
+      for (const { width } of await measure()) {
+        expect(width).toBeGreaterThanOrEqual(96);
+        expect(width).toBeLessThan(tab.width);
+      }
+      const overflow = await page
+        .locator("[data-slot='tab']:has([data-slot='tab-title'])")
+        .first()
+        .locator("..")
+        .evaluate((element) => ({
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+        }));
+      expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
+      await expect(
+        page.getByRole("button", { name: "New file" })
+      ).toBeInViewport();
     }
-  });
+  );
 
-  test("the dirty dot and close share the right slot without moving the title", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
-
-    const tab = fileTabs(page).first();
-    const title = tab.locator("[data-slot='tab-title']");
-    const dot = tab.locator("[data-slot='tab-dirty-dot']");
-    const close = tab.locator("[data-slot='tab-close']");
-    const opacity = (locator) =>
-      locator.evaluate((element) => getComputedStyle(element).opacity);
-
-    // Untitled tabs stay dirty until saved: the dot shows, close waits.
-    await page.mouse.move(640, 400);
-    await expect.poll(() => opacity(dot)).toBe("1");
-    expect(await opacity(close)).toBe("0");
-    const titleBefore = await title.boundingBox();
-    const dotBox = await dot.boundingBox();
-    const closeBox = await close.boundingBox();
-    const tabBox = await tab.boundingBox();
-
-    expect(
-      Math.abs(dotBox.x + dotBox.width / 2 - (closeBox.x + closeBox.width / 2))
-    ).toBeLessThanOrEqual(0.5);
-    expect(dotBox.x).toBeGreaterThan(titleBefore.x + titleBefore.width);
-    expect(dotBox.width).toBeLessThanOrEqual(6);
-    const colors = await tab.evaluate((element) => ({
-      dot: getComputedStyle(
-        element.querySelector("[data-slot='tab-dirty-dot']") as Element
-      ).backgroundColor,
-      title: getComputedStyle(
-        element.querySelector("[data-slot='tab-title']") as Element
-      ).color,
-    }));
-    // Muted, not the foreground ink.
-    expect(colors.dot).not.toBe(colors.title);
-    expect(colors.dot).not.toBe("rgb(0, 0, 0)");
-    expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(
-      tabBox.x + tabBox.width
-    );
-
-    await tab.hover();
-    await expect.poll(() => opacity(close)).toBe("1");
-    expect(await opacity(dot)).toBe("0");
-    expect(await title.boundingBox()).toEqual(titleBefore);
-
-    await close.click();
-    const prompt = page.getByRole("dialog");
-    await expect(prompt).toBeVisible();
-    await prompt.getByRole("button", { name: "Cancel" }).click();
-    await expect(prompt).toHaveCount(0);
-    await expect(fileTabs(page)).toHaveCount(1);
-  });
-
-  test("tabs fit their content within the width clamps and overflow scrolls", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ height: 720, width: 1280 });
-    await gotoEditor(page);
-    await addFileTab(page);
-
-    const measure = () =>
-      fileTabs(page).evaluateAll((elements) =>
-        elements.map((element) => {
-          const style = getComputedStyle(element);
-          const trigger = element.querySelector("[data-slot='tab-trigger']");
-          const title = element.querySelector("[data-slot='tab-title']");
-          const marker = trigger?.firstElementChild;
-          const triggerStyle = trigger ? getComputedStyle(trigger) : null;
-
-          return {
-            contentWidth:
-              Number.parseFloat(triggerStyle?.paddingLeft ?? "0") +
-              (title?.scrollWidth ?? 0) +
-              (marker
-                ? marker.getBoundingClientRect().width +
-                  Number.parseFloat(getComputedStyle(marker).marginRight)
-                : 0) +
-              Number.parseFloat(triggerStyle?.paddingRight ?? "0") +
-              Number.parseFloat(style.borderLeftWidth) +
-              Number.parseFloat(style.borderRightWidth),
-            maxWidth: style.maxWidth,
-            minWidth: style.minWidth,
-            width: element.getBoundingClientRect().width,
-          };
-        })
-      );
-
-    const [tab] = await measure();
-    expect(tab.minWidth).toBe("96px");
-    expect(tab.maxWidth).toBe("200px");
-    // Content-fit: padding, title, and the reserved slot; no empty void.
-    expect(Math.abs(tab.width - tab.contentWidth)).toBeLessThanOrEqual(1);
-    expect(tab.width).toBeLessThan(200);
-
-    await page.setViewportSize({ height: 720, width: 480 });
-    for (let index = 0; index < 4; index += 1) {
+  test(
+    "focusing a tab makes it the active document",
+    { tag: ["@workspace", "@smoke"] },
+    async ({ page }) => {
+      await gotoEditor(page);
       await addFileTab(page);
+
+      const scratchpad = page.getByRole("button", { name: "Scratchpad" });
+      await scratchpad.click();
+      await expect(scratchpad).toHaveAttribute("aria-current", "page");
+      await expect(
+        fileTabs(page).first().locator("[data-slot='tab-trigger']")
+      ).not.toHaveAttribute("aria-current", "page");
+
+      await fileTabs(page).first().locator("[data-slot='tab-trigger']").click();
+      await expect(scratchpad).not.toHaveAttribute("aria-current", "page");
     }
-
-    for (const { width } of await measure()) {
-      expect(width).toBeGreaterThanOrEqual(96);
-      expect(width).toBeLessThan(tab.width);
-    }
-    const overflow = await page
-      .locator("[data-slot='tab']:has([data-slot='tab-title'])")
-      .first()
-      .locator("..")
-      .evaluate((element) => ({
-        clientWidth: element.clientWidth,
-        scrollWidth: element.scrollWidth,
-      }));
-    expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
-    await expect(
-      page.getByRole("button", { name: "New file" })
-    ).toBeInViewport();
-  });
-
-  test("focusing a tab makes it the active document", async ({ page }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
-
-    const scratchpad = page.getByRole("button", { name: "Scratchpad" });
-    await scratchpad.click();
-    await expect(scratchpad).toHaveAttribute("aria-current", "page");
-    await expect(
-      fileTabs(page).first().locator("[data-slot='tab-trigger']")
-    ).not.toHaveAttribute("aria-current", "page");
-
-    await fileTabs(page).first().locator("[data-slot='tab-trigger']").click();
-    await expect(scratchpad).not.toHaveAttribute("aria-current", "page");
-  });
+  );
 });
 
 test.describe("desktop title bar", () => {
@@ -278,46 +298,50 @@ test.describe("desktop title bar", () => {
     });
   });
 
-  test("title bar controls start after the traffic lights", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
+  test(
+    "title bar controls start after the traffic lights",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
 
-    const firstControlLeft = await page.evaluate(() => {
-      const control = document.querySelector("[data-titlebar] button");
+      const firstControlLeft = await page.evaluate(() => {
+        const control = document.querySelector("[data-titlebar] button");
 
-      return control?.getBoundingClientRect().left;
-    });
+        return control?.getBoundingClientRect().left;
+      });
 
-    expect(firstControlLeft).toBeGreaterThanOrEqual(DESKTOP_LEFT_INSET);
-  });
+      expect(firstControlLeft).toBeGreaterThanOrEqual(DESKTOP_LEFT_INSET);
+    }
+  );
 
-  test("empty bar space drags the window and tab controls opt out", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await addFileTab(page);
+  test(
+    "empty bar space drags the window and tab controls opt out",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await addFileTab(page);
 
-    const regions = await page.evaluate(() => {
-      const region = (selector: string) =>
-        [...document.querySelectorAll(selector)].map((element) =>
-          getComputedStyle(element).getPropertyValue("app-region")
-        );
+      const regions = await page.evaluate(() => {
+        const region = (selector: string) =>
+          [...document.querySelectorAll(selector)].map((element) =>
+            getComputedStyle(element).getPropertyValue("app-region")
+          );
 
-      return {
-        bar: region("[data-titlebar]"),
-        newFile: region("button[aria-label='New file']"),
-        strip: region("[data-workspace-tabs]"),
-        tabGroups: region("[data-workspace-tabs] > div"),
-      };
-    });
+        return {
+          bar: region("[data-titlebar]"),
+          newFile: region("button[aria-label='New file']"),
+          strip: region("[data-workspace-tabs]"),
+          tabGroups: region("[data-workspace-tabs] > div"),
+        };
+      });
 
-    expect(regions.bar).toEqual(["drag"]);
-    // app-region does not inherit; the strip just must not opt out of the bar.
-    expect(regions.strip).not.toContain("no-drag");
-    // Scratchpad and file tabs opt out; the new-tab wrapper stays draggable.
-    expect(regions.tabGroups.slice(0, 2)).toEqual(["no-drag", "no-drag"]);
-    expect(regions.tabGroups[2]).not.toBe("no-drag");
-    expect(regions.newFile).toEqual(["no-drag"]);
-  });
+      expect(regions.bar).toEqual(["drag"]);
+      // app-region does not inherit; the strip just must not opt out of the bar.
+      expect(regions.strip).not.toContain("no-drag");
+      // Scratchpad and file tabs opt out; the new-tab wrapper stays draggable.
+      expect(regions.tabGroups.slice(0, 2)).toEqual(["no-drag", "no-drag"]);
+      expect(regions.tabGroups[2]).not.toBe("no-drag");
+      expect(regions.newFile).toEqual(["no-drag"]);
+    }
+  );
 });

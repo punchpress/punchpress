@@ -72,36 +72,38 @@ const readLeadingEdgeRedness = async (page, center, radius) => {
   );
 };
 
-test("a large eraser paused mid-drag erases up to its leading edge", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await insertRedImage(page);
-  await setViewport(page, { x: 0, y: 0, zoom: ZOOM });
-  await pauseForUi(page);
-  await page.keyboard.press("e");
-  await page.evaluate((size) => {
-    window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size }, "eraser");
-  }, ERASER_SIZE);
+test(
+  "a large eraser paused mid-drag erases up to its leading edge",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await insertRedImage(page);
+    await setViewport(page, { x: 0, y: 0, zoom: ZOOM });
+    await pauseForUi(page);
+    await page.keyboard.press("e");
+    await page.evaluate((size) => {
+      window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size }, "eraser");
+    }, ERASER_SIZE);
 
-  const box = await page.locator('[data-node-id="red-image"]').boundingBox();
-  if (!box) {
-    throw new Error("Missing image node");
+    const box = await page.locator('[data-node-id="red-image"]').boundingBox();
+    if (!box) {
+      throw new Error("Missing image node");
+    }
+    const radius = (ERASER_SIZE * ZOOM) / 2;
+    const start = { x: box.x + box.width / 2, y: box.y + box.height * 0.6 };
+    const end = { x: start.x, y: start.y - radius * 0.8 };
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 10 });
+
+    // The button is still held: the stroke must catch up while the cursor rests.
+    await expect
+      .poll(async () =>
+        Math.max(...(await readLeadingEdgeRedness(page, end, radius)))
+      )
+      .toBeLessThan(40);
+
+    await page.mouse.up();
   }
-  const radius = (ERASER_SIZE * ZOOM) / 2;
-  const start = { x: box.x + box.width / 2, y: box.y + box.height * 0.6 };
-  const end = { x: start.x, y: start.y - radius * 0.8 };
-
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(end.x, end.y, { steps: 10 });
-
-  // The button is still held: the stroke must catch up while the cursor rests.
-  await expect
-    .poll(async () =>
-      Math.max(...(await readLeadingEdgeRedness(page, end, radius)))
-    )
-    .toBeLessThan(40);
-
-  await page.mouse.up();
-});
+);

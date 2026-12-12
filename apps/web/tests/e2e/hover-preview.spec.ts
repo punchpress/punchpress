@@ -37,210 +37,216 @@ const getClientPoint = async (page, point) => {
   return clientPoint;
 };
 
-test("hover preview stays aligned when the viewport scrolls", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.svg");
-  const nodeId = "hover-node";
-  const node = await waitForNodeReady(page, nodeId);
+test(
+  "hover preview stays aligned when the viewport scrolls",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "hover-preview.svg");
+    const nodeId = "hover-node";
+    const node = await waitForNodeReady(page, nodeId);
 
-  await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
 
-  const center = {
-    x: node.elementRect.x + node.elementRect.width / 2,
-    y: node.elementRect.y + node.elementRect.height / 2,
-  };
+    const center = {
+      x: node.elementRect.x + node.elementRect.width / 2,
+      y: node.elementRect.y + node.elementRect.height / 2,
+    };
 
-  await page.mouse.move(center.x, center.y);
+    await page.mouse.move(center.x, center.y);
 
-  await expect.poll(async () => getHoverPreviewRect(page)).not.toBeNull();
-  const initialPreview = await getHoverPreviewRect(page);
-  if (!initialPreview) {
-    throw new Error("Expected hover preview to be visible before panning");
+    await expect.poll(async () => getHoverPreviewRect(page)).not.toBeNull();
+    const initialPreview = await getHoverPreviewRect(page);
+    if (!initialPreview) {
+      throw new Error("Expected hover preview to be visible before panning");
+    }
+
+    const didPan = await panViewportBy(page, { x: 120, y: 80 });
+    expect(didPan).toBe(true);
+
+    await expect
+      .poll(async () => {
+        const rect = await getHoverPreviewRect(page);
+        if (!rect) {
+          return null;
+        }
+
+        return {
+          left: Math.round(rect.left),
+          top: Math.round(rect.top),
+        };
+      })
+      .toEqual({
+        left: Math.round(initialPreview.left - 120),
+        top: Math.round(initialPreview.top - 80),
+      });
   }
+);
 
-  const didPan = await panViewportBy(page, { x: 120, y: 80 });
-  expect(didPan).toBe(true);
+test(
+  "hover preview clears when the pointer leaves a canvas node",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "hover-preview.svg");
+    const nodeId = "hover-node";
+    const node = await waitForNodeReady(page, nodeId);
 
-  await expect
-    .poll(async () => {
-      const rect = await getHoverPreviewRect(page);
-      if (!rect) {
-        return null;
-      }
+    await page.keyboard.press("Escape");
 
-      return {
-        left: Math.round(rect.left),
-        top: Math.round(rect.top),
-      };
-    })
-    .toEqual({
-      left: Math.round(initialPreview.left - 120),
-      top: Math.round(initialPreview.top - 80),
-    });
-});
+    await page.mouse.move(
+      node.elementRect.x + node.elementRect.width / 2,
+      node.elementRect.y + node.elementRect.height / 2
+    );
 
-test("hover preview clears when the pointer leaves a canvas node", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "hover-preview.svg");
-  const nodeId = "hover-node";
-  const node = await waitForNodeReady(page, nodeId);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-  await page.keyboard.press("Escape");
+        return dump?.hoveredNodeId || null;
+      })
+      .toBe(nodeId);
 
-  await page.mouse.move(
-    node.elementRect.x + node.elementRect.width / 2,
-    node.elementRect.y + node.elementRect.height / 2
-  );
+    const emptyPoint = await findEmptyCanvasPoint(page);
+    await page.mouse.move(emptyPoint.x, emptyPoint.y);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.hoveredNodeId || null;
-    })
-    .toBe(nodeId);
+        return dump?.hoveredNodeId || null;
+      })
+      .toBeNull();
+    await expect(page.locator(".canvas-hover-preview")).toHaveCount(0);
+  }
+);
 
-  const emptyPoint = await findEmptyCanvasPoint(page);
-  await page.mouse.move(emptyPoint.x, emptyPoint.y);
-
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
-
-      return dump?.hoveredNodeId || null;
-    })
-    .toBeNull();
-  await expect(page.locator(".canvas-hover-preview")).toHaveCount(0);
-});
-
-test("hover preview uses the painted node under the pointer, not overlapping empty bounds", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(
-    page,
-    createPunchFileFromNodes([
-      {
-        closed: true,
-        appearance: {
-          fills: [
+test(
+  "hover preview uses the painted node under the pointer, not overlapping empty bounds",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([
+        {
+          closed: true,
+          appearance: {
+            fills: [
+              {
+                enabled: true,
+                id: "fill-1",
+                opacity: 1,
+                paint: { color: "#5b89ff", kind: "solid" },
+              },
+            ],
+            strokes: [],
+          },
+          fillRule: "nonzero",
+          id: "painted-rect",
+          parentId: "root",
+          segments: [
             {
-              enabled: true,
-              id: "fill-1",
-              opacity: 1,
-              paint: { color: "#5b89ff", kind: "solid" },
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: -30, y: -30 },
+              pointType: "corner",
+            },
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: 30, y: -30 },
+              pointType: "corner",
+            },
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: 30, y: 30 },
+              pointType: "corner",
+            },
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: -30, y: 30 },
+              pointType: "corner",
             },
           ],
-          strokes: [],
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 460,
+            y: 360,
+          },
+          type: "path",
+          visible: true,
         },
-        fillRule: "nonzero",
-        id: "painted-rect",
-        parentId: "root",
-        segments: [
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: -30, y: -30 },
-            pointType: "corner",
+        {
+          closed: true,
+          appearance: {
+            fills: [
+              {
+                enabled: true,
+                id: "fill-1",
+                opacity: 1,
+                paint: { color: "#ff6b6b", kind: "solid" },
+              },
+            ],
+            strokes: [],
           },
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: 30, y: -30 },
-            pointType: "corner",
-          },
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: 30, y: 30 },
-            pointType: "corner",
-          },
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: -30, y: 30 },
-            pointType: "corner",
-          },
-        ],
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 460,
-          y: 360,
-        },
-        type: "path",
-        visible: true,
-      },
-      {
-        closed: true,
-        appearance: {
-          fills: [
+          fillRule: "nonzero",
+          id: "empty-bounds-triangle",
+          parentId: "root",
+          segments: [
             {
-              enabled: true,
-              id: "fill-1",
-              opacity: 1,
-              paint: { color: "#ff6b6b", kind: "solid" },
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: -80, y: -80 },
+              pointType: "corner",
+            },
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: 80, y: -80 },
+              pointType: "corner",
+            },
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: -80, y: 80 },
+              pointType: "corner",
             },
           ],
-          strokes: [],
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 400,
+            y: 300,
+          },
+          type: "path",
+          visible: true,
         },
-        fillRule: "nonzero",
-        id: "empty-bounds-triangle",
-        parentId: "root",
-        segments: [
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: -80, y: -80 },
-            pointType: "corner",
-          },
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: 80, y: -80 },
-            pointType: "corner",
-          },
-          {
-            handleIn: { x: 0, y: 0 },
-            handleOut: { x: 0, y: 0 },
-            point: { x: -80, y: 80 },
-            pointType: "corner",
-          },
-        ],
-        transform: {
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: 400,
-          y: 300,
-        },
-        type: "path",
-        visible: true,
-      },
-    ] as never)
-  );
-  await resetViewport(page);
-  await waitForNodeReady(page, "painted-rect");
-  await waitForNodeReady(page, "empty-bounds-triangle");
+      ] as never)
+    );
+    await resetViewport(page);
+    await waitForNodeReady(page, "painted-rect");
+    await waitForNodeReady(page, "empty-bounds-triangle");
 
-  const point = await getClientPoint(page, { x: 460, y: 360 });
-  await page.mouse.move(point.x, point.y);
+    const point = await getClientPoint(page, { x: 460, y: 360 });
+    await page.mouse.move(point.x, point.y);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.hoveredNodeId || null;
-    })
-    .toBe("painted-rect");
+        return dump?.hoveredNodeId || null;
+      })
+      .toBe("painted-rect");
 
-  await expect(page.locator(".canvas-hover-preview")).toHaveCSS(
-    "z-index",
-    "20"
-  );
-});
+    await expect(page.locator(".canvas-hover-preview")).toHaveCSS(
+      "z-index",
+      "20"
+    );
+  }
+);

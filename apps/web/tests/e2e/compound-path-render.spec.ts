@@ -330,147 +330,154 @@ const FILL_COMPOUND_DOCUMENT = createPunchFileFromNodes([
   },
 ] as never);
 
-test("making a compound path collapses the vector render to one boolean-add svg path", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, ADD_COMPOUND_SOURCE_DOCUMENT);
+test(
+  "making a compound path collapses the vector render to one boolean-add svg path",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, ADD_COMPOUND_SOURCE_DOCUMENT);
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.select("vector-node");
-    editor?.makeCompoundPath();
-  });
-
-  await expect
-    .poll(() => {
-      return page.evaluate(() => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const dump = editor?.getDebugDump();
-        const vectorNode = document.querySelector(
-          '.canvas-node[data-node-id="vector-node"]'
-        );
-        const renderedPaths = vectorNode?.querySelectorAll("path") || [];
-
-        return {
-          vectorNode: dump?.document?.serialized
-            ? JSON.parse(dump.document.serialized).records.find(
-                (node) => node.id === "vector-node"
-              )
-            : null,
-          childPaths: dump?.document?.serialized
-            ? JSON.parse(dump.document.serialized)
-                .records.filter((node) => node.parentId === "vector-node")
-                .map((node) => ({
-                  fillRule: node.fillRule || null,
-                  id: node.id,
-                }))
-            : [],
-          renderedPathCount: renderedPaths.length,
-          renderedPathD:
-            renderedPaths[0]?.getAttribute("d")?.match(/M/g)?.length || 0,
-          renderedPathFillRule:
-            renderedPaths[0]?.getAttribute("fill-rule") ||
-            renderedPaths[0]?.getAttribute("fillRule") ||
-            null,
-        };
-      });
-    })
-    .toEqual({
-      childPaths: [
-        {
-          fillRule: "nonzero",
-          id: "vector-node-path-1",
-        },
-        {
-          fillRule: "nonzero",
-          id: "vector-node-path-2",
-        },
-      ],
-      vectorNode: expect.objectContaining({
-        id: "vector-node",
-        pathComposition: "unite",
-      }),
-      renderedPathCount: 1,
-      renderedPathD: 1,
-      renderedPathFillRule: "nonzero",
+      editor?.select("vector-node");
+      editor?.makeCompoundPath();
     });
-});
 
-test("loaded fill-compound render stays punched out when path editing starts", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, FILL_COMPOUND_DOCUMENT);
+    await expect
+      .poll(() => {
+        return page.evaluate(() => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+          const dump = editor?.getDebugDump();
+          const vectorNode = document.querySelector(
+            '.canvas-node[data-node-id="vector-node"]'
+          );
+          const renderedPaths = vectorNode?.querySelectorAll("path") || [];
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.select("vector-node");
-    editor?.startPathEditing("vector-node");
-  });
-
-  await expect
-    .poll(() => {
-      return page.evaluate(() => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const vectorNode = document.querySelector(
-          '.canvas-node[data-node-id="vector-node"]'
-        );
-        const renderedPaths = vectorNode?.querySelectorAll("path") || [];
-
-        return {
-          pathEditingNodeId:
-            editor?.getDebugDump()?.editing?.pathNodeId || null,
-          renderedPathCount: renderedPaths.length,
-          renderedPathD:
-            renderedPaths[0]?.getAttribute("d")?.match(/M/g)?.length || 0,
-          renderedPathFillRule:
-            renderedPaths[0]?.getAttribute("fill-rule") ||
-            renderedPaths[0]?.getAttribute("fillRule") ||
-            null,
-        };
+          return {
+            vectorNode: dump?.document?.serialized
+              ? JSON.parse(dump.document.serialized).records.find(
+                  (node) => node.id === "vector-node"
+                )
+              : null,
+            childPaths: dump?.document?.serialized
+              ? JSON.parse(dump.document.serialized)
+                  .records.filter((node) => node.parentId === "vector-node")
+                  .map((node) => ({
+                    fillRule: node.fillRule || null,
+                    id: node.id,
+                  }))
+              : [],
+            renderedPathCount: renderedPaths.length,
+            renderedPathD:
+              renderedPaths[0]?.getAttribute("d")?.match(/M/g)?.length || 0,
+            renderedPathFillRule:
+              renderedPaths[0]?.getAttribute("fill-rule") ||
+              renderedPaths[0]?.getAttribute("fillRule") ||
+              null,
+          };
+        });
+      })
+      .toEqual({
+        childPaths: [
+          {
+            fillRule: "nonzero",
+            id: "vector-node-path-1",
+          },
+          {
+            fillRule: "nonzero",
+            id: "vector-node-path-2",
+          },
+        ],
+        vectorNode: expect.objectContaining({
+          id: "vector-node",
+          pathComposition: "unite",
+        }),
+        renderedPathCount: 1,
+        renderedPathD: 1,
+        renderedPathFillRule: "nonzero",
       });
-    })
-    .toEqual({
-      pathEditingNodeId: "vector-node-path-2",
-      renderedPathCount: 1,
-      renderedPathD: 2,
-      renderedPathFillRule: "evenodd",
+  }
+);
+
+test(
+  "loaded fill-compound render stays punched out when path editing starts",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, FILL_COMPOUND_DOCUMENT);
+
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      editor?.select("vector-node");
+      editor?.startPathEditing("vector-node");
     });
-});
 
-test("path editing a loaded fill-compound vector does not show a duplicate hover preview for the parent vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, FILL_COMPOUND_DOCUMENT);
+    await expect
+      .poll(() => {
+        return page.evaluate(() => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+          const vectorNode = document.querySelector(
+            '.canvas-node[data-node-id="vector-node"]'
+          );
+          const renderedPaths = vectorNode?.querySelectorAll("path") || [];
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.select("vector-node");
-    editor?.startPathEditing("vector-node");
-    editor?.setHoveredNode("vector-node");
-  });
-
-  await expect
-    .poll(() => {
-      return page.evaluate(() => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-
-        return {
-          hoveredNodeId: editor?.hoveredNodeId || null,
-          hoverPreviewCount: document.querySelectorAll(".canvas-hover-preview")
-            .length,
-          pathEditingNodeId: editor?.pathEditingNodeId || null,
-        };
+          return {
+            pathEditingNodeId:
+              editor?.getDebugDump()?.editing?.pathNodeId || null,
+            renderedPathCount: renderedPaths.length,
+            renderedPathD:
+              renderedPaths[0]?.getAttribute("d")?.match(/M/g)?.length || 0,
+            renderedPathFillRule:
+              renderedPaths[0]?.getAttribute("fill-rule") ||
+              renderedPaths[0]?.getAttribute("fillRule") ||
+              null,
+          };
+        });
+      })
+      .toEqual({
+        pathEditingNodeId: "vector-node-path-2",
+        renderedPathCount: 1,
+        renderedPathD: 2,
+        renderedPathFillRule: "evenodd",
       });
-    })
-    .toEqual({
-      hoveredNodeId: "vector-node",
-      hoverPreviewCount: 0,
-      pathEditingNodeId: "vector-node-path-2",
+  }
+);
+
+test(
+  "path editing a loaded fill-compound vector does not show a duplicate hover preview for the parent vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, FILL_COMPOUND_DOCUMENT);
+
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      editor?.select("vector-node");
+      editor?.startPathEditing("vector-node");
+      editor?.setHoveredNode("vector-node");
     });
-});
+
+    await expect
+      .poll(() => {
+        return page.evaluate(() => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+
+          return {
+            hoveredNodeId: editor?.hoveredNodeId || null,
+            hoverPreviewCount: document.querySelectorAll(
+              ".canvas-hover-preview"
+            ).length,
+            pathEditingNodeId: editor?.pathEditingNodeId || null,
+          };
+        });
+      })
+      .toEqual({
+        hoveredNodeId: "vector-node",
+        hoverPreviewCount: 0,
+        pathEditingNodeId: "vector-node-path-2",
+      });
+  }
+);

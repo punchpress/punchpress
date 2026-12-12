@@ -111,141 +111,151 @@ const getVisibleNodeState = async (page) => {
     .sort((a, b) => a.id.localeCompare(b.id));
 };
 
-test("right-clicking a selected layer preserves multi-selection and duplicates the full target set", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
+test(
+  "right-clicking a selected layer preserves multi-selection and duplicates the full target set",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
 
-  await getLayerButton(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getLayerButton(page, "shape-b").click();
-  await page.keyboard.up("Shift");
+    await getLayerButton(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getLayerButton(page, "shape-b").click();
+    await page.keyboard.up("Shift");
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
 
-  await getLayerButton(page, "shape-b").click({ button: "right" });
+    await getLayerButton(page, "shape-b").click({ button: "right" });
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
 
-  await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.nodes.filter((node) => node.type === "shape").length;
-    })
-    .toBe(5);
-});
+        return dump?.nodes.filter((node) => node.type === "shape").length;
+      })
+      .toBe(5);
+  }
+);
 
-test("right-clicking a selected layer applies visibility changes to the full target set", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
+test(
+  "right-clicking a selected layer applies visibility changes to the full target set",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
 
-  await getLayerButton(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getLayerButton(page, "shape-b").click();
-  await page.keyboard.up("Shift");
+    await getLayerButton(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getLayerButton(page, "shape-b").click();
+    await page.keyboard.up("Shift");
 
-  await getLayerButton(page, "shape-b").click({ button: "right" });
+    await getLayerButton(page, "shape-b").click({ button: "right" });
 
-  await expect(
-    page.getByRole("menuitem", { name: "Hide Selected" })
-  ).toBeVisible();
-  await page.getByRole("menuitem", { name: "Hide Selected" }).click();
+    await expect(
+      page.getByRole("menuitem", { name: "Hide Selected" })
+    ).toBeVisible();
+    await page.getByRole("menuitem", { name: "Hide Selected" }).click();
 
-  await expect
-    .poll(() => getVisibleNodeState(page))
-    .toEqual([
-      { id: "shape-a", visible: false },
-      { id: "shape-b", visible: false },
-      { id: "shape-c", visible: true },
-    ]);
+    await expect
+      .poll(() => getVisibleNodeState(page))
+      .toEqual([
+        { id: "shape-a", visible: false },
+        { id: "shape-b", visible: false },
+        { id: "shape-c", visible: true },
+      ]);
 
-  await getLayerButton(page, "shape-a").click({ button: "right" });
+    await getLayerButton(page, "shape-a").click({ button: "right" });
 
-  await expect(
-    page.getByRole("menuitem", { name: "Show Selected" })
-  ).toBeVisible();
-  await page.getByRole("menuitem", { name: "Show Selected" }).click();
+    await expect(
+      page.getByRole("menuitem", { name: "Show Selected" })
+    ).toBeVisible();
+    await page.getByRole("menuitem", { name: "Show Selected" }).click();
 
-  await expect
-    .poll(() => getVisibleNodeState(page))
-    .toEqual([
-      { id: "shape-a", visible: true },
-      { id: "shape-b", visible: true },
-      { id: "shape-c", visible: true },
-    ]);
-});
+    await expect
+      .poll(() => getVisibleNodeState(page))
+      .toEqual([
+        { id: "shape-a", visible: true },
+        { id: "shape-b", visible: true },
+        { id: "shape-c", visible: true },
+      ]);
+  }
+);
 
-test("right-clicking an unselected layer collapses the context target to that row", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
+test(
+  "right-clicking an unselected layer collapses the context target to that row",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
 
-  await getLayerButton(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getLayerButton(page, "shape-b").click();
-  await page.keyboard.up("Shift");
+    await getLayerButton(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getLayerButton(page, "shape-b").click();
+    await page.keyboard.up("Shift");
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b"]);
 
-  await getLayerButton(page, "shape-c").click({ button: "right" });
+    await getLayerButton(page, "shape-c").click({ button: "right" });
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-c"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-c"]);
 
-  await page.getByRole("menuitem", { name: "Duplicate" }).click();
+    await page.getByRole("menuitem", { name: "Duplicate" }).click();
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.nodes.filter((node) => node.type === "shape").length;
-    })
-    .toBe(4);
-});
+        return dump?.nodes.filter((node) => node.type === "shape").length;
+      })
+      .toBe(4);
+  }
+);
 
-test("right-clicking a three-layer selection keeps generic actions and hides compound actions", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
+test(
+  "right-clicking a three-layer selection keeps generic actions and hides compound actions",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, LAYER_CONTEXT_MENU_DOCUMENT);
 
-  await getLayerButton(page, "shape-a").click();
-  await page.keyboard.down("Shift");
-  await getLayerButton(page, "shape-b").click();
-  await getLayerButton(page, "shape-c").click();
-  await page.keyboard.up("Shift");
+    await getLayerButton(page, "shape-a").click();
+    await page.keyboard.down("Shift");
+    await getLayerButton(page, "shape-b").click();
+    await getLayerButton(page, "shape-c").click();
+    await page.keyboard.up("Shift");
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["shape-a", "shape-b", "shape-c"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["shape-a", "shape-b", "shape-c"]);
 
-  await getLayerButton(page, "shape-b").click({ button: "right" });
+    await getLayerButton(page, "shape-b").click({ button: "right" });
 
-  await expect(page.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
-  await expect(
-    page.getByRole("menuitem", { name: "Hide Selected" })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("menuitem", { name: "Make Compound Path" })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("menuitem", { name: "Release Compound Path" })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole("menuitem", { name: "Compound Operation" })
-  ).toHaveCount(0);
-});
+    await expect(
+      page.getByRole("menuitem", { name: "Duplicate" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Hide Selected" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Make Compound Path" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("menuitem", { name: "Release Compound Path" })
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("menuitem", { name: "Compound Operation" })
+    ).toHaveCount(0);
+  }
+);
