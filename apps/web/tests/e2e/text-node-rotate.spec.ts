@@ -232,10 +232,20 @@ const rotateSelectionSlowlyWithoutRelease = async (
       start.x + drag.x * progress,
       start.y + drag.y * progress
     );
-    await page.waitForTimeout(16);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve());
+        })
+    );
   }
 
-  await page.waitForTimeout(16);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      })
+  );
 };
 
 test(

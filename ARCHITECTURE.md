@@ -69,7 +69,6 @@ All Phases 1–3 architecture overhaul targets are complete:
 - **Scattered React effects (`useEffectInComponents`):** **0 in `components/` (DONE!)** — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`, with 0 `useEffect` calls remaining in `apps/web/src/components/`.
 - **Source size policy (`legacyCeilings`):** **0 (DONE!)** — every product source file across the repository fits within the 300-line cap in `scripts/source-size-policy.json` (`legacyCeilings: {}`, `namedExceptions: {}`).
 - **Product code comments (`noComments`):** **0 (DONE!)** — all ordinary comments in product source files are burned down to 0 in `oxlint-plugin-punchpress/ratchets.json` (`noComments: {}`, `paperInComponents: {}`, `useEffectInComponents: {}`).
+- **Landmines ratchets (`oxlint-plugin-punchpress/landmines-ratchets.json`):** **0 (DONE!)** — all `@interfere/landmines` allowlist and legacy test-double ratchets across the entire repository are burned down to 0 (`allow: {}`, `noTestDoublesLegacyFiles: []`).
 
-Remaining tracked ratchet debt outside Phases 1–3:
-
-- **Landmines ratchets (`oxlint-plugin-punchpress/landmines-ratchets.json`):** 74 `allow` file entries (126 occurrences across 8 rules: 64 test-file entries plus 10 `no-silent-catch` entries) and 12 `noTestDoublesLegacyFiles` test files.
+There is currently **0 remaining tracked ratchet debt** across the repository.

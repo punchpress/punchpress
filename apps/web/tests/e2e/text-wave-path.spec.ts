@@ -207,10 +207,14 @@ test(
     expect(amplitudeRotationDeg).toBe(-90);
     expect(cyclesRotationDeg).toBe(0);
 
-    if (nodeBox) {
-      expect(pairCenterX).toBeCloseTo(nodeBox.x + nodeBox.width / 2, 1);
-      expect(amplitudeCenterY).toBeLessThan(nodeBox.y + nodeBox.height * 0.45);
+    expect(nodeBox).not.toBeNull();
+
+    if (!nodeBox) {
+      throw new Error("Expected wave-node bounding box");
     }
+
+    expect(pairCenterX).toBeCloseTo(nodeBox.x + nodeBox.width / 2, 1);
+    expect(amplitudeCenterY).toBeLessThan(nodeBox.y + nodeBox.height * 0.45);
 
     await page.mouse.move(
       amplitudeBox.x + amplitudeBox.width / 2,

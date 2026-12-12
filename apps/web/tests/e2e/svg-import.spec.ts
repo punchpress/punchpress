@@ -1210,7 +1210,10 @@ test(
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x + 70, start.y + 70, { steps: 16 });
-    await page.waitForTimeout(100);
+    await page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
 
     const activeAngle = await getSelectionTopEdgeAngle(page);
     const activeRenderedAngle = await getRenderedSelectionTopEdgeAngle(page);

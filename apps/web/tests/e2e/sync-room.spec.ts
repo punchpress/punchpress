@@ -1,6 +1,3 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, renameSync } from "node:fs";
-import { join } from "node:path";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import {
   captureThemes,
@@ -12,7 +9,6 @@ import {
   wanderPointer,
 } from "./helpers/sync-room";
 
-// Set to save screenshots (and, with PP_SYNC_DEMO=1, the demo video).
 const REPORT_DIR = process.env.PP_SYNC_REPORT_DIR;
 const ROOM = "demo";
 const VIEWPORT = { height: 800, width: 1280 };
@@ -34,15 +30,11 @@ test.afterAll(() => {
 const cursorOf = (page: Page, name: string) =>
   page.locator("[data-collaborator-cursor]").filter({ hasText: name });
 
-// Two people and an MCP agent in one room. `pause` slows it down for video.
 const runRoomScenario = async (
   ada: Page,
   grace: Page,
-  { pause = 0, room = ROOM } = {}
+  { room = ROOM } = {}
 ) => {
-  const beat = () =>
-    pause ? new Promise((resolve) => setTimeout(resolve, pause)) : null;
-
   await openRoom(ada, { name: "Ada", room, syncUrl: server.url });
   await openRoom(grace, { name: "Grace", room, syncUrl: server.url });
 
@@ -53,13 +45,11 @@ const runRoomScenario = async (
   });
   await expect.poll(() => nodeExists(grace, adaNode)).toBe(true);
   await Promise.all([ada, grace].map((page) => focusNodes(page, [adaNode])));
-  await beat();
 
   await wanderPointer(ada, { x: 300, y: 300 }, { x: 640, y: 420 });
   await wanderPointer(grace, { x: 900, y: 600 }, { x: 760, y: 300 });
   await expect(cursorOf(grace, "Ada")).toBeVisible();
   await expect(cursorOf(ada, "Grace")).toBeVisible();
-  await beat();
 
   const agent = await connectAgent(server.url, room);
   await agent.edit([
@@ -81,7 +71,6 @@ const runRoomScenario = async (
     await expect.poll(() => nodeExists(page, "poster")).toBe(true);
     await focusNodes(page, ["poster", adaNode]);
   }
-  await beat();
   await agent.edit([
     {
       node: {
@@ -98,7 +87,6 @@ const runRoomScenario = async (
     },
   ]);
   await wanderPointer(grace, { x: 600, y: 300 }, { x: 760, y: 300 });
-  await beat();
   await agent.edit([
     {
       node: {
@@ -115,7 +103,6 @@ const runRoomScenario = async (
       op: "create",
     },
   ]);
-  await beat();
   await wanderPointer(ada, { x: 640, y: 420 }, { x: 520, y: 520 });
   await wanderPointer(grace, { x: 760, y: 300 }, { x: 600, y: 600 });
   await agent.edit([
@@ -168,9 +155,8 @@ const paintAcross = (page: Page, nodeId: string) =>
     editor.setActiveTool("pointer");
   }, nodeId);
 
-const newPage = async (browser: Browser, videoDir?: string) => {
+const newPage = async (browser: Browser) => {
   const context = await browser.newContext({
-    recordVideo: videoDir ? { dir: videoDir, size: VIEWPORT } : undefined,
     viewport: VIEWPORT,
   });
   return context.newPage();
@@ -237,45 +223,3 @@ test(
     await grace.context().close();
   }
 );
-
-test("demo video", { tag: ["@sync"] }, async ({ browser }) => {
-  test.skip(
-    !(process.env.PP_SYNC_DEMO && REPORT_DIR),
-    "PP_SYNC_DEMO=1 and PP_SYNC_REPORT_DIR record the demo"
-  );
-  test.setTimeout(120_000);
-  const videoDir = join(REPORT_DIR as string, "video-tmp");
-  mkdirSync(videoDir, { recursive: true });
-  const ada = await newPage(browser, videoDir);
-  const grace = await newPage(browser, videoDir);
-
-  const agent = await runRoomScenario(ada, grace, {
-    pause: 1200,
-    room: "demo-video",
-  });
-  await new Promise((resolve) => setTimeout(resolve, 2500));
-  await agent.close();
-
-  const videos = [ada, grace].map((page) => page.video());
-  await ada.context().close();
-  await grace.context().close();
-  const [a, b] = await Promise.all(
-    videos.map((video) => video?.path() as Promise<string>)
-  );
-  const outA = join(REPORT_DIR as string, "demo-a.webm");
-  const outB = join(REPORT_DIR as string, "demo-b.webm");
-  renameSync(a as string, outA);
-  renameSync(b as string, outB);
-  execFileSync("ffmpeg", [
-    "-y",
-    "-loglevel",
-    "error",
-    "-i",
-    outA,
-    "-i",
-    outB,
-    "-filter_complex",
-    "hstack=inputs=2",
-    join(REPORT_DIR as string, "demo.webm"),
-  ]);
-});

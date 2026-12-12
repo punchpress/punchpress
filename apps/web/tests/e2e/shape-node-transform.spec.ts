@@ -162,7 +162,10 @@ test(
     await handle.hover();
     await page.mouse.down();
     await page.mouse.move(start.x + 180, start.y + 40, { steps: 24 });
-    await page.waitForTimeout(50);
+    await page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
 
     const selectionBox = await getSelectionBoxRect(page);
     const artworkRect = await page

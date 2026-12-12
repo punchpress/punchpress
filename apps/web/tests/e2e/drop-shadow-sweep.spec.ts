@@ -147,17 +147,43 @@ for (const dpr of [2, 1]) {
     });
 
     test(
-      "shadows paint, rotate, fade with groups, and clip to artboards at every zoom, after reload, and in export",
+      "shadows paint, rotate, fade with groups, and clip to artboards across the zoom ladder",
       { tag: ["@appearance"] },
       async ({ page }) => {
-        test.setTimeout(240_000);
         await gotoEditor(page);
         await loadDocument(page, SHADOW_DOCUMENT);
         await sweep(page, dpr, "loaded");
         await expectClippedAtArtboard(page, "loaded");
+      }
+    );
+
+    test(
+      "shadows match artboard export parity",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, SHADOW_DOCUMENT);
         await expectExportParity(page, dpr);
+      }
+    );
+
+    test(
+      "dragged group shadows paint at moved positions and restore after cancel",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, SHADOW_DOCUMENT);
         await expectDraggedShadows(page, dpr);
         await sweep(page, dpr, "after drag");
+      }
+    );
+
+    test(
+      "shadows paint and clip to artboards after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, SHADOW_DOCUMENT);
 
         const saved = await page.evaluate(() => {
           return window.__PUNCHPRESS_EDITOR__?.serializeDocument();

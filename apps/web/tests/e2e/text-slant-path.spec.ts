@@ -193,16 +193,19 @@ test(
     }
 
     expect(iconRotationDeg).toBe(-90);
+    expect(nodeBox).not.toBeNull();
 
-    if (nodeBox) {
-      expect(handleBox.x + handleBox.width / 2).toBeCloseTo(
-        nodeBox.x + nodeBox.width / 2,
-        1
-      );
-      expect(handleBox.y + handleBox.height / 2).toBeLessThan(
-        nodeBox.y + nodeBox.height * 0.35
-      );
+    if (!nodeBox) {
+      throw new Error("Expected slant-node bounding box");
     }
+
+    expect(handleBox.x + handleBox.width / 2).toBeCloseTo(
+      nodeBox.x + nodeBox.width / 2,
+      1
+    );
+    expect(handleBox.y + handleBox.height / 2).toBeLessThan(
+      nodeBox.y + nodeBox.height * 0.35
+    );
 
     await page.mouse.move(
       handleBox.x + handleBox.width / 2,
@@ -234,15 +237,19 @@ test(
       return;
     }
 
-    if (updatedHandleBox) {
-      expect(
-        Math.abs(
-          updatedHandleBox.y +
-            updatedHandleBox.height / 2 -
-            (handleBox.y + handleBox.height / 2)
-        )
-      ).toBeLessThanOrEqual(6);
+    expect(updatedHandleBox).not.toBeNull();
+
+    if (!updatedHandleBox) {
+      throw new Error("Expected updated slant handle bounding box");
     }
+
+    expect(
+      Math.abs(
+        updatedHandleBox.y +
+          updatedHandleBox.height / 2 -
+          (handleBox.y + handleBox.height / 2)
+      )
+    ).toBeLessThanOrEqual(6);
 
     expect(afterNode.warp.rise).toBeLessThan(beforeNode.warp.rise);
   }

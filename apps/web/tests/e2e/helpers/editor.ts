@@ -129,7 +129,10 @@ export const pauseForUi = async (page, duration = stepDelayMs) => {
     return;
   }
 
-  await page.waitForTimeout(duration);
+  await page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
 };
 
 export const getNodeSnapshot = (page, nodeId) => {
