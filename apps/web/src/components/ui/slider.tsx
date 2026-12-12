@@ -4,12 +4,7 @@
 // https://www.fluidfunctionalism.com/docs/slider
 
 import { Slider as BaseSliderPrimitive } from "@base-ui/react/slider";
-import {
-  type CSSProperties,
-  forwardRef,
-  type HTMLAttributes,
-  useMemo,
-} from "react";
+import { type CSSProperties, forwardRef, type HTMLAttributes, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useRatchet } from "@/sound/interface-audio";
 
@@ -18,6 +13,7 @@ type ValuePosition = "bottom" | "left" | "right" | "tooltip" | "top";
 
 interface SliderProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+  "data-slider-label"?: string;
   disabled?: boolean;
   fillClassName?: string;
   fillStyle?: CSSProperties;

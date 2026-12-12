@@ -91,7 +91,7 @@ export const applyNodeContextVisibility = (
   nodeIds: string[],
   visible: boolean
 ) => {
-  editor.updateNodes(nodeIds, (node) => {
+  editor.updateNodes(nodeIds, (node: Record<string, unknown>) => {
     return {
       ...node,
       visible,

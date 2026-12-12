@@ -1,5 +1,5 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
@@ -9,7 +9,7 @@ import { MixedRow, Section } from "../field-primitives";
 // Shows the selection's shared stack. Multi-selections share a stack only when
 // every stack is equal apart from layer ids; otherwise the lists are replaced
 // by a mixed row that can copy the first stack onto the whole selection.
-export const AppearanceRoot = ({ children }) => {
+export const AppearanceRoot = ({ children }: { children: ReactNode }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const selection = useEditorValue((editor, state) => {
     const appearance = editor.getSelectionAppearance(state.selectedNodeIds);

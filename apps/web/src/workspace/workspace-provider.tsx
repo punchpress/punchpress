@@ -395,7 +395,7 @@ export const WorkspaceProvider = ({ children }) => {
       }
 
       updateTabs((currentTabs) => [...currentTabs, nextTab]);
-      focusTab(nextTab.id);
+      void focusTab(nextTab.id);
     },
     [focusTab, updateTabs]
   );

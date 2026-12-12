@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -8,10 +9,11 @@ import { usePropertyScrubHistory } from "./use-property-scrub-history";
 const CHARACTER_RANGE = { max: 1000, min: -1000 };
 const CHARACTER_SCRUB_RANGE = { max: 300, min: -300 };
 
-const selectKerning = (editor) => editor.getCharacterStyle("kerning");
-const selectBaselineShift = (editor) =>
+const selectKerning = (editor: Editor) => editor.getCharacterStyle("kerning");
+const selectBaselineShift = (editor: Editor) =>
   editor.getCharacterStyle("baselineShift");
-const selectIsEditing = (_, state) => Boolean(state.editingNodeId);
+const selectIsEditing = (_: Editor, state: { editingNodeId: string | null }) =>
+  Boolean(state.editingNodeId);
 
 /**
  * Kerning and baseline shift for the caret or selected glyphs while editing

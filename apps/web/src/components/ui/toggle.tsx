@@ -1,6 +1,7 @@
 "use client";
 
 import { Toggle as BaseToggle } from "@base-ui/react/toggle";
+import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
@@ -34,10 +35,10 @@ const toggleVariants = cva(
 
 function Toggle({
   className = "",
-  size = undefined,
-  variant = undefined,
+  size,
+  variant,
   ...props
-}) {
+}: BaseToggle.Props & VariantProps<typeof toggleVariants>) {
   return (
     <BaseToggle
       className={cn(toggleVariants({ className, size, variant }))}

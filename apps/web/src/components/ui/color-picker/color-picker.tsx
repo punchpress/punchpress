@@ -78,7 +78,7 @@ interface ColorPickerProps
 }
 
 interface ColorInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "prefix" | "size" | "value"> {
   align?: "center" | "left";
   label: string;
   max?: number;

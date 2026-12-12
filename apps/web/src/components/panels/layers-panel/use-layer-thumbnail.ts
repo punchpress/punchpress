@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useEffect, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -137,7 +138,7 @@ const cancelIdle = (handle: number) => {
 // Pixel changes that never touch the record: mask strokes, raster strokes,
 // and an image's resident surface arriving or being swapped by undo.
 const subscribePixels = (
-  editor,
+  editor: Editor,
   nodeId: string,
   part: LayerThumbnailPart,
   onChange: () => void

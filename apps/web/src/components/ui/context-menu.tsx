@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextMenu as BaseContextMenuPrimitive } from "@base-ui/react/context-menu";
+import type { ComponentPropsWithoutRef } from "react";
 import { forwardRef } from "react";
 import { CheckIcon } from "@/components/icons/editing";
 import { ChevronRightIcon } from "@/components/icons/navigation";
@@ -22,10 +23,10 @@ const ContextMenuPrimitive = BaseContextMenuPrimitive;
 
 const ContextMenu = BaseContextMenuPrimitive.Root;
 
-const ContextMenuTrigger = forwardRef(function ContextMenuTrigger(
-  { className = "", children, ...props },
-  ref
-) {
+const ContextMenuTrigger = forwardRef<
+  HTMLDivElement,
+  BaseContextMenuPrimitive.Trigger.Props
+>(function ContextMenuTrigger({ className = "", children, ...props }, ref) {
   return (
     <BaseContextMenuPrimitive.Trigger
       className={className}
@@ -42,9 +43,10 @@ function ContextMenuPopup({
   children,
   className = "",
   sideOffset = 6,
-  align = "start" as BaseContextMenuPrimitive.Positioner.Props["align"],
+  align = "start",
   ...props
-}) {
+}: BaseContextMenuPrimitive.Popup.Props &
+  Pick<BaseContextMenuPrimitive.Positioner.Props, "align" | "sideOffset">) {
   return (
     <BaseContextMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseContextMenuPrimitive.Positioner
@@ -65,7 +67,7 @@ function ContextMenuPopup({
   );
 }
 
-function ContextMenuGroup(props) {
+function ContextMenuGroup(props: BaseContextMenuPrimitive.Group.Props) {
   return (
     <BaseContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />
   );
@@ -73,9 +75,12 @@ function ContextMenuGroup(props) {
 
 function ContextMenuItem({
   className = "",
-  inset = undefined,
+  inset,
   variant = "default",
   ...props
+}: BaseContextMenuPrimitive.Item.Props & {
+  inset?: boolean;
+  variant?: "default" | "destructive";
 }) {
   return (
     <BaseContextMenuPrimitive.Item
@@ -88,7 +93,9 @@ function ContextMenuItem({
   );
 }
 
-function ContextMenuRadioGroup(props) {
+function ContextMenuRadioGroup(
+  props: BaseContextMenuPrimitive.RadioGroup.Props
+) {
   return (
     <BaseContextMenuPrimitive.RadioGroup
       data-slot="context-menu-radio-group"
@@ -120,7 +127,10 @@ function ContextMenuRadioItem({
   );
 }
 
-function ContextMenuSeparator({ className = "", ...props }) {
+function ContextMenuSeparator({
+  className = "",
+  ...props
+}: BaseContextMenuPrimitive.Separator.Props) {
   return (
     <BaseContextMenuPrimitive.Separator
       className={cn(menuSeparatorClassName, className)}
@@ -130,7 +140,11 @@ function ContextMenuSeparator({ className = "", ...props }) {
   );
 }
 
-function ContextMenuShortcut({ children, className = "", ...props }) {
+function ContextMenuShortcut({
+  children,
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"kbd">) {
   return (
     <kbd
       className={cn(menuShortcutClassName, className)}
@@ -142,7 +156,7 @@ function ContextMenuShortcut({ children, className = "", ...props }) {
   );
 }
 
-function ContextMenuSub(props) {
+function ContextMenuSub(props: BaseContextMenuPrimitive.SubmenuRoot.Props) {
   return (
     <BaseContextMenuPrimitive.SubmenuRoot
       data-slot="context-menu-sub"
@@ -153,10 +167,10 @@ function ContextMenuSub(props) {
 
 function ContextMenuSubTrigger({
   className = "",
-  inset = undefined,
+  inset,
   children,
   ...props
-}) {
+}: BaseContextMenuPrimitive.SubmenuTrigger.Props & { inset?: boolean }) {
   return (
     <BaseContextMenuPrimitive.SubmenuTrigger
       className={cn(menuSubTriggerClassName, className)}
@@ -174,9 +188,10 @@ function ContextMenuSubPopup({
   children,
   className = "",
   sideOffset = 0,
-  align = "start" as BaseContextMenuPrimitive.Positioner.Props["align"],
+  align = "start",
   ...props
-}) {
+}: BaseContextMenuPrimitive.Popup.Props &
+  Pick<BaseContextMenuPrimitive.Positioner.Props, "align" | "sideOffset">) {
   return (
     <BaseContextMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseContextMenuPrimitive.Positioner

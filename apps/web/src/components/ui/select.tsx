@@ -13,17 +13,35 @@ import { useEditor } from "@/editor-react/use-editor";
 import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 import {
+  expireClickGuard,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectSeparator,
+} from "./select-parts";
+import {
   selectTriggerIconClassName,
   selectTriggerVariants,
 } from "./select-styles";
+import type { SelectPopupProps, SelectTriggerProps } from "./select-types";
 
 const SelectPrimitive = BaseSelectPrimitive;
 
-const SelectValueChangeContext = createContext(null);
+const SelectValueChangeContext = createContext<((value: unknown) => void) | null>(
+  null
+);
 
-function Select({ onValueChange = undefined, ...props }) {
+function Select<Value = string, Multiple extends boolean | undefined = false>({
+  onValueChange,
+  ...props
+}: BaseSelectPrimitive.Root.Props<Value, Multiple>) {
+  const handleSelectItemValue = onValueChange
+    ? (value: unknown) => {
+        (onValueChange as (nextValue: unknown) => void)(value);
+      }
+    : null;
+
   return (
-    <SelectValueChangeContext.Provider value={onValueChange ?? null}>
+    <SelectValueChangeContext.Provider value={handleSelectItemValue}>
       <BaseSelectPrimitive.Root onValueChange={onValueChange} {...props} />
     </SelectValueChangeContext.Provider>
   );
@@ -31,10 +49,10 @@ function Select({ onValueChange = undefined, ...props }) {
 
 function SelectTrigger({
   className = "",
-  size = "field" as const,
+  size = "field",
   children,
   ...props
-}) {
+}: SelectTriggerProps) {
   return (
     <BaseSelectPrimitive.Trigger
       className={cn(selectTriggerVariants({ size }), className)}
@@ -49,7 +67,10 @@ function SelectTrigger({
   );
 }
 
-function SelectValue({ className = "", ...props }) {
+function SelectValue({
+  className = "",
+  ...props
+}: BaseSelectPrimitive.Value.Props) {
   return (
     <BaseSelectPrimitive.Value
       className={cn(
@@ -65,16 +86,16 @@ function SelectValue({ className = "", ...props }) {
 function SelectPopup({
   className = "",
   children,
-  side = "bottom" as BaseSelectPrimitive.Positioner.Props["side"],
+  side = "bottom",
   sideOffset = 4,
-  align = "start" as BaseSelectPrimitive.Positioner.Props["align"],
+  align = "start",
   alignOffset = 0,
   alignItemWithTrigger = true,
-  anchor = undefined,
-  onPointerDownCapture = undefined,
-  style = undefined,
+  anchor,
+  onPointerDownCapture,
+  style,
   ...props
-}) {
+}: SelectPopupProps) {
   const editor = useEditor();
   const popupRef = useRef<HTMLDivElement | null>(null);
   const popupDismissSuppressionTimeoutRef = useRef<number | null>(null);
@@ -91,7 +112,9 @@ function SelectPopup({
     };
   }, []);
 
-  const handlePopupPointerDownCapture = (event) => {
+  const handlePopupPointerDownCapture: NonNullable<
+    BaseSelectPrimitive.Popup.Props["onPointerDownCapture"]
+  > = (event) => {
     onPointerDownCapture?.(event);
 
     if (event.defaultPrevented || typeof window === "undefined") {
@@ -205,11 +228,11 @@ function SelectPopup({
 function SelectItem({
   className = "",
   children,
-  disabled = undefined,
-  onPointerDown = undefined,
+  disabled,
+  onPointerDown,
   value,
   ...props
-}) {
+}: BaseSelectPrimitive.Item.Props) {
   const onValueChange = useContext(SelectValueChangeContext);
 
   return (
@@ -247,31 +270,8 @@ function SelectItem({
   );
 }
 
-function SelectSeparator({ className = "", ...props }) {
-  return (
-    <BaseSelectPrimitive.Separator
-      className={cn("mx-2 my-1 h-px bg-border", className)}
-      data-slot="select-separator"
-      {...props}
-    />
-  );
-}
-
-function SelectGroup(props) {
-  return <BaseSelectPrimitive.Group data-slot="select-group" {...props} />;
-}
-
-function SelectGroupLabel(props) {
-  return (
-    <BaseSelectPrimitive.GroupLabel
-      className="px-2 py-1.5 font-medium text-muted-foreground text-xs"
-      data-slot="select-group-label"
-      {...props}
-    />
-  );
-}
-
 export {
+  expireClickGuard,
   Select,
   SelectTrigger,
   selectTriggerVariants,
@@ -283,14 +283,4 @@ export {
   SelectGroup,
   SelectGroupLabel,
   SelectPrimitive,
-};
-
-// Choosing an item closes the popup, so the browser may never send the
-// click-through a guard waits for. Each guard expires on its own timer, kept
-// apart from the popup's lifecycle (which unmounts first), so it can never
-// swallow the user's next, unrelated click.
-export const expireClickGuard = (guard: (event: MouseEvent) => void) => {
-  window.setTimeout(() => {
-    document.removeEventListener("click", guard, true);
-  }, 120);
 };

@@ -132,6 +132,9 @@ export const CommandMenu = () => {
   const addAsset = useCallback(
     async (asset: Asset, importedAsset: ImportedAsset) => {
       const center = editor.getViewportCenter();
+      if (!center) {
+        return;
+      }
       const targetCenter = {
         x: round(center.x, 2),
         y: round(center.y, 2),
@@ -158,7 +161,7 @@ export const CommandMenu = () => {
         targetCenter,
       });
       const shouldFocusImportedImage = editor.nodes.every(
-        (node) => node.type === "empty"
+        (node: { type: string }) => node.type === "empty"
       );
 
       editor.insertNodes([imageNode], { at: targetCenter });

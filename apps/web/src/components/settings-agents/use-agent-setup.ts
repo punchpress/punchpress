@@ -45,7 +45,7 @@ export const useAgentSetup = () => {
   }, []);
 
   useEffect(() => {
-    refetch();
+    void refetch();
     const unsubscribe = window.electron?.agents?.onChange(refetch);
     window.addEventListener("focus", refetch);
 

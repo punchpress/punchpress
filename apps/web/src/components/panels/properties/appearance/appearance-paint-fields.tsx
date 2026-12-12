@@ -122,7 +122,10 @@ const GradientFields = ({
       editor.updateAppearanceLayer(resolved.slot, { paint: next });
     }
   };
-  const setStop = (stopId: string, patch) => {
+  const setStop = (
+    stopId: string,
+    patch: Partial<LinearGradient["stops"][number]>
+  ) => {
     updatePaint((current) => ({
       ...current,
       stops: current.stops.map((stop) => {

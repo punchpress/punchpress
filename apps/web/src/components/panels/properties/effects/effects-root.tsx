@@ -1,6 +1,6 @@
-import { canExtrude, PERF_COUNTERS } from "@punchpress/engine";
-import { MAX_EFFECTS } from "@punchpress/punch-schema";
-import { Fragment } from "react";
+import { canExtrude, type Editor, PERF_COUNTERS } from "@punchpress/engine";
+import { type EffectDocument, MAX_EFFECTS } from "@punchpress/punch-schema";
+import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
@@ -12,10 +12,13 @@ import { EffectPicker } from "./effect-picker";
 // vector). Multi-selections share a stack only when every stack is equal apart
 // from effect ids; otherwise the list is replaced by a mixed row that can copy
 // the first stack onto the whole selection. Subscribes to structure only.
-export const EffectsRoot = ({ children }) => {
+export const EffectsRoot = ({ children }: { children: ReactNode }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  const readSelection = (editor, state) => {
+  const readSelection = (
+    editor: Editor,
+    state: { selectedNodeIds: string[] }
+  ) => {
     const { effects, isMixed, targetCount } = editor.getSelectionEffects(
       state.selectedNodeIds
     );
@@ -23,8 +26,10 @@ export const EffectsRoot = ({ children }) => {
     return {
       available: targetCount > 0,
       compatible:
-        !(isMixed && effects.some((effect) => effect.kind === "extrude")) ||
-        canExtrude(editor, state.selectedNodeIds),
+        !(
+          isMixed &&
+          effects.some((effect: EffectDocument) => effect.kind === "extrude")
+        ) || canExtrude(editor, state.selectedNodeIds),
       count: effects.length,
       isMixed,
       // Different owners can reuse the same effect ids, so the list remounts

@@ -10,7 +10,7 @@ import { useEditorViewportValue } from "@/editor-react/use-editor-viewport-value
 export const NavigatorPanel = () => {
   const editor = useEditor();
   const ids = useEditorValue((e) =>
-    e.getChildNodeIds().filter((id) => e.isNodeEffectivelyVisible(id))
+    e.getChildNodeIds().filter((id: string) => e.isNodeEffectivelyVisible(id))
   ) as string[];
   const zoom = useEditorViewportValue((e) => e.zoom);
   return (

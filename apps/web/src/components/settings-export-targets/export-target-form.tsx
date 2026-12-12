@@ -164,7 +164,9 @@ export const ExportTargetForm = ({
             <Checkbox
               checked={includeSvg}
               id="export-target-include-svg"
-              onCheckedChange={(checked) => setIncludeSvg(Boolean(checked))}
+              onCheckedChange={(checked: boolean) =>
+                setIncludeSvg(Boolean(checked))
+              }
             />
             <label
               className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"
@@ -182,7 +184,9 @@ export const ExportTargetForm = ({
             <Checkbox
               checked={includePng}
               id="export-target-include-png"
-              onCheckedChange={(checked) => setIncludePng(Boolean(checked))}
+              onCheckedChange={(checked: boolean) =>
+                setIncludePng(Boolean(checked))
+              }
             />
             <label
               className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"

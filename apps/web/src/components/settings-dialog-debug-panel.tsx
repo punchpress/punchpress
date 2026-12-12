@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useEffect, useState } from "react";
 import {
   CheckIcon,
@@ -7,11 +8,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../editor-react/use-editor";
 
-const getFormattedDebugDump = (editor) => {
+const getFormattedDebugDump = (editor: Editor) => {
   return JSON.stringify(editor.getDebugDump(), null, 2);
 };
 
-export const SettingsDialogDebugPanel = ({ isActive }) => {
+export const SettingsDialogDebugPanel = ({
+  isActive,
+}: {
+  isActive: boolean;
+}) => {
   const editor = useEditor();
   const [copyState, setCopyState] = useState("idle");
   const [dumpText, setDumpText] = useState("");

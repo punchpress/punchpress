@@ -1,4 +1,4 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { type Editor, PERF_COUNTERS } from "@punchpress/engine";
 import { Button } from "@/components/ui/button";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
@@ -30,7 +30,12 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
   }
 
   const { kind } = fields;
-  const setSettings = (patch) =>
+  const setSettings = (patch: {
+    density?: number;
+    enabled?: boolean;
+    feather?: number;
+    invert?: boolean;
+  }) =>
     kind === "mask"
       ? editor.setMask(patch, nodeId)
       : editor.setVectorMask(patch, nodeId);
@@ -41,8 +46,9 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
         <ToggleGroup
           className="grid grid-cols-2 gap-1"
           onValueChange={(values) => {
-            if (values[0]) {
-              editor.editMask(values[0], nodeId);
+            const nextKind = values[0];
+            if (nextKind === "mask" || nextKind === "vectorMask") {
+              editor.editMask(nextKind, nodeId);
             }
           }}
           value={fields.editPart === kind ? [kind] : []}
@@ -126,7 +132,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-const getMaskFieldValues = (editor, nodeId: string) => {
+const getMaskFieldValues = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
   const state = editor.getLayerMaskState(nodeId);
 

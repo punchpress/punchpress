@@ -61,7 +61,13 @@ const NAV_SECTIONS: SettingsNavSection[] = [
 
 const DEFAULT_SECTION_ID: SectionId = "appearance";
 
-export const SettingsDialog = ({ onOpenChange, open }) => {
+export const SettingsDialog = ({
+  onOpenChange,
+  open,
+}: {
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) => {
   const [activeSectionId, setActiveSectionId] =
     useState<SectionId>(DEFAULT_SECTION_ID);
   const SectionPanel = SECTION_PANELS[activeSectionId];

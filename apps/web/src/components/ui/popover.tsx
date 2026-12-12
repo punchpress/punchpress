@@ -7,18 +7,26 @@ import { cn } from "@/lib/utils";
 const Popover = BasePopoverPrimitive.Root;
 const PopoverTrigger = BasePopoverPrimitive.Trigger;
 
+type PopoverContentProps = BasePopoverPrimitive.Popup.Props &
+  Pick<
+    BasePopoverPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
+  > & {
+    variant?: "default" | "flush";
+  };
+
 function PopoverContent({
-  align = "center" as BasePopoverPrimitive.Positioner.Props["align"],
-  alignOffset = undefined,
-  anchor = undefined,
+  align = "center",
+  alignOffset,
+  anchor,
   children,
   className = "",
-  side = "bottom" as BasePopoverPrimitive.Positioner.Props["side"],
+  side = "bottom",
   sideOffset = 4,
   // `flush` drops the padding for popups with edge-to-edge sections.
   variant = "default",
   ...props
-}) {
+}: PopoverContentProps) {
   return (
     <BasePopoverPrimitive.Portal container={usePortalContainer()}>
       <BasePopoverPrimitive.Positioner
@@ -46,7 +54,10 @@ function PopoverContent({
   );
 }
 
-function PopoverTitle({ className = "", ...props }) {
+function PopoverTitle({
+  className = "",
+  ...props
+}: BasePopoverPrimitive.Title.Props) {
   return (
     <BasePopoverPrimitive.Title
       className={cn(

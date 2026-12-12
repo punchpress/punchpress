@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import logoUrl from "@/assets/logo.svg";
 import {
   DownloadIcon,
@@ -26,12 +27,19 @@ import {
 } from "@/platform/export-targets";
 import { useExportTargets } from "@/platform/use-export-targets";
 import { useRunExportTarget } from "@/platform/use-run-export-target";
+import type { DocumentCommand } from "../document-commands/document-command-utils";
+
+interface LayersMainMenuProps {
+  children?: ReactNode;
+  onOpenSettings: (open: boolean) => void;
+  runDocumentCommandSafely: (command: DocumentCommand) => void;
+}
 
 export const LayersMainMenu = ({
   children = null,
   onOpenSettings,
   runDocumentCommandSafely,
-}) => {
+}: LayersMainMenuProps) => {
   return (
     <Menu modal={false}>
       <LogoMenuTrigger />

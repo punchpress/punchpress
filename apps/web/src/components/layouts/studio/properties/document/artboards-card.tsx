@@ -11,7 +11,7 @@ import { addArtboardToCurrentView } from "../../../../canvas/canvas-tools";
 export const ArtboardsCard = () => {
   const editor = useEditor();
   const artboards = useEditorValue((_, state) =>
-    state.nodes.filter((node) => node.type === "artboard")
+    state.nodes.filter((node: { type: string }) => node.type === "artboard")
   ) as ArtboardNodeDocument[];
   const add = () => addArtboardToCurrentView(editor);
 

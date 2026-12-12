@@ -20,7 +20,9 @@ export interface RailToolItem {
 export const RailToolGroup = ({ items }: { items: RailToolItem[] }) => {
   const [open, setOpen] = useState(false);
   const [lastKey, setLastKey] = useState(items[0]?.key);
-  const closeTimeout = useRef<ReturnType<typeof setTimeout>>(null);
+  const closeTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
   const held = useRef(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const activeItem = items.find((item) => item.isActive);
@@ -30,9 +32,9 @@ export const RailToolGroup = ({ items }: { items: RailToolItem[] }) => {
 
   useEffect(() => () => clearTimeout(closeTimeout.current), []);
   const keepOpen = () => {
-    if (closeTimeout.current) {
+    if (closeTimeout.current !== undefined) {
       clearTimeout(closeTimeout.current);
-      closeTimeout.current = null;
+      closeTimeout.current = undefined;
     }
 
     if (hasFamily) {

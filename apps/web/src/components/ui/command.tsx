@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog as BaseCommandDialogPrimitive } from "@base-ui/react/dialog";
+import type { ComponentPropsWithoutRef } from "react";
 import { SearchIcon } from "@/components/icons/navigation";
 
 import {
@@ -20,12 +21,16 @@ import { cn } from "@/lib/utils";
 const CommandDialogPrimitive = BaseCommandDialogPrimitive;
 
 export const CommandDialog = CommandDialogPrimitive.Root;
-export const CommandDialogPortal = (props) => (
+export const CommandDialogPortal = (
+  props: BaseCommandDialogPrimitive.Portal.Props
+) => (
   <CommandDialogPrimitive.Portal container={usePortalContainer()} {...props} />
 );
 export const CommandCreateHandle = CommandDialogPrimitive.createHandle;
 
-export function CommandDialogTrigger(props) {
+export function CommandDialogTrigger(
+  props: BaseCommandDialogPrimitive.Trigger.Props
+) {
   return (
     <CommandDialogPrimitive.Trigger
       data-slot="command-dialog-trigger"
@@ -34,7 +39,10 @@ export function CommandDialogTrigger(props) {
   );
 }
 
-export function CommandDialogBackdrop({ className = "", ...props }) {
+export function CommandDialogBackdrop({
+  className = "",
+  ...props
+}: BaseCommandDialogPrimitive.Backdrop.Props) {
   return (
     <CommandDialogPrimitive.Backdrop
       className={cn(
@@ -47,7 +55,10 @@ export function CommandDialogBackdrop({ className = "", ...props }) {
   );
 }
 
-export function CommandDialogViewport({ className = "", ...props }) {
+export function CommandDialogViewport({
+  className = "",
+  ...props
+}: BaseCommandDialogPrimitive.Viewport.Props) {
   return (
     <CommandDialogPrimitive.Viewport
       className={cn(
@@ -64,8 +75,11 @@ export function CommandDialogPopup({
   className = "",
   children,
   onBackdropPointerDown,
-  portalProps = undefined,
+  portalProps,
   ...props
+}: BaseCommandDialogPrimitive.Popup.Props & {
+  onBackdropPointerDown?: BaseCommandDialogPrimitive.Backdrop.Props["onPointerDown"];
+  portalProps?: BaseCommandDialogPrimitive.Portal.Props;
 }) {
   return (
     <CommandDialogPortal {...portalProps}>
@@ -88,10 +102,10 @@ export function CommandDialogPopup({
 }
 
 export function Command({
-  autoHighlight = "always" as boolean | "always",
+  autoHighlight = "always",
   keepHighlight = true,
   ...props
-}) {
+}: ComponentPropsWithoutRef<typeof Autocomplete>) {
   return (
     <Autocomplete
       autoHighlight={autoHighlight}
@@ -103,7 +117,11 @@ export function Command({
   );
 }
 
-export function CommandInput({ className = "", placeholder, ...props }) {
+export function CommandInput({
+  className = "",
+  placeholder,
+  ...props
+}: ComponentPropsWithoutRef<typeof AutocompleteInput>) {
   return (
     <div className="p-(--menu-pad)">
       <AutocompleteInput
@@ -120,17 +138,25 @@ export function CommandInput({ className = "", placeholder, ...props }) {
   );
 }
 
-export function CommandList(props) {
+export function CommandList(
+  props: ComponentPropsWithoutRef<typeof AutocompleteList>
+) {
   return <AutocompleteList {...props} />;
 }
 
-export function CommandEmpty({ className = "", ...props }) {
+export function CommandEmpty({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<typeof AutocompleteEmpty>) {
   return (
     <AutocompleteEmpty className={cn("not-empty:p-4", className)} {...props} />
   );
 }
 
-export function CommandPanel({ className = "", ...props }) {
+export function CommandPanel({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn(
@@ -143,27 +169,40 @@ export function CommandPanel({ className = "", ...props }) {
   );
 }
 
-export function CommandGroup(props) {
+export function CommandGroup(
+  props: ComponentPropsWithoutRef<typeof AutocompleteGroup>
+) {
   return <AutocompleteGroup {...props} />;
 }
 
-export function CommandGroupLabel(props) {
+export function CommandGroupLabel(
+  props: ComponentPropsWithoutRef<typeof AutocompleteGroupLabel>
+) {
   return <AutocompleteGroupLabel {...props} />;
 }
 
-export function CommandCollection(props) {
+export function CommandCollection(
+  props: ComponentPropsWithoutRef<typeof AutocompleteCollection>
+) {
   return <AutocompleteCollection {...props} />;
 }
 
-export function CommandItem(props) {
+export function CommandItem(
+  props: ComponentPropsWithoutRef<typeof AutocompleteItem>
+) {
   return <AutocompleteItem {...props} />;
 }
 
-export function CommandSeparator(props) {
+export function CommandSeparator(
+  props: ComponentPropsWithoutRef<typeof AutocompleteSeparator>
+) {
   return <AutocompleteSeparator {...props} />;
 }
 
-export function CommandShortcut({ className = "", ...props }) {
+export function CommandShortcut({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"span">) {
   return (
     <span
       className={cn(
@@ -176,7 +215,10 @@ export function CommandShortcut({ className = "", ...props }) {
   );
 }
 
-export function CommandFooter({ className = "", ...props }) {
+export function CommandFooter({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn(

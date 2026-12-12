@@ -1,6 +1,7 @@
 "use client";
 
 import { Input as BaseInput } from "@base-ui/react/input";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -18,14 +19,23 @@ const INPUT_CONTROL_SIZE_CLASSES = {
   field: "text-(length:--field-text) rounded-(--field-radius)",
 };
 
+type InputSize = keyof typeof INPUT_SIZE_CLASSES;
+
+type InputProps = Omit<ComponentPropsWithRef<"input">, "size"> & {
+  leading?: ReactNode;
+  size?: InputSize;
+  unstyled?: boolean;
+  nativeInput?: boolean;
+};
+
 function Input({
   className = "",
-  leading = undefined,
+  leading,
   size = "chrome",
   unstyled = false,
   nativeInput = false,
   ...props
-}) {
+}: InputProps) {
   const inputClassName = cn(
     "w-full min-w-0 rounded-[inherit] outline-none [transition:background-color_5000000s_ease-in-out_0s] placeholder:text-muted-foreground",
     INPUT_SIZE_CLASSES[size],

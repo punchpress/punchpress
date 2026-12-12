@@ -97,7 +97,13 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-const getBackgroundPlaceholder = ({ isBackgroundMixed, isTransparent }) => {
+const getBackgroundPlaceholder = ({
+  isBackgroundMixed,
+  isTransparent,
+}: {
+  isBackgroundMixed: boolean;
+  isTransparent: boolean;
+}) => {
   if (isBackgroundMixed) {
     return "Mixed";
   }

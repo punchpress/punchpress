@@ -1,6 +1,12 @@
 import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { PlusIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { LayersIcon } from "@/components/icons/layers";
@@ -17,85 +23,16 @@ import { LayerContourListRow } from "./layer-contour-list-row";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
 import {
-  getDisplayedChildIds,
-  getEditableContourCount,
-  isContainerLayerNode,
+  decodeLayerRow,
+  getVirtualLayerRange,
+  getVisibleLayerRowKeys,
+  moveLayerNode,
 } from "./layers-list-helpers";
 
-const LAYER_ROW_OVERSCAN = 8;
 const LAYERS_PANEL_CHROME_HEIGHT = 70;
 // The sidebar slot (pane container tokens) minus the menu and header rows.
 // A layout that hosts the list elsewhere sets `--layers-list-max-height`.
 const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
-
-const getLayerContourRows = (editor, nodeId, depth) => {
-  const node = editor.getNode(nodeId);
-  const childNodeIds = editor.getChildNodeIds(nodeId);
-  const contourCount = getEditableContourCount(node);
-
-  if (!(
-    isContainerLayerNode(node) &&
-    childNodeIds.length === 0 &&
-    contourCount > 1
-  )) {
-    return [];
-  }
-
-  return Array.from({ length: contourCount }, (_, index) =>
-    encodeLayerRow({ contourIndex: index, depth, kind: "contour", nodeId })
-  );
-};
-
-// Rows are selected as primitive keys so the panel re-renders only when the
-// row list itself changes, not on every document edit.
-const encodeLayerRow = ({ contourIndex = -1, depth, kind, nodeId }) => {
-  return `${kind}|${depth}|${contourIndex}|${nodeId}`;
-};
-
-const decodeLayerRow = (key: string) => {
-  const [kind, depth, contourIndex, ...nodeIdParts] = key.split("|");
-
-  return {
-    contourIndex: Number(contourIndex),
-    depth: Number(depth),
-    kind,
-    nodeId: nodeIdParts.join("|"),
-  };
-};
-
-const getVisibleLayerRowKeys = (
-  editor,
-  collapsedGroupIds,
-  expandedDenseGroupIds,
-  parentId = ROOT_PARENT_ID,
-  depth = 0
-) => {
-  return getDisplayedChildIds(editor, parentId).flatMap((nodeId) => {
-    const node = editor.getNode(nodeId);
-    const childNodeIds = editor.getChildNodeIds(nodeId);
-    const isDenseContainer = childNodeIds.length > 300;
-
-    if (!(
-      isContainerLayerNode(node) &&
-      !collapsedGroupIds.has(nodeId) &&
-      (!isDenseContainer || expandedDenseGroupIds.has(nodeId))
-    )) {
-      return [encodeLayerRow({ depth, kind: "node", nodeId })];
-    }
-
-    return [
-      encodeLayerRow({ depth, kind: "node", nodeId }),
-      ...getLayerContourRows(editor, nodeId, depth + 1),
-      ...getVisibleLayerRowKeys(
-        editor,
-        collapsedGroupIds,
-        expandedDenseGroupIds,
-        nodeId,
-        depth + 1
-      ),
-    ];
-  });
-};
 
 // Virtualization needs the row pitch in pixels; layout reads the token itself.
 const readLayerRowHeight = (container: HTMLElement) => {
@@ -106,128 +43,6 @@ const readLayerRowHeight = (container: HTMLElement) => {
 
 const getLayerRowsHeight = (rowCount: number) => {
   return `calc(${rowCount} * var(--layer-row-height))`;
-};
-
-const getVirtualLayerRange = ({
-  rowCount,
-  rowHeight,
-  scrollTop,
-  viewportHeight,
-}) => {
-  if (!(rowHeight > 0)) {
-    return { endIndex: rowCount, startIndex: 0 };
-  }
-
-  const visibleStartIndex = Math.floor(scrollTop / rowHeight);
-  const visibleRowCount = Math.ceil(viewportHeight / rowHeight);
-  const startIndex = Math.max(0, visibleStartIndex - LAYER_ROW_OVERSCAN);
-  const endIndex = Math.min(
-    rowCount,
-    visibleStartIndex + visibleRowCount + LAYER_ROW_OVERSCAN
-  );
-
-  return { endIndex, startIndex };
-};
-
-const setDisplayedNodeOrder = (
-  editor,
-  displayedNodeIds,
-  parentId = ROOT_PARENT_ID
-) => {
-  const orderedNodeIds = [...displayedNodeIds].reverse();
-
-  if (parentId === ROOT_PARENT_ID) {
-    editor.setNodeOrder(orderedNodeIds);
-    return;
-  }
-
-  editor.setNodeOrder(orderedNodeIds, parentId);
-};
-
-const movePathLayerNode = (editor, activeId, overNode) => {
-  if (overNode.type === "vector") {
-    editor.moveNodeToParent(activeId, overNode.id, null);
-    return true;
-  }
-
-  const targetParentId = overNode.parentId || ROOT_PARENT_ID;
-  const targetParentNode =
-    targetParentId === ROOT_PARENT_ID ? null : editor.getNode(targetParentId);
-
-  if (targetParentNode?.type !== "vector") {
-    return false;
-  }
-
-  const displayedTargetChildIds = getDisplayedChildIds(
-    editor,
-    targetParentId
-  ).filter((nodeId) => nodeId !== activeId);
-  const overIndex = displayedTargetChildIds.indexOf(overNode.id);
-
-  if (overIndex < 0) {
-    return false;
-  }
-
-  const beforeNodeId =
-    overIndex > 0 ? displayedTargetChildIds[overIndex - 1] : null;
-
-  editor.moveNodeToParent(activeId, targetParentId, beforeNodeId);
-
-  return true;
-};
-
-const reorderLayerSiblings = (editor, activeId, overId, parentId) => {
-  const displayedSiblingIds = getDisplayedChildIds(editor, parentId);
-  const activeIndex = displayedSiblingIds.indexOf(activeId);
-  const overIndex = displayedSiblingIds.indexOf(overId);
-
-  if (activeIndex < 0 || overIndex < 0 || activeIndex === overIndex) {
-    return;
-  }
-
-  const nextDisplayedSiblingIds = [...displayedSiblingIds];
-  const [movedNodeId] = nextDisplayedSiblingIds.splice(activeIndex, 1);
-
-  if (!movedNodeId) {
-    return;
-  }
-
-  nextDisplayedSiblingIds.splice(overIndex, 0, movedNodeId);
-  setDisplayedNodeOrder(editor, nextDisplayedSiblingIds, parentId);
-};
-
-const moveLayerNode = (editor, activeId, overId) => {
-  const activeNode = editor.getNode(activeId);
-  const overNode = editor.getNode(overId);
-
-  if (!(activeNode && overNode) || activeId === overId) {
-    return;
-  }
-
-  if (editor.isDescendantOf(overId, activeId)) {
-    return;
-  }
-
-  if (
-    activeNode.type === "path" &&
-    movePathLayerNode(editor, activeId, overNode)
-  ) {
-    return;
-  }
-
-  if (overNode.type === "artboard" && activeNode.type !== "artboard") {
-    editor.moveNodeToParent(activeId, overNode.id, null);
-    return;
-  }
-
-  const activeParentId = activeNode.parentId || ROOT_PARENT_ID;
-  const overParentId = overNode.parentId || ROOT_PARENT_ID;
-
-  if (activeParentId !== overParentId) {
-    return;
-  }
-
-  reorderLayerSiblings(editor, activeId, overId, activeParentId);
 };
 
 // Rows plus the list's bottom padding (`pb-1`); the empty state is one row.
@@ -245,16 +60,18 @@ interface LayersListProps {
 export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayers);
   const editor = useEditor();
-  const scrollViewportRef = useRef(null);
+  const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const [isLayerPointerInside, setIsLayerPointerInside] = useState(false);
   const [isLayerReorderActive, setIsLayerReorderActive] = useState(false);
   const [layerScrollTop, setLayerScrollTop] = useState(0);
   const [layerViewportHeight, setLayerViewportHeight] = useState(0);
   const container = useContainer();
   const [layerRowHeight] = useState(() => readLayerRowHeight(container));
-  const [collapsedGroupIds, setCollapsedGroupIds] = useState(() => new Set());
+  const [collapsedGroupIds, setCollapsedGroupIds] = useState(
+    () => new Set<string>()
+  );
   const [expandedDenseGroupIds, setExpandedDenseGroupIds] = useState(
-    () => new Set()
+    () => new Set<string>()
   );
   const layerNodeIds = useEditorValue(
     (editor) => editor.layerNodeIds,
@@ -281,7 +98,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     !isCanvasSelectionDragging &&
     (isLayerPointerInside || isLayerReorderActive);
   const toggleCollapsedGroup = useCallback(
-    (nodeId, options?: { defaultCollapsed?: boolean }) => {
+    (nodeId: string, options?: { defaultCollapsed?: boolean }) => {
       if (options?.defaultCollapsed) {
         setExpandedDenseGroupIds((currentExpandedGroupIds) => {
           const nextExpandedGroupIds = new Set(currentExpandedGroupIds);
@@ -370,7 +187,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
       resizeObserver.disconnect();
     };
   }, []);
-  let layerListContent = (
+  let layerListContent: ReactNode = (
     <div className="text-muted-foreground flex h-(--layer-row-height) items-center px-(--menu-item-px) text-(length:--chrome-text-sm)">
       No layers yet.
     </div>

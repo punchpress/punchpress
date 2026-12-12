@@ -1,3 +1,4 @@
+import type { ComponentPropsWithoutRef } from "react";
 import { Icon } from "@/components/icons/icon";
 
 export const LAYER_SHORTCUTS = {
@@ -12,10 +13,15 @@ export const LAYER_SHORTCUTS = {
 };
 
 export const LayerGlyph = ({
-  className = undefined,
+  className,
   icon,
   size = 18,
   strokeWidth = 1.8,
+}: {
+  className?: string;
+  icon: ComponentPropsWithoutRef<typeof Icon>["icon"];
+  size?: number;
+  strokeWidth?: number;
 }) => {
   return (
     <Icon

@@ -68,8 +68,9 @@ export const ColorRangeDialog = () => {
               aria-label="Eyedropper"
               className="grid grid-cols-3 gap-1"
               onValueChange={(values) => {
-                if (values[0]) {
-                  colorRange.update({ eyedropper: values[0] });
+                const next = values[0];
+                if (next === "set" || next === "add" || next === "subtract") {
+                  colorRange.update({ eyedropper: next });
                 }
               }}
               value={[state.eyedropper]}

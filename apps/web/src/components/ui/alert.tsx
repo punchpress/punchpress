@@ -1,4 +1,6 @@
+import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
+import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -22,7 +24,11 @@ const alertVariants = cva(
   }
 );
 
-function Alert({ className = "", variant = undefined, ...props }) {
+function Alert({
+  className = "",
+  variant,
+  ...props
+}: ComponentPropsWithoutRef<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       className={cn(alertVariants({ variant }), className)}
@@ -33,7 +39,10 @@ function Alert({ className = "", variant = undefined, ...props }) {
   );
 }
 
-function AlertTitle({ className = "", ...props }) {
+function AlertTitle({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn("font-medium [svg~&]:col-start-2", className)}
@@ -43,7 +52,10 @@ function AlertTitle({ className = "", ...props }) {
   );
 }
 
-function AlertDescription({ className = "", ...props }) {
+function AlertDescription({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn(
@@ -56,7 +68,10 @@ function AlertDescription({ className = "", ...props }) {
   );
 }
 
-function AlertAction({ className = "", ...props }) {
+function AlertAction({
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn(

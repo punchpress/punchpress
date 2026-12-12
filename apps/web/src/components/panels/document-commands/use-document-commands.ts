@@ -1,8 +1,4 @@
-import {
-  ARTBOARD_HEIGHT,
-  ARTBOARD_WIDTH,
-  restoreFromShadowRecoverySnapshot,
-} from "@punchpress/engine";
+import { restoreFromShadowRecoverySnapshot } from "@punchpress/engine";
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
 import {
   getMissingDocumentFonts,
@@ -20,18 +16,24 @@ import { showSvgImportToast } from "@/platform/svg-import-toast";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
-  normalizeDesktopDocument,
   openDocumentFile,
   openRecentPunchDocumentFile,
   openSvgImportFile,
   type PunchRecentDocument,
 } from "@/platform/web-document-files";
-import {
-  normalizeDesktopFolder,
-  openFolderWorkspace,
-} from "@/platform/web-folder-workspace";
+import { openFolderWorkspace } from "@/platform/web-folder-workspace";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { useEditor } from "../../../editor-react/use-editor";
+import {
+  getSvgImportTargetCenter,
+  normalizeOpenedDocumentInput,
+} from "./document-command-helpers";
+import type {
+  DocumentCommandsWorkspace,
+  DocumentOpenResolution,
+  NewFileRequest,
+  OpenedDocumentAssets,
+} from "./document-command-types";
 import {
   type DocumentCommand,
   formatFontList,
@@ -48,18 +50,9 @@ import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
 
 const LEADING_DOT_SLASH_RE = /^\.\//;
 
-const getSvgImportTargetCenter = (editor: ReturnType<typeof useEditor>) => {
-  return (
-    editor.getViewportCenter?.() || {
-      x: ARTBOARD_WIDTH / 2,
-      y: ARTBOARD_HEIGHT / 2,
-    }
-  );
-};
-
 export const useDocumentCommands = () => {
   const editor = useEditor();
-  const workspace = useWorkspace();
+  const workspace = useWorkspace() as unknown as DocumentCommandsWorkspace;
   const showToast = useShowToast();
   const electronDocumentCommands =
     typeof window === "undefined"
@@ -100,118 +93,122 @@ export const useDocumentCommands = () => {
     }
   );
 
-  const showMissingFontWarning = useEffectEvent((resolution) => {
-    if (!resolution?.missingFonts || resolution.missingFonts.length === 0) {
-      return;
-    }
+  const showMissingFontWarning = useEffectEvent(
+    (resolution?: DocumentOpenResolution | null) => {
+      if (!resolution?.missingFonts || resolution.missingFonts.length === 0) {
+        return;
+      }
 
-    const fontList = formatFontList(resolution.missingFonts);
-    const message =
-      resolution.catalogState === "ready"
-        ? `${fontList} is not installed. Saved fonts are unchanged; choose a replacement in Text properties if needed.`
-        : `Saved font${resolution.missingFonts.length === 1 ? "" : "s"} ${fontList} could not be checked. Text uses a temporary preview until local fonts are available.`;
+      const fontList = formatFontList(resolution.missingFonts);
+      const message =
+        resolution.catalogState === "ready"
+          ? `${fontList} is not installed. Saved fonts are unchanged; choose a replacement in Text properties if needed.`
+          : `Saved font${resolution.missingFonts.length === 1 ? "" : "s"} ${fontList} could not be checked. Text uses a temporary preview until local fonts are available.`;
 
-    showToast({
-      message,
-      type: "warning",
-    });
-  });
-
-  const showOpenNotices = useEffectEvent((resolution, openedDocument) => {
-    showMissingFontWarning(resolution);
-
-    if (resolution?.externalVisualEdits?.length > 0) {
-      const count = resolution.externalVisualEdits.length;
       showToast({
-        message: `Preserved external vector edits on ${count} layer${count === 1 ? "" : "s"}.`,
-        type: "info",
-      });
-    }
-
-    if (resolution?.shadowRecovery && resolution?.editor) {
-      showToast({
-        actionProps: {
-          children: "Recover",
-          onClick: () => {
-            restoreFromShadowRecoverySnapshot(
-              resolution.shadowRecovery,
-              resolution.strippedSvgSource || "",
-              openedDocument?.assets
-                ? (relativePath: string) =>
-                    openedDocument.assets?.[
-                      relativePath.replace(LEADING_DOT_SLASH_RE, "")
-                    ] ?? null
-                : undefined
-            )
-              .then((restored) => {
-                resolution.editor.loadSnapshot(restored);
-                showToast({
-                  message: "Recovered editable PunchPress layers.",
-                  type: "success",
-                });
-              })
-              .catch((error) => {
-                handleActionError("open", error);
-              });
-          },
-        },
-        message:
-          "External edits stripped PunchPress metadata from this SVG. Recover editable layers?",
-        priority: "high",
+        message,
         type: "warning",
       });
     }
-  });
+  );
 
-  const finishOpenedDocument = useEffectEvent(async (rawOpenedDocument) => {
-    if (!rawOpenedDocument) {
-      return;
+  const showOpenNotices = useEffectEvent(
+    (
+      resolution?: DocumentOpenResolution | null,
+      openedDocument?: OpenedDocumentAssets | null
+    ) => {
+      showMissingFontWarning(resolution);
+
+      if ((resolution?.externalVisualEdits?.length ?? 0) > 0) {
+        const count = resolution?.externalVisualEdits?.length ?? 0;
+        showToast({
+          message: `Preserved external vector edits on ${count} layer${count === 1 ? "" : "s"}.`,
+          type: "info",
+        });
+      }
+
+      if (resolution?.shadowRecovery && resolution?.editor) {
+        const recoveryEditor = resolution.editor;
+        const shadowRecovery = resolution.shadowRecovery;
+        showToast({
+          actionProps: {
+            children: "Recover",
+            onClick: () => {
+              restoreFromShadowRecoverySnapshot(
+                shadowRecovery,
+                resolution.strippedSvgSource || "",
+                openedDocument?.assets
+                  ? (relativePath: string) =>
+                      openedDocument.assets?.[
+                        relativePath.replace(LEADING_DOT_SLASH_RE, "")
+                      ] ?? null
+                  : undefined
+              )
+                .then((restored) => {
+                  recoveryEditor.loadSnapshot(restored);
+                  showToast({
+                    message: "Recovered editable PunchPress layers.",
+                    type: "success",
+                  });
+                })
+                .catch((error) => {
+                  handleActionError("open", error);
+                });
+            },
+          },
+          message:
+            "External edits stripped PunchPress metadata from this SVG. Recover editable layers?",
+          priority: "high",
+          type: "warning",
+        });
+      }
     }
+  );
 
-    const openedDocument =
-      rawOpenedDocument.kind === "folder"
-        ? normalizeDesktopFolder(rawOpenedDocument)
-        : normalizeDesktopDocument(rawOpenedDocument);
+  const finishOpenedDocument = useEffectEvent(
+    async (rawOpenedDocument: unknown) => {
+      const openedDocument = normalizeOpenedDocumentInput(rawOpenedDocument);
 
-    if (!openedDocument) {
-      return;
-    }
+      if (!openedDocument) {
+        return;
+      }
 
-    if (openedDocument.kind === "image") {
-      await workspace.openImageTab(openedDocument);
-      return;
-    }
+      if (openedDocument.kind === "image") {
+        await workspace.openImageTab(openedDocument);
+        return;
+      }
 
-    if (openedDocument.kind === "multi-file") {
-      const resolution = await workspace.openMultiFileTab(openedDocument);
-      showOpenNotices(resolution, openedDocument);
-      return;
-    }
+      if (openedDocument.kind === "multi-file") {
+        const resolution = await workspace.openMultiFileTab(openedDocument);
+        showOpenNotices(resolution, openedDocument);
+        return;
+      }
 
-    if (openedDocument.kind === "folder") {
-      try {
-        const resolution = await workspace.openFolderTab(openedDocument);
-        if (resolution?.empty) {
-          showToast({
-            message: `No SVG, PNG, or JPG files found in "${resolution.folderName}".`,
-            type: "info",
-          });
-          return;
+      if (openedDocument.kind === "folder") {
+        try {
+          const resolution = await workspace.openFolderTab(openedDocument);
+          if (resolution?.empty) {
+            showToast({
+              message: `No SVG, PNG, or JPG files found in "${resolution.folderName}".`,
+              type: "info",
+            });
+            return;
+          }
+          showOpenNotices(resolution, openedDocument);
+        } finally {
+          await refreshRecentDocuments();
         }
+        return;
+      }
+
+      try {
+        const resolution = await workspace.openDocumentTab(openedDocument);
         showOpenNotices(resolution, openedDocument);
       } finally {
         await refreshRecentDocuments();
       }
-      return;
     }
-
-    try {
-      const resolution = await workspace.openDocumentTab(openedDocument);
-      showOpenNotices(resolution, openedDocument);
-    } finally {
-      await refreshRecentDocuments();
-    }
-  });
+  );
 
   const saveDocumentTab = useEffectEvent(
     async (
@@ -279,7 +276,7 @@ export const useDocumentCommands = () => {
     setIsNewFileDialogOpen(true);
   });
 
-  const handleCreateNewDocument = useEffectEvent((request) => {
+  const handleCreateNewDocument = useEffectEvent((request: NewFileRequest) => {
     workspace.createNewFileTab(request);
     setIsNewFileDialogOpen(false);
   });
@@ -411,7 +408,7 @@ export const useDocumentCommands = () => {
     }
   );
 
-  const closeTabSafely = useEffectEvent(async (tabId) => {
+  const closeTabSafely = useEffectEvent(async (tabId: string) => {
     const tab = workspace.tabs.find((entry) => entry.id === tabId);
 
     if (!tab) {

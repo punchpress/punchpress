@@ -1,20 +1,28 @@
 "use client";
 
 import { ScrollArea as BaseScrollAreaPrimitive } from "@base-ui/react/scroll-area";
+import type { Ref, UIEventHandler } from "react";
 
 import { cn } from "@/lib/utils";
 
 const ScrollAreaPrimitive = BaseScrollAreaPrimitive;
 
+type ScrollAreaProps = BaseScrollAreaPrimitive.Root.Props & {
+  onViewportScroll?: UIEventHandler<HTMLDivElement>;
+  scrollFade?: boolean;
+  scrollbarGutter?: boolean;
+  viewportRef?: Ref<HTMLDivElement>;
+};
+
 function ScrollArea({
   className = "",
   children,
-  onViewportScroll = undefined,
+  onViewportScroll,
   scrollFade = false,
   scrollbarGutter = false,
-  viewportRef = undefined,
+  viewportRef,
   ...props
-}) {
+}: ScrollAreaProps) {
   return (
     <BaseScrollAreaPrimitive.Root
       className={cn("size-full min-h-0", className)}
@@ -43,9 +51,9 @@ function ScrollArea({
 
 function ScrollBar({
   className = "",
-  orientation = "vertical" as BaseScrollAreaPrimitive.Scrollbar.Props["orientation"],
+  orientation = "vertical",
   ...props
-}) {
+}: BaseScrollAreaPrimitive.Scrollbar.Props) {
   return (
     <BaseScrollAreaPrimitive.Scrollbar
       className={cn(

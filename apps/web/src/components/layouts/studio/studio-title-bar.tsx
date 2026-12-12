@@ -1,16 +1,23 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ExportIcon } from "@/components/icons/documents";
 import { PanelLeftIcon, PanelRightIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { WorkspaceTabs } from "@/workspace/workspace-tabs";
 import { DesignerTitleBar } from "../../designer/designer";
 import { DesktopUpdateIndicator } from "../../editor/desktop-update-indicator";
+import type { useDocumentCommands } from "../../panels/document-commands/use-document-commands";
 import { DocumentMenu } from "../../panels/layers-panel/document-menu";
 import { useStudioPanels } from "./studio-panels";
 
-const DESKTOP_DRAG_LEFT_INSET = { "--desktop-drag-left-inset": "88px" };
+const DESKTOP_DRAG_LEFT_INSET = {
+  "--desktop-drag-left-inset": "88px",
+} as CSSProperties;
 
-export const StudioTitleBar = ({ documentCommands }) => {
+export const StudioTitleBar = ({
+  documentCommands,
+}: {
+  documentCommands: ReturnType<typeof useDocumentCommands>;
+}) => {
   return (
     <StudioHeader
       onExport={() => documentCommands.runDocumentCommandSafely("export")}

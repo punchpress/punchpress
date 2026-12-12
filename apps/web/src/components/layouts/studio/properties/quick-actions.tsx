@@ -24,21 +24,27 @@ export const QuickActionsCard = () => {
   }
 
   const actions = [
-    nodeId && {
-      icon: DuplicateIcon,
-      label: "Duplicate",
-      run: () => editor.duplicate(nodeId),
-    },
-    nodeId && {
-      icon: FrontIcon,
-      label: "To front",
-      run: () => editor.bringToFront(nodeId),
-    },
-    nodeId && {
-      icon: BackIcon,
-      label: "To back",
-      run: () => editor.sendToBack(nodeId),
-    },
+    nodeId
+      ? {
+          icon: DuplicateIcon,
+          label: "Duplicate",
+          run: () => editor.duplicate(nodeId),
+        }
+      : null,
+    nodeId
+      ? {
+          icon: FrontIcon,
+          label: "To front",
+          run: () => editor.bringToFront(nodeId),
+        }
+      : null,
+    nodeId
+      ? {
+          icon: BackIcon,
+          label: "To back",
+          run: () => editor.sendToBack(nodeId),
+        }
+      : null,
     {
       icon: FlipHorizontalIcon,
       label: "Flip horizontal",
@@ -49,7 +55,7 @@ export const QuickActionsCard = () => {
       label: "Flip vertical",
       run: () => editor.flip("vertical"),
     },
-  ].filter(Boolean);
+  ].filter((action): action is NonNullable<typeof action> => action !== null);
 
   return (
     <StudioCard icon={BoltIcon} title="Quick actions">

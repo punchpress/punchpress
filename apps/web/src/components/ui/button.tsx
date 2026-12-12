@@ -2,6 +2,7 @@
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
@@ -53,14 +54,17 @@ const buttonVariants = cva(
   }
 );
 
+type ButtonProps = useRender.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants>;
+
 function Button({
   className = "",
-  variant = undefined,
-  size = undefined,
-  render = undefined,
+  variant,
+  size,
+  render,
   ...props
-}) {
-  const typeValue = render ? undefined : "button";
+}: ButtonProps) {
+  const typeValue = render ? undefined : ("button" as const);
 
   const defaultProps = {
     className: cn(buttonVariants({ className, size, variant })),
@@ -70,7 +74,7 @@ function Button({
 
   return useRender({
     defaultTagName: "button",
-    props: mergeProps(defaultProps, props),
+    props: mergeProps<"button">(defaultProps, props),
     render,
   });
 }

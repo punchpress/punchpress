@@ -1,6 +1,11 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
+import type {
+  FocusEvent as ReactFocusEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor } from "@/editor-react/use-editor";
 import { useContainer } from "@/embed/container-context";
@@ -8,51 +13,12 @@ import { cn } from "@/lib/utils";
 import { PopoverContent } from "../popover";
 import { expireClickGuard } from "../select";
 import { ColorPicker } from "./color-picker";
+import {
+  type ColorPickerFieldProps,
+  getColorPickerOpenEntry,
+} from "./color-picker-open-state";
 import { formatStorageValue, parseColorValue } from "./color-picker-value";
 import { useBlurOnOutsidePress } from "./use-blur-on-outside-press";
-
-interface ColorPickerFieldProps {
-  className?: string;
-  onChange: (value: string) => void;
-  onInteractionEnd?: () => void;
-  onInteractionStart?: () => void;
-  placeholder?: string;
-  size?: "field";
-  stateKey?: string;
-  value?: string | null;
-}
-
-interface ColorPickerOpenEntry {
-  open: boolean;
-  resetTimeoutId: number | null;
-}
-
-// Open state outlives remounts of the field (selection changes), per editor.
-const colorPickerOpenStateByEditor = new WeakMap<
-  object,
-  Map<string, ColorPickerOpenEntry>
->();
-
-const getColorPickerOpenEntry = (editor: object, stateKey: string) => {
-  let editorState = colorPickerOpenStateByEditor.get(editor);
-
-  if (!editorState) {
-    editorState = new Map();
-    colorPickerOpenStateByEditor.set(editor, editorState);
-  }
-
-  let entry = editorState.get(stateKey);
-
-  if (!entry) {
-    entry = {
-      open: false,
-      resetTimeoutId: null,
-    };
-    editorState.set(stateKey, entry);
-  }
-
-  return entry;
-};
 
 const CHECKERBOARD_STYLE = {
   backgroundColor: "var(--color-white)",
@@ -116,7 +82,7 @@ const formatColorWithOpacity = (colorInput: string, opacityInput: string) => {
   });
 };
 
-const selectInputText = (event) => {
+const selectInputText = (event: ReactFocusEvent<HTMLInputElement>) => {
   event.currentTarget.select();
 };
 
@@ -137,7 +103,7 @@ const ColorPickerField = ({
   const isPopupDismissSuppressedRef = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const popupDismissSuppressionTimeoutRef = useRef<number | null>(null);
-  const historyMarkRef = useRef<unknown>(null);
+  const historyMarkRef = useRef<string | null>(null);
   const selectionBeforePopupInteractionRef = useRef<string[]>([]);
   const [hexDraftValue, setHexDraftValue] = useState(getHexDraftValue(value));
   const [opacityDraftValue, setOpacityDraftValue] = useState(
@@ -441,11 +407,13 @@ const ColorValueTrigger = ({
     onChange(normalizedValue);
   };
 
-  const handleTextInputPointerDown = (event) => {
+  const handleTextInputPointerDown = (
+    event: ReactPointerEvent<HTMLInputElement>
+  ) => {
     event.stopPropagation();
   };
 
-  const handleTextInputClick = (event) => {
+  const handleTextInputClick = (event: ReactMouseEvent<HTMLInputElement>) => {
     event.stopPropagation();
   };
 
