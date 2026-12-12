@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import {
   createDefaultImageNode,
   Editor,
@@ -15,23 +15,65 @@ const IDLE_MS = 20;
 const IMAGE_ID = "raster";
 const cleanups: (() => void)[] = [];
 
+const flushMicrotasks = async () => {
+  for (let index = 0; index < 8; index += 1) {
+    await Promise.resolve();
+  }
+};
+
+const advanceTimers = async (ms: number) => {
+  await flushMicrotasks();
+  jest.advanceTimersByTime(ms);
+  await flushMicrotasks();
+};
+
+const flushSyncUnderFakeTimers = async (client: SyncClient<any>) => {
+  const pending = client.flush();
+  await advanceTimers(50);
+  await advanceTimers(50);
+  await pending;
+};
+
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
   }
+  jest.useRealTimers();
 });
 
-// Resident pixels are a version number per node: each committed stroke adds
-// one, undo/redo move it, and an encode names the version it captured.
+const waitForStoreCondition = (
+  store: { listen: (listener: () => void) => () => void },
+  predicate: () => boolean
+) => {
+  if (predicate()) {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = store.listen(() => {
+    if (predicate()) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
+
 const createResidentSurface = ({ resident = true } = {}) => {
   const versions = new Map<string, number>();
   const adopted: string[] = [];
   const released: string[] = [];
+  const releaseWaiters = new Set<() => void>();
   const surface = {
     adopted,
     adoptSnapshot: (id: string) => adopted.push(id),
     released,
-    releaseSurface: (id: string) => released.push(id),
+    releaseSurface: (id: string) => {
+      released.push(id);
+      for (const notify of [...releaseWaiters]) {
+        notify();
+      }
+    },
     resolveSurface: (target: RasterTarget) => ({
       beginStroke: () => ({
         applyDabs: () => undefined,
@@ -62,33 +104,84 @@ const createResidentSurface = ({ resident = true } = {}) => {
           }
         : null,
     version: (id: string) => versions.get(id) ?? 0,
+    waitForRelease: (id: string) => {
+      if (released.includes(id)) {
+        return Promise.resolve();
+      }
+
+      const deferred = Promise.withResolvers<void>();
+      const check = () => {
+        if (released.includes(id)) {
+          releaseWaiters.delete(check);
+          deferred.resolve();
+        }
+      };
+      releaseWaiters.add(check);
+      return deferred.promise;
+    },
   };
   return surface;
 };
 
 const createAssetStore = () => {
   const uploads: string[] = [];
+  const uploadWaiters = new Set<() => void>();
   let gate: Promise<void> | null = null;
+  let failureError: Error | null = null;
+  let attempts = 0;
+
+  const notifyUploadWaiters = () => {
+    for (const notify of [...uploadWaiters]) {
+      notify();
+    }
+  };
+
   const store: PunchAssetStore & {
+    attempts: () => number;
+    failWith: (error: Error | null) => void;
     hold: () => () => void;
     uploads: string[];
+    waitForUploads: (count: number) => Promise<void>;
   } = {
+    attempts: () => attempts,
+    failWith: (error) => {
+      failureError = error;
+    },
     hold: () => {
-      let release = () => undefined;
-      gate = new Promise((resolve) => {
-        release = () => {
-          gate = null;
-          resolve();
-        };
-      });
-      return release;
+      const deferred = Promise.withResolvers<void>();
+      gate = deferred.promise;
+      return () => {
+        gate = null;
+        deferred.resolve();
+      };
     },
     upload: async (asset, blob) => {
+      attempts += 1;
+      if (failureError) {
+        throw failureError;
+      }
+
       uploads.push(`${asset.id}:${await blob.text()}`);
+      notifyUploadWaiters();
       await gate;
       return { src: `https://assets.test/${asset.id}.png` };
     },
     uploads,
+    waitForUploads: (count) => {
+      if (uploads.length >= count) {
+        return Promise.resolve();
+      }
+
+      const deferred = Promise.withResolvers<void>();
+      const check = () => {
+        if (uploads.length >= count) {
+          uploadWaiters.delete(check);
+          deferred.resolve();
+        }
+      };
+      uploadWaiters.add(check);
+      return deferred.promise;
+    },
   };
   return store;
 };
@@ -109,9 +202,10 @@ const connectEditor = (
   options: ConstructorParameters<typeof Editor>[0]
 ) => {
   const editor = new Editor(options);
+  const ready = Promise.withResolvers<void>();
   const pair = new InMemorySocketPair(room, sessionId);
   const client = new SyncClient({
-    onLoad: () => undefined,
+    onLoad: () => ready.resolve(),
     onSyncError: () => undefined,
     socket: pair.clientSocket,
     store: editor.store,
@@ -121,22 +215,8 @@ const connectEditor = (
     client.close();
     editor.dispose();
   });
-  return { client, editor };
+  return { client, editor, ready: ready.promise };
 };
-
-const waitFor = async (check: () => boolean, label: string) => {
-  const deadline = Date.now() + 2000;
-
-  while (!check()) {
-    if (Date.now() > deadline) {
-      throw new Error(`Timed out waiting for ${label}`);
-    }
-
-    await sleep(5);
-  }
-};
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const insertImage = (editor: Editor) => {
   editor.insertNodes([
@@ -166,7 +246,10 @@ const roomAssetSrc = (room: SocketRoom<any>, assetId: string) =>
   room.getCurrentSnapshot().documents.find((doc) => doc.state.id === assetId)
     ?.state.props.src;
 
-const setUpPainterAndPeer = async () => {
+const setUpPainterAndPeer = async ({ fakeTimers = false } = {}) => {
+  if (fakeTimers) {
+    jest.useFakeTimers();
+  }
   const room = createRoom();
   const assets = createAssetStore();
   const painterSurface = createResidentSurface();
@@ -177,15 +260,19 @@ const setUpPainterAndPeer = async () => {
   });
   const peer = connectEditor(room, "peer", { rasterSurface: peerSurface });
 
-  await waitFor(
-    () => painter.client.isConnectedToRoom && peer.client.isConnectedToRoom,
-    "room connection"
-  );
+  await Promise.all([painter.ready, peer.ready]);
   insertImage(painter.editor);
-  await waitFor(
-    () => assets.uploads.length === 1 && Boolean(peer.editor.getNode(IMAGE_ID)),
-    "the imported image"
+  await assets.waitForUploads(1);
+  await waitForStoreCondition(painter.editor.store, () =>
+    Boolean(painter.editor.getNode(IMAGE_ID)?.src?.startsWith("https://"))
   );
+  const peerReady = waitForStoreCondition(peer.editor.store, () =>
+    Boolean(peer.editor.getNode(IMAGE_ID))
+  );
+  if (fakeTimers) {
+    await flushSyncUnderFakeTimers(painter.client);
+  }
+  await peerReady;
   assets.uploads.length = 0;
   painter.editor.setRasterCheckpoints(true, { idleMs: IDLE_MS });
   peer.editor.setRasterCheckpoints(true, { idleMs: 10_000 });
@@ -211,18 +298,26 @@ describe("raster idle checkpoint", () => {
       peer,
       peerSurface,
       room,
-    } = await setUpPainterAndPeer();
+    } = await setUpPainterAndPeer({ fakeTimers: true });
 
     await stroke(painter.editor, 30);
     await stroke(painter.editor, 50);
     await stroke(painter.editor, 70);
     expect(assets.uploads).toHaveLength(0);
 
-    await waitFor(
-      () => assetIdOf(peer.editor) !== initialAssetId,
-      "the checkpoint at the peer"
+    const painterCheckpointed = waitForStoreCondition(
+      painter.editor.store,
+      () => assetIdOf(painter.editor) !== initialAssetId
     );
-    await sleep(IDLE_MS * 3);
+    const peerUpdated = waitForStoreCondition(
+      peer.editor.store,
+      () => assetIdOf(peer.editor) !== initialAssetId
+    );
+    await advanceTimers(IDLE_MS);
+    await painterCheckpointed;
+    await flushSyncUnderFakeTimers(painter.client);
+    await peerUpdated;
+    await advanceTimers(IDLE_MS * 3);
 
     const checkpointAssetId = assetIdOf(painter.editor);
     expect(checkpointAssetId).not.toBe(initialAssetId);
@@ -238,15 +333,22 @@ describe("raster idle checkpoint", () => {
     expect(painterSurface.released).toEqual([]);
     expect(peerSurface.released).toEqual([IMAGE_ID]);
 
-    // Undo reverts the third stroke, not the checkpoint.
     painter.editor.undo();
     expect(painterSurface.version(IMAGE_ID)).toBe(2);
     expect(assetIdOf(painter.editor)).toBe(checkpointAssetId);
 
-    await waitFor(
-      () => assetIdOf(peer.editor) !== checkpointAssetId,
-      "the undo checkpoint at the peer"
+    const painterUndoCheckpointed = waitForStoreCondition(
+      painter.editor.store,
+      () => assetIdOf(painter.editor) !== checkpointAssetId
     );
+    const undoPropagated = waitForStoreCondition(
+      peer.editor.store,
+      () => assetIdOf(peer.editor) !== checkpointAssetId
+    );
+    await advanceTimers(IDLE_MS);
+    await painterUndoCheckpointed;
+    await flushSyncUnderFakeTimers(painter.client);
+    await undoPropagated;
     expect(assets.uploads.at(-1)).toBe(
       `${assetIdOf(painter.editor)}:${IMAGE_ID}@v2`
     );
@@ -258,15 +360,15 @@ describe("raster idle checkpoint", () => {
     const releaseUpload = assets.hold();
 
     await stroke(painter.editor);
-    await waitFor(() => assets.uploads.length === 1, "the first upload");
+    await assets.waitForUploads(1);
     const discardedAssetId = assets.uploads[0].split(":")[0];
 
     await stroke(painter.editor, 70);
     releaseUpload();
-    await waitFor(() => assets.uploads.length === 2, "the second upload");
-    await waitFor(
-      () => assetIdOf(peer.editor) !== initialAssetId,
-      "the checkpoint at the peer"
+    await assets.waitForUploads(2);
+    await waitForStoreCondition(
+      peer.editor.store,
+      () => assetIdOf(peer.editor) !== initialAssetId
     );
 
     expect(assets.uploads[1]).toBe(
@@ -282,9 +384,9 @@ describe("raster idle checkpoint", () => {
 
     await stroke(peer.editor);
     await stroke(painter.editor);
-    await waitFor(
-      () => assetIdOf(peer.editor) !== initialAssetId,
-      "the painter's checkpoint at the peer"
+    await waitForStoreCondition(
+      peer.editor.store,
+      () => assetIdOf(peer.editor) !== initialAssetId
     );
 
     expect(peerSurface.released).toEqual([]);
@@ -292,61 +394,56 @@ describe("raster idle checkpoint", () => {
   });
 
   test("leaving the room mid-upload writes no checkpoint", async () => {
-    const { assets, initialAssetId, painter } = await setUpPainterAndPeer();
+    const { assets, initialAssetId, painter } = await setUpPainterAndPeer({
+      fakeTimers: true,
+    });
     const releaseUpload = assets.hold();
 
     await stroke(painter.editor);
-    await waitFor(() => assets.uploads.length === 1, "the upload");
+    await advanceTimers(IDLE_MS);
+    await assets.waitForUploads(1);
     painter.editor.setRasterCheckpoints(false);
     releaseUpload();
-    await sleep(IDLE_MS * 3);
+    await advanceTimers(IDLE_MS * 3);
 
     expect(assetIdOf(painter.editor)).toBe(initialAssetId);
   });
 
   test("failing uploads retry with a growing delay", async () => {
-    const { assets, painter } = await setUpPainterAndPeer();
-    const upload = assets.upload;
-    let attempts = 0;
-    assets.upload = () => {
-      attempts += 1;
-      return Promise.reject(new Error("offline"));
-    };
-    const error = console.error;
-    console.error = () => undefined;
+    const { assets, painter } = await setUpPainterAndPeer({ fakeTimers: true });
+    const initialAttempts = assets.attempts();
+    assets.failWith(new Error("offline"));
 
     await stroke(painter.editor);
-    // Delays 20, 40, 80, 160 ms: four attempts in ~300 ms, not fifteen.
-    await sleep(IDLE_MS * 15);
-    console.error = error;
-    assets.upload = upload;
+    for (let step = 0; step < 15; step += 1) {
+      await advanceTimers(IDLE_MS);
+    }
 
-    expect(attempts).toBeGreaterThanOrEqual(2);
-    expect(attempts).toBeLessThanOrEqual(5);
+    const retryAttempts = assets.attempts() - initialAttempts;
+    expect(retryAttempts).toBeGreaterThanOrEqual(2);
+    expect(retryAttempts).toBeLessThanOrEqual(5);
   });
 
   test("a peer deleting the image releases its resident surface", async () => {
     const { painter, peerSurface } = await setUpPainterAndPeer();
 
     painter.editor.deleteNode(IMAGE_ID);
-    await waitFor(
-      () => peerSurface.released.includes(IMAGE_ID),
-      "the released surface"
-    );
+    await peerSurface.waitForRelease(IMAGE_ID);
   });
 
   test("a standalone editor never uploads painted pixels", async () => {
+    jest.useFakeTimers();
     const assets = createAssetStore();
     const surface = createResidentSurface();
     const editor = new Editor({ assets, rasterSurface: surface });
     cleanups.push(() => editor.dispose());
 
     insertImage(editor);
-    await waitFor(() => assets.uploads.length === 1, "the imported image");
+    await assets.waitForUploads(1);
     const importedAssetId = assetIdOf(editor);
 
     await stroke(editor);
-    await sleep(1600);
+    await advanceTimers(1600);
 
     expect(surface.version(IMAGE_ID)).toBe(1);
     expect(assets.uploads).toHaveLength(1);

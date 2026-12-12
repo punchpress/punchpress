@@ -19,11 +19,29 @@ afterEach(() => {
   }
 });
 
-// A socket the test answers by hand, so a rebase can be fed exactly.
+const waitForStoreCondition = (
+  store: { listen: (listener: () => void) => () => void },
+  predicate: () => boolean
+) => {
+  if (predicate()) {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = store.listen(() => {
+    if (predicate()) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
+
 const createScriptedSocket = () => {
   const sent: ClientSentEvent<any>[] = [];
   const messageListeners = new Set<(msg: ServerSentEvent<any>) => void>();
   const statusListeners = new Set<SocketStatusListener>();
+  const connectWaiters = new Set<() => void>();
   let status: "online" | "offline" = "online";
   const setStatus = (next: "online" | "offline") => {
     status = next;
@@ -53,6 +71,11 @@ const createScriptedSocket = () => {
     },
     sendMessage: (msg) => {
       sent.push(msg);
+      if (msg.type === "connect") {
+        for (const notify of [...connectWaiters]) {
+          notify();
+        }
+      }
     },
   };
   const receive = (msg: ServerSentEvent<any>) => {
@@ -65,13 +88,29 @@ const createScriptedSocket = () => {
       ClientSentEvent<any>,
       { type: "connect" }
     >[];
+  const waitForConnectCount = (count: number) => {
+    if (connects().length >= count) {
+      return Promise.resolve();
+    }
 
-  return { connects, receive, socket };
+    const deferred = Promise.withResolvers<void>();
+    const onConnect = () => {
+      if (connects().length >= count) {
+        connectWaiters.delete(onConnect);
+        deferred.resolve();
+      }
+    };
+    connectWaiters.add(onConnect);
+    return deferred.promise;
+  };
+
+  return { connects, receive, socket, waitForConnectCount };
 };
 
 test("a rebase whose own changes no longer apply rolls back and rehydrates from scratch", async () => {
   const editor = new Editor();
-  const { connects, receive, socket } = createScriptedSocket();
+  const { connects, receive, socket, waitForConnectCount } =
+    createScriptedSocket();
   const client = new SyncClient({
     fps: 1000,
     onLoad: () => undefined,
@@ -105,15 +144,13 @@ test("a rebase whose own changes no longer apply rolls back and rehydrates from 
   });
   refuseLocal = true;
 
-  const errors = console.error;
-  console.error = () => undefined;
+  const nextConnect = waitForConnectCount(connects().length + 1);
   receive({
     diff: { "remote-shape": [RecordOpType.Put, remoteRecord] } as any,
     serverClock: 1,
     type: "patch",
   });
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  console.error = errors;
+  await nextConnect;
 
   expect(editor.store.get("remote-shape" as any)).toBe(undefined);
   expect(connects().at(-1)?.lastServerClock).toBe(-1);
@@ -174,7 +211,15 @@ test("presence buffered during a gesture applies every op in order", async () =>
     serverClock: 2,
     type: "patch",
   });
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitForStoreCondition(
+    editor.store,
+    () =>
+      (
+        editor.store.get(id as any) as
+          | { cursor?: { x: number; y: number } }
+          | undefined
+      )?.cursor?.x === 4
+  );
 
   expect(editor.store.get(id as any)).toMatchObject({
     cursor: { x: 4, y: 5 },

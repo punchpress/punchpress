@@ -31,21 +31,15 @@ const createWindowStub = () => {
 
 describe("PerformanceController", () => {
   const originalWindow = globalThis.window;
-  const originalDocument = globalThis.document;
   const originalPerformanceObserver = globalThis.PerformanceObserver;
 
   beforeEach(() => {
     globalThis.window = createWindowStub();
-    globalThis.document = {
-      hasFocus: () => true,
-      visibilityState: "visible",
-    } as Document;
     globalThis.PerformanceObserver = undefined as typeof PerformanceObserver;
   });
 
   afterEach(() => {
     globalThis.window = originalWindow;
-    globalThis.document = originalDocument;
     globalThis.PerformanceObserver = originalPerformanceObserver;
   });
 

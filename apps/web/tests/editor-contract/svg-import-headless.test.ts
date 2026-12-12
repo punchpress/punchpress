@@ -22,21 +22,13 @@ const FRAME = {
   kind: "frame",
 } as const;
 
-// Runs the import with no DOM globals, as a server would.
-const importWithoutDom = async (
+const importWithoutDom = (
   source: string,
   options?: Parameters<typeof importSvg>[1]
 ) => {
-  const globals = globalThis as Record<string, unknown>;
-  const saved = { DOMParser: globals.DOMParser, document: globals.document };
-  globals.DOMParser = undefined;
-  globals.document = undefined;
-
-  try {
-    return await importSvg(source, options);
-  } finally {
-    Object.assign(globals, saved);
-  }
+  expect(globalThis.DOMParser).toBeUndefined();
+  expect(globalThis.document).toBeUndefined();
+  return importSvg(source, options);
 };
 
 describe("svg import: headless", () => {

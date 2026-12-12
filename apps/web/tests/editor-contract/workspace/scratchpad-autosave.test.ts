@@ -1,5 +1,21 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, jest, test } from "bun:test";
+import { Editor } from "@punchpress/engine";
 import { createScratchpadAutosave } from "../../../src/workspace/scratchpad-autosave";
+
+const flushMicrotasks = async () => {
+  for (let index = 0; index < 8; index += 1) {
+    await Promise.resolve();
+  }
+};
+
+const advanceTimers = async (ms: number) => {
+  jest.advanceTimersByTime(ms);
+  await flushMicrotasks();
+};
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 const createEditor = () => {
   let contents = "initial";
@@ -26,6 +42,7 @@ const createEditor = () => {
 };
 
 test("flushing a pending Scratchpad edit writes the latest content once", async () => {
+  jest.useFakeTimers();
   const { editor, edit } = createEditor();
   const saved: string[] = [];
   const autosave = createScratchpadAutosave(
@@ -40,7 +57,7 @@ test("flushing a pending Scratchpad edit writes the latest content once", async 
   edit("first");
   edit("latest");
   await autosave.flush();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(40);
 
   expect(saved).toEqual(["latest"]);
   autosave.dispose();
@@ -85,6 +102,7 @@ test("flush waits for async serialization and saves edits made during it", async
 });
 
 test("disposing with a pending timer flushes and removes the editor subscription", async () => {
+  jest.useFakeTimers();
   const { editor, edit, listenerCount } = createEditor();
   const saved: string[] = [];
   const autosave = createScratchpadAutosave(
@@ -99,7 +117,7 @@ test("disposing with a pending timer flushes and removes the editor subscription
   edit("latest");
   await autosave.dispose();
   edit("after-dispose");
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(40);
 
   expect(saved).toEqual(["latest"]);
   expect(listenerCount()).toBe(0);
@@ -178,32 +196,42 @@ test("a failed flush is reported so a tab switch can stay on Scratchpad", async 
 });
 
 test("continuous edits after a timed write wait for the next quiet period", async () => {
+  jest.useFakeTimers();
   const { editor, edit } = createEditor();
   const saved: string[] = [];
+  const firstWriteStarted = Promise.withResolvers<void>();
+  const releaseFirstWrite = Promise.withResolvers<void>();
   const autosave = createScratchpadAutosave(
     editor,
     async (contents) => {
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (contents === "first") {
+        firstWriteStarted.resolve();
+        await releaseFirstWrite.promise;
+      }
       saved.push(contents);
     },
     20
   );
 
   edit("first");
-  await new Promise((resolve) => setTimeout(resolve, 25));
+  await advanceTimers(20);
+  await firstWriteStarted.promise;
+  releaseFirstWrite.resolve();
+  await flushMicrotasks();
 
   for (let index = 0; index < 20; index += 1) {
     edit(`edit-${index}`);
-    await new Promise((resolve) => setTimeout(resolve, 4));
+    await advanceTimers(4);
   }
 
   expect(saved).toEqual(["first"]);
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  await advanceTimers(20);
   expect(saved).toEqual(["first", "edit-19"]);
   await autosave.dispose();
 });
 
 test("a timed write waits for an open gesture to commit", async () => {
+  jest.useFakeTimers();
   const { editor, edit } = createEditor();
   const gestureEditor = { ...editor, hasOpenHistoryStep: true };
   const saved: string[] = [];
@@ -217,16 +245,17 @@ test("a timed write waits for an open gesture to commit", async () => {
   );
 
   edit("during gesture");
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(40);
   expect(saved).toEqual([]);
 
   gestureEditor.hasOpenHistoryStep = false;
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await advanceTimers(20);
   expect(saved).toEqual(["during gesture"]);
   await autosave.dispose();
 });
 
 test("a timed write queued behind a slow save waits for a gesture that opened meanwhile", async () => {
+  jest.useFakeTimers();
   const { editor, edit } = createEditor();
   const serialize = editor.serializeDocumentAsync;
   const serialized: string[] = [];
@@ -240,15 +269,14 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
     },
   };
   const saved: string[] = [];
-  let releaseFirstSave!: () => void;
-  const firstSaveBlocked = new Promise<void>((resolve) => {
-    releaseFirstSave = resolve;
-  });
+  const firstSaveStarted = Promise.withResolvers<void>();
+  const firstSaveBlocked = Promise.withResolvers<void>();
   const autosave = createScratchpadAutosave(
     gestureEditor,
     async (contents) => {
       if (contents === "first") {
-        await firstSaveBlocked;
+        firstSaveStarted.resolve();
+        await firstSaveBlocked.promise;
       }
       saved.push(contents);
     },
@@ -256,26 +284,25 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
   );
 
   edit("first");
-  await new Promise((resolve) => setTimeout(resolve, 25));
+  await advanceTimers(10);
+  await firstSaveStarted.promise;
   edit("second");
-  await new Promise((resolve) => setTimeout(resolve, 25));
+  await advanceTimers(10);
 
-  // The second timed write is queued behind the slow first save; a gesture
-  // starts before that save completes.
   gestureEditor.hasOpenHistoryStep = true;
-  releaseFirstSave();
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  firstSaveBlocked.resolve();
+  await advanceTimers(40);
   expect(serialized).toEqual(["first"]);
 
   gestureEditor.hasOpenHistoryStep = false;
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(20);
   expect(serialized).toEqual(["first", "second"]);
   expect(saved).toEqual(["first", "second"]);
   await autosave.dispose();
 });
 
 test("non-document session changes (hover, selection, tool switch, viewport) do not schedule autosave", async () => {
-  const { Editor } = await import("@punchpress/engine");
+  jest.useFakeTimers();
   const editor = new Editor();
   editor.insertNodes([
     {
@@ -309,7 +336,6 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
     15
   );
 
-  // Pure session / UI state writes — none of these change the saved document.
   editor.setHoveredNode("frame-1");
   editor.select("frame-1");
   editor.setActiveTool("brush");
@@ -317,7 +343,7 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
   editor.setViewport({ x: 120, y: 80, zoom: 1.5 });
   editor.setHoveredNode(null);
 
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await advanceTimers(50);
 
   expect(serializeCount).toBe(0);
   expect(saved).toEqual([]);
@@ -325,7 +351,7 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
 });
 
 test("document edits on a real Editor still trigger scratchpad autosave", async () => {
-  const { Editor } = await import("@punchpress/engine");
+  jest.useFakeTimers();
   const editor = new Editor();
   const saved: string[] = [];
   const autosave = createScratchpadAutosave(
@@ -338,13 +364,14 @@ test("document edits on a real Editor still trigger scratchpad autosave", async 
   );
 
   editor.addEmptyLayer();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await advanceTimers(20);
 
   expect(saved.length).toBe(1);
   await autosave.dispose();
 });
 
 test("an active raster stroke defers timed autosave even when history step is not open", async () => {
+  jest.useFakeTimers();
   const { editor, edit } = createEditor();
   let strokeActive = true;
   const strokeEditor = {
@@ -365,11 +392,11 @@ test("an active raster stroke defers timed autosave even when history step is no
   );
 
   edit("during-stroke");
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(40);
   expect(saved).toEqual([]);
 
   strokeActive = false;
-  await new Promise((resolve) => setTimeout(resolve, 40));
+  await advanceTimers(20);
   expect(saved).toEqual(["during-stroke"]);
   await autosave.dispose();
 });

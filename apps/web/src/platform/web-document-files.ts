@@ -88,15 +88,19 @@ const isOpenableImageFile = (file: { name: string; type?: string }) => {
   );
 };
 
-export const openDocumentFile = async () => {
+export const openDocumentFile = async (
+  browserFs: { fileOpen?: typeof fileOpen } = {}
+) => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
 
   if (desktopDocumentFiles) {
     return normalizeDesktopDocument(await desktopDocumentFiles.openDocument());
   }
 
+  const openBrowserFile = browserFs.fileOpen ?? fileOpen;
+
   try {
-    const selected = await fileOpen({
+    const selected = await openBrowserFile({
       description: "SVG documents and images",
       excludeAcceptAllOption: true,
       extensions: [PUNCH_SVG_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
@@ -168,7 +172,9 @@ export const openDocumentFile = async () => {
   }
 };
 
-export const openSvgImportFile = async () => {
+export const openSvgImportFile = async (
+  browserFs: { fileOpen?: typeof fileOpen } = {}
+) => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
 
   if (desktopDocumentFiles) {
@@ -176,8 +182,10 @@ export const openSvgImportFile = async () => {
     return opened ? { ...opened, contents: decodeText(opened.contents) } : null;
   }
 
+  const openBrowserFile = browserFs.fileOpen ?? fileOpen;
+
   try {
-    const file = await fileOpen({
+    const file = await openBrowserFile({
       description: "SVG artwork",
       excludeAcceptAllOption: true,
       extensions: [PUNCH_SVG_EXTENSION],
@@ -201,7 +209,8 @@ export const openSvgImportFile = async () => {
 export const saveSvgDocumentFile = async (
   svgContents: string,
   baseName = DEFAULT_DOCUMENT_BASE_NAME,
-  existingHandle: PunchDocumentHandle = null
+  existingHandle: PunchDocumentHandle = null,
+  browserFs: { fileSave?: typeof fileSave } = {}
 ): Promise<DocumentSaveResult> => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
   const defaultFileName = `${getDocumentBaseName(baseName)}${PUNCH_SVG_EXTENSION}`;
@@ -228,8 +237,10 @@ export const saveSvgDocumentFile = async (
       ? existingHandle
       : null;
 
+  const saveBrowserFile = browserFs.fileSave ?? fileSave;
+
   try {
-    const fileHandle = await fileSave(
+    const fileHandle = await saveBrowserFile(
       new Blob([svgContents], {
         type: PUNCH_SVG_MIME_TYPE,
       }),

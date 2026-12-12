@@ -15,6 +15,7 @@ import {
   traceMinFrameMs,
   traceSettleMs,
   triggerPerformanceBenchmark,
+  waitForAnimationDuration,
   waitForBenchmarkCompletion,
   waitForNextSlowFrame,
 } from "./helpers/idle-slow-frame";
@@ -30,7 +31,6 @@ const BROWSER_IDLE_SOAK_THRESHOLDS = {
 test.describe.configure({ mode: "serial" });
 
 test(idleSoakScenarioId, async ({ page }, testInfo) => {
-  test.setTimeout(idleWarmupMs + idleSoakMs + 30_000);
   const artifactDirectory = path.join(process.cwd(), ".context", "performance");
   const snapshotArtifactPath = path.join(
     artifactDirectory,
@@ -46,7 +46,7 @@ test(idleSoakScenarioId, async ({ page }, testInfo) => {
   mkdirSync(artifactDirectory, { recursive: true });
 
   if (idleWarmupMs > 0) {
-    await page.waitForTimeout(idleWarmupMs);
+    await waitForAnimationDuration(page, idleWarmupMs);
   }
 
   await page.evaluate((enabled) => {
@@ -88,7 +88,7 @@ test(idleSoakScenarioId, async ({ page }, testInfo) => {
     (snapshot?.recentSlowFrames?.length || 0) > initialSlowFrameCount &&
     traceSettleMs > 0
   ) {
-    await page.waitForTimeout(traceSettleMs);
+    await waitForAnimationDuration(page, traceSettleMs);
   }
 
   if (traceCapture) {

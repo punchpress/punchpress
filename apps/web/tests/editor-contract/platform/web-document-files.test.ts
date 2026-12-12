@@ -1,73 +1,80 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
-
-const fileOpenMock = mock(() => {
-  throw new Error("fileOpen should not be called in desktop tests.");
-});
-const fileSaveMock = mock(() => {
-  throw new Error("fileSave should not be called in desktop tests.");
-});
-
-mock.module("browser-fs-access", () => ({
-  fileOpen: fileOpenMock,
-  fileSave: fileSaveMock,
-}));
+import { afterEach, describe, expect, test } from "bun:test";
+import {
+  getDocumentBaseName,
+  openDocumentFile,
+  openSvgImportFile,
+  saveSvgDocumentFile,
+} from "../../../src/platform/web-document-files";
 
 const restoreWindow = () => {
   Reflect.deleteProperty(globalThis, "window");
 };
 
-const importWebDocumentFiles = () => {
-  return import(
-    `../../../src/platform/web-document-files.ts?test=${crypto.randomUUID()}`
-  );
+const createFileOpenRecorder = (result: unknown) => {
+  const calls: unknown[] = [];
+
+  return {
+    calls,
+    fileOpen: (async (options: unknown) => {
+      calls.push(options);
+      return result;
+    }) as never,
+  };
 };
 
 afterEach(() => {
-  fileOpenMock.mockClear();
-  fileSaveMock.mockClear();
   restoreWindow();
 });
 
 describe("saveSvgDocumentFile", () => {
   test("writes over the current desktop file without asking", async () => {
-    const saveDocumentMock = mock(async () => ({
-      canceled: false,
-      fileHandle: "/tmp/original-folder/original-design.svg",
-      fileName: "original-design.svg",
-    }));
+    const desktopCalls: unknown[] = [];
+    let browserFileSaveCalled = false;
 
     Object.defineProperty(globalThis, "window", {
       configurable: true,
       value: {
         electron: {
           documentFiles: {
-            saveDocument: saveDocumentMock,
+            saveDocument: async (payload: unknown) => {
+              desktopCalls.push(payload);
+              return {
+                canceled: false,
+                fileHandle: "/tmp/original-folder/original-design.svg",
+                fileName: "original-design.svg",
+              };
+            },
           },
         },
       },
     });
 
-    const { saveSvgDocumentFile } = await importWebDocumentFiles();
     await saveSvgDocumentFile(
       '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       "original-design",
-      "/tmp/original-folder/original-design.svg"
+      "/tmp/original-folder/original-design.svg",
+      {
+        fileSave: (async () => {
+          browserFileSaveCalled = true;
+          throw new Error("fileSave should not be called in desktop tests.");
+        }) as never,
+      }
     );
 
-    expect(saveDocumentMock).toHaveBeenCalledWith({
-      contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-      defaultFileName: "original-design.svg",
-      directoryPath: "/tmp/original-folder/original-design.svg",
-      fileHandle: "/tmp/original-folder/original-design.svg",
-    });
-    expect(fileSaveMock).not.toHaveBeenCalled();
+    expect(desktopCalls).toEqual([
+      {
+        contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+        defaultFileName: "original-design.svg",
+        directoryPath: "/tmp/original-folder/original-design.svg",
+        fileHandle: "/tmp/original-folder/original-design.svg",
+      },
+    ]);
+    expect(browserFileSaveCalled).toBe(false);
   });
 });
 
 describe("getDocumentBaseName", () => {
-  test("strips svg extensions when deriving the document name", async () => {
-    const { getDocumentBaseName } = await importWebDocumentFiles();
-
+  test("strips svg extensions when deriving the document name", () => {
     expect(getDocumentBaseName("imported-art.svg")).toBe("imported-art");
   });
 });
@@ -78,7 +85,7 @@ describe("openDocumentFile", () => {
       configurable: true,
       value: {},
     });
-    fileOpenMock.mockResolvedValueOnce({
+    const recorder = createFileOpenRecorder({
       handle: {
         kind: "file",
         name: "design.svg",
@@ -87,16 +94,17 @@ describe("openDocumentFile", () => {
       text: async () => '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
     });
 
-    const { openDocumentFile } = await importWebDocumentFiles();
-    const result = await openDocumentFile();
+    const result = await openDocumentFile({ fileOpen: recorder.fileOpen });
 
-    expect(fileOpenMock).toHaveBeenCalledWith({
-      description: "SVG documents and images",
-      excludeAcceptAllOption: true,
-      extensions: [".svg", ".png", ".jpg", ".jpeg"],
-      mimeTypes: ["image/svg+xml", "image/png", "image/jpeg"],
-      multiple: true,
-    });
+    expect(recorder.calls).toEqual([
+      {
+        description: "SVG documents and images",
+        excludeAcceptAllOption: true,
+        extensions: [".svg", ".png", ".jpg", ".jpeg"],
+        mimeTypes: ["image/svg+xml", "image/png", "image/jpeg"],
+        multiple: true,
+      },
+    ]);
     expect(result).toEqual({
       contents: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
       fileHandle: {
@@ -112,7 +120,7 @@ describe("openDocumentFile", () => {
       configurable: true,
       value: {},
     });
-    fileOpenMock.mockResolvedValueOnce([
+    const recorder = createFileOpenRecorder([
       {
         name: "a.svg",
         text: async () => "<svg/>",
@@ -124,8 +132,9 @@ describe("openDocumentFile", () => {
       },
     ]);
 
-    const { openDocumentFile } = await importWebDocumentFiles();
-    const result = (await openDocumentFile()) as any;
+    const result = (await openDocumentFile({
+      fileOpen: recorder.fileOpen,
+    })) as any;
 
     expect(result.kind).toBe("multi-file");
     expect(result.files).toHaveLength(2);
@@ -149,11 +158,9 @@ describe("openDocumentFile with images", () => {
       value: {},
     });
     const picked = { name: "proud-aunt.png", type: "image/png" };
-    fileOpenMock.mockResolvedValueOnce(picked);
+    const recorder = createFileOpenRecorder(picked);
 
-    const { openDocumentFile } = await importWebDocumentFiles();
-
-    expect(await openDocumentFile()).toEqual({
+    expect(await openDocumentFile({ fileOpen: recorder.fileOpen })).toEqual({
       contents: picked,
       fileName: "proud-aunt.png",
       kind: "image",
@@ -167,7 +174,7 @@ describe("openSvgImportFile", () => {
       configurable: true,
       value: {},
     });
-    fileOpenMock.mockResolvedValueOnce({
+    const recorder = createFileOpenRecorder({
       handle: {
         kind: "file",
         name: "imported-art.svg",
@@ -176,15 +183,16 @@ describe("openSvgImportFile", () => {
       text: async () => "<svg></svg>",
     });
 
-    const { openSvgImportFile } = await importWebDocumentFiles();
-    const result = await openSvgImportFile();
+    const result = await openSvgImportFile({ fileOpen: recorder.fileOpen });
 
-    expect(fileOpenMock).toHaveBeenCalledWith({
-      description: "SVG artwork",
-      excludeAcceptAllOption: true,
-      extensions: [".svg"],
-      mimeTypes: ["image/svg+xml"],
-    });
+    expect(recorder.calls).toEqual([
+      {
+        description: "SVG artwork",
+        excludeAcceptAllOption: true,
+        extensions: [".svg"],
+        mimeTypes: ["image/svg+xml"],
+      },
+    ]);
     expect(result).toEqual({
       contents: "<svg></svg>",
       fileHandle: {

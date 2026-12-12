@@ -88,21 +88,64 @@ const world = (x: number, y: number) => ({
   y: y + FRAME_ORIGIN.y,
 });
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const flushMicrotasks = async () => {
+  for (let index = 0; index < 8; index += 1) {
+    await Promise.resolve();
+  }
+};
+
+const waitForPixelSelectionRevision = (
+  editor: Editor,
+  previousRevision: number | undefined
+) => {
+  if (editor.pixelSelection.current?.revision !== previousRevision) {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = editor.pixelSelection.subscribe(() => {
+    if (editor.pixelSelection.current?.revision !== previousRevision) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
+
+const waitForColorRangeReady = (editor: Editor) => {
+  if (editor.pixelSelection.colorRange.state?.status === "ready") {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = editor.subscribeInteractionPreview(() => {
+    if (editor.pixelSelection.colorRange.state?.status === "ready") {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
 
 const click = async (
   editor: Editor,
   x: number,
   y: number,
-  event: { altKey?: boolean; shiftKey?: boolean } = {}
+  event: { altKey?: boolean; shiftKey?: boolean } = {},
+  { expectSelectionChange = true }: { expectSelectionChange?: boolean } = {}
 ) => {
+  const previousRevision = editor.pixelSelection.current?.revision;
   const session = editor.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false, ...event },
     point: world(x, y),
   });
 
   session.complete({ dragDistancePx: 0, point: world(x, y) });
-  await settle();
+  if (expectSelectionChange) {
+    await waitForPixelSelectionRevision(editor, previousRevision);
+  } else {
+    await flushMicrotasks();
+  }
 };
 
 const coverage = (editor: Editor, x: number, y: number) =>
@@ -171,7 +214,7 @@ describe("Magic Wand", () => {
 
     editor.toggleVisibility("raster");
     editor.setActiveTool("magicWand");
-    await click(editor, 30, 30);
+    await click(editor, 30, 30, {}, { expectSelectionChange: false });
 
     expect([reads, editor.pixelSelection.current]).toEqual([[], null]);
   });
@@ -208,30 +251,29 @@ describe("Color Range", () => {
     expect(coverage(editor, 10, 10)).toBe(0);
   });
 
-  test("the dialog samples canvas clicks and commits one selection step", () => {
+  test("the dialog samples canvas clicks and commits one selection step", async () => {
     const { editor } = createScene();
     const { colorRange } = editor.pixelSelection;
 
     colorRange.open({ fuzziness: 0 });
-    return settle().then(() => {
-      editor.dispatchCanvasPointerDown({ event: {}, point: world(65, 30) });
-      editor.dispatchCanvasPointerDown({
-        event: { shiftKey: true },
-        point: world(75, 30),
-      });
+    await waitForColorRangeReady(editor);
+    editor.dispatchCanvasPointerDown({ event: {}, point: world(65, 30) });
+    editor.dispatchCanvasPointerDown({
+      event: { shiftKey: true },
+      point: world(75, 30),
+    });
 
-      expect(colorRange.state?.colors).toEqual([
-        { b: 0, g: 0, r: 220 },
-        { b: 0, g: 0, r: 225 },
-      ]);
-      expect(colorRange.commit()).toBe(true);
-      expect(colorRange.state).toBeNull();
-      expect(editor.pixelSelection.getMask()?.rect).toEqual({
-        height: 40,
-        width: 20,
-        x: 60,
-        y: 20,
-      });
+    expect(colorRange.state?.colors).toEqual([
+      { b: 0, g: 0, r: 220 },
+      { b: 0, g: 0, r: 225 },
+    ]);
+    expect(colorRange.commit()).toBe(true);
+    expect(colorRange.state).toBeNull();
+    expect(editor.pixelSelection.getMask()?.rect).toEqual({
+      height: 40,
+      width: 20,
+      x: 60,
+      y: 20,
     });
   });
 });
@@ -243,6 +285,7 @@ describe("Quick Selection", () => {
     editor.setActiveTool("quickSelection");
     editor.setSelectionToolSettings({ quickSelectionSize: 6 });
 
+    const firstRevision = editor.pixelSelection.current?.revision;
     const session = editor.dispatchCanvasPointerDown({
       event: {},
       point: world(30, 30),
@@ -250,7 +293,7 @@ describe("Quick Selection", () => {
 
     session.update({ dragDistancePx: 10, point: world(40, 40) });
     session.complete({ dragDistancePx: 10, point: world(40, 40) });
-    await settle();
+    await waitForPixelSelectionRevision(editor, firstRevision);
 
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 40,
@@ -260,13 +303,14 @@ describe("Quick Selection", () => {
     });
     expect(editor.selectionToolSettings.quickSelectionMode).toBe("add");
 
+    const secondRevision = editor.pixelSelection.current?.revision;
     const second = editor.dispatchCanvasPointerDown({
       event: {},
       point: world(130, 40),
     });
 
     second.complete({ dragDistancePx: 0, point: world(130, 40) });
-    await settle();
+    await waitForPixelSelectionRevision(editor, secondRevision);
 
     expect(coverage(editor, 130, 40)).toBe(255);
     expect(coverage(editor, 30, 30)).toBe(255);
@@ -284,13 +328,14 @@ describe("Quick Selection", () => {
     ]);
 
     editor.setSelectionMode("subtract");
+    const previousRevision = editor.pixelSelection.current?.revision;
     const session = editor.dispatchCanvasPointerDown({
       event: {},
       point: world(30, 30),
     });
 
     session.complete({ dragDistancePx: 0, point: world(30, 30) });
-    await settle();
+    await waitForPixelSelectionRevision(editor, previousRevision);
 
     expect([coverage(editor, 30, 30), coverage(editor, 130, 40)]).toEqual([
       0, 255,

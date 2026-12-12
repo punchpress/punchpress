@@ -57,7 +57,6 @@ const loadLargeRaster = async (page: Page) => {
 test("a sustained Hard Round stroke stays responsive on a 5000px Raster", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await loadLargeRaster(page);
   const sessionKey = "__PUNCHPRESS_SUSTAINED_RASTER_SESSION__";
 
@@ -274,7 +273,6 @@ test("a sustained Hard Round stroke stays responsive on a 5000px Raster", async 
 test("touching the Raster edge does not permanently slow the held stroke", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await loadLargeRaster(page);
 
   const result = await page.evaluate(
@@ -387,7 +385,6 @@ test("touching the Raster edge does not permanently slow the held stroke", async
 test("a long edge-crossing update does bounded work on a 5000px Raster", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await loadLargeRaster(page);
 
   const result = await page.evaluate(
@@ -487,7 +484,6 @@ test("a long edge-crossing update does bounded work on a 5000px Raster", async (
 test("leaving a large Frame keeps its held Raster stroke responsive and stationary", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await gotoEditor(page);
   await loadDocument(
     page,
@@ -688,9 +684,8 @@ test("the canvas placement boundary retains coalesced brush samples", async ({
 }) => {
   await gotoEditor(page);
 
-  const result = await page.evaluate(async () => {
-    const { startCanvasToolPlacementSession } =
-      await import("/src/components/canvas/canvas-tool-placement-session.ts");
+  const result = await page.evaluate(async (moduleUrl) => {
+    const { startCanvasToolPlacementSession } = await import(moduleUrl);
     const target = document.createElement("div");
     const updates: Array<{ x: number; y: number }> = [];
     let completed = false;
@@ -758,7 +753,7 @@ test("the canvas placement boundary retains coalesced brush samples", async ({
     target.remove();
 
     return { completed, updates };
-  });
+  }, "/src/components/canvas/canvas-tool-placement-session.ts");
 
   expect(result).toEqual({
     completed: true,

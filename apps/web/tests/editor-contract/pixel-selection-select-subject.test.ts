@@ -116,18 +116,19 @@ describe("Select Subject", () => {
   });
 
   test("a host result is dropped when the selection changed while it ran", async () => {
-    let respond: (mask: Blob) => void = () => undefined;
+    const called = Promise.withResolvers<void>();
+    const response = Promise.withResolvers<Blob>();
     const editor = createScene({
-      selectSubject: () =>
-        new Promise<Blob>((resolve) => {
-          respond = resolve;
-        }),
+      selectSubject: () => {
+        called.resolve();
+        return response.promise;
+      },
     });
     const pending = editor.pixelSelection.selectSubject();
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await called.promise;
     editor.pixelSelection.selectRect({ height: 10, width: 10, x: 0, y: 0 });
-    respond(new Blob(["mask"]));
+    response.resolve(new Blob(["mask"]));
 
     expect(await pending).toBe(false);
     expect(editor.pixelSelection.getMask()?.rect).toEqual({

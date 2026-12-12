@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { gotoEditor } from "../e2e/helpers/editor";
+import { waitForAnimationDuration } from "./helpers/idle-slow-frame";
 
 const artifactDirectory = path.join(process.cwd(), ".context", "performance");
 const resultArtifactPath = path.join(
@@ -32,7 +33,7 @@ const dragMouseOverTime = async (
       start.x + (end.x - start.x) * progress,
       start.y + (end.y - start.y) * progress
     );
-    await page.waitForTimeout(delayMs);
+    await waitForAnimationDuration(page, delayMs);
   }
 };
 
@@ -333,14 +334,16 @@ test.describe.configure({ mode: "serial" });
 test("large SVG held drag uses real mouse timing", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(60_000);
   await gotoEditor(page);
 
   const loaded = await loadLargeSvg(page);
 
   expect(loaded?.rootId).toBeTruthy();
 
-  await page.waitForTimeout(1000);
+  await expect(
+    page.locator(`.canvas-node[data-node-id="${loaded.rootId}"]`).first()
+  ).toBeVisible();
+  await waitForAnimationDuration(page, 32);
 
   const center = await getCanvasNodeDragPoint(page, loaded.rootId);
 

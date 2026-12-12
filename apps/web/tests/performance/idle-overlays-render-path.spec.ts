@@ -16,9 +16,6 @@ import {
 } from "./helpers/idle-slow-frame";
 
 test.describe.configure({ mode: "serial" });
-test.beforeEach(() => {
-  test.setTimeout(120_000);
-});
 
 test("idle comments, collaborators, and pixel-selection overlays do zero renders during drag", async ({
   page,
