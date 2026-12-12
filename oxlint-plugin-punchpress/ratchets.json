@@ -114,7 +114,6 @@
     "packages/engine/src/document/svg-export/export-layer.ts": 7,
     "packages/engine/src/document/svg-export/paint-export-tree.ts": 10,
     "packages/engine/src/document/svg-export/svg-export.ts": 8,
-    "packages/engine/src/editor.ts": 77,
     "packages/engine/src/history/history-manager.ts": 22,
     "packages/engine/src/nodes/artboard/artboard-background.ts": 2,
     "packages/engine/src/nodes/managers/geometry-manager.ts": 3,
