@@ -1,4 +1,3 @@
-import { GithubIcon } from "lucide-react";
 import { PointerIcon } from "@/components/canvas/tool-glyphs";
 import type { Glyph } from "@/components/icons/icon";
 import {
@@ -6,6 +5,7 @@ import {
   CableIcon,
   CodeIcon,
   ConsoleIcon,
+  GithubIcon,
   OrbitIcon,
   TerminalIcon,
 } from "@/components/icons/system";

@@ -1,5 +1,6 @@
-// @ts-nocheck TODO(typecheck-baseline): raster runtime exempt — in-flight redesign owns these files
-export const DEFAULT_BRUSH_SETTINGS = {
+import type { RasterStrokeSettings } from "../raster/contracts";
+
+export const DEFAULT_BRUSH_SETTINGS: RasterStrokeSettings = {
   angle: 0,
   angleJitter: 0,
   color: "#111111",

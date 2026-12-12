@@ -12,10 +12,6 @@ read_when:
 Status: Accepted
 Date: 2026-10-07
 
-The rollout, budgets, and test matrix live in the
-[Appearance stack plan](../internals/appearance-stack-plan.md). That page is
-retired when the work lands.
-
 ## Context
 
 ### Paint is flat and split by node family
@@ -532,8 +528,7 @@ lands with stage 6:
   alignment).
 - Many-filter zoom cost depends on Chromium raster-scale behavior. Stage 0
   meant to measure it before the schema landed, but its viewport loop never
-  moved the camera. Measured with real motion (plan, "Corrected Viewport
-  Measurements"): translation, zoom stops, and drags cost nothing extra,
+  moved the camera. Measured with real motion: translation, zoom stops, and drags cost nothing extra,
   while a continuous pinch over 200 shadowed nodes runs 2.5× (hard) to 3.5×
   (blur 24) the plain p95 and fails the 1.25× gate. SVG shadows stay; pinch
   cost needs a raster-reuse policy, which is a product decision.

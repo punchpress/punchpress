@@ -13,7 +13,7 @@
     "build:electron": "dotenv -e ../../.env -- sh -c 'bun run scripts/ensure-electron.ts && electron-vite build && electron-builder --mac'",
     "build:mcpb": "bun run scripts/build-mcpb.ts",
     "build:unsigned": "bun run scripts/ensure-electron.ts && electron-vite build && electron-builder --mac --config.mac.identity=null --config.mac.notarize=false",
-    "clean": "rimraf artifacts out",
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('artifacts', { recursive: true, force: true }); fs.rmSync('out', { recursive: true, force: true }); })\"",
     "publish": "dotenv -e ../../.env -- sh -c 'bun run clean && bun run build:web && bun run scripts/ensure-electron.ts && electron-vite build && electron-builder --mac --publish always'"
   },
   "build": {
@@ -31,7 +31,6 @@
     "dotenv-cli": "11.1.0",
     "electron": "45.6.1",
     "electron-builder": "26.18.1",
-    "electron-vite": "5.0.0",
-    "rimraf": "6.1.4"
+    "electron-vite": "5.0.0"
   }
 }
