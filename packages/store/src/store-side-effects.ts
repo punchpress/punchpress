@@ -32,7 +32,11 @@ export class StoreSideEffects<R extends UnknownRecord> {
     typeName: T,
     handler: BeforeCreate<RecordOf<R, T>>
   ) {
-    return register(this.beforeCreate, typeName, handler as BeforeCreate<R>);
+    return register(
+      this.beforeCreate,
+      typeName,
+      handler as unknown as BeforeCreate<R>
+    );
   }
 
   registerAfterCreateHandler<T extends R["typeName"]>(
@@ -46,7 +50,11 @@ export class StoreSideEffects<R extends UnknownRecord> {
     typeName: T,
     handler: BeforeChange<RecordOf<R, T>>
   ) {
-    return register(this.beforeChange, typeName, handler as BeforeChange<R>);
+    return register(
+      this.beforeChange,
+      typeName,
+      handler as unknown as BeforeChange<R>
+    );
   }
 
   registerAfterChangeHandler<T extends R["typeName"]>(

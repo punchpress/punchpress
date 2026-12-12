@@ -6,6 +6,7 @@ import {
 import type {
   ArtboardNodeDocument,
   NodeDocument,
+  TextNodeDocument,
 } from "@punchpress/punch-schema";
 import { RenderTargetError } from "./render-errors";
 import type { RenderTarget } from "./render-request";
@@ -19,7 +20,7 @@ export type ResolvedTarget =
 export const resolveRenderTarget = async (
   document: ExportDocument,
   target: RenderTarget,
-  loadFont
+  loadFont: (font: TextNodeDocument["font"]) => Promise<unknown>
 ): Promise<ResolvedTarget> => {
   if ("frame" in target) {
     const frame = findVisibleNode(
@@ -31,12 +32,14 @@ export const resolveRenderTarget = async (
     return {
       frame,
       kind: "frame",
-      region: assertRegion(target.region) ?? {
-        height: frame.height,
-        width: frame.width,
-        x: 0,
-        y: 0,
-      },
+      region: target.region
+        ? assertRegion(target.region)
+        : {
+            height: frame.height,
+            width: frame.width,
+            x: 0,
+            y: 0,
+          },
     };
   }
 
@@ -93,17 +96,12 @@ export const isNodeInTarget = (
   return insideFrame;
 };
 
-const assertRegion = (region: ExportRegion | undefined) => {
-  if (
-    region &&
-    !(
-      [region.x, region.y, region.width, region.height].every(
-        Number.isFinite
-      ) &&
-      region.width > 0 &&
-      region.height > 0
-    )
-  ) {
+const assertRegion = (region: ExportRegion): ExportRegion => {
+  if (!(
+    [region.x, region.y, region.width, region.height].every(Number.isFinite) &&
+    region.width > 0 &&
+    region.height > 0
+  )) {
     throw new RenderTargetError(
       `A region needs finite x and y and a positive width and height; got ${JSON.stringify(region)}.`
     );
@@ -120,7 +118,11 @@ const findVisibleNode = (
   const node = findNode(document, idOrName, type);
   const nodeById = new Map(document.nodes.map((entry) => [entry.id, entry]));
 
-  for (let current = node; current; current = nodeById.get(current.parentId)) {
+  for (
+    let current: NodeDocument | undefined = node;
+    current;
+    current = nodeById.get(current.parentId)
+  ) {
     if (current.visible === false) {
       throw new RenderTargetError(`"${idOrName}" is hidden.`);
     }
