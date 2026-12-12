@@ -243,8 +243,6 @@ const getSelectionHandleRects = (editor: Editor) => {
   };
 };
 
-// The full stack plus a summary of its primary (first enabled) fill and stroke,
-// which most inspection reads only need.
 const getDumpPaint = (node: unknown) => {
   const appearance = getNodeAppearance(node);
   const fill = appearance.fills.find((layer) => layer.enabled);

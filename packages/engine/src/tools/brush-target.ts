@@ -4,12 +4,10 @@ import type {
   NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { createDefaultImageNode } from "../nodes/image/model";
 import { getNodeSourceKind } from "../nodes/node-capabilities";
 import type { Point } from "../nodes/primitives/geometry-types";
-import { round } from "../nodes/primitives/math";
-import { TRANSPARENT_1PX_PNG_DATA_URL } from "./brush-runtime";
 import { getOwningFrame } from "./brush-target-bounds";
+import { createBrushImageNode } from "./brush-target-materialize";
 
 export {
   getArtboardClipSourceRect,
@@ -23,6 +21,7 @@ export {
   getRasterWritableBounds,
   getRasterWritablePolygon,
 } from "./brush-target-bounds";
+export { materializeBrushTarget } from "./brush-target-materialize";
 
 export type RasterTargetState =
   | { enabled: false; kind: "invalid" }
@@ -30,69 +29,6 @@ export type RasterTargetState =
   | { enabled: true; frameId: string; kind: "materialize"; nodeId: string }
   | { enabled: true; kind: "existing"; nodeId: string }
   | { enabled: true; kind: "mask"; nodeId: string };
-
-const BRUSH_LAYER_PADDING_MULTIPLIER = 2;
-
-const getInitialBrushLayerMargin = (settings: { size: number }) => {
-  return Math.max(2, Math.ceil(settings.size * BRUSH_LAYER_PADDING_MULTIPLIER));
-};
-
-const createBrushImageNode = ({
-  artboard = null,
-  id,
-  name,
-  opacity,
-  parentId,
-  point,
-  settings,
-  visible,
-}: {
-  artboard?: ArtboardNodeDocument | null;
-  id?: string;
-  name?: string;
-  opacity?: number;
-  parentId: string;
-  point: Point;
-  settings: { size: number };
-  visible?: boolean;
-}): ImageNodeDocument => {
-  const margin = getInitialBrushLayerMargin(settings);
-  const minX = artboard
-    ? Math.max(point.x - margin, artboard.transform.x)
-    : point.x - margin;
-  const minY = artboard
-    ? Math.max(point.y - margin, artboard.transform.y)
-    : point.y - margin;
-  const maxX = artboard
-    ? Math.min(point.x + margin, artboard.transform.x + artboard.width)
-    : point.x + margin;
-  const maxY = artboard
-    ? Math.min(point.y + margin, artboard.transform.y + artboard.height)
-    : point.y + margin;
-  const width = Math.max(1, Math.ceil(maxX - minX));
-  const height = Math.max(1, Math.ceil(maxY - minY));
-  const node = createDefaultImageNode({
-    height,
-    mimeType: "image/png",
-    name: name || "Layer",
-    src: TRANSPARENT_1PX_PNG_DATA_URL,
-    width,
-  });
-
-  return {
-    ...node,
-    id: id || node.id,
-    name: name || node.name,
-    opacity: opacity ?? node.opacity,
-    parentId: parentId || node.parentId,
-    visible: visible ?? node.visible,
-    transform: {
-      ...node.transform,
-      x: round(minX, 2),
-      y: round(minY, 2),
-    },
-  };
-};
 
 const isFrameWritable = (
   editor: Editor,
@@ -144,8 +80,6 @@ const isRasterWritable = (
   return !frame || isFrameWritable(editor, frame);
 };
 
-// Brush and Eraser paint the active layer's mask while it is the edit
-// target, and its pixels (or a new layer) otherwise.
 export const getRasterTargetState = (
   editor: Editor,
   { tool = editor.activeTool }: { point?: Point | null; tool?: string } = {}
@@ -288,25 +222,4 @@ export const resolveBrushTargetState = (
     point,
     settings,
   });
-};
-
-export const materializeBrushTarget = (
-  editor: Editor,
-  targetNode: ImageNodeDocument
-) => {
-  const existingNode = editor.getNode(targetNode.id);
-  const activeTool = editor.activeTool;
-
-  if (existingNode?.type === "image") {
-    return targetNode;
-  }
-
-  if (existingNode?.type === "empty") {
-    editor.getState().replaceNodeBlocks([existingNode.id], [targetNode]);
-    return targetNode;
-  }
-
-  editor.getState().insertNodes([targetNode]);
-  editor.getState().setActiveTool(activeTool);
-  return targetNode;
 };

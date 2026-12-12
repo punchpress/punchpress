@@ -30,12 +30,10 @@ import {
   toGesturePlanePoint,
 } from "./selection-gesture";
 
-/** Screen px around the first point where a click closes the path. */
 const CLOSE_RADIUS_PX = 8;
 const DOUBLE_CLICK_MS = 500;
 const DOUBLE_CLICK_RADIUS_PX = 4;
 
-/** Keys the path owns, by `KeyboardEvent.code`. */
 export const LASSO_PATH_KEYS = {
   Backspace: "removeLastAnchor",
   Delete: "removeLastAnchor",
@@ -46,11 +44,6 @@ export const LASSO_PATH_KEYS = {
 
 type LassoPathKey = keyof typeof LASSO_PATH_KEYS;
 
-/**
- * A Polygonal or Magnetic path (or a freehand one continued with Alt) that
- * lives across presses. `pending` is the segment from the last anchor to
- * the pointer: straight, or a live wire along edges for Magnetic.
- */
 export class LassoPathState extends StateNode {
   static override id = "path";
 
@@ -77,7 +70,6 @@ export class LassoPathState extends StateNode {
     this.lastPress = entry.press
       ? { at: performance.now(), point: entry.press }
       : null;
-    // Space pans between presses, as in Photoshop.
     this.editor.getState().setPixelSelectionGestureActive(false);
     this.showPreview();
   }
@@ -175,7 +167,6 @@ export class LassoPathState extends StateNode {
     }
   }
 
-  /** Closes to the start; Magnetic runs a live wire unless `straight`. */
   private close(straight: boolean) {
     const { gesture } = this.parent as LassoOwner;
     const closing =
@@ -192,7 +183,6 @@ export class LassoPathState extends StateNode {
     this.parent?.transition("idle");
   }
 
-  /** Follows the pointer; Magnetic fastens points as the wire grows. */
   private track(info: SelectionPointerUpdate) {
     this.cursor = info;
 
@@ -237,7 +227,6 @@ export class LassoPathState extends StateNode {
     return Math.round(8 + (100 - frequency) * 0.9);
   }
 
-  /** Magnetic points land on the strongest nearby edge. */
   private snap(point: RasterPoint) {
     return this.edges
       ? snapToEdge(

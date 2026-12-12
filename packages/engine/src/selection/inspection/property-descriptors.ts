@@ -27,14 +27,12 @@ import { getDefaultWarp, getNodeX, getNodeY } from "../../nodes/text/model";
 import { TEXT_TRACKING_RANGE } from "../../nodes/text/tracking";
 
 export interface PropertyDescriptor {
-  // Maps an option value to the stored value for one node (warp kind → warp).
   fromOption?: (value: unknown, node: NodeDocument) => unknown;
   getValue: (node: NodeDocument) => unknown;
   id: string;
   isEqual?: (left: unknown, right: unknown) => boolean;
   scopes: string[];
   setValue: (node: NodeDocument, value: unknown) => Record<string, unknown>;
-  // The host-facing option schema; descriptors without one stay internal.
   spec?: OptionSpec;
   toOption?: (value: unknown) => unknown;
 }
@@ -67,9 +65,6 @@ const pxNumber = (id: string, label: string, min?: number, max?: number) => {
   return { id, kind: "number", label, max, min, step: 1, unit: "px" } as const;
 };
 
-// Read-only through selection properties: stacks change through the
-// appearance commands. Multi-selection shares a stack only when every stack is
-// equal apart from layer ids; otherwise the property reads as mixed.
 const appearanceDescriptor = createPropertyDescriptor({
   getValue: (node) => getNodeAppearance(node),
   id: "appearance",
@@ -79,7 +74,6 @@ const appearanceDescriptor = createPropertyDescriptor({
       right as AppearanceDocument
     ),
   scopes: ["single", "multi"],
-  // Generic writes must still produce a valid stack; invalid input is a no-op.
   setValue: (_node, value) => {
     const result = appearanceSchema.safeParse(value);
 

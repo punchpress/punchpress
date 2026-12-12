@@ -9,7 +9,6 @@ export interface SnapBounds {
   minY: number;
 }
 
-/** A snappable line: `value` on one axis, spanning `start`..`end` on the other. */
 export interface SnapLine {
   end: number;
   start: number;
@@ -21,12 +20,6 @@ export interface SnapTargets {
   y: SnapLine[];
 }
 
-/**
- * Collects edges and centers of artboards and top-level objects (root or
- * artboard children) that are not part of the moving set. Ancestors of the
- * moving nodes are skipped unless they are artboards, since their bounds
- * follow the drag.
- */
 export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
   const excluded = new Set(movingNodeIds);
   const movingAncestors = new Set(
@@ -54,7 +47,6 @@ export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
   return targets;
 };
 
-/** World-space axis-aligned bounds of a node's rotated outline. */
 export const getNodeSnapBounds = (
   editor: Editor,
   nodeId: string

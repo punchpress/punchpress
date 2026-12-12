@@ -10,7 +10,6 @@ import {
 } from "../../raster/pixel-selection/plane";
 import type { StateNode } from "../state-node";
 
-/** Tools that make Pixel Selections. Later selection tools add their id. */
 export const PIXEL_SELECTION_TOOL_IDS = new Set([
   "marquee",
   "lasso",
@@ -21,7 +20,6 @@ export const PIXEL_SELECTION_TOOL_IDS = new Set([
 export const isPixelSelectionTool = (toolId: string) =>
   PIXEL_SELECTION_TOOL_IDS.has(toolId);
 
-/** Below this the press is a click, not a drag. */
 export const SELECTION_DRAG_THRESHOLD_PX = 3;
 
 export type SelectionPointerDown = {
@@ -37,7 +35,6 @@ export type SelectionPointerUpdate = {
   spaceKey?: boolean;
 };
 
-/** Everything a selection gesture fixed at pointer-down. */
 export type SelectionGesture = {
   altAtStart: boolean;
   mode: SelectionMode;
@@ -47,7 +44,6 @@ export type SelectionGesture = {
   startsInsideSelection: boolean;
 };
 
-/** The root state of a selection tool, holding the live gesture. */
 export type SelectionGestureOwner = StateNode & { gesture: SelectionGesture };
 
 export const beginSelectionGesture = (
@@ -92,10 +88,6 @@ export const toGesturePlanePoint = (
 export const isSelectionDrag = (info: SelectionPointerUpdate) =>
   (info.dragDistancePx ?? 0) >= SELECTION_DRAG_THRESHOLD_PX;
 
-/**
- * Pointer session for a StateNode-driven selection tool, in the shape
- * `startCanvasToolPlacementSession` drives. Escape cancels it.
- */
 export const createSelectionSession = (root: StateNode) => ({
   cancel: () => root.handleEvent("onCancel"),
   cancelOnEscape: true,
@@ -112,7 +104,6 @@ const NUDGE_DIRECTIONS = {
   ArrowUp: { x: 0, y: -1 },
 };
 
-/** Arrow keys nudge the selection outline 1 px, Shift 10 px. */
 export const getSelectionNudgeShortcuts = (editor: Editor) => {
   if (!editor.pixelSelection.isActive) {
     return {};

@@ -14,9 +14,6 @@ interface CachedInspectorState {
   state: PathEditingInspectorState;
 }
 
-// Corner inspection derives contours and summaries. Every inspector read in
-// one store update shares one result until the inspected node or the
-// path-editing point selection changes.
 const cacheByEditor = new WeakMap<object, CachedInspectorState>();
 
 export const getPathEditingInspectorState = (

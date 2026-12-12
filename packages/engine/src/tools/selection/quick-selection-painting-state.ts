@@ -15,15 +15,8 @@ import {
   toGesturePlanePoint,
 } from "./selection-gesture";
 
-// Live growth recomputes at most this often during a drag.
 const PREVIEW_INTERVAL_MS = 50;
 
-/**
- * One Quick Selection stroke: the plane is sampled once at pointer-down,
- * the grown region previews as the brush moves, and pointer-up commits it
- * as one history step. The first stroke in replace mode switches the tool
- * to add, as Photoshop does.
- */
 export class QuickSelectionPaintingState extends StateNode {
   static override id = "painting";
 
@@ -52,7 +45,6 @@ export class QuickSelectionPaintingState extends StateNode {
       this.previewTimer = null;
     }
 
-    // Lets the sampled plane and its Lab tiles go once the stroke commits.
     this.pixels = Promise.resolve(null);
     this.editor.pixelSelection.setPreview(null);
     this.editor.getState().setPixelSelectionGestureActive(false);

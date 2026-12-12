@@ -16,14 +16,11 @@ import {
 } from "./selection-gesture";
 import type { LassoKind } from "./selection-tool-settings";
 
-/** The lasso root: the live gesture plus the lasso kind it started with. */
 export type LassoOwner = SelectionGestureOwner & { kind: LassoKind };
 
-/** What the multi-press path state starts from. */
 export type LassoPathEntry = {
   closesOnAltRelease?: boolean;
   path?: LassoPath;
-  /** World point of the press that started the path, if still down. */
   press?: RasterPoint;
 };
 
@@ -35,7 +32,6 @@ export class LassoIdleState extends StateNode {
   }
 }
 
-/** A press that is not yet a drag: a click deselects or starts a path. */
 export class LassoPointingState extends StateNode {
   static override id = "pointing";
 
@@ -48,7 +44,6 @@ export class LassoPointingState extends StateNode {
       return;
     }
 
-    // Polygonal and Magnetic presses only reach here inside a selection.
     const { gesture } = this.parent as LassoOwner;
 
     this.parent?.transition(
@@ -83,10 +78,6 @@ export class LassoPointingState extends StateNode {
   }
 }
 
-/**
- * Freehand Lasso drag. Releasing with Alt held keeps the path open for
- * straight segments (Photoshop); otherwise release closes it to the start.
- */
 export class LassoFreehandState extends StateNode {
   static override id = "freehand";
 
@@ -157,7 +148,6 @@ export const showLassoPreview = (
   });
 };
 
-/** Clears the preview and commits the closed outline, if it has area. */
 export const finishLasso = (
   editor: Editor,
   gesture: SelectionGesture,

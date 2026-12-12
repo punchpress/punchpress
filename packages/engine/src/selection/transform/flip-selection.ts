@@ -24,10 +24,6 @@ export const canFlip = (
   return getFlipNodeIds(editor, nodeIds).length > 0;
 };
 
-/**
- * Mirrors the selection across its center. Each object keeps its geometry and
- * gains a negative scale on the flipped axis, so the flip is reversible.
- */
 export const flipSelection = (
   editor: Editor,
   axis: FlipAxis,

@@ -1,4 +1,4 @@
-import type { NodeDocument } from "@punchpress/punch-schema";
+import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
 import type { Point } from "../../nodes/primitives/geometry-types";
@@ -6,7 +6,6 @@ import { clamp, round } from "../../nodes/primitives/math";
 import {
   getLocalPointFromTransformFrame,
   getNodeTransformForPinnedWorldPoint,
-  getWorldPointFromTransformFrame,
 } from "../../nodes/primitives/rotation";
 import {
   ARCH_BEND_LIMIT,
@@ -17,231 +16,59 @@ import {
   getCirclePointAngleDeg,
   normalizeLoop,
 } from "../../nodes/text/text-path";
-import { estimateBounds } from "../../nodes/text/warp-layout";
 import {
   getEditableGuideState,
   getPinnedRenderCenterTransform,
 } from "./text-path-edit-helpers";
 import type {
   EditableTextGuideState,
-  TextPathEditMode,
   TextPathEditSession,
 } from "./transform-session-types";
+
+export { beginTextPathEdit } from "./text-path-edit-begin";
 
 const SLANT_DRAG_GAIN = 1.35;
 const CIRCLE_POSITION_SNAP_DEG = 15;
 
-const getSessionLocalPoint = (
+const applyPinnedWarpPatch = (
+  editor: Editor,
   guideState: EditableTextGuideState,
-  pointerCanvas: Point | null | undefined
+  nodeId: string,
+  pinnedRenderCenterWorld: Point | null | undefined,
+  resolveWarp: (node: TextNodeDocument) => TextNodeDocument["warp"] | null
 ) => {
-  return pointerCanvas
-    ? getLocalPointFromTransformFrame(guideState.transformFrame, pointerCanvas)
-    : null;
-};
+  editor.updateNode(nodeId, (node: NodeDocument) => {
+    if (node.type !== "text") {
+      return node;
+    }
 
-const getCirclePointerAngle = (
-  editor: Editor,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-) => {
-  const circleState = getEditableGuideState(editor, nodeId);
-  if (!(
-    circleState?.guide.kind === "circle" &&
-    circleState.guide.center &&
-    pointerCanvas
-  )) {
-    return null;
-  }
-  const localPoint = getLocalPointFromTransformFrame(
-    circleState.transformFrame,
-    pointerCanvas
-  );
-  return getCirclePointAngleDeg(
-    { center: circleState.guide.center },
-    localPoint
-  );
-};
+    const nextWarp = resolveWarp(node);
 
-const beginCirclePositionEdit = (
-  editor: Editor,
-  guideState: EditableTextGuideState,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-): TextPathEditSession | null => {
-  if (
-    guideState.guide.kind !== "circle" ||
-    !guideState.guide.center ||
-    guideState.guide.centerAngleDeg === undefined
-  ) {
-    return null;
-  }
+    if (!nextWarp) {
+      return node;
+    }
 
-  const pointerAngleDeg = getCirclePointerAngle(editor, nodeId, pointerCanvas);
+    const nextNode: TextNodeDocument = {
+      ...node,
+      warp: nextWarp,
+    };
+    const nextTransform = getPinnedRenderCenterTransform(
+      editor,
+      pinnedRenderCenterWorld,
+      guideState,
+      nextNode
+    );
 
-  if (pointerAngleDeg === null || !Number.isFinite(pointerAngleDeg)) {
-    return null;
-  }
-
-  return {
-    angleOffsetDeg: guideState.guide.centerAngleDeg - pointerAngleDeg,
-    guideCenterWorld: getWorldPointFromTransformFrame(
-      guideState.transformFrame,
-      guideState.guide.center
-    ),
-    mode: "position",
-    nodeId,
-    transformFrame: guideState.transformFrame,
-  };
-};
-
-const beginArchBendEdit = (
-  guideState: EditableTextGuideState,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-): TextPathEditSession | null => {
-  if (guideState.node.warp.kind !== "arch") {
-    return null;
-  }
-
-  const localPoint = getSessionLocalPoint(guideState, pointerCanvas);
-
-  if (!localPoint) {
-    return null;
-  }
-
-  return {
-    bendScale:
-      guideState.guide.kind === "arch" && guideState.guide.bendScale
-        ? guideState.guide.bendScale
-        : Math.max(estimateBounds(guideState.node).height / 2, 1),
-    mode: "bend",
-    nodeId,
-    pinnedRenderCenterWorld: guideState.transformFrame.worldCenter,
-    startBend: guideState.node.warp.bend,
-    startLocalY: localPoint.y,
-    transformFrame: guideState.transformFrame,
-  };
-};
-
-const beginWaveAmplitudeEdit = (
-  guideState: EditableTextGuideState,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-): TextPathEditSession | null => {
-  if (guideState.node.warp.kind !== "wave") {
-    return null;
-  }
-
-  const localPoint = getSessionLocalPoint(guideState, pointerCanvas);
-
-  if (!localPoint) {
-    return null;
-  }
-
-  return {
-    mode: "amplitude",
-    nodeId,
-    pinnedRenderCenterWorld: guideState.transformFrame.worldCenter,
-    startAmplitude: guideState.node.warp.amplitude,
-    startLocalY: localPoint.y,
-    transformFrame: guideState.transformFrame,
-  };
-};
-
-const beginWaveCyclesEdit = (
-  guideState: EditableTextGuideState,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-): TextPathEditSession | null => {
-  if (guideState.node.warp.kind !== "wave") {
-    return null;
-  }
-
-  const localPoint = getSessionLocalPoint(guideState, pointerCanvas);
-
-  if (!localPoint) {
-    return null;
-  }
-
-  return {
-    cycleScale:
-      guideState.guide.kind === "wave" && guideState.guide.cycleScale
-        ? guideState.guide.cycleScale
-        : Math.max(estimateBounds(guideState.node).width / 2, 1),
-    mode: "cycles",
-    nodeId,
-    pinnedRenderCenterWorld: guideState.transformFrame.worldCenter,
-    startCycles: guideState.node.warp.cycles,
-    startLocalX: localPoint.x,
-    transformFrame: guideState.transformFrame,
-  };
-};
-
-const beginSlantEdit = (
-  guideState: EditableTextGuideState,
-  nodeId: string,
-  pointerCanvas: Point | null | undefined
-): TextPathEditSession | null => {
-  if (guideState.node.warp.kind !== "slant") {
-    return null;
-  }
-
-  const localPoint = getSessionLocalPoint(guideState, pointerCanvas);
-
-  if (!localPoint) {
-    return null;
-  }
-
-  return {
-    mode: "slant",
-    nodeId,
-    pinnedRenderCenterWorld: guideState.transformFrame.worldCenter,
-    startLocalY: localPoint.y,
-    startRise: guideState.node.warp.rise,
-    transformFrame: guideState.transformFrame,
-  };
-};
-
-export const beginTextPathEdit = (
-  editor: Editor,
-  {
-    mode = undefined,
-    nodeId = undefined,
-    pointerCanvas = undefined,
-  }: {
-    mode?: TextPathEditMode;
-    nodeId?: string;
-    pointerCanvas?: Point;
-  } = {}
-): TextPathEditSession | null => {
-  const guideState = getEditableGuideState(editor, nodeId);
-
-  if (!(guideState && nodeId)) {
-    return null;
-  }
-
-  if (mode === "position") {
-    return beginCirclePositionEdit(editor, guideState, nodeId, pointerCanvas);
-  }
-
-  if (mode === "bend") {
-    return beginArchBendEdit(guideState, nodeId, pointerCanvas);
-  }
-
-  if (mode === "amplitude") {
-    return beginWaveAmplitudeEdit(guideState, nodeId, pointerCanvas);
-  }
-
-  if (mode === "cycles") {
-    return beginWaveCyclesEdit(guideState, nodeId, pointerCanvas);
-  }
-
-  if (mode === "slant") {
-    return beginSlantEdit(guideState, nodeId, pointerCanvas);
-  }
-
-  return null;
+    return {
+      transform: nextTransform
+        ? {
+            ...node.transform,
+            ...nextTransform,
+          }
+        : undefined,
+      warp: nextWarp,
+    };
+  });
 };
 
 export const updateTextPathEdit = (
@@ -342,38 +169,13 @@ export const updateTextPathEdit = (
       4
     );
 
-    editor.updateNode(session.nodeId, (node: NodeDocument) => {
-      if (!(node.type === "text" && node.warp.kind === "arch")) {
-        return node;
-      }
-
-      const nextNode = {
-        ...node,
-        warp: {
-          ...node.warp,
-          bend,
-        },
-      };
-      const nextTransform = getPinnedRenderCenterTransform(
-        editor,
-        session.pinnedRenderCenterWorld,
-        guideState,
-        nextNode
-      );
-
-      return {
-        transform: nextTransform
-          ? {
-              ...node.transform,
-              ...nextTransform,
-            }
-          : undefined,
-        warp: {
-          ...node.warp,
-          bend,
-        },
-      };
-    });
+    applyPinnedWarpPatch(
+      editor,
+      guideState,
+      session.nodeId,
+      session.pinnedRenderCenterWorld,
+      (node) => (node.warp.kind === "arch" ? { ...node.warp, bend } : null)
+    );
   }
 
   if (session.mode === "amplitude") {
@@ -382,38 +184,13 @@ export const updateTextPathEdit = (
       4
     );
 
-    editor.updateNode(session.nodeId, (node: NodeDocument) => {
-      if (!(node.type === "text" && node.warp.kind === "wave")) {
-        return node;
-      }
-
-      const nextNode = {
-        ...node,
-        warp: {
-          ...node.warp,
-          amplitude,
-        },
-      };
-      const nextTransform = getPinnedRenderCenterTransform(
-        editor,
-        session.pinnedRenderCenterWorld,
-        guideState,
-        nextNode
-      );
-
-      return {
-        transform: nextTransform
-          ? {
-              ...node.transform,
-              ...nextTransform,
-            }
-          : undefined,
-        warp: {
-          ...node.warp,
-          amplitude,
-        },
-      };
-    });
+    applyPinnedWarpPatch(
+      editor,
+      guideState,
+      session.nodeId,
+      session.pinnedRenderCenterWorld,
+      (node) => (node.warp.kind === "wave" ? { ...node.warp, amplitude } : null)
+    );
   }
 
   if (session.mode === "cycles") {
@@ -427,38 +204,13 @@ export const updateTextPathEdit = (
       4
     );
 
-    editor.updateNode(session.nodeId, (node: NodeDocument) => {
-      if (!(node.type === "text" && node.warp.kind === "wave")) {
-        return node;
-      }
-
-      const nextNode = {
-        ...node,
-        warp: {
-          ...node.warp,
-          cycles,
-        },
-      };
-      const nextTransform = getPinnedRenderCenterTransform(
-        editor,
-        session.pinnedRenderCenterWorld,
-        guideState,
-        nextNode
-      );
-
-      return {
-        transform: nextTransform
-          ? {
-              ...node.transform,
-              ...nextTransform,
-            }
-          : undefined,
-        warp: {
-          ...node.warp,
-          cycles,
-        },
-      };
-    });
+    applyPinnedWarpPatch(
+      editor,
+      guideState,
+      session.nodeId,
+      session.pinnedRenderCenterWorld,
+      (node) => (node.warp.kind === "wave" ? { ...node.warp, cycles } : null)
+    );
   }
 
   if (session.mode === "slant") {
@@ -468,38 +220,13 @@ export const updateTextPathEdit = (
       4
     );
 
-    editor.updateNode(session.nodeId, (node: NodeDocument) => {
-      if (!(node.type === "text" && node.warp.kind === "slant")) {
-        return node;
-      }
-
-      const nextNode = {
-        ...node,
-        warp: {
-          ...node.warp,
-          rise,
-        },
-      };
-      const nextTransform = getPinnedRenderCenterTransform(
-        editor,
-        session.pinnedRenderCenterWorld,
-        guideState,
-        nextNode
-      );
-
-      return {
-        transform: nextTransform
-          ? {
-              ...node.transform,
-              ...nextTransform,
-            }
-          : undefined,
-        warp: {
-          ...node.warp,
-          rise,
-        },
-      };
-    });
+    applyPinnedWarpPatch(
+      editor,
+      guideState,
+      session.nodeId,
+      session.pinnedRenderCenterWorld,
+      (node) => (node.warp.kind === "slant" ? { ...node.warp, rise } : null)
+    );
   }
 
   return session.nodeId;

@@ -9,12 +9,6 @@ interface PixelSelectionShortcut {
   shiftKey: boolean;
 }
 
-/**
- * Select menu shortcuts. They own their keys while a selection tool is
- * active or the command has something to act on. ⌘A is Photoshop's Select >
- * All from any tool whenever the active layer sits on a plane; elsewhere it
- * keeps its default.
- */
 const PIXEL_SELECTION_SHORTCUTS: PixelSelectionShortcut[] = [
   {
     applies: (selection) => Boolean(selection.getPlane()),
@@ -69,10 +63,6 @@ export const handlePixelSelectionShortcutKeyDown = (
   return true;
 };
 
-/**
- * Color Range is modal in Photoshop: while it is open Enter is OK, Esc is
- * Cancel, Space still pans, and every other shortcut is swallowed.
- */
 export const handleColorRangeKeyDown = (
   editor: Editor,
   event: KeyboardEvent,
@@ -112,11 +102,6 @@ const TRANSFORM_PASS_THROUGH_CODES = new Set([
   "Space",
 ]);
 
-/**
- * An open Transform Selection owns the keyboard, as in Photoshop: Enter
- * commits, Esc cancels, arrows nudge the box (Shift: 10 px). Space pans
- * and Undo still drops the transform; other shortcuts wait for the commit.
- */
 export const handleSelectionTransformKeyDown = (
   editor: Editor,
   event: KeyboardEvent,
@@ -148,7 +133,6 @@ export const handleSelectionTransformKeyDown = (
   return true;
 };
 
-/** Keys owned by an open Color Range dialog or Transform Selection. */
 export const handlePixelSelectionModalKeyDown = (
   editor: Editor,
   event: KeyboardEvent,
@@ -157,7 +141,6 @@ export const handlePixelSelectionModalKeyDown = (
   handleColorRangeKeyDown(editor, event, key) ||
   handleSelectionTransformKeyDown(editor, event, key);
 
-/** Q toggles Quick Mask, as in Photoshop, whatever tool is active. */
 export const handleQuickMaskKeyDown = (
   editor: Editor,
   event: KeyboardEvent,

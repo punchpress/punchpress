@@ -1,8 +1,5 @@
 import type { Editor } from "../../editor";
-import {
-  isInputElement,
-  shouldIgnoreGlobalShortcutTarget,
-} from "../../nodes/primitives/dom";
+import { shouldIgnoreGlobalShortcutTarget } from "../../nodes/primitives/dom";
 import { resolvePixelTarget } from "../../raster/pixel-selection/pixel-target";
 import type { FlipAxis } from "../../selection/transform/flip-selection";
 import {
@@ -16,6 +13,16 @@ import {
   handlePixelSelectionShortcutKeyDown,
   handleQuickMaskKeyDown,
 } from "./pixel-selection-shortcuts";
+
+export {
+  handleBlur,
+  handlePenDirectSelectionModifierDown,
+  handlePenDirectSelectionModifierUp,
+  handlePenPointTypeToggleModifierDown,
+  handlePenPointTypeToggleModifierUp,
+  handleSpaceDown,
+  handleSpaceUp,
+} from "./keyboard-modifier-shortcuts";
 
 export const handleEditingShortcutKeyDown = (
   editor: Editor,
@@ -55,8 +62,6 @@ export const handleEditingShortcutKeyDown = (
       return true;
     }
 
-    // Layer via Cut needs selected Raster pixels, and Quick Mask edits the
-    // selection, so neither falls back to duplicating the layer.
     if (
       event.shiftKey ||
       editor.pixelSelection.isQuickMask ||
@@ -114,7 +119,6 @@ export const handleCanvasShortcutKeyDown = (
     return true;
   }
 
-  // A tool mid-gesture (an open lasso path) owns its keys over Delete/Fill.
   if (
     currentTool?.hasActiveSession?.() &&
     !(event.metaKey || event.ctrlKey || event.altKey) &&
@@ -127,7 +131,6 @@ export const handleCanvasShortcutKeyDown = (
     return true;
   }
 
-  // ⌥⌘G. With ⌥ held, macOS reports a composed `key`, so match the code.
   if (
     (event.metaKey || event.ctrlKey) &&
     event.altKey &&
@@ -221,8 +224,6 @@ const FLIP_SHORTCUT_AXES: Record<string, FlipAxis> = {
   KeyV: "vertical",
 };
 
-// Shift+H / Shift+V flip when something flippable is selected; otherwise the
-// keys fall through to the H and V tool shortcuts.
 const handleFlipShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
   const axis = FLIP_SHORTCUT_AXES[event.code];
 
@@ -262,101 +263,6 @@ export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
   if (editor.currentTool.onKeyDown({ event, key })) {
     event.preventDefault();
   }
-};
-
-export const handlePenDirectSelectionModifierDown = (
-  editor: Editor,
-  event: KeyboardEvent
-) => {
-  if (
-    !editor.getIsFocused() ||
-    isInputElement(event.target) ||
-    (event.code !== "MetaLeft" && event.code !== "MetaRight")
-  ) {
-    return;
-  }
-
-  editor.getState().setPenDirectSelectionModifierPressed(true);
-};
-
-export const handlePenDirectSelectionModifierUp = (
-  editor: Editor,
-  event: KeyboardEvent
-) => {
-  if (
-    event.code !== "MetaLeft" &&
-    event.code !== "MetaRight" &&
-    event.key !== "Meta"
-  ) {
-    return;
-  }
-
-  editor.getState().setPenDirectSelectionModifierPressed(false);
-};
-
-export const handlePenPointTypeToggleModifierDown = (
-  editor: Editor,
-  event: KeyboardEvent
-) => {
-  if (
-    !editor.getIsFocused() ||
-    isInputElement(event.target) ||
-    (event.code !== "AltLeft" && event.code !== "AltRight")
-  ) {
-    return;
-  }
-
-  editor.getState().setPenPointTypeToggleModifierPressed(true);
-};
-
-export const handlePenPointTypeToggleModifierUp = (
-  editor: Editor,
-  event: KeyboardEvent
-) => {
-  if (
-    event.code !== "AltLeft" &&
-    event.code !== "AltRight" &&
-    event.key !== "Alt"
-  ) {
-    return;
-  }
-
-  editor.getState().setPenPointTypeToggleModifierPressed(false);
-};
-
-export const handleSpaceDown = (editor: Editor, event: KeyboardEvent) => {
-  if (
-    !editor.getIsFocused() ||
-    event.code !== "Space" ||
-    isInputElement(event.target)
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-  if (editor.getState().spacePressed) {
-    return;
-  }
-
-  editor.setViewportInteracting(false);
-  editor.getState().setSpacePressed(true);
-};
-
-export const handleSpaceUp = (editor: Editor, event: KeyboardEvent) => {
-  if (event.code !== "Space") {
-    return;
-  }
-
-  editor.getState().setSpacePressed(false);
-};
-
-export const handleBlur = (editor: Editor) => {
-  // A pointer released outside the window never ends a held viewport
-  // interaction (zoom scrub), so blur settles the camera.
-  editor.setViewportInteracting(false);
-  editor.getState().setPenDirectSelectionModifierPressed(false);
-  editor.getState().setPenPointTypeToggleModifierPressed(false);
-  editor.getState().setSpacePressed(false);
 };
 
 const handleToolShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {

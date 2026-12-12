@@ -20,11 +20,6 @@ type QuickMaskStrokeInput = {
   settings: RasterStrokeSettings;
 };
 
-/**
- * Brush or Eraser in Quick Mask: dabs paint the selection's coverage on its
- * plane instead of any Raster. The Eraser paints white (selected). One
- * stroke is one undo step.
- */
 export const beginQuickMaskStroke = (
   editor: Editor,
   { operation, point, settings }: QuickMaskStrokeInput
@@ -60,7 +55,6 @@ export const beginQuickMaskStroke = (
     }
   };
   let active = true;
-  // Pressing Q mid-stroke leaves Quick Mask; the stroke then ends unapplied.
   const live = () => active && selection.quickMask.isPainting(stroke);
 
   selection.quickMask.setStroke(stroke);

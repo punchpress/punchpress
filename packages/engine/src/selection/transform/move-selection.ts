@@ -14,9 +14,12 @@ import {
 import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
 import { round } from "../../nodes/primitives/math";
 import { getNodeX, getNodeY } from "../../nodes/text/model";
-import { SNAP_SCREEN_PX, snapBounds } from "../snapping/snap-match";
-import { getSnapTargets, getUnionSnapBounds } from "../snapping/snap-targets";
+import { getUnionSnapBounds } from "../snapping/snap-targets";
 import { getAbsoluteMoveDelta } from "./move-selection-helpers";
+import {
+  getAxisLockedOffset,
+  getSnappedMoveOffset,
+} from "./move-selection-snap";
 import type {
   MoveSelectionSession,
   SelectionDragOptions,
@@ -86,8 +89,6 @@ export const beginMoveSelection = (
     return null;
   }
 
-  // Membership is fixed for the gesture; previews reuse these by identity so
-  // placement resolution is cached across delta-only updates.
   return {
     baseBBoxes,
     baseSnapBounds: getUnionSnapBounds(editor, requestedNodeIds),
@@ -122,7 +123,6 @@ const setMoveSelectionPreview = (
   measurePerf(PERF_SPANS.transformMovePreviewSet, () => {
     session.previewDelta = resolvedDelta;
 
-    // An unlinked mask moves alone, through the document so it renders.
     if (session.maskMove) {
       const movable = session.maskMove;
       editor.run(() => placeMovedMask(editor, movable, resolvedDelta));
@@ -183,79 +183,6 @@ export const commitMoveSelection = (
   });
 
   return session.nodeIds;
-};
-
-/**
- * Snaps the dragged selection bounds to nearby edges and centers. A Shift
- * axis lock is a precise constrained move, so it never snaps.
- */
-const getSnappedMoveOffset = (
-  editor: Editor,
-  session: MoveSelectionSession,
-  offset: Point
-) => {
-  const bounds = session.baseSnapBounds;
-
-  if (!bounds) {
-    return { guides: [], offset };
-  }
-
-  session.snapTargets ??= getSnapTargets(editor, session.nodeIds);
-  const result = snapBounds(
-    {
-      maxX: bounds.maxX + offset.x,
-      maxY: bounds.maxY + offset.y,
-      minX: bounds.minX + offset.x,
-      minY: bounds.minY + offset.y,
-    },
-    session.snapTargets,
-    { threshold: SNAP_SCREEN_PX / editor.zoom }
-  );
-
-  return {
-    guides: result.guides,
-    offset: { x: offset.x + result.delta.x, y: offset.y + result.delta.y },
-  };
-};
-
-// Screen pixels the pointer must travel before a Shift lock picks an axis.
-const AXIS_LOCK_DEAD_ZONE_PX = 6;
-// The other axis must lead by this factor (about 55 degrees) to switch, so
-// drags near 45 degrees hold their axis instead of flickering.
-const AXIS_LOCK_SWITCH_RATIO = 1.4;
-
-/**
- * Keeps a Shift drag on the horizontal or vertical screen axis it moves along
- * most. The choice is sticky for the gesture and ignores object rotation.
- */
-const getAxisLockedOffset = (
-  editor: Editor,
-  session: MoveSelectionSession,
-  offset: Point
-) => {
-  const absX = Math.abs(offset.x);
-  const absY = Math.abs(offset.y);
-
-  if (!session.lockedAxis) {
-    if (Math.hypot(offset.x, offset.y) * editor.zoom < AXIS_LOCK_DEAD_ZONE_PX) {
-      return { x: 0, y: 0 };
-    }
-    session.lockedAxis = absX >= absY ? "x" : "y";
-  } else if (
-    session.lockedAxis === "x" &&
-    absY > absX * AXIS_LOCK_SWITCH_RATIO
-  ) {
-    session.lockedAxis = "y";
-  } else if (
-    session.lockedAxis === "y" &&
-    absX > absY * AXIS_LOCK_SWITCH_RATIO
-  ) {
-    session.lockedAxis = "x";
-  }
-
-  return session.lockedAxis === "x"
-    ? { x: offset.x, y: 0 }
-    : { x: 0, y: offset.y };
 };
 
 export const updateMoveSelection = (

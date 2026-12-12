@@ -4,17 +4,11 @@ import { resolvePixelTarget } from "../../raster/pixel-selection/pixel-target";
 
 const ERASE_KEYS = new Set(["backspace", "delete"]);
 
-/**
- * Photoshop's selection-aware Delete and Fill keys. With a visible Pixel
- * Selection, or in Quick Mask, they own Delete/Backspace even when nothing
- * can be cleared, so the key never deletes the layer under a selection.
- */
 export const handlePixelOperationShortcutKeyDown = (
   editor: Editor,
   event: KeyboardEvent,
   key: string
 ) => {
-  // Without a fillable selection ⇧F5 stays the browser's hard reload.
   if (event.code === "F5" && event.shiftKey) {
     return editor.pixelSelection.canRun("fill")
       ? openFillDialog(editor, event)

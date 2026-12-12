@@ -1,11 +1,5 @@
 import type { Editor } from "../editor";
 
-/**
- * A small port of tldraw's StateNode for tools with gesture phases. Each
- * class declares `static id`, optional `static initial` and
- * `static children`. Events dispatch parent-first; the active child only
- * sees an event when the parent's handler left it active.
- */
 export type StateNodeClass = {
   children?: () => StateNodeClass[];
   id: string;
@@ -49,14 +43,12 @@ export class StateNode {
       : null;
   }
 
-  /** Dotted path of active ids below this node, e.g. "dragging". */
   getPath(): string {
     const childPath = this.current?.getPath();
 
     return [this.current?.id, childPath].filter(Boolean).join(".");
   }
 
-  /** Moves this node's active child to `path` (dotted for deeper states). */
   transition(path: string, info: unknown = {}) {
     const [id, ...rest] = path.split(".");
     const next = this.children?.get(id);

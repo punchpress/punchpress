@@ -11,13 +11,6 @@ import {
   type ToolKeyDownInfo,
 } from "./tool";
 
-// tldraw `comment-tool.tsx`: idle → pointing → dragging. A click pins a
-// comment on the layer under it (Alt pins the exact spot) or on the canvas;
-// a drag past the threshold marks a region, unless it ends flat or back at
-// its start. The composer opens on release and the tool stays active after
-// posting. Only the primary button places. A press while a thread or
-// composer is open only closes it.
-
 const DRAG_THRESHOLD_PX = 4;
 
 export class CommentTool extends Tool {

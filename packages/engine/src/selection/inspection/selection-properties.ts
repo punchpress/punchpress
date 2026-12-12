@@ -1,4 +1,4 @@
-import type { NodeDocument, PathNodeDocument } from "@punchpress/punch-schema";
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { measurePerf } from "../../document/perf/perf-hooks";
 import { PERF_SPANS } from "../../document/perf/perf-labels";
 import type { Editor } from "../../editor";
@@ -7,12 +7,8 @@ import {
   supportsNodeProperty,
 } from "../../nodes/node-property-support";
 import { isGroupNode } from "../../nodes/node-tree";
-import { getShapeCornerRadiusSummary } from "../../nodes/shape/shape-engine";
 import { getPropertyDescriptor } from "./property-descriptors";
-import {
-  getSelectionColors,
-  setSelectionColor as setSelectionColorInternal,
-} from "./selection-colors";
+import { getSelectionColors } from "./selection-colors";
 import {
   getPropertyTargetNodeIds,
   getSelectionKind,
@@ -20,41 +16,24 @@ import {
   type SelectionPropertiesState,
   type SelectionPropertyState,
 } from "./selection-properties-types";
+import {
+  getVectorAggregatePropertyNodes,
+  isVectorAggregatePropertySelection,
+  VECTOR_AGGREGATE_PROPERTY_IDS,
+} from "./selection-property-mutations";
 
 export type { SelectionPropertiesState, SelectionPropertyState };
+export {
+  getVectorAggregatePropertyNodes,
+  isVectorAggregatePropertySelection,
+  setSelectionColor,
+  setSelectionProperty,
+  setSelectionPropertyPerNode,
+} from "./selection-property-mutations";
 
 const EMPTY_PROPERTIES: Record<string, SelectionPropertyState> = Object.freeze(
   {}
 );
-const VECTOR_AGGREGATE_PROPERTY_IDS: readonly string[] = [
-  "appearance",
-  "fillRule",
-];
-
-export const getVectorAggregatePropertyNodes = (
-  editor: Editor,
-  nodeId: string
-): PathNodeDocument[] => {
-  return editor
-    .getChildNodeIds(nodeId)
-    .map((childNodeId: string) => editor.getNode(childNodeId))
-    .filter((node: NodeDocument | null): node is PathNodeDocument =>
-      Boolean(node && node.type === "path")
-    );
-};
-
-export const isVectorAggregatePropertySelection = (
-  editor: Editor,
-  nodeId: string
-) => {
-  const node = editor.getNode(nodeId);
-
-  return (
-    node?.type === "vector" &&
-    editor.getPathEditingTargetNodeId(nodeId) === nodeId &&
-    getVectorAggregatePropertyNodes(editor, nodeId).length > 1
-  );
-};
 
 const buildVectorAggregateSelectionProperties = (
   editor: Editor,
@@ -214,76 +193,6 @@ export const getNodePropertySupport = (
   };
 };
 
-export const setSelectionProperty = (
-  editor: Editor,
-  propertyId: string,
-  value: unknown,
-  nodeIds: readonly string[] = editor.selectedNodeIds
-) => {
-  return setSelectionPropertyPerNode(editor, propertyId, () => value, nodeIds);
-};
-
-// Writes a value resolved per target node, for options whose stored value
-// depends on the node (a warp kind becomes that node's default warp).
-export const setSelectionPropertyPerNode = (
-  editor: Editor,
-  propertyId: string,
-  resolveValue: (node: NodeDocument) => unknown,
-  nodeIds: readonly string[] = editor.selectedNodeIds
-) => {
-  const descriptor = getPropertyDescriptor(propertyId);
-  if (!descriptor) {
-    return false;
-  }
-
-  const targetNodeIds = nodeIds
-    .flatMap((nodeId) => {
-      if (
-        VECTOR_AGGREGATE_PROPERTY_IDS.includes(propertyId) &&
-        isVectorAggregatePropertySelection(editor, nodeId)
-      ) {
-        return getVectorAggregatePropertyNodes(editor, nodeId).map(
-          (node) => node.id
-        );
-      }
-
-      return [editor.getPathEditingTargetNodeId(nodeId) || nodeId];
-    })
-    .filter((nodeId, index, values) => values.indexOf(nodeId) === index)
-    .filter((nodeId) =>
-      supportsNodeProperty(editor.getNode(nodeId), propertyId)
-    );
-  if (targetNodeIds.length === 0) {
-    return false;
-  }
-
-  editor.updateNodes(targetNodeIds, (node: NodeDocument) => {
-    const value = resolveValue(node);
-    const nextValue =
-      propertyId === "cornerRadius" &&
-      node?.type === "shape" &&
-      typeof value === "number"
-        ? Math.min(
-            Math.max(0, value),
-            getShapeCornerRadiusSummary(node)?.max ?? Math.max(0, value)
-          )
-        : value;
-
-    return descriptor.setValue(node, nextValue);
-  });
-
-  return true;
-};
-
-export const setSelectionColor = (
-  editor: Editor,
-  selectionColorId: string,
-  value: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
-) => {
-  return setSelectionColorInternal(editor, selectionColorId, value, nodeIds);
-};
-
 export const getSelectionProperties = (
   editor: Editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
@@ -303,7 +212,6 @@ export const getSelectionPropertiesSnapshot = (
   let key: string | null = null;
 
   return {
-    // Serialized on first read: most readers only need the properties.
     get key() {
       key ??= getSelectionPropertiesKeyFromState(selectionProperties);
       return key;
@@ -323,8 +231,6 @@ export const getCachedSelectionPropertiesSnapshot = (
     cachedSnapshot.fontRevision === state.fontRevision &&
     cachedSnapshot.nodes === state.nodes;
 
-  // Callers usually pass the stored selection array, so identity skips the
-  // key on unrelated store updates.
   if (isCurrent && cachedSnapshot.nodeIdList === nodeIds) {
     return cachedSnapshot.snapshot;
   }

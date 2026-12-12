@@ -1,8 +1,3 @@
-// The canvas tools a host can offer, in rail order. `kbd` is display data
-// and matches the shortcuts in `tool.ts` (`R` picks the shape tool's
-// rectangle). Tools that share a letter list it unshifted: `W` picks Quick
-// Selection and Shift+W cycles to Magic Wand. Icons stay host-side, keyed by
-// `id`.
 export const TOOL_DEFINITIONS = [
   { id: "pointer", kbd: "v", label: "Select" },
   { id: "node", kbd: "a", label: "Node" },
