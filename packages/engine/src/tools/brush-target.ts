@@ -1,4 +1,3 @@
-// @ts-nocheck TODO(typecheck-baseline): raster runtime exempt — in-flight redesign owns these files
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { createDefaultImageNode } from "../nodes/image/model";
 import { getNodeSourceKind } from "../nodes/node-capabilities";
@@ -154,6 +153,15 @@ const createBrushImageNode = ({
   point,
   settings,
   visible,
+}: {
+  artboard?: any;
+  id?: string;
+  name?: string;
+  opacity?: number;
+  parentId: string;
+  point: { x: number; y: number };
+  settings: { size: number };
+  visible?: boolean;
 }) => {
   const margin = getInitialBrushLayerMargin(settings);
   const minX = artboard
@@ -239,7 +247,9 @@ const isRasterWritable = (editor, node) => {
 // target, and its pixels (or a new layer) otherwise.
 export const getRasterTargetState = (
   editor,
-  { tool = editor.activeTool }
+  {
+    tool = editor.activeTool,
+  }: { point?: { x: number; y: number } | null; tool?: string } = {}
 ) => {
   const maskTarget = editor.getMaskTarget();
 
