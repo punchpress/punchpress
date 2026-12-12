@@ -1,7 +1,6 @@
 import { useEditor } from "../../../editor-react/use-editor";
 import { getHostRectFromCanvasBounds } from "../canvas-overlay/canvas-overlay-geometry";
 
-// The dashed outline of a comment region, in world coordinates.
 export const RegionBox = ({
   rect,
 }: {

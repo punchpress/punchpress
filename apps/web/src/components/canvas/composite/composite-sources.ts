@@ -20,17 +20,12 @@ export interface MaskSource {
   canvas: OffscreenCanvas;
 }
 
-// Decoded images kept past what mounted composites need.
 const SPARE_IMAGES = 32;
 
 type MaskEntry = MaskUploadEntry;
 
-// Everything the compositor draws from that outlives one paint: resident
-// rasters, decoded images, and an alpha canvas per layer mask plane kept in
-// step with the plane by dirty rect. One per editor, shared by composites.
 export class CompositeSources {
   private readonly editor;
-  // Least recently used first; null until decoded.
   private readonly images = new Map<string, HTMLImageElement | null>();
   private readonly masks = new Map<string, MaskEntry>();
   private readonly listeners = new Set<() => void>();
@@ -63,8 +58,6 @@ export class CompositeSources {
     };
   }
 
-  // A mounted composite's plan: its images stay decoded while it is held,
-  // so painting one composite never evicts what another needs.
   retain(plan: CompositePlan) {
     this.plans.set(plan, (this.plans.get(plan) ?? 0) + 1);
 
@@ -79,7 +72,6 @@ export class CompositeSources {
     };
   }
 
-  // The resident Canvas2D surface, or the decoded source until it exists.
   getRaster(nodeId: string, content: ImageContent): RasterSource | null {
     const sourceBounds = {
       height: content.base.height,
@@ -112,7 +104,6 @@ export class CompositeSources {
     return this.getImage(markup);
   }
 
-  // The mask plane as an alpha canvas (RGB 0, A = value).
   getMask(nodeId: string): MaskSource | null {
     const plane = this.editor.getMaskPixels(nodeId);
 
@@ -131,7 +122,6 @@ export class CompositeSources {
       entry.canvas.width !== bounds.width ||
       entry.canvas.height !== bounds.height
     ) {
-      // Drop the old backing before allocating its replacement.
       this.masks.delete(nodeId);
       entry = {
         canvas: new OffscreenCanvas(bounds.width, bounds.height),
@@ -151,8 +141,6 @@ export class CompositeSources {
     return { bounds, canvas: entry.canvas };
   }
 
-  // Alpha canvases of masks that no longer exist (deleted nodes, removed or
-  // reset masks, a replaced document).
   private evictMasks() {
     for (const nodeId of this.masks.keys()) {
       const node = this.editor.getNode(nodeId);
@@ -164,8 +152,6 @@ export class CompositeSources {
     }
   }
 
-  // Decoded on first ask; a paint before the decode skips the source and the
-  // decode repaints. `key` is a URL, or SVG markup.
   private getImage(key: string) {
     if (this.images.has(key)) {
       const image = this.images.get(key) ?? null;
@@ -196,9 +182,6 @@ export class CompositeSources {
     return null;
   }
 
-  // Least recently used images past the spare allowance, never one a
-  // mounted composite paints: evicting those would re-decode and repaint
-  // forever.
   private evictImages() {
     if (this.images.size <= SPARE_IMAGES) {
       return;

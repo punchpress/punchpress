@@ -14,21 +14,6 @@ import { getCssDropShadow } from "./css-drop-shadow";
 import { usePresentationElementRef } from "./placement/presentation-elements";
 import { useLayerComposite } from "./use-layer-composite";
 
-// One render layer per group or artboard, in three stable parts, outermost
-// first:
-// - presentation: a zero-size, stage-origin wrapper that a whole-layer drag
-//   translates as one compositing root (the only element a gesture moves)
-// - clip (artboards only): a box at the artboard frame with `overflow: clip`,
-//   so content and the shadows of its groups stop at the artboard edge while
-//   children move beneath it
-// - effect: opacity and the group's shadow filter, applied once to content
-//   plus shadow (filter before opacity)
-// Descendants keep stage coordinates throughout. The parts keep their shape
-// whether or not a layer is composited, so toggling a shadow never remounts
-// the subtree. No part carries node markers, so hit testing and selection
-// never target them.
-// The engine keeps an unchanged layer's object across rebuilds, so memoizing
-// on `layer` skips its whole subtree when a structural edit lands elsewhere.
 const CanvasRenderLayer = memo(function CanvasRenderLayer({
   layer,
 }: {
@@ -44,8 +29,6 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
     style.opacity = layer.opacity;
   }
 
-  // One shadow is a CSS drop-shadow(); several need the branched SVG graph,
-  // since chained drop-shadow() would shadow the earlier shadows.
   const cssShadow = effects ? getCssDropShadow(effects) : null;
 
   if (cssShadow) {
@@ -89,8 +72,6 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
   );
 });
 
-// `overflow: clip` is a plain rect clip the compositor applies natively, and
-// unlike `overflow: hidden` it never makes the box scrollable.
 const ArtboardClip = ({
   children,
   clip,
@@ -120,9 +101,6 @@ const ArtboardClip = ({
   );
 };
 
-// A masked node or clip group, painted by the compositor into one
-// viewport canvas. The unit's ordinary items stay mounted, unpainted, so hit
-// testing, placement, and resident raster surfaces work as for any layer.
 const CanvasComposite = memo(function CanvasComposite({
   composite,
 }: {

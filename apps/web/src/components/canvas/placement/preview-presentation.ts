@@ -21,10 +21,6 @@ interface ShellEntry {
   shellState: NodeShellState;
 }
 
-// One gesture's moving presentation roots, captured when the gesture begins
-// and kept until it hands off, so cancel and commit reset exactly the
-// elements that moved even if the tree changes underneath. Targets whose
-// elements have not mounted yet (an alt-drag copy) join once they do.
 export interface PreviewSession {
   lastKey: string | null;
   layers: HTMLElement[];
@@ -56,9 +52,6 @@ export const beginPreviewSession = (
   };
 };
 
-// Whether a preview's plan keeps this session's roots. Resize previews
-// rebuild their plan on membership changes that resolve to the same roots;
-// those keep the promoted session instead of restarting it every tick.
 export const continuePreviewSession = (
   session: PreviewSession,
   plan: PreviewPresentationPlan
@@ -85,8 +78,6 @@ export const continuePreviewSession = (
   return true;
 };
 
-// Writes the preview to the moving roots only. A layer root takes a single
-// translation; its descendants' transforms and filters stay untouched.
 export const applyPreviewSession = (
   editor: Editor,
   session: PreviewSession,
@@ -122,9 +113,6 @@ export const applyPreviewSession = (
   return true;
 };
 
-// Clears layer translations and promotion. The caller writes durable
-// placement in the same pre-paint step, so committed and preview placement
-// never show together.
 export const endPreviewSession = (session: PreviewSession) => {
   for (const element of session.layers) {
     element.style.transform = "";
@@ -136,8 +124,6 @@ export const endPreviewSession = (session: PreviewSession) => {
   }
 };
 
-// Promotes each moving root once for the gesture. Descendants keep their
-// idle styles: a moving layer carries them in its own coordinate space.
 const joinPendingTargets = (
   editor: Editor,
   session: PreviewSession,

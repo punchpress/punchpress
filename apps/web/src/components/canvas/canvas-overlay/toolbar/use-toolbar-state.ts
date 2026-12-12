@@ -76,9 +76,6 @@ export type SelectionToolbarState = NonNullable<
   ReturnType<typeof useSelectionToolbarState>
 >;
 
-// The selector returns primitives (and live path-editing references) so a
-// property edit on the selected node does not re-render the toolbar; the
-// structured state the actions read is rebuilt only when those change.
 export const useSelectionToolbarState = () => {
   const toolbarValues = useEditorValue(selectSelectionToolbarValues);
 
@@ -168,7 +165,6 @@ const selectSelectionToolbarValues = (editor: Editor, state: EditorState) => {
     canUnite: Boolean(selectionBooleanOperations.unite),
     hasPathEditingMode: Boolean(selectedEditCapabilities?.requiresPathEditing),
     isPathEditing,
-    // Path actions query live contours, so path edits still re-render.
     pathEditingNode: isPathEditing ? editableNode : null,
     selectedNodeId: editableNode?.id || null,
     selectedNodeType: editableNode?.type || null,

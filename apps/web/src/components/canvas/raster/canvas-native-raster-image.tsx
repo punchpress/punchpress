@@ -83,11 +83,9 @@ export const CanvasNativeRasterImage = ({
       ref={surfaceRef}
     >
       {showsExactPresentation ? (
-        // Keep foreignObject at (0,0); its x/y are quantized before SVG zoom.
         <g
           transform={`translate(${presentation.bounds.x} ${presentation.bounds.y})`}
         >
-          {/* The canvas clips its bitmap; foreignObject clipping quantizes fractional extents. */}
           <foreignObject
             data-raster-native-node-id={nodeId}
             data-testid="raster-native-image"

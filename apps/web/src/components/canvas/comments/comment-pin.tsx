@@ -17,8 +17,6 @@ const STATUS_LABELS = {
   resolved: "resolved",
 };
 
-// A numbered speech-bubble pin whose tail (bottom-left corner) marks the
-// spot. Fixing pins spin a ring; fixed pins turn green for review.
 export const CommentPin = ({
   isOpen,
   pin,

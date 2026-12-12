@@ -11,9 +11,6 @@ const markRectDirty = (entry: CachedHostRectEntry) => {
   entry.dirty = true;
 };
 
-// Caches host.getBoundingClientRect() and invalidates on ResizeObserver,
-// window resize, or scroll so pointermove / composite hot paths avoid
-// forcing synchronous layout every frame.
 export const getCachedHostRect = (host: HTMLElement): DOMRect => {
   let entry = cachedHostRects.get(host);
 
@@ -46,8 +43,6 @@ export const getCachedHostRect = (host: HTMLElement): DOMRect => {
   return entry.rect;
 };
 
-// Client to world coordinates through the live camera, read at call time so
-// input during a gesture never pairs the viewer's scroll with a stale zoom.
 export const getCanvasClientPoint = (
   editor: Editor,
   clientX: number,

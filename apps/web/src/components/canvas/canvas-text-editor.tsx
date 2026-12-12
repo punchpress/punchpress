@@ -5,7 +5,6 @@ import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useTargetEvent } from "../../platform/use-target-event";
 import { CanvasTextSelectionMarks } from "./canvas-text-selection-marks";
 
-// Input offsets count UTF-16 units; character styles count code points.
 const toCharacterIndex = (value: string, offset: number) => {
   return [...value.slice(0, offset)].length;
 };
@@ -25,9 +24,6 @@ export const CanvasTextEditor = () => {
   const editingNode = useEditorValue((editor) => {
     return isNodeVisible(editor.editingNode) ? editor.editingNode : null;
   });
-  // The input and caret share the edited node's render frame and transform,
-  // so they line up with the artwork painted in the node's shell (including
-  // flips, which the selection frame's transform omits).
   const editingFrame = useEditorValue(
     (editor) => editor.editingRenderFrame || editor.editingFrame
   );
@@ -51,8 +47,6 @@ export const CanvasTextEditor = () => {
     });
   };
 
-  // Focus once per edit session; node updates while typing or kerning must
-  // not move the caret.
   const attachInputRef = useCallback(
     (input: HTMLInputElement | null) => {
       inputRef.current = input;
@@ -83,8 +77,6 @@ export const CanvasTextEditor = () => {
     [editor, editingNodeId]
   );
 
-  // The native highlight is hidden, and `select` only fires on release, so
-  // follow `selectionchange` to draw the highlight live while dragging.
   useTargetEvent(editingNodeId ? document : null, "selectionchange", () => {
     const input = inputRef.current;
     if (input && document.activeElement === input) {
@@ -119,8 +111,6 @@ export const CanvasTextEditor = () => {
         data-testid="canvas-text-input"
         key={editingNode.id}
         onBlur={(event) => {
-          // Character fields in the properties panel edit this text, so
-          // moving focus there keeps edit mode.
           const nextFocus = event.relatedTarget;
           if (
             ignoreInitialBlurRef.current ||
@@ -137,7 +127,6 @@ export const CanvasTextEditor = () => {
           updateSelectionRange(event.currentTarget);
         }}
         onKeyDown={(event) => {
-          // Sync first: arrow keys move the caret a frame before keyup.
           updateSelectionRange(event.currentTarget);
           if (editor.handleTextEditingKeyDown(event)) {
             return;
@@ -149,7 +138,6 @@ export const CanvasTextEditor = () => {
             return;
           }
 
-          // Escape leaves editing and keeps the typed text, like Enter.
           if (event.key === "Escape") {
             event.preventDefault();
             editor.finalizeEditing();

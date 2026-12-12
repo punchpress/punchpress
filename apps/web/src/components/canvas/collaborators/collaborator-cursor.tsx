@@ -2,9 +2,6 @@ import { isCursorInViewport } from "@punchpress/engine";
 import type { InstancePresenceRecord } from "@punchpress/punch-schema";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
 
-// tldraw `DefaultCursor`: the arrow glyph with a name tag, at the
-// collaborator's world point and a constant screen size. Agent cursors
-// glide between the stops of their walk; person cursors track live.
 export const CollaboratorCursor = ({
   presence,
   zoom,

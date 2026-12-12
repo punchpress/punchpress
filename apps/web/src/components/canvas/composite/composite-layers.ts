@@ -8,16 +8,7 @@ type Context2d = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const BUCKET = 128;
 const MAX_FREE_LAYERS = 16;
 
-// Scratch bitmaps for one paint region (a whole composite canvas, or a
-// stroke's dirty rect). One pool per editor serves every composite, since
-// painting is synchronous. Each paint step takes a cleared layer and gives it
-// back, so nesting depth bounds what one paint holds. Backings round up to a
-// bucket so regions of similar size reuse them, and stay close to the region:
-// copying a canvas snapshots its whole backing, so oversized backings make
-// every small copy slow. Past the cap, idle layers of the least recently
-// used sizes go first.
 export class CompositeLayers {
-  // Free layers by backing size, least recently used first.
   private readonly free = new Map<string, CompositeLayer[]>();
   height = 0;
   width = 0;
@@ -65,7 +56,6 @@ export class CompositeLayers {
     layer.context.fillRect(0, 0, this.width, this.height);
   }
 
-  // The layer's region onto `target`, offset by `x`.
   draw(target: Context2d, layer: CompositeLayer, x = 0) {
     target.drawImage(
       layer.canvas,

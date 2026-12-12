@@ -3,8 +3,6 @@ import type { CompositeLayer } from "./composite-layers";
 import { getScale, toDomMatrix } from "./composite-matrix";
 import type { CompositeCarry, CompositeScene } from "./composite-painter";
 
-// alpha = content · layer mask' · vector mask', each mask shaped as
-// m' = (1 - d) + d · blur(m, feather / 2), all in device pixels.
 export const applyMasks = (
   layer: CompositeLayer,
   node: CompositeNode,
@@ -38,7 +36,6 @@ export const applyMasks = (
     scene.layers.release(mask);
   }
 
-  // An empty path (no contours) hides everything, as in export.
   if (plan.vector && node.vectorMaskMatrix && node.vectorMaskPath !== null) {
     const space = getMaskSpace(
       scene,
@@ -66,9 +63,6 @@ export const applyMasks = (
   context.globalCompositeOperation = "source-over";
 };
 
-// Mask view: the layer mask as opaque grayscale over the layer's extent and
-// the mask's bounds, unshaped and even while disabled, as Photoshop's
-// Alt-click shows it.
 export const paintMaskView = (
   layer: CompositeLayer,
   node: CompositeNode,
@@ -115,9 +109,6 @@ export const paintMaskView = (
   scene.layers.release(white);
 };
 
-// The raw mask: the plane over its bounds, `outside` everywhere else. With
-// outside = 255 the plane adds onto a hole cut for it, so a bounds edge pixel
-// covered c gets (1 - c) + c · value and no seam shows at fractional scale.
 const paintPixelMask = (
   node: CompositeNode,
   outside: number,
@@ -156,7 +147,6 @@ const paintPixelMask = (
   return mask;
 };
 
-// Feather (a blur at the mask's screen scale), then density.
 const shape = (
   mask: CompositeLayer,
   { density, feather }: { density: number; feather: number },
@@ -189,8 +179,6 @@ const shape = (
   return current;
 };
 
-// A linked mask follows its layer's drag preview; an unlinked one stays put
-// unless an ancestor moves.
 const getMaskSpace = (
   scene: CompositeScene,
   carry: CompositeCarry,

@@ -2,8 +2,6 @@ import { useRef } from "react";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useQuickMaskCanvas } from "./use-quick-mask-canvas";
 
-// Quick Mask: a plane-sized canvas of the unselected area, tinted by CSS
-// tokens and placed on the plane with its plane-to-world matrix.
 export const CanvasQuickMaskOverlay = () => {
   const view = useEditorSurfaceValue((editor) =>
     editor.pixelSelection.quickMask.getOverlay()

@@ -3,8 +3,6 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 const STROKE_SCREEN_PX = 1.5;
 
-// tldraw `CollaboratorShapeIndicatorOverlayUtil`: the node's rotated box,
-// outlined in the collaborator's color.
 export const CollaboratorSelection = ({
   color,
   nodeId,

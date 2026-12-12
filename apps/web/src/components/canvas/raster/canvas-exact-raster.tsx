@@ -10,6 +10,11 @@ import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-ed
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useContainer } from "../../../embed/container-context";
 import {
+  drawExactRaster,
+  type ExactRasterPresentation,
+  getPresentationKey,
+} from "./canvas-exact-raster-draw";
+import {
   getExactRasterCanvasLayout,
   getNativeRasterViewportPresentation,
 } from "./canvas-native-raster-presentation";
@@ -21,9 +26,7 @@ export const CanvasExactRaster = ({
   subscribeToSource,
 }: {
   opacity?: number;
-  presentation: NonNullable<
-    ReturnType<typeof getNativeRasterViewportPresentation>
-  >;
+  presentation: ExactRasterPresentation;
   source: CanvasImageSource;
   subscribeToSource?: (listener: () => void) => () => void;
 }) => {
@@ -77,85 +80,6 @@ export const CanvasExactRaster = ({
       width={presentation.backingWidth}
     />
   );
-};
-
-const drawExactRaster = (
-  canvas: HTMLCanvasElement | null,
-  presentation: NonNullable<
-    ReturnType<typeof getNativeRasterViewportPresentation>
-  >,
-  source: CanvasImageSource
-) => {
-  if (!canvas) {
-    return;
-  }
-
-  const buffer = getExactRasterBuffer(canvas, presentation);
-  const context = buffer.getContext("2d");
-
-  if (!context) {
-    return;
-  }
-
-  context.resetTransform();
-  context.clearRect(0, 0, buffer.width, buffer.height);
-  context.imageSmoothingEnabled = false;
-  context.drawImage(
-    source,
-    presentation.sourceX,
-    presentation.sourceY,
-    presentation.sourceWidth,
-    presentation.sourceHeight,
-    presentation.destination.x,
-    presentation.destination.y,
-    presentation.destination.width,
-    presentation.destination.height
-  );
-
-  if (canvas.height !== presentation.backingHeight) {
-    canvas.height = presentation.backingHeight;
-  }
-  if (canvas.width !== presentation.backingWidth) {
-    canvas.width = presentation.backingWidth;
-  }
-  const presentationContext = canvas.getContext("2d");
-
-  if (!presentationContext) {
-    return;
-  }
-
-  const bitmap = buffer.transferToImageBitmap();
-
-  presentationContext.globalCompositeOperation = "copy";
-  presentationContext.drawImage(bitmap, 0, 0);
-  presentationContext.globalCompositeOperation = "source-over";
-  bitmap.close();
-};
-
-const exactRasterBuffers = new WeakMap<HTMLCanvasElement, OffscreenCanvas>();
-
-const getExactRasterBuffer = (
-  canvas: HTMLCanvasElement,
-  presentation: NonNullable<
-    ReturnType<typeof getNativeRasterViewportPresentation>
-  >
-) => {
-  const current = exactRasterBuffers.get(canvas);
-
-  if (
-    current?.height === presentation.backingHeight &&
-    current.width === presentation.backingWidth
-  ) {
-    return current;
-  }
-
-  const buffer = new OffscreenCanvas(
-    presentation.backingWidth,
-    presentation.backingHeight
-  );
-
-  exactRasterBuffers.set(canvas, buffer);
-  return buffer;
 };
 
 export const useExactRasterPresentation = ({
@@ -264,33 +188,6 @@ export const useExactRasterPresentation = ({
   return { presentation, surfaceRef };
 };
 
-const getPresentationKey = (
-  presentation: ReturnType<typeof getNativeRasterViewportPresentation>
-) => {
-  if (!presentation) {
-    return "none";
-  }
-
-  return [
-    presentation.backingHeight,
-    presentation.backingWidth,
-    presentation.bounds.height,
-    presentation.bounds.width,
-    presentation.bounds.x,
-    presentation.bounds.y,
-    presentation.destination.height,
-    presentation.destination.width,
-    presentation.destination.x,
-    presentation.destination.y,
-    presentation.sourceHeight,
-    presentation.sourceWidth,
-    presentation.sourceX,
-    presentation.sourceY,
-  ].join(":");
-};
-
-// The canvas host fills the editor container, so the container's size stands
-// in for it (the host ref is not attached yet when this first runs).
 const useContainerSize = () => {
   const container = useContainer();
   const [size, setSize] = useState({ height: 0, width: 0 });

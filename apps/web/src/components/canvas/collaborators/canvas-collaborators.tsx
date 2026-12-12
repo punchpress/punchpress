@@ -5,9 +5,6 @@ import { CollaboratorCursor } from "./collaborator-cursor";
 import { CollaboratorSelection } from "./collaborator-selection";
 import { CollaboratorWorking } from "./collaborator-working";
 
-// tldraw `LiveCollaborators` in canvas space: per collaborator, the
-// selection outlines, the agent "is working" shimmer, then the cursor on
-// top. Inactive collaborators are already filtered out.
 export const CanvasCollaborators = () => {
   const collaborators = useCollaborators();
 

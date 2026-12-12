@@ -15,25 +15,16 @@ type Context2d = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export interface CompositeScene {
   devicePixelRatio: number;
   layers: CompositeLayers;
-  // A transient drag preview for `nodeId`, in document space.
   preview: (nodeId: string) => DOMMatrix | null;
   sources: CompositeSources;
-  // Document space into the composite canvas's device pixels.
   view: DOMMatrix;
 }
 
-// Drag previews carried into a node: its own (with any ancestor's), and its
-// parent's alone, which unlinked masks follow.
 export interface CompositeCarry {
   node: DOMMatrix;
   parent: DOMMatrix;
 }
 
-// Paints one unit the way export does: each node's content, its layer and
-// vector masks, then its shadows, then its opacity; clip stacks composite
-// source-atop onto their base's masked content, so the group keeps the
-// base's alpha, and the base's shadows and opacity apply to the group. A
-// clipped layer in mask view shows its mask unclipped, over the group.
 export const paintUnit = (
   target: Context2d,
   unit: CompositeUnit,
@@ -90,7 +81,6 @@ const paintNode = (
   scene.layers.release(layer);
 };
 
-// Content with masks applied, before shadows and opacity.
 const paintBody = (
   layer: CompositeLayer,
   node: CompositeNode,
@@ -170,8 +160,6 @@ const paintContent = (
   context.restore();
 };
 
-// A painted layer onto its parent: shadows under content, then opacity over
-// both (export's filter-then-opacity order). Mask view paints as is.
 const composite = (
   target: Context2d,
   layer: CompositeLayer,
@@ -208,9 +196,6 @@ const composite = (
   scene.layers.release(merged);
 };
 
-// Each shadow alone (the source drawn off canvas, its shadow shifted back
-// on), in list order. Offsets and blur live in the owner's content space.
-// Canvas shadowBlur is twice the Gaussian σ, as stored blur is.
 const paintShadows = (
   target: Context2d,
   layer: CompositeLayer,

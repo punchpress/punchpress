@@ -22,10 +22,6 @@ import { getCompositeSources } from "./composite-sources";
 
 type Rect = CompositeFrame["rect"];
 
-// Keeps one composite canvas painted from the engine's composite plan.
-// Repaints wait for the next frame; until then the canvas keeps its stage
-// placement, so pan and zoom never make content jump. A mask stroke repaints
-// only the rects its dabs touched; anything else repaints the whole canvas.
 export const useCompositePaint = (
   nodeId: string,
   canvasRef: RefObject<HTMLCanvasElement | null>
@@ -47,7 +43,6 @@ export const useCompositePaint = (
     const nodes = collectNodes(plan.unit);
     const nodeIds = [...nodes.keys()];
     let previous: CompositeFrame | null = null;
-    // Document rects to repaint; null repaints everything.
     let dirty: Rect[] | null = null;
     let frame = 0;
 

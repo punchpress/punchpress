@@ -11,8 +11,6 @@ interface Bounds {
 const OUTLINE_SCREEN_PX = 2;
 const LABEL_GAP_PX = 28;
 
-// Paper/Cape "agent working" shimmer: a pulsing outline on a frame or node
-// the agent holds, with "<name> is working" over its top-right.
 export const CollaboratorWorking = ({
   color,
   name,

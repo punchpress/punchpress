@@ -1,7 +1,6 @@
 import { glyph } from "../icons/icon";
 
 const wash = "var(--tool-glyph-wash,none)";
-// Draw around the stem so the two shoulders stay symmetric when tilted.
 const cursor = (fill: string) => (
   <path
     d="M10.6 3.2Q12 .6 13.4 3.2L19.3 14Q20.3 16 18.1 15.8L13.45 15.3V20.3Q13.45 21.5 12.25 21.5H11.75Q10.55 21.5 10.55 20.3V15.3L5.9 15.8Q3.7 16 4.7 14Z"

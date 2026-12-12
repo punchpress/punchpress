@@ -81,7 +81,6 @@ export const selectNodeArtState = (
 
   return {
     bbox,
-    // Shadows follow whatever geometry paints, including the live text edit.
     effects:
       node.type === "image"
         ? null
@@ -99,14 +98,12 @@ export const selectNodeArtState = (
       : null,
     fallbackText,
     image: node.type === "image" ? node : null,
-    // Text edits paint their live preview here; other edited art hides.
     isEditing: state.editingNodeId === nodeId && !isEditingText,
     isEditingText,
     isInteractionProxy: false,
     objects: buildAppearanceObjects(paintNode, geometry, (id) =>
       editor.getPaintNode(id)
     ),
-    // Ancestor opacity lives on the group and artboard layers.
     opacity: getNodeOpacity(node),
     ready: Boolean(geometry?.ready),
     renderTree: null,
@@ -126,8 +123,6 @@ export const selectNodeArtInputs = (
   };
 };
 
-// Inputs, preview revision, and paint preview are memo keys for the caller;
-// the derivation reads live editor state.
 export const getMemoizedNodeArtState = (
   editor: Editor,
   nodeId: string,

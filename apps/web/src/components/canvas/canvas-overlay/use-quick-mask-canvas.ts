@@ -32,11 +32,6 @@ interface Drawn {
   width: number;
 }
 
-/**
- * Keeps a plane-sized canvas showing the Quick Mask tint (opaque where
- * unselected). Redraws only the stroke's dirty px or the area two masks
- * can differ in; outside the mask's ROI a redraw is a single fill.
- */
 export const useQuickMaskCanvas = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
   view: QuickMaskView | null
@@ -77,7 +72,6 @@ export const useQuickMaskCanvas = (
     }
 
     const { tint } = previous;
-    // A stroke's buffer starts as, and commits to, what is already drawn.
     const buffer = view.stroke?.buffer.mask;
     const continuesStroke =
       Boolean(buffer) &&
@@ -98,11 +92,8 @@ export const useQuickMaskCanvas = (
   });
 };
 
-// Rows per ImageData band: bounds the CPU copy to one band, not the plane.
 const BAND_ROWS = 256;
 
-// One tint fill for the region, then per-pixel alpha only where the mask's
-// ROI overlaps it.
 const drawRegion = (
   context: CanvasRenderingContext2D,
   mask: CoverageMask | null,
@@ -123,7 +114,6 @@ const drawRegion = (
     covered.width,
     Math.min(BAND_ROWS, covered.height)
   );
-  // Tint RGBA words (little-endian byte order); alpha is filled per px.
   const words = new Uint32Array(image.data.buffer);
   const rgb = red + green * 0x1_00 + blue * 0x1_00_00;
 
@@ -165,7 +155,6 @@ const intersect = (a: Readonly<Rect>, b: Readonly<Rect>): Rect | null => {
     : null;
 };
 
-// Resolves the tint token to RGB through the canvas's own color parser.
 const readTint = (canvas: HTMLCanvasElement): [number, number, number] => {
   const probe = document.createElement("canvas").getContext("2d");
   const color = getComputedStyle(canvas)

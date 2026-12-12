@@ -1,8 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 
-// Render-layer presentation wrappers by node id, per editor. They are not hit
-// targets, so they stay out of the editor's node-element registry.
 const elementsByEditor = new WeakMap<object, Map<string, HTMLElement>>();
 
 const getElements = (editor: object) => {
@@ -31,7 +29,6 @@ export const usePresentationElementRef = (nodeId: string) => {
       if (element) {
         elements.set(nodeId, element);
       } else if (elements.get(nodeId) === mounted.current) {
-        // Only this wrapper's own entry; a remount may already own the id.
         elements.delete(nodeId);
       }
 

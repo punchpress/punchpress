@@ -109,7 +109,6 @@ export const startCanvasToolPlacementSession = ({
   let updateFrameId = 0;
   let settleTimerId = 0;
 
-  // A resting pointer lets smoothed brush strokes catch up to the cursor.
   const scheduleSettle = () => {
     if (!session.settle) {
       return;
@@ -267,8 +266,6 @@ export const startCanvasToolPlacementSession = ({
     window.addEventListener("keydown", handleKeyDown, true);
   }
 
-  // Ctrl-based gestures (brush resize) would otherwise open the macOS
-  // Ctrl-click context menu mid-drag.
   if (session.suppressContextMenu) {
     window.addEventListener("contextmenu", preventContextMenu, true);
   }

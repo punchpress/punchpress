@@ -16,14 +16,6 @@
     "scripts/**/*.{ts,tsx}"
   ],
   "legacyCeilings": {
-    "apps/web/src/components/canvas/canvas-cursor-assets.ts": 822,
-    "apps/web/src/components/canvas/canvas-node/canvas-node.tsx": 464,
-    "apps/web/src/components/canvas/canvas-overlay/raster-crop-overlay.tsx": 351,
-    "apps/web/src/components/canvas/canvas-overlay/selection/multi-selection-foreground.tsx": 595,
-    "apps/web/src/components/canvas/canvas-overlay/selection/single-selection-foreground.tsx": 785,
-    "apps/web/src/components/canvas/canvas-overlay/text/path-guides.tsx": 496,
-    "apps/web/src/components/canvas/composite/composite-frame.ts": 312,
-    "apps/web/src/components/canvas/raster/canvas-exact-raster.tsx": 315,
     "packages/engine/src/appearance/appearance-commands.ts": 352,
     "packages/engine/src/appearance/appearance-elements.ts": 352,
     "packages/engine/src/appearance/masks/mask-paint-surface.ts": 385,

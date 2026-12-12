@@ -15,8 +15,6 @@ export interface HostPin extends CommentPin {
   top: number;
 }
 
-// Pins in host (screen) coordinates. They move with comment records (the
-// comment UI revision), the layers they sit on, live drags and the camera.
 export const useCommentPins = (): HostPin[] => {
   const editor = useEditor();
   useEditorValue(selectPinInputs);
@@ -29,7 +27,6 @@ export const useCommentPins = (): HostPin[] => {
   });
 };
 
-// Re-renders when any comment record changes, and only then.
 export const useCommentRevision = () => useEditorValue(selectCommentRevision);
 
 export const useAnchorHostPoint = (
