@@ -79,7 +79,6 @@ export class MarqueeDraggingState extends StateNode {
     const { gesture } = this.parent as SelectionGestureOwner;
     const point = toGesturePlanePoint(this.editor, gesture, info.point);
 
-    // Space repositions: the whole marquee follows the pointer.
     if (info.spaceKey) {
       this.anchor = {
         x: this.anchor.x + point.x - this.lastPoint.x,
@@ -87,8 +86,6 @@ export class MarqueeDraggingState extends StateNode {
       };
     }
 
-    // A modifier that picked the mode at pointer-down only constrains or
-    // centers after it is released and pressed again (Photoshop).
     this.shiftReleased ||= !info.preserveAspectRatio;
     this.altReleased ||= !info.altKey;
     this.lastPoint = point;
@@ -150,7 +147,6 @@ export class MarqueeDraggingState extends StateNode {
   }
 }
 
-/** Whole-pixel marquee bounds from a drag anchor to the pointer. */
 const getMarqueeRect = (
   anchor: RasterPoint,
   point: RasterPoint,

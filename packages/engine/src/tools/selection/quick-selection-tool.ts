@@ -29,7 +29,6 @@ class QuickSelectionRootState extends StateNode {
       return;
     }
 
-    // Without a modifier the tool's own mode applies, not the shared one.
     const modified = info.event?.shiftKey || info.event?.altKey;
 
     this.gesture = modified
@@ -42,10 +41,6 @@ class QuickSelectionRootState extends StateNode {
   }
 }
 
-/**
- * Quick Selection (W; Shift+W switches with Magic Wand). Painting grows a
- * selection out to edges; [ and ] resize the brush.
- */
 export class QuickSelectionTool extends Tool {
   readonly root: QuickSelectionRootState;
 

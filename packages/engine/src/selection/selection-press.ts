@@ -11,20 +11,12 @@ import {
 } from "../nodes/vector/vector-path-composition";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 
-// Figma-style presses inside an existing selection's bounds. The bounds of an
-// already-selected object are its hit area: pressing anywhere inside drags the
-// selection, and a press released without moving resolves like a click on the
-// visible artwork under the pointer. Unselected objects keep visible-artwork
-// hit testing.
-
 type SelectionPressIntent = "drag" | "exit-path-editing";
 
 export const getSelectionPressIntent = (
   editor: Editor,
   point: Point
 ): SelectionPressIntent => {
-  // Path editing is a direct-edit mode: only the edited artwork drags, and a
-  // press on empty space leaves the mode.
   if (editor.pathEditingNodeId && !isSelectionInkHit(editor, point)) {
     return "exit-path-editing";
   }
@@ -63,9 +55,6 @@ export const clickInsideSelection = (
   return true;
 };
 
-// Topmost visible artwork under the point, else the topmost layer whose
-// bounds hold it, resolved to the object a pointer click selects (the outer group unless
-// a group is focused).
 const getSelectableNodeIdAtPoint = (editor: Editor, point: Point) => {
   const hitNodeId =
     findPaintedNodeIdAtPoint(editor, point) ||
@@ -76,10 +65,6 @@ const getSelectableNodeIdAtPoint = (editor: Editor, point: Point) => {
     : null;
 };
 
-// Group contiguity makes the flat document order the canvas paint order, so
-// walk it topmost-first. Containers paint nothing themselves (their effects
-// never hit); frames clip their content; a vector paints its children as one
-// composed result unless the user has drilled in.
 export const findPaintedNodeIdAtPoint = (
   editor: Editor,
   point: Point
@@ -128,10 +113,6 @@ export const findPaintedNodeIdAtPoint = (
   return null;
 };
 
-// A layer's bounding box is its hit area wherever no artwork is hit: a point
-// between letters or inside an unfilled shape reaches the topmost visible
-// layer whose bounds hold it. Callers try artwork first, so painted layers
-// behind still win. Vectors count as one box unless drilled into.
 export const findBoundsNodeIdAtPoint = (
   editor: Editor,
   point: Point
@@ -162,8 +143,6 @@ export const findBoundsNodeIdAtPoint = (
   return null;
 };
 
-// Node opacity composes through every ancestor layer (isolated groups and
-// artboards), so a fully transparent ancestor hides its whole subtree.
 const isComposedTransparent = (editor: Editor, node: NodeDocument) => {
   let current: NodeDocument | null | undefined = node;
 
@@ -178,7 +157,6 @@ const isComposedTransparent = (editor: Editor, node: NodeDocument) => {
   return false;
 };
 
-// Frames (artboards) clip their content to their bounds.
 const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
   let parentNode = editor.getNode(node.parentId);
 
@@ -196,9 +174,6 @@ const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
   return false;
 };
 
-// Composed vectors (boolean results, compound fills) hit-test their rendered
-// result so clicks pass through cutouts and fill-rule holes. Independent
-// vectors are the union of their child paths.
 const isUndrilledVectorHit = (
   editor: Editor,
   vectorNode: VectorNodeDocument,
@@ -225,8 +200,6 @@ const isVisibleChildPaintedAt = (
   );
 };
 
-// Inside the drilled-in group (or a drilled vector), pointer targeting resolves
-// vector children directly, then maps them through the focused-group target.
 const isDrilledVector = (editor: Editor, node: NodeDocument) => {
   const focusedGroupId = editor.focusedGroupId;
 

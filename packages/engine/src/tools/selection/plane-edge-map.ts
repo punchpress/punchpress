@@ -8,11 +8,6 @@ import {
 import type { SelectionPlane } from "../../raster/pixel-selection/plane";
 import { preparePlaneLayer } from "../../raster/pixel-selection/plane-layer";
 
-/**
- * Edges of the plane's visible Rasters for one Magnetic Lasso gesture.
- * Layers become resident asynchronously; until then (or with no runtime
- * pixels) the map reads flat and magnetic segments run straight.
- */
 export const createPlaneEdgeMap = (
   editor: Editor,
   plane: SelectionPlane
@@ -37,7 +32,6 @@ export const createPlaneEdgeMap = (
   );
 };
 
-/** Visible Rasters on the plane, bottom to top. */
 const getPlaneRasterIds = (editor: Editor, plane: SelectionPlane): string[] =>
   editor.nodes
     .filter(

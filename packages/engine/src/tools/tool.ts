@@ -16,8 +16,6 @@ const TOOL_SHORTCUTS: Record<string, string> = {
   w: "quickSelection",
 };
 
-// Letters shared by several tools: the letter keeps whichever is active,
-// and Shift+letter cycles through them.
 const TOOL_FAMILIES: Record<string, readonly string[]> = {
   w: ["quickSelection", "magicWand"],
 };
@@ -110,8 +108,6 @@ export const selectToolFromShortcut = (
     return false;
   }
 
-  // Shift on the active tool's letter cycles its variants (Shift+M: rect /
-  // ellipse marquee), as in Photoshop.
   if (event?.shiftKey && editor.activeTool === nextTool) {
     return editor.currentTool.cycleVariant();
   }
@@ -188,16 +184,10 @@ export class Tool {
     return false;
   }
 
-  /** Switches to the tool's next variant; false when it has none. */
   cycleVariant() {
     return false;
   }
 
-  /**
-   * Unmodified keys this tool owns while active, keyed by `KeyboardEvent.code`.
-   * They run before canvas-wide shortcuts, so a tool can reuse a key such as
-   * `[` that means something else for the selection.
-   */
   getShortcuts(): Record<string, (event?: ToolKeyEventLike) => void> {
     return {};
   }

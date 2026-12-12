@@ -1,6 +1,5 @@
 import type { SnapBounds, SnapLine, SnapTargets } from "./snap-targets";
 
-/** Screen distance within which an edge or center snaps. */
 export const SNAP_SCREEN_PX = 6;
 
 const ALIGNED_EPSILON = 0.01;
@@ -17,10 +16,6 @@ interface SnapAxes {
   y: boolean;
 }
 
-/**
- * Snaps moving bounds so one of their edges or center lands on the nearest
- * target line per axis, and reports a guide for every aligned line.
- */
 export const snapBounds = (
   bounds: SnapBounds,
   targets: SnapTargets,
@@ -48,10 +43,6 @@ export const snapBounds = (
   };
 };
 
-/**
- * Snaps a single dragged point, as for a resize handle. Guides span `span`
- * (the resized object) across the snapped axis.
- */
 export const snapPoint = (
   point: { x: number; y: number },
   targets: SnapTargets,

@@ -10,17 +10,14 @@ import {
 
 type CharacterStyleKey = keyof CharacterStyle;
 
-// Photoshop steps: 20/1000 em per press, 100 with Command.
 const KERNING_STEP = 20;
 const BASELINE_SHIFT_STEP = 20;
 const LARGE_STEP_MULTIPLIER = 5;
 
-/** Kerns the gap at the caret, or the space after each selected glyph. */
 export const kern = (editor: Editor, amount: number) => {
   return updateEditingCharacters(editor, "kerning", (value) => value + amount);
 };
 
-/** Raises (positive) or lowers the selected glyphs' baseline. */
 export const shiftBaseline = (editor: Editor, amount: number) => {
   return updateEditingCharacters(
     editor,
@@ -29,11 +26,6 @@ export const shiftBaseline = (editor: Editor, amount: number) => {
   );
 };
 
-/**
- * The panel value for a character style. While editing it reads the caret
- * gap or selected glyphs; otherwise baseline shift covers the whole layer and
- * kerning, which needs a caret, is unavailable.
- */
 export const getCharacterStyle = (editor: Editor, key: CharacterStyleKey) => {
   if (editor.editingNodeId) {
     const indexes = getEditingIndexes(editor, key);
@@ -103,10 +95,6 @@ export interface CharacterAdjustmentKeyEvent {
   shiftKey?: boolean;
 }
 
-/**
- * Option+Left/Right kerns; Option+Shift+Up/Down shifts the baseline. Command
- * makes each step five times larger.
- */
 export const handleCharacterAdjustmentKeyDown = (
   editor: Editor,
   event: CharacterAdjustmentKeyEvent
@@ -169,8 +157,6 @@ const updateEditingCharacters = (
     return false;
   }
 
-  // Write straight to the store: `updateNode` would end the edit session,
-  // and these changes belong to its history step.
   editor.getState().updateNodeById(node.id, {
     characterStyles: updateCharacterStyles(
       { ...node, text: editor.editingText },

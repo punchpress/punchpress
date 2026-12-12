@@ -1,10 +1,5 @@
 import type { RasterPoint } from "../../raster/contracts";
 
-/**
- * A lasso outline being built, in plane px. `anchors` index the points a
- * click or fastening point fixed, so Backspace can drop the last segment.
- * `anchors[0]` is always 0. Immutable.
- */
 export type LassoPath = {
   readonly anchors: readonly number[];
   readonly points: readonly RasterPoint[];
@@ -15,7 +10,6 @@ export const startLassoPath = (point: RasterPoint): LassoPath => ({
   points: [point],
 });
 
-/** Appends `segment` (points after the current end); anchors its end. */
 export const extendLassoPath = (
   path: LassoPath,
   segment: readonly RasterPoint[],
@@ -36,7 +30,6 @@ export const extendLassoPath = (
   };
 };
 
-/** Drops everything after the previous anchor; null when nothing is left. */
 export const removeLastLassoAnchor = (path: LassoPath): LassoPath | null => {
   const lastAnchor = path.anchors.at(-1) ?? 0;
   const hasLooseTail = lastAnchor < path.points.length - 1;
@@ -62,7 +55,6 @@ export const getLassoEnd = (path: LassoPath) =>
 
 export const getLassoStart = (path: LassoPath) => path.points[0];
 
-/** Snaps `point` to the nearest 45° ray from `origin` (Shift). */
 export const constrainTo45 = (origin: RasterPoint, point: RasterPoint) => {
   const dx = point.x - origin.x;
   const dy = point.y - origin.y;
@@ -75,7 +67,6 @@ export const constrainTo45 = (origin: RasterPoint, point: RasterPoint) => {
   };
 };
 
-/** An open polyline path for gesture previews. */
 export const toOpenSvgPath = (points: readonly RasterPoint[]) =>
   points.length > 0
     ? `M${points.map((point) => `${round(point.x)} ${round(point.y)}`).join("L")}`

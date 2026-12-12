@@ -18,12 +18,8 @@ export const DEFAULT_BRUSH_SETTINGS: RasterStrokeSettings = {
 };
 
 const BRUSH_ANGLE_RANGE = { max: 180, min: -180 };
-// Dab diameter in document units. The ceiling matches large print artboards
-// (4500 × 5400), where erasing whole words needs a brush thousands wide.
 export const BRUSH_SIZE_RANGE = { max: 5000, min: 1 };
 
-// Bracket-key steps grow with the brush so small brushes stay precise and
-// large ones change in useful increments. Each tier applies below `below`.
 const BRUSH_SIZE_STEP_TIERS = [
   { below: 10, step: 1 },
   { below: 100, step: 10 },
@@ -261,7 +257,6 @@ export const normalizeBrushSettings = (
   return nextSettings;
 };
 
-/** Next brush size one step up or down, snapped to that tier's step. */
 export const getSteppedBrushSize = (size: number, direction: 1 | -1) => {
   const tierSize = direction > 0 ? size : size - 1e-6;
   const step =

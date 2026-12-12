@@ -5,10 +5,6 @@ import {
   toGesturePlanePoint,
 } from "./selection-gesture";
 
-/**
- * Drags the selection outline (not pixels) from a press inside it. Shared
- * by every selection tool; the parent owns `gesture`.
- */
 export class MovingSelectionState extends StateNode {
   static override id = "moving_selection";
 

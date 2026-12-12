@@ -15,9 +15,6 @@ export interface NodeColorField {
   value: string;
 }
 
-// Selection colors group paints by color *and* opacity, so a swatch's alpha is
-// the exact layer, stop, or shadow opacity it stands for and editing it is
-// lossless.
 export const formatPaintValue = (color: string, opacity: number) => {
   if (opacity >= 1) {
     return color;
@@ -28,8 +25,6 @@ export const formatPaintValue = (color: string, opacity: number) => {
   return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 };
 
-// Each enabled drop shadow's color, like a solid layer: the swatch carries
-// the shadow opacity as alpha and writes back both.
 export const getEffectColorFields = (node: NodeDocument): NodeColorField[] => {
   return (getNodeEffects(node) as EffectDocument[])
     .filter((effect) => effect.enabled)

@@ -1,11 +1,6 @@
 import type { Editor } from "../editor";
 import type { RasterPoint } from "../raster/contracts";
 
-/**
- * Ctrl+Option drag on the canvas (Photoshop's brush-resize gesture). The
- * brush stays centered on the press point while its edge follows the
- * pointer horizontally; nothing is painted. Cancel restores the start size.
- */
 export const startBrushResizeSession = (
   editor: Editor,
   toolId: "brush" | "eraser",

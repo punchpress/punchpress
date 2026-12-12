@@ -65,11 +65,6 @@ class MagicWandRootState extends StateNode {
   }
 }
 
-/**
- * Magic Wand (W; Shift+W switches with Quick Selection). A click selects
- * pixels similar to the clicked one; dragging from inside the selection in
- * replace mode moves its outline.
- */
 export class MagicWandTool extends Tool {
   readonly root: MagicWandRootState;
 

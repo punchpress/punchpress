@@ -9,8 +9,6 @@ import type { Point } from "../nodes/primitives/geometry-types";
 
 type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 
-// Pointer marquee: the selection targets whose whole rotated outline sits
-// inside the marquee.
 export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   const targetIds = new Set<string>();
 
@@ -41,8 +39,6 @@ export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   });
 };
 
-// Node tool marquee: visible curve layers whose rotated outline crosses the
-// marquee.
 export const getCurveNodeIdsTouchingMarquee = (
   editor: Editor,
   marquee: Bounds

@@ -11,15 +11,10 @@ import type {
   Point,
 } from "../../nodes/primitives/geometry-types";
 
-// After a canvas move, a layer that left its artboard entirely moves onto the
-// canvas, and a canvas layer that landed entirely inside an artboard joins it.
-// A layer straddling an edge keeps its parent, so artboard content stays
-// clipped while it is only partly out.
 export const reparentAcrossArtboardEdges = (
   editor: Editor,
   nodeIds: string[]
 ) => {
-  // Bottom-most first, so layers moved together keep their stacking order.
   const paintOrder = new Map<string, number>(
     editor.nodes.map((node: NodeDocument, index: number) => [node.id, index])
   );
@@ -42,7 +37,6 @@ export const reparentAcrossArtboardEdges = (
       continue;
     }
 
-    // The rotated outline, not the frame's unrotated box.
     const outline = getConvexHull(editor.getNodeWorldCorners(nodeId));
     const bounds = editor.getNodeWorldBounds(nodeId);
 
@@ -81,9 +75,6 @@ const getContainingArtboard = (editor: Editor, bounds: Bounds) => {
   );
 };
 
-// The first canvas layer above the artboard that this pass did not move out,
-// so layers land right on top of the artboard they left, in their own order,
-// instead of jumping above unrelated canvas layers.
 const getRootIdAbove = (
   editor: Editor,
   artboardId: string,

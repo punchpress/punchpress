@@ -37,7 +37,6 @@ class MarqueeRootState extends StateNode {
   }
 }
 
-/** Rectangular and Elliptical Marquee (M; Shift+M switches shape). */
 export class MarqueeTool extends Tool {
   readonly root: MarqueeRootState;
 

@@ -48,18 +48,7 @@
     "packages/engine/src/raster/pixel-selection/pixel-selection-manager.ts": 637,
     "packages/engine/src/raster/pixel-selection/quick-select.ts": 341,
     "packages/engine/src/raster/resize.ts": 367,
-    "packages/engine/src/raster/stroke.ts": 379,
-    "packages/engine/src/selection/inspection/selection-colors.ts": 415,
-    "packages/engine/src/selection/inspection/selection-properties.ts": 350,
-    "packages/engine/src/selection/queries/canvas-overlay-queries.ts": 340,
-    "packages/engine/src/selection/queries/node-queries.ts": 734,
-    "packages/engine/src/selection/transform/move-selection.ts": 356,
-    "packages/engine/src/selection/transform/resize-selection.ts": 817,
-    "packages/engine/src/selection/transform/rotate-selection.ts": 320,
-    "packages/engine/src/selection/transform/text-path-edit.ts": 506,
-    "packages/engine/src/tools/brush-target.ts": 312,
-    "packages/engine/src/tools/input/keyboard-shortcuts.ts": 372,
-    "packages/engine/src/tools/raster-stroke-runtime.ts": 769
+    "packages/engine/src/raster/stroke.ts": 379
   },
   "lineLimit": 300,
   "namedExceptions": {}

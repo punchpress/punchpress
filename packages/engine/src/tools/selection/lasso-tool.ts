@@ -37,7 +37,6 @@ class LassoRootState extends StateNode {
   kind: LassoKind = "freehand";
 
   onPointerDown(info: SelectionPointerDown) {
-    // An open path takes the press as its next point.
     if (this.current?.id === "path") {
       return;
     }
@@ -59,7 +58,6 @@ class LassoRootState extends StateNode {
   }
 }
 
-/** Lasso, Polygonal Lasso, and Magnetic Lasso (L; Shift+L cycles). */
 export class LassoTool extends Tool {
   readonly root: LassoRootState;
 
@@ -81,7 +79,6 @@ export class LassoTool extends Tool {
     return this.hasActiveSession() ? createSelectionSession(this.root) : null;
   }
 
-  /** Pointer moves with no button down drive an open path's live segment. */
   override onCanvasPointerMove({ event, point }: ToolCanvasPointerMoveInfo) {
     if (!this.hasOpenPath()) {
       return false;

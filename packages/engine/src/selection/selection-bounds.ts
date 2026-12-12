@@ -31,8 +31,6 @@ export const getSelectionBounds = (
   );
 };
 
-// What the selection overlay draws: the move preview, plus a multi-selection
-// resize previewed as a scale about its anchor until the gesture commits.
 export const getSelectionPreviewBounds = (
   editor: Editor,
   nodeIds: readonly string[]
@@ -67,7 +65,6 @@ const getMovedSelectionBounds = (
     return cachedBounds;
   }
 
-  // What the layers cover, rotation included.
   const bounds = nodeIds
     .map((nodeId) => editor.getNodeWorldBounds(nodeId))
     .filter((bbox): bbox is Bounds => Boolean(bbox));
