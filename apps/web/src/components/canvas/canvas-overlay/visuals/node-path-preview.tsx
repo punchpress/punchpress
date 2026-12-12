@@ -1,8 +1,49 @@
-import { getNodeLocalMatrix } from "@punchpress/engine";
+import { type Editor, getNodeLocalMatrix } from "@punchpress/engine";
 
-const IDENTITY_MATRIX = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+interface Matrix2D {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
 
-const multiplyMatrix = (left, right) => {
+interface BoundsBox {
+  height: number;
+  maxX: number;
+  maxY: number;
+  minX: number;
+  minY: number;
+  width: number;
+}
+
+interface HostRect {
+  height: number;
+  left: number;
+  top: number;
+  width: number;
+}
+
+interface PreviewPath {
+  d: string;
+  key?: string;
+  transform?: string | null;
+}
+
+export interface NodePathHostPreview {
+  bbox: BoundsBox;
+  matrix: Matrix2D;
+  nodeId: string;
+  paths: PreviewPath[];
+  rect: HostRect;
+}
+
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+
+const IDENTITY_MATRIX: Matrix2D = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+
+const multiplyMatrix = (left: Matrix2D, right: Matrix2D): Matrix2D => {
   return {
     a: left.a * right.a + left.c * right.b,
     b: left.b * right.a + left.d * right.b,
@@ -13,14 +54,17 @@ const multiplyMatrix = (left, right) => {
   };
 };
 
-const applyMatrixToPoint = (matrix, point) => {
+const applyMatrixToPoint = (
+  matrix: Matrix2D,
+  point: { x: number; y: number }
+) => {
   return {
     x: matrix.a * point.x + matrix.c * point.y + matrix.e,
     y: matrix.b * point.x + matrix.d * point.y + matrix.f,
   };
 };
 
-const getTransformedBounds = (matrix, bbox) => {
+const getTransformedBounds = (matrix: Matrix2D, bbox: BoundsBox): HostRect => {
   const points = [
     { x: bbox.minX, y: bbox.minY },
     { x: bbox.maxX, y: bbox.minY },
@@ -42,18 +86,27 @@ const getTransformedBounds = (matrix, bbox) => {
   };
 };
 
-const getNodeMatrixBounds = (editor, nodeId, node, localBounds) => {
+const getNodeMatrixBounds = (
+  editor: Editor,
+  nodeId: string,
+  node: EditorNode | null,
+  localBounds: BoundsBox | null
+) => {
   return (
     localBounds ||
     editor.getNodeTransformBounds(nodeId) ||
-    editor.getNodeRenderGeometry(node?.id)?.bbox ||
+    (node ? editor.getNodeRenderGeometry(node.id)?.bbox : null) ||
     null
   );
 };
 
-const getNodeCanvasMatrix = (editor, node, localBounds) => {
-  const lineage = /** @type {Array<{ bounds: unknown; node: unknown }>} */ ([]);
-  let currentNode = node;
+const getNodeCanvasMatrix = (
+  editor: Editor,
+  node: EditorNode,
+  localBounds: BoundsBox | null
+) => {
+  const lineage: Array<{ bounds: BoundsBox | null; node: EditorNode }> = [];
+  let currentNode: EditorNode | null = node;
   let currentBounds = localBounds;
 
   while (currentNode && currentNode.parentId !== "root") {
@@ -93,7 +146,11 @@ const getNodeCanvasMatrix = (editor, node, localBounds) => {
   }, IDENTITY_MATRIX);
 };
 
-export const getNodeHostMatrix = (editor, node, bbox) => {
+export const getNodeHostMatrix = (
+  editor: Editor,
+  node: EditorNode,
+  bbox: BoundsBox | null
+): Matrix2D | null => {
   const viewer = editor.viewerRef;
 
   if (!(viewer && editor.zoom > 0)) {
@@ -114,7 +171,7 @@ export const getNodeHostMatrix = (editor, node, bbox) => {
   };
 };
 
-const getRelativeMatrix = (matrix, rect) => {
+const getRelativeMatrix = (matrix: Matrix2D, rect: HostRect): Matrix2D => {
   return {
     ...matrix,
     e: matrix.e - rect.left,
@@ -122,11 +179,14 @@ const getRelativeMatrix = (matrix, rect) => {
   };
 };
 
-const formatMatrix = (matrix) => {
+const formatMatrix = (matrix: Matrix2D) => {
   return `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`;
 };
 
-export const getNodePathHostPreview = (editor, nodeId) => {
+export const getNodePathHostPreview = (
+  editor: Editor,
+  nodeId: string
+): NodePathHostPreview | null => {
   const node = editor.getNode(nodeId);
 
   if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
@@ -156,7 +216,13 @@ export const getNodePathHostPreview = (editor, nodeId) => {
   };
 };
 
-export const CanvasNodePathPreview = ({ className = "", preview }) => {
+export const CanvasNodePathPreview = ({
+  className = "",
+  preview,
+}: {
+  className?: string;
+  preview: NodePathHostPreview;
+}) => {
   return (
     <div
       className={`canvas-hover-preview pointer-events-none absolute ${className}`}

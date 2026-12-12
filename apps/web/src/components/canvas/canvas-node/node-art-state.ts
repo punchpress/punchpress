@@ -1,29 +1,48 @@
 import {
   buildAppearanceObjects,
+  type Editor,
   getLeafEffectPresentation,
   getNodeAppearance,
   getPrimaryPaint,
 } from "@punchpress/engine";
 import { getGroupNodeArtState, getNodeOpacity } from "./node-render-tree";
 
-export const mergeNodeUpdate = (node, nodeUpdate) => {
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorState = ReturnType<Editor["getState"]>;
+
+export const mergeNodeUpdate = <T extends EditorNode>(
+  node: T,
+  nodeUpdate: Record<string, unknown> | null | undefined
+): T => {
+  const existingTransform =
+    "transform" in node && node.transform ? node.transform : {};
+  const nextTransform =
+    nodeUpdate &&
+    typeof nodeUpdate.transform === "object" &&
+    nodeUpdate.transform !== null
+      ? nodeUpdate.transform
+      : {};
+
   return {
     ...node,
     ...nodeUpdate,
     transform: {
-      ...node.transform,
-      ...(nodeUpdate?.transform || {}),
+      ...existingTransform,
+      ...nextTransform,
     },
   };
 };
 
-export const getResizePreviewNode = (editor, nodeId) => {
+export const getResizePreviewNode = (
+  editor: Editor,
+  nodeId: string
+): EditorNode | null => {
   const preview = editor.selectionDragPreview;
   const resize = preview?.resize;
   const nodeUpdate = resize?.nodeUpdate;
   const node = editor.getNode(nodeId);
 
-  if (!(node && nodeUpdate && preview.nodeIds?.includes(nodeId))) {
+  if (!(node && nodeUpdate && preview?.nodeIds?.includes(nodeId))) {
     return null;
   }
 
@@ -31,10 +50,10 @@ export const getResizePreviewNode = (editor, nodeId) => {
 };
 
 export const selectNodeArtState = (
-  editor,
-  state,
-  nodeId,
-  previewNode = null
+  editor: Editor,
+  state: EditorState,
+  nodeId: string,
+  previewNode: EditorNode | null = null
 ) => {
   const isEditingText = state.editingNodeId === nodeId && !previewNode;
   const node = previewNode || editor.getNode(nodeId);
@@ -66,7 +85,15 @@ export const selectNodeArtState = (
     effects:
       node.type === "image"
         ? null
-        : getLeafEffectPresentation(paintNode, geometry ?? { bbox }),
+        : getLeafEffectPresentation(
+            paintNode,
+            geometry ??
+              ({
+                bbox,
+                paths: [],
+                ready: false,
+              } as NonNullable<typeof geometry>)
+          ),
     fallbackPaint: fallbackText
       ? getPrimaryPaint(getNodeAppearance(paintNode))
       : null,
@@ -86,7 +113,11 @@ export const selectNodeArtState = (
   };
 };
 
-export const selectNodeArtInputs = (editor, state, nodeId) => {
+export const selectNodeArtInputs = (
+  editor: Editor,
+  state: EditorState,
+  nodeId: string
+) => {
   return {
     editingNodeId: state.editingNodeId,
     editingText: state.editingNodeId === nodeId ? state.editingText : null,
@@ -98,16 +129,21 @@ export const selectNodeArtInputs = (editor, state, nodeId) => {
 // Inputs, preview revision, and paint preview are memo keys for the caller;
 // the derivation reads live editor state.
 export const getMemoizedNodeArtState = (
-  editor,
-  nodeId,
-  _artInputs,
+  editor: Editor,
+  nodeId: string,
+  _artInputs: unknown,
   _revision = 0,
-  previewNode = null
+  previewNode: EditorNode | null = null
 ) => {
   return selectNodeArtState(editor, editor.getState(), nodeId, previewNode);
 };
 
-const getArtGeometry = (editor, nodeId, previewNode, isEditingText) => {
+const getArtGeometry = (
+  editor: Editor,
+  nodeId: string,
+  previewNode: EditorNode | null,
+  isEditingText: boolean
+) => {
   if (isEditingText) {
     return (
       editor.editingPreviewGeometry || editor.getNodeRenderGeometry(nodeId)

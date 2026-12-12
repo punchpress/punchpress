@@ -1,12 +1,12 @@
-import { round } from "@punchpress/engine";
+import { type Editor, round } from "@punchpress/engine";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
-  useEffect,
   useRef,
 } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useTargetEvent } from "../../platform/use-target-event";
 import { getCanvasClientPoint } from "./canvas-client-point";
 
 const MODIFIER_KEYS = new Set(["Alt", "Shift"]);
@@ -24,25 +24,20 @@ export const useCanvasLassoTracking = () => {
   const activeTool = useEditorValue((_, state) => state.activeTool);
   const lastClientPointRef = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    if (activeTool !== "lasso") {
-      lastClientPointRef.current = null;
-      return;
+  const isLassoTool = activeTool === "lasso";
+
+  if (!isLassoTool) {
+    lastClientPointRef.current = null;
+  }
+
+  const handleModifierChange = (event: KeyboardEvent) => {
+    if (lastClientPointRef.current && MODIFIER_KEYS.has(event.key)) {
+      dispatchLassoTracking(editor, lastClientPointRef.current, event);
     }
+  };
 
-    const handleModifierChange = (event: KeyboardEvent) => {
-      if (lastClientPointRef.current && MODIFIER_KEYS.has(event.key)) {
-        dispatchLassoTracking(editor, lastClientPointRef.current, event);
-      }
-    };
-
-    window.addEventListener("keydown", handleModifierChange);
-    window.addEventListener("keyup", handleModifierChange);
-    return () => {
-      window.removeEventListener("keydown", handleModifierChange);
-      window.removeEventListener("keyup", handleModifierChange);
-    };
-  }, [activeTool, editor]);
+  useTargetEvent(isLassoTool ? window : null, "keydown", handleModifierChange);
+  useTargetEvent(isLassoTool ? window : null, "keyup", handleModifierChange);
 
   return useCallback(
     (event: ReactPointerEvent) => {
@@ -63,7 +58,7 @@ export const useCanvasLassoTracking = () => {
 };
 
 const dispatchLassoTracking = (
-  editor,
+  editor: Editor,
   clientPoint: { x: number; y: number },
   { altKey, shiftKey }: Modifiers
 ) => {

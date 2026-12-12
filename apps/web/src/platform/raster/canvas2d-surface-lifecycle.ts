@@ -89,19 +89,7 @@ export const prepareSurface = async (
 ): Promise<SurfaceRecord> => {
   const canvas = capabilities.createCanvas(input.width, input.height);
   const context = requireCanvas2dContext(canvas);
-  const decodeStartedAt = getPerfNow();
-  incrementPerfCounter(PERF_COUNTERS.rasterSurfaceDecodeCount);
-  const image = await capabilities.decodeImage(input.src);
-  const decodeEndedAt = getPerfNow();
-
-  recordPerfSpan({
-    depth: 0,
-    durationMs: decodeEndedAt - decodeStartedAt,
-    endMs: decodeEndedAt,
-    label: PERF_SPANS.rasterSurfaceDecode,
-    startMs: decodeStartedAt,
-  });
-
+  const src = input.src ?? "";
   const bounds = input.bounds ?? {
     height: input.height,
     width: input.width,
@@ -114,16 +102,32 @@ export const prepareSurface = async (
     x: bounds.x,
     y: bounds.y,
   };
-  const scaleX = input.width / bounds.width;
-  const scaleY = input.height / bounds.height;
 
-  context.drawImage(
-    image,
-    (sourceBounds.x - bounds.x) * scaleX,
-    (sourceBounds.y - bounds.y) * scaleY,
-    sourceBounds.width * scaleX,
-    sourceBounds.height * scaleY
-  );
+  if (src) {
+    const decodeStartedAt = getPerfNow();
+    incrementPerfCounter(PERF_COUNTERS.rasterSurfaceDecodeCount);
+    const image = await capabilities.decodeImage(src);
+    const decodeEndedAt = getPerfNow();
+
+    recordPerfSpan({
+      depth: 0,
+      durationMs: decodeEndedAt - decodeStartedAt,
+      endMs: decodeEndedAt,
+      label: PERF_SPANS.rasterSurfaceDecode,
+      startMs: decodeStartedAt,
+    });
+
+    const scaleX = input.width / bounds.width;
+    const scaleY = input.height / bounds.height;
+
+    context.drawImage(
+      image,
+      (sourceBounds.x - bounds.x) * scaleX,
+      (sourceBounds.y - bounds.y) * scaleY,
+      sourceBounds.width * scaleX,
+      sourceBounds.height * scaleY
+    );
+  }
 
   return {
     cachedSnapshot: null,
@@ -138,7 +142,7 @@ export const prepareSurface = async (
       x: bounds.x,
       y: bounds.y,
     },
-    source: input.src,
+    source: src,
     surface: createCanvas2dRasterSurface(
       canvas,
       capabilities,

@@ -1,11 +1,6 @@
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
+import { useElementSize } from "../../../platform/use-element-size";
 import { useCommentDismissal } from "./use-comment-dismissal";
 
 const OFFSET_X = 32;
@@ -26,7 +21,7 @@ export const CommentPopoverFrame = ({
   const editor = useEditor();
   const ref = useRef<HTMLDivElement>(null);
   useCommentDismissal(ref);
-  useRenderOnResize(editor.hostRef);
+  useElementSize(editor.hostRef);
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -56,21 +51,4 @@ export const CommentPopoverFrame = ({
       {children}
     </div>
   );
-};
-
-const useRenderOnResize = (element: HTMLElement | null) => {
-  const [, setRevision] = useState(0);
-
-  useEffect(() => {
-    if (!element) {
-      return;
-    }
-
-    const observer = new ResizeObserver(() =>
-      setRevision((revision) => revision + 1)
-    );
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [element]);
 };

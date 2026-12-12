@@ -1,3 +1,5 @@
+import type { Editor } from "@punchpress/engine";
+
 // A placed shell's durable world placement: its unrotated frame box, and the
 // node's own transform on the inner element.
 export interface NodeShellState {
@@ -17,28 +19,37 @@ export interface PlacementElements {
   transformElement: HTMLElement;
 }
 
-export const getNodeShellState = (editor, nodeId): NodeShellState | null => {
+export const getNodeShellState = (
+  editor: Editor,
+  nodeId: string
+): NodeShellState | null => {
   const node = editor.getNode(nodeId);
   const frame =
     (editor.editingNodeId === nodeId && editor.editingRenderFrame) ||
     editor.getNodeRenderFrame(nodeId);
 
-  if (!(frame && node)) {
+  if (!(frame?.bounds && node)) {
     return null;
   }
 
   const writableBounds = editor.getRasterWritableBounds(nodeId);
+  const nodeTransformX = "transform" in node ? (node.transform?.x ?? 0) : 0;
+  const nodeTransformY = "transform" in node ? (node.transform?.y ?? 0) : 0;
+  const nodeWidth =
+    "width" in node && typeof node.width === "number" ? node.width : 0;
+  const nodeHeight =
+    "height" in node && typeof node.height === "number" ? node.height : 0;
   const bounds = writableBounds
     ? {
         height: writableBounds.height,
-        minX: (node.transform?.x || 0) + writableBounds.x,
-        minY: (node.transform?.y || 0) + writableBounds.y,
+        minX: nodeTransformX + writableBounds.x,
+        minY: nodeTransformY + writableBounds.y,
         width: writableBounds.width,
       }
     : frame.bounds;
   const transformOrigin = writableBounds
-    ? `${node.width / 2 - writableBounds.x}px ${
-        node.height / 2 - writableBounds.y
+    ? `${nodeWidth / 2 - writableBounds.x}px ${
+        nodeHeight / 2 - writableBounds.y
       }px`
     : "center center";
 
@@ -70,7 +81,7 @@ export const getShellKey = (shellState: NodeShellState | null) => {
 };
 
 export const getPlacementElements = (
-  editor,
+  editor: Editor,
   nodeId: string
 ): PlacementElements | null => {
   const transformElement = editor.getNodeElement(nodeId);
@@ -120,9 +131,12 @@ export const applyNodeShellState = (
 
 // Group effects live on render layers, so a dense surface's own group
 // shadow never promotes its shell.
-const hasOwnActiveEffects = (node) => {
+const hasOwnActiveEffects = (
+  node: NonNullable<ReturnType<Editor["getNode"]>>
+) => {
   return Boolean(
     node.type !== "group" &&
+    "effects" in node &&
     node.effects?.some((effect) => effect.enabled && effect.opacity > 0)
   );
 };

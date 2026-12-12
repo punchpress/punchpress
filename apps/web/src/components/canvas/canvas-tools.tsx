@@ -1,4 +1,8 @@
-import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "@punchpress/engine";
+import {
+  ARTBOARD_HEIGHT,
+  ARTBOARD_WIDTH,
+  type Editor,
+} from "@punchpress/engine";
 import {
   ArtboardIcon,
   BrushIcon,
@@ -95,7 +99,7 @@ export const LASSO_OPTIONS = [
 
 export const ARTBOARD_ICON = ArtboardIcon;
 
-export const addArtboardToCurrentView = (editor) => {
+export const addArtboardToCurrentView = (editor: Editor) => {
   const shouldFitArtboard = editor.nodes.every((node) => node.type === "empty");
   const viewportCenter = editor.getViewportCenter() || {
     x: ARTBOARD_WIDTH / 2,

@@ -1,4 +1,8 @@
-import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
+import {
+  type Editor,
+  incrementPerfCounter,
+  PERF_COUNTERS,
+} from "@punchpress/engine";
 import { CheckIcon, CloseIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -22,13 +26,21 @@ export const CanvasPixelSelectionTransformOverlay = () => {
   return <ActivePixelSelectionTransformOverlay overlay={overlay} />;
 };
 
-const ActivePixelSelectionTransformOverlay = ({ overlay }) => {
+type PixelSelectionTransformOverlayData = NonNullable<
+  ReturnType<Editor["pixelSelection"]["transform"]["getOverlay"]>
+>;
+
+const ActivePixelSelectionTransformOverlay = ({
+  overlay,
+}: {
+  overlay: PixelSelectionTransformOverlayData;
+}) => {
   incrementPerfCounter(PERF_COUNTERS.renderPixelSelectionOverlay);
   const editor = useEditor();
   const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
 
   const handleSize = HANDLE_PX / zoom;
-  const byHandle = Object.fromEntries(
+  const byHandle: Record<string, { x: number; y: number }> = Object.fromEntries(
     overlay.handles.map(({ handle, point }) => [handle, point])
   );
   const outline = OUTLINE_HANDLES.map(

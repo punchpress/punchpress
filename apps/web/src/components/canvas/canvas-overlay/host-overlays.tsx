@@ -1,7 +1,6 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
-import { useEffect, useState } from "react";
-import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
+import { useViewportChangeRevision } from "../../../editor-react/use-viewport-change-revision";
 import { useComponents } from "../../../embed/components-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CommentsOverlay } from "../comments/comments-overlay";
@@ -17,25 +16,11 @@ import {
 // Host-anchored overlay stack. Stage-local previews live in CanvasStageOverlays.
 export const CanvasHostOverlays = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasOverlay);
-  const editor = useEditor();
   const { SelectionToolbar } = useComponents();
   const isRasterCropping = useEditorValue((_, state) =>
     Boolean(state.rasterCropSession)
   );
-  const [viewportRevision, setViewportRevision] = useState(0);
-
-  useEffect(() => {
-    const handleViewportChange = () => {
-      setViewportRevision((value) => value + 1);
-    };
-    editor.onViewportChange = handleViewportChange;
-
-    return () => {
-      if (editor.onViewportChange === handleViewportChange) {
-        editor.onViewportChange = null;
-      }
-    };
-  }, [editor]);
+  const viewportRevision = useViewportChangeRevision();
 
   // Comments stay mounted through a raster crop, hidden, so drafts survive.
   return (

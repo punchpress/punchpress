@@ -3,7 +3,11 @@ import { CanvasTextEditUnderline } from "../visuals/text-edit-underline";
 import { CanvasMultiSelectionForeground } from "./multi-selection-foreground";
 import { CanvasSingleSelectionForeground } from "./single-selection-foreground";
 
-export const CanvasSelectionForeground = ({ viewportRevision }) => {
+export const CanvasSelectionForeground = ({
+  viewportRevision,
+}: {
+  viewportRevision: number;
+}) => {
   const overlayState = useEditorValue((editor) => {
     return editor.getCanvasTransformOverlayState();
   });

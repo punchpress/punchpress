@@ -1,16 +1,9 @@
-import { getRasterSampling } from "@punchpress/engine";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { getRasterSampling, type RasterSampling } from "@punchpress/engine";
+import { useCallback, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
+import { useResidentRasterSurface } from "../../../editor-react/use-resident-raster-surface";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import {
   CanvasExactRaster,
@@ -20,7 +13,47 @@ import { CanvasNativeRasterImage } from "./canvas-native-raster-image";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
 import { getRasterPresentationFootprint } from "./canvas-raster-presentation";
 
-export const CanvasRasterImage = (props) => {
+export interface CanvasRasterImageProps {
+  baseHeight?: number;
+  baseWidth?: number;
+  baseX?: number;
+  baseY?: number;
+  height: number;
+  nodeId: string;
+  opacity?: number;
+  pixelGridSurface?: "crop" | "node";
+  renderRootNodeId?: string;
+  src: string;
+  transform?: string;
+  width: number;
+}
+
+interface RasterPixelGridBaseProps {
+  baseHeight?: number;
+  baseWidth?: number;
+  baseX?: number;
+  baseY?: number;
+  height: number;
+  nodeId: string;
+  renderRootNodeId: string;
+  surface?: "crop" | "node";
+  width: number;
+}
+
+interface RasterCanvasProps {
+  artworkOpacity?: number;
+  canvas: HTMLCanvasElement;
+  height: number;
+  pixelGridProps: RasterPixelGridBaseProps;
+  sampling: RasterSampling;
+  subscribeToSource: (listener: () => void) => () => void;
+  testId: string;
+  width: number;
+  x: number;
+  y: number;
+}
+
+export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
   const editor = useEditor();
   const activeClipId = useId();
   const residentSurface = useResidentRasterSurface(props);
@@ -156,7 +189,7 @@ const RasterCanvas = ({
   width,
   x,
   y,
-}) => {
+}: RasterCanvasProps) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const display = useMemo(
     () => ({ height, width, x, y }),
@@ -258,80 +291,4 @@ const RasterCanvas = ({
       />
     </g>
   );
-};
-
-const useResidentRasterSurface = ({
-  baseHeight,
-  baseWidth,
-  baseX,
-  baseY,
-  height,
-  nodeId,
-  src,
-  width,
-}) => {
-  const editor = useEditor();
-  const runtime = editor.rasterSurface;
-  const subscribe = useCallback(
-    (listener) => runtime?.subscribe?.(listener) || (() => undefined),
-    [runtime]
-  );
-  const getSnapshot = useCallback(
-    () => runtime?.getPresentation?.(nodeId) || null,
-    [nodeId, runtime]
-  );
-  const presentation = useSyncExternalStore(subscribe, getSnapshot, () => null);
-
-  useEffect(() => {
-    if (!(src && runtime?.ensureSurface && !presentation)) {
-      return;
-    }
-
-    let active = true;
-
-    const sourceBounds = {
-      height: baseHeight ?? height,
-      width: baseWidth ?? width,
-      x: baseX ?? 0,
-      y: baseY ?? 0,
-    };
-    const bounds = editor.getRasterSurfaceBounds(nodeId) ?? sourceBounds;
-    const pixelSize = editor.getRasterSurfacePixelSize(nodeId) ?? {
-      height: Math.max(1, Math.ceil(bounds.height)),
-      width: Math.max(1, Math.ceil(bounds.width)),
-    };
-
-    runtime
-      .ensureSurface({
-        bounds,
-        height: pixelSize.height,
-        id: nodeId,
-        sourceBounds,
-        src,
-        width: pixelSize.width,
-      })
-      .catch((error) => {
-        if (active) {
-          console.error("Failed to prepare Canvas2D Raster surface", error);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [
-    baseHeight,
-    baseWidth,
-    baseX,
-    baseY,
-    editor,
-    height,
-    nodeId,
-    presentation,
-    runtime,
-    src,
-    width,
-  ]);
-
-  return presentation;
 };

@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 const STROKE_SCREEN_PX = 1.5;
@@ -37,7 +38,7 @@ export const CollaboratorSelection = ({
   );
 };
 
-const selectCornerPoints = (nodeId: string) => (editor) => {
+const selectCornerPoints = (nodeId: string) => (editor: Editor) => {
   if (!editor.getNode(nodeId)) {
     return null;
   }
@@ -45,6 +46,8 @@ const selectCornerPoints = (nodeId: string) => (editor) => {
   const corners = editor.getNodeWorldCorners(nodeId);
 
   return corners.length > 0
-    ? corners.map((point) => `${point.x},${point.y}`).join(" ")
+    ? corners
+        .map((point: { x: number; y: number }) => `${point.x},${point.y}`)
+        .join(" ")
     : null;
 };

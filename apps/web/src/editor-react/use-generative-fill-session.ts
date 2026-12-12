@@ -1,0 +1,124 @@
+import type { SelectionEditResult } from "@punchpress/engine";
+import { useEffect, useRef, useState } from "react";
+import { useEditor } from "./use-editor";
+import { useEditorPreviewValue } from "./use-editor-preview-value";
+
+export type GenerativeFillState =
+  | { phase: "closed" }
+  | { phase: "pending"; prompt: string }
+  | { phase: "prompting"; prompt: string };
+
+export interface GenerativeFillToast {
+  message: string;
+  type: "error" | "info" | "warning";
+}
+
+interface Outcome {
+  next: "closed" | "prompting";
+  toast?: GenerativeFillToast;
+}
+
+const OUTCOMES: Record<SelectionEditResult, Outcome> = {
+  applied: { next: "closed" },
+  cancelled: { next: "prompting" },
+  failed: {
+    next: "prompting",
+    toast: { message: "Generative Fill failed. Try again.", type: "error" },
+  },
+  stale: {
+    next: "closed",
+    toast: {
+      message:
+        "The selection changed, so the Generative Fill result was dropped.",
+      type: "info",
+    },
+  },
+  unavailable: {
+    next: "closed",
+    toast: { message: "Generative Fill is unavailable.", type: "warning" },
+  },
+};
+
+const abortRequest = (controllerRef: { current: AbortController | null }) => {
+  controllerRef.current?.abort();
+  controllerRef.current = null;
+};
+
+export const useGenerativeFillSession = (
+  onToast: (toast: GenerativeFillToast) => void
+) => {
+  const editor = useEditor();
+  const [state, setState] = useState<GenerativeFillState>({ phase: "closed" });
+  const controllerRef = useRef<AbortController | null>(null);
+  const hasSelection = useEditorPreviewValue((activeEditor) =>
+    Boolean(activeEditor.pixelSelection.current)
+  );
+
+  useEffect(() => () => abortRequest(controllerRef), []);
+
+  useEffect(() => {
+    if (!hasSelection) {
+      abortRequest(controllerRef);
+      setState({ phase: "closed" });
+    }
+  }, [hasSelection]);
+
+  const generate = async () => {
+    if (state.phase !== "prompting") {
+      return;
+    }
+
+    const prompt = state.prompt.trim();
+
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setState({ phase: "pending", prompt });
+
+    let outcome: Outcome;
+
+    try {
+      outcome =
+        OUTCOMES[
+          await editor.pixelSelection.requestEdit(prompt, {
+            signal: controller.signal,
+          })
+        ];
+    } catch (error) {
+      console.error(error);
+      outcome = {
+        next: "prompting",
+        toast: {
+          message: `Generative Fill failed: ${
+            error instanceof Error ? error.message : "Unknown error."
+          }`,
+          type: "error",
+        },
+      };
+    }
+
+    if (controllerRef.current !== controller) {
+      return;
+    }
+
+    controllerRef.current = null;
+
+    if (outcome.toast) {
+      onToast(outcome.toast);
+    }
+
+    setState(
+      outcome.next === "prompting"
+        ? { phase: "prompting", prompt }
+        : { phase: "closed" }
+    );
+  };
+
+  return {
+    cancel: () => controllerRef.current?.abort(),
+    close: () => setState({ phase: "closed" }),
+    generate,
+    open: () => setState({ phase: "prompting", prompt: "" }),
+    setPrompt: (prompt: string) => setState({ phase: "prompting", prompt }),
+    state,
+  };
+};

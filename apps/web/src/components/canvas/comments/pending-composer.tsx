@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { CommentComposer } from "./comment-composer";
@@ -36,5 +37,7 @@ export const PendingComposer = () => {
   );
 };
 
-const selectPendingAnchor = (_, state) =>
-  state.comments.pending?.anchor ?? null;
+const selectPendingAnchor = (
+  _: Editor,
+  state: ReturnType<Editor["getState"]>
+) => state.comments.pending?.anchor ?? null;

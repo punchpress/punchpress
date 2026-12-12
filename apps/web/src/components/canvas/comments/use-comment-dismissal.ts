@@ -1,5 +1,6 @@
-import { type RefObject, useEffect } from "react";
+import type { RefObject } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
+import { useWindowEvent } from "../../../platform/use-window-event";
 
 // tldraw `thread-pin.tsx` and `pending-composer.tsx`: an open thread or
 // composer closes on Escape or a press outside it, whatever the tool. Pins
@@ -8,8 +9,9 @@ import { useEditor } from "../../../editor-react/use-editor";
 export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
   const editor = useEditor();
 
-  useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
+  useWindowEvent(
+    "pointerdown",
+    (event) => {
       const target = event.target;
 
       if (
@@ -22,9 +24,13 @@ export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
       }
 
       editor.closeComments();
-    };
+    },
+    true
+  );
 
-    const handleKeyDown = (event: KeyboardEvent) => {
+  useWindowEvent(
+    "keydown",
+    (event) => {
       if (event.key !== "Escape") {
         return;
       }
@@ -32,14 +38,7 @@ export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
       event.preventDefault();
       event.stopPropagation();
       editor.closeComments();
-    };
-
-    window.addEventListener("pointerdown", handlePointerDown, true);
-    window.addEventListener("keydown", handleKeyDown, true);
-
-    return () => {
-      window.removeEventListener("pointerdown", handlePointerDown, true);
-      window.removeEventListener("keydown", handleKeyDown, true);
-    };
-  }, [editor, ref]);
+    },
+    true
+  );
 };

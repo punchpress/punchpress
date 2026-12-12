@@ -140,17 +140,28 @@ const getMaskFieldValues = (editor: Editor, nodeId: string) => {
 
   const kind: MaskKind =
     state.editPart === "vectorMask" || !state.mask ? "vectorMask" : "mask";
-  const mask = node[kind];
+  const mask =
+    kind === "vectorMask"
+      ? "vectorMask" in node
+        ? node.vectorMask
+        : undefined
+      : "mask" in node
+        ? node.mask
+        : undefined;
+
+  if (!mask) {
+    return null;
+  }
 
   return {
     canApply: kind === "mask" && node.type === "image",
-    density: mask.density as number,
+    density: mask.density,
     editPart: state.editPart,
-    enabled: mask.enabled as boolean,
-    feather: mask.feather as number,
+    enabled: mask.enabled,
+    feather: mask.feather,
     hasMask: Boolean(state.mask),
     hasVectorMask: Boolean(state.vectorMask),
-    inverted: kind === "vectorMask" && Boolean(mask.invert),
+    inverted: kind === "vectorMask" && "invert" in mask && Boolean(mask.invert),
     kind,
   };
 };

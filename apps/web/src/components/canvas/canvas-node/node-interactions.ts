@@ -1,14 +1,24 @@
 import {
+  type Editor,
   hasPointerMovedAtLeast,
-  measurePerf,
-  PERF_SPANS,
   recordPerfSpan,
-  round,
 } from "@punchpress/engine";
-import { attachCanvasGestureEvents } from "../canvas-gesture-events";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import {
+  attachCanvasGestureEvents,
+  type GesturePointer,
+} from "../canvas-gesture-events";
 import { getCanvasDeepLeafNodeIdAtPoint } from "../canvas-overlay/vector-path/canvas-node-hit-target";
 
-export const getCanvasPoint = (editor, clientX, clientY) => {
+export { startCanvasNodeDragSession } from "./node-drag-session";
+
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+
+export const getCanvasPoint = (
+  editor: Editor,
+  clientX: number,
+  clientY: number
+) => {
   const viewer = editor.viewerRef;
   const host = editor.hostRef;
 
@@ -24,7 +34,7 @@ export const getCanvasPoint = (editor, clientX, clientY) => {
   };
 };
 
-export const recordPointerHandlerSpan = (label, startMs) => {
+export const recordPointerHandlerSpan = (label: string, startMs: number) => {
   const endMs = performance.now();
 
   recordPerfSpan({
@@ -42,6 +52,12 @@ export const shouldStartNodeDrag = ({
   isSelectionTargetSelected,
   node,
   nodeEditCapabilities,
+}: {
+  editor: Editor;
+  event: { altKey: boolean; shiftKey: boolean };
+  isSelectionTargetSelected: boolean;
+  node: EditorNode;
+  nodeEditCapabilities?: { hasExpandedHitBounds?: boolean } | null;
 }) => {
   const pathEditingNodeId = editor.pathEditingNodeId;
   const shouldDragSelectedPathNode = Boolean(
@@ -62,7 +78,15 @@ export const shouldStartNodeDrag = ({
   );
 };
 
-export const shouldDirectEnterPathEditing = ({ editor, event, nodeId }) => {
+export const shouldDirectEnterPathEditing = ({
+  editor,
+  event,
+  nodeId,
+}: {
+  editor: Editor;
+  event: { altKey: boolean; shiftKey: boolean };
+  nodeId: string;
+}) => {
   if (
     event.shiftKey ||
     event.altKey ||
@@ -80,41 +104,11 @@ export const shouldDirectEnterPathEditing = ({ editor, event, nodeId }) => {
 };
 
 export const getCanvasInteractionNodeId = (
-  editor,
-  activeTool,
-  nodeId,
-  event
+  editor: Editor,
+  activeTool: string,
+  nodeId: string,
+  event: { clientX: number; clientY: number }
 ) => {
-  const node = editor.getNode(nodeId);
-
-  if (!(
-    activeTool === "node" ||
-    editor.focusedGroupId ||
-    editor.pathEditingNodeId
-  )) {
-    if (node?.type === "group" || node?.type === "vector") {
-      return getCanvasDeepLeafNodeIdAtPoint(
-        editor,
-        event.clientX,
-        event.clientY
-      );
-    }
-
-    // A press resolves through the canvas so artwork hit behind this layer
-    // wins; otherwise it stays here, since a layer's bounds are its hit area.
-    return (
-      getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY) ||
-      nodeId
-    );
-  }
-
-  return (
-    getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY) ||
-    nodeId
-  );
-};
-
-export const getCanvasHoverNodeId = (editor, event, nodeId) => {
   const node = editor.getNode(nodeId);
   const deepNodeId = getCanvasDeepLeafNodeIdAtPoint(
     editor,
@@ -122,17 +116,32 @@ export const getCanvasHoverNodeId = (editor, event, nodeId) => {
     event.clientY
   );
 
-  if (!(editor.focusedGroupId || editor.pathEditingNodeId)) {
-    if (node?.type === "group" || node?.type === "vector") {
-      return deepNodeId
-        ? editor.getSelectionTargetNodeId(deepNodeId) || deepNodeId
-        : null;
-    }
-
-    return deepNodeId
-      ? editor.getSelectionTargetNodeId(deepNodeId) || deepNodeId
-      : null;
+  if (
+    !(
+      activeTool === "node" ||
+      editor.focusedGroupId ||
+      editor.pathEditingNodeId
+    ) &&
+    (node?.type === "group" || node?.type === "vector")
+  ) {
+    return deepNodeId;
   }
+
+  // A press resolves through the canvas so artwork hit behind this layer
+  // wins; otherwise it stays here, since a layer's bounds are its hit area.
+  return deepNodeId || nodeId;
+};
+
+export const getCanvasHoverNodeId = (
+  editor: Editor,
+  event: { clientX: number; clientY: number },
+  _nodeId: string
+) => {
+  const deepNodeId = getCanvasDeepLeafNodeIdAtPoint(
+    editor,
+    event.clientX,
+    event.clientY
+  );
 
   return deepNodeId
     ? editor.getSelectionTargetNodeId(deepNodeId) || deepNodeId
@@ -143,6 +152,10 @@ export const clearSelectionFromUnpaintedNodeHit = ({
   activeTool,
   editor,
   event,
+}: {
+  activeTool: string;
+  editor: Editor;
+  event: { preventDefault: () => void; stopPropagation: () => void };
 }) => {
   if (activeTool !== "pointer") {
     return false;
@@ -155,112 +168,20 @@ export const clearSelectionFromUnpaintedNodeHit = ({
   return true;
 };
 
-export const startCanvasNodeDragSession = ({
-  editor,
-  event,
-  isSelectionTargetSelected,
-  nodeId,
-}) => {
-  event.preventDefault();
-  event.stopPropagation();
-  const dragNodeId = editor.getSelectionTargetNodeId(nodeId) || nodeId;
-  const dragNodeIds =
-    isSelectionTargetSelected && editor.selectedNodeIds.length > 1
-      ? [...editor.selectedNodeIds]
-      : undefined;
-  const startClientPoint = {
-    x: event.clientX,
-    y: event.clientY,
-  };
-  const startCanvasPoint = getCanvasPoint(editor, event.clientX, event.clientY);
-  let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
-  let didMove = false;
-  const beginDragSession = () => {
-    dragSession ??= editor.beginSelectionDrag({
-      duplicate: event.altKey,
-      nodeId: dragNodeId,
-      nodeIds: dragNodeIds,
-    });
-
-    return dragSession;
-  };
-  const prewarmFrameId = isSelectionTargetSelected
-    ? window.requestAnimationFrame(() => {
-        if (!didMove) {
-          const nextDragSession = beginDragSession();
-
-          if (nextDragSession) {
-            editor.updateSelectionDrag(nextDragSession, {
-              delta: { x: 0, y: 0 },
-            });
-          }
-        }
-      })
-    : 0;
-
-  const handlePointerMove = (moveEvent) =>
-    measurePerf(PERF_SPANS.pointerMoveHandle, () => {
-      if (!(
-        didMove ||
-        hasPointerMovedAtLeast(
-          startClientPoint,
-          { x: moveEvent.clientX, y: moveEvent.clientY },
-          "pointerDrag"
-        )
-      )) {
-        return;
-      }
-
-      didMove = true;
-
-      if (!beginDragSession()) {
-        return;
-      }
-
-      const nextCanvasPoint = getCanvasPoint(
-        editor,
-        moveEvent.clientX,
-        moveEvent.clientY
-      );
-
-      editor.updateSelectionDrag(dragSession, {
-        lockAxis: moveEvent.shiftKey,
-        offset: {
-          x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
-          y: round(nextCanvasPoint.y - startCanvasPoint.y, 2),
-        },
-        snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
-      });
-    });
-
-  const finishDrag = (cancel = false) =>
-    measurePerf(PERF_SPANS.pointerUpHandle, () => {
-      window.cancelAnimationFrame(prewarmFrameId);
-
-      if (dragSession) {
-        editor.endSelectionDrag(dragSession, { cancel: cancel || !didMove });
-      }
-    });
-
-  attachCanvasGestureEvents({
-    onCancel: () => finishDrag(true),
-    onFinish: () => finishDrag(),
-    onMove: handlePointerMove,
-    pointerId: event.pointerId,
-  });
-};
-
 export const shouldIgnoreCanvasNodePointerDown = ({
   activeTool,
   event,
   spacePressed,
-}) => {
-  return event.button !== 0 || spacePressed || activeTool === "hand";
-};
+}: {
+  activeTool: string;
+  event: { button: number };
+  spacePressed: boolean;
+}) => event.button !== 0 || spacePressed || activeTool === "hand";
 
-export const shouldDeferNodeToolIdleSelection = (editor, activeTool) => {
-  return activeTool === "node" && !editor.pathEditingNodeId;
-};
+export const shouldDeferNodeToolIdleSelection = (
+  editor: Editor,
+  activeTool: string
+) => activeTool === "node" && !editor.pathEditingNodeId;
 
 export const handleNodeToolIdlePointerDown = ({
   activeTool,
@@ -268,6 +189,12 @@ export const handleNodeToolIdlePointerDown = ({
   event,
   nodeId,
   spacePressed,
+}: {
+  activeTool: string;
+  editor: Editor;
+  event: ReactPointerEvent<HTMLElement>;
+  nodeId: string;
+  spacePressed: boolean;
 }) => {
   if (
     event.detail >= 2 ||
@@ -278,24 +205,21 @@ export const handleNodeToolIdlePointerDown = ({
     return;
   }
 
-  const startClientPoint = {
-    x: event.clientX,
-    y: event.clientY,
-  };
+  const startClientPoint = { x: event.clientX, y: event.clientY };
   const interactionNodeId = getCanvasInteractionNodeId(
     editor,
     activeTool,
     nodeId,
     event
   );
-  const node = editor.getNode(interactionNodeId);
+  const node = interactionNodeId ? editor.getNode(interactionNodeId) : null;
 
   if (!node) {
     return;
   }
 
   let didMove = false;
-  const handlePointerMove = (moveEvent) => {
+  const handlePointerMove = (moveEvent: GesturePointer) => {
     if (
       hasPointerMovedAtLeast(
         startClientPoint,
@@ -306,7 +230,7 @@ export const handleNodeToolIdlePointerDown = ({
       didMove = true;
     }
   };
-  const handlePointerEnd = (upEvent) => {
+  const handlePointerEnd = (upEvent: GesturePointer) => {
     if (didMove || editor.pathEditingNodeId) {
       return;
     }

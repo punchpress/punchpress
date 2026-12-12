@@ -1,4 +1,9 @@
-import { type CommentPin, getCommentAnchorPoint } from "@punchpress/engine";
+import {
+  type CommentPin,
+  type Editor,
+  getCommentAnchorPoint,
+} from "@punchpress/engine";
+import type { CommentAnchor } from "@punchpress/punch-schema";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -27,14 +32,19 @@ export const useCommentPins = (): HostPin[] => {
 // Re-renders when any comment record changes, and only then.
 export const useCommentRevision = () => useEditorValue(selectCommentRevision);
 
-export const useAnchorHostPoint = (anchor) => {
+export const useAnchorHostPoint = (
+  anchor: CommentAnchor | null | undefined
+) => {
   const editor = useEditor();
   useEditorViewportValue(getCameraKey);
   const point = anchor ? getCommentAnchorPoint(editor, anchor) : null;
   return point ? toHostPoint(editor, point) : null;
 };
 
-export const toHostPoint = (editor, point: { x: number; y: number }) => {
+export const toHostPoint = (
+  editor: Editor,
+  point: { x: number; y: number }
+) => {
   const rect = getHostRectFromCanvasBounds(editor, {
     height: 0,
     minX: point.x,
@@ -45,17 +55,21 @@ export const toHostPoint = (editor, point: { x: number; y: number }) => {
   return rect ? { left: rect.left, top: rect.top } : null;
 };
 
-const selectPinInputs = (_, state) => [
+type EditorState = ReturnType<Editor["getState"]>;
+
+const selectPinInputs = (_: Editor, state: EditorState) => [
   state.nodes,
   state.comments,
   state.fontRevision,
 ];
 
-const selectCommentRevision = (_, state) => state.comments.revision;
+const selectCommentRevision = (_: Editor, state: EditorState) =>
+  state.comments.revision;
 
-const getCameraKey = (editor) => {
+const getCameraKey = (editor: Editor) => {
   const viewer = editor.viewerRef;
   return `${editor.zoom}:${viewer?.getScrollLeft?.()}:${viewer?.getScrollTop?.()}`;
 };
 
-const getDragRevision = (editor) => editor.getSelectionDragPreviewRevision();
+const getDragRevision = (editor: Editor) =>
+  editor.getSelectionDragPreviewRevision();

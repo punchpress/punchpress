@@ -1,4 +1,4 @@
-import { measurePerf, PERF_SPANS } from "@punchpress/engine";
+import { type Editor, measurePerf, PERF_SPANS } from "@punchpress/engine";
 import { useLayoutEffect, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import {
@@ -112,8 +112,17 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
       sessionRef.current ??= beginPreviewSession(plan);
 
       const session = sessionRef.current;
+      const activePreview = preview;
+      if (!activePreview) {
+        return;
+      }
       const didApply = measurePerf(PERF_SPANS.renderPlacementPreview, () =>
-        applyPreviewSession(editor, session, preview, placementStateRef.current)
+        applyPreviewSession(
+          editor,
+          session,
+          activePreview,
+          placementStateRef.current
+        )
       );
 
       if (didApply) {
@@ -176,16 +185,22 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
   }, [editor, placedNodeIds]);
 };
 
-const hasTransform = (preview) => {
+const hasTransform = (
+  preview: Editor["selectionDragPreview"]
+): preview is NonNullable<Editor["selectionDragPreview"]> => {
   return Boolean(
     preview?.nodeIds?.length &&
     (preview.delta || preview.resize || preview.rotate)
   );
 };
 
-const isCameraOnlyChange = (state, previousState) => {
-  for (const key in state) {
-    if (key !== "viewport" && state[key] !== previousState[key]) {
+const isCameraOnlyChange = (state: object, previousState: object) => {
+  for (const key of Object.keys(state)) {
+    if (
+      key !== "viewport" &&
+      (state as Record<string, unknown>)[key] !==
+        (previousState as Record<string, unknown>)[key]
+    ) {
       return false;
     }
   }

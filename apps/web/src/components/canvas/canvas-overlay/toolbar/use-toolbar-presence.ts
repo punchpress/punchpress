@@ -1,39 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useExitPresence } from "../../../../platform/use-element-exit-presence";
 
 const EXIT_DURATION_MS = 80;
 
-export const useSelectionToolbarPresence = (actions, stateKey) => {
-  const [presenceState, setPresenceState] = useState(null);
-  const actionsRef = useRef(actions);
-  const isVisible = actions.length > 0;
+export interface SelectionToolbarPresenceState<TAction> {
+  actions: TAction[];
+  phase: "closing" | "open";
+}
 
-  actionsRef.current = actions;
+export const useSelectionToolbarPresence = <TAction>(
+  actions: TAction[],
+  stateKey: string
+): SelectionToolbarPresenceState<TAction> | null => {
+  const presence = useExitPresence(
+    actions,
+    actions.length > 0,
+    stateKey,
+    EXIT_DURATION_MS
+  );
 
-  useEffect(() => {
-    if (isVisible && stateKey) {
-      setPresenceState({
-        actions: actionsRef.current,
-        phase: "open",
-      });
-      return;
-    }
+  if (!presence) {
+    return null;
+  }
 
-    setPresenceState((current) =>
-      current ? { ...current, phase: "closing" } : null
-    );
-
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setPresenceState((current) =>
-        current?.phase === "closing" ? null : current
-      );
-    }, EXIT_DURATION_MS);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [isVisible, stateKey]);
-
-  return presenceState;
+  return {
+    actions: presence.value,
+    phase: presence.phase,
+  };
 };

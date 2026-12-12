@@ -177,7 +177,10 @@ const preExpandFrameRaster = async (editor: Editor) => {
   for (const point of points.slice(1)) {
     session.update({ point });
   }
-  await session.complete({ point: points.at(-1) });
+  const lastPoint = points.at(-1);
+  if (lastPoint) {
+    await session.complete({ point: lastPoint });
+  }
 };
 
 const waitForCommittedRaster = async (

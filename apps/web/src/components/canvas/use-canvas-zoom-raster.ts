@@ -1,4 +1,9 @@
-import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
+import {
+  type ContinuousZoomEndReason,
+  type Editor,
+  incrementPerfCounter,
+  PERF_COUNTERS,
+} from "@punchpress/engine";
 import { useLayoutEffect } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { getPresentationElement } from "./placement/presentation-elements";
@@ -71,7 +76,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       incrementPerfCounter(PERF_COUNTERS.renderZoomReuseRoots, hinted.length);
     };
 
-    const interrupt = (reason) => () => {
+    const interrupt = (reason: ContinuousZoomEndReason) => () => {
       editor.interruptContinuousZoom(reason);
     };
     const interruptOnBlur = interrupt("blur");
@@ -100,7 +105,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
 };
 
 // One root per top-level render item, read from the engine render tree.
-const getArtRoots = (editor): HTMLElement[] => {
+const getArtRoots = (editor: Editor): HTMLElement[] => {
   return editor.getRenderTree().items.flatMap((item) => {
     // A composite repaints its own canvas at every camera.
     if (item.kind === "composite") {

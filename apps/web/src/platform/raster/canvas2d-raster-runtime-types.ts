@@ -15,12 +15,23 @@ export interface EnsureCanvas2dRasterSurfaceInput {
   height: number;
   id: string;
   sourceBounds?: RasterBox;
-  src: string;
+  src?: string;
   width: number;
 }
 
-export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
+export interface Canvas2dRasterRuntime extends Omit<
+  RasterSurfaceResolver,
+  "createBlankSurface"
+> {
   cancelResample: (targetId: string) => void;
+  createBlankSurface: (input: {
+    bounds: RasterBox;
+    height: number;
+    id: string;
+    sourceBounds: RasterBox;
+    src?: string;
+    width: number;
+  }) => Canvas2dRasterSurface | null;
   ensureSurface: (
     input: EnsureCanvas2dRasterSurfaceInput
   ) => Promise<Canvas2dRasterPresentation>;

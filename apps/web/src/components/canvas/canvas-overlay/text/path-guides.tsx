@@ -1,5 +1,9 @@
-import { clamp } from "@punchpress/engine";
-import { useEffect, useState } from "react";
+import type { Editor } from "@punchpress/engine";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useState,
+} from "react";
 import { SwapIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -9,7 +13,10 @@ import {
   getTextPathHandleCursorToken,
   setActiveCanvasCursorToken,
 } from "../../canvas-cursor-policy";
-import { attachCanvasGestureEvents } from "../../canvas-gesture-events";
+import {
+  attachCanvasGestureEvents,
+  type GesturePointer,
+} from "../../canvas-gesture-events";
 import { CanvasGuide } from "../visuals/guide";
 import {
   CANVAS_HANDLE_BUTTON_CLASS,
@@ -19,140 +26,52 @@ import {
   getTextPathGuideMatrix,
   getTextPathHostMetrics,
   getTextPathTransformTargetStyle,
-  projectTextPathPoint,
+  type TextPathBounds,
+  type TextPathMatrix,
 } from "./path-geometry";
+import {
+  BEND_HANDLE_ICON_SIZE,
+  getBoundsCenter,
+  getCirclePathHandlePoint,
+  getProjectedUnitVector,
+  getProjectedVectorAngleDeg,
+  getScaledIconSize,
+  getTextPathCanvasPoint,
+  getTextPathHandleOffsetScale,
+  getTextPathHandlePoint,
+  getTextPathHandleVisualScale,
+  isVerticalWarpHandle,
+  POSITION_HANDLE_ICON_SIZE,
+  type TextPathGuideData,
+  type TextPathGuideHandle,
+} from "./path-handle-math";
 
-const BEND_HANDLE_ICON_SIZE = 40;
-const BEND_HANDLE_SCREEN_GAP = 10;
-const ARCH_HANDLE_SCREEN_GAP = 62;
-const POSITION_HANDLE_ICON_SIZE = 40;
-const POSITION_HANDLE_SCREEN_GAP = 10;
-const WAVE_HANDLE_SCREEN_GAP = 65;
-const WAVE_HANDLE_PAIR_GAP = 8;
 const INLINE_WARP_HANDLE_ICON_CLASS = CANVAS_HANDLE_ICON_CLASS;
 const POSITION_HANDLE_ICON_CLASS = INLINE_WARP_HANDLE_ICON_CLASS;
+const SPRING_MAX_OFFSET = 5;
+const SPRING_DAMPING = 0.15;
+const SPRING_TRANSITION = "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
 
-const easeOutCubic = (t) => {
-  return 1 - (1 - t) ** 3;
-};
+type TextPathOverlayState = NonNullable<
+  ReturnType<Editor["getTextPathOverlayState"]>
+>;
 
-const getBoundsCenter = (bounds) => {
-  if (!bounds) {
-    return null;
-  }
-
-  return {
-    x: (bounds.minX + bounds.maxX) / 2,
-    y: (bounds.minY + bounds.maxY) / 2,
-  };
-};
-
-const getCanvasPoint = (editor, clientX, clientY) => {
-  const viewer = editor.viewerRef;
-  const host = editor.hostRef;
-
-  if (!(viewer && host)) {
-    return { x: 0, y: 0 };
-  }
-
-  const rect = host.getBoundingClientRect();
-
-  return {
-    x: viewer.getScrollLeft() + (clientX - rect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - rect.top) / editor.zoom,
-  };
-};
-
-const getProjectedVector = (matrix, vector) => {
-  if (!(matrix && vector)) {
-    return null;
-  }
-
-  return {
-    x: matrix.a * vector.x + matrix.c * vector.y,
-    y: matrix.b * vector.x + matrix.d * vector.y,
-  };
-};
-
-const getProjectedVectorAngleDeg = (matrix, vector) => {
-  const projectedVector = getProjectedVector(matrix, vector);
-
-  if (!projectedVector) {
-    return 0;
-  }
-
-  return (Math.atan2(projectedVector.y, projectedVector.x) * 180) / Math.PI;
-};
-
-const getProjectedUnitVector = (matrix, vector) => {
-  const projectedVector = getProjectedVector(matrix, vector);
-
-  if (!projectedVector) {
-    return null;
-  }
-
-  const length = Math.hypot(projectedVector.x, projectedVector.y);
-
-  if (length <= 0.001) {
-    return null;
-  }
-
-  return {
-    x: projectedVector.x / length,
-    y: projectedVector.y / length,
-  };
-};
-
-const isVerticalWarpHandle = (handle) => {
-  return (
-    handle.role === "bend" ||
-    handle.role === "amplitude" ||
-    handle.role === "slant"
-  );
-};
-
-const getLowZoomScale = (zoom, minScale) => {
-  if (!Number.isFinite(zoom)) {
-    return 1;
-  }
-
-  return clamp((zoom - 0.12) / (0.55 - 0.12), 0, 1) * (1 - minScale) + minScale;
-};
-
-const getTextPathHandleVisualScale = (zoom) => {
-  return getLowZoomScale(zoom, 0.72);
-};
-
-const getTextPathHandleOffsetScale = (zoom) => {
-  if (!Number.isFinite(zoom)) {
-    return 1;
-  }
-
-  const t = clamp((zoom - 0.1) / (1 - 0.1), 0, 1);
-
-  return 0.28 + easeOutCubic(t) * 0.72;
-};
-
-const getScaledIconSize = (iconSize, scale) => {
-  return Math.round(iconSize * scale * 10) / 10;
-};
-
-const getScreenOffsetFromGap = (iconSize, scale, gap, offsetScale = 1) => {
-  return getScaledIconSize(iconSize, scale) / 2 + gap * offsetScale;
-};
-
-const getWavePairOffset = (scale, offsetScale = 1) => {
-  return (
-    getScaledIconSize(BEND_HANDLE_ICON_SIZE, scale) / 2 +
-    (WAVE_HANDLE_PAIR_GAP * offsetScale) / 2
-  );
-};
+interface SpringState {
+  dx: number;
+  dy: number;
+  key: string;
+}
 
 const TextPathHandleIcon = ({
   className,
   iconSize,
   rotationDeg = 0,
   scale = 1,
+}: {
+  className: string;
+  iconSize: number;
+  rotationDeg?: number;
+  scale?: number;
 }) => {
   const scaledIconSize = getScaledIconSize(iconSize, scale);
 
@@ -180,159 +99,6 @@ const TextPathHandleIcon = ({
   );
 };
 
-const offsetProjectedPoint = (matrix, point, localVector, screenDistance) => {
-  const projectedPoint = projectTextPathPoint(matrix, point);
-
-  if (!(projectedPoint && localVector && Number.isFinite(screenDistance))) {
-    return projectedPoint;
-  }
-
-  const projectedVector = {
-    x: matrix.a * localVector.x + matrix.c * localVector.y,
-    y: matrix.b * localVector.x + matrix.d * localVector.y,
-  };
-  const vectorLength = Math.hypot(projectedVector.x, projectedVector.y);
-
-  if (vectorLength <= 0.001) {
-    return projectedPoint;
-  }
-
-  return {
-    x: projectedPoint.x + (projectedVector.x / vectorLength) * screenDistance,
-    y: projectedPoint.y + (projectedVector.y / vectorLength) * screenDistance,
-  };
-};
-
-const offsetScreenPoint = (matrix, point, localVector, screenDistance) => {
-  if (!(point && matrix && localVector && Number.isFinite(screenDistance))) {
-    return point;
-  }
-
-  const projectedVector = {
-    x: matrix.a * localVector.x + matrix.c * localVector.y,
-    y: matrix.b * localVector.x + matrix.d * localVector.y,
-  };
-  const vectorLength = Math.hypot(projectedVector.x, projectedVector.y);
-
-  if (vectorLength <= 0.001) {
-    return point;
-  }
-
-  return {
-    x: point.x + (projectedVector.x / vectorLength) * screenDistance,
-    y: point.y + (projectedVector.y / vectorLength) * screenDistance,
-  };
-};
-
-const getCirclePathHandlePoint = (guide, handle) => {
-  if (!(guide?.kind === "circle" && handle?.point)) {
-    return handle?.point || null;
-  }
-
-  const radialVector = {
-    x: handle.point.x - guide.center.x,
-    y: handle.point.y - guide.center.y,
-  };
-  const radialLength = Math.hypot(radialVector.x, radialVector.y);
-
-  if (radialLength <= 0.001) {
-    return handle.point;
-  }
-
-  return {
-    x: guide.center.x + (radialVector.x / radialLength) * guide.radius,
-    y: guide.center.y + (radialVector.y / radialLength) * guide.radius,
-  };
-};
-
-const getTextPathHandlePoint = ({
-  guide,
-  handle,
-  matrix,
-  offsetScale,
-  scale,
-  renderCenter,
-}) => {
-  if (handle.role === "bend") {
-    return offsetProjectedPoint(
-      matrix,
-      handle.point,
-      { x: 0, y: -1 },
-      getScreenOffsetFromGap(
-        BEND_HANDLE_ICON_SIZE,
-        scale,
-        ARCH_HANDLE_SCREEN_GAP,
-        offsetScale
-      )
-    );
-  }
-
-  if (guide.kind === "wave" && guide.handleAnchorPoint) {
-    const anchoredPoint = offsetProjectedPoint(
-      matrix,
-      guide.handleAnchorPoint,
-      { x: 0, y: -1 },
-      getScreenOffsetFromGap(
-        BEND_HANDLE_ICON_SIZE,
-        scale,
-        WAVE_HANDLE_SCREEN_GAP,
-        offsetScale
-      )
-    );
-
-    return offsetScreenPoint(
-      matrix,
-      anchoredPoint,
-      { x: 1, y: 0 },
-      handle.role === "amplitude"
-        ? getWavePairOffset(scale, offsetScale)
-        : -getWavePairOffset(scale, offsetScale)
-    );
-  }
-
-  if (
-    guide.kind === "slant" &&
-    renderCenter &&
-    Number.isFinite(guide.topHandleOffsetY)
-  ) {
-    return offsetProjectedPoint(
-      matrix,
-      {
-        x: renderCenter.x,
-        y: renderCenter.y + guide.topHandleOffsetY,
-      },
-      { x: 0, y: -1 },
-      getScreenOffsetFromGap(
-        BEND_HANDLE_ICON_SIZE,
-        scale,
-        BEND_HANDLE_SCREEN_GAP,
-        offsetScale
-      )
-    );
-  }
-
-  if (guide.kind === "circle" && handle.role === "position") {
-    const circlePathPoint = getCirclePathHandlePoint(guide, handle);
-
-    return offsetProjectedPoint(
-      matrix,
-      circlePathPoint,
-      {
-        x: guide.center.x - circlePathPoint.x,
-        y: guide.center.y - circlePathPoint.y,
-      },
-      getScreenOffsetFromGap(
-        POSITION_HANDLE_ICON_SIZE,
-        scale,
-        POSITION_HANDLE_SCREEN_GAP,
-        offsetScale
-      )
-    );
-  }
-
-  return projectTextPathPoint(matrix, handle.point);
-};
-
 const getTextPathHandleIcon = ({
   guide,
   handle,
@@ -340,6 +106,13 @@ const getTextPathHandleIcon = ({
   localXAxisRotationDeg,
   matrix,
   scale,
+}: {
+  guide: TextPathGuideData;
+  handle: TextPathGuideHandle;
+  iconRotationDeg: number;
+  localXAxisRotationDeg: number;
+  matrix: TextPathMatrix;
+  scale: number;
 }) => {
   if (isVerticalWarpHandle(handle)) {
     return (
@@ -352,12 +125,14 @@ const getTextPathHandleIcon = ({
     );
   }
 
-  if (guide.kind === "circle" && handle.role === "position") {
+  if (guide.kind === "circle" && guide.center && handle.role === "position") {
     const circlePathPoint = getCirclePathHandlePoint(guide, handle);
-    const pointRotationDeg = getProjectedVectorAngleDeg(matrix, {
-      x: circlePathPoint.x - guide.center.x,
-      y: circlePathPoint.y - guide.center.y,
-    });
+    const pointRotationDeg = circlePathPoint
+      ? getProjectedVectorAngleDeg(matrix, {
+          x: circlePathPoint.x - guide.center.x,
+          y: circlePathPoint.y - guide.center.y,
+        })
+      : 0;
 
     return (
       <TextPathHandleIcon
@@ -379,11 +154,11 @@ const getTextPathHandleIcon = ({
   );
 };
 
-const SPRING_MAX_OFFSET = 5;
-const SPRING_DAMPING = 0.15;
-const SPRING_TRANSITION = "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
-
-const getTextPathGuideRenderState = (editor, overlayState, isPathEditing) => {
+const getTextPathGuideRenderState = (
+  editor: Editor,
+  overlayState: TextPathOverlayState | null,
+  isPathEditing: boolean
+) => {
   const metrics = overlayState ? getTextPathHostMetrics(editor) : null;
   const geometry = overlayState?.geometry || null;
   const node = overlayState?.node || null;
@@ -408,7 +183,8 @@ const getTextPathGuideRenderState = (editor, overlayState, isPathEditing) => {
           previewDelta
         )
       : null;
-  const guide = geometry?.guide || null;
+  const guide =
+    (geometry?.guide as TextPathGuideData | null | undefined) || null;
   const matrixTransform = matrix
     ? `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`
     : null;
@@ -431,13 +207,22 @@ const TextPathHandles = ({
   isPathEditing,
   matrix,
   nodeId,
+}: {
+  bbox: TextPathBounds | null;
+  editor: Editor;
+  guide: TextPathGuideData | null;
+  isPathEditing: boolean;
+  matrix: TextPathMatrix | null;
+  nodeId: string | null;
 }) => {
-  const [springState, setSpringState] = useState(null);
-  const shouldShowHandles = Boolean(
-    guide && matrix && nodeId && (isPathEditing || guide.kind !== "circle")
-  );
+  const [springState, setSpringState] = useState<SpringState | null>(null);
 
-  if (!shouldShowHandles) {
+  if (!(
+    guide &&
+    matrix &&
+    nodeId &&
+    (isPathEditing || guide.kind !== "circle")
+  )) {
     return null;
   }
 
@@ -451,14 +236,24 @@ const TextPathHandles = ({
   const localXAxisUnit = getProjectedUnitVector(matrix, { x: 1, y: 0 });
   const localYAxisUnit = getProjectedUnitVector(matrix, { x: 0, y: 1 });
 
-  const startHandleInteraction = (event, handle, cursorToken) => {
+  const startHandleInteraction = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    handle: TextPathGuideHandle,
+    cursorToken: string | null
+  ) => {
     event.preventDefault();
     event.stopPropagation();
 
     const session = editor.beginTextPathEdit({
-      mode: handle.role,
+      mode: handle.role as NonNullable<
+        Parameters<Editor["beginTextPathEdit"]>[0]
+      >["mode"],
       nodeId,
-      pointerCanvas: getCanvasPoint(editor, event.clientX, event.clientY),
+      pointerCanvas: getTextPathCanvasPoint(
+        editor,
+        event.clientX,
+        event.clientY
+      ),
     });
 
     if (!session) {
@@ -467,21 +262,21 @@ const TextPathHandles = ({
 
     const startClientX = event.clientX;
     const startClientY = event.clientY;
-
     const historyMark = editor.markHistoryStep(
       guide.kind === "circle" && handle.role === "position"
         ? "move text on path"
         : "adjust text warp"
     );
+
     editor.beginTextPathPositioningInteraction();
     setActiveCanvasCursorToken(
       editor.hostRef,
       getActiveTextPathHandleCursorToken(handle.role) || cursorToken
     );
 
-    const handlePointerMove = (moveEvent) => {
+    const handlePointerMove = (moveEvent: GesturePointer) => {
       editor.updateTextPathEdit(session, {
-        pointerCanvas: getCanvasPoint(
+        pointerCanvas: getTextPathCanvasPoint(
           editor,
           moveEvent.clientX,
           moveEvent.clientY
@@ -495,12 +290,9 @@ const TextPathHandles = ({
         (guide.kind === "arch" && handle.role === "bend");
 
       if (!springDisabled) {
-        const springAxis =
-          handle.role === "bend" ||
-          handle.role === "amplitude" ||
-          handle.role === "slant"
-            ? localYAxisUnit
-            : localXAxisUnit;
+        const springAxis = isVerticalWarpHandle(handle)
+          ? localYAxisUnit
+          : localXAxisUnit;
         const pointerDelta = {
           x: moveEvent.clientX - startClientX,
           y: moveEvent.clientY - startClientY,
@@ -543,15 +335,19 @@ const TextPathHandles = ({
   return guide.handles.map((handle) => {
     const isInlineWarpHandle = guide.kind !== "circle";
     const cursorToken = getTextPathHandleCursorToken(handle.role);
-    const rawPoint = getTextPathHandlePoint({
+    const point = getTextPathHandlePoint({
       guide,
       handle,
       matrix,
       offsetScale: handleOffsetScale,
-      scale: handleVisualScale,
       renderCenter,
+      scale: handleVisualScale,
     });
-    const point = rawPoint;
+
+    if (!point) {
+      return null;
+    }
+
     const icon = getTextPathHandleIcon({
       guide,
       handle,
@@ -591,45 +387,43 @@ const TextPathHandles = ({
   });
 };
 
-export const CanvasTextPathGuides = ({ viewportRevision }) => {
+export const CanvasTextPathGuides = ({
+  viewportRevision,
+}: {
+  viewportRevision: number;
+}) => {
   const editor = useEditor();
-  const [transformTargetElement, setTransformTargetElement] = useState(null);
-  const overlayState = useEditorSurfaceValue((editor) => {
-    return editor.getTextPathOverlayState();
-  });
+  const overlayState = useEditorSurfaceValue((activeEditor) =>
+    activeEditor.getTextPathOverlayState()
+  );
   const nodeId = overlayState?.node.id || null;
-  const isPathEditing = overlayState?.isPathEditing;
+  const isPathEditing = Boolean(overlayState?.isPathEditing);
 
-  useEffect(() => {
-    if (!(nodeId && !isPathEditing && editor.getNodeTransformElement(nodeId))) {
-      return;
-    }
-
-    editor.registerNodeTransformElement(nodeId, null);
-    editor.onViewportChange?.();
-  }, [editor, isPathEditing, nodeId]);
-
-  useEffect(() => {
-    if (!(nodeId && isPathEditing && transformTargetElement)) {
-      return;
-    }
-
-    editor.registerNodeTransformElement(nodeId, transformTargetElement);
-    editor.onViewportChange?.();
-
-    return () => {
-      if (editor.getNodeTransformElement(nodeId) === transformTargetElement) {
-        editor.registerNodeTransformElement(nodeId, null);
-        editor.onViewportChange?.();
+  const registerTransformTarget = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (!(nodeId && isPathEditing && element)) {
+        return;
       }
-    };
-  }, [editor, isPathEditing, nodeId, transformTargetElement]);
+
+      editor.registerNodeTransformElement(nodeId, element);
+      editor.onViewportChange?.();
+
+      return () => {
+        if (editor.getNodeTransformElement(nodeId) === element) {
+          editor.registerNodeTransformElement(nodeId, null);
+          editor.onViewportChange?.();
+        }
+      };
+    },
+    [editor, isPathEditing, nodeId]
+  );
 
   if (!overlayState) {
     return null;
   }
-  const isSelectionRotating = overlayState?.isSelectionRotating;
-  const isTextPathPositioning = overlayState?.isTextPathPositioning;
+
+  const isSelectionRotating = overlayState.isSelectionRotating;
+  const isTextPathPositioning = overlayState.isTextPathPositioning;
   const {
     geometry,
     guide,
@@ -639,14 +433,15 @@ export const CanvasTextPathGuides = ({ viewportRevision }) => {
     node,
     transformTargetStyle,
   } = getTextPathGuideRenderState(editor, overlayState, isPathEditing);
-  const shouldRenderGuide =
+  const shouldRenderGuide = Boolean(
     !isSelectionRotating &&
     guide &&
     metrics &&
     matrixTransform &&
-    (isPathEditing || isTextPathPositioning || guide.kind === "circle");
-  const startCirclePathEditing = (event) => {
-    if (guide?.kind !== "circle" || isPathEditing) {
+    (isPathEditing || isTextPathPositioning || guide.kind === "circle")
+  );
+  const startCirclePathEditing = (event: ReactPointerEvent<SVGPathElement>) => {
+    if (!(guide?.kind === "circle" && !isPathEditing && node)) {
       return;
     }
 
@@ -663,18 +458,18 @@ export const CanvasTextPathGuides = ({ viewportRevision }) => {
       className="pointer-events-none absolute inset-0 z-20"
       data-viewport-revision={viewportRevision}
     >
-      {isPathEditing && transformTargetStyle ? (
+      {isPathEditing && transformTargetStyle && node ? (
         <div
           className="canvas-text-path-target pointer-events-none absolute"
           data-node-id={node.id}
-          ref={setTransformTargetElement}
+          ref={registerTransformTarget}
           style={transformTargetStyle}
         />
       ) : null}
 
-      {shouldRenderGuide ? (
+      {shouldRenderGuide && guide && metrics && matrixTransform ? (
         <CanvasGuide
-          activePathD={guide.activePathD}
+          activePathD={guide.activePathD ?? ""}
           height={metrics.height}
           isEditing={isPathEditing}
           onActivePathPointerDown={

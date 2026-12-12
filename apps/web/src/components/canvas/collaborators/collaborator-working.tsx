@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 interface Bounds {
@@ -61,7 +62,7 @@ export const CollaboratorWorking = ({
   );
 };
 
-const selectBounds = (nodeId: string) => (editor) => {
+const selectBounds = (nodeId: string) => (editor: Editor) => {
   const bounds = editor.getNode(nodeId)
     ? editor.getNodeWorldBounds(nodeId)
     : null;

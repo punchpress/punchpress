@@ -16,7 +16,9 @@ export const getTargetSectionIndex = (scene: GroupActionScene) => {
 export const selectWithin = (editor: Editor, nodeIds: string[]) => {
   const parentId = editor.getNode(nodeIds[0])?.parentId;
 
-  editor.setFocusedGroup(editor.isGroupNode(parentId) ? parentId : null);
+  editor.setFocusedGroup(
+    parentId && editor.isGroupNode(parentId) ? parentId : null
+  );
   editor.setSelectedNodes(nodeIds);
 
   if (editor.selectedNodeIds.join() !== nodeIds.join()) {

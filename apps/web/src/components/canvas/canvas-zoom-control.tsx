@@ -3,11 +3,12 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
 } from "@punchpress/engine";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+import { useTargetEvent } from "../../platform/use-target-event";
 
 const ZOOM_DOUBLE_DISTANCE = 120;
 
@@ -34,22 +35,10 @@ export const CanvasZoomControl = () => {
 
   // A release outside the window sends no pointer end; the editor settles
   // the camera on blur, and the scrub drops its drag here.
-  useEffect(() => {
-    if (!isScrubbing) {
-      return;
-    }
-
-    const cancelScrub = () => {
-      dragRef.current = null;
-      setIsScrubbing(false);
-    };
-
-    window.addEventListener("blur", cancelScrub);
-
-    return () => {
-      window.removeEventListener("blur", cancelScrub);
-    };
-  }, [isScrubbing]);
+  useTargetEvent(isScrubbing ? window : null, "blur", () => {
+    dragRef.current = null;
+    setIsScrubbing(false);
+  });
 
   return (
     <Button

@@ -1,14 +1,17 @@
-import {
-  type CompositeNode,
-  type CompositePlan,
-  type CompositeUnit,
-  getCompositePlan,
+import type {
+  CompositeNode,
+  CompositePlan,
+  CompositeUnit,
+  Editor,
 } from "@punchpress/engine";
 import { getCachedHostRect } from "../canvas-client-point";
 import { type CompositeLayers, reset } from "./composite-layers";
 import { getMaxScale, toDomMatrix } from "./composite-matrix";
 import { paintUnit } from "./composite-painter";
+import { getCompositePreview, getUnitNodes } from "./composite-preview";
 import { getCompositeSources } from "./composite-sources";
+
+export { getUnitNodes } from "./composite-preview";
 
 interface Rect {
   height: number;
@@ -45,7 +48,7 @@ export const paintComposite = ({
 }: {
   canvas: HTMLCanvasElement;
   dirty: Rect[] | null;
-  editor;
+  editor: Editor;
   layers: CompositeLayers;
   plan: CompositePlan;
   previous: CompositeFrame | null;
@@ -64,7 +67,7 @@ export const paintComposite = ({
   const camera = new DOMMatrix()
     .scale(scale)
     .translate(-viewer.getScrollLeft(), -viewer.getScrollTop());
-  const preview = getPreview(editor, plan.unit);
+  const preview = getCompositePreview(editor, plan.unit);
   const unit = preview?.unit ?? plan.unit;
   const rect = getDeviceRect(camera, preview ? null : plan.ink, {
     height: Math.round(hostRect.height * devicePixelRatio),
@@ -274,113 +277,6 @@ const getNodeReach = (node: CompositeNode): number => {
       : 0;
 
   return Math.max(feather * 1.5, shadow, children);
-};
-
-export const getUnitNodes = (unit: CompositeUnit): CompositeNode[] =>
-  unit.kind === "node" ? [unit.node] : [unit.base, ...unit.clipped];
-
-// The drag preview moving any node of the unit: a document matrix for
-// move, rotate, and anchor scale; for a single-node frame resize, the unit
-// rebuilt as the resize would commit it.
-const getPreview = (editor, unit: CompositeUnit) => {
-  const preview = editor.selectionDragPreview;
-
-  if (!preview) {
-    return null;
-  }
-
-  const unitIds = new Set(getUnitNodeIds(unit));
-  const moving = getPreviewNodeIds(preview).filter((nodeId) =>
-    unitIds.has(nodeId)
-  );
-
-  if (moving.length === 0) {
-    return null;
-  }
-
-  const nodeUpdate = preview.resize?.nodeUpdate;
-
-  if (nodeUpdate && preview.nodeIds?.length === 1) {
-    const resized = getCompositePlan(editor, getUnitNodes(unit)[0].id, {
-      nodeId: preview.nodeIds[0],
-      nodeUpdate,
-    });
-
-    return resized
-      ? { ids: new Set(moving), matrix: null, unit: resized.unit }
-      : null;
-  }
-
-  const matrix = getPreviewMatrix(preview);
-  const ids = new Set(moving);
-
-  // Nodes under a moving node in this unit take its matrix as they paint.
-  return matrix
-    ? {
-        ids: new Set(
-          moving.filter((nodeId) => !hasAncestorIn(editor, nodeId, ids))
-        ),
-        matrix,
-        unit: null,
-      }
-    : null;
-};
-
-// Resizing a group scales each of its leaves in place (no group transform
-// carries them), so a resize preview moves every node it changes.
-const getPreviewNodeIds = (preview): string[] => [
-  ...(preview.nodeIds ?? []),
-  ...(preview.resize ? (preview.effectiveNodeIdSet ?? []) : []),
-];
-
-const getUnitNodeIds = (unit: CompositeUnit): string[] =>
-  getUnitNodes(unit).flatMap((node) => [
-    node.id,
-    ...(node.content.kind === "group"
-      ? node.content.units.flatMap(getUnitNodeIds)
-      : []),
-  ]);
-
-const hasAncestorIn = (editor, nodeId: string, ids: ReadonlySet<string>) => {
-  for (
-    let parentId = editor.getNode(nodeId)?.parentId;
-    parentId;
-    parentId = editor.getNode(parentId)?.parentId
-  ) {
-    if (ids.has(parentId)) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-const getPreviewMatrix = (preview): DOMMatrix | null => {
-  if (preview.resize) {
-    const { anchorCanvas: anchor, scale } = preview.resize;
-
-    return anchor && Number.isFinite(scale)
-      ? new DOMMatrix()
-          .translate(anchor.x, anchor.y)
-          .scale(scale)
-          .translate(-anchor.x, -anchor.y)
-      : null;
-  }
-
-  if (preview.rotate) {
-    const { centerCanvas: center, deltaRotation } = preview.rotate;
-
-    return center
-      ? new DOMMatrix()
-          .translate(center.x, center.y)
-          .rotate(deltaRotation ?? 0)
-          .translate(-center.x, -center.y)
-      : null;
-  }
-
-  return preview.delta
-    ? new DOMMatrix().translate(preview.delta.x || 0, preview.delta.y || 0)
-    : null;
 };
 
 // A mask plane rect (plane pixels) as a document rect's corners' bounds.

@@ -1,4 +1,8 @@
-import { getPixelGridTarget, shouldShowPixelGrid } from "@punchpress/engine";
+import {
+  type Editor,
+  getPixelGridTarget,
+  shouldShowPixelGrid,
+} from "@punchpress/engine";
 import { useCallback, useSyncExternalStore } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
@@ -132,6 +136,11 @@ export const CanvasRasterPixelGrid = ({
   });
   const bounds =
     presentedPlane && surface === "node" ? presentedPlane : state.bounds;
+
+  if (!bounds) {
+    return null;
+  }
+
   const pattern = (
     <CanvasPixelGridLines
       bounds={bounds}
@@ -160,14 +169,23 @@ export const CanvasRasterPixelGrid = ({
   return pattern;
 };
 
-const useRasterSampleSize = (editor, nodeId, node) => {
+const useRasterSampleSize = (
+  editor: Editor,
+  nodeId: string | null,
+  node: {
+    baseHeight?: number;
+    baseWidth?: number;
+    height: number;
+    width: number;
+  }
+) => {
   const runtime = editor.rasterSurface;
   const fallback = {
     height: Math.max(1, Math.round(node.baseHeight ?? node.height)),
     width: Math.max(1, Math.round(node.baseWidth ?? node.width)),
   };
   const subscribe = useCallback(
-    (listener) =>
+    (listener: () => void) =>
       nodeId
         ? runtime?.subscribe?.(listener) || (() => undefined)
         : () => undefined,

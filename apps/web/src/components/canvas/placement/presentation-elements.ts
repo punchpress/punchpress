@@ -5,7 +5,7 @@ import { useEditor } from "../../../editor-react/use-editor";
 // targets, so they stay out of the editor's node-element registry.
 const elementsByEditor = new WeakMap<object, Map<string, HTMLElement>>();
 
-const getElements = (editor) => {
+const getElements = (editor: object) => {
   let elements = elementsByEditor.get(editor);
 
   if (!elements) {
@@ -16,7 +16,7 @@ const getElements = (editor) => {
   return elements;
 };
 
-export const getPresentationElement = (editor, nodeId: string) => {
+export const getPresentationElement = (editor: object, nodeId: string) => {
   return getElements(editor).get(nodeId) ?? null;
 };
 

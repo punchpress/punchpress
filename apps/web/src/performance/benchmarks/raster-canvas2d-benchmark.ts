@@ -34,7 +34,7 @@ export const rasterCanvas2dBenchmark: PerformanceBenchmarkDefinition = {
     const src = createOpaquePixelSource();
 
     editor.loadDocument(createBenchmarkDocument(src));
-    await editor.rasterSurface.ensureSurface({
+    await editor.rasterSurface?.ensureSurface?.({
       height: TARGET_HEIGHT,
       id: TARGET_ID,
       src,
@@ -99,7 +99,7 @@ export const rasterCanvas2dExtremeDiagonalBenchmark: PerformanceBenchmarkDefinit
       const src = createOpaquePixelSource();
 
       editor.loadDocument(createBenchmarkDocument(src));
-      await editor.rasterSurface.ensureSurface({
+      await editor.rasterSurface?.ensureSurface?.({
         height: TARGET_HEIGHT,
         id: TARGET_ID,
         src,
@@ -137,7 +137,7 @@ export const rasterCanvas2dSquareBenchmark: PerformanceBenchmarkDefinition = {
     const src = createOpaquePixelSource();
 
     editor.loadDocument(createBenchmarkDocument(src, 5000, 5000));
-    await editor.rasterSurface.ensureSurface({
+    await editor.rasterSurface?.ensureSurface?.({
       height: 5000,
       id: TARGET_ID,
       src,

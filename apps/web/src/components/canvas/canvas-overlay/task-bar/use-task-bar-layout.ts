@@ -1,14 +1,15 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import type { Editor } from "@punchpress/engine";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useToolbarAnchorLayout } from "../toolbar/use-toolbar-anchor-layout";
 import { getTaskBarPosition } from "./task-bar-position";
+
+interface SelectionScreenRect {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
 
 const EMPTY_SIZE = { height: 0, width: 0 };
 
@@ -20,26 +21,31 @@ const EMPTY_SIZE = { height: 0, width: 0 };
 export const useTaskBarLayout = () => {
   const editor = useEditor();
   const rect = useSelectionScreenRect(editor);
-  const barRef = useRef<HTMLDivElement | null>(null);
   const [barSize, setBarSize] = useState(EMPTY_SIZE);
-  const isVisible = Boolean(rect);
 
   useToolbarAnchorLayout(editor);
 
-  useEffect(() => {
-    const bar = barRef.current;
-
-    if (!(isVisible && bar && typeof ResizeObserver !== "undefined")) {
+  const barRef = useCallback((bar: HTMLDivElement | null) => {
+    if (!(bar && typeof ResizeObserver !== "undefined")) {
       return;
     }
 
-    const observer = new ResizeObserver(() => {
-      setBarSize({ height: bar.offsetHeight, width: bar.offsetWidth });
-    });
+    const updateSize = () => {
+      setBarSize((current) => {
+        const nextHeight = bar.offsetHeight;
+        const nextWidth = bar.offsetWidth;
+        if (current.height === nextHeight && current.width === nextWidth) {
+          return current;
+        }
+        return { height: nextHeight, width: nextWidth };
+      });
+    };
 
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [isVisible]);
+  }, []);
 
   const host = editor.hostRef;
   const position =
@@ -54,7 +60,7 @@ export const useTaskBarLayout = () => {
   return { barRef, isMeasured: barSize.width > 0, position };
 };
 
-const useSelectionScreenRect = (editor) => {
+const useSelectionScreenRect = (editor: Editor): SelectionScreenRect | null => {
   const subscribe = useCallback(
     (listener: () => void) => {
       const unsubscribers = [
@@ -74,12 +80,15 @@ const useSelectionScreenRect = (editor) => {
   const getSnapshot = () => toRectKey(editor.pixelSelection.getTaskBarRect());
   const key = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  return useMemo(() => (key ? JSON.parse(key) : null), [key]);
+  return useMemo(
+    () => (key ? (JSON.parse(key) as SelectionScreenRect) : null),
+    [key]
+  );
 };
 
 // A primitive snapshot keeps useSyncExternalStore stable between camera
 // frames that do not move the rect by a whole pixel.
-const toRectKey = (rect) =>
+const toRectKey = (rect: SelectionScreenRect | null) =>
   rect
     ? JSON.stringify({
         height: Math.round(rect.height),

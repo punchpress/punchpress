@@ -1,30 +1,39 @@
+import type { Editor } from "@punchpress/engine";
 import { useMemo } from "react";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 
-const getPathPointKey = (point) => {
+type EditorState = ReturnType<Editor["getState"]>;
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type PathPointSelection = NonNullable<EditorState["pathEditingPoint"]>;
+
+const getPathPointKey = (point: PathPointSelection | null | undefined) => {
   return point ? `${point.contourIndex}:${point.segmentIndex}` : "none";
 };
 
-const getPathPointsKey = (points) => {
+const getPathPointsKey = (points: readonly PathPointSelection[]) => {
   return points.map((point) => getPathPointKey(point)).join("|") || "none";
 };
 
 const getSelectedPathPointCornerControlKind = (
-  editor,
-  editableNode,
-  selectedPathPoint
+  editor: Editor,
+  editableNode: EditorNode | null,
+  selectedPathPoint: PathPointSelection | null
 ) => {
   if (!(editableNode?.id && selectedPathPoint)) {
     return null;
   }
 
-  return (
-    editor.getPathPointCornerControl(editableNode.id, selectedPathPoint)
-      ?.kind || null
+  const control = editor.getPathPointCornerControl(
+    editableNode.id,
+    selectedPathPoint
   );
+
+  return control && "kind" in control && typeof control.kind === "string"
+    ? control.kind
+    : null;
 };
 
-const getVisibleSelectedNodeIds = (editor, state) => {
+const getVisibleSelectedNodeIds = (editor: Editor, state: EditorState) => {
   return state.selectedNodeIds.filter((nodeId) => {
     return (
       editor.isNodeEffectivelyVisible(nodeId) &&
@@ -33,7 +42,10 @@ const getVisibleSelectedNodeIds = (editor, state) => {
   });
 };
 
-const getEditableToolbarNodeState = (editor, visibleSelectedNodeIds) => {
+const getEditableToolbarNodeState = (
+  editor: Editor,
+  visibleSelectedNodeIds: readonly string[]
+) => {
   if (visibleSelectedNodeIds.length !== 1) {
     return {
       editableNode: null,
@@ -58,7 +70,11 @@ const getEditableToolbarNodeState = (editor, visibleSelectedNodeIds) => {
   };
 };
 
-const NO_PATH_POINTS: unknown[] = [];
+const NO_PATH_POINTS: PathPointSelection[] = [];
+
+export type SelectionToolbarState = NonNullable<
+  ReturnType<typeof useSelectionToolbarState>
+>;
 
 // The selector returns primitives (and live path-editing references) so a
 // property edit on the selected node does not re-render the toolbar; the
@@ -98,7 +114,7 @@ export const useSelectionToolbarState = () => {
   }, [toolbarValues]);
 };
 
-const selectSelectionToolbarValues = (editor, state) => {
+const selectSelectionToolbarValues = (editor: Editor, state: EditorState) => {
   if (state.editingNodeId || state.rasterCropSession) {
     return null;
   }
@@ -135,15 +151,21 @@ const selectSelectionToolbarValues = (editor, state) => {
   const primaryPathPointKey = getPathPointKey(selectedPathPoint);
   const selectionBooleanOperations = editor.getSelectionBooleanOperations(
     visibleSelectedNodeIds
-  );
+  ) as {
+    exclude?: boolean;
+    hasAny: boolean;
+    intersect?: boolean;
+    subtract?: boolean;
+    unite?: boolean;
+  };
 
   return {
     canBoolean: selectionBooleanOperations.hasAny,
     canEditPath: Boolean(selectedEditCapabilities?.canEditPath),
-    canExclude: selectionBooleanOperations.exclude,
-    canIntersect: selectionBooleanOperations.intersect,
-    canSubtract: selectionBooleanOperations.subtract,
-    canUnite: selectionBooleanOperations.unite,
+    canExclude: Boolean(selectionBooleanOperations.exclude),
+    canIntersect: Boolean(selectionBooleanOperations.intersect),
+    canSubtract: Boolean(selectionBooleanOperations.subtract),
+    canUnite: Boolean(selectionBooleanOperations.unite),
     hasPathEditingMode: Boolean(selectedEditCapabilities?.requiresPathEditing),
     isPathEditing,
     // Path actions query live contours, so path edits still re-render.

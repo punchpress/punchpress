@@ -1,13 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import type { Editor, ToolId } from "@punchpress/engine";
+import { useLayoutEffect, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useLiveViewportPresentation } from "../../editor-react/use-editor-viewport-presentation";
+import { useTargetEvent } from "../../platform/use-target-event";
+import { useThrottledHostPointer } from "../../platform/use-throttled-host-pointer";
 import { getCachedHostRect } from "./canvas-client-point";
 
 interface BrushCursorPosition {
@@ -24,7 +21,7 @@ const hasBrushCursor = (toolId: string) => {
   return isRasterTool(toolId) || toolId === "quickSelection";
 };
 
-const getBrushCursorSize = (editor, toolId: string): number | null => {
+const getBrushCursorSize = (editor: Editor, toolId: ToolId): number | null => {
   return toolId === "quickSelection"
     ? editor.selectionToolSettings.quickSelectionSize
     : (editor.getBrushToolSettings(toolId)?.size ?? null);
@@ -56,7 +53,10 @@ const getBrushCursorPosition = (
   };
 };
 
-const getActiveTargetRevision = (editor, state) => {
+const getActiveTargetRevision = (
+  editor: Editor,
+  state: ReturnType<Editor["getState"]>
+) => {
   const parts: string[] = [
     state.activeLayerId || "",
     state.selectedNodeIds.join(","),
@@ -70,9 +70,10 @@ const getActiveTargetRevision = (editor, state) => {
       break;
     }
 
-    parts.push(
-      `${node.id}:${node.type}:${node.visible}:${node.locked ?? ""}:${Boolean(node.mask)}`
-    );
+    const locked = "locked" in node ? (node.locked ?? "") : "";
+    const hasMask = "mask" in node && Boolean(node.mask);
+
+    parts.push(`${node.id}:${node.type}:${node.visible}:${locked}:${hasMask}`);
     currentId = node.parentId;
   }
 
@@ -102,26 +103,17 @@ export const CanvasBrushCursor = ({
   );
   const restingPointerRef = useRef<RestingPointer | null>(null);
 
-  useEffect(() => {
-    if (!hostElement) {
-      return;
-    }
-
-    const handlePointerMove = (event: PointerEvent) => {
+  useTargetEvent(
+    hostElement,
+    "pointermove",
+    (event) => {
       restingPointerRef.current = { event, target: event.target };
-    };
-    const handlePointerLeave = () => {
-      restingPointerRef.current = null;
-    };
-
-    hostElement.addEventListener("pointermove", handlePointerMove, true);
-    hostElement.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      hostElement.removeEventListener("pointermove", handlePointerMove, true);
-      hostElement.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, [hostElement]);
+    },
+    true
+  );
+  useTargetEvent(hostElement, "pointerleave", () => {
+    restingPointerRef.current = null;
+  });
 
   return isActive ? (
     <ActiveBrushCursor
@@ -145,12 +137,22 @@ const ActiveBrushCursor = ({
     useEditorValue((editor, state) => {
       return {
         activeTool: state.activeTool,
-        brushSize: getBrushCursorSize(editor, state.activeTool),
+        brushSize: getBrushCursorSize(editor, state.activeTool as ToolId),
         resizeAnchor: state.brushResizeAnchor,
         targetRevision: getActiveTargetRevision(editor, state),
       };
     });
-  const [position, setPosition] = useState<BrushCursorPosition | null>(null);
+  const [position, setPosition] = useThrottledHostPointer(
+    hostElement,
+    (currentHost, event) =>
+      getBrushCursorPosition(
+        currentHost,
+        event,
+        isBrushCursorTarget(event.target)
+          ? event.target
+          : document.elementFromPoint(event.clientX, event.clientY)
+      )
+  );
 
   // Resolve the resting pointer after the tool switch commits: chrome under
   // it (a selection overlay) only leaves the DOM in that commit.
@@ -168,60 +170,7 @@ const ActiveBrushCursor = ({
         document.elementFromPoint(resting.event.clientX, resting.event.clientY)
       )
     );
-  }, [hostElement, restingPointerRef]);
-
-  useEffect(() => {
-    if (!hostElement) {
-      setPosition(null);
-      return;
-    }
-
-    let frameId = 0;
-    let pendingPosition: BrushCursorPosition | null = null;
-
-    const flushPosition = () => {
-      frameId = 0;
-      setPosition(pendingPosition);
-    };
-
-    const schedulePosition = (nextPosition: BrushCursorPosition | null) => {
-      pendingPosition = nextPosition;
-
-      if (frameId) {
-        return;
-      }
-
-      frameId = window.requestAnimationFrame(flushPosition);
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      schedulePosition(
-        getBrushCursorPosition(
-          hostElement,
-          event,
-          isBrushCursorTarget(event.target)
-            ? event.target
-            : document.elementFromPoint(event.clientX, event.clientY)
-        )
-      );
-    };
-
-    const handlePointerLeave = () => {
-      schedulePosition(null);
-    };
-
-    hostElement.addEventListener("pointermove", handlePointerMove, true);
-    hostElement.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      hostElement.removeEventListener("pointermove", handlePointerMove, true);
-      hostElement.removeEventListener("pointerleave", handlePointerLeave);
-
-      if (frameId) {
-        window.cancelAnimationFrame(frameId);
-      }
-    };
-  }, [hostElement]);
+  }, [hostElement, restingPointerRef, setPosition]);
 
   const point =
     position && editor.viewerRef
@@ -278,6 +227,10 @@ const ActiveBrushCursor = ({
       }
     : position;
 
+  if (!center) {
+    return null;
+  }
+
   return (
     <div
       aria-hidden="true"
@@ -291,17 +244,4 @@ const ActiveBrushCursor = ({
       }}
     />
   );
-};
-
-const useLiveViewportPresentation = (editor: ReturnType<typeof useEditor>) => {
-  useSyncExternalStore(
-    useCallback(
-      (listener) => editor.subscribeViewportPresentation(listener),
-      [editor]
-    ),
-    useCallback(() => editor.getViewportPresentationRevision(), [editor]),
-    () => 0
-  );
-
-  return editor.viewport;
 };

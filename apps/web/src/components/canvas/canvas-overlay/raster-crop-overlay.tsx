@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
+import { getCanvasClientPoint } from "../canvas-client-point";
 import { CanvasRasterImage } from "../raster/canvas-raster-image";
 
 type CropHandle = "move" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
@@ -21,7 +22,7 @@ const CORNER_HANDLE_BORDER_CLASSES = {
   sw: "border-b-2 border-l-2",
 } as const;
 
-const getImageBounds = (node) => ({
+const getImageBounds = (node: ImageNodeDocument) => ({
   height: node.height,
   maxX: node.width,
   maxY: node.height,
@@ -29,19 +30,6 @@ const getImageBounds = (node) => ({
   minY: 0,
   width: node.width,
 });
-
-const getCanvasPoint = (editor, clientX: number, clientY: number) => {
-  const rect = editor.hostRef?.getBoundingClientRect();
-
-  if (!(rect && editor.viewerRef)) {
-    return { x: 0, y: 0 };
-  }
-
-  return {
-    x: editor.viewerRef.getScrollLeft() + (clientX - rect.left) / editor.zoom,
-    y: editor.viewerRef.getScrollTop() + (clientY - rect.top) / editor.zoom,
-  };
-};
 
 const getCropRectForDrag = (
   rect: RasterCropRect,
@@ -98,11 +86,15 @@ const startCropDrag = ({
 
   event.preventDefault();
   event.stopPropagation();
-  const startWorld = getCanvasPoint(editor, event.clientX, event.clientY);
+  const startWorld = getCanvasClientPoint(editor, event.clientX, event.clientY);
   const startLocal = getNodeLocalPoint(node, getImageBounds(node), startWorld);
 
   const handlePointerMove = (moveEvent: PointerEvent) => {
-    const world = getCanvasPoint(editor, moveEvent.clientX, moveEvent.clientY);
+    const world = getCanvasClientPoint(
+      editor,
+      moveEvent.clientX,
+      moveEvent.clientY
+    );
     const local = getNodeLocalPoint(node, getImageBounds(node), world);
 
     editor.updateCrop(
@@ -341,7 +333,7 @@ const RasterCropArtwork = ({ node }: { node: ImageNodeDocument }) => (
     height={node.height}
     nodeId={node.id}
     pixelGridSurface="crop"
-    src={node.src}
+    src={node.src ?? ""}
     width={node.width}
   />
 );
