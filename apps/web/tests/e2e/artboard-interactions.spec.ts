@@ -9,7 +9,7 @@ import {
   setViewport,
 } from "./helpers/editor";
 
-const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
+const ARTBOARD_NODES = [
   {
     background: "#ffffff",
     height: 260,
@@ -56,7 +56,9 @@ const ARTBOARD_DOCUMENT = createPunchFileFromNodes([
     visible: true,
     width: 90,
   },
-] as never);
+];
+
+const ARTBOARD_DOCUMENT = createPunchFileFromNodes(ARTBOARD_NODES as never);
 
 const getNode = async (page, nodeId) => {
   const dump = await getDebugDump(page);
@@ -262,7 +264,7 @@ test(
     await loadDocument(
       page,
       createPunchFileFromNodes([
-        ...JSON.parse(ARTBOARD_DOCUMENT).nodes,
+        ...ARTBOARD_NODES,
         {
           cornerRadius: 0,
           appearance: {

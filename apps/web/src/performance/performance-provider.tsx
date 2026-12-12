@@ -108,6 +108,9 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const win = window as Window & {
       __PUNCHPRESS_PERF__?: {
+        getLiveFramesSnapshot: () => ReturnType<
+          PerformanceController["getLiveFramesSnapshot"]
+        >;
         getSnapshot: () => ReturnType<PerformanceController["getSnapshot"]>;
         listBenchmarks: () => typeof performanceBenchmarks;
         setTimingLogEnabled: (enabled: boolean) => void;
@@ -121,6 +124,7 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
     };
 
     win.__PUNCHPRESS_PERF__ = {
+      getLiveFramesSnapshot: controller.getLiveFramesSnapshot,
       getSnapshot: controller.getSnapshot,
       listBenchmarks: () => performanceBenchmarks,
       setTimingLogEnabled: (enabled: boolean) => {

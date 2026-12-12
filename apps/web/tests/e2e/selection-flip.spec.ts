@@ -113,7 +113,7 @@ test(
     const node = page.locator('[data-node-id="shape-node"]');
 
     await node.click();
-    await node.click({ button: "right" });
+    await page.locator(".canvas-single-selection").click({ button: "right" });
     await page.getByRole("menuitem", { name: "Flip vertical" }).click();
     await pauseForUi(page);
 

@@ -20,6 +20,13 @@ export const shouldBlockSelectionStart = (target: EventTarget | null) => {
         "[role='button']",
         "[role='menu']",
         "[role='menuitem']",
+        "aside",
+        "header",
+        "[data-layers-panel]",
+        "[data-titlebar]",
+        "[data-slot='rail']",
+        "[role='toolbar']",
+        "[role='dialog']",
         "[data-slot='popover-popup']",
         "[data-slot='select-popup']",
       ].join(",")
