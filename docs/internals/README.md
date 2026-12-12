@@ -1,43 +1,24 @@
 ---
-summary: Routes PunchPress internals docs for editor architecture, state, files, canvas systems, node contracts, editing systems, app shell, and performance.
+summary: Routes PunchPress internals docs covering store/history, sync, infinite canvas, mask compositing, font loading, raster runtime, document/export, overlays/interaction, and React/platform boundaries.
 read_when:
-  - locating the owner of editor behavior before refactoring
-  - deciding whether code belongs in engine, schema, React bindings, platform, or desktop shell
-  - checking system boundaries before adding a new canvas, node, tool, or document capability
+  - locating the owner of an engine or shell subsystem before refactoring
+  - checking non-obvious invariants across store, rendering, raster, export, sync, or React hot paths
 ---
 
 # Internals
 
-Internals docs describe ownership and invariants. They explain where behavior
-lives and what boundaries code must preserve.
+Internals docs preserve non-obvious ownership boundaries, data flow, and
+invariants. For the package DAG and target architecture, see
+[ARCHITECTURE.md](../../ARCHITECTURE.md).
 
 | System | Doc |
 | --- | --- |
-| Overall architecture | [Architecture overview](architecture-overview.md) |
-| Public editor command and inspection surface | [Editor facade](editor-facade.md) |
-| React bridge to the editor | [React bindings](react-bindings.md) |
-| Browser and Electron capability boundary | [Platform boundaries](platform-boundaries.md) |
-| Record store, session store, undo, lanes, and dirty state | [Store and history](store-and-history.md) |
-| SVG / folder document load/save and file identity | [Document files](document-files.md) |
-| Clipboard data ownership | [Clipboard data](clipboard-data.md) |
-| Font discovery, loading, preview, and missing-font handling | [Font loading](font-loading.md) |
-| Infinite canvas integration | [Infinite canvas](infinite-canvas.md) |
-| Selection, hover, transform, text, and vector chrome | [Overlay system](overlays.md) |
-| Selection state and transform sessions | [Selection and transform](selection-and-transform.md) |
-| Cursor precedence and canvas cursor assets | [Cursor system](cursors.md) |
-| Shared node capability seam | [Node contract](node-contract.md) |
-| Per-node geometry and behavior modules | [Node engines](node-engines.md) |
-| Geometry frames and coordinate ownership | [Geometry model](geometry-model.md) |
-| SVG and raster export ownership | [Export pipeline](export-pipeline.md) |
-| Tool state machines | [Tools](tools.md) |
-| Paper-backed vector editing boundary | [Vector editor](vector-editor.md) |
-| Raster image editing overlay, assets, buffers, and history | [Raster image editor](raster-image-editor.md) |
-| Raster stable Canvas, direct Stroke mutation, and patch history | [Raster brush runtime](raster-brush-runtime.md) |
-| Live canvas painting of masks, clipping, and mask view | [Mask compositor](mask-compositor.md) |
-| Text metrics, editing, warps, and font use | [Text system](text-system.md) |
-| Shape creation and shape-to-path behavior | [Shape system](shape-system.md) |
-| Panels, dialogs, context menus, and commands | [Panels and commands](panels-and-commands.md) |
-| Workspace tab lifecycle | [Workspace tabs](workspace-tabs.md) |
-| Rooms, sync clients, room agent peers, and the sync server | [Live sync](sync.md) |
-| Electron shell, native menus, updater, and local files | [Desktop shell](desktop-shell.md) |
-| Live frame capture, benchmarks, and slow-frame diagnostics | [Performance](performance.md) |
+| Record store, session store, undo/marks, lanes, side effects | [Store and history](store-and-history.md) |
+| Live sync rooms, clients, room agent peers, sync server | [Live sync](sync.md) |
+| Infinite canvas, react-infinite-viewer, zoom/pan, coordinate conversion | [Infinite canvas](infinite-canvas.md) |
+| Live Canvas2D mask/clip compositor and export parity | [Mask compositor](mask-compositor.md) |
+| Host font faces, local font discovery, previews, missing-font guards | [Font loading](font-loading.md) |
+| Finite resident Canvas2D raster runtime, strokes, patches, masks | [Raster runtime](raster-runtime.md) |
+| Dual-layer SVG/folder load-save, clipboard, SVG/PNG export pipeline | [Document, clipboard & export](document-and-export.md) |
+| Selection/transform sessions, centralized overlays, vector/text/tool boundaries | [Overlays & interaction](overlays-and-interaction.md) |
+| React bindings, selector update costs, workspace tabs, Electron/browser platform | [React bindings, workspace & platform](react-and-platform.md) |

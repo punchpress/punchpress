@@ -1,9 +1,9 @@
 ---
-summary: Defines PunchPress's SVG-first dual-layer storage format, plain-folder workspace layout, canonical store snapshot root, record types and ids, record lanes, node families, transforms, warps, vector contours, and validation constraints.
+summary: Defines PunchPress persistence formats (dual-layer editable SVG, plain-folder workspaces, record store schema, schema versioning/migrations, clipboard payloads, and validation rules).
 read_when:
-  - changing `packages/punch-schema/src/file-format.ts`, `svg-node-attributes.ts`, `workspace-manifest.ts`, record schemas under `records/`, or persisted node fields
-  - debugging an editable SVG, workspace folder, or store snapshot that fails validation, opens with missing records, or loses editable source data
-  - deciding whether a field belongs in a saved record or in transient editor state
+  - changing `packages/punch-schema/src/file-format.ts`, `svg-node-attributes.ts`, `workspace-manifest.ts`, record migrations, or clipboard codecs
+  - adding a node type, record type, migration sequence, or persisted field
+  - debugging save/load errors, "saved by a newer version" errors, round-trip drift, or paste precedence
 ---
 
 # Punch Format
@@ -17,7 +17,7 @@ and **plain-folder workspaces** (`punchpress.json`, `<frame>.svg`, optional
 In memory, scratchpad storage, sync rooms, clipboard, and headless benchmarks
 use a canonical serialized record store (`PunchSnapshot` / `PunchFile`, modeled
 on tldraw's store snapshots). Store schema versioning is in
-[Schema versioning](schema-migration.md).
+[Schema Versioning & Migrations](#schema-versioning--migrations) below.
 
 | Constant | Value |
 | --- | --- |
@@ -307,3 +307,34 @@ type VectorSvgSource = {
 - Every comment `threadId` resolves to a `comment-thread` record.
 - Files store durable design data only, not selection, hover, viewport,
   compiled render surfaces, Paper sessions, or overlay state.
+
+## Schema Versioning & Migrations
+
+Serialized store snapshots carry `punchFileFormatVersion` (`1`) and `schema`
+(`schemaVersion: 2`). Migrations run in `@punchpress/store`; sequences live in
+`packages/punch-schema/src/create-punch-schema.ts`.
+
+| Sequence | Scope | Migrates |
+| --- | --- | --- |
+| `com.punchpress.store` | store | entire record map |
+| `com.punchpress.document` | record | `document` records |
+| `com.punchpress.page` | record | `page` records |
+| `com.punchpress.node` | record | `node` records |
+| `com.punchpress.asset` | record | `asset` records |
+| `com.punchpress.comment-thread` | record | `comment-thread` records |
+| `com.punchpress.comment` | record | `comment` records |
+| `com.punchpress.instance-presence` | record | `instance-presence` records |
+
+- Append new migrations as `<sequenceId>/<n>`; never edit shipped ones; up-only (no `down`).
+- On load, pending migrations run ordered by `dependsOn`; missing sequences run retroactively by default.
+- Snapshots with `punchFileFormatVersion !== 1`, `schemaVersion !== 2`, unknown sequences, or newer sequence versions fail with `"This snapshot was saved by a newer version of Punch Press."`.
+- Every record passes strict validation and cross-record checks after migration; runtime renderers never invent saved values.
+
+## Clipboard Payloads
+
+Paste precedence chooses the highest-fidelity supported payload:
+
+1. **PunchPress-owned editable payload** (beats generic representations; preserves editable source data, styling, relative layout, layer order, and parent-child relationships; generates new node ids every paste; offsets repeated same-document paste).
+2. **Supported external image/file payload** (PNG and JPEG file items become image nodes through the canvas image import path).
+3. **Plain text** (becomes a text node).
+4. **Unsupported payload** (no-op).

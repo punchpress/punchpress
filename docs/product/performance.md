@@ -1,41 +1,40 @@
 ---
-summary: Defines performance as a PunchPress product constraint for responsive canvas interaction, stable overlays, large selections, and meaningful measurement surfaces.
+summary: Defines PunchPress responsiveness goals, Raster stroke budgets, the in-app Performance HUD/panel, and shared app/automation benchmark expectations.
 read_when:
-  - changing interaction hot paths, canvas overlays, node rendering, benchmark scenarios, or performance HUD behavior
-  - deciding whether a user-facing behavior needs performance budget or instrumentation
+  - changing performance budgets, the Performance HUD (`Cmd/Ctrl+Shift+P`), flame chart presentation, or benchmark scenarios
+  - investigating slow-frame regressions or discrepancies between in-app and CLI benchmark results
 ---
 
-# Performance
+# Performance, HUD & Benchmarks
 
-Performance is a product behavior: the editor must remain responsive while users
-move through real design work.
+## Responsiveness & Raster Budgets
 
-## Contract
+- Active interactions (drag, resize, rotate, scrub, brush stroke) preview on hot
+  paths and commit once at gesture end; frame cost must scale with moving
+  shells, not total document size.
+- **Raster strokes:** Target 60 FPS, first visible feedback ≤16.7 ms, ≤2 frames
+  visual lag, no Brush-owned main-thread stall >50 ms, pointer release ≤50 ms.
+  Follow-up Frame strokes reuse the resident Canvas immediately without waiting
+  on async encode; sustained curves on 5000 px Rasters preserve sampled paths;
+  edge crossings stay bounded by painted path, never off-plane drag distance.
 
-- Drag, resize, rotate, pan, and zoom should stay responsive.
-- Overlays should remain visually stable without dominating frame cost.
-- Large selections should degrade by simpler representation before they degrade
-  by latency.
-- Performance measurement should use real editor paths and deterministic
-  scenarios.
-- The app and automation share benchmark definitions.
-- Flame charts should use product and architecture labels rather than benchmark
-  fixture labels.
-- Resident and Frame-created Raster strokes target 60 FPS, first visible
-  feedback within 16.7 ms, no more than two frames of visual lag, no
-  Brush-owned main-thread stall over 50 ms, and pointer release within 50 ms.
-- A first stroke on an empty Frame should have the same ongoing drag latency as
-  later strokes after the Raster content bounds have expanded. Layer
-  materialization may add bounded one-time work, but content-bound growth must
-  not move or resize the live drawing plane.
-- A follow-up Frame stroke reuses the preceding Stroke's resident Canvas.
-  Pointer release and asynchronous persistence must not block new input.
-- Sustained curved brush input on a 5000 px Raster must retain its sampled path;
-  frame pressure must not collapse the curve into sparse straight chords.
-- Touching or crossing a Raster boundary must not replay the held stroke or
-  permanently degrade subsequent interior brush latency. The work for an edge
-  crossing is bounded by the painted path and boundary, not by the distance to
-  an out-of-bounds pointer coordinate.
+## Performance HUD (`Cmd/Ctrl+Shift+P`)
 
-See [Performance HUD](performance-hud.md), [Benchmarks](benchmarks.md), and
-[Performance operations](../operations/performance.md).
+- Accessible from Settings or `Cmd/Ctrl+Shift+P` (plus compact floating HUD).
+- Renders recent frame timing from pre-aggregated buckets so leaving it open
+  does not distort responsiveness, correlating slow frames with instrumented
+  editor spans, browser timeline events, and scene context.
+- Flame charts use product/architecture labels and explicitly separate
+  `Measured PunchPress Work` from `Unattributed Time`.
+
+## Shared Benchmarks
+
+- App and CLI automation share one deterministic benchmark registry (stable id,
+  human label, deterministic setup/run, structured results, clean teardown).
+- Command-line runs emit structured JSON and optional trace/flame artifacts.
+
+## Related
+
+- [Performance operations](../operations/performance.md)
+- [Performance tests reference](../reference/performance-tests.md)
+- [Interaction render hot path](../decisions/interaction-render-hot-path.md)

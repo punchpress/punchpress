@@ -1,0 +1,88 @@
+---
+summary: Defines the finite stable Canvas2D Raster runtime, Brush/Eraser/Crop targeting, resident Canvas ownership, dirty-patch history, mask strokes, and async output boundaries.
+read_when:
+  - changing resident Raster canvases, Brush/Eraser/Crop execution, dirty patches, Frame clipping, surface caching, mask strokes, or pointer-release behavior
+  - debugging Raster strokes that lag, shift, flash, duplicate, disappear, or change identity across pointer release, resize, undo, or export
+---
+
+# Raster Runtime
+
+Raster editing is a finite engine behavior backed in the browser by one stable
+full-resolution Canvas2D surface per resident Raster. That Canvas is both
+editing memory and the rendered source—there is no working-versus-committed
+presentation swap, tiled storage, or hidden original-source plane.
+
+## Ownership
+
+| Layer | Responsibility |
+| --- | --- |
+| Engine Stroke runtime | Finite target lock, input clipping, Dabs, one history boundary, content-bound updates, and 8-bit mask planes. |
+| Canvas2D runtime | Stable surface identity, decode, direct mutation, exact dirty patches, presentation subscription, snapshot, resize resample, and cache eviction. |
+| React renderer | Mount the resident Canvas, select crisp/smoothed sampling from zoom, and publish viewport-clipped high-zoom windows atomically. |
+| File / export clients | Await an encoded snapshot of the latest committed revision. |
+
+## Targeting & Editing Plane
+
+Brush resolves the active layer at pointer-down and locks that target and
+settings snapshot for the Stroke (deferred gestures clip segments before Dab
+generation; exiting and re-entering continues the same Stroke without replaying
+off-plane distance; outside-only gestures allocate nothing):
+
+| Active target | Result |
+| --- | --- |
+| Writable Raster | Mutate its resident surface (`source-over` for Brush, `destination-out` for Eraser). |
+| Empty layer in a Frame | Materialize as a Raster at first intersection. |
+| Frame | Create one child Raster at first intersection. |
+| Hidden, locked, incompatible, or empty document | Disabled no-op. |
+| Eraser without a writable Raster | Disabled no-op (never creates or expands content). |
+
+- Imported PNG/JPEG assets decode at orientation-corrected natural integer
+  dimensions; edited payloads save as one alpha-capable PNG.
+- A Frame child derives its writable plane and clip polygon from the owning
+  Frame even when visible content bounds are tight; imported Frame children
+  also retain source pixels outside the Frame so live transforms can reveal
+  them.
+- `resolveSurface` returns the same Canvas-backed surface while resident; React
+  never replaces an authoritative surface with a content-only decode. Inactive
+  surfaces may encode and evict once no history entry depends on them; document
+  reset releases all retained surfaces.
+- The finite dimension/area guard is the allocation limit; viewport zoom never
+  expands a Raster plane.
+
+## Resize, Crop & History
+
+- **Stroke patches:** For each changed rectangle the adapter captures Canvas
+  copies immediately before and after mutation. Commit composes those patches
+  into one reversible history effect (no full-plane clone, readback, or PNG
+  encoding on pointer release). Cancel restores before-patches with no history
+  step.
+- **Resize:** Previews via transformed geometry, then resamples the full
+  retained plane once into an integer-size detached Canvas and publishes
+  geometry + surface swap atomically as one history step. Only one resize may
+  target a Raster (new resize, load/reset, delete, Undo/Redo cancels pending
+  publication; Brush/Eraser reject pending targets).
+- **Crop:** Offsets the visible/writable window without introducing resize scale.
+- **Dirty state:** Raster-only history revisions participate in document dirty
+  state even while synchronous JSON snapshots still hold the last encoded `src`.
+
+## Presentation, Async Output & Mask Strokes
+
+- Pointer release is a visual no-op: the same Canvas stays mounted. At high
+  zoom, React draws viewport-clipped exact windows offscreen then blits in one
+  draw so panning never flashes cleared frames.
+- Save, Scratchpad autosave, and Export use `serializeDocumentAsync` to
+  snapshot the latest committed Canvas away from pointer release (applying
+  exact rollback strips if a Stroke is active so uncommitted pixels never leak).
+- **Mask strokes:** When a layer mask is targeted, the runtime runs
+  `MaskStrokeSession` on engine-owned 8-bit planes (`editor.maskSurfaces`,
+  keyed by mask `src` + bounds) instead of Canvas2D, so values round once and
+  tests run headless. Strokes write `before + (gray - before) * min(coverage,
+  opacity)`, commit as one dirty-tile effect, and encode to gray+alpha PNG only
+  on save/export. Display reads `editor.getMaskPixels` /
+  `editor.subscribeMaskPixels`.
+
+## Related
+
+- [Images & raster](../product/images-and-raster.md)
+- [Raster engine contracts](../reference/raster-engine-contracts.md)
+- [Resident Canvas2D decision](../decisions/raster-resident-canvas-surface.md)

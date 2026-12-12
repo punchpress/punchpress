@@ -1,8 +1,8 @@
 ---
-summary: Lists PunchPress tool, shape, document, history, edit-mode, and performance keyboard shortcuts.
+summary: Lists PunchPress keyboard shortcuts, active-tab document commands, and Electron native menu command bridges.
 read_when:
-  - changing keyboard shortcut handling in engine input, document commands, tools, text editing, or performance HUD code
-  - checking whether a shortcut conflict should be resolved at the tool, document, or browser boundary
+  - changing keyboard shortcut handling, document command routing, or Electron native menu commands
+  - checking whether a shortcut or menu command conflict belongs at the tool, document, or browser boundary
 ---
 
 # Keyboard Shortcuts
@@ -56,3 +56,31 @@ conflicting with editor text input.
 | Shortcut | Action |
 | --- | --- |
 | `Cmd/Ctrl+Shift+P` | Toggle Performance HUD |
+
+## Document & Desktop Menu Commands
+
+Document commands target the active workspace tab; modals block conflicting
+commands, dirty file-backed tabs prompt before close, and Scratchpad is
+excluded from file-save prompts. Browser controls and Electron native menus
+route through the same app command path.
+
+| Command | Shortcut | Scope |
+| --- | --- | --- |
+| `new` | `Cmd/Ctrl+N` | Create a file-backed tab via New File dialog. |
+| `open` | `Cmd/Ctrl+O` | Open or focus an editable SVG or folder-backed tab. |
+| `save` | `Cmd/Ctrl+S` | Save active file-backed tab. |
+| `save-as` | `Cmd/Ctrl+Shift+S` | Save active file-backed tab to a chosen path. |
+| `export` | `Cmd/Ctrl+E` | Export selected Frame as PNG; otherwise active document as SVG. |
+| `import-svg` | menu | Import SVG into active tab. |
+
+### Electron Editor Command Bridge
+
+| Type | Actions |
+| --- | --- |
+| `history` | `undo`, `redo` |
+| `selection` | `delete-selected`, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
+| `vector-compound-operation` | `unite`, `subtract`, `intersect`, `exclude` |
+| `selection-property` | `fillRule`, `strokeLineCap`, `strokeLineJoin` |
+
+- `merge-curves` combines compatible selected curves into one multi-contour result (confirms first when styles differ); `separate-curves` splits multi-contour paths; `join-curves` connects eligible open endpoints.
+- Native menu enabled state is derived solely from editor selection state (`none`/`single`/`multi`/`group`, selected node type, vector fill/stroke/compound/curve availability); menus never own editor policy.

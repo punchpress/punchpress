@@ -1,0 +1,64 @@
+---
+summary: Defines Studio workspace layout, workspace tabs, Scratchpad autosave, file-backed editable SVG/folder documents, recent documents, and Electron desktop shell UX including auto-updates and MCP agent setup.
+read_when:
+  - changing workspace layout, tabs, Scratchpad autosave, New/Open/Save/Close prompts, recent documents, or desktop shell features
+  - changing desktop auto-update UI, `punchpress://open` links, or Settings › Agents MCP setup
+---
+
+# Documents, Workspace & Desktop
+
+## Studio Workspace & Tabs
+
+PunchPress has one layout (Studio): full-bleed canvas, top title bar (document
+menu, floating tab pills, panel toggles, Export), floating collapsible Layers on
+the left, scrolling Properties on the right, bottom tool dock (grouped variants
+on hover/right-click), bottom-left Undo/Redo, and bottom-right Zoom/Navigator.
+With nothing selected, Canvas shows snapping, artboard switcher/add, and missing
+fonts only. Open dialogs block conflicting editor commands.
+
+- **Scratchpad:** Always first as a compact pinned icon tab; cannot be closed.
+  Internal local storage that autosaves after a brief quiet pause (waiting for
+  active gestures to commit; flushing immediately on tab switch). Excluded from
+  Save, Save As, Recent Documents, and unsaved-change prompts.
+- **File-backed tabs:** Opened via New File (preset artboards including Amazon
+  Merch, custom size, or blank), Open, Open Recent, or desktop open-file events.
+  Reopening the same file handle focuses its existing tab. Dirty tabs show a dot
+  (clearing only for the checkpoint written; mid-save edits stay dirty) and
+  prompt Save / Discard / Cancel on close or quit.
+- **Documents:** Persist as dual-layer editable `.svg` files or plain-folder
+  workspaces (`punchpress.json`, `<frame>.svg`, `assets/`, `fonts/`). Opening a
+  PNG/JPG creates an untitled transparent artboard sized to the image with no
+  undo history; saving writes an editable document without overwriting the
+  source image (PNG/JPG opens stay out of Recent Documents).
+- **Recent documents:** Track file-backed documents only, deduplicated by file
+  identity, routing browser and desktop surfaces through the same active-tab
+  model.
+
+## Desktop Shell (Electron)
+
+Desktop extends the web editor with native macOS capabilities without redefining
+document semantics:
+
+- Native menus (`File`, `Edit`, `Object › Flip Horizontal/Vertical`,
+  `View › Snap`, vector commands) route to the active tab.
+- Open With supports PNG/JPG; `punchpress://open?url=<url>[&name=<name>]`
+  downloads HTTPS (or localhost HTTP) PNG/JPG into a new image document.
+- **Auto-updates:** Packaged builds check quietly on launch and periodically;
+  manual `Check for Updates` reports status/progress in a compact titlebar pill
+  and prompts to restart when ready.
+- **Settings › Agents (MCP):** Connects local coding agents (Claude Code, Codex,
+  Cursor, OpenCode, Antigravity, Copilot CLI, VS Code) to the desktop local MCP
+  server (`http://127.0.0.1:29981/mcp`, or `PUNCHPRESS_MCP_PORT`). Writes only
+  the `punchpress` entry atomically (preserving comments/other servers and
+  backing up the last 5 configs to `agent-config-backups/`); refuses unparseable
+  configs and shows copyable snippets. `bun run --cwd apps/desktop build:mcpb`
+  packages `punchpress.mcpb` for Claude Desktop. Agents can create styled text
+  (up to 4 shadows/extrusions + outline), place inline SVG groups (strict
+  rejection of import issues/text/images), and preview alternate screenshot
+  backgrounds without mutating document state or history.
+
+## Related
+
+- [Punch format](../reference/punch-format.md)
+- [Document, clipboard & export internals](../internals/document-and-export.md)
+- [React bindings, workspace & platform internals](../internals/react-and-platform.md)

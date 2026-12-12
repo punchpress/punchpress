@@ -78,6 +78,6 @@ pixels.
 
 ## Related
 
-- [Raster image editor](../internals/raster-image-editor.md)
+- [Raster runtime](../internals/raster-runtime.md)
 - [Resident Canvas2D decision](../decisions/raster-resident-canvas-surface.md)
-- [Coordinate spaces](coordinate-spaces.md)
+- [Geometry, coordinates & cursors](geometry-and-coordinates.md)

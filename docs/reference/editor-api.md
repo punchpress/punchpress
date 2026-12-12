@@ -1,9 +1,9 @@
 ---
-summary: Groups the public Editor facade by construction options, record store, document, node, selection, path, tool, viewport, font, clipboard, history, and inspection responsibilities.
+summary: Groups the public Editor facade, NodeCapabilities extension seam, and Tool event lifecycle hooks.
 read_when:
   - adding, renaming, or removing methods on `packages/engine/src/editor.ts`
-  - deciding whether React, tests, or automation should call an existing editor command
-  - debugging duplicated behavior across UI entry points that should share the Editor facade
+  - adding a node type or changing `packages/engine/src/nodes/node-capabilities.ts`
+  - changing a tool class, tool lifecycle hooks, or canvas pointer dispatch
 ---
 
 # Editor API
@@ -54,3 +54,34 @@ while encoding or choosing a destination remain dirty.
 - Resident Raster surfaces remain authoritative across pointer release.
   Asynchronous document and export paths snapshot their latest committed
   revision through the injected resolver.
+
+## Node Capabilities
+
+Registered node types: `artboard`, `empty`, `group`, `image`, `path`, `shape`,
+`text`, `vector`. Each node family implements `NodeCapabilities` under
+`packages/engine/src/nodes/<type>/` instead of adding canvas-wide `switch`
+branches.
+
+| Capability | Meaning |
+| --- | --- |
+| `buildGeometry` / `getGeometrySignature` | Build durable headless render geometry and detect cache staleness. |
+| `getFrame` / `getFrameFromGeometry` / `getSurfaceGeometry` / `getLocalBounds` | Return render, selection, transform, or surface frames without DOM reads. |
+| `getHitBounds` | Return picking bounds when distinct from visual bounds. |
+| `getEditCapabilities` | Report direct-edit affordances for UI. |
+| `getSourceKind` / `rasterize` | Classify source (`raster`, `vector`, `text`, `container`, `artboard`, `empty`) and rasterize on demand. |
+| `getEditablePathSession` / `canPersistPathEditing` | Expose path-edit source and persistence eligibility. |
+| `getResizeMode` | `bounds` (artboard/live shape), `scale` (transform scale), `children` (preview container, commit descendants once), or `none`. |
+
+## Tool Lifecycle Hooks
+
+Tools receive normalized canvas-space inputs and express tool intent:
+
+| Hook | Purpose |
+| --- | --- |
+| `getPreviewState()` / `getHoverState()` | Transient placement/authoring preview and tool-specific hover. |
+| `hasActiveSession()` | Whether the tool owns an in-progress gesture. |
+| `onCanvasPointerDown()` / `onNodePointerDown()` | Canvas and node press entry with normalized target data. |
+| `onCanvasPointerMove()` / `onCanvasPointerLeave()` | Hover or active gesture motion and cleanup. |
+| `onActivate()` / `onDeactivate()` | Tool enter/exit lifecycle. |
+| `onPathEditingStopped()` / `onHistoryChanged()` | Reconcile sessions after mode exit or undo/redo. |
+| `onKeyDown()` | Tool-specific keyboard handling. |
