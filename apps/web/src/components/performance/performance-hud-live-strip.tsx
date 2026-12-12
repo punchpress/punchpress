@@ -1,200 +1,16 @@
 import { type ReactNode, type RefObject, useCallback, useRef } from "react";
-import type {
-  PerformanceHudSnapshot,
-  PerformanceSecondBucket,
-} from "../../performance/performance-controller";
+import type { PerformanceSecondBucket } from "../../performance/performance-controller";
 import { usePerformanceController } from "../../performance/use-performance-controller";
+import type { HudChartSlot } from "./performance-hud-chart-canvas";
 import {
-  drawPerformanceHudChart,
-  type HudChartSlot,
-} from "./performance-hud-chart-canvas";
-
-const CHART_HEIGHT = 100;
-
-const formatMs = (value: number) => `${value.toFixed(1)}ms`;
-
-const getTimingColor = (ms: number) => {
-  if (ms <= 8.3) {
-    return "#10b981";
-  }
-
-  if (ms <= 16.7) {
-    return "#f59e0b";
-  }
-
-  return "#ef4444";
-};
-
-interface HudTextRefs {
-  fpsRef: RefObject<HTMLSpanElement | null>;
-  headlineRef: RefObject<HTMLSpanElement | null>;
-  nodesRef: RefObject<HTMLSpanElement | null>;
-  p50Ref: RefObject<HTMLSpanElement | null>;
-  p95Ref: RefObject<HTMLSpanElement | null>;
-  selectedNodesRef: RefObject<HTMLSpanElement | null>;
-  slowRef: RefObject<HTMLSpanElement | null>;
-  textNodesRef: RefObject<HTMLSpanElement | null>;
-  thresholdLineRef: RefObject<HTMLDivElement | null>;
-  topLabelRef: RefObject<HTMLSpanElement | null>;
-}
-
-interface HudHoverRefs {
-  highlightRef: RefObject<HTMLDivElement | null>;
-  tooltipBucketsRef: RefObject<HTMLDivElement | null>;
-  tooltipPrimaryRef: RefObject<HTMLDivElement | null>;
-  tooltipRef: RefObject<HTMLDivElement | null>;
-  tooltipSecondaryRef: RefObject<HTMLDivElement | null>;
-}
-
-const setText = (
-  ref: RefObject<HTMLElement | null>,
-  value: number | string,
-  color?: string
-) => {
-  if (!ref.current) {
-    return;
-  }
-
-  ref.current.textContent = `${value}`;
-
-  if (color) {
-    ref.current.style.color = color;
-  }
-};
-
-const updateChart = ({
-  canvas,
-  chartContainer,
-  snapshot,
-  slotsRef,
-  thresholdLineRef,
-  topLabelRef,
-}: {
-  canvas: HTMLCanvasElement | null;
-  chartContainer: HTMLDivElement | null;
-  snapshot: PerformanceHudSnapshot;
-  slotsRef: RefObject<HudChartSlot[]>;
-  thresholdLineRef: RefObject<HTMLDivElement | null>;
-  topLabelRef: RefObject<HTMLSpanElement | null>;
-}) => {
-  if (!(canvas && chartContainer)) {
-    return;
-  }
-
-  const { chartMaxMs, slots, thresholdLineY } = drawPerformanceHudChart({
-    canvas,
-    height: CHART_HEIGHT,
-    snapshot,
-    width: chartContainer.clientWidth,
-  });
-
-  slotsRef.current = slots;
-  setText(topLabelRef, `${Math.round(chartMaxMs)}ms`);
-
-  if (thresholdLineRef.current) {
-    thresholdLineRef.current.style.bottom = `${thresholdLineY}px`;
-  }
-};
-
-const formatBucketSummary = (second: PerformanceSecondBucket) => {
-  return Object.entries(second.mergedBuckets)
-    .sort((left, right) => right[1] - left[1])
-    .slice(0, 3)
-    .map(([label, duration]) => `${label} ${duration.toFixed(1)}ms`)
-    .join("\n");
-};
-
-const updateHoverTooltip = ({
-  chartContainer,
-  hoverRefs,
-  slot,
-}: {
-  chartContainer: HTMLDivElement | null;
-  hoverRefs: HudHoverRefs;
-  slot: HudChartSlot | null;
-}) => {
-  if (!(
-    chartContainer &&
-    hoverRefs.highlightRef.current &&
-    hoverRefs.tooltipRef.current
-  )) {
-    return;
-  }
-
-  if (!slot) {
-    hoverRefs.highlightRef.current.hidden = true;
-    hoverRefs.tooltipRef.current.hidden = true;
-    return;
-  }
-
-  const highlight = hoverRefs.highlightRef.current;
-  const tooltip = hoverRefs.tooltipRef.current;
-  const tooltipWidth = 240;
-  const preferredLeft = slot.x + slot.width / 2 - tooltipWidth / 2;
-  const tooltipLeft = Math.max(
-    8,
-    Math.min(preferredLeft, chartContainer.clientWidth - tooltipWidth - 8)
-  );
-
-  highlight.hidden = false;
-  highlight.style.left = `${slot.x - 1}px`;
-  highlight.style.width = `${slot.width + 2}px`;
-
-  tooltip.hidden = false;
-  tooltip.style.left = `${tooltipLeft}px`;
-
-  setText(
-    hoverRefs.tooltipPrimaryRef,
-    `${slot.second.frameCount} frames${
-      slot.second.slowCount > 0 ? ` • ${slot.second.slowCount} slow` : ""
-    }`
-  );
-  setText(
-    hoverRefs.tooltipSecondaryRef,
-    `${slot.second.avgMs.toFixed(1)}ms avg • ${slot.second.maxMs.toFixed(1)}ms max`
-  );
-  setText(hoverRefs.tooltipBucketsRef, formatBucketSummary(slot.second));
-};
-
-const findHoveredSlot = (slots: HudChartSlot[], offsetX: number) => {
-  return (
-    slots.find((slot) => {
-      return offsetX >= slot.x && offsetX <= slot.x + slot.width;
-    }) || null
-  );
-};
-
-const updateLiveSummary = (
-  refs: HudTextRefs,
-  snapshot: PerformanceHudSnapshot
-) => {
-  setText(refs.fpsRef, Math.round(snapshot.liveSummary.fps));
-  setText(
-    refs.p50Ref,
-    formatMs(snapshot.liveSummary.p50FrameMs),
-    getTimingColor(snapshot.liveSummary.p50FrameMs)
-  );
-  setText(
-    refs.p95Ref,
-    formatMs(snapshot.liveSummary.p95FrameMs),
-    getTimingColor(snapshot.liveSummary.p95FrameMs)
-  );
-  setText(refs.slowRef, snapshot.liveSummary.slowFrameCount);
-  setText(
-    refs.headlineRef,
-    formatMs(snapshot.liveSummary.p95FrameMs),
-    getTimingColor(snapshot.liveSummary.p95FrameMs)
-  );
-};
-
-const updateNodeStats = (
-  refs: HudTextRefs,
-  snapshot: PerformanceHudSnapshot
-) => {
-  setText(refs.nodesRef, snapshot.nodeStats.totalNodeCount);
-  setText(refs.textNodesRef, snapshot.nodeStats.visibleTextNodeCount);
-  setText(refs.selectedNodesRef, snapshot.nodeStats.selectedNodeCount);
-};
+  findHoveredLiveHudSlot,
+  type HudHoverRefs,
+  type HudTextRefs,
+  updateLiveHudChart,
+  updateLiveHudHoverTooltip,
+  updateLiveHudNodeStats,
+  updateLiveHudSummary,
+} from "./performance-hud-live-dom";
 
 export const PerformanceHudLiveStrip = ({
   children,
@@ -237,8 +53,8 @@ export const PerformanceHudLiveStrip = ({
         p95Ref,
         selectedNodesRef,
         slowRef,
-        thresholdLineRef,
         textNodesRef,
+        thresholdLineRef,
         topLabelRef,
       };
       const hoverRefs: HudHoverRefs = {
@@ -251,7 +67,7 @@ export const PerformanceHudLiveStrip = ({
 
       const render = () => {
         const snapshot = controller.getHudSnapshot();
-        updateChart({
+        updateLiveHudChart({
           canvas: canvasRef.current,
           chartContainer,
           snapshot,
@@ -259,31 +75,27 @@ export const PerformanceHudLiveStrip = ({
           thresholdLineRef,
           topLabelRef,
         });
-        updateLiveSummary(textRefs, snapshot);
-        updateNodeStats(textRefs, snapshot);
-        updateHoverTooltip({
-          chartContainer,
-          hoverRefs,
-          slot:
-            hoverOffsetXRef.current === null
-              ? null
-              : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current),
-        });
-        onHoverBucketChange?.(
+        updateLiveHudSummary(textRefs, snapshot);
+        updateLiveHudNodeStats(textRefs, snapshot);
+        const hoveredSlot =
           hoverOffsetXRef.current === null
             ? null
-            : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current)
-                ?.second || null
-        );
+            : findHoveredLiveHudSlot(slotsRef.current, hoverOffsetXRef.current);
+        updateLiveHudHoverTooltip({
+          chartContainer,
+          hoverRefs,
+          slot: hoveredSlot,
+        });
+        onHoverBucketChange?.(hoveredSlot?.second || null);
       };
 
       const handlePointerMove = (event: PointerEvent) => {
         const bounds = chartContainer.getBoundingClientRect();
         const offsetX = event.clientX - bounds.left;
-        const slot = findHoveredSlot(slotsRef.current, offsetX);
+        const slot = findHoveredLiveHudSlot(slotsRef.current, offsetX);
         hoverOffsetXRef.current = offsetX;
 
-        updateHoverTooltip({
+        updateLiveHudHoverTooltip({
           chartContainer,
           hoverRefs,
           slot,
@@ -293,7 +105,7 @@ export const PerformanceHudLiveStrip = ({
 
       const handlePointerLeave = () => {
         hoverOffsetXRef.current = null;
-        updateHoverTooltip({
+        updateLiveHudHoverTooltip({
           chartContainer,
           hoverRefs,
           slot: null,

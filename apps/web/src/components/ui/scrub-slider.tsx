@@ -1,16 +1,25 @@
 "use client";
 
 import { clamp, format, toNumber } from "@punchpress/engine";
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useRatchet } from "@/sound/interface-audio";
-
+import type { ScrubScale } from "./scrub-scale";
 import {
-  getScrubRatio,
-  getScrubValueAtRatio,
-  type ScrubScale,
-} from "./scrub-scale";
+  beginScrubSliderEditing,
+  handleScrubSliderInputKeyDown,
+  handleScrubSliderPointerDown,
+  handleScrubSliderPointerMove,
+  handleSliderKeyDown,
+  type ScrubDragState,
+} from "./scrub-slider-handlers";
+import {
+  getDragValuePerPixel,
+  getScrubPercent,
+  normalizeValue,
+  resolveScrubValue,
+} from "./scrub-slider-math";
 
 interface ScrubSliderProps {
   ariaLabel?: string;
@@ -37,298 +46,9 @@ interface ScrubSliderProps {
   valueBadge?: string | null;
 }
 
-// `field` follows the density tokens in global.css.
 const SCRUB_SIZE_CLASSES = {
   field:
     "h-(--field-height) rounded-(--field-scrub-radius) px-(--field-px) text-(length:--field-text)",
-};
-
-const SCRUB_PERCENT_PADDING = 4;
-const SCRUB_PERCENT_SPAN = 100 - SCRUB_PERCENT_PADDING * 2;
-
-const handleSliderKeyDown = ({
-  disabled,
-  event,
-  isEditing,
-  max,
-  min,
-  onStep,
-  onValueChange,
-  resolvedKeyboardStep,
-  startEditing,
-}: {
-  disabled: boolean;
-  event: ReactKeyboardEvent<HTMLDivElement>;
-  isEditing: boolean;
-  max: number;
-  min: number;
-  onStep: (deltaValue: number) => void;
-  onValueChange: (value: number) => void;
-  resolvedKeyboardStep: number;
-  startEditing: () => void;
-}) => {
-  if (isEditing || disabled) {
-    return;
-  }
-
-  if (event.key === "Enter") {
-    event.preventDefault();
-    event.stopPropagation();
-    startEditing();
-    return;
-  }
-
-  if (event.key === "Home" && Number.isFinite(min)) {
-    event.preventDefault();
-    event.stopPropagation();
-    onValueChange(min);
-    return;
-  }
-
-  if (event.key === "End" && Number.isFinite(max)) {
-    event.preventDefault();
-    event.stopPropagation();
-    onValueChange(max);
-    return;
-  }
-
-  const delta = getKeyboardDelta(
-    event.key,
-    resolvedKeyboardStep,
-    event.shiftKey
-  );
-
-  if (delta === null) {
-    return;
-  }
-
-  event.preventDefault();
-  event.stopPropagation();
-  onStep(delta);
-};
-
-const beginScrubDrag = ({
-  dragMax,
-  dragMin,
-  event,
-  overflowRecoveryPixels,
-  pixelsPerStep,
-  setIsDragging,
-  startValue,
-  step,
-}: {
-  dragMax: number;
-  dragMin: number;
-  event: React.PointerEvent<HTMLDivElement>;
-  overflowRecoveryPixels: number;
-  pixelsPerStep: number;
-  setIsDragging: (value: boolean) => void;
-  startValue: number;
-  step: number;
-}) => {
-  event.preventDefault();
-  event.currentTarget.focus();
-  event.currentTarget.setPointerCapture(event.pointerId);
-
-  const trackWidth = event.currentTarget.getBoundingClientRect().width;
-  const dragValuePerPixel = getDragValuePerPixel(
-    dragMin,
-    dragMax,
-    step,
-    pixelsPerStep,
-    trackWidth
-  );
-
-  setIsDragging(true);
-
-  return {
-    dragValuePerPixel,
-    dragMax,
-    dragMin,
-    overflowRecoveryValueSpan: overflowRecoveryPixels * dragValuePerPixel,
-    pointerId: event.pointerId,
-    positionPerPixel: 1 / Math.max((trackWidth * SCRUB_PERCENT_SPAN) / 100, 1),
-    startValue,
-    startX: event.clientX,
-  };
-};
-
-const getScrubDragDeltaValue = ({
-  dragState,
-  event,
-}: {
-  dragState: {
-    dragValuePerPixel: number;
-    positionPerPixel: number;
-    dragMax: number;
-    dragMin: number;
-    overflowRecoveryValueSpan: number;
-    pointerId: number;
-    startValue: number;
-    startX: number;
-  } | null;
-  event: React.PointerEvent<HTMLDivElement>;
-}) => {
-  if (!dragState || dragState.pointerId !== event.pointerId) {
-    return null;
-  }
-
-  const deltaX = event.clientX - dragState.startX;
-
-  return {
-    deltaValue: deltaX * dragState.dragValuePerPixel,
-    dragState,
-  };
-};
-
-const handleScrubSliderPointerDown = ({
-  disabled,
-  dragMax,
-  dragMin,
-  event,
-  isEditing,
-  overflowRecoveryPixels,
-  pixelsPerStep,
-  setIsDragging,
-  startValue,
-  step,
-}: {
-  disabled: boolean;
-  dragMax: number;
-  dragMin: number;
-  event: React.PointerEvent<HTMLDivElement>;
-  isEditing: boolean;
-  overflowRecoveryPixels: number;
-  pixelsPerStep: number;
-  setIsDragging: (value: boolean) => void;
-  startValue: number;
-  step: number;
-}) => {
-  if (disabled || isEditing) {
-    return null;
-  }
-
-  return beginScrubDrag({
-    dragMax,
-    dragMin,
-    event,
-    overflowRecoveryPixels,
-    pixelsPerStep,
-    setIsDragging,
-    startValue,
-    step,
-  });
-};
-
-const handleScrubSliderPointerMove = ({
-  dragState,
-  event,
-  hardMax,
-  hardMin,
-  onValueChange,
-  scale,
-  step,
-}: {
-  dragState: {
-    dragValuePerPixel: number;
-    positionPerPixel: number;
-    dragMax: number;
-    dragMin: number;
-    overflowRecoveryValueSpan: number;
-    pointerId: number;
-    startValue: number;
-    startX: number;
-  } | null;
-  event: React.PointerEvent<HTMLDivElement>;
-  hardMax: number;
-  hardMin: number;
-  onValueChange: (value: number) => void;
-  scale: ScrubScale;
-  step: number;
-}) => {
-  const dragUpdate = getScrubDragDeltaValue({
-    dragState,
-    event,
-  });
-
-  if (!dragUpdate) {
-    return;
-  }
-
-  if (scale === "log") {
-    const { dragMax, dragMin, positionPerPixel, startValue, startX } =
-      dragUpdate.dragState;
-    const ratio =
-      getScrubRatio(startValue, dragMin, dragMax, scale) +
-      (event.clientX - startX) * positionPerPixel;
-
-    onValueChange(
-      normalizeValue(
-        getScrubValueAtRatio(ratio, dragMin, dragMax, scale),
-        hardMin,
-        hardMax,
-        step
-      )
-    );
-    return;
-  }
-
-  onValueChange(
-    resolveScrubValue(
-      dragUpdate.dragState.startValue,
-      dragUpdate.deltaValue,
-      dragUpdate.dragState.dragMin,
-      dragUpdate.dragState.dragMax,
-      hardMin,
-      hardMax,
-      step,
-      dragUpdate.dragState.overflowRecoveryValueSpan
-    )
-  );
-};
-
-const handleScrubSliderInputKeyDown = ({
-  event,
-  commitDraftValue,
-  cancelEditing,
-}: {
-  cancelEditing: () => void;
-  commitDraftValue: () => void;
-  event: ReactKeyboardEvent<HTMLInputElement>;
-}) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    commitDraftValue();
-    return;
-  }
-
-  if (event.key !== "Escape") {
-    return;
-  }
-
-  event.preventDefault();
-  cancelEditing();
-};
-
-const beginScrubSliderEditing = ({
-  disabled,
-  formatValue,
-  setDraftValue,
-  setIsEditing,
-  value,
-}: {
-  disabled: boolean;
-  formatValue: (value: number) => string;
-  setDraftValue: (value: string) => void;
-  setIsEditing: (value: boolean) => void;
-  value: number;
-}) => {
-  if (disabled) {
-    return;
-  }
-
-  setDraftValue(formatValue(value));
-  setIsEditing(true);
 };
 
 const useAutoSelectScrubSliderInput = (
@@ -371,16 +91,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
     valueBadge = null,
   } = props;
   const containerRef = useRef<HTMLDivElement>(null);
-  const dragStateRef = useRef<{
-    dragValuePerPixel: number;
-    positionPerPixel: number;
-    dragMax: number;
-    dragMin: number;
-    overflowRecoveryValueSpan: number;
-    pointerId: number;
-    startValue: number;
-    startX: number;
-  } | null>(null);
+  const dragStateRef = useRef<ScrubDragState | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [draftValue, setDraftValue] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -530,8 +241,6 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
       tabIndex={disabled ? -1 : 0}
       title="Drag horizontally to scrub. Double-click or press Enter to type a value."
     >
-      {/* The whole field is the track: the fill runs from the left edge to the
-          value, its edge marks the value, and an inline label draws over it. */}
       {!isEditing && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div
@@ -578,193 +287,4 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
   );
 };
 
-const getKeyboardDelta = (key: string, step: number, shiftKey: boolean) => {
-  const multiplier = shiftKey ? 10 : 1;
-
-  switch (key) {
-    case "ArrowLeft":
-    case "ArrowDown":
-      return -step * multiplier;
-    case "ArrowRight":
-    case "ArrowUp":
-      return step * multiplier;
-    case "PageDown":
-      return -step * 10;
-    case "PageUp":
-      return step * 10;
-    default:
-      return null;
-  }
-};
-
-const getStepPrecision = (step: number) => {
-  const normalizedStep = step.toString().toLowerCase();
-
-  if (normalizedStep.includes("e-")) {
-    const [, exponent = "0"] = normalizedStep.split("e-");
-    return Number.parseInt(exponent, 10);
-  }
-
-  const [, decimals = ""] = normalizedStep.split(".");
-  return decimals.length;
-};
-
-const normalizeValue = (
-  value: number,
-  min: number,
-  max: number,
-  step: number,
-  clampToBounds = true
-) => {
-  const stepBase = Number.isFinite(min) ? min : 0;
-  const stepPrecision = getStepPrecision(step);
-  const steppedValue =
-    step > 0 ? Math.round((value - stepBase) / step) * step + stepBase : value;
-  const roundedValue =
-    stepPrecision > 0
-      ? Number.parseFloat(steppedValue.toFixed(stepPrecision))
-      : Math.round(steppedValue);
-
-  if (clampToBounds && (Number.isFinite(min) || Number.isFinite(max))) {
-    return clamp(roundedValue, min, max);
-  }
-
-  return roundedValue;
-};
-
-const getDragValuePerPixel = (
-  min: number,
-  max: number,
-  step: number,
-  pixelsPerStep: number,
-  containerWidth?: number
-) => {
-  if (
-    Number.isFinite(min) &&
-    Number.isFinite(max) &&
-    max > min &&
-    typeof containerWidth === "number" &&
-    containerWidth > 0
-  ) {
-    return (
-      (max - min) / Math.max((containerWidth * SCRUB_PERCENT_SPAN) / 100, 1)
-    );
-  }
-
-  return step / Math.max(pixelsPerStep, 1);
-};
-
-export const resolveScrubValue = (
-  startValue: number,
-  deltaValue: number,
-  scrubMin: number,
-  scrubMax: number,
-  hardMin: number,
-  hardMax: number,
-  step: number,
-  overflowRecoveryValueSpan: number
-) => {
-  const nextValue = getScrubValue(
-    startValue,
-    deltaValue,
-    scrubMin,
-    scrubMax,
-    hardMin,
-    hardMax,
-    overflowRecoveryValueSpan
-  );
-
-  return normalizeValue(nextValue, hardMin, hardMax, step);
-};
-
-const getScrubValue = (
-  startValue: number,
-  deltaValue: number,
-  scrubMin: number,
-  scrubMax: number,
-  hardMin: number,
-  hardMax: number,
-  overflowRecoveryValueSpan: number
-) => {
-  if (startValue > scrubMax) {
-    if (deltaValue >= 0) {
-      return clamp(startValue + deltaValue, hardMin, hardMax);
-    }
-
-    return recoverFromUpperOverflow(
-      startValue,
-      scrubMax,
-      -deltaValue,
-      overflowRecoveryValueSpan
-    );
-  }
-
-  if (startValue < scrubMin) {
-    if (deltaValue <= 0) {
-      return clamp(startValue + deltaValue, hardMin, hardMax);
-    }
-
-    return recoverFromLowerOverflow(
-      startValue,
-      scrubMin,
-      deltaValue,
-      overflowRecoveryValueSpan
-    );
-  }
-
-  return clamp(startValue + deltaValue, hardMin, hardMax);
-};
-
-const recoverFromUpperOverflow = (
-  startValue: number,
-  max: number,
-  towardRangeDelta: number,
-  overflowRecoveryValueSpan: number
-) => {
-  const overshoot = startValue - max;
-  const recoverySpan = Math.max(overflowRecoveryValueSpan, 1);
-
-  if (towardRangeDelta >= recoverySpan) {
-    return max - (towardRangeDelta - recoverySpan);
-  }
-
-  const progress = towardRangeDelta / recoverySpan;
-  return max + overshoot * (1 - easeOutQuart(progress));
-};
-
-const recoverFromLowerOverflow = (
-  startValue: number,
-  min: number,
-  towardRangeDelta: number,
-  overflowRecoveryValueSpan: number
-) => {
-  const overshoot = min - startValue;
-  const recoverySpan = Math.max(overflowRecoveryValueSpan, 1);
-
-  if (towardRangeDelta >= recoverySpan) {
-    return min + (towardRangeDelta - recoverySpan);
-  }
-
-  const progress = towardRangeDelta / recoverySpan;
-  return min - overshoot * (1 - easeOutQuart(progress));
-};
-
-export const getScrubPercent = (
-  value: number,
-  min: number,
-  max: number,
-  scale: ScrubScale = "linear"
-): string => {
-  const hasFiniteRange = Number.isFinite(min) && Number.isFinite(max);
-  if (!hasFiniteRange || max === min) {
-    return "50%";
-  }
-
-  const ratio = getScrubRatio(value, min, max, scale);
-  const percent = SCRUB_PERCENT_PADDING + ratio * SCRUB_PERCENT_SPAN;
-  return `${percent}%`;
-};
-
-const easeOutQuart = (value: number) => {
-  return 1 - (1 - value) ** 4;
-};
+export { getScrubPercent, resolveScrubValue };

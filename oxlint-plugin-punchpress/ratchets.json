@@ -133,7 +133,6 @@
     "apps/web/src/components/layouts/studio/use-tool-items.ts": 2,
     "apps/web/src/components/numeric-dialog.tsx": 4,
     "apps/web/src/components/panels/document-commands/save-document-tab.ts": 4,
-    "apps/web/src/components/panels/document-commands/use-document-commands.ts": 3,
     "apps/web/src/components/panels/document-commands/use-editor-modal-blocking.ts": 2,
     "apps/web/src/components/panels/layers-panel/clip-boundary-click.ts": 5,
     "apps/web/src/components/panels/layers-panel/document-menu.tsx": 1,
