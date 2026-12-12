@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 import { createPunchSchema } from "@punchpress/punch-schema";
 import { createMigrationSequence, Store } from "@punchpress/store";
@@ -15,6 +15,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
   }
+  jest.useRealTimers();
 });
 
 const createRoom = () => {
@@ -37,6 +38,24 @@ const createRoom = () => {
   return room;
 };
 
+const waitForStoreCondition = (
+  store: { listen: (listener: () => void) => () => void },
+  predicate: () => boolean
+) => {
+  if (predicate()) {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = store.listen(() => {
+    if (predicate()) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
+
 const connect = (
   room: SocketRoom<any>,
   store: Store<any>,
@@ -44,33 +63,31 @@ const connect = (
 ) => {
   const pair = new InMemorySocketPair(room, sessionId);
   const errors: string[] = [];
+  const ready = Promise.withResolvers<void>();
+  const firstError = Promise.withResolvers<string>();
   const client = new SyncClient({
-    onLoad: () => undefined,
-    onSyncError: (reason) => errors.push(reason),
+    onLoad: () => ready.resolve(),
+    onSyncError: (reason) => {
+      errors.push(reason);
+      firstError.resolve(reason);
+    },
     socket: pair.clientSocket,
     store,
   });
   pair.connect();
   cleanups.push(() => client.close());
-  return { client, errors };
+  return {
+    client,
+    errors,
+    firstError: firstError.promise,
+    ready: ready.promise,
+  };
 };
 
 const connectEditor = (room: SocketRoom<any>, sessionId: string) => {
   const editor = new Editor();
-  const { client } = connect(room, editor.store, sessionId);
-  return { client, editor };
-};
-
-const waitFor = async (check: () => boolean) => {
-  const deadline = Date.now() + 2000;
-
-  while (!check()) {
-    if (Date.now() > deadline) {
-      throw new Error("Timed out waiting for sync");
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 5));
-  }
+  const { client, ready } = connect(room, editor.store, sessionId);
+  return { client, editor, ready };
 };
 
 const addShape = (editor: Editor, x: number) => {
@@ -87,26 +104,33 @@ describe("sync room convergence", () => {
     const room = createRoom();
     const a = connectEditor(room, "a");
     const b = connectEditor(room, "b");
-    await waitFor(
-      () => a.client.isConnectedToRoom && b.client.isConnectedToRoom
-    );
+    await Promise.all([a.ready, b.ready]);
 
     const nodeA = addShape(a.editor, 400);
-    await waitFor(() => !!b.editor.getNode(nodeA));
+    await waitForStoreCondition(
+      b.editor.store,
+      () => !!b.editor.getNode(nodeA)
+    );
     expect(b.editor.getNode(nodeA).type).toBe("shape");
 
     const nodeB = addShape(b.editor, 900);
-    await waitFor(() => !!a.editor.getNode(nodeB));
+    await waitForStoreCondition(
+      a.editor.store,
+      () => !!a.editor.getNode(nodeB)
+    );
 
-    // Both edits are unconfirmed when the other's patch arrives, so each
-    // client rebases its own pending change over the peer's.
     a.editor.updateNode(nodeA, { width: 222 });
     b.editor.updateNode(nodeB, { width: 333 });
-    await waitFor(
-      () =>
-        a.editor.getNode(nodeB)?.width === 333 &&
-        b.editor.getNode(nodeA)?.width === 222
-    );
+    await Promise.all([
+      waitForStoreCondition(
+        a.editor.store,
+        () => a.editor.getNode(nodeB)?.width === 333
+      ),
+      waitForStoreCondition(
+        b.editor.store,
+        () => b.editor.getNode(nodeA)?.width === 222
+      ),
+    ]);
     await Promise.all([a.client.flush(), b.client.flush()]);
 
     for (const editor of [a.editor, b.editor]) {
@@ -124,32 +148,50 @@ describe("sync room convergence", () => {
     expect(b.editor.getNode(nodeB)).toBeFalsy();
     expect(b.editor.getNode(nodeA).width).toBe(222);
 
-    await waitFor(() => !a.editor.getNode(nodeB));
+    await waitForStoreCondition(a.editor.store, () => !a.editor.getNode(nodeB));
     expect(a.editor.getNode(nodeA).width).toBe(222);
     expect(roomNode(room, nodeB)).toBeUndefined();
   });
 
   test("a push the room rejects rolls back after a peer patch rebased over it", async () => {
+    jest.useFakeTimers();
+    const advanceTimers = async (ms: number) => {
+      for (let index = 0; index < 8; index += 1) {
+        await Promise.resolve();
+      }
+      jest.advanceTimersByTime(ms);
+      for (let index = 0; index < 8; index += 1) {
+        await Promise.resolve();
+      }
+    };
     const room = createRoom();
     const a = connectEditor(room, "a");
     const b = connectEditor(room, "b");
-    await waitFor(
-      () => a.client.isConnectedToRoom && b.client.isConnectedToRoom
-    );
+    await Promise.all([a.ready, b.ready]);
     const nodeA = addShape(a.editor, 400);
     const nodeB = addShape(b.editor, 900);
     b.editor.updateNode(nodeB, { width: 333 });
-    await waitFor(() => !!(a.editor.getNode(nodeB) && b.editor.getNode(nodeA)));
-    await Promise.all([a.client.flush(), b.client.flush()]);
+    const initialSync = Promise.all([
+      a.client.flush(),
+      b.client.flush(),
+      waitForStoreCondition(a.editor.store, () => !!a.editor.getNode(nodeB)),
+      waitForStoreCondition(b.editor.store, () => !!b.editor.getNode(nodeA)),
+    ]);
+    await advanceTimers(50);
+    await advanceTimers(50);
+    await initialSync;
 
-    // B's rejected push is still pending when A's patch rebases B, so the
-    // rollback needs the speculative changes that rebase re-derived.
-    // Past the room's 16ms data batching, so A's patch reaches B on its own.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await advanceTimers(50);
     b.editor.updateNode(nodeB, { width: MAX_WIDTH + 1 });
     a.editor.updateNode(nodeA, { width: 222 });
-    await a.client.flush();
-    await b.client.flush();
+    const aFlush = a.client.flush();
+    await advanceTimers(50);
+    await advanceTimers(50);
+    await aFlush;
+    const bFlush = b.client.flush();
+    await advanceTimers(50);
+    await advanceTimers(50);
+    await bFlush;
 
     expect(b.editor.getNode(nodeB).width).toBe(333);
     expect(b.editor.getNode(nodeA).width).toBe(222);
@@ -159,7 +201,7 @@ describe("sync room convergence", () => {
   test("a server-side write the room's validation rejects writes nothing", async () => {
     const room = createRoom();
     const a = connectEditor(room, "a");
-    await waitFor(() => a.client.isConnectedToRoom);
+    await a.ready;
     const nodeA = addShape(a.editor, 400);
     a.editor.updateNode(nodeA, { width: 333 });
     await a.client.flush();
@@ -188,13 +230,13 @@ describe("sync room convergence", () => {
         }),
       ],
     });
-    const { client, errors } = connect(
+    const { client, errors, firstError } = connect(
       room,
       new Store({ schema: futureSchema }),
       "future"
     );
 
-    await waitFor(() => errors.length > 0);
+    await firstError;
     expect(errors).toEqual(["SERVER_TOO_OLD"]);
     expect(client.isConnectedToRoom).toBe(false);
     expect(room.getNumActiveSessions()).toBe(0);

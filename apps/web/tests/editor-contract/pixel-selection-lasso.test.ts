@@ -226,7 +226,9 @@ describe("Pixel Selection lasso", () => {
 
     editor.setSelectionToolSettings({ lassoKind: "magnetic" });
     click(editor, [40, 10]);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (let index = 0; index < 8; index += 1) {
+      await Promise.resolve();
+    }
 
     click(editor, [96, 10]);
     hover(editor, [96, 50]);

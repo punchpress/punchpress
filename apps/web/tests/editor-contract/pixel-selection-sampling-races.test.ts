@@ -67,7 +67,26 @@ const createGatedScene = () => {
   return { editor, gates };
 };
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const flushMicrotasks = async () => {
+  for (let index = 0; index < 8; index += 1) {
+    await Promise.resolve();
+  }
+};
+
+const waitForColorRangeReady = (editor: Editor) => {
+  if (editor.pixelSelection.colorRange.state?.status === "ready") {
+    return Promise.resolve();
+  }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = editor.subscribeInteractionPreview(() => {
+    if (editor.pixelSelection.colorRange.state?.status === "ready") {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
+};
 
 describe("Pixel sampling races", () => {
   test("a Magic Wand that finishes after a newer selection is dropped", async () => {
@@ -82,7 +101,7 @@ describe("Pixel sampling races", () => {
     session.complete({ dragDistancePx: 0, point: { x: 5, y: 5 } });
     editor.pixelSelection.selectRect({ height: 4, width: 4, x: 1, y: 1 });
     gates.get("a")?.open();
-    await settle();
+    await flushMicrotasks();
 
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 4,
@@ -104,7 +123,7 @@ describe("Pixel sampling races", () => {
     session.complete({ dragDistancePx: 0, point: { x: 5, y: 5 } });
     editor.updateNode("frame", (node) => ({ ...node, height: 30 }));
     gates.get("a")?.open();
-    await settle();
+    await flushMicrotasks();
 
     expect(editor.pixelSelection.current).toBeNull();
   });
@@ -121,9 +140,9 @@ describe("Pixel sampling races", () => {
 
     gates.get("a")?.open();
     gates.get("b")?.open();
-    await settle();
+    await waitForColorRangeReady(editor);
     first?.open();
-    await settle();
+    await flushMicrotasks();
 
     colorRange.sampleAt({ x: 5, y: 5 });
     expect([colorRange.state?.status, colorRange.state?.colors]).toEqual([
@@ -139,7 +158,7 @@ describe("Pixel sampling races", () => {
     colorRange.open({ sampleAllLayers: true });
     gates.get("b")?.fail();
     gates.get("a")?.open();
-    await settle();
+    await waitForColorRangeReady(editor);
 
     colorRange.sampleAt({ x: 5, y: 5 });
     expect([colorRange.state?.status, colorRange.state?.colors]).toEqual([

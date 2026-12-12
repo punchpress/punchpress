@@ -145,12 +145,17 @@ const toArrayBuffer = (value: ArrayBuffer | Uint8Array) => {
   );
 };
 
-export const readBundledFontBytes = async (font: LocalFontDescriptor) => {
+export const readBundledFontBytes = async (
+  font: LocalFontDescriptor,
+  options?: { bundledFontUrl?: string }
+) => {
   if (getLocalFontId(font) !== getLocalFontId(DEFAULT_LOCAL_FONT)) {
     return null;
   }
 
-  const response = await fetch(bundledSourceSansFontUrl);
+  const response = await fetch(
+    options?.bundledFontUrl ?? bundledSourceSansFontUrl
+  );
 
   if (!response.ok) {
     throw new Error(`Unable to load bundled font (${response.status}).`);
@@ -183,8 +188,11 @@ const readBrowserFontBytes = async (font: LocalFontDescriptor) => {
   return (await matchingFont.blob()).arrayBuffer();
 };
 
-export const readLocalFontBytes = async (font: LocalFontDescriptor) => {
-  const bundledBytes = await readBundledFontBytes(font);
+export const readLocalFontBytes = async (
+  font: LocalFontDescriptor,
+  options?: { bundledFontUrl?: string }
+) => {
+  const bundledBytes = await readBundledFontBytes(font, options);
 
   if (bundledBytes) {
     return bundledBytes;

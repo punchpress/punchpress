@@ -16,7 +16,6 @@ const MAX_VISIBLE_TO_PAINT_P95_MS = 48;
 test("held Frame Raster input stays continuous and responsive across its edge", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await page.setViewportSize(VIEWPORT);
 
   await loadFreshFrame(page);

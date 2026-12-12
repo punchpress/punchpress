@@ -12,11 +12,8 @@ const restoreWindow = () => {
   }
 };
 
-const originalFetch = globalThis.fetch;
-
 afterEach(() => {
   restoreWindow();
-  globalThis.fetch = originalFetch;
 });
 
 describe("local font catalog availability", () => {
@@ -93,12 +90,21 @@ describe("readLocalFontBytes", () => {
           Promise.reject(new DOMException("Denied", "NotAllowedError")),
       },
     });
-    globalThis.fetch = async () =>
-      new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    const server = Bun.serve({
+      fetch: () => new Response(new Uint8Array([1, 2, 3]), { status: 200 }),
+      hostname: "127.0.0.1",
+      port: 0,
+    });
 
-    const bytes = await readLocalFontBytes(DEFAULT_LOCAL_FONT);
+    try {
+      const bytes = await readLocalFontBytes(DEFAULT_LOCAL_FONT, {
+        bundledFontUrl: server.url.href,
+      });
 
-    expect(bytes).toEqual(new Uint8Array([1, 2, 3]).buffer);
+      expect(bytes).toEqual(new Uint8Array([1, 2, 3]).buffer);
+    } finally {
+      server.stop(true);
+    }
   });
 
   test("returns null when the requested browser font is not available", async () => {

@@ -10,9 +10,6 @@ import {
 } from "./helpers/idle-slow-frame";
 
 test.describe.configure({ mode: "serial" });
-test.beforeEach(() => {
-  test.setTimeout(120_000);
-});
 
 test("cold new-layer brush stroke starts synchronously with zero blank-PNG decodes or autosave stalls", async ({
   page,

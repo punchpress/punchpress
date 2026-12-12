@@ -13,10 +13,13 @@ const hasExistingProductionBuild = existsSync(
 );
 const shouldReuseProductionBuild =
   process.env.PUNCHPRESS_PERF_REUSE_BUILD === "1" && hasExistingProductionBuild;
+const performanceTimeoutMs =
+  Number(process.env.PUNCHPRESS_PERFORMANCE_TIMEOUT_MS || 300_000) + 30_000;
 
 export default defineConfig({
   testDir: "./apps/web/tests/performance",
   testIgnore: "**/unit/**",
+  timeout: performanceTimeoutMs,
   fullyParallel: false,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   retries: 0,

@@ -19,23 +19,22 @@ const createResultPng = () =>
 
 const createDeferredHost = () => {
   const requests: PixelSelectionEditRequest[] = [];
-  let resolve: (png: Blob) => void = () => undefined;
+  const requested = Promise.withResolvers<PixelSelectionEditRequest>();
+  const response = Promise.withResolvers<Blob>();
 
   return {
     host: {
       editSelection: (request: PixelSelectionEditRequest) => {
         requests.push(request);
-        return new Promise<Blob>((next) => {
-          resolve = next;
-        });
+        requested.resolve(request);
+        return response.promise;
       },
     },
+    requested: requested.promise,
     requests,
-    resolve: (png: Blob) => resolve(png),
+    resolve: (png: Blob) => response.resolve(png),
   };
 };
-
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const getFrameChildren = (editor) =>
   editor.nodes.filter((node) => node.parentId === "frame");
@@ -49,7 +48,7 @@ describe("Generative Fill on the Pixel Selection", () => {
     editor.pixelSelection.selectRect(SELECTION);
 
     const pending = editor.pixelSelection.requestEdit("a red balloon");
-    await flush();
+    await deferred.requested;
     expect(deferred.requests[0]).toMatchObject({
       planeId: "frame",
       prompt: "a red balloon",
@@ -85,7 +84,7 @@ describe("Generative Fill on the Pixel Selection", () => {
     editor.pixelSelection.selectRect(SELECTION);
 
     const pending = editor.pixelSelection.requestEdit("sky");
-    await flush();
+    await deferred.requested;
     editor.pixelSelection.selectRect({ height: 5, width: 5, x: 0, y: 0 });
     deferred.resolve(createResultPng());
 
@@ -119,7 +118,7 @@ describe("Generative Fill on the Pixel Selection", () => {
     const pending = editor.pixelSelection.requestEdit("sky", {
       signal: controller.signal,
     });
-    await flush();
+    await deferred.requested;
     controller.abort();
     deferred.resolve(createResultPng());
 

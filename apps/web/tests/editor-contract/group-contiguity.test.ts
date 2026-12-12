@@ -175,6 +175,13 @@ describe("group contiguity", () => {
       ] as never);
 
     let created = 0;
+    let undoRoundTripsVerified = 0;
+    const undoRoundTripMismatches: {
+      actual: string[];
+      expected: string[];
+      phase: "redo" | "undo";
+      step: number;
+    }[] = [];
 
     for (let step = 0; step < 300; step += 1) {
       const nodes = editor.nodes;
@@ -244,16 +251,32 @@ describe("group contiguity", () => {
           }
           break;
         case 9: {
-          // Undo then redo must restore the exact document orders.
           const afterEdit = ids(editor);
 
           if (editor.undo()) {
             const undone = ids(editor);
 
             editor.redo();
-            expect(ids(editor)).toEqual(afterEdit);
+            const redone = ids(editor);
+            if (redone.join(",") !== afterEdit.join(",")) {
+              undoRoundTripMismatches.push({
+                actual: redone,
+                expected: afterEdit,
+                phase: "redo",
+                step,
+              });
+            }
             editor.undo();
-            expect(ids(editor)).toEqual(undone);
+            const reundone = ids(editor);
+            if (reundone.join(",") !== undone.join(",")) {
+              undoRoundTripMismatches.push({
+                actual: reundone,
+                expected: undone,
+                phase: "undo",
+                step,
+              });
+            }
+            undoRoundTripsVerified += 1;
           }
           break;
         }
@@ -265,6 +288,9 @@ describe("group contiguity", () => {
       expect(before.length).toBeGreaterThan(0);
       expect(new Set(ids(editor)).size).toBe(editor.nodes.length);
     }
+
+    expect(undoRoundTripsVerified).toBeGreaterThan(0);
+    expect(undoRoundTripMismatches).toEqual([]);
   });
 
   test("an already canonical document keeps its nodes array identity", () => {

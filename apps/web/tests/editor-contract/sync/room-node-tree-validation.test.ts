@@ -15,16 +15,22 @@ afterEach(() => {
   }
 });
 
-const waitFor = async (check: () => boolean) => {
-  const deadline = Date.now() + 2000;
-
-  while (!check()) {
-    if (Date.now() > deadline) {
-      throw new Error("Timed out waiting for sync");
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 5));
+const waitForStoreCondition = (
+  store: { listen: (listener: () => void) => () => void },
+  predicate: () => boolean
+) => {
+  if (predicate()) {
+    return Promise.resolve();
   }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = store.listen(() => {
+    if (predicate()) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
 };
 
 const connect = (
@@ -32,16 +38,17 @@ const connect = (
   store: any,
   sessionId: string
 ) => {
+  const ready = Promise.withResolvers<void>();
   const pair = new InMemorySocketPair(room, sessionId);
   const client = new SyncClient({
-    onLoad: () => undefined,
+    onLoad: () => ready.resolve(),
     onSyncError: () => undefined,
     socket: pair.clientSocket,
     store,
   });
   pair.connect();
   cleanups.push(() => client.close());
-  return client;
+  return { client, ready: ready.promise };
 };
 
 test("the room refuses a delete that would orphan a peer's child node", async () => {
@@ -50,10 +57,9 @@ test("the room refuses a delete that would orphan a peer's child node", async ()
   cleanups.push(() => room.close());
   const editor = new Editor();
   const a = connect(room, editor.store, "a");
-  // A bare store has no editor cleanup that would delete the children too.
   const bStore = createPunchStore();
   const b = connect(room, bStore, "b");
-  await waitFor(() => a.isConnectedToRoom && b.isConnectedToRoom);
+  await Promise.all([a.ready, b.ready]);
 
   editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
   const first = editor.selectedNodeId as string;
@@ -61,14 +67,11 @@ test("the room refuses a delete that would orphan a peer's child node", async ()
   editor.setSelectedNodes([first, editor.selectedNodeId as string]);
   editor.groupSelected();
   const groupId = editor.selectedNodeId as string;
-  await a.flush();
-  await waitFor(() => !!bStore.get(groupId as any));
+  await a.client.flush();
+  await waitForStoreCondition(bStore, () => !!bStore.get(groupId as any));
 
-  const warn = console.warn;
-  console.warn = () => undefined;
   bStore.remove([groupId as any]);
-  await b.flush();
-  console.warn = warn;
+  await b.client.flush();
 
   const roomHas = (id: string) =>
     room.getCurrentSnapshot().documents.some((doc) => doc.state.id === id);

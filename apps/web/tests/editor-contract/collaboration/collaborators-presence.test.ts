@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import {
   type AgentHost,
   createLocalAgentSession,
@@ -23,8 +23,6 @@ const setup = () => {
     handleToolCall(host, agent, { args, name });
   return { call, editor };
 };
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const ellipse = (id: string, x: number, y: number) => ({
   op: "create",
@@ -61,7 +59,12 @@ const frameWithShapes = {
 };
 
 describe("collaborators presence", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   test("an agent edit walks its cursor over the touched nodes, stays off undo, and finish_working clears it", async () => {
+    jest.useFakeTimers();
     const { call, editor } = setup();
     editor.addShapeNode({ x: 0, y: 0 }, "star");
     const personShapeId = editor.selectedNodeId;
@@ -71,7 +74,7 @@ describe("collaborators presence", () => {
       { cursor: { x: 2000, y: 500 }, selectedNodeIds: ["front"] },
     ]);
 
-    await sleep(600);
+    jest.advanceTimersByTime(600);
     expect(editor.getCollaborators()).toEqual([
       {
         color: "#7B66DC",
@@ -97,11 +100,12 @@ describe("collaborators presence", () => {
   });
 
   test("the walk skips nodes deleted before their stop, and a newer batch cancels it", async () => {
+    jest.useFakeTimers();
     const { call, editor } = setup();
 
     await call("edit", frameWithShapes);
     editor.deleteNode("dot");
-    await sleep(350);
+    jest.advanceTimersByTime(350);
     expect(editor.getCollaborators()[0]).toMatchObject({
       cursor: { x: 2500, y: 300 },
       selectedNodeIds: ["ring"],
@@ -111,7 +115,7 @@ describe("collaborators presence", () => {
       ops: [ellipse("a", 100, 100), ellipse("b", 1900, 900)],
     });
     await call("edit", { ops: [{ op: "update", id: "ring", x: 1000 }] });
-    await sleep(350);
+    jest.advanceTimersByTime(350);
     expect(editor.getCollaborators()[0]).toMatchObject({
       cursor: { x: 2000, y: 300 },
       selectedNodeIds: ["ring"],

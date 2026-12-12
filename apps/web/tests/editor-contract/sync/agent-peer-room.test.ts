@@ -36,9 +36,10 @@ const createRoom = (validateChanges?: () => void) => {
 
 const connectPerson = (room: SocketRoom<PunchRecord>, name: string) => {
   const editor = new Editor();
+  const ready = Promise.withResolvers<void>();
   const pair = new InMemorySocketPair(room, name);
   const client = new SyncClient({
-    onLoad: () => undefined,
+    onLoad: () => ready.resolve(),
     onSyncError: () => undefined,
     presence: createPresenceState(editor, { color: "#02B1CC", id: name, name }),
     socket: pair.clientSocket,
@@ -46,19 +47,25 @@ const connectPerson = (room: SocketRoom<PunchRecord>, name: string) => {
   });
   pair.connect();
   cleanups.push(() => client.close());
-  return { client, editor };
+  return { client, editor, ready: ready.promise };
 };
 
-const waitFor = async (check: () => boolean) => {
-  const deadline = Date.now() + 2000;
-
-  while (!check()) {
-    if (Date.now() > deadline) {
-      throw new Error("Timed out waiting for sync");
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 5));
+const waitForStoreCondition = (
+  store: { listen: (listener: () => void) => () => void },
+  predicate: () => boolean
+) => {
+  if (predicate()) {
+    return Promise.resolve();
   }
+
+  const deferred = Promise.withResolvers<void>();
+  const unsubscribe = store.listen(() => {
+    if (predicate()) {
+      unsubscribe();
+      deferred.resolve();
+    }
+  });
+  return deferred.promise;
 };
 
 const agentOf = (editor: Editor) =>
@@ -84,15 +91,14 @@ describe("room agent peer", () => {
     });
     cleanups.push(() => peer.close());
     await peer.ready;
-    await waitFor(
-      () => ada.client.isConnectedToRoom && grace.client.isConnectedToRoom
-    );
+    await Promise.all([ada.ready, grace.ready]);
 
-    // Ada selects a node of her own; the agent's "this" is her selection.
     ada.editor.addShapeNode({ x: -2000, y: 0 }, "ellipse");
     const adaNode = ada.editor.selectedNodeId as string;
     await ada.client.flush();
-    await waitFor(() => peer.session.getPersonSelection().includes(adaNode));
+    await waitForStoreCondition(peer.session.editor.store, () =>
+      peer.session.getPersonSelection().includes(adaNode)
+    );
 
     const host: AgentHost = {
       exportFrame: () => Promise.reject(new Error("no renderer")),
@@ -156,9 +162,12 @@ describe("room agent peer", () => {
       expect(room.getRecord(id)?.typeName).toBe("node");
     }
 
-    await waitFor(() =>
-      [ada, grace].every(
-        ({ editor }) => !!editor.getNode("art") && agentOf(editor)?.cursor
+    await Promise.all(
+      [ada, grace].map(({ editor }) =>
+        waitForStoreCondition(
+          editor.store,
+          () => !!editor.getNode("art") && Boolean(agentOf(editor)?.cursor)
+        )
       )
     );
 
@@ -202,10 +211,13 @@ describe("room agent peer", () => {
       selectedNodeIds: [],
       workingNodeIds: [],
     });
-    await waitFor(() => agentOf(ada.editor)?.cursor?.x === 10);
+    await waitForStoreCondition(
+      ada.editor.store,
+      () => agentOf(ada.editor)?.cursor?.x === 10
+    );
 
     peer.close();
-    await waitFor(() => !agentOf(ada.editor));
+    await waitForStoreCondition(ada.editor.store, () => !agentOf(ada.editor));
     expect(ada.editor.getCollaborators()).toEqual([]);
   });
 
@@ -244,11 +256,8 @@ describe("room agent peer", () => {
     expect(created.isError).toBeUndefined();
 
     refuse = true;
-    const warn = console.warn;
-    console.warn = () => undefined;
     const moved = await edit([{ id: "dot", op: "update", x: 50 }]);
     const deleted = await edit([{ ids: ["dot"], op: "delete" }]);
-    console.warn = warn;
 
     expect(moved.isError).toBe(true);
     expect(deleted.isError).toBe(true);

@@ -46,9 +46,13 @@ const catalog = (state: "action-required" | "permission-denied" | "ready") => ({
 });
 
 describe("unresolved document fonts", () => {
-  test.each(["action-required", "permission-denied", "ready"] as const)(
+  test.each([
+    ["action-required", "action-required"],
+    ["permission-denied", "permission-denied"],
+    ["ready", "missing"],
+  ] as const)(
     "preserves the intended font while the catalog is %s",
-    (state) => {
+    (state, expectedAvailability) => {
       const editor = new Editor();
       editor.applyLocalFontCatalog(catalog(state));
 
@@ -57,7 +61,7 @@ describe("unresolved document fonts", () => {
       expect(resolution.missingFonts).toEqual([INTENDED_FONT]);
       expect(resolution.replacementFont).toBeNull();
       expect(editor.getFontAvailability(INTENDED_FONT)).toBe(
-        state === "ready" ? "missing" : state
+        expectedAvailability
       );
       expect(editor.nodes[0]?.font).toEqual(INTENDED_FONT);
       expect(

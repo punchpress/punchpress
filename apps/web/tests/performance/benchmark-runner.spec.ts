@@ -72,8 +72,6 @@ test(benchmarkId || "performance-benchmark", async ({ page }, testInfo) => {
     throw new Error(`Unknown benchmark: ${benchmarkId}`);
   }
 
-  test.setTimeout(benchmarkTimeoutMs + 30_000);
-
   await gotoEditor(page);
   await page.evaluate(
     ({ flameSpans, performanceApiMarks }) => {

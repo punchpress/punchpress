@@ -121,6 +121,31 @@ export const openPerformanceHud = async (page: Page) => {
   });
 };
 
+export const waitForAnimationDuration = async (
+  page: Page,
+  durationMs: number
+) => {
+  if (durationMs <= 0) {
+    return;
+  }
+
+  await page.evaluate((targetMs) => {
+    return new Promise<void>((resolve) => {
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        if (now - startedAt >= targetMs) {
+          resolve();
+          return;
+        }
+
+        requestAnimationFrame(step);
+      };
+
+      requestAnimationFrame(step);
+    });
+  }, durationMs);
+};
+
 export const waitForNextSlowFrame = async ({
   initialSlowFrameCount,
   minimumFrameMs,
@@ -132,23 +157,27 @@ export const waitForNextSlowFrame = async ({
   page: Page;
   timeoutMs: number;
 }) => {
-  const deadline = Date.now() + timeoutMs;
+  try {
+    await page.waitForFunction(
+      ({ initialCount, minFrameMs }) => {
+        const snapshot = window.__PUNCHPRESS_PERF__?.getSnapshot();
+        const currentSlowFrameCount = snapshot?.recentSlowFrames?.length || 0;
+        const latestSlowFrame = snapshot?.recentSlowFrames?.at(-1) || null;
 
-  while (Date.now() < deadline) {
-    const snapshot = await getPerformanceSnapshot(page);
-    const currentSlowFrameCount = snapshot?.recentSlowFrames?.length || 0;
-    const latestSlowFrame = snapshot?.recentSlowFrames?.at(-1) || null;
-
-    if (
-      currentSlowFrameCount > initialSlowFrameCount &&
-      latestSlowFrame &&
-      (latestSlowFrame.cause === "long-task" ||
-        latestSlowFrame.durationMs >= minimumFrameMs)
-    ) {
-      return snapshot;
+        return Boolean(
+          currentSlowFrameCount > initialCount &&
+          latestSlowFrame &&
+          (latestSlowFrame.cause === "long-task" ||
+            latestSlowFrame.durationMs >= minFrameMs)
+        );
+      },
+      { initialCount: initialSlowFrameCount, minFrameMs: minimumFrameMs },
+      { timeout: timeoutMs }
+    );
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "TimeoutError")) {
+      throw error;
     }
-
-    await page.waitForTimeout(250);
   }
 
   return await getPerformanceSnapshot(page);
