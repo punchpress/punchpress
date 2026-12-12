@@ -14,9 +14,6 @@ export interface RailToolItem {
   shortcut: string;
 }
 
-// One rail button for a family of tools. It shows the family's active (or
-// last used) tool; a click picks it, and hovering opens the rest of the
-// family as a sub-menu above the dock.
 export const RailToolGroup = ({ items }: { items: RailToolItem[] }) => {
   const [open, setOpen] = useState(false);
   const [lastKey, setLastKey] = useState(items[0]?.key);

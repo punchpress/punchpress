@@ -1,5 +1,3 @@
-// Measure from the last audible tooth. Skipped high-frequency events still
-// contribute their travel, without leaving clicks queued after a drag ends.
 export function createRatchet() {
   let lastTime = Number.NEGATIVE_INFINITY;
   let lastX = 0;
@@ -25,7 +23,6 @@ export function createRatchet() {
       speed = 0;
     } else {
       const pixelsPerSecond = (Math.abs(x - lastX) * 1000) / elapsed;
-      // Smooth hand jitter over ~28ms and soften the top end of fast flicks.
       const target = pixelsPerSecond / (pixelsPerSecond + 470);
       speed += (target - speed) * (1 - Math.exp(-elapsed / 28));
     }

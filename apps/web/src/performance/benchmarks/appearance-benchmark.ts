@@ -59,9 +59,6 @@ export const appearanceDraggingPlainBenchmark: PerformanceBenchmarkDefinition =
     usesScratchDocument: true,
   };
 
-// One closed ellipse per run. Deltas are differences between successive path
-// points, so the excursion stays bounded (stepX * 16 by stepY * 16) whatever
-// the frame count.
 const getDragPathPoint = (
   index: number,
   { frames, stepX, stepY }: { frames: number; stepX: number; stepY: number }

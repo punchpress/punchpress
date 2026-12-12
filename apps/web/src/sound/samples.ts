@@ -1,8 +1,6 @@
 export type Cue = "click" | "clack" | "ratchet";
 export const sampleRate = 44_100;
 
-// A tiny pitch scoop followed by a damped overtone gives each impact a
-// tactile attack. The bend settles in the first few milliseconds.
 export function renderCue(cue: Cue) {
   const samples = new Float32Array(
     Math.ceil(sampleRate * (cue === "ratchet" ? 0.045 : 0.15))

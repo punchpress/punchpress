@@ -16,12 +16,6 @@ const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
   ) as ArrayBuffer;
 };
 
-/**
- * Returns the Frame (artboard) IDs targeted by an export action.
- * When `candidateNodeIds` is provided (e.g. a context menu), returns only
- * artboard IDs from that set. Otherwise uses currently selected artboards,
- * falling back to the document's single artboard when `allowSingleFallback` is true.
- */
 export const getExportTargetFrameIds = (
   editor: Editor,
   candidateNodeIds?: readonly string[],
@@ -83,7 +77,6 @@ export const runExportTargetForFrames = async ({
     throw new Error("Select at least one frame to export.");
   }
 
-  // Check fonts only within the exported frames.
   const exportedNodeIds = new Set<string>();
   for (const artboard of artboards) {
     for (const id of getSubtreeNodeIds(editor.nodes, artboard.id)) {

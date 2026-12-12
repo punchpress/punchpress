@@ -33,15 +33,13 @@ const resolveDefaultIconPath = async (): Promise<string | null> => {
       await access(candidate);
       return candidate;
     } catch {
-      // Try next candidate.
+      continue;
     }
   }
 
   return null;
 };
 
-// Best-effort macOS Finder custom folder icon stamp via AppKit NSWorkspace.
-// Never throws or blocks workspace saving if unavailable.
 export const stampPunchPressFolderIcon = async (
   folderPath: string,
   iconPath?: string | null

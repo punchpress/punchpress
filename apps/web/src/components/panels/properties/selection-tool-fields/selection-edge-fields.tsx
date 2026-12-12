@@ -4,8 +4,6 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { FieldRow } from "../field-primitives";
 
-// Edge options most selection tools share; each tool's fields compose the
-// ones Photoshop shows for it.
 export const FeatherField = () => {
   const editor = useEditor();
   const feather = useEditorValue(

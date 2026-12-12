@@ -19,10 +19,6 @@ export interface NumericDialogSpec {
   unit?: string;
 }
 
-/**
- * Asks for one number, Photoshop style: Enter applies, Esc cancels, and the
- * value is clamped to the spec's range. Null `spec` closes it.
- */
 export const NumericDialog = ({
   onClose,
   onSubmit,

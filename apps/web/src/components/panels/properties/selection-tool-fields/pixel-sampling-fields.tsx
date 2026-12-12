@@ -7,7 +7,6 @@ import { FieldRow } from "../field-primitives";
 
 type BooleanSetting = "antiAlias" | "contiguous" | "sampleAllLayers";
 
-// Magic Wand and Quick Selection options.
 export const PixelSamplingFields = () => {
   const editor = useEditor();
   const { settings, tool } = useEditorValue((editor, state) => ({

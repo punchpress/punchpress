@@ -4,13 +4,8 @@ import { createCanvas, fitThumbnail } from "./thumbnail-canvas";
 
 export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
 
-// Pixel thumbnails stay canvases: encoding them to data URLs would run
-// `toDataURL` on every raster or mask stroke commit.
 export type LayerThumbnail = string | HTMLCanvasElement;
 
-// One layer thumbnail (an SVG data URL or a pixel canvas), or null when there
-// is nothing to draw. Images draw their crop window from pixels, never by
-// embedding the source in SVG.
 export const renderLayerThumbnail = (
   editor: Editor,
   nodeId: string,
@@ -33,8 +28,6 @@ export const renderLayerThumbnail = (
     : null;
 };
 
-// Grayscale, sampled straight from the mask plane at thumbnail size so a
-// mask on a large image costs the same as a small one.
 const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   const thumbnail = editor.getLayerThumbnail(nodeId, "mask");
   const mask = editor.getNode(nodeId)?.mask;

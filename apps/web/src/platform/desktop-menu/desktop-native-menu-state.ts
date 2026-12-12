@@ -34,7 +34,6 @@ const getChoiceState = <Value extends string>(
   };
 };
 
-// Fails to compile when the registry gains a command the menu mirror lacks.
 const SELECT_COMMAND_IDS: readonly DesktopPixelSelectionCommand[] =
   SELECT_COMMANDS.map((command) => command.id);
 
@@ -43,8 +42,6 @@ export const getPixelSelectionCommandState = (editor: Editor) =>
     SELECT_COMMAND_IDS.map((id) => [id, canRunSelectCommand(editor, id)])
   ) as Record<DesktopPixelSelectionCommand, boolean>;
 
-// Everything but `pixelSelectionCommands`, which also change on the
-// interaction preview channel and are read separately.
 export const getDesktopAppMenuState = (
   editor: Editor,
   selectedNodeIds: string[]

@@ -97,7 +97,6 @@ export const CommandMenu = () => {
     setView("assets");
   }, [reset]);
 
-  // Rebuilt on open so commands reflect the selection the palette acts on.
   const commandGroups = useMemo(
     () => (open ? getCommandGroups(editor, { closeMenu, openAssets }) : []),
     [closeMenu, editor, open, openAssets]

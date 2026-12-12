@@ -10,8 +10,6 @@ import type { RailToolItem } from "./rail-tool-group";
 
 type ToolKey = keyof typeof CANVAS_TOOLS;
 
-// Rail items for the canvas tools, wired to the editor. `tools(...)` builds a
-// family of plain tools; `shapes` is the shape family.
 export const useToolItems = () => {
   const editor = useEditor();
   const activeTool = useEditorValue((_, state) => state.activeTool);

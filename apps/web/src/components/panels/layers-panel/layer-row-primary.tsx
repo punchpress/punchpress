@@ -26,9 +26,6 @@ interface LayerRowPrimaryProps {
   rename: ReturnType<typeof useLayerRename>;
 }
 
-// The thumbnails and name of a layer row: the content thumbnail (or node
-// icon, or compound-operation menu for compound vectors), mask thumbnails,
-// and the name's select button, or the rename input while renaming.
 export const LayerRowPrimary = ({
   layer,
   onDoubleClick,
@@ -47,16 +44,12 @@ export const LayerRowPrimary = ({
   const icon = (
     <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
   );
-  // Containers and empty layers keep their node icon, as Photoshop groups
-  // show a folder; every other layer shows its content thumbnail.
   const showsIcon = layer.isContainer || layer.node.type === "empty";
   const selectButtonProps = {
     "aria-current": layer.isActive ? ("true" as const) : undefined,
     "aria-label": layer.label,
     "aria-pressed": layer.isSelected,
     "data-layer-node-id": layer.node.id,
-    // A compound vector's menu stands in for its content thumbnail, so its
-    // name is the way back from a mask to the content, out of mask view.
     onClick: hasCompoundMenu
       ? (event: { shiftKey: boolean }) => {
           onSelect(event);
@@ -99,8 +92,6 @@ export const LayerRowPrimary = ({
       <div className={PRIMARY_CLASS_NAME}>
         <LayerRowThumbnails.ClipArrow />
         {hasCompoundMenu ? (
-          // The icon is the compound-operation menu trigger here, so it stays
-          // exposed to assistive technology.
           <LayerTreeRowParts.Icon aria-hidden={undefined}>
             <LayerCompoundOperationMenu
               className="inline-flex items-center justify-center"

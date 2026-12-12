@@ -31,8 +31,6 @@ interface MaskContextMenuItemsProps {
 
 type MaskMenuState = ReturnType<typeof getMaskMenuState>;
 
-// Layer mask, vector mask, and clipping commands. Only the commands that
-// apply to the targets render; the block draws nothing when none do.
 export const MaskContextMenuItems = ({
   singleTargetNodeId,
   targetNodeIds,
@@ -148,8 +146,6 @@ const LayerMaskItems = ({
   );
 };
 
-// Current Path follows the engine: the selected paths become the vector
-// mask of the other selected layer, so it can apply to a multi-selection.
 const VectorMaskItems = ({
   menu,
   nodeId,

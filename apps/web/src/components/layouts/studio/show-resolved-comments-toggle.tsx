@@ -3,7 +3,6 @@ import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
-// Beside the Comment tool while it is active: brings resolved pins back.
 export const ShowResolvedCommentsToggle = () => {
   const editor = useEditor();
   const { isCommentTool, showResolved } = useEditorValue(selectState);

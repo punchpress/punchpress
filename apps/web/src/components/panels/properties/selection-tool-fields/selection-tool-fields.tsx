@@ -5,9 +5,6 @@ import { MarqueeFields } from "./marquee-fields";
 import { PixelSamplingFields } from "./pixel-sampling-fields";
 import { SelectionModeField } from "./selection-mode-field";
 
-// Photoshop's options bar for the pixel selection tools: the shared mode
-// buttons, then the active tool's own fields. A new selection tool adds one
-// entry here, composing the shared parts in `selection-edge-fields`.
 const SELECTION_TOOL_FIELDS: Record<string, ComponentType> = {
   lasso: LassoFields,
   magicWand: PixelSamplingFields,

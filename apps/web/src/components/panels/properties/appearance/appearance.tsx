@@ -8,19 +8,6 @@ import {
   AppearanceStrokeWidthField,
 } from "./appearance-stroke-fields";
 
-// Compound family for the selection's appearance stack:
-// <Appearance.Root>
-//   <Appearance.List list="fills">
-//     {(id) => <Appearance.Item details={<Appearance.PaintFields layerId={id} />} layerId={id} />}
-//   </Appearance.List>
-//   <Appearance.List list="strokes">
-//     {(id) => (
-//       <Appearance.Item details={<>paint and stroke style fields</>} layerId={id}>
-//         <Appearance.StrokeWidth layerId={id} />
-//       </Appearance.Item>
-//     )}
-//   </Appearance.List>
-// </Appearance.Root>
 const Appearance = {
   Item: AppearanceItem,
   List: AppearanceListSection,

@@ -29,7 +29,6 @@ const MODES: Record<
   },
 };
 
-// The active tool's own mode: Quick Selection offers New, Add, Subtract.
 const selectModeOptions = (editor: Editor) => ({
   mode: editor.selectionMode,
   modes: editor.selectionModes as SelectionMode[],

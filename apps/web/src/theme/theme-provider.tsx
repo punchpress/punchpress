@@ -27,8 +27,6 @@ const getStoredTheme = (): ThemePreference => {
   return "system";
 };
 
-// The standalone app's stored theme preference. `<PunchPress colorScheme>`
-// applies it; embedding hosts own their own preference.
 export const ThemePreferenceProvider = ({
   children,
 }: {

@@ -5,9 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Tab, TabClose, TabIconTrigger, TabTrigger } from "@/components/ui/tab";
 import { useWorkspace } from "./use-workspace";
 
-// The title bar's tab strip: the pinned Scratchpad, the file tabs (scrolling
-// when they overflow), then the new-tab button. Tabs are `no-drag`; the empty
-// bar space after them stays a window drag region on desktop.
 export const WorkspaceTabs = ({
   onCloseTab,
   onNewFile,
@@ -30,12 +27,7 @@ export const WorkspaceTabs = ({
               label={scratchpadTab.title}
               onSelect={() => workspace.focusTab(scratchpadTab.id)}
             >
-              <Icon
-                color="currentColor"
-                icon={HomeIcon}
-                // Matches the 2px Lucide stroke at 14px when drawn at 16px.
-                strokeWidth={1.75}
-              />
+              <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
             </TabIconTrigger>
           </Tab>
         </div>

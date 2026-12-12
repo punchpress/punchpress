@@ -114,7 +114,7 @@ export const parseExportCommandStdout = (
       return url ? { message, url } : { message };
     }
   } catch {
-    // Plain-text stdout fallback.
+    return { message: truncateMessage(trimmed) };
   }
 
   return { message: truncateMessage(trimmed) };

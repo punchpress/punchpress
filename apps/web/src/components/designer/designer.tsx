@@ -44,7 +44,6 @@ export const DesignerContent = ({
   );
 };
 
-// The pane card inside a slot: a flat card with a hairline border.
 export const DesignerPane = ({
   children,
   className,
@@ -63,7 +62,6 @@ export const DesignerPane = ({
   );
 };
 
-// The canvas fills the window; panes float over it.
 export const DesignerCanvas = ({
   children,
   className,
@@ -112,9 +110,6 @@ export const DesignerFloatingToolbar = ({
   );
 };
 
-// The title bar: a full-width strip on the title bar surface with a bottom
-// hairline. Its content starts after the desktop traffic-light inset, and
-// empty bar space drags the desktop window (controls opt out with `no-drag`).
 export const DesignerTitleBar = ({
   children,
   className,

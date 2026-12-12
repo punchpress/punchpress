@@ -36,12 +36,10 @@ const KIND_OPTIONS = [
   { label: "Linear", value: "linear-gradient" },
 ];
 
-// Paint kind for one layer, plus angle and stops when it is a gradient.
 export const AppearancePaintFields = ({ layerId }: { layerId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesField);
   const editor = useEditor();
   const resolveSlot = useAppearanceLayerSlot(layerId);
-  // A stored gradient paint, or just the kind for a solid paint.
   const paint = useAppearanceLayerValue(layerId, (layer) => {
     return layer.paint.kind === "linear-gradient"
       ? layer.paint
@@ -110,7 +108,6 @@ const GradientFields = ({
     return slot ? editor.getGradientAngle(slot, state.selectedNodeIds) : null;
   });
 
-  // Stop edits rewrite the layer's current gradient, read at dispatch.
   const updatePaint = (
     update: (current: LinearGradient) => LinearGradient | null
   ) => {
@@ -218,7 +215,6 @@ const GradientFields = ({
   );
 };
 
-// New stops land in the middle of the widest gap between existing stops.
 const getWidestGapMiddle = (paint: LinearGradient) => {
   let best = { size: -1, middle: 0.5 };
 

@@ -8,14 +8,10 @@ import {
   useUpdateAppearanceLayer,
 } from "./appearance-context";
 
-// The layer's paint at a glance: a color field for solid paint, or the ramp
-// drawn with the same SVG stops the canvas uses for a gradient.
 export const AppearancePaintSwatch = ({ layerId }: { layerId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesField);
   const list = useAppearanceList();
   const updateLayer = useUpdateAppearanceLayer(layerId);
-  // A solid paint reads as one color string; a gradient keeps its stored
-  // paint so the ramp re-renders only when the gradient changes.
   const swatch = useAppearanceLayerValue(layerId, (layer) => {
     return layer.paint.kind === "linear-gradient"
       ? layer.paint
@@ -93,7 +89,6 @@ export const GradientRamp = ({
   );
 };
 
-// The picker edits color and alpha together; alpha is the layer opacity.
 export const formatColorWithOpacity = (color: string, opacity: number) => {
   if (opacity >= 1) {
     return color;

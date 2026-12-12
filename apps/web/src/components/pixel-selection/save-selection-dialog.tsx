@@ -7,7 +7,6 @@ import {
 } from "./pixel-selection-dialog";
 import { runPixelSelectionAction } from "./run-pixel-selection-action";
 
-/** Select > Save Selection: stores the selection as a named channel. */
 export const SaveSelectionDialog = () => {
   const editor = useEditor();
   const [name, setName] = useState(() =>

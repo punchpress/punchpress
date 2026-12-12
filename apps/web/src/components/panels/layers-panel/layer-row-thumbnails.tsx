@@ -6,12 +6,6 @@ import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
 
-// Photoshop's thumbnail strip on a layer row:
-// <LayerRowThumbnails.Root nodeId state>        the row's one mask-state read
-//   <LayerRowThumbnails.ClipArrow />            ↳ on clipped rows
-//   <LayerRowThumbnails.Content onSelect />     content (or a node icon)
-//   <LayerRowThumbnails.Masks />                chain, mask, chain, vector
-
 type LayerMaskState = ReturnType<Editor["getLayerMaskState"]>;
 
 const RowContext = createContext<{
@@ -53,8 +47,6 @@ const ClipArrow = () => {
   );
 };
 
-// Clicking the content thumbnail selects the layer and makes its pixels the
-// edit target. `children` replaces the thumbnail (container and menu icons).
 const Content = ({
   children,
   onDoubleClick,
@@ -119,9 +111,6 @@ const Masks = () => {
   );
 };
 
-// Click edits the mask, Shift-click disables it, Alt-click shows it alone.
-// ⌘-click loads it as the selection; adding Shift, Alt, or both adds,
-// subtracts, or intersects, as the selection tools do.
 const MaskThumbnail = () => {
   const editor = useEditor();
   const { nodeId, state } = useRow();

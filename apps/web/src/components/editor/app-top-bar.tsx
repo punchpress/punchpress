@@ -4,8 +4,6 @@ import { useDocumentCommands } from "../panels/document-commands/use-document-co
 import { MissingFontsExportDialog } from "../panels/missing-fonts-export-dialog";
 import { UnsavedDocumentDialog } from "../panels/unsaved-document-dialog";
 
-// The standalone app's `TopBar` slot: workspace tabs and the document menu,
-// plus the dialogs and shortcuts document commands own.
 export const AppTopBar = () => {
   const documentCommands = useDocumentCommands();
 

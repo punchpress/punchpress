@@ -61,8 +61,6 @@ export const createConfiguredEditor = ({
   return editor;
 };
 
-// Host font faces load through the editor (they win over local fonts) and
-// list in the font catalog as bundled fonts.
 export const applyFontFaces = (
   editor: Editor,
   fontFaces: PunchFontFace[],

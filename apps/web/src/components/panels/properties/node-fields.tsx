@@ -3,7 +3,6 @@ import { ImageFields } from "./image-fields";
 import { ShapeFields } from "./shape-fields";
 import { TextFields } from "./text-fields";
 
-// The inspected node's own section, by node type.
 export const NodeFields = ({
   nodeId,
   nodeType,

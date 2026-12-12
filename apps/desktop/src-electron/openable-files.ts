@@ -12,9 +12,6 @@ import {
   readSiblingProjectFonts,
 } from "./workspace-folders.js";
 
-// Files the app opens: `.svg` documents, and PNG/JPG images that become a
-// new untitled document built around the image (never saved over the source,
-// never listed in recents).
 const IMAGE_MIME_TYPES: Record<string, DesktopImageMimeType> = {
   ".jpeg": "image/jpeg",
   ".jpg": "image/jpeg",

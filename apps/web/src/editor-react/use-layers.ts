@@ -15,8 +15,6 @@ interface CachedTree {
 
 const treeCache = new WeakMap<Editor, CachedTree>();
 
-// The layer tree front to back, as the Layers panel lists it. Rebuilt only
-// when the nodes, selection, or active layer change, not on hover or pan.
 export const useLayers = (): LayerTreeItem[] => {
   return useValue(readLayerTree, Object.is);
 };

@@ -147,10 +147,6 @@ export const saveDocumentTabAsFolder = async ({
   return { copy: false, fileName: result.folderName };
 };
 
-/**
- * Save As offers `.svg` plus PNG and JPG of the artboard. An `.svg` becomes
- * the tab's file; an image is a flattened copy and leaves the tab as it was.
- */
 export const saveDocumentTabAs = async ({
   saveFile = saveFileAs,
   tab,

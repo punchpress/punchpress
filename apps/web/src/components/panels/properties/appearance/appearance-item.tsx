@@ -16,11 +16,6 @@ import {
 } from "./appearance-context";
 import { AppearancePaintSwatch } from "./appearance-paint-swatch";
 
-// One layer row: drag handle, visibility, paint color with opacity, remove.
-// `children` stay visible beneath the row (stroke width); `details` (paint
-// kind, stroke style) open in the row's settings popover.
-// The row chrome subscribes to visibility only; paint and geometry controls
-// subscribe to their own values.
 export const AppearanceItem = ({
   children,
   details,

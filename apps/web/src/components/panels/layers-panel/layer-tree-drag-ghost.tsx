@@ -4,8 +4,6 @@ import { LayerGlyph } from "./layer-glyph";
 import { LayerNodeIcon } from "./layer-node-icon";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
-// The drag overlay takes the source row's box, so the ghost fills it and
-// reads as the row lifted off the list.
 export const LayerTreeDragGhost = ({ nodeId }: { nodeId: string }) => {
   const layer = useEditorValue((editor) => editor.getLayerRow(nodeId));
 

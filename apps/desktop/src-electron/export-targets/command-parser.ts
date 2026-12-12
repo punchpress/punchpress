@@ -5,10 +5,6 @@ export interface ParsedExportCommand {
   executable: string;
 }
 
-/**
- * Splits a user-configured CLI command into argv tokens without invoking a shell.
- * Supports single quotes, double quotes, and backslash escapes.
- */
 export const splitCommandArgv = (command: string): string[] => {
   const tokens: string[] = [];
   let current = "";
@@ -93,14 +89,6 @@ export const splitCommandArgv = (command: string): string[] => {
   return tokens;
 };
 
-/**
- * Builds an execFile-ready executable + args tuple from a configured command
- * and the temporary bundle directory path.
- *
- * If `{dir}` appears in any argument token, every `{dir}` placeholder is
- * substituted with `bundleDir`. Otherwise `bundleDir` is appended as the
- * final argument. Never invokes a shell.
- */
 export const buildExportCommandInvocation = (
   command: string,
   bundleDir: string

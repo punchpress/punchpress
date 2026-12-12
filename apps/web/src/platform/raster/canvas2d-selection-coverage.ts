@@ -10,8 +10,6 @@ import {
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
 
-// Coverage as alpha over `rect` (Canvas px), rasterized from only the mask
-// px that reach it, plus a margin for the smoothing filter.
 export const createCoverageCanvas = (
   capabilities: Canvas2dRasterCapabilities,
   mask: RasterPlaneMask,
@@ -43,7 +41,6 @@ export const createCoverageCanvas = (
   const piece = capabilities.createCanvas(source.width, source.height);
   const pieceContext = requireCanvas2dContext(piece);
   const image = pieceContext.createImageData(source.width, source.height);
-  // White RGBA words with coverage as alpha (little-endian byte order).
   const words = new Uint32Array(image.data.buffer);
 
   for (let row = 0; row < source.height; row += 1) {
@@ -68,8 +65,6 @@ export const createCoverageCanvas = (
 
 const fullySelected = new WeakMap<RasterPlaneMask, Map<string, boolean>>();
 
-// Every Canvas px samples only fully selected mask px. Masks are immutable,
-// so the answer is kept per mask and Canvas placement.
 export const isCanvasFullySelected = (
   mask: RasterPlaneMask,
   pixelsToPlane: RasterMatrix,

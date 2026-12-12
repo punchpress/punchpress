@@ -1,13 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { showEditorToast } from "@/components/ui/editor-toasts";
 
-/**
- * ⌘C / ⌘X on a Pixel Selection. Extracting pixels is async, so the event
- * cannot fill `clipboardData`; instead the ClipboardItem is written inside
- * the user gesture with promised blobs that resolve once the engine has the
- * pixels. Cut clears the pixels only after the write lands. Returns false
- * when the event belongs to node copy.
- */
 export const writePixelClipboard = (
   editor: Editor,
   event: ClipboardEvent,

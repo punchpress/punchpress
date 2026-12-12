@@ -21,7 +21,6 @@ const KEPT_BACKUPS = 5;
 
 export interface ConfigBackup {
   dir: string;
-  // Backups are pruned per prefix, e.g. the agent id.
   prefix: string;
 }
 
@@ -30,9 +29,6 @@ export type ConfigWriteResult =
   | { kind: "conflict" }
   | { kind: "failed"; message: string };
 
-// Temp file in the same directory, then rename. Just before the rename the
-// file is re-read; if another writer (an agent rewriting its own config)
-// changed it since our read, nothing is written and the caller retries.
 export const writeConfigFile = async ({
   backup,
   original,
@@ -81,7 +77,6 @@ const writeSynced = async (filePath: string, text: string, mode: number) => {
 
   try {
     await handle.writeFile(text, "utf8");
-    // `open` applies the umask; the copy must keep the original's exact mode.
     await handle.chmod(mode);
     await handle.sync();
   } finally {
@@ -89,8 +84,6 @@ const writeSynced = async (filePath: string, text: string, mode: number) => {
   }
 };
 
-// Backups live in app data, not beside the config, so dotfile repos and
-// directory-scanning loaders never see them.
 const saveBackup = async ({ dir, prefix }: ConfigBackup, raw: string) => {
   await mkdir(dir, { mode: 0o700, recursive: true });
 

@@ -74,8 +74,6 @@ interface LayerTreeRowProps {
   sortable?: boolean;
 }
 
-// One flat row of the virtualized layers list. The panel owns row order and
-// depth; children render as their own rows.
 export const LayerTreeRow = memo(function LayerTreeRow({
   collapsedGroupIds,
   depth = 0,

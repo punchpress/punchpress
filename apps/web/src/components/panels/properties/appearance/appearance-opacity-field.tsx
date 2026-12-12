@@ -8,15 +8,10 @@ import { usePerformanceRenderCounter } from "../../../../performance/use-perform
 import { FieldRow, Section } from "../field-primitives";
 import { NumberField } from "../number-field";
 
-// Node opacity in percent; it applies to the composited node, every layer at
-// once.
 export const AppearanceOpacityField = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const history = usePropertyScrubHistory("edit opacity");
-  // A selection that opened as mixed keeps the numeric field until the
-  // selection changes, so typing a value that unifies it does not swap the
-  // control mid-entry.
   const [mixedSelectionKey, setMixedSelectionKey] = useState<string | null>(
     null
   );

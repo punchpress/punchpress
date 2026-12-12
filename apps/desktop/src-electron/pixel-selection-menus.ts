@@ -85,7 +85,6 @@ export const buildFillMenuItem = (
     sendEditorCommand
   );
 
-// The editor owns these shortcuts so they also work in the browser.
 const buildPixelSelectionItem = (
   [command, label, accelerator]: PixelSelectionMenuEntry,
   appMenuState: DesktopAppMenuState | null,

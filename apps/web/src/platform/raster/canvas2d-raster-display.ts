@@ -7,7 +7,6 @@ export interface Canvas2dRasterPresentation {
   y: number;
 }
 
-// Where a resident Canvas sits in surface-local units for `sourceBounds`.
 export const getCanvas2dRasterDisplay = (
   presentation: Canvas2dRasterPresentation,
   sourceBounds = presentation.sourceBounds

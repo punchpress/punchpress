@@ -7,7 +7,6 @@ import { FieldRow } from "../field-primitives";
 import { AntiAliasField, FeatherField } from "./selection-edge-fields";
 import { ToolVariantField } from "./tool-variant-field";
 
-// Magnetic Lasso options, in the units Photoshop shows.
 const MAGNETIC_FIELDS = [
   {
     format: (value: number) => `${value} px`,

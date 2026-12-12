@@ -8,8 +8,6 @@ import { AppearancePanel } from "../../panels/properties/appearance/appearance";
 import { StudioPopoverBody } from "./studio-popover-body";
 import { useSelectionFillColor } from "./use-selection-fill-color";
 
-// The selection's fill as a big swatch in the dock. It opens
-// the fill and stroke stack above the dock.
 export const StudioColorWell = () => {
   const color = useSelectionFillColor();
   const hasAppearance = useEditorValue((editor, state) => {

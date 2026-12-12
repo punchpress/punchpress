@@ -69,7 +69,7 @@ export const readSiblingAssets = async (
       assets[`assets/${entry.name}`] = toArrayBuffer(bytes);
     }
   } catch {
-    // No assets directory beside this file.
+    return assets;
   }
 
   return assets;
@@ -197,6 +197,5 @@ export const writeWorkspaceFolderAtPath = async (
     }
   }
 
-  // Best-effort custom macOS Finder folder icon stamp.
   await stampPunchPressFolderIcon(resolvedRoot);
 };

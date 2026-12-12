@@ -18,30 +18,18 @@ import {
   isCanvasFullySelected,
 } from "./canvas2d-selection-coverage";
 
-/**
- * Brush and Eraser under a Pixel Selection. Dabs paint an unclipped copy
- * of the Canvas; each touched pixel then becomes
- * `painted * coverage + before * (1 - coverage)`, so unselected pixels keep
- * their exact bytes and feathered edges take partial paint. Copies live in
- * tiles allocated where the stroke reaches, never across the whole Canvas.
- */
 export interface Canvas2dSelectionClip {
   paint: (
     region: RasterDirtyRegion,
     painter: (context: CanvasRenderingContext2D) => void
   ) => void;
-  /** Canvas px the selection can reach; null when it misses the Canvas. */
   region: RasterDirtyRegion | null;
-  /** Frees the tiles; the stroke is over. */
   release: () => void;
 }
 
 interface ClipTile {
-  /** Selection coverage as alpha. */
   coverage: HTMLCanvasElement;
-  /** The Canvas before the stroke, times (1 - coverage). */
   kept: HTMLCanvasElement;
-  /** The Canvas before the stroke, with every dab painted unclipped. */
   layer: HTMLCanvasElement;
   rect: RasterDirtyRegion;
 }
@@ -112,7 +100,6 @@ export const createCanvas2dSelectionClip = ({
     return { coverage, kept, layer, rect };
   };
 
-  // Writes `painted * coverage + kept` over `part` of the Canvas.
   const compose = (tile: ClipTile, part: RasterDirtyRegion) => {
     scratch ??= capabilities.createCanvas(TILE_SIZE, TILE_SIZE);
     const scratchContext = requireCanvas2dContext(scratch);

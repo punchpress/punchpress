@@ -42,8 +42,6 @@ export const createScratchpadAutosave = (
       queuedRevision = writeRevision;
       latestWrite = pendingWrite
         .then(async () => {
-          // A timed write queued behind a slow save can start after a gesture
-          // opened; hand it back to the timer instead of serializing now.
           if (timed && isEditorBusy(editor)) {
             if (queuedRevision === writeRevision) {
               queuedRevision = savedRevision;
@@ -87,9 +85,6 @@ export const createScratchpadAutosave = (
     return latestWrite;
   };
 
-  // Explicit flushes chase edits made during a write; timed writes leave
-  // them to the next debounce so a continuous gesture is not re-serialized
-  // after every write.
   const flush = async () => {
     while (true) {
       await write();
@@ -99,8 +94,6 @@ export const createScratchpadAutosave = (
     }
   };
 
-  // Serializing a large document takes long enough to stall a frame, so a
-  // timed write waits until the open gesture commits.
   const arm = () => {
     clearTimeout(timeoutId);
     timeoutId = setTimeout(() => {

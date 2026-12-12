@@ -26,8 +26,6 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       setViewport(editor);
       await waitForFrames(2);
 
-      // Paint an existing raster layer first so any autosave regression
-      // would collide with the subsequent new-layer brush stroke.
       editor.setActiveTool("brush");
       editor.setBrushSettings(
         {
@@ -46,11 +44,8 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       firstSession?.update({ point: { x: 3900, y: 4800 } });
       await firstSession?.complete({ point: { x: 3900, y: 4800 } });
 
-      // Prime the initial save snapshot for layer 1 so setup settles cleanly;
-      // any re-encode of layer 1 during the timed new-layer workflow is a regression.
       await editor.serializeDocumentAsync();
 
-      // Return to pointer tool and settle before timing the user workflow.
       editor.setActiveTool("pointer");
       await waitForFrames(2);
     },
@@ -63,7 +58,6 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
     }) => {
       setViewport(editor);
 
-      // User workflow: add new empty layer inside Frame, hover, switch to Brush, draw immediately.
       editor.insertNodes([
         {
           id: EMPTY_LAYER_ID,

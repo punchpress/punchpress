@@ -10,9 +10,6 @@ interface EditorBehaviorsProps {
   onMount?: PunchPressMountHandler;
 }
 
-// Mounts the editor into its container and binds its input listeners. A
-// switched `editor` unmounts the previous one first, so host-owned editors
-// (Electron tabs) can be swapped in and out.
 export const EditorBehaviors = ({
   autoFocus,
   onMount,

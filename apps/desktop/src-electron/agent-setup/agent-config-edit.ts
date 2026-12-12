@@ -29,11 +29,8 @@ export interface EditRequest {
   url: string;
 }
 
-// One initial attempt plus two retries when an agent rewrites its config
-// between our read and our rename.
 const ATTEMPTS = 3;
 
-// Add writes one file; Remove clears every file the agent reads.
 export const editAgentConfig = async (
   request: EditRequest
 ): Promise<DesktopAgentEditResult> => {
@@ -115,7 +112,6 @@ const editFile = async (
   };
 };
 
-// null when the file already says what was asked.
 const planChange = (
   target: AgentTarget,
   doc: ConfigDocument,
@@ -131,7 +127,6 @@ const planChange = (
     return null;
   }
 
-  // A stdio entry or junk under our name is replaced whole.
   if (!isPlainObject(entry) || entry.command !== undefined) {
     return { entry: target.entry(url), kind: "put" };
   }
@@ -158,7 +153,6 @@ const ownedFields = (
 
 const queues = new Map<string, Promise<unknown>>();
 
-// Overlapping IPC calls must not interleave read-modify-write on one file.
 const serializedPerFile = <T>(filePath: string, run: () => Promise<T>) => {
   const previous = queues.get(filePath) ?? Promise.resolve();
   const next = previous.catch(() => undefined).then(run);

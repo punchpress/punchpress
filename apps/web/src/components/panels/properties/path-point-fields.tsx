@@ -13,7 +13,6 @@ const formatCornerRadiusDisplay = (value: number) => {
   return Math.round(value).toString();
 };
 
-// Corner radius of the one selected path point on the path-editing target.
 export const PathPointFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();

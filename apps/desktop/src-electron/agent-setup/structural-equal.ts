@@ -1,7 +1,5 @@
 import { isPlainObject } from "./config-format.js";
 
-// Deep equality for parsed config values: JSON values plus smol-toml's
-// TomlDate (compared by its TOML text), bigint, and NaN.
 export const structurallyEqual = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) {
     return true;

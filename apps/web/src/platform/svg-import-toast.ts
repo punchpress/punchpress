@@ -16,9 +16,6 @@ const ISSUE_LABELS: Record<SvgImportIssue["kind"], [string, string]> = {
   "unsupported-paint": ["unsupported paint", "unsupported paints"],
 };
 
-// One toast per import: success when exact, a warning that counts what was
-// skipped or approximated by kind otherwise. Throws when nothing imported so
-// the caller's error toast reports why.
 export const showSvgImportToast = (
   editor: Editor,
   fileName: string,

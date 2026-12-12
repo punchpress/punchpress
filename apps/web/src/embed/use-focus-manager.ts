@@ -3,8 +3,6 @@ import { useEffect } from "react";
 
 const FOCUSED_CLASS = "pp-container__focused";
 
-// Mounted editors per owner document. Whichever path focuses an editor
-// (pointer, Tab, autoFocus, `editor.focus()`), the others on the page blur.
 const mountedEditors = new WeakMap<Document, Set<Editor>>();
 
 const FOCUSABLE_SELECTOR = [
@@ -17,12 +15,6 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]",
 ].join(",");
 
-// Exactly one editor on a page is focused: pressing inside an editor focuses
-// it, pressing or focusing anything outside blurs it. Focus falling to `body`
-// (an input unmounts, a popup closes) keeps the editor focused. Host chrome
-// marked `data-pp-chrome=<editor id>`, anywhere in the document (portaled
-// menus included), counts as inside without taking DOM focus from its own
-// controls.
 export const useFocusManager = (
   editor: Editor,
   container: HTMLElement,
@@ -40,8 +32,6 @@ export const useFocusManager = (
     const syncFocusedClass = () => {
       container.classList.toggle(FOCUSED_CLASS, editor.getIsFocused());
     };
-    // Listen on the document in capture phase: canvas handlers stop
-    // propagation at the host's React root, before a container listener runs.
     const handlePointerDown = (event: PointerEvent) => {
       if (isOwnChrome(event.target)) {
         editor.focus({ focusContainer: false });

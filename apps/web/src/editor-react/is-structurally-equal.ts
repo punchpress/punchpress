@@ -1,5 +1,3 @@
-// Deep equality for plain data (arrays, plain objects, primitives); anything
-// else compares by identity. `useValue`'s default, as in tldraw.
 export const isStructurallyEqual = (left: unknown, right: unknown): boolean => {
   if (Object.is(left, right)) {
     return true;

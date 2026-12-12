@@ -1,15 +1,9 @@
 export interface TomlLine {
-  // Key path of a `[table]` or `[[array]]` header; null for other lines.
   header: string[] | null;
-  // True when the line starts inside a multiline string.
   inString: boolean;
   text: string;
 }
 
-// A line-level view of TOML, enough to find table headers without mistaking
-// a `[section]` line inside a `"""` string for one. The caller re-parses
-// every edit, so an exotic file that fools this scanner is refused, not
-// corrupted.
 export const scanTomlLines = (text: string): TomlLine[] => {
   let openDelimiter: string | null = null;
 
@@ -44,7 +38,6 @@ export const startsWithKeyPath = (
   return sameKeyPath(keys.slice(0, prefix.length), prefix);
 };
 
-// Splits `key = value` lines; returns the unquoted key, or null.
 export const assignedKey = (line: TomlLine) => {
   if (line.inString || line.header) {
     return null;

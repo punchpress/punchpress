@@ -29,7 +29,6 @@ const CONTENTS_OPTIONS: { label: string; value: ContentsChoice }[] = [
   { label: "White", value: "white" },
 ];
 
-/** Edit > Fill (⇧F5 / ⇧⌫). */
 export const FillDialog = () => {
   const editor = useEditor();
   const [contents, setContents] = useState<ContentsChoice>("foreground");

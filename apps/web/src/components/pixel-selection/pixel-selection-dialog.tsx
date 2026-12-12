@@ -9,10 +9,6 @@ import {
 } from "@/components/ui/dialog";
 import { useEditor } from "@/editor-react/use-editor";
 
-/**
- * Shared shell for Select menu and Edit > Fill dialogs. Enter submits, and
- * Escape or Cancel closes the engine's dialog slot.
- */
 export const PixelSelectionDialog = ({
   children,
   extraAction,

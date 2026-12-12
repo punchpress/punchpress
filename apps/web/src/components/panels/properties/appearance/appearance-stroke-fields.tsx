@@ -17,9 +17,6 @@ const WIDTH_RANGE = { max: 1000, min: 0 };
 const WIDTH_SCRUB_RANGE = { max: 50, min: 0 };
 const MITER_RANGE = { max: 100, min: 1 };
 
-// Alignment, cap, join, and (for miter joins) miter limit of one stroke
-// layer: the settings a stroke row tucks away at denser layouts. Each control
-// subscribes to its own value; each scrub is one undo step.
 export const AppearanceStrokeStyleFields = ({
   layerId,
 }: {
@@ -35,7 +32,6 @@ export const AppearanceStrokeStyleFields = ({
   );
 };
 
-// Stroke width stays on the row; a width scrub re-renders only this field.
 export const AppearanceStrokeWidthField = ({
   layerId,
 }: {
@@ -70,7 +66,6 @@ export const AppearanceStrokeWidthField = ({
   );
 };
 
-// Shown for miter joins only; subscribes to the join and the limit.
 const StrokeMiterField = ({ layerId }: { layerId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesField);
   const history = usePropertyScrubHistory("edit stroke miter");

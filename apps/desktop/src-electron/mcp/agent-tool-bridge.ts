@@ -17,9 +17,6 @@ interface Pending {
   timer: NodeJS.Timeout;
 }
 
-// Paper's `bridge.call`: the MCP server lives in main, the editor in the
-// renderer. Each request gets an id and one reply; a window that is gone,
-// reloading, or silent fails the call instead of hanging the agent.
 export const createAgentToolBridge = (
   getRenderer: () => WebContents | null
 ) => {

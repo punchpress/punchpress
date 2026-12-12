@@ -17,8 +17,6 @@ import {
   isPlainObject,
 } from "./config-format.js";
 
-// Strict JSON for agents whose own loaders reject comments and trailing
-// commas, so we never report "added" in a file the agent cannot read.
 export const jsonConfigFormat = ({
   jsonc,
 }: {
@@ -84,8 +82,6 @@ const applyChange = (
   );
 };
 
-// Format only the written value so sibling entries keep their layout. An
-// empty ancestor object is reformatted whole, or `{}` would grow lopsided.
 const setAt = (
   text: string,
   path: readonly string[],
@@ -111,8 +107,6 @@ const setAt = (
   return applyEdits(next, format(next, range, options));
 };
 
-// Unformatted, so the sibling on the same line keeps its layout. Leaves
-// `"mcpServers": {}` rather than `{\n  }` when the last entry goes.
 const removeAt = (text: string, path: readonly string[]) => {
   const next = applyEdits(text, modify(text, [...path], undefined, {}));
   const tree = parseTree(next);
@@ -131,7 +125,6 @@ const removeAt = (text: string, path: readonly string[]) => {
   return `${next.slice(0, parent.offset)}{}${next.slice(parent.offset + parent.length)}`;
 };
 
-// The nearest existing node on `path`, when it is an empty object.
 const emptyAncestorOnPath = (text: string, path: readonly string[]) => {
   const root = parseTree(text);
 
@@ -152,8 +145,6 @@ const emptyAncestorOnPath = (text: string, path: readonly string[]) => {
   return null;
 };
 
-// `parse` keeps the last duplicate while `modify` edits the first, so a
-// duplicated key on the entry path would make the edit miss its target.
 const duplicateKeyOnPath = (text: string, path: readonly string[]) => {
   let node: Node | undefined = parseTree(text);
 

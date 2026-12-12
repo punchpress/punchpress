@@ -22,8 +22,6 @@ const sample = {
 };
 const paint = createSolidAppearance({ fill: "#fff5da" });
 
-// Use the real outlines at the current warp. A neutral face and backing
-// keep a black shadow visible even on a black selection.
 export const EffectSample = ({
   node,
   geometry,

@@ -10,12 +10,6 @@ interface SelectionCache<Value> {
   value: Value;
 }
 
-// Like `useEditorSurfaceValue`, but re-renders only when the selected value
-// changes (one-level shallow equality) instead of on every interaction
-// preview. Per-node canvas art uses it so a drag that moves one group does
-// not re-render every node in a large document. The selector must read
-// everything the component renders from preview state: render bodies that
-// read live editor previews directly need `useEditorSurfaceValue`.
 export const useEditorSurfaceSelection = <Value>(
   selector: (editor: Editor, state: ReturnType<Editor["getState"]>) => Value
 ): Value => {

@@ -33,9 +33,6 @@ const getDragTargetIds = (scene: GroupActionScene, target: DragTarget) => {
 
 type DragTarget = "root" | "section";
 
-// Several drags per run so begin and release get more than one sample. Each
-// drag ends displaced along x (alternating direction), because a drag that
-// returns to its origin commits nothing.
 const runDrags = async (
   context: PerformanceBenchmarkContext,
   targetIds: string[]

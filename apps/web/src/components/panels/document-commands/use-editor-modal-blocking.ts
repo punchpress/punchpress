@@ -1,8 +1,6 @@
 import { useLayoutEffect } from "react";
 import { useContainer } from "@/embed/container-context";
 
-// Blocks the editor UI behind a blocking dialog. The portal host (where the
-// dialog renders) and toasts stay live.
 const LIVE_LAYER_SELECTOR =
   '[data-pp-portal-host], [data-slot="toast-viewport"]';
 

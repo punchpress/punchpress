@@ -11,11 +11,6 @@ export interface OpenedImage {
   mimeType?: string;
 }
 
-/**
- * Decodes an opened PNG or JPG and returns an editor whose document is that
- * image inside a matching transparent artboard. The tab it lands in is
- * untitled: saving writes a new `.svg`, never over the source image.
- */
 export const createImageDocumentEditor = async (openedImage: OpenedImage) => {
   const file =
     openedImage.contents instanceof File

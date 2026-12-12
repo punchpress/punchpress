@@ -2,12 +2,8 @@ import { getCollaboratorState } from "@punchpress/engine";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useEditor } from "./use-editor";
 
-// tldraw `collaboratorCheckIntervalMs`.
 const STATE_CHECK_MS = 1200;
 
-// Collaborators that are not inactive. Presence records live in the record
-// store, so this subscribes to presence-scope changes only, and re-checks
-// on a clock so a collaborator who went quiet drops out.
 export const useCollaborators = () => {
   const editor = useEditor();
   const subscribe = useCallback(

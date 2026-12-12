@@ -24,7 +24,7 @@ export function setVolume(value: number) {
   try {
     localStorage.setItem(key, String(value));
   } catch {
-    /* Session-only preference when storage is unavailable. */
+    return;
   }
 }
 function syncVolume(event: StorageEvent) {
@@ -76,10 +76,9 @@ function play(cue: Cue, level: number, rate = 1) {
     source.connect(gain).connect(context.destination);
     source.start();
   } catch {
-    /* Audio output is optional. Never interrupt an editing action. */
+    return;
   }
 }
-// Small intervals keep repeated actions distinct without a random pitch jump.
 const intervals = {
   click: [0, 0.55, -0.35, 0.8, 0.15],
   clack: [0, -0.6, 0.4, -0.25],

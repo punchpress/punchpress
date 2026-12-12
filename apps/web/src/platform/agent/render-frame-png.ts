@@ -1,8 +1,6 @@
 import type { FrameImageRequest } from "@punchpress/agent";
 import type { Editor } from "@punchpress/engine";
 
-// The app's own export path (engine SVG → browser canvas), so what the
-// agent sees is what Export writes. pp-render replaces this headless.
 export const renderFramePng = async (
   editor: Editor,
   { background, frameId, region, scale }: FrameImageRequest

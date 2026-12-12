@@ -5,10 +5,8 @@ import type {
   RasterRect,
 } from "@punchpress/engine";
 
-// Float noise from inverted matrices must not grow a bound by a whole px.
 const EPSILON = 1e-6;
 
-/** Whole-px bounds of `rect` mapped through `matrix`. */
 export const mapRect = (
   matrix: RasterMatrix,
   rect: Readonly<RasterRect>
@@ -37,7 +35,6 @@ export const mapRect = (
   };
 };
 
-/** Canvas px that a plane `rect` reaches, or null when it misses. */
 export const getPixelRegion = (
   matrix: RasterMatrix,
   rect: Readonly<RasterRect>,
@@ -64,7 +61,6 @@ export const intersect = (
     : null;
 };
 
-/** Surface-local units -> Canvas px for a Canvas of `pixelSize` at `bounds`. */
 export const getSurfaceToPixels = (
   pixelSize: Readonly<RasterPixelSize>,
   bounds: Readonly<RasterRect>

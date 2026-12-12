@@ -8,10 +8,6 @@ import { usePerformanceRenderCounter } from "../../../../performance/use-perform
 import { MixedRow, Section } from "../field-primitives";
 import { EffectPicker } from "./effect-picker";
 
-// Shows the selection's effect owners (a vector child path routes to its
-// vector). Multi-selections share a stack only when every stack is equal apart
-// from effect ids; otherwise the list is replaced by a mixed row that can copy
-// the first stack onto the whole selection. Subscribes to structure only.
 export const EffectsRoot = ({ children }: { children: ReactNode }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
@@ -32,9 +28,6 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
         ) || canExtrude(editor, state.selectedNodeIds),
       count: effects.length,
       isMixed,
-      // Different owners can reuse the same effect ids, so the list remounts
-      // when the selection changes; a control never carries a gesture or
-      // picker state over to another node's effect.
       scopeKey: state.selectedNodeIds.join("\0"),
     };
   };

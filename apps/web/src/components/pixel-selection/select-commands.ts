@@ -11,7 +11,6 @@ import { openModifySelectionDialog } from "./modify-selection-dialog-store";
 const hasPlane = (editor: Editor) => Boolean(editor.pixelSelection.getPlane());
 const hasSelection = (editor: Editor) => editor.pixelSelection.isActive;
 
-// Declared before the table, which calls it while the module loads.
 const modify = <Id extends string>(
   id: Id,
   command: ModifyCommand,
@@ -33,11 +32,6 @@ const modify = <Id extends string>(
   shortcut,
 });
 
-/**
- * Select menu, Edit > Fill, and Image > Crop: the one table the command
- * palette and the desktop menu read. Ids are stable; `group` defaults to
- * Select.
- */
 export const SELECT_COMMANDS = [
   {
     canRun: hasPlane,
@@ -179,7 +173,6 @@ export type SelectCommandId = (typeof SELECT_COMMANDS)[number]["id"];
 const findCommand = (id: SelectCommandId) =>
   SELECT_COMMANDS.find((command) => command.id === id);
 
-// Photoshop greys these menus out while a modal edit is open.
 export const canRunSelectCommand = (editor: Editor, id: SelectCommandId) =>
   !editor.pixelSelection.isModal && (findCommand(id)?.canRun(editor) ?? false);
 

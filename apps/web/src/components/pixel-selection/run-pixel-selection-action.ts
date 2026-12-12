@@ -1,8 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { showEditorToast } from "@/components/ui/editor-toasts";
 
-// Pixel commands settle asynchronously (PNG encode, raster prep); surface a
-// failure as a toast instead of an unhandled rejection.
 export const runPixelSelectionAction = (
   editor: Editor,
   label: string,

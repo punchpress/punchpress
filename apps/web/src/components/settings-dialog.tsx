@@ -97,7 +97,6 @@ export const SettingsDialog = ({
       >
         <DialogPanel className="p-0 md:h-full" scrollFade={false}>
           <div className="grid min-h-[480px] md:h-full md:min-h-0 md:grid-cols-[180px_1fr]">
-            {/* Left nav */}
             <aside className="bg-muted/40 border-b p-(--dialog-pad) md:border-r md:border-b-0">
               <nav
                 aria-label="Settings sections"
@@ -130,7 +129,6 @@ export const SettingsDialog = ({
               </nav>
             </aside>
 
-            {/* Content */}
             <section className="flex min-h-0 flex-col gap-5 overflow-y-auto p-(--dialog-pad) pe-[calc(var(--dialog-pad)*2)]">
               <SectionPanel />
             </section>

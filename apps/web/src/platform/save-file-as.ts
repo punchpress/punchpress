@@ -14,7 +14,6 @@ export interface SaveFileAsResult {
 interface SaveFileAsOptions {
   baseName: string;
   directoryPath?: string | null;
-  // Builds the file once the user has picked its format.
   encode: (format: SaveFormat) => Promise<Blob>;
   formats: SaveFormat[];
 }
@@ -48,11 +47,6 @@ export const encodeSvgDocument = (svgContents: string) =>
     type: PUNCH_SVG_MIME_TYPE,
   });
 
-/**
- * Asks where to save, offering every format in `formats` the way Open lists
- * every format it reads, then writes the file in the picked format. Resolves
- * null when the user cancels.
- */
 export const saveFileAs = async (
   options: SaveFileAsOptions
 ): Promise<SaveFileAsResult | null> => {
@@ -123,7 +117,6 @@ const saveWithPicker = async ({
   return { fileHandle: handle, fileName: handle.name, format };
 };
 
-// Browsers without a save picker download the first format.
 const saveWithDownload = async ({
   baseName,
   encode,

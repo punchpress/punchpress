@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons/icon";
 
-// A standalone card in the Studio inspector, drawn like the card-look
-// inspector sections it sits beside.
 export const StudioCard = ({
   children,
   icon,

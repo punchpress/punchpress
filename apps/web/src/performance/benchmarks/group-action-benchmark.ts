@@ -22,12 +22,10 @@ type DiscreteActionName = "group" | "ungroup" | "reorder" | "reparent";
 
 interface PreparedAction {
   affectedNodeIds: string[];
-  // A value that must change when the action applies and come back on undo.
   probe: () => string;
   run: () => void;
 }
 
-// Selection and targets are prepared outside each measured sample.
 const prepareAction = (
   editor: Editor,
   scene: GroupActionScene,
@@ -123,7 +121,6 @@ const runDiscreteSamples = async (
     expectProbe(`undo ${name}`, action.probe(), before);
     await runSettled(context, "redo", () => editor.redo());
     expectProbe(`redo ${name}`, action.probe(), after);
-    // Resetting is one more undo of the same entry, so it is a valid sample.
     await runSettled(context, "undo", () => editor.undo());
     expectProbe(`reset ${name}`, action.probe(), before);
   }

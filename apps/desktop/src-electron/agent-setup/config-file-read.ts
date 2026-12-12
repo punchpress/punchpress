@@ -5,15 +5,12 @@ export interface ConfigFileSnapshot {
   raw: string;
 }
 
-// `original` is null when the file does not exist yet.
 export type ConfigFileRead =
   | { kind: "read"; original: ConfigFileSnapshot | null; realPath: string }
   | { kind: "unreadable"; message: string };
 
 const BOM = "﻿";
 
-// Writes go to the symlink's target so dotfile links survive. A dangling or
-// looping link is refused: replacing it would destroy the link.
 export const readConfigFile = async (
   filePath: string
 ): Promise<ConfigFileRead> => {

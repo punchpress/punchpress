@@ -1,8 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 
-// In-place rename for a layer row: `start` opens the input on the next frame
-// (after the context menu closes), Enter or blur commits, Escape cancels.
 export const useLayerRename = (nodeId: string, label: string | undefined) => {
   const editor = useEditor();
   const inputRef = useRef<HTMLInputElement>(null);
