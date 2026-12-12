@@ -1,8 +1,6 @@
 import path from "node:path";
 import {
   DESKTOP_EVENT_CHANNELS,
-  DESKTOP_INVOKE_CHANNELS,
-  DESKTOP_SEND_CHANNELS,
   type DesktopAppMenuState,
   type DesktopDocumentCommand,
   type DesktopEditorCommand,
@@ -11,19 +9,15 @@ import { app, BrowserWindow, dialog } from "electron";
 import { registerAgentSetupHandlers } from "./agent-setup/agent-setup-handlers.js";
 import { installApplicationMenu } from "./application-menu.js";
 import { createMagnificAssetsProtocolHandler } from "./assets/magnific-assets-api.js";
-import { registerDocumentFileHandlers } from "./document-files.js";
 import {
   createDocumentOpeningController,
   extractOpenDocumentPathsFromArgv,
 } from "./document-opening.js";
-import { registerExportTargetHandlers } from "./export-targets/export-targets-handlers.js";
 import {
-  getAutoUpdaterStatus,
   onAutoUpdaterStatus,
   onRequestQuitAndInstallUpdate,
   quitAndInstallUpdate,
   requestCheckForUpdates,
-  requestQuitAndInstallUpdate,
   startAutoUpdater,
 } from "./helpers/app-updater.js";
 import {
@@ -31,7 +25,6 @@ import {
   serveStaticAt,
   setStaticAppRouteHandler,
 } from "./helpers/serve-static-app.js";
-import { registerLocalFontHandlers } from "./local-fonts.js";
 import { createMainWindowController } from "./main-window-controller.js";
 import { registerAgentExportHandler } from "./mcp/agent-export-files.js";
 import { createAgentToolBridge } from "./mcp/agent-tool-bridge.js";
@@ -41,7 +34,7 @@ import {
   startMcpServer,
 } from "./mcp/mcp-server.js";
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
-import { handleDesktopInvoke, onDesktopSend } from "./typed-ipc.js";
+import { registerMainIpcHandlers } from "./register-main-ipc.js";
 import { isDev } from "./utils/is-dev.js";
 
 app.setName("PunchPress");
@@ -53,11 +46,6 @@ app.setPath(
 configurePrivilegedStaticAppScheme();
 
 const mainWindowController = createMainWindowController();
-
-// oxlint-disable-next-line prefer-const -- forward-declared for handlers registered before controller init
-let documentOpeningController: ReturnType<
-  typeof createDocumentOpeningController
->;
 let appMenuState: DesktopAppMenuState | null = null;
 
 const sendDocumentCommand = (command: DesktopDocumentCommand) => {
@@ -73,6 +61,29 @@ const sendEditorCommand = (command: DesktopEditorCommand) => {
     command
   );
 };
+
+const documentOpeningController = createDocumentOpeningController({
+  emitOpenedDocument: (openedDocument) => {
+    mainWindowController.sendOpenedDocument(openedDocument);
+  },
+  emitRecentDocumentsChanged: () => {
+    mainWindowController.sendRecentDocumentsChanged();
+  },
+  ensureMainWindow: () => {
+    mainWindowController.ensureMainWindow();
+  },
+  focusMainWindow: () => {
+    mainWindowController.focusMainWindow();
+  },
+  initialOpenDocumentPaths: extractOpenDocumentPathsFromArgv(process.argv),
+  initialOpenLinks: extractOpenLinksFromArgv(process.argv),
+  installApplicationMenu: () => syncApplicationMenu(),
+  isAppReady: () => app.isReady(),
+  isRendererReady: () => mainWindowController.isRendererReady(),
+  reportOpenError: (message) => {
+    dialog.showErrorBox("Couldn't open link", message);
+  },
+});
 
 const syncApplicationMenu = () => {
   return installApplicationMenu({
@@ -90,29 +101,6 @@ const syncApplicationMenu = () => {
     sendEditorCommand,
   });
 };
-
-documentOpeningController = createDocumentOpeningController({
-  emitOpenedDocument: (openedDocument) => {
-    mainWindowController.sendOpenedDocument(openedDocument);
-  },
-  emitRecentDocumentsChanged: () => {
-    mainWindowController.sendRecentDocumentsChanged();
-  },
-  ensureMainWindow: () => {
-    mainWindowController.ensureMainWindow();
-  },
-  focusMainWindow: () => {
-    mainWindowController.focusMainWindow();
-  },
-  initialOpenDocumentPaths: extractOpenDocumentPathsFromArgv(process.argv),
-  initialOpenLinks: extractOpenLinksFromArgv(process.argv),
-  installApplicationMenu: syncApplicationMenu,
-  isAppReady: () => app.isReady(),
-  isRendererReady: () => mainWindowController.isRendererReady(),
-  reportOpenError: (message) => {
-    dialog.showErrorBox("Couldn't open link", message);
-  },
-});
 
 const requestUpdateInstallation = () => {
   if (mainWindowController.requestUpdateInstallation()) {
@@ -147,76 +135,14 @@ const launch = async () => {
     listClients: mcpServer.listClients,
   });
 
-  onDesktopSend(
-    DESKTOP_SEND_CHANNELS.documentCloseResponse,
-    (event, requestId, shouldClose) => {
-      const closeAction = mainWindowController.handleCloseResponse(
-        event,
-        requestId,
-        shouldClose
-      );
-
-      if (closeAction === "quit") {
-        app.quit();
-        return;
-      }
-
-      if (closeAction === "quit-and-install") {
-        quitAndInstallUpdate();
-      }
-    }
-  );
-
-  onDesktopSend(
-    DESKTOP_SEND_CHANNELS.appMenuUpdateState,
-    (event, nextAppMenuState) => {
-      if (mainWindowController.getMainWindow()?.webContents !== event.sender) {
-        return;
-      }
-
+  registerMainIpcHandlers({
+    documentOpeningController,
+    mainWindowController,
+    setAppMenuState: (nextAppMenuState) => {
       appMenuState = nextAppMenuState;
-      syncApplicationMenu().catch((error) => {
-        console.error(error);
-      });
-    }
-  );
-
-  onDesktopSend(DESKTOP_SEND_CHANNELS.documentRendererReady, (event) => {
-    if (!mainWindowController.handleRendererReady(event.sender)) {
-      return;
-    }
-
-    documentOpeningController.flushPendingOpenedDocuments();
-    mainWindowController.sendToRenderer(
-      DESKTOP_EVENT_CHANNELS.updaterStatusChanged,
-      getAutoUpdaterStatus()
-    );
-  });
-
-  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.updaterGetStatus, () => {
-    return getAutoUpdaterStatus();
-  });
-
-  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.updaterRestartAndInstall, () => {
-    requestQuitAndInstallUpdate();
-  });
-
-  registerDocumentFileHandlers({
-    onRecentDocumentsChanged: () => {
-      syncApplicationMenu().catch((error) => {
-        console.error(error);
-      });
-      documentOpeningController.notifyRecentDocumentsChanged();
     },
+    syncApplicationMenu,
   });
-  registerExportTargetHandlers({
-    onExportTargetsChanged: () => {
-      mainWindowController.sendToRenderer(
-        DESKTOP_EVENT_CHANNELS.exportTargetsChanged
-      );
-    },
-  });
-  registerLocalFontHandlers();
 
   if (!isDev) {
     setStaticAppRouteHandler(
@@ -259,8 +185,6 @@ const launch = async () => {
   });
 };
 
-// Packaged builds declare the scheme in electron-builder.yml; a dev run
-// registers the Electron binary plus this app's entry so links reach it.
 const registerOpenLinkScheme = () => {
   if (process.defaultApp && process.argv[1]) {
     app.setAsDefaultProtocolClient(OPEN_LINK_SCHEME, process.execPath, [
@@ -304,7 +228,6 @@ if (app.requestSingleInstanceLock()) {
     documentOpeningController.enqueueOpenDocumentPath(filePath);
   });
 
-  // macOS delivers punchpress:// links here; other platforms use argv.
   app.on("open-url", (event, link) => {
     event.preventDefault();
     documentOpeningController.enqueueOpenLink(link);
