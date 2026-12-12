@@ -1,29 +1,31 @@
 import paper from "paper";
 import { createPaperSessionChromeController } from "./paper-session-chrome";
 import { createPaperSessionSceneController } from "./paper-session-scene";
-import {
-  createVectorPaperSessionState,
-  type VectorPaperSessionOptions,
-} from "./paper-session-state";
+import { createVectorPaperSessionState } from "./paper-session-state";
 import { createPaperSessionToolController } from "./paper-session-tool";
+import type {
+  VectorPaperSessionHandle,
+  VectorPaperSessionOptions,
+} from "./types";
 
 export const createVectorPaperSession = ({
   canvas,
   editor,
+  host,
   nodeId,
   onChange,
   onExitPathEditing,
   onHistoryCommit,
   onHistoryStart,
   syncPathSelection = true,
-}: VectorPaperSessionOptions) => {
+}: VectorPaperSessionOptions): VectorPaperSessionHandle => {
   const scope = new paper.PaperScope();
   scope.setup(canvas);
 
-  const state = createVectorPaperSessionState(scope);
+  const state = createVectorPaperSessionState(scope, host.resolveThemeTokens);
   const chrome = createPaperSessionChromeController({
-    canvas,
     editor,
+    host,
     nodeId,
     onChange,
     scope,
@@ -32,12 +34,14 @@ export const createVectorPaperSession = ({
   });
   const scene = createPaperSessionSceneController({
     chrome,
+    host,
     scope,
     state,
   });
   const tool = createPaperSessionToolController({
     chrome,
     editor,
+    host,
     nodeId,
     onExitPathEditing,
     onHistoryCommit,
@@ -52,6 +56,7 @@ export const createVectorPaperSession = ({
       editor.clearPathEditingPreview(nodeId);
       scene.clearScene();
       tool.destroy();
+      scope.project?.remove();
     },
     render: (nextScene) => {
       if (!nextScene) {

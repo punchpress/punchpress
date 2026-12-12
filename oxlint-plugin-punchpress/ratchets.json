@@ -32,7 +32,6 @@
     "apps/web/src/components/canvas/canvas-overlay/toolbar/use-toolbar-anchor-layout.ts": 2,
     "apps/web/src/components/canvas/canvas-overlay/toolbar/use-toolbar-state.ts": 4,
     "apps/web/src/components/canvas/canvas-overlay/use-quick-mask-canvas.ts": 11,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/canvas-node-hit-target.ts": 1,
     "apps/web/src/components/canvas/canvas-overlay/visuals/node-path-preview.tsx": 1,
     "apps/web/src/components/canvas/canvas-overlay/visuals/snap-guides.tsx": 1,
     "apps/web/src/components/canvas/canvas-overlay/visuals/text-edit-underline.tsx": 2,
@@ -318,14 +317,7 @@
     "packages/engine/src/viewport/viewport-move.ts": 18,
     "packages/engine/src/viewport/viewport-wheel-zoom.ts": 1
   },
-  "paperInComponents": {
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-chrome.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-render.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-scene.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-state.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-tool.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session.ts": 1
-  },
+  "paperInComponents": {},
   "useEffectInComponents": {
     "apps/web/src/components/canvas/canvas-brush-cursor.tsx": 2,
     "apps/web/src/components/canvas/canvas-cursor-companion.tsx": 2,
@@ -337,7 +329,6 @@
     "apps/web/src/components/canvas/canvas-overlay/toolbar/use-toolbar-anchor-layout.ts": 1,
     "apps/web/src/components/canvas/canvas-overlay/toolbar/use-toolbar-presence.ts": 1,
     "apps/web/src/components/canvas/canvas-overlay/use-active-transform-cursor.ts": 1,
-    "apps/web/src/components/canvas/canvas-overlay/vector-path/editor.tsx": 9,
     "apps/web/src/components/canvas/canvas-pixel-grid-lines.tsx": 2,
     "apps/web/src/components/canvas/canvas-text-editor.tsx": 2,
     "apps/web/src/components/canvas/canvas-text-selection-marks.tsx": 1,

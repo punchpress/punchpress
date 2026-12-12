@@ -1,18 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { createSolidAppearance, Editor } from "@punchpress/engine";
-import { getVectorCornerWidgetGeometry } from "../../src/components/canvas/canvas-overlay/vector-path/corner-widget-geometry";
-import { getVectorCornerDragIdentity } from "../../src/components/canvas/canvas-overlay/vector-path/vector-corner-drag-session";
-import { VectorCornerRadiusHandles } from "../../src/components/canvas/canvas-overlay/vector-path/vector-corner-radius-handle";
 import {
   getHoveredVectorCornerCurveSegment,
   getMaxedVectorCornerCurveSegments,
+  getVectorCornerDragIdentity,
+  getVectorCornerWidgetGeometry,
   getVisibleVectorCornerHandles,
   shouldAdjustSelectedCornerPoints,
-} from "../../src/components/canvas/canvas-overlay/vector-path/vector-corner-radius-points";
-import {
   shouldShowBezierHandlesForPoint,
   shouldShowSelectedAnchorForPoint,
-} from "../../src/components/canvas/canvas-overlay/vector-path/vector-path-selection-chrome";
+} from "@punchpress/engine/vector-path";
+import { VectorCornerRadiusHandles } from "../../src/components/canvas/canvas-overlay/vector-path/vector-corner-radius-handle";
 
 const createRectangleVectorNode = () => {
   return {

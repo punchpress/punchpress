@@ -1,7 +1,7 @@
-import {
-  getGestureTolerancePx,
-  isVectorPathPointRole,
-} from "@punchpress/engine";
+import type paper from "paper";
+import { isVectorPathPointRole } from "../../nodes/vector/path-edit-interaction";
+import { getGestureTolerancePx } from "../../primitives/pointer-distance";
+import type { VectorPathPointRole } from "./types";
 
 const HIT_TEST_OPTIONS = {
   fill: true,
@@ -9,7 +9,16 @@ const HIT_TEST_OPTIONS = {
   tolerance: getGestureTolerancePx("vectorPathHit"),
 };
 
-export const findPathBodyHit = (paths, point) => {
+export interface VectorDragModifierState {
+  constrainAngle: boolean;
+  convertAnchorToSmooth: boolean;
+  preserveSmoothCoupling: boolean;
+}
+
+export const findPathBodyHit = (
+  paths: readonly paper.Path[],
+  point: paper.Point
+): paper.Path | null => {
   const directPathHit = paths.find((path) => path.hitTest(point));
 
   if (directPathHit) {
@@ -19,7 +28,10 @@ export const findPathBodyHit = (paths, point) => {
   return paths.find((path) => path.closed && path.contains(point)) || null;
 };
 
-export const getInteractiveHit = (scope, point) => {
+export const getInteractiveHit = (
+  scope: paper.PaperScope,
+  point: paper.Point
+): paper.HitResult | null => {
   const hits = scope.project.hitTestAll(point, HIT_TEST_OPTIONS);
 
   return (
@@ -29,7 +41,10 @@ export const getInteractiveHit = (scope, point) => {
   );
 };
 
-export const getDragModifierState = (nativeEvent, role) => {
+export const getDragModifierState = (
+  nativeEvent: MouseEvent | null | undefined,
+  role: VectorPathPointRole
+): VectorDragModifierState => {
   const isAnchor = role === "anchor";
   const isHandle = role === "handle-in" || role === "handle-out";
   const convertAnchorToSmooth = Boolean(isAnchor && nativeEvent?.altKey);

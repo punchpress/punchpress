@@ -1,4 +1,4 @@
-import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "@punchpress/engine";
+import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../../nodes/vector/interaction-constants";
 
 const HOVER_HALO_FILL_ALPHA = 0.2;
 

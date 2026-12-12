@@ -1,33 +1,15 @@
 import { getVectorBezierHandleAppearance } from "./handle-appearance";
+import type { PenPreviewState, VectorPoint2D } from "./types";
 
-interface VectorPoint {
-  x: number;
-  y: number;
+interface PreviewVectorSegment {
+  handleIn: VectorPoint2D;
+  handleOut: VectorPoint2D;
+  point: VectorPoint2D;
 }
 
-interface VectorSegment {
-  handleIn: VectorPoint;
-  handleOut: VectorPoint;
-  point: VectorPoint;
-}
-
-interface VectorContour {
+interface PreviewVectorContour {
   closed: boolean;
-  segments: VectorSegment[];
-}
-
-export interface PenPreviewTarget {
-  segmentIndex: number;
-  type: "start-anchor";
-}
-
-export interface PenPreviewState {
-  contourIndex: number;
-  handleIn?: VectorPoint;
-  kind: "segment";
-  nodeId: string;
-  pointer: VectorPoint;
-  target: PenPreviewTarget | null;
+  segments: readonly PreviewVectorSegment[];
 }
 
 export const getPenPreviewHandleAppearance = () => {
@@ -35,7 +17,7 @@ export const getPenPreviewHandleAppearance = () => {
 };
 
 export const getPenPreviewEndpoint = (
-  contour: VectorContour,
+  contour: PreviewVectorContour,
   preview: PenPreviewState
 ) => {
   if (preview.target?.type !== "start-anchor") {
@@ -46,7 +28,7 @@ export const getPenPreviewEndpoint = (
 };
 
 export const getPenPreviewHandleIn = (
-  contour: VectorContour,
+  contour: PreviewVectorContour,
   preview: PenPreviewState
 ) => {
   if (preview.handleIn) {

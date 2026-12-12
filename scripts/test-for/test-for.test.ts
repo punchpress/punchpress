@@ -50,24 +50,39 @@ describe("test-for targeting", () => {
     expect(result.commands.e2e).toBe("bun run test:e2e -- --grep @text");
   });
 
-  test("targets focused vector-path tests for canvas vector overlay modules", () => {
-    const result = resolveTestTargets(
-      [
-        "apps/web/src/components/canvas/canvas-overlay/vector-path/paper-session-tool.ts",
-      ],
+  test("targets focused vector-path tests for engine and canvas vector overlay modules", () => {
+    const engineResult = resolveTestTargets(
+      ["packages/engine/src/tools/vector-path/paper-session-tool.ts"],
       ROOT_DIR
     );
 
-    expect(result.unitTests.length).toBeGreaterThan(0);
-    expect(result.unitTests.length).toBeLessThan(25);
-    expect(result.unitTests).toContain(
+    expect(engineResult.unitTests.length).toBeGreaterThan(0);
+    expect(engineResult.unitTests.length).toBeLessThan(25);
+    expect(engineResult.unitTests).toContain(
       "apps/web/tests/vector-endpoint-close.test.ts"
     );
-    expect(result.unitTests).toContain(
+    expect(engineResult.unitTests).toContain(
+      "apps/web/tests/editor-contract/vector-path-selection-chrome.test.ts"
+    );
+    expect(engineResult.e2eTags).toEqual(["@vector"]);
+    expect(engineResult.commands.e2e).toBe(
+      "bun run test:e2e -- --grep @vector"
+    );
+
+    const overlayResult = resolveTestTargets(
+      ["apps/web/src/components/canvas/canvas-overlay/vector-path/editor.tsx"],
+      ROOT_DIR
+    );
+
+    expect(overlayResult.unitTests.length).toBeGreaterThan(0);
+    expect(overlayResult.unitTests.length).toBeLessThan(25);
+    expect(overlayResult.unitTests).toContain(
       "apps/web/tests/editor-contract/vector-path-edit-escape.test.ts"
     );
-    expect(result.e2eTags).toEqual(["@vector"]);
-    expect(result.commands.e2e).toBe("bun run test:e2e -- --grep @vector");
+    expect(overlayResult.e2eTags).toEqual(["@vector"]);
+    expect(overlayResult.commands.e2e).toBe(
+      "bun run test:e2e -- --grep @vector"
+    );
   });
 
   test("falls back to full editor-contract suite for core infrastructure files", () => {

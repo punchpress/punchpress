@@ -1,13 +1,10 @@
-import type { CanvasCursorCompanion } from "../../canvas-cursor-policy";
-import type { VectorEndpointDragTarget } from "./endpoint-close";
-import type {
-  VectorPaperSceneStyles,
-  VectorSegmentChrome,
-} from "./paper-session-render";
+import type { VectorSegmentChrome } from "./paper-session-render";
+import type { VectorPaperSceneStyles } from "./paper-session-styles";
+import type { VectorCursorCompanion, VectorEndpointDragTarget } from "./types";
 
 export const getVectorEndpointDragCursorCompanion = (
   target: VectorEndpointDragTarget | null
-): CanvasCursorCompanion | null => {
+): VectorCursorCompanion | null => {
   if (!target) {
     return null;
   }

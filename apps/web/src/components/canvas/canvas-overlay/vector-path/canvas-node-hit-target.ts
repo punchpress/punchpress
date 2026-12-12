@@ -1,9 +1,15 @@
-const getCanvasNodeElementsAtPoint = (clientX, clientY) => {
+import type { Editor } from "@punchpress/engine";
+import type { PathNodeDocument } from "@punchpress/punch-schema";
+
+const getCanvasNodeElementsAtPoint = (
+  clientX: number,
+  clientY: number
+): HTMLElement[] => {
   if (typeof document === "undefined") {
     return [];
   }
 
-  const seenNodeIds = new Set();
+  const seenNodeIds = new Set<string>();
 
   return document.elementsFromPoint(clientX, clientY).flatMap((element) => {
     const nodeElement =
@@ -26,7 +32,7 @@ const getCanvasNodeElementsAtPoint = (clientX, clientY) => {
   });
 };
 
-const getCanvasPoint = (editor, clientX, clientY) => {
+const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
   const viewer = editor.viewerRef;
   const host = editor.hostRef;
 
@@ -42,19 +48,33 @@ const getCanvasPoint = (editor, clientX, clientY) => {
   };
 };
 
-const isCanvasNodeHit = (editor, nodeId, canvasPoint) => {
+const isCanvasNodeHit = (
+  editor: Editor,
+  nodeId: string,
+  canvasPoint: { x: number; y: number }
+) => {
   return editor.hitTestNodePoint(nodeId, canvasPoint);
 };
 
-const isChildPathNodeHit = (editor, node, canvasPoint) => {
+const isChildPathNodeHit = (
+  editor: Editor,
+  node: PathNodeDocument,
+  canvasPoint: { x: number; y: number }
+) => {
   return editor.hitTestNodePoint(node.id, canvasPoint);
 };
 
-const getVectorChildPathNodeIdAtPoint = (editor, nodeId, canvasPoint) => {
+const getVectorChildPathNodeIdAtPoint = (
+  editor: Editor,
+  nodeId: string,
+  canvasPoint: { x: number; y: number }
+) => {
   const childPathNodes = editor
     .getChildNodeIds(nodeId)
     .map((childNodeId) => editor.getNode(childNodeId))
-    .filter((childNode) => childNode?.type === "path")
+    .filter((childNode): childNode is PathNodeDocument => {
+      return childNode?.type === "path";
+    })
     .reverse();
 
   for (const childPathNode of childPathNodes) {
@@ -66,7 +86,11 @@ const getVectorChildPathNodeIdAtPoint = (editor, nodeId, canvasPoint) => {
   return null;
 };
 
-const getDescendantLeafNodeIdAtPoint = (editor, nodeId, canvasPoint) => {
+const getDescendantLeafNodeIdAtPoint = (
+  editor: Editor,
+  nodeId: string,
+  canvasPoint: { x: number; y: number }
+) => {
   const descendantLeafNodeIds = editor
     .getDescendantLeafNodeIds(nodeId)
     .reverse();
@@ -84,10 +108,10 @@ const getDescendantLeafNodeIdAtPoint = (editor, nodeId, canvasPoint) => {
 };
 
 export const getCanvasVectorChildPathNodeIdAtPoint = (
-  editor,
-  nodeId,
-  clientX,
-  clientY
+  editor: Editor,
+  nodeId: string,
+  clientX: number,
+  clientY: number
 ) => {
   const canvasPoint = getCanvasPoint(editor, clientX, clientY);
 
@@ -96,7 +120,11 @@ export const getCanvasVectorChildPathNodeIdAtPoint = (
     : null;
 };
 
-export const getCanvasLeafNodeIdAtPoint = (editor, clientX, clientY) => {
+export const getCanvasLeafNodeIdAtPoint = (
+  editor: Editor,
+  clientX: number,
+  clientY: number
+) => {
   const canvasPoint = getCanvasPoint(editor, clientX, clientY);
 
   if (!canvasPoint) {
@@ -116,7 +144,11 @@ export const getCanvasLeafNodeIdAtPoint = (editor, clientX, clientY) => {
   return null;
 };
 
-export const getCanvasDeepLeafNodeIdAtPoint = (editor, clientX, clientY) => {
+export const getCanvasDeepLeafNodeIdAtPoint = (
+  editor: Editor,
+  clientX: number,
+  clientY: number
+) => {
   const canvasPoint = getCanvasPoint(editor, clientX, clientY);
 
   if (!canvasPoint) {
@@ -127,7 +159,7 @@ export const getCanvasDeepLeafNodeIdAtPoint = (editor, clientX, clientY) => {
     const nodeId = nodeElement.dataset.nodeId;
     const node = nodeId ? editor.getNode(nodeId) : null;
 
-    if (node?.type === "group" || node?.type === "vector") {
+    if (nodeId && (node?.type === "group" || node?.type === "vector")) {
       const childPathNodeId = getDescendantLeafNodeIdAtPoint(
         editor,
         nodeId,
@@ -138,7 +170,7 @@ export const getCanvasDeepLeafNodeIdAtPoint = (editor, clientX, clientY) => {
         return childPathNodeId;
       }
 
-      if (nodeId && isCanvasNodeHit(editor, nodeId, canvasPoint)) {
+      if (isCanvasNodeHit(editor, nodeId, canvasPoint)) {
         return nodeId;
       }
     }
@@ -148,6 +180,5 @@ export const getCanvasDeepLeafNodeIdAtPoint = (editor, clientX, clientY) => {
     }
   }
 
-  // No artwork under the point: a layer whose bounds hold it takes the hit.
   return editor.getBoundsNodeIdAtPoint(canvasPoint);
 };

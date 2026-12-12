@@ -1,16 +1,22 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import {
   getStableVectorCornerRadiusMax,
   getVectorPointCornerControl,
-} from "@punchpress/engine";
-import {
-  getVectorCornerPointByIdentity,
-  type VectorCornerDragSession,
-  type VectorPathPoint,
-} from "./vector-corner-drag-session";
+} from "../../nodes/vector/vector-corner-controls";
+import type {
+  VectorCornerCurveSegment,
+  VectorCornerDragScope,
+  VectorCornerDragSession,
+  VectorPathPoint,
+} from "./types";
+import { getVectorCornerPointByIdentity } from "./vector-corner-drag-session";
 
 const MAXED_VECTOR_CORNER_RADIUS_EPSILON = 0.5;
 
-const getUniqueCornerHandlePoints = (points, contours) => {
+const getUniqueCornerHandlePoints = (
+  points: readonly VectorPathPoint[],
+  contours: VectorContourDocument[]
+): VectorPathPoint[] => {
   const seenCornerKeys = new Set<string>();
 
   return points.flatMap((point) => {
@@ -25,7 +31,9 @@ const getUniqueCornerHandlePoints = (points, contours) => {
   });
 };
 
-const getAllCornerHandlePoints = (contours) => {
+const getAllCornerHandlePoints = (
+  contours: VectorContourDocument[] | null | undefined
+): VectorPathPoint[] => {
   if (!contours?.length) {
     return [];
   }
@@ -43,15 +51,26 @@ const getAllCornerHandlePoints = (contours) => {
   );
 };
 
-const getSelectedCornerHandlePoints = (contours, selectedPoints) => {
-  if (!(contours?.length > 0 && selectedPoints?.length > 0)) {
+const getSelectedCornerHandlePoints = (
+  contours: VectorContourDocument[] | null | undefined,
+  selectedPoints: readonly VectorPathPoint[] | null | undefined
+): VectorPathPoint[] => {
+  if (!(
+    contours &&
+    contours.length > 0 &&
+    selectedPoints &&
+    selectedPoints.length > 0
+  )) {
     return [];
   }
 
   return getUniqueCornerHandlePoints(selectedPoints, contours);
 };
 
-const getCurveSegmentFromPoint = (contours, point) => {
+const getCurveSegmentFromPoint = (
+  contours: VectorContourDocument[],
+  point: VectorPathPoint
+): VectorCornerCurveSegment | null => {
   const control = getVectorPointCornerControl(contours, point);
 
   if (control?.kind !== "detected" || !("endIndex" in control)) {
@@ -65,8 +84,11 @@ const getCurveSegmentFromPoint = (contours, point) => {
   };
 };
 
-const getExplicitCurveSegmentFromPoint = (cornerCurveSegments, point) => {
-  if (!(cornerCurveSegments?.length > 0 && point)) {
+const getExplicitCurveSegmentFromPoint = (
+  cornerCurveSegments: readonly VectorCornerCurveSegment[] | null | undefined,
+  point: VectorPathPoint | null | undefined
+): VectorCornerCurveSegment | null => {
+  if (!(cornerCurveSegments && cornerCurveSegments.length > 0 && point)) {
     return null;
   }
 
@@ -80,10 +102,10 @@ const getExplicitCurveSegmentFromPoint = (cornerCurveSegments, point) => {
 };
 
 export const getVisibleVectorCornerHandles = (
-  contours,
-  selectedPoints: VectorPathPoint[] = [],
+  contours: VectorContourDocument[] | null | undefined,
+  selectedPoints: readonly VectorPathPoint[] = [],
   activeDragSession: VectorCornerDragSession | null = null
-) => {
+): { dragScope: VectorCornerDragScope; points: VectorPathPoint[] } => {
   if (activeDragSession) {
     const activePoint = getVectorCornerPointByIdentity(
       contours,
@@ -117,8 +139,8 @@ export const getVisibleVectorCornerHandles = (
 };
 
 export const getVisibleVectorCornerHandlePoints = (
-  contours,
-  selectedPoints: VectorPathPoint[] = [],
+  contours: VectorContourDocument[] | null | undefined,
+  selectedPoints: readonly VectorPathPoint[] = [],
   activeDragSession: VectorCornerDragSession | null = null
 ) => {
   return getVisibleVectorCornerHandles(
@@ -128,7 +150,10 @@ export const getVisibleVectorCornerHandlePoints = (
   ).points;
 };
 
-export const shouldAdjustSelectedCornerPoints = (dragScope, selectedPoints) => {
+export const shouldAdjustSelectedCornerPoints = (
+  dragScope: VectorCornerDragScope,
+  selectedPoints: readonly VectorPathPoint[]
+) => {
   return (
     dragScope === "all" ||
     (dragScope === "selected" && selectedPoints.length > 0)
@@ -136,11 +161,11 @@ export const shouldAdjustSelectedCornerPoints = (dragScope, selectedPoints) => {
 };
 
 export const getHoveredVectorCornerCurveSegment = (
-  contours,
-  hoveredPoint,
-  cornerCurveSegments = []
-) => {
-  if (!(contours?.length > 0 && hoveredPoint)) {
+  contours: VectorContourDocument[] | null | undefined,
+  hoveredPoint: VectorPathPoint | null | undefined,
+  cornerCurveSegments: readonly VectorCornerCurveSegment[] = []
+): VectorCornerCurveSegment | null => {
+  if (!(contours && contours.length > 0 && hoveredPoint)) {
     return null;
   }
 
@@ -151,11 +176,11 @@ export const getHoveredVectorCornerCurveSegment = (
 };
 
 export const getVectorCornerCurveSegmentsForPoints = (
-  contours,
-  points: VectorPathPoint[] = [],
-  cornerCurveSegments = []
-) => {
-  if (!(contours?.length > 0 && points.length > 0)) {
+  contours: VectorContourDocument[] | null | undefined,
+  points: readonly VectorPathPoint[] = [],
+  cornerCurveSegments: readonly VectorCornerCurveSegment[] = []
+): VectorCornerCurveSegment[] => {
+  if (!(contours && contours.length > 0 && points.length > 0)) {
     return [];
   }
 
@@ -169,12 +194,12 @@ export const getVectorCornerCurveSegmentsForPoints = (
 };
 
 export const getMaxedVectorCornerCurveSegments = (
-  contours,
-  selectedPoints: VectorPathPoint[] = [],
+  contours: VectorContourDocument[] | null | undefined,
+  selectedPoints: readonly VectorPathPoint[] = [],
   stableMaxRadius: number | null = null,
   activeDragSession: VectorCornerDragSession | null = null,
-  cornerCurveSegments = []
-) => {
+  cornerCurveSegments: readonly VectorCornerCurveSegment[] = []
+): VectorCornerCurveSegment[] => {
   if (!contours?.length) {
     return [];
   }
@@ -186,7 +211,7 @@ export const getMaxedVectorCornerCurveSegments = (
   const maxRadius =
     typeof stableMaxRadius === "number"
       ? stableMaxRadius
-      : getStableVectorCornerRadiusMax(contours, selectedPoints);
+      : getStableVectorCornerRadiusMax(contours, [...selectedPoints]);
   const maxedSegments = visibleHandles.points.flatMap((point) => {
     const control = getVectorPointCornerControl(contours, point);
 

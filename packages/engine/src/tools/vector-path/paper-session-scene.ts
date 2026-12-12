@@ -1,27 +1,21 @@
 import type paper from "paper";
-import { getVectorAnchorHoverHaloRadiusPx } from "./hover-halo";
 import { createLocalContourPath } from "./paper-point-insert";
 import type { PaperSessionChromeController } from "./paper-session-chrome";
+import { createContourChrome } from "./paper-session-contour-chrome";
+import type { VectorSegmentChrome } from "./paper-session-render";
+import type { VectorPaperSessionState } from "./paper-session-state";
 import {
-  createAnchorItem,
-  createHandleItem,
-  createHandleLine,
-  createHoverHaloItem,
   getSceneStyles,
-  HANDLE_HOVER_RADIUS_PX,
   projectPoint,
   projectVector,
-  type VectorSegmentChrome,
-} from "./paper-session-render";
-import type {
-  VectorPaperSessionScene,
-  VectorPaperSessionState,
-} from "./paper-session-state";
+} from "./paper-session-styles";
+import type { VectorPaperSessionHost, VectorPaperSessionScene } from "./types";
 
 const MAX_INITIAL_CHROME_SEGMENTS = 5000;
 
 interface CreatePaperSessionSceneControllerOptions {
   chrome: PaperSessionChromeController;
+  host: VectorPaperSessionHost;
   scope: paper.PaperScope;
   state: VectorPaperSessionState;
 }
@@ -34,6 +28,7 @@ export interface PaperSessionSceneController {
 
 export const createPaperSessionSceneController = ({
   chrome,
+  host,
   scope,
   state,
 }: CreatePaperSessionSceneControllerOptions): PaperSessionSceneController => {
@@ -77,9 +72,9 @@ export const createPaperSessionSceneController = ({
     state.matrix = scene.matrix;
     state.nodeStrokeWidth = scene.nodeStrokeWidth || 0;
     state.penHover = scene.penHover || null;
-    state.selectedPoints = scene.selectedPoints || [];
+    state.selectedPoints = [...(scene.selectedPoints || [])];
     state.selectedPoint = scene.selectedPoint || null;
-    state.styles = getSceneStyles(scope);
+    state.styles = getSceneStyles(scope, host.resolveThemeTokens);
     return true;
   };
 
@@ -104,67 +99,6 @@ export const createPaperSessionSceneController = ({
     state.hoveredCornerHandlePoint = null;
     state.hoveredCurvePath = null;
     scope.view.update();
-  };
-
-  const createContourChrome = (
-    contourIndex: number,
-    point: paper.Point,
-    segmentIndex: number
-  ) => {
-    const anchorHalo = createHoverHaloItem(
-      scope,
-      state.styles,
-      point,
-      getVectorAnchorHoverHaloRadiusPx()
-    );
-    const anchor = createAnchorItem(scope, state.styles, point);
-    const handleInLine = createHandleLine(scope, state.styles, point, point);
-    const handleOutLine = createHandleLine(scope, state.styles, point, point);
-    const handleInHalo = createHoverHaloItem(
-      scope,
-      state.styles,
-      point,
-      HANDLE_HOVER_RADIUS_PX
-    );
-    const handleIn = createHandleItem(scope, state.styles, point);
-    const handleOutHalo = createHoverHaloItem(
-      scope,
-      state.styles,
-      point,
-      HANDLE_HOVER_RADIUS_PX
-    );
-    const handleOut = createHandleItem(scope, state.styles, point);
-
-    anchorHalo.insertBelow(anchor);
-    handleInHalo.insertBelow(handleIn);
-    handleOutHalo.insertBelow(handleOut);
-
-    anchor.data = {
-      contourIndex,
-      role: "anchor",
-      segmentIndex,
-    };
-    handleIn.data = {
-      contourIndex,
-      role: "handle-in",
-      segmentIndex,
-    };
-    handleOut.data = {
-      contourIndex,
-      role: "handle-out",
-      segmentIndex,
-    };
-
-    return {
-      anchor,
-      anchorHalo,
-      handleIn,
-      handleInHalo,
-      handleInLine,
-      handleOut,
-      handleOutHalo,
-      handleOutLine,
-    } satisfies VectorSegmentChrome;
   };
 
   const renderScene = (scene: VectorPaperSessionScene) => {
@@ -215,7 +149,13 @@ export const createPaperSessionSceneController = ({
         );
         if (shouldCreateSegmentChrome) {
           contourChrome.push(
-            createContourChrome(contourIndex, point, segmentIndex)
+            createContourChrome(
+              scope,
+              state.styles,
+              contourIndex,
+              point,
+              segmentIndex
+            )
           );
         }
       });
@@ -246,6 +186,12 @@ export const createPaperSessionSceneController = ({
       return;
     }
 
+    const matrix = state.matrix;
+
+    if (!matrix) {
+      return;
+    }
+
     state.paths.forEach((path, contourIndex) => {
       path.segments.forEach((segment, segmentIndex) => {
         const sourceSegment =
@@ -255,12 +201,9 @@ export const createPaperSessionSceneController = ({
           return;
         }
 
-        segment.point = projectPoint(state.matrix, sourceSegment.point);
-        segment.handleIn = projectVector(state.matrix, sourceSegment.handleIn);
-        segment.handleOut = projectVector(
-          state.matrix,
-          sourceSegment.handleOut
-        );
+        segment.point = projectPoint(matrix, sourceSegment.point);
+        segment.handleIn = projectVector(matrix, sourceSegment.handleIn);
+        segment.handleOut = projectVector(matrix, sourceSegment.handleOut);
 
         chrome.refreshPathSegmentChrome(contourIndex, segmentIndex, segment);
       });
