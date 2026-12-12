@@ -1,12 +1,15 @@
 import type { Editor } from "../editor";
+import type { Point } from "../nodes/primitives/geometry-types";
+import { getGestureTolerancePx } from "../nodes/primitives/pointer-distance";
+import {
+  getNodeLocalPoint,
+  getNodeWorldPoint,
+} from "../nodes/primitives/rotation";
 import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../nodes/vector/interaction-constants";
 import {
   findVectorPathInsertTarget,
   splitVectorContourAtParameter,
 } from "../nodes/vector/point-insert";
-import type { Point } from "../primitives/geometry-types";
-import { getGestureTolerancePx } from "../primitives/pointer-distance";
-import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import {
   getNodeContours,
   isPenEditableNode,

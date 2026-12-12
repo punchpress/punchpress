@@ -6,7 +6,7 @@ declare module "opentype.js" {
     OpenTypeNames,
     OpenTypePath,
     OpenTypePathCommand,
-  } from "./fonts/opentype-types";
+  } from "./nodes/fonts/opentype-types";
 
   export type {
     OpenTypeBoundingBox,

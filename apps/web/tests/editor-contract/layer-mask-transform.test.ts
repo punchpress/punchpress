@@ -4,7 +4,7 @@ import {
   Editor,
   getCompositePlan,
 } from "@punchpress/engine";
-import { encodePngDataUrl } from "../../../../packages/engine/src/masks/mask-png";
+import { encodePngDataUrl } from "../../../../packages/engine/src/appearance/masks/mask-png";
 
 const IDENTITY = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 

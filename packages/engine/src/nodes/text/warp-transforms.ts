@@ -1,5 +1,5 @@
-import type { PathContour } from "../../primitives/geometry-types";
-import { getBounds, mapContours } from "../../primitives/path-geometry";
+import type { PathContour } from "../primitives/geometry-types";
+import { getBounds, mapContours } from "../primitives/path-geometry";
 
 export const applyArchWarp = (
   contours: readonly PathContour[],

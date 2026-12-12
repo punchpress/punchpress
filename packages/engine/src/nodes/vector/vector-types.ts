@@ -11,7 +11,7 @@ import type {
   Bounds,
   PaintedHitRegion,
   Point,
-} from "../../primitives/geometry-types";
+} from "../primitives/geometry-types";
 
 export interface VectorCurve {
   nextIndex?: number;

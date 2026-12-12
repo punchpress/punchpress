@@ -19,20 +19,20 @@ export { resolveDrawPaint } from "./appearance/appearance-paint-servers";
 export type {
   ExternalContent,
   ExternalContentHandler,
-} from "./external-content/external-content";
-export { importSvg } from "./import/svg/import-svg";
+} from "./document/external-content/external-content";
+export { importSvg } from "./document/import/svg/import-svg";
 export type {
   SvgImportIssue,
   SvgImportOptions,
   SvgImportResult,
-} from "./import/svg/svg-import-types";
+} from "./document/import/svg/svg-import-types";
 export {
   type CollaboratorState,
   getCollaboratorState,
   isCursorInViewport,
 } from "./collaboration/collaborators";
 export { getCollaboratorColor } from "./collaboration/collaborator-color";
-export type { PunchAssetStore } from "./managers/asset-manager";
+export type { PunchAssetStore } from "./document/assets/asset-manager";
 export {
   createPresenceState,
   type PresenceUser,
@@ -44,33 +44,33 @@ export {
   type CommentTarget,
   readComments,
   writeComment,
-} from "./comments/comment-agent";
-export { getAnchorPinPoint as getCommentAnchorPoint } from "./comments/anchor-geometry";
-export type { CommentPin } from "./comments/comment-pins";
+} from "./collaboration/comments/comment-agent";
+export { getAnchorPinPoint as getCommentAnchorPoint } from "./collaboration/comments/anchor-geometry";
+export type { CommentPin } from "./collaboration/comments/comment-pins";
 export {
   type CommentAuthor,
   type CommentThreadStatus,
   getCommentAuthorName,
   isAgentAuthorId,
-} from "./comments/comment-store";
+} from "./collaboration/comments/comment-store";
 export {
   buildEffectFilter,
   type EffectPresentation,
   getEffectRegion,
-} from "./effects/effect-filter";
-export type { SelectionEffects } from "./effects/effect-inspection";
+} from "./appearance/effects/effect-filter";
+export type { SelectionEffects } from "./appearance/effects/effect-inspection";
 export {
   appendEffectRecipe,
   EFFECT_RECIPES,
   type EffectRecipe,
-} from "./effects/effect-recipes";
+} from "./appearance/effects/effect-recipes";
 export {
   createOutputInkReader,
   getEditorInkSource,
-} from "./render-tree/output-ink";
-export { canExtrude } from "./effects/effect-commands";
-export type { DropShadow, Effect } from "./effects/effect-model";
-export { getLeafEffectPresentation } from "./effects/effect-owner";
+} from "./nodes/render-tree/output-ink";
+export { canExtrude } from "./appearance/effects/effect-commands";
+export type { DropShadow, Effect } from "./appearance/effects/effect-model";
+export { getLeafEffectPresentation } from "./appearance/effects/effect-owner";
 export {
   buildAppearanceObjects,
   getAppearanceDraws,
@@ -126,26 +126,14 @@ export {
   insertComponentNodes,
   recipeToComponentNodes,
 } from "./document/recipe-component-nodes";
-export { ACTIONS, type EditorAction } from "./actions/editor-actions";
+export { ACTIONS, type EditorAction } from "./document/actions/editor-actions";
 export { Editor } from "./editor";
-export type {
-  BoolOptionSpec,
-  ColorOptionSpec,
-  EnumOptionSpec,
-  FontOptionSpec,
-  NumberOptionSpec,
-  OptionGroup,
-  OptionScope,
-  OptionScrub,
-  OptionSpec,
-  OptionState,
-  SharedValue,
-} from "./options/option-types";
+export type * from "./document/options/option-types";
 export {
   isInvalidOptionValue,
   parseOptionValue,
-} from "./options/parse-option-value";
-export { getOptionSpec } from "./options/selection-options";
+} from "./document/options/parse-option-value";
+export { getOptionSpec } from "./document/options/selection-options";
 export { TOOL_DEFINITIONS, type ToolId } from "./tools/tool-definitions";
 export {
   getNodePropertySupport,
@@ -154,7 +142,7 @@ export {
   getSelectionPropertiesSnapshot,
   setSelectionColor,
   setSelectionProperty,
-} from "./inspection/selection-properties";
+} from "./selection/inspection/selection-properties";
 export { isTransparentArtboardBackground } from "./nodes/artboard/artboard-background";
 export { createDefaultArtboardNode } from "./nodes/artboard/model";
 export { BRUSH_SIZE_RANGE } from "./tools/brush-settings";
@@ -238,28 +226,38 @@ export {
   setAllVectorPointCornerRadii,
   setVectorPointCornerRadius,
 } from "./nodes/vector/vector-corner-controls";
-export type { PerfSpanSample } from "./perf/perf-hooks";
 export {
   incrementPerfCounter,
   measurePerf,
+  type PerfSpanSample,
   recordPerfSpan,
   setPerfLogConfig,
   setPerfSink,
-} from "./perf/perf-hooks";
-export type { PerfCounterName, PerfSpanLabel } from "./perf/perf-labels";
-export { PERF_COUNTERS, PERF_SPANS } from "./perf/perf-labels";
+} from "./document/perf/perf-hooks";
+export {
+  PERF_COUNTERS,
+  PERF_SPANS,
+  type PerfCounterName,
+  type PerfSpanLabel,
+} from "./document/perf/perf-labels";
 export {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
-} from "./primitives/dom";
+} from "./nodes/primitives/dom";
 export {
   getResizeCorner,
   getScaledImageNodeUpdate,
-} from "./primitives/group-resize";
-export { clamp, format, round, toNumber, toSafeHex } from "./primitives/math";
-export type { GestureTolerance } from "./primitives/pointer-distance";
+} from "./nodes/primitives/group-resize";
+export {
+  clamp,
+  format,
+  round,
+  toNumber,
+  toSafeHex,
+} from "./nodes/primitives/math";
 export {
   GESTURE_TOLERANCES_PX,
+  type GestureTolerance,
   getGestureTolerancePx,
   getGestureToleranceSquared,
   getPointerDistancePx,
@@ -268,24 +266,24 @@ export {
   hasPointerMovedWithin,
   isPointerDistanceAtLeast,
   isPointerDistanceWithin,
-} from "./primitives/pointer-distance";
+} from "./nodes/primitives/pointer-distance";
 export {
   getNodeLocalPoint,
   getNodeRotationCenter,
   getNodeWorldPoint,
-} from "./primitives/rotation";
-export type {
-  RasterBrushPreset,
-  RasterBrushPresetSettings,
-} from "./raster/brush-preset";
+} from "./nodes/primitives/rotation";
 export {
   defineRasterBrushPreset,
   getRasterBrushPreset,
   PUNCHPRESS_RASTER_BRUSH_PRESET_VERSION,
   RASTER_BRUSH_PRESETS,
+  type RasterBrushPreset,
+  type RasterBrushPresetSettings,
 } from "./raster/brush-preset";
-export type { SampledBrushTipAsset } from "./raster/brush-tip-assets";
-export { getSampledBrushTipAsset } from "./raster/brush-tip-assets";
+export {
+  getSampledBrushTipAsset,
+  type SampledBrushTipAsset,
+} from "./raster/brush-tip-assets";
 export type {
   RasterBrushTip,
   RasterCommit,
@@ -308,71 +306,71 @@ export type {
   RasterSurfaceSession,
   RasterTarget,
 } from "./raster/contracts";
-export type { RasterCropRect } from "./raster/crop";
-export { getMaskCoverage } from "./pixel-selection/mask";
-export { MODIFY_LIMITS, type ModifyCommand } from "./pixel-selection/modify";
-export { preparePlaneLayer } from "./pixel-selection/plane-layer";
-export type { SelectionChannel } from "./pixel-selection/channels";
+export {
+  getMaskCoverage,
+  type SelectionMode,
+} from "./raster/pixel-selection/mask";
+export {
+  MODIFY_LIMITS,
+  type ModifyCommand,
+} from "./raster/pixel-selection/modify";
+export { preparePlaneLayer } from "./raster/pixel-selection/plane-layer";
+export type { SelectionChannel } from "./raster/pixel-selection/channels";
 export {
   PIXEL_SELECTION_COMMAND_IDS,
   type PixelSelectionCommandId,
   type PixelSelectionDialogId,
-} from "./pixel-selection/commands";
-export type { SelectionEditResult } from "./pixel-selection/generative-edit";
+} from "./raster/pixel-selection/commands";
+export type { SelectionEditResult } from "./raster/pixel-selection/generative-edit";
 export type {
   PixelSelectionEditRequest,
   PixelSelectionHost,
-} from "./pixel-selection/pixel-selection-host";
+} from "./raster/pixel-selection/pixel-selection-host";
 export type {
   FillContents,
   FillOptions,
-} from "./pixel-selection/pixel-operations";
+} from "./raster/pixel-selection/pixel-operations";
 export {
   getModifierMode,
   isPixelSelectionTool,
 } from "./tools/selection/selection-gesture";
-export type { SelectionMode } from "./pixel-selection/mask";
 export type { LassoKind } from "./tools/selection/selection-tool-settings";
-export { COLOR_RANGE_FUZZINESS } from "./pixel-selection/color-range";
-export type { ColorRangeState } from "./pixel-selection/color-range-session";
+export { COLOR_RANGE_FUZZINESS } from "./raster/pixel-selection/color-range";
+export type { ColorRangeState } from "./raster/pixel-selection/color-range-session";
 export {
   getCroppedImageNode,
   MAX_RASTER_CROP_AREA,
   MAX_RASTER_CROP_DIMENSION,
   normalizeRasterCropRect,
+  type RasterCropRect,
 } from "./raster/crop";
 export { createRasterDabGenerator } from "./raster/dab-generator";
 export { getRasterDabSpacing } from "./raster/dab-spacing";
-export type {
-  RasterFidelityComparison,
-  RasterFidelityFixture,
-  RasterFidelityFixtureSuite,
-} from "./raster/fidelity";
 export {
   compareRasterDabsExact,
   compareRasterDabsTolerant,
   RASTER_FIDELITY_FIXTURE_VERSION,
+  type RasterFidelityComparison,
+  type RasterFidelityFixture,
+  type RasterFidelityFixtureSuite,
 } from "./raster/fidelity";
-export type {
-  RasterOperationRecorder,
-  RecordedRasterCommit,
+export {
+  createRasterOperationRecorder,
+  type RasterOperationRecorder,
+  type RecordedRasterCommit,
 } from "./raster/operation-recorder";
-export { createRasterOperationRecorder } from "./raster/operation-recorder";
-export type {
-  RasterPixelFootprint,
-  RasterPixelFootprintOptions,
-  RasterSampling,
-} from "./raster/presentation";
 export {
   getRasterPixelFootprint,
   getRasterSampling,
   PIXEL_GRID_SCREEN_PIXEL_THRESHOLD,
   RASTER_MAGNIFIED_SCREEN_PIXEL_THRESHOLD,
+  type RasterPixelFootprint,
+  type RasterPixelFootprintOptions,
+  type RasterSampling,
   shouldShowPixelGrid,
   shouldUseFullResolutionRasterSource,
 } from "./raster/presentation";
-export type { RasterStroke } from "./raster/stroke";
-export { createRasterStroke } from "./raster/stroke";
+export { createRasterStroke, type RasterStroke } from "./raster/stroke";
 export type {
   ContinuousZoomEndReason,
   ContinuousZoomOwner,
@@ -381,36 +379,38 @@ export type {
 export type {
   PreviewPresentationPlan,
   PreviewTarget,
-} from "./render-tree/preview-placement";
+} from "./nodes/render-tree/preview-placement";
 export {
   type CompositeNode,
   type CompositePlan,
   type CompositeUnit,
   getCompositePlan,
-} from "./render-tree/composite-plan";
+} from "./nodes/render-tree/composite-plan";
 export type {
   RenderComposite,
   RenderItem,
   RenderLayer,
   RenderLeaf,
   RenderTree,
-} from "./render-tree/render-tree";
+} from "./nodes/render-tree/render-tree";
 export {
   includesPathPoint,
   isSamePathPoint,
   normalizePathPoint,
   normalizePathPointSelection,
   toPathPointKey,
-} from "./state/store/path/path-point-selection";
+} from "./document/state/store/path/path-point-selection";
 export type { PenHoverIntent, PenHoverState } from "./tools/pen-tool-types";
 export {
   getNodeLocalMatrix,
   getNodeLocalTransformBounds,
   invertMatrix,
   multiplyMatrix,
-} from "./transform/node-transform-matrix";
-export type { PixelGridTarget } from "./viewport/pixel-grid-target";
-export { getPixelGridTarget } from "./viewport/pixel-grid-target";
+} from "./selection/transform/node-transform-matrix";
+export {
+  getPixelGridTarget,
+  type PixelGridTarget,
+} from "./viewport/pixel-grid-target";
 export {
   type ExportDocument,
   type ExportRegion,
@@ -462,4 +462,4 @@ export {
   parseProjectFontEntry,
   type ProjectFontEntry,
   type ProjectFontInput,
-} from "./fonts/project-fonts";
+} from "./nodes/fonts/project-fonts";

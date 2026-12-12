@@ -3,7 +3,7 @@ import type {
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
 import type paper from "paper";
-import { getGestureTolerancePx } from "../../primitives/pointer-distance";
+import { getGestureTolerancePx } from "../../nodes/primitives/pointer-distance";
 
 const INSERT_HIT_TEST_OPTIONS = {
   fill: false,

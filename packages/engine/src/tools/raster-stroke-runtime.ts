@@ -1,12 +1,12 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
-import type { Editor } from "../editor";
-import { MaskStrokeSession } from "../masks/mask-stroke-session";
+import { MaskStrokeSession } from "../appearance/masks/mask-stroke-session";
 import {
   incrementPerfCounter,
   measurePerf,
   recordPerfSpan,
-} from "../perf/perf-hooks";
-import { PERF_COUNTERS, PERF_SPANS } from "../perf/perf-labels";
+} from "../document/perf/perf-hooks";
+import { PERF_COUNTERS, PERF_SPANS } from "../document/perf/perf-labels";
+import type { Editor } from "../editor";
 import type {
   RasterHistoryPatch,
   RasterOperation,

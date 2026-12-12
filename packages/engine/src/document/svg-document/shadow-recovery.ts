@@ -9,7 +9,7 @@ import {
   DEFAULT_SVG_IMPORT_LIMITS,
   getChildElements,
   parseSvgXml,
-} from "../../import/svg/parse-xml";
+} from "../import/svg/parse-xml";
 
 export interface ShadowRecoverySnapshot {
   savedAt: string;

@@ -2,16 +2,16 @@ import type {
   PathNodeDocument,
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
-import { getLeafEffectInk } from "../../effects/effect-ink";
+import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
 import type {
   Bounds,
   HasTransform,
   PaintedHitRegion,
   Point,
-} from "../../primitives/geometry-types";
-import { format } from "../../primitives/math";
-import { withNodeGeometryBehavior } from "../../primitives/node-geometry";
-import { getBounds } from "../../primitives/path-geometry";
+} from "../primitives/geometry-types";
+import { format } from "../primitives/math";
+import { withNodeGeometryBehavior } from "../primitives/node-geometry";
+import { getBounds } from "../primitives/path-geometry";
 import {
   getNodeRotation,
   getNodeScaleX,

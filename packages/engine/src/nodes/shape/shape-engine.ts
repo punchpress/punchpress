@@ -5,12 +5,12 @@ import type {
   VectorHandleDocument,
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
-} from "../../primitives/corner-radius";
-import type { Bounds, Point } from "../../primitives/geometry-types";
-import type { PathEditingPointRef } from "../node-capabilities-types";
+} from "../primitives/corner-radius";
+import type { Bounds, Point } from "../primitives/geometry-types";
 import {
   canRoundPointShapePoint,
   getPointShapeCornerRadiusSummary,

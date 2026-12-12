@@ -4,7 +4,7 @@ import type {
   VectorPointTypeDocument,
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
-import type { Point } from "../../primitives/geometry-types";
+import type { Point } from "../primitives/geometry-types";
 import {
   getUniformVectorCornerRadius,
   setVectorPointCornerRadius,

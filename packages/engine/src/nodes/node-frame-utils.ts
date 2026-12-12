@@ -1,6 +1,6 @@
-import type { Bounds, HasTransform } from "../primitives/geometry-types";
-import { getLocalBoundsCenter } from "../primitives/rotation";
 import type { NodeFrame } from "./node-capabilities-types";
+import type { Bounds, HasTransform } from "./primitives/geometry-types";
+import { getLocalBoundsCenter } from "./primitives/rotation";
 import {
   getNodeCssTransform,
   getNodeRotation,

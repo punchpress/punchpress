@@ -6,8 +6,8 @@ import {
   type PunchStore,
 } from "@punchpress/punch-schema";
 import type { RecordsDiff } from "@punchpress/store";
+import type { AssetManager } from "../document/assets/asset-manager";
 import type { HistoryEffect } from "../history/history-manager";
-import type { AssetManager } from "../managers/asset-manager";
 import {
   type RasterNodeSnapshot,
   snapshotRasterNode,

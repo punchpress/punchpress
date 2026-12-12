@@ -5,7 +5,7 @@ import {
   isSamePathPoint,
   normalizePathPointSelection,
   toPathPointKey,
-} from "../../state/store/path/path-point-selection";
+} from "../../document/state/store/path/path-point-selection";
 import { projectPoint } from "./paper-session-styles";
 import type { VectorMatrix2D, VectorPathPoint, VectorPoint2D } from "./types";
 

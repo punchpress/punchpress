@@ -1,11 +1,11 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import type { Bounds } from "../../primitives/geometry-types";
+import type { NodeCapabilities } from "../node-capabilities-types";
+import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
+import type { Bounds } from "../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
-} from "../../primitives/node-geometry";
-import type { NodeCapabilities } from "../node-capabilities-types";
-import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
+} from "../primitives/node-geometry";
 import { createDefaultImageNode } from "./model";
 
 export const getImageNodeBounds = (

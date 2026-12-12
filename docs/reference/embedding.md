@@ -104,7 +104,7 @@ Quick Selection, and Shift+W cycles to Magic Wand.
 ## Option schemas
 
 Specs are plain, serializable data from the engine
-(`packages/engine/src/options/`), so agents can list and set the same options.
+(`packages/engine/src/document/options/`), so agents can list and set the same options.
 
 ```ts
 type OptionSpec =

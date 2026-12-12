@@ -4,17 +4,17 @@ import {
   type PaintExtent,
 } from "../appearance/paint-extent";
 import type { Editor } from "../editor";
+import type { Point } from "../nodes/primitives/geometry-types";
+import { createHeadlessPaperCompiler } from "../nodes/primitives/headless-paper-compiler";
+import {
+  createPaintedHitRegion,
+  withNodeGeometryBehavior,
+} from "../nodes/primitives/node-geometry";
+import type { PaperSegmentLike } from "../nodes/primitives/paper-types";
 import {
   getVectorChildPathNodes,
   getVectorPathComposition,
 } from "../nodes/vector/vector-path-composition";
-import type { Point } from "../primitives/geometry-types";
-import { createHeadlessPaperCompiler } from "../primitives/headless-paper-compiler";
-import {
-  createPaintedHitRegion,
-  withNodeGeometryBehavior,
-} from "../primitives/node-geometry";
-import type { PaperSegmentLike } from "../primitives/paper-types";
 
 interface FlattenablePaperPath {
   children: FlattenablePaperPath[];

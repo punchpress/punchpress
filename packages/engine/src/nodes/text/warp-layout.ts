@@ -1,7 +1,7 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
-import type { OpenTypeFont } from "../../fonts/opentype-types";
-import type { Bounds } from "../../primitives/geometry-types";
-import { commandsToContours, getBounds } from "../../primitives/path-geometry";
+import type { OpenTypeFont } from "../fonts/opentype-types";
+import type { Bounds } from "../primitives/geometry-types";
+import { commandsToContours, getBounds } from "../primitives/path-geometry";
 import {
   getCharacterBaselineShiftPx,
   getCharacterKerningPx,

@@ -1,6 +1,6 @@
 import type { PathNodeDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
-import { withNodeGeometryBehavior } from "../../primitives/node-geometry";
+import { withNodeGeometryBehavior } from "../primitives/node-geometry";
 import { buildVectorNodeGeometry } from "../vector/vector-engine";
 import { getPathNodeContours } from "./path-contours";
 

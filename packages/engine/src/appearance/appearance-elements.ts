@@ -1,5 +1,4 @@
-import { buildExtrusions } from "../effects/extrusion";
-import { format } from "../primitives/math";
+import { format } from "../nodes/primitives/math";
 import {
   formatPaintNumber,
   type GradientDef,
@@ -12,6 +11,7 @@ import type {
   AppearanceStrokeDraw,
   Bounds,
 } from "./appearance-types";
+import { buildExtrusions } from "./effects/extrusion";
 
 // A renderer-neutral SVG element. Canvas renders it as React elements and
 // export serializes it to markup, so both paint the same tree. Attribute

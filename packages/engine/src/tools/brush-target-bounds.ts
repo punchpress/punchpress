@@ -10,12 +10,12 @@ import type {
   BoundsEdges,
   Point,
   Size,
-} from "../primitives/geometry-types";
+} from "../nodes/primitives/geometry-types";
 import {
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../primitives/rotation";
+} from "../nodes/primitives/rotation";
 import type { RasterRect } from "../raster/contracts";
 
 export const getImageLocalPoint = (node: ImageNodeDocument, point: Point) => {

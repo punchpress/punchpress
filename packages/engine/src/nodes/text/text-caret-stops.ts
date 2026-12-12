@@ -1,5 +1,5 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
-import type { OpenTypeFont } from "../../fonts/opentype-types";
+import type { OpenTypeFont } from "../fonts/opentype-types";
 import type { LayoutGlyph } from "./text-types";
 import { layoutGlyphs } from "./warp-layout";
 

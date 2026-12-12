@@ -12,7 +12,7 @@ import { createSolidAppearance } from "../../appearance/appearance-layers";
 import type {
   HasTransform,
   MaybeHasTransform,
-} from "../../primitives/geometry-types";
+} from "../primitives/geometry-types";
 import {
   DEFAULT_TEXT_CONTENT,
   DEFAULT_TEXT_POSITION,

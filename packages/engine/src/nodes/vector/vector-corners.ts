@@ -1,5 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import type { PathCommand, Point } from "../../primitives/geometry-types";
+import type { PathCommand, Point } from "../primitives/geometry-types";
 import {
   getVectorCurveControlPoints,
   isVectorCurveEffectivelyLine,

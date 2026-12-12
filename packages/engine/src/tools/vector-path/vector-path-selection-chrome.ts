@@ -1,5 +1,5 @@
+import { isSamePathPoint } from "../../document/state/store/path/path-point-selection";
 import type { Editor } from "../../editor";
-import { isSamePathPoint } from "../../state/store/path/path-point-selection";
 import type { VectorPathPoint } from "./types";
 
 const getSelectedDetectedCornerControl = (

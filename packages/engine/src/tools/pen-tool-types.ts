@@ -6,12 +6,12 @@ import type {
 import type { Editor } from "../editor";
 import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-types";
 import { getPathNodeContours } from "../nodes/path/path-contours";
-import type { Point } from "../primitives/geometry-types";
-import { round } from "../primitives/math";
+import type { Point } from "../nodes/primitives/geometry-types";
+import { round } from "../nodes/primitives/math";
 import {
   getGestureTolerancePx,
   hasPointerMovedWithin,
-} from "../primitives/pointer-distance";
+} from "../nodes/primitives/pointer-distance";
 
 export type PenEditableNode = LegacyVectorNodeWithContours | PathNodeDocument;
 

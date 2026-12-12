@@ -6,12 +6,12 @@ import {
   getPaintHitStyle,
   getPaintSignature,
 } from "../../appearance/paint-extent";
+import type { NodeCapabilities } from "../node-capabilities-types";
+import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
-} from "../../primitives/node-geometry";
-import type { NodeCapabilities } from "../node-capabilities-types";
-import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
+} from "../primitives/node-geometry";
 import { getContoursPaintBox } from "../vector/vector-engine";
 import { createDefaultShapeNode } from "./model";
 import {

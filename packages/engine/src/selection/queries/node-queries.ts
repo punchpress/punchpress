@@ -1,0 +1,734 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
+import {
+  getNodeEditablePathSession as getNodeSurfaceEditablePathSession,
+  getNodeEditCapabilities as getNodeSurfaceEditCapabilities,
+  getNodeHitBounds as getNodeSurfaceHitBounds,
+  getNodeResizeMode as getNodeSurfaceResizeMode,
+  getNodeRotateMode as getNodeSurfaceRotateMode,
+  getNodeSurfaceFrame,
+  getNodeSurfaceGeometry,
+  getNodeSurfaceLocalBounds,
+} from "../../nodes/node-capabilities";
+import type { NodeFrame } from "../../nodes/node-capabilities-types";
+import {
+  isArtboardNode,
+  isContainerNode,
+  isEmptyNode,
+  isGroupNode,
+  isImageNode,
+  isPathNode,
+  isShapeNode,
+  isTextNode,
+  isVectorNode,
+} from "../../nodes/node-tree";
+import type {
+  Bounds,
+  HasTransform,
+  HitTestOptions,
+  Point,
+} from "../../nodes/primitives/geometry-types";
+import {
+  getLocalBoundsCenter,
+  getNodeLocalPoint,
+  getNodeWorldPoint,
+  getNodeWorldTransform,
+  getWorldPointFromTransformFrame,
+  rotatePointAround,
+} from "../../nodes/primitives/rotation";
+import {
+  getNodeRotation,
+  getNodeX,
+  getNodeY,
+  isNodeVisible,
+} from "../../nodes/text/model";
+import { getOverlayWorldFrame } from "./overlay-frame";
+import {
+  applyPreviewDeltaToBounds,
+  getOrientedSelectionFrame,
+  getSelectionFrameAtRotation,
+  normalizeRotationDelta,
+  normalizeSelectionFrameRotation,
+} from "./selection-frame-math";
+
+const hasNodeTransform = (
+  node: NodeDocument | null | undefined
+): node is Exclude<NodeDocument, { type: "empty" }> => {
+  return Boolean(node && "transform" in node && node.transform);
+};
+
+export const getNode = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeDocument | null => {
+  if (!nodeId) {
+    return null;
+  }
+
+  return (
+    editor.nodeTree?.getNode(editor.nodes, nodeId) ||
+    editor.nodes.find((node: NodeDocument) => node.id === nodeId) ||
+    null
+  );
+};
+
+const isNodeEffectivelyVisible = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+): boolean => {
+  if (!(node && isNodeVisible(node))) {
+    return false;
+  }
+
+  if (!node.parentId || node.parentId === "root") {
+    return true;
+  }
+
+  return isNodeEffectivelyVisible(editor, editor.getNode(node.parentId));
+};
+
+const getGeneratedLayerLabelIndex = (editor: Editor, node: NodeDocument) => {
+  return (
+    editor.nodeTree?.getGeneratedLayerLabelIndex(editor.nodes, node.id) || 1
+  );
+};
+
+export const getLayerRow = (editor: Editor, nodeId: string) => {
+  const node = editor.getNode(nodeId);
+  const layerMeta = editor.nodeTree?.getLayerMeta(editor.nodes, nodeId) || null;
+
+  if (!(node && layerMeta)) {
+    return null;
+  }
+
+  const isVisible = isNodeEffectivelyVisible(editor, node);
+  let label =
+    ("name" in node && node.name) ||
+    `Group ${getGeneratedLayerLabelIndex(editor, node)}`;
+
+  if (isArtboardNode(node)) {
+    label =
+      node.name || `Artboard ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isEmptyNode(node)) {
+    label = node.name || `Layer ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isTextNode(node)) {
+    label =
+      node.text.trim().length > 0
+        ? node.text
+        : `Text ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isShapeNode(node)) {
+    label = `${node.shape[0].toUpperCase()}${node.shape.slice(1)} ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isImageNode(node)) {
+    label = node.name || `Image ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isVectorNode(node)) {
+    label = node.name || `Vector ${getGeneratedLayerLabelIndex(editor, node)}`;
+  } else if (isPathNode(node)) {
+    label = `Path ${getGeneratedLayerLabelIndex(editor, node)}`;
+  }
+
+  return {
+    isBackmost: layerMeta.isBackmost,
+    isContainer: isContainerNode(node),
+    isArtboard: isArtboardNode(node),
+    isFrontmost: layerMeta.isFrontmost,
+    isEmpty: isEmptyNode(node),
+    isGroup: isGroupNode(node),
+    isActive: editor.activeLayerId === node.id,
+    isSelected: editor.isSelected(node.id),
+    isVector: isVectorNode(node),
+    isVisible,
+    label,
+    node,
+    visibilityLabel: isVisible ? "Hide layer" : "Show layer",
+  };
+};
+
+export const getNodeGeometry = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
+  if (!nodeId) {
+    return null;
+  }
+
+  return editor.geometry.getById(editor.nodes, editor.fontRevision, nodeId);
+};
+
+export const getNodeRenderGeometry = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceGeometry(editor, nodeId);
+};
+
+export const hitTestNodePoint = (
+  editor: Editor,
+  nodeId: string,
+  point: Point,
+  options: HitTestOptions = {}
+) => {
+  const node = editor.getNode(nodeId);
+  const geometry = editor.getNodeRenderGeometry(nodeId);
+
+  if (!(hasNodeTransform(node) && geometry?.bbox && geometry.hitTestPoint)) {
+    return false;
+  }
+
+  return geometry.hitTestPoint(
+    getNodeLocalPoint(node, geometry.bbox, point),
+    options
+  );
+};
+
+export const getNodeRenderBounds = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceLocalBounds(editor, nodeId, "render");
+};
+
+export const getNodeTransformBounds = (editor: Editor, nodeId: string) => {
+  const isPathEditing = editor.isPathEditing(nodeId);
+
+  return getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
+    useGuideBounds: isPathEditing,
+    useSelectionBounds:
+      !isPathEditing && Boolean(editor.getNodeTransformElement(nodeId)),
+  });
+};
+
+export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceHitBounds(editor, nodeId);
+};
+
+export const getNodeEditCapabilities = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceEditCapabilities(editor, nodeId);
+};
+
+export const getNodeResizeMode = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceResizeMode(editor, nodeId);
+};
+
+export const getNodeRotateMode = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceRotateMode(editor, nodeId);
+};
+
+export const getEditablePathSession = (editor: Editor, nodeId: string) => {
+  return getNodeSurfaceEditablePathSession(editor, nodeId);
+};
+
+export const getNodeRenderFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
+  if (!nodeId) {
+    return null;
+  }
+
+  const node = getNode(editor, nodeId);
+  if (!node) {
+    return null;
+  }
+
+  return getNodeSurfaceFrame(editor, nodeId, "render");
+};
+
+export const getNodeSelectionFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeFrame | null => {
+  if (!nodeId) {
+    return null;
+  }
+
+  const node = getNode(editor, nodeId);
+  if (!node) {
+    return null;
+  }
+
+  const vectorChildFrame = getVectorChildPathWorldFrame(editor, nodeId);
+
+  if (vectorChildFrame) {
+    return vectorChildFrame;
+  }
+
+  if (editor.isPathEditing(nodeId)) {
+    return getNodeSurfaceFrame(editor, nodeId, "selection", {
+      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    });
+  }
+
+  const frame = getNodeSurfaceFrame(editor, nodeId, "selection", {
+    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+  });
+
+  if (frame) {
+    return frame;
+  }
+
+  const bounds = getNodeSurfaceLocalBounds(editor, nodeId, "selection", {
+    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+  });
+
+  return bounds && hasNodeTransform(node)
+    ? getOverlayWorldFrame(node, bounds)
+    : null;
+};
+
+export const getNodeTransformFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeFrame | null => {
+  if (!nodeId) {
+    return null;
+  }
+
+  const node = getNode(editor, nodeId);
+  const vectorChildFrame = getVectorChildPathWorldFrame(editor, nodeId);
+
+  if (vectorChildFrame) {
+    return vectorChildFrame;
+  }
+
+  const bounds = getNodeTransformBounds(editor, nodeId);
+  const isPathEditing = editor.isPathEditing(nodeId);
+  const geometry = isPathEditing ? editor.getNodeGeometry(nodeId) : null;
+
+  if (!(hasNodeTransform(node) && bounds)) {
+    return getNodeSurfaceFrame(editor, nodeId, "transform", {
+      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    });
+  }
+
+  if (isPathEditing && geometry?.bbox) {
+    const renderCenter = getLocalBoundsCenter(geometry.bbox);
+    const worldCenter = {
+      x: getNodeX(node) + renderCenter.x,
+      y: getNodeY(node) + renderCenter.y,
+    };
+    const transformFrame = {
+      localCenter: renderCenter,
+      rotation: getNodeRotation(node) || 0,
+      scaleX: node.transform.scaleX ?? 1,
+      scaleY: node.transform.scaleY ?? 1,
+      worldCenter,
+    };
+    const corners = [
+      { x: bounds.minX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.maxY },
+      { x: bounds.minX, y: bounds.maxY },
+    ].map((point) => getWorldPointFromTransformFrame(transformFrame, point));
+    const xs = corners.map((point) => point.x);
+    const ys = corners.map((point) => point.y);
+
+    return {
+      bounds: {
+        height: Math.max(...ys) - Math.min(...ys),
+        maxX: Math.max(...xs),
+        maxY: Math.max(...ys),
+        minX: Math.min(...xs),
+        minY: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+      },
+      transform: undefined,
+    };
+  }
+
+  return (
+    getNodeSurfaceFrame(editor, nodeId, "transform", {
+      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    }) || getOverlayWorldFrame(node, bounds)
+  );
+};
+
+export const getNodeFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
+  return getNodeSelectionFrame(editor, nodeId);
+};
+
+export const getSelectionFrameKey = (
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+) => {
+  const previewDelta = getSelectionPreviewDelta(editor, nodeIds);
+
+  return [
+    ...nodeIds.map((nodeId) => {
+      const frame = getNodeSelectionFrame(editor, nodeId);
+
+      if (!frame) {
+        return nodeId;
+      }
+
+      return JSON.stringify({
+        bounds: frame.bounds,
+        nodeId,
+        transform: frame.transform || "",
+      });
+    }),
+    JSON.stringify(previewDelta),
+  ].join("|");
+};
+
+export const getSelectionPreviewDelta = (
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): Point | null => {
+  const preview = editor.selectionDragPreview;
+
+  if (!preview?.delta) {
+    return null;
+  }
+
+  const previewNodeIdSet = preview.nodeIdSet || new Set(preview.nodeIds);
+  if (!nodeIds.every((nodeId) => previewNodeIdSet.has(nodeId))) {
+    return null;
+  }
+
+  return preview.delta;
+};
+
+const getSharedSelectionRotation = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
+  const rotations = nodeIds
+    .map((nodeId) => getNode(editor, nodeId))
+    .filter(hasNodeTransform)
+    .map((node) => getNodeRotation(node) || 0);
+
+  if (rotations.length === 0) {
+    return 0;
+  }
+
+  const firstRotation = rotations[0];
+  const hasSharedRotation = rotations.every((rotation) => {
+    return Math.abs(normalizeRotationDelta(rotation - firstRotation)) <= 0.1;
+  });
+
+  return hasSharedRotation ? firstRotation : 0;
+};
+
+const hasMeaningfulSelectionRotation = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
+  return nodeIds.some((nodeId) => {
+    const node = getNode(editor, nodeId);
+
+    return (
+      hasNodeTransform(node) &&
+      Math.abs(normalizeRotationDelta(getNodeRotation(node) || 0)) > 0.1
+    );
+  });
+};
+
+const getVectorChildPathWorldPoints = (
+  editor: Editor,
+  nodeId: string
+): Point[] => {
+  const node = editor.getNode(nodeId);
+  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+
+  if (!(node?.type === "path" && parentNode?.type === "vector")) {
+    return [];
+  }
+
+  const bounds = getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
+    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+  });
+  const parentGeometry = editor.getNodeRenderGeometry(parentNode.id);
+
+  if (!(bounds && parentGeometry?.bbox)) {
+    return [];
+  }
+
+  const childFrame = getNodeWorldTransform(node, bounds);
+  const parentFrame = getNodeWorldTransform(parentNode, parentGeometry.bbox);
+
+  return [
+    { x: bounds.minX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.maxY },
+    { x: bounds.minX, y: bounds.maxY },
+  ].map((point) => {
+    return getWorldPointFromTransformFrame(
+      parentFrame,
+      getWorldPointFromTransformFrame(childFrame, point)
+    );
+  });
+};
+
+const getVectorChildPathWorldFrame = (
+  editor: Editor,
+  nodeId: string
+): NodeFrame | null => {
+  const node = editor.getNode(nodeId);
+  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+  const worldPoints = getVectorChildPathWorldPoints(editor, nodeId);
+
+  if (worldPoints.length === 0) {
+    return null;
+  }
+
+  const preferredRotation =
+    hasNodeTransform(node) && hasNodeTransform(parentNode)
+      ? normalizeSelectionFrameRotation(
+          (getNodeRotation(parentNode) || 0) + (getNodeRotation(node) || 0)
+        )
+      : 0;
+  const frame =
+    getSelectionFrameAtRotation(worldPoints, preferredRotation) ||
+    getOrientedSelectionFrame(worldPoints);
+
+  if (!frame) {
+    return null;
+  }
+
+  return {
+    bounds: frame.bounds,
+    transform:
+      Math.abs(frame.rotation) > 0.1
+        ? `rotate(${frame.rotation}deg)`
+        : undefined,
+  };
+};
+
+const getSelectionFrameBounds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): Bounds | null => {
+  const bounds = nodeIds
+    .map((nodeId) => editor.getNodeSelectionFrame(nodeId)?.bounds)
+    .filter((bbox): bbox is Bounds => Boolean(bbox));
+
+  if (bounds.length === 0) {
+    return null;
+  }
+
+  const minX = Math.min(...bounds.map((bbox) => bbox.minX));
+  const minY = Math.min(...bounds.map((bbox) => bbox.minY));
+  const maxX = Math.max(...bounds.map((bbox) => bbox.maxX));
+  const maxY = Math.max(...bounds.map((bbox) => bbox.maxY));
+
+  return {
+    height: maxY - minY,
+    maxX,
+    maxY,
+    minX,
+    minY,
+    width: maxX - minX,
+  };
+};
+
+const getSelectionFrameNodeIds = (
+  editor: Editor,
+  requestedNodeIds: readonly string[]
+) => {
+  const selectionFrameNodeIds: string[] = [];
+
+  for (const nodeId of requestedNodeIds) {
+    const node = editor.getNode(nodeId);
+
+    if (!node) {
+      continue;
+    }
+
+    if (!isContainerNode(node) || isArtboardNode(node)) {
+      selectionFrameNodeIds.push(nodeId);
+      continue;
+    }
+
+    if (
+      isVectorNode(node) &&
+      editor.getNodeRenderGeometry(nodeId)?.selectionPoints?.length
+    ) {
+      selectionFrameNodeIds.push(nodeId);
+      continue;
+    }
+
+    selectionFrameNodeIds.push(...editor.getDescendantLeafNodeIds(nodeId));
+  }
+
+  return [...new Set(selectionFrameNodeIds)];
+};
+
+// The world-space outline of what a layer covers on the canvas, rotation
+// included: its selection box corners, or a vector's selection points. Use
+// this (or getNodeWorldBounds) for canvas geometry. A frame's `bounds` is the
+// unrotated box an overlay draws before applying the frame's CSS transform.
+export const getNodeWorldCorners = (
+  editor: Editor,
+  nodeId: string
+): Point[] => {
+  const node = editor.getNode(nodeId);
+
+  if (!node) {
+    return [];
+  }
+
+  const vectorChildPoints = getVectorChildPathWorldPoints(editor, nodeId);
+
+  if (vectorChildPoints.length > 0) {
+    return vectorChildPoints;
+  }
+
+  if (isVectorNode(node)) {
+    return [...(editor.getNodeRenderGeometry(nodeId)?.selectionPoints || [])];
+  }
+
+  // A group covers what its layers cover.
+  if (isGroupNode(node)) {
+    return editor
+      .getDescendantLeafNodeIds(nodeId)
+      .flatMap((leafId: string) => getNodeWorldCorners(editor, leafId));
+  }
+
+  const bounds = editor.getNodeTransformBounds(nodeId);
+
+  if (!(bounds && hasNodeTransform(node))) {
+    return [];
+  }
+
+  return [
+    { x: bounds.minX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.maxY },
+    { x: bounds.minX, y: bounds.maxY },
+  ].map((point) => getNodeWorldPoint(node as HasTransform, bounds, point));
+};
+
+/** World-space axis-aligned bounds of getNodeWorldCorners. */
+export const getNodeWorldBounds = (
+  editor: Editor,
+  nodeId: string
+): Bounds | null => {
+  const corners = getNodeWorldCorners(editor, nodeId);
+
+  if (corners.length === 0) {
+    return null;
+  }
+
+  const xs = corners.map((point) => point.x);
+  const ys = corners.map((point) => point.y);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const maxX = Math.max(...xs);
+  const maxY = Math.max(...ys);
+
+  return { height: maxY - minY, maxX, maxY, minX, minY, width: maxX - minX };
+};
+
+export const getSelectionTransformFrame = (
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds,
+  { includePreview = true } = {}
+): NodeFrame | null => {
+  const requestedNodeIds = nodeIds.filter((nodeId) =>
+    Boolean(editor.getNode(nodeId))
+  );
+
+  if (requestedNodeIds.length === 0) {
+    return null;
+  }
+
+  const previewNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
+  const selectionFrameNodeIds = getSelectionFrameNodeIds(
+    editor,
+    requestedNodeIds
+  );
+  const previewDelta = includePreview
+    ? getSelectionPreviewDelta(editor, previewNodeIds)
+    : null;
+
+  if (
+    requestedNodeIds.length === 1 &&
+    !isContainerNode(editor.getNode(requestedNodeIds[0]))
+  ) {
+    const selectedNode = editor.getNode(requestedNodeIds[0]);
+    const frame = editor.getNodeTransformFrame(requestedNodeIds[0]);
+
+    if (!(selectedNode && frame)) {
+      return null;
+    }
+
+    return {
+      bounds: applyPreviewDeltaToBounds(frame.bounds, previewDelta),
+      transform: frame.transform,
+    };
+  }
+
+  const selectionBounds = getSelectionFrameBounds(
+    editor,
+    selectionFrameNodeIds
+  );
+  const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
+    return getNodeWorldCorners(editor, nodeId);
+  });
+
+  if (!selectionBounds) {
+    return null;
+  }
+
+  const sharedRotation = getSharedSelectionRotation(editor, previewNodeIds);
+
+  if (sharedRotation === 0) {
+    if (!hasMeaningfulSelectionRotation(editor, previewNodeIds)) {
+      return {
+        bounds: applyPreviewDeltaToBounds(selectionBounds, previewDelta),
+        transform: undefined,
+      };
+    }
+
+    const orientedFrame = getOrientedSelectionFrame(worldCorners);
+
+    if (!(orientedFrame && Math.abs(orientedFrame.rotation) > 0.1)) {
+      return {
+        bounds: applyPreviewDeltaToBounds(selectionBounds, previewDelta),
+        transform: undefined,
+      };
+    }
+
+    return {
+      bounds: applyPreviewDeltaToBounds(orientedFrame.bounds, previewDelta),
+      transform: `rotate(${orientedFrame.rotation}deg)`,
+    };
+  }
+
+  if (worldCorners.length === 0) {
+    return {
+      bounds: applyPreviewDeltaToBounds(selectionBounds, previewDelta),
+      transform: undefined,
+    };
+  }
+
+  const unrotatedCorners = worldCorners.map((point) => {
+    return rotatePointAround(point, { x: 0, y: 0 }, -sharedRotation);
+  });
+  const minX = Math.min(...unrotatedCorners.map((point) => point.x));
+  const minY = Math.min(...unrotatedCorners.map((point) => point.y));
+  const maxX = Math.max(...unrotatedCorners.map((point) => point.x));
+  const maxY = Math.max(...unrotatedCorners.map((point) => point.y));
+  const width = maxX - minX;
+  const height = maxY - minY;
+  const worldCenter = rotatePointAround(
+    {
+      x: minX + width / 2,
+      y: minY + height / 2,
+    },
+    { x: 0, y: 0 },
+    sharedRotation
+  );
+
+  return {
+    bounds: applyPreviewDeltaToBounds(
+      {
+        height,
+        maxX: worldCenter.x + width / 2,
+        maxY: worldCenter.y + height / 2,
+        minX: worldCenter.x - width / 2,
+        minY: worldCenter.y - height / 2,
+        width,
+      },
+      previewDelta
+    ),
+    transform: `rotate(${sharedRotation}deg)`,
+  };
+};

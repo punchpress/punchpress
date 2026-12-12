@@ -4,8 +4,8 @@ import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-ty
 import {
   convexPolygonsOverlap,
   getConvexHull,
-} from "../primitives/convex-polygon";
-import type { Point } from "../primitives/geometry-types";
+} from "../nodes/primitives/convex-polygon";
+import type { Point } from "../nodes/primitives/geometry-types";
 
 type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 

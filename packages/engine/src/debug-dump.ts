@@ -9,7 +9,7 @@ import type {
   LegacyVectorNodeWithContours,
   NodeFrame,
 } from "./nodes/node-capabilities-types";
-import type { Bounds } from "./primitives/geometry-types";
+import type { Bounds } from "./nodes/primitives/geometry-types";
 
 export const getEditorDebugDump = (editor: Editor) => {
   const state = editor.getState();

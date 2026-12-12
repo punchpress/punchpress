@@ -8,7 +8,7 @@ import type {
   Point,
   ResizeHandle,
   Size,
-} from "../primitives/geometry-types";
+} from "../nodes/primitives/geometry-types";
 import { MAX_RASTER_CROP_AREA, MAX_RASTER_CROP_DIMENSION } from "./crop";
 
 export interface RequestedRasterSize {

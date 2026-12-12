@@ -9,11 +9,11 @@ import {
   serializeSvgElements,
 } from "../../appearance/appearance-svg";
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "../../constants";
-import { format } from "../../primitives/math";
+import { format } from "../../nodes/primitives/math";
 import {
   createOutputInkReader,
   getDocumentInkSource,
-} from "../../render-tree/output-ink";
+} from "../../nodes/render-tree/output-ink";
 import type { BakedNodeVisual, ExportContext } from "./export-context";
 import { paintChildren } from "./paint-export-tree";
 

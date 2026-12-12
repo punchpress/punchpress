@@ -1,5 +1,5 @@
 import type { Editor } from "../editor";
-import { getSelectionProperty } from "../inspection/selection-inspection";
+import { getSelectionProperty } from "../selection/inspection/selection-inspection";
 import {
   type AppearanceList,
   type AppearanceSlot,

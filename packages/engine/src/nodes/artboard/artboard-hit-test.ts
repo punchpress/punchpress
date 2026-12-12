@@ -1,6 +1,6 @@
 import type { Editor } from "../../editor";
-import type { BoundsEdges, Point } from "../../primitives/geometry-types";
 import { isArtboardNode } from "../node-tree";
+import type { BoundsEdges, Point } from "../primitives/geometry-types";
 
 export const containsPoint = (
   bounds: BoundsEdges | null | undefined,

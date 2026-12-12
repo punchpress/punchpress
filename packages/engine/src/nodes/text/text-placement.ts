@@ -1,6 +1,6 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
-import type { OpenTypeFont } from "../../fonts/opentype-types";
-import type { Bounds, Point } from "../../primitives/geometry-types";
+import type { OpenTypeFont } from "../fonts/opentype-types";
+import type { Bounds, Point } from "../primitives/geometry-types";
 import type { TextEstimateInput } from "./text-types";
 import { buildNodeGeometry } from "./warp-engine";
 import { estimateBounds } from "./warp-layout";

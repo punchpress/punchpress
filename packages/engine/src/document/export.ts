@@ -8,7 +8,7 @@ import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   createOutputInkReader,
   getDocumentInkSource,
-} from "../render-tree/output-ink";
+} from "../nodes/render-tree/output-ink";
 import {
   buildGeometryByIdInternal,
   getMultiArtboardBounds,

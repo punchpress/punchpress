@@ -2,8 +2,8 @@ import type {
   VectorContourDocument,
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
-import { clampCornerRadius } from "../../primitives/corner-radius";
 import type { PathEditingPointRef } from "../node-capabilities-types";
+import { clampCornerRadius } from "../primitives/corner-radius";
 import { getVectorPointCornerDescriptor } from "./vector-corner-controls-query";
 import {
   clampNumber,

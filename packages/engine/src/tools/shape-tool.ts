@@ -1,5 +1,5 @@
 import type { Editor } from "../editor";
-import { round } from "../primitives/math";
+import { round } from "../nodes/primitives/math";
 import {
   selectToolFromShortcut,
   Tool,

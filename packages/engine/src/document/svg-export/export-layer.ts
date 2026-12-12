@@ -12,26 +12,26 @@ import type { Bounds } from "../../appearance/appearance-types";
 import {
   type EffectPresentation,
   getEffectPresentation,
-} from "../../effects/effect-filter";
-import { getLeafEffectInk } from "../../effects/effect-ink";
-import { getNodeEffects } from "../../effects/effect-model";
-import { getLeafEffectPresentation } from "../../effects/effect-owner";
-import { wrapMaskElements } from "../../masks/mask-elements";
+} from "../../appearance/effects/effect-filter";
+import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
+import { getNodeEffects } from "../../appearance/effects/effect-model";
+import { getLeafEffectPresentation } from "../../appearance/effects/effect-owner";
+import { wrapMaskElements } from "../../appearance/masks/mask-elements";
 import {
   getMaskPlan,
   type Matrix,
   type PixelMaskPlan,
   type VectorMaskPlan,
-} from "../../masks/mask-plan";
+} from "../../appearance/masks/mask-plan";
+import { format } from "../../nodes/primitives/math";
+import { unionBounds } from "../../nodes/render-tree/output-ink";
 import { getNodeX, getNodeY } from "../../nodes/text/model";
-import { format } from "../../primitives/math";
-import { unionBounds } from "../../render-tree/output-ink";
 import {
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
   invertMatrix,
   multiplyMatrix,
-} from "../../transform/node-transform-matrix";
+} from "../../selection/transform/node-transform-matrix";
 import type { ExportContext } from "./export-context";
 import {
   getImageElement,

@@ -5,10 +5,10 @@ import {
   parsePunchFile,
   serializePunchFile,
 } from "@punchpress/punch-schema";
-import { finishEditingIfNeeded } from "../editing/editing-actions";
+import { withOutputMask } from "../appearance/masks/mask-surfaces";
 import type { Editor } from "../editor";
-import { withOutputMask } from "../masks/mask-surfaces";
 import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
+import { finishEditingIfNeeded } from "../tools/editing/editing-actions";
 import { getDocumentAsync } from "./document-output";
 import {
   exportArtboardSvg,

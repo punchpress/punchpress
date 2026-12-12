@@ -1,11 +1,11 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
-import type { Bounds, PathCommand } from "../../primitives/geometry-types";
+import type { Bounds, PathCommand } from "../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
-} from "../../primitives/node-geometry";
-import { commandsToContours, getBounds } from "../../primitives/path-geometry";
+} from "../primitives/node-geometry";
+import { commandsToContours, getBounds } from "../primitives/path-geometry";
 import { getVectorContourCommands } from "./vector-corners";
 import type {
   LegacyVectorNodeInput,

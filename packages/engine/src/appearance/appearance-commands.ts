@@ -4,11 +4,11 @@ import {
   type NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
+import { supportsNodeProperty } from "../nodes/node-property-support";
 import {
   getVectorAggregatePropertyNodes,
   isVectorAggregatePropertySelection,
-} from "../inspection/selection-properties";
-import { supportsNodeProperty } from "../nodes/node-property-support";
+} from "../selection/inspection/selection-properties";
 import {
   type AppearanceList,
   applyLayerPatch,

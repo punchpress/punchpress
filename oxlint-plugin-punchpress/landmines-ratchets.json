@@ -81,7 +81,7 @@
       "apps/web/src/components/panels/properties/text-fields.tsx": 1,
       "apps/web/src/hooks/use-desktop-update-status.ts": 1,
       "apps/web/src/sound/interface-audio.ts": 1,
-      "packages/engine/src/managers/font-manager.ts": 1
+      "packages/engine/src/nodes/fonts/font-manager.ts": 1
     },
     "no-unsignaled-poll": {
       "apps/web/tests/editor-contract/sync/agent-peer-room.test.ts": 1,

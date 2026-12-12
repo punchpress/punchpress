@@ -1,8 +1,8 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { OpenTypeFont } from "../fonts/opentype-types";
 import { artboardNodeCapabilities } from "./artboard/artboard-capabilities";
 import { emptyNodeCapabilities } from "./empty/empty-capabilities";
+import type { OpenTypeFont } from "./fonts/opentype-types";
 import { groupNodeCapabilities } from "./group/group-capabilities";
 import { imageNodeCapabilities } from "./image/image-capabilities";
 import type {

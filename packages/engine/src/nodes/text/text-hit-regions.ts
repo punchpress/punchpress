@@ -1,7 +1,7 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
-import type { BoundsEdges, PathContour } from "../../primitives/geometry-types";
-import { createPaintedHitRegion } from "../../primitives/node-geometry";
+import type { BoundsEdges, PathContour } from "../primitives/geometry-types";
+import { createPaintedHitRegion } from "../primitives/node-geometry";
 import type { TextGlyphLayout } from "./text-types";
 
 const isWhitespaceGlyph = (char: string) => {

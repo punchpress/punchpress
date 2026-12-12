@@ -7,31 +7,34 @@ import type {
   PunchRecord,
   PunchStore,
 } from "@punchpress/punch-schema";
+import type { MaskSurfaces } from "./appearance/masks/mask-surfaces";
+import type { CommentAuthor } from "./collaboration/comments/comment-store";
 import type { PointerPoint } from "./collaboration/pointer";
 import type { RasterCheckpoints } from "./collaboration/raster-checkpoints";
-import type { CommentAuthor } from "./comments/comment-store";
+import type {
+  AssetManager,
+  PunchAssetStore,
+} from "./document/assets/asset-manager";
 import type { NodeProjection } from "./document/records/node-projection";
 import type { DocumentSaveCheckpoint } from "./document/snapshot";
-import type { BakedNodeVisual } from "./document/svg-export/export-context";
-import type { HistoryManager } from "./history/history-manager";
-import type { getSelectionProperties } from "./inspection/selection-properties";
-import type { PathEditingPreviewState } from "./interaction/path-editing-preview";
-import type { AssetManager, PunchAssetStore } from "./managers/asset-manager";
-import type { FontManager } from "./managers/font-manager";
-import type { GeometryManager } from "./managers/geometry-manager";
-import type { NodeTreeManager } from "./managers/node-tree-manager";
-import type { PixelSelectionManager } from "./managers/pixel-selection-manager";
-import type { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
-import type { MaskSurfaces } from "./masks/mask-surfaces";
-import type { NodeFrame } from "./nodes/node-capabilities-types";
-import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
-import type { Bounds, Point } from "./primitives/geometry-types";
-import type { RasterRect, RasterSurfaceResolver } from "./raster/contracts";
-import type { EditorStore } from "./state/store/create-editor-store";
+import type { EditorStore } from "./document/state/store/create-editor-store";
 import type {
   EditorViewport,
   NodePatch,
-} from "./state/store/editor-store-types";
+} from "./document/state/store/editor-store-types";
+import type { BakedNodeVisual } from "./document/svg-export/export-context";
+import type { HistoryManager } from "./history/history-manager";
+import type { FontManager } from "./nodes/fonts/font-manager";
+import type { GeometryManager } from "./nodes/managers/geometry-manager";
+import type { NodeTreeManager } from "./nodes/managers/node-tree-manager";
+import type { VectorRenderSurfaceManager } from "./nodes/managers/vector-render-surface-manager";
+import type { NodeFrame } from "./nodes/node-capabilities-types";
+import type { Bounds, Point } from "./nodes/primitives/geometry-types";
+import type { RasterRect, RasterSurfaceResolver } from "./raster/contracts";
+import type { PixelSelectionHost } from "./raster/pixel-selection/pixel-selection-host";
+import type { PixelSelectionManager } from "./raster/pixel-selection/pixel-selection-manager";
+import type { getSelectionProperties } from "./selection/inspection/selection-properties";
+import type { PathEditingPreviewState } from "./tools/interaction/path-editing-preview";
 import type { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
 import type { Tool } from "./tools/tool";
 import type { ContinuousZoomState } from "./viewport/continuous-zoom";

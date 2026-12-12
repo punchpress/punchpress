@@ -1,4 +1,4 @@
-import type { Point } from "../primitives/geometry-types";
+import type { Point } from "../nodes/primitives/geometry-types";
 import { getSampledBrushTipAsset } from "../raster/brush-tip-assets";
 import type { RasterDab } from "../raster/contracts";
 

@@ -1,4 +1,3 @@
-import { getNodeEffects } from "../effects/effect-model";
 import type {
   Appearance,
   AppearanceDraw,
@@ -6,6 +5,7 @@ import type {
   AppearancePass,
   AppearancePath,
 } from "./appearance-types";
+import { getNodeEffects } from "./effects/effect-model";
 import { getNodeAppearance } from "./node-appearance";
 import { getPaintPrimaryColor } from "./paint";
 

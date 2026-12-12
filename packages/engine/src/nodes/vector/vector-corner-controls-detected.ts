@@ -1,5 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { normalizeCornerRadius } from "../../primitives/corner-radius";
+import { normalizeCornerRadius } from "../primitives/corner-radius";
 import {
   clampNumber,
   getHandleLength,

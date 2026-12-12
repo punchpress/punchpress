@@ -1,10 +1,10 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import type { Editor } from "../../editor";
 import {
   getVectorChildPathNodes,
   isVectorPathComposition,
 } from "../../nodes/vector/vector-path-composition";
+import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 
 export const setVectorPathComposition = (
   editor: Editor,

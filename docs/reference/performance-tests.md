@@ -110,7 +110,7 @@ slow frame.
 ## Label Registry
 
 All performance labels live in `PERF_SPANS` and `PERF_COUNTERS` in
-`packages/engine/src/perf/perf-labels.ts`. That file is the exhaustive registry
+`packages/engine/src/document/perf/perf-labels.ts`. That file is the exhaustive registry
 of labels the app may emit.
 
 Span labels use dot-separated, lower-camel architecture names:

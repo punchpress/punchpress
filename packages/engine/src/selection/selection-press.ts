@@ -4,11 +4,11 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
+import type { Point } from "../nodes/primitives/geometry-types";
 import {
   getVectorChildPathNodes,
   getVectorPathComposition,
 } from "../nodes/vector/vector-path-composition";
-import type { Point } from "../primitives/geometry-types";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 
 // Figma-style presses inside an existing selection's bounds. The bounds of an

@@ -5,9 +5,9 @@ import {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import { createDefaultGroupNode } from "../nodes/group/model";
+import { getArtboardParentPatch } from "../nodes/placement/artboard-parent";
+import type { BoundsEdges, Point } from "../nodes/primitives/geometry-types";
 import { createId } from "../nodes/text/model";
-import { getArtboardParentPatch } from "../placement/artboard-parent";
-import type { BoundsEdges, Point } from "../primitives/geometry-types";
 import { getSelectionBounds } from "../selection/selection-bounds";
 
 /**
