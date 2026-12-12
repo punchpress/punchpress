@@ -47,8 +47,9 @@ const createCompoundVectorScene = (nodeCount: number) => {
 
   for (let index = 0; index < nodeCount; index += 1) {
     const vectorNode = createDefaultVectorContainerNode();
-    const outerPath = createDefaultPathNode(vectorNode.id);
-    const innerPath = createDefaultPathNode(vectorNode.id);
+    const vectorId = String(vectorNode.id);
+    const outerPath = createDefaultPathNode(vectorId);
+    const innerPath = createDefaultPathNode(vectorId);
     const column = index % columnCount;
     const row = Math.floor(index / columnCount);
     const x = 1100 + column * 360;
@@ -90,7 +91,7 @@ const createCompoundVectorScene = (nodeCount: number) => {
       y: y + 6,
     };
 
-    vectorIds.push(vectorNode.id);
+    vectorIds.push(vectorId);
     nodes.push(vectorNode, outerPath, innerPath);
   }
 

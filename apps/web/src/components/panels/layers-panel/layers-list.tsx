@@ -13,34 +13,20 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { useContainer } from "../../../embed/container-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
-import {
-  getLayerEditableContours,
-  LayerContourListRow,
-} from "./layer-contour-list-row";
+import { LayerContourListRow } from "./layer-contour-list-row";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
-
-const isContainerLayerNode = (node) => {
-  return (
-    node?.type === "artboard" ||
-    node?.type === "group" ||
-    node?.type === "vector"
-  );
-};
+import {
+  getDisplayedChildIds,
+  getEditableContourCount,
+  isContainerLayerNode,
+} from "./layers-list-helpers";
 
 const LAYER_ROW_OVERSCAN = 8;
 const LAYERS_PANEL_CHROME_HEIGHT = 70;
 // The sidebar slot (pane container tokens) minus the menu and header rows.
 // A layout that hosts the list elsewhere sets `--layers-list-max-height`.
 const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
-
-const getDisplayedChildIds = (editor, parentId = ROOT_PARENT_ID) => {
-  return [...editor.getChildNodeIds(parentId)].reverse();
-};
-
-const getEditableContourCount = (node) => {
-  return getLayerEditableContours(node).length;
-};
 
 const getLayerContourRows = (editor, nodeId, depth) => {
   const node = editor.getNode(nodeId);
@@ -294,34 +280,37 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   const isLayerSortingEnabled =
     !isCanvasSelectionDragging &&
     (isLayerPointerInside || isLayerReorderActive);
-  const toggleCollapsedGroup = useCallback((nodeId, options = {}) => {
-    if (options.defaultCollapsed) {
-      setExpandedDenseGroupIds((currentExpandedGroupIds) => {
-        const nextExpandedGroupIds = new Set(currentExpandedGroupIds);
+  const toggleCollapsedGroup = useCallback(
+    (nodeId, options?: { defaultCollapsed?: boolean }) => {
+      if (options?.defaultCollapsed) {
+        setExpandedDenseGroupIds((currentExpandedGroupIds) => {
+          const nextExpandedGroupIds = new Set(currentExpandedGroupIds);
 
-        if (nextExpandedGroupIds.has(nodeId)) {
-          nextExpandedGroupIds.delete(nodeId);
-        } else {
-          nextExpandedGroupIds.add(nodeId);
-        }
+          if (nextExpandedGroupIds.has(nodeId)) {
+            nextExpandedGroupIds.delete(nodeId);
+          } else {
+            nextExpandedGroupIds.add(nodeId);
+          }
 
-        return nextExpandedGroupIds;
-      });
-      return;
-    }
-
-    setCollapsedGroupIds((currentCollapsedGroupIds) => {
-      const nextCollapsedGroupIds = new Set(currentCollapsedGroupIds);
-
-      if (nextCollapsedGroupIds.has(nodeId)) {
-        nextCollapsedGroupIds.delete(nodeId);
-      } else {
-        nextCollapsedGroupIds.add(nodeId);
+          return nextExpandedGroupIds;
+        });
+        return;
       }
 
-      return nextCollapsedGroupIds;
-    });
-  }, []);
+      setCollapsedGroupIds((currentCollapsedGroupIds) => {
+        const nextCollapsedGroupIds = new Set(currentCollapsedGroupIds);
+
+        if (nextCollapsedGroupIds.has(nodeId)) {
+          nextCollapsedGroupIds.delete(nodeId);
+        } else {
+          nextCollapsedGroupIds.add(nodeId);
+        }
+
+        return nextCollapsedGroupIds;
+      });
+    },
+    []
+  );
   const { endIndex, startIndex } = getVirtualLayerRange({
     rowCount: visibleLayerRows.length,
     rowHeight: layerRowHeight,

@@ -41,7 +41,11 @@ function ScrollArea({
   );
 }
 
-function ScrollBar({ className = "", orientation = "vertical", ...props }) {
+function ScrollBar({
+  className = "",
+  orientation = "vertical" as BaseScrollAreaPrimitive.Scrollbar.Props["orientation"],
+  ...props
+}) {
   return (
     <BaseScrollAreaPrimitive.Scrollbar
       className={cn(

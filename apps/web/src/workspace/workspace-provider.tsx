@@ -21,7 +21,7 @@ import {
   saveScratchpadDocument,
 } from "./scratchpad-storage";
 import { useDirtyTabIds } from "./use-dirty-tab-ids";
-import { WorkspaceContext } from "./workspace-context";
+import { type NewFileTabRequest, WorkspaceContext } from "./workspace-context";
 import {
   createFileOpenQueue,
   findLiveMatchingFileTab,
@@ -362,7 +362,7 @@ export const WorkspaceProvider = ({ children }) => {
   );
 
   const createNewFileTab = useCallback(
-    (request = {}) => {
+    (request: NewFileTabRequest = {}) => {
       const editor = createConfiguredEditor();
       const nextTab = createFileTab({
         baseName: request.baseName || DEFAULT_DOCUMENT_BASE_NAME,

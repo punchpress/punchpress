@@ -1,7 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { addPngMetadata } from "@punchpress/render/png-metadata";
 import { rasterizeSvg } from "@punchpress/render/rasterize-svg";
-import { getSaveFormatMimeType } from "./save-file-as";
 
 const JPEG_QUALITY = 0.92;
 const JPEG_FALLBACK_BACKGROUND = "#ffffff";
@@ -40,7 +39,7 @@ export const renderArtboardImage = async (
     fill:
       format === "jpg" ? artboard.background || JPEG_FALLBACK_BACKGROUND : null,
     height: Math.max(1, Math.round(artboard.height)),
-    mimeType: getSaveFormatMimeType(format),
+    mimeType: format === "jpg" ? "image/jpeg" : "image/png",
     quality: JPEG_QUALITY,
     svg,
     width: Math.max(1, Math.round(artboard.width)),

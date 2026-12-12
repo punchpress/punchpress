@@ -1,9 +1,12 @@
+import type { Editor } from "@punchpress/engine";
 import { useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 import shallow from "zustand/shallow";
 import { useEditor } from "./use-editor";
 
-export const useEditorPathEditingPreviewSurfaceValue = (selector) => {
+export const useEditorPathEditingPreviewSurfaceValue = <Value>(
+  selector: (editor: Editor, state: ReturnType<Editor["getState"]>) => Value
+): Value => {
   const editor = useEditor();
 
   useSyncExternalStore(
@@ -16,5 +19,5 @@ export const useEditorPathEditingPreviewSurfaceValue = (selector) => {
     editor.sessionStore,
     (state) => selector(editor, state),
     shallow
-  );
+  ) as Value;
 };

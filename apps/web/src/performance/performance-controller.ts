@@ -341,7 +341,7 @@ const getFrameOverlappingSpans = (
         startMs,
       };
     })
-    .filter((span): span is PerformanceFlameSpan => Boolean(span));
+    .filter((span): span is NonNullable<typeof span> => Boolean(span));
 };
 
 const attachFlameSpansToFrames = (

@@ -42,7 +42,7 @@ function ContextMenuPopup({
   children,
   className = "",
   sideOffset = 6,
-  align = "start",
+  align = "start" as BaseContextMenuPrimitive.Positioner.Props["align"],
   ...props
 }) {
   return (
@@ -97,7 +97,11 @@ function ContextMenuRadioGroup(props) {
   );
 }
 
-function ContextMenuRadioItem({ className = "", children, ...props }) {
+function ContextMenuRadioItem({
+  className = "",
+  children,
+  ...props
+}: BaseContextMenuPrimitive.RadioItem.Props) {
   return (
     <BaseContextMenuPrimitive.RadioItem
       className={cn(
@@ -170,7 +174,7 @@ function ContextMenuSubPopup({
   children,
   className = "",
   sideOffset = 0,
-  align = "start",
+  align = "start" as BaseContextMenuPrimitive.Positioner.Props["align"],
   ...props
 }) {
   return (

@@ -79,9 +79,9 @@ function MenuPopup({
   children,
   className = "",
   sideOffset = 4,
-  align = "center",
+  align = "center" as BaseMenuPrimitive.Positioner.Props["align"],
   alignOffset = undefined,
-  side = "bottom",
+  side = "bottom" as BaseMenuPrimitive.Positioner.Props["side"],
   anchor = undefined,
   ...props
 }) {
@@ -258,7 +258,7 @@ function MenuSubPopup({
   className = "",
   sideOffset = 0,
   alignOffset = undefined,
-  align = "start",
+  align = "start" as BaseMenuPrimitive.Positioner.Props["align"],
   ...props
 }) {
   // Lines the first submenu item up with its trigger: `--menu-pad` (4px) plus
@@ -280,7 +280,7 @@ function MenuSubPopup({
   );
 }
 
-const renderMenuShortcut = (shortcut) => {
+const renderMenuShortcut = (shortcut: string) => {
   const tokenCounts = new Map();
 
   return Array.from(shortcut).map((token) => {

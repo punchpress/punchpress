@@ -38,7 +38,7 @@ const createCurveSegments = () => {
 
 const createSimpleVectorScene = () => {
   const vectorNode = createDefaultVectorContainerNode();
-  const pathNode = createDefaultPathNode(vectorNode.id);
+  const pathNode = createDefaultPathNode(String(vectorNode.id));
 
   vectorNode.id = "simple-vector";
   vectorNode.name = "Simple Vector";

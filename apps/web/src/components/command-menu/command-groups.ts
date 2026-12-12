@@ -60,7 +60,7 @@ export const getCommandGroups = (
           closeMenu();
           runSelectCommand(editor, command.id);
         },
-        shortcut: command.shortcut,
+        shortcut: "shortcut" in command ? command.shortcut : undefined,
         value: command.id,
       })),
       value: group,

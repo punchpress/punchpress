@@ -64,7 +64,7 @@ export function CommandDialogPopup({
   className = "",
   children,
   onBackdropPointerDown,
-  portalProps,
+  portalProps = undefined,
   ...props
 }) {
   return (
@@ -88,7 +88,7 @@ export function CommandDialogPopup({
 }
 
 export function Command({
-  autoHighlight = "always",
+  autoHighlight = "always" as boolean | "always",
   keepHighlight = true,
   ...props
 }) {

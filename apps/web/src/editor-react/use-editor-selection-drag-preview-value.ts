@@ -1,7 +1,10 @@
+import type { Editor } from "@punchpress/engine";
 import { useSyncExternalStore } from "react";
 import { useEditor } from "./use-editor";
 
-export const useEditorSelectionDragPreviewValue = (selector) => {
+export const useEditorSelectionDragPreviewValue = <Value>(
+  selector: (editor: Editor) => Value
+): Value => {
   const editor = useEditor();
 
   useSyncExternalStore(
