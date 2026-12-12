@@ -3,8 +3,9 @@ import {
   type ModifyCommand,
   shouldIgnoreGlobalShortcutTarget,
 } from "@punchpress/engine";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { useWindowEvent } from "@/platform/use-window-event";
 import { NumericDialog, type NumericDialogSpec } from "../numeric-dialog";
 import {
   closeModifySelectionDialog,
@@ -40,31 +41,24 @@ const FIRST_VALUES: Record<ModifyCommand, number> = {
   smooth: 5,
 };
 
-/** Select > Modify dialogs. Shift+F6 opens Feather, as in Photoshop. */
 export const ModifySelectionDialog = () => {
   const editor = useEditor();
   const command = useOpenModifySelectionDialog();
-  // Photoshop reopens each dialog with the value it last applied.
   const lastValues = useRef({ ...FIRST_VALUES });
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === "F6" &&
-        event.shiftKey &&
-        !(event.metaKey || event.ctrlKey || event.altKey) &&
-        !shouldIgnoreGlobalShortcutTarget(event.target) &&
-        !editor.rasterCropSession &&
-        editor.pixelSelection.isActive
-      ) {
-        event.preventDefault();
-        openModifySelectionDialog("feather");
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editor]);
+  useWindowEvent("keydown", (event) => {
+    if (
+      event.key === "F6" &&
+      event.shiftKey &&
+      !(event.metaKey || event.ctrlKey || event.altKey) &&
+      !shouldIgnoreGlobalShortcutTarget(event.target) &&
+      !editor.rasterCropSession &&
+      editor.pixelSelection.isActive
+    ) {
+      event.preventDefault();
+      openModifySelectionDialog("feather");
+    }
+  });
 
   const spec = command
     ? {

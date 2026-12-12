@@ -1,9 +1,9 @@
 import type { Editor } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { FieldPair, FieldRow } from "./field-primitives";
-import { usePropertyScrubHistory } from "./use-property-scrub-history";
 
 // Both values are in 1/1000 em, like Tracking.
 const CHARACTER_RANGE = { max: 1000, min: -1000 };

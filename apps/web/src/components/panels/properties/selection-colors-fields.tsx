@@ -1,5 +1,5 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
@@ -65,15 +65,18 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
     editor.commitSelectionColorChange(session, latestValueRef.current);
   }, [editor]);
 
-  useEffect(() => {
-    latestValueRef.current = selectionColor.value;
-  }, [selectionColor.value]);
+  const rowRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) {
+        return;
+      }
 
-  useEffect(() => {
-    return () => {
-      finishPreviewSession();
-    };
-  }, [finishPreviewSession]);
+      return () => {
+        finishPreviewSession();
+      };
+    },
+    [finishPreviewSession]
+  );
 
   const handleInteractionStart = useCallback(() => {
     latestValueRef.current = selectionColor.value;
@@ -101,7 +104,7 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   }
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" ref={rowRef}>
       <ColorField
         onChange={handleChange}
         onInteractionEnd={finishPreviewSession}

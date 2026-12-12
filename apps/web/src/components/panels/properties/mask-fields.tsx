@@ -5,11 +5,11 @@ import {
   ToggleGroup,
   Toggle as ToggleGroupItem,
 } from "@/components/ui/toggle-group";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { FieldRow, Section } from "./field-primitives";
-import { usePropertyScrubHistory } from "./use-property-scrub-history";
 
 const MAX_FEATHER = 250;
 

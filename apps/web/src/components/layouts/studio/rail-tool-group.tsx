@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Glyph } from "@/components/icons/icon";
 import { Icon } from "@/components/icons/icon";
 import { Menu, MenuItem, MenuPopup, MenuShortcut } from "@/components/ui/menu";
@@ -30,7 +30,13 @@ export const RailToolGroup = ({ items }: { items: RailToolItem[] }) => {
     activeItem ?? items.find((item) => item.key === lastKey) ?? items[0];
   const hasFamily = items.length > 1;
 
-  useEffect(() => () => clearTimeout(closeTimeout.current), []);
+  const toggleRef = useCallback((node: HTMLButtonElement | null) => {
+    anchorRef.current = node;
+    return () => {
+      anchorRef.current = null;
+      clearTimeout(closeTimeout.current);
+    };
+  }, []);
   const keepOpen = () => {
     if (closeTimeout.current !== undefined) {
       clearTimeout(closeTimeout.current);
@@ -110,7 +116,7 @@ export const RailToolGroup = ({ items }: { items: RailToolItem[] }) => {
           held.current = false;
         }}
         pressed={Boolean(activeItem)}
-        ref={anchorRef}
+        ref={toggleRef}
         size="icon-toolbar"
         title={`${shownItem.label} (${shownItem.shortcut})`}
         variant="accent"

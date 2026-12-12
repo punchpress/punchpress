@@ -1,6 +1,6 @@
 import type { DesktopAgentId } from "@punchpress/desktop-ipc";
 import { createContext, type ReactNode, useContext, useState } from "react";
-import { useAgentSetup } from "./use-agent-setup";
+import { useAgentSetup } from "@/platform/agent/use-agent-setup";
 
 export type AgentsView =
   | { kind: "list" }

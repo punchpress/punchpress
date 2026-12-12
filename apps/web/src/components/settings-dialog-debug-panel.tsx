@@ -1,11 +1,12 @@
 import type { Editor } from "@punchpress/engine";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   CheckIcon,
   DuplicateIcon,
   RefreshIcon,
 } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
+import { useCopyText } from "@/platform/use-copy-text";
 import { useEditor } from "../editor-react/use-editor";
 
 const getFormattedDebugDump = (editor: Editor) => {
@@ -18,54 +19,31 @@ export const SettingsDialogDebugPanel = ({
   isActive: boolean;
 }) => {
   const editor = useEditor();
-  const [copyState, setCopyState] = useState("idle");
-  const [dumpText, setDumpText] = useState("");
+  const { copy, copyState, reset: resetCopyState } = useCopyText();
+  const [dumpText, setDumpText] = useState(() =>
+    isActive ? getFormattedDebugDump(editor) : ""
+  );
+  const [syncedSource, setSyncedSource] = useState({ editor, isActive });
 
-  useEffect(() => {
-    if (!isActive) {
-      return;
+  if (syncedSource.editor !== editor || syncedSource.isActive !== isActive) {
+    setSyncedSource({ editor, isActive });
+    if (isActive) {
+      setDumpText(getFormattedDebugDump(editor));
+      resetCopyState();
     }
-
-    setDumpText(getFormattedDebugDump(editor));
-    setCopyState("idle");
-  }, [editor, isActive]);
-
-  useEffect(() => {
-    if (copyState !== "copied") {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setCopyState("idle");
-    }, 1600);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [copyState]);
+  }
 
   const refreshDump = () => {
     const nextDump = getFormattedDebugDump(editor);
 
     setDumpText(nextDump);
-    setCopyState("idle");
+    resetCopyState();
 
     return nextDump;
   };
   const handleCopyDump = async () => {
-    try {
-      const clipboard = window.navigator?.clipboard;
-      const nextDump = refreshDump();
-
-      if (!clipboard) {
-        throw new Error("Clipboard API unavailable");
-      }
-
-      await clipboard.writeText(nextDump);
-      setCopyState("copied");
-    } catch {
-      setCopyState("error");
-    }
+    const nextDump = refreshDump();
+    await copy(nextDump);
   };
 
   return (
@@ -89,7 +67,7 @@ export const SettingsDialogDebugPanel = ({
           {copyState === "copied" ? <CheckIcon /> : <DuplicateIcon />}
           {copyState === "copied" ? "Copied" : "Copy dump"}
         </Button>
-        {copyState === "error" ? (
+        {copyState === "failed" ? (
           <span className="text-muted-foreground text-(length:--chrome-text-sm)">
             Clipboard access failed. Refresh and copy from the panel content.
           </span>

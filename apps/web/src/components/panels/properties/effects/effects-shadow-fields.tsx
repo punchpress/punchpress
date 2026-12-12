@@ -1,8 +1,8 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { FieldPair, FieldRow } from "../field-primitives";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
 import { DepthPad } from "./depth-pad";
 import { useEffectValue, useUpdateEffect } from "./use-effect-controls";
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 
 interface NumberFieldProps {
@@ -68,14 +68,6 @@ export const NumberField = ({
     setDraft(toDisplayValue(value));
   };
 
-  useEffect(() => {
-    if (isFocused) {
-      return;
-    }
-
-    setDraft(toDisplayValue(value));
-  }, [isFocused, value]);
-
   return (
     <Input
       inputMode="decimal"
@@ -99,6 +91,7 @@ export const NumberField = ({
       }}
       onFocus={() => {
         hasUserEditedDraftRef.current = false;
+        setDraft(toDisplayValue(value));
         setIsFocused(true);
       }}
       onKeyDown={(event) => {
@@ -117,7 +110,7 @@ export const NumberField = ({
       placeholder={placeholder}
       size="field"
       type="text"
-      value={draft}
+      value={isFocused ? draft : toDisplayValue(value)}
     />
   );
 };

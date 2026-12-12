@@ -1,23 +1,25 @@
 import type { Editor } from "@punchpress/engine";
 import { useEffect, useState } from "react";
-import { useEditor } from "../../../editor-react/use-editor";
-import { useEditorValue } from "../../../editor-react/use-editor-value";
-import {
-  type LayerThumbnail,
-  type LayerThumbnailPart,
-  renderLayerThumbnail,
-} from "./layer-thumbnail-render";
+import { useEditor } from "./use-editor";
+import { useEditorValue } from "./use-editor-value";
+
+export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
+export type LayerThumbnail = string | HTMLCanvasElement;
+export type RenderLayerThumbnail = (
+  editor: Editor,
+  nodeId: string,
+  part: LayerThumbnailPart
+) => LayerThumbnail | null | Promise<LayerThumbnail | null>;
 
 const IDLE_TIMEOUT_MS = 400;
 
-// Rendered thumbnails by the record they were drawn from, so rows that
-// scroll back into view reuse them. Containers key on the whole node list,
-// since a child edit leaves the container record untouched.
 const cache = new WeakMap<object, Map<string, LayerThumbnail | null>>();
 
-// A layer thumbnail (SVG data URL or pixel canvas), redrawn when idle after
-// the layer's record, fonts, mask pixels, or raster pixels change.
-export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
+export const useLayerThumbnail = (
+  nodeId: string,
+  part: LayerThumbnailPart,
+  renderThumbnail: RenderLayerThumbnail
+) => {
   const editor = useEditor();
   const { fontRevision, source } = useEditorValue((nextEditor, state) => {
     const node = nextEditor.getNode(nodeId);
@@ -30,9 +32,6 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
           : node,
     };
   });
-  // Pixel edits leave the record alone, and a row scrolled out of view hears
-  // none of them, so a cached pixel thumbnail only fills the slot until a
-  // fresh draw.
   const drawsPixels =
     part === "mask" || (part === "content" && source?.type === "image");
   const cacheKey = `${part}:${fontRevision}`;
@@ -60,7 +59,7 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
       latest += 1;
       const request = latest;
 
-      void Promise.resolve(renderLayerThumbnail(editor, nodeId, part)).then(
+      void Promise.resolve(renderThumbnail(editor, nodeId, part)).then(
         (next) => {
           if (request !== latest) {
             return;
@@ -115,13 +114,11 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
         cancelIdle(handle);
       }
     };
-  }, [cacheKey, drawsPixels, editor, nodeId, part, source]);
+  }, [cacheKey, drawsPixels, editor, nodeId, part, renderThumbnail, source]);
 
   return src;
 };
 
-// Safari has no idle callbacks; a timeout still keeps renders off the
-// gesture's frame.
 const whenIdle = (callback: () => void) =>
   typeof requestIdleCallback === "function"
     ? requestIdleCallback(callback, { timeout: IDLE_TIMEOUT_MS })
@@ -135,8 +132,6 @@ const cancelIdle = (handle: number) => {
   }
 };
 
-// Pixel changes that never touch the record: mask strokes, raster strokes,
-// and an image's resident surface arriving or being swapped by undo.
 const subscribePixels = (
   editor: Editor,
   nodeId: string,

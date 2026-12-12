@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useCallback, useRef } from "react";
 import type {
   PerformanceHudSnapshot,
   PerformanceSecondBucket,
@@ -204,7 +204,6 @@ export const PerformanceHudLiveStrip = ({
   onHoverBucketChange?: (bucket: PerformanceSecondBucket | null) => void;
 }) => {
   const controller = usePerformanceController();
-  const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const topLabelRef = useRef<HTMLSpanElement | null>(null);
   const fpsRef = useRef<HTMLSpanElement | null>(null);
@@ -224,107 +223,101 @@ export const PerformanceHudLiveStrip = ({
   const hoverOffsetXRef = useRef<null | number>(null);
   const slotsRef = useRef<HudChartSlot[]>([]);
 
-  useEffect(() => {
-    const textRefs: HudTextRefs = {
-      fpsRef,
-      headlineRef,
-      nodesRef,
-      p50Ref,
-      p95Ref,
-      selectedNodesRef,
-      slowRef,
-      thresholdLineRef,
-      textNodesRef,
-      topLabelRef,
-    };
-    const hoverRefs: HudHoverRefs = {
-      highlightRef: hoverHighlightRef,
-      tooltipBucketsRef: hoverTooltipBucketsRef,
-      tooltipPrimaryRef: hoverTooltipPrimaryRef,
-      tooltipRef: hoverTooltipRef,
-      tooltipSecondaryRef: hoverTooltipSecondaryRef,
-    };
-
-    const render = () => {
-      const snapshot = controller.getHudSnapshot();
-      updateChart({
-        canvas: canvasRef.current,
-        chartContainer: chartContainerRef.current,
-        snapshot,
-        slotsRef,
-        thresholdLineRef,
-        topLabelRef,
-      });
-      updateLiveSummary(textRefs, snapshot);
-      updateNodeStats(textRefs, snapshot);
-      updateHoverTooltip({
-        chartContainer: chartContainerRef.current,
-        hoverRefs,
-        slot:
-          hoverOffsetXRef.current === null
-            ? null
-            : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current),
-      });
-      onHoverBucketChange?.(
-        hoverOffsetXRef.current === null
-          ? null
-          : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current)
-              ?.second || null
-      );
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      const chartContainer = chartContainerRef.current;
-
+  const chartContainerRef = useCallback(
+    (chartContainer: HTMLDivElement | null) => {
       if (!chartContainer) {
         return;
       }
 
-      const bounds = chartContainer.getBoundingClientRect();
-      const offsetX = event.clientX - bounds.left;
-      const slot = findHoveredSlot(slotsRef.current, offsetX);
-      hoverOffsetXRef.current = offsetX;
+      const textRefs: HudTextRefs = {
+        fpsRef,
+        headlineRef,
+        nodesRef,
+        p50Ref,
+        p95Ref,
+        selectedNodesRef,
+        slowRef,
+        thresholdLineRef,
+        textNodesRef,
+        topLabelRef,
+      };
+      const hoverRefs: HudHoverRefs = {
+        highlightRef: hoverHighlightRef,
+        tooltipBucketsRef: hoverTooltipBucketsRef,
+        tooltipPrimaryRef: hoverTooltipPrimaryRef,
+        tooltipRef: hoverTooltipRef,
+        tooltipSecondaryRef: hoverTooltipSecondaryRef,
+      };
 
-      updateHoverTooltip({
-        chartContainer,
-        hoverRefs,
-        slot,
-      });
-      onHoverBucketChange?.(slot?.second || null);
-    };
+      const render = () => {
+        const snapshot = controller.getHudSnapshot();
+        updateChart({
+          canvas: canvasRef.current,
+          chartContainer,
+          snapshot,
+          slotsRef,
+          thresholdLineRef,
+          topLabelRef,
+        });
+        updateLiveSummary(textRefs, snapshot);
+        updateNodeStats(textRefs, snapshot);
+        updateHoverTooltip({
+          chartContainer,
+          hoverRefs,
+          slot:
+            hoverOffsetXRef.current === null
+              ? null
+              : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current),
+        });
+        onHoverBucketChange?.(
+          hoverOffsetXRef.current === null
+            ? null
+            : findHoveredSlot(slotsRef.current, hoverOffsetXRef.current)
+                ?.second || null
+        );
+      };
 
-    const handlePointerLeave = () => {
-      hoverOffsetXRef.current = null;
-      updateHoverTooltip({
-        chartContainer: chartContainerRef.current,
-        hoverRefs,
-        slot: null,
-      });
-      onHoverBucketChange?.(null);
-    };
+      const handlePointerMove = (event: PointerEvent) => {
+        const bounds = chartContainer.getBoundingClientRect();
+        const offsetX = event.clientX - bounds.left;
+        const slot = findHoveredSlot(slotsRef.current, offsetX);
+        hoverOffsetXRef.current = offsetX;
 
-    render();
+        updateHoverTooltip({
+          chartContainer,
+          hoverRefs,
+          slot,
+        });
+        onHoverBucketChange?.(slot?.second || null);
+      };
 
-    const unsubscribe = controller.subscribeHud(render);
-    const resizeObserver = new ResizeObserver(render);
-    const chartContainer = chartContainerRef.current;
+      const handlePointerLeave = () => {
+        hoverOffsetXRef.current = null;
+        updateHoverTooltip({
+          chartContainer,
+          hoverRefs,
+          slot: null,
+        });
+        onHoverBucketChange?.(null);
+      };
 
-    if (chartContainer) {
+      render();
+
+      const unsubscribe = controller.subscribeHud(render);
+      const resizeObserver = new ResizeObserver(render);
       resizeObserver.observe(chartContainer);
       chartContainer.addEventListener("pointermove", handlePointerMove);
       chartContainer.addEventListener("pointerleave", handlePointerLeave);
-    }
 
-    return () => {
-      unsubscribe();
-      resizeObserver.disconnect();
-
-      if (chartContainer) {
+      return () => {
+        unsubscribe();
+        resizeObserver.disconnect();
         chartContainer.removeEventListener("pointermove", handlePointerMove);
         chartContainer.removeEventListener("pointerleave", handlePointerLeave);
-      }
-    };
-  }, [controller, onHoverBucketChange]);
+      };
+    },
+    [controller, onHoverBucketChange]
+  );
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">

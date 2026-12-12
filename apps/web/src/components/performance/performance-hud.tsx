@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { CloseIcon } from "@/components/icons/editing";
 import { cn } from "@/lib/utils";
 import type {
@@ -70,10 +70,22 @@ export const PerformanceHud = () => {
   const [hoveredFrame, setHoveredFrame] =
     useState<PerformanceFrameSample | null>(null);
   const [selectedFrame, setSelectedFrame] =
-    useState<PerformanceFrameSample | null>(null);
-  const hoveredFrameIdRef = useRef<number | null>(null);
+    useState<PerformanceFrameSample | null>(() =>
+      getInitialPerformanceFrame(lastResult)
+    );
+  const [syncedResult, setSyncedResult] = useState(lastResult);
+  const hoveredFrameKeyRef = useRef<{
+    frameId: number | null;
+    result: PerformanceBenchmarkResult | null;
+  }>({ frameId: null, result: lastResult });
   const hoverFrameRafRef = useRef<number | null>(null);
   const pendingHoveredFrameRef = useRef<PerformanceFrameSample | null>(null);
+
+  if (lastResult !== syncedResult) {
+    setSyncedResult(lastResult);
+    setHoveredFrame(null);
+    setSelectedFrame(getInitialPerformanceFrame(lastResult));
+  }
   const defaultSpans = useMemo(
     () => getLatestResultBucketSpans(lastResult),
     [lastResult]
@@ -94,22 +106,18 @@ export const PerformanceHud = () => {
       : null;
   usePerformanceLiveCapture(hudOpen && showLiveStrip);
 
-  useEffect(() => {
-    hoveredFrameIdRef.current = null;
-    pendingHoveredFrameRef.current = null;
-    setHoveredFrame(null);
-    setSelectedFrame(getInitialPerformanceFrame(lastResult));
-  }, [lastResult]);
-
   const setHoveredFramePreview = useCallback(
     (frame: PerformanceFrameSample | null) => {
       const nextFrameId = frame?.id ?? null;
 
-      if (hoveredFrameIdRef.current === nextFrameId) {
+      if (
+        hoveredFrameKeyRef.current.result === lastResult &&
+        hoveredFrameKeyRef.current.frameId === nextFrameId
+      ) {
         return;
       }
 
-      hoveredFrameIdRef.current = nextFrameId;
+      hoveredFrameKeyRef.current = { frameId: nextFrameId, result: lastResult };
       pendingHoveredFrameRef.current = frame;
 
       if (hoverFrameRafRef.current !== null) {
@@ -121,13 +129,18 @@ export const PerformanceHud = () => {
         setHoveredFrame(pendingHoveredFrameRef.current);
       });
     },
-    []
+    [lastResult]
   );
 
-  useEffect(() => {
+  const hudRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node) {
+      return;
+    }
+
     return () => {
       if (hoverFrameRafRef.current !== null) {
         window.cancelAnimationFrame(hoverFrameRafRef.current);
+        hoverFrameRafRef.current = null;
       }
     };
   }, []);
@@ -137,7 +150,7 @@ export const PerformanceHud = () => {
   }
 
   return (
-    <div className="absolute right-0 bottom-0 left-0 z-30">
+    <div className="absolute right-0 bottom-0 left-0 z-30" ref={hudRef}>
       <div
         className={cn(
           "bg-card border-t border-black/7 dark:border-white/7",

@@ -1,22 +1,53 @@
+import type { DesktopDocumentCommand } from "@punchpress/desktop-ipc";
 import { shouldIgnoreGlobalShortcutTarget } from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
-import type { DocumentCommand } from "./document-command-utils";
-import { getDocumentCommandFromKeyEvent } from "./document-command-utils";
 
 type ElectronDocumentCommands = NonNullable<
   Window["electron"]
 >["documentCommands"];
 
+const getDocumentCommandFromKeyEvent = (
+  event: KeyboardEvent
+): DesktopDocumentCommand | null => {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+    return null;
+  }
+
+  const key = event.key.toLowerCase();
+
+  if (key === "o") {
+    return "open";
+  }
+
+  if (key === "n") {
+    return "new";
+  }
+
+  if (key === "e") {
+    return "export";
+  }
+
+  if (key === "s" && event.shiftKey) {
+    return "save-as";
+  }
+
+  if (key === "s") {
+    return "save";
+  }
+
+  return null;
+};
+
 interface UseDocumentCommandTriggersProps {
   confirmQuittingDirtyDocument: () => Promise<boolean>;
   electronDocumentCommands: ElectronDocumentCommands | undefined;
   finishOpenedDocument: (openedDocument: unknown) => Promise<void>;
-  handleActionError: (command: DocumentCommand, error: unknown) => void;
+  handleActionError: (command: DesktopDocumentCommand, error: unknown) => void;
   isDocumentDirty: () => boolean;
   refreshRecentDocuments: () => Promise<void>;
-  runDocumentCommandSafely: (command: DocumentCommand) => void;
+  runDocumentCommandSafely: (command: DesktopDocumentCommand) => void;
 }
 
 export const useDocumentCommandTriggers = ({
@@ -28,7 +59,6 @@ export const useDocumentCommandTriggers = ({
   refreshRecentDocuments,
   runDocumentCommandSafely,
 }: UseDocumentCommandTriggersProps) => {
-  const handleDocumentCommand = useEffectEvent(runDocumentCommandSafely);
   const handleDocumentError = useEffectEvent(handleActionError);
   const handleRefreshRecentDocuments = useEffectEvent(refreshRecentDocuments);
   const handleIsDocumentDirty = useEffectEvent(isDocumentDirty);
@@ -81,7 +111,7 @@ export const useDocumentCommandTriggers = ({
     }
 
     event.preventDefault();
-    handleDocumentCommand(command);
+    runDocumentCommandSafely(command);
   });
 
   useEffect(() => {

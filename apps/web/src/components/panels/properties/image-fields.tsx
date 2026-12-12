@@ -1,5 +1,5 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { LinkIcon, UnlinkIcon } from "@/components/icons/editing";
 import { LoadingIcon } from "@/components/icons/status";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
@@ -46,7 +46,32 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
       width: state?.targetWidth ?? previewUpdate?.width ?? size.width,
     };
   });
-  const showsStatus = useDelayedResizeStatus(resize.pending);
+  const [showsStatus, setShowsStatus] = useState(false);
+  const [wasPending, setWasPending] = useState(resize.pending);
+
+  if (resize.pending !== wasPending) {
+    setWasPending(resize.pending);
+    if (!resize.pending) {
+      setShowsStatus(false);
+    }
+  }
+
+  const fieldsetRef = useCallback(
+    (node: HTMLFieldSetElement | null) => {
+      if (!(node && resize.pending)) {
+        return;
+      }
+
+      const timer = window.setTimeout(() => {
+        setShowsStatus(true);
+      }, RESIZE_STATUS_DELAY_MS);
+
+      return () => {
+        window.clearTimeout(timer);
+      };
+    },
+    [resize.pending]
+  );
 
   if (!size.available) {
     return null;
@@ -83,6 +108,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
       <fieldset
         aria-label="Image dimensions"
         className="m-0 min-w-0 border-0 p-0"
+        ref={fieldsetRef}
       >
         <FieldPair
           action={
@@ -145,25 +171,4 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
       ) : null}
     </Section>
   );
-};
-
-const useDelayedResizeStatus = (pending: boolean) => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!pending) {
-      setVisible(false);
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setVisible(true);
-    }, RESIZE_STATUS_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [pending]);
-
-  return visible;
 };

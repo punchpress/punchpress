@@ -1,8 +1,8 @@
 import { PERF_COUNTERS, type StrokeLayer } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { FieldRow } from "../field-primitives";
-import { usePropertyScrubHistory } from "../use-property-scrub-history";
 import {
   useAppearanceLayerValue,
   useUpdateAppearanceLayer,

@@ -1,32 +1,31 @@
 import type { ColorRangeState } from "@punchpress/engine";
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 
-// The dialog's grayscale preview: white is selected, black is not.
 export const ColorRangePreview = ({
   preview,
 }: {
   preview: ColorRangeState["preview"];
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      const context = canvas?.getContext("2d");
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
+      if (!(canvas && context)) {
+        return;
+      }
 
-    if (!(canvas && context)) {
-      return;
-    }
+      if (!preview) {
+        context.fillStyle = "black";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
 
-    if (!preview) {
-      context.fillStyle = "black";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-
-    canvas.width = preview.planeWidth;
-    canvas.height = preview.planeHeight;
-    context.putImageData(drawCoverage(context, preview), 0, 0);
-  }, [preview]);
+      canvas.width = preview.planeWidth;
+      canvas.height = preview.planeHeight;
+      context.putImageData(drawCoverage(context, preview), 0, 0);
+    },
+    [preview]
+  );
 
   return (
     <canvas

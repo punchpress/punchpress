@@ -13,6 +13,7 @@ import {
 import { type SaveFormat, saveFileAs } from "@/platform/save-file-as";
 import { tryParseEmbeddedDocument } from "@/platform/svg-embedded-import";
 import { showSvgImportToast } from "@/platform/svg-import-toast";
+import { useDocumentCommandTriggers } from "@/platform/use-document-command-triggers";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
@@ -44,7 +45,6 @@ import {
   saveDocumentTabAs as saveFileTabAs,
   saveDocumentTabAsFolder as saveFileTabAsFolder,
 } from "./save-document-tab";
-import { useDocumentCommandTriggers } from "./use-document-command-triggers";
 import { useEditorModalBlocking } from "./use-editor-modal-blocking";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
 

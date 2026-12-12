@@ -3,7 +3,6 @@ import {
   type PointerEvent,
   type ReactNode,
   useCallback,
-  useEffect,
   useId,
   useMemo,
   useRef,
@@ -254,52 +253,34 @@ const PerformanceResultFrameStripComponent = ({
     [scrollIndicator.widthPercent, updateScrollIndicator]
   );
 
-  useEffect(() => {
-    const chartScroll = chartScrollRef.current;
-    const selectedIndex = scrollFrame ? frames.indexOf(scrollFrame) : -1;
+  const chartScrollRefCallback = useCallback(
+    (chartScroll: HTMLDivElement | null) => {
+      chartScrollRef.current = chartScroll;
 
-    if (!(chartScroll && selectedIndex >= 0)) {
-      return;
-    }
+      if (!chartScroll) {
+        return;
+      }
 
-    const selectedX = selectedIndex * frameWidth;
-    const targetScrollLeft = Math.max(
-      0,
-      selectedX - chartScroll.clientWidth * 0.75
-    );
+      const selectedIndex = scrollFrame ? frames.indexOf(scrollFrame) : -1;
 
-    chartScroll.scrollLeft = targetScrollLeft;
-    updateScrollIndicator();
-  }, [frames, scrollFrame, updateScrollIndicator]);
+      if (selectedIndex >= 0) {
+        const selectedX = selectedIndex * frameWidth;
+        chartScroll.scrollLeft = Math.max(
+          0,
+          selectedX - chartScroll.clientWidth * 0.75
+        );
+      }
 
-  useEffect(() => {
-    const chartScroll = chartScrollRef.current;
+      updateScrollIndicator();
+      const resizeObserver = new ResizeObserver(updateScrollIndicator);
+      resizeObserver.observe(chartScroll);
 
-    if (!chartScroll) {
-      return;
-    }
-
-    updateScrollIndicator();
-    chartScroll.addEventListener("scroll", updateScrollIndicator, {
-      passive: true,
-    });
-
-    const resizeObserver = new ResizeObserver(updateScrollIndicator);
-    resizeObserver.observe(chartScroll);
-
-    return () => {
-      chartScroll.removeEventListener("scroll", updateScrollIndicator);
-      resizeObserver.disconnect();
-    };
-  }, [updateScrollIndicator]);
-
-  useEffect(() => {
-    if (frameCount < 0) {
-      return;
-    }
-
-    updateScrollIndicator();
-  }, [frameCount, updateScrollIndicator]);
+      return () => {
+        resizeObserver.disconnect();
+      };
+    },
+    [frames, scrollFrame, updateScrollIndicator]
+  );
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -361,7 +342,8 @@ const PerformanceResultFrameStripComponent = ({
               onFrameHover?.(null);
               setFrameTooltip(null);
             }}
-            ref={chartScrollRef}
+            onScroll={updateScrollIndicator}
+            ref={chartScrollRefCallback}
             style={{ height: CHART_SCROLL_HEIGHT }}
           >
             <div

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useCopyText } from "./use-copy-text";
+import { useCopyText } from "@/platform/use-copy-text";
 
 export const CopyButton = ({
   label,
