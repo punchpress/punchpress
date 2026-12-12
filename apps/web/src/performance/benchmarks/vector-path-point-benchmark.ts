@@ -143,11 +143,13 @@ const runPathPointDrag = async ({
     await waitForFrame();
 
     const session = editor.getEditablePathSession(nodeId);
-    const nextContours = offsetEditablePathPoints(
-      session?.contours,
-      editor.pathEditingPoints,
-      getPointDragDelta(index, options)
-    );
+    const nextContours = session?.contours
+      ? offsetEditablePathPoints(
+          session.contours,
+          editor.pathEditingPoints,
+          getPointDragDelta(index, options)
+        )
+      : null;
 
     if (!nextContours) {
       throw new Error("Unable to compute path point drag preview contours.");
