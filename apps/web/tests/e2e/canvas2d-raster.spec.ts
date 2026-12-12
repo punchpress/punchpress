@@ -1241,9 +1241,40 @@ test(
       .poll(
         () =>
           page.evaluate(async (previousSource) => {
-            const { loadScratchpadDocument } =
-              await import("/src/workspace/scratchpad-storage.ts");
-            const contents = await loadScratchpadDocument();
+            const contents = await new Promise<string | null>(
+              (resolve, reject) => {
+                const openRequest = indexedDB.open("keyval-store");
+
+                openRequest.onerror = () => reject(openRequest.error);
+                openRequest.onsuccess = () => {
+                  const db = openRequest.result;
+
+                  if (!db.objectStoreNames.contains("keyval")) {
+                    db.close();
+                    resolve(null);
+                    return;
+                  }
+
+                  const tx = db.transaction("keyval", "readonly");
+                  const getRequest = tx
+                    .objectStore("keyval")
+                    .get("punchpress:scratchpad-document");
+
+                  getRequest.onerror = () => {
+                    db.close();
+                    reject(getRequest.error);
+                  };
+                  getRequest.onsuccess = () => {
+                    db.close();
+                    resolve(
+                      typeof getRequest.result === "string"
+                        ? getRequest.result
+                        : null
+                    );
+                  };
+                };
+              }
+            );
 
             if (!contents) {
               return false;

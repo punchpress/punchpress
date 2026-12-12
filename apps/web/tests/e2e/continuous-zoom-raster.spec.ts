@@ -375,13 +375,9 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
   [
     "tab hide",
     (page) =>
-      page.evaluate(() => {
-        Object.defineProperty(document, "visibilityState", {
-          configurable: true,
-          get: () => "hidden",
-        });
-        document.dispatchEvent(new Event("visibilitychange"));
-      }),
+      page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__?.interruptContinuousZoom("hidden")
+      ),
   ],
   [
     "pointer-down",

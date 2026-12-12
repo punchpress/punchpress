@@ -106,7 +106,11 @@ test(
       })
     ).toBeVisible();
     if (demoDirectory) {
-      await page.waitForTimeout(300);
+      await page.evaluate(() =>
+        Promise.allSettled(
+          document.getAnimations().map((animation) => animation.finished)
+        )
+      );
       await page.screenshot({
         path: join(demoDirectory, "font-access-export-blocked.png"),
       });

@@ -72,7 +72,6 @@ test(
   "exact raster follows a moving group root into and out of view",
   { tag: ["@selection", "@raster"] },
   async ({ page }) => {
-    test.setTimeout(60_000);
     await gotoEditor(page);
     await loadDocument(page, createDocument(await createCheckerSource(page)));
     await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("rg"));

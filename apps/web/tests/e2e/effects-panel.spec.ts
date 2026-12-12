@@ -122,6 +122,7 @@ test(
   "adds, scrubs, toggles, reorders, and removes shadows through the panel",
   { tag: ["@appearance"] },
   async ({ page }) => {
+    await page.clock.install();
     await gotoEditor(page);
     await loadDocument(page, PANEL_DOCUMENT);
     await select(page, SHAPE_ID);
@@ -189,8 +190,7 @@ test(
       .poll(async () => (await getEffects(page)).map((effect) => effect.id))
       .toEqual(["shadow-2", "shadow-1"]);
 
-    // dnd-kit swallows clicks for a moment after a drop; wait like a person.
-    await page.waitForTimeout(150);
+    await page.clock.fastForward(150);
     await items.first().getByRole("button", { name: "Remove effect" }).click();
     await expect
       .poll(async () => (await getEffects(page)).map((effect) => effect.id))

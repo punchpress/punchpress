@@ -94,13 +94,16 @@ test(
     }
 
     expect(iconRotationDeg).toBe(-90);
+    expect(nodeBox).not.toBeNull();
 
-    if (nodeBox) {
-      expect(handleBox.x + handleBox.width / 2).toBeCloseTo(
-        nodeBox.x + nodeBox.width / 2,
-        1
-      );
+    if (!nodeBox) {
+      throw new Error("Expected arch-node bounding box");
     }
+
+    expect(handleBox.x + handleBox.width / 2).toBeCloseTo(
+      nodeBox.x + nodeBox.width / 2,
+      1
+    );
 
     await page.mouse.move(
       handleBox.x + handleBox.width / 2,

@@ -116,15 +116,48 @@ for (const dpr of [2, 1]) {
     });
 
     test(
-      "aligned strokes paint on their side across the zoom ladder, after reload, and in export",
+      "aligned strokes paint on their side across the zoom ladder",
       { tag: ["@appearance"] },
       async ({ page }) => {
-        test.setTimeout(240_000);
         await gotoEditor(page);
         await loadDocument(page, ALIGNMENT_DOCUMENT);
         await sweep(page, dpr, "loaded");
+      }
+    );
+
+    test(
+      "stroked text paints fill and outside ring before and after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, ALIGNMENT_DOCUMENT);
         await expectStrokedText(page, "loaded");
+
+        const saved = await page.evaluate(() => {
+          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+        });
+
+        await loadDocument(page, saved);
+        await expectStrokedText(page, "reloaded");
+      }
+    );
+
+    test(
+      "aligned strokes match artboard export parity",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, ALIGNMENT_DOCUMENT);
         await expectExportParity(page, dpr);
+      }
+    );
+
+    test(
+      "aligned strokes paint on their side across the zoom ladder after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, ALIGNMENT_DOCUMENT);
 
         const saved = await page.evaluate(() => {
           return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
@@ -132,7 +165,6 @@ for (const dpr of [2, 1]) {
 
         await loadDocument(page, saved);
         await sweep(page, dpr, "reloaded");
-        await expectStrokedText(page, "reloaded");
       }
     );
   });

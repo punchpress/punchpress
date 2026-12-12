@@ -148,7 +148,6 @@ for (const dpr of [1, 2]) {
       "clips stay at artboard edges while groups move and follow artboard drags",
       { tag: ["@selection", "@raster"] },
       async ({ page }) => {
-        test.setTimeout(120_000);
         await gotoEditor(page);
         await loadDocument(page, DOCUMENT);
         await centerOn(page, { x: 0, y: 0 }, 1);

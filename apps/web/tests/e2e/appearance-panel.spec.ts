@@ -47,6 +47,7 @@ test(
   "adds, toggles, reorders, and removes layers through the panel",
   { tag: ["@appearance", "@smoke"] },
   async ({ page }) => {
+    await page.clock.install();
     await gotoEditor(page);
     await loadDocument(page, PANEL_DOCUMENT);
     await selectShape(page);
@@ -108,9 +109,7 @@ test(
       })
       .toEqual(["fill-2", "fill-1"]);
 
-    // dnd-kit swallows clicks for a moment after a drop; a person cannot click
-    // that fast, so let the guard expire before the next click.
-    await page.waitForTimeout(150);
+    await page.clock.fastForward(150);
 
     await page
       .getByTestId("appearance-strokes-item")
@@ -298,6 +297,7 @@ test(
   "switches a fill to a linear gradient and edits its stops",
   { tag: ["@appearance"] },
   async ({ page }) => {
+    await page.clock.install();
     await gotoEditor(page);
     await loadDocument(page, PANEL_DOCUMENT);
     await selectShape(page);
@@ -313,10 +313,7 @@ test(
     await expect(page.getByTestId("appearance-gradient-stop")).toHaveCount(2);
     await expect(page.getByRole("listbox")).toHaveCount(0);
 
-    // Regression: the dropdown's click-through guard used to outlive its
-    // 120 ms window and swallow this first click. A person cannot click again
-    // inside that window, so wait it out like they would.
-    await page.waitForTimeout(150);
+    await page.clock.fastForward(150);
     await fill.getByRole("button", { name: "Add stop" }).click();
     await expect
       .poll(async () => {
@@ -348,6 +345,7 @@ test(
   "aligns a stroke inside and outside through the panel",
   { tag: ["@appearance"] },
   async ({ page }) => {
+    await page.clock.install();
     await gotoEditor(page);
     await loadDocument(page, PANEL_DOCUMENT);
     await selectShape(page);
@@ -367,8 +365,7 @@ test(
       .toBe("outside");
     await expect(art.locator("mask")).toHaveCount(1);
 
-    // Let the dropdown's click-through guard expire, as a person would.
-    await page.waitForTimeout(150);
+    await page.clock.fastForward(150);
     await align.click();
     await page.getByRole("option", { name: "Inside" }).click();
     await expect

@@ -613,7 +613,13 @@ test(
       }
     }, wheelPoint);
 
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      return Boolean(
+        editor && !editor.viewportInteracting && !editor.continuousZoom
+      );
+    });
 
     const settledViewport = await readViewport();
 

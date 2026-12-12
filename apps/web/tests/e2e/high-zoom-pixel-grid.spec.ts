@@ -659,7 +659,13 @@ test(
 
     const burstStrokeWidth = await readLightStrokeWidth();
 
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      return Boolean(
+        editor && !editor.viewportInteracting && !editor.continuousZoom
+      );
+    });
 
     const settledStrokeWidth = await readLightStrokeWidth();
 
@@ -2784,7 +2790,11 @@ test(
     );
 
     await expect(image).toBeVisible();
-    await page.waitForTimeout(200);
+    await expect
+      .poll(async () =>
+        Number(await image.getAttribute("data-raster-native-source-x"))
+      )
+      .toBeGreaterThan(200);
     const initialSourceX = Number(
       await image.getAttribute("data-raster-native-source-x")
     );

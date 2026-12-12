@@ -157,13 +157,21 @@ for (const dpr of [2, 1]) {
     });
 
     test(
-      "stacked layers paint in order across the zoom ladder and after reload",
+      "stacked layers paint in order across the zoom ladder",
       { tag: ["@appearance"] },
       async ({ page }) => {
-        test.setTimeout(120_000);
         await gotoEditor(page);
         await loadDocument(page, SWEEP_DOCUMENT);
         await sweepLadder(page, dpr, "loaded");
+      }
+    );
+
+    test(
+      "stacked layers paint in order across the zoom ladder after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, SWEEP_DOCUMENT);
 
         const saved = await page.evaluate(() => {
           return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
@@ -320,13 +328,21 @@ for (const dpr of [2, 1]) {
     });
 
     test(
-      "a linear gradient ramps across its paint box at every zoom and after reload",
+      "a linear gradient ramps across its paint box at every zoom",
       { tag: ["@appearance"] },
       async ({ page }) => {
-        test.setTimeout(120_000);
         await gotoEditor(page);
         await loadDocument(page, GRADIENT_DOCUMENT);
         await sweepGradient(page, dpr, "loaded");
+      }
+    );
+
+    test(
+      "a linear gradient ramps across its paint box at every zoom after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        await gotoEditor(page);
+        await loadDocument(page, GRADIENT_DOCUMENT);
 
         const saved = await page.evaluate(() => {
           return window.__PUNCHPRESS_EDITOR__?.serializeDocument();

@@ -27,7 +27,10 @@ const dragAfterPrewarm = async (
 
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.waitForTimeout(50);
+  await page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
   await page.mouse.move(start.x + delta.x, start.y + delta.y);
 
   for (const followUpDelta of followUpDeltas) {

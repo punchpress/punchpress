@@ -21,7 +21,6 @@ test(
   "keeps imported Raster pixels coherent when a Space-pan compositor frame is stale",
   { tag: ["@raster", "@workspace"] },
   async ({ page }) => {
-    test.setTimeout(45_000);
     await gotoEditor(page);
     const src = await createCheckerSource(page);
 
@@ -121,7 +120,14 @@ test(
           start.x + Math.sin(phase) * 300,
           start.y + Math.sin(frame / 10) * 250
         );
-        await page.waitForTimeout(frame === 60 ? 100 : 8);
+        await page.evaluate(
+          async (count) => {
+            for (let index = 0; index < count; index += 1) {
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+          },
+          frame === 60 ? 6 : 1
+        );
       }
     } finally {
       await page.mouse.up();
@@ -142,11 +148,12 @@ test(
 
     expect(textureProbeInstalled).toBe(true);
     expect(frames.length).toBeGreaterThan(30);
-    const frameChanges = frames.slice(1).map((frame, index) => ({
+    const decodedFrames = frames.map((frame) => decodePng(frame));
+    const frameChanges = decodedFrames.slice(1).map((frame, index) => ({
       changedRatio: getChangedPixelRatio({
-        current: decodePng(frame),
+        current: frame,
         hostBox,
-        previous: decodePng(frames[index]),
+        previous: decodedFrames[index],
         viewport,
       }),
       frame: index + 1,
@@ -154,12 +161,8 @@ test(
     const abruptChanges = frameChanges.filter(
       ({ changedRatio }) => changedRatio > 0.5
     );
-    const sourceCoordinates = frames.map((frame, index) => ({
-      coordinate: getDominantSourceCoordinate(
-        decodePng(frame),
-        hostBox,
-        viewport
-      ),
+    const sourceCoordinates = decodedFrames.map((frame, index) => ({
+      coordinate: getDominantSourceCoordinate(frame, hostBox, viewport),
       frame: index,
     }));
     const sourceJumps = sourceCoordinates.slice(1).flatMap((current, index) => {
