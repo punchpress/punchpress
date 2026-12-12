@@ -9,16 +9,8 @@ import type InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 
 const GESTURE_IDLE_MS = 120;
-// Wheel events carry no gesture end, so raster reuse ends once this many
-// frames pass without a zoom update: prompt enough that art sharpens within
-// about two frames, and long enough that 60 Hz input on a 120 Hz display
-// stays one burst. Camera publication keeps its own idle timeout.
 const ZOOM_QUIET_FRAMES = 2;
 
-// Canvas adapter for react-infinite-viewer. It attaches the viewer to the
-// engine, reports native viewer scrolls (wheel pan, hand drag) as viewport
-// gestures that settle after a short idle, and routes wheel pinch through the
-// engine. Camera policy (clamping, echo handling, publication) is the engine's.
 export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   const editor = useEditor();
   const viewerRef = useRef<InfiniteViewer | null>(null);
@@ -26,7 +18,6 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   const wheelGestureModeRef = useRef<"pan" | "zoom" | null>(null);
   const zoomQuietRef = useRef({ frameId: 0, quietFrames: 0 });
 
-  // Ends the wheel's continuous zoom after ZOOM_QUIET_FRAMES quiet frames.
   const markZoomUpdate = useCallback(() => {
     const quiet = zoomQuietRef.current;
     quiet.quietFrames = 0;
@@ -99,8 +90,6 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
 
   const handlePanEnd = useCallback(() => {
     queueMicrotask(() => {
-      // InfiniteViewer applies pointer velocity as unscaled world-space
-      // momentum. Stop that fling so drag panning remains screen-space.
       viewerRef.current?.scrollBy?.(0, 0);
     });
   }, []);
@@ -120,8 +109,6 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       markGesture();
 
       if (!isZoomWheel) {
-        // The viewer scrolls ordinary wheel pans itself; transform handles
-        // swallow wheel events, so pan the viewer for them.
         if (!isTransformOverlayWheelTarget(event)) {
           return;
         }
@@ -157,10 +144,6 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   return { handlePanEnd, handleScroll, handleWheel, viewerRef };
 };
 
-// Transform handles and comment pins and popovers sit over the canvas but
-// outside the viewer; their wheel events pan it. A comment list keeps the
-// wheel only while it can still scroll that way (tldraw
-// `usePassThroughWheelEvents`).
 const isTransformOverlayWheelTarget = ({
   deltaY,
   target,

@@ -12,7 +12,6 @@ import { GenerativeFillPrompt } from "./generative-fill-prompt";
 import { useGenerativeFill } from "./use-generative-fill";
 import { useTaskBarLayout } from "./use-task-bar-layout";
 
-/** Photoshop's contextual task bar, floating under the Pixel Selection. */
 export const PixelSelectionTaskBar = () => {
   const hasSelection = useEditorSurfaceValue((editor) =>
     Boolean(editor.pixelSelection.current)

@@ -25,9 +25,6 @@ const STATUS_CHIPS = {
   resolved: { className: "bg-muted text-muted-foreground", label: "Resolved" },
 };
 
-// The open thread: its comments, a reply box, Resolve or Reopen, Delete.
-// A just-resolved thread stays open until closed; it takes no replies until
-// reopened.
 export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
   const editor = useEditor();
   const threadId = pin.thread.id;

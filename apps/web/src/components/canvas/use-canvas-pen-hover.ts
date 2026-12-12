@@ -18,8 +18,6 @@ interface UseCanvasPenHoverOptions {
   spacePressed: boolean;
 }
 
-// Pen hover feedback for a resting pointer: re-dispatches the last hover point
-// when the pen modifiers change or the live camera moves under it.
 export const useCanvasPenHover = ({
   activeTool,
   hostRef,

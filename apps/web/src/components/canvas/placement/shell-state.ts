@@ -1,10 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 
-// A placed shell's durable world placement: its unrotated frame box, and the
-// node's own transform on the inner element.
 export interface NodeShellState {
-  // Shells whose own art has active effects stay on their own compositing
-  // layer; other shells translate in 2D and paint into their parent layer.
   composited: boolean;
   height: number;
   transform: string;
@@ -129,8 +125,6 @@ export const applyNodeShellState = (
   transformElement.style.transformOrigin = shellState.transformOrigin;
 };
 
-// Group effects live on render layers, so a dense surface's own group
-// shadow never promotes its shell.
 const hasOwnActiveEffects = (
   node: NonNullable<ReturnType<Editor["getNode"]>>
 ) => {

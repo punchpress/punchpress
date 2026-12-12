@@ -5,10 +5,6 @@ import {
 import { memo } from "react";
 import { renderSvgElement } from "./svg-element";
 
-// Paints engine appearance objects from the engine's element tree, the same
-// tree SVG export serializes, so canvas and export cannot drift. Engine
-// objects keep their identity until their paint or geometry changes, so
-// memoizing on them lets dense surfaces re-render only the edited item.
 export const CanvasAppearanceObjects = memo(function CanvasAppearanceObjects({
   idPrefix,
   isEditing,
@@ -27,9 +23,6 @@ export const CanvasAppearanceObjects = memo(function CanvasAppearanceObjects({
   return elements.map(renderSvgElement);
 });
 
-// Collision-free ids for one render: each distinct definition key gets the
-// next index under a prefix unique to the mount; definitions and references
-// re-render together, so the numbering only has to agree within one pass.
 const createIdAllocator = (prefix: string) => {
   const ids = new Map<string, string>();
 

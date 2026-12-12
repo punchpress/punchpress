@@ -24,8 +24,6 @@ const formatArtboardSize = (bounds: { height: number; width: number }) => {
   return `${Math.round(bounds.width)} x ${Math.round(bounds.height)}px`;
 };
 
-// Visible artboard ids depend only on the node list, so one scan serves every
-// store update and preview render until the nodes change.
 const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
 
 const selectArtboardIds = (editor: Editor): string[] => {
@@ -43,8 +41,6 @@ const selectArtboardIds = (editor: Editor): string[] => {
   return artboardIds;
 };
 
-// Primitive per-artboard values keep unrelated document edits from
-// re-rendering artboard chrome.
 const selectArtboard = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
   const bounds = editor.getNodeRenderFrame(nodeId)?.bounds;
@@ -227,8 +223,6 @@ const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-// Transparent artboards show a checkerboard at a constant screen size, so
-// light artwork on a transparent background stays visible at any zoom.
 const CanvasArtboardCheckerboard = () => {
   const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
 
@@ -245,7 +239,6 @@ const CanvasArtboardCheckerboard = () => {
 const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const artboard = useArtboard(nodeId);
-  // Labels keep a constant screen size, so they follow the live camera.
   const zoom = useEditorViewportValue((activeEditor) =>
     Math.max(activeEditor.zoom, MIN_LABEL_ZOOM)
   );

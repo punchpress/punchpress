@@ -8,8 +8,6 @@ import {
   type PlacementElements,
 } from "./shell-state";
 
-// What the canvas last wrote to each placed shell, so durable syncs touch
-// only shells whose placement changed.
 export interface PlacementState {
   appliedElements: Map<string, PlacementElements>;
   appliedKeys: Map<string, string>;
@@ -22,17 +20,11 @@ export const createPlacementState = (): PlacementState => ({
   shellStates: new Map(),
 });
 
-// Shells a live gesture moves: its shell targets, and the shells carried by
-// its moving layers.
 interface MovingShells {
   plan: { movedPlacedNodeIds: ReadonlySet<string> };
   shellNodeIds: ReadonlySet<string>;
 }
 
-// Writes durable placement to every placed shell. During a gesture, shell
-// targets keep their preview, and shells under a moving layer only receive
-// their first placement (a copy mounting mid-drag), never an update beneath
-// the still-active ancestor transform; the handoff writes the rest.
 export const syncDurableNodeShells = (
   editor: Editor,
   placedNodeIds: readonly string[],
@@ -59,7 +51,6 @@ export const syncDurableNodeShells = (
   }
 };
 
-// Marks shells a preview wrote, so the next durable sync rewrites them.
 export const invalidateNodeShells = (
   nodeIds: Iterable<string>,
   placementState: PlacementState
@@ -99,8 +90,6 @@ const syncNodeShell = (
   appliedKeys.set(nodeId, nextKey);
 };
 
-// Forgets placement for shells that left the placed list. Keys are checked
-// against a set: placed lists hold thousands of shells in large imports.
 const pruneNodeShells = (
   placedNodeIds: readonly string[],
   { appliedElements, appliedKeys, shellStates }: PlacementState

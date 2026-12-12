@@ -3,9 +3,6 @@ import type { NodeShellState, PlacementElements } from "./shell-state";
 
 type SelectionDragPreview = NonNullable<Editor["selectionDragPreview"]>;
 
-// Per-shell previews: a moved, resized, or rotated shell box for content no
-// moving layer carries. Artboard clips sit on stationary ancestors, so shells
-// never rewrite clips while they move.
 export const applyShellPreview = (
   { shellElement, transformElement }: PlacementElements,
   shellState: NodeShellState,

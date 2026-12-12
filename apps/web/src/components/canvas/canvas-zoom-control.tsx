@@ -26,15 +26,12 @@ export const CanvasZoomControl = () => {
   const percent = Math.round(zoom * 100);
 
   const stopScrubbing = () => {
-    // Release asks for the exact render at the final camera.
     editor.endContinuousZoom(dragRef.current?.session ?? null, "end");
     dragRef.current = null;
     setIsScrubbing(false);
     editor.setViewportInteracting(false);
   };
 
-  // A release outside the window sends no pointer end; the editor settles
-  // the camera on blur, and the scrub drops its drag here.
   useTargetEvent(isScrubbing ? window : null, "blur", () => {
     dragRef.current = null;
     setIsScrubbing(false);

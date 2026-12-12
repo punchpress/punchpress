@@ -180,8 +180,6 @@ export const getGroupNodeArtState = (
     isEditingText: false,
     isInteractionProxy: false,
     objects: [],
-    // The group's render layer owns its opacity; nested groups inside the
-    // surface keep their own SVG opacity boundaries.
     opacity: 1,
     ready: true,
     renderTree: getGroupNodeRenderTree(editor, nodeId),

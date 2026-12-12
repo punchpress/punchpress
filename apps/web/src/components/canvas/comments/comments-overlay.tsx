@@ -12,10 +12,6 @@ import { RegionBox } from "./region-box";
 import { ThreadPopover } from "./thread-popover";
 import { useCommentPins } from "./use-comment-pins";
 
-// Comment pins, the region being drawn, the composer and the open thread,
-// in screen space above the canvas. Wheel events over it pan the canvas.
-// A raster crop hides it but keeps it mounted, so a draft survives.
-// Only mounts camera/drag/node subscriptions when comments or drafts exist.
 export const CommentsOverlay = () => {
   const hasActiveComments = useEditorValue(selectHasActiveComments);
 

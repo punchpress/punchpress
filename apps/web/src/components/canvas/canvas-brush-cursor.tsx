@@ -16,7 +16,6 @@ const isRasterTool = (toolId: string) => {
   return toolId === "brush" || toolId === "eraser";
 };
 
-// Quick Selection paints a selection with the same round cursor.
 const hasBrushCursor = (toolId: string) => {
   return isRasterTool(toolId) || toolId === "quickSelection";
 };
@@ -90,9 +89,6 @@ interface BrushCursorProps {
   restingPointerRef: { current: RestingPointer | null };
 }
 
-// Only raster tools pay for the cursor's camera, pointer, and target
-// subscriptions. A ref-only pointer tracker stays mounted so switching to
-// Brush or Eraser over a resting pointer shows the cursor at once.
 export const CanvasBrushCursor = ({
   hostElement,
 }: {
@@ -154,8 +150,6 @@ const ActiveBrushCursor = ({
       )
   );
 
-  // Resolve the resting pointer after the tool switch commits: chrome under
-  // it (a selection overlay) only leaves the DOM in that commit.
   useLayoutEffect(() => {
     const resting = restingPointerRef.current;
 
@@ -219,7 +213,6 @@ const ActiveBrushCursor = ({
   }
 
   const size = Math.max(2, (brushSize ?? 0) * zoom);
-  // A Ctrl+Option resize drag pins the preview to where it started.
   const center = resizeAnchor
     ? {
         x: (resizeAnchor.x - viewportX) * zoom,

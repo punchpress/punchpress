@@ -5,8 +5,6 @@ import { CommentComposer } from "./comment-composer";
 import { CommentPopoverFrame } from "./comment-popover-frame";
 import { useAnchorHostPoint } from "./use-comment-pins";
 
-// The composer for a new thread, beside the spot the comment tool picked.
-// It is never culled, so a draft survives panning the spot out of view.
 export const PendingComposer = () => {
   const editor = useEditor();
   const anchor = useEditorValue(selectPendingAnchor);

@@ -12,10 +12,6 @@ interface Size {
 const GAP = 8;
 const MARGIN = 8;
 
-/**
- * Photoshop's contextual task bar: centered under the selection, flipped
- * above it when there is no room below, and always inside the canvas host.
- */
 export const getTaskBarPosition = (rect: Rect, host: Size, bar: Size) => {
   const below = rect.y + rect.height + GAP;
   const above = rect.y - GAP - bar.height;

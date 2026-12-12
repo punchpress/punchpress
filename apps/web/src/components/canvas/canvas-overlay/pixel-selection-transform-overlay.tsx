@@ -12,8 +12,6 @@ import { useEditorViewportValue } from "../../../editor-react/use-editor-viewpor
 const HANDLE_PX = 8;
 const OUTLINE_HANDLES = ["nw", "ne", "se", "sw"];
 
-// Render-only: the engine hit-tests and drags the box; presses on the
-// canvas reach `editor.pixelSelection.transform` through the canvas host.
 export const CanvasPixelSelectionTransformOverlay = () => {
   const overlay = useEditorSurfaceValue((activeEditor) =>
     activeEditor.pixelSelection.transform.getOverlay()

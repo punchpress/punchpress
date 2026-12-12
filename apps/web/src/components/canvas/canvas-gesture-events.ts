@@ -17,10 +17,6 @@ interface GestureCallbacks {
 
 const MODIFIER_KEYS = new Set(["Alt", "Control", "Meta", "Shift"]);
 
-/**
- * Tracks one pointer gesture. Pressing or releasing a modifier re-sends the
- * last pointer position so transforms react without waiting for a mouse move.
- */
 export const attachCanvasGestureEvents = ({
   onCancel,
   onFinish,

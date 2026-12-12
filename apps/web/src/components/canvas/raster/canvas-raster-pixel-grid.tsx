@@ -101,7 +101,6 @@ export const CanvasRasterPixelGrid = ({
   const displayedHeight = presentedPlane?.height ?? baseHeight ?? height;
   const displayedWidth = presentedPlane?.width ?? baseWidth ?? width;
   const isGridTarget = Boolean(state.bounds && state.node);
-  // Re-renders only when the live camera crosses the grid threshold.
   const showPixelGrid = useEditorViewportValue((activeEditor) =>
     isGridTarget
       ? shouldShowPixelGrid(

@@ -28,8 +28,6 @@ const isSvgFile = (file: File) => {
   );
 };
 
-// A recipe SVG drops in as a frameless group at the drop point rather than
-// opening as a new tab (see svg-embedded-import.ts).
 const insertRecipeAsGroup = (
   { editor, file, targetCenter }: CanvasFileDrop,
   embedded: Extract<SvgEmbeddedImportResult, { kind: "document" }>

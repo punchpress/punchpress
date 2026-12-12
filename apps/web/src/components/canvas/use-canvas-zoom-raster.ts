@@ -14,22 +14,11 @@ interface HintedRoot {
   previousWillChange: string;
 }
 
-// Raster reuse during a continuous zoom. While the engine reports one,
-// each top-level art root (artboard and top-level group presentation
-// wrappers, and loose top-level shells) carries `will-change: transform`, so
-// Chromium keeps its existing raster scale and scales those pixels with the
-// camera instead of re-rastering art and filters every frame. Grids, labels,
-// overlays, and text input sit outside these roots and stay exact. When the
-// zoom ends or is interrupted, the hints come off in the same task, which
-// asks Chromium for one exact raster at the final camera, and exact-raster
-// consumers re-measure.
 export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
   const editor = useEditor();
 
   useLayoutEffect(() => {
     let hinted: HintedRoot[] = [];
-    // Tracked apart from the roots: a zoom over an empty document hints
-    // nothing but still marks the host and must clear it.
     let active = false;
 
     const release = () => {
@@ -104,10 +93,8 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
   }, [editor, hostElement]);
 };
 
-// One root per top-level render item, read from the engine render tree.
 const getArtRoots = (editor: Editor): HTMLElement[] => {
   return editor.getRenderTree().items.flatMap((item) => {
-    // A composite repaints its own canvas at every camera.
     if (item.kind === "composite") {
       return [];
     }

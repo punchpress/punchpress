@@ -14,8 +14,6 @@ export interface CanvasFallbackTextProps {
   width?: number | null;
 }
 
-// Unavailable-font preview: SVG <text> can paint only one fill and one stroke,
-// so it receives the stack's primary paint.
 export const CanvasFallbackText = ({
   baselineOffset,
   fill,

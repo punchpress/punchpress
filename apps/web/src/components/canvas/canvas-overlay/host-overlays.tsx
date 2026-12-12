@@ -13,7 +13,6 @@ import {
   CanvasVectorEditor,
 } from "./vector-path/editor";
 
-// Host-anchored overlay stack. Stage-local previews live in CanvasStageOverlays.
 export const CanvasHostOverlays = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasOverlay);
   const { SelectionToolbar } = useComponents();
@@ -22,7 +21,6 @@ export const CanvasHostOverlays = () => {
   );
   const viewportRevision = useViewportChangeRevision();
 
-  // Comments stay mounted through a raster crop, hidden, so drafts survive.
   return (
     <>
       {isRasterCropping ? null : (

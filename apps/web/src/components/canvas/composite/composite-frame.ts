@@ -20,9 +20,6 @@ interface Rect {
   y: number;
 }
 
-// One painted state of a composite canvas: where it sits and how document
-// space maps onto its pixels. A repaint with the same key may repaint only
-// dirty rects.
 export interface CompositeFrame {
   key: string;
   rect: Rect;
@@ -30,14 +27,8 @@ export interface CompositeFrame {
 }
 
 const INK_PAD = 2;
-// Device pixels of paint reach past the region, at most: 3σ of a feather
-// about a third of a large viewport wide, bounded so scratch layers stay
-// allocatable at extreme zoom.
 const MAX_REACH = 2048;
 
-// Sizes the canvas to the unit's ink on screen (the whole viewport while a
-// drag preview moves part of it) at device resolution, then paints all of
-// it, or only `dirty` (document rects) when the frame has not moved.
 export const paintComposite = ({
   canvas,
   dirty,
@@ -132,8 +123,6 @@ export const paintComposite = ({
   return frame;
 };
 
-// Paints `region` of the canvas from layers grown by `reach` on every side,
-// so blurs, feathers, and shadows from just outside land correctly inside.
 const paintRegion = (
   context: CanvasRenderingContext2D,
   unit: CompositeUnit,
@@ -180,8 +169,6 @@ const paintRegion = (
   layers.release(output);
 };
 
-// Whole device pixels covering `ink` (padded for antialiasing), within the
-// viewport; the whole viewport without ink.
 const getDeviceRect = (
   camera: DOMMatrix,
   ink: CompositePlan["ink"],
@@ -207,8 +194,6 @@ const getDeviceRect = (
     : null;
 };
 
-// The canvas pixels the dirty document rects can change: their device
-// bounds grown by the paint reach, within the canvas.
 const getDirtyRegion = (
   dirty: Rect[],
   view: DOMMatrix,
@@ -246,9 +231,6 @@ const getDirtyRegion = (
     : null;
 };
 
-// How far (document units) a pixel's paint can spread: feather blurs
-// (3σ = 1.5 · feather) in their mask's space and shadow offsets plus blur in
-// the owner's content space, each scaled into the document.
 const getPaintReach = (unit: CompositeUnit): number =>
   Math.max(0, ...getUnitNodes(unit).map(getNodeReach));
 
@@ -279,7 +261,6 @@ const getNodeReach = (node: CompositeNode): number => {
   return Math.max(feather * 1.5, shadow, children);
 };
 
-// A mask plane rect (plane pixels) as a document rect's corners' bounds.
 export const getMaskDirtyRect = (
   node: CompositeNode,
   plane: { bounds: Rect },

@@ -14,10 +14,6 @@ import {
   type PreviewSession,
 } from "./preview-presentation";
 
-// Places shells durably after store writes, and moves a gesture's resolved
-// presentation roots during transform previews. A gesture keeps its last
-// preview until a pre-paint handoff applies committed (or restored) durable
-// placement and clears the moving roots in one step.
 export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
   const editor = useEditor();
   const placedNodeIdsRef = useRef(placedNodeIds);
@@ -88,8 +84,6 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
         : null;
 
       if (!plan?.targets.length) {
-        // Commit writes the store after clearing the preview, so the last
-        // preview stays up until the next frame's handoff.
         if (sessionRef.current) {
           handoffFrameId ||= window.requestAnimationFrame(handOff);
         } else {
@@ -99,8 +93,6 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
         return;
       }
 
-      // A new gesture (or changed roots) retires the previous roots first,
-      // including ones still waiting for their handoff frame.
       if (
         handoffFrameId ||
         (sessionRef.current &&
@@ -126,7 +118,6 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
       );
 
       if (didApply) {
-        // Exact raster measures its screen matrix after roots move.
         editor.notifyPlacementSurfaceApplied();
       }
     };
@@ -141,7 +132,6 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
     syncDurablePlacement();
     syncPreviewPlacement();
 
-    // Shells sit in world space, so a camera-only store write moves none.
     const unsubscribeStore = editor.sessionStore.subscribe(
       (state, previousState) => {
         if (!isCameraOnlyChange(state, previousState)) {
@@ -162,8 +152,6 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
   }, [editor]);
 
   useLayoutEffect(() => {
-    // Targets that mounted after the gesture began (an alt-drag copy whose
-    // first movement arrived in the same event) join before paint.
     if (sessionRef.current?.pending.length) {
       syncPreviewRef.current();
     }

@@ -32,8 +32,6 @@ export const CanvasPixelGrid = () => {
     };
   });
   const targetNode = state.target?.node;
-  // The grid appears and disappears as the live camera crosses the pixel
-  // footprint threshold, mid-gesture included.
   const showPixelGrid = useEditorViewportValue((editor) =>
     Boolean(
       targetNode &&

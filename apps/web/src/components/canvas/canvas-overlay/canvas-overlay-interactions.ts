@@ -20,8 +20,6 @@ export const shouldBlockSelectionStart = (target: EventTarget | null) => {
         "[role='button']",
         "[role='menu']",
         "[role='menuitem']",
-        // Portaled popups (settings popovers, select lists) sit outside the
-        // panels but are still app chrome, not canvas.
         "[data-slot='popover-popup']",
         "[data-slot='select-popup']",
       ].join(",")

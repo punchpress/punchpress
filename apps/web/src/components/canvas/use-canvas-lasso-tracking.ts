@@ -16,9 +16,6 @@ interface Modifiers {
   shiftKey: boolean;
 }
 
-// An open Polygonal or Magnetic Lasso path follows the pointer with no
-// button down, and re-tracks when Alt or Shift changes under a still pointer
-// (releasing Alt closes a freehand path continued with straight segments).
 export const useCanvasLassoTracking = () => {
   const editor = useEditor();
   const activeTool = useEditorValue((_, state) => state.activeTool);
@@ -45,8 +42,6 @@ export const useCanvasLassoTracking = () => {
         return;
       }
 
-      // Recorded during drags too, so an Alt release right after a drag
-      // closes at the pointer, not where it was before the drag.
       lastClientPointRef.current = { x: event.clientX, y: event.clientY };
 
       if (event.buttons === 0) {

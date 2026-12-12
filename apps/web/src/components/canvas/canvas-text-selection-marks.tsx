@@ -3,9 +3,6 @@ import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { useSettlingFlag } from "../../platform/use-settling-flag";
 
-// The caret lives in document space, so its stroke is divided by zoom to
-// keep a constant on-screen weight. A dark core with a light ring stays
-// visible on both light and dark artwork.
 const CARET_SCREEN_WIDTH_PX = 1.5;
 const CARET_RING_SCREEN_PX = 1;
 const CARET_SETTLE_MS = 450;
@@ -13,10 +10,6 @@ const CARET_SETTLE_MS = 450;
 const selectCaretStops = (editor: Editor) => editor.editingCaretStops;
 const selectEditingSelection = (editor: Editor) => editor.editingSelection;
 
-/**
- * Draws the caret and text selection from the engine's glyph layout, so both
- * follow kerning, tracking, and baseline shifts exactly.
- */
 export const CanvasTextSelectionMarks = ({ height }: { height: number }) => {
   const stops = useEditorValue(selectCaretStops);
   const { end, start } = useEditorValue(selectEditingSelection);
@@ -67,13 +60,11 @@ export const CanvasTextSelectionMarks = ({ height }: { height: number }) => {
   );
 };
 
-// The caret stays solid while it moves and starts blinking once it rests.
 const useCaretSettling = (
   start: number,
   end: number,
   stops: readonly number[] | null | undefined
 ) => {
-  // Restarts the settle timer whenever the caret or the glyphs move.
   const motionKey = `${start}:${end}:${stops?.join(",")}`;
 
   return useSettlingFlag(motionKey, CARET_SETTLE_MS);

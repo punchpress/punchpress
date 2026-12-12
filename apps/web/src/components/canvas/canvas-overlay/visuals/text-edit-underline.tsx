@@ -3,8 +3,6 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 
-// Photoshop-style edit cue: a thin line along the bottom of the text frame
-// instead of a full box, so it stays out of the way of the glyphs.
 export const CanvasTextEditUnderline = ({
   viewportRevision,
 }: {

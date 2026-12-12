@@ -1,6 +1,5 @@
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 
-// Stage-local, so lines sit in canvas units and keep a 1px screen stroke.
 export const CanvasSnapGuides = () => {
   const guides = useEditorValue((_, state) => state.snapGuides);
 

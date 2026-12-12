@@ -6,9 +6,6 @@ import { useCommentDismissal } from "./use-comment-dismissal";
 const OFFSET_X = 32;
 const EDGE_PX = 8;
 
-// A floating card beside a pin, kept inside the canvas as it resizes. It
-// owns the keyboard while focused, so typing and Backspace never reach
-// canvas shortcuts; Escape or a press outside closes it.
 export const CommentPopoverFrame = ({
   children,
   label,

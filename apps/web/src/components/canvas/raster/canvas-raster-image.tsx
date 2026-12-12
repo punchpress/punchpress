@@ -84,8 +84,6 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
     residentSurface?.canvas.height ?? Math.max(1, Math.round(display.height));
   const sampleWidth =
     residentSurface?.canvas.width ?? Math.max(1, Math.round(display.width));
-  // Smooth and exact sampling switch as the live camera crosses the
-  // magnification threshold, mid-gesture included.
   const sampling = useEditorViewportValue((activeEditor) =>
     getRasterSampling(
       getRasterPresentationFootprint(activeEditor, {

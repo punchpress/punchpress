@@ -13,11 +13,6 @@ interface SelectionScreenRect {
 
 const EMPTY_SIZE = { height: 0, width: 0 };
 
-/**
- * Where the task bar sits in canvas-host px, or null when there is no
- * selection to anchor to. Re-renders on selection, gesture, camera, and
- * document changes, and when the host or the bar itself resizes.
- */
 export const useTaskBarLayout = () => {
   const editor = useEditor();
   const rect = useSelectionScreenRect(editor);
@@ -86,8 +81,6 @@ const useSelectionScreenRect = (editor: Editor): SelectionScreenRect | null => {
   );
 };
 
-// A primitive snapshot keeps useSyncExternalStore stable between camera
-// frames that do not move the rect by a whole pixel.
 const toRectKey = (rect: SelectionScreenRect | null) =>
   rect
     ? JSON.stringify({
