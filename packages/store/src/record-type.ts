@@ -112,14 +112,17 @@ export const areRecordsEqual = (a: unknown, b: unknown): boolean => {
     );
   }
 
-  for (const key in a) {
-    if (a[key] !== undefined && !areRecordsEqual(a[key], b[key])) {
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+
+  for (const key in left) {
+    if (left[key] !== undefined && !areRecordsEqual(left[key], right[key])) {
       return false;
     }
   }
 
-  for (const key in b) {
-    if (b[key] !== undefined && a[key] === undefined) {
+  for (const key in right) {
+    if (right[key] !== undefined && left[key] === undefined) {
       return false;
     }
   }

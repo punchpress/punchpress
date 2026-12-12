@@ -1,6 +1,7 @@
 import { exportArtboardSvg, exportRegionSvg } from "@punchpress/engine";
 import { assertFontFaces, createExportFontLoader } from "./export-fonts";
 import { readDocument } from "./read-document";
+import { RenderTargetError } from "./render-errors";
 import type { RenderRequest } from "./render-request";
 import { isNodeInTarget, resolveRenderTarget } from "./render-target";
 
@@ -29,6 +30,10 @@ export const renderSvg = async (
           region: target.region,
         })
       : await exportRegionSvg(document, target.region, loadFont, options);
+
+  if (svg === null) {
+    throw new RenderTargetError("Could not export target to SVG.");
+  }
 
   return {
     height: target.region.height,

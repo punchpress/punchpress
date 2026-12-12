@@ -64,13 +64,13 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
     assertWithinLimits(pixelWidth, pixelHeight, scale);
 
     const launched = getBrowser();
-    let context: BrowserContext | null = null;
+    const active: { context: BrowserContext | null } = { context: null };
 
     try {
       const png = await withTimeout(
         (async () => {
-          context = await (await launched).newContext();
-          return rasterizeInPage(context, {
+          active.context = await (await launched).newContext();
+          return rasterizeInPage(active.context, {
             height: pixelHeight,
             svg,
             width: pixelWidth,
@@ -99,7 +99,7 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
       }
       throw error;
     } finally {
-      await context?.close().catch(() => undefined);
+      await active.context?.close().catch(() => undefined);
     }
   };
 

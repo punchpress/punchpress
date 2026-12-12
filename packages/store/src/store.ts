@@ -507,7 +507,7 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
       return false;
     }
 
-    let firstError: unknown = null;
+    let firstError: Error | null = null;
 
     for (const { filters, onHistory } of [...this.listeners]) {
       if (filters.source !== "all" && filters.source !== source) {
@@ -525,8 +525,8 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
 
       try {
         onHistory({ changes: scoped, source });
-      } catch (error) {
-        firstError ??= error;
+      } catch (err) {
+        firstError ??= err instanceof Error ? err : new Error(String(err));
       }
     }
 

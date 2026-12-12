@@ -210,7 +210,11 @@ const validateRecords = (
 ) => {
   for (const record of copy.records.values()) {
     if (record !== before[record.id]) {
-      editor.store.schema.getType(record.typeName).validate(record);
+      const recordType = editor.store.schema.getType(record.typeName);
+      if (!recordType) {
+        throw new AgentOpError(`Unknown record type "${record.typeName}".`);
+      }
+      recordType.validate(record);
     }
   }
   const issues = findRecordIssues(Object.fromEntries(copy.records));
