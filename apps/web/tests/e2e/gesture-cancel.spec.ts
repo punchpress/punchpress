@@ -55,53 +55,59 @@ const expectMoveRolledBack = async (page, before, testInfo) => {
   );
 };
 
-test("Escape while moving restores the shape before pointer release", async ({
-  page,
-}, testInfo) => {
-  const { before } = await prepareMove(page, testInfo);
+test(
+  "Escape while moving restores the shape before pointer release",
+  { tag: ["@selection"] },
+  async ({ page }, testInfo) => {
+    const { before } = await prepareMove(page, testInfo);
 
-  await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
 
-  await expectMoveRolledBack(page, before, testInfo);
-});
+    await expectMoveRolledBack(page, before, testInfo);
+  }
+);
 
-test("synthetic pointercancel while moving restores the shape", async ({
-  page,
-}, testInfo) => {
-  const { before, pointerId } = await prepareMove(page, testInfo);
+test(
+  "synthetic pointercancel while moving restores the shape",
+  { tag: ["@selection"] },
+  async ({ page }, testInfo) => {
+    const { before, pointerId } = await prepareMove(page, testInfo);
 
-  await page.evaluate((activePointerId) => {
-    window.dispatchEvent(
-      new PointerEvent("pointercancel", {
-        bubbles: true,
-        pointerId: activePointerId,
-      })
-    );
-  }, pointerId);
+    await page.evaluate((activePointerId) => {
+      window.dispatchEvent(
+        new PointerEvent("pointercancel", {
+          bubbles: true,
+          pointerId: activePointerId,
+        })
+      );
+    }, pointerId);
 
-  await expectMoveRolledBack(page, before, testInfo);
-});
+    await expectMoveRolledBack(page, before, testInfo);
+  }
+);
 
-test("pointer release commits the move as one Undo step", async ({
-  page,
-}, testInfo) => {
-  const { before } = await prepareMove(page, testInfo);
+test(
+  "pointer release commits the move as one Undo step",
+  { tag: ["@selection", "@smoke"] },
+  async ({ page }, testInfo) => {
+    const { before } = await prepareMove(page, testInfo);
 
-  await page.mouse.up();
-  const after = await getNodeSnapshot(page, "shape-node");
-  await page.screenshot({ path: testInfo.outputPath("after-release.png") });
+    await page.mouse.up();
+    const after = await getNodeSnapshot(page, "shape-node");
+    await page.screenshot({ path: testInfo.outputPath("after-release.png") });
 
-  expect(after?.x).toBeCloseTo(before.x + 120, 1);
-  expect(after?.y).toBeCloseTo(before.y + 80, 1);
-  expect(await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)).toBe(
-    true
-  );
+    expect(after?.x).toBeCloseTo(before.x + 120, 1);
+    expect(after?.y).toBeCloseTo(before.y + 80, 1);
+    expect(
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+    ).toBe(true);
 
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
-  const undone = await getNodeSnapshot(page, "shape-node");
-  expect(undone?.x).toBe(before.x);
-  expect(undone?.y).toBe(before.y);
-  expect(await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)).toBe(
-    false
-  );
-});
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    const undone = await getNodeSnapshot(page, "shape-node");
+    expect(undone?.x).toBe(before.x);
+    expect(undone?.y).toBe(before.y);
+    expect(
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+    ).toBe(false);
+  }
+);

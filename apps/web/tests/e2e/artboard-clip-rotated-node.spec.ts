@@ -108,46 +108,52 @@ const pixelAt = async (page, point) => {
   return readPixel(page, await toScreen(page, point));
 };
 
-test("artboard clip region extends past a rotated child's unrotated frame", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadClipDocument(page);
-  await resetViewport(page);
-  await pauseForUi(page, 600);
+test(
+  "artboard clip region extends past a rotated child's unrotated frame",
+  { tag: ["@workspace", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadClipDocument(page);
+    await resetViewport(page);
+    await pauseForUi(page, 600);
 
-  const { clipBox, shellClips } = await readClipState(page);
+    const { clipBox, shellClips } = await readClipState(page);
 
-  expect(clipBox).toEqual({
-    height: 600,
-    left: 0,
-    overflow: "clip",
-    top: 0,
-    width: 600,
-  });
-  expect(shellClips.every((clip) => clip === "none")).toBe(true);
+    expect(clipBox).toEqual({
+      height: 600,
+      left: 0,
+      overflow: "clip",
+      top: 0,
+      width: 600,
+    });
+    expect(shellClips.every((clip) => clip === "none")).toBe(true);
 
-  // 120 units along the rotated major axis: far outside the unrotated
-  // 270..330 band, inside the artboard, so it must paint.
-  const [r, g, b] = await pixelAt(page, { x: 360, y: 404 });
+    // 120 units along the rotated major axis: far outside the unrotated
+    // 270..330 band, inside the artboard, so it must paint.
+    const [r, g, b] = await pixelAt(page, { x: 360, y: 404 });
 
-  expect(b).toBeGreaterThan(200);
-  expect(r).toBeLessThan(120);
-  expect(g).toBeLessThan(160);
-});
+    expect(b).toBeGreaterThan(200);
+    expect(r).toBeLessThan(120);
+    expect(g).toBeLessThan(160);
+  }
+);
 
-test("artboard still clips children at its own edges", async ({ page }) => {
-  await gotoEditor(page);
-  await loadClipDocument(page);
-  await resetViewport(page);
-  await pauseForUi(page, 600);
+test(
+  "artboard still clips children at its own edges",
+  { tag: ["@workspace", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadClipDocument(page);
+    await resetViewport(page);
+    await pauseForUi(page, 600);
 
-  // The edge shape spans x 450..750 against a 600-wide artboard.
-  const inside = await pixelAt(page, { x: 590, y: 500 });
-  const outside = await pixelAt(page, { x: 615, y: 500 });
+    // The edge shape spans x 450..750 against a 600-wide artboard.
+    const inside = await pixelAt(page, { x: 590, y: 500 });
+    const outside = await pixelAt(page, { x: 615, y: 500 });
 
-  expect(inside[0]).toBeGreaterThan(200);
-  expect(inside[2]).toBeLessThan(120);
-  // Orange would keep red high and blue low past the edge.
-  expect(outside[0] - outside[2]).toBeLessThan(40);
-});
+    expect(inside[0]).toBeGreaterThan(200);
+    expect(inside[2]).toBeLessThan(120);
+    // Orange would keep red high and blue low past the edge.
+    expect(outside[0] - outside[2]).toBeLessThan(40);
+  }
+);

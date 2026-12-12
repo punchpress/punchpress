@@ -79,91 +79,97 @@ const readMaskValue = (page: Page, x: number, y: number) =>
     [x, y]
   );
 
-test("Brush on the mask target paints the saved mask and leaves the pixels", async ({
-  page,
-}) => {
-  const canvas = await openPhoto(
-    page,
-    encodePngDataUrl(SIZE, SIZE, () => RED)
-  );
-  const box = await canvas.boundingBox();
+test(
+  "Brush on the mask target paints the saved mask and leaves the pixels",
+  { tag: ["@raster", "@layers"] },
+  async ({ page }) => {
+    const canvas = await openPhoto(
+      page,
+      encodePngDataUrl(SIZE, SIZE, () => RED)
+    );
+    const box = await canvas.boundingBox();
 
-  if (!box) {
-    throw new Error("Expected the resident Raster canvas bounds");
-  }
-
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    editor?.addMask("hide");
-    editor?.setBrushSettings({ color: "#FFFFFF", size: 20 }, "brush");
-  });
-  await page.keyboard.press("b");
-  await page.mouse.move(box.x + 80, box.y + 80);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 128, box.y + 80, { steps: 12 });
-  await page.mouse.up();
-
-  expect(await readMaskValue(page, 100, 80)).toBe(255);
-  expect(await readMaskValue(page, 200, 200)).toBe(0);
-  expect(await readPixel(page, 100, 80)).toEqual(RED);
-
-  const contents = await page.evaluate(
-    () => window.__PUNCHPRESS_EDITOR__?.serializeDocumentAsync() ?? ""
-  );
-
-  await loadDocument(page, contents);
-
-  expect(await readMaskValue(page, 100, 80)).toBe(255);
-  expect(await readMaskValue(page, 200, 200)).toBe(0);
-});
-
-test("Apply bakes the mask into the resident pixels as one undo step", async ({
-  page,
-}) => {
-  await openPhoto(
-    page,
-    encodePngDataUrl(SIZE, SIZE, () => RED),
-    {
-      ...maskSettings,
-      assetId: null,
-      bounds: { height: 100, width: 100, x: 0, y: 0 },
-      outside: 0,
-      src: encodePngDataUrl(100, 100, () => [0, 0, 0, 255]),
+    if (!box) {
+      throw new Error("Expected the resident Raster canvas bounds");
     }
-  );
 
-  expect(
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.applyMask())
-  ).toBe(true);
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor?.addMask("hide");
+      editor?.setBrushSettings({ color: "#FFFFFF", size: 20 }, "brush");
+    });
+    await page.keyboard.press("b");
+    await page.mouse.move(box.x + 80, box.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 128, box.y + 80, { steps: 12 });
+    await page.mouse.up();
 
-  expect(await readPixel(page, 50, 50)).toEqual(RED);
-  expect(await readPixel(page, 200, 200)).toEqual([0, 0, 0, 0]);
+    expect(await readMaskValue(page, 100, 80)).toBe(255);
+    expect(await readMaskValue(page, 200, 200)).toBe(0);
+    expect(await readPixel(page, 100, 80)).toEqual(RED);
 
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    const contents = await page.evaluate(
+      () => window.__PUNCHPRESS_EDITOR__?.serializeDocumentAsync() ?? ""
+    );
 
-  expect(await readPixel(page, 200, 200)).toEqual(RED);
-  expect(
-    await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__?.getNode("photo").mask.outside
-    )
-  ).toBe(0);
-});
+    await loadDocument(page, contents);
 
-test("From Transparency keeps the color under clear resident pixels", async ({
-  page,
-}) => {
-  await openPhoto(
-    page,
-    encodePngDataUrl(SIZE, SIZE, (x) => (x < 128 ? CLEAR_RED : RED))
-  );
+    expect(await readMaskValue(page, 100, 80)).toBe(255);
+    expect(await readMaskValue(page, 200, 200)).toBe(0);
+  }
+);
 
-  expect(
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.addMask("transparency")
-    )
-  ).toBe(true);
+test(
+  "Apply bakes the mask into the resident pixels as one undo step",
+  { tag: ["@raster", "@layers"] },
+  async ({ page }) => {
+    await openPhoto(
+      page,
+      encodePngDataUrl(SIZE, SIZE, () => RED),
+      {
+        ...maskSettings,
+        assetId: null,
+        bounds: { height: 100, width: 100, x: 0, y: 0 },
+        outside: 0,
+        src: encodePngDataUrl(100, 100, () => [0, 0, 0, 255]),
+      }
+    );
 
-  expect(await readPixel(page, 10, 10)).toEqual(RED);
-  expect(await readMaskValue(page, 10, 10)).toBe(0);
-  expect(await readMaskValue(page, 200, 10)).toBe(255);
-});
+    expect(
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.applyMask())
+    ).toBe(true);
+
+    expect(await readPixel(page, 50, 50)).toEqual(RED);
+    expect(await readPixel(page, 200, 200)).toEqual([0, 0, 0, 0]);
+
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+
+    expect(await readPixel(page, 200, 200)).toEqual(RED);
+    expect(
+      await page.evaluate(
+        () => window.__PUNCHPRESS_EDITOR__?.getNode("photo").mask.outside
+      )
+    ).toBe(0);
+  }
+);
+
+test(
+  "From Transparency keeps the color under clear resident pixels",
+  { tag: ["@raster", "@layers"] },
+  async ({ page }) => {
+    await openPhoto(
+      page,
+      encodePngDataUrl(SIZE, SIZE, (x) => (x < 128 ? CLEAR_RED : RED))
+    );
+
+    expect(
+      await page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__?.addMask("transparency")
+      )
+    ).toBe(true);
+
+    expect(await readPixel(page, 10, 10)).toEqual(RED);
+    expect(await readMaskValue(page, 10, 10)).toBe(0);
+    expect(await readMaskValue(page, 200, 10)).toBe(255);
+  }
+);

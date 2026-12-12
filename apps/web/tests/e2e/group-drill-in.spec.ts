@@ -181,226 +181,236 @@ const createOverlappingParallelGroupDocument = () =>
     },
   ] as never);
 
-test("double-clicking grouped content drills into the group and allows child selection", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "group-basic.svg");
+test(
+  "double-clicking grouped content drills into the group and allows child selection",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "group-basic.svg");
 
-  const firstNodeId = "basic-group-first-node";
-  const groupNodeId = "basic-group-node";
-  const secondNodeId = "basic-group-second-node";
+    const firstNodeId = "basic-group-first-node";
+    const groupNodeId = "basic-group-node";
+    const secondNodeId = "basic-group-second-node";
 
-  await clickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await clickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([groupNodeId]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([groupNodeId]);
 
-  await doubleClickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await doubleClickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      focusedGroupId: groupNodeId,
-      selectedNodeIds: [firstNodeId],
-    });
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        focusedGroupId: groupNodeId,
+        selectedNodeIds: [firstNodeId],
+      });
 
-  await clickNodeCenter(page, secondNodeId);
-  await pauseForUi(page);
+    await clickNodeCenter(page, secondNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      focusedGroupId: groupNodeId,
-      selectedNodeIds: [secondNodeId],
-    });
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        focusedGroupId: groupNodeId,
+        selectedNodeIds: [secondNodeId],
+      });
 
-  await page.keyboard.press("Escape");
-  await pauseForUi(page);
+    await page.keyboard.press("Escape");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      focusedGroupId: null,
-      selectedNodeIds: [groupNodeId],
-    });
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        focusedGroupId: null,
+        selectedNodeIds: [groupNodeId],
+      });
 
-  await clickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await clickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([groupNodeId]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([groupNodeId]);
 
-  await clickEmptyCanvas(page);
-  await pauseForUi(page);
+    await clickEmptyCanvas(page);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      focusedGroupId: null,
-      selectedNodeIds: [],
-    });
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        focusedGroupId: null,
+        selectedNodeIds: [],
+      });
 
-  await clickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await clickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([groupNodeId]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([groupNodeId]);
 
-  await page.keyboard.press("Escape");
-  await pauseForUi(page);
+    await page.keyboard.press("Escape");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return dump?.editing?.focusedGroupId || null;
-    })
-    .toBeNull();
+        return dump?.editing?.focusedGroupId || null;
+      })
+      .toBeNull();
 
-  await clickNodeCenter(page, firstNodeId);
-  await pauseForUi(page);
+    await clickNodeCenter(page, firstNodeId);
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual([groupNodeId]);
-});
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual([groupNodeId]);
+  }
+);
 
-test("pointer double-click targets deeply nested path layers directly", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, createNestedPathDocument());
+test(
+  "pointer double-click targets deeply nested path layers directly",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createNestedPathDocument());
 
-  await clickNodeCenter(page, "left-path");
-  await pauseForUi(page);
+    await clickNodeCenter(page, "left-path");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["outer-group"]);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["outer-group"]);
 
-  await doubleClickNodeCenter(page, "left-path");
-  await pauseForUi(page);
+    await doubleClickNodeCenter(page, "left-path");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        pathEditingNodeId: dump?.editing?.pathNodeId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-        tool: dump?.tool || null,
-      };
-    })
-    .toEqual({
-      focusedGroupId: "inner-group",
-      pathEditingNodeId: "left-path",
-      selectedNodeIds: ["left-path"],
-      tool: "node",
-    });
-});
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          pathEditingNodeId: dump?.editing?.pathNodeId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+          tool: dump?.tool || null,
+        };
+      })
+      .toEqual({
+        focusedGroupId: "inner-group",
+        pathEditingNodeId: "left-path",
+        selectedNodeIds: ["left-path"],
+        tool: "node",
+      });
+  }
+);
 
-test("node tool selects nested path layers directly", async ({ page }) => {
-  await gotoEditor(page);
-  await loadDocument(page, createNestedPathDocument());
+test(
+  "node tool selects nested path layers directly",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createNestedPathDocument());
 
-  await selectNodeTool(page);
-  await clickNodeCenter(page, "left-path");
-  await pauseForUi(page);
+    await selectNodeTool(page);
+    await clickNodeCenter(page, "left-path");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        pathEditingNodeId: dump?.editing?.pathNodeId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-        tool: dump?.tool || null,
-      };
-    })
-    .toEqual({
-      focusedGroupId: "inner-group",
-      pathEditingNodeId: "left-path",
-      selectedNodeIds: ["left-path"],
-      tool: "node",
-    });
-});
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          pathEditingNodeId: dump?.editing?.pathNodeId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+          tool: dump?.tool || null,
+        };
+      })
+      .toEqual({
+        focusedGroupId: "inner-group",
+        pathEditingNodeId: "left-path",
+        selectedNodeIds: ["left-path"],
+        tool: "node",
+      });
+  }
+);
 
-test("path editing can switch to an overlapping path in a parallel group", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, createOverlappingParallelGroupDocument());
+test(
+  "path editing can switch to an overlapping path in a parallel group",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createOverlappingParallelGroupDocument());
 
-  await selectNodeTool(page);
-  await clickNodeCenter(page, "black-eye-path");
-  await pauseForUi(page);
+    await selectNodeTool(page);
+    await clickNodeCenter(page, "black-eye-path");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        pathEditingNodeId: dump?.editing?.pathNodeId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      pathEditingNodeId: "black-eye-path",
-      selectedNodeIds: ["black-eye-path"],
-    });
+        return {
+          pathEditingNodeId: dump?.editing?.pathNodeId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        pathEditingNodeId: "black-eye-path",
+        selectedNodeIds: ["black-eye-path"],
+      });
 
-  await clickNodeCenter(page, "white-pupil-path");
-  await pauseForUi(page);
+    await clickNodeCenter(page, "white-pupil-path");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        focusedGroupId: dump?.editing?.focusedGroupId || null,
-        pathEditingNodeId: dump?.editing?.pathNodeId || null,
-        selectedNodeIds: dump?.selection?.ids || [],
-      };
-    })
-    .toEqual({
-      focusedGroupId: "white-pupil-group",
-      pathEditingNodeId: "white-pupil-path",
-      selectedNodeIds: ["white-pupil-path"],
-    });
-});
+        return {
+          focusedGroupId: dump?.editing?.focusedGroupId || null,
+          pathEditingNodeId: dump?.editing?.pathNodeId || null,
+          selectedNodeIds: dump?.selection?.ids || [],
+        };
+      })
+      .toEqual({
+        focusedGroupId: "white-pupil-group",
+        pathEditingNodeId: "white-pupil-path",
+        selectedNodeIds: ["white-pupil-path"],
+      });
+  }
+);

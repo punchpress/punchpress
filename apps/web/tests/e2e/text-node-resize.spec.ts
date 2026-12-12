@@ -66,125 +66,129 @@ const resizeSingleNodeFromCorner = async (page, { corner, drag }) => {
   );
 };
 
-test("resizes a text node and keeps the selection aligned through zoom", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-resize.svg");
-  const nodeId = "resize-node";
+test(
+  "resizes a text node and keeps the selection aligned through zoom",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-resize.svg");
+    const nodeId = "resize-node";
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
 
-  const before = await waitForNodeReady(page, nodeId);
-  await pauseForUi(page);
+    const before = await waitForNodeReady(page, nodeId);
+    await pauseForUi(page);
 
-  await resizeSingleNodeFromCorner(page, {
-    corner: "se",
-    drag: { x: 56, y: 56 },
-  });
-  await pauseForUi(page);
-
-  await expect
-    .poll(async () => {
-      const snapshot = await waitForNodeReady(page, nodeId);
-      return {
-        fontSize: snapshot.fontSize,
-        height: snapshot.elementRect?.height ?? 0,
-        width: snapshot.elementRect?.width ?? 0,
-      };
-    })
-    .toMatchObject({
-      fontSize: expect.any(Number),
-      height: expect.any(Number),
-      width: expect.any(Number),
+    await resizeSingleNodeFromCorner(page, {
+      corner: "se",
+      drag: { x: 56, y: 56 },
     });
+    await pauseForUi(page);
 
-  const afterResize = await waitForNodeReady(page, nodeId);
-  expect(afterResize.fontSize).toBeGreaterThan(before.fontSize);
-  expect(afterResize.bbox.width).toBeGreaterThan(before.bbox.width);
-  expect(afterResize.elementRect.width).toBeGreaterThan(
-    before.elementRect.width
-  );
-  expect(afterResize.elementRect.height).toBeGreaterThan(
-    before.elementRect.height
-  );
+    await expect
+      .poll(async () => {
+        const snapshot = await waitForNodeReady(page, nodeId);
+        return {
+          fontSize: snapshot.fontSize,
+          height: snapshot.elementRect?.height ?? 0,
+          width: snapshot.elementRect?.width ?? 0,
+        };
+      })
+      .toMatchObject({
+        fontSize: expect.any(Number),
+        height: expect.any(Number),
+        width: expect.any(Number),
+      });
 
-  const selectionAtDefaultZoom = await waitForSelectionHandles(page);
-  expectHandleAlignedToNodeCorner(
-    selectionAtDefaultZoom.handles.nw,
-    afterResize.elementRect,
-    "nw"
-  );
-  expectHandleAlignedToNodeCorner(
-    selectionAtDefaultZoom.handles.se,
-    afterResize.elementRect,
-    "se"
-  );
+    const afterResize = await waitForNodeReady(page, nodeId);
+    expect(afterResize.fontSize).toBeGreaterThan(before.fontSize);
+    expect(afterResize.bbox.width).toBeGreaterThan(before.bbox.width);
+    expect(afterResize.elementRect.width).toBeGreaterThan(
+      before.elementRect.width
+    );
+    expect(afterResize.elementRect.height).toBeGreaterThan(
+      before.elementRect.height
+    );
 
-  await zoomIn(page, 2);
-  await pauseForUi(page);
+    const selectionAtDefaultZoom = await waitForSelectionHandles(page);
+    expectHandleAlignedToNodeCorner(
+      selectionAtDefaultZoom.handles.nw,
+      afterResize.elementRect,
+      "nw"
+    );
+    expectHandleAlignedToNodeCorner(
+      selectionAtDefaultZoom.handles.se,
+      afterResize.elementRect,
+      "se"
+    );
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).zoom)
-    .toBeGreaterThan(1);
+    await zoomIn(page, 2);
+    await pauseForUi(page);
 
-  const afterZoom = await waitForNodeReady(page, nodeId);
-  const selectionAtZoom = await waitForSelectionHandles(page);
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).zoom)
+      .toBeGreaterThan(1);
 
-  expectHandleAlignedToNodeCorner(
-    selectionAtZoom.handles.nw,
-    afterZoom.elementRect,
-    "nw"
-  );
-  expectHandleAlignedToNodeCorner(
-    selectionAtZoom.handles.se,
-    afterZoom.elementRect,
-    "se"
-  );
-});
+    const afterZoom = await waitForNodeReady(page, nodeId);
+    const selectionAtZoom = await waitForSelectionHandles(page);
 
-test("resizing from the lower-left corner keeps the upper-right corner anchored", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.svg");
-  const nodeId = "move-node";
+    expectHandleAlignedToNodeCorner(
+      selectionAtZoom.handles.nw,
+      afterZoom.elementRect,
+      "nw"
+    );
+    expectHandleAlignedToNodeCorner(
+      selectionAtZoom.handles.se,
+      afterZoom.elementRect,
+      "se"
+    );
+  }
+);
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
+test(
+  "resizing from the lower-left corner keeps the upper-right corner anchored",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-move.svg");
+    const nodeId = "move-node";
 
-  const before = await waitForNodeReady(page, nodeId);
-  await pauseForUi(page);
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
 
-  await resizeSingleNodeFromCorner(page, {
-    corner: "sw",
-    drag: { x: -56, y: 56 },
-  });
-  await pauseForUi(page);
+    const before = await waitForNodeReady(page, nodeId);
+    await pauseForUi(page);
 
-  const afterResize = await waitForNodeReady(page, nodeId);
+    await resizeSingleNodeFromCorner(page, {
+      corner: "sw",
+      drag: { x: -56, y: 56 },
+    });
+    await pauseForUi(page);
 
-  expect(afterResize.fontSize).toBeGreaterThan(before.fontSize);
-  expect(afterResize.elementRect.width).toBeGreaterThan(
-    before.elementRect.width
-  );
-  expect(afterResize.elementRect.height).toBeGreaterThan(
-    before.elementRect.height
-  );
-  expect(afterResize.elementRect.right).toBeCloseTo(
-    before.elementRect.right,
-    1
-  );
-  expect(afterResize.elementRect.top).toBeCloseTo(before.elementRect.top, 1);
+    const afterResize = await waitForNodeReady(page, nodeId);
 
-  const selection = await waitForSelectionHandles(page);
-  expectHandleAlignedToNodeCorner(
-    selection.handles.ne,
-    afterResize.elementRect,
-    "ne"
-  );
-  expectHandleAlignedToNodeCorner(
-    selection.handles.sw,
-    afterResize.elementRect,
-    "sw"
-  );
-});
+    expect(afterResize.fontSize).toBeGreaterThan(before.fontSize);
+    expect(afterResize.elementRect.width).toBeGreaterThan(
+      before.elementRect.width
+    );
+    expect(afterResize.elementRect.height).toBeGreaterThan(
+      before.elementRect.height
+    );
+    expect(afterResize.elementRect.right).toBeCloseTo(
+      before.elementRect.right,
+      1
+    );
+    expect(afterResize.elementRect.top).toBeCloseTo(before.elementRect.top, 1);
+
+    const selection = await waitForSelectionHandles(page);
+    expectHandleAlignedToNodeCorner(
+      selection.handles.ne,
+      afterResize.elementRect,
+      "ne"
+    );
+    expectHandleAlignedToNodeCorner(
+      selection.handles.sw,
+      afterResize.elementRect,
+      "sw"
+    );
+  }
+);

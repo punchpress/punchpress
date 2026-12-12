@@ -56,42 +56,44 @@ const ARCH_TEXT_DOCUMENT = createPunchFileFromNodes([
   },
 ]);
 
-test("arch text warp hides the guide until the warp handle is actively dragged", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, ARCH_TEXT_DOCUMENT);
-  await pauseForUi(page);
+test(
+  "arch text warp hides the guide until the warp handle is actively dragged",
+  { tag: ["@text"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, ARCH_TEXT_DOCUMENT);
+    await pauseForUi(page);
 
-  await clickNodeCenter(page, "arch-text-node");
-  await pauseForUi(page);
+    await clickNodeCenter(page, "arch-text-node");
+    await pauseForUi(page);
 
-  const warpHandle = page.getByTestId("text-path-handle-bend");
-  await expect(warpHandle).toBeVisible();
-  await expect(page.getByTestId("text-path-guide")).toHaveCount(0);
+    const warpHandle = page.getByTestId("text-path-handle-bend");
+    await expect(warpHandle).toBeVisible();
+    await expect(page.getByTestId("text-path-guide")).toHaveCount(0);
 
-  const handleBox = await warpHandle.boundingBox();
+    const handleBox = await warpHandle.boundingBox();
 
-  if (!handleBox) {
-    throw new Error("Missing text warp handle bounds");
+    if (!handleBox) {
+      throw new Error("Missing text warp handle bounds");
+    }
+
+    await page.mouse.move(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      handleBox.x + handleBox.width / 2,
+      handleBox.y + handleBox.height / 2 + 12,
+      { steps: 4 }
+    );
+    await pauseForUi(page);
+
+    await expect(page.getByTestId("text-path-guide")).toBeVisible();
+
+    await page.mouse.up();
+    await pauseForUi(page);
+
+    await expect(page.getByTestId("text-path-guide")).toHaveCount(0);
   }
-
-  await page.mouse.move(
-    handleBox.x + handleBox.width / 2,
-    handleBox.y + handleBox.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    handleBox.x + handleBox.width / 2,
-    handleBox.y + handleBox.height / 2 + 12,
-    { steps: 4 }
-  );
-  await pauseForUi(page);
-
-  await expect(page.getByTestId("text-path-guide")).toBeVisible();
-
-  await page.mouse.up();
-  await pauseForUi(page);
-
-  await expect(page.getByTestId("text-path-guide")).toHaveCount(0);
-});
+);

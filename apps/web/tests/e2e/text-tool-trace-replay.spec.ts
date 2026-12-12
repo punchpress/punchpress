@@ -205,83 +205,87 @@ const replayTextAttempts = async (page) => {
   }
 };
 
-test("trace replay creates a text node when clicking with the text tool", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, TRACE_REPLAY_DOCUMENT);
-  await alignViewportToTraceAnchor(page);
-  await pauseForUi(page);
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
+test(
+  "trace replay creates a text node when clicking with the text tool",
+  { tag: ["@text"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, TRACE_REPLAY_DOCUMENT);
+    await alignViewportToTraceAnchor(page);
+    await pauseForUi(page);
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-    if (!editor) {
+      if (!editor) {
+        return;
+      }
+
+      window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ = 0;
+
+      if (editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__) {
+        editor.dispatchCanvasPointerDown =
+          editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__;
+      }
+
+      editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__ =
+        editor.dispatchCanvasPointerDown.bind(editor);
+      editor.dispatchCanvasPointerDown = (info) => {
+        window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ += 1;
+        return editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__(info);
+      };
+    });
+
+    await expect
+      .poll(async () => (await getStateSnapshot(page)).activeTool)
+      .toBe("pointer");
+    await expect(page.locator("[data-node-id]")).toHaveCount(2);
+
+    await replayTextAttempts(page);
+    await expect
+      .poll(async () => (await getStateSnapshot(page)).nodes.length)
+      .toBe(4);
+    await expect(page.locator("[data-node-id]")).toHaveCount(3);
+  }
+);
+
+test(
+  "placing a new text node uses the starter text preset",
+  { tag: ["@text"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+
+    const stage = page.getByTestId("canvas-stage");
+    const stageBox = await stage.boundingBox();
+
+    expect(stageBox).not.toBeNull();
+
+    if (!stageBox) {
       return;
     }
 
-    window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ = 0;
+    await page.keyboard.press("t");
+    await pauseForUi(page);
+    await page.mouse.click(stageBox.x + stageBox.width * 0.5, stageBox.y + 240);
 
-    if (editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__) {
-      editor.dispatchCanvasPointerDown =
-        editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__;
-    }
+    const snapshot = await getStateSnapshot(page);
+    const textNode = snapshot.nodes.find(
+      (node) => node.id === snapshot.selectedNodeId
+    );
 
-    editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__ =
-      editor.dispatchCanvasPointerDown.bind(editor);
-    editor.dispatchCanvasPointerDown = (info) => {
-      window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ += 1;
-      return editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__(info);
-    };
-  });
-
-  await expect
-    .poll(async () => (await getStateSnapshot(page)).activeTool)
-    .toBe("pointer");
-  await expect(page.locator("[data-node-id]")).toHaveCount(2);
-
-  await replayTextAttempts(page);
-  await expect
-    .poll(async () => (await getStateSnapshot(page)).nodes.length)
-    .toBe(4);
-  await expect(page.locator("[data-node-id]")).toHaveCount(3);
-});
-
-test("placing a new text node uses the starter text preset", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-
-  const stage = page.getByTestId("canvas-stage");
-  const stageBox = await stage.boundingBox();
-
-  expect(stageBox).not.toBeNull();
-
-  if (!stageBox) {
-    return;
+    expect(textNode).toMatchObject({
+      appearance: {
+        fills: [{ enabled: true, opacity: 1, paint: { color: "#000000" } }],
+        strokes: [],
+      },
+      fontSize: 100,
+      text: "YOUR TEXT",
+      tracking: 0,
+      type: "text",
+      warp: {
+        kind: "none",
+      },
+    });
+    await expect(page.getByTestId("appearance-fills-item")).toHaveCount(1);
+    await expect(page.getByTestId("appearance-strokes-item")).toHaveCount(0);
   }
-
-  await page.keyboard.press("t");
-  await pauseForUi(page);
-  await page.mouse.click(stageBox.x + stageBox.width * 0.5, stageBox.y + 240);
-
-  const snapshot = await getStateSnapshot(page);
-  const textNode = snapshot.nodes.find(
-    (node) => node.id === snapshot.selectedNodeId
-  );
-
-  expect(textNode).toMatchObject({
-    appearance: {
-      fills: [{ enabled: true, opacity: 1, paint: { color: "#000000" } }],
-      strokes: [],
-    },
-    fontSize: 100,
-    text: "YOUR TEXT",
-    tracking: 0,
-    type: "text",
-    warp: {
-      kind: "none",
-    },
-  });
-  await expect(page.getByTestId("appearance-fills-item")).toHaveCount(1);
-  await expect(page.getByTestId("appearance-strokes-item")).toHaveCount(0);
-});
+);

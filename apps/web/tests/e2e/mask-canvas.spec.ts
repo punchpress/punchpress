@@ -80,122 +80,126 @@ const readCanvas = async (
   });
 };
 
-test("a painted reveal shows the layer only inside, and disabling shows all of it", async ({
-  page,
-}) => {
-  await open(page, [
-    image(
-      "photo",
-      0,
-      200,
-      encodePngDataUrl(200, 200, () => [255, 0, 0, 255])
-    ),
-  ]);
-  const [background] = await readCanvas(page, [[400, 100]]);
+test(
+  "a painted reveal shows the layer only inside, and disabling shows all of it",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      image(
+        "photo",
+        0,
+        200,
+        encodePngDataUrl(200, 200, () => [255, 0, 0, 255])
+      ),
+    ]);
+    const [background] = await readCanvas(page, [[400, 100]]);
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    editor?.select("photo");
-    editor?.addMask("hide");
-    editor?.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
-  });
-  await page.keyboard.press("b");
-  const origin = await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const host = editor?.hostRef?.getBoundingClientRect();
-    return {
-      x: (host?.left ?? 0) - (editor?.viewerRef?.getScrollLeft() ?? 0),
-      y: (host?.top ?? 0) - (editor?.viewerRef?.getScrollTop() ?? 0),
-    };
-  });
-  await page.mouse.move(origin.x + 60, origin.y + 100);
-  await page.mouse.down();
-  await page.mouse.move(origin.x + 140, origin.y + 100, { steps: 10 });
-  await page.mouse.up();
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor?.select("photo");
+      editor?.addMask("hide");
+      editor?.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
+    });
+    await page.keyboard.press("b");
+    const origin = await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const host = editor?.hostRef?.getBoundingClientRect();
+      return {
+        x: (host?.left ?? 0) - (editor?.viewerRef?.getScrollLeft() ?? 0),
+        y: (host?.top ?? 0) - (editor?.viewerRef?.getScrollTop() ?? 0),
+      };
+    });
+    await page.mouse.move(origin.x + 60, origin.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(origin.x + 140, origin.y + 100, { steps: 10 });
+    await page.mouse.up();
 
-  expect(
-    await readCanvas(page, [
-      [100, 100],
-      [100, 30],
-      [180, 180],
-    ])
-  ).toEqual([RED, background, background]);
+    expect(
+      await readCanvas(page, [
+        [100, 100],
+        [100, 30],
+        [180, 180],
+      ])
+    ).toEqual([RED, background, background]);
 
-  await page.evaluate(() =>
-    window.__PUNCHPRESS_EDITOR__?.setMask({ enabled: false }, "photo")
-  );
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setMask({ enabled: false }, "photo")
+    );
 
-  expect(
-    await readCanvas(page, [
-      [100, 100],
-      [100, 30],
-      [180, 180],
-    ])
-  ).toEqual([RED, RED, RED]);
+    expect(
+      await readCanvas(page, [
+        [100, 100],
+        [100, 30],
+        [180, 180],
+      ])
+    ).toEqual([RED, RED, RED]);
 
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    editor?.setMask({ enabled: true }, "photo");
-    editor?.viewMask("photo");
-  });
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor?.setMask({ enabled: true }, "photo");
+      editor?.viewMask("photo");
+    });
 
-  // Mask view: the mask alone, white where revealed, black where hidden.
-  expect(
-    await readCanvas(page, [
-      [100, 100],
-      [100, 30],
-    ])
-  ).toEqual([
-    [255, 255, 255],
-    [0, 0, 0],
-  ]);
-});
+    // Mask view: the mask alone, white where revealed, black where hidden.
+    expect(
+      await readCanvas(page, [
+        [100, 100],
+        [100, 30],
+      ])
+    ).toEqual([
+      [255, 255, 255],
+      [0, 0, 0],
+    ]);
+  }
+);
 
-test("a clip group shows its texture only inside the base", async ({
-  page,
-}) => {
-  await open(page, [
-    // Opaque blue on the left half, clear on the right.
-    image(
-      "base",
-      0,
-      100,
-      encodePngDataUrl(100, 100, (x) =>
-        x < 50 ? [0, 0, 255, 255] : [0, 0, 0, 0]
-      )
-    ),
-    image(
-      "texture",
-      0,
-      200,
-      encodePngDataUrl(200, 200, () => [255, 0, 0, 255]),
-      {
-        clipped: true,
-      }
-    ),
-  ]);
-  const [background] = await readCanvas(page, [[400, 100]]);
+test(
+  "a clip group shows its texture only inside the base",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      // Opaque blue on the left half, clear on the right.
+      image(
+        "base",
+        0,
+        100,
+        encodePngDataUrl(100, 100, (x) =>
+          x < 50 ? [0, 0, 255, 255] : [0, 0, 0, 0]
+        )
+      ),
+      image(
+        "texture",
+        0,
+        200,
+        encodePngDataUrl(200, 200, () => [255, 0, 0, 255]),
+        {
+          clipped: true,
+        }
+      ),
+    ]);
+    const [background] = await readCanvas(page, [[400, 100]]);
 
-  expect(
-    await readCanvas(page, [
-      [25, 50],
-      [75, 50],
-      [150, 150],
-    ])
-  ).toEqual([RED, background, background]);
+    expect(
+      await readCanvas(page, [
+        [25, 50],
+        [75, 50],
+        [150, 150],
+      ])
+    ).toEqual([RED, background, background]);
 
-  await page.evaluate(() =>
-    window.__PUNCHPRESS_EDITOR__?.toggleClipping(["texture"])
-  );
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.toggleClipping(["texture"])
+    );
 
-  expect(
-    await readCanvas(page, [
-      [25, 50],
-      [75, 50],
-      [150, 150],
-    ])
-  ).toEqual([RED, RED, RED]);
-});
+    expect(
+      await readCanvas(page, [
+        [25, 50],
+        [75, 50],
+        [150, 150],
+      ])
+    ).toEqual([RED, RED, RED]);
+  }
+);
 
 const board = (width: number, height: number) => ({
   background: "#ffffff",
@@ -274,314 +278,332 @@ const getExportDifference = async (
   return worst;
 };
 
-test("the canvas matches PNG export for every mask case at 100%", async ({
-  page,
-}) => {
-  await open(
-    page,
-    MASK_SCENE_NODES.map((node) =>
-      node.id === "board" ? { ...node, background: "#ffffff" } : node
-    )
-  );
-  await setViewport(page, { x: -100, y: -100, zoom: 1 });
+test(
+  "the canvas matches PNG export for every mask case at 100%",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(
+      page,
+      MASK_SCENE_NODES.map((node) =>
+        node.id === "board" ? { ...node, background: "#ffffff" } : node
+      )
+    );
+    await setViewport(page, { x: -100, y: -100, zoom: 1 });
 
-  expect(
-    await getExportDifference(page, { height: 100, width: 340 })
-  ).toBeLessThanOrEqual(2);
-});
+    expect(
+      await getExportDifference(page, { height: 100, width: 340 })
+    ).toBeLessThanOrEqual(2);
+  }
+);
 
-test("a Hide All vector mask hides its layer, faded by density", async ({
-  page,
-}) => {
-  const hideAll = (density: number) => ({
-    vectorMask: {
-      contours: [],
-      density,
-      enabled: true,
-      feather: 0,
-      fillRule: "nonzero",
-      invert: false,
-      linked: true,
-      placement: null,
-    },
-  });
+test(
+  "a Hide All vector mask hides its layer, faded by density",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const hideAll = (density: number) => ({
+      vectorMask: {
+        contours: [],
+        density,
+        enabled: true,
+        feather: 0,
+        fillRule: "nonzero",
+        invert: false,
+        linked: true,
+        placement: null,
+      },
+    });
 
-  await open(page, [
-    board(110, 60),
-    image("hidden", 10, 40, GREEN_FILL, {
-      ...hideAll(1),
-      parentId: "board",
-      transform: at(10, 10),
-    }),
-    image("faded", 60, 40, GREEN_FILL, {
-      ...hideAll(0.5),
-      parentId: "board",
-      transform: at(60, 10),
-    }),
-  ]);
-  await setViewport(page, { x: -100, y: -100, zoom: 1 });
+    await open(page, [
+      board(110, 60),
+      image("hidden", 10, 40, GREEN_FILL, {
+        ...hideAll(1),
+        parentId: "board",
+        transform: at(10, 10),
+      }),
+      image("faded", 60, 40, GREEN_FILL, {
+        ...hideAll(0.5),
+        parentId: "board",
+        transform: at(60, 10),
+      }),
+    ]);
+    await setViewport(page, { x: -100, y: -100, zoom: 1 });
 
-  expect(
-    await readCanvas(page, [
-      [30, 30],
-      [80, 30],
-    ])
-  ).toEqual([
-    [255, 255, 255],
-    [127, 255, 127],
-  ]);
-  expect(
-    await getExportDifference(page, { height: 60, width: 110 })
-  ).toBeLessThanOrEqual(2);
-});
+    expect(
+      await readCanvas(page, [
+        [30, 30],
+        [80, 30],
+      ])
+    ).toEqual([
+      [255, 255, 255],
+      [127, 255, 127],
+    ]);
+    expect(
+      await getExportDifference(page, { height: 60, width: 110 })
+    ).toBeLessThanOrEqual(2);
+  }
+);
 
 // Outside = 255 and a fully revealed plane: the mask changes nothing, so no
 // seam shows where the plane's bounds land mid-pixel, and the feather (in a
 // mask space scaled 3×) reaches far enough that the edges do not darken.
-test("a feathered Reveal All mask leaves its layer whole at a fractional zoom", async ({
-  page,
-}) => {
-  await open(page, [
-    board(140, 140),
-    image("edge", 50, 40, GREEN_FILL, {
-      mask: {
-        assetId: null,
-        bounds: { height: 20, width: 20, x: 10, y: 10 },
-        density: 1,
-        enabled: true,
-        feather: 4,
-        linked: true,
-        outside: 255,
-        placement: null,
-        src: encodePngDataUrl(20, 20, () => [0, 0, 0, 255]),
-      },
-      parentId: "board",
-      // Scaled 3× about its center: document 10..130.
-      transform: { rotation: 0, scaleX: 3, scaleY: 3, x: 50, y: 50 },
-    }),
-  ]);
-  await setViewport(page, { x: -100, y: -100, zoom: 2.37 });
-
-  const points: [number, number][] = [];
-
-  for (let y = 13; y <= 127; y += 0.5) {
-    for (let x = 13; x <= 127; x += 0.5) {
-      points.push([x, y]);
-    }
-  }
-
-  const pixels = await readCanvas(page, points);
-  const worst = Math.max(
-    ...pixels.map(([r, g, b]) =>
-      Math.max(Math.abs(r), Math.abs(g - 255), Math.abs(b))
-    )
-  );
-
-  expect(worst).toBeLessThanOrEqual(2);
-});
-
-test("an unlinked mask stays put while its layer's drag previews", async ({
-  page,
-}) => {
-  await open(page, [
-    image(
-      "photo",
-      0,
-      100,
-      encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
-      {
+test(
+  "a feathered Reveal All mask leaves its layer whole at a fractional zoom",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      board(140, 140),
+      image("edge", 50, 40, GREEN_FILL, {
         mask: {
           assetId: null,
-          bounds: { height: 20, width: 20, x: 0, y: 0 },
+          bounds: { height: 20, width: 20, x: 10, y: 10 },
           density: 1,
           enabled: true,
-          feather: 0,
-          linked: false,
-          outside: 0,
-          placement: [1, 0, 0, 1, 40, 40],
+          feather: 4,
+          linked: true,
+          outside: 255,
+          placement: null,
           src: encodePngDataUrl(20, 20, () => [0, 0, 0, 255]),
         },
+        parentId: "board",
+        // Scaled 3× about its center: document 10..130.
+        transform: { rotation: 0, scaleX: 3, scaleY: 3, x: 50, y: 50 },
+      }),
+    ]);
+    await setViewport(page, { x: -100, y: -100, zoom: 2.37 });
+
+    const points: [number, number][] = [];
+
+    for (let y = 13; y <= 127; y += 0.5) {
+      for (let x = 13; x <= 127; x += 0.5) {
+        points.push([x, y]);
       }
-    ),
-  ]);
-  const [background] = await readCanvas(page, [[300, 300]]);
+    }
 
-  await page.evaluate(() =>
-    window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
-      delta: { x: 30, y: 0 },
-      effectiveNodeIdSet: new Set(["photo"]),
-      nodeIdSet: new Set(["photo"]),
-      nodeIds: ["photo"],
-    })
-  );
-
-  expect(
-    await readCanvas(page, [
-      [50, 50],
-      [80, 50],
-    ])
-  ).toEqual([RED, background]);
-});
-
-test("a masked layer follows its group's resize preview", async ({ page }) => {
-  await open(page, [
-    {
-      id: "art",
-      name: "art",
-      opacity: 1,
-      parentId: "root",
-      transform: at(0, 0),
-      type: "group",
-      visible: true,
-    },
-    image(
-      "photo",
-      0,
-      100,
-      encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
-      {
-        mask: {
-          assetId: null,
-          bounds: { height: 20, width: 20, x: 0, y: 0 },
-          density: 1,
-          enabled: true,
-          feather: 0,
-          linked: true,
-          outside: 255,
-          placement: null,
-          src: encodePngDataUrl(20, 20, () => [0, 0, 0, 0]),
-        },
-        parentId: "art",
-      }
-    ),
-  ]);
-  const [background] = await readCanvas(page, [[300, 300]]);
-
-  await page.evaluate(() =>
-    window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
-      effectiveNodeIdSet: new Set(["photo"]),
-      nodeIdSet: new Set(["art", "photo"]),
-      nodeIds: ["art"],
-      resize: { anchorCanvas: { x: 0, y: 0 }, scale: 2 },
-    })
-  );
-
-  expect(
-    await readCanvas(page, [
-      [30, 30],
-      [50, 50],
-      [150, 150],
-    ])
-  ).toEqual([background, RED, RED]);
-});
-
-test("a clipped layer in mask view shows its mask past the base", async ({
-  page,
-}) => {
-  await open(page, [
-    image(
-      "base",
-      0,
-      100,
-      encodePngDataUrl(100, 100, (x) =>
-        x < 50 ? [0, 0, 255, 255] : [0, 0, 0, 0]
+    const pixels = await readCanvas(page, points);
+    const worst = Math.max(
+      ...pixels.map(([r, g, b]) =>
+        Math.max(Math.abs(r), Math.abs(g - 255), Math.abs(b))
       )
-    ),
-    image(
-      "texture",
-      0,
-      100,
-      encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
-      {
-        clipped: true,
-        mask: {
-          assetId: null,
-          bounds: { height: 20, width: 20, x: 0, y: 0 },
-          density: 1,
-          enabled: true,
-          feather: 0,
-          linked: true,
-          outside: 255,
-          placement: null,
-          src: encodePngDataUrl(20, 20, () => [0, 0, 0, 0]),
-        },
-      }
-    ),
-  ]);
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.viewMask("texture"));
+    );
 
-  expect(
-    await readCanvas(page, [
-      [75, 50],
-      [10, 10],
-    ])
-  ).toEqual([
-    [255, 255, 255],
-    [0, 0, 0],
-  ]);
-});
+    expect(worst).toBeLessThanOrEqual(2);
+  }
+);
+
+test(
+  "an unlinked mask stays put while its layer's drag previews",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      image(
+        "photo",
+        0,
+        100,
+        encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
+        {
+          mask: {
+            assetId: null,
+            bounds: { height: 20, width: 20, x: 0, y: 0 },
+            density: 1,
+            enabled: true,
+            feather: 0,
+            linked: false,
+            outside: 0,
+            placement: [1, 0, 0, 1, 40, 40],
+            src: encodePngDataUrl(20, 20, () => [0, 0, 0, 255]),
+          },
+        }
+      ),
+    ]);
+    const [background] = await readCanvas(page, [[300, 300]]);
+
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
+        delta: { x: 30, y: 0 },
+        effectiveNodeIdSet: new Set(["photo"]),
+        nodeIdSet: new Set(["photo"]),
+        nodeIds: ["photo"],
+      })
+    );
+
+    expect(
+      await readCanvas(page, [
+        [50, 50],
+        [80, 50],
+      ])
+    ).toEqual([RED, background]);
+  }
+);
+
+test(
+  "a masked layer follows its group's resize preview",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      {
+        id: "art",
+        name: "art",
+        opacity: 1,
+        parentId: "root",
+        transform: at(0, 0),
+        type: "group",
+        visible: true,
+      },
+      image(
+        "photo",
+        0,
+        100,
+        encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
+        {
+          mask: {
+            assetId: null,
+            bounds: { height: 20, width: 20, x: 0, y: 0 },
+            density: 1,
+            enabled: true,
+            feather: 0,
+            linked: true,
+            outside: 255,
+            placement: null,
+            src: encodePngDataUrl(20, 20, () => [0, 0, 0, 0]),
+          },
+          parentId: "art",
+        }
+      ),
+    ]);
+    const [background] = await readCanvas(page, [[300, 300]]);
+
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
+        effectiveNodeIdSet: new Set(["photo"]),
+        nodeIdSet: new Set(["art", "photo"]),
+        nodeIds: ["art"],
+        resize: { anchorCanvas: { x: 0, y: 0 }, scale: 2 },
+      })
+    );
+
+    expect(
+      await readCanvas(page, [
+        [30, 30],
+        [50, 50],
+        [150, 150],
+      ])
+    ).toEqual([background, RED, RED]);
+  }
+);
+
+test(
+  "a clipped layer in mask view shows its mask past the base",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await open(page, [
+      image(
+        "base",
+        0,
+        100,
+        encodePngDataUrl(100, 100, (x) =>
+          x < 50 ? [0, 0, 255, 255] : [0, 0, 0, 0]
+        )
+      ),
+      image(
+        "texture",
+        0,
+        100,
+        encodePngDataUrl(100, 100, () => [255, 0, 0, 255]),
+        {
+          clipped: true,
+          mask: {
+            assetId: null,
+            bounds: { height: 20, width: 20, x: 0, y: 0 },
+            density: 1,
+            enabled: true,
+            feather: 0,
+            linked: true,
+            outside: 255,
+            placement: null,
+            src: encodePngDataUrl(20, 20, () => [0, 0, 0, 0]),
+          },
+        }
+      ),
+    ]);
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.viewMask("texture")
+    );
+
+    expect(
+      await readCanvas(page, [
+        [75, 50],
+        [10, 10],
+      ])
+    ).toEqual([
+      [255, 255, 255],
+      [0, 0, 0],
+    ]);
+  }
+);
 
 // More distinct leaves than the decoded-image allowance must settle, not
 // evict and re-decode each other forever.
-test("a masked group of many vector leaves stops repainting once decoded", async ({
-  page,
-}) => {
-  const leaves = Array.from({ length: 70 }, (_, index) => ({
-    ...createDefaultShapeNode("polygon"),
-    appearance: {
-      fills: [
-        {
-          enabled: true,
-          id: "fill",
-          opacity: 1,
-          paint: {
-            color: `#${(index * 3).toString(16).padStart(2, "0")}0000`,
-            kind: "solid",
+test(
+  "a masked group of many vector leaves stops repainting once decoded",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const leaves = Array.from({ length: 70 }, (_, index) => ({
+      ...createDefaultShapeNode("polygon"),
+      appearance: {
+        fills: [
+          {
+            enabled: true,
+            id: "fill",
+            opacity: 1,
+            paint: {
+              color: `#${(index * 3).toString(16).padStart(2, "0")}0000`,
+              kind: "solid",
+            },
           },
-        },
-      ],
-      strokes: [],
-    },
-    height: 10,
-    id: `leaf-${index}`,
-    parentId: "group",
-    transform: at((index % 10) * 12, Math.floor(index / 10) * 12),
-    width: 10,
-  }));
+        ],
+        strokes: [],
+      },
+      height: 10,
+      id: `leaf-${index}`,
+      parentId: "group",
+      transform: at((index % 10) * 12, Math.floor(index / 10) * 12),
+      width: 10,
+    }));
 
-  await open(page, [
-    {
-      id: "group",
-      name: "Group",
-      opacity: 1,
-      parentId: "root",
-      transform: at(0, 0),
-      type: "group",
-      visible: true,
-    },
-    ...leaves,
-  ]);
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    editor?.select("group");
-    editor?.addMask("hide");
-    editor?.setMask({ density: 0.5 }, "group");
-  });
-  await page.waitForTimeout(1000);
+    await open(page, [
+      {
+        id: "group",
+        name: "Group",
+        opacity: 1,
+        parentId: "root",
+        transform: at(0, 0),
+        type: "group",
+        visible: true,
+      },
+      ...leaves,
+    ]);
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor?.select("group");
+      editor?.addMask("hide");
+      editor?.setMask({ density: 0.5 }, "group");
+    });
+    await page.waitForTimeout(1000);
 
-  const paints = await page.evaluate(async () => {
-    const { prototype } = CanvasRenderingContext2D;
-    const drawImage = prototype.drawImage;
-    let count = 0;
+    const paints = await page.evaluate(async () => {
+      const { prototype } = CanvasRenderingContext2D;
+      const drawImage = prototype.drawImage;
+      let count = 0;
 
-    prototype.drawImage = function (...args) {
-      count += 1;
-      return drawImage.apply(this, args as never);
-    };
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    prototype.drawImage = drawImage;
-    return count;
-  });
+      prototype.drawImage = function (...args) {
+        count += 1;
+        return drawImage.apply(this, args as never);
+      };
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      prototype.drawImage = drawImage;
+      return count;
+    });
 
-  expect(paints).toBe(0);
-});
+    expect(paints).toBe(0);
+  }
+);

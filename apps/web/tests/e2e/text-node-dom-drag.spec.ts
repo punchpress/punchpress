@@ -48,127 +48,131 @@ const isNear = (left, right, tolerance = 2) => {
   return Math.abs(left - right) <= tolerance;
 };
 
-test("single-node drag keeps the node wrapper off the render path through drop", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await installRenderCounterSink(page);
-  await loadDocumentFixture(page, "text-node-move.svg");
-  const nodeId = "move-node";
+test(
+  "single-node drag keeps the node wrapper off the render path through drop",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await installRenderCounterSink(page);
+    await loadDocumentFixture(page, "text-node-move.svg");
+    const nodeId = "move-node";
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
-  await pauseForUi(page);
-  await waitForNodeReady(page, nodeId);
-  await resetRenderCounter(page, "render.canvas.node");
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await pauseForUi(page);
+    await waitForNodeReady(page, nodeId);
+    await resetRenderCounter(page, "render.canvas.node");
 
-  const beforeNode = await getDebugNode(page, nodeId);
-  const beforeRect = beforeNode?.elementRect;
+    const beforeNode = await getDebugNode(page, nodeId);
+    const beforeRect = beforeNode?.elementRect;
 
-  await page.mouse.move(
-    beforeRect.x + beforeRect.width / 2,
-    beforeRect.y + beforeRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    beforeRect.x + beforeRect.width / 2 + 140,
-    beforeRect.y + beforeRect.height / 2 + 80,
-    { steps: 12 }
-  );
+    await page.mouse.move(
+      beforeRect.x + beforeRect.width / 2,
+      beforeRect.y + beforeRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      beforeRect.x + beforeRect.width / 2 + 140,
+      beforeRect.y + beforeRect.height / 2 + 80,
+      { steps: 12 }
+    );
 
-  await expect
-    .poll(async () => {
-      const currentNode = await getDebugNode(page, nodeId);
-      const renderCount = await getRenderCounter(page, "render.canvas.node");
+    await expect
+      .poll(async () => {
+        const currentNode = await getDebugNode(page, nodeId);
+        const renderCount = await getRenderCounter(page, "render.canvas.node");
 
-      return (
-        renderCount === 0 &&
-        isNear(currentNode.elementRect.x - beforeRect.x, 140) &&
-        isNear(currentNode.elementRect.y - beforeRect.y, 80) &&
-        currentNode.transform.x === beforeNode.transform.x &&
-        currentNode.transform.y === beforeNode.transform.y
-      );
-    })
-    .toBe(true);
+        return (
+          renderCount === 0 &&
+          isNear(currentNode.elementRect.x - beforeRect.x, 140) &&
+          isNear(currentNode.elementRect.y - beforeRect.y, 80) &&
+          currentNode.transform.x === beforeNode.transform.x &&
+          currentNode.transform.y === beforeNode.transform.y
+        );
+      })
+      .toBe(true);
 
-  await page.mouse.up();
+    await page.mouse.up();
 
-  await expect
-    .poll(async () => {
-      const currentNode = await getDebugNode(page, nodeId);
-      const renderCount = await getRenderCounter(page, "render.canvas.node");
+    await expect
+      .poll(async () => {
+        const currentNode = await getDebugNode(page, nodeId);
+        const renderCount = await getRenderCounter(page, "render.canvas.node");
 
-      return (
-        renderCount === 0 &&
-        isNear(currentNode.transform.x - beforeNode.transform.x, 140) &&
-        isNear(currentNode.transform.y - beforeNode.transform.y, 80)
-      );
-    })
-    .toBe(true);
-});
+        return (
+          renderCount === 0 &&
+          isNear(currentNode.transform.x - beforeNode.transform.x, 140) &&
+          isNear(currentNode.transform.y - beforeNode.transform.y, 80)
+        );
+      })
+      .toBe(true);
+  }
+);
 
-test("multiselect drag keeps node wrappers off the render path through drop", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await installRenderCounterSink(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.svg");
+test(
+  "multiselect drag keeps node wrappers off the render path through drop",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await installRenderCounterSink(page);
+    await loadDocumentFixture(page, "text-node-rotate-group.svg");
 
-  await page.getByRole("button", { name: "Rotate first" }).first().click();
-  await shiftClickLayer(page, "Rotate second");
-  await pauseForUi(page);
-  await waitForNodeReady(page, "rotate-first-node");
-  await waitForNodeReady(page, "rotate-second-node");
-  await resetRenderCounter(page, "render.canvas.node");
+    await page.getByRole("button", { name: "Rotate first" }).first().click();
+    await shiftClickLayer(page, "Rotate second");
+    await pauseForUi(page);
+    await waitForNodeReady(page, "rotate-first-node");
+    await waitForNodeReady(page, "rotate-second-node");
+    await resetRenderCounter(page, "render.canvas.node");
 
-  const beforeFirst = await getDebugNode(page, "rotate-first-node");
-  const beforeSecond = await getDebugNode(page, "rotate-second-node");
+    const beforeFirst = await getDebugNode(page, "rotate-first-node");
+    const beforeSecond = await getDebugNode(page, "rotate-second-node");
 
-  await page.mouse.move(
-    beforeFirst.elementRect.x + beforeFirst.elementRect.width / 2,
-    beforeFirst.elementRect.y + beforeFirst.elementRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    beforeFirst.elementRect.x + beforeFirst.elementRect.width / 2 + 140,
-    beforeFirst.elementRect.y + beforeFirst.elementRect.height / 2 + 80,
-    { steps: 12 }
-  );
+    await page.mouse.move(
+      beforeFirst.elementRect.x + beforeFirst.elementRect.width / 2,
+      beforeFirst.elementRect.y + beforeFirst.elementRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      beforeFirst.elementRect.x + beforeFirst.elementRect.width / 2 + 140,
+      beforeFirst.elementRect.y + beforeFirst.elementRect.height / 2 + 80,
+      { steps: 12 }
+    );
 
-  await expect
-    .poll(async () => {
-      const firstNode = await getDebugNode(page, "rotate-first-node");
-      const secondNode = await getDebugNode(page, "rotate-second-node");
-      const renderCount = await getRenderCounter(page, "render.canvas.node");
+    await expect
+      .poll(async () => {
+        const firstNode = await getDebugNode(page, "rotate-first-node");
+        const secondNode = await getDebugNode(page, "rotate-second-node");
+        const renderCount = await getRenderCounter(page, "render.canvas.node");
 
-      return (
-        renderCount === 0 &&
-        isNear(firstNode.elementRect.x - beforeFirst.elementRect.x, 140) &&
-        isNear(firstNode.elementRect.y - beforeFirst.elementRect.y, 80) &&
-        isNear(secondNode.elementRect.x - beforeSecond.elementRect.x, 140) &&
-        isNear(secondNode.elementRect.y - beforeSecond.elementRect.y, 80) &&
-        firstNode.transform.x === beforeFirst.transform.x &&
-        firstNode.transform.y === beforeFirst.transform.y &&
-        secondNode.transform.x === beforeSecond.transform.x &&
-        secondNode.transform.y === beforeSecond.transform.y
-      );
-    })
-    .toBe(true);
+        return (
+          renderCount === 0 &&
+          isNear(firstNode.elementRect.x - beforeFirst.elementRect.x, 140) &&
+          isNear(firstNode.elementRect.y - beforeFirst.elementRect.y, 80) &&
+          isNear(secondNode.elementRect.x - beforeSecond.elementRect.x, 140) &&
+          isNear(secondNode.elementRect.y - beforeSecond.elementRect.y, 80) &&
+          firstNode.transform.x === beforeFirst.transform.x &&
+          firstNode.transform.y === beforeFirst.transform.y &&
+          secondNode.transform.x === beforeSecond.transform.x &&
+          secondNode.transform.y === beforeSecond.transform.y
+        );
+      })
+      .toBe(true);
 
-  await page.mouse.up();
+    await page.mouse.up();
 
-  await expect
-    .poll(async () => {
-      const firstNode = await getDebugNode(page, "rotate-first-node");
-      const secondNode = await getDebugNode(page, "rotate-second-node");
-      const renderCount = await getRenderCounter(page, "render.canvas.node");
+    await expect
+      .poll(async () => {
+        const firstNode = await getDebugNode(page, "rotate-first-node");
+        const secondNode = await getDebugNode(page, "rotate-second-node");
+        const renderCount = await getRenderCounter(page, "render.canvas.node");
 
-      return (
-        renderCount === 0 &&
-        isNear(firstNode.transform.x - beforeFirst.transform.x, 140) &&
-        isNear(firstNode.transform.y - beforeFirst.transform.y, 80) &&
-        isNear(secondNode.transform.x - beforeSecond.transform.x, 140) &&
-        isNear(secondNode.transform.y - beforeSecond.transform.y, 80)
-      );
-    })
-    .toBe(true);
-});
+        return (
+          renderCount === 0 &&
+          isNear(firstNode.transform.x - beforeFirst.transform.x, 140) &&
+          isNear(firstNode.transform.y - beforeFirst.transform.y, 80) &&
+          isNear(secondNode.transform.x - beforeSecond.transform.x, 140) &&
+          isNear(secondNode.transform.y - beforeSecond.transform.y, 80)
+        );
+      })
+      .toBe(true);
+  }
+);

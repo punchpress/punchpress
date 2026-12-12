@@ -176,57 +176,69 @@ const newPage = async (browser: Browser, videoDir?: string) => {
   return context.newPage();
 };
 
-test("two people and an MCP agent edit one room", async ({ browser }) => {
-  const ada = await newPage(browser);
-  const grace = await newPage(browser);
+test(
+  "two people and an MCP agent edit one room",
+  { tag: ["@sync"] },
+  async ({ browser }) => {
+    const ada = await newPage(browser);
+    const grace = await newPage(browser);
 
-  const agent = await runRoomScenario(ada, grace);
+    const agent = await runRoomScenario(ada, grace);
 
-  if (REPORT_DIR) {
-    await captureThemes({ ada, grace }, REPORT_DIR, "room");
+    if (REPORT_DIR) {
+      await captureThemes({ ada, grace }, REPORT_DIR, "room");
+    }
+
+    await agent.close();
+    await expect(cursorOf(ada, "Claude")).toHaveCount(0);
+    await ada.context().close();
+    await grace.context().close();
   }
+);
 
-  await agent.close();
-  await expect(cursorOf(ada, "Claude")).toHaveCount(0);
-  await ada.context().close();
-  await grace.context().close();
-});
+test(
+  "painted pixels reach the other person at the idle checkpoint",
+  { tag: ["@sync"] },
+  async ({ browser }) => {
+    const ada = await newPage(browser);
+    const grace = await newPage(browser);
+    await openRoom(ada, { name: "Ada", room: "paint", syncUrl: server.url });
+    await openRoom(grace, {
+      name: "Grace",
+      room: "paint",
+      syncUrl: server.url,
+    });
+    const agent = await connectAgent(server.url, "paint");
+    await agent.edit([
+      {
+        id: "photo",
+        op: "place_image",
+        source: { dataUrl: PNG_2x1 },
+        width: 600,
+        x: 0,
+        y: 0,
+      },
+    ]);
+    await expect
+      .poll(() => assetSrcOf(grace, "photo"))
+      .toContain(`${server.url}/uploads/`);
+    const uploadedSrc = await assetSrcOf(grace, "photo");
 
-test("painted pixels reach the other person at the idle checkpoint", async ({
-  browser,
-}) => {
-  const ada = await newPage(browser);
-  const grace = await newPage(browser);
-  await openRoom(ada, { name: "Ada", room: "paint", syncUrl: server.url });
-  await openRoom(grace, { name: "Grace", room: "paint", syncUrl: server.url });
-  const agent = await connectAgent(server.url, "paint");
-  await agent.edit([
-    {
-      id: "photo",
-      op: "place_image",
-      source: { dataUrl: PNG_2x1 },
-      width: 600,
-      x: 0,
-      y: 0,
-    },
-  ]);
-  await expect
-    .poll(() => assetSrcOf(grace, "photo"))
-    .toContain(`${server.url}/uploads/`);
-  const uploadedSrc = await assetSrcOf(grace, "photo");
+    await paintAcross(ada, "photo");
+    await expect
+      .poll(() => assetSrcOf(grace, "photo"), { timeout: 8000 })
+      .not.toBe(uploadedSrc);
+    expect(await assetSrcOf(grace, "photo")).toContain(
+      `${server.url}/uploads/`
+    );
 
-  await paintAcross(ada, "photo");
-  await expect
-    .poll(() => assetSrcOf(grace, "photo"), { timeout: 8000 })
-    .not.toBe(uploadedSrc);
-  expect(await assetSrcOf(grace, "photo")).toContain(`${server.url}/uploads/`);
+    await agent.close();
+    await ada.context().close();
+    await grace.context().close();
+  }
+);
 
-  await agent.close();
-  await ada.context().close();
-  await grace.context().close();
-});
-
-test("demo video", async ({ browser }) => {
+test("demo video", { tag: ["@sync"] }, async ({ browser }) => {
   test.skip(
     !(process.env.PP_SYNC_DEMO && REPORT_DIR),
     "PP_SYNC_DEMO=1 and PP_SYNC_REPORT_DIR record the demo"

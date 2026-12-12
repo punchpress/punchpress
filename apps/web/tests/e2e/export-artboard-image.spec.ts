@@ -45,38 +45,48 @@ const exportAs = async (page, fileName: string) => {
   return page.evaluate(() => window.__SAVE_PICKER__);
 };
 
-test("Export writes the document's artboard as PNG or JPG", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(
-    page,
-    createPunchFileFromNodes([artboard("Poster", 0)] as never)
-  );
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
+test(
+  "Export writes the document's artboard as PNG or JPG",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([artboard("Poster", 0)] as never)
+    );
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
+    );
 
-  const png = await exportAs(page, "Poster.png");
-  expect(png.offered).toEqual(["PNG image", "JPEG image", "SVG"]);
-  expect(png.bytes.slice(0, 4)).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    const png = await exportAs(page, "Poster.png");
+    expect(png.offered).toEqual(["PNG image", "JPEG image", "SVG"]);
+    expect(png.bytes.slice(0, 4)).toEqual([0x89, 0x50, 0x4e, 0x47]);
 
-  const jpg = await exportAs(page, "Poster.jpg");
-  expect(jpg.bytes.slice(0, 3)).toEqual([0xff, 0xd8, 0xff]);
-});
+    const jpg = await exportAs(page, "Poster.jpg");
+    expect(jpg.bytes.slice(0, 3)).toEqual([0xff, 0xd8, 0xff]);
+  }
+);
 
-test("Export offers only SVG with several artboards and none selected", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(
-    page,
-    createPunchFileFromNodes([
-      artboard("Front", 0),
-      artboard("Back", 400),
-    ] as never)
-  );
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
+test(
+  "Export offers only SVG with several artboards and none selected",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([
+        artboard("Front", 0),
+        artboard("Back", 400),
+      ] as never)
+    );
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
+    );
 
-  const svg = await exportAs(page, "Untitled.svg");
-  expect(svg.offered).toEqual(["SVG"]);
-  expect(new TextDecoder().decode(new Uint8Array(svg.bytes))).toContain("<svg");
-});
+    const svg = await exportAs(page, "Untitled.svg");
+    expect(svg.offered).toEqual(["SVG"]);
+    expect(new TextDecoder().decode(new Uint8Array(svg.bytes))).toContain(
+      "<svg"
+    );
+  }
+);

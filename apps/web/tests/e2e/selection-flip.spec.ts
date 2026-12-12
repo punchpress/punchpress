@@ -80,73 +80,80 @@ const getImageQuarterPoints = async (page) => {
   };
 };
 
-test("Shift+H mirrors an image on screen and keeps it in place", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await insertSplitImage(page);
-  await pauseForUi(page);
+test(
+  "Shift+H mirrors an image on screen and keeps it in place",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await insertSplitImage(page);
+    await pauseForUi(page);
 
-  const points = await getImageQuarterPoints(page);
-  await expect
-    .poll(async () => (await readScreenPixel(page, points.left)).r)
-    .toBeGreaterThan(200);
+    const points = await getImageQuarterPoints(page);
+    await expect
+      .poll(async () => (await readScreenPixel(page, points.left)).r)
+      .toBeGreaterThan(200);
 
-  await page.keyboard.press("Shift+H");
-  await pauseForUi(page);
+    await page.keyboard.press("Shift+H");
+    await pauseForUi(page);
 
-  await expect
-    .poll(async () => (await readScreenPixel(page, points.left)).b)
-    .toBeGreaterThan(200);
-  expect((await readScreenPixel(page, points.right)).r).toBeGreaterThan(200);
-  expect(await getImageQuarterPoints(page)).toEqual(points);
-});
+    await expect
+      .poll(async () => (await readScreenPixel(page, points.left)).b)
+      .toBeGreaterThan(200);
+    expect((await readScreenPixel(page, points.right)).r).toBeGreaterThan(200);
+    expect(await getImageQuarterPoints(page)).toEqual(points);
+  }
+);
 
-test("the canvas context menu flips the clicked selection", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "shape-node-transform.svg");
-  const node = page.locator('[data-node-id="shape-node"]');
+test(
+  "the canvas context menu flips the clicked selection",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "shape-node-transform.svg");
+    const node = page.locator('[data-node-id="shape-node"]');
 
-  await node.click();
-  await node.click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Flip vertical" }).click();
-  await pauseForUi(page);
+    await node.click();
+    await node.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Flip vertical" }).click();
+    await pauseForUi(page);
 
-  const scaleY = await page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__.getNode("shape-node").transform.scaleY;
-  });
-  expect(scaleY).toBe(-1);
-});
+    const scaleY = await page.evaluate(() => {
+      return window.__PUNCHPRESS_EDITOR__.getNode("shape-node").transform
+        .scaleY;
+    });
+    expect(scaleY).toBe(-1);
+  }
+);
 
-test("erasing a flipped image removes pixels under the cursor", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await insertSplitImage(page);
-  await page.keyboard.press("Shift+H");
-  await pauseForUi(page);
-  const points = await getImageQuarterPoints(page);
+test(
+  "erasing a flipped image removes pixels under the cursor",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await insertSplitImage(page);
+    await page.keyboard.press("Shift+H");
+    await pauseForUi(page);
+    const points = await getImageQuarterPoints(page);
 
-  await page.keyboard.press("e");
-  await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size: 40 }, "eraser");
-  });
-  await page.mouse.move(points.left.x, points.left.y);
-  await page.mouse.down();
-  await page.mouse.move(points.left.x + 4, points.left.y, { steps: 2 });
-  await page.mouse.up();
-  await page.keyboard.press("v");
-  await page.mouse.move(10, 10);
-  await pauseForUi(page);
+    await page.keyboard.press("e");
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size: 40 }, "eraser");
+    });
+    await page.mouse.move(points.left.x, points.left.y);
+    await page.mouse.down();
+    await page.mouse.move(points.left.x + 4, points.left.y, { steps: 2 });
+    await page.mouse.up();
+    await page.keyboard.press("v");
+    await page.mouse.move(10, 10);
+    await pauseForUi(page);
 
-  // Erased pixels show the canvas behind them instead of blue; the mirrored
-  // spot on the right stays red.
-  await expect
-    .poll(async () => (await readScreenPixel(page, points.left)).g)
-    .toBeGreaterThan(200);
-  const right = await readScreenPixel(page, points.right);
-  expect(right.r).toBeGreaterThan(200);
-  expect(right.g).toBeLessThan(60);
-});
+    // Erased pixels show the canvas behind them instead of blue; the mirrored
+    // spot on the right stays red.
+    await expect
+      .poll(async () => (await readScreenPixel(page, points.left)).g)
+      .toBeGreaterThan(200);
+    const right = await readScreenPixel(page, points.right);
+    expect(right.r).toBeGreaterThan(200);
+    expect(right.g).toBeLessThan(60);
+  }
+);

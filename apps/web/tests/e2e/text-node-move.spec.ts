@@ -244,311 +244,331 @@ const samplePostDropSelectionFrames = (page, rootSelector, nodeId) => {
   );
 };
 
-test("moves a text node around the canvas", async ({ page }) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.svg");
-  const nodeId = "move-node";
+test(
+  "moves a text node around the canvas",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-move.svg");
+    const nodeId = "move-node";
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
 
-  const before = await waitForNodeReady(page, nodeId);
-  await pauseForUi(page);
+    const before = await waitForNodeReady(page, nodeId);
+    await pauseForUi(page);
 
-  await dragNodeBy(page, nodeId, { x: 140, y: 80 });
-  await pauseForUi(page);
+    await dragNodeBy(page, nodeId, { x: 140, y: 80 });
+    await pauseForUi(page);
 
-  const after = await waitForNodeReady(page, nodeId);
+    const after = await waitForNodeReady(page, nodeId);
 
-  expectCoordinateShift(before, after, { x: 140, y: 80 });
-  expectRectShift(before.elementRect, after.elementRect, { x: 140, y: 80 });
-});
+    expectCoordinateShift(before, after, { x: 140, y: 80 });
+    expectRectShift(before.elementRect, after.elementRect, { x: 140, y: 80 });
+  }
+);
 
-test("keeps the selection box aligned after dropping a newly created text node", async ({
-  page,
-}) => {
-  await gotoEditor(page);
+test(
+  "keeps the selection box aligned after dropping a newly created text node",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
 
-  await page.keyboard.press("t");
-  await page.getByTestId("canvas-stage").click({
-    position: { x: 400, y: 300 },
-  });
+    await page.keyboard.press("t");
+    await page.getByTestId("canvas-stage").click({
+      position: { x: 400, y: 300 },
+    });
 
-  const textInput = page.getByTestId("canvas-text-input");
-  await textInput.fill("Hello world");
-  await textInput.press("Enter");
-  await pauseForUi(page);
+    const textInput = page.getByTestId("canvas-text-input");
+    await textInput.fill("Hello world");
+    await textInput.press("Enter");
+    await pauseForUi(page);
 
-  const createdNode = page.locator("[data-node-id]").first();
-  const createdNodeRect = await createdNode.boundingBox();
+    const createdNode = page.locator("[data-node-id]").first();
+    const createdNodeRect = await createdNode.boundingBox();
 
-  expect(createdNodeRect).not.toBeNull();
+    expect(createdNodeRect).not.toBeNull();
 
-  const deselectPoint = {
-    x: (createdNodeRect?.x || 0) + (createdNodeRect?.width || 0) / 2,
-    y: Math.max(140, (createdNodeRect?.y || 0) - 80),
-  };
+    const deselectPoint = {
+      x: (createdNodeRect?.x || 0) + (createdNodeRect?.width || 0) / 2,
+      y: Math.max(140, (createdNodeRect?.y || 0) - 80),
+    };
 
-  await page.mouse.click(deselectPoint.x, deselectPoint.y);
-  await pauseForUi(page);
+    await page.mouse.click(deselectPoint.x, deselectPoint.y);
+    await pauseForUi(page);
 
-  const node = createdNode;
-  await node.click();
+    const node = createdNode;
+    await node.click();
 
-  const nodeId = await node.getAttribute("data-node-id");
+    const nodeId = await node.getAttribute("data-node-id");
 
-  expect(nodeId).not.toBeNull();
+    expect(nodeId).not.toBeNull();
 
-  const before = await waitForNodeReady(page, nodeId);
+    const before = await waitForNodeReady(page, nodeId);
 
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2,
-    before.elementRect.y + before.elementRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2 + 140,
-    before.elementRect.y + before.elementRect.height / 2 + 80,
-    { steps: 12 }
-  );
-  await page.mouse.up();
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2,
+      before.elementRect.y + before.elementRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2 + 140,
+      before.elementRect.y + before.elementRect.height / 2 + 80,
+      { steps: 12 }
+    );
+    await page.mouse.up();
 
-  const samples = await samplePostDropSelectionFrames(
-    page,
-    ".moveable-control-box.canvas-moveable",
-    nodeId
-  );
+    const samples = await samplePostDropSelectionFrames(
+      page,
+      ".moveable-control-box.canvas-moveable",
+      nodeId
+    );
 
-  expect(
-    samples.every((sample) =>
-      expectPreviewHandlesAlignedToRect(sample.handles, sample.rect)
-    )
-  ).toBe(true);
-});
+    expect(
+      samples.every((sample) =>
+        expectPreviewHandlesAlignedToRect(sample.handles, sample.rect)
+      )
+    ).toBe(true);
+  }
+);
 
-test("keeps the selection preview aligned while dragging a text node", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.svg");
-  const nodeId = "move-node";
+test(
+  "keeps the selection preview aligned while dragging a text node",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-move.svg");
+    const nodeId = "move-node";
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
 
-  const before = await waitForNodeReady(page, nodeId);
-  const beforeHandles = await getMoveableHandleCenters(
-    page,
-    ".moveable-control-box.canvas-moveable"
-  );
+    const before = await waitForNodeReady(page, nodeId);
+    const beforeHandles = await getMoveableHandleCenters(
+      page,
+      ".moveable-control-box.canvas-moveable"
+    );
 
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2,
-    before.elementRect.y + before.elementRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2 + 140,
-    before.elementRect.y + before.elementRect.height / 2 + 80,
-    { steps: 12 }
-  );
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2,
+      before.elementRect.y + before.elementRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2 + 140,
+      before.elementRect.y + before.elementRect.height / 2 + 80,
+      { steps: 12 }
+    );
 
-  await expect
-    .poll(async () => {
-      const previewHandles = await getActiveSelectionHandleCenters(page);
+    await expect
+      .poll(async () => {
+        const previewHandles = await getActiveSelectionHandleCenters(page);
 
-      return (
-        (await isActiveSelectionBoxVisible(page)) &&
-        expectHandleCentersToShift(beforeHandles, previewHandles, {
+        return (
+          (await isActiveSelectionBoxVisible(page)) &&
+          expectHandleCentersToShift(beforeHandles, previewHandles, {
+            x: 140,
+            y: 80,
+          })
+        );
+      })
+      .toBe(true);
+
+    await page.mouse.up();
+    await pauseForUi(page);
+  }
+);
+
+test(
+  "keeps the selection preview aligned with a text node while zoomed out",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-move.svg");
+    const nodeId = "move-node";
+
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
+    await zoomOut(page, 5);
+    await pauseForUi(page);
+
+    const before = await waitForNodeReady(page, nodeId);
+    const beforeCenter = getRectCenter(before.elementRect);
+
+    await page.mouse.move(beforeCenter.x, beforeCenter.y);
+    await page.mouse.down();
+    await page.mouse.move(beforeCenter.x + 140, beforeCenter.y + 80, {
+      steps: 12,
+    });
+
+    await expect
+      .poll(async () => {
+        const previewHandles = await getActiveSelectionHandleCenters(page);
+        const node = await waitForNodeReady(page, nodeId);
+
+        return (
+          (await isActiveSelectionBoxVisible(page)) &&
+          expectPreviewHandlesAlignedToRect(
+            previewHandles,
+            node?.elementRect || null
+          ) &&
+          expectRectShiftMatchesDelta(
+            before.elementRect,
+            node?.elementRect || null,
+            { x: 140, y: 80 },
+            10
+          )
+        );
+      })
+      .toBe(true);
+
+    await page.mouse.up();
+    await pauseForUi(page);
+  }
+);
+
+test(
+  "keeps a rotated selection preview aligned while dragging a text node",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "scaled-text-node.svg");
+    const nodeId = "scaled-node";
+
+    await page.locator(`[data-node-id="${nodeId}"]`).click();
+
+    const before = await waitForNodeReady(page, nodeId);
+    const beforeHandles = await getMoveableHandleCenters(
+      page,
+      ".moveable-control-box.canvas-moveable"
+    );
+
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2,
+      before.elementRect.y + before.elementRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2 + 140,
+      before.elementRect.y + before.elementRect.height / 2 + 80,
+      { steps: 12 }
+    );
+
+    await expect
+      .poll(async () => {
+        const previewHandles = await getActiveSelectionHandleCenters(page);
+
+        return (
+          (await isActiveSelectionBoxVisible(page)) &&
+          expectHandleCentersToShift(beforeHandles, previewHandles, {
+            x: 140,
+            y: 80,
+          })
+        );
+      })
+      .toBe(true);
+
+    await page.mouse.up();
+    await pauseForUi(page);
+  }
+);
+
+test(
+  "keeps a rotated multiselect preview aligned while dragging text nodes",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-rotated-multiselect.svg");
+
+    await page.getByRole("button", { name: "Rotate first" }).first().click();
+    await shiftClickLayer(page, "Rotate second");
+
+    const before = await waitForNodeReady(page, "rotate-first-node");
+    const beforeHandles = await getMoveableHandleCenters(
+      page,
+      ".moveable-control-box.canvas-moveable"
+    );
+
+    expect(Math.abs(beforeHandles.nw.y - beforeHandles.ne.y)).toBeGreaterThan(
+      8
+    );
+    expect(Math.abs(beforeHandles.nw.x - beforeHandles.sw.x)).toBeGreaterThan(
+      8
+    );
+
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2,
+      before.elementRect.y + before.elementRect.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      before.elementRect.x + before.elementRect.width / 2 + 140,
+      before.elementRect.y + before.elementRect.height / 2 + 80,
+      { steps: 12 }
+    );
+
+    await expect
+      .poll(async () => {
+        const previewHandles = await getActiveSelectionHandleCenters(page);
+
+        return expectHandleCentersToShift(beforeHandles, previewHandles, {
           x: 140,
           y: 80,
-        })
-      );
-    })
-    .toBe(true);
+        });
+      })
+      .toBe(true);
 
-  await page.mouse.up();
-  await pauseForUi(page);
-});
+    await page.mouse.up();
+    await pauseForUi(page);
+  }
+);
 
-test("keeps the selection preview aligned with a text node while zoomed out", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-move.svg");
-  const nodeId = "move-node";
+test(
+  "keeps a multiselect preview aligned with the selected nodes while zoomed out",
+  { tag: ["@text", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "text-node-rotate-group.svg");
 
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
-  await zoomOut(page, 5);
-  await pauseForUi(page);
+    await page.getByRole("button", { name: "Rotate first" }).first().click();
+    await shiftClickLayer(page, "Rotate second");
+    await zoomOut(page, 5);
+    await pauseForUi(page);
 
-  const before = await waitForNodeReady(page, nodeId);
-  const beforeCenter = getRectCenter(before.elementRect);
+    const firstBefore = await waitForNodeReady(page, "rotate-first-node");
+    const secondBefore = await waitForNodeReady(page, "rotate-second-node");
+    const beforeCombinedRect = getCombinedRect(
+      firstBefore.elementRect,
+      secondBefore.elementRect
+    );
+    const startCenter = getRectCenter(firstBefore.elementRect);
 
-  await page.mouse.move(beforeCenter.x, beforeCenter.y);
-  await page.mouse.down();
-  await page.mouse.move(beforeCenter.x + 140, beforeCenter.y + 80, {
-    steps: 12,
-  });
+    await page.mouse.move(startCenter.x, startCenter.y);
+    await page.mouse.down();
+    await page.mouse.move(startCenter.x + 140, startCenter.y + 80, {
+      steps: 12,
+    });
 
-  await expect
-    .poll(async () => {
-      const previewHandles = await getActiveSelectionHandleCenters(page);
-      const node = await waitForNodeReady(page, nodeId);
+    await expect
+      .poll(async () => {
+        const previewHandles = await getActiveSelectionHandleCenters(page);
+        const firstNode = await waitForNodeReady(page, "rotate-first-node");
+        const secondNode = await waitForNodeReady(page, "rotate-second-node");
+        const combinedRect = getCombinedRect(
+          firstNode?.elementRect,
+          secondNode?.elementRect
+        );
 
-      return (
-        (await isActiveSelectionBoxVisible(page)) &&
-        expectPreviewHandlesAlignedToRect(
-          previewHandles,
-          node?.elementRect || null
-        ) &&
-        expectRectShiftMatchesDelta(
-          before.elementRect,
-          node?.elementRect || null,
-          { x: 140, y: 80 },
-          10
-        )
-      );
-    })
-    .toBe(true);
+        return (
+          expectPreviewHandlesAlignedToRect(previewHandles, combinedRect) &&
+          expectRectShiftMatchesDelta(
+            beforeCombinedRect,
+            combinedRect,
+            { x: 140, y: 80 },
+            10
+          )
+        );
+      })
+      .toBe(true);
 
-  await page.mouse.up();
-  await pauseForUi(page);
-});
-
-test("keeps a rotated selection preview aligned while dragging a text node", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "scaled-text-node.svg");
-  const nodeId = "scaled-node";
-
-  await page.locator(`[data-node-id="${nodeId}"]`).click();
-
-  const before = await waitForNodeReady(page, nodeId);
-  const beforeHandles = await getMoveableHandleCenters(
-    page,
-    ".moveable-control-box.canvas-moveable"
-  );
-
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2,
-    before.elementRect.y + before.elementRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2 + 140,
-    before.elementRect.y + before.elementRect.height / 2 + 80,
-    { steps: 12 }
-  );
-
-  await expect
-    .poll(async () => {
-      const previewHandles = await getActiveSelectionHandleCenters(page);
-
-      return (
-        (await isActiveSelectionBoxVisible(page)) &&
-        expectHandleCentersToShift(beforeHandles, previewHandles, {
-          x: 140,
-          y: 80,
-        })
-      );
-    })
-    .toBe(true);
-
-  await page.mouse.up();
-  await pauseForUi(page);
-});
-
-test("keeps a rotated multiselect preview aligned while dragging text nodes", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotated-multiselect.svg");
-
-  await page.getByRole("button", { name: "Rotate first" }).first().click();
-  await shiftClickLayer(page, "Rotate second");
-
-  const before = await waitForNodeReady(page, "rotate-first-node");
-  const beforeHandles = await getMoveableHandleCenters(
-    page,
-    ".moveable-control-box.canvas-moveable"
-  );
-
-  expect(Math.abs(beforeHandles.nw.y - beforeHandles.ne.y)).toBeGreaterThan(8);
-  expect(Math.abs(beforeHandles.nw.x - beforeHandles.sw.x)).toBeGreaterThan(8);
-
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2,
-    before.elementRect.y + before.elementRect.height / 2
-  );
-  await page.mouse.down();
-  await page.mouse.move(
-    before.elementRect.x + before.elementRect.width / 2 + 140,
-    before.elementRect.y + before.elementRect.height / 2 + 80,
-    { steps: 12 }
-  );
-
-  await expect
-    .poll(async () => {
-      const previewHandles = await getActiveSelectionHandleCenters(page);
-
-      return expectHandleCentersToShift(beforeHandles, previewHandles, {
-        x: 140,
-        y: 80,
-      });
-    })
-    .toBe(true);
-
-  await page.mouse.up();
-  await pauseForUi(page);
-});
-
-test("keeps a multiselect preview aligned with the selected nodes while zoomed out", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocumentFixture(page, "text-node-rotate-group.svg");
-
-  await page.getByRole("button", { name: "Rotate first" }).first().click();
-  await shiftClickLayer(page, "Rotate second");
-  await zoomOut(page, 5);
-  await pauseForUi(page);
-
-  const firstBefore = await waitForNodeReady(page, "rotate-first-node");
-  const secondBefore = await waitForNodeReady(page, "rotate-second-node");
-  const beforeCombinedRect = getCombinedRect(
-    firstBefore.elementRect,
-    secondBefore.elementRect
-  );
-  const startCenter = getRectCenter(firstBefore.elementRect);
-
-  await page.mouse.move(startCenter.x, startCenter.y);
-  await page.mouse.down();
-  await page.mouse.move(startCenter.x + 140, startCenter.y + 80, {
-    steps: 12,
-  });
-
-  await expect
-    .poll(async () => {
-      const previewHandles = await getActiveSelectionHandleCenters(page);
-      const firstNode = await waitForNodeReady(page, "rotate-first-node");
-      const secondNode = await waitForNodeReady(page, "rotate-second-node");
-      const combinedRect = getCombinedRect(
-        firstNode?.elementRect,
-        secondNode?.elementRect
-      );
-
-      return (
-        expectPreviewHandlesAlignedToRect(previewHandles, combinedRect) &&
-        expectRectShiftMatchesDelta(
-          beforeCombinedRect,
-          combinedRect,
-          { x: 140, y: 80 },
-          10
-        )
-      );
-    })
-    .toBe(true);
-
-  await page.mouse.up();
-  await pauseForUi(page);
-});
+    await page.mouse.up();
+    await pauseForUi(page);
+  }
+);

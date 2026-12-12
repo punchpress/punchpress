@@ -90,23 +90,25 @@ const getCanvasPointClientPoint = async (page, point) => {
   return clientPoint;
 };
 
-test("clicking overlapping artwork selects the topmost visible object", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, OVERLAPPING_SHAPES_DOCUMENT);
+test(
+  "clicking overlapping artwork selects the topmost visible object",
+  { tag: ["@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, OVERLAPPING_SHAPES_DOCUMENT);
 
-  await expect(page.locator('[data-node-id="bottom-shape"]')).toBeVisible();
-  await expect(page.locator('[data-node-id="top-shape"]')).toBeVisible();
+    await expect(page.locator('[data-node-id="bottom-shape"]')).toBeVisible();
+    await expect(page.locator('[data-node-id="top-shape"]')).toBeVisible();
 
-  const overlapPoint = await getCanvasPointClientPoint(page, {
-    x: 330,
-    y: 290,
-  });
+    const overlapPoint = await getCanvasPointClientPoint(page, {
+      x: 330,
+      y: 290,
+    });
 
-  await page.mouse.click(overlapPoint.x, overlapPoint.y);
+    await page.mouse.click(overlapPoint.x, overlapPoint.y);
 
-  await expect
-    .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
-    .toEqual(["top-shape"]);
-});
+    await expect
+      .poll(async () => (await getSelectionSnapshot(page)).selectedNodeIds)
+      .toEqual(["top-shape"]);
+  }
+);

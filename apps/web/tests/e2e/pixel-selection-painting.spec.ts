@@ -62,130 +62,136 @@ const loadSelectedRaster = async (page: Page, fill?: string) => {
   return canvas;
 };
 
-test("a brush stroke across the selection edge paints only selected pixels", async ({
-  page,
-}) => {
-  const canvas = await loadSelectedRaster(page);
-  const box = await canvas.boundingBox();
+test(
+  "a brush stroke across the selection edge paints only selected pixels",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page);
+    const box = await canvas.boundingBox();
 
-  if (!box) {
-    throw new Error("Expected the resident Raster canvas bounds");
+    if (!box) {
+      throw new Error("Expected the resident Raster canvas bounds");
+    }
+
+    // Starts outside the selection and drags into it.
+    await page.keyboard.press("b");
+    await page.mouse.move(box.x + 200, box.y + 128);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + 128, { steps: 16 });
+    await page.mouse.up();
+
+    await expect.poll(() => sampleAlpha(canvas, { x: 60, y: 128 })).toBe(255);
+    expect(await sampleAlpha(canvas, { x: 99, y: 128 })).toBe(255);
+    expect(await sampleAlpha(canvas, { x: 100, y: 128 })).toBe(0);
+    expect(await sampleAlpha(canvas, { x: 180, y: 128 })).toBe(0);
+
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    expect(await sampleAlpha(canvas, { x: 60, y: 128 })).toBe(0);
   }
+);
 
-  // Starts outside the selection and drags into it.
-  await page.keyboard.press("b");
-  await page.mouse.move(box.x + 200, box.y + 128);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 40, box.y + 128, { steps: 16 });
-  await page.mouse.up();
+test(
+  "a long brush stroke across a feathered edge keeps unselected pixels and blends the feather",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page, "#ff0000");
 
-  await expect.poll(() => sampleAlpha(canvas, { x: 60, y: 128 })).toBe(255);
-  expect(await sampleAlpha(canvas, { x: 99, y: 128 })).toBe(255);
-  expect(await sampleAlpha(canvas, { x: 100, y: 128 })).toBe(0);
-  expect(await sampleAlpha(canvas, { x: 180, y: 128 })).toBe(0);
+    await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
 
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
-  expect(await sampleAlpha(canvas, { x: 60, y: 128 })).toBe(0);
-});
+      await editor.pixelSelection.feather(8);
+      editor.setBrushSettings(
+        { color: "#000000", hardness: 1, size: 24 },
+        "brush"
+      );
+    });
+    const before = await readPixels(canvas);
+    const box = await canvas.boundingBox();
 
-test("a long brush stroke across a feathered edge keeps unselected pixels and blends the feather", async ({
-  page,
-}) => {
-  const canvas = await loadSelectedRaster(page, "#ff0000");
+    if (!box) {
+      throw new Error("Expected the resident Raster canvas bounds");
+    }
 
-  await page.evaluate(async () => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
+    // Back and forth across the edge so later dabs overlap earlier ones.
+    await page.keyboard.press("b");
+    await page.mouse.move(box.x + 230, box.y + 128);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30, box.y + 128, { steps: 24 });
+    await page.mouse.move(box.x + 230, box.y + 140, { steps: 24 });
+    await page.mouse.move(box.x + 30, box.y + 116, { steps: 24 });
+    await page.mouse.up();
 
-    await editor.pixelSelection.feather(8);
-    editor.setBrushSettings(
-      { color: "#000000", hardness: 1, size: 24 },
-      "brush"
-    );
-  });
-  const before = await readPixels(canvas);
-  const box = await canvas.boundingBox();
+    await expect
+      .poll(async () => (await readPixels(canvas)).at(128 * 256 * 4 + 40 * 4))
+      .toBe(0);
+    const after = await readPixels(canvas);
+    const pixel = (pixels: number[], x: number, y: number) =>
+      pixels.slice((y * 256 + x) * 4, (y * 256 + x) * 4 + 4);
+    const changedOutside: number[][] = [];
 
-  if (!box) {
-    throw new Error("Expected the resident Raster canvas bounds");
-  }
-
-  // Back and forth across the edge so later dabs overlap earlier ones.
-  await page.keyboard.press("b");
-  await page.mouse.move(box.x + 230, box.y + 128);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 30, box.y + 128, { steps: 24 });
-  await page.mouse.move(box.x + 230, box.y + 140, { steps: 24 });
-  await page.mouse.move(box.x + 30, box.y + 116, { steps: 24 });
-  await page.mouse.up();
-
-  await expect
-    .poll(async () => (await readPixels(canvas)).at(128 * 256 * 4 + 40 * 4))
-    .toBe(0);
-  const after = await readPixels(canvas);
-  const pixel = (pixels: number[], x: number, y: number) =>
-    pixels.slice((y * 256 + x) * 4, (y * 256 + x) * 4 + 4);
-  const changedOutside: number[][] = [];
-
-  for (let y = 100; y < 160; y += 1) {
-    for (let x = 130; x < 256; x += 1) {
-      if (pixel(after, x, y).join() !== pixel(before, x, y).join()) {
-        changedOutside.push([x, y]);
+    for (let y = 100; y < 160; y += 1) {
+      for (let x = 130; x < 256; x += 1) {
+        if (pixel(after, x, y).join() !== pixel(before, x, y).join()) {
+          changedOutside.push([x, y]);
+        }
       }
     }
+
+    expect(changedOutside).toEqual([]);
+    expect(pixel(after, 40, 128)).toEqual([0, 0, 0, 255]);
+    const [red, green, blue, alpha] = pixel(after, 100, 128);
+
+    expect(alpha).toBe(255);
+    expect(red).toBeGreaterThan(20);
+    expect(red).toBeLessThan(235);
+    expect([green, blue]).toEqual([0, 0]);
   }
+);
 
-  expect(changedOutside).toEqual([]);
-  expect(pixel(after, 40, 128)).toEqual([0, 0, 0, 255]);
-  const [red, green, blue, alpha] = pixel(after, 100, 128);
+test(
+  "Quick Mask tints unselected pixels and repaints only the brushed area",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page);
 
-  expect(alpha).toBe(255);
-  expect(red).toBeGreaterThan(20);
-  expect(red).toBeLessThan(235);
-  expect([green, blue]).toEqual([0, 0]);
-});
+    await page.keyboard.press("q");
 
-test("Quick Mask tints unselected pixels and repaints only the brushed area", async ({
-  page,
-}) => {
-  const canvas = await loadSelectedRaster(page);
+    const tint = page.getByTestId("quick-mask-overlay");
 
-  await page.keyboard.press("q");
+    await expect(tint).toBeVisible();
+    expect(await sampleAlpha(tint, { x: 50, y: 128 })).toBe(0);
+    expect(await sampleAlpha(tint, { x: 180, y: 128 })).toBe(255);
 
-  const tint = page.getByTestId("quick-mask-overlay");
+    const box = await tint.boundingBox();
 
-  await expect(tint).toBeVisible();
-  expect(await sampleAlpha(tint, { x: 50, y: 128 })).toBe(0);
-  expect(await sampleAlpha(tint, { x: 180, y: 128 })).toBe(255);
+    if (!box) {
+      throw new Error("Expected the Quick Mask overlay bounds");
+    }
 
-  const box = await tint.boundingBox();
-
-  if (!box) {
-    throw new Error("Expected the Quick Mask overlay bounds");
-  }
-
-  await page.evaluate(() =>
-    window.__PUNCHPRESS_EDITOR__.setBrushSettings(
-      { color: "#000000", hardness: 1, size: 20 },
-      "brush"
-    )
-  );
-  await page.keyboard.press("b");
-  await page.mouse.move(box.x + 50, box.y + 128);
-  await page.mouse.down();
-  await page.mouse.up();
-
-  await expect.poll(() => sampleAlpha(tint, { x: 50, y: 128 })).toBe(255);
-  expect(await sampleAlpha(tint, { x: 50, y: 60 })).toBe(0);
-
-  await page.keyboard.press("q");
-  await expect(tint).toHaveCount(0);
-  expect(
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__.nodes.map((node) => node.id)
-    )
-  ).toEqual(["clipped-raster"]);
-  expect(await sampleAlpha(canvas, { x: 50, y: 128 })).toBe(0);
-});
+      window.__PUNCHPRESS_EDITOR__.setBrushSettings(
+        { color: "#000000", hardness: 1, size: 20 },
+        "brush"
+      )
+    );
+    await page.keyboard.press("b");
+    await page.mouse.move(box.x + 50, box.y + 128);
+    await page.mouse.down();
+    await page.mouse.up();
+
+    await expect.poll(() => sampleAlpha(tint, { x: 50, y: 128 })).toBe(255);
+    expect(await sampleAlpha(tint, { x: 50, y: 60 })).toBe(0);
+
+    await page.keyboard.press("q");
+    await expect(tint).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__.nodes.map((node) => node.id)
+      )
+    ).toEqual(["clipped-raster"]);
+    expect(await sampleAlpha(canvas, { x: 50, y: 128 })).toBe(0);
+  }
+);
 
 const readPixels = (canvas: Locator) =>
   canvas.evaluate((element: HTMLCanvasElement) => [

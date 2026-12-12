@@ -443,350 +443,371 @@ const loadTransformedSubtractCompoundDocument = async (page) => {
   await expect(page.locator(".canvas-node[data-node-id]")).toHaveCount(1);
 };
 
-test("clicking another contour in the same vector keeps the vector edit session active", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: null,
-      selectedNodeId: "vector-a",
-      selectedNodeIds: ["vector-a"],
+test(
+  "clicking another contour in the same vector keeps the vector edit session active",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: null,
+        selectedNodeId: "vector-a",
+        selectedNodeIds: ["vector-a"],
+      });
+    await doubleClickNodeCenter(page, "vector-a");
+
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-2",
+        selectedNodeId: "vector-a-path-2",
+        selectedNodeIds: ["vector-a-path-2"],
+      });
+
+    const targetPoint = await getCanvasPointClientPoint(page, {
+      x: 760,
+      y: 280,
     });
-  await doubleClickNodeCenter(page, "vector-a");
+    await page.mouse.click(targetPoint.x, targetPoint.y);
 
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-2",
-      selectedNodeId: "vector-a-path-2",
-      selectedNodeIds: ["vector-a-path-2"],
-    });
-
-  const targetPoint = await getCanvasPointClientPoint(page, {
-    x: 760,
-    y: 280,
-  });
-  await page.mouse.click(targetPoint.x, targetPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-2",
-      selectedNodeId: "vector-a-path-2",
-      selectedNodeIds: ["vector-a-path-2"],
-    });
-});
-
-test("clicking a different contour in the same vector switches the active path edit target", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await doubleClickNodeCenter(page, "vector-a");
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-2",
-      selectedNodeId: "vector-a-path-2",
-      selectedNodeIds: ["vector-a-path-2"],
-    });
-
-  const targetPoint = await getCanvasPointClientPoint(page, {
-    x: 420,
-    y: 280,
-  });
-  await page.mouse.click(targetPoint.x, targetPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      activeTool: "node",
-      pathEditingNodeId: "vector-a-path-1",
-      selectedNodeId: "vector-a-path-1",
-      selectedNodeIds: ["vector-a-path-1"],
-    });
-});
-
-test("double-clicking a specific contour enters path editing on that contour", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: null,
-      selectedNodeId: "vector-a",
-      selectedNodeIds: ["vector-a"],
-    });
-
-  const targetPoint = await getCanvasPointClientPoint(page, {
-    x: 420,
-    y: 280,
-  });
-  await page.mouse.dblclick(targetPoint.x, targetPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-1",
-      selectedNodeId: "vector-a-path-1",
-      selectedNodeIds: ["vector-a-path-1"],
-    });
-});
-
-test("transformed subtract compound direct selection uses transformed child hit targets", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadTransformedSubtractCompoundDocument(page);
-
-  const compoundNodeId = await page
-    .locator(".canvas-node[data-node-id]")
-    .first()
-    .getAttribute("data-node-id");
-
-  expect(compoundNodeId).toBeTruthy();
-  if (!compoundNodeId) {
-    return;
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-2",
+        selectedNodeId: "vector-a-path-2",
+        selectedNodeIds: ["vector-a-path-2"],
+      });
   }
+);
 
-  await page.evaluate((nodeId) => {
-    window.__PUNCHPRESS_EDITOR__?.select(nodeId);
-  }, compoundNodeId);
+test(
+  "clicking a different contour in the same vector switches the active path edit target",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await doubleClickNodeCenter(page, "vector-a");
 
-  const transformedSquarePoint = await getPathLocalPointClientPoint(
-    page,
-    "compound-square",
-    { x: -70, y: 0 }
-  );
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-2",
+        selectedNodeId: "vector-a-path-2",
+        selectedNodeIds: ["vector-a-path-2"],
+      });
 
-  await page.mouse.dblclick(transformedSquarePoint.x, transformedSquarePoint.y);
-
-  await expect
-    .poll(() => getStateSnapshot(page))
-    .toMatchObject({
-      pathEditingNodeId: "compound-square",
-      selectedNodeId: "compound-square",
-      selectedNodeIds: ["compound-square"],
+    const targetPoint = await getCanvasPointClientPoint(page, {
+      x: 420,
+      y: 280,
     });
+    await page.mouse.click(targetPoint.x, targetPoint.y);
 
-  const transformedTrianglePoint = await getPathLocalPointClientPoint(
-    page,
-    "compound-triangle",
-    { x: 0, y: 40 }
-  );
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        activeTool: "node",
+        pathEditingNodeId: "vector-a-path-1",
+        selectedNodeId: "vector-a-path-1",
+        selectedNodeIds: ["vector-a-path-1"],
+      });
+  }
+);
 
-  await page.mouse.click(
-    transformedTrianglePoint.x,
-    transformedTrianglePoint.y
-  );
+test(
+  "double-clicking a specific contour enters path editing on that contour",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
 
-  await expect
-    .poll(() => getStateSnapshot(page))
-    .toMatchObject({
-      pathEditingNodeId: "compound-triangle",
-      selectedNodeId: "compound-triangle",
-      selectedNodeIds: ["compound-triangle"],
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: null,
+        selectedNodeId: "vector-a",
+        selectedNodeIds: ["vector-a"],
+      });
+
+    const targetPoint = await getCanvasPointClientPoint(page, {
+      x: 420,
+      y: 280,
     });
+    await page.mouse.dblclick(targetPoint.x, targetPoint.y);
 
-  await page.mouse.click(transformedSquarePoint.x, transformedSquarePoint.y);
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-1",
+        selectedNodeId: "vector-a-path-1",
+        selectedNodeIds: ["vector-a-path-1"],
+      });
+  }
+);
 
-  await expect
-    .poll(() => getStateSnapshot(page))
-    .toMatchObject({
-      pathEditingNodeId: "compound-square",
-      selectedNodeId: "compound-square",
-      selectedNodeIds: ["compound-square"],
-    });
+test(
+  "transformed subtract compound direct selection uses transformed child hit targets",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadTransformedSubtractCompoundDocument(page);
 
-  const staleUntransformedSquareCornerPoint = await getCanvasPointClientPoint(
-    page,
-    {
-      x: 350,
-      y: 220,
+    const compoundNodeId = await page
+      .locator(".canvas-node[data-node-id]")
+      .first()
+      .getAttribute("data-node-id");
+
+    expect(compoundNodeId).toBeTruthy();
+    if (!compoundNodeId) {
+      return;
     }
-  );
 
-  await page.mouse.click(
-    staleUntransformedSquareCornerPoint.x,
-    staleUntransformedSquareCornerPoint.y
-  );
+    await page.evaluate((nodeId) => {
+      window.__PUNCHPRESS_EDITOR__?.select(nodeId);
+    }, compoundNodeId);
 
-  await expect
-    .poll(() => getStateSnapshot(page))
-    .toMatchObject({
-      pathEditingNodeId: null,
-      selectedNodeId: compoundNodeId,
-      selectedNodeIds: [compoundNodeId],
+    const transformedSquarePoint = await getPathLocalPointClientPoint(
+      page,
+      "compound-square",
+      { x: -70, y: 0 }
+    );
+
+    await page.mouse.dblclick(
+      transformedSquarePoint.x,
+      transformedSquarePoint.y
+    );
+
+    await expect
+      .poll(() => getStateSnapshot(page))
+      .toMatchObject({
+        pathEditingNodeId: "compound-square",
+        selectedNodeId: "compound-square",
+        selectedNodeIds: ["compound-square"],
+      });
+
+    const transformedTrianglePoint = await getPathLocalPointClientPoint(
+      page,
+      "compound-triangle",
+      { x: 0, y: 40 }
+    );
+
+    await page.mouse.click(
+      transformedTrianglePoint.x,
+      transformedTrianglePoint.y
+    );
+
+    await expect
+      .poll(() => getStateSnapshot(page))
+      .toMatchObject({
+        pathEditingNodeId: "compound-triangle",
+        selectedNodeId: "compound-triangle",
+        selectedNodeIds: ["compound-triangle"],
+      });
+
+    await page.mouse.click(transformedSquarePoint.x, transformedSquarePoint.y);
+
+    await expect
+      .poll(() => getStateSnapshot(page))
+      .toMatchObject({
+        pathEditingNodeId: "compound-square",
+        selectedNodeId: "compound-square",
+        selectedNodeIds: ["compound-square"],
+      });
+
+    const staleUntransformedSquareCornerPoint = await getCanvasPointClientPoint(
+      page,
+      {
+        x: 350,
+        y: 220,
+      }
+    );
+
+    await page.mouse.click(
+      staleUntransformedSquareCornerPoint.x,
+      staleUntransformedSquareCornerPoint.y
+    );
+
+    await expect
+      .poll(() => getStateSnapshot(page))
+      .toMatchObject({
+        pathEditingNodeId: null,
+        selectedNodeId: compoundNodeId,
+        selectedNodeIds: [compoundNodeId],
+      });
+  }
+);
+
+test(
+  "clicking another vector while path editing jumps directly into editing that vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await doubleClickNodeCenter(page, "vector-a");
+
+    await clickNodeCenter(page, "vector-b");
+
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-b-path-1",
+        selectedNodeId: "vector-b-path-1",
+        selectedNodeIds: ["vector-b-path-1"],
+      });
+  }
+);
+
+test(
+  "empty canvas click exits path editing before clearing the vector selection",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await doubleClickNodeCenter(page, "vector-a");
+    const blankPoint = await findEmptyCanvasPoint(page);
+
+    await page.mouse.click(blankPoint.x, blankPoint.y);
+
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: null,
+        selectedNodeId: "vector-a",
+        selectedNodeIds: ["vector-a"],
+      });
+
+    await page.mouse.click(blankPoint.x, blankPoint.y);
+
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: null,
+        selectedNodeId: null,
+        selectedNodeIds: [],
+      });
+  }
+);
+
+test(
+  "path editing hover preview switches to a blue path-outline preview for another vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await doubleClickNodeCenter(page, "vector-a");
+
+    const targetPoint = await getCanvasPointClientPoint(page, {
+      x: 920,
+      y: 280,
     });
-});
+    await page.mouse.move(targetPoint.x, targetPoint.y);
 
-test("clicking another vector while path editing jumps directly into editing that vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await doubleClickNodeCenter(page, "vector-a");
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-2",
+      });
 
-  await clickNodeCenter(page, "vector-b");
+    await expect(
+      page.locator(".canvas-hover-preview[data-preview-kind='path'] svg path")
+    ).toHaveCount(1);
+    await expect(
+      page.locator(".canvas-hover-preview[data-preview-kind='bounds']")
+    ).toHaveCount(0);
+    await expect
+      .poll(() => {
+        return page
+          .locator(".canvas-hover-preview[data-preview-kind='path']")
+          .evaluate((element) => {
+            const styles = getComputedStyle(element);
 
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-b-path-1",
-      selectedNodeId: "vector-b-path-1",
-      selectedNodeIds: ["vector-b-path-1"],
+            return {
+              borderTopWidth: styles.borderTopWidth,
+              boxShadow: styles.boxShadow,
+            };
+          });
+      })
+      .toEqual({
+        borderTopWidth: "0px",
+        boxShadow: "none",
+      });
+  }
+);
+
+test(
+  "path editing hover preview appears for a sibling contour in the same vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
+    await clickNodeCenter(page, "vector-a");
+    await doubleClickNodeCenter(page, "vector-a");
+
+    const targetPoint = await getCanvasPointClientPoint(page, {
+      x: 420,
+      y: 280,
     });
-});
+    await page.mouse.move(targetPoint.x, targetPoint.y);
 
-test("empty canvas click exits path editing before clearing the vector selection", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await doubleClickNodeCenter(page, "vector-a");
-  const blankPoint = await findEmptyCanvasPoint(page);
+    await expect
+      .poll(() => {
+        return getStateSnapshot(page);
+      })
+      .toMatchObject({
+        pathEditingNodeId: "vector-a-path-2",
+      });
 
-  await page.mouse.click(blankPoint.x, blankPoint.y);
+    await expect(
+      page.locator(".canvas-hover-preview[data-preview-kind='path'] svg path")
+    ).toHaveCount(1);
+    await expect(
+      page.locator(".canvas-hover-preview[data-preview-kind='bounds']")
+    ).toHaveCount(0);
+  }
+);
 
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: null,
-      selectedNodeId: "vector-a",
-      selectedNodeIds: ["vector-a"],
-    });
+test(
+  "layers panel shows contour rows for a multi-contour vector",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorEditModeDocument(page);
 
-  await page.mouse.click(blankPoint.x, blankPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: null,
-      selectedNodeId: null,
-      selectedNodeIds: [],
-    });
-});
-
-test("path editing hover preview switches to a blue path-outline preview for another vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await doubleClickNodeCenter(page, "vector-a");
-
-  const targetPoint = await getCanvasPointClientPoint(page, {
-    x: 920,
-    y: 280,
-  });
-  await page.mouse.move(targetPoint.x, targetPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-2",
-    });
-
-  await expect(
-    page.locator(".canvas-hover-preview[data-preview-kind='path'] svg path")
-  ).toHaveCount(1);
-  await expect(
-    page.locator(".canvas-hover-preview[data-preview-kind='bounds']")
-  ).toHaveCount(0);
-  await expect
-    .poll(() => {
-      return page
-        .locator(".canvas-hover-preview[data-preview-kind='path']")
-        .evaluate((element) => {
-          const styles = getComputedStyle(element);
-
-          return {
-            borderTopWidth: styles.borderTopWidth,
-            boxShadow: styles.boxShadow,
-          };
-        });
-    })
-    .toEqual({
-      borderTopWidth: "0px",
-      boxShadow: "none",
-    });
-});
-
-test("path editing hover preview appears for a sibling contour in the same vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-  await clickNodeCenter(page, "vector-a");
-  await doubleClickNodeCenter(page, "vector-a");
-
-  const targetPoint = await getCanvasPointClientPoint(page, {
-    x: 420,
-    y: 280,
-  });
-  await page.mouse.move(targetPoint.x, targetPoint.y);
-
-  await expect
-    .poll(() => {
-      return getStateSnapshot(page);
-    })
-    .toMatchObject({
-      pathEditingNodeId: "vector-a-path-2",
-    });
-
-  await expect(
-    page.locator(".canvas-hover-preview[data-preview-kind='path'] svg path")
-  ).toHaveCount(1);
-  await expect(
-    page.locator(".canvas-hover-preview[data-preview-kind='bounds']")
-  ).toHaveCount(0);
-});
-
-test("layers panel shows contour rows for a multi-contour vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadVectorEditModeDocument(page);
-
-  await expect(page.getByRole("button", { name: "Vector A" })).toBeVisible();
-  await expect(
-    page.locator('[data-layer-node-id="vector-a-path-1"]')
-  ).toBeVisible();
-  await expect(
-    page.locator('[data-layer-node-id="vector-a-path-2"]')
-  ).toBeVisible();
-});
+    await expect(page.getByRole("button", { name: "Vector A" })).toBeVisible();
+    await expect(
+      page.locator('[data-layer-node-id="vector-a-path-1"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-layer-node-id="vector-a-path-2"]')
+    ).toBeVisible();
+  }
+);

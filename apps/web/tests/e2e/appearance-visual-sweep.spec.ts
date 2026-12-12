@@ -156,59 +156,63 @@ for (const dpr of [2, 1]) {
       viewport: { height: 900, width: 1400 },
     });
 
-    test("stacked layers paint in order across the zoom ladder and after reload", async ({
-      page,
-    }) => {
-      test.setTimeout(120_000);
-      await gotoEditor(page);
-      await loadDocument(page, SWEEP_DOCUMENT);
-      await sweepLadder(page, dpr, "loaded");
+    test(
+      "stacked layers paint in order across the zoom ladder and after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        test.setTimeout(120_000);
+        await gotoEditor(page);
+        await loadDocument(page, SWEEP_DOCUMENT);
+        await sweepLadder(page, dpr, "loaded");
 
-      const saved = await page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
-      });
+        const saved = await page.evaluate(() => {
+          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+        });
 
-      await loadDocument(page, saved);
-      await sweepLadder(page, dpr, "reloaded");
-    });
+        await loadDocument(page, saved);
+        await sweepLadder(page, dpr, "reloaded");
+      }
+    );
   });
 }
 
 test.describe("appearance export parity", () => {
   test.use({ deviceScaleFactor: 1, viewport: { height: 900, width: 1400 } });
 
-  test("artboard PNG rasterization paints the same layers as the canvas", async ({
-    page,
-  }) => {
-    await gotoEditor(page);
-    await loadDocument(page, SWEEP_DOCUMENT);
+  test(
+    "artboard PNG rasterization paints the same layers as the canvas",
+    { tag: ["@appearance"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await loadDocument(page, SWEEP_DOCUMENT);
 
-    const edge = await getEdgeWorld(page);
-    const exported = await readExportPixels(
-      page,
-      "sweep-artboard",
-      SAMPLES.map((sample) => ({
-        x: edge.x + sample.offset - ARTBOARD.x,
-        y: edge.y - ARTBOARD.y,
-      }))
-    );
-
-    await centerOn(page, edge, 1);
-
-    for (const [index, sample] of SAMPLES.entries()) {
-      const canvasColor = await readPixel(
+      const edge = await getEdgeWorld(page);
+      const exported = await readExportPixels(
         page,
-        await toScreen(page, { x: edge.x + sample.offset, y: edge.y })
+        "sweep-artboard",
+        SAMPLES.map((sample) => ({
+          x: edge.x + sample.offset - ARTBOARD.x,
+          y: edge.y - ARTBOARD.y,
+        }))
       );
 
-      expectColor(exported[index], sample.color, `export ${sample.name}`);
-      expectColor(
-        canvasColor,
-        exported[index],
-        `canvas vs export ${sample.name}`
-      );
+      await centerOn(page, edge, 1);
+
+      for (const [index, sample] of SAMPLES.entries()) {
+        const canvasColor = await readPixel(
+          page,
+          await toScreen(page, { x: edge.x + sample.offset, y: edge.y })
+        );
+
+        expectColor(exported[index], sample.color, `export ${sample.name}`);
+        expectColor(
+          canvasColor,
+          exported[index],
+          `canvas vs export ${sample.name}`
+        );
+      }
     }
-  });
+  );
 });
 
 // A 600 × 120 rectangle filled black → white left to right. Sampling at 10%,
@@ -315,51 +319,57 @@ for (const dpr of [2, 1]) {
       viewport: { height: 900, width: 1400 },
     });
 
-    test("a linear gradient ramps across its paint box at every zoom and after reload", async ({
-      page,
-    }) => {
-      test.setTimeout(120_000);
-      await gotoEditor(page);
-      await loadDocument(page, GRADIENT_DOCUMENT);
-      await sweepGradient(page, dpr, "loaded");
+    test(
+      "a linear gradient ramps across its paint box at every zoom and after reload",
+      { tag: ["@appearance"] },
+      async ({ page }) => {
+        test.setTimeout(120_000);
+        await gotoEditor(page);
+        await loadDocument(page, GRADIENT_DOCUMENT);
+        await sweepGradient(page, dpr, "loaded");
 
-      const saved = await page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
-      });
+        const saved = await page.evaluate(() => {
+          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+        });
 
-      await loadDocument(page, saved);
-      await sweepGradient(page, dpr, "reloaded");
-    });
+        await loadDocument(page, saved);
+        await sweepGradient(page, dpr, "reloaded");
+      }
+    );
   });
 }
 
 test.describe("gradient export parity", () => {
   test.use({ deviceScaleFactor: 1, viewport: { height: 900, width: 1400 } });
 
-  test("exported PNG ramps the same as the canvas", async ({ page }) => {
-    await gotoEditor(page);
-    await loadDocument(page, GRADIENT_DOCUMENT);
+  test(
+    "exported PNG ramps the same as the canvas",
+    { tag: ["@appearance"] },
+    async ({ page }) => {
+      await gotoEditor(page);
+      await loadDocument(page, GRADIENT_DOCUMENT);
 
-    const exported = await readExportPixels(
-      page,
-      "sweep-artboard",
-      GRADIENT_SAMPLES.map(getGradientPoint)
-    );
-
-    await centerOn(page, getGradientPoint(0.5), 1);
-
-    for (const [index, fraction] of GRADIENT_SAMPLES.entries()) {
-      const canvasColor = await readPixel(
+      const exported = await readExportPixels(
         page,
-        await toScreen(page, getGradientPoint(fraction))
+        "sweep-artboard",
+        GRADIENT_SAMPLES.map(getGradientPoint)
       );
 
-      expectGray(exported[index], fraction, `export at ${fraction}`);
-      expectColor(
-        canvasColor,
-        exported[index],
-        `canvas vs export at ${fraction}`
-      );
+      await centerOn(page, getGradientPoint(0.5), 1);
+
+      for (const [index, fraction] of GRADIENT_SAMPLES.entries()) {
+        const canvasColor = await readPixel(
+          page,
+          await toScreen(page, getGradientPoint(fraction))
+        );
+
+        expectGray(exported[index], fraction, `export at ${fraction}`);
+        expectColor(
+          canvasColor,
+          exported[index],
+          `canvas vs export at ${fraction}`
+        );
+      }
     }
-  });
+  );
 });

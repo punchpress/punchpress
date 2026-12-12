@@ -68,94 +68,96 @@ const release = async (page: Page) => {
   await frames(page);
 };
 
-test("exact raster follows a moving group root into and out of view", async ({
-  page,
-}) => {
-  test.setTimeout(60_000);
-  await gotoEditor(page);
-  await loadDocument(page, createDocument(await createCheckerSource(page)));
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("rg"));
+test(
+  "exact raster follows a moving group root into and out of view",
+  { tag: ["@selection", "@raster"] },
+  async ({ page }) => {
+    test.setTimeout(60_000);
+    await gotoEditor(page);
+    await loadDocument(page, createDocument(await createCheckerSource(page)));
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("rg"));
 
-  const origin = await page.evaluate((nodeId) => {
-    const bounds =
-      window.__PUNCHPRESS_EDITOR__?.getNodeRenderFrame(nodeId)?.bounds;
+    const origin = await page.evaluate((nodeId) => {
+      const bounds =
+        window.__PUNCHPRESS_EDITOR__?.getNodeRenderFrame(nodeId)?.bounds;
 
-    return { x: bounds?.minX ?? 0, y: bounds?.minY ?? 0 };
-  }, RASTER_ID);
+      return { x: bounds?.minX ?? 0, y: bounds?.minY ?? 0 };
+    }, RASTER_ID);
 
-  await setViewport(
-    page,
-    await page.evaluate(
-      ({ center, zoom }) => {
-        const host =
-          window.__PUNCHPRESS_EDITOR__?.hostRef?.getBoundingClientRect();
+    await setViewport(
+      page,
+      await page.evaluate(
+        ({ center, zoom }) => {
+          const host =
+            window.__PUNCHPRESS_EDITOR__?.hostRef?.getBoundingClientRect();
 
-        return {
-          x: center.x - (host?.width ?? 0) / (2 * zoom),
-          y: center.y - (host?.height ?? 0) / (2 * zoom),
-          zoom,
-        };
-      },
-      { center: { x: origin.x + 360, y: origin.y + 360 }, zoom: ZOOM }
-    )
-  );
-  await frames(page);
+          return {
+            x: center.x - (host?.width ?? 0) / (2 * zoom),
+            y: center.y - (host?.height ?? 0) / (2 * zoom),
+            zoom,
+          };
+        },
+        { center: { x: origin.x + 360, y: origin.y + 360 }, zoom: ZOOM }
+      )
+    );
+    await frames(page);
 
-  const exactRaster = page.locator(
-    `[data-node-id="${RASTER_ID}"] canvas[data-raster-exact-backing="true"]`
-  );
+    const exactRaster = page.locator(
+      `[data-node-id="${RASTER_ID}"] canvas[data-raster-exact-backing="true"]`
+    );
 
-  await expect(exactRaster).toBeVisible();
-  await exactRaster.evaluate((canvas) => {
-    (canvas as never as { residentMark: boolean }).residentMark = true;
-  });
-  expectColor(
-    await readImagePixel(page, origin, { x: 360, y: 360 }),
-    checker(360, 360),
-    "idle center",
-    12
-  );
-
-  // Moving the group 40 right brings image pixel 320 (offscreen at rest) to
-  // the viewport center.
-  await drag(page, { x: 40, y: 0 });
-  await frames(page);
-  expectColor(
-    await readImagePixel(page, origin, { x: 320, y: 360 }, { x: 40, y: 0 }),
-    checker(320, 360),
-    "entered during drag",
-    12
-  );
-  expectColor(
-    await readImagePixel(page, origin, { x: 300, y: 350 }, { x: 40, y: 0 }),
-    checker(300, 350),
-    "entered left edge during drag",
-    12
-  );
-
-  // Further out: most of the image leaves the viewport to the right.
-  await drag(page, { x: 160, y: 0 });
-  await frames(page);
-  expectColor(
-    await readImagePixel(page, origin, { x: 160, y: 360 }, { x: 200, y: 0 }),
-    checker(160, 360),
-    "far drag",
-    12
-  );
-
-  await release(page);
-  expectColor(
-    await readImagePixel(page, origin, { x: 160, y: 360 }, { x: 200, y: 0 }),
-    checker(160, 360),
-    "committed",
-    12
-  );
-  expect(
+    await expect(exactRaster).toBeVisible();
     await exactRaster.evaluate((canvas) => {
-      return (canvas as never as { residentMark?: boolean }).residentMark;
-    })
-  ).toBe(true);
-});
+      (canvas as never as { residentMark: boolean }).residentMark = true;
+    });
+    expectColor(
+      await readImagePixel(page, origin, { x: 360, y: 360 }),
+      checker(360, 360),
+      "idle center",
+      12
+    );
+
+    // Moving the group 40 right brings image pixel 320 (offscreen at rest) to
+    // the viewport center.
+    await drag(page, { x: 40, y: 0 });
+    await frames(page);
+    expectColor(
+      await readImagePixel(page, origin, { x: 320, y: 360 }, { x: 40, y: 0 }),
+      checker(320, 360),
+      "entered during drag",
+      12
+    );
+    expectColor(
+      await readImagePixel(page, origin, { x: 300, y: 350 }, { x: 40, y: 0 }),
+      checker(300, 350),
+      "entered left edge during drag",
+      12
+    );
+
+    // Further out: most of the image leaves the viewport to the right.
+    await drag(page, { x: 160, y: 0 });
+    await frames(page);
+    expectColor(
+      await readImagePixel(page, origin, { x: 160, y: 360 }, { x: 200, y: 0 }),
+      checker(160, 360),
+      "far drag",
+      12
+    );
+
+    await release(page);
+    expectColor(
+      await readImagePixel(page, origin, { x: 160, y: 360 }, { x: 200, y: 0 }),
+      checker(160, 360),
+      "committed",
+      12
+    );
+    expect(
+      await exactRaster.evaluate((canvas) => {
+        return (canvas as never as { residentMark?: boolean }).residentMark;
+      })
+    ).toBe(true);
+  }
+);
 
 const createCheckerSource = (page: Page) => {
   return page.evaluate((size) => {

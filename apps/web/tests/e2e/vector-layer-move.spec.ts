@@ -96,33 +96,35 @@ const VECTOR_LAYER_MOVE_DOCUMENT = createPunchFileFromNodes([
   },
 ] as never);
 
-test("dragging a path onto another vector reparents it and deletes the emptied source vector", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(page, VECTOR_LAYER_MOVE_DOCUMENT);
+test(
+  "dragging a path onto another vector reparents it and deletes the emptied source vector",
+  { tag: ["@vector", "@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, VECTOR_LAYER_MOVE_DOCUMENT);
 
-  await dragLayerOnto(page, "Path 1", "Target Vector");
+    await dragLayerOnto(page, "Path 1", "Target Vector");
 
-  await expect
-    .poll(async () => {
-      const dump = await getDebugDump(page);
+    await expect
+      .poll(async () => {
+        const dump = await getDebugDump(page);
 
-      return {
-        childIds: dump?.nodes
-          ?.filter((node) => node.parentId === "target-vector")
-          .map((node) => node.id),
-        hasSourceVector: dump?.nodes?.some(
-          (node) => node.id === "source-vector"
-        ),
-        sourcePathParentId:
-          dump?.nodes?.find((node) => node.id === "source-path")?.parentId ||
-          null,
-      };
-    })
-    .toEqual({
-      childIds: ["source-path"],
-      hasSourceVector: false,
-      sourcePathParentId: "target-vector",
-    });
-});
+        return {
+          childIds: dump?.nodes
+            ?.filter((node) => node.parentId === "target-vector")
+            .map((node) => node.id),
+          hasSourceVector: dump?.nodes?.some(
+            (node) => node.id === "source-vector"
+          ),
+          sourcePathParentId:
+            dump?.nodes?.find((node) => node.id === "source-path")?.parentId ||
+            null,
+        };
+      })
+      .toEqual({
+        childIds: ["source-path"],
+        hasSourceVector: false,
+        sourcePathParentId: "target-vector",
+      });
+  }
+);

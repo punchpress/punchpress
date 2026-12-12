@@ -154,243 +154,259 @@ const importGeneratedJpeg = async (
     .not.toBeNull();
 };
 
-test("imports a small JPEG at one document unit per source pixel", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await importGeneratedJpeg(page, { height: 180, width: 320 });
+test(
+  "imports a small JPEG at one document unit per source pixel",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await importGeneratedJpeg(page, { height: 180, width: 320 });
 
-  const imported = await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const node = editor?.nodes.find((candidate) => candidate.type === "image");
-    const presentation = node
-      ? editor?.rasterSurface?.getPresentation?.(node.id)
-      : null;
+    const imported = await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const node = editor?.nodes.find(
+        (candidate) => candidate.type === "image"
+      );
+      const presentation = node
+        ? editor?.rasterSurface?.getPresentation?.(node.id)
+        : null;
 
-    return node && presentation
-      ? {
-          canvasHeight: presentation.canvas.height,
-          canvasWidth: presentation.canvas.width,
-          height: node.height,
-          width: node.width,
-        }
-      : null;
-  });
+      return node && presentation
+        ? {
+            canvasHeight: presentation.canvas.height,
+            canvasWidth: presentation.canvas.width,
+            height: node.height,
+            width: node.width,
+          }
+        : null;
+    });
 
-  expect(imported).toEqual({
-    canvasHeight: 180,
-    canvasWidth: 320,
-    height: 180,
-    width: 320,
-  });
-});
+    expect(imported).toEqual({
+      canvasHeight: 180,
+      canvasWidth: 320,
+      height: 180,
+      width: 320,
+    });
+  }
+);
 
-test("uses the browser-decoded dimensions for EXIF-oriented JPEG imports", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await importGeneratedJpeg(page, {
-    height: 20,
-    orientation: 6,
-    width: 40,
-  });
+test(
+  "uses the browser-decoded dimensions for EXIF-oriented JPEG imports",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await importGeneratedJpeg(page, {
+      height: 20,
+      orientation: 6,
+      width: 40,
+    });
 
-  expect(
+    expect(
+      await page.evaluate(() => {
+        const node = window.__PUNCHPRESS_EDITOR__?.nodes.find(
+          (candidate) => candidate.type === "image"
+        );
+
+        return node ? { height: node.height, width: node.width } : null;
+      })
+    ).toEqual({ height: 40, width: 20 });
+  }
+);
+
+test(
+  "rejects an imported JPEG beyond the finite Raster allocation limit",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await dropGeneratedJpeg(page, { height: 1, width: 16_385 });
+
+    await expect(
+      page
+        .getByRole("alert")
+        .getByText(
+          "Import image failed: Image dimensions exceed the 16,384px side or 100,000,000px area limit."
+        )
+        .first()
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          window.__PUNCHPRESS_EDITOR__?.nodes.filter(
+            (candidate) => candidate.type === "image"
+          ).length ?? 0
+      )
+    ).toBe(0);
+  }
+);
+
+test(
+  "imports a 2000px JPEG at its natural Raster geometry and pixel plane",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await importGeneratedJpeg(page, { height: 2000, width: 2000 });
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const editor = window.__PUNCHPRESS_EDITOR__;
+          const node = editor?.nodes.find(
+            (candidate) => candidate.type === "image"
+          );
+          const presentation = node
+            ? editor?.rasterSurface?.getPresentation?.(node.id)
+            : null;
+
+          return node && presentation
+            ? {
+                canvasHeight: presentation.canvas.height,
+                canvasWidth: presentation.canvas.width,
+                height: node.height,
+                width: node.width,
+              }
+            : null;
+        })
+      )
+      .toEqual({
+        canvasHeight: 2000,
+        canvasWidth: 2000,
+        height: 2000,
+        width: 2000,
+      });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 1
+        )
+      )
+      .toBeLessThan(1);
+  }
+);
+
+test(
+  "does not refit the camera when importing beside existing document content",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([
+        {
+          background: "#ffffff",
+          height: 600,
+          id: "existing-artboard",
+          locked: false,
+          name: "Existing artboard",
+          opacity: 1,
+          parentId: "root",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+          type: "artboard",
+          visible: true,
+          width: 600,
+        },
+      ] as never)
+    );
+    await setViewport(page, { x: 120, y: 160, zoom: 0.5 });
     await page.evaluate(() => {
-      const node = window.__PUNCHPRESS_EDITOR__?.nodes.find(
+      const editor = window.__PUNCHPRESS_EDITOR__;
+
+      editor?.setViewportInteracting(false);
+      editor?.getState().setViewport({ x: 120, y: 160, zoom: 0.5 });
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 0
+        )
+      )
+      .toBe(0.5);
+    await importGeneratedJpeg(page, { height: 2000, width: 2000 });
+
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 0
+        )
+      )
+      .toBe(0.5);
+  }
+);
+
+test(
+  "resizes an imported JPEG from its natural plane in one high-quality step",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await importGeneratedJpeg(page, { height: 2000, width: 2000 });
+
+    const fidelity = await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const node = editor?.nodes.find(
         (candidate) => candidate.type === "image"
       );
 
-      return node ? { height: node.height, width: node.width } : null;
-    })
-  ).toEqual({ height: 40, width: 20 });
-});
+      if (!(editor && node?.type === "image")) {
+        throw new Error("Expected an imported Raster");
+      }
 
-test("rejects an imported JPEG beyond the finite Raster allocation limit", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await dropGeneratedJpeg(page, { height: 1, width: 16_385 });
+      const startingCanvas = editor.rasterSurface?.getPresentation?.(
+        node.id
+      )?.canvas;
 
-  await expect(
-    page
-      .getByRole("alert")
-      .getByText(
-        "Import image failed: Image dimensions exceed the 16,384px side or 100,000,000px area limit."
-      )
-      .first()
-  ).toBeVisible();
-  expect(
-    await page.evaluate(
-      () =>
-        window.__PUNCHPRESS_EDITOR__?.nodes.filter(
-          (candidate) => candidate.type === "image"
-        ).length ?? 0
-    )
-  ).toBe(0);
-});
+      if (!(
+        startingCanvas &&
+        startingCanvas.width === 2000 &&
+        startingCanvas.height === 2000
+      )) {
+        throw new Error("Expected the natural imported Raster plane");
+      }
 
-test("imports a 2000px JPEG at its natural Raster geometry and pixel plane", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await importGeneratedJpeg(page, { height: 2000, width: 2000 });
+      const reference = document.createElement("canvas");
+      const referenceContext = reference.getContext("2d");
 
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.nodes.find(
-          (candidate) => candidate.type === "image"
-        );
-        const presentation = node
-          ? editor?.rasterSurface?.getPresentation?.(node.id)
-          : null;
+      reference.width = 1297;
+      reference.height = 1297;
 
-        return node && presentation
-          ? {
-              canvasHeight: presentation.canvas.height,
-              canvasWidth: presentation.canvas.width,
-              height: node.height,
-              width: node.width,
-            }
-          : null;
-      })
-    )
-    .toEqual({
-      canvasHeight: 2000,
-      canvasWidth: 2000,
-      height: 2000,
-      width: 2000,
+      if (!referenceContext) {
+        throw new Error("Expected a reference Raster context");
+      }
+
+      referenceContext.imageSmoothingEnabled = true;
+      referenceContext.imageSmoothingQuality = "high";
+      referenceContext.drawImage(startingCanvas, 0, 0, 1297, 1297);
+
+      await editor.resizeRaster(node.id, { width: 1297 });
+      const resident = editor.rasterSurface?.getPresentation?.(node.id)?.canvas;
+
+      if (!resident) {
+        throw new Error("Expected the committed Raster canvas");
+      }
+
+      const actual = resident
+        .getContext("2d")
+        ?.getImageData(0, 0, 1297, 1297).data;
+      const expected = referenceContext.getImageData(0, 0, 1297, 1297).data;
+
+      if (!actual) {
+        throw new Error("Expected committed Raster pixels");
+      }
+
+      let absoluteError = 0;
+
+      for (let index = 0; index < actual.length; index += 4) {
+        absoluteError += Math.abs(actual[index] - expected[index]);
+        absoluteError += Math.abs(actual[index + 1] - expected[index + 1]);
+        absoluteError += Math.abs(actual[index + 2] - expected[index + 2]);
+      }
+
+      return {
+        canvasHeight: resident.height,
+        canvasWidth: resident.width,
+        meanAbsoluteError: absoluteError / ((actual.length / 4) * 3),
+      };
     });
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 1
-      )
-    )
-    .toBeLessThan(1);
-});
 
-test("does not refit the camera when importing beside existing document content", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await loadDocument(
-    page,
-    createPunchFileFromNodes([
-      {
-        background: "#ffffff",
-        height: 600,
-        id: "existing-artboard",
-        locked: false,
-        name: "Existing artboard",
-        opacity: 1,
-        parentId: "root",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "artboard",
-        visible: true,
-        width: 600,
-      },
-    ] as never)
-  );
-  await setViewport(page, { x: 120, y: 160, zoom: 0.5 });
-  await page.evaluate(() => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-
-    editor?.setViewportInteracting(false);
-    editor?.getState().setViewport({ x: 120, y: 160, zoom: 0.5 });
-  });
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 0
-      )
-    )
-    .toBe(0.5);
-  await importGeneratedJpeg(page, { height: 2000, width: 2000 });
-
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom ?? 0
-      )
-    )
-    .toBe(0.5);
-});
-
-test("resizes an imported JPEG from its natural plane in one high-quality step", async ({
-  page,
-}) => {
-  await gotoEditor(page);
-  await importGeneratedJpeg(page, { height: 2000, width: 2000 });
-
-  const fidelity = await page.evaluate(async () => {
-    const editor = window.__PUNCHPRESS_EDITOR__;
-    const node = editor?.nodes.find((candidate) => candidate.type === "image");
-
-    if (!(editor && node?.type === "image")) {
-      throw new Error("Expected an imported Raster");
-    }
-
-    const startingCanvas = editor.rasterSurface?.getPresentation?.(
-      node.id
-    )?.canvas;
-
-    if (!(
-      startingCanvas &&
-      startingCanvas.width === 2000 &&
-      startingCanvas.height === 2000
-    )) {
-      throw new Error("Expected the natural imported Raster plane");
-    }
-
-    const reference = document.createElement("canvas");
-    const referenceContext = reference.getContext("2d");
-
-    reference.width = 1297;
-    reference.height = 1297;
-
-    if (!referenceContext) {
-      throw new Error("Expected a reference Raster context");
-    }
-
-    referenceContext.imageSmoothingEnabled = true;
-    referenceContext.imageSmoothingQuality = "high";
-    referenceContext.drawImage(startingCanvas, 0, 0, 1297, 1297);
-
-    await editor.resizeRaster(node.id, { width: 1297 });
-    const resident = editor.rasterSurface?.getPresentation?.(node.id)?.canvas;
-
-    if (!resident) {
-      throw new Error("Expected the committed Raster canvas");
-    }
-
-    const actual = resident
-      .getContext("2d")
-      ?.getImageData(0, 0, 1297, 1297).data;
-    const expected = referenceContext.getImageData(0, 0, 1297, 1297).data;
-
-    if (!actual) {
-      throw new Error("Expected committed Raster pixels");
-    }
-
-    let absoluteError = 0;
-
-    for (let index = 0; index < actual.length; index += 4) {
-      absoluteError += Math.abs(actual[index] - expected[index]);
-      absoluteError += Math.abs(actual[index + 1] - expected[index + 1]);
-      absoluteError += Math.abs(actual[index + 2] - expected[index + 2]);
-    }
-
-    return {
-      canvasHeight: resident.height,
-      canvasWidth: resident.width,
-      meanAbsoluteError: absoluteError / ((actual.length / 4) * 3),
-    };
-  });
-
-  expect(fidelity.canvasHeight).toBe(1297);
-  expect(fidelity.canvasWidth).toBe(1297);
-  expect(fidelity.meanAbsoluteError).toBeLessThan(1);
-});
+    expect(fidelity.canvasHeight).toBe(1297);
+    expect(fidelity.canvasWidth).toBe(1297);
+    expect(fidelity.meanAbsoluteError).toBeLessThan(1);
+  }
+);

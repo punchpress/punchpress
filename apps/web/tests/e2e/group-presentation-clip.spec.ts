@@ -144,133 +144,135 @@ for (const dpr of [1, 2]) {
       viewport: { height: 900, width: 1400 },
     });
 
-    test("clips stay at artboard edges while groups move and follow artboard drags", async ({
-      page,
-    }) => {
-      test.setTimeout(120_000);
-      await gotoEditor(page);
-      await loadDocument(page, DOCUMENT);
-      await centerOn(page, { x: 0, y: 0 }, 1);
+    test(
+      "clips stay at artboard edges while groups move and follow artboard drags",
+      { tag: ["@selection", "@raster"] },
+      async ({ page }) => {
+        test.setTimeout(120_000);
+        await gotoEditor(page);
+        await loadDocument(page, DOCUMENT);
+        await centerOn(page, { x: 0, y: 0 }, 1);
 
-      const outsideBackground = await pixelAt(page, { x: 600, y: 0 });
+        const outsideBackground = await pixelAt(page, { x: 600, y: 0 });
 
-      // Idle: the off-artboard square is clipped, its shadow shows inside;
-      // the rotated corner stops at the bottom edge.
-      expectColor(
-        await pixelAt(page, { x: -480, y: -200 }),
-        outsideBackground,
-        "caster clipped"
-      );
-      expectColor(
-        await pixelAt(page, { x: -360, y: -200 }),
-        BLACK,
-        "inward shadow"
-      );
-      expectColor(
-        await pixelAt(page, { x: 0, y: 290 }),
-        BLUE,
-        "rotated inside"
-      );
-      expectColor(
-        await pixelAt(page, { x: 0, y: 320 }),
-        outsideBackground,
-        "rotated clipped"
-      );
+        // Idle: the off-artboard square is clipped, its shadow shows inside;
+        // the rotated corner stops at the bottom edge.
+        expectColor(
+          await pixelAt(page, { x: -480, y: -200 }),
+          outsideBackground,
+          "caster clipped"
+        );
+        expectColor(
+          await pixelAt(page, { x: -360, y: -200 }),
+          BLACK,
+          "inward shadow"
+        );
+        expectColor(
+          await pixelAt(page, { x: 0, y: 290 }),
+          BLUE,
+          "rotated inside"
+        );
+        expectColor(
+          await pixelAt(page, { x: 0, y: 320 }),
+          outsideBackground,
+          "rotated clipped"
+        );
 
-      // Drag the group 100.5 right: the edge square straddles x = 400.
-      await drag(page, ["g"], { x: 100.5, y: 0 });
-      await frames(page);
-      expectColor(
-        await pixelAt(page, { x: 390, y: 0 }),
-        BLUE,
-        "moving inside edge"
-      );
-      expectColor(
-        await pixelAt(page, { x: 420, y: 0 }),
-        outsideBackground,
-        "moving past edge"
-      );
-      expectColor(
-        await pixelAt(page, { x: 100, y: 320 }),
-        outsideBackground,
-        "moving rotated clipped"
-      );
-      expectColor(
-        await pixelAt(page, { x: 100, y: 290 }),
-        BLUE,
-        "moving rotated inside"
-      );
-      await release(page);
-      expectColor(
-        await pixelAt(page, { x: 390, y: 0 }),
-        BLUE,
-        "committed inside edge"
-      );
-      expectColor(
-        await pixelAt(page, { x: 420, y: 0 }),
-        outsideBackground,
-        "committed past edge"
-      );
+        // Drag the group 100.5 right: the edge square straddles x = 400.
+        await drag(page, ["g"], { x: 100.5, y: 0 });
+        await frames(page);
+        expectColor(
+          await pixelAt(page, { x: 390, y: 0 }),
+          BLUE,
+          "moving inside edge"
+        );
+        expectColor(
+          await pixelAt(page, { x: 420, y: 0 }),
+          outsideBackground,
+          "moving past edge"
+        );
+        expectColor(
+          await pixelAt(page, { x: 100, y: 320 }),
+          outsideBackground,
+          "moving rotated clipped"
+        );
+        expectColor(
+          await pixelAt(page, { x: 100, y: 290 }),
+          BLUE,
+          "moving rotated inside"
+        );
+        await release(page);
+        expectColor(
+          await pixelAt(page, { x: 390, y: 0 }),
+          BLUE,
+          "committed inside edge"
+        );
+        expectColor(
+          await pixelAt(page, { x: 420, y: 0 }),
+          outsideBackground,
+          "committed past edge"
+        );
 
-      // Drag the shadow caster 60 right: more of its shadow lands inside.
-      await drag(page, ["caster"], { x: 60, y: 0 });
-      await frames(page);
-      expectColor(
-        await pixelAt(page, { x: -300, y: -200 }),
-        BLACK,
-        "moving inward shadow"
-      );
-      expectColor(
-        await pixelAt(page, { x: -410, y: -200 }),
-        outsideBackground,
-        "moving caster clipped"
-      );
-      await release(page, true);
+        // Drag the shadow caster 60 right: more of its shadow lands inside.
+        await drag(page, ["caster"], { x: 60, y: 0 });
+        await frames(page);
+        expectColor(
+          await pixelAt(page, { x: -300, y: -200 }),
+          BLACK,
+          "moving inward shadow"
+        );
+        expectColor(
+          await pixelAt(page, { x: -410, y: -200 }),
+          outsideBackground,
+          "moving caster clipped"
+        );
+        await release(page, true);
 
-      // Drag the artboard 200 down: its clip moves with it.
-      await centerOn(page, { x: 0, y: 200 }, 1);
-      await drag(page, ["art"], { x: 0, y: 200 });
-      await frames(page);
-      expectColor(
-        await pixelAt(page, { x: 0, y: 320 }),
-        WHITE,
-        "moved artboard background"
-      );
-      expectColor(
-        await pixelAt(page, { x: 100, y: 490 }),
-        BLUE,
-        "moved rotated inside"
-      );
-      expectColor(
-        await pixelAt(page, { x: 100, y: 520 }),
-        outsideBackground,
-        "moved rotated clipped"
-      );
-      expectColor(
-        await pixelAt(page, { x: -360, y: 0 }),
-        BLACK,
-        "moved inward shadow"
-      );
-      await release(page);
-      expectColor(
-        await pixelAt(page, { x: 100, y: 490 }),
-        BLUE,
-        "committed artboard drag"
-      );
-      expectColor(
-        await pixelAt(page, { x: 100, y: 520 }),
-        outsideBackground,
-        "committed artboard clip"
-      );
-      expect(
-        await page.evaluate(() => {
-          return [
-            ...document.querySelectorAll<HTMLElement>(
-              "[data-presentation-node-id]"
-            ),
-          ].filter((element) => element.style.transform).length;
-        })
-      ).toBe(0);
-    });
+        // Drag the artboard 200 down: its clip moves with it.
+        await centerOn(page, { x: 0, y: 200 }, 1);
+        await drag(page, ["art"], { x: 0, y: 200 });
+        await frames(page);
+        expectColor(
+          await pixelAt(page, { x: 0, y: 320 }),
+          WHITE,
+          "moved artboard background"
+        );
+        expectColor(
+          await pixelAt(page, { x: 100, y: 490 }),
+          BLUE,
+          "moved rotated inside"
+        );
+        expectColor(
+          await pixelAt(page, { x: 100, y: 520 }),
+          outsideBackground,
+          "moved rotated clipped"
+        );
+        expectColor(
+          await pixelAt(page, { x: -360, y: 0 }),
+          BLACK,
+          "moved inward shadow"
+        );
+        await release(page);
+        expectColor(
+          await pixelAt(page, { x: 100, y: 490 }),
+          BLUE,
+          "committed artboard drag"
+        );
+        expectColor(
+          await pixelAt(page, { x: 100, y: 520 }),
+          outsideBackground,
+          "committed artboard clip"
+        );
+        expect(
+          await page.evaluate(() => {
+            return [
+              ...document.querySelectorAll<HTMLElement>(
+                "[data-presentation-node-id]"
+              ),
+            ].filter((element) => element.style.transform).length;
+          })
+        ).toBe(0);
+      }
+    );
   });
 }
