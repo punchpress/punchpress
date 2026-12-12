@@ -1,10 +1,18 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 
+export interface PathEditingPreviewState {
+  contours: VectorContourDocument[];
+  nodeId: string;
+  options: Record<string, unknown> | null;
+}
+
 export const getPathEditingPreview = (
-  editor,
-  nodeId = editor.pathEditingNodeId
-) => {
+  editor: Editor,
+  nodeId: string | null = editor.pathEditingNodeId
+): PathEditingPreviewState | null => {
   if (!(
     nodeId &&
     editor.pathEditingPreviewState?.nodeId === nodeId &&
@@ -17,13 +25,18 @@ export const getPathEditingPreview = (
 };
 
 export const getPathEditingPreviewContours = (
-  editor,
-  nodeId = editor.pathEditingNodeId
+  editor: Editor,
+  nodeId: string | null = editor.pathEditingNodeId
 ) => {
   return getPathEditingPreview(editor, nodeId)?.contours || null;
 };
 
-export const setPathEditingPreview = (editor, nodeId, contours, options) => {
+export const setPathEditingPreview = (
+  editor: Editor,
+  nodeId: string | null | undefined,
+  contours: VectorContourDocument[] | null | undefined,
+  options?: Record<string, unknown> | null
+) => {
   if (!(nodeId && contours && editor.pathEditingNodeId === nodeId)) {
     return false;
   }
@@ -41,8 +54,8 @@ export const setPathEditingPreview = (editor, nodeId, contours, options) => {
 };
 
 export const clearPathEditingPreview = (
-  editor,
-  nodeId = editor.pathEditingNodeId
+  editor: Editor,
+  nodeId: string | null = editor.pathEditingNodeId
 ) => {
   if (
     !editor.pathEditingPreviewState ||
@@ -57,8 +70,8 @@ export const clearPathEditingPreview = (
 };
 
 export const commitPathEditingPreview = (
-  editor,
-  nodeId = editor.pathEditingNodeId
+  editor: Editor,
+  nodeId: string | null = editor.pathEditingNodeId
 ) => {
   const preview = getPathEditingPreview(editor, nodeId);
 
@@ -75,7 +88,7 @@ export const commitPathEditingPreview = (
   return didUpdate;
 };
 
-export const notifyPathEditingPreviewChanged = (editor) => {
+export const notifyPathEditingPreviewChanged = (editor: Editor) => {
   editor.pathEditingPreviewRevision += 1;
 
   for (const listener of editor.pathEditingPreviewListeners) {
@@ -83,7 +96,10 @@ export const notifyPathEditingPreviewChanged = (editor) => {
   }
 };
 
-export const subscribePathEditingPreview = (editor, listener) => {
+export const subscribePathEditingPreview = (
+  editor: Editor,
+  listener: () => void
+) => {
   editor.pathEditingPreviewListeners.add(listener);
 
   return () => {

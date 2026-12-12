@@ -1,4 +1,10 @@
+import type {
+  NodeDocument,
+  VectorMaskDocument,
+} from "@punchpress/punch-schema";
 import { buildSvgExport } from "../document/svg-export/svg-export";
+import type { Editor } from "../editor";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import { format } from "../primitives/math";
 import type { RasterRect } from "../raster/contracts";
 import { getTransformedRect } from "./mask-plane";
@@ -24,7 +30,7 @@ export interface LayerThumbnail {
 }
 
 export const getLayerThumbnail = (
-  editor,
+  editor: Editor,
   nodeId: string,
   part: MaskPart
 ): LayerThumbnail | null => {
@@ -35,19 +41,24 @@ export const getLayerThumbnail = (
   const node = getMaskableNode(editor, nodeId);
   const frame = node?.[part] ? getContentRegion(editor, node) : null;
 
-  if (!frame) {
+  if (!(node && frame)) {
     return null;
   }
 
   return {
     frame,
     svg:
-      part === "vectorMask" ? getVectorMaskSvg(node.vectorMask, frame) : null,
+      part === "vectorMask" && node.vectorMask
+        ? getVectorMaskSvg(node.vectorMask, frame)
+        : null,
   };
 };
 
 // The layer alone, unmasked and unclipped, over its document bounds.
-const getContentThumbnail = (editor, nodeId: string): LayerThumbnail | null => {
+const getContentThumbnail = (
+  editor: Editor,
+  nodeId: string
+): LayerThumbnail | null => {
   const frame = getDocumentFrame(editor, nodeId);
 
   if (!(frame && frame.width > 0 && frame.height > 0)) {
@@ -55,20 +66,20 @@ const getContentThumbnail = (editor, nodeId: string): LayerThumbnail | null => {
   }
 
   const subtree = getSubtreeIds(editor, nodeId);
-  const nodes = editor.nodes
-    .filter((node) => subtree.has(node.id))
-    .map((node) =>
+  const nodes: NodeDocument[] = editor.nodes
+    .filter((node: NodeDocument) => subtree.has(node.id))
+    .map((node: NodeDocument) =>
       node.id === nodeId
-        ? {
+        ? ({
             ...node,
             clipped: false,
             mask: null,
             vectorMask: null,
             visible: true,
-          }
+          } as NodeDocument)
         : node
     );
-  const geometryById = new Map<string, unknown>(
+  const geometryById = new Map<string, NodeRenderGeometry | null>(
     nodes.map((node) => [node.id, getContentGeometry(editor, node.id)])
   );
   return {
@@ -86,7 +97,10 @@ const getContentThumbnail = (editor, nodeId: string): LayerThumbnail | null => {
 
 // World bounds, or for a vector drawing child paths (which has none) its
 // content region placed in the document.
-const getDocumentFrame = (editor, nodeId: string): RasterRect | null => {
+const getDocumentFrame = (
+  editor: Editor,
+  nodeId: string
+): RasterRect | null => {
   const bounds = editor.getNodeWorldBounds(nodeId);
 
   if (bounds) {
@@ -101,10 +115,12 @@ const getDocumentFrame = (editor, nodeId: string): RasterRect | null => {
   const node = editor.getNode(nodeId);
   const region = node ? getContentRegion(editor, node) : null;
 
-  return region && getTransformedRect(getContentMatrix(editor, node), region);
+  return (
+    node && region && getTransformedRect(getContentMatrix(editor, node), region)
+  );
 };
 
-const getSubtreeIds = (editor, nodeId: string) => {
+const getSubtreeIds = (editor: Editor, nodeId: string) => {
   const ids = new Set<string>();
   const visit = (id: string) => {
     ids.add(id);
@@ -118,7 +134,10 @@ const getSubtreeIds = (editor, nodeId: string) => {
   return ids;
 };
 
-const getVectorMaskSvg = (vectorMask, frame: RasterRect) => {
+const getVectorMaskSvg = (
+  vectorMask: VectorMaskDocument,
+  frame: RasterRect
+) => {
   const [outside, inside] = vectorMask.invert
     ? [VECTOR_REVEALED, VECTOR_HIDDEN]
     : [VECTOR_HIDDEN, VECTOR_REVEALED];

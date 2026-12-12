@@ -157,8 +157,11 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
 
     return {
       backend: "vector-path",
-      contours:
-        editor.getPathEditingPreviewContours(nodeId) || node.contours || [],
+      contours: [
+        ...(editor.getPathEditingPreviewContours(nodeId) ||
+          node.contours ||
+          []),
+      ],
       interactionPolicy: {
         canInsertPoint: true,
       },

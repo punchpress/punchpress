@@ -1,9 +1,6 @@
 import type {
   ImageNodeDocument,
-  PathNodeDocument,
-  ShapeNodeDocument,
-  TextNodeDocument,
-  VectorNodeDocument,
+  NodeDocument,
   WarpDocument,
 } from "@punchpress/punch-schema";
 import { scaleAppearanceStrokes } from "../appearance/appearance-layers";
@@ -28,13 +25,6 @@ import {
   getNodeRotationCenter,
   rotateVector,
 } from "./rotation";
-
-type ScalableNode =
-  | ImageNodeDocument
-  | PathNodeDocument
-  | ShapeNodeDocument
-  | TextNodeDocument
-  | VectorNodeDocument;
 
 const getScaledWarp = (
   warp: WarpDocument | null | undefined,
@@ -99,7 +89,7 @@ export const getResizeAnchorFromBounds = (
 };
 
 export const getScaledGroupNodeUpdate = (
-  node: ScalableNode,
+  node: NodeDocument,
   bbox: BoundsEdges | null | undefined,
   anchor: Point,
   scale: number
@@ -161,6 +151,10 @@ export const getScaledGroupNodeUpdate = (
     };
   }
 
+  if (node.type !== "text") {
+    return {};
+  }
+
   return {
     ...getScaledEffectsUpdate(node, scale),
     fontSize: round(Math.max(1, node.fontSize * scale), 2),
@@ -175,7 +169,7 @@ export const getScaledGroupNodeUpdate = (
 };
 
 export const getScaledPathEditingNodeUpdate = (
-  node: ScalableNode,
+  node: NodeDocument,
   bbox: BoundsEdges | null | undefined,
   anchor: Point,
   scale: number
@@ -195,7 +189,7 @@ export const getScaledPathEditingNodeUpdate = (
 };
 
 export const getResizedNodeUpdate = (
-  node: ScalableNode,
+  node: NodeDocument,
   bbox: BoundsEdges,
   anchor: Point,
   scale: number,
@@ -265,6 +259,10 @@ export const getResizedNodeUpdate = (
         y: round(anchor.y - localCenter.y - nextRotatedOffset.y, 2),
       },
     };
+  }
+
+  if (node.type !== "text") {
+    return {};
   }
 
   return {

@@ -1,4 +1,4 @@
-import { Tool } from "../tool";
+import { Tool, type ToolKeyDownInfo } from "../tool";
 import type { SelectionPointerDown } from "./selection-gesture";
 
 /**
@@ -11,7 +11,7 @@ export class ColorRangeSamplerTool extends Tool {
     return null;
   }
 
-  override onKeyDown({ key }) {
+  override onKeyDown({ key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.pixelSelection.colorRange.close();
       return true;

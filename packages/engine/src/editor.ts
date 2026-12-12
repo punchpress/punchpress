@@ -2,21 +2,16 @@ import {
   type CommentAnchor,
   type CommentWork,
   createLocalFontDescriptor,
-  createPunchStore,
   DEFAULT_LOCAL_FONT,
-  DEFAULT_PAGE_ID,
-  DOCUMENT_RECORD_ID,
-  DocumentRecordType,
   findFontFace,
   getMissingDocumentFonts,
   type LocalFontDescriptor,
   type LocalFontOption,
-  PageRecordType,
+  type NodeDocument,
   type PunchFontFace,
-  type PunchRecord,
   type PunchSnapshot,
-  type PunchStore,
   ROOT_PARENT_ID,
+  type TextNodeDocument,
 } from "@punchpress/punch-schema";
 import { MAIN_LANE } from "@punchpress/store";
 import {
@@ -52,19 +47,14 @@ import {
   setPointer as setEditorPointer,
   subscribePointer as subscribeEditorPointer,
 } from "./collaboration/pointer";
-import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
-import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
 import * as commentMutations from "./comments/comment-mutations";
 import { getCommentPins } from "./comments/comment-pins";
 import {
-  type CommentAuthor,
   type CommentThreadStatus,
   getLiveCommentThreads,
   getThreadComments,
   getThreadStatus,
 } from "./comments/comment-store";
-import { registerCommentUiSync } from "./comments/comment-ui-state";
-import { UI_ACCENT } from "./constants";
 import { getEditorDebugDump } from "./debug-dump";
 import {
   buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
@@ -159,7 +149,6 @@ import {
   canConvertShapeToPath as canEditorConvertShapeToPath,
   convertShapeToPath as convertEditorShapeToPath,
 } from "./document/path/shape-convert-actions";
-import { NodeProjection } from "./document/records/node-projection";
 import { writeNodesToStore } from "./document/records/write-nodes";
 import {
   type DocumentSaveCheckpoint,
@@ -170,7 +159,6 @@ import {
 import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
 import type { OpenedMultiFileCanvas } from "./document/svg-document/multi-file-open";
 import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
-import type { BakedNodeVisual } from "./document/svg-export/export-context";
 import {
   getCharacterStyle as getEditorCharacterStyle,
   handleCharacterAdjustmentKeyDown,
@@ -191,6 +179,15 @@ import {
   setEditingText as setEditorEditingText,
   startEditing as startEditorEditing,
 } from "./editing/editing-actions";
+import { initializeEditorInstance } from "./editor-init";
+import {
+  type EditorFields,
+  type EditorLocalFontCatalogLoader,
+  type EditorOptions,
+  type EditorPersistLastUsedFont,
+  type EditorSelectionDragPreview,
+  shouldNotifyInteractionPreviewForSelectionDragPreview,
+} from "./editor-types";
 import {
   addEffect as addEditorEffect,
   moveEffect as moveEditorEffect,
@@ -227,11 +224,7 @@ import {
   setProjectFonts as setEditorProjectFonts,
 } from "./fonts/font-catalog-actions";
 import type { ProjectFontInput } from "./fonts/project-fonts";
-import {
-  type HistoryEffect,
-  HistoryManager,
-  type HistoryMode,
-} from "./history/history-manager";
+import type { HistoryEffect, HistoryMode } from "./history/history-manager";
 import {
   handleCanvasShortcutKeyDown as handleEditorCanvasShortcutKeyDown,
   handleEditingShortcutKeyDown as handleEditorEditingShortcutKeyDown,
@@ -290,15 +283,10 @@ import {
 } from "./interaction/path-editing-preview";
 import { blurEditor, focusEditor } from "./lifecycle/editor-focus";
 import { disposeEditor, mountEditor } from "./lifecycle/editor-lifecycle";
-import { AssetManager, type PunchAssetStore } from "./managers/asset-manager";
 import {
   DEFAULT_EDITABLE_FONT_FAMILY,
-  FontManager,
+  type FontManager,
 } from "./managers/font-manager";
-import { GeometryManager } from "./managers/geometry-manager";
-import { NodeTreeManager } from "./managers/node-tree-manager";
-import { PixelSelectionManager } from "./managers/pixel-selection-manager";
-import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
 import {
   getClippingAction as getEditorClippingAction,
   toggleClipping as toggleEditorClipping,
@@ -316,7 +304,6 @@ import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thum
 import { applyMask as applyEditorMask } from "./masks/mask-bake";
 import type { MaskSettingsPatch } from "./masks/mask-link";
 import { moveMask as moveEditorMask } from "./masks/mask-move";
-import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
 import type { MaskPixelsListener } from "./masks/mask-surfaces";
 import {
   editMask as editEditorMask,
@@ -355,8 +342,8 @@ import { getToolOptions as getEditorToolOptions } from "./options/tool-options";
 import { measurePerf } from "./perf/perf-hooks";
 import { PERF_SPANS } from "./perf/perf-labels";
 import type { SelectionMode } from "./pixel-selection/mask";
-import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { beginNodePlacement as beginEditorNodePlacement } from "./placement/node-placement";
+import type { Bounds, Point } from "./primitives/geometry-types";
 import {
   getCanvasTransformOverlayState as getEditorCanvasTransformOverlayState,
   getHoveredNodePreview as getEditorHoveredNodePreview,
@@ -429,7 +416,6 @@ import {
   findPaintedNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection/selection-press";
-import { createEditorStore } from "./state/store/create-editor-store";
 import { getSteppedBrushSize } from "./tools/brush-settings";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
@@ -438,22 +424,12 @@ import {
   getRasterWritableBounds as getEditorRasterWritableBounds,
 } from "./tools/brush-target";
 import { BrushTool } from "./tools/brush-tool";
-import { CommentTool } from "./tools/comment-tool";
-import { HandTool } from "./tools/hand-tool";
-import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
-import { PointerTool } from "./tools/pointer-tool";
-import { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
-import { LassoTool } from "./tools/selection/lasso-tool";
-import { MagicWandTool } from "./tools/selection/magic-wand-tool";
-import { MarqueeTool } from "./tools/selection/marquee-tool";
-import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
 import {
   getSelectionModeSetting,
   type SelectionToolSettings,
 } from "./tools/selection/selection-tool-settings";
-import { ShapeTool } from "./tools/shape-tool";
-import { TextTool } from "./tools/text-tool";
+import type { Tool } from "./tools/tool";
 import {
   canFlip as canEditorFlip,
   type FlipAxis,
@@ -491,11 +467,8 @@ import {
   type ContinuousZoomEndReason,
   type ContinuousZoomOwner,
   type ContinuousZoomSession,
-  type ContinuousZoomState,
-  createContinuousZoomState,
   endContinuousZoom as endEditorContinuousZoom,
   interruptContinuousZoom as interruptEditorContinuousZoom,
-  isEditingStoreChange,
   subscribeContinuousZoom as subscribeEditorContinuousZoom,
 } from "./viewport/continuous-zoom";
 import {
@@ -520,254 +493,16 @@ import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport
 
 // Intentional facade: keep the public editor API and durable subsystem wiring
 // here, and move behavior-heavy implementation into capability modules.
-export interface Editor {
-  accent: any;
-  commentAnchors: { reset(): void };
-  commentAuthor: CommentAuthor;
-  availableFonts: any;
-  bakedVisualsByNodeId: Map<string, BakedNodeVisual>;
-  container: HTMLElement | null;
-  bundledFonts: LocalFontOption[];
-  projectFonts: LocalFontOption[];
-  changeListeners: Set<() => void>;
-  defaultFont: any;
-  editingHistoryMark: any;
-  fonts: any;
-  geometry: any;
-  getInitialLocalFontCatalog: any;
-  assets: AssetManager;
-  history: HistoryManager<PunchRecord>;
-  dirtyCache: { isDirty: boolean; records: unknown; saved: unknown } | null;
-  documentHistoryListeners: Set<() => void>;
-  isWritingNodes: boolean;
-  projection: NodeProjection;
-  savedCheckpoint: DocumentSaveCheckpoint;
-  sessionStore: any;
-  hostRef: any;
+export interface Editor extends EditorFields {
   id: string;
-  interactionPreviewListeners: any;
-  interactionPreviewRevision: any;
-  lastPasteCount: any;
-  lastPasteKey: any;
-  lastUsedFont: any;
-  localFontCatalogPromise: any;
-  nodeElements: any;
-  nodeTransformElements: any;
-  nodeTree: any;
-  onViewportChange: any;
-  pathEditingPreviewListeners: any;
-  pathEditingPreviewRevision: any;
-  pathEditingPreviewState: any;
-  pendingViewportFocusFrame: any;
-  persistLastUsedFont: any;
-  placementSurfaceListeners: any;
-  pointerListeners: Set<() => void>;
-  pointerPoint: PointerPoint | null;
-  rasterAspectRatioLocks: Map<string, boolean>;
-  rasterCheckpoints: RasterCheckpoints;
-  rasterResizeOperations: Map<string, symbol>;
-  rasterResizeStates: Map<string, any>;
-  pixelSelection: PixelSelectionManager;
-  pixelSelectionHost: PixelSelectionHost | null;
-  rasterStrokeRuntime: RasterStrokeRuntime;
-  maskSurfaces: MaskSurfaces;
-  rasterSurface: any;
-  requestLocalFontCatalog: any;
-  selectionBoundsCache: any;
-  selectionColorPreviewState: any;
-  selectionDragPreviewListeners: any;
-  dirtyStateListeners: Set<() => void>;
-  selectionDragPreviewRevision: any;
-  selectionDragPreviewState: any;
-  selectionPropertiesSnapshotCache: any;
-  store: PunchStore;
-  tools: any;
-  unsubscribe: any;
-  vectorRenderSurfaces: any;
-  viewerRef: any;
-  viewportFocusRequest: any;
-  viewportApplyDepth: number;
-  continuousZoomState: ContinuousZoomState;
-  viewportGestureActive: boolean;
-  viewportHeld: boolean;
-  viewportPresentationListeners: any;
-  viewportPresentationRevision: any;
-  viewportState: any;
 }
-
-let editorCount = 0;
 
 export class Editor {
   private readonly externalContentHandlers =
     createDefaultExternalContentHandlers();
 
-  constructor({
-    accent = UI_ACCENT,
-    assets = null,
-    commentAuthor = { id: "local", name: "You" },
-    fontFaces = [],
-    initialZoom = 1,
-    pixelSelectionHost = null,
-    rasterSurface = null,
-  }: {
-    accent?: string;
-    assets?: PunchAssetStore | null;
-    commentAuthor?: CommentAuthor;
-    fontFaces?: readonly PunchFontFace[];
-    initialZoom?: number;
-    pixelSelectionHost?: PixelSelectionHost | null;
-    rasterSurface?: any;
-  } = {}) {
-    editorCount += 1;
-    this.id = `pp-editor-${editorCount}`;
-    this.changeListeners = new Set();
-    this.accent = accent;
-    this.commentAuthor = commentAuthor;
-    this.availableFonts = [];
-    this.bakedVisualsByNodeId = new Map();
-    this.container = null;
-    this.bundledFonts = [];
-    this.projectFonts = [];
-    this.defaultFont = createLocalFontDescriptor(DEFAULT_LOCAL_FONT);
-    this.getInitialLocalFontCatalog = null;
-    this.lastUsedFont = null;
-    this.nodeElements = new Map();
-    this.nodeTransformElements = new Map();
-    this.viewerRef = null;
-    this.hostRef = null;
-    this.persistLastUsedFont = null;
-    this.pendingViewportFocusFrame = null;
-    this.requestLocalFontCatalog = null;
-    this.viewportFocusRequest = 0;
-    this.store = createPunchStore();
-    this.store.put([
-      DocumentRecordType.create({ id: DOCUMENT_RECORD_ID }),
-      PageRecordType.create({ id: DEFAULT_PAGE_ID }),
-    ]);
-    this.assets = new AssetManager({
-      assetStore: assets,
-      onResolved: () => this.syncNodesFromStore({ force: true }),
-      store: this.store,
-      writeWithoutHistory: (write) => this.run(write, { history: "ignore" }),
-    });
-    this.projection = new NodeProjection((asset) => this.assets.getSrc(asset));
-    this.isWritingNodes = false;
-    this.sessionStore = createEditorStore({
-      initialZoom,
-      resolveDefaultFont: () => this.defaultFont,
-      writeNodes: (nodes) => this.writeNodes(nodes),
-    });
-    this.store.listen(() => {
-      if (!this.isWritingNodes) {
-        this.syncNodesFromStore();
-      }
-
-      this.notifyDirtyStateChanged();
-    });
-    this.viewportState = { ...this.getState().viewport };
-    this.sessionStore.subscribe(() => this.notifyChange());
-    this.continuousZoomState = createContinuousZoomState();
-    // Editing during a continuous zoom ends raster reuse first.
-    this.sessionStore.subscribe((state, previousState) => {
-      if (
-        this.continuousZoomState.active &&
-        isEditingStoreChange(state, previousState)
-      ) {
-        this.interruptContinuousZoom("edit");
-      }
-    });
-    this.fonts = new FontManager({
-      fontFaces,
-      onChange: () => this.sessionStore.getState().bumpFontRevision(),
-    });
-    this.geometry = new GeometryManager(this.fonts);
-    this.nodeTree = new NodeTreeManager();
-    this.vectorRenderSurfaces = new VectorRenderSurfaceManager();
-    this.rasterSurface = rasterSurface;
-    this.rasterAspectRatioLocks = new Map();
-    this.rasterResizeOperations = new Map();
-    this.rasterResizeStates = new Map();
-    this.rasterStrokeRuntime = new RasterStrokeRuntime(this);
-    this.pixelSelection = new PixelSelectionManager(this);
-    this.pixelSelectionHost = pixelSelectionHost;
-    this.maskSurfaces = new MaskSurfaces();
-    this.rasterCheckpoints = new RasterCheckpoints(this);
-    // @ts-expect-error TODO(typecheck-baseline): Map infers narrowest tool overload; union is correct at runtime
-    this.tools = new Map([
-      ["pointer", new PointerTool(this)],
-      ["brush", new BrushTool(this, this.rasterStrokeRuntime, "paint")],
-      ["eraser", new BrushTool(this, this.rasterStrokeRuntime, "erase")],
-      ["node", new NodeTool(this)],
-      ["hand", new HandTool(this)],
-      ["marquee", new MarqueeTool(this)],
-      ["lasso", new LassoTool(this)],
-      ["magicWand", new MagicWandTool(this)],
-      ["quickSelection", new QuickSelectionTool(this)],
-      ["pen", new PenTool(this)],
-      ["shape", new ShapeTool(this)],
-      ["text", new TextTool(this)],
-      ["comment", new CommentTool(this)],
-    ]);
-    this.commentAnchors = registerCommentAnchorLifecycle(this);
-    registerCommentUiSync(this);
-    this.editingHistoryMark = null;
-    this.lastPasteCount = 0;
-    this.lastPasteKey = null;
-    this.unsubscribe = null;
-    this.localFontCatalogPromise = null;
-    this.interactionPreviewListeners = new Set();
-    this.interactionPreviewRevision = 0;
-    this.selectionDragPreviewListeners = new Set();
-    this.dirtyStateListeners = new Set();
-    this.selectionDragPreviewRevision = 0;
-    this.pathEditingPreviewListeners = new Set();
-    this.pathEditingPreviewRevision = 0;
-    this.selectionColorPreviewState = null;
-    this.placementSurfaceListeners = new Set();
-    this.pointerPoint = null;
-    this.pointerListeners = new Set();
-    this.viewportApplyDepth = 0;
-    this.viewportGestureActive = false;
-    this.viewportHeld = false;
-    this.viewportPresentationListeners = new Set();
-    this.viewportPresentationRevision = 0;
-    this.documentHistoryListeners = new Set();
-    this.history = new HistoryManager<PunchRecord>({
-      onChange: () => {
-        for (const listener of this.documentHistoryListeners) {
-          listener();
-        }
-        this.notifyDirtyStateChanged();
-        this.maskSurfaces.retain(() =>
-          getReachableMasks([
-            ...Object.values(this.store.getRecords()),
-            ...this.history.getRecordedRecords(),
-          ])
-        );
-      },
-      // Undo covers the drawing; comments and other lanes stay out.
-      shouldRecord: (record) =>
-        this.store.schema.getType(record.typeName)?.lane === MAIN_LANE,
-      store: this.store,
-    });
-    this.savedCheckpoint = this.createDocumentSaveCheckpoint();
-    this.handleKeyDown = this.handleKeyDown.bind(this);
-    this.handlePenDirectSelectionModifierDown =
-      this.handlePenDirectSelectionModifierDown.bind(this);
-    this.handlePenDirectSelectionModifierUp =
-      this.handlePenDirectSelectionModifierUp.bind(this);
-    this.handlePenPointTypeToggleModifierDown =
-      this.handlePenPointTypeToggleModifierDown.bind(this);
-    this.handlePenPointTypeToggleModifierUp =
-      this.handlePenPointTypeToggleModifierUp.bind(this);
-    this.handleSpaceDown = this.handleSpaceDown.bind(this);
-    this.handleSpaceUp = this.handleSpaceUp.bind(this);
-    this.handleBlur = this.handleBlur.bind(this);
-    this.onViewportChange = null;
-    this.selectionBoundsCache = null;
-    this.selectionPropertiesSnapshotCache = null;
-    this.selectionDragPreviewState = null;
-    this.pathEditingPreviewState = null;
+  constructor(options: EditorOptions = {}) {
+    initializeEditorInstance(this, options);
   }
 
   mount(options?: { container?: HTMLElement | null }) {
@@ -853,11 +588,11 @@ export class Editor {
     return this.getState().nextShapeKind;
   }
 
-  get currentTool() {
+  get currentTool(): Tool {
     return (
       this.pixelSelection.colorRange.samplingTool ||
       this.tools.get(this.activeTool) ||
-      this.tools.get("pointer")
+      (this.tools.get("pointer") as Tool)
     );
   }
 
@@ -877,8 +612,9 @@ export class Editor {
     return this.getState().penDirectSelectionModifierPressed;
   }
 
-  get editingNode() {
-    return this.getNode(this.editingNodeId);
+  get editingNode(): TextNodeDocument | null {
+    const node = this.getNode(this.editingNodeId);
+    return node?.type === "text" ? node : null;
   }
 
   /** Caret or selected character range inside the text being edited. */
@@ -891,7 +627,7 @@ export class Editor {
   }
 
   get editingFont() {
-    if (!this.editingNode) {
+    if (this.editingNode?.type !== "text") {
       return null;
     }
 
@@ -899,14 +635,14 @@ export class Editor {
   }
 
   get editingFontFamily() {
-    if (!this.editingNode) {
+    if (this.editingNode?.type !== "text") {
       return DEFAULT_EDITABLE_FONT_FAMILY;
     }
 
     return this.fonts.getEditableFontFamily(this.editingNode.font);
   }
 
-  get editingPreviewNode() {
+  get editingPreviewNode(): NodeDocument | null {
     if (!this.editingNode) {
       return null;
     }
@@ -917,7 +653,7 @@ export class Editor {
 
     return {
       ...this.editingNode,
-      warp: { kind: "none" },
+      warp: { kind: "none" as const },
     };
   }
 
@@ -970,7 +706,7 @@ export class Editor {
     const node = this.editingPreviewNode;
     const frame = this.editingRenderFrame;
 
-    if (!(node?.type === "text" && this.editingFont && frame)) {
+    if (!(node?.type === "text" && this.editingFont && frame?.bounds)) {
       return null;
     }
 
@@ -1007,7 +743,7 @@ export class Editor {
     return this.geometry.getAll(this.nodes, this.fontRevision);
   }
 
-  buildPreviewNodeGeometry(node) {
+  buildPreviewNodeGeometry(node: NodeDocument) {
     const font = "font" in node ? this.fonts.getLoadedFont(node.font) : null;
 
     return buildNodeCapabilityGeometry(node, font);
@@ -1082,10 +818,10 @@ export class Editor {
     return this.getNode(this.selectedNodeId);
   }
 
-  get selectedNodes() {
+  get selectedNodes(): NodeDocument[] {
     return this.selectedNodeIds
       .map((nodeId) => this.getNode(nodeId))
-      .filter(Boolean);
+      .filter((node): node is NodeDocument => Boolean(node));
   }
 
   get selectedNodeId() {
@@ -1148,23 +884,26 @@ export class Editor {
     preloadEditorFonts(this, nodes);
   }
 
-  preloadFontOptions(fonts) {
+  preloadFontOptions(fonts: Parameters<typeof preloadEditorFontOptions>[1]) {
     preloadEditorFontOptions(this, fonts);
   }
 
-  getFontPreviewState(font) {
+  getFontPreviewState(font: Parameters<typeof getEditorFontPreviewState>[1]) {
     return getEditorFontPreviewState(this, font);
   }
 
-  getFontPreviewFamily(font) {
+  getFontPreviewFamily(font: Parameters<typeof getEditorFontPreviewFamily>[1]) {
     return getEditorFontPreviewFamily(this, font);
   }
 
-  getFontAvailability(font) {
+  getFontAvailability(font: Parameters<typeof getEditorFontAvailability>[1]) {
     return getEditorFontAvailability(this, font);
   }
 
-  getTextFallbackPreview(node, geometry) {
+  getTextFallbackPreview(
+    node: Parameters<typeof getEditorTextFallbackPreview>[1],
+    geometry?: Parameters<typeof getEditorTextFallbackPreview>[2]
+  ) {
     return getEditorTextFallbackPreview(this, node, geometry);
   }
 
@@ -1183,7 +922,7 @@ export class Editor {
     return this.getState().fontCatalogState;
   }
 
-  setDefaultFont(font) {
+  setDefaultFont(font: Parameters<typeof createLocalFontDescriptor>[0]) {
     this.defaultFont = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     this.notifyChange();
   }
@@ -1196,7 +935,9 @@ export class Editor {
     return setEditorProjectFonts(this, fonts);
   }
 
-  setFontBytesLoader(loadFontBytes) {
+  setFontBytesLoader(
+    loadFontBytes: Parameters<FontManager["setFontBytesLoader"]>[0]
+  ) {
     this.fonts.setFontBytesLoader(loadFontBytes);
   }
 
@@ -1208,12 +949,20 @@ export class Editor {
     this.sessionStore.getState().bumpFontRevision();
   }
 
-  setLocalFontCatalogLoaders({ getInitialCatalog, requestCatalog }) {
+  setLocalFontCatalogLoaders({
+    getInitialCatalog,
+    requestCatalog,
+  }: {
+    getInitialCatalog?: EditorLocalFontCatalogLoader | null;
+    requestCatalog?: EditorLocalFontCatalogLoader | null;
+  }) {
     this.getInitialLocalFontCatalog = getInitialCatalog || null;
     this.requestLocalFontCatalog = requestCatalog || null;
   }
 
-  setLastUsedFontPersistence(persistLastUsedFont) {
+  setLastUsedFontPersistence(
+    persistLastUsedFont: EditorPersistLastUsedFont | null
+  ) {
     this.persistLastUsedFont = persistLastUsedFont || null;
   }
 
@@ -1225,15 +974,17 @@ export class Editor {
     return await requestEditorLocalFonts(this);
   }
 
-  setLastUsedFont(font) {
+  setLastUsedFont(font: Parameters<typeof setEditorLastUsedFont>[1]) {
     setEditorLastUsedFont(this, font);
   }
 
-  applyLocalFontCatalog(catalog) {
+  applyLocalFontCatalog(
+    catalog: Parameters<typeof applyEditorLocalFontCatalog>[1]
+  ) {
     applyEditorLocalFontCatalog(this, catalog);
   }
 
-  getNode(nodeId) {
+  getNode(nodeId: string | null | undefined) {
     return this.nodeTree.getNode(this.nodes, nodeId);
   }
 
@@ -1241,21 +992,23 @@ export class Editor {
     return this.nodeTree.getChildNodeIds(this.nodes, parentId);
   }
 
-  getDescendantLeafNodeIds(nodeId) {
+  getDescendantLeafNodeIds(nodeId: string) {
     return this.nodeTree.getDescendantLeafNodeIds(this.nodes, nodeId);
   }
 
-  getEffectiveSelectionNodeIds(nodeIds = this.selectedNodeIds) {
+  getEffectiveSelectionNodeIds(
+    nodeIds: readonly string[] = this.selectedNodeIds
+  ) {
     return this.nodeTree.getEffectiveSelectionNodeIds(this.nodes, nodeIds);
   }
 
   // Changes whenever the node's durable art inputs in the document change:
   // the node, its subtree, or an ancestor.
-  getNodeArtRevision(nodeId) {
+  getNodeArtRevision(nodeId: string) {
     return this.nodeTree.getArtRevision(this.nodes, nodeId);
   }
 
-  getSelectionTargetNodeId(nodeId) {
+  getSelectionTargetNodeId(nodeId: string | null | undefined) {
     return this.nodeTree.getSelectionTargetNodeId(
       this.nodes,
       nodeId,
@@ -1295,7 +1048,10 @@ export class Editor {
     return this.getSelectionTargetNodeId(nodeId) || nodeId;
   }
 
-  sharesPathEditingVisualOwner(nodeId, otherNodeId = this.pathEditingNodeId) {
+  sharesPathEditingVisualOwner(
+    nodeId: string | null | undefined,
+    otherNodeId: string | null | undefined = this.pathEditingNodeId
+  ) {
     if (!(nodeId && otherNodeId)) {
       return false;
     }
@@ -1306,23 +1062,26 @@ export class Editor {
     );
   }
 
-  isDescendantOf(nodeId, ancestorId) {
+  isDescendantOf(
+    nodeId: string | null | undefined,
+    ancestorId: string | null | undefined
+  ) {
     return this.nodeTree.isDescendantOf(this.nodes, nodeId, ancestorId);
   }
 
-  isGroupNode(nodeId) {
+  isGroupNode(nodeId: string | null | undefined) {
     return isGroupNode(this.getNode(nodeId));
   }
 
-  isArtboardNode(nodeId) {
+  isArtboardNode(nodeId: string | null | undefined) {
     return isArtboardNode(this.getNode(nodeId));
   }
 
-  isActiveLayer(nodeId) {
+  isActiveLayer(nodeId: string | null | undefined) {
     return Boolean(nodeId && this.activeLayerId === nodeId);
   }
 
-  isNodeEffectivelyVisible(nodeId) {
+  isNodeEffectivelyVisible(nodeId: string | null | undefined): boolean {
     const node = this.getNode(nodeId);
     if (!node || node.visible === false) {
       return false;
@@ -1335,32 +1094,36 @@ export class Editor {
     return this.isNodeEffectivelyVisible(node.parentId);
   }
 
-  getLayerRow(nodeId) {
+  getLayerRow(nodeId: string) {
     return getEditorLayerRow(this, nodeId);
   }
 
-  getNodeGeometry(nodeId) {
-    return getEditorNodeGeometry(this, nodeId);
+  getNodeGeometry(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeGeometry(this, nodeId) : null;
   }
 
-  getNodeRenderGeometry(nodeId) {
-    return getEditorNodeRenderGeometry(this, nodeId);
+  getNodeRenderGeometry(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeRenderGeometry(this, nodeId) : null;
   }
 
-  hitTestNodePoint(nodeId, point, options = {}) {
+  hitTestNodePoint(
+    nodeId: string,
+    point: Point,
+    options: Parameters<typeof hitTestEditorNodePoint>[3] = {}
+  ) {
     return hitTestEditorNodePoint(this, nodeId, point, options);
   }
 
-  getNodeRenderFrame(nodeId) {
-    return getEditorNodeRenderFrame(this, nodeId);
+  getNodeRenderFrame(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeRenderFrame(this, nodeId) : null;
   }
 
-  getNodeWorldCorners(nodeId) {
-    return getEditorNodeWorldCorners(this, nodeId);
+  getNodeWorldCorners(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeWorldCorners(this, nodeId) : [];
   }
 
-  getNodeWorldBounds(nodeId) {
-    return getEditorNodeWorldBounds(this, nodeId);
+  getNodeWorldBounds(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeWorldBounds(this, nodeId) : null;
   }
 
   getHoveredNodePreview() {
@@ -1379,27 +1142,27 @@ export class Editor {
     return getEditorVectorPathOverlayState(this);
   }
 
-  getNodeRenderBounds(nodeId) {
-    return getEditorNodeRenderBounds(this, nodeId);
+  getNodeRenderBounds(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeRenderBounds(this, nodeId) : null;
   }
 
-  getNodeHitBounds(nodeId) {
-    return getEditorNodeHitBounds(this, nodeId);
+  getNodeHitBounds(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeHitBounds(this, nodeId) : null;
   }
 
-  getNodeEditCapabilities(nodeId) {
-    return getEditorNodeEditCapabilities(this, nodeId);
+  getNodeEditCapabilities(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeEditCapabilities(this, nodeId) : null;
   }
 
-  getNodeResizeMode(nodeId) {
-    return getEditorNodeResizeMode(this, nodeId);
+  getNodeResizeMode(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeResizeMode(this, nodeId) : "none";
   }
 
-  isRasterAspectRatioLocked(nodeId) {
+  isRasterAspectRatioLocked(nodeId: string) {
     return this.rasterAspectRatioLocks.get(nodeId) ?? true;
   }
 
-  setRasterAspectRatioLocked(nodeId, locked) {
+  setRasterAspectRatioLocked(nodeId: string, locked: boolean) {
     if (this.getNode(nodeId)?.type !== "image") {
       return false;
     }
@@ -1409,43 +1172,50 @@ export class Editor {
     return true;
   }
 
-  getRasterResizeState(nodeId) {
+  getRasterResizeState(nodeId: string) {
     return this.rasterResizeStates.get(nodeId) ?? null;
   }
 
-  resizeRaster(nodeId, size) {
+  resizeRaster(nodeId: string, size: Parameters<typeof resizeEditorRaster>[2]) {
     return resizeEditorRaster(this, nodeId, size);
   }
 
-  beginRasterResize(nodeId) {
+  beginRasterResize(nodeId: string) {
     return beginEditorRasterResize(this, nodeId);
   }
 
-  updateRasterResize(session, size) {
+  updateRasterResize(
+    session: Parameters<typeof updateEditorRasterResize>[1],
+    size: Parameters<typeof updateEditorRasterResize>[2]
+  ) {
     return updateEditorRasterResize(this, session, size);
   }
 
-  commitRasterResize(session) {
+  commitRasterResize(session: Parameters<typeof commitEditorRasterResize>[1]) {
     return commitEditorRasterResize(this, session);
   }
 
-  cancelRasterResize(nodeId = undefined) {
+  cancelRasterResize(nodeId?: string) {
     cancelEditorRasterResize(this, nodeId);
   }
 
-  getNodeRotateMode(nodeId) {
-    return getEditorNodeRotateMode(this, nodeId);
+  getNodeRotateMode(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeRotateMode(this, nodeId) : "none";
   }
 
   getEditablePathSession(nodeId = this.pathEditingNodeId) {
-    return getEditorEditablePathSession(this, nodeId);
+    return nodeId ? getEditorEditablePathSession(this, nodeId) : null;
   }
 
-  getNodePropertySupport(nodeId) {
+  getNodePropertySupport(nodeId: string | null | undefined) {
     return getEditorNodePropertySupport(this.getNode(nodeId));
   }
 
-  setSelectionProperty(propertyId, value, nodeIds = this.selectedNodeIds) {
+  setSelectionProperty(
+    propertyId: Parameters<typeof setEditorSelectionProperty>[1],
+    value: Parameters<typeof setEditorSelectionProperty>[2],
+    nodeIds: readonly string[] = this.selectedNodeIds
+  ) {
     return setEditorSelectionProperty(this, propertyId, value, nodeIds);
   }
 
@@ -1484,11 +1254,17 @@ export class Editor {
   // A render layer's effects and clip during the current transform preview:
   // carried layers keep theirs; stationary layers holding moving content
   // widen their filter ink.
-  getLayerPreviewEffects(layerId: string, effects) {
+  getLayerPreviewEffects(
+    layerId: string,
+    effects: Parameters<typeof getEditorLayerPreviewEffects>[2]
+  ) {
     return getEditorLayerPreviewEffects(this, layerId, effects);
   }
 
-  getLayerPreviewClip(layerId: string, clip) {
+  getLayerPreviewClip(
+    layerId: string,
+    clip: Parameters<typeof getEditorLayerPreviewClip>[2]
+  ) {
     return getEditorLayerPreviewClip(this, layerId, clip);
   }
 
@@ -1585,19 +1361,32 @@ export class Editor {
     return getEditorEffect(this, effectId, nodeIds);
   }
 
-  setSelectionColor(selectionColorId, value, nodeIds = this.selectedNodeIds) {
+  setSelectionColor(
+    selectionColorId: string,
+    value: string,
+    nodeIds: readonly string[] = this.selectedNodeIds
+  ) {
     return setEditorSelectionColor(this, selectionColorId, value, nodeIds);
   }
 
-  beginSelectionColorChange(selectionColorId, nodeIds = this.selectedNodeIds) {
+  beginSelectionColorChange(
+    selectionColorId: string,
+    nodeIds: readonly string[] = this.selectedNodeIds
+  ) {
     return beginEditorSelectionColorChange(this, selectionColorId, nodeIds);
   }
 
-  updateSelectionColorChange(session, value) {
+  updateSelectionColorChange(
+    session: Parameters<typeof updateEditorSelectionColorChange>[1],
+    value: string
+  ) {
     return updateEditorSelectionColorChange(this, session, value);
   }
 
-  commitSelectionColorChange(session, value) {
+  commitSelectionColorChange(
+    session: Parameters<typeof commitEditorSelectionColorChange>[1],
+    value: string
+  ) {
     this.selectionColorPreviewState = null;
     this.notifyInteractionPreviewChanged();
 
@@ -1612,26 +1401,30 @@ export class Editor {
     return this.selectionColorPreviewState;
   }
 
-  getSelectionColorPreviewValue(nodeId, propertyId, currentValue) {
+  getSelectionColorPreviewValue(
+    nodeId: string,
+    propertyId: string,
+    currentValue: string | null | undefined
+  ) {
     return getEditorSelectionColorPreviewValue(
       this,
       nodeId,
       propertyId,
-      currentValue
+      currentValue ?? ""
     );
   }
 
-  isSelectionColorPreviewAffectingNode(nodeId) {
+  isSelectionColorPreviewAffectingNode(nodeId: string) {
     return isEditorSelectionColorPreviewAffectingNode(this, nodeId);
   }
 
-  getSelectionColorPreviewForNode(nodeId) {
+  getSelectionColorPreviewForNode(nodeId: string) {
     return getEditorSelectionColorPreviewForNode(this, nodeId);
   }
 
   // The node as rendering should paint it right now: durable state with any
   // live selection-color preview applied.
-  getPaintNode(nodeId) {
+  getPaintNode(nodeId: string) {
     return getEditorSelectionColorPreviewNode(this, this.getNode(nodeId));
   }
 
@@ -1639,7 +1432,10 @@ export class Editor {
     return getEditorSelectionBooleanOperations(this, nodeIds);
   }
 
-  canApplyBooleanOperation(operation, nodeIds = this.selectedNodeIds) {
+  canApplyBooleanOperation(
+    operation: Parameters<typeof canEditorApplyBooleanOperation>[1],
+    nodeIds: readonly string[] = this.selectedNodeIds
+  ) {
     return canEditorApplyBooleanOperation(this, operation, nodeIds);
   }
 
@@ -1667,7 +1463,10 @@ export class Editor {
     return convertEditorShapeToPath(this, nodeId);
   }
 
-  setVectorPathComposition(nodeId, pathComposition) {
+  setVectorPathComposition(
+    nodeId: string,
+    pathComposition: Parameters<typeof setEditorVectorPathComposition>[2]
+  ) {
     return setEditorVectorPathComposition(this, nodeId, pathComposition);
   }
 
@@ -1715,27 +1514,30 @@ export class Editor {
     return applyEditorBooleanOperation(this, "exclude", nodeIds);
   }
 
-  getNodeSelectionFrame(nodeId) {
-    return getEditorNodeSelectionFrame(this, nodeId);
+  getNodeSelectionFrame(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeSelectionFrame(this, nodeId) : null;
   }
 
-  getNodeTransformFrame(nodeId) {
-    return getEditorNodeTransformFrame(this, nodeId);
+  getNodeTransformFrame(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeTransformFrame(this, nodeId) : null;
   }
 
-  getNodeTransformBounds(nodeId) {
-    return getEditorNodeTransformBounds(this, nodeId);
+  getNodeTransformBounds(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeTransformBounds(this, nodeId) : null;
   }
 
-  getNodeFrame(nodeId) {
-    return getEditorNodeFrame(this, nodeId);
+  getNodeFrame(nodeId: string | null | undefined) {
+    return nodeId ? getEditorNodeFrame(this, nodeId) : null;
   }
 
-  getSelectionTransformFrame(nodeIds = this.selectedNodeIds, options) {
+  getSelectionTransformFrame(
+    nodeIds: readonly string[] = this.selectedNodeIds,
+    options?: Parameters<typeof getEditorSelectionTransformFrame>[2]
+  ) {
     return getEditorSelectionTransformFrame(this, nodeIds, options);
   }
 
-  getSelectionPreviewDelta(nodeIds = this.selectedNodeIds) {
+  getSelectionPreviewDelta(nodeIds: readonly string[] = this.selectedNodeIds) {
     return getEditorSelectionPreviewDelta(this, nodeIds);
   }
 
@@ -1752,11 +1554,13 @@ export class Editor {
   }
 
   getPenPreviewState() {
-    return this.tools.get("pen")?.getPreviewState?.() || null;
+    const tool = this.tools.get("pen");
+    return tool instanceof PenTool ? tool.getPreviewState() : null;
   }
 
   getPenHoverState() {
-    return this.tools.get("pen")?.getHoverState?.() || null;
+    const tool = this.tools.get("pen");
+    return tool instanceof PenTool ? tool.getHoverState() : null;
   }
 
   getBrushToolSettings(toolId = this.activeTool) {
@@ -1764,7 +1568,8 @@ export class Editor {
       return null;
     }
 
-    return this.tools.get(toolId)?.getSettings?.() || null;
+    const tool = this.tools.get(toolId);
+    return tool instanceof BrushTool ? tool.getSettings() : null;
   }
 
   /** Document point a Ctrl+Option brush-resize drag is centered on. */
@@ -1790,7 +1595,7 @@ export class Editor {
     this.setSnapping(!this.snappingEnabled);
   }
 
-  setSnapGuides(guides) {
+  setSnapGuides(guides: ReturnType<Editor["getState"]>["snapGuides"]) {
     if (guides.length === 0 && this.snapGuides.length === 0) {
       return;
     }
@@ -1808,26 +1613,28 @@ export class Editor {
     return toolId === "eraser" ? state.eraserPresetId : state.brushPresetId;
   }
 
-  getRasterTargetState(input) {
+  getRasterTargetState(
+    input?: Parameters<typeof getEditorRasterTargetState>[1]
+  ) {
     return getEditorRasterTargetState(this, input);
   }
 
   /** True when a Brush or Eraser press at `point` would paint something. */
-  canPaintAt(point, tool = this.activeTool) {
+  canPaintAt(point: Point, tool = this.activeTool) {
     return this.pixelSelection.isQuickMask
       ? Boolean(this.pixelSelection.getGesturePlane(point))
       : this.getRasterTargetState({ point, tool }).enabled;
   }
 
-  getRasterWritableBounds(nodeId) {
+  getRasterWritableBounds(nodeId: string | null | undefined) {
     return getEditorRasterWritableBounds(this, this.getNode(nodeId));
   }
 
-  getRasterSurfaceBounds(nodeId) {
+  getRasterSurfaceBounds(nodeId: string | null | undefined) {
     return getEditorRasterSurfaceBounds(this, this.getNode(nodeId));
   }
 
-  getRasterSurfacePixelSize(nodeId) {
+  getRasterSurfacePixelSize(nodeId: string | null | undefined) {
     return getEditorRasterSurfacePixelSize(this, this.getNode(nodeId));
   }
 
@@ -1865,7 +1672,7 @@ export class Editor {
     return startEditorRasterCrop(this, nodeId);
   }
 
-  updateCrop(rect) {
+  updateCrop(rect: Parameters<typeof updateEditorRasterCrop>[1]) {
     return updateEditorRasterCrop(this, rect);
   }
 
@@ -1881,7 +1688,10 @@ export class Editor {
     return getEditorRasterCropPreviewNode(this);
   }
 
-  setBrushSettings(patch, toolId) {
+  setBrushSettings(
+    patch: Parameters<ReturnType<Editor["getState"]>["setBrushSettings"]>[0],
+    toolId?: string
+  ) {
     this.getState().setBrushSettings(patch, toolId);
   }
 
@@ -1896,7 +1706,7 @@ export class Editor {
     }
   }
 
-  selectBrushPreset(presetId, toolId) {
+  selectBrushPreset(presetId: string, toolId?: string) {
     this.getState().selectBrushPreset(presetId, toolId);
   }
 
@@ -1979,7 +1789,11 @@ export class Editor {
   // Live layer-mask pixels (one byte per mask unit over `bounds`, mask
   // space), including an open stroke. Null until the mask has pixels.
   getMaskPixels(nodeId: string) {
-    return this.maskSurfaces.get(nodeId, this.getNode(nodeId)?.mask);
+    const node = this.getNode(nodeId);
+    return this.maskSurfaces.get(
+      nodeId,
+      node && "mask" in node ? node.mask : null
+    );
   }
 
   subscribeMaskPixels(listener: MaskPixelsListener) {
@@ -2000,20 +1814,20 @@ export class Editor {
     return getEditorSelectionFrameKey(this, nodeIds);
   }
 
-  getNodeIdsInMarquee(marquee) {
+  getNodeIdsInMarquee(marquee: Bounds) {
     return getEditorNodeIdsInMarquee(this, marquee);
   }
 
-  getCurveNodeIdsTouchingMarquee(marquee) {
+  getCurveNodeIdsTouchingMarquee(marquee: Bounds) {
     return getEditorCurveNodeIdsTouchingMarquee(this, marquee);
   }
 
-  getSelectionBounds(nodeIds = this.selectedNodeIds) {
+  getSelectionBounds(nodeIds: readonly string[] = this.selectedNodeIds) {
     return getEditorSelectionBounds(this, nodeIds);
   }
 
   /** Selection bounds as drawn mid-gesture: move and resize previews. */
-  getSelectionPreviewBounds(nodeIds = this.selectedNodeIds) {
+  getSelectionPreviewBounds(nodeIds: readonly string[] = this.selectedNodeIds) {
     return getEditorSelectionPreviewBounds(this, nodeIds);
   }
 
@@ -2045,19 +1859,22 @@ export class Editor {
     return getEditorDebugDump(this);
   }
 
-  addArtboardNode(point) {
+  addArtboardNode(point?: Point) {
     return addEditorArtboardNode(this, point);
   }
 
-  addTextNode(point) {
+  addTextNode(point?: Point) {
     return addEditorTextNode(this, point);
   }
 
-  addShapeNode(point, shape) {
+  addShapeNode(
+    point?: Point,
+    shape?: Parameters<typeof addEditorShapeNode>[2]
+  ) {
     addEditorShapeNode(this, point, shape);
   }
 
-  addVectorNode(point) {
+  addVectorNode(point?: Point) {
     addEditorVectorNode(this, point);
   }
 
@@ -2065,7 +1882,10 @@ export class Editor {
     return addEditorEmptyLayer(this);
   }
 
-  insertNodes(nodes, options?: { at?: { x: number; y: number } | null }) {
+  insertNodes(
+    nodes: NodeDocument[],
+    options?: { at?: { x: number; y: number } | null }
+  ) {
     insertEditorNodes(this, nodes, options);
   }
 
@@ -2131,34 +1951,36 @@ export class Editor {
     return deleteEditorPathPoints(this, nodeId, points);
   }
 
-  deleteNode(nodeId) {
+  deleteNode(nodeId: string) {
     this.cancelRasterResize(nodeId);
     deleteEditorNode(this, nodeId);
   }
 
-  dispatchCanvasPointerDown(info) {
+  dispatchCanvasPointerDown(info: Parameters<Tool["onCanvasPointerDown"]>[0]) {
     if (this.pixelSelection.transform.session) {
       return this.pixelSelection.transform.onPointerDown(info);
     }
     return this.currentTool.onCanvasPointerDown(info);
   }
 
-  dispatchCanvasPointerLeave(info) {
-    return this.currentTool.onCanvasPointerLeave(info);
+  dispatchCanvasPointerLeave(_info?: unknown) {
+    return this.currentTool.onCanvasPointerLeave();
   }
 
-  dispatchCanvasPointerMove(info) {
+  dispatchCanvasPointerMove(info: Parameters<Tool["onCanvasPointerMove"]>[0]) {
     return this.currentTool.onCanvasPointerMove(info);
   }
 
-  dispatchNodePointerDown(info) {
-    if (this.pixelSelection.transform.session) {
-      return this.pixelSelection.transform.onPointerDown(info);
+  dispatchNodePointerDown(info: Parameters<Tool["onNodePointerDown"]>[0]) {
+    if (this.pixelSelection.transform.session && info.point) {
+      return this.pixelSelection.transform.onPointerDown({
+        point: info.point,
+      });
     }
     return this.currentTool.onNodePointerDown(info);
   }
 
-  duplicate(nodeId) {
+  duplicate(nodeId?: string) {
     duplicateEditorNodes(this, nodeId);
   }
 
@@ -2200,31 +2022,45 @@ export class Editor {
     finalizeEditorEditing(this);
   }
 
-  handleEditingShortcutKeyDown(event, key) {
+  handleEditingShortcutKeyDown(
+    event: Parameters<typeof handleEditorEditingShortcutKeyDown>[1],
+    key: string
+  ) {
     return handleEditorEditingShortcutKeyDown(this, event, key);
   }
 
-  handleCanvasShortcutKeyDown(event, key) {
+  handleCanvasShortcutKeyDown(
+    event: Parameters<typeof handleEditorCanvasShortcutKeyDown>[1],
+    key: string
+  ) {
     return handleEditorCanvasShortcutKeyDown(this, event, key);
   }
 
-  handleKeyDown(event) {
+  handleKeyDown(event: Parameters<typeof handleEditorKeyDown>[1]) {
     handleEditorKeyDown(this, event);
   }
 
-  handlePenDirectSelectionModifierDown(event) {
+  handlePenDirectSelectionModifierDown(
+    event: Parameters<typeof handleEditorPenDirectSelectionModifierDown>[1]
+  ) {
     handleEditorPenDirectSelectionModifierDown(this, event);
   }
 
-  handlePenDirectSelectionModifierUp(event) {
+  handlePenDirectSelectionModifierUp(
+    event: Parameters<typeof handleEditorPenDirectSelectionModifierUp>[1]
+  ) {
     handleEditorPenDirectSelectionModifierUp(this, event);
   }
 
-  handlePenPointTypeToggleModifierDown(event) {
+  handlePenPointTypeToggleModifierDown(
+    event: Parameters<typeof handleEditorPenPointTypeToggleModifierDown>[1]
+  ) {
     handleEditorPenPointTypeToggleModifierDown(this, event);
   }
 
-  handlePenPointTypeToggleModifierUp(event) {
+  handlePenPointTypeToggleModifierUp(
+    event: Parameters<typeof handleEditorPenPointTypeToggleModifierUp>[1]
+  ) {
     handleEditorPenPointTypeToggleModifierUp(this, event);
   }
 
@@ -2236,7 +2072,7 @@ export class Editor {
     return this.getState().penPointTypeToggleModifierPressed;
   }
 
-  select(nodeId) {
+  select(nodeId: string | null) {
     if (
       this.rasterCropSession &&
       (this.selectedNodeIds.length !== 1 || this.selectedNodeId !== nodeId)
@@ -2246,7 +2082,7 @@ export class Editor {
     selectEditorNode(this, nodeId);
   }
 
-  setSelectedNodes(nodeIds) {
+  setSelectedNodes(nodeIds: readonly string[]) {
     if (
       this.rasterCropSession &&
       (nodeIds.length !== 1 || nodeIds[0] !== this.selectedNodeId)
@@ -2256,55 +2092,58 @@ export class Editor {
     setEditorSelectedNodes(this, nodeIds);
   }
 
-  getSelectionPressIntent(point) {
+  getSelectionPressIntent(point: Point) {
     return getEditorSelectionPressIntent(this, point);
   }
 
-  clickInsideSelection(point, options) {
+  clickInsideSelection(
+    point: Point,
+    options?: Parameters<typeof clickEditorInsideSelection>[2]
+  ) {
     return clickEditorInsideSelection(this, point, options);
   }
 
   // The topmost layer whose bounds hold the point, for hits that miss all
   // artwork.
-  getBoundsNodeIdAtPoint(point) {
+  getBoundsNodeIdAtPoint(point: Point) {
     return findBoundsNodeIdAtPoint(this, point);
   }
 
   // The layer a press hits, as the pointer tool sees it before resolving
   // groups: topmost painted artwork, else the topmost layer whose bounds
   // hold the point.
-  getNodeIdAtPoint(point) {
+  getNodeIdAtPoint(point: Point) {
     return (
       findPaintedNodeIdAtPoint(this, point) ||
       findBoundsNodeIdAtPoint(this, point)
     );
   }
 
-  toggleSelection(nodeId) {
+  toggleSelection(nodeId: string) {
     if (this.rasterCropSession) {
       this.commitCrop();
     }
     toggleEditorSelection(this, nodeId);
   }
 
-  ungroup(nodeId) {
+  ungroup(nodeId?: string) {
     ungroupEditorNodes(this, nodeId);
   }
 
-  deselect(nodeId) {
+  deselect(nodeId: string) {
     if (this.rasterCropSession) {
       this.commitCrop();
     }
     deselectEditorNode(this, nodeId);
   }
 
-  setHoveredNode(nodeId) {
+  setHoveredNode(nodeId: string | null) {
     return measurePerf(PERF_SPANS.hoverNodeSet, () => {
       this.getState().setHoveredNodeId(nodeId);
     });
   }
 
-  setFocusedGroup(nodeId) {
+  setFocusedGroup(nodeId: string | null) {
     this.getState().setFocusedGroupId(nodeId);
   }
 
@@ -2324,15 +2163,17 @@ export class Editor {
     this.getState().selectNode(currentFocusedGroupId);
   }
 
-  setHoveringSuppressed(isHoveringSuppressed) {
+  setHoveringSuppressed(isHoveringSuppressed: boolean) {
     this.getState().setHoveringSuppressed(isHoveringSuppressed);
   }
 
-  setSelectionDragging(isSelectionDragging) {
+  setSelectionDragging(isSelectionDragging: boolean) {
     this.getState().setSelectionDragging(isSelectionDragging);
   }
 
-  setSelectionDragPreview(selectionDragPreview) {
+  setSelectionDragPreview(
+    selectionDragPreview: EditorSelectionDragPreview | null
+  ) {
     if (selectionDragPreview) {
       this.interruptContinuousZoom("edit");
     }
@@ -2359,7 +2200,11 @@ export class Editor {
     return getEditorPathEditingPreviewContours(this, nodeId);
   }
 
-  setPathEditingPreview(nodeId, contours, options) {
+  setPathEditingPreview(
+    nodeId: Parameters<typeof setEditorPathEditingPreview>[1],
+    contours: Parameters<typeof setEditorPathEditingPreview>[2],
+    options?: Parameters<typeof setEditorPathEditingPreview>[3]
+  ) {
     return setEditorPathEditingPreview(this, nodeId, contours, options);
   }
 
@@ -2373,7 +2218,7 @@ export class Editor {
 
   // Holds the viewport interaction open; releasing it settles everything,
   // including an active gesture.
-  setViewportInteracting(isViewportInteracting) {
+  setViewportInteracting(isViewportInteracting: boolean) {
     const wasInteracting = this.viewportInteracting;
 
     this.viewportHeld = isViewportInteracting;
@@ -2386,14 +2231,14 @@ export class Editor {
   }
 
   // Gesture idle never ends an explicit hold.
-  setViewportGestureActive(isGestureActive) {
+  setViewportGestureActive(isGestureActive: boolean) {
     const wasInteracting = this.viewportInteracting;
 
     this.viewportGestureActive = isGestureActive;
     this.syncViewportInteraction(wasInteracting);
   }
 
-  syncViewportInteraction(wasInteracting) {
+  syncViewportInteraction(wasInteracting: boolean) {
     const isInteracting = this.viewportInteracting;
 
     if (wasInteracting === isInteracting) {
@@ -2419,11 +2264,11 @@ export class Editor {
     return this.viewportApplyDepth > 0;
   }
 
-  attachViewport(refs) {
+  attachViewport(refs: Parameters<typeof attachEditorViewport>[1]) {
     attachEditorViewport(this, refs);
   }
 
-  detachViewport(viewer) {
+  detachViewport(viewer: Parameters<typeof detachEditorViewport>[1]) {
     if (this.viewerRef === viewer) {
       this.interruptContinuousZoom("unmount");
     }
@@ -2448,7 +2293,7 @@ export class Editor {
     return this.viewportPresentationRevision;
   }
 
-  subscribeViewportPresentation(listener) {
+  subscribeViewportPresentation(listener: () => void) {
     this.viewportPresentationListeners.add(listener);
 
     return () => {
@@ -2466,11 +2311,11 @@ export class Editor {
     });
   }
 
-  setSelectionRotating(isSelectionRotating) {
+  setSelectionRotating(isSelectionRotating: boolean) {
     this.getState().setSelectionRotating(isSelectionRotating);
   }
 
-  subscribeInteractionPreview(listener) {
+  subscribeInteractionPreview(listener: () => void) {
     this.interactionPreviewListeners.add(listener);
 
     return () => {
@@ -2490,7 +2335,7 @@ export class Editor {
 
   // Fires after document edits and history or save transitions; read
   // `isDirty` in the listener.
-  subscribeDirtyState(listener) {
+  subscribeDirtyState(listener: () => void) {
     const unsubscribeStore = this.sessionStore.subscribe(listener);
     this.dirtyStateListeners.add(listener);
 
@@ -2514,7 +2359,7 @@ export class Editor {
     };
   }
 
-  subscribeSelectionDragPreview(listener) {
+  subscribeSelectionDragPreview(listener: () => void) {
     this.selectionDragPreviewListeners.add(listener);
 
     return () => {
@@ -2526,7 +2371,7 @@ export class Editor {
     notifyEditorPathEditingPreviewChanged(this);
   }
 
-  subscribePathEditingPreview(listener) {
+  subscribePathEditingPreview(listener: () => void) {
     return subscribeEditorPathEditingPreview(this, listener);
   }
 
@@ -2536,7 +2381,7 @@ export class Editor {
     }
   }
 
-  subscribePlacementSurface(listener) {
+  subscribePlacementSurface(listener: () => void) {
     this.placementSurfaceListeners.add(listener);
 
     return () => {
@@ -2544,7 +2389,7 @@ export class Editor {
     };
   }
 
-  setTextPathPositioning(isTextPathPositioning) {
+  setTextPathPositioning(isTextPathPositioning: boolean) {
     this.getState().setTextPathPositioning(isTextPathPositioning);
   }
 
@@ -2572,11 +2417,11 @@ export class Editor {
     endEditorTextPathPositioningInteraction(this);
   }
 
-  ensureSelected(nodeId) {
+  ensureSelected(nodeId: string) {
     ensureEditorSelected(this, nodeId);
   }
 
-  setActiveTool(toolId) {
+  setActiveTool(toolId: string) {
     if (this.rasterCropSession && toolId !== this.activeTool) {
       this.commitCrop();
     }
@@ -2586,11 +2431,13 @@ export class Editor {
     setEditorActiveTool(this, toolId);
   }
 
-  setNextShapeKind(shape) {
+  setNextShapeKind(
+    shape: Parameters<ReturnType<Editor["getState"]>["setNextShapeKind"]>[0]
+  ) {
     this.getState().setNextShapeKind(shape);
   }
 
-  setPathEditingNodeId(nodeId) {
+  setPathEditingNodeId(nodeId: string | null) {
     this.getState().setPathEditingNodeId(nodeId);
   }
 
@@ -2608,7 +2455,9 @@ export class Editor {
     this.getState().setPathEditingNodeId(targetNodeId);
   }
 
-  setPathEditingPoint(point) {
+  setPathEditingPoint(
+    point: Parameters<ReturnType<Editor["getState"]>["setPathEditingPoint"]>[0]
+  ) {
     if (point) {
       this.ensurePathEditingTargetForPointSelection();
     }
@@ -2616,7 +2465,14 @@ export class Editor {
     this.getState().setPathEditingPoint(point);
   }
 
-  setPathEditingPoints(points, primaryPoint = null) {
+  setPathEditingPoints(
+    points: Parameters<
+      ReturnType<Editor["getState"]>["setPathEditingPoints"]
+    >[0],
+    primaryPoint: Parameters<
+      ReturnType<Editor["getState"]>["setPathEditingPoints"]
+    >[1] = null
+  ) {
     if ((points?.length || 0) > 0) {
       this.ensurePathEditingTargetForPointSelection();
     }
@@ -2629,7 +2485,7 @@ export class Editor {
     this.getState().setPathEditingPoints([]);
   }
 
-  getVectorPointType(nodeId, point = this.pathEditingPoint) {
+  getVectorPointType(nodeId: string, point = this.pathEditingPoint) {
     return getEditorVectorPointType(this, nodeId, point);
   }
 
@@ -2701,7 +2557,7 @@ export class Editor {
   }
 
   setVectorPointType(
-    pointType,
+    pointType: Parameters<typeof setEditorVectorPointType>[3],
     nodeId = this.pathEditingNodeId,
     point = this.pathEditingPoint
   ) {
@@ -2726,7 +2582,7 @@ export class Editor {
   }
 
   setPathPointType(
-    pointType,
+    pointType: Parameters<typeof setEditorPathPointType>[3],
     nodeId = this.pathEditingNodeId,
     point = this.pathEditingPoint
   ) {
@@ -2751,10 +2607,10 @@ export class Editor {
   }
 
   setPathPointCornerRadius(
-    cornerRadius,
+    cornerRadius: number,
     nodeId = this.pathEditingNodeId,
     point = this.pathEditingPoint,
-    sourceNode = null
+    sourceNode: Parameters<typeof setEditorPathPointCornerRadius>[4] = null
   ) {
     if (!(nodeId && point)) {
       return false;
@@ -2770,9 +2626,9 @@ export class Editor {
   }
 
   setPathCornerRadius(
-    cornerRadius,
+    cornerRadius: number,
     nodeId = this.pathEditingNodeId,
-    sourceNode = null
+    sourceNode: Parameters<typeof setEditorPathCornerRadius>[3] = null
   ) {
     if (!nodeId) {
       return false;
@@ -2841,7 +2697,10 @@ export class Editor {
     return closeEditorVectorPathContour(this, nodeId, point);
   }
 
-  insertVectorPoint(target, nodeId = this.pathEditingNodeId) {
+  insertVectorPoint(
+    target: Parameters<typeof insertEditorVectorPoint>[2],
+    nodeId = this.pathEditingNodeId
+  ) {
     if (!nodeId) {
       return false;
     }
@@ -2849,7 +2708,10 @@ export class Editor {
     return insertEditorVectorPoint(this, nodeId, target);
   }
 
-  insertPathPoint(target, nodeId = this.pathEditingNodeId) {
+  insertPathPoint(
+    target: Parameters<typeof insertEditorPathPoint>[2],
+    nodeId = this.pathEditingNodeId
+  ) {
     if (!nodeId) {
       return false;
     }
@@ -2857,7 +2719,7 @@ export class Editor {
     return insertEditorPathPoint(this, nodeId, target);
   }
 
-  moveSelectedPathPointsBy(delta, nodeId = this.pathEditingNodeId) {
+  moveSelectedPathPointsBy(delta: Point, nodeId = this.pathEditingNodeId) {
     if (!(nodeId && delta)) {
       return false;
     }
@@ -2865,7 +2727,7 @@ export class Editor {
     return moveEditorSelectedPathPointsBy(this, nodeId, delta);
   }
 
-  setEditingText(value) {
+  setEditingText(value: string) {
     setEditorEditingText(this, value);
   }
 
@@ -2889,11 +2751,13 @@ export class Editor {
     return setEditorCharacterStyle(this, key, value);
   }
 
-  handleTextEditingKeyDown(event) {
+  handleTextEditingKeyDown(
+    event: Parameters<typeof handleCharacterAdjustmentKeyDown>[1]
+  ) {
     return handleCharacterAdjustmentKeyDown(this, event);
   }
 
-  setSelectedText(text) {
+  setSelectedText(text: string) {
     if (!this.selectedNode) {
       return null;
     }
@@ -2902,7 +2766,7 @@ export class Editor {
     return this.selectedNodeId;
   }
 
-  setSelectedFont(font) {
+  setSelectedFont(font: Parameters<typeof createLocalFontDescriptor>[0]) {
     if (!this.selectedNode) {
       return null;
     }
@@ -2913,23 +2777,27 @@ export class Editor {
     return this.selectedNodeId;
   }
 
-  setNodeOrder(nodeIds, parentId) {
+  setNodeOrder(nodeIds: readonly string[], parentId?: string) {
     setEditorNodeOrder(this, nodeIds, parentId);
   }
 
-  moveNodeToParent(nodeId, parentId, beforeNodeId) {
+  moveNodeToParent(
+    nodeId: string,
+    parentId: string,
+    beforeNodeId?: string | null
+  ) {
     moveEditorNodeToParent(this, nodeId, parentId, beforeNodeId);
   }
 
-  renameGroup(nodeId, name) {
+  renameGroup(nodeId: string, name: string) {
     renameEditorGroup(this, nodeId, name);
   }
 
-  setViewportZoom(zoom) {
+  setViewportZoom(zoom: number) {
     this.setViewport({ zoom });
   }
 
-  setViewport(viewport) {
+  setViewport(viewport: Parameters<typeof setEditorViewport>[1]) {
     return setEditorViewport(this, viewport);
   }
 
@@ -2951,15 +2819,17 @@ export class Editor {
     return this.startPathEditing(targetNodeId);
   }
 
-  moveSelectionBy(options) {
+  moveSelectionBy(options: Parameters<typeof moveEditorSelectionBy>[1]) {
     return moveEditorSelectionBy(this, options);
   }
 
-  resizeSelectionFromCorner(options) {
+  resizeSelectionFromCorner(
+    options?: Parameters<typeof resizeEditorSelectionFromCorner>[1]
+  ) {
     return resizeEditorSelectionFromCorner(this, options);
   }
 
-  rotateSelectionBy(options) {
+  rotateSelectionBy(options: Parameters<typeof rotateEditorSelectionBy>[1]) {
     return rotateEditorSelectionBy(this, options);
   }
 
@@ -2972,107 +2842,146 @@ export class Editor {
     return canEditorFlip(this, nodeIds);
   }
 
-  beginResizeSelection(options) {
+  beginResizeSelection(
+    options: Parameters<typeof beginEditorResizeSelection>[1]
+  ) {
     return beginEditorResizeSelection(this, options);
   }
 
-  updateResizeSelection(session, options) {
+  updateResizeSelection(
+    session: Parameters<typeof updateEditorResizeSelection>[1],
+    options?: Parameters<typeof updateEditorResizeSelection>[2]
+  ) {
     return updateEditorResizeSelection(this, session, options);
   }
 
-  commitResizeSelection(session) {
+  commitResizeSelection(
+    session: Parameters<typeof commitEditorResizeSelection>[1]
+  ) {
     return commitEditorResizeSelection(this, session);
   }
 
-  beginMoveSelection(options) {
+  beginMoveSelection(options?: Parameters<typeof beginEditorMoveSelection>[1]) {
     return beginEditorMoveSelection(this, options);
   }
 
-  updateMoveSelection(session, options) {
+  updateMoveSelection(
+    session: Parameters<typeof updateEditorMoveSelection>[1],
+    options?: Parameters<typeof updateEditorMoveSelection>[2]
+  ) {
     return updateEditorMoveSelection(this, session, options);
   }
 
-  commitMoveSelection(session) {
+  commitMoveSelection(
+    session: Parameters<typeof commitEditorMoveSelection>[1]
+  ) {
     return commitEditorMoveSelection(this, session);
   }
 
-  beginSelectionDrag(options) {
+  beginSelectionDrag(options?: Parameters<typeof beginEditorSelectionDrag>[1]) {
     return beginEditorSelectionDrag(this, options);
   }
 
-  updateSelectionDrag(session, options) {
+  updateSelectionDrag(
+    session: Parameters<typeof updateEditorSelectionDrag>[1],
+    options?: Parameters<typeof updateEditorSelectionDrag>[2]
+  ) {
     return updateEditorSelectionDrag(this, session, options);
   }
 
-  endSelectionDrag(session, options?) {
+  endSelectionDrag(
+    session: Parameters<typeof endEditorSelectionDrag>[1],
+    options?: Parameters<typeof endEditorSelectionDrag>[2]
+  ) {
     return endEditorSelectionDrag(this, session, options);
   }
 
-  beginRotateSelection(options) {
+  beginRotateSelection(
+    options?: Parameters<typeof beginEditorRotateSelection>[1]
+  ) {
     return beginEditorRotateSelection(this, options);
   }
 
-  updateRotateSelection(session, options) {
+  updateRotateSelection(
+    session: Parameters<typeof updateEditorRotateSelection>[1],
+    options?: Parameters<typeof updateEditorRotateSelection>[2]
+  ) {
     return updateEditorRotateSelection(this, session, options);
   }
 
-  commitRotateSelection(session) {
+  commitRotateSelection(
+    session: Parameters<typeof commitEditorRotateSelection>[1]
+  ) {
     return commitEditorRotateSelection(this, session);
   }
 
-  beginTextPathEdit(options) {
+  beginTextPathEdit(options?: Parameters<typeof beginEditorTextPathEdit>[1]) {
     return beginEditorTextPathEdit(this, options);
   }
 
-  updateTextPathEdit(session, options) {
+  updateTextPathEdit(
+    session: Parameters<typeof updateEditorTextPathEdit>[1],
+    options?: Parameters<typeof updateEditorTextPathEdit>[2]
+  ) {
     return updateEditorTextPathEdit(this, session, options);
   }
 
-  beginNodePlacement(options) {
+  beginNodePlacement(options?: Parameters<typeof beginEditorNodePlacement>[1]) {
     return beginEditorNodePlacement(this, options);
   }
 
-  toggleVisibility(nodeId) {
+  toggleVisibility(nodeId: string) {
     toggleEditorVisibility(this, nodeId);
   }
 
-  sendToBack(nodeId) {
+  sendToBack(nodeId?: string) {
     sendEditorToBack(this, nodeId);
   }
 
-  startEditing(node) {
+  startEditing(node: Parameters<typeof startEditorEditing>[1]) {
     startEditorEditing(this, node);
   }
 
-  updateNode(nodeId, updater) {
+  updateNode(nodeId: string, updater: Parameters<typeof updateEditorNode>[2]) {
     updateEditorNode(this, nodeId, updater);
   }
 
-  updateVectorContours(nodeId, contours, options) {
+  updateVectorContours(
+    nodeId: string,
+    contours: Parameters<typeof updateEditorVectorContours>[2],
+    options?: Parameters<typeof updateEditorVectorContours>[3]
+  ) {
     return updateEditorVectorContours(this, nodeId, contours, options);
   }
 
-  updateEditablePath(nodeId, contours, options) {
+  updateEditablePath(
+    nodeId: string,
+    contours: Parameters<typeof updateEditorEditablePath>[2],
+    options?: Parameters<typeof updateEditorEditablePath>[3]
+  ) {
     return updateEditorEditablePath(this, nodeId, contours, options);
   }
 
-  updateNodes(nodeIds, updater) {
+  updateNodes(
+    nodeIds: readonly string[],
+    updater: Parameters<typeof updateEditorNodes>[2]
+  ) {
     updateEditorNodes(this, nodeIds, updater);
   }
 
-  updateSelectedNode(updater) {
+  updateSelectedNode(updater: Parameters<typeof updateEditorSelectedNode>[1]) {
     updateEditorSelectedNode(this, updater);
   }
 
-  bringToFront(nodeId) {
+  bringToFront(nodeId?: string) {
     bringEditorToFront(this, nodeId);
   }
 
-  isSelected(nodeId) {
+  isSelected(nodeId: string) {
     return isEditorSelected(this, nodeId);
   }
 
-  loadDocument(contents) {
+  loadDocument(contents: Parameters<typeof loadEditorDocument>[1]) {
     this.cancelRasterResize();
     this.rasterAspectRatioLocks.clear();
     return loadEditorDocument(this, contents);
@@ -3097,7 +3006,10 @@ export class Editor {
   }
 
   /** Fills this (empty) editor with an image wrapped in a matching artboard. */
-  openImage(imageNode, options: { name: string }) {
+  openImage(
+    imageNode: Parameters<typeof openEditorImage>[1],
+    options: { name: string }
+  ) {
     return openEditorImage(this, imageNode, options);
   }
 
@@ -3108,7 +3020,7 @@ export class Editor {
     createNewEditorDocument(this);
   }
 
-  registerNodeElement(nodeId, element) {
+  registerNodeElement(nodeId: string, element: HTMLElement | null) {
     if (element) {
       this.nodeElements.set(nodeId, element);
     } else {
@@ -3116,7 +3028,7 @@ export class Editor {
     }
   }
 
-  registerNodeTransformElement(nodeId, element) {
+  registerNodeTransformElement(nodeId: string, element: HTMLElement | null) {
     const currentElement = this.nodeTransformElements.get(nodeId) || null;
 
     if (currentElement === element) {
@@ -3323,7 +3235,7 @@ export class Editor {
     }
   }
 
-  writeNodes(nodes: any[]) {
+  writeNodes(nodes: NodeDocument[]) {
     this.isWritingNodes = true;
 
     try {
@@ -3397,11 +3309,11 @@ export class Editor {
     finishEditorEditingIfNeeded(this);
   }
 
-  getNodeElement(nodeId) {
+  getNodeElement(nodeId: string) {
     return this.nodeElements.get(nodeId) || null;
   }
 
-  getNodeTransformElement(nodeId) {
+  getNodeTransformElement(nodeId: string) {
     return this.nodeTransformElements.get(nodeId) || null;
   }
 
@@ -3417,7 +3329,7 @@ export class Editor {
 
   // Discrete zoom stops end a continuous zoom; a zoom-control scrub passes
   // `continuous` while its own session drives the camera.
-  zoomTo(zoom, { continuous = false } = {}) {
+  zoomTo(zoom: number, { continuous = false } = {}) {
     if (!continuous) {
       this.interruptContinuousZoom("discrete-zoom");
     }
@@ -3452,7 +3364,7 @@ export class Editor {
     return subscribeEditorContinuousZoom(this.continuousZoomState, listener);
   }
 
-  moveViewportTo(viewport) {
+  moveViewportTo(viewport: Parameters<typeof moveEditorViewportTo>[1]) {
     return moveEditorViewportTo(this, viewport);
   }
 
@@ -3460,15 +3372,17 @@ export class Editor {
     return getEditorViewportCenter(this);
   }
 
-  zoomViewportFromWheel(options) {
+  zoomViewportFromWheel(
+    options: Parameters<typeof zoomEditorViewportFromWheel>[1]
+  ) {
     return zoomEditorViewportFromWheel(this, options);
   }
 
-  handleSpaceDown(event) {
+  handleSpaceDown(event: Parameters<typeof handleEditorSpaceDown>[1]) {
     handleEditorSpaceDown(this, event);
   }
 
-  handleSpaceUp(event) {
+  handleSpaceUp(event: Parameters<typeof handleEditorSpaceUp>[1]) {
     handleEditorSpaceUp(this, event);
   }
 
@@ -3476,40 +3390,34 @@ export class Editor {
     cancelEditorPendingViewportFocus(this);
   }
 
-  pasteClipboardContent(content) {
+  pasteClipboardContent(
+    content: Parameters<typeof pasteEditorClipboardContent>[1]
+  ) {
     pasteEditorClipboardContent(this, content);
   }
 
-  pasteText(text) {
+  pasteText(text: string) {
     pasteEditorText(this, text);
   }
 
-  scheduleViewportFocus(nodeIds, options = {}) {
+  scheduleViewportFocus(
+    nodeIds: Parameters<typeof scheduleEditorViewportFocus>[1],
+    options: Parameters<typeof scheduleEditorViewportFocus>[2] = {}
+  ) {
     scheduleEditorViewportFocus(this, nodeIds, options);
   }
 
-  focusCanvasBounds(bounds, options) {
+  focusCanvasBounds(
+    bounds: Parameters<typeof focusEditorCanvasBoundsInViewport>[1],
+    options?: Parameters<typeof focusEditorCanvasBoundsInViewport>[2]
+  ) {
     focusEditorCanvasBoundsInViewport(this, bounds, options);
   }
 
-  loadLocalFontCatalog(loadCatalog, options) {
+  loadLocalFontCatalog(
+    loadCatalog: Parameters<typeof loadEditorLocalFontCatalog>[1],
+    options?: Parameters<typeof loadEditorLocalFontCatalog>[2]
+  ) {
     return loadEditorLocalFontCatalog(this, loadCatalog, options);
   }
 }
-
-const shouldNotifyInteractionPreviewForSelectionDragPreview = (
-  previousPreview,
-  nextPreview
-) => {
-  const previousDelta = previousPreview?.delta;
-  const nextDelta = nextPreview?.delta;
-
-  return Boolean(
-    previousPreview?.resize ||
-    previousPreview?.rotate ||
-    nextPreview?.resize ||
-    nextPreview?.rotate ||
-    previousDelta?.x !== nextDelta?.x ||
-    previousDelta?.y !== nextDelta?.y
-  );
-};

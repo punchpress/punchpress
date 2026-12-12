@@ -1,4 +1,9 @@
 import { createId } from "../../nodes/text/model";
+import type { Point } from "../../primitives/geometry-types";
+import type {
+  PaperPointLike,
+  PaperSegmentLike,
+} from "../../primitives/paper-types";
 import { buildAppearance } from "./import-paint";
 import {
   type ImportScope,
@@ -81,24 +86,47 @@ export const importShape = (
   }
 };
 
-const createPathItem = (session: ImportSession, data: string) => {
+interface ImportedPaperBounds {
+  center: PaperPointLike;
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+interface ImportedPaperPathItem {
+  bounds: ImportedPaperBounds;
+  children: ImportedPaperPathItem[];
+  className: string;
+  closed: boolean;
+  remove(): void;
+  segments: PaperSegmentLike[];
+  transform(matrix: unknown): void;
+}
+
+const createPathItem = (
+  session: ImportSession,
+  data: string
+): ImportedPaperPathItem | null => {
   try {
-    return session.paper.PathItem.create(data) as any;
+    return session.paper.PathItem.create(
+      data
+    ) as unknown as ImportedPaperPathItem | null;
   } catch {
     return null;
   }
 };
 
-const toBox = ({ x, y, width, height }) => ({
+const toBox = ({ x, y, width, height }: ImportedPaperBounds) => ({
   maxX: x + width,
   maxY: y + height,
   minX: x,
   minY: y,
 });
 
-const toContour = (path, center) => ({
+const toContour = (path: ImportedPaperPathItem, center: PaperPointLike) => ({
   closed: Boolean(path.closed),
-  segments: path.segments.map((segment) => ({
+  segments: path.segments.map((segment: PaperSegmentLike) => ({
     handleIn: toPoint(segment.handleIn),
     handleOut: toPoint(segment.handleOut),
     point: toPoint(segment.point.subtract(center)),
@@ -106,4 +134,4 @@ const toContour = (path, center) => ({
   })),
 });
 
-const toPoint = ({ x, y }) => ({ x: roundValue(x), y: roundValue(y) });
+const toPoint = ({ x, y }: Point) => ({ x: roundValue(x), y: roundValue(y) });

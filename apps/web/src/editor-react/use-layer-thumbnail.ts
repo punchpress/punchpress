@@ -33,7 +33,11 @@ export const useLayerThumbnail = (
     };
   });
   const drawsPixels =
-    part === "mask" || (part === "content" && source?.type === "image");
+    part === "mask" ||
+    (part === "content" &&
+      Boolean(source) &&
+      !Array.isArray(source) &&
+      source.type === "image");
   const cacheKey = `${part}:${fontRevision}`;
   const [src, setSrc] = useState<LayerThumbnail | null>(
     () => (source && cache.get(source)?.get(cacheKey)) ?? null

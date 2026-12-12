@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import {
   resolveContinuationTarget,
@@ -8,9 +10,21 @@ import {
 import type { PenTool } from "./pen-tool";
 import { getActiveAuthoringSession } from "./pen-tool-authoring-session";
 import { setHoverPoint } from "./pen-tool-close-target";
-import { getNodeContour, isPenEditableNode } from "./pen-tool-types";
+import {
+  getNodeContour,
+  isPenEditableNode,
+  type PenEditableNode,
+  type PenHoverIntent,
+  type PenInsertTarget,
+  type PenPointTarget,
+} from "./pen-tool-types";
+import type { ToolCanvasPointerMoveInfo, ToolPointerEventLike } from "./tool";
 
-const createAnchorHoverState = (node, target, intent) => {
+const createAnchorHoverState = (
+  node: PenEditableNode,
+  target: PenPointTarget,
+  intent: PenHoverIntent
+) => {
   const hoverPoint = getNodeContour(node, target.contourIndex)?.segments[
     target.segmentIndex
   ]?.point;
@@ -32,7 +46,7 @@ const createAnchorHoverState = (node, target, intent) => {
   };
 };
 
-const createSegmentHoverState = (nodeId, target) => {
+const createSegmentHoverState = (nodeId: string, target: PenInsertTarget) => {
   const hoverPoint = target.segments[target.segmentIndex]?.point;
 
   if (!hoverPoint) {
@@ -52,7 +66,12 @@ const createSegmentHoverState = (nodeId, target) => {
   };
 };
 
-const resolveIdlePenHoverState = (tool: PenTool, node, point, event = null) => {
+const resolveIdlePenHoverState = (
+  tool: PenTool,
+  node: NodeDocument | null | undefined,
+  point: Point,
+  event: ToolPointerEventLike | null | undefined = null
+) => {
   if (!isPenEditableNode(node)) {
     return null;
   }
@@ -102,7 +121,11 @@ const resolveIdlePenHoverState = (tool: PenTool, node, point, event = null) => {
   return createSegmentHoverState(node.id, insertPointTarget);
 };
 
-export const setIdleHoverTarget = (tool: PenTool, point, event = null) => {
+export const setIdleHoverTarget = (
+  tool: PenTool,
+  point: Point,
+  event: ToolPointerEventLike | null | undefined = null
+) => {
   const nodeId = tool.editor.pathEditingNodeId || tool.editor.selectedNodeId;
   const node = nodeId ? tool.editor.getNode(nodeId) : null;
   const nextIdleHoverTarget = resolveIdlePenHoverState(
@@ -166,7 +189,10 @@ export const handlePenCanvasPointerLeave = (tool: PenTool) => {
   return didChange;
 };
 
-export const handlePenCanvasPointerMove = (tool: PenTool, { event, point }) => {
+export const handlePenCanvasPointerMove = (
+  tool: PenTool,
+  { event, point }: ToolCanvasPointerMoveInfo
+) => {
   const session = getActiveAuthoringSession(tool);
 
   if (!point) {

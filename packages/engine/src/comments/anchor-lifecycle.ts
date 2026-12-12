@@ -1,4 +1,8 @@
-import type { CommentAnchor } from "@punchpress/punch-schema";
+import type {
+  CommentAnchor,
+  CommentThreadRecord,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getAnchorPinPoint } from "./anchor-geometry";
 import { getCommentPins } from "./comment-pins";
 import { getCommentThread, getCommentThreads } from "./comment-store";
@@ -22,7 +26,7 @@ interface ConvertedThread {
   threadId: string;
 }
 
-export const registerCommentAnchorLifecycle = (editor) => {
+export const registerCommentAnchorLifecycle = (editor: Editor) => {
   const pendingByNode = new Map<string, Map<string, Point | null>>();
   const convertedByNode = new Map<string, ConvertedThread[]>();
   const returnedNodeIds = new Set<string>();
@@ -30,7 +34,7 @@ export const registerCommentAnchorLifecycle = (editor) => {
 
   sideEffects.registerBeforeDeleteHandler("node", (node, source) => {
     if (source === "remote") {
-      return;
+      return undefined;
     }
 
     const threads = getCommentThreads(editor).filter((thread) =>
@@ -38,7 +42,7 @@ export const registerCommentAnchorLifecycle = (editor) => {
     );
 
     if (threads.length === 0) {
-      return;
+      return undefined;
     }
 
     // Where each pin draws, fan-out included, so imprecise pins that shared
@@ -57,6 +61,7 @@ export const registerCommentAnchorLifecycle = (editor) => {
     }
 
     pendingByNode.set(node.id, pins);
+    return undefined;
   });
 
   sideEffects.registerAfterCreateHandler("node", (node, source) => {
@@ -98,11 +103,11 @@ export const registerCommentAnchorLifecycle = (editor) => {
 };
 
 const convertDeleted = (
-  editor,
+  editor: Editor,
   settled: [string, Map<string, Point | null>][],
   convertedByNode: Map<string, ConvertedThread[]>
-) => {
-  const updates = [];
+): CommentThreadRecord[] => {
+  const updates: CommentThreadRecord[] = [];
 
   for (const [nodeId, pins] of settled) {
     if (editor.store.has(nodeId)) {
@@ -127,11 +132,11 @@ const convertDeleted = (
 };
 
 const reattachReturned = (
-  editor,
+  editor: Editor,
   returned: string[],
   convertedByNode: Map<string, ConvertedThread[]>
-) => {
-  const updates = [];
+): CommentThreadRecord[] => {
+  const updates: CommentThreadRecord[] = [];
 
   for (const nodeId of returned) {
     const converted = convertedByNode.get(nodeId);
@@ -148,6 +153,7 @@ const reattachReturned = (
 
       // A pin moved since the conversion was placed on purpose; it stays.
       if (
+        thread &&
         current?.type === "point" &&
         current.x === point.x &&
         current.y === point.y

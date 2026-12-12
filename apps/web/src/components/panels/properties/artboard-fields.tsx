@@ -24,15 +24,19 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
     const height = read("height");
     const background = read("background");
 
+    const artboard = node?.type === "artboard" ? node : null;
+
     return {
-      available: Boolean(node && width && height && background),
-      background: background?.isMixed ? null : background?.value,
-      height: height?.value ?? node?.height,
+      available: Boolean(artboard && width && height && background),
+      background: background?.isMixed
+        ? null
+        : ((background?.value as string | null | undefined) ?? null),
+      height: (height?.value as number | undefined) ?? artboard?.height,
       isBackgroundMixed: Boolean(background?.isMixed),
       isTransparent:
         !background?.isMixed &&
         isTransparentArtboardBackground(background?.value),
-      width: width?.value ?? node?.width,
+      width: (width?.value as number | undefined) ?? artboard?.width,
     };
   });
 

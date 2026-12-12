@@ -1,3 +1,9 @@
+import type {
+  ArtboardNodeDocument,
+  ImageNodeDocument,
+  NodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterPoint } from "../raster/contracts";
 import {
   applyMatrixToPoint,
@@ -28,10 +34,12 @@ export type SelectionPlane = {
 };
 
 export const resolveSelectionPlane = (
-  editor,
+  editor: Editor,
   nodeId: string | null = editor.activeLayerId
 ): SelectionPlane | null => {
-  let node = nodeId ? editor.getNode(nodeId) : null;
+  let node: NodeDocument | null | undefined = nodeId
+    ? editor.getNode(nodeId)
+    : null;
   const layer = node;
 
   while (node) {
@@ -47,11 +55,11 @@ export const resolveSelectionPlane = (
 
 /** The topmost visible Frame under a world point. */
 export const resolveSelectionPlaneAtPoint = (
-  editor,
+  editor: Editor,
   point: RasterPoint
 ): SelectionPlane | null => {
   const frames = editor.nodes.filter(
-    (node) =>
+    (node: NodeDocument): node is ArtboardNodeDocument =>
       node.type === "artboard" && editor.isNodeEffectivelyVisible(node.id)
   );
 
@@ -74,16 +82,18 @@ export const resolveSelectionPlaneAtPoint = (
 };
 
 export const getPlaneToWorldMatrix = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane
 ): AffineMatrix | null => {
   const node = editor.getNode(plane.id);
 
-  return node ? getNodeLocalMatrix(node, getLocalBox(node)) : null;
+  return node && (node.type === "artboard" || node.type === "image")
+    ? getNodeLocalMatrix(node, getLocalBox(node))
+    : null;
 };
 
 export const worldToPlanePoint = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   point: RasterPoint
 ): RasterPoint | null => {
@@ -94,7 +104,7 @@ export const worldToPlanePoint = (
 };
 
 export const planeToWorldPoint = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   point: RasterPoint
 ): RasterPoint | null => {
@@ -109,7 +119,7 @@ export const planeToWorldPoint = (
  * resident pixels.
  */
 export const getPlaneToSurfaceMatrix = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   imageNodeId: string
 ): AffineMatrix | null => {
@@ -125,14 +135,17 @@ export const getPlaneToSurfaceMatrix = (
     : null;
 };
 
-const toPlane = (node, kind: SelectionPlane["kind"]): SelectionPlane => ({
+const toPlane = (
+  node: ArtboardNodeDocument | ImageNodeDocument,
+  kind: SelectionPlane["kind"]
+): SelectionPlane => ({
   height: Math.max(1, Math.round(node.height)),
   id: node.id,
   kind,
   width: Math.max(1, Math.round(node.width)),
 });
 
-const getLocalBox = (node) => {
+const getLocalBox = (node: ArtboardNodeDocument | ImageNodeDocument) => {
   const width = Math.max(1, node.width);
   const height = Math.max(1, node.height);
 

@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { getSelectionProperty } from "../inspection/selection-inspection";
 import {
   type AppearanceList,
@@ -28,7 +29,7 @@ export interface SelectionAppearance {
 // mixed and `appearance` is the stack "use first" copies. Null when the
 // selection has no appearance property.
 export const getSelectionAppearance = (
-  editor,
+  editor: Editor,
   nodeIds: string[]
 ): SelectionAppearance | null => {
   const property = getSelectionProperty(editor, "appearance", nodeIds);
@@ -54,7 +55,7 @@ export const getSelectionAppearance = (
 // Layer ids of one list of the shared stack, in stored (bottom-to-top) order.
 // Empty when the selection is mixed or has no stack.
 export const getAppearanceLayerIds = (
-  editor,
+  editor: Editor,
   list: AppearanceList,
   nodeIds: string[]
 ): string[] => {
@@ -67,7 +68,7 @@ export const getAppearanceLayerIds = (
 // stack. Commands address layers by index across every target (ids differ
 // between equal stacks), so controls resolve the slot when they dispatch.
 export const getAppearanceLayer = (
-  editor,
+  editor: Editor,
   list: AppearanceList,
   layerId: string,
   nodeIds: string[]
@@ -84,7 +85,7 @@ export const getAppearanceLayer = (
 // each aggregated on its own. Null when any target has no stroke, since a cap
 // or join edit would have nothing to apply to there.
 export const getPrimaryStrokeStyle = (
-  editor,
+  editor: Editor,
   nodeIds: string[]
 ): PrimaryStrokeStyle | null => {
   const strokes = getAppearanceTargetNodeIds(editor, nodeIds).map((nodeId) => {
@@ -111,7 +112,7 @@ export const getPrimaryStrokeStyle = (
 // align (the renderer's own rule); open-only paths stroke on center. Reads the
 // rendered paths only, so it stays cheap while a stroke scrub changes the
 // geometry every frame.
-export const canAlignStrokes = (editor, nodeIds: string[]) => {
+export const canAlignStrokes = (editor: Editor, nodeIds: string[]) => {
   return getAppearanceTargetNodeIds(editor, nodeIds).every((nodeId) => {
     const paths = getRenderedAppearancePaths(editor, nodeId);
 
@@ -120,7 +121,7 @@ export const canAlignStrokes = (editor, nodeIds: string[]) => {
 };
 
 const getSharedLayers = (
-  editor,
+  editor: Editor,
   list: AppearanceList,
   nodeIds: string[]
 ): readonly (FillLayer | StrokeLayer)[] | null => {

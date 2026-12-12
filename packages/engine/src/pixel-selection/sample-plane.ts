@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterPlanePixels } from "../raster/contracts";
 import type { SelectionPlane } from "./plane";
 import { preparePlaneLayer } from "./plane-layer";
@@ -11,7 +13,7 @@ import { preparePlaneLayer } from "./plane-layer";
  * Null when the runtime cannot read pixels or nothing is there to sample.
  */
 export const samplePlane = async (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   { sampleAllLayers = false }: { sampleAllLayers?: boolean } = {}
 ): Promise<RasterPlanePixels | null> => {
@@ -45,11 +47,13 @@ export const samplePlane = async (
   });
 };
 
-const getActiveRasterId = (editor, plane: SelectionPlane) => {
+const getActiveRasterId = (editor: Editor, plane: SelectionPlane) => {
   const node =
     plane.kind === "raster"
       ? editor.getNode(plane.id)
-      : editor.activeLayerId && editor.getNode(editor.activeLayerId);
+      : editor.activeLayerId
+        ? editor.getNode(editor.activeLayerId)
+        : null;
 
   return node?.type === "image" &&
     editor.isNodeEffectivelyVisible(node.id) &&
@@ -58,23 +62,26 @@ const getActiveRasterId = (editor, plane: SelectionPlane) => {
     : null;
 };
 
-const getVisibleRasterIds = (editor, plane: SelectionPlane): string[] => {
+const getVisibleRasterIds = (
+  editor: Editor,
+  plane: SelectionPlane
+): string[] => {
   if (plane.kind === "raster") {
     return editor.isNodeEffectivelyVisible(plane.id) ? [plane.id] : [];
   }
 
   return editor.nodes
     .filter(
-      (node) =>
+      (node: NodeDocument) =>
         node.type === "image" &&
         isOnPlane(editor, node, plane.id) &&
         editor.isNodeEffectivelyVisible(node.id)
     )
-    .map((node) => node.id);
+    .map((node: NodeDocument) => node.id);
 };
 
-const isOnPlane = (editor, node, planeId: string) => {
-  let parentId = node.parentId;
+const isOnPlane = (editor: Editor, node: NodeDocument, planeId: string) => {
+  let parentId: string | null | undefined = node.parentId;
 
   while (parentId) {
     if (parentId === planeId) {

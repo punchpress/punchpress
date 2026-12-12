@@ -1,4 +1,5 @@
-import { getMaskableNode } from "./mask-target";
+import type { Editor } from "../editor";
+import { getMaskableNode, type MaskableNode } from "./mask-target";
 
 interface ClipFields {
   clipped?: boolean;
@@ -41,7 +42,7 @@ export const withoutOrphanClipFlags = <TNode extends object>(
 // also releases the clipped layers above it (they would otherwise clip to
 // it), as in Photoshop.
 export const toggleClipping = (
-  editor,
+  editor: Editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const targets = getClipTargets(editor, nodeIds);
@@ -74,7 +75,7 @@ export const toggleClipping = (
 // What ⌥⌘G would do to these layers: the menu label, or null when none can
 // clip.
 export const getClippingAction = (
-  editor,
+  editor: Editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
 ): "create" | "release" | null => {
   const targets = getClipTargets(editor, nodeIds);
@@ -86,17 +87,24 @@ export const getClippingAction = (
   return targets.every((node) => node.clipped) ? "release" : "create";
 };
 
-const getClipTargets = (editor, nodeIds: readonly string[]) => {
+const getClipTargets = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): MaskableNode[] => {
   const targets = nodeIds
     .map((nodeId) => getMaskableNode(editor, nodeId))
-    .filter(Boolean);
+    .filter((node): node is MaskableNode => Boolean(node));
   const targetIds = new Set(targets.map((node) => node.id));
 
   return targets.filter((node) => hasClipBase(editor, node, targetIds));
 };
 
 // Whether `node` would have a base once `targetIds` are clipped.
-const hasClipBase = (editor, node, targetIds: ReadonlySet<string>) => {
+const hasClipBase = (
+  editor: Editor,
+  node: MaskableNode,
+  targetIds: ReadonlySet<string>
+) => {
   const siblingIds = editor.getChildNodeIds(node.parentId);
 
   for (const nodeId of siblingIds
@@ -104,8 +112,11 @@ const hasClipBase = (editor, node, targetIds: ReadonlySet<string>) => {
     .reverse()) {
     const sibling = editor.getNode(nodeId);
 
-    if (!(sibling?.clipped || targetIds.has(nodeId))) {
-      return Boolean(sibling) && canBeClipBase(sibling);
+    if (!(
+      (sibling && "clipped" in sibling && sibling.clipped) ||
+      targetIds.has(nodeId)
+    )) {
+      return Boolean(sibling) && canBeClipBase(sibling as { type: string });
     }
   }
 
@@ -117,12 +128,14 @@ const withoutClipped = <TNode extends ClipFields>(node: TNode) =>
     Object.entries(node).filter(([key]) => key !== "clipped")
   ) as TNode;
 
-const getClippedAbove = (editor, node) => {
+const getClippedAbove = (editor: Editor, node: MaskableNode) => {
   const siblingIds = editor.getChildNodeIds(node.parentId);
   const above: string[] = [];
 
   for (const nodeId of siblingIds.slice(siblingIds.indexOf(node.id) + 1)) {
-    if (!editor.getNode(nodeId)?.clipped) {
+    const sibling = editor.getNode(nodeId);
+
+    if (!(sibling && "clipped" in sibling && sibling.clipped)) {
       break;
     }
 

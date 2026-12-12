@@ -36,7 +36,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
   const fontCatalogState = useEditorValue((editor) => editor.fontCatalogState);
   const fontCatalogError = useEditorValue((editor) => editor.bootstrapError);
   const text = useEditorValue((editor) => {
-    const node = editor.getNode(nodeId);
+    const rawNode = editor.getNode(nodeId);
+    const node = rawNode?.type === "text" ? rawNode : null;
 
     return {
       font: node?.font ?? null,

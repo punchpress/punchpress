@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { RasterPoint } from "../raster/contracts";
 
 /**
@@ -6,7 +7,7 @@ import type { RasterPoint } from "../raster/contracts";
  * pointer horizontally; nothing is painted. Cancel restores the start size.
  */
 export const startBrushResizeSession = (
-  editor,
+  editor: Editor,
   toolId: "brush" | "eraser",
   anchor: RasterPoint
 ) => {
@@ -37,6 +38,11 @@ export const startBrushResizeSession = (
   };
 };
 
-export const isBrushResizeGesture = (event) => {
+export const isBrushResizeGesture = (
+  event:
+    | { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }
+    | null
+    | undefined
+) => {
   return Boolean(event?.ctrlKey && event?.altKey && !event?.metaKey);
 };

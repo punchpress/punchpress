@@ -50,7 +50,9 @@ export const getDesktopAppMenuState = (
     editor.getSelectionPropertiesSnapshot(selectedNodeIds).selectionProperties;
   const selectedNode = selectionProperties.selectedNode;
   const fillRule = getChoiceState<DesktopVectorFillRule>(
-    selectionProperties.properties.fillRule
+    selectionProperties.properties.fillRule as
+      | { isMixed: boolean; value: DesktopVectorFillRule }
+      | undefined
   );
   const compoundOperation = getDesktopCompoundOperationState(
     editor,
@@ -81,7 +83,8 @@ export const getDesktopAppMenuState = (
     canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
     clippingAction: editor.getClippingAction(selectedNodeIds),
-    selectedNodeType: selectedNode?.type || null,
+    selectedNodeType:
+      (selectedNode?.type as DesktopAppMenuState["selectedNodeType"]) || null,
     selectionKind: selectionProperties.selectionKind,
     snappingEnabled: editor.snappingEnabled,
     vectorStyle:

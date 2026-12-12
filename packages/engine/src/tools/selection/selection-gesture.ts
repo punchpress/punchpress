@@ -1,3 +1,4 @@
+import type { Editor } from "../../editor";
 import {
   getMaskCoverage,
   type SelectionMode,
@@ -50,7 +51,7 @@ export type SelectionGesture = {
 export type SelectionGestureOwner = StateNode & { gesture: SelectionGesture };
 
 export const beginSelectionGesture = (
-  editor,
+  editor: Editor,
   { event, point }: SelectionPointerDown
 ): SelectionGesture | null => {
   const plane = editor.pixelSelection.getGesturePlane(point);
@@ -83,7 +84,7 @@ export const beginSelectionGesture = (
 };
 
 export const toGesturePlanePoint = (
-  editor,
+  editor: Editor,
   gesture: SelectionGesture,
   point: RasterPoint
 ) => worldToPlanePoint(editor, gesture.plane, point) ?? gesture.start;
@@ -112,7 +113,7 @@ const NUDGE_DIRECTIONS = {
 };
 
 /** Arrow keys nudge the selection outline 1 px, Shift 10 px. */
-export const getSelectionNudgeShortcuts = (editor) => {
+export const getSelectionNudgeShortcuts = (editor: Editor) => {
   if (!editor.pixelSelection.isActive) {
     return {};
   }

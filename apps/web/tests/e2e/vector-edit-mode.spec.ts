@@ -432,7 +432,7 @@ const loadTransformedSubtractCompoundDocument = async (page) => {
     editor?.makeCompoundPath();
     editor?.setVectorPathComposition(editor.selectedNodeId, "subtract");
     editor?.rotateSelectionBy({ deltaRotation: 32 });
-    editor?.resizeSelectionFromCorner({ corner: "se", scale: 1.35 });
+    void editor?.resizeSelectionFromCorner({ corner: "se", scale: 1.35 });
   });
 
   await expect(

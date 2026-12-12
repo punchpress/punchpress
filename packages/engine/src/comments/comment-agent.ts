@@ -1,8 +1,16 @@
 import type {
   CommentAnchor,
   CommentThreadRecord,
+  NodeDocument,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getAnchorWorldPoint } from "./anchor-geometry";
+import type {
+  CommentAgentResult,
+  CommentRefusal,
+  CommentTarget,
+  ReadCommentsStatus,
+} from "./comment-agent-types";
 import {
   findFrameAt,
   fromFrameLocal,
@@ -11,6 +19,11 @@ import {
   toFrameSummary,
 } from "./comment-frames";
 import { postThread, replyToThread, setThreadWork } from "./comment-mutations";
+// The agent surface (Cape's `read_comments` / `answer_comment`, tldraw's
+// `write_comment`). Agents speak frame-local coordinates and bare ids; the
+// store keeps world anchors and prefixed ids. Agents never resolve: that is
+// the person's acceptance. Writes merge as `remote` changes, as a host
+// pushing an agent's reply would.
 import {
   type CommentThreadStatus,
   getCommentAuthorName,
@@ -22,33 +35,12 @@ import {
   toAgentAuthorId,
 } from "./comment-store";
 
-// The agent surface (Cape's `read_comments` / `answer_comment`, tldraw's
-// `write_comment`). Agents speak frame-local coordinates and bare ids; the
-// store keeps world anchors and prefixed ids. Agents never resolve: that is
-// the person's acceptance. Writes merge as `remote` changes, as a host
-// pushing an agent's reply would.
-
-export type CommentRefusal =
-  | "frame_not_found"
-  | "invalid_body"
-  | "invalid_point"
-  | "invalid_region"
-  | "invalid_status"
-  | "node_not_found"
-  | "thread_deleted"
-  | "thread_not_found"
-  | "thread_resolved";
-
-export type CommentAgentResult<T> =
-  | ({ ok: true } & T)
-  | { ok: false; refusal: CommentRefusal };
-
-export type ReadCommentsStatus = CommentThreadStatus | "all";
-
-export type CommentTarget =
-  | { nodeId: string }
-  | { frameId?: string; x: number; y: number }
-  | { frameId?: string; h: number; w: number; x: number; y: number };
+export type {
+  CommentAgentResult,
+  CommentRefusal,
+  CommentTarget,
+  ReadCommentsStatus,
+} from "./comment-agent-types";
 
 type ThreadRef = { number: number } | { threadId: string };
 
@@ -56,7 +48,7 @@ type ThreadRef = { number: number } | { threadId: string };
 // room peer pushes it. Default: a remote write on this editor, off undo.
 type CommentCommit = (write: () => void) => void;
 
-const commitAsRemote = (editor) => (write: () => void) =>
+const commitAsRemote = (editor: Editor) => (write: () => void) =>
   editor.store.mergeRemoteChanges(write);
 
 const MAX_BODY_LENGTH = 4000;
@@ -64,7 +56,7 @@ const THREAD_PREFIX = "comment-thread:";
 const AGENT_STATUSES = new Set(["fixed", "fixing", "open"]);
 
 export const readComments = (
-  editor,
+  editor: Editor,
   { status }: { status?: ReadCommentsStatus } = {}
 ) => {
   return getLiveCommentThreads(editor)
@@ -73,7 +65,7 @@ export const readComments = (
 };
 
 export const answerComment = (
-  editor,
+  editor: Editor,
   input: ThreadRef & {
     agentName: string;
     reply?: string;
@@ -128,12 +120,15 @@ export const answerComment = (
 
   return {
     ok: true,
-    thread: describeThread(editor, getCommentThread(editor, thread.id)),
+    thread: describeThread(
+      editor,
+      getCommentThread(editor, thread.id) ?? thread
+    ),
   };
 };
 
 export const writeComment = (
-  editor,
+  editor: Editor,
   input: { agentName: string; target: CommentTarget; text: string },
   commit: CommentCommit = commitAsRemote(editor)
 ): CommentAgentResult<{ number: number; threadId: string }> => {
@@ -160,13 +155,13 @@ export const writeComment = (
   const thread = getCommentThread(editor, threadId);
 
   return {
-    number: thread.number,
+    number: thread?.number ?? 0,
     ok: true,
     threadId: stripThreadPrefix(threadId),
   };
 };
 
-const describeThread = (editor, thread: CommentThreadRecord) => {
+const describeThread = (editor: Editor, thread: CommentThreadRecord) => {
   const anchor = thread.anchor;
   const node = anchor.type === "shape" ? editor.getNode(anchor.shapeId) : null;
   const frame = getThreadFrame(editor, anchor);
@@ -196,7 +191,7 @@ const describeThread = (editor, thread: CommentThreadRecord) => {
 };
 
 const toStoredAnchor = (
-  editor,
+  editor: Editor,
   target: CommentTarget
 ): CommentAnchor | CommentRefusal => {
   if ("nodeId" in target) {
@@ -238,9 +233,9 @@ const toStoredAnchor = (
     : { type: "point", x, y };
 };
 
-const getThreadFrame = (editor, anchor: CommentAnchor) => {
+const getThreadFrame = (editor: Editor, anchor: CommentAnchor) => {
   if (anchor.type === "shape") {
-    let node = editor.getNode(anchor.shapeId);
+    let node: NodeDocument | null | undefined = editor.getNode(anchor.shapeId);
 
     while (node && node.type !== "artboard") {
       node = editor.getNode(node.parentId);
@@ -258,7 +253,7 @@ const getThreadFrame = (editor, anchor: CommentAnchor) => {
   return point ? findFrameAt(editor, region ?? { ...point, h: 0, w: 0 }) : null;
 };
 
-const findThread = (editor, ref: ThreadRef) => {
+const findThread = (editor: Editor, ref: ThreadRef) => {
   if ("threadId" in ref) {
     const id = ref.threadId.startsWith(THREAD_PREFIX)
       ? ref.threadId
@@ -267,9 +262,9 @@ const findThread = (editor, ref: ThreadRef) => {
   }
 
   return Object.values(editor.store.getRecords()).find(
-    (record: any) =>
+    (record): record is CommentThreadRecord =>
       record.typeName === "comment-thread" && record.number === ref.number
-  ) as CommentThreadRecord | undefined;
+  );
 };
 
 // Trimmed, non-empty, at most 4000 characters; `false` when invalid.

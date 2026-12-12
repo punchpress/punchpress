@@ -8,7 +8,7 @@ import {
 import type {
   Bounds,
   BoundsEdges,
-  HasTransform,
+  MaybeHasTransform,
   Point,
   TransformFrame,
 } from "./geometry-types";
@@ -22,7 +22,7 @@ export const getLocalBoundsCenter = (bbox: BoundsEdges): Point => {
 };
 
 export const getNodeRotationCenter = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges
 ): Point => {
   const localCenter = getLocalBoundsCenter(bbox);
@@ -57,7 +57,7 @@ export const rotateVector = (vector: Point, rotation: number): Point => {
 };
 
 export const getNodeWorldTransform = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges
 ): TransformFrame => {
   const localCenter = getLocalBoundsCenter(bbox);
@@ -108,7 +108,7 @@ export const getLocalPointFromTransformFrame = (
 };
 
 export const getNodeTransformForPinnedWorldPoint = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges,
   localPoint: Point,
   worldPoint: Point
@@ -129,7 +129,7 @@ export const getNodeTransformForPinnedWorldPoint = (
 };
 
 export const getNodeWorldPoint = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges,
   point: Point
 ): Point => {
@@ -140,7 +140,7 @@ export const getNodeWorldPoint = (
 };
 
 export const getNodeWorldBounds = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges
 ): Bounds => {
   const frame = getNodeWorldTransform(node, bbox);
@@ -168,7 +168,7 @@ export const getNodeWorldBounds = (
 };
 
 export const getNodeLocalPoint = (
-  node: HasTransform,
+  node: MaybeHasTransform,
   bbox: BoundsEdges,
   point: Point
 ): Point => {
@@ -179,7 +179,7 @@ export const getNodeLocalPoint = (
 };
 
 export const getRotatedNodeUpdate = (
-  baseNode: HasTransform,
+  baseNode: MaybeHasTransform,
   bbox: BoundsEdges,
   selectionCenter: Point,
   deltaRotation: number

@@ -1,4 +1,4 @@
-import { hasPointerMovedAtLeast } from "@punchpress/engine";
+import { getNodeRotation, hasPointerMovedAtLeast } from "@punchpress/engine";
 import { useMemo, useRef, useState } from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../../editor-react/use-editor-preview-value";
@@ -351,7 +351,7 @@ export const CanvasSingleSelectionForeground = ({
     };
   });
   const overlayRotationDegrees = useEditorValue((editor) => {
-    return editor.getNode(nodeId)?.transform.rotation || 0;
+    return getNodeRotation(editor.getNode(nodeId)) || 0;
   });
   const pathEditOverlayState = useEditorSurfaceValue((editor) => {
     if (!isPathEditing) {
@@ -632,7 +632,7 @@ export const CanvasSingleSelectionForeground = ({
       if (cancel) {
         editor.cancelGesture(historyMark);
       } else {
-        editor.commitResizeSelection(resizeSession);
+        void editor.commitResizeSelection(resizeSession);
         editor.commitHistoryStep(historyMark);
       }
     };

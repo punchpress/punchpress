@@ -13,7 +13,10 @@ import type { MaskTarget } from "../../masks/mask-target";
 import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
 import type { Point } from "../../primitives/geometry-types";
 import type { RasterStrokeSettings } from "../../raster/contracts";
+import type { SnapGuide } from "../../snapping/snap-match";
 import type { SelectionToolSettings } from "../../tools/selection/selection-tool-settings";
+
+export type { SnapGuide } from "../../snapping/snap-match";
 
 export interface EditorViewport {
   x: number;
@@ -27,24 +30,18 @@ export interface TextEditingSelection {
 }
 
 export interface RasterCropSession {
-  height: number;
   nodeId: string;
-  width: number;
-  x: number;
-  y: number;
-}
-
-export interface SnapGuide {
-  axis?: string;
-  end?: number;
-  position?: number;
-  start?: number;
-  [key: string]: unknown;
+  rect: {
+    height: number;
+    width: number;
+    x: number;
+    y: number;
+  };
 }
 
 export type NodePatch = {
   [key: string]: unknown;
-  contours?: VectorContourDocument[];
+  contours?: readonly VectorContourDocument[];
   transform?: Partial<TransformDocument>;
 };
 

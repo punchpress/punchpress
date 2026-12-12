@@ -1,8 +1,17 @@
-export const mountEditor = (editor, { container = null } = {}) => {
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { EditorStoreState } from "../state/store/editor-store-types";
+
+export const mountEditor = (
+  editor: Editor,
+  { container = null }: { container?: HTMLElement | null } = {}
+) => {
   editor.container = container;
-  editor.rasterSurface?.retainTargets?.(editor.nodes.map((node) => node.id));
+  editor.rasterSurface?.retainTargets?.(
+    editor.nodes.map((node: NodeDocument) => node.id)
+  );
   editor.preloadFonts();
-  editor.initializeLocalFonts().catch((error) => {
+  editor.initializeLocalFonts().catch((error: unknown) => {
     editor
       .getState()
       .setFontCatalogState(
@@ -16,19 +25,23 @@ export const mountEditor = (editor, { container = null } = {}) => {
   if (!editor.unsubscribe) {
     let previousNodes = editor.nodes;
 
-    editor.unsubscribe = editor.sessionStore.subscribe((state) => {
-      if (state.nodes === previousNodes) {
-        return;
-      }
+    editor.unsubscribe = editor.sessionStore.subscribe(
+      (state: EditorStoreState) => {
+        if (state.nodes === previousNodes) {
+          return;
+        }
 
-      previousNodes = state.nodes;
-      editor.rasterSurface?.retainTargets?.(state.nodes.map((node) => node.id));
-      editor.preloadFonts(state.nodes);
-    });
+        previousNodes = state.nodes;
+        editor.rasterSurface?.retainTargets?.(
+          state.nodes.map((node: NodeDocument) => node.id)
+        );
+        editor.preloadFonts(state.nodes);
+      }
+    );
   }
 };
 
-export const disposeEditor = (editor) => {
+export const disposeEditor = (editor: Editor) => {
   editor.unsubscribe?.();
   editor.unsubscribe = null;
   editor.container = null;

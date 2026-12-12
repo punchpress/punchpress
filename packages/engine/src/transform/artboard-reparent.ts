@@ -1,18 +1,23 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { isArtboardNode } from "../nodes/node-tree";
 import {
   convexPolygonsOverlap,
   getConvexHull,
 } from "../primitives/convex-polygon";
+import type { Bounds, BoundsEdges, Point } from "../primitives/geometry-types";
 
 // After a canvas move, a layer that left its artboard entirely moves onto the
 // canvas, and a canvas layer that landed entirely inside an artboard joins it.
 // A layer straddling an edge keeps its parent, so artboard content stays
 // clipped while it is only partly out.
-export const reparentAcrossArtboardEdges = (editor, nodeIds: string[]) => {
+export const reparentAcrossArtboardEdges = (
+  editor: Editor,
+  nodeIds: string[]
+) => {
   // Bottom-most first, so layers moved together keep their stacking order.
   const paintOrder = new Map<string, number>(
-    editor.nodes.map((node, index) => [node.id, index])
+    editor.nodes.map((node: NodeDocument, index: number) => [node.id, index])
   );
   const orderedIds = [...nodeIds].sort(
     (a, b) => (paintOrder.get(a) ?? 0) - (paintOrder.get(b) ?? 0)
@@ -41,7 +46,7 @@ export const reparentAcrossArtboardEdges = (editor, nodeIds: string[]) => {
       continue;
     }
 
-    if (!isOnCanvas && overlapsArtboard(editor, parent.id, outline)) {
+    if (!isOnCanvas && parent && overlapsArtboard(editor, parent.id, outline)) {
       continue;
     }
 
@@ -49,7 +54,7 @@ export const reparentAcrossArtboardEdges = (editor, nodeIds: string[]) => {
 
     if (target && target.id !== node.parentId) {
       editor.moveNodeToParent(nodeId, target.id, null);
-    } else if (!(target || isOnCanvas)) {
+    } else if (!(target || isOnCanvas) && parent) {
       editor.moveNodeToParent(
         nodeId,
         ROOT_PARENT_ID,
@@ -60,9 +65,9 @@ export const reparentAcrossArtboardEdges = (editor, nodeIds: string[]) => {
   }
 };
 
-const getContainingArtboard = (editor, bounds) => {
+const getContainingArtboard = (editor: Editor, bounds: Bounds) => {
   return (
-    [...editor.nodes].reverse().find((candidate) => {
+    [...editor.nodes].reverse().find((candidate: NodeDocument) => {
       return (
         isArtboardNode(candidate) &&
         editor.isNodeEffectivelyVisible(candidate.id) &&
@@ -76,7 +81,7 @@ const getContainingArtboard = (editor, bounds) => {
 // so layers land right on top of the artboard they left, in their own order,
 // instead of jumping above unrelated canvas layers.
 const getRootIdAbove = (
-  editor,
+  editor: Editor,
   artboardId: string,
   movedOutIds: Set<string>
 ) => {
@@ -88,11 +93,14 @@ const getRootIdAbove = (
   );
 };
 
-const getBounds = (editor, nodeId: string) => {
+const getBounds = (editor: Editor, nodeId: string) => {
   return editor.getNodeWorldBounds(nodeId);
 };
 
-const contains = (outer, inner) => {
+const contains = (
+  outer: BoundsEdges | null | undefined,
+  inner: BoundsEdges
+) => {
   return Boolean(
     outer &&
     inner.minX >= outer.minX &&
@@ -102,7 +110,11 @@ const contains = (outer, inner) => {
   );
 };
 
-const overlapsArtboard = (editor, artboardId: string, outline) => {
+const overlapsArtboard = (
+  editor: Editor,
+  artboardId: string,
+  outline: readonly Point[]
+) => {
   const bounds = getBounds(editor, artboardId);
 
   return Boolean(

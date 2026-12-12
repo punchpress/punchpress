@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { getLayerMaskSelection } from "../masks/mask-selection";
 import {
   deleteSelectionChannel,
@@ -90,16 +91,16 @@ export class PixelSelectionManager {
   /** Select > Color Range while its dialog is open. */
   readonly colorRange: ColorRangeSession;
   private readonly contourPaths = new WeakMap<PixelSelection, string>();
-  private readonly editor;
   /** The command dialog the app should show, opened by a shortcut or menu. */
   dialog: PixelSelectionDialogId | null = null;
+  private readonly editor: Editor;
   private preview: PixelSelectionPreview | null = null;
   private revision = 0;
   private state: PixelSelectionState = EMPTY_PIXEL_SELECTION_STATE;
   readonly quickMask: PixelSelectionQuickMask;
   readonly transform: PixelSelectionTransform;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     this.editor = editor;
     this.colorRange = new ColorRangeSession(editor);
     this.quickMask = new PixelSelectionQuickMask(editor);
@@ -441,11 +442,10 @@ export class PixelSelectionManager {
 
   /** ⌘-click on a layer-mask thumbnail: the mask's values as a selection. */
   loadMask(
-    nodeId: string = this.editor.activeLayerId,
+    nodeId: string | null = this.editor.activeLayerId,
     { mode = "replace" }: { mode?: SelectionMode } = {}
   ) {
-    const loaded = getLayerMaskSelection(this.editor, nodeId);
-
+    const loaded = nodeId ? getLayerMaskSelection(this.editor, nodeId) : null;
     return loaded
       ? this.set(loaded.mask, {
           historyName: "load selection",

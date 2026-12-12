@@ -1,4 +1,9 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type ImageNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { createDefaultImageNode } from "../nodes/image/model";
 import { getChildIdsByParent } from "../nodes/node-tree";
@@ -12,25 +17,27 @@ import { planeToWorldPoint, type SelectionPlane } from "./plane";
  * it covers exactly that rect of the plane.
  */
 export const createPlaneImageNode = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   { rect, src }: { rect: RasterRect; src: string },
   name: string
-) => {
+): ImageNodeDocument => {
   const planeNode = editor.getNode(plane.id);
+  const planeTransform =
+    planeNode && "transform" in planeNode ? planeNode.transform : null;
   const base = createDefaultImageNode({
     height: rect.height,
     name,
     src,
     width: rect.width,
   });
-  const node = {
+  const node: ImageNodeDocument = {
     ...base,
     transform: {
       ...base.transform,
-      rotation: planeNode?.transform?.rotation ?? 0,
-      scaleX: planeNode?.transform?.scaleX ?? 1,
-      scaleY: planeNode?.transform?.scaleY ?? 1,
+      rotation: planeTransform?.rotation ?? 0,
+      scaleX: planeTransform?.scaleX ?? 1,
+      scaleY: planeTransform?.scaleY ?? 1,
     },
   };
   const origin = planeToWorldPoint(editor, plane, { x: rect.x, y: rect.y });
@@ -55,7 +62,7 @@ export const createPlaneImageNode = (
  * The parent and z-anchor a new Raster on `plane` goes into: next to the
  * active layer when it sits on the plane, else on top of the plane.
  */
-export const getPlaneInsertion = (editor, plane: SelectionPlane) => {
+export const getPlaneInsertion = (editor: Editor, plane: SelectionPlane) => {
   const active = editor.activeLayer;
 
   if (active && active.id !== plane.id && isOnPlane(editor, active, plane.id)) {
@@ -79,8 +86,8 @@ export const getPlaneInsertion = (editor, plane: SelectionPlane) => {
  * `parentId` and makes it the active layer, keeping the current tool.
  */
 export const insertLayerAbove = (
-  editor,
-  node,
+  editor: Editor,
+  node: NodeDocument,
   { anchorId, parentId }: { anchorId: string | null; parentId: string }
 ) => {
   const tool = editor.activeTool;

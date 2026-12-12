@@ -1,7 +1,14 @@
+import type { Editor } from "../editor";
 import { round } from "../primitives/math";
-import { selectToolFromShortcut, Tool } from "./tool";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerDownInfo,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
-const getCanvasPoint = (editor, clientX, clientY) => {
+const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
   const viewer = editor.viewerRef;
   const host = editor.hostRef;
 
@@ -18,7 +25,7 @@ const getCanvasPoint = (editor, clientX, clientY) => {
 };
 
 export class ShapeTool extends Tool {
-  onCanvasPointerDown({ point }) {
+  onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {
     return this.editor.beginNodePlacement({
       point,
       shape: this.editor.nextShapeKind,
@@ -26,8 +33,13 @@ export class ShapeTool extends Tool {
     });
   }
 
-  onNodePointerDown({ event }) {
-    const point = getCanvasPoint(this.editor, event.clientX, event.clientY);
+  onNodePointerDown({ event, point: inputPoint }: ToolNodePointerDownInfo) {
+    const point =
+      event &&
+      typeof event.clientX === "number" &&
+      typeof event.clientY === "number"
+        ? getCanvasPoint(this.editor, event.clientX, event.clientY)
+        : (inputPoint ?? { x: 0, y: 0 });
 
     return this.editor.beginNodePlacement({
       point: {
@@ -39,7 +51,7 @@ export class ShapeTool extends Tool {
     });
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

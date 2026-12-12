@@ -81,9 +81,10 @@ const createDesktopAgentHost = (
     } else {
       bytes = (await renderFramePng(editor, { frameId, scale })).png;
     }
+    const frameName = frame && "name" in frame ? frame.name : undefined;
     const location = await agentTools.writeExport({
       bytes,
-      fileName: `${(frame.name || "frame").replace(/[/\\:]/g, "-")}.${format}`,
+      fileName: `${(frameName || "frame").replace(/[/\\:]/g, "-")}.${format}`,
       folder: to,
     });
     return { location };

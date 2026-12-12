@@ -123,7 +123,7 @@ const buildPassPath = (
   defs: Map<string, SvgElement>
 ): SvgElement => {
   const { fill, stroke } = pass;
-  const resolve = (draw) => {
+  const resolve = (draw: Parameters<typeof resolveDrawPaint>[1]) => {
     const resolved = resolveDrawPaint(object, draw, path, makeId);
 
     if (resolved.def) {

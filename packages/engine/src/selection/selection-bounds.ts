@@ -1,7 +1,9 @@
+import type { Editor } from "../editor";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
+import type { Bounds } from "../primitives/geometry-types";
 
-const getSelectionBoundsCache = (editor) => {
+const getSelectionBoundsCache = (editor: Editor): Map<string, Bounds> => {
   if (
     editor.selectionBoundsCache?.nodes === editor.nodes &&
     editor.selectionBoundsCache?.fontRevision === editor.fontRevision
@@ -9,7 +11,7 @@ const getSelectionBoundsCache = (editor) => {
     return editor.selectionBoundsCache.entries;
   }
 
-  const entries = new Map();
+  const entries = new Map<string, Bounds>();
 
   editor.selectionBoundsCache = {
     entries,
@@ -20,7 +22,10 @@ const getSelectionBoundsCache = (editor) => {
   return entries;
 };
 
-export const getSelectionBounds = (editor, nodeIds) => {
+export const getSelectionBounds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): Bounds | null => {
   return measurePerf(PERF_SPANS.selectionBoundsCompute, () =>
     getMovedSelectionBounds(editor, nodeIds)
   );
@@ -28,7 +33,10 @@ export const getSelectionBounds = (editor, nodeIds) => {
 
 // What the selection overlay draws: the move preview, plus a multi-selection
 // resize previewed as a scale about its anchor until the gesture commits.
-export const getSelectionPreviewBounds = (editor, nodeIds) => {
+export const getSelectionPreviewBounds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): Bounds | null => {
   return withResizePreview(
     editor,
     nodeIds,
@@ -36,7 +44,10 @@ export const getSelectionPreviewBounds = (editor, nodeIds) => {
   );
 };
 
-const getMovedSelectionBounds = (editor, nodeIds) => {
+const getMovedSelectionBounds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): Bounds | null => {
   const previewDelta = editor.getSelectionPreviewDelta(nodeIds);
   const cacheKey = nodeIds.join("\0");
   const cache = cacheKey ? getSelectionBoundsCache(editor) : null;
@@ -59,7 +70,7 @@ const getMovedSelectionBounds = (editor, nodeIds) => {
   // What the layers cover, rotation included.
   const bounds = nodeIds
     .map((nodeId) => editor.getNodeWorldBounds(nodeId))
-    .filter(Boolean);
+    .filter((bbox): bbox is Bounds => Boolean(bbox));
 
   if (bounds.length === 0) {
     return null;
@@ -70,7 +81,7 @@ const getMovedSelectionBounds = (editor, nodeIds) => {
   const maxX = Math.max(...bounds.map((bbox) => bbox.maxX));
   const maxY = Math.max(...bounds.map((bbox) => bbox.maxY));
 
-  const selectionBounds = {
+  const selectionBounds: Bounds = {
     height: maxY - minY,
     maxX,
     maxY,
@@ -94,21 +105,29 @@ const getMovedSelectionBounds = (editor, nodeIds) => {
   };
 };
 
-const withResizePreview = (editor, nodeIds, bounds) => {
+const withResizePreview = (
+  editor: Editor,
+  nodeIds: readonly string[],
+  bounds: Bounds | null
+): Bounds | null => {
   const preview = editor.selectionDragPreview;
   const resize = preview?.resize;
+  const previewNodeIds = preview?.nodeIds;
+  const scale = resize?.scale;
 
   if (!(
     bounds &&
     resize?.anchorCanvas &&
-    Number.isFinite(resize.scale) &&
-    preview.nodeIds?.length === nodeIds.length &&
-    nodeIds.every((nodeId) => preview.nodeIds.includes(nodeId))
+    typeof scale === "number" &&
+    Number.isFinite(scale) &&
+    previewNodeIds &&
+    previewNodeIds.length === nodeIds.length &&
+    nodeIds.every((nodeId) => previewNodeIds.includes(nodeId))
   )) {
     return bounds;
   }
 
-  const { anchorCanvas: anchor, scale } = resize;
+  const { anchorCanvas: anchor } = resize;
   const minX = anchor.x + (bounds.minX - anchor.x) * scale;
   const minY = anchor.y + (bounds.minY - anchor.y) * scale;
   const width = bounds.width * scale;

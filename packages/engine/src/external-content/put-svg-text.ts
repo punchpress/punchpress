@@ -9,6 +9,7 @@ import {
 } from "@punchpress/punch-schema";
 import { compareIndexKeys, getIndexBetween } from "@punchpress/store";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import type { Editor } from "../editor";
 import { importSvg } from "../import/svg/import-svg";
 import type { SvgImportResult } from "../import/svg/svg-import-types";
 import { getTopmostArtboardAtPoint } from "../nodes/artboard/artboard-hit-test";
@@ -19,7 +20,7 @@ import { getTopmostArtboardAtPoint } from "../nodes/artboard/artboard-hit-test";
 // store first, so undo and redo keep the uploaded src. The report goes back
 // to the caller; the engine shows nothing.
 export const putSvgText = async (
-  editor,
+  editor: Editor,
   {
     name,
     point,
@@ -68,7 +69,7 @@ export const putSvgText = async (
   };
 };
 
-const getTopIndex = (editor, parentId: string) => {
+const getTopIndex = (editor: Editor, parentId: string) => {
   let top: string | null = null;
 
   for (const record of editor.store.allRecords()) {
@@ -86,10 +87,11 @@ const getTopIndex = (editor, parentId: string) => {
 
 // An installed face with the same family, weight, and style wins; a host
 // font face keeps the requested descriptor; anything else is missing.
-const resolveEditorFont = (editor, font: LocalFontDescriptor) => {
+const resolveEditorFont = (editor: Editor, font: LocalFontDescriptor) => {
   const faceId = getFontFaceKeyId(getFontFaceKey(font));
   const installed = editor.availableFonts.find(
-    (option) => getFontFaceKeyId(getFontFaceKey(option)) === faceId
+    (option: LocalFontDescriptor) =>
+      getFontFaceKeyId(getFontFaceKey(option)) === faceId
   );
 
   if (installed) {

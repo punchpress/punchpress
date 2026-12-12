@@ -1,4 +1,9 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  ROOT_PARENT_ID,
+  type ShapeKindDocument,
+  type TextNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { createDefaultArtboardNode } from "../nodes/artboard/model";
 import { createDefaultPathNode } from "../nodes/path/model";
 import { createDefaultNode } from "../nodes/text/model";
@@ -13,8 +18,10 @@ import {
   shouldFitFirstAddedNode,
 } from "../placement/first-add-fit";
 import { getContrastTextPatch } from "../placement/text-contrast-fill";
+import type { Point } from "../primitives/geometry-types";
+import type { NodePatch } from "../state/store/editor-store-types";
 
-export const addArtboardNode = (editor, point) => {
+export const addArtboardNode = (editor: Editor, point?: Point | null) => {
   finishEditingIfNeeded(editor);
   const defaultNode = createDefaultArtboardNode();
   let nodeId: string | null = null;
@@ -36,7 +43,11 @@ export const addArtboardNode = (editor, point) => {
   return nodeId;
 };
 
-export const addShapeNode = (editor, point, shape) => {
+export const addShapeNode = (
+  editor: Editor,
+  point?: Point | null,
+  shape?: ShapeKindDocument | null
+) => {
   finishEditingIfNeeded(editor);
   const resolvedShape = shape || editor.nextShapeKind;
   let nodeId: string | null = null;
@@ -56,7 +67,7 @@ export const addShapeNode = (editor, point, shape) => {
   }
 };
 
-export const addTextNode = (editor, point) => {
+export const addTextNode = (editor: Editor, point?: Point | null) => {
   finishEditingIfNeeded(editor);
   const font = editor.getDefaultFont();
   const nodePatch = mergePlacementPatches(
@@ -68,7 +79,7 @@ export const addTextNode = (editor, point) => {
   const placementOrigin = point
     ? getTextNodePlacementOrigin(
         nodePatch
-          ? { ...createDefaultNode(font), ...nodePatch }
+          ? ({ ...createDefaultNode(font), ...nodePatch } as TextNodeDocument)
           : createDefaultNode(font),
         point,
         editor.fonts.getLoadedFont(font)
@@ -87,7 +98,7 @@ export const addTextNode = (editor, point) => {
   return nodeId;
 };
 
-export const addVectorNode = (editor, point) => {
+export const addVectorNode = (editor: Editor, point?: Point | null) => {
   finishEditingIfNeeded(editor);
   const defaultNode = createDefaultPathNode(ROOT_PARENT_ID);
   let nodeId: string | null = null;
@@ -100,7 +111,7 @@ export const addVectorNode = (editor, point) => {
         y: defaultNode.transform.y,
       },
       {
-        patch: getArtboardParentPatch(editor, point),
+        patch: getArtboardParentPatch(editor, point) ?? undefined,
       }
     );
   });
@@ -110,23 +121,23 @@ export const addVectorNode = (editor, point) => {
   }
 };
 
-export const cancelEditing = (editor) => {
+export const cancelEditing = (editor: Editor) => {
   editor.getState().cancelEditing();
   commitEditingHistoryStep(editor);
   editor.getState().setActiveTool("pointer");
 };
 
-export const commitEditing = (editor) => {
+export const commitEditing = (editor: Editor) => {
   editor.getState().commitEditing();
 };
 
-export const finalizeEditing = (editor) => {
+export const finalizeEditing = (editor: Editor) => {
   commitEditing(editor);
   commitEditingHistoryStep(editor);
   editor.getState().setActiveTool("pointer");
 };
 
-export const setActiveTool = (editor, toolId) => {
+export const setActiveTool = (editor: Editor, toolId: string) => {
   if (!editor.tools.has(toolId)) {
     return;
   }
@@ -152,11 +163,11 @@ export const setActiveTool = (editor, toolId) => {
   }
 };
 
-export const setEditingText = (editor, value) => {
+export const setEditingText = (editor: Editor, value: string) => {
   editor.getState().setEditingText(value);
 };
 
-export const startEditing = (editor, node) => {
+export const startEditing = (editor: Editor, node: TextNodeDocument) => {
   if (editor.editingNodeId && editor.editingNodeId !== node.id) {
     finalizeEditing(editor);
   }
@@ -168,7 +179,7 @@ export const startEditing = (editor, node) => {
   editor.getState().startEditing(node);
 };
 
-export const finishEditingIfNeeded = (editor) => {
+export const finishEditingIfNeeded = (editor: Editor) => {
   if (!editor.editingNodeId) {
     return;
   }
@@ -176,7 +187,7 @@ export const finishEditingIfNeeded = (editor) => {
   finalizeEditing(editor);
 };
 
-const commitEditingHistoryStep = (editor) => {
+const commitEditingHistoryStep = (editor: Editor) => {
   if (!editor.editingHistoryMark) {
     return;
   }
@@ -185,8 +196,10 @@ const commitEditingHistoryStep = (editor) => {
   editor.editingHistoryMark = null;
 };
 
-const mergePlacementPatches = (...patches) => {
-  const mergedPatch = Object.assign({}, ...patches.filter(Boolean));
+const mergePlacementPatches = (
+  ...patches: (NodePatch | null | undefined)[]
+): NodePatch | undefined => {
+  const mergedPatch: NodePatch = Object.assign({}, ...patches.filter(Boolean));
 
-  return Object.keys(mergedPatch).length > 0 ? mergedPatch : null;
+  return Object.keys(mergedPatch).length > 0 ? mergedPatch : undefined;
 };

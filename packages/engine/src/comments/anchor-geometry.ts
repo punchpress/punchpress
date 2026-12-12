@@ -1,5 +1,7 @@
-import type { CommentAnchor } from "@punchpress/punch-schema";
+import type { CommentAnchor, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { isGroupNode, isVectorNode } from "../nodes/node-tree";
+import type { Bounds, TransformFrame } from "../primitives/geometry-types";
 import {
   getLocalPointFromTransformFrame,
   getNodeWorldTransform,
@@ -31,7 +33,7 @@ interface NodeBox {
 
 // The world point an anchor stands for, before any screen inset.
 export const getAnchorWorldPoint = (
-  editor,
+  editor: Editor,
   anchor: CommentAnchor
 ): Point | null => {
   switch (anchor.type) {
@@ -51,7 +53,7 @@ export const getAnchorWorldPoint = (
 // Where the pin draws, in world units at the current zoom: imprecise node
 // pins step inward from the corner along the node's own axes.
 export const getAnchorPinPoint = (
-  editor,
+  editor: Editor,
   anchor: CommentAnchor
 ): Point | null => {
   const point = getAnchorWorldPoint(editor, anchor);
@@ -61,6 +63,9 @@ export const getAnchorPinPoint = (
   }
 
   const box = getNodeBox(editor, anchor.shapeId);
+  if (!box) {
+    return point;
+  }
   const origin = box.toWorld({ x: 0, y: 0 });
   const xAxis = unit(subtract(box.toWorld({ x: 1, y: 0 }), origin));
   const yAxis = unit(subtract(box.toWorld({ x: 0, y: 1 }), origin));
@@ -73,7 +78,7 @@ export const getAnchorPinPoint = (
 };
 
 export const getShapeAnchorAt = (
-  editor,
+  editor: Editor,
   nodeId: string,
   world: Point,
   isPrecise: boolean
@@ -117,7 +122,7 @@ const getRegionPinPoint = (anchor: RegionAnchor): Point => {
   };
 };
 
-const getNodeBox = (editor, nodeId: string): NodeBox | null => {
+const getNodeBox = (editor: Editor, nodeId: string): NodeBox | null => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -177,14 +182,22 @@ const getNodeBox = (editor, nodeId: string): NodeBox | null => {
 
 // Innermost first: the node's own frame, then its vector's (node-queries
 // `getVectorChildPathWorldPoints`).
-const getNodeFrames = (editor, node, bounds) => {
-  const frames = [getNodeWorldTransform(node, bounds)];
+const getNodeFrames = (
+  editor: Editor,
+  node: NodeDocument,
+  bounds: Bounds
+): TransformFrame[] => {
+  if (!("transform" in node)) {
+    return [];
+  }
+
+  const frames: TransformFrame[] = [getNodeWorldTransform(node, bounds)];
   const parent = editor.getNode(node.parentId);
   const parentBox = isVectorNode(parent)
     ? editor.getNodeRenderGeometry(parent.id)?.bbox
     : null;
 
-  if (parentBox) {
+  if (parent && parentBox && "transform" in parent) {
     frames.push(getNodeWorldTransform(parent, parentBox));
   }
 
@@ -193,8 +206,8 @@ const getNodeFrames = (editor, node, bounds) => {
 
 // A live drag moves nodes by a preview delta before it commits; a node
 // inside a dragged group or artboard rides its ancestor's delta.
-const getDragDelta = (editor, node): Point => {
-  let current = node;
+const getDragDelta = (editor: Editor, node: NodeDocument): Point => {
+  let current: NodeDocument | null | undefined = node;
 
   while (current) {
     const delta = getSelectionPreviewDelta(editor, [current.id]);

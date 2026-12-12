@@ -31,7 +31,7 @@ describe("Transform modifier keys", () => {
       pointCanvas: { x: 180, y: 110 },
       preview: true,
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     expect(getBounds(editor, nodeId)).toMatchObject({
       maxX: 180,
@@ -57,7 +57,7 @@ describe("Transform modifier keys", () => {
       preserveAspectRatio: true,
       preview: true,
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     const bounds = getBounds(editor, nodeId);
     expect(bounds?.width).toBeCloseTo(560, 1);
@@ -82,7 +82,7 @@ describe("Transform modifier keys", () => {
       preview: true,
     });
     editor.updateResizeSelection(session, { pointCanvas, preview: true });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     expect(getBounds(editor, nodeId)).toMatchObject({
       maxX: 180,
@@ -113,7 +113,7 @@ describe("Transform modifier keys", () => {
         y: center.y + (before.maxY - center.y) * 2,
       },
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     const after = getBounds(editor, nodeId);
     expect(editor.getNode(nodeId)).toMatchObject({ fontSize: 200 });
@@ -142,7 +142,7 @@ describe("Transform modifier keys", () => {
         y: center.y + (before.maxY - center.y) * 1.5,
       },
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     const after = editor.getSelectionBounds([leftId, rightId]);
     expect(after.width).toBeCloseTo(before.width * 1.5, 1);

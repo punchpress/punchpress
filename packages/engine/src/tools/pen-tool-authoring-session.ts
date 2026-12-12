@@ -4,9 +4,14 @@ import {
   createOpenVectorContour,
   reverseVectorContour,
 } from "../nodes/vector/vector-contour-operations";
+import type { Point } from "../primitives/geometry-types";
 import { getSelectedEndpointContinuationTarget } from "./pen-existing-point-actions";
 import type { PenTool } from "./pen-tool";
-import type { PenAuthoringSession } from "./pen-tool-types";
+import type {
+  PenAuthoringSession,
+  PenContinuationTarget,
+  PenEditableNode,
+} from "./pen-tool-types";
 import {
   getContourSegmentCount,
   getNodeContour,
@@ -170,7 +175,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
   return true;
 };
 
-export const startAuthoringSession = (tool: PenTool, point) => {
+export const startAuthoringSession = (tool: PenTool, point: Point) => {
   const historyMark = tool.editor.markHistoryStep("draw vector path");
 
   if (!historyMark) {
@@ -225,7 +230,11 @@ export const startAuthoringSession = (tool: PenTool, point) => {
   return true;
 };
 
-export const startContinuationSession = (tool: PenTool, node, target) => {
+export const startContinuationSession = (
+  tool: PenTool,
+  node: PenEditableNode,
+  target: PenContinuationTarget
+) => {
   const contour = getNodeContour(node, target.contourIndex);
 
   if (!(

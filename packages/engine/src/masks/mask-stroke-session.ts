@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type {
   RasterOperation,
   RasterPoint,
@@ -8,9 +10,10 @@ import { createRasterStroke, type RasterStroke } from "../raster/stroke";
 import { createMaskPaintSurface } from "./mask-paint-surface";
 import { createMaskPlane } from "./mask-plane";
 import { getDocumentToMask, getMaskAllocationBounds } from "./mask-space";
+import type { MaskableNode } from "./mask-target";
 
 interface MaskStrokeInput {
-  editor: any;
+  editor: Editor;
   nodeId: string;
   onEnd: (session: MaskStrokeSession) => void;
   operation: RasterOperation;
@@ -24,8 +27,8 @@ interface MaskStrokeInput {
 export class MaskStrokeSession {
   readonly preservePointerSamples = true;
   readonly ready = Promise.resolve();
-  private readonly committedNodes: readonly unknown[];
-  private readonly editor: any;
+  private readonly committedNodes: readonly NodeDocument[];
+  private readonly editor: Editor;
   private readonly historyMark: string;
   private readonly onEnd: (session: MaskStrokeSession) => void;
   private readonly stroke: RasterStroke;
@@ -33,11 +36,14 @@ export class MaskStrokeSession {
   private ended = false;
 
   static begin(input: MaskStrokeInput) {
-    const node = input.editor.getNode(input.nodeId);
+    const node = input.editor.getNode(input.nodeId) as MaskableNode | null;
     const mask = node?.mask;
 
     // Pixels the editor cannot decode (a host URL) are left alone.
-    if (!mask || (mask.src && !input.editor.maskSurfaces.get(node.id, mask))) {
+    if (
+      !(node && mask) ||
+      (mask.src && !input.editor.maskSurfaces.get(node.id, mask))
+    ) {
       return null;
     }
 
@@ -59,8 +65,8 @@ export class MaskStrokeSession {
       operation === "erase" ? "erase layer mask" : "paint layer mask"
     );
 
-    const node = editor.getNode(nodeId);
-    this.toMask = getDocumentToMask(editor, node, node.mask);
+    const node = editor.getNode(nodeId) as MaskableNode;
+    this.toMask = getDocumentToMask(editor, node, node.mask!);
     this.stroke = createRasterStroke({
       operation,
       point: this.toMask(point),
@@ -143,18 +149,22 @@ export class MaskStrokeSession {
 
 // The plane the stroke paints: the resident one, or on an unpainted mask a
 // new one at the allocation bounds, recorded in the stroke's undo step.
-const resolvePlane = (editor, nodeId: string, bounds: RasterRect) => {
-  const resident = editor.maskSurfaces.get(nodeId, editor.getNode(nodeId).mask);
+const resolvePlane = (editor: Editor, nodeId: string, bounds: RasterRect) => {
+  const existingNode = editor.getNode(nodeId) as MaskableNode | null;
+  const resident = editor.maskSurfaces.get(nodeId, existingNode?.mask);
 
   if (resident) {
     return resident;
   }
 
-  editor.getState().updateNodeById(nodeId, (current) => ({
-    ...current,
-    mask: { ...current.mask, bounds },
-  }));
-  const mask = editor.getNode(nodeId).mask;
+  editor.getState().updateNodeById(nodeId, (current: NodeDocument) => {
+    const maskable = current as MaskableNode;
+    return {
+      ...current,
+      mask: maskable.mask ? { ...maskable.mask, bounds } : maskable.mask,
+    };
+  });
+  const mask = (editor.getNode(nodeId) as MaskableNode).mask!;
   const plane = createMaskPlane(bounds, mask.outside);
 
   editor.maskSurfaces.install(nodeId, mask, plane);

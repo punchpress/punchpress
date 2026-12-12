@@ -1,4 +1,4 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import {
   getNodeParentId,
   hasEditableVectorContours,
@@ -6,66 +6,32 @@ import {
   isContainerNode,
   isContentContainerNode,
 } from "../nodes/node-tree";
+import { NodeLabelIndex } from "./node-label-index";
 import { NodeRevisionIndex } from "./node-revision-index";
 
-const getGeneratedLayerLabelKey = (node) => {
-  if (!node) {
-    return null;
-  }
-
-  const parentId = getNodeParentId(node);
-
-  if (node.type === "shape") {
-    return `${parentId}:shape:${node.shape}`;
-  }
-
-  return `${parentId}:${node.type}`;
-};
-
-export interface NodeTreeManager {
-  childIdsByParent: any;
-  generatedLayerLabelIndexById: Map<string, number>;
-  generatedLayerLabelKeyById: Map<string, string>;
-  generatedLayerLabelNextIndexByKey: Map<string, number>;
-  layerMetaById: any;
-  nodes: any;
-  nodesById: any;
-  revisions: NodeRevisionIndex;
+export interface LayerMeta {
+  isBackmost: boolean;
+  isFrontmost: boolean;
+  siblingIndex: number;
 }
 
 export class NodeTreeManager {
-  constructor() {
-    this.childIdsByParent = new Map();
-    this.generatedLayerLabelIndexById = new Map();
-    this.generatedLayerLabelKeyById = new Map();
-    this.generatedLayerLabelNextIndexByKey = new Map();
-    this.layerMetaById = new Map();
-    this.nodes = null;
-    this.nodesById = new Map();
-    this.revisions = new NodeRevisionIndex();
-  }
+  childIdsByParent = new Map<string, string[]>();
+  layerMetaById = new Map<string, LayerMeta>();
+  nodes: readonly NodeDocument[] | null = null;
+  nodesById = new Map<string, NodeDocument>();
+  revisions = new NodeRevisionIndex();
+  private readonly labels = new NodeLabelIndex();
 
-  sync(nodes) {
+  sync(nodes: readonly NodeDocument[]) {
     if (this.nodes === nodes) {
       return;
     }
 
-    for (const node of nodes) {
-      const key = getGeneratedLayerLabelKey(node);
+    this.labels.sync(nodes);
 
-      if (!key || this.generatedLayerLabelKeyById.get(node.id) === key) {
-        continue;
-      }
-
-      const nextIndex =
-        (this.generatedLayerLabelNextIndexByKey.get(key) || 0) + 1;
-      this.generatedLayerLabelKeyById.set(node.id, key);
-      this.generatedLayerLabelIndexById.set(node.id, nextIndex);
-      this.generatedLayerLabelNextIndexByKey.set(key, nextIndex);
-    }
-
-    const childIdsByParent = new Map();
-    const nodesById = new Map();
+    const childIdsByParent = new Map<string, string[]>();
+    const nodesById = new Map<string, NodeDocument>();
 
     for (const node of nodes) {
       nodesById.set(node.id, node);
@@ -76,7 +42,7 @@ export class NodeTreeManager {
       childIdsByParent.set(parentId, childIds);
     }
 
-    const layerMetaById = new Map();
+    const layerMetaById = new Map<string, LayerMeta>();
 
     for (const childIds of childIdsByParent.values()) {
       childIds.forEach((nodeId, siblingIndex) => {
@@ -100,7 +66,10 @@ export class NodeTreeManager {
     this.nodesById = nodesById;
   }
 
-  getNode(nodes, nodeId) {
+  getNode(
+    nodes: readonly NodeDocument[],
+    nodeId: string | null | undefined
+  ): NodeDocument | null {
     if (!nodeId) {
       return null;
     }
@@ -110,18 +79,21 @@ export class NodeTreeManager {
     return this.nodesById.get(nodeId) || null;
   }
 
-  getChildNodeIds(nodes, parentId = ROOT_PARENT_ID) {
+  getChildNodeIds(
+    nodes: readonly NodeDocument[],
+    parentId = ROOT_PARENT_ID
+  ): string[] {
     this.sync(nodes);
 
     return this.childIdsByParent.get(parentId) || [];
   }
 
-  getDescendantLeafNodeIds(nodes, nodeId) {
+  getDescendantLeafNodeIds(nodes: readonly NodeDocument[], nodeId: string) {
     this.sync(nodes);
 
     const descendantLeafNodeIds: string[] = [];
 
-    const visit = (parentId) => {
+    const visit = (parentId: string) => {
       for (const childNodeId of this.childIdsByParent.get(parentId) || []) {
         const childNode = this.nodesById.get(childNodeId);
 
@@ -143,7 +115,11 @@ export class NodeTreeManager {
     return descendantLeafNodeIds;
   }
 
-  isDescendantOf(nodes, nodeId, ancestorId) {
+  isDescendantOf(
+    nodes: readonly NodeDocument[],
+    nodeId: string | null | undefined,
+    ancestorId: string | null | undefined
+  ) {
     if (!(nodeId && ancestorId) || nodeId === ancestorId) {
       return nodeId === ancestorId;
     }
@@ -171,7 +147,10 @@ export class NodeTreeManager {
 
   // Content containers expand to their descendant leaves; vectors with
   // editable contours of their own stay themselves.
-  getEffectiveSelectionNodeIds(nodes, nodeIds) {
+  getEffectiveSelectionNodeIds(
+    nodes: readonly NodeDocument[],
+    nodeIds: readonly string[]
+  ) {
     this.sync(nodes);
 
     const effectiveNodeIds: string[] = [];
@@ -197,7 +176,11 @@ export class NodeTreeManager {
   // Inside a focused group, its descendants are their own targets and
   // outside nodes resolve to their root ancestor. Otherwise a click targets
   // the top-level ancestor, stopping beneath an artboard.
-  getSelectionTargetNodeId(nodes, nodeId, focusedGroupId) {
+  getSelectionTargetNodeId(
+    nodes: readonly NodeDocument[],
+    nodeId: string | null | undefined,
+    focusedGroupId: string | null | undefined
+  ) {
     if (!nodeId) {
       return null;
     }
@@ -236,19 +219,22 @@ export class NodeTreeManager {
     return currentNode.id;
   }
 
-  getArtRevision(nodes, nodeId) {
+  getArtRevision(nodes: readonly NodeDocument[], nodeId: string) {
     this.sync(nodes);
 
     return this.revisions.getArtRevision(this.nodesById, nodeId);
   }
 
-  getLayerMeta(nodes, nodeId) {
+  getLayerMeta(
+    nodes: readonly NodeDocument[],
+    nodeId: string
+  ): LayerMeta | null {
     this.sync(nodes);
 
     return this.layerMetaById.get(nodeId) || null;
   }
 
-  getRootAncestorId(node) {
+  getRootAncestorId(node: NodeDocument) {
     let currentNode = node;
 
     while (getNodeParentId(currentNode) !== ROOT_PARENT_ID) {
@@ -265,35 +251,21 @@ export class NodeTreeManager {
   }
 
   resetGeneratedLayerLabels() {
-    this.generatedLayerLabelIndexById.clear();
-    this.generatedLayerLabelKeyById.clear();
-    this.generatedLayerLabelNextIndexByKey.clear();
+    this.labels.reset();
   }
 
   // Replacement nodes (such as boolean results) keep the generated label of the
   // node they replace when both share a label family under the same parent.
-  inheritGeneratedLayerLabels(nodes, replacements) {
+  inheritGeneratedLayerLabels(
+    nodes: readonly NodeDocument[],
+    replacements: readonly { fromNodeId: string; toNode: NodeDocument }[]
+  ) {
     this.sync(nodes);
-
-    for (const { fromNodeId, toNode } of replacements) {
-      const key = getGeneratedLayerLabelKey(toNode);
-      const index = this.generatedLayerLabelIndexById.get(fromNodeId);
-
-      if (
-        !(key && index) ||
-        this.generatedLayerLabelKeyById.get(fromNodeId) !== key
-      ) {
-        continue;
-      }
-
-      this.generatedLayerLabelKeyById.set(toNode.id, key);
-      this.generatedLayerLabelIndexById.set(toNode.id, index);
-    }
+    this.labels.inherit(replacements);
   }
 
-  getGeneratedLayerLabelIndex(nodes, nodeId) {
+  getGeneratedLayerLabelIndex(nodes: readonly NodeDocument[], nodeId: string) {
     this.sync(nodes);
-
-    return this.generatedLayerLabelIndexById.get(nodeId) || 1;
+    return this.labels.getIndex(nodeId);
   }
 }

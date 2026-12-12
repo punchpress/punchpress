@@ -255,10 +255,9 @@ const getLinkedMaskMatrix = (
   node: NodeDocument,
   matrix: Matrix
 ) => {
-  const scale =
-    reader.preview?.node === node
-      ? getContentScale(reader.editor.getNode(node.id), node)
-      : null;
+  const committed =
+    reader.preview?.node === node ? reader.editor.getNode(node.id) : null;
+  const scale = committed ? getContentScale(committed, node) : null;
 
   return scale
     ? multiplyMatrix(matrix, { a: scale.x, b: 0, c: 0, d: scale.y, e: 0, f: 0 })

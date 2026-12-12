@@ -1,7 +1,13 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Appearance, Bounds } from "../appearance/appearance-types";
 import { getNodeAppearance } from "../appearance/node-appearance";
 import { getEffectRegion } from "./effect-filter";
 import { getNodeEffects } from "./effect-model";
+
+export interface InkGeometryLike {
+  bbox?: Bounds | null;
+  paths?: readonly { ink?: Bounds | null }[];
+}
 
 const inkByGeometry = new WeakMap<object, WeakMap<Appearance, Bounds>>();
 const entryInkByGeometry = new WeakMap<object, Bounds>();
@@ -10,7 +16,10 @@ const entryInkByGeometry = new WeakMap<object, Bounds>();
 // geometry frame (which already holds the outside stroke reach) grown by what
 // the frame leaves out, miter tips and square caps. Feeds filter regions, so
 // erring large only costs filter area.
-export const getLeafEffectInk = (node, geometry): Bounds | null => {
+export const getLeafEffectInk = (
+  node: NodeDocument | null | undefined,
+  geometry: InkGeometryLike | null | undefined
+): Bounds | null => {
   const ink = getBaseInk(node, geometry);
   if (!ink) return null;
   const depths = getNodeEffects(node).filter(
@@ -20,10 +29,13 @@ export const getLeafEffectInk = (node, geometry): Bounds | null => {
   return depths.length ? getEffectRegion(depths, ink) : ink;
 };
 
-const getBaseInk = (node, geometry): Bounds | null => {
+const getBaseInk = (
+  node: NodeDocument | null | undefined,
+  geometry: InkGeometryLike | null | undefined
+): Bounds | null => {
   const frame = geometry?.bbox;
 
-  if (!frame) {
+  if (!frame || !geometry) {
     return null;
   }
 
@@ -31,7 +43,7 @@ const getBaseInk = (node, geometry): Bounds | null => {
   // carries its own ink in the vector's space.
   const entryInk = (geometry.paths ?? [])
     .map((path) => path.ink)
-    .filter(Boolean);
+    .filter((box): box is Bounds => Boolean(box));
 
   if (entryInk.length > 0) {
     const cached = entryInkByGeometry.get(geometry);

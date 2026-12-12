@@ -22,7 +22,10 @@ const centeredVisibleExtents = new WeakMap<Appearance, PaintExtent>();
 // them reuses cached geometry and compiled vector surfaces. `alignable` is
 // false for geometry with no closed contour, whose strokes all paint on
 // center.
-export const getPaintExtent = (node, alignable = true): PaintExtent => {
+export const getPaintExtent = (
+  node: unknown,
+  alignable = true
+): PaintExtent => {
   const appearance = getNodeAppearance(node);
   const cache = alignable ? alignedExtents : centeredExtents;
   const cached = cache.get(appearance);
@@ -68,7 +71,10 @@ export const getPaintExtent = (node, alignable = true): PaintExtent => {
 // The extent of what actually paints: enabled layers with non-zero opacity
 // whose paint is not fully transparent. Hit regions use getPaintExtent so
 // invisible layers stay grabbable; click-through asks what is visible.
-export const getVisiblePaintExtent = (node, alignable = true): PaintExtent => {
+export const getVisiblePaintExtent = (
+  node: unknown,
+  alignable = true
+): PaintExtent => {
   const appearance = getNodeAppearance(node);
   const cache = alignable ? alignedVisibleExtents : centeredVisibleExtents;
   const cached = cache.get(appearance);
@@ -114,7 +120,7 @@ export const getVisiblePaintExtent = (node, alignable = true): PaintExtent => {
 // Inputs for createPaintedHitRegion, which only tests presence and reach. A
 // node with no enabled paint hit-tests by its geometry area so it can never
 // become unselectable.
-export const getPaintHitStyle = (node, alignable = true) => {
+export const getPaintHitStyle = (node: unknown, alignable = true) => {
   const { filled, insideReach, outsideReach } = getPaintExtent(node, alignable);
   const stroked = insideReach > 0 || outsideReach > 0;
 
@@ -143,7 +149,7 @@ const isPaintVisible = (paint: Paint) => {
   return paint.stops.some((stop) => stop.opacity > 0);
 };
 
-export const getPaintSignature = (node, alignable = true) => {
+export const getPaintSignature = (node: unknown, alignable = true) => {
   const { filled, insideReach, outsideReach } = getPaintExtent(node, alignable);
 
   return `${filled ? 1 : 0}:${insideReach}:${outsideReach}`;

@@ -1,11 +1,13 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { FILL_RULE_VALUES } from "../options/option-values";
 
 export const fillRuleStyleDescriptor = {
-  getValue: (node) => node.fillRule,
+  getValue: (node: NodeDocument) =>
+    "fillRule" in node ? node.fillRule : undefined,
   id: "fillRule",
   isEqual: Object.is,
   scopes: ["single", "multi"],
-  setValue: (_node, value) => ({ fillRule: value }),
+  setValue: (_node: NodeDocument, value: unknown) => ({ fillRule: value }),
   spec: {
     id: "fillRule",
     kind: "enum",

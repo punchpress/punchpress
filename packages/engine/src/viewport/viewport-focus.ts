@@ -1,14 +1,24 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
+import type { Editor } from "../editor";
 import {
   isArtboardNode,
   isContentContainerNode,
   isVectorNode,
 } from "../nodes/node-tree";
+import type { BoundsEdges } from "../primitives/geometry-types";
 import { clamp } from "../primitives/math";
 import { getSelectionBounds } from "../selection/selection-bounds";
 import { applyViewport } from "./viewport-move";
 
-export const zoomIn = (editor) => {
+export interface FocusViewportOptions {
+  maxZoom?: number;
+  padding?: number;
+  paddingX?: number;
+  paddingY?: number;
+}
+
+export const zoomIn = (editor: Editor) => {
   const viewer = editor.viewerRef;
   if (!viewer) {
     return;
@@ -17,7 +27,7 @@ export const zoomIn = (editor) => {
   applyDiscreteZoom(editor, clamp(editor.zoom * 1.18, MIN_ZOOM, MAX_ZOOM));
 };
 
-export const zoomOut = (editor) => {
+export const zoomOut = (editor: Editor) => {
   const viewer = editor.viewerRef;
   if (!viewer) {
     return;
@@ -26,7 +36,7 @@ export const zoomOut = (editor) => {
   applyDiscreteZoom(editor, clamp(editor.zoom / 1.18, MIN_ZOOM, MAX_ZOOM));
 };
 
-export const zoomTo = (editor, zoom) => {
+export const zoomTo = (editor: Editor, zoom: number) => {
   if (!(editor.viewerRef && Number.isFinite(zoom))) {
     return false;
   }
@@ -36,7 +46,7 @@ export const zoomTo = (editor, zoom) => {
 };
 
 // Discrete zoom keeps the viewport center fixed.
-const applyDiscreteZoom = (editor, zoom) => {
+const applyDiscreteZoom = (editor: Editor, zoom: number) => {
   const size = getViewportSize(editor);
   const { x, y, zoom: currentZoom } = editor.viewport;
 
@@ -52,23 +62,28 @@ const applyDiscreteZoom = (editor, zoom) => {
   });
 };
 
-const getViewportSize = (editor) => {
+const getViewportSize = (editor: Editor) => {
   const viewer = editor.viewerRef;
   const width = viewer?.getContainerWidth?.();
   const height = viewer?.getContainerHeight?.();
 
-  if (width > 0 && height > 0) {
+  if (
+    typeof width === "number" &&
+    width > 0 &&
+    typeof height === "number" &&
+    height > 0
+  ) {
     return { height, width };
   }
 
   const rect = editor.hostRef?.getBoundingClientRect?.();
 
-  return rect?.width > 0 && rect?.height > 0
+  return rect && rect.width > 0 && rect.height > 0
     ? { height: rect.height, width: rect.width }
     : null;
 };
 
-export const cancelPendingViewportFocus = (editor) => {
+export const cancelPendingViewportFocus = (editor: Editor) => {
   // Invalidate the request too, so an already-dispatched frame cannot apply it.
   editor.viewportFocusRequest += 1;
 
@@ -84,7 +99,11 @@ export const cancelPendingViewportFocus = (editor) => {
   editor.pendingViewportFocusFrame = null;
 };
 
-export const scheduleViewportFocus = (editor, nodeIds, options = {}) => {
+export const scheduleViewportFocus = (
+  editor: Editor,
+  nodeIds: readonly string[],
+  options: FocusViewportOptions = {}
+) => {
   if (typeof window === "undefined") {
     return;
   }
@@ -141,7 +160,7 @@ export const scheduleViewportFocus = (editor, nodeIds, options = {}) => {
   });
 };
 
-const isNodeReadyForFocus = (editor, nodeId) => {
+const isNodeReadyForFocus = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (isArtboardNode(node)) {
@@ -160,7 +179,10 @@ const isNodeReadyForFocus = (editor, nodeId) => {
 
 // Vector child paths render through their container's element, so readiness
 // accepts the nearest rendered ancestor.
-const hasRenderedElement = (editor, node) => {
+const hasRenderedElement = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+) => {
   let currentNode = node;
 
   while (currentNode) {
@@ -180,14 +202,9 @@ const hasRenderedElement = (editor, node) => {
 };
 
 export const focusCanvasBoundsInViewport = (
-  editor,
-  bounds,
-  options: {
-    paddingX?: number;
-    paddingY?: number;
-    padding?: number;
-    maxZoom?: number;
-  } = {}
+  editor: Editor,
+  bounds: BoundsEdges | null | undefined,
+  options: FocusViewportOptions = {}
 ) => {
   const viewer = editor.viewerRef;
   const host = editor.hostRef;

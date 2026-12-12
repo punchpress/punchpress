@@ -1,4 +1,9 @@
-import type { CommentAnchor } from "@punchpress/punch-schema";
+import type {
+  ArtboardNodeDocument,
+  CommentAnchor,
+  NodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 
 // Frames (artboards) as comment context: the comment tool falls back to the
 // innermost frame under a click, and agents read and write coordinates local
@@ -13,32 +18,37 @@ export interface Rect {
 
 // The innermost visible frame holding the rect's centre. Paint order puts
 // nested frames after their parents, so the last match is the innermost.
-export const findFrameAt = (editor, rect: Rect) => {
+export const findFrameAt = (
+  editor: Editor,
+  rect: Rect
+): ArtboardNodeDocument | null => {
   const center = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
 
   return (
-    [...editor.nodes].reverse().find((node) => {
-      if (
-        node.type !== "artboard" ||
-        !editor.isNodeEffectivelyVisible(node.id)
-      ) {
-        return false;
-      }
+    [...editor.nodes]
+      .reverse()
+      .find((node: NodeDocument): node is ArtboardNodeDocument => {
+        if (
+          node.type !== "artboard" ||
+          !editor.isNodeEffectivelyVisible(node.id)
+        ) {
+          return false;
+        }
 
-      const bounds = editor.getNodeWorldBounds(node.id);
-      return (
-        bounds &&
-        center.x >= bounds.minX &&
-        center.x <= bounds.maxX &&
-        center.y >= bounds.minY &&
-        center.y <= bounds.maxY
-      );
-    }) ?? null
+        const bounds = editor.getNodeWorldBounds(node.id);
+        return Boolean(
+          bounds &&
+          center.x >= bounds.minX &&
+          center.x <= bounds.maxX &&
+          center.y >= bounds.minY &&
+          center.y <= bounds.maxY
+        );
+      }) ?? null
   );
 };
 
 // The world origin of frame-local coordinates; no frame means world space.
-export const fromFrameLocal = (editor, frameId: string | undefined) => {
+export const fromFrameLocal = (editor: Editor, frameId: string | undefined) => {
   if (frameId === undefined) {
     return { x: 0, y: 0 };
   }
@@ -50,7 +60,7 @@ export const fromFrameLocal = (editor, frameId: string | undefined) => {
   return bounds ? { x: bounds.minX, y: bounds.minY } : null;
 };
 
-export const toFrameSummary = (editor, frame) => {
+export const toFrameSummary = (editor: Editor, frame: { id: string }) => {
   const bounds = editor.getNodeWorldBounds(frame.id);
 
   return {
@@ -62,10 +72,14 @@ export const toFrameSummary = (editor, frame) => {
   };
 };
 
-export const toAgentAnchor = (editor, anchor: CommentAnchor, frame) => {
+export const toAgentAnchor = (
+  editor: Editor,
+  anchor: CommentAnchor,
+  frame: { id: string } | null
+) => {
   const origin = frame ? fromFrameLocal(editor, frame.id) : null;
   const local = (x: number, y: number) => ({
-    frameId: origin ? frame.id : null,
+    frameId: origin && frame ? frame.id : null,
     x: x - (origin?.x ?? 0),
     y: y - (origin?.y ?? 0),
   });

@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { RasterPlanePixels, RasterPoint } from "../raster/contracts";
 import { type ColorRangeOptions, colorRangeMask } from "./color-range";
 import { floodSelect } from "./flood";
@@ -28,7 +29,7 @@ export type QuickSelectOptions = SamplingOptions & {
 
 /** Magic Wand at a plane point. Unset options use the tool settings. */
 export const magicWand = (
-  editor,
+  editor: Editor,
   point: RasterPoint,
   options: MagicWandOptions = {}
 ) => {
@@ -49,7 +50,10 @@ export const magicWand = (
   );
 };
 
-export const selectColorRange = (editor, options: ColorRangeCommandOptions) =>
+export const selectColorRange = (
+  editor: Editor,
+  options: ColorRangeCommandOptions
+) =>
   selectFromPixels(
     editor,
     options,
@@ -59,7 +63,7 @@ export const selectColorRange = (editor, options: ColorRangeCommandOptions) =>
 
 /** One Quick Selection stroke along plane points. */
 export const quickSelect = (
-  editor,
+  editor: Editor,
   points: readonly RasterPoint[],
   options: QuickSelectOptions = {}
 ) => {
@@ -89,7 +93,7 @@ export const quickSelectMask = (
 
 /** The plane a sampling command acts on: an explicit id or the current one. */
 export const resolveSamplingPlane = (
-  editor,
+  editor: Editor,
   planeId?: string
 ): SelectionPlane | null =>
   planeId
@@ -101,7 +105,7 @@ export const resolveSamplingPlane = (
  * selection are unchanged, so a commit after the sample settles can drop
  * results that a newer selection or a plane edit made stale.
  */
-export const captureSamplingBasis = (editor, planeId: string) => {
+export const captureSamplingBasis = (editor: Editor, planeId: string) => {
   const node = editor.getNode(planeId);
   const selection = editor.pixelSelection.current;
 
@@ -115,7 +119,7 @@ export const captureSamplingBasis = (editor, planeId: string) => {
 // False when nothing could be sampled or the plane or selection changed
 // meanwhile.
 const selectFromPixels = async (
-  editor,
+  editor: Editor,
   { mode, planeId, sampleAllLayers, historyName }: SamplingOptions,
   build: (pixels: RasterPlanePixels) => SelectionMask | null,
   defaultHistoryName: string

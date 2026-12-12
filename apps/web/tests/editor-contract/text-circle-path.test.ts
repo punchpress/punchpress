@@ -136,7 +136,7 @@ describe("Editor text circle path sessions", () => {
     editor.getState().loadNodes([node]);
     editor.select(node.id);
 
-    editor.resizeSelectionFromCorner({
+    void editor.resizeSelectionFromCorner({
       corner: "se",
       scale: 1.5,
     });
@@ -153,7 +153,7 @@ describe("Editor text circle path sessions", () => {
     editor.select(node.id);
     editor.startPathEditing(node.id);
 
-    editor.resizeSelectionFromCorner({
+    void editor.resizeSelectionFromCorner({
       corner: "se",
       scale: 0.5,
     });

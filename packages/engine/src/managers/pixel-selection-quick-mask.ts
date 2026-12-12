@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { SelectionMask } from "../pixel-selection/mask";
 import {
   getPlaneToWorldMatrix,
@@ -17,10 +18,10 @@ export type QuickMaskStroke = {
  * a plane-sized buffer; the overlay redraws only what changed.
  */
 export class PixelSelectionQuickMask {
-  private readonly editor;
+  private readonly editor: Editor;
   private stroke: QuickMaskStroke | null = null;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     this.editor = editor;
   }
 

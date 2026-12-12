@@ -1,10 +1,12 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterRect } from "../raster/contracts";
 import { createMaskPlane, type MaskPlane, resampleGrid } from "./mask-plane";
 import { decodePngDataUrl, encodeMaskPng, getAlphaChannel } from "./mask-png";
 
 interface MaskFields {
   bounds: RasterRect;
-  outside: 0 | 255;
+  outside?: 0 | 255;
   src?: string;
 }
 
@@ -43,8 +45,11 @@ export const getReachableMasks = (records: Iterable<any>): ReachableMasks => {
 
 // The node with its layer mask's live pixels encoded into `src`, for saves
 // and for copies that leave the node's resident plane behind.
-export const withOutputMask = (editor, node) =>
-  node.mask
+export const withOutputMask = <TNode extends NodeDocument>(
+  editor: Editor,
+  node: TNode
+): TNode =>
+  "mask" in node && node.mask
     ? { ...node, mask: editor.maskSurfaces.getOutputMask(node.id, node.mask) }
     : node;
 
@@ -87,9 +92,10 @@ export class MaskSurfaces {
       return cached.plane;
     }
 
+    const outside = mask.outside ?? 255;
     const plane = mask.src
-      ? decodeMaskPlane(mask.src, mask.bounds, mask.outside)
-      : createMaskPlane(mask.bounds, mask.outside);
+      ? decodeMaskPlane(mask.src, mask.bounds, outside)
+      : createMaskPlane(mask.bounds, outside);
 
     if (plane) {
       this.put(nodeId, mask, plane);

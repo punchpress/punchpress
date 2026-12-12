@@ -1,5 +1,6 @@
 import type {
   LayerMaskDocument,
+  NodeDocument,
   VectorContourDocument,
   VectorFillRuleDocument,
   VectorMaskDocument,
@@ -62,11 +63,18 @@ export interface MaskPlan {
 // `livePixels`: a mask with allocated bounds reads the resident plane, so
 // pixels painted since load (not yet encoded into `src`) still mask.
 export const getMaskPlan = (
-  node,
+  node:
+    | NodeDocument
+    | {
+        mask?: LayerMaskDocument | null;
+        vectorMask?: VectorMaskDocument | null;
+      },
   { livePixels = false } = {}
 ): MaskPlan | null => {
-  const layer = getLayerMaskPlan(node.mask, livePixels);
-  const vector = getVectorMaskPlan(node.vectorMask);
+  const layer = getLayerMaskPlan("mask" in node ? node.mask : null, livePixels);
+  const vector = getVectorMaskPlan(
+    "vectorMask" in node ? node.vectorMask : null
+  );
 
   return layer || vector ? { layer, vector } : null;
 };

@@ -102,35 +102,44 @@ export const buildExtrusions = (
 ): SvgElement[] => {
   const faces = paths.filter((path) => path.d.trim());
   const curves = faces.flatMap(readCurves);
-  return depths.map((depth) => ({
-    key: "extrusion-" + depth.id,
-    tag: "g",
-    attributes: { fill: depth.color, opacity: String(depth.opacity) },
-    children: [
+  return depths.map((depth): SvgElement => {
+    const backFaces: SvgElement[] = faces.map((path) => {
+      const attributes: Record<string, string> = {
+        d: path.d,
+        "fill-rule": path.fillRule ?? "nonzero",
+      };
+      if (path.transform) {
+        attributes.transform = path.transform;
+      }
+      return {
+        attributes,
+        key: path.key,
+        tag: "path",
+      };
+    });
+    const children: SvgElement[] = [
       {
-        key: "back",
-        tag: "g",
         attributes: {
           transform: `translate(${format(depth.x)} ${format(depth.y)})`,
         },
-        children: faces.map((path) => ({
-          key: path.key,
-          tag: "path",
-          attributes: {
-            d: path.d,
-            "fill-rule": path.fillRule ?? "nonzero",
-            ...(path.transform ? { transform: path.transform } : {}),
-          },
-        })),
+        children: backFaces,
+        key: "back",
+        tag: "g",
       },
       {
-        key: "sides",
-        tag: "path",
         attributes: {
           d: curves.map((curve) => sweep(curve, depth)).join(""),
           "fill-rule": "nonzero",
         },
+        key: "sides",
+        tag: "path",
       },
-    ],
-  }));
+    ];
+    return {
+      attributes: { fill: depth.color, opacity: String(depth.opacity) },
+      children,
+      key: "extrusion-" + depth.id,
+      tag: "g",
+    };
+  });
 };

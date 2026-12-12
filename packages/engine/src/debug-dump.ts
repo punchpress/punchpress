@@ -1,6 +1,17 @@
+import type {
+  NodeDocument,
+  VectorContourDocument,
+} from "@punchpress/punch-schema";
 import { getNodeAppearance } from "./appearance/node-appearance";
 import { getPaintPrimaryColor } from "./appearance/paint";
-export const getEditorDebugDump = (editor) => {
+import type { Editor } from "./editor";
+import type {
+  LegacyVectorNodeWithContours,
+  NodeFrame,
+} from "./nodes/node-capabilities-types";
+import type { Bounds } from "./primitives/geometry-types";
+
+export const getEditorDebugDump = (editor: Editor) => {
   const state = editor.getState();
   const serializedDocument = editor.serializeDocument();
   const document = JSON.parse(serializedDocument);
@@ -9,7 +20,7 @@ export const getEditorDebugDump = (editor) => {
     activeLayerId: editor.activeLayerId,
     bootstrap: {
       defaultFont: { ...editor.getDefaultFont() },
-      error: editor.fontCatalogError,
+      error: editor.bootstrapError,
       fontCatalogState: editor.fontCatalogState,
       state: editor.bootstrapState,
     },
@@ -29,7 +40,7 @@ export const getEditorDebugDump = (editor) => {
       text: state.editingText,
     },
     hoveredNodeId: editor.hoveredNodeId,
-    nodes: editor.nodes.map((node) => {
+    nodes: editor.nodes.map((node: NodeDocument) => {
       const geometry = editor.getNodeGeometry(node.id);
       const renderFrame = editor.getNodeRenderFrame(node.id);
       const frame = editor.getNodeFrame(node.id);
@@ -66,8 +77,10 @@ export const getEditorDebugDump = (editor) => {
           const contours = node.contours || [];
 
           return {
-            closed: contours.every((contour) => contour.closed),
-            contours: contours.map((contour) => ({
+            closed: contours.every(
+              (contour: VectorContourDocument) => contour.closed
+            ),
+            contours: contours.map((contour: VectorContourDocument) => ({
               closed: contour.closed,
               segments: contour.segments.length,
             })),
@@ -82,9 +95,16 @@ export const getEditorDebugDump = (editor) => {
         }
 
         if (node.type === "vector") {
+          const vectorContours = ((node as LegacyVectorNodeWithContours)
+            .contours || []) as (VectorContourDocument & {
+            fillRule?: string;
+            id?: string;
+            visible?: boolean;
+          })[];
+
           return {
             compoundWrapper: node.compoundWrapper ?? false,
-            contours: (node.contours || []).map((contour) => {
+            contours: vectorContours.map((contour) => {
               return {
                 ...getDumpPaint(contour),
                 closed: contour.closed,
@@ -117,6 +137,8 @@ export const getEditorDebugDump = (editor) => {
         };
       })();
 
+      const transform = "transform" in node ? node.transform : null;
+
       return {
         elementRect: toRect(element?.getBoundingClientRect?.()),
         frame: toFrame(frame),
@@ -128,8 +150,8 @@ export const getEditorDebugDump = (editor) => {
         },
         id: node.id,
         parentId: node.parentId,
-        rotation: node.transform?.rotation || 0,
-        transform: node.transform ? { ...node.transform } : null,
+        rotation: transform?.rotation || 0,
+        transform: transform ? { ...transform } : null,
         type: node.type,
         visible: node.visible,
         ...nodeDetails,
@@ -151,7 +173,7 @@ export const getEditorDebugDump = (editor) => {
   };
 };
 
-const toBounds = (bounds) => {
+const toBounds = (bounds: Bounds | null | undefined) => {
   if (!bounds) {
     return null;
   }
@@ -166,7 +188,7 @@ const toBounds = (bounds) => {
   };
 };
 
-const toFrame = (frame) => {
+const toFrame = (frame: NodeFrame | null | undefined) => {
   if (!frame) {
     return null;
   }
@@ -177,7 +199,7 @@ const toFrame = (frame) => {
   };
 };
 
-const toRect = (rect) => {
+const toRect = (rect: DOMRect | null | undefined) => {
   if (!rect) {
     return null;
   }
@@ -194,7 +216,7 @@ const toRect = (rect) => {
   };
 };
 
-const getSelectionHandleRects = (editor) => {
+const getSelectionHandleRects = (editor: Editor) => {
   const host = editor.hostRef;
 
   return {
@@ -223,7 +245,7 @@ const getSelectionHandleRects = (editor) => {
 
 // The full stack plus a summary of its primary (first enabled) fill and stroke,
 // which most inspection reads only need.
-const getDumpPaint = (node) => {
+const getDumpPaint = (node: unknown) => {
   const appearance = getNodeAppearance(node);
   const fill = appearance.fills.find((layer) => layer.enabled);
   const stroke = appearance.strokes.find((layer) => layer.enabled);

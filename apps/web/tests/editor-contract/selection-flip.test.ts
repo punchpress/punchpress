@@ -124,7 +124,7 @@ describe("Selection flip", () => {
       pointCanvas: { x: 240, y: 0 },
       preview: true,
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     expect(editor.getSelectionBounds([nodeId])).toMatchObject({
       maxX: 240,
@@ -153,7 +153,7 @@ describe("Selection flip", () => {
         y: before.minY + before.height * 2,
       },
     });
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     const after = editor.getSelectionBounds([nodeId]);
     expect(after.minX).toBeCloseTo(before.minX, 0);

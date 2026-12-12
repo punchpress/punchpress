@@ -1,4 +1,9 @@
-export const focusEditor = (editor, { focusContainer = true } = {}) => {
+import type { Editor } from "../editor";
+
+export const focusEditor = (
+  editor: Editor,
+  { focusContainer = true }: { focusContainer?: boolean } = {}
+) => {
   editor.getState().setFocused(true);
 
   const container = editor.container;
@@ -12,7 +17,7 @@ export const focusEditor = (editor, { focusContainer = true } = {}) => {
   }
 };
 
-export const blurEditor = (editor) => {
+export const blurEditor = (editor: Editor) => {
   editor.getState().setFocused(false);
   editor.handleBlur();
 };

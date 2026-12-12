@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getBakedEffectContainers,
   rotateEffects,
@@ -6,102 +8,18 @@ import { carryMasks, rotateAbout } from "../masks/mask-rebase";
 import { isContainerNode } from "../nodes/node-tree";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import { round } from "../primitives/math";
+import type { BoundsEdges } from "../primitives/geometry-types";
+import { getRotatedNodeUpdate } from "../primitives/rotation";
 import {
-  getLocalBoundsCenter,
-  getRotatedNodeUpdate,
-  rotatePointAround,
-} from "../primitives/rotation";
-import {
-  applyMatrixToPoint,
-  IDENTITY_MATRIX,
-  invertMatrix,
-  getMatrixRotation,
-  getNodeLocalMatrix,
-  multiplyMatrix,
-} from "./node-transform-matrix";
+  getTransformNumber,
+  getWorldRotateNodeUpdate,
+} from "./rotate-world-math";
+import type {
+  BaseNodeWithBBox,
+  RotateSelectionSession,
+} from "./transform-session-types";
 
-const getTransformNumber = (node, key, fallback = 0) => {
-  const value = node?.transform?.[key];
-
-  return Number.isFinite(value) ? value : fallback;
-};
-
-const getParentWorldMatrix = (editor, node, baseNodes) => {
-  const ancestors = [];
-  let currentParentId = node?.parentId;
-
-  while (currentParentId && currentParentId !== "root") {
-    const parentNode =
-      baseNodes.get(currentParentId) || editor.getNode(currentParentId);
-
-    if (!parentNode) {
-      break;
-    }
-
-    const parentBounds =
-      parentNode.bbox || editor.getNodeTransformBounds(parentNode.id);
-
-    if (!parentBounds) {
-      break;
-    }
-
-    ancestors.push({ bbox: parentBounds, node: parentNode });
-    currentParentId = parentNode.parentId;
-  }
-
-  return ancestors.reverse().reduce((matrix, ancestor) => {
-    return multiplyMatrix(
-      matrix,
-      getNodeLocalMatrix(ancestor.node, ancestor.bbox)
-    );
-  }, IDENTITY_MATRIX);
-};
-
-const getWorldRotateNodeUpdate = (
-  editor,
-  baseNode,
-  bbox,
-  baseNodes,
-  selectionCenter,
-  deltaRotation
-) => {
-  const localCenter = getLocalBoundsCenter(bbox);
-  const parentMatrix = getParentWorldMatrix(editor, baseNode, baseNodes);
-  const nodeCenterInParent = {
-    x: getTransformNumber(baseNode, "x") + localCenter.x,
-    y: getTransformNumber(baseNode, "y") + localCenter.y,
-  };
-  const nodeWorldCenter = applyMatrixToPoint(parentMatrix, nodeCenterInParent);
-  const nextWorldCenter = rotatePointAround(
-    nodeWorldCenter,
-    selectionCenter,
-    deltaRotation
-  );
-  const inverseParentMatrix = invertMatrix(parentMatrix);
-
-  if (!inverseParentMatrix) {
-    return getRotatedNodeUpdate(baseNode, bbox, selectionCenter, deltaRotation);
-  }
-
-  const nextParentCenter = applyMatrixToPoint(
-    inverseParentMatrix,
-    nextWorldCenter
-  );
-  const parentRotation = getMatrixRotation(parentMatrix);
-  const nodeWorldRotation =
-    parentRotation + getTransformNumber(baseNode, "rotation");
-
-  return {
-    transform: {
-      rotation: round(nodeWorldRotation + deltaRotation - parentRotation, 2),
-      x: round(nextParentCenter.x - localCenter.x, 2),
-      y: round(nextParentCenter.y - localCenter.y, 2),
-    },
-  };
-};
-
-const getBoundsCenter = (bounds) => {
+const getBoundsCenter = (bounds: BoundsEdges | null | undefined) => {
   if (!bounds) {
     return null;
   }
@@ -113,9 +31,9 @@ const getBoundsCenter = (bounds) => {
 };
 
 const getRotateSelectionCenter = (
-  editor,
-  requestedNodeIds,
-  resolvedNodeIds
+  editor: Editor,
+  requestedNodeIds: readonly string[],
+  resolvedNodeIds: readonly string[]
 ) => {
   // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- the pivot is the frame center, which rotation does not move
   const selectionFrame = editor.getSelectionTransformFrame(requestedNodeIds);
@@ -129,19 +47,25 @@ const getRotateSelectionCenter = (
 };
 
 export const beginRotateSelection = (
-  editor,
-  { nodeId = undefined, nodeIds = undefined } = {}
-) => {
+  editor: Editor,
+  {
+    nodeId = undefined,
+    nodeIds = undefined,
+  }: { nodeId?: string; nodeIds?: readonly string[] } = {}
+): RotateSelectionSession | null => {
   return measurePerf(PERF_SPANS.transformRotateBegin, () =>
     beginRotateSelectionMeasured(editor, { nodeId, nodeIds })
   );
 };
 
 const beginRotateSelectionMeasured = (
-  editor,
-  { nodeId = undefined, nodeIds = undefined } = {}
-) => {
-  const requestedNodeIds =
+  editor: Editor,
+  {
+    nodeId = undefined,
+    nodeIds = undefined,
+  }: { nodeId?: string; nodeIds?: readonly string[] } = {}
+): RotateSelectionSession | null => {
+  const requestedNodeIds: string[] =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
@@ -161,7 +85,7 @@ const beginRotateSelectionMeasured = (
     return null;
   }
 
-  const baseNodes = new Map();
+  const baseNodes = new Map<string, BaseNodeWithBBox>();
 
   for (const currentNodeId of resolvedNodeIds) {
     const rotatedNode = editor.getNode(currentNodeId);
@@ -230,7 +154,10 @@ const ROTATION_SNAP_DEGREES = 15;
  * Snaps a single node to absolute 15 degree angles, and a multi-selection to
  * 15 degree steps of the drag, since a group has no shared angle.
  */
-const getSnappedDeltaRotation = (session, deltaRotation: number) => {
+const getSnappedDeltaRotation = (
+  session: RotateSelectionSession,
+  deltaRotation: number
+) => {
   const baseRotation =
     session.mode === "live" && session.baseNodes.size === 1
       ? getTransformNumber([...session.baseNodes.values()][0], "rotation")
@@ -243,12 +170,16 @@ const getSnappedDeltaRotation = (session, deltaRotation: number) => {
 };
 
 export const updateRotateSelection = (
-  editor,
-  session,
+  editor: Editor,
+  session: RotateSelectionSession | null | undefined,
   {
     deltaRotation: requestedDeltaRotation = 0,
     queueRefresh: _queueRefresh = undefined,
     snapAngle = false,
+  }: {
+    deltaRotation?: number;
+    queueRefresh?: boolean;
+    snapAngle?: boolean;
   } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformRotateUpdate, () => {
@@ -270,7 +201,7 @@ export const updateRotateSelection = (
       return previewNodeIds;
     }
 
-    editor.updateNodes(session.nodeIds, (node) => {
+    editor.updateNodes(session.nodeIds, (node: NodeDocument) => {
       const baseNode = session.baseNodes.get(node.id);
 
       if (!baseNode) {
@@ -289,7 +220,10 @@ export const updateRotateSelection = (
   });
 };
 
-export const commitRotateSelection = (editor, session) => {
+export const commitRotateSelection = (
+  editor: Editor,
+  session: RotateSelectionSession | null | undefined
+) => {
   return measurePerf(PERF_SPANS.transformRotateCommit, () => {
     if (!session) {
       editor.setSelectionDragPreview(null);
@@ -320,38 +254,48 @@ export const commitRotateSelection = (editor, session) => {
   });
 };
 
-const applyAggregateRotation = (editor, session, deltaRotation: number) => {
+const applyAggregateRotation = (
+  editor: Editor,
+  session: Extract<RotateSelectionSession, { mode: "aggregate" }>,
+  deltaRotation: number
+) => {
   const containers = session.effectContainers ?? new Map();
 
-  editor.updateNodes([...session.nodeIds, ...containers.keys()], (node) => {
-    const containerEffects = containers.get(node.id);
+  editor.updateNodes(
+    [...session.nodeIds, ...containers.keys()],
+    (node: NodeDocument) => {
+      const containerEffects = containers.get(node.id);
 
-    if (containerEffects) {
-      return { effects: rotateEffects(containerEffects, deltaRotation) };
+      if (containerEffects) {
+        return { effects: rotateEffects(containerEffects, deltaRotation) };
+      }
+
+      const baseNode = session.baseNodes.get(node.id);
+
+      if (!baseNode) {
+        return node;
+      }
+
+      return getWorldRotateNodeUpdate(
+        editor,
+        baseNode,
+        baseNode.bbox,
+        session.baseNodes,
+        session.selectionCenter,
+        deltaRotation
+      );
     }
-
-    const baseNode = session.baseNodes.get(node.id);
-
-    if (!baseNode) {
-      return node;
-    }
-
-    return getWorldRotateNodeUpdate(
-      editor,
-      baseNode,
-      baseNode.bbox,
-      session.baseNodes,
-      session.selectionCenter,
-      deltaRotation
-    );
-  });
+  );
 };
 
 export const rotateSelectionBy = (
-  editor,
-  { deltaRotation = 0, queueRefresh = true } = {}
+  editor: Editor,
+  {
+    deltaRotation = 0,
+    queueRefresh = true,
+  }: { deltaRotation?: number; queueRefresh?: boolean } = {}
 ) => {
-  const selectedNodeIds = editor.selectedNodeIds.filter((nodeId) => {
+  const selectedNodeIds = editor.selectedNodeIds.filter((nodeId: string) => {
     return editor.getNode(nodeId);
   });
   const effectiveSelectedNodeIds =

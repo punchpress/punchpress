@@ -1,5 +1,6 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { replaceVectorContourSegment } from "../nodes/vector/vector-contour-operations";
+import type { Point } from "../primitives/geometry-types";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
 import {
@@ -7,24 +8,27 @@ import {
   getNodeContours,
   getPenDragHandle,
   isPenEditableNode,
+  type PenEditableNode,
+  type PenInsertTarget,
+  type PenPlacementUpdateOptions,
+  type PenPointTarget,
 } from "./pen-tool-types";
 
-interface PointPlacement {
-  contourIndex: number;
-  segmentIndex: number;
-}
-
 interface InsertPointPlacement {
-  anchorCanvasPoint: { x: number; y: number };
-  anchorLocalPoint: { x: number; y: number };
+  anchorCanvasPoint: Point;
+  anchorLocalPoint: Point;
   baseContours: VectorContourDocument[];
-  currentCanvasPoint: { x: number; y: number };
-  historyMark: unknown;
+  currentCanvasPoint: Point;
+  historyMark: string;
   nodeId: string;
-  point: PointPlacement;
+  point: PenPointTarget;
 }
 
-const startInsertPointPlacement = (tool: PenTool, node, target) => {
+const startInsertPointPlacement = (
+  tool: PenTool,
+  node: PenEditableNode,
+  target: PenInsertTarget
+) => {
   const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
   const insertedPoint = target.segments[target.segmentIndex]?.point;
   const historyMark = tool.editor.markHistoryStep("edit vector path");
@@ -68,8 +72,8 @@ const startInsertPointPlacement = (tool: PenTool, node, target) => {
 const getInsertPointPlacementContours = (
   tool: PenTool,
   placement: InsertPointPlacement,
-  point,
-  { dragDistancePx = 0, spaceKey = false } = {}
+  point: Point | null | undefined,
+  { dragDistancePx = 0, spaceKey = false }: PenPlacementUpdateOptions = {}
 ) => {
   const node = tool.editor.getNode(placement.nodeId);
   const bbox = tool.editor.getNodeGeometry(placement.nodeId)?.bbox;
@@ -145,8 +149,8 @@ const getInsertPointPlacementContours = (
 const updateInsertPointPlacement = (
   tool: PenTool,
   placement: InsertPointPlacement,
-  point,
-  options = {}
+  point: Point | null | undefined,
+  options: PenPlacementUpdateOptions = {}
 ) => {
   const nextContours = getInsertPointPlacementContours(
     tool,
@@ -171,8 +175,8 @@ const cancelInsertPointPlacement = (
 const completeInsertPointPlacement = (
   tool: PenTool,
   placement: InsertPointPlacement,
-  point,
-  options = {}
+  point: Point | null | undefined,
+  options: PenPlacementUpdateOptions = {}
 ) => {
   if (!updateInsertPointPlacement(tool, placement, point, options)) {
     return false;
@@ -181,7 +185,12 @@ const completeInsertPointPlacement = (
   return tool.editor.commitHistoryStep(placement.historyMark);
 };
 
-export const startInsertPointAction = (tool: PenTool, node, target, point) => {
+export const startInsertPointAction = (
+  tool: PenTool,
+  node: PenEditableNode,
+  target: PenInsertTarget,
+  point: Point
+) => {
   const placement = startInsertPointPlacement(tool, node, target);
 
   if (!placement) {

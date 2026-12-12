@@ -3,6 +3,7 @@ import {
   InstancePresenceRecordType,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
+import type { EditorStoreState } from "../state/store/editor-store-types";
 
 export interface PresenceUser {
   id: string;
@@ -52,7 +53,7 @@ export const createPresenceState = (
   const subscribe = (listener: () => void) => {
     const unsubscribePointer = editor.subscribePointer(listener);
     const unsubscribeSelection = editor.sessionStore.subscribe(
-      (state, previous) => {
+      (state: EditorStoreState, previous: EditorStoreState) => {
         if (state.selectedNodeIds !== previous.selectedNodeIds) {
           listener();
         }

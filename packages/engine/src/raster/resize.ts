@@ -1,9 +1,15 @@
+import type {
+  ImageNodeDocument,
+  TransformDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { scaleMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
+import type { Bounds, Point, ResizeHandle } from "../primitives/geometry-types";
 import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 import {
   getFromCenterPointer,
@@ -18,12 +24,32 @@ import {
   getRasterSurfaceBounds,
   getRasterSurfacePixelSize,
 } from "../tools/brush-target";
-import { MAX_RASTER_CROP_AREA, MAX_RASTER_CROP_DIMENSION } from "./crop";
+import {
+  areTransformsEqual,
+  constrainRasterTargetSize,
+  getOppositeHandlePoint,
+  getTargetRasterSize,
+  type RequestedRasterSize,
+} from "./resize-math";
+
+export interface RasterResizeSession {
+  baseNode: ImageNodeDocument;
+  nodeId: string;
+  previewNode: ImageNodeDocument;
+}
 
 export const resizeRaster = async (
-  editor,
-  nodeId,
-  { height = undefined, transform = undefined, width = undefined } = {}
+  editor: Editor,
+  nodeId: string,
+  {
+    height = undefined,
+    transform = undefined,
+    width = undefined,
+  }: {
+    height?: number;
+    transform?: Partial<TransformDocument>;
+    width?: number;
+  } = {}
 ) => {
   const node = editor.getNode(nodeId);
 
@@ -36,21 +62,21 @@ export const resizeRaster = async (
   }
 
   const currentPixelSize = getRasterSurfacePixelSize(editor, node);
-  const requested = { height, width };
-  const requestedTargetSize = getTargetSize(editor, node, requested);
+  const requested: RequestedRasterSize = { height, width };
+  const requestedTargetSize = getTargetRasterSize(editor, node, requested);
 
   if (!(currentPixelSize && requestedTargetSize)) {
     return false;
   }
 
-  const targetSize = constrainTargetSize(
+  const targetSize = constrainRasterTargetSize(
     editor,
     node,
     requested,
     requestedTargetSize,
     currentPixelSize
   );
-  const nextTransform = transform
+  const nextTransform: TransformDocument = transform
     ? { ...node.transform, ...transform }
     : node.transform;
 
@@ -65,7 +91,7 @@ export const resizeRaster = async (
 
   const scaleX = targetSize.width / node.width;
   const scaleY = targetSize.height / node.height;
-  const scaledNode = {
+  const scaledNode: ImageNodeDocument = {
     ...node,
     ...getScaledImageNodeUpdate(node, scaleX, scaleY),
     height: targetSize.height,
@@ -77,7 +103,7 @@ export const resizeRaster = async (
     height: Math.max(1, Math.round(currentPixelSize.height * scaleY)),
     width: Math.max(1, Math.round(currentPixelSize.width * scaleX)),
   };
-  const nextNode = {
+  const nextNode: ImageNodeDocument = {
     ...scaledNode,
     pixelHeight: pixelSize.height,
     pixelWidth: pixelSize.width,
@@ -89,6 +115,11 @@ export const resizeRaster = async (
     y: nextNode.baseY ?? 0,
   };
   const bounds = getRasterSurfaceBounds(editor, nextNode);
+
+  if (!bounds) {
+    return false;
+  }
+
   const historyMark = editor.markHistoryStep("resize raster");
   const operationId = Symbol(nodeId);
 
@@ -141,7 +172,10 @@ export const resizeRaster = async (
   }
 };
 
-export const cancelRasterResize = (editor, nodeId = undefined) => {
+export const cancelRasterResize = (
+  editor: Editor,
+  nodeId: string | undefined = undefined
+) => {
   const targetIds = nodeId
     ? [nodeId]
     : [...editor.rasterResizeOperations.keys()];
@@ -158,7 +192,10 @@ export const cancelRasterResize = (editor, nodeId = undefined) => {
   }
 };
 
-export const beginRasterResize = (editor, nodeId) => {
+export const beginRasterResize = (
+  editor: Editor,
+  nodeId: string
+): RasterResizeSession | null => {
   const node = editor.getNode(nodeId);
 
   if (!(node?.type === "image" && !editor.getRasterResizeState(nodeId))) {
@@ -168,14 +205,22 @@ export const beginRasterResize = (editor, nodeId) => {
   return { baseNode: node, nodeId, previewNode: node };
 };
 
-export const updateRasterResize = (editor, session, size) => {
-  const node = editor.getNode(session?.nodeId);
+export const updateRasterResize = (
+  editor: Editor,
+  session: RasterResizeSession | null | undefined,
+  size: RequestedRasterSize
+) => {
+  if (!session) {
+    return null;
+  }
+
+  const node = editor.getNode(session.nodeId);
 
   if (!(node?.type === "image" && node === session.baseNode)) {
     return null;
   }
 
-  const targetSize = getTargetSize(editor, session.baseNode, size);
+  const targetSize = getTargetRasterSize(editor, session.baseNode, size);
 
   if (!targetSize) {
     return null;
@@ -193,8 +238,11 @@ export const updateRasterResize = (editor, session, size) => {
   return targetSize;
 };
 
-export const commitRasterResize = (editor, session) => {
-  const node = editor.getNode(session?.nodeId);
+export const commitRasterResize = (
+  editor: Editor,
+  session: RasterResizeSession | null | undefined
+) => {
+  const node = session ? editor.getNode(session.nodeId) : null;
   const previewNode = session?.previewNode;
 
   if (!(node?.type === "image" && previewNode?.type === "image")) {
@@ -210,14 +258,17 @@ export const commitRasterResize = (editor, session) => {
 };
 
 export const getRasterBoxResizeUpdate = (
-  editor,
-  node,
-  bounds,
-  anchorCanvas,
-  pointCanvas,
-  handle,
-  { fromCenter = false, preserveAspectRatio = false } = {}
-) => {
+  editor: Editor,
+  node: ImageNodeDocument | null | undefined,
+  bounds: Bounds,
+  anchorCanvas: Point | null | undefined,
+  pointCanvas: Point | null | undefined,
+  handle: ResizeHandle | null | undefined,
+  {
+    fromCenter = false,
+    preserveAspectRatio = false,
+  }: { fromCenter?: boolean; preserveAspectRatio?: boolean } = {}
+): ImageNodeDocument | null => {
   if (!(node?.type === "image" && anchorCanvas && pointCanvas && handle)) {
     return null;
   }
@@ -259,7 +310,7 @@ export const getRasterBoxResizeUpdate = (
   height = Math.max(1, Math.round(height));
   const scaleX = width / node.width;
   const scaleY = height / node.height;
-  const nextNode = {
+  const nextNode: ImageNodeDocument = {
     ...node,
     ...getScaledImageNodeUpdate(node, scaleX, scaleY),
     height,
@@ -284,195 +335,7 @@ export const getRasterBoxResizeUpdate = (
   };
 };
 
-const getTargetSize = (editor, node, requested) => {
-  const requestedWidth = Number.isFinite(requested.width)
-    ? clampDimension(requested.width)
-    : null;
-  const requestedHeight = Number.isFinite(requested.height)
-    ? clampDimension(requested.height)
-    : null;
-
-  if (!(requestedWidth || requestedHeight)) {
-    return null;
-  }
-
-  if (!editor.isRasterAspectRatioLocked(node.id)) {
-    return {
-      height: requestedHeight ?? Math.max(1, Math.round(node.height)),
-      width: requestedWidth ?? Math.max(1, Math.round(node.width)),
-    };
-  }
-
-  if (requestedWidth) {
-    return {
-      height: Math.max(
-        1,
-        Math.round((node.height * requestedWidth) / node.width)
-      ),
-      width: requestedWidth,
-    };
-  }
-
-  return {
-    height: requestedHeight,
-    width: clampDimension((node.width * requestedHeight) / node.height),
-  };
-};
-
-const constrainTargetSize = (
-  editor,
-  node,
-  requested,
-  targetSize,
-  currentPixelSize
-) => {
-  const predicted = {
-    height: Math.max(
-      1,
-      Math.round((currentPixelSize.height * targetSize.height) / node.height)
-    ),
-    width: Math.max(
-      1,
-      Math.round((currentPixelSize.width * targetSize.width) / node.width)
-    ),
-  };
-
-  if (
-    predicted.width <= MAX_RASTER_CROP_DIMENSION &&
-    predicted.height <= MAX_RASTER_CROP_DIMENSION &&
-    predicted.width * predicted.height <= MAX_RASTER_CROP_AREA
-  ) {
-    return targetSize;
-  }
-
-  const requestedBoth =
-    Number.isFinite(requested.width) && Number.isFinite(requested.height);
-
-  if (editor.isRasterAspectRatioLocked(node.id) || requestedBoth) {
-    const scale = Math.min(
-      1,
-      MAX_RASTER_CROP_DIMENSION / predicted.width,
-      MAX_RASTER_CROP_DIMENSION / predicted.height,
-      Math.sqrt(MAX_RASTER_CROP_AREA / (predicted.width * predicted.height))
-    );
-
-    return enforcePixelLimits(
-      node,
-      {
-        height: Math.max(1, Math.floor(targetSize.height * scale)),
-        width: Math.max(1, Math.floor(targetSize.width * scale)),
-      },
-      currentPixelSize
-    );
-  }
-
-  if (Number.isFinite(requested.width)) {
-    const maxPixelWidth = Math.min(
-      MAX_RASTER_CROP_DIMENSION,
-      Math.floor(MAX_RASTER_CROP_AREA / predicted.height)
-    );
-
-    return enforcePixelLimits(
-      node,
-      {
-        height: targetSize.height,
-        width: Math.max(
-          1,
-          Math.floor((node.width * maxPixelWidth) / currentPixelSize.width)
-        ),
-      },
-      currentPixelSize
-    );
-  }
-
-  const maxPixelHeight = Math.min(
-    MAX_RASTER_CROP_DIMENSION,
-    Math.floor(MAX_RASTER_CROP_AREA / predicted.width)
-  );
-
-  return enforcePixelLimits(
-    node,
-    {
-      height: Math.max(
-        1,
-        Math.floor((node.height * maxPixelHeight) / currentPixelSize.height)
-      ),
-      width: targetSize.width,
-    },
-    currentPixelSize
-  );
-};
-
-const enforcePixelLimits = (node, targetSize, currentPixelSize) => {
-  const nextSize = { ...targetSize };
-  let predicted = getPredictedPixelSize(node, nextSize, currentPixelSize);
-
-  if (predicted.width > MAX_RASTER_CROP_DIMENSION) {
-    nextSize.width = getGeometryLimit(
-      node.width,
-      currentPixelSize.width,
-      MAX_RASTER_CROP_DIMENSION
-    );
-  }
-
-  if (predicted.height > MAX_RASTER_CROP_DIMENSION) {
-    nextSize.height = getGeometryLimit(
-      node.height,
-      currentPixelSize.height,
-      MAX_RASTER_CROP_DIMENSION
-    );
-  }
-
-  predicted = getPredictedPixelSize(node, nextSize, currentPixelSize);
-
-  if (predicted.width * predicted.height <= MAX_RASTER_CROP_AREA) {
-    return nextSize;
-  }
-
-  if (predicted.width >= predicted.height) {
-    nextSize.width = getGeometryLimit(
-      node.width,
-      currentPixelSize.width,
-      Math.floor(MAX_RASTER_CROP_AREA / predicted.height)
-    );
-  } else {
-    nextSize.height = getGeometryLimit(
-      node.height,
-      currentPixelSize.height,
-      Math.floor(MAX_RASTER_CROP_AREA / predicted.width)
-    );
-  }
-
-  return nextSize;
-};
-
-const getPredictedPixelSize = (node, targetSize, currentPixelSize) => ({
-  height: Math.max(
-    1,
-    Math.round((currentPixelSize.height * targetSize.height) / node.height)
-  ),
-  width: Math.max(
-    1,
-    Math.round((currentPixelSize.width * targetSize.width) / node.width)
-  ),
-});
-
-const getGeometryLimit = (geometrySize, pixelSize, pixelLimit) =>
-  Math.max(
-    1,
-    Math.floor(((pixelLimit + 0.499_999) * geometrySize) / pixelSize)
-  );
-
-const clampDimension = (value) =>
-  Math.min(MAX_RASTER_CROP_DIMENSION, Math.max(1, Math.round(value)));
-
-const areTransformsEqual = (left, right) => {
-  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
-
-  return [...keys].every((key) => left[key] === right[key]);
-};
-
-const setResizePreview = (editor, node) => {
+const setResizePreview = (editor: Editor, node: ImageNodeDocument) => {
   const geometry = buildNodeCapabilityGeometry(node);
   const renderFrame = getNodeFrameFromGeometry(node, geometry, "render");
   const transformFrame = getNodeFrameFromGeometry(node, geometry, "transform");
@@ -493,7 +356,7 @@ const setResizePreview = (editor, node) => {
   });
 };
 
-const nextNodeUpdate = (node) => ({
+const nextNodeUpdate = (node: ImageNodeDocument) => ({
   baseHeight: node.baseHeight,
   baseWidth: node.baseWidth,
   baseX: node.baseX,
@@ -502,29 +365,3 @@ const nextNodeUpdate = (node) => ({
   transform: node.transform,
   width: node.width,
 });
-
-const getOppositeHandlePoint = (bounds, handle) => {
-  const centerX = bounds.width / 2;
-  const centerY = bounds.height / 2;
-
-  switch (handle) {
-    case "e":
-      return { x: 0, y: centerY };
-    case "n":
-      return { x: centerX, y: bounds.height };
-    case "ne":
-      return { x: 0, y: bounds.height };
-    case "nw":
-      return { x: bounds.width, y: bounds.height };
-    case "s":
-      return { x: centerX, y: 0 };
-    case "se":
-      return { x: 0, y: 0 };
-    case "sw":
-      return { x: bounds.width, y: 0 };
-    case "w":
-      return { x: bounds.width, y: centerY };
-    default:
-      return { x: 0, y: 0 };
-  }
-};

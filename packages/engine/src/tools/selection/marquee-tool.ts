@@ -1,5 +1,6 @@
+import type { Editor } from "../../editor";
 import { StateNode } from "../state-node";
-import { selectToolFromShortcut, Tool } from "../tool";
+import { selectToolFromShortcut, Tool, type ToolKeyDownInfo } from "../tool";
 import {
   MarqueeDraggingState,
   MarqueeIdleState,
@@ -40,7 +41,7 @@ class MarqueeRootState extends StateNode {
 export class MarqueeTool extends Tool {
   readonly root: MarqueeRootState;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     super(editor);
     this.root = new MarqueeRootState(editor);
   }
@@ -79,7 +80,7 @@ export class MarqueeTool extends Tool {
     return getSelectionNudgeShortcuts(this.editor);
   }
 
-  override onKeyDown({ event, key }) {
+  override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

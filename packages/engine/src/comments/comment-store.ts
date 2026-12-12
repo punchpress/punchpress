@@ -1,7 +1,9 @@
 import type {
   CommentRecord,
   CommentThreadRecord,
+  PunchRecord,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 
 // tldraw `commenting/src/canvas/comment-store.ts`: typed reads over the
 // store. Deleted records stay in the store as tombstones; "live" reads drop
@@ -17,23 +19,28 @@ export interface CommentAuthor {
 const AGENT_PREFIX = "agent:";
 
 export const getCommentThread = (
-  editor,
+  editor: Editor,
   id: string
 ): CommentThreadRecord | undefined => {
   const record = editor.store.get(id);
   return record?.typeName === "comment-thread" ? record : undefined;
 };
 
-export const getComment = (editor, id: string): CommentRecord | undefined => {
+export const getComment = (
+  editor: Editor,
+  id: string
+): CommentRecord | undefined => {
   const record = editor.store.get(id);
   return record?.typeName === "comment" ? record : undefined;
 };
 
-export const getCommentThreads = (editor): CommentThreadRecord[] => {
+export const getCommentThreads = (editor: Editor): CommentThreadRecord[] => {
   return queryRecords<CommentThreadRecord>(editor, "comment-thread");
 };
 
-export const getLiveCommentThreads = (editor): CommentThreadRecord[] => {
+export const getLiveCommentThreads = (
+  editor: Editor
+): CommentThreadRecord[] => {
   const liveThreadIds = new Set(
     getLiveComments(editor).map((comment) => comment.threadId)
   );
@@ -44,7 +51,7 @@ export const getLiveCommentThreads = (editor): CommentThreadRecord[] => {
 };
 
 // A deleted thread takes its comments with it.
-export const getLiveComments = (editor): CommentRecord[] => {
+export const getLiveComments = (editor: Editor): CommentRecord[] => {
   return queryRecords<CommentRecord>(editor, "comment").filter(
     (comment) =>
       !(
@@ -55,7 +62,7 @@ export const getLiveComments = (editor): CommentRecord[] => {
 };
 
 // Oldest first.
-export const getThreadComments = (editor, threadId: string) => {
+export const getThreadComments = (editor: Editor, threadId: string) => {
   return getLiveComments(editor)
     .filter((comment) => comment.threadId === threadId)
     .sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
@@ -72,7 +79,7 @@ export const getThreadStatus = (
 };
 
 // Numbers never repeat: tombstoned threads still count.
-export const getNextThreadNumber = (editor) => {
+export const getNextThreadNumber = (editor: Editor) => {
   return (
     getCommentThreads(editor).reduce(
       (max, thread) => Math.max(max, thread.number),
@@ -87,7 +94,10 @@ export const isAgentAuthorId = (authorId: string) =>
 export const toAgentAuthorId = (agentName: string) =>
   `${AGENT_PREFIX}${agentName}`;
 
-export const getCommentAuthorName = (editor, comment: CommentRecord) => {
+export const getCommentAuthorName = (
+  editor: Editor,
+  comment: CommentRecord
+) => {
   const agent = (comment.meta as { agent?: { name?: unknown } }).agent;
 
   if (typeof agent?.name === "string") {
@@ -102,8 +112,11 @@ export const getCommentAuthorName = (editor, comment: CommentRecord) => {
   return comment.authorId === author.id ? author.name : comment.authorId;
 };
 
-const queryRecords = <T>(editor, typeName: string): T[] => {
+const queryRecords = <T extends PunchRecord>(
+  editor: Editor,
+  typeName: T["typeName"]
+): T[] => {
   return Object.values(editor.store.getRecords()).filter(
-    (record: any) => record.typeName === typeName
-  ) as T[];
+    (record): record is T => record.typeName === typeName
+  );
 };

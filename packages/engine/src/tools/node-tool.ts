@@ -1,11 +1,20 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { selectToolFromShortcut, Tool } from "./tool";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolDeactivateOptions,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
-const focusNearestGroupAncestor = (editor, node) => {
-  let currentNode = node;
+const focusNearestGroupAncestor = (editor: Editor, node: NodeDocument) => {
+  let currentNode: NodeDocument | null = node;
 
   while (currentNode && currentNode.parentId !== ROOT_PARENT_ID) {
-    const parentNode = editor.getNode(currentNode.parentId);
+    const parentNode: NodeDocument | null = editor.getNode(
+      currentNode.parentId
+    );
 
     if (!parentNode) {
       return;
@@ -40,7 +49,7 @@ export class NodeTool extends Tool {
     return this.editor.startPathEditing(targetNodeId);
   }
 
-  onDeactivate({ nextToolId = undefined } = {}) {
+  onDeactivate({ nextToolId = undefined }: ToolDeactivateOptions = {}) {
     if (nextToolId === "pen" || !this.editor.pathEditingNodeId) {
       return false;
     }
@@ -48,7 +57,7 @@ export class NodeTool extends Tool {
     return this.editor.stopPathEditing();
   }
 
-  onNodePointerDown({ event, node }) {
+  onNodePointerDown({ event, node }: ToolNodePointerDownInfo) {
     const targetNodeId = this.editor.getPathEditingEntryNodeId(node.id);
     const targetNode = this.editor.getNode(targetNodeId);
 
@@ -56,14 +65,14 @@ export class NodeTool extends Tool {
       return null;
     }
 
-    event.preventDefault();
-    event.stopPropagation();
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
     focusNearestGroupAncestor(this.editor, targetNode);
     this.editor.startPathEditing(targetNode.id);
     return null;
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

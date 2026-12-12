@@ -1,16 +1,12 @@
-import { shiftMask } from "../masks/mask-rebase";
+import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { MaskStrokeSession } from "../masks/mask-stroke-session";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
   incrementPerfCounter,
   measurePerf,
   recordPerfSpan,
 } from "../perf/perf-hooks";
 import { PERF_COUNTERS, PERF_SPANS } from "../perf/perf-labels";
-import {
-  getNodeTransformForPinnedWorldPoint,
-  getNodeWorldPoint,
-} from "../primitives/rotation";
 import type {
   RasterHistoryPatch,
   RasterOperation,
@@ -28,27 +24,30 @@ import { getNow, requestRasterFrame } from "./brush-runtime";
 import {
   getImageLocalPoint,
   getRasterTargetState,
-  getRasterSurfaceBounds,
-  getRasterSurfacePixelSize,
-  getRasterWritableBounds,
-  getRasterWritablePolygon,
   materializeBrushTarget,
+  type RasterTargetState,
   resolveBrushTargetState,
 } from "./brush-target";
 import {
-  containsRasterBounds,
-  extendResidentSurface,
-} from "./raster-surface-extension";
+  composeRasterHistoryPatches,
+  expandFrameRasterToDirtyRegion,
+} from "./raster-stroke-expansion";
+import {
+  ensureResidentRasterSurface,
+  getLockedTargetProjection,
+  getRasterStrokeTarget,
+  type ManagedRasterStrokeSession,
+  makeRasterSessionIdempotent,
+  recordRasterDebugEvent,
+  unionRasterBounds,
+} from "./raster-stroke-helpers";
+import { extendResidentSurface } from "./raster-surface-extension";
 
-export type RasterStrokeRuntimeSession = {
-  readonly preservePointerSamples?: boolean;
-  readonly ready?: Promise<unknown>;
-  cancel: () => void;
-  complete: (input: { point: RasterPoint }) => Promise<unknown> | unknown;
-  /** Catches smoothed strokes up to the cursor while the pointer rests. */
-  settle?: () => void;
-  update: (input: { point: RasterPoint }) => void;
-};
+export { expandFrameRasterToBounds } from "./raster-stroke-expansion";
+export {
+  ensureResidentRasterSurface,
+  type RasterStrokeRuntimeSession,
+} from "./raster-stroke-helpers";
 
 type BeginRasterStrokeInput = {
   operation: RasterOperation;
@@ -56,169 +55,34 @@ type BeginRasterStrokeInput = {
   settings: RasterStrokeSettings;
 };
 
-type ManagedRasterStrokeSession = RasterStrokeRuntimeSession & {
-  readonly requiresFiniteInputClipping?: boolean;
-  completeCurrent?: () => Promise<unknown> | unknown;
-  getCommittedDocumentNodes?: () => readonly any[];
-  getPresentationViewport?: () => {
-    bounds: RasterTarget["bounds"];
-    clipBounds: readonly RasterTarget["bounds"][];
-    targetId: string;
-  } | null;
-  restart?: (input: { point: RasterPoint }) => void;
-  updateBatch?: (inputs: readonly { point: RasterPoint }[]) => void;
-};
+interface StableRasterStrokeSessionInput {
+  isNewBlankTarget?: boolean;
+  node: ImageNodeDocument;
+  operation: RasterOperation;
+  point: RasterPoint;
+  settings: RasterStrokeSettings;
+  tool: RasterStrokeRuntime;
+}
 
-const recordRasterDebugEvent = (event, payload = {}) => {
-  const capture = (
-    globalThis as {
-      __PUNCHPRESS_RASTER_DEBUG__?: {
-        record?: (event: string, payload?: Record<string, unknown>) => void;
-      };
-    }
-  ).__PUNCHPRESS_RASTER_DEBUG__;
-
-  capture?.record?.(`brush.${event}`, payload);
-};
-
-const getRasterStrokeTarget = (editor, node): RasterTarget => {
-  const writableBounds = getRasterWritableBounds(editor, node);
-  const writablePolygon = getRasterWritablePolygon(editor, node);
-  const sourceBounds = {
-    height: node.baseHeight ?? node.height,
-    width: node.baseWidth ?? node.width,
-    x: node.baseX ?? 0,
-    y: node.baseY ?? 0,
-  };
-  const resolvedSurfaceGeometry = editor.rasterSurface?.getSurfaceGeometry?.(
-    node.id,
-    sourceBounds
-  );
-  const surfaceGeometry =
-    resolvedSurfaceGeometry &&
-    (!writableBounds ||
-      containsRasterBounds(resolvedSurfaceGeometry.bounds, writableBounds))
-      ? resolvedSurfaceGeometry
-      : null;
-  const bounds =
-    surfaceGeometry?.bounds ??
-    getRasterSurfaceBounds(editor, node) ??
-    sourceBounds;
-
-  return {
-    bounds,
-    id: node.id,
-    pixelSize: surfaceGeometry?.pixelSize ??
-      getRasterSurfacePixelSize(editor, node) ?? {
-        height: Math.max(1, Math.ceil(bounds.height)),
-        width: Math.max(1, Math.ceil(bounds.width)),
-      },
-    ...(writableBounds ? { writableBounds } : {}),
-    ...(writablePolygon ? { writablePolygon } : {}),
-  };
-};
-
-/**
- * Makes an image node's Canvas resident, decoding it when needed, and
- * returns its current target plus surface (null when the runtime has none).
- */
-export const ensureResidentRasterSurface = async (
-  editor,
-  node,
-  target: RasterTarget = getRasterStrokeTarget(editor, node)
-) => {
-  const runtime = editor.rasterSurface;
-  const surface = runtime?.resolveSurface?.(target);
-
-  if (surface || !runtime?.ensureSurface) {
-    return { surface: surface || null, target };
-  }
-
-  await runtime.ensureSurface({
-    authoritative: true,
-    bounds: target.bounds,
-    height: target.pixelSize.height,
-    id: node.id,
-    sourceBounds: {
-      height: node.baseHeight ?? node.height,
-      width: node.baseWidth ?? node.width,
-      x: node.baseX ?? 0,
-      y: node.baseY ?? 0,
-    },
-    src: node.src,
-    width: target.pixelSize.width,
-  });
-  const nextTarget = getRasterStrokeTarget(editor, node);
-
-  return {
-    surface: runtime.resolveSurface?.(nextTarget) || null,
-    target: nextTarget,
-  };
-};
-
-const unionRasterBounds = (first, second) => {
-  const x = Math.min(first.x, second.x);
-  const y = Math.min(first.y, second.y);
-  const maxX = Math.max(first.x + first.width, second.x + second.width);
-  const maxY = Math.max(first.y + first.height, second.y + second.height);
-
-  return { height: maxY - y, width: maxX - x, x, y };
-};
-
-const getLockedTargetProjection = (editor, targetState) => {
-  if (targetState.kind === "existing") {
-    const node = editor.getNode(targetState.nodeId);
-
-    if (node?.type !== "image") {
-      return null;
-    }
-
-    const bounds = getImageNodeBounds(node);
-
-    return {
-      target: getRasterStrokeTarget(editor, node),
-      toTargetPoint: (point) => getImageLocalPoint(node, point),
-      toWorldPoint: (point) => getNodeWorldPoint(node, bounds, point),
-    };
-  }
-
-  const frame = editor.getNode(targetState.frameId);
-  const bounds = editor.getNodeWorldBounds(frame?.id);
-
-  if (!(frame?.type === "artboard" && bounds)) {
-    return null;
-  }
-
-  return {
-    target: {
-      bounds: {
-        height: bounds.height,
-        width: bounds.width,
-        x: bounds.minX,
-        y: bounds.minY,
-      },
-      id: frame.id,
-      pixelSize: {
-        height: Math.max(1, Math.ceil(bounds.height)),
-        width: Math.max(1, Math.ceil(bounds.width)),
-      },
-    },
-    toTargetPoint: (point) => point,
-    toWorldPoint: (point) => point,
-  };
-};
+interface DeferredRasterStrokeSessionInput {
+  operation: RasterOperation;
+  point: RasterPoint;
+  settings: RasterStrokeSettings;
+  targetState: RasterTargetState;
+  tool: RasterStrokeRuntime;
+}
 
 class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   readonly requiresFiniteInputClipping = true;
   readonly preservePointerSamples = true;
   readonly ready: Promise<unknown>;
   private cancelled = false;
-  private committedDocumentNodes: readonly any[];
+  private committedDocumentNodes: readonly NodeDocument[];
   private completed = false;
   private completionPoint: RasterPoint | null = null;
-  private historyMark: unknown;
+  private historyMark: string | null;
   private isNewBlankTarget: boolean;
-  private node: any;
+  private node: ImageNodeDocument;
   private operation: RasterOperation;
   private pendingPoints: RasterPoint[];
   private presentationDirtyBounds: RasterTarget["bounds"] | null = null;
@@ -236,7 +100,7 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     point,
     settings,
     tool,
-  }) {
+  }: StableRasterStrokeSessionInput) {
     this.startedAt = getNow();
     this.isNewBlankTarget = isNewBlankTarget;
     this.committedDocumentNodes = tool.editor.nodes;
@@ -252,7 +116,8 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     tool.editor.run(() => {
       materializeBrushTarget(tool.editor, node);
     });
-    this.node = tool.editor.getNode(node.id) || node;
+    const materialized = tool.editor.getNode(node.id);
+    this.node = materialized?.type === "image" ? materialized : node;
     this.target = getRasterStrokeTarget(tool.editor, this.node);
     this.includePresentationPoint(point);
 
@@ -375,7 +240,9 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
   private revert() {
     this.discardSurfaceExtension();
-    this.tool.editor.revertToMark(this.historyMark);
+    if (this.historyMark) {
+      this.tool.editor.revertToMark(this.historyMark);
+    }
   }
 
   private discardSurfaceExtension() {
@@ -573,10 +440,12 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     ]);
     const checkpoints = this.tool.editor.rasterCheckpoints;
 
-    this.tool.editor.commitHistoryStep(
-      this.historyMark,
-      patch && checkpoints.track(this.node.id, patch)
-    );
+    if (this.historyMark) {
+      this.tool.editor.commitHistoryStep(
+        this.historyMark,
+        patch ? checkpoints.track(this.node.id, patch) : undefined
+      );
+    }
     checkpoints.markChanged(this.node.id);
     this.tool.clearActiveSession(this);
     return commit;
@@ -592,10 +461,16 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
   private previousPoint: RasterPoint;
   private projection: ReturnType<typeof getLockedTargetProjection>;
   private settings: RasterStrokeSettings;
-  private targetState: any;
+  private targetState: RasterTargetState;
   private tool: RasterStrokeRuntime;
 
-  constructor({ operation, point, settings, targetState, tool }) {
+  constructor({
+    operation,
+    point,
+    settings,
+    targetState,
+    tool,
+  }: DeferredRasterStrokeSessionInput) {
     this.operation = operation;
     this.previousPoint = point;
     this.projection = getLockedTargetProjection(tool.editor, targetState);
@@ -673,13 +548,11 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
       );
     }
 
-    this.activate(this.previousPoint, point);
+    const delegate = this.activate(this.previousPoint, point);
     this.previousPoint = point;
 
-    if (this.delegate) {
-      return (
-        this.delegate.completeCurrent?.() || this.delegate.complete({ point })
-      );
+    if (delegate) {
+      return delegate.completeCurrent?.() || delegate.complete({ point });
     }
 
     this.tool.clearActiveSession(this);
@@ -749,7 +622,7 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
       endPoint,
       endPoint
     );
-    return clippedEndPoint;
+    return this.delegate;
   }
 
   private forwardClippedSegment(
@@ -812,164 +685,11 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 }
 
-const composeRasterHistoryPatches = (
-  candidates: readonly (RasterHistoryPatch | null | undefined)[]
-): RasterHistoryPatch | null => {
-  const patches = candidates.filter(
-    (patch) => patch !== null && patch !== undefined
-  );
-
-  if (patches.length === 0) {
-    return null;
-  }
-
-  return {
-    redo: () => {
-      for (const patch of patches) {
-        patch.redo();
-      }
-    },
-    undo: () => {
-      for (const patch of [...patches].reverse()) {
-        patch.undo();
-      }
-    },
-  };
-};
-
-const expandFrameRasterToDirtyRegion = (
-  editor,
-  node,
-  target: RasterTarget,
-  dirtyRegion
-): RasterHistoryPatch | null => {
-  if (!dirtyRegion) {
-    return null;
-  }
-
-  const scaleX = target.pixelSize.width / target.bounds.width;
-  const scaleY = target.pixelSize.height / target.bounds.height;
-
-  return expandFrameRasterToBounds(editor, node, {
-    maxX: target.bounds.x + (dirtyRegion.x + dirtyRegion.width) / scaleX,
-    maxY: target.bounds.y + (dirtyRegion.y + dirtyRegion.height) / scaleY,
-    minX: target.bounds.x + dirtyRegion.x / scaleX,
-    minY: target.bounds.y + dirtyRegion.y / scaleY,
-  });
-};
-
-/**
- * Grows a Frame child's content bounds to cover `dirty` (surface-local
- * units) after pixels landed outside them, pinning its world position.
- */
-export const expandFrameRasterToBounds = (
-  editor,
-  node,
-  dirty: { maxX: number; maxY: number; minX: number; minY: number }
-): RasterHistoryPatch | null => {
-  if (node.parentId === "root") {
-    return null;
-  }
-
-  const minX = Math.min(0, Math.floor(dirty.minX));
-  const minY = Math.min(0, Math.floor(dirty.minY));
-  const maxX = Math.max(node.width, Math.ceil(dirty.maxX));
-  const maxY = Math.max(node.height, Math.ceil(dirty.maxY));
-
-  if (minX === 0 && minY === 0 && maxX === node.width && maxY === node.height) {
-    return null;
-  }
-
-  const beforeNode = editor.getNode(node.id);
-  const nextNode = {
-    ...beforeNode,
-    height: maxY - minY,
-    width: maxX - minX,
-  };
-  const pinnedWorldPoint = getNodeWorldPoint(node, getImageNodeBounds(node), {
-    x: 0,
-    y: 0,
-  });
-  const transform = getNodeTransformForPinnedWorldPoint(
-    nextNode,
-    getImageNodeBounds(nextNode),
-    { x: -minX, y: -minY },
-    pinnedWorldPoint
-  );
-  const shiftX = -minX;
-  const shiftY = -minY;
-  const afterNode = {
-    ...nextNode,
-    ...shiftMask(editor, beforeNode, shiftX, shiftY),
-    transform: { ...nextNode.transform, ...transform },
-  };
-  const apply = (next, x, y) => {
-    editor.getState().updateNodeById(node.id, next);
-    editor.rasterSurface?.shiftSurfaceBounds?.(node.id, x, y);
-  };
-
-  apply(afterNode, shiftX, shiftY);
-  return {
-    redo: () => apply(afterNode, shiftX, shiftY),
-    undo: () => apply(beforeNode, -shiftX, -shiftY),
-  };
-};
-
-const makeRasterSessionIdempotent = <
-  Session extends ManagedRasterStrokeSession,
->(
-  session: Session
-): Session => {
-  const cancel = session.cancel.bind(session);
-  const complete = session.complete.bind(session);
-  const update = session.update.bind(session);
-  const updateBatch = session.updateBatch?.bind(session);
-  const settle = session.settle?.bind(session);
-  let completion = Promise.resolve();
-  let state: "active" | "cancelled" | "completed" = "active";
-
-  session.cancel = () => {
-    if (state === "active") {
-      state = "cancelled";
-      cancel();
-    }
-  };
-  session.complete = (input) => {
-    if (state !== "active") {
-      return completion;
-    }
-    state = "completed";
-    const result = complete(input);
-    completion = Promise.resolve(result);
-    return result;
-  };
-  session.update = (input) => {
-    if (state === "active") {
-      update(input);
-    }
-  };
-  if (updateBatch) {
-    session.updateBatch = (inputs) => {
-      if (state === "active") {
-        updateBatch(inputs);
-      }
-    };
-  }
-  if (settle) {
-    session.settle = () => {
-      if (state === "active") {
-        settle();
-      }
-    };
-  }
-  return session;
-};
-
 export class RasterStrokeRuntime {
-  readonly editor: any;
+  readonly editor: Editor;
   activeSession: ManagedRasterStrokeSession | null = null;
 
-  constructor(editor: any) {
+  constructor(editor: Editor) {
     this.editor = editor;
   }
 

@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterPlanePixels, RasterRect } from "../raster/contracts";
 import type { SelectionMask } from "./mask";
 import { isOnPlane } from "./pixel-target";
@@ -34,7 +36,7 @@ export type SelectionEditResult =
   | "unavailable";
 
 export const exportMask = async (
-  editor
+  editor: Editor
 ): Promise<ExportedSelectionMask | null> => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
@@ -52,7 +54,9 @@ export const exportMask = async (
 };
 
 /** The plane's visible Rasters composited at plane size, as a PNG. */
-export const exportPlaneImage = async (editor): Promise<Blob | null> => {
+export const exportPlaneImage = async (
+  editor: Editor
+): Promise<Blob | null> => {
   const plane = editor.pixelSelection.getPlane();
   const runtime = editor.rasterSurface;
 
@@ -62,11 +66,11 @@ export const exportPlaneImage = async (editor): Promise<Blob | null> => {
 
   const layers = (
     await Promise.all(
-      getPlaneRasters(editor, plane.id).map((node) =>
+      getPlaneRasters(editor, plane.id).map((node: NodeDocument) =>
         preparePlaneLayer(editor, plane, node.id)
       )
     )
-  ).filter(Boolean);
+  ).filter((layer): layer is NonNullable<typeof layer> => Boolean(layer));
   const pixels = runtime.readPlanePixels({
     layers,
     plane: { height: plane.height, width: plane.width },
@@ -81,7 +85,7 @@ export const exportPlaneImage = async (editor): Promise<Blob | null> => {
  * the selection's coverage, as one history step.
  */
 export const applyEdit = async (
-  editor,
+  editor: Editor,
   png: Blob,
   { name, rect, revision }: ApplyEditOptions
 ) => {
@@ -121,7 +125,7 @@ export const applyEdit = async (
  * host, then applies the result unless the selection moved on meanwhile.
  */
 export const requestEdit = async (
-  editor,
+  editor: Editor,
   prompt: string,
   { signal }: { signal?: AbortSignal } = {}
 ): Promise<SelectionEditResult> => {
@@ -184,9 +188,9 @@ export const requestEdit = async (
 };
 
 // Store order is paint order.
-const getPlaneRasters = (editor, planeId: string) =>
+const getPlaneRasters = (editor: Editor, planeId: string) =>
   editor.nodes.filter(
-    (node) =>
+    (node: NodeDocument) =>
       node.type === "image" &&
       isOnPlane(editor, node, planeId) &&
       editor.isNodeEffectivelyVisible(node.id)

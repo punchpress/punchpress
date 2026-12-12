@@ -1,3 +1,9 @@
+import type {
+  ImageNodeDocument,
+  LayerMaskDocument,
+  NodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterHistoryPatch } from "../raster/contracts";
 import {
   applyMatrixToPoint,
@@ -26,7 +32,7 @@ import { getMaskableNode } from "./mask-target";
 // becomes opaque, so painting the mask white can bring back what was
 // transparent. One undo step. Images the editor cannot read synchronously
 // are decoded first; the result is false only if that decode fails.
-export const addMaskFromTransparency = (editor, node) => {
+export const addMaskFromTransparency = (editor: Editor, node: NodeDocument) => {
   if (node.type !== "image") {
     return false;
   }
@@ -62,19 +68,24 @@ export const addMaskFromTransparency = (editor, node) => {
 // Apply: multiplies the image's alpha by the mask (feather and density
 // included) and removes the mask. Raster images only; decodes like From
 // Transparency.
-export const applyMask = (editor, nodeId = editor.activeLayerId) => {
+export const applyMask = (
+  editor: Editor,
+  nodeId: string | null | undefined = editor.activeLayerId
+) => {
   const node = getMaskableNode(editor, nodeId);
 
   if (!(node?.type === "image" && node.mask)) {
     return false;
   }
 
-  if (!node.mask.enabled || node.mask.density === 0) {
+  const mask = node.mask;
+
+  if (!mask.enabled || mask.density === 0) {
     return bakeImage(editor, node, null, null, "apply mask");
   }
 
-  const sample = getMaskSampler(editor, node);
-  const fromDocument = invertMatrix(getMaskMatrix(editor, node, node.mask));
+  const sample = getMaskSampler(editor, node, mask);
+  const fromDocument = invertMatrix(getMaskMatrix(editor, node, mask));
 
   if (!(sample && fromDocument)) {
     return false;
@@ -85,7 +96,7 @@ export const applyMask = (editor, nodeId = editor.activeLayerId) => {
       fromDocument,
       multiplyMatrix(getContentMatrix(editor, node), getPixelToLocal(pixels))
     );
-    const density = node.mask.density;
+    const density = mask.density;
 
     for (let row = 0; row < pixels.height; row += 1) {
       for (let column = 0; column < pixels.width; column += 1) {
@@ -107,8 +118,8 @@ export const applyMask = (editor, nodeId = editor.activeLayerId) => {
 // Runs `bake` on the image's pixels now when they are readable, otherwise
 // after decoding them, as long as the node is still the one that was asked.
 const withImagePixels = (
-  editor,
-  node,
+  editor: Editor,
+  node: ImageNodeDocument,
   bake: (pixels: ImagePixels) => boolean
 ): boolean | Promise<boolean> => {
   const pixels = readImagePixels(editor, node);
@@ -125,10 +136,10 @@ const withImagePixels = (
 // One step: new image pixels (a surface swap effect, or a new PNG when
 // nothing is resident) and the mask change.
 const bakeImage = (
-  editor,
-  node,
+  editor: Editor,
+  node: ImageNodeDocument,
   pixels: ImagePixels | null,
-  mask,
+  mask: LayerMaskDocument | null,
   name: string
 ) => {
   const mark = editor.markHistoryStep(name);
@@ -136,21 +147,26 @@ const bakeImage = (
 
   editor.run(() => {
     patch = pixels ? writeImagePixels(editor, node, pixels) : null;
-    editor
-      .getState()
-      .updateNodeById(node.id, (current) => ({ ...current, mask }));
+    editor.getState().updateNodeById(node.id, (current: NodeDocument) => ({
+      ...current,
+      mask,
+    }));
   });
   editor.commitHistoryStep(mark, patch);
   return true;
 };
 
 // The mask's value at a mask-space point after feathering, bilinear.
-const getMaskSampler = (editor, node) => {
-  const { feather, outside } = node.mask;
-  const plane: MaskPlane | null = editor.maskSurfaces.get(node.id, node.mask);
+const getMaskSampler = (
+  editor: Editor,
+  node: ImageNodeDocument,
+  mask: LayerMaskDocument
+) => {
+  const { feather, outside } = mask;
+  const plane: MaskPlane | null = editor.maskSurfaces.get(node.id, mask);
 
   if (!plane) {
-    return node.mask.src ? null : () => outside;
+    return mask.src ? null : () => outside;
   }
 
   const { bounds, data } = blurPlane(plane, feather / 2, outside);

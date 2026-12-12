@@ -84,7 +84,8 @@ const createTextTypingBenchmark = (
     setup: (context) => setupStrokeText(context, "warped", aligned),
     run: async ({ editor, options, waitForFrame }) => {
       const nodeId = editor.selectedNodeIds[0];
-      const text = editor.getNode(nodeId)?.text ?? "";
+      const node = editor.getNode(nodeId);
+      const text = node?.type === "text" ? node.text : "";
       const historyMark = editor.markHistoryStep("type text");
 
       try {

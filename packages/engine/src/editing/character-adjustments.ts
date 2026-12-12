@@ -1,3 +1,5 @@
+import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { isTextNode } from "../nodes/node-tree";
 import {
   type CharacterStyle,
@@ -14,12 +16,12 @@ const BASELINE_SHIFT_STEP = 20;
 const LARGE_STEP_MULTIPLIER = 5;
 
 /** Kerns the gap at the caret, or the space after each selected glyph. */
-export const kern = (editor, amount: number) => {
+export const kern = (editor: Editor, amount: number) => {
   return updateEditingCharacters(editor, "kerning", (value) => value + amount);
 };
 
 /** Raises (positive) or lowers the selected glyphs' baseline. */
-export const shiftBaseline = (editor, amount: number) => {
+export const shiftBaseline = (editor: Editor, amount: number) => {
   return updateEditingCharacters(
     editor,
     "baselineShift",
@@ -32,14 +34,17 @@ export const shiftBaseline = (editor, amount: number) => {
  * gap or selected glyphs; otherwise baseline shift covers the whole layer and
  * kerning, which needs a caret, is unavailable.
  */
-export const getCharacterStyle = (editor, key: CharacterStyleKey) => {
+export const getCharacterStyle = (editor: Editor, key: CharacterStyleKey) => {
   if (editor.editingNodeId) {
     const indexes = getEditingIndexes(editor, key);
     const node = editor.editingNode;
 
     return {
       enabled: indexes.length > 0,
-      value: node?.characterStyles?.[indexes[0]]?.[key] ?? 0,
+      value:
+        node?.type === "text"
+          ? (node.characterStyles?.[indexes[0]]?.[key] ?? 0)
+          : 0,
     };
   }
 
@@ -51,7 +56,7 @@ export const getCharacterStyle = (editor, key: CharacterStyleKey) => {
 };
 
 export const setCharacterStyle = (
-  editor,
+  editor: Editor,
   key: CharacterStyleKey,
   value: number
 ) => {
@@ -71,30 +76,56 @@ export const setCharacterStyle = (
 
   editor.updateNodes(
     nodes.map((node) => node.id),
-    (node) => ({
-      characterStyles: updateCharacterStyles(
-        node,
-        [...node.text].map((_, index) => index),
-        key,
-        () => value
-      ),
-    })
+    (node: NodeDocument) => {
+      if (!isTextNode(node)) {
+        return {};
+      }
+
+      return {
+        characterStyles: updateCharacterStyles(
+          node,
+          [...node.text].map((_, index) => index),
+          key,
+          () => value
+        ),
+      };
+    }
   );
   return true;
 };
+
+export interface CharacterAdjustmentKeyEvent {
+  altKey?: boolean;
+  ctrlKey?: boolean;
+  key: string;
+  metaKey?: boolean;
+  preventDefault: () => void;
+  shiftKey?: boolean;
+}
 
 /**
  * Option+Left/Right kerns; Option+Shift+Up/Down shifts the baseline. Command
  * makes each step five times larger.
  */
-export const handleCharacterAdjustmentKeyDown = (editor, event) => {
+export const handleCharacterAdjustmentKeyDown = (
+  editor: Editor,
+  event: CharacterAdjustmentKeyEvent
+) => {
   if (!(editor.editingNodeId && event.altKey)) {
     return false;
   }
 
   const multiplier = event.metaKey || event.ctrlKey ? LARGE_STEP_MULTIPLIER : 1;
-  const kerningDirection = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  const baselineDirection = { ArrowDown: -1, ArrowUp: 1 }[event.key];
+  const kerningDirections: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+  };
+  const baselineDirections: Record<string, number> = {
+    ArrowDown: -1,
+    ArrowUp: 1,
+  };
+  const kerningDirection = kerningDirections[event.key];
+  const baselineDirection = baselineDirections[event.key];
 
   if (kerningDirection && !event.shiftKey) {
     event.preventDefault();
@@ -111,21 +142,23 @@ export const handleCharacterAdjustmentKeyDown = (editor, event) => {
   return false;
 };
 
-const getEditingIndexes = (editor, key: CharacterStyleKey) => {
+const getEditingIndexes = (editor: Editor, key: CharacterStyleKey) => {
   const getIndexes =
     key === "kerning" ? getKerningIndexes : getSelectedCharacterIndexes;
 
   return getIndexes(editor.editingText, editor.editingSelection);
 };
 
-const getSelectedTextNodes = (editor) => {
+const getSelectedTextNodes = (editor: Editor): TextNodeDocument[] => {
   return editor.selectedNodeIds
-    .map((nodeId) => editor.getNode(nodeId))
-    .filter((node) => isTextNode(node));
+    .map((nodeId: string) => editor.getNode(nodeId))
+    .filter((node: NodeDocument | null): node is TextNodeDocument =>
+      isTextNode(node)
+    );
 };
 
 const updateEditingCharacters = (
-  editor,
+  editor: Editor,
   key: CharacterStyleKey,
   update: (value: number) => number
 ) => {

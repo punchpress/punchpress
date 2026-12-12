@@ -1,3 +1,5 @@
+import type { Editor } from "../editor";
+
 /**
  * A small port of tldraw's StateNode for tools with gesture phases. Each
  * class declares `static id`, optional `static initial` and
@@ -8,7 +10,7 @@ export type StateNodeClass = {
   children?: () => StateNodeClass[];
   id: string;
   initial?: string;
-  new (editor, parent: StateNode | null): StateNode;
+  new (editor: Editor, parent: StateNode | null): StateNode;
 };
 
 export type StateNodeEvent =
@@ -18,7 +20,7 @@ export type StateNodeEvent =
   | "onPointerMove"
   | "onPointerUp";
 
-type Handler = (info: any) => void;
+type Handler = (info: unknown) => void;
 
 export class StateNode {
   static children?: () => StateNodeClass[];
@@ -27,11 +29,11 @@ export class StateNode {
 
   readonly children: Map<string, StateNode> | null;
   current: StateNode | null = null;
-  readonly editor;
+  readonly editor: Editor;
   readonly id: string;
   readonly parent: StateNode | null;
 
-  constructor(editor, parent: StateNode | null = null) {
+  constructor(editor: Editor, parent: StateNode | null = null) {
     const type = this.constructor as StateNodeClass;
 
     this.editor = editor;

@@ -1,32 +1,45 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getMovableMask, placeMovedMask } from "../masks/mask-move";
 import { carryMasks, translation } from "../masks/mask-rebase";
 import { getDescendantLeafNodeIds, isArtboardNode } from "../nodes/node-tree";
 import { getNodeX, getNodeY } from "../nodes/text/model";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
+import type { Bounds, Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import { SNAP_SCREEN_PX, snapBounds } from "../snapping/snap-match";
 import { getSnapTargets, getUnionSnapBounds } from "../snapping/snap-targets";
+import { getAbsoluteMoveDelta } from "./move-selection-helpers";
+import type {
+  MoveSelectionSession,
+  SelectionDragOptions,
+} from "./transform-session-types";
 
 export const beginMoveSelection = (
-  editor,
-  { nodeId = undefined, nodeIds = undefined } = {}
-) => {
-  const requestedNodeIds =
+  editor: Editor,
+  {
+    nodeId = undefined,
+    nodeIds = undefined,
+  }: { nodeId?: string; nodeIds?: readonly string[] } = {}
+): MoveSelectionSession | null => {
+  const requestedNodeIds: string[] =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
       : null) ||
     editor.selectedNodeIds;
-  const resolvedNodeIds = [
-    ...new Set(
-      editor.getEffectiveSelectionNodeIds(requestedNodeIds).flatMap((id) => {
-        const node = editor.getNode(id);
+  const resolvedNodeIds: string[] = [
+    ...new Set<string>(
+      editor
+        .getEffectiveSelectionNodeIds(requestedNodeIds)
+        .flatMap((id: string) => {
+          const node = editor.getNode(id);
 
-        return isArtboardNode(node)
-          ? [id, ...getDescendantLeafNodeIds(editor.nodes, id)]
-          : [id];
-      })
+          return isArtboardNode(node)
+            ? [id, ...getDescendantLeafNodeIds(editor.nodes, id)]
+            : [id];
+        })
     ),
   ];
 
@@ -42,7 +55,7 @@ export const beginMoveSelection = (
       baseSnapBounds: null,
       baseTransforms: new Map(),
       effectiveNodeIdSet: new Set<string>(),
-      lockedAxis: null as "x" | "y" | null,
+      lockedAxis: null,
       maskMove,
       nodeIds: [maskMove.nodeId],
       previewDelta: { x: 0, y: 0 },
@@ -52,8 +65,8 @@ export const beginMoveSelection = (
     };
   }
 
-  const baseBBoxes = new Map();
-  const baseTransforms = new Map();
+  const baseBBoxes = new Map<string, Bounds>();
+  const baseTransforms = new Map<string, Point>();
 
   for (const currentNodeId of resolvedNodeIds) {
     const movedNode = editor.getNode(currentNodeId);
@@ -81,17 +94,21 @@ export const beginMoveSelection = (
     baseSnapBounds: getUnionSnapBounds(editor, requestedNodeIds),
     baseTransforms,
     effectiveNodeIdSet: new Set(resolvedNodeIds),
+    lockedAxis: null,
+    maskMove: null,
     nodeIds: [...resolvedNodeIds],
+    previewDelta: { x: 0, y: 0 },
     previewNodeIdSet: new Set([...resolvedNodeIds, ...requestedNodeIds]),
     previewNodeIds: [...requestedNodeIds],
-    previewDelta: { x: 0, y: 0 },
-    lockedAxis: null as "x" | "y" | null,
     snapTargets: null,
-    maskMove: null,
   };
 };
 
-const setMoveSelectionPreview = (editor, session, nextDelta) => {
+const setMoveSelectionPreview = (
+  editor: Editor,
+  session: MoveSelectionSession | null | undefined,
+  nextDelta: Point
+) => {
   if (!session) {
     return [];
   }
@@ -108,7 +125,8 @@ const setMoveSelectionPreview = (editor, session, nextDelta) => {
 
     // An unlinked mask moves alone, through the document so it renders.
     if (session.maskMove) {
-      editor.run(() => placeMovedMask(editor, session.maskMove, resolvedDelta));
+      const movable = session.maskMove;
+      editor.run(() => placeMovedMask(editor, movable, resolvedDelta));
       return;
     }
 
@@ -123,55 +141,10 @@ const setMoveSelectionPreview = (editor, session, nextDelta) => {
   return previewNodeIds;
 };
 
-const getAbsoluteMoveDelta = (
-  session,
-  { dragEvents = undefined, left = undefined, top = undefined } = {}
+export const commitMoveSelection = (
+  editor: Editor,
+  session: MoveSelectionSession | null | undefined
 ) => {
-  if (!session) {
-    return null;
-  }
-
-  if (
-    session.nodeIds.length === 1 &&
-    Number.isFinite(left) &&
-    Number.isFinite(top)
-  ) {
-    const nodeId = session.nodeIds[0];
-    const bbox = session.baseBBoxes.get(nodeId);
-    const transform = session.baseTransforms.get(nodeId);
-
-    if (!(bbox && transform)) {
-      return null;
-    }
-
-    return {
-      x: left - bbox.minX - transform.x,
-      y: top - bbox.minY - transform.y,
-    };
-  }
-
-  if (!(dragEvents?.length > 0)) {
-    return null;
-  }
-
-  const firstNodeId = session.nodeIds[0];
-  const firstDragEvent =
-    dragEvents.find((item) => item.target?.dataset.nodeId === firstNodeId) ||
-    dragEvents[0];
-  const bbox = session.baseBBoxes.get(firstNodeId);
-  const transform = session.baseTransforms.get(firstNodeId);
-
-  if (!(firstDragEvent && bbox && transform)) {
-    return null;
-  }
-
-  return {
-    x: firstDragEvent.left - bbox.minX - transform.x,
-    y: firstDragEvent.top - bbox.minY - transform.y,
-  };
-};
-
-export const commitMoveSelection = (editor, session) => {
   if (!session) {
     return [];
   }
@@ -189,7 +162,7 @@ export const commitMoveSelection = (editor, session) => {
   }
 
   editor.run(() => {
-    editor.updateNodes(session.nodeIds, (node) => {
+    editor.updateNodes(session.nodeIds, (node: NodeDocument) => {
       const baseTransform = session.baseTransforms.get(node.id);
 
       if (!baseTransform) {
@@ -217,7 +190,11 @@ export const commitMoveSelection = (editor, session) => {
  * Snaps the dragged selection bounds to nearby edges and centers. A Shift
  * axis lock is a precise constrained move, so it never snaps.
  */
-const getSnappedMoveOffset = (editor, session, offset) => {
+const getSnappedMoveOffset = (
+  editor: Editor,
+  session: MoveSelectionSession,
+  offset: Point
+) => {
   const bounds = session.baseSnapBounds;
 
   if (!bounds) {
@@ -252,7 +229,11 @@ const AXIS_LOCK_SWITCH_RATIO = 1.4;
  * Keeps a Shift drag on the horizontal or vertical screen axis it moves along
  * most. The choice is sticky for the gesture and ignores object rotation.
  */
-const getAxisLockedOffset = (editor, session, offset) => {
+const getAxisLockedOffset = (
+  editor: Editor,
+  session: MoveSelectionSession,
+  offset: Point
+) => {
   const absX = Math.abs(offset.x);
   const absY = Math.abs(offset.y);
 
@@ -279,8 +260,8 @@ const getAxisLockedOffset = (editor, session, offset) => {
 };
 
 export const updateMoveSelection = (
-  editor,
-  session,
+  editor: Editor,
+  session: MoveSelectionSession | null | undefined,
   {
     delta = undefined,
     dragEvents = undefined,
@@ -289,7 +270,7 @@ export const updateMoveSelection = (
     offset = undefined,
     snap = false,
     top = undefined,
-  } = {}
+  }: SelectionDragOptions = {}
 ) => {
   return measurePerf(PERF_SPANS.transformMoveAbsolute, () => {
     if (!session) {
@@ -333,11 +314,14 @@ export const updateMoveSelection = (
   });
 };
 
-export const moveSelectionBy = (editor, { x = 0, y = 0 } = {}) => {
+export const moveSelectionBy = (
+  editor: Editor,
+  { x = 0, y = 0 }: { x?: number; y?: number } = {}
+) => {
   return measurePerf(PERF_SPANS.transformMoveBy, () => {
     const effectiveSelectedNodeIds = [
       ...new Set(
-        editor.getEffectiveSelectionNodeIds().flatMap((id) => {
+        editor.getEffectiveSelectionNodeIds().flatMap((id: string) => {
           const node = editor.getNode(id);
 
           return isArtboardNode(node)
@@ -359,7 +343,7 @@ export const moveSelectionBy = (editor, { x = 0, y = 0 } = {}) => {
     }
 
     editor.run(() => {
-      editor.updateNodes(effectiveSelectedNodeIds, (node) => ({
+      editor.updateNodes(effectiveSelectedNodeIds, (node: NodeDocument) => ({
         transform: {
           x: round(getNodeX(node) + x, 2),
           y: round(getNodeY(node) + y, 2),

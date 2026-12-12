@@ -49,7 +49,10 @@ const handleLayerDoubleClick = ({
 
   editor.setFocusedGroup(getFocusParentId(node.parentId));
 
-  if (editor.getNodeEditCapabilities(nodeId)?.canEditText) {
+  if (
+    node.type === "text" &&
+    editor.getNodeEditCapabilities(nodeId)?.canEditText
+  ) {
     editor.startEditing(node);
     return;
   }

@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { isContainerNode } from "../nodes/node-tree";
 import {
   getNodeRotation,
@@ -6,11 +8,25 @@ import {
   getNodeX,
   getNodeY,
 } from "../nodes/text/model";
+import type { Bounds, BoundsEdges, Point } from "../primitives/geometry-types";
 import { getLocalBoundsCenter } from "../primitives/rotation";
+import type { AffineMatrix, BaseNodeWithBBox } from "./transform-session-types";
 
-export const IDENTITY_MATRIX = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+export type { AffineMatrix } from "./transform-session-types";
 
-export const multiplyMatrix = (left, right) => {
+export const IDENTITY_MATRIX: AffineMatrix = {
+  a: 1,
+  b: 0,
+  c: 0,
+  d: 1,
+  e: 0,
+  f: 0,
+};
+
+export const multiplyMatrix = (
+  left: AffineMatrix,
+  right: AffineMatrix
+): AffineMatrix => {
   return {
     a: left.a * right.a + left.c * right.b,
     b: left.b * right.a + left.d * right.b,
@@ -21,14 +37,17 @@ export const multiplyMatrix = (left, right) => {
   };
 };
 
-export const applyMatrixToPoint = (matrix, point) => {
+export const applyMatrixToPoint = (
+  matrix: AffineMatrix,
+  point: Point
+): Point => {
   return {
     x: matrix.a * point.x + matrix.c * point.y + matrix.e,
     y: matrix.b * point.x + matrix.d * point.y + matrix.f,
   };
 };
 
-export const invertMatrix = (matrix) => {
+export const invertMatrix = (matrix: AffineMatrix): AffineMatrix | null => {
   const determinant = matrix.a * matrix.d - matrix.b * matrix.c;
 
   if (Math.abs(determinant) < 0.000001) {
@@ -45,11 +64,14 @@ export const invertMatrix = (matrix) => {
   };
 };
 
-export const getMatrixRotation = (matrix) => {
+export const getMatrixRotation = (matrix: AffineMatrix) => {
   return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
 };
 
-export const getNodeLocalMatrix = (node, bbox) => {
+export const getNodeLocalMatrix = (
+  node: NodeDocument | null | undefined,
+  bbox: BoundsEdges | null | undefined
+): AffineMatrix => {
   if (!(node && bbox)) {
     return IDENTITY_MATRIX;
   }
@@ -75,7 +97,10 @@ export const getNodeLocalMatrix = (node, bbox) => {
   };
 };
 
-export const getTransformedBounds = (matrix, bounds) => {
+export const getTransformedBounds = (
+  matrix: AffineMatrix,
+  bounds: BoundsEdges | null | undefined
+): Bounds | null => {
   if (!bounds) {
     return null;
   }
@@ -103,7 +128,10 @@ export const getTransformedBounds = (matrix, bounds) => {
   };
 };
 
-const unionBounds = (left, right) => {
+const unionBounds = (
+  left: Bounds | null,
+  right: Bounds | null
+): Bounds | null => {
   if (!left) {
     return right;
   }
@@ -128,16 +156,17 @@ const unionBounds = (left, right) => {
 };
 
 export const getNodeLocalTransformBounds = (
-  editor,
-  nodeId,
-  baseNodes = null,
-  visitedNodeIds = new Set()
-) => {
+  editor: Editor,
+  nodeId: string,
+  baseNodes: Map<string, BaseNodeWithBBox> | null = null,
+  visitedNodeIds = new Set<string>()
+): Bounds | null => {
   if (visitedNodeIds.has(nodeId)) {
     return null;
   }
 
-  const node = baseNodes?.get(nodeId) || editor.getNode(nodeId);
+  const baseNode = baseNodes?.get(nodeId);
+  const node = baseNode || editor.getNode(nodeId);
 
   if (!node) {
     return null;
@@ -145,7 +174,7 @@ export const getNodeLocalTransformBounds = (
 
   if (!isContainerNode(node)) {
     return (
-      node.bbox ||
+      baseNode?.bbox ||
       editor.getNodeTransformBounds(nodeId) ||
       editor.getNodeRenderGeometry(nodeId)?.bbox ||
       null
@@ -156,7 +185,7 @@ export const getNodeLocalTransformBounds = (
 
   const bounds = editor
     .getChildNodeIds(nodeId)
-    .reduce((currentBounds, childId) => {
+    .reduce((currentBounds: Bounds | null, childId: string) => {
       const childNode = baseNodes?.get(childId) || editor.getNode(childId);
       const childBounds = getNodeLocalTransformBounds(
         editor,

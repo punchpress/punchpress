@@ -1,11 +1,12 @@
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
+import type { Editor } from "../editor";
 import { clamp } from "../primitives/math";
 import { applyViewport } from "./viewport-move";
 
 const MAX_WHEEL_ZOOM_STEP = 10;
 const WHEEL_ZOOM_DIVISOR = 100;
 
-const getViewportClientRect = (editor) => {
+const getViewportClientRect = (editor: Editor): DOMRect | null => {
   const viewer = editor.viewerRef;
   const container = viewer?.getContainer?.();
 
@@ -16,7 +17,7 @@ const getViewportClientRect = (editor) => {
   return editor.hostRef?.getBoundingClientRect?.() || null;
 };
 
-const getLinearWheelZoomDelta = (deltaY) => {
+const getLinearWheelZoomDelta = (deltaY: number) => {
   const sign = Math.sign(deltaY);
   const distance = Math.min(MAX_WHEEL_ZOOM_STEP, Math.abs(deltaY));
 
@@ -31,6 +32,14 @@ const getWheelZoomViewport = ({
   rect,
   scrollLeft,
   scrollTop,
+}: {
+  clientX: number;
+  clientY: number;
+  currentZoom: number;
+  deltaY: number;
+  rect: DOMRect | null;
+  scrollLeft: number;
+  scrollTop: number;
 }) => {
   if (!(rect && currentZoom > 0)) {
     return null;
@@ -61,7 +70,14 @@ const getWheelZoomViewport = ({
   };
 };
 
-export const zoomViewportFromWheel = (editor, { clientX, clientY, deltaY }) => {
+export const zoomViewportFromWheel = (
+  editor: Editor,
+  {
+    clientX,
+    clientY,
+    deltaY,
+  }: { clientX: number; clientY: number; deltaY: number }
+) => {
   const viewer = editor.viewerRef;
   if (!viewer) {
     return false;

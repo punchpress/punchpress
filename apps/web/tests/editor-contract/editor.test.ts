@@ -1099,7 +1099,7 @@ describe("Editor vector resize behavior", () => {
     ]);
 
     editor.select("vector-resize-node");
-    editor.resizeSelectionFromCorner({
+    void editor.resizeSelectionFromCorner({
       corner: "se",
       scale: 1.5,
     });

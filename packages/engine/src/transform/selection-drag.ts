@@ -1,5 +1,6 @@
 import { duplicateForDrag } from "../document/node-actions";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import type { Editor } from "../editor";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { reparentAcrossArtboardEdges } from "./artboard-reparent";
@@ -8,17 +9,10 @@ import {
   commitMoveSelection,
   updateMoveSelection,
 } from "./move-selection";
-
-type SelectionDragOptions = {
-  cancel?: boolean;
-  delta?: { x: number; y: number };
-  dragEvents?: any;
-  left?: number;
-  lockAxis?: boolean;
-  offset?: { x: number; y: number };
-  snap?: boolean;
-  top?: number;
-};
+import type {
+  SelectionDragOptions,
+  SelectionDragSession,
+} from "./transform-session-types";
 
 const hasAbsoluteMoveInput = ({
   dragEvents = undefined,
@@ -28,7 +22,7 @@ const hasAbsoluteMoveInput = ({
 }: SelectionDragOptions = {}) => {
   return Boolean(
     offset ||
-    dragEvents?.length > 0 ||
+    (dragEvents && dragEvents.length > 0) ||
     (Number.isFinite(left) && Number.isFinite(top))
   );
 };
@@ -52,9 +46,17 @@ const hasVisibleMoveInput = ({
 };
 
 export const beginSelectionDrag = (
-  editor,
-  { duplicate = false, nodeId = undefined, nodeIds = undefined } = {}
-) => {
+  editor: Editor,
+  {
+    duplicate = false,
+    nodeId = undefined,
+    nodeIds = undefined,
+  }: {
+    duplicate?: boolean;
+    nodeId?: string;
+    nodeIds?: readonly string[];
+  } = {}
+): SelectionDragSession | null => {
   return measurePerf(PERF_SPANS.transformDragBegin, () => {
     finishEditingIfNeeded(editor);
 
@@ -94,8 +96,8 @@ export const beginSelectionDrag = (
 };
 
 export const updateSelectionDrag = (
-  editor,
-  session,
+  editor: Editor,
+  session: SelectionDragSession | null | undefined,
   options: SelectionDragOptions = {}
 ) => {
   return measurePerf(PERF_SPANS.transformDragUpdate, () => {
@@ -123,8 +125,8 @@ export const updateSelectionDrag = (
 };
 
 export const endSelectionDrag = (
-  editor,
-  session,
+  editor: Editor,
+  session: SelectionDragSession | null | undefined,
   options: SelectionDragOptions = {}
 ) => {
   return measurePerf(PERF_SPANS.transformDragEnd, () => {

@@ -27,18 +27,19 @@ export const createEdgeMap = (
 
   const getTile = (tileX: number, tileY: number) => {
     const key = tileY * columns + tileX;
-    let tile = tiles.get(key);
+    const cached = tiles.get(key);
 
-    if (!tile) {
-      tile = computeTile(plane, tileX, tileY, readPixels);
-
-      if (!tile) {
-        return null;
-      }
-
-      tiles.set(key, tile);
+    if (cached) {
+      return cached;
     }
 
+    const tile = computeTile(plane, tileX, tileY, readPixels);
+
+    if (!tile) {
+      return null;
+    }
+
+    tiles.set(key, tile);
     return tile;
   };
 

@@ -47,9 +47,9 @@ export const importImage = (
     ? sniffImage(decoded.bytes, decoded.declared)
     : { format: decoded?.declared ?? "unknown", kind: "unsupported" };
 
-  if (image.kind === "unsupported") {
+  if (image.kind === "unsupported" || !decoded?.bytes) {
     session.report.count({
-      format: image.format,
+      format: image.kind === "unsupported" ? image.format : "unknown",
       kind: "unsupported-image",
       path: scope.path,
     });

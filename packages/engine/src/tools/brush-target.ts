@@ -1,147 +1,40 @@
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
+import type {
+  ArtboardNodeDocument,
+  ImageNodeDocument,
+  NodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { createDefaultImageNode } from "../nodes/image/model";
 import { getNodeSourceKind } from "../nodes/node-capabilities";
+import type { Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
-import {
-  getNodeLocalPoint,
-  getNodeTransformForPinnedWorldPoint,
-  getNodeWorldPoint,
-} from "../primitives/rotation";
 import { TRANSPARENT_1PX_PNG_DATA_URL } from "./brush-runtime";
+import { getOwningFrame } from "./brush-target-bounds";
+
+export {
+  getArtboardClipSourceRect,
+  getImageLocalClipBounds,
+  getImageLocalClipPolygon,
+  getImageLocalPoint,
+  getImageNodeCroppedToSourceRect,
+  getNodeArtboardClipBounds,
+  getRasterSurfaceBounds,
+  getRasterSurfacePixelSize,
+  getRasterWritableBounds,
+  getRasterWritablePolygon,
+} from "./brush-target-bounds";
+
+export type RasterTargetState =
+  | { enabled: false; kind: "invalid" }
+  | { enabled: true; frameId: string; kind: "create" }
+  | { enabled: true; frameId: string; kind: "materialize"; nodeId: string }
+  | { enabled: true; kind: "existing"; nodeId: string }
+  | { enabled: true; kind: "mask"; nodeId: string };
 
 const BRUSH_LAYER_PADDING_MULTIPLIER = 2;
 
-const getInitialBrushLayerMargin = (settings) => {
+const getInitialBrushLayerMargin = (settings: { size: number }) => {
   return Math.max(2, Math.ceil(settings.size * BRUSH_LAYER_PADDING_MULTIPLIER));
-};
-
-export const getImageLocalPoint = (node, point) => {
-  return getNodeLocalPoint(node, getImageNodeBounds(node), point);
-};
-
-const getOwningFrame = (editor, node) => {
-  let parent = node?.parentId ? editor.getNode(node.parentId) : null;
-
-  while (parent) {
-    if (parent.type === "artboard") {
-      return parent;
-    }
-
-    parent = parent.parentId ? editor.getNode(parent.parentId) : null;
-  }
-
-  return null;
-};
-
-export const getNodeArtboardClipBounds = (editor, node) => {
-  const frame = getOwningFrame(editor, node);
-
-  if (!frame) {
-    return null;
-  }
-
-  return editor.getNodeWorldBounds(frame.id) || null;
-};
-
-export const getImageLocalClipPolygon = (editor, node) => {
-  const bounds = getNodeArtboardClipBounds(editor, node);
-
-  if (!bounds) {
-    return null;
-  }
-
-  return [
-    getImageLocalPoint(node, { x: bounds.minX, y: bounds.minY }),
-    getImageLocalPoint(node, { x: bounds.maxX, y: bounds.minY }),
-    getImageLocalPoint(node, { x: bounds.maxX, y: bounds.maxY }),
-    getImageLocalPoint(node, { x: bounds.minX, y: bounds.maxY }),
-  ];
-};
-
-export const getImageLocalClipBounds = (editor, node) => {
-  const points = getImageLocalClipPolygon(editor, node);
-
-  if (!points) {
-    return null;
-  }
-
-  return {
-    maxX: Math.max(...points.map((point) => point.x)),
-    maxY: Math.max(...points.map((point) => point.y)),
-    minX: Math.min(...points.map((point) => point.x)),
-    minY: Math.min(...points.map((point) => point.y)),
-  };
-};
-
-export const getArtboardClipSourceRect = (editor, node) => {
-  const clipBounds = getImageLocalClipBounds(editor, node);
-
-  if (!(node?.type === "image" && clipBounds)) {
-    return null;
-  }
-
-  const minX = Math.max(0, Math.floor(clipBounds.minX));
-  const minY = Math.max(0, Math.floor(clipBounds.minY));
-  const maxX = Math.min(node.width, Math.ceil(clipBounds.maxX));
-  const maxY = Math.min(node.height, Math.ceil(clipBounds.maxY));
-
-  if (maxX <= minX || maxY <= minY) {
-    return {
-      height: 1,
-      width: 1,
-      x: Math.max(0, Math.min(node.width - 1, minX)),
-      y: Math.max(0, Math.min(node.height - 1, minY)),
-    };
-  }
-
-  const width = maxX - minX;
-  const height = maxY - minY;
-
-  if (
-    minX === 0 &&
-    minY === 0 &&
-    width === node.width &&
-    height === node.height
-  ) {
-    return null;
-  }
-
-  return {
-    height,
-    width,
-    x: minX,
-    y: minY,
-  };
-};
-
-export const getImageNodeCroppedToSourceRect = (node, sourceRect) => {
-  if (!(node?.type === "image" && sourceRect)) {
-    return node;
-  }
-
-  const pinnedWorldPoint = getNodeWorldPoint(node, getImageNodeBounds(node), {
-    x: sourceRect.x,
-    y: sourceRect.y,
-  });
-  const nextNode = {
-    ...node,
-    height: sourceRect.height,
-    width: sourceRect.width,
-  };
-  const transform = getNodeTransformForPinnedWorldPoint(
-    nextNode,
-    getImageNodeBounds(nextNode),
-    { x: 0, y: 0 },
-    pinnedWorldPoint
-  );
-
-  return {
-    ...nextNode,
-    transform: {
-      ...node.transform,
-      ...transform,
-    },
-  };
 };
 
 const createBrushImageNode = ({
@@ -154,15 +47,15 @@ const createBrushImageNode = ({
   settings,
   visible,
 }: {
-  artboard?: any;
+  artboard?: ArtboardNodeDocument | null;
   id?: string;
   name?: string;
   opacity?: number;
   parentId: string;
-  point: { x: number; y: number };
+  point: Point;
   settings: { size: number };
   visible?: boolean;
-}) => {
+}): ImageNodeDocument => {
   const margin = getInitialBrushLayerMargin(settings);
   const minX = artboard
     ? Math.max(point.x - margin, artboard.transform.x)
@@ -201,7 +94,10 @@ const createBrushImageNode = ({
   };
 };
 
-const isFrameWritable = (editor, frame) => {
+const isFrameWritable = (
+  editor: Editor,
+  frame: NodeDocument | null | undefined
+): frame is ArtboardNodeDocument => {
   return Boolean(
     frame?.type === "artboard" &&
     !frame.locked &&
@@ -209,11 +105,14 @@ const isFrameWritable = (editor, frame) => {
   );
 };
 
-const isNodeTreeUnlocked = (editor, node) => {
-  let current = node;
+const isNodeTreeUnlocked = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+) => {
+  let current: NodeDocument | null | undefined = node;
 
   while (current) {
-    if (current.locked === true) {
+    if ("locked" in current && current.locked === true) {
       return false;
     }
 
@@ -226,8 +125,12 @@ const isNodeTreeUnlocked = (editor, node) => {
   return true;
 };
 
-const isRasterWritable = (editor, node) => {
+const isRasterWritable = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+): node is ImageNodeDocument => {
   if (!(
+    node &&
     getNodeSourceKind(node) === "raster" &&
     editor.isNodeEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
@@ -244,11 +147,9 @@ const isRasterWritable = (editor, node) => {
 // Brush and Eraser paint the active layer's mask while it is the edit
 // target, and its pixels (or a new layer) otherwise.
 export const getRasterTargetState = (
-  editor,
-  {
-    tool = editor.activeTool,
-  }: { point?: { x: number; y: number } | null; tool?: string } = {}
-) => {
+  editor: Editor,
+  { tool = editor.activeTool }: { point?: Point | null; tool?: string } = {}
+): RasterTargetState => {
   const maskTarget = editor.getMaskTarget();
 
   if (
@@ -258,7 +159,7 @@ export const getRasterTargetState = (
   ) {
     const node = editor.getNode(maskTarget.nodeId);
 
-    return maskTarget.part === "mask" && isMaskWritable(editor, node)
+    return maskTarget.part === "mask" && node && isMaskWritable(editor, node)
       ? { enabled: true, kind: "mask", nodeId: node.id }
       : { enabled: false, kind: "invalid" };
   }
@@ -266,18 +167,23 @@ export const getRasterTargetState = (
   return getContentRasterTargetState(editor, { tool });
 };
 
-const isMaskWritable = (editor, node) =>
+const isMaskWritable = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+) =>
   Boolean(
-    node?.mask &&
+    node &&
+    "mask" in node &&
+    node.mask &&
     editor.isNodeEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
     !editor.getRasterResizeState?.(node.id)
   );
 
 export const getContentRasterTargetState = (
-  editor,
-  { tool = editor.activeTool }
-) => {
+  editor: Editor,
+  { tool = editor.activeTool }: { tool?: string } = {}
+): RasterTargetState => {
   if (!(tool === "brush" || tool === "eraser")) {
     return { enabled: false, kind: "invalid" };
   }
@@ -296,7 +202,7 @@ export const getContentRasterTargetState = (
     return { enabled: false, kind: "invalid" };
   }
 
-  if (getNodeSourceKind(activeNode) === "empty") {
+  if (activeNode && getNodeSourceKind(activeNode) === "empty") {
     const frame = getOwningFrame(editor, activeNode);
 
     return isFrameWritable(editor, frame) &&
@@ -325,9 +231,9 @@ export const getContentRasterTargetState = (
 };
 
 export const resolveBrushTarget = (
-  editor,
-  point,
-  settings,
+  editor: Editor,
+  point: Point,
+  settings: { size: number },
   tool = editor.activeTool
 ) => {
   const state = getRasterTargetState(editor, { point, tool });
@@ -335,13 +241,20 @@ export const resolveBrushTarget = (
   return resolveBrushTargetState(editor, state, point, settings);
 };
 
-export const resolveBrushTargetState = (editor, state, point, settings) => {
-  if (!state.enabled) {
+export const resolveBrushTargetState = (
+  editor: Editor,
+  state: RasterTargetState,
+  point: Point,
+  settings: { size: number }
+): ImageNodeDocument | null => {
+  if (!state.enabled || state.kind === "mask") {
     return null;
   }
 
   if (state.kind === "existing") {
-    return editor.getNode(state.nodeId);
+    const existingNode = editor.getNode(state.nodeId);
+
+    return existingNode?.type === "image" ? existingNode : null;
   }
 
   const frame = editor.getNode(state.frameId);
@@ -377,109 +290,10 @@ export const resolveBrushTargetState = (editor, state, point, settings) => {
   });
 };
 
-export const getRasterWritableBounds = (editor, node) => {
-  if (node?.type !== "image") {
-    return null;
-  }
-
-  const clipBounds = getImageLocalClipBounds(editor, node);
-
-  if (clipBounds) {
-    return {
-      height: Math.max(0, clipBounds.maxY - clipBounds.minY),
-      width: Math.max(0, clipBounds.maxX - clipBounds.minX),
-      x: clipBounds.minX,
-      y: clipBounds.minY,
-    };
-  }
-
-  const hasStoredWritableBounds =
-    Number.isFinite(node.writableX) &&
-    Number.isFinite(node.writableY) &&
-    Number.isFinite(node.writableWidth) &&
-    Number.isFinite(node.writableHeight) &&
-    node.writableWidth > 0 &&
-    node.writableHeight > 0;
-
-  return {
-    height: hasStoredWritableBounds ? node.writableHeight : node.height,
-    width: hasStoredWritableBounds ? node.writableWidth : node.width,
-    x: hasStoredWritableBounds ? node.writableX : 0,
-    y: hasStoredWritableBounds ? node.writableY : 0,
-  };
-};
-
-export const getRasterSurfaceBounds = (editor, node) => {
-  if (node?.type !== "image") {
-    return null;
-  }
-
-  const sourceBounds = {
-    height: node.baseHeight ?? node.height,
-    width: node.baseWidth ?? node.width,
-    x: node.baseX ?? 0,
-    y: node.baseY ?? 0,
-  };
-  const writableBounds = getRasterWritableBounds(editor, node);
-
-  if (!writableBounds) {
-    return sourceBounds;
-  }
-
-  const x = Math.min(sourceBounds.x, writableBounds.x);
-  const y = Math.min(sourceBounds.y, writableBounds.y);
-  const maxX = Math.max(
-    sourceBounds.x + sourceBounds.width,
-    writableBounds.x + writableBounds.width
-  );
-  const maxY = Math.max(
-    sourceBounds.y + sourceBounds.height,
-    writableBounds.y + writableBounds.height
-  );
-
-  return { height: maxY - y, width: maxX - x, x, y };
-};
-
-export const getRasterSurfacePixelSize = (editor, node) => {
-  const bounds = getRasterSurfaceBounds(editor, node);
-
-  if (!(bounds && node?.type === "image")) {
-    return null;
-  }
-
-  const sourceWidth = node.baseWidth ?? node.width;
-  const sourceHeight = node.baseHeight ?? node.height;
-  const scaleX = (node.pixelWidth ?? sourceWidth) / sourceWidth;
-  const scaleY = (node.pixelHeight ?? sourceHeight) / sourceHeight;
-
-  return {
-    height: Math.max(1, Math.ceil(bounds.height * scaleY)),
-    width: Math.max(1, Math.ceil(bounds.width * scaleX)),
-  };
-};
-
-export const getRasterWritablePolygon = (editor, node) => {
-  if (node?.type !== "image") {
-    return null;
-  }
-
-  const framePolygon = getImageLocalClipPolygon(editor, node);
-
-  if (framePolygon) {
-    return framePolygon;
-  }
-
-  const bounds = getRasterWritableBounds(editor, node);
-
-  return [
-    { x: bounds.x, y: bounds.y },
-    { x: bounds.x + bounds.width, y: bounds.y },
-    { x: bounds.x + bounds.width, y: bounds.y + bounds.height },
-    { x: bounds.x, y: bounds.y + bounds.height },
-  ];
-};
-
-export const materializeBrushTarget = (editor, targetNode) => {
+export const materializeBrushTarget = (
+  editor: Editor,
+  targetNode: ImageNodeDocument
+) => {
   const existingNode = editor.getNode(targetNode.id);
   const activeTool = editor.activeTool;
 

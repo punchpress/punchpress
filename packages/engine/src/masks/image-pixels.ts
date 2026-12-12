@@ -1,3 +1,5 @@
+import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
 import {
   decodePngBytes,
@@ -11,7 +13,7 @@ export interface ImagePixels extends RgbaPixels {
   bounds: RasterRect;
 }
 
-const getSourceBounds = (node): RasterRect => ({
+const getSourceBounds = (node: ImageNodeDocument): RasterRect => ({
   height: node.baseHeight ?? node.height,
   width: node.baseWidth ?? node.width,
   x: node.baseX ?? 0,
@@ -22,12 +24,15 @@ const getSourceBounds = (node): RasterRect => ({
 // otherwise the image's PNG. Fully transparent resident pixels take their
 // color from the PNG where it lines up, since Canvas2D stores premultiplied
 // color and loses it.
-export const readImagePixels = (editor, node): ImagePixels | null => {
+export const readImagePixels = (
+  editor: Editor,
+  node: ImageNodeDocument
+): ImagePixels | null => {
   const source = decodePngDataUrl(node.src);
   const sourceBounds = getSourceBounds(node);
   const resident = editor.rasterSurface?.readSurfacePixels?.(node.id) ?? null;
   const geometry = resident
-    ? editor.rasterSurface.getSurfaceGeometry?.(node.id, sourceBounds)
+    ? editor.rasterSurface?.getSurfaceGeometry?.(node.id, sourceBounds)
     : null;
 
   if (!(resident && geometry)) {
@@ -47,7 +52,9 @@ export const readImagePixels = (editor, node): ImagePixels | null => {
 // URL, with no resident surface). PNG bytes decode in JS, keeping color
 // under transparent pixels; other formats go to the browser's decoder. Null
 // when nothing can decode the image or it fails to load.
-export const decodeImagePixels = async (node): Promise<ImagePixels | null> => {
+export const decodeImagePixels = async (
+  node: ImageNodeDocument
+): Promise<ImagePixels | null> => {
   if (!node.src) {
     return null;
   }
@@ -91,8 +98,8 @@ const decodeWithBrowser = async (
 // surfaces swap in place and return the undo effect; headless images get a
 // new PNG in the same history step.
 export const writeImagePixels = (
-  editor,
-  node,
+  editor: Editor,
+  node: ImageNodeDocument,
   pixels: ImagePixels
 ): RasterHistoryPatch | null => {
   const patch =
@@ -102,7 +109,7 @@ export const writeImagePixels = (
     return patch;
   }
 
-  editor.getState().updateNodeById(node.id, (current) => ({
+  editor.getState().updateNodeById(node.id, (current: NodeDocument) => ({
     ...current,
     mimeType: "image/png",
     pixelHeight: pixels.height,

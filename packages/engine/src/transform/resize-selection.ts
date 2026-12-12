@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getBakedEffectContainers,
   scaleEffects,
@@ -7,13 +9,15 @@ import {
   scaleAbout,
   scaleResizedMasks,
 } from "../masks/mask-rebase";
-import {
-  buildNodeCapabilityGeometry,
-  getNodeFrameFromGeometry,
-} from "../nodes/node-capabilities";
 import { isArtboardNode, isContainerNode } from "../nodes/node-tree";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
+import type {
+  Point,
+  ResizeCorner,
+  ResizeDirection,
+  ResizeHandle,
+} from "../primitives/geometry-types";
 import {
   getCornerPointFromBounds,
   getResizeAnchorFromBounds,
@@ -22,77 +26,44 @@ import {
   getScaledGroupNodeUpdate,
   getScaledPathEditingNodeUpdate,
 } from "../primitives/group-resize";
-import { clamp } from "../primitives/math";
 import { getNodeWorldCenter } from "../primitives/resize-from-center";
 import { getNodeWorldPoint } from "../primitives/rotation";
 import { getResizedShapeNodeUpdate } from "../primitives/shape-resize";
 import { getRasterBoxResizeUpdate } from "../raster/resize";
 import { SNAP_SCREEN_PX, snapPoint } from "../snapping/snap-match";
 import { getNodeSnapBounds, getSnapTargets } from "../snapping/snap-targets";
+import type { NodePatch } from "../state/store/editor-store-types";
+import {
+  getMirroredDirection,
+  getMirroredHandle,
+  getPointerResizeScale,
+  getResizedArtboardNodeUpdate,
+  getScaledFixedAnchor,
+  getShapeBoxResizePreview,
+} from "./resize-selection-helpers";
+import type {
+  AggregateResizeSession,
+  ArtboardBoxResizeSession,
+  BaseNodeWithBBox,
+  RasterBoxResizeSession,
+  RasterScaleResizeSession,
+  ResizeSelectionSession,
+  ShapeBoxResizeSession,
+  SingleScaleResizeSession,
+} from "./transform-session-types";
 
-const CORNER_DIRECTION = {
+const CORNER_DIRECTION: Record<ResizeCorner, ResizeDirection> = {
   ne: [1, -1],
   nw: [-1, -1],
   se: [1, 1],
   sw: [-1, 1],
-} as const;
-
-const MIN_RESIZE_SCALE = 0.001;
-const MAX_RESIZE_SCALE = 20;
-
-const getResizedArtboardNodeUpdate = (
-  node,
-  bbox,
-  pointCanvas,
-  { fromCenter = false, handle }
-) => {
-  if (!(node && bbox && pointCanvas && handle)) {
-    return null;
-  }
-
-  let minX = bbox.minX;
-  let maxX = bbox.maxX;
-  let minY = bbox.minY;
-  let maxY = bbox.maxY;
-
-  if (fromCenter) {
-    const centerX = (bbox.minX + bbox.maxX) / 2;
-    const centerY = (bbox.minY + bbox.maxY) / 2;
-
-    if (handle.endsWith("w") || handle.endsWith("e")) {
-      const halfWidth = Math.max(Math.abs(pointCanvas.x - centerX), 0.5);
-      minX = centerX - halfWidth;
-      maxX = centerX + halfWidth;
-    }
-
-    if (handle.startsWith("n") || handle.startsWith("s")) {
-      const halfHeight = Math.max(Math.abs(pointCanvas.y - centerY), 0.5);
-      minY = centerY - halfHeight;
-      maxY = centerY + halfHeight;
-    }
-  } else if (handle.endsWith("w")) {
-    minX = Math.min(pointCanvas.x, bbox.maxX - 1);
-  } else if (handle.endsWith("e")) {
-    maxX = Math.max(pointCanvas.x, bbox.minX + 1);
-  }
-
-  if (handle.startsWith("n")) {
-    minY = Math.min(pointCanvas.y, bbox.maxY - 1);
-  } else if (handle.startsWith("s")) {
-    maxY = Math.max(pointCanvas.y, bbox.minY + 1);
-  }
-
-  return {
-    height: Math.round((maxY - minY) * 100) / 100,
-    transform: {
-      x: Math.round(minX * 100) / 100,
-      y: Math.round(minY * 100) / 100,
-    },
-    width: Math.round((maxX - minX) * 100) / 100,
-  };
 };
 
-const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
+const getArtboardBoxResizeSession = (
+  editor: Editor,
+  requestedNodeIds: readonly string[],
+  handle: ResizeHandle | undefined
+): ArtboardBoxResizeSession | null | undefined => {
   if (!(
     requestedNodeIds.length === 1 &&
     isArtboardNode(editor.getNode(requestedNodeIds[0])) &&
@@ -105,7 +76,7 @@ const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
   const artboardNode = editor.getNode(requestedNodeIds[0]);
   const bbox = artboardNode ? editor.getNodeWorldBounds(artboardNode.id) : null;
 
-  if (!(artboardNode && bbox)) {
+  if (!(artboardNode?.type === "artboard" && bbox)) {
     return null;
   }
 
@@ -118,36 +89,28 @@ const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
   };
 };
 
-// Handles come from the on-screen frame; a mirrored node's local frame runs
-// the other way on each flipped axis.
-const getMirroredHandle = (node, handle: string) => {
-  const flipX = (node.transform?.scaleX ?? 1) < 0;
-  const flipY = (node.transform?.scaleY ?? 1) < 0;
-
-  return handle.replace(/[nsew]/g, (side) => {
-    if (flipY && (side === "n" || side === "s")) {
-      return side === "n" ? "s" : "n";
-    }
-
-    if (flipX && (side === "e" || side === "w")) {
-      return side === "e" ? "w" : "e";
-    }
-
-    return side;
-  });
-};
-
-const getMirroredDirection = (node, direction: number[]) => {
-  return [
-    direction[0] * Math.sign(node.transform?.scaleX ?? 1),
-    direction[1] * Math.sign(node.transform?.scaleY ?? 1),
-  ];
-};
-
 const getSingleNodeResizeSession = (
-  editor,
-  { anchorCanvas, direction, handle, includesContainerSelection, nodeIds }
-) => {
+  editor: Editor,
+  {
+    anchorCanvas,
+    direction,
+    handle,
+    includesContainerSelection,
+    nodeIds,
+  }: {
+    anchorCanvas: Point;
+    direction?: ResizeDirection;
+    handle?: ResizeHandle;
+    includesContainerSelection: boolean;
+    nodeIds: readonly string[];
+  }
+):
+  | RasterBoxResizeSession
+  | RasterScaleResizeSession
+  | ShapeBoxResizeSession
+  | SingleScaleResizeSession
+  | null
+  | undefined => {
   if (!(nodeIds.length === 1 && !includesContainerSelection)) {
     return undefined;
   }
@@ -169,15 +132,18 @@ const getSingleNodeResizeSession = (
   }
 
   const resizeMode = editor.getNodeResizeMode(resizedNodeId);
-  const centerCanvas = getNodeWorldCenter(resizedNode, bbox);
+  const centerCanvas =
+    "transform" in resizedNode
+      ? getNodeWorldCenter(resizedNode, bbox)
+      : { ...anchorCanvas };
   const mirroredHandle = handle
     ? getMirroredHandle(resizedNode, handle)
-    : handle;
+    : undefined;
   const mirroredDirection = direction
     ? getMirroredDirection(resizedNode, direction)
-    : direction;
+    : undefined;
 
-  if (resizedNode.type === "image" && handle) {
+  if (resizedNode.type === "image" && mirroredHandle) {
     return {
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
@@ -188,19 +154,23 @@ const getSingleNodeResizeSession = (
     };
   }
 
-  if (resizedNode.type === "image" && direction) {
+  if (resizedNode.type === "image" && mirroredDirection) {
     return {
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
       baseNode: { ...resizedNode },
       centerCanvas,
-      direction: [...mirroredDirection],
+      direction: [mirroredDirection[0], mirroredDirection[1]],
       mode: "raster-scale",
       nodeIds: [resizedNodeId],
     };
   }
 
-  if (resizeMode === "bounds" && resizedNode.type === "shape" && handle) {
+  if (
+    resizeMode === "bounds" &&
+    resizedNode.type === "shape" &&
+    mirroredHandle
+  ) {
     return {
       anchorCanvas: { ...anchorCanvas },
       baseBBox: { ...bbox },
@@ -212,8 +182,9 @@ const getSingleNodeResizeSession = (
   }
 
   if (!(
-    resizeMode === "scale" ||
-    (resizeMode === "bounds" && resizedNode.type === "shape" && direction)
+    mirroredDirection &&
+    (resizeMode === "scale" ||
+      (resizeMode === "bounds" && resizedNode.type === "shape"))
   )) {
     return null;
   }
@@ -223,54 +194,38 @@ const getSingleNodeResizeSession = (
     baseBBox: { ...bbox },
     baseNode: { ...resizedNode },
     centerCanvas,
-    direction: [...mirroredDirection],
+    direction: [mirroredDirection[0], mirroredDirection[1]],
+    mode: "single-scale",
     nodeIds: [resizedNodeId],
     pathEditing: editor.isPathEditing(resizedNodeId),
   };
 };
 
-const isAggregateResizeSession = (session) => {
-  return Boolean(session?.baseNodes);
+const isAggregateResizeSession = (
+  session: ResizeSelectionSession | null | undefined
+): session is AggregateResizeSession => {
+  return session?.mode === "aggregate";
 };
 
-const mergeNodeUpdate = (node, nodeUpdate) => {
-  return {
-    ...node,
-    ...nodeUpdate,
-    transform: {
-      ...node.transform,
-      ...(nodeUpdate?.transform || {}),
-    },
-  };
-};
-
-const getShapeBoxResizePreview = (baseNode, nodeUpdate) => {
-  if (!(baseNode && nodeUpdate)) {
-    return null;
-  }
-
-  const previewNode = mergeNodeUpdate(baseNode, nodeUpdate);
-  const geometry = buildNodeCapabilityGeometry(previewNode);
-
-  return {
-    renderFrame: getNodeFrameFromGeometry(previewNode, geometry, "render"),
-    transformFrame: getNodeFrameFromGeometry(
-      previewNode,
-      geometry,
-      "transform"
-    ),
-  };
-};
-
-const setShapeBoxResizePreview = (editor, session, nodeUpdate) => {
-  const nodeId = session?.nodeIds?.[0];
-  const frames = getShapeBoxResizePreview(session?.baseNode, nodeUpdate);
+const setShapeBoxResizePreview = (
+  editor: Editor,
+  session:
+    | RasterBoxResizeSession
+    | RasterScaleResizeSession
+    | ShapeBoxResizeSession,
+  nodeUpdate: NodePatch
+) => {
+  const nodeId = session.nodeIds[0];
+  const frames = getShapeBoxResizePreview(session.baseNode, nodeUpdate);
 
   if (!(nodeId && frames?.renderFrame && frames?.transformFrame)) {
     return [];
   }
 
-  session.previewNodeUpdate = nodeUpdate;
+  if (session.mode === "shape-box" || session.mode === "raster-scale") {
+    session.previewNodeUpdate = nodeUpdate;
+  }
+
   editor.setSelectionDragPreview({
     effectiveNodeIdSet: new Set([nodeId]),
     nodeIdSet: new Set([nodeId]),
@@ -285,8 +240,12 @@ const setShapeBoxResizePreview = (editor, session, nodeUpdate) => {
   return [nodeId];
 };
 
-const setResizeSelectionPreview = (editor, session, scale) => {
-  if (!(isAggregateResizeSession(session) && Number.isFinite(scale))) {
+const setResizeSelectionPreview = (
+  editor: Editor,
+  session: AggregateResizeSession,
+  scale: number
+) => {
+  if (!Number.isFinite(scale)) {
     return [];
   }
 
@@ -306,7 +265,7 @@ const setResizeSelectionPreview = (editor, session, scale) => {
 };
 
 export const beginResizeSelection = (
-  editor,
+  editor: Editor,
   {
     anchorCanvas = undefined,
     direction = undefined,
@@ -314,8 +273,15 @@ export const beginResizeSelection = (
     nodeId = undefined,
     nodeIds = undefined,
     pointerCanvas = undefined,
+  }: {
+    anchorCanvas?: Point;
+    direction?: ResizeDirection;
+    handle?: ResizeHandle;
+    nodeId?: string;
+    nodeIds?: readonly string[];
+    pointerCanvas?: Point;
   } = {}
-) => {
+): ResizeSelectionSession | null => {
   return measurePerf(PERF_SPANS.transformResizeBegin, () => {
     const session = beginResizeSelectionMeasured(editor, {
       anchorCanvas,
@@ -341,16 +307,22 @@ export const beginResizeSelection = (
 };
 
 const beginResizeSelectionMeasured = (
-  editor,
+  editor: Editor,
   {
     anchorCanvas = undefined,
     direction = undefined,
     handle = undefined,
     nodeId = undefined,
     nodeIds = undefined,
+  }: {
+    anchorCanvas?: Point;
+    direction?: ResizeDirection;
+    handle?: ResizeHandle;
+    nodeId?: string;
+    nodeIds?: readonly string[];
   } = {}
-) => {
-  const requestedNodeIds =
+): ResizeSelectionSession | null => {
+  const requestedNodeIds: string[] =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
@@ -388,41 +360,41 @@ const beginResizeSelectionMeasured = (
   }
 
   const selectionBounds = editor.getSelectionBounds(requestedNodeIds);
+  const baseNodes = new Map<string, BaseNodeWithBBox>();
+
+  for (const resolvedNodeId of resolvedNodeIds) {
+    const baseNode = editor.getNode(resolvedNodeId);
+    const bbox = baseNode
+      ? editor.getNodeTransformBounds(resolvedNodeId)
+      : null;
+
+    if (baseNode && bbox) {
+      baseNodes.set(resolvedNodeId, { ...baseNode, bbox });
+    }
+  }
 
   return {
     anchorCanvas: { ...anchorCanvas },
+    baseNodes,
     centerCanvas: selectionBounds
       ? {
           x: (selectionBounds.minX + selectionBounds.maxX) / 2,
           y: (selectionBounds.minY + selectionBounds.maxY) / 2,
         }
       : { ...anchorCanvas },
-    pivotCanvas: { ...anchorCanvas },
-    baseNodes: new Map(
-      resolvedNodeIds.flatMap((resolvedNodeId) => {
-        const baseNode = editor.getNode(resolvedNodeId);
-        const bbox = baseNode
-          ? editor.getNodeTransformBounds(resolvedNodeId)
-          : null;
-
-        if (!(baseNode && bbox)) {
-          return [];
-        }
-
-        return [[resolvedNodeId, { ...baseNode, bbox }]];
-      })
-    ),
-    nodeIds: resolvedNodeIds.filter((resolvedNodeId) => {
+    mode: "aggregate",
+    nodeIds: resolvedNodeIds.filter((resolvedNodeId: string) => {
       return editor.getNodeTransformBounds(resolvedNodeId);
     }),
+    pivotCanvas: { ...anchorCanvas },
     previewNodeIds: requestedNodeIds,
     previewScale: 1,
   };
 };
 
 export const updateResizeSelection = (
-  editor,
-  session,
+  editor: Editor,
+  session: ResizeSelectionSession | null | undefined,
   {
     fromCenter = false,
     pointCanvas = undefined,
@@ -431,6 +403,14 @@ export const updateResizeSelection = (
     queueRefresh: _queueRefresh = undefined,
     scale = undefined,
     snap = false,
+  }: {
+    fromCenter?: boolean;
+    pointCanvas?: Point;
+    preserveAspectRatio?: boolean;
+    preview?: boolean;
+    queueRefresh?: boolean;
+    scale?: number;
+    snap?: boolean;
   } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformResizeUpdate, () =>
@@ -447,9 +427,7 @@ export const updateResizeSelection = (
   );
 };
 
-const BOX_RESIZE_MODES = new Set(["artboard-box", "raster-box", "shape-box"]);
-
-const clearResizeSnap = (editor, pointCanvas) => {
+const clearResizeSnap = (editor: Editor, pointCanvas: Point | undefined) => {
   editor.setSnapGuides([]);
   return pointCanvas;
 };
@@ -458,19 +436,22 @@ const clearResizeSnap = (editor, pointCanvas) => {
  * Snaps the dragged handle of an unrotated box resize to nearby edges and
  * centers along the axes that handle controls.
  */
-const getSnappedResizePoint = (editor, session, pointCanvas) => {
-  const handle = session?.handle;
-
+const getSnappedResizePoint = (
+  editor: Editor,
+  session: ResizeSelectionSession | null | undefined,
+  pointCanvas: Point | undefined
+) => {
   if (!(
     pointCanvas &&
-    handle &&
+    session &&
+    "handle" in session &&
     session.baseSnapBounds &&
-    BOX_RESIZE_MODES.has(session.mode) &&
-    !session.baseNode?.transform?.rotation
+    !session.baseNode.transform?.rotation
   )) {
     return clearResizeSnap(editor, pointCanvas);
   }
 
+  const handle = session.handle;
   session.snapTargets ??= getSnapTargets(editor, session.nodeIds);
   const result = snapPoint(pointCanvas, session.snapTargets, {
     axes: {
@@ -485,58 +466,21 @@ const getSnappedResizePoint = (editor, session, pointCanvas) => {
   return result.point;
 };
 
-/**
- * Uniform scale for the pointer relative to where the drag began, measured
- * from the opposite anchor, or from the center when scaling from center.
- */
-const getPointerResizeScale = (session, pointCanvas, fromCenter) => {
-  const pivot = fromCenter ? session.centerCanvas : session.anchorCanvas;
-  const start = session.startPointCanvas;
-
-  if (!(pointCanvas && start && pivot)) {
-    return null;
-  }
-
-  const startDistance = Math.hypot(start.x - pivot.x, start.y - pivot.y);
-
-  if (startDistance < 1e-6) {
-    return null;
-  }
-
-  return clamp(
-    Math.hypot(pointCanvas.x - pivot.x, pointCanvas.y - pivot.y) /
-      startDistance,
-    MIN_RESIZE_SCALE,
-    MAX_RESIZE_SCALE
-  );
-};
-
-/**
- * Where the opposite corner lands so scaling about it matches scaling about
- * the center.
- */
-const getScaledFixedAnchor = (session, scale, fromCenter) => {
-  const { anchorCanvas, centerCanvas } = session;
-
-  if (!(fromCenter && centerCanvas)) {
-    return anchorCanvas;
-  }
-
-  return {
-    x: centerCanvas.x + (anchorCanvas.x - centerCanvas.x) * scale,
-    y: centerCanvas.y + (anchorCanvas.y - centerCanvas.y) * scale,
-  };
-};
-
 const updateResizeSelectionMeasured = (
-  editor,
-  session,
+  editor: Editor,
+  session: ResizeSelectionSession | null | undefined,
   {
     fromCenter = false,
     pointCanvas = undefined,
     preserveAspectRatio = false,
     preview = false,
     scale: requestedScale = undefined,
+  }: {
+    fromCenter?: boolean;
+    pointCanvas?: Point;
+    preserveAspectRatio?: boolean;
+    preview?: boolean;
+    scale?: number;
   } = {}
 ) => {
   if (!session) {
@@ -622,7 +566,7 @@ const updateResizeSelectionMeasured = (
     return [nodeId];
   }
 
-  if ("direction" in session) {
+  if (session.mode === "single-scale") {
     if (!Number.isFinite(scale)) {
       return [];
     }
@@ -665,12 +609,15 @@ const updateResizeSelectionMeasured = (
   return [];
 };
 
-export const commitResizeSelection = (editor, session) => {
+export const commitResizeSelection = (
+  editor: Editor,
+  session: ResizeSelectionSession | null | undefined
+) => {
   return measurePerf(PERF_SPANS.transformResizeCommit, () => {
     editor.setSnapGuides([]);
 
     if (session?.mode === "raster-scale" || session?.mode === "raster-box") {
-      const nodeId = session.nodeIds?.[0];
+      const nodeId = session.nodeIds[0];
       const nodeUpdate = session.previewNodeUpdate;
 
       if (!(nodeId && nodeUpdate)) {
@@ -680,15 +627,19 @@ export const commitResizeSelection = (editor, session) => {
 
       return editor
         .resizeRaster(nodeId, {
-          height: nodeUpdate.height,
+          height:
+            typeof nodeUpdate.height === "number"
+              ? nodeUpdate.height
+              : undefined,
           transform: nodeUpdate.transform,
-          width: nodeUpdate.width,
+          width:
+            typeof nodeUpdate.width === "number" ? nodeUpdate.width : undefined,
         })
-        .then((didResize) => (didResize ? [nodeId] : []));
+        .then((didResize: boolean) => (didResize ? [nodeId] : []));
     }
 
     if (session?.mode === "shape-box") {
-      const nodeId = session.nodeIds?.[0];
+      const nodeId = session.nodeIds[0];
       const nodeUpdate = session.previewNodeUpdate;
 
       editor.setSelectionDragPreview(null);
@@ -724,26 +675,29 @@ export const commitResizeSelection = (editor, session) => {
     );
 
     editor.run(() => {
-      editor.updateNodes([...session.nodeIds, ...containers.keys()], (node) => {
-        const containerEffects = containers.get(node.id);
+      editor.updateNodes(
+        [...session.nodeIds, ...containers.keys()],
+        (node: NodeDocument) => {
+          const containerEffects = containers.get(node.id);
 
-        if (containerEffects) {
-          return { effects: scaleEffects(containerEffects, scale) };
+          if (containerEffects) {
+            return { effects: scaleEffects(containerEffects, scale) };
+          }
+
+          const baseNode = session.baseNodes.get(node.id);
+
+          if (!baseNode) {
+            return node;
+          }
+
+          return getScaledGroupNodeUpdate(
+            baseNode,
+            baseNode.bbox,
+            session.pivotCanvas,
+            scale
+          );
         }
-
-        const baseNode = session.baseNodes.get(node.id);
-
-        if (!baseNode) {
-          return node;
-        }
-
-        return getScaledGroupNodeUpdate(
-          baseNode,
-          baseNode.bbox,
-          session.pivotCanvas,
-          scale
-        );
-      });
+      );
       scaleResizedMasks(editor, session.baseNodes.values());
       carryMasks(
         editor,
@@ -758,24 +712,27 @@ export const commitResizeSelection = (editor, session) => {
 
 // Single-layer resizes edit the node live, so linked masks catch up once
 // from the gesture's base node.
-const scaleSessionMasks = (editor, session) => {
-  if (session?.baseNode && !session.masksScaled) {
+const scaleSessionMasks = (
+  editor: Editor,
+  session: ResizeSelectionSession | null | undefined
+) => {
+  if (session && "baseNode" in session && !session.masksScaled) {
     session.masksScaled = true;
     scaleResizedMasks(editor, [session.baseNode]);
   }
 };
 
 export const resizeSelectionFromCorner = (
-  editor,
-  { corner = "se", scale = 1 } = {}
+  editor: Editor,
+  { corner = "se", scale = 1 }: { corner?: ResizeCorner; scale?: number } = {}
 ) => {
-  const requestedSelectedNodeIds = editor.selectedNodeIds.filter((nodeId) => {
-    return editor.getNode(nodeId);
-  });
+  const requestedSelectedNodeIds = editor.selectedNodeIds.filter(
+    (nodeId: string) => editor.getNode(nodeId)
+  );
   const effectiveSelectedNodeIds = editor.getEffectiveSelectionNodeIds();
-  const includesContainerSelection = requestedSelectedNodeIds.some((nodeId) => {
-    return isContainerNode(editor.getNode(nodeId));
-  });
+  const includesContainerSelection = requestedSelectedNodeIds.some(
+    (nodeId: string) => isContainerNode(editor.getNode(nodeId))
+  );
 
   if (effectiveSelectedNodeIds.length === 0) {
     return [];
@@ -793,7 +750,7 @@ export const resizeSelectionFromCorner = (
       ? editor.getNodeTransformBounds(selectedNode.id)
       : null;
 
-    if (!(selectedNode && bbox)) {
+    if (!(selectedNode && bbox && "transform" in selectedNode)) {
       return [];
     }
 

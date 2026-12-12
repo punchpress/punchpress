@@ -1,8 +1,11 @@
-export const shouldFitFirstAddedNode = (editor) => {
-  return editor.nodes.every((node) => node.type === "empty");
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+
+export const shouldFitFirstAddedNode = (editor: Editor) => {
+  return editor.nodes.every((node: NodeDocument) => node.type === "empty");
 };
 
-export const fitFirstAddedNode = (editor, nodeId) => {
+export const fitFirstAddedNode = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {

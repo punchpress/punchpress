@@ -216,9 +216,9 @@ const createBoundedDabGenerator = (context: Readonly<RasterStrokeContext>) => {
 
 const containsTargetPoint = (
   context: Readonly<RasterStrokeContext>,
-  bounds,
-  point,
-  radius
+  bounds: Parameters<typeof containsPoint>[0],
+  point: RasterPoint,
+  radius: number
 ) =>
   containsPoint(bounds, point) &&
   (!context.target.writablePolygon ||

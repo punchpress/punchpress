@@ -1,3 +1,4 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { getNodeParentId } from "../nodes/node-tree";
 
 // Tracks which nodes changed between node-tree syncs so render clients can
@@ -14,6 +15,11 @@ export class NodeRevisionIndex {
     nodesById,
     previousChildIdsByParent,
     previousNodesById,
+  }: {
+    childIdsByParent: Map<string, string[]>;
+    nodesById: Map<string, NodeDocument>;
+    previousChildIdsByParent: Map<string, string[]>;
+    previousNodesById: Map<string, NodeDocument>;
   }) {
     const changedIds: string[] = [];
 
@@ -66,7 +72,7 @@ export class NodeRevisionIndex {
   // Changes when the node, any descendant, any child order beneath it, or any
   // ancestor node changes. Ancestors carry visibility, clipping, and artboard
   // frames that descendant art reads.
-  getArtRevision(nodesById, nodeId) {
+  getArtRevision(nodesById: Map<string, NodeDocument>, nodeId: string) {
     let revision = this.subtreeRevisionById.get(nodeId) ?? 0;
     let node = nodesById.get(nodeId);
 
@@ -79,8 +85,12 @@ export class NodeRevisionIndex {
     return revision;
   }
 
-  private bumpSubtree(nodesById, nodeId, revision) {
-    let currentId = nodeId;
+  private bumpSubtree(
+    nodesById: Map<string, NodeDocument>,
+    nodeId: string,
+    revision: number
+  ) {
+    let currentId: string | null = nodeId;
 
     while (
       currentId &&
@@ -88,7 +98,8 @@ export class NodeRevisionIndex {
       this.subtreeRevisionById.get(currentId) !== revision
     ) {
       this.subtreeRevisionById.set(currentId, revision);
-      currentId = getNodeParentId(nodesById.get(currentId));
+      const current = nodesById.get(currentId);
+      currentId = current ? getNodeParentId(current) : null;
     }
   }
 }

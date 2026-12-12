@@ -1,4 +1,7 @@
+import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getTopmostArtboardAtPoint } from "../nodes/artboard/artboard-hit-test";
+import type { Bounds, Point } from "../primitives/geometry-types";
 import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 import { round } from "../primitives/math";
 
@@ -8,12 +11,16 @@ import { round } from "../primitives/math";
  * images are scaled down to fit and kept inside that artboard. Child nodes
  * use world coordinates, so only `parentId` changes for non-image nodes.
  */
-export const placeNodesInArtboardAt = (editor, nodes, point) => {
-  const artboard = getTopmostArtboardAtPoint(editor, point);
+export const placeNodesInArtboardAt = <TNode extends NodeDocument>(
+  editor: Editor,
+  nodes: readonly TNode[],
+  point: Point | null | undefined
+): TNode[] => {
+  const artboard = point ? getTopmostArtboardAtPoint(editor, point) : null;
   const bounds = artboard ? editor.getNodeWorldBounds(artboard.id) : null;
 
   if (!(artboard && bounds)) {
-    return nodes;
+    return [...nodes];
   }
 
   const insertedNodeIds = new Set(nodes.map((node) => node.id));
@@ -25,13 +32,16 @@ export const placeNodesInArtboardAt = (editor, nodes, point) => {
 
     const parented = { ...node, parentId: artboard.id };
 
-    return node.type === "image"
-      ? fitImageInsideBounds(parented, bounds)
+    return parented.type === "image"
+      ? (fitImageInsideBounds(parented, bounds) as TNode)
       : parented;
   });
 };
 
-const fitImageInsideBounds = (node, bounds) => {
+const fitImageInsideBounds = (
+  node: ImageNodeDocument,
+  bounds: Bounds
+): ImageNodeDocument => {
   const scale = Math.min(
     1,
     bounds.width / node.width,
@@ -60,4 +70,5 @@ const fitImageInsideBounds = (node, bounds) => {
   };
 };
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);

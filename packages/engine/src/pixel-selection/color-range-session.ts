@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { RasterPlanePixels, RasterPoint } from "../raster/contracts";
 import { ColorRangeSamplerTool } from "../tools/selection/color-range-sampler-tool";
 import {
@@ -42,14 +43,14 @@ const THUMBNAIL_SIZE = 240;
  */
 export class ColorRangeSession {
   state: ColorRangeState | null = null;
-  private readonly editor;
+  private readonly editor: Editor;
   private pixels: RasterPlanePixels | null = null;
   /** Bumps per sample request so a slower, older one cannot land last. */
   private request = 0;
-  private readonly sampler;
+  private readonly sampler: ColorRangeSamplerTool;
   private thumbnail: RasterPlanePixels | null = null;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     this.editor = editor;
     this.sampler = new ColorRangeSamplerTool(editor);
   }

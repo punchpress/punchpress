@@ -20,7 +20,8 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const isCard = useSectionLook() === "card";
   const { warp, warpAvailable } = useEditorValue((editor) => {
-    const textNode = editor.getNode(nodeId);
+    const rawNode = editor.getNode(nodeId);
+    const textNode = rawNode?.type === "text" ? rawNode : null;
 
     return {
       warp: textNode?.warp ?? null,

@@ -1,5 +1,6 @@
+import type { Editor } from "../../editor";
 import { StateNode } from "../state-node";
-import { selectToolFromShortcut, Tool } from "../tool";
+import { selectToolFromShortcut, Tool, type ToolKeyDownInfo } from "../tool";
 import { MarqueeIdleState } from "./marquee-states";
 import { MovingSelectionState } from "./moving-selection-state";
 import {
@@ -32,7 +33,7 @@ class WandPointingState extends StateNode {
     const { gesture } = this.parent as SelectionGestureOwner;
 
     this.parent?.transition("idle");
-    this.editor.pixelSelection.magicWand(gesture.start, {
+    void this.editor.pixelSelection.magicWand(gesture.start, {
       mode: gesture.mode,
       planeId: gesture.plane.id,
     });
@@ -72,7 +73,7 @@ class MagicWandRootState extends StateNode {
 export class MagicWandTool extends Tool {
   readonly root: MagicWandRootState;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     super(editor);
     this.root = new MagicWandRootState(editor);
   }
@@ -107,7 +108,7 @@ export class MagicWandTool extends Tool {
     return getSelectionNudgeShortcuts(this.editor);
   }
 
-  override onKeyDown({ event, key }) {
+  override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

@@ -1,11 +1,13 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
 
 // A resident Canvas can hold unsaved pixels and predate the node's latest move
 // or growth, so it grows to cover the writable region instead of being decoded
 // again from the saved src. Whole-pixel margins keep the copy exact.
 export const extendResidentSurface = (
-  editor,
-  node,
+  editor: Editor,
+  node: ImageNodeDocument,
   writableBounds: RasterRect | undefined
 ): RasterHistoryPatch | null => {
   const runtime = editor.rasterSurface;
@@ -18,7 +20,7 @@ export const extendResidentSurface = (
   const geometry = runtime?.getSurfaceGeometry?.(node.id, sourceBounds);
 
   if (
-    !(geometry && writableBounds && runtime.extendSurface) ||
+    !(runtime && geometry && writableBounds && runtime.extendSurface) ||
     containsRasterBounds(geometry.bounds, writableBounds)
   ) {
     return null;

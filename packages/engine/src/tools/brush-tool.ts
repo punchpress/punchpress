@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type {
   RasterOperation,
   RasterPoint,
@@ -10,11 +11,16 @@ import {
 import { DEFAULT_BRUSH_SETTINGS } from "./brush-settings";
 import { RasterStrokeRuntime } from "./raster-stroke-runtime";
 import { beginQuickMaskStroke } from "./selection/quick-mask-stroke";
-import { selectToolFromShortcut, Tool } from "./tool";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
 type BrushPointerInput = {
   event?: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean };
-  point: RasterPoint;
+  point?: RasterPoint;
 };
 
 export class BrushTool extends Tool {
@@ -22,7 +28,7 @@ export class BrushTool extends Tool {
   readonly runtime: RasterStrokeRuntime;
 
   constructor(
-    editor,
+    editor: Editor,
     runtime: RasterStrokeRuntime,
     operation: RasterOperation = "paint"
   ) {
@@ -57,11 +63,15 @@ export class BrushTool extends Tool {
     return this.beginPointerSession(input);
   }
 
-  onNodePointerDown(input: BrushPointerInput) {
+  onNodePointerDown(input: ToolNodePointerDownInfo) {
     return this.beginPointerSession(input);
   }
 
   beginPointerSession({ event, point }: BrushPointerInput) {
+    if (!point) {
+      return null;
+    }
+
     if (isBrushResizeGesture(event)) {
       return startBrushResizeSession(this.editor, this.toolId, point);
     }
@@ -69,7 +79,7 @@ export class BrushTool extends Tool {
     return this.beginStroke({ point });
   }
 
-  beginStroke({ point }: BrushPointerInput) {
+  beginStroke({ point }: { point: RasterPoint }) {
     if (this.editor.pixelSelection.isQuickMask) {
       return beginQuickMaskStroke(this.editor, {
         operation: this.operation,
@@ -92,7 +102,7 @@ export class BrushTool extends Tool {
     };
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

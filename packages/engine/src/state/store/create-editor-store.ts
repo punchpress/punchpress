@@ -279,3 +279,5 @@ const withCanonicalTreeOrder = (
 
   return nodes === patch.nodes ? patch : { ...patch, nodes };
 };
+
+export type EditorStore = ReturnType<typeof createEditorStore>;

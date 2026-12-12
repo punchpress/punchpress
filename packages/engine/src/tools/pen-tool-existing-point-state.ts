@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Point } from "../primitives/geometry-types";
 import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import {
   getExistingPointActionNode,
@@ -20,13 +22,18 @@ import {
 } from "./pen-tool-draft-placement";
 import { startInsertPointAction } from "./pen-tool-insert-point-action";
 import { startPointTypeToggleAction } from "./pen-tool-point-type-toggle-action";
-import { createPlacementSession, isPenEditableNode } from "./pen-tool-types";
+import {
+  createPlacementSession,
+  isPenEditableNode,
+  type PenPointTarget,
+} from "./pen-tool-types";
+import type { ToolCanvasPointerDownInfo, ToolPointerEventLike } from "./tool";
 
 export const startExistingPointAction = (
   tool: PenTool,
-  point,
-  node = null,
-  event = null
+  point: Point,
+  node: NodeDocument | null | undefined = null,
+  event: ToolPointerEventLike | null | undefined = null
 ) => {
   const targetNode =
     (isPenEditableNode(node) ? node : null) ||
@@ -102,7 +109,10 @@ export const startExistingPointAction = (
   return startInsertPointAction(tool, targetNode, insertPointTarget, point);
 };
 
-export const handlePenCanvasPointerDown = (tool: PenTool, { event, point }) => {
+export const handlePenCanvasPointerDown = (
+  tool: PenTool,
+  { event, point }: ToolCanvasPointerDownInfo
+) => {
   if (!point) {
     return null;
   }
@@ -150,9 +160,9 @@ export const handlePenCanvasPointerDown = (tool: PenTool, { event, point }) => {
 
 export const completeDeletePointPlacement = (
   tool: PenTool,
-  nodeId,
-  target,
-  dragDistancePx
+  nodeId: string,
+  target: PenPointTarget,
+  dragDistancePx: number
 ) => {
   if (dragDistancePx >= getGestureTolerancePx("penDrag")) {
     return false;
