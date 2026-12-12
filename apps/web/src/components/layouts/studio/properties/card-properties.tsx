@@ -15,8 +15,6 @@ import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { QuickActionsCard } from "./quick-actions";
 
-// Inspector sections, in reading order:
-// what the thing is, how it's painted, the effects on top, then actions.
 export const CardProperties = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelProperties);
   const layout = usePropertiesPanelLayout();

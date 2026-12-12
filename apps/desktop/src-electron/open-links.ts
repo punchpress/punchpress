@@ -6,11 +6,6 @@ import type {
 } from "@punchpress/desktop-ipc";
 import { getOpenableFileKind } from "./openable-files.js";
 
-/**
- * Supports generic `punchpress://open` deep links:
- * - `punchpress://open?path=/abs/path/to/file-or-folder` (supports repeated `path` params)
- * - `punchpress://open?url=<image url>[&name=<file name>]`
- */
 export const OPEN_LINK_SCHEME = "punchpress";
 
 const MAX_OPEN_LINK_IMAGE_BYTES = 200 * 1024 * 1024;
@@ -227,7 +222,6 @@ const safeParseUrl = (value: string) => {
   }
 };
 
-// HTTPS anywhere; plain HTTP only for local development servers.
 const isAllowedImageSource = (url: URL) => {
   return (
     url.protocol === "https:" ||

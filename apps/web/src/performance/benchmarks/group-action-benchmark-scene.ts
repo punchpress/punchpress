@@ -12,15 +12,6 @@ import {
 import { createDropShadow } from "./drop-shadow-benchmark-scene";
 import { importSvgNodes } from "./import-svg-nodes";
 
-// Every fixture is an imported SVG in a print artboard: an import wrapper
-// group, sections, 4 subgroups per section, 6 clusters per subgroup, and
-// multi-contour path leaves.
-// `dense`: 4 large sections. Unfocused, the wrapper paints as one dense
-// surface; focusing the wrapper or a section keeps the other sections dense.
-// `expanded`: 16 small sections directly in the artboard (no wrapper), so
-// every leaf gets its own shell. `shadow` and `shadows`: the 16-section layout
-// with one (CSS drop-shadow) or two (SVG filter graph) shadows on every
-// section, which keeps the wrapper and sections expanded.
 export type GroupActionFixture = "dense" | "expanded" | "shadow" | "shadows";
 
 const SVG_SIZE = 4000;
@@ -33,8 +24,6 @@ const FILLS = ["#1f6feb", "#ff7a00", "#2da44e", "#d1242f", "#8250df"];
 
 export interface GroupActionScene {
   artboardId: string;
-  // Section groups in paint order; each holds subgroups, which hold clusters
-  // of multi-contour path leaves.
   sectionIds: string[];
   wrapperId: string | null;
 }
@@ -78,8 +67,6 @@ export const loadGroupActionScene = async (
   };
 };
 
-// Keeps the whole artboard on screen; Zach's large imports are worked on
-// zoomed out like this.
 export const showWholeArtboard = (editor: Editor, artboardId: string) => {
   const bounds = editor.getSelectionBounds([artboardId]);
   const rect = editor.hostRef?.getBoundingClientRect();
@@ -104,7 +91,6 @@ export const showWholeArtboard = (editor: Editor, artboardId: string) => {
   });
 };
 
-// Fixture shape counters, recorded once per run.
 export const recordGroupActionStats = (
   editor: Editor,
   affectedNodeIds: string[]
@@ -153,8 +139,6 @@ export const recordGroupActionStats = (
   );
 };
 
-// sectionGrid² sections × 4 subgroups × 6 clusters; the leaf count per
-// cluster scales so the whole document lands near `nodeCount` nodes.
 const createGroupActionSvg = (nodeCount: number, sectionGrid: number) => {
   const sectionCount = sectionGrid * sectionGrid;
   const sectionSize = SVG_SIZE / sectionGrid;
@@ -210,8 +194,6 @@ const createGroupActionSvg = (nodeCount: number, sectionGrid: number) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}">${sections.join("")}</svg>`;
 };
 
-// A compound path with three contours: a curved blob, a square hole, and a
-// triangle, like the multi-contour artwork an SVG import produces.
 const createLeafPath = (
   cell: { height: number; width: number; x: number; y: number },
   leaf: number,

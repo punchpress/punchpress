@@ -15,8 +15,6 @@ const MAX_FEATHER = 250;
 
 type MaskKind = "mask" | "vectorMask";
 
-// Photoshop's Properties > Masks: pick the layer or vector mask (which also
-// makes it the edit target), then its Density, Feather, and actions.
 export const MaskFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();

@@ -7,8 +7,6 @@ export const entryIn = (doc: ConfigDocument, target: AgentTarget) => {
   return getAt(doc, entryPath(target));
 };
 
-// Current means the agent would reach this server: same URL, not disabled,
-// and not a stdio entry that happens to carry a url.
 export const isCurrentEntry = (entry: unknown, url: string) => {
   return (
     isPlainObject(entry) &&
@@ -18,7 +16,6 @@ export const isCurrentEntry = (entry: unknown, url: string) => {
   );
 };
 
-// One state across every file an agent reads; a broken file wins.
 export const configStateOf = (
   target: AgentTarget,
   configs: LoadedConfig[],

@@ -49,8 +49,6 @@ export const AssetSearchPanel = ({
   const [importingAssetId, setImportingAssetId] = useState<string | null>(null);
   const [status, setStatus] = useState("Search assets.");
   const searchVersionRef = useRef(0);
-  // Scroll events can fire twice before React re-renders `loading`; the ref
-  // keeps one page request in flight.
   const loadingRef = useRef(false);
   const updateLoading = useCallback((nextLoading: boolean) => {
     loadingRef.current = nextLoading;

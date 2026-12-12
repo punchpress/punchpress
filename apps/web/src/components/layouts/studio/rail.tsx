@@ -1,7 +1,5 @@
 import { cn } from "@/lib/utils";
 
-// A floating rail of toolbar buttons, stacked vertically for side rails or
-// horizontally for docks and bars.
 export const Rail = ({
   children,
   className,

@@ -12,7 +12,6 @@ export interface ActionItem {
   run: () => void;
 }
 
-// Editor commands with their enabled state, from the engine's action table.
 export const useActions = (): ActionItem[] => {
   const editor = useEditor();
   const states = useValue((current) =>

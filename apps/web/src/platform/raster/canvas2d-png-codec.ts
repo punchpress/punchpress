@@ -11,7 +11,6 @@ type PngCodec = Required<
   Pick<RasterSurfaceResolver, "decodePng" | "encodeMaskPng" | "encodePng">
 >;
 
-/** PNG encode/decode for Pixel Selection masks, channels, and AI edits. */
 export const createCanvas2dPngCodec = (
   capabilities: Canvas2dRasterCapabilities
 ): PngCodec => ({

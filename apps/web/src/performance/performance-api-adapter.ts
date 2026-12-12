@@ -17,7 +17,7 @@ const safeMark = (
     try {
       performance.mark(name);
     } catch {
-      // Performance marks are best-effort diagnostics.
+      return;
     }
   }
 };
@@ -42,7 +42,7 @@ const safeMeasure = (
     try {
       performance.measure(name, startMark, endMark);
     } catch {
-      // Missing marks or unsupported detail should not affect app behavior.
+      return;
     }
   }
 };

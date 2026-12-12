@@ -12,8 +12,6 @@ interface AppearanceListContextValue {
   list: AppearanceList;
 }
 
-// Carries only which list a row belongs to. Rows and fields read their layer
-// from the editor, so a value edit re-renders only the controls that show it.
 export const AppearanceListContext =
   createContext<AppearanceListContextValue | null>(null);
 
@@ -27,8 +25,6 @@ export const useAppearanceList = () => {
   return value.list;
 };
 
-// Subscribes to one value of a row's layer. `read` must return a primitive or
-// a stored reference; null when the layer is gone.
 export const useAppearanceLayerValue = <T>(
   layerId: string,
   read: (layer: FillLayer | StrokeLayer) => T
@@ -46,9 +42,6 @@ export const useAppearanceLayerValue = <T>(
   });
 };
 
-// Controls hold layer ids; commands address layers by index. The id resolves
-// to its current slot when the control dispatches, so reorder, remove, and
-// undo never retarget a mounted control.
 export const useAppearanceLayerSlot = (layerId: string) => {
   const editor = useEditor();
   const list = useAppearanceList();

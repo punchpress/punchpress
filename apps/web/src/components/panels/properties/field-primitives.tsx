@@ -12,9 +12,6 @@ const LABEL_CLASS =
 const LABELED_GRID =
   "grid grid-cols-[var(--field-label-width)_minmax(0,1fr)] items-center";
 
-// One inspector section: a collapsible header with an optional actions slot
-// (add buttons), then rows. The surrounding section look decides whether
-// sections divide with hairlines, sit in their own cards, or nest quietly.
 export const Section = ({
   actions,
   children,
@@ -79,7 +76,6 @@ export const Section = ({
         </div>
       ) : null}
       {isOpen || !title ? (
-        // An empty body collapses so a header-only section stays evenly padded.
         <div
           className={cn(
             "grid gap-(--field-gap) empty:hidden",
@@ -105,9 +101,6 @@ const SECTION_TITLE_CLASS_BY_LOOK = {
     "text-(length:--section-title-text) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]",
 };
 
-// A labeled control. Left labels sit in a fixed column; inline labels draw
-// inside scrub and text fields (their value or text clears the label) and
-// stay hidden for self-describing controls like selects and swatches.
 export const FieldRow = ({
   children,
   className,
@@ -148,9 +141,6 @@ export const FieldRow = ({
   );
 };
 
-// Related scalars (X/Y, W/H) share the full row with an accessible group
-// label; the fields inside label inline. An optional `action` (an aspect
-// lock) trails the pair at the row's right edge.
 export const FieldPair = ({
   action,
   children,
@@ -180,8 +170,6 @@ export const FieldPair = ({
   );
 };
 
-// A stack that differs across the selection: says so, and offers the
-// action that unifies it. Always labeled, whatever the label placement.
 export const MixedRow = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">

@@ -94,8 +94,6 @@ export const createMainWindowController = () => {
         : {}),
       frame: false,
       backgroundColor: "#121212",
-      // Centers the ~13px lights on the 48px title bar (y 17 to 30), with
-      // the left gap matching the top gap.
       trafficLightPosition: {
         x: 17,
         y: 17,
@@ -128,7 +126,6 @@ export const createMainWindowController = () => {
       nextWindow.show();
     });
 
-    // A reload unmounts the renderer until it reports ready again.
     nextWindow.webContents.on("did-start-navigation", (details) => {
       if (details.isMainFrame && !details.isSameDocument) {
         isMainWindowRendererReady = false;

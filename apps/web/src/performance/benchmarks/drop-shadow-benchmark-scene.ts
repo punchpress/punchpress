@@ -39,7 +39,6 @@ export const blurShadow = () => {
   });
 };
 
-// One `setEffects` per run of nodes so setup records a single history step.
 export const applyEffects = (
   editor: Editor,
   nodeIds: string[],
@@ -50,8 +49,6 @@ export const applyEffects = (
   }
 };
 
-// Adds one center stroke to the target so the shadow scrub and its stroke
-// control edit the same node with the same layer stack.
 export const addScrubStroke = (editor: Editor, nodeId: string) => {
   const fills = editor.getNode(nodeId)?.appearance?.fills ?? [];
   const strokes = [createStrokeLayer(0, "center", 10)];
@@ -61,8 +58,6 @@ export const addScrubStroke = (editor: Editor, nodeId: string) => {
   }
 };
 
-// Blur ping-pongs 0→40→0 while the offset orbits, so every frame is a new
-// effect value (no two frames request the same filter).
 export const getShadowScrubPatch = (index: number, frames: number) => {
   const phase = ((index / Math.max(1, frames)) * 1.5) % 1;
   const triangle = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
@@ -75,8 +70,6 @@ export const getShadowScrubPatch = (index: number, frames: number) => {
   };
 };
 
-// The worst supported stack: 8 fills (solid and gradient, translucent so every
-// layer paints), 8 strokes across all three alignments, 4 shadows up to blur 500.
 export const applyMaxStack = (editor: Editor, nodeIds: string[]) => {
   const fills = STACK_COLORS.map((color, index) => {
     return createFillLayer(index, color);
@@ -102,7 +95,6 @@ export const applyMaxStack = (editor: Editor, nodeIds: string[]) => {
   applyEffects(editor, nodeIds, effects);
 };
 
-// Zoom 1% → 6400% → 1%, geometric so every decade gets equal time.
 export const getMaxStackZoom = (index: number, frames: number) => {
   const minZoom = 0.01;
   const maxZoom = 64;
@@ -110,8 +102,6 @@ export const getMaxStackZoom = (index: number, frames: number) => {
   return minZoom * (maxZoom / minZoom) ** getPingPongProgress(index, frames);
 };
 
-// Keeps a node's left edge (fills, all stroke alignments, and shadows) in view
-// at every zoom, including 6400%.
 export const getMaxStackFocus = (editor: Editor, nodeId: string) => {
   const bounds = editor.getSelectionBounds([nodeId]);
 

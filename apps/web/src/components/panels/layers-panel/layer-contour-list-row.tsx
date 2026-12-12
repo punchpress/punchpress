@@ -23,8 +23,6 @@ export const getLayerEditableContours = (
   return [];
 };
 
-// Reads its own contour and path-editing state so the panel's row list only
-// changes when rows are added, removed, or reordered.
 export const LayerContourListRow = ({
   contourIndex,
   depth,
@@ -65,8 +63,6 @@ export const LayerContourListRow = ({
     }
   };
 
-  // Contours sit in the icon column of their depth so labels line up with
-  // sibling layer names; the trailing pad keeps the action column clear.
   return (
     <LayerTreeRowParts.Root
       className={isSelected ? undefined : "hover:bg-(--pane-hover)"}

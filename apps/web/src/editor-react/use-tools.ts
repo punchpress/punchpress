@@ -11,7 +11,6 @@ export interface ToolItem {
   select: () => void;
 }
 
-// The canvas tools with the active one marked. Icons are the host's, keyed by `id`.
 export const useTools = (): ToolItem[] => {
   const editor = useEditor();
   const activeTool = useValue((current) => current.activeTool as string);

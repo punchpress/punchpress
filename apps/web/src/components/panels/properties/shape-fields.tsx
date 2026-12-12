@@ -123,8 +123,6 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-// Primitive shape values, so appearance or effect edits on the shape leave
-// this section alone.
 const useShapeFieldValues = (nodeId: string) => {
   return useEditorValue((editor, state) => {
     const node = editor.getNode(nodeId);
@@ -154,7 +152,6 @@ const useShapeFieldValues = (nodeId: string) => {
   });
 };
 
-// The kinds and labels come from the shape tool's option schema.
 const getShapeKindValues = (editor: Editor) => {
   const spec = editor
     .getToolOptions("shape")

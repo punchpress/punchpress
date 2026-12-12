@@ -1,6 +1,5 @@
 import { glyph } from "./icon";
 
-// Lines terminate at the outside edge of each hollow node.
 function node(x: number, y: number) {
   return <rect height="5" rx="1.25" width="5" x={x - 2.5} y={y - 2.5} />;
 }

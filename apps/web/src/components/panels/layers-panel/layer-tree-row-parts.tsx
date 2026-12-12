@@ -5,14 +5,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Shared anatomy for layer rows, contour rows, and the drag ghost:
-// <LayerTreeRowParts.Root depth state>
-//   <LayerTreeRowParts.Disclosure /> or <LayerTreeRowParts.Spacer />
-//   <LayerTreeRowParts.Icon>{node icon}</LayerTreeRowParts.Icon>
-//   <LayerTreeRowParts.Label>{name}</LayerTreeRowParts.Label>
-//   <LayerTreeRowParts.Action /> trailing affordances
-// </LayerTreeRowParts.Root>
-// Root publishes its state as data attributes so parts tone themselves.
 type LayerRowState = "hovered" | "idle" | "selected";
 
 const LayerTreeRowRoot = ({
@@ -66,7 +58,6 @@ const LayerTreeRowDisclosure = ({
   );
 };
 
-// Holds the disclosure column on rows without children so icons align.
 const LayerTreeRowSpacer = ({ className }: { className?: string }) => {
   return (
     <span
@@ -107,8 +98,6 @@ const LayerTreeRowLabel = ({
   );
 };
 
-// Trailing affordance (visibility). Shows on row hover, keyboard focus, or
-// when `pinned` because its value is non-default.
 const LayerTreeRowAction = ({
   className,
   pinned = false,

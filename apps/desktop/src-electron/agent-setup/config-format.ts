@@ -8,14 +8,11 @@ export type Outcome<T> =
 
 export type ConfigDocument = Record<string, unknown>;
 
-// `put` replaces the whole entry; `patch` sets (or, when undefined, deletes)
-// single fields of an existing entry and leaves the rest alone.
 export type EntryChange =
   | { kind: "remove" }
   | { kind: "put"; entry: Record<string, unknown> }
   | { kind: "patch"; fields: Record<string, unknown> };
 
-// Formats see text without a BOM. `path` is `[container, entryName]`.
 export interface ConfigFormat {
   parse: (text: string, path: readonly string[]) => Outcome<ConfigDocument>;
   write: (

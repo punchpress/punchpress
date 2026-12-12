@@ -30,7 +30,6 @@ const STATUS_HINTS = {
   unavailable: "There are no Raster pixels to sample here.",
 };
 
-// Select > Color Range. Non-modal so canvas clicks reach the eyedropper.
 export const ColorRangeDialog = () => {
   const editor = useEditor();
   const state = useEditorPreviewValue(

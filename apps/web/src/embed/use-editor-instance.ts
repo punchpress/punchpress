@@ -11,8 +11,6 @@ type EditorInstanceOptions = Pick<
   "assets" | "editor" | "fontFaces" | "localFonts" | "snapshot"
 >;
 
-// Adopts a host-owned editor, or creates one (once) and loads `snapshot`.
-// A created editor picks up `fontFaces` the host passes later.
 export const useEditorInstance = ({
   assets,
   editor,

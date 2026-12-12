@@ -14,11 +14,6 @@ interface ExportableArtboard {
 const JPEG_QUALITY = 0.92;
 const JPEG_FALLBACK_BACKGROUND = "#ffffff";
 
-/**
- * The artboard a PNG or JPG covers: the selected artboard, else the
- * document's only artboard. Documents with several artboards and none
- * selected have no image target.
- */
 export const getImageExportArtboard = (
   editor: Editor
 ): ExportableArtboard | null => {
@@ -35,7 +30,6 @@ export const getImageExportArtboard = (
   return artboards.length === 1 ? artboards[0] : null;
 };
 
-// JPG has no transparency, so a transparent artboard flattens onto white.
 export const renderArtboardImage = async (
   editor: Editor,
   artboard: ExportableArtboard | null,

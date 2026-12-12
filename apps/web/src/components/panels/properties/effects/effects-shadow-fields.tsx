@@ -37,9 +37,6 @@ const SHADOW_FIELDS = {
 
 type ShadowProperty = keyof typeof SHADOW_FIELDS;
 
-// Offset and blur of one drop shadow, in the owner's local units. Each field
-// subscribes to its own value, so a blur scrub re-renders only the blur
-// field. Each scrub is one undo step.
 export const EffectsShadowFields = ({ effectId }: { effectId: string }) => {
   const depth = useEffectValue(effectId, (effect) => effect.kind === "extrude");
   return (

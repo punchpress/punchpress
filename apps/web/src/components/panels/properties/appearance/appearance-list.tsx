@@ -16,9 +16,6 @@ import { AppearanceListContext } from "./appearance-context";
 
 const LIST_TITLES = { fills: "Fill", strokes: "Stroke" };
 
-// One section per stack list. Rows show the topmost paint first, so the
-// displayed order is the reverse of the stored bottom-to-top order. The
-// section re-renders only when the list's layer ids change.
 export const AppearanceListSection = ({
   children,
   list,
@@ -28,8 +25,6 @@ export const AppearanceListSection = ({
 }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  // The selector returns a fresh array; the shallow compare keeps the
-  // previous one while the ids match, so the sortable rows stay put.
   const layerIds = useEditorValue((editor, state) => {
     return editor.getAppearanceLayerIds(list, state.selectedNodeIds);
   });
@@ -64,8 +59,6 @@ export const AppearanceListSection = ({
           <SortableList
             items={displayIds}
             onMove={({ activeId, overId }) => {
-              // Stored order is bottom-to-top; moving onto a row takes its
-              // slot. Both resolve against the current stack.
               const slot = editor.getAppearanceLayer(list, activeId)?.slot;
               const target = editor.getAppearanceLayer(list, overId)?.slot;
 

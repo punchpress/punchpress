@@ -4,9 +4,6 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 
-// Rows follow stored order: index 0 first. Shadows paint in that order, each
-// under the object, so the top row paints first (lowest). The list
-// re-renders only when the effect ids change.
 export const EffectsList = ({
   children,
 }: {
@@ -14,8 +11,6 @@ export const EffectsList = ({
 }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  // The selector returns a fresh array; the shallow compare keeps the
-  // previous one while the ids match, so the sortable rows stay put.
   const ids = useEditorValue((editor, state) => {
     return editor.getEffectIds(state.selectedNodeIds);
   });
@@ -29,8 +24,6 @@ export const EffectsList = ({
       <SortableList
         items={ids}
         onMove={({ activeId, overId }) => {
-          // Moving onto a row takes its slot. Both resolve against the
-          // current stack.
           const index = editor.getEffect(activeId)?.index;
           const toIndex = editor.getEffect(overId)?.index;
 

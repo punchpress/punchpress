@@ -17,9 +17,6 @@ const EMPTY_COMPONENTS = {
   Toolbar: null,
 };
 
-// The editor's container, contexts, and input wiring, without layout. The
-// bare canvas and Studio each render their own tree inside it, so Studio's
-// providers can wrap the canvas (tldraw's `TldrawEditor` children).
 export const EditorRoot = ({
   assets,
   autoFocus = true,

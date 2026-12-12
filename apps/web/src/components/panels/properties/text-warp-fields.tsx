@@ -18,11 +18,7 @@ import { warpIcons } from "./warp-icons";
 export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  // Cards title the section "Warp" already, so the kinds sit in one row with
-  // no "Type" label and no slots held for future kinds.
   const isCard = useSectionLook() === "card";
-  // The warp and its font readiness only; other edits to the node leave
-  // these unchanged.
   const { warp, warpAvailable } = useEditorValue((editor) => {
     const textNode = editor.getNode(nodeId);
 

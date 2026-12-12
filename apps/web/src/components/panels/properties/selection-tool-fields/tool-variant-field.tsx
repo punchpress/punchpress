@@ -13,7 +13,6 @@ interface ToolVariant {
   shortcut: string;
 }
 
-// The tool family's variants as icon buttons, the same set the rail offers.
 export const ToolVariantField = ({
   onChange,
   value,

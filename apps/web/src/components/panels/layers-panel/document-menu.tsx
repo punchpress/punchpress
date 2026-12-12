@@ -15,7 +15,6 @@ interface DocumentMenuProps {
   };
 }
 
-// The logo menu: file commands, recent documents, and Settings.
 export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const {

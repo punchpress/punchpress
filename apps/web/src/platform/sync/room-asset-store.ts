@@ -1,7 +1,5 @@
 import type { PunchAssetStore } from "@punchpress/engine";
 
-// tldraw `simple-server-example` client asset store: bytes go to the sync
-// server, records carry the URL.
 export const createRoomAssetStore = (serverUrl: string): PunchAssetStore => ({
   upload: async (_asset, blob) => {
     const src = `${serverUrl}/uploads/${crypto.randomUUID()}`;

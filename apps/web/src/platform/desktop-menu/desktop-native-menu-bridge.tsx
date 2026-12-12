@@ -34,8 +34,6 @@ const handleHistoryCommand = (
   return true;
 };
 
-// Edit > Select All: a focused text field selects its own text; an open
-// dialog or menu keeps the canvas selection as it is.
 const handleEditCommand = (editor: Editor, command: DesktopEditorCommand) => {
   if (command.type !== "edit") {
     return false;
@@ -157,16 +155,12 @@ const PRIMARY_STROKE = { index: 0, list: "strokes" } as const;
 export const DesktopNativeMenuBridge = () => {
   const editor = useEditor();
   const mergeCurves = useMergeCurves();
-  // A serialized snapshot only changes when the menu state does, so document
-  // edits do not re-render the bridge or send IPC every frame. Browsers have
-  // no native menu to update.
   const menuStateJson = useEditorValue((editor, state) =>
     window.electron?.appMenu
       ? JSON.stringify(getDesktopAppMenuState(editor, state.selectedNodeIds))
       : null
   );
 
-  // Pixel Selection state also changes on the interaction preview channel.
   const pixelCommandsJson = useEditorSurfaceValue((activeEditor) =>
     window.electron?.appMenu
       ? JSON.stringify(getPixelSelectionCommandState(activeEditor))

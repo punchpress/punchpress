@@ -43,7 +43,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       waitForFrame,
       waitForFrames,
     }) => {
-      // 1. New empty layer inside Frame -> immediate Brush stroke
       const brushStart = performance.now();
       editor.insertNodes([
         {
@@ -76,7 +75,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       await brushSession?.complete({ point: { x: 1140, y: 840 } });
       recordMetric("session.newLayerBrushMs", performance.now() - brushStart);
 
-      // 2. Snapping drag across 40 sibling shapes (offset + snap: true)
       const snapStart = performance.now();
       editor.setActiveTool("pointer");
       editor.select(UNRELATED_SHAPE_ID);
@@ -95,7 +93,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       editor.endSelectionDrag(dragSession);
       recordMetric("session.snappingDragMs", performance.now() - snapStart);
 
-      // 3. Add Layer Mask & paint strokes on the mask
       const maskStart = performance.now();
       editor.select(MASKED_SHAPE_ID);
       void editor.addMask("reveal", MASKED_SHAPE_ID);
@@ -126,7 +123,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       editor.editMask("content", MASKED_SHAPE_ID);
       recordMetric("session.maskPaintMs", performance.now() - maskStart);
 
-      // 4. Pixel selection marquee + Quick Mask toggle + exit
       const quickMaskStart = performance.now();
       editor.select(EMPTY_LAYER_ID);
       editor.pixelSelection.selectRect({
@@ -147,7 +143,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       await waitForFrame();
       recordMetric("session.quickMaskMs", performance.now() - quickMaskStart);
 
-      // 5. Comments + pan/zoom
       const commentsStart = performance.now();
       for (let i = 0; i < 16; i += 1) {
         editor.postComment(
@@ -170,7 +165,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       }
       recordMetric("session.commentsPanMs", performance.now() - commentsStart);
 
-      // 6. Undo / Redo across the session
       const undoStart = performance.now();
       editor.undo();
       await waitForFrame();

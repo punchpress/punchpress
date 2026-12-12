@@ -5,8 +5,6 @@ import { type AgentTarget, ENTRY_NAME, entryPath } from "./agent-targets.js";
 import { type ConfigDocument, isPlainObject } from "./config-format.js";
 import { structurallyEqual } from "./structural-equal.js";
 
-// Re-parse the new text: everything outside the entry must be unchanged,
-// and the entry must now be present and current, or gone.
 export const verifyEdit = ({
   action,
   config,
@@ -61,7 +59,6 @@ export const verifyEdit = ({
   return null;
 };
 
-// A container that only held our entry counts the same as no container.
 const withoutEntry = (doc: ConfigDocument, target: AgentTarget) => {
   const { [target.container]: container, ...rest } = doc;
   const others = withoutKeys(container, [ENTRY_NAME]);

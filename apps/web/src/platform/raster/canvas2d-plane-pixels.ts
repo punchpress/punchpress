@@ -29,10 +29,6 @@ type PlanePixelAccess = Required<
   >
 >;
 
-/**
- * Masked pixel access in Selection Plane space over resident Canvases.
- * A target that is not resident, or has a stroke in flight, is refused.
- */
 export const createCanvas2dPlanePixels = ({
   capabilities,
   getRecord,
@@ -130,9 +126,6 @@ export const createCanvas2dPlanePixels = ({
       context.rect(region.x, region.y, region.width, region.height);
       context.clip();
       if (operation === "clear") {
-        // Delete and Cut reach only what the layer shows (and Cut copied);
-        // pixels a crop hides survive. Fill may grow the layer, so it is not
-        // clipped.
         const { height, width, x, y } = layer.visibleBounds;
 
         context.setTransform(...toArgs(surfaceToPixels));
@@ -199,7 +192,6 @@ export const createCanvas2dPlanePixels = ({
   };
 };
 
-// The mask as alpha, white for "clear" and the fill color otherwise.
 const createMaskCanvas = (
   capabilities: Canvas2dRasterCapabilities,
   mask: RasterPlaneMask,
@@ -210,7 +202,6 @@ const createMaskCanvas = (
   const context = requireCanvas2dContext(canvas);
   const image = context.createImageData(width, height);
 
-  // White RGBA words with coverage as alpha (little-endian byte order).
   const pixels = new Uint32Array(image.data.buffer);
 
   for (let index = 0; index < mask.data.length; index += 1) {

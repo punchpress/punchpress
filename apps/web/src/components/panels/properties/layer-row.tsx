@@ -11,17 +11,6 @@ import {
 import { cn } from "@/lib/utils";
 import { FieldLabelsProvider } from "./field-layout";
 
-// Shared chrome for stacked layer rows (fills, strokes, effects):
-// <LayerRow.Root>
-//   <LayerRow.Header>
-//     <LayerRow.DragHandle /> ...visibility, swatch...
-//     <LayerRow.Settings title="Stroke">{details}</LayerRow.Settings>
-//     ...remove...
-//   </LayerRow.Header>
-//   <LayerRow.Fields>{always-visible fields}</LayerRow.Fields>
-// </LayerRow.Root>
-// Secondary settings (paint kind, stroke style, shadow offsets) live in the
-// Settings popover so each row stays one line.
 const LayerRowRoot = ({
   children,
   className,
@@ -50,7 +39,6 @@ const LayerRowDragHandle = (props: React.ComponentProps<"button">) => {
   );
 };
 
-// Fields indented under the swatch, past the handle and visibility toggle.
 const LayerRowFields = ({ children }: { children?: React.ReactNode }) => {
   return children ? (
     <div className="grid gap-(--field-gap) ps-[calc(var(--field-handle-width)+var(--field-icon-button)+0.5rem)]">
@@ -60,8 +48,6 @@ const LayerRowFields = ({ children }: { children?: React.ReactNode }) => {
 };
 
 export const usePanelAnchor = () => {
-  // Opens beside the panel, level with the row, the way a docked inspector
-  // hands off to a flyout.
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const anchor = useMemo(() => {
     return trigger

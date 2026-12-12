@@ -7,8 +7,6 @@ import {
   type ThumbnailSize,
 } from "./thumbnail-canvas";
 
-// Decoded sources kept for rows that scroll back; each is at most
-// MAX_DECODE_PX on its long side, whatever the source's size.
 const MAX_DECODES = 32;
 const MAX_DECODE_PX = 512;
 
@@ -21,9 +19,6 @@ interface Rect {
   y: number;
 }
 
-// The image's crop window at thumbnail size: from its resident surface when
-// one exists (painted pixels show before save), otherwise from a downscaled
-// decode of its source.
 export const renderImageThumbnail = (
   editor: Editor,
   node: ImageNodeDocument
@@ -57,8 +52,6 @@ export const renderImageThumbnail = (
   );
 };
 
-// Draws `source`, placed at `display` in the node's local space, clipped to
-// the crop window (0, 0, width, height).
 const drawWindow = (
   source: CanvasImageSource,
   display: Rect,
@@ -118,7 +111,6 @@ const decode = (src: string, width: number, height: number) => {
   return pending;
 };
 
-// Sources fetch cannot read (another origin) still decode through an element.
 const decodeElement = async (src: string, options: ImageBitmapOptions) => {
   const image = new Image();
 

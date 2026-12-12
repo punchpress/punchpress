@@ -1,10 +1,5 @@
 import type { Editor } from "@punchpress/engine";
 
-// Camera trajectories and motion checks shared by viewport benchmarks.
-// Benchmarks move the camera through `editor.moveViewportTo`; these checks
-// prove the viewer and the stage actually moved, so a benchmark can never
-// time a camera that stays put again.
-
 interface Camera {
   x: number;
   y: number;
@@ -21,8 +16,6 @@ interface WorldPoint {
   y: number;
 }
 
-// Read once per run after layout settles, so trajectories stay deterministic
-// and the hot loop never forces layout.
 export const captureViewportHost = (editor: Editor): ViewportHost => {
   const rect = editor.hostRef?.getBoundingClientRect();
 
@@ -45,8 +38,6 @@ export const getCameraCenteredOn = (
   };
 };
 
-// Fixed-zoom translation: an ellipse with a constant screen-space radius, so
-// every zoom pans the same number of pixels per frame.
 export const getPanCamera = (
   host: ViewportHost,
   center: WorldPoint,
@@ -67,8 +58,6 @@ export const getPanCamera = (
   };
 };
 
-// 0 → 1 → 0 across the run, landing exactly on 1 at the middle frame and on 0
-// at both ends whatever the frame count, so a ladder reaches its extremes.
 export const getPingPongProgress = (index: number, frames: number) => {
   const last = Math.max(1, frames - 1);
   const middle = Math.max(1, Math.floor(last / 2));
@@ -80,7 +69,6 @@ export const getPingPongProgress = (index: number, frames: number) => {
   return Math.max(0, (last - index) / Math.max(1, last - middle));
 };
 
-// Geometric interpolation through the ladder, so every stop gets equal time.
 export const getLadderZoom = (ladder: number[], progress: number) => {
   const segments = ladder.length - 1;
   const position = Math.min(segments, Math.max(0, progress * segments));
@@ -92,15 +80,11 @@ export const getLadderZoom = (ladder: number[], progress: number) => {
   return from * (to / from) ** local;
 };
 
-// Moves the camera outside the timed loop and proves the viewer, the engine
-// camera, and the projected stage all landed on it.
 export const positionViewport = (editor: Editor, camera: Camera) => {
   editor.moveViewportTo(camera);
   assertViewportCamera(editor, camera);
 };
 
-// Replays sample frames of a trajectory inside a held interaction (the run's
-// path), checks each, then returns to the start. Call from setup.
 export const probeViewportTrajectory = (
   editor: Editor,
   getCamera: (index: number) => Camera,
@@ -160,8 +144,6 @@ const assertViewportCamera = (editor: Editor, expected: Camera) => {
     );
   }
 
-  // The stage's top-left is the world origin; its screen position proves the
-  // DOM transform moved, not just the viewer's bookkeeping.
   const containerRect = container.getBoundingClientRect();
   const stageRect = stage.getBoundingClientRect();
   const expectedLeft = containerRect.left - actual.x * actual.zoom;

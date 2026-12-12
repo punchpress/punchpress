@@ -30,11 +30,8 @@ import {
 } from "./layers-list-helpers";
 
 const LAYERS_PANEL_CHROME_HEIGHT = 70;
-// The sidebar slot (pane container tokens) minus the menu and header rows.
-// A layout that hosts the list elsewhere sets `--layers-list-max-height`.
 const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
 
-// Virtualization needs the row pitch in pixels; layout reads the token itself.
 const readLayerRowHeight = (container: HTMLElement) => {
   return Number.parseFloat(
     getComputedStyle(container).getPropertyValue("--layer-row-height")
@@ -45,18 +42,15 @@ const getLayerRowsHeight = (rowCount: number) => {
   return `calc(${rowCount} * var(--layer-row-height))`;
 };
 
-// Rows plus the list's bottom padding (`pb-1`); the empty state is one row.
 const getLayerListHeight = (visibleLayerCount: number) => {
   return `calc(${getLayerRowsHeight(Math.max(1, visibleLayerCount))} + var(--spacing))`;
 };
 
 interface LayersListProps {
-  // Collapses the list to its header, like an inspector section.
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
 
-// The Layers header and the virtualized, sortable layer tree.
 export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayers);
   const editor = useEditor();

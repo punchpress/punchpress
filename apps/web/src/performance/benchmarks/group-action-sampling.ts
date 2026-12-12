@@ -9,12 +9,10 @@ import {
 
 export const GROUP_ACTION_NODE_COUNT = 4000;
 
-// An inner section of the 4 × 4 grid, or the second of the dense 2 × 2 grid.
 export const getTargetSectionIndex = (scene: GroupActionScene) => {
   return scene.sectionIds.length > 4 ? 5 : 1;
 };
 
-// Selecting inside a group needs that group focused, as a user drills in.
 export const selectWithin = (editor: Editor, nodeIds: string[]) => {
   const parentId = editor.getNode(nodeIds[0])?.parentId;
 
@@ -26,9 +24,6 @@ export const selectWithin = (editor: Editor, nodeIds: string[]) => {
   }
 };
 
-// Time from the command to the second following frame: the first frame runs
-// React and placement work the command scheduled, the second starts once that
-// frame has been produced.
 export const runSettled = async (
   { recordMetric, waitForFrame }: PerformanceBenchmarkContext,
   label: string,

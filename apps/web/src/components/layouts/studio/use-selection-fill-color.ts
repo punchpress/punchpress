@@ -1,7 +1,5 @@
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
-// The first selected node's first visible solid fill, or null when the
-// selection has none to show.
 export const useSelectionFillColor = () => {
   return useEditorValue((editor, state) => {
     const nodeId = state.selectedNodeIds[0];

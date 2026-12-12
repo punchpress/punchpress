@@ -5,8 +5,6 @@ import { FillDialog } from "./fill-dialog";
 import { LoadSelectionDialog } from "./load-selection-dialog";
 import { SaveSelectionDialog } from "./save-selection-dialog";
 
-// Dialog commands set `editor.pixelSelection.dialog`; each id maps to the
-// component that collects its input. Unmapped ids render nothing.
 const PIXEL_SELECTION_DIALOGS: Partial<
   Record<PixelSelectionDialogId, ComponentType>
 > = {

@@ -4,7 +4,6 @@ import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";
 import { app } from "electron";
 import { handleDesktopInvoke } from "../typed-ipc.js";
 
-// Cape `export_frame`: files land in Downloads unless the agent names a folder.
 export const registerAgentExportHandler = () => {
   handleDesktopInvoke(
     DESKTOP_INVOKE_CHANNELS.agentWriteExport,

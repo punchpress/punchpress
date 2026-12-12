@@ -7,23 +7,17 @@ export type ConfigFormatId = "json" | "jsonc" | "toml";
 
 export interface ConfigFile {
   format: ConfigFormatId;
-  // Relative to the home directory.
   path: string;
 }
 
 export interface AgentTarget {
-  // Status reads every file. Add writes the first that exists, else the last.
-  // Remove clears all of them.
   configFiles: readonly ConfigFile[];
-  // The key holding MCP servers; Punch Press lives at `<container>.punchpress`.
   container: string;
   entry: (url: string) => Record<string, unknown>;
   fallbackCommand?: (url: string) => string;
   install: { apps?: string[]; bins?: string[]; dirs?: string[] };
-  // Tested against the MCP clientInfo name of live sessions.
   matchesClient: RegExp;
   name: string;
-  // Fields Add rewrites on an existing entry; the user's other fields stay.
   ownedKeys: readonly string[];
 }
 

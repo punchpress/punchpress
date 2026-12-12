@@ -6,9 +6,6 @@ import {
 } from "@punchpress/desktop-ipc";
 import { handleDesktopInvoke } from "./typed-ipc.js";
 
-// Save As and Export: the dialog lists every format the caller offers, the
-// renderer encodes whichever the user picked, then writes it here. Only a
-// path this dialog returned can be written, and only once.
 const SAVE_FORMATS = {
   jpg: { extensions: ["jpg", "jpeg"], name: "JPEG image" },
   png: { extensions: ["png"], name: "PNG image" },

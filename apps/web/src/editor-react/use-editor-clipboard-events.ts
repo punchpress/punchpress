@@ -101,8 +101,6 @@ const pasteClipboardImage = async ({
   }
 };
 
-// Clipboard events fire on the owner document; only the focused editor of
-// several on a page handles them.
 export const useEditorClipboardEvents = (editor: Editor) => {
   const container = useContainer();
   const showToast = useShowToast();
@@ -111,7 +109,6 @@ export const useEditorClipboardEvents = (editor: Editor) => {
     const ownerDocument = container.ownerDocument;
     let active = true;
 
-    // Only the focused editor of several on a page handles clipboard events.
     const isEditorTarget = (event: ClipboardEvent) =>
       editor.getIsFocused() &&
       !(editor.editingNodeId || shouldIgnoreGlobalShortcutTarget(event.target));
@@ -142,7 +139,6 @@ export const useEditorClipboardEvents = (editor: Editor) => {
       );
     };
 
-    // Cut claims only Pixel Selections; nodes have no cut command yet.
     const handleCut = (event: ClipboardEvent) => {
       if (isEditorTarget(event)) {
         writePixelClipboard(editor, event, "cut", createClipboardHtml);

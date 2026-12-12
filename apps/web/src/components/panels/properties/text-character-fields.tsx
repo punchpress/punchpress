@@ -5,7 +5,6 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { FieldPair, FieldRow } from "./field-primitives";
 
-// Both values are in 1/1000 em, like Tracking.
 const CHARACTER_RANGE = { max: 1000, min: -1000 };
 const CHARACTER_SCRUB_RANGE = { max: 300, min: -300 };
 
@@ -15,16 +14,11 @@ const selectBaselineShift = (editor: Editor) =>
 const selectIsEditing = (_: Editor, state: { editingNodeId: string | null }) =>
   Boolean(state.editingNodeId);
 
-/**
- * Kerning and baseline shift for the caret or selected glyphs while editing
- * text. Using these fields keeps the text in edit mode.
- */
 export const TextCharacterFields = () => {
   const editor = useEditor();
   const kerning = useEditorValue(selectKerning);
   const baselineShift = useEditorValue(selectBaselineShift);
   const isEditing = useEditorValue(selectIsEditing);
-  // Edits made in edit mode already belong to the edit session's history.
   const history = usePropertyScrubHistory("edit baseline shift");
   const scrubHistory = isEditing ? {} : history;
 

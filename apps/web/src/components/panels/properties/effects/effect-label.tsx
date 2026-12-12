@@ -5,8 +5,6 @@ import { useEffectValue } from "./use-effect-controls";
 
 const pixels = (value: number) => `${Math.round(value)} px`;
 
-// Recipes resolve to ordinary effects. Name the live result so editing
-// offsets, blurring or reordering rows never leaves a stale preset name.
 const nameDepth = (effect: Effect, effects: readonly Effect[]) => {
   const depths = effects.filter((item) => item.kind === "extrude");
   const other = depths.find((item) => item.id !== effect.id);
@@ -67,8 +65,6 @@ export const EffectLabel = ({ effectId }: { effectId: string }) => {
   );
 };
 
-// A neutral face makes the direction and edge of each treatment visible
-// independently of the selected artwork and the panel theme.
 const EffectPreview = ({ effect }: { effect: Effect }) => {
   const { color, opacity, x, y } = effect;
   const length = Math.hypot(x, y);

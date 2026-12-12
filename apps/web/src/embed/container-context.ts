@@ -14,7 +14,6 @@ export const useContainer = () => {
   return container;
 };
 
-// Base UI portals into `document.body` when this is undefined.
 export const usePortalContainer = () => {
   return useContext(PortalHostContext) ?? undefined;
 };

@@ -33,9 +33,6 @@ interface Session {
   transport: StreamableHTTPServerTransport;
 }
 
-// Paper `paper-mcp-server.ts` on `node:http` + the SDK transport instead of
-// Hono: one route needs no framework. Localhost only, browsers refused,
-// one MCP session per connected agent.
 export const startMcpServer = ({
   bridge,
   onClientsChange,
@@ -98,7 +95,6 @@ export const startMcpServer = ({
     return transport;
   };
 
-  // Paper's `removeAgent`: a disconnected agent stops shimmering.
   const closeSession = (sessionId: string) => {
     const session = sessions.get(sessionId);
 
@@ -126,7 +122,6 @@ export const startMcpServer = ({
       response.end(body ? JSON.stringify(body) : undefined);
     };
 
-    // No OAuth-shaped bodies: Claude Code reads them as an auth challenge.
     if (request.url?.split("?")[0] !== MCP_PATH) {
       reply(404, {
         message: `The MCP endpoint is ${MCP_PATH}.`,
@@ -135,7 +130,6 @@ export const startMcpServer = ({
       return;
     }
 
-    // Browsers send Origin; MCP clients don't. Host blocks DNS rebinding.
     if (
       request.method === "OPTIONS" ||
       request.headers.origin ||
@@ -145,7 +139,6 @@ export const startMcpServer = ({
       return;
     }
 
-    // Some clients omit the Accept header the transport requires.
     request.headers.accept = "application/json, text/event-stream";
 
     const sessionId = request.headers["mcp-session-id"];
@@ -197,7 +190,6 @@ export const startMcpServer = ({
     console.log(`[mcp] Punch Press MCP server on ${mcpServerUrl(port)}`);
   });
 
-  // clientInfo names of sessions that finished the initialize handshake.
   const listClients = () =>
     [...sessions.values()].flatMap(
       ({ server }) => server.getClientVersion()?.name ?? []

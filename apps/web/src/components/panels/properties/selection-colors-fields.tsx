@@ -5,8 +5,6 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { ColorField, Section } from "./field-primitives";
 
-// The section re-renders when the set of swatches changes; each row
-// subscribes to its own color.
 export const SelectionColorsFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const fieldIds = useEditorValue((editor, state) => {

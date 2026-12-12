@@ -80,8 +80,6 @@ export const StrokeJoinField = ({ layerId }: { layerId: string }) => {
   );
 };
 
-// Aligned strokes fall back to center on open-only paths. Mounted only for
-// aligned strokes, so center strokes never run the check.
 const StrokeAlignHint = () => {
   const canAlign = useEditorValue((editor, state) => {
     return editor.canAlignStrokes(state.selectedNodeIds);

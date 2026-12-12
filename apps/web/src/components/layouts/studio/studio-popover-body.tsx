@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-// A properties section hosted in a popover. The sections carry their own
-// headers (and add buttons), so the body only pads and scrolls them.
 export const StudioPopoverBody = ({ children }: { children: ReactNode }) => {
   return (
     <div

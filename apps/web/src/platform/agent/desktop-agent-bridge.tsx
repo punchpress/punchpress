@@ -12,8 +12,6 @@ import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useEditor } from "../../editor-react/use-editor";
 import { renderFramePng } from "./render-frame-png";
 
-// Renderer end of the desktop MCP server: main forwards each tool call
-// here, where the live editor of the active tab answers it.
 export const DesktopAgentBridge = () => {
   const editor = useEditor();
   const activeEditor = useRef(editor);

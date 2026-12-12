@@ -14,8 +14,6 @@ import {
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { ColorField, FieldRow, Section } from "./field-primitives";
 
-// Rendered from the active Brush or Eraser tool's option schema. Everyday
-// controls stay visible; advanced tip dynamics sit in a collapsed section.
 export const BrushFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const group = useToolOptions();
@@ -82,7 +80,6 @@ const BrushOptionRow = ({ option }: { option: OptionControl }) => {
     return null;
   }
 
-  // Percent options store 0–1 and show 0–100.
   const scale = spec.unit === "percent" ? 100 : 1;
   const display = UNIT_FORMATS[spec.unit ?? ""];
   const numeric = Number(current) * scale;

@@ -35,8 +35,6 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
   const availableFonts = useEditorValue((editor) => editor.availableFonts);
   const fontCatalogState = useEditorValue((editor) => editor.fontCatalogState);
   const fontCatalogError = useEditorValue((editor) => editor.bootstrapError);
-  // The node's text fields only; appearance and effect edits on the same
-  // node leave them unchanged.
   const text = useEditorValue((editor) => {
     const node = editor.getNode(nodeId);
 

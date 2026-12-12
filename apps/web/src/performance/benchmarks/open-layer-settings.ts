@@ -1,8 +1,5 @@
 import type { PerformanceBenchmarkContext } from "../performance-benchmark-types";
 
-// Secondary fill, stroke, and shadow fields render only inside a row's
-// settings popover, so a benchmark that scrubs them opens it first, the way
-// a user would. Setup runs before counters collect, so the mount is excluded.
 export const openLayerSettings = async (
   title: "Fill" | "Shadow" | "Stroke",
   waitForFrames: PerformanceBenchmarkContext["waitForFrames"]

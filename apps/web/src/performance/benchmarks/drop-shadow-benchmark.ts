@@ -49,10 +49,6 @@ const appearanceDraggingShadowBenchmark: PerformanceBenchmarkDefinition = {
   },
 };
 
-// Every node carries a blur-24 shadow; the selected center node also has a
-// center stroke. The scrub edits the shadow; the control edits the stroke.
-// Both open the shadow settings popover so the scrubbed offset and blur
-// fields are mounted, as they are while a user scrubs them.
 const createShadowScrubBenchmark = (
   control: boolean
 ): PerformanceBenchmarkDefinition => {
@@ -92,8 +88,6 @@ const createShadowScrubBenchmark = (
   };
 };
 
-// Isolation twin of `appearance-shadow-scrub`: scrubs only the blur, so render
-// counts separate the scrubbed field from the untouched offset fields.
 const shadowBlurScrubBenchmark: PerformanceBenchmarkDefinition = {
   ...createShadowScrubBenchmark(false),
   description:
@@ -116,7 +110,6 @@ const shadowBlurScrubBenchmark: PerformanceBenchmarkDefinition = {
   },
 };
 
-// Mirrors the panel ScrubSlider: one history step around the whole scrub.
 const scrubSelected = async (
   { editor, options, waitForFrame }: PerformanceBenchmarkContext,
   control: boolean
@@ -145,8 +138,6 @@ const scrubSelected = async (
   }
 };
 
-// 20 single-level groups of 10 nodes; shadowed variants put one blur-24 shadow
-// on each group (rendered as a CSS filter on the group's render layer).
 const createShadowedGroupsDragBenchmark = (
   target: "whole" | "child",
   shadowed: boolean
@@ -235,8 +226,6 @@ const appearanceMaxStackBenchmark: PerformanceBenchmarkDefinition = {
   usesScratchDocument: true,
 };
 
-// Export latency for the max-stack document: the run is one awaited export,
-// so the collected frame durations sum to its wall time.
 const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
   ...appearanceMaxStackBenchmark,
   defaultOptions: { ...appearanceMaxStackBenchmark.defaultOptions, frames: 1 },

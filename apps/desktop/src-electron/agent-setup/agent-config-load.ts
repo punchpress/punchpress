@@ -66,7 +66,6 @@ export const loadConfig = async (
   };
 };
 
-// Add writes the first config file that exists, else the last listed.
 export const fileToWrite = async (home: string, target: AgentTarget) => {
   for (const file of target.configFiles) {
     if (await exists(path.join(home, file.path))) {

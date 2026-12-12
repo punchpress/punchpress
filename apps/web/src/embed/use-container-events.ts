@@ -1,9 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { useEffect } from "react";
 
-// Keys bind on the owner document, not the container: DOM focus falls to
-// `body` whenever a focused input unmounts or a popup closes, while this
-// editor is still the focused one. The engine handlers gate on focus.
 export const useContainerEvents = (editor: Editor, container: HTMLElement) => {
   useEffect(() => {
     const ownerDocument = container.ownerDocument;

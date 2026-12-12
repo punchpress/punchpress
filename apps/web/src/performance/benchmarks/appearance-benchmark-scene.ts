@@ -21,9 +21,6 @@ export const APPEARANCE_ARTBOARD_CENTER = {
 
 const SHAPE_KINDS = ["polygon", "ellipse", "star"] as const;
 
-// Shared scene for every `appearance-*` benchmark: shapes and text alternate
-// in a grid that fills one 4500 × 5400 print artboard. The plain variant is the
-// control; styled variants layer appearance stacks onto the same geometry.
 const createAppearanceBenchmarkNodes = (nodeCount: number) => {
   const artboard = {
     ...createDefaultArtboardNode("Print"),
@@ -33,8 +30,6 @@ const createAppearanceBenchmarkNodes = (nodeCount: number) => {
   const rowCount = Math.max(1, Math.ceil(nodeCount / columnCount));
   const cellWidth = APPEARANCE_ARTBOARD_SIZE.width / columnCount;
   const cellHeight = APPEARANCE_ARTBOARD_SIZE.height / rowCount;
-  // Padding scales with the cell so --node-count overrides never produce
-  // negative sizes; the drag benchmark's excursion stays inside this margin.
   const cell = Math.min(cellWidth, cellHeight);
   const padding = cell * 0.2;
   const size = cell - padding * 2;
@@ -123,9 +118,6 @@ const GROUP_COUNT = 20;
 const GROUP_DEPTH = 3;
 const GROUP_OPACITY = 0.6;
 
-// Splits the children into GROUP_COUNT stacks of `depth` nested groups, every
-// level at `opacity` (nested scenes: three isolated 60% layers deep).
-// Reparents the children in place; the store canonicalizes paint order.
 const nestInGroups = (
   artboardId: string,
   children: Array<{ parentId: string }>,
@@ -169,7 +161,6 @@ export const getCenteredViewport = (editor: Editor, zoom: number) => {
   );
 };
 
-// The node nearest the artboard center is on screen at 100% zoom.
 export const getCenterNodeId = (editor: Editor, nodeIds: string[]) => {
   const { x: centerX, y: centerY } = APPEARANCE_ARTBOARD_CENTER;
   let best = nodeIds[0];

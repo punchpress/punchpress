@@ -10,8 +10,6 @@ export interface ScreenBounds {
   width: number;
 }
 
-// The selection's rect in container pixels, live while panning, zooming, and
-// dragging. Null with no selection or before the canvas lays out.
 export const useSelectionScreenBounds = (): ScreenBounds | null => {
   const editor = useEditor();
   const subscribe = useCallback(

@@ -57,8 +57,6 @@ const ThumbnailCanvas = ({ source }: { source: HTMLCanvasElement }) => {
   );
 };
 
-// The thumbnail slot. `target` draws Photoshop's corner brackets around the
-// part that Brush and Eraser edit.
 export const Frame = ({
   children,
   className,

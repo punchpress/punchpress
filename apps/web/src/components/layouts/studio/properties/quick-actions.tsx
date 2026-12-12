@@ -12,8 +12,6 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { StudioCard } from "./studio-card";
 
-// One-click actions for the selection, the way Illustrator's Properties
-// panel ends.
 export const QuickActionsCard = () => {
   const editor = useEditor();
   const layout = usePropertiesPanelLayout();

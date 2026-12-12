@@ -3,8 +3,6 @@ import { useCallback, useRef, useSyncExternalStore } from "react";
 import { isStructurallyEqual } from "./is-structurally-equal";
 import { useEditor } from "./use-editor";
 
-// Reads a value derived from the editor and re-renders only when it changes
-// (structurally, by default). Re-evaluates on every `editor.subscribe` signal.
 export const useValue = <T>(
   read: (editor: Editor) => T,
   isEqual: (left: T, right: T) => boolean = isStructurallyEqual
@@ -18,8 +16,6 @@ export const useValue = <T>(
   );
 };
 
-// `useSyncExternalStore` with a cached snapshot, so an equal value keeps its
-// identity between signals.
 export const useEditorSignalValue = <T>(
   editor: Editor,
   subscribe: (listener: () => void) => () => void,

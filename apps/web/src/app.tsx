@@ -29,8 +29,6 @@ export const App = () => {
   );
 };
 
-// The web and desktop app is one host of `<PunchPress>`: it owns tabs,
-// document commands, the native menu bridge, and the perf HUD.
 const StandaloneEditor = () => {
   const { activeEditor } = useWorkspace();
   const themePreference = useThemePreference();

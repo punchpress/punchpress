@@ -31,7 +31,6 @@ const OPERATIONS: { label: string; value: LoadMode }[] = [
 const selectChannels = (editor: Editor): SelectionChannel[] =>
   editor.pixelSelection.getChannels();
 
-/** Select > Load Selection: combines a saved channel into the selection. */
 export const LoadSelectionDialog = () => {
   const editor = useEditor();
   const channels = useEditorValue(selectChannels) as SelectionChannel[];

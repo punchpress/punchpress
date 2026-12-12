@@ -19,8 +19,6 @@ const TEXT_GLYPH_COUNT = 500;
 const TEXT_FONT_SIZE = 48;
 const CIRCLE_SWEEP_DEG = 340;
 
-// Aligned scenes pair an outside and an inside stroke; the center control keeps
-// two center strokes so the layer count and widths match exactly.
 const createStrokePair = (aligned: boolean) => {
   return [
     createStrokeLayer(
@@ -48,8 +46,6 @@ export const applyStrokePair = (
   }
 };
 
-// Triangle ping-pong between the min and max width plus a tiny per-frame drift,
-// so no two frames ever request the same width.
 export const getScrubWidth = (index: number, frames: number) => {
   const cycles = 1.5;
   const phase = ((index / Math.max(1, frames)) * cycles) % 1;
@@ -86,8 +82,6 @@ export const loadStrokeTextScene = async (
   return textNode;
 };
 
-// Centers the node bounds; zoom 1 unless the content would not fit, so long
-// text and the circle stay fully on screen (and are never culled).
 export const getFittedViewport = (editor: Editor, nodeIds: string[]) => {
   const bounds = editor.getSelectionBounds(nodeIds);
 
@@ -149,7 +143,6 @@ const getTextWarp = (
     return { bend: 0.4, kind: "arch" };
   }
 
-  // The default circle sweeps 100°; wrap 500 glyphs nearly all the way round.
   const circle = getDefaultWarp("circle", node) as Extract<
     TextWarp,
     { kind: "circle" }

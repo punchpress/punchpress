@@ -1,4 +1,3 @@
-// Device pixels on the thumbnail's long side: the 18px slot at 2x.
 const THUMBNAIL_PX = 36;
 
 export interface ThumbnailSize {

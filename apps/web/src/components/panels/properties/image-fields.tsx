@@ -30,8 +30,6 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
       width: node?.width ?? width?.value,
     };
   });
-  // Resize sessions, aspect locks, and drag previews notify through the
-  // interaction preview, not the store.
   const resize = useEditorPreviewValue((activeEditor) => {
     const state = activeEditor.getRasterResizeState(nodeId);
     const preview = activeEditor.selectionDragPreview;

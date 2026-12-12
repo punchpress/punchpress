@@ -94,7 +94,7 @@ const dedupeRecentDocumentRecords = async (
           break;
         }
       } catch {
-        // Ignore handles that can no longer be compared.
+        continue;
       }
     }
 

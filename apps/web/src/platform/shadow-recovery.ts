@@ -50,7 +50,7 @@ export const saveShadowRecovery = async (
     ].slice(0, MAX_SHADOW_ENTRIES);
     await set(SHADOW_INDEX_KEY, next);
   } catch {
-    // Shadow recovery storage is best-effort and must never block save.
+    return;
   }
 };
 

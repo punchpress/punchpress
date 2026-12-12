@@ -25,8 +25,6 @@ const DEFAULT_OPTIONS = {
   warmupFrames: 12,
 };
 
-// Stage 5 gates: every aligned scenario has a `-center` twin with the same
-// layer count and widths, so aligned cost is read relative to center strokes.
 const createSceneScrubBenchmark = (
   scope: "one" | "all",
   aligned: boolean
@@ -93,7 +91,6 @@ const createTextTypingBenchmark = (
         for (let index = 0; index < options.frames; index += 1) {
           await waitForFrame();
 
-          // Type 8 characters, delete them, repeat: every frame reshapes.
           const typed = index % 16 < 8 ? (index % 8) + 1 : 8 - (index % 8) - 1;
 
           editor.updateNode(nodeId, {
@@ -108,9 +105,6 @@ const createTextTypingBenchmark = (
   };
 };
 
-// Mirrors the stroke-width ScrubSlider: one history step around the scrub and
-// one `updateAppearanceLayer` per scrubbed stroke per frame, on the selection
-// unless `nodeIds` names other nodes.
 const scrubSelectedStrokeWidths = async (
   { editor, options, waitForFrame }: PerformanceBenchmarkContext,
   strokeIndexes: readonly number[] = [0, 1],
@@ -137,9 +131,6 @@ const scrubSelectedStrokeWidths = async (
   }
 };
 
-// Isolation twin of `appearance-stroke-scrub-one-of-200`: scrubs only the
-// first stroke width, so render counts separate the scrubbed field from its
-// untouched sibling.
 const singleStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
   ...createSceneScrubBenchmark("one", true),
   description:
@@ -149,8 +140,6 @@ const singleStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
   run: (context) => scrubSelectedStrokeWidths(context, [0]),
 };
 
-// Broad-invalidation guard: one node stays selected while another node's
-// stroke width is scrubbed, so the properties panel has nothing to show.
 const unselectedStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
   ...createSceneScrubBenchmark("one", true),
   description:

@@ -14,9 +14,6 @@ import {
   type TomlLine,
 } from "./toml-lines.js";
 
-// TOML has no comment-preserving editor, so edits are line-level: the entry's
-// `[a.b]` table and its `[a.b.*]` subtables are cut, a fresh table is
-// appended, or single `key = value` lines are rewritten in place.
 export const tomlConfigFormat: ConfigFormat = {
   parse: (text) => {
     try {
@@ -49,7 +46,6 @@ export const tomlConfigFormat: ConfigFormat = {
 
 interface Sections {
   hasMainTable: boolean;
-  // Each line's owner: the entry's main table, one of its subtables, or other.
   owner: ("main" | "sub" | "other")[];
 }
 
@@ -65,7 +61,6 @@ const splitSections = (
     if (line.header) {
       const next = headerOwner(line.header, path);
 
-      // Comments directly above the next table describe that table.
       if (current !== "other" && next === "other") {
         for (
           let back = index - 1;
@@ -137,7 +132,6 @@ const applyChange = (
   return `${remaining}${remaining.endsWith("\n") ? eol : `${eol}${eol}`}${block}`;
 };
 
-// Rewrites only the owned `key = value` lines of the entry's main table.
 const patchMainTable = (
   lines: TomlLine[],
   sections: Sections,
@@ -172,7 +166,6 @@ const patchMainTable = (
   return output.join("\n");
 };
 
-// Owned keys the main table lacks go right under its header.
 const insertedAssignments = (
   fields: Record<string, unknown>,
   lines: TomlLine[],
@@ -194,8 +187,6 @@ const insertedAssignments = (
 const assignment = (key: string, value: unknown) =>
   stringify({ [key]: value }).trim();
 
-// Removing the last table leaves the file ending in one newline, so an
-// appended-then-removed entry restores the original bytes.
 const trimTrailingBlankLines = (lines: string[]) => {
   const end = lines.findLastIndex((line) => line.trim() !== "");
 
