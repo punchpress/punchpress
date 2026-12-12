@@ -1,26 +1,29 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { mockElectronModule } from "./test-electron-mock";
 
 const clearRecentDocumentsMock = mock(() => undefined);
 const addRecentDocumentMock = mock((_filePath: string) => undefined);
 
 let userDataPath = "";
 
-mock.module("electron", () => ({
-  app: {
-    addRecentDocument: addRecentDocumentMock,
-    clearRecentDocuments: clearRecentDocumentsMock,
-    getPath: (key: string) => {
-      if (key === "userData") {
-        return userDataPath;
-      }
+const registerMocks = () => {
+  mockElectronModule({
+    app: {
+      addRecentDocument: addRecentDocumentMock,
+      clearRecentDocuments: clearRecentDocumentsMock,
+      getPath: (key: string) => {
+        if (key === "userData") {
+          return userDataPath;
+        }
 
-      return "/tmp";
+        return "/tmp";
+      },
     },
-  },
-}));
+  });
+};
 
 const importRecentDocuments = () => {
   return import(`./recent-documents.ts?test=${crypto.randomUUID()}`);
@@ -30,6 +33,10 @@ const createTempDir = () =>
   mkdtemp(path.join(os.tmpdir(), "punchpress-recents-"));
 
 describe("desktop recent documents", () => {
+  beforeEach(() => {
+    registerMocks();
+  });
+
   afterEach(async () => {
     clearRecentDocumentsMock.mockClear();
     addRecentDocumentMock.mockClear();

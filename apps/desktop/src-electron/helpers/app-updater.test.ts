@@ -1,33 +1,36 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { mockElectronModule } from "../test-electron-mock";
 
 const autoUpdaterListeners = new Map<string, (...args: unknown[]) => unknown>();
 const checkForUpdatesAndNotifyMock = mock(async () => undefined);
 const quitAndInstallMock = mock(() => undefined);
 const showMessageBoxMock = mock(async () => ({ response: 1 }));
 
-mock.module("electron", () => ({
-  app: {
-    isPackaged: true,
-    isReady: () => true,
-  },
-  dialog: {
-    showMessageBox: showMessageBoxMock,
-  },
-}));
-
-mock.module("electron-updater", () => ({
-  default: {
-    autoUpdater: {
-      autoDownload: false,
-      autoInstallOnAppQuit: false,
-      checkForUpdatesAndNotify: checkForUpdatesAndNotifyMock,
-      on: (eventName: string, listener: (...args: unknown[]) => unknown) => {
-        autoUpdaterListeners.set(eventName, listener);
-      },
-      quitAndInstall: quitAndInstallMock,
+const registerMocks = () => {
+  mockElectronModule({
+    app: {
+      isPackaged: true,
+      isReady: () => true,
     },
-  },
-}));
+    dialog: {
+      showMessageBox: showMessageBoxMock,
+    },
+  });
+
+  mock.module("electron-updater", () => ({
+    default: {
+      autoUpdater: {
+        autoDownload: false,
+        autoInstallOnAppQuit: false,
+        checkForUpdatesAndNotify: checkForUpdatesAndNotifyMock,
+        on: (eventName: string, listener: (...args: unknown[]) => unknown) => {
+          autoUpdaterListeners.set(eventName, listener);
+        },
+        quitAndInstall: quitAndInstallMock,
+      },
+    },
+  }));
+};
 
 const importAppUpdater = () => {
   return import(`./app-updater.ts?test=${crypto.randomUUID()}`);
@@ -39,6 +42,7 @@ const flushTimeout = async () => {
 
 describe("desktop app updater", () => {
   beforeEach(() => {
+    registerMocks();
     autoUpdaterListeners.clear();
     checkForUpdatesAndNotifyMock.mockClear();
     quitAndInstallMock.mockClear();

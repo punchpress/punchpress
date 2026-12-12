@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import { mockElectronModule } from "./test-electron-mock";
 
 const APP_MENU_STATE_CHANNEL = "app-menu:update-state";
 const DOCUMENT_BEFORE_CLOSE_CHANNEL = "document:before-close";
@@ -173,78 +174,80 @@ const startAutoUpdaterMock = mock(() => undefined);
 const whenReadyMock = mock(() => whenReadyPromise);
 const setAsDefaultProtocolClientMock = mock(() => true);
 
-mock.module("electron", () => ({
-  app: {
-    getAppPath: getAppPathMock,
-    getPath: getPathMock,
-    getVersion: () => "0.0.0-test",
-    isReady: () => appReady,
-    on: (event: string, handler: (...args: unknown[]) => void) => {
-      appHandlers.set(event, handler);
+const registerMocks = () => {
+  mockElectronModule({
+    app: {
+      getAppPath: getAppPathMock,
+      getPath: getPathMock,
+      getVersion: () => "0.0.0-test",
+      isReady: () => appReady,
+      on: (event: string, handler: (...args: unknown[]) => void) => {
+        appHandlers.set(event, handler);
+      },
+      quit: appQuitMock,
+      requestSingleInstanceLock: requestSingleInstanceLockMock,
+      setAsDefaultProtocolClient: setAsDefaultProtocolClientMock,
+      setName: appSetNameMock,
+      setPath: appSetPathMock,
+      whenReady: whenReadyMock,
     },
-    quit: appQuitMock,
-    requestSingleInstanceLock: requestSingleInstanceLockMock,
-    setAsDefaultProtocolClient: setAsDefaultProtocolClientMock,
-    setName: appSetNameMock,
-    setPath: appSetPathMock,
-    whenReady: whenReadyMock,
-  },
-  BrowserWindow: FakeBrowserWindow,
-  dialog: {
-    showErrorBox: mock(() => undefined),
-  },
-  ipcMain: {
-    handle: ipcHandleMock,
-    on: ipcOnMock,
-  },
-  Menu: {
-    buildFromTemplate: buildFromTemplateMock,
-    setApplicationMenu: setApplicationMenuMock,
-  },
-  session: {
-    fromPartition: fromPartitionMock,
-  },
-  shell: {
-    openExternal: shellOpenExternalMock,
-  },
-}));
+    BrowserWindow: FakeBrowserWindow,
+    dialog: {
+      showErrorBox: mock(() => undefined),
+    },
+    ipcMain: {
+      handle: ipcHandleMock,
+      on: ipcOnMock,
+    },
+    Menu: {
+      buildFromTemplate: buildFromTemplateMock,
+      setApplicationMenu: setApplicationMenuMock,
+    },
+    session: {
+      fromPartition: fromPartitionMock,
+    },
+    shell: {
+      openExternal: shellOpenExternalMock,
+    },
+  });
 
-mock.module("./document-files.js", () => ({
-  registerDocumentFileHandlers: registerDocumentFileHandlersMock,
-}));
+  mock.module("./document-files.js", () => ({
+    registerDocumentFileHandlers: registerDocumentFileHandlersMock,
+  }));
 
-mock.module("./helpers/app-updater.js", () => ({
-  getAutoUpdaterStatus: getAutoUpdaterStatusMock,
-  onRequestQuitAndInstallUpdate: onRequestQuitAndInstallUpdateMock,
-  onAutoUpdaterStatus: onAutoUpdaterStatusMock,
-  quitAndInstallUpdate: quitAndInstallUpdateMock,
-  requestQuitAndInstallUpdate: requestQuitAndInstallUpdateMock,
-  requestCheckForUpdates: requestCheckForUpdatesMock,
-  startAutoUpdater: startAutoUpdaterMock,
-}));
+  mock.module("./helpers/app-updater.js", () => ({
+    getAutoUpdaterStatus: getAutoUpdaterStatusMock,
+    onRequestQuitAndInstallUpdate: onRequestQuitAndInstallUpdateMock,
+    onAutoUpdaterStatus: onAutoUpdaterStatusMock,
+    quitAndInstallUpdate: quitAndInstallUpdateMock,
+    requestQuitAndInstallUpdate: requestQuitAndInstallUpdateMock,
+    requestCheckForUpdates: requestCheckForUpdatesMock,
+    startAutoUpdater: startAutoUpdaterMock,
+  }));
 
-mock.module("./helpers/serve-static-app.js", () => ({
-  configurePrivilegedStaticAppScheme: configurePrivilegedStaticAppSchemeMock,
-  serveStaticAt: serveStaticAtMock,
-  setStaticAppRouteHandler: setStaticAppRouteHandlerMock,
-}));
+  mock.module("./helpers/serve-static-app.js", () => ({
+    configurePrivilegedStaticAppScheme: configurePrivilegedStaticAppSchemeMock,
+    serveStaticAt: serveStaticAtMock,
+    setStaticAppRouteHandler: setStaticAppRouteHandlerMock,
+  }));
 
-mock.module("./local-fonts.js", () => ({
-  registerLocalFontHandlers: registerLocalFontHandlersMock,
-}));
+  mock.module("./local-fonts.js", () => ({
+    registerLocalFontHandlers: registerLocalFontHandlersMock,
+  }));
 
-mock.module("./recent-documents.js", () => ({
-  clearRecentDocuments: mock(async () => undefined),
-  getRecentDocuments: getRecentDocumentsMock,
-  openDocumentAtPath: openDocumentAtPathMock,
-  openRecentDocument: openRecentDocumentMock,
-  readDocumentAtPath: openDocumentAtPathMock,
-  rememberRecentDocument: mock(async () => undefined),
-}));
+  mock.module("./recent-documents.js", () => ({
+    clearRecentDocuments: mock(async () => undefined),
+    getRecentDocuments: getRecentDocumentsMock,
+    openDocumentAtPath: openDocumentAtPathMock,
+    openRecentDocument: openRecentDocumentMock,
+    readDocumentAtPath: openDocumentAtPathMock,
+    rememberRecentDocument: mock(async () => undefined),
+  }));
 
-mock.module("./utils/is-dev.js", () => ({
-  isDev,
-}));
+  mock.module("./utils/is-dev.js", () => ({
+    isDev,
+  }));
+};
 
 const createWhenReadyPromise = () => {
   whenReadyPromise = new Promise((resolve) => {
@@ -263,6 +266,7 @@ describe("desktop index bootstrap", () => {
   const originalArgv = [...process.argv];
 
   beforeEach(() => {
+    registerMocks();
     appHandlers.clear();
     ipcHandlers.clear();
     ipcInvokeHandlers.clear();

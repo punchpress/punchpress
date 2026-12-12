@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { mockElectronModule } from "../test-electron-mock";
 import {
   buildExportCommandInvocation,
   splitCommandArgv,
@@ -10,7 +11,10 @@ import {
   parseExportCommandStdout,
   runExportTarget,
 } from "./export-target-runner";
-import { createExportTargetsStore } from "./export-targets-store";
+
+mockElectronModule();
+
+const { createExportTargetsStore } = await import("./export-targets-store");
 
 let tempDir = "";
 
