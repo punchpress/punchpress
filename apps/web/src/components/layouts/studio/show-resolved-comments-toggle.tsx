@@ -26,7 +26,10 @@ export const ShowResolvedCommentsToggle = () => {
   );
 };
 
-const selectState = (_, state) => ({
+const selectState = (
+  _: unknown,
+  state: { activeTool: string; comments: { showResolved: boolean } }
+) => ({
   isCommentTool: state.activeTool === "comment",
   showResolved: state.comments.showResolved,
 });

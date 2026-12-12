@@ -1,4 +1,4 @@
-import type { SelectionChannel } from "@punchpress/engine";
+import type { Editor, SelectionChannel } from "@punchpress/engine";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,7 +28,7 @@ const OPERATIONS: { label: string; value: LoadMode }[] = [
   { label: "Intersect with Selection", value: "intersect" },
 ];
 
-const selectChannels = (editor): SelectionChannel[] =>
+const selectChannels = (editor: Editor): SelectionChannel[] =>
   editor.pixelSelection.getChannels();
 
 /** Select > Load Selection: combines a saved channel into the selection. */
@@ -102,7 +102,7 @@ export const LoadSelectionDialog = () => {
       <PixelSelectionDialogField label="Operation">
         <RadioGroup
           aria-label="Operation"
-          onValueChange={(value) => setMode(value as LoadMode)}
+          onValueChange={(value: unknown) => setMode(value as LoadMode)}
           value={mode}
         >
           {OPERATIONS.map((operation) => (

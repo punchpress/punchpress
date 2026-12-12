@@ -5,7 +5,15 @@ import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { CloseIcon } from "@/components/icons/editing";
 
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPromptActions,
+  DialogTitle,
+} from "@/components/ui/dialog-slots";
+import type { DialogPopupProps, DialogProps } from "@/components/ui/dialog-types";
 import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
 
@@ -21,14 +29,16 @@ const DialogContext = createContext({
 });
 
 const Dialog = ({
-  actionsRef = undefined,
+  actionsRef,
   children,
-  disablePointerDismissal = undefined,
-  onOpenChange = undefined,
-  open = undefined,
+  disablePointerDismissal,
+  onOpenChange,
+  open,
   ...props
-}) => {
-  const internalActionsRef = useRef(null);
+}: DialogProps) => {
+  const internalActionsRef = useRef<BaseDialogPrimitive.Root.Actions | null>(
+    null
+  );
   const contextValue = useMemo(
     () => ({
       close: () => {
@@ -71,23 +81,23 @@ const Dialog = ({
   );
 };
 
-const DialogPortal = (props) => (
+const DialogPortal = (props: BaseDialogPrimitive.Portal.Props) => (
   <BaseDialogPrimitive.Portal container={usePortalContainer()} {...props} />
 );
 
-function DialogTrigger(props) {
+function DialogTrigger(props: BaseDialogPrimitive.Trigger.Props) {
   return <BaseDialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
-function DialogClose(props) {
+function DialogClose(props: BaseDialogPrimitive.Close.Props) {
   return <BaseDialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
 function DialogBackdrop({
   className = "",
-  onPointerDown = undefined,
+  onPointerDown,
   ...props
-}) {
+}: BaseDialogPrimitive.Backdrop.Props) {
   const { close, disablePointerDismissal } = useContext(DialogContext);
 
   return (
@@ -116,7 +126,10 @@ function DialogBackdrop({
   );
 }
 
-function DialogViewport({ className = "", ...props }) {
+function DialogViewport({
+  className = "",
+  ...props
+}: BaseDialogPrimitive.Viewport.Props) {
   return (
     <BaseDialogPrimitive.Viewport
       className={cn(
@@ -137,13 +150,13 @@ function DialogPopup({
   children,
   showCloseButton = true,
   bottomStickOnMobile = true,
-  closeProps = undefined,
-  onClick = undefined,
-  onMouseDown = undefined,
-  onPointerDown = undefined,
-  viewportClassName = undefined,
+  closeProps,
+  onClick,
+  onMouseDown,
+  onPointerDown,
+  viewportClassName,
   ...props
-}) {
+}: DialogPopupProps) {
   return (
     <DialogPortal>
       {backdrop ? <DialogBackdrop /> : null}
@@ -210,91 +223,6 @@ function DialogPopup({
         </BaseDialogPrimitive.Popup>
       </DialogViewport>
     </DialogPortal>
-  );
-}
-
-function DialogHeader({ className = "", ...props }) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col gap-1.5 p-(--dialog-pad) in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-[calc(var(--dialog-pad)/2)]",
-        className
-      )}
-      data-slot="dialog-header"
-      {...props}
-    />
-  );
-}
-
-function DialogFooter({ className = "", variant = "default", ...props }) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col-reverse gap-2 px-(--dialog-pad) sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--dialog-radius)-1px)]",
-        variant === "default" &&
-          "border-t bg-muted/72 py-[calc(var(--dialog-pad)*0.75)]",
-        variant === "bare" &&
-          "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-[calc(var(--dialog-pad)/2)] pt-(--dialog-pad) pb-(--dialog-pad)",
-        className
-      )}
-      data-slot="dialog-footer"
-      {...props}
-    />
-  );
-}
-
-function DialogPromptActions({ onCancel, disabled = false, children = null }) {
-  return (
-    <DialogFooter className="flex-row flex-wrap justify-end" variant="bare">
-      {children}
-      <Button onClick={onCancel} type="button" variant="outline">
-        Cancel
-      </Button>
-      <Button disabled={disabled} type="submit">
-        OK
-      </Button>
-    </DialogFooter>
-  );
-}
-
-function DialogTitle({ className = "", ...props }) {
-  return (
-    <BaseDialogPrimitive.Title
-      className={cn(
-        "text-(length:--dialog-title-text) font-heading font-semibold leading-snug",
-        className
-      )}
-      data-slot="dialog-title"
-      {...props}
-    />
-  );
-}
-
-function DialogDescription({ className = "", ...props }) {
-  return (
-    <BaseDialogPrimitive.Description
-      className={cn(
-        "text-(length:--chrome-text) text-muted-foreground leading-normal",
-        className
-      )}
-      data-slot="dialog-description"
-      {...props}
-    />
-  );
-}
-
-function DialogPanel({ className = "", scrollFade = true, ...props }) {
-  return (
-    <ScrollArea scrollFade={scrollFade}>
-      <div
-        className={cn(
-          "p-(--dialog-pad) in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
-          className
-        )}
-        data-slot="dialog-panel"
-        {...props}
-      />
-    </ScrollArea>
   );
 }
 

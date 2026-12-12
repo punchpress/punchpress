@@ -6,14 +6,22 @@ import {
   MenuSubPopup,
   MenuSubTrigger,
 } from "@/components/ui/menu";
+import type { PunchRecentDocument } from "@/platform/web-document-files";
 import { getRecentDocumentSecondaryLabel } from "./recent-documents";
+
+interface RecentDocumentsMenuProps {
+  clearRecentDocumentsSafely: () => void;
+  duplicateRecentDocumentNames: ReadonlySet<string>;
+  openRecentDocumentSafely: (recentDocument: PunchRecentDocument) => void;
+  recentDocuments: PunchRecentDocument[];
+}
 
 export const RecentDocumentsMenu = ({
   clearRecentDocumentsSafely,
   duplicateRecentDocumentNames,
   openRecentDocumentSafely,
   recentDocuments,
-}) => {
+}: RecentDocumentsMenuProps) => {
   if (recentDocuments.length === 0) {
     return (
       <MenuItem disabled>

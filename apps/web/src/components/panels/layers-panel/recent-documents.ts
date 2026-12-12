@@ -1,7 +1,11 @@
+import type { PunchRecentDocument } from "@/platform/web-document-files";
+
 const PATH_SEPARATOR_PATTERN = /[/\\]/;
 
-export const getDuplicateRecentDocumentNames = (recentDocuments) => {
-  const nameCounts = new Map();
+export const getDuplicateRecentDocumentNames = (
+  recentDocuments: PunchRecentDocument[]
+) => {
+  const nameCounts = new Map<string, number>();
 
   for (const recentDocument of recentDocuments) {
     nameCounts.set(
@@ -18,8 +22,8 @@ export const getDuplicateRecentDocumentNames = (recentDocuments) => {
 };
 
 export const getRecentDocumentSecondaryLabel = (
-  recentDocument,
-  duplicateNames
+  recentDocument: PunchRecentDocument,
+  duplicateNames: ReadonlySet<string>
 ) => {
   if (!duplicateNames.has(recentDocument.fileName)) {
     return null;

@@ -31,7 +31,10 @@ export const Section = ({
 } & React.ComponentProps<"section">) => {
   const [isOpen, setOpen] = useState(defaultOpen);
   const look = useSectionLook();
-  const icon = look === "card" && title ? SECTION_ICONS[title] : null;
+  const icon =
+    look === "card" && title && title in SECTION_ICONS
+      ? SECTION_ICONS[title as keyof typeof SECTION_ICONS]
+      : null;
 
   return (
     <section
@@ -190,11 +193,18 @@ export const MixedRow = ({ children }: { children: React.ReactNode }) => {
 
 export const ColorField = ({
   onChange,
-  onInteractionEnd = undefined,
-  onInteractionStart = undefined,
-  placeholder = undefined,
+  onInteractionEnd,
+  onInteractionStart,
+  placeholder,
   stateKey,
   value,
+}: {
+  onChange: (value: string) => void;
+  onInteractionEnd?: () => void;
+  onInteractionStart?: () => void;
+  placeholder?: string;
+  stateKey: string;
+  value: string | null;
 }) => {
   return (
     <ColorPickerField

@@ -1,9 +1,10 @@
 "use client";
 
 import { Menu as BaseMenuPrimitive } from "@base-ui/react/menu";
+import type { ComponentPropsWithoutRef } from "react";
 import { CheckIcon } from "@/components/icons/editing";
 import { ChevronRightIcon } from "@/components/icons/navigation";
-import { CommandIcon, ShiftIcon } from "@/components/icons/system";
+import { renderMenuShortcut } from "@/components/ui/menu-shortcut";
 
 import { usePortalContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
@@ -59,11 +60,15 @@ const MenuCreateHandle = BaseMenuPrimitive.createHandle;
 
 const Menu = BaseMenuPrimitive.Root;
 
-const MenuPortal = (props) => (
+const MenuPortal = (props: BaseMenuPrimitive.Portal.Props) => (
   <BaseMenuPrimitive.Portal container={usePortalContainer()} {...props} />
 );
 
-function MenuTrigger({ className = "", children = null, ...props }) {
+function MenuTrigger({
+  className = "",
+  children = null,
+  ...props
+}: BaseMenuPrimitive.Trigger.Props) {
   return (
     <BaseMenuPrimitive.Trigger
       className={className}
@@ -75,16 +80,22 @@ function MenuTrigger({ className = "", children = null, ...props }) {
   );
 }
 
+type MenuPopupProps = BaseMenuPrimitive.Popup.Props &
+  Pick<
+    BaseMenuPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
+  >;
+
 function MenuPopup({
   children,
   className = "",
   sideOffset = 4,
-  align = "center" as BaseMenuPrimitive.Positioner.Props["align"],
-  alignOffset = undefined,
-  side = "bottom" as BaseMenuPrimitive.Positioner.Props["side"],
-  anchor = undefined,
+  align = "center",
+  alignOffset,
+  side = "bottom",
+  anchor,
   ...props
-}) {
+}: MenuPopupProps) {
   return (
     <BaseMenuPrimitive.Portal container={usePortalContainer()}>
       <BaseMenuPrimitive.Positioner
@@ -108,15 +119,18 @@ function MenuPopup({
   );
 }
 
-function MenuGroup(props) {
+function MenuGroup(props: BaseMenuPrimitive.Group.Props) {
   return <BaseMenuPrimitive.Group data-slot="menu-group" {...props} />;
 }
 
 function MenuItem({
   className = "",
-  inset = undefined,
+  inset,
   variant = "default",
   ...props
+}: BaseMenuPrimitive.Item.Props & {
+  inset?: boolean;
+  variant?: "default" | "destructive";
 }) {
   return (
     <BaseMenuPrimitive.Item
@@ -135,7 +149,7 @@ function MenuCheckboxItem({
   checked,
   variant = "default",
   ...props
-}) {
+}: BaseMenuPrimitive.CheckboxItem.Props & { variant?: "default" | "switch" }) {
   return (
     <BaseMenuPrimitive.CheckboxItem
       checked={checked}
@@ -171,13 +185,18 @@ function MenuCheckboxItem({
   );
 }
 
-function MenuRadioGroup(props) {
+function MenuRadioGroup(props: BaseMenuPrimitive.RadioGroup.Props) {
   return (
     <BaseMenuPrimitive.RadioGroup data-slot="menu-radio-group" {...props} />
   );
 }
 
-function MenuRadioItem({ className = "", children, value, ...props }) {
+function MenuRadioItem({
+  className = "",
+  children,
+  value,
+  ...props
+}: BaseMenuPrimitive.RadioItem.Props) {
   return (
     <BaseMenuPrimitive.RadioItem
       className={cn(
@@ -197,7 +216,11 @@ function MenuRadioItem({ className = "", children, value, ...props }) {
   );
 }
 
-function MenuGroupLabel({ className = "", inset = undefined, ...props }) {
+function MenuGroupLabel({
+  className = "",
+  inset,
+  ...props
+}: BaseMenuPrimitive.GroupLabel.Props & { inset?: boolean }) {
   return (
     <BaseMenuPrimitive.GroupLabel
       className={cn(menuGroupLabelClassName, className)}
@@ -208,7 +231,10 @@ function MenuGroupLabel({ className = "", inset = undefined, ...props }) {
   );
 }
 
-function MenuSeparator({ className = "", ...props }) {
+function MenuSeparator({
+  className = "",
+  ...props
+}: BaseMenuPrimitive.Separator.Props) {
   return (
     <BaseMenuPrimitive.Separator
       className={cn(menuSeparatorClassName, className)}
@@ -218,7 +244,11 @@ function MenuSeparator({ className = "", ...props }) {
   );
 }
 
-function MenuShortcut({ children, className = "", ...props }) {
+function MenuShortcut({
+  children,
+  className = "",
+  ...props
+}: ComponentPropsWithoutRef<"kbd">) {
   return (
     <kbd
       className={cn(menuShortcutClassName, className)}
@@ -230,16 +260,16 @@ function MenuShortcut({ children, className = "", ...props }) {
   );
 }
 
-function MenuSub(props) {
+function MenuSub(props: BaseMenuPrimitive.SubmenuRoot.Props) {
   return <BaseMenuPrimitive.SubmenuRoot data-slot="menu-sub" {...props} />;
 }
 
 function MenuSubTrigger({
   className = "",
-  inset = undefined,
+  inset,
   children,
   ...props
-}) {
+}: BaseMenuPrimitive.SubmenuTrigger.Props & { inset?: boolean }) {
   return (
     <BaseMenuPrimitive.SubmenuTrigger
       className={cn(menuSubTriggerClassName, className)}
@@ -257,10 +287,10 @@ function MenuSubPopup({
   children,
   className = "",
   sideOffset = 0,
-  alignOffset = undefined,
-  align = "start" as BaseMenuPrimitive.Positioner.Props["align"],
+  alignOffset,
+  align = "start",
   ...props
-}) {
+}: MenuPopupProps) {
   // Lines the first submenu item up with its trigger: `--menu-pad` (4px) plus
   // the 1px popup border. Base UI takes pixels here, not CSS lengths.
   const defaultAlignOffset = align === "center" ? undefined : -5;
@@ -279,57 +309,6 @@ function MenuSubPopup({
     </MenuPopup>
   );
 }
-
-const renderMenuShortcut = (shortcut: string) => {
-  const tokenCounts = new Map();
-
-  return Array.from(shortcut).map((token) => {
-    if (token === " ") {
-      return null;
-    }
-
-    const occurrence = tokenCounts.get(token) ?? 0;
-    tokenCounts.set(token, occurrence + 1);
-    const key = `${token}-${occurrence}`;
-
-    if (token === "⇧") {
-      return (
-        <ShortcutToken key={key} label="Shift">
-          <ShiftIcon className="size-(--chrome-text-sm) stroke-[2.2]" />
-        </ShortcutToken>
-      );
-    }
-
-    if (token === "⌘") {
-      return (
-        <ShortcutToken key={key} label="Command">
-          <CommandIcon className="size-(--chrome-text-sm) stroke-[2.1]" />
-        </ShortcutToken>
-      );
-    }
-
-    return (
-      <span
-        className="inline-flex min-w-[0.6rem] items-center justify-center font-medium font-sans uppercase"
-        key={key}
-      >
-        {token}
-      </span>
-    );
-  });
-};
-
-const ShortcutToken = ({ children, label }) => {
-  return (
-    <span
-      aria-label={label}
-      className="inline-flex min-w-[0.7rem] items-center justify-center"
-      role="img"
-    >
-      {children}
-    </span>
-  );
-};
 
 export {
   MenuCreateHandle,

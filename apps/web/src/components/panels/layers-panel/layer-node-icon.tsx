@@ -8,7 +8,7 @@ import { LayersIcon } from "@/components/icons/layers";
 import { PathIcon, ShapesIcon } from "@/components/icons/paths";
 import { LayerGlyph } from "./layer-glyph";
 
-const NODE_TYPE_ICONS = {
+const NODE_TYPE_ICONS: Record<string, typeof ArtboardIcon> = {
   artboard: ArtboardIcon,
   empty: LayersIcon,
   image: ImageIcon,

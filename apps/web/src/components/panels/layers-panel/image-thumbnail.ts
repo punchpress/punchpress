@@ -1,4 +1,5 @@
 import type { Editor } from "@punchpress/engine";
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import {
   createCanvas,
@@ -23,7 +24,10 @@ interface Rect {
 // The image's crop window at thumbnail size: from its resident surface when
 // one exists (painted pixels show before save), otherwise from a downscaled
 // decode of its source.
-export const renderImageThumbnail = (editor: Editor, node) => {
+export const renderImageThumbnail = (
+  editor: Editor,
+  node: ImageNodeDocument
+) => {
   const size = fitThumbnail(node.width, node.height);
   const base = {
     height: node.baseHeight ?? node.height,

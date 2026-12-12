@@ -1,9 +1,17 @@
 import { getPathNodeContours } from "@punchpress/engine";
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
-export const getLayerEditableContours = (node) => {
+export const getLayerEditableContours = (
+  node:
+    | (NodeDocument & {
+        contours?: ReturnType<typeof getPathNodeContours>;
+      })
+    | null
+    | undefined
+) => {
   if (node?.type === "path") {
     return getPathNodeContours(node);
   }
@@ -17,7 +25,15 @@ export const getLayerEditableContours = (node) => {
 
 // Reads its own contour and path-editing state so the panel's row list only
 // changes when rows are added, removed, or reordered.
-export const LayerContourListRow = ({ contourIndex, depth, nodeId }) => {
+export const LayerContourListRow = ({
+  contourIndex,
+  depth,
+  nodeId,
+}: {
+  contourIndex: number;
+  depth: number;
+  nodeId: string;
+}) => {
   const editor = useEditor();
   const { hasSegments, isClosed, isSelected } = useEditorValue(
     (editor, state) => {

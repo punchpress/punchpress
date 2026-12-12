@@ -1,9 +1,14 @@
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  type UIEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { ImagesIcon } from "@/components/icons/documents";
-import { PlusIcon } from "@/components/icons/editing";
 import { SearchIcon } from "@/components/icons/navigation";
 import { LoadingIcon } from "@/components/icons/status";
-import { cn } from "@/lib/utils";
 import {
   type Asset,
   getPreferredAssetFormat,
@@ -18,6 +23,7 @@ import {
 } from "../ui/input-group";
 import { ScrollArea } from "../ui/scroll-area";
 import { useShowToast } from "../ui/toast";
+import { AssetCard, AssetPanelEmpty } from "./asset-card";
 
 export const getAssetTitle = (asset: Asset) => {
   return asset.title || `Asset #${asset.id}`;
@@ -110,7 +116,7 @@ export const AssetSearchPanel = ({
       return;
     }
 
-    runSearch(query, 1, searchVersion);
+    void runSearch(query, 1, searchVersion);
   }, [runSearch, term, updateLoading]);
 
   const addAsset = useCallback(
@@ -155,11 +161,11 @@ export const AssetSearchPanel = ({
       return;
     }
 
-    runSearch(submittedTerm, page + 1, searchVersionRef.current);
+    void runSearch(submittedTerm, page + 1, searchVersionRef.current);
   }, [hasMoreResults, page, runSearch, submittedTerm]);
 
   const handleResultsScroll = useCallback(
-    (event) => {
+    (event: UIEvent<HTMLDivElement>) => {
       const viewport = event.currentTarget;
       const remaining =
         viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
@@ -229,7 +235,9 @@ export const AssetSearchPanel = ({
             aria-label="Search assets"
             autoFocus
             name="asset-search"
-            onChange={(event) => setTerm(event.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setTerm(event.target.value)
+            }
             placeholder="Search assets"
             type="search"
             value={term}
@@ -273,80 +281,4 @@ const mergeAssetResults = (
   });
 
   return [...currentAssets, ...newAssets];
-};
-
-const AssetPanelEmpty = ({ children, icon }) => {
-  return (
-    <div className="text-muted-foreground grid min-h-80 place-items-center text-center text-(length:--chrome-text)">
-      <div className="flex max-w-72 flex-col items-center gap-2">
-        <div className="text-foreground">{icon}</div>
-        <p className="m-0 text-pretty">{children}</p>
-      </div>
-    </div>
-  );
-};
-
-const AssetCard = ({
-  asset,
-  importing,
-  onAdd,
-}: {
-  asset: Asset;
-  importing: boolean;
-  onAdd: () => void;
-}) => {
-  const format = getPreferredAssetFormat(asset);
-  const previewUrl = asset.image?.source?.url;
-  const canAdd = Boolean(format);
-  let title = "Unsupported asset";
-
-  if (canAdd) {
-    title = "Add to canvas";
-  }
-
-  return (
-    <button
-      className="group focus-visible:ring-ring relative min-w-0 rounded-(--surface-radius) outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
-      disabled={importing || !format}
-      onClick={onAdd}
-      title={title}
-      type="button"
-    >
-      <div className="bg-muted/70 group-hover:outline-ring grid aspect-square w-full place-items-center overflow-hidden rounded-(--surface-radius) outline-1 -outline-offset-1 outline-black/5">
-        {previewUrl ? (
-          <img
-            alt=""
-            className="h-full w-full object-contain"
-            height={160}
-            loading="lazy"
-            src={previewUrl}
-            width={160}
-          />
-        ) : (
-          <span aria-hidden="true" />
-        )}
-      </div>
-      {format ? (
-        <span className="bg-background/90 text-foreground absolute top-1.5 right-1.5 rounded-(--chrome-radius) px-1.5 py-0.5 text-(length:--section-title-text) font-medium tracking-(--section-title-tracking) uppercase shadow-sm">
-          {format}
-        </span>
-      ) : null}
-      <span
-        className={cn(
-          "absolute inset-x-1.5 bottom-1.5 flex h-(--menu-item-height) translate-y-1 items-center justify-center gap-1.5 rounded-(--chrome-radius) px-(--menu-item-px) text-(length:--chrome-text) font-medium opacity-0 shadow-sm group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-disabled:hidden",
-          canAdd
-            ? "bg-primary text-primary-foreground"
-            : "bg-background/92 text-muted-foreground"
-        )}
-      >
-        <PlusIcon className="size-(--chrome-icon)" />
-        Add
-      </span>
-      {importing ? (
-        <div className="bg-background/72 absolute inset-0 grid place-items-center rounded-(--surface-radius)">
-          <LoadingIcon className="size-(--chrome-icon) animate-spin" />
-        </div>
-      ) : null}
-    </button>
-  );
 };

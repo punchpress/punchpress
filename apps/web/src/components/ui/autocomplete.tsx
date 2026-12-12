@@ -1,6 +1,7 @@
 "use client";
 
 import { Autocomplete as BaseAutocompletePrimitive } from "@base-ui/react/autocomplete";
+import type { ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
@@ -11,9 +12,9 @@ export const Autocomplete = AutocompletePrimitive.Root;
 
 export function AutocompleteInput({
   className = "",
-  startAddon = undefined,
+  startAddon,
   ...props
-}) {
+}: BaseAutocompletePrimitive.Input.Props & { startAddon?: ReactNode }) {
   return (
     <AutocompletePrimitive.InputGroup
       className="relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64"
@@ -42,7 +43,11 @@ export function AutocompleteInput({
   );
 }
 
-export function AutocompleteItem({ className = "", children, ...props }) {
+export function AutocompleteItem({
+  className = "",
+  children,
+  ...props
+}: BaseAutocompletePrimitive.Item.Props) {
   return (
     <AutocompletePrimitive.Item
       className={cn(
@@ -57,7 +62,10 @@ export function AutocompleteItem({ className = "", children, ...props }) {
   );
 }
 
-export function AutocompleteSeparator({ className = "", ...props }) {
+export function AutocompleteSeparator({
+  className = "",
+  ...props
+}: BaseAutocompletePrimitive.Separator.Props) {
   return (
     <AutocompletePrimitive.Separator
       className={cn(
@@ -70,7 +78,10 @@ export function AutocompleteSeparator({ className = "", ...props }) {
   );
 }
 
-export function AutocompleteGroup({ className = "", ...props }) {
+export function AutocompleteGroup({
+  className = "",
+  ...props
+}: BaseAutocompletePrimitive.Group.Props) {
   return (
     <AutocompletePrimitive.Group
       className={cn("[[role=group]+&]:mt-(--menu-pad)", className)}
@@ -80,7 +91,10 @@ export function AutocompleteGroup({ className = "", ...props }) {
   );
 }
 
-export function AutocompleteGroupLabel({ className = "", ...props }) {
+export function AutocompleteGroupLabel({
+  className = "",
+  ...props
+}: BaseAutocompletePrimitive.GroupLabel.Props) {
   return (
     <AutocompletePrimitive.GroupLabel
       className={cn(
@@ -93,7 +107,10 @@ export function AutocompleteGroupLabel({ className = "", ...props }) {
   );
 }
 
-export function AutocompleteEmpty({ className = "", ...props }) {
+export function AutocompleteEmpty({
+  className = "",
+  ...props
+}: BaseAutocompletePrimitive.Empty.Props) {
   return (
     <AutocompletePrimitive.Empty
       className={cn(
@@ -106,7 +123,10 @@ export function AutocompleteEmpty({ className = "", ...props }) {
   );
 }
 
-export function AutocompleteList({ className = "", ...props }) {
+export function AutocompleteList({
+  className = "",
+  ...props
+}: BaseAutocompletePrimitive.List.Props) {
   return (
     <ScrollArea scrollbarGutter scrollFade>
       <AutocompletePrimitive.List
@@ -121,7 +141,9 @@ export function AutocompleteList({ className = "", ...props }) {
   );
 }
 
-export function AutocompleteCollection(props) {
+export function AutocompleteCollection(
+  props: BaseAutocompletePrimitive.Collection.Props
+) {
   return (
     <AutocompletePrimitive.Collection
       data-slot="autocomplete-collection"

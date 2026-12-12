@@ -147,7 +147,7 @@
     "apps/web/src/components/panels/layers-panel/layer-tree-drag-ghost.tsx": 2,
     "apps/web/src/components/panels/layers-panel/layer-tree-row-parts.tsx": 11,
     "apps/web/src/components/panels/layers-panel/layer-tree-row.tsx": 2,
-    "apps/web/src/components/panels/layers-panel/layers-list.tsx": 8,
+    "apps/web/src/components/panels/layers-panel/layers-list.tsx": 6,
     "apps/web/src/components/panels/layers-panel/thumbnail-canvas.ts": 1,
     "apps/web/src/components/panels/layers-panel/use-layer-rename.ts": 2,
     "apps/web/src/components/panels/layers-panel/use-layer-thumbnail.ts": 12,

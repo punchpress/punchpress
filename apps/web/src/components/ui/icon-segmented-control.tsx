@@ -9,7 +9,7 @@ function IconSegmentedControl({
   className = "",
   variant = "filled",
   ...props
-}) {
+}: BaseToggleGroup.Props & { variant?: "filled" | "unframed" }) {
   return (
     <BaseToggleGroup
       className={cn(
@@ -33,6 +33,8 @@ function IconSegmentedControlItem({
   className = "",
   size = "field",
   ...props
+}: BaseToggle.Props & {
+  size?: keyof typeof ICON_SEGMENTED_CONTROL_ITEM_SIZE_CLASSES;
 }) {
   return (
     <BaseToggle

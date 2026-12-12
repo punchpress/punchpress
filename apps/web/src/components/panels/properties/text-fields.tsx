@@ -53,7 +53,12 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
     return null;
   }
 
-  const fontStatus = FONT_STATUS_MESSAGES[text.fontAvailability];
+  const fontStatus =
+    text.fontAvailability && text.fontAvailability in FONT_STATUS_MESSAGES
+      ? FONT_STATUS_MESSAGES[
+          text.fontAvailability as keyof typeof FONT_STATUS_MESSAGES
+        ]
+      : undefined;
 
   return (
     <Section title="Text">

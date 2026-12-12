@@ -12,7 +12,7 @@ export const SelectionColorsFields = () => {
   const fieldIds = useEditorValue((editor, state) => {
     return editor
       .getSelectionColors(state.selectedNodeIds)
-      .map((selectionColor) => selectionColor.fieldId as string);
+      .map((selectionColor: { fieldId: string }) => selectionColor.fieldId);
   });
 
   if (fieldIds.length === 0) {
@@ -21,7 +21,7 @@ export const SelectionColorsFields = () => {
 
   return (
     <Section title="Selection colors">
-      {fieldIds.map((fieldId) => {
+      {fieldIds.map((fieldId: string) => {
         return <SelectionColorRow fieldId={fieldId} key={fieldId} />;
       })}
     </Section>
@@ -34,14 +34,18 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   const selectionColor = useEditorValue((editor, state) => {
     const color = editor
       .getSelectionColors(state.selectedNodeIds)
-      .find((candidate) => candidate.fieldId === fieldId);
+      .find(
+        (candidate: { fieldId: string; id?: string; value?: string }) =>
+          candidate.fieldId === fieldId
+      );
 
     return {
       id: (color?.id as string | undefined) ?? null,
       value: (color?.value as string | undefined) ?? null,
     };
   });
-  const previewSessionRef = useRef(null);
+  const previewSessionRef =
+    useRef<ReturnType<typeof editor.beginSelectionColorChange>>(null);
   const latestValueRef = useRef(selectionColor.value);
 
   const finishPreviewSession = useCallback(() => {
@@ -79,7 +83,7 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   }, [editor, selectionColor.id, selectionColor.value]);
 
   const handleChange = useCallback(
-    (nextValue) => {
+    (nextValue: string) => {
       latestValueRef.current = nextValue;
 
       if (previewSessionRef.current) {

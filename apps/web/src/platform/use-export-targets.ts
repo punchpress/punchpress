@@ -33,7 +33,7 @@ export const useExportTargets = () => {
   }, []);
 
   useEffect(() => {
-    refresh();
+    void refresh();
 
     const api = getDesktopExportTargets();
     if (!api?.onChange) {
@@ -41,7 +41,7 @@ export const useExportTargets = () => {
     }
 
     return api.onChange(() => {
-      refresh();
+      void refresh();
     });
   }, [refresh]);
 

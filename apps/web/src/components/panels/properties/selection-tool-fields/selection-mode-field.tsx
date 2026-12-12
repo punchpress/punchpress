@@ -1,4 +1,4 @@
-import type { SelectionMode } from "@punchpress/engine";
+import type { Editor, SelectionMode } from "@punchpress/engine";
 import { RectangleIcon } from "@/components/canvas/tool-glyphs";
 import {
   IntersectIcon,
@@ -30,9 +30,9 @@ const MODES: Record<
 };
 
 // The active tool's own mode: Quick Selection offers New, Add, Subtract.
-const selectModeOptions = (editor) => ({
+const selectModeOptions = (editor: Editor) => ({
   mode: editor.selectionMode,
-  modes: editor.selectionModes,
+  modes: editor.selectionModes as SelectionMode[],
 });
 
 export const SelectionModeField = () => {
@@ -52,7 +52,7 @@ export const SelectionModeField = () => {
         }}
         value={[mode]}
       >
-        {modes.map((value) => {
+        {modes.map((value: SelectionMode) => {
           const { icon: Icon, label } = MODES[value];
 
           return (

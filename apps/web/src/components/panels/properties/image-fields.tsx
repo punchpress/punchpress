@@ -55,7 +55,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   const beginResize = () => {
     resizeSessionRef.current ??= editor.beginRasterResize(nodeId);
   };
-  const updateResize = (size) => {
+  const updateResize = (size: { height?: number; width?: number }) => {
     const session = resizeSessionRef.current;
 
     if (session) {
@@ -147,7 +147,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-const useDelayedResizeStatus = (pending) => {
+const useDelayedResizeStatus = (pending: boolean) => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {

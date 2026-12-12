@@ -1,4 +1,4 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { type Editor, PERF_COUNTERS } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
   ToggleGroup,
@@ -55,7 +55,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
           }}
           value={fields.shape ? [fields.shape] : []}
         >
-          {kindValues.map((option) => {
+          {kindValues.map((option: { label: string; value: string }) => {
             return (
               <ToggleGroupItem
                 key={option.value}
@@ -155,10 +155,14 @@ const useShapeFieldValues = (nodeId: string) => {
 };
 
 // The kinds and labels come from the shape tool's option schema.
-const getShapeKindValues = (editor) => {
+const getShapeKindValues = (editor: Editor) => {
   const spec = editor
     .getToolOptions("shape")
-    ?.options.find((option) => option.spec.id === "kind")?.spec;
+    ?.options.find(
+      (option: { spec: { id: string } }) => option.spec.id === "kind"
+    )?.spec;
 
-  return spec?.kind === "enum" ? spec.values : [];
+  return spec?.kind === "enum"
+    ? (spec.values as { label: string; value: string }[])
+    : [];
 };

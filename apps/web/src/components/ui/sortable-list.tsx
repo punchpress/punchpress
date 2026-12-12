@@ -1,3 +1,5 @@
+import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
+import type { UniqueIdentifier } from "@dnd-kit/core";
 import {
   closestCenter,
   DndContext,
@@ -13,19 +15,31 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 
-export const SortableList = ({
+type SortableListProps<T extends UniqueIdentifier = string> = {
+  activationDistance?: number;
+  children: ReactNode;
+  items: T[];
+  onMove?: (move: { activeId: T; overId: T }) => void;
+  onReorder?: (items: T[]) => void;
+  onReorderEnd?: (activeId?: T) => void;
+  onReorderStart?: (activeId: T) => void;
+  renderDragOverlay?: (activeId: T) => ReactNode;
+};
+
+export const SortableList = <T extends UniqueIdentifier = string>({
   activationDistance = 5,
   children,
   items,
-  onMove = undefined,
-  onReorder = undefined,
-  onReorderEnd = undefined,
-  onReorderStart = undefined,
-  renderDragOverlay = undefined,
-}) => {
-  const [activeId, setActiveId] = useState(null);
+  onMove,
+  onReorder,
+  onReorderEnd,
+  onReorderStart,
+  renderDragOverlay,
+}: SortableListProps<T>) => {
+  const [activeId, setActiveId] = useState<T | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -45,12 +59,12 @@ export const SortableList = ({
         if (over && active.id !== over.id) {
           if (onMove) {
             onMove({
-              activeId: active.id,
-              overId: over.id,
+              activeId: active.id as T,
+              overId: over.id as T,
             });
           } else {
-            const oldIndex = items.indexOf(active.id);
-            const newIndex = items.indexOf(over.id);
+            const oldIndex = items.indexOf(active.id as T);
+            const newIndex = items.indexOf(over.id as T);
 
             if (!(oldIndex < 0 || newIndex < 0)) {
               onReorder?.(arrayMove(items, oldIndex, newIndex));
@@ -59,11 +73,11 @@ export const SortableList = ({
         }
 
         setActiveId(null);
-        onReorderEnd?.(active.id);
+        onReorderEnd?.(active.id as T);
       }}
       onDragStart={({ active }) => {
-        setActiveId(active.id);
-        onReorderStart?.(active.id);
+        setActiveId(active.id as T);
+        onReorderStart?.(active.id as T);
       }}
       sensors={sensors}
     >
@@ -77,7 +91,20 @@ export const SortableList = ({
   );
 };
 
-export const SortableItem = ({ children, id }) => {
+type SortableItemRenderProps = {
+  dragHandleProps: SyntheticListenerMap | Record<string, never>;
+  isDragging: boolean;
+  itemStyle: CSSProperties;
+  setItemRef: (node: HTMLElement | null) => void;
+};
+
+export const SortableItem = ({
+  children,
+  id,
+}: {
+  children: (props: SortableItemRenderProps) => ReactNode;
+  id: UniqueIdentifier;
+}) => {
   const { listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id });
 

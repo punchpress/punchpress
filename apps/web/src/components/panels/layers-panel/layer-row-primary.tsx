@@ -67,7 +67,6 @@ export const LayerRowPrimary = ({
         }
       : onSelect,
     onDoubleClick,
-    type: "button" as const,
   };
 
   if (layer.isContainer && rename.isRenaming) {

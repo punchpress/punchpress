@@ -1,6 +1,6 @@
-import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { memo } from "react";
+import { type Editor, PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { type CSSProperties, memo } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
@@ -17,8 +17,8 @@ import { useLayerRename } from "./use-layer-rename";
 
 const DENSE_LAYER_CHILD_COUNT = 300;
 
-const getFocusParentId = (parentId) => {
-  return parentId !== ROOT_PARENT_ID ? parentId : null;
+const getFocusParentId = (parentId: string | null | undefined) => {
+  return parentId && parentId !== ROOT_PARENT_ID ? parentId : null;
 };
 
 const handleLayerDoubleClick = ({
@@ -28,6 +28,13 @@ const handleLayerDoubleClick = ({
   node,
   nodeId,
   selectedCount,
+}: {
+  editor: Editor;
+  isContainer: boolean;
+  isSelected: boolean;
+  node: NodeDocument;
+  nodeId: string;
+  selectedCount: number;
 }) => {
   if (isContainer) {
     if (!(isSelected && selectedCount === 1)) {
@@ -55,6 +62,18 @@ const handleLayerDoubleClick = ({
   }
 };
 
+interface LayerTreeRowProps {
+  collapsedGroupIds: ReadonlySet<string>;
+  depth?: number;
+  expandedDenseGroupIds: ReadonlySet<string>;
+  nodeId: string;
+  onToggleCollapse: (
+    nodeId: string,
+    options?: { defaultCollapsed?: boolean }
+  ) => void;
+  sortable?: boolean;
+}
+
 // One flat row of the virtualized layers list. The panel owns row order and
 // depth; children render as their own rows.
 export const LayerTreeRow = memo(function LayerTreeRow({
@@ -64,7 +83,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   nodeId,
   onToggleCollapse,
   sortable = true,
-}) {
+}: LayerTreeRowProps) {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayerRow);
   const editor = useEditor();
   const layer = useEditorValue(
@@ -135,8 +154,13 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   const renderRow = ({
     dragHandleProps = {},
     isDragging = false,
-    itemStyle = undefined,
-    setItemRef = undefined,
+    itemStyle,
+    setItemRef,
+  }: {
+    dragHandleProps?: Record<string, unknown>;
+    isDragging?: boolean;
+    itemStyle?: CSSProperties;
+    setItemRef?: (node: HTMLElement | null) => void;
   } = {}) => {
     return (
       <div
