@@ -2,12 +2,6 @@ import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { isContainerNode } from "../node-tree";
 
-// The per-shell fallback for content no moving layer covers. A preview root
-// that is itself placed (or a vector whose rendered child paths are all
-// previewing) moves as one shell. A root that is not placed (a group or
-// artboard) moves the placed nodes beneath it that the gesture commits:
-// leaves in the committed set, and vector or dense-group surfaces whose
-// leaves all are.
 export const resolvePlacedPreviewNodeIds = (
   editor: Editor,
   placedNodeIds: readonly string[],
@@ -51,9 +45,6 @@ export const resolvePlacedPreviewNodeIds = (
   return [...new Set(resolvedNodeIds)];
 };
 
-// Commit targets are leaves (or contour vectors), while the render tree places
-// vectors and dense groups as one surface; such a surface moves only when the
-// gesture commits every leaf it paints.
 export const isCommittedPlacement = (
   editor: Editor,
   placedNodeId: string,
@@ -78,9 +69,6 @@ export const isCommittedPlacement = (
   );
 };
 
-// Each placed id walks its ancestor chain once and is bucketed, in placed
-// (paint) order, under every preview root it is or descends from. Cost is
-// O(placed × depth) however many roots the preview names.
 const getCoveredDescendantsByPreviewRoot = (
   editor: Editor,
   placedNodeIds: readonly string[],
@@ -117,7 +105,6 @@ const getCoveredDescendantsByPreviewRoot = (
   return descendantsByRoot;
 };
 
-// The nearest placed node at or above a preview root that can stand in for it.
 const getPlacedPreviewAncestorId = (
   editor: Editor,
   previewNodeId: string,

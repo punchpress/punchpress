@@ -1,4 +1,3 @@
-// tldraw `USER_COLORS`.
 const COLLABORATOR_COLORS = [
   "#FF802B",
   "#EC5E41",
@@ -14,7 +13,6 @@ const COLLABORATOR_COLORS = [
   "#55B467",
 ];
 
-// A stable color per user or agent id.
 export const getCollaboratorColor = (id: string) => {
   let hash = 0;
 

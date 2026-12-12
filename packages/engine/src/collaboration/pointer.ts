@@ -5,8 +5,6 @@ export interface PointerPoint {
   y: number;
 }
 
-// The person's pointer in world coordinates, null off the canvas. It changes
-// every pointermove, so it lives outside the session store.
 export const setPointer = (editor: Editor, point: PointerPoint | null) => {
   const current = editor.pointerPoint;
 

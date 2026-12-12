@@ -15,19 +15,12 @@ export interface GradientDef {
   y2: number;
 }
 
-// What one draw paints on one path: a color, or a reference to a gradient
-// definition. `opacity` is the fill-/stroke-opacity attribute value.
 export interface ResolvedPaint {
   def: GradientDef | null;
   opacity: number;
   value: string;
 }
 
-// Resolves a draw's paint for one path. Gradients use userSpaceOnUse
-// coordinates mapped from the normalized endpoints through the object's paint
-// box. Node-space paths that carry a glyph layout transform get their own
-// definition whose gradientTransform undoes that layout, so one ramp spans the
-// whole text. `makeId` turns a stable key into a document-unique id.
 export const resolveDrawPaint = (
   object: AppearanceObject,
   draw: AppearanceDraw,
@@ -46,7 +39,6 @@ export const resolveDrawPaint = (
   const x2 = box ? box.minX + paint.end.x * box.width : 0;
   const y2 = box ? box.minY + paint.end.y * box.height : 0;
 
-  // A zero-length vector paints the last stop, as SVG specifies.
   if (!box || (x1 === x2 && y1 === y2)) {
     const last = paint.stops.at(-1);
 
@@ -63,7 +55,6 @@ export const resolveDrawPaint = (
       : null;
 
   if (ownTransform === "") {
-    // A singular layout transform has no inverse; paint the first stop.
     return {
       def: null,
       opacity: draw.opacity * paint.stops[0].opacity,
@@ -71,7 +62,6 @@ export const resolveDrawPaint = (
     };
   }
 
-  // A JSON tuple keeps keys unambiguous whatever characters ids contain.
   const id = makeId(
     JSON.stringify(
       ownTransform

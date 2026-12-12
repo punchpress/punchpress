@@ -5,12 +5,6 @@ import type { Bounds, Point } from "../primitives/geometry-types";
 import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 import { round } from "../primitives/math";
 
-/**
- * Prepares nodes inserted at a canvas point (drop, paste, asset import):
- * top-level nodes join the topmost artboard under the point, and top-level
- * images are scaled down to fit and kept inside that artboard. Child nodes
- * use world coordinates, so only `parentId` changes for non-image nodes.
- */
 export const placeNodesInArtboardAt = <TNode extends NodeDocument>(
   editor: Editor,
   nodes: readonly TNode[],

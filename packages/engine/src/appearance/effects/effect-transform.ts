@@ -3,11 +3,6 @@ import type { Editor } from "../../editor";
 import { round } from "../../nodes/primitives/math";
 import { type Effect, getNodeEffects } from "./effect-model";
 
-// When a resize or rotation bakes into a node's geometry (shape size, font
-// size, a container's children) instead of its transform, its shadows must
-// follow in the same commit: offsets scale and rotate as vectors, blur scales
-// by the magnitude. Aggregate resize is uniform, so one blur value stays exact.
-
 export const scaleEffects = <T extends Effect>(
   effects: readonly T[],
   scale: number
@@ -36,7 +31,6 @@ export const rotateEffects = (effects: readonly Effect[], degrees: number) => {
   }));
 };
 
-// The node's effects scaled for a baked resize, as a node-update fragment.
 export const getScaledEffectsUpdate = (
   node: NodeDocument | null | undefined,
   scale: number
@@ -46,9 +40,6 @@ export const getScaledEffectsUpdate = (
   return effects.length > 0 ? { effects: scaleEffects(effects, scale) } : {};
 };
 
-// Groups and child-backed vectors whose children receive a transform while the
-// container itself does not: the requested containers and every container
-// below them, minus nodes transformed directly. Returns base effect stacks.
 export const getBakedEffectContainers = (
   editor: Editor,
   requestedNodeIds: readonly string[],

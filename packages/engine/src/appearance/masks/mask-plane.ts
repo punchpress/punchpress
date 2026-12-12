@@ -5,13 +5,11 @@ import {
 } from "../../selection/transform/node-transform-matrix";
 import type { Matrix } from "./mask-plan";
 
-// 8-bit mask values over integer `bounds` in mask space, one byte per unit.
 export interface MaskPlane {
   bounds: RasterRect;
   data: Uint8ClampedArray;
 }
 
-// Any 8-bit grid: a selection's coverage, an image's alpha channel.
 export interface ValueGrid {
   data: ArrayLike<number>;
   height: number;
@@ -39,9 +37,6 @@ const isIntegerTranslation = (matrix: Matrix) =>
   Number.isInteger(matrix.e) &&
   Number.isInteger(matrix.f);
 
-// Places `grid` (pixel (i, j) covers [i, i+1) × [j, j+1)) in mask space
-// through `matrix`, bilinear-sampling at target pixel centers. Target pixels
-// that sample outside the grid blend toward `fill`.
 export const resampleGrid = (
   grid: ValueGrid,
   matrix: Matrix,
@@ -96,7 +91,6 @@ export const resampleGrid = (
   return plane;
 };
 
-// Pixel centers sit at integer (u, v); `fill` lies beyond the grid.
 export const sampleBilinear = (
   grid: ValueGrid,
   u: number,
@@ -132,7 +126,6 @@ export const getTransformedRect = (matrix: Matrix, rect: RasterRect) => {
   return { height: maxY - minY, width: maxX - minX, x: minX, y: minY };
 };
 
-// The plane trimmed to the pixels that differ from `outside`; null when none do.
 export const trimPlane = (
   plane: MaskPlane,
   outside: number
@@ -170,7 +163,6 @@ export const trimPlane = (
   );
 };
 
-// `plane` read over `rect` (mask space), `outside` where it has no pixels.
 export const cropPlane = (
   plane: MaskPlane,
   rect: RasterRect,
@@ -206,8 +198,6 @@ export const cropPlane = (
   return next;
 };
 
-// Gaussian blur by three box passes, padded with `outside` so edges blur
-// against what lies beyond the plane.
 export const blurPlane = (
   plane: MaskPlane,
   sigma: number,
@@ -240,7 +230,6 @@ export const blurPlane = (
   return { bounds: padded.bounds, data: Uint8ClampedArray.from(values) };
 };
 
-// Box widths whose three passes approximate a Gaussian of `sigma`.
 const getBoxRadii = (sigma: number) => {
   const ideal = Math.sqrt((12 * sigma * sigma) / 3 + 1);
   let lower = Math.floor(ideal);
@@ -257,8 +246,6 @@ const getBoxRadii = (sigma: number) => {
   return [0, 1, 2].map((pass) => ((pass < lowerCount ? lower : upper) - 1) / 2);
 };
 
-// One running-sum box pass along lines of `length` samples; `step` walks a
-// line, `lineStep` moves to the next line. Edges clamp.
 const boxBlur = (
   source: Float32Array,
   target: Float32Array,

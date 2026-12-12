@@ -16,12 +16,6 @@ import {
   isAgentAuthorId,
 } from "./comment-store";
 
-// tldraw `commenting/src/canvas/comment-mutations.ts`. Every verb re-reads
-// the record it changes (tldraw `readLatest`) so a stale copy never reverts
-// a newer write, and a record that is gone is a no-op. Comments live in their
-// own store lane, which history never records, so writes need no history
-// mode: `store.atomic` only batches them.
-
 export interface CommentBody {
   authorId: string;
   body: string;
@@ -51,8 +45,6 @@ export const postThread = (
   return thread.id;
 };
 
-// A person's reply on a thread an agent marked fixed reopens it for the
-// agent; while the agent is still fixing, the claim stands.
 export const replyToThread = (
   editor: Editor,
   threadId: string,
@@ -65,7 +57,6 @@ export const replyToThread = (
       return null;
     }
 
-    // Replies order by `createdAt`; two in one millisecond still keep theirs.
     const latest = getThreadComments(editor, thread.id).at(-1);
     const comment = {
       ...createCommentRecord(thread.id, { authorId, body, meta }),
@@ -102,8 +93,6 @@ export const resolveThread = (editor: Editor, threadId: string, by: string) => {
   }));
 };
 
-// Reopening hands the thread back to whoever fixes it: the old fix claim
-// no longer holds.
 export const reopenThread = (editor: Editor, threadId: string) => {
   updateThread(editor, threadId, (thread) => ({
     ...thread,
@@ -132,12 +121,10 @@ export const moveThread = (
   updateThread(editor, threadId, (thread) => ({ ...thread, anchor }));
 };
 
-// Soft delete (tldraw): the tombstone keeps the thread's number taken.
 export const deleteThread = (editor: Editor, threadId: string) => {
   updateThread(editor, threadId, (thread) => ({ ...thread, isDeleted: true }));
 };
 
-// Deleting a thread's last comment deletes the thread.
 export const deleteComment = (editor: Editor, commentId: string) => {
   editor.store.atomic(() => {
     const current = getComment(editor, commentId);

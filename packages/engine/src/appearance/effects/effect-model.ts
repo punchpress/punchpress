@@ -9,8 +9,6 @@ export type DropShadow = DropShadowDocument;
 
 const NO_EFFECTS: readonly Effect[] = [];
 
-// Node kinds that own an effects stack. Paths inside a vector never do: the
-// vector owns the object's shadow so children never shadow their siblings.
 const EFFECT_OWNER_TYPES = new Set([
   "group",
   "path",
@@ -37,7 +35,6 @@ export const canOwnEffects = (
   );
 };
 
-// New shadows are hard: 8/8 black at full opacity, no blur.
 export const createDropShadow = (id: string): DropShadow => ({
   blur: 0,
   color: "#000000",

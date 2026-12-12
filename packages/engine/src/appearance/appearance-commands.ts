@@ -1,16 +1,16 @@
 import {
   appearanceSchema,
   MAX_APPEARANCE_LAYERS,
-  type NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { supportsNodeProperty } from "../nodes/node-property-support";
 import {
-  getVectorAggregatePropertyNodes,
-  isVectorAggregatePropertySelection,
-} from "../selection/inspection/selection-properties";
+  type AppearanceSlot,
+  getAppearanceTargetNodeIds,
+  getRenderedPaintBox,
+  updateAppearances,
+  updateLayers,
+} from "./appearance-command-helpers";
 import {
-  type AppearanceList,
   applyLayerPatch,
   clampUnitOpacity,
   isAppearanceLayerIndex,
@@ -21,52 +21,15 @@ import {
   createSolidFill,
   createSolidStroke,
 } from "./appearance-layers";
-import type {
-  Appearance,
-  FillLayer,
-  Paint,
-  StrokeLayer,
-} from "./appearance-types";
+import type { Appearance, Paint } from "./appearance-types";
 import { getNodeAppearance } from "./node-appearance";
 import { convertPaint, getGradientAngle, rotateGradientTo } from "./paint";
-import { getRenderedAppearanceObject } from "./rendered-appearance";
 
+export {
+  type AppearanceSlot,
+  getAppearanceTargetNodeIds,
+} from "./appearance-command-helpers";
 export type { AppearanceList } from "./appearance-layer-patch";
-
-export interface AppearanceSlot {
-  index: number;
-  list: AppearanceList;
-}
-
-// Paint commands target the nodes that own stacks: a selected vector routes to
-// its child paths, and path editing routes to the edited path.
-export const getAppearanceTargetNodeIds = (
-  editor: Editor,
-  nodeIds: readonly string[]
-) => {
-  const targetNodeIds: string[] = nodeIds.flatMap((nodeId) => {
-    if (isVectorAggregatePropertySelection(editor, nodeId)) {
-      return getVectorAggregatePropertyNodes(editor, nodeId).map((node) => {
-        return node.id;
-      });
-    }
-
-    const targetNodeId = editor.getPathEditingTargetNodeId(nodeId) || nodeId;
-    const targetNode = editor.getNode(targetNodeId);
-
-    if (targetNode?.type === "vector") {
-      return getVectorAggregatePropertyNodes(editor, targetNodeId).map(
-        (node) => node.id
-      );
-    }
-
-    return [targetNodeId];
-  });
-
-  return [...new Set(targetNodeIds)].filter((nodeId) => {
-    return supportsNodeProperty(editor.getNode(nodeId), "appearance");
-  });
-};
 
 export const addFill = (
   editor: Editor,
@@ -79,7 +42,6 @@ export const addFill = (
 
     const topFill = appearance.fills.at(-1);
     const id = createLayerId(appearance, "fill");
-    // A new fill copies the top fill's paint (solid or gradient).
     const layer = topFill
       ? { ...topFill, enabled: true, id }
       : createSolidFill("#000000", id);
@@ -186,9 +148,6 @@ export const moveAppearanceLayer = (
   });
 };
 
-// Switches a layer between solid and linear paint (see convertPaint): solid →
-// linear fades the color out left to right; linear → solid keeps the first
-// stop and folds its opacity into the layer.
 export const setPaintKind = (
   editor: Editor,
   slot: AppearanceSlot,
@@ -212,8 +171,6 @@ export const setPaintKind = (
   });
 };
 
-// Points a linear gradient along `angle` degrees in each node's own units
-// (0 = left to right, 90 = top to bottom), measured through its paint box.
 export const setGradientAngle = (
   editor: Editor,
   slot: AppearanceSlot,
@@ -233,7 +190,6 @@ export const setGradientAngle = (
   });
 };
 
-// The first gradient target's angle, for display.
 export const getAppearanceGradientAngle = (
   editor: Editor,
   slot: AppearanceSlot,
@@ -256,8 +212,6 @@ export const getAppearanceGradientAngle = (
   return null;
 };
 
-// Replaces whole stacks (automation, paste style, resolving mixed stacks).
-// The input must validate; each node keeps the given layer ids.
 export const setAppearance = (
   editor: Editor,
   appearance: Appearance,
@@ -270,83 +224,4 @@ export const setAppearance = (
   }
 
   return updateAppearances(editor, nodeIds, () => result.data);
-};
-
-const updateLayers = (
-  editor: Editor,
-  slot: AppearanceSlot,
-  nodeIds: string[],
-  update: (
-    layer: FillLayer | StrokeLayer,
-    nodeId: string
-  ) => FillLayer | StrokeLayer | null
-) => {
-  const nextById = new Map<string, Appearance>();
-
-  for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
-    const appearance = getNodeAppearance(editor.getNode(nodeId));
-    const layers = appearance[slot.list];
-
-    if (!isAppearanceLayerIndex(slot.index, layers.length)) {
-      continue;
-    }
-
-    const next = update(layers[slot.index], nodeId);
-
-    if (next) {
-      nextById.set(nodeId, {
-        ...appearance,
-        [slot.list]: layers.map((layer, index) => {
-          return index === slot.index ? next : layer;
-        }),
-      });
-    }
-  }
-
-  return applyAppearances(editor, nextById);
-};
-
-// One history step for the whole selection. Nodes the update cannot apply to
-// (missing slot, full list) are left unchanged.
-const updateAppearances = (
-  editor: Editor,
-  nodeIds: string[],
-  update: (appearance: Appearance) => Appearance | null
-) => {
-  const nextById = new Map<string, Appearance>();
-
-  for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
-    const appearance = getNodeAppearance(editor.getNode(nodeId));
-    const next = update(appearance);
-
-    if (next && next !== appearance) {
-      nextById.set(nodeId, next);
-    }
-  }
-
-  return applyAppearances(editor, nextById);
-};
-
-const applyAppearances = (
-  editor: Editor,
-  nextById: Map<string, Appearance>
-) => {
-  if (nextById.size === 0) {
-    return false;
-  }
-
-  editor.updateNodes([...nextById.keys()], (node: NodeDocument) => {
-    return { appearance: nextById.get(node.id) };
-  });
-
-  return true;
-};
-
-// The box the node's layers actually paint through.
-const getRenderedPaintBox = (editor: Editor, nodeId: string) => {
-  return (
-    getRenderedAppearanceObject(editor, nodeId)?.paintBox ??
-    editor.getNodeRenderGeometry(nodeId)?.paintBox ??
-    null
-  );
 };

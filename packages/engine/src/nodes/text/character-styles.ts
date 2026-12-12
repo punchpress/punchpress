@@ -32,11 +32,6 @@ export const getCharacterBaselineShiftPx = (
   );
 };
 
-/**
- * Keeps per-character styles attached to their characters when text changes:
- * styles before and after the edited span stay put, inserted characters
- * start unstyled.
- */
 export const remapCharacterStyles = (
   styles: readonly CharacterStyle[] | undefined,
   previousText: string,
@@ -77,10 +72,6 @@ export const remapCharacterStyles = (
   return normalizeCharacterStyles(remapped, next.length);
 };
 
-/**
- * Kerning at a caret adjusts the gap before it; across a selection it
- * adjusts every gap inside the selection, like Photoshop.
- */
 export const getKerningIndexes = (text: string, range: CharacterRange) => {
   const length = [...text].length;
   const start = Math.min(range.start, range.end);
@@ -130,7 +121,6 @@ export const updateCharacterStyles = (
   return normalizeCharacterStyles(styles, length);
 };
 
-// Drops zero values and trailing empty entries; no styles means undefined.
 const normalizeCharacterStyles = (
   styles: readonly CharacterStyle[],
   length: number

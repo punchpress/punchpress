@@ -6,8 +6,6 @@ import { getPathNodeContours } from "./path-contours";
 
 export const buildPathNodeGeometry = (node: PathNodeDocument) => {
   const contours = getPathNodeContours(node);
-  // Strokes align against the fill region (open contours close implicitly,
-  // as SVG fills them); a path with no closed contour strokes on center.
   const hasClosedContour = contours.some((contour) => contour.closed);
   const paintHitStyle = getPaintHitStyle(node, hasClosedContour);
   const geometry = buildVectorNodeGeometry({
@@ -30,7 +28,6 @@ export const buildPathNodeGeometry = (node: PathNodeDocument) => {
 
   return withNodeGeometryBehavior({
     ...geometry,
-    // One region over every contour, so holes and sides follow the fill rule.
     hitRegions: firstRegion
       ? [
           {

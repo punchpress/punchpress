@@ -35,7 +35,6 @@ export const buildVectorMask = (
   };
 };
 
-// A hard, full-strength path mask is a plain clip path.
 export const applyClip = (
   children: SvgElement[],
   plan: VectorMaskPlan,
@@ -73,7 +72,6 @@ export const applyClip = (
   ];
 };
 
-// SVG path data for vector mask contours (handles are relative to points).
 export const getVectorMaskPathData = (
   contours: readonly VectorContourDocument[]
 ) => {

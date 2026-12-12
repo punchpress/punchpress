@@ -61,9 +61,6 @@ export const getConvexHull = (points: readonly Point[]) => {
   return [...lowerHull, ...upperHull];
 };
 
-// Separating-axis test for two convex polygons given as hull points: they
-// overlap unless some edge normal of either one separates them. Touching
-// edges do not count as overlap.
 export const convexPolygonsOverlap = (
   left: readonly Point[],
   right: readonly Point[]

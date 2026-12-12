@@ -5,10 +5,6 @@ import type {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 
-// Frames (artboards) as comment context: the comment tool falls back to the
-// innermost frame under a click, and agents read and write coordinates local
-// to a frame's top-left corner.
-
 export interface Rect {
   h: number;
   w: number;
@@ -16,8 +12,6 @@ export interface Rect {
   y: number;
 }
 
-// The innermost visible frame holding the rect's centre. Paint order puts
-// nested frames after their parents, so the last match is the innermost.
 export const findFrameAt = (
   editor: Editor,
   rect: Rect
@@ -47,7 +41,6 @@ export const findFrameAt = (
   );
 };
 
-// The world origin of frame-local coordinates; no frame means world space.
 export const fromFrameLocal = (editor: Editor, frameId: string | undefined) => {
   if (frameId === undefined) {
     return { x: 0, y: 0 };

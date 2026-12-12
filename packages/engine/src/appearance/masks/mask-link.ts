@@ -31,10 +31,6 @@ export interface MaskSettingsPatch {
   linked?: boolean;
 }
 
-// Applies a settings patch to either mask kind, keeping linked ⇔ no
-// placement: unlinking captures the mask's full document matrix so it stays
-// put; relinking folds that matrix back into the layer's content space,
-// resampling painted pixels once when it is not the identity.
 export const patchMaskSettings = <
   TMask extends LayerMaskDocument | VectorMaskDocument,
 >(
@@ -89,8 +85,6 @@ export const patchMaskSettings = <
     };
   }
 
-  // Pixels the editor cannot decode cannot move into content space, so the
-  // mask stays unlinked where it is.
   return (
     (resampleLayerMask(
       editor,
@@ -147,8 +141,6 @@ const resampleLayerMask = (
   return next;
 };
 
-// Contour handles are offsets from their point, so they take only the
-// linear part of the matrix.
 export const transformContours = (
   contours: readonly VectorContourDocument[],
   matrix: Matrix

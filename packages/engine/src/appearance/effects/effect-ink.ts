@@ -12,10 +12,6 @@ export interface InkGeometryLike {
 const inkByGeometry = new WeakMap<object, WeakMap<Appearance, Bounds>>();
 const entryInkByGeometry = new WeakMap<object, Bounds>();
 
-// Conservative ink of a leaf effect owner in its local coordinates: the
-// geometry frame (which already holds the outside stroke reach) grown by what
-// the frame leaves out, miter tips and square caps. Feeds filter regions, so
-// erring large only costs filter area.
 export const getLeafEffectInk = (
   node: NodeDocument | null | undefined,
   geometry: InkGeometryLike | null | undefined
@@ -39,8 +35,6 @@ const getBaseInk = (
     return null;
   }
 
-  // Vectors paint transformed children and compiled results; each entry
-  // carries its own ink in the vector's space.
   const entryInk = (geometry.paths ?? [])
     .map((path) => path.ink)
     .filter((box): box is Bounds => Boolean(box));
@@ -73,7 +67,6 @@ const getBaseInk = (
       return extra;
     }
 
-    // Aligned strokes paint up to w on one side, center strokes w/2.
     const reach = layer.align === "center" ? layer.width / 2 : layer.width;
     const joinExtra =
       layer.join === "miter" ? reach * (Math.max(1, layer.miterLimit) - 1) : 0;

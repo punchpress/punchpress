@@ -45,7 +45,6 @@ export class GeometryManager {
     for (const node of nodes) {
       const cached = this.cache.get(node.id);
 
-      // Same node object at the same font revision has the same signature.
       if (cached?.node === node && cached.fontRevision === fontRevision) {
         nextCache.set(node.id, cached);
         geometryById.set(node.id, cached.geometry);
@@ -94,8 +93,6 @@ export class GeometryManager {
         cached?.geometry?.ready &&
         cached.fontId === fontId
       ) {
-        // Keep the ready geometry under its old signature (and no node) so
-        // the next read retries the build until the replacement font loads.
         nextCache.set(node.id, { ...cached, node: null });
         geometryById.set(node.id, cached.geometry);
         continue;

@@ -9,8 +9,6 @@ import {
 
 type MaskStatus = "disabled" | "enabled" | null;
 
-// What a layer row and the Masks section show for one layer. Flat, so
-// shallow-compared subscriptions skip unchanged rows.
 export interface LayerMaskState {
   clip: "base" | "clipped" | null;
   editPart: MaskPart | null;
@@ -54,8 +52,6 @@ const getStatus = (
   return mask.enabled ? "enabled" : "disabled";
 };
 
-// Mirrors `getPaintUnits`: a clipped layer clips only when the run of
-// clipped siblings below it ends on a base that is not an artboard.
 const getClipRole = (
   editor: Editor,
   node: MaskableNode

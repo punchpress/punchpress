@@ -211,7 +211,6 @@ export const getDescendantLeafNodeIds = (
   return descendantLeafNodeIds;
 };
 
-// Preorder, siblings in their stored order, emitted into one accumulator.
 export const getTreeOrderedNodes = <TNode>(
   nodesById: ReadonlyMap<string, TNode>,
   childIdsByParent: ReadonlyMap<string, readonly string[]>,

@@ -5,10 +5,6 @@ import type {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 
-// tldraw `commenting/src/canvas/comment-store.ts`: typed reads over the
-// store. Deleted records stay in the store as tombstones; "live" reads drop
-// them.
-
 export type CommentThreadStatus = "fixed" | "fixing" | "open" | "resolved";
 
 export interface CommentAuthor {
@@ -50,7 +46,6 @@ export const getLiveCommentThreads = (
     .sort((a, b) => a.number - b.number);
 };
 
-// A deleted thread takes its comments with it.
 export const getLiveComments = (editor: Editor): CommentRecord[] => {
   return queryRecords<CommentRecord>(editor, "comment").filter(
     (comment) =>
@@ -61,7 +56,6 @@ export const getLiveComments = (editor: Editor): CommentRecord[] => {
   );
 };
 
-// Oldest first.
 export const getThreadComments = (editor: Editor, threadId: string) => {
   return getLiveComments(editor)
     .filter((comment) => comment.threadId === threadId)
@@ -78,7 +72,6 @@ export const getThreadStatus = (
   return thread.work?.status ?? "open";
 };
 
-// Numbers never repeat: tombstoned threads still count.
 export const getNextThreadNumber = (editor: Editor) => {
   return (
     getCommentThreads(editor).reduce(

@@ -110,16 +110,21 @@ const buildFallbackGeometry = (node: TextNodeDocument) => {
   };
 };
 
-const buildArchGeometry = (layout: TextGlyphLayout, node: ArchTextNode) => {
+const buildWarpedContourGeometry = <G>(
+  layout: TextGlyphLayout,
+  node: TextNodeDocument,
+  warpContours: (contours: PathContour[]) => PathContour[],
+  buildGuide: (flatBounds: Bounds, warpedBounds: Bounds) => G
+) => {
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
   const flatBounds = getBounds(mergedContours);
-  const warpedContours = applyArchWarp(mergedContours, node.warp.bend);
-  const warpedBridgeContours = applyArchWarp(bridgeContours, node.warp.bend);
+  const warpedContours = warpContours(mergedContours);
+  const warpedBridgeContours = warpContours(bridgeContours);
   const warpedBounds = getBounds(warpedContours);
 
   return {
-    guide: getArchGuide(flatBounds, node.warp.bend, warpedBounds),
+    guide: buildGuide(flatBounds, warpedBounds),
     hitRegions: createTextHitRegions(
       node,
       warpedContours,
@@ -139,76 +144,38 @@ const buildArchGeometry = (layout: TextGlyphLayout, node: ArchTextNode) => {
   };
 };
 
-const buildWaveGeometry = (layout: TextGlyphLayout, node: WaveTextNode) => {
-  const mergedContours = getMergedGlyphContours(layout);
-  const bridgeContours = buildWordBridgeContours(layout, node);
-  const flatBounds = getBounds(mergedContours);
-  const warpedContours = applyWaveWarp(
-    mergedContours,
-    node.warp.amplitude,
-    node.warp.cycles
+const buildArchGeometry = (layout: TextGlyphLayout, node: ArchTextNode) =>
+  buildWarpedContourGeometry(
+    layout,
+    node,
+    (contours) => applyArchWarp(contours, node.warp.bend),
+    (flatBounds, warpedBounds) =>
+      getArchGuide(flatBounds, node.warp.bend, warpedBounds)
   );
-  const warpedBridgeContours = applyWaveWarp(
-    bridgeContours,
-    node.warp.amplitude,
-    node.warp.cycles
+
+const buildWaveGeometry = (layout: TextGlyphLayout, node: WaveTextNode) =>
+  buildWarpedContourGeometry(
+    layout,
+    node,
+    (contours) =>
+      applyWaveWarp(contours, node.warp.amplitude, node.warp.cycles),
+    (flatBounds, warpedBounds) =>
+      getWaveGuide(
+        flatBounds,
+        node.warp.amplitude,
+        node.warp.cycles,
+        warpedBounds
+      )
   );
-  const warpedBounds = getBounds(warpedContours);
 
-  return {
-    guide: getWaveGuide(
-      flatBounds,
-      node.warp.amplitude,
-      node.warp.cycles,
-      warpedBounds
-    ),
-    hitRegions: createTextHitRegions(
-      node,
-      warpedContours,
-      warpedBridgeContours
-    ),
-    paths: [
-      {
-        bounds: warpedBounds,
-        d: contoursToPath(warpedContours),
-        key: "shape-0",
-      },
-    ],
-    bbox: getStrokeInflatedBounds(node, warpedBounds),
-    paintBox: warpedBounds,
-    ready: true,
-    selectionBounds: null,
-  };
-};
-
-const buildSlantGeometry = (layout: TextGlyphLayout, node: SlantTextNode) => {
-  const mergedContours = getMergedGlyphContours(layout);
-  const bridgeContours = buildWordBridgeContours(layout, node);
-  const flatBounds = getBounds(mergedContours);
-  const warpedContours = applySlantWarp(mergedContours, node.warp.rise);
-  const warpedBridgeContours = applySlantWarp(bridgeContours, node.warp.rise);
-  const warpedBounds = getBounds(warpedContours);
-
-  return {
-    guide: getSlantGuide(flatBounds, node.warp.rise, warpedBounds),
-    hitRegions: createTextHitRegions(
-      node,
-      warpedContours,
-      warpedBridgeContours
-    ),
-    paths: [
-      {
-        bounds: warpedBounds,
-        d: contoursToPath(warpedContours),
-        key: "shape-0",
-      },
-    ],
-    bbox: getStrokeInflatedBounds(node, warpedBounds),
-    paintBox: warpedBounds,
-    ready: true,
-    selectionBounds: null,
-  };
-};
+const buildSlantGeometry = (layout: TextGlyphLayout, node: SlantTextNode) =>
+  buildWarpedContourGeometry(
+    layout,
+    node,
+    (contours) => applySlantWarp(contours, node.warp.rise),
+    (flatBounds, warpedBounds) =>
+      getSlantGuide(flatBounds, node.warp.rise, warpedBounds)
+  );
 
 const buildCircleGeometry = (layout: TextGlyphLayout, node: CircleTextNode) => {
   const geometry = buildCircleTextGeometry(layout, node);
@@ -238,7 +205,6 @@ const buildFlatGeometry = (layout: TextGlyphLayout, node: TextNodeDocument) => {
     const y = Number(format(glyph.baseY));
 
     paths.push({
-      // Glyph-local, like `d`; sizes outside-stroke masks per glyph.
       bounds: glyph.bounds ?? null,
       key: `glyph-${index}`,
       d: glyph.path,

@@ -4,9 +4,6 @@ import { getNodeAppearance } from "./node-appearance";
 
 export interface PaintExtent {
   filled: boolean;
-  // How far enabled strokes reach into and out of the shape, in node-local
-  // units: a center stroke reaches w/2 each way, an inside stroke w inward, an
-  // outside stroke w outward. The selection frame grows by `outsideReach`.
   insideReach: number;
   outsideReach: number;
 }
@@ -16,12 +13,6 @@ const centeredExtents = new WeakMap<Appearance, PaintExtent>();
 const alignedVisibleExtents = new WeakMap<Appearance, PaintExtent>();
 const centeredVisibleExtents = new WeakMap<Appearance, PaintExtent>();
 
-// The only appearance facts geometry may depend on: whether any fill paints
-// (hit testing) and how far strokes reach on each side (bounds and hit
-// distance). Colors, opacity, and layer order never reach geometry, so editing
-// them reuses cached geometry and compiled vector surfaces. `alignable` is
-// false for geometry with no closed contour, whose strokes all paint on
-// center.
 export const getPaintExtent = (
   node: unknown,
   alignable = true
@@ -68,9 +59,6 @@ export const getPaintExtent = (
   return extent;
 };
 
-// The extent of what actually paints: enabled layers with non-zero opacity
-// whose paint is not fully transparent. Hit regions use getPaintExtent so
-// invisible layers stay grabbable; click-through asks what is visible.
 export const getVisiblePaintExtent = (
   node: unknown,
   alignable = true
@@ -117,9 +105,6 @@ export const getVisiblePaintExtent = (
   return extent;
 };
 
-// Inputs for createPaintedHitRegion, which only tests presence and reach. A
-// node with no enabled paint hit-tests by its geometry area so it can never
-// become unselectable.
 export const getPaintHitStyle = (node: unknown, alignable = true) => {
   const { filled, insideReach, outsideReach } = getPaintExtent(node, alignable);
   const stroked = insideReach > 0 || outsideReach > 0;
@@ -128,15 +113,11 @@ export const getPaintHitStyle = (node: unknown, alignable = true) => {
     fill: filled || !stroked ? "paint" : null,
     insideReach,
     outsideReach,
-    // Marks the region as this node's paint rather than an interaction
-    // affordance, so a hit test may substitute a stricter extent.
     paints: true,
     stroke: stroked ? "paint" : null,
   };
 };
 
-// A zero-length gradient paints only its last stop (see resolveDrawPaint).
-// A vector that collapses only through a degenerate paint box is ignored.
 const isPaintVisible = (paint: Paint) => {
   if (paint.kind !== "linear-gradient") {
     return true;

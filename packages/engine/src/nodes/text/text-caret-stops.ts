@@ -3,11 +3,6 @@ import type { OpenTypeFont } from "../fonts/opentype-types";
 import type { LayoutGlyph } from "./text-types";
 import { layoutGlyphs } from "./warp-layout";
 
-/**
- * Caret x positions for each index 0..n in the straight layout. Between two
- * glyphs the caret sits in the middle of their visible gap, so it follows
- * kerning and tracking; whitespace falls back to its advance box.
- */
 export const getTextCaretStops = (
   node: Pick<
     TextNodeDocument,

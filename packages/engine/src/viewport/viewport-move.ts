@@ -14,18 +14,6 @@ export interface ViewportViewerLike {
   setTo: (viewport: EditorViewport) => void;
 }
 
-// Every camera change goes through one of two paths:
-// - `applyViewport` (programmatic moves, focus, discrete and wheel zoom)
-//   moves the viewer. Its synchronous scroll echoes arrive while
-//   `editor.isApplyingViewport()` is true, and the canvas adapter drops them.
-// - `syncViewportFromViewer` adopts a camera the viewer reached on its own
-//   (native wheel pan, hand drag) and marks it as a viewport gesture.
-// Both read back the camera the viewer actually applied, so clamping or
-// rounding never leaves the engine and the DOM apart, and publish it once
-// through `setViewport`: live presentation listeners hear every change, and
-// the store only receives it outside a viewport interaction. An interaction
-// settles the store once when it ends.
-
 export const moveViewportTo = (
   editor: Editor,
   viewport: Partial<EditorViewport>
@@ -56,8 +44,6 @@ export const applyViewport = (
     editor.viewportApplyDepth += 1;
 
     try {
-      // `setTo` re-applies zoom (three viewer render passes) even when only
-      // the position changes.
       if (next.zoom === current.zoom && viewer.scrollTo) {
         viewer.scrollTo(next.x, next.y);
       } else {
@@ -79,8 +65,6 @@ export const syncViewportFromViewer = (editor: Editor) => {
 
   const camera = readViewerCamera(editor, editor.viewport);
 
-  // Late echoes of an applied move (the viewer reconciles its native scroll
-  // position a frame later) leave the camera where it is.
   if (isSameCamera(camera, editor.viewport)) {
     return false;
   }
@@ -100,9 +84,6 @@ export const attachViewport = (
   editor.viewerRef = viewer;
   editor.hostRef = host;
   applyViewport(editor, editor.viewport);
-  // Overlay geometry needs the viewer, so attaching changes what camera
-  // readers can draw even when the camera itself is unchanged (returning to
-  // a tab restores the same camera).
   editor.notifyViewportPresentationChanged();
   editor.onViewportChange?.();
 };

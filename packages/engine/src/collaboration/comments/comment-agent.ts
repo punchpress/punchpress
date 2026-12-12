@@ -19,11 +19,6 @@ import {
   toFrameSummary,
 } from "./comment-frames";
 import { postThread, replyToThread, setThreadWork } from "./comment-mutations";
-// The agent surface (Cape's `read_comments` / `answer_comment`, tldraw's
-// `write_comment`). Agents speak frame-local coordinates and bare ids; the
-// store keeps world anchors and prefixed ids. Agents never resolve: that is
-// the person's acceptance. Writes merge as `remote` changes, as a host
-// pushing an agent's reply would.
 import {
   type CommentThreadStatus,
   getCommentAuthorName,
@@ -44,8 +39,6 @@ export type {
 
 type ThreadRef = { number: number } | { threadId: string };
 
-// How an agent's comment write lands: the agent session's `commit`, so a
-// room peer pushes it. Default: a remote write on this editor, off undo.
 type CommentCommit = (write: () => void) => void;
 
 const commitAsRemote = (editor: Editor) => (write: () => void) =>
@@ -267,7 +260,6 @@ const findThread = (editor: Editor, ref: ThreadRef) => {
   );
 };
 
-// Trimmed, non-empty, at most 4000 characters; `false` when invalid.
 const parseBody = (value: unknown) => {
   if (typeof value !== "string") {
     return false;

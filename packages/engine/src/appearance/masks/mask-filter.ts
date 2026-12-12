@@ -7,17 +7,14 @@ import type { Bounds } from "../appearance-types";
 import type { Matrix, PixelMaskPlan, VectorMaskPlan } from "./mask-plan";
 
 export interface MaskSpaceTarget {
-  // Everything the masked content can paint, in content space.
   content: Bounds;
   makeId: (key: string) => string;
   ownerKey: string;
-  // The mask's own space into content space.
   toContent: Matrix;
 }
 
 const formatNumber = (value: number) => String(Number(value.toFixed(4)));
 
-// Blur first, then density: m' = (1 - d) + d · blur(m).
 export const shapeMask = (
   primitives: SvgElement[],
   plan: PixelMaskPlan | VectorMaskPlan,
@@ -48,8 +45,6 @@ export const shapeMask = (
   return { primitives: steps, region, source: null as SvgElement | null };
 };
 
-// The content box in mask space, grown by the blur's 4σ support (plus a
-// unit for rounding) so edges blur against real mask values.
 export const getFilterRegion = (
   plan: PixelMaskPlan | VectorMaskPlan,
   target: MaskSpaceTarget

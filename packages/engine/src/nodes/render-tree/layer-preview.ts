@@ -15,17 +15,6 @@ interface LayerDragPreview {
   } | null;
 }
 
-// How a render layer's effects and clip present during a transform preview,
-// decided by the gesture's presentation plan:
-// - a layer carried by a moving presentation root keeps its base effects
-//   and ink, since its input is unchanged in its own coordinate space
-// - a stationary layer holding moving content widens its filter ink (in
-//   512-unit steps) to cover the preview, and a group resized as a whole
-//   previews its scaled shadows
-// - any other layer keeps its base effects
-// Equal results keep their identity, so a layer re-renders only when its
-// presentation actually changes.
-
 export const getLayerPreviewEffects = (
   editor: Editor,
   layerId: string,
@@ -44,7 +33,6 @@ export const getLayerPreviewEffects = (
 
   const moved = getPreviewedBounds(preview, effects.ink);
   const scale = preview.resize?.scale;
-  // A group resized as a whole scales its shadows at commit; preview the same.
   const scaled =
     typeof scale === "number" &&
     Number.isFinite(scale) &&
@@ -58,8 +46,6 @@ export const getLayerPreviewEffects = (
   });
 };
 
-// An artboard whose content falls back to per-shell previews (it is dragged
-// but not carried by its own moving layer) moves its clip with the drag.
 export const getLayerPreviewClip = (
   editor: Editor,
   layerId: string,
@@ -77,8 +63,6 @@ export const getLayerPreviewClip = (
   return translate(clip, preview.delta.x || 0, preview.delta.y || 0);
 };
 
-// A live selection-color edit recolors the layer's shadows; colors never
-// change the filter region, so the ink stays.
 const withSelectionColorPreview = (
   editor: Editor,
   layerId: string,
@@ -120,8 +104,6 @@ const lastPreviewByEditor = new WeakMap<
   Map<string, EffectPresentation>
 >();
 
-// Widened ink only changes when content crosses a step, so most preview
-// frames produce a value equal to the last one; return that object instead.
 const keepIdentity = (
   editor: Editor,
   layerId: string,
@@ -159,8 +141,6 @@ const haveSameBounds = (left: Bounds, right: Bounds) => {
   );
 };
 
-// Where the layer's ink could be during this preview: moved by a drag delta,
-// scaled about a resize anchor, or covering a resize frame.
 const getPreviewedBounds = (
   preview: LayerDragPreview,
   ink: Bounds
@@ -200,8 +180,6 @@ const translate = (bounds: Bounds, dx: number, dy: number): Bounds => ({
   minY: bounds.minY + dy,
 });
 
-// Widens in coarse steps so a drag rebuilds the filter only when content
-// crosses a step, not on every frame.
 const PREVIEW_INK_STEP = 512;
 
 const widenInSteps = (ink: Bounds, moved: Bounds): Bounds => {

@@ -11,8 +11,6 @@ export interface MovableMask {
   placement: NonNullable<LayerMaskDocument["placement"]>;
 }
 
-// What the move tool moves instead of the selection, as in Photoshop: the
-// active layer's targeted mask when it is unlinked from the layer.
 export const getMovableMask = (
   editor: Editor,
   nodeIds: readonly string[]
@@ -31,9 +29,6 @@ export const getMovableMask = (
   return getUnlinkedMask(editor.getNode(target.nodeId), target.part);
 };
 
-// Moves a layer's unlinked mask by `delta` in the document, leaving the
-// layer: the targeted mask, else its pixel mask, else its vector mask.
-// Linked masks move only with their layer.
 export const moveMask = (
   editor: Editor,
   delta: { x: number; y: number },
@@ -57,8 +52,6 @@ export const moveMask = (
   return true;
 };
 
-// Puts the mask `delta` away from where `movable` captured it, so drag
-// previews can rewrite it every frame from the same start.
 export const placeMovedMask = (
   editor: Editor,
   movable: MovableMask,

@@ -11,9 +11,6 @@ import type {
 
 const DEFAULT_STROKE_HIT_WIDTH = 6;
 
-// A stroke reaches `insideReach` into the fill region and `outsideReach` out
-// of it (aligned strokes are one-sided); `strokeWidth` is shorthand for a
-// center band of that width.
 export const createPaintedHitRegion = ({
   contours,
   fill = null,
@@ -172,7 +169,6 @@ const isPointLeftOfSegment = (point: Point, a: Point, b: Point) => {
   return (b.x - a.x) * (point.y - a.y) - (point.x - a.x) * (b.y - a.y);
 };
 
-// SVG fills open contours as if closed, so every contour with an area counts.
 const isPointInRegionFill = (point: Point, region: PaintedHitRegion) => {
   const closedContours = (region.contours || []).filter(
     (contour) => contour.points.length >= 3
@@ -204,8 +200,6 @@ const hitTestRegion = (
     return true;
   }
 
-  // Strokes hit on the side they paint. The minimum interaction band (and any
-  // margin) applies to both sides so thin and aligned strokes stay grabbable.
   const tolerance = Math.max(
     margin > 0 || paint.stroked ? margin / 2 : 0,
     paint.stroked ? DEFAULT_STROKE_HIT_WIDTH / 2 : 0
@@ -226,10 +220,6 @@ const hitTestRegion = (
   });
 };
 
-// `paint` replaces the extent of the node's own paint regions (never its
-// interaction affordances, such as text bridges), for callers that ask what
-// visibly paints rather than what is grabbable. It applies to geometry that
-// paints one node's stack.
 const withPaintOverride = (
   region: PaintedHitRegion,
   paint: HitTestOptions["paint"]

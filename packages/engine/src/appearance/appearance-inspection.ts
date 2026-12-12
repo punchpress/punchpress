@@ -18,16 +18,10 @@ export interface PrimaryStrokeStyle {
 }
 
 export interface SelectionAppearance {
-  // The shared stack (the first target's stored stack), or the first target's
-  // stack when stacks differ.
   appearance: Appearance | null;
   isMixed: boolean;
 }
 
-// The stack the inspector shows. Multi-selections share a stack only when
-// every stack is equal apart from layer ids; otherwise the selection reads as
-// mixed and `appearance` is the stack "use first" copies. Null when the
-// selection has no appearance property.
 export const getSelectionAppearance = (
   editor: Editor,
   nodeIds: string[]
@@ -52,8 +46,6 @@ export const getSelectionAppearance = (
   };
 };
 
-// Layer ids of one list of the shared stack, in stored (bottom-to-top) order.
-// Empty when the selection is mixed or has no stack.
 export const getAppearanceLayerIds = (
   editor: Editor,
   list: AppearanceList,
@@ -64,9 +56,6 @@ export const getAppearanceLayerIds = (
   return layers ? layers.map((layer) => layer.id) : [];
 };
 
-// Resolves a row's layer id to its layer and current slot in the shared
-// stack. Commands address layers by index across every target (ids differ
-// between equal stacks), so controls resolve the slot when they dispatch.
 export const getAppearanceLayer = (
   editor: Editor,
   list: AppearanceList,
@@ -81,9 +70,6 @@ export const getAppearanceLayer = (
     : null;
 };
 
-// Cap and join of the primary (first) stroke layer across every paint target,
-// each aggregated on its own. Null when any target has no stroke, since a cap
-// or join edit would have nothing to apply to there.
 export const getPrimaryStrokeStyle = (
   editor: Editor,
   nodeIds: string[]
@@ -108,10 +94,6 @@ export const getPrimaryStrokeStyle = (
   };
 };
 
-// Whether every paint target renders where inside and outside strokes can
-// align (the renderer's own rule); open-only paths stroke on center. Reads the
-// rendered paths only, so it stays cheap while a stroke scrub changes the
-// geometry every frame.
 export const canAlignStrokes = (editor: Editor, nodeIds: string[]) => {
   return getAppearanceTargetNodeIds(editor, nodeIds).every((nodeId) => {
     const paths = getRenderedAppearancePaths(editor, nodeId);

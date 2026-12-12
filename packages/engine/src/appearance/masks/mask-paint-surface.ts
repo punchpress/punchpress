@@ -1,4 +1,3 @@
-import { parseColor, toRgb } from "@punchpress/punch-schema";
 import type { HistoryEffect } from "../../history/history-manager";
 import type {
   RasterDab,
@@ -11,11 +10,18 @@ import {
   getBrushDabRenderBounds,
   getRasterDabCoverageAtPoint,
 } from "../../tools/brush-mask";
+import {
+  getDabKernel,
+  getLuminance,
+  readRect,
+  sampleKernel,
+  unionRect,
+  writeRect,
+} from "./mask-paint-kernel";
 import type { MaskPlane } from "./mask-plane";
 import type { MaskSurfaces } from "./mask-surfaces";
 
 const TILE_SIZE = 64;
-const MIN_SOFT_PEAK_COVERAGE = 0.08;
 
 interface StrokeTile {
   before: Uint8ClampedArray;
@@ -32,20 +38,11 @@ interface SavedTile {
   rect: RasterRect;
 }
 
-// The pixels a stroke paints. `resolve` returns the plane, allocating it the
-// first time a dab lands inside `bounds`, so a stroke that never reaches the
-// mask allocates nothing.
 export interface MaskPaintTarget {
   bounds: RasterRect;
   resolve: () => MaskPlane;
 }
 
-// Brush and Eraser on a layer mask, with Photoshop semantics: a stroke moves
-// mask values toward the brush's gray instead of only adding. Dabs build up
-// stroke coverage C (each at its flow); every pixel the stroke touches is
-// lerp(before, gray, C · opacity) from the value it had when the stroke
-// began, so Opacity caps the stroke, soft edges keep their falloff, and each
-// pixel rounds once.
 export const createMaskPaintSurface = (
   nodeId: string,
   target: MaskPaintTarget,
@@ -242,8 +239,6 @@ const beginMaskStroke = (
   };
 };
 
-// Undo keeps only each touched tile's bytes before and after; built outside
-// the stroke's scope so the closures cannot pin its coverage buffers.
 const createStrokePatch = (
   nodeId: string,
   plane: MaskPlane,
@@ -259,127 +254,4 @@ const createStrokePatch = (
   };
 
   return { redo: apply("after"), undo: apply("before") };
-};
-
-interface DabKernel {
-  cos: number;
-  hardness: number;
-  limit: number;
-  peak: number;
-  radius: number;
-  scaleX: number;
-  scaleY: number;
-  sin: number;
-}
-
-// Round tips inline the brush falloff (tools/brush-mask) so the pixel loop
-// makes no calls; sampled tips return null and use the shared sampler.
-const getDabKernel = (dab: RasterDab): DabKernel | null => {
-  const radiusX = dab.size / 2;
-  const radiusY = (dab.size * dab.roundness) / 2;
-
-  if (dab.tip.kind !== "round" || !(radiusX > 0 && radiusY > 0)) {
-    return null;
-  }
-
-  const angle = (-dab.angle * Math.PI) / 180;
-  const hardness = Math.min(1, Math.max(0, dab.hardness));
-  const radius = Math.min(radiusX, radiusY);
-
-  return {
-    cos: Math.cos(angle),
-    hardness,
-    limit: hardness >= 1 ? ((radius + 0.5) / radius) ** 2 : 1,
-    peak:
-      MIN_SOFT_PEAK_COVERAGE +
-      (1 - MIN_SOFT_PEAK_COVERAGE) * (1 - (1 - hardness) ** 4),
-    radius,
-    scaleX: 1 / radiusX,
-    scaleY: 1 / radiusY,
-    sin: Math.sin(angle),
-  };
-};
-
-const sampleKernel = (kernel: DabKernel, dx: number, dy: number) => {
-  const nx = (dx * kernel.cos - dy * kernel.sin) * kernel.scaleX;
-  const ny = (dx * kernel.sin + dy * kernel.cos) * kernel.scaleY;
-  const distanceSquared = nx * nx + ny * ny;
-
-  if (distanceSquared >= kernel.limit) {
-    return 0;
-  }
-
-  const distance = Math.sqrt(distanceSquared);
-
-  if (kernel.hardness >= 1) {
-    const edge = kernel.radius + 0.5 - distance * kernel.radius;
-    return edge > 1 ? 1 : edge;
-  }
-
-  if (distance <= kernel.hardness) {
-    return kernel.peak;
-  }
-
-  const t = (distance - kernel.hardness) / (1 - kernel.hardness);
-  return (1 - t * t * (3 - 2 * t)) * kernel.peak;
-};
-
-const readRect = (
-  data: Uint8ClampedArray,
-  stride: number,
-  rect: RasterRect
-) => {
-  const copy = new Uint8ClampedArray(rect.width * rect.height);
-
-  for (let row = 0; row < rect.height; row += 1) {
-    const offset = (rect.y + row) * stride + rect.x;
-    copy.set(data.subarray(offset, offset + rect.width), row * rect.width);
-  }
-
-  return copy;
-};
-
-const writeRect = (
-  data: Uint8ClampedArray,
-  stride: number,
-  rect: RasterRect,
-  values: Uint8ClampedArray
-) => {
-  for (let row = 0; row < rect.height; row += 1) {
-    data.set(
-      values.subarray(row * rect.width, (row + 1) * rect.width),
-      (rect.y + row) * stride + rect.x
-    );
-  }
-};
-
-const unionRect = (
-  first: RasterRect | null,
-  second: RasterRect
-): RasterRect => {
-  if (!first) {
-    return second;
-  }
-
-  const x = Math.min(first.x, second.x);
-  const y = Math.min(first.y, second.y);
-
-  return {
-    height: Math.max(first.y + first.height, second.y + second.height) - y,
-    width: Math.max(first.x + first.width, second.x + second.width) - x,
-    x,
-    y,
-  };
-};
-
-// Rec. 601 luma of the brush color, 0..255; unparseable colors paint black.
-const getLuminance = (color: string) => {
-  const parsed = parseColor(color);
-
-  if (!parsed) {
-    return 0;
-  }
-
-  const { b, g, r } = toRgb(parsed.color);
-  return Math.round(0.299 * r + 0.587 * g + 0.114 * b);
 };

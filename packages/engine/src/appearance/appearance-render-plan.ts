@@ -41,10 +41,6 @@ const separatePassesByDraws = new WeakMap<
   readonly AppearancePass[]
 >();
 
-// Groups a node's geometry paths into painted objects. Leaf nodes paint every
-// path with their own stack; vector render entries name the child path whose
-// stack paints them (`styleNodeId`), and that child's opacity becomes the
-// object's group opacity. Node opacity is applied by the caller.
 export const buildAppearanceObjects = (
   node: { id: string; opacity?: number } | null | undefined,
   geometry: PaintGeometry | null | undefined,
@@ -108,10 +104,6 @@ export const buildAppearanceObjects = (
   return objects;
 };
 
-// Enabled, visible layers in paint order: outside strokes, then fills, then
-// center and inside strokes, each band in list order. Outside strokes sit
-// under every fill so one glyph's ring never paints over a neighbor's fill.
-// Objects that cannot align (`alignable` false) paint every stroke on center.
 export const getAppearanceDraws = (
   appearance: Appearance,
   alignable = true
@@ -166,19 +158,12 @@ export const getAppearanceDraws = (
   return draws;
 };
 
-// Strokes align only when every painted path has a closed contour; an
-// open-only path has no inside, so the whole object strokes on center.
 export const canAlignPaths = (paths: readonly AppearancePath[]) => {
   return paths.every(
     (path) => path.d === "" || path.hasClosedContour !== false
   );
 };
 
-// A fill may share an element with the center stroke right after it only when
-// the object paints a single geometry path; aligned strokes need their own
-// clipped or masked element. With several paths (text glyphs,
-// multi-contour vectors), every fill must paint under every stroke, so each
-// draw gets its own pass across all paths.
 export const getAppearancePasses = (
   draws: readonly AppearanceDraw[],
   canPair: boolean
@@ -219,9 +204,6 @@ export const getAppearancePasses = (
   return passes;
 };
 
-// The first enabled fill and stroke as plain colors (a gradient shows its first
-// stop), for surfaces that can only paint one color each: the
-// unavailable-font `<text>` fallback.
 export const getPrimaryPaint = (appearance: Appearance) => {
   const draws = getAppearanceDraws(appearance);
   const fill = draws.find((draw) => draw.kind === "fill");
