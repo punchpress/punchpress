@@ -1,5 +1,11 @@
 import { MIN_ZOOM } from "@punchpress/engine";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
+import type InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 
 const GESTURE_IDLE_MS = 120;
@@ -15,7 +21,7 @@ const ZOOM_QUIET_FRAMES = 2;
 // engine. Camera policy (clamping, echo handling, publication) is the engine's.
 export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   const editor = useEditor();
-  const viewerRef = useRef(null);
+  const viewerRef = useRef<InfiniteViewer | null>(null);
   const idleTimeoutRef = useRef<number | null>(null);
   const wheelGestureModeRef = useRef<"pan" | "zoom" | null>(null);
   const zoomQuietRef = useRef({ frameId: 0, quietFrames: 0 });
@@ -100,7 +106,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   }, []);
 
   const handleWheel = useCallback(
-    (event) => {
+    (event: ReactWheelEvent<HTMLDivElement>) => {
       const viewer = viewerRef.current;
 
       if (!viewer) {
@@ -155,7 +161,13 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
 // outside the viewer; their wheel events pan it. A comment list keeps the
 // wheel only while it can still scroll that way (tldraw
 // `usePassThroughWheelEvents`).
-const isTransformOverlayWheelTarget = ({ deltaY, target }) => {
+const isTransformOverlayWheelTarget = ({
+  deltaY,
+  target,
+}: {
+  deltaY: number;
+  target: EventTarget | null;
+}) => {
   if (!(target instanceof Element)) {
     return false;
   }
@@ -180,7 +192,10 @@ const canScrollBy = (element: Element | null, deltaY: number) => {
     : element.scrollTop > 0;
 };
 
-const getWheelScrollDelta = (event, zoom) => {
+const getWheelScrollDelta = (
+  event: { deltaX: number; deltaY: number; shiftKey: boolean },
+  zoom: number
+) => {
   const normalizedZoom = Math.max(zoom || 1, MIN_ZOOM);
   const deltaX = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
   const deltaY = event.shiftKey && !event.deltaX ? 0 : event.deltaY;

@@ -26,7 +26,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
     const src = createOpaquePixelSource();
 
     editor.loadDocument(createBenchmarkDocument(src));
-    await editor.rasterSurface.ensureSurface({
+    await editor.rasterSurface?.ensureSurface?.({
       height: TARGET_HEIGHT,
       id: TARGET_ID,
       src,
@@ -74,7 +74,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
     await completion;
     await waitForFrames(2);
 
-    const presentation = editor.rasterSurface.getPresentation(TARGET_ID);
+    const presentation = editor.rasterSurface?.getPresentation?.(TARGET_ID);
 
     if (
       presentation?.canvas.width !== 3600 ||
@@ -109,7 +109,7 @@ export const rasterLargestSupportedPlaneBenchmark: PerformanceBenchmarkDefinitio
           EXPLORATORY_PLANE_SIZE
         )
       );
-      await editor.rasterSurface.ensureSurface({
+      await editor.rasterSurface?.ensureSurface?.({
         height: EXPLORATORY_PLANE_SIZE,
         id: TARGET_ID,
         src,

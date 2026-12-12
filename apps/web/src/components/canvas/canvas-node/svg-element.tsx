@@ -1,10 +1,10 @@
 import type { SvgElement } from "@punchpress/engine";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 
 // Renders an engine SvgElement as React elements. SVG presentation
 // attributes are kebab-case in markup and camelCase in React; `mask-type`
 // has no React attribute, so it goes through style.
-export const renderSvgElement = (element: SvgElement) => {
+export const renderSvgElement = (element: SvgElement): ReactElement => {
   const props: Record<string, unknown> = { key: element.key };
 
   for (const [name, value] of Object.entries(element.attributes)) {

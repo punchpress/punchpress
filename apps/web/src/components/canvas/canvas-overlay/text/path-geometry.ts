@@ -1,7 +1,53 @@
-import { getNodeCssTransform } from "@punchpress/engine";
+import { type Editor, getNodeCssTransform } from "@punchpress/engine";
 import { getHostRectFromCanvasBounds } from "../canvas-overlay-geometry";
 
-const getBoundsCenter = (bounds) => {
+export interface TextPathBounds {
+  height: number;
+  maxX: number;
+  maxY: number;
+  minX: number;
+  minY: number;
+  width: number;
+}
+
+export interface TextPathPoint {
+  x: number;
+  y: number;
+}
+
+export interface TextPathMatrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+export interface TextPathHostMetrics {
+  height: number;
+  scrollLeft: number;
+  scrollTop: number;
+  width: number;
+}
+
+interface TextPathNodeLike {
+  transform: {
+    rotation?: number;
+    scaleX?: number;
+    scaleY?: number;
+    x: number;
+    y: number;
+  };
+}
+
+interface TextPathGeometryLike {
+  bbox?: TextPathBounds | null;
+  guide?: { bounds?: TextPathBounds | null } | null;
+  selectionBounds?: TextPathBounds | null;
+}
+
+const getBoundsCenter = (bounds: TextPathBounds | null | undefined) => {
   if (!bounds) {
     return null;
   }
@@ -12,7 +58,9 @@ const getBoundsCenter = (bounds) => {
   };
 };
 
-export const getTextPathHostMetrics = (editor) => {
+export const getTextPathHostMetrics = (
+  editor: Editor
+): TextPathHostMetrics | null => {
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
@@ -35,7 +83,10 @@ export const getTextPathHostMetrics = (editor) => {
   };
 };
 
-export const getTextPathOverlayBounds = (geometry, useGuideBounds = false) => {
+export const getTextPathOverlayBounds = (
+  geometry: TextPathGeometryLike | null | undefined,
+  useGuideBounds = false
+): TextPathBounds | null => {
   if (useGuideBounds && geometry?.guide?.bounds) {
     return geometry.guide.bounds;
   }
@@ -44,10 +95,10 @@ export const getTextPathOverlayBounds = (geometry, useGuideBounds = false) => {
 };
 
 export const getTextPathOverlayHostRect = (
-  editor,
-  node,
-  geometry,
-  previewDelta = null,
+  editor: Editor,
+  node: TextPathNodeLike | null | undefined,
+  geometry: TextPathGeometryLike | null | undefined,
+  previewDelta: TextPathPoint | null = null,
   useGuideBounds = false
 ) => {
   const overlayBounds = getTextPathOverlayBounds(geometry, useGuideBounds);
@@ -66,17 +117,19 @@ export const getTextPathOverlayHostRect = (
   });
 };
 
-export const getTextPathRenderCenter = (geometry) => {
+export const getTextPathRenderCenter = (
+  geometry: TextPathGeometryLike | null | undefined
+) => {
   return getBoundsCenter(geometry?.bbox);
 };
 
 export const getTextPathGuideMatrix = (
-  node,
-  geometry,
-  metrics,
-  zoom,
-  previewDelta = null
-) => {
+  node: TextPathNodeLike | null | undefined,
+  geometry: TextPathGeometryLike | null | undefined,
+  metrics: TextPathHostMetrics | null | undefined,
+  zoom: number,
+  previewDelta: TextPathPoint | null = null
+): TextPathMatrix | null => {
   const renderCenter = getTextPathRenderCenter(geometry);
 
   if (!(node && renderCenter && metrics && zoom > 0)) {
@@ -111,7 +164,10 @@ export const getTextPathGuideMatrix = (
   };
 };
 
-export const projectTextPathPoint = (matrix, point) => {
+export const projectTextPathPoint = (
+  matrix: TextPathMatrix | null | undefined,
+  point: TextPathPoint | null | undefined
+): TextPathPoint | null => {
   if (!(matrix && point)) {
     return null;
   }
@@ -123,10 +179,10 @@ export const projectTextPathPoint = (matrix, point) => {
 };
 
 export const getTextPathTransformTargetStyle = (
-  editor,
-  node,
-  geometry,
-  previewDelta = null,
+  editor: Editor,
+  node: TextPathNodeLike,
+  geometry: TextPathGeometryLike,
+  previewDelta: TextPathPoint | null = null,
   useGuideBounds = false
 ) => {
   if (useGuideBounds && geometry?.guide?.bounds) {

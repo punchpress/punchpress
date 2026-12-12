@@ -1,208 +1,28 @@
-import { isEditableCurveNode } from "@punchpress/engine";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Selecto from "react-selecto";
+import { useCanvasHostElement } from "../../../../editor-react/use-canvas-host-element";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { useContainer } from "../../../../embed/container-context";
-import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 import { shouldBlockSelectionStart } from "../canvas-overlay-interactions";
+import { CanvasNodePathPreview } from "../visuals/node-path-preview";
 import {
-  CanvasNodePathPreview,
-  getNodePathHostPreview,
-} from "../visuals/node-path-preview";
+  canStartObjectMarquee,
+  getMarqueeCandidatePreview,
+  getNodeToolMarqueeNodeIds,
+  getPointerToolMarqueeNodeIds,
+  getUniqueNodeIds,
+  isSelectedArtboardMoveableTarget,
+  type MarqueeCandidatePreviewData,
+  type MarqueeClientRect,
+  startsOutsideEditor,
+} from "./selection-marquee-geometry";
 
-const getUniqueNodeIds = (nodeIds) => {
-  return nodeIds.filter(Boolean).filter((nodeId, index, values) => {
-    return values.indexOf(nodeId) === index;
-  });
-};
-
-const getNodeIdsFromSelectedTargets = (targets) => {
-  return getUniqueNodeIds(
-    (targets || [])
-      .map((target) => {
-        if (!(target instanceof HTMLElement)) {
-          return null;
-        }
-
-        return target.dataset.nodeId || null;
-      })
-      .filter(Boolean)
-  );
-};
-
-const getCanvasPoint = (editor, clientX, clientY) => {
-  const host = editor.hostRef;
-  const viewer = editor.viewerRef;
-
-  if (!(host && viewer && editor.zoom > 0)) {
-    return null;
-  }
-
-  const hostRect = host.getBoundingClientRect();
-
-  return {
-    x: viewer.getScrollLeft() + (clientX - hostRect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - hostRect.top) / editor.zoom,
-  };
-};
-
-const getMarqueeClientRect = (event, fallbackRect = null) => {
-  const sourceRect = fallbackRect || event.rect;
-
-  if (!sourceRect) {
-    return null;
-  }
-
-  const left = sourceRect.left ?? sourceRect.x;
-  const top = sourceRect.top ?? sourceRect.y;
-  const right = sourceRect.right ?? left + sourceRect.width;
-  const bottom = sourceRect.bottom ?? top + sourceRect.height;
-
-  if (!(
-    Number.isFinite(left) &&
-    Number.isFinite(top) &&
-    Number.isFinite(right) &&
-    Number.isFinite(bottom)
-  )) {
-    return null;
-  }
-
-  return {
-    bottom: Math.max(top, bottom),
-    left: Math.min(left, right),
-    right: Math.max(left, right),
-    top: Math.min(top, bottom),
-  };
-};
-
-const getMarqueeCanvasBounds = (editor, event, fallbackRect = null) => {
-  const rect = getMarqueeClientRect(event, fallbackRect);
-
-  if (!rect) {
-    return null;
-  }
-
-  const start = getCanvasPoint(editor, rect.left, rect.top);
-  const end = getCanvasPoint(editor, rect.right, rect.bottom);
-
-  if (!(start && end)) {
-    return null;
-  }
-
-  const minX = Math.min(start.x, end.x);
-  const minY = Math.min(start.y, end.y);
-  const maxX = Math.max(start.x, end.x);
-  const maxY = Math.max(start.y, end.y);
-
-  return {
-    height: maxY - minY,
-    maxX,
-    maxY,
-    minX,
-    minY,
-    width: maxX - minX,
-  };
-};
-
-const getNodeToolMarqueeGeometryNodeIds = (
-  editor,
-  event,
-  fallbackRect = null
-) => {
-  const marqueeBounds = getMarqueeCanvasBounds(editor, event, fallbackRect);
-
-  if (!marqueeBounds) {
-    return null;
-  }
-
-  return editor.getCurveNodeIdsTouchingMarquee(marqueeBounds);
-};
-
-const getNodeToolMarqueeNodeIds = (editor, event, fallbackRect = null) => {
-  const geometryNodeIds = getNodeToolMarqueeGeometryNodeIds(
-    editor,
-    event,
-    fallbackRect
-  );
-
-  if (geometryNodeIds) {
-    return getUniqueNodeIds(geometryNodeIds);
-  }
-
-  const selectedNodeIds = getNodeIdsFromSelectedTargets(event.selected);
-  const candidateNodeIds = selectedNodeIds.flatMap((nodeId) => {
-    const node = editor.getNode(nodeId);
-
-    if (isEditableCurveNode(node)) {
-      return [nodeId];
-    }
-
-    return editor
-      .getDescendantLeafNodeIds(nodeId)
-      .filter((descendantNodeId) => {
-        const descendantNode = editor.getNode(descendantNodeId);
-
-        return (
-          editor.isNodeEffectivelyVisible(descendantNodeId) &&
-          isEditableCurveNode(descendantNode)
-        );
-      });
-  });
-
-  return getUniqueNodeIds(candidateNodeIds);
-};
-
-const getPointerToolMarqueeNodeIds = (editor, event, fallbackRect = null) => {
-  const marqueeBounds = getMarqueeCanvasBounds(editor, event, fallbackRect);
-
-  if (!marqueeBounds) {
-    return getUniqueNodeIds(
-      getNodeIdsFromSelectedTargets(event.selected).map((target) => {
-        return editor.getSelectionTargetNodeId(target);
-      })
-    );
-  }
-
-  return editor.getNodeIdsInMarquee(marqueeBounds);
-};
-
-const selectNodeToolMarqueeNodeIds = (editor, nodeIds) => {
-  editor.getState().selectNodes(getUniqueNodeIds(nodeIds));
-};
-
-const getMarqueeCandidatePreview = (editor, nodeId) => {
-  const node = editor.getNode(nodeId);
-
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
-    return null;
-  }
-
-  const pathPreview = getNodePathHostPreview(editor, nodeId);
-  if (pathPreview) {
-    return { ...pathPreview, kind: "path" };
-  }
-
-  const frame =
-    editor.getSelectionTransformFrame([node.id], { includePreview: false }) ||
-    editor.getNodeFrame(node.id);
-
-  if (!frame) {
-    return null;
-  }
-
-  const rect = getHostRectFromNodeFrame(editor, frame);
-
-  return rect ? { kind: "bounds", nodeId, rect } : null;
-};
-
-const MarqueeCandidatePreview = ({ preview }) => {
+const MarqueeCandidatePreview = ({
+  preview,
+}: {
+  preview: MarqueeCandidatePreviewData;
+}) => {
   if (preview.kind === "path") {
     return (
       <CanvasNodePathPreview
@@ -229,39 +49,25 @@ const MarqueeCandidatePreview = ({ preview }) => {
   );
 };
 
-const MarqueeCandidatePreviews = ({ nodeIds }) => {
+const MarqueeCandidatePreviews = ({ nodeIds }: { nodeIds: string[] }) => {
   const editor = useEditor();
   const previews = nodeIds
     .map((nodeId) => getMarqueeCandidatePreview(editor, nodeId))
-    .filter(Boolean);
+    .filter((preview): preview is MarqueeCandidatePreviewData =>
+      Boolean(preview)
+    );
 
-  return previews.map((preview) => {
-    return <MarqueeCandidatePreview key={preview.nodeId} preview={preview} />;
-  });
-};
-
-const canStartObjectMarquee = (activeTool) => {
-  return activeTool === "pointer" || activeTool === "node";
-};
-
-const isSelectedArtboardMoveableTarget = (editor, target) => {
-  if (!(target instanceof Element && target.closest(".canvas-moveable"))) {
-    return false;
-  }
-
-  if (editor.selectedNodeIds.length !== 1) {
-    return false;
-  }
-
-  return editor.getNode(editor.selectedNodeIds[0])?.type === "artboard";
+  return previews.map((preview) => (
+    <MarqueeCandidatePreview key={preview.nodeId} preview={preview} />
+  ));
 };
 
 export const CanvasSelectionMarquee = () => {
   const editor = useEditor();
-  const selectoRef = useRef(null);
-  const dragStartClientPointRef = useRef(null);
-  const dragRectRef = useRef(null);
-  const [candidateNodeIds, setCandidateNodeIds] = useState([]);
+  const selectoRef = useRef<Selecto | null>(null);
+  const dragStartClientPointRef = useRef<{ x: number; y: number } | null>(null);
+  const dragRectRef = useRef<MarqueeClientRect | null>(null);
+  const [candidateNodeIds, setCandidateNodeIds] = useState<string[]>([]);
 
   const activeTool = useEditorValue((_, state) => state.activeTool);
   const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
@@ -269,25 +75,23 @@ export const CanvasSelectionMarquee = () => {
     (_, state) => state.pathEditingNodeId
   );
   const spacePressed = useEditorValue((_, state) => state.spacePressed);
-  const canSelectFromInside = useEditorValue((_, state) => {
-    return (
+  const canSelectFromInside = useEditorValue(
+    (_, state) =>
       state.activeTool === "node" &&
       !state.editingNodeId &&
       !state.pathEditingNodeId
-    );
-  });
-  const selectedTargets = useEditorValue((editor, state) => {
-    return editor
+  );
+  const selectedTargets = useEditorValue((activeEditor, state) =>
+    activeEditor
       .getEffectiveSelectionNodeIds(state.selectedNodeIds)
-      .filter((nodeId) => editor.isNodeEffectivelyVisible(nodeId))
-      .map((nodeId) => {
-        return (
-          editor.getNodeTransformElement(nodeId) ||
-          editor.getNodeElement(nodeId)
-        );
-      })
-      .filter(Boolean);
-  });
+      .filter((nodeId) => activeEditor.isNodeEffectivelyVisible(nodeId))
+      .map(
+        (nodeId) =>
+          activeEditor.getNodeTransformElement(nodeId) ||
+          activeEditor.getNodeElement(nodeId)
+      )
+      .filter((element): element is HTMLElement => Boolean(element))
+  );
 
   const hostElement = useCanvasHostElement(editor);
   const container = useContainer();
@@ -306,7 +110,9 @@ export const CanvasSelectionMarquee = () => {
     dragStartClientPointRef.current = null;
     dragRectRef.current = null;
   };
-  const updateDragRect = (event) => {
+  const updateDragRect = (event: {
+    inputEvent?: { clientX?: number; clientY?: number };
+  }) => {
     const inputEvent = event.inputEvent;
     const start = dragStartClientPointRef.current;
 
@@ -322,7 +128,7 @@ export const CanvasSelectionMarquee = () => {
       x: inputEvent.clientX,
       y: inputEvent.clientY,
     };
-    const nextRect = {
+    const nextRect: MarqueeClientRect = {
       bottom: Math.max(start.y, current.y),
       left: Math.min(start.x, current.x),
       right: Math.max(start.x, current.x),
@@ -363,19 +169,18 @@ export const CanvasSelectionMarquee = () => {
           );
         }}
         onDragStart={(event) => {
+          const inputEvent = event.inputEvent as PointerEvent;
           if (
-            startsOutsideEditor(event.inputEvent, container) ||
+            startsOutsideEditor(inputEvent, container) ||
             spacePressed ||
             editingNodeId ||
             pathEditingNodeId ||
-            event.inputEvent.button !== 0 ||
+            inputEvent.button !== 0 ||
             !canStartObjectMarquee(activeTool) ||
-            shouldBlockSelectionStart(event.inputEvent.target) ||
-            (event.inputEvent.target?.closest?.(".canvas-moveable") &&
-              !isSelectedArtboardMoveableTarget(
-                editor,
-                event.inputEvent.target
-              ))
+            shouldBlockSelectionStart(inputEvent.target) ||
+            (inputEvent.target instanceof Element &&
+              inputEvent.target.closest(".canvas-moveable") &&
+              !isSelectedArtboardMoveableTarget(editor, inputEvent.target))
           ) {
             event.stop();
             restoreHover();
@@ -387,8 +192,8 @@ export const CanvasSelectionMarquee = () => {
           suppressHover();
           setCandidateNodeIds([]);
           dragStartClientPointRef.current = {
-            x: event.inputEvent.clientX,
-            y: event.inputEvent.clientY,
+            x: inputEvent.clientX,
+            y: inputEvent.clientY,
           };
           dragRectRef.current = null;
         }}
@@ -433,17 +238,24 @@ export const CanvasSelectionMarquee = () => {
           setCandidateNodeIds([]);
           clearDragRect();
 
+          const shiftKey = Boolean(
+            (event.inputEvent as PointerEvent | undefined)?.shiftKey
+          );
+
           if (currentTool === "node") {
-            selectNodeToolMarqueeNodeIds(
-              editor,
-              event.inputEvent?.shiftKey
-                ? [...editor.selectedNodeIds, ...nextSelectedNodeIds]
-                : nextSelectedNodeIds
-            );
+            editor
+              .getState()
+              .selectNodes(
+                getUniqueNodeIds(
+                  shiftKey
+                    ? [...editor.selectedNodeIds, ...nextSelectedNodeIds]
+                    : nextSelectedNodeIds
+                )
+              );
             return;
           }
 
-          if (event.inputEvent?.shiftKey) {
+          if (shiftKey) {
             editor.setSelectedNodes([
               ...editor.selectedNodeIds,
               ...nextSelectedNodeIds,
@@ -464,36 +276,5 @@ export const CanvasSelectionMarquee = () => {
       />
       <MarqueeCandidatePreviews nodeIds={candidateNodeIds} />
     </>
-  );
-};
-
-// Canvas assigns hostRef in its own layout effect, after this child renders;
-// a passive effect reads it once it exists.
-const useCanvasHostElement = (editor) => {
-  const [hostElement, setHostElement] = useState(editor.hostRef);
-
-  useEffect(() => {
-    setHostElement(editor.hostRef);
-  }, [editor]);
-
-  return hostElement;
-};
-
-// A marquee starts only from inside this editor's container, never from the
-// host page around it or from another editor. Presses past the window edge
-// (synthetic input; the Studio marquee e2e specs start there) have no page
-// target and stay allowed.
-const startsOutsideEditor = (event: PointerEvent, container: Element) => {
-  const view = container.ownerDocument.defaultView;
-  const isPastWindowEdge =
-    !!view &&
-    (event.clientX < 0 ||
-      event.clientY < 0 ||
-      event.clientX >= view.innerWidth ||
-      event.clientY >= view.innerHeight);
-
-  return !(
-    (event.target instanceof Node && container.contains(event.target)) ||
-    isPastWindowEdge
   );
 };

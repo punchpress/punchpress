@@ -1,4 +1,5 @@
 import {
+  type Editor,
   incrementPerfCounter,
   PERF_COUNTERS,
   type PreviewPresentationPlan,
@@ -87,9 +88,9 @@ export const continuePreviewSession = (
 // Writes the preview to the moving roots only. A layer root takes a single
 // translation; its descendants' transforms and filters stay untouched.
 export const applyPreviewSession = (
-  editor,
+  editor: Editor,
   session: PreviewSession,
-  preview,
+  preview: NonNullable<Editor["selectionDragPreview"]>,
   placementState: PlacementState
 ) => {
   const key = getShellPreviewKey(preview);
@@ -138,7 +139,7 @@ export const endPreviewSession = (session: PreviewSession) => {
 // Promotes each moving root once for the gesture. Descendants keep their
 // idle styles: a moving layer carries them in its own coordinate space.
 const joinPendingTargets = (
-  editor,
+  editor: Editor,
   session: PreviewSession,
   placementState: PlacementState
 ) => {

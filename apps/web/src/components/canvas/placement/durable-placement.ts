@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import {
   applyNodeShellState,
   getNodeShellState,
@@ -33,7 +34,7 @@ interface MovingShells {
 // their first placement (a copy mounting mid-drag), never an update beneath
 // the still-active ancestor transform; the handoff writes the rest.
 export const syncDurableNodeShells = (
-  editor,
+  editor: Editor,
   placedNodeIds: readonly string[],
   placementState: PlacementState,
   moving: MovingShells | null
@@ -69,7 +70,7 @@ export const invalidateNodeShells = (
 };
 
 const syncNodeShell = (
-  editor,
+  editor: Editor,
   nodeId: string,
   shellState: NodeShellState | null,
   { appliedElements, appliedKeys }: PlacementState

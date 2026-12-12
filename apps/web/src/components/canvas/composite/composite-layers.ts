@@ -115,7 +115,7 @@ export const reset = (
 
 const layersByEditor = new WeakMap<object, CompositeLayers>();
 
-export const getCompositeLayers = (editor) => {
+export const getCompositeLayers = (editor: object) => {
   let layers = layersByEditor.get(editor);
 
   if (!layers) {

@@ -1,44 +1,34 @@
 import {
+  type Editor,
   hasPointerMovedAtLeast,
   isTransparentArtboardBackground,
   round,
 } from "@punchpress/engine";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+import { getCanvasClientPoint } from "./canvas-client-point";
 import { CanvasContextMenu } from "./canvas-context-menu";
-import { attachCanvasGestureEvents } from "./canvas-gesture-events";
+import {
+  attachCanvasGestureEvents,
+  type GesturePointer,
+} from "./canvas-gesture-events";
 
 const CHECKER_SCREEN_PX = 16;
 
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
 
-const formatArtboardSize = (bounds) => {
+const formatArtboardSize = (bounds: { height: number; width: number }) => {
   return `${Math.round(bounds.width)} x ${Math.round(bounds.height)}px`;
-};
-
-const getCanvasPoint = (editor, clientX, clientY) => {
-  const viewer = editor.viewerRef;
-  const host = editor.hostRef;
-
-  if (!(viewer && host)) {
-    return { x: 0, y: 0 };
-  }
-
-  const rect = host.getBoundingClientRect();
-
-  return {
-    x: viewer.getScrollLeft() + (clientX - rect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - rect.top) / editor.zoom,
-  };
 };
 
 // Visible artboard ids depend only on the node list, so one scan serves every
 // store update and preview render until the nodes change.
-const artboardIdsByNodes = new WeakMap();
+const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
 
-const selectArtboardIds = (editor) => {
+const selectArtboardIds = (editor: Editor): string[] => {
   const nodes = editor.nodes;
   let artboardIds = artboardIdsByNodes.get(nodes);
 
@@ -55,16 +45,16 @@ const selectArtboardIds = (editor) => {
 
 // Primitive per-artboard values keep unrelated document edits from
 // re-rendering artboard chrome.
-const selectArtboard = (editor, nodeId) => {
+const selectArtboard = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
   const bounds = editor.getNodeRenderFrame(nodeId)?.bounds;
 
-  if (!(node && bounds)) {
+  if (!(node?.type === "artboard" && bounds)) {
     return null;
   }
 
   const previewDelta = editor.selectionDragPreview?.nodeIds?.includes(nodeId)
-    ? editor.selectionDragPreview.delta
+    ? (editor.selectionDragPreview.delta ?? { x: 0, y: 0 })
     : { x: 0, y: 0 };
 
   return {
@@ -78,13 +68,21 @@ const selectArtboard = (editor, nodeId) => {
   };
 };
 
-const useArtboard = (nodeId) => {
+const useArtboard = (nodeId: string) => {
   return useEditorSelectionDragSurfaceValue((editor) =>
     selectArtboard(editor, nodeId)
   );
 };
 
-const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
+const startArtboardLabelDrag = ({
+  editor,
+  event,
+  nodeId,
+}: {
+  editor: Editor;
+  event: ReactPointerEvent<HTMLButtonElement>;
+  nodeId: string;
+}) => {
   if (event.button !== 0) {
     return;
   }
@@ -103,10 +101,14 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
     x: event.clientX,
     y: event.clientY,
   };
-  const startCanvasPoint = getCanvasPoint(editor, event.clientX, event.clientY);
+  const startCanvasPoint = getCanvasClientPoint(
+    editor,
+    event.clientX,
+    event.clientY
+  );
   let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
 
-  const handlePointerMove = (moveEvent) => {
+  const handlePointerMove = (moveEvent: GesturePointer) => {
     if (isAdditiveSelection) {
       return;
     }
@@ -133,7 +135,7 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
       return;
     }
 
-    const nextCanvasPoint = getCanvasPoint(
+    const nextCanvasPoint = getCanvasClientPoint(
       editor,
       moveEvent.clientX,
       moveEvent.clientY
@@ -197,7 +199,7 @@ export const CanvasArtboards = () => {
   );
 };
 
-const CanvasArtboardBody = ({ nodeId }) => {
+const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
   const artboard = useArtboard(nodeId);
 
   if (!artboard) {
@@ -211,7 +213,9 @@ const CanvasArtboardBody = ({ nodeId }) => {
       className="pointer-events-auto absolute border border-[var(--designer-border)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
       data-artboard-body={nodeId}
       style={{
-        backgroundColor: isTransparent ? "transparent" : artboard.background,
+        backgroundColor: isTransparent
+          ? "transparent"
+          : (artboard.background ?? undefined),
         height: `${artboard.height}px`,
         left: `${artboard.minX}px`,
         top: `${artboard.minY}px`,
@@ -238,7 +242,7 @@ const CanvasArtboardCheckerboard = () => {
   );
 };
 
-const CanvasArtboardLabel = ({ nodeId }) => {
+const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const artboard = useArtboard(nodeId);
   // Labels keep a constant screen size, so they follow the live camera.

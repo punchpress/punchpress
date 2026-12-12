@@ -1,4 +1,5 @@
 import {
+  type Editor,
   getNodeLocalMatrix,
   getRasterPixelFootprint,
   multiplyMatrix,
@@ -23,7 +24,7 @@ interface RasterPresentationFootprintOptions extends Omit<
   renderRootNodeId?: string;
 }
 
-export const getRasterPresentationNode = (editor, nodeId) => {
+export const getRasterPresentationNode = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
   const preview = editor.selectionDragPreview;
 
@@ -33,8 +34,8 @@ export const getRasterPresentationNode = (editor, nodeId) => {
 };
 
 export const getRasterRenderScale = (
-  editor,
-  nodeId,
+  editor: Editor,
+  nodeId: string,
   renderRootNodeId = nodeId
 ) => {
   let node = editor.getNode(nodeId);
@@ -59,7 +60,10 @@ export const getRasterRenderScale = (
     }
 
     node = parent;
-    renderChain.unshift(getRasterPresentationNode(editor, node.id));
+    const parentPresentationNode = getRasterPresentationNode(editor, node.id);
+    if (parentPresentationNode) {
+      renderChain.unshift(parentPresentationNode);
+    }
   }
 
   if (node?.id !== renderRootNodeId) {
@@ -87,7 +91,7 @@ export const getRasterRenderScale = (
 };
 
 export const getRasterPresentationFootprint = (
-  editor,
+  editor: Editor,
   {
     displayedHeight,
     displayedWidth,
@@ -111,13 +115,17 @@ export const getRasterPresentationFootprint = (
   });
 };
 
-const getRenderSurfacePreviewScale = (preview, renderRootNodeId) => {
+const getRenderSurfacePreviewScale = (
+  preview: Editor["selectionDragPreview"],
+  renderRootNodeId: string
+) => {
   const scale = preview?.resize?.scale;
 
   if (!(
+    typeof scale === "number" &&
     Number.isFinite(scale) &&
-    (preview.nodeIds?.includes(renderRootNodeId) ||
-      preview.effectiveNodeIdSet?.has(renderRootNodeId))
+    (preview?.nodeIds?.includes(renderRootNodeId) ||
+      preview?.effectiveNodeIdSet?.has(renderRootNodeId))
   )) {
     return 1;
   }

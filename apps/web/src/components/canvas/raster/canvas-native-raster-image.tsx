@@ -1,9 +1,35 @@
+import type { RasterSampling } from "@punchpress/engine";
 import { useLayoutEffect, useMemo, useState } from "react";
 import {
   CanvasExactRaster,
   useExactRasterPresentation,
 } from "./canvas-exact-raster";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
+
+interface CanvasNativeRasterImageProps {
+  artworkOpacity?: number;
+  baseHeight?: number;
+  baseWidth?: number;
+  baseX?: number;
+  baseY?: number;
+  height: number;
+  nodeId: string;
+  pixelGridProps: {
+    baseHeight?: number;
+    baseWidth?: number;
+    baseX?: number;
+    baseY?: number;
+    height: number;
+    nodeId: string;
+    renderRootNodeId?: string;
+    surface?: "crop" | "node";
+    width: number;
+  };
+  renderRootNodeId?: string;
+  sampling: RasterSampling;
+  src: string;
+  width: number;
+}
 
 export const CanvasNativeRasterImage = ({
   artworkOpacity = 1,
@@ -18,7 +44,7 @@ export const CanvasNativeRasterImage = ({
   sampling,
   src,
   width,
-}) => {
+}: CanvasNativeRasterImageProps) => {
   const loadedImage = useNativeImage(src);
   const display = useMemo(
     () => ({

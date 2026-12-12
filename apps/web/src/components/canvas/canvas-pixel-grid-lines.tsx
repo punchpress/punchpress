@@ -1,15 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../editor-react/use-editor-preview-value";
 import { useContainer } from "../../embed/container-context";
+import { useAnimationFrameLoop } from "../../platform/use-animation-frame-loop";
+import { useResizeObserver } from "../../platform/use-resize-observer";
 import {
   getPixelGridPaths,
   getVisiblePixelGridBounds,
@@ -133,25 +128,8 @@ export const CanvasPixelGridLines = ({
   }, [editor]);
 
   useLayoutEffect(syncScreenMatrix);
-  useEffect(() => {
-    if (!viewportInteracting) {
-      return;
-    }
-
-    let frameId = 0;
-    const syncDuringViewportInteraction = () => {
-      syncScreenMatrix();
-      frameId = window.requestAnimationFrame(syncDuringViewportInteraction);
-    };
-
-    frameId = window.requestAnimationFrame(syncDuringViewportInteraction);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [syncScreenMatrix, viewportInteracting]);
-  useEffect(() => {
-    const observer = new ResizeObserver(syncScreenMatrix);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [container, syncScreenMatrix]);
+  useAnimationFrameLoop(viewportInteracting, syncScreenMatrix);
+  useResizeObserver(container, syncScreenMatrix);
 
   return (
     <>

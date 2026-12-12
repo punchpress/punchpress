@@ -1,5 +1,5 @@
-import { round } from "@punchpress/engine";
-import { useCallback } from "react";
+import { type Editor, round } from "@punchpress/engine";
+import { type DragEvent as ReactDragEvent, useCallback } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import {
   CANVAS_DROP_SUPPORTED_FILE_LABEL,
@@ -10,20 +10,32 @@ const hasDraggedFiles = (dataTransfer: DataTransfer | null) => {
   return Boolean(dataTransfer?.types?.includes("Files"));
 };
 
-export const useCanvasDrop = ({ editor, getCanvasPoint }) => {
+export const useCanvasDrop = ({
+  editor,
+  getCanvasPoint,
+}: {
+  editor: Editor;
+  getCanvasPoint: (
+    clientX: number,
+    clientY: number
+  ) => { x: number; y: number };
+}) => {
   const showToast = useShowToast();
-  const handleCanvasDragOver = useCallback((event) => {
-    if (!hasDraggedFiles(event.dataTransfer)) {
-      return;
-    }
+  const handleCanvasDragOver = useCallback(
+    (event: ReactDragEvent<HTMLDivElement>) => {
+      if (!hasDraggedFiles(event.dataTransfer)) {
+        return;
+      }
 
-    event.preventDefault();
-    event.stopPropagation();
-    event.dataTransfer.dropEffect = "copy";
-  }, []);
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = "copy";
+    },
+    []
+  );
 
   const handleCanvasDrop = useCallback(
-    (event) => {
+    (event: ReactDragEvent<HTMLDivElement>) => {
       if (!hasDraggedFiles(event.dataTransfer)) {
         return;
       }

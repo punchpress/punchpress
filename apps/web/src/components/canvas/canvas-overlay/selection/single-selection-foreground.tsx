@@ -1,5 +1,15 @@
-import { getNodeRotation, hasPointerMovedAtLeast } from "@punchpress/engine";
-import { useMemo, useRef, useState } from "react";
+import {
+  type Editor,
+  getNodeRotation,
+  hasPointerMovedAtLeast,
+} from "@punchpress/engine";
+import {
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../../editor-react/use-editor-preview-value";
 import { useEditorSelectionDragPreviewValue } from "../../../../editor-react/use-editor-selection-drag-preview-value";
@@ -7,10 +17,7 @@ import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surfa
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../../../editor-react/use-editor-viewport-value";
 import { CanvasContextMenu } from "../../canvas-context-menu";
-import {
-  getCanvasRotateCursor,
-  getCanvasScaleCursor,
-} from "../../canvas-cursor-assets";
+import { getCanvasScaleCursor } from "../../canvas-cursor-assets";
 import {
   attachCanvasGestureEvents,
   type GesturePointer,
@@ -20,16 +27,26 @@ import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 import { canStartSelectionInteraction } from "../canvas-overlay-interactions";
 import { getTextPathTransformTargetStyle } from "../text/path-geometry";
 import {
-  getRotateCursorRotationDegrees,
   getScaleCursorRotationDegrees,
   type TransformCorner,
 } from "../transform-cursor-angle";
 import { useActiveTransformCursor } from "../use-active-transform-cursor";
 import { CanvasSelectionGhost } from "../visuals/selection-ghost";
+import {
+  getAngleFromCenter,
+  getRectCenter,
+  getRotateCursorForCorner,
+  getSelectionCanvasPoint,
+  getSelectionClientPoint,
+  normalizeAngleDelta,
+  type ResizeEdge,
+  type ResizeHandle,
+  type ScreenPoint,
+} from "./selection-foreground-math";
 
 const EMPTY_PREVIEW = { x: 0, y: 0 };
 
-const getRotatePreviewDelta = (editor, nodeId) => {
+const getRotatePreviewDelta = (editor: Editor, nodeId: string) => {
   const preview = editor.selectionDragPreview;
   const rotate = preview?.rotate;
 
@@ -37,14 +54,17 @@ const getRotatePreviewDelta = (editor, nodeId) => {
     return 0;
   }
 
-  return Number.isFinite(rotate.deltaRotation) ? rotate.deltaRotation : 0;
+  return typeof rotate.deltaRotation === "number" &&
+    Number.isFinite(rotate.deltaRotation)
+    ? rotate.deltaRotation
+    : 0;
 };
 
-const getResizePreviewFrame = (editor, nodeId) => {
+const getResizePreviewFrame = (editor: Editor, nodeId: string) => {
   const preview = editor.selectionDragPreview;
   const resize = preview?.resize;
 
-  if (!(resize?.transformFrame && preview.nodeIds?.includes(nodeId))) {
+  if (!(resize?.transformFrame && preview?.nodeIds?.includes(nodeId))) {
     return null;
   }
 
@@ -52,72 +72,14 @@ const getResizePreviewFrame = (editor, nodeId) => {
 };
 const ROTATION_ZONE_SIZE = 56;
 
-const getCanvasPoint = (editor, clientX, clientY) => {
-  const host = editor.hostRef;
-  const viewer = editor.viewerRef;
-
-  if (!(host && viewer && editor.zoom > 0)) {
-    return null;
-  }
-
-  const hostRect = host.getBoundingClientRect();
-
-  return {
-    x: viewer.getScrollLeft() + (clientX - hostRect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - hostRect.top) / editor.zoom,
-  };
+const resizeDirection: Record<TransformCorner, readonly [number, number]> = {
+  ne: [1, -1],
+  nw: [-1, -1],
+  se: [1, 1],
+  sw: [-1, 1],
 };
 
-const getClientPoint = (event) => {
-  if (typeof event.clientX === "number" && typeof event.clientY === "number") {
-    return { x: event.clientX, y: event.clientY };
-  }
-
-  return null;
-};
-
-const getRectCenter = (rect) => {
-  return {
-    x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2,
-  };
-};
-
-const getAngleFromCenter = (center, point) => {
-  return (Math.atan2(point.y - center.y, point.x - center.x) * 180) / Math.PI;
-};
-
-const normalizeAngleDelta = (angle) => {
-  let nextAngle = angle;
-
-  while (nextAngle > 180) {
-    nextAngle -= 360;
-  }
-
-  while (nextAngle < -180) {
-    nextAngle += 360;
-  }
-
-  return nextAngle;
-};
-
-const getRotateCursorForCorner = (
-  corner: TransformCorner,
-  nodeRotationDegrees: number
-) => {
-  return getCanvasRotateCursor(
-    getRotateCursorRotationDegrees(corner, nodeRotationDegrees)
-  );
-};
-
-const resizeDirection = {
-  ne: [1, -1] as const,
-  nw: [-1, -1] as const,
-  se: [1, 1] as const,
-  sw: [-1, 1] as const,
-};
-
-const oppositeResizeHandle = {
+const oppositeResizeHandle: Record<ResizeHandle, ResizeHandle> = {
   e: "w",
   n: "s",
   ne: "sw",
@@ -126,39 +88,39 @@ const oppositeResizeHandle = {
   se: "nw",
   sw: "ne",
   w: "e",
-} as const;
+};
+
+const isResizeCorner = (handle: ResizeHandle): handle is TransformCorner =>
+  handle.length === 2;
 
 const getResizeSession = (
-  editor,
-  handleElements,
-  edgeElements,
-  handle,
-  pointer,
-  nodeId,
-  useShapeBoxResize
+  editor: Editor,
+  handleElements: RefObject<Record<TransformCorner, HTMLButtonElement | null>>,
+  edgeElements: RefObject<Record<ResizeEdge, HTMLElement | null>>,
+  handle: ResizeHandle,
+  pointer: ScreenPoint | null,
+  nodeId: string,
+  useShapeBoxResize: boolean
 ) => {
   const oppositeHandle = oppositeResizeHandle[handle];
-  let anchorElement: HTMLElement | null = null;
-
-  if (oppositeHandle) {
-    anchorElement =
-      handle.length === 1
-        ? edgeElements.current[oppositeHandle]
-        : handleElements.current[oppositeHandle];
-  }
+  const anchorElement: HTMLElement | null = isResizeCorner(oppositeHandle)
+    ? handleElements.current[oppositeHandle]
+    : edgeElements.current[oppositeHandle];
   const anchorRect = anchorElement?.getBoundingClientRect?.();
   const resolvedAnchorClient = anchorRect ? getRectCenter(anchorRect) : null;
-  const direction = handle.length === 2 ? resizeDirection[handle] : null;
+  const direction = isResizeCorner(handle)
+    ? resizeDirection[handle]
+    : undefined;
 
   if (!(resolvedAnchorClient && pointer)) {
     return null;
   }
-  const resolvedAnchorCanvas = getCanvasPoint(
+  const resolvedAnchorCanvas = getSelectionCanvasPoint(
     editor,
     resolvedAnchorClient.x,
     resolvedAnchorClient.y
   );
-  const pointerCanvas = getCanvasPoint(editor, pointer.x, pointer.y);
+  const pointerCanvas = getSelectionCanvasPoint(editor, pointer.x, pointer.y);
 
   if (!(resolvedAnchorCanvas && pointerCanvas)) {
     return null;
@@ -373,7 +335,8 @@ export const CanvasSingleSelectionForeground = ({
     if (
       isPathEditing &&
       pathEditOverlayState?.geometry &&
-      pathEditOverlayState.node
+      pathEditOverlayState.node &&
+      "transform" in pathEditOverlayState.node
     ) {
       const targetStyle = getTextPathTransformTargetStyle(
         editor,
@@ -445,7 +408,7 @@ export const CanvasSingleSelectionForeground = ({
 
   const cursorClassName = "canvas-cursor-default";
 
-  const startSelectionDrag = (event) => {
+  const startSelectionDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!canStartSelectionInteraction(editor, event, isDraggable)) {
       return;
     }
@@ -454,7 +417,7 @@ export const CanvasSingleSelectionForeground = ({
       return;
     }
 
-    const startCanvasPoint = getCanvasPoint(
+    const startCanvasPoint = getSelectionCanvasPoint(
       editor,
       event.clientX,
       event.clientY
@@ -519,7 +482,7 @@ export const CanvasSingleSelectionForeground = ({
       }
     });
 
-    const handlePointerMove = (moveEvent) => {
+    const handlePointerMove = (moveEvent: GesturePointer) => {
       if (!(
         didMove ||
         hasPointerMovedAtLeast(
@@ -537,7 +500,7 @@ export const CanvasSingleSelectionForeground = ({
         return;
       }
 
-      const nextCanvasPoint = getCanvasPoint(
+      const nextCanvasPoint = getSelectionCanvasPoint(
         editor,
         moveEvent.clientX,
         moveEvent.clientY
@@ -579,7 +542,10 @@ export const CanvasSingleSelectionForeground = ({
     });
   };
 
-  const startResize = (handle, event) => {
+  const startResize = (
+    handle: ResizeHandle,
+    event: ReactPointerEvent<HTMLElement>
+  ) => {
     if (!canStartSelectionInteraction(editor, event, resizeEnabled)) {
       return;
     }
@@ -587,7 +553,7 @@ export const CanvasSingleSelectionForeground = ({
     event.preventDefault();
     event.stopPropagation();
 
-    const pointer = getClientPoint(event);
+    const pointer = getSelectionClientPoint(event);
     const resizeSession = getResizeSession(
       editor,
       handleElementsRef,
@@ -602,12 +568,12 @@ export const CanvasSingleSelectionForeground = ({
       return;
     }
 
-    setActiveResizeCorner(handle.length === 2 ? handle : null);
+    setActiveResizeCorner(isResizeCorner(handle) ? handle : null);
     editor.setHoveringSuppressed(true);
     const historyMark = editor.markHistoryStep("resize selection");
 
     const handlePointerMove = (moveEvent: GesturePointer) => {
-      const pointCanvas = getCanvasPoint(
+      const pointCanvas = getSelectionCanvasPoint(
         editor,
         moveEvent.clientX,
         moveEvent.clientY
@@ -645,7 +611,10 @@ export const CanvasSingleSelectionForeground = ({
     });
   };
 
-  const startRotate = (corner: TransformCorner, event) => {
+  const startRotate = (
+    corner: TransformCorner,
+    event: ReactPointerEvent<HTMLDivElement>
+  ) => {
     if (!canStartSelectionInteraction(editor, event, isRotatable)) {
       return;
     }
@@ -657,7 +626,7 @@ export const CanvasSingleSelectionForeground = ({
       x: overlayRect.left + overlayRect.width / 2,
       y: overlayRect.top + overlayRect.height / 2,
     };
-    const startPoint = getClientPoint(event);
+    const startPoint = getSelectionClientPoint(event);
     const rotateSession = editor.beginRotateSelection({ nodeId });
 
     if (!(startPoint && rotateSession)) {
@@ -674,8 +643,8 @@ export const CanvasSingleSelectionForeground = ({
     let previousAngle = getAngleFromCenter(center, startPoint);
     let totalRotation = 0;
 
-    const handlePointerMove = (moveEvent) => {
-      const point = getClientPoint(moveEvent);
+    const handlePointerMove = (moveEvent: GesturePointer) => {
+      const point = getSelectionClientPoint(moveEvent);
 
       if (!point) {
         return;

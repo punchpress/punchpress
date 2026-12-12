@@ -16,13 +16,13 @@ export interface CanvasCursorCompanion {
   text: string;
 }
 
-const getCanvasCursorCompanionOffset = (value) => {
+const getCanvasCursorCompanionOffset = (value: string | undefined) => {
   const parsedValue = Number(value);
 
   return Number.isFinite(parsedValue) ? parsedValue : undefined;
 };
 
-export const getTextPathHandleCursorToken = (role) => {
+export const getTextPathHandleCursorToken = (role: string) => {
   if (role === "bend" || role === "amplitude" || role === "slant") {
     return CANVAS_CURSOR_TOKENS.textPathBend;
   }
@@ -34,7 +34,7 @@ export const getTextPathHandleCursorToken = (role) => {
   return null;
 };
 
-export const getActiveTextPathHandleCursorToken = (role) => {
+export const getActiveTextPathHandleCursorToken = (role: string) => {
   if (role === "bend" || role === "amplitude" || role === "slant") {
     return CANVAS_CURSOR_TOKENS.textPathBendActive;
   }
@@ -42,7 +42,7 @@ export const getActiveTextPathHandleCursorToken = (role) => {
   return getTextPathHandleCursorToken(role);
 };
 
-export const getVectorPathCursorToken = (mode) => {
+export const getVectorPathCursorToken = (mode: string | null | undefined) => {
   if (mode === "body") {
     return CANVAS_CURSOR_TOKENS.vectorPathBody;
   }
@@ -58,7 +58,9 @@ export const getVectorPathCursorToken = (mode) => {
   return null;
 };
 
-export const getActiveVectorPathCursorToken = (mode) => {
+export const getActiveVectorPathCursorToken = (
+  mode: string | null | undefined
+) => {
   if (mode === "body") {
     return CANVAS_CURSOR_TOKENS.vectorPathBodyActive;
   }
@@ -70,7 +72,11 @@ export const getActiveVectorPathCursorToken = (mode) => {
   return null;
 };
 
-const setCanvasCursorDataset = (element, datasetKey, token) => {
+const setCanvasCursorDataset = (
+  element: HTMLElement | null | undefined,
+  datasetKey: string,
+  token: string | null | undefined
+) => {
   if (!element) {
     return;
   }
@@ -83,15 +89,24 @@ const setCanvasCursorDataset = (element, datasetKey, token) => {
   delete element.dataset[datasetKey];
 };
 
-export const setCanvasCursorToken = (element, token) => {
+export const setCanvasCursorToken = (
+  element: HTMLElement | null | undefined,
+  token: string | null | undefined
+) => {
   setCanvasCursorDataset(element, "canvasCursor", token);
 };
 
-export const setActiveCanvasCursorToken = (hostElement, token) => {
+export const setActiveCanvasCursorToken = (
+  hostElement: HTMLElement | null | undefined,
+  token: string | null | undefined
+) => {
   setCanvasCursorDataset(hostElement, "activeCanvasCursor", token);
 };
 
-export const setActiveCanvasCursorCompanion = (hostElement, companion) => {
+export const setActiveCanvasCursorCompanion = (
+  hostElement: HTMLElement | null | undefined,
+  companion: CanvasCursorCompanion | null | undefined
+) => {
   if (!hostElement) {
     return;
   }
@@ -113,7 +128,7 @@ export const setActiveCanvasCursorCompanion = (hostElement, companion) => {
 };
 
 export const getActiveCanvasCursorCompanion = (
-  hostElement
+  hostElement: HTMLElement | null | undefined
 ): CanvasCursorCompanion | null => {
   const text = hostElement?.dataset?.activeCanvasCursorCompanionText;
 

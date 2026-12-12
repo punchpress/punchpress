@@ -13,9 +13,9 @@
     },
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "target": "ES2022",
     "useDefineForClassFields": true
   },
-  "include": ["src"]
+  "include": ["src", "../../packages/engine/src/opentype.d.ts"]
 }

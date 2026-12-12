@@ -53,7 +53,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
             onValueChange={(nextWidth) => {
               editor.setSelectionProperty("width", nextWidth);
             }}
-            value={fields.width}
+            value={fields.width ?? 0}
           />
         </FieldRow>
 
@@ -63,7 +63,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
             onValueChange={(nextHeight) => {
               editor.setSelectionProperty("height", nextHeight);
             }}
-            value={fields.height}
+            value={fields.height ?? 0}
           />
         </FieldRow>
       </FieldPair>

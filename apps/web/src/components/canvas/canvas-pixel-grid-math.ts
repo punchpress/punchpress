@@ -1,3 +1,5 @@
+import type { Editor } from "@punchpress/engine";
+
 interface PixelGridStrokeWidthOptions {
   devicePixelRatio: number;
 }
@@ -26,23 +28,41 @@ export const getPixelGridPlane = (
   originY: node.baseY ?? 0,
 });
 
-export const getPixelGridPreviewNode = (node, preview) => {
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+
+export const getPixelGridPreviewNode = <T extends EditorNode>(
+  node: T,
+  preview: Editor["selectionDragPreview"]
+): T => {
   if (!preview?.nodeIds?.includes(node.id)) {
     return node;
   }
 
+  const existingTransform =
+    "transform" in node && node.transform ? node.transform : undefined;
+
   if (preview.resize?.nodeUpdate) {
+    const updateTransform =
+      typeof preview.resize.nodeUpdate.transform === "object" &&
+      preview.resize.nodeUpdate.transform !== null
+        ? preview.resize.nodeUpdate.transform
+        : {};
+
     return {
       ...node,
       ...preview.resize.nodeUpdate,
       transform: {
-        ...node.transform,
-        ...(preview.resize.nodeUpdate.transform || {}),
+        ...existingTransform,
+        ...updateTransform,
       },
     };
   }
 
-  if (Number.isFinite(preview.resize?.scale) && preview.resize?.anchorCanvas) {
+  if (
+    typeof preview.resize?.scale === "number" &&
+    Number.isFinite(preview.resize.scale) &&
+    preview.resize.anchorCanvas
+  ) {
     if (
       preview.effectiveNodeIdSet &&
       !preview.effectiveNodeIdSet.has(node.id)
@@ -52,17 +72,21 @@ export const getPixelGridPreviewNode = (node, preview) => {
 
     const scale = preview.resize.scale;
     const anchor = preview.resize.anchorCanvas;
-    const centerX = (node.transform?.x || 0) + node.width / 2;
-    const centerY = (node.transform?.y || 0) + node.height / 2;
+    const nodeWidth =
+      "width" in node && typeof node.width === "number" ? node.width : 0;
+    const nodeHeight =
+      "height" in node && typeof node.height === "number" ? node.height : 0;
+    const centerX = (existingTransform?.x || 0) + nodeWidth / 2;
+    const centerY = (existingTransform?.y || 0) + nodeHeight / 2;
 
     return {
       ...node,
       transform: {
-        ...node.transform,
-        scaleX: (node.transform?.scaleX ?? 1) * scale,
-        scaleY: (node.transform?.scaleY ?? 1) * scale,
-        x: anchor.x + (centerX - anchor.x) * scale - node.width / 2,
-        y: anchor.y + (centerY - anchor.y) * scale - node.height / 2,
+        ...existingTransform,
+        scaleX: (existingTransform?.scaleX ?? 1) * scale,
+        scaleY: (existingTransform?.scaleY ?? 1) * scale,
+        x: anchor.x + (centerX - anchor.x) * scale - nodeWidth / 2,
+        y: anchor.y + (centerY - anchor.y) * scale - nodeHeight / 2,
       },
     };
   }
@@ -74,9 +98,9 @@ export const getPixelGridPreviewNode = (node, preview) => {
   return {
     ...node,
     transform: {
-      ...node.transform,
-      x: (node.transform?.x || 0) + preview.delta.x,
-      y: (node.transform?.y || 0) + preview.delta.y,
+      ...existingTransform,
+      x: (existingTransform?.x || 0) + preview.delta.x,
+      y: (existingTransform?.y || 0) + preview.delta.y,
     },
   };
 };

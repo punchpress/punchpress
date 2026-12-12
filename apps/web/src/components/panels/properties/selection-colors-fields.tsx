@@ -55,7 +55,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
 
     previewSessionRef.current = null;
 
-    if (latestValueRef.current === session.baseValue) {
+    if (
+      latestValueRef.current === session.baseValue ||
+      !latestValueRef.current
+    ) {
       editor.cancelSelectionColorChange();
       return;
     }
@@ -77,6 +80,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   );
 
   const handleInteractionStart = useCallback(() => {
+    if (!selectionColor.id) {
+      return;
+    }
+
     latestValueRef.current = selectionColor.value;
     previewSessionRef.current = editor.beginSelectionColorChange(
       selectionColor.id
@@ -89,6 +96,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
 
       if (previewSessionRef.current) {
         editor.updateSelectionColorChange(previewSessionRef.current, nextValue);
+        return;
+      }
+
+      if (!selectionColor.id) {
         return;
       }
 

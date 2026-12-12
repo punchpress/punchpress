@@ -1,4 +1,7 @@
+import type { Editor } from "@punchpress/engine";
 import type { NodeShellState, PlacementElements } from "./shell-state";
+
+type SelectionDragPreview = NonNullable<Editor["selectionDragPreview"]>;
 
 // Per-shell previews: a moved, resized, or rotated shell box for content no
 // moving layer carries. Artboard clips sit on stationary ancestors, so shells
@@ -6,7 +9,7 @@ import type { NodeShellState, PlacementElements } from "./shell-state";
 export const applyShellPreview = (
   { shellElement, transformElement }: PlacementElements,
   shellState: NodeShellState,
-  preview
+  preview: SelectionDragPreview
 ) => {
   const delta = preview.delta || { x: 0, y: 0 };
   const resizeBounds = getResizePreviewBounds(shellState, preview);
@@ -35,7 +38,7 @@ export const applyShellPreview = (
     : shellState.transformOrigin;
 };
 
-export const getShellPreviewKey = (preview) => {
+export const getShellPreviewKey = (preview: SelectionDragPreview) => {
   if (preview.resize) {
     const { anchorCanvas, frame, scale } = preview.resize;
 
@@ -45,15 +48,23 @@ export const getShellPreviewKey = (preview) => {
   }
 
   if (preview.rotate) {
-    const { centerCanvas, deltaRotation } = preview.rotate;
+    const rotate = preview.rotate as {
+      center?: { x: number; y: number };
+      centerCanvas?: { x: number; y: number };
+      deltaRotation?: number;
+    };
+    const center = rotate.centerCanvas ?? rotate.center;
 
-    return `rotate:${centerCanvas?.x}:${centerCanvas?.y}:${deltaRotation}`;
+    return `rotate:${center?.x}:${center?.y}:${rotate.deltaRotation}`;
   }
 
   return `move:${preview.delta?.x}:${preview.delta?.y}`;
 };
 
-const getResizePreviewBounds = (shellState: NodeShellState, preview) => {
+const getResizePreviewBounds = (
+  shellState: NodeShellState,
+  preview: SelectionDragPreview
+) => {
   const resize = preview.resize;
 
   if (!resize) {
@@ -64,7 +75,10 @@ const getResizePreviewBounds = (shellState: NodeShellState, preview) => {
     return resize.frame.bounds;
   }
 
-  const scale = Number.isFinite(resize.scale) ? resize.scale : 1;
+  const scale =
+    typeof resize.scale === "number" && Number.isFinite(resize.scale)
+      ? resize.scale
+      : 1;
   const anchor = resize.anchorCanvas;
 
   if (!anchor) {
@@ -79,16 +93,31 @@ const getResizePreviewBounds = (shellState: NodeShellState, preview) => {
   };
 };
 
-const getRotatePreviewTransform = (previewBounds, preview) => {
-  const rotate = preview.rotate;
+const getRotatePreviewTransform = (
+  previewBounds: { minX: number; minY: number },
+  preview: SelectionDragPreview
+) => {
+  const rotate = preview.rotate as
+    | {
+        center?: { x: number; y: number };
+        centerCanvas?: { x: number; y: number };
+        deltaRotation?: number;
+      }
+    | null
+    | undefined;
+  const center = rotate?.centerCanvas ?? rotate?.center;
 
-  if (!rotate?.centerCanvas) {
+  if (!center) {
     return null;
   }
 
   return {
-    originX: rotate.centerCanvas.x - previewBounds.minX,
-    originY: rotate.centerCanvas.y - previewBounds.minY,
-    rotation: Number.isFinite(rotate.deltaRotation) ? rotate.deltaRotation : 0,
+    originX: center.x - previewBounds.minX,
+    originY: center.y - previewBounds.minY,
+    rotation:
+      typeof rotate?.deltaRotation === "number" &&
+      Number.isFinite(rotate.deltaRotation)
+        ? rotate.deltaRotation
+        : 0,
   };
 };

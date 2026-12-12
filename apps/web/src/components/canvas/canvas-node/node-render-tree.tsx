@@ -1,5 +1,6 @@
 import {
   buildAppearanceObjects,
+  type Editor,
   format,
   getLeafEffectPresentation,
   getNodeAppearance,
@@ -16,16 +17,35 @@ import { CanvasRasterImage } from "../raster/canvas-raster-image";
 import { CanvasAppearanceObjects } from "./canvas-appearance-objects";
 import { CanvasEffectOwner } from "./canvas-effect-owner";
 import { CanvasFallbackText } from "./canvas-fallback-text";
+import type { RenderTreeItem } from "./node-render-tree-types";
 
-export const getNodeOpacity = (node) => {
+type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorState = ReturnType<Editor["getState"]>;
+
+export const getNodeOpacity = (
+  node: { opacity?: number } | null | undefined
+) => {
   return typeof node?.opacity === "number" ? node.opacity : 1;
 };
 
-const getSvgNodeTransformBounds = (editor, node) => {
+const getSvgNodeTransformBounds = (editor: Editor, node: EditorNode) => {
   return getNodeLocalTransformBounds(editor, node.id);
 };
 
-const getSvgNodeTransform = (node, bbox) => {
+const getSvgNodeTransform = (
+  node: EditorNode,
+  bbox:
+    | {
+        height: number;
+        maxX: number;
+        maxY: number;
+        minX: number;
+        minY: number;
+        width: number;
+      }
+    | null
+    | undefined
+) => {
   const x = getNodeX(node) || 0;
   const y = getNodeY(node) || 0;
   const rotation = getNodeRotation(node) || 0;
@@ -42,98 +62,107 @@ const getSvgNodeTransform = (node, bbox) => {
 };
 
 export const getGroupNodeRenderTree = (
-  editor,
-  rootNodeId,
+  editor: Editor,
+  rootNodeId: string,
   parentNodeId = rootNodeId
-) => {
-  return editor.getChildNodeIds(parentNodeId).flatMap((childNodeId) => {
-    const childNode = editor.getNode(childNodeId);
+): RenderTreeItem[] => {
+  return editor
+    .getChildNodeIds(parentNodeId)
+    .flatMap((childNodeId): RenderTreeItem[] => {
+      const childNode = editor.getNode(childNodeId);
 
-    if (!(childNode && editor.isNodeEffectivelyVisible(childNodeId))) {
-      return [];
-    }
+      if (!(childNode && editor.isNodeEffectivelyVisible(childNodeId))) {
+        return [];
+      }
 
-    if (childNode.type === "group") {
+      if (childNode.type === "group") {
+        return [
+          {
+            children: getGroupNodeRenderTree(editor, rootNodeId, childNode.id),
+            key: childNode.id,
+            opacity: getNodeOpacity(childNode),
+            transform: getSvgNodeTransform(
+              childNode,
+              getSvgNodeTransformBounds(editor, childNode)
+            ),
+            type: "group",
+          },
+        ];
+      }
+
+      const geometry = editor.getNodeRenderGeometry(childNode.id);
+
+      const fallbackText = editor.getTextFallbackPreview(childNode, geometry);
+      if (fallbackText) {
+        return [
+          {
+            ...fallbackText,
+            ...getPrimaryPaint(getNodeAppearance(childNode)),
+            effects: getLeafEffectPresentation(
+              editor.getPaintNode(childNode.id) || childNode,
+              geometry ??
+                ({
+                  bbox: editor.getNodeRenderFrame(childNode.id)?.bounds ?? null,
+                  paths: [],
+                  ready: false,
+                } as NonNullable<typeof geometry>)
+            ),
+            key: childNode.id,
+            opacity: getNodeOpacity(childNode),
+            transform: getSvgNodeTransform(childNode, geometry?.bbox),
+            type: "fallback-text",
+          },
+        ];
+      }
+
+      if (childNode.type === "image" && geometry?.bbox) {
+        return [
+          {
+            baseHeight: childNode.baseHeight,
+            baseWidth: childNode.baseWidth,
+            baseX: childNode.baseX,
+            baseY: childNode.baseY,
+            height: childNode.height,
+            key: childNode.id,
+            nodeId: childNode.id,
+            opacity: getNodeOpacity(childNode),
+            src: childNode.src ?? "",
+            transform: getSvgNodeTransform(childNode, geometry.bbox),
+            type: "image",
+            width: childNode.width,
+          },
+        ];
+      }
+
+      if (!geometry?.paths?.length) {
+        return [];
+      }
+
       return [
         {
-          children: getGroupNodeRenderTree(editor, rootNodeId, childNode.id),
-          key: childNode.id,
-          opacity: getNodeOpacity(childNode),
-          transform: getSvgNodeTransform(
-            childNode,
-            getSvgNodeTransformBounds(editor, childNode)
-          ),
-          type: "group",
-        },
-      ];
-    }
-
-    const geometry = editor.getNodeRenderGeometry(childNode.id);
-
-    const fallbackText = editor.getTextFallbackPreview(childNode, geometry);
-    if (fallbackText) {
-      return [
-        {
-          ...fallbackText,
-          ...getPrimaryPaint(getNodeAppearance(childNode)),
           effects: getLeafEffectPresentation(
             editor.getPaintNode(childNode.id) || childNode,
-            geometry ?? {
-              bbox: editor.getNodeRenderFrame(childNode.id)?.bounds,
-            }
+            geometry
           ),
           key: childNode.id,
+          objects: buildAppearanceObjects(
+            editor.getPaintNode(childNode.id),
+            geometry,
+            (id) => editor.getPaintNode(id)
+          ),
           opacity: getNodeOpacity(childNode),
-          transform: getSvgNodeTransform(childNode, geometry?.bbox),
-          type: "fallback-text",
-        },
-      ];
-    }
-
-    if (childNode.type === "image" && geometry?.bbox) {
-      return [
-        {
-          baseHeight: childNode.baseHeight,
-          baseWidth: childNode.baseWidth,
-          baseX: childNode.baseX,
-          baseY: childNode.baseY,
-          height: childNode.height,
-          key: childNode.id,
-          nodeId: childNode.id,
-          opacity: getNodeOpacity(childNode),
-          src: childNode.src,
           transform: getSvgNodeTransform(childNode, geometry.bbox),
-          type: "image",
-          width: childNode.width,
+          type: "objects",
         },
       ];
-    }
-
-    if (!geometry?.paths?.length) {
-      return [];
-    }
-
-    return [
-      {
-        effects: getLeafEffectPresentation(
-          editor.getPaintNode(childNode.id) || childNode,
-          geometry
-        ),
-        key: childNode.id,
-        objects: buildAppearanceObjects(
-          editor.getPaintNode(childNode.id),
-          geometry,
-          (id) => editor.getPaintNode(id)
-        ),
-        opacity: getNodeOpacity(childNode),
-        transform: getSvgNodeTransform(childNode, geometry.bbox),
-        type: "objects",
-      },
-    ];
-  });
+    });
 };
 
-export const getGroupNodeArtState = (editor, state, nodeId) => {
+export const getGroupNodeArtState = (
+  editor: Editor,
+  state: EditorState,
+  nodeId: string
+) => {
   const frame = editor.getNodeRenderFrame(nodeId);
   const node = editor.getNode(nodeId);
 
@@ -164,6 +193,11 @@ export const CanvasNodeRenderTree = ({
   isEditing,
   items,
   renderRootNodeId,
+}: {
+  idPrefix: string;
+  isEditing: boolean;
+  items: RenderTreeItem[];
+  renderRootNodeId: string;
 }) => {
   return items.map((item) => {
     if (item.type === "group") {

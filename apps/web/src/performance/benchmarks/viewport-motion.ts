@@ -118,7 +118,7 @@ const assertViewportCamera = (editor: Editor, expected: Camera) => {
   const actual = {
     x: viewer.getScrollLeft(),
     y: viewer.getScrollTop(),
-    zoom: viewer.getZoom(),
+    zoom: viewer.getZoom?.() ?? editor.zoom,
   };
   const tolerance = 1 / expected.zoom;
 

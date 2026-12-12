@@ -1,7 +1,8 @@
-import { isNodeVisible } from "@punchpress/engine";
-import { useEffect, useRef } from "react";
+import { type Editor, isNodeVisible } from "@punchpress/engine";
+import { useCallback, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useTargetEvent } from "../../platform/use-target-event";
 import { CanvasTextSelectionMarks } from "./canvas-text-selection-marks";
 
 // Input offsets count UTF-16 units; character styles count code points.
@@ -9,7 +10,7 @@ const toCharacterIndex = (value: string, offset: number) => {
   return [...value.slice(0, offset)].length;
 };
 
-const syncEditingSelection = (editor, input) => {
+const syncEditingSelection = (editor: Editor, input: HTMLInputElement) => {
   const end = input.selectionEnd ?? input.value.length;
   const start = input.selectionStart ?? input.value.length;
 
@@ -34,9 +35,10 @@ export const CanvasTextEditor = () => {
   const editingNodeId = editingNode?.id;
   const fontFamily = useEditorValue((editor) => editor.editingFontFamily);
   const ignoreInitialBlurRef = useRef(false);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const updateSelectionRange = (input) => syncEditingSelection(editor, input);
+  const updateSelectionRange = (input: HTMLInputElement) =>
+    syncEditingSelection(editor, input);
 
   const syncSelectionRange = () => {
     const input = inputRef.current;
@@ -51,54 +53,46 @@ export const CanvasTextEditor = () => {
 
   // Focus once per edit session; node updates while typing or kerning must
   // not move the caret.
-  useEffect(() => {
-    if (!editingNodeId) {
-      return;
-    }
+  const attachInputRef = useCallback(
+    (input: HTMLInputElement | null) => {
+      inputRef.current = input;
 
-    const input = inputRef.current;
-    if (!input) {
-      return;
-    }
+      if (!(editingNodeId && input)) {
+        return;
+      }
 
-    ignoreInitialBlurRef.current = true;
-    input.focus({ preventScroll: true });
-    const caretPosition = input.value.length;
-    input.setSelectionRange(caretPosition, caretPosition);
-    const caretIndex = toCharacterIndex(input.value, caretPosition);
-    editor.setEditingSelection({ end: caretIndex, start: caretIndex });
+      ignoreInitialBlurRef.current = true;
+      input.focus({ preventScroll: true });
+      const caretPosition = input.value.length;
+      input.setSelectionRange(caretPosition, caretPosition);
+      const caretIndex = toCharacterIndex(input.value, caretPosition);
+      editor.setEditingSelection({ end: caretIndex, start: caretIndex });
 
-    const timeoutId = window.setTimeout(() => {
-      ignoreInitialBlurRef.current = false;
-    }, 0);
+      const timeoutId = window.setTimeout(() => {
+        ignoreInitialBlurRef.current = false;
+      }, 0);
 
-    return () => {
-      window.clearTimeout(timeoutId);
-      ignoreInitialBlurRef.current = false;
-    };
-  }, [editor, editingNodeId]);
+      return () => {
+        window.clearTimeout(timeoutId);
+        ignoreInitialBlurRef.current = false;
+        if (inputRef.current === input) {
+          inputRef.current = null;
+        }
+      };
+    },
+    [editor, editingNodeId]
+  );
 
   // The native highlight is hidden, and `select` only fires on release, so
   // follow `selectionchange` to draw the highlight live while dragging.
-  useEffect(() => {
-    if (!editingNodeId) {
-      return;
+  useTargetEvent(editingNodeId ? document : null, "selectionchange", () => {
+    const input = inputRef.current;
+    if (input && document.activeElement === input) {
+      syncEditingSelection(editor, input);
     }
+  });
 
-    const handleSelectionChange = () => {
-      const input = inputRef.current;
-      if (input && document.activeElement === input) {
-        syncEditingSelection(editor, input);
-      }
-    };
-
-    document.addEventListener("selectionchange", handleSelectionChange);
-    return () => {
-      document.removeEventListener("selectionchange", handleSelectionChange);
-    };
-  }, [editor, editingNodeId]);
-
-  if (!(editingNode && editingFrame)) {
+  if (!(editingNode && editingFrame?.bounds)) {
     return null;
   }
 
@@ -165,7 +159,7 @@ export const CanvasTextEditor = () => {
         onPointerDown={(event) => event.stopPropagation()}
         onPointerUp={syncSelectionRange}
         onSelect={(event) => updateSelectionRange(event.currentTarget)}
-        ref={inputRef}
+        ref={attachInputRef}
         spellCheck={false}
         style={{
           caretColor: "transparent",

@@ -1,3 +1,5 @@
+import type { Editor } from "@punchpress/engine";
+
 interface CachedHostRectEntry {
   dirty: boolean;
   rect: DOMRect | null;
@@ -46,7 +48,11 @@ export const getCachedHostRect = (host: HTMLElement): DOMRect => {
 
 // Client to world coordinates through the live camera, read at call time so
 // input during a gesture never pairs the viewer's scroll with a stale zoom.
-export const getCanvasClientPoint = (editor, clientX, clientY) => {
+export const getCanvasClientPoint = (
+  editor: Editor,
+  clientX: number,
+  clientY: number
+) => {
   const viewer = editor.viewerRef;
   const host = editor.hostRef;
 

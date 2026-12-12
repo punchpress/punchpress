@@ -5,7 +5,11 @@ import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 
 // Photoshop-style edit cue: a thin line along the bottom of the text frame
 // instead of a full box, so it stays out of the way of the glyphs.
-export const CanvasTextEditUnderline = ({ viewportRevision }) => {
+export const CanvasTextEditUnderline = ({
+  viewportRevision,
+}: {
+  viewportRevision: number;
+}) => {
   const editor = useEditor();
   const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
   const visibleSelectedNodeIds = useEditorValue((editor, state) => {

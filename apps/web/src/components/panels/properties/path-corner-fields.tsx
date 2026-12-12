@@ -1,4 +1,4 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { type Editor, PERF_COUNTERS } from "@punchpress/engine";
 import { useRef } from "react";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -17,7 +17,7 @@ const formatCornerRadiusDisplay = (value: number) => {
 export const PathCornerFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  const scrubSourceNodeRef = useRef(null);
+  const scrubSourceNodeRef = useRef<ReturnType<Editor["getNode"]>>(null);
   const corner = useEditorValue((editor) => {
     const inspector = editor.getPathEditingInspectorState(nodeId);
     const summary = inspector.pathCornerRadiusSummary;

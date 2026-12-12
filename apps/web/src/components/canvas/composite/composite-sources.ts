@@ -2,8 +2,10 @@ import type {
   CompositeNode,
   CompositePlan,
   CompositeUnit,
+  Editor,
 } from "@punchpress/engine";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
+import { type MaskUploadEntry, writeMask } from "./composite-mask-upload";
 
 type ImageContent = Extract<CompositeNode["content"], { kind: "image" }>;
 
@@ -20,17 +22,8 @@ export interface MaskSource {
 
 // Decoded images kept past what mounted composites need.
 const SPARE_IMAGES = 32;
-// Bytes per putImageData band, so a full upload never holds a second
-// full-size RGBA copy of a large mask.
-const UPLOAD_BAND_BYTES = 4 * 1024 * 1024;
 
-interface MaskEntry {
-  canvas: OffscreenCanvas;
-  data: Uint8ClampedArray;
-  // Plane rects changed since the canvas was last written; null = all.
-  dirty: { height: number; width: number; x: number; y: number }[] | null;
-  edits: number;
-}
+type MaskEntry = MaskUploadEntry;
 
 // Everything the compositor draws from that outlives one paint: resident
 // rasters, decoded images, and an alpha canvas per layer mask plane kept in
@@ -43,9 +36,9 @@ export class CompositeSources {
   private readonly listeners = new Set<() => void>();
   private readonly plans = new Map<CompositePlan, number>();
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     this.editor = editor;
-    editor.subscribeMaskPixels((nodeId, rect) => {
+    editor.subscribeMaskPixels((nodeId: string, rect) => {
       const entry = this.masks.get(nodeId);
 
       if (entry?.dirty) {
@@ -162,7 +155,8 @@ export class CompositeSources {
   // reset masks, a replaced document).
   private evictMasks() {
     for (const nodeId of this.masks.keys()) {
-      const bounds = this.editor.getNode(nodeId)?.mask?.bounds;
+      const node = this.editor.getNode(nodeId);
+      const bounds = node && "mask" in node ? node.mask?.bounds : undefined;
 
       if (!(bounds?.width && bounds.height)) {
         this.masks.delete(nodeId);
@@ -252,51 +246,9 @@ const collectImageKeys = (unit: CompositeUnit, keys: Set<string>) => {
   }
 };
 
-const writeMask = (
-  entry: MaskEntry,
-  bounds: { height: number; width: number }
-) => {
-  const context = entry.canvas.getContext("2d");
-
-  if (!context) {
-    return;
-  }
-
-  const rects = entry.dirty?.length
-    ? entry.dirty
-    : [{ height: bounds.height, width: bounds.width, x: 0, y: 0 }];
-
-  for (const rect of rects) {
-    const band = Math.max(
-      1,
-      Math.min(rect.height, Math.floor(UPLOAD_BAND_BYTES / (rect.width * 4)))
-    );
-    let image: ImageData | null = null;
-
-    for (let top = 0; top < rect.height; top += band) {
-      const rows = Math.min(band, rect.height - top);
-
-      if (image?.height !== rows) {
-        image = new ImageData(rect.width, rows);
-      }
-
-      for (let row = 0; row < rows; row += 1) {
-        const offset = (rect.y + top + row) * bounds.width + rect.x;
-
-        for (let column = 0; column < rect.width; column += 1) {
-          image.data[(row * rect.width + column) * 4 + 3] =
-            entry.data[offset + column];
-        }
-      }
-
-      context.putImageData(image, rect.x, rect.y + top);
-    }
-  }
-};
-
 const sourcesByEditor = new WeakMap<object, CompositeSources>();
 
-export const getCompositeSources = (editor) => {
+export const getCompositeSources = (editor: Editor) => {
   let sources = sourcesByEditor.get(editor);
 
   if (!sources) {

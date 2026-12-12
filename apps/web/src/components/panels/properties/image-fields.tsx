@@ -145,7 +145,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
               onScrubStart={beginResize}
               onValueChange={(nextWidth) => updateResize({ width: nextWidth })}
               size="field"
-              value={resize.width}
+              value={resize.width ?? 0}
             />
           </FieldRow>
           <FieldRow label="H">
@@ -160,7 +160,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
                 updateResize({ height: nextHeight })
               }
               size="field"
-              value={resize.height}
+              value={resize.height ?? 0}
             />
           </FieldRow>
         </FieldPair>

@@ -109,7 +109,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
               editor.setSelectionProperty("fontSize", nextFontSize);
             }}
             size="field"
-            value={text.fontSize}
+            value={text.fontSize ?? 0}
           />
         </FieldRow>
 
@@ -124,7 +124,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             scrubMax={TRACKING_SCRUB_RANGE.max}
             scrubMin={TRACKING_SCRUB_RANGE.min}
             size="field"
-            value={text.tracking}
+            value={text.tracking ?? 0}
           />
         </FieldRow>
       </FieldPair>

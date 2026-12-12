@@ -1,5 +1,5 @@
 import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
-import { memo, type ReactNode, useId, useMemo } from "react";
+import { memo, type ReactNode, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceSelection } from "../../../editor-react/use-editor-surface-selection";
@@ -14,10 +14,7 @@ import { usePerformanceRenderCounter } from "../../../performance/use-performanc
 import { CanvasContextMenu } from "../canvas-context-menu";
 import { openCanvasNodeEditingMode } from "../canvas-node-editing";
 import { startCanvasToolPlacementSession } from "../canvas-tool-placement-session";
-import { CanvasRasterImage } from "../raster/canvas-raster-image";
-import { CanvasAppearanceObjects } from "./canvas-appearance-objects";
-import { CanvasEffectOwner } from "./canvas-effect-owner";
-import { CanvasFallbackText } from "./canvas-fallback-text";
+import { CanvasNodeArt } from "./canvas-node-art";
 import {
   getMemoizedNodeArtState,
   getResizePreviewNode,
@@ -36,11 +33,16 @@ import {
   shouldStartNodeDrag,
   startCanvasNodeDragSession,
 } from "./node-interactions";
-import { CanvasNodeRenderTree } from "./node-render-tree";
 
 // Every mounted shell runs its selectors on every store write, so a shell
 // subscribes only to what it renders; handlers read tool state when called.
-const CanvasNodeShell = ({ children, nodeId }) => {
+const CanvasNodeShell = ({
+  children,
+  nodeId,
+}: {
+  children: ReactNode;
+  nodeId: string;
+}) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasNode);
   const editor = useEditor();
   const { contextMenuNodeId, isSelectionTargetSelected } = useEditorValue(
@@ -170,9 +172,11 @@ const CanvasNodeShell = ({ children, nodeId }) => {
                   nodeId,
                   event
                 );
-                const node = editor.getNode(interactionNodeId);
+                const node = interactionNodeId
+                  ? editor.getNode(interactionNodeId)
+                  : null;
 
-                if (!node) {
+                if (!(interactionNodeId && node)) {
                   clearSelectionFromUnpaintedNodeHit({
                     activeTool,
                     editor,
@@ -244,7 +248,7 @@ const CanvasNodeShell = ({ children, nodeId }) => {
                   startCanvasToolPlacementSession({
                     editor,
                     event,
-                    getCanvasPoint: (clientX, clientY) =>
+                    getCanvasPoint: (clientX: number, clientY: number) =>
                       getCanvasPoint(editor, clientX, clientY),
                     session: placementSession,
                   })
@@ -329,7 +333,7 @@ const CanvasNodeShell = ({ children, nodeId }) => {
   );
 };
 
-const CanvasStandardNodeArt = ({ nodeId }) => {
+const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasNodeArt);
   const artInputs = useEditorValue((editor, state) =>
     selectNodeArtInputs(editor, state, nodeId)
@@ -392,7 +396,7 @@ const CanvasStandardNodeArt = ({ nodeId }) => {
   );
 };
 
-const CanvasVectorNodeArt = ({ nodeId }) => {
+const CanvasVectorNodeArt = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasNodeArt);
   const artInputs = useEditorValue((editor, state) =>
     selectNodeArtInputs(editor, state, nodeId)
@@ -429,7 +433,7 @@ const CanvasVectorNodeArt = ({ nodeId }) => {
   ) : null;
 };
 
-const CanvasNodeArtContent = ({ nodeId }) => {
+const CanvasNodeArtContent = ({ nodeId }: { nodeId: string }) => {
   const isVectorNode = useEditorValue((editor) => {
     return editor.getNode(nodeId)?.type === "vector";
   });
@@ -441,7 +445,7 @@ const CanvasNodeArtContent = ({ nodeId }) => {
   );
 };
 
-const CanvasNodeComponent = ({ nodeId }) => {
+const CanvasNodeComponent = ({ nodeId }: { nodeId: string }) => {
   const nodeExists = useEditorValue((editor) => {
     return Boolean(editor.getNode(nodeId));
   });
@@ -458,106 +462,3 @@ const CanvasNodeComponent = ({ nodeId }) => {
 };
 
 export const CanvasNode = memo(CanvasNodeComponent);
-
-const CanvasNodeArt = memo(function CanvasNodeArt({
-  allowImageOverflow,
-  bbox,
-  effects,
-  fallbackPaint,
-  fallbackText,
-  height,
-  isEditing,
-  isEditingText,
-  isInteractionProxy,
-  image,
-  objects,
-  opacity,
-  renderRootNodeId,
-  renderTree,
-  width,
-}: Record<string, any>) {
-  // Gradient ids are scoped to this mounted SVG.
-  const idPrefix = `pp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-`;
-  let renderedContent: ReactNode = null;
-
-  if (!isInteractionProxy) {
-    if (image) {
-      renderedContent = (
-        <CanvasRasterImage
-          baseHeight={image.baseHeight}
-          baseWidth={image.baseWidth}
-          baseX={image.baseX}
-          baseY={image.baseY}
-          height={image.height}
-          nodeId={image.id}
-          renderRootNodeId={renderRootNodeId}
-          src={image.src}
-          width={image.width}
-        />
-      );
-    } else if (renderTree) {
-      renderedContent = (
-        <CanvasNodeRenderTree
-          idPrefix={idPrefix}
-          isEditing={isEditing}
-          items={renderTree}
-          renderRootNodeId={renderRootNodeId}
-        />
-      );
-    } else if (fallbackText) {
-      renderedContent = (
-        <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
-          <CanvasFallbackText
-            {...fallbackText}
-            {...fallbackPaint}
-            isEditing={isEditing}
-          />
-        </CanvasEffectOwner>
-      );
-    } else {
-      renderedContent = (
-        <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
-          <CanvasAppearanceObjects
-            idPrefix={idPrefix}
-            isEditing={isEditing}
-            objects={objects}
-          />
-        </CanvasEffectOwner>
-      );
-    }
-  }
-
-  return (
-    <svg
-      aria-label="Canvas node"
-      className={cn(
-        "pointer-events-none block h-full w-full",
-        image && !allowImageOverflow ? "overflow-hidden" : "overflow-visible"
-      )}
-      data-testid={isEditingText ? "canvas-text-preview" : undefined}
-      height={height}
-      role="img"
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-    >
-      <g
-        opacity={opacity ?? 1}
-        transform={`translate(${-bbox.minX} ${-bbox.minY})`}
-      >
-        {isInteractionProxy ? (
-          <rect
-            fill="rgba(0, 0, 0, 0.08)"
-            height={bbox.height}
-            stroke="rgba(0, 0, 0, 0.28)"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-            width={bbox.width}
-            x={bbox.minX}
-            y={bbox.minY}
-          />
-        ) : null}
-        {renderedContent}
-      </g>
-    </svg>
-  );
-});

@@ -1,4 +1,9 @@
-import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
+import {
+  type Editor,
+  incrementPerfCounter,
+  PERF_COUNTERS,
+} from "@punchpress/engine";
+import type { CommentAnchor } from "@punchpress/punch-schema";
 import { cn } from "@/lib/utils";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { CommentPin } from "./comment-pin";
@@ -51,7 +56,9 @@ const ActiveCommentsOverlay = () => {
   );
 };
 
-const selectHasActiveComments = (editor, state) =>
+type EditorState = ReturnType<Editor["getState"]>;
+
+const selectHasActiveComments = (editor: Editor, state: EditorState) =>
   Boolean(
     state.comments.openThreadId ||
     state.comments.pending ||
@@ -59,8 +66,10 @@ const selectHasActiveComments = (editor, state) =>
     editor.getCommentThreads().length > 0
   );
 
-const selectCommentUi = (_, state) => state.comments;
+const selectCommentUi = (_: Editor, state: EditorState) => state.comments;
 
-const selectIsRasterCropping = (_, state) => Boolean(state.rasterCropSession);
+const selectIsRasterCropping = (_: Editor, state: EditorState) =>
+  Boolean(state.rasterCropSession);
 
-const getRegion = (anchor) => (anchor?.type === "region" ? anchor : null);
+const getRegion = (anchor: CommentAnchor | null | undefined) =>
+  anchor?.type === "region" ? anchor : null;

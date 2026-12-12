@@ -1,9 +1,34 @@
 import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
 import { CanvasIndicator } from "./indicator";
 
+interface PreviewBounds {
+  height: number;
+  maxX: number;
+  maxY: number;
+  minX: number;
+  minY: number;
+  width: number;
+}
+
+interface PreviewPath {
+  d: string;
+  key?: string;
+  transform?: string | null;
+}
+
 const HOVER_OUTSET_PX = 1;
 
-const PathHoverPreview = ({ bbox, bounds, paths, transform }) => {
+const PathHoverPreview = ({
+  bbox,
+  bounds,
+  paths,
+  transform,
+}: {
+  bbox: PreviewBounds;
+  bounds: PreviewBounds;
+  paths: PreviewPath[];
+  transform?: string;
+}) => {
   const previewTransform = transform
     ? `translate3d(${bounds.minX}px, ${bounds.minY}px, 0) ${transform}`
     : `translate3d(${bounds.minX}px, ${bounds.minY}px, 0)`;
@@ -24,7 +49,13 @@ const PathHoverPreview = ({ bbox, bounds, paths, transform }) => {
   );
 };
 
-const BoundsHoverPreview = ({ bounds, transform }) => {
+const BoundsHoverPreview = ({
+  bounds,
+  transform,
+}: {
+  bounds: PreviewBounds;
+  transform?: string;
+}) => {
   return (
     <div
       className="canvas-hover-preview pointer-events-none absolute"
@@ -65,5 +96,14 @@ export const CanvasHoverPreview = () => {
     );
   }
 
-  return <BoundsHoverPreview {...hoveredNodePreview} />;
+  if (!hoveredNodePreview.bounds) {
+    return null;
+  }
+
+  return (
+    <BoundsHoverPreview
+      bounds={hoveredNodePreview.bounds}
+      transform={hoveredNodePreview.transform}
+    />
+  );
 };

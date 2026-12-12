@@ -81,7 +81,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
               editor.setSelectionProperty("width", nextWidth);
             }}
             size="field"
-            value={fields.width}
+            value={fields.width ?? 0}
           />
         </FieldRow>
 
@@ -94,7 +94,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
               editor.setSelectionProperty("height", nextHeight);
             }}
             size="field"
-            value={fields.height}
+            value={fields.height ?? 0}
           />
         </FieldRow>
       </FieldPair>

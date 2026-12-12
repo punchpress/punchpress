@@ -1,19 +1,34 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { useEditorSurfaceValue } from "../../editor-react/use-editor-surface-value";
+import { useTargetEvent } from "../../platform/use-target-event";
 import { getCanvasCursorCompanion } from "./canvas-cursor-state";
+
+interface CursorCompanion {
+  kind?: string;
+  offsetX?: number;
+  offsetY?: number;
+  text?: string;
+}
 
 const HIDDEN_CURSOR_COMPANION_TRANSFORM = "translate(-9999px, -9999px)";
 
-const getCursorCompanionTransform = (point, companion) => {
+const getCursorCompanionTransform = (
+  point: { x: number; y: number },
+  companion: CursorCompanion
+) => {
   const offsetX = companion.offsetX || 0;
   const offsetY = companion.offsetY || 0;
 
   return `translate(${Math.round(point.x + offsetX)}px, ${Math.round(point.y + offsetY)}px)`;
 };
 
-export const CanvasCursorCompanion = ({ hostElement }) => {
+export const CanvasCursorCompanion = ({
+  hostElement,
+}: {
+  hostElement: HTMLDivElement | null;
+}) => {
   const companion = useEditorSurfaceValue(getCanvasCursorCompanion);
-  const companionRef = useRef(companion);
+  const companionRef = useRef<CursorCompanion | null>(companion);
   const elementRef = useRef<HTMLDivElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const companionKey = companion
@@ -36,7 +51,7 @@ export const CanvasCursorCompanion = ({ hostElement }) => {
         : HIDDEN_CURSOR_COMPANION_TRANSFORM;
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!companionKey) {
       syncPosition();
       return;
@@ -45,35 +60,25 @@ export const CanvasCursorCompanion = ({ hostElement }) => {
     syncPosition();
   }, [companionKey, syncPosition]);
 
-  useEffect(() => {
+  useTargetEvent(hostElement, "pointermove", (event) => {
     if (!hostElement) {
       return;
     }
 
-    const handlePointerMove = (event: PointerEvent) => {
-      const rect = hostElement.getBoundingClientRect();
-      const point = {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
-      };
-
-      pointerRef.current = point;
-      syncPosition(point);
+    const rect = hostElement.getBoundingClientRect();
+    const point = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
     };
 
-    const handlePointerLeave = () => {
-      pointerRef.current = null;
-      syncPosition(null);
-    };
+    pointerRef.current = point;
+    syncPosition(point);
+  });
 
-    hostElement.addEventListener("pointermove", handlePointerMove);
-    hostElement.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      hostElement.removeEventListener("pointermove", handlePointerMove);
-      hostElement.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, [hostElement, syncPosition]);
+  useTargetEvent(hostElement, "pointerleave", () => {
+    pointerRef.current = null;
+    syncPosition(null);
+  });
 
   if (!companion) {
     return null;

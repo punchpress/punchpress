@@ -128,7 +128,7 @@ export const createCanvas2dRasterRuntime = (
       const record = createRecord({
         bounds: input.bounds,
         canvas,
-        source: input.src,
+        source: input.src ?? "",
         sourceBounds: input.sourceBounds,
         targetId: input.id,
       });

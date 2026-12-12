@@ -72,6 +72,9 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
   const id = editor.selectedNodeIds[0];
   const geometry = editor.getNodeRenderGeometry(id);
   const node = editor.getNode(id);
+  if (!node) {
+    return null;
+  }
   const height =
     geometry?.paintBox?.height ??
     geometry?.bbox?.height ??

@@ -1,4 +1,20 @@
-export const getTargetClientBounds = (targets) => {
+import type { Editor } from "@punchpress/engine";
+
+interface CanvasBounds {
+  height: number;
+  maxX?: number;
+  maxY?: number;
+  minX: number;
+  minY: number;
+  width: number;
+}
+
+interface NodeFrameLike {
+  bounds: CanvasBounds | null;
+  transform?: string;
+}
+
+export const getTargetClientBounds = (targets: readonly Element[]) => {
   if (targets.length === 0) {
     return null;
   }
@@ -19,7 +35,7 @@ export const getTargetClientBounds = (targets) => {
   };
 };
 
-export const getSelectionCenter = (bounds) => {
+export const getSelectionCenter = (bounds: CanvasBounds | null | undefined) => {
   if (!bounds) {
     return null;
   }
@@ -30,7 +46,10 @@ export const getSelectionCenter = (bounds) => {
   };
 };
 
-export const getHostRectFromCanvasBounds = (editor, bounds) => {
+export const getHostRectFromCanvasBounds = (
+  editor: Editor,
+  bounds: CanvasBounds | null | undefined
+) => {
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
@@ -53,7 +72,10 @@ export const getHostRectFromCanvasBounds = (editor, bounds) => {
   };
 };
 
-export const getHostRectFromNodeFrame = (editor, frame) => {
+export const getHostRectFromNodeFrame = (
+  editor: Editor,
+  frame: NodeFrameLike | null | undefined
+) => {
   if (!frame) {
     return null;
   }

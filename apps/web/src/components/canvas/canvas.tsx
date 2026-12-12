@@ -3,20 +3,22 @@ import {
   MIN_ZOOM,
   measurePerf,
   PERF_SPANS,
-  recordPerfSpan,
   round,
+  type ToolId,
 } from "@punchpress/engine";
-import { Profiler, useCallback, useRef, useState } from "react";
+import {
+  type PointerEvent as ReactPointerEvent,
+  Profiler,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useComponents } from "../../embed/components-context";
 import { useColorScheme } from "../../embed/theme-context";
-import {
-  getInteractionTimingStart,
-  logInteractionCheckpoint,
-  logInteractionNextPaint,
-} from "../../performance/interaction-timing-log";
+import { getInteractionTimingStart } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
 import { CanvasArtboards } from "./canvas-artboards";
@@ -30,6 +32,20 @@ import { CanvasHostOverlays } from "./canvas-overlay/host-overlays";
 import { CanvasStageOverlays } from "./canvas-overlay/stage-overlays";
 import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/canvas-node-hit-target";
 import { CanvasPixelGrid } from "./canvas-pixel-grid";
+import {
+  commitCropFromOutsidePress,
+  getTopmostVisibleArtboardIdAtPoint,
+  isPanOrMenuPress,
+  isPixelSelectionPress,
+  isVectorPaperPress,
+  logCanvasPointerDownAccepted,
+  logCanvasPointerDownDispatched,
+  recordCanvasReactRender,
+  shouldIgnoreCanvasPointerTarget,
+  startCanvasArtboardBodyPress,
+  startPixelSelectionPress,
+  stopPathEditingFromCanvasPress,
+} from "./canvas-pointer-helpers";
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { CanvasCollaborators } from "./collaborators/canvas-collaborators";
@@ -44,243 +60,18 @@ import { useCanvasZoomRaster } from "./use-canvas-zoom-raster";
 
 const CANVAS_STAGE_MARGIN = 80_000;
 
-const recordCanvasReactRender = (...renderStats) => {
-  const startTime = renderStats[4];
-  const commitTime = renderStats[5];
-  const durationMs = Math.max(0, commitTime - startTime);
-
-  if (!(durationMs > 0)) {
-    return;
-  }
-
-  recordPerfSpan({
-    depth: 0,
-    durationMs,
-    endMs: commitTime,
-    label: PERF_SPANS.renderCanvasReact,
-    startMs: startTime,
-  });
-};
-
-const containsPoint = (bounds, point) => {
-  return Boolean(
-    bounds &&
-    point &&
-    point.x >= bounds.minX &&
-    point.x <= bounds.maxX &&
-    point.y >= bounds.minY &&
-    point.y <= bounds.maxY
-  );
-};
-
-const getTopmostVisibleArtboardIdAtPoint = (editor, point) => {
-  return (
-    [...editor.nodes].reverse().find((node) => {
-      return (
-        node.type === "artboard" &&
-        editor.isNodeEffectivelyVisible(node.id) &&
-        containsPoint(editor.getNodeRenderFrame(node.id)?.bounds, point)
-      );
-    })?.id || null
-  );
-};
-
-const startCanvasArtboardBodyPress = (editor, event, nodeId) => {
-  const wasSelected = editor.isSelected(nodeId);
-  const isAdditiveSelection = event.shiftKey;
-  const startClientPoint = {
-    x: event.clientX,
-    y: event.clientY,
-  };
-  let hasDragged = false;
-
-  const handlePointerMove = (moveEvent) => {
-    hasDragged =
-      hasDragged ||
-      Math.hypot(
-        moveEvent.clientX - startClientPoint.x,
-        moveEvent.clientY - startClientPoint.y
-      ) >= 3;
-  };
-
-  const handlePointerEnd = () => {
-    window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointercancel", handlePointerEnd);
-    window.removeEventListener("pointerup", handlePointerEnd);
-
-    if (hasDragged) {
-      return;
-    }
-
-    if (isAdditiveSelection) {
-      editor.toggleSelection(nodeId);
-      return;
-    }
-
-    if (!wasSelected) {
-      editor.select(nodeId);
-    }
-  };
-
-  window.addEventListener("pointermove", handlePointerMove);
-  window.addEventListener("pointercancel", handlePointerEnd);
-  window.addEventListener("pointerup", handlePointerEnd);
-};
-
-const stopPathEditingFromCanvasPress = (editor, activeTool) => {
-  if (activeTool === "node") {
-    editor.setActiveTool("pointer");
-    return;
-  }
-
-  editor.stopPathEditing();
-};
-
-const logCanvasPointerDownAccepted = ({
-  activeTool,
-  editor,
-  event,
-  timingStartedAt,
-}) => {
-  logInteractionCheckpoint("pointer.down.accepted", timingStartedAt, {
-    activeTool,
-    selectedNodeCount: editor.selectedNodeIds.length,
-    target: event.target instanceof Element ? event.target.tagName : null,
-  });
-};
-
-const logCanvasPointerDownDispatched = (editor, timingStartedAt) => {
-  logInteractionCheckpoint("pointer.down.dispatched", timingStartedAt, {
-    selectedNodeCount: editor.selectedNodeIds.length,
-  });
-  logInteractionNextPaint("pointer.down", timingStartedAt, () => ({
-    selectedNodeCount: editor.selectedNodeIds.length,
-  }));
-};
-
-// Vector path editing owns presses on its own paper.
-const isVectorPaperPress = (event, pathEditingNodeId) =>
-  Boolean(
-    pathEditingNodeId &&
-    event.target instanceof Element &&
-    event.target.closest(".canvas-vector-paper")
-  );
-
-const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {
-  if (!(event.target instanceof Element)) {
-    return true;
-  }
-
-  if (!event.target.closest(".canvas-surface")) {
-    return true;
-  }
-
-  if (event.target.closest("[data-raster-crop-overlay]")) {
-    return true;
-  }
-
-  if (event.target.closest("[data-pixel-selection-transform-controls]")) {
-    return true;
-  }
-
-  // The comment tool owns every press on the canvas, layers and frames
-  // included.
-  if (activeTool === "comment") {
-    return Boolean(event.target.closest("[data-testid='canvas-text-input']"));
-  }
-
-  if (
-    event.target.closest("[data-node-id], [data-testid='canvas-text-input']")
-  ) {
-    return true;
-  }
-
-  const isRasterTool = activeTool === "brush" || activeTool === "eraser";
-  const isPlacementTool =
-    isRasterTool ||
-    activeTool === "pen" ||
-    activeTool === "shape" ||
-    activeTool === "text";
-
-  // Placement tools create content inside artboards, so the artboard body
-  // must not swallow their presses; selection-style tools defer to the
-  // artboard press handling instead.
-  if (!isPlacementTool && event.target.closest("[data-artboard-body]")) {
-    return true;
-  }
-
-  return Boolean(!isRasterTool && event.target.closest(".canvas-moveable"));
-};
-
-// Selection tools, Color Range, and Transform Selection take every press on
-// the surface, over layers, Frames, and the layer transform box alike.
-const isPixelSelectionPress = (editor, event) =>
-  editor.pixelSelection.capturesCanvasPresses &&
-  event.target instanceof Element &&
-  Boolean(event.target.closest(".canvas-surface, .canvas-moveable")) &&
-  !event.target.closest(
-    "[data-pixel-selection-transform-controls], [data-raster-crop-overlay]"
-  );
-
-// Dispatched once: layers under the press must not dispatch it again when
-// the tool returns no session (a click that closes a lasso path or samples
-// Color Range), and the default is prevented so Selecto never sees it.
-const startPixelSelectionPress = (editor, event) => {
-  const getCanvasPoint = (clientX, clientY) => {
-    const point = getCanvasClientPoint(editor, clientX, clientY);
-
-    return { x: round(point.x, 2), y: round(point.y, 2) };
-  };
-
-  event.preventDefault();
-  event.stopPropagation();
-  startCanvasToolPlacementSession({
-    editor,
-    event,
-    getCanvasPoint,
-    session: editor.dispatchCanvasPointerDown({
-      event,
-      point: getCanvasPoint(event.clientX, event.clientY),
-    }),
-  });
-};
-
-// Secondary buttons open the context menu, never a gesture. Space and the
-// Hand tool pan, except over Color Range's eyedropper and Transform Selection.
-const isPanOrMenuPress = (
-  event,
-  { activeTool, pixelSelectionPress, spacePressed }
-) =>
-  event.button !== 0 ||
-  spacePressed ||
-  (activeTool === "hand" && !pixelSelectionPress);
-
-const commitCropFromOutsidePress = (editor, event) => {
-  if (
-    editor.rasterCropSession &&
-    event.target instanceof Element &&
-    !event.target.closest("[data-raster-crop-overlay]")
-  ) {
-    editor.commitCrop();
-  }
-};
-
-// The canvas fills its frame. The layout docks a toolbar at the bottom;
-// the selection toolbar anchors above it.
 export const Canvas = () => {
   const editor = useEditor();
   const { Toolbar } = useComponents();
   useColorScheme();
-  const activeTool = useEditorValue((_, state) => state.activeTool);
+  const activeTool = useEditorValue((_, state) => state.activeTool as ToolId);
   const pathEditingNodeId = useEditorValue(
     (_, state) => state.pathEditingNodeId
   );
-  const penDirectSelectionMode = useEditorValue((_, state) => {
-    return (
+  const penDirectSelectionMode = useEditorValue(
+    (_, state) =>
       state.activeTool === "pen" && state.penDirectSelectionModifierPressed
-    );
-  });
-  // Space repositions an in-progress marquee instead of panning.
+  );
   const spacePressed = useEditorValue(
     (_, state) => state.spacePressed && !state.isPixelSelectionGestureActive
   );
@@ -299,13 +90,17 @@ export const Canvas = () => {
     spacePressed,
   });
 
-  const handleHostRef = useCallback((nextHostElement) => {
-    hostRef.current = nextHostElement;
-    setHostElement(nextHostElement);
-  }, []);
+  const handleHostRef = useCallback(
+    (nextHostElement: HTMLDivElement | null) => {
+      hostRef.current = nextHostElement;
+      setHostElement(nextHostElement);
+    },
+    []
+  );
 
   const getCanvasDropPoint = useCallback(
-    (clientX, clientY) => getCanvasClientPoint(editor, clientX, clientY),
+    (clientX: number, clientY: number) =>
+      getCanvasClientPoint(editor, clientX, clientY),
     [editor]
   );
   const { handleCanvasDragOver, handleCanvasDrop } = useCanvasDrop({
@@ -313,9 +108,8 @@ export const Canvas = () => {
     getCanvasPoint: getCanvasDropPoint,
   });
   const handleCanvasPointerDown = useCallback(
-    (event) => {
+    (event: ReactPointerEvent<HTMLDivElement>) => {
       const timingStartedAt = getInteractionTimingStart();
-
       const pixelSelectionPress = isPixelSelectionPress(editor, event);
 
       if (
@@ -330,7 +124,6 @@ export const Canvas = () => {
 
       commitCropFromOutsidePress(editor, event);
 
-      // Pixel Selection presses also outrank vector path editing.
       if (pixelSelectionPress) {
         startPixelSelectionPress(editor, event);
         return;
@@ -424,8 +217,6 @@ export const Canvas = () => {
         }
         data-tool={activeTool}
         onDoubleClickCapture={(event) => {
-          // A double click with a selection or comment tool never enters
-          // layer editing.
           if (
             activeTool === "comment" ||
             isPixelSelectionPress(editor, event)
@@ -451,9 +242,6 @@ export const Canvas = () => {
         ref={handleHostRef}
         style={getCanvasCursorStyle()}
       >
-        {/* No `zoom` prop: the wrapper replays every supplied property on
-            each React update, which would snap the camera back. The engine
-            moves the viewer imperatively. */}
         <InfiniteViewer
           className="canvas-surface relative z-[1] h-full w-full"
           margin={CANVAS_STAGE_MARGIN}

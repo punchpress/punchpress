@@ -1,29 +1,67 @@
-import { getPointerDistancePx } from "@punchpress/engine";
+import { type Editor, getPointerDistancePx } from "@punchpress/engine";
 
 interface PlacementSessionUpdate {
   altKey?: boolean;
   dragDistancePx: number;
   metaKey?: boolean;
-  point: unknown;
+  point: { x: number; y: number };
   preserveAspectRatio?: boolean;
   spaceKey?: boolean;
 }
 
+interface PlacementSessionLike {
+  cancel: () => void;
+  cancelOnEscape?: boolean;
+  complete: (update: PlacementSessionUpdate) => void;
+  preservePointerSamples?: boolean;
+  settle?: () => void;
+  suppressContextMenu?: boolean;
+  update: (update: PlacementSessionUpdate) => void;
+  updateBatch?: (updates: PlacementSessionUpdate[]) => void;
+}
+
+interface PlacementPointerEventLike {
+  altKey?: boolean;
+  clientX: number;
+  clientY: number;
+  currentTarget?: EventTarget | null;
+  metaKey?: boolean;
+  pointerId?: number;
+  preventDefault: () => void;
+  shiftKey?: boolean;
+  stopPropagation: () => void;
+}
+
+const isPlacementSession = (value: unknown): value is PlacementSessionLike => {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "update" in value &&
+    typeof value.update === "function" &&
+    "complete" in value &&
+    typeof value.complete === "function" &&
+    "cancel" in value &&
+    typeof value.cancel === "function"
+  );
+};
+
 const SETTLE_DELAY_MS = 60;
 
-export const getPlacementSessionEventNames = (event) => {
+export const getPlacementSessionEventNames = (event: {
+  pointerId?: number;
+}) => {
   if (typeof event.pointerId === "number") {
     return {
-      cancel: "pointercancel",
-      move: "pointermove",
-      up: "pointerup",
+      cancel: "pointercancel" as const,
+      move: "pointermove" as const,
+      up: "pointerup" as const,
     };
   }
 
   return {
     cancel: null,
-    move: "mousemove",
-    up: "mouseup",
+    move: "mousemove" as const,
+    up: "mouseup" as const,
   };
 };
 
@@ -32,8 +70,16 @@ export const startCanvasToolPlacementSession = ({
   event,
   getCanvasPoint,
   session,
+}: {
+  editor: Editor;
+  event: PlacementPointerEventLike;
+  getCanvasPoint: (
+    clientX: number,
+    clientY: number
+  ) => { x: number; y: number };
+  session: unknown;
 }) => {
-  if (!session) {
+  if (!isPlacementSession(session)) {
     return false;
   }
 
@@ -73,7 +119,7 @@ export const startCanvasToolPlacementSession = ({
     settleTimerId = window.setTimeout(() => {
       settleTimerId = 0;
       flushPendingUpdates();
-      session.settle();
+      session.settle?.();
     }, SETTLE_DELAY_MS);
   };
 
@@ -96,7 +142,7 @@ export const startCanvasToolPlacementSession = ({
     }
   };
 
-  const scheduleUpdate = (nextUpdate) => {
+  const scheduleUpdate = (nextUpdate: PlacementSessionUpdate) => {
     if (session.preservePointerSamples) {
       pendingUpdates.push(nextUpdate);
     } else {
@@ -131,14 +177,19 @@ export const startCanvasToolPlacementSession = ({
     pendingUpdates = [];
   };
 
-  const getDragDistancePx = (nextEvent) => {
+  const getDragDistancePx = (nextEvent: {
+    clientX: number;
+    clientY: number;
+  }) => {
     return getPointerDistancePx(startClientPoint, {
       x: nextEvent.clientX,
       y: nextEvent.clientY,
     });
   };
 
-  const getSessionUpdate = (moveEvent) => ({
+  const getSessionUpdate = (
+    moveEvent: MouseEvent | PointerEvent
+  ): PlacementSessionUpdate => ({
     altKey: moveEvent.altKey,
     dragDistancePx: getDragDistancePx(moveEvent),
     metaKey: moveEvent.metaKey,
@@ -146,15 +197,17 @@ export const startCanvasToolPlacementSession = ({
     preserveAspectRatio: moveEvent.shiftKey,
     spaceKey:
       editor.getState().spacePressed ||
-      moveEvent.code === "Space" ||
+      ("code" in moveEvent && moveEvent.code === "Space") ||
       moveEvent.getModifierState?.("Space"),
   });
 
-  const handlePointerMove = (moveEvent) => {
-    const coalescedEvents = session.preservePointerSamples
-      ? moveEvent.getCoalescedEvents?.() || []
-      : [];
-    const samples = coalescedEvents.length > 0 ? coalescedEvents : [moveEvent];
+  const handlePointerMove = (moveEvent: MouseEvent | PointerEvent) => {
+    const coalescedEvents =
+      session.preservePointerSamples && "getCoalescedEvents" in moveEvent
+        ? moveEvent.getCoalescedEvents?.() || []
+        : [];
+    const samples: Array<MouseEvent | PointerEvent> =
+      coalescedEvents.length > 0 ? coalescedEvents : [moveEvent];
     const updates = samples.map(getSessionUpdate);
     scheduleSettle();
 
@@ -179,7 +232,7 @@ export const startCanvasToolPlacementSession = ({
     session.cancel();
   };
 
-  const handleKeyDown = (keyEvent) => {
+  const handleKeyDown = (keyEvent: KeyboardEvent) => {
     if (!(shouldCancelOnEscape && keyEvent.key === "Escape")) {
       return;
     }
@@ -190,7 +243,7 @@ export const startCanvasToolPlacementSession = ({
     session.cancel();
   };
 
-  const handlePointerUp = (upEvent) => {
+  const handlePointerUp = (upEvent: MouseEvent | PointerEvent) => {
     flushPendingUpdates();
     cleanup();
     session.complete({
@@ -201,7 +254,7 @@ export const startCanvasToolPlacementSession = ({
       preserveAspectRatio: upEvent.shiftKey,
       spaceKey:
         editor.getState().spacePressed ||
-        upEvent.code === "Space" ||
+        ("code" in upEvent && upEvent.code === "Space") ||
         upEvent.getModifierState?.("Space"),
     });
     editor.notifyPlacementSurfaceApplied();
@@ -227,7 +280,7 @@ export const startCanvasToolPlacementSession = ({
   return true;
 };
 
-const preventContextMenu = (event) => {
+const preventContextMenu = (event: MouseEvent) => {
   event.preventDefault();
   event.stopPropagation();
 };

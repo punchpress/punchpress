@@ -1,3 +1,19 @@
+export interface CanvasFallbackTextProps {
+  baselineOffset?: number | null;
+  fill?: string | null;
+  fillOpacity?: number | null;
+  fontFamily?: string;
+  fontSize?: number;
+  isEditing?: boolean;
+  opacity?: number | null;
+  stroke?: string | null;
+  strokeOpacity?: number | null;
+  strokeWidth?: number | null;
+  text: string;
+  transform?: string | null;
+  width?: number | null;
+}
+
 // Unavailable-font preview: SVG <text> can paint only one fill and one stroke,
 // so it receives the stack's primary paint.
 export const CanvasFallbackText = ({
@@ -14,7 +30,7 @@ export const CanvasFallbackText = ({
   text,
   transform,
   width,
-}) => {
+}: CanvasFallbackTextProps) => {
   return (
     <text
       dominantBaseline="middle"

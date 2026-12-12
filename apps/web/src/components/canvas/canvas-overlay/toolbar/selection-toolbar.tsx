@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { Fragment, memo } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
@@ -8,12 +9,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useEditor } from "../../../../editor-react/use-editor";
-import { resolveSelectionToolbarActions } from "./actions";
+import {
+  resolveSelectionToolbarActions,
+  type SelectionToolbarAction,
+} from "./actions";
 import { useToolbarAnchorLayout } from "./use-toolbar-anchor-layout";
-import { useSelectionToolbarPresence } from "./use-toolbar-presence";
+import {
+  type SelectionToolbarPresenceState,
+  useSelectionToolbarPresence,
+} from "./use-toolbar-presence";
 import { useSelectionToolbarState } from "./use-toolbar-state";
 
-const getSelectionToolbarStyle = (editor) => {
+const getSelectionToolbarStyle = (editor: Editor) => {
   const host = editor.hostRef;
   const bottomToolbar = host
     ?.closest("[data-designer-content]")
@@ -40,7 +47,10 @@ const getSelectionToolbarStyle = (editor) => {
   };
 };
 
-export const getRenderedSelectionToolbarActions = (actions, presenceState) => {
+export const getRenderedSelectionToolbarActions = (
+  actions: SelectionToolbarAction[],
+  presenceState: SelectionToolbarPresenceState<SelectionToolbarAction> | null
+) => {
   if (actions.length > 0) {
     return actions;
   }
@@ -104,7 +114,11 @@ export const CanvasSelectionToolbar = memo(function CanvasSelectionToolbar() {
   );
 });
 
-const SelectionToolbarActionButton = ({ action }) => {
+const SelectionToolbarActionButton = ({
+  action,
+}: {
+  action: SelectionToolbarAction;
+}) => {
   const button = (
     <Button
       aria-label={action.title}

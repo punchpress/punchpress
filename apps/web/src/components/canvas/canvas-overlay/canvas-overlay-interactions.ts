@@ -1,4 +1,6 @@
-export const shouldBlockSelectionStart = (target) => {
+import type { Editor } from "@punchpress/engine";
+
+export const shouldBlockSelectionStart = (target: EventTarget | null) => {
   if (!(target instanceof Element)) {
     return false;
   }
@@ -27,11 +29,15 @@ export const shouldBlockSelectionStart = (target) => {
   );
 };
 
-export const shouldDeferSelectionInteraction = (editor) => {
+export const shouldDeferSelectionInteraction = (editor: Editor) => {
   return editor.activeTool === "hand" || editor.getState().spacePressed;
 };
 
-export const canStartSelectionInteraction = (editor, event, isEnabled) => {
+export const canStartSelectionInteraction = (
+  editor: Editor,
+  event: { button: number },
+  isEnabled: boolean
+) => {
   return (
     !shouldDeferSelectionInteraction(editor) && event.button === 0 && isEnabled
   );

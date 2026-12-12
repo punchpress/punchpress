@@ -1,9 +1,22 @@
-import { round } from "@punchpress/engine";
-import { useCallback, useEffect, useRef } from "react";
+import { type Editor, round, type ToolId } from "@punchpress/engine";
+import {
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useCallback,
+  useRef,
+} from "react";
 import { useEditor } from "../../editor-react/use-editor";
+import { useEditorPenHoverSync } from "../../editor-react/use-editor-pen-hover-sync";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getCanvasClientPoint } from "./canvas-client-point";
 import { resolveVectorPenHoverAction } from "./canvas-overlay/vector-path/pen-hover";
+
+interface UseCanvasPenHoverOptions {
+  activeTool: ToolId;
+  hostRef: RefObject<HTMLDivElement | null>;
+  penDirectSelectionMode: boolean;
+  spacePressed: boolean;
+}
 
 // Pen hover feedback for a resting pointer: re-dispatches the last hover point
 // when the pen modifiers change or the live camera moves under it.
@@ -12,62 +25,51 @@ export const useCanvasPenHover = ({
   hostRef,
   penDirectSelectionMode,
   spacePressed,
-}) => {
+}: UseCanvasPenHoverOptions) => {
   const editor = useEditor();
   const penPointTypeToggleModifierPressed = useEditorValue(
     (_, state) => state.penPointTypeToggleModifierPressed
   );
   const lastClientPointRef = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    syncHostPenCursorMode(
-      hostRef.current,
-      activeTool,
-      editor,
-      penDirectSelectionMode
-    );
-
-    if (activeTool !== "pen") {
-      lastClientPointRef.current = null;
-      return;
-    }
-
-    if (penDirectSelectionMode || spacePressed) {
-      editor.dispatchCanvasPointerLeave({});
-      return;
-    }
-
-    const lastClientPoint = lastClientPointRef.current;
-
-    if (!lastClientPoint) {
-      return;
-    }
-
-    dispatchPenHover(editor, lastClientPoint, {
-      altKey: penPointTypeToggleModifierPressed,
-    });
-    syncHostPenCursorMode(
-      hostRef.current,
-      activeTool,
-      editor,
-      penDirectSelectionMode
-    );
-  }, [
+  useEditorPenHoverSync({
     activeTool,
     editor,
-    hostRef,
-    penDirectSelectionMode,
-    penPointTypeToggleModifierPressed,
-    spacePressed,
-  ]);
+    onModeSync: () => {
+      syncHostPenCursorMode(
+        hostRef.current,
+        activeTool,
+        editor,
+        penDirectSelectionMode
+      );
 
-  // Pans and pinches move the canvas under a resting pointer.
-  useEffect(() => {
-    if (activeTool !== "pen" || penDirectSelectionMode || spacePressed) {
-      return;
-    }
+      if (activeTool !== "pen") {
+        lastClientPointRef.current = null;
+        return;
+      }
 
-    return editor.subscribeViewportPresentation(() => {
+      if (penDirectSelectionMode || spacePressed) {
+        editor.dispatchCanvasPointerLeave({});
+        return;
+      }
+
+      const lastClientPoint = lastClientPointRef.current;
+
+      if (!lastClientPoint) {
+        return;
+      }
+
+      dispatchPenHover(editor, lastClientPoint, {
+        altKey: penPointTypeToggleModifierPressed,
+      });
+      syncHostPenCursorMode(
+        hostRef.current,
+        activeTool,
+        editor,
+        penDirectSelectionMode
+      );
+    },
+    onViewportPresentation: () => {
       const lastClientPoint = lastClientPointRef.current;
 
       if (!lastClientPoint) {
@@ -83,8 +85,11 @@ export const useCanvasPenHover = ({
         editor,
         penDirectSelectionMode
       );
-    });
-  }, [activeTool, editor, hostRef, penDirectSelectionMode, spacePressed]);
+    },
+    penDirectSelectionMode,
+    penPointTypeToggleModifierPressed,
+    spacePressed,
+  });
 
   const handlePointerLeave = useCallback(() => {
     lastClientPointRef.current = null;
@@ -103,7 +108,7 @@ export const useCanvasPenHover = ({
   }, [activeTool, editor, hostRef, penDirectSelectionMode]);
 
   const handlePointerMove = useCallback(
-    (event) => {
+    (event: ReactPointerEvent<HTMLDivElement>) => {
       if (spacePressed || activeTool !== "pen" || event.buttons !== 0) {
         return;
       }
@@ -146,10 +151,10 @@ export const useCanvasPenHover = ({
 };
 
 export const syncHostPenCursorMode = (
-  host,
-  activeTool,
-  editor,
-  penDirectSelectionMode
+  host: Element | null,
+  activeTool: ToolId,
+  editor: Editor,
+  penDirectSelectionMode: boolean
 ) => {
   if (!(host instanceof HTMLElement)) {
     return;
@@ -172,7 +177,11 @@ export const syncHostPenCursorMode = (
   delete host.dataset.penCursorMode;
 };
 
-const dispatchPenHover = (editor, clientPoint, event) => {
+const dispatchPenHover = (
+  editor: Editor,
+  clientPoint: { x: number; y: number },
+  event: { altKey?: boolean; shiftKey?: boolean }
+) => {
   const point = getCanvasClientPoint(editor, clientPoint.x, clientPoint.y);
 
   editor.dispatchCanvasPointerMove({

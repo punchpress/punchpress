@@ -1,10 +1,11 @@
+import type { Editor } from "@punchpress/engine";
 import { drillIntoGroupSelection } from "./canvas-group-drill-in";
 import {
   getCanvasDeepLeafNodeIdAtPoint,
   getCanvasVectorChildPathNodeIdAtPoint,
 } from "./canvas-overlay/vector-path/canvas-node-hit-target";
 
-const focusNearestGroupAncestor = (editor, nodeId) => {
+const focusNearestGroupAncestor = (editor: Editor, nodeId: string) => {
   let currentNode = editor.getNode(nodeId);
 
   while (currentNode?.parentId) {
@@ -23,7 +24,11 @@ const focusNearestGroupAncestor = (editor, nodeId) => {
   }
 };
 
-const getCanvasEditingEntryNodeId = (editor, nodeId, clientPoint) => {
+const getCanvasEditingEntryNodeId = (
+  editor: Editor,
+  nodeId: string,
+  clientPoint: { x: number; y: number } | null | undefined
+) => {
   const defaultTargetNodeId =
     editor.getPathEditingEntryNodeId(nodeId) || nodeId;
 
@@ -69,10 +74,14 @@ const getCanvasEditingEntryNodeId = (editor, nodeId, clientPoint) => {
 };
 
 export const openCanvasNodeEditingMode = (
-  editor,
-  nodeId,
-  options: { clientPoint?: any } = {}
+  editor: Editor,
+  nodeId: string | null | undefined,
+  options: { clientPoint?: { x: number; y: number } | null } = {}
 ) => {
+  if (!nodeId) {
+    return false;
+  }
+
   const targetNodeId = getCanvasEditingEntryNodeId(
     editor,
     nodeId,
@@ -100,7 +109,7 @@ export const openCanvasNodeEditingMode = (
     return true;
   }
 
-  if (nodeEditCapabilities.canEditText) {
+  if (nodeEditCapabilities.canEditText && node.type === "text") {
     editor.startEditing(node);
     return true;
   }
