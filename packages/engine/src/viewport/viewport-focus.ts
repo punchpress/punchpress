@@ -6,8 +6,8 @@ import {
   isContentContainerNode,
   isVectorNode,
 } from "../nodes/node-tree";
-import type { BoundsEdges } from "../primitives/geometry-types";
-import { clamp } from "../primitives/math";
+import type { BoundsEdges } from "../nodes/primitives/geometry-types";
+import { clamp } from "../nodes/primitives/math";
 import { getSelectionBounds } from "../selection/selection-bounds";
 import { applyViewport } from "./viewport-move";
 

@@ -6,8 +6,8 @@ import type {
 import type { Editor } from "../editor";
 import { createDefaultImageNode } from "../nodes/image/model";
 import { getNodeSourceKind } from "../nodes/node-capabilities";
-import type { Point } from "../primitives/geometry-types";
-import { round } from "../primitives/math";
+import type { Point } from "../nodes/primitives/geometry-types";
+import { round } from "../nodes/primitives/math";
 import { TRANSPARENT_1PX_PNG_DATA_URL } from "./brush-runtime";
 import { getOwningFrame } from "./brush-target-bounds";
 

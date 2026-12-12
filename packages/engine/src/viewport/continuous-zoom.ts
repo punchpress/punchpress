@@ -1,4 +1,4 @@
-import type { EditorStoreState } from "../state/store/editor-store-types";
+import type { EditorStoreState } from "../document/state/store/editor-store-types";
 
 // Continuous zoom: one pinch, wheel-zoom burst, or zoom-control scrub. While
 // it is active the canvas may reuse already-rastered art (scaled) instead of

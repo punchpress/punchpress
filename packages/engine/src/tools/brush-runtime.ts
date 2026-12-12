@@ -1,6 +1,6 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import { incrementPerfCounter } from "../perf/perf-hooks";
-import { PERF_COUNTERS } from "../perf/perf-labels";
+import { incrementPerfCounter } from "../document/perf/perf-hooks";
+import { PERF_COUNTERS } from "../document/perf/perf-labels";
 import type { RasterRect } from "../raster/contracts";
 
 export const TRANSPARENT_1PX_PNG_DATA_URL =

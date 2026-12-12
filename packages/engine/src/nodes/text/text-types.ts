@@ -1,9 +1,5 @@
 import type { TextNodeDocument, WarpDocument } from "@punchpress/punch-schema";
-import type {
-  Bounds,
-  PathContour,
-  Point,
-} from "../../primitives/geometry-types";
+import type { Bounds, PathContour, Point } from "../primitives/geometry-types";
 
 export interface GlyphLayoutMatrix {
   a: number;

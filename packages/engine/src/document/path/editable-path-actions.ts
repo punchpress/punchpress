@@ -8,13 +8,13 @@ import type {
   PathEditingPointRef,
 } from "../../nodes/node-capabilities-types";
 import { buildPathNodeGeometry } from "../../nodes/path/path-engine";
+import type { Point } from "../../nodes/primitives/geometry-types";
+import { getNodeTransformForPinnedWorldPoint } from "../../nodes/primitives/rotation";
 import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import { buildVectorNodeGeometry } from "../../nodes/vector/vector-engine";
-import { measurePerf } from "../../perf/perf-hooks";
-import { PERF_SPANS } from "../../perf/perf-labels";
-import type { Point } from "../../primitives/geometry-types";
-import { getNodeTransformForPinnedWorldPoint } from "../../primitives/rotation";
-import { toPathPointKey } from "../../state/store/path/path-point-selection";
+import { measurePerf } from "../perf/perf-hooks";
+import { PERF_SPANS } from "../perf/perf-labels";
+import { toPathPointKey } from "../state/store/path/path-point-selection";
 
 interface UpdateVectorContoursOptions {
   pinnedLocalPoint?: Point | null;

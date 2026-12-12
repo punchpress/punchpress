@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { Point } from "../primitives/geometry-types";
+import type { Point } from "../nodes/primitives/geometry-types";
 
 const TOOL_SHORTCUTS: Record<string, string> = {
   a: "node",

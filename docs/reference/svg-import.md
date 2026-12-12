@@ -1,7 +1,7 @@
 ---
 summary: Defines the headless SVG import contract, importSvg options and result, element mapping, naming, placement, and the SvgImportIssue report, plus the putExternalContent entry point.
 read_when:
-  - changing `packages/engine/src/import/svg`, element mapping, imported names, paint or gradient conversion, text or image mapping, or the issue report
+  - changing `packages/engine/src/document/import/svg`, element mapping, imported names, paint or gradient conversion, text or image mapping, or the issue report
   - calling SVG import from a host, server, or agent, or replacing the `svg-text` external content handler
   - debugging imported SVG geometry that shifts, flattens, loses holes, or reports unexpected issues
 ---

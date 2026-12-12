@@ -1,13 +1,13 @@
+import type { RasterPlanePixels, RasterPoint } from "../../raster/contracts";
 import {
   contoursToSvgPath,
   traceMaskContours,
-} from "../../pixel-selection/contour";
-import { samplePlane } from "../../pixel-selection/sample-plane";
+} from "../../raster/pixel-selection/contour";
+import { samplePlane } from "../../raster/pixel-selection/sample-plane";
 import {
   captureSamplingBasis,
   quickSelectMask,
-} from "../../pixel-selection/sampling-commands";
-import type { RasterPlanePixels, RasterPoint } from "../../raster/contracts";
+} from "../../raster/pixel-selection/sampling-commands";
 import { StateNode } from "../state-node";
 import {
   type SelectionGestureOwner,

@@ -19,15 +19,28 @@ export const isTestFile = (repoPath: string): boolean =>
 export const isProductSourceFile = (repoPath: string): boolean =>
   productSourcePattern.test(repoPath) && !isTestFile(repoPath);
 
+const scopedNodeSubdirectories = [
+  "packages/engine/src/nodes/fonts/",
+  "packages/engine/src/nodes/managers/",
+  "packages/engine/src/nodes/placement/",
+  "packages/engine/src/nodes/primitives/",
+  "packages/engine/src/nodes/render-tree/",
+];
+
 export const isEngineFrameGeometryScoped = (repoPath: string): boolean => {
   if (!repoPath.startsWith("packages/engine/src/")) {
     return false;
   }
   if (
-    repoPath.startsWith("packages/engine/src/queries/") ||
-    repoPath.startsWith("packages/engine/src/nodes/") ||
+    repoPath.startsWith("packages/engine/src/selection/queries/") ||
     repoPath === "packages/engine/src/editor.ts" ||
     repoPath === "packages/engine/src/debug-dump.ts"
+  ) {
+    return false;
+  }
+  if (
+    repoPath.startsWith("packages/engine/src/nodes/") &&
+    !scopedNodeSubdirectories.some((prefix) => repoPath.startsWith(prefix))
   ) {
     return false;
   }

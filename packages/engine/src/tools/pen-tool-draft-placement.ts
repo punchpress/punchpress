@@ -1,11 +1,11 @@
+import type { Point } from "../nodes/primitives/geometry-types";
+import { round } from "../nodes/primitives/math";
+import { getNodeLocalPoint } from "../nodes/primitives/rotation";
 import {
   appendVectorContourSegment,
   closeVectorContour,
   replaceVectorContourSegment,
 } from "../nodes/vector/vector-contour-operations";
-import type { Point } from "../primitives/geometry-types";
-import { round } from "../primitives/math";
-import { getNodeLocalPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
 import {
   commitAuthoringHistoryStep,

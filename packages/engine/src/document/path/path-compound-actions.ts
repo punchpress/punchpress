@@ -3,7 +3,6 @@ import type {
   PathNodeDocument,
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
-import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import type { Editor } from "../../editor";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
 import { createDefaultVectorContainerNode } from "../../nodes/vector/model";
@@ -12,6 +11,7 @@ import {
   getVectorPathComposition,
   isBooleanPathComposition,
 } from "../../nodes/vector/vector-path-composition";
+import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 
 const hasSameParent = (pathNodes: readonly PathNodeDocument[]) => {
   const firstParentId = pathNodes[0]?.parentId;

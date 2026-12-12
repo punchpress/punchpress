@@ -1,7 +1,7 @@
 import type paper from "paper";
 import type { Editor } from "../../editor";
+import { hasPointerMovedAtLeast } from "../../nodes/primitives/pointer-distance";
 import { getVectorPathCursorMode } from "../../nodes/vector/path-edit-interaction";
-import { hasPointerMovedAtLeast } from "../../primitives/pointer-distance";
 import {
   findVectorPathInsertTarget,
   splitVectorContourAtOffset,

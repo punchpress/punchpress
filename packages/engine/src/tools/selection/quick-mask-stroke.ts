@@ -1,11 +1,4 @@
 import type { Editor } from "../../editor";
-import { worldToPlanePoint } from "../../pixel-selection/plane";
-import {
-  createQuickMaskBuffer,
-  finishQuickMaskBuffer,
-  getQuickMaskPaintValue,
-  paintQuickMaskDabs,
-} from "../../pixel-selection/quick-mask-paint";
 import type {
   RasterDab,
   RasterOperation,
@@ -13,6 +6,13 @@ import type {
   RasterStrokeSettings,
 } from "../../raster/contracts";
 import { createRasterDabGenerator } from "../../raster/dab-generator";
+import { worldToPlanePoint } from "../../raster/pixel-selection/plane";
+import {
+  createQuickMaskBuffer,
+  finishQuickMaskBuffer,
+  getQuickMaskPaintValue,
+  paintQuickMaskDabs,
+} from "../../raster/pixel-selection/quick-mask-paint";
 
 type QuickMaskStrokeInput = {
   operation: RasterOperation;

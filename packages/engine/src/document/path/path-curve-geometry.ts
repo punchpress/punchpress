@@ -7,13 +7,16 @@ import type {
 import type { Editor } from "../../editor";
 import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
-import type { Point, TransformFrame } from "../../primitives/geometry-types";
+import type {
+  Point,
+  TransformFrame,
+} from "../../nodes/primitives/geometry-types";
 import {
   getLocalPointFromTransformFrame,
   getNodeWorldTransform,
   getWorldPointFromTransformFrame,
   rotateVector,
-} from "../../primitives/rotation";
+} from "../../nodes/primitives/rotation";
 
 export const cloneHandle = (
   handle: VectorHandleDocument

@@ -1,13 +1,13 @@
 import type { Editor } from "../../editor";
+import type { RasterPoint } from "../../raster/contracts";
 import {
   getMaskCoverage,
   type SelectionMode,
-} from "../../pixel-selection/mask";
+} from "../../raster/pixel-selection/mask";
 import {
   type SelectionPlane,
   worldToPlanePoint,
-} from "../../pixel-selection/plane";
-import type { RasterPoint } from "../../raster/contracts";
+} from "../../raster/pixel-selection/plane";
 import type { StateNode } from "../state-node";
 
 /** Tools that make Pixel Selections. Later selection tools add their id. */

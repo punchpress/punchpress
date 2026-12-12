@@ -1,10 +1,10 @@
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
   normalizeCornerRadius,
-} from "../../primitives/corner-radius";
-import type { Point } from "../../primitives/geometry-types";
-import type { PathEditingPointRef } from "../node-capabilities-types";
+} from "../primitives/corner-radius";
+import type { Point } from "../primitives/geometry-types";
 
 const MIN_CORNER_ANGLE = 0.001;
 

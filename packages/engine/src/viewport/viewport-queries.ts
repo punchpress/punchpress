@@ -1,5 +1,5 @@
+import type { EditorViewport } from "../document/state/store/editor-store-types";
 import type { Editor } from "../editor";
-import type { EditorViewport } from "../state/store/editor-store-types";
 
 const getViewportBounds = (editor: Editor) => {
   const host = editor.hostRef;

@@ -1,9 +1,12 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createEdgeMap, type EdgeMap } from "../../pixel-selection/edge-map";
-import type { SelectionPlane } from "../../pixel-selection/plane";
-import { preparePlaneLayer } from "../../pixel-selection/plane-layer";
 import type { RasterPlaneLayer } from "../../raster/contracts";
+import {
+  createEdgeMap,
+  type EdgeMap,
+} from "../../raster/pixel-selection/edge-map";
+import type { SelectionPlane } from "../../raster/pixel-selection/plane";
+import { preparePlaneLayer } from "../../raster/pixel-selection/plane-layer";
 
 /**
  * Edges of the plane's visible Rasters for one Magnetic Lasso gesture.

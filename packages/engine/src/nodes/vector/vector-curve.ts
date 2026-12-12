@@ -2,7 +2,7 @@ import type {
   VectorContourDocument,
   VectorHandleDocument,
 } from "@punchpress/punch-schema";
-import type { Point } from "../../primitives/geometry-types";
+import type { Point } from "../primitives/geometry-types";
 import type { VectorCurve } from "./vector-types";
 
 type VectorPointDocument = Point;

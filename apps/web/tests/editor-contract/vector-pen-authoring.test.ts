@@ -5,7 +5,7 @@ import {
   getGestureTolerancePx,
 } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { getNodeWorldPoint } from "../../../../packages/engine/src/primitives/rotation";
+import { getNodeWorldPoint } from "../../../../packages/engine/src/nodes/primitives/rotation";
 
 const createRectanglePathDocument = () => {
   const segments = [

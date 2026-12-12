@@ -9,13 +9,13 @@ import {
   type PunchSnapshot,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { sniffImage } from "../../import/svg/image-bytes";
+import { createId } from "../../nodes/text/model";
+import { sniffImage } from "../import/svg/image-bytes";
 import {
   DEFAULT_SVG_IMPORT_LIMITS,
   parseSvgXml,
-} from "../../import/svg/parse-xml";
-import { readViewBox } from "../../import/svg/svg-viewport";
-import { createId } from "../../nodes/text/model";
+} from "../import/svg/parse-xml";
+import { readViewBox } from "../import/svg/svg-viewport";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import type { OpenedFolderFontFile } from "./folder-workspace";
 import {

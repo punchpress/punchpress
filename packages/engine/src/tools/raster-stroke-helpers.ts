@@ -1,8 +1,8 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import type { Point } from "../primitives/geometry-types";
-import { getNodeWorldPoint } from "../primitives/rotation";
+import type { Point } from "../nodes/primitives/geometry-types";
+import { getNodeWorldPoint } from "../nodes/primitives/rotation";
 import type {
   RasterPoint,
   RasterRect,

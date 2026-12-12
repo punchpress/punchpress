@@ -12,13 +12,13 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { OpenTypeFont } from "../fonts/opentype-types";
+import type { OpenTypeFont } from "./fonts/opentype-types";
 import type {
   Bounds,
   HitTestOptions,
   PaintedHitRegion,
   Point,
-} from "../primitives/geometry-types";
+} from "./primitives/geometry-types";
 
 export type NodeType = NodeDocument["type"];
 

@@ -12,19 +12,19 @@ import {
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import { XMLSerializer } from "@xmldom/xmldom";
-import { importElement } from "../../import/svg/import-elements";
-import { buildRecords } from "../../import/svg/import-records";
-import { createImportSession } from "../../import/svg/import-session";
-import { importSvg } from "../../import/svg/import-svg";
+import { createId } from "../../nodes/text/model";
+import { importElement } from "../import/svg/import-elements";
+import { buildRecords } from "../import/svg/import-records";
+import { createImportSession } from "../import/svg/import-session";
+import { importSvg } from "../import/svg/import-svg";
 import {
   DEFAULT_SVG_IMPORT_LIMITS,
   getChildElements,
   parseSvgXml,
-} from "../../import/svg/parse-xml";
-import { ROOT_STYLE, resolveStyle } from "../../import/svg/resolve-styles";
-import { translate } from "../../import/svg/svg-matrix";
-import { readViewBox } from "../../import/svg/svg-viewport";
-import { createId } from "../../nodes/text/model";
+} from "../import/svg/parse-xml";
+import { ROOT_STYLE, resolveStyle } from "../import/svg/resolve-styles";
+import { translate } from "../import/svg/svg-matrix";
+import { readViewBox } from "../import/svg/svg-viewport";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import { computeRenderHashFromDomElement } from "../svg-export/render-hash";
 

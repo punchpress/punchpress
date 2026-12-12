@@ -1,6 +1,6 @@
-import type { PathContour, Point } from "../../primitives/geometry-types";
-import { clamp, format } from "../../primitives/math";
-import { getBounds, mapContours } from "../../primitives/path-geometry";
+import type { PathContour, Point } from "../primitives/geometry-types";
+import { clamp, format } from "../primitives/math";
+import { getBounds, mapContours } from "../primitives/path-geometry";
 import {
   getArchGuide,
   getSlantGuide,

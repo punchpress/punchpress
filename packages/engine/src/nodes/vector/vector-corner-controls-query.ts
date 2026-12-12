@@ -1,10 +1,10 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
   normalizeCornerRadius,
-} from "../../primitives/corner-radius";
-import type { PathEditingPointRef } from "../node-capabilities-types";
+} from "../primitives/corner-radius";
 import { getDetectedVectorRoundCornerControl } from "./vector-corner-controls-detected";
 import {
   clampNumber,

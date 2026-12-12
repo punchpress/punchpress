@@ -1,14 +1,14 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { duplicateClipboardContent } from "../clipboard/clipboard-actions";
-import { finishEditingIfNeeded } from "../editing/editing-actions";
 import type { Editor } from "../editor";
-import { measurePerf } from "../perf/perf-hooks";
-import { PERF_SPANS } from "../perf/perf-labels";
-import { placeNodesInArtboardAt } from "../placement/artboard-insert";
-import type { Point } from "../primitives/geometry-types";
+import { placeNodesInArtboardAt } from "../nodes/placement/artboard-insert";
+import type { Point } from "../nodes/primitives/geometry-types";
 import { isSelected } from "../selection/selection-actions";
-import type { NodeUpdater } from "../state/store/editor-store-types";
 import { getImageLocalClipBounds } from "../tools/brush-target";
+import { finishEditingIfNeeded } from "../tools/editing/editing-actions";
+import { duplicateClipboardContent } from "./clipboard/clipboard-actions";
+import { measurePerf } from "./perf/perf-hooks";
+import { PERF_SPANS } from "./perf/perf-labels";
+import type { NodeUpdater } from "./state/store/editor-store-types";
 
 export const deleteSelected = (editor: Editor) => {
   finishEditingIfNeeded(editor);

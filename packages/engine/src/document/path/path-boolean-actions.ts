@@ -6,22 +6,22 @@ import type {
   VectorFillRuleDocument,
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
-import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import type { Editor } from "../../editor";
 import { createDefaultPathNode } from "../../nodes/path/model";
 import {
   getPathNodeContours,
   withPathNodeContours,
 } from "../../nodes/path/path-contours";
+import { createHeadlessPaperCompiler } from "../../nodes/primitives/headless-paper-compiler";
+import type {
+  PaperPathLike,
+  PaperScopeLike,
+} from "../../nodes/primitives/paper-types";
 import {
   createDefaultVectorContainerNode,
   createDefaultVectorNode,
 } from "../../nodes/vector/model";
-import { createHeadlessPaperCompiler } from "../../primitives/headless-paper-compiler";
-import type {
-  PaperPathLike,
-  PaperScopeLike,
-} from "../../primitives/paper-types";
+import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 import {
   BOOLEAN_OPERATIONS,
   type BooleanOperation,

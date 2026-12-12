@@ -7,17 +7,17 @@ import {
   getPaintHitStyle,
   getPaintSignature,
 } from "../../appearance/paint-extent";
-import type { Bounds } from "../../primitives/geometry-types";
-import {
-  createPaintedHitRegion,
-  withNodeGeometryBehavior,
-} from "../../primitives/node-geometry";
 import type {
   NodeCapabilities,
   NodeFrameOptions,
   NodeRenderGeometry,
 } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
+import type { Bounds } from "../primitives/geometry-types";
+import {
+  createPaintedHitRegion,
+  withNodeGeometryBehavior,
+} from "../primitives/node-geometry";
 import { createDefaultNode } from "./model";
 import {
   getArchGuide,

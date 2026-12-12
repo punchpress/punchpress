@@ -1,12 +1,12 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import { shiftMask } from "../appearance/masks/mask-rebase";
 import type { Editor } from "../editor";
-import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import type { BoundsEdges } from "../primitives/geometry-types";
+import type { BoundsEdges } from "../nodes/primitives/geometry-types";
 import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../primitives/rotation";
+} from "../nodes/primitives/rotation";
 import type {
   RasterDirtyRegion,
   RasterHistoryPatch,

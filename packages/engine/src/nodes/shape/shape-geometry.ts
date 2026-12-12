@@ -5,12 +5,8 @@ import type {
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
 import { getPaintExtent } from "../../appearance/paint-extent";
-import { clampCornerRadius } from "../../primitives/corner-radius";
-import type {
-  Bounds,
-  BoundsEdges,
-  Point,
-} from "../../primitives/geometry-types";
+import { clampCornerRadius } from "../primitives/corner-radius";
+import type { Bounds, BoundsEdges, Point } from "../primitives/geometry-types";
 import {
   buildRoundedPointShapePath,
   getRoundedPointShapeCorner,

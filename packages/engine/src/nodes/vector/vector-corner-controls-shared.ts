@@ -2,7 +2,7 @@ import type {
   VectorHandleDocument,
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
-import type { Point } from "../../primitives/geometry-types";
+import type { Point } from "../primitives/geometry-types";
 import type { VectorCornerRadiusDescriptor } from "./vector-types";
 
 const HANDLE_EPSILON = 0.01;

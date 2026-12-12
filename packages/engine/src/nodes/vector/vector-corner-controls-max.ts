@@ -1,9 +1,9 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import {
   clampCornerRadius,
   normalizeCornerRadius,
-} from "../../primitives/corner-radius";
-import type { PathEditingPointRef } from "../node-capabilities-types";
+} from "../primitives/corner-radius";
 import { applyVectorCornerRadiusToControls } from "./vector-corner-controls-mutation";
 import {
   getEligibleVectorCornerPoints,

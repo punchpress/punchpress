@@ -1,4 +1,4 @@
-import { round } from "../primitives/math";
+import { round } from "../nodes/primitives/math";
 import type { PenTool } from "./pen-tool";
 import { getActiveAuthoringSession } from "./pen-tool-authoring-session";
 import {

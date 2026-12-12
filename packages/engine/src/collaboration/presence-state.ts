@@ -2,8 +2,8 @@ import {
   type InstancePresenceRecord,
   InstancePresenceRecordType,
 } from "@punchpress/punch-schema";
+import type { EditorStoreState } from "../document/state/store/editor-store-types";
 import type { Editor } from "../editor";
-import type { EditorStoreState } from "../state/store/editor-store-types";
 
 export interface PresenceUser {
   id: string;

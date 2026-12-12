@@ -1,6 +1,6 @@
-import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import type { Editor } from "../../editor";
 import { createPathNodeFromShape } from "../../nodes/shape/shape-engine";
+import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 
 const getConvertibleShapeNode = (
   editor: Editor,

@@ -9,22 +9,25 @@ import {
   type PunchRecord,
 } from "@punchpress/punch-schema";
 import { MAIN_LANE } from "@punchpress/store";
+import {
+  getReachableMasks,
+  MaskSurfaces,
+} from "./appearance/masks/mask-surfaces";
+import { registerCommentAnchorLifecycle } from "./collaboration/comments/anchor-lifecycle";
+import { registerCommentUiSync } from "./collaboration/comments/comment-ui-state";
 import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
-import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
-import { registerCommentUiSync } from "./comments/comment-ui-state";
 import { UI_ACCENT } from "./constants";
+import { AssetManager } from "./document/assets/asset-manager";
 import { NodeProjection } from "./document/records/node-projection";
+import { createEditorStore } from "./document/state/store/create-editor-store";
 import type { Editor } from "./editor";
 import type { EditorOptions } from "./editor-types";
 import { HistoryManager } from "./history/history-manager";
-import { AssetManager } from "./managers/asset-manager";
-import { FontManager } from "./managers/font-manager";
-import { GeometryManager } from "./managers/geometry-manager";
-import { NodeTreeManager } from "./managers/node-tree-manager";
-import { PixelSelectionManager } from "./managers/pixel-selection-manager";
-import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
-import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
-import { createEditorStore } from "./state/store/create-editor-store";
+import { FontManager } from "./nodes/fonts/font-manager";
+import { GeometryManager } from "./nodes/managers/geometry-manager";
+import { NodeTreeManager } from "./nodes/managers/node-tree-manager";
+import { VectorRenderSurfaceManager } from "./nodes/managers/vector-render-surface-manager";
+import { PixelSelectionManager } from "./raster/pixel-selection/pixel-selection-manager";
 import { BrushTool } from "./tools/brush-tool";
 import { CommentTool } from "./tools/comment-tool";
 import { HandTool } from "./tools/hand-tool";

@@ -1,10 +1,10 @@
+import { measurePerf } from "../document/perf/perf-hooks";
+import { PERF_SPANS } from "../document/perf/perf-labels";
+import type { Editor } from "../editor";
 import {
   finalizeEditing,
   finishEditingIfNeeded,
-} from "../editing/editing-actions";
-import type { Editor } from "../editor";
-import { measurePerf } from "../perf/perf-hooks";
-import { PERF_SPANS } from "../perf/perf-labels";
+} from "../tools/editing/editing-actions";
 
 const getResolvedNodeIds = (
   editor: Editor,

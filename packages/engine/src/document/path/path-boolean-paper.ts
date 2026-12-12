@@ -5,6 +5,14 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
+import type { Bounds } from "../../nodes/primitives/geometry-types";
+import { round } from "../../nodes/primitives/math";
+import type {
+  PaperMatrixLike,
+  PaperPathLike,
+  PaperPointLike,
+  PaperScopeLike,
+} from "../../nodes/primitives/paper-types";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -12,14 +20,6 @@ import {
   getNodeX,
   getNodeY,
 } from "../../nodes/text/model";
-import type { Bounds } from "../../primitives/geometry-types";
-import { round } from "../../primitives/math";
-import type {
-  PaperMatrixLike,
-  PaperPathLike,
-  PaperPointLike,
-  PaperScopeLike,
-} from "../../primitives/paper-types";
 
 export const BOOLEAN_OPERATIONS = [
   "unite",

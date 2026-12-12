@@ -36,26 +36,71 @@ import {
 } from "./appearance/appearance-inspection";
 import type { Appearance } from "./appearance/appearance-types";
 import {
-  copySelection as copyEditorSelection,
-  pasteClipboardContent as pasteEditorClipboardContent,
-  pasteText as pasteEditorText,
-} from "./clipboard/clipboard-actions";
-import { resetPasteSequence as resetEditorPasteSequence } from "./clipboard/clipboard-placement";
-import { getCollaborators } from "./collaboration/collaborators";
+  addEffect as addEditorEffect,
+  moveEffect as moveEditorEffect,
+  removeEffect as removeEditorEffect,
+  setEffects as setEditorEffects,
+  updateEffect as updateEditorEffect,
+} from "./appearance/effects/effect-commands";
 import {
-  type PointerPoint,
-  setPointer as setEditorPointer,
-  subscribePointer as subscribeEditorPointer,
-} from "./collaboration/pointer";
-import * as commentMutations from "./comments/comment-mutations";
-import { getCommentPins } from "./comments/comment-pins";
+  getEffect as getEditorEffect,
+  getEffectIds as getEditorEffectIds,
+  getSelectionEffects as getEditorSelectionEffects,
+} from "./appearance/effects/effect-inspection";
+import type { Effect } from "./appearance/effects/effect-model";
+import {
+  getClippingAction as getEditorClippingAction,
+  toggleClipping as toggleEditorClipping,
+} from "./appearance/masks/clipping";
+import {
+  addMask as addEditorMask,
+  canAddMask as canAddEditorMask,
+  deleteMask as deleteEditorMask,
+  invertMask as invertEditorMask,
+  type MaskSource,
+  setMask as setEditorMask,
+} from "./appearance/masks/layer-mask-commands";
+import { getLayerMaskState as getEditorLayerMaskState } from "./appearance/masks/layer-mask-state";
+import { getLayerThumbnail as getEditorLayerThumbnail } from "./appearance/masks/layer-thumbnails";
+import { applyMask as applyEditorMask } from "./appearance/masks/mask-bake";
+import type { MaskSettingsPatch } from "./appearance/masks/mask-link";
+import { moveMask as moveEditorMask } from "./appearance/masks/mask-move";
+import type { MaskPixelsListener } from "./appearance/masks/mask-surfaces";
+import {
+  editMask as editEditorMask,
+  getMaskTarget as getEditorMaskTarget,
+  getMaskView as getEditorMaskView,
+  type MaskPart,
+  viewMask as viewEditorMask,
+} from "./appearance/masks/mask-target";
+import {
+  addVectorMask as addEditorVectorMask,
+  deleteVectorMask as deleteEditorVectorMask,
+  getVectorMaskPlan,
+  setVectorMask as setEditorVectorMask,
+  type VectorMaskSource,
+} from "./appearance/masks/vector-mask-commands";
+import { getCollaborators } from "./collaboration/collaborators";
+import * as commentMutations from "./collaboration/comments/comment-mutations";
+import { getCommentPins } from "./collaboration/comments/comment-pins";
 import {
   type CommentThreadStatus,
   getLiveCommentThreads,
   getThreadComments,
   getThreadStatus,
-} from "./comments/comment-store";
+} from "./collaboration/comments/comment-store";
+import {
+  type PointerPoint,
+  setPointer as setEditorPointer,
+  subscribePointer as subscribeEditorPointer,
+} from "./collaboration/pointer";
 import { getEditorDebugDump } from "./debug-dump";
+import {
+  copySelection as copyEditorSelection,
+  pasteClipboardContent as pasteEditorClipboardContent,
+  pasteText as pasteEditorText,
+} from "./document/clipboard/clipboard-actions";
+import { resetPasteSequence as resetEditorPasteSequence } from "./document/clipboard/clipboard-placement";
 import {
   buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
   buildFrameExportBundleAsync as buildEditorFrameExportBundleAsync,
@@ -71,6 +116,17 @@ import {
   serializeDocument as serializeEditorDocument,
   serializeDocumentAsync as serializeEditorDocumentAsync,
 } from "./document/document-actions";
+import {
+  createDefaultExternalContentHandlers,
+  type ExternalContent,
+  type ExternalContentHandler,
+  type ExternalContentType,
+} from "./document/external-content/external-content";
+import { blurEditor, focusEditor } from "./document/lifecycle/editor-focus";
+import {
+  disposeEditor,
+  mountEditor,
+} from "./document/lifecycle/editor-lifecycle";
 import {
   addEmptyLayer as addEditorEmptyLayer,
   bringToFront as bringEditorToFront,
@@ -90,6 +146,18 @@ import {
   updateSelectedNode as updateEditorSelectedNode,
 } from "./document/node-actions";
 import { openImage as openEditorImage } from "./document/open-image";
+import type {
+  OptionGroup,
+  OptionScope,
+  OptionScrub,
+} from "./document/options/option-types";
+import { getSelectionOptions as getEditorSelectionOptions } from "./document/options/selection-options";
+import {
+  beginOptionScrub as beginEditorOptionScrub,
+  commitOpenOptionScrub,
+  setOption as setEditorOption,
+} from "./document/options/set-option";
+import { getToolOptions as getEditorToolOptions } from "./document/options/tool-options";
 import {
   moveSelectedPathPointsBy as moveEditorSelectedPathPointsBy,
   updateEditablePath as updateEditorEditablePath,
@@ -149,6 +217,8 @@ import {
   canConvertShapeToPath as canEditorConvertShapeToPath,
   convertShapeToPath as convertEditorShapeToPath,
 } from "./document/path/shape-convert-actions";
+import { measurePerf } from "./document/perf/perf-hooks";
+import { PERF_SPANS } from "./document/perf/perf-labels";
 import { writeNodesToStore } from "./document/records/write-nodes";
 import {
   type DocumentSaveCheckpoint,
@@ -159,26 +229,6 @@ import {
 import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
 import type { OpenedMultiFileCanvas } from "./document/svg-document/multi-file-open";
 import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
-import {
-  getCharacterStyle as getEditorCharacterStyle,
-  handleCharacterAdjustmentKeyDown,
-  kern as kernEditingCharacters,
-  setCharacterStyle as setEditorCharacterStyle,
-  shiftBaseline as shiftEditingBaseline,
-} from "./editing/character-adjustments";
-import {
-  addArtboardNode as addEditorArtboardNode,
-  addShapeNode as addEditorShapeNode,
-  addTextNode as addEditorTextNode,
-  addVectorNode as addEditorVectorNode,
-  cancelEditing as cancelEditorEditing,
-  commitEditing as commitEditorEditing,
-  finalizeEditing as finalizeEditorEditing,
-  finishEditingIfNeeded as finishEditorEditingIfNeeded,
-  setActiveTool as setEditorActiveTool,
-  setEditingText as setEditorEditingText,
-  startEditing as startEditorEditing,
-} from "./editing/editing-actions";
 import { initializeEditorInstance } from "./editor-init";
 import {
   type EditorFields,
@@ -188,25 +238,7 @@ import {
   type EditorSelectionDragPreview,
   shouldNotifyInteractionPreviewForSelectionDragPreview,
 } from "./editor-types";
-import {
-  addEffect as addEditorEffect,
-  moveEffect as moveEditorEffect,
-  removeEffect as removeEditorEffect,
-  setEffects as setEditorEffects,
-  updateEffect as updateEditorEffect,
-} from "./effects/effect-commands";
-import {
-  getEffect as getEditorEffect,
-  getEffectIds as getEditorEffectIds,
-  getSelectionEffects as getEditorSelectionEffects,
-} from "./effects/effect-inspection";
-import type { Effect } from "./effects/effect-model";
-import {
-  createDefaultExternalContentHandlers,
-  type ExternalContent,
-  type ExternalContentHandler,
-  type ExternalContentType,
-} from "./external-content/external-content";
+import type { HistoryEffect, HistoryMode } from "./history/history-manager";
 import {
   applyLocalFontCatalog as applyEditorLocalFontCatalog,
   getDefaultFont as getEditorDefaultFont,
@@ -222,23 +254,45 @@ import {
   setBundledFonts as setEditorBundledFonts,
   setLastUsedFont as setEditorLastUsedFont,
   setProjectFonts as setEditorProjectFonts,
-} from "./fonts/font-catalog-actions";
-import type { ProjectFontInput } from "./fonts/project-fonts";
-import type { HistoryEffect, HistoryMode } from "./history/history-manager";
+} from "./nodes/fonts/font-catalog-actions";
 import {
-  handleCanvasShortcutKeyDown as handleEditorCanvasShortcutKeyDown,
-  handleEditingShortcutKeyDown as handleEditorEditingShortcutKeyDown,
-  handlePenDirectSelectionModifierDown as handleEditorPenDirectSelectionModifierDown,
-  handlePenDirectSelectionModifierUp as handleEditorPenDirectSelectionModifierUp,
-  handlePenPointTypeToggleModifierDown as handleEditorPenPointTypeToggleModifierDown,
-  handlePenPointTypeToggleModifierUp as handleEditorPenPointTypeToggleModifierUp,
-  handleSpaceDown as handleEditorSpaceDown,
-  handleSpaceUp as handleEditorSpaceUp,
-  handleBlur as handleEditorBlur,
-  handleKeyDown as handleEditorKeyDown,
-} from "./input/keyboard-shortcuts";
-import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "./inspection/path/path-edit-inspector";
-import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "./inspection/selection-boolean-operations";
+  DEFAULT_EDITABLE_FONT_FAMILY,
+  type FontManager,
+} from "./nodes/fonts/font-manager";
+import type { ProjectFontInput } from "./nodes/fonts/project-fonts";
+import {
+  buildNodeCapabilityGeometry,
+  getNodeFrameFromGeometry,
+} from "./nodes/node-capabilities";
+import { isArtboardNode, isGroupNode } from "./nodes/node-tree";
+import { beginNodePlacement as beginEditorNodePlacement } from "./nodes/placement/node-placement";
+import type { Bounds, Point } from "./nodes/primitives/geometry-types";
+import {
+  getLayerPreviewClip as getEditorLayerPreviewClip,
+  getLayerPreviewEffects as getEditorLayerPreviewEffects,
+} from "./nodes/render-tree/layer-preview";
+import { getPreviewPresentationPlan as getEditorPreviewPresentationPlan } from "./nodes/render-tree/preview-placement";
+import { getRenderTree as getEditorRenderTree } from "./nodes/render-tree/render-tree";
+import { getNodeX } from "./nodes/text/model";
+import { getTextCaretStops } from "./nodes/text/text-caret-stops";
+import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
+import {
+  cancelRasterCrop as cancelEditorRasterCrop,
+  commitRasterCrop as commitEditorRasterCrop,
+  getRasterCropPreviewNode as getEditorRasterCropPreviewNode,
+  startRasterCrop as startEditorRasterCrop,
+  updateRasterCrop as updateEditorRasterCrop,
+} from "./raster/crop";
+import type { SelectionMode } from "./raster/pixel-selection/mask";
+import {
+  beginRasterResize as beginEditorRasterResize,
+  cancelRasterResize as cancelEditorRasterResize,
+  commitRasterResize as commitEditorRasterResize,
+  resizeRaster as resizeEditorRaster,
+  updateRasterResize as updateEditorRasterResize,
+} from "./raster/resize";
+import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "./selection/inspection/path/path-edit-inspector";
+import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "./selection/inspection/selection-boolean-operations";
 import {
   beginSelectionColorChange as beginEditorSelectionColorChange,
   cancelSelectionColorChange as cancelEditorSelectionColorChange,
@@ -248,12 +302,12 @@ import {
   getSelectionColorPreviewValue as getEditorSelectionColorPreviewValue,
   isSelectionColorPreviewAffectingNode as isEditorSelectionColorPreviewAffectingNode,
   updateSelectionColorChange as updateEditorSelectionColorChange,
-} from "./inspection/selection-colors";
+} from "./selection/inspection/selection-colors";
 import {
   getSelectionColorList as getEditorSelectionColorList,
   getSelectionInspection as getEditorSelectionInspection,
   getSelectionProperty as getEditorSelectionProperty,
-} from "./inspection/selection-inspection";
+} from "./selection/inspection/selection-inspection";
 import {
   getCachedSelectionPropertiesSnapshot as getEditorCachedSelectionPropertiesSnapshot,
   getNodePropertySupport as getEditorNodePropertySupport,
@@ -261,95 +315,17 @@ import {
   getSelectionPropertiesKey as getEditorSelectionPropertiesKey,
   setSelectionColor as setEditorSelectionColor,
   setSelectionProperty as setEditorSelectionProperty,
-} from "./inspection/selection-properties";
+} from "./selection/inspection/selection-properties";
 import {
-  beginSelectionDragInteraction as beginEditorSelectionDragInteraction,
-  beginSelectionRotationInteraction as beginEditorSelectionRotationInteraction,
-  beginTextPathPositioningInteraction as beginEditorTextPathPositioningInteraction,
-  endSelectionDragInteraction as endEditorSelectionDragInteraction,
-  endSelectionRotationInteraction as endEditorSelectionRotationInteraction,
-  endTextPathPositioningInteraction as endEditorTextPathPositioningInteraction,
-  startPathEditing as startEditorPathEditing,
-  stopPathEditing as stopEditorPathEditing,
-} from "./interaction/interaction-actions";
-import {
-  clearPathEditingPreview as clearEditorPathEditingPreview,
-  commitPathEditingPreview as commitEditorPathEditingPreview,
-  getPathEditingPreview as getEditorPathEditingPreview,
-  getPathEditingPreviewContours as getEditorPathEditingPreviewContours,
-  notifyPathEditingPreviewChanged as notifyEditorPathEditingPreviewChanged,
-  setPathEditingPreview as setEditorPathEditingPreview,
-  subscribePathEditingPreview as subscribeEditorPathEditingPreview,
-} from "./interaction/path-editing-preview";
-import { blurEditor, focusEditor } from "./lifecycle/editor-focus";
-import { disposeEditor, mountEditor } from "./lifecycle/editor-lifecycle";
-import {
-  DEFAULT_EDITABLE_FONT_FAMILY,
-  type FontManager,
-} from "./managers/font-manager";
-import {
-  getClippingAction as getEditorClippingAction,
-  toggleClipping as toggleEditorClipping,
-} from "./masks/clipping";
-import {
-  addMask as addEditorMask,
-  canAddMask as canAddEditorMask,
-  deleteMask as deleteEditorMask,
-  invertMask as invertEditorMask,
-  type MaskSource,
-  setMask as setEditorMask,
-} from "./masks/layer-mask-commands";
-import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask-state";
-import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
-import { applyMask as applyEditorMask } from "./masks/mask-bake";
-import type { MaskSettingsPatch } from "./masks/mask-link";
-import { moveMask as moveEditorMask } from "./masks/mask-move";
-import type { MaskPixelsListener } from "./masks/mask-surfaces";
-import {
-  editMask as editEditorMask,
-  getMaskTarget as getEditorMaskTarget,
-  getMaskView as getEditorMaskView,
-  type MaskPart,
-  viewMask as viewEditorMask,
-} from "./masks/mask-target";
-import {
-  addVectorMask as addEditorVectorMask,
-  deleteVectorMask as deleteEditorVectorMask,
-  getVectorMaskPlan,
-  setVectorMask as setEditorVectorMask,
-  type VectorMaskSource,
-} from "./masks/vector-mask-commands";
-import {
-  buildNodeCapabilityGeometry,
-  getNodeFrameFromGeometry,
-} from "./nodes/node-capabilities";
-import { isArtboardNode, isGroupNode } from "./nodes/node-tree";
-import { getNodeX } from "./nodes/text/model";
-import { getTextCaretStops } from "./nodes/text/text-caret-stops";
-import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
-import type {
-  OptionGroup,
-  OptionScope,
-  OptionScrub,
-} from "./options/option-types";
-import { getSelectionOptions as getEditorSelectionOptions } from "./options/selection-options";
-import {
-  beginOptionScrub as beginEditorOptionScrub,
-  commitOpenOptionScrub,
-  setOption as setEditorOption,
-} from "./options/set-option";
-import { getToolOptions as getEditorToolOptions } from "./options/tool-options";
-import { measurePerf } from "./perf/perf-hooks";
-import { PERF_SPANS } from "./perf/perf-labels";
-import type { SelectionMode } from "./pixel-selection/mask";
-import { beginNodePlacement as beginEditorNodePlacement } from "./placement/node-placement";
-import type { Bounds, Point } from "./primitives/geometry-types";
+  getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
+  getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
+} from "./selection/marquee-select";
 import {
   getCanvasTransformOverlayState as getEditorCanvasTransformOverlayState,
   getHoveredNodePreview as getEditorHoveredNodePreview,
   getTextPathOverlayState as getEditorTextPathOverlayState,
   getVectorPathOverlayState as getEditorVectorPathOverlayState,
-} from "./queries/canvas-overlay-queries";
+} from "./selection/queries/canvas-overlay-queries";
 import {
   getEditablePathSession as getEditorEditablePathSession,
   getLayerRow as getEditorLayerRow,
@@ -371,31 +347,7 @@ import {
   getSelectionPreviewDelta as getEditorSelectionPreviewDelta,
   getSelectionTransformFrame as getEditorSelectionTransformFrame,
   hitTestNodePoint as hitTestEditorNodePoint,
-} from "./queries/node-queries";
-import {
-  cancelRasterCrop as cancelEditorRasterCrop,
-  commitRasterCrop as commitEditorRasterCrop,
-  getRasterCropPreviewNode as getEditorRasterCropPreviewNode,
-  startRasterCrop as startEditorRasterCrop,
-  updateRasterCrop as updateEditorRasterCrop,
-} from "./raster/crop";
-import {
-  beginRasterResize as beginEditorRasterResize,
-  cancelRasterResize as cancelEditorRasterResize,
-  commitRasterResize as commitEditorRasterResize,
-  resizeRaster as resizeEditorRaster,
-  updateRasterResize as updateEditorRasterResize,
-} from "./raster/resize";
-import {
-  getLayerPreviewClip as getEditorLayerPreviewClip,
-  getLayerPreviewEffects as getEditorLayerPreviewEffects,
-} from "./render-tree/layer-preview";
-import { getPreviewPresentationPlan as getEditorPreviewPresentationPlan } from "./render-tree/preview-placement";
-import { getRenderTree as getEditorRenderTree } from "./render-tree/render-tree";
-import {
-  getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
-  getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
-} from "./selection/marquee-select";
+} from "./selection/queries/node-queries";
 import {
   clearSelection as clearEditorSelection,
   clearSelectionPreservingFocus as clearEditorSelectionPreservingFocus,
@@ -416,6 +368,38 @@ import {
   findPaintedNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection/selection-press";
+import {
+  canFlip as canEditorFlip,
+  type FlipAxis,
+  flipSelection as flipEditorSelection,
+} from "./selection/transform/flip-selection";
+import {
+  beginMoveSelection as beginEditorMoveSelection,
+  commitMoveSelection as commitEditorMoveSelection,
+  moveSelectionBy as moveEditorSelectionBy,
+  updateMoveSelection as updateEditorMoveSelection,
+} from "./selection/transform/move-selection";
+import {
+  beginResizeSelection as beginEditorResizeSelection,
+  commitResizeSelection as commitEditorResizeSelection,
+  resizeSelectionFromCorner as resizeEditorSelectionFromCorner,
+  updateResizeSelection as updateEditorResizeSelection,
+} from "./selection/transform/resize-selection";
+import {
+  beginRotateSelection as beginEditorRotateSelection,
+  commitRotateSelection as commitEditorRotateSelection,
+  rotateSelectionBy as rotateEditorSelectionBy,
+  updateRotateSelection as updateEditorRotateSelection,
+} from "./selection/transform/rotate-selection";
+import {
+  beginSelectionDrag as beginEditorSelectionDrag,
+  endSelectionDrag as endEditorSelectionDrag,
+  updateSelectionDrag as updateEditorSelectionDrag,
+} from "./selection/transform/selection-drag";
+import {
+  beginTextPathEdit as beginEditorTextPathEdit,
+  updateTextPathEdit as updateEditorTextPathEdit,
+} from "./selection/transform/text-path-edit";
 import { getSteppedBrushSize } from "./tools/brush-settings";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
@@ -424,44 +408,63 @@ import {
   getRasterWritableBounds as getEditorRasterWritableBounds,
 } from "./tools/brush-target";
 import { BrushTool } from "./tools/brush-tool";
+import {
+  getCharacterStyle as getEditorCharacterStyle,
+  handleCharacterAdjustmentKeyDown,
+  kern as kernEditingCharacters,
+  setCharacterStyle as setEditorCharacterStyle,
+  shiftBaseline as shiftEditingBaseline,
+} from "./tools/editing/character-adjustments";
+import {
+  addArtboardNode as addEditorArtboardNode,
+  addShapeNode as addEditorShapeNode,
+  addTextNode as addEditorTextNode,
+  addVectorNode as addEditorVectorNode,
+  cancelEditing as cancelEditorEditing,
+  commitEditing as commitEditorEditing,
+  finalizeEditing as finalizeEditorEditing,
+  finishEditingIfNeeded as finishEditorEditingIfNeeded,
+  setActiveTool as setEditorActiveTool,
+  setEditingText as setEditorEditingText,
+  startEditing as startEditorEditing,
+} from "./tools/editing/editing-actions";
+import {
+  handleCanvasShortcutKeyDown as handleEditorCanvasShortcutKeyDown,
+  handleEditingShortcutKeyDown as handleEditorEditingShortcutKeyDown,
+  handlePenDirectSelectionModifierDown as handleEditorPenDirectSelectionModifierDown,
+  handlePenDirectSelectionModifierUp as handleEditorPenDirectSelectionModifierUp,
+  handlePenPointTypeToggleModifierDown as handleEditorPenPointTypeToggleModifierDown,
+  handlePenPointTypeToggleModifierUp as handleEditorPenPointTypeToggleModifierUp,
+  handleSpaceDown as handleEditorSpaceDown,
+  handleSpaceUp as handleEditorSpaceUp,
+  handleBlur as handleEditorBlur,
+  handleKeyDown as handleEditorKeyDown,
+} from "./tools/input/keyboard-shortcuts";
+import {
+  beginSelectionDragInteraction as beginEditorSelectionDragInteraction,
+  beginSelectionRotationInteraction as beginEditorSelectionRotationInteraction,
+  beginTextPathPositioningInteraction as beginEditorTextPathPositioningInteraction,
+  endSelectionDragInteraction as endEditorSelectionDragInteraction,
+  endSelectionRotationInteraction as endEditorSelectionRotationInteraction,
+  endTextPathPositioningInteraction as endEditorTextPathPositioningInteraction,
+  startPathEditing as startEditorPathEditing,
+  stopPathEditing as stopEditorPathEditing,
+} from "./tools/interaction/interaction-actions";
+import {
+  clearPathEditingPreview as clearEditorPathEditingPreview,
+  commitPathEditingPreview as commitEditorPathEditingPreview,
+  getPathEditingPreview as getEditorPathEditingPreview,
+  getPathEditingPreviewContours as getEditorPathEditingPreviewContours,
+  notifyPathEditingPreviewChanged as notifyEditorPathEditingPreviewChanged,
+  setPathEditingPreview as setEditorPathEditingPreview,
+  subscribePathEditingPreview as subscribeEditorPathEditingPreview,
+} from "./tools/interaction/path-editing-preview";
 import { PenTool } from "./tools/pen-tool";
 import {
   getSelectionModeSetting,
   type SelectionToolSettings,
 } from "./tools/selection/selection-tool-settings";
 import type { Tool } from "./tools/tool";
-import {
-  canFlip as canEditorFlip,
-  type FlipAxis,
-  flipSelection as flipEditorSelection,
-} from "./transform/flip-selection";
-import {
-  beginMoveSelection as beginEditorMoveSelection,
-  commitMoveSelection as commitEditorMoveSelection,
-  moveSelectionBy as moveEditorSelectionBy,
-  updateMoveSelection as updateEditorMoveSelection,
-} from "./transform/move-selection";
-import {
-  beginResizeSelection as beginEditorResizeSelection,
-  commitResizeSelection as commitEditorResizeSelection,
-  resizeSelectionFromCorner as resizeEditorSelectionFromCorner,
-  updateResizeSelection as updateEditorResizeSelection,
-} from "./transform/resize-selection";
-import {
-  beginRotateSelection as beginEditorRotateSelection,
-  commitRotateSelection as commitEditorRotateSelection,
-  rotateSelectionBy as rotateEditorSelectionBy,
-  updateRotateSelection as updateEditorRotateSelection,
-} from "./transform/rotate-selection";
-import {
-  beginSelectionDrag as beginEditorSelectionDrag,
-  endSelectionDrag as endEditorSelectionDrag,
-  updateSelectionDrag as updateEditorSelectionDrag,
-} from "./transform/selection-drag";
-import {
-  beginTextPathEdit as beginEditorTextPathEdit,
-  updateTextPathEdit as updateEditorTextPathEdit,
-} from "./transform/text-path-edit";
 import {
   beginContinuousZoom as beginEditorContinuousZoom,
   type ContinuousZoomEndReason,
@@ -528,7 +531,6 @@ export class Editor {
    */
   subscribe(listener: () => void) {
     this.changeListeners.add(listener);
-
     return () => {
       this.changeListeners.delete(listener);
     };
@@ -705,13 +707,10 @@ export class Editor {
   get editingCaretStops() {
     const node = this.editingPreviewNode;
     const frame = this.editingRenderFrame;
-
     if (!(node?.type === "text" && this.editingFont && frame?.bounds)) {
       return null;
     }
-
     const offset = getNodeX(node) - frame.bounds.minX;
-
     return getTextCaretStops(node, this.editingFont).map((stop) => {
       return stop + offset;
     });

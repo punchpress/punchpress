@@ -2,24 +2,28 @@ import type {
   ImageNodeDocument,
   TransformDocument,
 } from "@punchpress/punch-schema";
+import { scaleMask } from "../appearance/masks/mask-rebase";
 import type { Editor } from "../editor";
-import { scaleMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
-import type { Bounds, Point, ResizeHandle } from "../primitives/geometry-types";
-import { getScaledImageNodeUpdate } from "../primitives/group-resize";
+import type {
+  Bounds,
+  Point,
+  ResizeHandle,
+} from "../nodes/primitives/geometry-types";
+import { getScaledImageNodeUpdate } from "../nodes/primitives/group-resize";
 import {
   getFromCenterPointer,
   getNodeWorldCenter,
-} from "../primitives/resize-from-center";
+} from "../nodes/primitives/resize-from-center";
 import {
   getLocalBoundsCenter,
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
-} from "../primitives/rotation";
+} from "../nodes/primitives/rotation";
 import {
   getRasterSurfaceBounds,
   getRasterSurfacePixelSize,
@@ -52,19 +56,15 @@ export const resizeRaster = async (
   } = {}
 ) => {
   const node = editor.getNode(nodeId);
-
   if (!(node?.type === "image" && editor.rasterSurface?.resampleSurface)) {
     return false;
   }
-
   if (editor.rasterResizeOperations.has(nodeId)) {
     cancelRasterResize(editor, nodeId);
   }
-
   const currentPixelSize = getRasterSurfacePixelSize(editor, node);
   const requested: RequestedRasterSize = { height, width };
   const requestedTargetSize = getTargetRasterSize(editor, node, requested);
-
   if (!(currentPixelSize && requestedTargetSize)) {
     return false;
   }

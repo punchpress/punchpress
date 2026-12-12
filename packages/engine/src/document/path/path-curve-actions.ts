@@ -4,13 +4,13 @@ import {
 } from "@punchpress/punch-schema";
 import { areAppearancesEqual } from "../../appearance/appearance-layers";
 import { getNodeAppearance } from "../../appearance/node-appearance";
-import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import type { Editor } from "../../editor";
 import {
   getPathNodeContours,
   withPathNodeContours,
 } from "../../nodes/path/path-contours";
 import { createId } from "../../nodes/text/model";
+import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 import {
   cloneContour,
   getContoursInTargetNodeSpace,

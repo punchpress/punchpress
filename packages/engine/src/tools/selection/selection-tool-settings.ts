@@ -1,4 +1,4 @@
-import type { SelectionMode } from "../../pixel-selection/mask";
+import type { SelectionMode } from "../../raster/pixel-selection/mask";
 
 export type LassoKind = "freehand" | "magnetic" | "polygonal";
 
