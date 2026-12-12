@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.4 - 2026-12-12
+
+### Fixed
+
+- Fixed floating panel interactions (such as Option/Alt-clicking layer rows) being intercepted by canvas marquee selection.
+- Fixed single-segment open vector path handling and improved vector path cleanup reliability.
+- Fixed macOS desktop application menu roles.
+- Improved error handling and stability across font loading, interface audio, desktop updates, and sync.
+
 ## v0.13.3 - 2026-12-12
 
 ### Changed
