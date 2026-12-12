@@ -1,4 +1,3 @@
-// btoa works in browsers, Electron renderers, Bun, and Node alike.
 export const toBase64 = (bytes: Uint8Array) => {
   let binary = "";
 

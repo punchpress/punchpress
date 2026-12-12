@@ -91,8 +91,6 @@ const WEIGHT_NAMES: Record<string, string> = {
   bold: "Bold",
 };
 
-// A font named by CSS family, weight, and style (a host's `@font-face`
-// list, or a font option set by family). Both resolve to the same id.
 export const createFontFaceDescriptor = (
   face: FontFaceInput
 ): LocalFontDescriptor => {

@@ -11,8 +11,6 @@ import type {
 import { RenderTargetError } from "./render-errors";
 import type { RenderTarget } from "./render-request";
 
-// What the export draws: a frame's subtree cropped to a frame-relative box,
-// or every node over a document-space box.
 export type ResolvedTarget =
   | { kind: "frame"; frame: ArtboardNodeDocument; region: ExportRegion }
   | { kind: "region"; region: ExportRegion };
@@ -71,7 +69,6 @@ export const resolveRenderTarget = async (
     : { kind: "region", region };
 };
 
-// Whether a node is drawn by this target, for the missing-font check.
 export const isNodeInTarget = (
   document: ExportDocument,
   target: ResolvedTarget,
@@ -174,7 +171,6 @@ const findAncestorFrame = (document: ExportDocument, node: NodeDocument) => {
   return (parent as ArtboardNodeDocument | undefined) ?? null;
 };
 
-// Out to whole units, ignoring float noise from rotation math.
 const snapToPixels = (bounds: ExportRegion): ExportRegion => {
   const x = Math.floor(bounds.x + SNAP_EPSILON);
   const y = Math.floor(bounds.y + SNAP_EPSILON);

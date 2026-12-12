@@ -1,8 +1,5 @@
 import type { UnknownRecord } from "./record-type";
 
-// Mirrors tldraw `packages/store/src/lib/migrate.ts`. Up-only: Punch Press
-// has no sync peers on older schema versions to migrate down for.
-
 export type MigrationId = `${string}/${number}`;
 export type SerializedStore<R extends UnknownRecord = UnknownRecord> = Record<
   string,
@@ -100,8 +97,6 @@ export const parseMigrationId = (id: MigrationId) => {
   return { sequenceId, version: Number.parseInt(version, 10) };
 };
 
-// Topological sort: each migration follows its sequence predecessor and its
-// `dependsOn` targets; ties break by id so the order is deterministic.
 export const sortMigrations = (migrations: Migration[]): Migration[] => {
   const byId = new Map(
     migrations.map((migration) => [migration.id, migration])

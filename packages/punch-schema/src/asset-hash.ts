@@ -83,8 +83,6 @@ export const formatAssetRelativePath = (
   return `assets/${sha256}.${getRasterExtension(mimeType)}`;
 };
 
-// Detects standalone OpenType (.otf) or TrueType (.ttf) font binaries and
-// explicitly rejects TrueType Collections (.ttc / "ttcf") and web fonts.
 export const detectStandaloneFontExtension = (
   bytes: Uint8Array
 ): "otf" | "ttf" | null => {

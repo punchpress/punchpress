@@ -1,4 +1,3 @@
-// Mirrors tldraw `sync-core/src/lib/RoomSession.ts`.
 import type { UnknownRecord } from "@punchpress/store";
 import type { ServerSentDataEvent } from "./protocol";
 import type { RoomSocket } from "./sync-room";

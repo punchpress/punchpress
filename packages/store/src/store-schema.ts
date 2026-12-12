@@ -7,8 +7,6 @@ import {
 } from "./migrate";
 import type { RecordType, UnknownRecord } from "./record-type";
 
-// Mirrors tldraw `packages/store/src/lib/StoreSchema.ts` (schemaVersion 2).
-
 export interface SerializedSchema {
   schemaVersion: 2;
   sequences: Record<string, number>;

@@ -2,10 +2,6 @@ import { createRecordType } from "@punchpress/store";
 import { z } from "zod";
 import { createValidator, metaSchema } from "./shared";
 
-// tldraw `records/TLPresence.ts` (`instance_presence`): where a person or
-// agent is and what they hold. Presence scope never saves and never enters
-// undo. Dropped from tldraw: camera, screen bounds, follow, brush,
-// scribbles, chat, page (one page).
 export const instancePresenceRecordSchema = z
   .object({
     color: z.string(),
@@ -18,7 +14,6 @@ export const instancePresenceRecordSchema = z
     typeName: z.literal("instance-presence"),
     userId: z.string(),
     userName: z.string(),
-    // The "<agent> is working" shimmer targets.
     workingNodeIds: z.array(z.string()),
   })
   .strict();

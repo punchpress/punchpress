@@ -6,9 +6,6 @@ import {
 } from "@punchpress/engine";
 import { AgentOpError } from "./working-copy";
 
-// Op fields that are also host options (the embed's `OptionSpec`s) parse
-// through the same spec, so an agent and a host's panel share one range,
-// unit, and color format. Numbers clamp to the range as a panel's do.
 export const OPTION_ID_BY_FIELD = {
   background: "background",
   cornerRadius: "cornerRadius",

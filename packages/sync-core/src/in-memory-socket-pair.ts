@@ -1,5 +1,3 @@
-// Mirrors tldraw `sync-core/src/test/TestSocketPair.ts`, wired straight to a
-// SocketRoom so server-side peers need no network hop.
 import type { UnknownRecord } from "@punchpress/store";
 import type { ClientSentEvent, ServerSentEvent } from "./protocol";
 import type { SocketRoom, WebSocketMinimal } from "./socket-room";

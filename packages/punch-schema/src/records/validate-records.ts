@@ -4,8 +4,6 @@ import type { PunchRecord } from "../create-punch-schema";
 import { getOrderedNodes } from "../node-order";
 import { addNodeTreeIssues } from "../schema";
 
-// Cross-record invariants a per-record validator cannot see (tldraw runs
-// these as `createIntegrityChecker`): tree shape, asset and thread references.
 export const findRecordIssues = (store: SerializedStore<PunchRecord>) => {
   const records = Object.values(store);
   const nodes = getOrderedNodes(

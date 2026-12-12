@@ -2,7 +2,6 @@ import { createRecordType } from "@punchpress/store";
 import { z } from "zod";
 import { createValidator, indexKeySchema, metaSchema } from "./shared";
 
-// tldraw `records/TLPage.ts`. v1 documents hold one page.
 export const DEFAULT_PAGE_ID = "page:page";
 
 export const pageRecordSchema = z

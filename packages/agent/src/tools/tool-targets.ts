@@ -6,8 +6,6 @@ import { createReadCopy } from "../read/to-focused";
 import type { AgentSession } from "../session/agent-session";
 import { AgentToolError } from "./tool-error";
 
-// Cape's addressing: an omitted frame is the one the person is looking at
-// (holding the selection), else the document's only frame.
 export function resolveFrameId(
   session: AgentSession,
   frameId: string | undefined

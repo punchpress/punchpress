@@ -1,6 +1,5 @@
 import type { UnknownRecord } from "./record-type";
 
-// Mirrors tldraw `packages/store/src/lib/RecordsDiff.ts`.
 export interface RecordsDiff<R extends UnknownRecord> {
   added: Record<string, R>;
   removed: Record<string, R>;
@@ -86,7 +85,6 @@ export const squashRecordDiffsMutable = <R extends UnknownRecord>(
 
       const from = target.updated[id]?.[0] ?? diff.updated[id][0];
 
-      // A change and its reversal (rollback, drag out and back) cancel.
       if (from === to) {
         delete target.updated[id];
       } else {

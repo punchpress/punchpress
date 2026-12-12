@@ -1,4 +1,3 @@
-// Mirrors tldraw `sync-core/src/lib/TLSyncStorage.ts`.
 import {
   areRecordsEqual as isEqual,
   type SerializedSchema,
@@ -23,8 +22,6 @@ export interface SyncStorageTransaction<R extends UnknownRecord> {
 }
 
 export interface SyncStorageTransactionOptions {
-  // 'always' returns the forward diff; in-memory storage applies writes
-  // verbatim, so 'when-different' returns nothing.
   emitChanges?: "always" | "when-different";
   id?: string;
 }
@@ -138,8 +135,6 @@ export const convertStoreSnapshotToRoomSnapshot = (
   };
 };
 
-// tldraw `StoreSchema.migrateStorage`, up only, through the store's snapshot
-// migrator.
 export const migrateStorage = <R extends UnknownRecord>(
   txn: SyncStorageTransaction<R>,
   schema: StoreSchema<R>

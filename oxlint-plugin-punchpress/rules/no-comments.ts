@@ -6,6 +6,9 @@ const isAllowedComment = (comment: {
   type: string;
   value: string;
 }): boolean => {
+  if (comment.type === "Shebang" || comment.type === "Hashbang") {
+    return true;
+  }
   const value = comment.value;
   if (comment.type === "Line" && /^\/\s*<reference\b/u.test(value)) {
     return true;

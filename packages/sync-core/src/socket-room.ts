@@ -1,65 +1,30 @@
-// Mirrors tldraw `sync-core/src/lib/TLSocketRoom.ts` (+ `ServerSocketAdapter.ts`).
-import {
-  areRecordsEqual as isEqual,
-  type StoreSchema,
-  type StoreSnapshot,
-  type UnknownRecord,
-} from "@punchpress/store";
+import type { StoreSnapshot, UnknownRecord } from "@punchpress/store";
 import { InMemorySyncStorage } from "./in-memory-sync-storage";
-import type { ClientSentEvent, ServerSentEvent } from "./protocol";
-import { SyncErrorCloseEventReason } from "./sync-client";
+import type { ClientSentEvent } from "./protocol";
 import {
-  type RoomSnapshot,
-  type RoomSocket,
-  SyncRoom,
-  stagedValues,
-  type ValidateChanges,
-} from "./sync-room";
+  type SocketRoomOptions,
+  type SyncLog,
+  toRoomSocket,
+  type WebSocketMinimal,
+} from "./socket-room-types";
+import {
+  type RoomStoreMethods,
+  StoreUpdateContext,
+} from "./store-update-context";
+import { SyncErrorCloseEventReason } from "./sync-client";
+import { type RoomSnapshot, SyncRoom, stagedValues } from "./sync-room";
 import {
   convertStoreSnapshotToRoomSnapshot,
   loadSnapshotIntoStorage,
   type SyncStorage,
 } from "./sync-storage";
 
-export interface SyncLog {
-  error?(...args: unknown[]): void;
-  warn?(...args: unknown[]): void;
-}
-
-export interface WebSocketMinimal {
-  addEventListener?: (
-    type: "message" | "close" | "error",
-    listener: (event: any) => void
-  ) => void;
-  close: (code?: number, reason?: string) => void;
-  readonly readyState: number;
-  removeEventListener?: (
-    type: "message" | "close" | "error",
-    listener: (event: any) => void
-  ) => void;
-  send: (data: string) => void;
-}
-
-export interface SocketRoomOptions<R extends UnknownRecord> {
-  clientTimeout?: number;
-  initialSnapshot?: RoomSnapshot | StoreSnapshot<R>;
-  log?: SyncLog;
-  onDataChange?: () => void;
-  onSessionRemoved?: (
-    room: SocketRoom<R>,
-    args: { numSessionsRemaining: number; sessionId: string }
-  ) => void;
-  schema: StoreSchema<R>;
-  storage?: SyncStorage<R>;
-  validateChanges?: ValidateChanges<R>;
-}
-
-export interface RoomStoreMethods<R extends UnknownRecord> {
-  delete(recordOrId: R | string): void;
-  get(id: string): R | null;
-  getAll(): R[];
-  put(record: R): void;
-}
+export type {
+  SocketRoomOptions,
+  SyncLog,
+  WebSocketMinimal,
+} from "./socket-room-types";
+export type { RoomStoreMethods } from "./store-update-context";
 
 export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
   readonly log?: SyncLog;
@@ -80,8 +45,6 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
     }
 
     this.opts = opts;
-    // tldraw seeds a default tldraw document; a Punch Press room starts from
-    // the caller's snapshot or empty.
     const storage =
       opts.storage ??
       new InMemorySyncStorage<R>({
@@ -229,9 +192,6 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
     });
   }
 
-  // Server-side writes, validated like client pushes (a failed
-  // `validateChanges` throws and writes nothing) and broadcast to every
-  // session.
   async updateStore(
     updater: (store: RoomStoreMethods<R>) => void | Promise<void>
   ) {
@@ -295,91 +255,3 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
     return !!entry && entry.socket !== socket;
   }
 }
-
-class StoreUpdateContext<
-  R extends UnknownRecord,
-> implements RoomStoreMethods<R> {
-  readonly updates = {
-    deletes: new Set<string>(),
-    puts: {} as Record<string, R>,
-  };
-  private isClosed = false;
-  private readonly schema: StoreSchema<R>;
-  private readonly snapshot: Record<string, R>;
-
-  constructor(snapshot: Record<string, R>, schema: StoreSchema<R>) {
-    this.snapshot = snapshot;
-    this.schema = schema;
-  }
-
-  put(record: R) {
-    this.assertOpen();
-    this.schema.validateRecord(record, this.snapshot[record.id] ?? null);
-
-    if (isEqual(this.snapshot[record.id], record)) {
-      delete this.updates.puts[record.id];
-    } else {
-      this.updates.puts[record.id] = structuredClone(record);
-    }
-
-    this.updates.deletes.delete(record.id);
-  }
-
-  delete(recordOrId: R | string) {
-    this.assertOpen();
-    const id = typeof recordOrId === "string" ? recordOrId : recordOrId.id;
-    delete this.updates.puts[id];
-
-    if (this.snapshot[id]) {
-      this.updates.deletes.add(id);
-    }
-  }
-
-  get(id: string): R | null {
-    this.assertOpen();
-
-    if (Object.hasOwn(this.updates.puts, id)) {
-      return structuredClone(this.updates.puts[id]);
-    }
-
-    return this.updates.deletes.has(id)
-      ? null
-      : structuredClone(this.snapshot[id] ?? null);
-  }
-
-  getAll(): R[] {
-    this.assertOpen();
-    const result = Object.values(this.updates.puts);
-
-    for (const [id, record] of Object.entries(this.snapshot)) {
-      if (!(
-        this.updates.deletes.has(id) || Object.hasOwn(this.updates.puts, id)
-      )) {
-        result.push(record);
-      }
-    }
-
-    return structuredClone(result);
-  }
-
-  close() {
-    this.isClosed = true;
-  }
-
-  private assertOpen() {
-    if (this.isClosed) {
-      throw new Error("StoreUpdateContext is closed");
-    }
-  }
-}
-
-const toRoomSocket = <R extends UnknownRecord>(
-  ws: WebSocketMinimal
-): RoomSocket<R> => ({
-  close: (code, reason) => ws.close(code, reason),
-  get isOpen() {
-    return ws.readyState === 1;
-  },
-  sendMessage: (message: ServerSentEvent<R>) =>
-    ws.send(JSON.stringify(message)),
-});

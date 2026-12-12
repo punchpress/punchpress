@@ -24,18 +24,12 @@ interface Session {
   transport: WebStandardStreamableHTTPServerTransport;
 }
 
-// An agent that stops calling is gone: its peer's pings would otherwise
-// keep the room open forever.
 const SESSION_IDLE_MS = 10 * 60 * 1000;
 
 const notOnServer = async (): Promise<never> => {
   throw new Error("Rendering frames is not available on the sync server yet.");
 };
 
-// apps/desktop `mcp-server.ts` over the SDK's web-standard transport: one
-// MCP session per connected agent, named by its `initialize` client name.
-// Each session is a room agent peer, so its edits reach the room as pushes
-// and its cursor as presence.
 export const createMcp = ({
   assets,
   rooms,
@@ -67,8 +61,6 @@ export const createMcp = ({
       }),
     };
 
-    // The peer joins on the first tool call, once the client name is known.
-    // A failed join is forgotten so the next call retries.
     const getPeer = () => {
       if (session.peer) {
         return session.peer;
@@ -129,8 +121,6 @@ export const createMcp = ({
     return session;
   };
 
-  // Paper's `removeAgent`: a disconnected agent stops shimmering, and the
-  // room drops its presence with its session.
   const closeSession = (sessionId: string) => {
     const session = sessions.get(sessionId);
 
@@ -175,7 +165,6 @@ export const createMcp = ({
       request: Request,
       roomId: string | null
     ): Promise<Response> => {
-      // Browsers send Origin; MCP clients don't.
       if (request.headers.get("origin")) {
         return Response.json(
           { message: "MCP clients only.", status: "forbidden" },
@@ -211,7 +200,6 @@ export const createMcp = ({
   };
 };
 
-// Some clients omit the Accept header the transport requires.
 const withAccept = (request: Request) => {
   const headers = new Headers(request.headers);
   headers.set("accept", "application/json, text/event-stream");

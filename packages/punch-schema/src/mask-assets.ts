@@ -1,9 +1,6 @@
 import type { LayerMaskDocument } from "./mask-schema";
 import type { AssetRecord } from "./records/asset-record";
 
-// Layer mask pixels live on an `asset` record like image pixels. Engine
-// nodes carry the resolved `src` on `mask`; records carry only `assetId`.
-
 export const createMaskAssetRecord = (
   id: string,
   mask: Pick<LayerMaskDocument, "bounds">,

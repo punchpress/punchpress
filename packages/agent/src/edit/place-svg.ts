@@ -5,8 +5,6 @@ import { AgentOpError, type WorkingCopy } from "./working-copy";
 
 type PlaceSvg = Extract<AgentOp, { op: "place_svg" }>;
 
-// Parse before taking the working copy, just like image loading. Never silently
-// commit a partial import or let embedded assets bypass the host upload path.
 export const prepareSvg = async (op: PlaceSvg) => {
   const { rootId, records, issues } = await importSvg(op.svg, {
     name: op.name,

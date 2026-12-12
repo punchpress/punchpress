@@ -13,10 +13,6 @@ import {
 } from "../schema";
 import { createValidator, indexKeySchema, metaSchema } from "./shared";
 
-// tldraw `records/TLShape.ts`: one `node` record type, discriminated by
-// `type`. `index` orders siblings that share a `parentId`. Image nodes point
-// at an `asset` record, and so does a layer mask; pixels never live on the
-// node.
 const recordFields = {
   index: indexKeySchema,
   meta: metaSchema,
@@ -40,9 +36,6 @@ export const nodeRecordSchema = z.discriminatedUnion("type", [
 
 export type NodeRecord = z.infer<typeof nodeRecordSchema>;
 
-// Local engine writes check identity, kind, parent and order; full per-kind
-// fields are checked where documents cross a boundary (files, snapshots,
-// remote merges), as the engine validated before the record store.
 const nodeEnvelopeSchema = z
   .object({
     ...recordFields,

@@ -9,8 +9,6 @@ export interface AgentFont {
   style: string;
 }
 
-// Fonts resolve to exactly one face the host can supply; nothing is
-// substituted (brief: missing fonts are flagged, never swapped).
 export const resolveFont = (fonts: readonly AgentFont[], ref: FontRefInput) => {
   const matches =
     "postscriptName" in ref

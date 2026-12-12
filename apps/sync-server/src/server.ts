@@ -6,13 +6,8 @@ import { createMcp } from "./mcp";
 import { createRooms, SAFE_ID } from "./rooms";
 import { createUploads } from "./uploads";
 
-// tldraw `templates/simple-server-example` on Bun.serve:
-//   GET /connect/:roomId?sessionId=  WebSocket into the room
-//   PUT|GET /uploads/:id             asset bytes
-//   POST|GET|DELETE /mcp?room=<id>   MCP (Streamable HTTP) for agents
 const { values } = parseArgs({
   options: {
-    // Extra browser origins allowed to open room sockets (repeatable).
     "allow-origin": { default: [], multiple: true, type: "string" },
     data: { default: ".sync-data", type: "string" },
     host: { default: "127.0.0.1", type: "string" },
@@ -20,7 +15,6 @@ const { values } = parseArgs({
   },
 });
 
-// Matches the room's 64 MB message cap (design decision 6).
 const MAX_MESSAGE_BYTES = 64 * 1024 * 1024;
 const CORS = {
   "access-control-allow-headers": "content-type",
@@ -28,9 +22,6 @@ const CORS = {
   "access-control-allow-origin": "*",
 };
 
-// Any page can open a WebSocket here, so browsers must come from a local
-// dev origin or one passed with `--allow-origin`. Non-browser clients send
-// no Origin.
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const allowedOrigins = new Set(values["allow-origin"]);
 const isAllowedOrigin = (origin: string | null) =>
@@ -110,7 +101,6 @@ const server = Bun.serve<SocketData>({
 
 const publicUrl = `http://${values.host}:${server.port}`;
 
-// Playwright and scripts read this line for the port when started with 0.
 console.log(`[sync-server] listening on ${publicUrl} (data: ${dataDir})`);
 
 const shutdown = () => {

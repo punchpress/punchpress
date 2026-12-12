@@ -1,6 +1,3 @@
-// Mirrors tldraw `utils/src/lib/throttle.ts` (`FpsScheduler`, `throttle`).
-// Timers replace requestAnimationFrame: server-side peers have no frames.
-
 export interface Throttled {
   cancel: () => void;
   (): void;
@@ -57,7 +54,6 @@ export class FpsScheduler {
   }
 }
 
-// lodash `throttle` with its defaults: leading and trailing calls.
 export const throttle = (fn: () => void, wait: number): Throttled => {
   let lastCall = Number.NEGATIVE_INFINITY;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -90,6 +86,5 @@ export const throttle = (fn: () => void, wait: number): Throttled => {
   return throttled;
 };
 
-// Browsers aim slightly under the frame budget so frames are not skipped.
 const getTargetTimePerFrame = (targetFps: number) =>
   Math.floor(1000 / targetFps) * 0.9;

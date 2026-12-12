@@ -6,8 +6,6 @@ import opentype from "opentype.js";
 
 const FONT_EXTENSIONS = new Set([".otf", ".ttf", ".woff"]);
 
-// Standalone default font source: the faces in one folder (not recursive),
-// named by their own family and subfamily tables.
 export const loadFontDirectory = async (
   directory: string
 ): Promise<PunchFontFace[]> => {
@@ -15,8 +13,6 @@ export const loadFontDirectory = async (
     FONT_EXTENSIONS.has(extname(file).toLowerCase())
   );
 
-  // A folder of fonts often holds files this reader can't parse; they are
-  // skipped, and text that needs them fails later as a missing font.
   const faces = await Promise.allSettled(
     files.map((file) => readFontFile(join(directory, file)))
   );

@@ -5,9 +5,6 @@ import type { AgentSession } from "./agent-session";
 
 const sessionsByEditor = new WeakMap<Editor, Map<string, AgentSession>>();
 
-// The no-room path: the agent writes into the live editor as a remote
-// source, so the person's undo stack never sees it. One session per agent
-// per editor, so presence state (the cursor walk) survives across calls.
 export const createLocalAgentSession = (
   editor: Editor,
   agent: AgentIdentity

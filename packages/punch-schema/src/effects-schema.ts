@@ -7,9 +7,6 @@ const finiteNumber = z.number().refine(Number.isFinite, {
   message: "Expected a finite number.",
 });
 
-// A drop shadow in its owner's local units: offsets and blur rotate and scale
-// with the object. `blur` is a CSS box-shadow blur radius (stdDeviation =
-// blur / 2); 0 is a hard shadow.
 export const dropShadowSchema = z
   .object({
     blur: finiteNumber.refine((value) => value >= 0, {
@@ -55,8 +52,6 @@ export const effectsSchema = z
     }
   });
 
-// A path inside a vector has no effects; the vector owns the object's shadow
-// so overlapping children never shadow their siblings.
 export const addVectorChildEffectIssues = (
   nodes: readonly {
     effects?: readonly unknown[];

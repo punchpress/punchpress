@@ -31,8 +31,6 @@ export const gradientStopSchema = z
   })
   .strict();
 
-// Start and end are normalized to the paint box: (0, 0) is its top-left and
-// (1, 1) its bottom-right; values outside 0..1 are allowed.
 export const linearGradientPaintSchema = z
   .object({
     end: pointSchema,

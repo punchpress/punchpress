@@ -1,8 +1,6 @@
-// Mirrors tldraw `sync-core/src/lib/protocol.ts`.
 import type { SerializedSchema, UnknownRecord } from "@punchpress/store";
 import type { NetworkDiff, ObjectDiff, RecordOpType } from "./diff";
 
-// Punch Press's own protocol line; tldraw's legacy-version shims are dropped.
 export const SYNC_PROTOCOL_VERSION = 1;
 
 export type ServerSentEvent<R extends UnknownRecord> =
