@@ -106,7 +106,12 @@ export const startMcpServer = ({
     onClientsChange?.();
     bridge
       .request({ agent: session.agent, kind: "session-closed" })
-      .catch(() => undefined);
+      .catch((error) => {
+        console.warn(
+          "[mcp] failed to notify renderer of closed session",
+          error
+        );
+      });
   };
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {

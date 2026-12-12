@@ -15,12 +15,21 @@ const benchmarkId = "large-svg-pointer-drag";
 
 test.describe.configure({ mode: "serial" });
 
+let desktopApp: Awaited<ReturnType<typeof launchDesktopPerformanceApp>>;
+
+test.beforeAll(async () => {
+  desktopApp = await launchDesktopPerformanceApp();
+});
+
+test.afterAll(async () => {
+  await desktopApp?.electronApp.close();
+});
+
 test(`desktop-${benchmarkId}`, async ({ browserName }, testInfo) => {
   testInfo.annotations.push({
     type: "browser",
     description: browserName || "electron",
   });
-  test.setTimeout(300_000);
   const artifactDirectory = path.join(process.cwd(), ".context", "performance");
   const snapshotArtifactPath = path.join(
     artifactDirectory,
@@ -30,36 +39,32 @@ test(`desktop-${benchmarkId}`, async ({ browserName }, testInfo) => {
     artifactDirectory,
     `desktop-${benchmarkId}-result.json`
   );
-  const { electronApp, page } = await launchDesktopPerformanceApp();
+  const { page } = desktopApp;
 
-  try {
-    await openPerformanceHud(page);
-    mkdirSync(artifactDirectory, { recursive: true });
+  await openPerformanceHud(page);
+  mkdirSync(artifactDirectory, { recursive: true });
 
-    await triggerPerformanceBenchmark(page, benchmarkId);
-    await waitForBenchmarkCompletion({
-      page,
-      timeoutMs: 300_000,
-    });
+  await triggerPerformanceBenchmark(page, benchmarkId);
+  await waitForBenchmarkCompletion({
+    page,
+    timeoutMs: 300_000,
+  });
 
-    const snapshot = await getPerformanceSnapshot(page);
-    const result = getCompletedBenchmarkResult(snapshot, benchmarkId);
+  const snapshot = await getPerformanceSnapshot(page);
+  const result = getCompletedBenchmarkResult(snapshot, benchmarkId);
 
-    expect(snapshot).not.toBeNull();
-    expect(result).not.toBeNull();
-    expect(result?.error).toBeNull();
+  expect(snapshot).not.toBeNull();
+  expect(result).not.toBeNull();
+  expect(result?.error).toBeNull();
 
-    writeFileSync(snapshotArtifactPath, JSON.stringify(snapshot, null, 2));
-    writeFileSync(resultArtifactPath, JSON.stringify(result, null, 2));
+  writeFileSync(snapshotArtifactPath, JSON.stringify(snapshot, null, 2));
+  writeFileSync(resultArtifactPath, JSON.stringify(result, null, 2));
 
-    const summaryLine = formatBenchmarkReadout(result);
+  const summaryLine = formatBenchmarkReadout(result);
 
-    console.log(summaryLine);
-    await testInfo.attach(`desktop-${benchmarkId}-summary`, {
-      body: summaryLine,
-      contentType: "text/plain",
-    });
-  } finally {
-    await electronApp.close();
-  }
+  console.log(summaryLine);
+  await testInfo.attach(`desktop-${benchmarkId}-summary`, {
+    body: summaryLine,
+    contentType: "text/plain",
+  });
 });

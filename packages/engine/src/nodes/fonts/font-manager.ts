@@ -171,7 +171,9 @@ export class FontManager {
       descriptor,
       status: "loading",
     });
-    this.loadIntoCache(descriptor).catch(() => undefined);
+    this.loadIntoCache(descriptor).catch((error) => {
+      console.error("[fonts] unexpected error loading font into cache", error);
+    });
   }
 
   getLoadedFont(font: FontDescriptorInput): OpenTypeFont | null {

@@ -32,7 +32,9 @@ export const useDesktopUpdateStatus = () => {
           setStatus(nextStatus);
         }
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        console.warn("[updater] failed to read desktop update status", error);
+      });
 
     return () => {
       isSubscribed = false;

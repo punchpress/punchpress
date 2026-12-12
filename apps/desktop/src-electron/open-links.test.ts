@@ -118,18 +118,18 @@ describe("punchpress:// open links", () => {
     );
 
     const missingResult = await validateOpenLinkPaths([svgPath, missingPath]);
-    expect(missingResult.ok).toBe(false);
-    if (!missingResult.ok) {
-      expect(missingResult.invalidPath).toBe(missingPath);
-      expect(missingResult.error).toContain("does not exist");
-    }
+    expect(missingResult).toMatchObject({
+      error: expect.stringContaining("does not exist"),
+      invalidPath: missingPath,
+      ok: false,
+    });
 
     const unsupportedResult = await validateOpenLinkPaths([scriptPath]);
-    expect(unsupportedResult.ok).toBe(false);
-    if (!unsupportedResult.ok) {
-      expect(unsupportedResult.invalidPath).toBe(scriptPath);
-      expect(unsupportedResult.error).toContain("Unsupported file type");
-    }
+    expect(unsupportedResult).toMatchObject({
+      error: expect.stringContaining("Unsupported file type"),
+      invalidPath: scriptPath,
+      ok: false,
+    });
   });
 
   test("finds links among process arguments", () => {

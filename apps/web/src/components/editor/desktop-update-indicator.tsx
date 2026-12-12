@@ -84,7 +84,9 @@ const DesktopUpdateReadyButton = ({
 
   const handleClick = () => {
     if (actionState === "restart") {
-      restartToUpdate().catch(() => undefined);
+      restartToUpdate().catch((error) => {
+        console.error("[updater] failed to restart to apply update", error);
+      });
       return;
     }
 

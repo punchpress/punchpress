@@ -59,7 +59,9 @@ function play(cue: Cue, level: number, rate = 1) {
   try {
     context ??= new AudioContext({ latencyHint: "interactive" });
     if (context.state === "suspended") {
-      context.resume().catch(() => undefined);
+      context.resume().catch((error) => {
+        console.warn("[audio] failed to resume audio context", error);
+      });
     }
     let buffer = buffers.get(cue);
     if (!buffer) {
