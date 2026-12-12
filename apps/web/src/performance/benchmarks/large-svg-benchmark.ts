@@ -117,8 +117,15 @@ const setupLargeSvgDocument = async (
 
   positionViewport(editor, viewport);
   await waitForFrames(warmupFrames);
+};
 
-  return rootId;
+const getRootSelectionBounds = (editor) => {
+  const rootId = editor.selectedNodeIds[0];
+  const frame = rootId ? editor.getSelectionTransformFrame([rootId], {}) : null;
+  if (!(rootId && frame?.bounds)) {
+    throw new Error("Unable to find large SVG transform bounds.");
+  }
+  return { bounds: frame.bounds, rootId };
 };
 
 const getDragPathPoint = (
@@ -347,14 +354,7 @@ export const largeSvgResizeBenchmark: PerformanceBenchmarkDefinition = {
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
 
-    const rootId = editor.selectedNodeIds[0];
-    const frame = rootId ? editor.getSelectionTransformFrame([rootId]) : null;
-    const bounds = frame?.bounds;
-
-    if (!(rootId && bounds)) {
-      throw new Error("Unable to find large SVG transform bounds.");
-    }
-
+    const { bounds, rootId } = getRootSelectionBounds(editor);
     const session = editor.beginResizeSelection({
       anchorCanvas: { x: bounds.minX, y: bounds.minY },
       direction: [1, 1],
@@ -400,13 +400,7 @@ export const largeSvgRotateBenchmark: PerformanceBenchmarkDefinition = {
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
 
-    const rootId = editor.selectedNodeIds[0];
-    const frame = rootId ? editor.getSelectionTransformFrame([rootId]) : null;
-
-    if (!(rootId && frame?.bounds)) {
-      throw new Error("Unable to find large SVG transform bounds.");
-    }
-
+    const { rootId } = getRootSelectionBounds(editor);
     const session = editor.beginRotateSelection({
       nodeIds: [rootId],
     });

@@ -1,4 +1,4 @@
-import { measurePerf } from "@punchpress/engine";
+import { type Editor, measurePerf } from "@punchpress/engine";
 import { useCallback } from "react";
 import { useStore } from "zustand";
 import shallow from "zustand/shallow";
@@ -6,10 +6,13 @@ import { useEditor } from "./use-editor";
 
 // A stable selector (module-level or memoized) is evaluated once per store
 // state, so re-renders driven by other subscriptions do not re-run it.
-export const useEditorValue = (selector, perfLabel = null) => {
+export const useEditorValue = <Value>(
+  selector: (editor: Editor, state: ReturnType<Editor["getState"]>) => Value,
+  perfLabel: string | null = null
+): Value => {
   const editor = useEditor();
   const selectState = useCallback(
-    (state) => {
+    (state: ReturnType<Editor["getState"]>) => {
       if (!perfLabel) {
         return selector(editor, state);
       }
@@ -19,5 +22,5 @@ export const useEditorValue = (selector, perfLabel = null) => {
     [editor, perfLabel, selector]
   );
 
-  return useStore(editor.sessionStore, selectState, shallow);
+  return useStore(editor.sessionStore, selectState, shallow) as Value;
 };

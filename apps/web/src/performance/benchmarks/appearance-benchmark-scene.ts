@@ -99,7 +99,9 @@ export const loadAppearanceBenchmarkScene = async (
   }
 
   editor.loadDocument(
-    createPunchFileFromNodes([artboard, ...groups, ...children])
+    createPunchFileFromNodes([artboard, ...groups, ...children] as Parameters<
+      typeof createPunchFileFromNodes
+    >[0])
   );
   editor.cancelPendingViewportFocus();
   await waitForGeometryReady(

@@ -188,6 +188,10 @@ export const DesktopNativeMenuBridge = () => {
         return;
       }
 
+      if (command.type !== "selection-property") {
+        return;
+      }
+
       if (command.propertyId === "strokeLineCap") {
         editor.updateAppearanceLayer(PRIMARY_STROKE, { cap: command.value });
         return;

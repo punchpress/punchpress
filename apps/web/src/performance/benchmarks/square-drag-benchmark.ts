@@ -89,7 +89,11 @@ export const shapeDragBenchmarkLarge: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, options, waitForFrame, waitForFrames }) => {
     const nodes = createBenchmarkNodes(options.nodeCount);
 
-    editor.loadDocument(createPunchFileFromNodes(nodes));
+    editor.loadDocument(
+      createPunchFileFromNodes(
+        nodes as Parameters<typeof createPunchFileFromNodes>[0]
+      )
+    );
     editor.setSelectedNodes(nodes.map((node) => node.id));
     await waitForFrame();
     await waitForFrames(2);

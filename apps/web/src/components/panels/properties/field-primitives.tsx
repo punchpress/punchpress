@@ -190,9 +190,9 @@ export const MixedRow = ({ children }: { children: React.ReactNode }) => {
 
 export const ColorField = ({
   onChange,
-  onInteractionEnd,
-  onInteractionStart,
-  placeholder,
+  onInteractionEnd = undefined,
+  onInteractionStart = undefined,
+  placeholder = undefined,
   stateKey,
   value,
 }) => {

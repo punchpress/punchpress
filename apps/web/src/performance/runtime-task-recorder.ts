@@ -1,4 +1,18 @@
 import { LiveFrameBuffer } from "./live-frame-buffer";
+import type {
+  AnyTaskCallback,
+  BrowserRuntime,
+  RuntimeTaskAggregate,
+  RuntimeTaskMeta,
+  RuntimeTaskRun,
+  RuntimeTaskScheduler,
+} from "./runtime-task-recorder-types";
+
+export type {
+  RuntimeTaskHotspot,
+  RuntimeTaskRun,
+  RuntimeTaskScheduler,
+} from "./runtime-task-recorder-types";
 
 const MAX_TASK_RUNS = 240;
 const MAX_TASK_HOTSPOTS = 8;
@@ -6,71 +20,6 @@ const PERFORMANCE_SOURCE_PATTERN =
   /\/src\/(?:performance|components\/performance)\//;
 const PROFILER_CALLBACK_NAMES = new Set(["handleAnimationFrame"]);
 const SOURCE_PATH_SPLIT_PATTERN = /[():]/;
-
-type AnyTaskCallback = (...args: never[]) => unknown;
-
-export type RuntimeTaskScheduler =
-  | "animation-frame"
-  | "idle-callback"
-  | "interval"
-  | "timeout";
-
-export interface RuntimeTaskRun {
-  cadenceMs?: number;
-  delayMs?: number;
-  durationMs: number;
-  endedAt: number;
-  id: string;
-  isRecurring: boolean;
-  label: string;
-  scheduler: RuntimeTaskScheduler;
-  source?: string;
-  startedAt: number;
-}
-
-export interface RuntimeTaskHotspot {
-  averageDurationMs: number;
-  averageGapMs?: number;
-  isRecurring: boolean;
-  label: string;
-  maxDurationMs: number;
-  runCount: number;
-  scheduler: RuntimeTaskScheduler;
-  source?: string;
-  totalDurationMs: number;
-}
-
-interface RuntimeTaskMeta {
-  delayMs?: number;
-  id: string;
-  ignore: boolean;
-  isRecurring: boolean;
-  label: string;
-  scheduler: RuntimeTaskScheduler;
-  source?: string;
-}
-
-interface RuntimeTaskAggregate {
-  cadenceTotalMs: number;
-  gapCount: number;
-  isRecurring: boolean;
-  label: string;
-  lastStartedAt?: number;
-  maxDurationMs: number;
-  runCount: number;
-  scheduler: RuntimeTaskScheduler;
-  source?: string;
-  totalDurationMs: number;
-}
-
-type BrowserRuntime = Window &
-  typeof globalThis & {
-    requestIdleCallback?: (
-      callback: IdleRequestCallback,
-      options?: IdleRequestOptions
-    ) => number;
-    cancelIdleCallback?: (id: number) => void;
-  };
 
 const getNow = () => {
   if (
@@ -239,7 +188,7 @@ export class RuntimeTaskRecorder {
     }
 
     for (const [name, originalFn] of this.originalFns) {
-      (this.runtime as Record<string, unknown>)[name] = originalFn;
+      (this.runtime as unknown as Record<string, unknown>)[name] = originalFn;
     }
 
     this.originalFns.clear();
@@ -301,7 +250,12 @@ export class RuntimeTaskRecorder {
         return original(handler, delay, ...args);
       }
 
-      const meta = this.createTaskMeta(handler, scheduler, isRecurring, delay);
+      const meta = this.createTaskMeta(
+        handler as unknown as AnyTaskCallback,
+        scheduler,
+        isRecurring,
+        delay
+      );
 
       return original(
         (...callbackArgs: unknown[]) => {

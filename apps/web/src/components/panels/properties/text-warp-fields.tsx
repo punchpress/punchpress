@@ -134,7 +134,7 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
         <Button
           className="w-full"
           onClick={() =>
-            editor.updateSelectedNode({ warp: getDefaultWarp("none") })
+            editor.updateSelectedNode({ warp: getDefaultWarp("none", node) })
           }
           size="field"
           type="button"

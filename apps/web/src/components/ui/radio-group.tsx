@@ -15,7 +15,7 @@ function RadioGroup({ className = "", ...props }) {
   );
 }
 
-function Radio({ className = "", ...props }) {
+function Radio({ className = "", ...props }: BaseRadio.Root.Props) {
   return (
     <BaseRadio.Root
       className={cn(

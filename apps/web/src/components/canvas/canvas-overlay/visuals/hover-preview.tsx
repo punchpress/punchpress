@@ -50,8 +50,19 @@ export const CanvasHoverPreview = () => {
     return null;
   }
 
-  if (hoveredNodePreview.kind === "path") {
-    return <PathHoverPreview {...hoveredNodePreview} />;
+  if (
+    hoveredNodePreview.kind === "path" &&
+    "paths" in hoveredNodePreview &&
+    hoveredNodePreview.paths
+  ) {
+    return (
+      <PathHoverPreview
+        bbox={hoveredNodePreview.bbox}
+        bounds={hoveredNodePreview.bounds}
+        paths={hoveredNodePreview.paths}
+        transform={hoveredNodePreview.transform}
+      />
+    );
   }
 
   return <BoundsHoverPreview {...hoveredNodePreview} />;

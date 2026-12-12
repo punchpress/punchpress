@@ -1,5 +1,5 @@
 import type { DesktopUpdateStatus } from "@punchpress/desktop-ipc";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { ExportIcon } from "@/components/icons/documents";
 import { Icon as GlyphView } from "@/components/icons/icon";
 import { ErrorIcon, LoadingIcon, SuccessIcon } from "@/components/icons/status";
@@ -99,7 +99,7 @@ export const DesktopUpdateIndicator = () => {
   return (
     <div
       className="no-drag pointer-events-auto flex h-full shrink-0 items-center pr-2"
-      style={{ WebkitAppRegion: "no-drag" }}
+      style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
     >
       <Button
         aria-live="polite"

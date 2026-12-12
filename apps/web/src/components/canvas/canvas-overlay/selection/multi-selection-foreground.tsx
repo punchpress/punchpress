@@ -31,37 +31,14 @@ import {
   getCanvasDeepLeafNodeIdAtPoint,
   getCanvasVectorChildPathNodeIdAtPoint,
 } from "../vector-path/canvas-node-hit-target";
-
-const ROTATION_ZONE_SIZE = 56;
-const CORNERS = ["nw", "ne", "sw", "se"] as const;
-
-const handlePositionStyle = {
-  ne: { right: 0, top: 0 },
-  nw: { left: 0, top: 0 },
-  se: { bottom: 0, right: 0 },
-  sw: { bottom: 0, left: 0 },
-};
-
-const handleTransformStyle = {
-  ne: "translate(50%, -50%)",
-  nw: "translate(-50%, -50%)",
-  se: "translate(50%, 50%)",
-  sw: "translate(-50%, 50%)",
-};
-
-const rotationZoneStyle = {
-  ne: { right: -56, top: -56 },
-  nw: { left: -56, top: -56 },
-  se: { bottom: -56, right: -56 },
-  sw: { bottom: -56, left: -56 },
-};
-
-const resizeCursorClassName = {
-  ne: "canvas-cursor-scale",
-  nw: "canvas-cursor-scale",
-  se: "canvas-cursor-scale",
-  sw: "canvas-cursor-scale",
-};
+import {
+  CORNERS,
+  handlePositionStyle,
+  handleTransformStyle,
+  resizeCursorClassName,
+  ROTATION_ZONE_SIZE,
+  rotationZoneStyle,
+} from "./selection-handle-styles";
 
 const getCanvasPoint = (editor, clientX, clientY) => {
   const host = editor.hostRef;
@@ -193,7 +170,7 @@ export const CanvasMultiSelectionForeground = ({
   // Stable per node ids: the frame walks every selected leaf, and this
   // component re-renders on every drag frame.
   const selectFrame = useCallback(
-    (activeEditor) => {
+    (activeEditor: ReturnType<typeof useEditor>) => {
       return activeEditor.getSelectionTransformFrame(nodeIds, {
         includePreview: false,
       });
@@ -208,7 +185,9 @@ export const CanvasMultiSelectionForeground = ({
       resizeBounds: getResizePreviewBounds(editor, frame, nodeIds),
     };
   });
-  const overlayRotationDegrees = getTransformRotationDegrees(frame?.transform);
+  const overlayRotationDegrees = getTransformRotationDegrees(
+    (frame as { transform?: string } | null)?.transform
+  );
   // Overlay geometry projects through the live camera.
   const cameraRevision = useEditorViewportValue((activeEditor) =>
     activeEditor.getViewportPresentationRevision()

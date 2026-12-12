@@ -104,7 +104,7 @@ const getPathEditingToolbarActions = (editor, state) => {
     hasSelectedPathPoints &&
     !suppressAnchorPointActions
   ) {
-    const pointActions = [
+    const pointActions: SelectionToolbarAction[] = [
       {
         id: "delete-point",
         isActive: false,

@@ -8,12 +8,12 @@ const Popover = BasePopoverPrimitive.Root;
 const PopoverTrigger = BasePopoverPrimitive.Trigger;
 
 function PopoverContent({
-  align = "center",
+  align = "center" as BasePopoverPrimitive.Positioner.Props["align"],
   alignOffset = undefined,
   anchor = undefined,
   children,
   className = "",
-  side = "bottom",
+  side = "bottom" as BasePopoverPrimitive.Positioner.Props["side"],
   sideOffset = 4,
   // `flush` drops the padding for popups with edge-to-edge sections.
   variant = "default",
