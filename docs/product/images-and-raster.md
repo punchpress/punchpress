@@ -1,0 +1,89 @@
+---
+summary: Defines raster image nodes, external asset search/import, Brush/Eraser/Crop editing, and Pixel Selection (Marquee, Lasso, Magic Wand, Quick Selection, Color Range, Select Subject, Quick Mask, Generative Fill).
+read_when:
+  - changing image nodes, OS image drop, asset search, Brush, Eraser, Crop, or raster resize
+  - changing pixel selection tools, Select/Modify/Pixel commands, saved selections, Transform Selection, Quick Mask, or Generative Fill
+---
+
+# Images, Raster Editing & Pixel Selection
+
+## Image Nodes & Assets
+
+- **Import & assets:** PNG/JPG OS drops, clipboard pastes, and Command Menu
+  Assets search (`Cmd/Ctrl+K` → Assets; server-side provider preferring SVG →
+  PNG → JPG with infinite scroll and stale-query guards) create image nodes at
+  orientation-corrected natural pixel dimensions (never viewport-scaled copies).
+  Dropping/importing onto an artboard parents the image to it (scaling larger
+  images to fit while keeping natural pixel size).
+- **Bounds & resize:** Image nodes keep bitmap source (shared asset record
+  until edited; finite limit 16,384 px/side and 100 MP). Width/Height are linked
+  by default; resize previews live then resamples destructively once to integer
+  pixels on commit (Undo is the exact recovery path; `Resizing…` appears only
+  after ~150 ms; `Shift` handle drag preserves aspect ratio even when unlocked).
+- **Sampling & pixel grid:** Smooth interpolation while minified; switches to
+  pixel-preserving sampling at ≥2 logical screen pixels per source pixel; pixel
+  grid appears above 5 logical screen pixels per source pixel.
+
+## Brush (`B`), Eraser (`E`) & Crop
+
+- **Targeting:** Brush locks the active layer at pointer-down: paints writable
+  Rasters, materializes active empty layers on first intersection with their
+  Frame, or creates a child Raster when a Frame is active. Outside-only gestures
+  allocate nothing; hidden/locked/vector/text targets show a disabled cursor and
+  no-op. Eraser requires an active writable Raster and never creates/expands.
+- **Writable planes:** Frame-owned Rasters paint anywhere inside their Frame
+  (off-Frame segments clip before Dab generation); detached Rasters keep their
+  former Frame-sized writable plane; imported standalone Rasters paint within
+  their own canvas.
+- **Options:** Built-in presets (`Hard Round`, `Soft Round`, `Ink`, `Pencil`,
+  `Marker`, `Chalk`, `Grain`, `Pixel`) load into independent per-tool working
+  copies. `[` / `]` step brush size (overriding layer reorder while raster tool
+  is active); `Ctrl+Option`-drag resizes live around drag origin.
+- **Crop:** Modal framing on one selected Raster; non-destructive trim/extension
+  keeps hidden pixels and adds transparent area without moving/resampling pixels
+  (lifts Frame clipping during preview). `Enter`/Done/outside-click commits one
+  undo step; `Esc` cancels.
+
+## Pixel Selection
+
+An 8-bit coverage mask living on one plane (owning Frame in Frame-local pixels,
+or active standalone Raster pixels; 1 px/unit). Switching planes hides the
+selection without deleting it; resizing the plane hides it until Undo.
+
+- **Tools & combine modes** (`Shift` adds, `Option` subtracts, `Shift+Option`
+  intersects; drag inside in Replace mode moves outline; arrow nudges 1/10 px):
+  - **Marquee (`M`, `Shift+M`):** Rectangular/Elliptical, whole pixels, feather,
+    anti-alias (`Shift` 1:1, `Option` center, `Space` move marquee).
+  - **Lasso (`L`, `Shift+L`):** Freehand (`Option` keeps open for straight/free
+    hybrid), Polygonal (`Shift` 45°, `Backspace` undo corner), Magnetic (snaps
+    to visible Raster edges; Width/Contrast/Frequency).
+  - **Quick Selection (`W`) & Magic Wand (`Shift+W`):** Sample active Raster or
+    Sample All Layers (visible Rasters only). Wand uses Tolerance (0–255,
+    default 32), Contiguous, Anti-alias. Quick Selection paints live-growing
+    regions (`[`/`]` brush size, `Option` subtracts).
+  - **Color Range & Select Subject:** Modal Color Range dialog samples colors
+    with Fuzziness (0–200, default 40) and grayscale preview; Select Subject
+    uses app service or edge flood fallback.
+- **Commands:** `Cmd+A` (Select All on plane), `Cmd+D` (Deselect), `Cmd+Shift+D`
+  (Reselect), `Cmd+Shift+I` (Inverse), Modify (`Feather` `Shift+F6`, `Expand`,
+  `Contract`, `Smooth`, `Border`), `Transform Selection` (8-handle move/scale/
+  rotate, bilinear resample on commit), and `Save`/`Load Selection` (persisted
+  as `Alpha N` channels in SVG/folder documents).
+- **Pixel commands** (act on visible unlocked active Raster, weighted by
+  coverage; one undo step each): `Delete`/`Backspace` clear (no-op on non-Raster
+  layers), `Option+Backspace` foreground fill, `Cmd+Backspace` white fill,
+  `Shift+Backspace`/`Shift+F5` Fill dialog, `Cmd+C/X/V` copy/cut/paste pixels,
+  `Cmd+J`/`Cmd+Shift+J` Layer via Copy/Cut, `Image > Crop` trims plane to
+  selection bounds, and **Generative Fill** (in Contextual Task Bar when AI
+  service is configured; lands as masked Raster above active layer).
+- **Quick Mask (`Q`):** Shows 50% red tint over unselected pixels; Brush paints
+  coverage (black unselects, white selects), Eraser selects. Pixel commands are
+  disabled while Quick Mask is active.
+- **History & ants:** Selection edits are undoable without dirtying the document
+  (saved channels do dirty it); marching ants draw at 50% coverage (1 px dash).
+
+## Related
+
+- [Raster runtime internals](../internals/raster-runtime.md)
+- [Raster engine contracts](../reference/raster-engine-contracts.md)
+- [Appearance & masks](appearance-and-masks.md)

@@ -1,8 +1,8 @@
 ---
-summary: Defines SVG export expectations for visible editable nodes, artboard crop boundaries, vector surfaces, text outlining, and production output.
+summary: Defines SVG export contracts, Chromium print-renderer behavior, and the headless `@punchpress/render` CLI and API for PNG/SVG output.
 read_when:
-  - changing engine export code, selected artboard export, SVG serialization, or text/vector bake behavior
-  - debugging exported SVG bounds, hidden nodes, missing artboard clipping, or editable-source metadata assumptions
+  - changing engine export code, selected artboard export, SVG serialization, or `packages/render`
+  - rendering a document headlessly (CLI, server, agent screenshots) or debugging export/render mismatches
 ---
 
 # SVG Export
@@ -40,3 +40,32 @@ Chromium is the print renderer, and export targets what it draws.
   and its shadows still paint.
 - Layer masks are alpha-coded PNGs inside `<mask mask-type="alpha">`. A tool
   that ignores `mask-type` and reads luminance hides the masked layer.
+
+## Headless Render (`@punchpress/render`)
+
+`@punchpress/render` runs the engine's SVG export in Node/Bun and rasterizes in
+headless Chromium (`playwright-core` `chromium-headless-shell`) using the same
+`rasterizeSvg` path as in-app Export.
+
+```bash
+punchpress render doc.svg --frame Print --font Brand.otf --dpi 300 --out print.png
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--frame <id\|name>` | Frame (artboard) at native size (unique name). |
+| `--node <id\|name>` | One node's drawn ink (rotation, effects, group children), snapped out to whole units. |
+| `--region x,y,w,h` | Box in document units (frame-relative with `--frame`). |
+| `--format png\|svg` | Defaults to `--out` extension. |
+| `--scale <n>` | Pixels per document unit (default `1`). |
+| `--dpi <n>` | PNG `pHYs` (default `300` for frames, `72 * scale` otherwise). |
+| `--fonts <dir>`, `--font <file>` | `.otf`, `.ttf`, `.woff` faces (repeatable). |
+
+### Programmatic API & Rules
+
+- `renderDocument(request)` renders once; `createRenderer({ timeoutMs })` reuses one Chromium (`{ render, close }`). Request accepts `{ document, target, format, scale, dpi, fontFaces }` and returns `{ bytes, width, height, mimeType }`.
+- SVG output never launches Chromium and preserves `punch:*` metadata; PNG strips it.
+- Every visible text face in the target must match `fontFaces` by family, weight, and style, or `MissingDocumentFontsError` is thrown.
+- Remote/file image assets are inlined before rasterizing (unreadable fails); hidden targets, empty regions, and non-positive scale/dpi are rejected.
+- PNG limits: 16,384 px per side and 100 MP (`RenderLimitError` reports max fitting scale; nothing clamps).
+- Software raster + forced sRGB produces byte-identical PNGs for the same Chromium/OS/CPU. On Linux: `bunx playwright install --with-deps chromium-headless-shell`.

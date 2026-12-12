@@ -1,0 +1,68 @@
+---
+summary: Defines the shared PunchPress node model, source kinds, empty layers, group containers, and Layers panel interaction and hierarchy rules.
+read_when:
+  - changing node source kinds, empty layers, grouping/ungrouping, drill-in, layer tree ordering, visibility, thumbnails, or layer context menus
+  - adding a new node type or container family
+---
+
+# Layers & Nodes
+
+## Shared Node Model & Source Kinds
+
+Every design object on the canvas is a node with stable identity, paint-order
+index, visibility, opacity, and transform. Nodes remain editable source content
+until export and expose a `sourceKind` through `NodeCapabilities`:
+
+| Source kind | Node families |
+| --- | --- |
+| `empty` | New layers before their first content action (non-exporting). |
+| `raster` | `image` nodes (bitmap-backed; never pretend to be vector). |
+| `vector` | `shape`, `path`, and `vector` nodes. |
+| `text` | Live `text` nodes. |
+| `container` | `group` nodes. |
+| `artboard` | `artboard` production surfaces. |
+
+- New layers start empty; the first content action sets their source kind (Brush
+  intersecting the parent Frame materializes an image layer).
+- Detaching a Frame-owned Raster to root snapshots its former Frame-sized
+  writable canvas so it stays finite without shrinking to painted bounds.
+
+## Groups
+
+- A group is a named container of one or more child layers (including nested
+  groups); removing its last child removes the group automatically.
+- Group bounds equal the outer bounds of visible children and update live.
+- Clicking visible grouped content selects the group; selected groups move,
+  scale, and rotate as one object preserving child arrangement.
+- Double-clicking a selected group drills in so clicks target visible
+  descendants (passing through nested groups when clearly targeting a child);
+  exiting restores normal group selection.
+- Selecting a group exposes object controls and aggregate selection colors
+  (descendant fills/strokes/shadows plus the group's own shadows).
+
+## Layers Panel
+
+- Reflects canonical paint order (top row paints in front) and stays synced with
+  canvas selection and the persistent `activeLayerId` (clearing canvas selection
+  hides transform chrome while keeping the active layer highlighted).
+- Supports rename, reorder/reparent (respecting artboard/group/vector rules),
+  visibility toggle, delete, expand/collapse for containers, and context menus.
+- Vector parent rows expand to show editable child paths; compound vectors show
+  their compound menu on the thumbnail slot (clicking the name targets content).
+- **Mask & clipping gestures** (thumbnails redraw when idle so painting never
+  stalls):
+
+| Gesture | Action |
+| --- | --- |
+| Click content thumbnail | Select layer and target content |
+| Click mask thumbnail | Target mask for editing (corner brackets show active target) |
+| Shift-click mask thumbnail | Disable or enable mask (red X when disabled) |
+| Alt-click layer mask thumbnail | Toggle mask-only grayscale view |
+| Click chain icon | Link or unlink mask |
+| Alt-click boundary between rows | Clip or release upper row (clip arrow + underlined base name) |
+
+## Related
+
+- [Artboards](artboards.md)
+- [Appearance & masks](appearance-and-masks.md)
+- [Editor API & node capabilities](../reference/editor-api.md)

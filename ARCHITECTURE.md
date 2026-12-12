@@ -1,0 +1,66 @@
+# PunchPress Architecture
+
+PunchPress is a headless vector/raster design engine with declarative UI shells.
+All durable state, geometry, tool state machines, history, and export live in the
+engine; React and Electron are thin projection and platform boundaries.
+
+## Package & Layer DAG
+
+Dependencies flow strictly downward. Cycles and upward imports are forbidden.
+
+| Layer | Depends On | Owns | Forbidden |
+| --- | --- | --- | --- |
+| `packages/store` | *(none)* | Reactive record store, diffs, queries | Any external dep, DOM, React |
+| `packages/punch-schema` | `store` | Canonical records, `punch:*` SVG codecs, `punchpress.json` manifest, clipboard codecs | DOM, React, Paper.js, Electron |
+| `packages/engine` | `punch-schema`, `store` | Headless `Editor`, typed `NodeUtil` / `NodeCapabilities` polymorphism, `StateNode` tools, Paper.js geometry, SVG/PNG export | **0 React imports**, DOM layout coupling |
+| `packages/render` | `engine`, `punch-schema` | Headless Canvas2D/SVG rendering and CLI export | React, Electron |
+| `apps/web/src/editor-react` & `apps/web/src/platform` | `engine` | React bridge (`useEditor`, `useEditorValue`), browser/Electron platform adapters, **the only home for `useEffect`, DOM listeners, and Electron IPC bridges** | Domain math, tool state machines |
+| `apps/web/src/components` | `editor-react` | Declarative UI projection (`canvas/`, `panels/`, `ui/`) | **0 `paper` imports, 0 tool state machines, 0 `useEffect`** |
+| `apps/desktop/src-electron` | Shared typed IPC contract ↔ `apps/web/src/platform` | Native menus, filesystem, local fonts, auto-updater, window lifecycle | Direct renderer state access, untyped IPC channels |
+
+Auxiliary packages (`packages/sync-core`, `packages/react`, `packages/agent`,
+`apps/sync-server`) sit alongside the same DAG: sync and agent protocol layers
+depend on `store`/`punch-schema`/`engine` and never pull React or Electron inward.
+
+## Target Engine Domain Layout
+
+`packages/engine/src/` converges from horizontal utility folders into 9 cohesive
+vertical domains:
+
+- `nodes/` — Typed `NodeUtil` / `NodeCapabilities` implementations (`artboard`, `group`, `text`, `shape`, `path`, `vector`, `image`).
+- `tools/` — Hierarchical `StateNode` tool state machines (`select`, `hand`, `pen`, `node`, `text`, `shape`, `brush`, `eraser`, `crop`, pixel selection).
+- `document/` — `punch:*` SVG serialization/hydration, workspace manifest, SVG/image import, SVG/PNG export, clipboard.
+- `selection/` — Selection state, hit testing, spatial queries, snapping, transform sessions.
+- `appearance/` — Ordered fills/strokes/drop-shadows, blend modes, effects, masks, clip groups.
+- `raster/` — Finite resident Canvas2D raster runtime, brush/eraser execution, pixel-selection masks, patch history.
+- `viewport/` — Infinite canvas camera, zoom/pan, culling, coordinate conversion.
+- `collaboration/` — Live sync bindings, presence, comments.
+- `history/` — Structured undo/redo marks, squashing, transactional patches.
+
+## Core Invariants (Mechanically Enforced)
+
+1. **Strict TypeScript everywhere.** `strict: true` across all packages and apps,
+   ratcheted from current baseline until 100%.
+2. **Thin root, deep modules.** Keep modules cohesive and under ~300 LoC. `Editor`
+   is a thin root coordinator delegating to typed domain slices and `NodeUtil`
+   polymorphism—not a god class or `switch (node.type)` sprawl.
+3. **No ordinary code comments in product code.** Do not write prose comments
+   explaining *what* or *why* in implementation files; rename identifiers, tighten
+   types, or split functions so the code is self-evident. Reserve comments only
+   for non-obvious external/browser workarounds or formal doc contracts.
+4. **Evidence before confidence.** Every change is verified by compiler
+   (`typecheck`), boundary lint (`check`), doc integrity (`docs:check`), targeted
+   unit/contract tests, and real browser or Electron E2E proof when UI or runtime
+   wiring changes.
+5. **Single behavior path.** GUI interactions, contract tests, CLI renderers, and
+   AI agents converge on the same `Editor` command and query surface.
+
+## Active Migration Debt (Phases 1–3 Ratchets)
+
+Tracked debt being burned down toward the invariants above:
+
+- **TypeScript strictness:** `strict: false` across workspace `tsconfig.json` files (`packages/engine`, `apps/web`, etc.) and missing `apps/desktop/tsconfig.json`.
+- **Monolithic `Editor`:** `packages/engine/src/editor.ts` is ~3.5k LoC and must be split into thin delegation over vertical domain slices.
+- **Paper.js in UI layer:** 25-file `apps/web/src/components/canvas/canvas-overlay/vector-path/` session still owns Paper.js interaction logic inside `components/canvas/`.
+- **Scattered React effects:** 101 `useEffect` calls in `apps/web/src/` to be consolidated into `editor-react/` and `platform/` (0 in `components/`).
+- **Horizontal engine folders:** 34 top-level folders in `packages/engine/src/` collapsing into the 9 vertical domains above.
