@@ -47,7 +47,7 @@ export const largeSvgResizeBenchmark: PerformanceBenchmarkDefinition = {
       editor.updateResizeSelection(session, { scale });
     }
 
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
   },
   usesScratchDocument: true,
 };

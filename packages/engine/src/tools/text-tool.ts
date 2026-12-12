@@ -1,7 +1,13 @@
-import { selectToolFromShortcut, Tool } from "./tool";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerDownInfo,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
 export class TextTool extends Tool {
-  onCanvasPointerDown({ point }) {
+  onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {
     if (this.editor.editingNodeId) {
       this.editor.finalizeEditing();
       return;
@@ -10,7 +16,7 @@ export class TextTool extends Tool {
     this.editor.addTextNode(point);
   }
 
-  onNodePointerDown({ node, ...info }) {
+  onNodePointerDown({ node, ...info }: ToolNodePointerDownInfo) {
     if (node?.type !== "text") {
       return super.onNodePointerDown({ node, ...info });
     }
@@ -18,7 +24,7 @@ export class TextTool extends Tool {
     this.editor.startEditing(node);
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

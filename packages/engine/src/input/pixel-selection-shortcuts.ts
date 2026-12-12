@@ -1,4 +1,13 @@
+import type { Editor } from "../editor";
+import type { PixelSelectionManager } from "../managers/pixel-selection-manager";
 import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
+
+interface PixelSelectionShortcut {
+  applies: (selection: PixelSelectionManager) => boolean;
+  key: string;
+  run: (selection: PixelSelectionManager) => void;
+  shiftKey: boolean;
+}
 
 /**
  * Select menu shortcuts. They own their keys while a selection tool is
@@ -6,7 +15,7 @@ import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
  * All from any tool whenever the active layer sits on a plane; elsewhere it
  * keeps its default.
  */
-const PIXEL_SELECTION_SHORTCUTS = [
+const PIXEL_SELECTION_SHORTCUTS: PixelSelectionShortcut[] = [
   {
     applies: (selection) => Boolean(selection.getPlane()),
     key: "a",
@@ -33,7 +42,11 @@ const PIXEL_SELECTION_SHORTCUTS = [
   },
 ];
 
-export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
+export const handlePixelSelectionShortcutKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) {
     return false;
   }
@@ -60,7 +73,11 @@ export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
  * Color Range is modal in Photoshop: while it is open Enter is OK, Esc is
  * Cancel, Space still pans, and every other shortcut is swallowed.
  */
-export const handleColorRangeKeyDown = (editor, event, key) => {
+export const handleColorRangeKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   const { colorRange } = editor.pixelSelection;
 
   if (!colorRange.state || event.code === "Space") {
@@ -76,12 +93,12 @@ export const handleColorRangeKeyDown = (editor, event, key) => {
   return true;
 };
 
-const NUDGES = {
+const NUDGES: Record<string, { x: number; y: number }> = {
   ArrowDown: { x: 0, y: 1 },
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
   ArrowUp: { x: 0, y: -1 },
-} as const;
+};
 
 const TRANSFORM_PASS_THROUGH_CODES = new Set([
   "AltLeft",
@@ -100,7 +117,11 @@ const TRANSFORM_PASS_THROUGH_CODES = new Set([
  * commits, Esc cancels, arrows nudge the box (Shift: 10 px). Space pans
  * and Undo still drops the transform; other shortcuts wait for the commit.
  */
-export const handleSelectionTransformKeyDown = (editor, event, key) => {
+export const handleSelectionTransformKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   const { transform } = editor.pixelSelection;
   const isUndo =
     (event.metaKey || event.ctrlKey) && (key === "z" || key === "y");
@@ -128,12 +149,20 @@ export const handleSelectionTransformKeyDown = (editor, event, key) => {
 };
 
 /** Keys owned by an open Color Range dialog or Transform Selection. */
-export const handlePixelSelectionModalKeyDown = (editor, event, key) =>
+export const handlePixelSelectionModalKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) =>
   handleColorRangeKeyDown(editor, event, key) ||
   handleSelectionTransformKeyDown(editor, event, key);
 
 /** Q toggles Quick Mask, as in Photoshop, whatever tool is active. */
-export const handleQuickMaskKeyDown = (editor, event, key) => {
+export const handleQuickMaskKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   if (key !== "q" || event.shiftKey) {
     return false;
   }

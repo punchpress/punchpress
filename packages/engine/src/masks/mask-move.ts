@@ -1,18 +1,20 @@
+import type { LayerMaskDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { multiplyMatrix } from "../transform/node-transform-matrix";
 import { translation } from "./mask-rebase";
 import { fromMatrixArray, toMatrixArray } from "./mask-space";
-import { getMaskTarget, type MaskPart } from "./mask-target";
+import { getMaskTarget, type MaskableNode, type MaskPart } from "./mask-target";
 
 export interface MovableMask {
   nodeId: string;
   part: Exclude<MaskPart, "content">;
-  placement: readonly number[];
+  placement: NonNullable<LayerMaskDocument["placement"]>;
 }
 
 // What the move tool moves instead of the selection, as in Photoshop: the
 // active layer's targeted mask when it is unlinked from the layer.
 export const getMovableMask = (
-  editor,
+  editor: Editor,
   nodeIds: readonly string[]
 ): MovableMask | null => {
   const target = getMaskTarget(editor);
@@ -33,9 +35,9 @@ export const getMovableMask = (
 // layer: the targeted mask, else its pixel mask, else its vector mask.
 // Linked masks move only with their layer.
 export const moveMask = (
-  editor,
+  editor: Editor,
   delta: { x: number; y: number },
-  nodeId = editor.activeLayerId
+  nodeId: string | null | undefined = editor.activeLayerId
 ) => {
   const node = nodeId ? editor.getNode(nodeId) : null;
   const target = getMaskTarget(editor);
@@ -58,7 +60,7 @@ export const moveMask = (
 // Puts the mask `delta` away from where `movable` captured it, so drag
 // previews can rewrite it every frame from the same start.
 export const placeMovedMask = (
-  editor,
+  editor: Editor,
   movable: MovableMask,
   delta: { x: number; y: number }
 ) => {
@@ -69,19 +71,22 @@ export const placeMovedMask = (
     )
   );
 
-  editor.getState().updateNodeById(movable.nodeId, (node) => ({
-    ...node,
-    [movable.part]: { ...node[movable.part], placement },
-  }));
+  editor.getState().updateNodeById(movable.nodeId, (node: NodeDocument) => {
+    const maskable = node as MaskableNode;
+    return {
+      ...node,
+      [movable.part]: { ...maskable[movable.part], placement },
+    };
+  });
 };
 
 const getUnlinkedMask = (
-  node,
+  node: NodeDocument | null | undefined,
   part: MovableMask["part"]
 ): MovableMask | null => {
-  const mask = node?.[part];
+  const mask = (node as MaskableNode | null | undefined)?.[part];
 
-  return mask && !mask.linked && mask.placement
+  return node && mask && !mask.linked && mask.placement
     ? { nodeId: node.id, part, placement: mask.placement }
     : null;
 };

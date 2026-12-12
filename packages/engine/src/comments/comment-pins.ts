@@ -1,4 +1,5 @@
 import type { CommentThreadRecord } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getAnchorPinPoint } from "./anchor-geometry";
 import {
   type CommentThreadStatus,
@@ -20,7 +21,7 @@ export interface CommentPin {
 
 const FAN_OUT_PX = 26;
 
-export const getCommentPins = (editor): CommentPin[] => {
+export const getCommentPins = (editor: Editor): CommentPin[] => {
   const { openThreadId, showResolved } = editor.getState().comments;
   const fanIndexByNode = new Map<string, number>();
   const pins: CommentPin[] = [];

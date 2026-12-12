@@ -46,7 +46,7 @@ const separatePassesByDraws = new WeakMap<
 // stack paints them (`styleNodeId`), and that child's opacity becomes the
 // object's group opacity. Node opacity is applied by the caller.
 export const buildAppearanceObjects = (
-  node,
+  node: { id: string; opacity?: number } | null | undefined,
   geometry: PaintGeometry | null | undefined,
   getNode: (nodeId: string) => unknown
 ): readonly AppearanceObject[] => {

@@ -1,4 +1,7 @@
-const getViewportBounds = (editor) => {
+import type { Editor } from "../editor";
+import type { EditorViewport } from "../state/store/editor-store-types";
+
+const getViewportBounds = (editor: Editor) => {
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
@@ -20,7 +23,7 @@ const getViewportBounds = (editor) => {
   };
 };
 
-export const getViewportCenter = (editor) => {
+export const getViewportCenter = (editor: Editor) => {
   const bounds = getViewportBounds(editor);
 
   if (!bounds) {
@@ -35,7 +38,10 @@ export const getViewportCenter = (editor) => {
 
 export const getViewportWorldBounds = getViewportBounds;
 
-export const setViewport = (editor, viewport) => {
+export const setViewport = (
+  editor: Editor,
+  viewport: Partial<EditorViewport>
+) => {
   const previousViewport = editor.viewportState;
   const nextViewport = {
     x: viewport.x ?? previousViewport.x,

@@ -1,3 +1,4 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { RasterRect } from "./contracts";
 
 export interface RasterNodeSnapshot {
@@ -11,8 +12,24 @@ export interface RasterNodeSnapshot {
 // Encodes a raster node's resident surface (committed pixels only). Null
 // when the node has no resident surface, so its asset is already current.
 export const snapshotRasterNode = async (
-  editor,
-  node
+  editor: {
+    rasterSurface?: {
+      getSurfaceGeometry?: (
+        nodeId: string,
+        sourceBounds: RasterRect
+      ) => { bounds?: RasterRect } | null | undefined;
+      snapshotSurfaceAsync?: (
+        nodeId: string,
+        bounds: RasterRect,
+        sourceBounds: RasterRect
+      ) => Promise<{
+        pixelHeight: number;
+        pixelWidth: number;
+        src: string;
+      } | null>;
+    } | null;
+  },
+  node: ImageNodeDocument
 ): Promise<RasterNodeSnapshot | null> => {
   const sourceBounds = {
     height: node.baseHeight ?? node.height,

@@ -1,5 +1,7 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import { incrementPerfCounter } from "../perf/perf-hooks";
 import { PERF_COUNTERS } from "../perf/perf-labels";
+import type { RasterRect } from "../raster/contracts";
 
 export const TRANSPARENT_1PX_PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
@@ -16,7 +18,7 @@ export const canScheduleRasterFrame = () => {
   return typeof window !== "undefined";
 };
 
-export const createCanvas = (width, height) => {
+export const createCanvas = (width: number, height: number) => {
   if (!hasRasterRuntime()) {
     return null;
   }
@@ -27,7 +29,13 @@ export const createCanvas = (width, height) => {
   return canvas;
 };
 
-export const getRasterCanvasBounds = (node, sourceRect = null) => {
+export const getRasterCanvasBounds = (
+  node: Pick<
+    ImageNodeDocument,
+    "baseHeight" | "baseWidth" | "baseX" | "baseY" | "height" | "width"
+  >,
+  sourceRect: RasterRect | null = null
+): RasterRect => {
   if (sourceRect) {
     return sourceRect;
   }
@@ -47,7 +55,19 @@ export const getRasterCanvasBounds = (node, sourceRect = null) => {
   };
 };
 
-export const loadImageToCanvas = (node, sourceRect = null) => {
+export interface LoadedRasterCanvas {
+  canvas: HTMLCanvasElement;
+  context: CanvasRenderingContext2D | null;
+  offset: RasterRect;
+}
+
+export const loadImageToCanvas = (
+  node: Pick<
+    ImageNodeDocument,
+    "baseHeight" | "baseWidth" | "baseX" | "baseY" | "height" | "src" | "width"
+  >,
+  sourceRect: RasterRect | null = null
+): Promise<LoadedRasterCanvas | null> => {
   const bounds = getRasterCanvasBounds(node, sourceRect);
   const canvas = createCanvas(bounds.width, bounds.height);
 
@@ -57,7 +77,9 @@ export const loadImageToCanvas = (node, sourceRect = null) => {
 
   const context = canvas.getContext("2d", { willReadFrequently: true });
 
-  if (!(context && node.src)) {
+  const src = node.src;
+
+  if (!(context && src)) {
     return Promise.resolve({ canvas, context, offset: bounds });
   }
 
@@ -81,11 +103,14 @@ export const loadImageToCanvas = (node, sourceRect = null) => {
       resolve({ canvas, context, offset: bounds });
     });
 
-    image.src = node.src;
+    image.src = src;
   });
 };
 
-export const createTransparentImageDataUrl = (width, height) => {
+export const createTransparentImageDataUrl = (
+  width: number,
+  height: number
+) => {
   const canvas = createCanvas(width, height);
 
   if (!canvas) {
@@ -96,16 +121,16 @@ export const createTransparentImageDataUrl = (width, height) => {
   return canvas.toDataURL("image/png");
 };
 
-export const requestRasterFrame = (callback) => {
+export const requestRasterFrame = (callback: FrameRequestCallback) => {
   if (!canScheduleRasterFrame()) {
-    callback();
+    callback(getNow());
     return 0;
   }
 
   return window.requestAnimationFrame(callback);
 };
 
-export const cancelRasterFrame = (frameId) => {
+export const cancelRasterFrame = (frameId: number) => {
   if (!(frameId && canScheduleRasterFrame())) {
     return;
   }
@@ -113,7 +138,7 @@ export const cancelRasterFrame = (frameId) => {
   window.cancelAnimationFrame(frameId);
 };
 
-export const dispatchRasterEvent = (eventName) => {
+export const dispatchRasterEvent = (eventName: string) => {
   if (!canScheduleRasterFrame()) {
     return;
   }

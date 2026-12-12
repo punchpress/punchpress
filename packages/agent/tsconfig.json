@@ -9,8 +9,8 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "target": "ES2020"
   },
-  "include": ["src"]
+  "include": ["src", "../engine/src/opentype.d.ts"]
 }

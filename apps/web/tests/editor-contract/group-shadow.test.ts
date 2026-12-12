@@ -209,7 +209,7 @@ describe("group shadows", () => {
     ]);
 
     editor.setSelectedNodes(["g"]);
-    editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
+    void editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
 
     expect(editor.getNode("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
     expect(editor.getNode("g")?.effects?.[0]).toMatchObject({

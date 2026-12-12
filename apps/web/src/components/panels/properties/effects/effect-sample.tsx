@@ -65,7 +65,10 @@ export const EffectSample = ({
       viewBox={viewBox}
     >
       <CanvasEffectOwner
-        effects={getLeafEffectPresentation(face, art)}
+        effects={getLeafEffectPresentation(
+          face as Parameters<typeof getLeafEffectPresentation>[0],
+          art as Parameters<typeof getLeafEffectPresentation>[1]
+        )}
         idPrefix={prefix}
       >
         <CanvasAppearanceObjects

@@ -1,8 +1,10 @@
 import {
   effectsSchema,
   MAX_EFFECTS,
+  type NodeDocument,
   parseColor,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { clamp } from "../primitives/math";
 import {
   canOwnEffects,
@@ -26,7 +28,7 @@ const MAX_OFFSET = 10_000;
 // Effect commands target the nodes that own effects: a vector keeps its own
 // effects (never its child paths), a path inside a vector routes to the
 // vector, and groups own effects directly.
-export const getEffectTargetNodeIds = (editor, nodeIds: string[]) => {
+export const getEffectTargetNodeIds = (editor: Editor, nodeIds: string[]) => {
   const targets = nodeIds.flatMap((nodeId) => {
     const node = editor.getNode(nodeId);
     const parent = node ? editor.getNode(node.parentId) : null;
@@ -41,23 +43,27 @@ export const getEffectTargetNodeIds = (editor, nodeIds: string[]) => {
   return [...new Set(targets)];
 };
 
-export const canExtrude = (editor, nodeIds = editor.selectedNodeIds) => {
+export const canExtrude = (
+  editor: Editor,
+  nodeIds: string[] = editor.selectedNodeIds
+) => {
   const ids = getEffectTargetNodeIds(editor, nodeIds);
   return (
     ids.length > 0 &&
     ids.every((id) => {
       const node = editor.getNode(id);
-      return (
-        node.type === "text" || node.type === "shape" || node.type === "path"
+      return Boolean(
+        node &&
+        (node.type === "text" || node.type === "shape" || node.type === "path")
       );
     })
   );
 };
 
 export const addEffect = (
-  editor,
+  editor: Editor,
   kind: Effect["kind"] = "drop-shadow",
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   if (kind === "extrude" && !canExtrude(editor, nodeIds)) return false;
   return updateEffects(editor, nodeIds, (effects) => {
@@ -75,10 +81,10 @@ export const addEffect = (
 };
 
 export const updateEffect = (
-  editor,
+  editor: Editor,
   index: number,
   patch: EffectPatch,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     const effect = effects[index];
@@ -91,9 +97,9 @@ export const updateEffect = (
 };
 
 export const removeEffect = (
-  editor,
+  editor: Editor,
   index: number,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     return effects[index]
@@ -103,10 +109,10 @@ export const removeEffect = (
 };
 
 export const moveEffect = (
-  editor,
+  editor: Editor,
   index: number,
   toIndex: number,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     if (!(effects[index] && effects[toIndex]) || index === toIndex) {
@@ -125,9 +131,9 @@ export const moveEffect = (
 // Replaces whole effect stacks (resolving mixed stacks, automation). The
 // input must validate.
 export const setEffects = (
-  editor,
+  editor: Editor,
   effects: readonly Effect[],
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   const result = effectsSchema.safeParse(effects);
 
@@ -145,7 +151,7 @@ export const setEffects = (
 // One history step for every target. Targets the update cannot apply to are
 // left unchanged.
 const updateEffects = (
-  editor,
+  editor: Editor,
   nodeIds: string[],
   update: (effects: readonly Effect[]) => readonly Effect[] | null
 ) => {
@@ -164,7 +170,7 @@ const updateEffects = (
     return false;
   }
 
-  editor.updateNodes([...nextById.keys()], (node) => {
+  editor.updateNodes([...nextById.keys()], (node: NodeDocument) => {
     return { effects: nextById.get(node.id) };
   });
 

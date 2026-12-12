@@ -40,24 +40,24 @@ const BRUSH_SEED_RANGE = { max: 0xffff_ffff, min: 0 };
 const HEX_COLOR_REGEX = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const RGB_COLOR_REGEX = /^rgba?\(\s*([^)]+)\)$/i;
 
-const clamp = (value, min, max) => {
+const clamp = (value: number, min: number, max: number) => {
   return Math.min(max, Math.max(min, value));
 };
 
-const roundSetting = (value, precision = 3) => {
+const roundSetting = (value: number, precision = 3) => {
   const multiplier = 10 ** precision;
 
   return Math.round(value * multiplier) / multiplier;
 };
 
-const expandShortHex = (hex) => {
+const expandShortHex = (hex: string) => {
   return hex
     .split("")
     .map((part) => `${part}${part}`)
     .join("");
 };
 
-const normalizeHexColor = (value) => {
+const normalizeHexColor = (value: string) => {
   const match = value.trim().match(HEX_COLOR_REGEX);
 
   if (!match) {
@@ -69,7 +69,7 @@ const normalizeHexColor = (value) => {
   return `#${hex.toUpperCase()}`;
 };
 
-const parseRgbColor = (value) => {
+const parseRgbColor = (value: string) => {
   const match = value.trim().match(RGB_COLOR_REGEX);
 
   if (!match) {
@@ -92,7 +92,9 @@ const parseRgbColor = (value) => {
   };
 };
 
-export const getBrushColorRgb = (color) => {
+export const getBrushColorRgb = (
+  color: string | null | undefined
+): { b: number; g: number; r: number } => {
   const normalizedHex = normalizeHexColor(color || "");
 
   if (normalizedHex) {
@@ -110,7 +112,7 @@ export const getBrushColorRgb = (color) => {
   );
 };
 
-const normalizeBrushColor = (color, fallback) => {
+const normalizeBrushColor = (color: unknown, fallback: string) => {
   if (typeof color !== "string") {
     return fallback;
   }
@@ -124,7 +126,11 @@ const normalizeBrushColor = (color, fallback) => {
   return parseRgbColor(color) ? color : fallback;
 };
 
-const normalizeBrushNumber = (value, range, fallback) => {
+const normalizeBrushNumber = (
+  value: unknown,
+  range: { max: number; min: number },
+  fallback: number
+) => {
   const numberValue = Number(value);
 
   if (!Number.isFinite(numberValue)) {
@@ -135,8 +141,8 @@ const normalizeBrushNumber = (value, range, fallback) => {
 };
 
 export const normalizeBrushSettings = (
-  patch,
-  baseSettings = DEFAULT_BRUSH_SETTINGS
+  patch: Partial<RasterStrokeSettings> & Record<string, unknown>,
+  baseSettings: RasterStrokeSettings = DEFAULT_BRUSH_SETTINGS
 ) => {
   const nextSettings = { ...baseSettings };
 
@@ -258,7 +264,8 @@ export const normalizeBrushSettings = (
 /** Next brush size one step up or down, snapped to that tier's step. */
 export const getSteppedBrushSize = (size: number, direction: 1 | -1) => {
   const tierSize = direction > 0 ? size : size - 1e-6;
-  const { step } = BRUSH_SIZE_STEP_TIERS.find((tier) => tierSize < tier.below);
+  const step =
+    BRUSH_SIZE_STEP_TIERS.find((tier) => tierSize < tier.below)?.step ?? 250;
   const next =
     direction > 0
       ? Math.floor(size / step) * step + step

@@ -1,8 +1,12 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
 import { isContainerNode } from "../nodes/node-tree";
+import type { Bounds, BoundsEdges } from "../primitives/geometry-types";
+import type { ClipboardContentInput } from "../state/store/editor-store-types";
 import {
   getViewportCenter,
   getViewportWorldBounds,
@@ -10,14 +14,14 @@ import {
 
 export const PASTE_STEP = 120;
 
-const getBoundsCenter = (bounds) => {
+const getBoundsCenter = (bounds: Bounds) => {
   return {
     x: bounds.minX + bounds.width / 2,
     y: bounds.minY + bounds.height / 2,
   };
 };
 
-const getNodeContentBounds = (node) => {
+const getNodeContentBounds = (node: NodeDocument | null | undefined) => {
   if (!node || isContainerNode(node)) {
     return null;
   }
@@ -27,8 +31,10 @@ const getNodeContentBounds = (node) => {
   return getNodeFrameFromGeometry(node, geometry, "transform")?.bounds || null;
 };
 
-const getContentBounds = (nodes) => {
-  const bounds = nodes.map(getNodeContentBounds).filter(Boolean);
+const getContentBounds = (nodes: readonly NodeDocument[]) => {
+  const bounds = nodes
+    .map(getNodeContentBounds)
+    .filter((bbox): bbox is Bounds => Boolean(bbox));
 
   if (bounds.length === 0) {
     return null;
@@ -49,7 +55,7 @@ const getContentBounds = (nodes) => {
   };
 };
 
-const boundsOverlap = (a, b) => {
+const boundsOverlap = (a: BoundsEdges, b: BoundsEdges) => {
   return !(
     a.maxX < b.minX ||
     a.minX > b.maxX ||
@@ -58,7 +64,7 @@ const boundsOverlap = (a, b) => {
   );
 };
 
-const getPasteStepCount = (editor, pasteKey) => {
+const getPasteStepCount = (editor: Editor, pasteKey: string) => {
   if (editor.lastPasteKey === pasteKey) {
     editor.lastPasteCount += 1;
   } else {
@@ -69,12 +75,16 @@ const getPasteStepCount = (editor, pasteKey) => {
   return editor.lastPasteCount;
 };
 
-export const resetPasteSequence = (editor) => {
+export const resetPasteSequence = (editor: Editor) => {
   editor.lastPasteCount = 0;
   editor.lastPasteKey = null;
 };
 
-export const getClipboardPasteOffset = (editor, content, pasteKey) => {
+export const getClipboardPasteOffset = (
+  editor: Editor,
+  content: ClipboardContentInput,
+  pasteKey: string
+) => {
   const stepCount = getPasteStepCount(editor, pasteKey);
   const viewportBounds = getViewportWorldBounds(editor);
   const contentBounds = getContentBounds(content?.nodes || []);
@@ -113,7 +123,7 @@ export const getClipboardPasteOffset = (editor, content, pasteKey) => {
   };
 };
 
-export const getTextPastePoint = (editor, pasteKey) => {
+export const getTextPastePoint = (editor: Editor, pasteKey: string) => {
   const stepCount = getPasteStepCount(editor, pasteKey);
   const viewportBounds = getViewportWorldBounds(editor);
 

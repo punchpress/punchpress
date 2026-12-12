@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
 import { createEdgeMap, type EdgeMap } from "../../pixel-selection/edge-map";
 import type { SelectionPlane } from "../../pixel-selection/plane";
 import { preparePlaneLayer } from "../../pixel-selection/plane-layer";
@@ -8,11 +10,14 @@ import type { RasterPlaneLayer } from "../../raster/contracts";
  * Layers become resident asynchronously; until then (or with no runtime
  * pixels) the map reads flat and magnetic segments run straight.
  */
-export const createPlaneEdgeMap = (editor, plane: SelectionPlane): EdgeMap => {
-  const runtime = editor.rasterSurface;
+export const createPlaneEdgeMap = (
+  editor: Editor,
+  plane: SelectionPlane
+): EdgeMap => {
+  const readPlanePixels = editor.rasterSurface?.readPlanePixels;
   let layers: RasterPlaneLayer[] | null = null;
 
-  if (runtime?.readPlanePixels) {
+  if (readPlanePixels) {
     void Promise.all(
       getPlaneRasterIds(editor, plane).map((nodeId) =>
         preparePlaneLayer(editor, plane, nodeId)
@@ -23,25 +28,29 @@ export const createPlaneEdgeMap = (editor, plane: SelectionPlane): EdgeMap => {
   }
 
   return createEdgeMap(plane, (rect) =>
-    layers && layers.length > 0
-      ? runtime.readPlanePixels({ layers, plane, rect })
+    readPlanePixels && layers && layers.length > 0
+      ? readPlanePixels({ layers, plane, rect })
       : null
   );
 };
 
 /** Visible Rasters on the plane, bottom to top. */
-const getPlaneRasterIds = (editor, plane: SelectionPlane): string[] =>
+const getPlaneRasterIds = (editor: Editor, plane: SelectionPlane): string[] =>
   editor.nodes
     .filter(
-      (node) =>
+      (node: NodeDocument) =>
         node.type === "image" &&
         editor.isNodeEffectivelyVisible(node.id) &&
         isOnPlane(editor, node, plane)
     )
-    .map((node) => node.id);
+    .map((node: NodeDocument) => node.id);
 
-const isOnPlane = (editor, node, plane: SelectionPlane) => {
-  for (let current = node; current;) {
+const isOnPlane = (
+  editor: Editor,
+  node: NodeDocument,
+  plane: SelectionPlane
+) => {
+  for (let current: NodeDocument | null = node; current;) {
     if (current.id === plane.id) {
       return true;
     }

@@ -1,6 +1,7 @@
 import type {
   DropShadowDocument,
   EffectDocument,
+  NodeDocument,
 } from "@punchpress/punch-schema";
 
 export type Effect = EffectDocument;
@@ -18,11 +19,17 @@ const EFFECT_OWNER_TYPES = new Set([
   "vector",
 ]);
 
-export const getNodeEffects = (node): readonly Effect[] => {
-  return node?.effects ?? NO_EFFECTS;
+export const getNodeEffects = (node: unknown): readonly Effect[] => {
+  return (
+    (node as { effects?: readonly Effect[] } | null | undefined)?.effects ??
+    NO_EFFECTS
+  );
 };
 
-export const canOwnEffects = (node, parent) => {
+export const canOwnEffects = (
+  node: NodeDocument | null | undefined,
+  parent: NodeDocument | null | undefined
+) => {
   return Boolean(
     node &&
     EFFECT_OWNER_TYPES.has(node.type) &&

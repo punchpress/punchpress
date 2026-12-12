@@ -1,3 +1,8 @@
+import type {
+  ArtboardNodeDocument,
+  ImageNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
@@ -11,7 +16,7 @@ import { planeToWorldPoint, type SelectionPlane } from "./plane";
  * deselects, as one history step. A Frame keeps its children where they
  * are in the world; a standalone Raster crops its pixels.
  */
-export const cropToSelection = (editor) => {
+export const cropToSelection = (editor: Editor) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
   const node = plane ? editor.getNode(plane.id) : null;
@@ -20,10 +25,16 @@ export const cropToSelection = (editor) => {
     return false;
   }
 
-  const cropped =
-    plane.kind === "frame"
-      ? getCroppedFrame(editor, plane, node, mask.rect)
-      : getCroppedRaster(editor, editor.getNode(node.id), mask.rect);
+  let cropped: ArtboardNodeDocument | ImageNodeDocument;
+
+  if (plane.kind === "frame" && node.type === "artboard") {
+    cropped = getCroppedFrame(editor, plane, node, mask.rect);
+  } else if (node.type === "image") {
+    cropped = getCroppedRaster(editor, node, mask.rect);
+  } else {
+    return false;
+  }
+
   const mark = editor.markHistoryStep("crop");
   // Photoshop's Reselect brings the selection back where the crop moved it.
   const { height, width, x, y } = mask.rect;
@@ -37,17 +48,21 @@ export const cropToSelection = (editor) => {
   return true;
 };
 
-const getCroppedRaster = (editor, raster, rect: Readonly<RasterRect>) => ({
+const getCroppedRaster = (
+  editor: Editor,
+  raster: ImageNodeDocument,
+  rect: Readonly<RasterRect>
+): ImageNodeDocument => ({
   ...getCroppedImageNode(raster, rect),
   ...shiftMask(editor, raster, -rect.x, -rect.y),
 });
 
 const getCroppedFrame = (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
-  frame,
+  frame: ArtboardNodeDocument,
   rect: Readonly<RasterRect>
-) => {
+): ArtboardNodeDocument => {
   const origin = planeToWorldPoint(editor, plane, { x: rect.x, y: rect.y });
   const next = { ...frame, height: rect.height, width: rect.width };
 

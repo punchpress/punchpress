@@ -313,7 +313,7 @@ const getRepointedRasterIds = (
 };
 
 const createCheckpointAsset = (
-  node,
+  node: { name?: string },
   snapshot: RasterNodeSnapshot
 ): AssetRecord => ({
   id: AssetRecordType.createId(),

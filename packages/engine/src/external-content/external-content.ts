@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { SvgImportResult } from "../import/svg/svg-import-types";
 import { putSvgText } from "./put-svg-text";
 
@@ -19,7 +20,7 @@ interface ExternalContentResults {
 export type ExternalContentType = ExternalContent["type"];
 
 export type ExternalContentHandler<Type extends ExternalContentType> = (
-  editor,
+  editor: Editor,
   content: Extract<ExternalContent, { type: Type }>
 ) => Promise<ExternalContentResults[Type]>;
 

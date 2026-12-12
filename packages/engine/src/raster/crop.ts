@@ -1,3 +1,5 @@
+import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
@@ -16,7 +18,10 @@ export type RasterCropRect = {
   y: number;
 };
 
-export const startRasterCrop = (editor, nodeId = editor.selectedNodeId) => {
+export const startRasterCrop = (
+  editor: Editor,
+  nodeId: string | null = editor.selectedNodeId
+) => {
   const node = editor.getNode(nodeId);
   const target = getContentRasterTargetState(editor, { tool: "brush" });
 
@@ -42,7 +47,7 @@ export const startRasterCrop = (editor, nodeId = editor.selectedNodeId) => {
   return true;
 };
 
-export const updateRasterCrop = (editor, rect: RasterCropRect) => {
+export const updateRasterCrop = (editor: Editor, rect: RasterCropRect) => {
   const session = editor.getState().rasterCropSession;
 
   if (!session) {
@@ -56,7 +61,7 @@ export const updateRasterCrop = (editor, rect: RasterCropRect) => {
   return true;
 };
 
-export const commitRasterCrop = (editor) => {
+export const commitRasterCrop = (editor: Editor) => {
   const session = editor.getState().rasterCropSession;
   const node = session ? editor.getNode(session.nodeId) : null;
 
@@ -83,7 +88,7 @@ export const commitRasterCrop = (editor) => {
 
   const rect = normalizeRasterCropRect(session.rect);
   editor.run(() => {
-    editor.getState().updateNodeById(node.id, (currentNode) => {
+    editor.getState().updateNodeById(node.id, (currentNode: NodeDocument) => {
       if (currentNode.type !== "image") {
         return currentNode;
       }
@@ -97,7 +102,7 @@ export const commitRasterCrop = (editor) => {
   return true;
 };
 
-export const cancelRasterCrop = (editor) => {
+export const cancelRasterCrop = (editor: Editor) => {
   if (!editor.getState().rasterCropSession) {
     return false;
   }
@@ -106,16 +111,19 @@ export const cancelRasterCrop = (editor) => {
   return true;
 };
 
-export const getRasterCropPreviewNode = (editor) => {
+export const getRasterCropPreviewNode = (editor: Editor) => {
   const session = editor.getState().rasterCropSession;
   const node = session ? editor.getNode(session.nodeId) : null;
 
-  return node?.type === "image"
+  return session && node?.type === "image"
     ? getCroppedImageNode(node, session.rect)
     : null;
 };
 
-export const getCroppedImageNode = (node, inputRect: RasterCropRect) => {
+export const getCroppedImageNode = (
+  node: ImageNodeDocument,
+  inputRect: RasterCropRect
+): ImageNodeDocument => {
   const rect = normalizeRasterCropRect(inputRect);
   const pinnedWorldPoint = getNodeWorldPoint(node, getImageNodeBounds(node), {
     x: rect.x,

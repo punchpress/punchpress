@@ -1,9 +1,20 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { multiplyMatrix } from "../transform/node-transform-matrix";
 import { transformContours } from "./mask-link";
+import { isWholePixelShift, translation } from "./mask-matrices";
 import type { Matrix } from "./mask-plan";
 import { resampleGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";
 import { fromMatrixArray, toMatrixArray } from "./mask-space";
+import type { MaskableNode } from "./mask-target";
+
+export {
+  flipAbout,
+  rotateAbout,
+  scaleAbout,
+  translation,
+} from "./mask-matrices";
 
 type MaskPart = "mask" | "vectorMask";
 
@@ -16,14 +27,24 @@ const MASK_PARTS: readonly MaskPart[] = ["mask", "vectorMask"];
 
 // Crop and stroke-driven frame growth move an image's content origin by
 // (dx, dy). Whole-pixel shifts share the resident buffer.
-export const shiftMask = (editor, node, dx: number, dy: number) =>
+export const shiftMask = (
+  editor: Editor,
+  node: NodeDocument,
+  dx: number,
+  dy: number
+) =>
   dx === 0 && dy === 0
     ? {}
     : transformLinkedMasks(editor, node, translation(dx, dy));
 
 // Resizes that scale a layer's content about its local origin (image
 // resample, shape width and height, text size) scale its linked masks.
-export const scaleMask = (editor, node, scaleX: number, scaleY: number) =>
+export const scaleMask = (
+  editor: Editor,
+  node: NodeDocument,
+  scaleX: number,
+  scaleY: number
+) =>
   scaleX === 1 && scaleY === 1
     ? {}
     : transformLinkedMasks(editor, node, {
@@ -38,17 +59,17 @@ export const scaleMask = (editor, node, scaleX: number, scaleY: number) =>
 // How much a resize scaled a leaf's content space, or null when its content
 // space did not change size (paths and vectors scale through their
 // transform, which linked masks already follow).
-export const getContentScale = (before, after) => {
+export const getContentScale = (before: NodeDocument, after: NodeDocument) => {
   const ratio = (next: number, previous: number) =>
     previous > 0 && Number.isFinite(next / previous) ? next / previous : 1;
   let scale: { x: number; y: number } | null = null;
 
-  if (before.type === "shape") {
+  if (before.type === "shape" && after.type === "shape") {
     scale = {
       x: ratio(after.width, before.width),
       y: ratio(after.height, before.height),
     };
-  } else if (before.type === "image") {
+  } else if (before.type === "image" && after.type === "image") {
     scale = {
       x: ratio(
         after.baseWidth ?? after.width,
@@ -59,7 +80,7 @@ export const getContentScale = (before, after) => {
         before.baseHeight ?? before.height
       ),
     };
-  } else if (before.type === "text") {
+  } else if (before.type === "text" && after.type === "text") {
     const size = ratio(after.fontSize, before.fontSize);
     scale = { x: size, y: size };
   }
@@ -69,7 +90,7 @@ export const getContentScale = (before, after) => {
 
 // Writes `getCarriedMasks`; call inside the transform's history step.
 export const carryMasks = (
-  editor,
+  editor: Editor,
   rootIds: readonly string[],
   matrix: Matrix
 ) => {
@@ -81,7 +102,7 @@ export const carryMasks = (
 // groups and child-path vectors, and every unlinked placement, the copied
 // roots' own included. Call inside the copy's history step.
 export const offsetCopiedMasks = (
-  editor,
+  editor: Editor,
   rootIds: readonly string[],
   offset: { x: number; y: number }
 ) => {
@@ -97,14 +118,17 @@ export const offsetCopiedMasks = (
 
 // After a resize: scales each resized leaf's linked masks by how much its
 // content space grew, comparing the node before the gesture with now.
-export const scaleResizedMasks = (editor, baseNodes: Iterable<any>) => {
+export const scaleResizedMasks = (
+  editor: Editor,
+  baseNodes: Iterable<NodeDocument>
+) => {
   const patches = new Map<string, Record<string, unknown>>();
 
   for (const base of baseNodes) {
     const node = editor.getNode(base.id);
     const scale = node ? getContentScale(base, node) : null;
 
-    if (scale) {
+    if (node && scale) {
       patches.set(node.id, scaleMask(editor, node, scale.x, scale.y));
     }
   }
@@ -113,14 +137,15 @@ export const scaleResizedMasks = (editor, baseNodes: Iterable<any>) => {
 };
 
 const applyPatches = (
-  editor,
+  editor: Editor,
   patches: ReadonlyMap<string, Record<string, unknown>>
 ) => {
   for (const [nodeId, patch] of patches) {
     if (Object.keys(patch).length > 0) {
-      editor
-        .getState()
-        .updateNodeById(nodeId, (node) => ({ ...node, ...patch }));
+      editor.getState().updateNodeById(nodeId, (node: NodeDocument) => ({
+        ...node,
+        ...patch,
+      }));
     }
   }
 };
@@ -131,7 +156,7 @@ const applyPatches = (
 // linked masks take the matrix. Unlinked masks inside the moved layers take
 // it too; a moved layer's own unlinked mask stays put, as in Photoshop.
 const getCarriedMasks = (
-  editor,
+  editor: Editor,
   rootIds: readonly string[],
   matrix: Matrix,
   { carryRootPlacements = false } = {}
@@ -175,11 +200,17 @@ const getCarriedMasks = (
   );
 };
 
-const getCarriedNodeMasks = (editor, node, matrix: Matrix, isRoot: boolean) => {
+const getCarriedNodeMasks = (
+  editor: Editor,
+  node: NodeDocument,
+  matrix: Matrix,
+  isRoot: boolean
+) => {
+  const maskable = node as MaskableNode;
   const patch: Record<string, unknown> = {};
 
   for (const part of MASK_PARTS) {
-    const mask = node[part];
+    const mask = maskable[part];
 
     if (!mask) {
       continue;
@@ -195,23 +226,28 @@ const getCarriedNodeMasks = (editor, node, matrix: Matrix, isRoot: boolean) => {
         };
       }
     } else if (hasDocumentContentSpace(editor, node)) {
-      patch[part] = transformMaskPart(editor, node, part, matrix);
+      patch[part] = transformMaskPart(editor, maskable, part, matrix);
     }
   }
 
   return patch;
 };
 
-const hasDocumentContentSpace = (editor, node) =>
+const hasDocumentContentSpace = (editor: Editor, node: NodeDocument) =>
   node.type === "group" ||
   (node.type === "vector" && !editor.getNodeGeometry(node.id));
 
-const transformLinkedMasks = (editor, node, matrix: Matrix) => {
+const transformLinkedMasks = (
+  editor: Editor,
+  node: NodeDocument,
+  matrix: Matrix
+) => {
+  const maskable = node as MaskableNode;
   const patch: Record<string, unknown> = {};
 
   for (const part of MASK_PARTS) {
-    if (node[part]?.linked) {
-      patch[part] = transformMaskPart(editor, node, part, matrix);
+    if (maskable[part]?.linked) {
+      patch[part] = transformMaskPart(editor, maskable, part, matrix);
     }
   }
 
@@ -222,11 +258,26 @@ const transformLinkedMasks = (editor, node, matrix: Matrix) => {
 // painted pixels moved in place on whole-pixel shifts and resampled once
 // otherwise. Unpainted masks and pixels the editor cannot decode keep their
 // record.
-const transformMaskPart = (editor, node, part: MaskPart, matrix: Matrix) => {
-  const mask = node[part];
-
+const transformMaskPart = (
+  editor: Editor,
+  node: MaskableNode,
+  part: MaskPart,
+  matrix: Matrix
+) => {
   if (part === "vectorMask") {
-    return { ...mask, contours: transformContours(mask.contours, matrix) };
+    const vectorMask = node.vectorMask;
+    return vectorMask
+      ? {
+          ...vectorMask,
+          contours: transformContours(vectorMask.contours, matrix),
+        }
+      : null;
+  }
+
+  const mask = node.mask;
+
+  if (!mask) {
+    return null;
   }
 
   const plane = editor.maskSurfaces.get(node.id, mask);
@@ -273,56 +324,3 @@ const transformMaskPart = (editor, node, part: MaskPart, matrix: Matrix) => {
   editor.maskSurfaces.install(node.id, next, resampled);
   return next;
 };
-
-export const translation = (x: number, y: number): Matrix => ({
-  a: 1,
-  b: 0,
-  c: 0,
-  d: 1,
-  e: x,
-  f: y,
-});
-
-const isWholePixelShift = (matrix: Matrix) =>
-  matrix.a === 1 &&
-  matrix.b === 0 &&
-  matrix.c === 0 &&
-  matrix.d === 1 &&
-  Number.isInteger(matrix.e) &&
-  Number.isInteger(matrix.f);
-
-// Matrices for the selection transforms, in document space.
-export const scaleAbout = (point: { x: number; y: number }, scale: number) => ({
-  a: scale,
-  b: 0,
-  c: 0,
-  d: scale,
-  e: point.x * (1 - scale),
-  f: point.y * (1 - scale),
-});
-
-export const rotateAbout = (
-  point: { x: number; y: number },
-  degrees: number
-) => {
-  const radians = (degrees * Math.PI) / 180;
-  const cos = Math.cos(radians);
-  const sin = Math.sin(radians);
-
-  return {
-    a: cos,
-    b: sin,
-    c: -sin,
-    d: cos,
-    e: point.x - (cos * point.x - sin * point.y),
-    f: point.y - (sin * point.x + cos * point.y),
-  };
-};
-
-export const flipAbout = (
-  point: { x: number; y: number },
-  axis: "horizontal" | "vertical"
-) =>
-  axis === "horizontal"
-    ? { a: -1, b: 0, c: 0, d: 1, e: point.x * 2, f: 0 }
-    : { a: 1, b: 0, c: 0, d: -1, e: 0, f: point.y * 2 };

@@ -1,13 +1,17 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-types";
 import {
   convexPolygonsOverlap,
   getConvexHull,
 } from "../primitives/convex-polygon";
+import type { Point } from "../primitives/geometry-types";
 
 type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 
 // Pointer marquee: the selection targets whose whole rotated outline sits
 // inside the marquee.
-export const getNodeIdsInMarquee = (editor, marquee: Bounds) => {
+export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   const targetIds = new Set<string>();
 
   for (const node of editor.nodes) {
@@ -25,7 +29,7 @@ export const getNodeIdsInMarquee = (editor, marquee: Bounds) => {
 
     return (
       corners.length > 0 &&
-      corners.every((point) => {
+      corners.every((point: Point) => {
         return (
           point.x >= marquee.minX &&
           point.x <= marquee.maxX &&
@@ -39,7 +43,10 @@ export const getNodeIdsInMarquee = (editor, marquee: Bounds) => {
 
 // Node tool marquee: visible curve layers whose rotated outline crosses the
 // marquee.
-export const getCurveNodeIdsTouchingMarquee = (editor, marquee: Bounds) => {
+export const getCurveNodeIdsTouchingMarquee = (
+  editor: Editor,
+  marquee: Bounds
+) => {
   const marqueeOutline = [
     { x: marquee.minX, y: marquee.minY },
     { x: marquee.maxX, y: marquee.minY },
@@ -48,7 +55,7 @@ export const getCurveNodeIdsTouchingMarquee = (editor, marquee: Bounds) => {
   ];
 
   return editor.nodes
-    .filter((node) => {
+    .filter((node: NodeDocument) => {
       return (
         isEditableCurveNode(node) &&
         editor.isNodeEffectivelyVisible(node.id) &&
@@ -58,15 +65,15 @@ export const getCurveNodeIdsTouchingMarquee = (editor, marquee: Bounds) => {
         )
       );
     })
-    .map((node) => node.id);
+    .map((node: NodeDocument) => node.id);
 };
 
-export const isEditableCurveNode = (node) => {
+export const isEditableCurveNode = (node: NodeDocument | null | undefined) => {
   return (
     node?.type === "path" ||
     node?.type === "shape" ||
     (node?.type === "vector" &&
-      Array.isArray(node.contours) &&
-      node.contours.length > 0)
+      Array.isArray((node as LegacyVectorNodeWithContours).contours) &&
+      ((node as LegacyVectorNodeWithContours).contours?.length ?? 0) > 0)
   );
 };

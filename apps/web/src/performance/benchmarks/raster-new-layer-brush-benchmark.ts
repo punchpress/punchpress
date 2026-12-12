@@ -37,7 +37,14 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
         },
         "brush"
       );
-      const brush = editor.tools.get("brush");
+      const brush = editor.tools.get("brush") as
+        | {
+            beginStroke?: (input: { point: { x: number; y: number } }) => {
+              complete: (input: { point: { x: number; y: number } }) => unknown;
+              update: (input: { point: { x: number; y: number } }) => void;
+            } | null;
+          }
+        | undefined;
       const firstSession = brush?.beginStroke?.({
         point: { x: 600, y: 600 },
       });
@@ -61,7 +68,6 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       editor.insertNodes([
         {
           id: EMPTY_LAYER_ID,
-          locked: false,
           name: "New Sketch Layer",
           opacity: 1,
           parentId: FRAME_ID,

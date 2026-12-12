@@ -1,3 +1,5 @@
+import type { LayerMaskDocument, NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   invertMatrix,
   multiplyMatrix,
@@ -13,7 +15,7 @@ import { resampleGrid, trimPlane, type ValueGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";
 import { getSelectionCoverage } from "./mask-selection";
 import { getContentMatrix } from "./mask-space";
-import { getMaskableNode } from "./mask-target";
+import { getMaskableNode, type MaskableNode } from "./mask-target";
 
 // 8-bit selection coverage and where its pixels sit: `matrix` takes coverage
 // pixel (column, row) to document space. `getSelectionCoverage` adapts the
@@ -34,9 +36,9 @@ const UNPAINTED_BOUNDS = { height: 0, width: 0, x: 0, y: 0 };
 // Adds a layer mask and makes it the edit target, as Photoshop does. Reveal
 // and Hide allocate no pixels until the first stroke.
 export const addMask = (
-  editor,
+  editor: Editor,
   from: MaskSource,
-  nodeId = editor.activeLayerId
+  nodeId: string | null | undefined = editor.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -65,9 +67,9 @@ export const addMask = (
 };
 
 export const canAddMask = (
-  editor,
+  editor: Editor,
   from: MaskSource,
-  nodeId = editor.activeLayerId
+  nodeId: string | null | undefined = editor.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -80,7 +82,7 @@ export const canAddMask = (
 
 // Photoshop's Add Layer Mask with a selection: Reveal Selection, which
 // consumes the selection in the same undo step.
-const addMaskFromSelection = (editor, node) => {
+const addMaskFromSelection = (editor: Editor, node: MaskableNode) => {
   const coverage = getSelectionCoverage(editor, node.id);
 
   if (!coverage) {
@@ -90,26 +92,31 @@ const addMaskFromSelection = (editor, node) => {
   const mark = editor.markHistoryStep("add mask");
   const mask = getNewMask(editor, node, { coverage });
 
-  editor.getState().updateNodeById(node.id, (next) => ({ ...next, mask }));
+  editor
+    .getState()
+    .updateNodeById(node.id, (next: NodeDocument) => ({ ...next, mask }));
   editor.commitHistoryStep(mark, editor.pixelSelection.deselectInStep());
   return true;
 };
 
-export const deleteMask = (editor, nodeId = editor.activeLayerId) => {
-  const node = getMaskableNode(editor, nodeId);
-
-  return Boolean(node?.mask) && setNodeMask(editor, node.id, null);
-};
-
-export const setMask = (
-  editor,
-  patch: MaskSettingsPatch,
-  nodeId = editor.activeLayerId
+export const deleteMask = (
+  editor: Editor,
+  nodeId: string | null | undefined = editor.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
-  return (
-    Boolean(node?.mask) &&
+  return Boolean(node?.mask) && setNodeMask(editor, node!.id, null);
+};
+
+export const setMask = (
+  editor: Editor,
+  patch: MaskSettingsPatch,
+  nodeId: string | null | undefined = editor.activeLayerId
+) => {
+  const node = getMaskableNode(editor, nodeId);
+
+  return Boolean(
+    node?.mask &&
     setNodeMask(
       editor,
       node.id,
@@ -120,11 +127,14 @@ export const setMask = (
 
 // Destructive, like Photoshop: painted values flip in place (inverting is
 // its own undo) and Reveal All becomes Hide All.
-export const invertMask = (editor, nodeId = editor.activeLayerId) => {
+export const invertMask = (
+  editor: Editor,
+  nodeId: string | null | undefined = editor.activeLayerId
+) => {
   const node = getMaskableNode(editor, nodeId);
   const mask = node?.mask;
 
-  if (!mask) {
+  if (!(node && mask)) {
     return false;
   }
 
@@ -145,23 +155,30 @@ export const invertMask = (editor, nodeId = editor.activeLayerId) => {
   };
 
   invert();
-  setNodeMask(editor, node.id, { ...mask, outside: 255 - mask.outside });
+  const nextOutside: 0 | 255 = mask.outside === 255 ? 0 : 255;
+  setNodeMask(editor, node.id, { ...mask, outside: nextOutside });
   editor.commitHistoryStep(mark, plane ? { redo: invert, undo: invert } : null);
   return true;
 };
 
-const setNodeMask = (editor, nodeId: string, mask) => {
+const setNodeMask = (
+  editor: Editor,
+  nodeId: string,
+  mask: LayerMaskDocument | null
+) => {
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (node) => ({ ...node, mask }));
+    editor
+      .getState()
+      .updateNodeById(nodeId, (node: NodeDocument) => ({ ...node, mask }));
   });
   return true;
 };
 
 const getNewMask = (
-  editor,
-  node,
+  editor: Editor,
+  node: MaskableNode,
   from: Exclude<MaskSource, "selection" | "transparency">
-) => {
+): LayerMaskDocument => {
   if (typeof from === "string") {
     return {
       ...NEW_MASK_SETTINGS,
@@ -180,7 +197,7 @@ const getNewMask = (
       )
     : null;
   const trimmed = plane && trimPlane(plane, 0);
-  const mask = {
+  const mask: LayerMaskDocument = {
     ...NEW_MASK_SETTINGS,
     assetId: null,
     bounds: trimmed?.bounds ?? UNPAINTED_BOUNDS,

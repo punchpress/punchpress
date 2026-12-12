@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { carryMasks, flipAbout } from "../masks/mask-rebase";
 import { isArtboardNode } from "../nodes/node-tree";
 import {
@@ -5,6 +7,7 @@ import {
   getNodeScaleX,
   getNodeScaleY,
 } from "../nodes/text/model";
+import type { Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import {
   getLocalBoundsCenter,
@@ -14,7 +17,10 @@ import { getUnionSnapBounds } from "../snapping/snap-targets";
 
 export type FlipAxis = "horizontal" | "vertical";
 
-export const canFlip = (editor, nodeIds = editor.selectedNodeIds) => {
+export const canFlip = (
+  editor: Editor,
+  nodeIds: string[] = editor.selectedNodeIds
+) => {
   return getFlipNodeIds(editor, nodeIds).length > 0;
 };
 
@@ -23,9 +29,9 @@ export const canFlip = (editor, nodeIds = editor.selectedNodeIds) => {
  * gains a negative scale on the flipped axis, so the flip is reversible.
  */
 export const flipSelection = (
-  editor,
+  editor: Editor,
   axis: FlipAxis,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   const requestedNodeIds = nodeIds.filter((nodeId) => {
     return !isArtboardNode(editor.getNode(nodeId));
@@ -49,7 +55,7 @@ export const flipSelection = (
   );
 
   editor.run(() => {
-    editor.updateNodes(flipNodeIds, (node) => {
+    editor.updateNodes(flipNodeIds, (node: NodeDocument) => {
       const transform = updates.get(node.id);
       return transform ? { transform } : node;
     });
@@ -59,22 +65,30 @@ export const flipSelection = (
   return flipNodeIds;
 };
 
-const getFlipNodeIds = (editor, nodeIds: string[]) => {
+const getFlipNodeIds = (editor: Editor, nodeIds: string[]): string[] => {
   return editor
     .getEffectiveSelectionNodeIds(
       nodeIds.filter((nodeId) => !isArtboardNode(editor.getNode(nodeId)))
     )
-    .filter((nodeId) => {
+    .filter((nodeId: string) => {
       const node = editor.getNode(nodeId);
-      return (
+      return Boolean(
         node && !isArtboardNode(node) && editor.getNodeTransformBounds(nodeId)
       );
     });
 };
 
-const getFlippedTransform = (editor, nodeId: string, axis: FlipAxis, pivot) => {
+const getFlippedTransform = (
+  editor: Editor,
+  nodeId: string,
+  axis: FlipAxis,
+  pivot: Point
+) => {
   const node = editor.getNode(nodeId);
   const bounds = editor.getNodeTransformBounds(nodeId);
+  if (!(node && bounds && "transform" in node)) {
+    return null;
+  }
   const center = getNodeRotationCenter(node, bounds);
   const localCenter = getLocalBoundsCenter(bounds);
   const rotation = getNodeRotation(node) || 0;

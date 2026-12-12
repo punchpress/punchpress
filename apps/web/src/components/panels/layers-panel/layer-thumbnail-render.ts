@@ -30,7 +30,8 @@ export const renderLayerThumbnail = (
 
 const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   const thumbnail = editor.getLayerThumbnail(nodeId, "mask");
-  const mask = editor.getNode(nodeId)?.mask;
+  const node = editor.getNode(nodeId);
+  const mask = node && "mask" in node ? node.mask : null;
 
   if (!(thumbnail && mask)) {
     return null;

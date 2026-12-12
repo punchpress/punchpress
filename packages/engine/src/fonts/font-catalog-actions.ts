@@ -119,28 +119,26 @@ export const getTextFallbackPreview = (
 };
 
 export const initializeLocalFonts = async (editor: Editor) => {
-  if (!editor.getInitialLocalFontCatalog) {
+  const loader = editor.getInitialLocalFontCatalog;
+
+  if (!loader) {
     return null;
   }
 
-  return await editor.loadLocalFontCatalog(
-    () => editor.getInitialLocalFontCatalog(),
-    undefined
-  );
+  return await editor.loadLocalFontCatalog(() => loader(), undefined);
 };
 
 export const requestLocalFonts = async (editor: Editor) => {
-  if (!editor.requestLocalFontCatalog) {
+  const loader = editor.requestLocalFontCatalog;
+
+  if (!loader) {
     return null;
   }
 
   editor.getState().setFontCatalogState("loading");
-  return await editor.loadLocalFontCatalog(
-    () => editor.requestLocalFontCatalog(),
-    {
-      force: true,
-    }
-  );
+  return await editor.loadLocalFontCatalog(() => loader(), {
+    force: true,
+  });
 };
 
 export const setLastUsedFont = (editor: Editor, font: FontInput) => {

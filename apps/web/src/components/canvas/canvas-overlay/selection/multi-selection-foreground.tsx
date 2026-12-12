@@ -410,7 +410,7 @@ export const CanvasMultiSelectionForeground = ({
       if (cancel) {
         editor.cancelGesture(historyMark);
       } else {
-        editor.commitResizeSelection(resizeSession);
+        void editor.commitResizeSelection(resizeSession);
         editor.commitHistoryStep(historyMark);
       }
     };

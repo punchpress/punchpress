@@ -89,7 +89,7 @@ describe("Snap guides", () => {
       { axis: "x", end: 590, position: 260, start: -90 },
     ]);
 
-    editor.commitResizeSelection(session);
+    void editor.commitResizeSelection(session);
 
     expect(editor.getNodeTransformFrame(nodeId)?.bounds).toMatchObject({
       maxX: 260,

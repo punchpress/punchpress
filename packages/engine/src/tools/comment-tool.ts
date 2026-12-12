@@ -1,6 +1,12 @@
 import { getRegionAnchor, getShapeAnchorAt } from "../comments/anchor-geometry";
 import { findFrameAt } from "../comments/comment-frames";
-import { selectToolFromShortcut, Tool } from "./tool";
+import type { Point } from "../primitives/geometry-types";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerDownInfo,
+  type ToolKeyDownInfo,
+} from "./tool";
 
 // tldraw `comment-tool.tsx`: idle → pointing → dragging. A click pins a
 // comment on the layer under it (Alt pins the exact spot) or on the canvas;
@@ -12,10 +18,10 @@ import { selectToolFromShortcut, Tool } from "./tool";
 const DRAG_THRESHOLD_PX = 4;
 
 export class CommentTool extends Tool {
-  onCanvasPointerDown({ event, point }) {
+  onCanvasPointerDown({ event, point }: ToolCanvasPointerDownInfo) {
     const editor = this.editor;
 
-    if ((event.button ?? 0) !== 0) {
+    if ((event?.button ?? 0) !== 0) {
       return null;
     }
 
@@ -30,7 +36,15 @@ export class CommentTool extends Tool {
 
     return {
       cancel: () => editor.getState().setCommentUi({ regionDraft: null }),
-      complete: ({ altKey, dragDistancePx, point: end }) => {
+      complete: ({
+        altKey = false,
+        dragDistancePx,
+        point: end,
+      }: {
+        altKey?: boolean;
+        dragDistancePx: number;
+        point: Point;
+      }) => {
         const region = getRegionAnchor(point, end);
         const isRegion =
           (isDragging || dragDistancePx >= DRAG_THRESHOLD_PX) &&
@@ -42,7 +56,13 @@ export class CommentTool extends Tool {
           isRegion ? region : this.getClickAnchor(point, altKey)
         );
       },
-      update: ({ dragDistancePx, point: current }) => {
+      update: ({
+        dragDistancePx,
+        point: current,
+      }: {
+        dragDistancePx: number;
+        point: Point;
+      }) => {
         isDragging = isDragging || dragDistancePx >= DRAG_THRESHOLD_PX;
 
         if (isDragging) {
@@ -56,7 +76,7 @@ export class CommentTool extends Tool {
     };
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       const { openThreadId, pending } = this.editor.getState().comments;
 
@@ -77,7 +97,7 @@ export class CommentTool extends Tool {
     return false;
   }
 
-  private getClickAnchor(point, isPrecise: boolean) {
+  private getClickAnchor(point: Point, isPrecise: boolean) {
     const nodeId =
       this.editor.getNodeIdAtPoint(point) ??
       findFrameAt(this.editor, { ...point, h: 0, w: 0 })?.id;

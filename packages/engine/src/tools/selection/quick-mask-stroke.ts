@@ -1,3 +1,4 @@
+import type { Editor } from "../../editor";
 import { worldToPlanePoint } from "../../pixel-selection/plane";
 import {
   createQuickMaskBuffer,
@@ -25,7 +26,7 @@ type QuickMaskStrokeInput = {
  * stroke is one undo step.
  */
 export const beginQuickMaskStroke = (
-  editor,
+  editor: Editor,
   { operation, point, settings }: QuickMaskStrokeInput
 ) => {
   const selection = editor.pixelSelection;

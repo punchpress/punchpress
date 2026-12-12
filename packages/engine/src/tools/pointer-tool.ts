@@ -1,12 +1,17 @@
-import { selectToolFromShortcut, Tool } from "./tool";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
 export class PointerTool extends Tool {
   onCanvasPointerDown() {
     this.editor.clearSelection();
   }
 
-  onNodePointerDown({ event, node }) {
-    if (event.shiftKey) {
+  onNodePointerDown({ event, node }: ToolNodePointerDownInfo) {
+    if (event?.shiftKey) {
       this.editor.toggleSelection(node.id);
       return;
     }
@@ -14,7 +19,7 @@ export class PointerTool extends Tool {
     this.editor.ensureSelected(node.id);
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       if (this.editor.focusedGroupId) {
         this.editor.exitGroupFocus();

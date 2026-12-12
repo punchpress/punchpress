@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   type EffectPresentation,
   getEffectPresentation,
@@ -10,8 +12,8 @@ import { getNodeEffects } from "./effect-model";
 // here, so they cannot disagree. `geometry` is whatever geometry the renderer
 // paints (live preview geometry while editing).
 export const getLeafEffectPresentation = (
-  node,
-  geometry
+  node: NodeDocument | null | undefined,
+  geometry: NodeRenderGeometry | null | undefined
 ): EffectPresentation | null => {
   const effects = getNodeEffects(node);
 

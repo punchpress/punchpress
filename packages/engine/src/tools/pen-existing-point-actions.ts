@@ -1,17 +1,20 @@
+import type { Editor } from "../editor";
 import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../nodes/vector/interaction-constants";
 import {
   findVectorPathInsertTarget,
   splitVectorContourAtParameter,
 } from "../nodes/vector/point-insert";
+import type { Point } from "../primitives/geometry-types";
 import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import {
   getNodeContours,
   isPenEditableNode,
   isPenSelectionActive,
+  type PenEditableNode,
 } from "./pen-tool-types";
 
-export const getSelectedEndpointContinuationTarget = (editor) => {
+export const getSelectedEndpointContinuationTarget = (editor: Editor) => {
   const nodeId = editor.pathEditingNodeId;
   const point = editor.pathEditingPoint;
 
@@ -60,7 +63,10 @@ export const getSelectedEndpointContinuationTarget = (editor) => {
   return null;
 };
 
-export const getExistingPointActionNode = (editor, nodeId) => {
+export const getExistingPointActionNode = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
   if (!nodeId) {
     return null;
   }
@@ -74,7 +80,11 @@ export const getExistingPointActionNode = (editor, nodeId) => {
   return node;
 };
 
-export const resolveContinuationTarget = (editor, node, point) => {
+export const resolveContinuationTarget = (
+  editor: Editor,
+  node: PenEditableNode,
+  point: Point
+) => {
   if (!isPenSelectionActive(editor, node)) {
     return null;
   }
@@ -150,7 +160,12 @@ export const resolveContinuationTarget = (editor, node, point) => {
   return closestTarget;
 };
 
-export const resolveDeletePointTarget = (editor, node, point) => {
+const findClosestAnchorTarget = (
+  editor: Editor,
+  node: PenEditableNode,
+  point: Point,
+  skipOpenEndpoints: boolean
+) => {
   if (!(
     isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
   )) {
@@ -165,10 +180,8 @@ export const resolveDeletePointTarget = (editor, node, point) => {
 
   const closeDistance =
     VECTOR_ANCHOR_INTERACTION_RADIUS_PX / Math.max(editor.zoom || 1, 1);
-  let closestTarget: {
-    contourIndex: number;
-    segmentIndex: number;
-  } | null = null;
+  let closestTarget: { contourIndex: number; segmentIndex: number } | null =
+    null;
   let closestDistance = Number.POSITIVE_INFINITY;
 
   for (const [contourIndex, contour] of (
@@ -179,7 +192,7 @@ export const resolveDeletePointTarget = (editor, node, point) => {
         !contour.closed &&
         (segmentIndex === 0 || segmentIndex === contour.segments.length - 1);
 
-      if (isEndpoint) {
+      if (skipOpenEndpoints && isEndpoint) {
         continue;
       }
 
@@ -194,63 +207,30 @@ export const resolveDeletePointTarget = (editor, node, point) => {
       }
 
       closestDistance = distance;
-      closestTarget = {
-        contourIndex,
-        segmentIndex,
-      };
+      closestTarget = { contourIndex, segmentIndex };
     }
   }
 
   return closestTarget;
 };
 
-export const resolvePointTypeToggleTarget = (editor, node, point) => {
-  if (!(
-    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
-  )) {
-    return null;
-  }
+export const resolveDeletePointTarget = (
+  editor: Editor,
+  node: PenEditableNode,
+  point: Point
+) => findClosestAnchorTarget(editor, node, point, true);
 
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+export const resolvePointTypeToggleTarget = (
+  editor: Editor,
+  node: PenEditableNode,
+  point: Point
+) => findClosestAnchorTarget(editor, node, point, false);
 
-  if (!bbox) {
-    return null;
-  }
-
-  const closeDistance =
-    VECTOR_ANCHOR_INTERACTION_RADIUS_PX / Math.max(editor.zoom || 1, 1);
-  let closestTarget: {
-    contourIndex: number;
-    segmentIndex: number;
-  } | null = null;
-  let closestDistance = Number.POSITIVE_INFINITY;
-
-  for (const [contourIndex, contour] of (
-    getNodeContours(node) || []
-  ).entries()) {
-    for (const [segmentIndex, segment] of contour.segments.entries()) {
-      const worldPoint = getNodeWorldPoint(node, bbox, segment.point);
-      const distance = Math.hypot(
-        point.x - worldPoint.x,
-        point.y - worldPoint.y
-      );
-
-      if (distance > closeDistance || distance >= closestDistance) {
-        continue;
-      }
-
-      closestDistance = distance;
-      closestTarget = {
-        contourIndex,
-        segmentIndex,
-      };
-    }
-  }
-
-  return closestTarget;
-};
-
-export const resolveInsertPointTarget = (editor, node, point) => {
+export const resolveInsertPointTarget = (
+  editor: Editor,
+  node: PenEditableNode,
+  point: Point
+) => {
   if (!(
     isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
   )) {

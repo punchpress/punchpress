@@ -1,5 +1,18 @@
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
+import type { Editor } from "../editor";
 import { clamp } from "../primitives/math";
+import type { EditorViewport } from "../state/store/editor-store-types";
+
+export interface ViewportViewerLike {
+  getContainer?: () => HTMLElement | null;
+  getContainerHeight?: () => number;
+  getContainerWidth?: () => number;
+  getScrollLeft: () => number;
+  getScrollTop: () => number;
+  getZoom?: () => number;
+  scrollTo?: (x: number, y: number) => void;
+  setTo: (viewport: EditorViewport) => void;
+}
 
 // Every camera change goes through one of two paths:
 // - `applyViewport` (programmatic moves, focus, discrete and wheel zoom)
@@ -13,13 +26,19 @@ import { clamp } from "../primitives/math";
 // the store only receives it outside a viewport interaction. An interaction
 // settles the store once when it ends.
 
-export const moveViewportTo = (editor, viewport) => {
+export const moveViewportTo = (
+  editor: Editor,
+  viewport: Partial<EditorViewport>
+) => {
   editor.cancelPendingViewportFocus();
 
   return applyViewport(editor, viewport);
 };
 
-export const applyViewport = (editor, viewport) => {
+export const applyViewport = (
+  editor: Editor,
+  viewport: Partial<EditorViewport>
+) => {
   const viewer = editor.viewerRef;
 
   if (!viewer) {
@@ -53,7 +72,7 @@ export const applyViewport = (editor, viewport) => {
   return true;
 };
 
-export const syncViewportFromViewer = (editor) => {
+export const syncViewportFromViewer = (editor: Editor) => {
   if (!editor.viewerRef || editor.isApplyingViewport()) {
     return false;
   }
@@ -71,7 +90,13 @@ export const syncViewportFromViewer = (editor) => {
   return true;
 };
 
-export const attachViewport = (editor, { host, viewer }) => {
+export const attachViewport = (
+  editor: Editor,
+  {
+    host,
+    viewer,
+  }: { host: HTMLElement | null; viewer: ViewportViewerLike | null }
+) => {
   editor.viewerRef = viewer;
   editor.hostRef = host;
   applyViewport(editor, editor.viewport);
@@ -82,7 +107,10 @@ export const attachViewport = (editor, { host, viewer }) => {
   editor.onViewportChange?.();
 };
 
-export const detachViewport = (editor, viewer) => {
+export const detachViewport = (
+  editor: Editor,
+  viewer: ViewportViewerLike | null
+) => {
   if (editor.viewerRef !== viewer) {
     return;
   }
@@ -92,13 +120,16 @@ export const detachViewport = (editor, viewer) => {
   editor.hostRef = null;
 };
 
-const publishCamera = (editor, camera) => {
+const publishCamera = (editor: Editor, camera: EditorViewport) => {
   if (editor.setViewport(camera)) {
     editor.onViewportChange?.();
   }
 };
 
-const readViewerCamera = (editor, fallback) => {
+const readViewerCamera = (
+  editor: Editor,
+  fallback: Partial<EditorViewport>
+): EditorViewport => {
   const viewer = editor.viewerRef;
 
   return {
@@ -108,6 +139,6 @@ const readViewerCamera = (editor, fallback) => {
   };
 };
 
-const isSameCamera = (a, b) => {
+const isSameCamera = (a: EditorViewport, b: EditorViewport) => {
   return a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 };

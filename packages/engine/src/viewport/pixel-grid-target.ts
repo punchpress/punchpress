@@ -1,10 +1,17 @@
+import type {
+  ArtboardNodeDocument,
+  ImageNodeDocument,
+  NodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+
 export interface PixelGridTarget {
   kind: "frame" | "raster";
-  node: any;
+  node: ArtboardNodeDocument | ImageNodeDocument;
   sourceNodeId: string;
 }
 
-export const getPixelGridTarget = (editor): PixelGridTarget | null => {
+export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
   const activeNode = editor.activeLayer;
 
   if (
@@ -40,8 +47,11 @@ export const getPixelGridTarget = (editor): PixelGridTarget | null => {
   };
 };
 
-const getOwningFrame = (editor, node) => {
-  let currentNode = node;
+const getOwningFrame = (
+  editor: Editor,
+  node: NodeDocument
+): ArtboardNodeDocument | null => {
+  let currentNode: NodeDocument | null | undefined = node;
 
   while (currentNode) {
     if (currentNode.type === "artboard") {

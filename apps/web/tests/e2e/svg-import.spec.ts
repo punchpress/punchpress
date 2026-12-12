@@ -1184,7 +1184,7 @@ test(
     const beforeRenderedAngle = await getRenderedSelectionTopEdgeAngle(page);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.resizeSelectionFromCorner({
+      void window.__PUNCHPRESS_EDITOR__?.resizeSelectionFromCorner({
         corner: "se",
         scale: 1.08,
       });

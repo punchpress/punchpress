@@ -1,5 +1,8 @@
+import type { ShapeKindDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import { RASTER_BRUSH_PRESETS } from "../raster/brush-preset";
+import type { RasterStrokeSettings } from "../raster/contracts";
+import type { FontDescriptorInput } from "../state/store/editor-store-types";
 import { BRUSH_SIZE_RANGE } from "../tools/brush-settings";
 import type { OptionGroup, OptionSpec } from "./option-types";
 import { SHAPE_KIND_VALUES } from "./option-values";
@@ -81,14 +84,19 @@ const brushOption = (
   if (spec.id === "preset") {
     return {
       get: (editor: Editor) => editor.getBrushToolPresetId(toolId),
-      set: (editor: Editor, value: unknown) =>
-        editor.selectBrushPreset(value, toolId),
+      set: (editor: Editor, value: unknown) => {
+        if (typeof value === "string") {
+          editor.selectBrushPreset(value, toolId);
+        }
+      },
       spec,
     };
   }
 
+  const settingKey = spec.id as keyof RasterStrokeSettings;
+
   return {
-    get: (editor: Editor) => editor.getBrushToolSettings(toolId)?.[spec.id],
+    get: (editor: Editor) => editor.getBrushToolSettings(toolId)?.[settingKey],
     set: (editor: Editor, value: unknown) =>
       editor.setBrushSettings({ [spec.id]: value }, toolId),
     spec,
@@ -118,7 +126,8 @@ export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
     options: [
       {
         get: (editor) => editor.nextShapeKind,
-        set: (editor, value) => editor.setNextShapeKind(value),
+        set: (editor, value) =>
+          editor.setNextShapeKind(value as ShapeKindDocument),
         spec: {
           id: "kind",
           kind: "enum",
@@ -134,7 +143,8 @@ export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
     options: [
       {
         get: (editor) => editor.getDefaultFont(),
-        set: (editor, value) => editor.setDefaultFont(value),
+        set: (editor, value) =>
+          editor.setDefaultFont(value as FontDescriptorInput),
         spec: { id: "font", kind: "font", label: "Font" },
       },
     ],

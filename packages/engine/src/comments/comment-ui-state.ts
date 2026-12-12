@@ -1,4 +1,10 @@
-import { type CommentAnchor, COMMENTS_LANE } from "@punchpress/punch-schema";
+import {
+  type CommentAnchor,
+  COMMENTS_LANE,
+  type PunchRecord,
+} from "@punchpress/punch-schema";
+import type { RecordsDiff } from "@punchpress/store";
+import type { Editor } from "../editor";
 import { getLiveCommentThreads } from "./comment-store";
 
 // Session-only comment UI (tldraw `state.ts` atoms). Opening or starting a
@@ -25,7 +31,7 @@ export const INITIAL_COMMENT_UI: CommentUiState = {
 // One rule for stale UI, whoever made the change (a local verb, undo, a
 // remote peer): the open thread closes once it is deleted, loses its last
 // comment, or its layer hides; the composer closes once its layer is gone.
-export const registerCommentUiSync = (editor) => {
+export const registerCommentUiSync = (editor: Editor) => {
   return editor.store.listen(({ changes }) => {
     const state = editor.getState();
     const { openThreadId, pending, revision } = state.comments;
@@ -51,7 +57,10 @@ export const registerCommentUiSync = (editor) => {
   });
 };
 
-const touchesComments = (editor, { added, removed, updated }) => {
+const touchesComments = (
+  editor: Editor,
+  { added, removed, updated }: RecordsDiff<PunchRecord>
+) => {
   return [added, removed, updated].some((records) =>
     Object.values(records).some((entry) => {
       const record = Array.isArray(entry) ? entry[1] : entry;
@@ -62,7 +71,7 @@ const touchesComments = (editor, { added, removed, updated }) => {
   );
 };
 
-const isThreadShown = (editor, threadId: string) => {
+const isThreadShown = (editor: Editor, threadId: string) => {
   const anchor = getLiveCommentThreads(editor).find(
     (thread) => thread.id === threadId
   )?.anchor;

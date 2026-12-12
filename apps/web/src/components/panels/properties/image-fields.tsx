@@ -24,10 +24,12 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
     const width = editor.getSelectionProperty("width", state.selectedNodeIds);
     const height = editor.getSelectionProperty("height", state.selectedNodeIds);
 
+    const image = node?.type === "image" ? node : null;
+
     return {
-      available: Boolean(node && width && height),
-      height: node?.height ?? height?.value,
-      width: node?.width ?? width?.value,
+      available: Boolean(image && width && height),
+      height: image?.height ?? (height?.value as number | undefined),
+      width: image?.width ?? (width?.value as number | undefined),
     };
   });
   const resize = useEditorPreviewValue((activeEditor) => {
@@ -38,10 +40,16 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
       : null;
 
     return {
-      height: state?.targetHeight ?? previewUpdate?.height ?? size.height,
+      height:
+        state?.targetHeight ??
+        (previewUpdate?.height as number | undefined) ??
+        size.height,
       locked: activeEditor.isRasterAspectRatioLocked(nodeId),
       pending: Boolean(state),
-      width: state?.targetWidth ?? previewUpdate?.width ?? size.width,
+      width:
+        state?.targetWidth ??
+        (previewUpdate?.width as number | undefined) ??
+        size.width,
     };
   });
   const [showsStatus, setShowsStatus] = useState(false);

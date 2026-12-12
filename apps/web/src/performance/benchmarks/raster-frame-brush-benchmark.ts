@@ -161,7 +161,14 @@ const preExpandFrameRaster = async (editor: Editor) => {
     x: bounds.minX + bounds.width * point.x,
     y: bounds.minY + bounds.height * point.y,
   }));
-  const session = brush.beginStroke({ point: points[0] });
+  const session = (
+    brush as {
+      beginStroke?: (input: { point: { x: number; y: number } }) => {
+        complete: (input: { point: { x: number; y: number } }) => unknown;
+        update: (input: { point: { x: number; y: number } }) => void;
+      } | null;
+    }
+  ).beginStroke?.({ point: points[0] });
 
   if (!session) {
     throw new Error("Unable to start the stable Frame Brush setup stroke");

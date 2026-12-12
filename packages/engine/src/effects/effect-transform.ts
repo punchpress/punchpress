@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { round } from "../primitives/math";
 import { type Effect, getNodeEffects } from "./effect-model";
 
@@ -35,7 +37,10 @@ export const rotateEffects = (effects: readonly Effect[], degrees: number) => {
 };
 
 // The node's effects scaled for a baked resize, as a node-update fragment.
-export const getScaledEffectsUpdate = (node, scale: number) => {
+export const getScaledEffectsUpdate = (
+  node: NodeDocument | null | undefined,
+  scale: number
+) => {
   const effects = getNodeEffects(node);
 
   return effects.length > 0 ? { effects: scaleEffects(effects, scale) } : {};
@@ -45,7 +50,7 @@ export const getScaledEffectsUpdate = (node, scale: number) => {
 // container itself does not: the requested containers and every container
 // below them, minus nodes transformed directly. Returns base effect stacks.
 export const getBakedEffectContainers = (
-  editor,
+  editor: Editor,
   requestedNodeIds: readonly string[],
   transformedNodeIds: readonly string[]
 ) => {

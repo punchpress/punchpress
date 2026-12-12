@@ -125,5 +125,6 @@ export interface VectorPathGeometryLike {
     closed?: boolean;
     d: string;
     hasClosedContour?: boolean;
+    ink?: Bounds | null;
   }[];
 }

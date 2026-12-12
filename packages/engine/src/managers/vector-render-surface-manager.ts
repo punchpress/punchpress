@@ -1,8 +1,29 @@
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getNodeGeometrySignature } from "../nodes/node-capabilities";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import { getVectorChildPathNodes } from "../nodes/vector/vector-path-composition";
 import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
+import type { Point } from "../primitives/geometry-types";
 
-const getPreviewAdjustedPathNode = (pathNode, preview) => {
+interface VectorRenderPreview {
+  delta: Point;
+  nodeIds: string[];
+}
+
+interface VectorRenderSurfaceCacheEntry {
+  geometry: NodeRenderGeometry | null;
+  signature: string;
+}
+
+const getPreviewAdjustedPathNode = (
+  pathNode: PathNodeDocument,
+  preview: VectorRenderPreview | null
+): PathNodeDocument => {
   if (!preview?.nodeIds.includes(pathNode.id)) {
     return pathNode;
   }
@@ -17,10 +38,14 @@ const getPreviewAdjustedPathNode = (pathNode, preview) => {
   };
 };
 
-const getVectorRenderPreview = (editor, childPathNodes) => {
+const getVectorRenderPreview = (
+  editor: Editor,
+  childPathNodes: readonly PathNodeDocument[]
+): VectorRenderPreview | null => {
   const preview = editor.selectionDragPreview;
+  const previewNodeIds = preview?.nodeIds;
 
-  if (!(preview?.delta && preview.nodeIds?.length > 0)) {
+  if (!(preview?.delta && previewNodeIds && previewNodeIds.length > 0)) {
     return null;
   }
 
@@ -28,7 +53,7 @@ const getVectorRenderPreview = (editor, childPathNodes) => {
     .filter((pathNode) => pathNode.visible !== false)
     .map((pathNode) => pathNode.id);
   const previewedChildPathIds = visibleChildPathIds.filter((pathNodeId) => {
-    return preview.nodeIds.includes(pathNodeId);
+    return previewNodeIds.includes(pathNodeId);
   });
 
   if (previewedChildPathIds.length === 0) {
@@ -38,7 +63,7 @@ const getVectorRenderPreview = (editor, childPathNodes) => {
   const coversWholeVector =
     visibleChildPathIds.length > 0 &&
     visibleChildPathIds.every((pathNodeId) => {
-      return preview.nodeIds.includes(pathNodeId);
+      return previewNodeIds.includes(pathNodeId);
     });
 
   if (coversWholeVector) {
@@ -55,10 +80,10 @@ const getVectorRenderPreview = (editor, childPathNodes) => {
 };
 
 const getVectorRenderSurfaceSignature = (
-  editor,
-  vectorNode,
-  childPathNodes,
-  preview
+  editor: Editor,
+  vectorNode: VectorNodeDocument,
+  childPathNodes: readonly PathNodeDocument[],
+  preview: VectorRenderPreview | null
 ) => {
   return JSON.stringify({
     childPaths: childPathNodes.map((pathNode) => ({
@@ -81,7 +106,10 @@ const getVectorRenderSurfaceSignature = (
   });
 };
 
-const pruneCache = (cache, liveVectorNodeIds) => {
+const pruneCache = (
+  cache: Map<string, VectorRenderSurfaceCacheEntry>,
+  liveVectorNodeIds: Set<string>
+) => {
   for (const nodeId of cache.keys()) {
     if (!liveVectorNodeIds.has(nodeId)) {
       cache.delete(nodeId);
@@ -90,10 +118,10 @@ const pruneCache = (cache, liveVectorNodeIds) => {
 };
 
 export interface VectorRenderSurfaceManager {
-  buildSurface: any;
-  durableCache: any;
-  lastNodes: any;
-  previewCache: any;
+  buildSurface: typeof buildVectorRenderGeometry;
+  durableCache: Map<string, VectorRenderSurfaceCacheEntry>;
+  lastNodes: readonly NodeDocument[] | null;
+  previewCache: Map<string, VectorRenderSurfaceCacheEntry>;
 }
 
 export class VectorRenderSurfaceManager {
@@ -104,7 +132,7 @@ export class VectorRenderSurfaceManager {
     this.previewCache = new Map();
   }
 
-  syncNodes(nodes) {
+  syncNodes(nodes: readonly NodeDocument[]) {
     if (this.lastNodes === nodes) {
       return;
     }
@@ -118,7 +146,7 @@ export class VectorRenderSurfaceManager {
     this.lastNodes = nodes;
   }
 
-  getById(editor, nodeId) {
+  getById(editor: Editor, nodeId: string): NodeRenderGeometry | null {
     this.syncNodes(editor.nodes);
 
     const vectorNode = editor.getNode(nodeId);

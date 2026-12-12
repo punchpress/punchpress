@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { FillContents } from "../pixel-selection/pixel-operations";
 import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 
@@ -8,7 +9,11 @@ const ERASE_KEYS = new Set(["backspace", "delete"]);
  * Selection, or in Quick Mask, they own Delete/Backspace even when nothing
  * can be cleared, so the key never deletes the layer under a selection.
  */
-export const handlePixelOperationShortcutKeyDown = (editor, event, key) => {
+export const handlePixelOperationShortcutKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   // Without a fillable selection ⇧F5 stays the browser's hard reload.
   if (event.code === "F5" && event.shiftKey) {
     return editor.pixelSelection.canRun("fill")
@@ -37,16 +42,16 @@ export const handlePixelOperationShortcutKeyDown = (editor, event, key) => {
 
   if (resolvePixelTarget(editor)) {
     if (fill) {
-      editor.pixelSelection.fill({ contents: fill });
+      void editor.pixelSelection.fill({ contents: fill });
     } else {
-      editor.pixelSelection.clear();
+      void editor.pixelSelection.clear();
     }
   }
 
   return true;
 };
 
-const getFillContents = (event): FillContents | null => {
+const getFillContents = (event: KeyboardEvent): FillContents | null => {
   if (event.altKey) {
     return "foreground";
   }
@@ -54,7 +59,7 @@ const getFillContents = (event): FillContents | null => {
   return event.metaKey || event.ctrlKey ? "background" : null;
 };
 
-const openFillDialog = (editor, event) => {
+const openFillDialog = (editor: Editor, event: KeyboardEvent) => {
   event.preventDefault();
   editor.pixelSelection.run("fill");
   return true;

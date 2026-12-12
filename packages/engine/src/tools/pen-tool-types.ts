@@ -1,9 +1,38 @@
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorContourDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-types";
 import { getPathNodeContours } from "../nodes/path/path-contours";
+import type { Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import {
   getGestureTolerancePx,
   hasPointerMovedWithin,
 } from "../primitives/pointer-distance";
+
+export type PenEditableNode = LegacyVectorNodeWithContours | PathNodeDocument;
+
+export interface PenPointTarget {
+  contourIndex: number;
+  segmentIndex: number;
+}
+
+export interface PenContinuationTarget extends PenPointTarget {
+  endpoint: "end" | "start";
+}
+
+export interface PenInsertTarget extends PenPointTarget {
+  segments: VectorContourDocument["segments"];
+}
+
+export interface PenPlacementUpdateOptions {
+  dragDistancePx?: number;
+  point?: Point;
+  spaceKey?: boolean;
+}
 
 export type PenHoverIntent =
   | "add"
@@ -14,10 +43,10 @@ export type PenHoverIntent =
   | "delete";
 
 export interface PenDraftPlacement {
-  anchorCanvasPoint: { x: number; y: number };
-  anchorLocalPoint: { x: number; y: number };
-  currentCanvasPoint: { x: number; y: number };
-  dragHandle: { x: number; y: number } | null;
+  anchorCanvasPoint: Point;
+  anchorLocalPoint: Point;
+  currentCanvasPoint: Point;
+  dragHandle: Point | null;
   kind: "first-point" | "next-point";
   target: null | {
     segmentIndex: number;
@@ -31,8 +60,8 @@ export interface PenAuthoringSession {
   hasAuthoredChange: boolean;
   hasPlacedInitialPoint: boolean;
   historyName: string;
-  historyMark: unknown;
-  hoverPoint: { x: number; y: number } | null;
+  historyMark: string | null;
+  hoverPoint: Point | null;
   hoverTarget: PenDraftPlacement["target"];
   nodeId: string;
 }
@@ -41,21 +70,26 @@ export interface PenHoverState {
   contourIndex: number;
   intent: PenHoverIntent;
   nodeId: string;
-  point: { x: number; y: number };
+  point: Point;
   role: "anchor" | "segment";
   segmentIndex: number;
 }
 
-export const isPenEditableNode = (node) => {
+export const isPenEditableNode = (
+  node: NodeDocument | null | undefined
+): node is PenEditableNode => {
   return node?.type === "path" || node?.type === "vector";
 };
 
-export const isPenSelectionActive = (editor, node) => {
+export const isPenSelectionActive = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+): node is PenEditableNode => {
   if (!isPenEditableNode(node)) {
     return false;
   }
 
-  return editor.selectedNodeIds.some((selectedNodeId) => {
+  return editor.selectedNodeIds.some((selectedNodeId: string) => {
     return (
       selectedNodeId === node.id ||
       editor.isDescendantOf(node.id, selectedNodeId)
@@ -63,33 +97,41 @@ export const isPenSelectionActive = (editor, node) => {
   });
 };
 
-export const getNodeContours = (node) => {
+export const getNodeContours = (
+  node: NodeDocument | PenEditableNode | null | undefined
+): VectorContourDocument[] => {
   if (node?.type === "path") {
     return getPathNodeContours(node);
   }
 
   if (node?.type === "vector") {
-    return node.contours;
+    return (node as LegacyVectorNodeWithContours).contours ?? [];
   }
 
-  return null;
+  return [];
 };
 
-export const getNodeContour = (node, contourIndex) => {
-  return getNodeContours(node)?.[contourIndex] || null;
+export const getNodeContour = (
+  node: NodeDocument | PenEditableNode | null | undefined,
+  contourIndex: number
+) => {
+  return getNodeContours(node)[contourIndex] || null;
 };
 
-export const getContourSegmentCount = (node, contourIndex) => {
+export const getContourSegmentCount = (
+  node: NodeDocument | PenEditableNode | null | undefined,
+  contourIndex: number
+) => {
   return getNodeContour(node, contourIndex)?.segments.length || 0;
 };
 
-export const getZeroHandle = () => ({ x: 0, y: 0 });
+export const getZeroHandle = (): Point => ({ x: 0, y: 0 });
 
-export const isSamePoint = (a, b) => {
+export const isSamePoint = (a: Point, b: Point) => {
   return hasPointerMovedWithin(a, b, "pointEpsilon");
 };
 
-export const roundHandle = (handle) => {
+export const roundHandle = (handle: Point): Point => {
   return {
     x: round(handle.x, 2),
     y: round(handle.y, 2),
@@ -100,6 +142,10 @@ export const getPenDragHandle = ({
   anchorLocalPoint,
   currentLocalPoint,
   dragDistancePx = 0,
+}: {
+  anchorLocalPoint: Point;
+  currentLocalPoint: Point;
+  dragDistancePx?: number;
 }) => {
   if (dragDistancePx < getGestureTolerancePx("penHandleLength")) {
     return null;
@@ -111,7 +157,11 @@ export const getPenDragHandle = ({
   });
 };
 
-export const createPlacementSession = (onCancel, onComplete, onUpdate) => {
+export const createPlacementSession = <TResult>(
+  onCancel: () => TResult,
+  onComplete: (options?: PenPlacementUpdateOptions) => TResult,
+  onUpdate: (options?: PenPlacementUpdateOptions) => TResult
+) => {
   return {
     cancel: onCancel,
     complete: onComplete,

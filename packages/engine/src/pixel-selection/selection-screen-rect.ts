@@ -1,3 +1,5 @@
+import type { Editor } from "../editor";
+import type { RasterPoint } from "../raster/contracts";
 import { getViewportWorldBounds } from "../viewport/viewport-queries";
 import { planeToWorldPoint } from "./plane";
 
@@ -13,7 +15,7 @@ export type ScreenRect = {
  * floats beside it (the contextual task bar). Null without a selection or
  * a mounted viewport.
  */
-export const getSelectionScreenRect = (editor): ScreenRect | null => {
+export const getSelectionScreenRect = (editor: Editor): ScreenRect | null => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
   const viewport = getViewportWorldBounds(editor);
@@ -30,7 +32,7 @@ export const getSelectionScreenRect = (editor): ScreenRect | null => {
     { x: rect.x + rect.width, y: rect.y + rect.height },
   ]
     .map((point) => planeToWorldPoint(editor, plane, point))
-    .filter(Boolean)
+    .filter((point): point is RasterPoint => Boolean(point))
     .map((point) => ({
       x: (point.x - viewport.minX) * editor.zoom,
       y: (point.y - viewport.minY) * editor.zoom,

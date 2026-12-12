@@ -162,7 +162,7 @@ describe("shape box resize", () => {
       preserveAspectRatio: true,
       preview: true,
     });
-    editor.commitResizeSelection(resizeSession);
+    void editor.commitResizeSelection(resizeSession);
 
     const resizedNode = editor.getNode(nodeId);
     const resizedBounds = editor.getNodeTransformBounds(nodeId);

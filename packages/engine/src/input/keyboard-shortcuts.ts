@@ -1,8 +1,15 @@
+import type { Editor } from "../editor";
 import { resolvePixelTarget } from "../pixel-selection/pixel-target";
 import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "../primitives/dom";
+import type { FlipAxis } from "../transform/flip-selection";
+import {
+  handleDeleteShortcutKeyDown,
+  handlePathEditingEscapeShortcutKeyDown,
+  handlePathPointNudgeShortcutKeyDown,
+} from "./path-editing-shortcuts";
 import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
 import {
   handlePixelSelectionModalKeyDown,
@@ -10,7 +17,11 @@ import {
   handleQuickMaskKeyDown,
 } from "./pixel-selection-shortcuts";
 
-export const handleEditingShortcutKeyDown = (editor, event, key) => {
+export const handleEditingShortcutKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
+) => {
   if (handlePixelSelectionModalKeyDown(editor, event, key)) {
     return true;
   }
@@ -37,9 +48,9 @@ export const handleEditingShortcutKeyDown = (editor, event, key) => {
     if (resolvePixelTarget(editor)) {
       event.preventDefault();
       if (event.shiftKey) {
-        editor.pixelSelection.layerViaCut();
+        void editor.pixelSelection.layerViaCut();
       } else {
-        editor.pixelSelection.layerViaCopy();
+        void editor.pixelSelection.layerViaCopy();
       }
       return true;
     }
@@ -62,102 +73,11 @@ export const handleEditingShortcutKeyDown = (editor, event, key) => {
   return false;
 };
 
-const handleDeleteShortcutKeyDown = (editor, event, key) => {
-  if (key !== "backspace" && key !== "delete") {
-    return false;
-  }
-
-  event.preventDefault();
-  const pathPointTargetNodeId =
-    editor.pathEditingNodeId ||
-    editor.getPathEditingEntryNodeId(editor.selectedNodeId);
-
-  if (
-    pathPointTargetNodeId &&
-    editor.pathEditingPoints.length === 1 &&
-    editor.pathEditingPoint &&
-    editor.getPathPointCornerControl(
-      pathPointTargetNodeId,
-      editor.pathEditingPoint
-    )?.kind === "detected"
-  ) {
-    return true;
-  }
-
-  if (
-    !(editor.pathEditingPoints.length > 1
-      ? editor.deletePathPoints()
-      : editor.deletePathPoint())
-  ) {
-    editor.deleteSelected();
-  }
-
-  return true;
-};
-
-const getPathPointNudgeDelta = (event) => {
-  const distance = event.shiftKey ? 10 : 1;
-
-  switch (event.code) {
-    case "ArrowLeft":
-      return { x: -distance, y: 0 };
-    case "ArrowRight":
-      return { x: distance, y: 0 };
-    case "ArrowUp":
-      return { x: 0, y: -distance };
-    case "ArrowDown":
-      return { x: 0, y: distance };
-    default:
-      return null;
-  }
-};
-
-const handlePathPointNudgeShortcutKeyDown = (editor, event) => {
-  const delta = getPathPointNudgeDelta(event);
-
-  if (!(
-    editor.pathEditingNodeId &&
-    editor.pathEditingPoints.length > 0 &&
-    delta
-  )) {
-    return false;
-  }
-
-  event.preventDefault();
-  return editor.moveSelectedPathPointsBy(delta);
-};
-
-const handlePathEditingEscapeShortcutKeyDown = (
-  editor,
-  event,
-  key,
-  toolOwnsEscape
+export const handleCanvasShortcutKeyDown = (
+  editor: Editor,
+  event: KeyboardEvent,
+  key: string
 ) => {
-  if (key !== "escape" || toolOwnsEscape) {
-    return false;
-  }
-
-  if (editor.pathEditingPoints.length > 0) {
-    event.preventDefault();
-    editor.clearPathEditingSelection();
-    return true;
-  }
-
-  if (!editor.pathEditingNodeId) {
-    return false;
-  }
-
-  event.preventDefault();
-  if (editor.activeTool === "node") {
-    editor.setActiveTool("pointer");
-    return true;
-  }
-
-  editor.stopPathEditing();
-  return true;
-};
-
-export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   if (editor.rasterCropSession) {
     if (key === "escape") {
       event.preventDefault();
@@ -296,14 +216,14 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   return handleDeleteShortcutKeyDown(editor, event, key);
 };
 
-const FLIP_SHORTCUT_AXES = {
+const FLIP_SHORTCUT_AXES: Record<string, FlipAxis> = {
   KeyH: "horizontal",
   KeyV: "vertical",
-} as const;
+};
 
 // Shift+H / Shift+V flip when something flippable is selected; otherwise the
 // keys fall through to the H and V tool shortcuts.
-const handleFlipShortcutKeyDown = (editor, event) => {
+const handleFlipShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
   const axis = FLIP_SHORTCUT_AXES[event.code];
 
   if (!(event.shiftKey && axis && editor.canFlip())) {
@@ -315,7 +235,7 @@ const handleFlipShortcutKeyDown = (editor, event) => {
   return true;
 };
 
-export const handleKeyDown = (editor, event) => {
+export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
   if (
     !editor.getIsFocused() ||
     shouldIgnoreGlobalShortcutTarget(event.target)
@@ -344,7 +264,10 @@ export const handleKeyDown = (editor, event) => {
   }
 };
 
-export const handlePenDirectSelectionModifierDown = (editor, event) => {
+export const handlePenDirectSelectionModifierDown = (
+  editor: Editor,
+  event: KeyboardEvent
+) => {
   if (
     !editor.getIsFocused() ||
     isInputElement(event.target) ||
@@ -356,7 +279,10 @@ export const handlePenDirectSelectionModifierDown = (editor, event) => {
   editor.getState().setPenDirectSelectionModifierPressed(true);
 };
 
-export const handlePenDirectSelectionModifierUp = (editor, event) => {
+export const handlePenDirectSelectionModifierUp = (
+  editor: Editor,
+  event: KeyboardEvent
+) => {
   if (
     event.code !== "MetaLeft" &&
     event.code !== "MetaRight" &&
@@ -368,7 +294,10 @@ export const handlePenDirectSelectionModifierUp = (editor, event) => {
   editor.getState().setPenDirectSelectionModifierPressed(false);
 };
 
-export const handlePenPointTypeToggleModifierDown = (editor, event) => {
+export const handlePenPointTypeToggleModifierDown = (
+  editor: Editor,
+  event: KeyboardEvent
+) => {
   if (
     !editor.getIsFocused() ||
     isInputElement(event.target) ||
@@ -380,7 +309,10 @@ export const handlePenPointTypeToggleModifierDown = (editor, event) => {
   editor.getState().setPenPointTypeToggleModifierPressed(true);
 };
 
-export const handlePenPointTypeToggleModifierUp = (editor, event) => {
+export const handlePenPointTypeToggleModifierUp = (
+  editor: Editor,
+  event: KeyboardEvent
+) => {
   if (
     event.code !== "AltLeft" &&
     event.code !== "AltRight" &&
@@ -392,7 +324,7 @@ export const handlePenPointTypeToggleModifierUp = (editor, event) => {
   editor.getState().setPenPointTypeToggleModifierPressed(false);
 };
 
-export const handleSpaceDown = (editor, event) => {
+export const handleSpaceDown = (editor: Editor, event: KeyboardEvent) => {
   if (
     !editor.getIsFocused() ||
     event.code !== "Space" ||
@@ -410,7 +342,7 @@ export const handleSpaceDown = (editor, event) => {
   editor.getState().setSpacePressed(true);
 };
 
-export const handleSpaceUp = (editor, event) => {
+export const handleSpaceUp = (editor: Editor, event: KeyboardEvent) => {
   if (event.code !== "Space") {
     return;
   }
@@ -418,7 +350,7 @@ export const handleSpaceUp = (editor, event) => {
   editor.getState().setSpacePressed(false);
 };
 
-export const handleBlur = (editor) => {
+export const handleBlur = (editor: Editor) => {
   // A pointer released outside the window never ends a held viewport
   // interaction (zoom scrub), so blur settles the camera.
   editor.setViewportInteracting(false);
@@ -427,7 +359,7 @@ export const handleBlur = (editor) => {
   editor.getState().setSpacePressed(false);
 };
 
-const handleToolShortcutKeyDown = (editor, event) => {
+const handleToolShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
   const shortcut = editor.currentTool?.getShortcuts?.()[event.code];
 
   if (!shortcut) {

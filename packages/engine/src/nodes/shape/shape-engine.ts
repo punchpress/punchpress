@@ -416,17 +416,17 @@ export const createPathNodeFromShapeContour = (
   node: ShapeNodeDocument,
   contour: VectorContourDocument
 ) => {
+  const segments = contour.segments.map(cloneSegment);
   return {
     appearance: node.appearance,
     closed: contour.closed,
+    contours: [{ closed: contour.closed, segments }],
     fillRule: "nonzero" as const,
     id: node.id,
     opacity: node.opacity ?? 1,
     parentId: node.parentId,
-    segments: contour.segments.map(cloneSegment),
-    transform: {
-      ...node.transform,
-    },
+    segments,
+    transform: { ...node.transform },
     type: "path" as const,
     visible: node.visible,
   };

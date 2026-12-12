@@ -46,7 +46,9 @@ export const getLayerPreviewEffects = (
   const scale = preview.resize?.scale;
   // A group resized as a whole scales its shadows at commit; preview the same.
   const scaled =
-    Number.isFinite(scale) && preview.nodeIdSet?.has(layerId)
+    typeof scale === "number" &&
+    Number.isFinite(scale) &&
+    preview.nodeIdSet?.has(layerId)
       ? scaleEffects(effects.effects, scale)
       : effects.effects;
 

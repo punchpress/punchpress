@@ -3,6 +3,7 @@ import {
   closeVectorContour,
   replaceVectorContourSegment,
 } from "../nodes/vector/vector-contour-operations";
+import type { Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import { getNodeLocalPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
@@ -13,21 +14,26 @@ import {
   getActiveAuthoringSession,
   releaseAuthoringHistoryStep,
 } from "./pen-tool-authoring-session";
-import { resolveCloseTarget } from "./pen-tool-close-target";
 import {
-  getPenDragHandle,
+  applyDraftSpaceDrag,
+  resolveCloseTarget,
+} from "./pen-tool-close-target";
+import {
   getNodeContour,
   getNodeContours,
+  getPenDragHandle,
   getZeroHandle,
   isPenEditableNode,
   type PenAuthoringSession,
+  type PenPlacementUpdateOptions,
+  type PenPointTarget,
   roundHandle,
 } from "./pen-tool-types";
 
 export const beginDraftPlacement = (
   tool: PenTool,
   session: PenAuthoringSession,
-  point
+  point: Point
 ) => {
   const node = tool.editor.getNode(session.nodeId);
   const bbox = tool.editor.getNodeGeometry(session.nodeId)?.bbox;
@@ -89,7 +95,11 @@ export const cancelDraftPlacement = (tool: PenTool) => {
   return true;
 };
 
-export const completeDraftPlacement = (tool: PenTool, point, options = {}) => {
+export const completeDraftPlacement = (
+  tool: PenTool,
+  point: Point,
+  options: PenPlacementUpdateOptions = {}
+) => {
   const session = getActiveAuthoringSession(tool);
 
   if (!(session?.draft && point)) {
@@ -174,7 +184,7 @@ export const completeDraftPlacement = (tool: PenTool, point, options = {}) => {
 const finishClosedContour = (
   tool: PenTool,
   session: PenAuthoringSession,
-  selectedPoint
+  selectedPoint: PenPointTarget | null
 ) => {
   tool.authoringSession = null;
   tool.idleHoverTarget = null;
@@ -186,8 +196,8 @@ const finishClosedContour = (
 
 export const updateDraftPlacement = (
   tool: PenTool,
-  point,
-  { dragDistancePx = 0, spaceKey = false } = {}
+  point: Point,
+  { dragDistancePx = 0, spaceKey = false }: PenPlacementUpdateOptions = {}
 ) => {
   const session = getActiveAuthoringSession(tool);
 
@@ -210,51 +220,15 @@ export const updateDraftPlacement = (
   };
 
   if (spaceKey) {
-    const nextAnchorCanvasPoint = {
-      x: round(
-        draft.anchorCanvasPoint.x +
-          (nextCanvasPoint.x - draft.currentCanvasPoint.x),
-        2
-      ),
-      y: round(
-        draft.anchorCanvasPoint.y +
-          (nextCanvasPoint.y - draft.currentCanvasPoint.y),
-        2
-      ),
-    };
-
-    draft.anchorCanvasPoint = nextAnchorCanvasPoint;
-    draft.anchorLocalPoint = {
-      x: round(getNodeLocalPoint(node, bbox, nextAnchorCanvasPoint).x, 2),
-      y: round(getNodeLocalPoint(node, bbox, nextAnchorCanvasPoint).y, 2),
-    };
-    draft.currentCanvasPoint = nextCanvasPoint;
-
-    if (draft.kind === "first-point") {
-      tool.editor.updateVectorContours(
-        node.id,
-        replaceVectorContourSegment(getNodeContours(node), {
-          contourIndex: session.contourIndex,
-          point: draft.anchorLocalPoint,
-          segmentIndex: 0,
-        }),
-        {
-          pinnedLocalPoint: draft.anchorLocalPoint,
-          pinnedWorldPoint: draft.anchorCanvasPoint,
-        }
-      );
-    }
-
-    draft.target = resolveCloseTarget(
+    return applyDraftSpaceDrag(
       tool,
+      session,
+      draft,
       node,
       bbox,
-      draft.anchorCanvasPoint,
-      contour
+      contour,
+      nextCanvasPoint
     );
-
-    tool.editor.notifyInteractionPreviewChanged();
-    return true;
   }
 
   const localPoint = getNodeLocalPoint(node, bbox, point);

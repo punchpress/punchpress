@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getAncestorNodeIds, isArtboardNode } from "../nodes/node-tree";
 
 export interface SnapBounds {
@@ -25,7 +27,7 @@ export interface SnapTargets {
  * moving nodes are skipped unless they are artboards, since their bounds
  * follow the drag.
  */
-export const getSnapTargets = (editor, movingNodeIds: string[]) => {
+export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
   const excluded = new Set(movingNodeIds);
   const movingAncestors = new Set(
     movingNodeIds.flatMap((nodeId) => getAncestorNodeIds(editor.nodes, nodeId))
@@ -54,13 +56,13 @@ export const getSnapTargets = (editor, movingNodeIds: string[]) => {
 
 /** World-space axis-aligned bounds of a node's rotated outline. */
 export const getNodeSnapBounds = (
-  editor,
+  editor: Editor,
   nodeId: string
 ): SnapBounds | null => {
   return editor.getNodeWorldBounds(nodeId);
 };
 
-export const getUnionSnapBounds = (editor, nodeIds: string[]) => {
+export const getUnionSnapBounds = (editor: Editor, nodeIds: string[]) => {
   let union: SnapBounds | null = null;
 
   for (const nodeId of nodeIds) {
@@ -83,7 +85,7 @@ export const getUnionSnapBounds = (editor, nodeIds: string[]) => {
   return union;
 };
 
-const isSnapCandidate = (editor, node) => {
+const isSnapCandidate = (editor: Editor, node: NodeDocument) => {
   if (isArtboardNode(node)) {
     return true;
   }

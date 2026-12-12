@@ -52,7 +52,7 @@ export const isVectorPathComposition = (
 export const getVectorBooleanMethodName = (
   pathComposition: string | null | undefined
 ): "exclude" | "intersect" | "subtract" | "unite" => {
-  switch (pathComposition) {
+  switch (pathComposition ?? "unite") {
     case "subtract":
       return "subtract";
     case "intersect":

@@ -123,7 +123,9 @@ export const sampleGradient = (
   if (after <= 0) {
     const stop = after === 0 ? stops[0] : stops.at(-1);
 
-    return { color: stop.color, opacity: stop.opacity };
+    return stop
+      ? { color: stop.color, opacity: stop.opacity }
+      : { color: "#000000", opacity: 1 };
   }
 
   const from = stops[after - 1];

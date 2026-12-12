@@ -1,7 +1,14 @@
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getVectorChildPathNodes,
   getVectorPathComposition,
 } from "../nodes/vector/vector-path-composition";
+import type { Point } from "../primitives/geometry-types";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 
 // Figma-style presses inside an existing selection's bounds. The bounds of an
@@ -13,8 +20,8 @@ import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 type SelectionPressIntent = "drag" | "exit-path-editing";
 
 export const getSelectionPressIntent = (
-  editor,
-  point
+  editor: Editor,
+  point: Point
 ): SelectionPressIntent => {
   // Path editing is a direct-edit mode: only the edited artwork drags, and a
   // press on empty space leaves the mode.
@@ -26,9 +33,9 @@ export const getSelectionPressIntent = (
 };
 
 export const clickInsideSelection = (
-  editor,
-  point,
-  { shiftKey = false } = {}
+  editor: Editor,
+  point: Point,
+  { shiftKey = false }: { shiftKey?: boolean } = {}
 ) => {
   if (editor.pathEditingNodeId) {
     return false;
@@ -59,7 +66,7 @@ export const clickInsideSelection = (
 // Topmost visible artwork under the point, else the topmost layer whose
 // bounds hold it, resolved to the object a pointer click selects (the outer group unless
 // a group is focused).
-const getSelectableNodeIdAtPoint = (editor, point) => {
+const getSelectableNodeIdAtPoint = (editor: Editor, point: Point) => {
   const hitNodeId =
     findPaintedNodeIdAtPoint(editor, point) ||
     findBoundsNodeIdAtPoint(editor, point);
@@ -73,7 +80,10 @@ const getSelectableNodeIdAtPoint = (editor, point) => {
 // walk it topmost-first. Containers paint nothing themselves (their effects
 // never hit); frames clip their content; a vector paints its children as one
 // composed result unless the user has drilled in.
-export const findPaintedNodeIdAtPoint = (editor, point) => {
+export const findPaintedNodeIdAtPoint = (
+  editor: Editor,
+  point: Point
+): string | null => {
   const nodes = editor.nodes;
 
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
@@ -122,7 +132,10 @@ export const findPaintedNodeIdAtPoint = (editor, point) => {
 // between letters or inside an unfilled shape reaches the topmost visible
 // layer whose bounds hold it. Callers try artwork first, so painted layers
 // behind still win. Vectors count as one box unless drilled into.
-export const findBoundsNodeIdAtPoint = (editor, point) => {
+export const findBoundsNodeIdAtPoint = (
+  editor: Editor,
+  point: Point
+): string | null => {
   const nodes = editor.nodes;
 
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
@@ -151,8 +164,8 @@ export const findBoundsNodeIdAtPoint = (editor, point) => {
 
 // Node opacity composes through every ancestor layer (isolated groups and
 // artboards), so a fully transparent ancestor hides its whole subtree.
-const isComposedTransparent = (editor, node) => {
-  let current = node;
+const isComposedTransparent = (editor: Editor, node: NodeDocument) => {
+  let current: NodeDocument | null | undefined = node;
 
   while (current) {
     if (typeof current.opacity === "number" && current.opacity <= 0) {
@@ -166,7 +179,7 @@ const isComposedTransparent = (editor, node) => {
 };
 
 // Frames (artboards) clip their content to their bounds.
-const isClippedByFrame = (editor, node, point) => {
+const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
   let parentNode = editor.getNode(node.parentId);
 
   while (parentNode) {
@@ -186,7 +199,11 @@ const isClippedByFrame = (editor, node, point) => {
 // Composed vectors (boolean results, compound fills) hit-test their rendered
 // result so clicks pass through cutouts and fill-rule holes. Independent
 // vectors are the union of their child paths.
-const isUndrilledVectorHit = (editor, vectorNode, point) => {
+const isUndrilledVectorHit = (
+  editor: Editor,
+  vectorNode: VectorNodeDocument,
+  point: Point
+) => {
   if (getVectorPathComposition(vectorNode) === "independent") {
     return getVectorChildPathNodes(editor, vectorNode.id).some((pathNode) =>
       isVisibleChildPaintedAt(editor, pathNode, point)
@@ -196,7 +213,11 @@ const isUndrilledVectorHit = (editor, vectorNode, point) => {
   return isComposedVectorPaintedAt(editor, vectorNode.id, point);
 };
 
-const isVisibleChildPaintedAt = (editor, pathNode, point) => {
+const isVisibleChildPaintedAt = (
+  editor: Editor,
+  pathNode: PathNodeDocument,
+  point: Point
+) => {
   return (
     editor.isNodeEffectivelyVisible(pathNode.id) &&
     !(typeof pathNode.opacity === "number" && pathNode.opacity <= 0) &&
@@ -206,7 +227,7 @@ const isVisibleChildPaintedAt = (editor, pathNode, point) => {
 
 // Inside the drilled-in group (or a drilled vector), pointer targeting resolves
 // vector children directly, then maps them through the focused-group target.
-const isDrilledVector = (editor, node) => {
+const isDrilledVector = (editor: Editor, node: NodeDocument) => {
   const focusedGroupId = editor.focusedGroupId;
 
   return (
@@ -218,7 +239,7 @@ const isDrilledVector = (editor, node) => {
   );
 };
 
-const isInsideFrame = (editor, frameNodeId, point) => {
+const isInsideFrame = (editor: Editor, frameNodeId: string, point: Point) => {
   const bounds = editor.getNodeWorldBounds(frameNodeId);
 
   return (
@@ -230,17 +251,19 @@ const isInsideFrame = (editor, frameNodeId, point) => {
   );
 };
 
-const isSelectionInkHit = (editor, point) => {
-  return editor.selectedNodeIds.some((nodeId) => {
+const isSelectionInkHit = (editor: Editor, point: Point) => {
+  return editor.selectedNodeIds.some((nodeId: string) => {
     if (isNodePaintedAt(editor, nodeId, point)) {
       return true;
     }
 
-    return editor.getDescendantLeafNodeIds(nodeId).some((leafNodeId) => {
-      return (
-        editor.isNodeEffectivelyVisible(leafNodeId) &&
-        isNodePaintedAt(editor, leafNodeId, point)
-      );
-    });
+    return editor
+      .getDescendantLeafNodeIds(nodeId)
+      .some((leafNodeId: string) => {
+        return (
+          editor.isNodeEffectivelyVisible(leafNodeId) &&
+          isNodePaintedAt(editor, leafNodeId, point)
+        );
+      });
   });
 };

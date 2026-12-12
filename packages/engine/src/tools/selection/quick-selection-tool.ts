@@ -1,6 +1,7 @@
+import type { Editor } from "../../editor";
 import { getSteppedBrushSize } from "../brush-settings";
 import { StateNode } from "../state-node";
-import { selectToolFromShortcut, Tool } from "../tool";
+import { selectToolFromShortcut, Tool, type ToolKeyDownInfo } from "../tool";
 import { MarqueeIdleState } from "./marquee-states";
 import { QuickSelectionPaintingState } from "./quick-selection-painting-state";
 import {
@@ -48,7 +49,7 @@ class QuickSelectionRootState extends StateNode {
 export class QuickSelectionTool extends Tool {
   readonly root: QuickSelectionRootState;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     super(editor);
     this.root = new QuickSelectionRootState(editor);
   }
@@ -95,7 +96,7 @@ export class QuickSelectionTool extends Tool {
     };
   }
 
-  override onKeyDown({ event, key }) {
+  override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

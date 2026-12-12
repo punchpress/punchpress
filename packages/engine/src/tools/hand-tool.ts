@@ -1,7 +1,7 @@
-import { selectToolFromShortcut, Tool } from "./tool";
+import { selectToolFromShortcut, Tool, type ToolKeyDownInfo } from "./tool";
 
 export class HandTool extends Tool {
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

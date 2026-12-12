@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { type SelectionMask, trimMask } from "../pixel-selection/mask";
 import { intersectRect } from "../pixel-selection/mask-blit";
 import {
@@ -21,7 +22,7 @@ import { getMaskableNode } from "./mask-target";
 // The visible Pixel Selection as coverage for a mask on `nodeId`, when that
 // layer sits on the selection's plane.
 export const getSelectionCoverage = (
-  editor,
+  editor: Editor,
   nodeId: string
 ): SelectionCoverage | null => {
   const mask = editor.pixelSelection.getMask();
@@ -31,7 +32,7 @@ export const getSelectionCoverage = (
       ? getPlaneToWorldMatrix(editor, plane)
       : null;
 
-  if (!planeToWorld) {
+  if (!(mask && planeToWorld)) {
     return null;
   }
 
@@ -49,17 +50,21 @@ export const getSelectionCoverage = (
 // `outside` included, on the plane that owns the layer. Enabled, Density,
 // and Feather do not apply. `undefined` when the mask can't load yet.
 export const getLayerMaskSelection = (
-  editor,
+  editor: Editor,
   nodeId: string
 ): { mask: SelectionMask | null; plane: SelectionPlane } | undefined => {
   const node = getMaskableNode(editor, nodeId);
   const layerMask = node?.mask;
-  const plane = layerMask ? resolveSelectionPlane(editor, node.id) : null;
+  const plane =
+    node && layerMask ? resolveSelectionPlane(editor, node.id) : null;
   const planeToWorld = plane && getPlaneToWorldMatrix(editor, plane);
   const worldToPlane = planeToWorld && invertMatrix(planeToWorld);
-  const pixels = worldToPlane ? editor.getMaskPixels(node.id) : null;
+  const pixels = node && worldToPlane ? editor.getMaskPixels(node.id) : null;
 
-  if (!worldToPlane || (layerMask.src && !pixels)) {
+  if (
+    !(node && layerMask && plane && worldToPlane) ||
+    (layerMask.src && !pixels)
+  ) {
     return undefined;
   }
 

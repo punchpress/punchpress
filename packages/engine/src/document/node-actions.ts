@@ -92,7 +92,7 @@ export const ungroup = (editor: Editor, nodeId?: string | null) => {
 
 export const setNodeOrder = (
   editor: Editor,
-  nodeIds: string[],
+  nodeIds: readonly string[],
   parentId?: string
 ) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
@@ -223,7 +223,7 @@ export const updateNode = (
 
 export const updateNodes = (
   editor: Editor,
-  nodeIds: string[],
+  nodeIds: readonly string[],
   updater: NodeUpdater
 ) => {
   finishEditingIfNeeded(editor);

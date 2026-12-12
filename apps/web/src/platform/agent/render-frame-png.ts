@@ -11,7 +11,7 @@ export const renderFramePng = async (
     metadata: false,
   });
 
-  if (!svg) {
+  if (!(frame?.type === "artboard" && svg)) {
     throw new Error(`Could not render frame ${frameId}.`);
   }
 

@@ -1,3 +1,5 @@
+import type { EditorStoreState } from "../state/store/editor-store-types";
+
 // Continuous zoom: one pinch, wheel-zoom burst, or zoom-control scrub. While
 // it is active the canvas may reuse already-rastered art (scaled) instead of
 // re-rastering every frame; ending it asks for one exact render at the final
@@ -103,7 +105,10 @@ export const subscribeContinuousZoom = (
 
 // Store changes that edit the document or enter an edit end reuse; camera,
 // hover, and other presentation-only writes do not.
-export const isEditingStoreChange = (state, previousState) => {
+export const isEditingStoreChange = (
+  state: EditorStoreState,
+  previousState: EditorStoreState
+) => {
   return (
     state.nodes !== previousState.nodes ||
     state.editingNodeId !== previousState.editingNodeId ||

@@ -1,4 +1,10 @@
-import { MAX_MASK_FEATHER } from "@punchpress/punch-schema";
+import {
+  type LayerMaskDocument,
+  MAX_MASK_FEATHER,
+  type VectorContourDocument,
+  type VectorMaskDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   applyMatrixToPoint,
   invertMatrix,
@@ -8,6 +14,7 @@ import type { Matrix } from "./mask-plan";
 import { resampleGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";
 import { fromMatrixArray, getContentMatrix, toMatrixArray } from "./mask-space";
+import type { MaskableNode } from "./mask-target";
 
 export const NEW_MASK_SETTINGS = {
   density: 1,
@@ -28,13 +35,15 @@ export interface MaskSettingsPatch {
 // placement: unlinking captures the mask's full document matrix so it stays
 // put; relinking folds that matrix back into the layer's content space,
 // resampling painted pixels once when it is not the identity.
-export const patchMaskSettings = (
-  editor,
-  node,
-  mask,
+export const patchMaskSettings = <
+  TMask extends LayerMaskDocument | VectorMaskDocument,
+>(
+  editor: Editor,
+  node: MaskableNode,
+  mask: TMask,
   patch: MaskSettingsPatch
-) => {
-  const next = {
+): TMask => {
+  const next: TMask = {
     ...mask,
     ...(patch.enabled === undefined ? {} : { enabled: patch.enabled }),
     ...(patch.density === undefined
@@ -57,10 +66,10 @@ export const patchMaskSettings = (
     };
   }
 
-  const relinked = { ...next, linked: true, placement: null };
+  const relinked: TMask = { ...next, linked: true, placement: null };
   const fromDocument = invertMatrix(getContentMatrix(editor, node));
 
-  if (!fromDocument) {
+  if (!(fromDocument && mask.placement)) {
     return relinked;
   }
 
@@ -82,14 +91,29 @@ export const patchMaskSettings = (
 
   // Pixels the editor cannot decode cannot move into content space, so the
   // mask stays unlinked where it is.
-  return resampleLayerMask(editor, node, relinked, toContent) ?? next;
+  return (
+    (resampleLayerMask(
+      editor,
+      node,
+      relinked as LayerMaskDocument,
+      toContent
+    ) as TMask | null) ?? next
+  );
 };
 
-const resampleLayerMask = (editor, node, mask, toContent: Matrix) => {
-  const plane = editor.maskSurfaces.get(node.id, node.mask);
+const resampleLayerMask = (
+  editor: Editor,
+  node: MaskableNode,
+  mask: LayerMaskDocument,
+  toContent: Matrix
+): LayerMaskDocument | null => {
+  const currentMask = node.mask;
+  const plane = currentMask
+    ? editor.maskSurfaces.get(node.id, currentMask)
+    : null;
 
   if (!plane) {
-    return node.mask.src ? null : mask;
+    return currentMask?.src ? null : mask;
   }
 
   const resampled = resampleGrid(
@@ -125,7 +149,10 @@ const resampleLayerMask = (editor, node, mask, toContent: Matrix) => {
 
 // Contour handles are offsets from their point, so they take only the
 // linear part of the matrix.
-export const transformContours = (contours, matrix: Matrix) => {
+export const transformContours = (
+  contours: readonly VectorContourDocument[],
+  matrix: Matrix
+): VectorContourDocument[] => {
   const linear = { ...matrix, e: 0, f: 0 };
 
   return contours.map((contour) => ({

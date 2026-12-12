@@ -83,7 +83,10 @@ export const runRasterStrokeCase = async (
   const session = editor.currentTool.onNodePointerDown({
     node,
     point: start,
-  });
+  }) as {
+    complete: (info: { point: { x: number; y: number } }) => unknown;
+    update: (info: { point: { x: number; y: number } }) => void;
+  } | null;
 
   if (!session) {
     throw new Error(`Unable to start ${operation} Canvas2D Raster benchmark`);

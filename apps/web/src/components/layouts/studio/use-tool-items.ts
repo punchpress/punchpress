@@ -38,7 +38,7 @@ export const useToolItems = () => {
 
   const shapes: RailToolItem[] = SHAPE_OPTIONS.map((option) => ({
     activate: () => {
-      editor.setNextShapeKind(option.key);
+      editor.setNextShapeKind(option.key as "ellipse" | "polygon" | "star");
       editor.setActiveTool("shape");
     },
     icon: option.icon,

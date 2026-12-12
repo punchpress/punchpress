@@ -174,9 +174,17 @@ const getLargeSvgPathNodeId = (editor: Editor) => {
   );
 
   const pathNode =
-    pathNodes.find(
-      (node: { segments?: unknown[] }) => (node.segments?.length || 0) >= 3
-    ) || pathNodes[0];
+    pathNodes.find((node) => {
+      if (node.type !== "path") {
+        return false;
+      }
+
+      const legacySegments = (node as { segments?: unknown[] }).segments;
+      return (
+        (legacySegments?.length || 0) >= 3 ||
+        (node.contours?.[0]?.segments.length || 0) >= 3
+      );
+    }) || pathNodes[0];
 
   if (!pathNode) {
     throw new Error("Large SVG benchmark did not contain an editable path.");

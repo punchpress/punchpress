@@ -1,6 +1,9 @@
+import type { Editor } from "../editor";
 import {
+  type AffineMatrix,
   getPlaneToWorldMatrix,
   resolveSelectionPlane,
+  type SelectionPlane,
   worldToPlanePoint,
 } from "../pixel-selection/plane";
 import { resampleMask } from "../pixel-selection/resample";
@@ -33,10 +36,10 @@ type TransformPointerUpdate = {
  * step, Esc cancels.
  */
 export class PixelSelectionTransform {
-  private readonly editor;
+  private readonly editor: Editor;
   private current: SelectionTransformSession | null = null;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     this.editor = editor;
   }
 
@@ -116,7 +119,7 @@ export class PixelSelectionTransform {
   }
 
   /** Composes the live transform onto `planeId`'s plane-to-world matrix. */
-  applyTo(planeId: string, planeToWorld) {
+  applyTo(planeId: string, planeToWorld: AffineMatrix) {
     const session = this.session;
 
     return session?.planeId === planeId
@@ -188,7 +191,7 @@ export class PixelSelectionTransform {
       : null;
   }
 
-  private getHitTolerance(plane) {
+  private getHitTolerance(plane: SelectionPlane) {
     const matrix = getPlaneToWorldMatrix(this.editor, plane);
     const scale = matrix
       ? Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))

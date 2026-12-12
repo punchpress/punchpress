@@ -1,14 +1,21 @@
 import {
   appearanceSchema,
   MAX_APPEARANCE_LAYERS,
-  parseColor,
-  STROKE_ALIGN_VALUES,
+  type NodeDocument,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getVectorAggregatePropertyNodes,
   isVectorAggregatePropertySelection,
 } from "../inspection/selection-properties";
 import { supportsNodeProperty } from "../nodes/node-property-support";
+import {
+  type AppearanceList,
+  applyLayerPatch,
+  clampUnitOpacity,
+  isAppearanceLayerIndex,
+  type LayerPatch,
+} from "./appearance-layer-patch";
 import {
   createLayerId,
   createSolidFill,
@@ -21,34 +28,22 @@ import type {
   StrokeLayer,
 } from "./appearance-types";
 import { getNodeAppearance } from "./node-appearance";
-import {
-  convertPaint,
-  getGradientAngle,
-  normalizeLinearGradient,
-  rotateGradientTo,
-} from "./paint";
+import { convertPaint, getGradientAngle, rotateGradientTo } from "./paint";
 import { getRenderedAppearanceObject } from "./rendered-appearance";
 
-export type AppearanceList = "fills" | "strokes";
+export type { AppearanceList } from "./appearance-layer-patch";
 
 export interface AppearanceSlot {
   index: number;
   list: AppearanceList;
 }
 
-type LayerPatch = Partial<Omit<StrokeLayer, "id" | "paint">> & {
-  // A CSS color for a solid paint. Its alpha is ignored: layer opacity is
-  // patched separately through `opacity`. Rejected for gradient layers.
-  color?: string;
-  // A whole paint; gradients are normalized (clamped, sorted, ids kept).
-  paint?: Paint;
-};
-
-const MAX_STROKE_WIDTH = 1000;
-
 // Paint commands target the nodes that own stacks: a selected vector routes to
 // its child paths, and path editing routes to the edited path.
-export const getAppearanceTargetNodeIds = (editor, nodeIds) => {
+export const getAppearanceTargetNodeIds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   const targetNodeIds: string[] = nodeIds.flatMap((nodeId) => {
     if (isVectorAggregatePropertySelection(editor, nodeId)) {
       return getVectorAggregatePropertyNodes(editor, nodeId).map((node) => {
@@ -73,7 +68,10 @@ export const getAppearanceTargetNodeIds = (editor, nodeIds) => {
   });
 };
 
-export const addFill = (editor, nodeIds = editor.selectedNodeIds) => {
+export const addFill = (
+  editor: Editor,
+  nodeIds: string[] = editor.selectedNodeIds
+) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     if (appearance.fills.length >= MAX_APPEARANCE_LAYERS) {
       return null;
@@ -92,7 +90,10 @@ export const addFill = (editor, nodeIds = editor.selectedNodeIds) => {
   });
 };
 
-export const addStroke = (editor, nodeIds = editor.selectedNodeIds) => {
+export const addStroke = (
+  editor: Editor,
+  nodeIds: string[] = editor.selectedNodeIds
+) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     if (appearance.strokes.length >= MAX_APPEARANCE_LAYERS) {
       return null;
@@ -109,13 +110,16 @@ export const addStroke = (editor, nodeIds = editor.selectedNodeIds) => {
 };
 
 export const updateAppearanceLayer = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
   patch: LayerPatch,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
-    const layer = isIndex(slot.index, appearance[slot.list].length)
+    const layer = isAppearanceLayerIndex(
+      slot.index,
+      appearance[slot.list].length
+    )
       ? appearance[slot.list][slot.index]
       : null;
 
@@ -137,12 +141,12 @@ export const updateAppearanceLayer = (
 };
 
 export const removeAppearanceLayer = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
-    if (!isIndex(slot.index, appearance[slot.list].length)) {
+    if (!isAppearanceLayerIndex(slot.index, appearance[slot.list].length)) {
       return null;
     }
 
@@ -156,15 +160,18 @@ export const removeAppearanceLayer = (
 };
 
 export const moveAppearanceLayer = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
   toIndex: number,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     const length = appearance[slot.list].length;
 
-    if (!(isIndex(slot.index, length) && isIndex(toIndex, length))) {
+    if (!(
+      isAppearanceLayerIndex(slot.index, length) &&
+      isAppearanceLayerIndex(toIndex, length)
+    )) {
       return null;
     }
 
@@ -183,10 +190,10 @@ export const moveAppearanceLayer = (
 // linear fades the color out left to right; linear → solid keeps the first
 // stop and folds its opacity into the layer.
 export const setPaintKind = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
   kind: Paint["kind"],
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   return updateLayers(editor, slot, nodeIds, (layer) => {
     const converted = convertPaint(layer.paint, kind);
@@ -195,7 +202,11 @@ export const setPaintKind = (
       ? null
       : {
           ...layer,
-          opacity: clamp(layer.opacity * converted.opacityScale, 0, 1),
+          opacity: clampUnitOpacity(
+            layer.opacity * converted.opacityScale,
+            0,
+            1
+          ),
           paint: converted.paint,
         };
   });
@@ -204,10 +215,10 @@ export const setPaintKind = (
 // Points a linear gradient along `angle` degrees in each node's own units
 // (0 = left to right, 90 = top to bottom), measured through its paint box.
 export const setGradientAngle = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
   angle: number,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   if (!Number.isFinite(angle)) {
     return false;
@@ -224,9 +235,9 @@ export const setGradientAngle = (
 
 // The first gradient target's angle, for display.
 export const getAppearanceGradientAngle = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
     const layer = getNodeAppearance(editor.getNode(nodeId))[slot.list][
@@ -248,9 +259,9 @@ export const getAppearanceGradientAngle = (
 // Replaces whole stacks (automation, paste style, resolving mixed stacks).
 // The input must validate; each node keeps the given layer ids.
 export const setAppearance = (
-  editor,
+  editor: Editor,
   appearance: Appearance,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: string[] = editor.selectedNodeIds
 ) => {
   const result = appearanceSchema.safeParse(appearance);
 
@@ -262,7 +273,7 @@ export const setAppearance = (
 };
 
 const updateLayers = (
-  editor,
+  editor: Editor,
   slot: AppearanceSlot,
   nodeIds: string[],
   update: (
@@ -276,7 +287,7 @@ const updateLayers = (
     const appearance = getNodeAppearance(editor.getNode(nodeId));
     const layers = appearance[slot.list];
 
-    if (!isIndex(slot.index, layers.length)) {
+    if (!isAppearanceLayerIndex(slot.index, layers.length)) {
       continue;
     }
 
@@ -298,7 +309,7 @@ const updateLayers = (
 // One history step for the whole selection. Nodes the update cannot apply to
 // (missing slot, full list) are left unchanged.
 const updateAppearances = (
-  editor,
+  editor: Editor,
   nodeIds: string[],
   update: (appearance: Appearance) => Appearance | null
 ) => {
@@ -316,102 +327,23 @@ const updateAppearances = (
   return applyAppearances(editor, nextById);
 };
 
-const applyAppearances = (editor, nextById: Map<string, Appearance>) => {
+const applyAppearances = (
+  editor: Editor,
+  nextById: Map<string, Appearance>
+) => {
   if (nextById.size === 0) {
     return false;
   }
 
-  editor.updateNodes([...nextById.keys()], (node) => {
+  editor.updateNodes([...nextById.keys()], (node: NodeDocument) => {
     return { appearance: nextById.get(node.id) };
   });
 
   return true;
 };
 
-const applyLayerPatch = (
-  list: AppearanceList,
-  layer: FillLayer | StrokeLayer,
-  { color, paint, ...patch }: LayerPatch
-) => {
-  const next = { ...layer } as FillLayer & Partial<StrokeLayer>;
-
-  if (paint !== undefined) {
-    const normalized = normalizePaint(paint);
-
-    if (!normalized) {
-      return null;
-    }
-
-    next.paint = normalized;
-  }
-
-  if (color !== undefined) {
-    const parsed = parseColor(color);
-
-    if (!parsed || next.paint.kind !== "solid") {
-      return null;
-    }
-
-    next.paint = { color: parsed.color, kind: "solid" };
-  }
-
-  if (typeof patch.enabled === "boolean") {
-    next.enabled = patch.enabled;
-  }
-
-  if (isFiniteNumber(patch.opacity)) {
-    next.opacity = clamp(patch.opacity, 0, 1);
-  }
-
-  if (list === "strokes") {
-    if (isFiniteNumber(patch.width)) {
-      next.width = clamp(patch.width, 0, MAX_STROKE_WIDTH);
-    }
-
-    if (isFiniteNumber(patch.miterLimit)) {
-      next.miterLimit = Math.max(1, patch.miterLimit);
-    }
-
-    if (patch.align && STROKE_ALIGN_VALUES.includes(patch.align)) {
-      next.align = patch.align;
-    }
-
-    if (patch.cap) {
-      next.cap = patch.cap;
-    }
-
-    if (patch.join) {
-      next.join = patch.join;
-    }
-  }
-
-  return next;
-};
-
-const normalizePaint = (paint: Paint): Paint | null => {
-  if (paint?.kind === "linear-gradient") {
-    return normalizeLinearGradient(paint);
-  }
-
-  const color = paint?.kind === "solid" ? parseColor(paint.color)?.color : null;
-
-  return color ? { color, kind: "solid" } : null;
-};
-
-const isIndex = (value: number, length: number) => {
-  return Number.isInteger(value) && value >= 0 && value < length;
-};
-
-const isFiniteNumber = (value: unknown): value is number => {
-  return typeof value === "number" && Number.isFinite(value);
-};
-
-const clamp = (value: number, min: number, max: number) => {
-  return Math.min(max, Math.max(min, value));
-};
-
 // The box the node's layers actually paint through.
-const getRenderedPaintBox = (editor, nodeId: string) => {
+const getRenderedPaintBox = (editor: Editor, nodeId: string) => {
   return (
     getRenderedAppearanceObject(editor, nodeId)?.paintBox ??
     editor.getNodeRenderGeometry(nodeId)?.paintBox ??

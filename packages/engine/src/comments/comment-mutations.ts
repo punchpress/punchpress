@@ -6,6 +6,7 @@ import {
   type CommentWork,
   DEFAULT_PAGE_ID,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { createId } from "../nodes/text/model";
 import {
   getComment,
@@ -28,7 +29,7 @@ export interface CommentBody {
 }
 
 export const postThread = (
-  editor,
+  editor: Editor,
   anchor: CommentAnchor,
   { authorId, body, meta = {} }: CommentBody
 ) => {
@@ -53,7 +54,7 @@ export const postThread = (
 // A person's reply on a thread an agent marked fixed reopens it for the
 // agent; while the agent is still fixing, the claim stands.
 export const replyToThread = (
-  editor,
+  editor: Editor,
   threadId: string,
   { authorId, body, meta = {} }: CommentBody
 ) => {
@@ -80,7 +81,11 @@ export const replyToThread = (
   });
 };
 
-export const editComment = (editor, commentId: string, body: string) => {
+export const editComment = (
+  editor: Editor,
+  commentId: string,
+  body: string
+) => {
   editor.store.atomic(() => {
     const current = getComment(editor, commentId);
 
@@ -90,7 +95,7 @@ export const editComment = (editor, commentId: string, body: string) => {
   });
 };
 
-export const resolveThread = (editor, threadId: string, by: string) => {
+export const resolveThread = (editor: Editor, threadId: string, by: string) => {
   updateThread(editor, threadId, (thread) => ({
     ...thread,
     resolved: { at: Date.now(), by },
@@ -99,7 +104,7 @@ export const resolveThread = (editor, threadId: string, by: string) => {
 
 // Reopening hands the thread back to whoever fixes it: the old fix claim
 // no longer holds.
-export const reopenThread = (editor, threadId: string) => {
+export const reopenThread = (editor: Editor, threadId: string) => {
   updateThread(editor, threadId, (thread) => ({
     ...thread,
     resolved: null,
@@ -108,7 +113,7 @@ export const reopenThread = (editor, threadId: string) => {
 };
 
 export const setThreadWork = (
-  editor,
+  editor: Editor,
   threadId: string,
   status: CommentWork["status"] | null,
   by: string
@@ -119,17 +124,21 @@ export const setThreadWork = (
   }));
 };
 
-export const moveThread = (editor, threadId: string, anchor: CommentAnchor) => {
+export const moveThread = (
+  editor: Editor,
+  threadId: string,
+  anchor: CommentAnchor
+) => {
   updateThread(editor, threadId, (thread) => ({ ...thread, anchor }));
 };
 
 // Soft delete (tldraw): the tombstone keeps the thread's number taken.
-export const deleteThread = (editor, threadId: string) => {
+export const deleteThread = (editor: Editor, threadId: string) => {
   updateThread(editor, threadId, (thread) => ({ ...thread, isDeleted: true }));
 };
 
 // Deleting a thread's last comment deletes the thread.
-export const deleteComment = (editor, commentId: string) => {
+export const deleteComment = (editor: Editor, commentId: string) => {
   editor.store.atomic(() => {
     const current = getComment(editor, commentId);
 
@@ -148,7 +157,7 @@ export const deleteComment = (editor, commentId: string) => {
 };
 
 const updateThread = (
-  editor,
+  editor: Editor,
   threadId: string,
   update: (thread: CommentThreadRecord) => CommentThreadRecord
 ) => {

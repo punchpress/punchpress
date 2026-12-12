@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type {
   RasterMatrix,
   RasterPlaneMaskOperation,
@@ -32,11 +33,11 @@ const FIXED_FILL_COLORS = {
 } as const;
 
 /** Clears the selected pixels of the active Raster, coverage-weighted. */
-export const clearSelectedPixels = (editor) =>
+export const clearSelectedPixels = (editor: Editor) =>
   applyMaskOperation(editor, "clear", "clear");
 
 /** Fills the selection on the active Raster. */
-export const fillSelection = (editor, options: FillOptions) =>
+export const fillSelection = (editor: Editor, options: FillOptions) =>
   applyMaskOperation(
     editor,
     {
@@ -47,7 +48,7 @@ export const fillSelection = (editor, options: FillOptions) =>
     "fill"
   );
 
-export const resolveFillColor = (editor, contents: FillContents) => {
+export const resolveFillColor = (editor: Editor, contents: FillContents) => {
   if (typeof contents === "object") {
     return contents.color;
   }
@@ -58,7 +59,7 @@ export const resolveFillColor = (editor, contents: FillContents) => {
 };
 
 const applyMaskOperation = async (
-  editor,
+  editor: Editor,
   operation: RasterPlaneMaskOperation,
   historyName: string
 ) => {

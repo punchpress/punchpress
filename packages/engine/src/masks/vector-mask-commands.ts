@@ -1,3 +1,10 @@
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorMaskDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getPathNodeContours } from "../nodes/path/path-contours";
 import {
   invertMatrix,
@@ -10,7 +17,7 @@ import {
   transformContours,
 } from "./mask-link";
 import { getContentMatrix } from "./mask-space";
-import { getMaskableNode } from "./mask-target";
+import { getMaskableNode, type MaskableNode } from "./mask-target";
 
 export type VectorMaskSource = "hide" | "path" | "reveal";
 
@@ -19,7 +26,7 @@ export type VectorMaskSource = "hide" | "path" | "reveal";
 // removed. Without `nodeId` the target is the selected layer that is not a
 // path source.
 export const addVectorMask = (
-  editor,
+  editor: Editor,
   from: VectorMaskSource,
   nodeId?: string
 ) => {
@@ -30,15 +37,18 @@ export const addVectorMask = (
   }
 
   const { node, sources } = plan;
-  const paths = sources.flatMap((source) =>
+  const paths: PathNodeDocument[] = sources.flatMap((source) =>
     source.type === "vector"
       ? editor
           .getChildNodeIds(source.id)
-          .map((childId) => editor.getNode(childId))
-          .filter((child) => child?.type === "path")
+          .map((childId: string) => editor.getNode(childId))
+          .filter(
+            (child: NodeDocument | null): child is PathNodeDocument =>
+              child?.type === "path"
+          )
       : [source]
   );
-  const vectorMask = {
+  const vectorMask: VectorMaskDocument = {
     ...NEW_MASK_SETTINGS,
     contours: getContoursInContentSpace(editor, node, paths),
     fillRule: paths[0]?.fillRule ?? "nonzero",
@@ -46,9 +56,10 @@ export const addVectorMask = (
   };
 
   editor.run(() => {
-    editor
-      .getState()
-      .updateNodeById(node.id, (current) => ({ ...current, vectorMask }));
+    editor.getState().updateNodeById(node.id, (current: NodeDocument) => ({
+      ...current,
+      vectorMask,
+    }));
 
     for (const source of sources) {
       editor.getState().deleteNodeById(source.id);
@@ -62,7 +73,7 @@ export const addVectorMask = (
 // The layer that would take the vector mask and the paths it would consume,
 // or null when the command does not apply.
 export const getVectorMaskPlan = (
-  editor,
+  editor: Editor,
   from: VectorMaskSource,
   nodeId?: string
 ) => {
@@ -71,7 +82,7 @@ export const getVectorMaskPlan = (
   const targetId =
     nodeId ??
     (from === "path"
-      ? editor.selectedNodeIds.find((id) => !isSource(id))
+      ? editor.selectedNodeIds.find((id: string) => !isSource(id))
       : editor.activeLayerId);
   const node = targetId ? getMaskableNode(editor, targetId) : null;
 
@@ -86,16 +97,19 @@ export const getVectorMaskPlan = (
   return { node, sources };
 };
 
-export const deleteVectorMask = (editor, nodeId = editor.activeLayerId) => {
+export const deleteVectorMask = (
+  editor: Editor,
+  nodeId: string | null | undefined = editor.activeLayerId
+) => {
   const node = getMaskableNode(editor, nodeId);
 
-  return Boolean(node?.vectorMask) && setNodeVectorMask(editor, node.id, null);
+  return Boolean(node?.vectorMask) && setNodeVectorMask(editor, node!.id, null);
 };
 
 export const setVectorMask = (
-  editor,
+  editor: Editor,
   patch: MaskSettingsPatch & { invert?: boolean },
-  nodeId = editor.activeLayerId
+  nodeId: string | null | undefined = editor.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -112,26 +126,42 @@ export const setVectorMask = (
   );
 };
 
-const setNodeVectorMask = (editor, nodeId: string, vectorMask) => {
+const setNodeVectorMask = (
+  editor: Editor,
+  nodeId: string,
+  vectorMask: VectorMaskDocument | null
+) => {
   editor.run(() => {
-    editor
-      .getState()
-      .updateNodeById(nodeId, (node) => ({ ...node, vectorMask }));
+    editor.getState().updateNodeById(nodeId, (node: NodeDocument) => ({
+      ...node,
+      vectorMask,
+    }));
   });
   return true;
 };
 
-const getPathSources = (editor, nodeId?: string) =>
+const getPathSources = (
+  editor: Editor,
+  nodeId?: string
+): (PathNodeDocument | VectorNodeDocument)[] =>
   editor.selectedNodeIds
-    .map((id) => editor.getNode(id))
+    .map((id: string) => editor.getNode(id))
     .filter(
-      (node) =>
-        node &&
-        node.id !== nodeId &&
-        (node.type === "path" || node.type === "vector")
+      (
+        node: NodeDocument | null
+      ): node is PathNodeDocument | VectorNodeDocument =>
+        Boolean(
+          node &&
+          node.id !== nodeId &&
+          (node.type === "path" || node.type === "vector")
+        )
     );
 
-const getContoursInContentSpace = (editor, node, paths) => {
+const getContoursInContentSpace = (
+  editor: Editor,
+  node: MaskableNode,
+  paths: readonly PathNodeDocument[]
+) => {
   const fromDocument = invertMatrix(getContentMatrix(editor, node));
 
   if (!fromDocument) {

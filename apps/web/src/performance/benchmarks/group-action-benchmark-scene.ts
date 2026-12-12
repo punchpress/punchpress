@@ -1,7 +1,6 @@
 import {
   createDefaultArtboardNode,
   type Editor,
-  type Effect,
   incrementPerfCounter,
   PERF_COUNTERS,
 } from "@punchpress/engine";
@@ -95,16 +94,10 @@ export const recordGroupActionStats = (
   editor: Editor,
   affectedNodeIds: string[]
 ) => {
-  const leaves = editor.nodes.filter(
-    (node: { contours?: unknown[]; id: string; type: string }) =>
-      node.type === "path"
-  );
-  const contourCount = leaves.reduce(
-    (sum: number, node: { contours?: unknown[] }) => {
-      return sum + (node.contours?.length ?? 0);
-    },
-    0
-  );
+  const leaves = editor.nodes.filter((node) => node.type === "path");
+  const contourCount = leaves.reduce((sum, node) => {
+    return sum + (node.contours?.length ?? 0);
+  }, 0);
   const affectedLeafIds = new Set(
     affectedNodeIds.flatMap((nodeId) => {
       return editor.isGroupNode(nodeId)
@@ -112,8 +105,8 @@ export const recordGroupActionStats = (
         : [nodeId];
     })
   );
-  const filterOwners = editor.nodes.filter((node: { effects?: Effect[] }) => {
-    return node.effects?.some((effect) => effect.enabled);
+  const filterOwners = editor.nodes.filter((node) => {
+    return "effects" in node && node.effects?.some((effect) => effect.enabled);
   }).length;
 
   incrementPerfCounter(

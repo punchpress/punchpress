@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { resolvePixelTarget } from "./pixel-target";
 
 /**
@@ -22,13 +23,13 @@ export type PixelSelectionDialogId =
   | "save-selection";
 
 type Command = {
-  canRun: (editor) => boolean;
-  run: (editor) => unknown;
+  canRun: (editor: Editor) => boolean;
+  run: (editor: Editor) => unknown;
 };
 
 const dialog = (
   id: PixelSelectionDialogId,
-  canRun: (editor) => boolean
+  canRun: (editor: Editor) => boolean
 ): Command => ({
   canRun,
   run: (editor) => editor.pixelSelection.openDialog(id),
@@ -51,13 +52,13 @@ const COMMANDS: Record<PixelSelectionCommandId, Command> = {
 };
 
 export const canRunPixelSelectionCommand = (
-  editor,
+  editor: Editor,
   id: PixelSelectionCommandId
 ) => COMMANDS[id]?.canRun(editor) ?? false;
 
 /** The command's own result (a Promise for async ones); false when it cannot run. */
 export const runPixelSelectionCommand = (
-  editor,
+  editor: Editor,
   id: PixelSelectionCommandId
 ): unknown =>
   canRunPixelSelectionCommand(editor, id) ? COMMANDS[id].run(editor) : false;

@@ -1,5 +1,11 @@
+import type { Editor } from "../../editor";
 import { StateNode } from "../state-node";
-import { selectToolFromShortcut, Tool } from "../tool";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerMoveInfo,
+  type ToolKeyDownInfo,
+} from "../tool";
 import { LASSO_PATH_KEYS, LassoPathState } from "./lasso-path-state";
 import {
   LassoFreehandState,
@@ -57,7 +63,7 @@ class LassoRootState extends StateNode {
 export class LassoTool extends Tool {
   readonly root: LassoRootState;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     super(editor);
     this.root = new LassoRootState(editor);
   }
@@ -76,7 +82,7 @@ export class LassoTool extends Tool {
   }
 
   /** Pointer moves with no button down drive an open path's live segment. */
-  override onCanvasPointerMove({ event, point }) {
+  override onCanvasPointerMove({ event, point }: ToolCanvasPointerMoveInfo) {
     if (!this.hasOpenPath()) {
       return false;
     }
@@ -121,7 +127,7 @@ export class LassoTool extends Tool {
     );
   }
 
-  override onKeyDown({ event, key }) {
+  override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
       this.editor.setActiveTool("pointer");
       return true;

@@ -1,3 +1,4 @@
+import type { Editor } from "../../editor";
 import type { RasterPoint } from "../../raster/contracts";
 import { StateNode } from "../state-node";
 import {
@@ -145,7 +146,7 @@ export class LassoFreehandState extends StateNode {
 }
 
 export const showLassoPreview = (
-  editor,
+  editor: Editor,
   gesture: SelectionGesture,
   path: string
 ) => {
@@ -158,7 +159,7 @@ export const showLassoPreview = (
 
 /** Clears the preview and commits the closed outline, if it has area. */
 export const finishLasso = (
-  editor,
+  editor: Editor,
   gesture: SelectionGesture,
   points: readonly RasterPoint[]
 ) => {

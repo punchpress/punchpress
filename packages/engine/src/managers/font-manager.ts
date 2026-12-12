@@ -5,101 +5,44 @@ import {
   findFontFace,
   getLocalFontId,
   type LocalFontDescriptor,
+  type NodeDocument,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
-import opentype from "opentype.js";
+import type { OpenTypeFont } from "../fonts/opentype-types";
 import {
   parseProjectFontEntry,
   type ProjectFontEntry,
   type ProjectFontInput,
 } from "../fonts/project-fonts";
-
-const editableFamilyById = new Map<string, string>();
-const loadedEditableFamilies = new Set<string>();
+import type { FontDescriptorInput } from "../state/store/editor-store-types";
+import {
+  ensureEditableFontFamilyLoaded,
+  fetchFontFaceBytes,
+  type FontBytesLoader,
+  getEditableFamilyName,
+  loadFont,
+} from "./font-loader";
 
 export const DEFAULT_EDITABLE_FONT_FAMILY = "system-ui, sans-serif";
 export const IDLE_FONT_STATUS = "idle";
 
-const hashString = (value: string) => {
-  let hash = 17;
-  for (const char of value) {
-    hash = (hash * 31 + char.charCodeAt(0)) % 2_147_483_647;
-  }
-
-  return Math.abs(hash).toString(36);
-};
-
-const getEditableFamilyName = (font) => {
-  const fontId = getLocalFontId(font);
-
-  if (editableFamilyById.has(fontId)) {
-    return editableFamilyById.get(fontId);
-  }
-
-  const family = `warp-edit-${hashString(fontId)}`;
-  editableFamilyById.set(fontId, family);
-  return family;
-};
-
-// Project-local fonts (./fonts/*.{otf,ttf}) win first, then host-supplied
-// faces, then local system font access.
-const loadFont = async (font, loadFontBytes, fontFaces, projectFonts) => {
-  const projectFont = projectFonts?.get(getLocalFontId(font)) ?? null;
-
-  if (projectFont) {
-    return {
-      bytes: projectFont.bytes.slice(0),
-      font: opentype.parse(projectFont.bytes.slice(0)),
+export type FontCacheEntry =
+  | {
+      descriptor: LocalFontDescriptor;
+      status: "error" | "loading";
+    }
+  | {
+      descriptor: LocalFontDescriptor;
+      editableFamily: string;
+      font: OpenTypeFont;
+      status: "ready";
     };
-  }
-
-  const face = findFontFace(fontFaces, font);
-
-  if (!(face || loadFontBytes)) {
-    throw new Error("No local font bytes loader is configured.");
-  }
-
-  const faceBytes = face
-    ? await fetchFontFaceBytes(face).catch(() => null)
-    : null;
-  const bytes = faceBytes ?? (loadFontBytes ? await loadFontBytes(font) : null);
-
-  if (!bytes) {
-    throw new Error(`Unable to read font bytes for ${font.fullName}.`);
-  }
-
-  return {
-    bytes,
-    font: opentype.parse(bytes),
-  };
-};
-
-const fetchFontFaceBytes = async (face: PunchFontFace) => {
-  const response = await fetch(face.src.url);
-  return response.ok ? await response.arrayBuffer() : null;
-};
-
-const ensureEditableFontFamilyLoaded = async (font, bytes) => {
-  if (typeof FontFace === "undefined" || typeof document === "undefined") {
-    return;
-  }
-
-  const family = getEditableFamilyName(font);
-  if (loadedEditableFamilies.has(family)) {
-    return;
-  }
-
-  const fontFace = new FontFace(family, bytes);
-  await fontFace.load();
-  (document.fonts as unknown as Set<FontFace>).add(fontFace);
-  loadedEditableFamilies.add(family);
-};
 
 export interface FontManager {
-  cache: any;
+  cache: Map<string, FontCacheEntry>;
   fontFaces: readonly PunchFontFace[];
-  loadFontBytes: any;
-  onChange: any;
+  loadFontBytes: FontBytesLoader | null;
+  onChange: () => void;
   projectFonts: Map<string, ProjectFontEntry>;
   projectFontsByPath: Map<string, ProjectFontEntry>;
 }
@@ -120,7 +63,7 @@ export class FontManager {
     this.projectFontsByPath = new Map();
   }
 
-  setFontBytesLoader(loadFontBytes) {
+  setFontBytesLoader(loadFontBytes: FontBytesLoader | null) {
     this.loadFontBytes = loadFontBytes;
   }
 
@@ -160,7 +103,7 @@ export class FontManager {
     return this.projectFontsByPath.get(relativePath) ?? null;
   }
 
-  async readFontBytes(font: LocalFontDescriptor): Promise<ArrayBuffer | null> {
+  async readFontBytes(font: FontDescriptorInput): Promise<ArrayBuffer | null> {
     const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     const fontId = getLocalFontId(descriptor);
     const projectFont = this.projectFonts.get(fontId);
@@ -180,7 +123,12 @@ export class FontManager {
     if (this.loadFontBytes) {
       try {
         const bytes = await this.loadFontBytes(descriptor);
-        return bytes ?? null;
+        if (!bytes) {
+          return null;
+        }
+        return bytes instanceof ArrayBuffer
+          ? bytes
+          : new Uint8Array(bytes).slice().buffer;
       } catch {
         return null;
       }
@@ -189,26 +137,28 @@ export class FontManager {
     return null;
   }
 
-  preload(nodes) {
+  preload(nodes: readonly NodeDocument[]) {
     for (const node of nodes) {
-      this.ensureLoaded(node.font);
+      if ("font" in node) {
+        this.ensureLoaded(node.font);
+      }
     }
   }
 
-  preloadFont(font) {
+  preloadFont(font: FontDescriptorInput) {
     this.ensureLoaded(font);
   }
 
-  getCacheEntry(font) {
+  getCacheEntry(font: FontDescriptorInput): FontCacheEntry | null {
     const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     return this.cache.get(getLocalFontId(descriptor)) || null;
   }
 
-  getLoadState(font) {
+  getLoadState(font: FontDescriptorInput) {
     return this.getCacheEntry(font)?.status || IDLE_FONT_STATUS;
   }
 
-  ensureLoaded(font) {
+  ensureLoaded(font: FontDescriptorInput) {
     const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     const fontId = getLocalFontId(descriptor);
     const cacheEntry = this.cache.get(fontId);
@@ -224,12 +174,12 @@ export class FontManager {
     this.loadIntoCache(descriptor).catch(() => undefined);
   }
 
-  getLoadedFont(font) {
+  getLoadedFont(font: FontDescriptorInput): OpenTypeFont | null {
     const cacheEntry = this.getCacheEntry(font);
     return cacheEntry?.status === "ready" ? cacheEntry.font : null;
   }
 
-  getEditableFontFamily(font) {
+  getEditableFontFamily(font: FontDescriptorInput) {
     const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     const cacheEntry = this.getCacheEntry(descriptor);
 
@@ -242,8 +192,8 @@ export class FontManager {
       : DEFAULT_EDITABLE_FONT_FAMILY;
   }
 
-  async loadIntoCache(font) {
-    const descriptor = createLocalFontDescriptor(font);
+  async loadIntoCache(font: FontDescriptorInput) {
+    const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     const fontId = getLocalFontId(descriptor);
 
     try {
@@ -270,7 +220,7 @@ export class FontManager {
     }
   }
 
-  async loadFontForExport(font) {
+  async loadFontForExport(font: FontDescriptorInput): Promise<OpenTypeFont> {
     const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
     const cached = this.getCacheEntry(descriptor);
 

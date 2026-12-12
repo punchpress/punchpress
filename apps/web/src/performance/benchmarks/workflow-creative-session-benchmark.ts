@@ -47,7 +47,6 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       editor.insertNodes([
         {
           id: EMPTY_LAYER_ID,
-          locked: false,
           name: "Sketch",
           opacity: 1,
           parentId: FRAME_ID,
@@ -61,7 +60,14 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
         { hardness: 0.8, opacity: 1, size: 32, smoothing: 0.1, spacing: 0 },
         "brush"
       );
-      const brushTool = editor.tools.get("brush");
+      const brushTool = editor.tools.get("brush") as
+        | {
+            beginStroke?: (input: { point: { x: number; y: number } }) => {
+              complete: (input: { point: { x: number; y: number } }) => unknown;
+              update: (input: { point: { x: number; y: number } }) => void;
+            } | null;
+          }
+        | undefined;
       const brushSession = brushTool?.beginStroke?.({
         point: { x: 240, y: 240 },
       });

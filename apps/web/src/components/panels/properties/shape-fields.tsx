@@ -51,7 +51,9 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
             }
 
             editor.setSelectionProperty("shape", nextShape);
-            editor.setNextShapeKind(nextShape);
+            editor.setNextShapeKind(
+              nextShape as "ellipse" | "polygon" | "star"
+            );
           }}
           value={fields.shape ? [fields.shape] : []}
         >
@@ -135,19 +137,21 @@ const useShapeFieldValues = (nodeId: string) => {
     const cornerRadius = read("cornerRadius");
     const cornerSummary = editor.getPathCornerRadiusSummary(nodeId);
 
+    const shapeNode = node?.type === "shape" ? node : null;
+
     return {
-      available: Boolean(node && shape && width && height),
+      available: Boolean(shapeNode && shape && width && height),
       cornerIsMixed: Boolean(cornerSummary?.isMixed || cornerRadius?.isMixed),
       cornerMax: (cornerSummary?.max as number | undefined) ?? 0,
       cornerValue:
         (cornerSummary?.value as number | undefined) ??
-        cornerRadius?.value ??
-        node?.cornerRadius ??
+        (cornerRadius?.value as number | undefined) ??
+        shapeNode?.cornerRadius ??
         0,
       hasCorners: Boolean(cornerRadius && cornerSummary),
-      height: height?.value ?? node?.height,
+      height: (height?.value as number | undefined) ?? shapeNode?.height,
       shape: (shape?.value as string | null | undefined) ?? null,
-      width: width?.value ?? node?.width,
+      width: (width?.value as number | undefined) ?? shapeNode?.width,
     };
   });
 };

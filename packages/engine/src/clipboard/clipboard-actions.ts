@@ -1,4 +1,6 @@
+import type { ClipboardContent } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import type { Editor } from "../editor";
 import { offsetCopiedMasks } from "../masks/mask-rebase";
 import { withOutputMask } from "../masks/mask-surfaces";
 import { getSubtreeNodeIds } from "../nodes/node-tree";
@@ -11,7 +13,7 @@ import {
   resetPasteSequence,
 } from "./clipboard-placement";
 
-const normalizeClipboardText = (text) => {
+const normalizeClipboardText = (text: unknown) => {
   if (typeof text !== "string") {
     return "";
   }
@@ -22,7 +24,7 @@ const normalizeClipboardText = (text) => {
     .trim();
 };
 
-export const copySelection = (editor) => {
+export const copySelection = (editor: Editor) => {
   if (editor.selectedNodeIds.length === 0) {
     return null;
   }
@@ -43,14 +45,20 @@ export const copySelection = (editor) => {
   );
 };
 
-export const pasteClipboardContent = (editor, content) => {
+export const pasteClipboardContent = (
+  editor: Editor,
+  content: ClipboardContent | null | undefined
+) => {
   if (!content) {
     return;
   }
 
   finishEditingIfNeeded(editor);
 
-  if (content.pixelPlaneId && pastePixels(editor, content)) {
+  if (
+    content.pixelPlaneId &&
+    pastePixels(editor, { ...content, pixelPlaneId: content.pixelPlaneId })
+  ) {
     return;
   }
 
@@ -67,8 +75,8 @@ export const pasteClipboardContent = (editor, content) => {
 };
 
 export const duplicateClipboardContent = (
-  editor,
-  nodeIds,
+  editor: Editor,
+  nodeIds: readonly string[],
   {
     insertAfterSourceRoots = true,
     offset = { x: PASTE_STEP, y: PASTE_STEP },
@@ -95,7 +103,11 @@ export const duplicateClipboardContent = (
 // Duplicates keep their sources' unsaved mask strokes by copying the
 // resident planes, which skips a PNG encode. Each copy's subtree mirrors
 // its source's child order, so the two walks pair node for node.
-const copyMaskPixels = (editor, sourceRootIds, copyRootIds) => {
+const copyMaskPixels = (
+  editor: Editor,
+  sourceRootIds: readonly string[],
+  copyRootIds: readonly string[]
+) => {
   sourceRootIds.forEach((sourceRootId, index) => {
     const copyIds = getSubtreeNodeIds(editor.nodes, copyRootIds[index]);
 
@@ -103,14 +115,21 @@ const copyMaskPixels = (editor, sourceRootIds, copyRootIds) => {
       const source = editor.getNode(sourceId);
       const copy = editor.getNode(copyIds[at]);
 
-      if (source?.mask && copy?.mask) {
+      if (
+        source &&
+        copy &&
+        "mask" in source &&
+        source.mask &&
+        "mask" in copy &&
+        copy.mask
+      ) {
         editor.maskSurfaces.copy(source.id, source.mask, copy.id, copy.mask);
       }
     });
   });
 };
 
-export const pasteText = (editor, text) => {
+export const pasteText = (editor: Editor, text: unknown) => {
   const nextText = normalizeClipboardText(text);
 
   if (nextText.length === 0) {

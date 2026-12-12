@@ -15,7 +15,7 @@ const getCrossProduct = (origin: Point, left: Point, right: Point) => {
   );
 };
 
-export const getConvexHull = (points: Point[]) => {
+export const getConvexHull = (points: readonly Point[]) => {
   if (points.length <= 1) {
     return [...points];
   }
@@ -64,7 +64,10 @@ export const getConvexHull = (points: Point[]) => {
 // Separating-axis test for two convex polygons given as hull points: they
 // overlap unless some edge normal of either one separates them. Touching
 // edges do not count as overlap.
-export const convexPolygonsOverlap = (left: Point[], right: Point[]) => {
+export const convexPolygonsOverlap = (
+  left: readonly Point[],
+  right: readonly Point[]
+) => {
   if (left.length === 0 || right.length === 0) {
     return false;
   }
@@ -91,7 +94,7 @@ export const convexPolygonsOverlap = (left: Point[], right: Point[]) => {
   return true;
 };
 
-const project = (polygon: Point[], axis: Point) => {
+const project = (polygon: readonly Point[], axis: Point) => {
   let min = Number.POSITIVE_INFINITY;
   let max = Number.NEGATIVE_INFINITY;
 

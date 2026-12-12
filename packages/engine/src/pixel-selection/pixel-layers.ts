@@ -1,7 +1,9 @@
 import {
   createRasterAssetId,
+  type ImageNodeDocument,
   PUNCH_CLIPBOARD_MIME_TYPE,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { getNextLayerName } from "../nodes/empty/model";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { createId } from "../nodes/text/model";
@@ -36,7 +38,7 @@ export type PixelClipboardContent = {
 
 /** ⌘C: the selected pixels of the active Raster as a one-layer payload. */
 export const copyPixels = async (
-  editor
+  editor: Editor
 ): Promise<PixelClipboardContent | null> => {
   const extracted = await extractSelection(editor);
 
@@ -50,7 +52,7 @@ export type PixelCut = {
 };
 
 /** ⌘X: the payload now, the clear (one history step) on `commit`. */
-export const cutPixels = async (editor): Promise<PixelCut | null> => {
+export const cutPixels = async (editor: Editor): Promise<PixelCut | null> => {
   const extracted = await extractSelection(editor);
 
   return extracted
@@ -68,7 +70,7 @@ export const cutPixels = async (editor): Promise<PixelCut | null> => {
 
 /** ⌘J / ⌘⇧J: the selected pixels as a new Raster above, in place. */
 export const createLayerFromSelection = async (
-  editor,
+  editor: Editor,
   { cut }: { cut: boolean }
 ) => {
   const extracted = await extractSelection(editor);
@@ -88,7 +90,7 @@ export const createLayerFromSelection = async (
  * on the plane it came from, centered on another Frame. False means "use
  * the ordinary paste".
  */
-export const pastePixels = (editor, content: PixelClipboardContent) => {
+export const pastePixels = (editor: Editor, content: PixelClipboardContent) => {
   const plane = resolveSelectionPlane(editor);
   const [source] = content.nodes;
 
@@ -101,7 +103,11 @@ export const pastePixels = (editor, content: PixelClipboardContent) => {
   }
 
   const id = createId();
-  const node = { ...source, assetId: createRasterAssetId(id), id };
+  const node: ImageNodeDocument = {
+    ...source,
+    assetId: createRasterAssetId(id),
+    id,
+  };
   const placed =
     plane.id === content.pixelPlaneId
       ? node
@@ -115,21 +121,24 @@ export const pastePixels = (editor, content: PixelClipboardContent) => {
 
 type ExtractedSelection = {
   layer: RasterPlaneLayer;
-  node: any;
+  node: ImageNodeDocument;
   target: PixelTarget;
 };
 
-const extractSelection = async (editor): Promise<ExtractedSelection | null> => {
+const extractSelection = async (
+  editor: Editor
+): Promise<ExtractedSelection | null> => {
   const target = resolvePixelTarget(editor);
   const layer = target
     ? await preparePlaneLayer(editor, target.plane, target.node.id)
     : null;
-  const pixels = layer
-    ? await editor.rasterSurface?.extractPlanePixels?.({
-        ...layer,
-        mask: target.mask,
-      })
-    : null;
+  const pixels =
+    target && layer
+      ? await editor.rasterSurface?.extractPlanePixels?.({
+          ...layer,
+          mask: target.mask,
+        })
+      : null;
 
   if (!(target && layer && pixels && isPixelTargetCurrent(editor, target))) {
     return null;
@@ -148,7 +157,7 @@ const extractSelection = async (editor): Promise<ExtractedSelection | null> => {
 };
 
 const commitLayerEdit = (
-  editor,
+  editor: Editor,
   { layer, node, target }: ExtractedSelection,
   {
     clear,
@@ -203,17 +212,24 @@ const toClipboardContent = ({
   version: 1,
 });
 
-const centerOnPlane = (editor, node, plane: SelectionPlane) => {
+const centerOnPlane = (
+  editor: Editor,
+  node: ImageNodeDocument,
+  plane: SelectionPlane
+): ImageNodeDocument => {
   const planeNode = editor.getNode(plane.id);
   const center = planeToWorldPoint(editor, plane, {
     x: plane.width / 2,
     y: plane.height / 2,
   });
-  const oriented = {
+  const oriented: ImageNodeDocument = {
     ...node,
     transform: {
       ...node.transform,
-      rotation: planeNode?.transform?.rotation ?? 0,
+      rotation:
+        planeNode && "transform" in planeNode
+          ? (planeNode.transform?.rotation ?? 0)
+          : 0,
     },
   };
 

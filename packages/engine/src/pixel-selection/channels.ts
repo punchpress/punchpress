@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { createId } from "../nodes/text/model";
 import type { RasterPlanePixels } from "../raster/contracts";
 import {
@@ -23,10 +25,11 @@ export type LoadSelectionOptions = {
   mode?: SelectionMode;
 };
 
-export const getSelectionChannels = (editor): SelectionChannel[] => {
+export const getSelectionChannels = (editor: Editor): SelectionChannel[] => {
   const plane = editor.pixelSelection.getPlane();
+  const node = plane ? editor.getNode(plane.id) : null;
 
-  return (plane && editor.getNode(plane.id)?.selectionChannels) || [];
+  return (node && "selectionChannels" in node && node.selectionChannels) || [];
 };
 
 /** Photoshop's default: the first unused "Alpha N". */
@@ -42,7 +45,7 @@ export const getNextChannelName = (channels: readonly SelectionChannel[]) => {
 };
 
 /** Select > Save Selection: one document history step on the plane node. */
-export const saveSelection = async (editor, name?: string) => {
+export const saveSelection = async (editor: Editor, name?: string) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
   const png = mask ? await editor.rasterSurface?.encodeMaskPng?.(mask) : null;
@@ -63,17 +66,23 @@ export const saveSelection = async (editor, name?: string) => {
   };
 
   editor.run(() => {
-    editor.getState().updateNodeById(plane.id, (node) => ({
-      ...node,
-      selectionChannels: [...(node.selectionChannels ?? []), channel],
-    }));
+    editor.getState().updateNodeById(plane.id, (node: NodeDocument) => {
+      const existing =
+        "selectionChannels" in node && node.selectionChannels
+          ? node.selectionChannels
+          : [];
+      return {
+        ...node,
+        selectionChannels: [...existing, channel],
+      };
+    });
   });
   return channel;
 };
 
 /** Select > Load Selection: combines a saved channel into the selection. */
 export const loadSelection = async (
-  editor,
+  editor: Editor,
   channelId: string,
   { invert = false, mode = "replace" }: LoadSelectionOptions = {}
 ) => {
@@ -97,18 +106,23 @@ export const loadSelection = async (
   );
 };
 
-export const deleteSelectionChannel = (editor, channelId: string) => {
+export const deleteSelectionChannel = (editor: Editor, channelId: string) => {
   const plane = editor.pixelSelection.getPlane();
 
-  if (!getSelectionChannels(editor).some((entry) => entry.id === channelId)) {
+  if (
+    !plane ||
+    !getSelectionChannels(editor).some((entry) => entry.id === channelId)
+  ) {
     return false;
   }
 
   editor.run(() => {
-    editor.getState().updateNodeById(plane.id, (node) => {
-      const remaining = (node.selectionChannels ?? []).filter(
-        (entry) => entry.id !== channelId
-      );
+    editor.getState().updateNodeById(plane.id, (node: NodeDocument) => {
+      const existing =
+        "selectionChannels" in node && node.selectionChannels
+          ? node.selectionChannels
+          : [];
+      const remaining = existing.filter((entry) => entry.id !== channelId);
 
       return {
         ...node,

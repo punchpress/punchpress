@@ -60,7 +60,7 @@ export const createRasterPathSmoother = ({
     for (let index = 1; index <= sampleCount; index += 1) {
       const guide = interpolatePoint(start, point, index / sampleCount);
 
-      smoothedPoint = interpolatePoint(smoothedPoint, guide, alpha);
+      smoothedPoint = interpolatePoint(smoothedPoint ?? start, guide, alpha);
       lastEmittedPoint = smoothedPoint;
       output.push(smoothedPoint);
     }

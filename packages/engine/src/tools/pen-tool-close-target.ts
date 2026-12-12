@@ -1,19 +1,26 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../nodes/vector/interaction-constants";
+import { replaceVectorContourSegment } from "../nodes/vector/vector-contour-operations";
+import type { Bounds, Point } from "../primitives/geometry-types";
 import { round } from "../primitives/math";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
 import {
   getNodeContour,
+  getNodeContours,
   isPenEditableNode,
   isSamePoint,
+  type PenAuthoringSession,
+  type PenDraftPlacement,
+  type PenEditableNode,
 } from "./pen-tool-types";
 
 export const resolveCloseTarget = (
   tool: PenTool,
-  node,
-  bbox,
-  point,
-  contour
+  node: PenEditableNode,
+  bbox: Bounds,
+  point: Point,
+  contour: VectorContourDocument
 ) => {
   const startPoint = contour.segments[0]?.point;
 
@@ -31,7 +38,11 @@ export const resolveCloseTarget = (
   } as const;
 };
 
-export const setHoverPoint = (tool: PenTool, session, point) => {
+export const setHoverPoint = (
+  tool: PenTool,
+  session: PenAuthoringSession,
+  point: Point
+) => {
   const node = tool.editor.getNode(session.nodeId);
   const bbox = tool.editor.getNodeGeometry(session.nodeId)?.bbox;
   const contour = getNodeContour(node, session.contourIndex);
@@ -64,10 +75,10 @@ export const setHoverPoint = (tool: PenTool, session, point) => {
 
 export const shouldCloseContour = (
   tool: PenTool,
-  node,
-  bbox,
-  point,
-  startPoint
+  node: PenEditableNode,
+  bbox: Bounds,
+  point: Point,
+  startPoint: Point
 ) => {
   const startWorldPoint = getNodeWorldPoint(node, bbox, startPoint);
   const closeDistance =
@@ -77,4 +88,60 @@ export const shouldCloseContour = (
     Math.hypot(point.x - startWorldPoint.x, point.y - startWorldPoint.y) <=
     closeDistance
   );
+};
+
+export const applyDraftSpaceDrag = (
+  tool: PenTool,
+  session: PenAuthoringSession,
+  draft: PenDraftPlacement,
+  node: PenEditableNode,
+  bbox: Bounds,
+  contour: VectorContourDocument,
+  nextCanvasPoint: Point
+) => {
+  const nextAnchorCanvasPoint = {
+    x: round(
+      draft.anchorCanvasPoint.x +
+        (nextCanvasPoint.x - draft.currentCanvasPoint.x),
+      2
+    ),
+    y: round(
+      draft.anchorCanvasPoint.y +
+        (nextCanvasPoint.y - draft.currentCanvasPoint.y),
+      2
+    ),
+  };
+
+  draft.anchorCanvasPoint = nextAnchorCanvasPoint;
+  draft.anchorLocalPoint = {
+    x: round(getNodeLocalPoint(node, bbox, nextAnchorCanvasPoint).x, 2),
+    y: round(getNodeLocalPoint(node, bbox, nextAnchorCanvasPoint).y, 2),
+  };
+  draft.currentCanvasPoint = nextCanvasPoint;
+
+  if (draft.kind === "first-point") {
+    tool.editor.updateVectorContours(
+      node.id,
+      replaceVectorContourSegment(getNodeContours(node), {
+        contourIndex: session.contourIndex,
+        point: draft.anchorLocalPoint,
+        segmentIndex: 0,
+      }),
+      {
+        pinnedLocalPoint: draft.anchorLocalPoint,
+        pinnedWorldPoint: draft.anchorCanvasPoint,
+      }
+    );
+  }
+
+  draft.target = resolveCloseTarget(
+    tool,
+    node,
+    bbox,
+    draft.anchorCanvasPoint,
+    contour
+  );
+
+  tool.editor.notifyInteractionPreviewChanged();
+  return true;
 };

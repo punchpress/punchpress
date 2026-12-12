@@ -1,3 +1,5 @@
+import type { Editor } from "../editor";
+import type { Point } from "../primitives/geometry-types";
 import {
   getPenHoverState,
   getPenPreviewState,
@@ -25,14 +27,28 @@ import {
   handlePenCanvasPointerLeave,
   handlePenCanvasPointerMove,
 } from "./pen-tool-idle-state";
-import type { PenAuthoringSession, PenHoverState } from "./pen-tool-types";
-import { selectToolFromShortcut, Tool } from "./tool";
+import type {
+  PenAuthoringSession,
+  PenContinuationTarget,
+  PenEditableNode,
+  PenHoverState,
+  PenPlacementUpdateOptions,
+} from "./pen-tool-types";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerDownInfo,
+  type ToolCanvasPointerMoveInfo,
+  type ToolDeactivateOptions,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "./tool";
 
 export class PenTool extends Tool {
   authoringSession: PenAuthoringSession | null;
   idleHoverTarget: PenHoverState | null;
 
-  constructor(editor) {
+  constructor(editor: Editor) {
     super(editor);
     this.authoringSession = null;
     this.idleHoverTarget = null;
@@ -50,11 +66,11 @@ export class PenTool extends Tool {
     return Boolean(getActiveAuthoringSession(this));
   }
 
-  onCanvasPointerDown(info) {
+  onCanvasPointerDown(info: ToolCanvasPointerDownInfo) {
     return handlePenCanvasPointerDown(this, info);
   }
 
-  onNodePointerDown({ event, node, point }) {
+  onNodePointerDown({ event, node, point }: ToolNodePointerDownInfo) {
     if (point && !this.hasActiveSession()) {
       const existingPointAction = startExistingPointAction(
         this,
@@ -75,7 +91,7 @@ export class PenTool extends Tool {
     return handlePenCanvasPointerLeave(this);
   }
 
-  onCanvasPointerMove(info) {
+  onCanvasPointerMove(info: ToolCanvasPointerMoveInfo) {
     return handlePenCanvasPointerMove(this, info);
   }
 
@@ -83,7 +99,7 @@ export class PenTool extends Tool {
     return startSelectedEndpointContinuationSession(this);
   }
 
-  onDeactivate({ nextToolId = undefined } = {}) {
+  onDeactivate({ nextToolId = undefined }: ToolDeactivateOptions = {}) {
     const didFinish = finishAuthoringSession(this, { commit: true });
     const didClearIdleHover = clearIdleHoverTarget(this);
     const didStopEditing =
@@ -100,7 +116,7 @@ export class PenTool extends Tool {
     return syncAuthoringSessionAfterHistoryChange(this);
   }
 
-  onKeyDown({ event, key }) {
+  onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape" || key === "enter") {
       if (this.hasActiveSession()) {
         finishAuthoringSession(this, { commit: true });
@@ -120,7 +136,7 @@ export class PenTool extends Tool {
     return selectToolFromShortcut(this.editor, key, event);
   }
 
-  beginDraftPlacement(session, point) {
+  beginDraftPlacement(session: PenAuthoringSession, point: Point) {
     return beginDraftPlacement(this, session, point);
   }
 
@@ -128,7 +144,10 @@ export class PenTool extends Tool {
     return cancelDraftPlacement(this);
   }
 
-  completeDraftPlacement(point, options = {}) {
+  completeDraftPlacement(
+    point: Point,
+    options: PenPlacementUpdateOptions = {}
+  ) {
     return completeDraftPlacement(this, point, options);
   }
 
@@ -140,11 +159,14 @@ export class PenTool extends Tool {
     return startSelectedEndpointContinuationSession(this);
   }
 
-  startAuthoringSession(point) {
+  startAuthoringSession(point: Point) {
     return startAuthoringSession(this, point);
   }
 
-  startContinuationSession(node, target) {
+  startContinuationSession(
+    node: PenEditableNode,
+    target: PenContinuationTarget
+  ) {
     return startContinuationSession(this, node, target);
   }
 
@@ -152,7 +174,7 @@ export class PenTool extends Tool {
     return clearIdleHoverTarget(this);
   }
 
-  updateDraftPlacement(point, options = {}) {
+  updateDraftPlacement(point: Point, options: PenPlacementUpdateOptions = {}) {
     return updateDraftPlacement(this, point, options);
   }
 }

@@ -1,6 +1,8 @@
 import { parseColor } from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../appearance/appearance-layers";
+import type { Editor } from "../editor";
 import { getTopmostArtboardAtPoint } from "../nodes/artboard/artboard-hit-test";
+import type { Point } from "../primitives/geometry-types";
 
 // Below this luminance white text out-contrasts black text (WCAG ratio).
 const DARK_BACKGROUND_LUMINANCE = 0.179;
@@ -10,9 +12,13 @@ const LIGHT_TEXT_FILL = "#ffffff";
  * New text on a dark artboard starts white so it is readable the moment it
  * appears. Light and transparent artboards keep the default black text.
  */
-export const getContrastTextPatch = (editor, point) => {
+export const getContrastTextPatch = (
+  editor: Editor,
+  point: Point | null | undefined
+) => {
   const artboard = point ? getTopmostArtboardAtPoint(editor, point) : null;
-  const background = parseColor(artboard?.background);
+  const background =
+    artboard?.type === "artboard" ? parseColor(artboard.background) : null;
 
   if (!(background && background.opacity > 0.5)) {
     return null;

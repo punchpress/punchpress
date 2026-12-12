@@ -1,3 +1,5 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import type { RasterPlaneLayer } from "../raster/contracts";
 import { ensureResidentRasterSurface } from "../tools/raster-stroke-runtime";
 import { getPlaneToSurfaceMatrix, type SelectionPlane } from "./plane";
@@ -9,7 +11,7 @@ import { getPlaneToSurfaceMatrix, type SelectionPlane } from "./plane";
  * skipped, so one bad layer never sinks a multi-layer read).
  */
 export const preparePlaneLayer = async (
-  editor,
+  editor: Editor,
   plane: SelectionPlane,
   nodeId: string
 ): Promise<RasterPlaneLayer | null> => {
@@ -42,7 +44,7 @@ export const preparePlaneLayer = async (
 
 // A resident Canvas may hold unsaved pixels and predate the node's latest
 // move or growth, so it is read through its own geometry, never replaced.
-const getResidentBounds = (editor, node) =>
+const getResidentBounds = (editor: Editor, node: ImageNodeDocument) =>
   editor.rasterSurface?.getSurfaceGeometry?.(node.id, {
     height: node.baseHeight ?? node.height,
     width: node.baseWidth ?? node.width,
@@ -50,7 +52,7 @@ const getResidentBounds = (editor, node) =>
     y: node.baseY ?? 0,
   })?.bounds ?? null;
 
-const loadResidentBounds = async (editor, node) => {
+const loadResidentBounds = async (editor: Editor, node: ImageNodeDocument) => {
   const resident = await ensureResidentRasterSurface(editor, node).catch(
     (error) => {
       console.warn(

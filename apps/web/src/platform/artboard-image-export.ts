@@ -23,10 +23,7 @@ export const getImageExportArtboard = (
     return selected;
   }
 
-  const artboards = editor.nodes.filter(
-    (node: { type: string }): node is ExportableArtboard =>
-      node.type === "artboard"
-  );
+  const artboards = editor.nodes.filter((node) => node.type === "artboard");
   return artboards.length === 1 ? artboards[0] : null;
 };
 

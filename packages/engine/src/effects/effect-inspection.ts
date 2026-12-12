@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { getEffectTargetNodeIds } from "./effect-commands";
 import { type Effect, getNodeEffects } from "./effect-model";
 
@@ -22,7 +23,7 @@ const cacheByEditor = new WeakMap<object, CachedSelectionEffects>();
 // The effects the panel shows for a selection. Stacks match when they are
 // equal apart from internal ids; otherwise the selection reads as mixed.
 export const getSelectionEffects = (
-  editor,
+  editor: Editor,
   nodeIds: string[]
 ): SelectionEffects => {
   const nodes = editor.getState().nodes;
@@ -30,13 +31,13 @@ export const getSelectionEffects = (
 
   // Callers usually pass the stored selection array, so identity skips the
   // key on unrelated store updates.
-  if (cached?.nodes === nodes && cached.nodeIdList === nodeIds) {
+  if (cached && cached.nodes === nodes && cached.nodeIdList === nodeIds) {
     return cached.result;
   }
 
   const nodeIdsKey = nodeIds.join("\0");
 
-  if (cached?.nodes === nodes && cached.nodeIdsKey === nodeIdsKey) {
+  if (cached && cached.nodes === nodes && cached.nodeIdsKey === nodeIdsKey) {
     cacheByEditor.set(editor, { ...cached, nodeIdList: nodeIds });
     return cached.result;
   }
@@ -54,7 +55,7 @@ export const getSelectionEffects = (
 };
 
 // Effect ids of the shared stack in stored order. Empty when mixed.
-export const getEffectIds = (editor, nodeIds: string[]): string[] => {
+export const getEffectIds = (editor: Editor, nodeIds: string[]): string[] => {
   const { effects, isMixed } = getSelectionEffects(editor, nodeIds);
 
   return isMixed ? [] : effects.map((effect) => effect.id);
@@ -64,7 +65,7 @@ export const getEffectIds = (editor, nodeIds: string[]): string[] => {
 // stack. Commands address effects by index across every owner (ids differ
 // between equal stacks), so controls resolve the index when they dispatch.
 export const getEffect = (
-  editor,
+  editor: Editor,
   effectId: string,
   nodeIds: string[]
 ): { effect: Effect; index: number } | null => {
@@ -76,7 +77,10 @@ export const getEffect = (
   return index < 0 ? null : { effect: effects[index], index };
 };
 
-const buildSelectionEffects = (editor, nodeIds: string[]): SelectionEffects => {
+const buildSelectionEffects = (
+  editor: Editor,
+  nodeIds: string[]
+): SelectionEffects => {
   const stacks = getEffectTargetNodeIds(editor, nodeIds).map((nodeId) => {
     return getNodeEffects(editor.getNode(nodeId));
   });

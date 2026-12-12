@@ -9,7 +9,10 @@ import {
   type WarpDocument,
 } from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
-import type { HasTransform } from "../../primitives/geometry-types";
+import type {
+  HasTransform,
+  MaybeHasTransform,
+} from "../../primitives/geometry-types";
 import {
   DEFAULT_TEXT_CONTENT,
   DEFAULT_TEXT_POSITION,
@@ -104,27 +107,27 @@ export const getNodeTransform = <TNode extends HasTransform>(node: TNode) => {
   return node.transform;
 };
 
-export const getNodeX = (node: HasTransform) => {
-  return node.transform.x;
+export const getNodeX = (node: MaybeHasTransform) => {
+  return "transform" in node ? (node.transform?.x ?? 0) : 0;
 };
 
-export const getNodeY = (node: HasTransform) => {
-  return node.transform.y;
+export const getNodeY = (node: MaybeHasTransform) => {
+  return "transform" in node ? (node.transform?.y ?? 0) : 0;
 };
 
-export const getNodeRotation = (node: HasTransform) => {
-  return node.transform.rotation;
+export const getNodeRotation = (node: MaybeHasTransform | null | undefined) => {
+  return node && "transform" in node ? (node.transform?.rotation ?? 0) : 0;
 };
 
-export const getNodeScaleX = (node: HasTransform) => {
-  return node.transform.scaleX;
+export const getNodeScaleX = (node: MaybeHasTransform) => {
+  return "transform" in node ? node.transform?.scaleX : undefined;
 };
 
-export const getNodeScaleY = (node: HasTransform) => {
-  return node.transform.scaleY;
+export const getNodeScaleY = (node: MaybeHasTransform) => {
+  return "transform" in node ? node.transform?.scaleY : undefined;
 };
 
-export const getNodeCssTransform = (node: HasTransform) => {
+export const getNodeCssTransform = (node: MaybeHasTransform) => {
   const rotation = getNodeRotation(node) || 0;
   const scaleX = getNodeScaleX(node) ?? 1;
   const scaleY = getNodeScaleY(node) ?? 1;

@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import type { RasterPlanePixels } from "../raster/contracts";
 import { floodSelect } from "./flood";
 import {
@@ -20,7 +21,7 @@ const BACKGROUND_TOLERANCE = 32;
  * selection changed, or the signal aborted, while it was computed.
  */
 export const selectSubject = async (
-  editor,
+  editor: Editor,
   { planeId, signal }: { planeId?: string; signal?: AbortSignal } = {}
 ) => {
   const plane = resolveSamplingPlane(editor, planeId);
@@ -58,7 +59,7 @@ export const selectSubject = async (
 };
 
 const findSubject = async (
-  editor,
+  editor: Editor,
   pixels: RasterPlanePixels,
   signal?: AbortSignal
 ): Promise<SelectionMask | null> => {

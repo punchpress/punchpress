@@ -1,7 +1,9 @@
+import type { Editor } from "../editor";
 import {
   getMaskableNode,
   getMaskTarget,
   getMaskView,
+  type MaskableNode,
   type MaskPart,
 } from "./mask-target";
 
@@ -20,7 +22,7 @@ export interface LayerMaskState {
 }
 
 export const getLayerMaskState = (
-  editor,
+  editor: Editor,
   nodeId: string
 ): LayerMaskState | null => {
   const node = getMaskableNode(editor, nodeId);
@@ -42,7 +44,9 @@ export const getLayerMaskState = (
   };
 };
 
-const getStatus = (mask): MaskStatus => {
+const getStatus = (
+  mask: { enabled: boolean } | null | undefined
+): MaskStatus => {
   if (!mask) {
     return null;
   }
@@ -52,21 +56,25 @@ const getStatus = (mask): MaskStatus => {
 
 // Mirrors `getPaintUnits`: a clipped layer clips only when the run of
 // clipped siblings below it ends on a base that is not an artboard.
-const getClipRole = (editor, node): LayerMaskState["clip"] => {
+const getClipRole = (
+  editor: Editor,
+  node: MaskableNode
+): LayerMaskState["clip"] => {
   const siblingIds = editor.getChildNodeIds(node.parentId);
   const index =
     editor.nodeTree.getLayerMeta(editor.nodes, node.id)?.siblingIndex ?? -1;
   const getSibling = (siblingIndex: number) =>
     editor.getNode(siblingIds[siblingIndex]);
 
+  const above = getSibling(index + 1);
   if (!node.clipped) {
-    return getSibling(index + 1)?.clipped ? "base" : null;
+    return above && "clipped" in above && above.clipped ? "base" : null;
   }
 
   for (let below = index - 1; below >= 0; below -= 1) {
     const sibling = getSibling(below);
 
-    if (!sibling?.clipped) {
+    if (!(sibling && "clipped" in sibling && sibling.clipped)) {
       return sibling && sibling.type !== "artboard" ? "clipped" : null;
     }
   }

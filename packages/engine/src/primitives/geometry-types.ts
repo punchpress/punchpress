@@ -1,4 +1,4 @@
-import type { TransformDocument } from "@punchpress/punch-schema";
+import type { NodeDocument, TransformDocument } from "@punchpress/punch-schema";
 
 export interface Point {
   x: number;
@@ -30,6 +30,8 @@ export interface TransformLike {
 export interface HasTransform {
   transform: TransformLike;
 }
+
+export type MaybeHasTransform = NodeDocument | { transform?: TransformLike };
 
 export interface TransformFrame {
   localCenter: Point;

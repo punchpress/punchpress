@@ -1,19 +1,29 @@
-import { getLocalFontId } from "@punchpress/punch-schema";
+import { getLocalFontId, type NodeDocument } from "@punchpress/punch-schema";
 import {
   buildNodeCapabilityGeometry,
   getNodeGeometrySignature,
 } from "../nodes/node-capabilities";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
+import type { FontManager } from "./font-manager";
+
+interface GeometryCacheEntry {
+  fontId: string | null;
+  fontRevision: number;
+  geometry: NodeRenderGeometry | null;
+  node: NodeDocument | null;
+  signature: string;
+}
 
 export interface GeometryManager {
-  cache: any;
-  fontManager: any;
-  lastGeometryById: any;
-  lastNodes: any;
-  lastRevision: any;
+  cache: Map<string, GeometryCacheEntry>;
+  fontManager: FontManager;
+  lastGeometryById: Map<string, NodeRenderGeometry | null>;
+  lastNodes: readonly NodeDocument[] | null;
+  lastRevision: number;
 }
 
 export class GeometryManager {
-  constructor(fontManager) {
+  constructor(fontManager: FontManager) {
     this.fontManager = fontManager;
     this.cache = new Map();
     this.lastNodes = null;
@@ -21,13 +31,16 @@ export class GeometryManager {
     this.lastGeometryById = new Map();
   }
 
-  getAll(nodes, fontRevision) {
+  getAll(
+    nodes: readonly NodeDocument[],
+    fontRevision: number
+  ): Map<string, NodeRenderGeometry | null> {
     if (this.lastNodes === nodes && this.lastRevision === fontRevision) {
       return this.lastGeometryById;
     }
 
-    const nextCache = new Map();
-    const geometryById = new Map();
+    const nextCache = new Map<string, GeometryCacheEntry>();
+    const geometryById = new Map<string, NodeRenderGeometry | null>();
 
     for (const node of nodes) {
       const cached = this.cache.get(node.id);
@@ -106,7 +119,11 @@ export class GeometryManager {
     return geometryById;
   }
 
-  getById(nodes, fontRevision, nodeId) {
+  getById(
+    nodes: readonly NodeDocument[],
+    fontRevision: number,
+    nodeId: string
+  ): NodeRenderGeometry | null {
     return this.getAll(nodes, fontRevision).get(nodeId) || null;
   }
 }

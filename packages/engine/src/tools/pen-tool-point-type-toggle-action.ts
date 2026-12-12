@@ -1,4 +1,6 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { setVectorPointHandlesFromAnchorDrag } from "../nodes/vector/point-edit";
+import type { Point } from "../primitives/geometry-types";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
 import {
@@ -7,24 +9,26 @@ import {
   getNodeContours,
   getPenDragHandle,
   isPenEditableNode,
+  type PenEditableNode,
+  type PenPlacementUpdateOptions,
+  type PenPointTarget,
 } from "./pen-tool-types";
 
-interface PointPlacement {
-  contourIndex: number;
-  segmentIndex: number;
-}
-
 interface PointTypeTogglePlacement {
-  anchorCanvasPoint: { x: number; y: number };
-  anchorLocalPoint: { x: number; y: number };
-  baseContours: unknown[];
-  historyMark: unknown;
+  anchorCanvasPoint: Point;
+  anchorLocalPoint: Point;
+  baseContours: VectorContourDocument[];
+  historyMark: string | null;
   initialPointType: "corner" | "smooth";
   nodeId: string;
-  point: PointPlacement;
+  point: PenPointTarget;
 }
 
-const startPointTypeTogglePlacement = (tool: PenTool, node, target) => {
+const startPointTypeTogglePlacement = (
+  tool: PenTool,
+  node: PenEditableNode,
+  target: PenPointTarget
+) => {
   const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
   const segment = getNodeContour(node, target.contourIndex)?.segments[
     target.segmentIndex
@@ -67,8 +71,8 @@ const ensurePointTypeTogglePlacementHistory = (
 const getPointTypeTogglePlacementContours = (
   tool: PenTool,
   placement: PointTypeTogglePlacement,
-  point,
-  { dragDistancePx = 0 } = {}
+  point: Point | null | undefined,
+  { dragDistancePx = 0 }: PenPlacementUpdateOptions = {}
 ) => {
   const node = tool.editor.getNode(placement.nodeId);
   const bbox = tool.editor.getNodeGeometry(placement.nodeId)?.bbox;
@@ -88,7 +92,7 @@ const getPointTypeTogglePlacementContours = (
     return placement.baseContours;
   }
 
-  return setVectorPointHandlesFromAnchorDrag(placement.baseContours as any, {
+  return setVectorPointHandlesFromAnchorDrag(placement.baseContours, {
     contourIndex: placement.point.contourIndex,
     segmentIndex: placement.point.segmentIndex,
     value: dragHandle,
@@ -98,8 +102,8 @@ const getPointTypeTogglePlacementContours = (
 const updatePointTypeTogglePlacement = (
   tool: PenTool,
   placement: PointTypeTogglePlacement,
-  point,
-  options = {}
+  point: Point | null | undefined,
+  options: PenPlacementUpdateOptions = {}
 ) => {
   if (placement.initialPointType !== "corner") {
     return false;
@@ -137,8 +141,8 @@ const cancelPointTypeTogglePlacement = (
 const completePointTypeTogglePlacement = (
   tool: PenTool,
   placement: PointTypeTogglePlacement,
-  point,
-  options = {}
+  point: Point | null | undefined,
+  options: PenPlacementUpdateOptions = {}
 ) => {
   const didAuthorHandles =
     placement.initialPointType === "corner"
@@ -183,9 +187,9 @@ const completePointTypeTogglePlacement = (
 
 export const startPointTypeToggleAction = (
   tool: PenTool,
-  node,
-  target,
-  point
+  node: PenEditableNode,
+  target: PenPointTarget,
+  point: Point
 ) => {
   const placement = startPointTypeTogglePlacement(tool, node, target);
 

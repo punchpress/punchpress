@@ -80,14 +80,17 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
   const available = MAX_EFFECTS - selection.effects.length;
   const allowDepth =
     canExtrude(editor) &&
-    editor.selectedNodeIds.every((selectedId: string) =>
-      editor
-        .getNode(selectedId)
-        ?.appearance?.fills?.some(
+    editor.selectedNodeIds.every((selectedId: string) => {
+      const selectedNode = editor.getNode(selectedId);
+      return (
+        selectedNode &&
+        "appearance" in selectedNode &&
+        selectedNode.appearance.fills.some(
           (fill: { enabled: boolean; opacity: number }) =>
             fill.enabled && fill.opacity > 0
         )
-    );
+      );
+    });
   return (
     <>
       <div className="mb-2 flex items-center justify-between">
