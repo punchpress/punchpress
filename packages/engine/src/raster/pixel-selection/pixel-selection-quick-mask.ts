@@ -3,17 +3,12 @@ import type { SelectionMask } from "./mask";
 import { getPlaneToWorldMatrix, resolveSelectionPlane } from "./plane";
 import type { QuickMaskBuffer } from "./quick-mask-paint";
 
-/** A Quick Mask brush stroke; `result` is set once it commits. */
 export type QuickMaskStroke = {
   readonly buffer: QuickMaskBuffer;
   readonly planeId: string;
   result?: SelectionMask | null;
 };
 
-/**
- * `editor.pixelSelection.quickMask`: the live Quick Mask view. Strokes paint
- * a plane-sized buffer; the overlay redraws only what changed.
- */
 export class PixelSelectionQuickMask {
   private readonly editor: Editor;
   private stroke: QuickMaskStroke | null = null;
@@ -27,7 +22,6 @@ export class PixelSelectionQuickMask {
     this.editor.notifyInteractionPreviewChanged();
   }
 
-  /** What the tint shows: the stroke in flight, else the selection. */
   getOverlay() {
     const selection = this.editor.pixelSelection;
 
@@ -64,7 +58,6 @@ export class PixelSelectionQuickMask {
     };
   }
 
-  /** The plane px the stroke changed since the last call. */
   takeDirty() {
     const dirty = this.stroke?.buffer.dirty ?? null;
 
@@ -75,7 +68,6 @@ export class PixelSelectionQuickMask {
     return dirty;
   }
 
-  /** False once Quick Mask exits or another stroke replaces `stroke`. */
   isPainting(stroke: QuickMaskStroke) {
     return this.stroke === stroke && this.editor.pixelSelection.isQuickMask;
   }

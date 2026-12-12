@@ -15,16 +15,13 @@ export type ExportedSelectionMask = {
   planeHeight: number;
   planeId: string;
   planeWidth: number;
-  /** Plane-sized PNG, white = selected. */
   png: Blob;
   rect: RasterRect;
 };
 
 export type ApplyEditOptions = {
   name: string;
-  /** Where a rect-sized result sits in the plane; defaults to the selection bounds. */
   rect?: RasterRect;
-  /** Drop the result when the selection changed since this revision. */
   revision?: number;
 };
 
@@ -53,7 +50,6 @@ export const exportMask = async (
     : null;
 };
 
-/** The plane's visible Rasters composited at plane size, as a PNG. */
 export const exportPlaneImage = async (
   editor: Editor
 ): Promise<Blob | null> => {
@@ -80,10 +76,6 @@ export const exportPlaneImage = async (
   return pixels ? runtime.encodePng(pixels) : null;
 };
 
-/**
- * Inserts an edit result as a new Raster above the active layer, masked by
- * the selection's coverage, as one history step.
- */
 export const applyEdit = async (
   editor: Editor,
   png: Blob,
@@ -120,10 +112,6 @@ export const applyEdit = async (
   return true;
 };
 
-/**
- * Generative Fill: sends the plane composite and selection mask to the
- * host, then applies the result unless the selection moved on meanwhile.
- */
 export const requestEdit = async (
   editor: Editor,
   prompt: string,
@@ -187,7 +175,6 @@ export const requestEdit = async (
     : "stale";
 };
 
-// Store order is paint order.
 const getPlaneRasters = (editor: Editor, planeId: string) =>
   editor.nodes.filter(
     (node: NodeDocument) =>
@@ -196,8 +183,6 @@ const getPlaneRasters = (editor: Editor, planeId: string) =>
       editor.isNodeEffectivelyVisible(node.id)
   );
 
-// A result sized like the plane sits at its origin; one sized like `rect`
-// (or the selection bounds) sits there.
 const getResultOrigin = (
   pixels: RasterPlanePixels,
   mask: SelectionMask,

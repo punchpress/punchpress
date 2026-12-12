@@ -4,7 +4,6 @@ import { getRasterTargetState } from "../../tools/brush-target";
 import type { SelectionMask } from "./mask";
 import type { SelectionPlane } from "./plane";
 
-/** What a selection-aware pixel command edits: the active Raster under the selection. */
 export type PixelTarget = {
   readonly mask: SelectionMask;
   readonly node: ImageNodeDocument;
@@ -12,11 +11,6 @@ export type PixelTarget = {
   readonly revision: number;
 };
 
-/**
- * The visible selection plus the active layer when it is a visible,
- * unlocked Raster on the selection's plane. Null means the command is a
- * no-op, as it is in Quick Mask, where the selection is being edited.
- */
 export const resolvePixelTarget = (editor: Editor): PixelTarget | null => {
   const selection = editor.pixelSelection;
   const mask = selection.isQuickMask ? null : selection.getMask();
@@ -34,7 +28,6 @@ export const resolvePixelTarget = (editor: Editor): PixelTarget | null => {
     : null;
 };
 
-/** True while `target` still names the live selection and layer. */
 export const isPixelTargetCurrent = (editor: Editor, target: PixelTarget) =>
   editor.pixelSelection.current?.revision === target.revision &&
   editor.pixelSelection.getMask() === target.mask &&

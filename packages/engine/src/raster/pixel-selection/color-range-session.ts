@@ -13,16 +13,13 @@ import { resolveSamplingPlane } from "./sampling-commands";
 
 type ColorRangeEyedropper = "add" | "set" | "subtract";
 
-/** The open Select > Color Range dialog, as the engine sees it. */
 export type ColorRangeState = {
   readonly colors: readonly RgbColor[];
   readonly excludedColors: readonly RgbColor[];
-  /** Which eyedropper an unmodified canvas click uses. */
   readonly eyedropper: ColorRangeEyedropper;
   readonly fuzziness: number;
   readonly invert: boolean;
   readonly planeId: string;
-  /** The selection the dialog would make, over `thumbnail`'s pixels. */
   readonly preview: SelectionMask | null;
   readonly sampleAllLayers: boolean;
   readonly status: "loading" | "ready" | "unavailable";
@@ -35,17 +32,10 @@ type ColorRangeSettings = Pick<
 
 const THUMBNAIL_SIZE = 240;
 
-/**
- * `editor.pixelSelection.colorRange`: while open, canvas clicks sample
- * colors (Shift adds, Option subtracts) and a thumbnail-sized preview
- * follows every change. OK commits one full-resolution selection step;
- * Cancel leaves the selection alone.
- */
 export class ColorRangeSession {
   state: ColorRangeState | null = null;
   private readonly editor: Editor;
   private pixels: RasterPlanePixels | null = null;
-  /** Bumps per sample request so a slower, older one cannot land last. */
   private request = 0;
   private readonly sampler: ColorRangeSamplerTool;
   private thumbnail: RasterPlanePixels | null = null;
@@ -55,7 +45,6 @@ export class ColorRangeSession {
     this.sampler = new ColorRangeSamplerTool(editor);
   }
 
-  /** The tool that takes canvas input while the dialog is open. */
   get samplingTool() {
     return this.state ? this.sampler : null;
   }
@@ -105,7 +94,6 @@ export class ColorRangeSession {
     }
   }
 
-  /** Eyedropper click at a world point; modifiers override the dropper. */
   sampleAt(
     point: RasterPoint,
     event: { altKey?: boolean; shiftKey?: boolean } = {}
@@ -153,7 +141,6 @@ export class ColorRangeSession {
     return true;
   }
 
-  /** OK needs pixels and at least one sampled color. */
   get canCommit() {
     return Boolean(
       this.pixels && this.state?.status === "ready" && this.state.colors.length
@@ -232,7 +219,6 @@ const getDropper = (
   return shiftKey ? "add" : dropper;
 };
 
-// Nearest-neighbor copy whose longer side is at most `size`.
 const downsample = (pixels: RasterPlanePixels, size: number) => {
   const scale = Math.min(1, size / Math.max(pixels.width, pixels.height));
   const width = Math.max(1, Math.round(pixels.width * scale));

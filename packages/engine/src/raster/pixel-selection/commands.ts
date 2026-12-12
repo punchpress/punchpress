@@ -1,11 +1,6 @@
 import type { Editor } from "../../editor";
 import { resolvePixelTarget } from "./pixel-target";
 
-/**
- * Engine commands for the pixel operations this module owns: the dialog
- * ones open `editor.pixelSelection.dialog` for the app to render. The app's
- * Select command registry wraps these with labels and menu placement.
- */
 export const PIXEL_SELECTION_COMMAND_IDS = [
   "crop",
   "fill",
@@ -16,7 +11,6 @@ export const PIXEL_SELECTION_COMMAND_IDS = [
 export type PixelSelectionCommandId =
   (typeof PIXEL_SELECTION_COMMAND_IDS)[number];
 
-/** Commands that ask for input first; the app renders their dialog. */
 export type PixelSelectionDialogId =
   | "fill"
   | "load-selection"
@@ -56,7 +50,6 @@ export const canRunPixelSelectionCommand = (
   id: PixelSelectionCommandId
 ) => COMMANDS[id]?.canRun(editor) ?? false;
 
-/** The command's own result (a Promise for async ones); false when it cannot run. */
 export const runPixelSelectionCommand = (
   editor: Editor,
   id: PixelSelectionCommandId

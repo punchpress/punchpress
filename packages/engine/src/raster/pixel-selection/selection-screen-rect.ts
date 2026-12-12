@@ -10,11 +10,6 @@ export type ScreenRect = {
   y: number;
 };
 
-/**
- * The visible selection's bounding box in canvas-host px, for chrome that
- * floats beside it (the contextual task bar). Null without a selection or
- * a mounted viewport.
- */
 export const getSelectionScreenRect = (editor: Editor): ScreenRect | null => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();

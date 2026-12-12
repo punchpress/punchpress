@@ -41,9 +41,6 @@ import {
 
 export { getImageElement } from "./export-layer-helpers";
 
-// What one node paints, before compositing: its masked content, the
-// transform that places that content in export space, and the effects and
-// opacity that composite it. Effects are in the content's coordinates.
 export interface ExportLayer {
   content: SvgElement[];
   effects: EffectPresentation | null;
@@ -100,8 +97,6 @@ export const getExportLayer = (
   };
 };
 
-// Containers paint their children in export space. A group's shadows read
-// its children's stage ink; artboards clip to their frame and add opacity.
 const getContainerLayer = (
   node: ArtboardNodeDocument | GroupNodeDocument,
   context: ExportContext
@@ -165,8 +160,6 @@ const getContainerLayer = (
   };
 };
 
-// `placement` takes the node's content space into document space; for a
-// group content space is document space, shifted into export space.
 const maskContent = (
   node: NodeDocument,
   content: SvgElement[],

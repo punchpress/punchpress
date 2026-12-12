@@ -8,16 +8,12 @@ export interface TextPathRef {
 }
 
 interface RunExtent {
-  // The run's estimated advance, where its middle sits relative to the anchor
-  // point, and one glyph's estimated advance, all in path units.
   advance: number;
   anchorShift: number;
   glyphAdvance: number;
   halfHeight: number;
 }
 
-// Node-local (0,0) is the baseline center for an arch and the top of the
-// circle for a circle warp; `origin` is where that point lands in user space.
 export type PathPlacement =
   | { bend: number; kind: "arch"; origin: Point; rotation: number }
   | {
@@ -32,14 +28,9 @@ export type PathPlacement =
       };
     };
 
-// Paper draws a true arc as cubics within ~0.03% of the radius; a parabola
-// through the same three points strays well past this.
 const CIRCLE_TOLERANCE = 0.002;
 const DEGREES = 180 / Math.PI;
 
-// Punch Press has no free text-on-path. A run on a circular arc keeps that
-// circle; any other path fits the arch warp, a parabola over the run's
-// chord, which a quadratic arc matches exactly.
 export const placeOnPath = (
   session: ImportSession,
   ref: TextPathRef,
@@ -97,8 +88,6 @@ const fitCircle = (
     return null;
   }
 
-  // Glyphs stand on the left of the direction of travel; when that side
-  // faces the center the run reads along the inside, as on a badge bottom.
   const inverted =
     tangent.y * (center.x - middle.x) - tangent.x * (center.y - middle.y) > 0;
   const angle = Math.atan2(middle.x - center.x, center.y - middle.y) * DEGREES;
@@ -154,8 +143,6 @@ const getCircumcenter = (a: Point, b: Point, c: Point): Point | null => {
   };
 };
 
-// One open subpath with length; compound or empty paths have no single
-// baseline to follow.
 const createPath = (session: ImportSession, data: string | null) => {
   try {
     const item = data ? (session.paper.PathItem.create(data) as any) : null;
@@ -166,7 +153,7 @@ const createPath = (session: ImportSession, data: string | null) => {
 
     item?.remove();
   } catch {
-    // Unparseable path data has no baseline to follow.
+    return null;
   }
 
   return null;

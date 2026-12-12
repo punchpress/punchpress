@@ -35,8 +35,6 @@ export const copySelection = (editor: Editor) => {
     editor.selectedNodeIds
   );
 
-  // Mask strokes since the last save live only in the source nodes'
-  // resident planes, so the clipboard carries them encoded.
   return (
     content && {
       ...content,
@@ -100,9 +98,6 @@ export const duplicateClipboardContent = (
   });
 };
 
-// Duplicates keep their sources' unsaved mask strokes by copying the
-// resident planes, which skips a PNG encode. Each copy's subtree mirrors
-// its source's child order, so the two walks pair node for node.
 const copyMaskPixels = (
   editor: Editor,
   sourceRootIds: readonly string[],

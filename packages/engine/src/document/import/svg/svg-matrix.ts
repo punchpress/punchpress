@@ -1,4 +1,3 @@
-// SVG affine `matrix(a b c d e f)`: x' = a x + c y + e, y' = b x + d y + f.
 export type Matrix = readonly [number, number, number, number, number, number];
 
 export interface Point {
@@ -67,15 +66,12 @@ export const parseTransform = (value: string | null): Matrix => {
 };
 
 interface DecomposedMatrix {
-  // Degrees, clockwise in y-down space like SVG `rotate()`.
   rotation: number;
   scaleX: number;
   scaleY: number;
   skewed: boolean;
 }
 
-// Rotation, then scale. A mirrored matrix carries its flip on X so scaleY
-// stays positive; any shear is dropped and flagged.
 export const decompose = ([a, b, c, d]: Matrix): DecomposedMatrix => {
   const scaleX = Math.hypot(a, b) || 1;
   const determinant = a * d - b * c;
@@ -102,7 +98,6 @@ export const decompose = ([a, b, c, d]: Matrix): DecomposedMatrix => {
   };
 };
 
-// A matrix that collapses the plane to a line or point (`scale(0)`).
 export const isSingular = ([a, b, c, d]: Matrix) =>
   !(Math.abs(a * d - b * c) > 1e-12);
 

@@ -21,8 +21,6 @@ const FIT_EPSILON = 1e-6;
 const MAX_REPORTED_HREF = 120;
 const DATA_URI = /^data:/i;
 
-// A base64 PNG or JPEG `<image>` becomes an image node over a content-hashed
-// asset. External hrefs are reported, never fetched.
 export const importImage = (
   session: ImportSession,
   element: Element,
@@ -142,9 +140,6 @@ export const importImage = (
   );
 };
 
-// `preserveAspectRatio`: a picture that fits (`meet`, `none`) becomes the
-// node frame; one that overflows (`slice`) keeps the viewport as the frame
-// and crops through the base box.
 const fitImage = (
   value: string | null,
   viewport: Rect,

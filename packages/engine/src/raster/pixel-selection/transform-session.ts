@@ -2,19 +2,13 @@ import type { RasterPoint } from "../contracts";
 import type { SelectionMask } from "./mask";
 import type { AffineMatrix } from "./plane";
 
-/** An oriented box in plane px. Width and height go negative when flipped. */
 export type TransformBox = {
   readonly center: RasterPoint;
   readonly height: number;
-  /** Radians, clockwise on screen. */
   readonly rotation: number;
   readonly width: number;
 };
 
-/**
- * Select > Transform Selection in progress: the selection's `source` mask
- * stays untouched while `box` moves away from `origin`. Commit resamples.
- */
 export type SelectionTransformSession = {
   readonly box: TransformBox;
   readonly origin: TransformBox;
@@ -22,7 +16,6 @@ export type SelectionTransformSession = {
   readonly source: SelectionMask;
 };
 
-/** Each scale handle as its side of the box in unit coordinates. */
 const SCALE_HANDLES = {
   e: { x: 1, y: 0 },
   n: { x: 0, y: -1 },
@@ -36,13 +29,10 @@ const SCALE_HANDLES = {
 
 export type TransformScaleHandle = keyof typeof SCALE_HANDLES;
 
-/** What a press grabs: a scale handle, the inside, or the outside. */
 export type TransformGrip = TransformScaleHandle | "move" | "rotate";
 
 export type TransformDragModifiers = {
-  /** Option/Alt: scale from the center. */
   fromCenter?: boolean;
-  /** Shift: keep the aspect ratio, or snap rotation to 15°. */
   constrain?: boolean;
 };
 
@@ -64,7 +54,6 @@ export const createTransformSession = (
   return { box: origin, origin, planeId, source };
 };
 
-/** Maps source plane px to transformed plane px. */
 export const getTransformMatrix = ({
   box,
   origin,
@@ -88,7 +77,6 @@ export const getTransformMatrix = ({
   };
 };
 
-/** Scale handle positions in plane px. */
 export const getTransformHandles = (box: TransformBox) =>
   (Object.keys(SCALE_HANDLES) as TransformScaleHandle[]).map((handle) => ({
     handle,
@@ -98,7 +86,6 @@ export const getTransformHandles = (box: TransformBox) =>
     }),
   }));
 
-/** `tolerance` is the handle hit radius in plane px. */
 export const hitTestTransform = (
   box: TransformBox,
   point: RasterPoint,
@@ -120,7 +107,6 @@ export const hitTestTransform = (
     : "rotate";
 };
 
-/** The box after dragging `grip` from `start` to `point`, all in plane px. */
 export const dragTransform = (
   box: TransformBox,
   grip: TransformGrip,
@@ -182,8 +168,6 @@ const scaleBox = (
   width = atLeast(width);
   height = atLeast(height);
 
-  // A non-centered drag pins the opposite side; an edge handle without
-  // Shift keeps the other axis centered.
   const shift = fromCenter
     ? { x: 0, y: 0 }
     : {

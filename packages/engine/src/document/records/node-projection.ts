@@ -9,10 +9,6 @@ import {
 type Records = Readonly<Record<string, PunchRecord>>;
 type ResolveAssetSrc = (asset: AssetRecord) => string | null;
 
-// The engine reads documents as a paint-ordered `nodes` array (tldraw's
-// `getCurrentPageShapesSorted`). Node records pass through by reference;
-// image nodes are joined with their asset's resolved `src`. Unchanged
-// records keep their projected objects so React memoization holds.
 export class NodeProjection {
   private joinedNodes = new WeakMap<
     NodeRecord,
@@ -35,8 +31,6 @@ export class NodeProjection {
     return this.recordByNode.get(node);
   }
 
-  // True when array order and parents match the projection, so every
-  // stored sibling index is still valid.
   hasSameOrder(nodes: readonly { id: string; parentId?: string }[]) {
     return (
       nodes.length === this.nodes.length &&
@@ -112,10 +106,6 @@ export class NodeProjection {
     );
   }
 
-  // Engine nodes are records without the envelope (`typeName`, `index`,
-  // `meta`): array position carries order. Image nodes and layer masks gain
-  // their asset's resolved `src`; path nodes gain the `segments`/`closed` mirror of their
-  // primary contour that engine code reads.
   private toNode(record: NodeRecord, records: Records) {
     const src =
       record.type === "image"

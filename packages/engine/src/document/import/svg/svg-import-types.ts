@@ -13,10 +13,7 @@ export interface SvgImportLimits {
 export interface SvgImportOptions {
   limits?: Partial<SvgImportLimits>;
   name?: string;
-  // Returns the installed or hosted face for a requested font, or null when
-  // the host has none. Without it, fonts are synthesized and not flagged.
   resolveFont?: (font: LocalFontDescriptor) => LocalFontDescriptor | null;
-  // No target keeps SVG user units with the viewport's top-left at 0,0.
   target?:
     | { kind: "point"; x: number; y: number }
     | {
@@ -26,8 +23,6 @@ export interface SvgImportOptions {
       };
 }
 
-// `path` is the containing element (`svg/g#layers`); repeats there fold into
-// one issue with a `count`.
 export type SvgImportIssue =
   | {
       count: number;
@@ -65,6 +60,5 @@ export interface SvgImportResult {
   fonts: LocalFontDescriptor[];
   issues: SvgImportIssue[];
   records: { assets: AssetRecord[]; nodes: NodeRecord[] };
-  // The single top-level group, or null when nothing was importable.
   rootId: string | null;
 }

@@ -13,11 +13,6 @@ type Edge = {
 
 const AA_SAMPLES = 4;
 
-/**
- * Rasterizes a closed polygon (nonzero winding) into a mask clipped to the
- * plane. Anti-aliasing samples 4 sub-scanlines per row with exact
- * horizontal span coverage; without it a pixel is in when its center is.
- */
 export const rasterizePolygon = (
   plane: PlaneSize,
   points: readonly RasterPoint[],
@@ -174,8 +169,6 @@ const getSortedEdges = (points: readonly RasterPoint[]) => {
   return edges.sort((a, b) => a.y0 - b.y0);
 };
 
-// `runs` is a difference array of whole-pixel coverage; `partial` holds the
-// fractional ends, so a long span costs O(1).
 const addCoverageSpan = (
   partial: Float32Array,
   runs: Float32Array,

@@ -13,9 +13,6 @@ import {
 import { SHAPE_PATH_DATA } from "./shape-path-data";
 import { roundValue } from "./svg-values";
 
-// Paths and basic shapes become one path node each. The full matrix (skew
-// included) is baked into the contours, so the node transform stays a plain
-// translation to the contour bounds center.
 export const importShape = (
   session: ImportSession,
   element: Element,

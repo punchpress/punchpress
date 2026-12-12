@@ -10,8 +10,6 @@ export type SniffedImage =
     }
   | { format: string; kind: "unsupported" };
 
-// Splits a data URI into its declared type and decoded bytes. Only base64
-// payloads carry raster layers; anything else returns null bytes.
 export const decodeDataUri = (href: string) => {
   const header = href.match(DATA_URI);
 
@@ -30,8 +28,6 @@ export const decodeDataUri = (href: string) => {
   };
 };
 
-// The header wins over the declared type: PNG and JPEG are read for their
-// pixel size, every other format is named for the report.
 export const sniffImage = (
   bytes: Uint8Array,
   declared: string
@@ -122,9 +118,6 @@ const isPng = (bytes: Uint8Array) =>
 const readAscii = (bytes: Uint8Array, start: number, length: number) =>
   String.fromCharCode(...bytes.subarray(start, start + length));
 
-// Walks JPEG segments to the first start-of-frame marker. Any number of
-// 0xFF fill bytes may precede a marker, and standalone markers (TEM, RSTn)
-// carry no length; end-of-image ends the search.
 const readJpegSize = (bytes: Uint8Array) => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let offset = 2;

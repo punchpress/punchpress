@@ -1,11 +1,5 @@
 import type { RasterPlanePixels, RasterRect } from "../contracts";
 
-/**
- * A hard-edged pixel set over a window (`rect`) of a plane: `data` holds
- * rect.width * rect.height flags, 1 for a member. `bounds` encloses every
- * member in plane px. Pixel-sampling selections build one, then
- * `regionToMask` turns it into a Selection Mask.
- */
 export type PixelRegion = {
   bounds: RasterRect;
   data: Uint8Array;
@@ -16,7 +10,6 @@ export type PixelRegion = {
 
 type FloodOptions = {
   contiguous: boolean;
-  /** Largest per-channel (RGBA) difference from the seed color, 0..255. */
   tolerance: number;
 };
 
@@ -27,12 +20,6 @@ export type Extent = {
   minY: number;
 };
 
-/**
- * Photoshop's Magic Wand: pixels whose every RGBA channel is within
- * `tolerance` of a seed pixel's. Contiguous fills scanline by scanline from
- * each seed, each matching against its own seed's color; otherwise every
- * matching pixel on the plane joins. Null when no seed is on the plane.
- */
 export const floodSelect = (
   pixels: RasterPlanePixels,
   seeds: readonly { x: number; y: number }[],
@@ -51,8 +38,6 @@ export const floodSelect = (
     pixels.data.byteOffset,
     width * height
   );
-  // Pixels a contiguous fill tested and rejected, stamped with the fill's
-  // generation so the next seed retests them against its own color.
   const rejected = contiguous ? new Uint8Array(width * height) : null;
   let generation = 0;
 
@@ -127,7 +112,6 @@ type Fill = {
   tolerance: number;
 };
 
-// Compares little-endian RGBA words channel by channel.
 const matches = (color: number, seed: number, tolerance: number) =>
   Math.abs((color & 0xff) - (seed & 0xff)) <= tolerance &&
   Math.abs(((color >>> 8) & 0xff) - ((seed >>> 8) & 0xff)) <= tolerance &&
@@ -157,10 +141,6 @@ const fillGlobal = ({ colors, extent, region, seed, tolerance }: Fill) => {
   }
 };
 
-// Span fill: each popped pixel widens to a full horizontal run, then queues
-// the first pixel of every open run directly above and below it. `rejected`
-// keeps each pixel's color test to once per fill. The loops are written out
-// inline because they run over tens of millions of pixels.
 const fillSpans = (
   fill: Fill & { generation: number; rejected: Uint8Array },
   start: number

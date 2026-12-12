@@ -21,11 +21,6 @@ export type AffineMatrix = {
   f: number;
 };
 
-/**
- * The Photoshop "document" a Pixel Selection lives on: a Frame in
- * Frame-local units, or a standalone Raster's own pixels, at 1 px per unit.
- * The plane id is its node id.
- */
 export type SelectionPlane = {
   height: number;
   id: string;
@@ -53,7 +48,6 @@ export const resolveSelectionPlane = (
   return layer?.type === "image" ? toPlane(layer, "raster") : null;
 };
 
-/** The topmost visible Frame under a world point. */
 export const resolveSelectionPlaneAtPoint = (
   editor: Editor,
   point: RasterPoint
@@ -113,11 +107,6 @@ export const planeToWorldPoint = (
   return matrix ? applyMatrixToPoint(matrix, point) : null;
 };
 
-/**
- * Maps plane px to an image node's surface-local units (the space of
- * `RasterTarget.bounds` and Dab centers). Runtimes map those units to their
- * resident pixels.
- */
 export const getPlaneToSurfaceMatrix = (
   editor: Editor,
   plane: SelectionPlane,

@@ -14,11 +14,6 @@ import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 import { importSvg } from "../import/svg/import-svg";
 import type { SvgImportResult } from "../import/svg/svg-import-types";
 
-// Default `svg-text` handler: imports the SVG as editable layers, inserts
-// assets and nodes as one undo step on top of the artboard under the point
-// (or the page), and selects the new group. New pixels go to the host asset
-// store first, so undo and redo keep the uploaded src. The report goes back
-// to the caller; the engine shows nothing.
 export const putSvgText = async (
   editor: Editor,
   {
@@ -85,8 +80,6 @@ const getTopIndex = (editor: Editor, parentId: string) => {
   return getIndexBetween(top, null);
 };
 
-// An installed face with the same family, weight, and style wins; a host
-// font face keeps the requested descriptor; anything else is missing.
 const resolveEditorFont = (editor: Editor, font: LocalFontDescriptor) => {
   const faceId = getFontFaceKeyId(getFontFaceKey(font));
   const installed = editor.availableFonts.find(

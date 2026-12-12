@@ -1,10 +1,5 @@
-/** Which ends of an axis repeat their edge value instead of reading 0. */
 export type BoxSumEdges = { end: boolean; start: boolean };
 
-/**
- * Sums a (2·box+1) window along one axis of a width x height grid. Past an
- * edge the window reads 0, or repeats the edge value where `edges` says so.
- */
 export const boxSumAxis = (
   source: Float32Array,
   width: number,
@@ -50,7 +45,6 @@ const sumRows = (
   return target;
 };
 
-// Row-at-a-time running column sums keep memory access sequential.
 const sumColumns = (
   source: Float32Array,
   width: number,

@@ -1,12 +1,6 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 
-/**
- * Turns a decoded image node into the content of a fresh document: one
- * transparent artboard sized to the image, with the image placed inside it.
- * The result is the document's starting point, so it is saved state with
- * no undo history (like opening a file).
- */
 export const openImage = (
   editor: Editor,
   imageNode: ImageNodeDocument,

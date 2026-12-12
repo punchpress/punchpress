@@ -7,8 +7,6 @@ type CountedIssueInput = CountedIssue extends infer Issue
     : never
   : never;
 
-// Collects the import report in first-seen order. Counted issues fold by
-// their fields, so a thousand unsupported filters in one group are one line.
 export const createIssueReport = () => {
   const issues: SvgImportIssue[] = [];
   const counted = new Map<string, CountedIssue>();

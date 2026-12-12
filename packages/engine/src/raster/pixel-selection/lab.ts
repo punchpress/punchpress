@@ -12,20 +12,12 @@ export const LAB_TILE_SIZE = 64;
 const TILE_SHIFT = 6;
 const TILE_MASK = LAB_TILE_SIZE - 1;
 
-/** Plane px converted to Lab on first touch, one 64 px tile at a time. */
 export type LabTiles = {
   tile: (x: number, y: number) => Float32Array;
 };
 
-// One cache per sampled plane, so a stroke's live previews share it and it
-// goes away with the pixels.
 const cache = new WeakMap<RasterPlanePixels, LabTiles>();
 
-/**
- * CIE Lab (D65) plus alpha on Lab's 0..100 scale, four floats per pixel, so
- * one Euclidean distance compares color and transparency. Read a pixel at
- * `tile(x, y)[labOffset(x, y)]`.
- */
 export const getLabTiles = (pixels: RasterPlanePixels): LabTiles => {
   let tiles = cache.get(pixels);
 

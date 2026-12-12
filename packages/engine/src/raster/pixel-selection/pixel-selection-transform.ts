@@ -21,7 +21,6 @@ import {
   type SelectionTransformSession,
 } from "./transform-session";
 
-/** Handle hit radius in screen px. */
 const HANDLE_HIT_PX = 8;
 
 type TransformPointerUpdate = {
@@ -30,11 +29,6 @@ type TransformPointerUpdate = {
   preserveAspectRatio?: boolean;
 };
 
-/**
- * `editor.pixelSelection.transform`: Select > Transform Selection. While a
- * session is open every canvas press drives it; Enter commits one undo
- * step, Esc cancels.
- */
 export class PixelSelectionTransform {
   private readonly editor: Editor;
   private current: SelectionTransformSession | null = null;
@@ -43,7 +37,6 @@ export class PixelSelectionTransform {
     this.editor = editor;
   }
 
-  /** The open session; hidden with the selection when another plane is active. */
   get session() {
     return this.current && this.editor.pixelSelection.getMask()
       ? this.current
@@ -91,7 +84,6 @@ export class PixelSelectionTransform {
     return true;
   }
 
-  /** Drops the session when the selection under it changed (undo, delete). */
   sync() {
     if (
       this.current &&
@@ -101,7 +93,6 @@ export class PixelSelectionTransform {
     }
   }
 
-  /** Arrow keys: moves the box by whole plane px. */
   nudge(dx: number, dy: number) {
     const session = this.session;
 
@@ -118,7 +109,6 @@ export class PixelSelectionTransform {
     return true;
   }
 
-  /** Composes the live transform onto `planeId`'s plane-to-world matrix. */
   applyTo(planeId: string, planeToWorld: AffineMatrix) {
     const session = this.session;
 
@@ -127,7 +117,6 @@ export class PixelSelectionTransform {
       : planeToWorld;
   }
 
-  /** The box outline and scale handles in world units. */
   getOverlay() {
     const session = this.session;
     const plane = this.getPlane();
@@ -147,7 +136,6 @@ export class PixelSelectionTransform {
     };
   }
 
-  /** A pointer session for any canvas press while transforming. */
   onPointerDown({ point }: { point: RasterPoint }) {
     const session = this.session;
     const plane = this.getPlane();

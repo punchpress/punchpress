@@ -91,7 +91,6 @@ export const collectContentAddressedFonts = async (
     const bytes = new Uint8Array(rawBytes);
     const extension = detectStandaloneFontExtension(bytes);
 
-    // Explicitly skip .ttc collections and non-standalone font containers.
     if (!extension) {
       continue;
     }

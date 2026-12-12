@@ -20,9 +20,6 @@ import { placeNode, roundValue } from "./svg-values";
 import { collectTextLines, type TextLine } from "./text-lines";
 import { type PathPlacement, placeOnPath } from "./text-on-path";
 
-// Without font metrics, advance width and ink box are estimated from the
-// font size. The pivot is the engine's rotation center: roughly mid
-// cap-height above the baseline.
 const AVERAGE_ADVANCE_EM = 0.55;
 const ASCENT_EM = 0.75;
 const DESCENT_EM = 0.25;
@@ -48,8 +45,6 @@ const WEIGHT_KEYWORDS: Record<string, number> = {
 const QUOTES = /^['"]|['"]$/g;
 const WHITESPACE = /\s+/g;
 
-// One `<text>` becomes one text node per line; several lines share a group
-// named for the element, since Punch Press text is single-line.
 export const importText = (
   session: ImportSession,
   element: Element,
@@ -151,8 +146,6 @@ const createTextNode = (
   session.coverPoints(id, corners);
 
   return {
-    // The node keeps the rotation and flips, so its paint box is the
-    // unrotated user box.
     appearance: buildAppearance(
       session,
       { ...scope, style },
@@ -164,8 +157,6 @@ const createTextNode = (
     opacity,
     parentId: scope.parentId,
     text: line.text,
-    // A circle warp spreads glyphs by its sweep, which already holds the
-    // letter spacing.
     tracking:
       size > 0 && onPath?.kind !== "circle"
         ? roundValue((style.letterSpacing / size) * 1000)
@@ -181,8 +172,6 @@ const createTextNode = (
   };
 };
 
-// The estimated ink box in the text's user space. A circle run may sit
-// anywhere on its circle, so the whole circle stands in for it.
 const getUserBox = (
   anchor: { x: number; y: number },
   {
@@ -223,8 +212,6 @@ const getWarp = (onPath: PathPlacement | null, meanScale: number) => {
   return onPath ? { bend: onPath.bend, kind: "arch" } : { kind: "none" };
 };
 
-// The host's face when it has one; otherwise a synthesized descriptor that
-// still matches by family + weight + style once the font arrives.
 const resolveFont = (session: ImportSession, style: SvgStyle) => {
   const requested = getRequestedFont(style);
   const resolved = session.options.resolveFont

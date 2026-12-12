@@ -8,15 +8,12 @@ export type PixelSelection = {
   readonly revision: number;
 };
 
-/** Session state, never serialized. Values are replaced, never mutated. */
 export type PixelSelectionState = {
   readonly current: PixelSelection | null;
-  /** What Select > Reselect brings back. */
   readonly previous: PixelSelection | null;
   readonly quickMask: boolean;
 };
 
-/** In-progress gesture feedback, drawn over the committed selection. */
 export type PixelSelectionPreview =
   | { kind: "outline"; path: string; planeId: string }
   | { kind: "move"; offset: RasterPoint; planeId: string };

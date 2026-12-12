@@ -17,9 +17,6 @@ const URL_PAINT = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)\s*(.*)$/;
 const CAPS = new Set<StrokeLayer["cap"]>(["butt", "round", "square"]);
 const JOINS = new Set<StrokeLayer["join"]>(["bevel", "miter", "round"]);
 
-// Maps the scope's computed fill and stroke onto schema paint layers. Color
-// alpha and fill/stroke opacity land on the layer; element opacity stays on
-// the node.
 export const buildAppearance = (
   session: ImportSession,
   scope: ImportScope,

@@ -1,8 +1,5 @@
 import type { AssetRecord, PunchStore } from "@punchpress/punch-schema";
 
-// tldraw `TLAssetStore`: hosts persist and resolve asset bytes. Without one,
-// the built-in store keeps data URLs in memory (tldraw's
-// `inlineBase64AssetStore`) and SVG documents / workspace `assets/` carry the bytes.
 export interface PunchAssetStore {
   remove?: (assetIds: string[]) => Promise<void>;
   resolve?: (
@@ -40,8 +37,6 @@ export class AssetManager {
     this.writeWithoutHistory = writeWithoutHistory;
   }
 
-  // Synchronous for rendering: a host `resolve` that returns a promise
-  // shows nothing until it settles, then re-projects.
   getSrc(asset: AssetRecord): string | null {
     if (!this.assetStore?.resolve) {
       return asset.props.src;
@@ -75,9 +70,6 @@ export class AssetManager {
     return null;
   }
 
-  // New pixels arrive as data URLs; a host store uploads them and the asset
-  // points at the returned URL. Ignored by history, and skipped if the asset
-  // changed while uploading.
   async upload(asset: AssetRecord) {
     try {
       const uploaded = await this.uploadPixels(asset);
@@ -105,8 +97,6 @@ export class AssetManager {
     }
   }
 
-  // The asset as the host store keeps it, before any record points at it, so
-  // room peers never see a data URL. Unchanged without a host store.
   async uploadPixels(asset: AssetRecord): Promise<AssetRecord> {
     const original = asset.props.src;
 

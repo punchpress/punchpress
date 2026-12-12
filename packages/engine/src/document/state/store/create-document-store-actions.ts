@@ -12,6 +12,7 @@ import {
   pasteClipboardContentState,
   pasteTextState,
 } from "./clipboard-state";
+import { createDocumentOrderActions } from "./create-document-order-actions";
 import { createNodeAddActions } from "./create-node-add-actions";
 import {
   deleteNodeState,
@@ -31,19 +32,8 @@ import {
   mapNodesByIds,
   withDocumentMutation,
 } from "./node-mutations";
-import {
-  groupNodeTreeState,
-  moveNodeBlocksState,
-  replaceNodeBlocksState,
-  setChildNodeOrderState,
-  setRootNodeOrderState,
-  ungroupNodeTreeState,
-} from "./node-tree-state";
 import { reconcileReceivedNodesState } from "./received-nodes-state";
-import {
-  getSelectedNodeIds,
-  moveNodesToBoundaryState,
-} from "./selection-state";
+import { getSelectedNodeIds } from "./selection-state";
 
 export const createDocumentStoreActions = (
   set: EditorStoreSet,
@@ -59,6 +49,7 @@ export const createDocumentStoreActions = (
 
   return {
     ...createNodeAddActions(set, resolveDefaultFont),
+    ...createDocumentOrderActions(set),
 
     deleteSelected: () => {
       set((state) => {
@@ -138,8 +129,6 @@ export const createDocumentStoreActions = (
       );
     },
 
-    // Store changes made outside the session (undo, remote merges, direct
-    // record writes) drop session references to nodes that no longer exist.
     receiveNodes: (nodes: NodeDocument[]) => {
       set((state) => reconcileReceivedNodesState(state, nodes));
     },
@@ -169,24 +158,6 @@ export const createDocumentStoreActions = (
       }));
     },
 
-    sendNodeToBack: (nodeId: string) => {
-      set((state) => {
-        return withDocumentMutation(
-          state,
-          moveNodesToBoundaryState(state, [nodeId], "back")
-        );
-      });
-    },
-
-    sendSelectedNodesToBack: () => {
-      set((state) => {
-        return withDocumentMutation(
-          state,
-          moveNodesToBoundaryState(state, state.selectedNodeIds, "back")
-        );
-      });
-    },
-
     toggleNodeVisibilityById: (nodeId: string) => {
       set((state) => {
         return withDocumentMutation(
@@ -194,45 +165,6 @@ export const createDocumentStoreActions = (
           toggleNodeVisibilityState(state, nodeId)
         );
       });
-    },
-
-    setNodeOrder: (orderedIds: readonly string[], parentId?: string) => {
-      set((state) =>
-        withDocumentMutation(state, {
-          ...(parentId
-            ? setChildNodeOrderState(state, parentId, orderedIds)
-            : setRootNodeOrderState(state, orderedIds)),
-        })
-      );
-    },
-
-    moveNodeToParent: (
-      nodeId: string,
-      parentId?: string,
-      beforeNodeId: string | null = null
-    ) => {
-      set((state) =>
-        withDocumentMutation(
-          state,
-          moveNodeBlocksState(state, [nodeId], parentId, beforeNodeId)
-        )
-      );
-    },
-
-    replaceNodeBlocks: (
-      nodeIds: readonly string[],
-      insertedNodes: readonly NodeDocument[]
-    ) => {
-      if (!(Array.isArray(insertedNodes) && insertedNodes.length > 0)) {
-        return;
-      }
-
-      set((state) =>
-        withDocumentMutation(
-          state,
-          replaceNodeBlocksState(state, nodeIds, insertedNodes)
-        )
-      );
     },
 
     updateNodeById: (nodeId: string, updater: NodeUpdater) => {
@@ -277,39 +209,6 @@ export const createDocumentStoreActions = (
           state,
           reconcilePathEditingState(state, nodes)
         );
-      });
-    },
-
-    bringNodeToFront: (nodeId: string) => {
-      set((state) => {
-        return withDocumentMutation(
-          state,
-          moveNodesToBoundaryState(state, [nodeId], "front")
-        );
-      });
-    },
-
-    bringSelectedNodesToFront: () => {
-      set((state) => {
-        return withDocumentMutation(
-          state,
-          moveNodesToBoundaryState(state, state.selectedNodeIds, "front")
-        );
-      });
-    },
-
-    groupSelectedNodes: () => {
-      set((state) => {
-        return withDocumentMutation(
-          state,
-          groupNodeTreeState(state, state.selectedNodeIds)
-        );
-      });
-    },
-
-    ungroupNodeById: (nodeId: string) => {
-      set((state) => {
-        return withDocumentMutation(state, ungroupNodeTreeState(state, nodeId));
       });
     },
   };

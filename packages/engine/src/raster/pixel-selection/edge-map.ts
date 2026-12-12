@@ -4,20 +4,13 @@ import type {
   RasterRect,
 } from "../contracts";
 
-/** Edge strength (0..1) per plane pixel, read lazily. */
 export type EdgeMap = RasterPixelSize & {
   getStrength: (x: number, y: number) => number;
 };
 
 const TILE_SIZE = 128;
-/** A full black-to-white step under the Sobel kernel. */
 const SOBEL_STEP = 4 * 255;
 
-/**
- * Sobel gradient magnitude of the plane composite, computed per 128 px tile
- * on first touch and cached. A tile whose pixels are unavailable reads as
- * flat and is retried on the next touch.
- */
 export const createEdgeMap = (
   plane: RasterPixelSize,
   readPixels: (rect: RasterRect) => RasterPlanePixels | null
@@ -89,7 +82,6 @@ const computeTile = (
       0.587 * pixels.data[offset + 1] +
       0.114 * pixels.data[offset + 2];
 
-    // Composited over white so transparent areas read as paper.
     tone[index] = luminance * a + 255 * (1 - a);
     alpha[index] = 255 * a;
   }

@@ -59,11 +59,6 @@ export type RasterTarget = {
   writablePolygon?: readonly RasterPoint[];
 };
 
-/**
- * The active Pixel Selection as a stroke sees it: paint lands only where
- * the mask covers, weighted by coverage. `planeToSurface` maps plane px to
- * the target's surface units.
- */
 export type RasterStrokeSelection = {
   readonly mask: RasterPlaneMask;
   readonly planeToSurface: Readonly<RasterMatrix>;
@@ -107,8 +102,6 @@ export type RasterSurface = {
 };
 
 export type RasterSurfaceResolver = RasterPlanePixelAccess & {
-  // The surface already holds these pixels: future geometry reads map
-  // `bounds` 1:1 and `src` counts as its source, so nothing re-decodes.
   adoptSnapshot?: (
     targetId: string,
     snapshot: { bounds: RasterRect; src: string }
@@ -131,7 +124,6 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
     targetId: string,
     sourceBounds: Readonly<RasterRect>
   ) => { bounds: RasterRect; pixelSize: RasterPixelSize } | null;
-  // Drops one resident surface so the next render decodes the node's src.
   releaseSurface?: (targetId: string) => void;
   resetSurfaces?: () => void;
   snapshotSurface?: (
@@ -158,18 +150,15 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
     targetId: string;
   }) => Promise<RasterHistoryPatch | null>;
   resolveSurface: (target: Readonly<RasterTarget>) => RasterSurface | null;
-  // Whole-surface straight RGBA, for commands that rewrite every pixel.
   readSurfacePixels?: (
     targetId: string
   ) => { data: Uint8ClampedArray; height: number; width: number } | null;
-  // Replaces every pixel (same size as read) and returns the swap effect.
   writeSurfacePixels?: (
     targetId: string,
     data: Uint8ClampedArray
   ) => RasterHistoryPatch | null;
 };
 
-/** 2D affine matrix in canvas `setTransform(a, b, c, d, e, f)` order. */
 export type RasterMatrix = {
   a: number;
   b: number;
@@ -179,7 +168,6 @@ export type RasterMatrix = {
   f: number;
 };
 
-/** 8-bit coverage over `rect` of a plane; see `pixel-selection/mask.ts`. */
 export type RasterPlaneMask = {
   readonly data: Uint8ClampedArray;
   readonly planeHeight: number;
@@ -187,11 +175,6 @@ export type RasterPlaneMask = {
   readonly rect: Readonly<RasterRect>;
 };
 
-/**
- * One resident Raster as seen from a Selection Plane. `planeToSurface` maps
- * plane px to surface-local units, where the resident Canvas spans `bounds`
- * (the stroke target's current bounds) and the node shows `visibleBounds`.
- */
 export type RasterPlaneLayer = {
   bounds: RasterRect;
   opacity: number;
@@ -210,10 +193,6 @@ export type RasterPlaneMaskOperation =
   | "clear"
   | { fill: string; opacity: number; preserveTransparency?: boolean };
 
-/**
- * Masked pixel access in plane space. Every method returns null when a
- * target is not resident; callers ready targets with `preparePlaneLayer`.
- */
 export type RasterPlanePixelAccess = {
   applyPlaneMask?: (
     request: RasterPlaneLayer & {
@@ -221,11 +200,9 @@ export type RasterPlanePixelAccess = {
       operation: RasterPlaneMaskOperation;
     }
   ) => RasterHistoryPatch | null;
-  /** RGBA pixels of a PNG (Blob or data URL); null when it cannot decode. */
   decodePng?: (src: Blob | string) => Promise<RasterPlanePixels | null>;
   encodeMaskPng?: (mask: RasterPlaneMask) => Promise<Blob>;
   encodePng?: (pixels: RasterPlanePixels) => Promise<Blob>;
-  /** The node's visible pixels under the mask, as a PNG data URL. */
   extractPlanePixels?: (
     request: RasterPlaneLayer & { mask: RasterPlaneMask }
   ) => Promise<{ rect: RasterRect; src: string } | null>;

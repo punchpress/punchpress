@@ -1,7 +1,5 @@
 import { parseLength } from "./svg-values";
 
-// The computed SVG style an importer reads. Inherited properties flow from
-// the parent; the rest reset per element.
 export interface SvgStyle {
   alignmentBaseline: string;
   clipPath: string | null;
@@ -73,7 +71,6 @@ const RESET_PROPERTIES = {
 type Declarations = Map<string, string>;
 type Resolver = (value: string, style: SvgStyle) => Partial<SvgStyle>;
 
-// `0.5` or `50%`, clamped to 0..1.
 export const parseUnit = (value: string) => {
   const amount = value.endsWith("%")
     ? Number.parseFloat(value) / 100
@@ -86,7 +83,6 @@ const keyword =
   (key: keyof SvgStyle): Resolver =>
   (value) => ({ [key]: value });
 
-// CSS keywords match case-insensitively.
 const lowercase =
   (key: keyof SvgStyle): Resolver =>
   (value) => ({ [key]: value.toLowerCase() });
@@ -102,7 +98,6 @@ const reference =
   (key: keyof SvgStyle): Resolver =>
   (value) => ({ [key]: value === "none" ? null : value });
 
-// Order matters: font-size resolves before lengths that use `em`.
 const PROPERTIES: [string, Resolver][] = [
   [
     "font-size",
@@ -163,8 +158,6 @@ const PROPERTIES: [string, Resolver][] = [
 
 const PROPERTY_NAMES = PROPERTIES.map(([name]) => name);
 
-// Presentation attributes, then the inline `style` attribute on top.
-// Stylesheets (`<style>`) are not applied; the importer reports them.
 export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
   const declarations = readDeclarations(element, PROPERTY_NAMES);
   let style: SvgStyle = { ...parent, ...RESET_PROPERTIES };
@@ -180,8 +173,6 @@ export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
   return style;
 };
 
-// Presentation attributes named in `names`, then every inline `style`
-// declaration on top.
 export const readDeclarations = (
   element: Element,
   names: readonly string[]

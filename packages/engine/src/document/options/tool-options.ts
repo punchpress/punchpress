@@ -8,10 +8,8 @@ import type { OptionGroup, OptionSpec } from "./option-types";
 import { SHAPE_KIND_VALUES } from "./option-values";
 import { SELECTION_TOOL_OPTIONS } from "./selection-tool-options";
 
-// Tool options read and write existing editor state; they never touch history.
 export interface ToolOption {
   get(editor: Editor): unknown;
-  /** Absent options are left out of the group and ignore `setOption`. */
   isAvailable?(editor: Editor): boolean;
   set(editor: Editor, value: unknown): void;
   spec: OptionSpec;
@@ -20,7 +18,6 @@ export interface ToolOption {
 export interface ToolOptionsEntry {
   label: string;
   options: readonly ToolOption[];
-  // Store slices the options read; an unchanged list returns the cached group.
   watch(editor: Editor): readonly unknown[];
 }
 

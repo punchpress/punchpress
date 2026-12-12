@@ -58,7 +58,6 @@ const pointsData = (element: Element, closed: boolean) => {
   return pairs.length < 2 ? null : `M${pairs.join("L")}${closed ? "Z" : ""}`;
 };
 
-// SVG basic shapes as path data, or null for shapes with no extent.
 export const SHAPE_PATH_DATA: Record<
   string,
   (element: Element, viewport: Viewport) => string | null

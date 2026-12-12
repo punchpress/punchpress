@@ -122,9 +122,6 @@ const cloneClipboardContentState = (
   };
 };
 
-// Pasted roots land on top of the root stack, so a clipped root would clip
-// to whatever layer is there. It pastes as a normal layer, as in Photoshop,
-// unless it was copied with the layers below it in its stack.
 const getStrayClippedRootIds = (
   nodes: readonly NodeDocument[],
   rootNodeIdSet: ReadonlySet<string>

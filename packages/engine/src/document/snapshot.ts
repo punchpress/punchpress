@@ -19,9 +19,6 @@ import type { HistoryEffect } from "../history/history-manager";
 import { NodeProjection } from "./records/node-projection";
 import { writeNodesToStore } from "./records/write-nodes";
 
-// tldraw `TLEditorSnapshot.ts` (`getSnapshot` / `loadSnapshot`), document
-// scope only: camera and selection are session state.
-// Comments and other side lanes are not part of it; files carry them.
 export const getDocumentSnapshot = (editor: Editor): PunchSnapshot => {
   if (editor.editingNodeId) {
     editor.finalizeEditing();
@@ -30,9 +27,6 @@ export const getDocumentSnapshot = (editor: Editor): PunchSnapshot => {
   return editor.store.getStoreSnapshot("document", { lane: MAIN_LANE });
 };
 
-// Replaces the document without an undo step and starts a clean history.
-// `lane` limits the replacement: a drawing snapshot leaves comments alone,
-// while opening a file replaces every lane.
 export const loadDocumentSnapshot = (
   editor: Editor,
   snapshot: PunchSnapshot,
@@ -60,16 +54,12 @@ export const loadDocumentSnapshot = (
   editor.resetPasteSequence();
 };
 
-// The document as it will be saved: the store snapshot with `nodes` (which
-// may carry raster pixels newer than their assets) written over it.
 export const getSnapshotWithNodes = (
   editor: Editor,
   nodes: readonly NodeDocument[]
 ): PunchSnapshot => {
   const store = createPunchStore();
   store.put(Object.values(editor.store.serialize("document")));
-  // The live resolver: a host URL the editor resolved for display is the
-  // same pixels as the asset's durable `src`, not an edit.
   const resolveSrc = (asset: AssetRecord) => editor.assets.getSrc(asset);
   const projection = new NodeProjection(resolveSrc);
   projection.project(store.getRecords());
@@ -126,7 +116,6 @@ const haveSameEffects = (
   );
 };
 
-// Presence and session records change without touching the file.
 const areRecordMapsEqual = (
   a: Readonly<Record<string, PunchRecord>>,
   b: Readonly<Record<string, PunchRecord>>,
@@ -141,8 +130,6 @@ const areRecordMapsEqual = (
   return aKeys.every((id) => a[id] === b[id] || areRecordsEqual(a[id], b[id]));
 };
 
-// Assets stay in the store after their node is deleted so undo can bring the
-// node back; files only carry the ones still in use.
 const withoutUnusedAssets = (store: Record<string, PunchRecord>) => {
   const used = new Set<string>();
 

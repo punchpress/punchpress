@@ -37,9 +37,6 @@ const DEFAULT_VIEWPORT = { height: 150, width: 300 };
 const CSS_COMMENTS = /\/\*[\s\S]*?\*\//g;
 const CSS_FONT_RULES = /@import\s[^;]*;|@font-face\s*\{[^}]*\}/gi;
 
-// Turns SVG text into Punch Press records with no DOM: one top-level group
-// holding groups, paths, text, and images, plus a report of everything that
-// could not be represented exactly. Pure apart from asset hashing.
 export const importSvg = async (
   source: string,
   options: SvgImportOptions = {}
@@ -97,7 +94,6 @@ const runImport = (
   }
 };
 
-// A dry run with no target finds the extent of an SVG that has no size.
 const measureContent = (
   root: Element,
   options: SvgImportOptions,
@@ -121,8 +117,6 @@ const measureContent = (
     : null;
 };
 
-// A frame target fits the SVG's viewport, or its drawn content when it has
-// no size, into the frame bounds.
 const importRoot = (
   session: ImportSession,
   root: Element,
@@ -130,7 +124,6 @@ const importRoot = (
 ) => {
   const { target } = session.options;
   const style = resolveStyle(root, ROOT_STYLE);
-  // Root percentages resolve against the viewBox, the only size there is.
   const viewport = getViewport(root, readViewBox(root) ?? DEFAULT_VIEWPORT);
   const fitted = content ?? { x: 0, y: 0, ...viewport.size };
   const placement: Matrix =
@@ -174,8 +167,6 @@ const importRoot = (
   return id;
 };
 
-// Nano Banana 3 loads its fonts with `@import` rules. Font families already
-// reach text nodes as font refs, so such a sheet loses nothing.
 const declaresOnlyFonts = (css: string) =>
   css.replace(CSS_COMMENTS, "").replace(CSS_FONT_RULES, "").trim() === "";
 

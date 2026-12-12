@@ -2,15 +2,12 @@ import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { RasterRect } from "./contracts";
 
 export interface RasterNodeSnapshot {
-  // Node-local rect the encoded pixels cover; becomes the node's base bounds.
   bounds: RasterRect;
   pixelHeight: number;
   pixelWidth: number;
   src: string;
 }
 
-// Encodes a raster node's resident surface (committed pixels only). Null
-// when the node has no resident surface, so its asset is already current.
 export const snapshotRasterNode = async (
   editor: {
     rasterSurface?: {

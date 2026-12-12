@@ -6,8 +6,6 @@ import type { SvgStyle } from "./resolve-styles";
 import type { SvgImportLimits, SvgImportOptions } from "./svg-import-types";
 import type { Matrix, Point } from "./svg-matrix";
 
-// Where an element sits while importing: its transform into import space,
-// computed style, layer parent, and a readable location for the report.
 export interface ImportScope {
   matrix: Matrix;
   parentId: string;
@@ -16,8 +14,6 @@ export interface ImportScope {
   viewport: { height: number; width: number };
 }
 
-// An engine node without its record envelope (`typeName`, `index`, `meta`),
-// in paint order.
 export type NodeDraft = { id: string; parentId: string; type: string } & Record<
   string,
   unknown
@@ -41,8 +37,6 @@ export const createImportSession = (
   const previousScope = getActivePaperScope();
   const scope = new (paper as any).PaperScope();
   const project = new scope.Project(new scope.Size(1, 1));
-  // Without a view, item changes never request an animation frame; paper's
-  // headless frame fallback is a process-wide interval that never clears.
   project.view.remove();
   const nodes: NodeDraft[] = [];
   const images: ImageDraft[] = [];
@@ -56,7 +50,6 @@ export const createImportSession = (
     addNode: (node: NodeDraft) => {
       nodes.push(node);
     },
-    // True the first time a face is seen.
     addFont: (font: LocalFontDescriptor) => {
       const key = getFontFaceKeyId(getFontFaceKey(font));
 
@@ -67,7 +60,6 @@ export const createImportSession = (
       fonts.set(key, font);
       return true;
     },
-    // A node's extent in import space, for centering and content fitting.
     coverPoints: (nodeId: string, points: readonly Point[]) => {
       extents.set(nodeId, points);
     },
@@ -77,7 +69,6 @@ export const createImportSession = (
       previousScope.activate();
     },
     elementsById: indexElementsById(root),
-    // The box around `nodes`, or null when none of them has an extent.
     measure: (nodes: readonly NodeDraft[]) => {
       const box = {
         maxX: Number.NEGATIVE_INFINITY,
@@ -103,7 +94,6 @@ export const createImportSession = (
     options,
     paper: scope,
     report,
-    // `<use>` can expand a small file past the element cap; stop there.
     spendElement: () => {
       remainingElements -= 1;
 
@@ -121,9 +111,6 @@ export const createImportSession = (
 
 export type ImportSession = ReturnType<typeof createImportSession>;
 
-// Paper has no getter for its active scope, and creating a scope activates
-// it. A throwaway tool records which scope was active so dispose can hand it
-// back instead of leaving a removed scope global.
 const getActivePaperScope = () => {
   const probe = new (paper as any).Tool();
   const active = probe._scope;
@@ -161,8 +148,6 @@ export const describeElement = (element: Element) => {
   return id ? `${element.localName}#${id}` : element.localName;
 };
 
-// The report path of the element containing `element`, as importers build
-// it while descending (`svg/defs`).
 export const getContainerPath = (element: Element) => {
   const names: string[] = [];
 

@@ -23,11 +23,9 @@ export type ColorRangeCommandOptions = SamplingOptions & ColorRangeOptions;
 
 export type QuickSelectOptions = SamplingOptions & {
   antiAlias?: boolean;
-  /** Brush diameter in plane px. */
   size?: number;
 };
 
-/** Magic Wand at a plane point. Unset options use the tool settings. */
 export const magicWand = (
   editor: Editor,
   point: RasterPoint,
@@ -61,7 +59,6 @@ export const selectColorRange = (
     "color range"
   );
 
-/** One Quick Selection stroke along plane points. */
 export const quickSelect = (
   editor: Editor,
   points: readonly RasterPoint[],
@@ -91,7 +88,6 @@ export const quickSelectMask = (
     antiAlias
   );
 
-/** The plane a sampling command acts on: an explicit id or the current one. */
 export const resolveSamplingPlane = (
   editor: Editor,
   planeId?: string
@@ -100,11 +96,6 @@ export const resolveSamplingPlane = (
     ? resolveSelectionPlane(editor, planeId)
     : editor.pixelSelection.getPlane();
 
-/**
- * What a sample is read against: true while the plane node and the
- * selection are unchanged, so a commit after the sample settles can drop
- * results that a newer selection or a plane edit made stale.
- */
 export const captureSamplingBasis = (editor: Editor, planeId: string) => {
   const node = editor.getNode(planeId);
   const selection = editor.pixelSelection.current;
@@ -115,9 +106,6 @@ export const captureSamplingBasis = (editor: Editor, planeId: string) => {
     editor.pixelSelection.current === selection;
 };
 
-// Samples the plane, builds a mask, and commits it as one history step.
-// False when nothing could be sampled or the plane or selection changed
-// meanwhile.
 const selectFromPixels = async (
   editor: Editor,
   { mode, planeId, sampleAllLayers, historyName }: SamplingOptions,

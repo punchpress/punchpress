@@ -26,9 +26,6 @@ interface WriteContext {
 
 const DATA_URL_MIME_TYPE = /^data:(image\/(?:png|jpeg))[;,]/;
 
-// Applies an engine `nodes` array write to the record store as one atomic
-// diff: changed nodes are put, missing nodes removed, array order becomes
-// sibling `index`, and image pixels move onto asset records.
 export const writeNodesToStore = (
   nodes: readonly any[],
   { onAssetWritten, projection, resolveSrc, store }: WriteContext
@@ -143,7 +140,6 @@ interface PixelRef {
   src: string | null;
 }
 
-// A layer mask's pixels move onto their own asset like image pixels do.
 const withMaskAssetId = (
   node: any,
   writePixels: (pixels: PixelRef) => string
@@ -162,8 +158,6 @@ const withMaskAssetId = (
   return withoutMaskSrc({ ...node, mask: { ...node.mask, assetId } });
 };
 
-// Reuses the asset while its pixels match, writes new pixels onto it when no
-// other node shares it, and copies on write when one does.
 const getPixelAssetId = (
   { assetId: requestedId, create, nodeId, src }: PixelRef,
   records: Records,

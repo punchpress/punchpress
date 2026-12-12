@@ -18,9 +18,6 @@ export interface Box {
   minY: number;
 }
 
-// Where a paint lands: the element's box in its own user space (for
-// `objectBoundingBox` units), and the node's paint box in the space `matrix`
-// maps user space into, which the schema normalizes gradient points against.
 export interface PaintGeometry {
   matrix: Matrix;
   userBox: Box;
@@ -46,8 +43,6 @@ export const getGradientStops = (session: ImportSession, element: Element) => {
   return owner ? readStops(owner) : [];
 };
 
-// Builds a schema `linear-gradient` from an SVG `<linearGradient>`, following
-// `href` for inherited stops and attributes.
 export const buildLinearGradient = (
   session: ImportSession,
   element: Element,
@@ -79,8 +74,6 @@ export const buildLinearGradient = (
   }
 
   const userSpace = read("gradientUnits") === "userSpaceOnUse";
-  // Bounding-box units read `50%` as 0.5; user-space percentages are of the
-  // viewport.
   const coordinate = (name: string, fallback: string) => {
     const extent = name.startsWith("x")
       ? scope.viewport.width
@@ -155,8 +148,6 @@ const readStops = (element: Element): Stop[] => {
     });
 };
 
-// SVG clamps offsets to 0..1 and never lets one fall below the previous.
-// More stops than the schema holds are subsampled evenly.
 const normalizeStops = (stops: Stop[]) => {
   let previous = 0;
   const clamped = stops.map((stop) => {
