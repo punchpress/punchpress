@@ -1,4 +1,7 @@
-import type { AgentFallback, AgentId } from "./agent-setup-types.js";
+import type {
+  DesktopAgentFallback,
+  DesktopAgentId,
+} from "@punchpress/desktop-ipc";
 
 export type ConfigFormatId = "json" | "jsonc" | "toml";
 
@@ -26,7 +29,7 @@ export interface AgentTarget {
 
 export const ENTRY_NAME = "punchpress";
 
-export const AGENT_TARGETS: Record<AgentId, AgentTarget> = {
+export const AGENT_TARGETS: Record<DesktopAgentId, AgentTarget> = {
   "claude-code": {
     configFiles: [{ format: "json", path: ".claude.json" }],
     container: "mcpServers",
@@ -112,7 +115,7 @@ export const AGENT_TARGETS: Record<AgentId, AgentTarget> = {
   },
 };
 
-export const isAgentId = (value: unknown): value is AgentId => {
+export const isAgentId = (value: unknown): value is DesktopAgentId => {
   return typeof value === "string" && Object.hasOwn(AGENT_TARGETS, value);
 };
 
@@ -124,7 +127,7 @@ export const entryPath = (target: AgentTarget) => [
 export const agentFallback = (
   target: AgentTarget,
   url: string
-): AgentFallback => {
+): DesktopAgentFallback => {
   if (target.fallbackCommand) {
     return { kind: "command", text: target.fallbackCommand(url) };
   }

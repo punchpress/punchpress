@@ -1,9 +1,10 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import {
-  type DesktopOpenedImage,
-  getOpenableFileKind,
-} from "./openable-files.js";
+import type {
+  DesktopImageMimeType,
+  DesktopOpenedImageResult,
+} from "@punchpress/desktop-ipc";
+import { getOpenableFileKind } from "./openable-files.js";
 
 /**
  * Supports generic `punchpress://open` deep links:
@@ -13,11 +14,11 @@ import {
 export const OPEN_LINK_SCHEME = "punchpress";
 
 const MAX_OPEN_LINK_IMAGE_BYTES = 200 * 1024 * 1024;
-const IMAGE_MIME_BY_EXTENSION = {
+const IMAGE_MIME_BY_EXTENSION: Record<string, DesktopImageMimeType> = {
   ".jpeg": "image/jpeg",
   ".jpg": "image/jpeg",
   ".png": "image/png",
-} as const;
+};
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export interface OpenLinkImageRequest {
@@ -181,7 +182,7 @@ export const validateOpenLinkPaths = async (
 export const fetchOpenLinkImage = async (
   request: Pick<OpenLinkImageRequest, "fileName" | "imageUrl">,
   fetchImage: typeof fetch = fetch
-): Promise<DesktopOpenedImage> => {
+): Promise<DesktopOpenedImageResult> => {
   const response = await fetchImage(request.imageUrl);
 
   if (!response.ok) {

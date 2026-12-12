@@ -1,9 +1,3 @@
-import type { Editor } from "@punchpress/engine";
-import {
-  canRunSelectCommand,
-  SELECT_COMMANDS,
-} from "../../components/pixel-selection/select-commands";
-import { getDesktopCompoundOperationState } from "./desktop-native-menu-compound";
 import type {
   DesktopAppMenuState,
   DesktopMenuChoiceState,
@@ -12,7 +6,13 @@ import type {
   DesktopVectorFillRule,
   DesktopVectorStrokeLineCap,
   DesktopVectorStrokeLineJoin,
-} from "./desktop-native-menu-types";
+} from "@punchpress/desktop-ipc";
+import type { Editor } from "@punchpress/engine";
+import {
+  canRunSelectCommand,
+  SELECT_COMMANDS,
+} from "../../components/pixel-selection/select-commands";
+import { getDesktopCompoundOperationState } from "./desktop-native-menu-compound";
 
 const getChoiceState = <Value extends string>(
   property:

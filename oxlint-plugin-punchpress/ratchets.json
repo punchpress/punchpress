@@ -258,7 +258,6 @@
     "apps/web/src/platform/desktop-menu/desktop-native-menu-bridge.tsx": 6,
     "apps/web/src/platform/desktop-menu/desktop-native-menu-state.ts": 3,
     "apps/web/src/platform/editor-automation-handle.ts": 3,
-    "apps/web/src/platform/electron.d.ts": 1,
     "apps/web/src/platform/export-targets.ts": 7,
     "apps/web/src/platform/raster/canvas2d-pixel-rect.ts": 4,
     "apps/web/src/platform/raster/canvas2d-plane-pixels.ts": 9,

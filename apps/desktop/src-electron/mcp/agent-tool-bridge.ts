@@ -1,21 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { ipcMain, type WebContents } from "electron";
 import {
-  AGENT_TOOL_CALL_CHANNEL,
-  AGENT_TOOL_RESULT_CHANNEL,
-} from "../desktop-channels.js";
+  DESKTOP_EVENT_CHANNELS,
+  DESKTOP_SEND_CHANNELS,
+  type DesktopAgentBridgeRequest,
+} from "@punchpress/desktop-ipc";
+import type { WebContents } from "electron";
+import { onDesktopSend, sendDesktopEvent } from "../typed-ipc.js";
 
 const CALL_TIMEOUT_MS = 30_000;
 
-export type AgentBridgeRequest =
-  | { kind: "config" }
-  | {
-      kind: "call";
-      agent: { id: string; name: string };
-      name: string;
-      args: unknown;
-    }
-  | { kind: "session-closed"; agent: { id: string; name: string } };
+export type AgentBridgeRequest = DesktopAgentBridgeRequest;
 
 interface Pending {
   reject: (error: Error) => void;
@@ -39,13 +33,9 @@ export const createAgentToolBridge = (
     }
   };
 
-  ipcMain.on(
-    AGENT_TOOL_RESULT_CHANNEL,
-    (
-      event,
-      requestId: string,
-      reply: { ok: boolean; value?: unknown; error?: string }
-    ) => {
+  onDesktopSend(
+    DESKTOP_SEND_CHANNELS.agentToolResult,
+    (event, requestId, reply) => {
       const call = pending.get(requestId);
 
       if (!call || event.sender !== getRenderer()) {
@@ -99,7 +89,12 @@ export const createAgentToolBridge = (
         }, CALL_TIMEOUT_MS);
 
         pending.set(requestId, { reject, resolve, timer });
-        renderer.send(AGENT_TOOL_CALL_CHANNEL, requestId, request);
+        sendDesktopEvent(
+          renderer,
+          DESKTOP_EVENT_CHANNELS.agentToolCall,
+          requestId,
+          request
+        );
       });
     },
   };

@@ -148,6 +148,7 @@ export const getGroupNodeArtState = (editor, state, nodeId) => {
     image: null,
     effects: null,
     isEditing: state.editingNodeId === nodeId,
+    isEditingText: false,
     isInteractionProxy: false,
     objects: [],
     // The group's render layer owns its opacity; nested groups inside the

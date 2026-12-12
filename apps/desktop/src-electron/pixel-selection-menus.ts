@@ -1,9 +1,9 @@
-import type { MenuItemConstructorOptions } from "electron";
 import type {
   DesktopAppMenuState,
   DesktopEditorCommand,
   DesktopPixelSelectionCommand,
-} from "./app-menu-types.js";
+} from "@punchpress/desktop-ipc";
+import type { MenuItemConstructorOptions } from "electron";
 
 type SendEditorCommand = (command: DesktopEditorCommand) => void;
 

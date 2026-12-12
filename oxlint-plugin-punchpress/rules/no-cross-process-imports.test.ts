@@ -8,10 +8,22 @@ rule.invalid(
   { filename: "apps/web/src/platform/bridge.ts" }
 );
 
-rule.valid(
-  "allows web renderer importing a dedicated ipc-contract module",
-  'import type { DesktopIpc } from "../../../desktop/src-electron/ipc-contract";\nexport type X = DesktopIpc;\n',
+rule.invalid(
+  "forbids web renderer importing from @punchpress/desktop",
+  'import { openWindow } from "@punchpress/desktop";\nexport const x = openWindow;\n',
   { filename: "apps/web/src/platform/bridge.ts" }
+);
+
+rule.valid(
+  "allows web renderer importing @punchpress/desktop-ipc",
+  'import type { PunchPressDesktopBridge } from "@punchpress/desktop-ipc";\nexport type X = PunchPressDesktopBridge;\n',
+  { filename: "apps/web/src/platform/bridge.ts" }
+);
+
+rule.valid(
+  "allows desktop main importing @punchpress/desktop-ipc",
+  'import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";\nexport const x = DESKTOP_INVOKE_CHANNELS;\n',
+  { filename: "apps/desktop/src-electron/index.ts" }
 );
 
 rule.invalid(

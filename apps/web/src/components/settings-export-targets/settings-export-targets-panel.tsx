@@ -1,9 +1,9 @@
+import type { DesktopExportTarget } from "@punchpress/desktop-ipc";
 import { useState } from "react";
 import { DeleteIcon, EditIcon, PlusIcon } from "@/components/icons/editing";
 import { TerminalIcon } from "@/components/icons/system";
 import { SettingsGroup } from "@/components/settings-agents/settings-group";
 import { Button } from "@/components/ui/button";
-import type { DesktopExportTarget } from "@/platform/electron";
 import { useExportTargets } from "@/platform/use-export-targets";
 import { ExportTargetForm } from "./export-target-form";
 

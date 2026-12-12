@@ -1,36 +1,15 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type {
+  DesktopOpenedFolderResult,
+  DesktopProjectFontFile,
+  DesktopWorkspaceWriteFileEntry,
+} from "@punchpress/desktop-ipc";
 import { stampPunchPressFolderIcon } from "./folder-icon.js";
 
 const FONT_EXTENSIONS = new Set([".otf", ".ttf"]);
 const WORKSPACE_MANIFEST_FILE = "punchpress.json";
 const WORKSPACE_COMMENTS_FILE = "comments.json";
-
-export interface DesktopProjectFontPayload {
-  bytes: ArrayBuffer;
-  fileName: string;
-  relativePath: string;
-}
-
-export interface DesktopOpenedFolderPayload {
-  assets: Record<string, ArrayBuffer>;
-  commentsJson: string | null;
-  folderHandle: string;
-  folderName: string;
-  fonts: DesktopProjectFontPayload[];
-  kind: "folder";
-  manifestJson: string | null;
-  rootVisualFiles: Array<
-    | { kind: "svg"; name: string; text: string }
-    | {
-        bytes: ArrayBuffer;
-        kind: "image";
-        mimeType: "image/jpeg" | "image/png";
-        name: string;
-      }
-  >;
-  svgFilesByName: Record<string, string>;
-}
 
 const toArrayBuffer = (buffer: Buffer): ArrayBuffer => {
   return buffer.buffer.slice(
@@ -41,12 +20,12 @@ const toArrayBuffer = (buffer: Buffer): ArrayBuffer => {
 
 export const readSiblingProjectFonts = async (
   directoryPath: string
-): Promise<DesktopProjectFontPayload[]> => {
+): Promise<DesktopProjectFontFile[]> => {
   const fontsDir = path.join(directoryPath, "fonts");
 
   try {
     const entries = await readdir(fontsDir, { withFileTypes: true });
-    const fonts: DesktopProjectFontPayload[] = [];
+    const fonts: DesktopProjectFontFile[] = [];
 
     for (const entry of entries) {
       if (!entry.isFile()) {
@@ -98,14 +77,14 @@ export const readSiblingAssets = async (
 
 export const readWorkspaceFolderAtPath = async (
   folderPath: string
-): Promise<DesktopOpenedFolderPayload> => {
+): Promise<DesktopOpenedFolderResult> => {
   const resolvedFolder = path.resolve(folderPath);
   const entries = await readdir(resolvedFolder, { withFileTypes: true });
 
   let manifestJson: string | null = null;
   let commentsJson: string | null = null;
   const svgFilesByName: Record<string, string> = {};
-  const rootVisualFiles: DesktopOpenedFolderPayload["rootVisualFiles"] = [];
+  const rootVisualFiles: DesktopOpenedFolderResult["rootVisualFiles"] = [];
 
   for (const entry of entries) {
     if (!entry.isFile()) {
@@ -172,12 +151,6 @@ export const readWorkspaceFolderAtPath = async (
   };
 };
 
-export interface WorkspaceWriteFileEntry {
-  bytes?: ArrayBuffer | Uint8Array;
-  relativePath: string;
-  text?: string;
-}
-
 const resolveSafeFolderChildPath = (
   folderPath: string,
   relativePath: string
@@ -197,7 +170,7 @@ const resolveSafeFolderChildPath = (
 
 export const writeWorkspaceFolderAtPath = async (
   folderPath: string,
-  files: readonly WorkspaceWriteFileEntry[]
+  files: readonly DesktopWorkspaceWriteFileEntry[]
 ) => {
   const resolvedRoot = path.resolve(folderPath);
   await mkdir(resolvedRoot, { recursive: true });

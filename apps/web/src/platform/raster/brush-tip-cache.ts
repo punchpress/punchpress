@@ -30,7 +30,7 @@ export const createCanvas2dBrushTipCache = (
       const tip =
         dab.tip.kind === "round"
           ? createGeneratedTip(dab, capabilities)
-          : createSampledTip(dab, capabilities);
+          : createSampledTip(dab.tip.sampleId, dab.color, capabilities);
 
       tips.set(key, tip);
       if (tips.size > MAX_CACHED_TIPS) {
@@ -93,18 +93,19 @@ const createGeneratedTip = (
 };
 
 const createSampledTip = (
-  dab: Readonly<RasterDab>,
+  sampleId: string,
+  color: string,
   capabilities: Canvas2dRasterCapabilities
 ) => {
-  const sample = getSampledBrushTipAsset(dab.tip.sampleId);
+  const sample = getSampledBrushTipAsset(sampleId);
 
   if (!sample) {
-    throw new Error(`Unknown sampled Raster Brush tip: ${dab.tip.sampleId}`);
+    throw new Error(`Unknown sampled Raster Brush tip: ${sampleId}`);
   }
 
   const canvas = capabilities.createCanvas(sample.width, sample.height);
   const context = requireCanvas2dContext(canvas);
-  const { b, g, r } = parseColor(dab.color);
+  const { b, g, r } = parseColor(color);
 
   context.clearRect(0, 0, sample.width, sample.height);
   for (let y = 0; y < sample.height; y += 1) {

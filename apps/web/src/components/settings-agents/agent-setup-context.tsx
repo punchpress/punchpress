@@ -1,5 +1,5 @@
+import type { DesktopAgentId } from "@punchpress/desktop-ipc";
 import { createContext, type ReactNode, useContext, useState } from "react";
-import type { DesktopAgentId } from "@/platform/electron";
 import { useAgentSetup } from "./use-agent-setup";
 
 export type AgentsView =

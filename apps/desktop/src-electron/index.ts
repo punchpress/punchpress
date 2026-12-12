@@ -1,24 +1,16 @@
 import path from "node:path";
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import {
+  DESKTOP_EVENT_CHANNELS,
+  DESKTOP_INVOKE_CHANNELS,
+  DESKTOP_SEND_CHANNELS,
+  type DesktopAppMenuState,
+  type DesktopDocumentCommand,
+  type DesktopEditorCommand,
+} from "@punchpress/desktop-ipc";
+import { app, BrowserWindow, dialog } from "electron";
 import { registerAgentSetupHandlers } from "./agent-setup/agent-setup-handlers.js";
-import type {
-  DesktopAppMenuState,
-  DesktopEditorCommand,
-} from "./app-menu-types.js";
 import { installApplicationMenu } from "./application-menu.js";
 import { createMagnificAssetsProtocolHandler } from "./assets/magnific-assets-api.js";
-import {
-  AGENTS_CHANGED_CHANNEL,
-  APP_MENU_STATE_CHANNEL,
-  DESKTOP_UPDATE_GET_STATUS_CHANNEL,
-  DESKTOP_UPDATE_RESTART_CHANNEL,
-  DESKTOP_UPDATE_STATUS_CHANNEL,
-  DOCUMENT_CLOSE_RESPONSE_CHANNEL,
-  DOCUMENT_COMMAND_CHANNEL,
-  EDITOR_COMMAND_CHANNEL,
-  EXPORT_TARGETS_CHANGED_CHANNEL,
-  RENDERER_READY_CHANNEL,
-} from "./desktop-channels.js";
 import { registerDocumentFileHandlers } from "./document-files.js";
 import {
   createDocumentOpeningController,
@@ -49,6 +41,7 @@ import {
   startMcpServer,
 } from "./mcp/mcp-server.js";
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
+import { handleDesktopInvoke, onDesktopSend } from "./typed-ipc.js";
 import { isDev } from "./utils/is-dev.js";
 
 app.setName("PunchPress");
@@ -67,22 +60,18 @@ let documentOpeningController: ReturnType<
 >;
 let appMenuState: DesktopAppMenuState | null = null;
 
-const sendDocumentCommand = (
-  command:
-    | "export"
-    | "import-svg"
-    | "new"
-    | "open"
-    | "open-folder"
-    | "save"
-    | "save-as"
-    | "save-folder"
-) => {
-  mainWindowController.sendToRenderer(DOCUMENT_COMMAND_CHANNEL, command);
+const sendDocumentCommand = (command: DesktopDocumentCommand) => {
+  mainWindowController.sendToRenderer(
+    DESKTOP_EVENT_CHANNELS.documentCommand,
+    command
+  );
 };
 
 const sendEditorCommand = (command: DesktopEditorCommand) => {
-  mainWindowController.sendToRenderer(EDITOR_COMMAND_CHANNEL, command);
+  mainWindowController.sendToRenderer(
+    DESKTOP_EVENT_CHANNELS.editorCommand,
+    command
+  );
 };
 
 const syncApplicationMenu = () => {
@@ -148,7 +137,7 @@ const launch = async () => {
         : null
     ),
     onClientsChange: () => {
-      mainWindowController.sendToRenderer(AGENTS_CHANGED_CHANNEL);
+      mainWindowController.sendToRenderer(DESKTOP_EVENT_CHANNELS.agentsChanged);
     },
     port: mcpPort,
     version: app.getVersion(),
@@ -158,8 +147,8 @@ const launch = async () => {
     listClients: mcpServer.listClients,
   });
 
-  ipcMain.on(
-    DOCUMENT_CLOSE_RESPONSE_CHANNEL,
+  onDesktopSend(
+    DESKTOP_SEND_CHANNELS.documentCloseResponse,
     (event, requestId, shouldClose) => {
       const closeAction = mainWindowController.handleCloseResponse(
         event,
@@ -178,34 +167,37 @@ const launch = async () => {
     }
   );
 
-  ipcMain.on(APP_MENU_STATE_CHANNEL, (event, nextAppMenuState) => {
-    if (mainWindowController.getMainWindow()?.webContents !== event.sender) {
-      return;
+  onDesktopSend(
+    DESKTOP_SEND_CHANNELS.appMenuUpdateState,
+    (event, nextAppMenuState) => {
+      if (mainWindowController.getMainWindow()?.webContents !== event.sender) {
+        return;
+      }
+
+      appMenuState = nextAppMenuState;
+      syncApplicationMenu().catch((error) => {
+        console.error(error);
+      });
     }
+  );
 
-    appMenuState = nextAppMenuState as DesktopAppMenuState;
-    syncApplicationMenu().catch((error) => {
-      console.error(error);
-    });
-  });
-
-  ipcMain.on(RENDERER_READY_CHANNEL, (event) => {
+  onDesktopSend(DESKTOP_SEND_CHANNELS.documentRendererReady, (event) => {
     if (!mainWindowController.handleRendererReady(event.sender)) {
       return;
     }
 
     documentOpeningController.flushPendingOpenedDocuments();
     mainWindowController.sendToRenderer(
-      DESKTOP_UPDATE_STATUS_CHANNEL,
+      DESKTOP_EVENT_CHANNELS.updaterStatusChanged,
       getAutoUpdaterStatus()
     );
   });
 
-  ipcMain.handle(DESKTOP_UPDATE_GET_STATUS_CHANNEL, () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.updaterGetStatus, () => {
     return getAutoUpdaterStatus();
   });
 
-  ipcMain.handle(DESKTOP_UPDATE_RESTART_CHANNEL, () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.updaterRestartAndInstall, () => {
     requestQuitAndInstallUpdate();
   });
 
@@ -219,7 +211,9 @@ const launch = async () => {
   });
   registerExportTargetHandlers({
     onExportTargetsChanged: () => {
-      mainWindowController.sendToRenderer(EXPORT_TARGETS_CHANGED_CHANNEL);
+      mainWindowController.sendToRenderer(
+        DESKTOP_EVENT_CHANNELS.exportTargetsChanged
+      );
     },
   });
   registerLocalFontHandlers();
@@ -235,7 +229,10 @@ const launch = async () => {
   await syncApplicationMenu();
   mainWindowController.createMainWindow();
   onAutoUpdaterStatus((status) => {
-    mainWindowController.sendToRenderer(DESKTOP_UPDATE_STATUS_CHANNEL, status);
+    mainWindowController.sendToRenderer(
+      DESKTOP_EVENT_CHANNELS.updaterStatusChanged,
+      status
+    );
   });
   startAutoUpdater();
   await documentOpeningController.flushPendingOpenDocumentPaths();

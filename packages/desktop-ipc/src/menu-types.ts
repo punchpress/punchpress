@@ -1,3 +1,13 @@
+export type DesktopDocumentCommand =
+  | "export"
+  | "import-svg"
+  | "new"
+  | "open"
+  | "open-folder"
+  | "save"
+  | "save-as"
+  | "save-folder";
+
 export type DesktopSelectionKind = "group" | "multi" | "none" | "single";
 
 export type DesktopSelectedNodeType = "group" | "shape" | "text" | "vector";

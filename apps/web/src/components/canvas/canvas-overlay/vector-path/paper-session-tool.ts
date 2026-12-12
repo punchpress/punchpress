@@ -35,6 +35,7 @@ import {
 } from "./paper-session-selection";
 import type {
   ActivePointDrag,
+  PaperToolEvent,
   PendingPress,
   VectorPaperSessionState,
 } from "./paper-session-state";
@@ -44,8 +45,7 @@ const ENDPOINT_CLOSE_SNAP_DISTANCE_PX = 14;
 const roundDelta = (value: number) => Math.round(value * 100) / 100;
 
 const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
-  const viewer = editor.viewerRef;
-  const host = editor.hostRef;
+  const { hostRef: host, viewerRef: viewer } = editor;
 
   if (!(viewer && host)) {
     return { x: 0, y: 0 };
@@ -594,7 +594,7 @@ export const createPaperSessionToolController = ({
     return true;
   };
 
-  const beginPendingDrag = (event: paper.ToolEvent) => {
+  const beginPendingDrag = (event: PaperToolEvent) => {
     if (
       state.pendingPress?.type === "body" ||
       state.pendingPress?.type === "insert"
@@ -629,7 +629,7 @@ export const createPaperSessionToolController = ({
     editor.setHoveredNode(null);
   };
 
-  const finalizeSelectionMarquee = (event: paper.ToolEvent) => {
+  const finalizeSelectionMarquee = (event: PaperToolEvent) => {
     if (!state.selectionMarquee) {
       return false;
     }
@@ -652,7 +652,7 @@ export const createPaperSessionToolController = ({
     return true;
   };
 
-  const handleEmptyCanvasRelease = (event: paper.ToolEvent) => {
+  const handleEmptyCanvasRelease = (event: PaperToolEvent) => {
     const hoveredNodeId = getExternalCanvasNodeId(
       editor,
       nodeId,
@@ -675,7 +675,7 @@ export const createPaperSessionToolController = ({
 
   const finalizePendingPress = (
     pendingPress: PendingPress | null,
-    event: paper.ToolEvent
+    event: PaperToolEvent
   ) => {
     if (state.activeDrag) {
       return false;

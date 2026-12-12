@@ -1,4 +1,4 @@
-import type { DesktopAgentStatus } from "@/platform/electron";
+import type { DesktopAgentStatus } from "@punchpress/desktop-ipc";
 import { AGENT_ICONS, OtherAgentsIcon } from "./agent-icons";
 import { AgentListRow, AgentListStatus } from "./agent-list-row";
 import { isAgentAdded, isAgentConnected } from "./agent-row-state";

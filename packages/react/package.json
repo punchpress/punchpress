@@ -18,7 +18,8 @@
   },
   "scripts": {
     "build": "vite build && bun run scripts/build-types.ts",
-    "pack": "bun run build && mkdir -p artifacts && bun pm pack --destination artifacts"
+    "pack": "bun run build && mkdir -p artifacts && bun pm pack --destination artifacts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "zod": "^4.6.7"

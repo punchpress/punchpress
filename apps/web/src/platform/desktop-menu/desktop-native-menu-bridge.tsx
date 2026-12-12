@@ -1,3 +1,4 @@
+import type { DesktopEditorCommand } from "@punchpress/desktop-ipc";
 import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
@@ -14,7 +15,6 @@ import {
   getDesktopAppMenuState,
   getPixelSelectionCommandState,
 } from "./desktop-native-menu-state";
-import type { DesktopEditorCommand } from "./desktop-native-menu-types";
 
 const handleHistoryCommand = (editor, command: DesktopEditorCommand) => {
   if (command.type !== "history") {

@@ -3004,7 +3004,7 @@ export class Editor {
     return updateEditorSelectionDrag(this, session, options);
   }
 
-  endSelectionDrag(session, options) {
+  endSelectionDrag(session, options?) {
     return endEditorSelectionDrag(this, session, options);
   }
 

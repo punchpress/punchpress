@@ -1,7 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type {
+  DesktopImageMimeType,
+  DesktopOpenedImageResult,
+  DesktopOpenedMultiFileItem,
+  DesktopOpenedMultiFileResult,
+  DesktopProjectFontFile,
+} from "@punchpress/desktop-ipc";
 import {
-  type DesktopProjectFontPayload,
   readSiblingAssets,
   readSiblingProjectFonts,
 } from "./workspace-folders.js";
@@ -9,11 +15,11 @@ import {
 // Files the app opens: `.svg` documents, and PNG/JPG images that become a
 // new untitled document built around the image (never saved over the source,
 // never listed in recents).
-const IMAGE_MIME_TYPES = {
+const IMAGE_MIME_TYPES: Record<string, DesktopImageMimeType> = {
   ".jpeg": "image/jpeg",
   ".jpg": "image/jpeg",
   ".png": "image/png",
-} as const;
+};
 
 export const OPEN_DIALOG_EXTENSIONS = ["svg", "png", "jpg", "jpeg"];
 
@@ -30,35 +36,6 @@ export const getOpenableFileKind = (
 
   return Object.hasOwn(IMAGE_MIME_TYPES, extension) ? "image" : null;
 };
-
-export interface DesktopOpenedImage {
-  contents: ArrayBuffer;
-  fileHandle: null;
-  fileName: string;
-  kind: "image";
-  mimeType: string;
-}
-
-export type DesktopOpenedMultiFileItem =
-  | {
-      assets?: Record<string, ArrayBuffer>;
-      fonts?: DesktopProjectFontPayload[];
-      kind: "svg";
-      name: string;
-      text: string;
-    }
-  | {
-      bytes: ArrayBuffer;
-      kind: "image";
-      mimeType: "image/jpeg" | "image/png";
-      name: string;
-    };
-
-export interface DesktopOpenedMultiFilePayload {
-  files: DesktopOpenedMultiFileItem[];
-  kind: "multi-file";
-  title: string;
-}
 
 const toArrayBuffer = (buffer: Buffer): ArrayBuffer => {
   return buffer.buffer.slice(
@@ -89,24 +66,29 @@ const deriveMultiFileTitle = (filePaths: readonly string[]) => {
 
 export const readImageAtPath = async (
   filePath: string
-): Promise<DesktopOpenedImage> => {
+): Promise<DesktopOpenedImageResult> => {
   const contents = await readFile(filePath);
   const extension = path.extname(filePath).toLowerCase();
+  const mimeType = IMAGE_MIME_TYPES[extension];
+
+  if (!mimeType) {
+    throw new Error(`Unsupported image extension: ${extension}`);
+  }
 
   return {
     contents: toArrayBuffer(contents),
     fileHandle: null,
     fileName: path.basename(filePath),
     kind: "image",
-    mimeType: IMAGE_MIME_TYPES[extension],
+    mimeType,
   };
 };
 
 export const readMultiFileAtPaths = async (
   filePaths: readonly string[]
-): Promise<DesktopOpenedMultiFilePayload> => {
+): Promise<DesktopOpenedMultiFileResult> => {
   const siblingAssetsByDir = new Map<string, Record<string, ArrayBuffer>>();
-  const siblingFontsByDir = new Map<string, DesktopProjectFontPayload[]>();
+  const siblingFontsByDir = new Map<string, DesktopProjectFontFile[]>();
   const files: DesktopOpenedMultiFileItem[] = [];
 
   for (const filePath of filePaths) {
@@ -115,10 +97,14 @@ export const readMultiFileAtPaths = async (
     if (kind === "image") {
       const contents = await readFile(filePath);
       const extension = path.extname(filePath).toLowerCase();
+      const mimeType = IMAGE_MIME_TYPES[extension];
+      if (!mimeType) {
+        continue;
+      }
       files.push({
         bytes: toArrayBuffer(contents),
         kind: "image",
-        mimeType: IMAGE_MIME_TYPES[extension],
+        mimeType,
         name: path.basename(filePath),
       });
       continue;

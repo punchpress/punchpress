@@ -1,5 +1,5 @@
+import type { DesktopAgentConfigState } from "@punchpress/desktop-ipc";
 import type { LoadedConfig } from "./agent-config-load.js";
-import type { AgentConfigState } from "./agent-setup-types.js";
 import { type AgentTarget, entryPath } from "./agent-targets.js";
 import { type ConfigDocument, getAt, isPlainObject } from "./config-format.js";
 
@@ -23,7 +23,7 @@ export const configStateOf = (
   target: AgentTarget,
   configs: LoadedConfig[],
   url: string
-): AgentConfigState => {
+): DesktopAgentConfigState => {
   const broken = configs.find(
     (config): config is Exclude<LoadedConfig, { kind: "loaded" }> =>
       config.kind !== "loaded"

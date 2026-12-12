@@ -1,3 +1,7 @@
+import type {
+  DesktopExportTarget,
+  DesktopExportTargetInput,
+} from "@punchpress/desktop-ipc";
 import { type FormEvent, useState } from "react";
 import { DeleteIcon } from "@/components/icons/editing";
 import { ChevronLeftIcon } from "@/components/icons/navigation";
@@ -6,10 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type {
-  DesktopExportTarget,
-  DesktopExportTargetInput,
-} from "@/platform/electron";
 
 interface ExportTargetFormProps {
   initialTarget: DesktopExportTarget | null;

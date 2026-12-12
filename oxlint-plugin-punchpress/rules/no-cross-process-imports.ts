@@ -8,10 +8,9 @@ const isReactSpecifier = (value: string): boolean =>
   value.startsWith("react/") ||
   value.startsWith("react-dom/");
 
-const isAllowedIpcContract = (resolvedPath: string): boolean =>
-  /^apps\/desktop\/(?:src-electron\/)?ipc-contract(?:\/|\.|$)/u.test(
-    resolvedPath
-  );
+const isSharedDesktopIpcSpecifier = (value: string): boolean =>
+  value === "@punchpress/desktop-ipc" ||
+  value.startsWith("@punchpress/desktop-ipc/");
 
 const resolveRelative = (
   repoPath: string,
@@ -41,19 +40,23 @@ export default defineRule({
         return;
       }
       const specifier = source.value;
+
+      if (isSharedDesktopIpcSpecifier(specifier)) {
+        return;
+      }
+
       const resolved = resolveRelative(repoPath, specifier);
 
       if (inWeb) {
         const targetsDesktop =
           (resolved !== null && resolved.startsWith("apps/desktop/")) ||
+          specifier === "@punchpress/desktop" ||
+          specifier.startsWith("@punchpress/desktop/") ||
           specifier.includes("apps/desktop") ||
           specifier.includes("src-electron");
-        const allowedIpc =
-          (resolved !== null && isAllowedIpcContract(resolved)) ||
-          /(?:^|\/)ipc-contract(?:\/|\.|$)/u.test(specifier);
-        if (targetsDesktop && !allowedIpc) {
+        if (targetsDesktop) {
           context.report({
-            message: `Web renderer code must not import from apps/desktop ("${specifier}"). Use the typed IPC contract boundary instead.`,
+            message: `Web renderer code must not import from apps/desktop ("${specifier}"). Use @punchpress/desktop-ipc instead.`,
             node: source,
           });
         }
@@ -75,7 +78,7 @@ export default defineRule({
         specifier.includes("apps/web/src");
       if (targetsWeb) {
         context.report({
-          message: `Electron main/preload code must not import from apps/web/src ("${specifier}").`,
+          message: `Electron main/preload code must not import from apps/web/src ("${specifier}"). Use @punchpress/desktop-ipc instead.`,
           node: source,
         });
       }

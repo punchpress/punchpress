@@ -1,5 +1,8 @@
+import type {
+  DesktopExportTarget,
+  DesktopExportTargetInput,
+} from "@punchpress/desktop-ipc";
 import { useCallback, useEffect, useState } from "react";
-import type { DesktopExportTarget, DesktopExportTargetInput } from "./electron";
 
 const getDesktopExportTargets = () => {
   return typeof window === "undefined"

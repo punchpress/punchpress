@@ -1,24 +1,26 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ipcMain } from "electron";
+import {
+  DESKTOP_INVOKE_CHANNELS,
+  type DesktopSaveFormat,
+} from "@punchpress/desktop-ipc";
+import { handleDesktopInvoke } from "./typed-ipc.js";
 
 // Save As and Export: the dialog lists every format the caller offers, the
 // renderer encodes whichever the user picked, then writes it here. Only a
 // path this dialog returned can be written, and only once.
-const CHOOSE_SAVE_PATH_CHANNEL = "document:choose-save-path";
-const WRITE_SAVED_FILE_CHANNEL = "document:write-saved-file";
-
 const SAVE_FORMATS = {
   jpg: { extensions: ["jpg", "jpeg"], name: "JPEG image" },
   png: { extensions: ["png"], name: "PNG image" },
   svg: { extensions: ["svg"], name: "PunchPress SVG" },
-} as const;
-
-type SaveFormat = keyof typeof SAVE_FORMATS;
+} as const satisfies Record<
+  DesktopSaveFormat,
+  { extensions: readonly string[]; name: string }
+>;
 
 interface SaveAsDependencies {
   onRecentDocumentsChanged?: () => void;
-  rememberRecentDocument: (filePath: string) => Promise<void> | void;
+  rememberRecentDocument: (filePath: string) => Promise<unknown> | void;
   showSaveDialog: (
     defaultFileName: string,
     filters: Array<{ extensions: string[]; name: string }>,
@@ -33,16 +35,9 @@ export const registerSaveAsHandlers = ({
 }: SaveAsDependencies) => {
   const approvedPaths = new Set<string>();
 
-  ipcMain.handle(
-    CHOOSE_SAVE_PATH_CHANNEL,
-    async (
-      _event,
-      payload: {
-        defaultBaseName: string;
-        directoryPath?: string | null;
-        formats: SaveFormat[];
-      }
-    ) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentChooseSavePath,
+    async (_event, payload) => {
       const formats = payload.formats.filter((format) =>
         Object.hasOwn(SAVE_FORMATS, format)
       );
@@ -71,12 +66,9 @@ export const registerSaveAsHandlers = ({
     }
   );
 
-  ipcMain.handle(
-    WRITE_SAVED_FILE_CHANNEL,
-    async (
-      _event,
-      payload: { contents: ArrayBuffer | Uint8Array | string; filePath: string }
-    ) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentWriteSavedFile,
+    async (_event, payload) => {
       if (!approvedPaths.delete(payload.filePath)) {
         throw new Error("Choose where to save before writing.");
       }
@@ -85,7 +77,13 @@ export const registerSaveAsHandlers = ({
         payload.filePath,
         typeof payload.contents === "string"
           ? payload.contents
-          : Buffer.from(payload.contents)
+          : payload.contents instanceof Uint8Array
+            ? Buffer.from(
+                payload.contents.buffer,
+                payload.contents.byteOffset,
+                payload.contents.byteLength
+              )
+            : Buffer.from(payload.contents)
       );
 
       if (getFormat(payload.filePath) === "svg") {
@@ -102,10 +100,10 @@ const getFormat = (filePath: string) => {
     (format.extensions as readonly string[]).includes(extension)
   );
 
-  return entry ? (entry[0] as SaveFormat) : null;
+  return entry ? (entry[0] as DesktopSaveFormat) : null;
 };
 
-const resolveFormat = (chosenPath: string, formats: SaveFormat[]) => {
+const resolveFormat = (chosenPath: string, formats: DesktopSaveFormat[]) => {
   const format = getFormat(chosenPath);
 
   if (format && formats.includes(format)) {

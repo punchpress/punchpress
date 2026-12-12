@@ -54,7 +54,7 @@ const getSelectedCornerHandlePoints = (contours, selectedPoints) => {
 const getCurveSegmentFromPoint = (contours, point) => {
   const control = getVectorPointCornerControl(contours, point);
 
-  if (control?.kind !== "detected") {
+  if (control?.kind !== "detected" || !("endIndex" in control)) {
     return null;
   }
 
@@ -202,13 +202,19 @@ export const getMaxedVectorCornerCurveSegments = (
       point
     );
 
-    return [
-      explicitSegment || {
-        contourIndex: control.contourIndex,
-        endIndex: control.endIndex,
-        startIndex: control.startIndex,
-      },
-    ];
+    if (explicitSegment) {
+      return [explicitSegment];
+    }
+
+    return "endIndex" in control
+      ? [
+          {
+            contourIndex: control.contourIndex,
+            endIndex: control.endIndex,
+            startIndex: control.startIndex,
+          },
+        ]
+      : [];
   });
 
   if (!activeDragSession?.isAtMax) {

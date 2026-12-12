@@ -1,25 +1,15 @@
-import { ipcMain, shell } from "electron";
 import {
-  EXPORT_TARGETS_DELETE_CHANNEL,
-  EXPORT_TARGETS_LIST_CHANNEL,
-  EXPORT_TARGETS_OPEN_URL_CHANNEL,
-  EXPORT_TARGETS_RUN_CHANNEL,
-  EXPORT_TARGETS_SAVE_CHANNEL,
-} from "../desktop-channels.js";
+  DESKTOP_INVOKE_CHANNELS,
+  type DesktopExportTargetRunPayload,
+  type DesktopExportTargetRunResult,
+} from "@punchpress/desktop-ipc";
+import { shell } from "electron";
 import { isAllowedExternalUrl } from "../helpers/external-links.js";
-import type { WorkspaceWriteFileEntry } from "../workspace-folders.js";
+import { handleDesktopInvoke } from "../typed-ipc.js";
 import { runExportTarget } from "./export-target-runner.js";
-import type {
-  ExportTargetInput,
-  ExportTargetRunResult,
-} from "./export-target-types.js";
 import { createExportTargetsStore } from "./export-targets-store.js";
 
-export interface RunExportTargetIpcPayload {
-  files: WorkspaceWriteFileEntry[];
-  frameCount: number;
-  targetId: string;
-}
+export type RunExportTargetIpcPayload = DesktopExportTargetRunPayload;
 
 export const registerExportTargetHandlers = ({
   onExportTargetsChanged,
@@ -28,34 +18,31 @@ export const registerExportTargetHandlers = ({
 } = {}) => {
   const store = createExportTargetsStore();
 
-  ipcMain.handle(EXPORT_TARGETS_LIST_CHANNEL, async () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.exportTargetsList, async () => {
     return store.list();
   });
 
-  ipcMain.handle(
-    EXPORT_TARGETS_SAVE_CHANNEL,
-    async (_event, input: ExportTargetInput) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsSave,
+    async (_event, input) => {
       const targets = await store.save(input);
       onExportTargetsChanged?.();
       return targets;
     }
   );
 
-  ipcMain.handle(
-    EXPORT_TARGETS_DELETE_CHANNEL,
-    async (_event, targetId: string) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsDelete,
+    async (_event, targetId) => {
       const targets = await store.remove(targetId);
       onExportTargetsChanged?.();
       return targets;
     }
   );
 
-  ipcMain.handle(
-    EXPORT_TARGETS_RUN_CHANNEL,
-    async (
-      _event,
-      payload: RunExportTargetIpcPayload
-    ): Promise<ExportTargetRunResult> => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsRun,
+    async (_event, payload): Promise<DesktopExportTargetRunResult> => {
       const target = await store.findById(payload?.targetId);
 
       if (!target) {
@@ -77,9 +64,9 @@ export const registerExportTargetHandlers = ({
     }
   );
 
-  ipcMain.handle(
-    EXPORT_TARGETS_OPEN_URL_CHANNEL,
-    async (_event, url: string) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsOpenUrl,
+    async (_event, url) => {
       if (typeof url === "string" && isAllowedExternalUrl(url)) {
         await shell.openExternal(url);
         return true;

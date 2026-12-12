@@ -1,0 +1,115 @@
+import type { DesktopWorkspaceWriteFileEntry } from "./document-types";
+
+export type DesktopAgentId =
+  | "antigravity"
+  | "claude-code"
+  | "codex"
+  | "copilot"
+  | "cursor"
+  | "opencode"
+  | "vscode";
+
+export type DesktopAgentConfigState =
+  | { kind: "absent" }
+  | { current: boolean; kind: "added" }
+  | { kind: "unreadable"; message: string }
+  | { kind: "invalid"; message: string };
+
+export type DesktopAgentFallback =
+  | { kind: "command"; text: string }
+  | { container: string; kind: "snippet"; text: string };
+
+export interface DesktopAgentStatus {
+  config: DesktopAgentConfigState;
+  configPath: string;
+  connectedClients: string[];
+  fallback: DesktopAgentFallback;
+  id: DesktopAgentId;
+  installed: boolean;
+  name: string;
+}
+
+export interface DesktopAgentSetupSnapshot {
+  agents: DesktopAgentStatus[];
+  otherClients: string[];
+  url: string;
+}
+
+export type DesktopAgentEditResult =
+  | { ok: true }
+  | { message: string; ok: false };
+
+export interface DesktopAgentIdentity {
+  id: string;
+  name: string;
+}
+
+export type DesktopAgentBridgeRequest =
+  | { kind: "config" }
+  | {
+      agent: DesktopAgentIdentity;
+      args: unknown;
+      kind: "call";
+      name: string;
+    }
+  | { agent: DesktopAgentIdentity; kind: "session-closed" };
+
+export interface DesktopAgentToolReply {
+  error?: string;
+  ok: boolean;
+  value?: unknown;
+}
+
+export interface DesktopAgentWriteExportPayload {
+  bytes: Uint8Array;
+  fileName: string;
+  folder?: string;
+}
+
+export interface DesktopExportTarget {
+  command: string;
+  id: string;
+  includePng: boolean;
+  includeSvg: boolean;
+  name: string;
+}
+
+export interface DesktopExportTargetInput {
+  command: string;
+  id?: string;
+  includePng: boolean;
+  includeSvg: boolean;
+  name: string;
+}
+
+export interface DesktopExportTargetRunPayload {
+  files: DesktopWorkspaceWriteFileEntry[];
+  frameCount: number;
+  targetId: string;
+}
+
+export interface DesktopExportTargetRunResult {
+  exitCode: number;
+  message: string;
+  ok: boolean;
+  url?: string;
+}
+
+export type DesktopUpdateStatus =
+  | { phase: "idle" }
+  | { initiation: "automatic" | "manual"; phase: "checking" }
+  | {
+      initiation: "automatic" | "manual";
+      percent: number;
+      phase: "downloading";
+      version: string | null;
+    }
+  | { phase: "ready"; version: string | null }
+  | { phase: "up-to-date" }
+  | { phase: "error" };
+
+export interface DesktopRuntimeVersions {
+  chrome: string;
+  electron: string;
+  node: string;
+}

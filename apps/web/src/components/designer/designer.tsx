@@ -1,6 +1,16 @@
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export const Designer = ({ children, className, ...props }) => {
+type DesignerSlotProps = HTMLAttributes<HTMLElement> & {
+  children?: ReactNode;
+  className?: string;
+};
+
+export const Designer = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <div
       className={cn(
@@ -18,7 +28,11 @@ export const Designer = ({ children, className, ...props }) => {
   );
 };
 
-export const DesignerContent = ({ children, className, ...props }) => {
+export const DesignerContent = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <main
       className={cn("relative z-[1] h-full w-full", className)}
@@ -31,7 +45,11 @@ export const DesignerContent = ({ children, className, ...props }) => {
 };
 
 // The pane card inside a slot: a flat card with a hairline border.
-export const DesignerPane = ({ children, className, ...props }) => {
+export const DesignerPane = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <div
       className={cn(
@@ -46,7 +64,11 @@ export const DesignerPane = ({ children, className, ...props }) => {
 };
 
 // The canvas fills the window; panes float over it.
-export const DesignerCanvas = ({ children, className, ...props }) => {
+export const DesignerCanvas = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <section className={cn("absolute inset-0", className)} {...props}>
       {children}
@@ -54,7 +76,11 @@ export const DesignerCanvas = ({ children, className, ...props }) => {
   );
 };
 
-export const DesignerFrame = ({ children, className, ...props }) => {
+export const DesignerFrame = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <div
       className={cn(
@@ -68,7 +94,11 @@ export const DesignerFrame = ({ children, className, ...props }) => {
   );
 };
 
-export const DesignerFloatingToolbar = ({ children, className, ...props }) => {
+export const DesignerFloatingToolbar = ({
+  children,
+  className,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <div
       className={cn(
@@ -85,7 +115,12 @@ export const DesignerFloatingToolbar = ({ children, className, ...props }) => {
 // The title bar: a full-width strip on the title bar surface with a bottom
 // hairline. Its content starts after the desktop traffic-light inset, and
 // empty bar space drags the desktop window (controls opt out with `no-drag`).
-export const DesignerTitleBar = ({ children, className, style, ...props }) => {
+export const DesignerTitleBar = ({
+  children,
+  className,
+  style,
+  ...props
+}: DesignerSlotProps) => {
   return (
     <header
       className={cn(
@@ -93,10 +128,12 @@ export const DesignerTitleBar = ({ children, className, style, ...props }) => {
         className
       )}
       data-titlebar=""
-      style={{
-        WebkitAppRegion: "drag",
-        ...style,
-      }}
+      style={
+        {
+          WebkitAppRegion: "drag",
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     >
       {children}

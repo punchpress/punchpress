@@ -1,14 +1,15 @@
 import path from "node:path";
-import { Menu, type MenuItemConstructorOptions } from "electron";
 import type {
   DesktopAppMenuState,
+  DesktopDocumentCommand,
   DesktopEditorCommand,
   DesktopMenuChoiceState,
   DesktopVectorCompoundOperation,
   DesktopVectorFillRule,
   DesktopVectorStrokeLineCap,
   DesktopVectorStrokeLineJoin,
-} from "./app-menu-types.js";
+} from "@punchpress/desktop-ipc";
+import { Menu, type MenuItemConstructorOptions } from "electron";
 import {
   buildFillMenuItem,
   buildImageSubmenu,
@@ -21,17 +22,7 @@ interface InstallApplicationMenuOptions {
   checkForUpdates: () => void;
   clearRecentDocumentsFromMenu: () => Promise<void>;
   openRecentDocumentFromMenu: (filePath: string) => Promise<void>;
-  sendDocumentCommand: (
-    command:
-      | "export"
-      | "import-svg"
-      | "new"
-      | "open"
-      | "open-folder"
-      | "save"
-      | "save-as"
-      | "save-folder"
-  ) => void;
+  sendDocumentCommand: (command: DesktopDocumentCommand) => void;
   sendEditorCommand: (command: DesktopEditorCommand) => void;
 }
 
@@ -111,7 +102,7 @@ export const installApplicationMenu = async ({
         { type: "separator" },
         { role: "hide" },
         { role: "hideOthers" },
-        { role: "showAll" },
+        { role: "unhide" },
         { type: "separator" },
         { role: "quit" },
       ],
@@ -229,7 +220,7 @@ export const installApplicationMenu = async ({
         { role: "minimize" },
         { role: "zoom" },
         { type: "separator" },
-        { role: "bringAllToFront" },
+        { role: "front" },
       ],
     },
   ];

@@ -1,8 +1,11 @@
 import path from "node:path";
+import type {
+  DesktopAgentEditResult,
+  DesktopAgentId,
+} from "@punchpress/desktop-ipc";
 import { fileToWrite, loadConfig } from "./agent-config-load.js";
 import { entryIn, isCurrentEntry } from "./agent-config-state.js";
 import { verifyEdit } from "./agent-config-verify.js";
-import type { AgentEditResult, AgentId } from "./agent-setup-types.js";
 import {
   AGENT_TARGETS,
   type AgentTarget,
@@ -20,7 +23,7 @@ export type EditAction = "add" | "remove";
 
 export interface EditRequest {
   action: EditAction;
-  agentId: AgentId;
+  agentId: DesktopAgentId;
   backupDir: string;
   home: string;
   url: string;
@@ -33,7 +36,7 @@ const ATTEMPTS = 3;
 // Add writes one file; Remove clears every file the agent reads.
 export const editAgentConfig = async (
   request: EditRequest
-): Promise<AgentEditResult> => {
+): Promise<DesktopAgentEditResult> => {
   const target = AGENT_TARGETS[request.agentId];
   const files =
     request.action === "add"
@@ -58,7 +61,7 @@ const editFile = async (
   request: EditRequest,
   target: AgentTarget,
   file: ConfigFile
-): Promise<AgentEditResult> => {
+): Promise<DesktopAgentEditResult> => {
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     const config = await loadConfig(request.home, target, file);
 

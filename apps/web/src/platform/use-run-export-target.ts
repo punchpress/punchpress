@@ -1,8 +1,8 @@
+import type { DesktopExportTarget } from "@punchpress/desktop-ipc";
 import { MissingDocumentFontsError } from "@punchpress/punch-schema";
 import { useCallback } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useEditor } from "@/editor-react/use-editor";
-import type { DesktopExportTarget } from "./electron";
 import { runExportTargetForFrames } from "./export-targets";
 
 export const useRunExportTarget = () => {

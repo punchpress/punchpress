@@ -1,14 +1,13 @@
 import os from "node:os";
 import path from "node:path";
-import { app, ipcMain } from "electron";
 import {
-  AGENTS_ADD_CHANNEL,
-  AGENTS_GET_STATUS_CHANNEL,
-  AGENTS_REMOVE_CHANNEL,
-} from "../desktop-channels.js";
+  DESKTOP_INVOKE_CHANNELS,
+  type DesktopAgentEditResult,
+} from "@punchpress/desktop-ipc";
+import { app } from "electron";
+import { handleDesktopInvoke } from "../typed-ipc.js";
 import { type EditAction, editAgentConfig } from "./agent-config-edit.js";
 import { getAgentSetupSnapshot } from "./agent-setup-snapshot.js";
-import type { AgentEditResult } from "./agent-setup-types.js";
 import { isAgentId } from "./agent-targets.js";
 
 export const registerAgentSetupHandlers = ({
@@ -18,7 +17,7 @@ export const registerAgentSetupHandlers = ({
   getUrl: () => string;
   listClients: () => string[];
 }) => {
-  ipcMain.handle(AGENTS_GET_STATUS_CHANNEL, () =>
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.agentsGetStatus, () =>
     getAgentSetupSnapshot({
       clients: listClients(),
       home: os.homedir(),
@@ -30,7 +29,7 @@ export const registerAgentSetupHandlers = ({
     return async (
       _event: unknown,
       agentId: unknown
-    ): Promise<AgentEditResult> => {
+    ): Promise<DesktopAgentEditResult> => {
       if (!isAgentId(agentId)) {
         return { message: `Unknown agent ${String(agentId)}.`, ok: false };
       }
@@ -52,6 +51,9 @@ export const registerAgentSetupHandlers = ({
     };
   };
 
-  ipcMain.handle(AGENTS_ADD_CHANNEL, handleEdit("add"));
-  ipcMain.handle(AGENTS_REMOVE_CHANNEL, handleEdit("remove"));
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.agentsAdd, handleEdit("add"));
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.agentsRemove,
+    handleEdit("remove")
+  );
 };

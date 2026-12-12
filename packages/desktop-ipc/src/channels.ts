@@ -1,0 +1,50 @@
+export const DESKTOP_INVOKE_CHANNELS = {
+  agentWriteExport: "agent:write-export",
+  agentsAdd: "agents:add",
+  agentsGetStatus: "agents:get-status",
+  agentsRemove: "agents:remove",
+  documentChooseSavePath: "document:choose-save-path",
+  documentClearRecentDocuments: "document:clear-recent-documents",
+  documentGetRecentDocuments: "document:get-recent-documents",
+  documentOpen: "document:open",
+  documentOpenFolder: "document:open-folder",
+  documentOpenRecent: "document:open-recent",
+  documentOpenSvg: "document:open-svg",
+  documentSave: "document:save",
+  documentSaveFolder: "document:save-folder",
+  documentWriteSavedFile: "document:write-saved-file",
+  exportTargetsDelete: "export-targets:delete",
+  exportTargetsList: "export-targets:list",
+  exportTargetsOpenUrl: "export-targets:open-url",
+  exportTargetsRun: "export-targets:run",
+  exportTargetsSave: "export-targets:save",
+  fontsList: "fonts:list",
+  fontsRead: "fonts:read",
+  updaterGetStatus: "updater:get-status",
+  updaterRestartAndInstall: "updater:restart-and-install",
+} as const;
+
+export const DESKTOP_SEND_CHANNELS = {
+  agentToolResult: "agent:tool-result",
+  appMenuUpdateState: "app-menu:update-state",
+  documentCloseResponse: "document:close-response",
+  documentRendererReady: "document:renderer-ready",
+} as const;
+
+export const DESKTOP_EVENT_CHANNELS = {
+  agentToolCall: "agent:tool-call",
+  agentsChanged: "agents:changed",
+  documentBeforeClose: "document:before-close",
+  documentCommand: "document:command",
+  documentOpenFile: "document:open-file",
+  documentRecentDocumentsChanged: "document:recent-documents-changed",
+  editorCommand: "editor:command",
+  exportTargetsChanged: "export-targets:changed",
+  updaterStatusChanged: "updater:status-changed",
+} as const;
+
+export const DESKTOP_IPC_CHANNELS = {
+  event: DESKTOP_EVENT_CHANNELS,
+  invoke: DESKTOP_INVOKE_CHANNELS,
+  send: DESKTOP_SEND_CHANNELS,
+} as const;

@@ -198,10 +198,10 @@ export const createPaperSessionChromeController = ({
 
     path.removeSegments();
     path.addSegments([
-      rectangle.topLeft,
-      rectangle.topRight,
-      rectangle.bottomRight,
-      rectangle.bottomLeft,
+      new scope.Segment(rectangle.topLeft),
+      new scope.Segment(rectangle.topRight),
+      new scope.Segment(rectangle.bottomRight),
+      new scope.Segment(rectangle.bottomLeft),
     ]);
     path.closed = true;
     path.visible = true;

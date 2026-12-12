@@ -1,6 +1,6 @@
+import type { DesktopAgentStatus } from "@punchpress/desktop-ipc";
 import { LoadingIcon } from "@/components/icons/status";
 import { Button } from "@/components/ui/button";
-import type { DesktopAgentStatus } from "@/platform/electron";
 import { AGENT_ICONS } from "./agent-icons";
 import { getAgentConnectState } from "./agent-row-state";
 import { useAgentSetupContext } from "./agent-setup-context";

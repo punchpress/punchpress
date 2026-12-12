@@ -91,8 +91,7 @@ const ensureEditableFontFamilyLoaded = async (font, bytes) => {
 
   const fontFace = new FontFace(family, bytes);
   await fontFace.load();
-  // @ts-expect-error TODO(typecheck-baseline): FontFaceSet.add not in TS5.9 DOM lib
-  document.fonts.add(fontFace);
+  (document.fonts as unknown as Set<FontFace>).add(fontFace);
   loadedEditableFamilies.add(family);
 };
 

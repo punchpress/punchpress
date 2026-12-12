@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { app, BrowserWindow, dialog, ipcMain } from "electron";
+import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";
+import { app, BrowserWindow, dialog } from "electron";
 import {
   getOpenableFileKind,
   OPEN_DIALOG_EXTENSIONS,
@@ -15,20 +16,11 @@ import {
   rememberRecentDocument,
 } from "./recent-documents.js";
 import { registerSaveAsHandlers } from "./save-as-files.js";
+import { handleDesktopInvoke } from "./typed-ipc.js";
 import {
   readWorkspaceFolderAtPath,
-  type WorkspaceWriteFileEntry,
   writeWorkspaceFolderAtPath,
 } from "./workspace-folders.js";
-
-const OPEN_DOCUMENT_CHANNEL = "document:open";
-const OPEN_FOLDER_CHANNEL = "document:open-folder";
-const OPEN_SVG_CHANNEL = "document:open-svg";
-const OPEN_RECENT_DOCUMENT_CHANNEL = "document:open-recent";
-const SAVE_DOCUMENT_CHANNEL = "document:save";
-const SAVE_FOLDER_CHANNEL = "document:save-folder";
-const GET_RECENT_DOCUMENTS_CHANNEL = "document:get-recent-documents";
-const CLEAR_RECENT_DOCUMENTS_CHANNEL = "document:clear-recent-documents";
 
 const getDialogWindow = () => {
   return BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
@@ -69,7 +61,7 @@ export const registerDocumentFileHandlers = ({
 }: {
   onRecentDocumentsChanged?: () => void;
 } = {}) => {
-  ipcMain.handle(OPEN_DOCUMENT_CHANNEL, async () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.documentOpen, async () => {
     const result = await dialog.showOpenDialog(getDialogWindow(), {
       filters: [
         {
@@ -101,7 +93,7 @@ export const registerDocumentFileHandlers = ({
     return openedDocument;
   });
 
-  ipcMain.handle(OPEN_FOLDER_CHANNEL, async () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.documentOpenFolder, async () => {
     const result = await dialog.showOpenDialog(getDialogWindow(), {
       properties: ["openDirectory"],
     });
@@ -124,7 +116,7 @@ export const registerDocumentFileHandlers = ({
     return openedFolder;
   });
 
-  ipcMain.handle(OPEN_SVG_CHANNEL, async () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.documentOpenSvg, async () => {
     const result = await dialog.showOpenDialog(getDialogWindow(), {
       filters: [
         {
@@ -148,23 +140,18 @@ export const registerDocumentFileHandlers = ({
     };
   });
 
-  ipcMain.handle(OPEN_RECENT_DOCUMENT_CHANNEL, async (_event, filePath) => {
-    const openedDocument = await openRecentDocument(filePath);
-    onRecentDocumentsChanged?.();
-    return openedDocument;
-  });
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentOpenRecent,
+    async (_event, filePath) => {
+      const openedDocument = await openRecentDocument(filePath);
+      onRecentDocumentsChanged?.();
+      return openedDocument;
+    }
+  );
 
-  ipcMain.handle(
-    SAVE_DOCUMENT_CHANNEL,
-    async (
-      _event,
-      payload: {
-        contents: ArrayBuffer | string | Uint8Array;
-        defaultFileName: string;
-        directoryPath?: string | null;
-        fileHandle?: string | null;
-      }
-    ) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentSave,
+    async (_event, payload) => {
       const existingPath = normalizeFilePath(payload?.fileHandle);
       const targetPath =
         existingPath ||
@@ -191,7 +178,13 @@ export const registerDocumentFileHandlers = ({
         targetPath,
         typeof payload.contents === "string"
           ? payload.contents
-          : Buffer.from(payload.contents)
+          : payload.contents instanceof Uint8Array
+            ? Buffer.from(
+                payload.contents.buffer,
+                payload.contents.byteOffset,
+                payload.contents.byteLength
+              )
+            : Buffer.from(payload.contents)
       );
       await rememberRecentDocument(targetPath);
       onRecentDocumentsChanged?.();
@@ -204,16 +197,9 @@ export const registerDocumentFileHandlers = ({
     }
   );
 
-  ipcMain.handle(
-    SAVE_FOLDER_CHANNEL,
-    async (
-      _event,
-      payload: {
-        defaultFolderName: string;
-        files: WorkspaceWriteFileEntry[];
-        folderPath?: string | null;
-      }
-    ) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentSaveFolder,
+    async (_event, payload) => {
       const existingFolderPath = normalizeFilePath(payload?.folderPath);
       let targetFolderPath = existingFolderPath;
 
@@ -259,12 +245,18 @@ export const registerDocumentFileHandlers = ({
     showSaveDialog: showSaveDialogForPath,
   });
 
-  ipcMain.handle(GET_RECENT_DOCUMENTS_CHANNEL, () => {
-    return getRecentDocuments();
-  });
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentGetRecentDocuments,
+    () => {
+      return getRecentDocuments();
+    }
+  );
 
-  ipcMain.handle(CLEAR_RECENT_DOCUMENTS_CHANNEL, async () => {
-    await clearRecentDocuments();
-    onRecentDocumentsChanged?.();
-  });
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentClearRecentDocuments,
+    async () => {
+      await clearRecentDocuments();
+      onRecentDocumentsChanged?.();
+    }
+  );
 };

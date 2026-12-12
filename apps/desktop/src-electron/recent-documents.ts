@@ -1,9 +1,12 @@
 import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type {
+  DesktopDocumentFileResult,
+  DesktopOpenedFolderResult,
+  DesktopRecentDocument,
+} from "@punchpress/desktop-ipc";
 import { app } from "electron";
 import {
-  type DesktopOpenedFolderPayload,
-  type DesktopProjectFontPayload,
   readSiblingAssets,
   readSiblingProjectFonts,
   readWorkspaceFolderAtPath,
@@ -11,20 +14,6 @@ import {
 
 const MAX_RECENT_DOCUMENTS = 10;
 const RECENT_DOCUMENTS_FILE_NAME = "recent-documents.json";
-
-export interface DesktopRecentDocument {
-  fileName: string;
-  filePath: string;
-  lastOpenedAt: string;
-}
-
-export interface DesktopOpenedDocument {
-  assets?: Record<string, ArrayBuffer>;
-  contents: ArrayBuffer | string;
-  fileHandle: string;
-  fileName: string;
-  projectFonts?: DesktopProjectFontPayload[];
-}
 
 let cachedRecentDocuments: DesktopRecentDocument[] | null = null;
 
@@ -167,7 +156,7 @@ export const clearRecentDocuments = async () => {
 
 export const readDocumentAtPath = async (
   filePath: string
-): Promise<DesktopOpenedDocument | DesktopOpenedFolderPayload> => {
+): Promise<DesktopDocumentFileResult | DesktopOpenedFolderResult> => {
   const fileStat = await stat(filePath);
 
   if (fileStat.isDirectory()) {
@@ -186,7 +175,7 @@ export const readDocumentAtPath = async (
     contents: contents.buffer.slice(
       contents.byteOffset,
       contents.byteOffset + contents.byteLength
-    ),
+    ) as ArrayBuffer,
     fileHandle: filePath,
     fileName: path.basename(filePath),
     ...(projectFonts.length > 0 ? { projectFonts } : {}),

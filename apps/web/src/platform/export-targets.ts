@@ -1,13 +1,13 @@
+import type {
+  DesktopExportTarget,
+  DesktopExportTargetRunResult,
+} from "@punchpress/desktop-ipc";
 import { type Editor, getSubtreeNodeIds } from "@punchpress/engine";
 import {
   getMissingDocumentFonts,
   MissingDocumentFontsError,
 } from "@punchpress/punch-schema";
 import { renderArtboardImage } from "./artboard-image-export";
-import type {
-  DesktopExportTarget,
-  DesktopExportTargetRunResult,
-} from "./electron";
 
 const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
   return bytes.buffer.slice(

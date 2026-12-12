@@ -4,12 +4,13 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
       "@/*": ["../../apps/web/src/*"],
+      "@punchpress/desktop-ipc": ["../desktop-ipc/src/index.ts"],
       "@punchpress/engine": ["../engine/src/index.ts"],
       "@punchpress/punch-schema": ["../punch-schema/src/index.ts"],
       "react": ["./node_modules/@types/react"],
@@ -23,5 +24,9 @@
     "target": "ES2022",
     "types": ["vite/client"]
   },
-  "include": ["src", "../../apps/web/src/vite-env.d.ts"]
+  "include": [
+    "src",
+    "../../apps/web/src/platform/electron.d.ts",
+    "../../apps/web/src/vite-env.d.ts"
+  ]
 }

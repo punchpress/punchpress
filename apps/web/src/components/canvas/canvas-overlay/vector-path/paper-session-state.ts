@@ -12,6 +12,8 @@ import type {
   VectorPathPoint,
 } from "./vector-corner-drag-session";
 
+export type PaperToolEvent = paper.ToolEvent & { event?: MouseEvent };
+
 export type HoveredPoint =
   | (VectorPathPoint & {
       role: "anchor" | "handle-in" | "handle-out";
@@ -126,7 +128,7 @@ export const createVectorPaperSessionState = (scope: paper.PaperScope) => {
     hoveredPoint: null as HoveredPoint,
     interactionPolicy: {
       canInsertPoint: true,
-    } satisfies VectorPaperSessionInteractionPolicy,
+    } as VectorPaperSessionInteractionPolicy,
     inverseMatrix: null as paper.Matrix | null,
     isGeometryDragging: false,
     isPanning: false,

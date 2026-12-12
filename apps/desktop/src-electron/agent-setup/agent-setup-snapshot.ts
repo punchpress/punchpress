@@ -1,11 +1,11 @@
 import path from "node:path";
+import type {
+  DesktopAgentId,
+  DesktopAgentSetupSnapshot,
+  DesktopAgentStatus,
+} from "@punchpress/desktop-ipc";
 import { exists, fileToWrite, loadConfig } from "./agent-config-load.js";
 import { configStateOf } from "./agent-config-state.js";
-import type {
-  AgentId,
-  AgentSetupSnapshot,
-  AgentStatus,
-} from "./agent-setup-types.js";
 import {
   AGENT_TARGETS,
   type AgentTarget,
@@ -29,8 +29,11 @@ export const getAgentSetupSnapshot = async ({
   clients: string[];
   home: string;
   url: string;
-}): Promise<AgentSetupSnapshot> => {
-  const entries = Object.entries(AGENT_TARGETS) as [AgentId, AgentTarget][];
+}): Promise<DesktopAgentSetupSnapshot> => {
+  const entries = Object.entries(AGENT_TARGETS) as [
+    DesktopAgentId,
+    AgentTarget,
+  ][];
   const agents = await Promise.all(
     entries.map(([id, target]) =>
       agentStatus({ clients, home, id, target, url })
@@ -52,10 +55,10 @@ const agentStatus = async ({
 }: {
   clients: string[];
   home: string;
-  id: AgentId;
+  id: DesktopAgentId;
   target: AgentTarget;
   url: string;
-}): Promise<AgentStatus> => {
+}): Promise<DesktopAgentStatus> => {
   const [installed, configs, writeFile] = await Promise.all([
     isInstalled(home, target),
     Promise.all(
