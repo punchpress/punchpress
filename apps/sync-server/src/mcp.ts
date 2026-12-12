@@ -135,13 +135,17 @@ export const createMcp = ({
       clearTimeout(session.idleTimer);
     }
 
-    session.transport.close().catch(() => undefined);
+    session.transport.close().catch((error) => {
+      console.warn("[mcp] failed to close transport", error);
+    });
     session.peer
       ?.then((peer) => {
         finishWorking(peer.session);
         peer.close();
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        console.warn("[mcp] failed to close room peer", error);
+      });
   };
 
   const touch = (sessionId: string, session: Session) => {

@@ -155,16 +155,19 @@ const queues = new Map<string, Promise<unknown>>();
 
 const serializedPerFile = <T>(filePath: string, run: () => Promise<T>) => {
   const previous = queues.get(filePath) ?? Promise.resolve();
-  const next = previous.catch(() => undefined).then(run);
-
-  queues.set(filePath, next);
-  next
-    .finally(() => {
-      if (queues.get(filePath) === next) {
+  const slot: { next?: Promise<T> } = {};
+  const next = (async () => {
+    await previous.catch(() => undefined);
+    try {
+      return await run();
+    } finally {
+      if (queues.get(filePath) === slot.next) {
         queues.delete(filePath);
       }
-    })
-    .catch(() => undefined);
+    }
+  })();
 
+  slot.next = next;
+  queues.set(filePath, next);
   return next;
 };

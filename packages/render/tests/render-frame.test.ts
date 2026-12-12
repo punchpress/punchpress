@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -111,6 +111,42 @@ const fixture = createFixture();
 const fontFaces = [await readFontFile(FONT_PATH)];
 const renderer = createRenderer();
 
+let cliStderr = "";
+let cliSvg = "";
+
+beforeAll(async () => {
+  await renderer.render({
+    document: fixture.bytes,
+    fontFaces,
+    format: "png",
+    scale: 0.1,
+    target: { node: fixture.imageId },
+  });
+
+  const directory = await mkdtemp(join(tmpdir(), "punchpress-render-"));
+  const input = join(directory, "doc.json");
+  const output = join(directory, "print.svg");
+  await writeFile(input, fixture.bytes);
+
+  const cli = spawnSync(
+    "bun",
+    [
+      resolve(import.meta.dir, "../src/cli.ts"),
+      "render",
+      input,
+      "--frame",
+      "Print",
+      "--font",
+      FONT_PATH,
+      "--out",
+      output,
+    ],
+    { encoding: "utf8" }
+  );
+  cliStderr = cli.stderr;
+  cliSvg = await readFile(output, "utf8");
+});
+
 afterAll(() => renderer.close());
 
 describe("punchpress render", () => {
@@ -174,35 +210,13 @@ describe("punchpress render", () => {
       }
     }
     expect(inked).toBeGreaterThan(1000);
-  }, 60_000);
+  });
 
-  test("the CLI writes an SVG with text as outlines", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "punchpress-render-"));
-    const input = join(directory, "doc.json");
-    const output = join(directory, "print.svg");
-    await writeFile(input, fixture.bytes);
-
-    const cli = spawnSync(
-      "bun",
-      [
-        resolve(import.meta.dir, "../src/cli.ts"),
-        "render",
-        input,
-        "--frame",
-        "Print",
-        "--font",
-        FONT_PATH,
-        "--out",
-        output,
-      ],
-      { encoding: "utf8" }
-    );
-    const svg = await readFile(output, "utf8");
-
-    expect(cli.stderr).toBe("");
-    expect(svg).toContain('width="4500" height="5400"');
-    expect(svg).not.toContain("<text");
-    expect(svg).not.toContain('fill="#2d2d2d"');
+  test("the CLI writes an SVG with text as outlines", () => {
+    expect(cliStderr).toBe("");
+    expect(cliSvg).toContain('width="4500" height="5400"');
+    expect(cliSvg).not.toContain("<text");
+    expect(cliSvg).not.toContain('fill="#2d2d2d"');
   });
 
   test("a missing font fails the render and names the face", async () => {

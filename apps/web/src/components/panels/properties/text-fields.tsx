@@ -78,7 +78,9 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
           <FontPicker
             fonts={availableFonts}
             onRequestFonts={() => {
-              editor.requestLocalFonts().catch(() => undefined);
+              editor.requestLocalFonts().catch((error) => {
+                console.error("[fonts] failed to request local fonts", error);
+              });
             }}
             onValueChange={(font) => {
               editor.setLastUsedFont(font);

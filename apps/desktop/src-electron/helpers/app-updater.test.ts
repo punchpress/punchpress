@@ -2,15 +2,31 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 import { mockElectronModule } from "../test-electron-mock";
 
 const autoUpdaterListeners = new Map<string, (...args: unknown[]) => unknown>();
-const checkForUpdatesAndNotifyMock = mock(async () => undefined);
+let nextMessageBoxResponse = 1;
+let nextCheckBehavior: (() => Promise<unknown>) | null = null;
+let onAppIsReadyChecked: (() => void) | null = null;
+
+const checkForUpdatesAndNotifyMock = mock(async () => {
+  const behavior = nextCheckBehavior;
+  nextCheckBehavior = null;
+  if (behavior) {
+    return await behavior();
+  }
+  return undefined;
+});
 const quitAndInstallMock = mock(() => undefined);
-const showMessageBoxMock = mock(async () => ({ response: 1 }));
+const showMessageBoxMock = mock(async () => ({
+  response: nextMessageBoxResponse,
+}));
 
 const registerMocks = () => {
   mockElectronModule({
     app: {
       isPackaged: true,
-      isReady: () => true,
+      isReady: () => {
+        onAppIsReadyChecked?.();
+        return true;
+      },
     },
     dialog: {
       showMessageBox: showMessageBoxMock,
@@ -44,10 +60,12 @@ describe("desktop app updater", () => {
   beforeEach(() => {
     registerMocks();
     autoUpdaterListeners.clear();
+    nextMessageBoxResponse = 1;
+    nextCheckBehavior = null;
+    onAppIsReadyChecked = null;
     checkForUpdatesAndNotifyMock.mockClear();
     quitAndInstallMock.mockClear();
     showMessageBoxMock.mockClear();
-    showMessageBoxMock.mockResolvedValue({ response: 1 });
   });
 
   test("publishes download progress and keeps the ready state when restart is deferred", async () => {
@@ -102,7 +120,7 @@ describe("desktop app updater", () => {
   });
 
   test("restarts immediately when the update dialog chooses restart", async () => {
-    showMessageBoxMock.mockResolvedValueOnce({ response: 0 });
+    nextMessageBoxResponse = 0;
 
     const { startAutoUpdater } = await importAppUpdater();
 
@@ -169,7 +187,9 @@ describe("desktop app updater", () => {
     startAutoUpdater({ initialDelayMs: 0 });
     await flushTimeout();
     autoUpdaterListeners.get("update-not-available")?.();
-    checkForUpdatesAndNotifyMock.mockRejectedValueOnce(new Error("offline"));
+    nextCheckBehavior = async () => {
+      throw new Error("offline");
+    };
 
     await requestCheckForUpdates();
 
@@ -180,10 +200,14 @@ describe("desktop app updater", () => {
     const { getAutoUpdaterStatus, requestCheckForUpdates, startAutoUpdater } =
       await importAppUpdater();
 
-    startAutoUpdater({ initialDelayMs: 20 });
+    const scheduledTimerFired = new Promise<void>((resolve) => {
+      onAppIsReadyChecked = resolve;
+    });
+
+    startAutoUpdater({ initialDelayMs: 0 });
     await requestCheckForUpdates();
     autoUpdaterListeners.get("update-not-available")?.();
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await scheduledTimerFired;
 
     expect(checkForUpdatesAndNotifyMock).toHaveBeenCalledTimes(1);
     expect(getAutoUpdaterStatus()).toEqual({ phase: "up-to-date" });
@@ -191,12 +215,10 @@ describe("desktop app updater", () => {
 
   test("an automatic failure stays visible after a manual check joins it", async () => {
     let rejectCheck: ((reason: Error) => void) | undefined;
-    checkForUpdatesAndNotifyMock.mockImplementationOnce(
-      () =>
-        new Promise((_, reject) => {
-          rejectCheck = reject;
-        })
-    );
+    nextCheckBehavior = () =>
+      new Promise((_, reject) => {
+        rejectCheck = reject;
+      });
     const { getAutoUpdaterStatus, requestCheckForUpdates, startAutoUpdater } =
       await importAppUpdater();
 

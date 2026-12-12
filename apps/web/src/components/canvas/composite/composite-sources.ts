@@ -177,7 +177,9 @@ export class CompositeSources {
           this.notify();
         }
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        console.warn("[composite] failed to decode image source", error);
+      });
 
     return null;
   }

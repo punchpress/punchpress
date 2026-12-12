@@ -9,14 +9,23 @@ const recentDocumentsChanged = mock(() => undefined);
 const clearRecentDocumentsMock = mock(async () => undefined);
 const getFocusedWindowMock = mock(() => ({ id: "focused-window" }));
 const getAllWindowsMock = mock(() => [{ id: "fallback-window" }]);
-const showOpenDialogMock = mock(async () => ({
+const DEFAULT_OPEN_DIALOG_RESULT = {
   canceled: false,
   filePaths: ["/tmp/from-dialog.svg"],
-}));
-const showSaveDialogMock = mock(async () => ({
+};
+const DEFAULT_SAVE_DIALOG_RESULT = {
   canceled: false,
   filePath: "/tmp/saved-file.svg",
-}));
+};
+
+let nextOpenDialogResult = DEFAULT_OPEN_DIALOG_RESULT;
+let nextSaveDialogResult = DEFAULT_SAVE_DIALOG_RESULT;
+let nextOpenRecentDocumentImpl:
+  | ((filePath: string) => Promise<unknown>)
+  | null = null;
+
+const showOpenDialogMock = mock(async () => nextOpenDialogResult);
+const showSaveDialogMock = mock(async () => nextSaveDialogResult);
 const handleMock = mock(
   (channel: string, handler: (...args: unknown[]) => Promise<unknown>) => {
     handlers.set(channel, handler);
@@ -31,11 +40,18 @@ const readDocumentAtPathMock = mock(async (filePath: string) => ({
   fileName: filePath.split("/").at(-1) || "document.svg",
 }));
 const rememberRecentDocumentMock = mock((_filePath: string) => undefined);
-const openRecentDocumentMock = mock(async (filePath: string) => ({
-  contents: `recent:${filePath}`,
-  fileHandle: filePath,
-  fileName: filePath.split("/").at(-1) || "document.svg",
-}));
+const openRecentDocumentMock = mock(async (filePath: string) => {
+  if (nextOpenRecentDocumentImpl) {
+    const impl = nextOpenRecentDocumentImpl;
+    nextOpenRecentDocumentImpl = null;
+    return await impl(filePath);
+  }
+  return {
+    contents: `recent:${filePath}`,
+    fileHandle: filePath,
+    fileName: filePath.split("/").at(-1) || "document.svg",
+  };
+});
 const getRecentDocumentsMock = mock(async () => [
   {
     fileName: "alpha.svg",
@@ -85,6 +101,9 @@ describe("registerDocumentFileHandlers", () => {
   beforeEach(() => {
     registerMocks();
     handlers.clear();
+    nextOpenDialogResult = DEFAULT_OPEN_DIALOG_RESULT;
+    nextSaveDialogResult = DEFAULT_SAVE_DIALOG_RESULT;
+    nextOpenRecentDocumentImpl = null;
     recentDocumentsChanged.mockClear();
     getFocusedWindowMock.mockClear();
     getAllWindowsMock.mockClear();
@@ -157,10 +176,10 @@ describe("registerDocumentFileHandlers", () => {
     tempDir = await createTempDir();
     const imagePath = path.join(tempDir, "proud-aunt.png");
     await writeFile(imagePath, new Uint8Array([137, 80, 78, 71]));
-    showOpenDialogMock.mockResolvedValueOnce({
+    nextOpenDialogResult = {
       canceled: false,
       filePaths: [imagePath],
-    });
+    };
 
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
@@ -193,10 +212,10 @@ describe("registerDocumentFileHandlers", () => {
       "utf8"
     );
     await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
-    showOpenDialogMock.mockResolvedValueOnce({
+    nextOpenDialogResult = {
       canceled: false,
       filePaths: [svgPath, pngPath],
-    });
+    };
 
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
@@ -220,10 +239,10 @@ describe("registerDocumentFileHandlers", () => {
     tempDir = await createTempDir();
     const svgPath = path.join(tempDir, "from-dialog.svg");
     await writeFile(svgPath, "<svg></svg>", "utf8");
-    showOpenDialogMock.mockResolvedValueOnce({
+    nextOpenDialogResult = {
       canceled: false,
       filePaths: [svgPath],
-    });
+    };
 
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
@@ -255,7 +274,7 @@ describe("registerDocumentFileHandlers", () => {
   });
 
   test("refreshes recent documents after open-recent even when nothing is returned", async () => {
-    openRecentDocumentMock.mockImplementationOnce(async () => null);
+    nextOpenRecentDocumentImpl = async () => null;
 
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
@@ -354,10 +373,10 @@ describe("registerDocumentFileHandlers", () => {
   test("save as lists every format and reports the one picked", async () => {
     tempDir = await createTempDir();
     const pickedPath = path.join(tempDir, "proud-aunt.jpg");
-    showSaveDialogMock.mockImplementationOnce(async () => ({
+    nextSaveDialogResult = {
       canceled: false,
       filePath: pickedPath,
-    }));
+    };
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers();
 
@@ -385,10 +404,10 @@ describe("registerDocumentFileHandlers", () => {
 
   test("a name without a listed extension gets the first format's", async () => {
     tempDir = await createTempDir();
-    showSaveDialogMock.mockImplementationOnce(async () => ({
+    nextSaveDialogResult = {
       canceled: false,
       filePath: path.join(tempDir, "untitled"),
-    }));
+    };
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers();
 
@@ -407,10 +426,10 @@ describe("registerDocumentFileHandlers", () => {
   test("writes only to a path the save dialog returned, once", async () => {
     tempDir = await createTempDir();
     const pickedPath = path.join(tempDir, "art.png");
-    showSaveDialogMock.mockImplementationOnce(async () => ({
+    nextSaveDialogResult = {
       canceled: false,
       filePath: pickedPath,
-    }));
+    };
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
       onRecentDocumentsChanged: recentDocumentsChanged,
@@ -438,10 +457,10 @@ describe("registerDocumentFileHandlers", () => {
   test("an .svg written through save as joins recents", async () => {
     tempDir = await createTempDir();
     const pickedPath = path.join(tempDir, "design.svg");
-    showSaveDialogMock.mockImplementationOnce(async () => ({
+    nextSaveDialogResult = {
       canceled: false,
       filePath: pickedPath,
-    }));
+    };
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers({
       onRecentDocumentsChanged: recentDocumentsChanged,

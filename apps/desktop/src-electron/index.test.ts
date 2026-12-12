@@ -719,13 +719,13 @@ describe("desktop index bootstrap", () => {
 
     expect(mainWindow).toBeDefined();
 
-    if (process.platform === "darwin") {
-      expect(mainWindow.options.titleBarStyle).toBe("hiddenInset");
-      expect(mainWindow.setWindowButtonVisibility).toHaveBeenCalledWith(true);
-      return;
-    }
+    const isMac = process.platform === "darwin";
 
-    expect(mainWindow.options.titleBarStyle).toBeUndefined();
-    expect(mainWindow.setWindowButtonVisibility).not.toHaveBeenCalled();
+    expect(mainWindow.options.titleBarStyle).toBe(
+      isMac ? "hiddenInset" : undefined
+    );
+    expect(mainWindow.setWindowButtonVisibility.mock.calls).toEqual(
+      isMac ? [[true]] : []
+    );
   });
 });

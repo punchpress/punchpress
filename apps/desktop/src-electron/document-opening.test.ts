@@ -72,7 +72,6 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
 
     controller.enqueueOpenDocumentPath(imagePath);
     await controller.flushPendingOpenDocumentPaths();
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
     expect(emitOpenedDocument.mock.calls[0][0]).toMatchObject({
@@ -105,7 +104,13 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
       new Uint8Array([0x4f, 0x54, 0x54, 0x4f])
     );
 
-    const emitOpenedDocument = mock(() => undefined);
+    let resolveOpened: (() => void) | undefined;
+    const opened = new Promise<void>((resolve) => {
+      resolveOpened = resolve;
+    });
+    const emitOpenedDocument = mock(() => {
+      resolveOpened?.();
+    });
     const controller = createDocumentOpeningController({
       emitOpenedDocument,
       emitRecentDocumentsChanged: () => undefined,
@@ -117,11 +122,10 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
       openFileBatchDelayMs: 15,
     });
 
-    // Simulate macOS firing two open-file events back-to-back
     controller.enqueueOpenDocumentPath(svgPath);
     controller.enqueueOpenDocumentPath(pngPath);
 
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    await opened;
 
     expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
     const payload = emitOpenedDocument.mock.calls[0][0] as any;
@@ -152,8 +156,21 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
     );
     await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
 
-    const emitOpenedDocument = mock(() => undefined);
-    const reportOpenError = mock(() => undefined);
+    let hasEmitted = false;
+    let resolveFlushDone: (() => void) | undefined;
+    const flushDone = new Promise<void>((resolve) => {
+      resolveFlushDone = resolve;
+    });
+    let resolveError: (() => void) | undefined;
+    const reportedError = new Promise<void>((resolve) => {
+      resolveError = resolve;
+    });
+    const emitOpenedDocument = mock(() => {
+      hasEmitted = true;
+    });
+    const reportOpenError = mock(() => {
+      resolveError?.();
+    });
     const controller = createDocumentOpeningController({
       emitOpenedDocument,
       emitRecentDocumentsChanged: () => undefined,
@@ -161,14 +178,18 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
       focusMainWindow: () => undefined,
       installApplicationMenu: async () => undefined,
       isAppReady: () => true,
-      isRendererReady: () => true,
+      isRendererReady: () => {
+        if (hasEmitted) {
+          resolveFlushDone?.();
+        }
+        return true;
+      },
       reportOpenError,
     });
 
     const multiLink = `punchpress://open?path=${encodeURIComponent(svgPath)}&path=${encodeURIComponent(pngPath)}`;
     controller.enqueueOpenLink(multiLink);
-    await controller.flushPendingOpenDocumentPaths();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await flushDone;
 
     expect(reportOpenError).not.toHaveBeenCalled();
     expect(emitOpenedDocument).toHaveBeenCalledTimes(1);
@@ -178,8 +199,7 @@ describe("document opening from Finder, CLI argv, and punchpress:// links", () =
 
     const missingLink = `punchpress://open?path=${encodeURIComponent(path.join(tempDir, "nope.svg"))}`;
     controller.enqueueOpenLink(missingLink);
-    await controller.flushPendingOpenDocumentPaths();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await reportedError;
 
     expect(reportOpenError).toHaveBeenCalledTimes(1);
     expect(reportOpenError.mock.calls[0][0]).toContain("does not exist");

@@ -86,12 +86,19 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });
 
 process.stdin.on("end", () => {
-  void queue.then(() => {
-    if (sessionId) {
-      fetch(url, {
+  void queue.then(async () => {
+    if (!sessionId) {
+      return;
+    }
+    try {
+      await fetch(url, {
         headers: { "mcp-session-id": sessionId },
         method: "DELETE",
-      }).catch(() => undefined);
+      });
+    } catch (error) {
+      process.stderr.write(
+        `[mcp-bridge] failed to close session: ${String(error)}\n`
+      );
     }
   });
 });
