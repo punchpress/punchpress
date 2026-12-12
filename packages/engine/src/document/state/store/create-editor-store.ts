@@ -36,9 +36,6 @@ type EditorStoreValue = EditorStoreState &
   ReturnType<typeof createFontStoreActions> &
   ReturnType<typeof createSelectionStoreActions>;
 
-// Session state plus a paint-ordered `nodes` projection of the record store.
-// Every `nodes` write goes through `writeNodes`, which commits it to the
-// record store and returns the projection to keep.
 export const createEditorStore = ({
   initialZoom = 1,
   resolveDefaultFont = undefined,
@@ -257,10 +254,6 @@ const withRecordNodes = (
   return { ...patch, nodes: writeNodes(patch.nodes) };
 };
 
-// Every document write keeps each group's descendants contiguous in paint
-// order (renderers and export rely on it), drops effects from vector
-// children, and unclips layers with no clip base. Canonical arrays pass through
-// unchanged, so caches keyed on the nodes array survive.
 const withCanonicalTreeOrder = (
   state: EditorStoreState,
   patch: EditorStorePatch | EditorStoreState

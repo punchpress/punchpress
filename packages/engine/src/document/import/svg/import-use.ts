@@ -5,9 +5,6 @@ import { multiply, translate } from "./svg-matrix";
 import { parseLength } from "./svg-values";
 import { fitBox, readViewBox } from "./svg-viewport";
 
-// `<use>` imports its target in place, as if wrapped in a group carrying the
-// use's own opacity and display: the target inherits the use's style and sits
-// under its x/y. Cycles are cut; expansion counts against the element budget.
 export const importUse = (
   session: ImportSession,
   element: Element,
@@ -64,8 +61,6 @@ export const applyUseStyle = (style: SvgStyle, useStyle?: SvgStyle) => {
   };
 };
 
-// A symbol's viewBox fits into the use's width/height, which default to the
-// symbol's own and then to 100% of the viewport.
 const importSymbol = (
   session: ImportSession,
   symbol: Element,

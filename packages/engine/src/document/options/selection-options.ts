@@ -7,8 +7,6 @@ import { getPropertyDescriptor } from "../../selection/inspection/property-descr
 import { getCachedSelectionPropertiesSnapshot } from "../../selection/inspection/selection-properties";
 import type { OptionGroup, OptionSpec, OptionState } from "./option-types";
 
-// Selection options show only while a selecting tool is active; other tools
-// show their own options instead (tldraw `useRelevantStyles`).
 const SELECTING_TOOLS = new Set(["pointer", "node"]);
 
 const SELECTION_OPTION_GROUPS = [
@@ -32,8 +30,6 @@ export const FILL_COLOR_SPEC: OptionSpec = {
   label: "Fill",
 };
 
-// The spec for one selection option id, whatever is selected: hosts render
-// it and agents validate the same field against it.
 export const getOptionSpec = (optionId: string): OptionSpec | null => {
   if (optionId === FILL_COLOR_SPEC.id) {
     return FILL_COLOR_SPEC;
@@ -86,7 +82,6 @@ export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
   return groups;
 };
 
-// The first fill's color, present only when every target's first fill is solid.
 export const getFillColorState = (editor: Editor): OptionState | null => {
   const nodeIds = getAppearanceTargetNodeIds(editor, editor.selectedNodeIds);
   const fills = nodeIds.map((nodeId) => {
@@ -140,7 +135,6 @@ const getPropertyOptionState = (
   };
 };
 
-// The tightest corner limit across the selected shapes.
 const getCornerRadiusMax = (editor: Editor) => {
   const maxes = editor.selectedNodes
     .map((node: NodeDocument) => getShapeCornerRadiusSummary(node)?.max)

@@ -38,9 +38,6 @@ import { createShadowRecoverySnapshot } from "./svg-document/shadow-recovery";
 
 export { getDocumentAsync } from "./document-output";
 
-// Saves the current document as a standalone dual-layer editable SVG.
-// Never throws MissingDocumentFontsError: unresolved text nodes keep their
-// previously baked <path> subtree (or empty visuals) and all punch:* attrs.
 export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
   const doc = await getDocumentAsync(editor);
 
@@ -53,8 +50,6 @@ export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
   );
 };
 
-// Builds a plain-folder workspace bundle (punchpress.json, per-frame SVGs,
-// optional pasteboard.svg, SHA-256 deduplicated assets/ and fonts/).
 export const buildFolderWorkspaceAsync = async (
   editor: Editor
 ): Promise<FolderWorkspaceBundle> => {
@@ -69,8 +64,6 @@ export const buildFolderWorkspaceAsync = async (
   });
 };
 
-// Builds a frame-scoped export bundle for one or more selected frames with
-// SHA-256 deduplicated assets/ and fonts/ used only by those frames.
 export const buildFrameExportBundleAsync = async (
   editor: Editor,
   frameIds: readonly string[],
@@ -258,8 +251,6 @@ export const createDocumentShadowRecoverySnapshotAsync = async (
   return createShadowRecoverySnapshot(snapshot);
 };
 
-// Every lane is replaced: a new document carries no comments, assets or
-// metadata over from the last one.
 export const newDocument = (editor: Editor) => {
   finishEditingIfNeeded(editor);
   editor.bakedVisualsByNodeId = new Map();

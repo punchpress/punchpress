@@ -1,17 +1,10 @@
 const FAR = 1e20;
 
-/**
- * Exact squared Euclidean distance transform (Felzenszwalb & Huttenlocher)
- * over a width x height grid. `seeds(index)` marks the pixels distances are
- * measured to; the result holds each pixel's squared distance to the
- * nearest seed, or a huge value when there is none.
- */
 export const squaredDistanceTransform = (
   width: number,
   height: number,
   seeds: (index: number) => boolean
 ) => {
-  // Vertical distance to the nearest seed: two row-at-a-time sweeps.
   const grid = new Float64Array(width * height);
 
   for (let x = 0; x < width; x += 1) {
@@ -38,7 +31,6 @@ export const squaredDistanceTransform = (
     }
   }
 
-  // Horizontal pass: lower envelope over the squared vertical distances.
   const line = new Float64Array(width);
   const output = new Float64Array(width);
   const hull = new Int32Array(width);
@@ -59,7 +51,6 @@ export const squaredDistanceTransform = (
   return grid;
 };
 
-// Lower envelope of parabolas rooted at each sample.
 const transformLine = (
   f: Float64Array,
   n: number,

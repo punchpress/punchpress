@@ -17,8 +17,6 @@ import {
 import type { BakedNodeVisual } from "./svg-export/export-context";
 import { buildSvgExport } from "./svg-export/svg-export";
 
-// Paint-ordered nodes to draw plus serialized snapshot text and optional
-// comments lane records for SVG-first editable saves.
 export interface ExportDocument {
   commentRecords?: readonly PunchRecord[];
   contents: string;
@@ -35,9 +33,7 @@ export interface ExportRegion {
 interface SvgExportOptions {
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
   fontFilesByFontId?: ReadonlyMap<string, string>;
-  // Off for pixel rasterization output (clean visual-only SVG).
   metadata?: boolean;
-  // Crop box relative to the artboard's top-left.
   region?: ExportRegion;
   resolveAssetHref?: (src: string, mimeType?: string) => string;
 }
@@ -47,8 +43,6 @@ const buildGeometryById = (
   loadFont: LoadExportFont
 ) => buildGeometryByIdInternal(document.nodes, loadFont, false);
 
-// Safe variant used for Save (Cmd+S) and folder workspaces: missing fonts
-// resolve to null geometry instead of throwing so Save is never blocked.
 export const buildGeometryByIdSafe = (
   nodes: readonly NodeDocument[],
   loadFont: LoadExportFont
@@ -73,7 +67,6 @@ const buildWholeDocumentSvg = (
     (node) => node.parentId === ROOT_PARENT_ID && node.type !== "artboard"
   );
 
-  // Single-frame standalone SVG: root <svg> carries frame viewBox & metadata.
   if (editable && artboards.length === 1 && looseRootNodes.length === 0) {
     const frameNode = artboards[0];
     return buildSvgExport(document.nodes, geometryById, {
@@ -128,8 +121,6 @@ export const exportDesignDocument = async (
   return buildWholeDocumentSvg(document, geometryById, options);
 };
 
-// Saves an editable standalone SVG document without ever failing on missing
-// fonts: unresolved text nodes preserve previously baked visual paths.
 export const saveDesignDocumentSvg = async (
   document: ExportDocument,
   loadFont: LoadExportFont,
@@ -178,7 +169,6 @@ export const exportArtboardSvg = async (
   });
 };
 
-// Every visible node over a document-space box, on a transparent background.
 export const exportRegionSvg = async (
   document: ExportDocument,
   region: ExportRegion,
@@ -198,8 +188,6 @@ export const exportRegionSvg = async (
   });
 };
 
-// A node's drawn ink in document space: rotation, effects, and a group's
-// visible children included.
 export const getNodeExportBounds = async (
   document: ExportDocument,
   nodeId: string,

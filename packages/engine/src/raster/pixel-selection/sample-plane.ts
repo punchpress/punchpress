@@ -4,14 +4,6 @@ import type { RasterPlanePixels } from "../contracts";
 import type { SelectionPlane } from "./plane";
 import { preparePlaneLayer } from "./plane-layer";
 
-/**
- * Reads the plane's pixels (RGBA, straight alpha, plane-sized) for a
- * pixel-sampling selection: the active Raster alone, or every visible Raster
- * on the plane in z-order with its opacity when `sampleAllLayers` is on or
- * the active layer is not a visible Raster. Hidden layers, vector, and text
- * layers are not sampled.
- * Null when the runtime cannot read pixels or nothing is there to sample.
- */
 export const samplePlane = async (
   editor: Editor,
   plane: SelectionPlane,

@@ -32,9 +32,6 @@ const ALPHABETIC_BASELINES = new Set(["alphabetic", "auto", "baseline"]);
 const COLLAPSIBLE_SPACE = /\s+/g;
 const PRESERVED_SPACE = /[\n\r\t]/g;
 
-// Splits one `<text>` into single-line runs. A `tspan` that sets `x`, `y`, or
-// `dy` after text has been laid starts a new line; per-glyph position lists
-// keep only their first value. Hidden runs lay nothing.
 export const collectTextLines = (
   session: ImportSession,
   element: Element,
@@ -87,10 +84,6 @@ export const collectTextLines = (
   return lines.flatMap((line) => finishLine(session, line, scope));
 };
 
-// A run element's style, or null when it lays no text: unsupported children
-// and runs hidden inside visible text are skipped, and a `textPath` without a
-// `<path>` to follow is reported but kept. Runs of hidden text stay, so the
-// text imports as a hidden layer.
 const getRunStyle = (
   session: ImportSession,
   child: Element,
@@ -121,8 +114,6 @@ const getRunStyle = (
 
 type Move = ReturnType<typeof readMove>;
 
-// The first value of each position attribute, with units resolved; lists
-// and rotations past the first glyph are reported.
 const readMove = (
   session: ImportSession,
   element: Element,
@@ -149,9 +140,6 @@ const readMove = (
   return { dx: dx[0] ?? 0, dy: dy[0] ?? 0, x: x[0], y: y[0] };
 };
 
-// Before any ink a run moves the current line; after it, `x`, `y`, or `dy`
-// starts a new line. SVG would continue after the previous run when `x` is
-// not reset, and `dx` mid-line has no single-line equivalent.
 const placeRun = (
   session: ImportSession,
   lines: DraftLine[],

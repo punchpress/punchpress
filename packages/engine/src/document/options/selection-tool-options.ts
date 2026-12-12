@@ -45,7 +45,6 @@ const setting = (
   spec,
 });
 
-// Quick Selection keeps its own mode and offers only New, Add, Subtract.
 const modeOption = (toolId: string): ToolOption => {
   const { key, modes } = getSelectionModeSetting(toolId);
 
@@ -57,7 +56,6 @@ const modeOption = (toolId: string): ToolOption => {
   });
 };
 
-// `magneticWidth` → `magnetic.width`; shown only for the Magnetic Lasso.
 const magneticOption = (
   key: keyof MagneticLassoSettings,
   spec: OptionSpec
@@ -74,9 +72,6 @@ const magneticOption = (
   };
 };
 
-// Pixel selection tools' options-bar settings, read and written through
-// `editor.selectionToolSettings` in stored units, the fields Studio's
-// `selection-tool-fields` shows.
 export const SELECTION_TOOL_OPTIONS: Readonly<
   Record<string, ToolOptionsEntry>
 > = {

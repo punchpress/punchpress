@@ -4,12 +4,6 @@ import { ensureResidentRasterSurface } from "../../tools/raster-stroke-runtime";
 import type { RasterPlaneLayer } from "../contracts";
 import { getPlaneToSurfaceMatrix, type SelectionPlane } from "./plane";
 
-/**
- * Readies one image node for a masked pixel operation on a plane: its
- * Canvas is resident and no resize is pending. Null means "do nothing",
- * including when the layer's pixels fail to decode (reported, then
- * skipped, so one bad layer never sinks a multi-layer read).
- */
 export const preparePlaneLayer = async (
   editor: Editor,
   plane: SelectionPlane,
@@ -42,8 +36,6 @@ export const preparePlaneLayer = async (
   };
 };
 
-// A resident Canvas may hold unsaved pixels and predate the node's latest
-// move or growth, so it is read through its own geometry, never replaced.
 const getResidentBounds = (editor: Editor, node: ImageNodeDocument) =>
   editor.rasterSurface?.getSurfaceGeometry?.(node.id, {
     height: node.baseHeight ?? node.height,

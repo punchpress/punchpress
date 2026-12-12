@@ -21,8 +21,6 @@ type ElementImporter = (
   scope: ImportScope
 ) => void;
 
-// Tag -> importer. `null` marks definitions that render nothing on their own
-// and need no report; tags missing here are reported as unsupported.
 const ELEMENT_IMPORTERS: Record<string, ElementImporter | null> = {
   a: (session, element, scope) => importGroup(session, element, scope),
   circle: importShape,
@@ -44,7 +42,6 @@ const ELEMENT_IMPORTERS: Record<string, ElementImporter | null> = {
   polyline: importShape,
   radialGradient: null,
   rect: importShape,
-  // Stylesheets are reported once per sheet by the root import.
   style: null,
   svg: (session, element, scope) => importNestedSvg(session, element, scope),
   symbol: null,
@@ -53,7 +50,6 @@ const ELEMENT_IMPORTERS: Record<string, ElementImporter | null> = {
   use: (session, element, scope) => importUse(session, element, scope),
 };
 
-// Effects the schema cannot hold yet. Content imports without them.
 const UNSUPPORTED_REFERENCES = [
   ["clipPath", "clipPath"],
   ["mask", "mask"],
@@ -73,8 +69,6 @@ export const importChildren = (
   }
 };
 
-// `useStyle` is the style of a `<use>` expanding this element: its opacity
-// and display apply on top of the element's own.
 export const importElement = (
   session: ImportSession,
   element: Element,
@@ -137,8 +131,6 @@ export const importElement = (
   });
 };
 
-// Groups keep their name and opacity; their transform is baked into the
-// children so group transforms stay identity. Empty groups are pruned later.
 export const importGroup = (
   session: ImportSession,
   element: Element,

@@ -17,9 +17,6 @@ export interface ShadowRecoverySnapshot {
   version: 1;
 }
 
-// Produces a lightweight recovery snapshot with all inline raster data URLs
-// stripped out, keeping 100% of editable PunchPress nodes, warps, styles,
-// appearances, effects, and asset dimensions.
 export const createShadowRecoverySnapshot = (
   snapshot: PunchSnapshot
 ): ShadowRecoverySnapshot => {
@@ -92,9 +89,6 @@ const collectSvgImageHrefs = (svgSource: string): string[] => {
   return hrefs;
 };
 
-// Re-hydrates a shadow recovery snapshot when an external app stripped punch:*
-// attributes from a saved SVG, re-attaching raster hrefs still present in the
-// stripped SVG (or folder assets).
 export const restoreFromShadowRecoverySnapshot = async (
   recovery: ShadowRecoverySnapshot,
   strippedSvgSource: string,
@@ -142,7 +136,6 @@ export const restoreFromShadowRecoverySnapshot = async (
     };
   }
 
-  // Validate round-trip through serializePunchFile to ensure consistency
   const restored: PunchSnapshot = {
     schema: recovery.snapshot.schema,
     store,

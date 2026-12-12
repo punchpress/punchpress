@@ -1,8 +1,6 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 
-// Host-facing commands over existing editor methods. `kbd` is display data
-// ("mod" is Cmd on macOS, Ctrl elsewhere) and matches `keyboard-shortcuts.ts`.
 export interface EditorAction {
   id: string;
   isChecked?: (editor: Editor) => boolean;
@@ -14,7 +12,6 @@ export interface EditorAction {
 
 const hasSelection = (editor: Editor) => editor.selectedNodeIds.length > 0;
 
-// Grouping needs two or more siblings.
 const canGroup = (editor: Editor) => {
   const parentIds = new Set(
     editor.selectedNodeIds.map((nodeId: string) => {

@@ -3,10 +3,6 @@ import type { SelectionMask } from "./mask";
 
 type BlitOperation = "max" | "min" | "subtract";
 
-/**
- * Combines `source` into `target` where the rects overlap. "subtract"
- * scales target coverage by the source's uncovered share.
- */
 export const blitMask = (
   target: SelectionMask,
   source: SelectionMask,

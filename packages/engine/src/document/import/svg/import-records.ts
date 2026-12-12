@@ -11,11 +11,6 @@ import type { ImportSession, NodeDraft } from "./import-session";
 const MAX_REPORTED_ERROR = 200;
 const WHITESPACE = /\s+/g;
 
-// Hashes assets, then keeps only records the store validators accept: a
-// record that fails is reported as `invalid` and dropped with its children
-// and any image over it, so a bad layer never throws inside the editor.
-// `place` moves the surviving nodes before the final validation pass, and
-// assets no surviving image uses are dropped.
 export const buildRecords = async (
   session: ImportSession,
   place?: (nodes: NodeDraft[]) => void
@@ -91,7 +86,6 @@ const passes = (session: ImportSession, what: string, validate: () => void) => {
   }
 };
 
-// Assets are keyed by a hash of their bytes, so repeated layers share one.
 const createAssets = async (session: ImportSession) => {
   const assets = new Map<string, AssetRecord>();
 
@@ -117,7 +111,6 @@ const createAssets = async (session: ImportSession) => {
   return [...assets.values()];
 };
 
-// Drops groups that ended up with no children, innermost first.
 const pruneEmptyGroups = (drafts: NodeDraft[]) => {
   let nodes = drafts;
 

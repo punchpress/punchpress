@@ -9,7 +9,6 @@ import { isPixelTargetCurrent, resolvePixelTarget } from "./pixel-target";
 import { preparePlaneLayer } from "./plane-layer";
 import { combinePatches } from "./plane-raster-layer";
 
-/** Photoshop's Edit > Fill "Contents" choices. */
 export type FillContents =
   | "background"
   | "black"
@@ -20,7 +19,6 @@ export type FillContents =
 
 export type FillOptions = {
   contents: FillContents;
-  /** 0..1, default 1. */
   opacity?: number;
   preserveTransparency?: boolean;
 };
@@ -32,11 +30,9 @@ const FIXED_FILL_COLORS = {
   white: "#ffffff",
 } as const;
 
-/** Clears the selected pixels of the active Raster, coverage-weighted. */
 export const clearSelectedPixels = (editor: Editor) =>
   applyMaskOperation(editor, "clear", "clear");
 
-/** Fills the selection on the active Raster. */
 export const fillSelection = (editor: Editor, options: FillOptions) =>
   applyMaskOperation(
     editor,

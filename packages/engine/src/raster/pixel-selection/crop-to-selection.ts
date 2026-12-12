@@ -11,11 +11,6 @@ import { getCroppedImageNode } from "../crop";
 import { translateMask } from "./mask";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";
 
-/**
- * Image > Crop: trims the selection's plane to the selection bounds and
- * deselects, as one history step. A Frame keeps its children where they
- * are in the world; a standalone Raster crops its pixels.
- */
 export const cropToSelection = (editor: Editor) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
@@ -36,7 +31,6 @@ export const cropToSelection = (editor: Editor) => {
   }
 
   const mark = editor.markHistoryStep("crop");
-  // Photoshop's Reselect brings the selection back where the crop moved it.
   const { height, width, x, y } = mask.rect;
   const reselect = translateMask(mask, -x, -y, { height, width });
 
@@ -81,5 +75,3 @@ const getCroppedFrame = (
       }
     : next;
 };
-
-// Raster crop re-reads node.src, so it must hold the painted pixels first.

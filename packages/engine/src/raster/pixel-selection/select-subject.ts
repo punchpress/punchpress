@@ -13,13 +13,6 @@ import { resolveSamplingPlane } from "./sampling-commands";
 
 const BACKGROUND_TOLERANCE = 32;
 
-/**
- * Select > Subject on the plane composite. A host `selectSubject` service
- * decides the subject when present; otherwise the background is flood
- * filled from every border pixel and inverted, which suits subjects on a
- * plain ground. The result is dropped when the plane's document or the
- * selection changed, or the signal aborted, while it was computed.
- */
 export const selectSubject = async (
   editor: Editor,
   { planeId, signal }: { planeId?: string; signal?: AbortSignal } = {}
@@ -105,8 +98,6 @@ const findSubjectOnPlainGround = (pixels: RasterPlanePixels) => {
   return invertMask(background, width, height);
 };
 
-// White (red channel times alpha) is the subject; a mask at another size is
-// resampled bilinearly onto the plane.
 const toCoverageMask = (
   image: RasterPlanePixels,
   plane: { height: number; width: number }

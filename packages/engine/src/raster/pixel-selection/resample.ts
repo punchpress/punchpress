@@ -7,10 +7,6 @@ import { createMask, type SelectionMask, trimMask } from "./mask";
 import { intersectRect } from "./mask-blit";
 import type { AffineMatrix } from "./plane";
 
-/**
- * Bilinearly resamples a mask through `matrix` (source plane px to plane
- * px). Coverage off the source reads 0; the result is clipped to the plane.
- */
 export const resampleMask = (
   source: SelectionMask,
   matrix: AffineMatrix
@@ -39,8 +35,6 @@ export const resampleMask = (
   const { a, b, c, d, e, f } = inverse;
 
   for (let row = 0; row < target.height; row += 1) {
-    // Source px coordinates of this row's first pixel center, relative to
-    // the source rect and shifted so integer values land on centers.
     const centerY = target.y + row + 0.5;
     let sx = a * (target.x + 0.5) + c * centerY + e - from.x - 0.5;
     let sy = b * (target.x + 0.5) + d * centerY + f - from.y - 0.5;
@@ -70,7 +64,6 @@ export const resampleMask = (
   return trimMask(result);
 };
 
-// Bilinear sample where some of the four neighbors fall off the source.
 const sampleEdge = (
   { data, rect }: SelectionMask,
   x0: number,

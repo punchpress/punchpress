@@ -1,4 +1,3 @@
-// Labels match the Studio panel so both read the same schema.
 export const SHAPE_KIND_VALUES = [
   { label: "Poly", value: "polygon" },
   { label: "Oval", value: "ellipse" },

@@ -11,10 +11,6 @@ export const DEFAULT_SVG_IMPORT_LIMITS: SvgImportLimits = {
 
 const ENTITY_DECLARATION = /<!ENTITY/i;
 
-// Parses SVG text without a DOM. Entity declarations are refused outright so
-// nested expansion (billion laughs) never runs; xmldom resolves no external
-// entities. Recoverable errors (an undefined `&nbsp;`) keep the document;
-// only fatal ones reject it.
 export const parseSvgXml = (
   source: string,
   limits: SvgImportLimits

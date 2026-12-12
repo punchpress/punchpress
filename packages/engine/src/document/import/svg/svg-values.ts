@@ -15,7 +15,6 @@ const UNIT_SCALE: Record<string, number> = {
   px: 1,
 };
 
-// `em` resolves against the font size and `%` against `percentOf`.
 export const parseLength = (
   value: string | null | undefined,
   { fontSize = 16, percentOf = 0 } = {}
@@ -49,8 +48,6 @@ export const parseNumberList = (value: string | null | undefined) => {
     .filter(Number.isFinite);
 };
 
-// A list of SVG lengths (`x="10 2em 5%"`); entries that do not parse are
-// dropped.
 export const parseLengthList = (
   value: string | null | undefined,
   options: { fontSize?: number; percentOf?: number }
@@ -65,9 +62,6 @@ export const parseLengthList = (
 export const roundValue = (value: number) =>
   Math.round(value * 1000) / 1000 + 0;
 
-// The engine scales and rotates a node about its frame center `pivot`
-// (node-local), then translates by transform x/y. Solves x/y so the node's
-// local origin lands on `origin`.
 export const placeNode = (
   origin: Point,
   pivot: Point,

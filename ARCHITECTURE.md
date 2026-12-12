@@ -40,11 +40,12 @@ vertical domains:
 
 ## Core Invariants (Mechanically Enforced)
 
-1. **Strict TypeScript everywhere.** `strict: true` across all packages and apps,
-   ratcheted from current baseline until 100%.
-2. **Thin root, deep modules.** Keep modules cohesive and under ~300 LoC. `Editor`
-   is a thin root coordinator delegating to typed domain slices and `NodeUtil`
-   polymorphism—not a god class or `switch (node.type)` sprawl.
+1. **Strict TypeScript everywhere.** `strict: true` is enforced across all 11
+   workspaces (`packages/*`, `apps/*`).
+2. **Thin root, deep modules.** Every product source file is capped at 300 LoC
+   (`scripts/source-size-policy.json`). `Editor` is a thin root coordinator
+   delegating to typed domain slices and `NodeUtil` polymorphism—not a god class
+   or `switch (node.type)` sprawl.
 3. **No ordinary code comments in product code.** Do not write prose comments
    explaining _what_ or _why_ in implementation files; rename identifiers, tighten
    types, or split functions so the code is self-evident. Reserve comments only
@@ -58,10 +59,17 @@ vertical domains:
 
 ## Active Migration Debt (Phases 1–3 Ratchets)
 
-Tracked debt being burned down toward the invariants above:
+All Phases 1–3 architecture overhaul targets are complete:
 
-- **TypeScript strictness:** **11 of 11 workspaces `strict: true` (DONE!)** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) now enforce `strict: true` and are wired into root `bun run typecheck`.
-- **Monolithic `Editor`:** **DONE!** — `packages/engine/src/editor.ts` is now a thin root coordinator (≤ 300 LoC) delegating across typed vertical domain slices in all 9 domains, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
-- **Paper.js in UI layer (`no-paper-in-components`):** **0 (DONE!)** — the Paper.js vector-path editing subsystem now lives in `packages/engine/src/tools/vector-path/`, with `apps/web/src/components/canvas/canvas-overlay/vector-path/` reduced to thin declarative React overlays.
-- **Scattered React effects (`no-use-effect-in-components`):** **0 in `components/` (DONE!)** — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`, with 0 `useEffect` calls remaining in `apps/web/src/components/`.
+- **TypeScript strictness:** **11 of 11 workspaces `strict: true` (DONE!)** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) enforce `strict: true` and are wired into root `bun run typecheck`.
+- **Typed Electron IPC boundary (`@punchpress/desktop-ipc`):** **DONE!** — `packages/desktop-ipc` owns the single shared typed IPC contract between `apps/desktop/src-electron` and `apps/web/src/platform`.
 - **Horizontal engine folders:** **DONE (9 vertical domains)** — collapsed the 34 top-level folders in `packages/engine/src/` into `nodes/`, `tools/`, `document/`, `selection/`, `appearance/`, `raster/`, `viewport/`, `collaboration/`, and `history/`.
+- **Monolithic `Editor`:** **DONE!** — `packages/engine/src/editor.ts` is a thin root coordinator (≤ 300 LoC) delegating across typed vertical domain slices in all 9 domains, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
+- **Paper.js in UI layer (`paperInComponents`):** **0 (DONE!)** — the Paper.js vector-path editing subsystem lives in `packages/engine/src/tools/vector-path/`, with `apps/web/src/components/canvas/canvas-overlay/vector-path/` reduced to thin declarative React overlays.
+- **Scattered React effects (`useEffectInComponents`):** **0 in `components/` (DONE!)** — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`, with 0 `useEffect` calls remaining in `apps/web/src/components/`.
+- **Source size policy (`legacyCeilings`):** **0 (DONE!)** — every product source file across the repository fits within the 300-line cap in `scripts/source-size-policy.json` (`legacyCeilings: {}`, `namedExceptions: {}`).
+- **Product code comments (`noComments`):** **0 (DONE!)** — all ordinary comments in product source files are burned down to 0 in `oxlint-plugin-punchpress/ratchets.json` (`noComments: {}`, `paperInComponents: {}`, `useEffectInComponents: {}`).
+
+Remaining tracked ratchet debt outside Phases 1–3:
+
+- **Landmines ratchets (`oxlint-plugin-punchpress/landmines-ratchets.json`):** 74 `allow` file entries (126 occurrences across 8 rules: 64 test-file entries plus 10 `no-silent-catch` entries) and 12 `noTestDoublesLegacyFiles` test files.

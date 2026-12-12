@@ -1,13 +1,6 @@
 import type { RasterRect } from "../contracts";
 import { blitMask, copyMask, intersectRect, unionRect } from "./mask-blit";
 
-/**
- * 8-bit coverage over a region of interest of a Selection Plane. `rect` is
- * integer, inside the plane, and non-empty; `data` holds rect.width *
- * rect.height coverage values (0..255). Masks are immutable values, so
- * history entries share references. An empty selection is `null`, never a
- * mask.
- */
 export type SelectionMask = {
   readonly data: Uint8ClampedArray;
   readonly planeHeight: number;
@@ -40,7 +33,6 @@ export const createFullMask = (planeWidth: number, planeHeight: number) => {
   return mask;
 };
 
-/** True when both are empty or cover the same plane px identically. */
 export const masksEqual = (
   first: SelectionMask | null,
   second: SelectionMask | null
@@ -157,7 +149,6 @@ export const invertMask = (
   return trimMask(result);
 };
 
-/** Moves the mask by whole px, optionally onto a plane of another size. */
 export const translateMask = (
   mask: SelectionMask,
   dx: number,
@@ -181,7 +172,6 @@ export const translateMask = (
   return trimMask(result);
 };
 
-/** Shrinks the mask to its non-zero coverage; `null` when nothing is left. */
 export const trimMask = (mask: SelectionMask): SelectionMask | null => {
   const { data, rect } = mask;
   const { width, height } = rect;

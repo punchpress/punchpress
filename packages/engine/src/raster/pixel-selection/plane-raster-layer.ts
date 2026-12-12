@@ -12,10 +12,6 @@ import type { RasterHistoryPatch, RasterRect } from "../contracts";
 import { isOnPlane } from "./pixel-target";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";
 
-/**
- * A new image node holding `src`, sized to `rect` in plane px and placed so
- * it covers exactly that rect of the plane.
- */
 export const createPlaneImageNode = (
   editor: Editor,
   plane: SelectionPlane,
@@ -58,10 +54,6 @@ export const createPlaneImageNode = (
     : node;
 };
 
-/**
- * The parent and z-anchor a new Raster on `plane` goes into: next to the
- * active layer when it sits on the plane, else on top of the plane.
- */
 export const getPlaneInsertion = (editor: Editor, plane: SelectionPlane) => {
   const active = editor.activeLayer;
 
@@ -81,10 +73,6 @@ export const getPlaneInsertion = (editor: Editor, plane: SelectionPlane) => {
   };
 };
 
-/**
- * Inserts `node` directly above `anchorId` (on top when null) under
- * `parentId` and makes it the active layer, keeping the current tool.
- */
 export const insertLayerAbove = (
   editor: Editor,
   node: NodeDocument,

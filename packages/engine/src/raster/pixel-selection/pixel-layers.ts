@@ -27,7 +27,6 @@ import {
   insertLayerAbove,
 } from "./plane-raster-layer";
 
-/** A clipboard payload whose one image node came from a Pixel Selection. */
 export type PixelClipboardContent = {
   nodes: any[];
   pixelPlaneId: string;
@@ -36,7 +35,6 @@ export type PixelClipboardContent = {
   version: 1;
 };
 
-/** ⌘C: the selected pixels of the active Raster as a one-layer payload. */
 export const copyPixels = async (
   editor: Editor
 ): Promise<PixelClipboardContent | null> => {
@@ -45,13 +43,11 @@ export const copyPixels = async (
   return extracted ? toClipboardContent(extracted) : null;
 };
 
-/** A Cut's payload; `commit` clears the pixels once the clipboard has them. */
 export type PixelCut = {
   commit: () => boolean;
   content: PixelClipboardContent;
 };
 
-/** ⌘X: the payload now, the clear (one history step) on `commit`. */
 export const cutPixels = async (editor: Editor): Promise<PixelCut | null> => {
   const extracted = await extractSelection(editor);
 
@@ -68,7 +64,6 @@ export const cutPixels = async (editor: Editor): Promise<PixelCut | null> => {
     : null;
 };
 
-/** ⌘J / ⌘⇧J: the selected pixels as a new Raster above, in place. */
 export const createLayerFromSelection = async (
   editor: Editor,
   { cut }: { cut: boolean }
@@ -85,11 +80,6 @@ export const createLayerFromSelection = async (
     : false;
 };
 
-/**
- * Pastes a pixel payload as a new Raster above the active layer: in place
- * on the plane it came from, centered on another Frame. False means "use
- * the ordinary paste".
- */
 export const pastePixels = (editor: Editor, content: PixelClipboardContent) => {
   const plane = resolveSelectionPlane(editor);
   const [source] = content.nodes;

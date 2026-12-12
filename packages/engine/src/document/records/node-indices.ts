@@ -11,9 +11,6 @@ interface IndexedRecord {
   parentId: string;
 }
 
-// Turns array order into per-parent fractional indices with minimum churn:
-// the longest run of siblings whose stored indices already ascend keeps them,
-// and only the rest get new keys between their kept neighbors.
 export const assignNodeIndices = (
   nodes: readonly SiblingNode[],
   getRecord: (id: string) => IndexedRecord | undefined
@@ -69,9 +66,6 @@ export const assignNodeIndices = (
   return indexById;
 };
 
-// Positions of a longest strictly ascending subsequence of non-null keys
-// (patience sorting, O(n log n)). Scans right to left so ties keep earlier
-// siblings: swapping two layers rewrites the one that moved later.
 const getLongestAscendingRun = (keys: readonly (string | null)[]) => {
   const tails: number[] = [];
   const next = new Array<number>(keys.length).fill(-1);

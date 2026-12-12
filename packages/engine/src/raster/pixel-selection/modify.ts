@@ -5,7 +5,6 @@ import { featherMask } from "./feather";
 import { combineMasks, createMask, type SelectionMask, trimMask } from "./mask";
 import { copyMask, intersectRect } from "./mask-blit";
 
-/** Select > Modify limits, in plane px, as Photoshop's dialogs clamp them. */
 export const MODIFY_LIMITS = {
   border: { max: 200, min: 1 },
   contract: { max: 500, min: 1 },
@@ -17,13 +16,11 @@ export const MODIFY_LIMITS = {
 export type ModifyCommand = keyof typeof MODIFY_LIMITS;
 
 export type ContractOptions = {
-  /** Photoshop's "Apply effect at canvas bounds": the plane edge contracts too. */
   applyAtCanvasBounds?: boolean;
 };
 
 const SELECTED = 128;
 
-/** Grows the selection by `radius` px with a round structuring element. */
 export const expandMask = (mask: SelectionMask, radius: number) => {
   const reach = Math.ceil(radius) + 1;
   const rect = intersectRect(growRect(mask.rect, reach), planeRect(mask));
@@ -57,14 +54,11 @@ export const expandMask = (mask: SelectionMask, radius: number) => {
   return trimMask(source);
 };
 
-/** Shrinks the selection by `radius` px; null when nothing is left. */
 export const contractMask = (
   mask: SelectionMask,
   radius: number,
   { applyAtCanvasBounds = false }: ContractOptions = {}
 ) => {
-  // One px of margin holds the unselected pixels around the ROI; outside the
-  // plane they count as unselected only with applyAtCanvasBounds.
   const area = growRect(mask.rect, 1);
   const plane = planeRect(mask);
   const distances = squaredDistanceTransform(
@@ -101,10 +95,6 @@ export const contractMask = (
   return trimMask(result);
 };
 
-/**
- * Rounds corners and drops specks: a pixel stays selected when most of the
- * (2r+1)² box around it is selected. The plane edge extends outward.
- */
 export const smoothMask = (mask: SelectionMask, radius: number) => {
   const box = Math.round(radius);
   const rect = intersectRect(growRect(mask.rect, box), planeRect(mask));
@@ -141,10 +131,6 @@ export const smoothMask = (mask: SelectionMask, radius: number) => {
   return trimMask(source);
 };
 
-/**
- * Selects a soft band `width` px wide centered on the selection edge, as
- * Photoshop's Border does.
- */
 export const borderMask = (mask: SelectionMask, width: number) => {
   const outer = expandMask(mask, Math.ceil(width / 2));
   const inner = contractMask(mask, Math.floor(width / 2));

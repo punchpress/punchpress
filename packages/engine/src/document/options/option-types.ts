@@ -1,14 +1,10 @@
-// Plain, serializable option schemas a host (or an agent) renders and sets.
-// Values are always in stored units: `percent` stores 0..1 and displays ×100.
 interface OptionSpecBase {
-  /** Secondary option a host can tuck behind a disclosure. */
   advanced?: boolean;
   id: string;
   label: string;
 }
 
 export interface NumberOptionSpec extends OptionSpecBase {
-  /** Display curve hint for sliders over wide ranges. */
   curve?: "log";
   kind: "number" | "range";
   max?: number;

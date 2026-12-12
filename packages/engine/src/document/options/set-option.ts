@@ -9,8 +9,6 @@ import { isInvalidOptionValue, parseOptionValue } from "./parse-option-value";
 import { getSelectionOptions } from "./selection-options";
 import { getToolOption } from "./tool-options";
 
-// Sets one option after parsing it against the spec the host was shown.
-// Invalid input and options absent for the current state are ignored.
 export const setOption = (
   editor: Editor,
   scope: OptionScope,
@@ -93,10 +91,6 @@ const NOOP_SCRUB: OptionScrub = {
   commit: () => undefined,
 };
 
-// Selection writes between begin and commit preview live and land as one
-// undo step; cancel restores the values from before the scrub. Tool options
-// never touch history. With `optionId`, setting any other option commits the
-// scrub first.
 export const beginOptionScrub = (
   editor: Editor,
   scope: OptionScope = "selection",
@@ -129,9 +123,6 @@ export const beginOptionScrub = (
   };
 };
 
-// A scrub left open (its control unmounted mid-drag) must not keep undo
-// coalescing: blur, history commands, and any other history-recording
-// command settle it first. The scrub's own writes pass through.
 export const commitOpenOptionScrub = (editor: Editor) => {
   const scrub = openScrubs.get(editor);
 

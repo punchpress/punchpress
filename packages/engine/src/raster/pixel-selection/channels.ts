@@ -12,11 +12,9 @@ import {
 import type { SelectionPlane } from "./plane";
 import { blobToDataUrl } from "./plane-raster-layer";
 
-/** A saved selection (Photoshop alpha channel), persisted on its plane node. */
 export type SelectionChannel = {
   id: string;
   name: string;
-  /** Plane-sized grayscale PNG data URL, white = selected. */
   src: string;
 };
 
@@ -32,7 +30,6 @@ export const getSelectionChannels = (editor: Editor): SelectionChannel[] => {
   return (node && "selectionChannels" in node && node.selectionChannels) || [];
 };
 
-/** Photoshop's default: the first unused "Alpha N". */
 export const getNextChannelName = (channels: readonly SelectionChannel[]) => {
   const names = new Set(channels.map((channel) => channel.name));
   let index = 1;
@@ -44,14 +41,12 @@ export const getNextChannelName = (channels: readonly SelectionChannel[]) => {
   return `Alpha ${index}`;
 };
 
-/** Select > Save Selection: one document history step on the plane node. */
 export const saveSelection = async (editor: Editor, name?: string) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
   const png = mask ? await editor.rasterSurface?.encodeMaskPng?.(mask) : null;
   const src = png ? await blobToDataUrl(png) : null;
 
-  // The selection or plane may have changed while the PNG encoded.
   if (
     !(plane && src && editor.getNode(plane.id)) ||
     editor.pixelSelection.getMask() !== mask
@@ -80,7 +75,6 @@ export const saveSelection = async (editor: Editor, name?: string) => {
   return channel;
 };
 
-/** Select > Load Selection: combines a saved channel into the selection. */
 export const loadSelection = async (
   editor: Editor,
   channelId: string,
@@ -133,8 +127,6 @@ export const deleteSelectionChannel = (editor: Editor, channelId: string) => {
   return true;
 };
 
-// Red carries coverage; a channel saved at another plane size anchors at
-// the plane origin and clips.
 const toCoverageMask = (
   pixels: RasterPlanePixels,
   plane: SelectionPlane

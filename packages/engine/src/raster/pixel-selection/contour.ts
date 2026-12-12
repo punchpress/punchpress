@@ -3,12 +3,6 @@ import type { SelectionMask } from "./mask";
 
 const THRESHOLD = 128;
 
-/**
- * Traces the 50% coverage boundary along pixel edges (marching squares on
- * the pixel-corner grid) into closed polylines in plane px. Each loop keeps
- * selected pixels on its right in y-down space; diagonal-only neighbors stay
- * separate loops. Cost is one pass over the mask rect plus the perimeter.
- */
 export const traceMaskContours = (
   mask: SelectionMask | null
 ): RasterPoint[][] => {
@@ -124,7 +118,6 @@ class EdgeList {
     return loops;
   }
 
-  // At a vertex shared by diagonal pixels, turn right so they stay apart.
   nextEdge(edge: number, used: Uint8Array, gridWidth: number) {
     const candidates = this.outgoing.get(this.to[edge]) || [];
     const open = candidates.filter((candidate) => !used[candidate]);

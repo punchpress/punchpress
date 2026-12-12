@@ -10,7 +10,6 @@ export const getSelectedNodeIds = (
   }
 
   const availableNodeIds = new Set(state.nodes.map((node) => node.id));
-  // Insertion-ordered: keeps the first occurrence of each available id.
   const selectedNodeIds = new Set<string>();
 
   for (const nodeId of nodeIds) {

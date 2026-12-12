@@ -1,8 +1,6 @@
 import type { PixelRegion } from "./flood";
 import { createMask, type SelectionMask, trimMask } from "./mask";
 
-// Coverage of a member / outsider by how many of its 3×3 neighborhood are
-// members: the box average, held on its own side of 50%.
 const MEMBER_COVERAGE = Uint8Array.from({ length: 10 }, (_, count) =>
   Math.max(128, Math.round((count * 255) / 9))
 );
@@ -10,12 +8,6 @@ const OUTSIDER_COVERAGE = Uint8Array.from({ length: 10 }, (_, count) =>
   Math.min(127, Math.round((count * 255) / 9))
 );
 
-/**
- * A region as a Selection Mask. Anti-aliasing softens the one-pixel band on
- * each side of the edge from a 3×3 box average while keeping members at
- * 128 or more and outsiders below 128, so the 50% outline is unchanged.
- * The plane's edge extends outward, so a region touching it stays solid.
- */
 export const regionToMask = (
   region: PixelRegion | null,
   antiAlias: boolean
@@ -37,8 +29,6 @@ export const regionToMask = (
     x: x0,
     y: y0,
   });
-  // Membership on plane row `y` for columns x0 - 1 .. x1 (shifted by one),
-  // with the plane edge repeated and outside the window empty.
   const readRow = (y: number, out: Uint8Array) => {
     const rowY = Math.min(planeHeight - 1, Math.max(0, y)) - rect.y;
 

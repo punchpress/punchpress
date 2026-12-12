@@ -2,12 +2,8 @@ import type { Editor } from "../../editor";
 import type { SvgImportResult } from "../import/svg/svg-import-types";
 import { putSvgText } from "./put-svg-text";
 
-// tldraw `TLExternalContent`: content arriving from outside the editor (drop,
-// paste, menu import, agents). Hosts replace a kind's handler to change how
-// it lands without forking the callers.
 export interface ExternalContent {
   name?: string;
-  // Centers the content here and nests it in the artboard under the point.
   point?: { x: number; y: number } | null;
   text: string;
   type: "svg-text";

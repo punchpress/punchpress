@@ -15,9 +15,6 @@ export interface Size {
 const ALIGN_FACTORS: Record<string, number> = { Max: 1, Mid: 0.5, Min: 0 };
 const WHITESPACE = /\s+/;
 
-// An `<svg>` element's viewport: its outer size, the user-space size its
-// children measure percentages against, and the matrix from user space into
-// the viewport (viewBox + preserveAspectRatio + x/y).
 export const getViewport = (element: Element, parent: Size) => {
   const viewBox = readViewBox(element);
   const width =
@@ -64,8 +61,6 @@ export const readViewBox = (element: Element) => {
   return width > 0 && height > 0 ? { height, width, x, y } : null;
 };
 
-// An outermost `<svg>` sizes itself from its viewBox or positive absolute
-// width/height; otherwise its extent is whatever it draws.
 export const hasIntrinsicSize = (root: Element) => {
   const isAbsolute = (name: string) => {
     const value = root.getAttribute(name)?.trim() ?? "";
@@ -77,7 +72,6 @@ export const hasIntrinsicSize = (root: Element) => {
   );
 };
 
-// Scales `box` into `into` per an SVG `preserveAspectRatio` value.
 export const fitBox = (
   value: string | null,
   box: Size,

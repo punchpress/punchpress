@@ -23,8 +23,6 @@ export interface BuildSvgExportOptions {
   editable?: boolean;
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
   fontFilesByFontId?: ReadonlyMap<string, string>;
-  // When exporting a single artboard as a standalone frame SVG, frame metadata
-  // rides directly on the root <svg> and its children paint at the root level.
   frameNode?: ArtboardNodeDocument | null;
   height?: number;
   offsetX?: number;
@@ -32,7 +30,6 @@ export interface BuildSvgExportOptions {
   resolveAssetHref?: (src: string, mimeType?: string) => string;
   role?: "pasteboard";
   rootId: string;
-  // Optional subset of direct children to paint under rootId (e.g. pasteboard).
   rootNodes?: readonly any[];
   width?: number;
 }
@@ -54,9 +51,6 @@ const formatAttrs = (attrs: Record<string, string>) => {
     .join("");
 };
 
-// Serializes `rootId` (one artboard) or, for the document root, everything,
-// as SVG in paint order, with `offset` mapping document space to export
-// space.
 export const buildSvgExport = (
   nodes: readonly any[],
   geometryById: Map<string, any>,
@@ -64,8 +58,6 @@ export const buildSvgExport = (
 ) => {
   const width = options.width ?? ARTBOARD_WIDTH;
   const height = options.height ?? ARTBOARD_HEIGHT;
-  // A null artboard background is transparent; only a whole-document export
-  // (no artboard) paints the stage color.
   const background =
     options.background === undefined ? "#2d2d2d" : options.background;
   const nodeById = new Map(nodes.map((node) => [node.id, node]));

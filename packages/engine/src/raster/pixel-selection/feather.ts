@@ -3,13 +3,6 @@ import { createMask, type SelectionMask, trimMask } from "./mask";
 
 const BOX_PASSES = 3;
 
-/**
- * Softens a mask edge by `radius` plane px: three box blurs of half-width
- * radius / 2 approximate a Gaussian of variance b(b + 1). Below 2 px no whole
- * box fits, so each pass mixes a 1 px box with the unblurred mask to keep
- * that variance, and Photoshop's 0.1 px minimum still softens. The mask
- * grows by the blur reach, clipped to the plane.
- */
 export const featherMask = (
   mask: SelectionMask | null,
   radius: number

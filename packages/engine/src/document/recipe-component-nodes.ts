@@ -10,19 +10,6 @@ import type { BoundsEdges, Point } from "../nodes/primitives/geometry-types";
 import { createId } from "../nodes/text/model";
 import { getSelectionBounds } from "../selection/selection-bounds";
 
-/**
- * Converts a parsed SVG document's nodes into a flat node array suitable
- * for `editor.insertNodes`: artboards are stripped, all surviving top-level
- * nodes are reparented under one fresh group, and every node gets a fresh id
- * so repeated inserts never collide. Content is re-centered on
- * `targetCenter`.
- *
- * Node transforms are canvas-space (see `toWorldFrame` /
- * `toTransformedWorldFrame` in `nodes/node-frame-utils.ts`, which read a
- * node's own `transform.x/y` with no parent-chain composition) — so artboard
- * children keep valid coordinates once the artboard node itself is dropped.
- */
-
 const isArtboardNode = (node: NodeDocument): node is ArtboardNodeDocument =>
   node.type === "artboard";
 
@@ -60,11 +47,6 @@ const getApproximateContentBox = (
   };
 };
 
-// Determines the content box used to center the recipe on drop.
-// Single-artboard recipes use the artboard frame exactly; anything else
-// (no artboard, or multiple artboards) falls back to an approximation from
-// node transform x/y min/max — this ignores node size, so it's only a rough
-// center for multi-artboard or artboard-less recipes.
 const getContentBox = (nodes: readonly NodeDocument[]): BoundsEdges | null => {
   const artboardBoxes = getArtboardContentBoxes(nodes);
 
@@ -86,13 +68,6 @@ const hasEmptyImageSrc = (node: NodeDocument) => {
   return node.type === "image" && !node.src;
 };
 
-/**
- * Converts a recipe document into component nodes for insertion into the
- * current document as a single frameless group.
- *
- * Returns `{ nodes, skippedImageCount }`. `nodes` is empty when there is no
- * content left to insert (e.g. an artboard-only recipe with no children).
- */
 export const recipeToComponentNodes = (
   document: { nodes: readonly NodeDocument[] },
   { targetCenter }: { targetCenter?: Point | null } = {}
@@ -162,8 +137,6 @@ export const recipeToComponentNodes = (
   };
 };
 
-// Recentering waits for measurable bounds because text bounds depend on font
-// loading; shapes/vectors measure synchronously on the first attempt.
 const RECENTER_FRAME_BUDGET = 60;
 
 const recenterInsertedGroup = (
@@ -192,9 +165,6 @@ const recenterInsertedGroup = (
         editor.selectedNodeIds.length === 1 &&
         editor.selectedNodeIds[0] === groupId;
 
-      // moveSelectionBy is the sanctioned group-move (shifts descendants);
-      // if the user already changed selection, leave the content where it is
-      // rather than yanking their new selection around.
       if (isGroupStillSelected) {
         editor.moveSelectionBy(delta);
       }
@@ -212,12 +182,6 @@ const recenterInsertedGroup = (
   }
 };
 
-/**
- * Inserts component nodes produced by `recipeToComponentNodes` at a drop
- * point: the group is parented into the topmost artboard under the point
- * (matching how placement tools parent new nodes), and the content is
- * recentered on the point using measured bounds once they are available.
- */
 export const insertComponentNodes = (
   editor: Editor,
   nodes: NodeDocument[],
