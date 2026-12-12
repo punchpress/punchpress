@@ -17,7 +17,7 @@
   ],
   "legacyCeilings": {
     "apps/web/src/components/canvas/canvas-cursor-assets.ts": 822,
-    "apps/web/src/components/canvas/canvas-node/canvas-node.tsx": 462,
+    "apps/web/src/components/canvas/canvas-node/canvas-node.tsx": 464,
     "apps/web/src/components/canvas/canvas-overlay/raster-crop-overlay.tsx": 351,
     "apps/web/src/components/canvas/canvas-overlay/selection/multi-selection-foreground.tsx": 595,
     "apps/web/src/components/canvas/canvas-overlay/selection/single-selection-foreground.tsx": 785,

@@ -172,9 +172,11 @@ const CanvasNodeShell = ({
                   nodeId,
                   event
                 );
-                const node = editor.getNode(interactionNodeId);
+                const node = interactionNodeId
+                  ? editor.getNode(interactionNodeId)
+                  : null;
 
-                if (!node) {
+                if (!(interactionNodeId && node)) {
                   clearSelectionFromUnpaintedNodeHit({
                     activeTool,
                     editor,

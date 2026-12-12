@@ -75,9 +75,13 @@ const getCanvasEditingEntryNodeId = (
 
 export const openCanvasNodeEditingMode = (
   editor: Editor,
-  nodeId: string,
+  nodeId: string | null | undefined,
   options: { clientPoint?: { x: number; y: number } | null } = {}
 ) => {
+  if (!nodeId) {
+    return false;
+  }
+
   const targetNodeId = getCanvasEditingEntryNodeId(
     editor,
     nodeId,

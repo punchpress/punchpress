@@ -60,8 +60,8 @@ vertical domains:
 
 Tracked debt being burned down toward the invariants above:
 
-- **TypeScript strictness:** All 11 workspaces are wired into root `bun run typecheck`; 9 of 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `apps/desktop`, `apps/sync-server`) now enforce `strict: true`, leaving only `apps/web` and `packages/react` (queued after `canvas/`).
+- **TypeScript strictness:** **11 of 11 workspaces `strict: true` (DONE!)** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) now enforce `strict: true` and are wired into root `bun run typecheck`.
 - **Monolithic `Editor`:** `packages/engine/src/editor.ts` is ~3.5k LoC and must be split into thin delegation over vertical domain slices.
 - **Paper.js in UI layer (`no-paper-in-components`):** **0 (DONE!)** — the Paper.js vector-path editing subsystem now lives in `packages/engine/src/tools/vector-path/`, with `apps/web/src/components/canvas/canvas-overlay/vector-path/` reduced to thin declarative React overlays.
-- **Scattered React effects:** 101 `useEffect` calls in `apps/web/src/` to be consolidated into `editor-react/` and `platform/` (0 in `components/`).
+- **Scattered React effects (`no-use-effect-in-components`):** **0 in `components/` (DONE!)** — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`, with 0 `useEffect` calls remaining in `apps/web/src/components/`.
 - **Horizontal engine folders:** 34 top-level folders in `packages/engine/src/` collapsing into the 9 vertical domains above.

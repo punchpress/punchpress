@@ -42,7 +42,7 @@ export const getActiveTextPathHandleCursorToken = (role: string) => {
   return getTextPathHandleCursorToken(role);
 };
 
-export const getVectorPathCursorToken = (mode: string) => {
+export const getVectorPathCursorToken = (mode: string | null | undefined) => {
   if (mode === "body") {
     return CANVAS_CURSOR_TOKENS.vectorPathBody;
   }
@@ -58,7 +58,9 @@ export const getVectorPathCursorToken = (mode: string) => {
   return null;
 };
 
-export const getActiveVectorPathCursorToken = (mode: string) => {
+export const getActiveVectorPathCursorToken = (
+  mode: string | null | undefined
+) => {
   if (mode === "body") {
     return CANVAS_CURSOR_TOKENS.vectorPathBodyActive;
   }
