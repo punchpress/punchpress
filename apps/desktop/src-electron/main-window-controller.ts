@@ -1,18 +1,14 @@
 import path from "node:path";
-import { BrowserWindow, session, shell } from "electron";
 import {
-  DOCUMENT_BEFORE_CLOSE_CHANNEL,
-  DOCUMENT_OPENED_CHANNEL,
-  DOCUMENT_RECENT_DOCUMENTS_CHANGED_CHANNEL,
-} from "./desktop-channels.js";
+  DESKTOP_EVENT_CHANNELS,
+  type DesktopEventArgs,
+  type DesktopEventChannel,
+  type DesktopOpenedItem,
+} from "@punchpress/desktop-ipc";
+import { BrowserWindow, session, shell } from "electron";
 import { isAllowedExternalUrl } from "./helpers/external-links.js";
-import type {
-  DesktopOpenedImage,
-  DesktopOpenedMultiFilePayload,
-} from "./openable-files.js";
-import type { DesktopOpenedDocument } from "./recent-documents.js";
+import { sendDesktopEvent } from "./typed-ipc.js";
 import { isDev } from "./utils/is-dev.js";
-import type { DesktopOpenedFolderPayload } from "./workspace-folders.js";
 
 type CloseAction = "quit" | "quit-and-install" | "window";
 
@@ -35,13 +31,15 @@ export const createMainWindowController = () => {
   let pendingCloseAction: CloseAction | null = null;
   let pendingCloseRequestId: number | null = null;
 
-  const sendToRenderer = (channel: string, payload?: unknown) => {
-    if (payload === undefined) {
-      mainWindow?.webContents.send(channel);
+  const sendToRenderer = <Channel extends DesktopEventChannel>(
+    channel: Channel,
+    ...args: DesktopEventArgs<Channel>
+  ) => {
+    if (!mainWindow) {
       return;
     }
 
-    mainWindow?.webContents.send(channel, payload);
+    sendDesktopEvent(mainWindow.webContents, channel, ...args);
   };
 
   const focusMainWindow = () => {
@@ -73,8 +71,9 @@ export const createMainWindowController = () => {
     nextCloseRequestId += 1;
     pendingCloseRequestId = nextCloseRequestId;
     pendingCloseAction = closeAction;
-    mainWindow.webContents.send(
-      DOCUMENT_BEFORE_CLOSE_CHANNEL,
+    sendDesktopEvent(
+      mainWindow.webContents,
+      DESKTOP_EVENT_CHANNELS.documentBeforeClose,
       nextCloseRequestId
     );
     return true;
@@ -220,18 +219,12 @@ export const createMainWindowController = () => {
     return true;
   };
 
-  const sendOpenedDocument = (
-    openedDocument:
-      | DesktopOpenedDocument
-      | DesktopOpenedFolderPayload
-      | DesktopOpenedImage
-      | DesktopOpenedMultiFilePayload
-  ) => {
-    sendToRenderer(DOCUMENT_OPENED_CHANNEL, openedDocument);
+  const sendOpenedDocument = (openedDocument: DesktopOpenedItem) => {
+    sendToRenderer(DESKTOP_EVENT_CHANNELS.documentOpenFile, openedDocument);
   };
 
   const sendRecentDocumentsChanged = () => {
-    sendToRenderer(DOCUMENT_RECENT_DOCUMENTS_CHANGED_CHANNEL);
+    sendToRenderer(DESKTOP_EVENT_CHANNELS.documentRecentDocumentsChanged);
   };
 
   const requestAppQuit = () => {

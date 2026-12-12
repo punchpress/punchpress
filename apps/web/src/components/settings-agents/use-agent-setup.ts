@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   DesktopAgentId,
   DesktopAgentSetupSnapshot,
-} from "@/platform/electron";
+} from "@punchpress/desktop-ipc";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type AgentEditOperation = "add" | "remove";
 

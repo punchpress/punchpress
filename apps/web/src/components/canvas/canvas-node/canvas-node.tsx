@@ -475,7 +475,7 @@ const CanvasNodeArt = memo(function CanvasNodeArt({
   renderRootNodeId,
   renderTree,
   width,
-}) {
+}: Record<string, any>) {
   // Gradient ids are scoped to this mounted SVG.
   const idPrefix = `pp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-`;
   let renderedContent: ReactNode = null;

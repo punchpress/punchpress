@@ -16,9 +16,9 @@
     "scripts/**/*.{ts,tsx}"
   ],
   "legacyCeilings": {
-    "apps/desktop/src-electron/application-menu.ts": 536,
-    "apps/desktop/src-electron/document-opening.ts": 381,
-    "apps/desktop/src-electron/index.ts": 322,
+    "apps/desktop/src-electron/application-menu.ts": 527,
+    "apps/desktop/src-electron/document-opening.ts": 374,
+    "apps/desktop/src-electron/index.ts": 319,
     "apps/web/src/components/assets/asset-search-panel.tsx": 352,
     "apps/web/src/components/canvas/canvas-brush-cursor.tsx": 307,
     "apps/web/src/components/canvas/canvas-cursor-assets.ts": 822,
@@ -90,7 +90,7 @@
     "packages/engine/src/input/keyboard-shortcuts.ts": 440,
     "packages/engine/src/inspection/selection-colors.ts": 477,
     "packages/engine/src/inspection/selection-properties.ts": 365,
-    "packages/engine/src/managers/font-manager.ts": 304,
+    "packages/engine/src/managers/font-manager.ts": 303,
     "packages/engine/src/managers/pixel-selection-manager.ts": 648,
     "packages/engine/src/masks/mask-paint-surface.ts": 385,
     "packages/engine/src/masks/mask-rebase.ts": 328,

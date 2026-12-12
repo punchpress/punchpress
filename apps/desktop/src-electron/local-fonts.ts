@@ -1,11 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { ipcMain } from "electron";
+import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";
 import opentype from "opentype.js";
+import { handleDesktopInvoke } from "./typed-ipc.js";
 
-const LIST_LOCAL_FONTS_CHANNEL = "fonts:list";
-const READ_LOCAL_FONT_CHANNEL = "fonts:read";
 const FONT_EXTENSIONS = new Set([".otf", ".ttf"]);
 const FONT_DIRECTORIES = [
   "/System/Library/Fonts",
@@ -28,11 +27,15 @@ const createFontId = (value: { postscriptName: string }) => {
   return value.postscriptName.trim().toLowerCase();
 };
 
-const toArrayBuffer = (value: Buffer) => {
-  return value.buffer.slice(
-    value.byteOffset,
-    value.byteOffset + value.byteLength
-  );
+const toArrayBuffer = (value: Buffer): ArrayBuffer => {
+  if (value.buffer instanceof ArrayBuffer) {
+    return value.buffer.slice(
+      value.byteOffset,
+      value.byteOffset + value.byteLength
+    );
+  }
+
+  return new Uint8Array(value).buffer;
 };
 
 const getNameRecordValue = (
@@ -134,7 +137,7 @@ const getFontIndex = () => {
 };
 
 export const registerLocalFontHandlers = () => {
-  ipcMain.handle(LIST_LOCAL_FONTS_CHANNEL, async () => {
+  handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.fontsList, async () => {
     const fontIndex = await getFontIndex();
 
     return [...fontIndex.values()]
@@ -148,19 +151,22 @@ export const registerLocalFontHandlers = () => {
       .sort((left, right) => left.fullName.localeCompare(right.fullName));
   });
 
-  ipcMain.handle(READ_LOCAL_FONT_CHANNEL, async (_event, fontId: unknown) => {
-    if (typeof fontId !== "string" || fontId.trim().length === 0) {
-      return null;
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.fontsRead,
+    async (_event, fontId) => {
+      if (typeof fontId !== "string" || fontId.trim().length === 0) {
+        return null;
+      }
+
+      const fontIndex = await getFontIndex();
+      const indexedFont = fontIndex.get(fontId.trim().toLowerCase());
+
+      if (!indexedFont) {
+        return null;
+      }
+
+      const bytes = await readFile(indexedFont.filePath);
+      return new Uint8Array(bytes);
     }
-
-    const fontIndex = await getFontIndex();
-    const indexedFont = fontIndex.get(fontId.trim().toLowerCase());
-
-    if (!indexedFont) {
-      return null;
-    }
-
-    const bytes = await readFile(indexedFont.filePath);
-    return new Uint8Array(bytes);
-  });
+  );
 };

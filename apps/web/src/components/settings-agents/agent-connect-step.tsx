@@ -1,4 +1,4 @@
-import type { DesktopAgentStatus } from "@/platform/electron";
+import type { DesktopAgentStatus } from "@punchpress/desktop-ipc";
 import { AgentConnectAction } from "./agent-connect-action";
 import { AgentFallback } from "./agent-fallback";
 import {

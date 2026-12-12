@@ -1,3 +1,4 @@
+import type { DesktopOpenedFolderResult } from "@punchpress/desktop-ipc";
 import {
   type FolderWorkspaceBundle,
   type OpenedFolderContents,
@@ -9,7 +10,6 @@ import {
   PUNCH_PASTEBOARD_FILE_NAME,
   PUNCH_WORKSPACE_FILE_NAME,
 } from "@punchpress/punch-schema";
-import type { DesktopOpenedFolderResult } from "./electron";
 
 export type PunchFolderHandle = FileSystemDirectoryHandle | string | null;
 

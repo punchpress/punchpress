@@ -1,4 +1,5 @@
 import path from "node:path";
+import type { DesktopOpenedItem } from "@punchpress/desktop-ipc";
 import {
   fetchOpenLinkImage,
   parseOpenLink,
@@ -6,27 +7,19 @@ import {
   validateOpenLinkPaths,
 } from "./open-links.js";
 import {
-  type DesktopOpenedImage,
-  type DesktopOpenedMultiFilePayload,
   getOpenableFileKind,
   readImageAtPath,
   readMultiFileAtPaths,
 } from "./openable-files.js";
 import {
   clearRecentDocuments,
-  type DesktopOpenedDocument,
   openDocumentAtPath,
   openRecentDocument,
 } from "./recent-documents.js";
-import type { DesktopOpenedFolderPayload } from "./workspace-folders.js";
 
 const DEFAULT_OPEN_FILE_BATCH_DELAY_MS = 40;
 
-type OpenedFile =
-  | DesktopOpenedDocument
-  | DesktopOpenedFolderPayload
-  | DesktopOpenedImage
-  | DesktopOpenedMultiFilePayload;
+type OpenedFile = DesktopOpenedItem;
 
 interface CreateDocumentOpeningControllerOptions {
   emitOpenedDocument: (openedDocument: OpenedFile) => void;

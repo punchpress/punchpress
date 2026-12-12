@@ -227,7 +227,7 @@ export const CanvasMultiSelectionForeground = ({
     const previewTransform =
       selectionPreview.resizeBounds || selectionPreview.rotation
         ? `rotate(${previewRotation}deg)`
-        : hostRect.transform;
+        : (hostRect as { transform?: string }).transform;
 
     return {
       ...hostRect,

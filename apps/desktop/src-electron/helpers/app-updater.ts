@@ -1,22 +1,12 @@
+import type { DesktopUpdateStatus } from "@punchpress/desktop-ipc";
 import { app, dialog } from "electron";
 import updaterPackage from "electron-updater";
+
+export type { DesktopUpdateStatus };
 
 const { autoUpdater } = updaterPackage;
 
 const UPDATE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
-
-export type DesktopUpdateStatus =
-  | { phase: "idle" }
-  | { phase: "checking"; initiation: "automatic" | "manual" }
-  | {
-      phase: "downloading";
-      initiation: "automatic" | "manual";
-      percent: number;
-      version: string | null;
-    }
-  | { phase: "ready"; version: string | null }
-  | { phase: "up-to-date" }
-  | { phase: "error" };
 
 let isUpdaterInitialized = false;
 let areUpdaterListenersRegistered = false;

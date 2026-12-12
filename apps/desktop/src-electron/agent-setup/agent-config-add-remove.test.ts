@@ -13,9 +13,9 @@ import {
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import type { DesktopAgentId as AgentId } from "@punchpress/desktop-ipc";
 import { type EditAction, editAgentConfig } from "./agent-config-edit";
 import { getAgentSetupSnapshot } from "./agent-setup-snapshot";
-import type { AgentId } from "./agent-setup-types";
 
 const URL = "http://127.0.0.1:29981/mcp";
 

@@ -13,7 +13,7 @@ export default defineConfig({
         },
       },
     },
-    plugins: [externalizeDepsPlugin()],
+    plugins: [externalizeDepsPlugin({ exclude: ["@punchpress/desktop-ipc"] })],
   },
   preload: {
     build: {
@@ -28,7 +28,7 @@ export default defineConfig({
         },
       },
     },
-    plugins: [externalizeDepsPlugin()],
+    plugins: [externalizeDepsPlugin({ exclude: ["@punchpress/desktop-ipc"] })],
   },
   renderer: {
     cacheDir: resolve(__dirname, "node_modules/.vite-electron-renderer"),

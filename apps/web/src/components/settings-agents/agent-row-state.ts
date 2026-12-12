@@ -1,7 +1,7 @@
 import type {
   DesktopAgentSetupSnapshot,
   DesktopAgentStatus,
-} from "@/platform/electron";
+} from "@punchpress/desktop-ipc";
 
 export type AgentConnectState =
   | { kind: "not-added" }

@@ -68,7 +68,11 @@ const getCanvasEditingEntryNodeId = (editor, nodeId, clientPoint) => {
   return editor.getPathEditingEntryNodeId(targetHitNodeId) || targetHitNodeId;
 };
 
-export const openCanvasNodeEditingMode = (editor, nodeId, options = {}) => {
+export const openCanvasNodeEditingMode = (
+  editor,
+  nodeId,
+  options: { clientPoint?: any } = {}
+) => {
   const targetNodeId = getCanvasEditingEntryNodeId(
     editor,
     nodeId,

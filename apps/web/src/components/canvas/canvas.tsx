@@ -436,8 +436,8 @@ export const Canvas = () => {
         onDragOverCapture={handleCanvasDragOver}
         onDropCapture={handleCanvasDrop}
         onPointerDownCapture={handleCanvasPointerDown}
-        onPointerLeave={(event) => {
-          penHover.handlePointerLeave(event);
+        onPointerLeave={() => {
+          penHover.handlePointerLeave();
           editor.setPointer(null);
         }}
         onPointerMoveCapture={(event) => {

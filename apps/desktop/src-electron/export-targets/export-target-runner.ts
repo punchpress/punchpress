@@ -2,13 +2,13 @@ import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isAllowedExternalUrl } from "../helpers/external-links.js";
-import type { WorkspaceWriteFileEntry } from "../workspace-folders.js";
-import { buildExportCommandInvocation } from "./command-parser.js";
 import type {
-  ExportTarget,
-  ExportTargetRunResult,
-} from "./export-target-types.js";
+  DesktopExportTarget,
+  DesktopExportTargetRunResult,
+  DesktopWorkspaceWriteFileEntry,
+} from "@punchpress/desktop-ipc";
+import { isAllowedExternalUrl } from "../helpers/external-links.js";
+import { buildExportCommandInvocation } from "./command-parser.js";
 
 const DEFAULT_COMMAND_TIMEOUT_MS = 120_000;
 const MAX_OUTPUT_BUFFER_BYTES = 10 * 1024 * 1024;
@@ -32,7 +32,7 @@ const resolveSafeBundleChildPath = (
 };
 
 export const writeExportBundleDirectory = async (
-  files: readonly WorkspaceWriteFileEntry[],
+  files: readonly DesktopWorkspaceWriteFileEntry[],
   tempBaseDir = os.tmpdir()
 ): Promise<string> => {
   const bundleDir = await mkdtemp(path.join(tempBaseDir, "punchpress-export-"));
@@ -174,9 +174,9 @@ const execExportCommand = (
 };
 
 export interface RunExportTargetOptions {
-  files: readonly WorkspaceWriteFileEntry[];
+  files: readonly DesktopWorkspaceWriteFileEntry[];
   frameCount: number;
-  target: ExportTarget;
+  target: DesktopExportTarget;
   tempBaseDir?: string;
   timeoutMs?: number;
 }
@@ -187,7 +187,7 @@ export const runExportTarget = async ({
   target,
   tempBaseDir,
   timeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
-}: RunExportTargetOptions): Promise<ExportTargetRunResult> => {
+}: RunExportTargetOptions): Promise<DesktopExportTargetRunResult> => {
   let bundleDir: string | null = null;
 
   try {

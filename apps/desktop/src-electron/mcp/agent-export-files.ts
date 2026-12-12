@@ -1,19 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { app, ipcMain } from "electron";
+import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";
+import { app } from "electron";
+import { handleDesktopInvoke } from "../typed-ipc.js";
 
 // Cape `export_frame`: files land in Downloads unless the agent names a folder.
 export const registerAgentExportHandler = () => {
-  ipcMain.handle(
-    "agent:write-export",
-    async (
-      _event,
-      {
-        bytes,
-        fileName,
-        folder,
-      }: { bytes: Uint8Array; fileName: string; folder?: string }
-    ) => {
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.agentWriteExport,
+    async (_event, { bytes, fileName, folder }) => {
       if (folder && !path.isAbsolute(folder)) {
         throw new Error(
           `Export folder must be an absolute path, got ${folder}.`

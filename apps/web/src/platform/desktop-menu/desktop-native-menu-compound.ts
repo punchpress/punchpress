@@ -1,11 +1,11 @@
+import type {
+  DesktopMenuChoiceState,
+  DesktopVectorCompoundOperation,
+} from "@punchpress/desktop-ipc";
 import {
   getCompoundVectorOperationTarget,
   isBooleanVectorCompoundOperation,
 } from "../../lib/vector-compound-operation";
-import type {
-  DesktopMenuChoiceState,
-  DesktopVectorCompoundOperation,
-} from "./desktop-native-menu-types";
 
 export const getDesktopCompoundVectorSelection = (
   editor,

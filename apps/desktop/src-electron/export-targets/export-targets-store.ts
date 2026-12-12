@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type {
+  DesktopExportTarget,
+  DesktopExportTargetInput,
+} from "@punchpress/desktop-ipc";
 import { app } from "electron";
-import type { ExportTarget, ExportTargetInput } from "./export-target-types.js";
 
 const EXPORT_TARGETS_FILE_NAME = "export-targets.json";
 
@@ -10,7 +13,7 @@ const getDefaultStoragePath = () => {
   return path.join(app.getPath("userData"), EXPORT_TARGETS_FILE_NAME);
 };
 
-const isExportTargetRecord = (value: unknown): value is ExportTarget => {
+const isExportTargetRecord = (value: unknown): value is DesktopExportTarget => {
   if (!(value && typeof value === "object")) {
     return false;
   }
@@ -28,12 +31,12 @@ const isExportTargetRecord = (value: unknown): value is ExportTarget => {
   );
 };
 
-const normalizeStoredTargets = (value: unknown): ExportTarget[] => {
+const normalizeStoredTargets = (value: unknown): DesktopExportTarget[] => {
   if (!Array.isArray(value)) {
     return [];
   }
 
-  const targets: ExportTarget[] = [];
+  const targets: DesktopExportTarget[] = [];
   const seenIds = new Set<string>();
 
   for (const entry of value) {
@@ -59,7 +62,9 @@ const normalizeStoredTargets = (value: unknown): ExportTarget[] => {
   return targets;
 };
 
-const normalizeTargetInput = (input: ExportTargetInput): ExportTarget => {
+const normalizeTargetInput = (
+  input: DesktopExportTargetInput
+): DesktopExportTarget => {
   const name = typeof input?.name === "string" ? input.name.trim() : "";
   const command =
     typeof input?.command === "string" ? input.command.trim() : "";
@@ -95,7 +100,7 @@ const normalizeTargetInput = (input: ExportTargetInput): ExportTarget => {
 export const createExportTargetsStore = (
   getStoragePath: () => string = getDefaultStoragePath
 ) => {
-  const list = async (): Promise<ExportTarget[]> => {
+  const list = async (): Promise<DesktopExportTarget[]> => {
     try {
       const raw = await readFile(getStoragePath(), "utf8");
       return normalizeStoredTargets(JSON.parse(raw));
@@ -108,7 +113,7 @@ export const createExportTargetsStore = (
     }
   };
 
-  const writeAll = async (targets: ExportTarget[]) => {
+  const writeAll = async (targets: DesktopExportTarget[]) => {
     const storagePath = getStoragePath();
     await mkdir(path.dirname(storagePath), { recursive: true });
     await writeFile(
@@ -119,7 +124,9 @@ export const createExportTargetsStore = (
     return targets;
   };
 
-  const save = async (input: ExportTargetInput): Promise<ExportTarget[]> => {
+  const save = async (
+    input: DesktopExportTargetInput
+  ): Promise<DesktopExportTarget[]> => {
     const normalized = normalizeTargetInput(input);
     const current = await list();
     const existingIndex = current.findIndex(
@@ -136,13 +143,15 @@ export const createExportTargetsStore = (
     return writeAll(next);
   };
 
-  const remove = async (targetId: string): Promise<ExportTarget[]> => {
+  const remove = async (targetId: string): Promise<DesktopExportTarget[]> => {
     const current = await list();
     const next = current.filter((target) => target.id !== targetId);
     return writeAll(next);
   };
 
-  const findById = async (targetId: string): Promise<ExportTarget | null> => {
+  const findById = async (
+    targetId: string
+  ): Promise<DesktopExportTarget | null> => {
     const current = await list();
     return current.find((target) => target.id === targetId) ?? null;
   };

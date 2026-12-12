@@ -1,4 +1,4 @@
-import type { DesktopAgentStatus } from "@/platform/electron";
+import type { DesktopAgentStatus } from "@punchpress/desktop-ipc";
 import { CodeSnippet } from "./code-snippet";
 
 export const AgentFallback = ({ agent }: { agent: DesktopAgentStatus }) => {

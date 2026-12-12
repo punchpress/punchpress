@@ -1,3 +1,4 @@
+import type { DesktopUpdateStatus } from "@punchpress/desktop-ipc";
 import { useEffect, useState } from "react";
 import { ExportIcon } from "@/components/icons/documents";
 import { Icon as GlyphView } from "@/components/icons/icon";
@@ -5,7 +6,6 @@ import { ErrorIcon, LoadingIcon, SuccessIcon } from "@/components/icons/status";
 import { Button } from "@/components/ui/button";
 import { useDesktopUpdateStatus } from "@/hooks/use-desktop-update-status";
 import { cn } from "@/lib/utils";
-import type { DesktopUpdateStatus } from "@/platform/electron";
 
 export const DesktopUpdateIndicator = () => {
   const { isDesktopShell, restartToUpdate, status } = useDesktopUpdateStatus();
