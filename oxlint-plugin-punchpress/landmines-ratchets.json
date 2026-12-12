@@ -20,7 +20,6 @@
       "apps/web/tests/e2e/font-access-preservation.spec.ts": 1,
       "apps/web/tests/e2e/helpers/editor.ts": 1,
       "apps/web/tests/e2e/high-zoom-pixel-grid.spec.ts": 2,
-      "apps/web/tests/e2e/mask-canvas.spec.ts": 1,
       "apps/web/tests/e2e/raster-space-pan-presentation.spec.ts": 1,
       "apps/web/tests/e2e/selection-drag-threshold.spec.ts": 1,
       "apps/web/tests/e2e/shape-node-transform.spec.ts": 1,
@@ -72,7 +71,6 @@
   },
   "noTestDoublesLegacyFiles": [
     "apps/web/tests/e2e/continuous-zoom-raster.spec.ts",
-    "apps/web/tests/e2e/mask-canvas.spec.ts",
     "apps/web/tests/editor-contract/platform/local-fonts.test.ts",
     "apps/web/tests/editor-contract/platform/web-document-files.test.ts",
     "apps/web/tests/editor-contract/svg-import-headless.test.ts",

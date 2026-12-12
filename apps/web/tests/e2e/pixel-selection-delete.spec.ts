@@ -9,23 +9,23 @@ import {
 
 const RASTER_ID = "painted-raster";
 
+const createPaintedNode = (src: string) => ({
+  assetId: "asset-painted-raster",
+  height: 256,
+  id: RASTER_ID,
+  mimeType: "image/png",
+  name: "Painted",
+  opacity: 1,
+  parentId: "root",
+  src,
+  transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
+  type: "image",
+  visible: true,
+  width: 256,
+});
+
 const createPaintedDocument = (src: string) =>
-  createPunchFileFromNodes([
-    {
-      assetId: "asset-painted-raster",
-      height: 256,
-      id: RASTER_ID,
-      mimeType: "image/png",
-      name: "Painted",
-      opacity: 1,
-      parentId: "root",
-      src,
-      transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 320, y: 220 },
-      type: "image",
-      visible: true,
-      width: 256,
-    },
-  ] as never);
+  createPunchFileFromNodes([createPaintedNode(src)] as never);
 
 test(
   "Delete clears marquee-selected pixels, Shift+F5 opens Fill, and Cmd+J lifts them to a new layer",
@@ -196,7 +196,7 @@ test(
           width: 256,
         },
         {
-          ...JSON.parse(createPaintedDocument(src)).nodes[0],
+          ...createPaintedNode(src),
           parentId: "frame",
         },
       ] as never)

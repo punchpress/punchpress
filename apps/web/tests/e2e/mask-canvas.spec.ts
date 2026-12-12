@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createDefaultShapeNode } from "@punchpress/engine";
+import { createDefaultShapeNode, PERF_COUNTERS } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 import { decodePng, encodePngDataUrl } from "./helpers/png";
@@ -42,7 +42,7 @@ const open = async (page: Page, nodes: unknown[]) => {
   await gotoEditor(page);
   await loadDocument(page, createPunchFileFromNodes(nodes as never));
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
-  await setViewport(page, { x: -200, y: -200, zoom: 1 });
+  await setViewport(page, { x: -260, y: -200, zoom: 1 });
 };
 
 const settle = (page: Page) =>
@@ -288,7 +288,7 @@ test(
         node.id === "board" ? { ...node, background: "#ffffff" } : node
       )
     );
-    await setViewport(page, { x: -100, y: -100, zoom: 1 });
+    await setViewport(page, { x: -260, y: -140, zoom: 1 });
 
     expect(
       await getExportDifference(page, { height: 100, width: 340 })
@@ -326,7 +326,7 @@ test(
         transform: at(60, 10),
       }),
     ]);
-    await setViewport(page, { x: -100, y: -100, zoom: 1 });
+    await setViewport(page, { x: -260, y: -140, zoom: 1 });
 
     expect(
       await readCanvas(page, [
@@ -583,27 +583,63 @@ test(
       ...leaves,
     ]);
     await page.evaluate(() => {
+      window.__PUNCHPRESS_PERF__?.setHudOpen(true);
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("group");
       editor?.addMask("hide");
       editor?.setMask({ density: 0.5 }, "group");
     });
-    await page.waitForTimeout(1000);
 
-    const paints = await page.evaluate(async () => {
-      const { prototype } = CanvasRenderingContext2D;
-      const drawImage = prototype.drawImage;
-      let count = 0;
+    const getCompositePaintCount = () =>
+      page.evaluate((counterKey) => {
+        const frames =
+          window.__PUNCHPRESS_PERF__?.getLiveFramesSnapshot?.() ?? [];
 
-      prototype.drawImage = function (...args) {
-        count += 1;
-        return drawImage.apply(this, args as never);
+        return frames.reduce(
+          (total, frame) => total + (frame.counters?.[counterKey] ?? 0),
+          0
+        );
+      }, PERF_COUNTERS.renderCompositePaint);
+
+    await expect.poll(getCompositePaintCount).toBeGreaterThan(0);
+
+    const idlePaints = await page.evaluate(async (counterKey) => {
+      const readPaintCount = () => {
+        const frames =
+          window.__PUNCHPRESS_PERF__?.getLiveFramesSnapshot?.() ?? [];
+
+        return frames.reduce(
+          (total, frame) => total + (frame.counters?.[counterKey] ?? 0),
+          0
+        );
       };
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      prototype.drawImage = drawImage;
-      return count;
-    });
+      const waitFrames = async (count: number) => {
+        for (let index = 0; index < count; index += 1) {
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+          });
+        }
+      };
 
-    expect(paints).toBe(0);
+      let previous = readPaintCount();
+
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await waitFrames(4);
+        const current = readPaintCount();
+
+        if (current === previous) {
+          break;
+        }
+
+        previous = current;
+      }
+
+      const before = readPaintCount();
+
+      await waitFrames(30);
+      return readPaintCount() - before;
+    }, PERF_COUNTERS.renderCompositePaint);
+
+    expect(idlePaints).toBe(0);
   }
 );

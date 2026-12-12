@@ -171,7 +171,7 @@ export const CanvasSelectionMarquee = () => {
         onDragStart={(event) => {
           const inputEvent = event.inputEvent as PointerEvent;
           if (
-            startsOutsideEditor(inputEvent, container) ||
+            startsOutsideEditor(inputEvent, hostElement ?? container) ||
             spacePressed ||
             editingNodeId ||
             pathEditingNodeId ||
