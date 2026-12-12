@@ -29,6 +29,9 @@ export const renderFramePng = async (
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Could not create 2D rendering context.");
+  }
   const image = await loadSvgImage(svg);
 
   context.drawImage(

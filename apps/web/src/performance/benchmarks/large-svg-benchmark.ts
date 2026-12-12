@@ -1,132 +1,24 @@
+import type {
+  PerformanceBenchmarkDefinition,
+  ResolvedPerformanceBenchmarkOptions,
+} from "../performance-benchmark-types";
 import {
-  incrementPerfCounter,
-  measurePerf,
-  PERF_COUNTERS,
-  PERF_SPANS,
-} from "@punchpress/engine";
-import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
-import { importSvgNodes } from "./import-svg-nodes";
+  getBenchmarkSelectionColor,
+  getLargeSvgRootId,
+  getRootSelectionBounds,
+  recordLargeSvgStats,
+  setupLargeSvgDocument,
+} from "./large-svg-benchmark-helpers";
 import {
   captureViewportHost,
   getPanCamera,
-  positionViewport,
   probeViewportTrajectory,
 } from "./viewport-motion";
 
-const LARGE_SVG_URL = "/performance/large-svg.svg";
-
-let largeSvgSourcePromise: Promise<string> | null = null;
-
-const getLargeSvgSource = () => {
-  largeSvgSourcePromise ??= fetch(LARGE_SVG_URL).then((response) => {
-    if (!response.ok) {
-      throw new Error(`Unable to load large SVG fixture: ${response.status}`);
-    }
-
-    return response.text();
-  });
-
-  return largeSvgSourcePromise;
-};
-
-export const recordLargeSvgStats = (editor) => {
-  const pathNodeCount = editor.nodes.filter(
-    (node) => node.type === "path"
-  ).length;
-  const groupNodeCount = editor.nodes.filter(
-    (node) => node.type === "group"
-  ).length;
-  const canvasNodeCount =
-    typeof document === "undefined"
-      ? 0
-      : document.querySelectorAll(".canvas-node").length;
-  const imageSurfaceCount =
-    typeof document === "undefined"
-      ? 0
-      : document.querySelectorAll(".canvas-node-layer image").length;
-  const rasterSurfaceCount =
-    typeof document === "undefined"
-      ? 0
-      : document.querySelectorAll(
-          '.canvas-node-layer image[data-render-surface="raster"]'
-        ).length;
-  const renderedPathCount =
-    typeof document === "undefined"
-      ? 0
-      : document.querySelectorAll(".canvas-node-layer svg path").length;
-
-  incrementPerfCounter(PERF_COUNTERS.largeSvgTotalNodes, editor.nodes.length);
-  incrementPerfCounter(PERF_COUNTERS.largeSvgPathNodes, pathNodeCount);
-  incrementPerfCounter(PERF_COUNTERS.largeSvgGroupNodes, groupNodeCount);
-  incrementPerfCounter(PERF_COUNTERS.largeSvgCanvasNodes, canvasNodeCount);
-  incrementPerfCounter(PERF_COUNTERS.largeSvgImageSurfaces, imageSurfaceCount);
-  incrementPerfCounter(
-    PERF_COUNTERS.largeSvgRasterSurfaces,
-    rasterSurfaceCount
-  );
-  incrementPerfCounter(PERF_COUNTERS.largeSvgRenderedPaths, renderedPathCount);
-};
-
-export const loadLargeSvgDocument = async (editor) => {
-  const svg = await getLargeSvgSource();
-  // The parse runs synchronously before the first await, so the span
-  // covers it.
-  const nodes = await measurePerf(PERF_SPANS.importSvgParse, () =>
-    importSvgNodes(svg, { x: 2250, y: 2700 })
-  );
-
-  measurePerf(PERF_SPANS.documentLoadApply, () => {
-    editor.loadDocument(createPunchFileFromNodes(nodes));
-  });
-
-  return nodes[0]?.id || null;
-};
-
-const getLargeSvgRootId = (editor) => {
-  const rootId = editor.layerNodeIds[0];
-
-  if (!rootId) {
-    throw new Error("Large SVG benchmark did not create a root node.");
-  }
-
-  return rootId;
-};
-
-const setupLargeSvgDocument = async (
-  { editor, waitForFrames },
-  {
-    selectRoot = false,
-    viewport,
-    warmupFrames = 12,
-  }: {
-    selectRoot?: boolean;
-    viewport: { x: number; y: number; zoom: number };
-    warmupFrames?: number;
-  }
-) => {
-  const rootId = await loadLargeSvgDocument(editor);
-
-  if (!rootId) {
-    throw new Error("Large SVG benchmark did not create a root node.");
-  }
-
-  if (selectRoot) {
-    editor.setSelectedNodes([rootId]);
-  }
-
-  positionViewport(editor, viewport);
-  await waitForFrames(warmupFrames);
-};
-
-const getRootSelectionBounds = (editor) => {
-  const rootId = editor.selectedNodeIds[0];
-  const frame = rootId ? editor.getSelectionTransformFrame([rootId], {}) : null;
-  if (!(rootId && frame?.bounds)) {
-    throw new Error("Unable to find large SVG transform bounds.");
-  }
-  return { bounds: frame.bounds, rootId };
-};
+export {
+  loadLargeSvgDocument,
+  recordLargeSvgStats,
+} from "./large-svg-benchmark-helpers";
 
 const getDragPathPoint = (
   index: number,
@@ -225,7 +117,10 @@ export const largeSvgPointerDragBenchmark: PerformanceBenchmarkDefinition = {
 const LARGE_SVG_VIEWPORT = { x: 550, y: 1000, zoom: 0.18 };
 
 // Mixed pan and pinch: pans a world-space path while zooming 18% -> 10%.
-const getLargeSvgViewportCamera = (index: number, options) => {
+const getLargeSvgViewportCamera = (
+  index: number,
+  options: ResolvedPerformanceBenchmarkOptions
+) => {
   const point = getDragPathPoint(index, options);
   const progress = index / Math.max(1, options.frames - 1);
 
@@ -277,7 +172,11 @@ export const largeSvgViewportBenchmark: PerformanceBenchmarkDefinition = {
 
 const LARGE_SVG_PAN_RADIUS_PX = { x: 240, y: 160 };
 
-const getLargeSvgPanCamera = (host, index: number, frames: number) => {
+const getLargeSvgPanCamera = (
+  host: ReturnType<typeof captureViewportHost>,
+  index: number,
+  frames: number
+) => {
   const zoom = LARGE_SVG_VIEWPORT.zoom;
 
   return getPanCamera(
@@ -452,16 +351,6 @@ export const largeSvgSelectBenchmark: PerformanceBenchmarkDefinition = {
     }
   },
   usesScratchDocument: true,
-};
-
-const getBenchmarkSelectionColor = (editor) => {
-  const selectionColor = editor.getSelectionProperties().selectionColors[0];
-
-  if (!selectionColor) {
-    throw new Error("Large SVG benchmark did not expose selection colors.");
-  }
-
-  return selectionColor;
 };
 
 export const largeSvgSelectionColorBenchmark: PerformanceBenchmarkDefinition = {
@@ -693,7 +582,9 @@ export const largeSvgTextDeselectBenchmark: PerformanceBenchmarkDefinition = {
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
 
-    const textNode = editor.nodes.find((node) => node.type === "text");
+    const textNode = editor.nodes.find(
+      (node: { id: string; type: string }) => node.type === "text"
+    );
 
     if (!textNode) {
       throw new Error("Large SVG benchmark did not create a text node.");

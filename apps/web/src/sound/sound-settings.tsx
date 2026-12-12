@@ -32,7 +32,7 @@ export function SoundSettings() {
           aria-label="Interface volume"
           max={100}
           min={0}
-          onChange={(next) => {
+          onChange={(next: unknown) => {
             if (typeof next === "number") {
               setVolume(next);
             }

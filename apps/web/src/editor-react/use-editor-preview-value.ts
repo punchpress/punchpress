@@ -8,7 +8,7 @@ export const useEditorPreviewValue = <Value>(
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener) => editor.subscribeInteractionPreview(listener),
+    (listener: () => void) => editor.subscribeInteractionPreview(listener),
     () => editor.getInteractionPreviewRevision(),
     () => 0
   );

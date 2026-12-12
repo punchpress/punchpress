@@ -64,7 +64,9 @@ export const Example = () => {
         <Input
           aria-label="Find an icon"
           className="max-w-56"
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e: { target: { value: string } }) =>
+            setQuery(e.target.value)
+          }
           placeholder="Find an icon…"
           type="search"
           value={query}

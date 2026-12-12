@@ -1,4 +1,7 @@
-import { shouldIgnoreGlobalShortcutTarget } from "@punchpress/engine";
+import {
+  type Editor,
+  shouldIgnoreGlobalShortcutTarget,
+} from "@punchpress/engine";
 import {
   PUNCH_CLIPBOARD_HTML_ATTRIBUTE,
   PUNCH_CLIPBOARD_MIME_TYPE,
@@ -11,21 +14,25 @@ import { useContainer } from "@/embed/container-context";
 import { importImageFile, isSupportedImageFile } from "@/platform/image-import";
 import { writePixelClipboard } from "./pixel-clipboard";
 
-const getClipboardText = (content) => {
+interface ClipboardContent {
+  nodes: Array<{ text?: string; type: string }>;
+}
+
+const getClipboardText = (content: ClipboardContent) => {
   return content.nodes
     .filter((node) => node.type === "text")
-    .map((node) => node.text)
+    .map((node) => node.text ?? "")
     .join("\n")
     .trim();
 };
 
-const createClipboardHtml = (content) => {
+const createClipboardHtml = (content: unknown) => {
   return `<div ${PUNCH_CLIPBOARD_HTML_ATTRIBUTE}="${encodeURIComponent(
     serializeClipboardContent(content)
   )}"></div>`;
 };
 
-const getClipboardContentFromHtml = (html) => {
+const getClipboardContentFromHtml = (html: string) => {
   if (typeof html !== "string" || html.length === 0) {
     return null;
   }
@@ -60,7 +67,17 @@ const getClipboardImageFile = (clipboardData: DataTransfer) => {
   return files.find(isSupportedImageFile) || null;
 };
 
-const pasteClipboardImage = async ({ editor, file, isActive, showToast }) => {
+const pasteClipboardImage = async ({
+  editor,
+  file,
+  isActive,
+  showToast,
+}: {
+  editor: Editor;
+  file: File | null;
+  isActive: () => boolean;
+  showToast: ReturnType<typeof useShowToast>;
+}) => {
   const targetCenter = editor.getViewportCenter();
 
   if (!(file && targetCenter)) {
@@ -86,7 +103,7 @@ const pasteClipboardImage = async ({ editor, file, isActive, showToast }) => {
 
 // Clipboard events fire on the owner document; only the focused editor of
 // several on a page handles them.
-export const useEditorClipboardEvents = (editor) => {
+export const useEditorClipboardEvents = (editor: Editor) => {
   const container = useContainer();
   const showToast = useShowToast();
 
@@ -95,11 +112,11 @@ export const useEditorClipboardEvents = (editor) => {
     let active = true;
 
     // Only the focused editor of several on a page handles clipboard events.
-    const isEditorTarget = (event) =>
+    const isEditorTarget = (event: ClipboardEvent) =>
       editor.getIsFocused() &&
       !(editor.editingNodeId || shouldIgnoreGlobalShortcutTarget(event.target));
 
-    const handleCopy = (event) => {
+    const handleCopy = (event: ClipboardEvent) => {
       if (
         !isEditorTarget(event) ||
         writePixelClipboard(editor, event, "copy", createClipboardHtml) ||
@@ -126,13 +143,13 @@ export const useEditorClipboardEvents = (editor) => {
     };
 
     // Cut claims only Pixel Selections; nodes have no cut command yet.
-    const handleCut = (event) => {
+    const handleCut = (event: ClipboardEvent) => {
       if (isEditorTarget(event)) {
         writePixelClipboard(editor, event, "cut", createClipboardHtml);
       }
     };
 
-    const handlePaste = (event) => {
+    const handlePaste = (event: ClipboardEvent) => {
       if (
         !editor.getIsFocused() ||
         editor.editingNodeId ||

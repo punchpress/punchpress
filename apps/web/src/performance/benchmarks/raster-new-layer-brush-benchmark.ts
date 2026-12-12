@@ -1,3 +1,4 @@
+import type { Editor } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
@@ -174,7 +175,7 @@ const dispatchPointerEvent = (
   );
 };
 
-const setViewport = (editor) => {
+const setViewport = (editor: Editor) => {
   editor.moveViewportTo({
     x: FRAME_WIDTH / 2,
     y: FRAME_HEIGHT / 2,

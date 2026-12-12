@@ -3,7 +3,6 @@ import {
   measurePerf,
   PERF_COUNTERS,
   PERF_SPANS,
-  type RasterSurfaceResolver,
   recordPerfSpan,
 } from "@punchpress/engine";
 import { createCanvas2dBrushTipCache } from "./brush-tip-cache";
@@ -18,69 +17,15 @@ import {
   type Canvas2dRasterPresentation,
   getCanvas2dRasterDisplay,
 } from "./canvas2d-raster-display";
-import {
-  type Canvas2dRasterSurface,
-  createCanvas2dRasterSurface,
-} from "./canvas2d-raster-surface";
+import type {
+  Canvas2dRasterRuntime,
+  CreateSurfaceRecordInput,
+  EnsureCanvas2dRasterSurfaceInput,
+  SurfaceRecord,
+} from "./canvas2d-raster-runtime-types";
+import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
 
-interface EnsureCanvas2dRasterSurfaceInput {
-  authoritative?: boolean;
-  bounds?: { height: number; width: number; x: number; y: number };
-  height: number;
-  id: string;
-  sourceBounds?: { height: number; width: number; x: number; y: number };
-  src: string;
-  width: number;
-}
-
-export interface Canvas2dRasterRuntime extends RasterSurfaceResolver {
-  cancelResample: (targetId: string) => void;
-  ensureSurface: (
-    input: EnsureCanvas2dRasterSurfaceInput
-  ) => Promise<Canvas2dRasterPresentation>;
-  getPresentation: (targetId: string) => Canvas2dRasterPresentation | null;
-  resetSurfaces: () => void;
-  shiftSurfaceBounds: (targetId: string, x: number, y: number) => void;
-  snapshotSurfaceAsync: (
-    targetId: string,
-    region: { height: number; width: number; x: number; y: number },
-    sourceBounds?: { height: number; width: number; x: number; y: number }
-  ) => Promise<{
-    height: number;
-    pixelHeight: number;
-    pixelWidth: number;
-    src: string;
-    width: number;
-  } | null>;
-  subscribe: (listener: () => void) => () => void;
-  subscribePresentation: (targetId: string, listener: () => void) => () => void;
-}
-
-interface CachedSurfaceSnapshot {
-  key: string;
-  result: {
-    height: number;
-    pixelHeight: number;
-    pixelWidth: number;
-    src: string;
-    width: number;
-  };
-}
-
-interface PendingSurfaceSnapshot {
-  key: string;
-  promise: Promise<CachedSurfaceSnapshot["result"]>;
-}
-
-interface SurfaceRecord {
-  cachedSnapshot: CachedSurfaceSnapshot | null;
-  key: string;
-  pendingSnapshot: PendingSurfaceSnapshot | null;
-  pixelVersion: number;
-  presentation: Canvas2dRasterPresentation;
-  source: string;
-  surface: Canvas2dRasterSurface;
-}
+export type { Canvas2dRasterRuntime } from "./canvas2d-raster-runtime-types";
 
 export const createCanvas2dRasterRuntime = (
   capabilities: Canvas2dRasterCapabilities = browserCanvas2dCapabilities
@@ -149,7 +94,7 @@ export const createCanvas2dRasterRuntime = (
     source,
     sourceBounds,
     targetId,
-  }): SurfaceRecord => ({
+  }: CreateSurfaceRecordInput): SurfaceRecord => ({
     cachedSnapshot: null,
     key: `${canvas.width}:${canvas.height}:${bounds.x}:${bounds.y}:${source}`,
     pendingSnapshot: null,

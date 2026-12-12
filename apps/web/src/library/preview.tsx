@@ -119,7 +119,9 @@ const configureSelection = (
 ) => {
   if (fixture === "colors") {
     editor.setSelectedNodes(
-      editor.nodes.filter((n) => n.type === "shape").map((n) => n.id)
+      editor.nodes
+        .filter((n: { id: string; type: string }) => n.type === "shape")
+        .map((n: { id: string }) => n.id)
     );
   }
   if (fixture === "mask" && shape) {

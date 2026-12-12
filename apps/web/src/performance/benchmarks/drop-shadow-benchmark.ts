@@ -255,7 +255,9 @@ const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
 };
 
 const getMaxStackFocusId = (editor: Editor) => {
-  const focusId = editor.nodes.find((node) => node.type === "shape")?.id;
+  const focusId = editor.nodes.find(
+    (node: { id: string; type: string }) => node.type === "shape"
+  )?.id;
 
   if (!focusId) {
     throw new Error("Max-stack scene has no shape to focus.");

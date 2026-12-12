@@ -12,7 +12,7 @@ export const useValue = <T>(
   const editor = useEditor();
   return useEditorSignalValue(
     editor,
-    useCallback((listener) => editor.subscribe(listener), [editor]),
+    useCallback((listener: () => void) => editor.subscribe(listener), [editor]),
     () => read(editor),
     isEqual
   );

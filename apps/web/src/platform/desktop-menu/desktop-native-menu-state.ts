@@ -20,6 +20,7 @@ const getChoiceState = <Value extends string>(
         isMixed: boolean;
         value: Value | null;
       }
+    | null
     | undefined
 ): DesktopMenuChoiceState<Value> | null => {
   if (!property) {

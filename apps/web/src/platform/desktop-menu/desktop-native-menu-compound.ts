@@ -2,13 +2,14 @@ import type {
   DesktopMenuChoiceState,
   DesktopVectorCompoundOperation,
 } from "@punchpress/desktop-ipc";
+import type { Editor } from "@punchpress/engine";
 import {
   getCompoundVectorOperationTarget,
   isBooleanVectorCompoundOperation,
 } from "../../lib/vector-compound-operation";
 
 export const getDesktopCompoundVectorSelection = (
-  editor,
+  editor: Editor,
   selectedNodeIds = editor.selectedNodeIds
 ) => {
   if (selectedNodeIds.length !== 1) {
@@ -19,7 +20,7 @@ export const getDesktopCompoundVectorSelection = (
 };
 
 export const getDesktopCompoundOperationState = (
-  editor,
+  editor: Editor,
   selectedNodeIds = editor.selectedNodeIds
 ): DesktopMenuChoiceState<DesktopVectorCompoundOperation> | null => {
   const compoundSelection = getDesktopCompoundVectorSelection(

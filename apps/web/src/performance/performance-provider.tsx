@@ -1,9 +1,10 @@
 import {
+  type Editor,
   PERF_SPANS,
   setPerfLogConfig,
   shouldIgnoreGlobalShortcutTarget,
 } from "@punchpress/engine";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useEditor } from "../editor-react/use-editor";
 import { useFocusedEditorKeyDown } from "../embed/use-focused-editor-key-down";
 import type { PerformanceBenchmarkOptions } from "./performance-benchmark-types";
@@ -17,7 +18,7 @@ import { getPerfTimingLogConfig } from "./performance-url-flags";
 
 const HUD_SHORTCUT_KEY = "p";
 
-export const PerformanceProvider = ({ children }) => {
+export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
   const editor = useEditor();
   const [controller] = useState(() => new PerformanceController());
 
@@ -43,11 +44,13 @@ export const PerformanceProvider = ({ children }) => {
       controller.setNodeStats({
         selectedNodeCount: state.selectedNodeIds.length,
         totalNodeCount: state.nodes.length,
-        visibleTextNodeCount: state.nodes.filter((node) => {
-          return (
-            node.type === "text" && editor.isNodeEffectivelyVisible(node.id)
-          );
-        }).length,
+        visibleTextNodeCount: state.nodes.filter(
+          (node: { id: string; type: string }) => {
+            return (
+              node.type === "text" && editor.isNodeEffectivelyVisible(node.id)
+            );
+          }
+        ).length,
       });
     };
 
@@ -64,20 +67,22 @@ export const PerformanceProvider = ({ children }) => {
 
       previousRuntimeActive = runtimeActive;
     });
-    const unsubscribeStore = editor.sessionStore.subscribe((state) => {
-      const nodesChanged = state.nodes !== previousNodes;
-      const selectionChanged =
-        state.selectedNodeIds !== previousSelectedNodeIds;
+    const unsubscribeStore = editor.sessionStore.subscribe(
+      (state: ReturnType<Editor["getState"]>) => {
+        const nodesChanged = state.nodes !== previousNodes;
+        const selectionChanged =
+          state.selectedNodeIds !== previousSelectedNodeIds;
 
-      previousNodes = state.nodes;
-      previousSelectedNodeIds = state.selectedNodeIds;
+        previousNodes = state.nodes;
+        previousSelectedNodeIds = state.selectedNodeIds;
 
-      if (!(nodesChanged || selectionChanged)) {
-        return;
+        if (!(nodesChanged || selectionChanged)) {
+          return;
+        }
+
+        updateNodeStats(state);
       }
-
-      updateNodeStats(state);
-    });
+    );
 
     return () => {
       unsubscribeController();

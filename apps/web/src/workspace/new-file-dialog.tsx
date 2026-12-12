@@ -15,6 +15,15 @@ import {
   ARTBOARD_PRESETS,
   DEFAULT_CUSTOM_ARTBOARD_SIZE,
 } from "./new-file-presets";
+import type { NewFileTabRequest } from "./workspace-context";
+
+type ArtboardPreset = (typeof ARTBOARD_PRESETS)[number];
+
+interface NewFileDialogProps {
+  onCreate: (request: NewFileTabRequest) => void;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}
 
 const NO_ARTBOARD_ID = "none";
 const PRESET_CARD_CLASS =
@@ -35,7 +44,11 @@ const clampSize = (value: string, fallback: number) => {
   return Math.max(1, parsedValue);
 };
 
-export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
+export const NewFileDialog = ({
+  onCreate,
+  onOpenChange,
+  open,
+}: NewFileDialogProps) => {
   const [selectedId, setSelectedId] = useState("amazon-merch");
   const [customWidth, setCustomWidth] = useState(
     String(DEFAULT_CUSTOM_ARTBOARD_SIZE.width)
@@ -43,13 +56,13 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
   const [customHeight, setCustomHeight] = useState(
     String(DEFAULT_CUSTOM_ARTBOARD_SIZE.height)
   );
-  const presetGroups = useMemo(() => {
+  const presetGroups: Map<string, ArtboardPreset[]> = useMemo(() => {
     return ARTBOARD_PRESETS.reduce((groups, preset) => {
       const group = groups.get(preset.group) || [];
       group.push(preset);
       groups.set(preset.group, group);
       return groups;
-    }, new Map());
+    }, new Map<string, ArtboardPreset[]>());
   }, []);
 
   const handleCreate = () => {
@@ -149,7 +162,9 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
                     aria-label="Custom width"
                     className="w-16"
                     nativeInput
-                    onChange={(event) => setCustomWidth(event.target.value)}
+                    onChange={(event: { target: { value: string } }) =>
+                      setCustomWidth(event.target.value)
+                    }
                     onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
                     size="field"
                     value={customWidth}
@@ -159,7 +174,9 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
                     aria-label="Custom height"
                     className="w-16"
                     nativeInput
-                    onChange={(event) => setCustomHeight(event.target.value)}
+                    onChange={(event: { target: { value: string } }) =>
+                      setCustomHeight(event.target.value)
+                    }
                     onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
                     size="field"
                     value={customHeight}

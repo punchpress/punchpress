@@ -68,14 +68,22 @@ const createDesktopAgentHost = (
   getActiveEditor: () => Editor
 ): AgentHost => ({
   exportFrame: async (editor, { format, frameId, scale, to }) => {
+    const agentTools = window.electron?.agentTools;
+    if (!agentTools) {
+      throw new Error("Desktop agent tools are unavailable.");
+    }
     const frame = editor.getNode(frameId);
-    const bytes =
-      format === "svg"
-        ? new TextEncoder().encode(
-            await editor.exportSelectedArtboardSvg(frameId)
-          )
-        : (await renderFramePng(editor, { frameId, scale })).png;
-    const location = await window.electron.agentTools.writeExport({
+    let bytes: Uint8Array;
+    if (format === "svg") {
+      const svg = await editor.exportSelectedArtboardSvg(frameId);
+      if (!svg) {
+        throw new Error(`Could not export frame ${frameId}.`);
+      }
+      bytes = new TextEncoder().encode(svg);
+    } else {
+      bytes = (await renderFramePng(editor, { frameId, scale })).png;
+    }
+    const location = await agentTools.writeExport({
       bytes,
       fileName: `${(frame.name || "frame").replace(/[/\\:]/g, "-")}.${format}`,
       folder: to,

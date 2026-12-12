@@ -14,7 +14,7 @@ export const Example = () => {
           <Home />
         </TabIconTrigger>
       </Tab>
-      {tabs.map((name) => (
+      {tabs.map((name: string) => (
         <Tab
           active={active === name}
           dirty={name === "Berry edition"}
@@ -24,7 +24,7 @@ export const Example = () => {
           <TabClose
             label={`Close ${name}`}
             onClose={() => {
-              setTabs(tabs.filter((x) => x !== name));
+              setTabs(tabs.filter((x: string) => x !== name));
               if (active === name) {
                 setActive("Home");
               }

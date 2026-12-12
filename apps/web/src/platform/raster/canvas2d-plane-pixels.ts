@@ -157,7 +157,7 @@ export const createCanvas2dPlanePixels = ({
         region,
         source: canvas,
       });
-      const apply = (patch) => {
+      const apply = (patch: ReturnType<typeof captureRasterPatch>) => {
         applyRasterPatches(context, [patch]);
         onPixelsMutated?.(targetId);
         notifyPresentation(targetId);

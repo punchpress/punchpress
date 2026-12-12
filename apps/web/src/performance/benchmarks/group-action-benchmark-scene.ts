@@ -109,10 +109,16 @@ export const recordGroupActionStats = (
   editor: Editor,
   affectedNodeIds: string[]
 ) => {
-  const leaves = editor.nodes.filter((node) => node.type === "path");
-  const contourCount = leaves.reduce((sum, node) => {
-    return sum + ((node as { contours?: unknown[] }).contours?.length ?? 0);
-  }, 0);
+  const leaves = editor.nodes.filter(
+    (node: { contours?: unknown[]; id: string; type: string }) =>
+      node.type === "path"
+  );
+  const contourCount = leaves.reduce(
+    (sum: number, node: { contours?: unknown[] }) => {
+      return sum + (node.contours?.length ?? 0);
+    },
+    0
+  );
   const affectedLeafIds = new Set(
     affectedNodeIds.flatMap((nodeId) => {
       return editor.isGroupNode(nodeId)
@@ -120,10 +126,8 @@ export const recordGroupActionStats = (
         : [nodeId];
     })
   );
-  const filterOwners = editor.nodes.filter((node) => {
-    return (node as { effects?: Effect[] }).effects?.some(
-      (effect) => effect.enabled
-    );
+  const filterOwners = editor.nodes.filter((node: { effects?: Effect[] }) => {
+    return node.effects?.some((effect) => effect.enabled);
   }).length;
 
   incrementPerfCounter(
@@ -133,7 +137,8 @@ export const recordGroupActionStats = (
   incrementPerfCounter(PERF_COUNTERS.groupActionsLeafNodes, leaves.length);
   incrementPerfCounter(
     PERF_COUNTERS.groupActionsGroupNodes,
-    editor.nodes.filter((node) => node.type === "group").length
+    editor.nodes.filter((node: { type: string }) => node.type === "group")
+      .length
   );
   incrementPerfCounter(PERF_COUNTERS.groupActionsContours, contourCount);
   incrementPerfCounter(PERF_COUNTERS.groupActionsDepth, getTreeDepth(editor));
@@ -255,19 +260,23 @@ const getTreeDepth = (editor: Editor) => {
 
     return childIds.length === 0
       ? 0
-      : 1 + Math.max(...childIds.map((childId) => visit(childId)));
+      : 1 + Math.max(...childIds.map((childId: string) => visit(childId)));
   };
 
-  return visit(editor.nodes.find((node) => node.type === "artboard")?.id ?? "");
+  return visit(
+    editor.nodes.find(
+      (node: { id: string; type: string }) => node.type === "artboard"
+    )?.id ?? ""
+  );
 };
 
 const waitForLeavesReady = async (
   editor: Editor,
   waitForFrame: () => Promise<number>
 ) => {
-  const leafIds = editor.nodes
-    .filter((node) => node.type === "path")
-    .map((node) => node.id);
+  const leafIds: string[] = editor.nodes
+    .filter((node: { id: string; type: string }) => node.type === "path")
+    .map((node: { id: string }) => node.id);
   const timeoutAt = performance.now() + 20_000;
   const getPendingCount = () =>
     leafIds.filter((nodeId) => editor.getNodeGeometry(nodeId)?.ready !== true)

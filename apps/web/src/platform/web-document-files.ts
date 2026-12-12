@@ -1,6 +1,9 @@
 import type {
+  DesktopOpenedImageResult,
+  DesktopOpenedMultiFileResult,
+} from "@punchpress/desktop-ipc";
+import type {
   OpenedFolderFontFile,
-  OpenedMultiFileCanvas,
   OpenedMultiFileItem,
 } from "@punchpress/engine";
 import {
@@ -15,34 +18,25 @@ import {
   openBrowserRecentDocument,
   rememberBrowserRecentDocument,
 } from "./browser-recent-documents";
+import type {
+  DocumentSaveResult,
+  NormalizedDesktopDocument,
+  PunchDocumentHandle,
+  PunchOpenedDocumentFile,
+  PunchOpenedMultiFileCanvas,
+  PunchRecentDocument,
+  RawOpenedDocument,
+  RawOpenedDocumentFile,
+} from "./web-document-files-types";
+import { normalizeDesktopFolder } from "./web-folder-workspace";
 
-export type PunchDocumentHandle =
-  | FileSystemDirectoryHandle
-  | FileSystemFileHandle
-  | string
-  | null;
-
-export interface PunchOpenedDocumentFile {
-  assets?: Record<string, Uint8Array>;
-  contents: string;
-  fileHandle: PunchDocumentHandle;
-  fileName: string;
-  projectFonts?: OpenedFolderFontFile[];
-}
-
-export interface PunchRecentDocument {
-  fileHandle?: FileSystemFileHandle | null;
-  fileName: string;
-  filePath: string | null;
-  id: string;
-  lastOpenedAt: string;
-}
-
-export interface DocumentSaveResult {
-  canceled: boolean;
-  fileHandle: PunchDocumentHandle;
-  fileName: string | null;
-}
+export type {
+  DocumentSaveResult,
+  PunchDocumentHandle,
+  PunchOpenedDocumentFile,
+  PunchOpenedMultiFileCanvas,
+  PunchRecentDocument,
+} from "./web-document-files-types";
 
 const PATH_SEPARATOR_PATTERN = /[/\\]/;
 
@@ -52,13 +46,12 @@ const stripExtension = (value: string, extension: string) => {
     : value;
 };
 
+const decodeText = (value: ArrayBuffer | string) =>
+  typeof value === "string" ? value : new TextDecoder().decode(value);
+
 const toUint8Array = (value: ArrayBuffer | Uint8Array): Uint8Array => {
   return value instanceof Uint8Array ? value : new Uint8Array(value);
 };
-
-export interface PunchOpenedMultiFileCanvas extends OpenedMultiFileCanvas {
-  kind: "multi-file";
-}
 
 const normalizeAssetsMap = (
   assets?: Record<string, ArrayBuffer | Uint8Array>
@@ -91,7 +84,7 @@ const normalizeProjectFonts = (
 };
 
 export const normalizeOpenedMultiFile = (
-  openedDocument
+  openedDocument: DesktopOpenedMultiFileResult
 ): PunchOpenedMultiFileCanvas => {
   const files: OpenedMultiFileItem[] = (openedDocument.files || []).map(
     (entry) =>
@@ -122,31 +115,36 @@ export const normalizeOpenedMultiFile = (
   };
 };
 
-export const normalizeDesktopDocument = (openedDocument) => {
-  if (
-    !openedDocument ||
-    openedDocument.kind === "image" ||
-    openedDocument.kind === "folder"
-  ) {
-    return openedDocument;
+export const normalizeDesktopDocument = (
+  openedDocument: RawOpenedDocument | null
+): NormalizedDesktopDocument | null => {
+  if (!openedDocument) {
+    return null;
   }
 
-  if (openedDocument.kind === "multi-file") {
+  if (openedDocument.kind === "folder") {
+    return normalizeDesktopFolder(openedDocument);
+  }
+
+  if (openedDocument.kind === "image") {
+    return openedDocument as DesktopOpenedImageResult;
+  }
+
+  if ("files" in openedDocument && openedDocument.kind === "multi-file") {
     return normalizeOpenedMultiFile(openedDocument);
   }
 
-  const contents =
-    typeof openedDocument.contents === "string"
-      ? openedDocument.contents
-      : new TextDecoder().decode(openedDocument.contents);
+  const documentFile = openedDocument as RawOpenedDocumentFile;
+  const contents = decodeText(documentFile.contents);
 
-  const assets = normalizeAssetsMap(openedDocument.assets);
-  const projectFonts = normalizeProjectFonts(openedDocument.projectFonts);
+  const assets = normalizeAssetsMap(documentFile.assets);
+  const projectFonts = normalizeProjectFonts(documentFile.projectFonts);
 
   return {
-    ...openedDocument,
+    ...documentFile,
     assets,
     contents,
+    kind: undefined,
     projectFonts,
   };
 };
@@ -280,7 +278,8 @@ export const openSvgImportFile = async () => {
   const desktopDocumentFiles = getDesktopDocumentFiles();
 
   if (desktopDocumentFiles) {
-    return desktopDocumentFiles.openSvg();
+    const opened = await desktopDocumentFiles.openSvg();
+    return opened ? { ...opened, contents: decodeText(opened.contents) } : null;
   }
 
   try {

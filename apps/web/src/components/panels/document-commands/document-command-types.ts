@@ -1,6 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
 import type { PunchDocumentHandle } from "@/platform/web-document-files";
+import type { NewFileTabRequest } from "@/workspace/workspace-context";
 
 export interface DocumentTabSummary {
   baseName: string;
@@ -41,12 +42,7 @@ export type UpdateTabIdentity = (
   }
 ) => void;
 
-export interface NewFileRequest {
-  artboardHeight?: number;
-  artboardWidth?: number;
-  background?: string;
-  name?: string;
-}
+export type NewFileRequest = NewFileTabRequest;
 
 export interface DocumentCommandsWorkspace {
   activeTab: DocumentTabSummary;

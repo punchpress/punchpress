@@ -1,10 +1,14 @@
 import {
   createDefaultPathNode,
   createDefaultVectorContainerNode,
+  type Editor,
   offsetEditablePathPoints,
 } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
+import type {
+  PerformanceBenchmarkDefinition,
+  ResolvedPerformanceBenchmarkOptions,
+} from "../performance-benchmark-types";
 import {
   loadLargeSvgDocument,
   recordLargeSvgStats,
@@ -95,7 +99,17 @@ const getPointDragDelta = (
   };
 };
 
-const setupPathPointDrag = async ({ editor, nodeId, point, waitForFrames }) => {
+const setupPathPointDrag = async ({
+  editor,
+  nodeId,
+  point,
+  waitForFrames,
+}: {
+  editor: Editor;
+  nodeId: string;
+  point: { contourIndex: number; segmentIndex: number };
+  waitForFrames: (count: number) => Promise<void>;
+}) => {
   editor.setActiveTool("node");
   editor.setSelectedNodes([nodeId]);
 
@@ -107,7 +121,15 @@ const setupPathPointDrag = async ({ editor, nodeId, point, waitForFrames }) => {
   await waitForFrames(2);
 };
 
-const runPathPointDrag = async ({ editor, options, waitForFrame }) => {
+const runPathPointDrag = async ({
+  editor,
+  options,
+  waitForFrame,
+}: {
+  editor: Editor;
+  options: ResolvedPerformanceBenchmarkOptions;
+  waitForFrame: () => Promise<number>;
+}) => {
   const nodeId = editor.pathEditingNodeId;
 
   if (!nodeId) {
@@ -128,19 +150,28 @@ const runPathPointDrag = async ({ editor, options, waitForFrame }) => {
       throw new Error("Unable to compute path point drag preview contours.");
     }
 
-    editor.setPathEditingPreview(nodeId, nextContours);
+    editor.setPathEditingPreview(nodeId, nextContours, undefined);
   }
 
   editor.commitPathEditingPreview(nodeId);
 };
 
-const getLargeSvgPathNodeId = (editor) => {
-  const pathNodes = editor.nodes.filter((node) => {
-    return node.type === "path" && node.visible !== false;
-  });
+const getLargeSvgPathNodeId = (editor: Editor) => {
+  const pathNodes = editor.nodes.filter(
+    (node: {
+      id: string;
+      segments?: unknown[];
+      type: string;
+      visible?: boolean;
+    }) => {
+      return node.type === "path" && node.visible !== false;
+    }
+  );
 
   const pathNode =
-    pathNodes.find((node) => (node.segments?.length || 0) >= 3) || pathNodes[0];
+    pathNodes.find(
+      (node: { segments?: unknown[] }) => (node.segments?.length || 0) >= 3
+    ) || pathNodes[0];
 
   if (!pathNode) {
     throw new Error("Large SVG benchmark did not contain an editable path.");
