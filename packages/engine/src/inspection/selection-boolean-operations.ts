@@ -1,4 +1,5 @@
 import { canApplyBooleanOperation } from "../document/path/path-boolean-actions";
+import type { Editor } from "../editor";
 
 const BOOLEAN_OPERATION_ORDER = [
   "unite",
@@ -8,8 +9,8 @@ const BOOLEAN_OPERATION_ORDER = [
 ] as const;
 
 export const getSelectionBooleanOperations = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const availability = Object.fromEntries(
     BOOLEAN_OPERATION_ORDER.map((operation) => {

@@ -1,4 +1,4 @@
-export const isInputElement = (target) => {
+export const isInputElement = (target: unknown) => {
   if (!(target instanceof HTMLElement)) {
     return false;
   }
@@ -19,7 +19,7 @@ const GLOBAL_SHORTCUT_BLOCKING_SELECTOR = [
   "[data-slot='menu-positioner']",
 ].join(",");
 
-const getElementFromTarget = (target) => {
+const getElementFromTarget = (target: unknown) => {
   if (target instanceof Element) {
     return target;
   }
@@ -31,7 +31,7 @@ const getElementFromTarget = (target) => {
   return null;
 };
 
-export const shouldIgnoreGlobalShortcutTarget = (target) => {
+export const shouldIgnoreGlobalShortcutTarget = (target: unknown) => {
   const element = getElementFromTarget(target);
 
   if (!element) {

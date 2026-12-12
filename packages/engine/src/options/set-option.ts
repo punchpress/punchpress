@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { getPropertyDescriptor } from "../inspection/property-descriptors";
 import {
   setSelectionProperty,
@@ -11,7 +12,7 @@ import { getToolOption } from "./tool-options";
 // Sets one option after parsing it against the spec the host was shown.
 // Invalid input and options absent for the current state are ignored.
 export const setOption = (
-  editor,
+  editor: Editor,
   scope: OptionScope,
   id: string,
   value: unknown
@@ -56,12 +57,14 @@ export const setOption = (
   }
 };
 
-const writeSelectionOption = (editor, id: string, parsed: unknown) => {
+const writeSelectionOption = (editor: Editor, id: string, parsed: unknown) => {
   if (id === "fillColor") {
-    editor.updateAppearanceLayer(
-      { index: 0, list: "fills" },
-      { color: parsed }
-    );
+    if (typeof parsed === "string") {
+      editor.updateAppearanceLayer(
+        { index: 0, list: "fills" },
+        { color: parsed }
+      );
+    }
     return;
   }
 
@@ -79,7 +82,7 @@ const writeSelectionOption = (editor, id: string, parsed: unknown) => {
 
 interface OpenScrub {
   isWriting: boolean;
-  mark: unknown;
+  mark: string | null;
   optionId: string | undefined;
 }
 
@@ -95,7 +98,7 @@ const NOOP_SCRUB: OptionScrub = {
 // never touch history. With `optionId`, setting any other option commits the
 // scrub first.
 export const beginOptionScrub = (
-  editor,
+  editor: Editor,
   scope: OptionScope = "selection",
   optionId?: string
 ): OptionScrub => {
@@ -111,7 +114,7 @@ export const beginOptionScrub = (
   };
   openScrubs.set(editor, scrub);
 
-  const finish = (settle: (mark: unknown) => void) => {
+  const finish = (settle: (mark: string | null) => void) => {
     if (openScrubs.get(editor) !== scrub) {
       return;
     }
@@ -129,7 +132,7 @@ export const beginOptionScrub = (
 // A scrub left open (its control unmounted mid-drag) must not keep undo
 // coalescing: blur, history commands, and any other history-recording
 // command settle it first. The scrub's own writes pass through.
-export const commitOpenOptionScrub = (editor) => {
+export const commitOpenOptionScrub = (editor: Editor) => {
   const scrub = openScrubs.get(editor);
 
   if (scrub && !scrub.isWriting) {

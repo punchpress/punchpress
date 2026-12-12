@@ -1,12 +1,16 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type GroupNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import { createId } from "../text/model";
 
-export const getNextGroupName = (nodes) => {
+export const getNextGroupName = (nodes: readonly NodeDocument[]) => {
   const groupCount = nodes.filter((node) => node.type === "group").length;
   return `Group ${groupCount + 1}`;
 };
 
-export const createDefaultGroupNode = (name = "Group") => {
+export const createDefaultGroupNode = (name = "Group"): GroupNodeDocument => {
   return {
     id: createId(),
     name,

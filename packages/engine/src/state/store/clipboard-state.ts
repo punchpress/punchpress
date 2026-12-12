@@ -1,4 +1,5 @@
 import {
+  type NodeDocument,
   PUNCH_CLIPBOARD_MIME_TYPE,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
@@ -11,9 +12,19 @@ import {
   getTreeOrderedNodes,
 } from "../../nodes/node-tree";
 import { createDefaultNode, createId } from "../../nodes/text/model";
+import type { Point } from "../../primitives/geometry-types";
+import type {
+  ClipboardContentInput,
+  EditorStorePatch,
+  EditorStoreState,
+  FontDescriptorInput,
+} from "./editor-store-types";
 import { getSelectedNodeIds } from "./selection-state";
 
-const getClipboardRootNodeIds = (nodes, nodeIds) => {
+const getClipboardRootNodeIds = (
+  nodes: readonly NodeDocument[],
+  nodeIds: readonly string[]
+) => {
   const selectedNodeIdSet = new Set(nodeIds);
 
   return nodeIds.filter((nodeId) => {
@@ -23,7 +34,10 @@ const getClipboardRootNodeIds = (nodes, nodeIds) => {
   });
 };
 
-export const createClipboardContentState = (state, nodeIds) => {
+export const createClipboardContentState = (
+  state: Pick<EditorStoreState, "nodes" | "selectedNodeIds">,
+  nodeIds?: readonly string[]
+) => {
   const selectedNodeIds = getSelectedNodeIds(state, nodeIds);
 
   if (selectedNodeIds.length === 0) {
@@ -39,29 +53,37 @@ export const createClipboardContentState = (state, nodeIds) => {
     nodes: state.nodes.filter((node) => copiedNodeIds.has(node.id)),
     rootNodeIds,
     type: PUNCH_CLIPBOARD_MIME_TYPE,
-    version: 1,
+    version: 1 as const,
   };
 };
 
+interface CloneClipboardOptions {
+  offset?: Point;
+  preserveRootParents?: boolean;
+}
+
 const cloneClipboardContentState = (
-  content,
-  { offset = { x: 0, y: 0 }, preserveRootParents = false } = {}
+  content: ClipboardContentInput,
+  {
+    offset = { x: 0, y: 0 },
+    preserveRootParents = false,
+  }: CloneClipboardOptions = {}
 ) => {
   if (!(content?.nodes?.length && content?.rootNodeIds?.length)) {
     return null;
   }
 
-  const idMap = new Map<unknown, string>(
+  const idMap = new Map<string, string>(
     content.nodes.map((node) => [node.id, createId()])
   );
   const rootNodeIdSet = new Set(content.rootNodeIds);
   const selectedNodeIds = content.rootNodeIds
     .map((nodeId) => idMap.get(nodeId))
-    .filter(Boolean);
+    .filter((id): id is string => Boolean(id));
   const unclippedRootIds = preserveRootParents
     ? new Set<string>()
     : getStrayClippedRootIds(content.nodes, rootNodeIdSet);
-  const nodes = content.nodes.map((node) => {
+  const nodes: NodeDocument[] = content.nodes.map((node) => {
     const isRootNode = rootNodeIdSet.has(node.id);
     const mappedParentId = idMap.get(node.parentId);
     let parentId = mappedParentId || ROOT_PARENT_ID;
@@ -70,21 +92,23 @@ const cloneClipboardContentState = (
       parentId = preserveRootParents ? getNodeParentId(node) : ROOT_PARENT_ID;
     }
 
-    const id = idMap.get(node.id);
+    const id = idMap.get(node.id) ?? createId();
     const copy = {
       ...node,
       id,
       parentId,
-      transform: node.transform
+      ...("transform" in node && node.transform
         ? {
-            ...node.transform,
-            x: node.transform.x + offset.x,
-            y: node.transform.y + offset.y,
+            transform: {
+              ...node.transform,
+              x: node.transform.x + offset.x,
+              y: node.transform.y + offset.y,
+            },
           }
-        : node.transform,
-    };
+        : {}),
+    } as NodeDocument;
 
-    if (unclippedRootIds.has(node.id)) {
+    if (unclippedRootIds.has(node.id) && "clipped" in copy) {
       delete copy.clipped;
     }
 
@@ -101,7 +125,10 @@ const cloneClipboardContentState = (
 // Pasted roots land on top of the root stack, so a clipped root would clip
 // to whatever layer is there. It pastes as a normal layer, as in Photoshop,
 // unless it was copied with the layers below it in its stack.
-const getStrayClippedRootIds = (nodes, rootNodeIdSet: ReadonlySet<unknown>) => {
+const getStrayClippedRootIds = (
+  nodes: readonly NodeDocument[],
+  rootNodeIdSet: ReadonlySet<string>
+) => {
   const stray = new Set<string>();
   let previousRoot: { parentId: string } | null = null;
 
@@ -110,7 +137,11 @@ const getStrayClippedRootIds = (nodes, rootNodeIdSet: ReadonlySet<unknown>) => {
       continue;
     }
 
-    if (node.clipped && previousRoot?.parentId !== node.parentId) {
+    if (
+      "clipped" in node &&
+      node.clipped &&
+      previousRoot?.parentId !== node.parentId
+    ) {
       stray.add(node.id);
     }
 
@@ -121,10 +152,10 @@ const getStrayClippedRootIds = (nodes, rootNodeIdSet: ReadonlySet<unknown>) => {
 };
 
 const insertNodesAfterSourceRoots = (
-  stateNodes,
-  nodes,
-  sourceRootNodeIds,
-  selectedNodeIds
+  stateNodes: readonly NodeDocument[],
+  nodes: readonly NodeDocument[],
+  sourceRootNodeIds: readonly string[],
+  selectedNodeIds: readonly string[]
 ) => {
   const nextNodes = [...stateNodes, ...nodes];
   const nodesById = createNodeMap(nextNodes);
@@ -132,7 +163,9 @@ const insertNodesAfterSourceRoots = (
 
   selectedNodeIds.forEach((selectedNodeId, index) => {
     const sourceRootNodeId = sourceRootNodeIds[index];
-    const sourceNode = nodesById.get(sourceRootNodeId);
+    const sourceNode = sourceRootNodeId
+      ? nodesById.get(sourceRootNodeId)
+      : null;
 
     if (!sourceNode) {
       return;
@@ -140,9 +173,7 @@ const insertNodesAfterSourceRoots = (
 
     const parentId = getNodeParentId(sourceNode);
     const siblingIds = (childIdsByParent.get(parentId) || []).filter(
-      (nodeId) => {
-        return nodeId !== selectedNodeId;
-      }
+      (nodeId) => nodeId !== selectedNodeId
     );
     const sourceIndex = siblingIds.indexOf(sourceRootNodeId);
 
@@ -157,15 +188,21 @@ const insertNodesAfterSourceRoots = (
   return getTreeOrderedNodes(nodesById, childIdsByParent);
 };
 
+export interface InsertClipboardContentOptions {
+  insertAfterSourceRoots?: boolean;
+  offset?: Point;
+  preserveRootParents?: boolean;
+}
+
 export const insertClipboardContentState = (
-  state,
-  content,
+  state: Pick<EditorStoreState, "nodes">,
+  content: ClipboardContentInput,
   {
     insertAfterSourceRoots = false,
     offset = { x: 0, y: 0 },
     preserveRootParents = false,
-  } = {}
-) => {
+  }: InsertClipboardContentOptions = {}
+): EditorStorePatch => {
   const clonedContent = cloneClipboardContentState(content, {
     offset,
     preserveRootParents,
@@ -189,14 +226,19 @@ export const insertClipboardContentState = (
 };
 
 export const pasteClipboardContentState = (
-  state,
-  content,
-  { offset = { x: 0, y: 0 } } = {}
-) => {
+  state: Pick<EditorStoreState, "nodes">,
+  content: ClipboardContentInput,
+  { offset = { x: 0, y: 0 } }: { offset?: Point } = {}
+): EditorStorePatch => {
   return insertClipboardContentState(state, content, { offset });
 };
 
-export const pasteTextState = (state, text, font, point) => {
+export const pasteTextState = (
+  state: Pick<EditorStoreState, "nodes">,
+  text: string,
+  font: FontDescriptorInput,
+  point?: Point | null
+): EditorStorePatch => {
   if (typeof text !== "string" || text.length === 0) {
     return {};
   }

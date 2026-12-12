@@ -1,6 +1,10 @@
+import type { EditorStoreState } from "./editor-store-types";
 import { moveNodeBlocksToBoundaryState } from "./node-tree-state";
 
-export const getSelectedNodeIds = (state, nodeIds = state.selectedNodeIds) => {
+export const getSelectedNodeIds = (
+  state: Pick<EditorStoreState, "nodes" | "selectedNodeIds">,
+  nodeIds: readonly string[] = state.selectedNodeIds
+) => {
   if (!(Array.isArray(nodeIds) && nodeIds.length > 0)) {
     return [];
   }
@@ -18,7 +22,11 @@ export const getSelectedNodeIds = (state, nodeIds = state.selectedNodeIds) => {
   return [...selectedNodeIds];
 };
 
-export const moveNodesToBoundaryState = (state, nodeIds, edge) => {
+export const moveNodesToBoundaryState = (
+  state: Pick<EditorStoreState, "nodes" | "selectedNodeIds">,
+  nodeIds: readonly string[],
+  edge: "back" | "front"
+) => {
   const selectedNodeIds = getSelectedNodeIds(state, nodeIds);
 
   if (selectedNodeIds.length === 0) {

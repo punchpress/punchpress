@@ -1,7 +1,9 @@
 import {
+  type AssetRecord,
   createPunchStore,
   findRecordIssues,
   getNodeAssetIds,
+  type NodeDocument,
   normalizeNodesForSchema,
   type PunchRecord,
   type PunchSnapshot,
@@ -12,6 +14,7 @@ import {
   type LaneOptions,
   MAIN_LANE,
 } from "@punchpress/store";
+import type { Editor } from "../editor";
 import type { HistoryEffect } from "../history/history-manager";
 import { NodeProjection } from "./records/node-projection";
 import { writeNodesToStore } from "./records/write-nodes";
@@ -19,7 +22,7 @@ import { writeNodesToStore } from "./records/write-nodes";
 // tldraw `TLEditorSnapshot.ts` (`getSnapshot` / `loadSnapshot`), document
 // scope only: camera and selection are session state.
 // Comments and other side lanes are not part of it; files carry them.
-export const getDocumentSnapshot = (editor): PunchSnapshot => {
+export const getDocumentSnapshot = (editor: Editor): PunchSnapshot => {
   if (editor.editingNodeId) {
     editor.finalizeEditing();
   }
@@ -31,7 +34,7 @@ export const getDocumentSnapshot = (editor): PunchSnapshot => {
 // `lane` limits the replacement: a drawing snapshot leaves comments alone,
 // while opening a file replaces every lane.
 export const loadDocumentSnapshot = (
-  editor,
+  editor: Editor,
   snapshot: PunchSnapshot,
   options: LaneOptions = {}
 ) => {
@@ -60,17 +63,17 @@ export const loadDocumentSnapshot = (
 // The document as it will be saved: the store snapshot with `nodes` (which
 // may carry raster pixels newer than their assets) written over it.
 export const getSnapshotWithNodes = (
-  editor,
-  nodes: readonly any[]
+  editor: Editor,
+  nodes: readonly NodeDocument[]
 ): PunchSnapshot => {
   const store = createPunchStore();
   store.put(Object.values(editor.store.serialize("document")));
   // The live resolver: a host URL the editor resolved for display is the
   // same pixels as the asset's durable `src`, not an edit.
-  const resolveSrc = (asset) => editor.assets.getSrc(asset);
+  const resolveSrc = (asset: AssetRecord) => editor.assets.getSrc(asset);
   const projection = new NodeProjection(resolveSrc);
   projection.project(store.getRecords());
-  writeNodesToStore(normalizeNodesForSchema(nodes as any[]), {
+  writeNodesToStore(normalizeNodesForSchema([...nodes]), {
     onAssetWritten: () => undefined,
     projection,
     resolveSrc,
@@ -88,7 +91,7 @@ export interface DocumentSaveCheckpoint {
   records: Readonly<Record<string, PunchRecord>>;
 }
 
-export const isDocumentDirty = (editor) => {
+export const isDocumentDirty = (editor: Editor) => {
   const records = editor.store.getRecords();
   const { effects, records: saved } = editor.savedCheckpoint;
 

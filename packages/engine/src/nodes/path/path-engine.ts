@@ -1,9 +1,10 @@
+import type { PathNodeDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
 import { withNodeGeometryBehavior } from "../../primitives/node-geometry";
 import { buildVectorNodeGeometry } from "../vector/vector-engine";
 import { getPathNodeContours } from "./path-contours";
 
-export const buildPathNodeGeometry = (node) => {
+export const buildPathNodeGeometry = (node: PathNodeDocument) => {
   const contours = getPathNodeContours(node);
   // Strokes align against the fill region (open contours close implicitly,
   // as SVG fills them); a path with no closed contour strokes on center.
@@ -20,7 +21,7 @@ export const buildPathNodeGeometry = (node) => {
     }),
   });
 
-  if (!(geometry?.paths?.length > 1)) {
+  if (!(geometry && geometry.paths.length > 1)) {
     return geometry;
   }
 
@@ -30,12 +31,14 @@ export const buildPathNodeGeometry = (node) => {
   return withNodeGeometryBehavior({
     ...geometry,
     // One region over every contour, so holes and sides follow the fill rule.
-    hitRegions: [
-      {
-        ...firstRegion,
-        contours: geometry.hitRegions.flatMap((region) => region.contours),
-      },
-    ],
+    hitRegions: firstRegion
+      ? [
+          {
+            ...firstRegion,
+            contours: geometry.hitRegions.flatMap((region) => region.contours),
+          },
+        ]
+      : [],
     paths: [
       {
         ...firstPath,

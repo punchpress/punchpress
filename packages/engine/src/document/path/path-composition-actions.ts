@@ -1,10 +1,16 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../../editing/editing-actions";
+import type { Editor } from "../../editor";
 import {
   getVectorChildPathNodes,
   isVectorPathComposition,
 } from "../../nodes/vector/vector-path-composition";
 
-export const setVectorPathComposition = (editor, nodeId, pathComposition) => {
+export const setVectorPathComposition = (
+  editor: Editor,
+  nodeId: string,
+  pathComposition: string | null | undefined
+) => {
   if (!isVectorPathComposition(pathComposition)) {
     return false;
   }
@@ -25,7 +31,7 @@ export const setVectorPathComposition = (editor, nodeId, pathComposition) => {
   finishEditingIfNeeded(editor);
 
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (node) => {
+    editor.getState().updateNodeById(nodeId, (node: NodeDocument) => {
       if (node.type !== "vector") {
         return node;
       }

@@ -1,3 +1,4 @@
+import type { VectorSegmentDocument } from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
 import { createId } from "../text/model";
 import { withPathNodeContours } from "./path-contours";
@@ -9,7 +10,7 @@ const DEFAULT_PATH_STROKE_WIDTH = 3;
 const createRectangleSegments = (
   width = DEFAULT_WIDTH,
   height = DEFAULT_HEIGHT
-) => {
+): VectorSegmentDocument[] => {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
 
@@ -56,7 +57,7 @@ export const createDefaultPathNode = (parentId: string) => {
         stroke: "#000000",
         strokeWidth: DEFAULT_PATH_STROKE_WIDTH,
       }),
-      fillRule: "evenodd",
+      fillRule: "evenodd" as const,
       id: createId(),
       opacity: 1,
       parentId,
@@ -67,7 +68,7 @@ export const createDefaultPathNode = (parentId: string) => {
         x: 2250,
         y: 2700,
       },
-      type: "path",
+      type: "path" as const,
       visible: true,
     },
     contours

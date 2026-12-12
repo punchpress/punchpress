@@ -1,81 +1,44 @@
-import type { Bounds } from "../appearance/appearance-types";
+import type {
+  LayerMaskDocument,
+  NodeDocument,
+  VectorMaskDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { type DropShadow, getNodeEffects } from "../effects/effect-model";
-import {
-  getMaskPlan,
-  getPaintUnits,
-  type MaskPlan,
-  type Matrix,
-} from "../masks/mask-plan";
+import { getMaskPlan, getPaintUnits, type Matrix } from "../masks/mask-plan";
 import { getContentScale } from "../masks/mask-rebase";
 import { getContentMatrix, getMaskMatrix } from "../masks/mask-space";
 import { getVectorMaskPathData } from "../masks/vector-mask";
 import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
   multiplyMatrix,
 } from "../transform/node-transform-matrix";
-import { getSvgContent, type SvgContent } from "./composite-svg-content";
+import type {
+  CompositeContent,
+  CompositeNode,
+  CompositePlan,
+  CompositeUnit,
+  PaintUnitEntry,
+} from "./composite-plan-types";
+import { getSvgContent } from "./composite-svg-content";
 import { createOutputInkReader, getEditorInkSource } from "./output-ink";
 
-// What the canvas compositor paints for one composite render item, mirroring
-// the export paint tree: content, then masks, then shadows, then opacity,
-// with clip stacks composited source-atop onto their base. Matrices map each
-// space into document space; the compositor adds the camera.
-export type CompositeUnit =
-  | { kind: "node"; node: CompositeNode }
-  | { base: CompositeNode; clipped: CompositeNode[]; kind: "clip" };
+export type { CompositeContent, CompositeNode, CompositePlan, CompositeUnit };
 
-export type CompositeContent =
-  | { kind: "group"; units: CompositeUnit[] }
-  // An image's visible rect in its content space; pixels come from the
-  // resident raster surface (or the decoded source before one exists).
-  | { base: Bounds; height: number; kind: "image"; src: string; width: number }
-  // Leaf artwork as a standalone SVG document covering `bounds`.
-  | SvgContent
-  | { kind: "none" };
-
-export interface CompositeNode {
-  content: CompositeContent;
-  effects: readonly DropShadow[];
-  id: string;
-  mask: MaskPlan | null;
-  // Linked masks move with their layer; unlinked ones keep their placement.
-  maskLinked: boolean;
-  // Layer and vector mask space into document space.
-  maskMatrix: Matrix | null;
-  // The layer mask's value outside its pixels, for mask view.
-  maskOutside: 0 | 255 | null;
-  // Content space into document space.
-  matrix: Matrix;
-  opacity: number;
-  // Mask view: the layer mask alone, as grayscale, in place of the layer.
-  showMask: boolean;
-  vectorMaskLinked: boolean;
-  vectorMaskMatrix: Matrix | null;
-  // The vector mask's outline as SVG path data, in its mask space; "" for a
-  // mask with no contours, which hides everything.
-  vectorMaskPath: string | null;
-}
-
-export const isCompositedNode = (node, maskView: string | null) =>
+export const isCompositedNode = (node: NodeDocument, maskView: string | null) =>
   Boolean(getMaskPlan(node, { livePixels: true })) || maskView === node.id;
-
-export interface CompositePlan {
-  // Document-space bounds of everything the unit paints, shadows included;
-  // null when mask view may paint past the layer's ink.
-  ink: Bounds | null;
-  unit: CompositeUnit;
-}
 
 // A single-node resize preview: the node as the gesture would commit it.
 interface PreviewNode {
-  geometry: any;
-  node: any;
+  geometry: NodeRenderGeometry | null;
+  node: NodeDocument;
 }
 
 interface PlanReader {
-  editor;
+  editor: Editor;
   preview: PreviewNode | null;
 }
 
@@ -90,7 +53,7 @@ const cacheByEditor = new WeakMap<
 // With `resize`, the plan as a single-node resize preview would leave it,
 // uncached.
 export const getCompositePlan = (
-  editor,
+  editor: Editor,
   nodeId: string,
   resize?: { nodeId: string; nodeUpdate: unknown }
 ) => {
@@ -128,10 +91,10 @@ export const getCompositePlan = (
 
 // `nodeUpdate` merged into `previewId`, its geometry rebuilt.
 const getResizePlan = (
-  editor,
+  editor: Editor,
   nodeId: string,
   previewId: string,
-  nodeUpdate
+  nodeUpdate: unknown
 ) => {
   const node = editor.getNode(previewId);
 
@@ -142,11 +105,15 @@ const getResizePlan = (
   const merged = {
     ...node,
     ...(nodeUpdate as object),
-    transform: {
-      ...node.transform,
-      ...((nodeUpdate as { transform?: object })?.transform || {}),
-    },
-  };
+    ...("transform" in node
+      ? {
+          transform: {
+            ...node.transform,
+            ...((nodeUpdate as { transform?: object })?.transform || {}),
+          },
+        }
+      : {}),
+  } as NodeDocument;
 
   return buildPlan(
     {
@@ -196,14 +163,19 @@ const buildRootUnit = (
   return unit ? buildUnit(reader, unit) : null;
 };
 
-const getSiblingUnits = (reader: PlanReader, parentId: string) => {
+const getSiblingUnits = (
+  reader: PlanReader,
+  parentId: string
+): PaintUnitEntry[] => {
   const { editor, preview } = reader;
-  const siblings: any[] = editor
+  const siblings = editor
     .getChildNodeIds(parentId)
-    .map((id) => (id === preview?.node.id ? preview.node : editor.getNode(id)))
-    .filter(Boolean);
+    .map((id: string) =>
+      preview && id === preview.node.id ? preview.node : editor.getNode(id)
+    )
+    .filter((node: NodeDocument | null): node is NodeDocument => Boolean(node));
 
-  return getPaintUnits(siblings);
+  return getPaintUnits(siblings) as PaintUnitEntry[];
 };
 
 const buildUnits = (reader: PlanReader, parentId: string): CompositeUnit[] =>
@@ -212,7 +184,10 @@ const buildUnits = (reader: PlanReader, parentId: string): CompositeUnit[] =>
     return built ? [built] : [];
   });
 
-const buildUnit = (reader: PlanReader, unit): CompositeUnit | null => {
+const buildUnit = (
+  reader: PlanReader,
+  unit: PaintUnitEntry
+): CompositeUnit | null => {
   if (unit.kind === "node") {
     return unit.node.visible === false
       ? null
@@ -232,14 +207,20 @@ const buildUnit = (reader: PlanReader, unit): CompositeUnit | null => {
   };
 };
 
-const buildNode = (reader: PlanReader, node): CompositeNode => {
+const buildNode = (reader: PlanReader, node: NodeDocument): CompositeNode => {
   const { editor } = reader;
   const matrix = getNodeContentMatrix(reader, node);
   const linkedMatrix = getLinkedMaskMatrix(reader, node, matrix);
-  const getMatrix = (mask) =>
-    mask.linked || !mask.placement
+  const mask = "mask" in node ? node.mask : undefined;
+  const vectorMask = "vectorMask" in node ? node.vectorMask : undefined;
+  const getMatrix = (entry: LayerMaskDocument | VectorMaskDocument) =>
+    entry.linked || !entry.placement
       ? linkedMatrix
-      : getMaskMatrix(editor, node, mask);
+      : getMaskMatrix(
+          editor,
+          node,
+          entry as { linked: boolean; placement: readonly number[] }
+        );
 
   return {
     content: getContent(reader, node),
@@ -249,27 +230,31 @@ const buildNode = (reader: PlanReader, node): CompositeNode => {
     ),
     id: node.id,
     mask: getMaskPlan(node, { livePixels: true }),
-    maskLinked: node.mask ? isLinked(node.mask) : true,
-    maskMatrix: node.mask ? getMatrix(node.mask) : null,
-    maskOutside: node.mask?.outside ?? null,
+    maskLinked: mask ? isLinked(mask) : true,
+    maskMatrix: mask ? getMatrix(mask) : null,
+    maskOutside: mask?.outside ?? null,
     matrix,
     opacity: typeof node.opacity === "number" ? node.opacity : 1,
     showMask: editor.getMaskView() === node.id,
-    vectorMaskLinked: node.vectorMask ? isLinked(node.vectorMask) : true,
-    vectorMaskMatrix: node.vectorMask ? getMatrix(node.vectorMask) : null,
-    vectorMaskPath: node.vectorMask
-      ? getVectorMaskPathData(node.vectorMask.contours)
+    vectorMaskLinked: vectorMask ? isLinked(vectorMask) : true,
+    vectorMaskMatrix: vectorMask ? getMatrix(vectorMask) : null,
+    vectorMaskPath: vectorMask
+      ? getVectorMaskPathData(vectorMask.contours)
       : null,
   };
 };
 
-const isLinked = (mask: { linked: boolean; placement: unknown }) =>
-  mask.linked || !mask.placement;
+const isLinked = (mask: { linked?: boolean; placement?: unknown }) =>
+  Boolean(mask.linked || !mask.placement);
 
 // getContentMatrix, but from the preview's geometry for the resized node.
 // Linked masks live in content space. A resize preview that grows a leaf's
 // content space stretches them by the scale the commit applies to them.
-const getLinkedMaskMatrix = (reader: PlanReader, node, matrix: Matrix) => {
+const getLinkedMaskMatrix = (
+  reader: PlanReader,
+  node: NodeDocument,
+  matrix: Matrix
+) => {
   const scale =
     reader.preview?.node === node
       ? getContentScale(reader.editor.getNode(node.id), node)
@@ -280,17 +265,23 @@ const getLinkedMaskMatrix = (reader: PlanReader, node, matrix: Matrix) => {
     : matrix;
 };
 
-const getNodeContentMatrix = (reader: PlanReader, node): Matrix => {
+const getNodeContentMatrix = (
+  reader: PlanReader,
+  node: NodeDocument
+): Matrix => {
   if (reader.preview?.node !== node) {
     return getContentMatrix(reader.editor, node);
   }
 
   return node.type === "group"
     ? IDENTITY_MATRIX
-    : getNodeLocalMatrix(node, reader.preview.geometry?.bbox);
+    : getNodeLocalMatrix(node, reader.preview?.geometry?.bbox);
 };
 
-const getContent = (reader: PlanReader, node): CompositeContent => {
+const getContent = (
+  reader: PlanReader,
+  node: NodeDocument
+): CompositeContent => {
   const { editor, preview } = reader;
 
   if (node.type === "group") {
@@ -309,15 +300,16 @@ const getContent = (reader: PlanReader, node): CompositeContent => {
       },
       height: node.height,
       kind: "image",
-      src: node.src,
+      src: node.src ?? "",
       width: node.width,
     };
   }
 
-  const isPreview = preview?.node === node;
-  const geometry = isPreview
-    ? preview.geometry
-    : editor.getNodeRenderGeometry(node.id);
+  const isPreview = Boolean(preview && preview.node === node);
+  const geometry =
+    isPreview && preview
+      ? preview.geometry
+      : editor.getNodeRenderGeometry(node.id);
   const paintNode = isPreview ? node : editor.getPaintNode(node.id) || node;
 
   if (!geometry?.paths?.length) {
@@ -353,10 +345,12 @@ const isEqual = (left: unknown, right: unknown): boolean => {
     return false;
   }
 
-  const leftKeys = Object.keys(left);
+  const leftRecord = left as Record<string, unknown>;
+  const rightRecord = right as Record<string, unknown>;
+  const leftKeys = Object.keys(leftRecord);
 
   return (
-    leftKeys.length === Object.keys(right).length &&
-    leftKeys.every((key) => isEqual(left[key], right[key]))
+    leftKeys.length === Object.keys(rightRecord).length &&
+    leftKeys.every((key) => isEqual(leftRecord[key], rightRecord[key]))
   );
 };

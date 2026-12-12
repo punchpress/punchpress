@@ -1,3 +1,14 @@
+import type {
+  NodeDocument,
+  VectorContourDocument,
+  VectorPointTypeDocument,
+  VectorSegmentDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
+import type {
+  LegacyVectorNodeWithContours,
+  PathEditingPointRef,
+} from "../../nodes/node-capabilities-types";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
 import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import {
@@ -10,7 +21,29 @@ import {
   setVectorPointCornerRadius,
 } from "../../nodes/vector/vector-corner-controls";
 
-const toDescendingDeletionOrder = (points) => {
+export interface PathPointInsertTarget {
+  contourIndex: number;
+  segmentIndex: number;
+  segments: VectorSegmentDocument[];
+}
+
+const getContourOwnedContours = (
+  node: NodeDocument | null | undefined
+): VectorContourDocument[] | null => {
+  if (node?.type === "path") {
+    return getPathNodeContours(node);
+  }
+
+  if (node?.type === "vector") {
+    return (node as LegacyVectorNodeWithContours).contours ?? [];
+  }
+
+  return null;
+};
+
+const toDescendingDeletionOrder = (
+  points: readonly PathEditingPointRef[] | null | undefined
+) => {
   return [...(points || [])].sort((a, b) => {
     if (a.contourIndex !== b.contourIndex) {
       return b.contourIndex - a.contourIndex;
@@ -20,10 +53,12 @@ const toDescendingDeletionOrder = (points) => {
   });
 };
 
-const deleteSelectedPointsFromContours = (contours, points) => {
+const deleteSelectedPointsFromContours = (
+  contours: VectorContourDocument[],
+  points: readonly PathEditingPointRef[]
+) => {
   let nextContours = contours;
-  let selectedPoint: { contourIndex: number; segmentIndex: number } | null =
-    null;
+  let selectedPoint: PathEditingPointRef | null = null;
   let didDelete = false;
 
   for (const point of toDescendingDeletionOrder(points)) {
@@ -48,206 +83,134 @@ const deleteSelectedPointsFromContours = (contours, points) => {
   };
 };
 
-export const setVectorPointType = (editor, nodeId, point, pointType) => {
+const insertPointIntoContours = (
+  baseContours: VectorContourDocument[],
+  target: PathPointInsertTarget
+) => {
+  const inheritedCornerRadius = getUniformVectorCornerRadius(baseContours);
+  const insertedContours = insertVectorPointOnContours(baseContours, {
+    ...target,
+    segments: target.segments,
+  });
+
+  return typeof inheritedCornerRadius === "number" &&
+    target.segments[target.segmentIndex]?.pointType === "corner"
+    ? setVectorPointCornerRadius(
+        insertedContours,
+        {
+          contourIndex: target.contourIndex,
+          segmentIndex: target.segmentIndex,
+        },
+        inheritedCornerRadius
+      ) || insertedContours
+    : insertedContours;
+};
+
+export const setVectorPointType = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined,
+  pointType: VectorPointTypeDocument
+) => {
   const node = editor.getNode(nodeId);
 
-  if (!(node && point)) {
+  if (!(node && point && (node.type === "path" || node.type === "vector"))) {
     return false;
   }
 
-  if (node.type === "path") {
-    editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        return {
-          ...currentNode,
-          contours: setVectorPointTypeOnContours(
-            getPathNodeContours(currentNode),
-            {
-              contourIndex: point.contourIndex,
-              pointType,
-              segmentIndex: point.segmentIndex,
-            }
-          ),
-        };
-      });
-    });
-
-    return true;
-  }
-
-  if (node.type !== "vector") {
-    return false;
-  }
-
+  const nodeType = node.type;
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
         return currentNode;
       }
 
+      const contours = getContourOwnedContours(currentNode) ?? [];
+
       return {
         ...currentNode,
-        contours: setVectorPointTypeOnContours(currentNode.contours, {
+        contours: setVectorPointTypeOnContours(contours, {
           contourIndex: point.contourIndex,
           pointType,
           segmentIndex: point.segmentIndex,
         }),
-      };
+      } as NodeDocument;
     });
   });
 
   return true;
 };
 
-export const setVectorPointTypes = (editor, nodeId, points, pointType) => {
+export const setVectorPointTypes = (
+  editor: Editor,
+  nodeId: string,
+  points: readonly PathEditingPointRef[] | null | undefined,
+  pointType: VectorPointTypeDocument
+) => {
   const node = editor.getNode(nodeId);
 
-  if (!(node && points?.length > 0)) {
+  if (!(
+    node &&
+    points &&
+    points.length > 0 &&
+    (node.type === "path" || node.type === "vector")
+  )) {
     return false;
   }
 
-  if (node.type === "path") {
-    editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
+  const nodeType = node.type;
+  editor.run(() => {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
+        return currentNode;
+      }
 
-        const contours = points.reduce((nextContours, point) => {
+      const contours = points.reduce(
+        (nextContours, point) => {
           return setVectorPointTypeOnContours(nextContours, {
             contourIndex: point.contourIndex,
             pointType,
             segmentIndex: point.segmentIndex,
           });
-        }, getPathNodeContours(currentNode));
-
-        return {
-          ...currentNode,
-          contours,
-        };
-      });
-    });
-
-    return true;
-  }
-
-  if (node.type !== "vector") {
-    return false;
-  }
-
-  editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
-        return currentNode;
-      }
-
-      const contours = points.reduce((nextContours, point) => {
-        return setVectorPointTypeOnContours(nextContours, {
-          contourIndex: point.contourIndex,
-          pointType,
-          segmentIndex: point.segmentIndex,
-        });
-      }, currentNode.contours);
+        },
+        getContourOwnedContours(currentNode) ?? []
+      );
 
       return {
         ...currentNode,
         contours,
-      };
+      } as NodeDocument;
     });
   });
 
   return true;
 };
 
-export const insertVectorPoint = (editor, nodeId, target) => {
+export const insertVectorPoint = (
+  editor: Editor,
+  nodeId: string,
+  target: PathPointInsertTarget | null | undefined
+) => {
   const node = editor.getNode(nodeId);
 
-  if (!(node && target)) {
+  if (!(node && target && (node.type === "path" || node.type === "vector"))) {
     return false;
   }
 
-  if (node.type === "path") {
-    editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        const baseContours = getPathNodeContours(currentNode);
-        const inheritedCornerRadius =
-          getUniformVectorCornerRadius(baseContours);
-        const insertedContours = insertVectorPointOnContours(baseContours, {
-          ...target,
-          segments: target.segments,
-        });
-        const roundedContours =
-          typeof inheritedCornerRadius === "number" &&
-          target.segments[target.segmentIndex]?.pointType === "corner"
-            ? setVectorPointCornerRadius(
-                insertedContours,
-                {
-                  contourIndex: target.contourIndex,
-                  segmentIndex: target.segmentIndex,
-                },
-                inheritedCornerRadius
-              ) || insertedContours
-            : insertedContours;
-
-        return {
-          ...currentNode,
-          contours: roundedContours,
-        };
-      });
-      editor.getState().setPathEditingPoint({
-        contourIndex: target.contourIndex,
-        segmentIndex: target.segmentIndex,
-      });
-    });
-
-    return true;
-  }
-
-  if (node.type !== "vector") {
-    return false;
-  }
-
+  const nodeType = node.type;
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
         return currentNode;
       }
 
-      const inheritedCornerRadius = getUniformVectorCornerRadius(
-        currentNode.contours
-      );
-      const insertedContours = insertVectorPointOnContours(
-        currentNode.contours,
-        {
-          ...target,
-          segments: target.segments,
-        }
-      );
-      const roundedContours =
-        typeof inheritedCornerRadius === "number" &&
-        target.segments[target.segmentIndex]?.pointType === "corner"
-          ? setVectorPointCornerRadius(
-              insertedContours,
-              {
-                contourIndex: target.contourIndex,
-                segmentIndex: target.segmentIndex,
-              },
-              inheritedCornerRadius
-            ) || insertedContours
-          : insertedContours;
-
       return {
         ...currentNode,
-        contours: roundedContours,
-      };
+        contours: insertPointIntoContours(
+          getContourOwnedContours(currentNode) ?? [],
+          target
+        ),
+      } as NodeDocument;
     });
     editor.getState().setPathEditingPoint({
       contourIndex: target.contourIndex,
@@ -258,7 +221,11 @@ export const insertVectorPoint = (editor, nodeId, target) => {
   return true;
 };
 
-export const insertPathPoint = (editor, nodeId, target) => {
+export const insertPathPoint = (
+  editor: Editor,
+  nodeId: string,
+  target: PathPointInsertTarget | null | undefined
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
   if (!(session && target)) {
@@ -301,46 +268,25 @@ export const insertPathPoint = (editor, nodeId, target) => {
   return insertVectorPoint(editor, nodeId, target);
 };
 
-export const deleteVectorPoint = (editor, nodeId, point) => {
+export const deleteVectorPoint = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined
+) => {
   const node = editor.getNode(nodeId);
+  const contours = getContourOwnedContours(node);
 
-  if (!(node && point)) {
+  if (!(
+    node &&
+    contours &&
+    point &&
+    (node.type === "path" || node.type === "vector")
+  )) {
     return false;
   }
 
-  if (node.type === "path") {
-    const result = deleteVectorPointOnContours(getPathNodeContours(node), {
-      contourIndex: point.contourIndex,
-      segmentIndex: point.segmentIndex,
-    });
-
-    editor.run(() => {
-      if (result.contours.length === 0) {
-        editor.getState().deleteNodeById(nodeId);
-        return;
-      }
-
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        return {
-          ...currentNode,
-          contours: result.contours,
-        };
-      });
-      editor.getState().setPathEditingPoint(result.selectedPoint);
-    });
-
-    return true;
-  }
-
-  if (node.type !== "vector") {
-    return false;
-  }
-
-  const result = deleteVectorPointOnContours(node.contours, {
+  const nodeType = node.type;
+  const result = deleteVectorPointOnContours(contours, {
     contourIndex: point.contourIndex,
     segmentIndex: point.segmentIndex,
   });
@@ -351,15 +297,15 @@ export const deleteVectorPoint = (editor, nodeId, point) => {
       return;
     }
 
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
         return currentNode;
       }
 
       return {
         ...currentNode,
         contours: result.contours,
-      };
+      } as NodeDocument;
     });
     editor.getState().setPathEditingPoint(result.selectedPoint);
   });
@@ -367,7 +313,11 @@ export const deleteVectorPoint = (editor, nodeId, point) => {
   return true;
 };
 
-export const deletePathPoint = (editor, nodeId, point) => {
+export const deletePathPoint = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
   if (!(session && point)) {
@@ -413,10 +363,14 @@ export const deletePathPoint = (editor, nodeId, point) => {
   return deleteVectorPoint(editor, nodeId, point);
 };
 
-export const deletePathPoints = (editor, nodeId, points) => {
+export const deletePathPoints = (
+  editor: Editor,
+  nodeId: string,
+  points: readonly PathEditingPointRef[] | null | undefined
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
-  if (!(session && points?.length > 0)) {
+  if (!(session && points && points.length > 0)) {
     return false;
   }
 
@@ -469,22 +423,15 @@ export const deletePathPoints = (editor, nodeId, points) => {
       return;
     }
 
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
-        if (currentNode.type === "path") {
-          return {
-            ...currentNode,
-            contours: result.contours,
-          };
-        }
-
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (!(currentNode.type === "path" || currentNode.type === "vector")) {
         return currentNode;
       }
 
       return {
         ...currentNode,
         contours: result.contours,
-      };
+      } as NodeDocument;
     });
     editor.getState().setPathEditingPoint(result.selectedPoint);
   });
@@ -492,32 +439,29 @@ export const deletePathPoints = (editor, nodeId, points) => {
   return true;
 };
 
-export const getVectorPointType = (editor, nodeId, point) => {
+export const getVectorPointType = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined
+): VectorPointTypeDocument | null => {
   const node = editor.getNode(nodeId);
+  const contours = getContourOwnedContours(node);
 
-  if (!(node && point)) {
-    return null;
-  }
-
-  if (node.type === "path") {
-    return (
-      getPathNodeContours(node)[point.contourIndex]?.segments[
-        point.segmentIndex
-      ]?.pointType || null
-    );
-  }
-
-  if (node.type !== "vector") {
+  if (!(contours && point)) {
     return null;
   }
 
   return (
-    node.contours[point.contourIndex]?.segments[point.segmentIndex]
-      ?.pointType || null
+    contours[point.contourIndex]?.segments[point.segmentIndex]?.pointType ||
+    null
   );
 };
 
-export const getPathPointType = (editor, nodeId, point) => {
+export const getPathPointType = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined
+): VectorPointTypeDocument | null => {
   const session = editor.getEditablePathSession(nodeId);
 
   if (!point) {
@@ -530,7 +474,12 @@ export const getPathPointType = (editor, nodeId, point) => {
   );
 };
 
-export const setPathPointType = (editor, nodeId, point, pointType) => {
+export const setPathPointType = (
+  editor: Editor,
+  nodeId: string,
+  point: PathEditingPointRef | null | undefined,
+  pointType: VectorPointTypeDocument
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
   if (!(session?.contours && point)) {
@@ -576,10 +525,15 @@ export const setPathPointType = (editor, nodeId, point, pointType) => {
   return setVectorPointType(editor, nodeId, point, pointType);
 };
 
-export const setPathPointTypes = (editor, nodeId, points, pointType) => {
+export const setPathPointTypes = (
+  editor: Editor,
+  nodeId: string,
+  points: readonly PathEditingPointRef[] | null | undefined,
+  pointType: VectorPointTypeDocument
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
-  if (!(session?.contours && points?.length > 0)) {
+  if (!(session?.contours && points && points.length > 0)) {
     return false;
   }
 

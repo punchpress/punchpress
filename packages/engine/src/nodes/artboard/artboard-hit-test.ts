@@ -1,6 +1,11 @@
+import type { Editor } from "../../editor";
+import type { BoundsEdges, Point } from "../../primitives/geometry-types";
 import { isArtboardNode } from "../node-tree";
 
-export const containsPoint = (bounds, point) => {
+export const containsPoint = (
+  bounds: BoundsEdges | null | undefined,
+  point: Point | null | undefined
+) => {
   return Boolean(
     bounds &&
     point &&
@@ -12,9 +17,9 @@ export const containsPoint = (bounds, point) => {
 };
 
 export const getTopmostArtboardAtPoint = (
-  editor,
-  point,
-  excludedNodeIds = new Set()
+  editor: Editor,
+  point: Point,
+  excludedNodeIds: ReadonlySet<string> = new Set()
 ) => {
   return (
     [...editor.nodes].reverse().find((node) => {

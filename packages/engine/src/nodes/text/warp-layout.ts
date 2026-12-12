@@ -1,11 +1,19 @@
+import type { TextNodeDocument } from "@punchpress/punch-schema";
+import type { OpenTypeFont } from "../../fonts/opentype-types";
+import type { Bounds } from "../../primitives/geometry-types";
 import { commandsToContours, getBounds } from "../../primitives/path-geometry";
 import {
   getCharacterBaselineShiftPx,
   getCharacterKerningPx,
 } from "./character-styles";
+import type {
+  LayoutGlyph,
+  TextEstimateInput,
+  TextGlyphLayout,
+} from "./text-types";
 import { resolveTrackingPx } from "./tracking";
 
-export const estimateBounds = (node) => {
+export const estimateBounds = (node: TextEstimateInput): Bounds => {
   const halfWidth = Math.max(
     120,
     node.fontSize * Math.max(1, node.text.length * 0.28)
@@ -22,7 +30,7 @@ export const estimateBounds = (node) => {
   };
 };
 
-export const inflateBounds = (bbox, amount) => {
+export const inflateBounds = (bbox: Bounds, amount: number): Bounds => {
   return {
     minX: bbox.minX - amount,
     minY: bbox.minY - amount,
@@ -33,13 +41,18 @@ export const inflateBounds = (bbox, amount) => {
   };
 };
 
-export const layoutGlyphs = (node, font) => {
+export const layoutGlyphs = (
+  node: Pick<
+    TextNodeDocument,
+    "characterStyles" | "fontSize" | "text" | "tracking"
+  >,
+  font: OpenTypeFont
+): TextGlyphLayout => {
   const text = node.text.length > 0 ? [...node.text] : [" "];
   const scale = node.fontSize / font.unitsPerEm;
 
-  const glyphs =
-    /** @type {Array<{ advance: number, baseX: number, baseY: number, bounds: ReturnType<typeof getBounds>, centerX: number, char: string, contours: ReturnType<typeof commandsToContours>, path: string }>} */ ([]);
-  const naturalGlyphCenters = /** @type {number[]} */ ([]);
+  const glyphs: LayoutGlyph[] = [];
+  const naturalGlyphCenters: number[] = [];
   let naturalCursorX = 0;
 
   for (const [characterIndex, char] of text.entries()) {

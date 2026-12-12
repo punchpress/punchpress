@@ -5,6 +5,7 @@ import {
   getPathPointCornerControl as getEditorPathPointCornerControl,
   getPathPointCornerRadius as getEditorPathPointCornerRadius,
 } from "../../document/path/path-corner-actions";
+import type { Editor } from "../../editor";
 
 type PathEditingInspectorState = ReturnType<typeof buildInspectorState>;
 
@@ -19,7 +20,7 @@ interface CachedInspectorState {
 const cacheByEditor = new WeakMap<object, CachedInspectorState>();
 
 export const getPathEditingInspectorState = (
-  editor,
+  editor: Editor,
   nodeId: string | null
 ): PathEditingInspectorState => {
   const inputs = [
@@ -42,7 +43,7 @@ export const getPathEditingInspectorState = (
   return state;
 };
 
-const buildInspectorState = (editor, nodeId: string | null) => {
+const buildInspectorState = (editor: Editor, nodeId: string | null) => {
   const selectedPathPoint =
     nodeId &&
     editor.pathEditingNodeId === nodeId &&

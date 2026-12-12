@@ -1,63 +1,109 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type ArtboardNodeDocument,
+  type EmptyNodeDocument,
+  type GroupNodeDocument,
+  type ImageNodeDocument,
+  type NodeDocument,
+  type PathNodeDocument,
+  ROOT_PARENT_ID,
+  type ShapeNodeDocument,
+  type TextNodeDocument,
+  type VectorContourDocument,
+  type VectorNodeDocument,
+} from "@punchpress/punch-schema";
+import type { LegacyVectorNodeWithContours } from "./node-capabilities-types";
 
-export const isGroupNode = (node) => {
+export const isGroupNode = (
+  node: NodeDocument | null | undefined
+): node is GroupNodeDocument => {
   return node?.type === "group";
 };
 
-export const isEmptyNode = (node) => {
+export const isEmptyNode = (
+  node: NodeDocument | null | undefined
+): node is EmptyNodeDocument => {
   return node?.type === "empty";
 };
 
-export const isArtboardNode = (node) => {
+export const isArtboardNode = (
+  node: NodeDocument | null | undefined
+): node is ArtboardNodeDocument => {
   return node?.type === "artboard";
 };
 
-export const isTextNode = (node) => {
+export const isTextNode = (
+  node: NodeDocument | null | undefined
+): node is TextNodeDocument => {
   return node?.type === "text";
 };
 
-export const isShapeNode = (node) => {
+export const isShapeNode = (
+  node: NodeDocument | null | undefined
+): node is ShapeNodeDocument => {
   return node?.type === "shape";
 };
 
-export const isImageNode = (node) => {
+export const isImageNode = (
+  node: NodeDocument | null | undefined
+): node is ImageNodeDocument => {
   return node?.type === "image";
 };
 
-export const isVectorNode = (node) => {
+export const isVectorNode = (
+  node: NodeDocument | null | undefined
+): node is VectorNodeDocument => {
   return node?.type === "vector";
 };
 
-export const isPathNode = (node) => {
+export const isPathNode = (
+  node: NodeDocument | null | undefined
+): node is PathNodeDocument => {
   return node?.type === "path";
 };
 
-export const hasEditableVectorContours = (node) => {
-  return (
-    isVectorNode(node) &&
-    Array.isArray(node.contours) &&
-    node.contours.length > 0
+export const hasEditableVectorContours = (
+  node: NodeDocument | null | undefined
+): node is VectorNodeDocument & {
+  contours: readonly VectorContourDocument[];
+} => {
+  const vectorNode = isVectorNode(node)
+    ? (node as LegacyVectorNodeWithContours)
+    : null;
+  return Boolean(
+    vectorNode &&
+    Array.isArray(vectorNode.contours) &&
+    vectorNode.contours.length > 0
   );
 };
 
-export const isContainerNode = (node) => {
+export const isContainerNode = (
+  node: NodeDocument | null | undefined
+): node is ArtboardNodeDocument | GroupNodeDocument | VectorNodeDocument => {
   return isArtboardNode(node) || isGroupNode(node) || isVectorNode(node);
 };
 
-export const isContentContainerNode = (node) => {
+export const isContentContainerNode = (
+  node: NodeDocument | null | undefined
+): node is GroupNodeDocument | VectorNodeDocument => {
   return isGroupNode(node) || isVectorNode(node);
 };
 
-export const getNodeParentId = (node) => {
+export const getNodeParentId = (
+  node: { parentId?: string | null } | null | undefined
+) => {
   return node?.parentId || ROOT_PARENT_ID;
 };
 
-export const createNodeMap = (nodes): Map<string, any> => {
+export const createNodeMap = <TNode extends { id: string }>(
+  nodes: readonly TNode[]
+): Map<string, TNode> => {
   return new Map(nodes.map((node) => [node.id, node]));
 };
 
-export const getChildIdsByParent = (nodes) => {
-  const childIdsByParent = new Map();
+export const getChildIdsByParent = (
+  nodes: readonly { id: string; parentId?: string | null }[]
+): Map<string, string[]> => {
+  const childIdsByParent = new Map<string, string[]>();
 
   for (const node of nodes) {
     const parentId = getNodeParentId(node);
@@ -69,17 +115,26 @@ export const getChildIdsByParent = (nodes) => {
   return childIdsByParent;
 };
 
-export const getChildNodeIds = (nodes, parentId = ROOT_PARENT_ID) => {
+export const getChildNodeIds = (
+  nodes: readonly { id: string; parentId?: string | null }[],
+  parentId = ROOT_PARENT_ID
+) => {
   return nodes
     .filter((node) => getNodeParentId(node) === parentId)
     .map((node) => node.id);
 };
 
-export const getChildNodes = (nodes, parentId = ROOT_PARENT_ID) => {
+export const getChildNodes = <TNode extends { parentId?: string | null }>(
+  nodes: readonly TNode[],
+  parentId = ROOT_PARENT_ID
+) => {
   return nodes.filter((node) => getNodeParentId(node) === parentId);
 };
 
-export const getAncestorNodeIds = (nodes, nodeId) => {
+export const getAncestorNodeIds = (
+  nodes: readonly { id: string; parentId?: string | null }[],
+  nodeId: string
+) => {
   const nodesById = createNodeMap(nodes);
   const ancestorIds: string[] = [];
   let currentNode = nodesById.get(nodeId) || null;
@@ -97,7 +152,11 @@ export const getAncestorNodeIds = (nodes, nodeId) => {
   return ancestorIds;
 };
 
-export const isDescendantOf = (nodes, nodeId, ancestorId) => {
+export const isDescendantOf = (
+  nodes: readonly { id: string; parentId?: string | null }[],
+  nodeId: string | null | undefined,
+  ancestorId: string | null | undefined
+) => {
   if (!(nodeId && ancestorId) || nodeId === ancestorId) {
     return nodeId === ancestorId;
   }
@@ -105,15 +164,20 @@ export const isDescendantOf = (nodes, nodeId, ancestorId) => {
   return getAncestorNodeIds(nodes, nodeId).includes(ancestorId);
 };
 
-export const getTreeScopeParentId = (focusedGroupId) => {
+export const getTreeScopeParentId = (
+  focusedGroupId: string | null | undefined
+) => {
   return focusedGroupId || ROOT_PARENT_ID;
 };
 
-export const getSubtreeNodeIds = (nodes, nodeId) => {
+export const getSubtreeNodeIds = (
+  nodes: readonly { id: string; parentId?: string | null }[],
+  nodeId: string
+) => {
   const childIdsByParent = getChildIdsByParent(nodes);
   const subtreeNodeIds: string[] = [];
 
-  const visit = (currentNodeId) => {
+  const visit = (currentNodeId: string) => {
     subtreeNodeIds.push(currentNodeId);
 
     for (const childNodeId of childIdsByParent.get(currentNodeId) || []) {
@@ -126,7 +190,10 @@ export const getSubtreeNodeIds = (nodes, nodeId) => {
   return subtreeNodeIds;
 };
 
-export const getDescendantLeafNodeIds = (nodes, nodeId) => {
+export const getDescendantLeafNodeIds = (
+  nodes: readonly NodeDocument[],
+  nodeId: string
+) => {
   const nodesById = createNodeMap(nodes);
   const descendantLeafNodeIds: string[] = [];
 
@@ -145,13 +212,13 @@ export const getDescendantLeafNodeIds = (nodes, nodeId) => {
 };
 
 // Preorder, siblings in their stored order, emitted into one accumulator.
-export const getTreeOrderedNodes = (
-  nodesById,
-  childIdsByParent,
+export const getTreeOrderedNodes = <TNode>(
+  nodesById: ReadonlyMap<string, TNode>,
+  childIdsByParent: ReadonlyMap<string, readonly string[]>,
   parentId = ROOT_PARENT_ID
-) => {
-  const orderedNodes: NonNullable<ReturnType<typeof nodesById.get>>[] = [];
-  const visit = (currentParentId) => {
+): TNode[] => {
+  const orderedNodes: TNode[] = [];
+  const visit = (currentParentId: string) => {
     for (const childId of childIdsByParent.get(currentParentId) || []) {
       const node = nodesById.get(childId);
 
@@ -169,6 +236,10 @@ export const getTreeOrderedNodes = (
   return orderedNodes;
 };
 
-export const rebuildTreeOrder = (nodes) => {
+export const rebuildTreeOrder = <
+  TNode extends { id: string; parentId?: string | null },
+>(
+  nodes: readonly TNode[]
+): TNode[] => {
   return getTreeOrderedNodes(createNodeMap(nodes), getChildIdsByParent(nodes));
 };

@@ -1,7 +1,13 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type ArtboardNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { createDefaultGroupNode } from "../nodes/group/model";
 import { createId } from "../nodes/text/model";
 import { getArtboardParentPatch } from "../placement/artboard-parent";
+import type { BoundsEdges, Point } from "../primitives/geometry-types";
 import { getSelectionBounds } from "../selection/selection-bounds";
 
 /**
@@ -17,9 +23,12 @@ import { getSelectionBounds } from "../selection/selection-bounds";
  * children keep valid coordinates once the artboard node itself is dropped.
  */
 
-const isArtboardNode = (node) => node.type === "artboard";
+const isArtboardNode = (node: NodeDocument): node is ArtboardNodeDocument =>
+  node.type === "artboard";
 
-const getArtboardContentBoxes = (nodes) => {
+const getArtboardContentBoxes = (
+  nodes: readonly NodeDocument[]
+): BoundsEdges[] => {
   return nodes.filter(isArtboardNode).map((artboard) => ({
     maxX: artboard.transform.x + artboard.width,
     maxY: artboard.transform.y + artboard.height,
@@ -28,9 +37,12 @@ const getArtboardContentBoxes = (nodes) => {
   }));
 };
 
-const getApproximateContentBox = (nodes) => {
+const getApproximateContentBox = (
+  nodes: readonly NodeDocument[]
+): BoundsEdges | null => {
   const positioned = nodes.filter(
-    (node) => node.transform && typeof node.transform.x === "number"
+    (node): node is Exclude<NodeDocument, { type: "empty" }> =>
+      "transform" in node && typeof node.transform.x === "number"
   );
 
   if (positioned.length === 0) {
@@ -53,7 +65,7 @@ const getApproximateContentBox = (nodes) => {
 // (no artboard, or multiple artboards) falls back to an approximation from
 // node transform x/y min/max — this ignores node size, so it's only a rough
 // center for multi-artboard or artboard-less recipes.
-const getContentBox = (nodes) => {
+const getContentBox = (nodes: readonly NodeDocument[]): BoundsEdges | null => {
   const artboardBoxes = getArtboardContentBoxes(nodes);
 
   if (artboardBoxes.length === 1) {
@@ -63,14 +75,14 @@ const getContentBox = (nodes) => {
   return getApproximateContentBox(nodes);
 };
 
-const getBoxCenter = (box) => {
+const getBoxCenter = (box: BoundsEdges): Point => {
   return {
     x: box.minX + (box.maxX - box.minX) / 2,
     y: box.minY + (box.maxY - box.minY) / 2,
   };
 };
 
-const hasEmptyImageSrc = (node) => {
+const hasEmptyImageSrc = (node: NodeDocument) => {
   return node.type === "image" && !node.src;
 };
 
@@ -82,9 +94,9 @@ const hasEmptyImageSrc = (node) => {
  * content left to insert (e.g. an artboard-only recipe with no children).
  */
 export const recipeToComponentNodes = (
-  document,
-  { targetCenter }: { targetCenter?: { x: number; y: number } | null } = {}
-) => {
+  document: { nodes: readonly NodeDocument[] },
+  { targetCenter }: { targetCenter?: Point | null } = {}
+): { nodes: NodeDocument[]; skippedImageCount: number } => {
   const survivors = document.nodes.filter((node) => !isArtboardNode(node));
   const contentBox = getContentBox(document.nodes);
   const center = targetCenter || { x: 0, y: 0 };
@@ -119,25 +131,28 @@ export const recipeToComponentNodes = (
   const idMap = new Map(keptSurvivors.map((node) => [node.id, createId()]));
   const groupNode = createDefaultGroupNode("Group");
 
-  const remappedNodes = keptSurvivors.map((node) => {
+  const remappedNodes: NodeDocument[] = keptSurvivors.map((node) => {
     const isTopLevel =
       artboardIds.has(node.parentId) || node.parentId === ROOT_PARENT_ID;
     const mappedParentId = idMap.get(node.parentId);
     const parentId = isTopLevel
       ? groupNode.id
       : mappedParentId || ROOT_PARENT_ID;
+    const id = idMap.get(node.id) ?? node.id;
+
+    if (!("transform" in node)) {
+      return { ...node, id, parentId };
+    }
 
     return {
       ...node,
-      id: idMap.get(node.id),
+      id,
       parentId,
-      transform: node.transform
-        ? {
-            ...node.transform,
-            x: node.transform.x + offset.x,
-            y: node.transform.y + offset.y,
-          }
-        : node.transform,
+      transform: {
+        ...node.transform,
+        x: node.transform.x + offset.x,
+        y: node.transform.y + offset.y,
+      },
     };
   });
 
@@ -151,17 +166,22 @@ export const recipeToComponentNodes = (
 // loading; shapes/vectors measure synchronously on the first attempt.
 const RECENTER_FRAME_BUDGET = 60;
 
-const recenterInsertedGroup = (editor, groupId, targetCenter, attempt = 0) => {
+const recenterInsertedGroup = (
+  editor: Editor,
+  groupId: string,
+  targetCenter: Point,
+  attempt = 0
+) => {
   if (!editor.getNode(groupId)) {
     return;
   }
 
   const bounds = getSelectionBounds(editor, [groupId]);
-  const measurable = Boolean(
-    bounds && (bounds.maxX - bounds.minX > 1 || bounds.maxY - bounds.minY > 1)
-  );
 
-  if (measurable) {
+  if (
+    bounds &&
+    (bounds.maxX - bounds.minX > 1 || bounds.maxY - bounds.minY > 1)
+  ) {
     const delta = {
       x: targetCenter.x - (bounds.minX + (bounds.maxX - bounds.minX) / 2),
       y: targetCenter.y - (bounds.minY + (bounds.maxY - bounds.minY) / 2),
@@ -198,7 +218,11 @@ const recenterInsertedGroup = (editor, groupId, targetCenter, attempt = 0) => {
  * (matching how placement tools parent new nodes), and the content is
  * recentered on the point using measured bounds once they are available.
  */
-export const insertComponentNodes = (editor, nodes, { targetCenter }) => {
+export const insertComponentNodes = (
+  editor: Editor,
+  nodes: NodeDocument[],
+  { targetCenter }: { targetCenter?: Point | null }
+) => {
   if (nodes.length === 0) {
     return;
   }

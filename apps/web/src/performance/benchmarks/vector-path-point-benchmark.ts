@@ -1,6 +1,7 @@
 import {
   createDefaultPathNode,
   createDefaultVectorContainerNode,
+  createSolidAppearance,
   type Editor,
   offsetEditablePathPoints,
 } from "@punchpress/engine";
@@ -57,10 +58,12 @@ const createSimpleVectorScene = () => {
 
   pathNode.id = "simple-vector-path";
   pathNode.parentId = vectorNode.id;
-  pathNode.fill = "transparent";
+  pathNode.appearance = createSolidAppearance({
+    fill: null,
+    stroke: "#101010",
+    strokeWidth: 8,
+  });
   pathNode.segments = createCurveSegments();
-  pathNode.stroke = "#101010";
-  pathNode.strokeWidth = 8;
   pathNode.transform = {
     rotation: 0,
     scaleX: 1,

@@ -1,18 +1,17 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { NodeEditCapabilities } from "../nodes/node-capabilities-types";
 import {
   isArtboardNode,
   isContainerNode,
   isGroupNode,
 } from "../nodes/node-tree";
-import { format } from "../primitives/math";
-import {
-  getNodeWorldTransform,
-  getWorldPointFromTransformFrame,
-  rotatePointAround,
-} from "../primitives/rotation";
+import type { Bounds } from "../primitives/geometry-types";
+import { getSelectionGhostPreview } from "./selection-ghost";
 
 const getVisibleSelectedNodeIds = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return nodeIds.filter((nodeId) => {
     return (
@@ -21,6 +20,18 @@ const getVisibleSelectedNodeIds = (
     );
   });
 };
+
+interface TransformFlagsInput {
+  activeTool: string;
+  editingNodeId: string | null;
+  hasArtboardSelection: boolean;
+  hasGroupSelection: boolean;
+  isPathEditingSelection: boolean;
+  isTextPathPositioning: boolean;
+  selectedBounds: Bounds | null;
+  selectedEditCapabilities: NodeEditCapabilities | null;
+  selectedNode: NodeDocument | null;
+}
 
 const getTransformFlags = ({
   activeTool,
@@ -32,7 +43,7 @@ const getTransformFlags = ({
   selectedBounds,
   selectedEditCapabilities,
   selectedNode,
-}) => {
+}: TransformFlagsInput) => {
   const canTransform =
     activeTool === "pointer" ||
     (activeTool === "node" &&
@@ -85,121 +96,7 @@ const getTransformFlags = ({
   };
 };
 
-const getFrameRotationDegrees = (frame) => {
-  const match =
-    typeof frame?.transform === "string"
-      ? frame.transform.match(/^rotate\((-?\d+(?:\.\d+)?)deg\)$/)
-      : null;
-
-  return match ? Number.parseFloat(match[1]) : 0;
-};
-
-const getFrameCenter = (frame) => {
-  return {
-    x: frame.bounds.minX + frame.bounds.width / 2,
-    y: frame.bounds.minY + frame.bounds.height / 2,
-  };
-};
-
-const buildVectorChildGhostTransform = ({ childFrame, frame, parentFrame }) => {
-  const rotation = getFrameRotationDegrees(frame);
-  const frameCenter = getFrameCenter(frame);
-  const toOverlayPoint = (point) => {
-    const childPoint = getWorldPointFromTransformFrame(childFrame, point);
-    const worldPoint = getWorldPointFromTransformFrame(parentFrame, childPoint);
-    const unrotatedPoint = rotatePointAround(
-      worldPoint,
-      frameCenter,
-      -rotation
-    );
-
-    return {
-      x: unrotatedPoint.x - frame.bounds.minX,
-      y: unrotatedPoint.y - frame.bounds.minY,
-    };
-  };
-  const origin = toOverlayPoint({ x: 0, y: 0 });
-  const xAxis = toOverlayPoint({ x: 1, y: 0 });
-  const yAxis = toOverlayPoint({ x: 0, y: 1 });
-  const a = xAxis.x - origin.x;
-  const b = xAxis.y - origin.y;
-  const c = yAxis.x - origin.x;
-  const d = yAxis.y - origin.y;
-
-  return `matrix(${format(a)} ${format(b)} ${format(c)} ${format(d)} ${format(origin.x)} ${format(origin.y)})`;
-};
-
-const getVectorChildSelectionGhostPreview = ({
-  editor,
-  geometry,
-  node,
-  parentNode,
-}) => {
-  const parentGeometry = editor.getNodeRenderGeometry(parentNode.id);
-  const frame = editor.getNodeTransformFrame(node.id);
-
-  if (!(parentGeometry?.bbox && frame?.bounds)) {
-    return null;
-  }
-
-  const childFrame = getNodeWorldTransform(node, geometry.bbox);
-  const parentFrame = getNodeWorldTransform(parentNode, parentGeometry.bbox);
-  const transform = buildVectorChildGhostTransform({
-    childFrame,
-    frame,
-    parentFrame,
-  });
-
-  return {
-    bbox: {
-      height: frame.bounds.height,
-      maxX: frame.bounds.width,
-      maxY: frame.bounds.height,
-      minX: 0,
-      minY: 0,
-      width: frame.bounds.width,
-    },
-    nodeId: node.id,
-    paths: geometry.paths.map((path) => ({
-      ...path,
-      transform,
-    })),
-  };
-};
-
-const getSelectionGhostPreview = (editor, nodeId) => {
-  const node = editor.getNode(nodeId);
-  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
-
-  if (!(node?.type === "path" && parentNode?.type === "vector")) {
-    return null;
-  }
-
-  const geometry = editor.getNodeRenderGeometry(nodeId);
-
-  if (!(geometry?.bbox && geometry.paths?.length)) {
-    return null;
-  }
-
-  const vectorChildGhost = getVectorChildSelectionGhostPreview({
-    editor,
-    geometry,
-    node,
-    parentNode,
-  });
-
-  if (vectorChildGhost) {
-    return vectorChildGhost;
-  }
-
-  return {
-    bbox: geometry.bbox,
-    nodeId,
-    paths: geometry.paths,
-  };
-};
-
-export const getHoveredNodePreview = (editor) => {
+export const getHoveredNodePreview = (editor: Editor) => {
   const state = editor.getState();
   const hoveredNodeId = state.hoveredNodeId;
   const canShowHoverPreview =
@@ -237,7 +134,7 @@ export const getHoveredNodePreview = (editor) => {
 
     return {
       bounds: frame.bounds,
-      kind: "bounds",
+      kind: "bounds" as const,
       transform: frame.transform,
     };
   }
@@ -263,13 +160,13 @@ export const getHoveredNodePreview = (editor) => {
   return {
     bbox: geometry.bbox,
     bounds: frame.bounds,
-    kind: "path",
+    kind: "path" as const,
     paths: geometry.paths,
     transform: frame.transform,
   };
 };
 
-export const getCanvasTransformOverlayState = (editor) => {
+export const getCanvasTransformOverlayState = (editor: Editor) => {
   const state = editor.getState();
 
   if (!(
@@ -283,7 +180,7 @@ export const getCanvasTransformOverlayState = (editor) => {
   const visibleSelectedNodeIds = getVisibleSelectedNodeIds(editor);
   const effectiveSelectedNodeIds = editor
     .getEffectiveSelectionNodeIds(state.selectedNodeIds)
-    .filter((nodeId) => editor.isNodeEffectivelyVisible(nodeId));
+    .filter((nodeId: string) => editor.isNodeEffectivelyVisible(nodeId));
   const selectedNode =
     visibleSelectedNodeIds.length === 1
       ? editor.getNode(visibleSelectedNodeIds[0])
@@ -359,7 +256,7 @@ export const getCanvasTransformOverlayState = (editor) => {
   };
 };
 
-export const getTextPathOverlayState = (editor) => {
+export const getTextPathOverlayState = (editor: Editor) => {
   const state = editor.getState();
 
   if (state.editingNodeId) {
@@ -395,7 +292,7 @@ export const getTextPathOverlayState = (editor) => {
   };
 };
 
-export const getVectorPathOverlayState = (editor) => {
+export const getVectorPathOverlayState = (editor: Editor) => {
   const state = editor.getState();
 
   if (state.editingNodeId || !state.pathEditingNodeId) {

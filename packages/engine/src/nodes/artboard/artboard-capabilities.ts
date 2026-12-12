@@ -1,11 +1,16 @@
+import type { ArtboardNodeDocument } from "@punchpress/punch-schema";
+import type { Bounds } from "../../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../../primitives/node-geometry";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultArtboardNode } from "./model";
 
-export const getArtboardNodeBounds = (node) => {
+export const getArtboardNodeBounds = (
+  node: Pick<ArtboardNodeDocument, "height" | "width">
+): Bounds => {
   return {
     height: Math.max(1, node.height),
     maxX: Math.max(1, node.width),
@@ -16,7 +21,9 @@ export const getArtboardNodeBounds = (node) => {
   };
 };
 
-export const artboardNodeCapabilities = {
+export const artboardNodeCapabilities: NodeCapabilities<ArtboardNodeDocument> & {
+  createDefaultNode: typeof createDefaultArtboardNode;
+} = {
   buildGeometry: (node) => {
     const bbox = getArtboardNodeBounds(node);
     const contours = [
@@ -47,7 +54,7 @@ export const artboardNodeCapabilities = {
     });
   },
 
-  createDefaultNode: (name) => {
+  createDefaultNode: (name?: string) => {
     return createDefaultArtboardNode(name);
   },
 

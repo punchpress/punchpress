@@ -1,31 +1,56 @@
-export const getPathNodeContours = (node) => {
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorContourDocument,
+} from "@punchpress/punch-schema";
+import type { PathNodeWithLegacyContours } from "../vector/vector-types";
+
+export const getPathNodeContours = (
+  node: NodeDocument | PathNodeWithLegacyContours | null | undefined
+): VectorContourDocument[] => {
   if (node?.type !== "path") {
     return [];
   }
 
-  return Array.isArray(node.contours) && node.contours.length > 0
-    ? node.contours
+  const pathNode = node as PathNodeWithLegacyContours;
+
+  return Array.isArray(pathNode.contours) && pathNode.contours.length > 0
+    ? pathNode.contours
     : [
         {
-          closed: node.closed,
-          segments: node.segments || [],
+          closed: Boolean(pathNode.closed),
+          segments: pathNode.segments || [],
         },
       ];
 };
 
-export const getPathNodeContour = (node, contourIndex = 0) => {
+export const getPathNodeContour = (
+  node: NodeDocument | PathNodeWithLegacyContours | null | undefined,
+  contourIndex = 0
+): VectorContourDocument | null => {
   return getPathNodeContours(node)[contourIndex] || null;
 };
 
-export const getPathNodePrimaryContour = (node) => {
+export const getPathNodePrimaryContour = (
+  node: NodeDocument | PathNodeWithLegacyContours | null | undefined
+): VectorContourDocument | null => {
   return getPathNodeContour(node, 0);
 };
 
-export const getPathNodeContourCount = (node) => {
+export const getPathNodeContourCount = (
+  node: NodeDocument | PathNodeWithLegacyContours | null | undefined
+) => {
   return getPathNodeContours(node).length;
 };
 
-export const withPathNodeContours = (node, contours) => {
+export const withPathNodeContours = <TNode extends object>(
+  node: TNode,
+  contours: VectorContourDocument[]
+): TNode & {
+  closed: boolean;
+  contours: VectorContourDocument[];
+  segments: VectorContourDocument["segments"];
+} => {
   const primaryContour = contours[0] || null;
 
   return {
@@ -36,38 +61,45 @@ export const withPathNodeContours = (node, contours) => {
   };
 };
 
-export const normalizePathNodeContours = (node) => {
+export const normalizePathNodeContours = <
+  TNode extends NodeDocument | PathNodeWithLegacyContours,
+>(
+  node: TNode
+): TNode => {
   if (node?.type !== "path") {
     return node;
   }
 
-  const primaryContour = Array.isArray(node.contours) ? node.contours[0] : null;
+  const pathNode = node as PathNodeWithLegacyContours;
+  const primaryContour = Array.isArray(pathNode.contours)
+    ? pathNode.contours[0]
+    : null;
 
   // Already normalized: keep the object so undo, load, and unrelated writes
   // preserve node identity (and every cache keyed on it).
   if (
     primaryContour &&
-    Array.isArray(node.segments) &&
-    node.segments === primaryContour.segments &&
-    typeof node.closed === "boolean" &&
-    node.closed === primaryContour.closed
+    Array.isArray(pathNode.segments) &&
+    pathNode.segments === primaryContour.segments &&
+    typeof pathNode.closed === "boolean" &&
+    pathNode.closed === primaryContour.closed
   ) {
     return node;
   }
 
   const hasLegacyContourPatch =
-    Array.isArray(node.segments) &&
-    (node.segments !== primaryContour?.segments ||
-      (typeof node.closed === "boolean" &&
-        node.closed !== primaryContour.closed));
+    Array.isArray(pathNode.segments) &&
+    (pathNode.segments !== primaryContour?.segments ||
+      (typeof pathNode.closed === "boolean" &&
+        pathNode.closed !== primaryContour.closed));
   const contours = hasLegacyContourPatch
     ? [
         {
-          closed: typeof node.closed === "boolean" ? node.closed : true,
-          segments: node.segments,
+          closed: typeof pathNode.closed === "boolean" ? pathNode.closed : true,
+          segments: pathNode.segments ?? [],
         },
       ]
-    : getPathNodeContours(node);
+    : getPathNodeContours(pathNode);
 
-  return withPathNodeContours(node, contours);
+  return withPathNodeContours(pathNode as PathNodeDocument, contours) as TNode;
 };

@@ -3,38 +3,42 @@ import {
   clampCornerRadius,
   normalizeCornerRadius,
 } from "../../primitives/corner-radius";
+import type { Point } from "../../primitives/geometry-types";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 
 const MIN_CORNER_ANGLE = 0.001;
 
-const clampNumber = (value, min, max) => {
-  return Math.min(max, Math.max(min, value));
-};
+type CornerRadiiInput = readonly number[] | null | undefined;
+type PointRefList = readonly PathEditingPointRef[] | null | undefined;
 
-const getPointDistance = (from, to) => {
-  return Math.hypot(to.x - from.x, to.y - from.y);
-};
+const clampNumber = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
-const getNormalizedDirection = (from, to) => {
+const getPointDistance = (from: Point, to: Point) =>
+  Math.hypot(to.x - from.x, to.y - from.y);
+
+const getNormalizedDirection = (from: Point, to: Point): Point | null => {
   const length = getPointDistance(from, to);
-
   if (length <= 0.0001) {
     return null;
   }
-
-  return {
-    x: (to.x - from.x) / length,
-    y: (to.y - from.y) / length,
-  };
+  return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
 };
 
-const addScaledPoint = (point, direction, distance) => {
-  return {
-    x: point.x + direction.x * distance,
-    y: point.y + direction.y * distance,
-  };
-};
+const addScaledPoint = (
+  point: Point,
+  direction: Point,
+  distance: number
+): Point => ({
+  x: point.x + direction.x * distance,
+  y: point.y + direction.y * distance,
+});
 
-export const getRoundedPointShapeCorner = (points, index, cornerRadius) => {
+export const getRoundedPointShapeCorner = (
+  points: readonly Point[],
+  index: number,
+  cornerRadius: number
+) => {
   const point = points[index];
   const previousPoint = points[(index - 1 + points.length) % points.length];
   const nextPoint = points[(index + 1) % points.length];
@@ -92,18 +96,12 @@ export const getRoundedPointShapeCorner = (points, index, cornerRadius) => {
     appliedRadius,
     controlIn: addScaledPoint(
       start,
-      {
-        x: -previousDirection.x,
-        y: -previousDirection.y,
-      },
+      { x: -previousDirection.x, y: -previousDirection.y },
       handleLength
     ),
     controlOut: addScaledPoint(
       end,
-      {
-        x: -nextDirection.x,
-        y: -nextDirection.y,
-      },
+      { x: -nextDirection.x, y: -nextDirection.y },
       handleLength
     ),
     end,
@@ -114,22 +112,25 @@ export const getRoundedPointShapeCorner = (points, index, cornerRadius) => {
   };
 };
 
-const getCornerRadiusAt = (cornerRadius, cornerRadii, index) => {
-  return clampCornerRadius(
+const getCornerRadiusAt = (
+  cornerRadius: number | undefined,
+  cornerRadii: CornerRadiiInput,
+  index: number
+) =>
+  clampCornerRadius(
     typeof cornerRadii?.[index] === "number"
       ? cornerRadii[index]
       : (cornerRadius ?? 0)
   );
-};
 
 const getEligibleShapeCornerControls = (
-  points,
-  cornerRadius,
-  cornerRadii = null,
-  selectedPoints = null
+  points: readonly Point[],
+  cornerRadius: number | undefined,
+  cornerRadii: CornerRadiiInput = null,
+  selectedPoints: PointRefList = null
 ) => {
   const targetPoints =
-    selectedPoints?.length > 0
+    selectedPoints && selectedPoints.length > 0
       ? selectedPoints.filter((point) => point?.contourIndex === 0)
       : points?.map((_, segmentIndex) => ({
           contourIndex: 0,
@@ -145,32 +146,27 @@ const getEligibleShapeCornerControls = (
         cornerRadii
       );
 
-      return control
-        ? {
-            ...control,
-            point,
-          }
-        : null;
+      return control ? { ...control, point } : null;
     })
-    .filter(Boolean);
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 };
 
 export const buildRoundedPointShapePath = (
-  points,
-  cornerRadius,
-  cornerRadii = null
+  points: readonly Point[],
+  cornerRadius: number | undefined,
+  cornerRadii: CornerRadiiInput = null
 ) => {
-  const corners = points.map((_, index) => {
-    return getRoundedPointShapeCorner(
+  const corners = points.map((_, index) =>
+    getRoundedPointShapeCorner(
       points,
       index,
       getCornerRadiusAt(cornerRadius, cornerRadii, index)
-    );
-  });
+    )
+  );
   const startPoint = corners[0]?.start || points[0];
 
   return corners
-    .reduce(
+    .reduce<string[]>(
       (commands, corner, index) => {
         const point = points[index];
 
@@ -195,7 +191,10 @@ export const buildRoundedPointShapePath = (
     .join(" ");
 };
 
-export const canRoundPointShapePoint = (points, point) => {
+export const canRoundPointShapePoint = (
+  points: readonly Point[],
+  point: PathEditingPointRef | null | undefined
+) => {
   if (!point) {
     return false;
   }
@@ -204,10 +203,10 @@ export const canRoundPointShapePoint = (points, point) => {
 };
 
 export const getPointShapePointCornerControl = (
-  points,
-  point,
-  cornerRadius,
-  cornerRadii = null
+  points: readonly Point[],
+  point: PathEditingPointRef | null | undefined,
+  cornerRadius: number | undefined,
+  cornerRadii: CornerRadiiInput = null
 ) => {
   if (!point) {
     return null;
@@ -236,10 +235,10 @@ export const getPointShapePointCornerControl = (
 };
 
 export const getPointShapeCornerRadiusSummary = (
-  points,
-  cornerRadius,
-  cornerRadii = null,
-  selectedPoints = null
+  points: readonly Point[],
+  cornerRadius: number | undefined,
+  cornerRadii: CornerRadiiInput = null,
+  selectedPoints: PointRefList = null
 ) => {
   const controls = getEligibleShapeCornerControls(
     points,
@@ -253,16 +252,17 @@ export const getPointShapeCornerRadiusSummary = (
     return null;
   }
 
-  const max = controls.reduce((currentMax, control) => {
-    return Math.min(currentMax, control.maxRadius);
-  }, Number.POSITIVE_INFINITY);
-  const values = controls.map((control) => {
-    return clampCornerRadius(control.currentRadius ?? 0, 0, control.maxRadius);
-  });
+  const max = controls.reduce(
+    (currentMax, control) => Math.min(currentMax, control.maxRadius),
+    Number.POSITIVE_INFINITY
+  );
+  const values = controls.map((control) =>
+    clampCornerRadius(control.currentRadius ?? 0, 0, control.maxRadius)
+  );
   const [firstValue = 0] = values;
-  const isMixed = values.some((value) => {
-    return !areCornerRadiiEquivalent(value, firstValue);
-  });
+  const isMixed = values.some(
+    (value) => !areCornerRadiiEquivalent(value, firstValue)
+  );
   const value = isMixed
     ? null
     : normalizeCornerRadius(

@@ -1,5 +1,19 @@
-import { parseColor, toRgb } from "@punchpress/punch-schema";
+import {
+  type EffectDocument,
+  type NodeDocument,
+  parseColor,
+  toRgb,
+} from "@punchpress/punch-schema";
 import { getNodeEffects } from "../effects/effect-model";
+
+export interface NodeColorField {
+  key: string;
+  setValue: (
+    currentNode: NodeDocument,
+    value: string
+  ) => Record<string, unknown>;
+  value: string;
+}
 
 // Selection colors group paints by color *and* opacity, so a swatch's alpha is
 // the exact layer, stop, or shadow opacity it stands for and editing it is
@@ -16,8 +30,8 @@ export const formatPaintValue = (color: string, opacity: number) => {
 
 // Each enabled drop shadow's color, like a solid layer: the swatch carries
 // the shadow opacity as alpha and writes back both.
-export const getEffectColorFields = (node) => {
-  return getNodeEffects(node)
+export const getEffectColorFields = (node: NodeDocument): NodeColorField[] => {
+  return (getNodeEffects(node) as EffectDocument[])
     .filter((effect) => effect.enabled)
     .map((effect) => ({
       key: `effects.${effect.id}`,
@@ -27,7 +41,11 @@ export const getEffectColorFields = (node) => {
     }));
 };
 
-const setEffectColor = (node, effectId, value) => {
+const setEffectColor = (
+  node: NodeDocument,
+  effectId: string,
+  value: string
+): Record<string, unknown> => {
   const parsed = parseColor(value);
 
   if (!parsed) {
@@ -35,7 +53,7 @@ const setEffectColor = (node, effectId, value) => {
   }
 
   return {
-    effects: getNodeEffects(node).map((effect) => {
+    effects: (getNodeEffects(node) as EffectDocument[]).map((effect) => {
       return effect.id === effectId
         ? { ...effect, color: parsed.color, opacity: parsed.opacity }
         : effect;

@@ -1,3 +1,14 @@
+import type {
+  BoundsEdges,
+  HitRegionContourInput,
+  HitTestableGeometryBase,
+  HitTestOptions,
+  PaintedHitRegion,
+  PathContour,
+  Point,
+  WithHitTestBehavior,
+} from "./geometry-types";
+
 const DEFAULT_STROKE_HIT_WIDTH = 6;
 
 // A stroke reaches `insideReach` into the fill region and `outsideReach` out
@@ -13,7 +24,7 @@ export const createPaintedHitRegion = ({
   stroke = null,
   strokeWidth = 0,
 }: {
-  contours;
+  contours: readonly HitRegionContourInput[] | null | undefined;
   fill?: string | null;
   fillRule?: string;
   insideReach?: number | null;
@@ -28,10 +39,9 @@ export const createPaintedHitRegion = ({
   return {
     contours: (contours || []).map((contour) => ({
       closed: contour.closed,
-      points:
-        contour.points ||
-        contour.segments?.map((segment) => segment.point) ||
-        [],
+      points: contour.points
+        ? [...contour.points]
+        : contour.segments?.map((segment) => segment.point) || [],
     })),
     filled: Boolean(fill && fill !== "none"),
     fillRule,
@@ -46,7 +56,11 @@ export const createPaintedHitRegion = ({
   };
 };
 
-const isPointInBounds = (point, bounds, margin = 0) => {
+const isPointInBounds = (
+  point: Point,
+  bounds: BoundsEdges | null | undefined,
+  margin = 0
+) => {
   return Boolean(
     bounds &&
     point.x >= bounds.minX - margin &&
@@ -56,7 +70,7 @@ const isPointInBounds = (point, bounds, margin = 0) => {
   );
 };
 
-const distanceToSegment = (point, a, b) => {
+const distanceToSegment = (point: Point, a: Point, b: Point) => {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const lengthSquared = dx * dx + dy * dy;
@@ -77,7 +91,7 @@ const distanceToSegment = (point, a, b) => {
   return Math.hypot(point.x - projection.x, point.y - projection.y);
 };
 
-const distanceToContour = (point, contour) => {
+const distanceToContour = (point: Point, contour: PathContour) => {
   const points = contour.points || [];
 
   if (points.length === 0) {
@@ -105,7 +119,7 @@ const distanceToContour = (point, contour) => {
   return distance;
 };
 
-const isPointInContourEvenOdd = (point, contour) => {
+const isPointInContourEvenOdd = (point: Point, contour: PathContour) => {
   const points = contour.points || [];
   let inside = false;
 
@@ -131,7 +145,7 @@ const isPointInContourEvenOdd = (point, contour) => {
   return inside;
 };
 
-const getContourWinding = (point, contour) => {
+const getContourWinding = (point: Point, contour: PathContour) => {
   const points = contour.points || [];
   let winding = 0;
 
@@ -154,12 +168,12 @@ const getContourWinding = (point, contour) => {
   return winding;
 };
 
-const isPointLeftOfSegment = (point, a, b) => {
+const isPointLeftOfSegment = (point: Point, a: Point, b: Point) => {
   return (b.x - a.x) * (point.y - a.y) - (point.x - a.x) * (b.y - a.y);
 };
 
 // SVG fills open contours as if closed, so every contour with an area counts.
-const isPointInRegionFill = (point, region) => {
+const isPointInRegionFill = (point: Point, region: PaintedHitRegion) => {
   const closedContours = (region.contours || []).filter(
     (contour) => contour.points.length >= 3
   );
@@ -177,7 +191,11 @@ const isPointInRegionFill = (point, region) => {
   );
 };
 
-const hitTestRegion = (region, point, options: HitTestOptions) => {
+const hitTestRegion = (
+  region: PaintedHitRegion,
+  point: Point,
+  options: HitTestOptions
+) => {
   const margin = options.margin || 0;
   const paint = withPaintOverride(region, options.paint);
   const isInside = isPointInRegionFill(point, paint);
@@ -212,7 +230,10 @@ const hitTestRegion = (region, point, options: HitTestOptions) => {
 // interaction affordances, such as text bridges), for callers that ask what
 // visibly paints rather than what is grabbable. It applies to geometry that
 // paints one node's stack.
-const withPaintOverride = (region, paint: HitTestOptions["paint"]) => {
+const withPaintOverride = (
+  region: PaintedHitRegion,
+  paint: HitTestOptions["paint"]
+) => {
   if (!(paint && region.paints)) {
     return region;
   }
@@ -226,17 +247,9 @@ const withPaintOverride = (region, paint: HitTestOptions["paint"]) => {
   };
 };
 
-interface HitTestOptions {
-  // Anywhere inside the bounds hits, whatever the hit regions say.
-  box?: boolean;
-  hitInside?: boolean;
-  margin?: number;
-  paint?: { filled: boolean; insideReach: number; outsideReach: number };
-}
-
 const hitTestGeometryPoint = (
-  geometry,
-  point,
+  geometry: HitTestableGeometryBase | null | undefined,
+  point: Point,
   options: HitTestOptions = {}
 ) => {
   const margin = options.margin || 0;
@@ -249,16 +262,24 @@ const hitTestGeometryPoint = (
     return true;
   }
 
-  if (geometry.hitRegions?.length > 0) {
-    return geometry.hitRegions.some((region) => {
-      return hitTestRegion(region, point, options);
-    });
+  if (geometry?.hitRegions && geometry.hitRegions.length > 0) {
+    return geometry.hitRegions.some((region) =>
+      hitTestRegion(region, point, options)
+    );
   }
 
-  return Boolean(options.hitInside && isPointInBounds(point, geometry.bbox));
+  return Boolean(options.hitInside && isPointInBounds(point, geometry?.bbox));
 };
 
-export const withNodeGeometryBehavior = (geometry) => {
+export function withNodeGeometryBehavior<T extends HitTestableGeometryBase>(
+  geometry: T
+): WithHitTestBehavior<T>;
+export function withNodeGeometryBehavior<T extends HitTestableGeometryBase>(
+  geometry: T | null | undefined
+): WithHitTestBehavior<T> | null;
+export function withNodeGeometryBehavior<T extends HitTestableGeometryBase>(
+  geometry: T | null | undefined
+) {
   if (!geometry) {
     return null;
   }
@@ -266,9 +287,9 @@ export const withNodeGeometryBehavior = (geometry) => {
   Object.defineProperty(geometry, "hitTestPoint", {
     configurable: true,
     enumerable: false,
-    value: (point, options = {}) =>
+    value: (point: Point, options: HitTestOptions = {}) =>
       hitTestGeometryPoint(geometry, point, options),
   });
 
-  return geometry;
-};
+  return geometry as WithHitTestBehavior<T>;
+}

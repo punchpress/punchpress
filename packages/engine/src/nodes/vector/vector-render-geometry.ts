@@ -1,6 +1,14 @@
-import { getPaintExtent } from "../../appearance/paint-extent";
+import type {
+  PathNodeDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
 import { getLeafEffectInk } from "../../effects/effect-ink";
-import { createHeadlessPaperCompiler } from "../../primitives/headless-paper-compiler";
+import type {
+  Bounds,
+  HasTransform,
+  PaintedHitRegion,
+  Point,
+} from "../../primitives/geometry-types";
 import { format } from "../../primitives/math";
 import { withNodeGeometryBehavior } from "../../primitives/node-geometry";
 import { getBounds } from "../../primitives/path-geometry";
@@ -12,12 +20,19 @@ import {
   getNodeY,
 } from "../text/model";
 import {
+  buildBooleanCompoundEntries,
+  buildCompoundFillEntries,
+} from "./vector-paper-compound";
+import {
   BOOLEAN_PATH_COMPOSITIONS,
-  getVectorBooleanMethodName,
   getVectorPathComposition,
 } from "./vector-path-composition";
+import type { VectorPathGeometryLike, VectorRenderEntry } from "./vector-types";
 
-const getWorldBounds = (node, bbox) => {
+const getWorldBounds = (
+  node: HasTransform,
+  bbox: Bounds | null | undefined
+): Bounds | null => {
   if (!bbox) {
     return null;
   }
@@ -32,7 +47,11 @@ const getWorldBounds = (node, bbox) => {
   };
 };
 
-const getTransformedPathPoint = (node, bbox, point) => {
+const getTransformedPathPoint = (
+  node: HasTransform,
+  bbox: Bounds,
+  point: Point
+): Point => {
   const center = {
     x: (bbox.minX + bbox.maxX) / 2,
     y: (bbox.minY + bbox.maxY) / 2,
@@ -59,7 +78,7 @@ const getTransformedPathPoint = (node, bbox, point) => {
   };
 };
 
-const unionBounds = (boundsList) => {
+const unionBounds = (boundsList: readonly Bounds[]): Bounds | null => {
   const firstBounds = boundsList[0];
 
   if (!firstBounds) {
@@ -83,7 +102,10 @@ const unionBounds = (boundsList) => {
   );
 };
 
-const buildNodeSvgTransform = (node, bbox) => {
+const buildNodeSvgTransform = (
+  node: HasTransform,
+  bbox: Bounds | null | undefined
+) => {
   const transforms: string[] = [];
   const x = getNodeX(node) || 0;
   const y = getNodeY(node) || 0;
@@ -118,13 +140,15 @@ const buildNodeSvgTransform = (node, bbox) => {
   return transforms.join(" ");
 };
 
-const toRenderEntries = (pathNode, geometry) => {
-  if (!(geometry?.paths?.length > 0 && geometry.bbox)) {
+const toRenderEntries = (
+  pathNode: PathNodeDocument,
+  geometry: VectorPathGeometryLike | null | undefined
+): VectorRenderEntry[] => {
+  if (!(geometry && geometry.paths.length > 0 && geometry.bbox)) {
     return [];
   }
 
   const transform = buildNodeSvgTransform(pathNode, geometry.bbox);
-
   const ink = getTransformedInk(pathNode, geometry);
 
   return geometry.paths.map((path, index) => ({
@@ -144,8 +168,15 @@ const toRenderEntries = (pathNode, geometry) => {
   }));
 };
 
-const toRenderHitRegions = (pathNode, geometry) => {
-  if (!(geometry?.bbox && geometry.hitRegions?.length > 0)) {
+const toRenderHitRegions = (
+  pathNode: PathNodeDocument,
+  geometry: VectorPathGeometryLike | null | undefined
+): PaintedHitRegion[] => {
+  if (!(
+    geometry?.bbox &&
+    geometry.hitRegions &&
+    geometry.hitRegions.length > 0
+  )) {
     return [];
   }
 
@@ -166,267 +197,13 @@ const toRenderHitRegions = (pathNode, geometry) => {
   }));
 };
 
-const paperCompiler = createHeadlessPaperCompiler();
-
-const applyPathNodeTransform = (scope, item, node, bbox) => {
-  const center = new scope.Point(
-    (bbox.minX + bbox.maxX) / 2,
-    (bbox.minY + bbox.maxY) / 2
-  );
-  const rotation = getNodeRotation(node) || 0;
-  const scaleX = getNodeScaleX(node) ?? 1;
-  const scaleY = getNodeScaleY(node) ?? 1;
-
-  if (rotation) {
-    item.rotate(rotation, center);
-  }
-
-  if (scaleX !== 1 || scaleY !== 1) {
-    item.scale(scaleX, scaleY, center);
-  }
-
-  item.translate(new scope.Point(getNodeX(node), getNodeY(node)));
-};
-
-const createPaperItemFromPathNode = (scope, pathNode, geometry) => {
-  if (!(geometry?.paths?.length > 0 && geometry.bbox)) {
-    return null;
-  }
-
-  const pathItems = geometry.paths
-    .map((path) => scope.PathItem.create(path.d))
-    .filter(Boolean);
-
-  if (pathItems.length === 0) {
-    return null;
-  }
-
-  const item =
-    pathItems.length === 1
-      ? pathItems[0]
-      : pathItems.reduce((compoundPath, pathItem) => {
-          pathItem.addTo(compoundPath);
-          return compoundPath;
-        }, new scope.CompoundPath());
-
-  item.fillRule = pathNode.fillRule === "evenodd" ? "evenodd" : "nonzero";
-  applyPathNodeTransform(scope, item, pathNode, geometry.bbox);
-
-  return item;
-};
-
-const expandBounds = (bounds, reach = 0) => {
-  if (!bounds) {
-    return null;
-  }
-
-  const strokeInset = Math.max(0, reach);
-
-  return {
-    height: bounds.height + strokeInset * 2,
-    maxX: bounds.maxX + strokeInset,
-    maxY: bounds.maxY + strokeInset,
-    minX: bounds.minX - strokeInset,
-    minY: bounds.minY - strokeInset,
-    width: bounds.width + strokeInset * 2,
-  };
-};
-
-const toBounds = (bounds) => {
-  if (!bounds) {
-    return null;
-  }
-
-  return {
-    height: bounds.height,
-    maxX: bounds.right,
-    maxY: bounds.bottom,
-    minX: bounds.left,
-    minY: bounds.top,
-    width: bounds.width,
-  };
-};
-
-const getPaperResultPaths = (item) => {
-  if (item.className === "CompoundPath") {
-    return item.children.filter((child) => {
-      return child.className === "Path" && child.segments.length > 0;
-    });
-  }
-
-  if (item.className === "Path" && item.segments.length > 0) {
-    return [item];
-  }
-
-  return [];
-};
-
-const getPaperPathSelectionPoints = (paths) => {
-  return paths.flatMap((path) => {
-    return path.segments.flatMap((segment) => {
-      const points = [
-        {
-          x: segment.point.x,
-          y: segment.point.y,
-        },
-      ];
-
-      if (segment.handleIn.x || segment.handleIn.y) {
-        points.push({
-          x: segment.point.x + segment.handleIn.x,
-          y: segment.point.y + segment.handleIn.y,
-        });
-      }
-
-      if (segment.handleOut.x || segment.handleOut.y) {
-        points.push({
-          x: segment.point.x + segment.handleOut.x,
-          y: segment.point.y + segment.handleOut.y,
-        });
-      }
-
-      return points;
-    });
-  });
-};
-
-const buildCompoundFillEntries = (vectorNode, pathNodes, getPathGeometry) => {
-  return paperCompiler.run((scope) => {
-    const sourceItems = pathNodes
-      .map((pathNode) => {
-        return createPaperItemFromPathNode(
-          scope,
-          pathNode,
-          getPathGeometry(pathNode)
-        );
-      })
-      .filter(Boolean);
-
-    if (sourceItems.length !== pathNodes.length) {
-      return null;
-    }
-
-    const boundsItem = new scope.Group();
-
-    for (const item of sourceItems) {
-      item.clone().addTo(boundsItem);
-    }
-
-    const resultPaths = sourceItems.flatMap((item) =>
-      getPaperResultPaths(item)
-    );
-    const styleNode = pathNodes.at(-1) || pathNodes[0];
-    const paintBox = toBounds(boundsItem.bounds);
-    const hasClosedContour = resultPaths.some((path) => path.closed);
-    const bounds = expandBounds(
-      paintBox,
-      getPaintExtent(styleNode, hasClosedContour).outsideReach
-    );
-
-    if (!(bounds && resultPaths.length > 0)) {
-      return null;
-    }
-
-    return {
-      bounds,
-      entries: [
-        {
-          bounds: paintBox,
-          ink: getLeafEffectInk(styleNode, { bbox: bounds }),
-          closed: resultPaths.every((path) => path.closed),
-          d: resultPaths
-            .map((path) => path.pathData || path.getPathData())
-            .join(" "),
-          fillRule: styleNode.fillRule,
-          hasClosedContour,
-          key: `${vectorNode.id}-compound-fill`,
-          paintBox,
-          styleNodeId: styleNode.id,
-          transform: null,
-        },
-      ],
-      selectionPoints: getPaperPathSelectionPoints(resultPaths),
-    };
-  });
-};
-
-const buildBooleanCompoundEntries = (
-  vectorNode,
-  pathNodes,
-  getPathGeometry,
-  pathComposition
-) => {
-  return paperCompiler.run((scope) => {
-    const sourceItems = pathNodes
-      .map((pathNode) => {
-        return createPaperItemFromPathNode(
-          scope,
-          pathNode,
-          getPathGeometry(pathNode)
-        );
-      })
-      .filter(Boolean);
-
-    if (sourceItems.length !== pathNodes.length) {
-      return null;
-    }
-
-    const [firstItem, ...restItems] = sourceItems;
-
-    if (!firstItem) {
-      return null;
-    }
-
-    const methodName = getVectorBooleanMethodName(pathComposition);
-    const resultItem = restItems.reduce((currentItem, item) => {
-      return currentItem[methodName](item);
-    }, firstItem);
-    const styleNode = pathNodes.at(-1) || pathNodes[0];
-    const paintBox = toBounds(resultItem.bounds);
-    const resultPaths = getPaperResultPaths(resultItem);
-    const bounds = expandBounds(
-      paintBox,
-      getPaintExtent(
-        styleNode,
-        resultPaths.some((path) => path.closed)
-      ).outsideReach
-    );
-    // One compound path, so fills, clips, and masks all see the result's
-    // holes as holes.
-    const entries =
-      resultPaths.length > 0
-        ? [
-            {
-              bounds: paintBox,
-              ink: getLeafEffectInk(styleNode, { bbox: bounds }),
-              closed: resultPaths.every((path) => path.closed),
-              d: resultPaths
-                .map((path) => path.pathData || path.getPathData())
-                .join(" "),
-              fillRule: styleNode.fillRule,
-              hasClosedContour: resultPaths.some((path) => path.closed),
-              key: `${vectorNode.id}-boolean`,
-              paintBox,
-              styleNodeId: styleNode.id,
-              transform: null,
-            },
-          ]
-        : [];
-    const selectionPoints = getPaperPathSelectionPoints(
-      getPaperResultPaths(resultItem)
-    );
-
-    return bounds && entries.length > 0
-      ? { bounds, entries, selectionPoints }
-      : null;
-  });
-};
-
 const appendDefaultRenderEntries = (
-  pathNodes,
-  bounds,
-  readyEntries,
-  getPathGeometry
+  pathNodes: readonly PathNodeDocument[],
+  bounds: Bounds[],
+  readyEntries: VectorRenderEntry[],
+  getPathGeometry: (
+    pathNode: PathNodeDocument
+  ) => VectorPathGeometryLike | null | undefined
 ) => {
   for (const pathNode of pathNodes) {
     const geometry = getPathGeometry(pathNode);
@@ -440,16 +217,23 @@ const appendDefaultRenderEntries = (
   }
 };
 
-const getDefaultRenderHitRegions = (pathNodes, getPathGeometry) => {
+const getDefaultRenderHitRegions = (
+  pathNodes: readonly PathNodeDocument[],
+  getPathGeometry: (
+    pathNode: PathNodeDocument
+  ) => VectorPathGeometryLike | null | undefined
+) => {
   return pathNodes.flatMap((pathNode) =>
     toRenderHitRegions(pathNode, getPathGeometry(pathNode))
   );
 };
 
 export const buildVectorRenderGeometry = (
-  vectorNode,
-  pathNodes,
-  getPathGeometry
+  vectorNode: VectorNodeDocument,
+  pathNodes: readonly PathNodeDocument[],
+  getPathGeometry: (
+    pathNode: PathNodeDocument
+  ) => VectorPathGeometryLike | null | undefined
 ) => {
   const visiblePathNodes = pathNodes.filter((node) => node.visible !== false);
 
@@ -502,8 +286,8 @@ export const buildVectorRenderGeometry = (
     });
   }
 
-  const bounds = [] as NonNullable<ReturnType<typeof getWorldBounds>>[];
-  const readyEntries = [] as ReturnType<typeof toRenderEntries>;
+  const bounds: Bounds[] = [];
+  const readyEntries: VectorRenderEntry[] = [];
 
   appendDefaultRenderEntries(
     visiblePathNodes,
@@ -530,7 +314,10 @@ export const buildVectorRenderGeometry = (
 
 // A child's ink (frame plus miter and cap reach) placed into the vector's
 // space through the child's own transform, as an axis-aligned box.
-const getTransformedInk = (pathNode, geometry) => {
+const getTransformedInk = (
+  pathNode: PathNodeDocument,
+  geometry: VectorPathGeometryLike
+) => {
   const ink = getLeafEffectInk(pathNode, geometry);
 
   if (!(ink && geometry?.bbox)) {
@@ -544,5 +331,5 @@ const getTransformedInk = (pathNode, geometry) => {
     { x: ink.minX, y: ink.maxY },
   ].map((point) => getTransformedPathPoint(pathNode, geometry.bbox, point));
 
-  return getBounds([{ points: corners }]);
+  return getBounds([{ closed: true, points: corners }]);
 };

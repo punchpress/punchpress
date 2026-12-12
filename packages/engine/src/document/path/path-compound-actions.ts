@@ -1,4 +1,10 @@
+import type {
+  NodeDocument,
+  PathNodeDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../../editing/editing-actions";
+import type { Editor } from "../../editor";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
 import { createDefaultVectorContainerNode } from "../../nodes/vector/model";
 import {
@@ -7,7 +13,7 @@ import {
   isBooleanPathComposition,
 } from "../../nodes/vector/vector-path-composition";
 
-const hasSameParent = (pathNodes) => {
+const hasSameParent = (pathNodes: readonly PathNodeDocument[]) => {
   const firstParentId = pathNodes[0]?.parentId;
 
   return Boolean(
@@ -16,15 +22,17 @@ const hasSameParent = (pathNodes) => {
   );
 };
 
-const isVectorParent = (editor, parentId) => {
+const isVectorParent = (editor: Editor, parentId: string) => {
   return editor.getNode(parentId)?.type === "vector";
 };
 
-const isClosedPathNode = (pathNode) => {
+const isClosedPathNode = (pathNode: PathNodeDocument) => {
   return getPathNodeContours(pathNode).every((contour) => contour.closed);
 };
 
-const isReleasablePathVector = (node) => {
+const isReleasablePathVector = (
+  node: VectorNodeDocument | null | undefined
+) => {
   const pathComposition = getVectorPathComposition(node);
 
   return Boolean(
@@ -33,12 +41,12 @@ const isReleasablePathVector = (node) => {
 };
 
 const getCompoundablePathSelection = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): PathNodeDocument[] | null => {
   const selectedNodes = nodeIds
     .map((nodeId) => editor.getNode(nodeId))
-    .filter(Boolean);
+    .filter((node): node is NodeDocument => Boolean(node));
 
   if (selectedNodes.length === 1 && selectedNodes[0]?.type === "vector") {
     const vectorNode = selectedNodes[0];
@@ -53,7 +61,9 @@ const getCompoundablePathSelection = (
 
   if (!(
     selectedNodes.length >= 2 &&
-    selectedNodes.every((node) => node?.type === "path")
+    selectedNodes.every(
+      (node): node is PathNodeDocument => node.type === "path"
+    )
   )) {
     return null;
   }
@@ -73,19 +83,20 @@ const getCompoundablePathSelection = (
   const parentVectorNode = editor.getNode(parentId);
   const allChildPathNodes = getVectorChildPathNodes(editor, parentId);
 
-  return allChildPathNodes.length === pathNodes.length &&
+  return parentVectorNode?.type === "vector" &&
+    allChildPathNodes.length === pathNodes.length &&
     getVectorPathComposition(parentVectorNode) === "independent"
     ? pathNodes
     : null;
 };
 
 const getReleasablePathSelection = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): { pathNodes: PathNodeDocument[]; vectorNode: VectorNodeDocument } | null => {
   const selectedNodes = nodeIds
     .map((nodeId) => editor.getNode(nodeId))
-    .filter(Boolean);
+    .filter((node): node is NodeDocument => Boolean(node));
 
   if (selectedNodes.length === 1 && selectedNodes[0]?.type === "vector") {
     const vectorNode = selectedNodes[0];
@@ -98,7 +109,9 @@ const getReleasablePathSelection = (
 
   if (!(
     selectedNodes.length >= 1 &&
-    selectedNodes.every((node) => node?.type === "path")
+    selectedNodes.every(
+      (node): node is PathNodeDocument => node.type === "path"
+    )
   )) {
     return null;
   }
@@ -113,7 +126,7 @@ const getReleasablePathSelection = (
 
   const vectorNode = editor.getNode(pathNodes[0].parentId);
 
-  return isReleasablePathVector(vectorNode)
+  return vectorNode?.type === "vector" && isReleasablePathVector(vectorNode)
     ? {
         pathNodes: getVectorChildPathNodes(editor, pathNodes[0].parentId),
         vectorNode,
@@ -122,13 +135,16 @@ const getReleasablePathSelection = (
 };
 
 export const canMakeCompoundPath = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return Boolean(getCompoundablePathSelection(editor, nodeIds));
 };
 
-export const makeCompoundPath = (editor, nodeIds = editor.selectedNodeIds) => {
+export const makeCompoundPath = (
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+) => {
   const pathNodes = getCompoundablePathSelection(editor, nodeIds);
 
   if (pathNodes) {
@@ -136,21 +152,23 @@ export const makeCompoundPath = (editor, nodeIds = editor.selectedNodeIds) => {
 
     editor.run(() => {
       if (isVectorParent(editor, pathNodes[0].parentId)) {
-        editor.getState().updateNodeById(pathNodes[0].parentId, (node) => {
-          if (node.type !== "vector") {
-            return node;
-          }
+        editor
+          .getState()
+          .updateNodeById(pathNodes[0].parentId, (node: NodeDocument) => {
+            if (node.type !== "vector") {
+              return node;
+            }
 
-          return {
-            ...node,
-            pathComposition: "unite",
-          };
-        });
+            return {
+              ...node,
+              pathComposition: "unite",
+            };
+          });
 
         return;
       }
 
-      const vectorNode: any = {
+      const vectorNode: VectorNodeDocument = {
         ...createDefaultVectorContainerNode(),
         compoundWrapper: true,
         name: "Compound",
@@ -185,15 +203,15 @@ export const makeCompoundPath = (editor, nodeIds = editor.selectedNodeIds) => {
 };
 
 export const canReleaseCompoundPath = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return Boolean(getReleasablePathSelection(editor, nodeIds));
 };
 
 export const releaseCompoundPath = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const pathSelection = getReleasablePathSelection(editor, nodeIds);
 
@@ -218,17 +236,19 @@ export const releaseCompoundPath = (
         return;
       }
 
-      editor.getState().updateNodeById(pathSelection.vectorNode.id, (node) => {
-        if (node.type !== "vector") {
-          return node;
-        }
+      editor
+        .getState()
+        .updateNodeById(pathSelection.vectorNode.id, (node: NodeDocument) => {
+          if (node.type !== "vector") {
+            return node;
+          }
 
-        return {
-          ...node,
-          compoundWrapper: false,
-          pathComposition: "independent",
-        };
-      });
+          return {
+            ...node,
+            compoundWrapper: false,
+            pathComposition: "independent",
+          };
+        });
     });
 
     return true;

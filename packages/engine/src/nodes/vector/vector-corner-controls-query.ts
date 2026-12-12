@@ -1,14 +1,13 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
   normalizeCornerRadius,
 } from "../../primitives/corner-radius";
+import type { PathEditingPointRef } from "../node-capabilities-types";
+import { getDetectedVectorRoundCornerControl } from "./vector-corner-controls-detected";
 import {
   clampNumber,
-  getHandleLength,
-  getLineIntersection,
-  getPointDistance,
-  getRoundCornerHandleLength,
   getUnitVector,
   getVectorCornerKey,
   hasHandle,
@@ -22,49 +21,22 @@ import {
   getVectorCurvePointAt,
   isVectorCurveEffectivelyLine,
 } from "./vector-curve";
+import type {
+  SharpVectorSegmentCornerControl,
+  VectorCornerControl,
+} from "./vector-types";
+
+type ContoursInput = readonly VectorContourDocument[] | null | undefined;
+type PointsInput = readonly PathEditingPointRef[] | null | undefined;
 
 const MIN_CORNER_ANGLE = 0.001;
 const CORNER_DIRECTION_SAMPLE_DISTANCE = 12;
-const getDetectedRoundCornerNeighbors = (contour, startIndex) => {
-  const startSegment = contour?.segments?.[startIndex];
-  const previousIndex = getPreviousVectorSegmentIndex(contour, startIndex);
-  const endIndex = getNextVectorSegmentIndex(contour, startIndex);
-  const nextIndex =
-    typeof endIndex === "number" && endIndex >= 0
-      ? getNextVectorSegmentIndex(contour, endIndex)
-      : -1;
-  const previousSegment =
-    previousIndex >= 0 ? contour.segments[previousIndex] : null;
-  const endSegment = endIndex >= 0 ? contour.segments[endIndex] : null;
-  const nextSegment = nextIndex >= 0 ? contour.segments[nextIndex] : null;
 
-  if (!(startSegment && previousSegment && endSegment && nextSegment)) {
-    return null;
-  }
-
-  if (
-    hasHandle(startSegment.handleIn) ||
-    !hasHandle(startSegment.handleOut) ||
-    !hasHandle(endSegment.handleIn) ||
-    hasHandle(endSegment.handleOut) ||
-    hasHandle(previousSegment.handleOut) ||
-    hasHandle(nextSegment.handleIn)
-  ) {
-    return null;
-  }
-
-  return {
-    endIndex,
-    endSegment,
-    nextIndex,
-    nextSegment,
-    previousIndex,
-    previousSegment,
-    startSegment,
-  };
-};
-
-const getCornerSide = (contour, segmentIndex, side: "previous" | "next") => {
+const getCornerSide = (
+  contour: VectorContourDocument,
+  segmentIndex: number,
+  side: "previous" | "next"
+) => {
   const curveIndex =
     side === "previous"
       ? getPreviousVectorSegmentIndex(contour, segmentIndex)
@@ -100,17 +72,16 @@ const getCornerSide = (contour, segmentIndex, side: "previous" | "next") => {
     return null;
   }
 
-  return {
-    curve,
-    curveLength,
-    direction,
-  };
+  return { curve, curveLength, direction };
 };
 
-export const getVectorSegmentCornerControl = (contour, segmentIndex) => {
+export const getVectorSegmentCornerControl = (
+  contour: VectorContourDocument | null | undefined,
+  segmentIndex: number
+): SharpVectorSegmentCornerControl | null => {
   const segment = contour?.segments?.[segmentIndex];
 
-  if (!(segment && segment.pointType === "corner")) {
+  if (!(contour && segment && segment.pointType === "corner")) {
     return null;
   }
 
@@ -182,187 +153,25 @@ export const getVectorSegmentCornerControl = (contour, segmentIndex) => {
   };
 };
 
-const getDetectedVectorRoundCornerControlFromStart = (
-  contour,
-  contourIndex,
-  startIndex,
-  selectedSegmentIndex = startIndex
-) => {
-  const neighbors = getDetectedRoundCornerNeighbors(contour, startIndex);
+export const canVectorSegmentHaveLiveCorner = (
+  contour: VectorContourDocument | null | undefined,
+  segmentIndex: number
+) => Boolean(getVectorSegmentCornerControl(contour, segmentIndex));
 
-  if (!neighbors) {
-    return null;
-  }
-
-  const {
-    endIndex,
-    endSegment,
-    nextIndex,
-    nextSegment,
-    previousIndex,
-    previousSegment,
-    startSegment,
-  } = neighbors;
-
-  const startTowardCorner = getUnitVector({
-    x: startSegment.point.x - previousSegment.point.x,
-    y: startSegment.point.y - previousSegment.point.y,
-  });
-  const endTowardCorner = getUnitVector({
-    x: endSegment.point.x - nextSegment.point.x,
-    y: endSegment.point.y - nextSegment.point.y,
-  });
-
-  if (!(startTowardCorner && endTowardCorner)) {
-    return null;
-  }
-
-  const virtualCorner = getLineIntersection(
-    startSegment.point,
-    startTowardCorner,
-    endSegment.point,
-    endTowardCorner
-  );
-
-  if (!(
-    virtualCorner &&
-    virtualCorner.distanceA > 0.0001 &&
-    virtualCorner.distanceB > 0.0001
-  )) {
-    return null;
-  }
-
-  if (Math.abs(virtualCorner.distanceA - virtualCorner.distanceB) > 0.5) {
-    return null;
-  }
-
-  const startSideDirection = getUnitVector({
-    x: startSegment.point.x - virtualCorner.point.x,
-    y: startSegment.point.y - virtualCorner.point.y,
-  });
-  const endSideDirection = getUnitVector({
-    x: endSegment.point.x - virtualCorner.point.x,
-    y: endSegment.point.y - virtualCorner.point.y,
-  });
-
-  if (!(startSideDirection && endSideDirection)) {
-    return null;
-  }
-
-  const cornerAngle = Math.acos(
-    clampNumber(
-      startSideDirection.x * endSideDirection.x +
-        startSideDirection.y * endSideDirection.y,
-      -1,
-      1
-    )
-  );
-  const bisector = getUnitVector({
-    x: startSideDirection.x + endSideDirection.x,
-    y: startSideDirection.y + endSideDirection.y,
-  });
-
-  if (!(
-    bisector &&
-    Number.isFinite(cornerAngle) &&
-    cornerAngle > MIN_CORNER_ANGLE &&
-    Math.abs(Math.PI - cornerAngle) > MIN_CORNER_ANGLE
-  )) {
-    return null;
-  }
-
-  const currentRadius = normalizeCornerRadius(
-    virtualCorner.distanceA * Math.tan(cornerAngle / 2)
-  );
-  const expectedHandleLength = getRoundCornerHandleLength(
-    cornerAngle,
-    currentRadius
-  );
-  const startHandleDirection = getUnitVector(startSegment.handleOut);
-  const endHandleDirection = getUnitVector(endSegment.handleIn);
-
-  if (!(startHandleDirection && endHandleDirection)) {
-    return null;
-  }
-
-  const startAlignment =
-    startHandleDirection.x * startTowardCorner.x +
-    startHandleDirection.y * startTowardCorner.y;
-  const endAlignment =
-    endHandleDirection.x * endTowardCorner.x +
-    endHandleDirection.y * endTowardCorner.y;
-
-  if (
-    startAlignment < 0.999 ||
-    endAlignment < 0.999 ||
-    Math.abs(getHandleLength(startSegment.handleOut) - expectedHandleLength) >
-      0.5 ||
-    Math.abs(getHandleLength(endSegment.handleIn) - expectedHandleLength) > 0.5
-  ) {
-    return null;
-  }
-
-  const maxCutDistance = Math.min(
-    getPointDistance(virtualCorner.point, previousSegment.point),
-    getPointDistance(virtualCorner.point, nextSegment.point)
-  );
-
-  return {
-    anchor: virtualCorner.point,
-    bisector,
-    cornerAngle,
-    contourIndex,
-    currentRadius,
-    endIndex,
-    kind: "detected",
-    key: getVectorCornerKey(contourIndex, startIndex),
-    maxRadius: normalizeCornerRadius(
-      maxCutDistance * Math.tan(cornerAngle / 2)
-    ),
-    nextIndex,
-    previousIndex,
-    selectedSegmentIndex,
-    startIndex,
-    virtualCorner: virtualCorner.point,
-  };
-};
-
-const getDetectedVectorRoundCornerControl = (
-  contours,
-  contourIndex,
-  segmentIndex
-) => {
-  const contour = contours?.[contourIndex];
-
-  if (!(contour && typeof segmentIndex === "number")) {
-    return null;
-  }
-
-  return (
-    getDetectedVectorRoundCornerControlFromStart(
-      contour,
-      contourIndex,
-      segmentIndex
-    ) ||
-    getDetectedVectorRoundCornerControlFromStart(
-      contour,
-      contourIndex,
-      getPreviousVectorSegmentIndex(contour, segmentIndex),
-      segmentIndex
-    )
-  );
-};
-
-export const canVectorSegmentHaveLiveCorner = (contour, segmentIndex) => {
-  return Boolean(getVectorSegmentCornerControl(contour, segmentIndex));
-};
-
-export const getVectorPointCornerDescriptor = (contours, point) => {
+export const getVectorPointCornerDescriptor = (
+  contours: ContoursInput,
+  point: PathEditingPointRef | null | undefined
+): VectorCornerControl | null => {
   const contourIndex = point?.contourIndex;
   const segmentIndex = point?.segmentIndex;
-  const contour = contours?.[contourIndex];
+  const contour =
+    typeof contourIndex === "number" ? contours?.[contourIndex] : null;
 
-  if (!(contour && typeof segmentIndex === "number")) {
+  if (!(
+    contour &&
+    typeof contourIndex === "number" &&
+    typeof segmentIndex === "number"
+  )) {
     return null;
   }
 
@@ -383,25 +192,30 @@ export const getVectorPointCornerDescriptor = (contours, point) => {
   );
 };
 
-export const getVectorPointCornerRadius = (contours, point) => {
-  return clampCornerRadius(
+export const getVectorPointCornerRadius = (
+  contours: ContoursInput,
+  point: PathEditingPointRef | null | undefined
+) =>
+  clampCornerRadius(
     getVectorPointCornerDescriptor(contours, point)?.currentRadius ?? 0
   );
-};
 
-export const canRoundVectorPoint = (contours, point) => {
-  return Boolean(getVectorPointCornerDescriptor(contours, point));
-};
+export const canRoundVectorPoint = (
+  contours: ContoursInput,
+  point: PathEditingPointRef | null | undefined
+) => Boolean(getVectorPointCornerDescriptor(contours, point));
 
-export const getRoundableVectorPoints = (contours) => {
+export const getRoundableVectorPoints = (
+  contours: ContoursInput
+): PathEditingPointRef[] => {
   if (!contours?.length) {
     return [];
   }
 
-  const seenCornerKeys = new Set();
+  const seenCornerKeys = new Set<string>();
 
-  return contours.flatMap((contour, contourIndex) => {
-    return contour.segments.flatMap((_, segmentIndex) => {
+  return contours.flatMap((contour, contourIndex) =>
+    contour.segments.flatMap((_, segmentIndex) => {
       const descriptor = getVectorPointCornerDescriptor(contours, {
         contourIndex,
         segmentIndex,
@@ -412,18 +226,20 @@ export const getRoundableVectorPoints = (contours) => {
       }
 
       seenCornerKeys.add(descriptor.key);
-
       return [{ contourIndex, segmentIndex }];
-    });
-  });
+    })
+  );
 };
 
-export const getEligibleVectorCornerPoints = (contours, points = null) => {
+export const getEligibleVectorCornerPoints = (
+  contours: ContoursInput,
+  points: PointsInput = null
+): PathEditingPointRef[] => {
   if (!points?.length) {
     return getRoundableVectorPoints(contours);
   }
 
-  const seenCornerKeys = new Set();
+  const seenCornerKeys = new Set<string>();
 
   return points.filter((point) => {
     const descriptor = getVectorPointCornerDescriptor(contours, point);
@@ -437,11 +253,15 @@ export const getEligibleVectorCornerPoints = (contours, points = null) => {
   });
 };
 
-export const getVectorPointCornerControl = (contours, point) => {
-  return getVectorPointCornerDescriptor(contours, point);
-};
+export const getVectorPointCornerControl = (
+  contours: ContoursInput,
+  point: PathEditingPointRef | null | undefined
+) => getVectorPointCornerDescriptor(contours, point);
 
-export const getVectorCornerRadiusSummary = (contours, points = null) => {
+export const getVectorCornerRadiusSummary = (
+  contours: ContoursInput,
+  points: PointsInput = null
+) => {
   const eligiblePoints = getEligibleVectorCornerPoints(contours, points);
 
   if (eligiblePoints.length === 0) {
@@ -450,17 +270,19 @@ export const getVectorCornerRadiusSummary = (contours, points = null) => {
 
   const controls = eligiblePoints
     .map((point) => getVectorPointCornerControl(contours, point))
-    .filter(Boolean);
-  const values = controls.map((control) => {
-    return clampCornerRadius(control.currentRadius);
-  });
+    .filter((control): control is VectorCornerControl => control !== null);
+  const values = controls.map((control) =>
+    clampCornerRadius(control.currentRadius)
+  );
   const [firstValue = 0] = values;
-  const isMixed = values.some((value) => {
-    return !areCornerRadiiEquivalent(value, firstValue);
-  });
-  const max = controls.reduce((currentMax, control) => {
-    return Math.max(currentMax, clampCornerRadius(control.maxRadius));
-  }, 0);
+  const isMixed = values.some(
+    (value) => !areCornerRadiiEquivalent(value, firstValue)
+  );
+  const max = controls.reduce(
+    (currentMax, control) =>
+      Math.max(currentMax, clampCornerRadius(control.maxRadius)),
+    0
+  );
   const value = isMixed
     ? null
     : normalizeCornerRadius(
@@ -476,7 +298,7 @@ export const getVectorCornerRadiusSummary = (contours, points = null) => {
   };
 };
 
-export const getUniformVectorCornerRadius = (contours) => {
+export const getUniformVectorCornerRadius = (contours: ContoursInput) => {
   const summary = getVectorCornerRadiusSummary(contours);
 
   if (!(summary && !summary.isMixed)) {

@@ -5,16 +5,26 @@ import {
   getNodeX,
   getNodeY,
 } from "../nodes/text/model";
+import type {
+  Bounds,
+  BoundsEdges,
+  HasTransform,
+  Point,
+  TransformFrame,
+} from "./geometry-types";
 import { round } from "./math";
 
-export const getLocalBoundsCenter = (bbox) => {
+export const getLocalBoundsCenter = (bbox: BoundsEdges): Point => {
   return {
     x: (bbox.minX + bbox.maxX) / 2,
     y: (bbox.minY + bbox.maxY) / 2,
   };
 };
 
-export const getNodeRotationCenter = (node, bbox) => {
+export const getNodeRotationCenter = (
+  node: HasTransform,
+  bbox: BoundsEdges
+): Point => {
   const localCenter = getLocalBoundsCenter(bbox);
 
   return {
@@ -23,7 +33,11 @@ export const getNodeRotationCenter = (node, bbox) => {
   };
 };
 
-export const rotatePointAround = (point, center, rotation) => {
+export const rotatePointAround = (
+  point: Point,
+  center: Point,
+  rotation: number
+): Point => {
   if (rotation === 0) {
     return point;
   }
@@ -38,11 +52,14 @@ export const rotatePointAround = (point, center, rotation) => {
   };
 };
 
-export const rotateVector = (vector, rotation) => {
+export const rotateVector = (vector: Point, rotation: number): Point => {
   return rotatePointAround(vector, { x: 0, y: 0 }, rotation);
 };
 
-export const getNodeWorldTransform = (node, bbox) => {
+export const getNodeWorldTransform = (
+  node: HasTransform,
+  bbox: BoundsEdges
+): TransformFrame => {
   const localCenter = getLocalBoundsCenter(bbox);
 
   return {
@@ -54,7 +71,10 @@ export const getNodeWorldTransform = (node, bbox) => {
   };
 };
 
-export const getWorldPointFromTransformFrame = (frame, point) => {
+export const getWorldPointFromTransformFrame = (
+  frame: TransformFrame,
+  point: Point
+): Point => {
   const rotatedOffset = rotateVector(
     {
       x: (point.x - frame.localCenter.x) * frame.scaleX,
@@ -69,7 +89,10 @@ export const getWorldPointFromTransformFrame = (frame, point) => {
   };
 };
 
-export const getLocalPointFromTransformFrame = (frame, point) => {
+export const getLocalPointFromTransformFrame = (
+  frame: TransformFrame,
+  point: Point
+): Point => {
   const rotation = (frame.rotation * Math.PI) / 180;
   const offsetX = point.x - frame.worldCenter.x;
   const offsetY = point.y - frame.worldCenter.y;
@@ -85,10 +108,10 @@ export const getLocalPointFromTransformFrame = (frame, point) => {
 };
 
 export const getNodeTransformForPinnedWorldPoint = (
-  node,
-  bbox,
-  localPoint,
-  worldPoint
+  node: HasTransform,
+  bbox: BoundsEdges,
+  localPoint: Point,
+  worldPoint: Point
 ) => {
   const frame = getNodeWorldTransform(node, bbox);
   const rotatedOffset = rotateVector(
@@ -105,14 +128,21 @@ export const getNodeTransformForPinnedWorldPoint = (
   };
 };
 
-export const getNodeWorldPoint = (node, bbox, point) => {
+export const getNodeWorldPoint = (
+  node: HasTransform,
+  bbox: BoundsEdges,
+  point: Point
+): Point => {
   return getWorldPointFromTransformFrame(
     getNodeWorldTransform(node, bbox),
     point
   );
 };
 
-export const getNodeWorldBounds = (node, bbox) => {
+export const getNodeWorldBounds = (
+  node: HasTransform,
+  bbox: BoundsEdges
+): Bounds => {
   const frame = getNodeWorldTransform(node, bbox);
   const corners = [
     { x: bbox.minX, y: bbox.minY },
@@ -137,7 +167,11 @@ export const getNodeWorldBounds = (node, bbox) => {
   };
 };
 
-export const getNodeLocalPoint = (node, bbox, point) => {
+export const getNodeLocalPoint = (
+  node: HasTransform,
+  bbox: BoundsEdges,
+  point: Point
+): Point => {
   return getLocalPointFromTransformFrame(
     getNodeWorldTransform(node, bbox),
     point
@@ -145,10 +179,10 @@ export const getNodeLocalPoint = (node, bbox, point) => {
 };
 
 export const getRotatedNodeUpdate = (
-  baseNode,
-  bbox,
-  selectionCenter,
-  deltaRotation
+  baseNode: HasTransform,
+  bbox: BoundsEdges,
+  selectionCenter: Point,
+  deltaRotation: number
 ) => {
   const localCenter = getLocalBoundsCenter(bbox);
   const nextCenter = rotatePointAround(

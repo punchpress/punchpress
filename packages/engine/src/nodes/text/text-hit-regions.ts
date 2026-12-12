@@ -1,15 +1,18 @@
+import type { TextNodeDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
+import type { BoundsEdges, PathContour } from "../../primitives/geometry-types";
 import { createPaintedHitRegion } from "../../primitives/node-geometry";
+import type { TextGlyphLayout } from "./text-types";
 
-const isWhitespaceGlyph = (char) => {
+const isWhitespaceGlyph = (char: string) => {
   return char.trim().length === 0;
 };
 
-export const getTextHitPadding = (node) => {
+export const getTextHitPadding = (node: Pick<TextNodeDocument, "fontSize">) => {
   return Math.max(8, Math.min(node.fontSize * 0.24, 24));
 };
 
-export const getBoundsContours = (bbox) => {
+export const getBoundsContours = (bbox: BoundsEdges): PathContour[] => {
   return [
     {
       closed: true,
@@ -23,7 +26,12 @@ export const getBoundsContours = (bbox) => {
   ];
 };
 
-const createBridgeContour = (left, right, top, bottom) => {
+const createBridgeContour = (
+  left: number,
+  right: number,
+  top: number,
+  bottom: number
+): PathContour => {
   return {
     closed: true,
     points: [
@@ -35,9 +43,11 @@ const createBridgeContour = (left, right, top, bottom) => {
   };
 };
 
-export const buildWordBridgeContours = (layout, node) => {
-  const contours =
-    /** @type {Array<{ closed: boolean, points: Array<{ x: number, y: number }> }>} */ ([]);
+export const buildWordBridgeContours = (
+  layout: TextGlyphLayout,
+  node: Pick<TextNodeDocument, "fontSize">
+): PathContour[] => {
+  const contours: PathContour[] = [];
   const verticalPadding = getTextHitPadding(node) / 2;
 
   for (let index = 1; index < layout.glyphs.length; index += 1) {
@@ -85,7 +95,11 @@ export const buildWordBridgeContours = (layout, node) => {
   return contours;
 };
 
-export const createTextHitRegions = (node, contours, bridgeContours = []) => {
+export const createTextHitRegions = (
+  node: TextNodeDocument,
+  contours: readonly PathContour[],
+  bridgeContours: readonly PathContour[] = []
+) => {
   const hitRegions = [
     createPaintedHitRegion({
       contours,

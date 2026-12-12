@@ -1,11 +1,16 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import type { Bounds } from "../../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../../primitives/node-geometry";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultImageNode } from "./model";
 
-export const getImageNodeBounds = (node) => {
+export const getImageNodeBounds = (
+  node: Pick<ImageNodeDocument, "height" | "width">
+): Bounds => {
   const width = Math.max(1, node.width);
   const height = Math.max(1, node.height);
 
@@ -19,7 +24,9 @@ export const getImageNodeBounds = (node) => {
   };
 };
 
-export const imageNodeCapabilities = {
+export const imageNodeCapabilities: NodeCapabilities<ImageNodeDocument> & {
+  createDefaultNode: typeof createDefaultImageNode;
+} = {
   buildGeometry: (node) => {
     const bbox = getImageNodeBounds(node);
     const contours = [

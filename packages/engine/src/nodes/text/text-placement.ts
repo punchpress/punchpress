@@ -1,10 +1,16 @@
+import type { TextNodeDocument } from "@punchpress/punch-schema";
+import type { OpenTypeFont } from "../../fonts/opentype-types";
+import type { Bounds, Point } from "../../primitives/geometry-types";
+import type { TextEstimateInput } from "./text-types";
 import { buildNodeGeometry } from "./warp-engine";
 import { estimateBounds } from "./warp-layout";
 
 const ESTIMATED_ASCENDER_RATIO = 0.9;
 const ESTIMATED_DESCENDER_RATIO = 0.1;
 
-export const getEstimatedPlacementBounds = (node) => {
+export const getEstimatedPlacementBounds = (
+  node: TextEstimateInput
+): Bounds => {
   const bounds = estimateBounds(node);
   const ascender = Math.max(20, node.fontSize * ESTIMATED_ASCENDER_RATIO);
   const descender = Math.max(0, node.fontSize * ESTIMATED_DESCENDER_RATIO);
@@ -17,7 +23,10 @@ export const getEstimatedPlacementBounds = (node) => {
   };
 };
 
-const getPlacementBounds = (node, font) => {
+const getPlacementBounds = (
+  node: TextNodeDocument,
+  font: OpenTypeFont | null | undefined
+): Bounds => {
   if (!font) {
     return getEstimatedPlacementBounds(node);
   }
@@ -27,7 +36,11 @@ const getPlacementBounds = (node, font) => {
   );
 };
 
-export const getTextNodePlacementOrigin = (node, point, font) => {
+export const getTextNodePlacementOrigin = (
+  node: TextNodeDocument,
+  point: Point | null | undefined,
+  font: OpenTypeFont | null | undefined
+): Point => {
   if (!point) {
     return {
       x: node.transform.x,

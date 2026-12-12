@@ -1,4 +1,11 @@
+import type { TextNodeDocument } from "@punchpress/punch-schema";
 import { getPaintExtent } from "../../appearance/paint-extent";
+import type { OpenTypeFont } from "../../fonts/opentype-types";
+import type {
+  Bounds,
+  PathContour,
+  Point,
+} from "../../primitives/geometry-types";
 import { format } from "../../primitives/math";
 import {
   contoursToPath,
@@ -21,67 +28,33 @@ import {
   getSlantGuide,
   getWaveGuide,
 } from "./text-path";
+import type {
+  ArchTextNode,
+  CircleTextNode,
+  SlantTextNode,
+  TextGeometryPath,
+  TextGlyphLayout,
+  WaveTextNode,
+} from "./text-types";
 import { estimateBounds, inflateBounds, layoutGlyphs } from "./warp-layout";
+import {
+  applyArchWarp,
+  applySlantWarp,
+  applyWaveWarp,
+} from "./warp-transforms";
 
-const getStrokeInflatedBounds = (node, bbox) => {
+export { applyArchWarp, applySlantWarp, applyWaveWarp };
+
+const getStrokeInflatedBounds = (
+  node: TextNodeDocument,
+  bbox: Bounds
+): Bounds => {
   const strokeInset = getPaintExtent(node).outsideReach;
-  if (strokeInset === 0) {
-    return bbox;
-  }
-
-  return inflateBounds(bbox, strokeInset);
+  return strokeInset === 0 ? bbox : inflateBounds(bbox, strokeInset);
 };
 
-export const applyArchWarp = (contours, bend) => {
-  const bounds = getBounds(contours);
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const halfWidth = Math.max(bounds.width / 2, 1);
-  const halfHeight = Math.max(bounds.height / 2, 1);
-
-  return mapContours(contours, (point) => {
-    const u = (point.x - centerX) / halfWidth;
-
-    return {
-      x: point.x,
-      y: point.y + bend * (1 - u * u) * halfHeight,
-    };
-  });
-};
-
-export const applyWaveWarp = (contours, amplitude, cycles) => {
-  const bounds = getBounds(contours);
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const halfWidth = Math.max(bounds.width / 2, 1);
-
-  return mapContours(contours, (point) => {
-    const u = (point.x - centerX) / halfWidth;
-    const normalized = (u + 1) / 2;
-
-    return {
-      x: point.x,
-      y: point.y + amplitude * Math.sin(2 * Math.PI * cycles * normalized),
-    };
-  });
-};
-
-export const applySlantWarp = (contours, rise) => {
-  const bounds = getBounds(contours);
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const halfWidth = Math.max(bounds.width / 2, 1);
-
-  return mapContours(contours, (point) => {
-    const u = (point.x - centerX) / halfWidth;
-
-    return {
-      x: point.x,
-      y: point.y + (rise * u) / 2,
-    };
-  });
-};
-
-const getMergedGlyphContours = (layout) => {
-  const contours =
-    /** @type {Array<{ closed: boolean, points: Array<{ x: number, y: number }> }>} */ ([]);
+const getMergedGlyphContours = (layout: TextGlyphLayout): PathContour[] => {
+  const contours: PathContour[] = [];
 
   for (const glyph of layout.glyphs) {
     contours.push(
@@ -92,7 +65,10 @@ const getMergedGlyphContours = (layout) => {
   return contours;
 };
 
-const getCircleBridgePointMapper = (layout, node) => {
+const getCircleBridgePointMapper = (
+  layout: TextGlyphLayout,
+  node: CircleTextNode
+) => {
   const guide = getCircleGuide(node.warp);
   const isInverted = node.warp.inverted === true;
   const baseCenters =
@@ -110,7 +86,7 @@ const getCircleBridgePointMapper = (layout, node) => {
   const signedSpanDeg = isInverted ? -spanDeg : spanDeg;
   const centerAngleDeg = getCircleCenterAngleDeg(node.warp);
 
-  return (point) => {
+  return (point: Point): Point => {
     const angleDeg =
       centerAngleDeg +
       ((point.x - baseCenterOrigin) / baseSpanWidth) * signedSpanDeg;
@@ -125,12 +101,12 @@ const getCircleBridgePointMapper = (layout, node) => {
   };
 };
 
-const buildFallbackGeometry = (node) => {
+const buildFallbackGeometry = (node: TextNodeDocument) => {
   const bbox = getStrokeInflatedBounds(node, estimateBounds(node));
 
   return {
     hitRegions: createTextHitRegions(node, getBoundsContours(bbox)),
-    paths: [],
+    paths: [] as TextGeometryPath[],
     bbox,
     guide: null,
     ready: false,
@@ -138,7 +114,7 @@ const buildFallbackGeometry = (node) => {
   };
 };
 
-const buildArchGeometry = (layout, node) => {
+const buildArchGeometry = (layout: TextGlyphLayout, node: ArchTextNode) => {
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
   const flatBounds = getBounds(mergedContours);
@@ -167,7 +143,7 @@ const buildArchGeometry = (layout, node) => {
   };
 };
 
-const buildWaveGeometry = (layout, node) => {
+const buildWaveGeometry = (layout: TextGlyphLayout, node: WaveTextNode) => {
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
   const flatBounds = getBounds(mergedContours);
@@ -209,7 +185,7 @@ const buildWaveGeometry = (layout, node) => {
   };
 };
 
-const buildSlantGeometry = (layout, node) => {
+const buildSlantGeometry = (layout: TextGlyphLayout, node: SlantTextNode) => {
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
   const flatBounds = getBounds(mergedContours);
@@ -238,7 +214,7 @@ const buildSlantGeometry = (layout, node) => {
   };
 };
 
-const buildCircleGeometry = (layout, node) => {
+const buildCircleGeometry = (layout: TextGlyphLayout, node: CircleTextNode) => {
   const geometry = buildCircleTextGeometry(layout, node);
   const bridgeContours = mapContours(
     buildWordBridgeContours(layout, node),
@@ -256,9 +232,8 @@ const buildCircleGeometry = (layout, node) => {
   };
 };
 
-const buildFlatGeometry = (layout, node) => {
-  const paths =
-    /** @type {Array<{ d: string, key: string, transform?: string }>} */ ([]);
+const buildFlatGeometry = (layout: TextGlyphLayout, node: TextNodeDocument) => {
+  const paths: TextGeometryPath[] = [];
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
 
@@ -289,7 +264,10 @@ const buildFlatGeometry = (layout, node) => {
   };
 };
 
-export const buildNodeGeometry = (node, font) => {
+export const buildNodeGeometry = (
+  node: TextNodeDocument,
+  font: OpenTypeFont
+) => {
   try {
     const layout = layoutGlyphs(node, font);
 
@@ -305,7 +283,7 @@ export const buildNodeGeometry = (node, font) => {
 
       return {
         hitRegions: createTextHitRegions(node, getBoundsContours(bbox)),
-        paths: [],
+        paths: [] as TextGeometryPath[],
         bbox,
         guide: null,
         ready: true,
@@ -314,19 +292,19 @@ export const buildNodeGeometry = (node, font) => {
     }
 
     if (node.warp.kind === "arch") {
-      return buildArchGeometry(layout, node);
+      return buildArchGeometry(layout, node as ArchTextNode);
     }
 
     if (node.warp.kind === "wave") {
-      return buildWaveGeometry(layout, node);
+      return buildWaveGeometry(layout, node as WaveTextNode);
     }
 
     if (node.warp.kind === "circle") {
-      return buildCircleGeometry(layout, node);
+      return buildCircleGeometry(layout, node as CircleTextNode);
     }
 
     if (node.warp.kind === "slant") {
-      return buildSlantGeometry(layout, node);
+      return buildSlantGeometry(layout, node as SlantTextNode);
     }
 
     return buildFlatGeometry(layout, node);

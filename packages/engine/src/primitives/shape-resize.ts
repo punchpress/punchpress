@@ -1,4 +1,11 @@
+import type { ShapeNodeDocument } from "@punchpress/punch-schema";
 import { getPaintExtent } from "../appearance/paint-extent";
+import type {
+  Bounds,
+  BoundsEdges,
+  Point,
+  ResizeHandle,
+} from "./geometry-types";
 import { round } from "./math";
 import { getFromCenterPointer, getNodeWorldCenter } from "./resize-from-center";
 import {
@@ -8,19 +15,24 @@ import {
 
 const RESIZE_DIRECTION_EPSILON = 0.0001;
 
-const isCornerHandle = (handle) => {
+const isCornerHandle = (handle: string) => {
   return handle.length === 2;
 };
 
-const getStrokeInset = (node) => {
+const getStrokeInset = (node: ShapeNodeDocument) => {
   return getPaintExtent(node).outsideReach;
 };
 
-const getMinimumOuterSize = (node) => {
+const getMinimumOuterSize = (node: ShapeNodeDocument) => {
   return 1 + getStrokeInset(node) * 2;
 };
 
-const getClampedFreeformBounds = (bounds, pointerLocal, handle, node) => {
+const getClampedFreeformBounds = (
+  bounds: BoundsEdges,
+  pointerLocal: Point,
+  handle: string,
+  node: ShapeNodeDocument
+) => {
   const minOuterWidth = getMinimumOuterSize(node);
   const minOuterHeight = getMinimumOuterSize(node);
 
@@ -89,12 +101,12 @@ const getClampedFreeformBounds = (bounds, pointerLocal, handle, node) => {
 };
 
 const getAspectLockedBounds = (
-  baseBounds,
-  rawBounds,
-  originalHandle,
-  resizeHandle,
-  node
-) => {
+  baseBounds: BoundsEdges,
+  rawBounds: BoundsEdges,
+  originalHandle: string,
+  resizeHandle: string,
+  node: ShapeNodeDocument
+): BoundsEdges => {
   const baseWidth = baseBounds.maxX - baseBounds.minX;
   const baseHeight = baseBounds.maxY - baseBounds.minY;
   const rawWidth = rawBounds.maxX - rawBounds.minX;
@@ -124,7 +136,7 @@ const getAspectLockedBounds = (
   };
 };
 
-const getBoundsForHandle = (bounds, handle) => {
+const getBoundsForHandle = (bounds: BoundsEdges, handle: string): Point => {
   switch (handle) {
     case "e":
       return { x: bounds.minX, y: 0 };
@@ -147,7 +159,11 @@ const getBoundsForHandle = (bounds, handle) => {
   }
 };
 
-const getShapeBounds = (nodeWidth, nodeHeight, strokeInset) => {
+const getShapeBounds = (
+  nodeWidth: number,
+  nodeHeight: number,
+  strokeInset: number
+): Bounds => {
   return {
     height: nodeHeight + strokeInset * 2,
     maxX: nodeWidth / 2 + strokeInset,
@@ -159,11 +175,11 @@ const getShapeBounds = (nodeWidth, nodeHeight, strokeInset) => {
 };
 
 export const getResizedShapeNodeUpdate = (
-  node,
-  bounds,
-  anchorCanvas,
-  pointCanvas,
-  handle,
+  node: ShapeNodeDocument,
+  bounds: BoundsEdges,
+  anchorCanvas: Point | null | undefined,
+  pointCanvas: Point | null | undefined,
+  handle: ResizeHandle | string | null | undefined,
   { fromCenter = false, preserveAspectRatio = false } = {}
 ) => {
   if (!(anchorCanvas && pointCanvas && handle)) {

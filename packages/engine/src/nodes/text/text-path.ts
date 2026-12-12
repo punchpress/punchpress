@@ -1,39 +1,28 @@
+import type { PathContour, Point } from "../../primitives/geometry-types";
 import { clamp, format } from "../../primitives/math";
 import { getBounds, mapContours } from "../../primitives/path-geometry";
-import { WAVE_CYCLES_MIN } from "./model";
+import {
+  getArchGuide,
+  getSlantGuide,
+  getWaveGuide,
+  unionBounds,
+} from "./text-guides";
+import type {
+  CircleGuide,
+  CircleTextNode,
+  CircleWarp,
+  GlyphLayoutMatrix,
+  TextGeometryPath,
+  TextGlyphLayout,
+} from "./text-types";
 import { TEXT_TRACKING_RANGE } from "./tracking";
 
-const ARCH_GUIDE_SAMPLES = 16;
+export { getArchGuide, getSlantGuide, getWaveGuide };
+
 const CIRCLE_MIN_COLLAPSED_GAP_EM = 0.12;
 const POSITION_HANDLE_OFFSET = 28;
-const WAVE_GUIDE_SAMPLES = 32;
 
-const unionBounds = (a, b) => {
-  return {
-    height: Math.max(a.maxY, b.maxY) - Math.min(a.minY, b.minY),
-    maxX: Math.max(a.maxX, b.maxX),
-    maxY: Math.max(a.maxY, b.maxY),
-    minX: Math.min(a.minX, b.minX),
-    minY: Math.min(a.minY, b.minY),
-    width: Math.max(a.maxX, b.maxX) - Math.min(a.minX, b.minX),
-  };
-};
-
-const getPointBounds = (points) => {
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-
-  return {
-    height: Math.max(...ys) - Math.min(...ys),
-    maxX: Math.max(...xs),
-    maxY: Math.max(...ys),
-    minX: Math.min(...xs),
-    minY: Math.min(...ys),
-    width: Math.max(...xs) - Math.min(...xs),
-  };
-};
-
-export const normalizeLoop = (value) => {
+export const normalizeLoop = (value: number) => {
   if (!Number.isFinite(value)) {
     return 0;
   }
@@ -42,7 +31,7 @@ export const normalizeLoop = (value) => {
   return normalized < 0 ? normalized + 1 : normalized;
 };
 
-export const normalizeAngleDeg = (value) => {
+export const normalizeAngleDeg = (value: number) => {
   if (!Number.isFinite(value)) {
     return 0;
   }
@@ -51,206 +40,13 @@ export const normalizeAngleDeg = (value) => {
   return normalized < 0 ? normalized + 360 : normalized;
 };
 
-export const getCircleCenterAngleDeg = (warp) => {
+export const getCircleCenterAngleDeg = (
+  warp: Pick<CircleWarp, "pathPosition">
+) => {
   return normalizeLoop(warp.pathPosition) * 360;
 };
 
-const buildGuidePathD = (points) => {
-  if (points.length === 0) {
-    return "";
-  }
-
-  return points
-    .map((point, index) => {
-      return `${index === 0 ? "M" : "L"} ${format(point.x)} ${format(point.y)}`;
-    })
-    .join(" ");
-};
-
-const getArchGuidePoint = (
-  bounds,
-  bend,
-  t,
-  baseY = (bounds.minY + bounds.maxY) / 2
-) => {
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const halfWidth = Math.max(bounds.width / 2, 1);
-  const halfHeight = Math.max(bounds.height / 2, 1);
-  const u = t * 2 - 1;
-
-  return {
-    x: centerX + u * halfWidth,
-    y: baseY + bend * (1 - u * u) * halfHeight,
-  };
-};
-
-export const getArchGuide = (bounds, bend, contentBounds = bounds) => {
-  const points = Array.from({ length: ARCH_GUIDE_SAMPLES + 1 }, (_, index) => {
-    return getArchGuidePoint(bounds, bend, index / ARCH_GUIDE_SAMPLES);
-  });
-  const centerPoint = getArchGuidePoint(bounds, bend, 0.5);
-  const guideBounds = getPointBounds(points);
-
-  return {
-    activePathD: buildGuidePathD(points),
-    bendScale: Math.max(bounds.height / 3, 1),
-    bounds: unionBounds(contentBounds, guideBounds),
-    handles: [
-      {
-        key: "bend",
-        point: {
-          x: centerPoint.x,
-          y: centerPoint.y,
-        },
-        role: "bend",
-      },
-    ],
-    kind: "arch",
-    pathD: buildGuidePathD(points),
-  };
-};
-
-export const getSlantGuide = (bounds, rise, contentBounds = bounds) => {
-  const centerY = (bounds.minY + bounds.maxY) / 2;
-  const halfRise = rise / 2;
-  const leftPoint = {
-    x: bounds.minX,
-    y: centerY - halfRise,
-  };
-  const rightPoint = {
-    x: bounds.maxX,
-    y: centerY + halfRise,
-  };
-  const guideBounds = getPointBounds([leftPoint, rightPoint]);
-
-  return {
-    activePathD: buildGuidePathD([leftPoint, rightPoint]),
-    bounds: unionBounds(contentBounds, guideBounds),
-    handles: [
-      {
-        key: "slant",
-        point: rightPoint,
-        role: "slant",
-      },
-    ],
-    kind: "slant",
-    pathD: buildGuidePathD([leftPoint, rightPoint]),
-    slantVector: {
-      x: rightPoint.x - leftPoint.x,
-      y: rightPoint.y - leftPoint.y,
-    },
-    topHandleOffsetY: bounds.minY - centerY,
-  };
-};
-
-const getWaveGuidePoint = (
-  bounds,
-  amplitude,
-  cycles,
-  t,
-  baseY = (bounds.minY + bounds.maxY) / 2
-) => {
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const halfWidth = Math.max(bounds.width / 2, 1);
-  const u = t * 2 - 1;
-
-  return {
-    x: centerX + u * halfWidth,
-    y: baseY + amplitude * Math.sin(2 * Math.PI * cycles * t),
-  };
-};
-
-const getWaveExtremumTs = (cycles) => {
-  const safeCycles = Math.max(Math.abs(cycles), WAVE_CYCLES_MIN);
-  const extremumCount = Math.max(Math.ceil(safeCycles * 2) + 2, 2);
-  const ts: number[] = [];
-
-  for (let index = 0; index < extremumCount; index += 1) {
-    const t = (1 + index * 2) / (4 * safeCycles);
-
-    if (t >= 0 && t <= 1) {
-      ts.push(t);
-    }
-  }
-
-  return ts.length > 0 ? ts : [0.5];
-};
-
-const getCenterWaveExtremumT = (cycles) => {
-  return getWaveExtremumTs(cycles).reduce((best, t) => {
-    const distanceToCenter = Math.abs(t - 0.5);
-    const bestDistance = Math.abs(best - 0.5);
-
-    if (distanceToCenter < bestDistance) {
-      return t;
-    }
-
-    if (distanceToCenter === bestDistance && t > best) {
-      return t;
-    }
-
-    return best;
-  }, 0.5);
-};
-
-const getRightWaveExtremumT = (cycles) => {
-  return getWaveExtremumTs(cycles).reduce((best, t) => {
-    return t > best ? t : best;
-  }, 0.5);
-};
-
-export const getWaveGuide = (
-  bounds,
-  amplitude,
-  cycles,
-  contentBounds = bounds
-) => {
-  const points = Array.from({ length: WAVE_GUIDE_SAMPLES + 1 }, (_, index) => {
-    return getWaveGuidePoint(
-      bounds,
-      amplitude,
-      cycles,
-      index / WAVE_GUIDE_SAMPLES
-    );
-  });
-  const guideBounds = getPointBounds(points);
-  const centerHandlePoint = getWaveGuidePoint(bounds, amplitude, cycles, 0.5);
-  const cyclesPoint = getWaveGuidePoint(
-    bounds,
-    amplitude,
-    cycles,
-    getCenterWaveExtremumT(cycles)
-  );
-  const amplitudePoint = getWaveGuidePoint(
-    bounds,
-    amplitude,
-    cycles,
-    getRightWaveExtremumT(cycles)
-  );
-
-  return {
-    activePathD: buildGuidePathD(points),
-    bounds: unionBounds(contentBounds, guideBounds),
-    cycleScale: Math.max(bounds.width / 2, 1),
-    handles: [
-      {
-        key: "cycles",
-        point: cyclesPoint,
-        role: "cycles",
-      },
-      {
-        key: "amplitude",
-        point: amplitudePoint,
-        role: "amplitude",
-      },
-    ],
-    handleAnchorPoint: centerHandlePoint,
-    kind: "wave",
-    pathD: buildGuidePathD(points),
-  };
-};
-
-export const getCirclePoint = (radius, angleDeg) => {
+export const getCirclePoint = (radius: number, angleDeg: number): Point => {
   const angleRad = (angleDeg * Math.PI) / 180;
 
   return {
@@ -259,7 +55,7 @@ export const getCirclePoint = (radius, angleDeg) => {
   };
 };
 
-const buildCirclePathD = (radius) => {
+const buildCirclePathD = (radius: number) => {
   return [
     `M 0 ${format(0)}`,
     `A ${format(radius)} ${format(radius)} 0 1 1 0 ${format(radius * 2)}`,
@@ -267,7 +63,11 @@ const buildCirclePathD = (radius) => {
   ].join(" ");
 };
 
-const buildCircleArcPathD = (radius, startAngleDeg, sweepDeg) => {
+const buildCircleArcPathD = (
+  radius: number,
+  startAngleDeg: number,
+  sweepDeg: number
+) => {
   const absoluteSweep = Math.abs(sweepDeg);
 
   if (absoluteSweep <= 0.001) {
@@ -290,7 +90,7 @@ const buildCircleArcPathD = (radius, startAngleDeg, sweepDeg) => {
   ].join(" ");
 };
 
-export const getCircleGuide = (warp) => {
+export const getCircleGuide = (warp: CircleWarp): CircleGuide => {
   const radius = Math.max(1, warp.radius);
   const centerAngleDeg = getCircleCenterAngleDeg(warp);
 
@@ -326,14 +126,20 @@ export const getCircleGuide = (warp) => {
   };
 };
 
-export const getCirclePointAngleDeg = (guide, point) => {
+export const getCirclePointAngleDeg = (
+  guide: Pick<CircleGuide, "center">,
+  point: Point
+) => {
   return normalizeAngleDeg(
     (Math.atan2(point.x - guide.center.x, guide.center.y - point.y) * 180) /
       Math.PI
   );
 };
 
-export const getCircleTrackingSpanDeg = (node, glyphCount) => {
+export const getCircleTrackingSpanDeg = (
+  node: Pick<CircleTextNode, "fontSize" | "tracking" | "warp">,
+  glyphCount: number
+) => {
   if (glyphCount <= 1) {
     return Math.abs(node.warp.sweepDeg);
   }
@@ -369,14 +175,16 @@ export const getCircleTrackingSpanDeg = (node, glyphCount) => {
   return baseSpanDeg;
 };
 
-export const buildCircleTextGeometry = (layout, node) => {
+export const buildCircleTextGeometry = (
+  layout: TextGlyphLayout,
+  node: CircleTextNode
+) => {
   const guide = getCircleGuide(node.warp);
   const isInverted = node.warp.inverted === true;
   const spanDeg = getCircleTrackingSpanDeg(node, layout.glyphs.length);
   const signedSpanDeg = isInverted ? -spanDeg : spanDeg;
-  const paths =
-    /** @type {Array<{ d: string, key: string, transform?: string }>} */ ([]);
-  const mergedContours = /** @type {ReturnType<typeof mapContours>} */ ([]);
+  const paths: TextGeometryPath[] = [];
+  const mergedContours: PathContour[] = [];
   const baseCenters =
     layout.naturalGlyphCenters ||
     layout.glyphs.map((glyph) => glyph.baseX + glyph.centerX);
@@ -449,7 +257,7 @@ const getGlyphLayoutMatrix = (
   deg: number,
   shift: number,
   shiftY = 0
-) => {
+): GlyphLayoutMatrix => {
   const radians = (deg * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);

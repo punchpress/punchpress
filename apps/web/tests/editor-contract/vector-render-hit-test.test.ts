@@ -81,4 +81,49 @@ describe("vector render surface hit testing", () => {
     expect(editor.hitTestNodePoint("vector-a", { x: 420, y: 280 })).toBe(true);
     expect(editor.hitTestNodePoint("vector-a", { x: 600, y: 280 })).toBe(false);
   });
+
+  test("single-segment open path computes fallback bounds without throwing", () => {
+    const editor = new Editor();
+
+    editor.loadDocument(
+      createPunchFileFromNodes([
+        {
+          appearance: createSolidAppearance({
+            fill: null,
+            stroke: "#000000",
+            strokeWidth: 4,
+          }),
+          closed: false,
+          fillRule: "nonzero",
+          id: "single-point-path",
+          parentId: "root",
+          segments: [
+            {
+              handleIn: { x: 0, y: 0 },
+              handleOut: { x: 0, y: 0 },
+              point: { x: 10, y: 20 },
+              pointType: "corner",
+            },
+          ],
+          transform: {
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            x: 100,
+            y: 200,
+          },
+          type: "path",
+          visible: true,
+        },
+      ] as never)
+    );
+
+    const geometry = editor.getNodeGeometry("single-point-path");
+    expect(geometry?.bbox).toMatchObject({
+      maxX: 12,
+      maxY: 22,
+      minX: 8,
+      minY: 18,
+    });
+  });
 });

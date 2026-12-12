@@ -1,3 +1,8 @@
+import type {
+  ArtboardNodeDocument,
+  GroupNodeDocument,
+  NodeDocument,
+} from "@punchpress/punch-schema";
 import {
   buildAppearanceElements,
   type SvgElement,
@@ -12,14 +17,13 @@ import { getLeafEffectInk } from "../../effects/effect-ink";
 import { getNodeEffects } from "../../effects/effect-model";
 import { getLeafEffectPresentation } from "../../effects/effect-owner";
 import { wrapMaskElements } from "../../masks/mask-elements";
-import { getMaskPlan, type Matrix } from "../../masks/mask-plan";
 import {
-  getNodeRotation,
-  getNodeScaleX,
-  getNodeScaleY,
-  getNodeX,
-  getNodeY,
-} from "../../nodes/text/model";
+  getMaskPlan,
+  type Matrix,
+  type PixelMaskPlan,
+  type VectorMaskPlan,
+} from "../../masks/mask-plan";
+import { getNodeX, getNodeY } from "../../nodes/text/model";
 import { format } from "../../primitives/math";
 import { unionBounds } from "../../render-tree/output-ink";
 import {
@@ -29,6 +33,13 @@ import {
   multiplyMatrix,
 } from "../../transform/node-transform-matrix";
 import type { ExportContext } from "./export-context";
+import {
+  getImageElement,
+  getLeafFrame,
+  shiftBounds,
+} from "./export-layer-helpers";
+
+export { getImageElement } from "./export-layer-helpers";
 
 // What one node paints, before compositing: its masked content, the
 // transform that places that content in export space, and the effects and
@@ -42,11 +53,15 @@ export interface ExportLayer {
 }
 
 export const getExportLayer = (
-  node,
+  node: NodeDocument,
   context: ExportContext
 ): ExportLayer | null => {
   if (node.type === "group" || node.type === "artboard") {
     return getContainerLayer(node, context);
+  }
+
+  if (node.type === "empty") {
+    return null;
   }
 
   const geometry = context.geometryById.get(node.id);
@@ -81,13 +96,16 @@ export const getExportLayer = (
       node.type === "image" ? null : getLeafEffectPresentation(node, geometry),
     frame: getLeafFrame(node, geometry.bbox, context),
     key: node.id,
-    opacity: node.opacity ?? 1,
+    opacity: ("opacity" in node ? node.opacity : undefined) ?? 1,
   };
 };
 
 // Containers paint their children in export space. A group's shadows read
 // its children's stage ink; artboards clip to their frame and add opacity.
-const getContainerLayer = (node, context: ExportContext): ExportLayer => {
+const getContainerLayer = (
+  node: ArtboardNodeDocument | GroupNodeDocument,
+  context: ExportContext
+): ExportLayer => {
   const children = context.paintChildren(node.id, context);
 
   if (node.type === "artboard") {
@@ -135,7 +153,7 @@ const getContainerLayer = (node, context: ExportContext): ExportLayer => {
     };
   }
 
-  const exportInk = shift(ink, -context.offsetX, -context.offsetY);
+  const exportInk = shiftBounds(ink, -context.offsetX, -context.offsetY);
   const presentation = getEffectPresentation(getNodeEffects(node), ink);
 
   return {
@@ -150,7 +168,7 @@ const getContainerLayer = (node, context: ExportContext): ExportLayer => {
 // `placement` takes the node's content space into document space; for a
 // group content space is document space, shifted into export space.
 const maskContent = (
-  node,
+  node: NodeDocument,
   content: SvgElement[],
   region: Bounds,
   placement: Matrix,
@@ -167,7 +185,7 @@ const maskContent = (
     ? { ...IDENTITY_MATRIX, e: -context.offsetX, f: -context.offsetY }
     : IDENTITY_MATRIX;
   const parentToContent = invertMatrix(placement) ?? IDENTITY_MATRIX;
-  const getToContent = (mask) =>
+  const getToContent = (mask: PixelMaskPlan | VectorMaskPlan) =>
     mask.space === "parent"
       ? multiplyMatrix(
           exportShift,
@@ -188,7 +206,7 @@ const maskContent = (
 };
 
 const clipToArtboard = (
-  node,
+  node: ArtboardNodeDocument,
   children: SvgElement[],
   context: ExportContext
 ): SvgElement[] => {
@@ -233,75 +251,3 @@ const clipToArtboard = (
     },
   ];
 };
-
-// The payload placed at its base rect, clipped to the visible bounds.
-export const getImageElement = (node, context: ExportContext): SvgElement => {
-  const href =
-    node.src && context.resolveAssetHref
-      ? context.resolveAssetHref(node.src, node.mimeType)
-      : node.src;
-
-  return {
-    attributes: {
-      x: "0",
-      y: "0",
-      width: format(node.width),
-      height: format(node.height),
-      overflow: "hidden",
-    },
-    children: href
-      ? [
-          {
-            attributes: {
-              href,
-              x: format(node.baseX ?? 0),
-              y: format(node.baseY ?? 0),
-              width: format(node.baseWidth ?? node.width),
-              height: format(node.baseHeight ?? node.height),
-              preserveAspectRatio: "none",
-            },
-            key: "image",
-            tag: "image",
-          },
-        ]
-      : [],
-    key: node.id,
-    tag: "svg",
-  };
-};
-
-const getLeafFrame = (node, bbox, context: ExportContext) => {
-  const translate = `translate(${format(getNodeX(node) - context.offsetX)} ${format(
-    getNodeY(node) - context.offsetY
-  )})`;
-  const rotation = getNodeRotation(node) || 0;
-  const scaleX = getNodeScaleX(node) ?? 1;
-  const scaleY = getNodeScaleY(node) ?? 1;
-
-  if (!(rotation || scaleX !== 1 || scaleY !== 1)) {
-    return translate;
-  }
-
-  const centerX = (bbox.minX + bbox.maxX) / 2;
-  const centerY = (bbox.minY + bbox.maxY) / 2;
-
-  return [
-    translate,
-    `translate(${format(centerX)} ${format(centerY)})`,
-    rotation ? `rotate(${format(rotation)})` : "",
-    scaleX !== 1 || scaleY !== 1
-      ? `scale(${format(scaleX)} ${format(scaleY)})`
-      : "",
-    `translate(${format(-centerX)} ${format(-centerY)})`,
-  ]
-    .filter(Boolean)
-    .join(" ");
-};
-
-const shift = (bounds: Bounds, dx: number, dy: number): Bounds => ({
-  ...bounds,
-  maxX: bounds.maxX + dx,
-  maxY: bounds.maxY + dy,
-  minX: bounds.minX + dx,
-  minY: bounds.minY + dy,
-});

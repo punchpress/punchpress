@@ -1,157 +1,70 @@
-import { parseColor } from "@punchpress/punch-schema";
-import { getNodeAppearance } from "../appearance/node-appearance";
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { canOwnEffects } from "../effects/effect-model";
 import { supportsNodeProperty } from "../nodes/node-property-support";
 import { isContainerNode } from "../nodes/node-tree";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import { formatPaintValue, getEffectColorFields } from "./effect-color-fields";
+import { getNodeColorFields } from "./paint-color-fields";
 
 const MAX_VISIBLE_SELECTION_COLORS = 12;
 
-const createSelectionColorId = (value) => {
+export interface SelectionColorItem {
+  fieldId: string;
+  id: string;
+  usageCount: number;
+  value: string;
+}
+
+export interface SelectionColorChangeSession {
+  baseValue: string;
+  nodeIds: string[];
+  selectionColorId: string;
+  targetFieldKeysByNodeId: Map<string, string[]>;
+}
+
+const createSelectionColorId = (value: string) => {
   return JSON.stringify(value);
 };
 
-const createSelectionColorFieldId = (nodeId, fieldKey) => {
+const createSelectionColorFieldId = (nodeId: string, fieldKey: string) => {
   return `${nodeId}:${fieldKey}`;
-};
-
-// Every color a node paints with: an artboard background, each enabled solid
-// layer, each stop of an enabled gradient layer, and each enabled shadow.
-// Values are canonical colors (with the layer, stop, or shadow opacity as
-// alpha) so equal paints group; writers replace only that field.
-const getNodeColorFields = (node) => {
-  return [...getPaintColorFields(node), ...getEffectColorFields(node)];
-};
-
-const getPaintColorFields = (node) => {
-  if (supportsNodeProperty(node, "background")) {
-    const color = parseColor(node.background)?.color;
-
-    return color
-      ? [
-          {
-            key: "background",
-            setValue: (_node, value) => ({ background: value }),
-            value: color,
-          },
-        ]
-      : [];
-  }
-
-  if (!supportsNodeProperty(node, "appearance")) {
-    return [];
-  }
-
-  const appearance = getNodeAppearance(node);
-
-  return (["fills", "strokes"] as const).flatMap((list) => {
-    return appearance[list]
-      .filter((layer) => layer.enabled)
-      .flatMap((layer) => {
-        const { paint } = layer;
-
-        if (paint.kind === "linear-gradient") {
-          return paint.stops.map((stop) => ({
-            key: `${list}.${layer.id}.${stop.id}`,
-            setValue: (currentNode, value) =>
-              setStopColor(currentNode, list, layer.id, stop.id, value),
-            value: formatPaintValue(stop.color, stop.opacity),
-          }));
-        }
-
-        return [
-          {
-            key: `${list}.${layer.id}`,
-            setValue: (currentNode, value) =>
-              setLayerColor(currentNode, list, layer.id, value),
-            value: formatPaintValue(paint.color, layer.opacity),
-          },
-        ];
-      });
-  });
-};
-
-const setLayerColor = (node, list, layerId, value) => {
-  const parsed = parseColor(value);
-  const appearance = getNodeAppearance(node);
-
-  if (!parsed) {
-    return {};
-  }
-
-  return {
-    appearance: {
-      ...appearance,
-      [list]: appearance[list].map((layer) => {
-        return layer.id === layerId
-          ? {
-              ...layer,
-              opacity: parsed.opacity,
-              paint: { ...layer.paint, color: parsed.color },
-            }
-          : layer;
-      }),
-    },
-  };
-};
-
-const setStopColor = (node, list, layerId, stopId, value) => {
-  const parsed = parseColor(value);
-  const appearance = getNodeAppearance(node);
-
-  if (!parsed) {
-    return {};
-  }
-
-  return {
-    appearance: {
-      ...appearance,
-      [list]: appearance[list].map((layer) => {
-        if (layer.id !== layerId || layer.paint.kind !== "linear-gradient") {
-          return layer;
-        }
-
-        return {
-          ...layer,
-          paint: {
-            ...layer.paint,
-            stops: layer.paint.stops.map((stop) => {
-              return stop.id === stopId
-                ? { ...stop, color: parsed.color, opacity: parsed.opacity }
-                : stop;
-            }),
-          },
-        };
-      }),
-    },
-  };
 };
 
 // The node as the live selection-color preview shows it: every previewed
 // field rewritten to the preview value. Geometry is unaffected, so only paint
 // re-renders. Returns the node itself when no preview targets it.
-export const getSelectionColorPreviewNode = (editor, node) => {
+export const getSelectionColorPreviewNode = <
+  TNode extends NodeDocument | null | undefined,
+>(
+  editor: Editor,
+  node: TNode
+): TNode => {
   const preview = editor.selectionColorPreviewState;
   const fieldKeys = node && preview?.targetFieldKeysByNodeId.get(node.id);
 
-  if (!fieldKeys) {
+  if (!(node && preview && fieldKeys)) {
     return node;
   }
 
-  let nextNode = node;
+  let nextNode: NodeDocument = node;
 
   for (const field of getNodeColorFields(node)) {
     if (fieldKeys.includes(field.key) && field.value === preview.baseValue) {
-      nextNode = { ...nextNode, ...field.setValue(nextNode, preview.value) };
+      nextNode = {
+        ...nextNode,
+        ...field.setValue(nextNode, preview.value),
+      } as NodeDocument;
     }
   }
 
-  return nextNode;
+  return nextNode as TNode;
 };
 
-const getSelectionColorTargetNodeIds = (editor, nodeIds) => {
+const getSelectionColorTargetNodeIds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   const targetNodeIds: string[] = [];
 
   for (const nodeId of nodeIds) {
@@ -194,7 +107,7 @@ const getSelectionColorTargetNodeIds = (editor, nodeIds) => {
   return [...new Set(targetNodeIds)];
 };
 
-const supportsSelectionColor = (editor, node) => {
+const supportsSelectionColor = (editor: Editor, node: NodeDocument) => {
   return (
     supportsNodeProperty(node, "background") ||
     supportsNodeProperty(node, "appearance") ||
@@ -204,9 +117,9 @@ const supportsSelectionColor = (editor, node) => {
 
 // Every node below a container, nested containers included: groups and
 // vectors own shadows of their own.
-const getDescendantNodeIds = (editor, nodeId) => {
+const getDescendantNodeIds = (editor: Editor, nodeId: string) => {
   const descendantNodeIds: string[] = [];
-  const visit = (parentId) => {
+  const visit = (parentId: string) => {
     for (const childNodeId of editor.getChildNodeIds(parentId)) {
       descendantNodeIds.push(childNodeId);
       visit(childNodeId);
@@ -218,7 +131,10 @@ const getDescendantNodeIds = (editor, nodeId) => {
   return descendantNodeIds;
 };
 
-const shouldExposeSelectionColors = (editor, nodeIds) => {
+const shouldExposeSelectionColors = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   if (nodeIds.length > 1) {
     return true;
   }
@@ -230,14 +146,22 @@ const shouldExposeSelectionColors = (editor, nodeIds) => {
   return isContainerNode(editor.getNode(nodeIds[0]));
 };
 
-const resolveSelectionColor = (editor, selectionColorId, nodeIds) => {
+const resolveSelectionColor = (
+  editor: Editor,
+  selectionColorId: string,
+  nodeIds: readonly string[]
+) => {
   return getSelectionColors(editor, nodeIds).find((color) => {
     return color.id === selectionColorId;
   });
 };
 
-const resolveSelectionColorTargetFields = (editor, selectionColor, nodeIds) => {
-  const targetFieldKeysByNodeId = new Map();
+const resolveSelectionColorTargetFields = (
+  editor: Editor,
+  selectionColor: SelectionColorItem,
+  nodeIds: readonly string[]
+) => {
+  const targetFieldKeysByNodeId = new Map<string, string[]>();
 
   for (const nodeId of getSelectionColorTargetNodeIds(editor, nodeIds)) {
     const node = editor.getNode(nodeId);
@@ -259,15 +183,15 @@ const resolveSelectionColorTargetFields = (editor, selectionColor, nodeIds) => {
 };
 
 export const getSelectionColors = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): SelectionColorItem[] => {
   return measurePerf(PERF_SPANS.selectionAppearanceAggregate, () => {
     if (!shouldExposeSelectionColors(editor, nodeIds)) {
       return [];
     }
 
-    const colorsById = new Map();
+    const colorsById = new Map<string, SelectionColorItem>();
 
     for (const nodeId of measurePerf(
       PERF_SPANS.selectionAppearanceTargets,
@@ -309,10 +233,10 @@ export const getSelectionColors = (
 };
 
 export const beginSelectionColorChange = (
-  editor,
-  selectionColorId,
-  nodeIds = editor.selectedNodeIds
-) => {
+  editor: Editor,
+  selectionColorId: string,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): SelectionColorChangeSession | null => {
   return measurePerf(PERF_SPANS.selectionAppearanceChangeBegin, () => {
     const selectionColor = measurePerf(
       PERF_SPANS.selectionAppearanceChangeResolve,
@@ -341,7 +265,11 @@ export const beginSelectionColorChange = (
   });
 };
 
-export const commitSelectionColorChange = (editor, session, value) => {
+export const commitSelectionColorChange = (
+  editor: Editor,
+  session: SelectionColorChangeSession | null | undefined,
+  value: string
+) => {
   if (!session) {
     return false;
   }
@@ -353,10 +281,10 @@ export const commitSelectionColorChange = (editor, session, value) => {
   }
 
   measurePerf(PERF_SPANS.selectionAppearanceChangeCommit, () => {
-    editor.updateNodes(targetNodeIds, (node) => {
+    editor.updateNodes(targetNodeIds, (node: NodeDocument) => {
       const fieldKeys = session.targetFieldKeysByNodeId.get(node.id) || [];
-      let nextNode = node;
-      let patch = {};
+      let nextNode: NodeDocument = node;
+      let patch: Record<string, unknown> = {};
 
       for (const field of getNodeColorFields(node)) {
         if (
@@ -368,7 +296,7 @@ export const commitSelectionColorChange = (editor, session, value) => {
 
         const fieldPatch = field.setValue(nextNode, value);
 
-        nextNode = { ...nextNode, ...fieldPatch };
+        nextNode = { ...nextNode, ...fieldPatch } as NodeDocument;
         patch = { ...patch, ...fieldPatch };
       }
 
@@ -380,10 +308,10 @@ export const commitSelectionColorChange = (editor, session, value) => {
 };
 
 export const setSelectionColor = (
-  editor,
-  selectionColorId,
-  value,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  selectionColorId: string,
+  value: string,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return measurePerf(PERF_SPANS.selectionAppearanceSet, () => {
     const session = beginSelectionColorChange(
@@ -400,7 +328,11 @@ export const setSelectionColor = (
   });
 };
 
-export const updateSelectionColorChange = (editor, session, value) => {
+export const updateSelectionColorChange = (
+  editor: Editor,
+  session: SelectionColorChangeSession | null | undefined,
+  value: string
+) => {
   if (!session) {
     return false;
   }
@@ -415,7 +347,7 @@ export const updateSelectionColorChange = (editor, session, value) => {
   return true;
 };
 
-export const cancelSelectionColorChange = (editor) => {
+export const cancelSelectionColorChange = (editor: Editor) => {
   if (!editor.selectionColorPreviewState) {
     return;
   }
@@ -425,10 +357,10 @@ export const cancelSelectionColorChange = (editor) => {
 };
 
 export const getSelectionColorPreviewValue = (
-  editor,
-  nodeId,
-  fieldKey,
-  currentValue
+  editor: Editor,
+  nodeId: string,
+  fieldKey: string,
+  currentValue: string
 ) => {
   const preview = editor.selectionColorPreviewState;
 
@@ -443,7 +375,10 @@ export const getSelectionColorPreviewValue = (
   return preview.value;
 };
 
-export const isSelectionColorPreviewAffectingNode = (editor, nodeId) => {
+export const isSelectionColorPreviewAffectingNode = (
+  editor: Editor,
+  nodeId: string
+) => {
   const preview = editor.selectionColorPreviewState;
 
   if (!preview) {
@@ -463,7 +398,10 @@ export const isSelectionColorPreviewAffectingNode = (editor, nodeId) => {
   return false;
 };
 
-export const getSelectionColorPreviewForNode = (editor, nodeId) => {
+export const getSelectionColorPreviewForNode = (
+  editor: Editor,
+  nodeId: string
+) => {
   const preview = editor.selectionColorPreviewState;
 
   if (!(preview && isSelectionColorPreviewAffectingNode(editor, nodeId))) {

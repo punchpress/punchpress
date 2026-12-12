@@ -1,15 +1,22 @@
+import type { ShapeKindDocument } from "@punchpress/punch-schema";
+import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
+import type {
+  EditorStorePatch,
+  EditorStoreSet,
+  EditorViewport,
+} from "./editor-store-types";
 import { exitPathEditingInteractionState } from "./interaction-state";
 import { normalizePathPointSelection } from "./path/path-point-selection";
 
-export const createSelectionStoreActions = (set) => {
+export const createSelectionStoreActions = (set: EditorStoreSet) => {
   return {
-    applyInteractionState: (patch) => {
+    applyInteractionState: (patch: EditorStorePatch) => {
       set(() => ({
         ...patch,
       }));
     },
 
-    setActiveTool: (activeTool) => {
+    setActiveTool: (activeTool: string) => {
       const keepsPathEditing =
         activeTool === "pointer" ||
         activeTool === "pen" ||
@@ -22,7 +29,7 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
-    setHoveredNodeId: (nodeId) => {
+    setHoveredNodeId: (nodeId: string | null) => {
       set((state) => {
         const hoveredNodeId =
           state.isHoveringSuppressed ||
@@ -38,7 +45,7 @@ export const createSelectionStoreActions = (set) => {
       });
     },
 
-    setFocusedGroupId: (focusedGroupId) => {
+    setFocusedGroupId: (focusedGroupId: string | null) => {
       set((state) => ({
         focusedGroupId:
           focusedGroupId &&
@@ -48,13 +55,13 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
-    setNextShapeKind: (nextShapeKind) => {
+    setNextShapeKind: (nextShapeKind: ShapeKindDocument) => {
       set(() => ({
         nextShapeKind,
       }));
     },
 
-    setPathEditingNodeId: (nodeId) => {
+    setPathEditingNodeId: (nodeId: string | null) => {
       set(() => ({
         pathEditingNodeId: nodeId || null,
         pathEditingPoint: null,
@@ -62,7 +69,7 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
-    setPathEditingPoint: (point) => {
+    setPathEditingPoint: (point: PathEditingPointRef | null) => {
       const nextSelection = normalizePathPointSelection(point ? [point] : []);
 
       set(() => ({
@@ -70,14 +77,17 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
-    setPathEditingPoints: (points, primaryPoint = null) => {
+    setPathEditingPoints: (
+      points: readonly PathEditingPointRef[],
+      primaryPoint: PathEditingPointRef | null = null
+    ) => {
       set(() => ({
         ...normalizePathPointSelection(points, primaryPoint),
       }));
     },
 
     setPenDirectSelectionModifierPressed: (
-      penDirectSelectionModifierPressed
+      penDirectSelectionModifierPressed: boolean
     ) => {
       set(() => ({
         penDirectSelectionModifierPressed,
@@ -85,51 +95,51 @@ export const createSelectionStoreActions = (set) => {
     },
 
     setPenPointTypeToggleModifierPressed: (
-      penPointTypeToggleModifierPressed
+      penPointTypeToggleModifierPressed: boolean
     ) => {
       set(() => ({
         penPointTypeToggleModifierPressed,
       }));
     },
 
-    setHoveringSuppressed: (isHoveringSuppressed) => {
+    setHoveringSuppressed: (isHoveringSuppressed: boolean) => {
       set((state) => ({
         hoveredNodeId: isHoveringSuppressed ? null : state.hoveredNodeId,
         isHoveringSuppressed,
       }));
     },
 
-    setSelectionDragging: (isSelectionDragging) => {
+    setSelectionDragging: (isSelectionDragging: boolean) => {
       set(() => ({
         isSelectionDragging,
       }));
     },
 
-    setSelectionRotating: (isSelectionRotating) => {
+    setSelectionRotating: (isSelectionRotating: boolean) => {
       set(() => ({
         isSelectionRotating,
       }));
     },
 
-    setTextPathPositioning: (isTextPathPositioning) => {
+    setTextPathPositioning: (isTextPathPositioning: boolean) => {
       set(() => ({
         isTextPathPositioning,
       }));
     },
 
-    setFocused: (isFocused) => {
+    setFocused: (isFocused: boolean) => {
       set(() => ({
         isFocused,
       }));
     },
 
-    setSpacePressed: (spacePressed) => {
+    setSpacePressed: (spacePressed: boolean) => {
       set(() => ({
         spacePressed,
       }));
     },
 
-    setViewportZoom: (zoom) => {
+    setViewportZoom: (zoom: number) => {
       set((state) => ({
         viewport: {
           ...state.viewport,
@@ -138,7 +148,7 @@ export const createSelectionStoreActions = (set) => {
       }));
     },
 
-    setViewport: (viewport) => {
+    setViewport: (viewport: Partial<EditorViewport>) => {
       set((state) => ({
         viewport: {
           x: viewport.x ?? state.viewport.x,

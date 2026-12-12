@@ -2,6 +2,7 @@ import {
   canonicalizeTreeOrder,
   createLocalFontDescriptor,
   DEFAULT_LOCAL_FONT,
+  type NodeDocument,
 } from "@punchpress/punch-schema";
 import createStore from "zustand/vanilla";
 import { INITIAL_COMMENT_UI } from "../../comments/comment-ui-state";
@@ -18,7 +19,22 @@ import { createDocumentStoreActions } from "./create-document-store-actions";
 import { createEditingStoreActions } from "./create-editing-store-actions";
 import { createFontStoreActions } from "./create-font-store-actions";
 import { createSelectionStoreActions } from "./create-selection-store-actions";
+import type {
+  EditorStoreBaseActions,
+  EditorStorePatch,
+  EditorStoreSet,
+  EditorStoreState,
+  EditorStoreUpdate,
+  FontDescriptorInput,
+} from "./editor-store-types";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
+
+type EditorStoreValue = EditorStoreState &
+  EditorStoreBaseActions &
+  ReturnType<typeof createDocumentStoreActions> &
+  ReturnType<typeof createEditingStoreActions> &
+  ReturnType<typeof createFontStoreActions> &
+  ReturnType<typeof createSelectionStoreActions>;
 
 // Session state plus a paint-ordered `nodes` projection of the record store.
 // Every `nodes` write goes through `writeNodes`, which commits it to the
@@ -29,8 +45,8 @@ export const createEditorStore = ({
   writeNodes = (nodes) => nodes,
 }: {
   initialZoom?: number;
-  resolveDefaultFont?: () => any;
-  writeNodes?: (nodes: any[]) => any[];
+  resolveDefaultFont?: () => FontDescriptorInput;
+  writeNodes?: (nodes: NodeDocument[]) => NodeDocument[];
 } = {}) => {
   const getDefaultFont = () => {
     return createLocalFontDescriptor(
@@ -38,8 +54,8 @@ export const createEditorStore = ({
     );
   };
 
-  return createStore((set) => {
-    const setEditorState = (update) => {
+  return createStore<EditorStoreValue>((set) => {
+    const setEditorState: EditorStoreSet = (update: EditorStoreUpdate) => {
       set((state) => {
         const patch = withRecordNodes(
           state,
@@ -225,7 +241,11 @@ export const createEditorStore = ({
   });
 };
 
-const withRecordNodes = (state, patch, writeNodes) => {
+const withRecordNodes = (
+  state: EditorStoreState,
+  patch: EditorStorePatch | EditorStoreState,
+  writeNodes: (nodes: NodeDocument[]) => NodeDocument[]
+): EditorStorePatch | EditorStoreState => {
   if (
     !(patch && typeof patch === "object" && Array.isArray(patch.nodes)) ||
     patch === state ||
@@ -241,7 +261,10 @@ const withRecordNodes = (state, patch, writeNodes) => {
 // order (renderers and export rely on it), drops effects from vector
 // children, and unclips layers with no clip base. Canonical arrays pass through
 // unchanged, so caches keyed on the nodes array survive.
-const withCanonicalTreeOrder = (state, patch) => {
+const withCanonicalTreeOrder = (
+  state: EditorStoreState,
+  patch: EditorStorePatch | EditorStoreState
+): EditorStorePatch | EditorStoreState => {
   if (
     !(patch && typeof patch === "object" && Array.isArray(patch.nodes)) ||
     patch === state ||

@@ -1,3 +1,7 @@
+import type {
+  ShapeKindDocument,
+  ShapeNodeDocument,
+} from "@punchpress/punch-schema";
 import {
   getPaintHitStyle,
   getPaintSignature,
@@ -6,6 +10,7 @@ import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../../primitives/node-geometry";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { getContoursPaintBox } from "../vector/vector-engine";
 import { createDefaultShapeNode } from "./model";
@@ -17,7 +22,9 @@ import {
   supportsShapeEditablePath,
 } from "./shape-engine";
 
-export const shapeNodeCapabilities = {
+export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
+  createDefaultNode: typeof createDefaultShapeNode;
+} = {
   buildGeometry: (node) => {
     const bbox = getShapeNodeBounds(node);
     const contours = getShapeEditablePathContours(node) || [];
@@ -44,7 +51,7 @@ export const shapeNodeCapabilities = {
     });
   },
 
-  createDefaultNode: (shape) => {
+  createDefaultNode: (shape?: ShapeKindDocument) => {
     return createDefaultShapeNode(shape);
   },
 

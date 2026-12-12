@@ -1,25 +1,32 @@
+import type {
+  VectorContourDocument,
+  VectorHandleDocument,
+  VectorPointTypeDocument,
+  VectorSegmentDocument,
+} from "@punchpress/punch-schema";
+import type { Point } from "../../primitives/geometry-types";
 import {
   getUniformVectorCornerRadius,
   setVectorPointCornerRadius,
 } from "./vector-corner-controls";
 
-const cloneHandle = (handle) => {
-  return {
-    x: handle.x,
-    y: handle.y,
-  };
-};
+const cloneHandle = (handle: VectorHandleDocument): VectorHandleDocument => ({
+  x: handle.x,
+  y: handle.y,
+});
 
-const cloneSegment = (segment) => {
-  return {
-    ...segment,
-    handleIn: cloneHandle(segment.handleIn),
-    handleOut: cloneHandle(segment.handleOut),
-    point: cloneHandle(segment.point),
-  };
-};
+const cloneSegment = (
+  segment: VectorSegmentDocument
+): VectorSegmentDocument => ({
+  ...segment,
+  handleIn: cloneHandle(segment.handleIn),
+  handleOut: cloneHandle(segment.handleOut),
+  point: cloneHandle(segment.point),
+});
 
-export const createOpenVectorContour = (point) => {
+export const createOpenVectorContour = (
+  point: Point
+): VectorContourDocument => {
   return {
     closed: false,
     segments: [
@@ -36,10 +43,24 @@ export const createOpenVectorContour = (point) => {
   };
 };
 
+export interface AppendVectorContourSegmentInput {
+  contourIndex: number;
+  handleIn?: VectorHandleDocument;
+  handleOut?: VectorHandleDocument;
+  point: Point;
+  pointType?: VectorPointTypeDocument;
+}
+
 export const appendVectorContourSegment = (
-  contours,
-  { contourIndex, handleIn, handleOut, point, pointType }
-) => {
+  contours: readonly VectorContourDocument[],
+  {
+    contourIndex,
+    handleIn,
+    handleOut,
+    point,
+    pointType,
+  }: AppendVectorContourSegmentInput
+): VectorContourDocument[] => {
   return contours.map((contour, index) => {
     if (index !== contourIndex) {
       return contour;
@@ -63,8 +84,17 @@ export const appendVectorContourSegment = (
   });
 };
 
+export interface ReplaceVectorContourSegmentInput {
+  contourIndex?: number;
+  handleIn?: VectorHandleDocument;
+  handleOut?: VectorHandleDocument;
+  point?: Point;
+  pointType?: VectorPointTypeDocument;
+  segmentIndex?: number;
+}
+
 export const replaceVectorContourSegment = (
-  contours,
+  contours: readonly VectorContourDocument[],
   {
     contourIndex = undefined,
     handleIn = undefined,
@@ -72,8 +102,8 @@ export const replaceVectorContourSegment = (
     point = undefined,
     pointType = undefined,
     segmentIndex = undefined,
-  } = {}
-) => {
+  }: ReplaceVectorContourSegmentInput = {}
+): VectorContourDocument[] => {
   return contours.map((contour, index) => {
     if (index !== contourIndex) {
       return contour;
@@ -88,33 +118,20 @@ export const replaceVectorContourSegment = (
 
         return {
           ...cloneSegment(segment),
-          ...(point
-            ? {
-                point: cloneHandle(point),
-              }
-            : null),
-          ...(handleIn
-            ? {
-                handleIn: cloneHandle(handleIn),
-              }
-            : null),
-          ...(handleOut
-            ? {
-                handleOut: cloneHandle(handleOut),
-              }
-            : null),
-          ...(pointType
-            ? {
-                pointType,
-              }
-            : null),
+          ...(point ? { point: cloneHandle(point) } : null),
+          ...(handleIn ? { handleIn: cloneHandle(handleIn) } : null),
+          ...(handleOut ? { handleOut: cloneHandle(handleOut) } : null),
+          ...(pointType ? { pointType } : null),
         };
       }),
     };
   });
 };
 
-export const closeVectorContour = (contours, contourIndex) => {
+export const closeVectorContour = (
+  contours: readonly VectorContourDocument[],
+  contourIndex: number
+): VectorContourDocument[] => {
   const inheritedCornerRadius = getUniformVectorCornerRadius(contours);
   const closedContours = contours.map((contour, index) => {
     if (index !== contourIndex) {
@@ -165,7 +182,10 @@ export const closeVectorContour = (contours, contourIndex) => {
   return nextContours;
 };
 
-export const reverseVectorContour = (contours, contourIndex) => {
+export const reverseVectorContour = (
+  contours: readonly VectorContourDocument[],
+  contourIndex: number
+): VectorContourDocument[] => {
   return contours.map((contour, index) => {
     if (index !== contourIndex) {
       return contour;

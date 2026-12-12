@@ -1,12 +1,17 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import { exitPathEditingInteractionState } from "./interaction-state";
 
-export const reconcileReceivedNodesState = (state, nodes) => {
+export const reconcileReceivedNodesState = (
+  state: EditorStoreState,
+  nodes: NodeDocument[]
+): EditorStorePatch | EditorStoreState => {
   if (nodes === state.nodes) {
     return state;
   }
 
   const ids = new Set(nodes.map((node) => node.id));
-  const keep = (id) => (id && ids.has(id) ? id : null);
+  const keep = (id: string | null) => (id && ids.has(id) ? id : null);
   const selectedNodeIds = state.selectedNodeIds.filter((id) => ids.has(id));
   const isEditingGone = state.editingNodeId && !ids.has(state.editingNodeId);
   const isPathEditingGone =

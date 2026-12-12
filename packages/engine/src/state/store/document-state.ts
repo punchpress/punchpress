@@ -1,7 +1,9 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { canNodePersistPathEditing } from "../../nodes/node-capabilities";
 import { getSubtreeNodeIds, isDescendantOf } from "../../nodes/node-tree";
 import { isNodeVisible } from "../../nodes/text/model";
 import { finalizeEditingState } from "./editing-state";
+import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import { exitPathEditingInteractionState } from "./interaction-state";
 import {
   deleteNodeTreeState,
@@ -9,7 +11,10 @@ import {
 } from "./node-tree-state";
 import { getSelectedNodeIds } from "./selection-state";
 
-const canRemainInPathEditing = (nodes, nodeId) => {
+const canRemainInPathEditing = (
+  nodes: readonly NodeDocument[],
+  nodeId: string | null
+) => {
   if (!nodeId) {
     return false;
   }
@@ -19,7 +24,10 @@ const canRemainInPathEditing = (nodes, nodeId) => {
   return canNodePersistPathEditing(node);
 };
 
-export const reconcilePathEditingState = (state, nodes) => {
+export const reconcilePathEditingState = (
+  state: EditorStoreState,
+  nodes: NodeDocument[]
+): EditorStorePatch => {
   if (!state.pathEditingNodeId) {
     return {
       nodes,
@@ -42,7 +50,10 @@ export const reconcilePathEditingState = (state, nodes) => {
   };
 };
 
-export const deleteNodeState = (state, nodeId) => {
+export const deleteNodeState = (
+  state: EditorStoreState,
+  nodeId: string | null | undefined
+): EditorStorePatch => {
   if (!nodeId) {
     return {};
   }
@@ -73,7 +84,10 @@ export const deleteNodeState = (state, nodeId) => {
   };
 };
 
-export const deleteNodesState = (state, nodeIds) => {
+export const deleteNodesState = (
+  state: EditorStoreState,
+  nodeIds: readonly string[]
+): EditorStorePatch => {
   const selectedNodeIds = getSelectedNodeIds(state, nodeIds);
 
   if (selectedNodeIds.length === 0) {
@@ -116,7 +130,10 @@ export const deleteNodesState = (state, nodeIds) => {
   };
 };
 
-export const toggleNodeVisibilityState = (state, nodeId) => {
+export const toggleNodeVisibilityState = (
+  state: EditorStoreState,
+  nodeId: string | null | undefined
+): EditorStorePatch => {
   if (!nodeId) {
     return {};
   }

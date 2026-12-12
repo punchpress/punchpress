@@ -1,135 +1,48 @@
-import { getPaintExtent } from "../../appearance/paint-extent";
+import type {
+  NodeDocument,
+  ShapeNodeDocument,
+  VectorContourDocument,
+  VectorHandleDocument,
+  VectorSegmentDocument,
+} from "@punchpress/punch-schema";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
 } from "../../primitives/corner-radius";
+import type { Bounds, Point } from "../../primitives/geometry-types";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import {
-  buildRoundedPointShapePath,
   canRoundPointShapePoint,
   getPointShapeCornerRadiusSummary,
   getRoundedPointShapeCorner,
 } from "./shape-corner-controls";
+import {
+  buildShapeNodePath,
+  getClosedShapeBounds,
+  getEllipseShapeContours,
+  getPolygonPointsBounds,
+  getPolygonShapePoints,
+  getRelativeHandle,
+  getRoundedPointShapeContours,
+  getStarShapePoints,
+  getStrokeInset,
+  toShapeContour,
+} from "./shape-geometry";
 
-const getStrokeInset = (node) => {
-  return getPaintExtent(node).outsideReach;
-};
+export { buildShapeNodePath };
+
 const HANDLE_EPSILON = 0.01;
-const ELLIPSE_KAPPA = 0.552_284_749_830_793_6;
 
-const getDefaultPolygonPoints = (node) => {
-  const halfWidth = node.width / 2;
-  const halfHeight = node.height / 2;
-
-  return [
-    { x: -halfWidth, y: -halfHeight },
-    { x: halfWidth, y: -halfHeight },
-    { x: halfWidth, y: halfHeight },
-    { x: -halfWidth, y: halfHeight },
-  ];
+const isShapeNodeLike = (
+  node: NodeDocument | null | undefined
+): node is ShapeNodeDocument => {
+  return Boolean(node && node.type === "shape");
 };
 
-const getPolygonPointsBounds = (points) => {
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-
-  return {
-    maxX: Math.max(...xs),
-    maxY: Math.max(...ys),
-    minX: Math.min(...xs),
-    minY: Math.min(...ys),
-  };
-};
-
-const getPolygonShapePoints = (node) => {
-  if (node?.shape === "polygon" && node.points?.length >= 3) {
-    return node.points;
-  }
-
-  return getDefaultPolygonPoints(node);
-};
-
-const getStarShapePoints = (node) => {
-  if (node?.shape === "star" && node.points?.length >= 3) {
-    return node.points;
-  }
-
-  return getStarPoints(node);
-};
-
-const getEllipseShapeContours = (node) => {
-  const radiusX = node.width / 2;
-  const radiusY = node.height / 2;
-  const handleX = radiusX * ELLIPSE_KAPPA;
-  const handleY = radiusY * ELLIPSE_KAPPA;
-
-  return [
-    {
-      closed: true,
-      segments: [
-        {
-          handleIn: { x: -handleX, y: 0 },
-          handleOut: { x: handleX, y: 0 },
-          point: { x: 0, y: -radiusY },
-          pointType: "smooth",
-        },
-        {
-          handleIn: { x: 0, y: -handleY },
-          handleOut: { x: 0, y: handleY },
-          point: { x: radiusX, y: 0 },
-          pointType: "smooth",
-        },
-        {
-          handleIn: { x: handleX, y: 0 },
-          handleOut: { x: -handleX, y: 0 },
-          point: { x: 0, y: radiusY },
-          pointType: "smooth",
-        },
-        {
-          handleIn: { x: 0, y: handleY },
-          handleOut: { x: 0, y: -handleY },
-          point: { x: -radiusX, y: 0 },
-          pointType: "smooth",
-        },
-      ],
-    },
-  ];
-};
-
-const getClosedShapeBounds = (points, strokeInset) => {
-  const { maxX, maxY, minX, minY } = getPolygonPointsBounds(points);
-
-  return {
-    height: maxY - minY + strokeInset * 2,
-    maxX: maxX + strokeInset,
-    maxY: maxY + strokeInset,
-    minX: minX - strokeInset,
-    minY: minY - strokeInset,
-    width: maxX - minX + strokeInset * 2,
-  };
-};
-
-const toShapeContour = (points) => {
-  return [
-    {
-      closed: true,
-      segments: points.map((point) => ({
-        handleIn: { x: 0, y: 0 },
-        handleOut: { x: 0, y: 0 },
-        point: { x: point.x, y: point.y },
-        pointType: "corner",
-      })),
-    },
-  ];
-};
-
-const getRelativeHandle = (point, handle) => {
-  return {
-    x: handle.x - point.x,
-    y: handle.y - point.y,
-  };
-};
-
-const getShapeCornerRadiusAt = (node, segmentIndex) => {
+const getShapeCornerRadiusAt = (
+  node: ShapeNodeDocument,
+  segmentIndex: number
+) => {
   return clampCornerRadius(
     typeof node.cornerRadii?.[segmentIndex] === "number"
       ? node.cornerRadii[segmentIndex]
@@ -137,13 +50,16 @@ const getShapeCornerRadiusAt = (node, segmentIndex) => {
   );
 };
 
-const getEffectiveShapeCornerRadii = (node, points) => {
+const getEffectiveShapeCornerRadii = (
+  node: ShapeNodeDocument,
+  points: readonly Point[]
+) => {
   return points.map((_, segmentIndex) => {
     return getShapeCornerRadiusAt(node, segmentIndex);
   });
 };
 
-const getNormalizedCornerRadiiPatch = (cornerRadii) => {
+const getNormalizedCornerRadiiPatch = (cornerRadii: readonly number[]) => {
   const [firstRadius = 0] = cornerRadii;
   const isUniform = cornerRadii.every((cornerRadius) => {
     return areCornerRadiiEquivalent(cornerRadius, firstRadius);
@@ -161,86 +77,21 @@ const getNormalizedCornerRadiiPatch = (cornerRadii) => {
       };
 };
 
-const getRoundedPointShapeContours = (
-  points,
-  cornerRadius,
-  cornerRadii = null
-) => {
-  const hasRoundedCorner = points?.some((_, index) => {
-    return (
-      clampCornerRadius(
-        typeof cornerRadii?.[index] === "number"
-          ? cornerRadii[index]
-          : (cornerRadius ?? 0)
-      ) > 0
-    );
-  });
+const cloneHandle = (handle: VectorHandleDocument): VectorHandleDocument => ({
+  x: handle.x,
+  y: handle.y,
+});
 
-  if (!(points?.length >= 3 && hasRoundedCorner)) {
-    return toShapeContour(points);
-  }
+const cloneSegment = (
+  segment: VectorSegmentDocument
+): VectorSegmentDocument => ({
+  ...segment,
+  handleIn: cloneHandle(segment.handleIn),
+  handleOut: cloneHandle(segment.handleOut),
+  point: cloneHandle(segment.point),
+});
 
-  const segments = points.flatMap((point, index) => {
-    const corner = getRoundedPointShapeCorner(
-      points,
-      index,
-      typeof cornerRadii?.[index] === "number"
-        ? cornerRadii[index]
-        : (cornerRadius ?? 0)
-    );
-
-    if (!corner) {
-      return [
-        {
-          handleIn: { x: 0, y: 0 },
-          handleOut: { x: 0, y: 0 },
-          point: { x: point.x, y: point.y },
-          pointType: "corner",
-        },
-      ];
-    }
-
-    return [
-      {
-        handleIn: { x: 0, y: 0 },
-        handleOut: getRelativeHandle(corner.start, corner.controlIn),
-        point: { x: corner.start.x, y: corner.start.y },
-        pointType: "corner",
-      },
-      {
-        handleIn: getRelativeHandle(corner.end, corner.controlOut),
-        handleOut: { x: 0, y: 0 },
-        point: { x: corner.end.x, y: corner.end.y },
-        pointType: "corner",
-      },
-    ];
-  });
-
-  return [
-    {
-      closed: true,
-      segments,
-    },
-  ];
-};
-
-const cloneHandle = (handle) => {
-  return {
-    x: handle.x,
-    y: handle.y,
-  };
-};
-
-const cloneSegment = (segment) => {
-  return {
-    ...segment,
-    handleIn: cloneHandle(segment.handleIn),
-    handleOut: cloneHandle(segment.handleOut),
-    point: cloneHandle(segment.point),
-  };
-};
-
-export const getShapeNodeBounds = (node) => {
+export const getShapeNodeBounds = (node: ShapeNodeDocument): Bounds => {
   const strokeInset = getStrokeInset(node);
   if (
     (node.shape === "polygon" || node.shape === "star") &&
@@ -267,95 +118,9 @@ export const getShapeNodeBounds = (node) => {
   };
 };
 
-const buildPolygonPath = (node) => {
-  const [topLeft, topRight, bottomRight, bottomLeft] =
-    getDefaultPolygonPoints(node);
-
-  return `M ${topLeft.x} ${topLeft.y} L ${topRight.x} ${topRight.y} L ${bottomRight.x} ${bottomRight.y} L ${bottomLeft.x} ${bottomLeft.y} Z`;
-};
-
-const buildEllipsePath = (node) => {
-  const radiusX = node.width / 2;
-  const radiusY = node.height / 2;
-
-  return `M ${-radiusX} 0 A ${radiusX} ${radiusY} 0 1 0 ${radiusX} 0 A ${radiusX} ${radiusY} 0 1 0 ${-radiusX} 0 Z`;
-};
-
-const getStarPoint = (radiusX, radiusY, angle) => {
-  return {
-    x: Math.cos(angle) * radiusX,
-    y: Math.sin(angle) * radiusY,
-  };
-};
-
-const getStarPoints = (node) => {
-  const outerRadiusX = node.width / 2;
-  const outerRadiusY = node.height / 2;
-  const innerRadiusScale = 0.45;
-  const innerRadiusX = outerRadiusX * innerRadiusScale;
-  const innerRadiusY = outerRadiusY * innerRadiusScale;
-  const step = Math.PI / 5;
-  const points = Array.from({ length: 10 }, (_, index) => {
-    const isOuterPoint = index % 2 === 0;
-    const angle = -Math.PI / 2 + step * index;
-
-    return getStarPoint(
-      isOuterPoint ? outerRadiusX : innerRadiusX,
-      isOuterPoint ? outerRadiusY : innerRadiusY,
-      angle
-    );
-  });
-
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-
-  return points.map((point) => ({
-    x: ((point.x - minX) / (maxX - minX) - 0.5) * node.width,
-    y: ((point.y - minY) / (maxY - minY) - 0.5) * node.height,
-  }));
-};
-
-const buildStarPath = (node) => {
-  const points = getStarPoints(node);
-
-  return points
-    .map((point, index) => {
-      const command = index === 0 ? "M" : "L";
-      return `${command} ${point.x} ${point.y}`;
-    })
-    .concat("Z")
-    .join(" ");
-};
-
-const buildEditablePolygonPath = (node) => {
-  const points = getPolygonShapePoints(node);
-
-  return points
-    .map((point, index) => {
-      const command = index === 0 ? "M" : "L";
-      return `${command} ${point.x} ${point.y}`;
-    })
-    .concat("Z")
-    .join(" ");
-};
-
-const buildEditableStarPath = (node) => {
-  const points = getStarShapePoints(node);
-
-  return points
-    .map((point, index) => {
-      const command = index === 0 ? "M" : "L";
-      return `${command} ${point.x} ${point.y}`;
-    })
-    .concat("Z")
-    .join(" ");
-};
-
-const getShapeOperationContoursValid = (contours) => {
+const getShapeOperationContoursValid = (
+  contours: readonly VectorContourDocument[] | null | undefined
+) => {
   return Boolean(
     contours?.length === 1 &&
     contours[0]?.closed &&
@@ -363,7 +128,7 @@ const getShapeOperationContoursValid = (contours) => {
   );
 };
 
-const hasBezierSegments = (contours) => {
+const hasBezierSegments = (contours: readonly VectorContourDocument[]) => {
   return contours.some((contour) =>
     contour.segments.some((segment) => {
       return (
@@ -375,15 +140,22 @@ const hasBezierSegments = (contours) => {
   );
 };
 
-const toShapePoints = (contours) => {
+const toShapePoints = (contours: readonly VectorContourDocument[]): Point[] => {
   return contours[0].segments.map((segment) => ({
     x: segment.point.x,
     y: segment.point.y,
   }));
 };
 
-export const canRoundShapePoint = (node, point) => {
-  if (!(point && (node?.shape === "polygon" || node?.shape === "star"))) {
+export const canRoundShapePoint = (
+  node: NodeDocument | null | undefined,
+  point: PathEditingPointRef | null | undefined
+) => {
+  if (!(
+    point &&
+    isShapeNodeLike(node) &&
+    (node.shape === "polygon" || node.shape === "star")
+  )) {
     return false;
   }
 
@@ -400,7 +172,10 @@ export const canRoundShapePoint = (node, point) => {
   return canRoundPointShapePoint(points, point);
 };
 
-export const getShapePointCornerRadius = (node, point) => {
+export const getShapePointCornerRadius = (
+  node: NodeDocument | null | undefined,
+  point: PathEditingPointRef | null | undefined
+) => {
   const control = getShapePointCornerControl(node, point);
 
   if (!control) {
@@ -410,8 +185,15 @@ export const getShapePointCornerRadius = (node, point) => {
   return control.currentRadius;
 };
 
-export const getShapePointCornerControl = (node, point) => {
-  if (!(point && (node?.shape === "polygon" || node?.shape === "star"))) {
+export const getShapePointCornerControl = (
+  node: NodeDocument | null | undefined,
+  point: PathEditingPointRef | null | undefined
+) => {
+  if (!(
+    point &&
+    isShapeNodeLike(node) &&
+    (node.shape === "polygon" || node.shape === "star")
+  )) {
     return null;
   }
 
@@ -441,8 +223,15 @@ export const getShapePointCornerControl = (node, point) => {
   };
 };
 
-export const getShapePointCornerCurveSegment = (node, point) => {
-  if (!(point?.contourIndex === 0 && canRoundShapePoint(node, point))) {
+export const getShapePointCornerCurveSegment = (
+  node: NodeDocument | null | undefined,
+  point: PathEditingPointRef | null | undefined
+) => {
+  if (!(
+    isShapeNodeLike(node) &&
+    point?.contourIndex === 0 &&
+    canRoundShapePoint(node, point)
+  )) {
     return null;
   }
 
@@ -466,20 +255,25 @@ export const getShapePointCornerCurveSegment = (node, point) => {
       handleIn: getRelativeHandle(corner.end, corner.controlOut),
       handleOut: { x: 0, y: 0 },
       point: { x: corner.end.x, y: corner.end.y },
-      pointType: "corner",
+      pointType: "corner" as const,
     },
     key: `${point.contourIndex}:${point.segmentIndex}`,
     startSegment: {
       handleIn: { x: 0, y: 0 },
       handleOut: getRelativeHandle(corner.start, corner.controlIn),
       point: { x: corner.start.x, y: corner.start.y },
-      pointType: "corner",
+      pointType: "corner" as const,
     },
   };
 };
 
-export const getShapeCornerCurveSegments = (node) => {
-  if (!(node?.shape === "polygon" || node?.shape === "star")) {
+export const getShapeCornerCurveSegments = (
+  node: NodeDocument | null | undefined
+) => {
+  if (!(
+    isShapeNodeLike(node) &&
+    (node.shape === "polygon" || node.shape === "star")
+  )) {
     return [];
   }
 
@@ -498,12 +292,20 @@ export const getShapeCornerCurveSegments = (node) => {
   });
 };
 
-export const getShapeCornerRadiusSummary = (node) => {
+export const getShapeCornerRadiusSummary = (
+  node: NodeDocument | null | undefined
+) => {
   return getShapeCornerRadiusSummaryForPoints(node, null);
 };
 
-export const getShapeCornerRadiusSummaryForPoints = (node, points = null) => {
-  if (!(node?.shape === "polygon" || node?.shape === "star")) {
+export const getShapeCornerRadiusSummaryForPoints = (
+  node: NodeDocument | null | undefined,
+  points: readonly PathEditingPointRef[] | null | undefined = null
+) => {
+  if (!(
+    isShapeNodeLike(node) &&
+    (node.shape === "polygon" || node.shape === "star")
+  )) {
     return null;
   }
 
@@ -517,8 +319,16 @@ export const getShapeCornerRadiusSummaryForPoints = (node, points = null) => {
   );
 };
 
-export const setShapePointCornerRadius = (node, point, cornerRadius) => {
-  if (!(canRoundShapePoint(node, point) && point?.contourIndex === 0)) {
+export const setShapePointCornerRadius = (
+  node: NodeDocument | null | undefined,
+  point: PathEditingPointRef | null | undefined,
+  cornerRadius: number
+) => {
+  if (!(
+    isShapeNodeLike(node) &&
+    canRoundShapePoint(node, point) &&
+    point?.contourIndex === 0
+  )) {
     return null;
   }
 
@@ -543,10 +353,14 @@ export const setShapePointCornerRadius = (node, point, cornerRadius) => {
   return getNormalizedCornerRadiiPatch(cornerRadii);
 };
 
-export const setShapeCornerRadius = (node, cornerRadius, points = null) => {
+export const setShapeCornerRadius = (
+  node: NodeDocument | null | undefined,
+  cornerRadius: number,
+  points: readonly PathEditingPointRef[] | null | undefined = null
+) => {
   const summary = getShapeCornerRadiusSummaryForPoints(node, points);
 
-  if (!summary) {
+  if (!(summary && isShapeNodeLike(node))) {
     return null;
   }
 
@@ -581,25 +395,31 @@ export const setShapeCornerRadius = (node, cornerRadius, points = null) => {
   return getNormalizedCornerRadiiPatch(cornerRadii);
 };
 
-export const createVectorNodeFromShapeContours = (node, contours) => {
+export const createVectorNodeFromShapeContours = (
+  node: ShapeNodeDocument,
+  contours: readonly VectorContourDocument[]
+) => {
   return {
     appearance: node.appearance,
     contours,
-    fillRule: "nonzero",
+    fillRule: "nonzero" as const,
     id: node.id,
     opacity: node.opacity ?? 1,
     parentId: node.parentId,
     transform: node.transform,
-    type: "vector",
+    type: "vector" as const,
     visible: node.visible,
   };
 };
 
-export const createPathNodeFromShapeContour = (node, contour) => {
+export const createPathNodeFromShapeContour = (
+  node: ShapeNodeDocument,
+  contour: VectorContourDocument
+) => {
   return {
     appearance: node.appearance,
     closed: contour.closed,
-    fillRule: "nonzero",
+    fillRule: "nonzero" as const,
     id: node.id,
     opacity: node.opacity ?? 1,
     parentId: node.parentId,
@@ -607,20 +427,25 @@ export const createPathNodeFromShapeContour = (node, contour) => {
     transform: {
       ...node.transform,
     },
-    type: "path",
+    type: "path" as const,
     visible: node.visible,
   };
 };
 
-export const supportsShapeEditablePath = (node) => {
-  return (
-    node?.shape === "polygon" ||
-    node?.shape === "star" ||
-    node?.shape === "ellipse"
+export const supportsShapeEditablePath = (
+  node: NodeDocument | null | undefined
+): node is ShapeNodeDocument => {
+  return Boolean(
+    isShapeNodeLike(node) &&
+    (node.shape === "polygon" ||
+      node.shape === "star" ||
+      node.shape === "ellipse")
   );
 };
 
-export const getShapeEditablePathContours = (node) => {
+export const getShapeEditablePathContours = (
+  node: NodeDocument | null | undefined
+): VectorContourDocument[] | null => {
   if (!supportsShapeEditablePath(node)) {
     return null;
   }
@@ -636,7 +461,9 @@ export const getShapeEditablePathContours = (node) => {
   }
 };
 
-export const getShapeRenderedPathContours = (node) => {
+export const getShapeRenderedPathContours = (
+  node: NodeDocument | null | undefined
+): VectorContourDocument[] | null => {
   if (!supportsShapeEditablePath(node)) {
     return null;
   }
@@ -660,7 +487,13 @@ export const getShapeRenderedPathContours = (node) => {
   }
 };
 
-export const createPathNodeFromShape = (node) => {
+export const createPathNodeFromShape = (
+  node: NodeDocument | null | undefined
+) => {
+  if (!isShapeNodeLike(node)) {
+    return null;
+  }
+
   const contours = getShapeRenderedPathContours(node);
   const contour = contours?.[0];
 
@@ -672,17 +505,17 @@ export const createPathNodeFromShape = (node) => {
 };
 
 export const getShapePathEditResult = (
-  node,
-  contours,
+  node: NodeDocument | null | undefined,
+  contours: readonly VectorContourDocument[] | null | undefined,
   operation = "replace"
 ) => {
-  if (!(supportsShapeEditablePath(node) && contours?.length > 0)) {
+  if (!(supportsShapeEditablePath(node) && contours && contours.length > 0)) {
     return null;
   }
 
   if (node.shape === "ellipse") {
     return {
-      kind: "vector",
+      kind: "vector" as const,
       node: createVectorNodeFromShapeContours(node, contours),
     };
   }
@@ -699,7 +532,7 @@ export const getShapePathEditResult = (
 
   if (shouldConvertToVector) {
     return {
-      kind: "vector",
+      kind: "vector" as const,
       node: createVectorNodeFromShapeContours(node, contours),
     };
   }
@@ -708,7 +541,7 @@ export const getShapePathEditResult = (
   const { maxX, maxY, minX, minY } = getPolygonPointsBounds(points);
 
   return {
-    kind: "shape",
+    kind: "shape" as const,
     patch: {
       cornerRadii:
         contours[0].segments.length ===
@@ -726,35 +559,4 @@ export const getShapePathEditResult = (
       width: maxX - minX,
     },
   };
-};
-
-export const buildShapeNodePath = (node) => {
-  switch (node.shape) {
-    case "polygon":
-      return node.cornerRadius > 0 ||
-        node.cornerRadii?.some((value) => value > 0)
-        ? buildRoundedPointShapePath(
-            getPolygonShapePoints(node),
-            node.cornerRadius,
-            node.cornerRadii
-          )
-        : node.points?.length >= 3
-          ? buildEditablePolygonPath(node)
-          : buildPolygonPath(node);
-    case "star":
-      return node.cornerRadius > 0 ||
-        node.cornerRadii?.some((value) => value > 0)
-        ? buildRoundedPointShapePath(
-            getStarShapePoints(node),
-            node.cornerRadius,
-            node.cornerRadii
-          )
-        : node.points?.length >= 3
-          ? buildEditableStarPath(node)
-          : buildStarPath(node);
-    case "ellipse":
-      return buildEllipsePath(node);
-    default:
-      return buildPolygonPath(node);
-  }
 };

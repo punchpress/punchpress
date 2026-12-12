@@ -7,13 +7,25 @@ type CharacterRange = { end: number; start: number };
 
 const EM_UNITS = 1000;
 
-export const getCharacterKerningPx = (node, index: number) => {
+interface TextStyleNodeLike {
+  characterStyles?: readonly CharacterStyle[];
+  fontSize: number;
+  text?: string;
+}
+
+export const getCharacterKerningPx = (
+  node: TextStyleNodeLike,
+  index: number
+) => {
   return (
     ((node.characterStyles?.[index]?.kerning ?? 0) / EM_UNITS) * node.fontSize
   );
 };
 
-export const getCharacterBaselineShiftPx = (node, index: number) => {
+export const getCharacterBaselineShiftPx = (
+  node: TextStyleNodeLike,
+  index: number
+) => {
   return (
     ((node.characterStyles?.[index]?.baselineShift ?? 0) / EM_UNITS) *
     node.fontSize
@@ -97,7 +109,7 @@ export const getSelectedCharacterIndexes = (
 };
 
 export const updateCharacterStyles = (
-  node,
+  node: { characterStyles?: readonly CharacterStyle[]; text: string },
   indexes: readonly number[],
   key: keyof CharacterStyle,
   update: (value: number) => number

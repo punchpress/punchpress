@@ -1,5 +1,10 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type EffectDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import type { Bounds } from "../appearance/appearance-types";
+import type { Editor } from "../editor";
 import {
   type EffectPresentation,
   getEffectPresentation,
@@ -8,11 +13,15 @@ import { getNodeEffects } from "../effects/effect-model";
 import { getPaintUnits } from "../masks/mask-plan";
 import { isContainerNode } from "../nodes/node-tree";
 import { isCompositedNode } from "./composite-plan";
+import type { PaintUnitEntry } from "./composite-plan-types";
 import {
   createOutputInkReader,
   getEditorInkSource,
   unionBounds,
 } from "./output-ink";
+import { isContainerItem, shareRenderTree } from "./share-render-tree";
+
+export { isContainerItem };
 
 const DENSE_GROUP_LEAF_THRESHOLD = 300;
 const LARGE_GROUP_AREA_THRESHOLD = 3_000_000;
@@ -75,7 +84,7 @@ const cacheByEditor = new WeakMap<
 // The engine-owned paint tree the canvas mounts. It depends only on durable
 // document state plus focus and editing ancestry, so previews (which do not
 // write the store) keep it referentially stable.
-export const getRenderTree = (editor): RenderTree => {
+export const getRenderTree = (editor: Editor): RenderTree => {
   const state = editor.getState();
   const inputs: RenderTreeInputs = {
     editingNodeId: state.editingNodeId ?? null,
@@ -109,107 +118,15 @@ export const getRenderTree = (editor): RenderTree => {
   return tree;
 };
 
-const shareRenderTree = (
-  previous: RenderTree,
-  next: RenderTree
+const buildRenderTree = (
+  editor: Editor,
+  inputs: RenderTreeInputs
 ): RenderTree => {
-  const previousItems = new Map<string, RenderItem>();
-
-  const index = (items: RenderItem[]) => {
-    for (const item of items) {
-      previousItems.set(getItemKey(item), item);
-
-      if (isContainerItem(item)) {
-        index(item.children);
-      }
-    }
-  };
-
-  index(previous.items);
-
-  const items = shareItems(previous.items, next.items, previousItems);
-
-  if (items === previous.items) {
-    return previous;
-  }
-
-  return {
-    items,
-    placedNodeIds: haveSameIds(previous.placedNodeIds, next.placedNodeIds)
-      ? previous.placedNodeIds
-      : next.placedNodeIds,
-  };
-};
-
-// Replaces each built item with the previous item for the same node when
-// they are equivalent, so unchanged subtrees keep their identity.
-const shareItems = (
-  previous: RenderItem[],
-  next: RenderItem[],
-  previousItems: Map<string, RenderItem>
-): RenderItem[] => {
-  const items = next.map((item) => {
-    return shareItem(previousItems.get(getItemKey(item)), item, previousItems);
-  });
-
-  return previous.length === items.length &&
-    items.every((item, position) => item === previous[position])
-    ? previous
-    : items;
-};
-
-const shareItem = (
-  previous: RenderItem | undefined,
-  next: RenderItem,
-  previousItems: Map<string, RenderItem>
-): RenderItem => {
-  if (!isContainerItem(next)) {
-    return previous?.kind === next.kind ? previous : next;
-  }
-
-  if (!(previous && isContainerItem(previous) && previous.kind === next.kind)) {
-    return {
-      ...next,
-      children: shareItems([], next.children, previousItems),
-    };
-  }
-
-  const children = shareItems(previous.children, next.children, previousItems);
-  const sameLayer =
-    previous.kind !== "layer" ||
-    next.kind !== "layer" ||
-    (previous.opacity === next.opacity &&
-      haveSameValue(previous.clip, next.clip) &&
-      haveSameValue(previous.effects, next.effects));
-
-  return children === previous.children && sameLayer
-    ? previous
-    : { ...next, children };
-};
-
-// Layers and composites hold items; shells and surfaces are placed leaves.
-export const isContainerItem = (
-  item: RenderItem
-): item is RenderComposite | RenderLayer =>
-  item.kind === "layer" || item.kind === "composite";
-
-// A dense group is both a layer and its own surface, so items are keyed by
-// kind as well as node id.
-const getItemKey = (item: RenderItem) => `${item.kind}:${item.nodeId}`;
-
-const haveSameIds = (previous: string[], next: string[]) => {
-  return (
-    previous.length === next.length &&
-    next.every((nodeId, position) => nodeId === previous[position])
-  );
-};
-
-const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
   const expandedGroupIds = getExpandedGroupIds(editor, inputs);
   const facts = createSubtreeFacts(editor, inputs.maskView);
   const placedNodeIds: string[] = [];
   const readInk = createOutputInkReader(getEditorInkSource(editor));
-  const getLayerEffects = (node) => {
+  const getLayerEffects = (node: NodeDocument) => {
     const effects = getNodeEffects(node);
 
     if (node.type !== "group" || !hasActiveEffects(effects)) {
@@ -222,11 +139,10 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
 
     return getEffectPresentation(effects, content);
   };
-  const getLayerClip = (node) => {
-    return node.type === "artboard"
+  const getLayerClip = (node: NodeDocument) =>
+    node.type === "artboard"
       ? (editor.getNodeWorldBounds(node.id) ?? null)
       : null;
-  };
 
   // Paint units in order. Outside a composite, a masked node or a clip group
   // becomes one composite item; inside one, everything renders as ordinary
@@ -234,12 +150,14 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
   // being edited paints its live preview in its shell, so its unit paints
   // uncomposited until the edit ends.
   const visit = (parentId: string, inComposite = false): RenderItem[] => {
-    const siblings: any[] = editor
+    const siblings = editor
       .getChildNodeIds(parentId)
-      .map((nodeId) => editor.getNode(nodeId))
-      .filter(Boolean);
+      .map((nodeId: string) => editor.getNode(nodeId))
+      .filter((node: NodeDocument | null): node is NodeDocument =>
+        Boolean(node)
+      );
 
-    return getPaintUnits(siblings).flatMap((unit) => {
+    return (getPaintUnits(siblings) as PaintUnitEntry[]).flatMap((unit) => {
       if (unit.kind === "node") {
         if (
           inComposite ||
@@ -268,7 +186,10 @@ const buildRenderTree = (editor, inputs: RenderTreeInputs): RenderTree => {
     });
   };
 
-  const visitNode = (node, inComposite: boolean): RenderItem[] => {
+  const visitNode = (
+    node: NodeDocument,
+    inComposite: boolean
+  ): RenderItem[] => {
     if (node.visible === false) {
       return [];
     }
@@ -335,7 +256,7 @@ const composite = (
 // group itself (drill-in), and every group on the path to the text or path
 // being edited, whose artwork must paint in its own tree slot. Focus alone
 // keeps dense ancestors collapsed; deep hit testing still reaches into them.
-const getExpandedGroupIds = (editor, inputs: RenderTreeInputs) => {
+const getExpandedGroupIds = (editor: Editor, inputs: RenderTreeInputs) => {
   const expanded = new Set<string>();
 
   if (inputs.focusedGroupId) {
@@ -360,7 +281,7 @@ const getExpandedGroupIds = (editor, inputs: RenderTreeInputs) => {
   return expanded;
 };
 
-const isDenseGroup = (editor, leafCount: number, nodeId: string) => {
+const isDenseGroup = (editor: Editor, leafCount: number, nodeId: string) => {
   if (leafCount > DENSE_GROUP_LEAF_THRESHOLD) {
     return true;
   }
@@ -376,17 +297,15 @@ const isDenseGroup = (editor, leafCount: number, nodeId: string) => {
   );
 };
 
-const getOpacity = (node) => {
-  return typeof node.opacity === "number" ? node.opacity : 1;
-};
+const getOpacity = (node: NodeDocument) =>
+  typeof node.opacity === "number" ? node.opacity : 1;
 
-const hasActiveEffects = (effects) => {
-  return effects.some((effect) => effect.enabled && effect.opacity > 0);
-};
+const hasActiveEffects = (effects: readonly EffectDocument[]) =>
+  effects.some((effect) => effect.enabled && effect.opacity > 0);
 
 // Per-build subtree facts, memoized so nested groups are walked once instead
 // of once per ancestor.
-const createSubtreeFacts = (editor, maskView: string | null) => {
+const createSubtreeFacts = (editor: Editor, maskView: string | null) => {
   const leafCounts = new Map<string, number>();
   const shadowedGroups = new Map<string, boolean>();
   const composites = new Map<string, boolean>();
@@ -415,14 +334,17 @@ const createSubtreeFacts = (editor, maskView: string | null) => {
     let shadowed = shadowedGroups.get(nodeId);
 
     if (shadowed === undefined) {
-      shadowed = editor.getChildNodeIds(nodeId).some((childId) => {
-        const child = editor.getNode(childId);
+      shadowed = Boolean(
+        editor.getChildNodeIds(nodeId).some((childId: string) => {
+          const child = editor.getNode(childId);
 
-        return (
-          child?.type === "group" &&
-          (hasActiveEffects(getNodeEffects(child)) || hasShadowedGroup(childId))
-        );
-      });
+          return (
+            child?.type === "group" &&
+            (hasActiveEffects(getNodeEffects(child)) ||
+              hasShadowedGroup(childId))
+          );
+        })
+      );
       shadowedGroups.set(nodeId, shadowed);
     }
 
@@ -434,16 +356,20 @@ const createSubtreeFacts = (editor, maskView: string | null) => {
     let found = composites.get(nodeId);
 
     if (found === undefined) {
-      found = editor.getChildNodeIds(nodeId).some((childId) => {
-        const child = editor.getNode(childId);
+      found = Boolean(
+        editor.getChildNodeIds(nodeId).some((childId: string) => {
+          const child = editor.getNode(childId);
 
-        return (
-          Boolean(
-            child && (child.clipped || isCompositedNode(child, maskView))
-          ) ||
-          (isContainerNode(child) && hasComposite(childId))
-        );
-      });
+          return (
+            Boolean(
+              child &&
+              (("clipped" in child && child.clipped) ||
+                isCompositedNode(child, maskView))
+            ) ||
+            (isContainerNode(child) && hasComposite(childId))
+          );
+        })
+      );
       composites.set(nodeId, found);
     }
 
@@ -451,9 +377,4 @@ const createSubtreeFacts = (editor, maskView: string | null) => {
   };
 
   return { getLeafCount, hasComposite, hasShadowedGroup };
-};
-
-// Clips and effect presentations are small plain values rebuilt per build.
-const haveSameValue = (previous: unknown, next: unknown) => {
-  return previous === next || JSON.stringify(previous) === JSON.stringify(next);
 };

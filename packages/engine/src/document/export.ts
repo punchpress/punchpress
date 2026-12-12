@@ -1,18 +1,19 @@
 import {
   type ArtboardNodeDocument,
-  getFontFaceKey,
-  getFontFaceKeyId,
   type NodeDocument,
   type PunchRecord,
   ROOT_PARENT_ID,
-  type TextNodeDocument,
 } from "@punchpress/punch-schema";
-import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
-import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   createOutputInkReader,
   getDocumentInkSource,
 } from "../render-tree/output-ink";
+import {
+  buildGeometryByIdInternal,
+  getMultiArtboardBounds,
+  type LoadExportFont,
+} from "./export-geometry";
 import type { BakedNodeVisual } from "./svg-export/export-context";
 import { buildSvgExport } from "./svg-export/svg-export";
 
@@ -31,8 +32,6 @@ export interface ExportRegion {
   y: number;
 }
 
-type LoadExportFont = (font: TextNodeDocument["font"]) => Promise<unknown>;
-
 interface SvgExportOptions {
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
   fontFilesByFontId?: ReadonlyMap<string, string>;
@@ -42,60 +41,6 @@ interface SvgExportOptions {
   region?: ExportRegion;
   resolveAssetHref?: (src: string, mimeType?: string) => string;
 }
-
-const buildGeometryByIdInternal = async (
-  nodes: readonly NodeDocument[],
-  loadFont: LoadExportFont,
-  ignoreFontErrors: boolean
-) => {
-  const fontPromises = new Map<string, Promise<unknown>>();
-  const geometryById = new Map();
-
-  for (const node of nodes) {
-    const fontKey =
-      node.type === "text" ? getFontFaceKeyId(getFontFaceKey(node.font)) : null;
-
-    if (node.type === "text" && fontKey && !fontPromises.has(fontKey)) {
-      const promise = Promise.resolve(loadFont(node.font));
-      fontPromises.set(
-        fontKey,
-        ignoreFontErrors ? promise.catch(() => null) : promise
-      );
-    }
-
-    const font = fontKey ? await fontPromises.get(fontKey) : null;
-
-    if (node.type === "vector") {
-      continue;
-    }
-
-    if (node.type === "text" && !font && ignoreFontErrors) {
-      geometryById.set(node.id, null);
-      continue;
-    }
-
-    geometryById.set(node.id, buildNodeCapabilityGeometry(node, font));
-  }
-
-  for (const node of nodes) {
-    if (node.type !== "vector") {
-      continue;
-    }
-
-    const childPathNodes = nodes.filter((childNode) => {
-      return childNode.parentId === node.id && childNode.type === "path";
-    });
-
-    geometryById.set(
-      node.id,
-      buildVectorRenderGeometry(node, childPathNodes, (pathNode) => {
-        return geometryById.get(pathNode.id) || null;
-      })
-    );
-  }
-
-  return geometryById;
-};
 
 const buildGeometryById = (
   document: ExportDocument,
@@ -109,30 +54,9 @@ export const buildGeometryByIdSafe = (
   loadFont: LoadExportFont
 ) => buildGeometryByIdInternal(nodes, loadFont, true);
 
-const getMultiArtboardBounds = (artboards: readonly ArtboardNodeDocument[]) => {
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-
-  for (const artboard of artboards) {
-    minX = Math.min(minX, artboard.transform.x);
-    minY = Math.min(minY, artboard.transform.y);
-    maxX = Math.max(maxX, artboard.transform.x + artboard.width);
-    maxY = Math.max(maxY, artboard.transform.y + artboard.height);
-  }
-
-  return {
-    height: Math.max(1, maxY - minY),
-    offsetX: minX,
-    offsetY: minY,
-    width: Math.max(1, maxX - minX),
-  };
-};
-
 const buildWholeDocumentSvg = (
   document: ExportDocument,
-  geometryById: Map<string, any>,
+  geometryById: Map<string, NodeRenderGeometry | null>,
   options: SvgExportOptions = {}
 ) => {
   const editable = options.metadata !== false;

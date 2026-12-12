@@ -1,4 +1,7 @@
-export const createFontStoreActions = (set) => {
+import type { LocalFontCatalogState } from "@punchpress/punch-schema";
+import type { EditorStoreSet } from "./editor-store-types";
+
+export const createFontStoreActions = (set: EditorStoreSet) => {
   return {
     bumpFontRevision: () => {
       set((state) => ({
@@ -6,7 +9,10 @@ export const createFontStoreActions = (set) => {
       }));
     },
 
-    setFontCatalogState: (fontCatalogState, fontCatalogError = "") => {
+    setFontCatalogState: (
+      fontCatalogState: LocalFontCatalogState,
+      fontCatalogError = ""
+    ) => {
       set(() => ({
         fontCatalogError,
         fontCatalogState,

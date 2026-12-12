@@ -1,15 +1,22 @@
+import type {
+  PathNodeDocument,
+  VectorContourDocument,
+} from "@punchpress/punch-schema";
 import { getPaintSignature } from "../../appearance/paint-extent";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultPathNode } from "./model";
 import { getPathNodeContours } from "./path-contours";
 import { buildPathNodeGeometry } from "./path-engine";
 
-export const pathNodeCapabilities = {
+export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
+  createDefaultNode: typeof createDefaultPathNode;
+} = {
   buildGeometry: (node) => {
     return buildPathNodeGeometry(node);
   },
 
-  createDefaultNode: (parentId) => {
+  createDefaultNode: (parentId: string) => {
     return createDefaultPathNode(parentId);
   },
 
@@ -91,7 +98,7 @@ export const pathNodeCapabilities = {
 // reuse the serialized contours of their unchanged geometry.
 const contoursSignatures = new WeakMap<object, string>();
 
-const getContoursSignature = (contours) => {
+const getContoursSignature = (contours: readonly VectorContourDocument[]) => {
   const cached = contoursSignatures.get(contours);
 
   if (cached !== undefined) {
