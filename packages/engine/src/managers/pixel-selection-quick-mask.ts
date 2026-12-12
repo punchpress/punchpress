@@ -1,9 +1,9 @@
+import type { SelectionMask } from "../pixel-selection/mask";
 import {
   getPlaneToWorldMatrix,
   resolveSelectionPlane,
 } from "../pixel-selection/plane";
 import type { QuickMaskBuffer } from "../pixel-selection/quick-mask-paint";
-import type { SelectionMask } from "../pixel-selection/mask";
 
 /** A Quick Mask brush stroke; `result` is set once it commits. */
 export type QuickMaskStroke = {

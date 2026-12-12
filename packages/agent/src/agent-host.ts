@@ -1,8 +1,8 @@
 import type { Editor } from "@punchpress/engine";
 import type { AgentIdentity } from "./agent-context";
-import type { AgentSession } from "./session/agent-session";
 import type { FetchImage } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
+import type { AgentSession } from "./session/agent-session";
 
 export interface FrameImageRequest {
   // Preview only. Undefined preserves the frame, null clears the background.
@@ -21,10 +21,18 @@ export interface AgentHost {
   // The agent's session on a document. Omitted id = what the person has
   // open. The local host returns `createLocalAgentSession`.
   getSession(agent: AgentIdentity, documentId?: string): AgentSession;
-  renderFrame(editor: Editor, request: FrameImageRequest): Promise<{ png: Uint8Array; width: number; height: number }>;
+  renderFrame(
+    editor: Editor,
+    request: FrameImageRequest
+  ): Promise<{ png: Uint8Array; width: number; height: number }>;
   exportFrame(
     editor: Editor,
-    request: { frameId: string; format: "png" | "svg"; scale: number; to?: string }
+    request: {
+      frameId: string;
+      format: "png" | "svg";
+      scale: number;
+      to?: string;
+    }
   ): Promise<{ location: string }>;
   listFonts?(editor: Editor): readonly AgentFont[];
   // False once the person closed or left this document; edits that awaited

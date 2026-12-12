@@ -110,12 +110,8 @@ export const deleteNodesState = (state, nodeIds) => {
     pathEditingNodeId: isPathEditingNodeSelected
       ? null
       : state.pathEditingNodeId,
-    pathEditingPoint: isPathEditingNodeSelected
-      ? null
-      : state.pathEditingPoint,
-    pathEditingPoints: isPathEditingNodeSelected
-      ? []
-      : state.pathEditingPoints,
+    pathEditingPoint: isPathEditingNodeSelected ? null : state.pathEditingPoint,
+    pathEditingPoints: isPathEditingNodeSelected ? [] : state.pathEditingPoints,
     ...deleteNodeTreeState(state, selectedNodeIds),
   };
 };

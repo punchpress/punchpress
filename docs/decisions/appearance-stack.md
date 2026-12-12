@@ -19,11 +19,11 @@ Date: 2026-10-07
 Paint today is a set of flat scalar fields that differ by node family
 (`packages/punch-schema/src/schema.ts`):
 
-| Family | Fields |
-| --- | --- |
-| `text`, `shape` | `fill`, `stroke`, `strokeWidth` |
-| `path` | the same three, plus `fillRule`, cap, join, and miter |
-| `vector` | none of its own; it aggregates its child paths |
+| Family          | Fields                                                |
+| --------------- | ----------------------------------------------------- |
+| `text`, `shape` | `fill`, `stroke`, `strokeWidth`                       |
+| `path`          | the same three, plus `fillRule`, cap, join, and miter |
+| `vector`        | none of its own; it aggregates its child paths        |
 
 There are no gradients and no effects. Node `opacity` exists on every node, but
 no command or panel control edits it.
@@ -94,13 +94,13 @@ Paint fields feed geometry signatures (`shape-capabilities.ts`,
 
 ### Commands
 
-| Command | Notes |
-| --- | --- |
-| `addFill`, `addStroke`, `addEffect(kind)` | |
-| `updateAppearanceLayer(slot, patch)` | |
-| `removeAppearanceLayer(slot)` | |
-| `moveAppearanceLayer(slot, toIndex)` | |
-| `setAppearance` | Replaces the whole stack. |
+| Command                                   | Notes                     |
+| ----------------------------------------- | ------------------------- |
+| `addFill`, `addStroke`, `addEffect(kind)` |                           |
+| `updateAppearanceLayer(slot, patch)`      |                           |
+| `removeAppearanceLayer(slot)`             |                           |
+| `moveAppearanceLayer(slot, toIndex)`      |                           |
+| `setAppearance`                           | Replaces the whole stack. |
 
 - Each command takes an optional `nodeIds` and defaults to the selection.
 - `slot` is `{ list, index }`. A multi-selection with structurally equal
@@ -119,7 +119,7 @@ all render that plan. PNG export rasterizes the plan-built SVG.
 #### Geometry
 
 Geometry, hit regions, signatures, and compiled vector surfaces depend only
-on a paint *extent*: whether any fill is enabled and the widest enabled stroke.
+on a paint _extent_: whether any fill is enabled and the widest enabled stroke.
 Color, opacity, cap, join, and order edits therefore never rebuild geometry;
 a width change rebuilds only the extent-dependent bounds and hits.
 
@@ -277,11 +277,11 @@ derived from the document. The vector render-surface pipeline already plans
 this direction (engine-owned render derivation). The tree has three kinds of
 layer:
 
-| Layer | Owns | Moves during drag |
-| --- | --- | --- |
-| Clip | artboard clip, stationary in stage space | only when its artboard moves |
-| Presentation | placement and the shared preview transform | yes |
-| Effect | isolation, opacity, and the effect filter graph | with its presentation parent |
+| Layer        | Owns                                            | Moves during drag            |
+| ------------ | ----------------------------------------------- | ---------------------------- |
+| Clip         | artboard clip, stationary in stage space        | only when its artboard moves |
+| Presentation | placement and the shared preview transform      | yes                          |
+| Effect       | isolation, opacity, and the effect filter graph | with its presentation parent |
 
 **Isolation.** An isolated group is an effect layer wrapping its descendants'
 presentation. The order is: clip → presentation → effect → children.

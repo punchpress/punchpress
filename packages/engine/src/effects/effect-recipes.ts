@@ -19,7 +19,13 @@ export const appendEffectRecipe = (
 ) => {
   const next = [...effects];
   const unit = Math.max(1, Math.round(height * 0.08));
-  const shadow = (color: string, x: number, y: number, blur = 0, opacity = 1) => {
+  const shadow = (
+    color: string,
+    x: number,
+    y: number,
+    blur = 0,
+    opacity = 1
+  ) => {
     next.push({
       ...createDropShadow(createEffectId(next)),
       color,

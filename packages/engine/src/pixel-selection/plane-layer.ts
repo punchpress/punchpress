@@ -20,8 +20,7 @@ export const preparePlaneLayer = async (
   }
 
   const bounds =
-    getResidentBounds(editor, node) ??
-    (await loadResidentBounds(editor, node));
+    getResidentBounds(editor, node) ?? (await loadResidentBounds(editor, node));
   const planeToSurface = getPlaneToSurfaceMatrix(editor, plane, nodeId);
 
   if (

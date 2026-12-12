@@ -20,15 +20,26 @@ type SelectionDragOptions = {
   top?: number;
 };
 
-const hasAbsoluteMoveInput = ({ dragEvents = undefined, left = undefined, offset = undefined, top = undefined }: SelectionDragOptions = {}) => {
+const hasAbsoluteMoveInput = ({
+  dragEvents = undefined,
+  left = undefined,
+  offset = undefined,
+  top = undefined,
+}: SelectionDragOptions = {}) => {
   return Boolean(
     offset ||
-      dragEvents?.length > 0 ||
-      (Number.isFinite(left) && Number.isFinite(top))
+    dragEvents?.length > 0 ||
+    (Number.isFinite(left) && Number.isFinite(top))
   );
 };
 
-const hasVisibleMoveInput = ({ delta = undefined, dragEvents = undefined, left = undefined, offset = undefined, top = undefined }: SelectionDragOptions = {}) => {
+const hasVisibleMoveInput = ({
+  delta = undefined,
+  dragEvents = undefined,
+  left = undefined,
+  offset = undefined,
+  top = undefined,
+}: SelectionDragOptions = {}) => {
   if (delta) {
     return Boolean(delta.x || delta.y);
   }
@@ -82,7 +93,11 @@ export const beginSelectionDrag = (
   });
 };
 
-export const updateSelectionDrag = (editor, session, options: SelectionDragOptions = {}) => {
+export const updateSelectionDrag = (
+  editor,
+  session,
+  options: SelectionDragOptions = {}
+) => {
   return measurePerf(PERF_SPANS.transformDragUpdate, () => {
     if (!session) {
       return [];
@@ -107,7 +122,11 @@ export const updateSelectionDrag = (editor, session, options: SelectionDragOptio
   });
 };
 
-export const endSelectionDrag = (editor, session, options: SelectionDragOptions = {}) => {
+export const endSelectionDrag = (
+  editor,
+  session,
+  options: SelectionDragOptions = {}
+) => {
   return measurePerf(PERF_SPANS.transformDragEnd, () => {
     if (!session) {
       return false;

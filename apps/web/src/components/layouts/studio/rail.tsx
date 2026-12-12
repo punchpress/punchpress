@@ -13,7 +13,7 @@ export const Rail = ({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-center gap-px rounded-(--toolbar-radius) border bg-card not-dark:bg-clip-padding p-(--toolbar-pad) text-card-foreground",
+        "bg-card text-card-foreground pointer-events-auto flex items-center gap-px rounded-(--toolbar-radius) border p-(--toolbar-pad) not-dark:bg-clip-padding",
         orientation === "vertical" ? "flex-col" : "flex-row",
         className
       )}
@@ -28,6 +28,6 @@ export const Rail = ({
 
 export const RailSeparator = () => {
   return (
-    <div aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
+    <div aria-hidden="true" className="bg-border mx-1 h-5 w-px shrink-0" />
   );
 };

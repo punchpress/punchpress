@@ -149,7 +149,7 @@ class EdgeList {
   }
 }
 
-const getDirection = (from: number, to: number, gridWidth: number) => {
+const getDirection = (from: number, to: number, _gridWidth: number) => {
   const delta = to - from;
 
   if (delta === 1 || delta === -1) {

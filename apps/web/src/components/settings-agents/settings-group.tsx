@@ -11,7 +11,7 @@ const Root = ({
   return (
     <div
       className={cn(
-        "rounded-(--surface-radius) bg-muted/50 px-3 dark:bg-muted/30",
+        "bg-muted/50 dark:bg-muted/30 rounded-(--surface-radius) px-3",
         className
       )}
     >
@@ -30,7 +30,7 @@ const Row = ({
   return (
     <div
       className={cn(
-        "flex min-h-11 items-center gap-3 border-border/70 border-t py-2 first:border-t-0",
+        "border-border/70 flex min-h-11 items-center gap-3 border-t py-2 first:border-t-0",
         className
       )}
     >
@@ -42,11 +42,11 @@ const Row = ({
 const Text = ({ title, detail }: { title: ReactNode; detail?: ReactNode }) => {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-(length:--chrome-text) text-foreground">
+      <span className="text-foreground text-(length:--chrome-text)">
         {title}
       </span>
       {detail ? (
-        <span className="text-(length:--chrome-text-sm) text-muted-foreground">
+        <span className="text-muted-foreground text-(length:--chrome-text-sm)">
           {detail}
         </span>
       ) : null}
@@ -56,7 +56,7 @@ const Text = ({ title, detail }: { title: ReactNode; detail?: ReactNode }) => {
 
 const SectionTitle = ({ children }: { children: ReactNode }) => {
   return (
-    <h3 className="text-(length:--chrome-text) font-semibold text-foreground">
+    <h3 className="text-foreground text-(length:--chrome-text) font-semibold">
       {children}
     </h3>
   );
@@ -64,7 +64,7 @@ const SectionTitle = ({ children }: { children: ReactNode }) => {
 
 const StatusDot = () => {
   return (
-    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-success" />
+    <span aria-hidden className="bg-success size-1.5 shrink-0 rounded-full" />
   );
 };
 

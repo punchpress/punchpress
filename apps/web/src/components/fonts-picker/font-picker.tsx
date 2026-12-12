@@ -136,7 +136,7 @@ export const FontPicker = ({
         >
           <div className="border-border border-b px-2 py-2">
             <div className="relative block">
-              <SearchIcon className="pointer-events-none absolute start-(--menu-item-px) top-1/2 z-10 size-(--chrome-icon) -translate-y-1/2 text-muted-foreground/80" />
+              <SearchIcon className="text-muted-foreground/80 pointer-events-none absolute start-(--menu-item-px) top-1/2 z-10 size-(--chrome-icon) -translate-y-1/2" />
               <Input
                 aria-label="Search fonts"
                 className="[&_input]:ps-[calc(var(--menu-item-px)+var(--chrome-icon)+--spacing(1.5))]"

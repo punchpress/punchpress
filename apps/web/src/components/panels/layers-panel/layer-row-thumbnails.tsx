@@ -45,7 +45,7 @@ const ClipArrow = () => {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex w-(--layer-indent) shrink-0 items-center justify-center text-foreground/50"
+      className="text-foreground/50 inline-flex w-(--layer-indent) shrink-0 items-center justify-center"
       data-layer-clip-arrow=""
     >
       <IndentIcon className="size-3" strokeWidth={1.8} />
@@ -75,7 +75,7 @@ const Content = ({
       aria-label="Layer content"
       className={cn(
         children &&
-          "bg-transparent text-foreground/58 group-data-muted/layer-row:text-foreground/34"
+          "text-foreground/58 group-data-muted/layer-row:text-foreground/34 bg-transparent"
       )}
       data-layer-thumbnail="content"
       onClick={(event) => {
@@ -132,7 +132,7 @@ const MaskThumbnail = () => {
     <Frame
       aria-label={disabled ? "Layer mask (disabled)" : "Layer mask"}
       aria-pressed={state?.editPart === "mask"}
-      className={cn(viewed && "ring-1 ring-foreground/70")}
+      className={cn(viewed && "ring-foreground/70 ring-1")}
       data-layer-thumbnail="mask"
       data-mask-disabled={disabled ? "" : undefined}
       data-mask-viewed={viewed ? "" : undefined}
@@ -209,7 +209,7 @@ const Chain = ({
     <button
       aria-label={linked ? `Unlink ${noun}` : `Link ${noun}`}
       aria-pressed={linked}
-      className="inline-flex h-full w-2.5 shrink-0 items-center justify-center text-foreground/55 outline-none"
+      className="text-foreground/55 inline-flex h-full w-2.5 shrink-0 items-center justify-center outline-none"
       data-mask-link={part}
       onClick={(event) => {
         event.stopPropagation();

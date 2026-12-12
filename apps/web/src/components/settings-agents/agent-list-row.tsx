@@ -17,16 +17,16 @@ export const AgentListRow = ({
 }) => {
   return (
     <button
-      className="group flex min-h-11 w-full items-center gap-3 border-border/70 border-t py-2 text-left first:border-t-0"
+      className="group border-border/70 flex min-h-11 w-full items-center gap-3 border-t py-2 text-left first:border-t-0"
       onClick={onOpen}
       type="button"
     >
       <AgentTile icon={icon} />
-      <span className="text-(length:--chrome-text) flex-1 truncate text-foreground">
+      <span className="text-foreground flex-1 truncate text-(length:--chrome-text)">
         {name}
       </span>
       {children}
-      <ChevronRightIcon className="size-(--chrome-icon) text-muted-foreground group-hover:text-foreground" />
+      <ChevronRightIcon className="text-muted-foreground group-hover:text-foreground size-(--chrome-icon)" />
     </button>
   );
 };
@@ -40,7 +40,7 @@ export const AgentListStatus = ({
 }) => {
   return (
     <span
-      className="text-(length:--chrome-text) flex items-center gap-1.5 text-muted-foreground"
+      className="text-muted-foreground flex items-center gap-1.5 text-(length:--chrome-text)"
       title={connectedTitle}
     >
       {connectedTitle ? <SettingsGroup.StatusDot /> : null}

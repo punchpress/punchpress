@@ -20,9 +20,9 @@ interface StoredDocument<R extends UnknownRecord> {
   state: R;
 }
 
-export class InMemorySyncStorage<R extends UnknownRecord>
-  implements SyncStorage<R>
-{
+export class InMemorySyncStorage<
+  R extends UnknownRecord,
+> implements SyncStorage<R> {
   documentClock: number;
   readonly documents: Map<string, StoredDocument<R>>;
   schema: SerializedSchema;
@@ -174,9 +174,9 @@ export class InMemorySyncStorage<R extends UnknownRecord>
   }
 }
 
-class InMemorySyncStorageTransaction<R extends UnknownRecord>
-  implements SyncStorageTransaction<R>
-{
+class InMemorySyncStorageTransaction<
+  R extends UnknownRecord,
+> implements SyncStorageTransaction<R> {
   private clock: number;
   private didIncrementClock = false;
   private isClosed = false;

@@ -5,6 +5,9 @@ import {
 } from "@punchpress/punch-schema";
 import createStore from "zustand/vanilla";
 import { INITIAL_COMMENT_UI } from "../../comments/comment-ui-state";
+import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
+import { withoutOrphanClipFlags } from "../../masks/clipping";
+import { reconcileMaskSession } from "../../masks/mask-target";
 import { getRasterBrushPreset } from "../../raster/brush-preset";
 import {
   DEFAULT_BRUSH_SETTINGS,
@@ -16,9 +19,6 @@ import { createEditingStoreActions } from "./create-editing-store-actions";
 import { createFontStoreActions } from "./create-font-store-actions";
 import { createSelectionStoreActions } from "./create-selection-store-actions";
 import { getActiveLayerIdAfterDeletion } from "./node-tree-state";
-import { withoutVectorChildEffects } from "../../effects/vector-child-effects";
-import { withoutOrphanClipFlags } from "../../masks/clipping";
-import { reconcileMaskSession } from "../../masks/mask-target";
 
 // Session state plus a paint-ordered `nodes` projection of the record store.
 // Every `nodes` write goes through `writeNodes`, which commits it to the

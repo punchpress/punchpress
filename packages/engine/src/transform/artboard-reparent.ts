@@ -95,10 +95,10 @@ const getBounds = (editor, nodeId: string) => {
 const contains = (outer, inner) => {
   return Boolean(
     outer &&
-      inner.minX >= outer.minX &&
-      inner.maxX <= outer.maxX &&
-      inner.minY >= outer.minY &&
-      inner.maxY <= outer.maxY
+    inner.minX >= outer.minX &&
+    inner.maxX <= outer.maxX &&
+    inner.minY >= outer.minY &&
+    inner.maxY <= outer.maxY
   );
 };
 
@@ -107,11 +107,11 @@ const overlapsArtboard = (editor, artboardId: string, outline) => {
 
   return Boolean(
     bounds &&
-      convexPolygonsOverlap(outline, [
-        { x: bounds.minX, y: bounds.minY },
-        { x: bounds.maxX, y: bounds.minY },
-        { x: bounds.maxX, y: bounds.maxY },
-        { x: bounds.minX, y: bounds.maxY },
-      ])
+    convexPolygonsOverlap(outline, [
+      { x: bounds.minX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.maxY },
+      { x: bounds.minX, y: bounds.maxY },
+    ])
   );
 };

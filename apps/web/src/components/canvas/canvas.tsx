@@ -65,11 +65,11 @@ const recordCanvasReactRender = (...renderStats) => {
 const containsPoint = (bounds, point) => {
   return Boolean(
     bounds &&
-      point &&
-      point.x >= bounds.minX &&
-      point.x <= bounds.maxX &&
-      point.y >= bounds.minY &&
-      point.y <= bounds.maxY
+    point &&
+    point.x >= bounds.minX &&
+    point.x <= bounds.maxX &&
+    point.y >= bounds.minY &&
+    point.y <= bounds.maxY
   );
 };
 
@@ -162,8 +162,8 @@ const logCanvasPointerDownDispatched = (editor, timingStartedAt) => {
 const isVectorPaperPress = (event, pathEditingNodeId) =>
   Boolean(
     pathEditingNodeId &&
-      event.target instanceof Element &&
-      event.target.closest(".canvas-vector-paper")
+    event.target instanceof Element &&
+    event.target.closest(".canvas-vector-paper")
   );
 
 const shouldIgnoreCanvasPointerTarget = (event, activeTool) => {

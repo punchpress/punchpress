@@ -136,7 +136,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
 
       {showsStatus ? (
         <div
-          className="text-(length:--field-text) flex min-w-0 items-center gap-1.5 ps-(--field-label-width) text-foreground/56"
+          className="text-foreground/56 flex min-w-0 items-center gap-1.5 ps-(--field-label-width) text-(length:--field-text)"
           data-image-resize-status=""
         >
           <LoadingIcon className="size-3 animate-spin" />

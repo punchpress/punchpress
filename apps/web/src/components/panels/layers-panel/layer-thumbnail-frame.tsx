@@ -68,7 +68,7 @@ export const Frame = ({
   return (
     <button
       className={cn(
-        "relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[2px] border-0 bg-foreground/8 p-0 outline-none",
+        "bg-foreground/8 relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[2px] border-0 p-0 outline-none",
         className
       )}
       data-edit-target={target ? "" : undefined}
@@ -85,7 +85,7 @@ export const Frame = ({
 const TargetBrackets = () => (
   <svg
     aria-hidden="true"
-    className="pointer-events-none absolute -inset-[3px] size-6 text-foreground"
+    className="text-foreground pointer-events-none absolute -inset-[3px] size-6"
     fill="none"
     viewBox="0 0 24 24"
   >
@@ -100,7 +100,7 @@ const TargetBrackets = () => (
 export const DisabledCross = () => (
   <svg
     aria-hidden="true"
-    className="pointer-events-none absolute inset-0 size-full text-destructive"
+    className="text-destructive pointer-events-none absolute inset-0 size-full"
     fill="none"
     viewBox="0 0 18 18"
   >

@@ -8,7 +8,10 @@ import { round } from "../primitives/math";
 import { SNAP_SCREEN_PX, snapBounds } from "../snapping/snap-match";
 import { getSnapTargets, getUnionSnapBounds } from "../snapping/snap-targets";
 
-export const beginMoveSelection = (editor, { nodeId = undefined, nodeIds = undefined } = {}) => {
+export const beginMoveSelection = (
+  editor,
+  { nodeId = undefined, nodeIds = undefined } = {}
+) => {
   const requestedNodeIds =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
     (nodeId
@@ -120,7 +123,10 @@ const setMoveSelectionPreview = (editor, session, nextDelta) => {
   return previewNodeIds;
 };
 
-const getAbsoluteMoveDelta = (session, { dragEvents = undefined, left = undefined, top = undefined } = {}) => {
+const getAbsoluteMoveDelta = (
+  session,
+  { dragEvents = undefined, left = undefined, top = undefined } = {}
+) => {
   if (!session) {
     return null;
   }
@@ -255,9 +261,15 @@ const getAxisLockedOffset = (editor, session, offset) => {
       return { x: 0, y: 0 };
     }
     session.lockedAxis = absX >= absY ? "x" : "y";
-  } else if (session.lockedAxis === "x" && absY > absX * AXIS_LOCK_SWITCH_RATIO) {
+  } else if (
+    session.lockedAxis === "x" &&
+    absY > absX * AXIS_LOCK_SWITCH_RATIO
+  ) {
     session.lockedAxis = "y";
-  } else if (session.lockedAxis === "y" && absX > absY * AXIS_LOCK_SWITCH_RATIO) {
+  } else if (
+    session.lockedAxis === "y" &&
+    absX > absY * AXIS_LOCK_SWITCH_RATIO
+  ) {
     session.lockedAxis = "x";
   }
 
@@ -269,7 +281,15 @@ const getAxisLockedOffset = (editor, session, offset) => {
 export const updateMoveSelection = (
   editor,
   session,
-  { delta = undefined, dragEvents = undefined, left = undefined, lockAxis = false, offset = undefined, snap = false, top = undefined } = {}
+  {
+    delta = undefined,
+    dragEvents = undefined,
+    left = undefined,
+    lockAxis = false,
+    offset = undefined,
+    snap = false,
+    top = undefined,
+  } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformMoveAbsolute, () => {
     if (!session) {
@@ -285,8 +305,8 @@ export const updateMoveSelection = (
         : offset;
       const snapped =
         snap && editor.snappingEnabled && !lockAxis
-        ? getSnappedMoveOffset(editor, session, lockedOffset)
-        : { guides: [], offset: lockedOffset };
+          ? getSnappedMoveOffset(editor, session, lockedOffset)
+          : { guides: [], offset: lockedOffset };
 
       editor.setSnapGuides(snapped.guides);
       return setMoveSelectionPreview(editor, session, snapped.offset);

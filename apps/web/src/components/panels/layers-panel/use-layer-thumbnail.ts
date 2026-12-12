@@ -59,7 +59,7 @@ export const useLayerThumbnail = (nodeId: string, part: LayerThumbnailPart) => {
       latest += 1;
       const request = latest;
 
-      Promise.resolve(renderLayerThumbnail(editor, nodeId, part)).then(
+      void Promise.resolve(renderLayerThumbnail(editor, nodeId, part)).then(
         (next) => {
           if (request !== latest) {
             return;

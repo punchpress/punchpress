@@ -1,5 +1,4 @@
 import { OpenExternalIcon as ArrowUpRight } from "@/components/icons/navigation";
-
 import { useStudioPanels } from "@/components/layouts/studio/studio-panels";
 import { catalog } from "./catalog";
 import { Preview, Sample } from "./preview";

@@ -296,9 +296,9 @@ export class SocketRoom<R extends UnknownRecord = UnknownRecord> {
   }
 }
 
-class StoreUpdateContext<R extends UnknownRecord>
-  implements RoomStoreMethods<R>
-{
+class StoreUpdateContext<
+  R extends UnknownRecord,
+> implements RoomStoreMethods<R> {
   readonly updates = {
     deletes: new Set<string>(),
     puts: {} as Record<string, R>,
@@ -352,9 +352,9 @@ class StoreUpdateContext<R extends UnknownRecord>
     const result = Object.values(this.updates.puts);
 
     for (const [id, record] of Object.entries(this.snapshot)) {
-      if (
-        !(this.updates.deletes.has(id) || Object.hasOwn(this.updates.puts, id))
-      ) {
+      if (!(
+        this.updates.deletes.has(id) || Object.hasOwn(this.updates.puts, id)
+      )) {
         result.push(record);
       }
     }

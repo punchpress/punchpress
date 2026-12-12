@@ -1,6 +1,6 @@
+import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { areAppearancesEqual } from "../../appearance/appearance-layers";
 import { getNodeAppearance } from "../../appearance/node-appearance";
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import {
   getPathNodeContours,
@@ -63,11 +63,7 @@ const transformVectorBetweenFrames = (vector, sourceFrame, targetFrame) => {
   };
 };
 
-const transformSegmentBetweenNodes = (
-  segment,
-  sourceFrame,
-  targetFrame
-) => {
+const transformSegmentBetweenNodes = (segment, sourceFrame, targetFrame) => {
   const worldPoint = getWorldPointFromTransformFrame(
     sourceFrame,
     segment.point
@@ -189,7 +185,10 @@ const getNearestEndpointPair = (contours) => {
         continue;
       }
 
-      const distance = getPointDistance(firstSegment.point, secondSegment.point);
+      const distance = getPointDistance(
+        firstSegment.point,
+        secondSegment.point
+      );
 
       if (distance < nearestDistance) {
         nearestDistance = distance;
@@ -220,7 +219,10 @@ export const canMergeCurves = (editor, nodeIds = editor.selectedNodeIds) => {
   return Boolean(getMergeablePathSelection(editor, nodeIds));
 };
 
-export const hasMixedCurveStyles = (editor, nodeIds = editor.selectedNodeIds) => {
+export const hasMixedCurveStyles = (
+  editor,
+  nodeIds = editor.selectedNodeIds
+) => {
   const pathNodes = getMergeablePathSelection(editor, nodeIds);
 
   if (!pathNodes) {
@@ -256,9 +258,7 @@ export const mergeCurves = (editor, nodeIds = editor.selectedNodeIds) => {
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       pathNodes.map((pathNode) => pathNode.id),
-      [
-        withPathNodeContours(targetNode, contours),
-      ]
+      [withPathNodeContours(targetNode, contours)]
     );
     editor.setSelectedNodes([targetNode.id]);
   });
@@ -311,9 +311,7 @@ export const joinCurves = (editor, nodeIds = editor.selectedNodeIds) => {
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       selection.pathNodes.map((pathNode) => pathNode.id),
-      [
-        withPathNodeContours(selection.targetNode, selection.result.contours),
-      ]
+      [withPathNodeContours(selection.targetNode, selection.result.contours)]
     );
     editor.setSelectedNodes([selection.targetNode.id]);
   });

@@ -83,7 +83,7 @@ export const DepthPad = ({ effectId }: { effectId: string }) => {
           />
         </svg>
       </div>
-      <div className="mt-1 flex justify-between text-muted-foreground tabular-nums">
+      <div className="text-muted-foreground mt-1 flex justify-between tabular-nums">
         <span>Drag to set depth</span>
         <span>
           {Math.round(Math.hypot(x, y))} px ·{" "}

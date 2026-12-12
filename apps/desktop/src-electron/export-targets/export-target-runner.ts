@@ -35,9 +35,7 @@ export const writeExportBundleDirectory = async (
   files: readonly WorkspaceWriteFileEntry[],
   tempBaseDir = os.tmpdir()
 ): Promise<string> => {
-  const bundleDir = await mkdtemp(
-    path.join(tempBaseDir, "punchpress-export-")
-  );
+  const bundleDir = await mkdtemp(path.join(tempBaseDir, "punchpress-export-"));
 
   try {
     for (const file of files) {
@@ -64,7 +62,9 @@ export const writeExportBundleDirectory = async (
 
     return bundleDir;
   } catch (error) {
-    await rm(bundleDir, { force: true, recursive: true }).catch(() => undefined);
+    await rm(bundleDir, { force: true, recursive: true }).catch(
+      () => undefined
+    );
     throw error;
   }
 };

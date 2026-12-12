@@ -177,10 +177,7 @@ const importRoot = (
 // Nano Banana 3 loads its fonts with `@import` rules. Font families already
 // reach text nodes as font refs, so such a sheet loses nothing.
 const declaresOnlyFonts = (css: string) =>
-  css
-    .replace(CSS_COMMENTS, "")
-    .replace(CSS_FONT_RULES, "")
-    .trim() === "";
+  css.replace(CSS_COMMENTS, "").replace(CSS_FONT_RULES, "").trim() === "";
 
 const centerOn = (
   nodes: NodeDraft[],

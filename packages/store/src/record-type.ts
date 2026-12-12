@@ -40,7 +40,8 @@ export class RecordType<R extends UnknownRecord> {
   ) {
     this.envelopeValidator = config.envelopeValidator ?? null;
     this.typeName = typeName;
-    this.createDefaultProperties = config.createDefaultProperties ?? (() => ({}));
+    this.createDefaultProperties =
+      config.createDefaultProperties ?? (() => ({}));
     this.lane = config.lane ?? MAIN_LANE;
     this.scope = config.scope ?? "document";
     this.validator = config.validator;
@@ -78,9 +79,9 @@ export class RecordType<R extends UnknownRecord> {
       return recordBefore;
     }
 
-    return (strict ? this.validator : (this.envelopeValidator ?? this.validator)).validate(
-      record
-    );
+    return (
+      strict ? this.validator : (this.envelopeValidator ?? this.validator)
+    ).validate(record);
   }
 }
 

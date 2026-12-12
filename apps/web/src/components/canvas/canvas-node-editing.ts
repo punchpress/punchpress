@@ -27,13 +27,11 @@ const getCanvasEditingEntryNodeId = (editor, nodeId, clientPoint) => {
   const defaultTargetNodeId =
     editor.getPathEditingEntryNodeId(nodeId) || nodeId;
 
-  if (
-    !(
-      clientPoint &&
-      typeof clientPoint.x === "number" &&
-      typeof clientPoint.y === "number"
-    )
-  ) {
+  if (!(
+    clientPoint &&
+    typeof clientPoint.x === "number" &&
+    typeof clientPoint.y === "number"
+  )) {
     return defaultTargetNodeId;
   }
 

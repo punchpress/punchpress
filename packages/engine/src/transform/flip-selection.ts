@@ -1,8 +1,15 @@
 import { carryMasks, flipAbout } from "../masks/mask-rebase";
 import { isArtboardNode } from "../nodes/node-tree";
-import { getNodeRotation, getNodeScaleX, getNodeScaleY } from "../nodes/text/model";
+import {
+  getNodeRotation,
+  getNodeScaleX,
+  getNodeScaleY,
+} from "../nodes/text/model";
 import { round } from "../primitives/math";
-import { getLocalBoundsCenter, getNodeRotationCenter } from "../primitives/rotation";
+import {
+  getLocalBoundsCenter,
+  getNodeRotationCenter,
+} from "../primitives/rotation";
 import { getUnionSnapBounds } from "../snapping/snap-targets";
 
 export type FlipAxis = "horizontal" | "vertical";

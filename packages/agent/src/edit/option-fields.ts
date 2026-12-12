@@ -63,7 +63,7 @@ export const describeOptionSpec = (spec: OptionSpec) => {
       return spec.allowNone ? "a CSS color or null" : "a CSS color";
     case "bool":
       return "true or false";
-    default:
+    case "font":
       return "a font from list_fonts";
   }
 };

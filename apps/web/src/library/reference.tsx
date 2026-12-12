@@ -133,7 +133,7 @@ const CodeBlock = ({
   const [code, setCode] = useState("");
   useEffect(() => {
     let current = true;
-    load().then((value) => {
+    void load().then((value) => {
       if (current) {
         setCode(value);
       }

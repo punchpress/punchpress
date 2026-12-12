@@ -23,13 +23,11 @@ export const getLayerPreviewEffects = (
   const effects = withSelectionColorPreview(editor, layerId, layerEffects);
   const preview = editor.selectionDragPreview;
 
-  if (
-    !(
-      effects &&
-      preview &&
-      editor.getPreviewPresentationPlan(preview).affectedLayerIds.has(layerId)
-    )
-  ) {
+  if (!(
+    effects &&
+    preview &&
+    editor.getPreviewPresentationPlan(preview).affectedLayerIds.has(layerId)
+  )) {
     return effects;
   }
 

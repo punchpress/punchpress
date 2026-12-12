@@ -157,15 +157,15 @@ const cloneContext = (
     ...context.settings,
     tip: { ...context.settings.tip },
   },
-    target: {
-      ...context.target,
-      bounds: { ...context.target.bounds },
-      pixelSize: { ...context.target.pixelSize },
-      writableBounds: context.target.writableBounds
-        ? { ...context.target.writableBounds }
-        : undefined,
-      writablePolygon: context.target.writablePolygon?.map((point) => ({
-        ...point,
-      })),
-    },
-  });
+  target: {
+    ...context.target,
+    bounds: { ...context.target.bounds },
+    pixelSize: { ...context.target.pixelSize },
+    writableBounds: context.target.writableBounds
+      ? { ...context.target.writableBounds }
+      : undefined,
+    writablePolygon: context.target.writablePolygon?.map((point) => ({
+      ...point,
+    })),
+  },
+});

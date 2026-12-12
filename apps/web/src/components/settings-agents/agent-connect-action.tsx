@@ -1,5 +1,4 @@
 import { LoadingIcon } from "@/components/icons/status";
-
 import { Button } from "@/components/ui/button";
 import type { DesktopAgentStatus } from "@/platform/electron";
 import { AGENT_ICONS } from "./agent-icons";
@@ -24,7 +23,7 @@ export const AgentConnectAction = ({
   if (state.kind === "added") {
     return (
       <div className="flex shrink-0 items-center gap-2">
-        <span className="text-(length:--chrome-text) flex items-center gap-1.5 text-muted-foreground">
+        <span className="text-muted-foreground flex items-center gap-1.5 text-(length:--chrome-text)">
           <SettingsGroup.StatusDot />
           Added
         </span>

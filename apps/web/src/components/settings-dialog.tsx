@@ -91,21 +91,21 @@ export const SettingsDialog = ({ onOpenChange, open }) => {
         <DialogPanel className="p-0 md:h-full" scrollFade={false}>
           <div className="grid min-h-[480px] md:h-full md:min-h-0 md:grid-cols-[180px_1fr]">
             {/* Left nav */}
-            <aside className="border-b bg-muted/40 p-(--dialog-pad) md:border-r md:border-b-0">
+            <aside className="bg-muted/40 border-b p-(--dialog-pad) md:border-r md:border-b-0">
               <nav
                 aria-label="Settings sections"
                 className="flex flex-col gap-4"
               >
                 {visibleSections.map((section) => (
                   <div className="flex flex-col gap-0.5" key={section.label}>
-                    <span className="text-(length:--section-title-text) px-(--menu-item-px) pb-(--section-title-gap) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
+                    <span className="px-(--menu-item-px) pb-(--section-title-gap) text-(length:--section-title-text) font-semibold tracking-(--section-title-tracking) text-(--section-title-color) [text-transform:var(--section-title-case)]">
                       {section.label}
                     </span>
                     {section.items.map((item) => (
                       <button
                         aria-pressed={activeSectionId === item.id}
                         className={cn(
-                          "text-(length:--chrome-text) flex h-(--menu-item-height) items-center gap-2 rounded-(--chrome-radius) px-(--menu-item-px) text-left font-medium",
+                          "flex h-(--menu-item-height) items-center gap-2 rounded-(--chrome-radius) px-(--menu-item-px) text-left text-(length:--chrome-text) font-medium",
                           activeSectionId === item.id
                             ? "bg-secondary text-secondary-foreground"
                             : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"

@@ -387,8 +387,7 @@ export class SyncClient<R extends UnknownRecord> {
       case "data":
         this.bufferDataEvents(event.data);
         break;
-      default:
-        // `pong` only refreshes the interaction timestamp.
+      case "pong":
         break;
     }
   }

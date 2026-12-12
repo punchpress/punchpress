@@ -5,13 +5,11 @@ export const getPathEditingPreview = (
   editor,
   nodeId = editor.pathEditingNodeId
 ) => {
-  if (
-    !(
-      nodeId &&
-      editor.pathEditingPreviewState?.nodeId === nodeId &&
-      editor.pathEditingNodeId === nodeId
-    )
-  ) {
+  if (!(
+    nodeId &&
+    editor.pathEditingPreviewState?.nodeId === nodeId &&
+    editor.pathEditingNodeId === nodeId
+  )) {
     return null;
   }
 

@@ -123,6 +123,6 @@ export const applyNodeShellState = (
 const hasOwnActiveEffects = (node) => {
   return Boolean(
     node.type !== "group" &&
-      node.effects?.some((effect) => effect.enabled && effect.opacity > 0)
+    node.effects?.some((effect) => effect.enabled && effect.opacity > 0)
   );
 };

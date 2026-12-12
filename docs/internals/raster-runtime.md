@@ -14,12 +14,12 @@ presentation swap, tiled storage, or hidden original-source plane.
 
 ## Ownership
 
-| Layer | Responsibility |
-| --- | --- |
-| Engine Stroke runtime | Finite target lock, input clipping, Dabs, one history boundary, content-bound updates, and 8-bit mask planes. |
-| Canvas2D runtime | Stable surface identity, decode, direct mutation, exact dirty patches, presentation subscription, snapshot, resize resample, and cache eviction. |
-| React renderer | Mount the resident Canvas, select crisp/smoothed sampling from zoom, and publish viewport-clipped high-zoom windows atomically. |
-| File / export clients | Await an encoded snapshot of the latest committed revision. |
+| Layer                 | Responsibility                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Engine Stroke runtime | Finite target lock, input clipping, Dabs, one history boundary, content-bound updates, and 8-bit mask planes.                                    |
+| Canvas2D runtime      | Stable surface identity, decode, direct mutation, exact dirty patches, presentation subscription, snapshot, resize resample, and cache eviction. |
+| React renderer        | Mount the resident Canvas, select crisp/smoothed sampling from zoom, and publish viewport-clipped high-zoom windows atomically.                  |
+| File / export clients | Await an encoded snapshot of the latest committed revision.                                                                                      |
 
 ## Targeting & Editing Plane
 
@@ -28,13 +28,13 @@ settings snapshot for the Stroke (deferred gestures clip segments before Dab
 generation; exiting and re-entering continues the same Stroke without replaying
 off-plane distance; outside-only gestures allocate nothing):
 
-| Active target | Result |
-| --- | --- |
-| Writable Raster | Mutate its resident surface (`source-over` for Brush, `destination-out` for Eraser). |
-| Empty layer in a Frame | Materialize as a Raster at first intersection. |
-| Frame | Create one child Raster at first intersection. |
-| Hidden, locked, incompatible, or empty document | Disabled no-op. |
-| Eraser without a writable Raster | Disabled no-op (never creates or expands content). |
+| Active target                                   | Result                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Writable Raster                                 | Mutate its resident surface (`source-over` for Brush, `destination-out` for Eraser). |
+| Empty layer in a Frame                          | Materialize as a Raster at first intersection.                                       |
+| Frame                                           | Create one child Raster at first intersection.                                       |
+| Hidden, locked, incompatible, or empty document | Disabled no-op.                                                                      |
+| Eraser without a writable Raster                | Disabled no-op (never creates or expands content).                                   |
 
 - Imported PNG/JPEG assets decode at orientation-corrected natural integer
   dimensions; edited payloads save as one alpha-capable PNG.

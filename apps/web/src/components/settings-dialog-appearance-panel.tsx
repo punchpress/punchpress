@@ -44,16 +44,16 @@ export const SettingsDialogAppearancePanel = () => {
   return (
     <>
       <div className="space-y-1">
-        <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
           Appearance
         </h2>
-        <p className="text-(length:--chrome-text) text-muted-foreground">
+        <p className="text-muted-foreground text-(length:--chrome-text)">
           Choose how PunchPress follows your preferred color theme.
         </p>
       </div>
 
       <div className="space-y-(--section-title-gap)">
-        <h3 className="text-(length:--section-title-text) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
+        <h3 className="text-(length:--section-title-text) font-semibold tracking-(--section-title-tracking) text-(--section-title-color) [text-transform:var(--section-title-case)]">
           Theme
         </h3>
         <div className="grid grid-cols-3 gap-2">
@@ -65,8 +65,8 @@ export const SettingsDialogAppearancePanel = () => {
                 className={cn(
                   "group relative flex flex-col items-center gap-2 rounded-(--surface-radius) border px-3 py-3 text-center",
                   isActive
-                    ? "border-primary bg-primary/5 shadow-sm dark:border-primary/50 dark:bg-primary/10"
-                    : "border-transparent bg-muted/50 hover:bg-muted dark:bg-muted/30 dark:hover:bg-muted/50"
+                    ? "border-primary bg-primary/5 dark:border-primary/50 dark:bg-primary/10 shadow-sm"
+                    : "bg-muted/50 hover:bg-muted dark:bg-muted/30 dark:hover:bg-muted/50 border-transparent"
                 )}
                 key={option.value}
                 onClick={() => setTheme(option.value)}
@@ -91,7 +91,7 @@ export const SettingsDialogAppearancePanel = () => {
                   >
                     {option.label}
                   </span>
-                  <span className="text-(length:--chrome-text-sm) text-muted-foreground">
+                  <span className="text-muted-foreground text-(length:--chrome-text-sm)">
                     {option.description}
                   </span>
                 </div>

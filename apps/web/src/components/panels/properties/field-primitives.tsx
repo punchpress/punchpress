@@ -44,7 +44,7 @@ export const Section = ({
           <h3 className={cn("min-w-0", SECTION_TITLE_CLASS_BY_LOOK[look])}>
             <button
               aria-expanded={isOpen}
-              className="group/section-title -ms-1 flex cursor-pointer items-center gap-1 rounded-sm ps-1 pe-1.5 outline-none [text-transform:inherit] hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+              className="group/section-title hover:text-foreground focus-visible:ring-ring -ms-1 flex cursor-pointer items-center gap-1 rounded-sm ps-1 pe-1.5 [text-transform:inherit] outline-none focus-visible:ring-1"
               onClick={() => setOpen(!isOpen)}
               type="button"
             >
@@ -129,7 +129,7 @@ export const FieldRow = ({
           } as React.CSSProperties
         }
       >
-        <Label className="text-(length:--field-text) sm:text-(length:--field-text) pointer-events-none absolute inset-y-0 start-[calc(var(--field-px)+1px)] z-20 hidden select-none font-normal text-muted-foreground group-has-[[data-slot=input]]/field:flex group-has-[[data-slot=scrub-slider]]/field:flex">
+        <Label className="text-muted-foreground pointer-events-none absolute inset-y-0 start-[calc(var(--field-px)+1px)] z-20 hidden text-(length:--field-text) font-normal select-none group-has-[[data-slot=input]]/field:flex group-has-[[data-slot=scrub-slider]]/field:flex sm:text-(length:--field-text)">
           {label}
         </Label>
         {children}

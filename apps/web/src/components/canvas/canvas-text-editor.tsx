@@ -121,7 +121,7 @@ export const CanvasTextEditor = () => {
 
       <input
         aria-label="Edit text layer"
-        className="canvas-text-input block h-full w-full min-w-0 appearance-none border-0 bg-transparent px-0 py-0 text-center font-normal leading-[1.05] shadow-none focus:outline-none"
+        className="canvas-text-input block h-full w-full min-w-0 appearance-none border-0 bg-transparent px-0 py-0 text-center leading-[1.05] font-normal shadow-none focus:outline-none"
         data-testid="canvas-text-input"
         key={editingNode.id}
         onBlur={(event) => {

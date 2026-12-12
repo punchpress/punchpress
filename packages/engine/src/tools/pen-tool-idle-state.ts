@@ -11,8 +11,9 @@ import { setHoverPoint } from "./pen-tool-close-target";
 import { getNodeContour, isPenEditableNode } from "./pen-tool-types";
 
 const createAnchorHoverState = (node, target, intent) => {
-  const hoverPoint =
-    getNodeContour(node, target.contourIndex)?.segments[target.segmentIndex]?.point;
+  const hoverPoint = getNodeContour(node, target.contourIndex)?.segments[
+    target.segmentIndex
+  ]?.point;
 
   if (!hoverPoint) {
     return null;
@@ -62,10 +63,8 @@ const resolveIdlePenHoverState = (tool: PenTool, node, point, event = null) => {
       : null;
 
   if (pointTypeToggleTarget) {
-    const segment =
-      getNodeContour(node, pointTypeToggleTarget.contourIndex)?.segments[
-        pointTypeToggleTarget.segmentIndex
-      ];
+    const segment = getNodeContour(node, pointTypeToggleTarget.contourIndex)
+      ?.segments[pointTypeToggleTarget.segmentIndex];
 
     if (!segment) {
       return null;

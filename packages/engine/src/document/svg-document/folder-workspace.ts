@@ -166,7 +166,9 @@ export const buildFolderWorkspaceBundle = async ({
         looseSubtreeIds.add(id);
       }
     }
-    const pasteboardNodes = nodes.filter((node) => looseSubtreeIds.has(node.id));
+    const pasteboardNodes = nodes.filter((node) =>
+      looseSubtreeIds.has(node.id)
+    );
     pasteboardSvg = buildSvgExport(pasteboardNodes, geometryById, {
       background: null,
       editable: true,
@@ -300,8 +302,7 @@ export const parseFolderWorkspace = async (
       externalVisualEdits,
       folderName: folder.folderName,
       fonts: folder.fonts,
-      importedFileCount:
-        manifest.frames.length + (manifest.pasteboard ? 1 : 0),
+      importedFileCount: manifest.frames.length + (manifest.pasteboard ? 1 : 0),
       kind: "loaded",
       nodes: normalized,
       rehydratedFromSourceIds,

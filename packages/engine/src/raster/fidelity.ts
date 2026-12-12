@@ -131,7 +131,10 @@ const compareRasterDabs = (
       differences
     );
 
-    if (actualDab.tip.kind === "sampled" && expectedDab.tip.kind === "sampled") {
+    if (
+      actualDab.tip.kind === "sampled" &&
+      expectedDab.tip.kind === "sampled"
+    ) {
       compareValue(
         `${path}.tip.sampleId`,
         actualDab.tip.sampleId,

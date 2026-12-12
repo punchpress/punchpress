@@ -77,7 +77,8 @@ const server = Bun.serve<SocketData>({
       }
 
       const response = await uploads.handle(request, id);
-      for (const [key, value] of Object.entries(CORS)) response.headers.set(key, value);
+      for (const [key, value] of Object.entries(CORS))
+        response.headers.set(key, value);
       return response;
     }
 
@@ -95,10 +96,14 @@ const server = Bun.serve<SocketData>({
     },
     maxPayloadLength: MAX_MESSAGE_BYTES,
     message: (ws: ServerWebSocket<SocketData>, message) => {
-      rooms.find(ws.data.roomId)?.handleSocketMessage(ws.data.sessionId, message, ws);
+      rooms
+        .find(ws.data.roomId)
+        ?.handleSocketMessage(ws.data.sessionId, message, ws);
     },
     open: (ws: ServerWebSocket<SocketData>) => {
-      rooms.get(ws.data.roomId).handleSocketConnect({ sessionId: ws.data.sessionId, socket: ws });
+      rooms
+        .get(ws.data.roomId)
+        .handleSocketConnect({ sessionId: ws.data.sessionId, socket: ws });
     },
   },
 });
@@ -111,7 +116,7 @@ console.log(`[sync-server] listening on ${publicUrl} (data: ${dataDir})`);
 const shutdown = () => {
   mcp.closeAll();
   rooms.flushAll();
-  server.stop(true);
+  void server.stop(true);
   process.exit(0);
 };
 

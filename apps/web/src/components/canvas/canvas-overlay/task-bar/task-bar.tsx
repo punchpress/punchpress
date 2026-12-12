@@ -100,7 +100,7 @@ const TaskBarButton = ({
   onClick: () => void;
 }) => (
   <Button
-    className="font-normal text-foreground/84"
+    className="text-foreground/84 font-normal"
     onClick={onClick}
     size="toolbar"
     variant="ghost"

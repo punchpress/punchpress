@@ -1,7 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { MarqueeIcon } from "@/components/canvas/tool-glyphs";
 import { ImagesIcon } from "@/components/icons/documents";
-
 import {
   canRunSelectCommand,
   runSelectCommand,

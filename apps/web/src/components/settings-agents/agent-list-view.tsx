@@ -12,10 +12,10 @@ export const AgentListView = () => {
   return (
     <>
       <div className="space-y-1">
-        <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
           Agents
         </h2>
-        <p className="text-(length:--chrome-text) text-muted-foreground">
+        <p className="text-muted-foreground text-(length:--chrome-text)">
           Let coding agents edit your Punch Press documents.
         </p>
       </div>

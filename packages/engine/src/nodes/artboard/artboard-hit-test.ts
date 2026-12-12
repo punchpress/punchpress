@@ -3,11 +3,11 @@ import { isArtboardNode } from "../node-tree";
 export const containsPoint = (bounds, point) => {
   return Boolean(
     bounds &&
-      point &&
-      point.x >= bounds.minX &&
-      point.x <= bounds.maxX &&
-      point.y >= bounds.minY &&
-      point.y <= bounds.maxY
+    point &&
+    point.x >= bounds.minX &&
+    point.x <= bounds.maxX &&
+    point.y >= bounds.minY &&
+    point.y <= bounds.maxY
   );
 };
 

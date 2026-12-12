@@ -1,0 +1,108 @@
+{
+  "allow": {
+    "no-cold-import-in-test": {
+      "apps/web/tests/e2e/canvas2d-raster.spec.ts": 1,
+      "apps/web/tests/editor-contract/workspace/scratchpad-autosave.test.ts": 2,
+      "apps/web/tests/performance/raster-large-image-held-brush.spec.ts": 1
+    },
+    "no-cold-start-in-test": {
+      "apps/web/tests/e2e/sync-room.spec.ts": 1,
+      "packages/render/tests/render-frame.test.ts": 1
+    },
+    "no-conditional-expect": {
+      "apps/desktop/src-electron/index.test.ts": 2,
+      "apps/desktop/src-electron/open-links.test.ts": 4,
+      "apps/web/tests/e2e/text-arch-path.spec.ts": 1,
+      "apps/web/tests/e2e/text-slant-path.spec.ts": 3,
+      "apps/web/tests/e2e/text-wave-path.spec.ts": 2,
+      "apps/web/tests/editor-contract/group-contiguity.test.ts": 2
+    },
+    "no-fixed-sleep": {
+      "apps/desktop/src-electron/document-opening.test.ts": 4,
+      "apps/desktop/src-electron/helpers/app-updater.test.ts": 1,
+      "apps/desktop/tests/performance/idle-slow-frame.spec.ts": 2,
+      "apps/web/tests/e2e/appearance-panel.spec.ts": 3,
+      "apps/web/tests/e2e/effects-panel.spec.ts": 1,
+      "apps/web/tests/e2e/font-access-preservation.spec.ts": 1,
+      "apps/web/tests/e2e/helpers/editor.ts": 1,
+      "apps/web/tests/e2e/high-zoom-pixel-grid.spec.ts": 2,
+      "apps/web/tests/e2e/mask-canvas.spec.ts": 1,
+      "apps/web/tests/e2e/raster-space-pan-presentation.spec.ts": 1,
+      "apps/web/tests/e2e/selection-drag-threshold.spec.ts": 1,
+      "apps/web/tests/e2e/shape-node-transform.spec.ts": 1,
+      "apps/web/tests/e2e/svg-import.spec.ts": 1,
+      "apps/web/tests/e2e/sync-room.spec.ts": 1,
+      "apps/web/tests/e2e/text-node-rotate.spec.ts": 2,
+      "apps/web/tests/e2e/viewport-wheel-pan.spec.ts": 1,
+      "apps/web/tests/editor-contract/collaboration/collaborators-presence.test.ts": 3,
+      "apps/web/tests/editor-contract/pixel-selection-color-sampling.test.ts": 3,
+      "apps/web/tests/editor-contract/pixel-selection-generative-fill.test.ts": 3,
+      "apps/web/tests/editor-contract/pixel-selection-lasso.test.ts": 1,
+      "apps/web/tests/editor-contract/pixel-selection-sampling-races.test.ts": 5,
+      "apps/web/tests/editor-contract/pixel-selection-select-subject.test.ts": 1,
+      "apps/web/tests/editor-contract/sync/raster-checkpoint.test.ts": 4,
+      "apps/web/tests/editor-contract/sync/sync-client-rebase.test.ts": 2,
+      "apps/web/tests/editor-contract/sync/sync-room-convergence.test.ts": 1,
+      "apps/web/tests/editor-contract/workspace/scratchpad-autosave.test.ts": 15,
+      "apps/web/tests/performance/helpers/idle-slow-frame.ts": 1,
+      "apps/web/tests/performance/idle-slow-frame.spec.ts": 2,
+      "apps/web/tests/performance/large-svg-held-drag.spec.ts": 2
+    },
+    "no-flake-masking": {
+      "apps/desktop/tests/performance/dense-svg-pointer-drag.spec.ts": 1,
+      "apps/desktop/tests/performance/idle-slow-frame.spec.ts": 1,
+      "apps/web/tests/e2e/appearance-visual-sweep.spec.ts": 2,
+      "apps/web/tests/e2e/drop-shadow-sweep.spec.ts": 1,
+      "apps/web/tests/e2e/group-presentation-clip.spec.ts": 1,
+      "apps/web/tests/e2e/group-presentation-raster.spec.ts": 1,
+      "apps/web/tests/e2e/raster-space-pan-presentation.spec.ts": 1,
+      "apps/web/tests/e2e/stroke-alignment-sweep.spec.ts": 1,
+      "apps/web/tests/e2e/sync-room.spec.ts": 1,
+      "apps/web/tests/performance/benchmark-runner.spec.ts": 1,
+      "apps/web/tests/performance/drag-render-path.spec.ts": 1,
+      "apps/web/tests/performance/idle-overlays-render-path.spec.ts": 1,
+      "apps/web/tests/performance/idle-slow-frame.spec.ts": 1,
+      "apps/web/tests/performance/large-svg-held-drag.spec.ts": 1,
+      "apps/web/tests/performance/new-layer-brush-startup.spec.ts": 1,
+      "apps/web/tests/performance/raster-frame-edge-input.spec.ts": 1,
+      "apps/web/tests/performance/raster-large-image-held-brush.spec.ts": 4,
+      "packages/render/tests/render-frame.test.ts": 1
+    },
+    "no-parameter-branch": {
+      "apps/web/tests/editor-contract/unresolved-document-fonts.test.ts": 1
+    },
+    "no-silent-catch": {
+      "apps/desktop/mcpb/server/index.cjs": 1,
+      "apps/desktop/src-electron/agent-setup/agent-config-edit.ts": 1,
+      "apps/desktop/src-electron/mcp/mcp-server.ts": 1,
+      "apps/sync-server/src/mcp.ts": 2,
+      "apps/web/src/components/canvas/composite/composite-sources.ts": 1,
+      "apps/web/src/components/editor/desktop-update-indicator.tsx": 1,
+      "apps/web/src/components/panels/properties/text-fields.tsx": 1,
+      "apps/web/src/hooks/use-desktop-update-status.ts": 1,
+      "apps/web/src/sound/interface-audio.ts": 1,
+      "packages/engine/src/managers/font-manager.ts": 1
+    },
+    "no-unsignaled-poll": {
+      "apps/web/tests/editor-contract/sync/agent-peer-room.test.ts": 1,
+      "apps/web/tests/editor-contract/sync/raster-checkpoint.test.ts": 1,
+      "apps/web/tests/editor-contract/sync/room-node-tree-validation.test.ts": 1,
+      "apps/web/tests/editor-contract/sync/sync-room-convergence.test.ts": 1,
+      "apps/web/tests/performance/helpers/idle-slow-frame.ts": 1
+    }
+  },
+  "noTestDoublesLegacyFiles": [
+    "apps/desktop/src-electron/document-files.test.ts",
+    "apps/desktop/src-electron/helpers/app-updater.test.ts",
+    "apps/web/tests/e2e/continuous-zoom-raster.spec.ts",
+    "apps/web/tests/e2e/mask-canvas.spec.ts",
+    "apps/web/tests/editor-contract/platform/local-fonts.test.ts",
+    "apps/web/tests/editor-contract/platform/web-document-files.test.ts",
+    "apps/web/tests/editor-contract/svg-import-headless.test.ts",
+    "apps/web/tests/editor-contract/sync/agent-peer-room.test.ts",
+    "apps/web/tests/editor-contract/sync/raster-checkpoint.test.ts",
+    "apps/web/tests/editor-contract/sync/room-node-tree-validation.test.ts",
+    "apps/web/tests/editor-contract/sync/sync-client-rebase.test.ts",
+    "apps/web/tests/performance/unit/performance-controller.test.ts"
+  ]
+}

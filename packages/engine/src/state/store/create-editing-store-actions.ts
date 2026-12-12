@@ -1,6 +1,6 @@
+import { remapCharacterStyles } from "../../nodes/text/character-styles";
 import { measurePerf } from "../../perf/perf-hooks";
 import { PERF_SPANS } from "../../perf/perf-labels";
-import { remapCharacterStyles } from "../../nodes/text/character-styles";
 import { commitEditingState, finalizeEditingState } from "./editing-state";
 import {
   enterTextEditingInteractionState,
@@ -175,9 +175,10 @@ export const createEditingStoreActions = (set) => {
             }
 
             return {
-              activeLayerId:
-                nextSelectedNodeIds.at(-1) || state.activeLayerId,
-              ...(preservesPathEditing ? {} : exitPathEditingInteractionState()),
+              activeLayerId: nextSelectedNodeIds.at(-1) || state.activeLayerId,
+              ...(preservesPathEditing
+                ? {}
+                : exitPathEditingInteractionState()),
               pathEditingNodeId: preservesPathEditing
                 ? state.pathEditingNodeId
                 : null,
@@ -221,9 +222,8 @@ export const createEditingStoreActions = (set) => {
 
         return {
           activeLayerId:
-            (removesSelectedNode
-              ? nextSelectedNodeIds.at(-1)
-              : nodeId) || state.activeLayerId,
+            (removesSelectedNode ? nextSelectedNodeIds.at(-1) : nodeId) ||
+            state.activeLayerId,
           ...(preservesPathEditing ? {} : exitPathEditingInteractionState()),
           pathEditingNodeId: preservesPathEditing
             ? state.pathEditingNodeId

@@ -225,47 +225,46 @@ describe("presses inside an existing selection", () => {
     expect(editor.selectedNodeIds).toEqual(["compound"]);
   });
 
-  test.each([
-    "no fills",
-    "a hidden fill",
-    "a 0% fill",
-  ])("a stroke-only boolean result (%s) takes clicks only on its stroke", (fillCase) => {
-    const fills = {
-      "a 0% fill": [solid("fill", "#ff0000", 0)],
-      "a hidden fill": [{ ...solid("fill", "#ff0000"), enabled: false }],
-      "no fills": [],
-    }[fillCase];
-    const outlined = (node, scale) => ({
-      ...node,
-      appearance: { fills, strokes: [strokeLayer("stroke", 10)] },
-      transform: { ...node.transform, scaleX: scale, scaleY: scale },
-    });
-    const editor = createEditor([
-      {
-        ...createSquareNode("below", 300, 300),
-        transform: { rotation: 0, scaleX: 4, scaleY: 4, x: 300, y: 300 },
-      },
-      {
-        id: "outline",
-        name: "Outline",
-        parentId: "root",
-        pathComposition: "unite",
-        transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
-        type: "vector",
-        visible: true,
-      },
-      outlined(createSquareNode("outline-a", 280, 300, "outline"), 2),
-      outlined(createSquareNode("outline-b", 320, 300, "outline"), 2),
-    ]);
+  test.each(["no fills", "a hidden fill", "a 0% fill"])(
+    "a stroke-only boolean result (%s) takes clicks only on its stroke",
+    (fillCase) => {
+      const fills = {
+        "a 0% fill": [solid("fill", "#ff0000", 0)],
+        "a hidden fill": [{ ...solid("fill", "#ff0000"), enabled: false }],
+        "no fills": [],
+      }[fillCase];
+      const outlined = (node, scale) => ({
+        ...node,
+        appearance: { fills, strokes: [strokeLayer("stroke", 10)] },
+        transform: { ...node.transform, scaleX: scale, scaleY: scale },
+      });
+      const editor = createEditor([
+        {
+          ...createSquareNode("below", 300, 300),
+          transform: { rotation: 0, scaleX: 4, scaleY: 4, x: 300, y: 300 },
+        },
+        {
+          id: "outline",
+          name: "Outline",
+          parentId: "root",
+          pathComposition: "unite",
+          transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 },
+          type: "vector",
+          visible: true,
+        },
+        outlined(createSquareNode("outline-a", 280, 300, "outline"), 2),
+        outlined(createSquareNode("outline-b", 320, 300, "outline"), 2),
+      ]);
 
-    editor.select("below");
-    editor.clickInsideSelection({ x: 300, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+      editor.select("below");
+      editor.clickInsideSelection({ x: 300, y: 300 });
+      expect(editor.selectedNodeIds).toEqual(["below"]);
 
-    // Left edge of the united outline sits at x = 240.
-    editor.clickInsideSelection({ x: 242, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["outline"]);
-  });
+      // Left edge of the united outline sits at x = 240.
+      editor.clickInsideSelection({ x: 242, y: 300 });
+      expect(editor.selectedNodeIds).toEqual(["outline"]);
+    }
+  );
 
   test("inside a drilled group, clicks resolve vector children like normal targeting", () => {
     const editor = createEditor([

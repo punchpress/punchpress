@@ -55,7 +55,7 @@ export const DesktopUpdateIndicator = () => {
     return (
       <output
         aria-live="polite"
-        className="no-drag text-(length:--chrome-text) pointer-events-auto flex h-full shrink-0 items-center gap-1.5 pr-3"
+        className="no-drag pointer-events-auto flex h-full shrink-0 items-center gap-1.5 pr-3 text-(length:--chrome-text)"
       >
         <GlyphView
           className={cn(

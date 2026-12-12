@@ -6,7 +6,12 @@ import { SAFE_ID, writeAtomically } from "./rooms";
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
 // Raster image types only: anything a browser would render as a document
 // (HTML, SVG) served from this origin could run script.
-const IMAGE_TYPES = new Set(["image/gif", "image/jpeg", "image/png", "image/webp"]);
+const IMAGE_TYPES = new Set([
+  "image/gif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 
 // tldraw `simple-server-example/assets.ts`: bytes on disk by id, content
 // type beside them. Ids are single path segments, so no traversal.
@@ -16,7 +21,10 @@ export const createUploads = (dataDir: string) => {
 
   const save = async (id: string, blob: Blob) => {
     writeAtomically(join(dir, id), new Uint8Array(await blob.arrayBuffer()));
-    writeAtomically(join(dir, `${id}.type`), blob.type || "application/octet-stream");
+    writeAtomically(
+      join(dir, `${id}.type`),
+      blob.type || "application/octet-stream"
+    );
   };
 
   return {
@@ -75,7 +83,9 @@ export const createUploads = (dataDir: string) => {
         return new Response(Bun.file(join(dir, id)), {
           headers: {
             "cache-control": "public, max-age=31536000, immutable",
-            "content-type": IMAGE_TYPES.has(type) ? type : "application/octet-stream",
+            "content-type": IMAGE_TYPES.has(type)
+              ? type
+              : "application/octet-stream",
             "x-content-type-options": "nosniff",
           },
         });

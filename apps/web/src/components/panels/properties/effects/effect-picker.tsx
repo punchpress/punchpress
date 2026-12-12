@@ -105,7 +105,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
           return (
             <Button
               aria-label={effectRecipeLabels[recipe]}
-              className="h-auto min-w-0 flex-col items-stretch gap-1 rounded-lg p-1 text-left text-xs hover:bg-accent"
+              className="hover:bg-accent h-auto min-w-0 flex-col items-stretch gap-1 rounded-lg p-1 text-left text-xs"
               disabled={disabled}
               key={recipe}
               onClick={() => {

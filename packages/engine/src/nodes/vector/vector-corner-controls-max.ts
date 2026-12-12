@@ -35,7 +35,10 @@ const getContourLogicalCornerVertices = (
       segmentIndex,
     });
 
-    if ((control as any)?.kind !== "detected" || (control as any).startIndex !== segmentIndex) {
+    if (
+      (control as any)?.kind !== "detected" ||
+      (control as any).startIndex !== segmentIndex
+    ) {
       return;
     }
 

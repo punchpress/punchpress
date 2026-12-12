@@ -61,6 +61,7 @@ configurePrivilegedStaticAppScheme();
 
 const mainWindowController = createMainWindowController();
 
+// oxlint-disable-next-line prefer-const -- forward-declared for handlers registered before controller init
 let documentOpeningController: ReturnType<
   typeof createDocumentOpeningController
 >;

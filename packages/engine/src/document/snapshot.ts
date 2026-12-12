@@ -1,4 +1,3 @@
-import { areRecordsEqual, type LaneOptions, MAIN_LANE } from "@punchpress/store";
 import {
   createPunchStore,
   findRecordIssues,
@@ -8,8 +7,13 @@ import {
   type PunchSnapshot,
   punchSchema,
 } from "@punchpress/punch-schema";
-import { NodeProjection } from "./records/node-projection";
+import {
+  areRecordsEqual,
+  type LaneOptions,
+  MAIN_LANE,
+} from "@punchpress/store";
 import type { HistoryEffect } from "../history/history-manager";
+import { NodeProjection } from "./records/node-projection";
 import { writeNodesToStore } from "./records/write-nodes";
 
 // tldraw `TLEditorSnapshot.ts` (`getSnapshot` / `loadSnapshot`), document
@@ -73,7 +77,10 @@ export const getSnapshotWithNodes = (
     store,
   });
 
-  return { schema: punchSchema.serialize(), store: withoutUnusedAssets(store.serialize("document")) };
+  return {
+    schema: punchSchema.serialize(),
+    store: withoutUnusedAssets(store.serialize("document")),
+  };
 };
 
 export interface DocumentSaveCheckpoint {
@@ -93,7 +100,10 @@ export const isDocumentDirty = (editor) => {
     return false;
   }
 
-  if (editor.dirtyCache?.records === records && editor.dirtyCache.saved === saved) {
+  if (
+    editor.dirtyCache?.records === records &&
+    editor.dirtyCache.saved === saved
+  ) {
     return editor.dirtyCache.isDirty;
   }
 
@@ -108,7 +118,9 @@ const haveSameEffects = (
   a: readonly HistoryEffect[],
   b: readonly HistoryEffect[]
 ) => {
-  return a.length === b.length && a.every((effect, index) => effect === b[index]);
+  return (
+    a.length === b.length && a.every((effect, index) => effect === b[index])
+  );
 };
 
 // Presence and session records change without touching the file.

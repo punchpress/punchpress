@@ -54,9 +54,9 @@ const ActiveCommentsOverlay = () => {
 const selectHasActiveComments = (editor, state) =>
   Boolean(
     state.comments.openThreadId ||
-      state.comments.pending ||
-      state.comments.regionDraft ||
-      editor.getCommentThreads().length > 0
+    state.comments.pending ||
+    state.comments.regionDraft ||
+    editor.getCommentThreads().length > 0
   );
 
 const selectCommentUi = (_, state) => state.comments;

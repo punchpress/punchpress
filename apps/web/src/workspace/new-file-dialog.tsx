@@ -202,5 +202,5 @@ export const NewFileDialog = ({ onCreate, onOpenChange, open }) => {
 };
 
 const SelectedCheck = () => (
-  <CheckIcon className="size-(--chrome-icon) shrink-0 text-primary" />
+  <CheckIcon className="text-primary size-(--chrome-icon) shrink-0" />
 );

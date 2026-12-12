@@ -904,9 +904,9 @@ const getVectorOverlayInkCountAroundTarget = (page, padding = 20) => {
     const target = document.querySelector(".canvas-vector-path-target");
     const canvas = document.querySelector(".canvas-vector-paper");
 
-    if (
-      !(target instanceof HTMLElement && canvas instanceof HTMLCanvasElement)
-    ) {
+    if (!(
+      target instanceof HTMLElement && canvas instanceof HTMLCanvasElement
+    )) {
       return null;
     }
 

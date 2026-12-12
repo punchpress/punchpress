@@ -1,6 +1,5 @@
 import { PERF_COUNTERS } from "@punchpress/engine";
 import { SettingsIcon } from "@/components/icons/editing";
-
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
 import { BrushFields } from "../../../panels/properties/brush-fields";
@@ -28,7 +27,7 @@ export const CardProperties = () => {
       className="studio-inspector flex max-h-full min-h-0 flex-col overflow-y-auto"
       data-properties-panel=""
     >
-      <h2 className="text-(length:--chrome-text) flex h-(--panel-heading-height) shrink-0 items-center gap-1.5 px-(--panel-px) font-semibold">
+      <h2 className="flex h-(--panel-heading-height) shrink-0 items-center gap-1.5 px-(--panel-px) text-(length:--chrome-text) font-semibold">
         <SettingsIcon size={14} />
         Properties
       </h2>

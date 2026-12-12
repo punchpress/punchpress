@@ -1,7 +1,7 @@
+import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getNodeTransformForPinnedWorldPoint } from "../primitives/rotation";
 import type { RasterRect } from "../raster/contracts";
-import { shiftMask } from "../masks/mask-rebase";
 import { getCroppedImageNode } from "../raster/crop";
 import { translateMask } from "./mask";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";
@@ -30,7 +30,10 @@ export const cropToSelection = (editor) => {
   const reselect = translateMask(mask, -x, -y, { height, width });
 
   editor.getState().updateNodeById(node.id, () => cropped);
-  editor.commitHistoryStep(mark, editor.pixelSelection.deselectInStep(reselect));
+  editor.commitHistoryStep(
+    mark,
+    editor.pixelSelection.deselectInStep(reselect)
+  );
   return true;
 };
 

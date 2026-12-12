@@ -84,7 +84,9 @@ const getMergedGlyphContours = (layout) => {
     /** @type {Array<{ closed: boolean, points: Array<{ x: number, y: number }> }>} */ ([]);
 
   for (const glyph of layout.glyphs) {
-    contours.push(...translateContours(glyph.contours, glyph.baseX, glyph.baseY));
+    contours.push(
+      ...translateContours(glyph.contours, glyph.baseX, glyph.baseY)
+    );
   }
 
   return contours;

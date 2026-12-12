@@ -337,13 +337,11 @@ test("resizes an imported JPEG from its natural plane in one high-quality step",
       node.id
     )?.canvas;
 
-    if (
-      !(
-        startingCanvas &&
-        startingCanvas.width === 2000 &&
-        startingCanvas.height === 2000
-      )
-    ) {
+    if (!(
+      startingCanvas &&
+      startingCanvas.width === 2000 &&
+      startingCanvas.height === 2000
+    )) {
       throw new Error("Expected the natural imported Raster plane");
     }
 

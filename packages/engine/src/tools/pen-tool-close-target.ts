@@ -2,7 +2,11 @@ import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../nodes/vector/interaction
 import { round } from "../primitives/math";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
-import { getNodeContour, isPenEditableNode, isSamePoint } from "./pen-tool-types";
+import {
+  getNodeContour,
+  isPenEditableNode,
+  isSamePoint,
+} from "./pen-tool-types";
 
 export const resolveCloseTarget = (
   tool: PenTool,

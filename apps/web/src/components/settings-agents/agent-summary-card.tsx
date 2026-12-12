@@ -1,5 +1,4 @@
 import type { Glyph } from "@/components/icons/icon";
-
 import { AgentTile } from "./agent-tile";
 import { SettingsGroup } from "./settings-group";
 

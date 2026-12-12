@@ -689,9 +689,8 @@ test("the canvas placement boundary retains coalesced brush samples", async ({
   await gotoEditor(page);
 
   const result = await page.evaluate(async () => {
-    const { startCanvasToolPlacementSession } = await import(
-      "/src/components/canvas/canvas-tool-placement-session.ts"
-    );
+    const { startCanvasToolPlacementSession } =
+      await import("/src/components/canvas/canvas-tool-placement-session.ts");
     const target = document.createElement("div");
     const updates: Array<{ x: number; y: number }> = [];
     let completed = false;

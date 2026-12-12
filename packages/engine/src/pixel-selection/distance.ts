@@ -74,8 +74,7 @@ const transformLine = (
   z[1] = Infinity;
 
   for (let q = 1; q < n; q += 1) {
-    let s =
-      (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
 
     while (s <= z[k]) {
       k -= 1;

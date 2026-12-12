@@ -43,7 +43,7 @@ export const getAnchorWorldPoint = (
       return { x: anchor.x, y: anchor.y };
     case "region":
       return getRegionPinPoint(anchor);
-    default:
+    case "page":
       return null;
   }
 };

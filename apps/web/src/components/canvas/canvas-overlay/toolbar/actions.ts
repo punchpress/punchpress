@@ -20,14 +20,12 @@ interface SelectionToolbarAction {
 }
 
 const getPathEditingToolbarActions = (editor, state) => {
-  if (
-    !(
-      state.selectedNode &&
-      state.canEditPath &&
-      state.hasPathEditingMode &&
-      state.isPathEditing
-    )
-  ) {
+  if (!(
+    state.selectedNode &&
+    state.canEditPath &&
+    state.hasPathEditingMode &&
+    state.isPathEditing
+  )) {
     return [];
   }
 
@@ -36,8 +34,8 @@ const getPathEditingToolbarActions = (editor, state) => {
   const hasSelectedPathPoints = selectedPathPoints.length > 0;
   const suppressAnchorPointActions = Boolean(
     hasSelectedPathPoints &&
-      selectedPathPoints.length === 1 &&
-      state.selectedPathPointCornerControlKind === "detected"
+    selectedPathPoints.length === 1 &&
+    state.selectedPathPointCornerControlKind === "detected"
   );
   const actions: SelectionToolbarAction[] = [];
 
@@ -172,14 +170,12 @@ const getPathEditingToolbarActions = (editor, state) => {
 };
 
 const getPathModeToolbarActions = (editor, state) => {
-  if (
-    !(
-      state.selectedNode &&
-      state.canEditPath &&
-      state.hasPathEditingMode &&
-      !state.isPathEditing
-    )
-  ) {
+  if (!(
+    state.selectedNode &&
+    state.canEditPath &&
+    state.hasPathEditingMode &&
+    !state.isPathEditing
+  )) {
     return [];
   }
 

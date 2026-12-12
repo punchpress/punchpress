@@ -63,10 +63,10 @@ export const SettingsExportTargetsPanel = () => {
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+          <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
             Export Targets
           </h2>
-          <p className="text-(length:--chrome-text) text-muted-foreground">
+          <p className="text-muted-foreground text-(length:--chrome-text)">
             Send selected frames to local scripts or CLI tools.
           </p>
         </div>
@@ -79,15 +79,15 @@ export const SettingsExportTargetsPanel = () => {
       {targets.length === 0 ? (
         <SettingsGroup.Root>
           <SettingsGroup.Row className="flex-col items-start gap-2 py-4">
-            <div className="flex items-center gap-2 text-foreground">
+            <div className="text-foreground flex items-center gap-2">
               <TerminalIcon className="size-4 opacity-70" />
               <span className="text-(length:--chrome-text) font-medium">
                 No export targets yet
               </span>
             </div>
-            <p className="text-(length:--chrome-text-sm) text-muted-foreground">
+            <p className="text-muted-foreground text-(length:--chrome-text-sm)">
               Configure a CLI command such as{" "}
-              <code className="font-mono text-foreground">
+              <code className="text-foreground font-mono">
                 {'my-tool publish "{dir}"'}
               </code>{" "}
               to publish selected frames directly from the Frame context menu or
@@ -109,7 +109,7 @@ export const SettingsExportTargetsPanel = () => {
                       <code className="truncate font-mono">
                         {target.command}
                       </code>
-                      <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-medium text-[10px] text-muted-foreground">
+                      <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
                         {formatIncludedOutputs(target)}
                       </span>
                     </span>

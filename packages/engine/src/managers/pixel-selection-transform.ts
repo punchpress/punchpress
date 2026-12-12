@@ -137,12 +137,10 @@ export class PixelSelectionTransform {
     }
 
     return {
-      handles: getTransformHandles(session.box).map(
-        ({ handle, point }) => ({
-          handle,
-          point: applyMatrixToPoint(planeToWorld, point),
-        })
-      ),
+      handles: getTransformHandles(session.box).map(({ handle, point }) => ({
+        handle,
+        point: applyMatrixToPoint(planeToWorld, point),
+      })),
     };
   }
 

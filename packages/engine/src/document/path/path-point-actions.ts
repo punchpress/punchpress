@@ -1,5 +1,5 @@
-import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
+import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import {
   deleteVectorPoint as deleteVectorPointOnContours,
   setVectorPointType as setVectorPointTypeOnContours,
@@ -178,7 +178,8 @@ export const insertVectorPoint = (editor, nodeId, target) => {
         }
 
         const baseContours = getPathNodeContours(currentNode);
-        const inheritedCornerRadius = getUniformVectorCornerRadius(baseContours);
+        const inheritedCornerRadius =
+          getUniformVectorCornerRadius(baseContours);
         const insertedContours = insertVectorPointOnContours(baseContours, {
           ...target,
           segments: target.segments,
@@ -308,13 +309,10 @@ export const deleteVectorPoint = (editor, nodeId, point) => {
   }
 
   if (node.type === "path") {
-    const result = deleteVectorPointOnContours(
-      getPathNodeContours(node),
-      {
-        contourIndex: point.contourIndex,
-        segmentIndex: point.segmentIndex,
-      }
-    );
+    const result = deleteVectorPointOnContours(getPathNodeContours(node), {
+      contourIndex: point.contourIndex,
+      segmentIndex: point.segmentIndex,
+    });
 
     editor.run(() => {
       if (result.contours.length === 0) {

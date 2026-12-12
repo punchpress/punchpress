@@ -1,4 +1,3 @@
-import { getContrastTextPatch } from "../placement/text-contrast-fill";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { createDefaultArtboardNode } from "../nodes/artboard/model";
 import { createDefaultPathNode } from "../nodes/path/model";
@@ -13,6 +12,7 @@ import {
   fitFirstAddedNode,
   shouldFitFirstAddedNode,
 } from "../placement/first-add-fit";
+import { getContrastTextPatch } from "../placement/text-contrast-fill";
 
 export const addArtboardNode = (editor, point) => {
   finishEditingIfNeeded(editor);

@@ -33,9 +33,9 @@ const getBrushCursorSize = (editor, toolId: string): number | null => {
 const isBrushCursorTarget = (target: EventTarget | null) => {
   return Boolean(
     target instanceof Element &&
-      target.closest(
-        [".canvas-surface", ".canvas-node", ".canvas-vector-paper"].join(",")
-      )
+    target.closest(
+      [".canvas-surface", ".canvas-node", ".canvas-vector-paper"].join(",")
+    )
   );
 };
 
@@ -232,11 +232,11 @@ const ActiveBrushCursor = ({
       : null;
   const disabled = Boolean(
     targetRevision &&
-      point &&
-      isRasterTool(activeTool) &&
-      !resizeAnchor &&
-      !editor.currentTool.hasActiveSession?.() &&
-      !editor.canPaintAt(point, activeTool)
+    point &&
+    isRasterTool(activeTool) &&
+    !resizeAnchor &&
+    !editor.currentTool.hasActiveSession?.() &&
+    !editor.canPaintAt(point, activeTool)
   );
   const enabled = Boolean(
     position && brushSize && hasBrushCursor(activeTool) && !disabled

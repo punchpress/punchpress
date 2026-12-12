@@ -55,10 +55,10 @@ const getTransformFlags = ({
       ),
       isResizable: Boolean(
         canTransform &&
-          selectedNode &&
-          selectedEditCapabilities &&
-          !editingNodeId &&
-          !isTextPathPositioning
+        selectedNode &&
+        selectedEditCapabilities &&
+        !editingNodeId &&
+        !isTextPathPositioning
       ),
       isRotatable: false,
     };
@@ -66,19 +66,21 @@ const getTransformFlags = ({
 
   return {
     isDraggable: Boolean(
-      canTransform && Boolean(selectedNode || hasGroupSelection) && !editingNodeId
+      canTransform &&
+      Boolean(selectedNode || hasGroupSelection) &&
+      !editingNodeId
     ),
     isResizable: Boolean(
       canTransform &&
-        (hasGroupSelection ? selectedBounds : selectedNode) &&
-        (hasGroupSelection || (selectedNode && selectedEditCapabilities)) &&
-        !editingNodeId
+      (hasGroupSelection ? selectedBounds : selectedNode) &&
+      (hasGroupSelection || (selectedNode && selectedEditCapabilities)) &&
+      !editingNodeId
     ),
     isRotatable: Boolean(
       canTransform &&
-        !hasArtboardSelection &&
-        (hasGroupSelection ? selectedBounds : selectedEditCapabilities) &&
-        !editingNodeId
+      !hasArtboardSelection &&
+      (hasGroupSelection ? selectedBounds : selectedEditCapabilities) &&
+      !editingNodeId
     ),
   };
 };
@@ -99,11 +101,7 @@ const getFrameCenter = (frame) => {
   };
 };
 
-const buildVectorChildGhostTransform = ({
-  childFrame,
-  frame,
-  parentFrame,
-}) => {
+const buildVectorChildGhostTransform = ({ childFrame, frame, parentFrame }) => {
   const rotation = getFrameRotationDegrees(frame);
   const frameCenter = getFrameCenter(frame);
   const toOverlayPoint = (point) => {
@@ -145,10 +143,7 @@ const getVectorChildSelectionGhostPreview = ({
   }
 
   const childFrame = getNodeWorldTransform(node, geometry.bbox);
-  const parentFrame = getNodeWorldTransform(
-    parentNode,
-    parentGeometry.bbox
-  );
+  const parentFrame = getNodeWorldTransform(parentNode, parentGeometry.bbox);
   const transform = buildVectorChildGhostTransform({
     childFrame,
     frame,
@@ -277,13 +272,11 @@ export const getHoveredNodePreview = (editor) => {
 export const getCanvasTransformOverlayState = (editor) => {
   const state = editor.getState();
 
-  if (
-    !(
-      (state.activeTool === "pointer" || state.activeTool === "node") &&
-      !state.editingNodeId &&
-      !state.isTextPathPositioning
-    )
-  ) {
+  if (!(
+    (state.activeTool === "pointer" || state.activeTool === "node") &&
+    !state.editingNodeId &&
+    !state.isTextPathPositioning
+  )) {
     return null;
   }
 
@@ -307,8 +300,8 @@ export const getCanvasTransformOverlayState = (editor) => {
     Boolean(selectedNode?.id && isGroupNode(selectedNode));
   const isPathEditingSelection = Boolean(
     !hasGroupSelection &&
-      selectedNode?.id &&
-      state.pathEditingNodeId === selectedNode.id
+    selectedNode?.id &&
+    state.pathEditingNodeId === selectedNode.id
   );
   const { isDraggable, isResizable, isRotatable } = getTransformFlags({
     activeTool: state.activeTool,

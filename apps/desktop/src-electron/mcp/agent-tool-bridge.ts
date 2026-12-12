@@ -9,7 +9,12 @@ const CALL_TIMEOUT_MS = 30_000;
 
 export type AgentBridgeRequest =
   | { kind: "config" }
-  | { kind: "call"; agent: { id: string; name: string }; name: string; args: unknown }
+  | {
+      kind: "call";
+      agent: { id: string; name: string };
+      name: string;
+      args: unknown;
+    }
   | { kind: "session-closed"; agent: { id: string; name: string } };
 
 interface Pending {
@@ -21,7 +26,9 @@ interface Pending {
 // Paper's `bridge.call`: the MCP server lives in main, the editor in the
 // renderer. Each request gets an id and one reply; a window that is gone,
 // reloading, or silent fails the call instead of hanging the agent.
-export const createAgentToolBridge = (getRenderer: () => WebContents | null) => {
+export const createAgentToolBridge = (
+  getRenderer: () => WebContents | null
+) => {
   const pending = new Map<string, Pending>();
 
   const rejectAll = (reason: string) => {
@@ -32,22 +39,29 @@ export const createAgentToolBridge = (getRenderer: () => WebContents | null) => 
     }
   };
 
-  ipcMain.on(AGENT_TOOL_RESULT_CHANNEL, (event, requestId: string, reply: { ok: boolean; value?: unknown; error?: string }) => {
-    const call = pending.get(requestId);
+  ipcMain.on(
+    AGENT_TOOL_RESULT_CHANNEL,
+    (
+      event,
+      requestId: string,
+      reply: { ok: boolean; value?: unknown; error?: string }
+    ) => {
+      const call = pending.get(requestId);
 
-    if (!call || event.sender !== getRenderer()) {
-      return;
+      if (!call || event.sender !== getRenderer()) {
+        return;
+      }
+
+      clearTimeout(call.timer);
+      pending.delete(requestId);
+
+      if (reply.ok) {
+        call.resolve(reply.value);
+      } else {
+        call.reject(new Error(reply.error ?? "The editor failed the call."));
+      }
     }
-
-    clearTimeout(call.timer);
-    pending.delete(requestId);
-
-    if (reply.ok) {
-      call.resolve(reply.value);
-    } else {
-      call.reject(new Error(reply.error ?? "The editor failed the call."));
-    }
-  });
+  );
 
   const watched = new WeakSet<WebContents>();
 
@@ -56,7 +70,9 @@ export const createAgentToolBridge = (getRenderer: () => WebContents | null) => 
       const renderer = getRenderer();
 
       if (!renderer || renderer.isDestroyed()) {
-        return Promise.reject(new Error("Punch Press has no open window. Open one and retry."));
+        return Promise.reject(
+          new Error("Punch Press has no open window. Open one and retry.")
+        );
       }
 
       if (!watched.has(renderer)) {
@@ -66,8 +82,12 @@ export const createAgentToolBridge = (getRenderer: () => WebContents | null) => 
             rejectAll("The editor reloaded during the call. Retry.");
           }
         });
-        renderer.on("render-process-gone", () => rejectAll("The editor crashed during the call. Retry."));
-        renderer.on("destroyed", () => rejectAll("The window closed during the call."));
+        renderer.on("render-process-gone", () =>
+          rejectAll("The editor crashed during the call. Retry.")
+        );
+        renderer.on("destroyed", () =>
+          rejectAll("The window closed during the call.")
+        );
       }
 
       const requestId = randomUUID();

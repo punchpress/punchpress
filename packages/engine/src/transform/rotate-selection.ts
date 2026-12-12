@@ -1,17 +1,17 @@
-import { carryMasks, rotateAbout } from "../masks/mask-rebase";
 import {
   getBakedEffectContainers,
   rotateEffects,
 } from "../effects/effect-transform";
+import { carryMasks, rotateAbout } from "../masks/mask-rebase";
+import { isContainerNode } from "../nodes/node-tree";
+import { measurePerf } from "../perf/perf-hooks";
+import { PERF_SPANS } from "../perf/perf-labels";
+import { round } from "../primitives/math";
 import {
   getLocalBoundsCenter,
   getRotatedNodeUpdate,
   rotatePointAround,
 } from "../primitives/rotation";
-import { isContainerNode } from "../nodes/node-tree";
-import { measurePerf } from "../perf/perf-hooks";
-import { PERF_SPANS } from "../perf/perf-labels";
-import { round } from "../primitives/math";
 import {
   applyMatrixToPoint,
   IDENTITY_MATRIX,
@@ -32,7 +32,8 @@ const getParentWorldMatrix = (editor, node, baseNodes) => {
   let currentParentId = node?.parentId;
 
   while (currentParentId && currentParentId !== "root") {
-    const parentNode = baseNodes.get(currentParentId) || editor.getNode(currentParentId);
+    const parentNode =
+      baseNodes.get(currentParentId) || editor.getNode(currentParentId);
 
     if (!parentNode) {
       break;
@@ -50,7 +51,10 @@ const getParentWorldMatrix = (editor, node, baseNodes) => {
   }
 
   return ancestors.reverse().reduce((matrix, ancestor) => {
-    return multiplyMatrix(matrix, getNodeLocalMatrix(ancestor.node, ancestor.bbox));
+    return multiplyMatrix(
+      matrix,
+      getNodeLocalMatrix(ancestor.node, ancestor.bbox)
+    );
   }, IDENTITY_MATRIX);
 };
 
@@ -113,7 +117,7 @@ const getRotateSelectionCenter = (
   requestedNodeIds,
   resolvedNodeIds
 ) => {
-  // biome-ignore lint/plugin/no-engine-frame-geometry: the pivot is the frame center, which rotation does not move
+  // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- the pivot is the frame center, which rotation does not move
   const selectionFrame = editor.getSelectionTransformFrame(requestedNodeIds);
   const frameCenter = getBoundsCenter(selectionFrame?.bounds);
 
@@ -124,13 +128,19 @@ const getRotateSelectionCenter = (
   return getBoundsCenter(editor.getSelectionBounds(resolvedNodeIds));
 };
 
-export const beginRotateSelection = (editor, { nodeId = undefined, nodeIds = undefined } = {}) => {
+export const beginRotateSelection = (
+  editor,
+  { nodeId = undefined, nodeIds = undefined } = {}
+) => {
   return measurePerf(PERF_SPANS.transformRotateBegin, () =>
     beginRotateSelectionMeasured(editor, { nodeId, nodeIds })
   );
 };
 
-const beginRotateSelectionMeasured = (editor, { nodeId = undefined, nodeIds = undefined } = {}) => {
+const beginRotateSelectionMeasured = (
+  editor,
+  { nodeId = undefined, nodeIds = undefined } = {}
+) => {
   const requestedNodeIds =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
     (nodeId
@@ -157,7 +167,7 @@ const beginRotateSelectionMeasured = (editor, { nodeId = undefined, nodeIds = un
     const rotatedNode = editor.getNode(currentNodeId);
     const bbox = rotatedNode
       ? editor.getNodeTransformBounds(currentNodeId) ||
-        // biome-ignore lint/plugin/no-engine-frame-geometry: rotation math wants the unrotated box
+        // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- rotation math wants the unrotated box
         editor.getNodeFrame(currentNodeId)?.bounds
       : null;
 
@@ -235,7 +245,11 @@ const getSnappedDeltaRotation = (session, deltaRotation: number) => {
 export const updateRotateSelection = (
   editor,
   session,
-  { deltaRotation: requestedDeltaRotation = 0, queueRefresh = undefined, snapAngle = false } = {}
+  {
+    deltaRotation: requestedDeltaRotation = 0,
+    queueRefresh: _queueRefresh = undefined,
+    snapAngle = false,
+  } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformRotateUpdate, () => {
     if (!(session && Number.isFinite(requestedDeltaRotation))) {
@@ -343,9 +357,9 @@ export const rotateSelectionBy = (
   const effectiveSelectedNodeIds =
     editor.getEffectiveSelectionNodeIds(selectedNodeIds);
 
-  if (
-    !(effectiveSelectedNodeIds.length > 0 && Number.isFinite(deltaRotation))
-  ) {
+  if (!(
+    effectiveSelectedNodeIds.length > 0 && Number.isFinite(deltaRotation)
+  )) {
     return [];
   }
 

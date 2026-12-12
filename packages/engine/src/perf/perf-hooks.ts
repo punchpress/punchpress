@@ -77,13 +77,11 @@ const labelMatches = (label: string, patterns: string[] | undefined) => {
 const logMeasuredDuration = (label: string, durationMs: number) => {
   const config = globalThis.__PUNCHPRESS_PERF_LOG_CONFIG__;
 
-  if (
-    !(
-      config?.enabled &&
-      durationMs >= (config.thresholdMs ?? 0) &&
-      labelMatches(label, config.labels)
-    )
-  ) {
+  if (!(
+    config?.enabled &&
+    durationMs >= (config.thresholdMs ?? 0) &&
+    labelMatches(label, config.labels)
+  )) {
     return;
   }
 

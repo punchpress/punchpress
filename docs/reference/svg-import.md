@@ -49,16 +49,16 @@ previously active Paper scope is active again when it returns.
 
 ## Mapping
 
-| SVG | Records |
-| --- | --- |
-| root `<svg>` | group `Imported SVG` (or `name`) |
-| `<g>`, `<a>`, nested `<svg>`, `<symbol>` via `<use>` | group; transforms baked into children, group transform stays identity |
-| `<path>`, `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<polygon>` | path node; full matrix baked into contours, transform is the bounds center |
-| `<text>`, `<tspan>` | one text node per line; several lines share a group |
-| `<textPath>` on a `<path>` | text node with a `circle` warp when the run sits on a circular arc, else an `arch` warp fit through the run's ends and middle |
-| `<image>` base64 PNG/JPEG | image node + asset; `preserveAspectRatio` maps to the frame and base crop box |
-| `<use>` | the referenced element, in place, with the use's opacity and `display`; a `<symbol>` viewBox fits the use's `width`/`height` (default 100%) |
-| `<defs>`, gradients, `<clipPath>`, `<mask>`, `<filter>`, `<marker>`, `<pattern>`, `<title>`, `<desc>`, `<metadata>` | nothing |
+| SVG                                                                                                                 | Records                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| root `<svg>`                                                                                                        | group `Imported SVG` (or `name`)                                                                                                            |
+| `<g>`, `<a>`, nested `<svg>`, `<symbol>` via `<use>`                                                                | group; transforms baked into children, group transform stays identity                                                                       |
+| `<path>`, `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<polygon>`                                    | path node; full matrix baked into contours, transform is the bounds center                                                                  |
+| `<text>`, `<tspan>`                                                                                                 | one text node per line; several lines share a group                                                                                         |
+| `<textPath>` on a `<path>`                                                                                          | text node with a `circle` warp when the run sits on a circular arc, else an `arch` warp fit through the run's ends and middle               |
+| `<image>` base64 PNG/JPEG                                                                                           | image node + asset; `preserveAspectRatio` maps to the frame and base crop box                                                               |
+| `<use>`                                                                                                             | the referenced element, in place, with the use's opacity and `display`; a `<symbol>` viewBox fits the use's `width`/`height` (default 100%) |
+| `<defs>`, gradients, `<clipPath>`, `<mask>`, `<filter>`, `<marker>`, `<pattern>`, `<title>`, `<desc>`, `<metadata>` | nothing                                                                                                                                     |
 
 - Names prefer `inkscape:label`, `data-name`, `id`, `aria-label`.
 - Styles come from presentation attributes and inline `style`; `<style>`

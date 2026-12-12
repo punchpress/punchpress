@@ -1,7 +1,7 @@
 import { getAppearanceTargetNodeIds } from "../appearance/appearance-commands";
 import { getNodeAppearance } from "../appearance/node-appearance";
-import { getCachedSelectionPropertiesSnapshot } from "../inspection/selection-properties";
 import { getPropertyDescriptor } from "../inspection/property-descriptors";
+import { getCachedSelectionPropertiesSnapshot } from "../inspection/selection-properties";
 import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
 import type { OptionGroup, OptionSpec, OptionState } from "./option-types";
 

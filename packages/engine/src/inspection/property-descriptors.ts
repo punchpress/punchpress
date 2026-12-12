@@ -1,7 +1,12 @@
-import { getDefaultWarp, getNodeX, getNodeY } from "../nodes/text/model";
-import { TEXT_TRACKING_RANGE } from "../nodes/text/tracking";
+import { appearanceSchema } from "@punchpress/punch-schema";
+import { areAppearancesEqual } from "../appearance/appearance-layers";
+import { getNodeAppearance } from "../appearance/node-appearance";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
+import { getDefaultWarp, getNodeX, getNodeY } from "../nodes/text/model";
+import { TEXT_TRACKING_RANGE } from "../nodes/text/tracking";
+import type { OptionSpec } from "../options/option-types";
+import { SHAPE_KIND_VALUES, WARP_KIND_VALUES } from "../options/option-values";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
@@ -11,11 +16,6 @@ import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
 } from "../primitives/rotation";
-import { appearanceSchema } from "@punchpress/punch-schema";
-import { areAppearancesEqual } from "../appearance/appearance-layers";
-import { getNodeAppearance } from "../appearance/node-appearance";
-import { SHAPE_KIND_VALUES, WARP_KIND_VALUES } from "../options/option-values";
-import type { OptionSpec } from "../options/option-types";
 import { fillRuleStyleDescriptor } from "../styles/style-descriptors";
 
 interface PropertyDescriptor {

@@ -832,9 +832,9 @@ export interface MinimalDocStore<R extends UnknownRecord> {
   set(id: string, record: R): void;
 }
 
-export class PresenceStore<R extends UnknownRecord>
-  implements MinimalDocStore<R>
-{
+export class PresenceStore<
+  R extends UnknownRecord,
+> implements MinimalDocStore<R> {
   private readonly presences = new Map<string, R>();
 
   get(id: string) {
@@ -874,7 +874,7 @@ const applyChange = <R extends UnknownRecord>(
       op = [RecordOpType.Patch, change.diff];
       diff.puts[change.id] = [change.prev, change.next];
       break;
-    default:
+    case "delete":
       storage.delete(change.id);
       op = [RecordOpType.Remove];
       diff.deletes.push(change.id);

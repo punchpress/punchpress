@@ -62,11 +62,11 @@ bun run build:desktop:unsigned
 bun run publish:desktop
 ```
 
-| Command | Use |
-| --- | --- |
-| `build:desktop` | Signed and notarized macOS build when Apple env and cert are present. |
-| `build:desktop:unsigned` | Local packaging check without signing or notarization. |
-| `publish:desktop` | Uploads DMG, ZIP, blockmap, and updater metadata to S3. |
+| Command                  | Use                                                                   |
+| ------------------------ | --------------------------------------------------------------------- |
+| `build:desktop`          | Signed and notarized macOS build when Apple env and cert are present. |
+| `build:desktop:unsigned` | Local packaging check without signing or notarization.                |
+| `publish:desktop`        | Uploads DMG, ZIP, blockmap, and updater metadata to S3.               |
 
 ## Auto-Update Contract
 

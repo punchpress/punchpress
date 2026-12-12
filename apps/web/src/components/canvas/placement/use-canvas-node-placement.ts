@@ -179,7 +179,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
 const hasTransform = (preview) => {
   return Boolean(
     preview?.nodeIds?.length &&
-      (preview.delta || preview.resize || preview.rotate)
+    (preview.delta || preview.resize || preview.rotate)
   );
 };
 

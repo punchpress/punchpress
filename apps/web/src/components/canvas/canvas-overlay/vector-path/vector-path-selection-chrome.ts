@@ -1,9 +1,9 @@
 const isSamePathPoint = (a, b) => {
   return Boolean(
     a &&
-      b &&
-      a.contourIndex === b.contourIndex &&
-      a.segmentIndex === b.segmentIndex
+    b &&
+    a.contourIndex === b.contourIndex &&
+    a.segmentIndex === b.segmentIndex
   );
 };
 
@@ -30,10 +30,10 @@ const isPointInSelectedDetectedCorner = (
 
   return Boolean(
     control &&
-      point &&
-      control.contourIndex === point.contourIndex &&
-      (control.startIndex === point.segmentIndex ||
-        control.endIndex === point.segmentIndex)
+    point &&
+    control.contourIndex === point.contourIndex &&
+    (control.startIndex === point.segmentIndex ||
+      control.endIndex === point.segmentIndex)
   );
 };
 
@@ -44,14 +44,10 @@ export const shouldShowSelectedAnchorForPoint = (
   selectedPoint,
   point
 ) => {
-  if (
-    !(
-      point &&
-      selectedPoints?.some((currentPoint) =>
-        isSamePathPoint(currentPoint, point)
-      )
-    )
-  ) {
+  if (!(
+    point &&
+    selectedPoints?.some((currentPoint) => isSamePathPoint(currentPoint, point))
+  )) {
     return false;
   }
 

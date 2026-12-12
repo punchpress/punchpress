@@ -20,14 +20,12 @@ import { getSelectionBounds } from "../selection/selection-bounds";
 const isArtboardNode = (node) => node.type === "artboard";
 
 const getArtboardContentBoxes = (nodes) => {
-  return nodes
-    .filter(isArtboardNode)
-    .map((artboard) => ({
-      maxX: artboard.transform.x + artboard.width,
-      maxY: artboard.transform.y + artboard.height,
-      minX: artboard.transform.x,
-      minY: artboard.transform.y,
-    }));
+  return nodes.filter(isArtboardNode).map((artboard) => ({
+    maxX: artboard.transform.x + artboard.width,
+    maxY: artboard.transform.y + artboard.height,
+    minX: artboard.transform.x,
+    minY: artboard.transform.y,
+  }));
 };
 
 const getApproximateContentBox = (nodes) => {
@@ -107,7 +105,9 @@ export const recipeToComponentNodes = (
     }
   }
 
-  const keptSurvivors = survivors.filter((node) => !skippedNodeIds.has(node.id));
+  const keptSurvivors = survivors.filter(
+    (node) => !skippedNodeIds.has(node.id)
+  );
 
   if (keptSurvivors.length === 0) {
     return { nodes: [], skippedImageCount };
@@ -120,8 +120,8 @@ export const recipeToComponentNodes = (
   const groupNode = createDefaultGroupNode("Group");
 
   const remappedNodes = keptSurvivors.map((node) => {
-    const isTopLevel = artboardIds.has(node.parentId) ||
-      node.parentId === ROOT_PARENT_ID;
+    const isTopLevel =
+      artboardIds.has(node.parentId) || node.parentId === ROOT_PARENT_ID;
     const mappedParentId = idMap.get(node.parentId);
     const parentId = isTopLevel
       ? groupNode.id

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { mockElectronModule } from "../test-electron-mock";
 import {
   buildExportCommandInvocation,
   splitCommandArgv,
@@ -10,7 +11,10 @@ import {
   parseExportCommandStdout,
   runExportTarget,
 } from "./export-target-runner";
-import { createExportTargetsStore } from "./export-targets-store";
+
+mockElectronModule();
+
+const { createExportTargetsStore } = await import("./export-targets-store");
 
 let tempDir = "";
 
@@ -33,7 +37,7 @@ const pathExists = async (candidate: string) => {
 describe("Export Target command parser", () => {
   test("parses quoted arguments and substitutes {dir} without invoking a shell", () => {
     expect(
-      splitCommandArgv('my-tool publish --label "My Print" \'{dir}\'')
+      splitCommandArgv("my-tool publish --label \"My Print\" '{dir}'")
     ).toEqual(["my-tool", "publish", "--label", "My Print", "{dir}"]);
 
     expect(
@@ -89,6 +93,7 @@ describe("Export Target stdout parser", () => {
       parseExportCommandStdout(
         JSON.stringify({
           message: "Done",
+          // oxlint-disable-next-line no-script-url -- testing rejection of unsafe javascript: URLs
           url: "javascript:alert(1)",
         }),
         "My Library",
@@ -201,7 +206,8 @@ process.stdout.write(
     const pngBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
     const assetBytes = new Uint8Array([9, 8, 7, 6]);
     const fontBytes = new Uint8Array([0x4f, 0x54, 0x54, 0x4f]);
-    const svgText = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"/>';
+    const svgText =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"/>';
 
     const result = await runExportTarget({
       files: [

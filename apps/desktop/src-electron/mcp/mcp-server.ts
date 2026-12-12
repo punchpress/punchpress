@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
@@ -16,7 +20,11 @@ export const mcpServerUrl = (port: number) =>
 
 interface ServerConfig {
   instructions: string;
-  tools: { name: string; description: string; inputSchema: { type: "object" } }[];
+  tools: {
+    name: string;
+    description: string;
+    inputSchema: { type: "object" };
+  }[];
 }
 
 interface Session {
@@ -54,7 +62,9 @@ export const startMcpServer = ({
       agent.name = server.getClientVersion()?.name ?? "agent";
       onClientsChange?.();
     };
-    server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: config.tools }));
+    server.setRequestHandler(ListToolsRequestSchema, () => ({
+      tools: config.tools,
+    }));
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
       try {
         return (await bridge.request({
@@ -65,7 +75,12 @@ export const startMcpServer = ({
         })) as { content: unknown[] };
       } catch (error) {
         return {
-          content: [{ text: error instanceof Error ? error.message : String(error), type: "text" }],
+          content: [
+            {
+              text: error instanceof Error ? error.message : String(error),
+              type: "text",
+            },
+          ],
           isError: true,
         };
       }
@@ -93,7 +108,9 @@ export const startMcpServer = ({
 
     sessions.delete(sessionId);
     onClientsChange?.();
-    bridge.request({ agent: session.agent, kind: "session-closed" }).catch(() => undefined);
+    bridge
+      .request({ agent: session.agent, kind: "session-closed" })
+      .catch(() => undefined);
   };
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
@@ -102,18 +119,28 @@ export const startMcpServer = ({
         response.end();
         return;
       }
-      response.writeHead(status, body ? { "content-type": "application/json" } : undefined);
+      response.writeHead(
+        status,
+        body ? { "content-type": "application/json" } : undefined
+      );
       response.end(body ? JSON.stringify(body) : undefined);
     };
 
     // No OAuth-shaped bodies: Claude Code reads them as an auth challenge.
     if (request.url?.split("?")[0] !== MCP_PATH) {
-      reply(404, { message: `The MCP endpoint is ${MCP_PATH}.`, status: "not_found" });
+      reply(404, {
+        message: `The MCP endpoint is ${MCP_PATH}.`,
+        status: "not_found",
+      });
       return;
     }
 
     // Browsers send Origin; MCP clients don't. Host blocks DNS rebinding.
-    if (request.method === "OPTIONS" || request.headers.origin || !allowedHosts.has(request.headers.host ?? "")) {
+    if (
+      request.method === "OPTIONS" ||
+      request.headers.origin ||
+      !allowedHosts.has(request.headers.host ?? "")
+    ) {
       reply(403, { message: "Local MCP clients only.", status: "forbidden" });
       return;
     }
@@ -122,7 +149,8 @@ export const startMcpServer = ({
     request.headers.accept = "application/json, text/event-stream";
 
     const sessionId = request.headers["mcp-session-id"];
-    const session = typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
+    const session =
+      typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
 
     if (session) {
       await session.transport.handleRequest(request, response);
@@ -130,7 +158,10 @@ export const startMcpServer = ({
     }
 
     if (sessionId || request.method !== "POST") {
-      reply(404, { message: "Unknown session; reconnect.", status: "not_found" });
+      reply(404, {
+        message: "Unknown session; reconnect.",
+        status: "not_found",
+      });
       return;
     }
 
@@ -138,7 +169,10 @@ export const startMcpServer = ({
       const transport = await createSession();
       await transport.handleRequest(request, response);
     } catch (error) {
-      reply(503, { message: error instanceof Error ? error.message : String(error), status: "unavailable" });
+      reply(503, {
+        message: error instanceof Error ? error.message : String(error),
+        status: "unavailable",
+      });
     }
   };
 
@@ -165,7 +199,9 @@ export const startMcpServer = ({
 
   // clientInfo names of sessions that finished the initialize handshake.
   const listClients = () =>
-    [...sessions.values()].flatMap(({ server }) => server.getClientVersion()?.name ?? []);
+    [...sessions.values()].flatMap(
+      ({ server }) => server.getClientVersion()?.name ?? []
+    );
 
   return { httpServer, listClients };
 };

@@ -13,12 +13,12 @@ export const CodeSnippet = ({
 }) => {
   return (
     <div className="space-y-2">
-      <p className="text-(length:--chrome-text-sm) px-1 text-muted-foreground">
+      <p className="text-muted-foreground px-1 text-(length:--chrome-text-sm)">
         {hint}
       </p>
       <SettingsGroup.Root>
         <SettingsGroup.Row className="py-2.5">
-          <pre className="text-(length:--chrome-text-sm) min-w-0 flex-1 select-text whitespace-pre-wrap break-words font-mono text-foreground leading-5">
+          <pre className="text-foreground min-w-0 flex-1 font-mono text-(length:--chrome-text-sm) leading-5 break-words whitespace-pre-wrap select-text">
             {text}
           </pre>
           <CopyButton label={copyLabel} text={text} />

@@ -244,7 +244,8 @@ const buildNode = (reader: PlanReader, node): CompositeNode => {
   return {
     content: getContent(reader, node),
     effects: getNodeEffects(node).filter(
-      (effect): effect is DropShadow => effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0
+      (effect): effect is DropShadow =>
+        effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0
     ),
     id: node.id,
     mask: getMaskPlan(node, { livePixels: true }),
@@ -339,9 +340,12 @@ const isEqual = (left: unknown, right: unknown): boolean => {
     return true;
   }
 
-  if (
-    !(left && right && typeof left === "object" && typeof right === "object")
-  ) {
+  if (!(
+    left &&
+    right &&
+    typeof left === "object" &&
+    typeof right === "object"
+  )) {
     return false;
   }
 

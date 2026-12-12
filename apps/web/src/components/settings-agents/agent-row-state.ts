@@ -19,7 +19,8 @@ export const getAgentConnectState = (
       return { kind: "not-added" };
     case "added":
       return config.current ? { kind: "added" } : { kind: "stale" };
-    default:
+    case "invalid":
+    case "unreadable":
       return { kind: "broken", message: config.message };
   }
 };

@@ -1,5 +1,4 @@
 import { ResolvedIcon } from "@/components/icons/editing";
-
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";

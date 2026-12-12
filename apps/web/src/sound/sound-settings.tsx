@@ -8,7 +8,7 @@ export function SoundSettings() {
   const previous = useRef(35);
   const Icon = volume ? SoundIcon : MuteIcon;
   return (
-    <div className="text-(length:--chrome-text) flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3 text-(length:--chrome-text)">
       <Button
         aria-label="Interface sounds"
         aria-pressed={volume > 0}
@@ -41,7 +41,7 @@ export function SoundSettings() {
           value={volume}
         />
       </div>
-      <span className="w-8 text-right text-muted-foreground tabular-nums">
+      <span className="text-muted-foreground w-8 text-right tabular-nums">
         {volume ? `${volume}%` : "Off"}
       </span>
     </div>

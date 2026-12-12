@@ -47,19 +47,19 @@ import "@punchpress/react/punchpress.css";
 
 ## Props
 
-| Prop | Default | Contract |
-| --- | --- | --- |
-| `editor` | created | Host-owned editor. Mounted on adopt, unmounted (`dispose()`) when swapped or on unmount. Without it the component creates one and loads `snapshot`. |
-| `snapshot` | none | Initial serialized store snapshot JSON, loaded once into a created editor. |
-| `onMount` | none | `(editor) => cleanup?`. Runs after `editor.mount`; cleanup runs on unmount or editor change. Hand this editor to `EditorProvider` for chrome outside the container. |
-| `autoFocus` | `true` | Focus the editor on mount. |
-| `colorScheme` | `"light"` | `"light"`, `"dark"`, or `"system"` (follows the container window's `prefers-color-scheme`). Persisting a preference is the host's job. |
-| `components` | none | Slot components, see below. |
-| `assets` | data URLs | `PunchAssetStore`. Image import calls `upload` and stores the returned `src`. |
-| `fontFaces` | none | `PunchFontFace[]`. Added as bundled fonts; bytes are fetched from `src.url`. A changed list applies after mount. `weight` takes `100`-`900`, `normal`, or `bold`. |
-| `localFonts` | `true` | `false` drops local font catalog loading and the per-origin last-used font. |
-| `className` | none | Added to the container. |
-| `children` | none | Rendered in front of the canvas, inside every editor context. |
+| Prop          | Default   | Contract                                                                                                                                                            |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editor`      | created   | Host-owned editor. Mounted on adopt, unmounted (`dispose()`) when swapped or on unmount. Without it the component creates one and loads `snapshot`.                 |
+| `snapshot`    | none      | Initial serialized store snapshot JSON, loaded once into a created editor.                                                                                          |
+| `onMount`     | none      | `(editor) => cleanup?`. Runs after `editor.mount`; cleanup runs on unmount or editor change. Hand this editor to `EditorProvider` for chrome outside the container. |
+| `autoFocus`   | `true`    | Focus the editor on mount.                                                                                                                                          |
+| `colorScheme` | `"light"` | `"light"`, `"dark"`, or `"system"` (follows the container window's `prefers-color-scheme`). Persisting a preference is the host's job.                              |
+| `components`  | none      | Slot components, see below.                                                                                                                                         |
+| `assets`      | data URLs | `PunchAssetStore`. Image import calls `upload` and stores the returned `src`.                                                                                       |
+| `fontFaces`   | none      | `PunchFontFace[]`. Added as bundled fonts; bytes are fetched from `src.url`. A changed list applies after mount. `weight` takes `100`-`900`, `normal`, or `bold`.   |
+| `localFonts`  | `true`    | `false` drops local font catalog loading and the per-origin last-used font.                                                                                         |
+| `className`   | none      | Added to the container.                                                                                                                                             |
+| `children`    | none      | Rendered in front of the canvas, inside every editor context.                                                                                                       |
 
 ## Slots
 
@@ -67,12 +67,12 @@ import "@punchpress/react/punchpress.css";
 menus, toolbars, or toasts (toasts are dropped without a provider). Slots read
 state through the hooks.
 
-| Slot | Props | Renders |
-| --- | --- | --- |
-| `InFrontOfTheCanvas` | none | Over the canvas, inside the container. Position host UI with `useSelectionScreenBounds()`. |
-| `ContextMenu` | `{ nodeId, children }` | Wraps each context-menu trigger (a node's hit area, the selection box). Return `children` wrapped in a menu trigger. |
-| `SelectionToolbar` | none | In the canvas overlay layer, hidden while cropping. |
-| `Toolbar` | none | Docked at the bottom of the canvas; the selection toolbar anchors above it. |
+| Slot                 | Props                  | Renders                                                                                                              |
+| -------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `InFrontOfTheCanvas` | none                   | Over the canvas, inside the container. Position host UI with `useSelectionScreenBounds()`.                           |
+| `ContextMenu`        | `{ nodeId, children }` | Wraps each context-menu trigger (a node's hit area, the selection box). Return `children` wrapped in a menu trigger. |
+| `SelectionToolbar`   | none                   | In the canvas overlay layer, hidden while cropping.                                                                  |
+| `Toolbar`            | none                   | Docked at the bottom of the canvas; the selection toolbar anchors above it.                                          |
 
 Studio fills these with its Base UI node menu, selection toolbar, and zoom
 pill, and wraps the canvas in its tooltip, toast, and merge-curves providers.
@@ -82,19 +82,19 @@ pill, and wraps the canvas in its tooltip, toast, and merge-curves providers.
 All hooks read the editor from context: inside the container, or under
 `<EditorProvider editor={editor}>` for chrome outside it.
 
-| Hook | Returns |
-| --- | --- |
-| `useEditor()` | The `Editor`. |
-| `useValue(read, isEqual?)` | `read(editor)`, re-evaluated on every `editor.subscribe` signal; re-renders only when the value changes (structural equality by default). |
-| `useTools()` | `{ id, label, kbd, isActive, select() }[]` from `TOOL_DEFINITIONS`. Icons are the host's, keyed by `id`. |
-| `useActions()` | `{ id, label, kbd, enabled, checked?, run() }[]` from `ACTIONS`: undo, redo, delete, duplicate, group, ungroup, bring-to-front, send-to-back, flip-horizontal, flip-vertical, toggle-snapping. |
-| `useCanUndo()`, `useCanRedo()` | Booleans. |
-| `useSelection()` | `{ ids, nodes }`. |
-| `useLayers()` | Layer rows (`editor.getLayerRow`) front to back, each with `children`. |
-| `useToolOptions()` | The active tool's option group with controls, or `null`. |
-| `useSelectionOptions()` | The selection's option groups with controls. |
-| `useSelectionScreenBounds()` | `{ left, top, width, height }` in container pixels, live during pan, zoom, move, rotate, and multi-selection resize (a single node's box resize lands on release); `null` without a selection. |
-| `useChromeProps()` | `{ "data-pp-chrome": editor.id }` to spread on host chrome, including popover and menu content the host portals to `document.body`. |
+| Hook                           | Returns                                                                                                                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useEditor()`                  | The `Editor`.                                                                                                                                                                                  |
+| `useValue(read, isEqual?)`     | `read(editor)`, re-evaluated on every `editor.subscribe` signal; re-renders only when the value changes (structural equality by default).                                                      |
+| `useTools()`                   | `{ id, label, kbd, isActive, select() }[]` from `TOOL_DEFINITIONS`. Icons are the host's, keyed by `id`.                                                                                       |
+| `useActions()`                 | `{ id, label, kbd, enabled, checked?, run() }[]` from `ACTIONS`: undo, redo, delete, duplicate, group, ungroup, bring-to-front, send-to-back, flip-horizontal, flip-vertical, toggle-snapping. |
+| `useCanUndo()`, `useCanRedo()` | Booleans.                                                                                                                                                                                      |
+| `useSelection()`               | `{ ids, nodes }`.                                                                                                                                                                              |
+| `useLayers()`                  | Layer rows (`editor.getLayerRow`) front to back, each with `children`.                                                                                                                         |
+| `useToolOptions()`             | The active tool's option group with controls, or `null`.                                                                                                                                       |
+| `useSelectionOptions()`        | The selection's option groups with controls.                                                                                                                                                   |
+| `useSelectionScreenBounds()`   | `{ left, top, width, height }` in container pixels, live during pan, zoom, move, rotate, and multi-selection resize (a single node's box resize lands on release); `null` without a selection. |
+| `useChromeProps()`             | `{ "data-pp-chrome": editor.id }` to spread on host chrome, including popover and menu content the host portals to `document.body`.                                                            |
 
 `kbd` strings are display data: `+`-joined, lowercase, `mod` is Cmd on macOS
 and Ctrl elsewhere (`mod+shift+z`, `shift+h`, `]`). The editor owns the
@@ -108,7 +108,16 @@ Specs are plain, serializable data from the engine
 
 ```ts
 type OptionSpec =
-  | { kind: "number" | "range"; id; label; min?; max?; step?; unit?: "px" | "deg" | "percent"; curve?: "log" }
+  | {
+      kind: "number" | "range";
+      id;
+      label;
+      min?;
+      max?;
+      step?;
+      unit?: "px" | "deg" | "percent";
+      curve?: "log";
+    }
   | { kind: "enum"; id; label; values: { value: string; label: string }[] }
   | { kind: "bool"; id; label }
   | { kind: "color"; id; label; allowNone? }

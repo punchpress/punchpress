@@ -181,9 +181,14 @@ const getExpectedTextPathGuideScreenPoint = (page, nodeId) => {
     const host = editor?.hostRef;
     const viewer = editor?.viewerRef;
 
-    if (
-      !(editor && node && geometry?.bbox && geometry?.guide && host && viewer)
-    ) {
+    if (!(
+      editor &&
+      node &&
+      geometry?.bbox &&
+      geometry?.guide &&
+      host &&
+      viewer
+    )) {
       return null;
     }
 

@@ -21,13 +21,11 @@ export const getSelectedEndpointContinuationTarget = (editor) => {
 
   const node = editor.getNode(nodeId);
 
-  if (
-    !(
-      isPenEditableNode(node) &&
-      editor.selectedNodeIds.length === 1 &&
-      isPenSelectionActive(editor, node)
-    )
-  ) {
+  if (!(
+    isPenEditableNode(node) &&
+    editor.selectedNodeIds.length === 1 &&
+    isPenSelectionActive(editor, node)
+  )) {
     return null;
   }
 
@@ -96,7 +94,9 @@ export const resolveContinuationTarget = (editor, node, point) => {
   } | null = null;
   let closestDistance = Number.POSITIVE_INFINITY;
 
-  for (const [contourIndex, contour] of (getNodeContours(node) || []).entries()) {
+  for (const [contourIndex, contour] of (
+    getNodeContours(node) || []
+  ).entries()) {
     if (contour.closed || contour.segments.length === 0) {
       continue;
     }
@@ -151,9 +151,9 @@ export const resolveContinuationTarget = (editor, node, point) => {
 };
 
 export const resolveDeletePointTarget = (editor, node, point) => {
-  if (
-    !(isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id)
-  ) {
+  if (!(
+    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
+  )) {
     return null;
   }
 
@@ -171,7 +171,9 @@ export const resolveDeletePointTarget = (editor, node, point) => {
   } | null = null;
   let closestDistance = Number.POSITIVE_INFINITY;
 
-  for (const [contourIndex, contour] of (getNodeContours(node) || []).entries()) {
+  for (const [contourIndex, contour] of (
+    getNodeContours(node) || []
+  ).entries()) {
     for (const [segmentIndex, segment] of contour.segments.entries()) {
       const isEndpoint =
         !contour.closed &&
@@ -203,9 +205,9 @@ export const resolveDeletePointTarget = (editor, node, point) => {
 };
 
 export const resolvePointTypeToggleTarget = (editor, node, point) => {
-  if (
-    !(isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id)
-  ) {
+  if (!(
+    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
+  )) {
     return null;
   }
 
@@ -223,7 +225,9 @@ export const resolvePointTypeToggleTarget = (editor, node, point) => {
   } | null = null;
   let closestDistance = Number.POSITIVE_INFINITY;
 
-  for (const [contourIndex, contour] of (getNodeContours(node) || []).entries()) {
+  for (const [contourIndex, contour] of (
+    getNodeContours(node) || []
+  ).entries()) {
     for (const [segmentIndex, segment] of contour.segments.entries()) {
       const worldPoint = getNodeWorldPoint(node, bbox, segment.point);
       const distance = Math.hypot(
@@ -247,9 +251,9 @@ export const resolvePointTypeToggleTarget = (editor, node, point) => {
 };
 
 export const resolveInsertPointTarget = (editor, node, point) => {
-  if (
-    !(isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id)
-  ) {
+  if (!(
+    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
+  )) {
     return null;
   }
 

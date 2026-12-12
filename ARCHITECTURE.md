@@ -8,15 +8,15 @@ engine; React and Electron are thin projection and platform boundaries.
 
 Dependencies flow strictly downward. Cycles and upward imports are forbidden.
 
-| Layer | Depends On | Owns | Forbidden |
-| --- | --- | --- | --- |
-| `packages/store` | *(none)* | Reactive record store, diffs, queries | Any external dep, DOM, React |
-| `packages/punch-schema` | `store` | Canonical records, `punch:*` SVG codecs, `punchpress.json` manifest, clipboard codecs | DOM, React, Paper.js, Electron |
-| `packages/engine` | `punch-schema`, `store` | Headless `Editor`, typed `NodeUtil` / `NodeCapabilities` polymorphism, `StateNode` tools, Paper.js geometry, SVG/PNG export | **0 React imports**, DOM layout coupling |
-| `packages/render` | `engine`, `punch-schema` | Headless Canvas2D/SVG rendering and CLI export | React, Electron |
-| `apps/web/src/editor-react` & `apps/web/src/platform` | `engine` | React bridge (`useEditor`, `useEditorValue`), browser/Electron platform adapters, **the only home for `useEffect`, DOM listeners, and Electron IPC bridges** | Domain math, tool state machines |
-| `apps/web/src/components` | `editor-react` | Declarative UI projection (`canvas/`, `panels/`, `ui/`) | **0 `paper` imports, 0 tool state machines, 0 `useEffect`** |
-| `apps/desktop/src-electron` | Shared typed IPC contract ↔ `apps/web/src/platform` | Native menus, filesystem, local fonts, auto-updater, window lifecycle | Direct renderer state access, untyped IPC channels |
+| Layer                                                 | Depends On                                          | Owns                                                                                                                                                         | Forbidden                                                   |
+| ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `packages/store`                                      | _(none)_                                            | Reactive record store, diffs, queries                                                                                                                        | Any external dep, DOM, React                                |
+| `packages/punch-schema`                               | `store`                                             | Canonical records, `punch:*` SVG codecs, `punchpress.json` manifest, clipboard codecs                                                                        | DOM, React, Paper.js, Electron                              |
+| `packages/engine`                                     | `punch-schema`, `store`                             | Headless `Editor`, typed `NodeUtil` / `NodeCapabilities` polymorphism, `StateNode` tools, Paper.js geometry, SVG/PNG export                                  | **0 React imports**, DOM layout coupling                    |
+| `packages/render`                                     | `engine`, `punch-schema`                            | Headless Canvas2D/SVG rendering and CLI export                                                                                                               | React, Electron                                             |
+| `apps/web/src/editor-react` & `apps/web/src/platform` | `engine`                                            | React bridge (`useEditor`, `useEditorValue`), browser/Electron platform adapters, **the only home for `useEffect`, DOM listeners, and Electron IPC bridges** | Domain math, tool state machines                            |
+| `apps/web/src/components`                             | `editor-react`                                      | Declarative UI projection (`canvas/`, `panels/`, `ui/`)                                                                                                      | **0 `paper` imports, 0 tool state machines, 0 `useEffect`** |
+| `apps/desktop/src-electron`                           | Shared typed IPC contract ↔ `apps/web/src/platform` | Native menus, filesystem, local fonts, auto-updater, window lifecycle                                                                                        | Direct renderer state access, untyped IPC channels          |
 
 Auxiliary packages (`packages/sync-core`, `packages/react`, `packages/agent`,
 `apps/sync-server`) sit alongside the same DAG: sync and agent protocol layers
@@ -45,7 +45,7 @@ vertical domains:
    is a thin root coordinator delegating to typed domain slices and `NodeUtil`
    polymorphism—not a god class or `switch (node.type)` sprawl.
 3. **No ordinary code comments in product code.** Do not write prose comments
-   explaining *what* or *why* in implementation files; rename identifiers, tighten
+   explaining _what_ or _why_ in implementation files; rename identifiers, tighten
    types, or split functions so the code is self-evident. Reserve comments only
    for non-obvious external/browser workarounds or formal doc contracts.
 4. **Evidence before confidence.** Every change is verified by compiler

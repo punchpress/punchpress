@@ -1,9 +1,9 @@
 import { getPaintExtent } from "../../appearance/paint-extent";
 import { getLeafEffectInk } from "../../effects/effect-ink";
-import { getBounds } from "../../primitives/path-geometry";
 import { createHeadlessPaperCompiler } from "../../primitives/headless-paper-compiler";
 import { format } from "../../primitives/math";
 import { withNodeGeometryBehavior } from "../../primitives/node-geometry";
+import { getBounds } from "../../primitives/path-geometry";
 import {
   getNodeRotation,
   getNodeScaleX,

@@ -130,7 +130,11 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
         step: 1,
       }),
       setting("antiAlias", ANTI_ALIAS_SPEC),
-      setting("contiguous", { id: "contiguous", kind: "bool", label: "Contiguous" }),
+      setting("contiguous", {
+        id: "contiguous",
+        kind: "bool",
+        label: "Contiguous",
+      }),
       setting("sampleAllLayers", SAMPLE_ALL_LAYERS_SPEC),
     ],
     watch: (editor) => [editor.selectionToolSettings],

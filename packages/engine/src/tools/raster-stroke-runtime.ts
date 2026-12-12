@@ -1,12 +1,16 @@
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { shiftMask } from "../masks/mask-rebase";
 import { MaskStrokeSession } from "../masks/mask-stroke-session";
+import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
   incrementPerfCounter,
   measurePerf,
   recordPerfSpan,
 } from "../perf/perf-hooks";
 import { PERF_COUNTERS, PERF_SPANS } from "../perf/perf-labels";
+import {
+  getNodeTransformForPinnedWorldPoint,
+  getNodeWorldPoint,
+} from "../primitives/rotation";
 import type {
   RasterHistoryPatch,
   RasterOperation,
@@ -20,10 +24,6 @@ import {
   clipRasterSegmentToTarget,
   createRasterStroke,
 } from "../raster/stroke";
-import {
-  getNodeTransformForPinnedWorldPoint,
-  getNodeWorldPoint,
-} from "../primitives/rotation";
 import { getNow, requestRasterFrame } from "./brush-runtime";
 import {
   getImageLocalPoint,
@@ -101,13 +101,14 @@ const getRasterStrokeTarget = (editor, node): RasterTarget => {
       ? resolvedSurfaceGeometry
       : null;
   const bounds =
-    surfaceGeometry?.bounds ?? getRasterSurfaceBounds(editor, node) ?? sourceBounds;
+    surfaceGeometry?.bounds ??
+    getRasterSurfaceBounds(editor, node) ??
+    sourceBounds;
 
   return {
     bounds,
     id: node.id,
-    pixelSize:
-      surfaceGeometry?.pixelSize ??
+    pixelSize: surfaceGeometry?.pixelSize ??
       getRasterSurfacePixelSize(editor, node) ?? {
         height: Math.max(1, Math.ceil(bounds.height)),
         width: Math.max(1, Math.ceil(bounds.width)),
@@ -300,7 +301,9 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       this.includePresentationPoint(point);
     }
     if (this.stroke) {
-      this.stroke.append(points.map((point) => getImageLocalPoint(this.node, point)));
+      this.stroke.append(
+        points.map((point) => getImageLocalPoint(this.node, point))
+      );
       return;
     }
 
@@ -456,7 +459,10 @@ class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     const lagMs = Math.max(0, getNow() - this.startedAt);
     const lagFrames = lagMs > 16.7 ? Math.floor(lagMs / 16.667) : 0;
     if (lagFrames > 0) {
-      incrementPerfCounter(PERF_COUNTERS.rasterStrokeVisualLagFrames, lagFrames);
+      incrementPerfCounter(
+        PERF_COUNTERS.rasterStrokeVisualLagFrames,
+        lagFrames
+      );
     }
 
     this.stroke = measurePerf(PERF_SPANS.rasterStrokeBegin, () =>
@@ -608,7 +614,9 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 
   getCommittedDocumentNodes() {
-    return this.delegate?.getCommittedDocumentNodes?.() ?? this.tool.editor.nodes;
+    return (
+      this.delegate?.getCommittedDocumentNodes?.() ?? this.tool.editor.nodes
+    );
   }
 
   update({ point }: { point: RasterPoint }) {
@@ -660,14 +668,18 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
     if (this.delegate) {
       this.forwardClippedSegment(this.previousPoint, point);
       this.previousPoint = point;
-      return this.delegate.completeCurrent?.() || this.delegate.complete({ point });
+      return (
+        this.delegate.completeCurrent?.() || this.delegate.complete({ point })
+      );
     }
 
     this.activate(this.previousPoint, point);
     this.previousPoint = point;
 
     if (this.delegate) {
-      return this.delegate.completeCurrent?.() || this.delegate.complete({ point });
+      return (
+        this.delegate.completeCurrent?.() || this.delegate.complete({ point })
+      );
     }
 
     this.tool.clearActiveSession(this);
@@ -733,11 +745,17 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
     }
 
     this.lastDelegatePoint = clippedEndPoint;
-    this.delegateDisconnected = !this.getClippedWorldSegment(endPoint, endPoint);
+    this.delegateDisconnected = !this.getClippedWorldSegment(
+      endPoint,
+      endPoint
+    );
     return clippedEndPoint;
   }
 
-  private forwardClippedSegment(startPoint: RasterPoint, endPoint: RasterPoint) {
+  private forwardClippedSegment(
+    startPoint: RasterPoint,
+    endPoint: RasterPoint
+  ) {
     const clipped = this.getClippedWorldSegment(startPoint, endPoint);
 
     if (!clipped) {
@@ -763,11 +781,17 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
       this.delegate?.update({ point: clipped.end });
     }
 
-    this.delegateDisconnected = !this.getClippedWorldSegment(endPoint, endPoint);
+    this.delegateDisconnected = !this.getClippedWorldSegment(
+      endPoint,
+      endPoint
+    );
     this.lastDelegatePoint = clipped.end;
   }
 
-  private getClippedWorldSegment(startPoint: RasterPoint, endPoint: RasterPoint) {
+  private getClippedWorldSegment(
+    startPoint: RasterPoint,
+    endPoint: RasterPoint
+  ) {
     if (!this.projection) {
       return null;
     }
@@ -791,7 +815,9 @@ class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
 const composeRasterHistoryPatches = (
   candidates: readonly (RasterHistoryPatch | null | undefined)[]
 ): RasterHistoryPatch | null => {
-  const patches = candidates.filter((patch) => patch != null);
+  const patches = candidates.filter(
+    (patch) => patch !== null && patch !== undefined
+  );
 
   if (patches.length === 0) {
     return null;
@@ -889,7 +915,9 @@ export const expandFrameRasterToBounds = (
   };
 };
 
-const makeRasterSessionIdempotent = <Session extends ManagedRasterStrokeSession>(
+const makeRasterSessionIdempotent = <
+  Session extends ManagedRasterStrokeSession,
+>(
   session: Session
 ): Session => {
   const cancel = session.cancel.bind(session);

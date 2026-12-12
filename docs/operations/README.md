@@ -11,12 +11,12 @@ read_when:
 Operations docs are maintainer runbooks. Keep commands synchronized with
 `package.json` and release scripts.
 
-| Workflow | Doc |
-| --- | --- |
-| Local setup, common commands, and development loops | [Development](development.md) |
-| Editor-contract, Playwright, render, desktop, and performance testing | [Testing](testing.md) |
-| Performance benchmarks, traces, and slow-frame diagnosis | [Performance](performance.md) |
-| Version, changelog, tags, GitHub releases, and publish order | [Releases](releases.md) |
-| Electron signing, notarization, S3 publishing, and updater checks | [Desktop releases](desktop-releases.md) |
-| AI-assisted version bump workflow | [Version bumps](version-bumps.md) |
-| Documentation rules and `docs:check` contract | [Docs policy](../docs-policy.md) |
+| Workflow                                                              | Doc                                     |
+| --------------------------------------------------------------------- | --------------------------------------- |
+| Local setup, common commands, and development loops                   | [Development](development.md)           |
+| Editor-contract, Playwright, render, desktop, and performance testing | [Testing](testing.md)                   |
+| Performance benchmarks, traces, and slow-frame diagnosis              | [Performance](performance.md)           |
+| Version, changelog, tags, GitHub releases, and publish order          | [Releases](releases.md)                 |
+| Electron signing, notarization, S3 publishing, and updater checks     | [Desktop releases](desktop-releases.md) |
+| AI-assisted version bump workflow                                     | [Version bumps](version-bumps.md)       |
+| Documentation rules and `docs:check` contract                         | [Docs policy](../docs-policy.md)        |

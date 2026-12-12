@@ -1,5 +1,4 @@
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
-
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerNodeIcon } from "./layer-node-icon";
@@ -28,7 +27,7 @@ export const LayerTreeDragGhost = ({ nodeId }) => {
         </LayerTreeRowParts.Icon>
         <LayerTreeRowParts.Label>{layer.label}</LayerTreeRowParts.Label>
       </span>
-      <span className="inline-flex size-(--field-icon-button) shrink-0 items-center justify-center text-foreground/42">
+      <span className="text-foreground/42 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center">
         <LayerGlyph
           className="size-(--chrome-icon)"
           icon={VisibilityIcon}

@@ -1,3 +1,4 @@
+import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import {
   getExistingPointActionNode,
   resolveContinuationTarget,
@@ -19,11 +20,7 @@ import {
 } from "./pen-tool-draft-placement";
 import { startInsertPointAction } from "./pen-tool-insert-point-action";
 import { startPointTypeToggleAction } from "./pen-tool-point-type-toggle-action";
-import {
-  createPlacementSession,
-  isPenEditableNode,
-} from "./pen-tool-types";
-import { getGestureTolerancePx } from "../primitives/pointer-distance";
+import { createPlacementSession, isPenEditableNode } from "./pen-tool-types";
 
 export const startExistingPointAction = (
   tool: PenTool,

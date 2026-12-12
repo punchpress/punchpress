@@ -22,9 +22,7 @@ export const withoutVectorChildEffects = <TNode extends object>(
     }
 
     vectorIds ??= new Set(
-      fields
-        .filter((entry) => entry.type === "vector")
-        .map((entry) => entry.id)
+      fields.filter((entry) => entry.type === "vector").map((entry) => entry.id)
     );
 
     if (vectorIds.has(node.parentId)) {

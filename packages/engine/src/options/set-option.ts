@@ -1,8 +1,8 @@
+import { getPropertyDescriptor } from "../inspection/property-descriptors";
 import {
   setSelectionProperty,
   setSelectionPropertyPerNode,
 } from "../inspection/selection-properties";
-import { getPropertyDescriptor } from "../inspection/property-descriptors";
 import type { OptionScope, OptionScrub } from "./option-types";
 import { isInvalidOptionValue, parseOptionValue } from "./parse-option-value";
 import { getSelectionOptions } from "./selection-options";

@@ -1,4 +1,9 @@
-import { createOutputInkReader, type Editor, getEditorInkSource, getCollaboratorState } from "@punchpress/engine";
+import {
+  createOutputInkReader,
+  type Editor,
+  getEditorInkSource,
+  getCollaboratorState,
+} from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { AgentSession } from "../session/agent-session";
 import { createReadCopy, type ReadDetail, toFocusedNode } from "./to-focused";
@@ -13,7 +18,10 @@ export const readDocument = (session: AgentSession) => {
 
   for (const record of copy.records.values()) {
     if (record.typeName === "node" && record.type === "text") {
-      fonts.set(record.font.postscriptName, { family: record.font.family, style: record.font.style });
+      fonts.set(record.font.postscriptName, {
+        family: record.font.family,
+        style: record.font.style,
+      });
     }
   }
 
@@ -30,10 +38,14 @@ export const readDocument = (session: AgentSession) => {
         background: frame.background,
         nodeCount: copy.descendants(frame.id).length,
       })),
-    looseNodeIds: top.filter((node) => node.type !== "artboard").map((node) => node.id),
+    looseNodeIds: top
+      .filter((node) => node.type !== "artboard")
+      .map((node) => node.id),
     selection: session.getPersonSelection(),
     fonts: [...fonts.values()],
-    missingFonts: editor.getMissingFonts().map((font) => ({ family: font.family, style: font.style })),
+    missingFonts: editor
+      .getMissingFonts()
+      .map((font) => ({ family: font.family, style: font.style })),
     agentsWorking: editor
       .getCollaborators()
       .filter(
@@ -50,9 +62,17 @@ export const readDocument = (session: AgentSession) => {
 };
 
 // Cape `read_layers`: a frame's (or node's) subtree, depth-limited.
-export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIVE_INFINITY, detail: ReadDetail = "full") => {
+export const readNodes = (
+  editor: Editor,
+  rootId: string,
+  depth = Number.POSITIVE_INFINITY,
+  detail: ReadDetail = "full"
+) => {
   const copy = createReadCopy(editor.store.getRecords());
-  const ink = detail === "summary" ? createOutputInkReader(getEditorInkSource(editor)) : undefined;
+  const ink =
+    detail === "summary"
+      ? createOutputInkReader(getEditorInkSource(editor))
+      : undefined;
   const walk = (parentId: string, level: number): unknown[] =>
     copy.children(parentId).map((child) => {
       const node = toFocusedNode(editor, copy, child, ink);
@@ -68,10 +88,16 @@ export const readNodes = (editor: Editor, rootId: string, depth = Number.POSITIV
   return [{ ...root, children: walk(rootId, 1) }];
 };
 
-export const readSelection = (session: AgentSession, detail: ReadDetail = "full") => {
+export const readSelection = (
+  session: AgentSession,
+  detail: ReadDetail = "full"
+) => {
   const { editor } = session;
   const copy = createReadCopy(editor.store.getRecords());
-  const ink = detail === "summary" ? createOutputInkReader(getEditorInkSource(editor)) : undefined;
+  const ink =
+    detail === "summary"
+      ? createOutputInkReader(getEditorInkSource(editor))
+      : undefined;
   return session
     .getPersonSelection()
     .filter((nodeId) => copy.hasNode(nodeId))

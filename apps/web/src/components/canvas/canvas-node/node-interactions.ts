@@ -49,16 +49,16 @@ export const shouldStartNodeDrag = ({
   );
   const canDirectDragSelectedNode = Boolean(
     isSelectionTargetSelected &&
-      (pathEditingNodeId !== node.id ||
-        !nodeEditCapabilities?.hasExpandedHitBounds)
+    (pathEditingNodeId !== node.id ||
+      !nodeEditCapabilities?.hasExpandedHitBounds)
   );
 
   return Boolean(
     !event.shiftKey &&
-      (!isSelectionTargetSelected ||
-        canDirectDragSelectedNode ||
-        shouldDragSelectedPathNode ||
-        event.altKey)
+    (!isSelectionTargetSelected ||
+      canDirectDragSelectedNode ||
+      shouldDragSelectedPathNode ||
+      event.altKey)
   );
 };
 
@@ -87,13 +87,11 @@ export const getCanvasInteractionNodeId = (
 ) => {
   const node = editor.getNode(nodeId);
 
-  if (
-    !(
-      activeTool === "node" ||
-      editor.focusedGroupId ||
-      editor.pathEditingNodeId
-    )
-  ) {
+  if (!(
+    activeTool === "node" ||
+    editor.focusedGroupId ||
+    editor.pathEditingNodeId
+  )) {
     if (node?.type === "group" || node?.type === "vector") {
       return getCanvasDeepLeafNodeIdAtPoint(
         editor,
@@ -202,16 +200,14 @@ export const startCanvasNodeDragSession = ({
 
   const handlePointerMove = (moveEvent) =>
     measurePerf(PERF_SPANS.pointerMoveHandle, () => {
-      if (
-        !(
-          didMove ||
-          hasPointerMovedAtLeast(
-            startClientPoint,
-            { x: moveEvent.clientX, y: moveEvent.clientY },
-            "pointerDrag"
-          )
+      if (!(
+        didMove ||
+        hasPointerMovedAtLeast(
+          startClientPoint,
+          { x: moveEvent.clientX, y: moveEvent.clientY },
+          "pointerDrag"
         )
-      ) {
+      )) {
         return;
       }
 

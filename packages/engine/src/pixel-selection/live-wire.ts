@@ -82,7 +82,7 @@ export const traceLiveWire = (
 
   const path: RasterPoint[] = [];
 
-  for (let index = endIndex; index !== startIndex && index >= 0; ) {
+  for (let index = endIndex; index !== startIndex && index >= 0;) {
     const { x, y } = band.pointOf(index);
 
     path.push({ x: x + 0.5, y: y + 0.5 });

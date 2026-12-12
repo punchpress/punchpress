@@ -41,7 +41,7 @@ const LayerRowHeader = ({ children }: { children: React.ReactNode }) => {
 const LayerRowDragHandle = (props: React.ComponentProps<"button">) => {
   return (
     <button
-      className="flex w-(--field-handle-width) shrink-0 cursor-grab items-center justify-center text-foreground/40"
+      className="text-foreground/40 flex w-(--field-handle-width) shrink-0 cursor-grab items-center justify-center"
       type="button"
       {...props}
     >
@@ -100,7 +100,7 @@ const LayerRowSettings = ({
             aria-label={`${title} settings`}
             className={
               summary
-                ? "text-(length:--field-text) min-w-0 flex-1 justify-between gap-1 px-1"
+                ? "min-w-0 flex-1 justify-between gap-1 px-1 text-(length:--field-text)"
                 : undefined
             }
             render={undefined}

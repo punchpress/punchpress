@@ -13,7 +13,7 @@ export const createPlaneEdgeMap = (editor, plane: SelectionPlane): EdgeMap => {
   let layers: RasterPlaneLayer[] | null = null;
 
   if (runtime?.readPlanePixels) {
-    Promise.all(
+    void Promise.all(
       getPlaneRasterIds(editor, plane).map((nodeId) =>
         preparePlaneLayer(editor, plane, nodeId)
       )
@@ -41,7 +41,7 @@ const getPlaneRasterIds = (editor, plane: SelectionPlane): string[] =>
     .map((node) => node.id);
 
 const isOnPlane = (editor, node, plane: SelectionPlane) => {
-  for (let current = node; current; ) {
+  for (let current = node; current;) {
     if (current.id === plane.id) {
       return true;
     }

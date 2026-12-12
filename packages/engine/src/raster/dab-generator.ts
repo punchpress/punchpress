@@ -1,8 +1,4 @@
-import type {
-  RasterDab,
-  RasterPoint,
-  RasterStrokeSettings,
-} from "./contracts";
+import type { RasterDab, RasterPoint, RasterStrokeSettings } from "./contracts";
 import { getRasterDabSpacing } from "./dab-spacing";
 import { assertValidRasterDynamics } from "./settings";
 
@@ -93,8 +89,7 @@ export const createRasterDabGenerator = (
     if (!smoothedPoint) {
       smoothedPoint = clonePoint(guide);
     } else {
-      const alpha =
-        1 - Math.exp(-smoothingSampleDistance / smoothingDistance);
+      const alpha = 1 - Math.exp(-smoothingSampleDistance / smoothingDistance);
 
       smoothedPoint = interpolatePoint(smoothedPoint, guide, alpha);
     }
@@ -254,10 +249,8 @@ const createDab = (
   random: () => number
 ): RasterDab => {
   const scatterAngle = random() * Math.PI * 2;
-  const scatterDistance =
-    random() * settings.scatter * settings.size * 0.5;
-  const size =
-    settings.size * (1 - settings.sizeJitter * random());
+  const scatterDistance = random() * settings.scatter * settings.size * 0.5;
+  const size = settings.size * (1 - settings.sizeJitter * random());
   const angle =
     settings.angle + (random() * 2 - 1) * settings.angleJitter * 180;
 
@@ -299,10 +292,8 @@ const clonePoint = (point: RasterPoint): RasterPoint => ({
   y: roundCoordinate(point.y),
 });
 
-const pointsEqual = (
-  first: RasterPoint,
-  second: RasterPoint | null
-): boolean => first.x === second?.x && first.y === second.y;
+const pointsEqual = (first: RasterPoint, second: RasterPoint | null): boolean =>
+  first.x === second?.x && first.y === second.y;
 
 const assertValidRasterPoints = (
   points: readonly RasterPoint[],

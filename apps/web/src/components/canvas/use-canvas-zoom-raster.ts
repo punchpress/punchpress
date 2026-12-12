@@ -39,7 +39,9 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       }
 
       hinted = [];
-      delete hostElement?.dataset.zoomRasterMode;
+      if (hostElement) {
+        delete hostElement.dataset.zoomRasterMode;
+      }
       editor.notifyPlacementSurfaceApplied();
     };
 

@@ -166,7 +166,7 @@ const isTransformOverlayWheelTarget = ({ deltaY, target }) => {
 
   return Boolean(
     target.closest("[data-comment-overlay]") &&
-      !canScrollBy(target.closest("[data-comment-scroll]"), deltaY)
+    !canScrollBy(target.closest("[data-comment-scroll]"), deltaY)
   );
 };
 

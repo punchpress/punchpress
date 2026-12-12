@@ -112,12 +112,10 @@ function createRasterFrameBrushBenchmark({
 
       const raster = editor.nodes.find((node) => node.parentId === FRAME_ID);
 
-      if (
-        !(
-          raster?.type === "image" &&
-          editor.rasterSurface?.getPresentation?.(raster.id)
-        )
-      ) {
+      if (!(
+        raster?.type === "image" &&
+        editor.rasterSurface?.getPresentation?.(raster.id)
+      )) {
         throw new Error(
           "Frame Brush benchmark did not retain its Canvas surface"
         );

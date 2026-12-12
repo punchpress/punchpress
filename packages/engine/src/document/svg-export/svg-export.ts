@@ -106,7 +106,10 @@ export const buildSvgExport = (
   } else if (options.rootNodes) {
     paintedRootElements = paintChildren(options.rootNodes, context);
   } else if (nodeById.has(options.rootId)) {
-    paintedRootElements = paintChildren([nodeById.get(options.rootId)], context);
+    paintedRootElements = paintChildren(
+      [nodeById.get(options.rootId)],
+      context
+    );
   } else {
     paintedRootElements = context.paintChildren(options.rootId, context);
   }

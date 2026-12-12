@@ -24,14 +24,15 @@ interface IndexedFont {
 
 let fontIndexPromise: Promise<Map<string, IndexedFont>> | null = null;
 
-const createFontId = (value: {
-  postscriptName: string;
-}) => {
+const createFontId = (value: { postscriptName: string }) => {
   return value.postscriptName.trim().toLowerCase();
 };
 
 const toArrayBuffer = (value: Buffer) => {
-  return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+  return value.buffer.slice(
+    value.byteOffset,
+    value.byteOffset + value.byteLength
+  );
 };
 
 const getNameRecordValue = (
@@ -60,7 +61,10 @@ const readFontMetadata = async (filePath: string) => {
       font.names.postScriptName,
       fullName
     ).trim();
-    const style = getNameRecordValue(font.names.fontSubfamily, "Regular").trim();
+    const style = getNameRecordValue(
+      font.names.fontSubfamily,
+      "Regular"
+    ).trim();
 
     if (!(family && fullName && postscriptName && style)) {
       return null;
@@ -90,7 +94,10 @@ const collectFontFiles = async (directoryPath: string): Promise<string[]> => {
 
     return entries
       .filter((entry) => {
-        return entry.isFile() && FONT_EXTENSIONS.has(path.extname(entry.name).toLowerCase());
+        return (
+          entry.isFile() &&
+          FONT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())
+        );
       })
       .map((entry) => path.join(entry.parentPath, entry.name));
   } catch {
@@ -100,7 +107,9 @@ const collectFontFiles = async (directoryPath: string): Promise<string[]> => {
 
 const buildFontIndex = async () => {
   const filePaths = (
-    await Promise.all(FONT_DIRECTORIES.map((directoryPath) => collectFontFiles(directoryPath)))
+    await Promise.all(
+      FONT_DIRECTORIES.map((directoryPath) => collectFontFiles(directoryPath))
+    )
   ).flat();
   const indexedFonts = new Map<string, IndexedFont>();
 

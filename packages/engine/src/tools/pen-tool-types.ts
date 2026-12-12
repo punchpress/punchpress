@@ -1,8 +1,7 @@
-import { round } from "../primitives/math";
 import { getPathNodeContours } from "../nodes/path/path-contours";
+import { round } from "../primitives/math";
 import {
   getGestureTolerancePx,
-  hasPointerMovedAtLeast,
   hasPointerMovedWithin,
 } from "../primitives/pointer-distance";
 

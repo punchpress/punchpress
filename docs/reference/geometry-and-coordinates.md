@@ -9,14 +9,14 @@ read_when:
 
 ## Coordinate Spaces
 
-| Space | Meaning |
-| --- | --- |
-| Screen/client | Browser pointer coordinates. |
-| Viewport | Scrolled and zoomed view through the infinite canvas. |
-| Canvas/world | Document workspace coordinates. |
-| Node local | Coordinates before a node transform is applied. |
-| Path local | Contour and segment coordinates inside a path node. |
-| SVG output | Export or import coordinate system after normalization. |
+| Space         | Meaning                                                 |
+| ------------- | ------------------------------------------------------- |
+| Screen/client | Browser pointer coordinates.                            |
+| Viewport      | Scrolled and zoomed view through the infinite canvas.   |
+| Canvas/world  | Document workspace coordinates.                         |
+| Node local    | Coordinates before a node transform is applied.         |
+| Path local    | Contour and segment coordinates inside a path node.     |
+| SVG output    | Export or import coordinate system after normalization. |
 
 - Convert pointer events from client to canvas before reaching engine behavior.
 - Declare explicitly whether zoom-sensitive values are screen-space or canvas-space; screen-sized handles stay constant across zoom.
@@ -27,14 +27,14 @@ read_when:
 
 Render, selection, transform, hit testing, and direct editing use distinct geometry surfaces that agree without collapsing into one object:
 
-| Surface | Purpose |
-| --- | --- |
-| Render geometry | Visual payload drawn on canvas. |
-| Render frame | World placement for render geometry. |
+| Surface         | Purpose                                              |
+| --------------- | ---------------------------------------------------- |
+| Render geometry | Visual payload drawn on canvas.                      |
+| Render frame    | World placement for render geometry.                 |
 | Selection frame | Bounds and transform for selection and hover chrome. |
-| Transform frame | Frame manipulated by resize and rotate affordances. |
-| Hit bounds | Picking surface (may differ from visible bounds). |
-| Edit surface | Shape or vector point-edit surface. |
+| Transform frame | Frame manipulated by resize and rotate affordances.  |
+| Hit bounds      | Picking surface (may differ from visible bounds).    |
+| Edit surface    | Shape or vector point-edit surface.                  |
 
 - Frames are document-derived (never DOM-measured); transient gesture previews stay separate from durable frames.
 - Hit testing uses the exact same transforms as rendering and selection.

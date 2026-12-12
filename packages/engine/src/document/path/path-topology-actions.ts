@@ -272,13 +272,11 @@ const getJoinedSegments = (
   const firstJoinSegment = orientedFirstContour.segments.at(-1);
   const secondJoinSegment = orientedSecondContour.segments[0];
 
-  if (
-    !(
-      firstJoinSegment &&
-      secondJoinSegment &&
-      arePointsCoincident(firstJoinSegment.point, secondJoinSegment.point)
-    )
-  ) {
+  if (!(
+    firstJoinSegment &&
+    secondJoinSegment &&
+    arePointsCoincident(firstJoinSegment.point, secondJoinSegment.point)
+  )) {
     return [
       ...orientedFirstContour.segments,
       ...orientedSecondContour.segments,
@@ -312,12 +310,10 @@ export const getPathContourJoinResult = (
     return null;
   }
 
-  if (
-    !(
-      isEndpoint(firstContour, firstPoint.segmentIndex) &&
-      isEndpoint(secondContour, secondPoint.segmentIndex)
-    )
-  ) {
+  if (!(
+    isEndpoint(firstContour, firstPoint.segmentIndex) &&
+    isEndpoint(secondContour, secondPoint.segmentIndex)
+  )) {
     return null;
   }
 

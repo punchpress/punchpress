@@ -6,12 +6,12 @@ import {
   type PunchRecord,
 } from "@punchpress/punch-schema";
 import { areRecordsEqual } from "@punchpress/store";
-import { walkPresence } from "../presence/agent-presence";
 import type { AgentContext } from "../agent-context";
-import { prepareSvg, type PreparedSvg } from "./place-svg";
+import { walkPresence } from "../presence/agent-presence";
 import { loadImage } from "./load-image";
 import { opHandlers } from "./node-ops";
 import { type AgentOp, agentOpSchema } from "./op-schema";
+import { prepareSvg, type PreparedSvg } from "./place-svg";
 import { AgentOpError, WorkingCopy } from "./working-copy";
 
 export type AgentEditResult =
@@ -58,7 +58,13 @@ export const applyAgentEdit = async (
         const image = await loadImage(op.source, context.fetchImage);
         const asset = AssetRecordType.create({
           id: AssetRecordType.createId(),
-          props: { h: image.height, mimeType: image.mimeType, name: op.name ?? "Image", src: image.dataUrl, w: image.width },
+          props: {
+            h: image.height,
+            mimeType: image.mimeType,
+            name: op.name ?? "Image",
+            src: image.dataUrl,
+            w: image.width,
+          },
           type: "image",
         });
         images.set(opIndex, await editor.assets.uploadPixels(asset));
@@ -69,11 +75,20 @@ export const applyAgentEdit = async (
   }
 
   if (!(await waitForIdle(editor, ops))) {
-    return { error: "busy: the person is mid-gesture; retry shortly.", ok: false, opIndex: -1 };
+    return {
+      error: "busy: the person is mid-gesture; retry shortly.",
+      ok: false,
+      opIndex: -1,
+    };
   }
 
   if (!context.isOpen()) {
-    return { error: "The document was closed or switched away from; read_document again.", ok: false, opIndex: -1 };
+    return {
+      error:
+        "The document was closed or switched away from; read_document again.",
+      ok: false,
+      opIndex: -1,
+    };
   }
 
   const before = editor.store.getRecords();
@@ -91,7 +106,9 @@ export const applyAgentEdit = async (
         svgs,
         opIndex,
       };
-      const ids = (opHandlers[op.op] as (op: AgentOp, ctx: unknown) => string[])(op, ctx);
+      const ids = (
+        opHandlers[op.op] as (op: AgentOp, ctx: unknown) => string[]
+      )(op, ctx);
       for (const nodeId of ids) touched.add(nodeId);
       validateRecords(editor, copy, before);
     } catch (error) {
@@ -107,11 +124,13 @@ export const applyAgentEdit = async (
 
   for (const record of diff.puts) {
     if (record.typeName === "asset") {
-      editor.assets.upload(record as AssetRecord);
+      void editor.assets.upload(record as AssetRecord);
     }
   }
 
-  const created = diff.puts.filter((r) => r.typeName === "node" && !before[r.id]).map((r) => r.id);
+  const created = diff.puts
+    .filter((r) => r.typeName === "node" && !before[r.id])
+    .map((r) => r.id);
 
   // A room peer resolves once the room answered the push; a discarded push
   // rolled back to `before`: created records gone, deleted ones back,
@@ -119,19 +138,33 @@ export const applyAgentEdit = async (
   try {
     await session.settle?.();
   } catch (error) {
-    return { error: `The room did not confirm the edit: ${messageOf(error)}`, ok: false, opIndex: -1 };
+    return {
+      error: `The room did not confirm the edit: ${messageOf(error)}`,
+      ok: false,
+      opIndex: -1,
+    };
   }
   if (wasRolledBack(editor, before, diff)) {
-    return { error: "The room rejected the edit; read_document again.", ok: false, opIndex: -1 };
+    return {
+      error: "The room rejected the edit; read_document again.",
+      ok: false,
+      opIndex: -1,
+    };
   }
 
-  walkPresence(session, [...touched], framesOf(copy, new WorkingCopy(before), touched));
+  walkPresence(
+    session,
+    [...touched],
+    framesOf(copy, new WorkingCopy(before), touched)
+  );
 
   return {
     created,
     deleted: diff.removed.filter((id) => before[id]?.typeName === "node"),
     ok: true,
-    updated: diff.puts.filter((r) => r.typeName === "node" && before[r.id]).map((r) => r.id),
+    updated: diff.puts
+      .filter((r) => r.typeName === "node" && before[r.id])
+      .map((r) => r.id),
   };
 };
 
@@ -145,7 +178,9 @@ const wasRolledBack = (
     const previous = before[record.id];
     const current = editor.store.get(record.id);
     if (!previous) return !current;
-    return !areRecordsEqual(record, previous) && areRecordsEqual(current, previous);
+    return (
+      !areRecordsEqual(record, previous) && areRecordsEqual(current, previous)
+    );
   });
 
 // Gestures (drag, scrub, stroke) and a text edit on a node the batch touches
@@ -154,7 +189,8 @@ const waitForIdle = async (editor: Editor, ops: AgentOp[]) => {
   const deadline = Date.now() + IDLE_TIMEOUT_MS;
   const isBusy = () =>
     editor.hasOpenHistoryStep ||
-    (editor.editingNodeId !== null && ops.some((op) => touchesNode(op, editor.editingNodeId)));
+    (editor.editingNodeId !== null &&
+      ops.some((op) => touchesNode(op, editor.editingNodeId)));
 
   while (isBusy()) {
     if (Date.now() > deadline) return false;
@@ -167,7 +203,11 @@ const touchesNode = (op: AgentOp, nodeId: string) =>
   ("id" in op && op.id === nodeId) ||
   ("ids" in op && (op.ids as string[]).includes(nodeId));
 
-const validateRecords = (editor: Editor, copy: WorkingCopy, before: Readonly<Record<string, PunchRecord>>) => {
+const validateRecords = (
+  editor: Editor,
+  copy: WorkingCopy,
+  before: Readonly<Record<string, PunchRecord>>
+) => {
   for (const record of copy.records.values()) {
     if (record !== before[record.id]) {
       editor.store.schema.getType(record.typeName).validate(record);
@@ -179,24 +219,39 @@ const validateRecords = (editor: Editor, copy: WorkingCopy, before: Readonly<Rec
   }
 };
 
-const diffRecords = (before: Readonly<Record<string, PunchRecord>>, after: Map<string, PunchRecord>) => ({
+const diffRecords = (
+  before: Readonly<Record<string, PunchRecord>>,
+  after: Map<string, PunchRecord>
+) => ({
   puts: [...after.values()].filter((record) => record !== before[record.id]),
   removed: Object.keys(before).filter((id) => !after.has(id)),
 });
 
 // Deleted nodes find their frame in the pre-batch records.
-const framesOf = (copy: WorkingCopy, before: WorkingCopy, nodeIds: Set<string>) => {
+const framesOf = (
+  copy: WorkingCopy,
+  before: WorkingCopy,
+  nodeIds: Set<string>
+) => {
   const frames = new Set<string>();
   for (const nodeId of nodeIds) {
-    const source = copy.hasNode(nodeId) ? copy : before.hasNode(nodeId) ? before : null;
+    const source = copy.hasNode(nodeId)
+      ? copy
+      : before.hasNode(nodeId)
+        ? before
+        : null;
     const frame = source?.frameOf(nodeId);
     if (frame && copy.hasNode(frame.id)) frames.add(frame.id);
   }
   return [...frames];
 };
 
-const formatZodError = (error: { issues: { path: PropertyKey[]; message: string }[] }) =>
-  error.issues.map((issue) => `${issue.path.join(".") || "op"}: ${issue.message}`).join("; ");
+const formatZodError = (error: {
+  issues: { path: PropertyKey[]; message: string }[];
+}) =>
+  error.issues
+    .map((issue) => `${issue.path.join(".") || "op"}: ${issue.message}`)
+    .join("; ");
 
 const messageOf = (error: unknown) => {
   if (error && typeof error === "object" && "issues" in error) {

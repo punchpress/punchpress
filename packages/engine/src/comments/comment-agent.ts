@@ -4,10 +4,13 @@ import type {
 } from "@punchpress/punch-schema";
 import { getAnchorWorldPoint } from "./anchor-geometry";
 import {
-  postThread,
-  replyToThread,
-  setThreadWork,
-} from "./comment-mutations";
+  findFrameAt,
+  fromFrameLocal,
+  type Rect,
+  toAgentAnchor,
+  toFrameSummary,
+} from "./comment-frames";
+import { postThread, replyToThread, setThreadWork } from "./comment-mutations";
 import {
   type CommentThreadStatus,
   getCommentAuthorName,
@@ -18,13 +21,6 @@ import {
   isAgentAuthorId,
   toAgentAuthorId,
 } from "./comment-store";
-import {
-  findFrameAt,
-  fromFrameLocal,
-  type Rect,
-  toAgentAnchor,
-  toFrameSummary,
-} from "./comment-frames";
 
 // The agent surface (Cape's `read_comments` / `answer_comment`, tldraw's
 // `write_comment`). Agents speak frame-local coordinates and bare ids; the
@@ -172,8 +168,7 @@ export const writeComment = (
 
 const describeThread = (editor, thread: CommentThreadRecord) => {
   const anchor = thread.anchor;
-  const node =
-    anchor.type === "shape" ? editor.getNode(anchor.shapeId) : null;
+  const node = anchor.type === "shape" ? editor.getNode(anchor.shapeId) : null;
   const frame = getThreadFrame(editor, anchor);
 
   return {

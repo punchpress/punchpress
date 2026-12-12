@@ -6,7 +6,6 @@ import {
 import { FolderIcon, ImageIcon } from "@/components/icons/documents";
 import { LayersIcon } from "@/components/icons/layers";
 import { PathIcon, ShapesIcon } from "@/components/icons/paths";
-
 import { LayerGlyph } from "./layer-glyph";
 
 const NODE_TYPE_ICONS = {

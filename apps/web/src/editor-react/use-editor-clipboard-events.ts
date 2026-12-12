@@ -159,7 +159,7 @@ export const useEditorClipboardEvents = (editor) => {
       if (hasClipboardFiles(event.clipboardData)) {
         event.preventDefault();
         const file = getClipboardImageFile(event.clipboardData);
-        pasteClipboardImage({
+        void pasteClipboardImage({
           editor,
           file,
           isActive: () => active,

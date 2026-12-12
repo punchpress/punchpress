@@ -1,5 +1,3 @@
-// biome-ignore lint/performance/noBarrelFile: package root public API
-
 export { ClientWebSocketAdapter } from "./client-websocket-adapter";
 export type {
   AppendOp,

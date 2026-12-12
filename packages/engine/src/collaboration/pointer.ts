@@ -10,7 +10,10 @@ export interface PointerPoint {
 export const setPointer = (editor: Editor, point: PointerPoint | null) => {
   const current = editor.pointerPoint;
 
-  if (current === point || (current && point && current.x === point.x && current.y === point.y)) {
+  if (
+    current === point ||
+    (current && point && current.x === point.x && current.y === point.y)
+  ) {
     return;
   }
 

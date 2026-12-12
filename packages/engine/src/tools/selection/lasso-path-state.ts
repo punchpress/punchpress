@@ -196,10 +196,12 @@ export class LassoPathState extends StateNode {
     let segment = this.getSegment(info);
     const spacing = this.getFastenSpacing(info);
 
-    for (let guard = 0; spacing && segment.length > spacing && guard < 64; ) {
-      this.path = extendLassoPath(this.path, segment.slice(0, spacing));
-      segment = this.getSegment(info);
-      guard += 1;
+    if (spacing) {
+      for (let guard = 0; segment.length > spacing && guard < 64;) {
+        this.path = extendLassoPath(this.path, segment.slice(0, spacing));
+        segment = this.getSegment(info);
+        guard += 1;
+      }
     }
 
     this.pending = segment;
@@ -253,9 +255,9 @@ export class LassoPathState extends StateNode {
 
     return Boolean(
       start &&
-        this.path.anchors.length >= 2 &&
-        Math.hypot(point.x - start.x, point.y - start.y) * this.editor.zoom <=
-          CLOSE_RADIUS_PX
+      this.path.anchors.length >= 2 &&
+      Math.hypot(point.x - start.x, point.y - start.y) * this.editor.zoom <=
+        CLOSE_RADIUS_PX
     );
   }
 
@@ -266,10 +268,10 @@ export class LassoPathState extends StateNode {
       (detail ?? 0) >= 2 ||
       Boolean(
         last &&
-          performance.now() - last.at <= DOUBLE_CLICK_MS &&
-          Math.hypot(point.x - last.point.x, point.y - last.point.y) *
-            this.editor.zoom <=
-            DOUBLE_CLICK_RADIUS_PX
+        performance.now() - last.at <= DOUBLE_CLICK_MS &&
+        Math.hypot(point.x - last.point.x, point.y - last.point.y) *
+          this.editor.zoom <=
+          DOUBLE_CLICK_RADIUS_PX
       )
     );
   }

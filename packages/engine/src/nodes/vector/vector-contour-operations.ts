@@ -65,7 +65,14 @@ export const appendVectorContourSegment = (
 
 export const replaceVectorContourSegment = (
   contours,
-  { contourIndex = undefined, handleIn = undefined, handleOut = undefined, point = undefined, pointType = undefined, segmentIndex = undefined } = {}
+  {
+    contourIndex = undefined,
+    handleIn = undefined,
+    handleOut = undefined,
+    point = undefined,
+    pointType = undefined,
+    segmentIndex = undefined,
+  } = {}
 ) => {
   return contours.map((contour, index) => {
     if (index !== contourIndex) {

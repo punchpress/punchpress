@@ -1,7 +1,7 @@
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
 import {
   findPerformanceBenchmark,
   performanceBenchmarks,
@@ -66,7 +66,10 @@ const summarizeNumbers = (values: number[]) => {
   };
 };
 
-const formatRange = (stat: { max: number; median: number; min: number }, unit = "ms") =>
+const formatRange = (
+  stat: { max: number; median: number; min: number },
+  unit = "ms"
+) =>
   `${stat.median.toFixed(1)}${unit} [${stat.min.toFixed(1)}-${stat.max.toFixed(1)}${unit}]`;
 
 const toCliResult = (

@@ -40,12 +40,12 @@ describe("punchpress:// open links", () => {
   });
 
   test("parses punchpress://open?path=... for single and multiple paths", () => {
-    expect(
-      parseOpenLink("punchpress://open?path=%2Ftmp%2Fposter.svg")
-    ).toEqual({
-      kind: "paths",
-      paths: ["/tmp/poster.svg"],
-    });
+    expect(parseOpenLink("punchpress://open?path=%2Ftmp%2Fposter.svg")).toEqual(
+      {
+        kind: "paths",
+        paths: ["/tmp/poster.svg"],
+      }
+    );
 
     expect(
       parseOpenLink(
@@ -65,7 +65,9 @@ describe("punchpress:// open links", () => {
   });
 
   test("rejects relative paths, null bytes, other actions, non-https sources, and junk", () => {
-    expect(parseOpenLink("punchpress://open?path=relative/file.svg")).toBeNull();
+    expect(
+      parseOpenLink("punchpress://open?path=relative/file.svg")
+    ).toBeNull();
     expect(parseOpenLink("punchpress://open?path=../secret.svg")).toBeNull();
     expect(parseOpenLink("punchpress://open?path=")).toBeNull();
     expect(
@@ -95,21 +97,25 @@ describe("punchpress:// open links", () => {
     const scriptPath = path.join(tempDir, "run.sh");
     const missingPath = path.join(tempDir, "does-not-exist.svg");
 
-    await writeFile(svgPath, "<svg xmlns='http://www.w3.org/2000/svg'/>", "utf8");
+    await writeFile(
+      svgPath,
+      "<svg xmlns='http://www.w3.org/2000/svg'/>",
+      "utf8"
+    );
     await writeFile(pngPath, new Uint8Array([137, 80, 78, 71]));
     await mkdir(folderPath);
     await writeFile(scriptPath, "#!/bin/sh\necho hi\n", "utf8");
 
-    expect(
-      await validateOpenLinkPaths([svgPath, pngPath, folderPath])
-    ).toEqual({
-      entries: [
-        { kind: "document", path: svgPath },
-        { kind: "image", path: pngPath },
-        { kind: "directory", path: folderPath },
-      ],
-      ok: true,
-    });
+    expect(await validateOpenLinkPaths([svgPath, pngPath, folderPath])).toEqual(
+      {
+        entries: [
+          { kind: "document", path: svgPath },
+          { kind: "image", path: pngPath },
+          { kind: "directory", path: folderPath },
+        ],
+        ok: true,
+      }
+    );
 
     const missingResult = await validateOpenLinkPaths([svgPath, missingPath]);
     expect(missingResult.ok).toBe(false);

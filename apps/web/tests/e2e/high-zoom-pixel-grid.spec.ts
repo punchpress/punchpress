@@ -1095,31 +1095,31 @@ test("keeps Crop, selection, Brush cursor, and live painting aligned at high zoo
           ).length,
           gridUsesWorkingPlane: Boolean(
             grid &&
-              workingPlane &&
-              Math.abs(
-                Number(grid.getAttribute("data-pixel-grid-origin-x")) -
-                  workingPlane.x
-              ) < 1e-6 &&
-              Math.abs(
-                Number(grid.getAttribute("data-pixel-grid-origin-y")) -
-                  workingPlane.y
-              ) < 1e-6 &&
-              Math.abs(
-                Number(grid.getAttribute("data-pixel-grid-cell-width")) -
-                  workingPlane.width / workingPlane.sampleWidth
-              ) < 1e-6 &&
-              Math.abs(
-                Number(grid.getAttribute("data-pixel-grid-cell-height")) -
-                  workingPlane.height / workingPlane.sampleHeight
-              ) < 1e-6
+            workingPlane &&
+            Math.abs(
+              Number(grid.getAttribute("data-pixel-grid-origin-x")) -
+                workingPlane.x
+            ) < 1e-6 &&
+            Math.abs(
+              Number(grid.getAttribute("data-pixel-grid-origin-y")) -
+                workingPlane.y
+            ) < 1e-6 &&
+            Math.abs(
+              Number(grid.getAttribute("data-pixel-grid-cell-width")) -
+                workingPlane.width / workingPlane.sampleWidth
+            ) < 1e-6 &&
+            Math.abs(
+              Number(grid.getAttribute("data-pixel-grid-cell-height")) -
+                workingPlane.height / workingPlane.sampleHeight
+            ) < 1e-6
           ),
           workingPlaneDiffersFromNode: Boolean(
             node &&
-              workingPlane &&
-              (workingPlane.x !== (node.baseX ?? 0) ||
-                workingPlane.y !== (node.baseY ?? 0) ||
-                workingPlane.width !== (node.baseWidth ?? node.width) ||
-                workingPlane.height !== (node.baseHeight ?? node.height))
+            workingPlane &&
+            (workingPlane.x !== (node.baseX ?? 0) ||
+              workingPlane.y !== (node.baseY ?? 0) ||
+              workingPlane.width !== (node.baseWidth ?? node.width) ||
+              workingPlane.height !== (node.baseHeight ?? node.height))
           ),
         };
       });
@@ -1520,17 +1520,15 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
       );
       const gridMatrix = gridElement?.getScreenCTM();
 
-      if (
-        !(
-          node &&
-          gridElement &&
-          gridSurface &&
-          canvas &&
-          canvasHost &&
-          source &&
-          gridMatrix
-        )
-      ) {
+      if (!(
+        node &&
+        gridElement &&
+        gridSurface &&
+        canvas &&
+        canvasHost &&
+        source &&
+        gridMatrix
+      )) {
         return null;
       }
 

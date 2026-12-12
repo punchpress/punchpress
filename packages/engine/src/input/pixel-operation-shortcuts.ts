@@ -16,12 +16,10 @@ export const handlePixelOperationShortcutKeyDown = (editor, event, key) => {
       : false;
   }
 
-  if (
-    !(
-      ERASE_KEYS.has(key) &&
-      (editor.pixelSelection.isActive || editor.pixelSelection.isQuickMask)
-    )
-  ) {
+  if (!(
+    ERASE_KEYS.has(key) &&
+    (editor.pixelSelection.isActive || editor.pixelSelection.isQuickMask)
+  )) {
     return false;
   }
 

@@ -64,8 +64,8 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
       warp: textNode?.warp ?? null,
       warpAvailable: Boolean(
         textNode &&
-          editor.getFontAvailability(textNode.font) === "available" &&
-          editor.getFontPreviewState(textNode.font) === "ready"
+        editor.getFontAvailability(textNode.font) === "available" &&
+        editor.getFontPreviewState(textNode.font) === "ready"
       ),
     };
   });
@@ -120,7 +120,7 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   return (
     <Section title="Warp">
       {warpAvailable ? null : (
-        <output className="block text-muted-foreground text-xs">
+        <output className="text-muted-foreground block text-xs">
           The saved font must be loaded to preview or edit warp controls.
         </output>
       )}
@@ -153,7 +153,7 @@ const WarpOptionPlaceholder = () => {
       aria-hidden="true"
       className="flex h-(--field-segment-height) items-center justify-center"
     >
-      <span className="size-2.5 rounded-full bg-muted-foreground/10" />
+      <span className="bg-muted-foreground/10 size-2.5 rounded-full" />
     </span>
   );
 };

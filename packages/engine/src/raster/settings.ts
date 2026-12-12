@@ -30,13 +30,11 @@ export const assertValidRasterDynamics = (settings: RasterDynamics): void => {
   assertInUnitRange(settings.scatter, "Raster scatter");
   assertInUnitRange(settings.sizeJitter, "Raster size jitter");
 
-  if (
-    !(
-      Number.isInteger(settings.seed) &&
-      settings.seed >= 0 &&
-      settings.seed <= 0xffff_ffff
-    )
-  ) {
+  if (!(
+    Number.isInteger(settings.seed) &&
+    settings.seed >= 0 &&
+    settings.seed <= 0xffff_ffff
+  )) {
     throw new Error("Raster seed must be an unsigned 32-bit integer");
   }
 

@@ -1,4 +1,3 @@
-// biome-ignore lint/performance/noBarrelFile: package root public API
 export type { AgentIdentity } from "./agent-context";
 export type { AgentHost, FrameImageRequest } from "./agent-host";
 export { applyAgentEdit } from "./edit/apply-agent-edit";

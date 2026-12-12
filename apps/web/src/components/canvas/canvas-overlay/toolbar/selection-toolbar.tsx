@@ -109,7 +109,7 @@ const SelectionToolbarActionButton = ({ action }) => {
     <Button
       aria-label={action.title}
       className={
-        action.isIconOnly ? undefined : "font-normal text-foreground/84"
+        action.isIconOnly ? undefined : "text-foreground/84 font-normal"
       }
       data-active={action.isActive ? "true" : "false"}
       onClick={(event) => {
@@ -127,7 +127,7 @@ const SelectionToolbarActionButton = ({ action }) => {
         action.label
       )}
       {!action.isIconOnly && action.shortcutLabel ? (
-        <span className="text-(length:--chrome-text-sm) rounded-(--field-swatch-radius) bg-foreground/8 px-1 py-0.5 text-foreground/50 leading-none">
+        <span className="bg-foreground/8 text-foreground/50 rounded-(--field-swatch-radius) px-1 py-0.5 text-(length:--chrome-text-sm) leading-none">
           {action.shortcutLabel}
         </span>
       ) : null}

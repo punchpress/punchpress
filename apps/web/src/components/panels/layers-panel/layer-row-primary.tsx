@@ -85,7 +85,7 @@ export const LayerRowPrimary = ({
   }
 
   const label = (
-    <button className={PRIMARY_CLASS_NAME} {...selectButtonProps}>
+    <button className={PRIMARY_CLASS_NAME} type="button" {...selectButtonProps}>
       <LayerTreeRowParts.Label
         className={cn(clip === "base" && "underline underline-offset-2")}
         data-clip-base={clip === "base" ? "" : undefined}

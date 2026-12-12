@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { mockElectronModule } from "./test-electron-mock";
 
 const handlers = new Map<string, (...args: unknown[]) => Promise<unknown>>();
 const recentDocumentsChanged = mock(() => undefined);
@@ -43,30 +44,33 @@ const getRecentDocumentsMock = mock(async () => [
   },
 ]);
 
-mock.module("electron", () => ({
-  BrowserWindow: {
-    getAllWindows: getAllWindowsMock,
-    getFocusedWindow: getFocusedWindowMock,
-  },
-  app: {
-    getPath: getPathMock,
-  },
-  dialog: {
-    showOpenDialog: showOpenDialogMock,
-    showSaveDialog: showSaveDialogMock,
-  },
-  ipcMain: {
-    handle: handleMock,
-  },
-}));
+const registerMocks = () => {
+  mockElectronModule({
+    BrowserWindow: {
+      getAllWindows: getAllWindowsMock,
+      getFocusedWindow: getFocusedWindowMock,
+    },
+    app: {
+      getPath: getPathMock,
+    },
+    dialog: {
+      showOpenDialog: showOpenDialogMock,
+      showSaveDialog: showSaveDialogMock,
+    },
+    ipcMain: {
+      handle: handleMock,
+    },
+  });
 
-mock.module("./recent-documents.js", () => ({
-  clearRecentDocuments: clearRecentDocumentsMock,
-  getRecentDocuments: getRecentDocumentsMock,
-  openRecentDocument: openRecentDocumentMock,
-  readDocumentAtPath: readDocumentAtPathMock,
-  rememberRecentDocument: rememberRecentDocumentMock,
-}));
+  mock.module("./recent-documents.js", () => ({
+    clearRecentDocuments: clearRecentDocumentsMock,
+    getRecentDocuments: getRecentDocumentsMock,
+    openDocumentAtPath: readDocumentAtPathMock,
+    openRecentDocument: openRecentDocumentMock,
+    readDocumentAtPath: readDocumentAtPathMock,
+    rememberRecentDocument: rememberRecentDocumentMock,
+  }));
+};
 
 const importDocumentFiles = () => {
   return import(`./document-files.ts?test=${crypto.randomUUID()}`);
@@ -79,6 +83,7 @@ describe("registerDocumentFileHandlers", () => {
   let tempDir = "";
 
   beforeEach(() => {
+    registerMocks();
     handlers.clear();
     recentDocumentsChanged.mockClear();
     getFocusedWindowMock.mockClear();
@@ -136,9 +141,7 @@ describe("registerDocumentFileHandlers", () => {
         properties: ["openFile", "multiSelections"],
       })
     );
-    expect(readDocumentAtPathMock).toHaveBeenCalledWith(
-      "/tmp/from-dialog.svg"
-    );
+    expect(readDocumentAtPathMock).toHaveBeenCalledWith("/tmp/from-dialog.svg");
     expect(rememberRecentDocumentMock).toHaveBeenCalledWith(
       "/tmp/from-dialog.svg"
     );

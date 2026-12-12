@@ -8,7 +8,7 @@ export const CanvasCard = () => {
   const editor = useEditor();
   const snappingEnabled = useEditorValue((_, state) => state.snappingEnabled);
   return (
-    <div className="text-(length:--chrome-text) px-(--panel-px) pb-1">
+    <div className="px-(--panel-px) pb-1 text-(length:--chrome-text)">
       <h2 className="flex h-(--panel-heading-height) items-center gap-1.5 font-semibold">
         <SettingsIcon size={14} />
         Canvas

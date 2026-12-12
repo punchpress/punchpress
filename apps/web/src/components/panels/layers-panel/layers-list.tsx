@@ -47,13 +47,11 @@ const getLayerContourRows = (editor, nodeId, depth) => {
   const childNodeIds = editor.getChildNodeIds(nodeId);
   const contourCount = getEditableContourCount(node);
 
-  if (
-    !(
-      isContainerLayerNode(node) &&
-      childNodeIds.length === 0 &&
-      contourCount > 1
-    )
-  ) {
+  if (!(
+    isContainerLayerNode(node) &&
+    childNodeIds.length === 0 &&
+    contourCount > 1
+  )) {
     return [];
   }
 
@@ -91,13 +89,11 @@ const getVisibleLayerRowKeys = (
     const childNodeIds = editor.getChildNodeIds(nodeId);
     const isDenseContainer = childNodeIds.length > 300;
 
-    if (
-      !(
-        isContainerLayerNode(node) &&
-        !collapsedGroupIds.has(nodeId) &&
-        (!isDenseContainer || expandedDenseGroupIds.has(nodeId))
-      )
-    ) {
+    if (!(
+      isContainerLayerNode(node) &&
+      !collapsedGroupIds.has(nodeId) &&
+      (!isDenseContainer || expandedDenseGroupIds.has(nodeId))
+    )) {
       return [encodeLayerRow({ depth, kind: "node", nodeId })];
     }
 
@@ -386,7 +382,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     };
   }, []);
   let layerListContent = (
-    <div className="text-(length:--chrome-text-sm) flex h-(--layer-row-height) items-center px-(--menu-item-px) text-muted-foreground">
+    <div className="text-muted-foreground flex h-(--layer-row-height) items-center px-(--menu-item-px) text-(length:--chrome-text-sm)">
       No layers yet.
     </div>
   );
@@ -415,7 +411,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
         <h2>
           <button
             aria-expanded={open}
-            className="text-(length:--chrome-text) flex items-center gap-1.5 font-semibold"
+            className="flex items-center gap-1.5 text-(length:--chrome-text) font-semibold"
             onClick={() => onOpenChange(!open)}
             type="button"
           >

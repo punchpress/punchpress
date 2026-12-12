@@ -113,7 +113,7 @@ export const ExportTargetForm = ({
         >
           <ChevronLeftIcon />
         </Button>
-        <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
           {isEditing ? "Edit Export Target" : "New Export Target"}
         </h2>
       </div>
@@ -149,8 +149,8 @@ export const ExportTargetForm = ({
             placeholder='my-tool publish "{dir}"'
             value={command}
           />
-          <p className="text-(length:--chrome-text-sm) text-muted-foreground">
-            Use <code className="font-mono text-foreground">{"{dir}"}</code>{" "}
+          <p className="text-muted-foreground text-(length:--chrome-text-sm)">
+            Use <code className="text-foreground font-mono">{"{dir}"}</code>{" "}
             where the temporary export folder path should go, or omit it to
             append the folder path as the final argument.
           </p>
@@ -170,10 +170,10 @@ export const ExportTargetForm = ({
               className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"
               htmlFor="export-target-include-svg"
             >
-              <span className="text-(length:--chrome-text) text-foreground">
+              <span className="text-foreground text-(length:--chrome-text)">
                 Editable SVG
               </span>
-              <span className="text-(length:--chrome-text-sm) text-muted-foreground">
+              <span className="text-muted-foreground text-(length:--chrome-text-sm)">
                 Export frame SVG files alongside deduplicated assets/ and fonts/
               </span>
             </label>
@@ -188,10 +188,10 @@ export const ExportTargetForm = ({
               className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"
               htmlFor="export-target-include-png"
             >
-              <span className="text-(length:--chrome-text) text-foreground">
+              <span className="text-foreground text-(length:--chrome-text)">
                 Full-resolution PNG
               </span>
-              <span className="text-(length:--chrome-text-sm) text-muted-foreground">
+              <span className="text-muted-foreground text-(length:--chrome-text-sm)">
                 Export a 1x rendered PNG for each selected frame
               </span>
             </label>
@@ -200,7 +200,7 @@ export const ExportTargetForm = ({
       </div>
 
       {error ? (
-        <p className="text-(length:--chrome-text-sm) text-destructive">
+        <p className="text-destructive text-(length:--chrome-text-sm)">
           {error}
         </p>
       ) : null}

@@ -4,7 +4,6 @@ import {
   IconSegmentedControl,
   IconSegmentedControlItem,
 } from "@/components/ui/icon-segmented-control";
-
 import { FieldRow } from "../field-primitives";
 
 interface ToolVariant {

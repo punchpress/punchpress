@@ -95,9 +95,9 @@ Release dependency changes must stay locked and reviewable:
   - GHSA-qxr8-q827-836c (plus the minimatch two): glob 13 under the
     `ultracite` lint CLI. Newer ultracite presets need Biome 2.5 and add
     thousands of new lint findings, which is a separate lint upgrade.
-  Fixing either needs cross-major overrides of pinned packages. Drop the
-  ignores when electron-builder moves to `@electron/asar` 4 and the lint
-  stack moves past ultracite 7.2.
+    Fixing either needs cross-major overrides of pinned packages. Drop the
+    ignores when electron-builder moves to `@electron/asar` 4 and the lint
+    stack moves past ultracite 7.2.
 
 ## Procedure
 
@@ -181,12 +181,12 @@ bun run release:check-desktop-artifacts
 
 ## Fast Failures
 
-| Symptom | Check |
-| --- | --- |
-| Missing Apple variables | Load repo `.env` before signed build or publish. |
-| Missing AWS variables | Load repo `.env` before `bun run publish:desktop`. |
-| Notarization failed | Verify app-specific password, Team ID, and active Developer ID cert. |
-| S3 `403` | Verify bucket policy and Electron Builder `acl: null` publishing. |
+| Symptom                 | Check                                                                |
+| ----------------------- | -------------------------------------------------------------------- |
+| Missing Apple variables | Load repo `.env` before signed build or publish.                     |
+| Missing AWS variables   | Load repo `.env` before `bun run publish:desktop`.                   |
+| Notarization failed     | Verify app-specific password, Team ID, and active Developer ID cert. |
+| S3 `403`                | Verify bucket policy and Electron Builder `acl: null` publishing.    |
 
 Keep release commits narrow: changelog, package versions, lockfile, and required
 release workflow docs.

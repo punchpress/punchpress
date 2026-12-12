@@ -110,10 +110,7 @@ const getContainerLayer = (node, context: ExportContext): ExportLayer => {
         : [];
 
     return {
-      content: [
-        ...backgroundRect,
-        ...clipToArtboard(node, children, context),
-      ],
+      content: [...backgroundRect, ...clipToArtboard(node, children, context)],
       effects: null,
       frame: null,
       key: node.id,

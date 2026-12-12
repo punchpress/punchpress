@@ -358,8 +358,8 @@ const buildEditableStarPath = (node) => {
 const getShapeOperationContoursValid = (contours) => {
   return Boolean(
     contours?.length === 1 &&
-      contours[0]?.closed &&
-      contours[0].segments.length >= 3
+    contours[0]?.closed &&
+    contours[0].segments.length >= 3
   );
 };
 

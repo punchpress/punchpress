@@ -7,7 +7,6 @@ import {
   FlipVerticalIcon,
   FrontIcon,
 } from "@/components/icons/layers";
-
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";

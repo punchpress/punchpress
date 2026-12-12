@@ -105,7 +105,9 @@ export const getBrushColorRgb = (color) => {
     };
   }
 
-  return parseRgbColor(color || "") || getBrushColorRgb(DEFAULT_BRUSH_SETTINGS.color);
+  return (
+    parseRgbColor(color || "") || getBrushColorRgb(DEFAULT_BRUSH_SETTINGS.color)
+  );
 };
 
 const normalizeBrushColor = (color, fallback) => {
@@ -200,11 +202,7 @@ export const normalizeBrushSettings = (
 
   if (Object.hasOwn(patch, "seed")) {
     nextSettings.seed = Math.round(
-      normalizeBrushNumber(
-        patch.seed,
-        BRUSH_SEED_RANGE,
-        baseSettings.seed
-      )
+      normalizeBrushNumber(patch.seed, BRUSH_SEED_RANGE, baseSettings.seed)
     );
   }
 

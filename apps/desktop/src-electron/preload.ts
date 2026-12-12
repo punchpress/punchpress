@@ -141,7 +141,8 @@ contextBridge.exposeInMainWorld("electron", {
     openRecentDocument: (filePath) =>
       ipcRenderer.invoke("document:open-recent", filePath),
     saveDocument: (payload) => ipcRenderer.invoke("document:save", payload),
-    saveFolder: (payload) => ipcRenderer.invoke("document:save-folder", payload),
+    saveFolder: (payload) =>
+      ipcRenderer.invoke("document:save-folder", payload),
     chooseSavePath: (payload) =>
       ipcRenderer.invoke("document:choose-save-path", payload),
     writeSavedFile: (payload) =>

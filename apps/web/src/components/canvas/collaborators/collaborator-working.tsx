@@ -45,7 +45,7 @@ export const CollaboratorWorking = ({
         }}
       />
       <div
-        className="absolute flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[3px] px-1.5 font-medium text-[12px] text-white leading-none"
+        className="absolute flex h-6 items-center gap-1.5 rounded-[3px] px-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-white"
         style={{
           backgroundColor: color,
           left: `${bounds.maxX}px`,

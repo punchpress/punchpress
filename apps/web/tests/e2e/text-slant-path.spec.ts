@@ -221,9 +221,9 @@ test("edits slant from the on-canvas handle", async ({ page }) => {
   expect(beforeNode?.warp?.kind).toBe("slant");
   expect(afterNode?.warp?.kind).toBe("slant");
 
-  if (
-    !(beforeNode?.warp?.kind === "slant" && afterNode?.warp?.kind === "slant")
-  ) {
+  if (!(
+    beforeNode?.warp?.kind === "slant" && afterNode?.warp?.kind === "slant"
+  )) {
     return;
   }
 

@@ -204,8 +204,8 @@ const createBrushImageNode = ({
 const isFrameWritable = (editor, frame) => {
   return Boolean(
     frame?.type === "artboard" &&
-      !frame.locked &&
-      editor.isNodeEffectivelyVisible(frame.id)
+    !frame.locked &&
+    editor.isNodeEffectivelyVisible(frame.id)
   );
 };
 
@@ -227,14 +227,12 @@ const isNodeTreeUnlocked = (editor, node) => {
 };
 
 const isRasterWritable = (editor, node) => {
-  if (
-    !(
-      getNodeSourceKind(node) === "raster" &&
-      editor.isNodeEffectivelyVisible(node.id) &&
-      isNodeTreeUnlocked(editor, node) &&
-      !editor.getRasterResizeState?.(node.id)
-    )
-  ) {
+  if (!(
+    getNodeSourceKind(node) === "raster" &&
+    editor.isNodeEffectivelyVisible(node.id) &&
+    isNodeTreeUnlocked(editor, node) &&
+    !editor.getRasterResizeState?.(node.id)
+  )) {
     return false;
   }
 
@@ -271,9 +269,9 @@ export const getRasterTargetState = (
 const isMaskWritable = (editor, node) =>
   Boolean(
     node?.mask &&
-      editor.isNodeEffectivelyVisible(node.id) &&
-      isNodeTreeUnlocked(editor, node) &&
-      !editor.getRasterResizeState?.(node.id)
+    editor.isNodeEffectivelyVisible(node.id) &&
+    isNodeTreeUnlocked(editor, node) &&
+    !editor.getRasterResizeState?.(node.id)
   );
 
 export const getContentRasterTargetState = (
@@ -337,12 +335,7 @@ export const resolveBrushTarget = (
   return resolveBrushTargetState(editor, state, point, settings);
 };
 
-export const resolveBrushTargetState = (
-  editor,
-  state,
-  point,
-  settings
-) => {
+export const resolveBrushTargetState = (editor, state, point, settings) => {
   if (!state.enabled) {
     return null;
   }

@@ -21,9 +21,9 @@ const ATTEMPT_TIMEOUT = 1000;
 
 // Connection-loss detection is the caller's job (SyncClient pings and calls
 // `restart`): browsers do not surface protocol-level pings.
-export class ClientWebSocketAdapter<R extends UnknownRecord = UnknownRecord>
-  implements PersistentClientSocket<ClientSentEvent<R>, ServerSentEvent<R>>
-{
+export class ClientWebSocketAdapter<
+  R extends UnknownRecord = UnknownRecord,
+> implements PersistentClientSocket<ClientSentEvent<R>, ServerSentEvent<R>> {
   ws: WebSocket | null = null;
   isDisposed = false;
   private readonly reconnectManager: ReconnectManager<R>;
@@ -227,7 +227,7 @@ class ReconnectManager<R extends UnknownRecord> {
       this.clearRecheckConnectingTimeout();
     });
     this.subscribeToReconnectHints();
-    this.scheduleAttempt();
+    void this.scheduleAttempt();
   }
 
   maybeReconnected() {
@@ -297,7 +297,7 @@ class ReconnectManager<R extends UnknownRecord> {
       getMaxDelay(),
       Math.max(getMinDelay(), this.intendedDelay) * DELAY_EXPONENT
     );
-    this.scheduleAttempt();
+    void this.scheduleAttempt();
   }
 
   connected() {

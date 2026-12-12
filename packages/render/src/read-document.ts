@@ -1,9 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import {
-  type ExportDocument,
-  parseSvgDocument,
-} from "@punchpress/engine";
+import { type ExportDocument, parseSvgDocument } from "@punchpress/engine";
 import {
   getSnapshotNodes,
   type NodeDocument,

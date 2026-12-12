@@ -249,9 +249,7 @@ const toAssetRecord = (
 
 const isPunchFile = (value: unknown): value is PunchFile => {
   return (
-    !!value &&
-    typeof value === "object" &&
-    "punchFileFormatVersion" in value
+    !!value && typeof value === "object" && "punchFileFormatVersion" in value
   );
 };
 
@@ -376,6 +374,8 @@ const formatError = (error: unknown) => {
   )?.issues;
 
   return issues
-    ? issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")
+    ? issues
+        .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+        .join("; ")
     : String(error);
 };

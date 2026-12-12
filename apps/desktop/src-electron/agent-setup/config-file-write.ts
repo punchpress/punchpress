@@ -44,7 +44,6 @@ export const writeConfigFile = async ({
   realPath: string;
   text: string;
 }): Promise<ConfigWriteResult> => {
-  // biome-ignore lint/suspicious/noBitwiseOperators: file mode bits.
   if (original && (original.mode & OWNER_WRITE) === 0) {
     return { kind: "failed", message: `${realPath} is read-only.` };
   }

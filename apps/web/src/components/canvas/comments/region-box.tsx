@@ -22,7 +22,7 @@ export const RegionBox = ({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute rounded-[2px] border-(--canvas-selected) border-[1.5px] border-dashed bg-(--canvas-selected)/6"
+      className="pointer-events-none absolute rounded-[2px] border-[1.5px] border-dashed border-(--canvas-selected) bg-(--canvas-selected)/6"
       data-comment-region=""
       style={{
         height: host.height,

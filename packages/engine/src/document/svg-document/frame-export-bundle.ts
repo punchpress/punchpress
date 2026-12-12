@@ -51,9 +51,7 @@ export const buildFrameExportBundle = async ({
   const uniqueFrameIds = [...new Set(frameIds)];
   const artboards = uniqueFrameIds
     .map((id) => nodes.find((node) => node.id === id))
-    .filter(
-      (node): node is ArtboardNodeDocument => node?.type === "artboard"
-    );
+    .filter((node): node is ArtboardNodeDocument => node?.type === "artboard");
 
   if (artboards.length === 0) {
     return {

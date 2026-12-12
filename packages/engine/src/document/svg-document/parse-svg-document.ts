@@ -179,7 +179,10 @@ const findDirectOrNestedImageHref = (element: Element): string | null => {
     }
 
     const tag = child.localName || child.tagName;
-    if (tag === "image" && child.getAttribute("punch:role") !== "layer-mask-image") {
+    if (
+      tag === "image" &&
+      child.getAttribute("punch:role") !== "layer-mask-image"
+    ) {
       return child.getAttribute("href") ?? child.getAttribute("xlink:href");
     }
 
@@ -201,7 +204,11 @@ const resolveHrefToDataUrl = async (
     return null;
   }
 
-  if (href.startsWith("data:") || href.startsWith("http://") || href.startsWith("https://")) {
+  if (
+    href.startsWith("data:") ||
+    href.startsWith("http://") ||
+    href.startsWith("https://")
+  ) {
     return href;
   }
 
@@ -233,7 +240,8 @@ const parseRootFrameNode = async (
   root: Element,
   options: ParseSvgDocumentOptions
 ): Promise<ArtboardNodeDocument | null> => {
-  const frameId = options.frameOverride?.id ?? root.getAttribute("punch:frame-id");
+  const frameId =
+    options.frameOverride?.id ?? root.getAttribute("punch:frame-id");
 
   if (!frameId) {
     return null;
@@ -352,7 +360,12 @@ const importRawElementSubtree = async (
     }
   }
 
-  const viewBox = readViewBox(rootSvg) ?? { height: 1000, width: 1000, x: 0, y: 0 };
+  const viewBox = readViewBox(rootSvg) ?? {
+    height: 1000,
+    width: 1000,
+    x: 0,
+    y: 0,
+  };
   const session = createImportSession(rootSvg, {}, DEFAULT_SVG_IMPORT_LIMITS);
 
   try {
@@ -446,13 +459,21 @@ export const parseSvgDocument = async (
     );
     const importedNodes: NodeDocument[] = imported.records.nodes.map(
       (record) => {
-        const { index: _index, meta: _meta, typeName: _typeName, ...node } =
-          record;
+        const {
+          index: _index,
+          meta: _meta,
+          typeName: _typeName,
+          ...node
+        } = record;
         if (node.type === "image") {
           const asset = assetsById.get(node.assetId);
           return (
             asset?.props.src
-              ? { ...node, mimeType: asset.props.mimeType, src: asset.props.src }
+              ? {
+                  ...node,
+                  mimeType: asset.props.mimeType,
+                  src: asset.props.src,
+                }
               : node
           ) as NodeDocument;
         }

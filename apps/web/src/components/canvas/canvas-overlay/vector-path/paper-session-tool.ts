@@ -606,17 +606,15 @@ export const createPaperSessionToolController = ({
       }
     }
 
-    if (
-      !(
-        state.pendingPress?.type === "point" &&
-        !state.activeDrag &&
-        hasPointerMovedAtLeast(
-          state.pendingPress.origin,
-          event.point,
-          "vectorPathPointDrag"
-        )
+    if (!(
+      state.pendingPress?.type === "point" &&
+      !state.activeDrag &&
+      hasPointerMovedAtLeast(
+        state.pendingPress.origin,
+        event.point,
+        "vectorPathPointDrag"
       )
-    ) {
+    )) {
       return;
     }
 
@@ -694,13 +692,11 @@ export const createPaperSessionToolController = ({
   };
 
   const finalizeActivePointDrag = () => {
-    if (
-      !(
-        state.activeDrag?.role === "anchor" &&
-        state.endpointDragTarget &&
-        state.activeDrag.type === "point"
-      )
-    ) {
+    if (!(
+      state.activeDrag?.role === "anchor" &&
+      state.endpointDragTarget &&
+      state.activeDrag.type === "point"
+    )) {
       return;
     }
 

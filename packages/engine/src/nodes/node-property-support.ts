@@ -1,12 +1,12 @@
 import { ARTBOARD_NODE_PROPERTY_IDS } from "./artboard/artboard-property-support";
 import { GROUP_NODE_PROPERTY_IDS } from "./group/group-property-support";
 import { IMAGE_NODE_PROPERTY_IDS } from "./image/image-property-support";
-import { VECTOR_NODE_PROPERTY_IDS } from "./vector/vector-property-support";
 import {
   SHAPE_NODE_PROPERTY_IDS,
   supportsShapeProperty,
 } from "./shape/shape-property-support";
 import { TEXT_NODE_PROPERTY_IDS } from "./text/text-property-support";
+import { VECTOR_NODE_PROPERTY_IDS } from "./vector/vector-property-support";
 
 const NODE_PROPERTY_IDS = {
   artboard: ARTBOARD_NODE_PROPERTY_IDS,

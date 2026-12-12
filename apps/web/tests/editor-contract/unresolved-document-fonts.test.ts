@@ -46,26 +46,25 @@ const catalog = (state: "action-required" | "permission-denied" | "ready") => ({
 });
 
 describe("unresolved document fonts", () => {
-  test.each([
-    "action-required",
-    "permission-denied",
-    "ready",
-  ] as const)("preserves the intended font while the catalog is %s", (state) => {
-    const editor = new Editor();
-    editor.applyLocalFontCatalog(catalog(state));
+  test.each(["action-required", "permission-denied", "ready"] as const)(
+    "preserves the intended font while the catalog is %s",
+    (state) => {
+      const editor = new Editor();
+      editor.applyLocalFontCatalog(catalog(state));
 
-    const resolution = editor.loadDocument(documentContents);
+      const resolution = editor.loadDocument(documentContents);
 
-    expect(resolution.missingFonts).toEqual([INTENDED_FONT]);
-    expect(resolution.replacementFont).toBeNull();
-    expect(editor.getFontAvailability(INTENDED_FONT)).toBe(
-      state === "ready" ? "missing" : state
-    );
-    expect(editor.nodes[0]?.font).toEqual(INTENDED_FONT);
-    expect(
-      getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font
-    ).toEqual(INTENDED_FONT);
-  });
+      expect(resolution.missingFonts).toEqual([INTENDED_FONT]);
+      expect(resolution.replacementFont).toBeNull();
+      expect(editor.getFontAvailability(INTENDED_FONT)).toBe(
+        state === "ready" ? "missing" : state
+      );
+      expect(editor.nodes[0]?.font).toEqual(INTENDED_FONT);
+      expect(
+        getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font
+      ).toEqual(INTENDED_FONT);
+    }
+  );
 
   test("later availability restores the intended font without changing saved data", () => {
     const editor = new Editor();

@@ -130,9 +130,7 @@ const freezeContext = ({
     }),
   });
 
-const createBoundedDabGenerator = (
-  context: Readonly<RasterStrokeContext>
-) => {
+const createBoundedDabGenerator = (context: Readonly<RasterStrokeContext>) => {
   const writableBounds = context.target.writableBounds || context.target.bounds;
   const radius = getRasterStrokeReach(context.settings);
   const clipBounds = {
@@ -255,8 +253,7 @@ const isPointInsideExpandedConvexPolygon = (
     const edgeX = edgeEnd.x - edgeStart.x;
     const edgeY = edgeEnd.y - edgeStart.y;
     const cross =
-      edgeX * (point.y - edgeStart.y) -
-      edgeY * (point.x - edgeStart.x);
+      edgeX * (point.y - edgeStart.y) - edgeY * (point.x - edgeStart.x);
 
     return orientation * cross + radius * Math.hypot(edgeX, edgeY) >= 0;
   });
@@ -282,11 +279,9 @@ const clipSegmentToConvexPolygon = (
     const edgeLength = Math.hypot(edgeX, edgeY);
     const startDistance =
       orientation *
-        (edgeX * (start.y - edgeStart.y) -
-          edgeY * (start.x - edgeStart.x)) +
+        (edgeX * (start.y - edgeStart.y) - edgeY * (start.x - edgeStart.x)) +
       radius * edgeLength;
-    const direction =
-      orientation * (edgeX * deltaY - edgeY * deltaX);
+    const direction = orientation * (edgeX * deltaY - edgeY * deltaX);
 
     if (Math.abs(direction) <= Number.EPSILON) {
       if (startDistance < 0) {

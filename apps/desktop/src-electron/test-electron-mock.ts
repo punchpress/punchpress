@@ -1,0 +1,82 @@
+import { mock } from "bun:test";
+
+export interface ElectronMockOverrides {
+  BrowserWindow?: unknown;
+  Menu?: unknown;
+  app?: unknown;
+  contextBridge?: unknown;
+  dialog?: unknown;
+  ipcMain?: unknown;
+  ipcRenderer?: unknown;
+  net?: unknown;
+  protocol?: unknown;
+  session?: unknown;
+  shell?: unknown;
+}
+
+const noop = () => undefined;
+
+export const mockElectronModule = (overrides: ElectronMockOverrides = {}) => {
+  const exports = {
+    BrowserWindow: overrides.BrowserWindow ?? {
+      getAllWindows: () => [],
+      getFocusedWindow: () => null,
+    },
+    Menu: overrides.Menu ?? {
+      buildFromTemplate: noop,
+      setApplicationMenu: noop,
+    },
+    app: overrides.app ?? {
+      addRecentDocument: noop,
+      clearRecentDocuments: noop,
+      getAppPath: () => "/tmp",
+      getPath: () => "/tmp",
+      getVersion: () => "0.0.0-test",
+      isPackaged: false,
+      isReady: () => true,
+      on: noop,
+      quit: noop,
+      requestSingleInstanceLock: () => true,
+      setAsDefaultProtocolClient: () => true,
+      setName: noop,
+      setPath: noop,
+      whenReady: async () => undefined,
+    },
+    contextBridge: overrides.contextBridge ?? {
+      exposeInMainWorld: noop,
+    },
+    dialog: overrides.dialog ?? {
+      showErrorBox: noop,
+      showMessageBox: async () => ({ response: 0 }),
+      showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
+      showSaveDialog: async () => ({ canceled: true, filePath: undefined }),
+    },
+    ipcMain: overrides.ipcMain ?? {
+      handle: noop,
+      on: noop,
+    },
+    ipcRenderer: overrides.ipcRenderer ?? {
+      invoke: async () => undefined,
+      on: noop,
+      send: noop,
+    },
+    net: overrides.net ?? {},
+    protocol: overrides.protocol ?? {
+      handle: noop,
+      registerSchemesAsPrivileged: noop,
+    },
+    session: overrides.session ?? {
+      fromPartition: () => ({}),
+    },
+    shell: overrides.shell ?? {
+      openExternal: async () => undefined,
+    },
+  };
+
+  mock.module("electron", () => ({
+    ...exports,
+    default: exports,
+  }));
+};
+
+mockElectronModule();

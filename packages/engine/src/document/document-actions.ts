@@ -197,7 +197,9 @@ export const exportSelectedArtboardSvg = async (
   const document = await getDocumentAsync(editor);
   if (options.background !== undefined) {
     document.nodes = document.nodes.map((item) =>
-      item.id === artboardId ? { ...item, background: options.background } : item
+      item.id === artboardId
+        ? { ...item, background: options.background }
+        : item
     );
   }
   return exportArtboardSvg(

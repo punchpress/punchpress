@@ -58,7 +58,7 @@ export const CanvasZoomControl = () => {
       aria-valuemin={MIN_ZOOM * 100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
-      className="!cursor-ew-resize min-w-12 touch-none select-none text-muted-foreground tabular-nums"
+      className="text-muted-foreground min-w-12 !cursor-ew-resize touch-none tabular-nums select-none"
       data-scrubbing={isScrubbing ? "true" : undefined}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowDown") {

@@ -6,9 +6,18 @@ import { app, ipcMain } from "electron";
 export const registerAgentExportHandler = () => {
   ipcMain.handle(
     "agent:write-export",
-    async (_event, { bytes, fileName, folder }: { bytes: Uint8Array; fileName: string; folder?: string }) => {
+    async (
+      _event,
+      {
+        bytes,
+        fileName,
+        folder,
+      }: { bytes: Uint8Array; fileName: string; folder?: string }
+    ) => {
       if (folder && !path.isAbsolute(folder)) {
-        throw new Error(`Export folder must be an absolute path, got ${folder}.`);
+        throw new Error(
+          `Export folder must be an absolute path, got ${folder}.`
+        );
       }
       const directory = folder ?? app.getPath("downloads");
       const filePath = path.join(directory, path.basename(fileName));

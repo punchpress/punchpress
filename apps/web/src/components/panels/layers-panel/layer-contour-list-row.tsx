@@ -64,10 +64,10 @@ export const LayerContourListRow = ({ contourIndex, depth, nodeId }) => {
         type="button"
       >
         <LayerTreeRowParts.Icon />
-        <LayerTreeRowParts.Label className="flex-1 text-foreground/72 group-data-selected/layer-row:text-inherit">
+        <LayerTreeRowParts.Label className="text-foreground/72 flex-1 group-data-selected/layer-row:text-inherit">
           {`Contour ${contourIndex + 1}`}
         </LayerTreeRowParts.Label>
-        <span className="text-(length:--section-title-text) shrink-0 font-semibold text-(--section-title-color) uppercase tracking-(--section-title-tracking)">
+        <span className="shrink-0 text-(length:--section-title-text) font-semibold tracking-(--section-title-tracking) text-(--section-title-color) uppercase">
           {isClosed ? "closed" : "open"}
         </span>
       </button>

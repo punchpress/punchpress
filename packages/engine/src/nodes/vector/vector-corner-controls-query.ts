@@ -132,12 +132,10 @@ export const getVectorSegmentCornerControl = (contour, segmentIndex) => {
     return null;
   }
 
-  if (
-    !(
-      isVectorCurveEffectivelyLine(previousSide.curve) &&
-      isVectorCurveEffectivelyLine(nextSide.curve)
-    )
-  ) {
+  if (!(
+    isVectorCurveEffectivelyLine(previousSide.curve) &&
+    isVectorCurveEffectivelyLine(nextSide.curve)
+  )) {
     return null;
   }
 
@@ -154,14 +152,12 @@ export const getVectorSegmentCornerControl = (contour, segmentIndex) => {
     y: previousSide.direction.y + nextSide.direction.y,
   });
 
-  if (
-    !(
-      bisector &&
-      Number.isFinite(cornerAngle) &&
-      cornerAngle > MIN_CORNER_ANGLE &&
-      Math.abs(Math.PI - cornerAngle) > MIN_CORNER_ANGLE
-    )
-  ) {
+  if (!(
+    bisector &&
+    Number.isFinite(cornerAngle) &&
+    cornerAngle > MIN_CORNER_ANGLE &&
+    Math.abs(Math.PI - cornerAngle) > MIN_CORNER_ANGLE
+  )) {
     return null;
   }
 
@@ -228,13 +224,11 @@ const getDetectedVectorRoundCornerControlFromStart = (
     endTowardCorner
   );
 
-  if (
-    !(
-      virtualCorner &&
-      virtualCorner.distanceA > 0.0001 &&
-      virtualCorner.distanceB > 0.0001
-    )
-  ) {
+  if (!(
+    virtualCorner &&
+    virtualCorner.distanceA > 0.0001 &&
+    virtualCorner.distanceB > 0.0001
+  )) {
     return null;
   }
 
@@ -268,14 +262,12 @@ const getDetectedVectorRoundCornerControlFromStart = (
     y: startSideDirection.y + endSideDirection.y,
   });
 
-  if (
-    !(
-      bisector &&
-      Number.isFinite(cornerAngle) &&
-      cornerAngle > MIN_CORNER_ANGLE &&
-      Math.abs(Math.PI - cornerAngle) > MIN_CORNER_ANGLE
-    )
-  ) {
+  if (!(
+    bisector &&
+    Number.isFinite(cornerAngle) &&
+    cornerAngle > MIN_CORNER_ANGLE &&
+    Math.abs(Math.PI - cornerAngle) > MIN_CORNER_ANGLE
+  )) {
     return null;
   }
 

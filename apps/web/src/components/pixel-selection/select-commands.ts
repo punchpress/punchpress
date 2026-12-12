@@ -2,7 +2,6 @@ import type { Editor, ModifyCommand } from "@punchpress/engine";
 import { BucketIcon, PipetteIcon } from "@/components/icons/color";
 import { CropIcon } from "@/components/icons/documents";
 import { FaceIcon } from "@/components/icons/system";
-
 import {
   closeEditorToast,
   showEditorToast,

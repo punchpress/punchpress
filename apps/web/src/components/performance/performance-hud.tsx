@@ -140,7 +140,7 @@ export const PerformanceHud = () => {
     <div className="absolute right-0 bottom-0 left-0 z-30">
       <div
         className={cn(
-          "border-black/7 border-t bg-card dark:border-white/7",
+          "bg-card border-t border-black/7 dark:border-white/7",
           "flex flex-col"
         )}
       >
@@ -161,7 +161,7 @@ export const PerformanceHud = () => {
         )}
 
         <PerformanceFlameChart
-          className="rounded-none border-black/7 border-x-0 border-b-0 dark:border-white/7"
+          className="rounded-none border-x-0 border-b-0 border-black/7 dark:border-white/7"
           frameDurationMs={flameFrameDurationMs}
           height={280}
           spans={flameSpans}
@@ -169,7 +169,7 @@ export const PerformanceHud = () => {
 
         <button
           aria-label="Close performance panel"
-          className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="text-muted-foreground hover:bg-accent hover:text-foreground absolute top-2 right-2 flex size-6 items-center justify-center rounded-md"
           onClick={() => controller.setHudOpen(false)}
           type="button"
         >

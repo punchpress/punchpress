@@ -1,17 +1,17 @@
 import {
+  getBakedEffectContainers,
+  scaleEffects,
+} from "../effects/effect-transform";
+import {
   carryMasks,
   scaleAbout,
   scaleResizedMasks,
 } from "../masks/mask-rebase";
 import {
-  getBakedEffectContainers,
-  scaleEffects,
-} from "../effects/effect-transform";
-import { isArtboardNode, isContainerNode } from "../nodes/node-tree";
-import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
+import { isArtboardNode, isContainerNode } from "../nodes/node-tree";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import {
@@ -93,21 +93,17 @@ const getResizedArtboardNodeUpdate = (
 };
 
 const getArtboardBoxResizeSession = (editor, requestedNodeIds, handle) => {
-  if (
-    !(
-      requestedNodeIds.length === 1 &&
-      isArtboardNode(editor.getNode(requestedNodeIds[0])) &&
-      editor.getNodeResizeMode(requestedNodeIds[0]) === "bounds" &&
-      handle
-    )
-  ) {
+  if (!(
+    requestedNodeIds.length === 1 &&
+    isArtboardNode(editor.getNode(requestedNodeIds[0])) &&
+    editor.getNodeResizeMode(requestedNodeIds[0]) === "bounds" &&
+    handle
+  )) {
     return undefined;
   }
 
   const artboardNode = editor.getNode(requestedNodeIds[0]);
-  const bbox = artboardNode
-    ? editor.getNodeWorldBounds(artboardNode.id)
-    : null;
+  const bbox = artboardNode ? editor.getNodeWorldBounds(artboardNode.id) : null;
 
   if (!(artboardNode && bbox)) {
     return null;
@@ -162,21 +158,21 @@ const getSingleNodeResizeSession = (
     ? editor.getNodeTransformBounds(resizedNodeId)
     : null;
 
-  if (
-    !(
-      resizedNode &&
-      bbox &&
-      (direction ||
-        ((resizedNode.type === "shape" || resizedNode.type === "image") &&
-          handle))
-    )
-  ) {
+  if (!(
+    resizedNode &&
+    bbox &&
+    (direction ||
+      ((resizedNode.type === "shape" || resizedNode.type === "image") &&
+        handle))
+  )) {
     return null;
   }
 
   const resizeMode = editor.getNodeResizeMode(resizedNodeId);
   const centerCanvas = getNodeWorldCenter(resizedNode, bbox);
-  const mirroredHandle = handle ? getMirroredHandle(resizedNode, handle) : handle;
+  const mirroredHandle = handle
+    ? getMirroredHandle(resizedNode, handle)
+    : handle;
   const mirroredDirection = direction
     ? getMirroredDirection(resizedNode, direction)
     : direction;
@@ -215,12 +211,10 @@ const getSingleNodeResizeSession = (
     };
   }
 
-  if (
-    !(
-      resizeMode === "scale" ||
-      (resizeMode === "bounds" && resizedNode.type === "shape" && direction)
-    )
-  ) {
+  if (!(
+    resizeMode === "scale" ||
+    (resizeMode === "bounds" && resizedNode.type === "shape" && direction)
+  )) {
     return null;
   }
 
@@ -260,7 +254,11 @@ const getShapeBoxResizePreview = (baseNode, nodeUpdate) => {
 
   return {
     renderFrame: getNodeFrameFromGeometry(previewNode, geometry, "render"),
-    transformFrame: getNodeFrameFromGeometry(previewNode, geometry, "transform"),
+    transformFrame: getNodeFrameFromGeometry(
+      previewNode,
+      geometry,
+      "transform"
+    ),
   };
 };
 
@@ -309,7 +307,14 @@ const setResizeSelectionPreview = (editor, session, scale) => {
 
 export const beginResizeSelection = (
   editor,
-  { anchorCanvas = undefined, direction = undefined, handle = undefined, nodeId = undefined, nodeIds = undefined, pointerCanvas = undefined } = {}
+  {
+    anchorCanvas = undefined,
+    direction = undefined,
+    handle = undefined,
+    nodeId = undefined,
+    nodeIds = undefined,
+    pointerCanvas = undefined,
+  } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformResizeBegin, () => {
     const session = beginResizeSelectionMeasured(editor, {
@@ -337,7 +342,13 @@ export const beginResizeSelection = (
 
 const beginResizeSelectionMeasured = (
   editor,
-  { anchorCanvas = undefined, direction = undefined, handle = undefined, nodeId = undefined, nodeIds = undefined } = {}
+  {
+    anchorCanvas = undefined,
+    direction = undefined,
+    handle = undefined,
+    nodeId = undefined,
+    nodeIds = undefined,
+  } = {}
 ) => {
   const requestedNodeIds =
     nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
@@ -412,15 +423,23 @@ const beginResizeSelectionMeasured = (
 export const updateResizeSelection = (
   editor,
   session,
-  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, queueRefresh = undefined, scale = undefined, snap = false } = {}
+  {
+    fromCenter = false,
+    pointCanvas = undefined,
+    preserveAspectRatio = false,
+    preview = false,
+    queueRefresh: _queueRefresh = undefined,
+    scale = undefined,
+    snap = false,
+  } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformResizeUpdate, () =>
     updateResizeSelectionMeasured(editor, session, {
       fromCenter,
       pointCanvas:
         snap && editor.snappingEnabled
-        ? getSnappedResizePoint(editor, session, pointCanvas)
-        : clearResizeSnap(editor, pointCanvas),
+          ? getSnappedResizePoint(editor, session, pointCanvas)
+          : clearResizeSnap(editor, pointCanvas),
       preserveAspectRatio,
       preview,
       scale,
@@ -442,15 +461,13 @@ const clearResizeSnap = (editor, pointCanvas) => {
 const getSnappedResizePoint = (editor, session, pointCanvas) => {
   const handle = session?.handle;
 
-  if (
-    !(
-      pointCanvas &&
-      handle &&
-      session.baseSnapBounds &&
-      BOX_RESIZE_MODES.has(session.mode) &&
-      !session.baseNode?.transform?.rotation
-    )
-  ) {
+  if (!(
+    pointCanvas &&
+    handle &&
+    session.baseSnapBounds &&
+    BOX_RESIZE_MODES.has(session.mode) &&
+    !session.baseNode?.transform?.rotation
+  )) {
     return clearResizeSnap(editor, pointCanvas);
   }
 
@@ -514,7 +531,13 @@ const getScaledFixedAnchor = (session, scale, fromCenter) => {
 const updateResizeSelectionMeasured = (
   editor,
   session,
-  { fromCenter = false, pointCanvas = undefined, preserveAspectRatio = false, preview = false, scale: requestedScale = undefined } = {}
+  {
+    fromCenter = false,
+    pointCanvas = undefined,
+    preserveAspectRatio = false,
+    preview = false,
+    scale: requestedScale = undefined,
+  } = {}
 ) => {
   if (!session) {
     return [];
@@ -646,10 +669,7 @@ export const commitResizeSelection = (editor, session) => {
   return measurePerf(PERF_SPANS.transformResizeCommit, () => {
     editor.setSnapGuides([]);
 
-    if (
-      session?.mode === "raster-scale" ||
-      session?.mode === "raster-box"
-    ) {
+    if (session?.mode === "raster-scale" || session?.mode === "raster-box") {
       const nodeId = session.nodeIds?.[0];
       const nodeUpdate = session.previewNodeUpdate;
 
@@ -787,8 +807,15 @@ export const resizeSelectionFromCorner = (
       nodeId: selectedNode.id,
     });
 
-    if (resizeSession && "mode" in resizeSession && resizeSession.mode === "raster-scale") {
-      updateResizeSelection(editor, resizeSession, { queueRefresh: true, scale });
+    if (
+      resizeSession &&
+      "mode" in resizeSession &&
+      resizeSession.mode === "raster-scale"
+    ) {
+      updateResizeSelection(editor, resizeSession, {
+        queueRefresh: true,
+        scale,
+      });
       return commitResizeSelection(editor, resizeSession);
     }
 

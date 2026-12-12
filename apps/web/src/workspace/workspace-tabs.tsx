@@ -1,7 +1,6 @@
 import { PlusIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { HomeIcon } from "@/components/icons/navigation";
-
 import { Button } from "@/components/ui/button";
 import { Tab, TabClose, TabIconTrigger, TabTrigger } from "@/components/ui/tab";
 import { useWorkspace } from "./use-workspace";

@@ -90,7 +90,7 @@ export const CanvasCursorCompanion = ({ hostElement }) => {
       }}
     >
       {companion.kind === "label" ? (
-        <div className="canvas-cursor-companion-label rounded-[5px] bg-neutral-800 px-[7px] py-[3px] font-medium text-[10.5px] text-white leading-tight tracking-[0.01em] shadow-[0_1px_3px_rgba(0,0,0,0.2),0_0_0_0.5px_rgba(0,0,0,0.12)]">
+        <div className="canvas-cursor-companion-label rounded-[5px] bg-neutral-800 px-[7px] py-[3px] text-[10.5px] leading-tight font-medium tracking-[0.01em] text-white shadow-[0_1px_3px_rgba(0,0,0,0.2),0_0_0_0.5px_rgba(0,0,0,0.12)]">
           {companion.text}
         </div>
       ) : null}

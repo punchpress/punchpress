@@ -21,8 +21,8 @@ const MASKABLE_TYPES = new Set([
 const isMaskableNode = (editor, node) =>
   Boolean(
     node &&
-      MASKABLE_TYPES.has(node.type) &&
-      editor.getNode(node.parentId)?.type !== "vector"
+    MASKABLE_TYPES.has(node.type) &&
+    editor.getNode(node.parentId)?.type !== "vector"
   );
 
 export const getMaskableNode = (editor, nodeId = editor.activeLayerId) => {

@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import {
   createPunchStore,
@@ -10,7 +16,11 @@ import {
   punchSchema,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { type RoomSnapshot, SocketRoom, type ValidateChanges } from "@punchpress/sync-core";
+import {
+  type RoomSnapshot,
+  SocketRoom,
+  type ValidateChanges,
+} from "@punchpress/sync-core";
 
 const PERSIST_INTERVAL_MS = 1000;
 
@@ -29,10 +39,14 @@ export interface Rooms {
 // SQLite: a dev host, one file per room.
 export const createRooms = (dataDir: string): Rooms => {
   mkdirSync(dataDir, { recursive: true });
-  const rooms = new Map<string, { room: SocketRoom<PunchRecord>; persist: Persister }>();
+  const rooms = new Map<
+    string,
+    { room: SocketRoom<PunchRecord>; persist: Persister }
+  >();
 
   const open = (roomId: string) => {
     const file = join(dataDir, `${roomId}.json`);
+    // oxlint-disable-next-line prefer-const -- forward-declared for closure captured before initialization
     let persist: Persister;
     const room = new SocketRoom<PunchRecord>({
       initialSnapshot: existsSync(file)
@@ -49,7 +63,9 @@ export const createRooms = (dataDir: string): Rooms => {
       schema: punchSchema,
       validateChanges: validateNodeTree,
     });
-    persist = createPersister(room, (snapshot) => writeAtomically(file, JSON.stringify(snapshot)));
+    persist = createPersister(room, (snapshot) =>
+      writeAtomically(file, JSON.stringify(snapshot))
+    );
     rooms.set(roomId, { persist, room });
     return room;
   };
@@ -66,7 +82,9 @@ export const createRooms = (dataDir: string): Rooms => {
         throw new Error(`Invalid room id ${roomId}`);
       }
       const existing = rooms.get(roomId);
-      return existing && !existing.room.isClosed() ? existing.room : open(roomId);
+      return existing && !existing.room.isClosed()
+        ? existing.room
+        : open(roomId);
     },
   };
 };
@@ -75,7 +93,11 @@ export const createRooms = (dataDir: string): Rooms => {
 // tree invariants a push can break: every changed node's parent chain
 // reaches the root without a cycle, and no deleted node leaves a child
 // behind (a peer may have added one the deleting push never saw).
-const validateNodeTree: ValidateChanges<PunchRecord> = (get, changedIds, values) => {
+const validateNodeTree: ValidateChanges<PunchRecord> = (
+  get,
+  changedIds,
+  values
+) => {
   const deletedIds = new Set(changedIds.filter((id) => !get(id)));
 
   if (deletedIds.size > 0) {
@@ -99,7 +121,9 @@ const validateNodeTree: ValidateChanges<PunchRecord> = (get, changedIds, values)
       const parent = get(record.parentId);
 
       if (parent?.typeName !== "node") {
-        throw new Error(`${record.id}: parent ${record.parentId} does not exist`);
+        throw new Error(
+          `${record.id}: parent ${record.parentId} does not exist`
+        );
       }
 
       if (seen.has(parent.id)) {
@@ -158,7 +182,10 @@ const createPersister = (
   };
 };
 
-export const writeAtomically = (file: string, contents: string | Uint8Array) => {
+export const writeAtomically = (
+  file: string,
+  contents: string | Uint8Array
+) => {
   const temp = `${file}.${process.pid}.tmp`;
   writeFileSync(temp, contents);
   renameSync(temp, file);

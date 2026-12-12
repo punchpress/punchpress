@@ -20,15 +20,15 @@ performance pane, and trace artifacts describe the same system.
 
 ## Run Them
 
-| Command | Use |
-| --- | --- |
+| Command                         | Use                                                                                |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
 | `bun run test:performance:unit` | Fast unit tests for performance buffers, summaries, hooks, and controller behavior |
-| `bun run perf --list` | List benchmark scenarios |
-| `bun run perf --list --json` | List benchmark scenarios as `{ id, label, description }` |
-| `bun run perf <id>` | Run one benchmark scenario from the command line |
-| `bun run perf:json <id>` | Print the benchmark result payload for CLI inspection |
-| `bun run perf:flame <id>` | Include flame-chart spans in the JSON result |
-| `bun run perf:trace <id>` | Include flame spans and a browser trace artifact |
+| `bun run perf --list`           | List benchmark scenarios                                                           |
+| `bun run perf --list --json`    | List benchmark scenarios as `{ id, label, description }`                           |
+| `bun run perf <id>`             | Run one benchmark scenario from the command line                                   |
+| `bun run perf:json <id>`        | Print the benchmark result payload for CLI inspection                              |
+| `bun run perf:flame <id>`       | Include flame-chart spans in the JSON result                                       |
+| `bun run perf:trace <id>`       | Include flame spans and a browser trace artifact                                   |
 
 Humans can also run scenarios from the in-app performance pane. Agents should
 prefer the command line because it is repeatable and produces artifacts.
@@ -38,11 +38,11 @@ prefer the command line because it is repeatable and produces artifacts.
 `bun run perf`, `perf:json`, `perf:flame`, and `perf:trace` accept targeted
 diagnostic options:
 
-| Option | Use |
-| --- | --- |
-| `--frames <count>` | Run fewer or more benchmark frames while isolating a bottleneck |
-| `--node-count <count>` | Override supported benchmark fixture size |
-| `--timeout-ms <ms>` | Give intentionally slow diagnostics enough time to complete |
+| Option                 | Use                                                             |
+| ---------------------- | --------------------------------------------------------------- |
+| `--frames <count>`     | Run fewer or more benchmark frames while isolating a bottleneck |
+| `--node-count <count>` | Override supported benchmark fixture size                       |
+| `--timeout-ms <ms>`    | Give intentionally slow diagnostics enough time to complete     |
 
 Default scenario options are the baseline. Diagnostic overrides are still
 first-class CLI support: use them to narrow slowness, and include the options
@@ -50,12 +50,12 @@ shown in the result artifact when comparing runs.
 
 ### Browser and Build Options
 
-| Option | Use |
-| --- | --- |
-| `--prod` | Measure a production build: `vite build` into `apps/web/dist/perf`, served by `vite preview`. No dev React and no StrictMode double effects. Primary numbers for frame-cost work. |
-| `--browser chromium` | Full Chromium with GPU raster instead of the default headless shell, which rasterizes on the CPU and overstates raster cost for zoom and filter work. |
-| `--dpr <scale>` | Device pixel ratio, for DPR 1 and 2 comparisons. |
-| `--viewport <width>x<height>` | Page size; the default is Playwright's Desktop Chrome 1280 × 720. |
+| Option                        | Use                                                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--prod`                      | Measure a production build: `vite build` into `apps/web/dist/perf`, served by `vite preview`. No dev React and no StrictMode double effects. Primary numbers for frame-cost work. |
+| `--browser chromium`          | Full Chromium with GPU raster instead of the default headless shell, which rasterizes on the CPU and overstates raster cost for zoom and filter work.                             |
+| `--dpr <scale>`               | Device pixel ratio, for DPR 1 and 2 comparisons.                                                                                                                                  |
+| `--viewport <width>x<height>` | Page size; the default is Playwright's Desktop Chrome 1280 × 720.                                                                                                                 |
 
 The perf build sets `VITE_PUNCHPRESS_PERF_BUILD=1`, which keeps the
 `window.__PUNCHPRESS_EDITOR__` automation handle that dev builds expose.
@@ -82,11 +82,11 @@ unless the task is specifically about the performance pane UI.
 
 ## What You Get
 
-| Artifact | Contract |
-| --- | --- |
-| `<id>-result.json` | Benchmark result, summaries, counters, and flame spans when `--flame` or `--trace` is used |
-| `<id>-snapshot.json` | Full performance controller snapshot after the run |
-| `<id>-trace.json` | Browser trace JSON with PunchPress marks when `--trace` is used |
+| Artifact             | Contract                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `<id>-result.json`   | Benchmark result, summaries, counters, and flame spans when `--flame` or `--trace` is used |
+| `<id>-snapshot.json` | Full performance controller snapshot after the run                                         |
+| `<id>-trace.json`    | Browser trace JSON with PunchPress marks when `--trace` is used                            |
 
 The in-app performance pane is the live inspection surface. It should show
 frame-level slowness and let the user inspect which spans contributed to the
@@ -94,18 +94,18 @@ slow frame.
 
 ## Terms
 
-| Term | Meaning |
-| --- | --- |
-| Benchmark scenario | A repeatable workflow such as dragging 500 text nodes or resizing a large SVG |
-| Frame sample | One rendered frame with duration, counters, and span buckets |
-| Span | One timed product or architecture boundary with `startMs`, `endMs`, `durationMs`, and nesting depth |
-| Counter | A counted value such as rendered canvas nodes or visible layer rows |
-| Metric | A benchmark-recorded sample, such as action-to-settled-frame latency, summarized as count, p50, p95, and max |
-| Flame span | A timestamped span retained so the pane or JSON artifact can draw a flame chart |
-| Measured PunchPress Work | A derived flame-chart row covering the app spans retained for the selected frame |
-| Unattributed Time | Frame time not covered by retained PunchPress spans |
-| Browser trace | Browser trace output enriched with PunchPress marks |
-| Budget | A pass/fail threshold, usually the 120 FPS frame budget |
+| Term                     | Meaning                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Benchmark scenario       | A repeatable workflow such as dragging 500 text nodes or resizing a large SVG                                |
+| Frame sample             | One rendered frame with duration, counters, and span buckets                                                 |
+| Span                     | One timed product or architecture boundary with `startMs`, `endMs`, `durationMs`, and nesting depth          |
+| Counter                  | A counted value such as rendered canvas nodes or visible layer rows                                          |
+| Metric                   | A benchmark-recorded sample, such as action-to-settled-frame latency, summarized as count, p50, p95, and max |
+| Flame span               | A timestamped span retained so the pane or JSON artifact can draw a flame chart                              |
+| Measured PunchPress Work | A derived flame-chart row covering the app spans retained for the selected frame                             |
+| Unattributed Time        | Frame time not covered by retained PunchPress spans                                                          |
+| Browser trace            | Browser trace output enriched with PunchPress marks                                                          |
+| Budget                   | A pass/fail threshold, usually the 120 FPS frame budget                                                      |
 
 ## Label Registry
 
@@ -115,23 +115,23 @@ of labels the app may emit.
 
 Span labels use dot-separated, lower-camel architecture names:
 
-| Label family | Use |
-| --- | --- |
-| `pointer.move.handle` | App-owned pointer event handling |
-| `pointer.down.hitTest.deep` | Canvas pointer boundary work |
-| `selection.select.apply` | Selection command boundaries |
-| `selection.bounds.compute` | Selection frame or bounds computation |
-| `selection.appearance.aggregate` | Selection properties, colors, and mixed values |
-| `transform.drag.update` | Move, resize, rotate, and active transform work |
-| `viewport.pan.update` | Pan, zoom, and viewport focus work |
-| `render.canvasNode` | Render counters or render spans |
-| `render.canvas.react` | React render work for canvas stage content |
-| `store.selection.reduce` | Store update and reducer work |
-| `import.svg.parse` | SVG import normalization work |
-| `document.load.apply` | Document load or insertion work |
-| `document.group.apply` | Structural document commands (group, ungroup, reorder, reparent) |
-| `history.undo.apply` | Undo and redo |
-| `render.placement.durable` | Canvas shell placement after store writes and during previews |
+| Label family                     | Use                                                              |
+| -------------------------------- | ---------------------------------------------------------------- |
+| `pointer.move.handle`            | App-owned pointer event handling                                 |
+| `pointer.down.hitTest.deep`      | Canvas pointer boundary work                                     |
+| `selection.select.apply`         | Selection command boundaries                                     |
+| `selection.bounds.compute`       | Selection frame or bounds computation                            |
+| `selection.appearance.aggregate` | Selection properties, colors, and mixed values                   |
+| `transform.drag.update`          | Move, resize, rotate, and active transform work                  |
+| `viewport.pan.update`            | Pan, zoom, and viewport focus work                               |
+| `render.canvasNode`              | Render counters or render spans                                  |
+| `render.canvas.react`            | React render work for canvas stage content                       |
+| `store.selection.reduce`         | Store update and reducer work                                    |
+| `import.svg.parse`               | SVG import normalization work                                    |
+| `document.load.apply`            | Document load or insertion work                                  |
+| `document.group.apply`           | Structural document commands (group, ungroup, reorder, reparent) |
+| `history.undo.apply`             | Undo and redo                                                    |
+| `render.placement.durable`       | Canvas shell placement after store writes and during previews    |
 
 The table above is a reader guide to the naming scheme, not the full list. Add
 new labels to the registry first, then use the registry constant at the call
@@ -197,18 +197,18 @@ print artboard. `fixture.groupActions.*` counters report total nodes, leaves,
 groups, contours, depth, placed surfaces, filter owners, and the leaves the
 action affects.
 
-| Fixture | Shape |
-| --- | --- |
-| `dense` | 4 large sections; unfocused, the wrapper paints as one dense surface |
+| Fixture    | Shape                                                                   |
+| ---------- | ----------------------------------------------------------------------- |
+| `dense`    | 4 large sections; unfocused, the wrapper paints as one dense surface    |
 | `expanded` | 16 small sections directly in the artboard; every leaf is its own shell |
-| `shadow` | the 16-section wrapper layout with one CSS drop shadow per section |
-| `shadows` | the same with two shadows per section (SVG filter graph) |
+| `shadow`   | the 16-section wrapper layout with one CSS drop shadow per section      |
+| `shadows`  | the same with two shadows per section (SVG filter graph)                |
 
-| Scenario | Contract |
-| --- | --- |
-| `group-actions-drag-root-dense`, `-drag-root-shadow`, `-drag-root-shadows` | Drags the whole import wrapper four times. `-shadows` checks SVG `url()` filters, which CSS `drop-shadow()` results do not cover. |
-| `group-actions-drag-section-<fixture>` | Drags one section (dense, expanded, shadow, shadows) four times. |
-| `group-actions-<action>-<fixture>` | Times `group`, `ungroup`, `reorder` (bring to front), or `reparent` plus undo and redo on the dense, expanded, and shadow fixtures. |
+| Scenario                                                                   | Contract                                                                                                                            |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `group-actions-drag-root-dense`, `-drag-root-shadow`, `-drag-root-shadows` | Drags the whole import wrapper four times. `-shadows` checks SVG `url()` filters, which CSS `drop-shadow()` results do not cover.   |
+| `group-actions-drag-section-<fixture>`                                     | Drags one section (dense, expanded, shadow, shadows) four times.                                                                    |
+| `group-actions-<action>-<fixture>`                                         | Times `group`, `ungroup`, `reorder` (bring to front), or `reparent` plus undo and redo on the dense, expanded, and shadow fixtures. |
 
 `drag-render-path.spec.ts` gates that a section drag in the expanded fixture
 re-renders only the moved leaves' art, and that root drags in the `shadow`
@@ -220,13 +220,13 @@ frame (`render.placementPreviewWrites.count`), and re-render render layers
 Viewport scenarios come in three workloads per appearance variant (plain,
 hard and blur-24 shadows, nested 60% groups and their opacity-1 twin):
 
-| Scenario | Workload |
-| --- | --- |
-| `appearance-pan-200-*` | Fixed-zoom translation at 21%, a constant screen-space ellipse. |
+| Scenario                                                             | Workload                                                                                                                                                                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appearance-pan-200-*`                                               | Fixed-zoom translation at 21%, a constant screen-space ellipse.                                                                                                                                                        |
 | `appearance-viewport-200-*`, `appearance-nested-groups-viewport-200` | Continuous anchored pinch down the 100→1% ladder and back inside one continuous-zoom session (raster reuse); the middle frame lands on 1%. Records `zoom.settleMs` from the session end to the second following frame. |
-| `appearance-zoom-stops-200-*` | Discrete jumps to each ladder stop with dwell frames; records `zoomStop.settleMs`. |
-| `large-svg-viewport`, `large-svg-pan` | Mixed pan and zoom (18%→10%) and fixed-zoom pan on the large SVG with its root selected. |
-| `appearance-max-stack` | Pinch 1%→6400%→1% on one node's edge; reaches both extremes. |
+| `appearance-zoom-stops-200-*`                                        | Discrete jumps to each ladder stop with dwell frames; records `zoomStop.settleMs`.                                                                                                                                     |
+| `large-svg-viewport`, `large-svg-pan`                                | Mixed pan and zoom (18%→10%) and fixed-zoom pan on the large SVG with its root selected.                                                                                                                               |
+| `appearance-max-stack`                                               | Pinch 1%→6400%→1% on one node's edge; reaches both extremes.                                                                                                                                                           |
 
 Viewport setups move the camera with `editor.moveViewportTo` and assert,
 outside the timed loop, that the viewer, the engine camera, and the projected
@@ -236,19 +236,19 @@ report frames over one 120 Hz interval (missed 120 Hz deadlines) alongside it.
 
 Raster adapter gates:
 
-| Scenario | Contract |
-| --- | --- |
-| `raster-canvas2d-strokes` | Runs high pixel zoom, normal zoom, large Eraser, low zoom, asynchronous save snapshot, and export on one resident `4500 × 5400` Raster. |
-| `raster-canvas2d-extreme-diagonal` | Runs the full-target 4%-zoom diagonal alone for flame and browser-trace capture. |
-| `raster-canvas2d-square` | Runs normal, 15%, and high pixel zoom plus async save/export on a resident `5000 × 5000` Raster. |
-| `raster-resize` | Resizes one resident `4500 × 5400` Raster to `3600 × 4320`, gates synchronous pointer release below 50 ms, and records resident/transient RGBA allocation expectations. |
-| `raster-frame-brush` | Draws one rapid default Hard Round stroke through the canvas pointer-event path across an initially empty `4500 × 5400` Frame at 12% zoom. |
-| `raster-frame-brush-stable-plane` | Repeats `raster-frame-brush` after corner marks have expanded the Raster content bounds. Compare the pair to detect latency caused by content-bound growth rather than brush work. |
-| `raster-new-layer-brush-cold` | Creates a new empty layer above an existing painted layer in a `4500 × 5400` Frame, switches to Brush, and immediately draws with zero warmup. Gated structurally by `new-layer-brush-startup.spec.ts`. |
-| `workflow-creative-session` | Multi-step creative session (new layer brush, snapping drag, layer mask paint, Quick Mask, comments pan/zoom, undo/redo) to surface real cross-feature limiters. |
-| `raster-high-zoom` | Pans a resident `4500 × 5400` Frame/Raster at 12,800% with exact samples and the Frame-local pixel grid visible. |
-| `raster-high-zoom-brush` | Draws a continuous 24 px Hard Round curve on a resident `720 × 720` Raster at 1,097% and verifies exact displayed pixels track the working surface. |
-| `raster-largest-supported-plane-exploratory` | Exercises first Dab, held input, release, encode, export, and memory on a `10000 × 10000` resident plane at the current `100,000,000`-pixel area cap. Exploratory only; not a product size promise. |
+| Scenario                                     | Contract                                                                                                                                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `raster-canvas2d-strokes`                    | Runs high pixel zoom, normal zoom, large Eraser, low zoom, asynchronous save snapshot, and export on one resident `4500 × 5400` Raster.                                                                 |
+| `raster-canvas2d-extreme-diagonal`           | Runs the full-target 4%-zoom diagonal alone for flame and browser-trace capture.                                                                                                                        |
+| `raster-canvas2d-square`                     | Runs normal, 15%, and high pixel zoom plus async save/export on a resident `5000 × 5000` Raster.                                                                                                        |
+| `raster-resize`                              | Resizes one resident `4500 × 5400` Raster to `3600 × 4320`, gates synchronous pointer release below 50 ms, and records resident/transient RGBA allocation expectations.                                 |
+| `raster-frame-brush`                         | Draws one rapid default Hard Round stroke through the canvas pointer-event path across an initially empty `4500 × 5400` Frame at 12% zoom.                                                              |
+| `raster-frame-brush-stable-plane`            | Repeats `raster-frame-brush` after corner marks have expanded the Raster content bounds. Compare the pair to detect latency caused by content-bound growth rather than brush work.                      |
+| `raster-new-layer-brush-cold`                | Creates a new empty layer above an existing painted layer in a `4500 × 5400` Frame, switches to Brush, and immediately draws with zero warmup. Gated structurally by `new-layer-brush-startup.spec.ts`. |
+| `workflow-creative-session`                  | Multi-step creative session (new layer brush, snapping drag, layer mask paint, Quick Mask, comments pan/zoom, undo/redo) to surface real cross-feature limiters.                                        |
+| `raster-high-zoom`                           | Pans a resident `4500 × 5400` Frame/Raster at 12,800% with exact samples and the Frame-local pixel grid visible.                                                                                        |
+| `raster-high-zoom-brush`                     | Draws a continuous 24 px Hard Round curve on a resident `720 × 720` Raster at 1,097% and verifies exact displayed pixels track the working surface.                                                     |
+| `raster-largest-supported-plane-exploratory` | Exercises first Dab, held input, release, encode, export, and memory on a `10000 × 10000` resident plane at the current `100,000,000`-pixel area cap. Exploratory only; not a product size promise.     |
 
 Raster spans cover surface decode, Stroke begin, first Dab, Dab application,
 commit, cancel, pointer release, surface decode/encode, and document snapshot.

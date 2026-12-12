@@ -2,10 +2,7 @@ import {
   getVectorChildPathNodes,
   getVectorPathComposition,
 } from "../nodes/vector/vector-path-composition";
-import {
-  isComposedVectorPaintedAt,
-  isNodePaintedAt,
-} from "./painted-hit-test";
+import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 
 // Figma-style presses inside an existing selection's bounds. The bounds of an
 // already-selected object are its hit area: pressing anywhere inside drags the

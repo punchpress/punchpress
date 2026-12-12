@@ -77,7 +77,9 @@ export const getFontAvailability = (editor, font) => {
     return state;
   }
 
-  if (!editor.availableFonts.some((availableFont) => availableFont.id === fontId)) {
+  if (
+    !editor.availableFonts.some((availableFont) => availableFont.id === fontId)
+  ) {
     return "missing";
   }
 
@@ -131,10 +133,7 @@ export const setLastUsedFont = (editor, font) => {
   editor.setDefaultFont(descriptor);
 };
 
-export const setBundledFonts = (
-  editor,
-  fonts: readonly FontInput[] = []
-) => {
+export const setBundledFonts = (editor, fonts: readonly FontInput[] = []) => {
   editor.bundledFonts = mergeFontOptions(fonts);
   editor.availableFonts = mergeFontOptions(
     editor.projectFonts || [],
@@ -176,7 +175,11 @@ export const setProjectFonts = (
   return parsedEntries;
 };
 
-export const loadLocalFontCatalog = (editor, loadCatalog, { force = false } = {}) => {
+export const loadLocalFontCatalog = (
+  editor,
+  loadCatalog,
+  { force = false } = {}
+) => {
   if (!force && editor.localFontCatalogPromise) {
     return editor.localFontCatalogPromise;
   }

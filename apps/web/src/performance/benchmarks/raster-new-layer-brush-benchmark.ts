@@ -142,12 +142,10 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       await waitForFrames(2);
 
       const materialized = editor.getNode(EMPTY_LAYER_ID);
-      if (
-        !(
-          materialized?.type === "image" &&
-          editor.rasterSurface?.getPresentation?.(EMPTY_LAYER_ID)
-        )
-      ) {
+      if (!(
+        materialized?.type === "image" &&
+        editor.rasterSurface?.getPresentation?.(EMPTY_LAYER_ID)
+      )) {
         throw new Error(
           "New empty layer did not materialize into a resident raster surface"
         );

@@ -225,15 +225,8 @@ export const getResizedNodeUpdate = (node, bbox, anchor, scale, direction) => {
   };
 };
 
-export const getScaledImageNodeUpdate = (
-  node,
-  scaleX,
-  scaleY = scaleX
-) => ({
-  baseHeight: round(
-    Math.max(1, (node.baseHeight ?? node.height) * scaleY),
-    2
-  ),
+export const getScaledImageNodeUpdate = (node, scaleX, scaleY = scaleX) => ({
+  baseHeight: round(Math.max(1, (node.baseHeight ?? node.height) * scaleY), 2),
   baseWidth: round(Math.max(1, (node.baseWidth ?? node.width) * scaleX), 2),
   baseX: round((node.baseX ?? 0) * scaleX, 2),
   baseY: round((node.baseY ?? 0) * scaleY, 2),

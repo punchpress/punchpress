@@ -1,7 +1,5 @@
+import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
-import {
-  ROOT_PARENT_ID,
-} from "@punchpress/punch-schema";
 import { createId } from "../text/model";
 
 const DEFAULT_WIDTH = 240;

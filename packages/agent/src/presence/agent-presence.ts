@@ -12,7 +12,10 @@ const states = new WeakMap<AgentSession, PresenceState>();
 
 // Paper's start_working: the shimmer goes on these nodes and stays until
 // finish_working (or the inactive TTL).
-export const markWorking = (session: AgentSession, nodeIds: readonly string[]) => {
+export const markWorking = (
+  session: AgentSession,
+  nodeIds: readonly string[]
+) => {
   const state = stateOf(session);
   update(session, state, {
     workingNodeIds: union(state.presence.workingNodeIds, nodeIds),
@@ -36,7 +39,9 @@ export const walkPresence = (
   const stops = touchedNodeIds.slice(0, WALK_MAX_STOPS);
   const step = (index: number) => {
     state.walk = null;
-    const next = stops.slice(index).findIndex((nodeId) => centerOf(session, nodeId));
+    const next = stops
+      .slice(index)
+      .findIndex((nodeId) => centerOf(session, nodeId));
 
     if (next === -1) {
       return;
@@ -89,9 +94,9 @@ const update = (
   state.presence = {
     ...state.presence,
     ...patch,
-    workingNodeIds: (patch.workingNodeIds ?? state.presence.workingNodeIds).filter(
-      (nodeId) => session.editor.getNode(nodeId)
-    ),
+    workingNodeIds: (
+      patch.workingNodeIds ?? state.presence.workingNodeIds
+    ).filter((nodeId) => session.editor.getNode(nodeId)),
   };
   session.setPresence(state.presence);
 };
@@ -114,4 +119,6 @@ const centerOf = (session: AgentSession, nodeId: string) => {
     : null;
 };
 
-const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a, ...b])];
+const union = (a: readonly string[], b: readonly string[]) => [
+  ...new Set([...a, ...b]),
+];

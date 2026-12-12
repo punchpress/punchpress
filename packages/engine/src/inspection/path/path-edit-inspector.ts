@@ -52,8 +52,8 @@ const buildInspectorState = (editor, nodeId: string | null) => {
       : null;
   const showsPathPointCornerRadius = Boolean(
     nodeId &&
-      selectedPathPoint &&
-      canEditorRoundPathPoint(editor, nodeId, selectedPathPoint)
+    selectedPathPoint &&
+    canEditorRoundPathPoint(editor, nodeId, selectedPathPoint)
   );
   const pathCornerRadiusSummary =
     nodeId && !showsPathPointCornerRadius

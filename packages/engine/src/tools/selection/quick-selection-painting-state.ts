@@ -72,7 +72,7 @@ export class QuickSelectionPaintingState extends StateNode {
     const { isCurrent, pixels, points } = this;
 
     this.parent?.transition("idle");
-    pixels.then((sampled) => {
+    void pixels.then((sampled) => {
       if (!(sampled && isCurrent())) {
         return;
       }

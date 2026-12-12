@@ -40,8 +40,8 @@ export const createPaintedHitRegion = ({
     strokeOutsideReach,
     stroked: Boolean(
       stroke &&
-        stroke !== "none" &&
-        (strokeInsideReach > 0 || strokeOutsideReach > 0)
+      stroke !== "none" &&
+      (strokeInsideReach > 0 || strokeOutsideReach > 0)
     ),
   };
 };
@@ -49,10 +49,10 @@ export const createPaintedHitRegion = ({
 const isPointInBounds = (point, bounds, margin = 0) => {
   return Boolean(
     bounds &&
-      point.x >= bounds.minX - margin &&
-      point.x <= bounds.maxX + margin &&
-      point.y >= bounds.minY - margin &&
-      point.y <= bounds.maxY + margin
+    point.x >= bounds.minX - margin &&
+    point.x <= bounds.maxX + margin &&
+    point.y >= bounds.minY - margin &&
+    point.y <= bounds.maxY + margin
   );
 };
 

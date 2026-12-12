@@ -66,10 +66,10 @@ export const SettingsDialogDebugPanel = ({ isActive }) => {
   return (
     <>
       <div className="space-y-1">
-        <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
           Debug
         </h2>
-        <p className="text-(length:--chrome-text) text-muted-foreground">
+        <p className="text-muted-foreground text-(length:--chrome-text)">
           Inspect the current editor debug dump and copy it to the clipboard for
           tests or agent workflows.
         </p>
@@ -85,17 +85,17 @@ export const SettingsDialogDebugPanel = ({ isActive }) => {
           {copyState === "copied" ? "Copied" : "Copy dump"}
         </Button>
         {copyState === "error" ? (
-          <span className="text-(length:--chrome-text-sm) text-muted-foreground">
+          <span className="text-muted-foreground text-(length:--chrome-text-sm)">
             Clipboard access failed. Refresh and copy from the panel content.
           </span>
         ) : null}
       </div>
 
-      <div className="overflow-hidden rounded-(--surface-radius) border bg-muted/20">
-        <div className="text-(length:--section-title-text) border-b px-3 py-2 font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]">
+      <div className="bg-muted/20 overflow-hidden rounded-(--surface-radius) border">
+        <div className="border-b px-3 py-2 text-(length:--section-title-text) font-semibold tracking-(--section-title-tracking) text-(--section-title-color) [text-transform:var(--section-title-case)]">
           Debug dump
         </div>
-        <pre className="text-(length:--chrome-text-sm) max-h-[320px] overflow-auto whitespace-pre-wrap px-3 pt-2 pb-4 font-mono text-foreground leading-4">
+        <pre className="text-foreground max-h-[320px] overflow-auto px-3 pt-2 pb-4 font-mono text-(length:--chrome-text-sm) leading-4 whitespace-pre-wrap">
           {dumpText}
         </pre>
       </div>

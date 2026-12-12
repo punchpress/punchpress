@@ -1,26 +1,24 @@
-import { MAIN_LANE } from "@punchpress/store";
 import {
-  createDefaultExternalContentHandlers,
-  type ExternalContent,
-  type ExternalContentHandler,
-  type ExternalContentType,
-} from "./external-content/external-content";
-import { getNodeX } from "./nodes/text/model";
-import { getTextCaretStops } from "./nodes/text/text-caret-stops";
-import {
-  getCharacterStyle as getEditorCharacterStyle,
-  handleCharacterAdjustmentKeyDown,
-  kern as kernEditingCharacters,
-  setCharacterStyle as setEditorCharacterStyle,
-  shiftBaseline as shiftEditingBaseline,
-} from "./editing/character-adjustments";
-import {
+  type CommentAnchor,
+  type CommentWork,
   createLocalFontDescriptor,
+  createPunchStore,
   DEFAULT_LOCAL_FONT,
+  DEFAULT_PAGE_ID,
+  DOCUMENT_RECORD_ID,
+  DocumentRecordType,
+  findFontFace,
+  getMissingDocumentFonts,
   type LocalFontDescriptor,
   type LocalFontOption,
+  PageRecordType,
+  type PunchFontFace,
+  type PunchRecord,
+  type PunchSnapshot,
+  type PunchStore,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
+import { MAIN_LANE } from "@punchpress/store";
 import {
   type AppearanceList,
   type AppearanceSlot,
@@ -35,30 +33,12 @@ import {
   updateAppearanceLayer as updateEditorAppearanceLayer,
 } from "./appearance/appearance-commands";
 import {
-  addEffect as addEditorEffect,
-  moveEffect as moveEditorEffect,
-  removeEffect as removeEditorEffect,
-  setEffects as setEditorEffects,
-  updateEffect as updateEditorEffect,
-} from "./effects/effect-commands";
-import {
-  getEffect as getEditorEffect,
-  getEffectIds as getEditorEffectIds,
-  getSelectionEffects as getEditorSelectionEffects,
-} from "./effects/effect-inspection";
-import type { Effect } from "./effects/effect-model";
-import {
   canAlignStrokes as canEditorAlignStrokes,
   getAppearanceLayer as getEditorAppearanceLayer,
   getAppearanceLayerIds as getEditorAppearanceLayerIds,
   getPrimaryStrokeStyle as getEditorPrimaryStrokeStyle,
   getSelectionAppearance as getEditorSelectionAppearance,
 } from "./appearance/appearance-inspection";
-import {
-  getSelectionColorList as getEditorSelectionColorList,
-  getSelectionInspection as getEditorSelectionInspection,
-  getSelectionProperty as getEditorSelectionProperty,
-} from "./inspection/selection-inspection";
 import type { Appearance } from "./appearance/appearance-types";
 import {
   copySelection as copyEditorSelection,
@@ -66,6 +46,24 @@ import {
   pasteText as pasteEditorText,
 } from "./clipboard/clipboard-actions";
 import { resetPasteSequence as resetEditorPasteSequence } from "./clipboard/clipboard-placement";
+import { getCollaborators } from "./collaboration/collaborators";
+import {
+  type PointerPoint,
+  setPointer as setEditorPointer,
+  subscribePointer as subscribeEditorPointer,
+} from "./collaboration/pointer";
+import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
+import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
+import * as commentMutations from "./comments/comment-mutations";
+import { getCommentPins } from "./comments/comment-pins";
+import {
+  type CommentAuthor,
+  type CommentThreadStatus,
+  getLiveCommentThreads,
+  getThreadComments,
+  getThreadStatus,
+} from "./comments/comment-store";
+import { registerCommentUiSync } from "./comments/comment-ui-state";
 import { UI_ACCENT } from "./constants";
 import { getEditorDebugDump } from "./debug-dump";
 import {
@@ -83,10 +81,6 @@ import {
   serializeDocument as serializeEditorDocument,
   serializeDocumentAsync as serializeEditorDocumentAsync,
 } from "./document/document-actions";
-import type { BakedNodeVisual } from "./document/svg-export/export-context";
-import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
-import type { OpenedMultiFileCanvas } from "./document/svg-document/multi-file-open";
-import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
 import {
   addEmptyLayer as addEditorEmptyLayer,
   bringToFront as bringEditorToFront,
@@ -105,6 +99,7 @@ import {
   updateNodes as updateEditorNodes,
   updateSelectedNode as updateEditorSelectedNode,
 } from "./document/node-actions";
+import { openImage as openEditorImage } from "./document/open-image";
 import {
   moveSelectedPathPointsBy as moveEditorSelectedPathPointsBy,
   updateEditablePath as updateEditorEditablePath,
@@ -164,6 +159,25 @@ import {
   canConvertShapeToPath as canEditorConvertShapeToPath,
   convertShapeToPath as convertEditorShapeToPath,
 } from "./document/path/shape-convert-actions";
+import { NodeProjection } from "./document/records/node-projection";
+import { writeNodesToStore } from "./document/records/write-nodes";
+import {
+  type DocumentSaveCheckpoint,
+  getDocumentSnapshot,
+  isDocumentDirty,
+  loadDocumentSnapshot,
+} from "./document/snapshot";
+import type { OpenedFolderContents } from "./document/svg-document/folder-workspace";
+import type { OpenedMultiFileCanvas } from "./document/svg-document/multi-file-open";
+import type { ParseSvgDocumentOptions } from "./document/svg-document/parse-svg-document";
+import type { BakedNodeVisual } from "./document/svg-export/export-context";
+import {
+  getCharacterStyle as getEditorCharacterStyle,
+  handleCharacterAdjustmentKeyDown,
+  kern as kernEditingCharacters,
+  setCharacterStyle as setEditorCharacterStyle,
+  shiftBaseline as shiftEditingBaseline,
+} from "./editing/character-adjustments";
 import {
   addArtboardNode as addEditorArtboardNode,
   addShapeNode as addEditorShapeNode,
@@ -177,6 +191,25 @@ import {
   setEditingText as setEditorEditingText,
   startEditing as startEditorEditing,
 } from "./editing/editing-actions";
+import {
+  addEffect as addEditorEffect,
+  moveEffect as moveEditorEffect,
+  removeEffect as removeEditorEffect,
+  setEffects as setEditorEffects,
+  updateEffect as updateEditorEffect,
+} from "./effects/effect-commands";
+import {
+  getEffect as getEditorEffect,
+  getEffectIds as getEditorEffectIds,
+  getSelectionEffects as getEditorSelectionEffects,
+} from "./effects/effect-inspection";
+import type { Effect } from "./effects/effect-model";
+import {
+  createDefaultExternalContentHandlers,
+  type ExternalContent,
+  type ExternalContentHandler,
+  type ExternalContentType,
+} from "./external-content/external-content";
 import {
   applyLocalFontCatalog as applyEditorLocalFontCatalog,
   getDefaultFont as getEditorDefaultFont,
@@ -195,35 +228,10 @@ import {
 } from "./fonts/font-catalog-actions";
 import type { ProjectFontInput } from "./fonts/project-fonts";
 import {
-  createPunchStore,
-  DEFAULT_PAGE_ID,
-  DOCUMENT_RECORD_ID,
-  DocumentRecordType,
-  PageRecordType,
-  findFontFace,
-  getMissingDocumentFonts,
-  type PunchFontFace,
-  type PunchRecord,
-  type PunchSnapshot,
-  type PunchStore,
-} from "@punchpress/punch-schema";
-import { NodeProjection } from "./document/records/node-projection";
-import { writeNodesToStore } from "./document/records/write-nodes";
-import {
   type HistoryEffect,
   HistoryManager,
   type HistoryMode,
 } from "./history/history-manager";
-import {
-  type DocumentSaveCheckpoint,
-  getDocumentSnapshot,
-  isDocumentDirty,
-  loadDocumentSnapshot,
-} from "./document/snapshot";
-import {
-  AssetManager,
-  type PunchAssetStore,
-} from "./managers/asset-manager";
 import {
   handleCanvasShortcutKeyDown as handleEditorCanvasShortcutKeyDown,
   handleEditingShortcutKeyDown as handleEditorEditingShortcutKeyDown,
@@ -248,6 +256,11 @@ import {
   isSelectionColorPreviewAffectingNode as isEditorSelectionColorPreviewAffectingNode,
   updateSelectionColorChange as updateEditorSelectionColorChange,
 } from "./inspection/selection-colors";
+import {
+  getSelectionColorList as getEditorSelectionColorList,
+  getSelectionInspection as getEditorSelectionInspection,
+  getSelectionProperty as getEditorSelectionProperty,
+} from "./inspection/selection-inspection";
 import {
   getCachedSelectionPropertiesSnapshot as getEditorCachedSelectionPropertiesSnapshot,
   getNodePropertySupport as getEditorNodePropertySupport,
@@ -277,20 +290,56 @@ import {
 } from "./interaction/path-editing-preview";
 import { blurEditor, focusEditor } from "./lifecycle/editor-focus";
 import { disposeEditor, mountEditor } from "./lifecycle/editor-lifecycle";
+import { AssetManager, type PunchAssetStore } from "./managers/asset-manager";
 import {
   DEFAULT_EDITABLE_FONT_FAMILY,
   FontManager,
 } from "./managers/font-manager";
 import { GeometryManager } from "./managers/geometry-manager";
-import { PixelSelectionManager } from "./managers/pixel-selection-manager";
-import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { NodeTreeManager } from "./managers/node-tree-manager";
+import { PixelSelectionManager } from "./managers/pixel-selection-manager";
 import { VectorRenderSurfaceManager } from "./managers/vector-render-surface-manager";
+import {
+  getClippingAction as getEditorClippingAction,
+  toggleClipping as toggleEditorClipping,
+} from "./masks/clipping";
+import {
+  addMask as addEditorMask,
+  canAddMask as canAddEditorMask,
+  deleteMask as deleteEditorMask,
+  invertMask as invertEditorMask,
+  type MaskSource,
+  setMask as setEditorMask,
+} from "./masks/layer-mask-commands";
+import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask-state";
+import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
+import { applyMask as applyEditorMask } from "./masks/mask-bake";
+import type { MaskSettingsPatch } from "./masks/mask-link";
+import { moveMask as moveEditorMask } from "./masks/mask-move";
+import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
+import type { MaskPixelsListener } from "./masks/mask-surfaces";
+import {
+  editMask as editEditorMask,
+  getMaskTarget as getEditorMaskTarget,
+  getMaskView as getEditorMaskView,
+  type MaskPart,
+  viewMask as viewEditorMask,
+} from "./masks/mask-target";
+import {
+  addVectorMask as addEditorVectorMask,
+  deleteVectorMask as deleteEditorVectorMask,
+  getVectorMaskPlan,
+  setVectorMask as setEditorVectorMask,
+  type VectorMaskSource,
+} from "./masks/vector-mask-commands";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "./nodes/node-capabilities";
 import { isArtboardNode, isGroupNode } from "./nodes/node-tree";
+import { getNodeX } from "./nodes/text/model";
+import { getTextCaretStops } from "./nodes/text/text-caret-stops";
+import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
 import type {
   OptionGroup,
   OptionScope,
@@ -303,9 +352,10 @@ import {
   setOption as setEditorOption,
 } from "./options/set-option";
 import { getToolOptions as getEditorToolOptions } from "./options/tool-options";
-import { getVectorPathEditingChildId } from "./nodes/vector/vector-path-composition";
 import { measurePerf } from "./perf/perf-hooks";
 import { PERF_SPANS } from "./perf/perf-labels";
+import type { SelectionMode } from "./pixel-selection/mask";
+import type { PixelSelectionHost } from "./pixel-selection/pixel-selection-host";
 import { beginNodePlacement as beginEditorNodePlacement } from "./placement/node-placement";
 import {
   getCanvasTransformOverlayState as getEditorCanvasTransformOverlayState,
@@ -349,12 +399,16 @@ import {
   resizeRaster as resizeEditorRaster,
   updateRasterResize as updateEditorRasterResize,
 } from "./raster/resize";
-import { getPreviewPresentationPlan as getEditorPreviewPresentationPlan } from "./render-tree/preview-placement";
 import {
   getLayerPreviewClip as getEditorLayerPreviewClip,
   getLayerPreviewEffects as getEditorLayerPreviewEffects,
 } from "./render-tree/layer-preview";
+import { getPreviewPresentationPlan as getEditorPreviewPresentationPlan } from "./render-tree/preview-placement";
 import { getRenderTree as getEditorRenderTree } from "./render-tree/render-tree";
+import {
+  getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
+  getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
+} from "./selection/marquee-select";
 import {
   clearSelection as clearEditorSelection,
   clearSelectionPreservingFocus as clearEditorSelectionPreservingFocus,
@@ -366,41 +420,45 @@ import {
   toggleSelection as toggleEditorSelection,
 } from "./selection/selection-actions";
 import {
-  getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
-  getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
-} from "./selection/marquee-select";
-import {
   getSelectionBounds as getEditorSelectionBounds,
   getSelectionPreviewBounds as getEditorSelectionPreviewBounds,
 } from "./selection/selection-bounds";
+import {
+  clickInsideSelection as clickEditorInsideSelection,
+  findBoundsNodeIdAtPoint,
+  findPaintedNodeIdAtPoint,
+  getSelectionPressIntent as getEditorSelectionPressIntent,
+} from "./selection/selection-press";
 import { createEditorStore } from "./state/store/create-editor-store";
+import { getSteppedBrushSize } from "./tools/brush-settings";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
   getRasterSurfacePixelSize as getEditorRasterSurfacePixelSize,
   getRasterTargetState as getEditorRasterTargetState,
   getRasterWritableBounds as getEditorRasterWritableBounds,
 } from "./tools/brush-target";
-import { getSteppedBrushSize } from "./tools/brush-settings";
 import { BrushTool } from "./tools/brush-tool";
-import { openImage as openEditorImage } from "./document/open-image";
 import { CommentTool } from "./tools/comment-tool";
 import { HandTool } from "./tools/hand-tool";
-import { LassoTool } from "./tools/selection/lasso-tool";
-import { MagicWandTool } from "./tools/selection/magic-wand-tool";
-import { MarqueeTool } from "./tools/selection/marquee-tool";
-import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
-import type { SelectionMode } from "./pixel-selection/mask";
-import {
-  getSelectionModeSetting,
-  type SelectionToolSettings,
-} from "./tools/selection/selection-tool-settings";
 import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
 import { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
-import { RasterCheckpoints } from "./collaboration/raster-checkpoints";
+import { LassoTool } from "./tools/selection/lasso-tool";
+import { MagicWandTool } from "./tools/selection/magic-wand-tool";
+import { MarqueeTool } from "./tools/selection/marquee-tool";
+import { QuickSelectionTool } from "./tools/selection/quick-selection-tool";
+import {
+  getSelectionModeSetting,
+  type SelectionToolSettings,
+} from "./tools/selection/selection-tool-settings";
 import { ShapeTool } from "./tools/shape-tool";
 import { TextTool } from "./tools/text-tool";
+import {
+  canFlip as canEditorFlip,
+  type FlipAxis,
+  flipSelection as flipEditorSelection,
+} from "./transform/flip-selection";
 import {
   beginMoveSelection as beginEditorMoveSelection,
   commitMoveSelection as commitEditorMoveSelection,
@@ -420,11 +478,6 @@ import {
   updateRotateSelection as updateEditorRotateSelection,
 } from "./transform/rotate-selection";
 import {
-  canFlip as canEditorFlip,
-  type FlipAxis,
-  flipSelection as flipEditorSelection,
-} from "./transform/flip-selection";
-import {
   beginSelectionDrag as beginEditorSelectionDrag,
   endSelectionDrag as endEditorSelectionDrag,
   updateSelectionDrag as updateEditorSelectionDrag,
@@ -433,6 +486,18 @@ import {
   beginTextPathEdit as beginEditorTextPathEdit,
   updateTextPathEdit as updateEditorTextPathEdit,
 } from "./transform/text-path-edit";
+import {
+  beginContinuousZoom as beginEditorContinuousZoom,
+  type ContinuousZoomEndReason,
+  type ContinuousZoomOwner,
+  type ContinuousZoomSession,
+  type ContinuousZoomState,
+  createContinuousZoomState,
+  endContinuousZoom as endEditorContinuousZoom,
+  interruptContinuousZoom as interruptEditorContinuousZoom,
+  isEditingStoreChange,
+  subscribeContinuousZoom as subscribeEditorContinuousZoom,
+} from "./viewport/continuous-zoom";
 import {
   cancelPendingViewportFocus as cancelEditorPendingViewportFocus,
   focusCanvasBoundsInViewport as focusEditorCanvasBoundsInViewport,
@@ -448,80 +513,10 @@ import {
   syncViewportFromViewer as syncEditorViewportFromViewer,
 } from "./viewport/viewport-move";
 import {
-  clickInsideSelection as clickEditorInsideSelection,
-  findBoundsNodeIdAtPoint,
-  findPaintedNodeIdAtPoint,
-  getSelectionPressIntent as getEditorSelectionPressIntent,
-} from "./selection/selection-press";
-import {
   getViewportCenter as getEditorViewportCenter,
   setViewport as setEditorViewport,
 } from "./viewport/viewport-queries";
-import {
-  beginContinuousZoom as beginEditorContinuousZoom,
-  type ContinuousZoomEndReason,
-  type ContinuousZoomOwner,
-  type ContinuousZoomSession,
-  type ContinuousZoomState,
-  createContinuousZoomState,
-  endContinuousZoom as endEditorContinuousZoom,
-  interruptContinuousZoom as interruptEditorContinuousZoom,
-  isEditingStoreChange,
-  subscribeContinuousZoom as subscribeEditorContinuousZoom,
-} from "./viewport/continuous-zoom";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport/viewport-wheel-zoom";
-import {
-  getClippingAction as getEditorClippingAction,
-  toggleClipping as toggleEditorClipping,
-} from "./masks/clipping";
-import { getLayerMaskState as getEditorLayerMaskState } from "./masks/layer-mask-state";
-import { getLayerThumbnail as getEditorLayerThumbnail } from "./masks/layer-thumbnails";
-import {
-  addMask as addEditorMask,
-  canAddMask as canAddEditorMask,
-  deleteMask as deleteEditorMask,
-  invertMask as invertEditorMask,
-  type MaskSource,
-  setMask as setEditorMask,
-} from "./masks/layer-mask-commands";
-import { applyMask as applyEditorMask } from "./masks/mask-bake";
-import type { MaskSettingsPatch } from "./masks/mask-link";
-import { moveMask as moveEditorMask } from "./masks/mask-move";
-import { getReachableMasks, MaskSurfaces } from "./masks/mask-surfaces";
-import type { MaskPixelsListener } from "./masks/mask-surfaces";
-import {
-  editMask as editEditorMask,
-  getMaskTarget as getEditorMaskTarget,
-  getMaskView as getEditorMaskView,
-  type MaskPart,
-  viewMask as viewEditorMask,
-} from "./masks/mask-target";
-import {
-  addVectorMask as addEditorVectorMask,
-  deleteVectorMask as deleteEditorVectorMask,
-  getVectorMaskPlan,
-  setVectorMask as setEditorVectorMask,
-  type VectorMaskSource,
-} from "./masks/vector-mask-commands";
-
-import type { CommentAnchor, CommentWork } from "@punchpress/punch-schema";
-import { getCollaborators } from "./collaboration/collaborators";
-import {
-  type PointerPoint,
-  setPointer as setEditorPointer,
-  subscribePointer as subscribeEditorPointer,
-} from "./collaboration/pointer";
-import { registerCommentAnchorLifecycle } from "./comments/anchor-lifecycle";
-import * as commentMutations from "./comments/comment-mutations";
-import { getCommentPins } from "./comments/comment-pins";
-import { registerCommentUiSync } from "./comments/comment-ui-state";
-import {
-  type CommentAuthor,
-  type CommentThreadStatus,
-  getLiveCommentThreads,
-  getThreadComments,
-  getThreadStatus,
-} from "./comments/comment-store";
 
 // Intentional facade: keep the public editor API and durable subsystem wiring
 // here, and move behavior-heavy implementation into capability modules.
@@ -3083,10 +3078,7 @@ export class Editor {
     return loadEditorDocument(this, contents);
   }
 
-  async loadSvgDocument(
-    svgSource: string,
-    options?: ParseSvgDocumentOptions
-  ) {
+  async loadSvgDocument(svgSource: string, options?: ParseSvgDocumentOptions) {
     this.cancelRasterResize();
     this.rasterAspectRatioLocks.clear();
     return await loadEditorSvgDocument(this, svgSource, options);
@@ -3217,7 +3209,10 @@ export class Editor {
     authorId = this.commentAuthor.id
   ) {
     return "threadId" in target
-      ? commentMutations.replyToThread(this, target.threadId, { authorId, body })
+      ? commentMutations.replyToThread(this, target.threadId, {
+          authorId,
+          body,
+        })
       : commentMutations.postThread(this, target, { authorId, body });
   }
 
@@ -3334,7 +3329,7 @@ export class Editor {
     try {
       writeNodesToStore(nodes, {
         onAssetWritten: (asset) => {
-          this.assets.upload(asset);
+          void this.assets.upload(asset);
         },
         projection: this.projection,
         resolveSrc: (asset) => this.assets.getSrc(asset),
@@ -3511,10 +3506,10 @@ const shouldNotifyInteractionPreviewForSelectionDragPreview = (
 
   return Boolean(
     previousPreview?.resize ||
-      previousPreview?.rotate ||
-      nextPreview?.resize ||
-      nextPreview?.rotate ||
-      previousDelta?.x !== nextDelta?.x ||
-      previousDelta?.y !== nextDelta?.y
+    previousPreview?.rotate ||
+    nextPreview?.resize ||
+    nextPreview?.rotate ||
+    previousDelta?.x !== nextDelta?.x ||
+    previousDelta?.y !== nextDelta?.y
   );
 };

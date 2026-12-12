@@ -14,13 +14,13 @@ merely mirrors a directory listing or repeats [ARCHITECTURE.md](../ARCHITECTURE.
 
 ## Surfaces
 
-| Section | Owns | Do not include |
-| --- | --- | --- |
-| `product/` | User-facing behavior and feature contracts (one authoritative doc per topic). | Source tours, test names, implementation history. |
-| `internals/` | Non-obvious system boundaries, data flow, hot-path invariants. | User-facing copy, line-by-line file inventories. |
-| `reference/` | Exact formats, APIs, precedence, command maps, shortcuts. | Broad product narrative. |
-| `operations/` | Maintainer workflows: dev, testing, performance, releases. | Product specs or implementation rationale. |
-| `decisions/` | Accepted architecture tradeoffs and rejected alternatives. | Temporary plans or migration checklists. |
+| Section       | Owns                                                                          | Do not include                                    |
+| ------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| `product/`    | User-facing behavior and feature contracts (one authoritative doc per topic). | Source tours, test names, implementation history. |
+| `internals/`  | Non-obvious system boundaries, data flow, hot-path invariants.                | User-facing copy, line-by-line file inventories.  |
+| `reference/`  | Exact formats, APIs, precedence, command maps, shortcuts.                     | Broad product narrative.                          |
+| `operations/` | Maintainer workflows: dev, testing, performance, releases.                    | Product specs or implementation rationale.        |
+| `decisions/`  | Accepted architecture tradeoffs and rejected alternatives.                    | Temporary plans or migration checklists.          |
 
 ## Frontmatter & Mechanical Checks
 

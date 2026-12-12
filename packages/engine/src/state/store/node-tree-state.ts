@@ -372,9 +372,9 @@ export const moveNodeBlocksState = (
   const targetParentNode =
     targetParentId === ROOT_PARENT_ID ? null : nodesById.get(targetParentId);
 
-  if (
-    !(targetParentId === ROOT_PARENT_ID || isContainerNode(targetParentNode))
-  ) {
+  if (!(
+    targetParentId === ROOT_PARENT_ID || isContainerNode(targetParentNode)
+  )) {
     return {};
   }
 

@@ -1,5 +1,4 @@
 import { ServerIcon } from "@/components/icons/system";
-
 import { AddressRow } from "./address-row";
 import { countConnectedAgents } from "./agent-row-state";
 import { useAgentSetupContext } from "./agent-setup-context";

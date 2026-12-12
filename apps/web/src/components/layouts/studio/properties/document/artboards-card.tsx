@@ -27,7 +27,7 @@ export const ArtboardsCard = () => {
           >
             <ArtboardIcon />
             Artboards
-            <span className="ms-auto text-muted-foreground tabular-nums">
+            <span className="text-muted-foreground ms-auto tabular-nums">
               {artboards.length}
             </span>
             <ChevronDownIcon />
@@ -44,7 +44,7 @@ export const ArtboardsCard = () => {
                 <span className="truncate" title={artboard.name}>
                   {artboard.name}
                 </span>
-                <span className="ms-auto shrink-0 ps-3 text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground ms-auto shrink-0 ps-3 tabular-nums">
                   {Math.round(artboard.width)} × {Math.round(artboard.height)}
                 </span>
               </MenuItem>

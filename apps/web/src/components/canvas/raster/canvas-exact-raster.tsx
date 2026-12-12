@@ -203,16 +203,14 @@ export const useExactRasterPresentation = ({
     const surface = surfaceRef.current;
     const host = editor.hostRef;
 
-    if (
-      !(
-        enabled &&
-        host &&
-        sampleSize &&
-        surface &&
-        hostSize.height > 0 &&
-        hostSize.width > 0
-      )
-    ) {
+    if (!(
+      enabled &&
+      host &&
+      sampleSize &&
+      surface &&
+      hostSize.height > 0 &&
+      hostSize.width > 0
+    )) {
       setPresentation(null);
       return;
     }

@@ -1,20 +1,37 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { mockElectronModule } from "./test-electron-mock";
 
-mock.module("electron", () => ({
-  app: {
-    addRecentDocument: () => undefined,
-    clearRecentDocuments: () => undefined,
-    getPath: () => os.tmpdir(),
-  },
-}));
+const loadDocumentOpening = async () => {
+  mockElectronModule({
+    app: {
+      addRecentDocument: () => undefined,
+      clearRecentDocuments: () => undefined,
+      getPath: () => os.tmpdir(),
+    },
+  });
+  const realRecentDocuments = await import(
+    `./recent-documents.ts?real=${crypto.randomUUID()}`
+  );
+  mock.module("./recent-documents.js", () => realRecentDocuments);
+  return import(`./document-opening.ts?test=${crypto.randomUUID()}`);
+};
 
-const { createDocumentOpeningController, extractOpenDocumentPathsFromArgv } =
-  await import("./document-opening");
+let createDocumentOpeningController: Awaited<
+  ReturnType<typeof loadDocumentOpening>
+>["createDocumentOpeningController"];
+let extractOpenDocumentPathsFromArgv: Awaited<
+  ReturnType<typeof loadDocumentOpening>
+>["extractOpenDocumentPathsFromArgv"];
 
 let tempDir = "";
+
+beforeEach(async () => {
+  ({ createDocumentOpeningController, extractOpenDocumentPathsFromArgv } =
+    await loadDocumentOpening());
+});
 
 afterEach(async () => {
   if (tempDir) {
