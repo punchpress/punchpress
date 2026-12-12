@@ -1,7 +1,11 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type EmptyNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import { createId } from "../text/model";
 
-export const getNextLayerName = (nodes) => {
+export const getNextLayerName = (nodes: readonly NodeDocument[]) => {
   const layerCount = nodes.filter((node) => {
     return node.type === "empty" || node.type === "image";
   }).length;
@@ -9,7 +13,7 @@ export const getNextLayerName = (nodes) => {
   return `Layer ${layerCount + 1}`;
 };
 
-export const createDefaultEmptyNode = (name = "Layer") => {
+export const createDefaultEmptyNode = (name = "Layer"): EmptyNodeDocument => {
   return {
     id: createId(),
     name,

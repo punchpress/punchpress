@@ -1,3 +1,4 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { replaceVectorContourSegment } from "../nodes/vector/vector-contour-operations";
 import { getNodeLocalPoint, getNodeWorldPoint } from "../primitives/rotation";
 import type { PenTool } from "./pen-tool";
@@ -16,7 +17,7 @@ interface PointPlacement {
 interface InsertPointPlacement {
   anchorCanvasPoint: { x: number; y: number };
   anchorLocalPoint: { x: number; y: number };
-  baseContours: unknown[];
+  baseContours: VectorContourDocument[];
   currentCanvasPoint: { x: number; y: number };
   historyMark: unknown;
   nodeId: string;

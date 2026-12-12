@@ -1,4 +1,5 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import { isContainerNode } from "../nodes/node-tree";
 
 // The per-shell fallback for content no moving layer covers. A preview root
@@ -8,7 +9,7 @@ import { isContainerNode } from "../nodes/node-tree";
 // leaves in the committed set, and vector or dense-group surfaces whose
 // leaves all are.
 export const resolvePlacedPreviewNodeIds = (
-  editor,
+  editor: Editor,
   placedNodeIds: readonly string[],
   previewNodeIds: readonly string[],
   committedNodeIdSet: ReadonlySet<string>
@@ -54,7 +55,7 @@ export const resolvePlacedPreviewNodeIds = (
 // vectors and dense groups as one surface; such a surface moves only when the
 // gesture commits every leaf it paints.
 export const isCommittedPlacement = (
-  editor,
+  editor: Editor,
   placedNodeId: string,
   committedNodeIdSet: ReadonlySet<string>
 ) => {
@@ -73,7 +74,7 @@ export const isCommittedPlacement = (
 
   return (
     leafNodeIds.length > 0 &&
-    leafNodeIds.every((nodeId) => committedNodeIdSet.has(nodeId))
+    leafNodeIds.every((nodeId: string) => committedNodeIdSet.has(nodeId))
   );
 };
 
@@ -81,7 +82,7 @@ export const isCommittedPlacement = (
 // (paint) order, under every preview root it is or descends from. Cost is
 // O(placed × depth) however many roots the preview names.
 const getCoveredDescendantsByPreviewRoot = (
-  editor,
+  editor: Editor,
   placedNodeIds: readonly string[],
   previewNodeIdSet: ReadonlySet<string>,
   committedNodeIdSet: ReadonlySet<string>
@@ -118,7 +119,7 @@ const getCoveredDescendantsByPreviewRoot = (
 
 // The nearest placed node at or above a preview root that can stand in for it.
 const getPlacedPreviewAncestorId = (
-  editor,
+  editor: Editor,
   previewNodeId: string,
   placedNodeIdSet: ReadonlySet<string>,
   previewNodeIdSet: ReadonlySet<string>
@@ -140,7 +141,7 @@ const getPlacedPreviewAncestorId = (
 };
 
 const canMapPreviewToPlacedNode = (
-  editor,
+  editor: Editor,
   placedNodeId: string,
   previewNodeIdSet: ReadonlySet<string>
 ) => {
@@ -158,7 +159,7 @@ const canMapPreviewToPlacedNode = (
 
   const renderedChildPathIds = editor
     .getChildNodeIds(placedNodeId)
-    .filter((childNodeId) => {
+    .filter((childNodeId: string) => {
       return (
         editor.isNodeEffectivelyVisible(childNodeId) &&
         editor.getNode(childNodeId)?.type === "path"
@@ -167,13 +168,13 @@ const canMapPreviewToPlacedNode = (
 
   return (
     renderedChildPathIds.length > 0 &&
-    renderedChildPathIds.every((childNodeId) =>
+    renderedChildPathIds.every((childNodeId: string) =>
       previewNodeIdSet.has(childNodeId)
     )
   );
 };
 
-const getParentNode = (editor, node) => {
+const getParentNode = (editor: Editor, node: NodeDocument) => {
   return node.parentId && node.parentId !== ROOT_PARENT_ID
     ? editor.getNode(node.parentId)
     : null;

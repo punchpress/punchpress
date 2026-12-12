@@ -1,6 +1,7 @@
 import {
   createDefaultPathNode,
   createDefaultVectorContainerNode,
+  createSolidAppearance,
 } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
@@ -65,11 +66,13 @@ const createCompoundVectorScene = (nodeCount: number) => {
       y: 0,
     };
 
-    outerPath.fill = "#101010";
+    outerPath.appearance = createSolidAppearance({
+      fill: "#101010",
+      stroke: "#202020",
+      strokeWidth: 6,
+    });
     outerPath.fillRule = "evenodd";
     outerPath.segments = createRectangleSegments(220, 160);
-    outerPath.stroke = "#202020";
-    outerPath.strokeWidth = 6;
     outerPath.transform = {
       rotation: 0,
       scaleX: 1,
@@ -78,11 +81,13 @@ const createCompoundVectorScene = (nodeCount: number) => {
       y,
     };
 
-    innerPath.fill = "#101010";
+    innerPath.appearance = createSolidAppearance({
+      fill: "#101010",
+      stroke: "#202020",
+      strokeWidth: 6,
+    });
     innerPath.fillRule = "evenodd";
     innerPath.segments = createRectangleSegments(92, 68);
-    innerPath.stroke = "#202020";
-    innerPath.strokeWidth = 6;
     innerPath.transform = {
       rotation: 0,
       scaleX: 1,

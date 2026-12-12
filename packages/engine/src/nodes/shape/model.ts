@@ -1,8 +1,15 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  ROOT_PARENT_ID,
+  type ShapeKindDocument,
+  type ShapeNodeDocument,
+} from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
 import { createId } from "../text/model";
 
-const SHAPE_DEFAULTS = {
+const SHAPE_DEFAULTS: Record<
+  ShapeKindDocument,
+  { height: number; width: number }
+> = {
   ellipse: {
     height: 180,
     width: 240,
@@ -17,7 +24,9 @@ const SHAPE_DEFAULTS = {
   },
 };
 
-export const createDefaultShapeNode = (shape = "polygon") => {
+export const createDefaultShapeNode = (
+  shape: ShapeKindDocument = "polygon"
+): ShapeNodeDocument => {
   const size = SHAPE_DEFAULTS[shape] || SHAPE_DEFAULTS.polygon;
 
   return {

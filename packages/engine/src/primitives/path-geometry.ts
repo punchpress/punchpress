@@ -1,23 +1,16 @@
+import type { Bounds, PathCommand, PathContour, Point } from "./geometry-types";
 import { format } from "./math";
 
-interface PathPoint {
-  x: number;
-  y: number;
-}
+type PathPoint = Point;
 
-interface PathContour {
-  closed: boolean;
-  points: PathPoint[];
-}
-
-export const midpoint = (a, b) => {
+export const midpoint = (a: Point, b: Point): Point => {
   return {
     x: (a.x + b.x) / 2,
     y: (a.y + b.y) / 2,
   };
 };
 
-export const distanceToLine = (point, a, b) => {
+export const distanceToLine = (point: Point, a: Point, b: Point) => {
   const denominator = Math.hypot(b.x - a.x, b.y - a.y);
   if (denominator === 0) {
     return Math.hypot(point.x - a.x, point.y - a.y);
@@ -30,18 +23,37 @@ export const distanceToLine = (point, a, b) => {
   return numerator / denominator;
 };
 
-export const isCubicFlatEnough = (p0, p1, p2, p3, tolerance) => {
+export const isCubicFlatEnough = (
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  tolerance: number
+) => {
   return (
     distanceToLine(p1, p0, p3) <= tolerance &&
     distanceToLine(p2, p0, p3) <= tolerance
   );
 };
 
-export const isQuadraticFlatEnough = (p0, p1, p2, tolerance) => {
+export const isQuadraticFlatEnough = (
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  tolerance: number
+) => {
   return distanceToLine(p1, p0, p2) <= tolerance;
 };
 
-export const flattenCubic = (p0, p1, p2, p3, tolerance, out, depth) => {
+export const flattenCubic = (
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  tolerance: number,
+  out: Point[],
+  depth: number
+) => {
   if (depth > 14 || isCubicFlatEnough(p0, p1, p2, p3, tolerance)) {
     out.push(p3);
     return;
@@ -58,7 +70,14 @@ export const flattenCubic = (p0, p1, p2, p3, tolerance, out, depth) => {
   flattenCubic(p0123, p123, p23, p3, tolerance, out, depth + 1);
 };
 
-export const flattenQuadratic = (p0, p1, p2, tolerance, out, depth) => {
+export const flattenQuadratic = (
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  tolerance: number,
+  out: Point[],
+  depth: number
+) => {
   if (depth > 14 || isQuadraticFlatEnough(p0, p1, p2, tolerance)) {
     out.push(p2);
     return;
@@ -72,13 +91,16 @@ export const flattenQuadratic = (p0, p1, p2, tolerance, out, depth) => {
   flattenQuadratic(p012, p12, p2, tolerance, out, depth + 1);
 };
 
-export const commandsToContours = (commands, tolerance) => {
+export const commandsToContours = (
+  commands: readonly PathCommand[],
+  tolerance: number
+): PathContour[] => {
   const contours: PathContour[] = [];
   let currentContour: PathPoint[] = [];
   let currentPoint = { x: 0, y: 0 };
   let contourStart: PathPoint | null = null;
 
-  const flushContour = (closed) => {
+  const flushContour = (closed: boolean) => {
     if (currentContour.length === 0) {
       return;
     }
@@ -150,7 +172,7 @@ export const commandsToContours = (commands, tolerance) => {
   return contours;
 };
 
-export const getBounds = (contours) => {
+export const getBounds = (contours: readonly PathContour[]): Bounds => {
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
@@ -194,7 +216,10 @@ export const getBounds = (contours) => {
   };
 };
 
-export const mapContours = (contours, mapper) => {
+export const mapContours = (
+  contours: readonly PathContour[],
+  mapper: (point: Point) => Point
+): PathContour[] => {
   return contours.map((contour) => {
     const points: PathPoint[] = [];
     for (const point of contour.points) {
@@ -207,7 +232,11 @@ export const mapContours = (contours, mapper) => {
   });
 };
 
-export const translateContours = (contours, dx, dy) => {
+export const translateContours = (
+  contours: readonly PathContour[],
+  dx: number,
+  dy: number
+): PathContour[] => {
   return mapContours(contours, (point) => {
     return {
       x: point.x + dx,
@@ -216,7 +245,7 @@ export const translateContours = (contours, dx, dy) => {
   });
 };
 
-export const contoursToPath = (contours) => {
+export const contoursToPath = (contours: readonly PathContour[]) => {
   const pathParts: string[] = [];
 
   for (const contour of contours) {

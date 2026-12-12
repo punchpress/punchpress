@@ -1,19 +1,23 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { duplicateClipboardContent } from "../clipboard/clipboard-actions";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
+import type { Editor } from "../editor";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
 import { placeNodesInArtboardAt } from "../placement/artboard-insert";
+import type { Point } from "../primitives/geometry-types";
 import { isSelected } from "../selection/selection-actions";
+import type { NodeUpdater } from "../state/store/editor-store-types";
 import { getImageLocalClipBounds } from "../tools/brush-target";
 
-export const deleteSelected = (editor) => {
+export const deleteSelected = (editor: Editor) => {
   finishEditingIfNeeded(editor);
   editor.run(() => {
     editor.getState().deleteSelected();
   });
 };
 
-export const deleteNode = (editor, nodeId) => {
+export const deleteNode = (editor: Editor, nodeId: string) => {
   finishEditingIfNeeded(editor);
   if (isSelected(editor, nodeId)) {
     deleteSelected(editor);
@@ -25,7 +29,7 @@ export const deleteNode = (editor, nodeId) => {
   });
 };
 
-export const duplicate = (editor, nodeId) => {
+export const duplicate = (editor: Editor, nodeId?: string | null) => {
   finishEditingIfNeeded(editor);
   if (!nodeId || isSelected(editor, nodeId)) {
     if (editor.selectedNodeIds.length === 0) {
@@ -39,7 +43,7 @@ export const duplicate = (editor, nodeId) => {
   duplicateClipboardContent(editor, [nodeId]);
 };
 
-export const duplicateForDrag = (editor, nodeId) => {
+export const duplicateForDrag = (editor: Editor, nodeId?: string | null) => {
   finishEditingIfNeeded(editor);
   if (!nodeId || isSelected(editor, nodeId)) {
     if (editor.selectedNodeIds.length === 0) {
@@ -57,7 +61,7 @@ export const duplicateForDrag = (editor, nodeId) => {
   });
 };
 
-export const groupSelected = (editor) => {
+export const groupSelected = (editor: Editor) => {
   measurePerf(PERF_SPANS.documentGroupApply, () => {
     finishEditingIfNeeded(editor);
     if (editor.selectedNodeIds.length < 2) {
@@ -70,7 +74,7 @@ export const groupSelected = (editor) => {
   });
 };
 
-export const ungroup = (editor, nodeId) => {
+export const ungroup = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentUngroupApply, () => {
     finishEditingIfNeeded(editor);
     const targetNodeId =
@@ -86,7 +90,11 @@ export const ungroup = (editor, nodeId) => {
   });
 };
 
-export const setNodeOrder = (editor, nodeIds, parentId) => {
+export const setNodeOrder = (
+  editor: Editor,
+  nodeIds: string[],
+  parentId?: string
+) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
     finishEditingIfNeeded(editor);
     editor.run(() => {
@@ -95,7 +103,12 @@ export const setNodeOrder = (editor, nodeIds, parentId) => {
   });
 };
 
-export const moveNodeToParent = (editor, nodeId, parentId, beforeNodeId) => {
+export const moveNodeToParent = (
+  editor: Editor,
+  nodeId: string,
+  parentId: string,
+  beforeNodeId?: string | null
+) => {
   measurePerf(PERF_SPANS.documentReparentApply, () => {
     finishEditingIfNeeded(editor);
     editor.run(() => {
@@ -119,7 +132,7 @@ export const moveNodeToParent = (editor, nodeId, parentId, beforeNodeId) => {
         return;
       }
 
-      editor.getState().updateNodeById(nodeId, (currentNode) =>
+      editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) =>
         currentNode.type === "image"
           ? {
               ...currentNode,
@@ -136,7 +149,7 @@ export const moveNodeToParent = (editor, nodeId, parentId, beforeNodeId) => {
   });
 };
 
-export const renameGroup = (editor, nodeId, name) => {
+export const renameGroup = (editor: Editor, nodeId: string, name: string) => {
   const nextName = typeof name === "string" ? name.trim() : "";
   const node = editor.getNode(nodeId);
 
@@ -150,7 +163,7 @@ export const renameGroup = (editor, nodeId, name) => {
   }
 
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
       if (!(
         currentNode.type === "artboard" ||
         currentNode.type === "group" ||
@@ -167,14 +180,14 @@ export const renameGroup = (editor, nodeId, name) => {
   });
 };
 
-export const toggleVisibility = (editor, nodeId) => {
+export const toggleVisibility = (editor: Editor, nodeId: string) => {
   finishEditingIfNeeded(editor);
   editor.run(() => {
     editor.getState().toggleNodeVisibilityById(nodeId);
   });
 };
 
-export const sendToBack = (editor, nodeId) => {
+export const sendToBack = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
     finishEditingIfNeeded(editor);
     if (
@@ -197,28 +210,40 @@ export const sendToBack = (editor, nodeId) => {
   });
 };
 
-export const updateNode = (editor, nodeId, updater) => {
+export const updateNode = (
+  editor: Editor,
+  nodeId: string,
+  updater: NodeUpdater
+) => {
   finishEditingIfNeeded(editor);
   editor.run(() => {
     editor.getState().updateNodeById(nodeId, updater);
   });
 };
 
-export const updateNodes = (editor, nodeIds, updater) => {
+export const updateNodes = (
+  editor: Editor,
+  nodeIds: string[],
+  updater: NodeUpdater
+) => {
   finishEditingIfNeeded(editor);
   editor.run(() => {
     editor.getState().updateNodesById(nodeIds, updater);
   });
 };
 
-export const updateSelectedNode = (editor, updater) => {
+export const updateSelectedNode = (editor: Editor, updater: NodeUpdater) => {
   finishEditingIfNeeded(editor);
   editor.run(() => {
     editor.getState().updateSelectedNode(updater);
   });
 };
 
-export const insertNodes = (editor, nodes, { at = null } = {}) => {
+export const insertNodes = (
+  editor: Editor,
+  nodes: NodeDocument[],
+  { at = null }: { at?: Point | null } = {}
+) => {
   finishEditingIfNeeded(editor);
   if (!(Array.isArray(nodes) && nodes.length > 0)) {
     return;
@@ -231,9 +256,9 @@ export const insertNodes = (editor, nodes, { at = null } = {}) => {
   });
 };
 
-export const addEmptyLayer = (editor) => {
+export const addEmptyLayer = (editor: Editor) => {
   finishEditingIfNeeded(editor);
-  let nodeId = null;
+  let nodeId: string | null = null;
 
   editor.run(() => {
     nodeId = editor.getState().addEmptyNode();
@@ -242,7 +267,7 @@ export const addEmptyLayer = (editor) => {
   return nodeId;
 };
 
-export const bringToFront = (editor, nodeId) => {
+export const bringToFront = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
     finishEditingIfNeeded(editor);
     if (

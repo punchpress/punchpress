@@ -2,43 +2,41 @@ import type {
   VectorContourDocument,
   VectorHandleDocument,
 } from "@punchpress/punch-schema";
+import type { Point } from "../../primitives/geometry-types";
+import type { VectorCurve } from "./vector-types";
 
-type VectorPointDocument = { x: number; y: number };
+type VectorPointDocument = Point;
 
 const CURVE_SAMPLE_STEPS = 24;
 const DIRECTION_EPSILON = 0.0001;
 const HANDLE_EPSILON = 0.01;
 
-const clampNumber = (value, min, max) => {
-  return Math.min(max, Math.max(min, value));
-};
+const clampNumber = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 const lerpPoint = (
   from: VectorPointDocument | VectorHandleDocument,
   to: VectorPointDocument | VectorHandleDocument,
   t: number
-) => {
-  return {
-    x: from.x + (to.x - from.x) * t,
-    y: from.y + (to.y - from.y) * t,
-  };
-};
+): Point => ({
+  x: from.x + (to.x - from.x) * t,
+  y: from.y + (to.y - from.y) * t,
+});
 
-const addHandleToPoint = (point, handle) => {
-  return {
-    x: point.x + handle.x,
-    y: point.y + handle.y,
-  };
-};
+const addHandleToPoint = (
+  point: Point,
+  handle: VectorHandleDocument
+): Point => ({
+  x: point.x + handle.x,
+  y: point.y + handle.y,
+});
 
 const getDistance = (
   a: VectorPointDocument | VectorHandleDocument,
   b: VectorPointDocument | VectorHandleDocument
-) => {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-};
+) => Math.hypot(a.x - b.x, a.y - b.y);
 
-const getDistanceToLine = (point, lineStart, lineEnd) => {
+const getDistanceToLine = (point: Point, lineStart: Point, lineEnd: Point) => {
   const denominator = Math.hypot(
     lineEnd.x - lineStart.x,
     lineEnd.y - lineStart.y
@@ -58,7 +56,7 @@ const getDistanceToLine = (point, lineStart, lineEnd) => {
   return numerator / denominator;
 };
 
-export const normalizeVectorPoint = (point) => {
+export const normalizeVectorPoint = (point: Point): Point | null => {
   const length = Math.hypot(point.x, point.y);
 
   if (length <= DIRECTION_EPSILON) {
@@ -71,7 +69,10 @@ export const normalizeVectorPoint = (point) => {
   };
 };
 
-export const getPreviousVectorSegmentIndex = (contour, segmentIndex) => {
+export const getPreviousVectorSegmentIndex = (
+  contour: VectorContourDocument,
+  segmentIndex: number
+) => {
   if (segmentIndex > 0) {
     return segmentIndex - 1;
   }
@@ -79,7 +80,10 @@ export const getPreviousVectorSegmentIndex = (contour, segmentIndex) => {
   return contour.closed ? contour.segments.length - 1 : -1;
 };
 
-export const getNextVectorSegmentIndex = (contour, segmentIndex) => {
+export const getNextVectorSegmentIndex = (
+  contour: VectorContourDocument,
+  segmentIndex: number
+) => {
   if (segmentIndex < contour.segments.length - 1) {
     return segmentIndex + 1;
   }
@@ -90,7 +94,7 @@ export const getNextVectorSegmentIndex = (contour, segmentIndex) => {
 export const getVectorCurveControlPoints = (
   contour: VectorContourDocument,
   curveIndex: number
-) => {
+): (VectorCurve & { nextIndex: number }) | null => {
   const current = contour.segments[curveIndex];
   const nextIndex = getNextVectorSegmentIndex(contour, curveIndex);
   const next = nextIndex >= 0 ? contour.segments[nextIndex] : null;
@@ -108,7 +112,7 @@ export const getVectorCurveControlPoints = (
   };
 };
 
-export const getVectorCurvePointAt = (curve, t: number) => {
+export const getVectorCurvePointAt = (curve: VectorCurve, t: number): Point => {
   const q0 = lerpPoint(curve.p0, curve.p1, t);
   const q1 = lerpPoint(curve.p1, curve.p2, t);
   const q2 = lerpPoint(curve.p2, curve.p3, t);
@@ -118,7 +122,10 @@ export const getVectorCurvePointAt = (curve, t: number) => {
   return lerpPoint(r0, r1, t);
 };
 
-export const getVectorCurveDerivativeAt = (curve, t: number) => {
+export const getVectorCurveDerivativeAt = (
+  curve: VectorCurve,
+  t: number
+): Point => {
   const mt = 1 - t;
 
   return {
@@ -133,7 +140,10 @@ export const getVectorCurveDerivativeAt = (curve, t: number) => {
   };
 };
 
-export const getVectorCurveTangentAt = (curve, t: number) => {
+export const getVectorCurveTangentAt = (
+  curve: VectorCurve,
+  t: number
+): Point | null => {
   const derivativeTangent = normalizeVectorPoint(
     getVectorCurveDerivativeAt(curve, t)
   );
@@ -171,7 +181,7 @@ export const getVectorCurveTangentAt = (curve, t: number) => {
 };
 
 export const getVectorCurveLength = (
-  curve,
+  curve: VectorCurve,
   sampleSteps = CURVE_SAMPLE_STEPS
 ) => {
   let totalLength = 0;
@@ -187,7 +197,7 @@ export const getVectorCurveLength = (
 };
 
 export const getVectorCurveParameterAtDistance = (
-  curve,
+  curve: VectorCurve,
   distance: number,
   options: {
     fromEnd?: boolean;
@@ -255,7 +265,7 @@ export const getVectorCurveParameterAtDistance = (
   return 1;
 };
 
-export const splitVectorCurveAt = (curve, t: number) => {
+export const splitVectorCurveAt = (curve: VectorCurve, t: number) => {
   const q0 = lerpPoint(curve.p0, curve.p1, t);
   const q1 = lerpPoint(curve.p1, curve.p2, t);
   const q2 = lerpPoint(curve.p2, curve.p3, t);
@@ -264,22 +274,16 @@ export const splitVectorCurveAt = (curve, t: number) => {
   const s = lerpPoint(r0, r1, t);
 
   return {
-    left: {
-      p0: curve.p0,
-      p1: q0,
-      p2: r0,
-      p3: s,
-    },
-    right: {
-      p0: s,
-      p1: r1,
-      p2: q2,
-      p3: curve.p3,
-    },
+    left: { p0: curve.p0, p1: q0, p2: r0, p3: s },
+    right: { p0: s, p1: r1, p2: q2, p3: curve.p3 },
   };
 };
 
-export const getVectorSubcurve = (curve, startT: number, endT: number) => {
+export const getVectorSubcurve = (
+  curve: VectorCurve,
+  startT: number,
+  endT: number
+): VectorCurve | null => {
   const clampedStartT = clampNumber(startT, 0, 1);
   const clampedEndT = clampNumber(endT, clampedStartT, 1);
 
@@ -291,22 +295,17 @@ export const getVectorSubcurve = (curve, startT: number, endT: number) => {
   let nextEndT = clampedEndT;
 
   if (clampedStartT > 0) {
-    const split = splitVectorCurveAt(nextCurve, clampedStartT);
-    nextCurve = split.right;
+    nextCurve = splitVectorCurveAt(nextCurve, clampedStartT).right;
     nextEndT = (clampedEndT - clampedStartT) / (1 - clampedStartT);
   }
 
   if (nextEndT < 1) {
-    const split = splitVectorCurveAt(nextCurve, nextEndT);
-    return split.left;
+    return splitVectorCurveAt(nextCurve, nextEndT).left;
   }
 
   return nextCurve;
 };
 
-export const isVectorCurveEffectivelyLine = (curve) => {
-  return (
-    getDistanceToLine(curve.p1, curve.p0, curve.p3) <= HANDLE_EPSILON &&
-    getDistanceToLine(curve.p2, curve.p0, curve.p3) <= HANDLE_EPSILON
-  );
-};
+export const isVectorCurveEffectivelyLine = (curve: VectorCurve) =>
+  getDistanceToLine(curve.p1, curve.p0, curve.p3) <= HANDLE_EPSILON &&
+  getDistanceToLine(curve.p2, curve.p0, curve.p3) <= HANDLE_EPSILON;

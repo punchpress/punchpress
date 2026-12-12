@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { getCachedSelectionPropertiesSnapshot } from "./selection-properties";
 
 // Focused reads over the cached selection properties snapshot. Each returns a
@@ -9,8 +10,8 @@ type SelectionKind = "group" | "multi" | "none" | "single";
 // The inspector's structure for a selection: which node it inspects and which
 // sections apply.
 export const getSelectionInspection = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const {
     canDelete,
@@ -25,8 +26,8 @@ export const getSelectionInspection = (
     hasAppearance: Boolean(properties.appearance),
     hasOpacity: Boolean(properties.opacity),
     hasSelectionColors: selectionColors.length > 0,
-    nodeId: (selectedNode?.id as string | undefined) ?? null,
-    nodeType: (selectedNode?.type as string | undefined) ?? null,
+    nodeId: selectedNode?.id ?? null,
+    nodeType: selectedNode?.type ?? null,
     selectionKind: selectionKind as SelectionKind,
   };
 };
@@ -35,9 +36,9 @@ export const getSelectionInspection = (
 // selection does not share it. The object is rebuilt per document change, so
 // subscribers read its primitives.
 export const getSelectionProperty = (
-  editor,
+  editor: Editor,
   propertyId: string,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return (
     getSelectionPropertiesState(editor, nodeIds).properties[propertyId] ?? null
@@ -46,13 +47,16 @@ export const getSelectionProperty = (
 
 // The selection's color swatches (`{ fieldId, id, usageCount, value }`).
 export const getSelectionColorList = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return getSelectionPropertiesState(editor, nodeIds).selectionColors;
 };
 
-const getSelectionPropertiesState = (editor, nodeIds: string[]) => {
+const getSelectionPropertiesState = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   return getCachedSelectionPropertiesSnapshot(editor, nodeIds)
     .selectionProperties;
 };

@@ -1,12 +1,18 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance/paint-extent";
+import type { Bounds, PathCommand } from "../../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../../primitives/node-geometry";
 import { commandsToContours, getBounds } from "../../primitives/path-geometry";
 import { getVectorContourCommands } from "./vector-corners";
+import type {
+  LegacyVectorNodeInput,
+  VectorContourWithStyle,
+} from "./vector-types";
 
-const formatCoordinate = (value) => {
+const formatCoordinate = (value: number) => {
   const roundedValue = Math.round(value * 1000) / 1000;
 
   if (Object.is(roundedValue, -0)) {
@@ -16,7 +22,7 @@ const formatCoordinate = (value) => {
   return `${roundedValue}`;
 };
 
-const commandsToPathData = (commands) => {
+const commandsToPathData = (commands: readonly PathCommand[]) => {
   return commands
     .map((command) => {
       switch (command.type) {
@@ -27,6 +33,8 @@ const commandsToPathData = (commands) => {
           return `C ${formatCoordinate(command.x1)} ${formatCoordinate(command.y1)} ${formatCoordinate(command.x2)} ${formatCoordinate(command.y2)} ${formatCoordinate(command.x)} ${formatCoordinate(command.y)}`;
         case "Z":
           return "Z";
+        case "Q":
+          return "";
         default:
           return "";
       }
@@ -37,7 +45,7 @@ const commandsToPathData = (commands) => {
 
 // Contours carry only what geometry needs: the fill rule plus paint presence and
 // stroke reach for bounds and hit testing (see getPaintHitStyle).
-const getContourStyle = (contour) => {
+const getContourStyle = (contour: VectorContourWithStyle) => {
   const paint = contour.appearance
     ? getPaintHitStyle(contour, contour.closed !== false)
     : contour;
@@ -52,7 +60,7 @@ const getContourStyle = (contour) => {
   };
 };
 
-export const buildVectorNodeGeometry = (node) => {
+export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
   const visibleContours = (node.contours || []).filter(
     (contour) => contour?.visible !== false
   );
@@ -80,20 +88,21 @@ export const buildVectorNodeGeometry = (node) => {
   const strokeInset = visibleContours.reduce((maxStrokeInset, contour) => {
     return Math.max(maxStrokeInset, getContourStyle(contour).outsideReach);
   }, 0);
-  const sourceBoundsPoints =
+  const sourceBoundsContours =
     flattenedContours.length > 0
       ? flattenedContours
-      : visibleContours.flatMap((contour) => {
-          return contour.segments.map((segment) => {
-            return segment.point;
-          });
-        });
+      : visibleContours
+          .map((contour) => ({
+            closed: Boolean(contour.closed),
+            points: contour.segments.map((segment) => segment.point),
+          }))
+          .filter((contour) => contour.points.length > 0);
 
-  if (sourceBoundsPoints.length === 0) {
+  if (sourceBoundsContours.length === 0) {
     return null;
   }
 
-  const rawBounds = getBounds(sourceBoundsPoints);
+  const rawBounds = getBounds(sourceBoundsContours);
   const bbox = {
     height: rawBounds.height + strokeInset * 2,
     maxX: rawBounds.maxX + strokeInset,
@@ -136,7 +145,9 @@ export const buildVectorNodeGeometry = (node) => {
 
 // Unstroked bounds of editable contours, flattened exactly as vector geometry
 // is, so live shapes and the paths they convert into share one paint box.
-export const getContoursPaintBox = (contours) => {
+export const getContoursPaintBox = (
+  contours: readonly VectorContourDocument[]
+): Bounds | null => {
   const points = contours.flatMap((contour) => {
     return commandsToContours(getVectorContourCommands(contour), 1.5);
   });

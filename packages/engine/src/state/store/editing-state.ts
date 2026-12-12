@@ -1,15 +1,16 @@
+import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import { resetTransientCanvasInteractionState } from "./interaction-state";
 import { mapNodeById } from "./node-mutations";
 import { getSelectedNodeIds } from "./selection-state";
 
-const toCommittedText = (value) => {
+const toCommittedText = (value: string) => {
   return value.trim().length > 0 ? value : " ";
 };
 
 export const commitEditingState = (
-  state,
-  selectedNodeIds = state.selectedNodeIds
-) => {
+  state: EditorStoreState,
+  selectedNodeIds: readonly string[] = state.selectedNodeIds
+): EditorStorePatch => {
   if (!state.editingNodeId) {
     return {
       ...resetTransientCanvasInteractionState(),
@@ -25,16 +26,18 @@ export const commitEditingState = (
     editingText: nextText,
     ...resetTransientCanvasInteractionState(),
     nodes: mapNodeById(state.nodes, state.editingNodeId, (node) =>
-      node.text === nextText ? node : { ...node, text: nextText }
+      node.type === "text" && node.text === nextText
+        ? node
+        : { ...node, text: nextText }
     ),
     selectedNodeIds: getSelectedNodeIds(state, selectedNodeIds),
   };
 };
 
 export const finalizeEditingState = (
-  state,
-  selectedNodeIds = state.selectedNodeIds
-) => {
+  state: EditorStoreState,
+  selectedNodeIds: readonly string[] = state.selectedNodeIds
+): EditorStorePatch => {
   return {
     ...commitEditingState(state, selectedNodeIds),
     activeTool: "pointer",

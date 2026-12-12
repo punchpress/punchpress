@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import {
   isCommittedPlacement,
   resolvePlacedPreviewNodeIds,
@@ -59,7 +60,7 @@ const cacheByEditor = new WeakMap<object, CachedPlan>();
 // fixed for a gesture, so delta-only updates reuse one plan; the plan follows
 // the render tree, the document, path editing, and the transform kind.
 export const getPreviewPresentationPlan = (
-  editor,
+  editor: Editor,
   preview: PresentationPreview | null
 ): PreviewPresentationPlan => {
   const previewNodeIds = preview?.nodeIds || [];
@@ -143,7 +144,7 @@ interface PlanInputs {
 }
 
 const resolvePlan = (
-  editor,
+  editor: Editor,
   tree: RenderTree,
   { committedNodeIdSet, isMove, previewNodeIds }: PlanInputs
 ): PreviewPresentationPlan => {
@@ -220,7 +221,7 @@ const resolvePlan = (
 };
 
 const addContentAncestorLayers = (
-  editor,
+  editor: Editor,
   nodeId: string,
   index: ReturnType<typeof getRenderTreeIndex>,
   carriedLayerIds: ReadonlySet<string>,
@@ -250,7 +251,7 @@ const addContentAncestorLayers = (
 // rendered contribution the gesture commits. An artboard moves only when it
 // is dragged itself; independently selected leaves never infer a root.
 const getCoveredLayerRoots = (
-  editor,
+  editor: Editor,
   tree: RenderTree,
   previewNodeIds: readonly string[],
   committedNodeIdSet: ReadonlySet<string>
@@ -295,7 +296,7 @@ type LayerCoverage = "covered" | "empty" | "partial";
 // Whether the gesture commits every shell and surface beneath a layer.
 // Layers with nothing placed beneath them never block or form a root.
 const createLayerCoverage = (
-  editor,
+  editor: Editor,
   committedNodeIdSet: ReadonlySet<string>
 ) => {
   const coverageByLayer = new Map<RenderLayer, LayerCoverage>();
@@ -388,6 +389,5 @@ const combineCoverage = (coverages: LayerCoverage[]): LayerCoverage => {
   return coverages.includes("covered") ? "covered" : "empty";
 };
 
-const getTargetKey = (target: PreviewTarget) => {
-  return `${target.kind}:${target.nodeId}`;
-};
+const getTargetKey = (target: PreviewTarget) =>
+  `${target.kind}:${target.nodeId}`;

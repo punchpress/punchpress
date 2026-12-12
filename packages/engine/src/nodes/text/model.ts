@@ -1,8 +1,15 @@
 import {
   createLocalFontDescriptor,
+  type LocalFontDescriptor,
+  type LocalFontOption,
+  type NodeDocument,
   ROOT_PARENT_ID,
+  type TextNodeDocument,
+  type TransformDocument,
+  type WarpDocument,
 } from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
+import type { HasTransform } from "../../primitives/geometry-types";
 import {
   DEFAULT_TEXT_CONTENT,
   DEFAULT_TEXT_POSITION,
@@ -16,14 +23,29 @@ export const WAVE_CYCLES_MIN = 0.1;
 export const DEFAULT_SLANT_RISE = -120;
 const DEFAULT_CIRCLE_SWEEP_DEG = 100;
 
-const getDefaultCircleWarp = (node) => {
+type WarpDefaultNodeInput =
+  | NodeDocument
+  | Partial<TextNodeDocument>
+  | null
+  | undefined;
+
+const getDefaultCircleWarp = (
+  node: WarpDefaultNodeInput
+): Extract<WarpDocument, { kind: "circle" }> => {
   const sampleNode =
-    node?.type === "text"
-      ? node
+    node?.type === "text" &&
+    typeof node.fontSize === "number" &&
+    typeof node.text === "string"
+      ? {
+          fontSize: node.fontSize,
+          text: node.text,
+          tracking: node.tracking,
+          type: "text" as const,
+        }
       : {
           fontSize: DEFAULT_TEXT_STYLE.fontSize,
           text: DEFAULT_TEXT_CONTENT,
-          type: "text",
+          type: "text" as const,
         };
   const bounds = estimateBounds(sampleNode);
   const sweepRadians = (DEFAULT_CIRCLE_SWEEP_DEG * Math.PI) / 180;
@@ -49,7 +71,10 @@ export const createId = () => {
   return `node-${Math.random().toString(36).slice(2, 10)}`;
 };
 
-export const getDefaultWarp = (kind, node) => {
+export const getDefaultWarp = (
+  kind: WarpDocument["kind"] | string,
+  node?: WarpDefaultNodeInput
+): WarpDocument => {
   if (kind === "arch") {
     return { kind: "arch", bend: 0.4 };
   }
@@ -69,35 +94,37 @@ export const getDefaultWarp = (kind, node) => {
   return { kind: "none" };
 };
 
-export const isNodeVisible = (node) => {
+export const isNodeVisible = (
+  node: { visible?: boolean } | null | undefined
+) => {
   return node?.visible !== false;
 };
 
-export const getNodeTransform = (node) => {
+export const getNodeTransform = <TNode extends HasTransform>(node: TNode) => {
   return node.transform;
 };
 
-export const getNodeX = (node) => {
+export const getNodeX = (node: HasTransform) => {
   return node.transform.x;
 };
 
-export const getNodeY = (node) => {
+export const getNodeY = (node: HasTransform) => {
   return node.transform.y;
 };
 
-export const getNodeRotation = (node) => {
+export const getNodeRotation = (node: HasTransform) => {
   return node.transform.rotation;
 };
 
-export const getNodeScaleX = (node) => {
+export const getNodeScaleX = (node: HasTransform) => {
   return node.transform.scaleX;
 };
 
-export const getNodeScaleY = (node) => {
+export const getNodeScaleY = (node: HasTransform) => {
   return node.transform.scaleY;
 };
 
-export const getNodeCssTransform = (node) => {
+export const getNodeCssTransform = (node: HasTransform) => {
   const rotation = getNodeRotation(node) || 0;
   const scaleX = getNodeScaleX(node) ?? 1;
   const scaleY = getNodeScaleY(node) ?? 1;
@@ -107,7 +134,10 @@ export const getNodeCssTransform = (node) => {
     : undefined;
 };
 
-export const withNodeTransform = (node, transformPatch) => {
+export const withNodeTransform = <TNode extends HasTransform>(
+  node: TNode,
+  transformPatch: Partial<TransformDocument>
+): TNode => {
   return {
     ...node,
     transform: {
@@ -117,7 +147,9 @@ export const withNodeTransform = (node, transformPatch) => {
   };
 };
 
-export const createDefaultNode = (font) => {
+export const createDefaultNode = (
+  font?: Partial<LocalFontDescriptor> | LocalFontOption | null
+): TextNodeDocument => {
   return {
     id: createId(),
     parentId: ROOT_PARENT_ID,

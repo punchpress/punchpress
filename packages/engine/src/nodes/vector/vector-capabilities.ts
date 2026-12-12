@@ -1,20 +1,47 @@
+import type {
+  NodeDocument,
+  VectorContourDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
+import type {
+  LegacyVectorNodeWithContours,
+  NodeCapabilities,
+  NodeFrame,
+  NodeRenderGeometry,
+} from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultVectorNode } from "./model";
 import { buildVectorNodeGeometry } from "./vector-engine";
 
-const getVectorSurfaceGeometry = (editor, nodeId, node) => {
-  if (Array.isArray(node.contours) && node.contours.length > 0) {
+const supportsEditableContours = (
+  node: NodeDocument | LegacyVectorNodeWithContours | null | undefined
+): node is VectorNodeDocument & {
+  contours: readonly VectorContourDocument[];
+} => {
+  return Boolean(
+    node &&
+    "contours" in node &&
+    Array.isArray(node.contours) &&
+    node.contours.length > 0
+  );
+};
+
+const getVectorSurfaceGeometry = (
+  editor: Editor,
+  nodeId: string,
+  node: NodeDocument
+): NodeRenderGeometry | null => {
+  if (supportsEditableContours(node)) {
     return editor.getNodeGeometry(nodeId);
   }
 
   return editor.vectorRenderSurfaces.getById(editor, nodeId);
 };
 
-const supportsEditableContours = (node) => {
-  return Array.isArray(node?.contours) && node.contours.length > 0;
-};
-
-const getContainerFrame = (geometry) => {
+const getContainerFrame = (
+  geometry: NodeRenderGeometry | null | undefined
+): NodeFrame | null => {
   if (!geometry?.bbox) {
     return null;
   }
@@ -25,9 +52,11 @@ const getContainerFrame = (geometry) => {
   };
 };
 
-export const vectorNodeCapabilities = {
+export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
+  createDefaultNode: typeof createDefaultVectorNode;
+} = {
   buildGeometry: (node) => {
-    return buildVectorNodeGeometry(node);
+    return buildVectorNodeGeometry(node as LegacyVectorNodeWithContours);
   },
 
   createDefaultNode: () => {
@@ -58,7 +87,7 @@ export const vectorNodeCapabilities = {
 
   getGeometrySignature: (node, fontRevision) => {
     return JSON.stringify({
-      contours: node.contours,
+      contours: (node as LegacyVectorNodeWithContours).contours,
       fontRevision,
       id: node.id,
       type: node.type,

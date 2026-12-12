@@ -1,8 +1,12 @@
-export const toPathPointKey = (point) => {
+import type { PathEditingPointRef } from "../../../nodes/node-capabilities-types";
+
+export const toPathPointKey = (point: PathEditingPointRef) => {
   return `${point.contourIndex}:${point.segmentIndex}`;
 };
 
-export const normalizePathPoint = (point) => {
+export const normalizePathPoint = (
+  point: Partial<PathEditingPointRef> | null | undefined
+): PathEditingPointRef | null => {
   if (
     !point ||
     typeof point.contourIndex !== "number" ||
@@ -17,7 +21,10 @@ export const normalizePathPoint = (point) => {
   };
 };
 
-export const isSamePathPoint = (a, b) => {
+export const isSamePathPoint = (
+  a: PathEditingPointRef | null | undefined,
+  b: PathEditingPointRef | null | undefined
+) => {
   return Boolean(
     a &&
     b &&
@@ -26,18 +33,24 @@ export const isSamePathPoint = (a, b) => {
   );
 };
 
-export const includesPathPoint = (points, point) => {
+export const includesPathPoint = (
+  points: readonly PathEditingPointRef[] | null | undefined,
+  point: PathEditingPointRef | null | undefined
+) => {
   return (points || []).some((currentPoint) => {
     return isSamePathPoint(currentPoint, point);
   });
 };
 
-export const normalizePathPointSelection = (points, primaryPoint = null) => {
-  const normalizedPoints: Array<{
-    contourIndex: number;
-    segmentIndex: number;
-  }> = [];
-  const seenKeys = new Set();
+export const normalizePathPointSelection = (
+  points:
+    | readonly (Partial<PathEditingPointRef> | null | undefined)[]
+    | null
+    | undefined,
+  primaryPoint: Partial<PathEditingPointRef> | null | undefined = null
+) => {
+  const normalizedPoints: PathEditingPointRef[] = [];
+  const seenKeys = new Set<string>();
 
   for (const point of points || []) {
     const normalizedPoint = normalizePathPoint(point);

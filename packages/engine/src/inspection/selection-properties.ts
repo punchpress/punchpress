@@ -1,3 +1,5 @@
+import type { NodeDocument, PathNodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getNodePropertyIds,
   supportsNodeProperty,
@@ -11,18 +13,40 @@ import {
   getSelectionColors,
   setSelectionColor as setSelectionColorInternal,
 } from "./selection-colors";
+import {
+  getPropertyTargetNodeIds,
+  getSelectionKind,
+  getSelectionPropertiesKeyFromState,
+  type SelectionPropertiesState,
+  type SelectionPropertyState,
+} from "./selection-properties-types";
 
-const EMPTY_PROPERTIES = Object.freeze({});
-const VECTOR_AGGREGATE_PROPERTY_IDS = ["appearance", "fillRule"] as const;
+export type { SelectionPropertiesState, SelectionPropertyState };
 
-export const getVectorAggregatePropertyNodes = (editor, nodeId) => {
+const EMPTY_PROPERTIES: Record<string, SelectionPropertyState> = Object.freeze(
+  {}
+);
+const VECTOR_AGGREGATE_PROPERTY_IDS: readonly string[] = [
+  "appearance",
+  "fillRule",
+];
+
+export const getVectorAggregatePropertyNodes = (
+  editor: Editor,
+  nodeId: string
+): PathNodeDocument[] => {
   return editor
     .getChildNodeIds(nodeId)
-    .map((childNodeId) => editor.getNode(childNodeId))
-    .filter((node) => node?.type === "path");
+    .map((childNodeId: string) => editor.getNode(childNodeId))
+    .filter((node: NodeDocument | null): node is PathNodeDocument =>
+      Boolean(node && node.type === "path")
+    );
 };
 
-export const isVectorAggregatePropertySelection = (editor, nodeId) => {
+export const isVectorAggregatePropertySelection = (
+  editor: Editor,
+  nodeId: string
+) => {
   const node = editor.getNode(nodeId);
 
   return (
@@ -32,30 +56,29 @@ export const isVectorAggregatePropertySelection = (editor, nodeId) => {
   );
 };
 
-const buildVectorAggregateSelectionProperties = (editor, nodeId) => {
+const buildVectorAggregateSelectionProperties = (
+  editor: Editor,
+  nodeId: string
+): SelectionPropertiesState => {
   const selectedNode = editor.getNode(nodeId);
   const selectedNodes = getVectorAggregatePropertyNodes(editor, nodeId);
-  const properties = VECTOR_AGGREGATE_PROPERTY_IDS.reduce(
-    (nextProperties, propertyId) => {
-      if (
-        !selectedNodes.every((node) => {
-          return supportsNodeProperty(node, propertyId);
-        })
-      ) {
-        return nextProperties;
-      }
-
-      const propertyState = getPropertyState(selectedNodes, propertyId);
-
-      if (!propertyState) {
-        return nextProperties;
-      }
-
-      nextProperties[propertyId] = propertyState;
+  const properties = VECTOR_AGGREGATE_PROPERTY_IDS.reduce<
+    Record<string, SelectionPropertyState>
+  >((nextProperties, propertyId) => {
+    if (
+      !selectedNodes.every((node) => supportsNodeProperty(node, propertyId))
+    ) {
       return nextProperties;
-    },
-    {}
-  );
+    }
+
+    const propertyState = getPropertyState(selectedNodes, propertyId);
+
+    if (propertyState) {
+      nextProperties[propertyId] = propertyState;
+    }
+
+    return nextProperties;
+  }, {});
 
   return {
     canDelete: false,
@@ -69,26 +92,10 @@ const buildVectorAggregateSelectionProperties = (editor, nodeId) => {
   };
 };
 
-const getPropertyTargetNodeIds = (editor, nodeIds) => {
-  return nodeIds
-    .map((nodeId) => editor.getPathEditingTargetNodeId(nodeId) || nodeId)
-    .filter(Boolean)
-    .filter((nodeId, index, values) => values.indexOf(nodeId) === index);
-};
-
-const getSelectionKind = (selectedNodes) => {
-  if (selectedNodes.length === 0) {
-    return "none";
-  }
-
-  if (selectedNodes.length > 1) {
-    return "multi";
-  }
-
-  return isGroupNode(selectedNodes[0]) ? "group" : "single";
-};
-
-const getSharedPropertyIds = (selectedNodes, selectionKind) => {
+const getSharedPropertyIds = (
+  selectedNodes: readonly NodeDocument[],
+  selectionKind: SelectionPropertiesState["selectionKind"]
+) => {
   if (!(selectedNodes.length > 0 && selectionKind !== "group")) {
     return [];
   }
@@ -101,18 +108,19 @@ const getSharedPropertyIds = (selectedNodes, selectionKind) => {
     }
   );
 
-  return sharedPropertyIds.filter((propertyId) => {
-    return selectedNodes.every((node) => {
-      return supportsNodeProperty(node, propertyId);
-    });
-  });
+  return sharedPropertyIds.filter((propertyId) =>
+    selectedNodes.every((node) => supportsNodeProperty(node, propertyId))
+  );
 };
 
-const arePropertyValuesEqual = (left, right) => {
+const arePropertyValuesEqual = (left: unknown, right: unknown) => {
   return JSON.stringify(left) === JSON.stringify(right);
 };
 
-const getPropertyState = (selectedNodes, propertyId) => {
+const getPropertyState = (
+  selectedNodes: readonly NodeDocument[],
+  propertyId: string
+): SelectionPropertyState | null => {
   const descriptor = getPropertyDescriptor(propertyId);
   if (!descriptor) {
     return null;
@@ -134,7 +142,10 @@ const getPropertyState = (selectedNodes, propertyId) => {
   };
 };
 
-const buildSelectionProperties = (editor, nodeIds) => {
+const buildSelectionProperties = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): SelectionPropertiesState => {
   return measurePerf(PERF_SPANS.selectionPropertiesAggregate, () => {
     const selectedNodeIds = [...nodeIds];
     const singleSelectedNodeId =
@@ -156,19 +167,20 @@ const buildSelectionProperties = (editor, nodeIds) => {
     );
     const selectedNodes = propertyTargetNodeIds
       .map((nodeId) => editor.getNode(nodeId))
-      .filter(Boolean);
+      .filter((node): node is NodeDocument => Boolean(node));
     const selectionColors = getSelectionColors(editor, selectedNodeIds);
     const selectedNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
     const selectionKind = getSelectionKind(selectedNodes);
     const propertyIds = getSharedPropertyIds(selectedNodes, selectionKind);
-    const properties = propertyIds.reduce((nextProperties, propertyId) => {
+    const properties = propertyIds.reduce<
+      Record<string, SelectionPropertyState>
+    >((nextProperties, propertyId) => {
       const propertyState = getPropertyState(selectedNodes, propertyId);
 
-      if (!propertyState) {
-        return nextProperties;
+      if (propertyState) {
+        nextProperties[propertyId] = propertyState;
       }
 
-      nextProperties[propertyId] = propertyState;
       return nextProperties;
     }, {});
     const hasPathGuide = Boolean(
@@ -191,46 +203,22 @@ const buildSelectionProperties = (editor, nodeIds) => {
   });
 };
 
-const getSelectionPropertiesKeyFromState = (selectionProperties) => {
-  const keyedProperties = Object.fromEntries(
-    Object.entries(selectionProperties.properties).map(
-      ([propertyId, property]: [string, any]) => {
-        return [propertyId, property.isMixed ? "mixed" : property.value];
-      }
-    )
-  );
-
-  return JSON.stringify({
-    canDelete: selectionProperties.canDelete,
-    properties: keyedProperties,
-    selectionColors: selectionProperties.selectionColors.map(
-      (selectionColor) => {
-        return [
-          selectionColor.fieldId,
-          selectionColor.id,
-          selectionColor.usageCount,
-        ];
-      }
-    ),
-    selectedNodeId: selectionProperties.selectedNode?.id || null,
-    selectionKind: selectionProperties.selectionKind,
-  });
-};
-
-export const getNodePropertySupport = (node) => {
+export const getNodePropertySupport = (
+  node: NodeDocument | null | undefined
+) => {
   const propertyIds = getNodePropertyIds(node);
 
   return {
     propertyIds,
-    supports: (propertyId) => supportsNodeProperty(node, propertyId),
+    supports: (propertyId: string) => supportsNodeProperty(node, propertyId),
   };
 };
 
 export const setSelectionProperty = (
-  editor,
-  propertyId,
-  value,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  propertyId: string,
+  value: unknown,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return setSelectionPropertyPerNode(editor, propertyId, () => value, nodeIds);
 };
@@ -238,10 +226,10 @@ export const setSelectionProperty = (
 // Writes a value resolved per target node, for options whose stored value
 // depends on the node (a warp kind becomes that node's default warp).
 export const setSelectionPropertyPerNode = (
-  editor,
-  propertyId,
-  resolveValue: (node) => unknown,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  propertyId: string,
+  resolveValue: (node: NodeDocument) => unknown,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const descriptor = getPropertyDescriptor(propertyId);
   if (!descriptor) {
@@ -254,25 +242,27 @@ export const setSelectionPropertyPerNode = (
         VECTOR_AGGREGATE_PROPERTY_IDS.includes(propertyId) &&
         isVectorAggregatePropertySelection(editor, nodeId)
       ) {
-        return getVectorAggregatePropertyNodes(editor, nodeId).map((node) => {
-          return node.id;
-        });
+        return getVectorAggregatePropertyNodes(editor, nodeId).map(
+          (node) => node.id
+        );
       }
 
       return [editor.getPathEditingTargetNodeId(nodeId) || nodeId];
     })
     .filter((nodeId, index, values) => values.indexOf(nodeId) === index)
-    .filter((nodeId) => {
-      return supportsNodeProperty(editor.getNode(nodeId), propertyId);
-    });
+    .filter((nodeId) =>
+      supportsNodeProperty(editor.getNode(nodeId), propertyId)
+    );
   if (targetNodeIds.length === 0) {
     return false;
   }
 
-  editor.updateNodes(targetNodeIds, (node) => {
-    const value = resolveValue(node) as number;
+  editor.updateNodes(targetNodeIds, (node: NodeDocument) => {
+    const value = resolveValue(node);
     const nextValue =
-      propertyId === "cornerRadius" && node?.type === "shape"
+      propertyId === "cornerRadius" &&
+      node?.type === "shape" &&
+      typeof value === "number"
         ? Math.min(
             Math.max(0, value),
             getShapeCornerRadiusSummary(node)?.max ?? Math.max(0, value)
@@ -286,33 +276,28 @@ export const setSelectionPropertyPerNode = (
 };
 
 export const setSelectionColor = (
-  editor,
-  selectionColorId,
-  value,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  selectionColorId: string,
+  value: string,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   return setSelectionColorInternal(editor, selectionColorId, value, nodeIds);
 };
 
 export const getSelectionProperties = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
-  return buildSelectionProperties(editor, nodeIds);
-};
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+) => buildSelectionProperties(editor, nodeIds);
 
 export const getSelectionPropertiesKey = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
-  return getSelectionPropertiesKeyFromState(
-    buildSelectionProperties(editor, nodeIds)
-  );
-};
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+) =>
+  getSelectionPropertiesKeyFromState(buildSelectionProperties(editor, nodeIds));
 
 export const getSelectionPropertiesSnapshot = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const selectionProperties = buildSelectionProperties(editor, nodeIds);
   let key: string | null = null;
@@ -328,8 +313,8 @@ export const getSelectionPropertiesSnapshot = (
 };
 
 export const getCachedSelectionPropertiesSnapshot = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const state = editor.getState();
   const cachedSnapshot = editor.selectionPropertiesSnapshotCache;

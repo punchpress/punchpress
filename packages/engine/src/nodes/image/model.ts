@@ -1,5 +1,18 @@
-import { ROOT_PARENT_ID, createRasterAssetId } from "@punchpress/punch-schema";
+import {
+  createRasterAssetId,
+  type ImageMimeTypeDocument,
+  type ImageNodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import { createId } from "../text/model";
+
+export interface DefaultImageNodeInput {
+  height?: number;
+  mimeType?: ImageMimeTypeDocument;
+  name?: string;
+  src?: string;
+  width?: number;
+}
 
 export const createDefaultImageNode = ({
   height = 240,
@@ -7,7 +20,7 @@ export const createDefaultImageNode = ({
   name = "Image",
   src = "",
   width = 240,
-} = {}) => {
+}: DefaultImageNodeInput = {}): ImageNodeDocument => {
   const id = createId();
 
   return {

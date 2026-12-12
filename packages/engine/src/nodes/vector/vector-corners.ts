@@ -1,9 +1,11 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import type { PathCommand, Point } from "../../primitives/geometry-types";
 import {
   getVectorCurveControlPoints,
   isVectorCurveEffectivelyLine,
 } from "./vector-curve";
 
-const getLineCommand = (point) => {
+const getLineCommand = (point: Point): PathCommand => {
   return {
     type: "L",
     x: point.x,
@@ -11,7 +13,10 @@ const getLineCommand = (point) => {
   };
 };
 
-const getSegmentCommand = (contour, curveIndex) => {
+const getSegmentCommand = (
+  contour: VectorContourDocument,
+  curveIndex: number
+): PathCommand | null => {
   const curve = getVectorCurveControlPoints(contour, curveIndex);
 
   if (!curve) {
@@ -33,13 +38,15 @@ const getSegmentCommand = (contour, curveIndex) => {
   };
 };
 
-export const getVectorContourCommands = (contour) => {
+export const getVectorContourCommands = (
+  contour: VectorContourDocument
+): PathCommand[] => {
   if (!contour.segments.length) {
     return [];
   }
 
   const firstPoint = contour.segments[0].point;
-  const commands = [
+  const commands: PathCommand[] = [
     {
       type: "M",
       x: firstPoint.x,
@@ -59,7 +66,7 @@ export const getVectorContourCommands = (contour) => {
   }
 
   if (contour.closed) {
-    commands.push({ type: "Z" } as any);
+    commands.push({ type: "Z" });
   }
 
   return commands;

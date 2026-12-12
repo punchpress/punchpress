@@ -1,9 +1,13 @@
+import type { GroupNodeDocument } from "@punchpress/punch-schema";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { createDefaultGroupNode } from "./model";
 
-export const groupNodeCapabilities = {
+export const groupNodeCapabilities: NodeCapabilities<GroupNodeDocument> & {
+  createDefaultNode: typeof createDefaultGroupNode;
+} = {
   buildGeometry: () => null,
 
-  createDefaultNode: (name) => {
+  createDefaultNode: (name?: string) => {
     return createDefaultGroupNode(name);
   },
 

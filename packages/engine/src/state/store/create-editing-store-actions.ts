@@ -1,7 +1,9 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { remapCharacterStyles } from "../../nodes/text/character-styles";
 import { measurePerf } from "../../perf/perf-hooks";
 import { PERF_SPANS } from "../../perf/perf-labels";
 import { commitEditingState, finalizeEditingState } from "./editing-state";
+import type { EditorStoreSet, EditorStoreState } from "./editor-store-types";
 import {
   enterTextEditingInteractionState,
   exitPathEditingInteractionState,
@@ -10,7 +12,10 @@ import {
 import { mapNodeById, withDocumentMutation } from "./node-mutations";
 import { getSelectedNodeIds } from "./selection-state";
 
-const shouldPreservePathEditingSelection = (state, nextSelectedNodeIds) => {
+const shouldPreservePathEditingSelection = (
+  state: EditorStoreState,
+  nextSelectedNodeIds: readonly string[]
+) => {
   if (!(state.pathEditingNodeId && nextSelectedNodeIds.length === 1)) {
     return false;
   }
@@ -18,7 +23,7 @@ const shouldPreservePathEditingSelection = (state, nextSelectedNodeIds) => {
   return nextSelectedNodeIds[0] === state.pathEditingNodeId;
 };
 
-export const createEditingStoreActions = (set) => {
+export const createEditingStoreActions = (set: EditorStoreSet) => {
   return {
     cancelEditing: () => {
       set((state) => {
@@ -34,7 +39,7 @@ export const createEditingStoreActions = (set) => {
           nodes: mapNodeById(state.nodes, state.editingNodeId, (node) => ({
             ...node,
             characterStyles: remapCharacterStyles(
-              node.characterStyles,
+              node.type === "text" ? node.characterStyles : undefined,
               state.editingText,
               state.editingOriginalText
             ),
@@ -67,7 +72,7 @@ export const createEditingStoreActions = (set) => {
       });
     },
 
-    setEditingText: (value) => {
+    setEditingText: (value: string) => {
       set((state) => {
         if (!state.editingNodeId) {
           return {
@@ -80,7 +85,7 @@ export const createEditingStoreActions = (set) => {
           nodes: mapNodeById(state.nodes, state.editingNodeId, (node) => ({
             ...node,
             characterStyles: remapCharacterStyles(
-              node.characterStyles,
+              node.type === "text" ? node.characterStyles : undefined,
               state.editingText,
               value
             ),
@@ -90,7 +95,7 @@ export const createEditingStoreActions = (set) => {
       });
     },
 
-    startEditing: (node) => {
+    startEditing: (node: NodeDocument | null | undefined) => {
       set((state) => {
         if (!(node && node.type === "text")) {
           return {};
@@ -118,7 +123,7 @@ export const createEditingStoreActions = (set) => {
       });
     },
 
-    selectNode: (nodeId) => {
+    selectNode: (nodeId: string) => {
       set((state) => {
         const nextSelectedNodeIds = getSelectedNodeIds(state, [nodeId]);
         const preservesPathEditing = shouldPreservePathEditingSelection(
@@ -150,7 +155,7 @@ export const createEditingStoreActions = (set) => {
       });
     },
 
-    selectNodes: (nodeIds) => {
+    selectNodes: (nodeIds: readonly string[]) => {
       measurePerf(PERF_SPANS.storeSelectionSelectSet, () => {
         set((state) => {
           return measurePerf(PERF_SPANS.storeSelectionSelectReduce, () => {
@@ -195,7 +200,7 @@ export const createEditingStoreActions = (set) => {
       });
     },
 
-    toggleNodeSelection: (nodeId) => {
+    toggleNodeSelection: (nodeId: string) => {
       set((state) => {
         const nextSelectedNodeIds = state.selectedNodeIds.includes(nodeId)
           ? state.selectedNodeIds.filter(

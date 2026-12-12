@@ -1,12 +1,16 @@
-import {
-  computeNodeSourceHash,
-  getLocalFontId,
-  serializeNodeToPunchAttributes,
-} from "@punchpress/punch-schema";
+import type { NodeDocument } from "@punchpress/punch-schema";
 import type { SvgElement } from "../../appearance/appearance-elements";
 import { buildEffectFilter } from "../../effects/effect-filter";
 import { getPaintUnits } from "../../masks/mask-plan";
 import { format } from "../../primitives/math";
+import {
+  buildEditableNodeAttrs,
+  createSvgDefs as defs,
+  createSvgGroup as group,
+  paintEditableVectorChildren,
+  withStoredMaskAssetIfNeeded,
+  wrapEditableClipBase,
+} from "./editable-export-helpers";
 import type { ExportContext } from "./export-context";
 import {
   type ExportLayer,
@@ -15,133 +19,33 @@ import {
 } from "./export-layer";
 import { computeRenderHashFromSvgElements } from "./render-hash";
 
+type PaintUnitEntry =
+  | { base: NodeDocument; clipped: NodeDocument[]; kind: "clip" }
+  | { kind: "node"; node: NodeDocument };
+
 // Paints a parent's children bottom to top. Containers recurse through
 // `paintChildren`, so groups, masks, and clip groups keep their structure.
 export const paintChildren = (
-  siblings: readonly any[],
+  siblings: readonly NodeDocument[],
   context: ExportContext
 ): SvgElement[] => {
-  return getPaintUnits(siblings).flatMap((unit) => {
+  return (getPaintUnits(siblings) as PaintUnitEntry[]).flatMap((unit) => {
     return unit.kind === "clip"
       ? paintClipGroup(unit.base, unit.clipped, context)
       : paintNode(unit.node, context);
   });
 };
 
-const hasLayerMaskImage = (elements: readonly SvgElement[]): boolean => {
-  for (const element of elements) {
-    if (element.attributes["punch:role"] === "layer-mask-image") {
-      return true;
-    }
-
-    if (element.children && hasLayerMaskImage(element.children)) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-const resolveNodeMaskHref = (node, context: ExportContext): string | null => {
-  const src = node.mask?.src;
-  if (!src) {
-    return null;
-  }
-
-  return context.resolveAssetHref
-    ? context.resolveAssetHref(src, "image/png")
-    : src;
-};
-
-const resolveSelectionChannels = (node, context: ExportContext) => {
-  if (!node.selectionChannels?.length) {
-    return undefined;
-  }
-
-  return node.selectionChannels.map((channel) => ({
-    ...channel,
-    src: context.resolveAssetHref
-      ? context.resolveAssetHref(channel.src, "image/png")
-      : channel.src,
-  }));
-};
-
-const buildEditableNodeAttrs = (node, context: ExportContext) => {
-  const resolvedMaskHref = resolveNodeMaskHref(node, context);
-  const inlineMaskHrefInAttr =
-    resolvedMaskHref && !resolvedMaskHref.startsWith("data:")
-      ? resolvedMaskHref
-      : null;
-  const fontFile =
-    node.type === "text"
-      ? (context.fontFilesByFontId?.get(getLocalFontId(node.font)) ?? null)
-      : null;
-  const attrs = serializeNodeToPunchAttributes(node, {
-    fontFile,
-    maskHref: inlineMaskHrefInAttr,
-    offsetX: context.offsetX,
-    offsetY: context.offsetY,
-    selectionChannels: resolveSelectionChannels(node, context),
-  });
-  const sourceHash = computeNodeSourceHash(attrs);
-  attrs["punch:source-hash"] = sourceHash;
-
-  return { attrs, resolvedMaskHref, sourceHash };
-};
-
-const withStoredMaskAssetIfNeeded = (
-  nodeId: string,
-  children: SvgElement[],
-  resolvedMaskHref: string | null
-): SvgElement[] => {
-  if (
-    !resolvedMaskHref ||
-    !resolvedMaskHref.startsWith("data:") ||
-    hasLayerMaskImage(children)
-  ) {
-    return children;
-  }
-
-  return [
-    defs(`${nodeId}-mask-asset`, [
-      {
-        attributes: {
-          href: resolvedMaskHref,
-          "punch:role": "layer-mask-image",
-        },
-        key: `${nodeId}-mask-image`,
-        tag: "image",
-      },
-    ]),
-    ...children,
-  ];
-};
-
-const paintEditableVectorChildren = (
-  vectorNode,
+const paintEditableNode = (
+  node: NodeDocument,
   context: ExportContext
-): SvgElement => {
-  const pathNodes = context
-    .getChildren(vectorNode.id)
-    .filter((child) => child.type === "path");
-  const childElements = pathNodes.map((pathNode) => {
-    const { attrs } = buildEditableNodeAttrs(pathNode, context);
-    return group(`${pathNode.id}-vector-child`, attrs, []);
-  });
-
-  return group(
-    `${vectorNode.id}-vector-children`,
-    { display: "none", "punch:role": "vector-children" },
-    childElements
-  );
-};
-
-const paintEditableNode = (node, context: ExportContext): SvgElement[] => {
+): SvgElement[] => {
   const { attrs, resolvedMaskHref, sourceHash } = buildEditableNodeAttrs(
     node,
     context
   );
-  const displayAttrs = node.visible === false ? { display: "none" } : {};
+  const displayAttrs: Record<string, string> =
+    node.visible === false ? { display: "none" } : {};
 
   if (node.type === "empty") {
     return [group(node.id, { ...attrs, ...displayAttrs }, [])];
@@ -225,7 +129,10 @@ const paintEditableNode = (node, context: ExportContext): SvgElement[] => {
   return [group(node.id, { ...attrs, ...displayAttrs }, finalChildren)];
 };
 
-const paintNode = (node, context: ExportContext): SvgElement[] => {
+const paintNode = (
+  node: NodeDocument,
+  context: ExportContext
+): SvgElement[] => {
   if (context.editable) {
     return paintEditableNode(node, context);
   }
@@ -287,8 +194,8 @@ const compositeLayer = (
 // Chromium places an feImage element reference at its subregion origin, so
 // the referenced copy is shifted back.
 const paintClipGroup = (
-  base,
-  clipped: readonly any[],
+  base: NodeDocument,
+  clipped: readonly NodeDocument[],
   context: ExportContext
 ): SvgElement[] => {
   if (base.visible === false || base.type === "empty") {
@@ -412,12 +319,14 @@ const paintClipGroup = (
     ),
   ];
 
+  const baseOpacity = ("opacity" in base ? base.opacity : undefined) ?? 1;
+
   if (context.editable) {
     return [
       group(
         `${base.id}-clip-group`,
         {
-          ...(base.opacity < 1 ? { opacity: format(base.opacity) } : {}),
+          ...(baseOpacity < 1 ? { opacity: format(baseOpacity) } : {}),
           "punch:role": "clip-group",
         },
         elements
@@ -425,44 +334,9 @@ const paintClipGroup = (
     ];
   }
 
-  return base.opacity < 1
-    ? [group(`${base.id}-clip`, { opacity: format(base.opacity) }, elements)]
+  return baseOpacity < 1
+    ? [group(`${base.id}-clip`, { opacity: format(baseOpacity) }, elements)]
     : elements;
-};
-
-const wrapEditableClipBase = (
-  base,
-  baseVisuals: SvgElement[],
-  context: ExportContext
-): SvgElement[] => {
-  const { attrs, resolvedMaskHref } = buildEditableNodeAttrs(base, context);
-
-  if (base.type === "vector") {
-    const visualChildren = withStoredMaskAssetIfNeeded(
-      base.id,
-      baseVisuals,
-      resolvedMaskHref
-    );
-    attrs["punch:render-hash"] = computeRenderHashFromSvgElements(baseVisuals);
-    return [
-      group(base.id, attrs, [
-        group(`${base.id}-visual`, { "punch:role": "visual" }, visualChildren),
-        paintEditableVectorChildren(base, context),
-      ]),
-    ];
-  }
-
-  if (base.type !== "group" && base.type !== "artboard") {
-    attrs["punch:render-hash"] = computeRenderHashFromSvgElements(baseVisuals);
-  }
-
-  return [
-    group(
-      base.id,
-      attrs,
-      withStoredMaskAssetIfNeeded(base.id, baseVisuals, resolvedMaskHref)
-    ),
-  ];
 };
 
 const frame = (layer: ExportLayer, children: SvgElement[]) => {
@@ -476,16 +350,3 @@ const reference = (id: string): SvgElement => ({
   key: `${id}-use`,
   tag: "use",
 });
-
-const defs = (key: string, children: SvgElement[]): SvgElement => ({
-  attributes: {},
-  children,
-  key,
-  tag: "defs",
-});
-
-const group = (
-  key: string,
-  attributes: Record<string, string>,
-  children: readonly SvgElement[]
-): SvgElement => ({ attributes, children, key, tag: "g" });

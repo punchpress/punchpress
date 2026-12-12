@@ -1,18 +1,25 @@
 import {
-  createLocalFontOption,
   createLocalFontDescriptor,
+  createLocalFontOption,
   getLocalFontId,
   type LocalFontCatalogResult,
   type LocalFontDescriptor,
   type LocalFontOption,
+  type NodeDocument,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { Bounds } from "../primitives/geometry-types";
+import type { ProjectFontInput } from "./project-fonts";
 import { resolveDefaultFont } from "./resolve-default-font";
 
-export const preloadFonts = (editor, nodes = editor.nodes) => {
+export const preloadFonts = (
+  editor: Editor,
+  nodes: readonly NodeDocument[] = editor.nodes
+) => {
   editor.fonts.preload(nodes);
 };
 
-const preloadDefaultFont = (editor) => {
+const preloadDefaultFont = (editor: Editor) => {
   if (editor.availableFonts.length === 0) {
     return;
   }
@@ -40,25 +47,28 @@ const mergeFontOptions = (
   return [...fontsById.values()];
 };
 
-export const preloadFontOptions = (editor, fonts) => {
+export const preloadFontOptions = (
+  editor: Editor,
+  fonts: readonly FontInput[]
+) => {
   for (const font of fonts) {
     editor.fonts.preloadFont(font);
   }
 };
 
-export const getFontPreviewState = (editor, font) => {
+export const getFontPreviewState = (editor: Editor, font: FontInput) => {
   return editor.fonts.getLoadState(font);
 };
 
-export const getFontPreviewFamily = (editor, font) => {
+export const getFontPreviewFamily = (editor: Editor, font: FontInput) => {
   return editor.fonts.getEditableFontFamily(font);
 };
 
-export const getDefaultFont = (editor) => {
+export const getDefaultFont = (editor: Editor) => {
   return createLocalFontDescriptor(editor.defaultFont);
 };
 
-export const getFontAvailability = (editor, font) => {
+export const getFontAvailability = (editor: Editor, font: FontInput) => {
   const fontId = getLocalFontId(font);
   const isBundledOrProjectFont = [
     ...(editor.projectFonts || []),
@@ -78,7 +88,9 @@ export const getFontAvailability = (editor, font) => {
   }
 
   if (
-    !editor.availableFonts.some((availableFont) => availableFont.id === fontId)
+    !editor.availableFonts.some(
+      (availableFont: LocalFontOption) => availableFont.id === fontId
+    )
   ) {
     return "missing";
   }
@@ -88,7 +100,11 @@ export const getFontAvailability = (editor, font) => {
     : "available";
 };
 
-export const getTextFallbackPreview = (editor, node, geometry) => {
+export const getTextFallbackPreview = (
+  editor: Editor,
+  node: NodeDocument,
+  geometry: { bbox?: Bounds | null; ready?: boolean } | null | undefined
+) => {
   if (node.type !== "text" || geometry?.ready) {
     return null;
   }
@@ -102,17 +118,18 @@ export const getTextFallbackPreview = (editor, node, geometry) => {
   };
 };
 
-export const initializeLocalFonts = async (editor) => {
+export const initializeLocalFonts = async (editor: Editor) => {
   if (!editor.getInitialLocalFontCatalog) {
     return null;
   }
 
-  return await editor.loadLocalFontCatalog(() =>
-    editor.getInitialLocalFontCatalog()
+  return await editor.loadLocalFontCatalog(
+    () => editor.getInitialLocalFontCatalog(),
+    undefined
   );
 };
 
-export const requestLocalFonts = async (editor) => {
+export const requestLocalFonts = async (editor: Editor) => {
   if (!editor.requestLocalFontCatalog) {
     return null;
   }
@@ -126,14 +143,17 @@ export const requestLocalFonts = async (editor) => {
   );
 };
 
-export const setLastUsedFont = (editor, font) => {
+export const setLastUsedFont = (editor: Editor, font: FontInput) => {
   const descriptor = createLocalFontDescriptor(font);
   editor.lastUsedFont = descriptor;
   editor.persistLastUsedFont?.(descriptor);
   editor.setDefaultFont(descriptor);
 };
 
-export const setBundledFonts = (editor, fonts: readonly FontInput[] = []) => {
+export const setBundledFonts = (
+  editor: Editor,
+  fonts: readonly FontInput[] = []
+) => {
   editor.bundledFonts = mergeFontOptions(fonts);
   editor.availableFonts = mergeFontOptions(
     editor.projectFonts || [],
@@ -156,12 +176,14 @@ export const setBundledFonts = (editor, fonts: readonly FontInput[] = []) => {
 };
 
 export const setProjectFonts = (
-  editor,
-  fontInputs: readonly unknown[] = []
+  editor: Editor,
+  fontInputs: readonly ProjectFontInput[] = []
 ) => {
   const parsedEntries = editor.fonts.setProjectFonts(fontInputs);
   editor.projectFonts = mergeFontOptions(
-    parsedEntries.map((entry) => entry.descriptor)
+    parsedEntries.map(
+      (entry: { descriptor: LocalFontDescriptor }) => entry.descriptor
+    )
   );
   editor.availableFonts = mergeFontOptions(
     editor.projectFonts,
@@ -176,8 +198,8 @@ export const setProjectFonts = (
 };
 
 export const loadLocalFontCatalog = (
-  editor,
-  loadCatalog,
+  editor: Editor,
+  loadCatalog: () => Promise<LocalFontCatalogResult>,
   { force = false } = {}
 ) => {
   if (!force && editor.localFontCatalogPromise) {
@@ -185,11 +207,11 @@ export const loadLocalFontCatalog = (
   }
 
   editor.localFontCatalogPromise = loadCatalog()
-    .then((catalog) => {
+    .then((catalog: LocalFontCatalogResult) => {
       editor.applyLocalFontCatalog(catalog);
       return catalog;
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       editor.localFontCatalogPromise = null;
       throw error;
     });
@@ -198,7 +220,7 @@ export const loadLocalFontCatalog = (
 };
 
 export const applyLocalFontCatalog = (
-  editor,
+  editor: Editor,
   catalog: LocalFontCatalogResult
 ) => {
   editor.availableFonts = mergeFontOptions(

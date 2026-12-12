@@ -1,6 +1,10 @@
+import type { EmptyNodeDocument } from "@punchpress/punch-schema";
+import type { NodeCapabilities } from "../node-capabilities-types";
 import { createDefaultEmptyNode } from "./model";
 
-export const emptyNodeCapabilities = {
+export const emptyNodeCapabilities: NodeCapabilities<EmptyNodeDocument> & {
+  createDefaultNode: typeof createDefaultEmptyNode;
+} = {
   buildGeometry: () => null,
 
   createDefaultNode: createDefaultEmptyNode,

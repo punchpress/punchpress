@@ -1,8 +1,19 @@
 import type { Bounds } from "../appearance/appearance-types";
+import type { Editor } from "../editor";
 import type { EffectPresentation } from "../effects/effect-filter";
 import { getNodeEffects } from "../effects/effect-model";
 import { scaleEffects } from "../effects/effect-transform";
 import { unionBounds } from "./output-ink";
+
+interface LayerDragPreview {
+  delta?: { x?: number; y?: number } | null;
+  nodeIdSet?: ReadonlySet<string>;
+  resize?: {
+    anchorCanvas?: { x: number; y: number } | null;
+    frame?: { bounds?: Bounds | null } | null;
+    scale?: number;
+  } | null;
+}
 
 // How a render layer's effects and clip present during a transform preview,
 // decided by the gesture's presentation plan:
@@ -16,7 +27,7 @@ import { unionBounds } from "./output-ink";
 // presentation actually changes.
 
 export const getLayerPreviewEffects = (
-  editor,
+  editor: Editor,
   layerId: string,
   layerEffects: EffectPresentation | null
 ): EffectPresentation | null => {
@@ -48,7 +59,7 @@ export const getLayerPreviewEffects = (
 // An artboard whose content falls back to per-shell previews (it is dragged
 // but not carried by its own moving layer) moves its clip with the drag.
 export const getLayerPreviewClip = (
-  editor,
+  editor: Editor,
   layerId: string,
   clip: Bounds | null
 ): Bounds | null => {
@@ -67,7 +78,7 @@ export const getLayerPreviewClip = (
 // A live selection-color edit recolors the layer's shadows; colors never
 // change the filter region, so the ink stays.
 const withSelectionColorPreview = (
-  editor,
+  editor: Editor,
   layerId: string,
   effects: EffectPresentation | null
 ): EffectPresentation | null => {
@@ -110,7 +121,7 @@ const lastPreviewByEditor = new WeakMap<
 // Widened ink only changes when content crosses a step, so most preview
 // frames produce a value equal to the last one; return that object instead.
 const keepIdentity = (
-  editor,
+  editor: Editor,
   layerId: string,
   next: EffectPresentation
 ): EffectPresentation => {
@@ -148,14 +159,21 @@ const haveSameBounds = (left: Bounds, right: Bounds) => {
 
 // Where the layer's ink could be during this preview: moved by a drag delta,
 // scaled about a resize anchor, or covering a resize frame.
-const getPreviewedBounds = (preview, ink: Bounds): Bounds | null => {
+const getPreviewedBounds = (
+  preview: LayerDragPreview,
+  ink: Bounds
+): Bounds | null => {
   if (preview.delta) {
     return translate(ink, preview.delta.x || 0, preview.delta.y || 0);
   }
 
   const resize = preview.resize;
 
-  if (resize?.anchorCanvas && Number.isFinite(resize.scale)) {
+  if (
+    resize?.anchorCanvas &&
+    typeof resize.scale === "number" &&
+    Number.isFinite(resize.scale)
+  ) {
     const { x, y } = resize.anchorCanvas;
     const scale = Math.abs(resize.scale);
 

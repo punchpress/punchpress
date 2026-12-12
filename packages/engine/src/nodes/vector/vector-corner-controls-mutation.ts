@@ -1,4 +1,9 @@
+import type {
+  VectorContourDocument,
+  VectorSegmentDocument,
+} from "@punchpress/punch-schema";
 import { clampCornerRadius } from "../../primitives/corner-radius";
+import type { PathEditingPointRef } from "../node-capabilities-types";
 import { getVectorPointCornerDescriptor } from "./vector-corner-controls-query";
 import {
   clampNumber,
@@ -13,8 +18,16 @@ import {
   getNextVectorSegmentIndex,
   getPreviousVectorSegmentIndex,
 } from "./vector-curve";
+import type {
+  DetectedVectorCornerControl,
+  SharpVectorCornerControl,
+  VectorCornerControl,
+} from "./vector-types";
 
-const getSharpVectorRoundCornerGeometry = (descriptor, cornerRadius) => {
+const getSharpVectorRoundCornerGeometry = (
+  descriptor: SharpVectorCornerControl | null | undefined,
+  cornerRadius: number
+) => {
   if (descriptor?.kind !== "sharp") {
     return null;
   }
@@ -57,7 +70,11 @@ const getSharpVectorRoundCornerGeometry = (descriptor, cornerRadius) => {
   };
 };
 
-const setSharpVectorCornerRadius = (contours, descriptor, cornerRadius) => {
+const setSharpVectorCornerRadius = (
+  contours: readonly VectorContourDocument[],
+  descriptor: SharpVectorCornerControl,
+  cornerRadius: number
+): VectorContourDocument[] | null => {
   const nextCornerRadius = clampCornerRadius(cornerRadius);
   const contour = contours?.[descriptor?.contourIndex];
 
@@ -66,7 +83,7 @@ const setSharpVectorCornerRadius = (contours, descriptor, cornerRadius) => {
   }
 
   if (nextCornerRadius <= 0) {
-    return contours;
+    return [...contours];
   }
 
   const geometry = getSharpVectorRoundCornerGeometry(
@@ -95,18 +112,15 @@ const setSharpVectorCornerRadius = (contours, descriptor, cornerRadius) => {
     ...previousSegment,
     handleOut: { x: 0, y: 0 },
   };
-  nextSegments[nextIndex] = {
-    ...nextSegment,
-    handleIn: { x: 0, y: 0 },
-  };
+  nextSegments[nextIndex] = { ...nextSegment, handleIn: { x: 0, y: 0 } };
 
-  const startSegment = {
+  const startSegment: VectorSegmentDocument = {
     handleIn: { x: 0, y: 0 },
     handleOut: getRelativeHandle(geometry.start, geometry.controlIn),
     point: cloneHandle(geometry.start),
     pointType: "corner",
   };
-  const endSegment = {
+  const endSegment: VectorSegmentDocument = {
     handleIn: getRelativeHandle(geometry.end, geometry.controlOut),
     handleOut: { x: 0, y: 0 },
     point: cloneHandle(geometry.end),
@@ -115,24 +129,19 @@ const setSharpVectorCornerRadius = (contours, descriptor, cornerRadius) => {
 
   nextSegments.splice(descriptor.segmentIndex, 1, startSegment, endSegment);
 
-  return contours.map((currentContour, contourIndex) => {
-    if (contourIndex !== descriptor.contourIndex) {
-      return currentContour;
-    }
-
-    return {
-      ...currentContour,
-      segments: nextSegments,
-    };
-  });
+  return contours.map((currentContour, contourIndex) =>
+    contourIndex !== descriptor.contourIndex
+      ? currentContour
+      : { ...currentContour, segments: nextSegments }
+  );
 };
 
 const setDetectedVectorRoundCornerRadius = (
-  contours,
-  descriptor,
-  cornerRadius,
+  contours: readonly VectorContourDocument[],
+  descriptor: DetectedVectorCornerControl,
+  cornerRadius: number,
   options: { clampToDescriptorMax?: boolean } = {}
-) => {
+): VectorContourDocument[] | null => {
   const nextCornerRadius = clampCornerRadius(cornerRadius);
   const contour = contours?.[descriptor?.contourIndex];
 
@@ -187,16 +196,11 @@ const setDetectedVectorRoundCornerRadius = (
     };
     nextSegments.splice(removeIndex, 1);
 
-    return contours.map((currentContour, contourIndex) => {
-      if (contourIndex !== descriptor.contourIndex) {
-        return currentContour;
-      }
-
-      return {
-        ...currentContour,
-        segments: nextSegments,
-      };
-    });
+    return contours.map((currentContour, contourIndex) =>
+      contourIndex !== descriptor.contourIndex
+        ? currentContour
+        : { ...currentContour, segments: nextSegments }
+    );
   }
 
   const handleLength = getRoundCornerHandleLength(
@@ -233,19 +237,18 @@ const setDetectedVectorRoundCornerRadius = (
     pointType: "corner",
   };
 
-  return contours.map((currentContour, contourIndex) => {
-    if (contourIndex !== descriptor.contourIndex) {
-      return currentContour;
-    }
-
-    return {
-      ...currentContour,
-      segments: nextSegments,
-    };
-  });
+  return contours.map((currentContour, contourIndex) =>
+    contourIndex !== descriptor.contourIndex
+      ? currentContour
+      : { ...currentContour, segments: nextSegments }
+  );
 };
 
-export const setVectorPointCornerRadius = (contours, point, cornerRadius) => {
+export const setVectorPointCornerRadius = (
+  contours: readonly VectorContourDocument[] | null | undefined,
+  point: PathEditingPointRef | null | undefined,
+  cornerRadius: number
+): VectorContourDocument[] | null => {
   const nextCornerRadius = clampCornerRadius(cornerRadius);
   const descriptor = getVectorPointCornerDescriptor(contours, point);
 
@@ -264,25 +267,24 @@ export const setVectorPointCornerRadius = (contours, point, cornerRadius) => {
   return setSharpVectorCornerRadius(contours, descriptor, nextCornerRadius);
 };
 
-const sortVectorCornerControls = (controls) => {
-  return [...controls].sort((a, b) => {
+const sortVectorCornerControls = (controls: readonly VectorCornerControl[]) =>
+  [...controls].sort((a, b) => {
     if (a.contourIndex !== b.contourIndex) {
       return b.contourIndex - a.contourIndex;
     }
 
-    const aIndex = a.kind === "detected" ? a.startIndex : a.segmentIndex;
-    const bIndex = b.kind === "detected" ? b.startIndex : b.segmentIndex;
-
-    return bIndex - aIndex;
+    return (
+      (b.kind === "detected" ? b.startIndex : b.segmentIndex) -
+      (a.kind === "detected" ? a.startIndex : a.segmentIndex)
+    );
   });
-};
 
 export const applyVectorCornerRadiusToControls = (
-  contours,
-  controls,
-  cornerRadius
-) => {
-  let nextContours = contours;
+  contours: readonly VectorContourDocument[],
+  controls: readonly VectorCornerControl[],
+  cornerRadius: number
+): VectorContourDocument[] => {
+  let nextContours: VectorContourDocument[] = [...contours];
   const normalizedCornerRadius = clampCornerRadius(cornerRadius);
 
   for (const control of sortVectorCornerControls(controls)) {
@@ -292,9 +294,7 @@ export const applyVectorCornerRadiusToControls = (
             nextContours,
             control,
             normalizedCornerRadius,
-            {
-              clampToDescriptorMax: false,
-            }
+            { clampToDescriptorMax: false }
           )
         : setSharpVectorCornerRadius(
             nextContours,

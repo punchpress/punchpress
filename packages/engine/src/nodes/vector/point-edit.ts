@@ -153,7 +153,7 @@ const getDefaultSmoothHandleLength = (
     getNeighborPoint(contour, segmentIndex, -1),
     getNeighborPoint(contour, segmentIndex, 1),
   ]
-    .filter(Boolean)
+    .filter((point): point is NonNullable<typeof point> => point !== null)
     .map((point) => {
       return Math.hypot(point.x - segment.point.x, point.y - segment.point.y);
     });

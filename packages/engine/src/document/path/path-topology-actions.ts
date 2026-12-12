@@ -1,13 +1,32 @@
 import type {
+  NodeDocument,
   VectorContourDocument,
   VectorHandleDocument,
+  VectorPointTypeDocument,
+  VectorSegmentDocument,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
+import type { LegacyVectorNodeWithContours } from "../../nodes/node-capabilities-types";
 import { getPathNodeContours } from "../../nodes/path/path-contours";
 
 interface PathPoint {
   contourIndex: number;
   segmentIndex: number;
 }
+
+const getContourOwnedContours = (
+  node: NodeDocument | null | undefined
+): VectorContourDocument[] | null => {
+  if (node?.type === "path") {
+    return getPathNodeContours(node);
+  }
+
+  if (node?.type === "vector") {
+    return (node as LegacyVectorNodeWithContours).contours ?? [];
+  }
+
+  return null;
+};
 
 const JOIN_POINT_EPSILON = 0.01;
 
@@ -55,9 +74,9 @@ const arePointsCoincident = (
 };
 
 const getJoinedPointType = (
-  incoming: VectorContourDocument["segments"][number],
-  outgoing: VectorContourDocument["segments"][number]
-) => {
+  incoming: VectorSegmentDocument,
+  outgoing: VectorSegmentDocument
+): VectorPointTypeDocument => {
   const handleIn = incoming.handleIn;
   const handleOut = outgoing.handleOut;
   const inLength = Math.hypot(handleIn.x, handleIn.y);
@@ -166,10 +185,13 @@ const getSplitResult = (
     .slice(point.segmentIndex)
     .map(cloneSegment);
 
-  leftSegments[leftSegments.length - 1] = {
-    ...leftSegments.at(-1),
-    handleOut: getZeroHandle(),
-  };
+  const leftEnd = leftSegments.at(-1);
+  if (leftEnd) {
+    leftSegments[leftSegments.length - 1] = {
+      ...leftEnd,
+      handleOut: getZeroHandle(),
+    };
+  }
   rightSegments[0] = {
     ...rightSegments[0],
     handleIn: getZeroHandle(),
@@ -351,7 +373,7 @@ export const getPathContourJoinResult = (
     );
   });
 
-  nextContours.splice(insertIndex, 0, joinedContour as any);
+  nextContours.splice(insertIndex, 0, joinedContour);
 
   return {
     contours: nextContours,
@@ -368,71 +390,55 @@ export const getPathContourJoinResult = (
   };
 };
 
-export const canSplitVectorPath = (node, point: PathPoint | null) => {
-  if (node?.type === "path" && point) {
-    return Boolean(getSplitResult(getPathNodeContours(node), point));
-  }
-
-  if (!(node?.type === "vector" && point)) {
-    return false;
-  }
-
-  return Boolean(getSplitResult(node.contours, point));
+export const canSplitVectorPath = (
+  node: NodeDocument | null | undefined,
+  point: PathPoint | null
+) => {
+  const contours = getContourOwnedContours(node);
+  return Boolean(contours && point && getSplitResult(contours, point));
 };
 
-export const splitVectorPath = (editor, nodeId, point: PathPoint | null) => {
+export const splitVectorPath = (
+  editor: Editor,
+  nodeId: string,
+  point: PathPoint | null
+) => {
   const node = editor.getNode(nodeId);
+  const contours = getContourOwnedContours(node);
 
-  if (node?.type === "path" && point) {
-    const result = getSplitResult(getPathNodeContours(node), point);
-
-    if (!result) {
-      return false;
-    }
-
-    editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        return {
-          ...currentNode,
-          contours: result.contours,
-        };
-      });
-
-      editor.getState().setFocusedGroupId(node.parentId);
-      editor.getState().setPathEditingNodeId(nodeId);
-      editor
-        .getState()
-        .setPathEditingPoints(result.selectedPoints, result.primaryPoint);
-    });
-
-    return true;
-  }
-
-  if (!(node?.type === "vector" && point)) {
+  if (!(
+    node &&
+    contours &&
+    point &&
+    (node.type === "path" || node.type === "vector")
+  )) {
     return false;
   }
 
-  const result = getSplitResult(node.contours, point);
+  const result = getSplitResult(contours, point);
 
   if (!result) {
     return false;
   }
 
+  const nodeType = node.type;
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
         return currentNode;
       }
 
       return {
         ...currentNode,
         contours: result.contours,
-      };
+      } as NodeDocument;
     });
+
+    if (node.type === "path") {
+      editor.getState().setFocusedGroupId(node.parentId);
+      editor.getState().setPathEditingNodeId(nodeId);
+    }
+
     editor
       .getState()
       .setPathEditingPoints(result.selectedPoints, result.primaryPoint);
@@ -441,71 +447,43 @@ export const splitVectorPath = (editor, nodeId, point: PathPoint | null) => {
   return true;
 };
 
-export const canJoinVectorPathEndpoints = (node, points: PathPoint[]) => {
-  if (node?.type === "path") {
-    return Boolean(getPathContourJoinResult(getPathNodeContours(node), points));
-  }
-
-  if (!(node?.type === "vector")) {
-    return false;
-  }
-
-  return Boolean(getPathContourJoinResult(node.contours, points));
+export const canJoinVectorPathEndpoints = (
+  node: NodeDocument | null | undefined,
+  points: PathPoint[]
+) => {
+  const contours = getContourOwnedContours(node);
+  return Boolean(contours && getPathContourJoinResult(contours, points));
 };
 
 export const joinVectorPathEndpoints = (
-  editor,
-  nodeId,
+  editor: Editor,
+  nodeId: string,
   points: PathPoint[]
 ) => {
   const node = editor.getNode(nodeId);
+  const contours = getContourOwnedContours(node);
 
-  if (node?.type === "path") {
-    const result = getPathContourJoinResult(getPathNodeContours(node), points);
-
-    if (!result) {
-      return false;
-    }
-
-    editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        return {
-          ...currentNode,
-          contours: result.contours,
-        };
-      });
-      editor
-        .getState()
-        .setPathEditingPoints(result.selectedPoints, result.primaryPoint);
-    });
-
-    return true;
-  }
-
-  if (!(node?.type === "vector")) {
+  if (!(node && contours && (node.type === "path" || node.type === "vector"))) {
     return false;
   }
 
-  const result = getPathContourJoinResult(node.contours, points);
+  const result = getPathContourJoinResult(contours, points);
 
   if (!result) {
     return false;
   }
 
+  const nodeType = node.type;
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (currentNode.type !== "vector") {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
+      if (currentNode.type !== nodeType) {
         return currentNode;
       }
 
       return {
         ...currentNode,
         contours: result.contours,
-      };
+      } as NodeDocument;
     });
     editor
       .getState()
@@ -571,32 +549,20 @@ const getCloseResult = (
 };
 
 export const canCloseVectorPathContour = (
-  node,
+  node: NodeDocument | null | undefined,
   point: PathPoint | null = null
 ) => {
-  if (node?.type === "path") {
-    return Boolean(getCloseResult(getPathNodeContours(node), point));
-  }
-
-  if (node?.type !== "vector") {
-    return false;
-  }
-
-  return Boolean(getCloseResult(node.contours, point));
+  const contours = getContourOwnedContours(node);
+  return Boolean(contours && getCloseResult(contours, point));
 };
 
 export const closeVectorPathContour = (
-  editor,
-  nodeId,
+  editor: Editor,
+  nodeId: string,
   point: PathPoint | null = null
 ) => {
   const node = editor.getNode(nodeId);
-  const contours =
-    node?.type === "path"
-      ? getPathNodeContours(node)
-      : node?.type === "vector"
-        ? node.contours
-        : null;
+  const contours = getContourOwnedContours(node);
   const result = contours ? getCloseResult(contours, point) : null;
 
   if (!result) {
@@ -604,7 +570,7 @@ export const closeVectorPathContour = (
   }
 
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
       if (!(currentNode.type === "path" || currentNode.type === "vector")) {
         return currentNode;
       }
@@ -612,7 +578,7 @@ export const closeVectorPathContour = (
       return {
         ...currentNode,
         contours: result.contours,
-      };
+      } as NodeDocument;
     });
     editor
       .getState()

@@ -1,16 +1,19 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   getNodeEditablePathSession as getNodeSurfaceEditablePathSession,
   getNodeEditCapabilities as getNodeSurfaceEditCapabilities,
+  getNodeHitBounds as getNodeSurfaceHitBounds,
   getNodeResizeMode as getNodeSurfaceResizeMode,
   getNodeRotateMode as getNodeSurfaceRotateMode,
   getNodeSurfaceFrame,
   getNodeSurfaceGeometry,
-  getNodeHitBounds as getNodeSurfaceHitBounds,
   getNodeSurfaceLocalBounds,
 } from "../nodes/node-capabilities";
+import type { NodeFrame } from "../nodes/node-capabilities-types";
 import {
-  isContainerNode,
   isArtboardNode,
+  isContainerNode,
   isEmptyNode,
   isGroupNode,
   isImageNode,
@@ -25,30 +28,54 @@ import {
   getNodeY,
   isNodeVisible,
 } from "../nodes/text/model";
-import { getConvexHull } from "../primitives/convex-polygon";
+import type {
+  Bounds,
+  HasTransform,
+  HitTestOptions,
+  Point,
+} from "../primitives/geometry-types";
 import {
   getLocalBoundsCenter,
   getNodeLocalPoint,
-  getNodeWorldTransform,
   getNodeWorldPoint,
+  getNodeWorldTransform,
   getWorldPointFromTransformFrame,
   rotatePointAround,
 } from "../primitives/rotation";
 import { getOverlayWorldFrame } from "./overlay-frame";
+import {
+  applyPreviewDeltaToBounds,
+  getOrientedSelectionFrame,
+  getSelectionFrameAtRotation,
+  normalizeRotationDelta,
+  normalizeSelectionFrameRotation,
+} from "./selection-frame-math";
 
-export const getNode = (editor, nodeId) => {
+const hasNodeTransform = (
+  node: NodeDocument | null | undefined
+): node is Exclude<NodeDocument, { type: "empty" }> => {
+  return Boolean(node && "transform" in node && node.transform);
+};
+
+export const getNode = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeDocument | null => {
   if (!nodeId) {
     return null;
   }
 
   return (
     editor.nodeTree?.getNode(editor.nodes, nodeId) ||
-    editor.nodes.find((node) => node.id === nodeId) ||
+    editor.nodes.find((node: NodeDocument) => node.id === nodeId) ||
     null
   );
 };
 
-const isNodeEffectivelyVisible = (editor, node) => {
+const isNodeEffectivelyVisible = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+): boolean => {
   if (!(node && isNodeVisible(node))) {
     return false;
   }
@@ -60,13 +87,13 @@ const isNodeEffectivelyVisible = (editor, node) => {
   return isNodeEffectivelyVisible(editor, editor.getNode(node.parentId));
 };
 
-const getGeneratedLayerLabelIndex = (editor, node) => {
+const getGeneratedLayerLabelIndex = (editor: Editor, node: NodeDocument) => {
   return (
     editor.nodeTree?.getGeneratedLayerLabelIndex(editor.nodes, node.id) || 1
   );
 };
 
-export const getLayerRow = (editor, nodeId) => {
+export const getLayerRow = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
   const layerMeta = editor.nodeTree?.getLayerMeta(editor.nodes, nodeId) || null;
 
@@ -75,7 +102,9 @@ export const getLayerRow = (editor, nodeId) => {
   }
 
   const isVisible = isNodeEffectivelyVisible(editor, node);
-  let label = node.name || `Group ${getGeneratedLayerLabelIndex(editor, node)}`;
+  let label =
+    ("name" in node && node.name) ||
+    `Group ${getGeneratedLayerLabelIndex(editor, node)}`;
 
   if (isArtboardNode(node)) {
     label =
@@ -114,7 +143,10 @@ export const getLayerRow = (editor, nodeId) => {
   };
 };
 
-export const getNodeGeometry = (editor, nodeId) => {
+export const getNodeGeometry = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
   if (!nodeId) {
     return null;
   }
@@ -122,15 +154,20 @@ export const getNodeGeometry = (editor, nodeId) => {
   return editor.geometry.getById(editor.nodes, editor.fontRevision, nodeId);
 };
 
-export const getNodeRenderGeometry = (editor, nodeId) => {
+export const getNodeRenderGeometry = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceGeometry(editor, nodeId);
 };
 
-export const hitTestNodePoint = (editor, nodeId, point, options = {}) => {
+export const hitTestNodePoint = (
+  editor: Editor,
+  nodeId: string,
+  point: Point,
+  options: HitTestOptions = {}
+) => {
   const node = editor.getNode(nodeId);
   const geometry = editor.getNodeRenderGeometry(nodeId);
 
-  if (!(node && geometry?.bbox && geometry.hitTestPoint)) {
+  if (!(hasNodeTransform(node) && geometry?.bbox && geometry.hitTestPoint)) {
     return false;
   }
 
@@ -140,11 +177,11 @@ export const hitTestNodePoint = (editor, nodeId, point, options = {}) => {
   );
 };
 
-export const getNodeRenderBounds = (editor, nodeId) => {
+export const getNodeRenderBounds = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceLocalBounds(editor, nodeId, "render");
 };
 
-export const getNodeTransformBounds = (editor, nodeId) => {
+export const getNodeTransformBounds = (editor: Editor, nodeId: string) => {
   const isPathEditing = editor.isPathEditing(nodeId);
 
   return getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
@@ -154,27 +191,30 @@ export const getNodeTransformBounds = (editor, nodeId) => {
   });
 };
 
-export const getNodeHitBounds = (editor, nodeId) => {
+export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceHitBounds(editor, nodeId);
 };
 
-export const getNodeEditCapabilities = (editor, nodeId) => {
+export const getNodeEditCapabilities = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceEditCapabilities(editor, nodeId);
 };
 
-export const getNodeResizeMode = (editor, nodeId) => {
+export const getNodeResizeMode = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceResizeMode(editor, nodeId);
 };
 
-export const getNodeRotateMode = (editor, nodeId) => {
+export const getNodeRotateMode = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceRotateMode(editor, nodeId);
 };
 
-export const getEditablePathSession = (editor, nodeId) => {
+export const getEditablePathSession = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceEditablePathSession(editor, nodeId);
 };
 
-export const getNodeRenderFrame = (editor, nodeId) => {
+export const getNodeRenderFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
   if (!nodeId) {
     return null;
   }
@@ -187,7 +227,10 @@ export const getNodeRenderFrame = (editor, nodeId) => {
   return getNodeSurfaceFrame(editor, nodeId, "render");
 };
 
-export const getNodeSelectionFrame = (editor, nodeId) => {
+export const getNodeSelectionFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeFrame | null => {
   if (!nodeId) {
     return null;
   }
@@ -221,10 +264,15 @@ export const getNodeSelectionFrame = (editor, nodeId) => {
     useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
   });
 
-  return bounds ? getOverlayWorldFrame(node, bounds) : null;
+  return bounds && hasNodeTransform(node)
+    ? getOverlayWorldFrame(node, bounds)
+    : null;
 };
 
-export const getNodeTransformFrame = (editor, nodeId) => {
+export const getNodeTransformFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+): NodeFrame | null => {
   if (!nodeId) {
     return null;
   }
@@ -240,7 +288,7 @@ export const getNodeTransformFrame = (editor, nodeId) => {
   const isPathEditing = editor.isPathEditing(nodeId);
   const geometry = isPathEditing ? editor.getNodeGeometry(nodeId) : null;
 
-  if (!(node && bounds)) {
+  if (!(hasNodeTransform(node) && bounds)) {
     return getNodeSurfaceFrame(editor, nodeId, "transform", {
       useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
     });
@@ -288,13 +336,16 @@ export const getNodeTransformFrame = (editor, nodeId) => {
   );
 };
 
-export const getNodeFrame = (editor, nodeId) => {
+export const getNodeFrame = (
+  editor: Editor,
+  nodeId: string | null | undefined
+) => {
   return getNodeSelectionFrame(editor, nodeId);
 };
 
 export const getSelectionFrameKey = (
-  editor,
-  nodeIds = editor.selectedNodeIds
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   const previewDelta = getSelectionPreviewDelta(editor, nodeIds);
 
@@ -317,9 +368,9 @@ export const getSelectionFrameKey = (
 };
 
 export const getSelectionPreviewDelta = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): Point | null => {
   const preview = editor.selectionDragPreview;
 
   if (!preview?.delta) {
@@ -334,42 +385,13 @@ export const getSelectionPreviewDelta = (
   return preview.delta;
 };
 
-const applyPreviewDeltaToBounds = (bounds, previewDelta) => {
-  if (!bounds) {
-    return null;
-  }
-
-  if (!previewDelta) {
-    return bounds;
-  }
-
-  return {
-    ...bounds,
-    maxX: bounds.maxX + previewDelta.x,
-    maxY: bounds.maxY + previewDelta.y,
-    minX: bounds.minX + previewDelta.x,
-    minY: bounds.minY + previewDelta.y,
-  };
-};
-
-const normalizeRotationDelta = (rotation) => {
-  let nextRotation = rotation;
-
-  while (nextRotation > 180) {
-    nextRotation -= 360;
-  }
-
-  while (nextRotation < -180) {
-    nextRotation += 360;
-  }
-
-  return nextRotation;
-};
-
-const getSharedSelectionRotation = (editor, nodeIds) => {
+const getSharedSelectionRotation = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   const rotations = nodeIds
     .map((nodeId) => getNode(editor, nodeId))
-    .filter(Boolean)
+    .filter(hasNodeTransform)
     .map((node) => getNodeRotation(node) || 0);
 
   if (rotations.length === 0) {
@@ -384,130 +406,24 @@ const getSharedSelectionRotation = (editor, nodeIds) => {
   return hasSharedRotation ? firstRotation : 0;
 };
 
-const hasMeaningfulSelectionRotation = (editor, nodeIds) => {
+const hasMeaningfulSelectionRotation = (
+  editor: Editor,
+  nodeIds: readonly string[]
+) => {
   return nodeIds.some((nodeId) => {
     const node = getNode(editor, nodeId);
 
-    return Math.abs(normalizeRotationDelta(getNodeRotation(node) || 0)) > 0.1;
+    return (
+      hasNodeTransform(node) &&
+      Math.abs(normalizeRotationDelta(getNodeRotation(node) || 0)) > 0.1
+    );
   });
 };
 
-interface SelectionFramePoint {
-  x: number;
-  y: number;
-}
-
-interface SelectionFrameBounds {
-  height: number;
-  maxX: number;
-  maxY: number;
-  minX: number;
-  minY: number;
-  width: number;
-}
-
-interface OrientedSelectionFrame {
-  area: number;
-  bounds: SelectionFrameBounds;
-  rotation: number;
-}
-
-const normalizeSelectionFrameRotation = (rotation) => {
-  let nextRotation = normalizeRotationDelta(rotation);
-
-  while (nextRotation <= -90) {
-    nextRotation += 180;
-  }
-
-  while (nextRotation > 90) {
-    nextRotation -= 180;
-  }
-
-  return Number.parseFloat(nextRotation.toFixed(2));
-};
-
-const getOrientedSelectionFrame = (
-  worldCorners: SelectionFramePoint[]
-): Omit<OrientedSelectionFrame, "area"> | null => {
-  if (worldCorners.length === 0) {
-    return null;
-  }
-
-  if (worldCorners.length === 1) {
-    return {
-      bounds: {
-        height: 0,
-        maxX: worldCorners[0].x,
-        maxY: worldCorners[0].y,
-        minX: worldCorners[0].x,
-        minY: worldCorners[0].y,
-        width: 0,
-      },
-      rotation: 0,
-    };
-  }
-
-  const hull = getConvexHull(worldCorners);
-  const candidateRotations = new Set(
-    hull.map((point, index) => {
-      const nextPoint = hull[(index + 1) % hull.length];
-
-      return normalizeSelectionFrameRotation(
-        (Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) * 180) /
-          Math.PI
-      );
-    })
-  );
-  let bestFrame: OrientedSelectionFrame | null = null;
-
-  for (const rotation of candidateRotations) {
-    const unrotatedCorners = worldCorners.map((point) => {
-      return rotatePointAround(point, { x: 0, y: 0 }, -rotation);
-    });
-    const minX = Math.min(...unrotatedCorners.map((point) => point.x));
-    const minY = Math.min(...unrotatedCorners.map((point) => point.y));
-    const maxX = Math.max(...unrotatedCorners.map((point) => point.x));
-    const maxY = Math.max(...unrotatedCorners.map((point) => point.y));
-    const width = maxX - minX;
-    const height = maxY - minY;
-    const area = width * height;
-
-    if (bestFrame && bestFrame.area <= area) {
-      continue;
-    }
-
-    const worldCenter = rotatePointAround(
-      {
-        x: minX + width / 2,
-        y: minY + height / 2,
-      },
-      { x: 0, y: 0 },
-      rotation
-    );
-
-    bestFrame = {
-      area,
-      bounds: {
-        height,
-        maxX: worldCenter.x + width / 2,
-        maxY: worldCenter.y + height / 2,
-        minX: worldCenter.x - width / 2,
-        minY: worldCenter.y - height / 2,
-        width,
-      },
-      rotation,
-    };
-  }
-
-  return bestFrame
-    ? {
-        bounds: bestFrame.bounds,
-        rotation: bestFrame.rotation,
-      }
-    : null;
-};
-
-const getVectorChildPathWorldPoints = (editor, nodeId) => {
+const getVectorChildPathWorldPoints = (
+  editor: Editor,
+  nodeId: string
+): Point[] => {
   const node = editor.getNode(nodeId);
   const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
 
@@ -540,7 +456,10 @@ const getVectorChildPathWorldPoints = (editor, nodeId) => {
   });
 };
 
-const getVectorChildPathWorldFrame = (editor, nodeId) => {
+const getVectorChildPathWorldFrame = (
+  editor: Editor,
+  nodeId: string
+): NodeFrame | null => {
   const node = editor.getNode(nodeId);
   const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
   const worldPoints = getVectorChildPathWorldPoints(editor, nodeId);
@@ -550,7 +469,7 @@ const getVectorChildPathWorldFrame = (editor, nodeId) => {
   }
 
   const preferredRotation =
-    node && parentNode
+    hasNodeTransform(node) && hasNodeTransform(parentNode)
       ? normalizeSelectionFrameRotation(
           (getNodeRotation(parentNode) || 0) + (getNodeRotation(node) || 0)
         )
@@ -572,49 +491,13 @@ const getVectorChildPathWorldFrame = (editor, nodeId) => {
   };
 };
 
-const getSelectionFrameAtRotation = (
-  worldCorners: SelectionFramePoint[],
-  rotation: number
-): Omit<OrientedSelectionFrame, "area"> | null => {
-  if (worldCorners.length === 0) {
-    return null;
-  }
-
-  const unrotatedCorners = worldCorners.map((point) => {
-    return rotatePointAround(point, { x: 0, y: 0 }, -rotation);
-  });
-  const minX = Math.min(...unrotatedCorners.map((point) => point.x));
-  const minY = Math.min(...unrotatedCorners.map((point) => point.y));
-  const maxX = Math.max(...unrotatedCorners.map((point) => point.x));
-  const maxY = Math.max(...unrotatedCorners.map((point) => point.y));
-  const width = maxX - minX;
-  const height = maxY - minY;
-  const worldCenter = rotatePointAround(
-    {
-      x: minX + width / 2,
-      y: minY + height / 2,
-    },
-    { x: 0, y: 0 },
-    rotation
-  );
-
-  return {
-    bounds: {
-      height,
-      maxX: worldCenter.x + width / 2,
-      maxY: worldCenter.y + height / 2,
-      minX: worldCenter.x - width / 2,
-      minY: worldCenter.y - height / 2,
-      width,
-    },
-    rotation,
-  };
-};
-
-const getSelectionFrameBounds = (editor, nodeIds) => {
+const getSelectionFrameBounds = (
+  editor: Editor,
+  nodeIds: readonly string[]
+): Bounds | null => {
   const bounds = nodeIds
     .map((nodeId) => editor.getNodeSelectionFrame(nodeId)?.bounds)
-    .filter(Boolean);
+    .filter((bbox): bbox is Bounds => Boolean(bbox));
 
   if (bounds.length === 0) {
     return null;
@@ -635,7 +518,10 @@ const getSelectionFrameBounds = (editor, nodeIds) => {
   };
 };
 
-const getSelectionFrameNodeIds = (editor, requestedNodeIds) => {
+const getSelectionFrameNodeIds = (
+  editor: Editor,
+  requestedNodeIds: readonly string[]
+) => {
   const selectionFrameNodeIds: string[] = [];
 
   for (const nodeId of requestedNodeIds) {
@@ -668,7 +554,10 @@ const getSelectionFrameNodeIds = (editor, requestedNodeIds) => {
 // included: its selection box corners, or a vector's selection points. Use
 // this (or getNodeWorldBounds) for canvas geometry. A frame's `bounds` is the
 // unrotated box an overlay draws before applying the frame's CSS transform.
-export const getNodeWorldCorners = (editor, nodeId) => {
+export const getNodeWorldCorners = (
+  editor: Editor,
+  nodeId: string
+): Point[] => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -682,19 +571,19 @@ export const getNodeWorldCorners = (editor, nodeId) => {
   }
 
   if (isVectorNode(node)) {
-    return editor.getNodeRenderGeometry(nodeId)?.selectionPoints || [];
+    return [...(editor.getNodeRenderGeometry(nodeId)?.selectionPoints || [])];
   }
 
   // A group covers what its layers cover.
   if (isGroupNode(node)) {
     return editor
       .getDescendantLeafNodeIds(nodeId)
-      .flatMap((leafId) => getNodeWorldCorners(editor, leafId));
+      .flatMap((leafId: string) => getNodeWorldCorners(editor, leafId));
   }
 
   const bounds = editor.getNodeTransformBounds(nodeId);
 
-  if (!bounds) {
+  if (!(bounds && hasNodeTransform(node))) {
     return [];
   }
 
@@ -703,11 +592,14 @@ export const getNodeWorldCorners = (editor, nodeId) => {
     { x: bounds.maxX, y: bounds.minY },
     { x: bounds.maxX, y: bounds.maxY },
     { x: bounds.minX, y: bounds.maxY },
-  ].map((point) => getNodeWorldPoint(node, bounds, point));
+  ].map((point) => getNodeWorldPoint(node as HasTransform, bounds, point));
 };
 
 /** World-space axis-aligned bounds of getNodeWorldCorners. */
-export const getNodeWorldBounds = (editor, nodeId) => {
+export const getNodeWorldBounds = (
+  editor: Editor,
+  nodeId: string
+): Bounds | null => {
   const corners = getNodeWorldCorners(editor, nodeId);
 
   if (corners.length === 0) {
@@ -725,11 +617,13 @@ export const getNodeWorldBounds = (editor, nodeId) => {
 };
 
 export const getSelectionTransformFrame = (
-  editor,
-  nodeIds = editor.selectedNodeIds,
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds,
   { includePreview = true } = {}
-) => {
-  const requestedNodeIds = nodeIds.filter((nodeId) => editor.getNode(nodeId));
+): NodeFrame | null => {
+  const requestedNodeIds = nodeIds.filter((nodeId) =>
+    Boolean(editor.getNode(nodeId))
+  );
 
   if (requestedNodeIds.length === 0) {
     return null;

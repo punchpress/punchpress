@@ -1,3 +1,5 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+
 export const SHAPE_NODE_PROPERTY_IDS = [
   "appearance",
   "cornerRadius",
@@ -9,7 +11,10 @@ export const SHAPE_NODE_PROPERTY_IDS = [
   "shape",
 ];
 
-export const supportsShapeProperty = (node, propertyId) => {
+export const supportsShapeProperty = (
+  node: NodeDocument | null | undefined,
+  propertyId: string
+) => {
   if (!(node?.type === "shape")) {
     return false;
   }

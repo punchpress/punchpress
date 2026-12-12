@@ -1,4 +1,6 @@
+import type { Bounds, HasTransform } from "../primitives/geometry-types";
 import { getLocalBoundsCenter } from "../primitives/rotation";
+import type { NodeFrame } from "./node-capabilities-types";
 import {
   getNodeCssTransform,
   getNodeRotation,
@@ -8,7 +10,10 @@ import {
   getNodeY,
 } from "./text/model";
 
-export const toWorldFrame = (node, bounds) => {
+export const toWorldFrame = (
+  node: HasTransform,
+  bounds: Bounds | null | undefined
+): NodeFrame | null => {
   if (!bounds) {
     return null;
   }
@@ -26,7 +31,10 @@ export const toWorldFrame = (node, bounds) => {
   };
 };
 
-export const toTransformedWorldFrame = (node, bounds) => {
+export const toTransformedWorldFrame = (
+  node: HasTransform,
+  bounds: Bounds | null | undefined
+): NodeFrame | null => {
   if (!bounds) {
     return null;
   }
@@ -37,7 +45,10 @@ export const toTransformedWorldFrame = (node, bounds) => {
   };
 };
 
-const getOverlayWorldBounds = (node, bounds) => {
+const getOverlayWorldBounds = (
+  node: HasTransform,
+  bounds: Bounds | null | undefined
+): Bounds | null => {
   const overlayBounds = getOverlayLocalBounds(node, bounds);
 
   if (!overlayBounds) {
@@ -54,7 +65,10 @@ const getOverlayWorldBounds = (node, bounds) => {
   };
 };
 
-const getOverlayLocalBounds = (node, bounds) => {
+const getOverlayLocalBounds = (
+  node: HasTransform,
+  bounds: Bounds | null | undefined
+): Bounds | null => {
   if (!bounds) {
     return null;
   }
@@ -86,7 +100,7 @@ const getOverlayLocalBounds = (node, bounds) => {
   };
 };
 
-const getOverlayTransform = (node) => {
+const getOverlayTransform = (node: HasTransform) => {
   const rotation = getNodeRotation(node) || 0;
 
   return rotation ? `rotate(${rotation}deg)` : undefined;

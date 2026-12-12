@@ -1,13 +1,25 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import type { OpenTypeFont } from "../fonts/opentype-types";
 import { artboardNodeCapabilities } from "./artboard/artboard-capabilities";
 import { emptyNodeCapabilities } from "./empty/empty-capabilities";
 import { groupNodeCapabilities } from "./group/group-capabilities";
 import { imageNodeCapabilities } from "./image/image-capabilities";
+import type {
+  NodeByTypeMap,
+  NodeCapabilities,
+  NodeFrameOptions,
+  NodeRenderGeometry,
+  NodeSurface,
+} from "./node-capabilities-types";
 import { pathNodeCapabilities } from "./path/path-capabilities";
 import { shapeNodeCapabilities } from "./shape/shape-capabilities";
 import { textNodeCapabilities } from "./text/text-capabilities";
 import { vectorNodeCapabilities } from "./vector/vector-capabilities";
 
-const nodeCapabilitiesByType = {
+const nodeCapabilitiesByType: {
+  [K in keyof NodeByTypeMap]: NodeCapabilities<NodeByTypeMap[K]>;
+} = {
   artboard: artboardNodeCapabilities,
   empty: emptyNodeCapabilities,
   group: groupNodeCapabilities,
@@ -18,24 +30,42 @@ const nodeCapabilitiesByType = {
   vector: vectorNodeCapabilities,
 };
 
-export const getNodeCapabilities = (node) => {
+export function getNodeCapabilities<TNode extends NodeDocument>(
+  node: TNode
+): NodeCapabilities<TNode>;
+export function getNodeCapabilities(
+  node: NodeDocument | null | undefined
+): NodeCapabilities<NodeDocument> | null;
+export function getNodeCapabilities(
+  node: NodeDocument | null | undefined
+): NodeCapabilities<NodeDocument> | null {
   if (!node) {
     return null;
   }
 
-  return nodeCapabilitiesByType[node.type] || null;
-};
+  return (
+    (nodeCapabilitiesByType[
+      node.type
+    ] as unknown as NodeCapabilities<NodeDocument>) || null
+  );
+}
 
-export const canNodePersistPathEditing = (node) => {
-  return getNodeCapabilities(node)?.canPersistPathEditing?.(node);
+export const canNodePersistPathEditing = (
+  node: NodeDocument | null | undefined
+) => {
+  return Boolean(getNodeCapabilities(node)?.canPersistPathEditing?.(node!));
 };
 
 export const getNodeFrameFromGeometry = (
-  node,
-  geometry,
-  surface,
-  options = {}
+  node: NodeDocument | null | undefined,
+  geometry: NodeRenderGeometry | null | undefined,
+  surface: NodeSurface,
+  options: NodeFrameOptions = {}
 ) => {
+  if (!node) {
+    return null;
+  }
+
   return (
     getNodeCapabilities(node)?.getFrameFromGeometry(
       node,
@@ -46,15 +76,34 @@ export const getNodeFrameFromGeometry = (
   );
 };
 
-export const buildNodeCapabilityGeometry = (node, font?) => {
+export const buildNodeCapabilityGeometry = (
+  node: NodeDocument | null | undefined,
+  font?: OpenTypeFont | null
+) => {
+  if (!node) {
+    return null;
+  }
+
   return getNodeCapabilities(node)?.buildGeometry(node, font) || null;
 };
 
-export const getNodeGeometrySignature = (node, fontRevision) => {
+export const getNodeGeometrySignature = (
+  node: NodeDocument | null | undefined,
+  fontRevision: number
+) => {
+  if (!node) {
+    return "";
+  }
+
   return getNodeCapabilities(node)?.getGeometrySignature(node, fontRevision);
 };
 
-export const getNodeSurfaceFrame = (editor, nodeId, surface, options = {}) => {
+export const getNodeSurfaceFrame = (
+  editor: Editor,
+  nodeId: string,
+  surface: NodeSurface,
+  options: NodeFrameOptions = {}
+) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -70,7 +119,7 @@ export const getNodeSurfaceFrame = (editor, nodeId, surface, options = {}) => {
   );
 };
 
-export const getNodeSurfaceGeometry = (editor, nodeId) => {
+export const getNodeSurfaceGeometry = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -81,10 +130,10 @@ export const getNodeSurfaceGeometry = (editor, nodeId) => {
 };
 
 export const getNodeSurfaceLocalBounds = (
-  editor,
-  nodeId,
-  surface,
-  options = {}
+  editor: Editor,
+  nodeId: string,
+  surface: NodeSurface,
+  options: NodeFrameOptions = {}
 ) => {
   const node = editor.getNode(nodeId);
 
@@ -101,7 +150,7 @@ export const getNodeSurfaceLocalBounds = (
   );
 };
 
-export const getNodeHitBounds = (editor, nodeId) => {
+export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -111,7 +160,7 @@ export const getNodeHitBounds = (editor, nodeId) => {
   return getNodeCapabilities(node)?.getHitBounds(editor, nodeId, node) || null;
 };
 
-export const getNodeEditCapabilities = (editor, nodeId) => {
+export const getNodeEditCapabilities = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -123,11 +172,15 @@ export const getNodeEditCapabilities = (editor, nodeId) => {
   );
 };
 
-export const getNodeSourceKind = (node) => {
+export const getNodeSourceKind = (node: NodeDocument | null | undefined) => {
+  if (!node) {
+    return null;
+  }
+
   return getNodeCapabilities(node)?.getSourceKind?.(node) || null;
 };
 
-export const getNodeResizeMode = (editor, nodeId) => {
+export const getNodeResizeMode = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -139,7 +192,7 @@ export const getNodeResizeMode = (editor, nodeId) => {
   );
 };
 
-export const getNodeRotateMode = (editor, nodeId) => {
+export const getNodeRotateMode = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {
@@ -151,7 +204,7 @@ export const getNodeRotateMode = (editor, nodeId) => {
   );
 };
 
-export const getNodeEditablePathSession = (editor, nodeId) => {
+export const getNodeEditablePathSession = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
 
   if (!node) {

@@ -1,6 +1,14 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  ROOT_PARENT_ID,
+  type VectorNodeDocument,
+  type VectorSegmentDocument,
+} from "@punchpress/punch-schema";
 import { createSolidAppearance } from "../../appearance/appearance-layers";
 import { createId } from "../text/model";
+import type {
+  ContourOwnedVectorNode,
+  VectorContourWithStyle,
+} from "./vector-types";
 
 const DEFAULT_WIDTH = 240;
 const DEFAULT_HEIGHT = 180;
@@ -9,7 +17,7 @@ const DEFAULT_PATH_STROKE_WIDTH = 3;
 const createRectangleSegments = (
   width = DEFAULT_WIDTH,
   height = DEFAULT_HEIGHT
-) => {
+): VectorSegmentDocument[] => {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
 
@@ -41,7 +49,7 @@ const createRectangleSegments = (
   ];
 };
 
-export const createDefaultVectorContour = () => {
+export const createDefaultVectorContour = (): VectorContourWithStyle => {
   return {
     appearance: createSolidAppearance({
       fill: "#ffffff",
@@ -56,7 +64,7 @@ export const createDefaultVectorContour = () => {
   };
 };
 
-export const createDefaultVectorNode = () => {
+export const createDefaultVectorNode = (): ContourOwnedVectorNode => {
   return {
     compoundWrapper: false,
     contours: [createDefaultVectorContour()],
@@ -77,10 +85,8 @@ export const createDefaultVectorNode = () => {
   };
 };
 
-export const createDefaultVectorContainerNode = () => {
-  const vectorNode = createDefaultVectorNode();
+export const createDefaultVectorContainerNode = (): VectorNodeDocument => {
+  const { contours: _contours, ...vectorNode } = createDefaultVectorNode();
 
-  return Object.fromEntries(
-    Object.entries(vectorNode).filter(([key]) => key !== "contours")
-  );
+  return vectorNode;
 };

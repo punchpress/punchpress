@@ -1,3 +1,11 @@
+import type {
+  ImageNodeDocument,
+  PathNodeDocument,
+  ShapeNodeDocument,
+  TextNodeDocument,
+  VectorNodeDocument,
+  WarpDocument,
+} from "@punchpress/punch-schema";
 import { scaleAppearanceStrokes } from "../appearance/appearance-layers";
 import { getNodeAppearance } from "../appearance/node-appearance";
 import { getScaledEffectsUpdate } from "../effects/effect-transform";
@@ -8,6 +16,12 @@ import {
   getNodeX,
   getNodeY,
 } from "../nodes/text/model";
+import type {
+  BoundsEdges,
+  Point,
+  ResizeCorner,
+  ResizeDirection,
+} from "./geometry-types";
 import { round } from "./math";
 import {
   getLocalBoundsCenter,
@@ -15,7 +29,17 @@ import {
   rotateVector,
 } from "./rotation";
 
-const getScaledWarp = (warp, scale) => {
+type ScalableNode =
+  | ImageNodeDocument
+  | PathNodeDocument
+  | ShapeNodeDocument
+  | TextNodeDocument
+  | VectorNodeDocument;
+
+const getScaledWarp = (
+  warp: WarpDocument | null | undefined,
+  scale: number
+): WarpDocument | null => {
   if (!warp) {
     return null;
   }
@@ -44,28 +68,42 @@ const getScaledWarp = (warp, scale) => {
   return warp;
 };
 
-export const getResizeCorner = (direction, opposite = false) => {
+export const getResizeCorner = (
+  direction: ResizeDirection,
+  opposite = false
+): ResizeCorner => {
   const [horizontalDirection, verticalDirection] = opposite
     ? [-direction[0], -direction[1]]
     : direction;
 
   return `${verticalDirection > 0 ? "s" : "n"}${
     horizontalDirection > 0 ? "e" : "w"
-  }`;
+  }` as ResizeCorner;
 };
 
-export const getCornerPointFromBounds = (bounds, corner) => {
+export const getCornerPointFromBounds = (
+  bounds: BoundsEdges,
+  corner: ResizeCorner | string
+): Point => {
   return {
     x: corner.endsWith("e") ? bounds.maxX : bounds.minX,
     y: corner.startsWith("s") ? bounds.maxY : bounds.minY,
   };
 };
 
-export const getResizeAnchorFromBounds = (bounds, direction) => {
+export const getResizeAnchorFromBounds = (
+  bounds: BoundsEdges,
+  direction: ResizeDirection
+): Point => {
   return getCornerPointFromBounds(bounds, getResizeCorner(direction, true));
 };
 
-export const getScaledGroupNodeUpdate = (node, bbox, anchor, scale) => {
+export const getScaledGroupNodeUpdate = (
+  node: ScalableNode,
+  bbox: BoundsEdges | null | undefined,
+  anchor: Point,
+  scale: number
+) => {
   if (node.type === "shape") {
     return {
       ...getScaledEffectsUpdate(node, scale),
@@ -91,27 +129,30 @@ export const getScaledGroupNodeUpdate = (node, bbox, anchor, scale) => {
 
   if (node.type === "path" || node.type === "vector") {
     const localCenter = bbox ? getLocalBoundsCenter(bbox) : null;
-    const nextWorldCenter = localCenter
-      ? {
-          x:
-            anchor.x + (getNodeRotationCenter(node, bbox).x - anchor.x) * scale,
-          y:
-            anchor.y + (getNodeRotationCenter(node, bbox).y - anchor.y) * scale,
-        }
-      : null;
+    const nextWorldCenter =
+      bbox && localCenter
+        ? {
+            x:
+              anchor.x +
+              (getNodeRotationCenter(node, bbox).x - anchor.x) * scale,
+            y:
+              anchor.y +
+              (getNodeRotationCenter(node, bbox).y - anchor.y) * scale,
+          }
+        : null;
 
     return {
       transform: {
         scaleX: round((node.transform.scaleX ?? 1) * scale, 4),
         scaleY: round((node.transform.scaleY ?? 1) * scale, 4),
         x: round(
-          nextWorldCenter
+          nextWorldCenter && localCenter
             ? nextWorldCenter.x - localCenter.x
             : anchor.x + (getNodeX(node) - anchor.x) * scale,
           2
         ),
         y: round(
-          nextWorldCenter
+          nextWorldCenter && localCenter
             ? nextWorldCenter.y - localCenter.y
             : anchor.y + (getNodeY(node) - anchor.y) * scale,
           2
@@ -133,7 +174,12 @@ export const getScaledGroupNodeUpdate = (node, bbox, anchor, scale) => {
   };
 };
 
-export const getScaledPathEditingNodeUpdate = (node, bbox, anchor, scale) => {
+export const getScaledPathEditingNodeUpdate = (
+  node: ScalableNode,
+  bbox: BoundsEdges | null | undefined,
+  anchor: Point,
+  scale: number
+) => {
   if (node.type !== "text") {
     return getScaledGroupNodeUpdate(node, bbox, anchor, scale);
   }
@@ -148,7 +194,13 @@ export const getScaledPathEditingNodeUpdate = (node, bbox, anchor, scale) => {
   };
 };
 
-export const getResizedNodeUpdate = (node, bbox, anchor, scale, direction) => {
+export const getResizedNodeUpdate = (
+  node: ScalableNode,
+  bbox: BoundsEdges,
+  anchor: Point,
+  scale: number,
+  direction: ResizeDirection
+) => {
   const fixedCorner = getCornerPointFromBounds(
     bbox,
     getResizeCorner(direction, true)
@@ -225,7 +277,14 @@ export const getResizedNodeUpdate = (node, bbox, anchor, scale, direction) => {
   };
 };
 
-export const getScaledImageNodeUpdate = (node, scaleX, scaleY = scaleX) => ({
+export const getScaledImageNodeUpdate = (
+  node: Pick<
+    ImageNodeDocument,
+    "baseHeight" | "baseWidth" | "baseX" | "baseY" | "height" | "width"
+  >,
+  scaleX: number,
+  scaleY = scaleX
+) => ({
   baseHeight: round(Math.max(1, (node.baseHeight ?? node.height) * scaleY), 2),
   baseWidth: round(Math.max(1, (node.baseWidth ?? node.width) * scaleX), 2),
   baseX: round((node.baseX ?? 0) * scaleX, 2),

@@ -1,3 +1,4 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { buildAppearanceElements } from "../appearance/appearance-elements";
 import { buildAppearanceObjects } from "../appearance/appearance-render-plan";
 import {
@@ -6,6 +7,7 @@ import {
 } from "../appearance/appearance-svg";
 import type { Bounds } from "../appearance/appearance-types";
 import { getLeafEffectInk } from "../effects/effect-ink";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import { format } from "../primitives/math";
 
 export interface SvgContent {
@@ -26,8 +28,8 @@ const svgByGeometry = new WeakMap<object, WeakMap<object, CachedSvg>>();
 // Leaf artwork as a standalone SVG document. Appearance only: masks,
 // shadows, and opacity composite on the canvas.
 export const getSvgContent = (
-  paintNode,
-  geometry,
+  paintNode: NodeDocument,
+  geometry: NodeRenderGeometry,
   getPaintNode: (id: string) => unknown
 ): SvgContent => {
   let byNode = svgByGeometry.get(geometry);

@@ -1,13 +1,19 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type ArtboardNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "../../constants";
 import { createId } from "../text/model";
 
-export const getNextArtboardName = (nodes) => {
+export const getNextArtboardName = (nodes: readonly NodeDocument[]) => {
   const artboardCount = nodes.filter((node) => node.type === "artboard").length;
   return `Artboard ${artboardCount + 1}`;
 };
 
-export const createDefaultArtboardNode = (name = "Artboard") => {
+export const createDefaultArtboardNode = (
+  name = "Artboard"
+): ArtboardNodeDocument => {
   return {
     background: "#ffffff",
     height: ARTBOARD_HEIGHT,

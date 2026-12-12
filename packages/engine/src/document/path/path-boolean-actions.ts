@@ -1,32 +1,48 @@
+import type {
+  AppearanceDocument,
+  NodeDocument,
+  PathNodeDocument,
+  ShapeNodeDocument,
+  VectorFillRuleDocument,
+  VectorNodeDocument,
+} from "@punchpress/punch-schema";
 import { finishEditingIfNeeded } from "../../editing/editing-actions";
-import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
+import type { Editor } from "../../editor";
 import { createDefaultPathNode } from "../../nodes/path/model";
 import {
   getPathNodeContours,
   withPathNodeContours,
 } from "../../nodes/path/path-contours";
 import {
-  getNodeRotation,
-  getNodeScaleX,
-  getNodeScaleY,
-  getNodeX,
-  getNodeY,
-} from "../../nodes/text/model";
-import {
   createDefaultVectorContainerNode,
   createDefaultVectorNode,
 } from "../../nodes/vector/model";
 import { createHeadlessPaperCompiler } from "../../primitives/headless-paper-compiler";
-import { round } from "../../primitives/math";
+import type {
+  PaperPathLike,
+  PaperScopeLike,
+} from "../../primitives/paper-types";
+import {
+  BOOLEAN_OPERATIONS,
+  type BooleanOperation,
+  type BooleanSourceEntry,
+  createContourFromPaperPath,
+  createPaperItemFromSource,
+  getPaperResultPaths,
+  performBooleanOperation,
+  roundBooleanCoordinate,
+} from "./path-boolean-paper";
 
-const BOOLEAN_OPERATIONS = [
-  "unite",
-  "subtract",
-  "intersect",
-  "exclude",
-] as const;
+interface StyleTemplate {
+  appearance: AppearanceDocument | undefined;
+  fillRule: VectorFillRuleDocument;
+}
 
-type BooleanOperation = (typeof BOOLEAN_OPERATIONS)[number];
+interface BooleanSourceSelection {
+  parentId: string;
+  sources: BooleanSourceEntry[];
+  styleTemplate: StyleTemplate;
+}
 
 const paperCompiler = createHeadlessPaperCompiler();
 
@@ -34,75 +50,23 @@ const isBooleanOperation = (value: string): value is BooleanOperation => {
   return BOOLEAN_OPERATIONS.includes(value as BooleanOperation);
 };
 
-const isBooleanSourceNode = (node) => {
+const isBooleanSourceNode = (
+  node: NodeDocument | null | undefined
+): node is PathNodeDocument | ShapeNodeDocument | VectorNodeDocument => {
   return (
     node?.type === "path" || node?.type === "shape" || node?.type === "vector"
   );
 };
 
-const isClosedPathNode = (pathNode) => {
+const isClosedPathNode = (pathNode: PathNodeDocument) => {
   return getPathNodeContours(pathNode).every((contour) => contour.closed);
 };
 
-const roundCoordinate = (value: number) => {
-  return round(value, 3);
-};
-
-const roundHandle = (point: { x: number; y: number }) => {
-  return {
-    x: roundCoordinate(point.x),
-    y: roundCoordinate(point.y),
-  };
-};
-
-const transformHandle = (matrix, point, handle) => {
-  const transformedPoint = matrix.transform(point);
-  const transformedHandlePoint = matrix.transform(point.add(handle));
-
-  return transformedHandlePoint.subtract(transformedPoint);
-};
-
-const createContourFromPaperPath = (path, center) => {
-  const matrix = path.globalMatrix;
-
-  return {
-    closed: path.closed,
-    segments: path.segments.map((segment) => {
-      const transformedPoint = matrix.transform(segment.point);
-      const handleIn = transformHandle(matrix, segment.point, segment.handleIn);
-      const handleOut = transformHandle(
-        matrix,
-        segment.point,
-        segment.handleOut
-      );
-
-      return {
-        handleIn: roundHandle(handleIn),
-        handleOut: roundHandle(handleOut),
-        point: roundHandle(transformedPoint.subtract(center)),
-        pointType: segment.isSmooth() ? "smooth" : "corner",
-      };
-    }),
-  };
-};
-
-const getPaperResultPaths = (item) => {
-  if (item.className === "CompoundPath") {
-    return item.children.filter((child) => {
-      return child.className === "Path" && child.segments.length > 0;
-    });
-  }
-
-  if (item.className === "Path") {
-    const path = item as any;
-    return path.segments.length > 0 ? [path] : [];
-  }
-
-  return [];
-};
-
 // The whole stack of the style source carries over to the result.
-const getStyleTemplateFromNode = (editor, node) => {
+const getStyleTemplateFromNode = (
+  editor: Editor,
+  node: NodeDocument | null | undefined
+): StyleTemplate | null => {
   if (node?.type === "path") {
     return { appearance: node.appearance, fillRule: node.fillRule };
   }
@@ -112,10 +76,11 @@ const getStyleTemplateFromNode = (editor, node) => {
   }
 
   if (node?.type === "vector") {
-    const childPathNodes = editor
-      .getChildNodeIds(node.id)
-      .map((nodeId) => editor.getNode(nodeId))
-      .filter((childNode) => childNode?.type === "path");
+    const childPathNodes = (editor.getChildNodeIds(node.id) as string[])
+      .map((nodeId: string) => editor.getNode(nodeId) as NodeDocument | null)
+      .filter(
+        (childNode): childNode is PathNodeDocument => childNode?.type === "path"
+      );
 
     return getStyleTemplateFromNode(editor, childPathNodes.at(-1) || null);
   }
@@ -124,10 +89,10 @@ const getStyleTemplateFromNode = (editor, node) => {
 };
 
 const getBooleanSourceSelection = (
-  editor,
-  nodeIds = editor.selectedNodeIds
-) => {
-  const selectedNodes = editor.nodes.filter((node) => {
+  editor: Editor,
+  nodeIds: readonly string[] = editor.selectedNodeIds
+): BooleanSourceSelection | null => {
+  const selectedNodes = (editor.nodes as NodeDocument[]).filter((node) => {
     return nodeIds.includes(node.id);
   });
 
@@ -139,39 +104,49 @@ const getBooleanSourceSelection = (
 
   if (!(
     firstNode &&
-    selectedNodes.every((node) => {
-      return isBooleanSourceNode(node) && node.parentId === firstNode.parentId;
-    })
+    selectedNodes.every(
+      (
+        node
+      ): node is PathNodeDocument | ShapeNodeDocument | VectorNodeDocument => {
+        return (
+          isBooleanSourceNode(node) && node.parentId === firstNode.parentId
+        );
+      }
+    )
   )) {
     return null;
   }
 
-  const sources = selectedNodes.map((node) => {
+  const sources: BooleanSourceEntry[] = [];
+
+  for (const node of selectedNodes) {
     if (node.type === "path") {
-      return isClosedPathNode(node) ? { node, pathNodes: [node] } : null;
+      if (!isClosedPathNode(node)) {
+        return null;
+      }
+      sources.push({ node, pathNodes: [node] });
+      continue;
     }
 
     if (node.type === "shape") {
-      return { node, pathNodes: [] };
+      sources.push({ node, pathNodes: [] });
+      continue;
     }
 
-    const pathNodes = editor
-      .getChildNodeIds(node.id)
-      .map((nodeId) => editor.getNode(nodeId))
-      .filter((childNode) => childNode?.type === "path");
+    const pathNodes = (editor.getChildNodeIds(node.id) as string[])
+      .map((nodeId: string) => editor.getNode(nodeId) as NodeDocument | null)
+      .filter(
+        (childNode): childNode is PathNodeDocument => childNode?.type === "path"
+      );
 
     if (!(pathNodes.length > 0 && pathNodes.every(isClosedPathNode))) {
       return null;
     }
 
-    return {
+    sources.push({
       node,
       pathNodes,
-    };
-  });
-
-  if (sources.some((source) => !source)) {
-    return null;
+    });
   }
 
   const styleSourceNode = selectedNodes.at(-1) || null;
@@ -188,114 +163,11 @@ const getBooleanSourceSelection = (
   };
 };
 
-const applyLeafNodeTransform = (scope, item, node, bbox) => {
-  const center = new scope.Point(
-    (bbox.minX + bbox.maxX) / 2,
-    (bbox.minY + bbox.maxY) / 2
-  );
-  const rotation = getNodeRotation(node) || 0;
-  const scaleX = getNodeScaleX(node) ?? 1;
-  const scaleY = getNodeScaleY(node) ?? 1;
-
-  if (rotation) {
-    item.rotate(rotation, center);
-  }
-
-  if (scaleX !== 1 || scaleY !== 1) {
-    item.scale(scaleX, scaleY, center);
-  }
-
-  item.translate(new scope.Point(getNodeX(node), getNodeY(node)));
-};
-
-const createPaperItemFromLeafNode = (scope, node) => {
-  const geometry = buildNodeCapabilityGeometry(node, null);
-
-  if (!(geometry?.bbox && geometry.paths.length > 0)) {
-    return null;
-  }
-
-  const pathItems = geometry.paths
-    .map((path) => scope.PathItem.create(path.d))
-    .filter(Boolean);
-
-  if (pathItems.length === 0) {
-    return null;
-  }
-
-  const item =
-    pathItems.length === 1
-      ? pathItems[0]
-      : pathItems.reduce((compoundPath, pathItem) => {
-          pathItem.addTo(compoundPath);
-          return compoundPath;
-        }, new scope.CompoundPath());
-
-  item.fillRule =
-    node.type === "path" && node.fillRule === "evenodd" ? "evenodd" : "nonzero";
-  applyLeafNodeTransform(scope, item, node, geometry.bbox);
-  return item;
-};
-
-const createPaperItemFromSource = (scope, source) => {
-  if (source.node.type === "path" || source.node.type === "shape") {
-    return createPaperItemFromLeafNode(scope, source.node);
-  }
-
-  const childItems = source.pathNodes
-    .map((pathNode) => createPaperItemFromLeafNode(scope, pathNode))
-    .filter(Boolean);
-
-  if (childItems.length === 0) {
-    return null;
-  }
-
-  if (childItems.length === 1) {
-    return childItems[0];
-  }
-
-  const compoundPath = new scope.CompoundPath();
-
-  for (const childItem of childItems) {
-    childItem.addTo(compoundPath);
-  }
-
-  compoundPath.fillRule = source.pathNodes.some(
-    (pathNode) => pathNode.fillRule === "evenodd"
-  )
-    ? "evenodd"
-    : "nonzero";
-
-  return compoundPath;
-};
-
-const performBooleanOperation = (operation: BooleanOperation, sourceItems) => {
-  const [firstItem, ...restItems] = sourceItems;
-
-  if (!firstItem) {
-    return null;
-  }
-
-  if (operation === "subtract") {
-    return restItems.reduce((resultItem, item) => {
-      return resultItem.subtract(item);
-    }, firstItem);
-  }
-
-  let methodName: "unite" | "intersect" | "exclude" = "exclude";
-
-  if (operation === "unite") {
-    methodName = "unite";
-  } else if (operation === "intersect") {
-    methodName = "intersect";
-  }
-
-  return restItems.reduce((resultItem, item) => {
-    return resultItem[methodName](item);
-  }, firstItem);
-};
-
-const createResultNodes = (editor, resultItem, selection) => {
+const createResultNodes = (
+  editor: Editor,
+  resultItem: PaperPathLike,
+  selection: BooleanSourceSelection
+): NodeDocument[] => {
   const { parentId, styleTemplate } = selection;
   const paths = getPaperResultPaths(resultItem);
 
@@ -313,17 +185,19 @@ const createResultNodes = (editor, resultItem, selection) => {
     rotation: 0,
     scaleX: 1,
     scaleY: 1,
-    x: roundCoordinate(center.x),
-    y: roundCoordinate(center.y),
+    x: roundBooleanCoordinate(center.x),
+    y: roundBooleanCoordinate(center.y),
   };
-  const pathNodes = paths.map((path) => {
+  const pathNodes: PathNodeDocument[] = paths.map((path) => {
     const contour = createContourFromPaperPath(path, center);
     const baseNode = createDefaultPathNode(resultVectorId);
 
     return withPathNodeContours(
       {
         ...baseNode,
-        appearance: styleTemplate.appearance,
+        ...(styleTemplate.appearance
+          ? { appearance: styleTemplate.appearance }
+          : {}),
         fillRule: styleTemplate.fillRule,
         transform: pathTransform,
       },
@@ -336,7 +210,7 @@ const createResultNodes = (editor, resultItem, selection) => {
   }
 
   const bottomOperand = selection.sources[0]?.node;
-  const vectorNode = {
+  const vectorNode: VectorNodeDocument = {
     ...createDefaultVectorContainerNode(),
     compoundWrapper: false,
     id: resultVectorId,
@@ -353,11 +227,14 @@ const createResultNodes = (editor, resultItem, selection) => {
 
 // Pairs path operands with result paths under the same parent, bottom first,
 // so recreated paths keep the operands' generated layer labels.
-const getOperandLabelReplacements = (selection, resultNodes) => {
+const getOperandLabelReplacements = (
+  selection: BooleanSourceSelection,
+  resultNodes: readonly NodeDocument[]
+) => {
   const operands = selection.sources
     .map((source) => source.node)
-    .filter((node) => node.type === "path");
-  const results = resultNodes.filter((node) => {
+    .filter((node): node is PathNodeDocument => node.type === "path");
+  const results = resultNodes.filter((node): node is PathNodeDocument => {
     return node.type === "path" && node.parentId === selection.parentId;
   });
 
@@ -368,9 +245,9 @@ const getOperandLabelReplacements = (selection, resultNodes) => {
 };
 
 export const canApplyBooleanOperation = (
-  editor,
+  editor: Editor,
   operation: string,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   if (!isBooleanOperation(operation)) {
     return false;
@@ -380,9 +257,9 @@ export const canApplyBooleanOperation = (
 };
 
 export const applyBooleanOperation = (
-  editor,
+  editor: Editor,
   operation: string,
-  nodeIds = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selectedNodeIds
 ) => {
   if (!isBooleanOperation(operation)) {
     return false;
@@ -397,10 +274,11 @@ export const applyBooleanOperation = (
   finishEditingIfNeeded(editor);
   editor.stopPathEditing();
 
-  const resultNodes = paperCompiler.run((scope) => {
+  const resultNodes = paperCompiler.run((rawScope) => {
+    const scope = rawScope as PaperScopeLike;
     const sourceItems = selection.sources
       .map((source) => createPaperItemFromSource(scope, source))
-      .filter(Boolean);
+      .filter((item): item is PaperPathLike => Boolean(item));
 
     if (sourceItems.length !== selection.sources.length) {
       return [];
@@ -424,25 +302,27 @@ export const applyBooleanOperation = (
       selection.parentId &&
       editor.getNode(selection.parentId)?.type === "vector"
     ) {
-      editor.getState().updateNodeById(selection.parentId, (node) => {
-        if (node.type !== "vector") {
-          return node;
-        }
+      editor
+        .getState()
+        .updateNodeById(selection.parentId, (node: NodeDocument) => {
+          if (node.type !== "vector") {
+            return node;
+          }
 
-        return {
-          ...node,
-          compoundWrapper: false,
-          pathComposition:
-            resultNodes.length > 1 ? "compound-fill" : "independent",
-        };
-      });
+          return {
+            ...node,
+            compoundWrapper: false,
+            pathComposition:
+              resultNodes.length > 1 ? "compound-fill" : "independent",
+          };
+        });
     }
 
     editor.nodeTree.inheritGeneratedLayerLabels(
       editor.nodes,
       getOperandLabelReplacements(selection, resultNodes)
     );
-    editor.getState().replaceNodeBlocks(nodeIds, resultNodes);
+    editor.getState().replaceNodeBlocks([...nodeIds], resultNodes);
 
     if (
       selection.parentId &&

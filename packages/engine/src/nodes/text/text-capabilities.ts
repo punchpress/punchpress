@@ -1,11 +1,22 @@
+import type {
+  LocalFontDescriptor,
+  LocalFontOption,
+  TextNodeDocument,
+} from "@punchpress/punch-schema";
 import {
   getPaintHitStyle,
   getPaintSignature,
 } from "../../appearance/paint-extent";
+import type { Bounds } from "../../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../../primitives/node-geometry";
+import type {
+  NodeCapabilities,
+  NodeFrameOptions,
+  NodeRenderGeometry,
+} from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultNode } from "./model";
 import {
@@ -18,11 +29,14 @@ import { getEstimatedPlacementBounds } from "./text-placement";
 import { buildNodeGeometry as buildWarpTextGeometry } from "./warp-engine";
 import { estimateBounds } from "./warp-layout";
 
-const getTextNodeRenderBounds = (node, geometry) => {
+const getTextNodeRenderBounds = (
+  node: TextNodeDocument,
+  geometry: NodeRenderGeometry | null | undefined
+) => {
   return geometry?.bbox || estimateBounds(node);
 };
 
-const getFallbackTextGuide = (node, bbox) => {
+const getFallbackTextGuide = (node: TextNodeDocument, bbox: Bounds) => {
   if (node.warp.kind === "arch") {
     return getArchGuide(bbox, node.warp.bend, bbox);
   }
@@ -43,9 +57,9 @@ const getFallbackTextGuide = (node, bbox) => {
 };
 
 const getTextNodeSelectionBounds = (
-  node,
-  geometry,
-  { useGuideBounds = false, useSelectionBounds = false } = {}
+  node: TextNodeDocument,
+  geometry: NodeRenderGeometry | null | undefined,
+  { useGuideBounds = false, useSelectionBounds = false }: NodeFrameOptions = {}
 ) => {
   if (useGuideBounds && geometry?.guide?.bounds) {
     return geometry.guide.bounds;
@@ -58,7 +72,7 @@ const getTextNodeSelectionBounds = (
   return geometry?.bbox || estimateBounds(node);
 };
 
-const getTextFallbackHitRegions = (node, bbox) => {
+const getTextFallbackHitRegions = (node: TextNodeDocument, bbox: Bounds) => {
   return [
     createPaintedHitRegion({
       contours: [
@@ -97,7 +111,9 @@ const getTextFallbackHitRegions = (node, bbox) => {
   ];
 };
 
-export const textNodeCapabilities = {
+export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
+  createDefaultNode: typeof createDefaultNode;
+} = {
   buildGeometry: (node, font) => {
     if (!font) {
       const bbox = getEstimatedPlacementBounds(node);
@@ -127,7 +143,9 @@ export const textNodeCapabilities = {
     });
   },
 
-  createDefaultNode: (font) => {
+  createDefaultNode: (
+    font?: Partial<LocalFontDescriptor> | LocalFontOption | null
+  ) => {
     return createDefaultNode(font);
   },
 

@@ -1,27 +1,50 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type AppearanceDocument,
+  type NodeDocument,
+  type PathNodeDocument,
+  ROOT_PARENT_ID,
+  type TransformDocument,
+  type VectorFillRuleDocument,
+  type VectorNodeDocument,
+} from "@punchpress/punch-schema";
 import { createDefaultPathNode } from "../path/model";
 import { withPathNodeContours } from "../path/path-contours";
 import { createId } from "../text/model";
 import { DEFAULT_VECTOR_PATH_COMPOSITION } from "./vector-path-composition";
+import type {
+  ContourOwnedVectorNode,
+  VectorContourWithStyle,
+} from "./vector-types";
 
-export const isContourOwnedVector = (node) => {
-  return (
+export const isContourOwnedVector = (
+  node: NodeDocument | ContourOwnedVectorNode | null | undefined
+): node is ContourOwnedVectorNode => {
+  return Boolean(
     node?.type === "vector" &&
+    "contours" in node &&
     Array.isArray(node.contours) &&
     node.contours.length > 0
   );
 };
 
+interface CreatePathNodeFromContourOptions {
+  defaultTransform: TransformDocument;
+  fallbackAppearance?: AppearanceDocument | null;
+  fallbackFillRule?: VectorFillRuleDocument;
+  id?: string;
+  parentId: string;
+}
+
 const createPathNodeFromContour = (
-  contour,
+  contour: VectorContourWithStyle,
   {
     defaultTransform,
     fallbackAppearance = null,
     fallbackFillRule = "nonzero",
     id,
     parentId,
-  }
-) => {
+  }: CreatePathNodeFromContourOptions
+): PathNodeDocument => {
   const baseNode = createDefaultPathNode(parentId);
 
   return withPathNodeContours(
@@ -44,7 +67,9 @@ const createPathNodeFromContour = (
   );
 };
 
-export const expandContourOwnedVectorNode = (node) => {
+export const expandContourOwnedVectorNode = (
+  node: ContourOwnedVectorNode
+): (PathNodeDocument | VectorNodeDocument)[] => {
   const contours = node.contours || [];
 
   if (contours.length === 0) {
@@ -63,10 +88,11 @@ export const expandContourOwnedVectorNode = (node) => {
     ];
   }
 
-  const vectorNode = {
+  const vectorNode: VectorNodeDocument = {
     compoundWrapper: node.compoundWrapper ?? false,
     id: node.id,
     name: node.name,
+    opacity: node.opacity ?? 1,
     parentId: node.parentId || ROOT_PARENT_ID,
     pathComposition: node.pathComposition ?? DEFAULT_VECTOR_PATH_COMPOSITION,
     transform: {

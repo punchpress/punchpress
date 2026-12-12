@@ -1,7 +1,16 @@
+import type { TextNodeDocument } from "@punchpress/punch-schema";
+import type { OpenTypeFont } from "../../fonts/opentype-types";
+import type { Bounds } from "../../primitives/geometry-types";
 import { getBounds, translateContours } from "../../primitives/path-geometry";
 import { layoutGlyphs } from "./warp-layout";
 
-export const measureStraightText = (node, font) => {
+export const measureStraightText = (
+  node: Pick<
+    TextNodeDocument,
+    "characterStyles" | "fontSize" | "text" | "tracking"
+  >,
+  font: OpenTypeFont
+): Bounds => {
   const layout = layoutGlyphs(node, font);
   const mergedContours: ReturnType<typeof translateContours> = [];
 

@@ -1,4 +1,4 @@
-import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import {
   createDefaultGroupNode,
   getNextGroupName,
@@ -7,113 +7,32 @@ import {
   createNodeMap,
   getChildIdsByParent,
   getNodeParentId,
-  getSubtreeNodeIds,
-  getTreeOrderedNodes,
-  isContainerNode,
   isArtboardNode,
+  isContainerNode,
   isGroupNode,
-  isVectorNode,
 } from "../../nodes/node-tree";
+import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
+import {
+  cleanupEmptyGroups,
+  cloneChildIdsByParent,
+  dedupeIds,
+  getExistingNodeIds,
+  getInsertedRootNodeIds,
+  hasAncestor,
+  rebuildNodesFromMaps,
+  removeNodeSubtrees,
+  removeNodeSubtreesWithoutCleanup,
+} from "./node-tree-state-helpers";
 
-const dedupeIds = (nodeIds: string[]): string[] => {
-  return [...new Set(nodeIds.filter(Boolean))];
-};
+type TreeStateSlice = Pick<
+  EditorStoreState,
+  "activeLayerId" | "focusedGroupId" | "nodes" | "selectedNodeIds"
+>;
 
-const cloneChildIdsByParent = (childIdsByParent) => {
-  return new Map(
-    [...childIdsByParent.entries()].map(([parentId, childIds]) => {
-      return [parentId, [...childIds]];
-    })
-  );
-};
-
-// Walks parents through an existing node map instead of rebuilding one.
-const hasAncestor = (nodesById, nodeId, ancestorId) => {
-  let node = nodesById.get(nodeId);
-
-  while (node && getNodeParentId(node) !== ROOT_PARENT_ID) {
-    if (getNodeParentId(node) === ancestorId) {
-      return true;
-    }
-
-    node = nodesById.get(getNodeParentId(node));
-  }
-
-  return false;
-};
-
-const rebuildNodesFromMaps = (nodesById, childIdsByParent) => {
-  return getTreeOrderedNodes(nodesById, childIdsByParent, ROOT_PARENT_ID);
-};
-
-const isRemovableWhenEmpty = (node) => {
-  return isGroupNode(node) || isVectorNode(node);
-};
-
-// Removes empty groups and vectors, then any ancestors they leave empty, in
-// one pass over child counts.
-const cleanupEmptyGroups = (nodes) => {
-  const nodesById = createNodeMap(nodes);
-  const childCounts = new Map<string, number>();
-
-  for (const node of nodes) {
-    const parentId = getNodeParentId(node);
-    childCounts.set(parentId, (childCounts.get(parentId) || 0) + 1);
-  }
-
-  const emptyNodes = nodes.filter((node) => {
-    return isRemovableWhenEmpty(node) && !childCounts.get(node.id);
-  });
-  const removedNodeIds = new Set<string>();
-
-  while (emptyNodes.length > 0) {
-    const node = emptyNodes.pop();
-    removedNodeIds.add(node.id);
-
-    const parentId = getNodeParentId(node);
-    const remainingCount = (childCounts.get(parentId) || 0) - 1;
-    const parentNode = nodesById.get(parentId);
-
-    childCounts.set(parentId, remainingCount);
-
-    if (remainingCount === 0 && isRemovableWhenEmpty(parentNode)) {
-      emptyNodes.push(parentNode);
-    }
-  }
-
-  return removedNodeIds.size === 0
-    ? nodes
-    : nodes.filter((node) => !removedNodeIds.has(node.id));
-};
-
-// Ids that exist in the document, deduplicated in first-seen order.
-const getExistingNodeIds = (state, nodeIds: string[]) => {
-  const availableNodeIds = new Set(state.nodes.map((node) => node.id));
-
-  return dedupeIds(nodeIds).filter((nodeId) => availableNodeIds.has(nodeId));
-};
-
-const removeNodeSubtreesWithoutCleanup = (nodes, nodeIds) => {
-  const removedNodeIdSet = new Set(
-    nodeIds.flatMap((nodeId) => getSubtreeNodeIds(nodes, nodeId))
-  );
-
-  return nodes.filter((node) => !removedNodeIdSet.has(node.id));
-};
-
-const removeNodeSubtrees = (nodes, nodeIds) => {
-  return cleanupEmptyGroups(removeNodeSubtreesWithoutCleanup(nodes, nodeIds));
-};
-
-const getInsertedRootNodeIds = (nodes) => {
-  const insertedNodeIds = new Set(nodes.map((node) => node.id));
-
-  return nodes
-    .filter((node) => !insertedNodeIds.has(node.parentId))
-    .map((node) => node.id);
-};
-
-export const getActiveLayerIdAfterDeletion = (state, nextNodes) => {
+export const getActiveLayerIdAfterDeletion = (
+  state: Pick<EditorStoreState, "activeLayerId" | "nodes">,
+  nextNodes: readonly NodeDocument[]
+): string | null => {
   const nextNodeIds = new Set(nextNodes.map((node) => node.id));
 
   if (state.activeLayerId && nextNodeIds.has(state.activeLayerId)) {
@@ -159,7 +78,10 @@ export const getActiveLayerIdAfterDeletion = (state, nextNodes) => {
   return nextNodes.at(-1)?.id || null;
 };
 
-export const deleteNodeTreeState = (state, nodeIds) => {
+export const deleteNodeTreeState = (
+  state: TreeStateSlice,
+  nodeIds: readonly string[]
+): EditorStorePatch => {
   const nextNodes = removeNodeSubtrees(state.nodes, dedupeIds(nodeIds));
   const nextNodeIds = new Set(nextNodes.map((node) => node.id));
 
@@ -176,7 +98,10 @@ export const deleteNodeTreeState = (state, nodeIds) => {
   };
 };
 
-export const groupNodeTreeState = (state, nodeIds) => {
+export const groupNodeTreeState = (
+  state: Pick<EditorStoreState, "nodes">,
+  nodeIds: readonly string[]
+): EditorStorePatch => {
   const selectedNodeIds = getExistingNodeIds(state, nodeIds);
 
   if (selectedNodeIds.length < 2) {
@@ -249,7 +174,10 @@ export const groupNodeTreeState = (state, nodeIds) => {
   };
 };
 
-export const ungroupNodeTreeState = (state, groupNodeId) => {
+export const ungroupNodeTreeState = (
+  state: Pick<EditorStoreState, "focusedGroupId" | "nodes">,
+  groupNodeId: string
+): EditorStorePatch => {
   const groupNode = state.nodes.find((node) => node.id === groupNodeId);
   if (!isGroupNode(groupNode)) {
     return {};
@@ -303,7 +231,11 @@ export const ungroupNodeTreeState = (state, groupNodeId) => {
   };
 };
 
-export const moveNodeBlocksToBoundaryState = (state, nodeIds, edge) => {
+export const moveNodeBlocksToBoundaryState = (
+  state: Pick<EditorStoreState, "nodes">,
+  nodeIds: readonly string[],
+  edge: "back" | "front"
+): EditorStorePatch => {
   const selectedNodeIds = getExistingNodeIds(state, nodeIds);
 
   if (selectedNodeIds.length === 0) {
@@ -350,11 +282,11 @@ export const moveNodeBlocksToBoundaryState = (state, nodeIds, edge) => {
 };
 
 export const moveNodeBlocksState = (
-  state,
-  nodeIds,
+  state: Pick<EditorStoreState, "focusedGroupId" | "nodes" | "selectedNodeIds">,
+  nodeIds: readonly string[],
   targetParentId = ROOT_PARENT_ID,
-  beforeNodeId = null
-) => {
+  beforeNodeId: string | null = null
+): EditorStorePatch => {
   const movedNodeIds = getExistingNodeIds(state, nodeIds);
 
   if (movedNodeIds.length === 0) {
@@ -477,7 +409,11 @@ export const moveNodeBlocksState = (
   };
 };
 
-export const replaceNodeBlocksState = (state, nodeIds, insertedNodes) => {
+export const replaceNodeBlocksState = (
+  state: Pick<EditorStoreState, "focusedGroupId" | "nodes">,
+  nodeIds: readonly string[],
+  insertedNodes: readonly NodeDocument[]
+): EditorStorePatch => {
   const replacedNodeIds = getExistingNodeIds(state, nodeIds);
 
   if (!(replacedNodeIds.length > 0 && insertedNodes.length > 0)) {
@@ -564,7 +500,11 @@ export const replaceNodeBlocksState = (state, nodeIds, insertedNodes) => {
   };
 };
 
-export const setChildNodeOrderState = (state, parentId, orderedChildIds) => {
+export const setChildNodeOrderState = (
+  state: Pick<EditorStoreState, "nodes">,
+  parentId: string,
+  orderedChildIds: readonly string[]
+): EditorStorePatch => {
   const childIdsByParent = cloneChildIdsByParent(
     getChildIdsByParent(state.nodes)
   );
@@ -588,11 +528,17 @@ export const setChildNodeOrderState = (state, parentId, orderedChildIds) => {
   };
 };
 
-export const setRootNodeOrderState = (state, orderedRootIds) => {
+export const setRootNodeOrderState = (
+  state: Pick<EditorStoreState, "nodes">,
+  orderedRootIds: readonly string[]
+): EditorStorePatch => {
   return setChildNodeOrderState(state, ROOT_PARENT_ID, orderedRootIds);
 };
 
-export const toggleNodeVisibilityTreeState = (state, nodeId) => {
+export const toggleNodeVisibilityTreeState = (
+  state: Pick<EditorStoreState, "nodes">,
+  nodeId: string
+): EditorStorePatch => {
   const node = state.nodes.find((currentNode) => currentNode.id === nodeId);
   if (!node) {
     return {};

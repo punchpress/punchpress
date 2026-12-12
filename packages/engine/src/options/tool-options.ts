@@ -1,3 +1,4 @@
+import type { Editor } from "../editor";
 import { RASTER_BRUSH_PRESETS } from "../raster/brush-preset";
 import { BRUSH_SIZE_RANGE } from "../tools/brush-settings";
 import type { OptionGroup, OptionSpec } from "./option-types";
@@ -6,10 +7,10 @@ import { SELECTION_TOOL_OPTIONS } from "./selection-tool-options";
 
 // Tool options read and write existing editor state; they never touch history.
 export interface ToolOption {
-  get(editor): unknown;
+  get(editor: Editor): unknown;
   /** Absent options are left out of the group and ignore `setOption`. */
-  isAvailable?(editor): boolean;
-  set(editor, value: unknown): void;
+  isAvailable?(editor: Editor): boolean;
+  set(editor: Editor, value: unknown): void;
   spec: OptionSpec;
 }
 
@@ -17,7 +18,7 @@ export interface ToolOptionsEntry {
   label: string;
   options: readonly ToolOption[];
   // Store slices the options read; an unchanged list returns the cached group.
-  watch(editor): readonly unknown[];
+  watch(editor: Editor): readonly unknown[];
 }
 
 const percent = (id: string, label: string, extra = {}): OptionSpec => ({
@@ -73,29 +74,36 @@ const BRUSH_SPECS: readonly OptionSpec[] = [
   percent("angleJitter", "Angle jitter", { advanced: true }),
 ];
 
-const brushOption = (toolId: "brush" | "eraser", spec: OptionSpec) => {
+const brushOption = (
+  toolId: "brush" | "eraser",
+  spec: OptionSpec
+): ToolOption => {
   if (spec.id === "preset") {
     return {
-      get: (editor) => editor.getBrushToolPresetId(toolId),
-      set: (editor, value) => editor.selectBrushPreset(value, toolId),
+      get: (editor: Editor) => editor.getBrushToolPresetId(toolId),
+      set: (editor: Editor, value: unknown) =>
+        editor.selectBrushPreset(value, toolId),
       spec,
     };
   }
 
   return {
-    get: (editor) => editor.getBrushToolSettings(toolId)?.[spec.id],
-    set: (editor, value) =>
+    get: (editor: Editor) => editor.getBrushToolSettings(toolId)?.[spec.id],
+    set: (editor: Editor, value: unknown) =>
       editor.setBrushSettings({ [spec.id]: value }, toolId),
     spec,
   };
 };
 
-const brushEntry = (toolId: "brush" | "eraser", label: string) => ({
+const brushEntry = (
+  toolId: "brush" | "eraser",
+  label: string
+): ToolOptionsEntry => ({
   label,
   options: BRUSH_SPECS.filter(
     (spec) => toolId === "brush" || spec.id !== "color"
   ).map((spec) => brushOption(toolId, spec)),
-  watch: (editor) => [
+  watch: (editor: Editor) => [
     editor.getBrushToolSettings(toolId),
     editor.getBrushToolPresetId(toolId),
   ],
@@ -140,7 +148,7 @@ const groupCache = new WeakMap<
 >();
 
 export const getToolOptions = (
-  editor,
+  editor: Editor,
   toolId: string = editor.activeTool
 ): OptionGroup | null => {
   const entry = TOOL_OPTIONS[toolId];
@@ -153,7 +161,10 @@ export const getToolOptions = (
   const cache = groupCache.get(editor) ?? new Map();
   const cached = cache.get(toolId);
 
-  if (cached && cached.deps.every((dep, index) => dep === deps[index])) {
+  if (
+    cached &&
+    cached.deps.every((dep: unknown, index: number) => dep === deps[index])
+  ) {
     return cached.group;
   }
 
@@ -174,7 +185,7 @@ export const getToolOptions = (
 };
 
 export const getToolOption = (
-  editor,
+  editor: Editor,
   toolId: string,
   optionId: string
 ): ToolOption | null => {

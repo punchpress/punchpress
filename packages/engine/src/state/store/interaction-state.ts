@@ -18,7 +18,9 @@ export const enterTextEditingInteractionState = () => {
   };
 };
 
-export const enterPathEditingInteractionState = (nodeId) => {
+export const enterPathEditingInteractionState = (
+  nodeId: string | null | undefined
+) => {
   return {
     ...resetTransientCanvasInteractionState(),
     pathEditingNodeId: nodeId || null,

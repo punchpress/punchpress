@@ -1,5 +1,7 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { getAppearanceTargetNodeIds } from "../appearance/appearance-commands";
 import { getNodeAppearance } from "../appearance/node-appearance";
+import type { Editor } from "../editor";
 import { getPropertyDescriptor } from "../inspection/property-descriptors";
 import { getCachedSelectionPropertiesSnapshot } from "../inspection/selection-properties";
 import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
@@ -47,7 +49,7 @@ const groupsCache = new WeakMap<
   { activeTool: string; groups: OptionGroup[]; snapshot: unknown }
 >();
 
-export const getSelectionOptions = (editor): OptionGroup[] => {
+export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
   const activeTool = editor.activeTool;
 
   if (!SELECTING_TOOLS.has(activeTool) || editor.selectedNodeIds.length === 0) {
@@ -57,7 +59,11 @@ export const getSelectionOptions = (editor): OptionGroup[] => {
   const snapshot = getCachedSelectionPropertiesSnapshot(editor);
   const cached = groupsCache.get(editor);
 
-  if (cached?.snapshot === snapshot && cached.activeTool === activeTool) {
+  if (
+    cached &&
+    cached.snapshot === snapshot &&
+    cached.activeTool === activeTool
+  ) {
     return cached.groups;
   }
 
@@ -81,7 +87,7 @@ export const getSelectionOptions = (editor): OptionGroup[] => {
 };
 
 // The first fill's color, present only when every target's first fill is solid.
-export const getFillColorState = (editor): OptionState | null => {
+export const getFillColorState = (editor: Editor): OptionState | null => {
   const nodeIds = getAppearanceTargetNodeIds(editor, editor.selectedNodeIds);
   const fills = nodeIds.map((nodeId) => {
     return getNodeAppearance(editor.getNode(nodeId)).fills[0];
@@ -107,7 +113,7 @@ export const getFillColorState = (editor): OptionState | null => {
 };
 
 const getPropertyOptionState = (
-  editor,
+  editor: Editor,
   property: { id: string; isMixed: boolean; value: unknown } | undefined
 ): OptionState | null => {
   const descriptor = property ? getPropertyDescriptor(property.id) : null;
@@ -135,10 +141,12 @@ const getPropertyOptionState = (
 };
 
 // The tightest corner limit across the selected shapes.
-const getCornerRadiusMax = (editor) => {
+const getCornerRadiusMax = (editor: Editor) => {
   const maxes = editor.selectedNodes
-    .map((node) => getShapeCornerRadiusSummary(node)?.max)
-    .filter((max) => typeof max === "number");
+    .map((node: NodeDocument) => getShapeCornerRadiusSummary(node)?.max)
+    .filter(
+      (max: number | undefined): max is number => typeof max === "number"
+    );
 
   return maxes.length > 0 ? Math.min(...maxes) : undefined;
 };

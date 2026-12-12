@@ -1,5 +1,9 @@
 import { BRUSH_SIZE_RANGE } from "../tools/brush-settings";
-import { getSelectionModeSetting } from "../tools/selection/selection-tool-settings";
+import {
+  getSelectionModeSetting,
+  type MagneticLassoSettings,
+  type SelectionToolSettings,
+} from "../tools/selection/selection-tool-settings";
 import type { OptionSpec } from "./option-types";
 import type { ToolOption, ToolOptionsEntry } from "./tool-options";
 
@@ -32,7 +36,10 @@ const SAMPLE_ALL_LAYERS_SPEC: OptionSpec = {
   label: "Sample all layers",
 };
 
-const setting = (key: string, spec: OptionSpec): ToolOption => ({
+const setting = (
+  key: keyof SelectionToolSettings,
+  spec: OptionSpec
+): ToolOption => ({
   get: (editor) => editor.selectionToolSettings[key],
   set: (editor, value) => editor.setSelectionToolSettings({ [key]: value }),
   spec,
@@ -51,9 +58,10 @@ const modeOption = (toolId: string): ToolOption => {
 };
 
 // `magneticWidth` → `magnetic.width`; shown only for the Magnetic Lasso.
-const magneticOption = (spec: OptionSpec): ToolOption => {
-  const key = spec.id.replace("magnetic", "").toLowerCase();
-
+const magneticOption = (
+  key: keyof MagneticLassoSettings,
+  spec: OptionSpec
+): ToolOption => {
   return {
     get: (editor) => editor.selectionToolSettings.magnetic[key],
     isAvailable: (editor) =>
@@ -88,7 +96,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
       }),
       setting("feather", FEATHER_SPEC),
       setting("antiAlias", ANTI_ALIAS_SPEC),
-      magneticOption({
+      magneticOption("width", {
         id: "magneticWidth",
         kind: "range",
         label: "Width",
@@ -97,7 +105,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
         step: 1,
         unit: "px",
       }),
-      magneticOption({
+      magneticOption("contrast", {
         id: "magneticContrast",
         kind: "range",
         label: "Contrast",
@@ -106,7 +114,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
         step: 0.01,
         unit: "percent",
       }),
-      magneticOption({
+      magneticOption("frequency", {
         id: "magneticFrequency",
         kind: "range",
         label: "Frequency",

@@ -1,22 +1,34 @@
+import type {
+  NodeDocument,
+  VectorContourDocument,
+} from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
+import type {
+  LegacyVectorNodeWithContours,
+  PathEditingPointRef,
+} from "../../nodes/node-capabilities-types";
 import { buildPathNodeGeometry } from "../../nodes/path/path-engine";
 import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import { buildVectorNodeGeometry } from "../../nodes/vector/vector-engine";
 import { measurePerf } from "../../perf/perf-hooks";
 import { PERF_SPANS } from "../../perf/perf-labels";
+import type { Point } from "../../primitives/geometry-types";
 import { getNodeTransformForPinnedWorldPoint } from "../../primitives/rotation";
 import { toPathPointKey } from "../../state/store/path/path-point-selection";
 
+interface UpdateVectorContoursOptions {
+  pinnedLocalPoint?: Point | null;
+  pinnedWorldPoint?: Point | null;
+}
+
 export const updateVectorContours = (
-  editor,
-  nodeId,
-  contours,
+  editor: Editor,
+  nodeId: string,
+  contours: VectorContourDocument[],
   {
     pinnedLocalPoint = null,
     pinnedWorldPoint = null,
-  }: {
-    pinnedLocalPoint?: { x: number; y: number } | null;
-    pinnedWorldPoint?: { x: number; y: number } | null;
-  } = {}
+  }: UpdateVectorContoursOptions = {}
 ) => {
   return measurePerf(PERF_SPANS.pathContoursUpdate, () =>
     updateVectorContoursImpl(editor, nodeId, contours, {
@@ -27,16 +39,13 @@ export const updateVectorContours = (
 };
 
 const updateVectorContoursImpl = (
-  editor,
-  nodeId,
-  contours,
+  editor: Editor,
+  nodeId: string,
+  contours: VectorContourDocument[],
   {
     pinnedLocalPoint = null,
     pinnedWorldPoint = null,
-  }: {
-    pinnedLocalPoint?: { x: number; y: number } | null;
-    pinnedWorldPoint?: { x: number; y: number } | null;
-  } = {}
+  }: UpdateVectorContoursOptions = {}
 ) => {
   const node = editor.getNode(nodeId);
 
@@ -50,7 +59,7 @@ const updateVectorContoursImpl = (
     }
 
     editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode) => {
+      editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
         if (currentNode.type !== "path") {
           return currentNode;
         }
@@ -61,7 +70,7 @@ const updateVectorContoursImpl = (
         };
         const nextGeometry = buildPathNodeGeometry(nextNode);
         const nextTransform =
-          nextGeometry.bbox && pinnedLocalPoint && pinnedWorldPoint
+          nextGeometry?.bbox && pinnedLocalPoint && pinnedWorldPoint
             ? getNodeTransformForPinnedWorldPoint(
                 nextNode,
                 nextGeometry.bbox,
@@ -90,18 +99,18 @@ const updateVectorContoursImpl = (
   }
 
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode) => {
+    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
       if (currentNode.type !== "vector") {
         return currentNode;
       }
 
-      const nextNode = {
+      const nextNode: LegacyVectorNodeWithContours = {
         ...currentNode,
         contours,
       };
       const nextGeometry = buildVectorNodeGeometry(nextNode);
       const nextTransform =
-        nextGeometry.bbox && pinnedLocalPoint && pinnedWorldPoint
+        nextGeometry?.bbox && pinnedLocalPoint && pinnedWorldPoint
           ? getNodeTransformForPinnedWorldPoint(
               nextNode,
               nextGeometry.bbox,
@@ -111,21 +120,27 @@ const updateVectorContoursImpl = (
           : null;
 
       return {
+        ...currentNode,
         contours,
         transform: nextTransform
           ? {
               ...currentNode.transform,
               ...nextTransform,
             }
-          : undefined,
-      };
+          : currentNode.transform,
+      } as LegacyVectorNodeWithContours;
     });
   });
 
   return true;
 };
 
-export const updateEditablePath = (editor, nodeId, contours, options?) => {
+export const updateEditablePath = (
+  editor: Editor,
+  nodeId: string,
+  contours: VectorContourDocument[],
+  options?: UpdateVectorContoursOptions
+) => {
   const session = editor.getEditablePathSession(nodeId);
 
   if (!(session && contours)) {
@@ -165,7 +180,11 @@ export const updateEditablePath = (editor, nodeId, contours, options?) => {
   }
 };
 
-export const offsetEditablePathPoints = (contours, points, delta) => {
+export const offsetEditablePathPoints = (
+  contours: readonly VectorContourDocument[],
+  points: readonly PathEditingPointRef[] | null | undefined,
+  delta: Partial<Point>
+) => {
   const pointKeys = new Set(
     (points || []).map((point) => toPathPointKey(point))
   );
@@ -194,7 +213,11 @@ export const offsetEditablePathPoints = (contours, points, delta) => {
   });
 };
 
-export const moveSelectedPathPointsBy = (editor, nodeId, delta) => {
+export const moveSelectedPathPointsBy = (
+  editor: Editor,
+  nodeId: string,
+  delta: Partial<Point>
+) => {
   return measurePerf(PERF_SPANS.pathPointMove, () => {
     const session = editor.getEditablePathSession(nodeId);
     const points = editor.pathEditingPoints;

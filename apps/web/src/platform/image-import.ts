@@ -124,7 +124,7 @@ export const createImageNodeFromDataUrl = async ({
   const size = getNaturalRasterSize(dimensions);
   const imageNode = createDefaultImageNode({
     height: size.height,
-    mimeType,
+    mimeType: mimeType === "image/jpeg" ? "image/jpeg" : "image/png",
     name,
     src,
     width: size.width,

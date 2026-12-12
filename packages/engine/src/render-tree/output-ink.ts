@@ -1,26 +1,32 @@
+import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Bounds } from "../appearance/appearance-types";
+import type { Editor } from "../editor";
 import { getEffectRegion } from "../effects/effect-filter";
 import { getLeafEffectInk } from "../effects/effect-ink";
 import { getNodeEffects } from "../effects/effect-model";
 import { getLeafEffectPresentation } from "../effects/effect-owner";
 import { getNodeFrameFromGeometry } from "../nodes/node-capabilities";
+import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   getNodeRotation,
   getNodeScaleX,
   getNodeScaleY,
 } from "../nodes/text/model";
+import type { HasTransform } from "../primitives/geometry-types";
 
 // What the ink reader needs to know about a document: the canvas reads the
 // editor, export reads a parsed document and its built geometry.
 export interface InkSource {
   getChildNodeIds: (nodeId: string) => readonly string[];
-  getNode: (nodeId: string) => any;
-  getRenderFrame: (nodeId: string) => { bounds: Bounds } | null | undefined;
-  getRenderGeometry: (nodeId: string) => any;
+  getNode: (nodeId: string) => NodeDocument | null | undefined;
+  getRenderFrame: (
+    nodeId: string
+  ) => { bounds: Bounds | null } | null | undefined;
+  getRenderGeometry: (nodeId: string) => NodeRenderGeometry | null | undefined;
   isVisible: (nodeId: string) => boolean;
 }
 
-export const getEditorInkSource = (editor): InkSource => ({
+export const getEditorInkSource = (editor: Editor): InkSource => ({
   getChildNodeIds: (nodeId) => editor.getChildNodeIds(nodeId),
   getNode: (nodeId) => editor.getNode(nodeId),
   // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- ink rotates the unrotated box itself
@@ -32,9 +38,9 @@ export const getEditorInkSource = (editor): InkSource => ({
 // Export's source: the exported nodes in paint order and their built
 // geometry. Frames come from the same capability the editor uses.
 export const getDocumentInkSource = (
-  nodes: readonly any[],
-  geometryById: Map<string, any>,
-  getNode: (nodeId: string) => any
+  nodes: readonly NodeDocument[],
+  geometryById: Map<string, NodeRenderGeometry | null>,
+  getNode: (nodeId: string) => NodeDocument | null | undefined
 ): InkSource => {
   const childIds = new Map<string, string[]>();
 
@@ -87,7 +93,7 @@ export const createOutputInkReader = (source: InkSource) => {
     return ink;
   };
 
-  const readContainer = (nodeId: string, node) => {
+  const readContainer = (nodeId: string, node: NodeDocument) => {
     const children = source
       .getChildNodeIds(nodeId)
       .filter((childId) => source.isVisible(childId))
@@ -106,7 +112,7 @@ export const createOutputInkReader = (source: InkSource) => {
     return effects.length > 0 ? getEffectRegion(effects, content) : content;
   };
 
-  const readLeaf = (nodeId: string, node) => {
+  const readLeaf = (nodeId: string, node: NodeDocument | null | undefined) => {
     // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- rotated by transformAboutCenter below
     const frame = source.getRenderFrame(nodeId)?.bounds;
 
@@ -128,11 +134,13 @@ export const createOutputInkReader = (source: InkSource) => {
 
     // The frame is the node-local box placed in the stage, then rotated and
     // scaled about its center.
-    return transformAboutCenter(
-      shiftBounds(out, frame.minX - local.minX, frame.minY - local.minY),
-      frame,
-      node
-    );
+    return "transform" in node
+      ? transformAboutCenter(
+          shiftBounds(out, frame.minX - local.minX, frame.minY - local.minY),
+          frame,
+          node
+        )
+      : shiftBounds(out, frame.minX - local.minX, frame.minY - local.minY);
   };
 
   return read;
@@ -146,7 +154,11 @@ const shiftBounds = (bounds: Bounds, dx: number, dy: number): Bounds => ({
   minY: bounds.minY + dy,
 });
 
-const transformAboutCenter = (bounds: Bounds, frame: Bounds, node): Bounds => {
+const transformAboutCenter = (
+  bounds: Bounds,
+  frame: Bounds,
+  node: HasTransform
+): Bounds => {
   const rotation = ((getNodeRotation(node) || 0) * Math.PI) / 180;
   const scaleX = getNodeScaleX(node) ?? 1;
   const scaleY = getNodeScaleY(node) ?? 1;
