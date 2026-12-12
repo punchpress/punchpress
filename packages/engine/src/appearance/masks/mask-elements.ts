@@ -18,19 +18,14 @@ import { buildPixelMask } from "./pixel-mask";
 import { applyClip, buildVectorMask } from "./vector-mask";
 
 interface MaskTarget {
-  // Everything the masked content can paint, in content space.
   content: Bounds;
   editable?: boolean;
-  // A mask's own space into content space.
   getToContent: (mask: PixelMaskPlan | VectorMaskPlan) => Matrix;
   makeId: (key: string) => string;
   ownerKey: string;
   resolveMaskHref?: (src: string) => string;
 }
 
-// Wraps content in its masks, inside effects and opacity: the layer mask,
-// then the vector mask. Each is one definition plus one group that applies
-// it, in content space.
 export const wrapMaskElements = (
   children: SvgElement[],
   plan: MaskPlan | null,

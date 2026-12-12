@@ -249,8 +249,6 @@ export const buildCircleTextGeometry = (
   };
 };
 
-// translate(x y) rotate(deg) translate(shift shiftY), from the same rounded values
-// the glyph's transform string uses, so paint servers can undo it exactly.
 const getGlyphLayoutMatrix = (
   x: number,
   y: number,

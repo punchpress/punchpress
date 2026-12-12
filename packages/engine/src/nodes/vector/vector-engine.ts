@@ -43,8 +43,6 @@ const commandsToPathData = (commands: readonly PathCommand[]) => {
     .join(" ");
 };
 
-// Contours carry only what geometry needs: the fill rule plus paint presence and
-// stroke reach for bounds and hit testing (see getPaintHitStyle).
 const getContourStyle = (contour: VectorContourWithStyle) => {
   const paint = contour.appearance
     ? getPaintHitStyle(contour, contour.closed !== false)
@@ -122,7 +120,6 @@ export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
       stroke: path.stroke,
     })
   );
-  // Rendered paths are geometry only; the appearance plan supplies paint.
   const renderedPaths = paths.map(({ closed, d, fillRule, key }) => ({
     closed,
     d,
@@ -143,8 +140,6 @@ export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
   });
 };
 
-// Unstroked bounds of editable contours, flattened exactly as vector geometry
-// is, so live shapes and the paths they convert into share one paint box.
 export const getContoursPaintBox = (
   contours: readonly VectorContourDocument[]
 ): Bounds | null => {

@@ -4,9 +4,6 @@ import type { AppearancePath } from "./appearance-types";
 
 type StyledPath = AppearancePath & { styleNodeId?: string };
 
-// The painted object that renders `nodeId`'s stack. A compound or boolean
-// vector paints its compiled result with a child's stack, so the parent
-// vector's objects are checked first.
 export const getRenderedAppearanceObject = (editor: Editor, nodeId: string) => {
   for (const ownerId of getAppearanceOwnerIds(editor, nodeId)) {
     const object = buildAppearanceObjects(
@@ -23,8 +20,6 @@ export const getRenderedAppearanceObject = (editor: Editor, nodeId: string) => {
   return null;
 };
 
-// The geometry paths painted with `nodeId`'s stack: the paths of its rendered
-// object, read without building paint objects or passes.
 export const getRenderedAppearancePaths = (editor: Editor, nodeId: string) => {
   for (const ownerId of getAppearanceOwnerIds(editor, nodeId)) {
     const paths: readonly StyledPath[] | undefined = editor.getNode(ownerId)

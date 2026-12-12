@@ -18,15 +18,11 @@ export interface SvgContent {
 
 interface CachedSvg {
   content: SvgContent;
-  // The paint nodes the markup read (a vector container's child paths), so a
-  // child color edit rebuilds it even though geometry and owner are unchanged.
   reads: [string, unknown][];
 }
 
 const svgByGeometry = new WeakMap<object, WeakMap<object, CachedSvg>>();
 
-// Leaf artwork as a standalone SVG document. Appearance only: masks,
-// shadows, and opacity composite on the canvas.
 export const getSvgContent = (
   paintNode: NodeDocument,
   geometry: NodeRenderGeometry,

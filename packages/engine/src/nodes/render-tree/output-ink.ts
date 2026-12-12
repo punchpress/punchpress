@@ -10,8 +10,6 @@ import type { NodeRenderGeometry } from "../node-capabilities-types";
 import type { HasTransform } from "../primitives/geometry-types";
 import { getNodeRotation, getNodeScaleX, getNodeScaleY } from "../text/model";
 
-// What the ink reader needs to know about a document: the canvas reads the
-// editor, export reads a parsed document and its built geometry.
 export interface InkSource {
   getChildNodeIds: (nodeId: string) => readonly string[];
   getNode: (nodeId: string) => NodeDocument | null | undefined;
@@ -31,8 +29,6 @@ export const getEditorInkSource = (editor: Editor): InkSource => ({
   isVisible: (nodeId) => editor.isNodeEffectivelyVisible(nodeId),
 });
 
-// Export's source: the exported nodes in paint order and their built
-// geometry. Frames come from the same capability the editor uses.
 export const getDocumentInkSource = (
   nodes: readonly NodeDocument[],
   geometryById: Map<string, NodeRenderGeometry | null>,
@@ -66,10 +62,6 @@ export const getDocumentInkSource = (
   };
 };
 
-// World-space (stage) output ink: everything a node paints, including its own
-// and its descendants' shadows, as an axis-aligned box. Conservative; feeds
-// group filter regions. One reader per render-tree build or export, memoized
-// by id.
 export const createOutputInkReader = (source: InkSource) => {
   const cache = new Map<string, Bounds | null>();
 
@@ -128,8 +120,6 @@ export const createOutputInkReader = (source: InkSource) => {
       ? getEffectRegion(presentation.effects, presentation.ink)
       : (getLeafEffectInk(node, geometry) ?? local);
 
-    // The frame is the node-local box placed in the stage, then rotated and
-    // scaled about its center.
     return "transform" in node
       ? transformAboutCenter(
           shiftBounds(out, frame.minX - local.minX, frame.minY - local.minY),

@@ -7,8 +7,6 @@ import {
 } from "./mask-filter";
 import type { PixelMaskPlan } from "./mask-plan";
 
-// feImage puts the pixels at `bounds`; `outside = 255` floods 1 outside
-// them (flood out the inverted pixels), then blur, then density.
 export const buildPixelMask = (
   plan: PixelMaskPlan,
   target: MaskSpaceTarget,

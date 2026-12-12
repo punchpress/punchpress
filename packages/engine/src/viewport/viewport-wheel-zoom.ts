@@ -97,7 +97,6 @@ export const zoomViewportFromWheel = (
     return false;
   }
 
-  // Reuse begins before the camera moves, so the first scaled frame reuses.
   editor.beginContinuousZoom("wheel");
 
   return applyViewport(editor, nextViewport);

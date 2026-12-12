@@ -21,9 +21,6 @@ interface MaskStrokeInput {
   settings: RasterStrokeSettings;
 }
 
-// One Brush or Eraser stroke on a layer mask: one undo step whose effect
-// patches exactly the pixels the stroke changed. The first stroke to reach
-// an unpainted mask allocates its pixels in the same step.
 export class MaskStrokeSession {
   readonly preservePointerSamples = true;
   readonly ready = Promise.resolve();
@@ -39,7 +36,6 @@ export class MaskStrokeSession {
     const node = input.editor.getNode(input.nodeId) as MaskableNode | null;
     const mask = node?.mask;
 
-    // Pixels the editor cannot decode (a host URL) are left alone.
     if (
       !(node && mask) ||
       (mask.src && !input.editor.maskSurfaces.get(node.id, mask))
@@ -115,8 +111,6 @@ export class MaskStrokeSession {
     this.ended = true;
     const { patch } = this.stroke.commit();
 
-    // A stroke that changed no pixels leaves no step, and drops the
-    // allocation its first dab may have made.
     if (patch) {
       this.editor.commitHistoryStep(this.historyMark, patch);
     } else {
@@ -147,8 +141,6 @@ export class MaskStrokeSession {
   }
 }
 
-// The plane the stroke paints: the resident one, or on an unpainted mask a
-// new one at the allocation bounds, recorded in the stroke's undo step.
 const resolvePlane = (editor: Editor, nodeId: string, bounds: RasterRect) => {
   const existingNode = editor.getNode(nodeId) as MaskableNode | null;
   const resident = editor.maskSurfaces.get(nodeId, existingNode?.mask);

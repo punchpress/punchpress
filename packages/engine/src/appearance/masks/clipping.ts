@@ -7,15 +7,9 @@ interface ClipFields {
   type: string;
 }
 
-// The one rule for what a clipped layer can clip to: its nearest unclipped
-// sibling below, unless that is an artboard. With no such base it paints
-// unclipped, so the flag is dropped.
 export const canBeClipBase = (node: { type: string }) =>
   node.type !== "artboard";
 
-// Every document write passes through here (like vector-child effects), so
-// reorders, deletes, pastes, and loads never leave a flag without a base;
-// clipped layers whose base goes away clip to the next base below.
 export const withoutOrphanClipFlags = <TNode extends object>(
   nodes: TNode[]
 ): TNode[] => {
@@ -37,10 +31,6 @@ export const withoutOrphanClipFlags = <TNode extends object>(
   return next ?? nodes;
 };
 
-// ⌥⌘G. Clips every target to the layer below it, or when all are already
-// clipped, releases them. Releasing a layer in the middle of a clip group
-// also releases the clipped layers above it (they would otherwise clip to
-// it), as in Photoshop.
 export const toggleClipping = (
   editor: Editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
@@ -72,8 +62,6 @@ export const toggleClipping = (
   return true;
 };
 
-// What ⌥⌘G would do to these layers: the menu label, or null when none can
-// clip.
 export const getClippingAction = (
   editor: Editor,
   nodeIds: readonly string[] = editor.selectedNodeIds
@@ -99,7 +87,6 @@ const getClipTargets = (
   return targets.filter((node) => hasClipBase(editor, node, targetIds));
 };
 
-// Whether `node` would have a base once `targetIds` are clipped.
 const hasClipBase = (
   editor: Editor,
   node: MaskableNode,

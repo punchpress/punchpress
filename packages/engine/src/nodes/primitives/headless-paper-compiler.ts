@@ -16,8 +16,6 @@ export const createHeadlessPaperCompiler = () => {
   return {
     run: <Result>(render: (scope: any) => Result) => {
       const nextScope = getScope();
-      // Paper creates items in the active scope; another scope (an SVG
-      // import) may have been activated since this one was.
       nextScope.activate();
       nextScope.project.clear();
 

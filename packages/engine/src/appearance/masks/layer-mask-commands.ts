@@ -17,9 +17,6 @@ import { getSelectionCoverage } from "./mask-selection";
 import { getContentMatrix } from "./mask-space";
 import { getMaskableNode, type MaskableNode } from "./mask-target";
 
-// 8-bit selection coverage and where its pixels sit: `matrix` takes coverage
-// pixel (column, row) to document space. `getSelectionCoverage` adapts the
-// Pixel Selection.
 export interface SelectionCoverage extends ValueGrid {
   matrix: Matrix;
 }
@@ -33,8 +30,6 @@ export type MaskSource =
 
 const UNPAINTED_BOUNDS = { height: 0, width: 0, x: 0, y: 0 };
 
-// Adds a layer mask and makes it the edit target, as Photoshop does. Reveal
-// and Hide allocate no pixels until the first stroke.
 export const addMask = (
   editor: Editor,
   from: MaskSource,
@@ -80,8 +75,6 @@ export const canAddMask = (
   );
 };
 
-// Photoshop's Add Layer Mask with a selection: Reveal Selection, which
-// consumes the selection in the same undo step.
 const addMaskFromSelection = (editor: Editor, node: MaskableNode) => {
   const coverage = getSelectionCoverage(editor, node.id);
 
@@ -125,8 +118,6 @@ export const setMask = (
   );
 };
 
-// Destructive, like Photoshop: painted values flip in place (inverting is
-// its own undo) and Reveal All becomes Hide All.
 export const invertMask = (
   editor: Editor,
   nodeId: string | null | undefined = editor.activeLayerId

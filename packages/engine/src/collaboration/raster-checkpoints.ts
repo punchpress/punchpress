@@ -1,17 +1,16 @@
-import {
-  type AssetRecord,
-  AssetRecordType,
-  type NodeRecord,
-  type PunchRecord,
-  type PunchStore,
+import type {
+  NodeRecord,
+  PunchRecord,
+  PunchStore,
 } from "@punchpress/punch-schema";
 import type { RecordsDiff } from "@punchpress/store";
 import type { AssetManager } from "../document/assets/asset-manager";
 import type { HistoryEffect } from "../history/history-manager";
+import { snapshotRasterNode } from "../raster/snapshot-raster-node";
 import {
-  type RasterNodeSnapshot,
-  snapshotRasterNode,
-} from "../raster/snapshot-raster-node";
+  createCheckpointAsset,
+  getRepointedRasterIds,
+} from "./raster-checkpoint-helpers";
 
 const DEFAULT_IDLE_MS = 1500;
 const MAX_RETRY_MS = 30_000;
@@ -32,17 +31,10 @@ interface CheckpointEditor {
   store: PunchStore;
 }
 
-// Decision 7 of the sync design: painting stays resident and local, and a
-// room sees committed pixels only at an idle checkpoint. Each local pixel
-// change bumps the node's revision; `idleMs` after the last change every
-// changed node is encoded once, uploaded, and written as a new asset plus
-// the node's `assetId`, outside undo. A node that changed again while its
-// encode or upload ran keeps its newer revision and is published next time.
 export class RasterCheckpoints {
   private readonly changed = new Map<string, number>();
   private readonly editor: CheckpointEditor;
   private enabled = false;
-  // Consecutive passes with a failed upload; each doubles the next delay.
   private failures = 0;
   private idleMs = DEFAULT_IDLE_MS;
   private inFlight: Promise<void> | null = null;
@@ -75,8 +67,6 @@ export class RasterCheckpoints {
     this.schedule();
   }
 
-  // Undo and redo of a pixel edit change resident pixels without a record
-  // diff, so the effect itself reports the change.
   track(nodeId: string, effect: HistoryEffect): HistoryEffect {
     return {
       redo: () => {
@@ -90,7 +80,6 @@ export class RasterCheckpoints {
     };
   }
 
-  // Publishes now (save). Skipped while a raster gesture is open.
   async flush() {
     if (!this.enabled) {
       return;
@@ -173,7 +162,6 @@ export class RasterCheckpoints {
       return;
     }
 
-    // Disabled (left the room) or disposed while encoding.
     if (!this.enabled || this.changed.get(nodeId) !== revision) {
       return;
     }
@@ -232,11 +220,6 @@ export class RasterCheckpoints {
     );
   }
 
-  // A peer's checkpoint (or crop) points a node at new pixels: drop the
-  // resident surface so it decodes them, unless this editor holds pixels
-  // the room has not seen yet. Those win at its own next checkpoint. A
-  // removed node's surface goes too, so a peer re-adding the node (undo of
-  // a delete) decodes the pixels it points at.
   private redrawRemoteRasters(changes: RecordsDiff<PunchRecord>) {
     const surface = this.editor.rasterSurface;
 
@@ -269,62 +252,3 @@ export class RasterCheckpoints {
     }
   }
 }
-
-const getRepointedRasterIds = (
-  store: PunchStore,
-  updated: Record<string, [PunchRecord, PunchRecord]>
-) => {
-  const nodeIds = new Set<string>();
-  const assetIds = new Set<string>();
-
-  for (const [from, to] of Object.values(updated)) {
-    if (
-      to.typeName === "node" &&
-      to.type === "image" &&
-      from.typeName === "node" &&
-      from.type === "image" &&
-      from.assetId !== to.assetId
-    ) {
-      nodeIds.add(to.id);
-    }
-
-    if (
-      to.typeName === "asset" &&
-      from.typeName === "asset" &&
-      from.props.src !== to.props.src
-    ) {
-      assetIds.add(to.id);
-    }
-  }
-
-  if (assetIds.size > 0) {
-    for (const record of Object.values(store.getRecords())) {
-      if (
-        record.typeName === "node" &&
-        record.type === "image" &&
-        assetIds.has(record.assetId)
-      ) {
-        nodeIds.add(record.id);
-      }
-    }
-  }
-
-  return nodeIds;
-};
-
-const createCheckpointAsset = (
-  node: { name?: string },
-  snapshot: RasterNodeSnapshot
-): AssetRecord => ({
-  id: AssetRecordType.createId(),
-  meta: {},
-  props: {
-    h: snapshot.pixelHeight,
-    mimeType: "image/png",
-    name: node.name || "Image",
-    src: snapshot.src,
-    w: snapshot.pixelWidth,
-  },
-  type: "image",
-  typeName: "asset",
-});

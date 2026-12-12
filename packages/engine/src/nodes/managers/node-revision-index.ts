@@ -1,10 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import { getNodeParentId } from "../node-tree";
 
-// Tracks which nodes changed between node-tree syncs so render clients can
-// invalidate one node's art instead of every node on any document change.
-// Revisions come from one monotonic counter, so the max of several revisions
-// changes whenever any of them does.
 export class NodeRevisionIndex {
   nodeRevisionById = new Map<string, number>();
   revision = 0;
@@ -55,8 +51,6 @@ export class NodeRevisionIndex {
     const revision = ++this.revision;
 
     for (const nodeId of changedIds) {
-      // A deleted container is listed when its child list disappears; its
-      // entries were released above.
       if (!nodesById.has(nodeId)) {
         continue;
       }
@@ -69,9 +63,6 @@ export class NodeRevisionIndex {
     }
   }
 
-  // Changes when the node, any descendant, any child order beneath it, or any
-  // ancestor node changes. Ancestors carry visibility, clipping, and artboard
-  // frames that descendant art reads.
   getArtRevision(nodesById: Map<string, NodeDocument>, nodeId: string) {
     let revision = this.subtreeRevisionById.get(nodeId) ?? 0;
     let node = nodesById.get(nodeId);

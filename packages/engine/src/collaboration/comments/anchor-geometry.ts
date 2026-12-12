@@ -12,19 +12,10 @@ import {
 } from "../../nodes/primitives/rotation";
 import { getSelectionPreviewDelta } from "../../selection/queries/node-queries";
 
-// tldraw `thread-state.ts` (`anchorPagePoint`, `impreciseShapePinInset`,
-// `regionAnchorPinCorner`). Shape anchors store a spot normalized to the
-// node's own box and map it through the node's world transform, so pins
-// ride move, resize, rotate and flip. A path inside a vector also rides
-// the vector's own transform. Groups and vectors have no single box; they
-// use their world bounds.
-
 type Point = { x: number; y: number };
 type ShapeAnchor = Extract<CommentAnchor, { type: "shape" }>;
 type RegionAnchor = Extract<CommentAnchor, { type: "region" }>;
 
-// Imprecise pins sit at the node's top-right corner, inset toward its
-// centre by a fixed screen distance.
 const IMPRECISE_SPOT: Point = { x: 1, y: 0 };
 const IMPRECISE_PIN_INSET_PX = 20;
 const REGION_PIN_CORNER: Point = { x: 1, y: 1 };
@@ -34,7 +25,6 @@ interface NodeBox {
   toWorld(spot: Point): Point;
 }
 
-// The world point an anchor stands for, before any screen inset.
 export const getAnchorWorldPoint = (
   editor: Editor,
   anchor: CommentAnchor
@@ -53,8 +43,6 @@ export const getAnchorWorldPoint = (
   }
 };
 
-// Where the pin draws, in world units at the current zoom: imprecise node
-// pins step inward from the corner along the node's own axes.
 export const getAnchorPinPoint = (
   editor: Editor,
   anchor: CommentAnchor
@@ -100,7 +88,6 @@ export const getShapeAnchorAt = (
   };
 };
 
-// The region a drag drew, with the pin at the corner the drag ended on.
 export const getRegionAnchor = (start: Point, end: Point): RegionAnchor => {
   return {
     h: Math.abs(end.y - start.y),
@@ -183,8 +170,6 @@ const getNodeBox = (editor: Editor, nodeId: string): NodeBox | null => {
   };
 };
 
-// Innermost first: the node's own frame, then its vector's (node-queries
-// `getVectorChildPathWorldPoints`).
 const getNodeFrames = (
   editor: Editor,
   node: NodeDocument,
@@ -207,8 +192,6 @@ const getNodeFrames = (
   return frames;
 };
 
-// A live drag moves nodes by a preview delta before it commits; a node
-// inside a dragged group or artboard rides its ancestor's delta.
 const getDragDelta = (editor: Editor, node: NodeDocument): Point => {
   let current: NodeDocument | null | undefined = node;
 

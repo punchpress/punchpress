@@ -94,8 +94,6 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
   type: "path",
 };
 
-// Contour arrays are immutable in the store, so moved or restyled paths
-// reuse the serialized contours of their unchanged geometry.
 const contoursSignatures = new WeakMap<object, string>();
 
 const getContoursSignature = (contours: readonly VectorContourDocument[]) => {

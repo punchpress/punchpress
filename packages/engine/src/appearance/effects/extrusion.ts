@@ -9,8 +9,6 @@ type Cubic = [Point, Point, Point, Point];
 const compiler = createHeadlessPaperCompiler();
 const curvesByPath = new WeakMap<AppearancePath, Cubic[]>();
 
-// Bake glyph placement before sweeping so every letter, including rotated
-// glyphs on a circle, shares one direction in the object's local space.
 const readCurves = (path: AppearancePath): Cubic[] => {
   const cached = curvesByPath.get(path);
   if (cached) return cached;
@@ -56,9 +54,6 @@ const split = ([a, b, c, d]: Cubic, t: number): [Cubic, Cubic] => {
 };
 const cross = (p: Point, v: Point) => p.x * v.y - p.y * v.x;
 
-// Split at tangents parallel to the extrusion. Each piece now sweeps a
-// simple strip. Winding every strip the same way gives their union under
-// nonzero fill, without flattening curves or sampling the depth in pixels.
 const breaks = (curve: Cubic, v: Point) => {
   const [p, q, r, s] = curve.map((point) => cross(point, v));
   const a = s - 3 * r + 3 * q - p,

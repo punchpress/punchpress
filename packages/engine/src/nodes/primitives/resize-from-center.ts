@@ -6,10 +6,6 @@ import type {
 } from "./geometry-types";
 import { getLocalBoundsCenter, getNodeWorldPoint } from "./rotation";
 
-/**
- * Maps a local pointer onto the equivalent edge-anchored pointer so a box
- * resize grows by twice the drag on each axis the handle controls.
- */
 export const getFromCenterPointer = (
   bounds: BoundsEdges,
   pointerLocal: Point,

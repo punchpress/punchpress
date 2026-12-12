@@ -7,10 +7,6 @@ import {
   getThreadStatus,
 } from "./comment-store";
 
-// The pins the canvas draws. Resolved threads hide unless "show resolved" is
-// on or the thread is open; pins on hidden layers hide with them. Imprecise
-// pins share their node's corner, so they fan out in number order.
-
 export interface CommentPin {
   number: number;
   status: CommentThreadStatus;

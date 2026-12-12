@@ -7,10 +7,6 @@ import {
 import { getLeafEffectInk } from "./effect-ink";
 import { getNodeEffects } from "./effect-model";
 
-// The one place renderers learn how a leaf owner composites its effects:
-// canvas shells, dense surfaces, the text-edit preview, and export all ask
-// here, so they cannot disagree. `geometry` is whatever geometry the renderer
-// paints (live preview geometry while editing).
 export const getLeafEffectPresentation = (
   node: NodeDocument | null | undefined,
   geometry: NodeRenderGeometry | null | undefined

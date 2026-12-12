@@ -3,8 +3,6 @@ import type { SvgElement } from "../appearance-elements";
 import type { Bounds } from "../appearance-types";
 import type { DropShadow, Effect } from "./effect-model";
 
-// What an effect owner composites through: its enabled shadows and the
-// conservative ink (owner-local) that feeds them.
 export interface EffectPresentation {
   effects: readonly DropShadow[];
   ink: Bounds;
@@ -15,8 +13,6 @@ const presentations = new WeakMap<
   WeakMap<Bounds, EffectPresentation | null>
 >();
 
-// The owner's effect presentation, or null when nothing would paint. Cached
-// per (effects, ink) identity so renderers can memoize on it.
 export const getEffectPresentation = (
   effects: readonly Effect[],
   ink: Bounds | null
@@ -48,12 +44,6 @@ export const getEffectPresentation = (
   return presentation;
 };
 
-// One SVG filter graph per owner: every shadow branches from SourceAlpha
-// (offset, optional blur, flood, composite) and merges in list order under
-// SourceGraphic (or alone, with `shadowsOnly`, for a clip base whose content
-// paints separately). Blur follows CSS box-shadow: stdDeviation = blur / 2. The
-// region is the ink plus each shadow's offset ink grown by 4σ, in the owner's
-// local coordinates.
 export const buildEffectFilter = (
   { effects, ink }: EffectPresentation,
   id: string,
@@ -153,7 +143,6 @@ export const buildEffectFilter = (
   };
 };
 
-// The owner's output ink: its own ink plus every shadow's support.
 export const getEffectRegion = (
   effects: readonly Effect[],
   ink: Bounds
@@ -164,7 +153,6 @@ export const getEffectRegion = (
   let maxY = ink.maxY;
 
   for (const effect of effects) {
-    // 4σ, plus a unit of slack for rounding the region to 2 decimals.
     const support = effect.kind === "drop-shadow" ? 2 * effect.blur + 1 : 0;
 
     minX = Math.min(minX, ink.minX + effect.x - support);

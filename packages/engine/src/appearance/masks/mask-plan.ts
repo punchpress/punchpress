@@ -17,21 +17,15 @@ export interface Matrix {
   f: number;
 }
 
-// Where a mask's coordinates live. "content": the node's own drawing space
-// (node-local units; an image's sample plane, where its payload is placed;
-// a group's parent space, since groups have identity transforms).
-// "parent": an unlinked mask's captured parent-space placement.
 type MaskSpace = "content" | "parent";
 
 interface MaskShaping {
   density: number;
   feather: number;
-  // Mask space into `space`.
   matrix: Matrix;
   space: MaskSpace;
 }
 
-// A painted layer mask: `src` pixels over `bounds`, `outside` elsewhere.
 export interface PixelMaskPlan extends MaskShaping {
   bounds: LayerMaskDocument["bounds"];
   kind: "pixels";
@@ -39,7 +33,6 @@ export interface PixelMaskPlan extends MaskShaping {
   src: string;
 }
 
-// A mask with the same value everywhere (never painted): just an alpha.
 interface UniformMaskPlan {
   alpha: number;
   kind: "uniform";
@@ -48,7 +41,6 @@ interface UniformMaskPlan {
 export interface VectorMaskPlan extends MaskShaping {
   contours: readonly VectorContourDocument[];
   fillRule: VectorFillRuleDocument;
-  // A hard, full-strength, non-inverted path: a plain clip path.
   hard: boolean;
   invert: boolean;
 }
@@ -58,10 +50,6 @@ export interface MaskPlan {
   vector: VectorMaskPlan | null;
 }
 
-// One resolved mask definition per node, read by every renderer. Null when
-// nothing would change the node's pixels. Alpha = content · layer · vector.
-// `livePixels`: a mask with allocated bounds reads the resident plane, so
-// pixels painted since load (not yet encoded into `src`) still mask.
 export const getMaskPlan = (
   node:
     | NodeDocument
@@ -79,7 +67,6 @@ export const getMaskPlan = (
   return layer || vector ? { layer, vector } : null;
 };
 
-// Density and feather: m' = (1 - d) + d · blur(m, feather / 2).
 const getLayerMaskPlan = (
   mask: LayerMaskDocument | null | undefined,
   livePixels: boolean
@@ -148,10 +135,6 @@ type PaintUnit<TNode extends PaintNode> =
   | { kind: "node"; node: TNode }
   | { base: TNode; clipped: readonly TNode[]; kind: "clip" };
 
-// Groups siblings (bottom first) into paint units. A clip group is a base
-// plus the consecutive `clipped` siblings directly above it. A clipped node
-// with no base below (bottom of its parent, or above an artboard) paints
-// unclipped. An empty base clips its stack to nothing.
 export const getPaintUnits = <TNode extends PaintNode>(
   siblings: readonly TNode[]
 ): PaintUnit<TNode>[] => {

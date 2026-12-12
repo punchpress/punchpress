@@ -15,14 +15,10 @@ interface Box {
   width: number;
 }
 
-// The color a paint shows in single-color surfaces (fallback text, debug
-// summaries): the solid color, or a gradient's first stop.
 export const getPaintPrimaryColor = (paint: PaintDocument) => {
   return paint.kind === "solid" ? paint.color : paint.stops[0].color;
 };
 
-// Solid → linear keeps the color, fading it out left to right; linear → solid
-// keeps the first stop and folds its opacity into the layer.
 export const convertPaint = (
   paint: PaintDocument,
   kind: PaintDocument["kind"]
@@ -52,8 +48,6 @@ export const convertPaint = (
   };
 };
 
-// Clamps and stably sorts stops, keeps known ids, and allocates missing or
-// duplicate ones. Returns null for input that cannot become a valid gradient.
 export const normalizeLinearGradient = (
   paint: LinearGradientPaintDocument
 ): LinearGradientPaintDocument | null => {
@@ -100,8 +94,6 @@ export const normalizeLinearGradient = (
     return null;
   }
 
-  // Array.prototype.sort is stable, so equal offsets keep their order (hard
-  // color edges).
   stops.sort((a, b) => a.offset - b.offset);
 
   return {
@@ -112,7 +104,6 @@ export const normalizeLinearGradient = (
   };
 };
 
-// Color and opacity of the ramp at `offset`, interpolated like SVG stops.
 export const sampleGradient = (
   paint: LinearGradientPaintDocument,
   offset: number
@@ -145,8 +136,6 @@ export const sampleGradient = (
   };
 };
 
-// Adds a stop at `offset` sampled from the current ramp, so the gradient looks
-// the same until the new stop is edited.
 export const insertGradientStop = (
   paint: LinearGradientPaintDocument,
   offset: number
@@ -183,9 +172,6 @@ export const removeGradientStop = (
   return { ...paint, stops: paint.stops.filter((stop) => stop.id !== stopId) };
 };
 
-// Angle in degrees of the gradient direction in node-local units (0 = left to
-// right, 90 = top to bottom), measured through the paint box so rectangular
-// boxes report the angle the user sees.
 export const getGradientAngle = (
   paint: LinearGradientPaintDocument,
   box: Box
@@ -200,9 +186,6 @@ export const getGradientAngle = (
   return normalizeDegrees((Math.atan2(dy, dx) * 180) / Math.PI);
 };
 
-// Rotates the gradient to `angle` about the box center, keeping its physical
-// length, and normalizes the endpoints back into the box's unit space. An axis
-// the box has collapsed stays at its current normalized coordinates.
 export const rotateGradientTo = (
   paint: LinearGradientPaintDocument,
   angle: number,

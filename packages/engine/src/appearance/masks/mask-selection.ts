@@ -19,11 +19,6 @@ import { createMaskPlane, cropPlane, resampleGrid } from "./mask-plane";
 import { getMaskMatrix } from "./mask-space";
 import { getMaskableNode } from "./mask-target";
 
-// Layer masks and Pixel Selections are both 8-bit coverage; these adapters
-// carry one into the other's space through document space.
-
-// The visible Pixel Selection as coverage for a mask on `nodeId`, when that
-// layer sits on the selection's plane.
 export const getSelectionCoverage = (
   editor: Editor,
   nodeId: string
@@ -49,9 +44,6 @@ export const getSelectionCoverage = (
   };
 };
 
-// Photoshop's Load Selection from a layer mask: the mask's own values,
-// `outside` included, on the plane that owns the layer. Enabled, Density,
-// and Feather do not apply. `undefined` when the mask can't load yet.
 export const getLayerMaskSelection = (
   editor: Editor,
   nodeId: string

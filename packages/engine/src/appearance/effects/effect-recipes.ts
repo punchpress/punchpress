@@ -10,8 +10,6 @@ export const EFFECT_RECIPES = [
 ] as const;
 export type EffectRecipe = (typeof EFFECT_RECIPES)[number];
 
-// Recipes resolve once. The document, handles, undo and MCP all see the
-// same editable primitives, with no preset state to keep in sync.
 export const appendEffectRecipe = (
   effects: readonly Effect[],
   recipe: EffectRecipe,

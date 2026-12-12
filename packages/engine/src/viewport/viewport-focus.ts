@@ -45,7 +45,6 @@ export const zoomTo = (editor: Editor, zoom: number) => {
   return true;
 };
 
-// Discrete zoom keeps the viewport center fixed.
 const applyDiscreteZoom = (editor: Editor, zoom: number) => {
   const size = getViewportSize(editor);
   const { x, y, zoom: currentZoom } = editor.viewport;
@@ -84,7 +83,6 @@ const getViewportSize = (editor: Editor) => {
 };
 
 export const cancelPendingViewportFocus = (editor: Editor) => {
-  // Invalidate the request too, so an already-dispatched frame cannot apply it.
   editor.viewportFocusRequest += 1;
 
   if (
@@ -128,9 +126,6 @@ export const scheduleViewportFocus = (
 
     const bounds = getSelectionBounds(editor, visibleNodeIds);
     const hasViewport = Boolean(editor.viewerRef && editor.hostRef);
-    // During tab/canvas mount, node frames can momentarily measure as a
-    // zero-size rect even though geometry reports ready; fitting that rect
-    // pins the viewport to the node center at max zoom.
     const hasMeasurableBounds = Boolean(
       bounds && (bounds.maxX - bounds.minX > 1 || bounds.maxY - bounds.minY > 1)
     );
@@ -145,8 +140,6 @@ export const scheduleViewportFocus = (
     }
 
     if (!hasMeasurableBounds) {
-      // Degenerate bounds get cached by nodes identity; drop the cache so the
-      // next attempt re-measures instead of replaying the stale rect.
       editor.selectionBoundsCache = null;
     }
 
@@ -167,7 +160,6 @@ const isNodeReadyForFocus = (editor: Editor, nodeId: string) => {
     return Boolean(editor.getNodeGeometry(nodeId)?.ready);
   }
 
-  // Groups and vectors have no geometry of their own; their leaves gate focus.
   if (isContentContainerNode(node)) {
     return true;
   }
@@ -177,8 +169,6 @@ const isNodeReadyForFocus = (editor: Editor, nodeId: string) => {
   );
 };
 
-// Vector child paths render through their container's element, so readiness
-// accepts the nearest rendered ancestor.
 const hasRenderedElement = (
   editor: Editor,
   node: NodeDocument | null | undefined

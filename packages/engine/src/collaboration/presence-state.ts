@@ -16,9 +16,6 @@ export interface PresenceState {
   subscribe(listener: () => void): () => void;
 }
 
-// tldraw `createPresenceStateDerivation`, without signals: the person's
-// presence from the editor's pointer and selection. `get` rebuilds only
-// when either changed, and that change is the last activity.
 export const createPresenceState = (
   editor: Editor,
   user: PresenceUser

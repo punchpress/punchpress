@@ -18,16 +18,12 @@ import {
 type EffectPatch = Partial<
   Pick<DropShadow, "blur" | "enabled" | "opacity" | "x" | "y">
 > & {
-  // A CSS color; its alpha is ignored (opacity is patched separately).
   color?: string;
 };
 
 const MAX_BLUR = 1000;
 const MAX_OFFSET = 10_000;
 
-// Effect commands target the nodes that own effects: a vector keeps its own
-// effects (never its child paths), a path inside a vector routes to the
-// vector, and groups own effects directly.
 export const getEffectTargetNodeIds = (editor: Editor, nodeIds: string[]) => {
   const targets = nodeIds.flatMap((nodeId) => {
     const node = editor.getNode(nodeId);
@@ -128,8 +124,6 @@ export const moveEffect = (
   });
 };
 
-// Replaces whole effect stacks (resolving mixed stacks, automation). The
-// input must validate.
 export const setEffects = (
   editor: Editor,
   effects: readonly Effect[],
@@ -148,8 +142,6 @@ export const setEffects = (
   return updateEffects(editor, nodeIds, () => result.data);
 };
 
-// One history step for every target. Targets the update cannot apply to are
-// left unchanged.
 const updateEffects = (
   editor: Editor,
   nodeIds: string[],

@@ -145,8 +145,6 @@ export class NodeTreeManager {
     return false;
   }
 
-  // Content containers expand to their descendant leaves; vectors with
-  // editable contours of their own stay themselves.
   getEffectiveSelectionNodeIds(
     nodes: readonly NodeDocument[],
     nodeIds: readonly string[]
@@ -173,9 +171,6 @@ export class NodeTreeManager {
     return [...new Set(effectiveNodeIds)];
   }
 
-  // Inside a focused group, its descendants are their own targets and
-  // outside nodes resolve to their root ancestor. Otherwise a click targets
-  // the top-level ancestor, stopping beneath an artboard.
   getSelectionTargetNodeId(
     nodes: readonly NodeDocument[],
     nodeId: string | null | undefined,
@@ -254,8 +249,6 @@ export class NodeTreeManager {
     this.labels.reset();
   }
 
-  // Replacement nodes (such as boolean results) keep the generated label of the
-  // node they replace when both share a label family under the same parent.
   inheritGeneratedLayerLabels(
     nodes: readonly NodeDocument[],
     replacements: readonly { fromNodeId: string; toNode: NodeDocument }[]

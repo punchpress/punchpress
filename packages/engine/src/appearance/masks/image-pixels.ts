@@ -8,7 +8,6 @@ import {
   type RgbaPixels,
 } from "./mask-png";
 
-// An image's straight RGBA pixels and the node-local rect they cover.
 export interface ImagePixels extends RgbaPixels {
   bounds: RasterRect;
 }
@@ -20,10 +19,6 @@ const getSourceBounds = (node: ImageNodeDocument): RasterRect => ({
   y: node.baseY ?? 0,
 });
 
-// The resident surface when there is one (it holds unsaved strokes);
-// otherwise the image's PNG. Fully transparent resident pixels take their
-// color from the PNG where it lines up, since Canvas2D stores premultiplied
-// color and loses it.
 export const readImagePixels = (
   editor: Editor,
   node: ImageNodeDocument
@@ -48,10 +43,6 @@ export const readImagePixels = (
   return pixels;
 };
 
-// For images `readImagePixels` cannot read synchronously (a JPEG, or a host
-// URL, with no resident surface). PNG bytes decode in JS, keeping color
-// under transparent pixels; other formats go to the browser's decoder. Null
-// when nothing can decode the image or it fails to load.
 export const decodeImagePixels = async (
   node: ImageNodeDocument
 ): Promise<ImagePixels | null> => {
@@ -94,9 +85,6 @@ const decodeWithBrowser = async (
   return image ? { data: image.data, height, width } : null;
 };
 
-// Writes pixels covering the same rect `readImagePixels` returned. Resident
-// surfaces swap in place and return the undo effect; headless images get a
-// new PNG in the same history step.
 export const writeImagePixels = (
   editor: Editor,
   node: ImageNodeDocument,
@@ -119,7 +107,6 @@ export const writeImagePixels = (
   return null;
 };
 
-// Pixel (column, row) of `pixels`, in node-local units.
 export const getPixelToLocal = ({ bounds, height, width }: ImagePixels) => ({
   a: bounds.width / width,
   b: 0,

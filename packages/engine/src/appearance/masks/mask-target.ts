@@ -7,9 +7,6 @@ import type {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 
-// Which part of a layer Brush, Eraser, and path tools edit, and whose mask is
-// shown alone. Both are session state: they never save or enter undo.
-
 export type MaskPart = "content" | "mask" | "vectorMask";
 
 export type MaskableNode = Exclude<
@@ -35,7 +32,6 @@ const MASKABLE_TYPES = new Set([
   "vector",
 ]);
 
-// Paths inside a vector are drawn by the vector, so the vector takes the mask.
 const isMaskableNode = (
   editor: Editor,
   node: NodeDocument | null | undefined
@@ -67,8 +63,6 @@ const hasPart = (
   (part === "content" ||
     Boolean(node && part in node && (node as MaskableNode)[part]));
 
-// The active layer's edit target; a stored target on another layer, or on a
-// mask that no longer exists, falls back to the layer's content.
 export const getMaskTarget = (editor: Editor): MaskTarget | null => {
   const nodeId = editor.activeLayerId;
 
@@ -108,10 +102,6 @@ export const editMask = (
   return true;
 };
 
-// Keeps the session's mask state pointing at masks that exist: the edit
-// target belongs to the active layer (choosing another layer edits its
-// content, a simplification of Photoshop's per-layer targets), and the
-// viewed mask must still be there. Returns only what changed.
 export const reconcileMaskSession = (
   state: {
     activeLayerId: string | null;

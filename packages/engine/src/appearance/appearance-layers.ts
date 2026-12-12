@@ -18,9 +18,6 @@ interface SolidAppearanceInput {
   strokeWidth?: number;
 }
 
-// Builds a one-fill/one-stroke stack from CSS colors, moving any color alpha
-// into the layer opacity. Producers (defaults, SVG import, conversions) use
-// this so every stored color is canonical.
 export const createSolidAppearance = ({
   cap = DEFAULT_VECTOR_STROKE_LINE_CAP,
   fill = null,
@@ -90,7 +87,6 @@ export const createSolidStroke = (
     : null;
 };
 
-// Next free `<prefix>-<n>` id within one node's stack.
 export const createLayerId = (appearance: Appearance, prefix: string) => {
   const used = new Set(
     [...appearance.fills, ...appearance.strokes].map((layer) => layer.id)
@@ -121,8 +117,6 @@ export const scaleAppearanceStrokes = (
   };
 };
 
-// Stack equality for mixed-value and mergeable-style checks: layer ids are
-// identity, not appearance, so they are ignored.
 export const areAppearancesEqual = (a: Appearance, b: Appearance) => {
   return (
     JSON.stringify(stripLayerIds(a), sortKeys) ===

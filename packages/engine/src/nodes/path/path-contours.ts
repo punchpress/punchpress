@@ -75,8 +75,6 @@ export const normalizePathNodeContours = <
     ? pathNode.contours[0]
     : null;
 
-  // Already normalized: keep the object so undo, load, and unrelated writes
-  // preserve node identity (and every cache keyed on it).
   if (
     primaryContour &&
     Array.isArray(pathNode.segments) &&

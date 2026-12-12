@@ -21,10 +21,6 @@ import { getMaskableNode, type MaskableNode } from "./mask-target";
 
 export type VectorMaskSource = "hide" | "path" | "reveal";
 
-// "path" is Photoshop's Layer > Vector Mask > Current Path: the selected
-// paths (or vectors) become the mask of the other selected layer and are
-// removed. Without `nodeId` the target is the selected layer that is not a
-// path source.
 export const addVectorMask = (
   editor: Editor,
   from: VectorMaskSource,
@@ -70,8 +66,6 @@ export const addVectorMask = (
   return true;
 };
 
-// The layer that would take the vector mask and the paths it would consume,
-// or null when the command does not apply.
 export const getVectorMaskPlan = (
   editor: Editor,
   from: VectorMaskSource,

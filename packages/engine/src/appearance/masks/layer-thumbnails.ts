@@ -16,16 +16,11 @@ import {
 import { getMaskableNode, type MaskPart } from "./mask-target";
 import { getVectorMaskPathData } from "./vector-mask";
 
-// Photoshop thumbnail colors for a vector mask: revealed white, hidden gray.
 const VECTOR_REVEALED = "#ffffff";
 const VECTOR_HIDDEN = "#808080";
 
 export interface LayerThumbnail {
-  // The region the thumbnail shows: document space for content, the mask's
-  // space for masks.
   frame: RasterRect;
-  // Standalone SVG markup, or null for the layer mask, whose pixels the
-  // caller draws from `getMaskPixels` over `frame`.
   svg: string | null;
 }
 
@@ -54,7 +49,6 @@ export const getLayerThumbnail = (
   };
 };
 
-// The layer alone, unmasked and unclipped, over its document bounds.
 const getContentThumbnail = (
   editor: Editor,
   nodeId: string
@@ -95,8 +89,6 @@ const getContentThumbnail = (
   };
 };
 
-// World bounds, or for a vector drawing child paths (which has none) its
-// content region placed in the document.
 const getDocumentFrame = (
   editor: Editor,
   nodeId: string

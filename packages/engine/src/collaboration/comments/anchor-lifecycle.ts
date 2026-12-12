@@ -7,16 +7,6 @@ import { getAnchorPinPoint } from "./anchor-geometry";
 import { getCommentPins } from "./comment-pins";
 import { getCommentThread, getCommentThreads } from "./comment-store";
 
-// tldraw `commenting/src/canvas/anchor-lifecycle.ts`, single page:
-// - A node is deleted: its threads become `point` anchors where the pin last
-//   drew, so the conversation outlives the node. Deleting an artboard or group
-//   removes each descendant record, so their threads convert too.
-// - The node comes back (undo): threads re-attach, unless the pin was moved
-//   in the meantime.
-// `beforeDelete` snapshots pins while the node still has geometry; the
-// operation-complete pass settles once the store has. Remote changes are the
-// sender's to maintain.
-
 type ShapeAnchor = Extract<CommentAnchor, { type: "shape" }>;
 type Point = { x: number; y: number };
 
@@ -45,8 +35,6 @@ export const registerCommentAnchorLifecycle = (editor: Editor) => {
       return undefined;
     }
 
-    // Where each pin draws, fan-out included, so imprecise pins that shared
-    // the node's corner stay apart.
     const drawn = new Map(
       getCommentPins(editor).map((pin) => [pin.thread.id, pin])
     );
@@ -93,7 +81,6 @@ export const registerCommentAnchorLifecycle = (editor: Editor) => {
   });
 
   return {
-    // A new or opened document starts with nothing to re-attach.
     reset: () => {
       pendingByNode.clear();
       convertedByNode.clear();
@@ -151,7 +138,6 @@ const reattachReturned = (
       const thread = getCommentThread(editor, threadId);
       const current = thread?.anchor;
 
-      // A pin moved since the conversion was placed on purpose; it stays.
       if (
         thread &&
         current?.type === "point" &&

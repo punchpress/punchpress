@@ -20,13 +20,6 @@ type MaskPart = "mask" | "vectorMask";
 
 const MASK_PARTS: readonly MaskPart[] = ["mask", "vectorMask"];
 
-// A linked mask lives in its layer's content space, so geometry edits that
-// move or rescale that space carry the mask with them. Unlinked masks stay
-// where they are in the document. Each helper returns a node patch, empty
-// when no mask moves.
-
-// Crop and stroke-driven frame growth move an image's content origin by
-// (dx, dy). Whole-pixel shifts share the resident buffer.
 export const shiftMask = (
   editor: Editor,
   node: NodeDocument,
@@ -37,8 +30,6 @@ export const shiftMask = (
     ? {}
     : transformLinkedMasks(editor, node, translation(dx, dy));
 
-// Resizes that scale a layer's content about its local origin (image
-// resample, shape width and height, text size) scale its linked masks.
 export const scaleMask = (
   editor: Editor,
   node: NodeDocument,
@@ -56,9 +47,6 @@ export const scaleMask = (
         f: 0,
       });
 
-// How much a resize scaled a leaf's content space, or null when its content
-// space did not change size (paths and vectors scale through their
-// transform, which linked masks already follow).
 export const getContentScale = (before: NodeDocument, after: NodeDocument) => {
   const ratio = (next: number, previous: number) =>
     previous > 0 && Number.isFinite(next / previous) ? next / previous : 1;
@@ -88,7 +76,6 @@ export const getContentScale = (before: NodeDocument, after: NodeDocument) => {
   return scale && (scale.x !== 1 || scale.y !== 1) ? scale : null;
 };
 
-// Writes `getCarriedMasks`; call inside the transform's history step.
 export const carryMasks = (
   editor: Editor,
   rootIds: readonly string[],
@@ -97,10 +84,6 @@ export const carryMasks = (
   applyPatches(editor, getCarriedMasks(editor, rootIds, matrix));
 };
 
-// Copies land `offset` from their sources with every node transform
-// shifted, so the masks outside node-local space shift too: linked masks of
-// groups and child-path vectors, and every unlinked placement, the copied
-// roots' own included. Call inside the copy's history step.
 export const offsetCopiedMasks = (
   editor: Editor,
   rootIds: readonly string[],
@@ -116,8 +99,6 @@ export const offsetCopiedMasks = (
   }
 };
 
-// After a resize: scales each resized leaf's linked masks by how much its
-// content space grew, comparing the node before the gesture with now.
 export const scaleResizedMasks = (
   editor: Editor,
   baseNodes: Iterable<NodeDocument>
@@ -150,11 +131,6 @@ const applyPatches = (
   }
 };
 
-// Masks carried along when the layers under `rootIds` move by `matrix` in
-// document space. Groups (and vectors drawing child paths) push transforms
-// to their children and keep their own masks in document space, so their
-// linked masks take the matrix. Unlinked masks inside the moved layers take
-// it too; a moved layer's own unlinked mask stays put, as in Photoshop.
 const getCarriedMasks = (
   editor: Editor,
   rootIds: readonly string[],
@@ -254,10 +230,6 @@ const transformLinkedMasks = (
   return patch;
 };
 
-// The mask with its mask space mapped through `matrix`: contours exactly,
-// painted pixels moved in place on whole-pixel shifts and resampled once
-// otherwise. Unpainted masks and pixels the editor cannot decode keep their
-// record.
 const transformMaskPart = (
   editor: Editor,
   node: MaskableNode,

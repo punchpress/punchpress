@@ -28,10 +28,6 @@ import { encodeMaskPng, getAlphaChannel } from "./mask-png";
 import { getContentMatrix, getMaskMatrix } from "./mask-space";
 import { getMaskableNode } from "./mask-target";
 
-// From Transparency: the image's alpha moves into a new mask and the image
-// becomes opaque, so painting the mask white can bring back what was
-// transparent. One undo step. Images the editor cannot read synchronously
-// are decoded first; the result is false only if that decode fails.
 export const addMaskFromTransparency = (editor: Editor, node: NodeDocument) => {
   if (node.type !== "image") {
     return false;
@@ -65,9 +61,6 @@ export const addMaskFromTransparency = (editor: Editor, node: NodeDocument) => {
   });
 };
 
-// Apply: multiplies the image's alpha by the mask (feather and density
-// included) and removes the mask. Raster images only; decodes like From
-// Transparency.
 export const applyMask = (
   editor: Editor,
   nodeId: string | null | undefined = editor.activeLayerId
@@ -115,8 +108,6 @@ export const applyMask = (
   });
 };
 
-// Runs `bake` on the image's pixels now when they are readable, otherwise
-// after decoding them, as long as the node is still the one that was asked.
 const withImagePixels = (
   editor: Editor,
   node: ImageNodeDocument,
@@ -133,8 +124,6 @@ const withImagePixels = (
   );
 };
 
-// One step: new image pixels (a surface swap effect, or a new PNG when
-// nothing is resident) and the mask change.
 const bakeImage = (
   editor: Editor,
   node: ImageNodeDocument,
@@ -156,7 +145,6 @@ const bakeImage = (
   return true;
 };
 
-// The mask's value at a mask-space point after feathering, bilinear.
 const getMaskSampler = (
   editor: Editor,
   node: ImageNodeDocument,

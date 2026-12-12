@@ -14,12 +14,8 @@ import { getTransformedRect } from "./mask-plane";
 
 type MatrixArray = [number, number, number, number, number, number];
 
-// Unpainted text, shape, and vector masks get this much room around the ink.
 const MASK_ALLOCATION_MARGIN = 64;
 
-// A node's content space into document space: node-local units for leaves
-// (an image's sample plane, where its payload is placed), document space for
-// groups, which have no transform of their own.
 export const getContentMatrix = (
   editor: Editor,
   node: NodeDocument
@@ -31,8 +27,6 @@ export const getContentMatrix = (
   return getNodeLocalMatrix(node, getContentGeometry(editor, node.id)?.bbox);
 };
 
-// A node's drawn geometry: its own, or for a vector that draws child paths,
-// the vector's render geometry over them.
 export const getContentGeometry = (editor: Editor, nodeId: string) =>
   editor.getNodeGeometry(nodeId) ?? editor.getNodeRenderGeometry(nodeId);
 
@@ -40,8 +34,6 @@ type MaskPlacementInput =
   | NonNullable<LayerMaskDocument["placement"]>
   | readonly number[];
 
-// A mask's own space into document space: its layer's content space while
-// linked, the placement captured at unlink otherwise.
 export const getMaskMatrix = (
   editor: Editor,
   node: NodeDocument,
@@ -51,7 +43,6 @@ export const getMaskMatrix = (
     ? getContentMatrix(editor, node)
     : fromMatrixArray(mask.placement);
 
-// Document points into mask space, for painting.
 export const getDocumentToMask = (
   editor: Editor,
   node: NodeDocument,
@@ -63,8 +54,6 @@ export const getDocumentToMask = (
     inverse ? applyMatrixToPoint(inverse, point) : point;
 };
 
-// Where the first stroke on an unpainted mask allocates its pixels, once: an
-// image's whole writable plane; other kinds their ink plus a margin.
 export const getMaskAllocationBounds = (
   editor: Editor,
   node: NodeDocument,

@@ -3,7 +3,6 @@ import { getEffectTargetNodeIds } from "./effect-commands";
 import { type Effect, getNodeEffects } from "./effect-model";
 
 export interface SelectionEffects {
-  // The shared stack, or the first target's when stacks differ.
   effects: readonly Effect[];
   isMixed: boolean;
   targetCount: number;
@@ -16,12 +15,8 @@ interface CachedSelectionEffects {
   result: SelectionEffects;
 }
 
-// Effect owners depend only on the node tree, so one result serves every
-// inspector read until the document or the selection changes.
 const cacheByEditor = new WeakMap<object, CachedSelectionEffects>();
 
-// The effects the panel shows for a selection. Stacks match when they are
-// equal apart from internal ids; otherwise the selection reads as mixed.
 export const getSelectionEffects = (
   editor: Editor,
   nodeIds: string[]
@@ -29,8 +24,6 @@ export const getSelectionEffects = (
   const nodes = editor.getState().nodes;
   const cached = cacheByEditor.get(editor);
 
-  // Callers usually pass the stored selection array, so identity skips the
-  // key on unrelated store updates.
   if (cached && cached.nodes === nodes && cached.nodeIdList === nodeIds) {
     return cached.result;
   }
@@ -54,16 +47,12 @@ export const getSelectionEffects = (
   return result;
 };
 
-// Effect ids of the shared stack in stored order. Empty when mixed.
 export const getEffectIds = (editor: Editor, nodeIds: string[]): string[] => {
   const { effects, isMixed } = getSelectionEffects(editor, nodeIds);
 
   return isMixed ? [] : effects.map((effect) => effect.id);
 };
 
-// Resolves a row's effect id to its effect and current index in the shared
-// stack. Commands address effects by index across every owner (ids differ
-// between equal stacks), so controls resolve the index when they dispatch.
 export const getEffect = (
   editor: Editor,
   effectId: string,

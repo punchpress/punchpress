@@ -1,7 +1,3 @@
-// Paths inside a vector have no effects (the vector owns the shadow). Every
-// document write passes through here, so reparenting, pasting, and compound
-// creation can never leave effects on a vector child; the array passes
-// through unchanged when nothing needs stripping.
 interface NodeFields {
   effects?: unknown;
   id: string;

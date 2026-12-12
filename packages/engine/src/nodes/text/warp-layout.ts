@@ -71,7 +71,6 @@ export const layoutGlyphs = (
       bounds,
       advance: naturalAdvance,
       baseX: naturalCursorX,
-      // Glyph space is y-down, so a raised baseline is a negative offset.
       baseY: -getCharacterBaselineShiftPx(node, characterIndex),
       centerX,
     });
