@@ -1,7 +1,7 @@
-import { notarize } from "@electron/notarize";
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
+import { notarize } from "@electron/notarize";
 
 const execFileAsync = promisify(execFile);
 const STAPLE_RETRY_DELAYS_MS = [15000, 30000, 45000, 60000];
@@ -20,7 +20,7 @@ export default async function notarizeApp(context) {
 
   if (!(appleId && applePassword && teamId)) {
     console.log(
-      "Skipping notarization. Set APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD (or APPLE_PASSWORD), and APPLE_TEAM_ID.",
+      "Skipping notarization. Set APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD (or APPLE_PASSWORD), and APPLE_TEAM_ID."
     );
     return;
   }
@@ -56,7 +56,7 @@ const retryStaple = async (appPath) => {
   for (let attempt = 0; attempt < STAPLE_RETRY_DELAYS_MS.length; attempt += 1) {
     const delayMs = STAPLE_RETRY_DELAYS_MS[attempt];
     console.log(
-      `Stapling ticket not available yet. Retrying in ${Math.round(delayMs / 1000)}s...`,
+      `Stapling ticket not available yet. Retrying in ${Math.round(delayMs / 1000)}s...`
     );
     await sleep(delayMs);
 
@@ -64,12 +64,12 @@ const retryStaple = async (appPath) => {
       await execFileAsync(
         "xcrun",
         ["stapler", "staple", "-v", path.basename(appPath)],
-        { cwd: path.dirname(appPath) },
+        { cwd: path.dirname(appPath) }
       );
       await execFileAsync(
         "xcrun",
         ["stapler", "validate", path.basename(appPath)],
-        { cwd: path.dirname(appPath) },
+        { cwd: path.dirname(appPath) }
       );
       return;
     } catch (error) {
@@ -77,9 +77,12 @@ const retryStaple = async (appPath) => {
     }
   }
 
-  throw lastError ?? new Error("Failed to staple the notarized app");
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(String(lastError ?? "Failed to staple the notarized app"));
 };
 
-const sleep = (delayMs) => new Promise((resolve) => {
-  setTimeout(resolve, delayMs);
-});
+const sleep = (delayMs) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, delayMs);
+  });

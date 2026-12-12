@@ -51,12 +51,12 @@ read_when:
   preview as one root surface and commit descendants once.
 - **Live modifier keys** (read continuously mid-gesture):
 
-| Gesture | Key | Effect |
-| --- | --- | --- |
-| Resize | `Shift` / `Option` | Preserve aspect ratio / resize from center |
-| Rotate | `Shift` | Snap single object to absolute 15° (multi-selection in 15° steps) |
-| Move | `Shift` / `Option` at press | Lock horizontal/vertical axis (disables snap) / duplicate then move |
-| Move, box resize | `Cmd` | Temporarily disable snapping |
+| Gesture          | Key                         | Effect                                                              |
+| ---------------- | --------------------------- | ------------------------------------------------------------------- |
+| Resize           | `Shift` / `Option`          | Preserve aspect ratio / resize from center                          |
+| Rotate           | `Shift`                     | Snap single object to absolute 15° (multi-selection in 15° steps)   |
+| Move             | `Shift` / `Option` at press | Lock horizontal/vertical axis (disables snap) / duplicate then move |
+| Move, box resize | `Cmd`                       | Temporarily disable snapping                                        |
 
 - **Snapping (`Shift+Cmd+;`):** Engages within 6 screen pixels to artboard and
   top-level object edges/centers (excluding moving selection and ancestor

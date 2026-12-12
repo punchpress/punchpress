@@ -12,7 +12,7 @@ const hasSameParent = (pathNodes) => {
 
   return Boolean(
     firstParentId &&
-      pathNodes.every((pathNode) => pathNode.parentId === firstParentId)
+    pathNodes.every((pathNode) => pathNode.parentId === firstParentId)
   );
 };
 
@@ -51,22 +51,16 @@ const getCompoundablePathSelection = (
       : null;
   }
 
-  if (
-    !(
-      selectedNodes.length >= 2 &&
-      selectedNodes.every((node) => node?.type === "path")
-    )
-  ) {
+  if (!(
+    selectedNodes.length >= 2 &&
+    selectedNodes.every((node) => node?.type === "path")
+  )) {
     return null;
   }
 
   const pathNodes = selectedNodes;
 
-  if (
-    !(
-      hasSameParent(pathNodes) && pathNodes.every(isClosedPathNode)
-    )
-  ) {
+  if (!(hasSameParent(pathNodes) && pathNodes.every(isClosedPathNode))) {
     return null;
   }
 
@@ -102,20 +96,18 @@ const getReleasablePathSelection = (
       : null;
   }
 
-  if (
-    !(
-      selectedNodes.length >= 1 &&
-      selectedNodes.every((node) => node?.type === "path")
-    )
-  ) {
+  if (!(
+    selectedNodes.length >= 1 &&
+    selectedNodes.every((node) => node?.type === "path")
+  )) {
     return null;
   }
 
   const pathNodes = selectedNodes;
 
-  if (
-    !(hasSameParent(pathNodes) && isVectorParent(editor, pathNodes[0].parentId))
-  ) {
+  if (!(
+    hasSameParent(pathNodes) && isVectorParent(editor, pathNodes[0].parentId)
+  )) {
     return null;
   }
 

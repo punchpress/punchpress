@@ -52,7 +52,9 @@ class FakeBrowserWindow {
   setWindowButtonVisibility = mock((_visible: boolean) => undefined);
   show = mock(() => undefined);
   webContents = {
-    on: mock((_event: string, _handler: (...args: unknown[]) => void) => undefined),
+    on: mock(
+      (_event: string, _handler: (...args: unknown[]) => void) => undefined
+    ),
     send: mock((_channel: string, _payload?: unknown) => undefined),
     setWindowOpenHandler: mock(
       (_handler: (details: { url: string }) => { action: string }) => undefined

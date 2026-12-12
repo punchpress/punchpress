@@ -4,7 +4,6 @@ import { app, net, protocol, session } from "electron";
 
 const appScheme = "app";
 const appHost = "static";
-const trailingColonRe = /:$/;
 const urlQueryRe = /\?.*/;
 
 export const configurePrivilegedStaticAppScheme = () => {
@@ -35,7 +34,7 @@ export const serveStaticAt = async (appDir: string) => {
     }
 
     const filePath = path.join(
-      request.url.replace(`${appScheme}://${appHost}`, appDir),
+      request.url.replace(`${appScheme}://${appHost}`, appDir)
     );
 
     let resolvedPath = await resolvePath(filePath);

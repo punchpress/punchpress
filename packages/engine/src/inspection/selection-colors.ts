@@ -5,10 +5,7 @@ import { supportsNodeProperty } from "../nodes/node-property-support";
 import { isContainerNode } from "../nodes/node-tree";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import {
-  formatPaintValue,
-  getEffectColorFields,
-} from "./effect-color-fields";
+import { formatPaintValue, getEffectColorFields } from "./effect-color-fields";
 
 const MAX_VISIBLE_SELECTION_COLORS = 12;
 

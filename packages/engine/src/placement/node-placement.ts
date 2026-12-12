@@ -4,14 +4,11 @@ import {
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
 import { getNodePlacementCapabilities } from "../nodes/node-placement";
-import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import { round } from "../primitives/math";
+import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import { getArtboardParentPatch } from "./artboard-parent";
 import { getErgonomicShapePatch } from "./ergonomic-starter-size";
-import {
-  fitFirstAddedNode,
-  shouldFitFirstAddedNode,
-} from "./first-add-fit";
+import { fitFirstAddedNode, shouldFitFirstAddedNode } from "./first-add-fit";
 
 const getBoxPlacementBounds = (
   originPoint,
@@ -61,7 +58,11 @@ const getShapePlacementPreviewFrames = (baseNode, nodeUpdate) => {
 
   return {
     renderFrame: getNodeFrameFromGeometry(previewNode, geometry, "render"),
-    transformFrame: getNodeFrameFromGeometry(previewNode, geometry, "transform"),
+    transformFrame: getNodeFrameFromGeometry(
+      previewNode,
+      geometry,
+      "transform"
+    ),
   };
 };
 
@@ -121,7 +122,10 @@ const beginShapePlacement = (editor, { point, shape }) => {
     nextPoint,
     { dragDistancePx = 0, preserveAspectRatio = false } = {}
   ) => {
-    if (!hasDragged && dragDistancePx < getGestureTolerancePx("placementDrag")) {
+    if (
+      !hasDragged &&
+      dragDistancePx < getGestureTolerancePx("placementDrag")
+    ) {
       return false;
     }
 
@@ -295,7 +299,10 @@ const beginArtboardPlacement = (editor, { point }) => {
   };
 };
 
-export const beginNodePlacement = (editor, { point = undefined, shape = undefined, type = undefined } = {}) => {
+export const beginNodePlacement = (
+  editor,
+  { point = undefined, shape = undefined, type = undefined } = {}
+) => {
   const placementCapabilities = getNodePlacementCapabilities(type);
 
   if (!(placementCapabilities && point)) {

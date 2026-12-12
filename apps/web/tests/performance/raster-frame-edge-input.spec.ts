@@ -385,9 +385,12 @@ const installInputProbe = async (
         `[data-artboard-body="${frameId}"]`
       );
 
-      if (
-        !(editor && brush && frameBounds && frameElement instanceof HTMLElement)
-      ) {
+      if (!(
+        editor &&
+        brush &&
+        frameBounds &&
+        frameElement instanceof HTMLElement
+      )) {
         throw new Error("Expected the Frame edge input probe state");
       }
 

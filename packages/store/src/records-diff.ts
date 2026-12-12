@@ -28,6 +28,7 @@ export const reverseRecordsDiff = <R extends UnknownRecord>(
 };
 
 export const hasAnyKey = (value: object) => {
+  // oxlint-disable-next-line no-unreachable-loop -- intentional O(1) non-empty object check without allocating keys
   for (const _key in value) {
     return true;
   }

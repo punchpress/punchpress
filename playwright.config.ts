@@ -5,6 +5,7 @@ const port = Number(process.env.PUNCHPRESS_TEST_PORT ?? 4173);
 export default defineConfig({
   testDir: "./apps/web/tests/e2e",
   fullyParallel: true,
+  // oxlint-disable-next-line landmines/no-flake-masking -- existing CI Playwright retry policy pending E2E stabilization
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {

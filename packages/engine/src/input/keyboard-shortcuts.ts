@@ -115,9 +115,11 @@ const getPathPointNudgeDelta = (event) => {
 const handlePathPointNudgeShortcutKeyDown = (editor, event) => {
   const delta = getPathPointNudgeDelta(event);
 
-  if (
-    !(editor.pathEditingNodeId && editor.pathEditingPoints.length > 0 && delta)
-  ) {
+  if (!(
+    editor.pathEditingNodeId &&
+    editor.pathEditingPoints.length > 0 &&
+    delta
+  )) {
     return false;
   }
 
@@ -184,8 +186,8 @@ export const handleCanvasShortcutKeyDown = (editor, event, key) => {
   const currentTool = editor.currentTool;
   const toolOwnsEscape = Boolean(
     key === "escape" &&
-      editor.activeTool === "pen" &&
-      currentTool?.hasActiveSession?.()
+    editor.activeTool === "pen" &&
+    currentTool?.hasActiveSession?.()
   );
 
   if (handlePixelSelectionShortcutKeyDown(editor, event, key)) {

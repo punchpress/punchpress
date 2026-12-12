@@ -51,15 +51,15 @@ headless Chromium (`playwright-core` `chromium-headless-shell`) using the same
 punchpress render doc.svg --frame Print --font Brand.otf --dpi 300 --out print.png
 ```
 
-| Flag | Meaning |
-| --- | --- |
-| `--frame <id\|name>` | Frame (artboard) at native size (unique name). |
-| `--node <id\|name>` | One node's drawn ink (rotation, effects, group children), snapped out to whole units. |
-| `--region x,y,w,h` | Box in document units (frame-relative with `--frame`). |
-| `--format png\|svg` | Defaults to `--out` extension. |
-| `--scale <n>` | Pixels per document unit (default `1`). |
-| `--dpi <n>` | PNG `pHYs` (default `300` for frames, `72 * scale` otherwise). |
-| `--fonts <dir>`, `--font <file>` | `.otf`, `.ttf`, `.woff` faces (repeatable). |
+| Flag                             | Meaning                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `--frame <id\|name>`             | Frame (artboard) at native size (unique name).                                        |
+| `--node <id\|name>`              | One node's drawn ink (rotation, effects, group children), snapped out to whole units. |
+| `--region x,y,w,h`               | Box in document units (frame-relative with `--frame`).                                |
+| `--format png\|svg`              | Defaults to `--out` extension.                                                        |
+| `--scale <n>`                    | Pixels per document unit (default `1`).                                               |
+| `--dpi <n>`                      | PNG `pHYs` (default `300` for frames, `72 * scale` otherwise).                        |
+| `--fonts <dir>`, `--font <file>` | `.otf`, `.ttf`, `.woff` faces (repeatable).                                           |
 
 ### Programmatic API & Rules
 

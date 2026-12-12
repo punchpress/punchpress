@@ -1,4 +1,8 @@
-import { effectsSchema, MAX_EFFECTS, parseColor } from "@punchpress/punch-schema";
+import {
+  effectsSchema,
+  MAX_EFFECTS,
+  parseColor,
+} from "@punchpress/punch-schema";
 import { clamp } from "../primitives/math";
 import {
   canOwnEffects,
@@ -43,7 +47,9 @@ export const canExtrude = (editor, nodeIds = editor.selectedNodeIds) => {
     ids.length > 0 &&
     ids.every((id) => {
       const node = editor.getNode(id);
-      return node.type === "text" || node.type === "shape" || node.type === "path";
+      return (
+        node.type === "text" || node.type === "shape" || node.type === "path"
+      );
     })
   );
 };
@@ -90,7 +96,9 @@ export const removeEffect = (
   nodeIds = editor.selectedNodeIds
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
-    return effects[index] ? effects.filter((_effect, at) => at !== index) : null;
+    return effects[index]
+      ? effects.filter((_effect, at) => at !== index)
+      : null;
   });
 };
 

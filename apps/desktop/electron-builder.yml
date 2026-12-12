@@ -9,13 +9,13 @@ files:
   - from: out
     to: out
     filter:
-      - '**/*'
+      - "**/*"
   - from: ../web/dist
     to: dist
     filter:
-      - '**/*'
+      - "**/*"
   - package.json
-  - '!**/*.map'
+  - "!**/*.map"
 
 protocols:
   - name: PunchPress Link

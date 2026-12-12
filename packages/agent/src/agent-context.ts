@@ -1,5 +1,5 @@
-import type { AgentFont } from "./edit/resolve-font";
 import type { FetchImage } from "./edit/load-image";
+import type { AgentFont } from "./edit/resolve-font";
 import type { AgentSession } from "./session/agent-session";
 
 export interface AgentIdentity {

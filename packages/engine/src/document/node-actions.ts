@@ -1,8 +1,8 @@
 import { duplicateClipboardContent } from "../clipboard/clipboard-actions";
 import { finishEditingIfNeeded } from "../editing/editing-actions";
-import { placeNodesInArtboardAt } from "../placement/artboard-insert";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
+import { placeNodesInArtboardAt } from "../placement/artboard-insert";
 import { isSelected } from "../selection/selection-actions";
 import { getImageLocalClipBounds } from "../tools/brush-target";
 
@@ -111,13 +111,11 @@ export const moveNodeToParent = (editor, nodeId, parentId, beforeNodeId) => {
           ? getImageLocalClipBounds(editor, movedNode)
           : null;
 
-      if (
-        !(
-          movedNode?.type === "image" &&
-          previousFrameBounds &&
-          !remainsFrameOwned
-        )
-      ) {
+      if (!(
+        movedNode?.type === "image" &&
+        previousFrameBounds &&
+        !remainsFrameOwned
+      )) {
         return;
       }
 
@@ -142,26 +140,22 @@ export const renameGroup = (editor, nodeId, name) => {
   const nextName = typeof name === "string" ? name.trim() : "";
   const node = editor.getNode(nodeId);
 
-  if (
-    !(
-      (node?.type === "artboard" ||
-        node?.type === "group" ||
-        node?.type === "vector") &&
-      nextName.length > 0
-    )
-  ) {
+  if (!(
+    (node?.type === "artboard" ||
+      node?.type === "group" ||
+      node?.type === "vector") &&
+    nextName.length > 0
+  )) {
     return;
   }
 
   editor.run(() => {
     editor.getState().updateNodeById(nodeId, (currentNode) => {
-      if (
-        !(
-          currentNode.type === "artboard" ||
-          currentNode.type === "group" ||
-          currentNode.type === "vector"
-        )
-      ) {
+      if (!(
+        currentNode.type === "artboard" ||
+        currentNode.type === "group" ||
+        currentNode.type === "vector"
+      )) {
         return currentNode;
       }
 

@@ -1,12 +1,12 @@
 {
   "name": "punchpress",
   "private": true,
-  "packageManager": "bun@1.3.5",
   "workspaces": [
     "apps/*",
     "packages/*",
     "examples/*"
   ],
+  "type": "module",
   "scripts": {
     "dev": "bun run --cwd apps/web dev",
     "dev:web": "bun run --cwd apps/web dev",
@@ -25,12 +25,13 @@
     "release:check": "node scripts/release/validate-release-metadata.mjs",
     "release:check-desktop-artifacts": "node scripts/release/check-desktop-artifacts.mjs",
     "audit": "bun audit --audit-level=moderate --ignore=GHSA-c6wh-w8c3-cv3g --ignore=GHSA-qxr8-q827-836c --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-c859-jr93-m5j4",
-    "lint": "bun run --cwd apps/web lint",
-    "lint:fix": "bun run --cwd apps/web lint:fix",
-    "lint:engine": "apps/web/node_modules/.bin/biome lint --config-path lint/engine-boundaries/biome.jsonc packages/engine/src",
-    "test:lint": "bun test ./lint",
-    "check": "bun run --cwd apps/web check && bun run lint:engine",
-    "fix": "bun run --cwd apps/web fix",
+    "lint": "ultracite check && bun scripts/check-source-size.ts",
+    "lint:fix": "ultracite fix",
+    "check": "bun run lint",
+    "fix": "bun run lint:fix",
+    "test:lint-plugin": "bun test oxlint-plugin-punchpress",
+    "test:desktop": "bun test apps/desktop/src-electron",
+    "verify": "bun run docs:check && bun run lint && bun run typecheck && bun run test:lint-plugin && bun run test:editor && bun run test:render && bun run test:desktop && bun run test:performance:unit",
     "typecheck": "bun run --cwd packages/store typecheck && bun run --cwd packages/sync-core typecheck && bun run --cwd packages/punch-schema typecheck && bun run --cwd packages/engine typecheck && bun run --cwd packages/render typecheck && bun run --cwd packages/agent typecheck && bun run --cwd apps/sync-server typecheck",
     "playwright:install": "playwright install chromium",
     "test:render": "bun test packages/render",
@@ -56,11 +57,18 @@
     "sync-server": "bun apps/sync-server/src/server.ts"
   },
   "devDependencies": {
+    "@interfere/landmines": "0.4.0",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@oxlint/plugins": "1.97.0",
     "@playwright/test": "1.58.2",
-    "typescript": "5.9.3"
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "5.9.3",
+    "ultracite": "8.3.2"
   },
   "overrides": {
     "tar": "8.1.4"
-  }
+  },
+  "packageManager": "bun@1.3.5"
 }

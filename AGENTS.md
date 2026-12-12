@@ -14,15 +14,17 @@ route yourself to the owning product, internals, reference, or ADR doc.
 # Single test file (fastest feedback loop)
 bun test apps/web/tests/editor-contract/<file>.test.ts
 
-# Static gates (run before declaring work done)
-bun run typecheck
-bun run check
-bun run docs:check
+# Single canonical static + unit verification gate (run before declaring work done)
+bun run verify
 
-# Fast test suites
+# Individual fast gates & suites
+bun run docs:check
+bun run lint
+bun run typecheck
+bun run test:lint-plugin
 bun run test:editor
 bun run test:render
-bun test apps/desktop/src-electron
+bun run test:desktop
 
 # Browser E2E & performance benchmarks (when UI, canvas, or hot paths change)
 bun run test:e2e
@@ -36,8 +38,9 @@ bun run perf:json <benchmark-id>
   do not keep compatibility layers, fallback paths, or dead re-exports unless
   still actively required.
 - **No ordinary code comments.** Follow the `/no-comments` rule in
-  [ARCHITECTURE.md](ARCHITECTURE.md): express intent through clear names, types,
-  and small cohesive modules rather than inline prose.
+  [ARCHITECTURE.md](ARCHITECTURE.md), mechanically enforced by
+  `oxlint-plugin-punchpress`: express intent through clear names, types, and
+  small cohesive modules rather than inline prose.
 - **Never weaken tests to fake a pass.** Fix the underlying code or update a test
   only when the product contract genuinely changed. Prefer reproducing
   failing-then-passing regression tests for bug fixes.
@@ -49,8 +52,9 @@ bun run perf:json <benchmark-id>
 - **Keep docs synchronized.** Update the owning doc under `docs/` in the same
   change whenever a product contract, file format, or boundary changes. For UI
   primitives and styling tokens, see [.design/guidelines.md](.design/guidelines.md).
-- **Zero-trust verification.** Do not claim success until `typecheck`, `check`,
-  `docs:check`, and the relevant test suites pass in this checkout.
+- **Zero-trust verification.** Do not claim success until `bun run verify`
+  (docs, Ultracite/Oxlint/Oxfmt/Landmines, `oxlint-plugin-punchpress`, source
+  size, typecheck, and unit/contract suites) passes in this checkout.
 
 ## Releases & Commits
 

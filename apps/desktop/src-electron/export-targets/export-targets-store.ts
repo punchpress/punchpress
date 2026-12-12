@@ -111,7 +111,11 @@ export const createExportTargetsStore = (
   const writeAll = async (targets: ExportTarget[]) => {
     const storagePath = getStoragePath();
     await mkdir(path.dirname(storagePath), { recursive: true });
-    await writeFile(storagePath, `${JSON.stringify(targets, null, 2)}\n`, "utf8");
+    await writeFile(
+      storagePath,
+      `${JSON.stringify(targets, null, 2)}\n`,
+      "utf8"
+    );
     return targets;
   };
 

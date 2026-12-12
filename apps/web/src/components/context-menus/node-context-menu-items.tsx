@@ -14,7 +14,6 @@ import {
   VisibleIcon,
 } from "@/components/icons/layers";
 import { ShapesIcon } from "@/components/icons/paths";
-
 import {
   ContextMenuItem,
   ContextMenuPopup,
@@ -97,17 +96,15 @@ const CompoundNodeContextMenuItems = ({
   const editor = useEditor();
   const mergeCurves = useMergeCurves();
 
-  if (
-    !(
-      canConvertShapeToPath ||
-      canJoinCurves ||
-      canMakeCompoundPath ||
-      canMergeCurves ||
-      canReleaseCompoundPath ||
-      canSeparateCurves ||
-      compoundOperationTarget
-    )
-  ) {
+  if (!(
+    canConvertShapeToPath ||
+    canJoinCurves ||
+    canMakeCompoundPath ||
+    canMergeCurves ||
+    canReleaseCompoundPath ||
+    canSeparateCurves ||
+    compoundOperationTarget
+  )) {
     return null;
   }
 

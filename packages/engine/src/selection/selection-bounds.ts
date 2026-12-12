@@ -98,15 +98,13 @@ const withResizePreview = (editor, nodeIds, bounds) => {
   const preview = editor.selectionDragPreview;
   const resize = preview?.resize;
 
-  if (
-    !(
-      bounds &&
-      resize?.anchorCanvas &&
-      Number.isFinite(resize.scale) &&
-      preview.nodeIds?.length === nodeIds.length &&
-      nodeIds.every((nodeId) => preview.nodeIds.includes(nodeId))
-    )
-  ) {
+  if (!(
+    bounds &&
+    resize?.anchorCanvas &&
+    Number.isFinite(resize.scale) &&
+    preview.nodeIds?.length === nodeIds.length &&
+    nodeIds.every((nodeId) => preview.nodeIds.includes(nodeId))
+  )) {
     return bounds;
   }
 

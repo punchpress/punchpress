@@ -60,7 +60,9 @@ export const hasPointerMovedAtLeast = (
   to: { x: number; y: number },
   tolerance: GestureTolerance
 ) => {
-  return getPointerDistanceSquared(from, to) >= getGestureToleranceSquared(tolerance);
+  return (
+    getPointerDistanceSquared(from, to) >= getGestureToleranceSquared(tolerance)
+  );
 };
 
 export const hasPointerMovedWithin = (
@@ -68,5 +70,7 @@ export const hasPointerMovedWithin = (
   to: { x: number; y: number },
   tolerance: GestureTolerance
 ) => {
-  return getPointerDistanceSquared(from, to) <= getGestureToleranceSquared(tolerance);
+  return (
+    getPointerDistanceSquared(from, to) <= getGestureToleranceSquared(tolerance)
+  );
 };

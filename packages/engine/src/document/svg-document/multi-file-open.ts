@@ -346,7 +346,9 @@ const shiftNodesBy = (
       return node;
     }
 
-    const shiftMaskPlacement = <T extends { placement?: any } | null | undefined>(
+    const shiftMaskPlacement = <
+      T extends { placement?: any } | null | undefined,
+    >(
       mask: T
     ): T => {
       if (!mask?.placement) {

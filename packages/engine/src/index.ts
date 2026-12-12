@@ -1,5 +1,3 @@
-// biome-ignore-all lint/performance/noBarrelFile: package root public API
-
 export {
   DEFAULT_VECTOR_STROKE_LINE_CAP,
   DEFAULT_VECTOR_STROKE_LINE_JOIN,
@@ -61,8 +59,15 @@ export {
   getEffectRegion,
 } from "./effects/effect-filter";
 export type { SelectionEffects } from "./effects/effect-inspection";
-export { appendEffectRecipe, EFFECT_RECIPES, type EffectRecipe } from "./effects/effect-recipes";
-export { createOutputInkReader, getEditorInkSource } from "./render-tree/output-ink";
+export {
+  appendEffectRecipe,
+  EFFECT_RECIPES,
+  type EffectRecipe,
+} from "./effects/effect-recipes";
+export {
+  createOutputInkReader,
+  getEditorInkSource,
+} from "./render-tree/output-ink";
 export { canExtrude } from "./effects/effect-commands";
 export type { DropShadow, Effect } from "./effects/effect-model";
 export { getLeafEffectPresentation } from "./effects/effect-owner";
@@ -141,10 +146,7 @@ export {
   parseOptionValue,
 } from "./options/parse-option-value";
 export { getOptionSpec } from "./options/selection-options";
-export {
-  TOOL_DEFINITIONS,
-  type ToolId,
-} from "./tools/tool-definitions";
+export { TOOL_DEFINITIONS, type ToolId } from "./tools/tool-definitions";
 export {
   getNodePropertySupport,
   getSelectionProperties,
@@ -308,10 +310,7 @@ export type {
 } from "./raster/contracts";
 export type { RasterCropRect } from "./raster/crop";
 export { getMaskCoverage } from "./pixel-selection/mask";
-export {
-  MODIFY_LIMITS,
-  type ModifyCommand,
-} from "./pixel-selection/modify";
+export { MODIFY_LIMITS, type ModifyCommand } from "./pixel-selection/modify";
 export { preparePlaneLayer } from "./pixel-selection/plane-layer";
 export type { SelectionChannel } from "./pixel-selection/channels";
 export {

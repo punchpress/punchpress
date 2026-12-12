@@ -1,8 +1,8 @@
-import { createSolidAppearance } from "../../appearance/appearance-layers";
 import {
   createLocalFontDescriptor,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
+import { createSolidAppearance } from "../../appearance/appearance-layers";
 import {
   DEFAULT_TEXT_CONTENT,
   DEFAULT_TEXT_POSITION,

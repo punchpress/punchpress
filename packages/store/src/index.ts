@@ -1,5 +1,3 @@
-// biome-ignore lint/performance/noBarrelFile: package root public API
-
 export type { IndexKey } from "./fractional-index";
 export {
   compareIndexKeys,

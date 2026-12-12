@@ -119,16 +119,12 @@ export const useCanvasPenHover = ({
         return;
       }
 
-      if (
-        !(
-          event.target instanceof Element &&
-          event.target.closest(
-            [".canvas-surface", ".canvas-node", ".canvas-vector-paper"].join(
-              ","
-            )
-          )
+      if (!(
+        event.target instanceof Element &&
+        event.target.closest(
+          [".canvas-surface", ".canvas-node", ".canvas-vector-paper"].join(",")
         )
-      ) {
+      )) {
         lastClientPointRef.current = null;
         editor.dispatchCanvasPointerLeave({ event });
         return;

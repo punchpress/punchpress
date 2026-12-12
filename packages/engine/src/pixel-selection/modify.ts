@@ -171,7 +171,7 @@ export const modifyMask = (
       return expandMask(mask, value);
     case "feather":
       return featherMask(mask, value);
-    default:
+    case "smooth":
       return smoothMask(mask, value);
   }
 };

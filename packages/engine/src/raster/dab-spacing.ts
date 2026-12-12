@@ -14,8 +14,7 @@ export const getRasterDabSpacing = ({
   spacing,
 }: RasterDabSpacingSettings): number => {
   const hardnessMultiplier =
-    MIN_SOFT_SPACING_MULTIPLIER +
-    (1 - MIN_SOFT_SPACING_MULTIPLIER) * hardness;
+    MIN_SOFT_SPACING_MULTIPLIER + (1 - MIN_SOFT_SPACING_MULTIPLIER) * hardness;
 
   return Math.max(MIN_DAB_SPACING, size * spacing * hardnessMultiplier);
 };

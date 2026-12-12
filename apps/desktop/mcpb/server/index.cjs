@@ -10,7 +10,11 @@ const write = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
 
 const replyError = (message, text) => {
   if (message.id !== undefined) {
-    write({ error: { code: -32_000, message: text }, id: message.id, jsonrpc: "2.0" });
+    write({
+      error: { code: -32_000, message: text },
+      id: message.id,
+      jsonrpc: "2.0",
+    });
   }
 };
 
@@ -39,9 +43,16 @@ const forward = async (message) => {
   }
   let response;
   try {
-    response = await fetch(url, { body: JSON.stringify(message), headers, method: "POST" });
+    response = await fetch(url, {
+      body: JSON.stringify(message),
+      headers,
+      method: "POST",
+    });
   } catch {
-    replyError(message, "Punch Press isn't running. Open Punch Press and try again.");
+    replyError(
+      message,
+      "Punch Press isn't running. Open Punch Press and try again."
+    );
     return;
   }
   if (response.status === 404 && sessionId) {
@@ -56,7 +67,9 @@ const forward = async (message) => {
     return;
   }
   const type = response.headers.get("content-type") ?? "";
-  const messages = type.includes("text/event-stream") ? readSse(body) : [JSON.parse(body)];
+  const messages = type.includes("text/event-stream")
+    ? readSse(body)
+    : [JSON.parse(body)];
   for (const reply of messages.flat()) {
     write(reply);
   }
@@ -67,13 +80,18 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     return;
   }
   const message = JSON.parse(line);
-  queue = queue.then(() => forward(message)).catch((error) => replyError(message, String(error)));
+  queue = queue
+    .then(() => forward(message))
+    .catch((error) => replyError(message, String(error)));
 });
 
 process.stdin.on("end", () => {
-  queue.then(() => {
+  void queue.then(() => {
     if (sessionId) {
-      fetch(url, { headers: { "mcp-session-id": sessionId }, method: "DELETE" }).catch(() => undefined);
+      fetch(url, {
+        headers: { "mcp-session-id": sessionId },
+        method: "DELETE",
+      }).catch(() => undefined);
     }
   });
 });

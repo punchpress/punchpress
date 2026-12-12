@@ -18,16 +18,16 @@ Version bumps split deterministic scripts from AI judgment:
 
 ## Scripts
 
-| Task | Command |
-| --- | --- |
-| Bump version | `bun run release:bump <patch\|minor\|major\|X.Y.Z>` |
-| Collect commit context | `bun run release:collect-changelog-context` |
+| Task                                     | Command                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| Bump version                             | `bun run release:bump <patch\|minor\|major\|X.Y.Z>`               |
+| Collect commit context                   | `bun run release:collect-changelog-context`                       |
 | Collect context from a specific baseline | `bun run release:collect-changelog-context --since-ref <git-ref>` |
-| Limit collected commits | `bun run release:collect-changelog-context --max-commits <N>` |
-| Extract release notes | `bun run release:notes -- --version X.Y.Z` |
-| Validate release metadata | `bun run release:check` |
-| Build unsigned desktop package | `bun run build:desktop:unsigned` |
-| Check desktop artifacts | `bun run release:check-desktop-artifacts` |
+| Limit collected commits                  | `bun run release:collect-changelog-context --max-commits <N>`     |
+| Extract release notes                    | `bun run release:notes -- --version X.Y.Z`                        |
+| Validate release metadata                | `bun run release:check`                                           |
+| Build unsigned desktop package           | `bun run build:desktop:unsigned`                                  |
+| Check desktop artifacts                  | `bun run release:check-desktop-artifacts`                         |
 
 ## Agent Judgment
 

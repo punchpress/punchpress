@@ -113,13 +113,11 @@ const updateHoverTooltip = ({
   hoverRefs: HudHoverRefs;
   slot: HudChartSlot | null;
 }) => {
-  if (
-    !(
-      chartContainer &&
-      hoverRefs.highlightRef.current &&
-      hoverRefs.tooltipRef.current
-    )
-  ) {
+  if (!(
+    chartContainer &&
+    hoverRefs.highlightRef.current &&
+    hoverRefs.tooltipRef.current
+  )) {
     return;
   }
 
@@ -330,7 +328,7 @@ export const PerformanceHudLiveStrip = ({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex min-w-0 items-stretch divide-x divide-border border-black/7 border-b dark:border-white/7">
+      <div className="divide-border flex min-w-0 items-stretch divide-x border-b border-black/7 dark:border-white/7">
         <div className="flex items-center gap-4 px-4 py-2.5">
           <HudStatCell label="FPS" valueRef={fpsRef} />
           <HudStatCell label="P50" valueRef={p50Ref} />
@@ -340,12 +338,12 @@ export const PerformanceHudLiveStrip = ({
 
         <div className="flex items-center px-4 py-2.5">
           <span
-            className="font-semibold text-xl tabular-nums tracking-tight"
+            className="text-xl font-semibold tracking-tight tabular-nums"
             ref={headlineRef}
           >
             0.0ms
           </span>
-          <span className="ml-1.5 text-[11px] text-muted-foreground">
+          <span className="text-muted-foreground ml-1.5 text-[11px]">
             / 8ms
           </span>
         </div>
@@ -358,43 +356,43 @@ export const PerformanceHudLiveStrip = ({
         {children ? children : null}
       </div>
 
-      <div className="border-black/7 border-b dark:border-white/7">
+      <div className="border-b border-black/7 dark:border-white/7">
         <div className="relative h-[112px] w-full px-2 pt-2">
           <span
-            className="pointer-events-none absolute top-1 left-2 text-[10px] text-muted-foreground tabular-nums"
+            className="text-muted-foreground pointer-events-none absolute top-1 left-2 text-[10px] tabular-nums"
             ref={topLabelRef}
           >
             75ms
           </span>
-          <span className="pointer-events-none absolute bottom-4 left-2 text-[10px] text-muted-foreground tabular-nums">
+          <span className="text-muted-foreground pointer-events-none absolute bottom-4 left-2 text-[10px] tabular-nums">
             16.7ms
           </span>
           <div className="relative h-[100px] w-full" ref={chartContainerRef}>
             <canvas className="block h-[100px] w-full" ref={canvasRef} />
             <div
-              className="pointer-events-none absolute right-0 left-0 border-red-500/30 border-t border-dashed dark:border-red-500/20"
+              className="pointer-events-none absolute right-0 left-0 border-t border-dashed border-red-500/30 dark:border-red-500/20"
               ref={thresholdLineRef}
             />
             <div
-              className="pointer-events-none absolute top-[-6px] bottom-[-6px] bg-foreground/[0.08] dark:bg-foreground/[0.06]"
+              className="bg-foreground/[0.08] dark:bg-foreground/[0.06] pointer-events-none absolute top-[-6px] bottom-[-6px]"
               hidden
               ref={hoverHighlightRef}
             />
             <div
-              className="pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-60 rounded-md border border-border bg-card/95 px-3 py-2 text-[11px] shadow-lg backdrop-blur-sm"
+              className="border-border bg-card/95 pointer-events-none absolute bottom-[calc(100%+10px)] z-10 w-60 rounded-md border px-3 py-2 text-[11px] shadow-lg backdrop-blur-sm"
               hidden
               ref={hoverTooltipRef}
             >
               <div
-                className="font-medium text-foreground"
+                className="text-foreground font-medium"
                 ref={hoverTooltipPrimaryRef}
               />
               <div
-                className="mt-0.5 text-muted-foreground"
+                className="text-muted-foreground mt-0.5"
                 ref={hoverTooltipSecondaryRef}
               />
               <div
-                className="mt-1 whitespace-pre-line text-muted-foreground"
+                className="text-muted-foreground mt-1 whitespace-pre-line"
                 ref={hoverTooltipBucketsRef}
               />
             </div>
@@ -414,11 +412,11 @@ const HudStatCell = ({
 }) => {
   return (
     <div className="flex flex-col">
-      <span className="font-semibold text-[12px] text-foreground/35 tracking-[-0.01em]">
+      <span className="text-foreground/35 text-[12px] font-semibold tracking-[-0.01em]">
         {label}
       </span>
       <span
-        className="font-medium text-sm tabular-nums leading-tight"
+        className="text-sm leading-tight font-medium tabular-nums"
         ref={valueRef}
       >
         0

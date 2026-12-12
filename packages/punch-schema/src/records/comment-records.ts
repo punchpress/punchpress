@@ -95,7 +95,10 @@ export const CommentThreadRecordType = createRecordType<CommentThreadRecord>(
 
 export const CommentRecordType = createRecordType<CommentRecord>("comment", {
   lane: COMMENTS_LANE,
-  createDefaultProperties: () => ({ editedAt: null, isDeleted: false, meta: {} }),
+  createDefaultProperties: () => ({
+    editedAt: null,
+    isDeleted: false,
+    meta: {},
+  }),
   validator: createValidator(commentRecordSchema),
 });
-

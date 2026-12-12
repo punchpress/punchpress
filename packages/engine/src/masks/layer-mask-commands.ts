@@ -73,8 +73,8 @@ export const canAddMask = (
 
   return Boolean(
     node &&
-      !node.mask &&
-      (from !== "selection" || getSelectionCoverage(editor, node.id))
+    !node.mask &&
+    (from !== "selection" || getSelectionCoverage(editor, node.id))
   );
 };
 

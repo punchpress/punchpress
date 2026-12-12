@@ -22,7 +22,7 @@ export const StudioColorWell = () => {
     <Popover>
       <PopoverTrigger
         aria-label="Fill and stroke"
-        className="flex size-(--toolbar-button) cursor-pointer items-center justify-center rounded-(--chrome-radius) outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40"
+        className="hover:bg-accent focus-visible:ring-ring flex size-(--toolbar-button) cursor-pointer items-center justify-center rounded-(--chrome-radius) outline-none focus-visible:ring-2 disabled:cursor-default disabled:opacity-40"
         disabled={!hasAppearance}
         title={
           hasAppearance ? "Fill and stroke" : "Select something to color it"

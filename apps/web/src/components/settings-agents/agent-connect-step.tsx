@@ -32,7 +32,7 @@ export const AgentConnectStep = ({ agent }: { agent: DesktopAgentStatus }) => {
         </SettingsGroup.Row>
       </SettingsGroup.Root>
       {editState?.kind === "failed" ? (
-        <p className="text-(length:--chrome-text-sm) px-1 text-destructive-foreground">
+        <p className="text-destructive-foreground px-1 text-(length:--chrome-text-sm)">
           {editState.message}
         </p>
       ) : null}
@@ -57,7 +57,7 @@ const ConfigDetail = ({
       return <>Listed in {configPath}</>;
     case "stale":
       return <>Listed in {configPath} with an old address</>;
-    default:
+    case "not-added":
       return <>Writes to {configPath}</>;
   }
 };

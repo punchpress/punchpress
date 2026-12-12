@@ -35,10 +35,7 @@ export const getPixelGridTarget = (editor): PixelGridTarget | null => {
 
   return {
     kind: "raster",
-    node:
-      cropPreview?.id === activeNode.id
-        ? cropPreview
-        : activeNode,
+    node: cropPreview?.id === activeNode.id ? cropPreview : activeNode,
     sourceNodeId: activeNode.id,
   };
 };

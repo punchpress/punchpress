@@ -1,7 +1,7 @@
 import { RASTER_BRUSH_PRESETS } from "../raster/brush-preset";
 import { BRUSH_SIZE_RANGE } from "../tools/brush-settings";
-import { SHAPE_KIND_VALUES } from "./option-values";
 import type { OptionGroup, OptionSpec } from "./option-types";
+import { SHAPE_KIND_VALUES } from "./option-values";
 import { SELECTION_TOOL_OPTIONS } from "./selection-tool-options";
 
 // Tool options read and write existing editor state; they never touch history.

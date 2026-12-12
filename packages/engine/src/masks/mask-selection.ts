@@ -86,7 +86,9 @@ export const getLayerMaskSelection = (
     outside || !placed ? planeRect : intersectRect(placed.bounds, planeRect);
   const values =
     rect &&
-    (placed ? cropPlane(placed, rect, outside) : createMaskPlane(rect, outside));
+    (placed
+      ? cropPlane(placed, rect, outside)
+      : createMaskPlane(rect, outside));
   const mask =
     values &&
     trimMask({

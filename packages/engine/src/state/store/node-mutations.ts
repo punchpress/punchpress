@@ -71,7 +71,6 @@ export const orderNodesByIds = (nodes, orderedIds) => {
   return orderedNodes.length === nodes.length ? orderedNodes : nodes;
 };
 
-export const withDocumentMutation = (unusedState, nextState) => {
-  unusedState;
+export const withDocumentMutation = (_unusedState, nextState) => {
   return nextState;
 };

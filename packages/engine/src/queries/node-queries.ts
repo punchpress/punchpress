@@ -1,4 +1,3 @@
-import { getConvexHull } from "../primitives/convex-polygon";
 import {
   getNodeEditablePathSession as getNodeSurfaceEditablePathSession,
   getNodeEditCapabilities as getNodeSurfaceEditCapabilities,
@@ -26,6 +25,7 @@ import {
   getNodeY,
   isNodeVisible,
 } from "../nodes/text/model";
+import { getConvexHull } from "../primitives/convex-polygon";
 import {
   getLocalBoundsCenter,
   getNodeLocalPoint,
@@ -525,10 +525,7 @@ const getVectorChildPathWorldPoints = (editor, nodeId) => {
   }
 
   const childFrame = getNodeWorldTransform(node, bounds);
-  const parentFrame = getNodeWorldTransform(
-    parentNode,
-    parentGeometry.bbox
-  );
+  const parentFrame = getNodeWorldTransform(parentNode, parentGeometry.bbox);
 
   return [
     { x: bounds.minX, y: bounds.minY },

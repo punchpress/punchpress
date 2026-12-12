@@ -1,9 +1,9 @@
 import { scaleMask } from "../masks/mask-rebase";
+import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 import {
   getFromCenterPointer,
@@ -18,10 +18,7 @@ import {
   getRasterSurfaceBounds,
   getRasterSurfacePixelSize,
 } from "../tools/brush-target";
-import {
-  MAX_RASTER_CROP_AREA,
-  MAX_RASTER_CROP_DIMENSION,
-} from "./crop";
+import { MAX_RASTER_CROP_AREA, MAX_RASTER_CROP_DIMENSION } from "./crop";
 
 export const resizeRaster = async (
   editor,
@@ -244,10 +241,7 @@ export const getRasterBoxResizeUpdate = (
     height = Math.max(1, pointer.y);
   }
 
-  if (
-    preserveAspectRatio ||
-    editor.isRasterAspectRatioLocked(node.id)
-  ) {
+  if (preserveAspectRatio || editor.isRasterAspectRatioLocked(node.id)) {
     const horizontalScale = width / node.width;
     const verticalScale = height / node.height;
     const scale =
@@ -311,7 +305,10 @@ const getTargetSize = (editor, node, requested) => {
 
   if (requestedWidth) {
     return {
-      height: Math.max(1, Math.round((node.height * requestedWidth) / node.width)),
+      height: Math.max(
+        1,
+        Math.round((node.height * requestedWidth) / node.width)
+      ),
       width: requestedWidth,
     };
   }

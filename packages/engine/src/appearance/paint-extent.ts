@@ -68,10 +68,7 @@ export const getPaintExtent = (node, alignable = true): PaintExtent => {
 // The extent of what actually paints: enabled layers with non-zero opacity
 // whose paint is not fully transparent. Hit regions use getPaintExtent so
 // invisible layers stay grabbable; click-through asks what is visible.
-export const getVisiblePaintExtent = (
-  node,
-  alignable = true
-): PaintExtent => {
+export const getVisiblePaintExtent = (node, alignable = true): PaintExtent => {
   const appearance = getNodeAppearance(node);
   const cache = alignable ? alignedVisibleExtents : centeredVisibleExtents;
   const cached = cache.get(appearance);

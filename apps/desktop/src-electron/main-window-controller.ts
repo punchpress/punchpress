@@ -120,7 +120,7 @@ export const createMainWindowController = () => {
 
     nextWindow.webContents.setWindowOpenHandler(({ url }) => {
       if (isAllowedExternalUrl(url)) {
-        shell.openExternal(url);
+        void shell.openExternal(url);
       }
       return { action: "deny" };
     });

@@ -18,7 +18,10 @@ export const findFrameAt = (editor, rect: Rect) => {
 
   return (
     [...editor.nodes].reverse().find((node) => {
-      if (node.type !== "artboard" || !editor.isNodeEffectivelyVisible(node.id)) {
+      if (
+        node.type !== "artboard" ||
+        !editor.isNodeEffectivelyVisible(node.id)
+      ) {
         return false;
       }
 
@@ -85,7 +88,7 @@ export const toAgentAnchor = (editor, anchor: CommentAnchor, frame) => {
         w: anchor.w,
         ...local(anchor.x, anchor.y),
       };
-    default:
+    case "page":
       return { type: "page" as const };
   }
 };

@@ -116,7 +116,7 @@ export class RasterCheckpoints {
     this.timer = setTimeout(
       () => {
         this.timer = null;
-        this.publish();
+        void this.publish();
       },
       Math.min(this.idleMs * 2 ** this.failures, MAX_RETRY_MS)
     );
@@ -227,8 +227,8 @@ export class RasterCheckpoints {
   private isEditingRaster() {
     return Boolean(
       this.editor.rasterStrokeRuntime.hasActiveSession() ||
-        this.editor.rasterCropSession ||
-        this.editor.rasterResizeOperations.size > 0
+      this.editor.rasterCropSession ||
+      this.editor.rasterResizeOperations.size > 0
     );
   }
 

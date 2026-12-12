@@ -1210,9 +1210,8 @@ test("Scratchpad autosave snapshots the latest committed resident pixels", async
     .poll(
       () =>
         page.evaluate(async (previousSource) => {
-          const { loadScratchpadDocument } = await import(
-            "/src/workspace/scratchpad-storage.ts"
-          );
+          const { loadScratchpadDocument } =
+            await import("/src/workspace/scratchpad-storage.ts");
           const contents = await loadScratchpadDocument();
 
           if (!contents) {

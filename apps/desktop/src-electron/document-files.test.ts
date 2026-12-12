@@ -136,9 +136,7 @@ describe("registerDocumentFileHandlers", () => {
         properties: ["openFile", "multiSelections"],
       })
     );
-    expect(readDocumentAtPathMock).toHaveBeenCalledWith(
-      "/tmp/from-dialog.svg"
-    );
+    expect(readDocumentAtPathMock).toHaveBeenCalledWith("/tmp/from-dialog.svg");
     expect(rememberRecentDocumentMock).toHaveBeenCalledWith(
       "/tmp/from-dialog.svg"
     );

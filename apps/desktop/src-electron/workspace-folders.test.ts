@@ -51,9 +51,9 @@ describe("desktop workspace folders", () => {
       { bytes: otfBytes, relativePath: "fonts/def456.otf" },
     ]);
 
-    expect((await stat(path.join(projectDir, "punchpress.json"))).isFile()).toBe(
-      true
-    );
+    expect(
+      (await stat(path.join(projectDir, "punchpress.json"))).isFile()
+    ).toBe(true);
     expect(
       await readFile(path.join(projectDir, "front.svg"), "utf8")
     ).toContain("<svg");

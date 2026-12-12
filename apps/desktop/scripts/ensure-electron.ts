@@ -1,7 +1,7 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
 
@@ -10,7 +10,8 @@ const resolveElectronPackageDir = () => {
 };
 
 const getElectronPlatformPath = () => {
-  switch (process.platform) {
+  const platform: string = process.platform;
+  switch (platform) {
     case "darwin":
       return "Electron.app/Contents/MacOS/Electron";
     case "freebsd":
@@ -38,7 +39,8 @@ const isElectronInstalled = (electronPackageDir: string) => {
   const executablePath = getInstalledElectronPath(electronPackageDir);
 
   return Boolean(
-    executablePath && existsSync(path.join(electronPackageDir, "dist", executablePath))
+    executablePath &&
+    existsSync(path.join(electronPackageDir, "dist", executablePath))
   );
 };
 

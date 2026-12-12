@@ -173,11 +173,7 @@ const paintEditableNode = (node, context: ExportContext): SvgElement[] => {
 
     return [
       group(node.id, { ...attrs, ...displayAttrs }, [
-        group(
-          `${node.id}-visual`,
-          { "punch:role": "visual" },
-          visualChildren
-        ),
+        group(`${node.id}-visual`, { "punch:role": "visual" }, visualChildren),
         paintEditableVectorChildren(node, context),
       ]),
     ];

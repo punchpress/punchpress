@@ -101,7 +101,7 @@ const NumericDialogForm = ({
             value={text}
           />
           {spec.unit ? (
-            <span aria-hidden="true" className="shrink-0 text-muted-foreground">
+            <span aria-hidden="true" className="text-muted-foreground shrink-0">
               {spec.unit}
             </span>
           ) : null}

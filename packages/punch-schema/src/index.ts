@@ -1,5 +1,3 @@
-// biome-ignore lint/performance/noBarrelFile: package root public API
-
 export type {
   AppearanceDocument,
   FillLayerDocument,
@@ -21,10 +19,7 @@ export {
   strokeLayerSchema,
 } from "./appearance-schema";
 export type { ClipboardContent } from "./clipboard";
-export type {
-  DropShadowDocument,
-  EffectDocument,
-} from "./effects-schema";
+export type { DropShadowDocument, EffectDocument } from "./effects-schema";
 export {
   dropShadowSchema,
   extrudeSchema,
@@ -107,11 +102,7 @@ export type {
   PunchFontFace,
   PunchFontFaceSource,
 } from "./font-faces";
-export {
-  findFontFace,
-  getFontFaceKey,
-  getFontFaceKeyId,
-} from "./font-faces";
+export { findFontFace, getFontFaceKey, getFontFaceKeyId } from "./font-faces";
 export type { PunchFile, PunchSnapshot } from "./file-format";
 export {
   createPunchFileFromNodes,
@@ -207,10 +198,7 @@ export {
   vectorStrokeLineJoinSchema,
   warpSchema,
 } from "./schema";
-export type {
-  LayerMaskDocument,
-  VectorMaskDocument,
-} from "./mask-schema";
+export type { LayerMaskDocument, VectorMaskDocument } from "./mask-schema";
 export { createMaskAssetRecord, withoutMaskSrc } from "./mask-assets";
 export {
   getNodeAssetIds,

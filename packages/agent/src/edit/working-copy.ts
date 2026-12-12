@@ -63,7 +63,11 @@ export class WorkingCopy {
 
   // Index key for slot `position` (0 = bottom) among a parent's children;
   // omitted means on top.
-  indexAt(parentId: string, position?: number, excluding?: ReadonlySet<string>) {
+  indexAt(
+    parentId: string,
+    position?: number,
+    excluding?: ReadonlySet<string>
+  ) {
     const siblings = this.children(parentId, excluding);
     const slot = Math.min(position ?? siblings.length, siblings.length);
     return getIndexBetween(

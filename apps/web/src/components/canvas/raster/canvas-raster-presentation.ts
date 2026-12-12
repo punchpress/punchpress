@@ -15,8 +15,10 @@ const LOCAL_BOUNDS = {
   width: 0,
 };
 
-interface RasterPresentationFootprintOptions
-  extends Omit<RasterPixelFootprintOptions, "scaleX" | "scaleY"> {
+interface RasterPresentationFootprintOptions extends Omit<
+  RasterPixelFootprintOptions,
+  "scaleX" | "scaleY"
+> {
   nodeId: string;
   renderRootNodeId?: string;
 }
@@ -112,13 +114,11 @@ export const getRasterPresentationFootprint = (
 const getRenderSurfacePreviewScale = (preview, renderRootNodeId) => {
   const scale = preview?.resize?.scale;
 
-  if (
-    !(
-      Number.isFinite(scale) &&
-      (preview.nodeIds?.includes(renderRootNodeId) ||
-        preview.effectiveNodeIdSet?.has(renderRootNodeId))
-    )
-  ) {
+  if (!(
+    Number.isFinite(scale) &&
+    (preview.nodeIds?.includes(renderRootNodeId) ||
+      preview.effectiveNodeIdSet?.has(renderRootNodeId))
+  )) {
     return 1;
   }
 

@@ -111,16 +111,14 @@ const startArtboardLabelDrag = ({ editor, event, nodeId }) => {
       return;
     }
 
-    if (
-      !(
-        dragSession ||
-        hasPointerMovedAtLeast(
-          startClientPoint,
-          { x: moveEvent.clientX, y: moveEvent.clientY },
-          "pointerDrag"
-        )
+    if (!(
+      dragSession ||
+      hasPointerMovedAtLeast(
+        startClientPoint,
+        { x: moveEvent.clientX, y: moveEvent.clientY },
+        "pointerDrag"
       )
-    ) {
+    )) {
       return;
     }
 
@@ -257,7 +255,7 @@ const CanvasArtboardLabel = ({ nodeId }) => {
   return (
     <CanvasContextMenu nodeId={nodeId}>
       <button
-        className="canvas-node canvas-cursor-grab group pointer-events-auto absolute flex h-6 max-w-96 appearance-none items-center gap-2 rounded-[3px] bg-transparent px-1 py-0 text-left font-medium text-[12px] text-foreground/64 leading-none outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:text-foreground"
+        className="canvas-node canvas-cursor-grab group text-foreground/64 hover:text-foreground focus-visible:ring-ring data-[selected=true]:text-foreground pointer-events-auto absolute flex h-6 max-w-96 appearance-none items-center gap-2 rounded-[3px] bg-transparent px-1 py-0 text-left text-[12px] leading-none font-medium outline-none focus-visible:ring-2"
         data-node-id={nodeId}
         data-selected={artboard.selected ? "true" : "false"}
         onContextMenuCapture={() => {
@@ -282,7 +280,7 @@ const CanvasArtboardLabel = ({ nodeId }) => {
         type="button"
       >
         <span className="truncate">{artboard.name}</span>
-        <span className="shrink-0 font-normal text-foreground/38 group-data-[selected=true]:text-foreground/52">
+        <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
           {sizeLabel}
         </span>
       </button>

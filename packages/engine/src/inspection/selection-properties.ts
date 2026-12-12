@@ -3,9 +3,9 @@ import {
   supportsNodeProperty,
 } from "../nodes/node-property-support";
 import { isGroupNode } from "../nodes/node-tree";
+import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
 import { measurePerf } from "../perf/perf-hooks";
 import { PERF_SPANS } from "../perf/perf-labels";
-import { getShapeCornerRadiusSummary } from "../nodes/shape/shape-engine";
 import { getPropertyDescriptor } from "./property-descriptors";
 import {
   getSelectionColors,

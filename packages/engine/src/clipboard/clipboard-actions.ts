@@ -1,8 +1,8 @@
 import { finishEditingIfNeeded } from "../editing/editing-actions";
-import { pastePixels } from "../pixel-selection/pixel-layers";
 import { offsetCopiedMasks } from "../masks/mask-rebase";
 import { withOutputMask } from "../masks/mask-surfaces";
 import { getSubtreeNodeIds } from "../nodes/node-tree";
+import { pastePixels } from "../pixel-selection/pixel-layers";
 import { createClipboardContentState } from "../state/store/clipboard-state";
 import {
   getClipboardPasteOffset,

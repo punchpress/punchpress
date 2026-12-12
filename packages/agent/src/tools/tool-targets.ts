@@ -8,7 +8,10 @@ import { AgentToolError } from "./tool-error";
 
 // Cape's addressing: an omitted frame is the one the person is looking at
 // (holding the selection), else the document's only frame.
-export function resolveFrameId(session: AgentSession, frameId: string | undefined): string;
+export function resolveFrameId(
+  session: AgentSession,
+  frameId: string | undefined
+): string;
 export function resolveFrameId(
   session: AgentSession,
   frameId: string | undefined,
@@ -22,13 +25,20 @@ export function resolveFrameId(
   const copy = createReadCopy(session.editor.store.getRecords());
 
   if (frameId) {
-    if (copy.records.get(frameId)?.typeName !== "node" || copy.node(frameId).type !== "artboard") {
-      throw new AgentToolError(`No frame ${frameId}. read_document lists frames.`);
+    if (
+      copy.records.get(frameId)?.typeName !== "node" ||
+      copy.node(frameId).type !== "artboard"
+    ) {
+      throw new AgentToolError(
+        `No frame ${frameId}. read_document lists frames.`
+      );
     }
     return frameId;
   }
 
-  const selected = session.getPersonSelection().find((nodeId) => copy.hasNode(nodeId));
+  const selected = session
+    .getPersonSelection()
+    .find((nodeId) => copy.hasNode(nodeId));
   const selectedFrame = selected ? copy.frameOf(selected) : null;
 
   if (selectedFrame) {
@@ -52,7 +62,10 @@ export function resolveFrameId(
   );
 }
 
-export const listAgentFonts = (host: AgentHost, editor: Editor): AgentFont[] => {
+export const listAgentFonts = (
+  host: AgentHost,
+  editor: Editor
+): AgentFont[] => {
   const fonts = host.listFonts?.(editor) ?? editor.availableFonts ?? [];
   const byName = new Map<string, AgentFont>();
 

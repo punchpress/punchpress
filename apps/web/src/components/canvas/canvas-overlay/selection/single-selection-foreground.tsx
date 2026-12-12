@@ -369,7 +369,6 @@ export const CanvasSingleSelectionForeground = ({
     activeEditor.getViewportPresentationRevision()
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the camera moves the projected rect
   const overlayRect = useMemo(() => {
     if (
       isPathEditing &&
@@ -417,6 +416,7 @@ export const CanvasSingleSelectionForeground = ({
       top: hostRect.top + selectionPreview.delta.y * editor.zoom,
       transform: previewTransform,
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the camera moves the projected rect
   }, [
     cameraRevision,
     editor,
@@ -520,16 +520,14 @@ export const CanvasSingleSelectionForeground = ({
     });
 
     const handlePointerMove = (moveEvent) => {
-      if (
-        !(
-          didMove ||
-          hasPointerMovedAtLeast(
-            startClientPoint,
-            { x: moveEvent.clientX, y: moveEvent.clientY },
-            "selectionDrag"
-          )
+      if (!(
+        didMove ||
+        hasPointerMovedAtLeast(
+          startClientPoint,
+          { x: moveEvent.clientX, y: moveEvent.clientY },
+          "selectionDrag"
         )
-      ) {
+      )) {
         return;
       }
 
@@ -718,8 +716,6 @@ export const CanvasSingleSelectionForeground = ({
 
   return (
     <CanvasContextMenu nodeId={nodeId}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces */}
-      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls */}
       <div
         className={`canvas-moveable canvas-single-selection moveable-control-box absolute ${cursorClassName}`}
         onDoubleClick={(event) => {

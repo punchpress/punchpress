@@ -144,7 +144,10 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
           diff.added[record.id] = record;
         } else if (before) {
           // Repeated ids in one put keep the first `from`.
-          diff.updated[record.id] = [diff.updated[record.id]?.[0] ?? before, record];
+          diff.updated[record.id] = [
+            diff.updated[record.id]?.[0] ?? before,
+            record,
+          ];
           this.queueAfter(() =>
             this.sideEffects.handleAfterChange(before, record, source)
           );
@@ -189,7 +192,9 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
 
         delete this.getDraft()[id];
         diff.removed[id] = record;
-        this.queueAfter(() => this.sideEffects.handleAfterDelete(record, source));
+        this.queueAfter(() =>
+          this.sideEffects.handleAfterDelete(record, source)
+        );
       }
 
       this.record(diff);
@@ -294,7 +299,10 @@ export class Store<R extends UnknownRecord = UnknownRecord> {
     filters: Partial<StoreListenerFilters> = {}
   ) {
     const listener = {
-      filters: { scope: filters.scope ?? "all", source: filters.source ?? "all" },
+      filters: {
+        scope: filters.scope ?? "all",
+        source: filters.source ?? "all",
+      },
       onHistory,
     };
     this.listeners.add(listener);

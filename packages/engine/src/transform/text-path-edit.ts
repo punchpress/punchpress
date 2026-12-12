@@ -298,10 +298,7 @@ export const updateTextPathEdit = (
       ? Math.round(nextAngleDeg / CIRCLE_POSITION_SNAP_DEG) *
         CIRCLE_POSITION_SNAP_DEG
       : nextAngleDeg;
-    const pathPosition = round(
-      normalizeLoop(pathAngleDeg / 360),
-      4
-    );
+    const pathPosition = round(normalizeLoop(pathAngleDeg / 360), 4);
 
     editor.updateNode(session.nodeId, (node) => {
       if (!(node.type === "text" && node.warp.kind === "circle")) {

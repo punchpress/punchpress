@@ -40,8 +40,7 @@ export const getBrushDabCoverage = (
 
   const peakCoverage =
     MIN_SOFT_PEAK_COVERAGE +
-    (1 - MIN_SOFT_PEAK_COVERAGE) *
-      (1 - (1 - normalizedHardness) ** 4);
+    (1 - MIN_SOFT_PEAK_COVERAGE) * (1 - (1 - normalizedHardness) ** 4);
 
   const coverage =
     normalizedDistance <= normalizedHardness
@@ -133,10 +132,7 @@ export const getPaintedAlpha = (targetAlpha, sourceAlpha) => {
   const clampedTargetAlpha = clamp(targetAlpha, 0, 1);
   const clampedSourceAlpha = clamp(sourceAlpha, 0, 1);
 
-  return (
-    clampedSourceAlpha +
-    clampedTargetAlpha * (1 - clampedSourceAlpha)
-  );
+  return clampedSourceAlpha + clampedTargetAlpha * (1 - clampedSourceAlpha);
 };
 
 export const getErasedAlpha = (targetAlpha, sourceAlpha) => {

@@ -79,11 +79,11 @@ const isSameBounds = (
     left === right ||
     Boolean(
       left &&
-        right &&
-        left.left === right.left &&
-        left.top === right.top &&
-        left.width === right.width &&
-        left.height === right.height
+      right &&
+      left.left === right.left &&
+      left.top === right.top &&
+      left.width === right.width &&
+      left.height === right.height
     )
   );
 };

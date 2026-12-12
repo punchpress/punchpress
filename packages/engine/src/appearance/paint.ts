@@ -73,9 +73,11 @@ export const normalizeLinearGradient = (
   for (const stop of paint.stops.slice(0, MAX_GRADIENT_STOPS)) {
     const color = parseColor(stop.color)?.color;
 
-    if (
-      !(color && Number.isFinite(stop.offset) && Number.isFinite(stop.opacity))
-    ) {
+    if (!(
+      color &&
+      Number.isFinite(stop.offset) &&
+      Number.isFinite(stop.opacity)
+    )) {
       return null;
     }
 

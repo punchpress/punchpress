@@ -57,10 +57,7 @@ export const extendResidentSurface = (
   });
 };
 
-export const containsRasterBounds = (
-  outer: RasterRect,
-  inner: RasterRect
-) =>
+export const containsRasterBounds = (outer: RasterRect, inner: RasterRect) =>
   inner.x >= outer.x &&
   inner.y >= outer.y &&
   inner.x + inner.width <= outer.x + outer.width &&

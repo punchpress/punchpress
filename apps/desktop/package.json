@@ -1,10 +1,10 @@
 {
   "name": "@punchpress/desktop",
-  "private": true,
   "version": "0.13.2",
+  "private": true,
+  "description": "The Electron desktop app for PunchPress.",
   "type": "module",
   "main": "out/main/index.js",
-  "description": "The Electron desktop app for PunchPress.",
   "scripts": {
     "dev": "bun run scripts/dev-desktop.ts",
     "postinstall": "bun run scripts/ensure-electron.ts",
@@ -15,9 +15,6 @@
     "build:unsigned": "bun run scripts/ensure-electron.ts && electron-vite build && electron-builder --mac --config.mac.identity=null --config.mac.notarize=false",
     "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('artifacts', { recursive: true, force: true }); fs.rmSync('out', { recursive: true, force: true }); })\"",
     "publish": "dotenv -e ../../.env -- sh -c 'bun run clean && bun run build:web && bun run scripts/ensure-electron.ts && electron-vite build && electron-builder --mac --publish always'"
-  },
-  "build": {
-    "extends": "./electron-builder.yml"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -32,5 +29,8 @@
     "electron": "45.6.1",
     "electron-builder": "26.18.1",
     "electron-vite": "5.0.0"
+  },
+  "build": {
+    "extends": "./electron-builder.yml"
   }
 }

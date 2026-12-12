@@ -1,5 +1,4 @@
 import { CheckIcon } from "@/components/icons/editing";
-
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import type { HostPin } from "./use-comment-pins";
@@ -34,7 +33,7 @@ export const CommentPin = ({
       aria-label={`Comment ${pin.number}, ${STATUS_LABELS[pin.status]}`}
       aria-pressed={isOpen}
       className={cn(
-        "pointer-events-auto absolute flex size-6 cursor-pointer items-center justify-center rounded-full rounded-bl-none font-semibold text-[11px] tabular-nums shadow-md ring-2 ring-background",
+        "ring-background pointer-events-auto absolute flex size-6 cursor-pointer items-center justify-center rounded-full rounded-bl-none text-[11px] font-semibold tabular-nums shadow-md ring-2",
         STATUS_CLASSES[pin.status],
         isOpen && "ring-(--canvas-selected)"
       )}
@@ -52,7 +51,7 @@ export const CommentPin = ({
       {pin.status === "fixing" ? (
         <span
           aria-hidden="true"
-          className="absolute -inset-1 animate-spin rounded-full border-(--warning) border-2 border-t-transparent"
+          className="absolute -inset-1 animate-spin rounded-full border-2 border-(--warning) border-t-transparent"
         />
       ) : null}
     </button>

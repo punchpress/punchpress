@@ -291,8 +291,11 @@ const fitCenters = (lab: WindowLab, seeds: readonly number[]) => {
 
     for (let center = 0; center < count; center += 1) {
       const members = sums[center * 5 + 4];
+      if (members <= 0) {
+        continue;
+      }
 
-      for (let channel = 0; members > 0 && channel < 4; channel += 1) {
+      for (let channel = 0; channel < 4; channel += 1) {
         centers[center * 4 + channel] = sums[center * 5 + channel] / members;
       }
     }

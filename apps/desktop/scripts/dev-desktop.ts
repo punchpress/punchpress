@@ -96,9 +96,10 @@ const run = async () => {
       cwd: process.cwd(),
       env,
       stdio: "inherit",
-    },
+    }
   );
 
+  // oxlint-disable-next-line prefer-const -- forward-declared for shutdown handler captured before spawn
   let electronProcess: ReturnType<typeof spawn> | undefined;
 
   const shutdown = (code = 0) => {

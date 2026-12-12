@@ -29,7 +29,9 @@ export const loadImage = async (
   const info = readImageInfo(bytes);
 
   if (!info || info.width === 0 || info.height === 0) {
-    throw new AgentOpError("Images must be PNG or JPEG with a size in their header.");
+    throw new AgentOpError(
+      "Images must be PNG or JPEG with a size in their header."
+    );
   }
 
   if (
@@ -54,8 +56,12 @@ const FETCH_TIMEOUT_MS = 20_000;
 const MAX_BYTES = 64 * 1024 * 1024;
 
 export const fetchImageWithGlobalFetch: FetchImage = async (url) => {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch((error) => {
-    throw new AgentOpError(`Fetching ${url} failed: ${error instanceof Error ? error.message : error}.`);
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  }).catch((error) => {
+    throw new AgentOpError(
+      `Fetching ${url} failed: ${error instanceof Error ? error.message : error}.`
+    );
   });
 
   if (!response.ok) {
@@ -87,7 +93,6 @@ const decodeDataUrl = (dataUrl: string) => {
   );
 };
 
-
 // Size from the header, so headless hosts need no image decoder.
 const readImageInfo = (bytes: Uint8Array) => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -117,7 +122,9 @@ const readImageInfo = (bytes: Uint8Array) => {
       }
       const length = view.getUint16(offset + 2);
       const isFrame =
-        marker >= 0xffc0 && marker <= 0xffcf && ![0xffc4, 0xffc8, 0xffcc].includes(marker);
+        marker >= 0xffc0 &&
+        marker <= 0xffcf &&
+        ![0xffc4, 0xffc8, 0xffcc].includes(marker);
 
       if (isFrame) {
         return {

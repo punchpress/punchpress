@@ -343,9 +343,11 @@ export const createPaperSessionChromeController = ({
 
     clearMaxedCurveHighlights();
 
-    if (
-      !(state.activeDragSession && maxedSegments.length > 0 && state.matrix)
-    ) {
+    if (!(
+      state.activeDragSession &&
+      maxedSegments.length > 0 &&
+      state.matrix
+    )) {
       return;
     }
 
@@ -781,16 +783,14 @@ export const createPaperSessionChromeController = ({
   };
 
   const stylePreviewChrome = () => {
-    if (
-      !(
-        state.previewPath &&
-        state.previewAnchor &&
-        state.previewHandleIn &&
-        state.previewHandleOut &&
-        state.previewHandleInLine &&
-        state.previewHandleOutLine
-      )
-    ) {
+    if (!(
+      state.previewPath &&
+      state.previewAnchor &&
+      state.previewHandleIn &&
+      state.previewHandleOut &&
+      state.previewHandleInLine &&
+      state.previewHandleOutLine
+    )) {
       return;
     }
 
@@ -840,18 +840,16 @@ export const createPaperSessionChromeController = ({
     ensurePreviewChrome();
     stylePreviewChrome();
 
-    if (
-      !(
-        preview &&
-        state.matrix &&
-        state.previewPath &&
-        state.previewAnchor &&
-        state.previewHandleIn &&
-        state.previewHandleOut &&
-        state.previewHandleInLine &&
-        state.previewHandleOutLine
-      )
-    ) {
+    if (!(
+      preview &&
+      state.matrix &&
+      state.previewPath &&
+      state.previewAnchor &&
+      state.previewHandleIn &&
+      state.previewHandleOut &&
+      state.previewHandleInLine &&
+      state.previewHandleOutLine
+    )) {
       hidePreviewChrome();
       return;
     }

@@ -2,7 +2,13 @@
   "name": "@punchpress/react",
   "version": "0.10.0",
   "description": "The Punch Press editor as an embeddable React component.",
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -10,19 +16,9 @@
     },
     "./punchpress.css": "./dist/punchpress.css"
   },
-  "files": [
-    "dist"
-  ],
-  "sideEffects": [
-    "*.css"
-  ],
   "scripts": {
     "build": "vite build && bun run scripts/build-types.ts",
     "pack": "bun run build && mkdir -p artifacts && bun pm pack --destination artifacts"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
   },
   "dependencies": {
     "zod": "^4.6.7"
@@ -37,5 +33,9 @@
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vite": "7.3.8"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

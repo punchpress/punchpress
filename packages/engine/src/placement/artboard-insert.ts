@@ -10,9 +10,7 @@ import { round } from "../primitives/math";
  */
 export const placeNodesInArtboardAt = (editor, nodes, point) => {
   const artboard = getTopmostArtboardAtPoint(editor, point);
-  const bounds = artboard
-    ? editor.getNodeWorldBounds(artboard.id)
-    : null;
+  const bounds = artboard ? editor.getNodeWorldBounds(artboard.id) : null;
 
   if (!(artboard && bounds)) {
     return nodes;
@@ -43,8 +41,14 @@ const fitImageInsideBounds = (node, bounds) => {
     scale < 1 ? { ...node, ...getScaledImageNodeUpdate(node, scale) } : node;
   const centerX = node.transform.x + node.width / 2;
   const centerY = node.transform.y + node.height / 2;
-  const x = scale < 1 ? bounds.minX + (bounds.width - scaled.width) / 2 : centerX - scaled.width / 2;
-  const y = scale < 1 ? bounds.minY + (bounds.height - scaled.height) / 2 : centerY - scaled.height / 2;
+  const x =
+    scale < 1
+      ? bounds.minX + (bounds.width - scaled.width) / 2
+      : centerX - scaled.width / 2;
+  const y =
+    scale < 1
+      ? bounds.minY + (bounds.height - scaled.height) / 2
+      : centerY - scaled.height / 2;
 
   return {
     ...scaled,

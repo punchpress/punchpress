@@ -36,11 +36,11 @@ retarget or change between paint and erase.
 
 ## Surface Boundary
 
-| Operation | Contract |
-| --- | --- |
+| Operation         | Contract                                                                 |
+| ----------------- | ------------------------------------------------------------------------ |
 | `applyDabs(dabs)` | Mutate the authoritative surface and clip again at the adapter boundary. |
-| `commit()` | Finalize one dirty-region patch; do not encode or replace presentation. |
-| `cancel()` | Restore exact pre-Stroke pixels. |
+| `commit()`        | Finalize one dirty-region patch; do not encode or replace presentation.  |
+| `cancel()`        | Restore exact pre-Stroke pixels.                                         |
 
 The browser Canvas2D adapter resolves one stable full-resolution surface by
 target id and dimensions. It paints that Canvas directly, captures before and

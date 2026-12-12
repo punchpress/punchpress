@@ -254,13 +254,13 @@ export const CommandMenu = () => {
             </CommandFooter>
           </Command>
         ) : (
-          <div className="relative z-10 flex h-[min(720px,calc(100vh-64px))] min-h-0 flex-col overflow-hidden rounded-[inherit] bg-background">
-            <div className="flex shrink-0 items-center gap-2 border-border border-b p-(--menu-pad)">
+          <div className="bg-background relative z-10 flex h-[min(720px,calc(100vh-64px))] min-h-0 flex-col overflow-hidden rounded-[inherit]">
+            <div className="border-border flex shrink-0 items-center gap-2 border-b p-(--menu-pad)">
               <Button onClick={reset} size="chrome" variant="ghost">
                 <ArrowLeftIcon />
                 Back
               </Button>
-              <div className="text-(length:--chrome-text) min-w-0 flex-1 truncate text-muted-foreground">
+              <div className="text-muted-foreground min-w-0 flex-1 truncate text-(length:--chrome-text)">
                 Assets
               </div>
             </div>

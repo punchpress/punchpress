@@ -1,5 +1,4 @@
 import { getLayerMaskSelection } from "../masks/mask-selection";
-import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   deleteSelectionChannel,
   getNextChannelName,
@@ -8,6 +7,7 @@ import {
   loadSelection,
   saveSelection,
 } from "../pixel-selection/channels";
+import { ColorRangeSession } from "../pixel-selection/color-range-session";
 import {
   canRunPixelSelectionCommand,
   type PixelSelectionCommandId,
@@ -28,11 +28,6 @@ import {
   requestEdit,
 } from "../pixel-selection/generative-edit";
 import {
-  type ContractOptions,
-  type ModifyCommand,
-  modifyMask,
-} from "../pixel-selection/modify";
-import {
   combineMasks,
   createFullMask,
   invertMask,
@@ -41,6 +36,11 @@ import {
   type SelectionMode,
   translateMask,
 } from "../pixel-selection/mask";
+import {
+  type ContractOptions,
+  type ModifyCommand,
+  modifyMask,
+} from "../pixel-selection/modify";
 import {
   copyPixels,
   createLayerFromSelection,
@@ -73,9 +73,9 @@ import {
   rasterizePolygon,
   rasterizeRect,
 } from "../pixel-selection/rasterize";
-import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
 import * as sampling from "../pixel-selection/sampling-commands";
 import { selectSubject } from "../pixel-selection/select-subject";
+import { getSelectionScreenRect } from "../pixel-selection/selection-screen-rect";
 import type { RasterPoint, RasterRect } from "../raster/contracts";
 import { isPixelSelectionTool } from "../tools/selection/selection-gesture";
 import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
@@ -159,8 +159,8 @@ export class PixelSelectionManager {
   get capturesCanvasPresses() {
     return Boolean(
       this.transform.session ||
-        this.colorRange.state ||
-        isPixelSelectionTool(this.editor.activeTool)
+      this.colorRange.state ||
+      isPixelSelectionTool(this.editor.activeTool)
     );
   }
 
@@ -168,8 +168,8 @@ export class PixelSelectionManager {
   get isModal() {
     return Boolean(
       this.editor.rasterCropSession ||
-        this.colorRange.state ||
-        this.transform.session
+      this.colorRange.state ||
+      this.transform.session
     );
   }
 
@@ -234,7 +234,9 @@ export class PixelSelectionManager {
       ? getPlaneToWorldMatrix(this.editor, plane)
       : null;
     const planeToWorld =
-      plane && planeMatrix ? this.transform.applyTo(plane.id, planeMatrix) : null;
+      plane && planeMatrix
+        ? this.transform.applyTo(plane.id, planeMatrix)
+        : null;
     const antsPath = this.state.quickMask ? null : this.getContourPath();
     const previewPath =
       this.preview?.kind === "outline" ? this.preview.path : null;

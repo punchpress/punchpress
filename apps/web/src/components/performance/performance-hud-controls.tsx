@@ -1,5 +1,4 @@
 import { PlayIcon } from "@/components/icons/status";
-
 import { Button } from "@/components/ui/button";
 import { performanceBenchmarks } from "../../performance/performance-benchmarks";
 import {
@@ -42,7 +41,7 @@ export const PerformanceHudControls = () => {
         className="[&_svg]:mx-0"
         disabled={!selectedBenchmark || benchmarkStatus === "running"}
         onClick={() => {
-          requestBenchmarkRun(selectedBenchmark);
+          void requestBenchmarkRun(selectedBenchmark);
         }}
         size="field"
         variant="outline"

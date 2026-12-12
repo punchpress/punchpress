@@ -47,7 +47,9 @@ export interface PunchPressEditorProps {
   snapshot?: string;
 }
 
-export interface PunchPressProps
-  extends Omit<PunchPressEditorProps, "components"> {
+export interface PunchPressProps extends Omit<
+  PunchPressEditorProps,
+  "components"
+> {
   components?: PunchPressComponents;
 }

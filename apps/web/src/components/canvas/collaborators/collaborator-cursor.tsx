@@ -44,7 +44,7 @@ export const CollaboratorCursor = ({
         </g>
       </svg>
       <div
-        className="absolute top-4 left-[13px] max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] px-1.5 py-[3px] font-medium text-[12px] text-white leading-none"
+        className="absolute top-4 left-[13px] max-w-[120px] overflow-hidden rounded-[3px] px-1.5 py-[3px] text-[12px] leading-none font-medium text-ellipsis whitespace-nowrap text-white"
         style={{ backgroundColor: color }}
       >
         {userName}

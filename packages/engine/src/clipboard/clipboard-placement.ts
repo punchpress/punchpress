@@ -3,7 +3,10 @@ import {
   getNodeFrameFromGeometry,
 } from "../nodes/node-capabilities";
 import { isContainerNode } from "../nodes/node-tree";
-import { getViewportCenter, getViewportWorldBounds } from "../viewport/viewport-queries";
+import {
+  getViewportCenter,
+  getViewportWorldBounds,
+} from "../viewport/viewport-queries";
 
 export const PASTE_STEP = 120;
 

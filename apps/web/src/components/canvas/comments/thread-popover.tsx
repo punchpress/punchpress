@@ -4,7 +4,6 @@ import {
   DeleteIcon,
   ResetIcon,
 } from "@/components/icons/editing";
-
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -42,7 +41,7 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         {chip ? (
           <span
             className={cn(
-              "rounded-(--chrome-radius) px-1.5 py-px font-medium text-[11px]",
+              "rounded-(--chrome-radius) px-1.5 py-px text-[11px] font-medium",
               chip.className
             )}
             data-comment-status={pin.status}

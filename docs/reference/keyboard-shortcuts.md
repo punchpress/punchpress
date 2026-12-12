@@ -9,52 +9,52 @@ read_when:
 
 ## Tools
 
-| Shortcut | Action |
-| --- | --- |
-| `v` | Pointer tool |
-| `a` | Node tool |
-| `p` | Pen tool |
-| `t` | Text tool |
-| `h` | Hand tool |
-| `b` | Brush tool |
-| `e` | Eraser tool |
-| `c` | Comment tool |
-| `r` | Shape tool, polygon |
-| `o` | Shape tool, ellipse |
-| `s` | Shape tool, star |
-| Space | Temporary hand-pan while held |
+| Shortcut | Action                        |
+| -------- | ----------------------------- |
+| `v`      | Pointer tool                  |
+| `a`      | Node tool                     |
+| `p`      | Pen tool                      |
+| `t`      | Text tool                     |
+| `h`      | Hand tool                     |
+| `b`      | Brush tool                    |
+| `e`      | Eraser tool                   |
+| `c`      | Comment tool                  |
+| `r`      | Shape tool, polygon           |
+| `o`      | Shape tool, ellipse           |
+| `s`      | Shape tool, star              |
+| Space    | Temporary hand-pan while held |
 
 Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
 ## Document
 
-| Shortcut | Action |
-| --- | --- |
-| `Cmd/Ctrl+N` | New |
-| `Cmd/Ctrl+O` | Open |
-| `Cmd/Ctrl+S` | Save |
+| Shortcut           | Action  |
+| ------------------ | ------- |
+| `Cmd/Ctrl+N`       | New     |
+| `Cmd/Ctrl+O`       | Open    |
+| `Cmd/Ctrl+S`       | Save    |
 | `Cmd/Ctrl+Shift+S` | Save As |
-| `Cmd/Ctrl+E` | Export |
+| `Cmd/Ctrl+E`       | Export  |
 
 ## Editing
 
-| Shortcut | Action |
-| --- | --- |
-| `Cmd/Ctrl+Z` | Undo |
-| `Cmd/Ctrl+Y` or `Cmd/Ctrl+Shift+Z` | Redo |
-| `Cmd/Ctrl+Shift+N` | New layer |
-| `Cmd/Ctrl+G` | Group |
-| `Cmd/Ctrl+Shift+G` | Ungroup |
-| `Cmd/Ctrl+Alt+G` | Create or release clipping mask (also Object menu on desktop) |
-| `Delete` / `Backspace` | Delete selection or selected path points, depending on active mode |
-| `Esc` | Clear inner edit selection, exit tool/session, or return to Pointer depending on context |
-| `Enter` | Commit supported editing sessions |
+| Shortcut                           | Action                                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Cmd/Ctrl+Z`                       | Undo                                                                                     |
+| `Cmd/Ctrl+Y` or `Cmd/Ctrl+Shift+Z` | Redo                                                                                     |
+| `Cmd/Ctrl+Shift+N`                 | New layer                                                                                |
+| `Cmd/Ctrl+G`                       | Group                                                                                    |
+| `Cmd/Ctrl+Shift+G`                 | Ungroup                                                                                  |
+| `Cmd/Ctrl+Alt+G`                   | Create or release clipping mask (also Object menu on desktop)                            |
+| `Delete` / `Backspace`             | Delete selection or selected path points, depending on active mode                       |
+| `Esc`                              | Clear inner edit selection, exit tool/session, or return to Pointer depending on context |
+| `Enter`                            | Commit supported editing sessions                                                        |
 
 Performance HUD shortcuts live with the performance provider and should avoid
 conflicting with editor text input.
 
-| Shortcut | Action |
-| --- | --- |
+| Shortcut           | Action                 |
+| ------------------ | ---------------------- |
 | `Cmd/Ctrl+Shift+P` | Toggle Performance HUD |
 
 ## Document & Desktop Menu Commands
@@ -64,23 +64,23 @@ commands, dirty file-backed tabs prompt before close, and Scratchpad is
 excluded from file-save prompts. Browser controls and Electron native menus
 route through the same app command path.
 
-| Command | Shortcut | Scope |
-| --- | --- | --- |
-| `new` | `Cmd/Ctrl+N` | Create a file-backed tab via New File dialog. |
-| `open` | `Cmd/Ctrl+O` | Open or focus an editable SVG or folder-backed tab. |
-| `save` | `Cmd/Ctrl+S` | Save active file-backed tab. |
-| `save-as` | `Cmd/Ctrl+Shift+S` | Save active file-backed tab to a chosen path. |
-| `export` | `Cmd/Ctrl+E` | Export selected Frame as PNG; otherwise active document as SVG. |
-| `import-svg` | menu | Import SVG into active tab. |
+| Command      | Shortcut           | Scope                                                           |
+| ------------ | ------------------ | --------------------------------------------------------------- |
+| `new`        | `Cmd/Ctrl+N`       | Create a file-backed tab via New File dialog.                   |
+| `open`       | `Cmd/Ctrl+O`       | Open or focus an editable SVG or folder-backed tab.             |
+| `save`       | `Cmd/Ctrl+S`       | Save active file-backed tab.                                    |
+| `save-as`    | `Cmd/Ctrl+Shift+S` | Save active file-backed tab to a chosen path.                   |
+| `export`     | `Cmd/Ctrl+E`       | Export selected Frame as PNG; otherwise active document as SVG. |
+| `import-svg` | menu               | Import SVG into active tab.                                     |
 
 ### Electron Editor Command Bridge
 
-| Type | Actions |
-| --- | --- |
-| `history` | `undo`, `redo` |
-| `selection` | `delete-selected`, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
-| `vector-compound-operation` | `unite`, `subtract`, `intersect`, `exclude` |
-| `selection-property` | `fillRule`, `strokeLineCap`, `strokeLineJoin` |
+| Type                        | Actions                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `history`                   | `undo`, `redo`                                                                                                     |
+| `selection`                 | `delete-selected`, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
+| `vector-compound-operation` | `unite`, `subtract`, `intersect`, `exclude`                                                                        |
+| `selection-property`        | `fillRule`, `strokeLineCap`, `strokeLineJoin`                                                                      |
 
 - `merge-curves` combines compatible selected curves into one multi-contour result (confirms first when styles differ); `separate-curves` splits multi-contour paths; `join-curves` connects eligible open endpoints.
 - Native menu enabled state is derived solely from editor selection state (`none`/`single`/`multi`/`group`, selected node type, vector fill/stroke/compound/curve availability); menus never own editor policy.

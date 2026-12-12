@@ -92,7 +92,7 @@ export const FillDialog = () => {
           type="number"
           value={opacity}
         />
-        <span className="text-(length:--chrome-text) text-muted-foreground">
+        <span className="text-muted-foreground text-(length:--chrome-text)">
           %
         </span>
       </PixelSelectionDialogField>

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noBitwiseOperators: PNG CRC and filters are bitwise by spec
 const PNG_SIGNATURE_LENGTH = 8;
 const IHDR_CHUNK_LENGTH = 8 + 13 + 4;
 const METERS_PER_INCH = 0.0254;

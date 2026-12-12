@@ -19,7 +19,7 @@ export const PendingComposer = () => {
     <>
       <span
         aria-hidden="true"
-        className="absolute size-6 rounded-full rounded-bl-none bg-foreground/80 shadow-md ring-2 ring-background"
+        className="bg-foreground/80 ring-background absolute size-6 rounded-full rounded-bl-none shadow-md ring-2"
         style={{ left: point.left, top: point.top - 24 }}
       />
       <CommentPopoverFrame label="New comment" point={point}>

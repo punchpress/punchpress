@@ -1,4 +1,7 @@
-import type { DropShadowDocument, EffectDocument } from "@punchpress/punch-schema";
+import type {
+  DropShadowDocument,
+  EffectDocument,
+} from "@punchpress/punch-schema";
 
 export type Effect = EffectDocument;
 export type DropShadow = DropShadowDocument;
@@ -7,7 +10,13 @@ const NO_EFFECTS: readonly Effect[] = [];
 
 // Node kinds that own an effects stack. Paths inside a vector never do: the
 // vector owns the object's shadow so children never shadow their siblings.
-const EFFECT_OWNER_TYPES = new Set(["group", "path", "shape", "text", "vector"]);
+const EFFECT_OWNER_TYPES = new Set([
+  "group",
+  "path",
+  "shape",
+  "text",
+  "vector",
+]);
 
 export const getNodeEffects = (node): readonly Effect[] => {
   return node?.effects ?? NO_EFFECTS;
@@ -16,8 +25,8 @@ export const getNodeEffects = (node): readonly Effect[] => {
 export const canOwnEffects = (node, parent) => {
   return Boolean(
     node &&
-      EFFECT_OWNER_TYPES.has(node.type) &&
-      !(node.type === "path" && parent?.type === "vector")
+    EFFECT_OWNER_TYPES.has(node.type) &&
+    !(node.type === "path" && parent?.type === "vector")
   );
 };
 

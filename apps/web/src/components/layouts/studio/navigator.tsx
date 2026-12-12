@@ -107,7 +107,7 @@ const Overview = ({ ids }: { ids: string[] }) => {
   return (
     <div
       aria-label="Canvas overview"
-      className="relative cursor-crosshair touch-none select-none overflow-hidden rounded-(--chrome-radius) bg-muted"
+      className="bg-muted relative cursor-crosshair touch-none overflow-hidden rounded-(--chrome-radius) select-none"
       onPointerDown={(event) => {
         if (event.button === 0) {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -148,7 +148,7 @@ const Overview = ({ ids }: { ids: string[] }) => {
         );
       })}
       <div
-        className="pointer-events-none absolute border-(--canvas-selected) border-[1.5px] shadow-[0_0_0_500px_rgb(0_0_0/22%)]"
+        className="pointer-events-none absolute border-[1.5px] border-(--canvas-selected) shadow-[0_0_0_500px_rgb(0_0_0/22%)]"
         style={{
           left: left + x * scale,
           top: top + y * scale,

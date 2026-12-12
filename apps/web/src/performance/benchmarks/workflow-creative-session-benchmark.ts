@@ -98,7 +98,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       // 3. Add Layer Mask & paint strokes on the mask
       const maskStart = performance.now();
       editor.select(MASKED_SHAPE_ID);
-      editor.addMask("reveal", MASKED_SHAPE_ID);
+      void editor.addMask("reveal", MASKED_SHAPE_ID);
       editor.editMask("mask", MASKED_SHAPE_ID);
       editor.setActiveTool("brush");
       editor.setBrushSettings(

@@ -215,9 +215,9 @@ const CanvasNodeShell = ({ children, nodeId }) => {
                   activeTool === "pointer" ||
                   Boolean(
                     activeTool === "node" &&
-                      editor.isPathEditing(interactionNodeId) &&
-                      nodeEditCapabilities?.pathEditingOverlayMode ===
-                        "keep-transform"
+                    editor.isPathEditing(interactionNodeId) &&
+                    nodeEditCapabilities?.pathEditingOverlayMode ===
+                      "keep-transform"
                   );
                 const interactionSelectionTargetNodeId =
                   editor.getSelectionTargetNodeId(interactionNodeId) ||
@@ -341,10 +341,10 @@ const CanvasStandardNodeArt = ({ nodeId }) => {
     editor.getSelectionColorPreviewForNode(nodeId)
   );
   const editor = useEditor();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: paintPreview re-derives paint from live preview state
   const artState = useMemo(
     () =>
       getMemoizedNodeArtState(editor, nodeId, artInputs, 0, resizePreviewNode),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- paintPreview re-derives paint from live preview state
     [artInputs, editor, nodeId, paintPreview, resizePreviewNode]
   );
 
@@ -404,9 +404,9 @@ const CanvasVectorNodeArt = ({ nodeId }) => {
     editor.getSelectionColorPreviewForNode(nodeId)
   );
   const editor = useEditor();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: paintPreview re-derives paint from live preview state
   const artState = useMemo(
     () => getMemoizedNodeArtState(editor, nodeId, artInputs, previewRevision),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- paintPreview re-derives paint from live preview state
     [artInputs, editor, nodeId, paintPreview, previewRevision]
   );
 
@@ -459,107 +459,105 @@ const CanvasNodeComponent = ({ nodeId }) => {
 
 export const CanvasNode = memo(CanvasNodeComponent);
 
-const CanvasNodeArt = memo(
-  ({
-    allowImageOverflow,
-    bbox,
-    effects,
-    fallbackPaint,
-    fallbackText,
-    height,
-    isEditing,
-    isEditingText,
-    isInteractionProxy,
-    image,
-    objects,
-    opacity,
-    renderRootNodeId,
-    renderTree,
-    width,
-  }) => {
-    // Gradient ids are scoped to this mounted SVG.
-    const idPrefix = `pp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-`;
-    let renderedContent: ReactNode = null;
+const CanvasNodeArt = memo(function CanvasNodeArt({
+  allowImageOverflow,
+  bbox,
+  effects,
+  fallbackPaint,
+  fallbackText,
+  height,
+  isEditing,
+  isEditingText,
+  isInteractionProxy,
+  image,
+  objects,
+  opacity,
+  renderRootNodeId,
+  renderTree,
+  width,
+}) {
+  // Gradient ids are scoped to this mounted SVG.
+  const idPrefix = `pp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-`;
+  let renderedContent: ReactNode = null;
 
-    if (!isInteractionProxy) {
-      if (image) {
-        renderedContent = (
-          <CanvasRasterImage
-            baseHeight={image.baseHeight}
-            baseWidth={image.baseWidth}
-            baseX={image.baseX}
-            baseY={image.baseY}
-            height={image.height}
-            nodeId={image.id}
-            renderRootNodeId={renderRootNodeId}
-            src={image.src}
-            width={image.width}
+  if (!isInteractionProxy) {
+    if (image) {
+      renderedContent = (
+        <CanvasRasterImage
+          baseHeight={image.baseHeight}
+          baseWidth={image.baseWidth}
+          baseX={image.baseX}
+          baseY={image.baseY}
+          height={image.height}
+          nodeId={image.id}
+          renderRootNodeId={renderRootNodeId}
+          src={image.src}
+          width={image.width}
+        />
+      );
+    } else if (renderTree) {
+      renderedContent = (
+        <CanvasNodeRenderTree
+          idPrefix={idPrefix}
+          isEditing={isEditing}
+          items={renderTree}
+          renderRootNodeId={renderRootNodeId}
+        />
+      );
+    } else if (fallbackText) {
+      renderedContent = (
+        <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
+          <CanvasFallbackText
+            {...fallbackText}
+            {...fallbackPaint}
+            isEditing={isEditing}
           />
-        );
-      } else if (renderTree) {
-        renderedContent = (
-          <CanvasNodeRenderTree
+        </CanvasEffectOwner>
+      );
+    } else {
+      renderedContent = (
+        <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
+          <CanvasAppearanceObjects
             idPrefix={idPrefix}
             isEditing={isEditing}
-            items={renderTree}
-            renderRootNodeId={renderRootNodeId}
+            objects={objects}
           />
-        );
-      } else if (fallbackText) {
-        renderedContent = (
-          <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
-            <CanvasFallbackText
-              {...fallbackText}
-              {...fallbackPaint}
-              isEditing={isEditing}
-            />
-          </CanvasEffectOwner>
-        );
-      } else {
-        renderedContent = (
-          <CanvasEffectOwner effects={effects} idPrefix={idPrefix}>
-            <CanvasAppearanceObjects
-              idPrefix={idPrefix}
-              isEditing={isEditing}
-              objects={objects}
-            />
-          </CanvasEffectOwner>
-        );
-      }
+        </CanvasEffectOwner>
+      );
     }
-
-    return (
-      <svg
-        aria-label="Canvas node"
-        className={cn(
-          "pointer-events-none block h-full w-full",
-          image && !allowImageOverflow ? "overflow-hidden" : "overflow-visible"
-        )}
-        data-testid={isEditingText ? "canvas-text-preview" : undefined}
-        height={height}
-        role="img"
-        viewBox={`0 0 ${width} ${height}`}
-        width={width}
-      >
-        <g
-          opacity={opacity ?? 1}
-          transform={`translate(${-bbox.minX} ${-bbox.minY})`}
-        >
-          {isInteractionProxy ? (
-            <rect
-              fill="rgba(0, 0, 0, 0.08)"
-              height={bbox.height}
-              stroke="rgba(0, 0, 0, 0.28)"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              width={bbox.width}
-              x={bbox.minX}
-              y={bbox.minY}
-            />
-          ) : null}
-          {renderedContent}
-        </g>
-      </svg>
-    );
   }
-);
+
+  return (
+    <svg
+      aria-label="Canvas node"
+      className={cn(
+        "pointer-events-none block h-full w-full",
+        image && !allowImageOverflow ? "overflow-hidden" : "overflow-visible"
+      )}
+      data-testid={isEditingText ? "canvas-text-preview" : undefined}
+      height={height}
+      role="img"
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+    >
+      <g
+        opacity={opacity ?? 1}
+        transform={`translate(${-bbox.minX} ${-bbox.minY})`}
+      >
+        {isInteractionProxy ? (
+          <rect
+            fill="rgba(0, 0, 0, 0.08)"
+            height={bbox.height}
+            stroke="rgba(0, 0, 0, 0.28)"
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+            width={bbox.width}
+            x={bbox.minX}
+            y={bbox.minY}
+          />
+        ) : null}
+        {renderedContent}
+      </g>
+    </svg>
+  );
+});

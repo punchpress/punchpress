@@ -13,8 +13,8 @@ export const StudioCard = ({
   title: string;
 }) => {
   return (
-    <section className="shrink-0 border-(--pane-divider) border-b px-(--panel-px) py-1.5 last:border-b-0">
-      <h3 className="text-(length:--chrome-text) flex min-h-(--section-header-height) items-center gap-1 font-medium">
+    <section className="shrink-0 border-b border-(--pane-divider) px-(--panel-px) py-1.5 last:border-b-0">
+      <h3 className="flex min-h-(--section-header-height) items-center gap-1 text-(length:--chrome-text) font-medium">
         <Icon
           className="text-muted-foreground"
           icon={icon}

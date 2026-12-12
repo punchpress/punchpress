@@ -1,4 +1,3 @@
-import type { IconSvgElement } from "@hugeicons/react";
 import {
   Cursor02Icon as Cursor02DuotoneIcon,
   CursorMove02Icon,
@@ -16,6 +15,7 @@ import {
   PenToolMinusIcon,
   ScrollHorizontalIcon,
 } from "@hugeicons-pro/core-solid-rounded";
+import type { IconSvgElement } from "@hugeicons/react";
 import type { CSSProperties } from "react";
 
 type CursorIconStyle =

@@ -1,5 +1,4 @@
 import { LoadingIcon } from "@/components/icons/status";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { useGenerativeFill } from "./use-generative-fill";
@@ -13,9 +12,9 @@ export const GenerativeFillPrompt = ({
 
   if (state.phase === "pending") {
     return (
-      <div className="text-(length:--chrome-text) flex items-center gap-2 ps-2">
-        <LoadingIcon className="size-(--chrome-icon) animate-spin text-muted-foreground" />
-        <span className="max-w-60 truncate text-muted-foreground">
+      <div className="flex items-center gap-2 ps-2 text-(length:--chrome-text)">
+        <LoadingIcon className="text-muted-foreground size-(--chrome-icon) animate-spin" />
+        <span className="text-muted-foreground max-w-60 truncate">
           {state.prompt ? `Generating “${state.prompt}”` : "Generating"}
         </span>
         <Button onClick={fill.cancel} size="toolbar" variant="ghost">
@@ -32,7 +31,7 @@ export const GenerativeFillPrompt = ({
       className="flex items-center gap-(--toolbar-pad)"
       onSubmit={(event) => {
         event.preventDefault();
-        fill.generate();
+        void fill.generate();
       }}
     >
       <Input

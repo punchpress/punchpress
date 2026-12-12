@@ -214,7 +214,6 @@ export const CanvasMultiSelectionForeground = ({
     activeEditor.getViewportPresentationRevision()
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the camera moves the projected rect
   const overlayRect = useMemo(() => {
     const hostRect = selectionPreview.resizeBounds
       ? getHostRectFromCanvasBounds(editor, selectionPreview.resizeBounds)
@@ -236,6 +235,7 @@ export const CanvasMultiSelectionForeground = ({
       top: hostRect.top + selectionPreview.delta.y * editor.zoom,
       transform: previewTransform,
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the camera moves the projected rect
   }, [cameraRevision, editor, frame, overlayRotationDegrees, selectionPreview]);
   const activeTransformCursor =
     activeRotateCursor ??
@@ -302,16 +302,14 @@ export const CanvasMultiSelectionForeground = ({
     });
 
     const handlePointerMove = (moveEvent) => {
-      if (
-        !(
-          didMove ||
-          hasPointerMovedAtLeast(
-            startClientPoint,
-            { x: moveEvent.clientX, y: moveEvent.clientY },
-            "selectionDrag"
-          )
+      if (!(
+        didMove ||
+        hasPointerMovedAtLeast(
+          startClientPoint,
+          { x: moveEvent.clientX, y: moveEvent.clientY },
+          "selectionDrag"
         )
-      ) {
+      )) {
         return;
       }
 
@@ -532,11 +530,9 @@ export const CanvasMultiSelectionForeground = ({
       directChildNodeId ||
       getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY);
 
-    if (
-      !(
-        targetNodeId && editor.isDescendantOf(targetNodeId, selectedGroupNodeId)
-      )
-    ) {
+    if (!(
+      targetNodeId && editor.isDescendantOf(targetNodeId, selectedGroupNodeId)
+    )) {
       return;
     }
 
@@ -560,8 +556,6 @@ export const CanvasMultiSelectionForeground = ({
 
   return (
     <CanvasContextMenu nodeId={contextMenuNodeId}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: editor transform overlays are pointer-only interaction surfaces */}
-      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: editor transform overlays are not semantic controls */}
       <div
         className={`canvas-moveable canvas-multi-selection moveable-control-box absolute ${cursorClassName}`}
         onDoubleClick={handleDoubleClick}

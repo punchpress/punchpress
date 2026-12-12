@@ -106,8 +106,7 @@ export const hitTestTransform = (
 ): TransformGrip => {
   for (const { handle, point: handlePoint } of getTransformHandles(box)) {
     if (
-      Math.hypot(point.x - handlePoint.x, point.y - handlePoint.y) <=
-      tolerance
+      Math.hypot(point.x - handlePoint.x, point.y - handlePoint.y) <= tolerance
     ) {
       return handle;
     }

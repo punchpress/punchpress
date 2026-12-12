@@ -43,13 +43,11 @@ export const handlePixelSelectionShortcutKeyDown = (editor, event, key) => {
       candidate.key === key && candidate.shiftKey === Boolean(event.shiftKey)
   );
 
-  if (
-    !(
-      shortcut &&
-      (isPixelSelectionTool(editor.activeTool) ||
-        shortcut.applies(editor.pixelSelection))
-    )
-  ) {
+  if (!(
+    shortcut &&
+    (isPixelSelectionTool(editor.activeTool) ||
+      shortcut.applies(editor.pixelSelection))
+  )) {
     return false;
   }
 

@@ -53,7 +53,8 @@ export const createRoomAgentPeer = ({
     fps: PEER_FPS,
     onAfterConnect: () => resolveReady(),
     onLoad: () => undefined,
-    onSyncError: (reason) => rejectReady(new Error(`Room refused the agent: ${reason}`)),
+    onSyncError: (reason) =>
+      rejectReady(new Error(`Room refused the agent: ${reason}`)),
     presence,
     socket: pair.clientSocket,
     store: editor.store,

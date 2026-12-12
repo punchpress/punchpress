@@ -82,13 +82,11 @@ export const getVectorEndpointSnapTargets = (
 ) => {
   const sourceContour = contours[contourIndex];
 
-  if (
-    !(
-      sourceContour &&
-      !sourceContour.closed &&
-      sourceContour.segments.length > 1
-    )
-  ) {
+  if (!(
+    sourceContour &&
+    !sourceContour.closed &&
+    sourceContour.segments.length > 1
+  )) {
     return [];
   }
 

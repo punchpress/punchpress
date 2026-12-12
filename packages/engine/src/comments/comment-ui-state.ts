@@ -71,8 +71,8 @@ const isThreadShown = (editor, threadId: string) => {
   // settles, so only a layer still present can hide the thread.
   return Boolean(
     anchor &&
-      (anchor.type !== "shape" ||
-        !editor.store.has(anchor.shapeId) ||
-        editor.isNodeEffectivelyVisible(anchor.shapeId))
+    (anchor.type !== "shape" ||
+      !editor.store.has(anchor.shapeId) ||
+      editor.isNodeEffectivelyVisible(anchor.shapeId))
   );
 };

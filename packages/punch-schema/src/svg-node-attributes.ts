@@ -91,10 +91,7 @@ const formatNum = (value: number | undefined): string => {
 
 const isLeafPositionedType = (type: NodeDocument["type"]) => {
   return (
-    type === "text" ||
-    type === "shape" ||
-    type === "path" ||
-    type === "image"
+    type === "text" || type === "shape" || type === "path" || type === "image"
   );
 };
 
@@ -495,7 +492,10 @@ const parseOptionalNumber = (value: string | undefined): number | undefined => {
   return Number.isFinite(parsed) ? parsed : undefined;
 };
 
-const parseBoolean = (value: string | undefined, fallback: boolean): boolean => {
+const parseBoolean = (
+  value: string | undefined,
+  fallback: boolean
+): boolean => {
   if (value === undefined) {
     return fallback;
   }
@@ -577,11 +577,13 @@ const parseMaskAndEffectAttrs = (
   offsetY: number,
   maskHref?: string | null
 ) => {
-  const clipped = parseBoolean(attrs["punch:clipped"], false) ? true : undefined;
+  const clipped = parseBoolean(attrs["punch:clipped"], false)
+    ? true
+    : undefined;
   const effects = parseJson<EffectDocument[]>(attrs["punch:effects"]);
-  const rawMask = parseJson<
-    LayerMaskDocument & { href?: string | null }
-  >(attrs["punch:mask"]);
+  const rawMask = parseJson<LayerMaskDocument & { href?: string | null }>(
+    attrs["punch:mask"]
+  );
   const rawVectorMask = parseJson<VectorMaskDocument>(
     attrs["punch:vector-mask"]
   );
@@ -637,7 +639,8 @@ export const hydrateNodeFromPunchAttributes = (
   options: HydrateNodeAttributesOptions
 ): HydratedPunchNodeResult => {
   const type = attrs["punch:type"] as NodeDocument["type"];
-  const id = attrs["punch:id"] || `node-${computePunchHash(JSON.stringify(attrs))}`;
+  const id =
+    attrs["punch:id"] || `node-${computePunchHash(JSON.stringify(attrs))}`;
   const offsetX = options.offsetX ?? 0;
   const offsetY = options.offsetY ?? 0;
   const base = {

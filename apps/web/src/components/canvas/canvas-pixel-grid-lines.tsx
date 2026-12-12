@@ -256,12 +256,12 @@ const isSameProjection = (
 ) =>
   Boolean(
     current &&
-      current.a === next.a &&
-      current.b === next.b &&
-      current.c === next.c &&
-      current.d === next.d &&
-      current.e === next.e &&
-      current.f === next.f &&
-      current.viewportHeight === next.viewportHeight &&
-      current.viewportWidth === next.viewportWidth
+    current.a === next.a &&
+    current.b === next.b &&
+    current.c === next.c &&
+    current.d === next.d &&
+    current.e === next.e &&
+    current.f === next.f &&
+    current.viewportHeight === next.viewportHeight &&
+    current.viewportWidth === next.viewportWidth
   );

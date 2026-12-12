@@ -1,4 +1,3 @@
-// biome-ignore-all lint/performance/noBarrelFile: package root public API
 import "./punchpress.css";
 
 export type {

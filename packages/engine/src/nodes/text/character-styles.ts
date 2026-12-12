@@ -8,13 +8,16 @@ type CharacterRange = { end: number; start: number };
 const EM_UNITS = 1000;
 
 export const getCharacterKerningPx = (node, index: number) => {
-  return ((node.characterStyles?.[index]?.kerning ?? 0) / EM_UNITS) *
-    node.fontSize;
+  return (
+    ((node.characterStyles?.[index]?.kerning ?? 0) / EM_UNITS) * node.fontSize
+  );
 };
 
 export const getCharacterBaselineShiftPx = (node, index: number) => {
-  return ((node.characterStyles?.[index]?.baselineShift ?? 0) / EM_UNITS) *
-    node.fontSize;
+  return (
+    ((node.characterStyles?.[index]?.baselineShift ?? 0) / EM_UNITS) *
+    node.fontSize
+  );
 };
 
 /**
@@ -133,7 +136,10 @@ const normalizeCharacterStyles = (
     return next;
   });
 
-  while (normalized.length > 0 && Object.keys(normalized.at(-1) ?? {}).length === 0) {
+  while (
+    normalized.length > 0 &&
+    Object.keys(normalized.at(-1) ?? {}).length === 0
+  ) {
     normalized.pop();
   }
 

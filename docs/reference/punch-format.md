@@ -19,18 +19,18 @@ use a canonical serialized record store (`PunchSnapshot` / `PunchFile`, modeled
 on tldraw's store snapshots). Store schema versioning is in
 [Schema Versioning & Migrations](#schema-versioning--migrations) below.
 
-| Constant | Value |
-| --- | --- |
-| Document extension | `.svg` |
-| Document MIME type | `image/svg+xml` |
-| `PUNCH_SVG_NAMESPACE` | `https://punchpress.app/ns/1` |
-| `PUNCH_SVG_FORMAT_VERSION` | `1` |
-| `PUNCH_WORKSPACE_FILE_NAME` | `punchpress.json` |
-| `PUNCH_WORKSPACE_SCHEMA` | `punchpress/workspace@1` |
-| `PUNCH_FILE_FORMAT_VERSION` (store snapshot JSON) | `1` |
-| Store `schemaVersion` | `2` |
-| Root parent id | `root` |
-| Default basename | `untitled-design` |
+| Constant                                          | Value                         |
+| ------------------------------------------------- | ----------------------------- |
+| Document extension                                | `.svg`                        |
+| Document MIME type                                | `image/svg+xml`               |
+| `PUNCH_SVG_NAMESPACE`                             | `https://punchpress.app/ns/1` |
+| `PUNCH_SVG_FORMAT_VERSION`                        | `1`                           |
+| `PUNCH_WORKSPACE_FILE_NAME`                       | `punchpress.json`             |
+| `PUNCH_WORKSPACE_SCHEMA`                          | `punchpress/workspace@1`      |
+| `PUNCH_FILE_FORMAT_VERSION` (store snapshot JSON) | `1`                           |
+| Store `schemaVersion`                             | `2`                           |
+| Root parent id                                    | `root`                        |
+| Default basename                                  | `untitled-design`             |
 
 ## Storage Layouts
 
@@ -64,14 +64,14 @@ holds records. Record ids are unique across `records` and every lane.
 Every record is `{ id, typeName, ...fields }` with a `meta` object for
 host data.
 
-| `typeName` | Id | Lane | Fields |
-| --- | --- | --- | --- |
-| `document` | `document:document` (singleton) | `main` | `name` |
-| `page` | `page:<id>`; v1 has one, `page:page` | `main` | `name`, `index` |
-| `node` | bare node id (no prefix) | `main` | node fields below, `parentId`, `index` |
-| `asset` | `asset:<id>` | `main` | `type: "image"`, `props: { name, src, w, h, mimeType, fileSize? }` |
-| `comment-thread` | `comment-thread:<id>` | `comments` | `pageId`, `anchor`, `createdBy`, `createdAt`, `number` (stable pin number, never reused), `resolved: { at, by } \| null`, `work: { status: "fixing" \| "fixed", at, by } \| null`, `isDeleted` |
-| `comment` | `comment:<id>` | `comments` | `threadId`, `pageId`, `authorId`, `createdAt`, `editedAt`, `body` (plain text), `isDeleted` |
+| `typeName`       | Id                                   | Lane       | Fields                                                                                                                                                                                         |
+| ---------------- | ------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `document`       | `document:document` (singleton)      | `main`     | `name`                                                                                                                                                                                         |
+| `page`           | `page:<id>`; v1 has one, `page:page` | `main`     | `name`, `index`                                                                                                                                                                                |
+| `node`           | bare node id (no prefix)             | `main`     | node fields below, `parentId`, `index`                                                                                                                                                         |
+| `asset`          | `asset:<id>`                         | `main`     | `type: "image"`, `props: { name, src, w, h, mimeType, fileSize? }`                                                                                                                             |
+| `comment-thread` | `comment-thread:<id>`                | `comments` | `pageId`, `anchor`, `createdBy`, `createdAt`, `number` (stable pin number, never reused), `resolved: { at, by } \| null`, `work: { status: "fixing" \| "fixed", at, by } \| null`, `isDeleted` |
+| `comment`        | `comment:<id>`                       | `comments` | `threadId`, `pageId`, `authorId`, `createdAt`, `editedAt`, `body` (plain text), `isDeleted`                                                                                                    |
 
 - **Order.** `index` is a fractional index key (base62 string). Siblings that
   share a `parentId` sort ascending by `index`, ties by id. Paint order is a
@@ -91,23 +91,23 @@ host data.
 A record type's lane decides where it lives in the file and whether it joins
 the drawing:
 
-| Lane | Types | File | Snapshot and undo |
-| --- | --- | --- | --- |
-| `main` | document, page, node, asset | `records` | yes |
-| `comments` | comment-thread, comment | `lanes.comments` | no |
+| Lane       | Types                       | File             | Snapshot and undo |
+| ---------- | --------------------------- | ---------------- | ----------------- |
+| `main`     | document, page, node, asset | `records`        | yes               |
+| `comments` | comment-thread, comment     | `lanes.comments` | no                |
 
 ## Node Families
 
-| Type | Saved responsibility |
-| --- | --- |
-| `artboard` | Rectangular production surface: name, size, background, lock, transform, optional saved selections (`selectionChannels`). |
-| `empty` | Named layer placeholder with no rendered content yet. |
-| `group` | Named container with transform. |
-| `text` | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
-| `shape` | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform. |
-| `image` | Raster artwork that references an `asset` record by `assetId`, plus optional saved selections (`selectionChannels`). |
-| `vector` | Vector object with optional child paths and path composition. |
-| `path` | Editable contours, fill rule, appearance, transform. |
+| Type       | Saved responsibility                                                                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `artboard` | Rectangular production surface: name, size, background, lock, transform, optional saved selections (`selectionChannels`).                                                    |
+| `empty`    | Named layer placeholder with no rendered content yet.                                                                                                                        |
+| `group`    | Named container with transform.                                                                                                                                              |
+| `text`     | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning`, `baselineShift`, both in 1/1000 em), appearance, warp, transform. |
+| `shape`    | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform.                                                                             |
+| `image`    | Raster artwork that references an `asset` record by `assetId`, plus optional saved selections (`selectionChannels`).                                                         |
+| `vector`   | Vector object with optional child paths and path composition.                                                                                                                |
+| `path`     | Editable contours, fill rule, appearance, transform.                                                                                                                         |
 
 Text, shape, and path nodes store an `appearance` stack:
 
@@ -314,15 +314,15 @@ Serialized store snapshots carry `punchFileFormatVersion` (`1`) and `schema`
 (`schemaVersion: 2`). Migrations run in `@punchpress/store`; sequences live in
 `packages/punch-schema/src/create-punch-schema.ts`.
 
-| Sequence | Scope | Migrates |
-| --- | --- | --- |
-| `com.punchpress.store` | store | entire record map |
-| `com.punchpress.document` | record | `document` records |
-| `com.punchpress.page` | record | `page` records |
-| `com.punchpress.node` | record | `node` records |
-| `com.punchpress.asset` | record | `asset` records |
-| `com.punchpress.comment-thread` | record | `comment-thread` records |
-| `com.punchpress.comment` | record | `comment` records |
+| Sequence                           | Scope  | Migrates                    |
+| ---------------------------------- | ------ | --------------------------- |
+| `com.punchpress.store`             | store  | entire record map           |
+| `com.punchpress.document`          | record | `document` records          |
+| `com.punchpress.page`              | record | `page` records              |
+| `com.punchpress.node`              | record | `node` records              |
+| `com.punchpress.asset`             | record | `asset` records             |
+| `com.punchpress.comment-thread`    | record | `comment-thread` records    |
+| `com.punchpress.comment`           | record | `comment` records           |
 | `com.punchpress.instance-presence` | record | `instance-presence` records |
 
 - Append new migrations as `<sequenceId>/<n>`; never edit shipped ones; up-only (no `down`).

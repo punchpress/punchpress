@@ -80,8 +80,9 @@ export const select = (editor, nodeId) => {
 
 export const setSelectedNodes = (editor, nodeIds) => {
   return measurePerf(PERF_SPANS.selectionSelectApply, () => {
-    const resolvedNodeIds = measurePerf(PERF_SPANS.selectionTargetsResolve, () =>
-      getResolvedNodeIds(editor, nodeIds)
+    const resolvedNodeIds = measurePerf(
+      PERF_SPANS.selectionTargetsResolve,
+      () => getResolvedNodeIds(editor, nodeIds)
     );
 
     if (

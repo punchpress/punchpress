@@ -109,28 +109,34 @@ The AI doesn't generate pixels. It generates designs.
 ## Core capabilities
 
 ### Warped and styled text
+
 The bread and butter of POD design. Arced headlines, wavy text, circular layouts, flag effects — all fully editable. Change the text and the warp recomputes. This isn't SVG `<textPath>` — it's outlined vector geometry that exports as production-ready vector paths.
 
 ### Vector editing
+
 Full bezier path editing — anchor points, control handles, direct selection — for precise control over shapes and letterforms. Double-click into any element to enter vector edit mode and manipulate individual path segments with familiar pen-tool and direct-selection workflows.
 
 ### AI-generated assets
+
 Icons, illustrations, badges, decorative elements — generated or sourced by AI and composable as layers in the design. These sit alongside editable text, not baked into it.
 
 ### Parametric templates
+
 The most successful POD designs follow patterns: arced slogan + icon + bottom text, badge layout, varsity/collegiate, retro sunset, minimalist wordmark. Punchpress ships a library of parametric templates that AI can populate and customize. Templates aren't rigid — they're starting points with knobs the AI (and user) can turn.
 
 ### Print-ready export
+
 Every design exports as clean vector SVG with all text outlined as paths — no font embedding issues, no rendering inconsistencies across platforms. Optional PNG export at any DPI. The exported SVG can optionally embed the original design recipe in metadata, so re-importing into Punchpress restores full editability.
 
 ### Design management
+
 Browse, search, duplicate, and organize your designs. Batch-edit across variations. Build a library.
 
 ---
 
 ## What makes this different
 
-**It's not an image generator with an editor bolted on.** The AI and the editor share the same underlying representation. There's no "convert AI output to editable format" step — the AI output *is* the editable format.
+**It's not an image generator with an editor bolted on.** The AI and the editor share the same underlying representation. There's no "convert AI output to editable format" step — the AI output _is_ the editable format.
 
 **It's not a template tool with AI fill-in-the-blanks.** AI can compose freely, choosing layouts, combining elements, making creative decisions. Templates are one tool in the kit, not the whole product.
 
@@ -202,18 +208,18 @@ Release setup is documented in [docs/operations/desktop-releases.md](./docs/oper
 
 ## Technology stack
 
-| Layer | Technology | License | Purpose |
-|---|---|---|---|
-| UI framework | React + TypeScript | MIT | Application shell, components, property panels |
-| Styling | Tailwind CSS | MIT | Design system, dark theme |
-| State | Zustand + Immer + zundo | MIT | Document store, undo/redo, granular subscriptions |
-| Infinite canvas | react-infinite-viewer | MIT | Zoom, pan, scrollable viewport |
-| Object interaction | Custom transform overlay | — | Drag, resize, rotate handles driven from editor geometry |
-| Selection | react-selecto | MIT | Lasso / click selection |
-| Vector editing | Paper.js | MIT | Pen tool, bezier handles, boolean ops, path editing |
-| Font engine | opentype.js | MIT | Font loading, glyph outlines, kerning |
-| Warp engine | Custom | — | Flatten → warp → rebuild SVG path pipeline |
-| Desktop shell | Electron + electron-vite | MIT | Native app packaging, Electron main process, Chromium renderer |
+| Layer              | Technology               | License | Purpose                                                        |
+| ------------------ | ------------------------ | ------- | -------------------------------------------------------------- |
+| UI framework       | React + TypeScript       | MIT     | Application shell, components, property panels                 |
+| Styling            | Tailwind CSS             | MIT     | Design system, dark theme                                      |
+| State              | Zustand + Immer + zundo  | MIT     | Document store, undo/redo, granular subscriptions              |
+| Infinite canvas    | react-infinite-viewer    | MIT     | Zoom, pan, scrollable viewport                                 |
+| Object interaction | Custom transform overlay | —       | Drag, resize, rotate handles driven from editor geometry       |
+| Selection          | react-selecto            | MIT     | Lasso / click selection                                        |
+| Vector editing     | Paper.js                 | MIT     | Pen tool, bezier handles, boolean ops, path editing            |
+| Font engine        | opentype.js              | MIT     | Font loading, glyph outlines, kerning                          |
+| Warp engine        | Custom                   | —       | Flatten → warp → rebuild SVG path pipeline                     |
+| Desktop shell      | Electron + electron-vite | MIT     | Native app packaging, Electron main process, Chromium renderer |
 
 ---
 

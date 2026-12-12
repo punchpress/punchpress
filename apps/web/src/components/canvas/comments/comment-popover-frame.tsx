@@ -43,10 +43,10 @@ export const CommentPopoverFrame = ({
   });
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: keeps typing inside the card away from window shortcuts
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- keeps typing inside the card away from window shortcuts
     <div
       aria-label={label}
-      className="text-(length:--chrome-text) pointer-events-auto absolute flex w-72 flex-col rounded-(--surface-radius) border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5"
+      className="bg-popover text-popover-foreground pointer-events-auto absolute flex w-72 flex-col rounded-(--surface-radius) border text-(length:--chrome-text) shadow-lg/5 not-dark:bg-clip-padding"
       data-comment-popover=""
       onKeyDown={(event) => event.stopPropagation()}
       onKeyUp={(event) => event.stopPropagation()}

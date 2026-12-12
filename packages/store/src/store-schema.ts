@@ -103,7 +103,10 @@ export class StoreSchema<R extends UnknownRecord> {
 
     for (const sequenceId of Object.keys(persisted.sequences)) {
       if (!this.migrations[sequenceId]) {
-        return { error: `Unknown migration sequence ${sequenceId}.`, ok: false };
+        return {
+          error: `Unknown migration sequence ${sequenceId}.`,
+          ok: false,
+        };
       }
     }
 
@@ -174,7 +177,8 @@ export class StoreSchema<R extends UnknownRecord> {
             continue;
           }
 
-          const next = (migration.up(record) as UnknownRecord | undefined) ?? record;
+          const next =
+            (migration.up(record) as UnknownRecord | undefined) ?? record;
 
           if (next.id !== id) {
             delete store[id];

@@ -22,8 +22,8 @@ export const usePropertiesPanelLayout = () => {
     );
     const showsPathCorners = Boolean(
       pathNodeType === "path" &&
-        !showsPathPointCorner &&
-        pathInspector.pathCornerRadiusSummary
+      !showsPathPointCorner &&
+      pathInspector.pathCornerRadiusSummary
     );
     const rasterTool = editor.getBrushToolSettings(state.activeTool)
       ? (state.activeTool as string)

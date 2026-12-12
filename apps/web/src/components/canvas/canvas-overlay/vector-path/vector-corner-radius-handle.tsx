@@ -34,9 +34,9 @@ const getEventClientPoint = (event) => ({
 const isSamePathPoint = (a, b) => {
   return Boolean(
     a &&
-      b &&
-      a.contourIndex === b.contourIndex &&
-      a.segmentIndex === b.segmentIndex
+    b &&
+    a.contourIndex === b.contourIndex &&
+    a.segmentIndex === b.segmentIndex
   );
 };
 

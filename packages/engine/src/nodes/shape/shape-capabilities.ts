@@ -83,13 +83,11 @@ export const shapeNodeCapabilities = {
   },
 
   getLocalBounds: (editor, nodeId, node, surface) => {
-    if (
-      !(
-        surface === "render" ||
-        surface === "selection" ||
-        surface === "transform"
-      )
-    ) {
+    if (!(
+      surface === "render" ||
+      surface === "selection" ||
+      surface === "transform"
+    )) {
       return null;
     }
 

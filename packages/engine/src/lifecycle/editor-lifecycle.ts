@@ -22,9 +22,7 @@ export const mountEditor = (editor, { container = null } = {}) => {
       }
 
       previousNodes = state.nodes;
-      editor.rasterSurface?.retainTargets?.(
-        state.nodes.map((node) => node.id)
-      );
+      editor.rasterSurface?.retainTargets?.(state.nodes.map((node) => node.id));
       editor.preloadFonts(state.nodes);
     });
   }

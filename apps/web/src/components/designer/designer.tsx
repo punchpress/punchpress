@@ -4,7 +4,7 @@ export const Designer = ({ children, className, ...props }) => {
   return (
     <div
       className={cn(
-        "relative h-full w-full overflow-hidden bg-[var(--designer-bg)] text-foreground",
+        "text-foreground relative h-full w-full overflow-hidden bg-[var(--designer-bg)]",
         "[--designer-bg:var(--background)]",
         "[--designer-border:var(--border)]",
         "[--designer-border-strong:var(--input)]",

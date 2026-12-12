@@ -28,7 +28,7 @@ export const FontsCard = () => {
   }
   return (
     <StudioCard icon={WarningIcon} title="Missing fonts">
-      <ul className="text-(length:--chrome-text) text-muted-foreground">
+      <ul className="text-muted-foreground text-(length:--chrome-text)">
         {fonts.map((name) => (
           <li className="truncate" key={name} title={name}>
             {name}

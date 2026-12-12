@@ -1,5 +1,4 @@
 import { FolderOpenIcon } from "@/components/icons/documents";
-
 import {
   MenuItem,
   MenuSeparator,
@@ -51,7 +50,7 @@ export const RecentDocumentsMenu = ({
                     {recentDocument.fileName}
                   </span>
                   {secondaryLabel ? (
-                    <span className="text-(length:--chrome-text-sm) block truncate text-muted-foreground">
+                    <span className="text-muted-foreground block truncate text-(length:--chrome-text-sm)">
                       {secondaryLabel}
                     </span>
                   ) : null}

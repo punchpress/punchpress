@@ -13,14 +13,14 @@ Every design object on the canvas is a node with stable identity, paint-order
 index, visibility, opacity, and transform. Nodes remain editable source content
 until export and expose a `sourceKind` through `NodeCapabilities`:
 
-| Source kind | Node families |
-| --- | --- |
-| `empty` | New layers before their first content action (non-exporting). |
-| `raster` | `image` nodes (bitmap-backed; never pretend to be vector). |
-| `vector` | `shape`, `path`, and `vector` nodes. |
-| `text` | Live `text` nodes. |
-| `container` | `group` nodes. |
-| `artboard` | `artboard` production surfaces. |
+| Source kind | Node families                                                 |
+| ----------- | ------------------------------------------------------------- |
+| `empty`     | New layers before their first content action (non-exporting). |
+| `raster`    | `image` nodes (bitmap-backed; never pretend to be vector).    |
+| `vector`    | `shape`, `path`, and `vector` nodes.                          |
+| `text`      | Live `text` nodes.                                            |
+| `container` | `group` nodes.                                                |
+| `artboard`  | `artboard` production surfaces.                               |
 
 - New layers start empty; the first content action sets their source kind (Brush
   intersecting the parent Frame materializes an image layer).
@@ -52,13 +52,13 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - **Mask & clipping gestures** (thumbnails redraw when idle so painting never
   stalls):
 
-| Gesture | Action |
-| --- | --- |
-| Click content thumbnail | Select layer and target content |
-| Click mask thumbnail | Target mask for editing (corner brackets show active target) |
-| Shift-click mask thumbnail | Disable or enable mask (red X when disabled) |
-| Alt-click layer mask thumbnail | Toggle mask-only grayscale view |
-| Click chain icon | Link or unlink mask |
+| Gesture                         | Action                                                        |
+| ------------------------------- | ------------------------------------------------------------- |
+| Click content thumbnail         | Select layer and target content                               |
+| Click mask thumbnail            | Target mask for editing (corner brackets show active target)  |
+| Shift-click mask thumbnail      | Disable or enable mask (red X when disabled)                  |
+| Alt-click layer mask thumbnail  | Toggle mask-only grayscale view                               |
+| Click chain icon                | Link or unlink mask                                           |
 | Alt-click boundary between rows | Clip or release upper row (clip arrow + underlined base name) |
 
 ## Related

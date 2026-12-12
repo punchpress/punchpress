@@ -65,14 +65,12 @@ const getMarqueeClientRect = (event, fallbackRect = null) => {
   const right = sourceRect.right ?? left + sourceRect.width;
   const bottom = sourceRect.bottom ?? top + sourceRect.height;
 
-  if (
-    !(
-      Number.isFinite(left) &&
-      Number.isFinite(top) &&
-      Number.isFinite(right) &&
-      Number.isFinite(bottom)
-    )
-  ) {
+  if (!(
+    Number.isFinite(left) &&
+    Number.isFinite(top) &&
+    Number.isFinite(right) &&
+    Number.isFinite(bottom)
+  )) {
     return null;
   }
 
@@ -312,13 +310,11 @@ export const CanvasSelectionMarquee = () => {
     const inputEvent = event.inputEvent;
     const start = dragStartClientPointRef.current;
 
-    if (
-      !(
-        start &&
-        typeof inputEvent?.clientX === "number" &&
-        typeof inputEvent?.clientY === "number"
-      )
-    ) {
+    if (!(
+      start &&
+      typeof inputEvent?.clientX === "number" &&
+      typeof inputEvent?.clientY === "number"
+    )) {
       return null;
     }
 

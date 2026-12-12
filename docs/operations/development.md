@@ -13,12 +13,12 @@ schema, Vite web app, and Electron desktop shell.
 
 ## Workspace
 
-| Package | Role |
-| --- | --- |
-| `packages/engine` | Headless `Editor`: state, commands, tools, geometry, history, export. |
+| Package                 | Role                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `packages/engine`       | Headless `Editor`: state, commands, tools, geometry, history, export.                                       |
 | `packages/punch-schema` | Canonical store snapshot schema, SVG `punch:*` codecs, workspace manifest, normalization, font descriptors. |
-| `apps/web` | React editor, canvas UI, panels, browser platform adapters. |
-| `apps/desktop` | Electron main/preload, native menus, file opening, updater, packaging. |
+| `apps/web`              | React editor, canvas UI, panels, browser platform adapters.                                                 |
+| `apps/desktop`          | Electron main/preload, native menus, file opening, updater, packaging.                                      |
 
 ## Setup
 
@@ -30,19 +30,19 @@ Use the root package scripts. Do not swap package managers.
 
 ## Common Commands
 
-| Task | Command |
-| --- | --- |
-| Web dev server | `bun run dev` |
-| Web dev server, explicit | `bun run dev:web` |
-| Electron dev shell | `bun run dev:desktop` |
-| Web production build | `bun run build:web` |
-| Default build | `bun run build` |
-| Signed desktop build | `bun run build:desktop` |
+| Task                     | Command                          |
+| ------------------------ | -------------------------------- |
+| Web dev server           | `bun run dev`                    |
+| Web dev server, explicit | `bun run dev:web`                |
+| Electron dev shell       | `bun run dev:desktop`            |
+| Web production build     | `bun run build:web`              |
+| Default build            | `bun run build`                  |
+| Signed desktop build     | `bun run build:desktop`          |
 | Unsigned desktop package | `bun run build:desktop:unsigned` |
-| Preview built web app | `bun run preview` |
-| Lint | `bun run lint` |
-| Type/check/fix workflow | `bun run check`, `bun run fix` |
-| Docs routing | `bun run docs:list` |
+| Preview built web app    | `bun run preview`                |
+| Lint                     | `bun run lint`                   |
+| Type/check/fix workflow  | `bun run check`, `bun run fix`   |
+| Docs routing             | `bun run docs:list`              |
 
 ## Default Development Loop
 

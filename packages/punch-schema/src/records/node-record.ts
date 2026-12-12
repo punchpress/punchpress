@@ -1,5 +1,6 @@
 import { createRecordType } from "@punchpress/store";
 import { z } from "zod";
+import { maskRecordFields } from "../mask-schema";
 import {
   artboardNodeSchema,
   emptyNodeSchema,
@@ -10,7 +11,6 @@ import {
   textNodeSchema,
   vectorNodeSchema,
 } from "../schema";
-import { maskRecordFields } from "../mask-schema";
 import { createValidator, indexKeySchema, metaSchema } from "./shared";
 
 // tldraw `records/TLShape.ts`: one `node` record type, discriminated by
@@ -29,13 +29,11 @@ export const nodeRecordSchema = z.discriminatedUnion("type", [
   emptyNodeSchema.extend(recordFields),
   artboardNodeSchema.extend(recordFields),
   shapeNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
-  imageNodeSchema
-    .omit({ mimeType: true, src: true })
-    .extend({
-      ...recordFields,
-      ...maskRecordFields,
-      assetId: z.string().startsWith("asset:"),
-    }),
+  imageNodeSchema.omit({ mimeType: true, src: true }).extend({
+    ...recordFields,
+    ...maskRecordFields,
+    assetId: z.string().startsWith("asset:"),
+  }),
   vectorNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
   pathNodeSchema.extend({ ...recordFields, ...maskRecordFields }),
 ]);

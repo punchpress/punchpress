@@ -89,13 +89,11 @@ export const artboardNodeCapabilities = {
   },
 
   getLocalBounds: (_, __, node, surface) => {
-    if (
-      !(
-        surface === "render" ||
-        surface === "selection" ||
-        surface === "transform"
-      )
-    ) {
+    if (!(
+      surface === "render" ||
+      surface === "selection" ||
+      surface === "transform"
+    )) {
       return null;
     }
 

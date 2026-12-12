@@ -1,3 +1,4 @@
+import { getPathNodeContours } from "../../nodes/path/path-contours";
 import {
   canRoundShapePoint,
   getShapeCornerRadiusSummaryForPoints,
@@ -6,7 +7,6 @@ import {
   setShapeCornerRadius,
   setShapePointCornerRadius as setShapePointCornerRadiusValue,
 } from "../../nodes/shape/shape-engine";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
 import {
   canRoundVectorPoint,
   getEligibleVectorCornerPoints,

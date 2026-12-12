@@ -1,5 +1,4 @@
 import { ChevronLeftIcon } from "@/components/icons/navigation";
-
 import { Button } from "@/components/ui/button";
 import { useAgentSetupContext } from "./agent-setup-context";
 
@@ -17,7 +16,7 @@ export const DetailHeader = ({ title }: { title: string }) => {
       >
         <ChevronLeftIcon />
       </Button>
-      <h2 className="text-(length:--dialog-title-text) font-semibold text-foreground">
+      <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
         {title}
       </h2>
     </div>

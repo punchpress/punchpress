@@ -21,13 +21,13 @@ import type {
   StrokeLayer,
 } from "./appearance-types";
 import { getNodeAppearance } from "./node-appearance";
-import { getRenderedAppearanceObject } from "./rendered-appearance";
 import {
   convertPaint,
   getGradientAngle,
   normalizeLinearGradient,
   rotateGradientTo,
 } from "./paint";
+import { getRenderedAppearanceObject } from "./rendered-appearance";
 
 export type AppearanceList = "fills" | "strokes";
 

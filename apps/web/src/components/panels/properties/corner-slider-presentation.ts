@@ -25,9 +25,9 @@ export const useCornerSliderPresentation = ({
       cappedPresentationRef.current.value - CORNER_RADIUS_MAX_EXIT_EPSILON;
   const shouldPinToMax = Boolean(
     !isMixed &&
-      rawVisualMax > 0 &&
-      (canStayPinned ||
-        currentValue >= rawVisualMax - CORNER_RADIUS_MAX_ENTER_EPSILON)
+    rawVisualMax > 0 &&
+    (canStayPinned ||
+      currentValue >= rawVisualMax - CORNER_RADIUS_MAX_ENTER_EPSILON)
   );
 
   let visualMax = rawVisualMax;

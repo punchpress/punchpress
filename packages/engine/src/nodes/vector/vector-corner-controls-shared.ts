@@ -24,8 +24,7 @@ export const getUnitVector = (point) => {
 export const hasHandle = (handle) => {
   return Boolean(
     handle &&
-      (Math.abs(handle.x) > HANDLE_EPSILON ||
-        Math.abs(handle.y) > HANDLE_EPSILON)
+    (Math.abs(handle.x) > HANDLE_EPSILON || Math.abs(handle.y) > HANDLE_EPSILON)
   );
 };
 

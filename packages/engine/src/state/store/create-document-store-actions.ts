@@ -1,6 +1,10 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 
-type AddNodeOptions = { activatePointer?: boolean; patch?: any; selectionNodeId?: string };
+type AddNodeOptions = {
+  activatePointer?: boolean;
+  patch?: any;
+  selectionNodeId?: string;
+};
 import { INITIAL_COMMENT_UI } from "../../comments/comment-ui-state";
 import {
   createDefaultArtboardNode,
@@ -27,7 +31,6 @@ import {
   toggleNodeVisibilityState,
 } from "./document-state";
 import { exitPathEditingInteractionState } from "./interaction-state";
-import { reconcileReceivedNodesState } from "./received-nodes-state";
 import {
   mapNodeById,
   mapNodesByIds,
@@ -41,6 +44,7 @@ import {
   setRootNodeOrderState,
   ungroupNodeTreeState,
 } from "./node-tree-state";
+import { reconcileReceivedNodesState } from "./received-nodes-state";
 import {
   getSelectedNodeIds,
   moveNodesToBoundaryState,

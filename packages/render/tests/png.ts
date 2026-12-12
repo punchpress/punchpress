@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noBitwiseOperators: PNG CRC and filters are bitwise by spec
 import { deflateSync, inflateSync } from "node:zlib";
 
 const SIGNATURE = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -36,7 +35,7 @@ export const readPngChunks = (png: Uint8Array) => {
   const buffer = Buffer.from(png);
   const chunks: Array<{ data: Buffer; type: string }> = [];
 
-  for (let offset = 8; offset < buffer.length; ) {
+  for (let offset = 8; offset < buffer.length;) {
     const length = buffer.readUInt32BE(offset);
     chunks.push({
       data: buffer.subarray(offset + 8, offset + 8 + length),

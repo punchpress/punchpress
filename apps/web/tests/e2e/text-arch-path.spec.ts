@@ -121,9 +121,9 @@ test("edits arch bend from the on-canvas handle", async ({ page }) => {
   expect(beforeNode?.warp?.kind).toBe("arch");
   expect(afterNode?.warp?.kind).toBe("arch");
 
-  if (
-    !(beforeNode?.warp?.kind === "arch" && afterNode?.warp?.kind === "arch")
-  ) {
+  if (!(
+    beforeNode?.warp?.kind === "arch" && afterNode?.warp?.kind === "arch"
+  )) {
     return;
   }
 
@@ -203,13 +203,11 @@ test("dragging the arch handle downward moves the handle downward with the guide
 
   expect(afterBox).not.toBeNull();
 
-  if (
-    !(
-      afterBox &&
-      beforeNode?.warp?.kind === "arch" &&
-      afterNode?.warp?.kind === "arch"
-    )
-  ) {
+  if (!(
+    afterBox &&
+    beforeNode?.warp?.kind === "arch" &&
+    afterNode?.warp?.kind === "arch"
+  )) {
     return;
   }
 

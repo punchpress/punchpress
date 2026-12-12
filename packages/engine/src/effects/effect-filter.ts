@@ -37,7 +37,9 @@ export const getEffectPresentation = (
   }
 
   const active = effects.filter((effect): effect is DropShadow => {
-    return effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0;
+    return (
+      effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0
+    );
   });
   const presentation = active.length > 0 ? { effects: active, ink } : null;
 
@@ -91,7 +93,9 @@ export const buildEffectFilter = (
       {
         attributes: {
           "flood-color": effect.color,
-          ...(effect.opacity < 1 ? { "flood-opacity": format(effect.opacity) } : {}),
+          ...(effect.opacity < 1
+            ? { "flood-opacity": format(effect.opacity) }
+            : {}),
           result: `c${index}`,
         },
         key: `c${index}`,
@@ -150,7 +154,10 @@ export const buildEffectFilter = (
 };
 
 // The owner's output ink: its own ink plus every shadow's support.
-export const getEffectRegion = (effects: readonly Effect[], ink: Bounds): Bounds => {
+export const getEffectRegion = (
+  effects: readonly Effect[],
+  ink: Bounds
+): Bounds => {
   let minX = ink.minX;
   let minY = ink.minY;
   let maxX = ink.maxX;

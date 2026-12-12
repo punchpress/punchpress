@@ -15,11 +15,11 @@ real interaction cost.
 
 Performance testing has three parts:
 
-| Part | Contract |
-| --- | --- |
-| In-app recorder | Captures frame timing, counters, slow-frame diagnostics, and benchmark summaries. |
-| Benchmark registry | Defines deterministic setup and run steps used by both humans and automation. |
-| Browser or desktop runner | Triggers the app benchmark path and collects structured results. |
+| Part                      | Contract                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| In-app recorder           | Captures frame timing, counters, slow-frame diagnostics, and benchmark summaries. |
+| Benchmark registry        | Defines deterministic setup and run steps used by both humans and automation.     |
+| Browser or desktop runner | Triggers the app benchmark path and collects structured results.                  |
 
 The app is the source of truth for performance data. Automation triggers the
 app and collects the app's result instead of reimplementing timing logic.
@@ -78,14 +78,14 @@ build.
 
 ## Artifacts
 
-| Run | Artifact |
-| --- | --- |
-| Web benchmark | `.context/performance/<benchmark-id>-result.json` |
-| Web benchmark snapshot | `.context/performance/<benchmark-id>-snapshot.json` |
-| Web benchmark trace | `.context/performance/<benchmark-id>-trace.json` |
-| Idle slow-frame trace | `.context/performance/idle-soak-2min-trace.json` |
-| Desktop idle soak | `.context/performance/desktop-idle-soak-2min-snapshot.json` |
-| Desktop trace | `.context/performance/desktop-idle-soak-2min-trace.json` |
+| Run                    | Artifact                                                    |
+| ---------------------- | ----------------------------------------------------------- |
+| Web benchmark          | `.context/performance/<benchmark-id>-result.json`           |
+| Web benchmark snapshot | `.context/performance/<benchmark-id>-snapshot.json`         |
+| Web benchmark trace    | `.context/performance/<benchmark-id>-trace.json`            |
+| Idle slow-frame trace  | `.context/performance/idle-soak-2min-trace.json`            |
+| Desktop idle soak      | `.context/performance/desktop-idle-soak-2min-snapshot.json` |
+| Desktop trace          | `.context/performance/desktop-idle-soak-2min-trace.json`    |
 
 Treat trace JSON as the CLI equivalent of an in-app flame chart. The app panel
 is better for live inspection; the CLI trace is better for attaching evidence

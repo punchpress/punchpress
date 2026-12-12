@@ -43,18 +43,16 @@ export const getRoundedPointShapeCorner = (points, index, cornerRadius) => {
   const previousLength = getPointDistance(point, previousPoint);
   const nextLength = getPointDistance(point, nextPoint);
 
-  if (
-    !(
-      point &&
-      previousPoint &&
-      nextPoint &&
-      previousDirection &&
-      nextDirection &&
-      previousLength > 0.0001 &&
-      nextLength > 0.0001 &&
-      cornerRadius > 0
-    )
-  ) {
+  if (!(
+    point &&
+    previousPoint &&
+    nextPoint &&
+    previousDirection &&
+    nextDirection &&
+    previousLength > 0.0001 &&
+    nextLength > 0.0001 &&
+    cornerRadius > 0
+  )) {
     return null;
   }
 

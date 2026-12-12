@@ -103,7 +103,9 @@ export const parseMigrationId = (id: MigrationId) => {
 // Topological sort: each migration follows its sequence predecessor and its
 // `dependsOn` targets; ties break by id so the order is deterministic.
 export const sortMigrations = (migrations: Migration[]): Migration[] => {
-  const byId = new Map(migrations.map((migration) => [migration.id, migration]));
+  const byId = new Map(
+    migrations.map((migration) => [migration.id, migration])
+  );
   const dependents = new Map<MigrationId, Set<MigrationId>>();
   const inDegree = new Map<MigrationId, number>();
 
@@ -138,7 +140,9 @@ export const sortMigrations = (migrations: Migration[]): Migration[] => {
     }
   }
 
-  const ready = migrations.filter((migration) => inDegree.get(migration.id) === 0);
+  const ready = migrations.filter(
+    (migration) => inDegree.get(migration.id) === 0
+  );
   const result: Migration[] = [];
 
   while (ready.length > 0) {

@@ -1,7 +1,7 @@
-import { getEffectRegion } from "./effect-filter";
-import { getNodeEffects } from "./effect-model";
 import type { Appearance, Bounds } from "../appearance/appearance-types";
 import { getNodeAppearance } from "../appearance/node-appearance";
+import { getEffectRegion } from "./effect-filter";
+import { getNodeEffects } from "./effect-model";
 
 const inkByGeometry = new WeakMap<object, WeakMap<Appearance, Bounds>>();
 const entryInkByGeometry = new WeakMap<object, Bounds>();
@@ -14,7 +14,8 @@ export const getLeafEffectInk = (node, geometry): Bounds | null => {
   const ink = getBaseInk(node, geometry);
   if (!ink) return null;
   const depths = getNodeEffects(node).filter(
-    (effect) => effect.kind === "extrude" && effect.enabled && effect.opacity > 0
+    (effect) =>
+      effect.kind === "extrude" && effect.enabled && effect.opacity > 0
   );
   return depths.length ? getEffectRegion(depths, ink) : ink;
 };
@@ -28,7 +29,9 @@ const getBaseInk = (node, geometry): Bounds | null => {
 
   // Vectors paint transformed children and compiled results; each entry
   // carries its own ink in the vector's space.
-  const entryInk = (geometry.paths ?? []).map((path) => path.ink).filter(Boolean);
+  const entryInk = (geometry.paths ?? [])
+    .map((path) => path.ink)
+    .filter(Boolean);
 
   if (entryInk.length > 0) {
     const cached = entryInkByGeometry.get(geometry);

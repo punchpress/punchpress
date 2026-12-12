@@ -2,7 +2,6 @@ import {
   ChevronDownIcon as ChevronDown,
   ChevronRightIcon as ChevronRight,
 } from "@/components/icons/navigation";
-
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +30,7 @@ const LayerTreeRowRoot = ({
   return (
     <div
       className={cn(
-        "group/layer-row text-(length:--chrome-text-sm) box-border flex h-(--layer-row-height) w-full min-w-0 items-center gap-1 overflow-hidden rounded-(--chrome-radius) pe-[calc((var(--layer-row-height)-var(--field-icon-button))/2)]",
+        "group/layer-row box-border flex h-(--layer-row-height) w-full min-w-0 items-center gap-1 overflow-hidden rounded-(--chrome-radius) pe-[calc((var(--layer-row-height)-var(--field-icon-button))/2)] text-(length:--chrome-text-sm)",
         state === "selected" &&
           "bg-(--pane-selected) text-(--pane-selected-foreground) hover:bg-(--pane-selected-hover)",
         state === "hovered" && "bg-(--pane-hover)",
@@ -58,7 +57,7 @@ const LayerTreeRowDisclosure = ({
   return (
     <button
       aria-label={expanded ? "Collapse container" : "Expand container"}
-      className="inline-flex h-full w-(--layer-indent) shrink-0 items-center justify-center text-muted-foreground outline-none"
+      className="text-muted-foreground inline-flex h-full w-(--layer-indent) shrink-0 items-center justify-center outline-none"
       type="button"
       {...props}
     >
@@ -85,7 +84,7 @@ const LayerTreeRowIcon = ({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-(--layer-icon) shrink-0 items-center justify-center text-foreground/58 group-data-muted/layer-row:text-foreground/34",
+        "text-foreground/58 group-data-muted/layer-row:text-foreground/34 inline-flex size-(--layer-icon) shrink-0 items-center justify-center",
         className
       )}
       {...props}
@@ -100,7 +99,7 @@ const LayerTreeRowLabel = ({
   return (
     <span
       className={cn(
-        "min-w-0 truncate whitespace-nowrap font-[450] group-data-muted/layer-row:text-foreground/55",
+        "group-data-muted/layer-row:text-foreground/55 min-w-0 truncate font-[450] whitespace-nowrap",
         className
       )}
       {...props}
@@ -118,9 +117,9 @@ const LayerTreeRowAction = ({
   return (
     <Button
       className={cn(
-        "ms-auto text-foreground/42 hover:text-foreground",
+        "text-foreground/42 hover:text-foreground ms-auto",
         !pinned &&
-          "opacity-0 focus-visible:opacity-100 group-hover/layer-row:opacity-100",
+          "opacity-0 group-hover/layer-row:opacity-100 focus-visible:opacity-100",
         className
       )}
       size="icon-field"

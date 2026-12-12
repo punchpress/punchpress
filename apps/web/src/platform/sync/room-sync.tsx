@@ -24,7 +24,7 @@ export const RoomSync = ({ link }: { link: RoomLink }) => {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/32 backdrop-blur-sm"
       data-room-status={sync.status}
     >
-      <div className="flex max-w-sm flex-col items-center gap-3 rounded-(--dialog-radius) border bg-popover p-5 text-center text-popover-foreground text-sm shadow-lg/5">
+      <div className="bg-popover text-popover-foreground flex max-w-sm flex-col items-center gap-3 rounded-(--dialog-radius) border p-5 text-center text-sm shadow-lg/5">
         {sync.status === "loading" ? (
           <p>Joining {link.roomId}…</p>
         ) : (

@@ -1,8 +1,8 @@
+import { commandsToContours, getBounds } from "../../primitives/path-geometry";
 import {
   getCharacterBaselineShiftPx,
   getCharacterKerningPx,
 } from "./character-styles";
-import { commandsToContours, getBounds } from "../../primitives/path-geometry";
 import { resolveTrackingPx } from "./tracking";
 
 export const estimateBounds = (node) => {

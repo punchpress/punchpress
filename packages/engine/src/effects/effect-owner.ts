@@ -1,4 +1,7 @@
-import { type EffectPresentation, getEffectPresentation } from "./effect-filter";
+import {
+  type EffectPresentation,
+  getEffectPresentation,
+} from "./effect-filter";
 import { getLeafEffectInk } from "./effect-ink";
 import { getNodeEffects } from "./effect-model";
 

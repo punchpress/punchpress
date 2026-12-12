@@ -3,7 +3,6 @@ import {
   PERF_COUNTERS,
 } from "@punchpress/engine";
 import { GridIcon } from "@/components/icons/navigation";
-
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";

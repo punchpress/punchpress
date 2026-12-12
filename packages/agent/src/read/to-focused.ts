@@ -48,7 +48,8 @@ export const toFocusedNode = (
   const originY = frame && "transform" in frame ? frame.transform.y : 0;
   const fields = Object.fromEntries(
     Object.entries(record).filter(
-      ([key]) => !ENVELOPE_KEYS.has(key) && (!readInk || SUMMARY_FIELDS.has(key))
+      ([key]) =>
+        !ENVELOPE_KEYS.has(key) && (!readInk || SUMMARY_FIELDS.has(key))
     )
   );
   const transform = "transform" in record ? record.transform : null;
@@ -80,7 +81,8 @@ export const toFocusedNode = (
   };
 };
 
-export const createReadCopy = (records: Readonly<Record<string, PunchRecord>>) =>
-  new WorkingCopy(records);
+export const createReadCopy = (
+  records: Readonly<Record<string, PunchRecord>>
+) => new WorkingCopy(records);
 
 const round = (value: number) => Math.round(value * 10) / 10;

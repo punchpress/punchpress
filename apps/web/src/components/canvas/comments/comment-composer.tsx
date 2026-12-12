@@ -27,7 +27,7 @@ export const CommentComposer = ({
       <textarea
         aria-label={placeholder}
         autoFocus
-        className="text-(length:--chrome-text) max-h-32 min-h-(--menu-item-height) flex-1 resize-none rounded-(--chrome-radius) border border-(--control-border) bg-(--control-surface) px-(--menu-item-px) py-1 text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-(--control-border-focus)"
+        className="text-foreground placeholder:text-muted-foreground max-h-32 min-h-(--menu-item-height) flex-1 resize-none rounded-(--chrome-radius) border border-(--control-border) bg-(--control-surface) px-(--menu-item-px) py-1 text-(length:--chrome-text) outline-none focus-visible:border-(--control-border-focus)"
         onChange={(event) => setBody(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey) {

@@ -18,7 +18,7 @@ export const StudioTitleBar = ({ documentCommands }) => {
       <div className="no-drag flex shrink-0 items-center">
         <DocumentMenu documentCommands={documentCommands} />
       </div>
-      <div aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+      <div aria-hidden="true" className="bg-border h-4 w-px shrink-0" />
       <WorkspaceTabs
         onCloseTab={documentCommands.closeTabSafely}
         onNewFile={() => documentCommands.runDocumentCommandSafely("new")}

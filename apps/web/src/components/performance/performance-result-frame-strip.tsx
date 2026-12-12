@@ -303,7 +303,7 @@ const PerformanceResultFrameStripComponent = ({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex min-w-0 items-stretch divide-x divide-border border-black/7 border-b dark:border-white/7">
+      <div className="divide-border flex min-w-0 items-stretch divide-x border-b border-black/7 dark:border-white/7">
         <div className="flex items-center gap-4 px-4 py-2.5">
           <HudStatCell label="FPS" value={Math.round(summary?.fps || 0)} />
           <HudStatCell
@@ -331,12 +331,12 @@ const PerformanceResultFrameStripComponent = ({
 
         <div className="flex items-center px-4 py-2.5">
           <span
-            className="font-semibold text-xl tabular-nums tracking-tight"
+            className="text-xl font-semibold tracking-tight tabular-nums"
             style={{ color: getTimingColor(headlineMs) }}
           >
             {formatMs(headlineMs)}
           </span>
-          <span className="ml-1.5 text-[11px] text-muted-foreground">
+          <span className="text-muted-foreground ml-1.5 text-[11px]">
             / 8ms
           </span>
         </div>
@@ -345,11 +345,11 @@ const PerformanceResultFrameStripComponent = ({
 
       <div>
         <div className="relative h-[120px] w-full px-2 pt-2">
-          <span className="pointer-events-none absolute top-1 left-2 text-[10px] text-muted-foreground tabular-nums">
+          <span className="text-muted-foreground pointer-events-none absolute top-1 left-2 text-[10px] tabular-nums">
             {formatMs(chartMaxMs)}
           </span>
           <span
-            className="pointer-events-none absolute left-2 text-[10px] text-muted-foreground tabular-nums"
+            className="text-muted-foreground pointer-events-none absolute left-2 text-[10px] tabular-nums"
             style={{ top: thresholdLabelTop }}
           >
             16.7ms
@@ -372,7 +372,7 @@ const PerformanceResultFrameStripComponent = ({
               }}
             >
               <div
-                className="pointer-events-none absolute right-0 left-0 border-red-500/30 border-t border-dashed dark:border-red-500/20"
+                className="pointer-events-none absolute right-0 left-0 border-t border-dashed border-red-500/30 dark:border-red-500/20"
                 style={{ bottom: thresholdLineBottom }}
               />
               {frames.length > 0
@@ -414,7 +414,7 @@ const PerformanceResultFrameStripComponent = ({
                         type="button"
                       >
                         <span
-                          className="absolute bottom-0 rounded-[1px] group-hover:outline group-hover:outline-1 group-hover:outline-foreground/45"
+                          className="group-hover:outline-foreground/45 absolute bottom-0 rounded-[1px] group-hover:outline group-hover:outline-1"
                           style={{
                             backgroundColor: isSlow ? "#ef4444" : "#9ca3af",
                             height,
@@ -439,7 +439,7 @@ const PerformanceResultFrameStripComponent = ({
               aria-valuemax={100}
               aria-valuemin={0}
               aria-valuenow={Math.round(scrollIndicator.leftPercent)}
-              className="absolute right-2 bottom-1 left-2 cursor-grab overflow-hidden rounded bg-muted active:cursor-grabbing"
+              className="bg-muted absolute right-2 bottom-1 left-2 cursor-grab overflow-hidden rounded active:cursor-grabbing"
               onKeyDown={(event) => {
                 const chartScroll = chartScrollRef.current;
 
@@ -539,7 +539,7 @@ const PerformanceResultFrameStripComponent = ({
               })}
               <div className="pointer-events-none absolute inset-x-[2px] top-[2px] bottom-[2px]">
                 <div
-                  className="absolute top-0 bottom-0 rounded border border-foreground/35 bg-background/55"
+                  className="border-foreground/35 bg-background/55 absolute top-0 bottom-0 rounded border"
                   style={{
                     left: `${getThumbLeftPercent(scrollIndicator)}%`,
                     width: `${scrollIndicator.widthPercent}%`,
@@ -552,11 +552,11 @@ const PerformanceResultFrameStripComponent = ({
       </div>
       {frameTooltip ? (
         <div
-          className="pointer-events-none fixed top-0 left-0 z-50 flex items-center whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-popover-foreground text-xs shadow-md/5"
+          className="bg-popover text-popover-foreground pointer-events-none fixed top-0 left-0 z-50 flex items-center rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-md/5"
           ref={frameTooltipRef}
         >
           <span>{frameTooltip.label}</span>
-          <span className="ml-2 border-border border-l pl-2 font-mono text-muted-foreground tabular-nums">
+          <span className="border-border text-muted-foreground ml-2 border-l pl-2 font-mono tabular-nums">
             {formatMs(frameTooltip.durationMs)}
           </span>
         </div>
@@ -580,11 +580,11 @@ const HudStatCell = ({
 }) => {
   return (
     <div className="flex flex-col">
-      <span className="font-semibold text-[12px] text-foreground/35 tracking-[-0.01em]">
+      <span className="text-foreground/35 text-[12px] font-semibold tracking-[-0.01em]">
         {label}
       </span>
       <span
-        className="font-medium text-sm tabular-nums leading-tight"
+        className="text-sm leading-tight font-medium tabular-nums"
         style={color ? { color } : undefined}
       >
         {value}

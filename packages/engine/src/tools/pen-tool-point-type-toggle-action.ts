@@ -26,8 +26,9 @@ interface PointTypeTogglePlacement {
 
 const startPointTypeTogglePlacement = (tool: PenTool, node, target) => {
   const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
-  const segment =
-    getNodeContour(node, target.contourIndex)?.segments[target.segmentIndex];
+  const segment = getNodeContour(node, target.contourIndex)?.segments[
+    target.segmentIndex
+  ];
 
   if (!(bbox && segment)) {
     return null;
@@ -154,10 +155,9 @@ const completePointTypeTogglePlacement = (
   }
 
   const node = tool.editor.getNode(placement.nodeId);
-  const segment =
-    getNodeContour(node, placement.point.contourIndex)?.segments[
-      placement.point.segmentIndex
-    ];
+  const segment = getNodeContour(node, placement.point.contourIndex)?.segments[
+    placement.point.segmentIndex
+  ];
 
   if (!segment) {
     return false;

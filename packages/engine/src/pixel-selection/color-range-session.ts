@@ -78,7 +78,7 @@ export class ColorRangeSession {
       status: "loading",
       ...settings,
     });
-    this.load();
+    void this.load();
     return true;
   }
 
@@ -100,7 +100,7 @@ export class ColorRangeSession {
     });
 
     if (resample) {
-      this.load();
+      void this.load();
     }
   }
 

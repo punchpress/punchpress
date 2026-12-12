@@ -258,13 +258,11 @@ test("edits wave amplitude and cycles from inline handles", async ({
   expect(afterAmplitudeNode?.warp?.kind).toBe("wave");
   expect(afterCyclesNode?.warp?.kind).toBe("wave");
 
-  if (
-    !(
-      beforeNode?.warp?.kind === "wave" &&
-      afterAmplitudeNode?.warp?.kind === "wave" &&
-      afterCyclesNode?.warp?.kind === "wave"
-    )
-  ) {
+  if (!(
+    beforeNode?.warp?.kind === "wave" &&
+    afterAmplitudeNode?.warp?.kind === "wave" &&
+    afterCyclesNode?.warp?.kind === "wave"
+  )) {
     return;
   }
 

@@ -59,14 +59,7 @@ export const stampPunchPressFolderIcon = async (
 
     const { stdout } = await execFileAsync(
       "osascript",
-      [
-        "-l",
-        "JavaScript",
-        "-e",
-        SET_FOLDER_ICON_JXA,
-        resolvedIcon,
-        folderPath,
-      ],
+      ["-l", "JavaScript", "-e", SET_FOLDER_ICON_JXA, resolvedIcon, folderPath],
       { timeout: 3000 }
     );
 

@@ -1,10 +1,10 @@
 import { shiftMask } from "../masks/mask-rebase";
 import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import { getContentRasterTargetState } from "../tools/brush-target";
 import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
 } from "../primitives/rotation";
+import { getContentRasterTargetState } from "../tools/brush-target";
 
 export const MAX_RASTER_CROP_DIMENSION = 16_384;
 export const MAX_RASTER_CROP_AREA = 100_000_000;
@@ -20,15 +20,13 @@ export const startRasterCrop = (editor, nodeId = editor.selectedNodeId) => {
   const node = editor.getNode(nodeId);
   const target = getContentRasterTargetState(editor, { tool: "brush" });
 
-  if (
-    !(
-      editor.selectedNodeIds.length === 1 &&
-      node?.type === "image" &&
-      target.enabled &&
-      target.kind === "existing" &&
-      target.nodeId === node.id
-    )
-  ) {
+  if (!(
+    editor.selectedNodeIds.length === 1 &&
+    node?.type === "image" &&
+    target.enabled &&
+    target.kind === "existing" &&
+    target.nodeId === node.id
+  )) {
     return false;
   }
 
@@ -119,14 +117,10 @@ export const getRasterCropPreviewNode = (editor) => {
 
 export const getCroppedImageNode = (node, inputRect: RasterCropRect) => {
   const rect = normalizeRasterCropRect(inputRect);
-  const pinnedWorldPoint = getNodeWorldPoint(
-    node,
-    getImageNodeBounds(node),
-    {
-      x: rect.x,
-      y: rect.y,
-    }
-  );
+  const pinnedWorldPoint = getNodeWorldPoint(node, getImageNodeBounds(node), {
+    x: rect.x,
+    y: rect.y,
+  });
   const nextNode = {
     ...node,
     baseHeight: node.baseHeight ?? node.height,

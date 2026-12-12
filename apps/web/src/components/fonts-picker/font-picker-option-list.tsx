@@ -96,7 +96,7 @@ export const FontPickerOptionList = ({
 
   if (fonts.length === 0) {
     return (
-      <div className="px-3 py-2 text-muted-foreground text-sm">
+      <div className="text-muted-foreground px-3 py-2 text-sm">
         {emptyStateCopy}
       </div>
     );
@@ -170,12 +170,12 @@ const FontPickerOptionRow = ({
     >
       {isLoading ? (
         <span className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="truncate text-[22px] text-muted-foreground">
+          <span className="text-muted-foreground truncate text-[22px]">
             {font.fullName}
           </span>
           <span
             aria-hidden="true"
-            className="h-4.5 w-24 shrink-0 animate-[var(--animate-skeleton)] rounded-full bg-[length:200%_100%] bg-[linear-gradient(90deg,var(--color-muted),color-mix(in_srgb,var(--color-muted)_70%,white),var(--color-muted))]"
+            className="h-4.5 w-24 shrink-0 animate-[var(--animate-skeleton)] rounded-full bg-[linear-gradient(90deg,var(--color-muted),color-mix(in_srgb,var(--color-muted)_70%,white),var(--color-muted))] bg-[length:200%_100%]"
           />
         </span>
       ) : (

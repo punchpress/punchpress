@@ -92,7 +92,11 @@ export class AssetManager {
           {
             ...current,
             meta: { ...current.meta, ...uploaded.meta },
-            props: { ...current.props, fileSize: uploaded.props.fileSize, src: uploaded.props.src },
+            props: {
+              ...current.props,
+              fileSize: uploaded.props.fileSize,
+              src: uploaded.props.src,
+            },
           },
         ]);
       });

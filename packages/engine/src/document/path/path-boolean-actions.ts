@@ -1,4 +1,3 @@
-import type paper from "paper/dist/paper-core.js";
 import { finishEditingIfNeeded } from "../../editing/editing-actions";
 import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
 import { createDefaultPathNode } from "../../nodes/path/model";
@@ -56,11 +55,7 @@ const roundHandle = (point: { x: number; y: number }) => {
   };
 };
 
-const transformHandle = (
-  matrix,
-  point,
-  handle
-) => {
+const transformHandle = (matrix, point, handle) => {
   const transformedPoint = matrix.transform(point);
   const transformedHandlePoint = matrix.transform(point.add(handle));
 
@@ -142,16 +137,12 @@ const getBooleanSourceSelection = (
 
   const firstNode = selectedNodes[0];
 
-  if (
-    !(
-      firstNode &&
-      selectedNodes.every((node) => {
-        return (
-          isBooleanSourceNode(node) && node.parentId === firstNode.parentId
-        );
-      })
-    )
-  ) {
+  if (!(
+    firstNode &&
+    selectedNodes.every((node) => {
+      return isBooleanSourceNode(node) && node.parentId === firstNode.parentId;
+    })
+  )) {
     return null;
   }
 
@@ -169,9 +160,7 @@ const getBooleanSourceSelection = (
       .map((nodeId) => editor.getNode(nodeId))
       .filter((childNode) => childNode?.type === "path");
 
-    if (
-      !(pathNodes.length > 0 && pathNodes.every(isClosedPathNode))
-    ) {
+    if (!(pathNodes.length > 0 && pathNodes.every(isClosedPathNode))) {
       return null;
     }
 
@@ -199,12 +188,7 @@ const getBooleanSourceSelection = (
   };
 };
 
-const applyLeafNodeTransform = (
-  scope,
-  item,
-  node,
-  bbox
-) => {
+const applyLeafNodeTransform = (scope, item, node, bbox) => {
   const center = new scope.Point(
     (bbox.minX + bbox.maxX) / 2,
     (bbox.minY + bbox.maxY) / 2
@@ -285,10 +269,7 @@ const createPaperItemFromSource = (scope, source) => {
   return compoundPath;
 };
 
-const performBooleanOperation = (
-  operation: BooleanOperation,
-  sourceItems
-) => {
+const performBooleanOperation = (operation: BooleanOperation, sourceItems) => {
   const [firstItem, ...restItems] = sourceItems;
 
   if (!firstItem) {

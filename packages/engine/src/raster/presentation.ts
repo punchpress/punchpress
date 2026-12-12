@@ -39,8 +39,7 @@ export const getRasterPixelFootprint = ({
 
 export const getRasterSampling = (
   footprint: RasterPixelFootprint
-): RasterSampling =>
-  isMeaningfullyMagnified(footprint) ? "exact" : "smooth";
+): RasterSampling => (isMeaningfullyMagnified(footprint) ? "exact" : "smooth");
 
 export const shouldUseFullResolutionRasterSource = (
   footprint: RasterPixelFootprint

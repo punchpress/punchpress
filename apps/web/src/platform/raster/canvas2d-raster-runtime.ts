@@ -451,13 +451,11 @@ export const createCanvas2dRasterRuntime = (
     resolveSurface: (target) => {
       const record = records.get(target.id);
 
-      if (
-        !(
-          record &&
-          record.presentation.canvas.width === target.pixelSize.width &&
-          record.presentation.canvas.height === target.pixelSize.height
-        )
-      ) {
+      if (!(
+        record &&
+        record.presentation.canvas.width === target.pixelSize.width &&
+        record.presentation.canvas.height === target.pixelSize.height
+      )) {
         return null;
       }
 

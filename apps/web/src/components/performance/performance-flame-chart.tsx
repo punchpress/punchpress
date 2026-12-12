@@ -337,11 +337,11 @@ export const PerformanceFlameChart = ({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-md border border-border bg-background text-card-foreground",
+        "border-border bg-background text-card-foreground overflow-hidden rounded-md border",
         className
       )}
     >
-      <div className="overflow-auto bg-background" style={{ height }}>
+      <div className="bg-background overflow-auto" style={{ height }}>
         <div
           className="min-w-[860px] p-2"
           style={{
@@ -367,7 +367,7 @@ export const PerformanceFlameChart = ({
 
                 return (
                   <div
-                    className="absolute overflow-hidden rounded-[3px] border border-foreground/10 px-2 text-center font-medium text-[11px] leading-[24px] shadow-[inset_0_1px_rgb(255_255_255/0.22)]"
+                    className="border-foreground/10 absolute overflow-hidden rounded-[3px] border px-2 text-center text-[11px] leading-[24px] font-medium shadow-[inset_0_1px_rgb(255_255_255/0.22)]"
                     key={`${span.label}-${span.startMs}-${span.depth}-${index}`}
                     onPointerEnter={(event) => {
                       const { clientX, clientY } = event;
@@ -411,10 +411,10 @@ export const PerformanceFlameChart = ({
                     strokeWidth={1.5}
                   />
                   <div className="space-y-1">
-                    <div className="font-medium text-foreground text-sm">
+                    <div className="text-foreground text-sm font-medium">
                       No flame spans yet
                     </div>
-                    <div className="text-[12px] text-muted-foreground">
+                    <div className="text-muted-foreground text-[12px]">
                       Run a benchmark to capture frame-level work.
                     </div>
                   </div>
@@ -426,11 +426,11 @@ export const PerformanceFlameChart = ({
       </div>
       {cursorTooltip ? (
         <div
-          className="pointer-events-none fixed top-0 left-0 z-50 flex items-center whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-popover-foreground text-xs shadow-md/5"
+          className="bg-popover text-popover-foreground pointer-events-none fixed top-0 left-0 z-50 flex items-center rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-md/5"
           ref={cursorTooltipRef}
         >
           <span>{cursorTooltip.label}</span>
-          <span className="ml-2 border-border border-l pl-2 font-mono text-muted-foreground tabular-nums">
+          <span className="border-border text-muted-foreground ml-2 border-l pl-2 font-mono tabular-nums">
             {formatMs(cursorTooltip.durationMs)}
           </span>
         </div>

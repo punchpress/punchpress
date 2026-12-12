@@ -60,7 +60,7 @@ export const EffectLabel = ({ effectId }: { effectId: string }) => {
     >
       <EffectPreview effect={effect} />
       <span className="truncate">{label.name}</span>
-      <span className="ms-auto shrink-0 font-normal text-muted-foreground tabular-nums">
+      <span className="text-muted-foreground ms-auto shrink-0 font-normal tabular-nums">
         {label.value}
       </span>
     </span>

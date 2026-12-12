@@ -88,7 +88,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             value={createLocalFontOption(text.font)}
           />
           {fontStatus ? (
-            <output className="mt-2 block text-muted-foreground text-xs">
+            <output className="text-muted-foreground mt-2 block text-xs">
               {fontStatus}
             </output>
           ) : null}

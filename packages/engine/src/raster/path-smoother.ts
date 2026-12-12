@@ -129,10 +129,8 @@ const interpolatePoint = (
   y: start.y + (end.y - start.y) * progress,
 });
 
-const pointsEqual = (
-  first: RasterPoint,
-  second: RasterPoint | null
-): boolean => first.x === second?.x && first.y === second.y;
+const pointsEqual = (first: RasterPoint, second: RasterPoint | null): boolean =>
+  first.x === second?.x && first.y === second.y;
 
 const translatePoint = (
   point: RasterPoint | null,

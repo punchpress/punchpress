@@ -21,10 +21,7 @@ mock.module("electron-updater", () => ({
       autoDownload: false,
       autoInstallOnAppQuit: false,
       checkForUpdatesAndNotify: checkForUpdatesAndNotifyMock,
-      on: (
-        eventName: string,
-        listener: (...args: unknown[]) => unknown,
-      ) => {
+      on: (eventName: string, listener: (...args: unknown[]) => unknown) => {
         autoUpdaterListeners.set(eventName, listener);
       },
       quitAndInstall: quitAndInstallMock,
@@ -50,11 +47,8 @@ describe("desktop app updater", () => {
   });
 
   test("publishes download progress and keeps the ready state when restart is deferred", async () => {
-    const {
-      getAutoUpdaterStatus,
-      onAutoUpdaterStatus,
-      startAutoUpdater,
-    } = await importAppUpdater();
+    const { getAutoUpdaterStatus, onAutoUpdaterStatus, startAutoUpdater } =
+      await importAppUpdater();
     const seenStatuses: Array<Record<string, unknown>> = [];
 
     onAutoUpdaterStatus((status) => {
@@ -81,8 +75,18 @@ describe("desktop app updater", () => {
     expect(seenStatuses).toEqual([
       { phase: "idle" },
       { phase: "checking", initiation: "automatic" },
-      { percent: 0, phase: "downloading", initiation: "automatic", version: "0.2.1" },
-      { percent: 41.6, phase: "downloading", initiation: "automatic", version: "0.2.1" },
+      {
+        percent: 0,
+        phase: "downloading",
+        initiation: "automatic",
+        version: "0.2.1",
+      },
+      {
+        percent: 41.6,
+        phase: "downloading",
+        initiation: "automatic",
+        version: "0.2.1",
+      },
       { phase: "ready", version: "0.2.1" },
     ]);
     expect(getAutoUpdaterStatus()).toEqual({
@@ -184,7 +188,10 @@ describe("desktop app updater", () => {
   test("an automatic failure stays visible after a manual check joins it", async () => {
     let rejectCheck: ((reason: Error) => void) | undefined;
     checkForUpdatesAndNotifyMock.mockImplementationOnce(
-      () => new Promise((_, reject) => { rejectCheck = reject; })
+      () =>
+        new Promise((_, reject) => {
+          rejectCheck = reject;
+        })
     );
     const { getAutoUpdaterStatus, requestCheckForUpdates, startAutoUpdater } =
       await importAppUpdater();

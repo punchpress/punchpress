@@ -13,13 +13,11 @@ export const writePixelClipboard = (
   kind: "copy" | "cut",
   toHtml: (content: unknown) => string
 ) => {
-  if (
-    !(
-      editor.pixelSelection.canEditPixels &&
-      typeof ClipboardItem !== "undefined" &&
-      navigator.clipboard?.write
-    )
-  ) {
+  if (!(
+    editor.pixelSelection.canEditPixels &&
+    typeof ClipboardItem !== "undefined" &&
+    navigator.clipboard?.write
+  )) {
     return false;
   }
 

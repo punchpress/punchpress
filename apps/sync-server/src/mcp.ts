@@ -1,3 +1,9 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
 import {
   AGENT_INSTRUCTIONS,
   type AgentHost,
@@ -9,9 +15,6 @@ import {
   type RoomAgentPeer,
 } from "@punchpress/agent";
 import type { PunchAssetStore } from "@punchpress/engine";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { type Rooms, SAFE_ID } from "./rooms";
 
 interface Session {
@@ -72,8 +75,15 @@ export const createMcp = ({
       }
 
       const joining = (async () => {
-        const agent = { id: agentId, name: server.getClientVersion()?.name ?? "agent" };
-        const peer = createRoomAgentPeer({ agent, assets, room: rooms.get(roomId) });
+        const agent = {
+          id: agentId,
+          name: server.getClientVersion()?.name ?? "agent",
+        };
+        const peer = createRoomAgentPeer({
+          agent,
+          assets,
+          room: rooms.get(roomId),
+        });
 
         try {
           await peer.ready;
@@ -98,7 +108,9 @@ export const createMcp = ({
       return joining;
     };
 
-    server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: agentToolDefinitions }));
+    server.setRequestHandler(ListToolsRequestSchema, () => ({
+      tools: agentToolDefinitions,
+    }));
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const peer = await getPeer();
       const host: AgentHost = {
@@ -147,7 +159,10 @@ export const createMcp = ({
       clearTimeout(session.idleTimer);
     }
 
-    session.idleTimer = setTimeout(() => closeSession(sessionId), SESSION_IDLE_MS);
+    session.idleTimer = setTimeout(
+      () => closeSession(sessionId),
+      SESSION_IDLE_MS
+    );
   };
 
   return {
@@ -156,10 +171,16 @@ export const createMcp = ({
         closeSession(sessionId);
       }
     },
-    handle: async (request: Request, roomId: string | null): Promise<Response> => {
+    handle: async (
+      request: Request,
+      roomId: string | null
+    ): Promise<Response> => {
       // Browsers send Origin; MCP clients don't.
       if (request.headers.get("origin")) {
-        return Response.json({ message: "MCP clients only.", status: "forbidden" }, { status: 403 });
+        return Response.json(
+          { message: "MCP clients only.", status: "forbidden" },
+          { status: 403 }
+        );
       }
 
       const sessionId = request.headers.get("mcp-session-id");
@@ -171,11 +192,17 @@ export const createMcp = ({
       }
 
       if (sessionId || request.method !== "POST") {
-        return Response.json({ message: "Unknown session; reconnect.", status: "not_found" }, { status: 404 });
+        return Response.json(
+          { message: "Unknown session; reconnect.", status: "not_found" },
+          { status: 404 }
+        );
       }
 
       if (!(roomId && SAFE_ID.test(roomId))) {
-        return Response.json({ message: "Connect to /mcp?room=<id>.", status: "bad_request" }, { status: 400 });
+        return Response.json(
+          { message: "Connect to /mcp?room=<id>.", status: "bad_request" },
+          { status: 400 }
+        );
       }
 
       const session = await createSession(roomId);

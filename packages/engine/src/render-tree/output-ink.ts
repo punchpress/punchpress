@@ -1,9 +1,9 @@
-import { getNodeFrameFromGeometry } from "../nodes/node-capabilities";
 import type { Bounds } from "../appearance/appearance-types";
 import { getEffectRegion } from "../effects/effect-filter";
 import { getLeafEffectInk } from "../effects/effect-ink";
 import { getNodeEffects } from "../effects/effect-model";
 import { getLeafEffectPresentation } from "../effects/effect-owner";
+import { getNodeFrameFromGeometry } from "../nodes/node-capabilities";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -23,7 +23,7 @@ export interface InkSource {
 export const getEditorInkSource = (editor): InkSource => ({
   getChildNodeIds: (nodeId) => editor.getChildNodeIds(nodeId),
   getNode: (nodeId) => editor.getNode(nodeId),
-  // biome-ignore lint/plugin/no-engine-frame-geometry: ink rotates the unrotated box itself
+  // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- ink rotates the unrotated box itself
   getRenderFrame: (nodeId) => editor.getNodeRenderFrame(nodeId),
   getRenderGeometry: (nodeId) => editor.getNodeRenderGeometry(nodeId),
   isVisible: (nodeId) => editor.isNodeEffectivelyVisible(nodeId),
@@ -107,7 +107,7 @@ export const createOutputInkReader = (source: InkSource) => {
   };
 
   const readLeaf = (nodeId: string, node) => {
-    // biome-ignore lint/plugin/no-engine-frame-geometry: rotated by transformAboutCenter below
+    // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- rotated by transformAboutCenter below
     const frame = source.getRenderFrame(nodeId)?.bounds;
 
     if (!(node && frame)) {

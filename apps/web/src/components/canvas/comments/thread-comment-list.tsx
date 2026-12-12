@@ -21,12 +21,12 @@ export const ThreadCommentList = ({ threadId }: { threadId: string }) => {
               {getCommentAuthorName(editor, comment)}
             </span>
             {isAgentAuthorId(comment.authorId) ? (
-              <span className="rounded-(--chrome-radius) bg-(--info)/14 px-1 font-medium text-(--info-foreground) text-[10px] uppercase tracking-wide">
+              <span className="rounded-(--chrome-radius) bg-(--info)/14 px-1 text-[10px] font-medium tracking-wide text-(--info-foreground) uppercase">
                 Agent
               </span>
             ) : null}
           </div>
-          <p className="whitespace-pre-wrap break-words text-foreground/90">
+          <p className="text-foreground/90 break-words whitespace-pre-wrap">
             {comment.body}
           </p>
         </li>

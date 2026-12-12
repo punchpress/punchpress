@@ -1,5 +1,9 @@
 import { getOptionSpec } from "@punchpress/engine";
-import { describeOptionSpec, OPTION_FIELDS, OPTION_ID_BY_FIELD } from "../edit/option-fields";
+import {
+  describeOptionSpec,
+  OPTION_FIELDS,
+  OPTION_ID_BY_FIELD,
+} from "../edit/option-fields";
 // Cape `read_guide`: detail an agent pulls only when it needs it. The core
 // rules live in AGENT_INSTRUCTIONS, sent once at connect.
 

@@ -228,14 +228,12 @@ export const startAuthoringSession = (tool: PenTool, point) => {
 export const startContinuationSession = (tool: PenTool, node, target) => {
   const contour = getNodeContour(node, target.contourIndex);
 
-  if (
-    !(
-      isPenEditableNode(node) &&
-      contour &&
-      !contour.closed &&
-      contour.segments.length > 0
-    )
-  ) {
+  if (!(
+    isPenEditableNode(node) &&
+    contour &&
+    !contour.closed &&
+    contour.segments.length > 0
+  )) {
     return false;
   }
 

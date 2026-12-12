@@ -16,7 +16,8 @@ export const resolveFont = (fonts: readonly AgentFont[], ref: FontRefInput) => {
     "postscriptName" in ref
       ? fonts.filter(
           (font) =>
-            font.postscriptName.toLowerCase() === ref.postscriptName.toLowerCase()
+            font.postscriptName.toLowerCase() ===
+            ref.postscriptName.toLowerCase()
         )
       : fonts.filter(
           (font) =>

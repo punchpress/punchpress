@@ -76,7 +76,7 @@ export const PixelSelectionDialogField = ({
   label?: string;
 }) => (
   <>
-    <span className="text-(length:--chrome-text) text-muted-foreground">
+    <span className="text-muted-foreground text-(length:--chrome-text)">
       {label}
     </span>
     <div className="flex min-w-0 items-center gap-2">{children}</div>
@@ -88,8 +88,7 @@ export const PixelSelectionDialogCheck = ({
 }: {
   children: ReactNode;
 }) => (
-  // biome-ignore lint/a11y/noLabelWithoutControl: the control is a child.
-  <label className="text-(length:--chrome-text) flex items-center gap-2 text-foreground">
+  <label className="text-foreground flex items-center gap-2 text-(length:--chrome-text)">
     {children}
   </label>
 );

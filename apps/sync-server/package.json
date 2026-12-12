@@ -1,9 +1,9 @@
 {
   "name": "@punchpress/sync-server",
-  "private": true,
   "version": "0.10.0",
-  "type": "module",
+  "private": true,
   "description": "Reference live-sync host: rooms over WebSocket, uploads, and MCP for agents.",
+  "type": "module",
   "scripts": {
     "start": "bun src/server.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"

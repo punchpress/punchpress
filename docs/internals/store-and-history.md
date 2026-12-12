@@ -14,12 +14,12 @@ tldraw's `@tldraw/store`). Record types and file shape are in
 
 ## Ownership
 
-| State | Lives in | Examples |
-| --- | --- | --- |
-| Document records | `editor.store` | document, page, nodes, assets, comments. |
-| Session state | `editor.sessionStore` (Zustand) | `nodes` projection, active tool, selection, active layer, viewport, font catalog, editing modes. |
-| Transient interaction | session store or preview channels | hover, drag preview, rotation session, path positioning, panning. |
-| Clipboard state | session store | copied payload and paste sequencing. |
+| State                 | Lives in                          | Examples                                                                                         |
+| --------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Document records      | `editor.store`                    | document, page, nodes, assets, comments.                                                         |
+| Session state         | `editor.sessionStore` (Zustand)   | `nodes` projection, active tool, selection, active layer, viewport, font catalog, editing modes. |
+| Transient interaction | session store or preview channels | hover, drag preview, rotation session, path positioning, panning.                                |
+| Clipboard state       | session store                     | copied payload and paste sequencing.                                                             |
 
 Do not store hover, viewport, cursor, Paper sessions, or render caches in
 records.

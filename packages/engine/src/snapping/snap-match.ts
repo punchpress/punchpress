@@ -24,7 +24,10 @@ interface SnapAxes {
 export const snapBounds = (
   bounds: SnapBounds,
   targets: SnapTargets,
-  { axes = { x: true, y: true }, threshold }: { axes?: SnapAxes; threshold: number }
+  {
+    axes = { x: true, y: true },
+    threshold,
+  }: { axes?: SnapAxes; threshold: number }
 ) => {
   const dx = axes.x
     ? getAxisSnapDelta(getBoundsValues(bounds, "x"), targets.x, threshold)
@@ -52,20 +55,38 @@ export const snapBounds = (
 export const snapPoint = (
   point: { x: number; y: number },
   targets: SnapTargets,
-  { axes, span, threshold }: { axes: SnapAxes; span: SnapBounds; threshold: number }
+  {
+    axes,
+    span,
+    threshold,
+  }: { axes: SnapAxes; span: SnapBounds; threshold: number }
 ) => {
   const snapped = {
-    x: point.x + (axes.x ? getAxisSnapDelta([point.x], targets.x, threshold) : 0),
-    y: point.y + (axes.y ? getAxisSnapDelta([point.y], targets.y, threshold) : 0),
+    x:
+      point.x +
+      (axes.x ? getAxisSnapDelta([point.x], targets.x, threshold) : 0),
+    y:
+      point.y +
+      (axes.y ? getAxisSnapDelta([point.y], targets.y, threshold) : 0),
   };
   const guides: SnapGuide[] = [];
 
   if (axes.x) {
-    addAxisGuides(guides, "x", { ...span, maxX: snapped.x, minX: snapped.x }, targets.x);
+    addAxisGuides(
+      guides,
+      "x",
+      { ...span, maxX: snapped.x, minX: snapped.x },
+      targets.x
+    );
   }
 
   if (axes.y) {
-    addAxisGuides(guides, "y", { ...span, maxY: snapped.y, minY: snapped.y }, targets.y);
+    addAxisGuides(
+      guides,
+      "y",
+      { ...span, maxY: snapped.y, minY: snapped.y },
+      targets.y
+    );
   }
 
   return { guides, point: snapped };

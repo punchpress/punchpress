@@ -83,13 +83,11 @@ export const imageNodeCapabilities = {
   },
 
   getLocalBounds: (_, __, node, surface) => {
-    if (
-      !(
-        surface === "render" ||
-        surface === "selection" ||
-        surface === "transform"
-      )
-    ) {
+    if (!(
+      surface === "render" ||
+      surface === "selection" ||
+      surface === "transform"
+    )) {
       return null;
     }
 

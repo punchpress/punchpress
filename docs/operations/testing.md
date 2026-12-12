@@ -10,12 +10,12 @@ read_when:
 
 Use the simplest test layer that can prove the behavior.
 
-| Layer | Use for | Command |
-| --- | --- | --- |
-| Editor contract | Durable editor behavior, document state, geometry invariants, selection, transforms, export, plain TypeScript modules. | `bun run test:editor` |
-| Render / Desktop | Headless SVG/PNG rendering (`packages/render`) and Electron main/preload handlers (`apps/desktop/src-electron`). | `bun run test:render`, `bun test apps/desktop/src-electron` |
-| Playwright | Pointer wiring, keyboard focus, DOM geometry, overlays, browser APIs, GUI command routing. | `bun run test:e2e` |
-| Performance | Timing helper coverage, repeatable browser/desktop measurements of interaction cost, benchmark artifacts, and traces. | `bun run test:performance:unit`, `bun run test:performance` |
+| Layer            | Use for                                                                                                                | Command                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Editor contract  | Durable editor behavior, document state, geometry invariants, selection, transforms, export, plain TypeScript modules. | `bun run test:editor`                                       |
+| Render / Desktop | Headless SVG/PNG rendering (`packages/render`) and Electron main/preload handlers (`apps/desktop/src-electron`).       | `bun run test:render`, `bun test apps/desktop/src-electron` |
+| Playwright       | Pointer wiring, keyboard focus, DOM geometry, overlays, browser APIs, GUI command routing.                             | `bun run test:e2e`                                          |
+| Performance      | Timing helper coverage, repeatable browser/desktop measurements of interaction cost, benchmark artifacts, and traces.  | `bun run test:performance:unit`, `bun run test:performance` |
 
 ## Editor Contract (Default)
 

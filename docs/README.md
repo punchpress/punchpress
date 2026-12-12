@@ -14,18 +14,18 @@ invariants, start with [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Start Here
 
-| Task | Read |
-| --- | --- |
-| Package DAG, invariants, migration debt | [ARCHITECTURE.md](../ARCHITECTURE.md) |
-| Understand product behavior | [Product docs](product/README.md) |
-| Understand editor internals & hot paths | [Internals](internals/README.md) |
-| Look up exact schemas, APIs, shortcuts | [Reference](reference/README.md) |
-| Change the saved document format | [Punch format](reference/punch-format.md) |
-| Run tests or performance benchmarks | [Testing](operations/testing.md), [Performance](operations/performance.md) |
-| Change UI primitives or styling tokens | [Design guidelines](../.design/guidelines.md) |
-| Ship a desktop release | [Releases](operations/releases.md) |
-| Review architecture tradeoffs | [Decisions](decisions/README.md) |
-| Add, move, or retire docs | [Docs policy](docs-policy.md) |
+| Task                                    | Read                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| Package DAG, invariants, migration debt | [ARCHITECTURE.md](../ARCHITECTURE.md)                                      |
+| Understand product behavior             | [Product docs](product/README.md)                                          |
+| Understand editor internals & hot paths | [Internals](internals/README.md)                                           |
+| Look up exact schemas, APIs, shortcuts  | [Reference](reference/README.md)                                           |
+| Change the saved document format        | [Punch format](reference/punch-format.md)                                  |
+| Run tests or performance benchmarks     | [Testing](operations/testing.md), [Performance](operations/performance.md) |
+| Change UI primitives or styling tokens  | [Design guidelines](../.design/guidelines.md)                              |
+| Ship a desktop release                  | [Releases](operations/releases.md)                                         |
+| Review architecture tradeoffs           | [Decisions](decisions/README.md)                                           |
+| Add, move, or retire docs               | [Docs policy](docs-policy.md)                                              |
 
 ## Sections
 
