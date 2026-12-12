@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.3 - 2026-12-12
+
+### Changed
+
+- Removed unused dependencies and redundant icon packages for a smaller app bundle and faster installs.
+
+### Fixed
+
+- Fixed unhandled async operations and incomplete state handling across the editor and desktop app for improved stability and reliability.
+
 ## v0.13.2 - 2026-12-11
 
 ### Changed
