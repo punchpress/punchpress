@@ -1,4 +1,3 @@
-// Mirrors tldraw `sync-core/src/lib/recordDiff.ts`.
 import type { RecordType, UnknownRecord } from "@punchpress/store";
 import { applyObjectDiff, diffRecord, type ObjectDiff } from "./diff";
 import { SyncError, SyncErrorCloseEventReason } from "./sync-client";
@@ -33,7 +32,6 @@ export const applyAndDiffRecord = <R extends UnknownRecord>(
   return actualDiff ? [actualDiff, newState] : undefined;
 };
 
-// Records off the wire are untrusted: always the full validator.
 export const validateRecord = <R extends UnknownRecord>(
   state: R,
   recordType: RecordType<R>

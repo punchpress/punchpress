@@ -13,9 +13,6 @@ type Records = Readonly<Record<string, PunchRecord>>;
 
 export class AgentOpError extends Error {}
 
-// A mutable record map the ops run against before anything reaches the
-// store, so op 2 can address what op 1 created and a failing batch leaves
-// the document untouched.
 export class WorkingCopy {
   readonly records: Map<string, PunchRecord>;
 
@@ -61,8 +58,6 @@ export class WorkingCopy {
     return children.sort((a, b) => compareIndexKeys(a.index, b.index));
   }
 
-  // Index key for slot `position` (0 = bottom) among a parent's children;
-  // omitted means on top.
   indexAt(
     parentId: string,
     position?: number,
@@ -76,7 +71,6 @@ export class WorkingCopy {
     );
   }
 
-  // `count` ascending keys for consecutive slots starting at `position`.
   indicesAt(
     parentId: string,
     position: number | undefined,
@@ -92,8 +86,6 @@ export class WorkingCopy {
     );
   }
 
-  // Nearest artboard at or above the node: the frame its coordinates are
-  // local to. Null for loose nodes on the pasteboard.
   frameOf(nodeId: string): NodeRecord | null {
     let current = this.records.get(nodeId) as NodeRecord | undefined;
 
@@ -140,7 +132,6 @@ export class WorkingCopy {
     ]);
   }
 
-  // The store deletes groups and vectors left with no children.
   pruneEmptyContainers(parentId: string) {
     let current = this.records.get(parentId) as NodeRecord | undefined;
 

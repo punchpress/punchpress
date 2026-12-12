@@ -8,8 +8,6 @@ import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { AgentSession } from "../session/agent-session";
 import { createReadCopy, type ReadDetail, toFocusedNode } from "./to-focused";
 
-// Cape `read_page`: the orient call. Everything an agent needs before its
-// first write, small enough to read every time.
 export const readDocument = (session: AgentSession) => {
   const { editor } = session;
   const copy = createReadCopy(editor.store.getRecords());
@@ -61,7 +59,6 @@ export const readDocument = (session: AgentSession) => {
   };
 };
 
-// Cape `read_layers`: a frame's (or node's) subtree, depth-limited.
 export const readNodes = (
   editor: Editor,
   rootId: string,

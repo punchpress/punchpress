@@ -10,8 +10,6 @@ interface PresenceState {
 
 const states = new WeakMap<AgentSession, PresenceState>();
 
-// Paper's start_working: the shimmer goes on these nodes and stays until
-// finish_working (or the inactive TTL).
 export const markWorking = (
   session: AgentSession,
   nodeIds: readonly string[]
@@ -22,9 +20,6 @@ export const markWorking = (
   });
 };
 
-// After a committed batch the cursor visits each touched node in op order,
-// selecting it, one stop every 250 ms. The tool result does not wait; a
-// newer batch or finish_working cancels the walk.
 export const walkPresence = (
   session: AgentSession,
   touchedNodeIds: readonly string[],
@@ -108,7 +103,6 @@ const cancelWalk = (state: PresenceState) => {
   }
 };
 
-// Nodes deleted since the batch (by the person or a later write) are skipped.
 const centerOf = (session: AgentSession, nodeId: string) => {
   const bounds = session.editor.getNode(nodeId)
     ? session.editor.getNodeWorldBounds(nodeId)

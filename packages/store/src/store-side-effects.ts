@@ -1,11 +1,6 @@
 import type { UnknownRecord } from "./record-type";
 import type { ChangeSource } from "./store";
 
-// Mirrors tldraw `packages/store/src/lib/StoreSideEffects.ts`. Before
-// handlers run as each write happens and may rewrite or veto it. After
-// handlers run once the outermost `atomic` body returns, inside the same
-// transaction, so their writes join the change that triggered them.
-
 type BeforeCreate<R> = (record: R, source: ChangeSource) => R;
 type AfterCreate<R> = (record: R, source: ChangeSource) => void;
 type BeforeChange<R> = (prev: R, next: R, source: ChangeSource) => R;
@@ -105,7 +100,6 @@ export class StoreSideEffects<R extends UnknownRecord> {
     return result;
   }
 
-  // False when any handler vetoes the delete.
   handleBeforeDelete(record: R, source: ChangeSource) {
     for (const handler of this.beforeDelete.get(record.typeName) ?? []) {
       if (handler(record, source) === false) {

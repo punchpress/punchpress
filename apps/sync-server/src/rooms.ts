@@ -27,16 +27,11 @@ const PERSIST_INTERVAL_MS = 1000;
 export const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export interface Rooms {
-  // Opens the room (loading it from disk) if it is not open.
   get(roomId: string): SocketRoom<PunchRecord>;
   find(roomId: string): SocketRoom<PunchRecord> | undefined;
-  // Writes every open room to disk now; for shutdown.
   flushAll(): void;
 }
 
-// tldraw `simple-server-example/rooms.ts`: one room per id, loaded on first
-// open and closed when its last session leaves. JSON files instead of
-// SQLite: a dev host, one file per room.
 export const createRooms = (dataDir: string): Rooms => {
   mkdirSync(dataDir, { recursive: true });
   const rooms = new Map<
@@ -89,10 +84,6 @@ export const createRooms = (dataDir: string): Rooms => {
   };
 };
 
-// Per-record validators run in the room already; this adds the cross-record
-// tree invariants a push can break: every changed node's parent chain
-// reaches the root without a cycle, and no deleted node leaves a child
-// behind (a peer may have added one the deleting push never saw).
 const validateNodeTree: ValidateChanges<PunchRecord> = (
   get,
   changedIds,
@@ -136,7 +127,6 @@ const validateNodeTree: ValidateChanges<PunchRecord> = (
   }
 };
 
-// What a fresh editor holds before any node: the document and page records.
 const createEmptyDocument = () => {
   const store = createPunchStore();
   store.put([
@@ -151,9 +141,6 @@ interface Persister {
   flush(): void;
 }
 
-// Writes on a timer after changes, and on `flush` whenever the room moved
-// past the last write: the room reports changes a microtask late, so a
-// flush right after a push would otherwise find nothing scheduled.
 const createPersister = (
   room: SocketRoom<PunchRecord>,
   write: (snapshot: RoomSnapshot) => void

@@ -11,8 +11,6 @@ export interface ToolResult {
   isError?: boolean;
 }
 
-// Paper's `handleToolCall` seam: transports (MCP over HTTP, Factory's tool
-// registry, tests) hand a name and raw args here and get MCP-shaped content.
 export const handleToolCall = async (
   host: AgentHost,
   agent: AgentIdentity,

@@ -8,11 +8,6 @@ import {
 } from "@punchpress/punch-schema";
 import { z } from "zod";
 
-// tldraw `templates/agent/shared/schema/AgentActionSchemas.ts`: one zod
-// object per action, discriminated by a literal. Node fields are the record
-// fields themselves (punch-schema validates them on commit), plus the
-// frame-local placement keys below.
-
 const id = z.string().min(1);
 const color = z.string().describe("CSS color, e.g. #ff3366");
 

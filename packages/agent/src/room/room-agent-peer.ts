@@ -18,18 +18,12 @@ import type { AgentPresence, AgentSession } from "../session/agent-session";
 
 export interface RoomAgentPeer {
   session: AgentSession;
-  // Resolves once the room hydrated the peer's editor.
   ready: Promise<void>;
   close(): void;
 }
 
-// In-memory sockets cost nothing to send on, so pushes go out right away.
 const PEER_FPS = 1000;
 
-// tldraw runs its agent kit inside a client editor; on the server the agent
-// gets one: a headless editor synced to the room over an in-memory socket.
-// Its writes are pushes from its own session, so the room orders them
-// against people's edits instead of racing them.
 export const createRoomAgentPeer = ({
   agent,
   assets,
@@ -70,8 +64,6 @@ export const createRoomAgentPeer = ({
   };
 
   return {
-    // Removed now, not after the reconnect grace a dropped socket gets:
-    // a closed agent will not come back on this session.
     close: () => {
       client.close();
       room.closeSession(sessionId);
@@ -81,8 +73,6 @@ export const createRoomAgentPeer = ({
   };
 };
 
-// The sync protocol has no presence remove op (tldraw neither), so a
-// finished agent pushes an empty presence; the room drops it on close.
 const createAgentPresence = (agent: AgentIdentity) => {
   const listeners = new Set<() => void>();
   let record: InstancePresenceRecord | null = null;
@@ -111,7 +101,6 @@ const createAgentPresence = (agent: AgentIdentity) => {
   };
 };
 
-// "This" means what the most recently active person has selected.
 const latestPerson = (editor: Editor) =>
   editor
     .getCollaborators()

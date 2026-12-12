@@ -1,5 +1,3 @@
-// CSS Color Module Level 4 named colors, lowercase → canonical `#rrggbb`.
-// Only migration and import read this; the editor stores canonical hex.
 export const CSS_NAMED_COLORS: Record<string, string> = {
   aliceblue: "#f0f8ff",
   antiquewhite: "#faebd7",

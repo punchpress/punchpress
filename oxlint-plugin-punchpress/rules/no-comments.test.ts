@@ -21,6 +21,12 @@ rule.valid(
 );
 
 rule.valid(
+  "allows shebang directives on CLI entrypoints",
+  "#!/usr/bin/env bun\nexport const value = 1;\n",
+  { filename: "packages/render/src/cli.ts" }
+);
+
+rule.valid(
   "allows triple-slash reference directives",
   '/// <reference types="vite/client" />\nexport const value = 1;\n',
   { filename: "apps/web/src/vite-env.d.ts" }

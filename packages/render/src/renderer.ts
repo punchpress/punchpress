@@ -10,16 +10,12 @@ const MAX_AREA = 100_000_000;
 const DEFAULT_TIMEOUT_MS = 120_000;
 const ORIGIN = "https://punch.render";
 
-// Headless shell with software raster and a fixed sRGB profile, so one
-// container renders the same bytes every time. `/dev/shm` is 64 MB in Docker.
 const CHROMIUM_ARGS = [
   "--disable-dev-shm-usage",
   "--disable-gpu",
   "--force-color-profile=srgb",
 ];
 
-// One Chromium for many renders (Factory's server); each render gets a fresh
-// context. A crashed browser relaunches on the next render.
 export const createRenderer = (options: { timeoutMs?: number } = {}) => {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let browser: Promise<Browser> | null = null;
@@ -80,7 +76,6 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
       );
 
       return {
-        // Frames are print files; other targets are screen pictures.
         bytes: addPngMetadata(
           png,
           request.dpi ?? (kind === "frame" ? 300 : 72 * scale)
@@ -90,7 +85,6 @@ export const createRenderer = (options: { timeoutMs?: number } = {}) => {
         width: pixelWidth,
       };
     } catch (error) {
-      // A hung Chromium never closes its context; replace the whole browser.
       if (error instanceof RenderTimeoutError) {
         if (browser === launched) {
           browser = null;
@@ -156,8 +150,6 @@ const assertWithinLimits = (width: number, height: number, scale: number) => {
   );
 };
 
-// The SVG and the PNG cross through routed requests, not CDP arguments, so
-// a 40 MB SVG is never JSON-encoded.
 const rasterizeInPage = async (
   context: BrowserContext,
   options: { height: number; svg: string; width: number }

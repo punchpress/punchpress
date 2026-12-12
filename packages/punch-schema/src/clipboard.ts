@@ -11,7 +11,6 @@ export const PUNCH_CLIPBOARD_HTML_ATTRIBUTE = "data-punchpress-clipboard";
 export const clipboardContentSchema = z
   .object({
     nodes: z.array(nodeSchema),
-    /** Set when the one image node holds pixels copied from this plane. */
     pixelPlaneId: z.string().min(1).optional(),
     rootNodeIds: z.array(z.string().min(1)),
     type: z.literal(PUNCH_CLIPBOARD_MIME_TYPE),

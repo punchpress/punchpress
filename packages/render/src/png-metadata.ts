@@ -2,8 +2,6 @@ const PNG_SIGNATURE_LENGTH = 8;
 const IHDR_CHUNK_LENGTH = 8 + 13 + 4;
 const METERS_PER_INCH = 0.0254;
 
-// Adds pHYs (pixels per inch for print tools) and, unless the encoder wrote
-// a color profile, sRGB after IHDR. tldraw `PngHelpers.setPhysChunk`.
 export const addPngMetadata = (png: Uint8Array, dpi: number) => {
   const insertAt = PNG_SIGNATURE_LENGTH + IHDR_CHUNK_LENGTH;
   const pixelsPerMeter = Math.round(dpi / METERS_PER_INCH);

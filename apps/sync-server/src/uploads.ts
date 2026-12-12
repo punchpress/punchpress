@@ -4,8 +4,6 @@ import type { PunchAssetStore } from "@punchpress/engine";
 import { SAFE_ID, writeAtomically } from "./rooms";
 
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
-// Raster image types only: anything a browser would render as a document
-// (HTML, SVG) served from this origin could run script.
 const IMAGE_TYPES = new Set([
   "image/gif",
   "image/jpeg",
@@ -13,8 +11,6 @@ const IMAGE_TYPES = new Set([
   "image/webp",
 ]);
 
-// tldraw `simple-server-example/assets.ts`: bytes on disk by id, content
-// type beside them. Ids are single path segments, so no traversal.
 export const createUploads = (dataDir: string) => {
   const dir = join(dataDir, "uploads");
   mkdirSync(dir, { recursive: true });
@@ -28,7 +24,6 @@ export const createUploads = (dataDir: string) => {
   };
 
   return {
-    // The asset store server-side agent peers upload through.
     assetStore: (publicUrl: () => string): PunchAssetStore => ({
       upload: async (_asset, blob) => {
         const id = crypto.randomUUID();

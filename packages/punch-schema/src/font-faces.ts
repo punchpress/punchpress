@@ -1,7 +1,5 @@
 import type { LocalFontDescriptor } from "./local-fonts";
 
-// tldraw `styles/TLFontFace.ts`: the app supplies `@font-face` sources;
-// documents only name the face they use.
 export interface PunchFontFaceSource {
   format?: string;
   url: string;
@@ -31,8 +29,6 @@ const WEIGHT_BY_NAME: Array<[RegExp, string]> = [
   [/\bbold\b/i, "700"],
 ];
 
-// A document font names its face by family + subfamily ("Bold Italic"); a
-// font face names it by family + CSS weight + style.
 export const getFontFaceKey = (
   font: Pick<LocalFontDescriptor, "family" | "style">
 ): FontFaceKey => {
@@ -50,7 +46,6 @@ export const getFontFaceKeyId = (key: FontFaceKey) => {
   return `${key.family}|${key.weight}|${key.style}`;
 };
 
-// One key: lower-cased family + CSS weight + style.
 export const findFontFace = (
   faces: readonly PunchFontFace[],
   font: Pick<LocalFontDescriptor, "family" | "style">

@@ -1,7 +1,6 @@
 import { CSS_NAMED_COLORS } from "./css-named-colors";
 
 export interface ParsedColor {
-  // Opaque canonical `#rrggbb`; alpha travels separately as an opacity.
   color: string;
   opacity: number;
 }
@@ -19,8 +18,6 @@ export const isCanonicalColor = (value: unknown): value is string => {
   return typeof value === "string" && CANONICAL_COLOR_REGEX.test(value);
 };
 
-// Parses CSS hex, rgb[a](), hsl[a](), and named colors. `none` and
-// `transparent` are not colors: callers treat them as absent paint.
 export const parseColor = (input: unknown): ParsedColor | null => {
   if (typeof input !== "string") {
     return null;
@@ -77,8 +74,6 @@ export const toRgb = (color: string) => {
   };
 };
 
-// Accepts `a, b, c[, d]` or `a b c[ / d]`, and only well-formed numeric
-// tokens, so malformed input fails instead of prefix-parsing.
 const splitArguments = (body: string) => {
   if (!(COMMA_ARGS_REGEX.test(body) || SPACE_ARGS_REGEX.test(body))) {
     return null;
@@ -193,6 +188,5 @@ const toHex = (value: number) => {
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-// Opacity is stored to 3 decimals so parse → format → parse is stable.
 const roundOpacity = (value: number) =>
   Math.round(clamp01(value) * 1000) / 1000;

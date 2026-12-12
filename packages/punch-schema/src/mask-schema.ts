@@ -13,7 +13,6 @@ const unitNumber = finiteNumber.refine((value) => value >= 0 && value <= 1, {
   message: "Expected a number between 0 and 1.",
 });
 
-// [a, b, c, d, e, f] as in SVG `matrix()`.
 const maskMatrixSchema = z.tuple([
   finiteNumber,
   finiteNumber,
@@ -23,9 +22,6 @@ const maskMatrixSchema = z.tuple([
   finiteNumber,
 ]);
 
-// Shared by both mask kinds. `placement` is the mask's parent-space matrix,
-// captured on unlink; a linked mask has none and moves with its layer.
-// Feather is a blur radius in mask-space pixels (σ = feather / 2).
 const maskSettingsFields = {
   density: unitNumber,
   enabled: z.boolean(),
@@ -46,10 +42,6 @@ const maskBoundsSchema = z
   })
   .strict();
 
-// A pixel mask: an alpha-coded PNG (mask value = pixel alpha, RGB ignored)
-// covering `bounds` in mask space, and `outside` everywhere else. A null
-// asset means nothing has been painted yet (Reveal All / Hide All). Engine
-// nodes carry the asset's resolved `src`; records never do.
 export const layerMaskSchema = z
   .object({
     ...maskSettingsFields,
@@ -64,8 +56,6 @@ const layerMaskRecordSchema = layerMaskSchema
   .omit({ src: true })
   .extend({ assetId: z.string().startsWith("asset:").nullable() });
 
-// A path mask in mask space: the filled area shows the layer (or hides it
-// when inverted). No contours and no invert hides everything.
 export const vectorMaskSchema = z
   .object({
     ...maskSettingsFields,
@@ -75,9 +65,6 @@ export const vectorMaskSchema = z
   })
   .strict();
 
-// Optional on every maskable node kind (image, text, shape, vector, group,
-// path): absent means no mask and not clipped. `clipped` clips the layer to
-// the nearest unclipped sibling below it.
 export const maskFields = {
   clipped: z.boolean().optional(),
   mask: layerMaskSchema.nullable().optional(),
@@ -101,7 +88,6 @@ interface MaskableNode {
   vectorMask?: { linked: boolean; placement?: unknown } | null;
 }
 
-// Assets a node draws from: an image's pixels and its layer mask's pixels.
 export const getNodeAssetIds = (node: {
   assetId?: unknown;
   mask?: { assetId?: string | null } | null;
@@ -120,9 +106,6 @@ export const getNodeAssetIds = (node: {
   return ids;
 };
 
-// Graph rules for masks: a path inside a vector is drawn by the vector, so
-// it takes no mask and no clipping; a mask's pixels must exist; a linked
-// mask has no placement and an unlinked one has one.
 export const addMaskIssues = (
   nodes: readonly MaskableNode[],
   hasAsset: (assetId: string) => boolean,

@@ -5,8 +5,6 @@ import { RenderTargetError } from "./render-errors";
 import type { RenderRequest } from "./render-request";
 import { isNodeInTarget, resolveRenderTarget } from "./render-target";
 
-// Document → SVG with the engine's own export. No browser: text is already
-// outlined glyph paths and rasters are inline data URLs.
 export const renderSvg = async (
   request: Pick<RenderRequest, "document" | "fontFaces" | "target">,
   options: { metadata: boolean }

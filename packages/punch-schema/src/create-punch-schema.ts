@@ -24,8 +24,6 @@ import {
 import { NodeRecordType, type NodeRecord } from "./records/node-record";
 import { PageRecordType, type PageRecord } from "./records/page-record";
 
-// tldraw `createTLSchema.ts` + `TLStore.ts`.
-
 export type PunchRecord =
   | AssetRecord
   | CommentRecord
@@ -47,8 +45,6 @@ const recordSequence = (
     sequenceId: `com.punchpress.${recordType}`,
   });
 
-// Canonical record migration sequences (all at baseline v0).
-// Store-scope migrations go in `com.punchpress.store`.
 const migrations = [
   createMigrationSequence({ sequence: [], sequenceId: "com.punchpress.store" }),
   recordSequence("document"),

@@ -7,9 +7,6 @@ interface OrderedRecord {
   parentId: string;
 }
 
-// Paint order: depth-first from the root, siblings ascending by `index`
-// (ties by id, like tldraw `sortByIndex`). Every group's subtree is
-// contiguous.
 export const getOrderedNodes = <T extends OrderedRecord>(
   nodes: Iterable<T>
 ): T[] => {
@@ -50,8 +47,6 @@ export const getOrderedNodes = <T extends OrderedRecord>(
     visit(node);
   }
 
-  // Unreachable nodes (missing parent, parent cycle) still come back, last,
-  // so validation can report them and nothing is silently dropped.
   if (visited.size < ids.size) {
     for (const siblings of childrenByParent.values()) {
       for (const node of siblings) {

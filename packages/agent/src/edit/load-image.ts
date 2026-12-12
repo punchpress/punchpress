@@ -16,8 +16,6 @@ export type FetchImage = (
 const MAX_EDGE = 16_384;
 const MAX_PIXELS = 100_000_000;
 
-// Runs before the edit transaction: network and decode are async, the store
-// write is not. Only PNG and JPEG, the formats PunchPress raster assets hold.
 export const loadImage = async (
   source: Exclude<ImageSourceInput, { assetId: string }>,
   fetchImage: FetchImage
@@ -50,8 +48,6 @@ export const loadImage = async (
   };
 };
 
-// Stays under the desktop bridge's 30 s call timeout, so a slow host
-// fails the call instead of committing after the agent gave up.
 const FETCH_TIMEOUT_MS = 20_000;
 const MAX_BYTES = 64 * 1024 * 1024;
 
@@ -93,7 +89,6 @@ const decodeDataUrl = (dataUrl: string) => {
   );
 };
 
-// Size from the header, so headless hosts need no image decoder.
 const readImageInfo = (bytes: Uint8Array) => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -110,7 +105,6 @@ const readImageInfo = (bytes: Uint8Array) => {
 
     while (offset + 9 < bytes.length) {
       if (bytes[offset] !== 0xff) return null;
-      // Fill bytes and standalone markers (TEM, RSTn) carry no length.
       if (bytes[offset + 1] === 0xff) {
         offset += 1;
         continue;

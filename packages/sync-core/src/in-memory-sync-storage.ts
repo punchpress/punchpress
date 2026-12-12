@@ -1,11 +1,13 @@
-// Mirrors tldraw `sync-core/src/lib/InMemorySyncStorage.ts`.
 import type { SerializedSchema, UnknownRecord } from "@punchpress/store";
+import {
+  InMemorySyncStorageTransaction,
+  type StoredDocument,
+} from "./in-memory-sync-storage-transaction";
 import type { RoomSnapshot } from "./sync-room";
 import type {
   SyncForwardDiff,
   SyncStorage,
   SyncStorageChange,
-  SyncStorageChangesSince,
   SyncStorageTransaction,
   SyncStorageTransactionOptions,
   SyncStorageTransactionResult,
@@ -14,11 +16,6 @@ import { throttle } from "./throttle";
 
 const TOMBSTONE_PRUNE_BUFFER_SIZE = 1000;
 const MAX_TOMBSTONES = 5000;
-
-interface StoredDocument<R extends UnknownRecord> {
-  lastChangedClock: number;
-  state: R;
-}
 
 export class InMemorySyncStorage<
   R extends UnknownRecord,
@@ -41,7 +38,6 @@ export class InMemorySyncStorage<
     let cutoff =
       TOMBSTONE_PRUNE_BUFFER_SIZE + tombstones.length - MAX_TOMBSTONES;
 
-    // Never cut through one clock value's history.
     while (
       cutoff < tombstones.length &&
       tombstones[cutoff - 1]?.clock === tombstones[cutoff]?.clock
@@ -89,7 +85,6 @@ export class InMemorySyncStorage<
       snapshot.tombstoneHistoryStartsAtClock ?? this.documentClock,
       this.documentClock
     );
-    // Without a schema, every migration runs (tldraw's earliest version).
     this.schema = snapshot.schema ?? { schemaVersion: 2, sequences: {} };
     this.tombstones = new Map(
       this.tombstoneHistoryStartsAtClock === this.documentClock
@@ -103,8 +98,6 @@ export class InMemorySyncStorage<
   }
 
   onChange(callback: (arg: SyncStorageChange) => unknown) {
-    // Deferred like tldraw's MicrotaskNotifier: no callback for changes made
-    // before registration.
     let isRemoved = false;
     queueMicrotask(() => {
       if (!isRemoved) {
@@ -134,7 +127,6 @@ export class InMemorySyncStorage<
         changes = txn.getChangesSince(clockBefore)?.diff;
       }
     } catch (error) {
-      // Signals rolled tldraw's transaction back; here the undo log does.
       txn.rollback();
       throw error;
     } finally {
@@ -171,165 +163,5 @@ export class InMemorySyncStorage<
       tombstoneHistoryStartsAtClock: this.tombstoneHistoryStartsAtClock,
       tombstones: Object.fromEntries(this.tombstones),
     };
-  }
-}
-
-class InMemorySyncStorageTransaction<
-  R extends UnknownRecord,
-> implements SyncStorageTransaction<R> {
-  private clock: number;
-  private didIncrementClock = false;
-  private isClosed = false;
-  private readonly storage: InMemorySyncStorage<R>;
-  private readonly undoLog: (() => void)[] = [];
-
-  constructor(storage: InMemorySyncStorage<R>) {
-    this.storage = storage;
-    this.clock = storage.documentClock;
-  }
-
-  close() {
-    this.isClosed = true;
-  }
-
-  rollback() {
-    for (const undo of this.undoLog.reverse()) {
-      undo();
-    }
-  }
-
-  getClock() {
-    return this.clock;
-  }
-
-  get(id: string) {
-    this.assertOpen();
-    return this.storage.documents.get(id)?.state;
-  }
-
-  set(id: string, record: R) {
-    this.assertOpen();
-
-    if (id !== record.id) {
-      throw new Error("Record id mismatch: key does not match record.id");
-    }
-
-    const clock = this.getNextClock();
-    this.remember(this.storage.tombstones, id);
-    this.storage.tombstones.delete(id);
-    this.remember(this.storage.documents, id);
-    this.storage.documents.set(id, { lastChangedClock: clock, state: record });
-  }
-
-  delete(id: string) {
-    this.assertOpen();
-
-    if (!this.storage.documents.has(id)) {
-      return;
-    }
-
-    const clock = this.getNextClock();
-    this.remember(this.storage.documents, id);
-    this.storage.documents.delete(id);
-    this.remember(this.storage.tombstones, id);
-    this.storage.tombstones.set(id, clock);
-    this.storage.pruneTombstones();
-  }
-
-  *entries(): IterableIterator<[string, R]> {
-    this.assertOpen();
-
-    for (const [id, doc] of this.storage.documents) {
-      yield [id, doc.state];
-    }
-  }
-
-  *keys(): IterableIterator<string> {
-    this.assertOpen();
-    yield* this.storage.documents.keys();
-  }
-
-  *values(): IterableIterator<R> {
-    this.assertOpen();
-
-    for (const doc of this.storage.documents.values()) {
-      yield doc.state;
-    }
-  }
-
-  getSchema() {
-    this.assertOpen();
-    return this.storage.schema;
-  }
-
-  setSchema(schema: SerializedSchema) {
-    this.assertOpen();
-    const previous = this.storage.schema;
-    this.undoLog.push(() => {
-      this.storage.schema = previous;
-    });
-    this.storage.schema = schema;
-  }
-
-  getChangesSince(sinceClock: number): SyncStorageChangesSince<R> | undefined {
-    this.assertOpen();
-    const clock = this.storage.documentClock;
-
-    if (sinceClock === clock) {
-      return;
-    }
-
-    // A clock from the future means something went wrong: start over.
-    const since = sinceClock > clock ? -1 : sinceClock;
-    const diff: SyncForwardDiff<R> = { deletes: [], puts: {} };
-    const wipeAll = since < this.storage.tombstoneHistoryStartsAtClock;
-
-    for (const doc of this.storage.documents.values()) {
-      if (wipeAll || doc.lastChangedClock > since) {
-        diff.puts[doc.state.id] = doc.state;
-      }
-    }
-
-    if (!wipeAll) {
-      for (const [id, tombstoneClock] of this.storage.tombstones) {
-        if (tombstoneClock > since) {
-          diff.deletes.push(id);
-        }
-      }
-    }
-
-    return { diff, wipeAll };
-  }
-
-  private assertOpen() {
-    if (this.isClosed) {
-      throw new Error("Transaction has ended");
-    }
-  }
-
-  private getNextClock() {
-    if (!this.didIncrementClock) {
-      this.didIncrementClock = true;
-      const previous = this.storage.documentClock;
-      this.undoLog.push(() => {
-        this.storage.documentClock = previous;
-      });
-      this.storage.documentClock = previous + 1;
-      this.clock = this.storage.documentClock;
-    }
-
-    return this.clock;
-  }
-
-  private remember<V>(map: Map<string, V>, id: string) {
-    const had = map.has(id);
-    const previous = map.get(id);
-    this.undoLog.push(() => {
-      if (had) {
-        map.set(id, previous as V);
-      } else {
-        map.delete(id);
-      }
-    });
   }
 }

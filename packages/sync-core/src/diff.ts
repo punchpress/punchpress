@@ -1,46 +1,31 @@
-// Mirrors tldraw `sync-core/src/lib/diff.ts`.
 import {
   areRecordsEqual as isEqual,
   type RecordsDiff,
   type UnknownRecord,
 } from "@punchpress/store";
+import {
+  type AppendOp,
+  type NetworkDiff,
+  type ObjectDiff,
+  type PatchOp,
+  type PutOp,
+  RecordOpType,
+  type ValueOp,
+  ValueOpType,
+} from "./diff-types";
 
-export const RecordOpType = {
-  Patch: "patch",
-  Put: "put",
-  Remove: "remove",
-} as const;
-
-export type RecordOpType = (typeof RecordOpType)[keyof typeof RecordOpType];
-
-export type RecordOp<R extends UnknownRecord> =
-  | [typeof RecordOpType.Put, R]
-  | [typeof RecordOpType.Patch, ObjectDiff]
-  | [typeof RecordOpType.Remove];
-
-export type NetworkDiff<R extends UnknownRecord> = Record<string, RecordOp<R>>;
-
-export const ValueOpType = {
-  Append: "append",
-  Delete: "delete",
-  Patch: "patch",
-  Put: "put",
-} as const;
-
-export type ValueOpType = (typeof ValueOpType)[keyof typeof ValueOpType];
-
-export type PutOp = [type: typeof ValueOpType.Put, value: unknown];
-export type AppendOp = [
-  type: typeof ValueOpType.Append,
-  value: unknown[] | string,
-  offset: number,
-];
-export type PatchOp = [type: typeof ValueOpType.Patch, diff: ObjectDiff];
-export type DeleteOp = [type: typeof ValueOpType.Delete];
-
-export type ValueOp = PutOp | AppendOp | PatchOp | DeleteOp;
-
-export type ObjectDiff = Record<string, ValueOp>;
+export { applyObjectDiff } from "./apply-object-diff";
+export type {
+  AppendOp,
+  DeleteOp,
+  NetworkDiff,
+  ObjectDiff,
+  PatchOp,
+  PutOp,
+  RecordOp,
+  ValueOp,
+} from "./diff-types";
+export { RecordOpType, ValueOpType } from "./diff-types";
 
 export const getNetworkDiff = <R extends UnknownRecord>(
   diff: RecordsDiff<R>
@@ -69,85 +54,8 @@ export const getNetworkDiff = <R extends UnknownRecord>(
   return result;
 };
 
-// tldraw diffs `props` and `meta` key by key. Punch Press records keep
-// object fields at the top level (node `transform`, `appearance`), so every
-// plain-object field diffs one level deep and sibling edits merge.
 export const diffRecord = (prev: object, next: object): ObjectDiff | null =>
   diffObject(prev, next, true);
-
-export const applyObjectDiff = <T extends object>(
-  object: T,
-  objectDiff: ObjectDiff
-): T => {
-  if (!object || typeof object !== "object") {
-    return object;
-  }
-
-  const isArray = Array.isArray(object);
-  let newObject: any;
-  const set = (key: string, value: unknown) => {
-    newObject ??= isArray ? [...(object as unknown[])] : { ...object };
-    newObject[isArray ? Number(key) : key] = value;
-  };
-
-  for (const [key, op] of Object.entries(objectDiff)) {
-    // Diffs come off the wire from untrusted peers; `__proto__` would set
-    // the record's prototype.
-    if (key === "__proto__") {
-      continue;
-    }
-
-    const current = (object as any)[key];
-
-    switch (op[0]) {
-      case ValueOpType.Put: {
-        if (!isEqual(current, op[1])) {
-          set(key, op[1]);
-        }
-        break;
-      }
-      case ValueOpType.Append: {
-        const [, value, offset] = op;
-
-        if (
-          Array.isArray(current) &&
-          Array.isArray(value) &&
-          current.length === offset
-        ) {
-          set(key, [...current, ...value]);
-        } else if (
-          typeof current === "string" &&
-          typeof value === "string" &&
-          current.length === offset
-        ) {
-          set(key, current + value);
-        }
-        break;
-      }
-      case ValueOpType.Patch: {
-        if (current && typeof current === "object") {
-          const patched = applyObjectDiff(current, op[1]);
-
-          if (patched !== current) {
-            set(key, patched);
-          }
-        }
-        break;
-      }
-      case ValueOpType.Delete: {
-        if (Object.hasOwn(object, key)) {
-          newObject ??= isArray ? [...(object as unknown[])] : { ...object };
-          delete newObject[key];
-        }
-        break;
-      }
-      default:
-        break;
-    }
-  }
-
-  return newObject ?? object;
-};
 
 const diffObject = (
   prev: object,
@@ -158,21 +66,22 @@ const diffObject = (
     return null;
   }
 
+  const prevRecord = prev as Record<string, unknown>;
+  const nextRecord = next as Record<string, unknown>;
   let result: ObjectDiff | null = null;
 
-  // Own keys only, and `undefined` counts as absent: it does not survive JSON.
   for (const key of Object.keys(prev)) {
     if (key === "__proto__") {
       continue;
     }
 
-    const prevValue = (prev as any)[key];
+    const prevValue = prevRecord[key];
 
     if (prevValue === undefined) {
       continue;
     }
 
-    const nextValue = Object.hasOwn(next, key) ? (next as any)[key] : undefined;
+    const nextValue = Object.hasOwn(next, key) ? nextRecord[key] : undefined;
 
     if (nextValue === undefined) {
       result ??= {};
@@ -203,11 +112,11 @@ const diffObject = (
     }
 
     if (
-      (next as any)[key] !== undefined &&
-      (!Object.hasOwn(prev, key) || (prev as any)[key] === undefined)
+      nextRecord[key] !== undefined &&
+      (!Object.hasOwn(prev, key) || prevRecord[key] === undefined)
     ) {
       result ??= {};
-      result[key] = [ValueOpType.Put, (next as any)[key]];
+      result[key] = [ValueOpType.Put, nextRecord[key]];
     }
   }
 
@@ -251,7 +160,6 @@ const diffArray = (
   }
 
   if (prevArray.length === nextArray.length) {
-    // Past len/5 changed items, a whole put is cheaper than a patch.
     const maxPatchIndexes = Math.max(prevArray.length / 5, 1);
     const toPatchIndexes: number[] = [];
 

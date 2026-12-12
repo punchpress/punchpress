@@ -21,10 +21,6 @@ export type AgentEditResult =
 const IDLE_TIMEOUT_MS = 5000;
 const IDLE_POLL_MS = 50;
 
-// tldraw agent kit's act loop (`sanitizeAction` → `applyAction` →
-// `getResult`) as one atomic batch: every op runs against a working copy,
-// the result is validated, then one session `commit` writes it, off the
-// person's undo stack.
 export const applyAgentEdit = async (
   context: AgentContext,
   input: { frameId?: string | null; ops: unknown[] }
@@ -41,8 +37,6 @@ export const applyAgentEdit = async (
     ops.push(parsed.data);
   }
 
-  // With a host asset store the pixels upload before the commit, so the
-  // records the room sees carry URLs, not data URLs.
   const svgs = new Map<number, PreparedSvg>();
   const images = new Map<number, AssetRecord>();
   for (const [opIndex, op] of ops.entries()) {
@@ -132,9 +126,6 @@ export const applyAgentEdit = async (
     .filter((r) => r.typeName === "node" && !before[r.id])
     .map((r) => r.id);
 
-  // A room peer resolves once the room answered the push; a discarded push
-  // rolled back to `before`: created records gone, deleted ones back,
-  // updated ones equal to what they were.
   try {
     await session.settle?.();
   } catch (error) {
@@ -183,14 +174,16 @@ const wasRolledBack = (
     );
   });
 
-// Gestures (drag, scrub, stroke) and a text edit on a node the batch touches
-// would fold the agent's write into, or overwrite it with, the person's.
 const waitForIdle = async (editor: Editor, ops: AgentOp[]) => {
   const deadline = Date.now() + IDLE_TIMEOUT_MS;
-  const isBusy = () =>
-    editor.hasOpenHistoryStep ||
-    (editor.editingNodeId !== null &&
-      ops.some((op) => touchesNode(op, editor.editingNodeId)));
+  const isBusy = () => {
+    const editingNodeId = editor.editingNodeId;
+    return (
+      editor.hasOpenHistoryStep ||
+      (editingNodeId !== null &&
+        ops.some((op) => touchesNode(op, editingNodeId)))
+    );
+  };
 
   while (isBusy()) {
     if (Date.now() > deadline) return false;
@@ -231,7 +224,6 @@ const diffRecords = (
   removed: Object.keys(before).filter((id) => !after.has(id)),
 });
 
-// Deleted nodes find their frame in the pre-batch records.
 const framesOf = (
   copy: WorkingCopy,
   before: WorkingCopy,

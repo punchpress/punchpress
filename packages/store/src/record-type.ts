@@ -1,6 +1,3 @@
-// Mirrors tldraw `packages/store/src/lib/RecordType.ts` without signals or
-// ephemeral keys.
-
 export interface BaseRecord<TypeName extends string = string> {
   readonly id: string;
   readonly typeName: TypeName;
@@ -28,11 +25,7 @@ export class RecordType<R extends UnknownRecord> {
     typeName: R["typeName"],
     config: {
       createDefaultProperties?: () => Partial<Omit<R, "id" | "typeName">>;
-      // Cheaper check for local writes; `validator` still runs on snapshots,
-      // files and remote merges.
       envelopeValidator?: RecordValidator<R>;
-      // Document records split into lanes that save together but snapshot,
-      // load and undo apart (comments live beside the drawing, not in it).
       lane?: string;
       scope?: RecordScope;
       validator: RecordValidator<R>;
@@ -72,8 +65,6 @@ export class RecordType<R extends UnknownRecord> {
     );
   }
 
-  // Returns `recordBefore` when the record did not change, like tldraw's
-  // `validateUsingKnownGoodVersion`, so callers can skip no-op writes.
   validate(record: unknown, recordBefore?: R, { strict = true } = {}): R {
     if (recordBefore && areRecordsEqual(recordBefore, record)) {
       return recordBefore;
@@ -90,8 +81,6 @@ export const createRecordType = <R extends UnknownRecord>(
   config: ConstructorParameters<typeof RecordType<R>>[1]
 ) => new RecordType<R>(typeName, config);
 
-// Deep equality with JSON semantics: a key holding `undefined` counts as
-// absent, since records serialize that way.
 export const areRecordsEqual = (a: unknown, b: unknown): boolean => {
   if (a === b) {
     return true;

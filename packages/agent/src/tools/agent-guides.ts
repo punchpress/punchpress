@@ -4,8 +4,6 @@ import {
   OPTION_FIELDS,
   OPTION_ID_BY_FIELD,
 } from "../edit/option-fields";
-// Cape `read_guide`: detail an agent pulls only when it needs it. The core
-// rules live in AGENT_INSTRUCTIONS, sent once at connect.
 
 export const AGENT_INSTRUCTIONS = `Punch Press is a design canvas for print. A document holds frames (artboards, usually 4500x5400 px print files) and nodes inside them: text, shape, group, path, vector and image. Use place_svg for editable illustration, place_image for pixels, and effects for shadows on live text.
 Start with read_document. Write with edit: one call per batch of related changes, ops applied atomically and in order. Node ids are stable; keep them across calls.
@@ -45,8 +43,6 @@ Keep lettering editable. Use place_svg for vector ornaments. Raster art goes in 
 export_frame writes the print file at scale 1 (full size); get_screenshot is a downscaled look.`,
 } as const;
 
-// Generated from the host option specs, so the ranges an agent reads are the
-// ones a host panel enforces.
 export const getOptionsGuide = () =>
   [
     "# option fields",

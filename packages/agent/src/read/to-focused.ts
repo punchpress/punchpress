@@ -34,9 +34,6 @@ const LOCAL_ORIGIN: Record<string, string> = {
   text: "center",
 };
 
-// tldraw `convertTldrawShapeToFocusedShape`: the record as the agent sees
-// it. Fields stay the record's own; transform flattens to frame-local
-// x/y/rotation/scale, and `bounds` adds the drawn box for layout.
 export const toFocusedNode = (
   editor: Editor,
   copy: WorkingCopy,

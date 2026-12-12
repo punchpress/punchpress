@@ -2,10 +2,6 @@ import { createRecordType } from "@punchpress/store";
 import { z } from "zod";
 import { createValidator, metaSchema } from "./shared";
 
-// tldraw `records/TLComment.ts`. Bodies are plain text in v1; reactions are
-// not modeled yet. `number` and `work` are Punch Press additions: a stable
-// pin number people and agents cite, and the agent's claim on the thread,
-// kept apart from `resolved` (the person's acceptance).
 const finite = z.number().refine(Number.isFinite);
 
 export const commentWorkSchema = z

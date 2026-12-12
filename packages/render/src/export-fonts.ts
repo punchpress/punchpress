@@ -11,8 +11,6 @@ import opentype from "opentype.js";
 
 type DocumentFont = TextNodeDocument["font"];
 
-// Every face the rendered text needs must come from the host. Nothing is
-// substituted; a missing face fails the render before any output.
 export const assertFontFaces = (
   textNodes: readonly NodeDocument[],
   fontFaces: readonly PunchFontFace[]
@@ -30,8 +28,6 @@ export const assertFontFaces = (
   }
 };
 
-// The engine export's font loader. Faces outside the render target may be
-// missing; their text gets no geometry, which nothing in the output reads.
 export const createExportFontLoader = (fontFaces: readonly PunchFontFace[]) => {
   return async (font: DocumentFont) => {
     const face = findFontFace(fontFaces, font);
