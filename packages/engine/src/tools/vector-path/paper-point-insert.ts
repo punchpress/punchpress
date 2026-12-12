@@ -1,4 +1,9 @@
-import { getGestureTolerancePx } from "@punchpress/engine";
+import type {
+  VectorContourDocument,
+  VectorSegmentDocument,
+} from "@punchpress/punch-schema";
+import type paper from "paper";
+import { getGestureTolerancePx } from "../../primitives/pointer-distance";
 
 const INSERT_HIT_TEST_OPTIONS = {
   fill: false,
@@ -8,25 +13,36 @@ const INSERT_HIT_TEST_OPTIONS = {
 
 const HANDLE_EPSILON = 0.01;
 
-const getHandleLength = (handle) => {
+export interface VectorPathInsertTarget {
+  contourIndex: number;
+  curveIndex: number;
+  offset: number;
+}
+
+const getHandleLength = (handle: paper.Point) => {
   return Math.hypot(handle.x, handle.y);
 };
 
-const getPointType = (segment) => {
+const getPointType = (
+  segment: paper.Segment
+): VectorSegmentDocument["pointType"] => {
   return getHandleLength(segment.handleIn) > HANDLE_EPSILON ||
     getHandleLength(segment.handleOut) > HANDLE_EPSILON
     ? "smooth"
     : "corner";
 };
 
-const toDocumentHandle = (point) => {
+const toDocumentHandle = (point: paper.Point) => {
   return {
     x: point.x,
     y: point.y,
   };
 };
 
-const toDocumentSegment = (segment, pointType) => {
+const toDocumentSegment = (
+  segment: paper.Segment,
+  pointType: VectorSegmentDocument["pointType"]
+): VectorSegmentDocument => {
   return {
     handleIn: toDocumentHandle(segment.handleIn),
     handleOut: toDocumentHandle(segment.handleOut),
@@ -35,7 +51,10 @@ const toDocumentSegment = (segment, pointType) => {
   };
 };
 
-export const createLocalContourPath = (scope, contour) => {
+export const createLocalContourPath = (
+  scope: paper.PaperScope,
+  contour: VectorContourDocument
+): paper.Path => {
   const path = new scope.Path({
     closed: contour.closed,
     insert: false,
@@ -56,11 +75,14 @@ export const createLocalContourPath = (scope, contour) => {
   return path;
 };
 
-export const findVectorPathInsertTarget = (paths, point) => {
+export const findVectorPathInsertTarget = (
+  paths: readonly paper.Path[],
+  point: paper.Point
+): VectorPathInsertTarget | null => {
   for (const path of paths) {
     const hit = path.hitTest(point, INSERT_HIT_TEST_OPTIONS);
 
-    if (hit?.location) {
+    if (hit?.location && typeof path.data?.contourIndex === "number") {
       return {
         contourIndex: path.data.contourIndex,
         curveIndex: hit.location.curve.index,
@@ -72,7 +94,11 @@ export const findVectorPathInsertTarget = (paths, point) => {
   return null;
 };
 
-export const splitVectorContourAtOffset = (scope, contour, target) => {
+export const splitVectorContourAtOffset = (
+  scope: paper.PaperScope,
+  contour: VectorContourDocument,
+  target: VectorPathInsertTarget
+) => {
   const path = createLocalContourPath(scope, contour);
   const insertedSegment = path.divideAt(target.offset);
 

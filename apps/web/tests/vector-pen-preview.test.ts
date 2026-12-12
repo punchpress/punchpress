@@ -6,7 +6,7 @@ import {
   getPenPreviewHandleOut,
   shouldShowPenPreviewGhostAnchor,
   shouldShowPenPreviewHandles,
-} from "../src/components/canvas/canvas-overlay/vector-path/pen-preview";
+} from "@punchpress/engine/vector-path";
 
 const contour = {
   closed: false,

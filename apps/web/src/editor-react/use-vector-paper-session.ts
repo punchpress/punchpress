@@ -1,0 +1,110 @@
+import type { Editor } from "@punchpress/engine";
+import {
+  createVectorPaperSession,
+  type VectorPaperSessionHandle,
+  type VectorPaperSessionHost,
+  type VectorPaperSessionScene,
+  type VectorPaperSessionSyncOptions,
+} from "@punchpress/engine/vector-path";
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import { useCallback, useEffect, useRef } from "react";
+
+const toPersistentSyncOptions = (
+  options?: VectorPaperSessionSyncOptions
+): Omit<VectorPaperSessionSyncOptions, "transient"> | undefined => {
+  if (!options) {
+    return undefined;
+  }
+
+  return {
+    pinnedLocalPoint: options.pinnedLocalPoint,
+    pinnedWorldPoint: options.pinnedWorldPoint,
+  };
+};
+
+export interface UseVectorPaperSessionOptions {
+  createHost: (canvas: HTMLCanvasElement) => VectorPaperSessionHost;
+  editor: Editor;
+  nodeId: string | null;
+  onExitPathEditing: () => void;
+  scene: VectorPaperSessionScene | null;
+  syncPathSelection?: boolean;
+}
+
+export const useVectorPaperSession = ({
+  createHost,
+  editor,
+  nodeId,
+  onExitPathEditing,
+  scene,
+  syncPathSelection = true,
+}: UseVectorPaperSessionOptions) => {
+  const sessionRef = useRef<VectorPaperSessionHandle | null>(null);
+  const sceneRef = useRef<VectorPaperSessionScene | null>(scene);
+  const createHostRef = useRef(createHost);
+  const onExitPathEditingRef = useRef(onExitPathEditing);
+
+  sceneRef.current = scene;
+  createHostRef.current = createHost;
+  onExitPathEditingRef.current = onExitPathEditing;
+
+  const canvasRef = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      if (!(canvas && nodeId)) {
+        return;
+      }
+
+      const session = createVectorPaperSession({
+        canvas,
+        editor,
+        host: createHostRef.current(canvas),
+        nodeId,
+        onChange: (
+          contours: VectorContourDocument[],
+          options?: VectorPaperSessionSyncOptions
+        ) => {
+          if (options?.transient) {
+            editor.setPathEditingPreview(
+              nodeId,
+              contours,
+              toPersistentSyncOptions(options)
+            );
+            return;
+          }
+
+          editor.updateEditablePath(
+            nodeId,
+            contours,
+            toPersistentSyncOptions(options)
+          );
+          editor.clearPathEditingPreview(nodeId);
+        },
+        onExitPathEditing: () => {
+          onExitPathEditingRef.current();
+        },
+        onHistoryCommit: (historyMark) => {
+          if (historyMark) {
+            editor.commitHistoryStep(historyMark);
+          }
+        },
+        onHistoryStart: () => editor.markHistoryStep("edit vector path"),
+        syncPathSelection,
+      });
+
+      sessionRef.current = session;
+      session.render(sceneRef.current);
+
+      return () => {
+        session.destroy();
+        sessionRef.current = null;
+      };
+    },
+    [editor, nodeId, syncPathSelection]
+  );
+
+  useEffect(() => {
+    sessionRef.current?.render(scene);
+  }, [scene]);
+
+  return canvasRef;
+};

@@ -1,4 +1,18 @@
-import { hasPointerMovedAtLeast } from "@punchpress/engine";
+import { type Editor, isSamePathPoint } from "@punchpress/engine";
+import {
+  createVectorCornerDragSession,
+  createVectorCornerRadiusDragController,
+  getVectorCornerWidgetDisplayGeometry,
+  getVectorCornerWidgetGeometry,
+  getVisibleVectorCornerHandles,
+  shouldAdjustSelectedCornerPoints,
+  type VectorCornerDragScope,
+  type VectorCornerDragSession,
+  type VectorMatrix2D,
+  type VectorPathPoint,
+} from "@punchpress/engine/vector-path";
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import {
   getActiveVectorPathCursorToken,
   getVectorPathCursorToken,
@@ -12,65 +26,41 @@ import {
   CANVAS_HANDLE_DOT_WARNING_CLASS,
   CANVAS_HANDLE_WARNING_CLASS,
 } from "../visuals/handles";
-import { getVectorCornerRadiusDragContours } from "./corner-radius-drag";
-import {
-  getVectorCornerRadiusFromWidgetDragDelta,
-  getVectorCornerWidgetDisplayGeometry,
-  getVectorCornerWidgetGeometry,
-} from "./corner-widget-geometry";
-import { createVectorCornerDragSession } from "./vector-corner-drag-session";
-import {
-  getVisibleVectorCornerHandles,
-  shouldAdjustSelectedCornerPoints,
-} from "./vector-corner-radius-points";
+import { getHostCanvasPoint } from "./vector-path-host";
 
-const CORNER_RADIUS_MAX_EPSILON = 0.01;
-
-const roundDelta = (value: number) => Math.round(value * 100) / 100;
-const getEventClientPoint = (event) => ({
-  x: event.clientX,
-  y: event.clientY,
-});
-const isSamePathPoint = (a, b) => {
-  return Boolean(
-    a &&
-    b &&
-    a.contourIndex === b.contourIndex &&
-    a.segmentIndex === b.segmentIndex
-  );
-};
-
-const getCanvasPoint = (editor, clientX: number, clientY: number) => {
-  const viewer = editor.viewerRef;
-  const host = editor.hostRef;
-
-  if (!(viewer && host)) {
-    return { x: 0, y: 0 };
-  }
-
-  const rect = host.getBoundingClientRect();
-
-  return {
-    x: viewer.getScrollLeft() + (clientX - rect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - rect.top) / editor.zoom,
-  };
-};
+export interface VectorCornerRadiusHandleProps {
+  activeDragSession?: VectorCornerDragSession | null;
+  contours: VectorContourDocument[] | null;
+  dragScope: VectorCornerDragScope;
+  editor: Editor;
+  hoveredPoint: VectorPathPoint | null;
+  isSelected?: boolean;
+  isWarningActive?: boolean;
+  matrix: VectorMatrix2D | null;
+  nodeId: string | null;
+  onDragStateChange?:
+    | ((session: VectorCornerDragSession | null) => void)
+    | null;
+  onHoverChange?: ((point: VectorPathPoint | null) => void) | null;
+  selectedPoint: VectorPathPoint | null;
+  selectedPoints: readonly VectorPathPoint[];
+}
 
 export const VectorCornerRadiusHandle = ({
-  isWarningActive = false,
   activeDragSession = null,
   contours,
+  dragScope,
   editor,
   hoveredPoint,
   isSelected = false,
+  isWarningActive = false,
   matrix,
   nodeId,
   onDragStateChange,
   onHoverChange,
-  dragScope,
-  selectedPoints,
   selectedPoint,
-}) => {
+  selectedPoints,
+}: VectorCornerRadiusHandleProps) => {
   if (!(contours && matrix && nodeId && selectedPoint)) {
     return null;
   }
@@ -126,7 +116,9 @@ export const VectorCornerRadiusHandle = ({
     point: pathPoint,
   });
 
-  const startHandleInteraction = (event) => {
+  const startHandleInteraction = (
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) => {
     event.preventDefault();
     event.stopPropagation();
 
@@ -138,165 +130,43 @@ export const VectorCornerRadiusHandle = ({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
 
-    const dragStartSession = editor.getEditablePathSession(nodeId);
-    let didChange = false;
-    let didStartDrag = false;
-    let historyMark: ReturnType<typeof editor.markHistoryStep> | null = null;
-    const dragStartClientPoint = getEventClientPoint(event);
-    const dragStartPoint = getCanvasPoint(editor, event.clientX, event.clientY);
-    const dragStartGeometry = geometry;
-    const dragStartRadius = currentRadius;
-    const dragStartContours = dragStartSession?.contours || contours;
-    let isAtMax = false;
-    const beginDragInteraction = () => {
-      if (didStartDrag) {
-        return true;
-      }
-
-      historyMark = editor.markHistoryStep("edit vector path");
-
-      if (!historyMark) {
-        return false;
-      }
-
-      didStartDrag = true;
-      onDragStateChange?.(dragSession);
-      setActiveCanvasCursorToken(editor.hostRef, activeCursorToken);
-      return true;
-    };
-    const shouldStartDrag = (moveEvent) => {
-      return (
-        didStartDrag ||
-        hasPointerMovedAtLeast(
-          dragStartClientPoint,
-          getEventClientPoint(moveEvent),
-          "vectorCornerRadiusHandleDrag"
-        )
-      );
-    };
-    const updateActiveDragState = (nextCornerRadius) => {
-      const appliedRadius = editor.getPathPointCornerRadius(nodeId, pathPoint);
-      const nextIsAtMax =
-        dragStartGeometry.maxRadius - appliedRadius <=
-        CORNER_RADIUS_MAX_EPSILON;
-
-      if (nextIsAtMax !== isAtMax) {
-        isAtMax = nextIsAtMax;
-      }
-
-      onDragStateChange?.(
-        dragSession
-          ? {
-              ...dragSession,
-              displayRadius: nextCornerRadius,
-              isAtMax,
-            }
-          : null
-      );
-    };
-    const applyDragMove = (moveEvent) => {
-      const nextCornerRadius = roundDelta(
-        getVectorCornerRadiusFromWidgetDragDelta(
-          dragStartGeometry,
-          dragStartPoint,
-          getCanvasPoint(editor, moveEvent.clientX, moveEvent.clientY),
-          dragStartRadius
-        )
-      );
-
-      if (
-        Math.abs(
-          nextCornerRadius - editor.getPathPointCornerRadius(nodeId, pathPoint)
-        ) <= 0.01
-      ) {
-        return;
-      }
-
-      if (editor.getNode(nodeId)?.type === "shape") {
-        const didSetCornerRadius = editor.setPathCornerRadius(
-          nextCornerRadius,
-          nodeId
+    const controller = createVectorCornerRadiusDragController({
+      contours,
+      dragScope,
+      dragSession,
+      dragStartClientPoint: { x: event.clientX, y: event.clientY },
+      dragStartGeometry: geometry,
+      dragStartPoint: getHostCanvasPoint(
+        editor,
+        event.clientX,
+        event.clientY
+      ) || { x: 0, y: 0 },
+      dragStartRadius: currentRadius,
+      editor,
+      nodeId,
+      onActiveCursorChange: (active) => {
+        setActiveCanvasCursorToken(
+          editor.hostRef,
+          active ? activeCursorToken : null
         );
-
-        if (didSetCornerRadius) {
-          didChange = true;
-        }
-
-        updateActiveDragState(nextCornerRadius);
-        return;
-      }
-
-      const nextContours = getVectorCornerRadiusDragContours({
-        contours: dragStartContours,
-        dragScope,
-        point: pathPoint,
-        radius: nextCornerRadius,
-        selectedPoints,
-      });
-
-      if (!nextContours) {
-        return;
-      }
-
-      const didSetCornerRadius = editor.updateEditablePath(
-        nodeId,
-        nextContours
-      );
-
-      if (didSetCornerRadius) {
-        didChange = true;
-      }
-
-      updateActiveDragState(nextCornerRadius);
-    };
-
-    const handlePointerMove = (moveEvent) => {
-      const nextSession = editor.getEditablePathSession(nodeId);
-
-      if (nextSession?.backend !== "vector-path") {
-        return;
-      }
-
-      if (!shouldStartDrag(moveEvent)) {
-        return;
-      }
-
-      if (!beginDragInteraction()) {
-        return;
-      }
-
-      applyDragMove(moveEvent);
-    };
-
-    const finishDrag = (cancel: boolean) => {
-      onDragStateChange?.(null);
-      setActiveCanvasCursorToken(editor.hostRef, null);
-
-      if (cancel) {
-        editor.cancelGesture(historyMark);
-        return;
-      }
-
-      if (didChange && historyMark) {
-        editor.commitHistoryStep(historyMark);
-        return;
-      }
-
-      if (historyMark) {
-        editor.revertToMark(historyMark);
-      }
-
-      if (!editor.isPathEditing(nodeId)) {
-        editor.startPathEditing(nodeId);
-      }
-
-      editor.setPathEditingPoints([pathPoint], pathPoint);
-    };
+      },
+      onDragStateChange,
+      pathPoint,
+      selectedPoints,
+    });
 
     attachCanvasGestureEvents({
-      onCancel: () => finishDrag(true),
-      onFinish: () => finishDrag(false),
-      onMove: handlePointerMove,
+      onCancel: () => controller.finish(true),
+      onFinish: () => controller.finish(false),
+      onMove: (moveEvent: { clientX: number; clientY: number }) => {
+        controller.handleMove(
+          { x: moveEvent.clientX, y: moveEvent.clientY },
+          getHostCanvasPoint(editor, moveEvent.clientX, moveEvent.clientY) || {
+            x: 0,
+            y: 0,
+          }
+        );
+      },
       pointerId: event.pointerId,
     });
   };
@@ -309,10 +179,7 @@ export const VectorCornerRadiusHandle = ({
       data-selected={isSelected ? "true" : undefined}
       data-testid="path-corner-radius-handle"
       onBlur={() => {
-        if (
-          hoveredPoint?.contourIndex === pathPoint.contourIndex &&
-          hoveredPoint?.segmentIndex === pathPoint.segmentIndex
-        ) {
+        if (isSamePathPoint(hoveredPoint, pathPoint)) {
           onHoverChange?.(null);
         }
       }}
@@ -324,10 +191,7 @@ export const VectorCornerRadiusHandle = ({
         onHoverChange?.(pathPoint);
       }}
       onPointerLeave={() => {
-        if (
-          hoveredPoint?.contourIndex === pathPoint.contourIndex &&
-          hoveredPoint?.segmentIndex === pathPoint.segmentIndex
-        ) {
+        if (isSamePathPoint(hoveredPoint, pathPoint)) {
           onHoverChange?.(null);
         }
       }}
@@ -347,6 +211,20 @@ export const VectorCornerRadiusHandle = ({
   );
 };
 
+export interface VectorCornerRadiusHandlesProps {
+  activeDragSession: VectorCornerDragSession | null;
+  contours: VectorContourDocument[] | null;
+  editor: Editor;
+  hoveredPoint: VectorPathPoint | null;
+  matrix: VectorMatrix2D | null;
+  nodeId: string | null;
+  onDragStateChange?:
+    | ((session: VectorCornerDragSession | null) => void)
+    | null;
+  onHoverChange?: ((point: VectorPathPoint | null) => void) | null;
+  selectedPoints: readonly VectorPathPoint[];
+}
+
 export const VectorCornerRadiusHandles = ({
   activeDragSession,
   contours,
@@ -357,7 +235,7 @@ export const VectorCornerRadiusHandles = ({
   onDragStateChange,
   onHoverChange,
   selectedPoints,
-}) => {
+}: VectorCornerRadiusHandlesProps) => {
   if (!(contours && matrix && nodeId)) {
     return null;
   }

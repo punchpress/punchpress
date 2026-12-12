@@ -4,7 +4,7 @@ import {
   getVectorCornerRadiusFromWidgetDragDelta,
   getVectorCornerWidgetDisplayGeometry,
   getVectorCornerWidgetGeometry,
-} from "../../src/components/canvas/canvas-overlay/vector-path/corner-widget-geometry";
+} from "@punchpress/engine/vector-path";
 
 const createRectangleContours = () => {
   return [

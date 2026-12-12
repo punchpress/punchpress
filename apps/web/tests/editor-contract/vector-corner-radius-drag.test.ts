@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { getVectorPointCornerControl } from "@punchpress/engine";
-import { getVectorCornerRadiusDragContours } from "../../src/components/canvas/canvas-overlay/vector-path/corner-radius-drag";
+import { getVectorCornerRadiusDragContours } from "@punchpress/engine/vector-path";
 
 const createReversingPolygonContours = () => {
   return [

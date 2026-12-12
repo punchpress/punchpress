@@ -1,18 +1,23 @@
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import { offsetEditablePathPoints as offsetEngineEditablePathPoints } from "../../document/path/editable-path-actions";
 import {
   includesPathPoint,
   isSamePathPoint,
   normalizePathPointSelection,
-  offsetEditablePathPoints as offsetEngineEditablePathPoints,
   toPathPointKey,
-} from "@punchpress/engine";
-import { projectPoint } from "./paper-session-render";
+} from "../../state/store/path/path-point-selection";
+import { projectPoint } from "./paper-session-styles";
+import type { VectorMatrix2D, VectorPathPoint, VectorPoint2D } from "./types";
 
 export const isSamePointSelection = isSamePathPoint;
 export const getPointSelectionKey = toPathPointKey;
 export const isPointSelectionIncluded = includesPathPoint;
 export const offsetEditablePathPoints = offsetEngineEditablePathPoints;
 
-export const normalizePointSelections = (points, primaryPoint = null) => {
+export const normalizePointSelections = (
+  points: readonly VectorPathPoint[],
+  primaryPoint: VectorPathPoint | null = null
+) => {
   const normalizedSelection = normalizePathPointSelection(points, primaryPoint);
 
   return {
@@ -21,7 +26,12 @@ export const normalizePointSelections = (points, primaryPoint = null) => {
   };
 };
 
-export const getAnchorSelectionsInRectangle = (contours, matrix, from, to) => {
+export const getAnchorSelectionsInRectangle = (
+  contours: readonly VectorContourDocument[],
+  matrix: VectorMatrix2D | null,
+  from: VectorPoint2D,
+  to: VectorPoint2D
+): VectorPathPoint[] => {
   if (!matrix) {
     return [];
   }

@@ -7,7 +7,7 @@ import {
   getVectorEndpointSnapTargets,
   resolveVectorEndpointDragTarget,
   shouldSnapVectorEndpointClose,
-} from "../src/components/canvas/canvas-overlay/vector-path/endpoint-close";
+} from "@punchpress/engine/vector-path";
 
 const createOpenContour = () => {
   return {

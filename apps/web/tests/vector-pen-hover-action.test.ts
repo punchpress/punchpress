@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resolveVectorPenHoverAction } from "../src/components/canvas/canvas-overlay/vector-path/pen-hover";
+import { resolveVectorPenHoverAction } from "@punchpress/engine/vector-path";
 
 describe("vector pen hover action", () => {
   test("maps hover intents to a user-facing label and cursor mode", () => {

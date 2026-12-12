@@ -27,6 +27,8 @@ const EXCLUDED_PATTERNS = [
 const PACKAGE_EXPORT_MAP: Record<string, string> = {
   "@punchpress/agent": "packages/agent/src/index.ts",
   "@punchpress/engine": "packages/engine/src/index.ts",
+  "@punchpress/engine/vector-path":
+    "packages/engine/src/tools/vector-path/index.ts",
   "@punchpress/punch-schema": "packages/punch-schema/src/index.ts",
   "@punchpress/react": "packages/react/src/index.ts",
   "@punchpress/render": "packages/render/src/index.ts",

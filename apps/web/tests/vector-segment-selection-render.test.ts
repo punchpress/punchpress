@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import paper from "paper";
 import {
   createAnchorItem,
   createHandleItem,
@@ -8,7 +7,8 @@ import {
   refreshSegmentChrome,
   type VectorPaperSceneStyles,
   type VectorSegmentChrome,
-} from "../src/components/canvas/canvas-overlay/vector-path/paper-session-render";
+} from "@punchpress/engine/vector-path";
+import paper from "paper";
 
 const createTestStyles = (scope: paper.PaperScope): VectorPaperSceneStyles => {
   return {

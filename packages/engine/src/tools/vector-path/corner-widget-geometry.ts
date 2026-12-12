@@ -1,19 +1,26 @@
-import { getVectorPointCornerControl } from "@punchpress/engine";
+import type { VectorContourDocument } from "@punchpress/punch-schema";
+import { getVectorPointCornerControl } from "../../nodes/vector/vector-corner-controls";
+import type {
+  VectorCornerWidgetGeometry,
+  VectorMatrix2D,
+  VectorPathPoint,
+  VectorPoint2D,
+} from "./types";
 
 const CORNER_WIDGET_BASE_OFFSET_PX = 30;
 
-const clampNumber = (value, min, max) => {
+const clampNumber = (value: number, min: number, max: number) => {
   return Math.min(max, Math.max(min, value));
 };
 
-const projectPoint = (matrix, point) => {
+const projectPoint = (matrix: VectorMatrix2D, point: VectorPoint2D) => {
   return {
     x: matrix.a * point.x + matrix.c * point.y + matrix.e,
     y: matrix.b * point.x + matrix.d * point.y + matrix.f,
   };
 };
 
-const projectVector = (matrix, point) => {
+const projectVector = (matrix: VectorMatrix2D, point: VectorPoint2D) => {
   return {
     x: matrix.a * point.x + matrix.c * point.y,
     y: matrix.b * point.x + matrix.d * point.y,
@@ -21,8 +28,8 @@ const projectVector = (matrix, point) => {
 };
 
 const getCornerWidgetCenter = (
-  geometry,
-  radius,
+  geometry: VectorCornerWidgetGeometry,
+  radius: number,
   maxRadius = geometry.maxRadius
 ) => {
   const appliedRadius = clampNumber(radius, 0, maxRadius);
@@ -37,16 +44,19 @@ const getCornerWidgetCenter = (
   };
 };
 
-export type VectorCornerWidgetGeometry = ReturnType<
-  typeof getVectorCornerWidgetGeometry
->;
+export interface VectorCornerWidgetGeometryOptions {
+  contours: VectorContourDocument[];
+  currentRadius?: number | null;
+  matrix: VectorMatrix2D | null;
+  point: VectorPathPoint;
+}
 
 export const getVectorCornerWidgetGeometry = ({
   contours,
   currentRadius = null,
   matrix,
   point,
-}) => {
+}: VectorCornerWidgetGeometryOptions): VectorCornerWidgetGeometry | null => {
   const control = getVectorPointCornerControl(contours, point);
 
   if (!(control && matrix)) {
@@ -99,10 +109,10 @@ export const getVectorCornerWidgetGeometry = ({
 };
 
 export const getVectorCornerWidgetDisplayGeometry = (
-  geometry,
-  currentRadius,
+  geometry: VectorCornerWidgetGeometry | null | undefined,
+  currentRadius: number,
   maxRadius = geometry?.maxRadius ?? 0
-) => {
+): VectorCornerWidgetGeometry | null => {
   if (!geometry) {
     return null;
   }
@@ -126,7 +136,10 @@ export const getVectorCornerWidgetDisplayGeometry = (
   };
 };
 
-export const getVectorCornerRadiusFromWidgetDrag = (geometry, screenPoint) => {
+export const getVectorCornerRadiusFromWidgetDrag = (
+  geometry: VectorCornerWidgetGeometry | null | undefined,
+  screenPoint: VectorPoint2D | null | undefined
+) => {
   if (!(geometry && screenPoint)) {
     return 0;
   }
@@ -150,9 +163,9 @@ export const getVectorCornerRadiusFromWidgetDrag = (geometry, screenPoint) => {
 };
 
 export const getVectorCornerRadiusFromWidgetDragDelta = (
-  geometry,
-  startScreenPoint,
-  screenPoint,
+  geometry: VectorCornerWidgetGeometry | null | undefined,
+  startScreenPoint: VectorPoint2D | null | undefined,
+  screenPoint: VectorPoint2D | null | undefined,
   startRadius = geometry?.currentRadius ?? 0
 ) => {
   if (!(geometry && startScreenPoint && screenPoint)) {
