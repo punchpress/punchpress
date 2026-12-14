@@ -23,8 +23,8 @@ const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
   const historyTool = editor.currentTool;
   const previousSelectedNodeIds = editor.selectedNodeIds;
   const previousNodes = editor.nodes;
-  editor.cancelRasterResize();
-  editor.cancelRasterStroke();
+  editor.raster.cancelResize();
+  editor.raster.cancelStroke();
   const didReplay =
     direction === "undo"
       ? editor.historyManager.undo()

@@ -30,8 +30,8 @@ export const CanvasPixelGrid = () => {
   const showPixelGrid = useEditorViewportValue((activeEditor) =>
     Boolean(
       targetNode &&
-      activeEditor.shouldShowPixelGrid(
-        activeEditor.getRasterPixelFootprint({
+      activeEditor.raster.shouldShowPixelGrid(
+        activeEditor.raster.getPixelFootprint({
           displayedHeight: 1,
           displayedWidth: 1,
           sampleHeight: 1,

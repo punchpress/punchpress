@@ -17,7 +17,7 @@ export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
   if (
     !activeNode ||
     !editor.isNodeEffectivelyVisible(activeNode.id) ||
-    editor.getRasterResizeState?.(activeNode.id) ||
+    editor.raster?.getResizeState?.(activeNode.id) ||
     (editor.selectionDragPreview?.resize &&
       editor.selectionDragPreview.nodeIds?.includes(activeNode.id))
   ) {
@@ -38,7 +38,7 @@ export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
     return null;
   }
 
-  const cropPreview = editor.getRasterCropPreviewNode?.();
+  const cropPreview = editor.raster?.getCropPreviewNode?.();
 
   return {
     kind: "raster",

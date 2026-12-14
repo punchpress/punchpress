@@ -7,7 +7,7 @@ const RASTER_BOX = { height: 60, width: 100, x: 20, y: 10 };
 
 // A 4×2 mask block at plane (30, 20): the top row opaque, the bottom half.
 const paintMaskBlock = (editor) =>
-  editor.addMask(
+  editor.appearance.masks.add(
     {
       coverage: {
         data: new Uint8ClampedArray([255, 255, 255, 255, 128, 128, 128, 128]),
@@ -29,7 +29,7 @@ describe("Load layer mask as selection", () => {
   test("loads the mask's own values into plane space, even while disabled", () => {
     const { editor } = createPixelScene({ rasterBox: RASTER_BOX });
     paintMaskBlock(editor);
-    editor.setMask({ enabled: false }, "raster");
+    editor.appearance.masks.set({ enabled: false }, "raster");
 
     expect(editor.pixelSelection.loadMask("raster")).toBe(true);
 
@@ -53,7 +53,7 @@ describe("Load layer mask as selection", () => {
   test("a Reveal-type mask selects the whole plane outside its pixels", () => {
     const { editor } = createPixelScene({ rasterBox: RASTER_BOX });
     paintMaskBlock(editor);
-    editor.invertMask("raster");
+    editor.appearance.masks.invert("raster");
 
     editor.pixelSelection.loadMask("raster");
 
@@ -97,13 +97,13 @@ describe("Load layer mask as selection", () => {
   test("an unpainted Hide All mask deselects; Reveal All selects all", () => {
     const { editor } = createPixelScene({ rasterBox: RASTER_BOX });
     editor.pixelSelection.selectRect({ height: 10, width: 10, x: 0, y: 0 });
-    editor.addMask("hide", "raster");
+    editor.appearance.masks.add("hide", "raster");
 
     editor.pixelSelection.loadMask("raster");
     expect(editor.pixelSelection.getMask()).toBeNull();
 
-    editor.deleteMask("raster");
-    editor.addMask("reveal", "raster");
+    editor.appearance.masks.delete("raster");
+    editor.appearance.masks.add("reveal", "raster");
     editor.pixelSelection.loadMask("raster");
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 100,
@@ -119,16 +119,16 @@ describe("Add Layer Mask from a selection", () => {
     const { editor } = createPixelScene({ rasterBox: RASTER_BOX });
     editor.pixelSelection.selectRect({ height: 2, width: 3, x: 30, y: 20 });
 
-    expect(editor.canAddMask("selection", "raster")).toBe(true);
-    expect(editor.addMask("selection", "raster")).toBe(true);
+    expect(editor.appearance.masks.canAdd("selection", "raster")).toBe(true);
+    expect(editor.appearance.masks.add("selection", "raster")).toBe(true);
 
-    expect(editor.getMaskPixels("raster")).toEqual({
+    expect(editor.appearance.masks.getPixels("raster")).toEqual({
       bounds: { height: 2, width: 3, x: 10, y: 10 },
       data: new Uint8ClampedArray(6).fill(255),
     });
     expect(editor.getNode("raster").mask.outside).toBe(0);
     expect(editor.pixelSelection.getMask()).toBeNull();
-    expect(editor.canAddMask("selection", "raster")).toBe(false);
+    expect(editor.appearance.masks.canAdd("selection", "raster")).toBe(false);
 
     editor.history.undo();
 
@@ -146,7 +146,7 @@ describe("Add Layer Mask from a selection", () => {
     editor.pixelSelection.selectEllipse({ height: 9, width: 13, x: 28, y: 17 });
     const selected = editor.pixelSelection.getMask();
 
-    editor.addMask("selection", "raster");
+    editor.appearance.masks.add("selection", "raster");
     editor.pixelSelection.loadMask("raster");
 
     expect(editor.pixelSelection.getMask()).toEqual(selected);

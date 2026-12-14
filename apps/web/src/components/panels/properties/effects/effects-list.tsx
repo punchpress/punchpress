@@ -12,7 +12,7 @@ export const EffectsList = ({
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const ids = useEditorValue((editor, state) => {
-    return editor.getEffectIds(state.selectedNodeIds);
+    return editor.appearance.effects.getIds(state.selectedNodeIds);
   });
 
   if (ids.length === 0) {
@@ -24,11 +24,11 @@ export const EffectsList = ({
       <SortableList
         items={ids}
         onMove={({ activeId, overId }) => {
-          const index = editor.getEffect(activeId)?.index;
-          const toIndex = editor.getEffect(overId)?.index;
+          const index = editor.appearance.effects.get(activeId)?.index;
+          const toIndex = editor.appearance.effects.get(overId)?.index;
 
           if (index !== undefined && toIndex !== undefined) {
-            editor.moveEffect(index, toIndex);
+            editor.appearance.effects.move(index, toIndex);
           }
         }}
       >

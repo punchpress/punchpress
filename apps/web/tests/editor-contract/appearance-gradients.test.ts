@@ -184,7 +184,10 @@ describe("linear gradients", () => {
       },
     ] as never);
     editor.setSelectedNodes(["s"]);
-    editor.setPaintKind({ index: 0, list: "fills" }, "linear-gradient");
+    editor.appearance.setPaintKind(
+      { index: 0, list: "fills" },
+      "linear-gradient"
+    );
 
     const fill = () => editor.getNode("s")?.appearance.fills[0];
 
@@ -195,15 +198,20 @@ describe("linear gradients", () => {
         { color: "#ff0000", offset: 1, opacity: 0 },
       ],
     });
-    expect(editor.getGradientAngle({ index: 0, list: "fills" })).toBe(0);
+    expect(
+      editor.appearance.getGradientAngle({ index: 0, list: "fills" })
+    ).toBe(0);
 
-    editor.setGradientAngle({ index: 0, list: "fills" }, 45);
-    expect(editor.getGradientAngle({ index: 0, list: "fills" })).toBeCloseTo(
-      45
+    editor.appearance.setGradientAngle({ index: 0, list: "fills" }, 45);
+    expect(
+      editor.appearance.getGradientAngle({ index: 0, list: "fills" })
+    ).toBeCloseTo(45);
+
+    editor.appearance.updateLayer(
+      { index: 0, list: "fills" },
+      { opacity: 0.5 }
     );
-
-    editor.updateAppearanceLayer({ index: 0, list: "fills" }, { opacity: 0.5 });
-    editor.setPaintKind({ index: 0, list: "fills" }, "solid");
+    editor.appearance.setPaintKind({ index: 0, list: "fills" }, "solid");
     expect(fill()).toMatchObject({
       opacity: 0.5,
       paint: { color: "#ff0000", kind: "solid" },
@@ -252,7 +260,7 @@ describe("linear gradients", () => {
       last,
     ] as never);
     editor.setSelectedNodes(["last"]);
-    editor.setGradientAngle({ index: 0, list: "fills" }, 45);
+    editor.appearance.setGradientAngle({ index: 0, list: "fills" }, 45);
 
     const [object] = getObjects(editor, "vector");
     const { paint } = editor.getNode("last").appearance.fills[0];
@@ -262,9 +270,9 @@ describe("linear gradients", () => {
 
     expect(box.width).toBeCloseTo(200);
     expect((Math.atan2(dy, dx) * 180) / Math.PI).toBeCloseTo(45);
-    expect(editor.getGradientAngle({ index: 0, list: "fills" })).toBeCloseTo(
-      45
-    );
+    expect(
+      editor.appearance.getGradientAngle({ index: 0, list: "fills" })
+    ).toBeCloseTo(45);
   });
 
   test("paint patches are normalized: clamped, sorted, ids kept or allocated", () => {
@@ -272,7 +280,7 @@ describe("linear gradients", () => {
 
     editor.getState().loadNodes([gradientShape("g")] as never);
     editor.setSelectedNodes(["g"]);
-    editor.updateAppearanceLayer(
+    editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       {
         paint: gradient({
@@ -289,7 +297,7 @@ describe("linear gradients", () => {
       { color: "#ffffff", id: "s2", offset: 1, opacity: 1 },
     ]);
     expect(
-      editor.updateAppearanceLayer(
+      editor.appearance.updateLayer(
         { index: 0, list: "fills" },
         { color: "#00ff00" }
       )

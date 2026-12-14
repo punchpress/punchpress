@@ -59,7 +59,7 @@ export const AppearancePaintFields = ({ layerId }: { layerId: string }) => {
             const slot = resolveSlot();
 
             if (slot) {
-              editor.setPaintKind(slot, nextKind as Paint["kind"]);
+              editor.appearance.setPaintKind(slot, nextKind as Paint["kind"]);
             }
           }}
           value={kind}
@@ -95,24 +95,26 @@ const GradientFields = ({
   const resolveSlot = useAppearanceLayerSlot(layerId);
   const angleHistory = usePropertyScrubHistory("edit gradient angle");
   const angle = useEditorValue((editor, state) => {
-    const slot = editor.getAppearanceLayer(
+    const slot = editor.appearance.getLayer(
       list,
       layerId,
       state.selectedNodeIds
     )?.slot;
 
-    return slot ? editor.getGradientAngle(slot, state.selectedNodeIds) : null;
+    return slot
+      ? editor.appearance.getGradientAngle(slot, state.selectedNodeIds)
+      : null;
   });
 
   const updatePaint = (
     update: (current: LinearGradient) => LinearGradient | null
   ) => {
-    const resolved = editor.getAppearanceLayer(list, layerId);
+    const resolved = editor.appearance.getLayer(list, layerId);
     const current = resolved?.layer.paint;
     const next = current?.kind === "linear-gradient" ? update(current) : null;
 
     if (resolved && next) {
-      editor.updateAppearanceLayer(resolved.slot, { paint: next });
+      editor.appearance.updateLayer(resolved.slot, { paint: next });
     }
   };
   const setStop = (
@@ -141,7 +143,7 @@ const GradientFields = ({
             const slot = resolveSlot();
 
             if (slot) {
-              editor.setGradientAngle(slot, value);
+              editor.appearance.setGradientAngle(slot, value);
             }
           }}
           size="field"
@@ -183,7 +185,7 @@ const GradientFields = ({
             aria-label="Remove stop"
             disabled={paint.stops.length <= 2}
             onClick={() => {
-              editor.removeGradientStop(list, layerId, stop.id);
+              editor.appearance.removeGradientStop(list, layerId, stop.id);
             }}
             size="icon-field"
             variant="ghost"
@@ -196,7 +198,7 @@ const GradientFields = ({
         <Button
           disabled={paint.stops.length >= MAX_GRADIENT_STOPS}
           onClick={() => {
-            editor.addGradientStop(list, layerId);
+            editor.appearance.addGradientStop(list, layerId);
           }}
           size="field"
           variant="ghost"

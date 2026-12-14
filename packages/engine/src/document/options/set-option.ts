@@ -58,7 +58,7 @@ export const setOption = (
 const writeSelectionOption = (editor: Editor, id: string, parsed: unknown) => {
   if (id === "fillColor") {
     if (typeof parsed === "string") {
-      editor.updateAppearanceLayer(
+      editor.appearance.updateLayer(
         { index: 0, list: "fills" },
         { color: parsed }
       );

@@ -57,6 +57,7 @@ export {
 } from "./crop";
 export { createRasterDabGenerator } from "./dab-generator";
 export { getRasterDabSpacing } from "./dab-spacing";
+export type { EditorRasterApi } from "./editor-raster-api";
 export {
   compareRasterDabsExact,
   compareRasterDabsTolerant,

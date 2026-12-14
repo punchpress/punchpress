@@ -143,7 +143,7 @@ const handleSelectionCommand = (
   }
 
   if (command.action === "toggle-clipping") {
-    editor.toggleClipping();
+    editor.appearance.masks.toggleClipping();
     return true;
   }
 
@@ -194,12 +194,12 @@ export const DesktopNativeMenuBridge = () => {
       }
 
       if (command.propertyId === "strokeLineCap") {
-        editor.updateAppearanceLayer(PRIMARY_STROKE, { cap: command.value });
+        editor.appearance.updateLayer(PRIMARY_STROKE, { cap: command.value });
         return;
       }
 
       if (command.propertyId === "strokeLineJoin") {
-        editor.updateAppearanceLayer(PRIMARY_STROKE, { join: command.value });
+        editor.appearance.updateLayer(PRIMARY_STROKE, { join: command.value });
         return;
       }
 

@@ -5,7 +5,7 @@ import { CanvasAppearanceObjects } from "../../../canvas/canvas-node/canvas-appe
 import { CanvasEffectOwner } from "../../../canvas/canvas-node/canvas-effect-owner";
 
 type EffectSampleGeometry = Parameters<
-  Editor["getEffectSamplePresentation"]
+  Editor["appearance"]["effects"]["getSamplePresentation"]
 >[0]["geometry"];
 
 export const EffectSample = ({
@@ -21,7 +21,7 @@ export const EffectSample = ({
 }) => {
   const editor = useEditor();
   const prefix = useId();
-  const sample = editor.getEffectSamplePresentation({
+  const sample = editor.appearance.effects.getSamplePresentation({
     effects,
     geometry,
     idPrefix: prefix,

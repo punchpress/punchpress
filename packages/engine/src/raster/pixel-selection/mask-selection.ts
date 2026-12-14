@@ -52,7 +52,8 @@ export const getLayerMaskSelection = (
     node && layerMask ? resolveSelectionPlane(editor, node.id) : null;
   const planeToWorld = plane && getPlaneToWorldMatrix(editor, plane);
   const worldToPlane = planeToWorld && invertMatrix(planeToWorld);
-  const pixels = node && worldToPlane ? editor.getMaskPixels(node.id) : null;
+  const pixels =
+    node && worldToPlane ? editor.appearance.masks.getPixels(node.id) : null;
 
   if (
     !(node && layerMask && plane && worldToPlane) ||

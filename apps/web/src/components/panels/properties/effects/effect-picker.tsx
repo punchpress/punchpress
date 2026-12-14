@@ -60,7 +60,7 @@ export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
 
 const RecipeGrid = ({ close }: { close: () => void }) => {
   const editor = useEditor();
-  const selection = editor.getSelectionEffects();
+  const selection = editor.appearance.effects.getSelection();
   if (!selection.targetCount || selection.isMixed) {
     return null;
   }
@@ -77,7 +77,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
     100;
   const available = MAX_EFFECTS - selection.effects.length;
   const allowDepth =
-    editor.canExtrude() &&
+    editor.appearance.effects.canExtrude() &&
     editor.selectedNodeIds.every((selectedId: string) => {
       const selectedNode = editor.getNode(selectedId);
       return (
@@ -98,8 +98,8 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {editor.getEffectRecipes().map((recipe) => {
-          const effects = editor.previewEffectRecipe(
+        {editor.appearance.effects.getRecipes().map((recipe) => {
+          const effects = editor.appearance.effects.previewRecipe(
             selection.effects,
             recipe,
             height
@@ -117,7 +117,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
               disabled={disabled}
               key={recipe}
               onClick={() => {
-                if (editor.applyEffectRecipe(recipe, height)) {
+                if (editor.appearance.effects.applyRecipe(recipe, height)) {
                   close();
                 }
               }}

@@ -16,9 +16,8 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
     editor: Editor,
     state: { selectedNodeIds: string[] }
   ) => {
-    const { effects, isMixed, targetCount } = editor.getSelectionEffects(
-      state.selectedNodeIds
-    );
+    const { effects, isMixed, targetCount } =
+      editor.appearance.effects.getSelection(state.selectedNodeIds);
 
     return {
       available: targetCount > 0,
@@ -26,7 +25,7 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
         !(
           isMixed &&
           effects.some((effect: EffectDocument) => effect.kind === "extrude")
-        ) || editor.canExtrude(state.selectedNodeIds),
+        ) || editor.appearance.effects.canExtrude(state.selectedNodeIds),
       count: effects.length,
       isMixed,
       scopeKey: state.selectedNodeIds.join("\0"),
@@ -57,7 +56,9 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
             className="shrink-0"
             disabled={!selection.compatible}
             onClick={() => {
-              editor.setEffects(editor.getSelectionEffects().effects);
+              editor.appearance.effects.set(
+                editor.appearance.effects.getSelection().effects
+              );
             }}
             render={undefined}
             size="field"

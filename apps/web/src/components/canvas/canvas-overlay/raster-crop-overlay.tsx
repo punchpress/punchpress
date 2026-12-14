@@ -17,7 +17,7 @@ export const CanvasRasterCropOverlay = () => {
   const state = useEditorValue((editor, store) => {
     const session = store.rasterCropSession;
     const node = session ? editor.getNode(session.nodeId) : null;
-    const previewNode = session ? editor.getRasterCropPreviewNode?.() : null;
+    const previewNode = session ? editor.raster.getCropPreviewNode?.() : null;
     const frame = previewNode ? getCropPreviewFrame(editor, previewNode) : null;
 
     return {
@@ -161,7 +161,7 @@ export const CanvasRasterCropOverlay = () => {
           className="absolute"
           data-raster-crop-overlay="true"
           data-testid="raster-crop-done"
-          onClick={() => editor.commitCrop()}
+          onClick={() => editor.raster.commitCrop()}
           size="chrome"
           style={{
             left: previewRect.x + previewRect.width / 2,

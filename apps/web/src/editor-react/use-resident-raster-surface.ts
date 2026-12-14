@@ -48,8 +48,8 @@ export const useResidentRasterSurface = ({
       x: baseX ?? 0,
       y: baseY ?? 0,
     };
-    const bounds = editor.getRasterSurfaceBounds(nodeId) ?? sourceBounds;
-    const pixelSize = editor.getRasterSurfacePixelSize(nodeId) ?? {
+    const bounds = editor.raster.getSurfaceBounds(nodeId) ?? sourceBounds;
+    const pixelSize = editor.raster.getSurfacePixelSize(nodeId) ?? {
       height: Math.max(1, Math.ceil(bounds.height)),
       width: Math.max(1, Math.ceil(bounds.width)),
     };

@@ -36,8 +36,8 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
     invert?: boolean;
   }) =>
     kind === "mask"
-      ? editor.setMask(patch, nodeId)
-      : editor.setVectorMask(patch, nodeId);
+      ? editor.appearance.masks.set(patch, nodeId)
+      : editor.appearance.masks.setVector(patch, nodeId);
 
   return (
     <Section data-mask-fields="" title="Masks">
@@ -47,7 +47,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
           onValueChange={(values) => {
             const nextKind = values[0];
             if (nextKind === "mask" || nextKind === "vectorMask") {
-              editor.editMask(nextKind, nodeId);
+              editor.appearance.masks.edit(nextKind, nodeId);
             }
           }}
           value={fields.editPart === kind ? [kind] : []}
@@ -91,8 +91,11 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
         <Button
           onClick={() =>
             kind === "mask"
-              ? editor.invertMask(nodeId)
-              : editor.setVectorMask({ invert: !fields.inverted }, nodeId)
+              ? editor.appearance.masks.invert(nodeId)
+              : editor.appearance.masks.setVector(
+                  { invert: !fields.inverted },
+                  nodeId
+                )
           }
           size="field"
           variant="outline"
@@ -101,7 +104,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
         </Button>
         {fields.canApply ? (
           <Button
-            onClick={() => editor.applyMask(nodeId)}
+            onClick={() => editor.appearance.masks.apply(nodeId)}
             size="field"
             variant="outline"
           >
@@ -118,8 +121,8 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
         <Button
           onClick={() =>
             kind === "mask"
-              ? editor.deleteMask(nodeId)
-              : editor.deleteVectorMask(nodeId)
+              ? editor.appearance.masks.delete(nodeId)
+              : editor.appearance.masks.deleteVector(nodeId)
           }
           size="field"
           variant="outline"
@@ -133,7 +136,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
 
 const getMaskFieldValues = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
-  const state = editor.getLayerMaskState(nodeId);
+  const state = editor.appearance.masks.getLayerState(nodeId);
 
   if (!(node && state && (state.mask || state.vectorMask))) {
     return null;

@@ -8,7 +8,10 @@ export const useEffectValue = <T>(
   read: (effect: Effect) => T
 ): T | null => {
   return useEditorValue((editor, state) => {
-    const resolved = editor.getEffect(effectId, state.selectedNodeIds);
+    const resolved = editor.appearance.effects.get(
+      effectId,
+      state.selectedNodeIds
+    );
 
     return resolved ? read(resolved.effect) : null;
   });
@@ -18,7 +21,7 @@ export const useEffectIndex = (effectId: string) => {
   const editor = useEditor();
 
   return useCallback(() => {
-    return editor.getEffect(effectId)?.index ?? null;
+    return editor.appearance.effects.get(effectId)?.index ?? null;
   }, [editor, effectId]);
 };
 
@@ -27,11 +30,11 @@ export const useUpdateEffect = (effectId: string) => {
   const resolveIndex = useEffectIndex(effectId);
 
   return useCallback(
-    (patch: Parameters<typeof editor.updateEffect>[1]) => {
+    (patch: Parameters<typeof editor.appearance.effects.update>[1]) => {
       const index = resolveIndex();
 
       if (index !== null) {
-        editor.updateEffect(index, patch);
+        editor.appearance.effects.update(index, patch);
       }
     },
     [editor, resolveIndex]

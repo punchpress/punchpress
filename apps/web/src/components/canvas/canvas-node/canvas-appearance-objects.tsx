@@ -13,7 +13,7 @@ export const CanvasAppearanceObjects = memo(function CanvasAppearanceObjects({
   objects: readonly AppearanceObject[];
 }) {
   const editor = useEditor();
-  const elements = editor.buildAppearanceElements(
+  const elements = editor.appearance.buildElements(
     objects,
     createIdAllocator(idPrefix),
     { hidden: isEditing }

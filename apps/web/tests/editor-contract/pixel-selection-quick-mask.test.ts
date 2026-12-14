@@ -109,10 +109,10 @@ describe("Quick Mask", () => {
       ]);
     editor.select("shape");
     editor.setActiveTool("brush");
-    expect(editor.canPaintAt({ x: 50, y: 50 })).toBe(false);
+    expect(editor.raster.canPaintAt({ x: 50, y: 50 })).toBe(false);
 
     pressQ(editor);
-    expect(editor.canPaintAt({ x: 50, y: 50 })).toBe(true);
+    expect(editor.raster.canPaintAt({ x: 50, y: 50 })).toBe(true);
   });
 
   test("white paint selects from an empty selection", () => {

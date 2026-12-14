@@ -1,15 +1,7 @@
 import {
-  type EditorAppearancePresentationSlice,
-  editorAppearancePresentationSlice,
-} from "./appearance/editor-appearance-presentation-slice";
-import {
-  type EditorAppearanceSlice,
-  editorAppearanceSlice,
-} from "./appearance/editor-appearance-slice";
-import {
-  type EditorMaskSlice,
-  editorMaskSlice,
-} from "./appearance/editor-mask-slice";
+  createEditorAppearanceApi,
+  type EditorAppearanceApi,
+} from "./appearance/editor-appearance-api";
 import {
   createEditorCollaborationApi,
   type EditorCollaborationApi,
@@ -71,9 +63,9 @@ import {
   editorNodeTreeSlice,
 } from "./nodes/editor-node-tree-slice";
 import {
-  type EditorRasterSlice,
-  editorRasterSlice,
-} from "./raster/editor-raster-slice";
+  createEditorRasterApi,
+  type EditorRasterApi,
+} from "./raster/editor-raster-api";
 import {
   type EditorInspectionSlice,
   editorInspectionSlice,
@@ -124,9 +116,6 @@ const installEditorSlices = (prototype: object, slices: readonly object[]) => {
 export interface Editor
   extends
     EditorFields,
-    EditorAppearancePresentationSlice,
-    EditorAppearanceSlice,
-    EditorMaskSlice,
     EditorDocumentSlice,
     EditorOptionsClipboardSlice,
     EditorPathCommandsSlice,
@@ -136,7 +125,6 @@ export interface Editor
     EditorNodePresentationSlice,
     EditorNodeTreeSlice,
     EditorNodesSlice,
-    EditorRasterSlice,
     EditorInspectionSlice,
     EditorPreviewSlice,
     EditorSelectionSlice,
@@ -149,15 +137,19 @@ export interface Editor
 }
 
 export class Editor {
+  readonly appearance: EditorAppearanceApi;
   readonly collaboration: EditorCollaborationApi;
   readonly history: EditorHistoryApi;
+  readonly raster: EditorRasterApi;
   readonly viewport: EditorViewportApi;
   private readonly externalContentHandlers =
     createDefaultExternalContentHandlers();
 
   constructor(options: EditorOptions = {}) {
+    this.appearance = createEditorAppearanceApi(this);
     this.collaboration = createEditorCollaborationApi(this);
     this.history = createEditorHistoryApi(this);
+    this.raster = createEditorRasterApi(this);
     this.viewport = createEditorViewportApi(this);
     initializeEditorInstance(this, options);
   }
@@ -266,9 +258,6 @@ export class Editor {
 }
 
 installEditorSlices(Editor.prototype, [
-  editorAppearancePresentationSlice,
-  editorAppearanceSlice,
-  editorMaskSlice,
   editorDocumentSlice,
   editorOptionsClipboardSlice,
   editorPathCommandsSlice,
@@ -278,7 +267,6 @@ installEditorSlices(Editor.prototype, [
   editorNodePresentationSlice,
   editorNodeTreeSlice,
   editorNodesSlice,
-  editorRasterSlice,
   editorInspectionSlice,
   editorPreviewSlice,
   editorSelectionSlice,

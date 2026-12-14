@@ -262,10 +262,10 @@ export const commitCropFromOutsidePress = (
   event: { target: EventTarget | null }
 ) => {
   if (
-    editor.rasterCropSession &&
+    editor.raster.cropSession &&
     event.target instanceof Element &&
     !event.target.closest("[data-raster-crop-overlay]")
   ) {
-    editor.commitCrop();
+    editor.raster.commitCrop();
   }
 };

@@ -120,7 +120,7 @@ const scrubSelectedStrokeWidths = async (
       const width = getScrubWidth(index, options.frames);
 
       for (const strokeIndex of strokeIndexes) {
-        editor.updateAppearanceLayer(
+        editor.appearance.updateLayer(
           { index: strokeIndex, list: "strokes" },
           { width },
           nodeIds

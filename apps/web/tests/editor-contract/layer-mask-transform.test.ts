@@ -90,7 +90,7 @@ const square = [
 describe("group masks follow the group", () => {
   test("moving a group carries its linked masks, pixels included", () => {
     const editor = createGroupEditor({ vectorMask: vectorMask(square) });
-    editor.addMask({
+    editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([255]),
         height: 1,
@@ -107,14 +107,14 @@ describe("group masks follow the group", () => {
       [20, 15],
       [10, 15],
     ]);
-    expect(editor.getMaskPixels("art")).toEqual({
+    expect(editor.appearance.masks.getPixels("art")).toEqual({
       bounds: { height: 1, width: 1, x: 12, y: 8 },
       data: new Uint8ClampedArray([255]),
     });
 
     editor.history.undo();
     expect(points(editor, "art")[0]).toEqual([0, 0]);
-    expect(editor.getMaskPixels("art")?.bounds).toEqual({
+    expect(editor.appearance.masks.getPixels("art")?.bounds).toEqual({
       height: 1,
       width: 1,
       x: 2,
@@ -254,7 +254,7 @@ describe("resizes scale linked masks with the content", () => {
 
   test("a group resize scales each child's linked pixel mask in its own space", () => {
     const editor = createGroupEditor();
-    editor.addMask(
+    editor.appearance.masks.add(
       {
         coverage: {
           data: new Uint8ClampedArray([255, 255, 255, 255]),
@@ -270,7 +270,7 @@ describe("resizes scale linked masks with the content", () => {
     editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
 
     expect(editor.getNode("left").baseWidth).toBe(20);
-    expect(editor.getMaskPixels("left")?.bounds).toEqual({
+    expect(editor.appearance.masks.getPixels("left")?.bounds).toEqual({
       height: 4,
       width: 4,
       x: 4,
@@ -287,9 +287,9 @@ describe("resizes scale linked masks with the content", () => {
       ] as never);
     editor.select("photo");
 
-    editor.startCrop("photo");
-    editor.updateCrop({ height: 6, width: 6, x: 3, y: 2 });
-    editor.commitCrop();
+    editor.raster.startCrop("photo");
+    editor.raster.updateCrop({ height: 6, width: 6, x: 3, y: 2 });
+    editor.raster.commitCrop();
 
     expect(points(editor, "photo")[0]).toEqual([-3, -2]);
   });
@@ -324,7 +324,7 @@ describe("moving an unlinked mask alone", () => {
       }),
     ] as never);
     editor.select("photo");
-    editor.editMask("vectorMask");
+    editor.appearance.masks.edit("vectorMask");
     return editor;
   };
 
@@ -365,7 +365,7 @@ describe("moving an unlinked mask alone", () => {
         image("photo", "root", 0, { vectorMask: vectorMask(square) }),
       ] as never);
 
-    expect(editor.moveMask({ x: 1, y: 0 }, "photo")).toBe(false);
+    expect(editor.appearance.masks.move({ x: 1, y: 0 }, "photo")).toBe(false);
     expect(points(editor, "photo")[0]).toEqual([0, 0]);
   });
 });

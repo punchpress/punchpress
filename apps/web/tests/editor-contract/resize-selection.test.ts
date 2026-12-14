@@ -125,9 +125,9 @@ describe("Editor.resizeSelectionFromCorner", () => {
       width: 120,
     });
 
-    expect(editor.startCrop()).toBe(true);
-    editor.updateCrop({ height: 60, width: 80, x: 20, y: 10 });
-    expect(editor.commitCrop()).toBe(true);
+    expect(editor.raster.startCrop()).toBe(true);
+    editor.raster.updateCrop({ height: 60, width: 80, x: 20, y: 10 });
+    expect(editor.raster.commitCrop()).toBe(true);
 
     expect(editor.getNode(imageNode.id)).toMatchObject({
       baseHeight: 90,
@@ -183,9 +183,9 @@ describe("Editor.resizeSelectionFromCorner", () => {
       width: 160,
     });
 
-    expect(editor.startCrop()).toBe(true);
-    editor.updateCrop({ height: 90, width: 120, x: 20, y: 10 });
-    expect(editor.commitCrop()).toBe(true);
+    expect(editor.raster.startCrop()).toBe(true);
+    editor.raster.updateCrop({ height: 90, width: 120, x: 20, y: 10 });
+    expect(editor.raster.commitCrop()).toBe(true);
     expect(editor.getNode(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,

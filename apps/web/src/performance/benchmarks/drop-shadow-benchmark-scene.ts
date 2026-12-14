@@ -44,7 +44,7 @@ export const applyEffects = (
   nodeIds: string[],
   effects: Effect[]
 ) => {
-  if (!editor.setEffects(effects, nodeIds)) {
+  if (!editor.appearance.effects.set(effects, nodeIds)) {
     throw new Error("Unable to apply the benchmark drop shadows.");
   }
 };
@@ -54,7 +54,7 @@ export const addScrubStroke = (editor: Editor, nodeId: string) => {
   const fills = node && "appearance" in node ? node.appearance.fills : [];
   const strokes = [createStrokeLayer(0, "center", 10)];
 
-  if (!editor.setAppearance({ fills, strokes }, [nodeId])) {
+  if (!editor.appearance.set({ fills, strokes }, [nodeId])) {
     throw new Error(`Unable to set the scrub stroke on ${nodeId}.`);
   }
 };
@@ -89,7 +89,7 @@ export const applyMaxStack = (editor: Editor, nodeIds: string[]) => {
     createDropShadow("shadow-3", { blur: 500, opacity: 0.3, x: 0, y: 40 }),
   ];
 
-  if (!editor.setAppearance({ fills, strokes }, nodeIds)) {
+  if (!editor.appearance.set({ fills, strokes }, nodeIds)) {
     throw new Error("Unable to apply the max appearance stack.");
   }
 

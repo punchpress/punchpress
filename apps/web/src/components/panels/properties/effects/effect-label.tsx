@@ -41,7 +41,9 @@ const describeEffect = (effect: Effect, effects: readonly Effect[]) => {
 
 export const EffectLabel = ({ effectId }: { effectId: string }) => {
   const label = useEditorValue((editor, state) => {
-    const { effects } = editor.getSelectionEffects(state.selectedNodeIds);
+    const { effects } = editor.appearance.effects.getSelection(
+      state.selectedNodeIds
+    );
     const effect = effects.find((item) => item.id === effectId);
     return effect ? describeEffect(effect, effects) : null;
   }) as ReturnType<typeof describeEffect> | null;

@@ -96,14 +96,18 @@ export const useCompositePaint = (
           repaint();
         }
       }),
-      editor.subscribeMaskPixels((changedId: string, rect?: Rect) => {
-        const node = nodes.get(changedId);
-        const plane = node ? editor.getMaskPixels(changedId) : null;
+      editor.appearance.masks.subscribePixels(
+        (changedId: string, rect?: Rect) => {
+          const node = nodes.get(changedId);
+          const plane = node
+            ? editor.appearance.masks.getPixels(changedId)
+            : null;
 
-        if (node) {
-          request(rect && plane ? getMaskDirtyRect(node, plane, rect) : null);
+          if (node) {
+            request(rect && plane ? getMaskDirtyRect(node, plane, rect) : null);
+          }
         }
-      }),
+      ),
       sources.subscribe(repaint),
       sources.retain(plan),
       runtime?.subscribe?.(() => {

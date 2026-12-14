@@ -83,16 +83,16 @@ export const handleCanvasShortcutKeyDown = (
   event: KeyboardEvent,
   key: string
 ) => {
-  if (editor.rasterCropSession) {
+  if (editor.raster.cropSession) {
     if (key === "escape") {
       event.preventDefault();
-      editor.cancelCrop();
+      editor.raster.cancelCrop();
       return true;
     }
 
     if (key === "enter") {
       event.preventDefault();
-      editor.commitCrop();
+      editor.raster.commitCrop();
       return true;
     }
 
@@ -138,7 +138,7 @@ export const handleCanvasShortcutKeyDown = (
     event.code === "KeyG"
   ) {
     event.preventDefault();
-    editor.toggleClipping();
+    editor.appearance.masks.toggleClipping();
     return true;
   }
 
@@ -246,7 +246,7 @@ export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
 
   const key = event.key.toLowerCase();
   if (
-    editor.rasterCropSession &&
+    editor.raster.cropSession &&
     handleCanvasShortcutKeyDown(editor, event, key)
   ) {
     return;

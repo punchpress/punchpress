@@ -35,7 +35,7 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
     return null;
   }
 
-  const writableBounds = editor.getRasterWritableBounds(nodeId);
+  const writableBounds = editor.raster.getWritableBounds(nodeId);
   const durablePresentationBounds = writableBounds
     ? {
         height: writableBounds.height,

@@ -38,7 +38,7 @@ export const LayerRowPrimary = ({
     return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
   });
   const maskState = useEditorValue((editor) =>
-    editor.getLayerMaskState(nodeId)
+    editor.appearance.masks.getLayerState(nodeId)
   );
   const clip = maskState?.clip ?? null;
   const icon = (
@@ -55,7 +55,7 @@ export const LayerRowPrimary = ({
           onSelect(event);
 
           if (!event.shiftKey) {
-            editor.editMask("content", nodeId);
+            editor.appearance.masks.edit("content", nodeId);
           }
         }
       : onSelect,

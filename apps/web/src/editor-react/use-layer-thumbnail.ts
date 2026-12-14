@@ -143,7 +143,7 @@ const subscribePixels = (
   onChange: () => void
 ) => {
   if (part === "mask") {
-    return editor.subscribeMaskPixels((changedId: string) => {
+    return editor.appearance.masks.subscribePixels((changedId: string) => {
       if (changedId === nodeId) {
         onChange();
       }

@@ -18,6 +18,6 @@ export const toggleClippingAtRowBoundary = (
 
   return (
     rect.bottom - event.clientY <= BOUNDARY_PX &&
-    editor.toggleClipping([nodeId])
+    editor.appearance.masks.toggleClipping([nodeId])
   );
 };

@@ -82,8 +82,8 @@ off-plane distance; outside-only gestures allocate nothing):
   keyed by mask `src` + bounds) instead of Canvas2D, so values round once and
   tests run headless. Strokes write `before + (gray - before) * min(coverage,
   opacity)`, commit as one dirty-tile effect, and encode to gray+alpha PNG only
-  on save/export. Display reads `editor.getMaskPixels` /
-  `editor.subscribeMaskPixels`.
+  on save/export. Display reads `editor.appearance.masks.getPixels` /
+  `editor.appearance.masks.subscribePixels`.
 
 ## Related
 

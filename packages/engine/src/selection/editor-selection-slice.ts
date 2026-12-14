@@ -128,45 +128,45 @@ export const editorSelectionSlice: EditorSelectionSlice & ThisType<Editor> = {
   },
 
   clearSelection() {
-    this.commitCrop();
+    this.raster.commitCrop();
     clearEditorSelection(this);
   },
 
   clearSelectionPreservingFocus() {
-    this.commitCrop();
+    this.raster.commitCrop();
     clearEditorSelectionPreservingFocus(this);
   },
 
   select(nodeId) {
     if (
-      this.rasterCropSession &&
+      this.raster.cropSession &&
       (this.selectedNodeIds.length !== 1 || this.selectedNodeId !== nodeId)
     ) {
-      this.commitCrop();
+      this.raster.commitCrop();
     }
     selectEditorNode(this, nodeId);
   },
 
   setSelectedNodes(nodeIds) {
     if (
-      this.rasterCropSession &&
+      this.raster.cropSession &&
       (nodeIds.length !== 1 || nodeIds[0] !== this.selectedNodeId)
     ) {
-      this.commitCrop();
+      this.raster.commitCrop();
     }
     setEditorSelectedNodes(this, nodeIds);
   },
 
   toggleSelection(nodeId) {
-    if (this.rasterCropSession) {
-      this.commitCrop();
+    if (this.raster.cropSession) {
+      this.raster.commitCrop();
     }
     toggleEditorSelection(this, nodeId);
   },
 
   deselect(nodeId) {
-    if (this.rasterCropSession) {
-      this.commitCrop();
+    if (this.raster.cropSession) {
+      this.raster.commitCrop();
     }
     deselectEditorNode(this, nodeId);
   },

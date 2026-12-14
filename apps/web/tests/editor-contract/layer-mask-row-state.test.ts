@@ -32,22 +32,26 @@ describe("layer mask row state", () => {
       image("free"),
     ]);
     const roles = ["base", "a", "b", "free"].map(
-      (id) => editor.getLayerMaskState(id)?.clip
+      (id) => editor.appearance.masks.getLayerState(id)?.clip
     );
 
     expect(roles).toEqual(["base", "clipped", "clipped", null]);
-    expect(editor.getClippingAction(["a", "b"])).toBe("release");
-    expect(editor.getClippingAction(["a", "free"])).toBe("create");
-    expect(editor.getClippingAction(["base"])).toBeNull();
+    expect(editor.appearance.masks.getClippingAction(["a", "b"])).toBe(
+      "release"
+    );
+    expect(editor.appearance.masks.getClippingAction(["a", "free"])).toBe(
+      "create"
+    );
+    expect(editor.appearance.masks.getClippingAction(["base"])).toBeNull();
   });
 
   test("reports mask status and the edit target on the active layer", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("hide");
-    editor.setMask({ enabled: false });
+    editor.appearance.masks.add("hide");
+    editor.appearance.masks.set({ enabled: false });
 
-    expect(editor.getLayerMaskState("photo")).toEqual({
+    expect(editor.appearance.masks.getLayerState("photo")).toEqual({
       clip: null,
       editPart: "mask",
       mask: "disabled",
@@ -61,14 +65,14 @@ describe("layer mask row state", () => {
   test("a Reveal All vector mask thumbnails white, Hide All gray", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addVectorMask("reveal");
+    editor.appearance.masks.addVector("reveal");
 
     expect(editor.getLayerThumbnail("photo", "vectorMask")?.svg).toContain(
       'fill="#ffffff"'
     );
 
-    editor.deleteVectorMask();
-    editor.addVectorMask("hide");
+    editor.appearance.masks.deleteVector();
+    editor.appearance.masks.addVector("hide");
 
     expect(editor.getLayerThumbnail("photo", "vectorMask")?.svg).toContain(
       'fill="#808080"'

@@ -49,7 +49,7 @@ export const ModifySelectionDialog = () => {
       event.shiftKey &&
       !(event.metaKey || event.ctrlKey || event.altKey) &&
       !shouldIgnoreGlobalShortcutTarget(event.target) &&
-      !editor.rasterCropSession &&
+      !editor.raster.cropSession &&
       editor.pixelSelection.isActive
     ) {
       event.preventDefault();

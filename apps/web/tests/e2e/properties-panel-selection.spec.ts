@@ -1172,7 +1172,7 @@ test(
     await selectNodes(page, ["vector-node"]);
     // The miter limit control only shows for miter joins.
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.updateAppearanceLayer(
+      window.__PUNCHPRESS_EDITOR__?.appearance.updateLayer(
         { index: 0, list: "strokes" },
         { join: "miter" }
       );

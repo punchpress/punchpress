@@ -99,7 +99,7 @@ export const getRasterPresentationFootprint = (
 ) => {
   const scale = getRasterRenderScale(editor, nodeId, renderRootNodeId);
 
-  return editor.getRasterPixelFootprint({
+  return editor.raster.getPixelFootprint({
     displayedHeight,
     displayedWidth,
     sampleHeight,

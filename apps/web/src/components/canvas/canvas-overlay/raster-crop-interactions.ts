@@ -145,7 +145,7 @@ export const startCropDrag = ({
     );
     const local = editor.getNodeLocalPoint(node, getImageBounds(node), world);
 
-    editor.updateCrop(
+    editor.raster.updateCrop(
       getCropRectForDrag(rect, handle, {
         x: round(local.x - startLocal.x, 0),
         y: round(local.y - startLocal.y, 0),

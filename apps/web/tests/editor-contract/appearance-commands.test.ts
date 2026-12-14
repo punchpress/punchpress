@@ -39,8 +39,8 @@ describe("appearance commands", () => {
     editor.getState().loadNodes([createShape("a")] as never);
     editor.setSelectedNodes(["a"]);
 
-    expect(editor.addFill()).toBe(true);
-    expect(editor.addStroke()).toBe(true);
+    expect(editor.appearance.addFill()).toBe(true);
+    expect(editor.appearance.addStroke()).toBe(true);
     expect(getAppearance(editor, "a")).toMatchObject({
       fills: [
         { id: "fill-1", paint: { color: "#ff0000" } },
@@ -49,7 +49,7 @@ describe("appearance commands", () => {
       strokes: [{ id: "stroke-1", width: 2 }],
     });
 
-    editor.updateAppearanceLayer(
+    editor.appearance.updateLayer(
       { index: 1, list: "fills" },
       { color: "rgba(0, 0, 255, 0.5)", opacity: 0.25 }
     );
@@ -58,13 +58,13 @@ describe("appearance commands", () => {
       paint: { color: "#0000ff" },
     });
 
-    editor.moveAppearanceLayer({ index: 1, list: "fills" }, 0);
+    editor.appearance.moveLayer({ index: 1, list: "fills" }, 0);
     expect(getAppearance(editor, "a").fills.map((layer) => layer.id)).toEqual([
       "fill-2",
       "fill-1",
     ]);
 
-    editor.removeAppearanceLayer({ index: 0, list: "strokes" });
+    editor.appearance.removeLayer({ index: 0, list: "strokes" });
     expect(getAppearance(editor, "a").strokes).toEqual([]);
 
     editor.history.undo();
@@ -78,22 +78,22 @@ describe("appearance commands", () => {
 
     editor.getState().loadNodes([createShape("a")] as never);
     editor.setSelectedNodes(["a"]);
-    editor.addStroke();
+    editor.appearance.addStroke();
 
     const before = getAppearance(editor, "a");
 
     expect(
-      editor.updateAppearanceLayer(
+      editor.appearance.updateLayer(
         { index: 0, list: "fills" },
         { color: "bogus" }
       )
     ).toBe(false);
     expect(
-      editor.updateAppearanceLayer({ index: 3, list: "fills" }, { opacity: 0 })
+      editor.appearance.updateLayer({ index: 3, list: "fills" }, { opacity: 0 })
     ).toBe(false);
     expect(getAppearance(editor, "a")).toBe(before);
 
-    editor.updateAppearanceLayer(
+    editor.appearance.updateLayer(
       { index: 0, list: "strokes" },
       { miterLimit: 0, opacity: 4, width: -3 }
     );
@@ -109,7 +109,7 @@ describe("appearance commands", () => {
 
     editor.getState().loadNodes([createShape("a"), createShape("b")] as never);
     editor.setSelectedNodes(["a", "b"]);
-    editor.updateAppearanceLayer(
+    editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { color: "#00ff00" }
     );
@@ -128,18 +128,20 @@ describe("appearance commands", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createShape("a"), createShape("b")] as never);
-    editor.addStroke(["a"]);
+    editor.appearance.addStroke(["a"]);
 
     const readMixed = () =>
       editor.getSelectionPropertiesSnapshot(["a", "b"]).selectionProperties
         .properties.appearance.isMixed;
 
     expect(readMixed()).toBe(true);
-    expect(editor.setAppearance(getAppearance(editor, "a"), ["a", "b"])).toBe(
+    expect(editor.appearance.set(getAppearance(editor, "a"), ["a", "b"])).toBe(
       true
     );
     expect(readMixed()).toBe(false);
-    expect(editor.setAppearance({ fills: "nope" } as never, ["a"])).toBe(false);
+    expect(editor.appearance.set({ fills: "nope" } as never, ["a"])).toBe(
+      false
+    );
   });
 
   test("a selected multi-path vector routes paint to its child paths", () => {
@@ -162,7 +164,7 @@ describe("appearance commands", () => {
       .getState()
       .loadNodes([vector, child("p1", 0), child("p2", 200)] as never);
     editor.setSelectedNodes(["vector"]);
-    editor.updateAppearanceLayer(
+    editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { color: "#123456" }
     );
@@ -201,24 +203,24 @@ describe("appearance commands", () => {
 
     editor.getState().loadNodes([createShape("a")] as never);
     editor.setSelectedNodes(["a"]);
-    editor.addFill();
+    editor.appearance.addFill();
 
     const before = getAppearance(editor, "a");
 
-    expect(editor.moveAppearanceLayer({ index: -1, list: "fills" }, 0)).toBe(
+    expect(editor.appearance.moveLayer({ index: -1, list: "fills" }, 0)).toBe(
       false
     );
-    expect(editor.moveAppearanceLayer({ index: 0.5, list: "fills" }, 1)).toBe(
+    expect(editor.appearance.moveLayer({ index: 0.5, list: "fills" }, 1)).toBe(
       false
     );
-    expect(editor.moveAppearanceLayer({ index: 0, list: "fills" }, 2)).toBe(
+    expect(editor.appearance.moveLayer({ index: 0, list: "fills" }, 2)).toBe(
       false
     );
-    expect(editor.removeAppearanceLayer({ index: -1, list: "fills" })).toBe(
+    expect(editor.appearance.removeLayer({ index: -1, list: "fills" })).toBe(
       false
     );
     expect(
-      editor.updateAppearanceLayer(
+      editor.appearance.updateLayer(
         { index: 1.5, list: "fills" },
         { opacity: 0 }
       )
@@ -291,12 +293,12 @@ describe("appearance commands", () => {
         createShape("c"),
       ] as never);
 
-    expect(editor.getPrimaryStrokeStyle(["a", "b"])).toEqual({
+    expect(editor.appearance.getPrimaryStrokeStyle(["a", "b"])).toEqual({
       cap: "round",
       isCapMixed: false,
       isJoinMixed: true,
       join: null,
     });
-    expect(editor.getPrimaryStrokeStyle(["a", "c"])).toBeNull();
+    expect(editor.appearance.getPrimaryStrokeStyle(["a", "c"])).toBeNull();
   });
 });

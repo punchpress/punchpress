@@ -100,7 +100,7 @@ const shadowBlurScrubBenchmark: PerformanceBenchmarkDefinition = {
     try {
       for (let index = 0; index < options.frames; index += 1) {
         await waitForFrame();
-        editor.updateEffect(0, {
+        editor.appearance.effects.update(0, {
           blur: getShadowScrubPatch(index, options.frames).blur,
         });
       }
@@ -125,12 +125,12 @@ const scrubSelected = async (
       const patch = getShadowScrubPatch(index, options.frames);
 
       if (control) {
-        editor.updateAppearanceLayer(
+        editor.appearance.updateLayer(
           { index: 0, list: "strokes" },
           { width: 1 + patch.blur }
         );
       } else {
-        editor.updateEffect(0, patch);
+        editor.appearance.effects.update(0, patch);
       }
     }
   } finally {

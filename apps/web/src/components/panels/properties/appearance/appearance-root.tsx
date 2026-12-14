@@ -9,7 +9,7 @@ import { MixedRow, Section } from "../field-primitives";
 export const AppearanceRoot = ({ children }: { children: ReactNode }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const selection = useEditorValue((editor, state) => {
-    const appearance = editor.getSelectionAppearance(state.selectedNodeIds);
+    const appearance = editor.appearance.getSelection(state.selectedNodeIds);
 
     return {
       available: Boolean(appearance),
@@ -33,7 +33,7 @@ const AppearanceMixed = () => {
   const editor = useEditor();
   const canUseFirst = useEditorValue((editor, state) => {
     return Boolean(
-      editor.getSelectionAppearance(state.selectedNodeIds)?.appearance
+      editor.appearance.getSelection(state.selectedNodeIds)?.appearance
     );
   });
 
@@ -43,10 +43,10 @@ const AppearanceMixed = () => {
         <Button
           disabled={!canUseFirst}
           onClick={() => {
-            const first = editor.getSelectionAppearance()?.appearance;
+            const first = editor.appearance.getSelection()?.appearance;
 
             if (first) {
-              editor.setAppearance(first);
+              editor.appearance.set(first);
             }
           }}
           size="field"

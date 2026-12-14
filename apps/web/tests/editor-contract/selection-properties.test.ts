@@ -476,7 +476,7 @@ describe("Editor selection properties", () => {
     ]);
     editor.setSelectedNodes(["text-node", "shape-node"]);
 
-    const didApply = editor.updateAppearanceLayer(
+    const didApply = editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { color: "#123456" }
     );
@@ -681,13 +681,13 @@ describe("Editor selection properties", () => {
 
     const strokeSlot = { index: 0, list: "strokes" } as const;
 
-    expect(editor.updateAppearanceLayer(strokeSlot, { cap: "square" })).toBe(
+    expect(editor.appearance.updateLayer(strokeSlot, { cap: "square" })).toBe(
       true
     );
-    expect(editor.updateAppearanceLayer(strokeSlot, { join: "bevel" })).toBe(
+    expect(editor.appearance.updateLayer(strokeSlot, { join: "bevel" })).toBe(
       true
     );
-    expect(editor.updateAppearanceLayer(strokeSlot, { width: 22 })).toBe(true);
+    expect(editor.appearance.updateLayer(strokeSlot, { width: 22 })).toBe(true);
 
     for (const nodeId of ["vector-node-path-1", "vector-node-path-2"]) {
       expect(editor.getNode(nodeId)?.appearance?.strokes).toMatchObject([
@@ -885,10 +885,10 @@ describe("Editor selection properties", () => {
 
     const strokeSlot = { index: 0, list: "strokes" } as const;
 
-    expect(editor.updateAppearanceLayer(strokeSlot, { join: "round" })).toBe(
+    expect(editor.appearance.updateLayer(strokeSlot, { join: "round" })).toBe(
       true
     );
-    expect(editor.updateAppearanceLayer(strokeSlot, { miterLimit: 18 })).toBe(
+    expect(editor.appearance.updateLayer(strokeSlot, { miterLimit: 18 })).toBe(
       true
     );
 

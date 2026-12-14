@@ -11,10 +11,10 @@ describe("Select commands while another edit holds the canvas", () => {
 
     expect(selectAllEnabled()).toBe(true);
 
-    editor.startCrop("raster");
+    editor.raster.startCrop("raster");
     expect(selectAllEnabled()).toBe(false);
     expect(runSelectCommand(editor, "select.all")).toBe(false);
-    editor.cancelCrop();
+    editor.raster.cancelCrop();
 
     editor.pixelSelection.colorRange.open();
     await settle();

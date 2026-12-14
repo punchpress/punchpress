@@ -89,7 +89,7 @@ export const getContentRegion = (
   node: NodeDocument
 ): RasterRect | null => {
   if (node.type === "image") {
-    return editor.getRasterSurfaceBounds(node.id);
+    return editor.raster.getSurfaceBounds(node.id);
   }
 
   if (node.type === "group") {

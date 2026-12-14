@@ -21,7 +21,7 @@ export const usePropertiesPanelLayout = () => {
     const rasterTool = editor.getBrushToolSettings(state.activeTool)
       ? (state.activeTool as string)
       : null;
-    const selectionTool = editor.isPixelSelectionTool(state.activeTool)
+    const selectionTool = editor.raster.isPixelSelectionTool(state.activeTool)
       ? (state.activeTool as string)
       : null;
 

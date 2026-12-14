@@ -68,7 +68,8 @@ const readPixel = (page: Page, x: number, y: number) =>
 const readMaskValue = (page: Page, x: number, y: number) =>
   page.evaluate(
     ([px, py]) => {
-      const plane = window.__PUNCHPRESS_EDITOR__?.getMaskPixels("photo");
+      const plane =
+        window.__PUNCHPRESS_EDITOR__?.appearance.masks.getPixels("photo");
 
       return plane
         ? plane.data[
@@ -95,7 +96,7 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.addMask("hide");
+      editor?.appearance.masks.add("hide");
       editor?.setBrushSettings({ color: "#FFFFFF", size: 20 }, "brush");
     });
     await page.keyboard.press("b");
@@ -136,7 +137,9 @@ test(
     );
 
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.applyMask())
+      await page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__?.appearance.masks.apply()
+      )
     ).toBe(true);
 
     expect(await readPixel(page, 50, 50)).toEqual(RED);
@@ -164,7 +167,7 @@ test(
 
     expect(
       await page.evaluate(() =>
-        window.__PUNCHPRESS_EDITOR__?.addMask("transparency")
+        window.__PUNCHPRESS_EDITOR__?.appearance.masks.add("transparency")
       )
     ).toBe(true);
 

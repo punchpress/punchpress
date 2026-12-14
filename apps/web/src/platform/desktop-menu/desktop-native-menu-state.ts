@@ -59,7 +59,7 @@ export const getDesktopAppMenuState = (
     selectedNodeIds
   );
   const primaryStroke = fillRule
-    ? editor.getPrimaryStrokeStyle(selectedNodeIds)
+    ? editor.appearance.getPrimaryStrokeStyle(selectedNodeIds)
     : null;
   const strokeLineCap = getChoiceState<DesktopVectorStrokeLineCap>(
     primaryStroke
@@ -82,7 +82,7 @@ export const getDesktopAppMenuState = (
     canMergeCurves: editor.canMergeCurves(selectedNodeIds),
     canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
     canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
-    clippingAction: editor.getClippingAction(selectedNodeIds),
+    clippingAction: editor.appearance.masks.getClippingAction(selectedNodeIds),
     selectedNodeType:
       (selectedNode?.type as DesktopAppMenuState["selectedNodeType"]) || null,
     selectionKind: selectionProperties.selectionKind,

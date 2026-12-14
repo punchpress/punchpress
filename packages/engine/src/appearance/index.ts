@@ -31,6 +31,12 @@ export type {
   Paint,
   StrokeLayer,
 } from "./appearance-types";
+export type { EditorAppearanceApi } from "./editor-appearance-api";
+export type {
+  EditorAppearanceEffectsApi,
+  EffectSamplePresentation,
+} from "./editor-appearance-effects-api";
+export type { EditorAppearanceMasksApi } from "./editor-appearance-masks-api";
 export { canExtrude } from "./effects/effect-commands";
 export {
   buildEffectFilter,

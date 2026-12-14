@@ -17,7 +17,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const resizeSessionRef = useRef<ReturnType<
-    typeof editor.beginRasterResize
+    typeof editor.raster.beginResize
   > | null>(null);
   const size = useEditorValue((editor, state) => {
     const node = editor.getNode(nodeId);
@@ -33,7 +33,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
     };
   });
   const resize = useEditorPreviewValue((activeEditor) => {
-    const state = activeEditor.getRasterResizeState(nodeId);
+    const state = activeEditor.raster.getResizeState(nodeId);
     const preview = activeEditor.selectionDragPreview;
     const previewUpdate = preview?.nodeIds?.includes(nodeId)
       ? preview.resize?.nodeUpdate
@@ -44,7 +44,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
         state?.targetHeight ??
         (previewUpdate?.height as number | undefined) ??
         size.height,
-      locked: activeEditor.isRasterAspectRatioLocked(nodeId),
+      locked: activeEditor.raster.isAspectRatioLocked(nodeId),
       pending: Boolean(state),
       width:
         state?.targetWidth ??
@@ -84,24 +84,24 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   }
 
   const beginResize = () => {
-    resizeSessionRef.current ??= editor.beginRasterResize(nodeId);
+    resizeSessionRef.current ??= editor.raster.beginResize(nodeId);
   };
   const updateResize = (size: { height?: number; width?: number }) => {
     const session = resizeSessionRef.current;
 
     if (session) {
-      editor.updateRasterResize(session, size);
+      editor.raster.updateResize(session, size);
       return;
     }
 
-    return editor.resizeRaster(nodeId, size);
+    return editor.raster.resize(nodeId, size);
   };
   const commitResize = () => {
     const session = resizeSessionRef.current;
     resizeSessionRef.current = null;
 
     if (session) {
-      return editor.commitRasterResize(session);
+      return editor.raster.commitResize(session);
     }
   };
 
@@ -123,7 +123,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
               data-image-dimensions-link=""
               disabled={resize.pending}
               onPressedChange={(locked) => {
-                editor.setRasterAspectRatioLocked(nodeId, locked);
+                editor.raster.setAspectRatioLocked(nodeId, locked);
               }}
               pressed={resize.locked}
               size="icon-field"

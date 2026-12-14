@@ -30,7 +30,7 @@ export const useSingleSelectionOverlayState = (
   });
   const usesBoxResize = isShapeNode || isArtboardNode || isImageNode;
   const rasterResizePending = useEditorPreviewValue((activeEditor) => {
-    return Boolean(activeEditor.getRasterResizeState(nodeId));
+    return Boolean(activeEditor.raster.getResizeState(nodeId));
   });
   const resizeEnabled = isResizable && !rasterResizePending;
   const isPathEditing = useEditorValue((activeEditor, state) => {

@@ -33,7 +33,7 @@ export class CompositeSources {
 
   constructor(editor: Editor) {
     this.editor = editor;
-    editor.subscribeMaskPixels((nodeId: string, rect) => {
+    editor.appearance.masks.subscribePixels((nodeId: string, rect) => {
       const entry = this.masks.get(nodeId);
 
       if (entry?.dirty) {
@@ -105,7 +105,7 @@ export class CompositeSources {
   }
 
   getMask(nodeId: string): MaskSource | null {
-    const plane = this.editor.getMaskPixels(nodeId);
+    const plane = this.editor.appearance.masks.getPixels(nodeId);
 
     if (!plane) {
       this.masks.delete(nodeId);

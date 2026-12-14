@@ -29,7 +29,7 @@ export const getTargetRasterSize = (
     return null;
   }
 
-  if (!editor.isRasterAspectRatioLocked(node.id)) {
+  if (!editor.raster.isAspectRatioLocked(node.id)) {
     return {
       height: requestedHeight ?? Math.max(1, Math.round(node.height)),
       width: requestedWidth ?? Math.max(1, Math.round(node.width)),
@@ -83,7 +83,7 @@ export const constrainRasterTargetSize = (
   const requestedBoth =
     Number.isFinite(requested.width) && Number.isFinite(requested.height);
 
-  if (editor.isRasterAspectRatioLocked(node.id) || requestedBoth) {
+  if (editor.raster.isAspectRatioLocked(node.id) || requestedBoth) {
     const scale = Math.min(
       1,
       MAX_RASTER_CROP_DIMENSION / predicted.width,

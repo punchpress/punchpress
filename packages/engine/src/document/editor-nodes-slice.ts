@@ -146,13 +146,13 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
 
   deleteSelected() {
     for (const nodeId of this.selectedNodeIds) {
-      this.cancelRasterResize(nodeId);
+      this.raster.cancelResize(nodeId);
     }
     deleteEditorSelected(this);
   },
 
   deleteNode(nodeId) {
-    this.cancelRasterResize(nodeId);
+    this.raster.cancelResize(nodeId);
     deleteEditorNode(this, nodeId);
   },
 

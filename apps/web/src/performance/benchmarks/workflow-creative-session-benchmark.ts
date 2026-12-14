@@ -101,8 +101,8 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
 
       const maskStart = performance.now();
       editor.select(MASKED_SHAPE_ID);
-      void editor.addMask("reveal", MASKED_SHAPE_ID);
-      editor.editMask("mask", MASKED_SHAPE_ID);
+      void editor.appearance.masks.add("reveal", MASKED_SHAPE_ID);
+      editor.appearance.masks.edit("mask", MASKED_SHAPE_ID);
       editor.setActiveTool("brush");
       editor.setBrushSettings(
         {
@@ -126,7 +126,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
         await waitForFrame();
       }
       await maskStroke?.complete({ point: { x: 700, y: 550 } });
-      editor.editMask("content", MASKED_SHAPE_ID);
+      editor.appearance.masks.edit("content", MASKED_SHAPE_ID);
       recordMetric("session.maskPaintMs", performance.now() - maskStart);
 
       const quickMaskStart = performance.now();

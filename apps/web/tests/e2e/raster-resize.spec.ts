@@ -112,8 +112,8 @@ test(
     await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setRasterAspectRatioLocked("raster-resize", false);
-      await editor?.resizeRaster("raster-resize", { height: 75, width: 120 });
+      editor?.raster.setAspectRatioLocked("raster-resize", false);
+      await editor?.raster.resize("raster-resize", { height: 75, width: 120 });
     });
 
     const committed = await page.evaluate(() => {
@@ -456,7 +456,7 @@ test(
         await delayed;
         return await original(request);
       };
-      window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__ = editor.resizeRaster(
+      window.__PUNCHPRESS_RASTER_RESIZE_COMPLETION__ = editor.raster.resize(
         "raster-resize",
         { width: 120 }
       );

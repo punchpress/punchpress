@@ -185,9 +185,9 @@ describe("stroke alignment", () => {
     const align = () => editor.getNode("rect")?.appearance.strokes[0].align;
 
     editor.setSelectedNodes(["rect"]);
-    editor.updateAppearanceLayer(slot, { align: "outside" });
+    editor.appearance.updateLayer(slot, { align: "outside" });
     expect(align()).toBe("outside");
-    editor.updateAppearanceLayer(slot, { align: "sideways" as never });
+    editor.appearance.updateLayer(slot, { align: "sideways" as never });
     expect(align()).toBe("outside");
     editor.history.undo();
     expect(align()).toBe("center");
@@ -340,7 +340,7 @@ describe("stroke alignment", () => {
       },
     ]);
 
-    expect(editor.canAlignStrokes(["closed"])).toBe(true);
+    expect(editor.appearance.canAlignStrokes(["closed"])).toBe(true);
   });
 
   test("hits around an even-odd hole follow the whole fill region", () => {
