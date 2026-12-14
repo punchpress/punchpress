@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import type { PenHoverIntent, PenHoverState } from "../pen-tool-types";
+import type { PenHoverIntent, PenHoverState } from "../pen/pen-tool-types";
 import type { VectorCursorCompanion } from "./types";
 
 const PEN_HOVER_LABELS = {

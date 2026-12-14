@@ -1,5 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { round } from "../math";
+import { round } from "../../math";
 import {
   type Bounds,
   getNodeLocalPoint,
@@ -7,7 +7,7 @@ import {
   type Point,
   replaceVectorContourSegment,
   VECTOR_ANCHOR_INTERACTION_RADIUS_PX,
-} from "../nodes";
+} from "../../nodes";
 import type { PenTool } from "./pen-tool";
 import {
   getNodeContour,

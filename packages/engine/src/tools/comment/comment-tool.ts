@@ -2,14 +2,14 @@ import {
   findFrameAt,
   getRegionAnchor,
   getShapeAnchorAt,
-} from "../collaboration";
-import type { Point } from "../nodes";
+} from "../../collaboration";
+import type { Point } from "../../nodes";
 import {
   selectToolFromShortcut,
   Tool,
   type ToolCanvasPointerDownInfo,
   type ToolKeyDownInfo,
-} from "./tool";
+} from "../tool";
 
 const DRAG_THRESHOLD_PX = 4;
 

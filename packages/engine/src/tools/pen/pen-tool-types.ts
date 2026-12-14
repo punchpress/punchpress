@@ -3,15 +3,15 @@ import type {
   PathNodeDocument,
   VectorContourDocument,
 } from "@punchpress/punch-schema";
-import type { Editor } from "../editor";
-import { round } from "../math";
+import type { Editor } from "../../editor";
+import { round } from "../../math";
 import {
   getGestureTolerancePx,
   getPathNodeContours,
   hasPointerMovedWithin,
   type LegacyVectorNodeWithContours,
   type Point,
-} from "../nodes";
+} from "../../nodes";
 
 export type PenEditableNode = LegacyVectorNodeWithContours | PathNodeDocument;
 

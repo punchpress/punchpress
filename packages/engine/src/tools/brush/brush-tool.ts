@@ -1,22 +1,22 @@
-import type { Editor } from "../editor";
+import type { Editor } from "../../editor";
 import {
   DEFAULT_BRUSH_SETTINGS,
   type RasterOperation,
   type RasterPoint,
   type RasterStrokeSettings,
-} from "../raster";
-import {
-  isBrushResizeGesture,
-  startBrushResizeSession,
-} from "./brush-resize-session";
-import { RasterStrokeRuntime } from "./raster-stroke-runtime";
-import { beginQuickMaskStroke } from "./selection/quick-mask-stroke";
+} from "../../raster";
+import { beginQuickMaskStroke } from "../selection/quick-mask-stroke";
 import {
   selectToolFromShortcut,
   Tool,
   type ToolKeyDownInfo,
   type ToolNodePointerDownInfo,
-} from "./tool";
+} from "../tool";
+import {
+  isBrushResizeGesture,
+  startBrushResizeSession,
+} from "./brush-resize-session";
+import { RasterStrokeRuntime } from "./raster-stroke-runtime";
 
 type BrushPointerInput = {
   event?: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean };

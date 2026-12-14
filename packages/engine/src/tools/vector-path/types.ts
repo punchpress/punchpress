@@ -5,7 +5,7 @@ import type {
 import type paper from "paper";
 import type { Editor } from "../../editor";
 import type { PathEditingPointRef } from "../../nodes";
-import type { PenHoverState } from "../pen-tool-types";
+import type { PenHoverState } from "../pen/pen-tool-types";
 
 export interface VectorPoint2D {
   x: number;

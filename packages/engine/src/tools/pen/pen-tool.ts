@@ -1,5 +1,14 @@
-import type { Editor } from "../editor";
-import type { Point } from "../nodes";
+import type { Editor } from "../../editor";
+import type { Point } from "../../nodes";
+import {
+  selectToolFromShortcut,
+  Tool,
+  type ToolCanvasPointerDownInfo,
+  type ToolCanvasPointerMoveInfo,
+  type ToolDeactivateOptions,
+  type ToolKeyDownInfo,
+  type ToolNodePointerDownInfo,
+} from "../tool";
 import {
   getPenHoverState,
   getPenPreviewState,
@@ -34,15 +43,6 @@ import type {
   PenHoverState,
   PenPlacementUpdateOptions,
 } from "./pen-tool-types";
-import {
-  selectToolFromShortcut,
-  Tool,
-  type ToolCanvasPointerDownInfo,
-  type ToolCanvasPointerMoveInfo,
-  type ToolDeactivateOptions,
-  type ToolKeyDownInfo,
-  type ToolNodePointerDownInfo,
-} from "./tool";
 
 export class PenTool extends Tool {
   authoringSession: PenAuthoringSession | null;

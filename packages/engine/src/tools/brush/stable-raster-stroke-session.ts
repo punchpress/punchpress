@@ -12,7 +12,7 @@ import {
   type RasterStrokeSettings,
   type RasterSurface,
   type RasterTarget,
-} from "../raster";
+} from "../../raster";
 import { getNow } from "./brush-runtime";
 import {
   buildPresentationViewport,

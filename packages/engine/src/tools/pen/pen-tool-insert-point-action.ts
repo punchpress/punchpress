@@ -4,7 +4,7 @@ import {
   getNodeWorldPoint,
   type Point,
   replaceVectorContourSegment,
-} from "../nodes";
+} from "../../nodes";
 import type { PenTool } from "./pen-tool";
 import {
   createPlacementSession,

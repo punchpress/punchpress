@@ -1,5 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { getGestureTolerancePx, type Point } from "../nodes";
+import { getGestureTolerancePx, type Point } from "../../nodes";
+import type { ToolCanvasPointerDownInfo, ToolPointerEventLike } from "../tool";
 import {
   getExistingPointActionNode,
   resolveContinuationTarget,
@@ -26,7 +27,6 @@ import {
   isPenEditableNode,
   type PenPointTarget,
 } from "./pen-tool-types";
-import type { ToolCanvasPointerDownInfo, ToolPointerEventLike } from "./tool";
 
 export const startExistingPointAction = (
   tool: PenTool,

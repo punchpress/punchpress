@@ -8,7 +8,7 @@ import {
   type SelectionMode,
   type SelectionToolSettings,
 } from "../raster";
-import { BrushTool } from "./brush-tool";
+import { BrushTool } from "./brush/brush-tool";
 import { setActiveTool as setEditorActiveTool } from "./editing/editing-actions";
 import {
   handleBlur as handleEditorBlur,
@@ -22,8 +22,8 @@ import {
   handleSpaceDown as handleEditorSpaceDown,
   handleSpaceUp as handleEditorSpaceUp,
 } from "./input/keyboard-shortcuts";
-import { PenTool } from "./pen-tool";
-import type { PenHoverState } from "./pen-tool-types";
+import { PenTool } from "./pen/pen-tool";
+import type { PenHoverState } from "./pen/pen-tool-types";
 import type { Tool } from "./tool";
 
 export interface EditorToolsSlice {

@@ -3,7 +3,7 @@ import {
   Tool,
   type ToolKeyDownInfo,
   type ToolNodePointerDownInfo,
-} from "./tool";
+} from "../tool";
 
 export class PointerTool extends Tool {
   onCanvasPointerDown() {
