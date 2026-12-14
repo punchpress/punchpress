@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.17.0 - 2026-12-14
+
+- Ask your connected AI agent to preview a name or phrase in up to 24 fonts side by side. Each sample is labeled, and your canvas stays untouched.
+- Ask your agent to try a variation on a copy of an artboard. The copy keeps your layers, images and styling so you can edit it independently.
+
 ## v0.16.0 - 2026-12-14
 
 - Open files now appear as thumbnails. Click one to reveal its name and switch to that design. Your tabs stay in the order you opened them.
