@@ -153,6 +153,8 @@ function printSummary({ currentVersion, targetVersion }) {
   console.log("Next:");
   console.log("- bun install");
   console.log("- bun run release:collect-changelog-context");
-  console.log("- update CHANGELOG.md using commit analysis");
+  console.log(
+    "- write the What’s new bullets in CHANGELOG.md (docs/operations/version-bumps.md)"
+  );
   console.log("- bun run release:check");
 }

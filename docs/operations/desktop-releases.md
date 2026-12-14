@@ -74,7 +74,13 @@ bun run publish:desktop
 - Checks repeat every 10 minutes while the app is running.
 - macOS auto-update requires the ZIP artifact in addition to the DMG.
 - `latest-mac.yml` must point to the ZIP feed used by `electron-updater`.
-- After download, PunchPress prompts the user to restart and install.
+- The desktop build takes the matching bullets from `CHANGELOG.md`. It embeds
+  them in the preload for the installed version and writes the same text to
+  `out/preload/release-notes.txt`. Electron Builder puts that text in the
+  `releaseNotes` field of `latest-mac.yml`. The artifact check compares it with
+  the source entry.
+- After download the logo gets a badge. Opening **Update ready** shows the
+  downloaded notes. The update installs on quit or on explicit restart.
 
 ## Validation
 
@@ -86,7 +92,8 @@ After publishing, confirm these exist under the S3 `mac/` prefix:
 - `latest-mac.yml`
 
 Then install or update from a prior packaged build to verify the updater
-downloads the new release.
+downloads the new release. Check that the menu shows the new notes before
+restarting and that **What’s new** still shows them after restarting.
 
 ## Refresh the macOS icon
 

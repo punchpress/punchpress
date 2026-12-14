@@ -1,8 +1,9 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { desktopReleaseNotes } from "./release-notes.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,6 +42,14 @@ const main = async () => {
     "latest-mac.yml missing zip url"
   );
   assertContains(latestMac, "sha512:", "latest-mac.yml missing sha512");
+
+  const changelog = await readFile(path.join(repoRoot, "CHANGELOG.md"), "utf8");
+  if (
+    Bun.YAML.parse(latestMac).releaseNotes !==
+    desktopReleaseNotes(changelog, version)
+  ) {
+    fail("latest-mac.yml release notes do not match CHANGELOG.md");
+  }
 
   console.log("release:check-desktop-artifacts passed");
   console.log(

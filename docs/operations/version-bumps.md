@@ -35,14 +35,36 @@ If the user did not specify a bump, inspect unreleased commits and choose
 `patch`, `minor`, `major`, or an explicit version. Ask only when the correct
 bump is genuinely ambiguous.
 
-Changelog entries must:
+## Writing What's new
 
-- describe user-facing outcomes
-- remove internal cleanup noise
-- call out breaking changes
-- avoid implementation detail unless users directly feel it
-- use `Added`, `Changed`, and `Fixed` headings only when they help scanning
-- avoid a persistent `Unreleased` section
+Write the release once in `CHANGELOG.md`. The same words appear in the update
+dialog, the installed app and the GitHub Release. Treat the commit list as
+a starting point. Check the diff or try the feature so you can name the
+gesture, the tool and what happens on screen.
+
+- Lead with the change someone opening the app will care about most. Put any
+  breaking change first and tell people what they need to do.
+- Aim for one to five short bullets. One fix can be the whole release. Group
+  related changes, cut internal work and leave out generic claims about speed
+  or reliability.
+- Write like you’re telling a designer what changed. Use the labels they’ll
+  see. Give them a way to try a new feature or recognize a bug they hit.
+- Use plain `- ` bullets without inline formatting. Indent wrapped lines by two
+  spaces. Optional `### Added`, `### Changed` and `### Fixed` headings appear
+  on GitHub only. Each bullet should make sense on its own.
+
+Examples of the level of detail to aim for
+
+- Click the zoom percentage to open Navigator. Drag it to zoom without
+  opening the panel.
+- Resizing an image no longer crops it when you let go of the mouse.
+- A blue dot on the PunchPress logo means an update is ready. Click the
+  logo to see what changed or restart when you’re ready.
+
+Read the **What’s new** preview from `bun run release:check` aloud. If a line
+sounds like a commit title or could describe any release, rewrite it or cut
+it. Check the version, shortcuts and claims against the actual build before
+approving the release. Keep the dated entries and omit `Unreleased`.
 
 ## AI Procedure
 

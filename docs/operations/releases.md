@@ -21,6 +21,7 @@ Keep these on the same `X.Y.Z`:
 - Git tag `vX.Y.Z`
 - GitHub Release title `vX.Y.Z`
 - GitHub Release notes copied from the matching changelog entry
+- Desktop **What’s new** and the update feed, both built from that entry’s bullets
 
 Do not maintain a persistent `## Unreleased` section. Update `CHANGELOG.md`
 only during release prep.
@@ -128,12 +129,10 @@ bun run release:collect-changelog-context
 
 Use `--since-ref <git-ref>` only when the automatic baseline is wrong.
 
-4. Write a top `CHANGELOG.md` entry:
-
-- heading: `## vX.Y.Z - YYYY-MM-DD`
-- user-facing outcomes only
-- no implementation detail unless it directly changes user behavior
-- `### Added`, `### Changed`, and `### Fixed` only when they improve scanning
+4. Write the top `CHANGELOG.md` entry under `## vX.Y.Z - YYYY-MM-DD`. Follow
+   [Writing What’s new](version-bumps.md#writing-whats-new). Review the desktop
+   preview printed by the check below and edit the source until it reads well.
+   GitHub keeps the Markdown. The desktop app shows just the bullets.
 
 5. Verify release integrity:
 

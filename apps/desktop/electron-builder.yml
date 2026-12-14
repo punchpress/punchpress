@@ -1,6 +1,9 @@
 appId: build.punchpress.desktop
 productName: PunchPress
 
+releaseInfo:
+  releaseNotesFile: out/preload/release-notes.txt
+
 directories:
   output: artifacts
   buildResources: build_resources

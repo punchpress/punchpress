@@ -186,10 +186,19 @@ function printContext({
   }
 
   console.log("");
-  console.log("## AI Changelog Writing Guidance");
+  console.log("## Writing What’s new");
   console.log("");
-  console.log("- Group commits by user-facing outcome, not commit order.");
-  console.log("- Ignore purely internal churn unless it affects behavior.");
-  console.log("- Prefer concise bullets in Added/Changed/Fixed.");
-  console.log("- Call out any breaking changes explicitly.");
+  console.log(
+    "- Read the relevant changes and check the behavior before drafting."
+  );
+  console.log("- Lead with what someone can do or what stopped going wrong.");
+  console.log(
+    "- Aim for one to five short bullets. A single fix can be the entire release."
+  );
+  console.log(
+    "- Name the tool, shortcut or gesture. Skip internal work and vague claims."
+  );
+  console.log("- Put breaking changes and the action to take first.");
+  console.log("- Read the preview in release:check aloud before publishing.");
+  console.log("- See docs/operations/version-bumps.md for examples.");
 }

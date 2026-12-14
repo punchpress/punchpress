@@ -3,6 +3,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { desktopReleaseNotes } from "./release-notes.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,7 +51,10 @@ const main = async () => {
     );
   }
 
+  const highlights = desktopReleaseNotes(changelog, releaseVersion);
   console.log("release:check passed");
+  console.log("What’s new");
+  console.log(highlights);
   console.log(`version: ${releaseVersion}`);
   console.log(`changelog date: ${latestRelease.date}`);
 };
