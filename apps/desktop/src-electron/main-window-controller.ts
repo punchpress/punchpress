@@ -27,6 +27,7 @@ export const createMainWindowController = () => {
   let mainWindow: BrowserWindow | null = null;
   let isMainWindowCloseApproved = false;
   let isMainWindowRendererReady = false;
+  let showUpdatesWhenReady = false;
   let nextCloseRequestId = 0;
   let pendingCloseAction: CloseAction | null = null;
   let pendingCloseRequestId: number | null = null;
@@ -178,6 +179,16 @@ export const createMainWindowController = () => {
     return mainWindow || createMainWindow();
   };
 
+  const showUpdates = () => {
+    ensureMainWindow();
+    focusMainWindow();
+    if (isMainWindowRendererReady) {
+      sendToRenderer(DESKTOP_EVENT_CHANNELS.updaterShow);
+    } else {
+      showUpdatesWhenReady = true;
+    }
+  };
+
   const handleCloseResponse = (
     event: Electron.IpcMainEvent,
     requestId: number,
@@ -213,6 +224,10 @@ export const createMainWindowController = () => {
     }
 
     isMainWindowRendererReady = true;
+    if (showUpdatesWhenReady) {
+      showUpdatesWhenReady = false;
+      sendToRenderer(DESKTOP_EVENT_CHANNELS.updaterShow);
+    }
     return true;
   };
 
@@ -263,5 +278,6 @@ export const createMainWindowController = () => {
     sendOpenedDocument,
     sendRecentDocumentsChanged,
     sendToRenderer,
+    showUpdates,
   };
 };

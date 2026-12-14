@@ -11,6 +11,7 @@ import { registerExportTargetHandlers } from "./export-targets/export-targets-ha
 import {
   getAutoUpdaterStatus,
   quitAndInstallUpdate,
+  requestCheckForUpdates,
   requestQuitAndInstallUpdate,
 } from "./helpers/app-updater.js";
 import { registerLocalFontHandlers } from "./local-fonts.js";
@@ -75,6 +76,11 @@ export const registerMainIpcHandlers = ({
       getAutoUpdaterStatus()
     );
   });
+
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.updaterCheck,
+    requestCheckForUpdates
+  );
 
   handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.updaterGetStatus, () => {
     return getAutoUpdaterStatus();

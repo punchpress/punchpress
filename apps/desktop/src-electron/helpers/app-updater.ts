@@ -1,5 +1,5 @@
 import type { DesktopUpdateStatus } from "@punchpress/desktop-ipc";
-import { app, dialog } from "electron";
+import { app } from "electron";
 import updaterPackage from "electron-updater";
 
 export type { DesktopUpdateStatus };
@@ -184,31 +184,17 @@ const initAutoUpdater = (runInitialCheck: boolean) => {
     }
   );
 
-  autoUpdater.on(
-    "update-downloaded",
-    async (info: { releaseName?: string | null; version?: string | null }) => {
-      setAutoUpdaterStatus({
-        phase: "ready",
-        version: info.version ?? getTrackedUpdateVersion(),
-      });
-      activeInitiation = "automatic";
-
-      const { response } = await dialog.showMessageBox({
-        type: "info",
-        buttons: ["Restart", "Later"],
-        defaultId: 0,
-        cancelId: 1,
-        title: "PunchPress Update Ready",
-        message: info.releaseName || `PunchPress ${info.version}`,
-        detail:
-          "A new version has been downloaded. Restart PunchPress now to finish installing it.",
-      });
-
-      if (response === 0) {
-        requestQuitAndInstallUpdate();
-      }
-    }
-  );
+  autoUpdater.on("update-downloaded", (info) => {
+    setAutoUpdaterStatus({
+      phase: "ready",
+      version: info.version ?? getTrackedUpdateVersion(),
+      notes:
+        typeof info.releaseNotes === "string"
+          ? info.releaseNotes.trim() || null
+          : null,
+    });
+    activeInitiation = "automatic";
+  });
 
   if (runInitialCheck) {
     checkForUpdates().catch((error) => {
@@ -238,7 +224,8 @@ const checkForUpdates = async (manual = false) => {
 
   const runId = ++checkRunId;
   try {
-    await autoUpdater.checkForUpdatesAndNotify();
+    const result = await autoUpdater.checkForUpdates();
+    await result?.downloadPromise;
   } catch (error) {
     if (runId !== checkRunId) {
       return;

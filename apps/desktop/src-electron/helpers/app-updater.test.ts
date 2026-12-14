@@ -2,11 +2,10 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 import { mockElectronModule } from "../test-electron-mock";
 
 const autoUpdaterListeners = new Map<string, (...args: unknown[]) => unknown>();
-let nextMessageBoxResponse = 1;
 let nextCheckBehavior: (() => Promise<unknown>) | null = null;
 let onAppIsReadyChecked: (() => void) | null = null;
 
-const checkForUpdatesAndNotifyMock = mock(async () => {
+const checkForUpdatesMock = mock(async () => {
   const behavior = nextCheckBehavior;
   nextCheckBehavior = null;
   if (behavior) {
@@ -16,7 +15,7 @@ const checkForUpdatesAndNotifyMock = mock(async () => {
 });
 const quitAndInstallMock = mock(() => undefined);
 const showMessageBoxMock = mock(async () => ({
-  response: nextMessageBoxResponse,
+  response: 1,
 }));
 
 const registerMocks = () => {
@@ -38,7 +37,7 @@ const registerMocks = () => {
       autoUpdater: {
         autoDownload: false,
         autoInstallOnAppQuit: false,
-        checkForUpdatesAndNotify: checkForUpdatesAndNotifyMock,
+        checkForUpdates: checkForUpdatesMock,
         on: (eventName: string, listener: (...args: unknown[]) => unknown) => {
           autoUpdaterListeners.set(eventName, listener);
         },
@@ -60,10 +59,9 @@ describe("desktop app updater", () => {
   beforeEach(() => {
     registerMocks();
     autoUpdaterListeners.clear();
-    nextMessageBoxResponse = 1;
     nextCheckBehavior = null;
     onAppIsReadyChecked = null;
-    checkForUpdatesAndNotifyMock.mockClear();
+    checkForUpdatesMock.mockClear();
     quitAndInstallMock.mockClear();
     showMessageBoxMock.mockClear();
   });
@@ -80,7 +78,7 @@ describe("desktop app updater", () => {
     startAutoUpdater({ initialDelayMs: 0 });
     await flushTimeout();
 
-    expect(checkForUpdatesAndNotifyMock).toHaveBeenCalledTimes(1);
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1);
 
     autoUpdaterListeners.get("checking-for-update")?.();
     autoUpdaterListeners.get("update-available")?.({ version: "0.2.1" });
@@ -90,7 +88,7 @@ describe("desktop app updater", () => {
       transferred: 50,
     });
     await autoUpdaterListeners.get("update-downloaded")?.({
-      releaseName: "PunchPress 0.2.1",
+      releaseNotes: "Zoom with the trackpad.",
       version: "0.2.1",
     });
 
@@ -109,20 +107,23 @@ describe("desktop app updater", () => {
         initiation: "automatic",
         version: "0.2.1",
       },
-      { phase: "ready", version: "0.2.1" },
+      { phase: "ready", notes: "Zoom with the trackpad.", version: "0.2.1" },
     ]);
     expect(getAutoUpdaterStatus()).toEqual({
       phase: "ready",
+      notes: "Zoom with the trackpad.",
       version: "0.2.1",
     });
-    expect(showMessageBoxMock).toHaveBeenCalledTimes(1);
+    expect(showMessageBoxMock).not.toHaveBeenCalled();
     expect(quitAndInstallMock).not.toHaveBeenCalled();
   });
 
-  test("restarts immediately when the update dialog chooses restart", async () => {
-    nextMessageBoxResponse = 0;
-
-    const { startAutoUpdater } = await importAppUpdater();
+  test("waits for an explicit restart even when an update has no notes", async () => {
+    const {
+      startAutoUpdater,
+      getAutoUpdaterStatus,
+      requestQuitAndInstallUpdate,
+    } = await importAppUpdater();
 
     startAutoUpdater({ initialDelayMs: 0 });
     await flushTimeout();
@@ -132,6 +133,13 @@ describe("desktop app updater", () => {
       version: "0.2.2",
     });
 
+    expect(getAutoUpdaterStatus()).toEqual({
+      phase: "ready",
+      version: "0.2.2",
+      notes: null,
+    });
+    expect(quitAndInstallMock).not.toHaveBeenCalled();
+    requestQuitAndInstallUpdate();
     expect(quitAndInstallMock).toHaveBeenCalledTimes(1);
   });
 
@@ -150,7 +158,7 @@ describe("desktop app updater", () => {
     expect(getAutoUpdaterStatus()).toEqual({ phase: "idle" });
 
     await requestCheckForUpdates();
-    expect(checkForUpdatesAndNotifyMock).toHaveBeenCalledTimes(2);
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(2);
     expect(getAutoUpdaterStatus()).toEqual({
       phase: "checking",
       initiation: "manual",
@@ -209,7 +217,7 @@ describe("desktop app updater", () => {
     autoUpdaterListeners.get("update-not-available")?.();
     await scheduledTimerFired;
 
-    expect(checkForUpdatesAndNotifyMock).toHaveBeenCalledTimes(1);
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1);
     expect(getAutoUpdaterStatus()).toEqual({ phase: "up-to-date" });
   });
 
@@ -229,7 +237,7 @@ describe("desktop app updater", () => {
     rejectCheck?.(new Error("offline"));
     await flushTimeout();
 
-    expect(checkForUpdatesAndNotifyMock).toHaveBeenCalledTimes(1);
+    expect(checkForUpdatesMock).toHaveBeenCalledTimes(1);
     expect(getAutoUpdaterStatus()).toEqual({ phase: "error" });
   });
 });

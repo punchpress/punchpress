@@ -4,7 +4,6 @@ import { PanelLeftIcon, PanelRightIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { WorkspaceTabs } from "@/workspace/workspace-tabs";
 import { DesignerTitleBar } from "../../designer/designer";
-import { DesktopUpdateIndicator } from "../../editor/desktop-update-indicator";
 import type { useDocumentCommands } from "../../panels/document-commands/use-document-commands";
 import { DocumentMenu } from "../../panels/layers-panel/document-menu";
 import { useStudioPanels } from "./studio-panels";
@@ -85,7 +84,6 @@ export const StudioHeader = ({
           Export
         </Button>
       </div>
-      <DesktopUpdateIndicator />
     </DesignerTitleBar>
   );
 };

@@ -123,6 +123,10 @@ export interface DesktopInvokeContract {
     args: [fontId: string];
     result: DesktopBinaryData | null;
   };
+  [DESKTOP_INVOKE_CHANNELS.updaterCheck]: {
+    args: [];
+    result: void;
+  };
   [DESKTOP_INVOKE_CHANNELS.updaterGetStatus]: {
     args: [];
     result: DesktopUpdateStatus;
@@ -170,6 +174,7 @@ export interface DesktopEventContract {
   [DESKTOP_EVENT_CHANNELS.documentRecentDocumentsChanged]: [];
   [DESKTOP_EVENT_CHANNELS.editorCommand]: [command: DesktopEditorCommand];
   [DESKTOP_EVENT_CHANNELS.exportTargetsChanged]: [];
+  [DESKTOP_EVENT_CHANNELS.updaterShow]: [];
   [DESKTOP_EVENT_CHANNELS.updaterStatusChanged]: [status: DesktopUpdateStatus];
 }
 
@@ -253,6 +258,9 @@ export interface PunchPressDesktopBridge {
     readFont: (fontId: string) => Promise<DesktopBinaryData | null>;
   };
   updaterCommands: {
+    check: () => Promise<void>;
+    currentRelease: { version: string; notes: string };
+    onShow: (callback: () => void) => DesktopUnsubscribe;
     getStatus: () => Promise<DesktopUpdateStatus>;
     onStatusChange: (
       callback: (status: DesktopUpdateStatus) => void

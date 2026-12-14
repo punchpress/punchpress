@@ -104,7 +104,7 @@ export type DesktopUpdateStatus =
       phase: "downloading";
       version: string | null;
     }
-  | { phase: "ready"; version: string | null }
+  | { phase: "ready"; version: string | null; notes: string | null }
   | { phase: "up-to-date" }
   | { phase: "error" };
 

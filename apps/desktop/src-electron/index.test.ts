@@ -401,7 +401,18 @@ describe("desktop index bootstrap", () => {
 
     expect(checkItem).toBeDefined();
     checkItem?.click?.();
+    expect(createdWindows[0].webContents.send).not.toHaveBeenCalledWith(
+      "updater:show"
+    );
+    ipcHandlers.get(RENDERER_READY_CHANNEL)?.({
+      sender: createdWindows[0].webContents,
+    });
+    expect(createdWindows[0].webContents.send).toHaveBeenCalledWith(
+      "updater:show"
+    );
     expect(requestCheckForUpdatesMock).toHaveBeenCalledTimes(1);
+    await ipcInvokeHandlers.get("updater:check")?.();
+    expect(requestCheckForUpdatesMock).toHaveBeenCalledTimes(2);
   });
 
   test("labels the selection-sensitive export command generically", async () => {

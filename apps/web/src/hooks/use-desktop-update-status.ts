@@ -10,8 +10,11 @@ export const useDesktopUpdateStatus = () => {
       ? undefined
       : window.electron?.updaterCommands;
   const [status, setStatus] = useState<DesktopUpdateStatus>(IDLE_UPDATE_STATUS);
+  const [open, setOpen] = useState(false);
+  const [deferred, setDeferred] = useState(false);
   const hasReceivedStatusEvent = useRef(false);
 
+  useElectronIpcEvent(updaterCommands?.onShow, () => setOpen(true));
   useElectronIpcEvent(updaterCommands?.onStatusChange, (nextStatus) => {
     hasReceivedStatusEvent.current = true;
     setStatus(nextStatus);
@@ -41,13 +44,23 @@ export const useDesktopUpdateStatus = () => {
     };
   }, [updaterCommands]);
 
-  const restartToUpdate = () => {
-    return updaterCommands?.restartToUpdate() ?? Promise.resolve();
-  };
+  if (!updaterCommands) {
+    return null;
+  }
 
   return {
-    isDesktopShell: Boolean(updaterCommands),
-    restartToUpdate,
+    commands: updaterCommands,
+    defer: () => {
+      setDeferred(true);
+      setOpen(false);
+    },
+    open,
+    setOpen,
+    showBadge: status.phase === "ready" && !deferred,
     status,
   };
 };
+
+export type DesktopUpdate = NonNullable<
+  ReturnType<typeof useDesktopUpdateStatus>
+>;

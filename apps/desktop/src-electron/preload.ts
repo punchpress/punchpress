@@ -14,6 +14,8 @@ import {
 } from "@punchpress/desktop-ipc";
 import { contextBridge, type IpcRendererEvent, ipcRenderer } from "electron";
 
+declare const __PUNCHPRESS_RELEASE__: PunchPressDesktopBridge["updaterCommands"]["currentRelease"];
+
 const invokeDesktop = <Channel extends DesktopInvokeChannel>(
   channel: Channel,
   ...args: DesktopInvokeArgs<Channel>
@@ -134,6 +136,10 @@ const desktopBridge: PunchPressDesktopBridge = {
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.fontsRead, fontId),
   },
   updaterCommands: {
+    check: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.updaterCheck),
+    currentRelease: __PUNCHPRESS_RELEASE__,
+    onShow: (callback) =>
+      onDesktopEvent(DESKTOP_EVENT_CHANNELS.updaterShow, callback),
     getStatus: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.updaterGetStatus),
     onStatusChange: (callback) =>
       onDesktopEvent(DESKTOP_EVENT_CHANNELS.updaterStatusChanged, callback),

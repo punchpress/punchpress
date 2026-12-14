@@ -43,9 +43,14 @@ document semantics:
   `View › Snap`, vector commands) route to the active tab.
 - Open With supports PNG/JPG; `punchpress://open?url=<url>[&name=<name>]`
   downloads HTTPS (or localhost HTTP) PNG/JPG into a new image document.
-- **Auto-updates:** Packaged builds check quietly on launch and periodically;
-  manual `Check for Updates` reports status/progress in a compact titlebar pill
-  and prompts to restart when ready.
+- **Auto-updates:** Packaged builds check and download in the background.
+  A blue dot on the PunchPress logo means an update is ready. The logo menu’s
+  **What’s new** row shows the installed version until **Update ready** replaces
+  it with the downloaded version. Open it to read that release’s notes. **Later**
+  clears the badge and leaves the update in the menu for installation on quit.
+  **Restart now** follows the usual save prompts. The native **Check for Updates**
+  command opens the same dialog for progress, results and retry. Background
+  updates never open a dialog or move tabs or Export.
 - **Settings › Agents (MCP):** Connects local coding agents (Claude Code, Codex,
   Cursor, OpenCode, Antigravity, Copilot CLI, VS Code) to the desktop local MCP
   server (`http://127.0.0.1:29981/mcp`, or `PUNCHPRESS_MCP_PORT`). Writes only

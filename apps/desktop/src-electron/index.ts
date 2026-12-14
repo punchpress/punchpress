@@ -89,6 +89,7 @@ const syncApplicationMenu = () => {
   return installApplicationMenu({
     appMenuState,
     checkForUpdates: () => {
+      mainWindowController.showUpdates();
       requestCheckForUpdates().catch((error) => console.error(error));
     },
     clearRecentDocumentsFromMenu: () => {

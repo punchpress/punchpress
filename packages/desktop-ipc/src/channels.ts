@@ -20,6 +20,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   exportTargetsSave: "export-targets:save",
   fontsList: "fonts:list",
   fontsRead: "fonts:read",
+  updaterCheck: "updater:check",
   updaterGetStatus: "updater:get-status",
   updaterRestartAndInstall: "updater:restart-and-install",
 } as const;
@@ -40,6 +41,7 @@ export const DESKTOP_EVENT_CHANNELS = {
   documentRecentDocumentsChanged: "document:recent-documents-changed",
   editorCommand: "editor:command",
   exportTargetsChanged: "export-targets:changed",
+  updaterShow: "updater:show",
   updaterStatusChanged: "updater:status-changed",
 } as const;
 
