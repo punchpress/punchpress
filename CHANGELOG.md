@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.13.5 - 2026-12-14
+
+### Fixed
+
+- Resizing an image on an artboard now keeps the full artwork at the size and position shown during the drag. Releasing the mouse no longer makes the image flash or appear cropped.
+
 ## v0.13.4 - 2026-12-12
 
 ### Fixed
