@@ -38,7 +38,11 @@ security import "${certificate_path}" \
 dev_id_ca_path="${RUNNER_TEMP}/DeveloperIDG2CA.cer"
 echo "PUNCHPRESS_RELEASE_DEV_ID_CA_PATH=${dev_id_ca_path}" >>"${GITHUB_ENV}"
 curl -fsSL -o "${dev_id_ca_path}" "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer"
-security import "${dev_id_ca_path}" -t cert -k "${keychain_path}"
+dev_id_ca_sha256="$(shasum -a 256 "${dev_id_ca_path}" | awk '{print $1}')"
+imported_certificates="$(security find-certificate -a -Z "${keychain_path}")"
+if ! grep -Fiqx "SHA-256 hash: ${dev_id_ca_sha256}" <<<"${imported_certificates}"; then
+  security import "${dev_id_ca_path}" -t cert -k "${keychain_path}"
+fi
 
 security set-key-partition-list \
   -S apple-tool:,apple: \
