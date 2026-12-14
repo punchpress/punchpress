@@ -87,31 +87,21 @@ a one-off height.
 ## Title Bar and Tabs
 
 The full-width 48px title bar (`DesignerTitleBar`) floats over the canvas.
-In the editor, only the tab and action groups have a solid `--canvas-surface`
-backing. Keep both groups borderless and the space between them transparent.
-Home uses the Riso grain mask and a tinted blur across the full bar.
-Controls start after the desktop traffic-light inset. Keep `no-drag` on the controls themselves so the empty
-space around them drags the window.
+The editor keeps the bar and control groups transparent. The Punch Press menu button, tabs and panel toggles use the same
+`--pane-surface` as Layers. Only the Punch Press button has a menu chevron.
+Home retains its full-width Riso fade. Keep `no-drag` on individual controls so
+empty space drags the window. Center controls at 24px. Electron places
+traffic lights at (17, 17) with a left inset of 88px before the controls.
 
-Tabs use the `Tab` family in `ui/tab.tsx` with `--tab-pill-height` (32px) pills
-with `--tab-pill-radius`, centered in the bar. Inactive tabs show the bar
-surface with `--tab-fg` text and a `--tab-bg-hover` wash. The active tab lifts
-onto `--tab-pill-active-bg` with `--tab-pill-active-shadow` and medium
-`--tab-fg-active` text. Text tabs fit their content (padding, title, the
-reserved status slot), clamped to `--tab-min-width` (96px) and
-`--tab-max-width` (200px); titles truncate at the max, and overflowing tabs
-shrink toward the min before the strip scrolls. `TabClose` owns the status
-slot right of the title: a 6px muted unsaved dot (`--tab-dirty`, slightly
-stronger `--tab-dirty-active` on the active tab), swapped for the close
-button on hover, keyboard focus, or a clean active tab. The Scratchpad is a
-pinned icon tab (`size="icon"`, `TabIconTrigger` with a tooltip, a
-`--tab-icon` 16px glyph). The new-tab button is not a tab: a borderless
-`variant="tab"` `icon-chrome` button with a rounded `--tab-add-hover` wash,
-just after the last tab.
-
-Title bar content centers on the 40px bar (20px). On desktop, Electron
-places the traffic lights at {x: 15, y: 13} to match, with even gaps around
-them, and bar content starts after `--desktop-drag-left-inset` (88px).
+Use the `Tab` family in `ui/tab.tsx`. Each file keeps its thumbnail and
+position in the row. Selecting a file expands its 40×32px thumbnail to
+180×32px while the previous tab collapses. Use the same 245ms easing for
+both widths and skip motion when reduced motion is requested. Long titles
+truncate. Keep the active tab in view when the strip overflows. `TabClose`
+swaps the dirty dot for a close button on hover or keyboard focus, and
+keeps it visible on a clean active file. Reserve the right slot on the
+active pill and the upper right corner on previews. Follow the previews
+with a borderless `icon-chrome` add button.
 
 ## UI Typography
 

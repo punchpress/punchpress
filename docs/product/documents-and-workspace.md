@@ -10,23 +10,28 @@ read_when:
 ## Studio Workspace & Tabs
 
 PunchPress has one layout (Studio): full-bleed canvas, top title bar (document
-menu, floating tab pills, panel toggles, Export), floating collapsible Layers on
+menu, active title and file thumbnails, panel toggles, Export), floating collapsible Layers on
 the left, scrolling Properties on the right, bottom tool dock (grouped variants
 on hover/right-click), bottom-left Undo/Redo, and bottom-right Zoom/Navigator.
 With nothing selected, Canvas shows snapping, artboard switcher/add, and missing
 fonts only. Open dialogs block conflicting editor commands.
 
 The grid and artwork extend beneath the title bar. In the editor, only the
-controls cover the canvas, with a solid background matching the canvas color.
+controls cover the canvas. The Punch Press menu button and tabs match the Layers panel.
 Home fades artwork behind the bar with Riso grain. Empty space across the
 full bar drags the desktop window, including both sides of Search.
 
+- **Open documents:** Open files stay in opening order. Selecting a thumbnail
+  expands it in place to show the filename and collapses the previous tab.
+  The active thumbnail stays visible as you edit. Hover or focus a collapsed
+  tab for its name, or use the corner close control. Blank files show
+  initials. Home keeps all open files available as thumbnails.
 - **Home:** Studio launches on the Light Table unless opening a room or document.
   Search recent designs with /, scroll vertically or jump by date on the side
   ruler. View options adjust thumbnail size and Tidy up aligns the artwork.
   New File, Open and Scratchpad are available in the floating toolbar.
-  The pinned Home tab returns here without closing files.
-- **Scratchpad:** A separate pinned editor tab that cannot be closed.
+  Choose Home from the Punch Press menu to return without closing files.
+- **Scratchpad:** A persistent canvas available from Home and the Punch Press menu.
   On first access, the saved artwork opens with visible artboards and loose artwork
   fitted between the panels before the first canvas paint. An empty Scratchpad
   opens at 100%. Switching tabs preserves each tab’s pan and zoom.

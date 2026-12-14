@@ -828,16 +828,15 @@ textarea,
   --tab-dirty: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
   --tab-dirty-active: var(--muted-foreground);
   --tab-dirty-dot: 6px;
-  --tab-icon: 16px;
-  --tab-min-width: 96px;
-  --tab-max-width: 200px;
+  --tab-preview-width: 40px;
+  --tab-expanded-width: 180px;
   --tab-px: 8px;
   --tab-slot: var(--field-icon-button);
   --tab-slot-gap: 4px;
   --tab-add-hover: --alpha(var(--color-black) / 6%);
   --tab-pill-height: 32px;
   --tab-pill-radius: 10px;
-  --tab-pill-active-bg: var(--card);
+  --tab-pill-active-bg: var(--pane-surface);
   --tab-pill-active-shadow:
     0 0 0 1px --alpha(var(--color-black) / 7%),
     0 1px 2px --alpha(var(--color-black) / 6%);
@@ -956,7 +955,6 @@ textarea,
   /* Dark hover stays well short of the active tab's canvas tone. */
   --tab-bg-hover: --alpha(var(--color-white) / 2.5%);
   --tab-add-hover: --alpha(var(--color-white) / 7%);
-  --tab-pill-active-bg: --alpha(var(--color-white) / 9%);
   --tab-pill-active-shadow: 0 0 0 1px --alpha(var(--color-white) / 6%);
   --canvas-transform-box-lines: oklch(0.32 0 0);
   --canvas-transform-box-handles: oklch(0.32 0 0);

@@ -1,6 +1,6 @@
 .home-screen header {
   display: grid;
-  grid-template-columns: auto auto minmax(72px, 1fr) min(320px, 32%) minmax(
+  grid-template-columns: auto minmax(72px, 1fr) min(320px, 32%) minmax(
       94px,
       calc(50% - min(160px, 16%) - 6px + var(--desktop-drag-left-inset) / 2)
     );

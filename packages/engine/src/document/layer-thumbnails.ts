@@ -1,6 +1,8 @@
-import type {
-  NodeDocument,
-  VectorMaskDocument,
+import {
+  type ImageNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+  type VectorMaskDocument,
 } from "@punchpress/punch-schema";
 import {
   getContentGeometry,
@@ -24,6 +26,52 @@ export interface LayerThumbnail {
   frame: RasterRect;
   svg: string | null;
 }
+
+export const getDocumentThumbnail = (
+  editor: Editor,
+  previewImage: (node: ImageNodeDocument) => ImageNodeDocument
+) => {
+  const roots = editor.nodes.all.filter(
+    (node: NodeDocument) =>
+      node.parentId === ROOT_PARENT_ID && node.visible !== false
+  );
+  const board = roots.find(
+    (node: NodeDocument) =>
+      node.type === "artboard" &&
+      editor.nodes
+        .getChildIds(node.id)
+        .some((id: string) => editor.nodes.isEffectivelyVisible(id))
+  );
+  const targets = board
+    ? [board]
+    : roots.filter((node: NodeDocument) => node.type !== "artboard");
+  if (!targets.length) return null;
+
+  const bounds = editor.selection.getBounds(
+    targets.map((node: NodeDocument) => node.id)
+  );
+  if (!bounds || bounds.width <= 0 || bounds.height <= 0) return null;
+
+  const ids = new Set<string>();
+  for (const root of targets) collectSubtree(editor, root.id, ids);
+  const nodes: NodeDocument[] = editor.nodes.all
+    .filter((node: NodeDocument) => ids.has(node.id))
+    .map((node: NodeDocument) =>
+      node.type === "image" ? previewImage(node) : node
+    );
+  const geometry = new Map(
+    nodes.map((node) => [node.id, getContentGeometry(editor, node.id)])
+  );
+  return buildSvgExport(nodes, geometry, {
+    background: board?.type === "artboard" ? board.background : null,
+    fallbackVisuals: editor.bakedVisualsByNodeId,
+    height: bounds.height,
+    width: bounds.width,
+    offsetX: bounds.minX,
+    offsetY: bounds.minY,
+    rootId: ROOT_PARENT_ID,
+  });
+};
 
 export const getLayerThumbnail = (
   editor: Editor,
@@ -60,7 +108,8 @@ const getContentThumbnail = (
     return null;
   }
 
-  const subtree = getSubtreeIds(editor, nodeId);
+  const subtree = new Set<string>();
+  collectSubtree(editor, nodeId, subtree);
   const nodes: NodeDocument[] = editor.nodes.all
     .filter((node: NodeDocument) => subtree.has(node.id))
     .map((node: NodeDocument) =>
@@ -113,18 +162,11 @@ const getDocumentFrame = (
   );
 };
 
-const getSubtreeIds = (editor: Editor, nodeId: string) => {
-  const ids = new Set<string>();
-  const visit = (id: string) => {
-    ids.add(id);
-
-    for (const childId of editor.nodes.getChildIds(id)) {
-      visit(childId);
-    }
-  };
-
-  visit(nodeId);
-  return ids;
+const collectSubtree = (editor: Editor, nodeId: string, ids: Set<string>) => {
+  ids.add(nodeId);
+  for (const childId of editor.nodes.getChildIds(nodeId)) {
+    collectSubtree(editor, childId, ids);
+  }
 };
 
 const getVectorMaskSvg = (

@@ -1,6 +1,13 @@
 import { useState } from "react";
+import { EditIcon } from "@/components/icons/editing";
+import { HomeIcon } from "@/components/icons/navigation";
+import { MenuGroup, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import type { PunchRecentDocument } from "@/platform/web-document-files";
 import { useWorkspace } from "@/workspace/use-workspace";
+import {
+  HOME_TAB_ID,
+  SCRATCHPAD_TAB_ID,
+} from "@/workspace/workspace-tab-helpers";
 import { SettingsDialog } from "../../settings-dialog";
 import type { DocumentCommand } from "../document-commands/document-command-utils";
 import { LayersMainMenu } from "./layers-main-menu";
@@ -17,7 +24,7 @@ interface DocumentMenuProps {
 }
 
 export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
-  const { isHome } = useWorkspace();
+  const { isHome, focusTab, roomEditor } = useWorkspace();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const {
     clearRecentDocumentsSafely,
@@ -30,6 +37,25 @@ export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
     <>
       <LayersMainMenu
         isHome={isHome}
+        navigation={
+          !isHome && (
+            <>
+              <MenuGroup>
+                <MenuItem onClick={() => focusTab(HOME_TAB_ID)}>
+                  <HomeIcon />
+                  Home
+                </MenuItem>
+                {!roomEditor && (
+                  <MenuItem onClick={() => focusTab(SCRATCHPAD_TAB_ID)}>
+                    <EditIcon />
+                    Scratchpad
+                  </MenuItem>
+                )}
+              </MenuGroup>
+              <MenuSeparator />
+            </>
+          )
+        }
         onOpenSettings={setIsSettingsOpen}
         runDocumentCommandSafely={runDocumentCommandSafely}
       >

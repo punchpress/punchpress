@@ -34,6 +34,7 @@ import {
   type EditorDocumentPathsApi,
 } from "./editor-document-paths-api";
 import {
+  getDocumentThumbnail,
   getLayerThumbnail as getEditorLayerThumbnail,
   type LayerThumbnail,
 } from "./layer-thumbnails";
@@ -71,6 +72,9 @@ export interface EditorDocumentApi {
     nodeId?: string | null,
     options?: { background?: string | null; metadata?: boolean }
   ): Promise<string | null>;
+  getThumbnail(
+    previewImage?: (node: ImageNodeDocument) => ImageNodeDocument
+  ): string | null;
   getLayerThumbnail(nodeId: string, part?: MaskPart): LayerThumbnail | null;
   getSnapshot(): PunchSnapshot;
   readonly isDirty: boolean;
@@ -203,6 +207,10 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
     markSaved(checkpoint) {
       editor.savedCheckpoint = checkpoint ?? api.createSaveCheckpoint();
       editor.notifyDirtyStateChanged();
+    },
+
+    getThumbnail(previewImage = (node) => node) {
+      return getDocumentThumbnail(editor, previewImage);
     },
 
     getLayerThumbnail(nodeId, part = "content") {

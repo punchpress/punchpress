@@ -8,9 +8,6 @@ import type { useDocumentCommands } from "../../panels/document-commands/use-doc
 import { DocumentMenu } from "../../panels/layers-panel/document-menu";
 import { useStudioPanels } from "./studio-panels";
 
-const controlGroup =
-  "flex h-10 items-center rounded-[13px] bg-(--canvas-surface) px-1.25";
-
 const DESKTOP_DRAG_LEFT_INSET = {
   "--desktop-drag-left-inset": "88px",
 } as CSSProperties;
@@ -30,7 +27,6 @@ export const StudioTitleBar = ({
       <div className="no-drag flex shrink-0 items-center">
         <DocumentMenu documentCommands={documentCommands} />
       </div>
-      <div aria-hidden="true" className="bg-border h-4 w-px shrink-0" />
       <WorkspaceTabs
         onCloseTab={documentCommands.closeTabSafely}
         onNewFile={() => documentCommands.runDocumentCommandSafely("new")}
@@ -59,17 +55,17 @@ export const StudioHeader = ({
       {controls ? (
         children
       ) : (
-        <div className={`${controlGroup} -ml-1.25 min-w-0 gap-1.5`}>
+        <div className="flex h-full min-w-0 items-center gap-1.5">
           {children}
         </div>
       )}
       {controls ?? (
-        <div className={`${controlGroup} -mr-1.25 ml-auto shrink-0 gap-px`}>
+        <div className="ml-auto flex shrink-0 items-center gap-px">
           {panels && (
             <>
               <Button
                 aria-label="Toggle layers"
-                className="no-drag"
+                className="no-drag rounded-r-none bg-(--pane-surface)"
                 aria-pressed={panels.layers}
                 onClick={panels.toggleLayers}
                 size="icon-toolbar"
@@ -80,7 +76,7 @@ export const StudioHeader = ({
               </Button>
               <Button
                 aria-label="Toggle properties"
-                className="no-drag"
+                className="no-drag -ml-px rounded-l-none bg-(--pane-surface)"
                 aria-pressed={panels.inspector}
                 onClick={panels.toggleInspector}
                 size="icon-toolbar"

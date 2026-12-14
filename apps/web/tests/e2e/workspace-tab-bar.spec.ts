@@ -7,11 +7,11 @@ const DESKTOP_LEFT_INSET = 88;
 // Content centers on the bar; the desktop traffic lights match it.
 const BAR_CENTER_Y = BAR_HEIGHT / 2;
 
-const fileTabs = (page: Page) =>
-  page.locator("[data-slot='tab']:has([data-slot='tab-title'])");
+const activeTab = (page: Page) => page.locator("[data-slot=tab][data-active]");
 
-const addFileTab = async (page: Page) => {
+const addFileTab = async (page: Page, name?: string) => {
   await page.getByRole("button", { name: "New file" }).click();
+  if (name) await page.getByLabel("File name").fill(name);
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 };
@@ -34,6 +34,12 @@ const readBarLayout = (page: Page) => {
     const active = document.querySelector("[data-slot='tab'][data-active]");
 
     return {
+      menuBg: getComputedStyle(
+        bar.querySelector("[aria-label='Open main menu']") as Element
+      ).backgroundColor,
+      layersBg: getComputedStyle(
+        document.querySelector("[data-layers-panel]") as Element
+      ).backgroundColor,
       activeBg: active ? getComputedStyle(active).backgroundColor : null,
       bar: { height: barRect.height, top: barRect.top, width: barRect.width },
       barBg: getComputedStyle(bar).backgroundColor,
@@ -61,17 +67,18 @@ const readBarLayout = (page: Page) => {
 test.describe("workspace tab bar", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     test(
-      `tabs are pills centered in the bar and the active one lifts off it (${colorScheme})`,
+      `the active tab and thumbnail float on a transparent title bar (${colorScheme})`,
       { tag: ["@workspace"] },
       async ({ page }) => {
         await page.emulateMedia({ colorScheme });
         await page.setViewportSize({ height: 720, width: 1280 });
         await gotoEditor(page);
         await addFileTab(page);
+        await addFileTab(page);
         const layout = await readBarLayout(page);
 
         expect(layout.bar).toEqual({ height: BAR_HEIGHT, top: 0, width: 1280 });
-        expect(layout.tabs).toHaveLength(3);
+        expect(layout.tabs).toHaveLength(2);
         for (const tab of layout.tabs) {
           expect(tab).toEqual({
             height: TAB_PILL_HEIGHT,
@@ -84,26 +91,35 @@ test.describe("workspace tab bar", () => {
         expect(tabs.right).toBeLessThan(layout.bar.width / 2);
         expect(actions.left).toBeGreaterThan(layout.bar.width / 2);
         for (const group of layout.groups) {
-          expect(group.background).toBe(layout.canvasBg);
+          expect(group.background).toBe(layout.barBg);
           expect(group.outline).toBe("none");
         }
+        expect(layout.menuBg).toBe(layout.layersBg);
+        expect(layout.activeBg).toBe(layout.layersBg);
         expect(layout.activeBg).not.toBe(tabs.background);
+        expect(layout.activeBg).not.toBe(layout.canvasBg);
       }
     );
   }
 
   test(
-    "the Scratchpad icon renders at 16px",
+    "Scratchpad has a non-closable title and navigation lives in the menu",
     { tag: ["@workspace"] },
     async ({ page }) => {
       await gotoEditor(page);
-
-      const icon = await page
-        .locator("button[aria-label='Scratchpad'] svg")
-        .boundingBox();
-
-      expect(icon?.width).toBe(16);
-      expect(icon?.height).toBe(16);
+      await expect(activeTab(page)).toHaveText("Scratchpad");
+      await expect(
+        activeTab(page).locator("[data-slot=tab-close]")
+      ).toHaveCount(0);
+      await expect(
+        page.locator("[data-titlebar] button[aria-label=Home]")
+      ).toHaveCount(0);
+      await page.getByRole("button", { name: "Open main menu" }).click();
+      for (const name of ["Home", "Scratchpad"]) {
+        await expect(
+          page.getByRole("menuitem", { name, exact: true })
+        ).toBeVisible();
+      }
     }
   );
 
@@ -143,20 +159,21 @@ test.describe("workspace tab bar", () => {
   );
 
   test(
-    "tab title, new-tab button, and scratchpad share one vertical center",
+    "tab title, new-tab button, and file thumbnail share one vertical center",
     { tag: ["@workspace"] },
     async ({ page }) => {
       await gotoEditor(page);
       await addFileTab(page);
 
+      await addFileTab(page);
       const centers = [
-        ...(await centerY(page, "[data-slot='tab-title']")),
-        ...(await centerY(page, "[data-slot='tab-dirty-dot']")),
+        ...(await centerY(page, "[data-active] [data-slot=tab-title]")),
+        ...(await centerY(page, "[data-active] [data-slot=tab-dirty-dot]")),
         ...(await centerY(page, "button[aria-label='New file'] svg")),
-        ...(await centerY(page, "button[aria-label='Scratchpad'] svg")),
+        ...(await centerY(page, ".tab-artwork")),
       ];
 
-      expect(centers).toHaveLength(4);
+      expect(centers).toHaveLength(5);
       for (const center of centers) {
         expect(Math.abs(center - BAR_CENTER_Y)).toBeLessThanOrEqual(1);
       }
@@ -170,7 +187,7 @@ test.describe("workspace tab bar", () => {
       await gotoEditor(page);
       await addFileTab(page);
 
-      const tab = fileTabs(page).first();
+      const tab = activeTab(page).first();
       const title = tab.locator("[data-slot='tab-title']");
       const dot = tab.locator("[data-slot='tab-dirty-dot']");
       const close = tab.locator("[data-slot='tab-close']");
@@ -218,65 +235,59 @@ test.describe("workspace tab bar", () => {
       await expect(prompt).toBeVisible();
       await prompt.getByRole("button", { name: "Cancel" }).click();
       await expect(prompt).toHaveCount(0);
-      await expect(fileTabs(page)).toHaveCount(1);
+      await expect(activeTab(page)).toHaveCount(1);
     }
   );
 
   test(
-    "tabs fit their content within the width clamps and overflow scrolls",
+    "selecting a thumbnail expands it in place and keeps the new file button still",
     { tag: ["@workspace"] },
     async ({ page }) => {
-      await page.setViewportSize({ height: 720, width: 1280 });
       await gotoEditor(page);
-      await addFileTab(page);
-
-      const measure = () =>
-        fileTabs(page).evaluateAll((elements) =>
-          elements.map((element) => {
-            const style = getComputedStyle(element);
-            const trigger = element.querySelector("[data-slot='tab-trigger']");
-            const title = element.querySelector("[data-slot='tab-title']");
-            const marker = trigger?.firstElementChild;
-            const triggerStyle = trigger ? getComputedStyle(trigger) : null;
-
-            return {
-              contentWidth:
-                Number.parseFloat(triggerStyle?.paddingLeft ?? "0") +
-                (title?.scrollWidth ?? 0) +
-                (marker
-                  ? marker.getBoundingClientRect().width +
-                    Number.parseFloat(getComputedStyle(marker).marginRight)
-                  : 0) +
-                Number.parseFloat(triggerStyle?.paddingRight ?? "0") +
-                Number.parseFloat(style.borderLeftWidth) +
-                Number.parseFloat(style.borderRightWidth),
-              maxWidth: style.maxWidth,
-              minWidth: style.minWidth,
-              width: element.getBoundingClientRect().width,
-            };
-          })
+      for (const name of ["First", "Second", "Third"])
+        await addFileTab(page, name);
+      const tabs = page.locator("[data-workspace-tabs] [data-slot=tab]");
+      const triggers = tabs.locator("[data-slot=tab-trigger]");
+      const add = page.getByRole("button", { name: "New file" });
+      const widths = () =>
+        tabs.evaluateAll((elements) =>
+          elements.map((element) => element.getBoundingClientRect().width)
         );
+      await expect.poll(widths).toEqual([40, 40, 180]);
+      const bounds = await add.boundingBox();
+      const middle = triggers.nth(1);
+      const thumb = await middle.locator(".tab-artwork").elementHandle();
+      await middle.click();
+      await expect(activeTab(page)).toHaveText("Second");
+      await expect.poll(widths).toEqual([40, 180, 40]);
+      expect(
+        await thumb.evaluate((el) =>
+          el.closest("button")?.getAttribute("aria-current")
+        )
+      ).toBe("page");
+      await expect(triggers).toHaveText(["First", "Second", "Third"]);
+      expect(await add.boundingBox()).toEqual(bounds);
+      await middle.click();
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(middle).not.toHaveAttribute("aria-haspopup", "menu");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await triggers.first().press("Enter");
+      await expect(activeTab(page)).toHaveText("First");
+      expect(await widths()).toEqual([180, 40, 40]);
+    }
+  );
 
-      const [tab] = await measure();
-      expect(tab.minWidth).toBe("96px");
-      expect(tab.maxWidth).toBe("200px");
-      // Content-fit: padding, title, and the reserved slot; no empty void.
-      expect(Math.abs(tab.width - tab.contentWidth)).toBeLessThanOrEqual(1);
-      expect(tab.width).toBeLessThan(200);
-
+  test(
+    "overflow keeps the selected file and the add button in view",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
       await page.setViewportSize({ height: 720, width: 480 });
-      for (let index = 0; index < 4; index += 1) {
-        await addFileTab(page);
-      }
-
-      for (const { width } of await measure()) {
-        expect(width).toBeGreaterThanOrEqual(96);
-        expect(width).toBeLessThan(tab.width);
-      }
+      await gotoEditor(page);
+      for (let index = 0; index < 5; index += 1) await addFileTab(page);
+      await expect(page.locator(".tab-preview")).toHaveCount(4);
+      await expect(activeTab(page)).toBeInViewport({ ratio: 0.99 });
       const overflow = await page
-        .locator("[data-slot='tab']:has([data-slot='tab-title'])")
-        .first()
-        .locator("..")
+        .locator(".tab-previews")
         .evaluate((element) => ({
           clientWidth: element.clientWidth,
           scrollWidth: element.scrollWidth,
@@ -285,6 +296,15 @@ test.describe("workspace tab bar", () => {
       await expect(
         page.getByRole("button", { name: "New file" })
       ).toBeInViewport();
+      await page
+        .locator(".tab-preview [data-slot=tab-trigger]")
+        .first()
+        .click();
+      await expect(page.locator("[data-slot=tab]").first()).toHaveAttribute(
+        "data-active",
+        "true"
+      );
+      await expect(activeTab(page)).toBeInViewport({ ratio: 0.99 });
     }
   );
 
@@ -295,15 +315,48 @@ test.describe("workspace tab bar", () => {
       await gotoEditor(page);
       await addFileTab(page);
 
-      const scratchpad = page.getByRole("button", { name: "Scratchpad" });
-      await scratchpad.click();
-      await expect(scratchpad).toHaveAttribute("aria-current", "page");
+      const title = await activeTab(page)
+        .locator("[data-slot=tab-title]")
+        .textContent();
+      if (!title) throw new Error("Missing file title");
+      await expect(activeTab(page).locator(".tab-artwork img")).toHaveCount(0);
+      await page.evaluate(() => {
+        window.__PUNCHPRESS_EDITOR__?.nodes.addShape(
+          { x: 300, y: 300 },
+          "polygon"
+        );
+      });
+      await expect(activeTab(page).locator(".tab-artwork img")).toBeVisible();
+      await page.getByRole("button", { name: "Open main menu" }).click();
+      await page
+        .getByRole("menuitem", { name: "Scratchpad", exact: true })
+        .click();
+      await expect(activeTab(page)).toHaveText("Scratchpad");
+      const preview = page
+        .locator(".tab-preview")
+        .getByRole("button", { name: title, exact: true });
+      await expect(preview.locator("img")).toBeVisible();
+      await preview.hover();
+      const tooltip = page.locator("[data-slot=tooltip-popup]");
+      await expect(tooltip).toBeVisible();
+      await expect(tooltip).toHaveText(title);
+      await preview.click();
+      await expect(activeTab(page)).toHaveText(title);
       await expect(
-        fileTabs(page).first().locator("[data-slot='tab-trigger']")
-      ).not.toHaveAttribute("aria-current", "page");
-
-      await fileTabs(page).first().locator("[data-slot='tab-trigger']").click();
-      await expect(scratchpad).not.toHaveAttribute("aria-current", "page");
+        activeTab(page).locator("[data-slot=tab-trigger]")
+      ).toHaveAttribute("aria-current", "page");
+      await page.getByRole("button", { name: "Open main menu" }).click();
+      await page
+        .getByRole("menuitem", { name: "Scratchpad", exact: true })
+        .click();
+      await preview.hover();
+      await page.locator(".tab-preview [data-slot=tab-close]").click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Cancel" })
+        .click();
+      await expect(activeTab(page)).toHaveText(title);
+      await expect(activeTab(page)).toHaveAttribute("data-dirty", "true");
     }
   );
 });
@@ -376,6 +429,8 @@ test.describe("desktop title bar", () => {
       await gotoEditor(page);
       await addFileTab(page);
 
+      await addFileTab(page);
+      await addFileTab(page);
       const regions = await page.evaluate(() => {
         const region = (selector: string) =>
           [...document.querySelectorAll(selector)].map((element) =>

@@ -1,10 +1,32 @@
 import { EditIcon, PlusIcon } from "@/components/icons/editing";
-import { Icon } from "@/components/icons/icon";
-import { HomeIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
-import { Tab, TabClose, TabIconTrigger, TabTrigger } from "@/components/ui/tab";
+import { Tab, TabClose, TabTrigger } from "@/components/ui/tab";
+import { useTabPreview } from "@/editor-react/use-tab-preview";
 import { useWorkspace } from "./use-workspace";
-import { HOME_TAB_ID } from "./workspace-tab-helpers";
+import type { WorkspaceTabSummary } from "./workspace-types";
+import "./workspace-tabs.css";
+
+const FilePreview = ({ tab }: { tab: WorkspaceTabSummary }) => {
+  const { ref, preview } = useTabPreview(tab.editor);
+  return (
+    <span className="tab-artwork" ref={ref}>
+      {preview ? (
+        <img
+          src={preview.src}
+          alt=""
+          draggable={false}
+          data-light-ink={preview.dark}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="before:content-[attr(data-initials)]"
+          data-initials={[...tab.title].slice(0, 2).join("").toUpperCase()}
+        />
+      )}
+    </span>
+  );
+};
 
 export const WorkspaceTabs = ({
   onCloseTab,
@@ -14,59 +36,49 @@ export const WorkspaceTabs = ({
   onNewFile: () => void;
 }) => {
   const workspace = useWorkspace();
-  const scratchpadTab =
-    workspace.tabs.find((tab) => tab.kind === "scratchpad") ||
-    workspace.tabs[0];
-  const fileTabs = workspace.tabs.filter((tab) => tab.id !== scratchpadTab?.id);
-
+  const tabs = workspace.tabs.filter(
+    (tab) => tab.isActive || tab.kind !== "scratchpad"
+  );
   return (
-    <div className="flex h-full min-w-0 flex-1 gap-0.5" data-workspace-tabs="">
-      <Tab active={workspace.isHome} size="icon">
-        <TabIconTrigger
-          label="Home"
-          onSelect={() => workspace.focusTab(HOME_TAB_ID)}
-        >
-          <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
-        </TabIconTrigger>
-      </Tab>
-      {scratchpadTab && !workspace.isHome ? (
-        <Tab active={scratchpadTab.isActive} size="icon">
-          <TabIconTrigger
-            label={scratchpadTab.title}
-            onSelect={() => workspace.focusTab(scratchpadTab.id)}
-          >
-            <Icon color="currentColor" icon={EditIcon} strokeWidth={1.75} />
-          </TabIconTrigger>
-        </Tab>
-      ) : null}
-
-      <div className="flex min-w-0 gap-1 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {fileTabs.map((tab) => (
-          <Tab active={tab.isActive} dirty={tab.isDirty} key={tab.id}>
-            <TabTrigger onSelect={() => workspace.focusTab(tab.id)}>
-              {tab.title}
-            </TabTrigger>
-            {tab.isClosable ? (
-              <TabClose
-                label={`Close ${tab.title}`}
-                onClose={() => onCloseTab(tab.id)}
-              />
-            ) : null}
-          </Tab>
-        ))}
-      </div>
-
-      <div className="flex shrink-0 items-center">
-        <Button
-          aria-label={workspace.isHome ? "New tab" : "New file"}
-          className="no-drag"
-          onClick={onNewFile}
-          size="icon-chrome"
-          variant="tab"
-        >
-          <PlusIcon />
-        </Button>
-      </div>
+    <div
+      className="flex h-full min-w-0 flex-1 items-center gap-0.5"
+      data-workspace-tabs=""
+    >
+      {tabs.length > 0 && (
+        <div className="tab-previews flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {tabs.map((tab) => (
+            <Tab key={tab.id} active={tab.isActive} dirty={tab.isDirty}>
+              <TabTrigger
+                label={tab.title}
+                onSelect={() => workspace.focusTab(tab.id)}
+              >
+                {tab.kind === "scratchpad" ? (
+                  <span className="tab-artwork">
+                    <EditIcon className="size-4" />
+                  </span>
+                ) : (
+                  <FilePreview tab={tab} />
+                )}
+              </TabTrigger>
+              {tab.isClosable && (
+                <TabClose
+                  label={`Close ${tab.title}`}
+                  onClose={() => onCloseTab(tab.id)}
+                />
+              )}
+            </Tab>
+          ))}
+        </div>
+      )}
+      <Button
+        aria-label={workspace.isHome ? "New tab" : "New file"}
+        className="no-drag tab-add"
+        onClick={onNewFile}
+        size="icon-chrome"
+        variant="tab"
+      >
+        <PlusIcon />
+      </Button>
     </div>
   );
 };

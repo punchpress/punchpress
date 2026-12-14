@@ -37,6 +37,7 @@ import type { DocumentCommand } from "../document-commands/document-command-util
 
 interface LayersMainMenuProps {
   isHome?: boolean;
+  navigation?: ReactNode;
   children?: ReactNode;
   onOpenSettings: (open: boolean) => void;
   runDocumentCommandSafely: (command: DocumentCommand) => void;
@@ -44,6 +45,7 @@ interface LayersMainMenuProps {
 
 export const LayersMainMenu = ({
   isHome = false,
+  navigation,
   children = null,
   onOpenSettings,
   runDocumentCommandSafely,
@@ -54,6 +56,7 @@ export const LayersMainMenu = ({
       <Menu modal={false}>
         <LogoMenuTrigger showBadge={update?.showBadge ?? false} />
         <MenuPopup align="start" sideOffset={12}>
+          {navigation}
           <MenuGroup>
             <MenuItem
               onClick={() => {
@@ -179,7 +182,7 @@ const LogoMenuTrigger = ({ showBadge }: { showBadge: boolean }) => {
   return (
     <Button
       aria-label={showBadge ? "Open main menu, update ready" : "Open main menu"}
-      className="gap-1 px-1.5"
+      className="studio-logo gap-0.5 px-1.5"
       render={<MenuTrigger />}
       size="toolbar"
       type="button"
@@ -190,7 +193,7 @@ const LogoMenuTrigger = ({ showBadge }: { showBadge: boolean }) => {
         {showBadge && (
           <span
             aria-hidden="true"
-            className="bg-info absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-(--titlebar-bg)"
+            className="bg-info absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2 ring-(--pane-surface)"
           />
         )}
       </span>

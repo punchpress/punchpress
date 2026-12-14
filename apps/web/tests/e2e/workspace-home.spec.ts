@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+const goHome = async (page: Page) => {
+  await page.getByRole("button", { name: "Open main menu" }).click();
+  await page.getByRole("menuitem", { name: "Home", exact: true }).click();
+};
 
 test(
   "Home opens independently of the Scratchpad and creates files",
@@ -12,7 +17,7 @@ test(
     await page.getByRole("button", { name: "New File", exact: true }).click();
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByTestId("canvas-stage")).toBeVisible();
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await goHome(page);
     await expect(page.getByTestId("canvas-stage")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Scratchpad", exact: true })
@@ -86,10 +91,10 @@ test(
     await expect(page.getByRole("slider")).toBeVisible();
     await page.getByRole("button", { name: "Design 0", exact: true }).click();
     await expect(page.getByTestId("canvas-stage")).toBeVisible();
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await goHome(page);
     await expect(search).toBeVisible();
     await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
-    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await goHome(page);
     await page.keyboard.press("/");
     await expect(search).toBeFocused();
   }
