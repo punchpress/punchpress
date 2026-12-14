@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.15.0 - 2026-12-14
+
+- PunchPress opens on the Light Table. Press / to search recent designs or drag the date ruler on the right to browse older work.
+- Choose New File to preview up to ten artboards, set a background or start with a blank canvas. PunchPress remembers your last setup.
+- Scratchpad still saves your work automatically. Open it from Home to see your artwork fitted between the panels from the first frame.
+
 ## v0.14.2 - 2026-12-14
 
 - A rounded blue bar now shows download progress when you check for updates. It fills smoothly unless Reduce Motion is on.
