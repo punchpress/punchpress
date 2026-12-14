@@ -1,5 +1,6 @@
-import { type Editor, measurePerf, PERF_SPANS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { useLayoutEffect, useRef } from "react";
+import { measurePerf, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import {
   createPlacementState,

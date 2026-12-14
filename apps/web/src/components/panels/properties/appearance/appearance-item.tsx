@@ -1,10 +1,10 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { DeleteIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { Button } from "@/components/ui/button";
 import { SortableItem } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { LayerRow } from "../layer-row";

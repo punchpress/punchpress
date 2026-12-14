@@ -1,4 +1,3 @@
-import { isPixelSelectionTool } from "@punchpress/engine";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 export const usePropertiesPanelLayout = () => {
@@ -22,7 +21,7 @@ export const usePropertiesPanelLayout = () => {
     const rasterTool = editor.getBrushToolSettings(state.activeTool)
       ? (state.activeTool as string)
       : null;
-    const selectionTool = isPixelSelectionTool(state.activeTool)
+    const selectionTool = editor.isPixelSelectionTool(state.activeTool)
       ? (state.activeTool as string)
       : null;
 

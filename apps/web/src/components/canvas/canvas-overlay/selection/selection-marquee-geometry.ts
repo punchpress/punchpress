@@ -1,4 +1,4 @@
-import { type Editor, isEditableCurveNode } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
 import {
   getNodePathHostPreview,
@@ -164,20 +164,16 @@ export const getNodeToolMarqueeNodeIds = (
 
   const selectedNodeIds = getNodeIdsFromSelectedTargets(event.selected);
   const candidateNodeIds = selectedNodeIds.flatMap((nodeId) => {
-    const node = editor.getNode(nodeId);
-
-    if (isEditableCurveNode(node)) {
+    if (editor.isEditableCurveNode(nodeId)) {
       return [nodeId];
     }
 
     return editor
       .getDescendantLeafNodeIds(nodeId)
       .filter((descendantNodeId) => {
-        const descendantNode = editor.getNode(descendantNodeId);
-
         return (
           editor.isNodeEffectivelyVisible(descendantNodeId) &&
-          isEditableCurveNode(descendantNode)
+          editor.isEditableCurveNode(descendantNodeId)
         );
       });
   });

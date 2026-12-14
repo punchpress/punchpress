@@ -1,9 +1,9 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { useCallback, useRef, useState } from "react";
 import { LinkIcon, UnlinkIcon } from "@/components/icons/editing";
 import { LoadingIcon } from "@/components/icons/status";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { Toggle } from "@/components/ui/toggle";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../editor-react/use-editor-preview-value";
 import { useEditorValue } from "../../../editor-react/use-editor-value";

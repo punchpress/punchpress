@@ -1,3 +1,9 @@
+import {
+  ARTBOARD_HEIGHT,
+  ARTBOARD_WIDTH,
+  MAX_ZOOM,
+  MIN_ZOOM,
+} from "../constants";
 import type { EditorViewport } from "../document";
 import type { Editor } from "../editor";
 import type { Bounds, BoundsEdges, Point } from "../nodes";
@@ -10,6 +16,10 @@ import {
   interruptContinuousZoom as interruptEditorContinuousZoom,
   subscribeContinuousZoom as subscribeEditorContinuousZoom,
 } from "./continuous-zoom";
+import {
+  getPixelGridTarget as getEditorPixelGridTarget,
+  type PixelGridTarget,
+} from "./pixel-grid-target";
 import {
   cancelPendingViewportFocus as cancelEditorPendingViewportFocus,
   focusCanvasBoundsInViewport as focusEditorCanvasBoundsInViewport,
@@ -51,11 +61,15 @@ export interface EditorViewportSlice {
     options?: FocusViewportOptions
   ): void;
   getContinuousZoomExactRenderRevision(): number;
+  getDefaultViewportCenter(): Point;
+  getPixelGridTarget(): PixelGridTarget | null;
   getViewportCenter(): Point | null;
   getViewportPresentationRevision(): number;
   getViewportWorldBounds(): Bounds | null;
   interruptContinuousZoom(reason: ContinuousZoomEndReason): boolean;
   isApplyingViewport(): boolean;
+  readonly maxZoom: number;
+  readonly minZoom: number;
   moveViewportTo(viewport: Partial<EditorViewport>): boolean;
   notifyViewportPresentationChanged(): void;
   scheduleViewportFocus(
@@ -86,6 +100,25 @@ export interface EditorViewportSlice {
 export const editorViewportSlice: EditorViewportSlice & ThisType<Editor> = {
   get zoom() {
     return this.viewportState.zoom;
+  },
+
+  get minZoom() {
+    return MIN_ZOOM;
+  },
+
+  get maxZoom() {
+    return MAX_ZOOM;
+  },
+
+  getDefaultViewportCenter() {
+    return {
+      x: ARTBOARD_WIDTH / 2,
+      y: ARTBOARD_HEIGHT / 2,
+    };
+  },
+
+  getPixelGridTarget() {
+    return getEditorPixelGridTarget(this);
   },
 
   get viewport() {

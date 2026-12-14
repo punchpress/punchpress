@@ -1,5 +1,5 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { useMemo } from "react";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceSelection } from "../../../editor-react/use-editor-surface-selection";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";

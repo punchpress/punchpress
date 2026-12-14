@@ -1,4 +1,4 @@
-import { PERF_COUNTERS, type StrokeLayer } from "@punchpress/engine";
+import type { StrokeLayer } from "@punchpress/engine";
 import {
   Select,
   SelectContent,
@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { FieldRow } from "../field-primitives";

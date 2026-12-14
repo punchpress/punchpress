@@ -1,10 +1,10 @@
 import type { Editor } from "@punchpress/engine";
-import {
-  DEFAULT_VECTOR_PAPER_THEME_TOKENS,
-  type VectorPaperSessionHost,
-  type VectorPaperThemeTokens,
-  type VectorPoint2D,
+import type {
+  VectorPaperSessionHost,
+  VectorPaperThemeTokens,
+  VectorPoint2D,
 } from "@punchpress/engine/vector-path";
+import { getDefaultVectorPaperThemeTokens } from "@/editor-react/vector-path-bridge";
 import {
   getActiveVectorPathCursorToken,
   getVectorPathCursorToken,
@@ -45,56 +45,58 @@ export const getHostCanvasPoint = (
 export const resolveVectorPaperThemeTokens = (
   canvas: HTMLCanvasElement
 ): VectorPaperThemeTokens => {
+  const defaults = getDefaultVectorPaperThemeTokens();
+
   return {
     anchorSelectedWidthPx: resolveCanvasThemeLengthPx(
       canvas,
       CANVAS_THEME_VARS.anchorSelectedWidth,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.anchorSelectedWidthPx
+      defaults.anchorSelectedWidthPx
     ),
     anchorWidthPx: resolveCanvasThemeLengthPx(
       canvas,
       CANVAS_THEME_VARS.anchorWidth,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.anchorWidthPx
+      defaults.anchorWidthPx
     ),
     handleLineWidthPx: resolveCanvasThemeLengthPx(
       canvas,
       CANVAS_THEME_VARS.handleLineWidth,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.handleLineWidthPx
+      defaults.handleLineWidthPx
     ),
     hoverHalo: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.selectedStrong,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.hoverHalo
+      defaults.hoverHalo
     ),
     indicatorWidthPx: resolveCanvasThemeLengthPx(
       canvas,
       CANVAS_THEME_VARS.indicatorWidth,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.indicatorWidthPx
+      defaults.indicatorWidthPx
     ),
     selected: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.selected,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.selected
+      defaults.selected
     ),
     surface: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.surface,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.surface
+      defaults.surface
     ),
     warning: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.warning,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.warning
+      defaults.warning
     ),
     warningSoft: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.warningSoft,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.warningSoft
+      defaults.warningSoft
     ),
     warningStrong: resolveCanvasThemeColor(
       canvas,
       CANVAS_THEME_VARS.warningStrong,
-      DEFAULT_VECTOR_PAPER_THEME_TOKENS.warningStrong
+      defaults.warningStrong
     ),
   };
 };

@@ -1,4 +1,3 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
   Select,
@@ -7,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import {
   type OptionControl,
   useToolOptions,

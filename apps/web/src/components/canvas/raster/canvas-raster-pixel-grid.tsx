@@ -1,8 +1,4 @@
-import {
-  type Editor,
-  getPixelGridTarget,
-  shouldShowPixelGrid,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { useCallback, useSyncExternalStore } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
@@ -61,8 +57,8 @@ export const CanvasRasterPixelGrid = ({
   const preview = useEditorSelectionDragPreviewValue(
     (editor) => editor.selectionDragPreview
   );
-  const state = useEditorSelectionDragSurfaceValue((editor, store) => {
-    const target = getPixelGridTarget(editor);
+  const state = useEditorSelectionDragSurfaceValue((activeEditor, store) => {
+    const target = activeEditor.getPixelGridTarget();
     const cropRect =
       store.rasterCropSession?.nodeId === nodeId
         ? store.rasterCropSession.rect
@@ -103,7 +99,7 @@ export const CanvasRasterPixelGrid = ({
   const isGridTarget = Boolean(state.bounds && state.node);
   const showPixelGrid = useEditorViewportValue((activeEditor) =>
     isGridTarget
-      ? shouldShowPixelGrid(
+      ? activeEditor.shouldShowPixelGrid(
           getRasterPresentationFootprint(activeEditor, {
             displayedHeight,
             displayedWidth,

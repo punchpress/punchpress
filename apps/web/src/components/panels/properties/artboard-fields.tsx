@@ -1,9 +1,6 @@
-import {
-  isTransparentArtboardBackground,
-  PERF_COUNTERS,
-} from "@punchpress/engine";
 import { GridIcon } from "@/components/icons/navigation";
 import { Toggle } from "@/components/ui/toggle";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
@@ -35,7 +32,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
       isBackgroundMixed: Boolean(background?.isMixed),
       isTransparent:
         !background?.isMixed &&
-        isTransparentArtboardBackground(background?.value),
+        editor.isTransparentArtboardBackground(background?.value),
       width: (width?.value as number | undefined) ?? artboard?.width,
     };
   });

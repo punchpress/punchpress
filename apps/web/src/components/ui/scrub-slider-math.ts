@@ -1,4 +1,4 @@
-import { clamp } from "@punchpress/engine";
+import { clamp } from "@/lib/math";
 import { getScrubRatio, type ScrubScale } from "./scrub-scale";
 
 export const SCRUB_PERCENT_PADDING = 4;

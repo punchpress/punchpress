@@ -1,10 +1,9 @@
-import {
-  type Editor,
-  incrementPerfCounter,
-  PERF_COUNTERS,
-  type PreviewPresentationPlan,
-  type PreviewTarget,
+import type {
+  Editor,
+  PreviewPresentationPlan,
+  PreviewTarget,
 } from "@punchpress/engine";
+import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import type { PlacementState } from "./durable-placement";
 import { getPresentationElement } from "./presentation-elements";
 import { applyShellPreview, getShellPreviewKey } from "./shell-preview";

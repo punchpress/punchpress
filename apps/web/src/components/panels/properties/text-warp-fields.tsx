@@ -1,9 +1,9 @@
-import { getDefaultWarp, PERF_COUNTERS } from "@punchpress/engine";
 import { Button } from "@/components/ui/button";
 import {
   IconSegmentedControl,
   IconSegmentedControlItem,
 } from "@/components/ui/icon-segmented-control";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
@@ -45,7 +45,7 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
       onValueChange={(values) => {
         const nextKind = values[0] ?? "none";
         editor.updateSelectedNode({
-          warp: getDefaultWarp(nextKind, editor.getNode(nodeId)),
+          warp: editor.getDefaultWarp(nextKind, editor.getNode(nodeId)),
         });
 
         if (nextKind === "circle") {
@@ -97,7 +97,9 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
         <Button
           className="w-full"
           onClick={() =>
-            editor.updateSelectedNode({ warp: getDefaultWarp("none", node) })
+            editor.updateSelectedNode({
+              warp: editor.getDefaultWarp("none", node),
+            })
           }
           size="field"
           type="button"

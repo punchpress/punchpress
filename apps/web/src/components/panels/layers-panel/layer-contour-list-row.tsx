@@ -1,27 +1,6 @@
-import { getPathNodeContours } from "@punchpress/engine";
-import type { NodeDocument } from "@punchpress/punch-schema";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
-
-export const getLayerEditableContours = (
-  node:
-    | (NodeDocument & {
-        contours?: ReturnType<typeof getPathNodeContours>;
-      })
-    | null
-    | undefined
-) => {
-  if (node?.type === "path") {
-    return getPathNodeContours(node);
-  }
-
-  if (node?.type === "vector") {
-    return node.contours || [];
-  }
-
-  return [];
-};
 
 export const LayerContourListRow = ({
   contourIndex,
@@ -34,10 +13,8 @@ export const LayerContourListRow = ({
 }) => {
   const editor = useEditor();
   const { hasSegments, isClosed, isSelected } = useEditorValue(
-    (editor, state) => {
-      const contour = getLayerEditableContours(editor.getNode(nodeId))[
-        contourIndex
-      ];
+    (activeEditor, state) => {
+      const contour = activeEditor.getEditableContours(nodeId)[contourIndex];
 
       return {
         hasSegments: contour?.segments.length > 0,

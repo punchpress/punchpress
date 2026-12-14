@@ -1,13 +1,11 @@
-import {
-  type AppearanceList as AppearanceListId,
-  PERF_COUNTERS,
-} from "@punchpress/engine";
+import type { AppearanceList as AppearanceListId } from "@punchpress/engine";
 import { MAX_APPEARANCE_LAYERS } from "@punchpress/punch-schema";
 import { useMemo } from "react";
 import { PlusIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { SortableList } from "@/components/ui/sortable-list";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";

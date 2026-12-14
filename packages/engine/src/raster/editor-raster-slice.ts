@@ -6,6 +6,7 @@ import type { RasterCropSession } from "../document";
 import type { Editor } from "../editor";
 import type { EditorRasterResizeState } from "../editor-types";
 import type { Point, Size } from "../nodes";
+import { BRUSH_SIZE_RANGE } from "./brush-settings";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
   getRasterSurfacePixelSize as getEditorRasterSurfacePixelSize,
@@ -22,6 +23,15 @@ import {
   startRasterCrop as startEditorRasterCrop,
   updateRasterCrop as updateEditorRasterCrop,
 } from "./crop";
+import { isPixelSelectionTool as isEditorPixelSelectionTool } from "./pixel-selection/selection-tool-settings";
+import {
+  getRasterPixelFootprint as getEditorRasterPixelFootprint,
+  getRasterSampling as getEditorRasterSampling,
+  type RasterPixelFootprint,
+  type RasterPixelFootprintOptions,
+  type RasterSampling,
+  shouldShowPixelGrid as shouldEditorShowPixelGrid,
+} from "./presentation";
 import {
   beginRasterResize as beginEditorRasterResize,
   cancelRasterResize as cancelEditorRasterResize,
@@ -34,6 +44,7 @@ import type { RequestedRasterSize } from "./resize-math";
 
 export interface EditorRasterSlice {
   beginRasterResize(nodeId: string): RasterResizeSession | null;
+  readonly brushSizeRange: { readonly max: number; readonly min: number };
   cancelCrop(): boolean;
   cancelRasterResize(nodeId?: string): void;
   cancelRasterStroke(): void;
@@ -43,7 +54,11 @@ export interface EditorRasterSlice {
     session: RasterResizeSession | null | undefined
   ): Promise<boolean>;
   getRasterCropPreviewNode(): ImageNodeDocument | null;
+  getRasterPixelFootprint(
+    options: RasterPixelFootprintOptions
+  ): RasterPixelFootprint;
   getRasterResizeState(nodeId: string): EditorRasterResizeState | null;
+  getRasterSampling(footprint: RasterPixelFootprint): RasterSampling;
   getRasterSurfaceBounds(nodeId: string | null | undefined): RasterRect | null;
   getRasterSurfacePixelSize(nodeId: string | null | undefined): Size | null;
   getRasterTargetState(input?: {
@@ -51,6 +66,7 @@ export interface EditorRasterSlice {
     tool?: string;
   }): RasterTargetState;
   getRasterWritableBounds(nodeId: string | null | undefined): RasterRect | null;
+  isPixelSelectionTool(toolId: string): boolean;
   isRasterAspectRatioLocked(nodeId: string): boolean;
   readonly rasterCropSession: RasterCropSession | null;
   resizeRaster(
@@ -62,6 +78,7 @@ export interface EditorRasterSlice {
     }
   ): Promise<boolean>;
   setRasterAspectRatioLocked(nodeId: string, locked: boolean): boolean;
+  shouldShowPixelGrid(footprint: RasterPixelFootprint): boolean;
   startCrop(nodeId?: string | null): boolean;
   updateCrop(rect: RasterCropRect): boolean;
   updateRasterResize(
@@ -71,8 +88,28 @@ export interface EditorRasterSlice {
 }
 
 export const editorRasterSlice: EditorRasterSlice & ThisType<Editor> = {
+  get brushSizeRange() {
+    return BRUSH_SIZE_RANGE;
+  },
+
   get rasterCropSession() {
     return this.getState().rasterCropSession;
+  },
+
+  getRasterPixelFootprint(options) {
+    return getEditorRasterPixelFootprint(options);
+  },
+
+  getRasterSampling(footprint) {
+    return getEditorRasterSampling(footprint);
+  },
+
+  shouldShowPixelGrid(footprint) {
+    return shouldEditorShowPixelGrid(footprint);
+  },
+
+  isPixelSelectionTool(toolId) {
+    return isEditorPixelSelectionTool(toolId);
   },
 
   isRasterAspectRatioLocked(nodeId) {

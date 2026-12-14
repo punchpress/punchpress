@@ -1,5 +1,6 @@
-import { type Editor, PERF_SPANS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { PERF_SPANS } from "@/performance/telemetry";
 import {
   getInteractionTimingStart,
   logInteractionCheckpoint,

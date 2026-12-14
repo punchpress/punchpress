@@ -1,10 +1,6 @@
-import {
-  type ContinuousZoomEndReason,
-  type Editor,
-  incrementPerfCounter,
-  PERF_COUNTERS,
-} from "@punchpress/engine";
+import type { ContinuousZoomEndReason, Editor } from "@punchpress/engine";
 import { useLayoutEffect } from "react";
+import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../editor-react/use-editor";
 import { getPresentationElement } from "./placement/presentation-elements";
 import { getPlacementElements } from "./placement/shell-state";

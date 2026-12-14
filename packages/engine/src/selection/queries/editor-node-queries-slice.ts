@@ -12,6 +12,8 @@ import type {
   Point,
 } from "../../nodes";
 import type { PenHoverState } from "../../tools";
+import { isEditableCurveNode as isEditorEditableCurveNode } from "../marquee-select";
+import { getNodeLocalTransformBounds as getEditorNodeLocalTransformBounds } from "../transform/node-transform-matrix";
 import {
   getCanvasTransformOverlayState as getEditorCanvasTransformOverlayState,
   getHoveredNodePreview as getEditorHoveredNodePreview,
@@ -94,6 +96,7 @@ export interface EditorNodeQueriesSlice {
   getNodeFrame(nodeId: string | null | undefined): NodeFrame | null;
   getNodeGeometry(nodeId: string | null | undefined): NodeRenderGeometry | null;
   getNodeHitBounds(nodeId: string | null | undefined): Bounds | null;
+  getNodeLocalTransformBounds(nodeId: string | null | undefined): Bounds | null;
   getNodeRenderBounds(nodeId: string | null | undefined): Bounds | null;
   getNodeRenderFrame(nodeId: string | null | undefined): NodeFrame | null;
   getNodeRenderGeometry(
@@ -141,6 +144,7 @@ export interface EditorNodeQueriesSlice {
     point: Point,
     options?: Parameters<typeof hitTestEditorNodePoint>[3]
   ): boolean;
+  isEditableCurveNode(nodeId: string | null | undefined): boolean;
 }
 
 export const editorNodeQueriesSlice: EditorNodeQueriesSlice & ThisType<Editor> =
@@ -195,6 +199,14 @@ export const editorNodeQueriesSlice: EditorNodeQueriesSlice & ThisType<Editor> =
 
     getNodeHitBounds(nodeId) {
       return nodeId ? getEditorNodeHitBounds(this, nodeId) : null;
+    },
+
+    getNodeLocalTransformBounds(nodeId) {
+      return nodeId ? getEditorNodeLocalTransformBounds(this, nodeId) : null;
+    },
+
+    isEditableCurveNode(nodeId) {
+      return isEditorEditableCurveNode(this.getNode(nodeId));
     },
 
     getNodeEditCapabilities(nodeId) {

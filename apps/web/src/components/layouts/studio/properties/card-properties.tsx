@@ -1,5 +1,5 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { SettingsIcon } from "@/components/icons/editing";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
 import { BrushFields } from "../../../panels/properties/brush-fields";

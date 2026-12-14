@@ -1,11 +1,4 @@
-import {
-  ARCH_BEND_LIMIT,
-  clamp,
-  type Editor,
-  toNumber,
-  WAVE_CYCLES_MAX,
-  WAVE_CYCLES_MIN,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type { WarpDocument } from "@punchpress/punch-schema";
 import { Icon as GlyphView } from "@/components/icons/icon";
 import { EditPathIcon } from "@/components/icons/paths";
@@ -20,14 +13,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { clamp, toNumber } from "@/lib/math";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { FieldPair, FieldRow } from "./field-primitives";
 
-const ARCH_BEND_RANGE = { min: -ARCH_BEND_LIMIT, max: ARCH_BEND_LIMIT };
 const CIRCLE_RADIUS_RANGE = { min: 1, max: 5000 };
 const CIRCLE_SWEEP_RANGE = { min: -360, max: 360 };
-const WAVE_CYCLES_RANGE = { min: WAVE_CYCLES_MIN, max: WAVE_CYCLES_MAX };
 const WAVE_AMPLITUDE_SCRUB_RANGE = { min: -500, max: 500 };
 const SLANT_RISE_SCRUB_RANGE = { min: -400, max: 400 };
 const FINITE_NUMBER_RANGE = {
@@ -50,6 +42,10 @@ export const TextWarpKindFields = ({
   node: { id: string; warp: WarpDocument };
 }) => {
   const editor = useEditor();
+  const { archBendLimit, waveCyclesMax, waveCyclesMin } =
+    editor.textFieldLimits;
+  const archBendRange = { max: archBendLimit, min: -archBendLimit };
+  const waveCyclesRange = { max: waveCyclesMax, min: waveCyclesMin };
   const isPathEditing = useEditorValue((editor) =>
     editor.isPathEditing(node.id)
   );
@@ -67,8 +63,8 @@ export const TextWarpKindFields = ({
     const setBend = (value: number) => {
       const bend = clamp(
         toNumber(value, warp.bend),
-        ARCH_BEND_RANGE.min,
-        ARCH_BEND_RANGE.max
+        archBendRange.min,
+        archBendRange.max
       );
       update({ bend });
     };
@@ -78,8 +74,8 @@ export const TextWarpKindFields = ({
         <ScrubSlider
           ariaLabel="Bend"
           disabled={disabled}
-          max={ARCH_BEND_RANGE.max}
-          min={ARCH_BEND_RANGE.min}
+          max={archBendRange.max}
+          min={archBendRange.min}
           onValueChange={setBend}
           size="field"
           step={0.01}
@@ -99,8 +95,8 @@ export const TextWarpKindFields = ({
     const setCycles = (value: number) => {
       const cycles = clamp(
         toNumber(value, warp.cycles),
-        WAVE_CYCLES_RANGE.min,
-        WAVE_CYCLES_RANGE.max
+        waveCyclesRange.min,
+        waveCyclesRange.max
       );
       update({ cycles });
     };
@@ -127,8 +123,8 @@ export const TextWarpKindFields = ({
           <ScrubSlider
             ariaLabel="Cycles"
             disabled={disabled}
-            max={WAVE_CYCLES_RANGE.max}
-            min={WAVE_CYCLES_RANGE.min}
+            max={waveCyclesRange.max}
+            min={waveCyclesRange.min}
             onValueChange={setCycles}
             size="field"
             step={0.1}

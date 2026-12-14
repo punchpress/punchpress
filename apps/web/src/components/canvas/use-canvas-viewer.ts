@@ -1,4 +1,3 @@
-import { MIN_ZOOM } from "@punchpress/engine";
 import {
   useCallback,
   useLayoutEffect,
@@ -116,7 +115,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
         event.preventDefault();
         event.stopPropagation();
 
-        const delta = getWheelScrollDelta(event, editor.zoom);
+        const delta = getWheelScrollDelta(event, editor.zoom, editor.minZoom);
         viewer.scrollBy?.(delta.x, delta.y);
         return;
       }
@@ -177,9 +176,10 @@ const canScrollBy = (element: Element | null, deltaY: number) => {
 
 const getWheelScrollDelta = (
   event: { deltaX: number; deltaY: number; shiftKey: boolean },
-  zoom: number
+  zoom: number,
+  minZoom: number
 ) => {
-  const normalizedZoom = Math.max(zoom || 1, MIN_ZOOM);
+  const normalizedZoom = Math.max(zoom || 1, minZoom);
   const deltaX = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
   const deltaY = event.shiftKey && !event.deltaX ? 0 : event.deltaY;
 

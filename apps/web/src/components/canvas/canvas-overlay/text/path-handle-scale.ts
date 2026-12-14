@@ -1,4 +1,5 @@
-import { clamp, type Editor } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
+import { clamp } from "@/lib/math";
 import type {
   TextPathBounds,
   TextPathMatrix,

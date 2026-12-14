@@ -1,10 +1,7 @@
-import {
-  type Editor,
-  incrementPerfCounter,
-  PERF_COUNTERS,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type { CommentAnchor } from "@punchpress/punch-schema";
 import { cn } from "@/lib/utils";
+import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { CommentPin } from "./comment-pin";
 import { PendingComposer } from "./pending-composer";

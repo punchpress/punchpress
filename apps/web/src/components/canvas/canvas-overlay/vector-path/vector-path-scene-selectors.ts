@@ -1,18 +1,17 @@
 import type { Editor } from "@punchpress/engine";
-import {
-  getVectorPathGuideMatrix,
-  getVectorPathTransformTargetStyle,
-  type PenHoverTarget,
-  type PenPreviewState,
-  type VectorCornerCurveSegment,
-  type VectorCornerDragSession,
-  type VectorMatrix2D,
-  type VectorPaperSessionScene,
-  type VectorPathHostMetrics,
-  type VectorPathPoint,
-  type VectorPoint2D,
+import type {
+  PenHoverTarget,
+  PenPreviewState,
+  VectorCornerCurveSegment,
+  VectorCornerDragSession,
+  VectorMatrix2D,
+  VectorPaperSessionScene,
+  VectorPathHostMetrics,
+  VectorPathPoint,
+  VectorPoint2D,
 } from "@punchpress/engine/vector-path";
 import type { NodeDocument } from "@punchpress/punch-schema";
+import { projectVectorPathOverlay } from "@/editor-react/vector-path-bridge";
 import { getNodeHostMatrix } from "../visuals/node-path-preview";
 import { getHostCanvasPoint } from "./vector-path-host";
 
@@ -148,26 +147,14 @@ export const getVectorPathOverlayRenderState = ({
       : null;
   const previewDelta = overlayState?.previewDelta || null;
   const metrics = overlayState ? getVectorPathHostMetrics(editor) : null;
-  const transformTargetStyle =
-    geometry && metrics && node && isPathEditing
-      ? getVectorPathTransformTargetStyle(
-          node,
-          geometry,
-          metrics,
-          editor.zoom,
-          previewDelta
-        )
-      : null;
-  const matrix =
-    geometry && metrics && node
-      ? getVectorPathGuideMatrix(
-          node,
-          geometry,
-          metrics,
-          editor.zoom,
-          previewDelta
-        )
-      : null;
+  const { matrix, transformTargetStyle } = projectVectorPathOverlay({
+    geometry,
+    isPathEditing,
+    metrics,
+    node,
+    previewDelta,
+    zoom: editor.zoom,
+  });
   const scene = getVectorPathOverlayScene({
     activeDragSession,
     editablePathSession,

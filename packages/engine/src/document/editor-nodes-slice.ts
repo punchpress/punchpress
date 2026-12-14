@@ -3,6 +3,7 @@ import {
   type NodeDocument,
   type ShapeKindDocument,
 } from "@punchpress/punch-schema";
+import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "../constants";
 import type { Editor } from "../editor";
 import {
   beginNodePlacement as beginEditorNodePlacement,
@@ -34,12 +35,17 @@ import {
   addTextNode as addEditorTextNode,
   addVectorNode as addEditorVectorNode,
 } from "./node-add-actions";
+import {
+  insertComponentNodes,
+  recipeToComponentNodes,
+} from "./recipe-component-nodes";
 import type {
   FontDescriptorInput,
   NodeUpdater,
 } from "./state/store/editor-store-types";
 
 export interface EditorNodesSlice {
+  addArtboardInCurrentView(): string | null;
   addArtboardNode(point?: Point): string | null;
   addEmptyLayer(): string | null;
   addShapeNode(point?: Point, shape?: ShapeKindDocument): void;
@@ -54,6 +60,10 @@ export interface EditorNodesSlice {
   duplicate(nodeId?: string): void;
   duplicateForDrag(nodeId?: string): void;
   groupSelected(): void;
+  insertDocumentRecipe(
+    document: { nodes: readonly NodeDocument[] },
+    options?: { targetCenter?: { x: number; y: number } | null }
+  ): { insertedCount: number; skippedImageCount: number };
   insertNodes(
     nodes: NodeDocument[],
     options?: { at?: { x: number; y: number } | null }
@@ -76,6 +86,27 @@ export interface EditorNodesSlice {
 }
 
 export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
+  addArtboardInCurrentView() {
+    const shouldFitArtboard = this.nodes.every((node) => node.type === "empty");
+    const viewportCenter = this.getViewportCenter() || {
+      x: ARTBOARD_WIDTH / 2,
+      y: ARTBOARD_HEIGHT / 2,
+    };
+    const nodeId = this.addArtboardNode({
+      x: viewportCenter.x - ARTBOARD_WIDTH / 2,
+      y: viewportCenter.y - ARTBOARD_HEIGHT / 2,
+    });
+
+    if (nodeId && shouldFitArtboard) {
+      this.scheduleViewportFocus([nodeId], {
+        paddingX: ARTBOARD_WIDTH * 0.1,
+        paddingY: ARTBOARD_HEIGHT * 0.1,
+      });
+    }
+
+    return nodeId;
+  },
+
   addArtboardNode(point) {
     return addEditorArtboardNode(this, point);
   },
@@ -94,6 +125,19 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
 
   addEmptyLayer() {
     return addEditorEmptyLayer(this);
+  },
+
+  insertDocumentRecipe(document, options) {
+    const { nodes, skippedImageCount } = recipeToComponentNodes(
+      document,
+      options
+    );
+
+    if (nodes.length > 0) {
+      insertComponentNodes(this, nodes, options ?? {});
+    }
+
+    return { insertedCount: nodes.length, skippedImageCount };
   },
 
   insertNodes(nodes, options) {

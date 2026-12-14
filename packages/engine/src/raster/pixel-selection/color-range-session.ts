@@ -33,6 +33,7 @@ type ColorRangeSettings = Pick<
 const THUMBNAIL_SIZE = 240;
 
 export class ColorRangeSession {
+  readonly fuzzinessRange = COLOR_RANGE_FUZZINESS;
   state: ColorRangeState | null = null;
   private readonly editor: Editor;
   private pixels: RasterPlanePixels | null = null;

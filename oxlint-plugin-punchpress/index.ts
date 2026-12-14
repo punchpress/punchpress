@@ -3,6 +3,7 @@ import noComments from "./rules/no-comments.ts";
 import noCrossDomainInternals from "./rules/no-cross-domain-internals.ts";
 import noCrossProcessImports from "./rules/no-cross-process-imports.ts";
 import noEngineFrameGeometry from "./rules/no-engine-frame-geometry.ts";
+import noEngineRuntimeInComponents from "./rules/no-engine-runtime-in-components.ts";
 import noPaperInComponents from "./rules/no-paper-in-components.ts";
 import noReactInEngine from "./rules/no-react-in-engine.ts";
 import noUseEffectInComponents from "./rules/no-use-effect-in-components.ts";
@@ -15,6 +16,7 @@ export default definePlugin({
     "no-cross-domain-internals": noCrossDomainInternals,
     "no-cross-process-imports": noCrossProcessImports,
     "no-engine-frame-geometry": noEngineFrameGeometry,
+    "no-engine-runtime-in-components": noEngineRuntimeInComponents,
     "no-paper-in-components": noPaperInComponents,
     "no-react-in-engine": noReactInEngine,
     "no-use-effect-in-components": noUseEffectInComponents,

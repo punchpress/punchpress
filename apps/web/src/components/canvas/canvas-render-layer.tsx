@@ -1,11 +1,11 @@
-import {
-  buildEffectFilter,
-  PERF_COUNTERS,
-  type RenderComposite,
-  type RenderItem,
-  type RenderLayer,
+import type {
+  RenderComposite,
+  RenderItem,
+  RenderLayer,
 } from "@punchpress/engine";
 import { type CSSProperties, memo, type ReactNode, useId, useRef } from "react";
+import { PERF_COUNTERS } from "@/performance/telemetry";
+import { useEditor } from "../../editor-react/use-editor";
 import { usePerformanceRenderCounter } from "../../performance/use-performance-render-counter";
 import { CanvasNode } from "./canvas-node/canvas-node";
 import { renderSvgElement } from "./canvas-node/svg-element";
@@ -20,6 +20,7 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
   layer: RenderLayer;
 }) {
   usePerformanceRenderCounter(PERF_COUNTERS.renderLayerComposite);
+  const editor = useEditor();
   const filterId = `pp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-fx`;
   const presentationRef = usePresentationElementRef(layer.nodeId);
   const { clip, effects } = useLayerComposite(layer);
@@ -51,7 +52,9 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
           height={0}
           width={0}
         >
-          <defs>{renderSvgElement(buildEffectFilter(effects, filterId))}</defs>
+          <defs>
+            {renderSvgElement(editor.buildEffectFilter(effects, filterId))}
+          </defs>
         </svg>
       ) : null}
     </div>

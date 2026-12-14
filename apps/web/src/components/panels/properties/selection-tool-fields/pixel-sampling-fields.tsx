@@ -1,4 +1,3 @@
-import { BRUSH_SIZE_RANGE } from "@punchpress/engine";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { Toggle } from "@/components/ui/toggle";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -33,8 +32,8 @@ export const PixelSamplingFields = () => {
         <FieldRow label="Size">
           <ScrubSlider
             ariaLabel="Quick Selection size"
-            max={BRUSH_SIZE_RANGE.max}
-            min={BRUSH_SIZE_RANGE.min}
+            max={editor.brushSizeRange.max}
+            min={editor.brushSizeRange.min}
             onValueChange={(quickSelectionSize) => {
               editor.setSelectionToolSettings({ quickSelectionSize });
             }}

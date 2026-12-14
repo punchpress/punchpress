@@ -1,8 +1,8 @@
-import {
-  type CompositeNode,
-  type CompositeUnit,
-  type DropShadow,
-  getRasterSampling,
+import type {
+  CompositeNode,
+  CompositeUnit,
+  DropShadow,
+  RasterSampling,
 } from "@punchpress/engine";
 import { toRgb } from "@punchpress/punch-schema";
 import type { CompositeLayer, CompositeLayers } from "./composite-layers";
@@ -14,6 +14,10 @@ type Context2d = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 export interface CompositeScene {
   devicePixelRatio: number;
+  getRasterSampling: (footprint: {
+    height: number;
+    width: number;
+  }) => RasterSampling;
   layers: CompositeLayers;
   preview: (nodeId: string) => DOMMatrix | null;
   sources: CompositeSources;
@@ -149,7 +153,8 @@ const paintContent = (
   context.rect(0, 0, content.width, content.height);
   context.clip();
   context.imageSmoothingEnabled =
-    getRasterSampling({ height: footprint, width: footprint }) === "smooth";
+    scene.getRasterSampling({ height: footprint, width: footprint }) ===
+    "smooth";
   context.drawImage(
     raster.source,
     display.x,

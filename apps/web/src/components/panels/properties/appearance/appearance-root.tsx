@@ -1,6 +1,6 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";

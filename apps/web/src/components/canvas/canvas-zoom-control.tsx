@@ -1,8 +1,4 @@
-import {
-  type ContinuousZoomSession,
-  MAX_ZOOM,
-  MIN_ZOOM,
-} from "@punchpress/engine";
+import type { ContinuousZoomSession } from "@punchpress/engine";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PopoverTrigger } from "@/components/ui/popover";
@@ -40,8 +36,8 @@ export const CanvasZoomControl = () => {
   return (
     <Button
       aria-label="Canvas zoom"
-      aria-valuemax={MAX_ZOOM * 100}
-      aria-valuemin={MIN_ZOOM * 100}
+      aria-valuemax={editor.maxZoom * 100}
+      aria-valuemin={editor.minZoom * 100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
       className="text-muted-foreground min-w-12 !cursor-ew-resize touch-none tabular-nums select-none"
@@ -55,10 +51,10 @@ export const CanvasZoomControl = () => {
           editor.zoomIn();
         } else if (event.key === "Home") {
           event.preventDefault();
-          editor.zoomTo(MIN_ZOOM);
+          editor.zoomTo(editor.minZoom);
         } else if (event.key === "End") {
           event.preventDefault();
-          editor.zoomTo(MAX_ZOOM);
+          editor.zoomTo(editor.maxZoom);
         }
       }}
       onLostPointerCapture={stopScrubbing}

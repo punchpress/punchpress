@@ -1,14 +1,15 @@
+import type {
+  CompositeNode,
+  CompositePlan,
+  CompositeUnit,
+} from "@punchpress/engine";
+import { type RefObject, useLayoutEffect } from "react";
 import {
-  type CompositeNode,
-  type CompositePlan,
-  type CompositeUnit,
-  getCompositePlan,
   incrementPerfCounter,
   measurePerf,
   PERF_COUNTERS,
   PERF_SPANS,
-} from "@punchpress/engine";
-import { type RefObject, useLayoutEffect } from "react";
+} from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import {
@@ -27,8 +28,8 @@ export const useCompositePaint = (
   canvasRef: RefObject<HTMLCanvasElement | null>
 ) => {
   const editor = useEditor();
-  const plan = useEditorValue((editor) =>
-    getCompositePlan(editor, nodeId)
+  const plan = useEditorValue((activeEditor) =>
+    activeEditor.getCompositePlan(nodeId)
   ) as CompositePlan | null;
 
   useLayoutEffect(() => {

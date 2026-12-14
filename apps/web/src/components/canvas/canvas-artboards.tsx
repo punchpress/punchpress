@@ -1,10 +1,7 @@
-import {
-  type Editor,
-  hasPointerMovedAtLeast,
-  isTransparentArtboardBackground,
-  round,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { hasPointerMovedAtLeast } from "@/editor-react/pointer-gesture";
+import { round } from "@/lib/math";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
@@ -196,13 +193,16 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
 };
 
 const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
+  const editor = useEditor();
   const artboard = useArtboard(nodeId);
 
   if (!artboard) {
     return null;
   }
 
-  const isTransparent = isTransparentArtboardBackground(artboard.background);
+  const isTransparent = editor.isTransparentArtboardBackground(
+    artboard.background
+  );
 
   return (
     <div

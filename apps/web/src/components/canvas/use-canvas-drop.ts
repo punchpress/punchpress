@@ -1,6 +1,7 @@
-import { type Editor, round } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { type DragEvent as ReactDragEvent, useCallback } from "react";
 import { useShowToast } from "@/components/ui/toast";
+import { round } from "@/lib/math";
 import {
   CANVAS_DROP_SUPPORTED_FILE_LABEL,
   getCanvasFileDropImport,

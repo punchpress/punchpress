@@ -1,4 +1,3 @@
-import { isCursorInViewport } from "@punchpress/engine";
 import type { InstancePresenceRecord } from "@punchpress/punch-schema";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
 import { useCursorGlide } from "../../../platform/collaboration/use-cursor-glide";
@@ -12,7 +11,7 @@ export const CollaboratorCursor = ({
 }) => {
   const { cursor } = presence;
   const isVisible = useEditorViewportValue((editor) =>
-    cursor ? isCursorInViewport(editor, cursor) : false
+    cursor ? editor.isCursorInViewport(cursor) : false
   );
 
   return cursor && isVisible ? (

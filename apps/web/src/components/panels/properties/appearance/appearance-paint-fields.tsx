@@ -1,9 +1,4 @@
-import {
-  insertGradientStop,
-  type Paint,
-  PERF_COUNTERS,
-  removeGradientStop,
-} from "@punchpress/engine";
+import type { Paint } from "@punchpress/engine";
 import { MAX_GRADIENT_STOPS, parseColor } from "@punchpress/punch-schema";
 import { DeleteIcon, PlusIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
@@ -17,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
@@ -187,7 +183,7 @@ const GradientFields = ({
             aria-label="Remove stop"
             disabled={paint.stops.length <= 2}
             onClick={() => {
-              updatePaint((current) => removeGradientStop(current, stop.id));
+              editor.removeGradientStop(list, layerId, stop.id);
             }}
             size="icon-field"
             variant="ghost"
@@ -200,9 +196,7 @@ const GradientFields = ({
         <Button
           disabled={paint.stops.length >= MAX_GRADIENT_STOPS}
           onClick={() => {
-            updatePaint((current) => {
-              return insertGradientStop(current, getWidestGapMiddle(current));
-            });
+            editor.addGradientStop(list, layerId);
           }}
           size="field"
           variant="ghost"
@@ -213,19 +207,4 @@ const GradientFields = ({
       </div>
     </>
   );
-};
-
-const getWidestGapMiddle = (paint: LinearGradient) => {
-  let best = { size: -1, middle: 0.5 };
-
-  for (let index = 1; index < paint.stops.length; index += 1) {
-    const from = paint.stops[index - 1].offset;
-    const to = paint.stops[index].offset;
-
-    if (to - from > best.size) {
-      best = { middle: (from + to) / 2, size: to - from };
-    }
-  }
-
-  return best.middle;
 };

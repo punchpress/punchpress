@@ -1,4 +1,3 @@
-import { restoreFromShadowRecoverySnapshot } from "@punchpress/engine";
 import type { ShowToastOptions } from "@/components/ui/toast";
 import { normalizeOpenedDocumentInput } from "./document-command-helpers";
 import type {
@@ -60,18 +59,18 @@ export const showDocumentOpenNotices = ({
       actionProps: {
         children: "Recover",
         onClick: () => {
-          restoreFromShadowRecoverySnapshot(
-            shadowRecovery,
-            resolution.strippedSvgSource || "",
-            openedDocument?.assets
-              ? (relativePath: string) =>
-                  openedDocument.assets?.[
-                    relativePath.replace(LEADING_DOT_SLASH_RE, "")
-                  ] ?? null
-              : undefined
-          )
-            .then((restored) => {
-              recoveryEditor.loadSnapshot(restored);
+          recoveryEditor
+            .restoreShadowRecoverySnapshot(
+              shadowRecovery,
+              resolution.strippedSvgSource || "",
+              openedDocument?.assets
+                ? (relativePath: string) =>
+                    openedDocument.assets?.[
+                      relativePath.replace(LEADING_DOT_SLASH_RE, "")
+                    ] ?? null
+                : undefined
+            )
+            .then(() => {
               showToast({
                 message: "Recovered editable PunchPress layers.",
                 type: "success",

@@ -1,4 +1,4 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasPixelSelectionOverlay } from "./pixel-selection-overlay";
 import { CanvasPixelSelectionTransformOverlay } from "./pixel-selection-transform-overlay";

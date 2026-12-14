@@ -1,4 +1,4 @@
-import { type Editor, getNodeLocalMatrix } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 
 interface Matrix2D {
   a: number;
@@ -142,7 +142,10 @@ const getNodeCanvasMatrix = (
       return matrix;
     }
 
-    return multiplyMatrix(matrix, getNodeLocalMatrix(entry.node, entry.bounds));
+    return multiplyMatrix(
+      matrix,
+      editor.getNodeLocalMatrix(entry.node, entry.bounds)
+    );
   }, IDENTITY_MATRIX);
 };
 

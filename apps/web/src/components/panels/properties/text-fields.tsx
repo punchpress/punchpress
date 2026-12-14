@@ -1,4 +1,3 @@
-import { PERF_COUNTERS, TEXT_TRACKING_RANGE } from "@punchpress/engine";
 import {
   createLocalFontDescriptor,
   createLocalFontOption,
@@ -6,6 +5,7 @@ import {
 import { FontPicker } from "@/components/fonts-picker/font-picker";
 import { Input } from "@/components/ui/input";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
@@ -118,8 +118,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
         <FieldRow label="Tracking">
           <ScrubSlider
             ariaLabel="Tracking"
-            max={TEXT_TRACKING_RANGE.max}
-            min={TEXT_TRACKING_RANGE.min}
+            max={editor.textFieldLimits.trackingRange.max}
+            min={editor.textFieldLimits.trackingRange.min}
             onValueChange={(nextTracking) => {
               editor.setSelectionProperty("tracking", nextTracking);
             }}

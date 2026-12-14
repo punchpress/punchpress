@@ -1,8 +1,4 @@
-import {
-  type CommentPin,
-  type Editor,
-  getCommentAnchorPoint,
-} from "@punchpress/engine";
+import type { CommentPin, Editor } from "@punchpress/engine";
 import type { CommentAnchor } from "@punchpress/punch-schema";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
@@ -34,7 +30,7 @@ export const useAnchorHostPoint = (
 ) => {
   const editor = useEditor();
   useEditorViewportValue(getCameraKey);
-  const point = anchor ? getCommentAnchorPoint(editor, anchor) : null;
+  const point = anchor ? editor.getCommentAnchorPoint(anchor) : null;
   return point ? toHostPoint(editor, point) : null;
 };
 

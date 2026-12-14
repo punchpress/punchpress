@@ -1,18 +1,4 @@
-import {
-  buildAppearanceObjects,
-  type Editor,
-  format,
-  getLeafEffectPresentation,
-  getNodeAppearance,
-  getNodeLocalMatrix,
-  getNodeLocalTransformBounds,
-  getNodeRotation,
-  getNodeScaleX,
-  getNodeScaleY,
-  getNodeX,
-  getNodeY,
-  getPrimaryPaint,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { CanvasRasterImage } from "../raster/canvas-raster-image";
 import { CanvasAppearanceObjects } from "./canvas-appearance-objects";
 import { CanvasEffectOwner } from "./canvas-effect-owner";
@@ -29,10 +15,11 @@ export const getNodeOpacity = (
 };
 
 const getSvgNodeTransformBounds = (editor: Editor, node: EditorNode) => {
-  return getNodeLocalTransformBounds(editor, node.id);
+  return editor.getNodeLocalTransformBounds(node.id);
 };
 
 const getSvgNodeTransform = (
+  editor: Editor,
   node: EditorNode,
   bbox:
     | {
@@ -46,19 +33,7 @@ const getSvgNodeTransform = (
     | null
     | undefined
 ) => {
-  const x = getNodeX(node) || 0;
-  const y = getNodeY(node) || 0;
-  const rotation = getNodeRotation(node) || 0;
-  const scaleX = getNodeScaleX(node) ?? 1;
-  const scaleY = getNodeScaleY(node) ?? 1;
-
-  if (!(bbox && (x || y || rotation || scaleX !== 1 || scaleY !== 1))) {
-    return null;
-  }
-
-  const matrix = getNodeLocalMatrix(node, bbox);
-
-  return `matrix(${format(matrix.a)} ${format(matrix.b)} ${format(matrix.c)} ${format(matrix.d)} ${format(matrix.e)} ${format(matrix.f)})`;
+  return editor.getNodeSvgMatrixTransform(node, bbox);
 };
 
 export const getGroupNodeRenderTree = (
@@ -82,6 +57,7 @@ export const getGroupNodeRenderTree = (
             key: childNode.id,
             opacity: getNodeOpacity(childNode),
             transform: getSvgNodeTransform(
+              editor,
               childNode,
               getSvgNodeTransformBounds(editor, childNode)
             ),
@@ -97,8 +73,8 @@ export const getGroupNodeRenderTree = (
         return [
           {
             ...fallbackText,
-            ...getPrimaryPaint(getNodeAppearance(childNode)),
-            effects: getLeafEffectPresentation(
+            ...editor.getNodePrimaryPaint(childNode),
+            effects: editor.getLeafEffectPresentation(
               editor.getPaintNode(childNode.id) || childNode,
               geometry ??
                 ({
@@ -109,7 +85,7 @@ export const getGroupNodeRenderTree = (
             ),
             key: childNode.id,
             opacity: getNodeOpacity(childNode),
-            transform: getSvgNodeTransform(childNode, geometry?.bbox),
+            transform: getSvgNodeTransform(editor, childNode, geometry?.bbox),
             type: "fallback-text",
           },
         ];
@@ -127,7 +103,7 @@ export const getGroupNodeRenderTree = (
             nodeId: childNode.id,
             opacity: getNodeOpacity(childNode),
             src: childNode.src ?? "",
-            transform: getSvgNodeTransform(childNode, geometry.bbox),
+            transform: getSvgNodeTransform(editor, childNode, geometry.bbox),
             type: "image",
             width: childNode.width,
           },
@@ -140,18 +116,17 @@ export const getGroupNodeRenderTree = (
 
       return [
         {
-          effects: getLeafEffectPresentation(
+          effects: editor.getLeafEffectPresentation(
             editor.getPaintNode(childNode.id) || childNode,
             geometry
           ),
           key: childNode.id,
-          objects: buildAppearanceObjects(
+          objects: editor.buildAppearanceObjects(
             editor.getPaintNode(childNode.id),
-            geometry,
-            (id) => editor.getPaintNode(id)
+            geometry
           ),
           opacity: getNodeOpacity(childNode),
-          transform: getSvgNodeTransform(childNode, geometry.bbox),
+          transform: getSvgNodeTransform(editor, childNode, geometry.bbox),
           type: "objects",
         },
       ];

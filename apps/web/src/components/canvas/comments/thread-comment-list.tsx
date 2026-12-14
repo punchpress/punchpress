@@ -1,4 +1,3 @@
-import { getCommentAuthorName, isAgentAuthorId } from "@punchpress/engine";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useCommentRevision } from "./use-comment-pins";
 
@@ -16,9 +15,9 @@ export const ThreadCommentList = ({ threadId }: { threadId: string }) => {
         <li className="flex flex-col gap-0.5" key={comment.id}>
           <div className="flex items-center gap-1.5">
             <span className="font-semibold">
-              {getCommentAuthorName(editor, comment)}
+              {editor.getCommentAuthorName(comment)}
             </span>
-            {isAgentAuthorId(comment.authorId) ? (
+            {editor.isAgentAuthorId(comment.authorId) ? (
               <span className="rounded-(--chrome-radius) bg-(--info)/14 px-1 text-[10px] font-medium tracking-wide text-(--info-foreground) uppercase">
                 Agent
               </span>

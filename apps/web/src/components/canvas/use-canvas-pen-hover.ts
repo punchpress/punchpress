@@ -1,15 +1,16 @@
-import { type Editor, round, type ToolId } from "@punchpress/engine";
+import type { Editor, ToolId } from "@punchpress/engine";
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
   useRef,
 } from "react";
+import { resolveVectorPenHoverAction } from "@/editor-react/vector-path-bridge";
+import { round } from "@/lib/math";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorPenHoverSync } from "../../editor-react/use-editor-pen-hover-sync";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getCanvasClientPoint } from "./canvas-client-point";
-import { resolveVectorPenHoverAction } from "./canvas-overlay/vector-path/pen-hover";
 
 interface UseCanvasPenHoverOptions {
   activeTool: ToolId;

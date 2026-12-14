@@ -1,9 +1,10 @@
-import { type Editor, round } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useRef,
 } from "react";
+import { round } from "@/lib/math";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useTargetEvent } from "../../platform/use-target-event";

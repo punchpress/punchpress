@@ -1,4 +1,4 @@
-import { PERF_SPANS } from "@punchpress/engine";
+import { PERF_SPANS } from "@/performance/telemetry";
 import type {
   PerformanceHudSnapshot,
   PerformanceSecondBucket,

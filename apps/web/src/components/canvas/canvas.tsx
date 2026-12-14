@@ -1,11 +1,4 @@
-import {
-  MAX_ZOOM,
-  MIN_ZOOM,
-  measurePerf,
-  PERF_SPANS,
-  round,
-  type ToolId,
-} from "@punchpress/engine";
+import type { ToolId } from "@punchpress/engine";
 import {
   type PointerEvent as ReactPointerEvent,
   Profiler,
@@ -14,6 +7,8 @@ import {
   useState,
 } from "react";
 import InfiniteViewer from "react-infinite-viewer";
+import { round } from "@/lib/math";
+import { measurePerf, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useComponents } from "../../embed/components-context";
@@ -252,7 +247,7 @@ export const Canvas = () => {
           useMouseDrag={spacePressed || activeTool === "hand"}
           useWheelPinch={false}
           useWheelScroll
-          zoomRange={[MIN_ZOOM, MAX_ZOOM]}
+          zoomRange={[editor.minZoom, editor.maxZoom]}
         >
           <div
             className="relative h-full w-full overflow-visible border-0 bg-transparent shadow-none"

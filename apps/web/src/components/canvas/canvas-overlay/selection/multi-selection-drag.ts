@@ -1,8 +1,9 @@
-import { type Editor, hasPointerMovedAtLeast } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from "react";
+import { hasPointerMovedAtLeast } from "@/editor-react/pointer-gesture";
 import {
   attachCanvasGestureEvents,
   type GesturePointer,

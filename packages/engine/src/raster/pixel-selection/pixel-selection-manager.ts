@@ -26,6 +26,7 @@ import {
   getLayerMaskSelection,
   getSelectionCoverage as getPixelSelectionCoverage,
 } from "./mask-selection";
+import { MODIFY_LIMITS, type ModifyCommand } from "./modify";
 import {
   copyPixels,
   createLayerFromSelection,
@@ -115,15 +116,36 @@ export class PixelSelectionManager extends PixelSelectionOperations {
     return getPixelSelectionCoverage(this.editor, nodeId);
   }
 
+  getModifyLimits(command: ModifyCommand) {
+    return MODIFY_LIMITS[command];
+  }
+
   loadMask(
     nodeId: string | null = this.editor.activeLayerId,
-    { mode = "replace" }: { mode?: SelectionMode } = {}
+    {
+      altKey = false,
+      mode,
+      shiftKey = false,
+    }: {
+      altKey?: boolean;
+      mode?: SelectionMode;
+      shiftKey?: boolean;
+    } = {}
   ) {
+    const resolvedMode: SelectionMode =
+      mode ??
+      (shiftKey && altKey
+        ? "intersect"
+        : shiftKey
+          ? "add"
+          : altKey
+            ? "subtract"
+            : "replace");
     const loaded = nodeId ? getLayerMaskSelection(this.editor, nodeId) : null;
     return loaded
       ? this.set(loaded.mask, {
           historyName: "load selection",
-          mode,
+          mode: resolvedMode,
           planeId: loaded.plane.id,
         })
       : false;

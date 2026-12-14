@@ -1,4 +1,4 @@
-import { type Editor, getModifierMode } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { createContext, useContext } from "react";
 import { LinkIcon } from "@/components/icons/editing";
 import { IndentIcon } from "@/components/icons/navigation";
@@ -130,7 +130,8 @@ const MaskThumbnail = () => {
 
         if (event.metaKey || event.ctrlKey) {
           editor.pixelSelection.loadMask(nodeId, {
-            mode: getModifierMode(event.shiftKey, event.altKey, "replace"),
+            altKey: event.altKey,
+            shiftKey: event.shiftKey,
           });
           return;
         }

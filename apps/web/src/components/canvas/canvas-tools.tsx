@@ -1,8 +1,4 @@
-import {
-  ARTBOARD_HEIGHT,
-  ARTBOARD_WIDTH,
-  type Editor,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import {
   ArtboardIcon,
   BrushIcon,
@@ -100,25 +96,5 @@ export const LASSO_OPTIONS = [
 export const ARTBOARD_ICON = ArtboardIcon;
 
 export const addArtboardToCurrentView = (editor: Editor) => {
-  const shouldFitArtboard = editor.nodes.every((node) => node.type === "empty");
-  const viewportCenter = editor.getViewportCenter() || {
-    x: ARTBOARD_WIDTH / 2,
-    y: ARTBOARD_HEIGHT / 2,
-  };
-  const origin = {
-    x: viewportCenter.x - ARTBOARD_WIDTH / 2,
-    y: viewportCenter.y - ARTBOARD_HEIGHT / 2,
-  };
-  const nodeId = editor.addArtboardNode(origin);
-
-  if (!nodeId) {
-    return;
-  }
-
-  if (shouldFitArtboard) {
-    editor.scheduleViewportFocus([nodeId], {
-      paddingX: ARTBOARD_WIDTH * 0.1,
-      paddingY: ARTBOARD_HEIGHT * 0.1,
-    });
-  }
+  editor.addArtboardInCurrentView();
 };

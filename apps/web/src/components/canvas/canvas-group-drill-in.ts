@@ -1,4 +1,4 @@
-import { type Editor, isGroupNode } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 
 export const drillIntoGroupSelection = (editor: Editor, nodeId: string) => {
   const selectionTargetNodeId = editor.getSelectionTargetNodeId(nodeId);
@@ -6,7 +6,7 @@ export const drillIntoGroupSelection = (editor: Editor, nodeId: string) => {
     ? editor.getNode(selectionTargetNodeId)
     : null;
 
-  if (!isGroupNode(selectionTargetNode)) {
+  if (!(selectionTargetNode && editor.isGroupNode(selectionTargetNode.id))) {
     return false;
   }
 

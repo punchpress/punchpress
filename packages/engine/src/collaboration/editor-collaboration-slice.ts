@@ -6,14 +6,17 @@ import type {
   InstancePresenceRecord,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getCollaborators } from "./collaborators";
+import { getCollaborators, isCursorInViewport } from "./collaborators";
+import { getAnchorPinPoint } from "./comments/anchor-geometry";
 import * as commentMutations from "./comments/comment-mutations";
 import { type CommentPin, getCommentPins } from "./comments/comment-pins";
 import {
   type CommentThreadStatus,
+  getCommentAuthorName,
   getLiveCommentThreads,
   getThreadComments,
   getThreadStatus,
+  isAgentAuthorId,
 } from "./comments/comment-store";
 import {
   type PointerPoint,
@@ -27,9 +30,13 @@ export interface EditorCollaborationSlice {
   deleteThread(threadId: string): void;
   editComment(commentId: string, body: string): void;
   getCollaborators(): InstancePresenceRecord[];
+  getCommentAnchorPoint(anchor: CommentAnchor): { x: number; y: number } | null;
+  getCommentAuthorName(comment: CommentRecord): string;
   getCommentPins(): CommentPin[];
   getCommentThreads(status?: CommentThreadStatus): CommentThreadRecord[];
   getThreadComments(threadId: string): CommentRecord[];
+  isAgentAuthorId(authorId: string): boolean;
+  isCursorInViewport(cursor: { x: number; y: number }): boolean;
   moveThread(threadId: string, anchor: CommentAnchor): void;
   openThread(threadId: string | null): void;
   readonly pointer: PointerPoint | null;
@@ -72,6 +79,22 @@ export const editorCollaborationSlice: EditorCollaborationSlice &
 
   getCollaborators() {
     return getCollaborators(this);
+  },
+
+  isCursorInViewport(cursor) {
+    return isCursorInViewport(this, cursor);
+  },
+
+  getCommentAnchorPoint(anchor) {
+    return getAnchorPinPoint(this, anchor);
+  },
+
+  getCommentAuthorName(comment) {
+    return getCommentAuthorName(this, comment);
+  },
+
+  isAgentAuthorId(authorId) {
+    return isAgentAuthorId(authorId);
   },
 
   getCommentThreads(status) {

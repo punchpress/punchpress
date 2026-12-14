@@ -1,10 +1,5 @@
-import {
-  type Editor,
-  getNodeLocalMatrix,
-  getRasterPixelFootprint,
-  multiplyMatrix,
-  type RasterPixelFootprintOptions,
-} from "@punchpress/engine";
+import type { Editor, RasterPixelFootprintOptions } from "@punchpress/engine";
+import { multiplyMatrix2D } from "@/lib/math";
 import { getPixelGridPreviewNode } from "../canvas-pixel-grid-math";
 
 const LOCAL_BOUNDS = {
@@ -72,9 +67,9 @@ export const getRasterRenderScale = (
 
   const matrix = renderChain.reduce(
     (currentMatrix, renderNode) =>
-      multiplyMatrix(
+      multiplyMatrix2D(
         currentMatrix,
-        getNodeLocalMatrix(renderNode, LOCAL_BOUNDS)
+        editor.getNodeLocalMatrix(renderNode, LOCAL_BOUNDS)
       ),
     { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
   );
@@ -104,7 +99,7 @@ export const getRasterPresentationFootprint = (
 ) => {
   const scale = getRasterRenderScale(editor, nodeId, renderRootNodeId);
 
-  return getRasterPixelFootprint({
+  return editor.getRasterPixelFootprint({
     displayedHeight,
     displayedWidth,
     sampleHeight,

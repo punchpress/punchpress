@@ -1,10 +1,4 @@
-import {
-  buildAppearanceObjects,
-  type Editor,
-  getLeafEffectPresentation,
-  getNodeAppearance,
-  getPrimaryPaint,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { getGroupNodeArtState, getNodeOpacity } from "./node-render-tree";
 
 type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
@@ -84,7 +78,7 @@ export const selectNodeArtState = (
     effects:
       node.type === "image"
         ? null
-        : getLeafEffectPresentation(
+        : editor.getLeafEffectPresentation(
             paintNode,
             geometry ??
               ({
@@ -93,17 +87,13 @@ export const selectNodeArtState = (
                 ready: false,
               } as NonNullable<typeof geometry>)
           ),
-    fallbackPaint: fallbackText
-      ? getPrimaryPaint(getNodeAppearance(paintNode))
-      : null,
+    fallbackPaint: fallbackText ? editor.getNodePrimaryPaint(paintNode) : null,
     fallbackText,
     image: node.type === "image" ? node : null,
     isEditing: state.editingNodeId === nodeId && !isEditingText,
     isEditingText,
     isInteractionProxy: false,
-    objects: buildAppearanceObjects(paintNode, geometry, (id) =>
-      editor.getPaintNode(id)
-    ),
+    objects: editor.buildAppearanceObjects(paintNode, geometry),
     opacity: getNodeOpacity(node),
     ready: Boolean(geometry?.ready),
     renderTree: null,
