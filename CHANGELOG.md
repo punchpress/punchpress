@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.16.0 - 2026-12-14
+
+- Open files now appear as thumbnails. Click one to reveal its name and switch to that design. Your tabs stay in the order you opened them.
+- Thumbnails update as you edit, even before you save.
+- Click the Punch Press logo in the top left to return Home or open Scratchpad.
+
 ## v0.15.1 - 2026-12-14
 
 - Your artwork now reaches the top of the editor. Only the tabs and controls cover the canvas.
