@@ -1,6 +1,7 @@
 import { isCursorInViewport } from "@punchpress/engine";
 import type { InstancePresenceRecord } from "@punchpress/punch-schema";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
+import { useCursorGlide } from "../../../platform/collaboration/use-cursor-glide";
 
 export const CollaboratorCursor = ({
   presence,
@@ -9,42 +10,64 @@ export const CollaboratorCursor = ({
   presence: InstancePresenceRecord;
   zoom: number;
 }) => {
-  const { color, cursor, kind, userId, userName } = presence;
+  const { cursor } = presence;
   const isVisible = useEditorViewportValue((editor) =>
     cursor ? isCursorInViewport(editor, cursor) : false
   );
 
-  if (!(cursor && isVisible)) {
-    return null;
-  }
+  return cursor && isVisible ? (
+    <VisibleCursor
+      cursor={cursor}
+      key={presence.kind}
+      presence={presence}
+      zoom={zoom}
+    />
+  ) : null;
+};
 
+const VisibleCursor = ({
+  cursor,
+  presence,
+  zoom,
+}: {
+  cursor: NonNullable<InstancePresenceRecord["cursor"]>;
+  presence: InstancePresenceRecord;
+  zoom: number;
+}) => {
+  const { color, kind, userId, userName } = presence;
+  const { root, tip, label } = useCursorGlide(cursor, kind, zoom);
   return (
     <div
-      className={`absolute top-0 left-0 origin-top-left ${kind === "agent" ? "transition-transform duration-300 ease-out" : ""}`}
+      className="absolute top-0 left-0"
       data-collaborator-cursor={userId}
-      style={{
-        transform: `translate(${cursor.x}px, ${cursor.y}px) scale(${1 / zoom})`,
-      }}
+      ref={root}
     >
-      <svg aria-hidden="true" className="overflow-visible" height="1" width="1">
-        <g fill="rgba(0,0,0,.2)" transform="translate(-11,-9)">
-          <path d="m12 24.4219v-16.015l11.591 11.619h-6.781l-.411.124z" />
-          <path d="m21.0845 25.0962-3.605 1.535-4.682-11.089 3.686-1.553z" />
-        </g>
-        <g fill="white" transform="translate(-12,-10)">
-          <path d="m12 24.4219v-16.015l11.591 11.619h-6.781l-.411.124z" />
-          <path d="m21.0845 25.0962-3.605 1.535-4.682-11.089 3.686-1.553z" />
-        </g>
-        <g fill={color} transform="translate(-12,-10)">
-          <path d="m19.751 24.4155-1.844.774-3.1-7.374 1.841-.775z" />
-          <path d="m13 10.814v11.188l2.969-2.866.428-.139h4.768z" />
-        </g>
-      </svg>
       <div
-        className="absolute top-4 left-[13px] max-w-[120px] overflow-hidden rounded-[3px] px-1.5 py-[3px] text-[12px] leading-none font-medium text-ellipsis whitespace-nowrap text-white"
-        style={{ backgroundColor: color }}
+        className="origin-top-left"
+        style={{ transform: `scale(${1 / zoom})` }}
       >
-        {userName}
+        <svg
+          aria-hidden="true"
+          className="absolute -top-[2px] -left-[10px] origin-[10px_2px] overflow-visible drop-shadow-[0_1px_1px_rgba(7,18,55,0.27)]"
+          height="24"
+          ref={tip}
+          width="20"
+        >
+          <path
+            d="M9 2.5Q10 .5 11 2.5L19 21Q19.5 23 17.5 22L10 19L2.5 22Q.5 23 1 21Z"
+            fill={color}
+            stroke="white"
+            strokeLinejoin="round"
+            strokeWidth="2"
+          />
+        </svg>
+        <div
+          className="w-max max-w-[120px] truncate rounded-[10px] rounded-tl-[5px] px-2 pt-[3px] pb-1 text-[12px] leading-[15px] font-semibold text-white shadow-sm"
+          ref={label}
+          style={{ backgroundColor: color }}
+        >
+          {userName}
+        </div>
       </div>
     </div>
   );
