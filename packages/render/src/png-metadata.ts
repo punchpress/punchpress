@@ -2,7 +2,11 @@ const PNG_SIGNATURE_LENGTH = 8;
 const IHDR_CHUNK_LENGTH = 8 + 13 + 4;
 const METERS_PER_INCH = 0.0254;
 
-export const addPngMetadata = (png: Uint8Array, dpi: number) => {
+export const addPngMetadata = (
+  png: Uint8Array,
+  dpi: number,
+  colorSpace: PredefinedColorSpace = "srgb"
+) => {
   const insertAt = PNG_SIGNATURE_LENGTH + IHDR_CHUNK_LENGTH;
   const pixelsPerMeter = Math.round(dpi / METERS_PER_INCH);
   const phys = new Uint8Array(9);
@@ -13,7 +17,11 @@ export const addPngMetadata = (png: Uint8Array, dpi: number) => {
 
   const chunks = [createChunk("pHYs", phys)];
 
-  if (!(hasChunk(png, "sRGB") || hasChunk(png, "iCCP"))) {
+  const hasIccProfile = hasChunk(png, "iCCP");
+  if (colorSpace === "display-p3" && !hasIccProfile) {
+    throw new Error("The PNG encoder did not embed a Display P3 profile.");
+  }
+  if (!hasIccProfile && !hasChunk(png, "sRGB")) {
     chunks.push(createChunk("sRGB", new Uint8Array([0])));
   }
 

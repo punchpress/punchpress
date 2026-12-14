@@ -1,14 +1,45 @@
 export interface RasterizeSvgOptions {
+  colorSpace?: PredefinedColorSpace;
   fill?: string | null;
   height: number;
   mimeType: "image/jpeg" | "image/png";
   quality?: number;
+  resampling?: "auto" | "smooth" | "pixelated";
   svg: string;
   width: number;
 }
 
 export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
-  const { fill = null, height, mimeType, quality = 0.92, svg, width } = options;
+  const {
+    colorSpace = "srgb",
+    fill = null,
+    height,
+    mimeType,
+    quality = 0.92,
+    resampling = "auto",
+    svg,
+    width,
+  } = options;
+
+  const createContext = (pixelWidth: number, pixelHeight: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    const context = canvas.getContext("2d", { colorSpace });
+
+    if (!context) {
+      throw new Error("Could not create an image canvas.");
+    }
+    if (
+      colorSpace === "display-p3" &&
+      context.getContextAttributes?.().colorSpace !== colorSpace
+    ) {
+      throw new Error("This browser does not support Display P3 export.");
+    }
+
+    return context;
+  };
+
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 
   try {
@@ -16,27 +47,35 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
     image.src = url;
     await image.decode();
 
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d", { colorSpace: "srgb" });
-
-    if (!context) {
-      throw new Error("Could not create an image canvas.");
-    }
+    const context = createContext(width, height);
 
     if (fill) {
       context.fillStyle = fill;
       context.fillRect(0, 0, width, height);
     }
 
+    const sourceWidth = image.naturalWidth;
+    const sourceHeight = image.naturalHeight;
+    let source: CanvasImageSource = image;
+    if (
+      resampling !== "auto" &&
+      sourceWidth > 0 &&
+      sourceHeight > 0 &&
+      (sourceWidth !== width || sourceHeight !== height)
+    ) {
+      const native = createContext(sourceWidth, sourceHeight);
+      native.drawImage(image, 0, 0, sourceWidth, sourceHeight);
+      source = native.canvas;
+    }
+
+    context.imageSmoothingEnabled = resampling !== "pixelated";
     context.imageSmoothingQuality = "high";
-    context.drawImage(image, 0, 0, width, height);
+    context.drawImage(source, 0, 0, width, height);
 
     return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
+      context.canvas.toBlob(
         (blob) => {
-          if (blob) {
+          if (blob?.type === mimeType) {
             resolve(blob);
             return;
           }

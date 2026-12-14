@@ -8,6 +8,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./jpeg-metadata": "./src/jpeg-metadata.ts",
     "./png-metadata": "./src/png-metadata.ts",
     "./rasterize-svg": "./src/rasterize-svg.ts"
   },
