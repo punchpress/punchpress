@@ -146,9 +146,9 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
         },
       ]);
       editor.selection.select("empty-1");
-      editor.setActiveTool("brush");
+      editor.tools.setActive("brush");
 
-      const session = editor.dispatchNodePointerDown({
+      const session = editor.tools.dispatchNodePointerDown({
         node: frame,
         point: { x: 200, y: 200 },
       });
@@ -176,9 +176,9 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
 
       editor.nodes.insert([frame]);
       editor.selection.select(frame.id);
-      editor.setActiveTool("brush");
+      editor.tools.setActive("brush");
 
-      const session = editor.dispatchNodePointerDown({
+      const session = editor.tools.dispatchNodePointerDown({
         node: frame,
         point: { x: 150, y: 150 },
       });
@@ -205,27 +205,27 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
 
       editor.nodes.insert([frame]);
       editor.selection.select(frame.id);
-      editor.setActiveTool("brush");
+      editor.tools.setActive("brush");
 
-      const firstStroke = editor.dispatchNodePointerDown({
+      const firstStroke = editor.tools.dispatchNodePointerDown({
         node: frame,
         point: { x: 100, y: 100 },
       });
       await firstStroke?.complete({ point: { x: 140, y: 120 } });
 
       // First serialize encodes the painted layer once.
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(1);
       expect(counters[PERF_COUNTERS.rasterSurfaceEncodeCount]).toBe(1);
 
       // Second serialize with no pixel changes MUST reuse the cached snapshot.
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(1);
       expect(counters[PERF_COUNTERS.rasterSurfaceEncodeCount]).toBe(1);
 
       // Adding a new empty layer does not mutate the painted layer's pixels.
       editor.nodes.addEmptyLayer();
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(1);
 
       // Painting another stroke on the raster layer invalidates the cache.
@@ -235,29 +235,29 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
         return;
       }
       editor.selection.select(rasterNode.id);
-      const secondStroke = editor.dispatchNodePointerDown({
+      const secondStroke = editor.tools.dispatchNodePointerDown({
         node: rasterNode,
         point: { x: 200, y: 200 },
       });
       await secondStroke?.complete({ point: { x: 250, y: 220 } });
 
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(2);
 
       // Undo mutates the canvas pixels back, invalidating the cache again.
       editor.history.undo();
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(3);
 
       // Another serialize immediately after undo reuses the new cached snapshot.
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
       expect(counts.encodeCanvas).toBe(3);
 
       // Concurrent serializations on a newly mutated surface must coalesce to ONE encode.
       editor.history.redo();
       await Promise.all([
-        editor.serializeDocumentAsync(),
-        editor.serializeDocumentAsync(),
+        editor.document.serializeAsync(),
+        editor.document.serializeAsync(),
       ]);
       expect(counts.encodeCanvas).toBe(4);
     });

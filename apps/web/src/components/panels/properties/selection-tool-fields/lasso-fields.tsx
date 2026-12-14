@@ -41,7 +41,9 @@ export const LassoFields = () => {
     <>
       <ToolVariantField
         onChange={(key) => {
-          editor.setSelectionToolSettings({ lassoKind: key as LassoKind });
+          editor.tools.setSelectionToolSettings({
+            lassoKind: key as LassoKind,
+          });
         }}
         value={lassoKind}
         variants={LASSO_OPTIONS}
@@ -67,7 +69,7 @@ const MagneticLassoFields = () => {
         max={field.range.max}
         min={field.range.min}
         onValueChange={(value) => {
-          editor.setSelectionToolSettings({
+          editor.tools.setSelectionToolSettings({
             magnetic: { ...magnetic, [field.key]: value / field.scale },
           });
         }}

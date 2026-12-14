@@ -42,8 +42,8 @@ test("Delete on a moved Frame-child Raster keeps its painted Canvas and maps thr
   editor.mount();
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setActiveTool("brush");
-  await editor.currentTool
+  editor.tools.setActive("brush");
+  await editor.tools.current
     .onNodePointerDown({ node: raster, point: { x: 50, y: 50 } })
     ?.complete({ point: { x: 52, y: 50 } });
   const painted = runtime.getPresentation(raster.id)?.canvas;
@@ -51,7 +51,7 @@ test("Delete on a moved Frame-child Raster keeps its painted Canvas and maps thr
   editor.nodes.update(raster.id, {
     transform: { ...editor.nodes.get(raster.id).transform, x: 150 },
   });
-  editor.setActiveTool("marquee");
+  editor.tools.setActive("marquee");
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 160, y: 10 });
   pressKey(editor, "Backspace");
   await settle();

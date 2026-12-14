@@ -54,15 +54,15 @@ const handleLayerDoubleClick = ({
     node.type === "text" &&
     editor.nodes.getEditCapabilities(nodeId)?.canEditText
   ) {
-    editor.startEditing(node);
+    editor.tools.textEditing.start(node);
     return;
   }
 
   if (
     editor.nodes.getEditCapabilities(nodeId)?.requiresPathEditing &&
-    editor.startPathEditing(nodeId)
+    editor.tools.pathEditing.start(nodeId)
   ) {
-    editor.setActiveTool("node");
+    editor.tools.setActive("node");
   }
 };
 
@@ -127,15 +127,15 @@ export const LayerTreeRow = memo(function LayerTreeRow({
       return;
     }
 
-    if (layer.node.type === "path" && editor.activeTool === "node") {
-      if (editor.startPathEditing(nodeId)) {
-        editor.setActiveTool("node");
+    if (layer.node.type === "path" && editor.tools.active === "node") {
+      if (editor.tools.pathEditing.start(nodeId)) {
+        editor.tools.setActive("node");
       }
       return;
     }
 
-    if (layer.node.type === "path" && editor.pathEditingNodeId) {
-      editor.startPathEditing(nodeId);
+    if (layer.node.type === "path" && editor.tools.pathEditing.nodeId) {
+      editor.tools.pathEditing.start(nodeId);
       return;
     }
 

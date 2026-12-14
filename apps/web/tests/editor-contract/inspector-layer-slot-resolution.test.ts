@@ -279,11 +279,11 @@ describe("inspector structure", () => {
 
   test("corner inspection is reused until the inspected node changes", () => {
     const editor = load([shape("a")], ["a"]);
-    const first = editor.getPathEditingInspectorState("a");
+    const first = editor.tools.pathEditing.getInspectorState("a");
 
-    expect(editor.getPathEditingInspectorState("a")).toBe(first);
+    expect(editor.tools.pathEditing.getInspectorState("a")).toBe(first);
 
     editor.nodes.updateMany(["a"], (node) => ({ ...node, width: 300 }));
-    expect(editor.getPathEditingInspectorState("a")).not.toBe(first);
+    expect(editor.tools.pathEditing.getInspectorState("a")).not.toBe(first);
   });
 });

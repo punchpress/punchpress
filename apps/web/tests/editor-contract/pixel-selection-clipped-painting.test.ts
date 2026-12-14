@@ -49,8 +49,8 @@ const createScene = () => {
 
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setBrushSettings({ size: 4, smoothing: 0 }, "brush");
-  editor.setActiveTool("brush");
+  editor.tools.setBrushSettings({ size: 4, smoothing: 0 }, "brush");
+  editor.tools.setActive("brush");
   return { editor, strokes };
 };
 
@@ -59,7 +59,10 @@ const paint = async (
   from: { x: number; y: number },
   to: { x: number; y: number }
 ) => {
-  const session = editor.dispatchCanvasPointerDown({ event: {}, point: from });
+  const session = editor.tools.dispatchCanvasPointerDown({
+    event: {},
+    point: from,
+  });
 
   session.update({ dragDistancePx: 20, point: to });
   await session.complete({ dragDistancePx: 20, point: to });

@@ -230,7 +230,7 @@ const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
   ...appearanceMaxStackBenchmark,
   defaultOptions: { ...appearanceMaxStackBenchmark.defaultOptions, frames: 1 },
   description:
-    "Exports the appearance-max-stack document once (`editor.exportDocument()`); read total frame time as export latency.",
+    "Exports the appearance-max-stack document once (`editor.document.export()`); read total frame time as export latency.",
   id: "appearance-max-stack-export",
   label: "Appearance Max Stack Export",
   setup: async (context) => {
@@ -239,7 +239,7 @@ const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
     await context.waitForFrames(4);
   },
   run: async ({ editor }) => {
-    await editor.exportDocument();
+    await editor.document.export();
   },
 };
 

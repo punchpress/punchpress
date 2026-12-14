@@ -42,7 +42,7 @@ export const error = (message: string): never => {
 };
 
 export const assertNotEditingText = (editor: Editor) => {
-  if (editor.editingNodeId) {
+  if (editor.tools.textEditing.nodeId) {
     throw new AgentToolError(
       "busy: the person is editing text; retry shortly."
     );

@@ -25,11 +25,11 @@ describe("Brush size controls", () => {
   test("brush size accepts large values up to the engine limit", () => {
     const editor = new Editor();
 
-    editor.setBrushSettings({ size: 1000 }, "eraser");
-    expect(editor.getBrushToolSettings("eraser")?.size).toBe(1000);
+    editor.tools.setBrushSettings({ size: 1000 }, "eraser");
+    expect(editor.tools.getBrushSettings("eraser")?.size).toBe(1000);
 
-    editor.setBrushSettings({ size: 90_000 }, "eraser");
-    expect(editor.getBrushToolSettings("eraser")?.size).toBe(
+    editor.tools.setBrushSettings({ size: 90_000 }, "eraser");
+    expect(editor.tools.getBrushSettings("eraser")?.size).toBe(
       BRUSH_SIZE_RANGE.max
     );
     expect(BRUSH_SIZE_RANGE.max).toBe(5000);
@@ -38,9 +38,9 @@ describe("Brush size controls", () => {
   test("stepping brush size snaps to coarser steps as the brush grows", () => {
     const editor = new Editor();
     const stepFrom = (size: number, direction: 1 | -1) => {
-      editor.setBrushSettings({ size }, "brush");
-      editor.stepBrushSize(direction, "brush");
-      return editor.getBrushToolSettings("brush")?.size;
+      editor.tools.setBrushSettings({ size }, "brush");
+      editor.tools.stepBrushSize(direction, "brush");
+      return editor.tools.getBrushSettings("brush")?.size;
     };
 
     expect(stepFrom(9, 1)).toBe(10);
@@ -60,19 +60,19 @@ describe("Brush size controls", () => {
     editor.nodes.addShape({ x: 400, y: 0 }, "polygon");
     expect(editor.selection.ids).toHaveLength(1);
     const nodeIds = editor.nodes.all.map((node) => node.id);
-    editor.setActiveTool("eraser");
-    editor.setBrushSettings({ size: 24 }, "eraser");
+    editor.tools.setActive("eraser");
+    editor.tools.setBrushSettings({ size: 24 }, "eraser");
 
     const grow = createKeyEvent("]", "BracketRight");
-    editor.handleCanvasShortcutKeyDown(grow.event, "]");
-    expect(editor.getBrushToolSettings("eraser")?.size).toBe(30);
+    editor.tools.handleCanvasShortcutKeyDown(grow.event, "]");
+    expect(editor.tools.getBrushSettings("eraser")?.size).toBe(30);
     expect(grow.wasPrevented()).toBe(true);
 
-    editor.handleCanvasShortcutKeyDown(
+    editor.tools.handleCanvasShortcutKeyDown(
       createKeyEvent("[", "BracketLeft").event,
       "["
     );
-    expect(editor.getBrushToolSettings("eraser")?.size).toBe(20);
+    expect(editor.tools.getBrushSettings("eraser")?.size).toBe(20);
     expect(editor.nodes.all.map((node) => node.id)).toEqual(nodeIds);
   });
 });

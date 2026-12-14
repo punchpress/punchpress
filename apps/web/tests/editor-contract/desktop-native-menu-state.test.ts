@@ -192,7 +192,7 @@ describe("desktop native menu state", () => {
       selectedNodeType: "vector",
     });
 
-    editor.makeCompoundPath(["vector-node"]);
+    editor.document.paths.makeCompound(["vector-node"]);
 
     expect(getDesktopAppMenuState(editor, ["vector-node"])).toMatchObject({
       compoundOperation: {
@@ -205,7 +205,7 @@ describe("desktop native menu state", () => {
       selectedNodeType: "vector",
     });
 
-    editor.setVectorPathComposition("vector-node", "subtract");
+    editor.document.paths.setComposition("vector-node", "subtract");
 
     expect(getDesktopAppMenuState(editor, ["vector-node"])).toMatchObject({
       compoundOperation: {
@@ -215,7 +215,7 @@ describe("desktop native menu state", () => {
       },
     });
 
-    editor.startPathEditing("vector-node");
+    editor.tools.pathEditing.start("vector-node");
 
     expect(getDesktopAppMenuState(editor, editor.selection.ids)).toMatchObject({
       compoundOperation: {

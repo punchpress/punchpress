@@ -60,12 +60,12 @@ const seed = (editor: Editor, fixture: string) => {
   const shape = editor.selection.id;
   if (fixture === "text" || fixture === "document" || fixture === "character") {
     editor.nodes.addText({ x: 160, y: 240 });
-    editor.setEditingText("Peachy");
+    editor.tools.textEditing.setText("Peachy");
     if (fixture === "character") {
-      editor.setEditingSelection({ start: 1, end: 3 });
+      editor.tools.textEditing.setSelection({ start: 1, end: 3 });
       return;
     }
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
   }
   if (fixture === "document") {
     editor.selection.set([]);
@@ -86,7 +86,7 @@ const seedImage = (editor: Editor) => {
   canvas.width = 120;
   canvas.height = 80;
   canvas.getContext("2d")?.fillRect(0, 0, 120, 80);
-  editor.loadDocument(
+  editor.document.load(
     createPunchFileFromNodes([
       {
         id: "sample-image",
@@ -128,10 +128,10 @@ const configureSelection = (
     editor.appearance.masks.addVector("reveal", shape);
   }
   if (fixture === "path" || fixture === "point") {
-    editor.convertShapeToPath();
+    editor.document.paths.convertShape();
     if (fixture === "point") {
-      editor.startPathEditing(editor.selection.id);
-      editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
+      editor.tools.pathEditing.start(editor.selection.id);
+      editor.tools.pathEditing.setPoint({ contourIndex: 0, segmentIndex: 1 });
     }
   }
   if (fixture === "depth") {
@@ -148,7 +148,7 @@ const configureSelection = (
     fixture === "magicWand" ||
     fixture === "quickSelection"
   ) {
-    editor.setActiveTool(fixture);
+    editor.tools.setActive(fixture);
   }
 };
 

@@ -520,13 +520,13 @@ describe("Editor selection properties", () => {
     loadNodes(editor, [createShapeNode("shape-node")]);
     editor.selection.select("shape-node");
     const polygonMax =
-      editor.getPathCornerRadiusSummary("shape-node")?.max || 0;
+      editor.document.paths.corners.getSummary("shape-node")?.max || 0;
 
     expect(editor.selection.setProperty("cornerRadius", 999)).toBe(true);
     expect(editor.selection.setProperty("shape", "star")).toBe(true);
 
     const nextNode = editor.nodes.get("shape-node");
-    const nextSummary = editor.getPathCornerRadiusSummary("shape-node");
+    const nextSummary = editor.document.paths.corners.getSummary("shape-node");
 
     expect(nextNode?.type).toBe("shape");
     expect(nextNode?.type === "shape" ? nextNode.shape : null).toBe("star");
@@ -545,7 +545,7 @@ describe("Editor selection properties", () => {
     loadNodes(editor, [createIrregularShapeNode("shape-node")]);
     editor.selection.select("shape-node");
     const maxCornerRadius =
-      editor.getPathCornerRadiusSummary("shape-node")?.max || 0;
+      editor.document.paths.corners.getSummary("shape-node")?.max || 0;
 
     const didApply = editor.selection.setProperty("cornerRadius", 999);
     const nextNode = editor.nodes.get("shape-node");

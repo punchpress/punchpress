@@ -13,7 +13,7 @@ import type { Bounds } from "./nodes/primitives/geometry-types";
 
 export const getEditorDebugDump = (editor: Editor) => {
   const state = editor.getState();
-  const serializedDocument = editor.serializeDocument();
+  const serializedDocument = editor.document.serialize();
   const document = JSON.parse(serializedDocument);
 
   return {
@@ -25,7 +25,7 @@ export const getEditorDebugDump = (editor: Editor) => {
       state: editor.nodes.fonts.bootstrapState,
     },
     document: {
-      isDirty: editor.isDirty,
+      isDirty: editor.document.isDirty,
       nodeCount: editor.nodes.all.length,
       serialized: serializedDocument,
       version: document.punchFileFormatVersion,

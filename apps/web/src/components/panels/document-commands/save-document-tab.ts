@@ -56,7 +56,7 @@ const persistShadowRecovery = async (
     return;
   }
 
-  const recovery = await editor.createShadowRecoverySnapshotAsync();
+  const recovery = await editor.document.createShadowRecoverySnapshotAsync();
   await saveShadowRecovery(key, recovery);
 };
 
@@ -66,10 +66,10 @@ export const saveDocumentTab = async ({
   writeFile = saveSvgDocumentFile,
   writeFolder = saveFolderWorkspace,
 }: SaveDocumentTabOptions) => {
-  const checkpoint = tab.editor.createDocumentSaveCheckpoint();
+  const checkpoint = tab.editor.document.createSaveCheckpoint();
 
   if (tab.storageKind === "folder") {
-    const bundle = await tab.editor.buildFolderWorkspaceAsync();
+    const bundle = await tab.editor.document.buildFolderWorkspaceAsync();
     const existingFolderHandle =
       typeof tab.fileHandle === "string" ||
       (tab.fileHandle &&
@@ -93,13 +93,13 @@ export const saveDocumentTab = async ({
       fileHandle: savedHandle,
       storageKind: "folder",
     });
-    tab.editor.markDocumentSaved(checkpoint);
+    tab.editor.document.markSaved(checkpoint);
     await persistShadowRecovery(tab.editor, savedHandle, result.folderName);
 
     return { copy: false, fileName: result.folderName };
   }
 
-  const svgContents = await tab.editor.saveDocumentSvgAsync();
+  const svgContents = await tab.editor.document.saveSvgAsync();
   const result = await writeFile(svgContents, tab.baseName, tab.fileHandle);
 
   if (result.canceled) {
@@ -112,7 +112,7 @@ export const saveDocumentTab = async ({
     fileHandle: savedHandle,
     storageKind: "svg",
   });
-  tab.editor.markDocumentSaved(checkpoint);
+  tab.editor.document.markSaved(checkpoint);
   await persistShadowRecovery(tab.editor, savedHandle, result.fileName);
 
   return { copy: false, fileName: result.fileName };
@@ -127,8 +127,8 @@ export const saveDocumentTabAsFolder = async ({
   updateIdentity: UpdateIdentity;
   writeFolder?: typeof saveFolderWorkspace;
 }) => {
-  const checkpoint = tab.editor.createDocumentSaveCheckpoint();
-  const bundle = await tab.editor.buildFolderWorkspaceAsync();
+  const checkpoint = tab.editor.document.createSaveCheckpoint();
+  const bundle = await tab.editor.document.buildFolderWorkspaceAsync();
   const result = await writeFolder(bundle, tab.baseName, null);
 
   if (result.canceled) {
@@ -141,7 +141,7 @@ export const saveDocumentTabAsFolder = async ({
     fileHandle: savedHandle,
     storageKind: "folder",
   });
-  tab.editor.markDocumentSaved(checkpoint);
+  tab.editor.document.markSaved(checkpoint);
   await persistShadowRecovery(tab.editor, savedHandle, result.folderName);
 
   return { copy: false, fileName: result.folderName };
@@ -156,7 +156,7 @@ export const saveDocumentTabAs = async ({
   tab: FileTab;
   updateIdentity: UpdateIdentity;
 }) => {
-  const checkpoint = tab.editor.createDocumentSaveCheckpoint();
+  const checkpoint = tab.editor.document.createSaveCheckpoint();
   const artboard = getImageExportArtboard(tab.editor);
   const formats: SaveFormat[] = artboard ? ["svg", "png", "jpg"] : ["svg"];
   const result = await saveFile({
@@ -167,7 +167,7 @@ export const saveDocumentTabAs = async ({
         return renderArtboardImage(tab.editor, artboard, format);
       }
 
-      return encodeSvgDocument(await tab.editor.saveDocumentSvgAsync());
+      return encodeSvgDocument(await tab.editor.document.saveSvgAsync());
     },
     formats,
   });
@@ -186,7 +186,7 @@ export const saveDocumentTabAs = async ({
     fileHandle: savedHandle,
     storageKind: "svg",
   });
-  tab.editor.markDocumentSaved(checkpoint);
+  tab.editor.document.markSaved(checkpoint);
   await persistShadowRecovery(tab.editor, savedHandle, result.fileName);
 
   return { copy: false, fileName: result.fileName };

@@ -46,11 +46,11 @@ describe("shape convert to path", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
-    expect(editor.canConvertShapeToPath(node.id)).toBe(true);
+    expect(editor.document.paths.canConvertShape(node.id)).toBe(true);
 
-    const didConvert = editor.convertShapeToPath(node.id);
+    const didConvert = editor.document.paths.convertShape(node.id);
     const pathNode = editor.nodes.get(node.id);
 
     expect(didConvert).toBe(true);
@@ -72,7 +72,7 @@ describe("shape convert to path", () => {
     expect("cornerRadius" in pathNode).toBe(false);
     expect(pathNode.segments).toHaveLength(8);
     expect(pathNode.segments.some(hasBezierHandle)).toBe(true);
-    expect(editor.pathEditingNodeId).toBe(null);
+    expect(editor.tools.pathEditing.nodeId).toBe(null);
     expect(editor.selection.ids).toEqual([node.id]);
   });
 });

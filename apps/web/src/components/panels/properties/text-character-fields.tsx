@@ -8,9 +8,10 @@ import { FieldPair, FieldRow } from "./field-primitives";
 const CHARACTER_RANGE = { max: 1000, min: -1000 };
 const CHARACTER_SCRUB_RANGE = { max: 300, min: -300 };
 
-const selectKerning = (editor: Editor) => editor.getCharacterStyle("kerning");
+const selectKerning = (editor: Editor) =>
+  editor.tools.textEditing.getCharacterStyle("kerning");
 const selectBaselineShift = (editor: Editor) =>
-  editor.getCharacterStyle("baselineShift");
+  editor.tools.textEditing.getCharacterStyle("baselineShift");
 const selectIsEditing = (_: Editor, state: { editingNodeId: string | null }) =>
   Boolean(state.editingNodeId);
 
@@ -32,7 +33,7 @@ export const TextCharacterFields = () => {
             max={CHARACTER_RANGE.max}
             min={CHARACTER_RANGE.min}
             onValueChange={(value) => {
-              editor.setCharacterStyle("kerning", value);
+              editor.tools.textEditing.setCharacterStyle("kerning", value);
             }}
             scrubMax={CHARACTER_SCRUB_RANGE.max}
             scrubMin={CHARACTER_SCRUB_RANGE.min}
@@ -48,7 +49,10 @@ export const TextCharacterFields = () => {
             max={CHARACTER_RANGE.max}
             min={CHARACTER_RANGE.min}
             onValueChange={(value) => {
-              editor.setCharacterStyle("baselineShift", value);
+              editor.tools.textEditing.setCharacterStyle(
+                "baselineShift",
+                value
+              );
             }}
             scrubMax={CHARACTER_SCRUB_RANGE.max}
             scrubMin={CHARACTER_SCRUB_RANGE.min}

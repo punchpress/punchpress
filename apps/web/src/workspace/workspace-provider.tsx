@@ -82,8 +82,8 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
 
-        scratchpadEditor.loadDocument(contents);
-        scratchpadEditor.markDocumentSaved();
+        scratchpadEditor.document.load(contents);
+        scratchpadEditor.document.markSaved();
         updateTabs((currentTabs) => [...currentTabs]);
       })
       .catch((error) => {

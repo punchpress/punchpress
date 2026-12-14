@@ -49,7 +49,7 @@ describe("Pixel Selection delete and fill", () => {
     const { editor, log } = createPixelScene({
       rasterBox: { height: 40, width: 50, x: 50, y: 30 },
     });
-    editor.setBrushSettings({ color: "#ff0000" }, "brush");
+    editor.tools.setBrushSettings({ color: "#ff0000" }, "brush");
     editor.pixelSelection.selectRect({ height: 60, width: 100, x: 0, y: 0 });
 
     pressKey(editor, "Backspace", { altKey: true });

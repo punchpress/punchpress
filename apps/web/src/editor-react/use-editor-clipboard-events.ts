@@ -111,7 +111,10 @@ export const useEditorClipboardEvents = (editor: Editor) => {
 
     const isEditorTarget = (event: ClipboardEvent) =>
       editor.getIsFocused() &&
-      !(editor.editingNodeId || shouldIgnoreGlobalShortcutTarget(event.target));
+      !(
+        editor.tools.textEditing.nodeId ||
+        shouldIgnoreGlobalShortcutTarget(event.target)
+      );
 
     const handleCopy = (event: ClipboardEvent) => {
       if (
@@ -122,7 +125,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
         return;
       }
 
-      const content = editor.copySelection();
+      const content = editor.document.clipboard.copy();
       if (!(content && event.clipboardData)) {
         return;
       }
@@ -148,7 +151,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
     const handlePaste = (event: ClipboardEvent) => {
       if (
         !editor.getIsFocused() ||
-        editor.editingNodeId ||
+        editor.tools.textEditing.nodeId ||
         shouldIgnoreGlobalShortcutTarget(event.target) ||
         !event.clipboardData
       ) {
@@ -161,7 +164,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
 
       if (internalContent) {
         event.preventDefault();
-        editor.pasteClipboardContent(
+        editor.document.clipboard.paste(
           typeof internalContent === "string"
             ? parseClipboardContent(internalContent)
             : internalContent
@@ -187,7 +190,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
       }
 
       event.preventDefault();
-      editor.pasteText(text);
+      editor.document.clipboard.pasteText(text);
     };
 
     ownerDocument.addEventListener("copy", handleCopy);

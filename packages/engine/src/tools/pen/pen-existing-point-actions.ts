@@ -16,8 +16,8 @@ import {
 } from "./pen-tool-types";
 
 export const getSelectedEndpointContinuationTarget = (editor: Editor) => {
-  const nodeId = editor.pathEditingNodeId;
-  const point = editor.pathEditingPoint;
+  const nodeId = editor.tools.pathEditing.nodeId;
+  const point = editor.tools.pathEditing.point;
 
   if (!(nodeId && point)) {
     return null;
@@ -169,7 +169,8 @@ const findClosestAnchorTarget = (
   skipOpenEndpoints: boolean
 ) => {
   if (!(
-    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
+    isPenSelectionActive(editor, node) &&
+    editor.tools.pathEditing.nodeId === node.id
   )) {
     return null;
   }
@@ -235,7 +236,8 @@ export const resolveInsertPointTarget = (
   point: Point
 ) => {
   if (!(
-    isPenSelectionActive(editor, node) && editor.pathEditingNodeId === node.id
+    isPenSelectionActive(editor, node) &&
+    editor.tools.pathEditing.nodeId === node.id
   )) {
     return null;
   }

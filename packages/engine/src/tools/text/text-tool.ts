@@ -8,8 +8,8 @@ import {
 
 export class TextTool extends Tool {
   onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {
-    if (this.editor.editingNodeId) {
-      this.editor.finalizeEditing();
+    if (this.editor.tools.textEditing.nodeId) {
+      this.editor.tools.textEditing.finalize();
       return;
     }
 
@@ -21,12 +21,12 @@ export class TextTool extends Tool {
       return super.onNodePointerDown({ node, ...info });
     }
 
-    this.editor.startEditing(node);
+    this.editor.tools.textEditing.start(node);
   }
 
   onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

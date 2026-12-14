@@ -229,7 +229,7 @@ export const largeSvgTextDeselectBenchmark: PerformanceBenchmarkDefinition = {
       warmupFrames: 0,
     });
     editor.nodes.addText({ x: 900, y: 900 });
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
     await waitForFrames(12);
   },
   run: async ({ editor, options, waitForFrame }) => {

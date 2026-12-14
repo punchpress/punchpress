@@ -3,7 +3,7 @@ import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 
 const reopen = async (editor: Editor) => {
   const reopened = new Editor();
-  await reopened.loadSvgDocument(await editor.saveDocumentSvgAsync());
+  await reopened.document.loadSvg(await editor.document.saveSvgAsync());
   return reopened;
 };
 
@@ -21,14 +21,14 @@ const describeThreads = (editor: Editor) =>
 test("comments save into the SVG document, reopen equal, and never reuse a number", async () => {
   const editor = new Editor();
   editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
-  editor.markDocumentSaved();
+  editor.document.markSaved();
 
   const first = editor.collaboration.postComment(
     { isPrecise: false, shapeId: "shape", type: "shape", x: 0.5, y: 0.5 },
     "Make it red"
   );
 
-  expect(editor.isDirty).toBe(true);
+  expect(editor.document.isDirty).toBe(true);
 
   editor.collaboration.postComment({ threadId: first }, "And bigger");
   editor.collaboration.setThreadWork(first, "fixing", "agent:cape");
@@ -67,7 +67,7 @@ test("comments save into the SVG document, reopen equal, and never reuse a numbe
       work: null,
     },
   ]);
-  expect(reopened.isDirty).toBe(false);
+  expect(reopened.document.isDirty).toBe(false);
 
   const next = reopened.collaboration.postComment(
     { type: "point", x: 0, y: 0 },

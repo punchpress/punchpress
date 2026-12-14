@@ -26,7 +26,7 @@ export const useToolItems = () => {
       const tool = CANVAS_TOOLS[key];
 
       return {
-        activate: () => editor.setActiveTool(tool.id),
+        activate: () => editor.tools.setActive(tool.id),
         icon: tool.icon,
         isActive: activeTool === tool.id,
         key: tool.id,
@@ -38,8 +38,10 @@ export const useToolItems = () => {
 
   const shapes: RailToolItem[] = SHAPE_OPTIONS.map((option) => ({
     activate: () => {
-      editor.setNextShapeKind(option.key as "ellipse" | "polygon" | "star");
-      editor.setActiveTool("shape");
+      editor.tools.setNextShapeKind(
+        option.key as "ellipse" | "polygon" | "star"
+      );
+      editor.tools.setActive("shape");
     },
     icon: option.icon,
     isActive: activeTool === "shape" && nextShapeKind === option.key,
@@ -50,8 +52,8 @@ export const useToolItems = () => {
 
   const marquees: RailToolItem[] = MARQUEE_OPTIONS.map((option) => ({
     activate: () => {
-      editor.setSelectionToolSettings({ marqueeShape: option.key });
-      editor.setActiveTool("marquee");
+      editor.tools.setSelectionToolSettings({ marqueeShape: option.key });
+      editor.tools.setActive("marquee");
     },
     icon: option.icon,
     isActive: activeTool === "marquee" && marqueeShape === option.key,
@@ -62,8 +64,8 @@ export const useToolItems = () => {
 
   const lassos: RailToolItem[] = LASSO_OPTIONS.map((option) => ({
     activate: () => {
-      editor.setSelectionToolSettings({ lassoKind: option.key });
-      editor.setActiveTool("lasso");
+      editor.tools.setSelectionToolSettings({ lassoKind: option.key });
+      editor.tools.setActive("lasso");
     },
     icon: option.icon,
     isActive: activeTool === "lasso" && lassoKind === option.key,

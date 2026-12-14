@@ -45,7 +45,7 @@ function createRasterFrameBrushBenchmark({
     id,
     label,
     setup: async ({ editor, waitForFrames }) => {
-      editor.loadDocument(createFrameDocument());
+      editor.document.load(createFrameDocument());
       editor.selection.select(FRAME_ID);
       setViewport(editor);
       await waitForFrames(2);
@@ -56,8 +56,8 @@ function createRasterFrameBrushBenchmark({
     },
     run: async ({ editor, options, waitForFrame, waitForFrames }) => {
       setViewport(editor);
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -133,8 +133,8 @@ function createRasterFrameBrushBenchmark({
 }
 
 const preExpandFrameRaster = async (editor: Editor) => {
-  editor.setActiveTool("brush");
-  editor.setBrushSettings(
+  editor.tools.setActive("brush");
+  editor.tools.setBrushSettings(
     {
       hardness: 1,
       opacity: 1,

@@ -16,7 +16,7 @@ const getCenter = (editor: Editor, nodeId: string) => {
 };
 
 const pressShortcut = (editor: Editor, key: string, code: string) => {
-  editor.handleCanvasShortcutKeyDown(
+  editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code,
@@ -106,7 +106,7 @@ describe("Selection flip", () => {
       scaleX: -1,
       scaleY: -1,
     });
-    expect(editor.activeTool).toBe("pointer");
+    expect(editor.tools.active).toBe("pointer");
   });
 
   test("the on-screen east handle still grows a flipped shape to the right", () => {
@@ -136,7 +136,7 @@ describe("Selection flip", () => {
   test("corner-scaling flipped text keeps the on-screen opposite corner fixed", () => {
     const editor = new Editor();
     editor.nodes.addText({ x: 500, y: 500 });
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
     const nodeId = editor.selection.id as string;
     editor.selection.transform.flip("horizontal");
     const before = editor.selection.getBounds([nodeId]);

@@ -182,7 +182,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "shape-front"]);
 
-    expect(editor.getSelectionBooleanOperations()).toEqual({
+    expect(editor.document.paths.getBooleanOperations()).toEqual({
       exclude: true,
       hasAny: true,
       intersect: true,
@@ -202,8 +202,8 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "open-path"]);
 
-    expect(editor.getSelectionBooleanOperations().hasAny).toBe(false);
-    expect(editor.uniteSelection()).toBe(false);
+    expect(editor.document.paths.getBooleanOperations().hasAny).toBe(false);
+    expect(editor.document.paths.unite()).toBe(false);
   });
 
   test("unite replaces the selection with one vector result using the frontmost style", () => {
@@ -217,7 +217,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "shape-front"]);
 
-    expect(editor.uniteSelection()).toBe(true);
+    expect(editor.document.paths.unite()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -245,7 +245,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "shape-front"]);
 
-    expect(editor.subtractSelection()).toBe(true);
+    expect(editor.document.paths.subtract()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -266,7 +266,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "shape-front"]);
 
-    expect(editor.intersectSelection()).toBe(true);
+    expect(editor.document.paths.intersect()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -286,7 +286,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["shape-back", "shape-front"]);
 
-    expect(editor.excludeSelection()).toBe(true);
+    expect(editor.document.paths.exclude()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -318,7 +318,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["vector-back", "vector-front"]);
 
-    expect(editor.uniteSelection()).toBe(true);
+    expect(editor.document.paths.unite()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -354,7 +354,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["vector-front", "vector-back"]);
 
-    expect(editor.subtractSelection()).toBe(true);
+    expect(editor.document.paths.subtract()).toBe(true);
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
@@ -375,7 +375,7 @@ describe("boolean selection", () => {
         createClosedPathNode("path-front", "vector-node", 240, "#FF3366"),
       ]);
 
-    expect(editor.uniteSelection(["path-back", "path-front"])).toBe(true);
+    expect(editor.document.paths.unite(["path-back", "path-front"])).toBe(true);
 
     const vectorNodes = editor.nodes.all.filter(
       (node) => node.type === "vector"
@@ -419,7 +419,7 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["vector-back", "vector-front"]);
 
-    expect(editor.uniteSelection()).toBe(true);
+    expect(editor.document.paths.unite()).toBe(true);
     expect(
       editor.nodes.all.filter((node) => node.type === "vector")
     ).toHaveLength(1);
@@ -469,12 +469,12 @@ describe("boolean selection", () => {
       ]);
     editor.selection.set(["vector-back", "vector-front"]);
 
-    expect(editor.uniteSelection()).toBe(true);
-    expect(() => editor.serializeDocument()).not.toThrow();
+    expect(editor.document.paths.unite()).toBe(true);
+    expect(() => editor.document.serialize()).not.toThrow();
 
     expect(editor.history.undo()).toBe(true);
     expect(editor.history.redo()).toBe(true);
-    expect(() => editor.serializeDocument()).not.toThrow();
+    expect(() => editor.document.serialize()).not.toThrow();
   });
 
   test("a boolean after an SVG import still builds geometry", async () => {
@@ -487,7 +487,7 @@ describe("boolean selection", () => {
           createShapeNode("shape-front", 240, "#FF3366"),
         ]);
       editor.selection.set(["shape-back", "shape-front"]);
-      return editor.uniteSelection();
+      return editor.document.paths.unite();
     };
 
     expect(unite()).toBe(true);

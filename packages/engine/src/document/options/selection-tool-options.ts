@@ -40,8 +40,9 @@ const setting = (
   key: keyof SelectionToolSettings,
   spec: OptionSpec
 ): ToolOption => ({
-  get: (editor) => editor.selectionToolSettings[key],
-  set: (editor, value) => editor.setSelectionToolSettings({ [key]: value }),
+  get: (editor) => editor.tools.selectionToolSettings[key],
+  set: (editor, value) =>
+    editor.tools.setSelectionToolSettings({ [key]: value }),
   spec,
 });
 
@@ -61,12 +62,15 @@ const magneticOption = (
   spec: OptionSpec
 ): ToolOption => {
   return {
-    get: (editor) => editor.selectionToolSettings.magnetic[key],
+    get: (editor) => editor.tools.selectionToolSettings.magnetic[key],
     isAvailable: (editor) =>
-      editor.selectionToolSettings.lassoKind === "magnetic",
+      editor.tools.selectionToolSettings.lassoKind === "magnetic",
     set: (editor, value) =>
-      editor.setSelectionToolSettings({
-        magnetic: { ...editor.selectionToolSettings.magnetic, [key]: value },
+      editor.tools.setSelectionToolSettings({
+        magnetic: {
+          ...editor.tools.selectionToolSettings.magnetic,
+          [key]: value,
+        },
       }),
     spec,
   };
@@ -118,7 +122,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
         step: 1,
       }),
     ],
-    watch: (editor) => [editor.selectionToolSettings],
+    watch: (editor) => [editor.tools.selectionToolSettings],
   },
   magicWand: {
     label: "Magic Wand",
@@ -140,7 +144,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
       }),
       setting("sampleAllLayers", SAMPLE_ALL_LAYERS_SPEC),
     ],
-    watch: (editor) => [editor.selectionToolSettings],
+    watch: (editor) => [editor.tools.selectionToolSettings],
   },
   marquee: {
     label: "Marquee",
@@ -158,7 +162,7 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
       setting("feather", FEATHER_SPEC),
       setting("antiAlias", ANTI_ALIAS_SPEC),
     ],
-    watch: (editor) => [editor.selectionToolSettings],
+    watch: (editor) => [editor.tools.selectionToolSettings],
   },
   quickSelection: {
     label: "Quick Selection",
@@ -177,6 +181,6 @@ export const SELECTION_TOOL_OPTIONS: Readonly<
       setting("antiAlias", ANTI_ALIAS_SPEC),
       setting("sampleAllLayers", SAMPLE_ALL_LAYERS_SPEC),
     ],
-    watch: (editor) => [editor.selectionToolSettings],
+    watch: (editor) => [editor.tools.selectionToolSettings],
   },
 };

@@ -79,7 +79,7 @@ export class CommentTool extends Tool {
       if (openThreadId || pending) {
         this.editor.collaboration.closeComments();
       } else {
-        this.editor.setActiveTool("pointer");
+        this.editor.tools.setActive("pointer");
       }
 
       return true;

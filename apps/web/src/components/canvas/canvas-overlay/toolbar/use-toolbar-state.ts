@@ -23,7 +23,7 @@ const getSelectedPathPointCornerControlKind = (
     return null;
   }
 
-  const control = editor.getPathPointCornerControl(
+  const control = editor.document.paths.corners.getPointControl(
     editableNode.id,
     selectedPathPoint
   );
@@ -55,7 +55,7 @@ const getEditableToolbarNodeState = (
 
   const selectedNode = editor.nodes.get(visibleSelectedNodeIds[0]);
   const pathEditingTargetNodeId = selectedNode
-    ? editor.getPathEditingEntryNodeId(selectedNode.id)
+    ? editor.tools.pathEditing.getEntryNodeId(selectedNode.id)
     : null;
   const editableNode =
     pathEditingTargetNodeId && pathEditingTargetNodeId !== selectedNode?.id
@@ -146,7 +146,7 @@ const selectSelectionToolbarValues = (editor: Editor, state: EditorState) => {
     ? getPathPointsKey(selectedPathPoints)
     : getPathPointKey(selectedPathPoint);
   const primaryPathPointKey = getPathPointKey(selectedPathPoint);
-  const selectionBooleanOperations = editor.getSelectionBooleanOperations(
+  const selectionBooleanOperations = editor.document.paths.getBooleanOperations(
     visibleSelectedNodeIds
   ) as {
     exclude?: boolean;

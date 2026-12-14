@@ -150,7 +150,7 @@ test(
 
     const persisted = await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const serialized = await editor?.serializeDocumentAsync();
+      const serialized = await editor?.document.serializeAsync();
 
       if (!(editor && serialized)) {
         throw new Error("Expected a serialized resized Raster");
@@ -164,9 +164,9 @@ test(
 
       image.src = savedSource;
       await image.decode();
-      const exported = await editor.exportDocument();
+      const exported = await editor.document.export();
 
-      editor.loadDocument(serialized);
+      editor.document.load(serialized);
       editor.selection.select("raster-resize");
       return {
         exportIncludesCommittedPixels: exported.includes(savedSource),

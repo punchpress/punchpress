@@ -72,7 +72,10 @@ export const createVectorCornerRadiusDragController = ({
   };
 
   const updateActiveDragState = (nextCornerRadius: number) => {
-    const appliedRadius = editor.getPathPointCornerRadius(nodeId, pathPoint);
+    const appliedRadius = editor.document.paths.corners.getPointRadius(
+      nodeId,
+      pathPoint
+    );
     const nextIsAtMax =
       dragStartGeometry.maxRadius - appliedRadius <= CORNER_RADIUS_MAX_EPSILON;
 
@@ -103,14 +106,15 @@ export const createVectorCornerRadiusDragController = ({
 
     if (
       Math.abs(
-        nextCornerRadius - editor.getPathPointCornerRadius(nodeId, pathPoint)
+        nextCornerRadius -
+          editor.document.paths.corners.getPointRadius(nodeId, pathPoint)
       ) <= 0.01
     ) {
       return;
     }
 
     if (editor.nodes.get(nodeId)?.type === "shape") {
-      if (editor.setPathCornerRadius(nextCornerRadius, nodeId)) {
+      if (editor.document.paths.corners.setRadius(nextCornerRadius, nodeId)) {
         didChange = true;
       }
 
@@ -130,7 +134,7 @@ export const createVectorCornerRadiusDragController = ({
       return;
     }
 
-    if (editor.updateEditablePath(nodeId, nextContours)) {
+    if (editor.document.paths.updateEditable(nodeId, nextContours)) {
       didChange = true;
     }
 
@@ -184,11 +188,11 @@ export const createVectorCornerRadiusDragController = ({
       editor.history.revertToMark(historyMark);
     }
 
-    if (!editor.isPathEditing(nodeId)) {
-      editor.startPathEditing(nodeId);
+    if (!editor.tools.pathEditing.isActive(nodeId)) {
+      editor.tools.pathEditing.start(nodeId);
     }
 
-    editor.setPathEditingPoints([pathPoint], pathPoint);
+    editor.tools.pathEditing.setPoints([pathPoint], pathPoint);
   };
 
   return {

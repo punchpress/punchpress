@@ -67,7 +67,7 @@ test(
         }
 
         editor.selection.select(targetId);
-        editor.setBrushSettings(
+        editor.tools.setBrushSettings(
           {
             color: "#000000",
             hardness: 1,
@@ -77,7 +77,7 @@ test(
           },
           "brush"
         );
-        editor.setActiveTool("brush");
+        editor.tools.setActive("brush");
         const viewport = {
           x: targetSize / 2 - hostRect.width / (2 * zoom),
           y: targetSize / 2 - hostRect.height / (2 * zoom),

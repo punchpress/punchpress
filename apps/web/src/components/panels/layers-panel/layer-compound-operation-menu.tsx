@@ -73,7 +73,7 @@ export const LayerCompoundOperationMenu = ({
       <MenuPopup align="start" sideOffset={8}>
         <MenuRadioGroup
           onValueChange={(value) => {
-            editor.setVectorPathComposition(nodeId, value);
+            editor.document.paths.setComposition(nodeId, value);
           }}
           value={currentOperation}
         >

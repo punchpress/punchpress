@@ -86,7 +86,7 @@ const createPathNode = (contour) => {
 const pressDelete = (editor: Editor) => {
   let prevented = false;
 
-  const handled = editor.handleCanvasShortcutKeyDown(
+  const handled = editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code: "Delete",
@@ -111,8 +111,8 @@ describe("vector point delete", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -133,8 +133,8 @@ describe("vector point delete", () => {
     expect(nextNode.closed).toBe(true);
     expect(nextNode.segments).toHaveLength(3);
     expect(editor.selection.id).toBe(node.id);
-    expect(editor.pathEditingNodeId).toBe(node.id);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(node.id);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -146,8 +146,8 @@ describe("vector point delete", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 2,
     });
@@ -165,7 +165,7 @@ describe("vector point delete", () => {
     expect(nextNode.closed).toBe(false);
     expect(nextNode.segments).toHaveLength(2);
     expect(nextNode.segments[1]?.point).toEqual({ x: 120, y: 0 });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -177,8 +177,8 @@ describe("vector point delete", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints(
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints(
       [
         {
           contourIndex: 0,
@@ -204,9 +204,9 @@ describe("vector point delete", () => {
 
     expect(editor.nodes.get(node.id)).toBeNull();
     expect(editor.selection.id).toBeNull();
-    expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([]);
-    expect(editor.pathEditingPoint).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
+    expect(editor.tools.pathEditing.points).toEqual([]);
+    expect(editor.tools.pathEditing.point).toBeNull();
   });
 
   test("delete removes the vector node when its last remaining point is deleted", () => {
@@ -225,8 +225,8 @@ describe("vector point delete", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -235,7 +235,7 @@ describe("vector point delete", () => {
 
     expect(editor.nodes.get(node.id)).toBeNull();
     expect(editor.selection.id).toBeNull();
-    expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.pathEditingPoint).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
+    expect(editor.tools.pathEditing.point).toBeNull();
   });
 });

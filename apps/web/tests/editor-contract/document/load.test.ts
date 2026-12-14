@@ -108,9 +108,9 @@ describe("record integrity on open", () => {
       { ...createDefaultGroupNode(), id: "b", parentId: "a" },
       { ...createDefaultShapeNode(), id: "leaf", parentId: "b" },
     ]);
-    const file = JSON.parse(editor.serializeDocument());
+    const file = JSON.parse(editor.document.serialize());
     file.records.find((record) => record.id === "a").parentId = "b";
 
-    expect(() => new Editor().loadDocument(JSON.stringify(file))).toThrow();
+    expect(() => new Editor().document.load(JSON.stringify(file))).toThrow();
   });
 });

@@ -209,14 +209,14 @@ describe("Editor selection commands", () => {
       y: 520,
     });
 
-    editor.startEditing(editor.nodes.get(editingNodeId));
-    editor.setEditingText("Edited text");
+    editor.tools.textEditing.start(editor.nodes.get(editingNodeId));
+    editor.tools.textEditing.setText("Edited text");
     editor.selection.select(otherNodeId);
 
     const dump = editor.getDebugDump();
     const editingNode = dump.nodes.find((node) => node.id === editingNodeId);
 
-    expect(editor.editingNodeId).toBeNull();
+    expect(editor.tools.textEditing.nodeId).toBeNull();
     expect(dump.selection).toMatchObject({
       ids: [otherNodeId],
       primaryId: otherNodeId,
@@ -239,8 +239,8 @@ const createEditor = () => {
 
 const createTextNode = (editor, { text, x, y }) => {
   editor.nodes.addText({ x, y });
-  editor.setEditingText(text);
-  editor.finalizeEditing();
+  editor.tools.textEditing.setText(text);
+  editor.tools.textEditing.finalize();
 
   if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");

@@ -71,12 +71,12 @@ test(
 
         return {
           brush: {
-            presetId: editor?.getBrushToolPresetId("brush"),
-            settings: editor?.getBrushToolSettings("brush"),
+            presetId: editor?.tools.getBrushPresetId("brush"),
+            settings: editor?.tools.getBrushSettings("brush"),
           },
           eraser: {
-            presetId: editor?.getBrushToolPresetId("eraser"),
-            settings: editor?.getBrushToolSettings("eraser"),
+            presetId: editor?.tools.getBrushPresetId("eraser"),
+            settings: editor?.tools.getBrushSettings("eraser"),
           },
         };
       })
@@ -166,7 +166,7 @@ test(
     await expect(page.getByTestId("raster-resident-canvas")).toBeVisible();
     expect(
       await page.evaluate(() => ({
-        settings: window.__PUNCHPRESS_EDITOR__?.getBrushToolSettings("brush"),
+        settings: window.__PUNCHPRESS_EDITOR__?.tools.getBrushSettings("brush"),
         surface: window.__PUNCHPRESS_EDITOR__?.rasterSurface?.getPresentation?.(
           "large-raster"
         )?.canvas

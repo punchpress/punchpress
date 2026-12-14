@@ -20,7 +20,7 @@ import {
 import type { NodePatch } from "./state/store/editor-store-types";
 
 export const addArtboardNode = (editor: Editor, point?: Point | null) => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   const defaultNode = createDefaultArtboardNode();
   let nodeId: string | null = null;
   const shouldFit = shouldFitFirstAddedNode(editor);
@@ -46,8 +46,8 @@ export const addShapeNode = (
   point?: Point | null,
   shape?: ShapeKindDocument | null
 ) => {
-  editor.finishEditingIfNeeded();
-  const resolvedShape = shape || editor.nextShapeKind;
+  editor.tools.textEditing.finishIfNeeded();
+  const resolvedShape = shape || editor.tools.nextShapeKind;
   let nodeId: string | null = null;
   const shouldFit = shouldFitFirstAddedNode(editor);
 
@@ -66,7 +66,7 @@ export const addShapeNode = (
 };
 
 export const addTextNode = (editor: Editor, point?: Point | null) => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   const font = editor.nodes.fonts.getDefault();
   const nodePatch = mergePlacementPatches(
     getArtboardParentPatch(editor, point),
@@ -97,7 +97,7 @@ export const addTextNode = (editor: Editor, point?: Point | null) => {
 };
 
 export const addVectorNode = (editor: Editor, point?: Point | null) => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   const defaultNode = createDefaultPathNode(ROOT_PARENT_ID);
   let nodeId: string | null = null;
   const shouldFit = shouldFitFirstAddedNode(editor);

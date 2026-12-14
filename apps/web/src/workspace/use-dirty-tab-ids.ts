@@ -6,7 +6,7 @@ const getTabIsDirty = (tab: WorkspaceTab) => {
     return false;
   }
 
-  return tab.editor.isDirty || !tab.fileHandle;
+  return tab.editor.document.isDirty || !tab.fileHandle;
 };
 
 export const useDirtyTabIds = (tabs: readonly WorkspaceTab[]) => {

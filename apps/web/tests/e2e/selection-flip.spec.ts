@@ -137,7 +137,10 @@ test(
 
     await page.keyboard.press("e");
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size: 40 }, "eraser");
+      window.__PUNCHPRESS_EDITOR__.tools.setBrushSettings(
+        { size: 40 },
+        "eraser"
+      );
     });
     await page.mouse.move(points.left.x, points.left.y);
     await page.mouse.down();

@@ -97,14 +97,14 @@ export class BrushTool extends Tool {
 
   getShortcuts() {
     return {
-      BracketLeft: () => this.editor.stepBrushSize(-1, this.toolId),
-      BracketRight: () => this.editor.stepBrushSize(1, this.toolId),
+      BracketLeft: () => this.editor.tools.stepBrushSize(-1, this.toolId),
+      BracketRight: () => this.editor.tools.stepBrushSize(1, this.toolId),
     };
   }
 
   onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

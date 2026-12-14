@@ -501,7 +501,7 @@ describe("stroke alignment", () => {
         strokes: [stroke("in", "inside", 4), stroke("out", "outside", 4)],
       }),
     ]);
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
+    const body = (await editor.document.export()).split("<metadata>")[0];
 
     expect(body).toContain("<clipPath");
     expect(body).toContain('mask-type="luminance"');

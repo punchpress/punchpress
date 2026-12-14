@@ -30,7 +30,7 @@ describe("viewport pan continuity", () => {
       editor.focus();
       editor.viewport.setInteracting(true);
       editor.viewport.set({ x: 260, y: 180, zoom: 16 });
-      editor.handleSpaceDown({
+      editor.tools.handleSpaceDown({
         code: "Space",
         preventDefault: () => undefined,
         target: {},
@@ -38,7 +38,7 @@ describe("viewport pan continuity", () => {
 
       editor.viewport.setInteracting(true);
       editor.viewport.set({ x: 266, y: 184, zoom: 16 });
-      editor.handleSpaceDown({
+      editor.tools.handleSpaceDown({
         code: "Space",
         preventDefault: () => undefined,
         repeat: true,
@@ -61,12 +61,12 @@ describe("viewport pan continuity", () => {
 
     editor.viewport.setInteracting(true);
     editor.viewport.set({ x: 260, y: 180, zoom: 16 });
-    editor.setActiveTool("hand");
+    editor.tools.setActive("hand");
     editor.viewport.setInteracting(true);
     editor.viewport.set({ x: 266, y: 184, zoom: 16 });
-    editor.setActiveTool("hand");
+    editor.tools.setActive("hand");
 
-    expect(editor.activeTool).toBe("hand");
+    expect(editor.tools.active).toBe("hand");
     expect(editor.viewport.getState()).toEqual({ x: 266, y: 184, zoom: 16 });
     expect(editor.getState().viewport).toEqual({
       x: 260,

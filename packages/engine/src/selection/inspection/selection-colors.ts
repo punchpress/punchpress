@@ -53,7 +53,8 @@ const getSelectionColorTargetNodeIds = (
       continue;
     }
 
-    const targetNodeId = editor.getPathEditingTargetNodeId(node.id) || node.id;
+    const targetNodeId =
+      editor.tools.pathEditing.getTargetNodeId(node.id) || node.id;
     const targetNode = editor.nodes.get(targetNodeId);
 
     if (!targetNode) {

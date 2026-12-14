@@ -38,7 +38,7 @@ const pressKbd = (editor: Editor, kbd: string) => {
     key: last,
   };
 
-  editor.handleKeyDown({
+  editor.tools.handleKeyDown({
     altKey: tokens.includes("alt"),
     code,
     ctrlKey: false,
@@ -137,10 +137,10 @@ describe("action and tool shortcuts", () => {
 
       editor.focus();
       pressKbd(editor, tool.kbd);
-      if (editor.activeTool !== tool.id) {
+      if (editor.tools.active !== tool.id) {
         pressKbd(editor, `shift+${tool.kbd}`);
       }
-      return [tool.id, editor.activeTool];
+      return [tool.id, editor.tools.active];
     });
 
     expect(activated).toEqual([
@@ -167,7 +167,7 @@ describe("action and tool shortcuts", () => {
       changes += 1;
     });
 
-    editor.markDocumentSaved();
+    editor.document.markSaved();
     expect(changes).toBe(1);
     editor.nodes.fonts.setDefault({ family: "Georgia" });
     expect(changes).toBe(2);

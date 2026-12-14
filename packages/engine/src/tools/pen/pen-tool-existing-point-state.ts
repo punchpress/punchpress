@@ -38,7 +38,7 @@ export const startExistingPointAction = (
     (isPenEditableNode(node) ? node : null) ||
     getExistingPointActionNode(
       tool.editor,
-      tool.editor.pathEditingNodeId || tool.editor.selection.id
+      tool.editor.tools.pathEditing.nodeId || tool.editor.selection.id
     );
 
   if (!targetNode) {
@@ -167,7 +167,10 @@ export const completeDeletePointPlacement = (
     return false;
   }
 
-  const didDelete = tool.editor.deleteVectorPoint(nodeId, target);
+  const didDelete = tool.editor.document.paths.points.deleteVector(
+    nodeId,
+    target
+  );
 
   if (!didDelete) {
     return false;

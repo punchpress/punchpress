@@ -103,7 +103,7 @@ describe("layer labels", () => {
     };
     replacementEditor.nodes.insert([loadedPath]);
 
-    editor.loadDocument(replacementEditor.serializeDocument());
+    editor.document.load(replacementEditor.document.serialize());
 
     expect(editor.nodes.getLayerRow(loadedPath.id)?.label).toBe("Path 1");
   });

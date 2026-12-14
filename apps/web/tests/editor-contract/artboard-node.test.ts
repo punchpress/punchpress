@@ -44,7 +44,7 @@ describe("Editor artboards", () => {
     expect(textNode?.type).toBe("text");
     expect(textNode?.parentId).toBe(artboardId);
     expect(editor.selection.id).toBe(textNode?.id);
-    expect(editor.editingNodeId).toBe(textNode?.id);
+    expect(editor.tools.textEditing.nodeId).toBe(textNode?.id);
   });
 
   test("moving an artboard moves its child content with it", () => {

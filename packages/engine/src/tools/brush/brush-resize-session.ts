@@ -6,9 +6,9 @@ export const startBrushResizeSession = (
   toolId: "brush" | "eraser",
   anchor: RasterPoint
 ) => {
-  const startSize = editor.getBrushToolSettings(toolId)?.size ?? 1;
+  const startSize = editor.tools.getBrushSettings(toolId)?.size ?? 1;
   const resizeTo = (point: RasterPoint) => {
-    editor.setBrushSettings(
+    editor.tools.setBrushSettings(
       { size: Math.max(1, startSize + (point.x - anchor.x) * 2) },
       toolId
     );
@@ -21,7 +21,7 @@ export const startBrushResizeSession = (
 
   return {
     cancel: () => {
-      editor.setBrushSettings({ size: startSize }, toolId);
+      editor.tools.setBrushSettings({ size: startSize }, toolId);
       finish();
     },
     complete: ({ point }: { point: RasterPoint }) => {

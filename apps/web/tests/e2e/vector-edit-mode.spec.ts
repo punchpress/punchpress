@@ -436,8 +436,8 @@ const loadTransformedSubtractCompoundDocument = async (page) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     editor?.selection.set(["compound-square", "compound-triangle"]);
-    editor?.makeCompoundPath();
-    editor?.setVectorPathComposition(editor.selection.id, "subtract");
+    editor?.document.paths.makeCompound();
+    editor?.document.paths.setComposition(editor.selection.id, "subtract");
     editor?.selection.transform.rotateBy({ deltaRotation: 32 });
     void editor?.selection.transform.resizeFromCorner({
       corner: "se",

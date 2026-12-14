@@ -75,7 +75,7 @@ export const useWorkspaceTabOpeners = ({
           openedDocument
         );
 
-        editor.markDocumentSaved();
+        editor.document.markSaved();
 
         const nextTab: WorkspaceTab = {
           baseName: getDocumentBaseName(openedDocument.fileName),
@@ -138,14 +138,15 @@ export const useWorkspaceTabOpeners = ({
             tier: 1,
           };
         }
-        const resolution = await editor.loadFolderWorkspace(normalizedFolder);
+        const resolution =
+          await editor.document.loadFolderWorkspace(normalizedFolder);
 
         if (resolution.empty) {
           editor.dispose();
           return resolution;
         }
 
-        editor.markDocumentSaved();
+        editor.document.markSaved();
 
         const nextTab: WorkspaceTab = {
           baseName: openedFolder.folderName || DEFAULT_DOCUMENT_BASE_NAME,
@@ -187,9 +188,10 @@ export const useWorkspaceTabOpeners = ({
         );
         const editor = createConfiguredEditor();
         await editor.nodes.fonts.initializeLocal().catch(() => undefined);
-        const resolution = await editor.loadMultiFileCanvas(normalized);
+        const resolution =
+          await editor.document.loadMultiFileCanvas(normalized);
 
-        editor.markDocumentSaved();
+        editor.document.markSaved();
 
         const nextTab = createFileTab({
           baseName: resolution.title || DEFAULT_DOCUMENT_BASE_NAME,

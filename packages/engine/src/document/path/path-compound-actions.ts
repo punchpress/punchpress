@@ -147,7 +147,7 @@ export const makeCompoundPath = (
   const pathNodes = getCompoundablePathSelection(editor, nodeIds);
 
   if (pathNodes) {
-    editor.finishEditingIfNeeded();
+    editor.tools.textEditing.finishIfNeeded();
 
     editor.run(() => {
       if (isVectorParent(editor, pathNodes[0].parentId)) {
@@ -215,7 +215,7 @@ export const releaseCompoundPath = (
   const pathSelection = getReleasablePathSelection(editor, nodeIds);
 
   if (pathSelection) {
-    editor.finishEditingIfNeeded();
+    editor.tools.textEditing.finishIfNeeded();
 
     editor.run(() => {
       if (pathSelection.vectorNode?.compoundWrapper) {

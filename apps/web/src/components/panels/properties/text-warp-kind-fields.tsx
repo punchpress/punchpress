@@ -29,8 +29,8 @@ const FINITE_NUMBER_RANGE = {
 const formatWarpValue = (value: number) => value.toString();
 
 export const startWarpPathEditing = (editor: Editor, nodeId: string) => {
-  if (editor.startPathEditing(nodeId)) {
-    editor.setActiveTool("node");
+  if (editor.tools.pathEditing.start(nodeId)) {
+    editor.tools.setActive("node");
   }
 };
 
@@ -47,7 +47,7 @@ export const TextWarpKindFields = ({
   const archBendRange = { max: archBendLimit, min: -archBendLimit };
   const waveCyclesRange = { max: waveCyclesMax, min: waveCyclesMin };
   const isPathEditing = useEditorValue((editor) =>
-    editor.isPathEditing(node.id)
+    editor.tools.pathEditing.isActive(node.id)
   );
   const update = (warpPatch: Record<string, unknown>) => {
     editor.nodes.updateSelected({
@@ -165,7 +165,7 @@ export const TextWarpKindFields = ({
                   disabled={disabled}
                   onClick={() => {
                     if (isPathEditing) {
-                      editor.setActiveTool("pointer");
+                      editor.tools.setActive("pointer");
                       return;
                     }
 

@@ -108,10 +108,10 @@ export const handleCanvasShortcutKeyDown = (
     return true;
   }
 
-  const currentTool = editor.currentTool;
+  const currentTool = editor.tools.current;
   const toolOwnsEscape = Boolean(
     key === "escape" &&
-    editor.activeTool === "pen" &&
+    editor.tools.active === "pen" &&
     currentTool?.hasActiveSession?.()
   );
 
@@ -260,13 +260,13 @@ export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
     return;
   }
 
-  if (editor.currentTool.onKeyDown({ event, key })) {
+  if (editor.tools.current.onKeyDown({ event, key })) {
     event.preventDefault();
   }
 };
 
 const handleToolShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
-  const shortcut = editor.currentTool?.getShortcuts?.()[event.code];
+  const shortcut = editor.tools.current?.getShortcuts?.()[event.code];
 
   if (!shortcut) {
     return false;

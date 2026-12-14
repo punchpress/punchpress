@@ -24,7 +24,7 @@ export const setVectorPathComposition = (
     return false;
   }
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   editor.run(() => {
     editor.getState().updateNodeById(nodeId, (node: NodeDocument) => {

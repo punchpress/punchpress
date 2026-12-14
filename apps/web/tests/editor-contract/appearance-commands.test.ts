@@ -239,7 +239,7 @@ describe("appearance commands", () => {
       "a",
     ]);
     expect(getAppearance(editor, "a")).toBe(before);
-    expect(() => editor.serializeDocument()).not.toThrow();
+    expect(() => editor.document.serialize()).not.toThrow();
   });
 
   test("selection colors group by color and opacity and edit both", () => {

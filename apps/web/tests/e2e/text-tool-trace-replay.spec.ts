@@ -223,13 +223,13 @@ test(
       window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ = 0;
 
       if (editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__) {
-        editor.dispatchCanvasPointerDown =
+        editor.tools.dispatchCanvasPointerDown =
           editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__;
       }
 
       editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__ =
-        editor.dispatchCanvasPointerDown.bind(editor);
-      editor.dispatchCanvasPointerDown = (info) => {
+        editor.tools.dispatchCanvasPointerDown.bind(editor);
+      editor.tools.dispatchCanvasPointerDown = (info) => {
         window.__TRACE_DISPATCH_CANVAS_POINTER_DOWN_COUNT__ += 1;
         return editor.__TRACE_ORIGINAL_DISPATCH_CANVAS_POINTER_DOWN__(info);
       };

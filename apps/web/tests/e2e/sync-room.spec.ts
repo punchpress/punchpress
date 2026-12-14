@@ -163,8 +163,8 @@ const paintAcross = (page: Page, nodeId: string) =>
     const bounds = editor.nodes.getWorldBounds(id);
     const y = (bounds.minY + bounds.maxY) / 2;
     editor.selection.select(id);
-    editor.setActiveTool("brush");
-    editor.setBrushSettings(
+    editor.tools.setActive("brush");
+    editor.tools.setBrushSettings(
       { hardness: 1, opacity: 1, size: 40, spacing: 0 },
       "brush"
     );
@@ -174,7 +174,7 @@ const paintAcross = (page: Page, nodeId: string) =>
     await session.ready;
     session.update({ point: { x: (bounds.minX + bounds.maxX) / 2, y } });
     await session.complete({ point: { x: bounds.maxX - 40, y } });
-    editor.setActiveTool("pointer");
+    editor.tools.setActive("pointer");
   }, nodeId);
 
 const newPage = async (browser: Browser) => {

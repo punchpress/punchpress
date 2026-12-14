@@ -60,7 +60,7 @@ const dispatchLassoTracking = (
 ) => {
   const point = getCanvasClientPoint(editor, clientPoint.x, clientPoint.y);
 
-  editor.dispatchCanvasPointerMove({
+  editor.tools.dispatchCanvasPointerMove({
     event: { altKey, shiftKey },
     point: { x: round(point.x, 2), y: round(point.y, 2) },
   });

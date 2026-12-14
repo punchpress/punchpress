@@ -84,7 +84,7 @@ export class PixelSelectionCore {
     return Boolean(
       this.transform.session ||
       this.colorRange.state ||
-      isPixelSelectionTool(this.editor.activeTool)
+      isPixelSelectionTool(this.editor.tools.active)
     );
   }
 

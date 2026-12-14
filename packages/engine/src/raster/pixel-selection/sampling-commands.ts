@@ -31,7 +31,7 @@ export const magicWand = (
   point: RasterPoint,
   options: MagicWandOptions = {}
 ) => {
-  const settings = editor.selectionToolSettings;
+  const settings = editor.tools.selectionToolSettings;
 
   return selectFromPixels(
     editor,
@@ -64,7 +64,7 @@ export const quickSelect = (
   points: readonly RasterPoint[],
   options: QuickSelectOptions = {}
 ) => {
-  const settings = editor.selectionToolSettings;
+  const settings = editor.tools.selectionToolSettings;
 
   return selectFromPixels(
     editor,
@@ -117,7 +117,7 @@ const selectFromPixels = async (
   const pixels = plane
     ? await samplePlane(editor, plane, {
         sampleAllLayers:
-          sampleAllLayers ?? editor.selectionToolSettings.sampleAllLayers,
+          sampleAllLayers ?? editor.tools.selectionToolSettings.sampleAllLayers,
       })
     : null;
 

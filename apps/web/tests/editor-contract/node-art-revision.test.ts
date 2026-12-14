@@ -144,7 +144,7 @@ const createScene = () => {
   const siblingShape = createShape(group.id, 320);
   const editor = new Editor();
 
-  editor.loadDocument(
+  editor.document.load(
     createPunchFileFromNodes([
       artboard,
       looseShape,

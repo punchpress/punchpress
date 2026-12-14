@@ -9,7 +9,10 @@ test(
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.keyboard.press("e");
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setBrushSettings({ size: 24 }, "eraser");
+      window.__PUNCHPRESS_EDITOR__?.tools.setBrushSettings(
+        { size: 24 },
+        "eraser"
+      );
     });
 
     const stage = await page.getByTestId("canvas-stage").boundingBox();
@@ -33,13 +36,15 @@ test(
       .poll(() =>
         page.evaluate(
           () =>
-            window.__PUNCHPRESS_EDITOR__?.getBrushToolSettings("eraser")?.size
+            window.__PUNCHPRESS_EDITOR__?.tools.getBrushSettings("eraser")?.size
         )
       )
       .toBe(124);
     await expect(page.getByRole("menu")).toHaveCount(0);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.brushResizeAnchor)
+      await page.evaluate(
+        () => window.__PUNCHPRESS_EDITOR__?.tools.brushResizeAnchor
+      )
     ).toBeNull();
   }
 );

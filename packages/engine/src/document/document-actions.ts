@@ -251,7 +251,7 @@ export const createDocumentShadowRecoverySnapshotAsync = async (
 };
 
 export const newDocument = (editor: Editor) => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   editor.bakedVisualsByNodeId = new Map();
   loadDocumentSnapshot(editor, createSnapshotFromNodes([]));
 };

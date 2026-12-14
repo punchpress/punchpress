@@ -51,11 +51,11 @@ describe("empty layers", () => {
       type: "empty",
     });
 
-    const serializedDocument = editor.serializeDocument();
+    const serializedDocument = editor.document.serialize();
     expect(() => parsePunchFile(serializedDocument)).not.toThrow();
 
     const loadedEditor = new Editor();
-    loadedEditor.loadDocument(serializedDocument);
+    loadedEditor.document.load(serializedDocument);
 
     expect(loadedEditor.nodes.get(nodeId)).toMatchObject({
       name: "Layer 1",
@@ -71,7 +71,7 @@ describe("empty layers", () => {
       shiftKey: true,
     });
 
-    expect(editor.handleCanvasShortcutKeyDown(event, "n")).toBe(true);
+    expect(editor.tools.handleCanvasShortcutKeyDown(event, "n")).toBe(true);
     expect(wasPrevented()).toBe(true);
     expect(editor.nodes.all).toHaveLength(1);
     expect(editor.nodes.all[0]).toMatchObject({
@@ -86,15 +86,15 @@ describe("empty layers", () => {
     const eraserKey = createKeyEvent({ code: "KeyE", key: "e" });
 
     expect(
-      editor.currentTool.onKeyDown({ event: brushKey.event, key: "b" })
+      editor.tools.current.onKeyDown({ event: brushKey.event, key: "b" })
     ).toBe(true);
 
-    expect(editor.activeTool).toBe("brush");
+    expect(editor.tools.active).toBe("brush");
 
     expect(
-      editor.currentTool.onKeyDown({ event: eraserKey.event, key: "e" })
+      editor.tools.current.onKeyDown({ event: eraserKey.event, key: "e" })
     ).toBe(true);
 
-    expect(editor.activeTool).toBe("eraser");
+    expect(editor.tools.active).toBe("eraser");
   });
 });

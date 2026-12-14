@@ -56,8 +56,8 @@ const paint = async (
   points: { x: number; y: number }[],
   opacity = 1
 ) => {
-  editor.setActiveTool("brush");
-  editor.setBrushSettings({
+  editor.tools.setActive("brush");
+  editor.tools.setBrushSettings({
     color,
     flow: 1,
     hardness: 1,
@@ -71,7 +71,7 @@ const paint = async (
 
 const stroke = async (editor: Editor, points: { x: number; y: number }[]) => {
   const [first, ...rest] = points;
-  const session = editor.currentTool.onNodePointerDown({
+  const session = editor.tools.current.onNodePointerDown({
     node: editor.nodes.get(editor.nodes.activeLayerId),
     point: first,
   });
@@ -84,7 +84,7 @@ const stroke = async (editor: Editor, points: { x: number; y: number }[]) => {
 
 const savedMask = (editor: Editor) =>
   (
-    getSnapshotNodes(parsePunchFile(editor.serializeDocument())).find(
+    getSnapshotNodes(parsePunchFile(editor.document.serialize())).find(
       (node) => node.id === "photo"
     ) as any
   ).mask;
@@ -228,7 +228,7 @@ describe("layer mask painting", () => {
     const saved = savedMask(editor).src;
     const plane = editor.appearance.masks.getPixels("photo");
     const edits = editor.maskSurfaces.getEditCount(plane);
-    const session = editor.currentTool.onNodePointerDown({
+    const session = editor.tools.current.onNodePointerDown({
       node: editor.nodes.get("photo"),
       point: { x: 20, y: 20 },
     });
@@ -279,8 +279,8 @@ describe("layer mask painting", () => {
   test("Eraser on a mask paints white", async () => {
     const editor = createPhotoEditor();
     editor.appearance.masks.add("hide");
-    editor.setActiveTool("eraser");
-    const session = editor.currentTool.onNodePointerDown({
+    editor.tools.setActive("eraser");
+    const session = editor.tools.current.onNodePointerDown({
       node: editor.nodes.get("photo"),
       point: { x: 30, y: 30 },
     });
@@ -295,7 +295,7 @@ describe("layer mask painting", () => {
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
     const reopened = new Editor();
 
-    reopened.loadDocument(editor.serializeDocument());
+    reopened.document.load(editor.document.serialize());
 
     expect(maskValue(reopened, 50, 50)).toBe(255);
     expect(maskValue(reopened, 10, 10)).toBe(0);
@@ -313,10 +313,10 @@ test("a shape's first mask stroke allocates its ink plus a 64-unit margin", asyn
   editor.selection.select("badge");
   editor.appearance.masks.add("hide");
   const bbox = editor.nodes.getGeometry("badge").bbox;
-  editor.setActiveTool("brush");
-  editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
+  editor.tools.setActive("brush");
+  editor.tools.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
 
-  const session = editor.currentTool.onNodePointerDown({
+  const session = editor.tools.current.onNodePointerDown({
     node: editor.nodes.get("badge"),
     point: { x: 200 + bbox.minX + 1, y: 100 + bbox.minY + 1 },
   });
@@ -362,10 +362,10 @@ describe("copies keep unsaved mask strokes", () => {
     const editor = createPhotoEditor();
     editor.appearance.masks.add("hide");
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
-    const content = editor.copySelection();
+    const content = editor.document.clipboard.copy();
     const target = new Editor();
 
-    target.pasteClipboardContent(content);
+    target.document.clipboard.paste(content);
 
     const [pastedId] = target.selection.ids;
     expect(maskValueOf(target, pastedId, 50, 50)).toBe(255);
@@ -410,8 +410,8 @@ test("a vector drawing child paths takes mask strokes and has thumbnails", async
   ] as never);
   editor.selection.select("badge");
   editor.appearance.masks.add("hide");
-  editor.setActiveTool("brush");
-  editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
+  editor.tools.setActive("brush");
+  editor.tools.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
 
   await stroke(editor, [{ x: 200, y: 185 }]);
 
@@ -422,13 +422,13 @@ test("a vector drawing child paths takes mask strokes and has thumbnails", async
     y: 114,
   });
   expect(maskValueOf(editor, "badge", 200, 185)).toBe(255);
-  expect(editor.getLayerThumbnail("badge", "mask")?.frame).toEqual({
+  expect(editor.document.getLayerThumbnail("badge", "mask")?.frame).toEqual({
     height: 83,
     width: 323,
     x: 178.5,
     y: 178.5,
   });
-  expect(editor.getLayerThumbnail("badge", "content")?.frame).toEqual({
+  expect(editor.document.getLayerThumbnail("badge", "content")?.frame).toEqual({
     height: 84,
     width: 324,
     x: 178,

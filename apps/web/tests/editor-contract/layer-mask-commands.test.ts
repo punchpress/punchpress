@@ -39,7 +39,7 @@ const createEditor = (nodes: unknown[]) => {
 };
 
 const savedNode = (editor: Editor, nodeId: string) =>
-  getSnapshotNodes(parsePunchFile(editor.serializeDocument())).find(
+  getSnapshotNodes(parsePunchFile(editor.document.serialize())).find(
     (node) => node.id === nodeId
   ) as any;
 
@@ -367,7 +367,7 @@ describe("clipping", () => {
     source.selection.select("texture");
     const target = createEditor([]);
 
-    target.pasteClipboardContent(source.copySelection());
+    target.document.clipboard.paste(source.document.clipboard.copy());
 
     expect(target.nodes.all.map((node) => node.clipped ?? false)).toEqual([
       false,

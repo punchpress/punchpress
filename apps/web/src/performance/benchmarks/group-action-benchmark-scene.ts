@@ -45,7 +45,7 @@ export const loadGroupActionScene = async (
       );
   const sectionParentId = keepWrapper ? wrapper.id : artboard.id;
 
-  editor.loadDocument(
+  editor.document.load(
     createPunchFileFromNodes([artboard, ...nodes] as NodeDocument[])
   );
   editor.viewport.cancelPendingFocus();

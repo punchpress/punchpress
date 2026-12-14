@@ -101,7 +101,7 @@ const loadCircleDocument = async (page) => {
       return false;
     }
 
-    editor.loadDocument(contents);
+    editor.document.load(contents);
     return true;
   }, CIRCLE_DOCUMENT);
 
@@ -118,7 +118,7 @@ const loadPlainTextDocument = async (page) => {
       return false;
     }
 
-    editor.loadDocument(contents);
+    editor.document.load(contents);
     return true;
   }, PLAIN_TEXT_DOCUMENT);
 };

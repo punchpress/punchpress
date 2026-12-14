@@ -72,7 +72,7 @@ describe("host asset store", () => {
       } as any,
     ]);
 
-    const saved = JSON.parse(editor.serializeDocument());
+    const saved = JSON.parse(editor.document.serialize());
 
     expect(editor.nodes.get("hosted-image")?.src).toBe(
       "https://cdn.example/signed/asset:hosted"

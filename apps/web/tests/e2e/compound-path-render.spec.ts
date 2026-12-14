@@ -341,7 +341,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("vector-node");
-      editor?.makeCompoundPath();
+      editor?.document.paths.makeCompound();
     });
 
     await expect
@@ -411,7 +411,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("vector-node");
-      editor?.startPathEditing("vector-node");
+      editor?.tools.pathEditing.start("vector-node");
     });
 
     await expect
@@ -456,7 +456,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("vector-node");
-      editor?.startPathEditing("vector-node");
+      editor?.tools.pathEditing.start("vector-node");
       editor?.selection.setHoveredNode("vector-node");
     });
 
@@ -470,7 +470,7 @@ test(
             hoverPreviewCount: document.querySelectorAll(
               ".canvas-hover-preview"
             ).length,
-            pathEditingNodeId: editor?.pathEditingNodeId || null,
+            pathEditingNodeId: editor?.tools.pathEditing.nodeId || null,
           };
         });
       })

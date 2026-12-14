@@ -28,8 +28,8 @@ describe("Editor clipboard", () => {
 
     editor.selection.set([firstNodeId, secondNodeId]);
 
-    const content = editor.copySelection();
-    editor.pasteClipboardContent(content);
+    const content = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(content);
 
     const dump = editor.getDebugDump();
     const pastedNodeIds = dump.selection.ids;
@@ -51,7 +51,7 @@ describe("Editor clipboard", () => {
   test("pasteText creates a selected text node from external plain text", () => {
     const editor = createEditor();
 
-    editor.pasteText("  hello\nworld  ");
+    editor.document.clipboard.pasteText("  hello\nworld  ");
 
     const dump = editor.getDebugDump();
     const pastedNodeId = dump.selection.primaryId;
@@ -74,15 +74,15 @@ describe("Editor clipboard", () => {
 
     editor.selection.set([originalNodeId]);
 
-    const content = editor.copySelection();
-    editor.pasteClipboardContent(content);
+    const content = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(content);
 
     const firstPasteNode = getDebugNode(
       editor.getDebugDump(),
       editor.getDebugDump().selection.primaryId
     );
 
-    editor.pasteClipboardContent(content);
+    editor.document.clipboard.paste(content);
 
     const secondPasteNode = getDebugNode(
       editor.getDebugDump(),
@@ -107,8 +107,8 @@ describe("Editor clipboard", () => {
       throw new Error("Expected a selected shape node");
     }
 
-    const content = editor.copySelection();
-    editor.pasteClipboardContent(content);
+    const content = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(content);
 
     const dump = editor.getDebugDump();
     const pastedNode = getDebugNode(dump, dump.selection.primaryId);
@@ -139,8 +139,8 @@ describe("Editor clipboard", () => {
 
     editor.selection.set([textNodeId, shapeNodeId]);
 
-    const content = editor.copySelection();
-    editor.pasteClipboardContent(content);
+    const content = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(content);
 
     const dump = editor.getDebugDump();
     const pastedNodes = dump.selection.ids.map((nodeId) =>
@@ -167,8 +167,8 @@ describe("Editor clipboard", () => {
 
     editor.selection.set([originalNodeId]);
 
-    const firstContent = editor.copySelection();
-    editor.pasteClipboardContent(firstContent);
+    const firstContent = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(firstContent);
 
     const firstPasteNode = getDebugNode(
       editor.getDebugDump(),
@@ -177,8 +177,8 @@ describe("Editor clipboard", () => {
 
     editor.selection.set([originalNodeId]);
 
-    const secondContent = editor.copySelection();
-    editor.pasteClipboardContent(secondContent);
+    const secondContent = editor.document.clipboard.copy();
+    editor.document.clipboard.paste(secondContent);
 
     const secondPasteNode = getDebugNode(
       editor.getDebugDump(),
@@ -251,8 +251,8 @@ const attachViewport = (editor) => {
 
 const createTextNode = (editor, { text, x, y }) => {
   editor.nodes.addText({ x, y });
-  editor.setEditingText(text);
-  editor.finalizeEditing();
+  editor.tools.textEditing.setText(text);
+  editor.tools.textEditing.finalize();
 
   if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");

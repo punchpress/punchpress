@@ -78,7 +78,7 @@ describe("programmatic viewport moves", () => {
     const editor = new Editor();
 
     mountEchoingViewport(editor);
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         {
           appearance: createSolidAppearance({ fill: "#000000" }),
@@ -108,7 +108,7 @@ describe("programmatic viewport moves", () => {
     const editor = new Editor();
 
     mountEchoingViewport(editor);
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         {
           appearance: createSolidAppearance({ fill: "#000000" }),

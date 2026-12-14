@@ -13,7 +13,7 @@ const beginVectorPlacement = (
   editor: Editor,
   { point }: { point: Point }
 ): NodePlacementSession | null => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   const historyMark = editor.history.mark("add vector");
   if (!historyMark) {
@@ -23,7 +23,7 @@ const beginVectorPlacement = (
 
   return {
     cancel: () => {
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       return editor.history.revertToMark(historyMark);
     },
     complete: () => {
@@ -34,11 +34,11 @@ const beginVectorPlacement = (
 
       if (!nodeId) {
         editor.history.revertToMark(historyMark);
-        editor.setActiveTool("pointer");
+        editor.tools.setActive("pointer");
         return false;
       }
 
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit) {
@@ -55,7 +55,7 @@ const beginArtboardPlacement = (
   editor: Editor,
   { point }: { point: Point }
 ): NodePlacementSession | null => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   const historyMark = editor.history.mark("add artboard");
   if (!historyMark) {
@@ -65,7 +65,7 @@ const beginArtboardPlacement = (
 
   return {
     cancel: () => {
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       return editor.history.revertToMark(historyMark);
     },
     complete: () => {
@@ -75,11 +75,11 @@ const beginArtboardPlacement = (
 
       if (!nodeId) {
         editor.history.revertToMark(historyMark);
-        editor.setActiveTool("pointer");
+        editor.tools.setActive("pointer");
         return false;
       }
 
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit) {
@@ -113,7 +113,7 @@ export const beginNodePlacement = (
   if (type === "shape" && placementCapabilities.mode === "box-drag") {
     return beginShapePlacement(editor, {
       point,
-      shape: shape || editor.nextShapeKind,
+      shape: shape || editor.tools.nextShapeKind,
     });
   }
 

@@ -90,7 +90,7 @@ test("dragging an unrelated layer does not repaint a masked composite layer", as
       throw new Error("Editor performance handles are unavailable");
     }
 
-    editor.loadDocument(contents);
+    editor.document.load(contents);
     editor.viewport.moveTo({ x: 500, y: 400, zoom: 0.7 });
     editor.selection.select("idle-gate-masked");
     editor.appearance.masks.add("reveal", "idle-gate-masked");

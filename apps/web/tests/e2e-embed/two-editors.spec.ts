@@ -376,14 +376,14 @@ const readHostStyles = (page: Page) =>
 
 const readBrushSizes = (page: Page) =>
   page.evaluate(() => ({
-    a: window.__EMBED__.a?.getBrushToolSettings("brush")?.size,
-    b: window.__EMBED__.b?.getBrushToolSettings("brush")?.size,
+    a: window.__EMBED__.a?.tools.getBrushSettings("brush")?.size,
+    b: window.__EMBED__.b?.tools.getBrushSettings("brush")?.size,
   }));
 
 const readActiveTools = (page: Page) =>
   page.evaluate(() => ({
-    a: window.__EMBED__.a?.activeTool,
-    b: window.__EMBED__.b?.activeTool,
+    a: window.__EMBED__.a?.tools.active,
+    b: window.__EMBED__.b?.tools.active,
   }));
 
 const readOpacity = (page: Page, id: "a" | "b") =>

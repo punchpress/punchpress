@@ -126,7 +126,8 @@ export const setIdleHoverTarget = (
   point: Point,
   event: ToolPointerEventLike | null | undefined = null
 ) => {
-  const nodeId = tool.editor.pathEditingNodeId || tool.editor.selection.id;
+  const nodeId =
+    tool.editor.tools.pathEditing.nodeId || tool.editor.selection.id;
   const node = nodeId ? tool.editor.nodes.get(nodeId) : null;
   const nextIdleHoverTarget = resolveIdlePenHoverState(
     tool,

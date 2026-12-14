@@ -123,7 +123,7 @@ export const mergeCurves = (
     return false;
   }
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       pathNodes.map((pathNode) => pathNode.id),
@@ -154,7 +154,7 @@ export const separateCurves = (
 
   const contours = getPathNodeContours(pathNode);
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
     const separatedPathNodes = contours.map((contour, index) => {
       return {
@@ -188,7 +188,7 @@ export const joinCurves = (
     return false;
   }
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       selection.pathNodes.map((pathNode) => pathNode.id),

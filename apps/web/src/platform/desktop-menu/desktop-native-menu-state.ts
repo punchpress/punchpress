@@ -75,13 +75,14 @@ export const getDesktopAppMenuState = (
   return {
     canDelete: selectionProperties.canDelete,
     canFlip: editor.selection.transform.canFlip(selectedNodeIds),
-    canJoinCurves: editor.canJoinCurves(selectedNodeIds),
+    canJoinCurves: editor.document.paths.canJoinCurves(selectedNodeIds),
     compoundOperation:
       getChoiceState<DesktopVectorCompoundOperation>(compoundOperation),
-    canMakeCompoundPath: editor.canMakeCompoundPath(selectedNodeIds),
-    canMergeCurves: editor.canMergeCurves(selectedNodeIds),
-    canReleaseCompoundPath: editor.canReleaseCompoundPath(selectedNodeIds),
-    canSeparateCurves: editor.canSeparateCurves(selectedNodeIds),
+    canMakeCompoundPath: editor.document.paths.canMakeCompound(selectedNodeIds),
+    canMergeCurves: editor.document.paths.canMergeCurves(selectedNodeIds),
+    canReleaseCompoundPath:
+      editor.document.paths.canReleaseCompound(selectedNodeIds),
+    canSeparateCurves: editor.document.paths.canSeparateCurves(selectedNodeIds),
     clippingAction: editor.appearance.masks.getClippingAction(selectedNodeIds),
     selectedNodeType:
       (selectedNode?.type as DesktopAppMenuState["selectedNodeType"]) || null,

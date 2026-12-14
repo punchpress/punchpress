@@ -116,12 +116,12 @@ export const CanvasVectorEditor = ({
   );
 
   const handleExitPathEditing = useCallback(() => {
-    if (editor.activeTool === "node") {
-      editor.setActiveTool("pointer");
+    if (editor.tools.active === "node") {
+      editor.tools.setActive("pointer");
       return;
     }
 
-    editor.stopPathEditing();
+    editor.tools.pathEditing.stop();
   }, [editor]);
 
   const paperCanvasRef = useVectorPaperSession({

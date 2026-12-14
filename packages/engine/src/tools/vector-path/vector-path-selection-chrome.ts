@@ -9,7 +9,7 @@ const getSelectedDetectedCornerControl = (
 ) => {
   const control =
     nodeId && selectedPoint
-      ? editor.getPathPointCornerControl(nodeId, selectedPoint)
+      ? editor.document.paths.corners.getPointControl(nodeId, selectedPoint)
       : null;
 
   return control && "kind" in control && control.kind === "detected"

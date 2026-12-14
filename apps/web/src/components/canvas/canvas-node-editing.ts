@@ -30,7 +30,7 @@ const getCanvasEditingEntryNodeId = (
   clientPoint: { x: number; y: number } | null | undefined
 ) => {
   const defaultTargetNodeId =
-    editor.getPathEditingEntryNodeId(nodeId) || nodeId;
+    editor.tools.pathEditing.getEntryNodeId(nodeId) || nodeId;
 
   if (!(
     clientPoint &&
@@ -70,7 +70,9 @@ const getCanvasEditingEntryNodeId = (
     return defaultTargetNodeId;
   }
 
-  return editor.getPathEditingEntryNodeId(targetHitNodeId) || targetHitNodeId;
+  return (
+    editor.tools.pathEditing.getEntryNodeId(targetHitNodeId) || targetHitNodeId
+  );
 };
 
 export const openCanvasNodeEditingMode = (
@@ -96,10 +98,10 @@ export const openCanvasNodeEditingMode = (
 
   if (nodeEditCapabilities.requiresPathEditing) {
     focusNearestGroupAncestor(editor, node.id);
-    const didStart = editor.startPathEditing(node.id);
+    const didStart = editor.tools.pathEditing.start(node.id);
 
     if (didStart) {
-      editor.setActiveTool("node");
+      editor.tools.setActive("node");
     }
 
     return didStart;
@@ -110,7 +112,7 @@ export const openCanvasNodeEditingMode = (
   }
 
   if (nodeEditCapabilities.canEditText && node.type === "text") {
-    editor.startEditing(node);
+    editor.tools.textEditing.start(node);
     return true;
   }
 

@@ -69,9 +69,9 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
-    const didInsert = editor.insertPathPoint(
+    const didInsert = editor.document.paths.points.insert(
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -125,7 +125,7 @@ describe("shape point topology", () => {
       type: "shape",
       width: 200,
     });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -143,13 +143,13 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    const didDelete = editor.deletePathPoint(node.id, {
+    const didDelete = editor.document.paths.points.delete(node.id, {
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -167,7 +167,7 @@ describe("shape point topology", () => {
       type: "shape",
       width: 200,
     });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -183,13 +183,13 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    const didDelete = editor.deletePathPoint(node.id, {
+    const didDelete = editor.document.paths.points.delete(node.id, {
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -204,7 +204,7 @@ describe("shape point topology", () => {
       shape: "polygon",
       type: "shape",
     });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -216,7 +216,7 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const session = editor.nodes.getEditablePathSession(node.id);
     const contours = session && "contours" in session ? session.contours : null;
@@ -228,7 +228,7 @@ describe("shape point topology", () => {
     const first = contours[0].segments[0].point;
     const second = contours[0].segments[1].point;
 
-    const didInsert = editor.insertPathPoint(
+    const didInsert = editor.document.paths.points.insert(
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -263,13 +263,13 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    const didDelete = editor.deletePathPoint(node.id, {
+    const didDelete = editor.document.paths.points.delete(node.id, {
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -288,13 +288,13 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    const didConvert = editor.setPathPointType("smooth", node.id, {
+    const didConvert = editor.document.paths.points.setType("smooth", node.id, {
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -320,13 +320,13 @@ describe("shape point topology", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    const didConvert = editor.setPathPointType("smooth", node.id, {
+    const didConvert = editor.document.paths.points.setType("smooth", node.id, {
       contourIndex: 0,
       segmentIndex: 0,
     });

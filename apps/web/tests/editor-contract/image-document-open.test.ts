@@ -26,7 +26,7 @@ describe("Opening an image as a document", () => {
   test("wraps the image in a transparent artboard of the same size", () => {
     const editor = new Editor();
 
-    editor.openImage(createImage(4500, 5400), { name: "proud-aunt" });
+    editor.document.openImage(createImage(4500, 5400), { name: "proud-aunt" });
 
     const artboard = editor.nodes.all.find((node) => node.type === "artboard");
 
@@ -48,7 +48,7 @@ describe("Opening an image as a document", () => {
   test("starts with nothing to undo", () => {
     const editor = new Editor();
 
-    editor.openImage(createImage(800, 600), { name: "photo" });
+    editor.document.openImage(createImage(800, 600), { name: "photo" });
 
     expect(editor.history.canUndo).toBe(false);
   });

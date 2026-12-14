@@ -37,19 +37,19 @@ const createEditorWithShape = () => {
 describe("comment lane", () => {
   test("comments stay out of undo and out of the drawing snapshot", () => {
     const editor = createEditorWithShape();
-    const drawing = editor.getSnapshot();
+    const drawing = editor.document.getSnapshot();
 
     editor.run(() => addThread(editor));
 
     expect(editor.store.has(THREAD_ID)).toBe(true);
-    expect(editor.getSnapshot()).toEqual(drawing);
+    expect(editor.document.getSnapshot()).toEqual(drawing);
 
     editor.history.undo();
 
     expect(editor.store.has(THREAD_ID)).toBe(true);
     expect(editor.nodes.get("shape")).toBeNull();
 
-    editor.loadSnapshot(drawing);
+    editor.document.loadSnapshot(drawing);
 
     expect(editor.nodes.get("shape")).not.toBeNull();
     expect(editor.store.has(THREAD_ID)).toBe(true);
@@ -59,7 +59,7 @@ describe("comment lane", () => {
     const editor = createEditorWithShape();
     addThread(editor);
 
-    const bundle = await editor.buildFolderWorkspaceAsync();
+    const bundle = await editor.document.buildFolderWorkspaceAsync();
     const commentsJson = JSON.parse(bundle.commentsJson ?? "{}");
 
     expect(bundle.manifest.comments).toBe("comments.json");
@@ -69,7 +69,7 @@ describe("comment lane", () => {
     ]);
 
     const reopened = new Editor();
-    await reopened.loadFolderWorkspace({
+    await reopened.document.loadFolderWorkspace({
       assets: Object.fromEntries(bundle.assets),
       commentsJson: bundle.commentsJson,
       folderName: "test-project",
@@ -97,7 +97,7 @@ describe("new document", () => {
     const editor = createEditorWithShape();
     addThread(editor);
 
-    editor.newDocument();
+    editor.document.new();
 
     expect(editor.store.has(THREAD_ID)).toBe(false);
     expect(editor.nodes.all).toEqual([]);

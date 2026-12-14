@@ -47,7 +47,7 @@ describe("artboard export clipping", () => {
   test("whole-document export clips artboard children to the artboard", async () => {
     const editor = new Editor();
     editor.getState().loadNodes(nodes as never);
-    const body = await editor.exportDocument();
+    const body = await editor.document.export();
     const clipId = body.match(CLIP_REF)?.[1];
 
     expect(clipId).toBeDefined();

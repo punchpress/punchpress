@@ -120,7 +120,7 @@ export const CompoundNodeContextMenuItems = ({
       <ContextMenuSeparator />
       {canConvertShapeToPath && singleTargetNodeId ? (
         <ContextMenuItem
-          onClick={() => editor.convertShapeToPath(singleTargetNodeId)}
+          onClick={() => editor.document.paths.convertShape(singleTargetNodeId)}
         >
           <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Convert to path
@@ -128,7 +128,7 @@ export const CompoundNodeContextMenuItems = ({
       ) : null}
       {canReleaseCompoundPath ? (
         <ContextMenuItem
-          onClick={() => editor.releaseCompoundPath(targetNodeIds)}
+          onClick={() => editor.document.paths.releaseCompound(targetNodeIds)}
         >
           <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Release Compound Path
@@ -141,19 +141,25 @@ export const CompoundNodeContextMenuItems = ({
         </ContextMenuItem>
       ) : null}
       {canSeparateCurves ? (
-        <ContextMenuItem onClick={() => editor.separateCurves(targetNodeIds)}>
+        <ContextMenuItem
+          onClick={() => editor.document.paths.separateCurves(targetNodeIds)}
+        >
           <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Separate Curves
         </ContextMenuItem>
       ) : null}
       {canJoinCurves ? (
-        <ContextMenuItem onClick={() => editor.joinCurves(targetNodeIds)}>
+        <ContextMenuItem
+          onClick={() => editor.document.paths.joinCurves(targetNodeIds)}
+        >
           <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Join Curves
         </ContextMenuItem>
       ) : null}
       {!canReleaseCompoundPath && canMakeCompoundPath ? (
-        <ContextMenuItem onClick={() => editor.makeCompoundPath(targetNodeIds)}>
+        <ContextMenuItem
+          onClick={() => editor.document.paths.makeCompound(targetNodeIds)}
+        >
           <LayerGlyph icon={ShapesIcon} strokeWidth={1.7} />
           Make Compound Path
         </ContextMenuItem>
@@ -167,7 +173,7 @@ export const CompoundNodeContextMenuItems = ({
           <ContextMenuSubPopup>
             <ContextMenuRadioGroup
               onValueChange={(value) => {
-                editor.setVectorPathComposition(
+                editor.document.paths.setComposition(
                   compoundOperationTarget.nodeId,
                   value
                 );

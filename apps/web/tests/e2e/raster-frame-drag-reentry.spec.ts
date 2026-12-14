@@ -75,8 +75,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("frame");
-      editor?.setActiveTool("brush");
-      editor?.setBrushSettings(
+      editor?.tools.setActive("brush");
+      editor?.tools.setBrushSettings(
         {
           color: "#e6007a",
           hardness: 1,
@@ -135,7 +135,7 @@ test(
     await page.evaluate((nodeId) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setActiveTool("pointer");
+      editor?.tools.setActive("pointer");
       editor?.selection.select(nodeId);
       return new Promise<void>((resolve) =>
         requestAnimationFrame(() => resolve())

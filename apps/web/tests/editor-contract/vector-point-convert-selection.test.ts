@@ -57,8 +57,8 @@ describe("vector point convert selection", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -69,7 +69,7 @@ describe("vector point convert selection", () => {
       },
     ]);
 
-    expect(editor.setPathPointType("smooth", node.id)).toBe(true);
+    expect(editor.document.paths.points.setType("smooth", node.id)).toBe(true);
 
     const nextNode = editor.nodes.get(node.id);
 
@@ -80,7 +80,7 @@ describe("vector point convert selection", () => {
     expect(nextNode.segments[0]?.pointType).toBe("smooth");
     expect(nextNode.segments[1]?.pointType).toBe("smooth");
     expect(nextNode.segments[2]?.pointType).toBe("corner");
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -98,8 +98,8 @@ describe("vector point convert selection", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -109,9 +109,9 @@ describe("vector point convert selection", () => {
         segmentIndex: 1,
       },
     ]);
-    editor.setPathPointType("smooth", node.id);
+    editor.document.paths.points.setType("smooth", node.id);
 
-    expect(editor.setPathPointType("corner", node.id)).toBe(true);
+    expect(editor.document.paths.points.setType("corner", node.id)).toBe(true);
 
     const nextNode = editor.nodes.get(node.id);
 

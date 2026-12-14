@@ -57,7 +57,7 @@ const loadSlantDocument = async (page, rotation = 0, rise = -120) => {
       return false;
     }
 
-    editor.loadDocument(nextContents);
+    editor.document.load(nextContents);
     return true;
   }, contents);
 };
@@ -108,7 +108,7 @@ test(
         return false;
       }
 
-      editor.loadDocument(contents);
+      editor.document.load(contents);
       return true;
     }, plainDocument);
 

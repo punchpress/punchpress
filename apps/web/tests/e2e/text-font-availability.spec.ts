@@ -10,7 +10,7 @@ const MISSING_FONT = {
 
 const loadDocument = async (page, document: string) => {
   await page.evaluate((contents) => {
-    window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
+    window.__PUNCHPRESS_EDITOR__?.document.load(contents);
   }, document);
 };
 

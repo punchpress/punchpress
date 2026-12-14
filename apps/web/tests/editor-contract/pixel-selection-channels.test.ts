@@ -5,18 +5,18 @@ import { createPixelScene } from "./pixel-selection-scene";
 describe("Pixel Selection saved channels", () => {
   test("Save Selection survives an SVG document round trip and loads with Subtract", async () => {
     const { editor } = createPixelScene();
-    editor.markDocumentSaved();
+    editor.document.markSaved();
     editor.pixelSelection.selectRect({ height: 40, width: 30, x: 10, y: 20 });
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
 
     const saved = await editor.pixelSelection.saveSelection();
     expect(saved?.name).toBe("Alpha 1");
     expect(editor.pixelSelection.getNextChannelName()).toBe("Alpha 2");
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
 
-    const svg = await editor.saveDocumentSvgAsync();
+    const svg = await editor.document.saveSvgAsync();
     const reopened = createPixelScene().editor;
-    await reopened.loadSvgDocument(svg);
+    await reopened.document.loadSvg(svg);
     reopened.selection.select("raster");
 
     const [channel] = reopened.pixelSelection.getChannels();

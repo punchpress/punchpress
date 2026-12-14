@@ -172,7 +172,9 @@ test(
 
     const values = await page.evaluate(async (points) => {
       const svg =
-        await window.__PUNCHPRESS_EDITOR__?.exportSelectedArtboardSvg("art");
+        await window.__PUNCHPRESS_EDITOR__?.document.exportSelectedArtboardSvg(
+          "art"
+        );
       const image = new Image();
 
       image.src = URL.createObjectURL(

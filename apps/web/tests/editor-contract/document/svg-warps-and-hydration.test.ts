@@ -309,7 +309,7 @@ describe("SVG-first dual-layer format", () => {
         croppedImage,
       ] as any);
 
-    const svg = await editor.saveDocumentSvgAsync();
+    const svg = await editor.document.saveSvgAsync();
 
     // Header comment & namespace, zero legacy <punchpress-document> blob.
     expect(svg).toContain(`<!--${PUNCH_SVG_COMMENT}-->`);
@@ -334,7 +334,7 @@ describe("SVG-first dual-layer format", () => {
 
     // Reopen into a fresh editor and verify 100% lossless round-trip!
     const { editor: reopened } = createEditorWithTestFont();
-    const result = await reopened.loadSvgDocument(svg);
+    const result = await reopened.document.loadSvg(svg);
 
     expect(result.isPunchPressSvg).toBe(true);
     expect(result.rehydratedFromSourceIds).toEqual([]);
@@ -435,7 +435,7 @@ describe("SVG-first dual-layer format", () => {
     };
     editor.getState().loadNodes([frame, textNode] as any);
 
-    const originalSvg = await editor.saveDocumentSvgAsync();
+    const originalSvg = await editor.document.saveSvgAsync();
     const originalPathMatch = originalSvg.match(PATH_D_RE);
     expect(originalPathMatch).not.toBeNull();
 
@@ -445,7 +445,7 @@ describe("SVG-first dual-layer format", () => {
       .replace('punch:bend="0.25"', 'punch:bend="1.15"');
 
     const { editor: reopened } = createEditorWithTestFont();
-    const result = await reopened.loadSvgDocument(aiEditedSvg);
+    const result = await reopened.document.loadSvg(aiEditedSvg);
 
     expect(result.rehydratedFromSourceIds).toContain("hero-text");
     expect(reopened.nodes.get("hero-text")).toMatchObject({
@@ -454,14 +454,14 @@ describe("SVG-first dual-layer format", () => {
     });
 
     // Re-saving bakes brand-new path outlines for the updated text & arch bend!
-    const rebakedSvg = await reopened.saveDocumentSvgAsync();
+    const rebakedSvg = await reopened.document.saveSvgAsync();
     const rebakedPathMatch = rebakedSvg.match(PATH_D_RE);
     expect(rebakedPathMatch).not.toBeNull();
     expect(rebakedPathMatch?.[1]).not.toBe(originalPathMatch?.[1]);
 
     // And reopening the re-baked SVG has matching hashes again.
     const { editor: reopenedAgain } = createEditorWithTestFont();
-    const secondLoad = await reopenedAgain.loadSvgDocument(rebakedSvg);
+    const secondLoad = await reopenedAgain.document.loadSvg(rebakedSvg);
     expect(secondLoad.rehydratedFromSourceIds).toEqual([]);
     expect(secondLoad.externalVisualEdits).toEqual([]);
   });
@@ -476,7 +476,7 @@ describe("SVG-first dual-layer format", () => {
     };
     editor.getState().loadNodes([shape] as any);
 
-    const originalSvg = await editor.saveDocumentSvgAsync();
+    const originalSvg = await editor.document.saveSvgAsync();
 
     // Pretty-printing whitespace does NOT trigger a false render-hash mismatch.
     const prettySvg = originalSvg.replaceAll("><", ">\n  <");
@@ -490,7 +490,7 @@ describe("SVG-first dual-layer format", () => {
     );
 
     const reopened = new Editor();
-    const result = await reopened.loadSvgDocument(externallyEditedSvg);
+    const result = await reopened.document.loadSvg(externallyEditedSvg);
 
     expect(result.externalVisualEdits).toEqual([
       { nodeId: "badge-shape", nodeType: "shape" },
@@ -518,14 +518,14 @@ describe("SVG-first dual-layer format", () => {
     };
     editor.getState().loadNodes([frame, warpedText] as any);
 
-    const savedSvg = await editor.saveDocumentSvgAsync();
+    const savedSvg = await editor.document.saveSvgAsync();
     const withRawPolygon = savedSvg.replace(
       "</svg>",
       '<polygon points="100,500 220,500 160,640" fill="#e11d48"/></svg>'
     );
 
     const { editor: reopened } = createEditorWithTestFont();
-    const result = await reopened.loadSvgDocument(withRawPolygon);
+    const result = await reopened.document.loadSvg(withRawPolygon);
 
     expect(result.isPunchPressSvg).toBe(true);
     expect(result.permissiveImportedCount).toBeGreaterThanOrEqual(1);
@@ -560,7 +560,7 @@ describe("SVG-first dual-layer format", () => {
     };
     authorEditor.getState().loadNodes([frame, textNode] as any);
 
-    const bakedSvg = await authorEditor.saveDocumentSvgAsync();
+    const bakedSvg = await authorEditor.document.saveSvgAsync();
     const originalBakedPath = bakedSvg.match(PATH_D_RE)?.[1];
     expect(originalBakedPath).toBeTruthy();
 
@@ -571,12 +571,12 @@ describe("SVG-first dual-layer format", () => {
       fonts: [],
       state: "ready",
     });
-    const loadResult = await missingFontEditor.loadSvgDocument(bakedSvg);
+    const loadResult = await missingFontEditor.document.loadSvg(bakedSvg);
     expect(loadResult.missingFonts.length).toBe(1);
 
     // Edit another shape and press Cmd+S (saveDocumentSvgAsync) -> MUST NOT THROW!
     missingFontEditor.nodes.addShape({ x: 200, y: 200 });
-    const resavedSvg = await missingFontEditor.saveDocumentSvgAsync();
+    const resavedSvg = await missingFontEditor.document.saveSvgAsync();
 
     expect(resavedSvg).toContain(originalBakedPath as string);
     expect(resavedSvg).toContain('punch:text="SAVED"');
@@ -597,7 +597,7 @@ describe("SVG-first dual-layer format", () => {
         warp: { kind: "slant", rise: -90 },
       },
     ] as any);
-    const neverBakedSvg = await neverBakedEditor.saveDocumentSvgAsync();
+    const neverBakedSvg = await neverBakedEditor.document.saveSvgAsync();
     expect(neverBakedSvg).toContain('punch:id="never-baked"');
     expect(neverBakedSvg).toContain('punch:rise="-90"');
   });
@@ -624,7 +624,7 @@ describe("SVG-first dual-layer format", () => {
     };
     editor.getState().loadNodes([frame, text, img] as any);
 
-    const shadow = await editor.createShadowRecoverySnapshotAsync();
+    const shadow = await editor.document.createShadowRecoverySnapshotAsync();
     const shadowJson = JSON.stringify(shadow);
 
     // Lightweight: raw raster data URI bytes are stripped!
@@ -641,7 +641,7 @@ describe("SVG-first dual-layer format", () => {
       strippedSvg
     );
     const recoveredEditor = new Editor();
-    recoveredEditor.loadSnapshot(restoredSnapshot);
+    recoveredEditor.document.loadSnapshot(restoredSnapshot);
 
     expect(recoveredEditor.nodes.get("live-text")).toMatchObject({
       text: "RECOVER ME",

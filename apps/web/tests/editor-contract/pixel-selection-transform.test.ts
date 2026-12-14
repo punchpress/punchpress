@@ -20,7 +20,7 @@ const createScene = () => {
 
   editor.getState().loadNodes([frame]);
   editor.selection.select(frame.id);
-  editor.setActiveTool("marquee");
+  editor.tools.setActive("marquee");
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 10, y: 10 });
   return editor;
 };
@@ -31,7 +31,7 @@ const drag = (
   to: { x: number; y: number },
   modifiers: { altKey?: boolean; preserveAspectRatio?: boolean } = {}
 ) => {
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false },
     point: from,
   });
@@ -112,7 +112,7 @@ describe("Transform Selection", () => {
 
     editor.pixelSelection.transform.begin();
     drag(editor, { x: 30, y: 30 }, { x: 50, y: 50 });
-    editor.handleCanvasShortcutKeyDown(escapeKey, "escape");
+    editor.tools.handleCanvasShortcutKeyDown(escapeKey, "escape");
 
     expect(editor.pixelSelection.transform.session).toBeNull();
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
@@ -141,8 +141,8 @@ describe("Transform Selection", () => {
       const lowered = key.toLowerCase();
 
       return (
-        editor.handleEditingShortcutKeyDown(event, lowered) ||
-        editor.handleCanvasShortcutKeyDown(event, lowered)
+        editor.tools.handleEditingShortcutKeyDown(event, lowered) ||
+        editor.tools.handleCanvasShortcutKeyDown(event, lowered)
       );
     };
 

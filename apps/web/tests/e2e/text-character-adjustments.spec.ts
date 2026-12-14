@@ -51,7 +51,7 @@ test(
 
     // The caret sits in the tightened W|A gap, not where the old gap was.
     const stops = await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__.editingCaretStops
+      () => window.__PUNCHPRESS_EDITOR__.tools.textEditing.caretStops
     );
     expect(
       await getPx(page.getByTestId("canvas-text-caret"), "left")
@@ -125,8 +125,8 @@ test(
     const state = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       return {
-        editing: Boolean(editor.editingNodeId),
-        styles: editor.editingNode?.characterStyles,
+        editing: Boolean(editor.tools.textEditing.nodeId),
+        styles: editor.tools.textEditing.node?.characterStyles,
       };
     });
     expect(state.editing).toBe(true);

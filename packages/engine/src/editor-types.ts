@@ -206,7 +206,7 @@ export interface EditorFields {
   selectionPropertiesSnapshotCache: EditorSelectionPropertiesSnapshotCache | null;
   sessionStore: EditorStore;
   store: PunchStore;
-  tools: Map<string, Tool>;
+  toolRegistry: Map<string, Tool>;
   unsubscribe: (() => void) | null;
   vectorRenderSurfaces: VectorRenderSurfaceManager;
   viewerRef: ViewportViewerLike | null;

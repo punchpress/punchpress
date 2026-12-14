@@ -64,7 +64,7 @@ export const useVectorPaperSession = ({
           options?: VectorPaperSessionSyncOptions
         ) => {
           if (options?.transient) {
-            editor.setPathEditingPreview(
+            editor.tools.pathEditing.setPreview(
               nodeId,
               contours,
               toPersistentSyncOptions(options)
@@ -72,12 +72,12 @@ export const useVectorPaperSession = ({
             return;
           }
 
-          editor.updateEditablePath(
+          editor.document.paths.updateEditable(
             nodeId,
             contours,
             toPersistentSyncOptions(options)
           );
-          editor.clearPathEditingPreview(nodeId);
+          editor.tools.pathEditing.clearPreview(nodeId);
         },
         onExitPathEditing: () => {
           onExitPathEditingRef.current();

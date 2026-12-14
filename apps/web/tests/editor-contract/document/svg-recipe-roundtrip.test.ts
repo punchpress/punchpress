@@ -18,10 +18,10 @@ describe("SVG dual-layer recipe round-trip", () => {
 
   test("exportDocument emits top-of-file comment and inline punch:* attrs without legacy metadata blob", async () => {
     const editor = new Editor();
-    editor.setNextShapeKind("star");
+    editor.tools.setNextShapeKind("star");
     editor.nodes.addShape({ x: 480, y: 360 });
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain(`<!--${PUNCH_SVG_COMMENT}-->`);
     expect(svg).toContain(`xmlns:punch="${PUNCH_SVG_NAMESPACE}"`);
@@ -43,9 +43,9 @@ describe("SVG dual-layer recipe round-trip", () => {
     const textNodeId = editor.nodes.all[0].id;
     editor.nodes.update(textNodeId, { text: originalText });
 
-    const svg = await editor.saveDocumentSvgAsync();
+    const svg = await editor.document.saveSvgAsync();
     const reopened = new Editor();
-    await reopened.loadSvgDocument(svg);
+    await reopened.document.loadSvg(svg);
 
     const restored = reopened.nodes.get(textNodeId);
     expect(restored?.type).toBe("text");

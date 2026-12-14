@@ -268,7 +268,7 @@ describe("preview placement roots", () => {
       },
     ]);
 
-    editor.startPathEditing("vector-1");
+    editor.tools.pathEditing.start("vector-1");
 
     expect(
       describeTargets(

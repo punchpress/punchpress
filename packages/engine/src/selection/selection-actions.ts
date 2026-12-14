@@ -34,7 +34,7 @@ const getResolvedNodeIds = (
 export const clearSelection = (editor: Editor) => {
   return measurePerf(PERF_SPANS.selectionClearApply, () => {
     measurePerf(PERF_SPANS.selectionClearFinishEditing, () =>
-      editor.finishEditingIfNeeded()
+      editor.tools.textEditing.finishIfNeeded()
     );
 
     if (editor.selection.focusedGroupId) {
@@ -52,7 +52,7 @@ export const clearSelection = (editor: Editor) => {
 export const clearSelectionPreservingFocus = (editor: Editor) => {
   return measurePerf(PERF_SPANS.selectionClearApply, () => {
     measurePerf(PERF_SPANS.selectionClearFinishEditing, () =>
-      editor.finishEditingIfNeeded()
+      editor.tools.textEditing.finishIfNeeded()
     );
     measurePerf(PERF_SPANS.selectionClearStore, () =>
       editor.getState().clearSelection()
@@ -71,8 +71,11 @@ export const select = (editor: Editor, nodeId: string | null | undefined) => {
     return;
   }
 
-  if (editor.editingNodeId && editor.editingNodeId !== resolvedNodeId) {
-    editor.finalizeEditing();
+  if (
+    editor.tools.textEditing.nodeId &&
+    editor.tools.textEditing.nodeId !== resolvedNodeId
+  ) {
+    editor.tools.textEditing.finalize();
   }
 
   editor.getState().selectNode(resolvedNodeId);
@@ -89,12 +92,12 @@ export const setSelectedNodes = (
     );
 
     if (
-      editor.editingNodeId &&
+      editor.tools.textEditing.nodeId &&
       (resolvedNodeIds.length !== 1 ||
-        resolvedNodeIds[0] !== editor.editingNodeId)
+        resolvedNodeIds[0] !== editor.tools.textEditing.nodeId)
     ) {
       measurePerf(PERF_SPANS.selectionFinalizeEditing, () =>
-        editor.finalizeEditing()
+        editor.tools.textEditing.finalize()
       );
     }
 
@@ -117,8 +120,8 @@ export const toggleSelection = (
     return;
   }
 
-  if (editor.editingNodeId) {
-    editor.finalizeEditing();
+  if (editor.tools.textEditing.nodeId) {
+    editor.tools.textEditing.finalize();
   }
 
   editor.getState().toggleNodeSelection(resolvedNodeId);

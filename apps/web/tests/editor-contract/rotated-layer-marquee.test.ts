@@ -20,7 +20,7 @@ const BAR = {
 
 const loadBar = (nodes: object[] = [BAR]) => {
   const editor = new Editor();
-  editor.loadDocument(createPunchFileFromNodes(nodes as never));
+  editor.document.load(createPunchFileFromNodes(nodes as never));
   return editor;
 };
 

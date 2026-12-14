@@ -79,7 +79,7 @@ describe("vector svg export", () => {
 
     editor.getState().loadNodes(createVectorNodes() as never);
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain('fill="#ff0000" fill-opacity="0.4"');
     expect(svg).toContain('stroke="#000000" stroke-opacity="0.6"');
@@ -104,7 +104,7 @@ describe("vector svg export", () => {
 
     editor.getState().loadNodes([imageNode] as never);
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain('href="data:image/png;base64,test"');
     expect(svg).toContain('width="360"');

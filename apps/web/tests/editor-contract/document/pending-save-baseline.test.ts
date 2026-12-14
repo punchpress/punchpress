@@ -29,7 +29,7 @@ const deferredWrite = () => {
 describe("pending document save", () => {
   test("an edit during async serialization remains dirty after save", async () => {
     const tab = createFileTab("serializing", "/tmp/serializing.svg");
-    const saveSvg = tab.editor.saveDocumentSvgAsync.bind(tab.editor);
+    const saveSvg = tab.editor.document.saveSvgAsync.bind(tab.editor);
     let signalSerializationStarted!: () => void;
     const serializationStarted = new Promise<void>((resolve) => {
       signalSerializationStarted = resolve;
@@ -38,7 +38,7 @@ describe("pending document save", () => {
     const serializationBlocked = new Promise<void>((resolve) => {
       releaseSerialization = resolve;
     });
-    tab.editor.saveDocumentSvgAsync = async () => {
+    tab.editor.document.saveSvgAsync = async () => {
       signalSerializationStarted();
       await serializationBlocked;
       return saveSvg();
@@ -63,7 +63,7 @@ describe("pending document save", () => {
     await saving;
 
     expect(writtenSvg).toContain("xmlns:punch=");
-    expect(tab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
   });
 
   test("successful slow write saves only its snapshot and stays on its tab", async () => {
@@ -99,19 +99,19 @@ describe("pending document save", () => {
 
     expect(await saving).toEqual({ copy: false, fileName: "first.svg" });
     expect(updatedTabs).toEqual(["first"]);
-    expect(tab.editor.isDirty).toBe(true);
-    expect(otherTab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
+    expect(otherTab.editor.document.isDirty).toBe(true);
     expect(tab.editor.nodes.all.length).toBe(editedCount);
 
     const reopened = new Editor();
-    await reopened.loadSvgDocument(writtenSvg);
+    await reopened.document.loadSvg(writtenSvg);
     expect(reopened.nodes.all.length).toBe(1);
     expect(reopened.nodes.all.length).not.toBe(editedCount);
 
     tab.editor.history.undo();
-    expect(tab.editor.isDirty).toBe(false);
+    expect(tab.editor.document.isDirty).toBe(false);
     tab.editor.history.redo();
-    expect(tab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
   });
 
   test("failed slow write preserves dirty state and file identity", async () => {
@@ -136,12 +136,12 @@ describe("pending document save", () => {
     write.reject(new Error("write failed"));
 
     await expect(saving).rejects.toThrow("write failed");
-    expect(tab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
     expect(tab.fileHandle).toBe("/tmp/failed.svg");
     expect(updatedTabs).toEqual([]);
 
     tab.editor.history.undo();
-    expect(tab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
   });
 
   test("save as updates identity but leaves a later edit dirty", async () => {
@@ -184,10 +184,10 @@ describe("pending document save", () => {
         storageKind: "svg",
       },
     ]);
-    expect(tab.editor.isDirty).toBe(true);
+    expect(tab.editor.document.isDirty).toBe(true);
 
     const reopened = new Editor();
-    await reopened.loadSvgDocument(writtenSvg);
+    await reopened.document.loadSvg(writtenSvg);
     expect(reopened.nodes.all.length).toBe(1);
   });
 });

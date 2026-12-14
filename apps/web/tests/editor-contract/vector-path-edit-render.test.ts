@@ -121,11 +121,11 @@ describe("vector path edit render", () => {
     expect(before?.paths[0]?.fillRule).toBe("evenodd");
     expect(before?.paths[0]?.d.match(/M/g)?.length).toBe(2);
 
-    editor.startPathEditing("vector-1");
+    editor.tools.pathEditing.start("vector-1");
 
     const during = editor.nodes.getRenderGeometry("vector-1");
 
-    expect(editor.pathEditingNodeId).toBe("path-2");
+    expect(editor.tools.pathEditing.nodeId).toBe("path-2");
     expect(during?.paths).toHaveLength(1);
     expect(during?.paths[0]?.fillRule).toBe("evenodd");
     expect(during?.paths[0]?.d.match(/M/g)?.length).toBe(2);

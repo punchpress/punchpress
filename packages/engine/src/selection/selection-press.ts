@@ -17,7 +17,7 @@ export const getSelectionPressIntent = (
   editor: Editor,
   point: Point
 ): SelectionPressIntent => {
-  if (editor.pathEditingNodeId && !isSelectionInkHit(editor, point)) {
+  if (editor.tools.pathEditing.nodeId && !isSelectionInkHit(editor, point)) {
     return "exit-path-editing";
   }
 
@@ -29,7 +29,7 @@ export const clickInsideSelection = (
   point: Point,
   { shiftKey = false }: { shiftKey?: boolean } = {}
 ) => {
-  if (editor.pathEditingNodeId) {
+  if (editor.tools.pathEditing.nodeId) {
     return false;
   }
 

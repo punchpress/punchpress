@@ -156,7 +156,7 @@ export const CanvasSelectionMarquee = () => {
           const dragRect = updateDragRect(event);
 
           if (
-            editor.activeTool !== "node" ||
+            editor.tools.active !== "node" ||
             editingNodeId ||
             pathEditingNodeId
           ) {
@@ -199,7 +199,7 @@ export const CanvasSelectionMarquee = () => {
         }}
         onSelect={(event) => {
           if (
-            editor.activeTool !== "node" ||
+            editor.tools.active !== "node" ||
             editingNodeId ||
             pathEditingNodeId
           ) {
@@ -212,7 +212,7 @@ export const CanvasSelectionMarquee = () => {
           );
         }}
         onSelectEnd={(event) => {
-          const currentTool = editor.activeTool;
+          const currentTool = editor.tools.active;
 
           if (
             !canStartObjectMarquee(currentTool) ||

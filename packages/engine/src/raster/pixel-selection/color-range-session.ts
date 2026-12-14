@@ -65,7 +65,7 @@ export class ColorRangeSession {
       invert: false,
       planeId: plane.id,
       preview: null,
-      sampleAllLayers: this.editor.selectionToolSettings.sampleAllLayers,
+      sampleAllLayers: this.editor.tools.selectionToolSettings.sampleAllLayers,
       status: "loading",
       ...settings,
     });

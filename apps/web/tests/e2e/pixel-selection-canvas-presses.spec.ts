@@ -70,8 +70,8 @@ const readSelection = (page: Page) =>
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     return {
-      lassoOpen: Boolean(editor?.currentTool.hasActiveSession?.()),
-      pathEditingNodeId: editor?.pathEditingNodeId ?? null,
+      lassoOpen: Boolean(editor?.tools.current.hasActiveSession?.()),
+      pathEditingNodeId: editor?.tools.pathEditing.nodeId ?? null,
       rect: editor?.pixelSelection.getMask()?.rect ?? null,
     };
   });
@@ -85,8 +85,8 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setActiveTool("lasso");
-      editor?.setSelectionToolSettings({ lassoKind: "polygonal" });
+      editor?.tools.setActive("lasso");
+      editor?.tools.setSelectionToolSettings({ lassoKind: "polygonal" });
     });
 
     for (const [x, y] of [
@@ -125,7 +125,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setActiveTool("pointer");
+      editor?.tools.setActive("pointer");
       editor?.pixelSelection.colorRange.open();
     });
     await expect(
@@ -168,7 +168,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setActiveTool("hand");
+      editor?.tools.setActive("hand");
       editor?.pixelSelection.colorRange.open();
     });
     await expect
@@ -209,7 +209,7 @@ test(
     const at = await openRasterDocument(page);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setActiveTool("marquee")
+      window.__PUNCHPRESS_EDITOR__?.tools.setActive("marquee")
     );
     await page.mouse.move(at(40, 40).x, at(40, 40).y);
     await page.mouse.down({ button: "right" });

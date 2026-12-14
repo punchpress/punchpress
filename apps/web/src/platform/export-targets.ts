@@ -94,7 +94,7 @@ export const runExportTargetForFrames = async ({
     throw new MissingDocumentFontsError(missingFonts);
   }
 
-  const bundle = await editor.buildFrameExportBundleAsync(
+  const bundle = await editor.document.buildFrameExportBundleAsync(
     artboards.map((artboard) => artboard.id),
     { includeSvg: target.includeSvg }
   );

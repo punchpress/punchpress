@@ -33,7 +33,7 @@ export class QuickSelectionPaintingState extends StateNode {
     this.points = [gesture.start];
     this.isCurrent = captureSamplingBasis(this.editor, gesture.plane.id);
     this.pixels = samplePlane(this.editor, gesture.plane, {
-      sampleAllLayers: this.editor.selectionToolSettings.sampleAllLayers,
+      sampleAllLayers: this.editor.tools.selectionToolSettings.sampleAllLayers,
     });
     this.schedulePreview();
   }
@@ -78,7 +78,9 @@ export class QuickSelectionPaintingState extends StateNode {
       );
 
       if (committed && gesture.mode === "replace") {
-        this.editor.setSelectionToolSettings({ quickSelectionMode: "add" });
+        this.editor.tools.setSelectionToolSettings({
+          quickSelectionMode: "add",
+        });
       }
     });
   }
@@ -88,7 +90,7 @@ export class QuickSelectionPaintingState extends StateNode {
   }
 
   private buildMask(pixels: RasterPlanePixels, points: readonly RasterPoint[]) {
-    const settings = this.editor.selectionToolSettings;
+    const settings = this.editor.tools.selectionToolSettings;
 
     return quickSelectMask(pixels, points, {
       antiAlias: settings.antiAlias,

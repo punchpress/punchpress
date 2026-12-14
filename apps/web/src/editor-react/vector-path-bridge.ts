@@ -113,11 +113,14 @@ export const getVectorCornerHandleState = ({
   selectedPoint: VectorPathPoint;
   selectedPoints: readonly VectorPathPoint[];
 }) => {
-  if (!editor.canRoundPathPoint(nodeId, selectedPoint)) {
+  if (!editor.document.paths.corners.canRoundPoint(nodeId, selectedPoint)) {
     return null;
   }
 
-  const currentRadius = editor.getPathPointCornerRadius(nodeId, selectedPoint);
+  const currentRadius = editor.document.paths.corners.getPointRadius(
+    nodeId,
+    selectedPoint
+  );
   const baseGeometry = getVectorCornerWidgetGeometry({
     contours,
     currentRadius,
@@ -146,7 +149,10 @@ export const getVectorCornerHandleState = ({
     dragScope,
     selectedPoints
   );
-  const cornerControl = editor.getPathPointCornerControl(nodeId, pathPoint);
+  const cornerControl = editor.document.paths.corners.getPointControl(
+    nodeId,
+    pathPoint
+  );
   const adjustedPoints = adjustsSelectedPoints
     ? getVisibleVectorCornerHandles(contours, selectedPoints, null).points
     : [pathPoint];
@@ -156,7 +162,7 @@ export const getVectorCornerHandleState = ({
     displayGeometry: baseGeometry,
     displayRadius: currentRadius,
     maxRadius: adjustsSelectedPoints
-      ? editor.getPathCornerRadiusStableMax(nodeId)
+      ? editor.document.paths.corners.getStableMax(nodeId)
       : (cornerControl?.maxRadius ?? 0),
     point: pathPoint,
   });

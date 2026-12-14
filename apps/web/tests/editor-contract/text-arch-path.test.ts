@@ -69,7 +69,7 @@ describe("Editor text arch path sessions", () => {
     const guide = editor.nodes.getGeometry(node.id)?.guide;
 
     expect(guide?.kind).toBe("arch");
-    expect(editor.canEditNodePath(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.canEdit(node.id)).toBe(true);
     expect(guide?.handles.some((handle) => handle.role === "bend")).toBe(true);
 
     const bbox = editor.nodes.getGeometry(node.id)?.bbox;

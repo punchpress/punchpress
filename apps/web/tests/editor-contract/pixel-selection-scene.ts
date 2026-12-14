@@ -126,8 +126,8 @@ export const pressKey = (
   const lowered = key.toLowerCase();
 
   return (
-    editor.handleEditingShortcutKeyDown(event, lowered) ||
-    editor.handleCanvasShortcutKeyDown(event, lowered)
+    editor.tools.handleEditingShortcutKeyDown(event, lowered) ||
+    editor.tools.handleCanvasShortcutKeyDown(event, lowered)
   );
 };
 

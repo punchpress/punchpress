@@ -98,7 +98,7 @@ describe("Multi-file open onto one canvas", () => {
       transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 200, y: 600 },
     };
     authorA.getState().loadNodes([frameA, textA, imgA] as any);
-    const bundleA = await authorA.buildFolderWorkspaceAsync();
+    const bundleA = await authorA.document.buildFolderWorkspaceAsync();
     const svgA = bundleA.frameSvgs.get("poster-front.svg") ?? "";
 
     // Author PunchPress SVG #2 (wave-warped text + same IDs to verify collision-free remapping)
@@ -128,7 +128,7 @@ describe("Multi-file open onto one canvas", () => {
       warp: { amplitude: 32, cycles: 2, kind: "wave" as const },
     };
     authorB.getState().loadNodes([frameB, textB] as any);
-    const bundleB = await authorB.buildFolderWorkspaceAsync();
+    const bundleB = await authorB.document.buildFolderWorkspaceAsync();
     const svgB = bundleB.frameSvgs.get("poster-back.svg") ?? "";
 
     // Plain SVG (non-PunchPress)
@@ -144,7 +144,7 @@ describe("Multi-file open onto one canvas", () => {
       state: "ready",
     });
 
-    const resolution = await canvasEditor.loadMultiFileCanvas({
+    const resolution = await canvasEditor.document.loadMultiFileCanvas({
       files: [
         {
           assets: Object.fromEntries(bundleA.assets),
@@ -378,7 +378,7 @@ describe("Frame-scoped Export Target bundle builder", () => {
         imgIgnored,
       ] as any);
 
-    const bundle = await editor.buildFrameExportBundleAsync([
+    const bundle = await editor.document.buildFrameExportBundleAsync([
       frame1.id,
       frame2.id,
     ]);

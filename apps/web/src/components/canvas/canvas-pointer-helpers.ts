@@ -116,11 +116,11 @@ export const stopPathEditingFromCanvasPress = (
   activeTool: ToolId
 ) => {
   if (activeTool === "node") {
-    editor.setActiveTool("pointer");
+    editor.tools.setActive("pointer");
     return;
   }
 
-  editor.stopPathEditing();
+  editor.tools.pathEditing.stop();
 };
 
 export const logCanvasPointerDownAccepted = ({
@@ -234,7 +234,7 @@ export const startPixelSelectionPress = (
     editor,
     event,
     getCanvasPoint,
-    session: editor.dispatchCanvasPointerDown({
+    session: editor.tools.dispatchCanvasPointerDown({
       event,
       point: getCanvasPoint(event.clientX, event.clientY),
     }),

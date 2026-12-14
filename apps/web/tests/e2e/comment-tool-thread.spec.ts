@@ -197,7 +197,7 @@ test(
     );
     await page.keyboard.press("Escape");
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__.setActiveTool("comment")
+      window.__PUNCHPRESS_EDITOR__.tools.setActive("comment")
     );
 
     await page.mouse.move(300, 300);
@@ -215,7 +215,7 @@ test(
       0
     );
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.activeTool)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.tools.active)
     ).toBe("comment");
   }
 );

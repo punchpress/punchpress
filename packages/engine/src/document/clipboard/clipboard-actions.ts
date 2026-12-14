@@ -49,7 +49,7 @@ export const pasteClipboardContent = (
     return;
   }
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   if (
     content.pixelPlaneId &&
@@ -131,7 +131,7 @@ export const pasteText = (editor: Editor, text: unknown) => {
     return;
   }
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   const point = getTextPastePoint(editor, `text:${nextText}`);
 

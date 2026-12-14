@@ -219,10 +219,10 @@ describe("recipeToComponentNodes", () => {
   test("end-to-end: real exporter document converts and inserts via editor.insertNodes", async () => {
     const editor = new Editor();
     editor.nodes.addArtboard({ x: 0, y: 0 });
-    editor.setNextShapeKind("star");
+    editor.tools.setNextShapeKind("star");
     editor.nodes.addShape({ x: 500, y: 500 });
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
     const parsed = await parseSvgDocument(svg);
 
     expect(parsed.isPunchPressSvg).toBe(true);

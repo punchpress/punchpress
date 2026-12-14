@@ -276,7 +276,7 @@ describe("vector point editing", () => {
   test("loading a path without point types defaults them to corner", () => {
     const editor = new Editor();
 
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         {
           id: "vector-container",

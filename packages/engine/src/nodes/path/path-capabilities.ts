@@ -79,16 +79,21 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
   getEditablePathSession: (editor, nodeId, node) => ({
     backend: "vector-path",
     contours:
-      editor.getPathEditingPreviewContours(nodeId) || getPathNodeContours(node),
+      editor.tools.pathEditing.getPreviewContours(nodeId) ||
+      getPathNodeContours(node),
     interactionPolicy: {
       canInsertPoint: true,
     },
     nodeId,
     nodeType: node.type,
     selectedPoints:
-      editor.pathEditingNodeId === nodeId ? editor.pathEditingPoints : [],
+      editor.tools.pathEditing.nodeId === nodeId
+        ? editor.tools.pathEditing.points
+        : [],
     selectedPoint:
-      editor.pathEditingNodeId === nodeId ? editor.pathEditingPoint : null,
+      editor.tools.pathEditing.nodeId === nodeId
+        ? editor.tools.pathEditing.point
+        : null,
   }),
 
   type: "path",

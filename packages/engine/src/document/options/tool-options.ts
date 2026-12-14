@@ -82,10 +82,10 @@ const brushOption = (
 ): ToolOption => {
   if (spec.id === "preset") {
     return {
-      get: (editor: Editor) => editor.getBrushToolPresetId(toolId),
+      get: (editor: Editor) => editor.tools.getBrushPresetId(toolId),
       set: (editor: Editor, value: unknown) => {
         if (typeof value === "string") {
-          editor.selectBrushPreset(value, toolId);
+          editor.tools.selectBrushPreset(value, toolId);
         }
       },
       spec,
@@ -95,9 +95,10 @@ const brushOption = (
   const settingKey = spec.id as keyof RasterStrokeSettings;
 
   return {
-    get: (editor: Editor) => editor.getBrushToolSettings(toolId)?.[settingKey],
+    get: (editor: Editor) =>
+      editor.tools.getBrushSettings(toolId)?.[settingKey],
     set: (editor: Editor, value: unknown) =>
-      editor.setBrushSettings({ [spec.id]: value }, toolId),
+      editor.tools.setBrushSettings({ [spec.id]: value }, toolId),
     spec,
   };
 };
@@ -111,8 +112,8 @@ const brushEntry = (
     (spec) => toolId === "brush" || spec.id !== "color"
   ).map((spec) => brushOption(toolId, spec)),
   watch: (editor: Editor) => [
-    editor.getBrushToolSettings(toolId),
-    editor.getBrushToolPresetId(toolId),
+    editor.tools.getBrushSettings(toolId),
+    editor.tools.getBrushPresetId(toolId),
   ],
 });
 
@@ -124,9 +125,9 @@ export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
     label: "Shape",
     options: [
       {
-        get: (editor) => editor.nextShapeKind,
+        get: (editor) => editor.tools.nextShapeKind,
         set: (editor, value) =>
-          editor.setNextShapeKind(value as ShapeKindDocument),
+          editor.tools.setNextShapeKind(value as ShapeKindDocument),
         spec: {
           id: "kind",
           kind: "enum",
@@ -135,7 +136,7 @@ export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
         },
       },
     ],
-    watch: (editor) => [editor.nextShapeKind],
+    watch: (editor) => [editor.tools.nextShapeKind],
   },
   text: {
     label: "Text",
@@ -158,7 +159,7 @@ const groupCache = new WeakMap<
 
 export const getToolOptions = (
   editor: Editor,
-  toolId: string = editor.activeTool
+  toolId: string = editor.tools.active
 ): OptionGroup | null => {
   const entry = TOOL_OPTIONS[toolId];
 

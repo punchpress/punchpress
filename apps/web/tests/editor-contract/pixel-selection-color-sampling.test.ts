@@ -79,7 +79,7 @@ const createScene = () => {
 
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setSelectionToolSettings({ antiAlias: false });
+  editor.tools.setSelectionToolSettings({ antiAlias: false });
   return { editor, reads };
 };
 
@@ -135,7 +135,7 @@ const click = async (
   { expectSelectionChange = true }: { expectSelectionChange?: boolean } = {}
 ) => {
   const previousRevision = editor.pixelSelection.current?.revision;
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false, ...event },
     point: world(x, y),
   });
@@ -155,7 +155,7 @@ describe("Magic Wand", () => {
   test("a contiguous click selects connected pixels within tolerance on the active Raster", async () => {
     const { editor, reads } = createScene();
 
-    editor.setActiveTool("magicWand");
+    editor.tools.setActive("magicWand");
     await click(editor, 30, 30);
 
     expect(reads).toEqual([
@@ -177,7 +177,7 @@ describe("Magic Wand", () => {
     });
     expect(coverage(editor, 130, 40)).toBe(0);
 
-    editor.setSelectionToolSettings({ tolerance: 10 });
+    editor.tools.setSelectionToolSettings({ tolerance: 10 });
     await click(editor, 30, 30);
 
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
@@ -191,14 +191,17 @@ describe("Magic Wand", () => {
   test("non-contiguous selects every matching pixel; Shift adds and anti-aliasing softens the edge", async () => {
     const { editor } = createScene();
 
-    editor.setActiveTool("magicWand");
-    editor.setSelectionToolSettings({ contiguous: false, tolerance: 0 });
+    editor.tools.setActive("magicWand");
+    editor.tools.setSelectionToolSettings({ contiguous: false, tolerance: 0 });
     await click(editor, 30, 30);
 
     expect(coverage(editor, 130, 40)).toBe(255);
     expect(coverage(editor, 65, 30)).toBe(0);
 
-    editor.setSelectionToolSettings({ antiAlias: true, contiguous: true });
+    editor.tools.setSelectionToolSettings({
+      antiAlias: true,
+      contiguous: true,
+    });
     await click(editor, 65, 30, { shiftKey: true });
 
     expect(coverage(editor, 65, 30)).toBe(255);
@@ -213,7 +216,7 @@ describe("Magic Wand", () => {
     const { editor, reads } = createScene();
 
     editor.nodes.toggleVisibility("raster");
-    editor.setActiveTool("magicWand");
+    editor.tools.setActive("magicWand");
     await click(editor, 30, 30, {}, { expectSelectionChange: false });
 
     expect([reads, editor.pixelSelection.current]).toEqual([[], null]);
@@ -222,16 +225,16 @@ describe("Magic Wand", () => {
   test("W picks Quick Selection and Shift+W switches to Magic Wand and back", () => {
     const { editor } = createScene();
     const press = (shiftKey: boolean) =>
-      editor.currentTool.onKeyDown({ event: { shiftKey }, key: "w" });
+      editor.tools.current.onKeyDown({ event: { shiftKey }, key: "w" });
 
     press(false);
-    expect(editor.activeTool).toBe("quickSelection");
+    expect(editor.tools.active).toBe("quickSelection");
     press(true);
-    expect(editor.activeTool).toBe("magicWand");
+    expect(editor.tools.active).toBe("magicWand");
     press(false);
-    expect(editor.activeTool).toBe("magicWand");
+    expect(editor.tools.active).toBe("magicWand");
     press(true);
-    expect(editor.activeTool).toBe("quickSelection");
+    expect(editor.tools.active).toBe("quickSelection");
   });
 });
 
@@ -257,8 +260,8 @@ describe("Color Range", () => {
 
     colorRange.open({ fuzziness: 0 });
     await waitForColorRangeReady(editor);
-    editor.dispatchCanvasPointerDown({ event: {}, point: world(65, 30) });
-    editor.dispatchCanvasPointerDown({
+    editor.tools.dispatchCanvasPointerDown({ event: {}, point: world(65, 30) });
+    editor.tools.dispatchCanvasPointerDown({
       event: { shiftKey: true },
       point: world(75, 30),
     });
@@ -282,11 +285,11 @@ describe("Quick Selection", () => {
   test("a stroke grows to the color edge and later strokes add", async () => {
     const { editor } = createScene();
 
-    editor.setActiveTool("quickSelection");
-    editor.setSelectionToolSettings({ quickSelectionSize: 6 });
+    editor.tools.setActive("quickSelection");
+    editor.tools.setSelectionToolSettings({ quickSelectionSize: 6 });
 
     const firstRevision = editor.pixelSelection.current?.revision;
-    const session = editor.dispatchCanvasPointerDown({
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(30, 30),
     });
@@ -301,10 +304,10 @@ describe("Quick Selection", () => {
       x: 20,
       y: 20,
     });
-    expect(editor.selectionToolSettings.quickSelectionMode).toBe("add");
+    expect(editor.tools.selectionToolSettings.quickSelectionMode).toBe("add");
 
     const secondRevision = editor.pixelSelection.current?.revision;
-    const second = editor.dispatchCanvasPointerDown({
+    const second = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(130, 40),
     });
@@ -319,17 +322,17 @@ describe("Quick Selection", () => {
   test("the options-bar mode is Quick Selection's own New, Add, or Subtract", async () => {
     const { editor } = createScene();
 
-    editor.setActiveTool("quickSelection");
-    editor.setSelectionToolSettings({ quickSelectionSize: 6 });
+    editor.tools.setActive("quickSelection");
+    editor.tools.setSelectionToolSettings({ quickSelectionSize: 6 });
     editor.pixelSelection.selectRect({ height: 100, width: 200, x: 0, y: 0 });
-    expect([editor.selectionMode, editor.selectionModes]).toEqual([
+    expect([editor.tools.selectionMode, editor.tools.selectionModes]).toEqual([
       "replace",
       ["replace", "add", "subtract"],
     ]);
 
-    editor.setSelectionMode("subtract");
+    editor.tools.setSelectionMode("subtract");
     const previousRevision = editor.pixelSelection.current?.revision;
-    const session = editor.dispatchCanvasPointerDown({
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(30, 30),
     });
@@ -340,6 +343,6 @@ describe("Quick Selection", () => {
     expect([coverage(editor, 30, 30), coverage(editor, 130, 40)]).toEqual([
       0, 255,
     ]);
-    expect(editor.selectionToolSettings.mode).toBe("replace");
+    expect(editor.tools.selectionToolSettings.mode).toBe("replace");
   });
 });

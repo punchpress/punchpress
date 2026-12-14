@@ -42,8 +42,8 @@ export const applyBooleanOperation = (
     return false;
   }
 
-  editor.finishEditingIfNeeded();
-  editor.stopPathEditing();
+  editor.tools.textEditing.finishIfNeeded();
+  editor.tools.pathEditing.stop();
 
   const resultNodes = paperCompiler.run((rawScope) => {
     const scope = rawScope as PaperScopeLike;

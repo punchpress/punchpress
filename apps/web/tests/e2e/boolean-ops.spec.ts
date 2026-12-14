@@ -633,7 +633,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setVectorPathComposition("vector-container", "unite");
+      editor?.document.paths.setComposition("vector-container", "unite");
     });
 
     await expect
@@ -743,7 +743,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setVectorPathComposition("vector-container", "unite");
+      editor?.document.paths.setComposition("vector-container", "unite");
     });
 
     await page

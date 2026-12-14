@@ -819,7 +819,7 @@ test(
       }
 
       const clickPen = (point: { x: number; y: number }) => {
-        const session = editor.dispatchCanvasPointerDown({ point });
+        const session = editor.tools.dispatchCanvasPointerDown({ point });
 
         if (!session) {
           throw new Error("Expected pen placement session");
@@ -835,7 +835,7 @@ test(
         }
       };
 
-      editor.setActiveTool("pen");
+      editor.tools.setActive("pen");
       clickPen({ x: 220, y: 180 });
       clickPen({ x: 360, y: 180 });
       clickPen({ x: 360, y: 320 });
@@ -1231,7 +1231,7 @@ test(
     await selectNodes(page, ["irregular-vector-node"]);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setPathCornerRadius(
+      window.__PUNCHPRESS_EDITOR__?.document.paths.corners.setRadius(
         12,
         "irregular-vector-node"
       );
@@ -1302,11 +1302,12 @@ test(
         return null;
       }
 
-      editor.setPathCornerRadius(999, "closed-vector-node");
+      editor.document.paths.corners.setRadius(999, "closed-vector-node");
 
       return {
         value:
-          editor.getPathCornerRadiusSummary("closed-vector-node")?.value ?? 0,
+          editor.document.paths.corners.getSummary("closed-vector-node")
+            ?.value ?? 0,
       };
     });
 
@@ -1367,7 +1368,7 @@ test(
         }
 
         return Math.round(
-          editor.getPathCornerRadiusStableMax("closed-vector-node")
+          editor.document.paths.corners.getStableMax("closed-vector-node")
         );
       });
 

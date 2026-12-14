@@ -74,7 +74,7 @@ off-plane distance; outside-only gestures allocate nothing):
 - Pointer release is a visual no-op: the same Canvas stays mounted. At high
   zoom, React draws viewport-clipped exact windows offscreen then blits in one
   draw so panning never flashes cleared frames.
-- Save, Scratchpad autosave, and Export use `serializeDocumentAsync` to
+- Save, Scratchpad autosave, and Export use `editor.document.serializeAsync()` to
   snapshot the latest committed Canvas away from pointer release (applying
   exact rollback strips if a Stroke is active so uncommitted pixels never leak).
 - **Mask strokes:** When a layer mask is targeted, the runtime runs

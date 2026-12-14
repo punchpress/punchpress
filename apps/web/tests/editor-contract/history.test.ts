@@ -13,34 +13,34 @@ describe("Editor history", () => {
     const editor = createEditor();
 
     editor.nodes.addShape({ x: 100, y: 100 });
-    const savedSnapshot = editor.serializeDocument();
-    const checkpoint = editor.createDocumentSaveCheckpoint();
+    const savedSnapshot = editor.document.serialize();
+    const checkpoint = editor.document.createSaveCheckpoint();
 
     editor.nodes.addShape({ x: 200, y: 200 });
-    editor.markDocumentSaved(checkpoint);
+    editor.document.markSaved(checkpoint);
 
-    expect(editor.isDirty).toBe(true);
-    expect(editor.serializeDocument()).not.toBe(savedSnapshot);
+    expect(editor.document.isDirty).toBe(true);
+    expect(editor.document.serialize()).not.toBe(savedSnapshot);
 
     editor.history.undo();
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
 
     editor.history.redo();
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
   });
 
   test("marks the serialized checkpoint saved without clearing a newer edit", () => {
     const editor = createEditor();
 
     createTextNode(editor, { text: "before save", x: 10, y: 10 });
-    const checkpoint = editor.createDocumentSaveCheckpoint();
+    const checkpoint = editor.document.createSaveCheckpoint();
     editor.selection.transform.moveBy({ x: 20, y: 0 });
 
-    editor.markDocumentSaved(checkpoint);
+    editor.document.markSaved(checkpoint);
 
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
   });
 
   test("undo and redo restore a created node", () => {
@@ -68,7 +68,7 @@ describe("Editor history", () => {
   test("undo and redo restore a created shape node", () => {
     const editor = createEditor();
 
-    editor.setNextShapeKind("ellipse");
+    editor.tools.setNextShapeKind("ellipse");
     editor.nodes.addShape({
       x: 320,
       y: 240,
@@ -203,8 +203,8 @@ const createEditor = () => {
 
 const createTextNode = (editor, { text, x, y }) => {
   editor.nodes.addText({ x, y });
-  editor.setEditingText(text);
-  editor.finalizeEditing();
+  editor.tools.textEditing.setText(text);
+  editor.tools.textEditing.finalize();
 
   if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");

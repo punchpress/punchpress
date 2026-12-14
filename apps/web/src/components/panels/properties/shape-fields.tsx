@@ -52,7 +52,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
             }
 
             editor.selection.setProperty("shape", nextShape);
-            editor.setNextShapeKind(
+            editor.tools.setNextShapeKind(
               nextShape as "ellipse" | "polygon" | "star"
             );
           }}
@@ -136,7 +136,7 @@ const useShapeFieldValues = (nodeId: string) => {
     const width = read("width");
     const height = read("height");
     const cornerRadius = read("cornerRadius");
-    const cornerSummary = editor.getPathCornerRadiusSummary(nodeId);
+    const cornerSummary = editor.document.paths.corners.getSummary(nodeId);
 
     const shapeNode = node?.type === "shape" ? node : null;
 
@@ -158,8 +158,8 @@ const useShapeFieldValues = (nodeId: string) => {
 };
 
 const getShapeKindValues = (editor: Editor) => {
-  const spec = editor
-    .getToolOptions("shape")
+  const spec = editor.document.options
+    .getTool("shape")
     ?.options.find(
       (option: { spec: { id: string } }) => option.spec.id === "kind"
     )?.spec;

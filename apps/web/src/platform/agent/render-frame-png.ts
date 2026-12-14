@@ -6,7 +6,7 @@ export const renderFramePng = async (
   { background, frameId, region, scale }: FrameImageRequest
 ) => {
   const frame = editor.nodes.get(frameId);
-  const svg = await editor.exportSelectedArtboardSvg(frameId, {
+  const svg = await editor.document.exportSelectedArtboardSvg(frameId, {
     background,
     metadata: false,
   });

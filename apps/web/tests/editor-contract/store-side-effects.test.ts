@@ -81,7 +81,7 @@ describe("store side effects", () => {
   test("opening a document runs no handlers", () => {
     const { completed, editor } = createEditorWithPinnedShape();
 
-    editor.loadDocument(new Editor().serializeDocument());
+    editor.document.load(new Editor().document.serialize());
 
     expect(editor.nodes.get("shape")).toBeNull();
     expect(completed).toEqual([]);

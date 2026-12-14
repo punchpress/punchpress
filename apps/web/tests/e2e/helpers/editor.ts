@@ -246,10 +246,10 @@ export const loadDocument = async (page, contents) => {
     }
 
     if (nextContents.trimStart().startsWith("<")) {
-      return await editor.loadSvgDocument(nextContents);
+      return await editor.document.loadSvg(nextContents);
     }
 
-    return editor.loadDocument(nextContents);
+    return editor.document.load(nextContents);
   }, contents);
 
   await page.waitForFunction(() => {
@@ -274,13 +274,13 @@ export const loadDocumentFixture = async (page, fileName) => {
 
 export const serializeDocument = (page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+    return window.__PUNCHPRESS_EDITOR__?.document.serialize();
   });
 };
 
 export const exportDocument = (page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.exportDocument();
+    return window.__PUNCHPRESS_EDITOR__?.document.export();
   });
 };
 

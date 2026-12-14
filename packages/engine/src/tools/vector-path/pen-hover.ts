@@ -59,7 +59,7 @@ export const getVectorPenHoverCursorCompanion = (
     return null;
   }
 
-  const hover = editor.getPenHoverState();
+  const hover = editor.tools.getPenHoverState();
   const action = resolveVectorPenHoverAction(hover);
 
   if (!(hover && action && state.pathEditingNodeId === hover.nodeId)) {

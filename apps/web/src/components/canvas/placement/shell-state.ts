@@ -21,7 +21,8 @@ export const getNodeShellState = (
 ): NodeShellState | null => {
   const node = editor.nodes.get(nodeId);
   const frame =
-    (editor.editingNodeId === nodeId && editor.editingRenderFrame) ||
+    (editor.tools.textEditing.nodeId === nodeId &&
+      editor.tools.textEditing.renderFrame) ||
     editor.nodes.getRenderFrame(nodeId);
 
   if (!(frame?.bounds && node)) {

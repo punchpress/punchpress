@@ -220,7 +220,7 @@ describe("drop shadows", () => {
     const editor = load([
       rect("rect", { effects: [shadow("a")], opacity: 0.5 }),
     ]);
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
+    const body = (await editor.document.export()).split("<metadata>")[0];
 
     expect(body).toContain("<filter");
     expect(body).toMatch(FILTER_REF);

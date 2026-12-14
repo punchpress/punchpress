@@ -188,7 +188,7 @@ for (const dpr of [2, 1]) {
         await loadDocument(page, SHADOW_DOCUMENT);
 
         const saved = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+          return window.__PUNCHPRESS_EDITOR__?.document.serialize();
         });
 
         await loadDocument(page, saved);

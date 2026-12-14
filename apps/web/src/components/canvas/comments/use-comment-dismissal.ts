@@ -14,7 +14,7 @@ export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
         !(target instanceof Element) ||
         ref.current?.contains(target) ||
         target.closest("[data-comment-pin]") ||
-        (editor.activeTool === "comment" && target.closest(".canvas-surface"))
+        (editor.tools.active === "comment" && target.closest(".canvas-surface"))
       ) {
         return;
       }

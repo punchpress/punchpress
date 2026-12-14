@@ -67,7 +67,7 @@ const ensurePointTypeTogglePlacementHistory = (
   }
 
   placement.historyMark = historyMark;
-  tool.editor.setPathEditingPoint(placement.point);
+  tool.editor.tools.pathEditing.setPoint(placement.point);
   return true;
 };
 
@@ -127,7 +127,10 @@ const updatePointTypeTogglePlacement = (
     return false;
   }
 
-  return tool.editor.updateVectorContours(placement.nodeId, nextContours);
+  return tool.editor.document.paths.updateContours(
+    placement.nodeId,
+    nextContours
+  );
 };
 
 const cancelPointTypeTogglePlacement = (
@@ -172,8 +175,8 @@ const completePointTypeTogglePlacement = (
 
   const nextPointType = segment.pointType === "smooth" ? "corner" : "smooth";
 
-  tool.editor.setPathEditingPoint(placement.point);
-  const didToggle = tool.editor.setPathPointType(
+  tool.editor.tools.pathEditing.setPoint(placement.point);
+  const didToggle = tool.editor.document.paths.points.setType(
     nextPointType,
     placement.nodeId,
     placement.point

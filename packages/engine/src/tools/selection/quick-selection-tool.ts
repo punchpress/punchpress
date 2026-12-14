@@ -35,7 +35,7 @@ class QuickSelectionRootState extends StateNode {
       ? gesture
       : {
           ...gesture,
-          mode: this.editor.selectionToolSettings.quickSelectionMode,
+          mode: this.editor.tools.selectionToolSettings.quickSelectionMode,
         };
     this.transition("painting", info);
   }
@@ -71,15 +71,15 @@ export class QuickSelectionTool extends Tool {
   }
 
   override cycleVariant() {
-    this.editor.setActiveTool("magicWand");
+    this.editor.tools.setActive("magicWand");
     return true;
   }
 
   override getShortcuts() {
     const step = (direction: 1 | -1) => () => {
-      const { quickSelectionSize } = this.editor.selectionToolSettings;
+      const { quickSelectionSize } = this.editor.tools.selectionToolSettings;
 
-      this.editor.setSelectionToolSettings({
+      this.editor.tools.setSelectionToolSettings({
         quickSelectionSize: getSteppedBrushSize(quickSelectionSize, direction),
       });
     };
@@ -93,7 +93,7 @@ export class QuickSelectionTool extends Tool {
 
   override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

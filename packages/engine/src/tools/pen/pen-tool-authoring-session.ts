@@ -65,7 +65,7 @@ export const finishAuthoringSession = (
 
   tool.authoringSession = null;
   tool.idleHoverTarget = null;
-  tool.editor.setPathEditingPoint(null);
+  tool.editor.tools.pathEditing.setPoint(null);
   tool.editor.selection.preview.notifyInteractionChanged();
 
   if (shouldCommit && session.historyMark) {
@@ -146,8 +146,8 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
     tool.authoringSession = null;
     tool.idleHoverTarget = null;
     tool.editor.getState().setActiveTool("pen");
-    tool.editor.setPathEditingNodeId(null);
-    tool.editor.setPathEditingPoint(null);
+    tool.editor.tools.pathEditing.setNodeId(null);
+    tool.editor.tools.pathEditing.setPoint(null);
     tool.editor.selection.preview.notifyInteractionChanged();
     return true;
   }
@@ -158,16 +158,16 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
     tool.authoringSession = null;
     tool.idleHoverTarget = null;
     tool.editor.getState().setActiveTool("pen");
-    tool.editor.setPathEditingNodeId(null);
-    tool.editor.setPathEditingPoint(null);
+    tool.editor.tools.pathEditing.setNodeId(null);
+    tool.editor.tools.pathEditing.setPoint(null);
     tool.editor.selection.preview.notifyInteractionChanged();
     return true;
   }
 
   session.hasPlacedInitialPoint = true;
   tool.editor.getState().setActiveTool("pen");
-  tool.editor.setPathEditingNodeId(session.nodeId);
-  tool.editor.setPathEditingPoint({
+  tool.editor.tools.pathEditing.setNodeId(session.nodeId);
+  tool.editor.tools.pathEditing.setPoint({
     contourIndex: session.contourIndex,
     segmentIndex: lastSegmentIndex,
   });
@@ -185,8 +185,8 @@ export const startAuthoringSession = (tool: PenTool, point: Point) => {
   let nodeId: string | null = null;
 
   tool.editor.run(() => {
-    if (tool.editor.pathEditingNodeId) {
-      tool.editor.stopPathEditing();
+    if (tool.editor.tools.pathEditing.nodeId) {
+      tool.editor.tools.pathEditing.stop();
     }
 
     nodeId = tool.editor.getState().addPathNode(ROOT_PARENT_ID, point, {
@@ -208,8 +208,8 @@ export const startAuthoringSession = (tool: PenTool, point: Point) => {
     return false;
   }
 
-  tool.editor.setPathEditingNodeId(nodeId);
-  tool.editor.setPathEditingPoint({
+  tool.editor.tools.pathEditing.setNodeId(nodeId);
+  tool.editor.tools.pathEditing.setPoint({
     contourIndex: 0,
     segmentIndex: 0,
   });
@@ -256,7 +256,7 @@ export const startContinuationSession = (
       return false;
     }
 
-    tool.editor.updateVectorContours(
+    tool.editor.document.paths.updateContours(
       node.id,
       reverseVectorContour(getNodeContours(node), target.contourIndex)
     );
@@ -267,8 +267,8 @@ export const startContinuationSession = (
     };
   }
 
-  tool.editor.setPathEditingNodeId(node.id);
-  tool.editor.setPathEditingPoint({
+  tool.editor.tools.pathEditing.setNodeId(node.id);
+  tool.editor.tools.pathEditing.setPoint({
     contourIndex: continuationTarget.contourIndex,
     segmentIndex: continuationTarget.segmentIndex,
   });

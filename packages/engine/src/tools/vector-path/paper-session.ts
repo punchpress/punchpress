@@ -53,7 +53,7 @@ export const createVectorPaperSession = ({
 
   return {
     destroy: () => {
-      editor.clearPathEditingPreview(nodeId);
+      editor.tools.pathEditing.clearPreview(nodeId);
       scene.clearScene();
       tool.destroy();
       scope.project?.remove();

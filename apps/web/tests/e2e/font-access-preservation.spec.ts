@@ -63,7 +63,7 @@ test(
 
     const savedFont = () =>
       page.evaluate(() => {
-        const contents = window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+        const contents = window.__PUNCHPRESS_EDITOR__?.document.serialize();
         return contents
           ? (JSON.parse(contents).records.find(
               (node) => node.id === "font-access-node"
@@ -75,7 +75,7 @@ test(
       page.locator('[data-node-id="font-access-node"] text')
     ).toBeVisible();
     const serializedBeforeAccess = await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.serializeDocument()
+      window.__PUNCHPRESS_EDITOR__?.document.serialize()
     );
 
     await page.getByRole("button", { name: "FONT", exact: true }).click();
@@ -137,7 +137,7 @@ test(
     expect(await savedFont()).toEqual(INTENDED_FONT);
     expect(
       await page.evaluate(() =>
-        window.__PUNCHPRESS_EDITOR__?.serializeDocument()
+        window.__PUNCHPRESS_EDITOR__?.document.serialize()
       )
     ).toBe(serializedBeforeAccess);
 

@@ -21,7 +21,7 @@ export const renderLayerThumbnail = (
     return renderImageThumbnail(editor, node);
   }
 
-  const svg = editor.getLayerThumbnail(nodeId, part)?.svg;
+  const svg = editor.document.getLayerThumbnail(nodeId, part)?.svg;
 
   return svg
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
@@ -29,7 +29,7 @@ export const renderLayerThumbnail = (
 };
 
 const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
-  const thumbnail = editor.getLayerThumbnail(nodeId, "mask");
+  const thumbnail = editor.document.getLayerThumbnail(nodeId, "mask");
   const node = editor.nodes.get(nodeId);
   const mask = node && "mask" in node ? node.mask : null;
 

@@ -11,16 +11,16 @@ export const handleDeleteShortcutKeyDown = (
 
   event.preventDefault();
   const pathPointTargetNodeId =
-    editor.pathEditingNodeId ||
-    editor.getPathEditingEntryNodeId(editor.selection.id);
+    editor.tools.pathEditing.nodeId ||
+    editor.tools.pathEditing.getEntryNodeId(editor.selection.id);
 
   const cornerControl =
     pathPointTargetNodeId &&
-    editor.pathEditingPoints.length === 1 &&
-    editor.pathEditingPoint
-      ? editor.getPathPointCornerControl(
+    editor.tools.pathEditing.points.length === 1 &&
+    editor.tools.pathEditing.point
+      ? editor.document.paths.corners.getPointControl(
           pathPointTargetNodeId,
-          editor.pathEditingPoint
+          editor.tools.pathEditing.point
         )
       : null;
 
@@ -33,9 +33,9 @@ export const handleDeleteShortcutKeyDown = (
   }
 
   if (
-    !(editor.pathEditingPoints.length > 1
-      ? editor.deletePathPoints()
-      : editor.deletePathPoint())
+    !(editor.tools.pathEditing.points.length > 1
+      ? editor.document.paths.points.deleteMany()
+      : editor.document.paths.points.delete())
   ) {
     editor.nodes.deleteSelected();
   }
@@ -67,15 +67,15 @@ export const handlePathPointNudgeShortcutKeyDown = (
   const delta = getPathPointNudgeDelta(event);
 
   if (!(
-    editor.pathEditingNodeId &&
-    editor.pathEditingPoints.length > 0 &&
+    editor.tools.pathEditing.nodeId &&
+    editor.tools.pathEditing.points.length > 0 &&
     delta
   )) {
     return false;
   }
 
   event.preventDefault();
-  return editor.moveSelectedPathPointsBy(delta);
+  return editor.document.paths.points.moveSelectedBy(delta);
 };
 
 export const handlePathEditingEscapeShortcutKeyDown = (
@@ -88,22 +88,22 @@ export const handlePathEditingEscapeShortcutKeyDown = (
     return false;
   }
 
-  if (editor.pathEditingPoints.length > 0) {
+  if (editor.tools.pathEditing.points.length > 0) {
     event.preventDefault();
-    editor.clearPathEditingSelection();
+    editor.tools.pathEditing.clearSelection();
     return true;
   }
 
-  if (!editor.pathEditingNodeId) {
+  if (!editor.tools.pathEditing.nodeId) {
     return false;
   }
 
   event.preventDefault();
-  if (editor.activeTool === "node") {
-    editor.setActiveTool("pointer");
+  if (editor.tools.active === "node") {
+    editor.tools.setActive("pointer");
     return true;
   }
 
-  editor.stopPathEditing();
+  editor.tools.pathEditing.stop();
   return true;
 };

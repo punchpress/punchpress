@@ -67,15 +67,15 @@ describe("layer mask row state", () => {
     editor.selection.select("photo");
     editor.appearance.masks.addVector("reveal");
 
-    expect(editor.getLayerThumbnail("photo", "vectorMask")?.svg).toContain(
-      'fill="#ffffff"'
-    );
+    expect(
+      editor.document.getLayerThumbnail("photo", "vectorMask")?.svg
+    ).toContain('fill="#ffffff"');
 
     editor.appearance.masks.deleteVector();
     editor.appearance.masks.addVector("hide");
 
-    expect(editor.getLayerThumbnail("photo", "vectorMask")?.svg).toContain(
-      'fill="#808080"'
-    );
+    expect(
+      editor.document.getLayerThumbnail("photo", "vectorMask")?.svg
+    ).toContain('fill="#808080"');
   });
 });

@@ -29,7 +29,7 @@ export const rasterHighZoomBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, waitForFrames }) => {
     const src = createOpaquePixelSource();
 
-    editor.loadDocument(createHighZoomBenchmarkDocument(src));
+    editor.document.load(createHighZoomBenchmarkDocument(src));
     await editor.rasterSurface?.ensureSurface?.({
       height: TARGET_HEIGHT,
       id: TARGET_ID,
@@ -90,7 +90,7 @@ export const rasterHighZoomBrushBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, waitForFrames }) => {
     const src = createOpaquePixelSource();
 
-    editor.loadDocument(createHighZoomBrushBenchmarkDocument(src));
+    editor.document.load(createHighZoomBrushBenchmarkDocument(src));
     await editor.rasterSurface?.ensureSurface?.({
       height: 720,
       id: TARGET_ID,

@@ -57,9 +57,11 @@ Shared zero-domain leaf utilities (`constants.ts`, `math.ts`, `affine-matrix.ts`
 1. **Strict TypeScript everywhere.** `strict: true` is enforced across all 11
    workspaces (`packages/*`, `apps/*`).
 2. **Thin root, deep modules.** Every product source file is capped at 300 LoC
-   (`scripts/source-size-policy.json`). `Editor` is a thin root coordinator
-   delegating to typed domain slices and `NodeUtil` polymorphism—not a god class
-   or `switch (node.type)` sprawl.
+   (`scripts/source-size-policy.json`). `Editor` is a thin zero-mixin root
+   coordinator exposing 9 typed readonly domain facets (`appearance`,
+   `collaboration`, `document`, `history`, `nodes`, `raster`, `selection`,
+   `tools`, `viewport`) and `NodeUtil` polymorphism—not a god class or
+   `switch (node.type)` sprawl.
 3. **No ordinary code comments in product code.** Do not write prose comments
    explaining _what_ or _why_ in implementation files; rename identifiers, tighten
    types, or split functions so the code is self-evident. Reserve comments only
@@ -83,7 +85,7 @@ All Phases 1–3 architecture overhaul targets are complete and enforced uncondi
 - **TypeScript strictness:** **11 of 11 workspaces `strict: true`** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) enforce `strict: true` and are wired into root `bun run typecheck`.
 - **Typed Electron IPC boundary (`@punchpress/desktop-ipc`):** `packages/desktop-ipc` owns the single shared typed IPC contract between `apps/desktop/src-electron` and `apps/web/src/platform`.
 - **Vertical engine domains:** `packages/engine/src/` is organized into 9 vertical domains (`nodes/`, `tools/`, `document/`, `selection/`, `appearance/`, `raster/`, `viewport/`, `collaboration/`, `history/`).
-- **Thin `Editor` root:** `packages/engine/src/editor.ts` is a thin root coordinator (≤ 300 LoC) delegating across typed vertical domain slices in all 9 domains, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
+- **Thin zero-mixin 9-facet `Editor` root:** `packages/engine/src/editor.ts` is a pure thin root class (≤ 300 LoC, zero prototype mixins) exposing the 9 typed readonly domain facets (`appearance`, `collaboration`, `document`, `history`, `nodes`, `raster`, `selection`, `tools`, `viewport`) plus its small core lifecycle surface, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
 - **Paper.js in UI layer (`punchpress/no-paper-in-components`):** unconditionally forbidden across `apps/web/src/components/` — the Paper.js vector-path editing subsystem lives in `packages/engine/src/tools/vector-path/`.
 - **Scattered React effects (`punchpress/no-use-effect-in-components`):** unconditionally forbidden across `apps/web/src/components/` — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`.
 - **Type-only engine seam in UI components (`punchpress/no-engine-runtime-in-components`):** unconditionally forbids runtime value imports and re-exports from `@punchpress/engine` (and `@punchpress/engine/*`) across `apps/web/src/components/` — components may use `import type` / `export type` from `@punchpress/engine` and route all runtime behavior through `Editor` methods/queries, `apps/web/src/editor-react/`, `apps/web/src/performance/`, or `apps/web/src/platform/`.

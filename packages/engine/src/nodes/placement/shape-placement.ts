@@ -128,7 +128,7 @@ export const beginShapePlacement = (
   editor: Editor,
   { point, shape }: { point: Point; shape: ShapeKindDocument }
 ): NodePlacementSession | null => {
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
 
   const historyMark = editor.history.mark("add shape");
   if (!historyMark) {
@@ -228,7 +228,7 @@ export const beginShapePlacement = (
   return {
     cancel: () => {
       editor.selection.preview.setDrag(null);
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       return editor.history.revertToMark(historyMark);
     },
     complete: ({
@@ -246,7 +246,7 @@ export const beginShapePlacement = (
       }
 
       commitPreview();
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit && nodeId && !hasDragged) {

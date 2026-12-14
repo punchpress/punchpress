@@ -16,7 +16,7 @@ export const setOption = (
   value: unknown
 ) => {
   if (scope === "tool") {
-    const option = getToolOption(editor, editor.activeTool, id);
+    const option = getToolOption(editor, editor.tools.active, id);
     const parsed = option ? parseOptionValue(option.spec, value) : undefined;
 
     if (option && !isInvalidOptionValue(parsed)) {

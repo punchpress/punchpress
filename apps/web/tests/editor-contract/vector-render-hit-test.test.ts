@@ -70,7 +70,7 @@ describe("vector render surface hit testing", () => {
   test("composed vector containers hit-test painted child path pixels", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createComposedVectorDocument());
+    editor.document.load(createComposedVectorDocument());
 
     expect(editor.nodes.getRenderFrame("vector-a")?.bounds).toMatchObject({
       maxX: 546,
@@ -89,7 +89,7 @@ describe("vector render surface hit testing", () => {
   test("single-segment open path computes fallback bounds without throwing", () => {
     const editor = new Editor();
 
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         {
           appearance: createSolidAppearance({

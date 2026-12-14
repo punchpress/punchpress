@@ -177,7 +177,7 @@ export const Canvas = () => {
         event,
         getCanvasPoint: (clientX, clientY) =>
           getCanvasClientPoint(editor, clientX, clientY),
-        session: editor.dispatchCanvasPointerDown({
+        session: editor.tools.dispatchCanvasPointerDown({
           event,
           point: {
             x: round(point.x, 2),
