@@ -1,11 +1,11 @@
-import { round } from "../math";
+import { round } from "../../math";
 import {
   appendVectorContourSegment,
   closeVectorContour,
   getNodeLocalPoint,
   type Point,
   replaceVectorContourSegment,
-} from "../nodes";
+} from "../../nodes";
 import type { PenTool } from "./pen-tool";
 import {
   commitAuthoringHistoryStep,

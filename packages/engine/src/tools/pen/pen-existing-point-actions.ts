@@ -1,4 +1,4 @@
-import type { Editor } from "../editor";
+import type { Editor } from "../../editor";
 import {
   findVectorPathInsertTarget,
   getGestureTolerancePx,
@@ -7,7 +7,7 @@ import {
   type Point,
   splitVectorContourAtParameter,
   VECTOR_ANCHOR_INTERACTION_RADIUS_PX,
-} from "../nodes";
+} from "../../nodes";
 import {
   getNodeContours,
   isPenEditableNode,

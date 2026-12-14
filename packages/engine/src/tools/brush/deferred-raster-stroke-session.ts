@@ -8,7 +8,7 @@ import {
   type RasterStrokeSettings,
   type RasterTargetState,
   resolveBrushTargetState,
-} from "../raster";
+} from "../../raster";
 import type { RasterStrokeSessionHost } from "./stable-raster-stroke-helpers";
 import { StableRasterStrokeSession } from "./stable-raster-stroke-session";
 

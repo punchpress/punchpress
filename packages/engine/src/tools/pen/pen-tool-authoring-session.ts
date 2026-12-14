@@ -4,7 +4,7 @@ import {
   createOpenVectorContour,
   type Point,
   reverseVectorContour,
-} from "../nodes";
+} from "../../nodes";
 import { getSelectedEndpointContinuationTarget } from "./pen-existing-point-actions";
 import type { PenTool } from "./pen-tool";
 import type {

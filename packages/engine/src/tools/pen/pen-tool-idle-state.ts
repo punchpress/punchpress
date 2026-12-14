@@ -1,6 +1,7 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { round } from "../math";
-import type { Point } from "../nodes";
+import { round } from "../../math";
+import type { Point } from "../../nodes";
+import type { ToolCanvasPointerMoveInfo, ToolPointerEventLike } from "../tool";
 import {
   resolveContinuationTarget,
   resolveDeletePointTarget,
@@ -18,7 +19,6 @@ import {
   type PenInsertTarget,
   type PenPointTarget,
 } from "./pen-tool-types";
-import type { ToolCanvasPointerMoveInfo, ToolPointerEventLike } from "./tool";
 
 const createAnchorHoverState = (
   node: PenEditableNode,

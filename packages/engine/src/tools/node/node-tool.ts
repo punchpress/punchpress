@@ -1,12 +1,12 @@
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import type { Editor } from "../editor";
+import type { Editor } from "../../editor";
 import {
   selectToolFromShortcut,
   Tool,
   type ToolDeactivateOptions,
   type ToolKeyDownInfo,
   type ToolNodePointerDownInfo,
-} from "./tool";
+} from "../tool";
 
 const focusNearestGroupAncestor = (editor: Editor, node: NodeDocument) => {
   let currentNode: NodeDocument | null = node;

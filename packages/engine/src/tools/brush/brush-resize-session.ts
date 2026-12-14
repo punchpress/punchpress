@@ -1,5 +1,5 @@
-import type { Editor } from "../editor";
-import type { RasterPoint } from "../raster";
+import type { Editor } from "../../editor";
+import type { RasterPoint } from "../../raster";
 
 export const startBrushResizeSession = (
   editor: Editor,

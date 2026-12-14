@@ -4,7 +4,7 @@ import {
   type ToolCanvasPointerDownInfo,
   type ToolKeyDownInfo,
   type ToolNodePointerDownInfo,
-} from "./tool";
+} from "../tool";
 
 export class TextTool extends Tool {
   onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {

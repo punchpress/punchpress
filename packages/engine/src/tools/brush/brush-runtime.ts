@@ -1,9 +1,9 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import { incrementPerfCounter } from "../perf-hooks";
-import { PERF_COUNTERS } from "../perf-labels";
-import type { RasterRect } from "../raster";
+import { incrementPerfCounter } from "../../perf-hooks";
+import { PERF_COUNTERS } from "../../perf-labels";
+import type { RasterRect } from "../../raster";
 
-export { TRANSPARENT_1PX_PNG_DATA_URL } from "../raster";
+export { TRANSPARENT_1PX_PNG_DATA_URL } from "../../raster";
 
 export const getNow = () => {
   return typeof performance === "undefined" ? Date.now() : performance.now();

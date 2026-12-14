@@ -1,5 +1,5 @@
-import type { Editor } from "../editor";
-import { measurePerf } from "../perf-hooks";
+import type { Editor } from "../../editor";
+import { measurePerf } from "../../perf-hooks";
 import {
   getRasterTargetState,
   makeRasterSessionIdempotent,
@@ -9,14 +9,14 @@ import {
   type RasterPoint,
   type RasterStrokeSettings,
   recordRasterDebugEvent,
-} from "../raster";
+} from "../../raster";
 import { DeferredRasterStrokeSession } from "./deferred-raster-stroke-session";
 
-export { expandFrameRasterToBounds } from "../raster";
+export { expandFrameRasterToBounds } from "../../raster";
 export {
   ensureResidentRasterSurface,
   type RasterStrokeRuntimeSession,
-} from "../raster";
+} from "../../raster";
 
 type BeginRasterStrokeInput = {
   operation: RasterOperation;

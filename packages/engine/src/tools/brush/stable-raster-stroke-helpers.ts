@@ -1,11 +1,11 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import type { Editor } from "../editor";
+import type { Editor } from "../../editor";
 import {
   incrementPerfCounter,
   measurePerf,
   recordPerfSpan,
-} from "../perf-hooks";
-import { PERF_COUNTERS, PERF_SPANS } from "../perf-labels";
+} from "../../perf-hooks";
+import { PERF_COUNTERS, PERF_SPANS } from "../../perf-labels";
 import {
   composeRasterHistoryPatches,
   createRasterStroke,
@@ -22,7 +22,7 @@ import {
   type RasterSurface,
   type RasterTarget,
   unionRasterBounds,
-} from "../raster";
+} from "../../raster";
 import { getNow, requestRasterFrame } from "./brush-runtime";
 
 export interface RasterStrokeSessionHost {

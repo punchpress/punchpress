@@ -1,12 +1,12 @@
-import type { Editor } from "../editor";
-import { round } from "../math";
+import type { Editor } from "../../editor";
+import { round } from "../../math";
 import {
   selectToolFromShortcut,
   Tool,
   type ToolCanvasPointerDownInfo,
   type ToolKeyDownInfo,
   type ToolNodePointerDownInfo,
-} from "./tool";
+} from "../tool";
 
 const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
   const viewer = editor.viewerRef;
