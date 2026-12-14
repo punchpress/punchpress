@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.14.0 - 2026-12-14
+
+- A blue dot on the PunchPress logo replaces the restart prompt. Your tabs and the Export button stay put.
+- Click the logo to read what’s new. You can restart right away or keep working and let the update install when you quit.
+
 ## v0.13.5 - 2026-12-14
 
 ### Fixed
