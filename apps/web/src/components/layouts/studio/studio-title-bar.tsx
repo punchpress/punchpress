@@ -8,6 +8,9 @@ import type { useDocumentCommands } from "../../panels/document-commands/use-doc
 import { DocumentMenu } from "../../panels/layers-panel/document-menu";
 import { useStudioPanels } from "./studio-panels";
 
+const controlGroup =
+  "flex h-10 items-center rounded-[13px] bg-(--canvas-surface) px-1.25";
+
 const DESKTOP_DRAG_LEFT_INSET = {
   "--desktop-drag-left-inset": "88px",
 } as CSSProperties;
@@ -53,13 +56,20 @@ export const StudioHeader = ({
       className="items-center gap-1.5 pr-3 pl-[calc(var(--desktop-drag-left-inset)+--spacing(3))]"
       style={isDesktopShell ? DESKTOP_DRAG_LEFT_INSET : undefined}
     >
-      {children}
+      {controls ? (
+        children
+      ) : (
+        <div className={`${controlGroup} -ml-1.25 min-w-0 gap-1.5`}>
+          {children}
+        </div>
+      )}
       {controls ?? (
-        <div className="no-drag flex shrink-0 items-center gap-px">
+        <div className={`${controlGroup} -mr-1.25 ml-auto shrink-0 gap-px`}>
           {panels && (
             <>
               <Button
                 aria-label="Toggle layers"
+                className="no-drag"
                 aria-pressed={panels.layers}
                 onClick={panels.toggleLayers}
                 size="icon-toolbar"
@@ -70,6 +80,7 @@ export const StudioHeader = ({
               </Button>
               <Button
                 aria-label="Toggle properties"
+                className="no-drag"
                 aria-pressed={panels.inspector}
                 onClick={panels.toggleInspector}
                 size="icon-toolbar"
@@ -81,7 +92,7 @@ export const StudioHeader = ({
             </>
           )}
           <Button
-            className="ms-3 rounded-tr-[8px_10px]"
+            className="no-drag ms-3 rounded-tr-[8px_10px]"
             onClick={onExport}
             size="toolbar"
             title="Export (⌘E)"

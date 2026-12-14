@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 // onto the card surface. Tokens live in the "Title bar" blocks of
 // styles/global.css.
 const tabVariants = cva(
-  "group text-(length:--chrome-text) relative my-auto flex h-(--tab-pill-height) rounded-(--tab-pill-radius)",
+  "no-drag group text-(length:--chrome-text) relative my-auto flex h-(--tab-pill-height) rounded-(--tab-pill-radius)",
   {
     defaultVariants: {
       active: false,

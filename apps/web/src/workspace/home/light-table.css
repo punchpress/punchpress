@@ -1,32 +1,21 @@
 .home-viewport {
-  --grain-top: url("../../assets/riso-top.png");
-  --grain-bottom: url("../../assets/riso-bottom.png");
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--desktop-chrome-height)) 0 0;
+  padding-top: var(--desktop-chrome-height);
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  scroll-padding-block: calc(var(--desktop-chrome-height) + 22px) 92px;
+}
+.home-viewport[data-end="false"] {
   mask-image:
-    var(--grain-top),
-    linear-gradient(
-      transparent 41px,
-      black 41px calc(100% - 69px),
-      transparent calc(100% - 69px)
-    ),
-    var(--grain-bottom);
+    linear-gradient(black calc(100% - 69px), transparent calc(100% - 69px)),
+    url("../../assets/riso-bottom.png");
   mask-size:
-    288px 42px,
     100% 100%,
     288px 70px;
-  mask-repeat: repeat-x, no-repeat, repeat-x;
-  mask-position: top, center, bottom;
-  scroll-padding-block: 48px 92px;
-}
-.home-viewport[data-start="true"] {
-  --grain-top: linear-gradient(black, black);
-}
-.home-viewport[data-end="true"] {
-  --grain-bottom: linear-gradient(black, black);
+  mask-repeat: no-repeat, repeat-x;
+  mask-position: top, bottom;
 }
 .home-grid {
   display: grid;

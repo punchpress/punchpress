@@ -21,30 +21,26 @@ export const WorkspaceTabs = ({
 
   return (
     <div className="flex h-full min-w-0 flex-1 gap-0.5" data-workspace-tabs="">
-      <div className="no-drag flex shrink-0">
-        <Tab active={workspace.isHome} size="icon">
+      <Tab active={workspace.isHome} size="icon">
+        <TabIconTrigger
+          label="Home"
+          onSelect={() => workspace.focusTab(HOME_TAB_ID)}
+        >
+          <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
+        </TabIconTrigger>
+      </Tab>
+      {scratchpadTab && !workspace.isHome ? (
+        <Tab active={scratchpadTab.isActive} size="icon">
           <TabIconTrigger
-            label="Home"
-            onSelect={() => workspace.focusTab(HOME_TAB_ID)}
+            label={scratchpadTab.title}
+            onSelect={() => workspace.focusTab(scratchpadTab.id)}
           >
-            <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
+            <Icon color="currentColor" icon={EditIcon} strokeWidth={1.75} />
           </TabIconTrigger>
         </Tab>
-      </div>
-      {scratchpadTab && !workspace.isHome ? (
-        <div className="no-drag flex shrink-0">
-          <Tab active={scratchpadTab.isActive} size="icon">
-            <TabIconTrigger
-              label={scratchpadTab.title}
-              onSelect={() => workspace.focusTab(scratchpadTab.id)}
-            >
-              <Icon color="currentColor" icon={EditIcon} strokeWidth={1.75} />
-            </TabIconTrigger>
-          </Tab>
-        </div>
       ) : null}
 
-      <div className="no-drag flex min-w-0 gap-1 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 gap-1 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {fileTabs.map((tab) => (
           <Tab active={tab.isActive} dirty={tab.isDirty} key={tab.id}>
             <TabTrigger onSelect={() => workspace.focusTab(tab.id)}>

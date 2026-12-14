@@ -16,6 +16,11 @@ on hover/right-click), bottom-left Undo/Redo, and bottom-right Zoom/Navigator.
 With nothing selected, Canvas shows snapping, artboard switcher/add, and missing
 fonts only. Open dialogs block conflicting editor commands.
 
+The grid and artwork extend beneath the title bar. In the editor, only the
+controls cover the canvas, with a solid background matching the canvas color.
+Home fades artwork behind the bar with Riso grain. Empty space across the
+full bar drags the desktop window, including both sides of Search.
+
 - **Home:** Studio launches on the Light Table unless opening a room or document.
   Search recent designs with /, scroll vertically or jump by date on the side
   ruler. View options adjust thumbnail size and Tidy up aligns the artwork.

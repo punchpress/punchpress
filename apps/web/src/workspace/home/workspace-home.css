@@ -5,9 +5,28 @@
       calc(50% - min(160px, 16%) - 6px + var(--desktop-drag-left-inset) / 2)
     );
 }
+.home-screen header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--titlebar-bg) 94%, transparent);
+  backdrop-filter: blur(3px);
+  opacity: 0.88;
+  mask-image: linear-gradient(black, black), url("../../assets/riso-top.png");
+  mask-size:
+    100% 100%,
+    288px 42px;
+  mask-position: top, bottom;
+  mask-repeat: no-repeat, repeat-x;
+  mask-composite: exclude;
+}
 .home-canvas {
   position: absolute;
   inset: var(--desktop-chrome-height) 0 0;
+}
+.home-screen {
   background: radial-gradient(
       circle,
       color-mix(in srgb, var(--foreground) 12%, transparent) 0.8px,

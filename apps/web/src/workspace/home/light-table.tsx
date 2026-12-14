@@ -108,7 +108,7 @@ interface Props {
 
 export const LightTable = ({ entries, width, tidy, onOpen }: Props) => {
   const [viewport, ref] = useState<HTMLDivElement | null>(null);
-  const size = useElementSize(viewport);
+  const size = useElementSize(viewport?.parentElement ?? null);
   const [scroll, setScroll] = useState(0);
   const columns = Math.max(1, Math.round((size.width - 125) / width));
   const row = Math.max(
@@ -149,7 +149,6 @@ export const LightTable = ({ entries, width, tidy, onOpen }: Props) => {
       <div
         ref={ref}
         className="home-viewport"
-        data-start={scroll < 1}
         data-end={scroll >= limit - 1}
         onScroll={(event) => setScroll(event.currentTarget.scrollTop)}
       >

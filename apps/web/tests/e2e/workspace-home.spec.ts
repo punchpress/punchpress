@@ -62,8 +62,17 @@ test(
       page.getByRole("button", { name: "Design 0", exact: true }).locator("img")
     ).toBeVisible();
     await expect(last).toHaveCount(0);
-    await page.getByRole("slider").press("End");
+    const viewport = page.locator(".home-viewport");
+    const ruler = page.getByRole("slider");
+    const bounds = await viewport.evaluate((element) => ({
+      top: element.getBoundingClientRect().top,
+      limit: element.scrollHeight - element.clientHeight,
+    }));
+    expect(bounds.top).toBe(0);
+    await expect(ruler).toHaveAttribute("max", String(bounds.limit));
+    await ruler.press("End");
     await expect(last).toBeInViewport();
+    await expect(viewport).toHaveJSProperty("scrollTop", bounds.limit);
     await page.keyboard.press("/");
     const search = page.getByRole("textbox", { name: "Search designs" });
     await expect(search).toBeFocused();

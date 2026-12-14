@@ -28,15 +28,26 @@ const centerY = (page: Page, selector: string) => {
 const readBarLayout = (page: Page) => {
   return page.evaluate(() => {
     const bar = document.querySelector("[data-titlebar]");
-    const barRect = bar?.getBoundingClientRect();
+    const canvas = document.querySelector(".canvas-host");
+    if (!bar || !canvas) throw new Error("Editor layout is missing");
+    const barRect = bar.getBoundingClientRect();
     const active = document.querySelector("[data-slot='tab'][data-active]");
 
     return {
       activeBg: active ? getComputedStyle(active).backgroundColor : null,
-      bar: barRect
-        ? { height: barRect.height, top: barRect.top, width: barRect.width }
-        : null,
-      barBg: bar ? getComputedStyle(bar).backgroundColor : null,
+      bar: { height: barRect.height, top: barRect.top, width: barRect.width },
+      barBg: getComputedStyle(bar).backgroundColor,
+      canvasBg: getComputedStyle(canvas).backgroundColor,
+      groups: [...bar.children].map((group) => {
+        const { left, right } = group.getBoundingClientRect();
+        const style = getComputedStyle(group);
+        return {
+          left,
+          right,
+          background: style.backgroundColor,
+          outline: style.outlineStyle,
+        };
+      }),
       tabs: [...document.querySelectorAll("[data-slot='tab']")].map(
         (element) => {
           const rect = element.getBoundingClientRect();
@@ -67,7 +78,16 @@ test.describe("workspace tab bar", () => {
             top: (BAR_HEIGHT - TAB_PILL_HEIGHT) / 2,
           });
         }
-        expect(layout.activeBg).not.toBe(layout.barBg);
+        expect(layout.barBg).toBe("rgba(0, 0, 0, 0)");
+        expect(layout.groups).toHaveLength(2);
+        const [tabs, actions] = layout.groups;
+        expect(tabs.right).toBeLessThan(layout.bar.width / 2);
+        expect(actions.left).toBeGreaterThan(layout.bar.width / 2);
+        for (const group of layout.groups) {
+          expect(group.background).toBe(layout.canvasBg);
+          expect(group.outline).toBe("none");
+        }
+        expect(layout.activeBg).not.toBe(tabs.background);
       }
     );
   }
@@ -315,6 +335,41 @@ test.describe("desktop title bar", () => {
   );
 
   test(
+    "Home drags across both sides of Search while its controls stay interactive",
+    { tag: ["@workspace"] },
+    async ({ page }) => {
+      await page.goto("/");
+      const search = page.getByRole("textbox", { name: "Search designs" });
+      const options = page.getByRole("button", { name: "View options" });
+      await expect(search).toBeVisible();
+      const regions = await search.evaluate((input) => {
+        const { left, right, y, height } = input.getBoundingClientRect();
+        const regionAt = (x: number, top: number) => {
+          let element = document.elementFromPoint(x, top);
+          while (element) {
+            const region =
+              getComputedStyle(element).getPropertyValue("app-region");
+            if (region === "no-drag" || region === "drag") return region;
+            element = element.parentElement;
+          }
+          return null;
+        };
+        return {
+          empty: [left - 64, right + 64].flatMap((x) =>
+            [y, y + height / 2, y + height - 1].map((top) => regionAt(x, top))
+          ),
+          input: regionAt((left + right) / 2, y + height / 2),
+        };
+      });
+      expect(regions.empty).toEqual(new Array<string>(6).fill("drag"));
+      expect(regions.input).toBe("no-drag");
+      await expect(options).toHaveCSS("app-region", "no-drag");
+      await options.click();
+      await expect(page.getByText("Preview size")).toBeVisible();
+    }
+  );
+
+  test(
     "empty bar space drags the window and tab controls opt out",
     { tag: ["@workspace"] },
     async ({ page }) => {
@@ -331,19 +386,14 @@ test.describe("desktop title bar", () => {
           bar: region("[data-titlebar]"),
           newFile: region("button[aria-label='New file']"),
           strip: region("[data-workspace-tabs]"),
-          tabGroups: region("[data-workspace-tabs] > div"),
+          tabs: region("[data-workspace-tabs] [data-slot=tab]"),
         };
       });
 
       expect(regions.bar).toEqual(["drag"]);
       // app-region does not inherit; the strip just must not opt out of the bar.
       expect(regions.strip).not.toContain("no-drag");
-      expect(regions.tabGroups.slice(0, 3)).toEqual([
-        "no-drag",
-        "no-drag",
-        "no-drag",
-      ]);
-      expect(regions.tabGroups[3]).not.toBe("no-drag");
+      expect(regions.tabs).toEqual(["no-drag", "no-drag", "no-drag"]);
       expect(regions.newFile).toEqual(["no-drag"]);
     }
   );

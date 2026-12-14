@@ -94,35 +94,33 @@ export const WorkspaceHome = ({
           <kbd>/</kbd>
         )}
       </div>
-      <div className="no-drag flex flex-1 items-center justify-end gap-2">
-        <span className="text-muted-foreground text-xs">Recents</span>
-        <Menu>
-          <Button
-            aria-label="View options"
-            render={<MenuTrigger />}
-            variant="ghost"
-            size="icon-toolbar"
-          >
-            <SettingsIcon />
-          </Button>
-          <MenuPopup align="end">
-            <MenuGroup>
-              <MenuGroupLabel>Preview size</MenuGroupLabel>
-              <MenuRadioGroup value={size} onValueChange={setSize}>
-                {Object.keys(sizes).map((name) => (
-                  <MenuRadioItem key={name} value={name}>
-                    {name}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
-            </MenuGroup>
-            <MenuSeparator />
-            <MenuCheckboxItem checked={tidy} onCheckedChange={setTidy}>
-              Tidy up
-            </MenuCheckboxItem>
-          </MenuPopup>
-        </Menu>
-      </div>
+      <Menu>
+        <Button
+          aria-label="View options"
+          className="no-drag justify-self-end"
+          render={<MenuTrigger />}
+          variant="ghost"
+          size="icon-toolbar"
+        >
+          <SettingsIcon />
+        </Button>
+        <MenuPopup align="end">
+          <MenuGroup>
+            <MenuGroupLabel>Preview size</MenuGroupLabel>
+            <MenuRadioGroup value={size} onValueChange={setSize}>
+              {Object.keys(sizes).map((name) => (
+                <MenuRadioItem key={name} value={name}>
+                  {name}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuCheckboxItem checked={tidy} onCheckedChange={setTidy}>
+            Tidy up
+          </MenuCheckboxItem>
+        </MenuPopup>
+      </Menu>
     </>
   );
   return (

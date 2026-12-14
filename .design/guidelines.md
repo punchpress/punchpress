@@ -86,12 +86,14 @@ a one-off height.
 
 ## Title Bar and Tabs
 
-The workspace tabs sit in a full-width 40px title bar (`DesignerTitleBar`):
-the `--titlebar-bg` surface, a bottom hairline (`--titlebar-shadow`), and
-content starting after the desktop traffic-light inset. Empty bar space drags
-the desktop window; tab controls are `no-drag`.
+The full-width 48px title bar (`DesignerTitleBar`) floats over the canvas.
+In the editor, only the tab and action groups have a solid `--canvas-surface`
+backing. Keep both groups borderless and the space between them transparent.
+Home uses the Riso grain mask and a tinted blur across the full bar.
+Controls start after the desktop traffic-light inset. Keep `no-drag` on the controls themselves so the empty
+space around them drags the window.
 
-Tabs are the `Tab` family in `ui/tab.tsx`: `--tab-pill-height` (28px) pills
+Tabs use the `Tab` family in `ui/tab.tsx` with `--tab-pill-height` (32px) pills
 with `--tab-pill-radius`, centered in the bar. Inactive tabs show the bar
 surface with `--tab-fg` text and a `--tab-bg-hover` wash. The active tab lifts
 onto `--tab-pill-active-bg` with `--tab-pill-active-shadow` and medium

@@ -822,9 +822,8 @@ textarea,
 .pp-container {
   --titlebar-bg: var(--background);
   --titlebar-border: --alpha(var(--color-black) / 9%);
-  --titlebar-shadow: none;
   --tab-bg-hover: --alpha(var(--color-black) / 4%);
-  --tab-fg: var(--muted-foreground);
+  --tab-fg: color-mix(in srgb, var(--muted-foreground) 80%, var(--foreground));
   --tab-fg-active: var(--foreground);
   --tab-dirty: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
   --tab-dirty-active: var(--muted-foreground);

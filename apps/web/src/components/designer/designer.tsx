@@ -119,7 +119,7 @@ export const DesignerTitleBar = ({
   return (
     <header
       className={cn(
-        "absolute top-0 right-0 left-0 z-20 flex h-(--desktop-chrome-height) bg-(--titlebar-bg) pl-(--desktop-drag-left-inset) shadow-(--titlebar-shadow)",
+        "absolute top-0 right-0 left-0 z-20 flex h-(--desktop-chrome-height) pl-(--desktop-drag-left-inset)",
         className
       )}
       data-titlebar=""
