@@ -20,6 +20,7 @@ const exportPng = async (page) => {
       });
   });
   await page.keyboard.press("ControlOrMeta+e");
+  await page.getByRole("button", { name: "Export PNG" }).click();
   await expect
     .poll(() => page.evaluate(() => window.__SAVE_PICKER__.bytes.length))
     .toBeGreaterThan(0);

@@ -3,6 +3,7 @@ import { MissingDocumentFontsError } from "@punchpress/punch-schema";
 import { useEffectEvent, useState } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useDocumentCommandTriggers } from "@/platform/use-document-command-triggers";
+import { useExportRequest } from "@/platform/use-export-request";
 import {
   clearRecentPunchDocumentFiles,
   getRecentPunchDocumentFiles,
@@ -22,7 +23,6 @@ import {
   getDocumentCommandErrorTitle,
 } from "./document-command-utils";
 import {
-  exportCurrentDocument,
   importSvgIntoDocument,
   saveWorkspaceDocumentTab,
 } from "./document-file-operations";
@@ -72,6 +72,10 @@ export const useDocumentCommands = () => {
         type: "error",
       });
     }
+  );
+
+  const exportRequest = useExportRequest(editor, (error) =>
+    handleActionError("export", error)
   );
 
   const finishOpenedDocument = useEffectEvent(
@@ -156,7 +160,7 @@ export const useDocumentCommands = () => {
         return;
       }
 
-      await exportCurrentDocument({ editor, showToast, workspace });
+      exportRequest.open(editor.selection.ids);
     }
   );
 
@@ -247,7 +251,8 @@ export const useDocumentCommands = () => {
   });
 
   useEditorModalBlocking(
-    isMissingFontsExportDialogOpen ||
+    exportRequest.ids !== null ||
+      isMissingFontsExportDialogOpen ||
       isNewFileDialogOpen ||
       unsavedDocumentDialogProps.open
   );
@@ -255,6 +260,7 @@ export const useDocumentCommands = () => {
   return {
     clearRecentDocumentsSafely,
     closeTabSafely,
+    exportRequest,
     missingFontsExportDialogProps: {
       missingFonts: missingFontsForExport,
       onOpenChange: setIsMissingFontsExportDialogOpen,

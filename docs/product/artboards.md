@@ -60,13 +60,38 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 
 ## Export
 
-- PNG and JPG export the selected artboard, or the document's only artboard,
-  using its bounds as the crop area.
-- Export includes visible child content and excludes loose pasteboard content.
-- Content outside artboard bounds is clipped.
-- Background color is included when set; transparent artboards export with
-  transparency in PNG and onto white in JPG.
-- Export filenames default to the artboard name.
+- Select an artboard or layers and click Export (⌘E), or choose Export frame
+  or Export selection from the context menu. The dialog previews the result
+  at the top of the left column and stays the same size when sections
+  open or close. Scroll inside it
+  for more settings. The footer shows output dimensions or file counts
+  and the estimated total size.
+- Select multiple frames to export them separately. Use Source to switch
+  between individual frames, a combined selection and a batch. Check the
+  frames to include and click a thumbnail to preview it.
+- A frame keeps its crop and excludes loose layers. Export selection combines
+  the selected layers and their children into one image in paint order,
+  cropped to the bounds of their artwork and effects.
+- For PNG and JPG, edit width or height in pixels or percent. The chain
+  links both dimensions to the source proportions by default. Unlock it to
+  stretch the output, then relink to keep the last edited dimension.
+- Presets includes Original size and 1000 and 2000 px longest-edge choices.
+  Save a linked size as a longest edge or percentage, or save exact pixel
+  dimensions for independent resizing. Use the trash icon to remove a preset.
+  The list is stored on this device.
+- Transparent background omits the frame fill for PNG and SVG without
+  changing the document. JPG fills transparent areas with white.
+- With nothing selected, Export uses the only frame, or offers a whole
+  document SVG when there is no single frame.
+- Add size creates another output for each included frame or the combined
+  selection. Edit the suffixes to distinguish files and check Filenames
+  before saving. A longest-edge preset follows each frame’s orientation.
+- Adjust JPG quality from 1 to 100. In Advanced, set PNG or JPG resolution
+  in DPI, review the previewed image’s print size, and choose
+  resampling and a color profile. Changing DPI leaves pixel dimensions alone.
+- Filenames default to the frame name or Selection. Save multiple files in
+  one folder. Existing names get a number. Browsers without a folder picker
+  request individual downloads and may ask to allow multiple files.
 
 ## Intentionally Missing
 

@@ -28,7 +28,8 @@ read_when:
 
 - Engine `document/export.ts` and `document/svg-export/` walk the node tree in paint order from durable document state (excluding hidden nodes and transient overlays).
 - `@punchpress/render` owns SVG-to-pixels (`rasterizeSvg`, PNG metadata) for both in-app Export and the headless CLI ([SVG export & render](../reference/svg-export.md)).
-- Artboard export crops to the selected artboard; image export resolves resident raster snapshots, applies crop and masks, and preserves or flattens alpha per format.
+- Artboard export crops to the selected artboard. Layer export includes the selected subtrees and their masks and effects in paint order.
+- The web export dialog plans one file per source and size. It prepares files in paint order per source, reuses the encoded blobs for previews, estimates and saving, and discards stale results when settings change. Desktop batch export uses one directory picker and exclusive file creation.
 - **SVG mask & clip structure:** Each node is one layer (masked content → shadow filter → opacity → transform) with one id allocator per export. `masks/mask-plan.ts` resolves layer/vector masks and sibling clip groups:
   - Layer masks emit an alpha `<mask>` via one filter (`feImage` at mask bounds, `outside` fill, Gaussian blur `σ = feather / 2`, density); unpainted masks use uniform alpha.
   - Hard vector masks (`density: 1`, `feather: 0`, non-inverted) emit `<clipPath>`; otherwise an alpha `<mask>`.

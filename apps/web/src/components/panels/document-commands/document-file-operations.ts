@@ -1,14 +1,5 @@
 import type { Editor } from "@punchpress/engine";
-import {
-  getMissingDocumentFonts,
-  MissingDocumentFontsError,
-} from "@punchpress/punch-schema";
 import type { ShowToastOptions } from "@/components/ui/toast";
-import {
-  getImageExportArtboard,
-  renderArtboardImage,
-} from "@/platform/artboard-image-export";
-import { type SaveFormat, saveFileAs } from "@/platform/save-file-as";
 import { tryParseEmbeddedDocument } from "@/platform/svg-embedded-import";
 import { showSvgImportToast } from "@/platform/svg-import-toast";
 import { openSvgImportFile } from "@/platform/web-document-files";
@@ -121,43 +112,4 @@ export const importSvgIntoDocument = async ({
     type: "svg-text",
   });
   showSvgImportToast(editor, openedSvg.fileName, result);
-};
-
-export const exportCurrentDocument = async ({
-  editor,
-  showToast,
-  workspace,
-}: {
-  editor: Editor;
-  showToast: ShowToast;
-  workspace: DocumentCommandsWorkspace;
-}) => {
-  const missingFonts = getMissingDocumentFonts(
-    editor.nodes.all,
-    editor.availableFonts
-  );
-
-  if (missingFonts.length > 0) {
-    throw new MissingDocumentFontsError(missingFonts);
-  }
-
-  const artboard = getImageExportArtboard(editor);
-  const formats: SaveFormat[] = artboard ? ["png", "jpg", "svg"] : ["svg"];
-  const result = await saveFileAs({
-    baseName: artboard?.name || workspace.activeTab.baseName,
-    encode: async (format) => {
-      if (format === "png" || format === "jpg") {
-        return renderArtboardImage(editor, artboard, format);
-      }
-
-      return new Blob([await editor.document.export()], {
-        type: "image/svg+xml",
-      });
-    },
-    formats,
-  });
-
-  if (result) {
-    showToast({ message: `Exported ${result.fileName}`, type: "success" });
-  }
 };

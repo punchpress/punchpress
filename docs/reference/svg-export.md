@@ -14,6 +14,7 @@ SVG export produces production output from editable document state.
 - Export reads the current document, not transient hover or drag state.
 - Hidden nodes are excluded.
 - Selected artboard export uses the artboard bounds as crop boundary.
+- `editor.document.exportLayers(ids, { transparent })` returns production SVG, width and height. Selected containers include their descendants. The optional flag omits frame backgrounds.
 - Whole-document export clips each artboard's children to its bounds.
 - Artboard background is included when set. A `null` background exports
   transparent.
@@ -32,6 +33,12 @@ selection state, or viewport state.
 ## Renderer support
 
 Chromium is the print renderer, and export targets what it draws.
+
+The editor's raster export uses automatic rendering at the requested pixel
+size by default. Smooth and Nearest neighbor render at source size first,
+then resample the pixels. PNG stores density in pHYs and JPEG stores it in
+JFIF. Display P3 requires a compatible canvas and an embedded ICC profile.
+SVG keeps its own dimensions and bypasses raster settings.
 
 - Clip groups composite the clipped layers with an `feImage` that references
   the base by id, placed the way Chromium places it. Firefox does not draw
