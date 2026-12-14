@@ -11,14 +11,14 @@ read_when:
 
 Use the simplest test layer that can prove the behavior.
 
-| Layer            | Use for                                                                                                                | Command                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Targeted loop    | Fast unit + E2E lookup for one or more changed files (or current `git diff` via `--git`).                              | `bun run test:for <path...> --run`                          |
-| Editor contract  | Durable editor behavior, document state, geometry invariants, selection, transforms, export, plain TypeScript modules. | `bun run test:editor`                                       |
-| Render / Desktop | Headless SVG/PNG rendering (`packages/render`) and Electron main/preload handlers (`apps/desktop/src-electron`).       | `bun run test:render`, `bun run test:desktop`               |
-| Playwright smoke | Fast cross-subsystem live browser verification across 15 deterministic core journeys.                                  | `bun run test:smoke`                                        |
-| Playwright E2E   | Pointer wiring, keyboard focus, DOM geometry, overlays, browser APIs, GUI command routing.                             | `bun run test:e2e -- --grep @<domain>`                      |
-| Performance      | Timing helper coverage, repeatable browser/desktop measurements of interaction cost, benchmark artifacts, and traces.  | `bun run test:performance:unit`, `bun run test:performance` |
+| Layer            | Use for                                                                                                                                                                    | Command                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Targeted loop    | Fast unit + E2E lookup for one or more changed files (or current `git diff` via `--git`).                                                                                  | `bun run test:for <path...> --run`                          |
+| Editor contract  | Durable editor behavior, document state, geometry invariants, selection, transforms, export, plain TypeScript modules.                                                     | `bun run test:editor`                                       |
+| Render / Desktop | Headless SVG/PNG rendering (`packages/render`) and Electron main/preload handlers (`apps/desktop/src-electron`).                                                           | `bun run test:render`, `bun run test:desktop`               |
+| Playwright smoke | Fast cross-subsystem live browser verification across 15 deterministic core journeys (also runs in CI as the parallel `Smoke E2E` job in `.github/workflows/quality.yml`). | `bun run test:smoke`                                        |
+| Playwright E2E   | Pointer wiring, keyboard focus, DOM geometry, overlays, browser APIs, GUI command routing.                                                                                 | `bun run test:e2e -- --grep @<domain>`                      |
+| Performance      | Timing helper coverage, repeatable browser/desktop measurements of interaction cost, benchmark artifacts, and traces.                                                      | `bun run test:performance:unit`, `bun run test:performance` |
 
 ## Fast Refactoring Loop
 
