@@ -99,13 +99,13 @@ const getContainerLayer = (
 
   if (node.type === "artboard") {
     const backgroundRect: SvgElement[] =
-      context.editable && node.background
+      (context.editable || context.paintFrameBackgrounds) && node.background
         ? [
             {
               attributes: {
                 fill: node.background,
                 height: format(node.height),
-                "punch:role": "background",
+                ...(context.editable ? { "punch:role": "background" } : {}),
                 width: format(node.width),
                 x: format(getNodeX(node) - context.offsetX),
                 y: format(getNodeY(node) - context.offsetY),

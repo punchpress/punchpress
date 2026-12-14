@@ -9,6 +9,7 @@ export interface BakedNodeVisual {
 
 export interface ExportContext {
   editable?: boolean;
+  paintFrameBackgrounds?: boolean;
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
   fontFilesByFontId?: ReadonlyMap<string, string>;
   geometryById: Map<string, any>;

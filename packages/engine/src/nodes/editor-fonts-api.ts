@@ -55,7 +55,7 @@ export interface EditorFontsApi {
     font: LocalFontDescriptor | LocalFontOption
   ): FontAvailability;
   getDefault(): LocalFontDescriptor;
-  getMissing(): LocalFontDescriptor[];
+  getMissing(ids?: readonly string[]): LocalFontDescriptor[];
   getPreviewFamily(font: LocalFontDescriptor | LocalFontOption): string;
   getPreviewState(
     font: LocalFontDescriptor | LocalFontOption
@@ -151,11 +151,16 @@ export const createEditorFontsApi = (editor: Editor): EditorFontsApi => ({
     return getEditorDefaultFont(editor);
   },
 
-  getMissing() {
-    return getMissingDocumentFonts(
-      editor.nodes.all,
-      editor.availableFonts
-    ).filter((font) => !findFontFace(editor.fonts.fontFaces, font));
+  getMissing(ids) {
+    const nodes = ids
+      ? ids
+          .flatMap((id) => [id, ...editor.nodes.getDescendantLeafIds(id)])
+          .map((id) => editor.nodes.get(id))
+          .filter((node): node is NodeDocument => Boolean(node))
+      : editor.nodes.all;
+    return getMissingDocumentFonts(nodes, editor.availableFonts).filter(
+      (font) => !findFontFace(editor.fonts.fontFaces, font)
+    );
   },
 
   setDefault(font) {

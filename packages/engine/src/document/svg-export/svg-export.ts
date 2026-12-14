@@ -71,6 +71,7 @@ export const buildSvgExport = (
   const offsetY = options.offsetY ?? 0;
   const context: ExportContext = {
     editable: options.editable,
+    paintFrameBackgrounds: Boolean(options.rootNodes),
     fallbackVisuals: options.fallbackVisuals,
     fontFilesByFontId: options.fontFilesByFontId,
     geometryById,

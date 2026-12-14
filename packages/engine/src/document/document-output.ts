@@ -15,13 +15,17 @@ import { getSnapshotWithNodes } from "./snapshot";
 const getNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
 
-const getOutputNodes = async (editor: Editor): Promise<NodeDocument[]> => {
+export const getOutputNodes = async (
+  editor: Editor,
+  ids?: ReadonlySet<string>
+): Promise<NodeDocument[]> => {
   const startedAt = getNow();
   const nodes: NodeDocument[] = [];
   const committedDocumentNodes =
     editor.rasterStrokeRuntime.getCommittedDocumentNodes() as NodeDocument[];
 
   for (const committedNode of committedDocumentNodes) {
+    if (ids && !ids.has(committedNode.id)) continue;
     const node = withOutputMask(editor, committedNode) as NodeDocument;
 
     if (node.type !== "image") {

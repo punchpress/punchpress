@@ -33,6 +33,7 @@ import {
   createEditorDocumentPathsApi,
   type EditorDocumentPathsApi,
 } from "./editor-document-paths-api";
+import { exportLayers } from "./export-layers";
 import {
   getDocumentThumbnail,
   getLayerThumbnail as getEditorLayerThumbnail,
@@ -68,6 +69,10 @@ export interface EditorDocumentApi {
   createSaveCheckpoint(): DocumentSaveCheckpoint;
   createShadowRecoverySnapshotAsync(): Promise<ShadowRecoverySnapshot>;
   export(): Promise<string>;
+  exportLayers(
+    ids: readonly string[],
+    options?: { transparent?: boolean }
+  ): ReturnType<typeof exportLayers>;
   exportSelectedArtboardSvg(
     nodeId?: string | null,
     options?: { background?: string | null; metadata?: boolean }
@@ -126,6 +131,9 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
       return isDocumentDirty(editor);
     },
 
+    exportLayers(ids, options) {
+      return exportLayers(editor, ids, options);
+    },
     async export() {
       return await exportEditorDocument(editor);
     },
