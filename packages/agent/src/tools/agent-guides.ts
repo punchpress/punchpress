@@ -7,7 +7,7 @@ import {
 
 export const AGENT_INSTRUCTIONS = `Punch Press is a design canvas for print. A document holds frames (artboards, usually 4500x5400 px print files) and nodes inside them: text, shape, group, path, vector and image. Use place_svg for editable illustration, place_image for pixels, and effects for shadows on live text.
 Start with read_document. Write with edit: one call per batch of related changes, ops applied atomically and in order. Node ids are stable; keep them across calls.
-duplicate_frame copies a design and returns an old-to-new idMap.
+Use preview_fonts to compare lettering without changing the canvas. duplicate_frame copies a design and returns an old-to-new idMap.
 Coordinates are frame-local px. A node's x/y is its own origin (images and frames: top-left; text and shapes: center); read_nodes and read_selection take detail "summary" for layout (bounds and conservative inkBounds including effects, before ancestor clipping). Omit detail for complete editable records.
 Look with get_screenshot after a batch and once before finishing. Call finish_working when done. The person may be editing at the same time; your writes never enter their undo history.
 The person leaves feedback as numbered comment threads: read_comments, then answer_comment with status "fixing" while you work and "fixed" when done (the person resolves). write_comment starts a thread for them.

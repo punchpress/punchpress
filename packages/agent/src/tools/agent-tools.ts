@@ -6,6 +6,7 @@ import { finishWorking, markWorking } from "../presence/agent-presence";
 import { readDocument, readNodes, readSelection } from "../read/read-document";
 import { AGENT_GUIDES, getOptionsGuide } from "./agent-guides";
 import { commentTools } from "./comment-tools";
+import { previewFonts } from "./preview-fonts";
 import { renderTools } from "./render-tools";
 import {
   detail,
@@ -107,6 +108,7 @@ export const agentTools = {
     },
   },
   ...commentTools,
+  preview_fonts: previewFonts,
   list_fonts: {
     description:
       "Font families and styles the host can supply. Text ops must name one of these.",

@@ -1,5 +1,9 @@
 export type { AgentIdentity } from "./agent-context";
-export type { AgentHost, FrameImageRequest } from "./agent-host";
+export type {
+  AgentHost,
+  FontPreviewRequest,
+  FrameImageRequest,
+} from "./agent-host";
 export { applyAgentEdit } from "./edit/apply-agent-edit";
 export { finishWorking } from "./presence/agent-presence";
 export { readDocument, readNodes, readSelection } from "./read/read-document";

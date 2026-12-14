@@ -172,3 +172,48 @@ describe("duplicate_frame", () => {
     expect(editor.nodes.get("c")).toBeFalsy();
   });
 });
+
+test("preview_fonts measures actual type in order and flags unknown faces without touching the document", async () => {
+  const { call, editor, host } = setup();
+  const font = editor.nodes.fonts.getDefault();
+  editor.nodes.fonts.setBytesLoader(() =>
+    Bun.file(
+      new URL(
+        import.meta
+          .resolve("@fontsource/source-sans-pro/files/source-sans-pro-all-400-normal.woff")
+      )
+    ).arrayBuffer()
+  );
+  const before = editor.store.getRecords();
+  const labels: string[] = [];
+  const counts: number[] = [];
+  host.renderFontPreview = async ({ samples }) => {
+    for (const sample of samples) {
+      labels.push(sample.label);
+      counts.push(sample.geometry?.paths.filter((path) => path.d).length ?? 0);
+    }
+    return new Uint8Array([1, 2, 3]);
+  };
+  const result = await call("preview_fonts", {
+    text: "DAISY & DUSTY",
+    fonts: [
+      { postscriptName: font.postscriptName },
+      { family: "Unknown Face" },
+    ],
+  });
+  expect(result.isError).toBeUndefined();
+  expect(result.content[0]).toEqual({
+    type: "image",
+    mimeType: "image/png",
+    data: "AQID",
+  });
+  expect(counts).toEqual([11, 0]);
+  expect(labels).toEqual([
+    expect.stringContaining(font.family),
+    expect.stringContaining("Unknown Face"),
+  ]);
+  expect(result.content[1]).toMatchObject({
+    text: expect.stringContaining("No font"),
+  });
+  expect(editor.store.getRecords()).toEqual(before);
+});

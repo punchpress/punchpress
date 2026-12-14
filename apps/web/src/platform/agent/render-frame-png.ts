@@ -40,6 +40,10 @@ export const renderFramePng = async (
     frame.height * scale
   );
 
+  return { height, png: await encodePng(canvas), width };
+};
+
+export const encodePng = async (canvas: HTMLCanvasElement) => {
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (result) =>
@@ -48,7 +52,7 @@ export const renderFramePng = async (
     );
   });
 
-  return { height, png: new Uint8Array(await blob.arrayBuffer()), width };
+  return new Uint8Array(await blob.arrayBuffer());
 };
 
 const loadSvgImage = async (svg: string) => {

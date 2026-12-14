@@ -1,4 +1,4 @@
-import type { Editor } from "@punchpress/engine";
+import type { Editor, NodeRenderGeometry } from "@punchpress/engine";
 import type { AgentIdentity } from "./agent-context";
 import type { FetchImage } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
@@ -11,7 +11,14 @@ export interface FrameImageRequest {
   scale: number;
 }
 
+export interface FontPreviewRequest {
+  background: string;
+  fill: string;
+  samples: { label: string; geometry?: NodeRenderGeometry; error?: string }[];
+}
+
 export interface AgentHost {
+  renderFontPreview?(request: FontPreviewRequest): Promise<Uint8Array>;
   getSession(agent: AgentIdentity, documentId?: string): AgentSession;
   renderFrame(
     editor: Editor,

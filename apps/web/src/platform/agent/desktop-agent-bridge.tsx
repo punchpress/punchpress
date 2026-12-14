@@ -10,6 +10,7 @@ import type { Editor } from "@punchpress/engine";
 import { useRef } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useEditor } from "../../editor-react/use-editor";
+import { renderFontPreview } from "./render-font-preview";
 import { renderFramePng } from "./render-frame-png";
 
 export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
@@ -95,5 +96,6 @@ const createDesktopAgentHost = (
   },
   getSession: (agent) => createLocalAgentSession(editor, agent),
   isOpen: (target) => target === getActiveEditor(),
+  renderFontPreview,
   renderFrame: renderFramePng,
 });

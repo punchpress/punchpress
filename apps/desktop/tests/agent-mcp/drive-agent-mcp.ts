@@ -34,7 +34,7 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
 
 const { tools } = await client.listTools();
 assert(
-  ["duplicate_frame", "edit", "read_document"].every((name) =>
+  ["preview_fonts", "duplicate_frame", "edit", "read_document"].every((name) =>
     tools.some((tool) => tool.name === name)
   ),
   `lists design tools (${tools.map((tool) => tool.name).join(", ")})`
@@ -49,6 +49,21 @@ console.log(`document has ${before.frames.length} frame(s)`);
 if (before.frames.some((frame) => frame.id === "agent-front")) {
   await call("edit", { ops: [{ op: "delete", ids: ["agent-front"] }] });
 }
+
+const [face] = JSON.parse((await call("list_fonts")).text);
+const preview = await call("preview_fonts", {
+  text: "PREVIEW",
+  fonts: [{ postscriptName: face.postscriptName }],
+});
+assert(
+  preview.image?.mimeType === "image/png" && preview.image.data.length > 1000,
+  "font sheet rendered"
+);
+assert(
+  JSON.stringify(JSON.parse((await call("read_document")).text).frames) ===
+    JSON.stringify(before.frames.filter((frame) => frame.id !== "agent-front")),
+  "preview leaves frames alone"
+);
 
 const art = await (
   await fetch("https://picsum.photos/seed/punchpress/900/1080.jpg")

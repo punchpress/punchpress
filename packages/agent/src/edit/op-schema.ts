@@ -11,7 +11,7 @@ import { z } from "zod";
 const id = z.string().min(1);
 const color = z.string().describe("CSS color, e.g. #ff3366");
 
-const fontRef = z
+export const fontRef = z
   .union([
     z.object({ family: z.string(), style: z.string().optional() }),
     z.object({ postscriptName: z.string() }),
