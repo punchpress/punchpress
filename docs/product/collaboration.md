@@ -1,7 +1,7 @@
 ---
-summary: Defines multi-user and agent live sync rooms (cursors, shimmers, per-person undo, asset sync) and canvas comment pins, threads, agent fix states, and persistence.
+summary: Defines multi-user and agent live sync rooms (cursors, pixel halos, per-person undo, asset sync) and canvas comment pins, threads, agent fix states, and persistence.
 read_when:
-  - changing room mode (`?room=&sync=`), collaborator cursors, agent working shimmer, or remote undo isolation
+  - changing room mode (`?room=&sync=`), collaborator cursors, agent working halo, or remote undo isolation
   - changing the Comment tool (`C`), comment pins, threads, agent `fixing`/`fixed` workflow, or comment persistence
 ---
 
@@ -16,8 +16,13 @@ MCP:
   replaces the Scratchpad tab with the room document (never locally autosaved or
   marked unsaved; Electron and plain web launches are unchanged).
 - People appear as colored cursors with name tags (`name` or `"Guest"`) and
-  selection outlines. Agents appear as a cursor traversing edited layers plus a
-  `"<agent> is working"` shimmer on active frames until completion/disconnect.
+  selection outlines. Their cursors follow live input with short smoothing.
+  Agent cursors glide between edited layers, easing into turns and pointing
+  along the curve. Name tags stay upright. A multicolor pixel halo outside
+  each active frame and a `"<agent> is working"` label identify work until
+  completion or disconnect. Agents sharing a frame share a halo and count.
+  Reduced motion keeps the halo still and places cursors directly at each
+  update. These indicators are canvas overlays and never appear in exports.
 - **Undo & gesture safety:** Undo is strictly per person (remote human/agent
   edits never enter your undo stack). Active drags, scrubs, or strokes are never
   interrupted; remote edits apply once the gesture finishes. Agent edit tools

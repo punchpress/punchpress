@@ -96,7 +96,7 @@ export const agentTools = {
   ...renderTools,
   start_working: {
     description:
-      "Show the person you are working on these frames or nodes (a shimmer), e.g. before a long image generation. Edits mark what they touch on their own.",
+      "Show the person you are working on these frames or nodes (a pixel halo), e.g. before a long image generation. Edits mark what they touch on their own.",
     input: z.object({ nodeIds: z.array(z.string()).min(1) }),
     run: ({ session }: ToolCall, args: { nodeIds: string[] }) => {
       markWorking(session, args.nodeIds);

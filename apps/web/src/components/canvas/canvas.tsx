@@ -21,7 +21,6 @@ import { useColorScheme } from "../../embed/theme-context";
 import { getInteractionTimingStart } from "../../performance/interaction-timing-log";
 import { shouldDisableCanvasOverlay } from "../../performance/performance-url-flags";
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
-import { CanvasArtboards } from "./canvas-artboards";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
 import { getCanvasCursorStyle } from "./canvas-cursor-assets";
@@ -265,11 +264,11 @@ export const Canvas = () => {
                 originY={-CANVAS_STAGE_MARGIN}
                 stageMargin={CANVAS_STAGE_MARGIN}
               />
-              <CanvasArtboards />
-              <CanvasNodes />
-              <CanvasPixelGrid />
-              <CanvasStageOverlays />
-              <CanvasCollaborators />
+              <CanvasCollaborators>
+                <CanvasNodes />
+                <CanvasPixelGrid />
+                <CanvasStageOverlays />
+              </CanvasCollaborators>
               <CanvasTextEditor />
             </Profiler>
           </div>

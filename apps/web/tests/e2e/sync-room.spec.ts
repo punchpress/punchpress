@@ -129,6 +129,28 @@ const runRoomScenario = async (
   return agent;
 };
 
+const sampleHalo = (page: Page) =>
+  page
+    .locator('[data-agent-working="poster"] canvas')
+    .first()
+    .evaluate(async (edge: HTMLCanvasElement) => {
+      const context = edge.getContext("2d");
+      if (!context) throw new Error("Missing agent halo");
+      const read = () =>
+        context.getImageData(0, 0, edge.width, edge.height).data;
+      const before = read();
+      for (let i = 0; i < 6; i++) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve())
+        );
+      }
+      const after = read();
+      return {
+        painted: after.some((value, i) => i % 4 === 3 && value > 0),
+        changed: after.some((value, i) => value !== before[i]),
+      };
+    });
+
 const assetSrcOf = (page: Page, nodeId: string) =>
   page.evaluate((id) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
@@ -175,7 +197,15 @@ test(
       await captureThemes({ ada, grace }, REPORT_DIR, "room");
     }
 
+    await expect
+      .poll(() => sampleHalo(ada))
+      .toEqual({ painted: true, changed: true });
+    await grace.emulateMedia({ reducedMotion: "reduce" });
+    await expect
+      .poll(() => sampleHalo(grace))
+      .toEqual({ painted: true, changed: false });
     await agent.close();
+    await expect(ada.locator('[data-agent-working="poster"]')).toHaveCount(0);
     await expect(cursorOf(ada, "Claude")).toHaveCount(0);
     await ada.context().close();
     await grace.context().close();

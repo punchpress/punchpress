@@ -1,75 +1,88 @@
-import type { Editor } from "@punchpress/engine";
-import { useEditorValue } from "../../../editor-react/use-editor-value";
-
-interface Bounds {
-  maxX: number;
-  maxY: number;
-  minX: number;
-  minY: number;
-}
-
-const OUTLINE_SCREEN_PX = 2;
-const LABEL_GAP_PX = 28;
+import { useEditorSelectionDragSurfaceValue } from "../../../editor-react/use-editor-selection-drag-surface-value";
+import { usePixelHalo } from "../../../platform/collaboration/use-pixel-halo";
 
 export const CollaboratorWorking = ({
-  color,
-  name,
+  names,
   nodeId,
   zoom,
 }: {
-  color: string;
-  name: string;
+  names: string[];
   nodeId: string;
   zoom: number;
 }) => {
-  const bounds = useEditorValue(selectBounds(nodeId)) as Bounds | null;
-
-  if (!bounds) {
-    return null;
-  }
-
-  const outline = OUTLINE_SCREEN_PX / zoom;
-
+  const bounds = useEditorSelectionDragSurfaceValue((editor) => {
+    if (!editor.getNode(nodeId) || !editor.isNodeEffectivelyVisible(nodeId))
+      return null;
+    const frame = editor.getNodeWorldBounds(nodeId);
+    if (!frame) return null;
+    const drag = editor.selectionDragPreview;
+    const delta = drag?.nodeIds?.includes(nodeId) ? drag.delta : null;
+    return {
+      x: frame.minX + (delta?.x ?? 0),
+      y: frame.minY + (delta?.y ?? 0),
+      width: (frame.maxX - frame.minX) * zoom,
+      height: (frame.maxY - frame.minY) * zoom,
+    };
+  });
+  if (!bounds) return null;
+  const status =
+    names.length === 1
+      ? `${names[0]} is working`
+      : `${names.length} agents working`;
   return (
-    <>
-      <div
-        className="canvas-agent-working-glow absolute rounded-[2px]"
-        data-agent-working={nodeId}
-        style={{
-          boxShadow: `0 0 0 ${outline}px ${color}, 0 0 ${12 / zoom}px ${4 / zoom}px color-mix(in srgb, ${color} 45%, transparent)`,
-          height: `${bounds.maxY - bounds.minY}px`,
-          left: `${bounds.minX}px`,
-          top: `${bounds.minY}px`,
-          width: `${bounds.maxX - bounds.minX}px`,
-        }}
-      />
-      <div
-        className="absolute flex h-6 items-center gap-1.5 rounded-[3px] px-1.5 text-[12px] leading-none font-medium whitespace-nowrap text-white"
-        style={{
-          backgroundColor: color,
-          left: `${bounds.maxX}px`,
-          top: `${bounds.minY - LABEL_GAP_PX / zoom}px`,
-          transform: `scale(${1 / zoom}) translateX(-100%)`,
-          transformOrigin: "top left",
-        }}
-      >
-        <span className="canvas-agent-working-glow size-1.5 rounded-full bg-white" />
-        {name} is working
-      </div>
-    </>
+    <WorkingHalo {...bounds} nodeId={nodeId} status={status} zoom={zoom} />
   );
 };
 
-const selectBounds = (nodeId: string) => (editor: Editor) => {
-  const bounds = editor.getNode(nodeId)
-    ? editor.getNodeWorldBounds(nodeId)
-    : null;
-  return bounds
-    ? {
-        maxX: bounds.maxX,
-        maxY: bounds.maxY,
-        minX: bounds.minX,
-        minY: bounds.minY,
-      }
-    : null;
+const WorkingHalo = ({
+  x,
+  y,
+  width,
+  height,
+  nodeId,
+  status,
+  zoom,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  nodeId: string;
+  status: string;
+  zoom: number;
+}) => {
+  const { edges, badge } = usePixelHalo(x, y, width, height, zoom);
+  return (
+    <div
+      className="absolute origin-top-left"
+      data-agent-working={nodeId}
+      style={{
+        width,
+        height,
+        left: x,
+        top: y,
+        transform: `scale(${1 / zoom})`,
+      }}
+    >
+      <div aria-hidden="true" className="[&>canvas]:absolute" ref={edges}>
+        <canvas />
+        <canvas />
+        <canvas />
+        <canvas />
+      </div>
+      <div
+        className="text-foreground absolute right-0 flex h-6 items-center gap-1.5 text-[12px] font-medium whitespace-nowrap"
+        style={{ top: width < 240 ? -74 : -52 }}
+      >
+        <canvas
+          aria-hidden="true"
+          className="size-[15px] shrink-0"
+          height={36}
+          ref={badge}
+          width={36}
+        />
+        <span className="max-w-44 truncate">{status}</span>
+      </div>
+    </div>
+  );
 };

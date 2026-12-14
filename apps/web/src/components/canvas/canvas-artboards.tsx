@@ -20,10 +20,6 @@ const CHECKER_SCREEN_PX = 16;
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
 
-const formatArtboardSize = (bounds: { height: number; width: number }) => {
-  return `${Math.round(bounds.width)} x ${Math.round(bounds.height)}px`;
-};
-
 const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
 
 const selectArtboardIds = (editor: Editor): string[] => {
@@ -175,7 +171,7 @@ const startArtboardLabelDrag = ({
   });
 };
 
-export const CanvasArtboards = () => {
+export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   const artboardIds = useEditorSelectionDragSurfaceValue(selectArtboardIds);
 
   return (
@@ -188,7 +184,11 @@ export const CanvasArtboards = () => {
 
       <div className="pointer-events-none absolute inset-0 z-10">
         {artboardIds.map((nodeId) => (
-          <CanvasArtboardLabel key={nodeId} nodeId={nodeId} />
+          <CanvasArtboardLabel
+            working={workingIds.includes(nodeId)}
+            key={nodeId}
+            nodeId={nodeId}
+          />
         ))}
       </div>
     </>
@@ -236,7 +236,13 @@ const CanvasArtboardCheckerboard = () => {
   );
 };
 
-const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
+const CanvasArtboardLabel = ({
+  nodeId,
+  working,
+}: {
+  nodeId: string;
+  working: boolean;
+}) => {
   const editor = useEditor();
   const artboard = useArtboard(nodeId);
   const zoom = useEditorViewportValue((activeEditor) =>
@@ -247,7 +253,7 @@ const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
     return null;
   }
 
-  const sizeLabel = formatArtboardSize(artboard);
+  const sizeLabel = `${Math.round(artboard.width)} x ${Math.round(artboard.height)}px`;
 
   return (
     <CanvasContextMenu nodeId={nodeId}>
@@ -269,7 +275,11 @@ const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
         }
         style={{
           left: `${artboard.minX}px`,
-          top: `${artboard.minY - ARTBOARD_LABEL_GAP_PX / zoom}px`,
+          top: `${artboard.minY - (working ? 52 : ARTBOARD_LABEL_GAP_PX) / zoom}px`,
+          maxWidth:
+            working && artboard.width * zoom >= 240
+              ? artboard.width * zoom - 208
+              : undefined,
           transform: `scale(${1 / zoom})`,
           transformOrigin: "top left",
         }}
@@ -277,9 +287,11 @@ const CanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
         type="button"
       >
         <span className="truncate">{artboard.name}</span>
-        <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
-          {sizeLabel}
-        </span>
+        {working ? null : (
+          <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
+            {sizeLabel}
+          </span>
+        )}
       </button>
     </CanvasContextMenu>
   );
