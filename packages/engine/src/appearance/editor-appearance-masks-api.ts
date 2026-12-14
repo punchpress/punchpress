@@ -134,11 +134,11 @@ export const createEditorAppearanceMasksApi = (
   },
 
   toggleClipping(nodeIds) {
-    return toggleEditorClipping(editor, nodeIds ?? editor.selectedNodeIds);
+    return toggleEditorClipping(editor, nodeIds ?? editor.selection.ids);
   },
 
   getClippingAction(nodeIds) {
-    return getEditorClippingAction(editor, nodeIds ?? editor.selectedNodeIds);
+    return getEditorClippingAction(editor, nodeIds ?? editor.selection.ids);
   },
 
   move(delta, nodeId) {

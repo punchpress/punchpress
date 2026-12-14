@@ -126,9 +126,9 @@ describe("history node identity", () => {
     const editor = loadScene();
     const [before, untouched] = getNodes(editor, ["a1", "b1"]);
 
-    editor.setFocusedGroup("ga");
-    editor.setSelectedNodes(["a1"]);
-    editor.moveSelectionBy({ x: 15, y: 0 });
+    editor.selection.setFocusedGroup("ga");
+    editor.selection.set(["a1"]);
+    editor.selection.transform.moveBy({ x: 15, y: 0 });
 
     const moved = editor.getNode("a1");
 
@@ -139,7 +139,7 @@ describe("history node identity", () => {
     editor.history.undo();
     expect(editor.getNode("a1")).toBe(before);
     expect(editor.getNode("b1")).toBe(untouched);
-    expect(editor.selectedNodeIds).toEqual(["a1"]);
+    expect(editor.selection.ids).toEqual(["a1"]);
   });
 
   test("an update that changes no values records no history step", () => {
@@ -169,19 +169,19 @@ describe("history node identity", () => {
   test("undo restores the surviving part of the selection", () => {
     const editor = loadScene();
 
-    editor.setSelectedNodes(["ga", "gb"]);
+    editor.selection.set(["ga", "gb"]);
     editor.groupSelected();
 
-    const groupId = editor.selectedNodeIds[0];
+    const groupId = editor.selection.ids[0];
 
     expect(editor.getChildNodeIds("art")).toEqual([groupId]);
     editor.history.undo();
     expect(editor.getChildNodeIds("art")).toEqual(["ga", "gb"]);
-    expect(editor.selectedNodeIds).toEqual([]);
+    expect(editor.selection.ids).toEqual([]);
 
-    editor.setSelectedNodes(["gb", "ga"]);
+    editor.selection.set(["gb", "ga"]);
     editor.bringToFront("ga");
     editor.history.undo();
-    expect(editor.selectedNodeIds).toEqual(["gb", "ga"]);
+    expect(editor.selection.ids).toEqual(["gb", "ga"]);
   });
 });

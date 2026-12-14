@@ -18,7 +18,7 @@ describe("Editor node placement", () => {
 
     editor.addShapeNode({ x: 120, y: 240 }, "polygon");
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 130,
       shape: "polygon",
       type: "shape",
@@ -32,7 +32,7 @@ describe("Editor node placement", () => {
     editor.addArtboardNode({ x: 0, y: 0 });
     editor.addShapeNode({ x: 120, y: 240 }, "polygon");
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 580,
       shape: "polygon",
       type: "shape",
@@ -66,7 +66,7 @@ describe("Editor node placement", () => {
 
     editor.addShapeNode({ x: 120, y: 240 }, "polygon");
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       parentId: "root",
       type: "shape",
     });
@@ -91,13 +91,13 @@ describe("Editor node placement", () => {
     });
 
     expect(editor.activeTool).toBe("pointer");
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 180,
       shape: "polygon",
       type: "shape",
       width: 280,
     });
-    expect(editor.selectedNode?.transform).toMatchObject({
+    expect(editor.selection.node?.transform).toMatchObject({
       x: 120,
       y: 240,
     });
@@ -137,13 +137,13 @@ describe("Editor node placement", () => {
     });
 
     expect(editor.activeTool).toBe("pointer");
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 220,
       shape: "polygon",
       type: "shape",
       width: 210,
     });
-    expect(editor.selectedNode?.transform).toMatchObject({
+    expect(editor.selection.node?.transform).toMatchObject({
       x: 255,
       y: 310,
     });
@@ -171,13 +171,13 @@ describe("Editor node placement", () => {
       point: { x: 150, y: 200 },
     });
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 220,
       shape: "ellipse",
       type: "shape",
       width: 210,
     });
-    expect(editor.selectedNode?.transform).toMatchObject({
+    expect(editor.selection.node?.transform).toMatchObject({
       x: 255,
       y: 310,
     });
@@ -207,13 +207,13 @@ describe("Editor node placement", () => {
       preserveAspectRatio: true,
     });
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       height: 220,
       shape: "polygon",
       type: "shape",
       width: 220,
     });
-    expect(editor.selectedNode?.transform).toMatchObject({
+    expect(editor.selection.node?.transform).toMatchObject({
       x: 260,
       y: 310,
     });
@@ -238,11 +238,11 @@ describe("Editor node placement", () => {
     });
 
     expect(editor.activeTool).toBe("pointer");
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       type: "path",
     });
-    expect(editor.selectedNodeIds).toEqual([editor.selectedNodeId]);
-    expect(editor.selectedNode?.transform).toMatchObject({
+    expect(editor.selection.ids).toEqual([editor.selection.id]);
+    expect(editor.selection.node?.transform).toMatchObject({
       x: 180,
       y: 260,
     });

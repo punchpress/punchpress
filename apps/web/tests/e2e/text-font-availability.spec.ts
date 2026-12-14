@@ -44,7 +44,7 @@ test(
     const geometryReady = () =>
       page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const nodeId = editor?.selectedNodeId;
+        const nodeId = editor?.selection.id;
 
         return nodeId ? editor.getNodeRenderGeometry(nodeId)?.ready : false;
       });

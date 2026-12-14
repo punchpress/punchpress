@@ -68,7 +68,7 @@ const Overview = ({ ids }: { ids: string[] }) => {
   const size = useElementSize(host);
   useEditorValue((_, state) => state.nodes);
   const { x, y, zoom } = useEditorViewportValue((e) => e.viewport.getState());
-  const bounds = editor.getSelectionBounds(ids);
+  const bounds = editor.selection.getBounds(ids);
   if (!bounds) {
     return null;
   }

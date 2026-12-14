@@ -15,7 +15,7 @@ export const CanvasPixelGrid = () => {
     const node = frameTarget
       ? getPixelGridPreviewNode(
           frameTarget.node,
-          activeEditor.selectionDragPreview
+          activeEditor.selection.preview.drag
         )
       : null;
 

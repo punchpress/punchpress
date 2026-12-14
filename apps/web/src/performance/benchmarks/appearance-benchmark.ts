@@ -28,12 +28,12 @@ export const appearanceDraggingPlainBenchmark: PerformanceBenchmarkDefinition =
       );
 
       positionViewport(editor, getCenteredViewport(editor, 0.21));
-      editor.setSelectedNodes(children.map((node) => node.id));
+      editor.selection.set(children.map((node) => node.id));
       await waitForFrames(4);
     },
     run: async ({ editor, options, waitForFrame }) => {
-      const dragSession = editor.beginSelectionDrag({
-        nodeIds: editor.selectedNodeIds,
+      const dragSession = editor.selection.transform.beginDrag({
+        nodeIds: editor.selection.ids,
       });
 
       if (!dragSession) {
@@ -47,13 +47,13 @@ export const appearanceDraggingPlainBenchmark: PerformanceBenchmarkDefinition =
           const from = getDragPathPoint(index, options);
           const to = getDragPathPoint(index + 1, options);
 
-          editor.updateSelectionDrag(dragSession, {
+          editor.selection.transform.updateDrag(dragSession, {
             delta: { x: to.x - from.x, y: to.y - from.y },
             queueRefresh: true,
           });
         }
       } finally {
-        editor.endSelectionDrag(dragSession);
+        editor.selection.transform.endDrag(dragSession);
       }
     },
     usesScratchDocument: true,
@@ -87,7 +87,7 @@ export const appearanceNestedGroupsDraggingBenchmark: PerformanceBenchmarkDefini
       );
 
       positionViewport(editor, getCenteredViewport(editor, 0.21));
-      editor.setSelectedNodes(rootGroupIds);
+      editor.selection.set(rootGroupIds);
       await waitForFrames(4);
     },
   };

@@ -19,7 +19,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame]);
-  editor.select(frame.id);
+  editor.selection.select(frame.id);
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 20, y: 20 });
   return editor;
 };

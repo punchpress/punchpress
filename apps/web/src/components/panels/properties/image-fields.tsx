@@ -21,8 +21,11 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   > | null>(null);
   const size = useEditorValue((editor, state) => {
     const node = editor.getNode(nodeId);
-    const width = editor.getSelectionProperty("width", state.selectedNodeIds);
-    const height = editor.getSelectionProperty("height", state.selectedNodeIds);
+    const width = editor.selection.getProperty("width", state.selectedNodeIds);
+    const height = editor.selection.getProperty(
+      "height",
+      state.selectedNodeIds
+    );
 
     const image = node?.type === "image" ? node : null;
 
@@ -34,7 +37,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
   });
   const resize = useEditorPreviewValue((activeEditor) => {
     const state = activeEditor.raster.getResizeState(nodeId);
-    const preview = activeEditor.selectionDragPreview;
+    const preview = activeEditor.selection.preview.drag;
     const previewUpdate = preview?.nodeIds?.includes(nodeId)
       ? preview.resize?.nodeUpdate
       : null;

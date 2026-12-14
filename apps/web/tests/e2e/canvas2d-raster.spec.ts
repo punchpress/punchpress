@@ -197,7 +197,7 @@ test(
         throw new Error("Expected Raster Brush");
       }
 
-      editor.select("canvas2d-raster");
+      editor.selection.select("canvas2d-raster");
       editor.setActiveTool("brush");
       editor.setBrushSettings(
         { hardness: 1, opacity: 1, size: 24, spacing: 0 },
@@ -384,11 +384,11 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("crop-render");
+      editor?.selection.select("crop-render");
       editor?.raster.startCrop("crop-render");
       editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
       editor?.raster.commitCrop();
-      editor?.clearSelection();
+      editor?.selection.clear();
     });
 
     const retainedPoint = await getRasterScreenPoint(page, "crop-render", {
@@ -420,7 +420,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("crop-render");
+      editor?.selection.select("crop-render");
       editor?.raster.startCrop("crop-render");
       editor?.raster.updateCrop({ height: 200, width: 200, x: 0, y: 0 });
     });
@@ -471,7 +471,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("crop-render");
+      editor?.selection.select("crop-render");
       editor?.setActiveTool("brush");
       editor?.setBrushSettings(
         {
@@ -540,11 +540,11 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("crop-render");
+      editor?.selection.select("crop-render");
       editor?.raster.startCrop("crop-render");
       editor?.raster.updateCrop({ height: 100, width: 100, x: 0, y: 0 });
       editor?.raster.commitCrop();
-      editor?.clearSelection();
+      editor?.selection.clear();
     });
 
     expect(await sampleScreenshotPixel(page, retainedPoint)).toEqual({
@@ -592,7 +592,7 @@ test(
     const persistedCrop = await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("crop-render");
+      editor?.selection.select("crop-render");
       editor?.raster.startCrop("crop-render");
       editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
       editor?.raster.commitCrop();
@@ -662,7 +662,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor.select("crop-render");
+      editor.selection.select("crop-render");
       const started = editor.raster.startCrop("crop-render");
       const updated = editor.raster.updateCrop({
         height: 100,
@@ -671,7 +671,7 @@ test(
         y: 0,
       });
       const committed = editor.raster.commitCrop();
-      editor.clearSelection();
+      editor.selection.clear();
 
       if (!(started && updated && committed)) {
         throw new Error("Expected reopened Crop expansion to commit");
@@ -711,7 +711,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("canvas2d-raster");
+      editor?.selection.select("canvas2d-raster");
 
       if (!editor?.raster.startCrop("canvas2d-raster")) {
         throw new Error("Expected Crop to start for the selected Raster");
@@ -840,16 +840,16 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("standalone-crop");
+      editor?.selection.select("standalone-crop");
       editor?.raster.startCrop("standalone-crop");
       editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
       editor?.raster.commitCrop();
-      editor?.clearSelection();
+      editor?.selection.clear();
     });
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("standalone-crop");
+      editor?.selection.select("standalone-crop");
       editor?.raster.startCrop("standalone-crop");
     });
     await expect(page.getByTestId("raster-crop-overlay")).toBeVisible();
@@ -1002,7 +1002,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("live-frame-raster");
+      editor?.selection.select("live-frame-raster");
       editor?.setActiveTool("brush");
       editor?.setBrushSettings(
         {
@@ -1091,7 +1091,7 @@ test(
     await resetViewport(page);
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("canvas2d-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("canvas2d-raster");
     });
     const residentCanvas = page.locator(
       '[data-node-id="canvas2d-raster"] [data-testid="raster-resident-canvas"] canvas[data-raster-source-canvas="true"]'
@@ -1172,7 +1172,7 @@ test(
       ).props.src;
       await image.decode();
       editor.loadDocument(serialized);
-      editor.select("canvas2d-raster");
+      editor.selection.select("canvas2d-raster");
       return {
         naturalHeight: image.naturalHeight,
         naturalWidth: image.naturalWidth,
@@ -1346,8 +1346,8 @@ const placeAndStroke = async (
       }
 
       if (placementMode === "reselected") {
-        editor.clearSelection();
-        editor.select(node.id);
+        editor.selection.clear();
+        editor.selection.select(node.id);
       }
 
       editor.setActiveTool("brush");
@@ -1403,7 +1403,7 @@ const placeAndStroke = async (
         residentSurface: Boolean(
           editor.rasterSurface.getPresentation("placed-raster")
         ),
-        selectedNodeIds: editor.selectedNodeIds,
+        selectedNodeIds: editor.selection.ids,
         sourceChanged: result.src !== imageSource,
         transform: result.transform,
         width: result.width,

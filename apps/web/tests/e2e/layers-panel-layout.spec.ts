@@ -161,7 +161,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await gotoEditor(page);
       await loadDocument(page, createNestedDocument());
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(["outer"]);
+        window.__PUNCHPRESS_EDITOR__?.selection.set(["outer"]);
       });
 
       const row = (id: string) => page.locator(`[data-layer-row-id='${id}']`);

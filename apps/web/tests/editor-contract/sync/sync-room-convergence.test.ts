@@ -92,7 +92,7 @@ const connectEditor = (room: SocketRoom<any>, sessionId: string) => {
 
 const addShape = (editor: Editor, x: number) => {
   editor.addShapeNode({ x, y: 300 }, "ellipse");
-  return editor.selectedNodeId as string;
+  return editor.selection.id as string;
 };
 
 const roomNode = (room: SocketRoom<any>, id: string) =>

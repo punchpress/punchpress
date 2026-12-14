@@ -387,7 +387,7 @@ test(
     expect(getCursorRotationDegrees(seRotateCursorSvg)).toBe(90);
 
     await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({
+      return window.__PUNCHPRESS_EDITOR__?.selection.transform.rotateBy({
         deltaRotation: 30,
       });
     });

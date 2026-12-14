@@ -159,7 +159,7 @@ export const getNodeToolMarqueeNodeIds = (
 
   if (marqueeBounds) {
     return getUniqueNodeIds(
-      editor.getCurveNodeIdsTouchingMarquee(marqueeBounds)
+      editor.selection.getCurveNodeIdsTouchingMarquee(marqueeBounds)
     );
   }
 
@@ -197,7 +197,7 @@ export const getPointerToolMarqueeNodeIds = (
     );
   }
 
-  return editor.getNodeIdsInMarquee(marqueeBounds);
+  return editor.selection.getNodeIdsInMarquee(marqueeBounds);
 };
 
 export const getMarqueeCandidatePreview = (
@@ -239,11 +239,11 @@ export const isSelectedArtboardMoveableTarget = (
     return false;
   }
 
-  if (editor.selectedNodeIds.length !== 1) {
+  if (editor.selection.ids.length !== 1) {
     return false;
   }
 
-  return editor.getNode(editor.selectedNodeIds[0])?.type === "artboard";
+  return editor.getNode(editor.selection.ids[0])?.type === "artboard";
 };
 
 export const startsOutsideEditor = (

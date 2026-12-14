@@ -18,7 +18,7 @@ const paperCompiler = createHeadlessPaperCompiler();
 export const canApplyBooleanOperation = (
   editor: Editor,
   operation: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   if (!isBooleanOperation(operation)) {
     return false;
@@ -30,7 +30,7 @@ export const canApplyBooleanOperation = (
 export const applyBooleanOperation = (
   editor: Editor,
   operation: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   if (!isBooleanOperation(operation)) {
     return false;
@@ -99,7 +99,7 @@ export const applyBooleanOperation = (
       selection.parentId &&
       editor.getNode(selection.parentId)?.type === "vector"
     ) {
-      editor.setSelectedNodes([selection.parentId]);
+      editor.selection.set([selection.parentId]);
     }
   });
 

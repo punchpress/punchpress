@@ -116,7 +116,7 @@ describe("Editor.getHoveredNodePreview", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
-    editor.setHoveredNode("vector-1");
+    editor.selection.setHoveredNode("vector-1");
 
     expect(editor.getHoveredNodePreview()).toMatchObject({
       bounds: expect.any(Object),
@@ -142,8 +142,8 @@ describe("Editor.getHoveredNodePreview", () => {
         transform: { rotation: 28, scaleX: 1, scaleY: 1, x: 240, y: 180 },
       }),
     ]);
-    editor.setSelectedNodes([]);
-    editor.setHoveredNode("group-1");
+    editor.selection.set([]);
+    editor.selection.setHoveredNode("group-1");
 
     expect(editor.getHoveredNodePreview()).toMatchObject({
       kind: "bounds",
@@ -156,7 +156,7 @@ describe("Editor.getHoveredNodePreview", () => {
 
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
     editor.startPathEditing("vector-1");
-    editor.setHoveredNode("vector-1");
+    editor.selection.setHoveredNode("vector-1");
 
     expect(editor.getHoveredNodePreview()).toBeNull();
   });
@@ -166,7 +166,7 @@ describe("Editor.getHoveredNodePreview", () => {
 
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
     editor.startPathEditing("vector-1");
-    editor.setHoveredNode("path-1");
+    editor.selection.setHoveredNode("path-1");
 
     expect(editor.getHoveredNodePreview()).toMatchObject({
       kind: "path",

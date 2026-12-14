@@ -50,7 +50,7 @@ const editorWithShapes = (nodes: object[]) => {
   const editor = new Editor();
 
   editor.getState().loadNodes(nodes as never);
-  editor.setSelectedNodes(nodes.map((node) => (node as { id: string }).id));
+  editor.selection.set(nodes.map((node) => (node as { id: string }).id));
   return editor;
 };
 
@@ -197,7 +197,7 @@ describe("option schemas", () => {
 
     editor.beginOptionScrub("selection", "opacity");
     editor.setOption("selection", "opacity", 0.5);
-    editor.flip("horizontal");
+    editor.selection.transform.flip("horizontal");
 
     expect(editor.history.canUndo).toBe(true);
     editor.history.undo();
@@ -265,7 +265,7 @@ describe("option schemas", () => {
     const editor = editorWithShapes([shape("a")]);
     const groups = editor.getSelectionOptions();
 
-    editor.setHoveredNode("a");
+    editor.selection.setHoveredNode("a");
     expect(editor.getSelectionOptions()).toBe(groups);
 
     editor.setOption("selection", "opacity", 0.3);

@@ -68,7 +68,7 @@ export const createPaperSessionPointerController = ({
 
   const setHoveredNode = (hoveredNodeId: string | null) => {
     ownsHoveredNode = Boolean(hoveredNodeId);
-    editor.setHoveredNode(hoveredNodeId);
+    editor.selection.setHoveredNode(hoveredNodeId);
   };
 
   const resetInteractionChrome = () => {
@@ -79,7 +79,7 @@ export const createPaperSessionPointerController = ({
 
     if (ownsHoveredNode) {
       ownsHoveredNode = false;
-      editor.setHoveredNode(null);
+      editor.selection.setHoveredNode(null);
     }
   };
 
@@ -265,7 +265,7 @@ export const createPaperSessionPointerController = ({
     chrome.setHoveredPoint(null);
     chrome.setHoverCursorMode(null);
     chrome.setActiveCursorMode("point");
-    editor.setHoveredNode(null);
+    editor.selection.setHoveredNode(null);
   };
 
   const finalizePendingPress = (

@@ -16,8 +16,8 @@ const isSameSelection = (left: SelectionValue, right: SelectionValue) => {
 export const useSelection = () => {
   return useValue(
     (editor): SelectionValue => ({
-      ids: editor.selectedNodeIds,
-      nodes: editor.selectedNodes,
+      ids: editor.selection.ids,
+      nodes: editor.selection.nodes,
     }),
     isSameSelection
   );

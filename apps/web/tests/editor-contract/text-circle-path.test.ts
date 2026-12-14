@@ -87,7 +87,7 @@ describe("Editor text circle path sessions", () => {
     const bbox = estimateBounds(node);
     const startPoint = getNodeWorldPoint(node, bbox, { x: 0, y: 0 });
     const rightPoint = getNodeWorldPoint(node, bbox, { x: 900, y: 900 });
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "position",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -95,7 +95,7 @@ describe("Editor text circle path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: rightPoint,
     });
 
@@ -113,7 +113,7 @@ describe("Editor text circle path sessions", () => {
     const startPoint = getNodeWorldPoint(node, bbox, { x: 0, y: 0 });
     const unsnappedLocalPoint = getCirclePoint(900, 68);
     const unsnappedPoint = getNodeWorldPoint(node, bbox, unsnappedLocalPoint);
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "position",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -121,7 +121,7 @@ describe("Editor text circle path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: unsnappedPoint,
       shiftKey: true,
     });
@@ -134,9 +134,9 @@ describe("Editor text circle path sessions", () => {
     const node = createCircleNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
-    void editor.resizeSelectionFromCorner({
+    void editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 1.5,
     });
@@ -150,10 +150,10 @@ describe("Editor text circle path sessions", () => {
     const node = createCircleNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
-    void editor.resizeSelectionFromCorner({
+    void editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 0.5,
     });
@@ -186,7 +186,7 @@ describe("Editor text circle path sessions", () => {
       ready: true,
       selectionBounds,
     });
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
     const defaultFrame = editor.getNodeFrame(node.id);
 

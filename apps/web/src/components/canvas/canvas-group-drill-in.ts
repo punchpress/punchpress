@@ -11,14 +11,14 @@ export const drillIntoGroupSelection = (editor: Editor, nodeId: string) => {
   }
 
   if (
-    editor.selectedNodeIds.length !== 1 ||
-    editor.selectedNodeId !== selectionTargetNode.id
+    editor.selection.ids.length !== 1 ||
+    editor.selection.id !== selectionTargetNode.id
   ) {
-    editor.select(selectionTargetNode.id);
+    editor.selection.select(selectionTargetNode.id);
     return true;
   }
 
-  editor.setFocusedGroup(selectionTargetNode.id);
-  editor.select(nodeId);
+  editor.selection.setFocusedGroup(selectionTargetNode.id);
+  editor.selection.select(nodeId);
   return true;
 };

@@ -17,7 +17,7 @@ export type FlipAxis = "horizontal" | "vertical";
 
 export const canFlip = (
   editor: Editor,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return getFlipNodeIds(editor, nodeIds).length > 0;
 };
@@ -25,7 +25,7 @@ export const canFlip = (
 export const flipSelection = (
   editor: Editor,
   axis: FlipAxis,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   const requestedNodeIds = nodeIds.filter((nodeId) => {
     return !isArtboardNode(editor.getNode(nodeId));

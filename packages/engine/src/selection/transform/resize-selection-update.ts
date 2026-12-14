@@ -52,7 +52,7 @@ const setShapeBoxResizePreview = (
     session.previewNodeUpdate = nodeUpdate;
   }
 
-  editor.setSelectionDragPreview({
+  editor.selection.preview.setDrag({
     effectiveNodeIdSet: new Set([nodeId]),
     nodeIdSet: new Set([nodeId]),
     nodeIds: [nodeId],
@@ -77,7 +77,7 @@ const setResizeSelectionPreview = (
 
   session.previewScale = scale;
   const previewNodeIds = session.previewNodeIds || session.nodeIds;
-  editor.setSelectionDragPreview({
+  editor.selection.preview.setDrag({
     effectiveNodeIdSet: new Set(session.nodeIds),
     nodeIdSet: new Set([...session.nodeIds, ...previewNodeIds]),
     nodeIds: previewNodeIds,
@@ -258,7 +258,7 @@ export const updateResizeSelection = (
     updateResizeSelectionMeasured(editor, session, {
       fromCenter,
       pointCanvas:
-        snap && editor.snappingEnabled
+        snap && editor.selection.snappingEnabled
           ? getSnappedResizePoint(editor, session, pointCanvas)
           : clearResizeSnap(editor, pointCanvas),
       preserveAspectRatio,

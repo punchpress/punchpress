@@ -66,7 +66,7 @@ test(
           throw new Error("Expected editor viewport");
         }
 
-        editor.select(targetId);
+        editor.selection.select(targetId);
         editor.setBrushSettings(
           {
             color: "#000000",

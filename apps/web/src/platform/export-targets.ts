@@ -21,8 +21,7 @@ export const getExportTargetFrameIds = (
   candidateNodeIds?: readonly string[],
   { allowSingleFallback = false }: { allowSingleFallback?: boolean } = {}
 ): string[] => {
-  const sourceIds: readonly string[] =
-    candidateNodeIds ?? editor.selectedNodeIds;
+  const sourceIds: readonly string[] = candidateNodeIds ?? editor.selection.ids;
   const selectedArtboards = sourceIds.filter(
     (nodeId) => editor.getNode(nodeId)?.type === "artboard"
   );

@@ -67,7 +67,7 @@ describe("Shape path editing", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
     expect(editor.canEditNodePath(node.id)).toBe(true);
     expect(editor.canStartPathEditing(node.id)).toBe(true);
@@ -154,7 +154,7 @@ describe("Shape path editing", () => {
     ];
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(editor.updateEditablePath(node.id, nextContours)).toBe(true);
@@ -177,7 +177,7 @@ describe("Shape path editing", () => {
     const node = createStarShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const session = editor.getEditablePathSession(node.id);
@@ -223,7 +223,7 @@ describe("Shape path editing", () => {
     const node = createEllipseShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const session = editor.getEditablePathSession(node.id);

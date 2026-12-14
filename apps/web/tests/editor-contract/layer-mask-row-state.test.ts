@@ -47,7 +47,7 @@ describe("layer mask row state", () => {
 
   test("reports mask status and the edit target on the active layer", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
     editor.appearance.masks.set({ enabled: false });
 
@@ -64,7 +64,7 @@ describe("layer mask row state", () => {
 
   test("a Reveal All vector mask thumbnails white, Hide All gray", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.addVector("reveal");
 
     expect(editor.getLayerThumbnail("photo", "vectorMask")?.svg).toContain(

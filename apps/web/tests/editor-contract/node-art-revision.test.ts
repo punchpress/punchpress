@@ -13,8 +13,8 @@ describe("Editor node art revision", () => {
     const { editor, ids } = createScene();
     const before = getRevisions(editor, ids);
 
-    editor.setFocusedGroup(ids.group);
-    editor.setSelectedNodes([ids.groupedShape]);
+    editor.selection.setFocusedGroup(ids.group);
+    editor.selection.set([ids.groupedShape]);
     editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { opacity: 0.5 }
@@ -112,7 +112,7 @@ describe("Editor selection target", () => {
     expect(editor.getSelectionTargetNodeId(ids.artboard)).toBe(ids.artboard);
     expect(editor.getSelectionTargetNodeId("missing")).toBeNull();
 
-    editor.setFocusedGroup(ids.group);
+    editor.selection.setFocusedGroup(ids.group);
 
     expect(editor.getSelectionTargetNodeId(ids.groupedShape)).toBe(
       ids.groupedShape

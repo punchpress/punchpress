@@ -57,7 +57,7 @@ export const updateSelectionColorChange = (
     targetFieldKeysByNodeId: session.targetFieldKeysByNodeId,
     value,
   };
-  editor.notifyInteractionPreviewChanged();
+  editor.selection.preview.notifyInteractionChanged();
 
   return true;
 };
@@ -68,7 +68,7 @@ export const cancelSelectionColorChange = (editor: Editor) => {
   }
 
   editor.selectionColorPreviewState = null;
-  editor.notifyInteractionPreviewChanged();
+  editor.selection.preview.notifyInteractionChanged();
 };
 
 export const getSelectionColorPreviewValue = (

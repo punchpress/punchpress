@@ -90,14 +90,14 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
 
     canEditNodePath(nodeId) {
       const targetNodeId = this.getPathEditingEntryNodeId(
-        nodeId === undefined ? this.selectedNodeId : nodeId
+        nodeId === undefined ? this.selection.id : nodeId
       );
       return Boolean(this.getNodeEditCapabilities(targetNodeId)?.canEditPath);
     },
 
     canStartPathEditing(nodeId) {
       const targetNodeId = this.getPathEditingEntryNodeId(
-        nodeId === undefined ? this.selectedNodeId : nodeId
+        nodeId === undefined ? this.selection.id : nodeId
       );
       return Boolean(
         this.getNodeEditCapabilities(targetNodeId)?.requiresPathEditing
@@ -114,7 +114,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
 
     getPathEditingTargetNodeId(nodeId) {
       const node = this.getNode(
-        nodeId === undefined ? this.selectedNodeId : nodeId
+        nodeId === undefined ? this.selection.id : nodeId
       );
 
       if (!node) {
@@ -129,8 +129,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
     },
 
     getPathEditingEntryNodeId(nodeId) {
-      const resolvedNodeId =
-        nodeId === undefined ? this.selectedNodeId : nodeId;
+      const resolvedNodeId = nodeId === undefined ? this.selection.id : nodeId;
       const node = this.getNode(resolvedNodeId);
 
       if (node?.type === "vector") {
@@ -172,7 +171,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
         return;
       }
 
-      const targetNodeId = this.getPathEditingEntryNodeId(this.selectedNodeId);
+      const targetNodeId = this.getPathEditingEntryNodeId(this.selection.id);
 
       if (!(targetNodeId && this.canEditNodePath(targetNodeId))) {
         return;
@@ -206,7 +205,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
       return getEditorPathEditingInspectorState(
         this,
         this.getPathEditingTargetNodeId(
-          nodeId === undefined ? this.selectedNodeId : nodeId
+          nodeId === undefined ? this.selection.id : nodeId
         )
       );
     },
@@ -215,7 +214,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
       return startEditorPathEditing(
         this,
         this.getPathEditingEntryNodeId(
-          nodeId === undefined ? this.selectedNodeId : nodeId
+          nodeId === undefined ? this.selection.id : nodeId
         )
       );
     },
@@ -226,7 +225,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
 
     togglePathEditing(nodeId) {
       const targetNodeId = this.getPathEditingEntryNodeId(
-        nodeId === undefined ? this.selectedNodeId : nodeId
+        nodeId === undefined ? this.selection.id : nodeId
       );
 
       if (this.isPathEditing(targetNodeId)) {

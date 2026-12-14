@@ -41,7 +41,7 @@ export const getEffectTargetNodeIds = (editor: Editor, nodeIds: string[]) => {
 
 export const canExtrude = (
   editor: Editor,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   const ids = getEffectTargetNodeIds(editor, nodeIds);
   return (
@@ -59,7 +59,7 @@ export const canExtrude = (
 export const addEffect = (
   editor: Editor,
   kind: Effect["kind"] = "drop-shadow",
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   if (kind === "extrude" && !canExtrude(editor, nodeIds)) return false;
   return updateEffects(editor, nodeIds, (effects) => {
@@ -80,7 +80,7 @@ export const updateEffect = (
   editor: Editor,
   index: number,
   patch: EffectPatch,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     const effect = effects[index];
@@ -95,7 +95,7 @@ export const updateEffect = (
 export const removeEffect = (
   editor: Editor,
   index: number,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     return effects[index]
@@ -108,7 +108,7 @@ export const moveEffect = (
   editor: Editor,
   index: number,
   toIndex: number,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateEffects(editor, nodeIds, (effects) => {
     if (!(effects[index] && effects[toIndex]) || index === toIndex) {
@@ -127,7 +127,7 @@ export const moveEffect = (
 export const setEffects = (
   editor: Editor,
   effects: readonly Effect[],
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   const result = effectsSchema.safeParse(effects);
 

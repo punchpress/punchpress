@@ -51,7 +51,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
               return;
             }
 
-            editor.setSelectionProperty("shape", nextShape);
+            editor.selection.setProperty("shape", nextShape);
             editor.setNextShapeKind(
               nextShape as "ellipse" | "polygon" | "star"
             );
@@ -79,7 +79,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
             max={SHAPE_SIZE_RANGE.max}
             min={SHAPE_SIZE_RANGE.min}
             onValueChange={(nextWidth) => {
-              editor.setSelectionProperty("width", nextWidth);
+              editor.selection.setProperty("width", nextWidth);
             }}
             size="field"
             value={fields.width ?? 0}
@@ -92,7 +92,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
             max={SHAPE_SIZE_RANGE.max}
             min={SHAPE_SIZE_RANGE.min}
             onValueChange={(nextHeight) => {
-              editor.setSelectionProperty("height", nextHeight);
+              editor.selection.setProperty("height", nextHeight);
             }}
             size="field"
             value={fields.height ?? 0}
@@ -110,7 +110,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
             max={visualMax || fields.cornerMax}
             min={CORNER_RADIUS_RANGE.min}
             onValueChange={(nextCornerRadius) => {
-              editor.setSelectionProperty("cornerRadius", nextCornerRadius);
+              editor.selection.setProperty("cornerRadius", nextCornerRadius);
             }}
             preserveDisplayValueWhileDragging={
               preserveDisplayValueWhileDragging
@@ -130,7 +130,7 @@ const useShapeFieldValues = (nodeId: string) => {
   return useEditorValue((editor, state) => {
     const node = editor.getNode(nodeId);
     const read = (propertyId: string) => {
-      return editor.getSelectionProperty(propertyId, state.selectedNodeIds);
+      return editor.selection.getProperty(propertyId, state.selectedNodeIds);
     };
     const shape = read("shape");
     const width = read("width");

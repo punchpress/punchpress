@@ -21,7 +21,7 @@ describe("Editor.moveSelectionBy", () => {
     editor.setEditingText("Move me");
     editor.finalizeEditing();
 
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
     if (!nodeId) {
       throw new Error("Expected a selected node after creating text");
     }
@@ -29,7 +29,7 @@ describe("Editor.moveSelectionBy", () => {
     const beforeDump = editor.getDebugDump();
     const beforeNode = getDebugNode(beforeDump, nodeId);
 
-    const movedNodeIds = editor.moveSelectionBy({ x: 140, y: 80 });
+    const movedNodeIds = editor.selection.transform.moveBy({ x: 140, y: 80 });
 
     const afterDump = editor.getDebugDump();
     const afterNode = getDebugNode(afterDump, nodeId);

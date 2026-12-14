@@ -24,8 +24,8 @@ export const startCanvasNodeDragSession = ({
   event.stopPropagation();
   const dragNodeId = editor.getSelectionTargetNodeId(nodeId) || nodeId;
   const dragNodeIds =
-    isSelectionTargetSelected && editor.selectedNodeIds.length > 1
-      ? [...editor.selectedNodeIds]
+    isSelectionTargetSelected && editor.selection.ids.length > 1
+      ? [...editor.selection.ids]
       : undefined;
   const startClientPoint = { x: event.clientX, y: event.clientY };
   const startCanvasPoint = getCanvasClientPoint(
@@ -33,10 +33,11 @@ export const startCanvasNodeDragSession = ({
     event.clientX,
     event.clientY
   );
-  let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
+  let dragSession: ReturnType<typeof editor.selection.transform.beginDrag> =
+    null;
   let didMove = false;
   const beginDragSession = () => {
-    dragSession ??= editor.beginSelectionDrag({
+    dragSession ??= editor.selection.transform.beginDrag({
       duplicate: event.altKey,
       nodeId: dragNodeId,
       nodeIds: dragNodeIds,
@@ -50,7 +51,7 @@ export const startCanvasNodeDragSession = ({
           const nextDragSession = beginDragSession();
 
           if (nextDragSession) {
-            editor.updateSelectionDrag(nextDragSession, {
+            editor.selection.transform.updateDrag(nextDragSession, {
               delta: { x: 0, y: 0 },
             });
           }
@@ -83,7 +84,7 @@ export const startCanvasNodeDragSession = ({
         moveEvent.clientY
       );
 
-      editor.updateSelectionDrag(dragSession, {
+      editor.selection.transform.updateDrag(dragSession, {
         lockAxis: moveEvent.shiftKey,
         offset: {
           x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
@@ -98,7 +99,9 @@ export const startCanvasNodeDragSession = ({
       window.cancelAnimationFrame(prewarmFrameId);
 
       if (dragSession) {
-        editor.endSelectionDrag(dragSession, { cancel: cancel || !didMove });
+        editor.selection.transform.endDrag(dragSession, {
+          cancel: cancel || !didMove,
+        });
       }
     });
 

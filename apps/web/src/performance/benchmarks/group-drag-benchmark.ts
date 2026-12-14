@@ -50,10 +50,11 @@ const runDrags = async (
   for (let drag = 0; drag < DRAG_COUNT; drag += 1) {
     const direction = drag % 2 === 0 ? 1 : -1;
     const startX = getProbeX();
-    let session: ReturnType<Editor["beginSelectionDrag"]> = null;
+    let session: ReturnType<Editor["selection"]["transform"]["beginDrag"]> =
+      null;
 
     await runSettled(context, "drag.begin", () => {
-      session = editor.beginSelectionDrag({ nodeIds: targetIds });
+      session = editor.selection.transform.beginDrag({ nodeIds: targetIds });
     });
 
     if (!session) {
@@ -66,7 +67,7 @@ const runDrags = async (
       const angle = (index / heldFrames) * Math.PI * 2;
       const nextAngle = ((index + 1) / heldFrames) * Math.PI * 2;
 
-      editor.updateSelectionDrag(session, {
+      editor.selection.transform.updateDrag(session, {
         delta: {
           x: direction * options.stepX,
           y: (Math.sin(nextAngle) - Math.sin(angle)) * options.stepY,
@@ -81,7 +82,7 @@ const runDrags = async (
     }
 
     await runSettled(context, "drag.release", () => {
-      editor.endSelectionDrag(session, {});
+      editor.selection.transform.endDrag(session, {});
     });
 
     const movedBy = getProbeX() - startX;

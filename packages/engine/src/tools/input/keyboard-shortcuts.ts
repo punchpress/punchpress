@@ -65,7 +65,7 @@ export const handleEditingShortcutKeyDown = (
     if (
       event.shiftKey ||
       editor.pixelSelection.isQuickMask ||
-      editor.selectedNodeIds.length === 0
+      editor.selection.ids.length === 0
     ) {
       return true;
     }
@@ -160,7 +160,7 @@ export const handleCanvasShortcutKeyDown = (
     event.code === "Semicolon"
   ) {
     event.preventDefault();
-    editor.toggleSnapping();
+    editor.selection.toggleSnapping();
     return true;
   }
 
@@ -197,7 +197,7 @@ export const handleCanvasShortcutKeyDown = (
   }
 
   if (event.code === "BracketLeft") {
-    if (editor.selectedNodeIds.length === 0) {
+    if (editor.selection.ids.length === 0) {
       return true;
     }
 
@@ -207,7 +207,7 @@ export const handleCanvasShortcutKeyDown = (
   }
 
   if (event.code === "BracketRight") {
-    if (editor.selectedNodeIds.length === 0) {
+    if (editor.selection.ids.length === 0) {
       return true;
     }
 
@@ -227,12 +227,12 @@ const FLIP_SHORTCUT_AXES: Record<string, FlipAxis> = {
 const handleFlipShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
   const axis = FLIP_SHORTCUT_AXES[event.code];
 
-  if (!(event.shiftKey && axis && editor.canFlip())) {
+  if (!(event.shiftKey && axis && editor.selection.transform.canFlip())) {
     return false;
   }
 
   event.preventDefault();
-  editor.flip(axis);
+  editor.selection.transform.flip(axis);
   return true;
 };
 

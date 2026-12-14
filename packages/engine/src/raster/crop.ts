@@ -20,13 +20,13 @@ export type RasterCropRect = {
 
 export const startRasterCrop = (
   editor: Editor,
-  nodeId: string | null = editor.selectedNodeId
+  nodeId: string | null = editor.selection.id
 ) => {
   const node = editor.getNode(nodeId);
   const target = getContentRasterTargetState(editor, { tool: "brush" });
 
   if (!(
-    editor.selectedNodeIds.length === 1 &&
+    editor.selection.ids.length === 1 &&
     node?.type === "image" &&
     target.enabled &&
     target.kind === "existing" &&

@@ -21,7 +21,7 @@ const focusNearestGroupAncestor = (editor: Editor, node: NodeDocument) => {
     }
 
     if (parentNode.type === "group") {
-      editor.setFocusedGroup(parentNode.id);
+      editor.selection.setFocusedGroup(parentNode.id);
       return;
     }
 
@@ -33,13 +33,13 @@ export class NodeTool extends Tool {
   onActivate() {
     if (
       this.editor.pathEditingNodeId ||
-      this.editor.selectedNodeIds.length !== 1
+      this.editor.selection.ids.length !== 1
     ) {
       return false;
     }
 
     const targetNodeId = this.editor.getPathEditingEntryNodeId(
-      this.editor.selectedNodeId
+      this.editor.selection.id
     );
 
     if (!this.editor.canStartPathEditing(targetNodeId)) {

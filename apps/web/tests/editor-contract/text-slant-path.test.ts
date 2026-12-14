@@ -88,7 +88,7 @@ describe("Editor text slant path sessions", () => {
       beforeGeometry.bbox,
       slantHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "slant",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -96,7 +96,7 @@ describe("Editor text slant path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x,
         y: startPoint.y - 80,

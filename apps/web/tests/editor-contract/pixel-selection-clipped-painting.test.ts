@@ -48,7 +48,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   editor.setBrushSettings({ size: 4, smoothing: 0 }, "brush");
   editor.setActiveTool("brush");
   return { editor, strokes };

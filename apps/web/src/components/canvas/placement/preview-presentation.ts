@@ -82,7 +82,7 @@ export const continuePreviewSession = (
 export const applyPreviewSession = (
   editor: Editor,
   session: PreviewSession,
-  preview: NonNullable<Editor["selectionDragPreview"]>,
+  preview: NonNullable<Editor["selection"]["preview"]["drag"]>,
   placementState: PlacementState
 ) => {
   const key = getShellPreviewKey(preview);

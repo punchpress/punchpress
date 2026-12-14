@@ -228,7 +228,7 @@ the render path. Canvas and export render the same engine element tree
   right. Linear → solid keeps the first stop and folds its opacity into the
   layer. Add fill copies the top fill's paint.
 - **Live color preview.** The engine derives a preview copy of each targeted
-  node with only the previewed fields rewritten (`editor.getPaintNode`), and
+  node with only the previewed fields rewritten (`editor.selection.colors.getPaintNode`), and
   only those nodes re-render. It targets exact fields, layers, and stops, and
   carries alpha. The earlier CSS-variable preview is removed.
 - **Fallback text** (font not loaded) paints a gradient's first stop.
@@ -477,7 +477,7 @@ lands with stage 6:
     edit commits.
 - **Selection colors** list enabled shadow colors like gradient stops (color
   with shadow opacity as alpha), including group and vector shadows. The live
-  preview recolors leaf shadows through `getPaintNode` and group-layer shadows
+  preview recolors leaf shadows through `selection.colors.getPaintNode` and group-layer shadows
   through `getLayerPreviewEffects`; color never changes filter ink. Deferred:
   raising a 0% shadow's alpha previews without that shadow in group layers
   and ancestor filter ink until the edit commits.

@@ -7,7 +7,7 @@ describe("shape box resize", () => {
 
     editor.addShapeNode({ x: 400, y: 300 }, "polygon");
 
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
     const node = nodeId ? editor.getNode(nodeId) : null;
     const bounds = nodeId ? editor.getNodeTransformBounds(nodeId) : null;
 
@@ -30,18 +30,21 @@ describe("shape box resize", () => {
       x: bounds.maxX,
       y: 0,
     });
-    const resizeSession = editor.beginResizeSelection({
+    const resizeSession = editor.selection.transform.beginResize({
       anchorCanvas,
       handle: "e",
       nodeId,
     });
 
-    const resizedNodeIds = editor.updateResizeSelection(resizeSession, {
-      pointCanvas: {
-        x: startEast.x + 120,
-        y: startEast.y,
-      },
-    });
+    const resizedNodeIds = editor.selection.transform.updateResize(
+      resizeSession,
+      {
+        pointCanvas: {
+          x: startEast.x + 120,
+          y: startEast.y,
+        },
+      }
+    );
     const resizedNode = editor.getNode(nodeId);
 
     expect(resizedNodeIds).toEqual([nodeId]);
@@ -56,7 +59,7 @@ describe("shape box resize", () => {
     const editor = new Editor();
 
     editor.addShapeNode({ x: 797.5, y: 580 }, "ellipse");
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
 
     if (!nodeId) {
       throw new Error("Expected a selected shape node");
@@ -83,21 +86,25 @@ describe("shape box resize", () => {
       x: bounds.minX,
       y: bounds.minY,
     });
-    const resizeSession = editor.beginResizeSelection({
+    const resizeSession = editor.selection.transform.beginResize({
       anchorCanvas,
       handle: "se",
       nodeId,
     });
 
-    const previewedNodeIds = editor.updateResizeSelection(resizeSession, {
-      pointCanvas: { x: 700, y: 515 },
-      preview: true,
-    });
+    const previewedNodeIds = editor.selection.transform.updateResize(
+      resizeSession,
+      {
+        pointCanvas: { x: 700, y: 515 },
+        preview: true,
+      }
+    );
 
     expect(previewedNodeIds).toEqual([nodeId]);
     expect(editor.getNode(nodeId)).toMatchObject(before);
 
-    const committedNodeIds = editor.commitResizeSelection(resizeSession);
+    const committedNodeIds =
+      editor.selection.transform.commitResize(resizeSession);
     const resizedNode = editor.getNode(nodeId);
 
     expect(committedNodeIds).toEqual([nodeId]);
@@ -124,7 +131,7 @@ describe("shape box resize", () => {
     const editor = new Editor();
 
     editor.addShapeNode({ x: 797.5, y: 580 }, "ellipse");
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
 
     if (!nodeId) {
       throw new Error("Expected a selected shape node");
@@ -151,18 +158,18 @@ describe("shape box resize", () => {
       x: bounds.minX - 40,
       y: bounds.minY - 25,
     });
-    const resizeSession = editor.beginResizeSelection({
+    const resizeSession = editor.selection.transform.beginResize({
       anchorCanvas,
       handle: "se",
       nodeId,
     });
 
-    editor.updateResizeSelection(resizeSession, {
+    editor.selection.transform.updateResize(resizeSession, {
       pointCanvas: crossingPoint,
       preserveAspectRatio: true,
       preview: true,
     });
-    void editor.commitResizeSelection(resizeSession);
+    void editor.selection.transform.commitResize(resizeSession);
 
     const resizedNode = editor.getNode(nodeId);
     const resizedBounds = editor.getNodeTransformBounds(nodeId);

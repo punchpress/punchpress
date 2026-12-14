@@ -88,7 +88,7 @@ export const largeSvgPointerDragBenchmark: PerformanceBenchmarkDefinition = {
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
 
-    const rootId = editor.selectedNodeIds[0];
+    const rootId = editor.selection.ids[0];
     const nodeElement =
       document.querySelector(`.canvas-node[data-node-id="${rootId}"]`) ||
       document.querySelector(".canvas-node");

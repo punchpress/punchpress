@@ -10,7 +10,7 @@ const BOOLEAN_OPERATION_ORDER = [
 
 export const getSelectionBooleanOperations = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const availability = Object.fromEntries(
     BOOLEAN_OPERATION_ORDER.map((operation) => {

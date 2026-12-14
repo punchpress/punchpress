@@ -212,7 +212,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(getVisibleVectorCornerHandles(getEditableContours(node))).toEqual({
@@ -243,7 +243,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -290,7 +290,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
@@ -320,7 +320,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
@@ -378,7 +378,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
@@ -414,7 +414,7 @@ describe("vector path selection chrome", () => {
     const node = createDiamondVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
@@ -460,7 +460,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -497,7 +497,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     expect(
       editor.setPathPointCornerRadius(24, node.id, {
@@ -537,7 +537,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -620,7 +620,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -649,7 +649,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -683,7 +683,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints([
       {
@@ -710,7 +710,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -742,7 +742,7 @@ describe("vector path selection chrome", () => {
     const node = createRectangleVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     expect(editor.setPathCornerRadius(200, node.id)).toBe(true);
 
@@ -777,7 +777,7 @@ describe("vector path selection chrome", () => {
     const node = createIrregularPolygonVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     expect(editor.setPathCornerRadius(35, node.id)).toBe(true);
 

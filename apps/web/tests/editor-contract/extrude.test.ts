@@ -14,7 +14,7 @@ const setup = () => {
     height: 100,
   };
   editor.getState().loadNodes([rect] as never);
-  editor.setSelectedNodes(["box"]);
+  editor.selection.set(["box"]);
   return editor;
 };
 

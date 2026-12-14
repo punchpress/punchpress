@@ -53,8 +53,10 @@ const drag = (page: Page, delta: { x: number; y: number }) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const holder = window as never as { dragSession: unknown };
 
-    holder.dragSession ??= editor?.beginSelectionDrag({ nodeIds: ["rg"] });
-    editor?.updateSelectionDrag(holder.dragSession, { delta: step });
+    holder.dragSession ??= editor?.selection.transform.beginDrag({
+      nodeIds: ["rg"],
+    });
+    editor?.selection.transform.updateDrag(holder.dragSession, { delta: step });
   }, delta);
 };
 
@@ -62,7 +64,10 @@ const release = async (page: Page) => {
   await page.evaluate(() => {
     const holder = window as never as { dragSession: unknown };
 
-    window.__PUNCHPRESS_EDITOR__?.endSelectionDrag(holder.dragSession, {});
+    window.__PUNCHPRESS_EDITOR__?.selection.transform.endDrag(
+      holder.dragSession,
+      {}
+    );
     holder.dragSession = undefined;
   });
   await frames(page);
@@ -74,7 +79,9 @@ test(
   async ({ page }) => {
     await gotoEditor(page);
     await loadDocument(page, createDocument(await createCheckerSource(page)));
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("rg"));
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.selection.select("rg")
+    );
 
     const origin = await page.evaluate((nodeId) => {
       const bounds =

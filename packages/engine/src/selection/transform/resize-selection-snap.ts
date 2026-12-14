@@ -8,7 +8,7 @@ export const clearResizeSnap = (
   editor: Editor,
   pointCanvas: Point | undefined
 ) => {
-  editor.setSnapGuides([]);
+  editor.selection.setSnapGuides([]);
   return pointCanvas;
 };
 
@@ -38,6 +38,6 @@ export const getSnappedResizePoint = (
     threshold: SNAP_SCREEN_PX / editor.viewport.zoom,
   });
 
-  editor.setSnapGuides(result.guides);
+  editor.selection.setSnapGuides(result.guides);
   return result.point;
 };

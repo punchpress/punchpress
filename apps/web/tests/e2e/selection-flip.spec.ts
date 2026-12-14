@@ -38,7 +38,7 @@ const insertSplitImage = (page) => {
         width: 400,
       },
     ]);
-    editor.select(id);
+    editor.selection.select(id);
   }, IMAGE_ID);
 };
 

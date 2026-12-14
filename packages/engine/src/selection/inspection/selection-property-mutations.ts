@@ -38,7 +38,7 @@ export const setSelectionProperty = (
   editor: Editor,
   propertyId: string,
   value: unknown,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return setSelectionPropertyPerNode(editor, propertyId, () => value, nodeIds);
 };
@@ -47,7 +47,7 @@ export const setSelectionPropertyPerNode = (
   editor: Editor,
   propertyId: string,
   resolveValue: (node: NodeDocument) => unknown,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const descriptor = getPropertyDescriptor(propertyId);
   if (!descriptor) {
@@ -97,7 +97,7 @@ export const setSelectionColor = (
   editor: Editor,
   selectionColorId: string,
   value: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return setSelectionColorInternal(editor, selectionColorId, value, nodeIds);
 };

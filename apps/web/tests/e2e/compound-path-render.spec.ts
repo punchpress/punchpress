@@ -340,7 +340,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("vector-node");
+      editor?.selection.select("vector-node");
       editor?.makeCompoundPath();
     });
 
@@ -410,7 +410,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("vector-node");
+      editor?.selection.select("vector-node");
       editor?.startPathEditing("vector-node");
     });
 
@@ -455,9 +455,9 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("vector-node");
+      editor?.selection.select("vector-node");
       editor?.startPathEditing("vector-node");
-      editor?.setHoveredNode("vector-node");
+      editor?.selection.setHoveredNode("vector-node");
     });
 
     await expect
@@ -466,7 +466,7 @@ test(
           const editor = window.__PUNCHPRESS_EDITOR__;
 
           return {
-            hoveredNodeId: editor?.hoveredNodeId || null,
+            hoveredNodeId: editor?.selection.hoveredNodeId || null,
             hoverPreviewCount: document.querySelectorAll(
               ".canvas-hover-preview"
             ).length,

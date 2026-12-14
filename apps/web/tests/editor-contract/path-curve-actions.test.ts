@@ -69,7 +69,7 @@ describe("path curve actions", () => {
         opacity: 0.3,
       }),
     ]);
-    editor.setSelectedNodes(["opaque", "faded"]);
+    editor.selection.set(["opaque", "faded"]);
 
     expect(editor.hasMixedCurveStyles()).toBe(true);
   });
@@ -124,7 +124,7 @@ describe("path curve actions", () => {
         x: 40,
       }),
     ]);
-    editor.setSelectedNodes(["red", "blue"]);
+    editor.selection.set(["red", "blue"]);
 
     expect(editor.hasMixedCurveStyles()).toBe(true);
     expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#0000ff"]);
@@ -158,7 +158,7 @@ describe("path curve actions", () => {
         x: 40,
       }),
     ]);
-    editor.setSelectedNodes(["left", "right"]);
+    editor.selection.set(["left", "right"]);
 
     expect(editor.hasMixedCurveStyles()).toBe(false);
     expect(editor.mergeCurves()).toBe(true);
@@ -166,7 +166,7 @@ describe("path curve actions", () => {
     const mergedPath = editor.getNode("left");
 
     expect(editor.nodes.map((node) => node.id)).toEqual(["left"]);
-    expect(editor.selectedNodeIds).toEqual(["left"]);
+    expect(editor.selection.ids).toEqual(["left"]);
     expect(mergedPath?.type).toBe("path");
     expect(mergedPath?.contours).toHaveLength(2);
     expect(mergedPath?.contours[1]?.segments[0]?.point.x).toBe(40);
@@ -184,14 +184,14 @@ describe("path curve actions", () => {
         id: "path",
       }),
     ]);
-    editor.setSelectedNodes(["path"]);
+    editor.selection.set(["path"]);
 
     expect(editor.separateCurves()).toBe(true);
 
     expect(editor.nodes).toHaveLength(2);
     expect(editor.nodes.map((node) => node.type)).toEqual(["path", "path"]);
     expect(editor.nodes.map((node) => node.contours.length)).toEqual([1, 1]);
-    expect(editor.selectedNodeIds).toHaveLength(2);
+    expect(editor.selection.ids).toHaveLength(2);
   });
 
   test("join curves connects the nearest endpoints of two selected open paths", () => {
@@ -211,7 +211,7 @@ describe("path curve actions", () => {
         id: "right",
       }),
     ]);
-    editor.setSelectedNodes(["left", "right"]);
+    editor.selection.set(["left", "right"]);
 
     expect(editor.joinCurves()).toBe(true);
 
@@ -236,7 +236,7 @@ describe("path curve actions", () => {
         id: "path",
       }),
     ]);
-    editor.select("path");
+    editor.selection.select("path");
     editor.startPathEditing("path");
     editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
 

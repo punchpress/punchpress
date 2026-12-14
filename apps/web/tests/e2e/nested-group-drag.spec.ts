@@ -101,7 +101,7 @@ test(
     before.p = await getNodeSnapshot(page, "p");
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(["s0", "s1", "f"]);
+      window.__PUNCHPRESS_EDITOR__?.selection.set(["s0", "s1", "f"]);
     });
 
     const start = {

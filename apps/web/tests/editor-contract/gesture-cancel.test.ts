@@ -8,7 +8,7 @@ import {
 const makeShape = () => {
   const editor = new Editor();
   editor.addShapeNode({ x: 400, y: 300 }, "polygon");
-  const nodeId = editor.selectedNodeId;
+  const nodeId = editor.selection.id;
   if (!nodeId) {
     throw new Error("Expected a selected shape");
   }
@@ -24,52 +24,52 @@ describe("canceled gestures", () => {
     if (!bounds) {
       throw new Error("Expected shape bounds");
     }
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: bounds.minX, y: bounds.minY },
       direction: [1, 1],
       nodeId,
     });
     const mark = editor.history.mark("resize selection");
-    editor.updateResizeSelection(session, { scale: 1.5 });
+    editor.selection.transform.updateResize(session, { scale: 1.5 });
     expect(editor.getNode(nodeId)).not.toEqual(before);
 
     editor.history.cancelGesture(mark);
 
     expect(editor.getNode(nodeId)).toEqual(before);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 
   test("rotation restores live geometry and consumes no undo step", () => {
     const { editor, nodeId } = makeShape();
     const before = editor.getNode(nodeId);
-    const session = editor.beginRotateSelection({ nodeId });
+    const session = editor.selection.transform.beginRotate({ nodeId });
     const mark = editor.history.mark("rotate selection");
-    editor.updateRotateSelection(session, { deltaRotation: 30 });
+    editor.selection.transform.updateRotate(session, { deltaRotation: 30 });
     expect(editor.getNode(nodeId)).not.toEqual(before);
 
     editor.history.cancelGesture(mark);
 
     expect(editor.getNode(nodeId)).toEqual(before);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 
   test("duplicate move removes the duplicate on cancellation", () => {
     const { editor } = makeShape();
     const beforeIds = editor.getDebugDump().nodes.map((node) => node.id);
-    const beforeSelection = editor.selectedNodeIds;
-    const session = editor.beginSelectionDrag({ duplicate: true });
-    editor.updateSelectionDrag(session, { delta: { x: 50, y: 25 } });
+    const beforeSelection = editor.selection.ids;
+    const session = editor.selection.transform.beginDrag({ duplicate: true });
+    editor.selection.transform.updateDrag(session, { delta: { x: 50, y: 25 } });
     expect(editor.getDebugDump().nodes).toHaveLength(2);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
 
     expect(editor.getDebugDump().nodes.map((node) => node.id)).toEqual(
       beforeIds
     );
-    expect(editor.selectedNodeIds).toEqual(beforeSelection);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.ids).toEqual(beforeSelection);
+    expect(editor.selection.preview.drag).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -104,13 +104,13 @@ describe("canceled gestures", () => {
       throw new Error("Expected a wave amplitude handle");
     }
     const start = getNodeWorldPoint(node, geometry.bbox, handle.point);
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "amplitude",
       nodeId: node.id,
       pointerCanvas: start,
     });
     const mark = editor.history.mark("adjust text warp");
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: { x: start.x, y: start.y - 80 },
     });
     expect(editor.getNode(node.id)).not.toEqual(before);

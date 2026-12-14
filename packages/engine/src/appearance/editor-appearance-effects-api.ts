@@ -109,7 +109,7 @@ export const createEditorAppearanceEffectsApi = (
 ): EditorAppearanceEffectsApi => {
   const api: EditorAppearanceEffectsApi = {
     add(kind = "drop-shadow", nodeIds) {
-      return addEditorEffect(editor, kind, nodeIds ?? editor.selectedNodeIds);
+      return addEditorEffect(editor, kind, nodeIds ?? editor.selection.ids);
     },
 
     update(index, patch, nodeIds) {
@@ -117,16 +117,12 @@ export const createEditorAppearanceEffectsApi = (
         editor,
         index,
         patch,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
     remove(index, nodeIds) {
-      return removeEditorEffect(
-        editor,
-        index,
-        nodeIds ?? editor.selectedNodeIds
-      );
+      return removeEditorEffect(editor, index, nodeIds ?? editor.selection.ids);
     },
 
     move(index, toIndex, nodeIds) {
@@ -134,35 +130,24 @@ export const createEditorAppearanceEffectsApi = (
         editor,
         index,
         toIndex,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
     set(effects, nodeIds) {
-      return setEditorEffects(
-        editor,
-        effects,
-        nodeIds ?? editor.selectedNodeIds
-      );
+      return setEditorEffects(editor, effects, nodeIds ?? editor.selection.ids);
     },
 
     getSelection(nodeIds) {
-      return getEditorSelectionEffects(
-        editor,
-        nodeIds ?? editor.selectedNodeIds
-      );
+      return getEditorSelectionEffects(editor, nodeIds ?? editor.selection.ids);
     },
 
     getIds(nodeIds) {
-      return getEditorEffectIds(editor, nodeIds ?? editor.selectedNodeIds);
+      return getEditorEffectIds(editor, nodeIds ?? editor.selection.ids);
     },
 
     get(effectId, nodeIds) {
-      return getEditorEffect(
-        editor,
-        effectId,
-        nodeIds ?? editor.selectedNodeIds
-      );
+      return getEditorEffect(editor, effectId, nodeIds ?? editor.selection.ids);
     },
 
     buildFilter(presentation, id, options) {
@@ -170,7 +155,7 @@ export const createEditorAppearanceEffectsApi = (
     },
 
     canExtrude(nodeIds) {
-      return canEditorExtrude(editor, nodeIds ?? editor.selectedNodeIds);
+      return canEditorExtrude(editor, nodeIds ?? editor.selection.ids);
     },
 
     getRecipes() {
@@ -182,7 +167,7 @@ export const createEditorAppearanceEffectsApi = (
     },
 
     applyRecipe(recipe, height, nodeIds) {
-      const resolvedIds = nodeIds ?? editor.selectedNodeIds;
+      const resolvedIds = nodeIds ?? editor.selection.ids;
       const current = api.getSelection(resolvedIds);
       if (current.isMixed) {
         return false;

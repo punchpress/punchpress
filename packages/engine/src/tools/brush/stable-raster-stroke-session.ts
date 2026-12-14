@@ -264,7 +264,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     }
 
     this.presentationDirtyBounds = nextBounds;
-    this.tool.editor.notifyInteractionPreviewChanged();
+    this.tool.editor.selection.preview.notifyInteractionChanged();
   }
 
   private commitPreparedStroke() {

@@ -102,7 +102,7 @@ const setShapePlacementPreview = (
     return false;
   }
 
-  editor.setSelectionDragPreview({
+  editor.selection.preview.setDrag({
     effectiveNodeIdSet: new Set([nodeId]),
     nodeIdSet: new Set([nodeId]),
     nodeIds: [nodeId],
@@ -215,7 +215,7 @@ export const beginShapePlacement = (
   };
 
   const commitPreview = () => {
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
 
     if (!(nodeId && previewNodeUpdate)) {
       return;
@@ -227,7 +227,7 @@ export const beginShapePlacement = (
 
   return {
     cancel: () => {
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
       editor.setActiveTool("pointer");
       return editor.history.revertToMark(historyMark);
     },

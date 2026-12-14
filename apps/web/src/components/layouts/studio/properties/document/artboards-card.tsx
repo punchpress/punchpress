@@ -37,7 +37,7 @@ export const ArtboardsCard = () => {
               <MenuItem
                 key={artboard.id}
                 onClick={() => {
-                  editor.select(artboard.id);
+                  editor.selection.select(artboard.id);
                   editor.viewport.scheduleFocus([artboard.id]);
                 }}
               >

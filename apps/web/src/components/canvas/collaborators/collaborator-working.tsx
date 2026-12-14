@@ -15,7 +15,7 @@ export const CollaboratorWorking = ({
       return null;
     const frame = editor.getNodeWorldBounds(nodeId);
     if (!frame) return null;
-    const drag = editor.selectionDragPreview;
+    const drag = editor.selection.preview.drag;
     const delta = drag?.nodeIds?.includes(nodeId) ? drag.delta : null;
     return {
       x: frame.minX + (delta?.x ?? 0),

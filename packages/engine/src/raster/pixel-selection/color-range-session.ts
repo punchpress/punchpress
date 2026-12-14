@@ -172,7 +172,7 @@ export class ColorRangeSession {
     this.pixels = null;
     this.thumbnail = null;
     this.state = null;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   private async load() {
@@ -205,7 +205,7 @@ export class ColorRangeSession {
           ? colorRangeMask(this.thumbnail, next)
           : null,
     };
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 }
 

@@ -54,9 +54,7 @@ test(
       page,
       createPunchFileFromNodes([artboard("Poster", 0)] as never)
     );
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
-    );
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
 
     const png = await exportAs(page, "Poster.png");
     expect(png.offered).toEqual(["PNG image", "JPEG image", "SVG"]);
@@ -79,9 +77,7 @@ test(
         artboard("Back", 400),
       ] as never)
     );
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
-    );
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
 
     const svg = await exportAs(page, "Untitled.svg");
     expect(svg.offered).toEqual(["SVG"]);

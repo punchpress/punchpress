@@ -152,7 +152,7 @@ test(
     await loadDocument(page, createSolidRasterDocument(src));
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("resting-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("resting-raster");
     });
 
     const overlay = page.locator(".canvas-single-selection");

@@ -139,7 +139,7 @@ describe("svg import: NB3 layering", () => {
         kind: "missing-font",
       },
     ]);
-    expect(editor.selectedNodeIds).toEqual([result?.rootId]);
+    expect(editor.selection.ids).toEqual([result?.rootId]);
 
     editor.history.undo();
 

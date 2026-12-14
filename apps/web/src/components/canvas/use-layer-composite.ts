@@ -19,9 +19,9 @@ export const useLayerComposite = (layer: RenderLayer): LayerComposite => {
         return noSubscription();
       }
 
-      const unsubscribeDrag = editor.subscribeSelectionDragPreview(listener);
+      const unsubscribeDrag = editor.selection.preview.subscribeDrag(listener);
       const unsubscribeColor = layer.effects
-        ? editor.subscribeInteractionPreview(listener)
+        ? editor.selection.preview.subscribeInteraction(listener)
         : null;
 
       return () => {
@@ -33,7 +33,7 @@ export const useLayerComposite = (layer: RenderLayer): LayerComposite => {
   );
   const getSnapshot = () => {
     const key = [
-      composited ? editor.getSelectionDragPreviewRevision() : 0,
+      composited ? editor.selection.preview.getDragRevision() : 0,
       layer.effects ? editor.selectionColorPreviewState : null,
       layer.effects,
       layer.clip,

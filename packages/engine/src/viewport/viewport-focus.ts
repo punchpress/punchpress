@@ -129,7 +129,7 @@ export const scheduleViewportFocus = (
       return;
     }
 
-    const bounds = editor.getSelectionBounds(visibleNodeIds);
+    const bounds = editor.selection.getBounds(visibleNodeIds);
     const hasViewport = Boolean(editor.viewerRef && editor.hostRef);
     const hasMeasurableBounds = Boolean(
       bounds && (bounds.maxX - bounds.minX > 1 || bounds.maxY - bounds.minY > 1)

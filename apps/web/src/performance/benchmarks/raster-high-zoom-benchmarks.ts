@@ -36,7 +36,7 @@ export const rasterHighZoomBenchmark: PerformanceBenchmarkDefinition = {
       src,
       width: TARGET_WIDTH,
     });
-    editor.select(TARGET_ID);
+    editor.selection.select(TARGET_ID);
     setBenchmarkViewport(editor, {
       x: TARGET_WIDTH / 2,
       y: TARGET_HEIGHT / 2,
@@ -97,7 +97,7 @@ export const rasterHighZoomBrushBenchmark: PerformanceBenchmarkDefinition = {
       src,
       width: 720,
     });
-    editor.select(TARGET_ID);
+    editor.selection.select(TARGET_ID);
     setBenchmarkViewport(editor, {
       x: 360,
       y: 360,

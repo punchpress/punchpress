@@ -10,16 +10,16 @@ export interface EditorAction {
   run: (editor: Editor) => void;
 }
 
-const hasSelection = (editor: Editor) => editor.selectedNodeIds.length > 0;
+const hasSelection = (editor: Editor) => editor.selection.ids.length > 0;
 
 const canGroup = (editor: Editor) => {
   const parentIds = new Set(
-    editor.selectedNodeIds.map((nodeId: string) => {
+    editor.selection.ids.map((nodeId: string) => {
       return editor.getNode(nodeId)?.parentId || ROOT_PARENT_ID;
     })
   );
 
-  return editor.selectedNodeIds.length > 1 && parentIds.size === 1;
+  return editor.selection.ids.length > 1 && parentIds.size === 1;
 };
 
 export const ACTIONS: readonly EditorAction[] = [
@@ -61,8 +61,8 @@ export const ACTIONS: readonly EditorAction[] = [
   {
     id: "ungroup",
     isEnabled: (editor) =>
-      editor.selectedNodeIds.length === 1 &&
-      editor.isGroupNode(editor.selectedNodeIds[0]),
+      editor.selection.ids.length === 1 &&
+      editor.isGroupNode(editor.selection.ids[0]),
     kbd: "mod+shift+g",
     label: "Ungroup",
     run: (editor) => editor.ungroup(),
@@ -83,24 +83,24 @@ export const ACTIONS: readonly EditorAction[] = [
   },
   {
     id: "flip-horizontal",
-    isEnabled: (editor) => editor.canFlip(),
+    isEnabled: (editor) => editor.selection.transform.canFlip(),
     kbd: "shift+h",
     label: "Flip horizontal",
-    run: (editor) => editor.flip("horizontal"),
+    run: (editor) => editor.selection.transform.flip("horizontal"),
   },
   {
     id: "flip-vertical",
-    isEnabled: (editor) => editor.canFlip(),
+    isEnabled: (editor) => editor.selection.transform.canFlip(),
     kbd: "shift+v",
     label: "Flip vertical",
-    run: (editor) => editor.flip("vertical"),
+    run: (editor) => editor.selection.transform.flip("vertical"),
   },
   {
     id: "toggle-snapping",
-    isChecked: (editor) => editor.snappingEnabled,
+    isChecked: (editor) => editor.selection.snappingEnabled,
     isEnabled: () => true,
     kbd: "mod+shift+;",
     label: "Snapping",
-    run: (editor) => editor.toggleSnapping(),
+    run: (editor) => editor.selection.toggleSnapping(),
   },
 ];

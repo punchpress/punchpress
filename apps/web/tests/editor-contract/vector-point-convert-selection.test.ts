@@ -56,7 +56,7 @@ describe("vector point convert selection", () => {
     const node = createPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints([
       {
@@ -97,7 +97,7 @@ describe("vector point convert selection", () => {
     const node = createPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints([
       {

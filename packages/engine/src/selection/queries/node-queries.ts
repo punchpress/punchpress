@@ -115,7 +115,7 @@ export const getLayerRow = (editor: Editor, nodeId: string) => {
     isEmpty: isEmptyNode(node),
     isGroup: isGroupNode(node),
     isActive: editor.activeLayerId === node.id,
-    isSelected: editor.isSelected(node.id),
+    isSelected: editor.selection.isSelected(node.id),
     isVector: isVectorNode(node),
     isVisible,
     label,

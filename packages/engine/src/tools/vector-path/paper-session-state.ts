@@ -46,7 +46,9 @@ export const createVectorPaperSessionState = (
     localPaths: [] as paper.Path[],
     matrix: null as VectorMatrix2D | null,
     maxedCurvePaths: [] as paper.Path[],
-    nodeDragSession: null as ReturnType<Editor["beginSelectionDrag"]> | null,
+    nodeDragSession: null as ReturnType<
+      Editor["selection"]["transform"]["beginDrag"]
+    > | null,
     nodeStrokeWidth: 0,
     paths: [] as paper.Path[],
     pendingPress: null as PendingPress | null,

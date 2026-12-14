@@ -78,7 +78,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   editor.setSelectionToolSettings({ antiAlias: false });
   return { editor, reads };
 };
@@ -118,7 +118,7 @@ const waitForColorRangeReady = (editor: Editor) => {
   }
 
   const deferred = Promise.withResolvers<void>();
-  const unsubscribe = editor.subscribeInteractionPreview(() => {
+  const unsubscribe = editor.selection.preview.subscribeInteraction(() => {
     if (editor.pixelSelection.colorRange.state?.status === "ready") {
       unsubscribe();
       deferred.resolve();

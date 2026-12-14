@@ -11,10 +11,10 @@ const getResolvedNodeIds = (
   const resolvedNodeIds = nodeIds
     .map((nodeId) => {
       if (
-        editor.focusedGroupId &&
+        editor.selection.focusedGroupId &&
         nodeId &&
-        nodeId !== editor.focusedGroupId &&
-        !editor.isDescendantOf(nodeId, editor.focusedGroupId)
+        nodeId !== editor.selection.focusedGroupId &&
+        !editor.isDescendantOf(nodeId, editor.selection.focusedGroupId)
       ) {
         shouldExitFocusedGroup = true;
       }
@@ -25,7 +25,7 @@ const getResolvedNodeIds = (
     .filter((nodeId, index, values) => values.indexOf(nodeId) === index);
 
   if (shouldExitFocusedGroup) {
-    editor.setFocusedGroup(null);
+    editor.selection.setFocusedGroup(null);
   }
 
   return resolvedNodeIds;
@@ -37,7 +37,7 @@ export const clearSelection = (editor: Editor) => {
       editor.finishEditingIfNeeded()
     );
 
-    if (editor.focusedGroupId) {
+    if (editor.selection.focusedGroupId) {
       measurePerf(PERF_SPANS.selectionClearFocusedGroup, () =>
         editor.getState().setFocusedGroupId(null)
       );
@@ -136,7 +136,7 @@ export const deselect = (editor: Editor, nodeId?: string | null) => {
 
   setSelectedNodes(
     editor,
-    editor.selectedNodeIds.filter(
+    editor.selection.ids.filter(
       (selectedNodeId: string) => selectedNodeId !== nodeId
     )
   );
@@ -156,5 +156,5 @@ export const ensureSelected = (
 };
 
 export const isSelected = (editor: Editor, nodeId: string) => {
-  return editor.selectedNodeIds.includes(nodeId);
+  return editor.selection.ids.includes(nodeId);
 };

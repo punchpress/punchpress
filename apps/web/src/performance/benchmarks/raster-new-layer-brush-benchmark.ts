@@ -22,7 +22,7 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
     label: "Raster New Layer → Brush (Cold Startup)",
     setup: async ({ editor, waitForFrames }) => {
       editor.loadDocument(createFrameDocument());
-      editor.select(FRAME_ID);
+      editor.selection.select(FRAME_ID);
       setViewport(editor);
       await waitForFrames(2);
 
@@ -75,8 +75,8 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
           visible: true,
         },
       ]);
-      editor.select(EMPTY_LAYER_ID);
-      editor.setHoveredNode(FRAME_ID);
+      editor.selection.select(EMPTY_LAYER_ID);
+      editor.selection.setHoveredNode(FRAME_ID);
       editor.setActiveTool("brush");
       editor.setBrushSettings(
         {

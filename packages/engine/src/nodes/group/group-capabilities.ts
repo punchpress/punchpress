@@ -19,7 +19,7 @@ export const groupNodeCapabilities: NodeCapabilities<GroupNodeDocument> & {
       return null;
     }
 
-    const bounds = editor.getSelectionBounds(descendantLeafNodeIds);
+    const bounds = editor.selection.getBounds(descendantLeafNodeIds);
     if (!bounds) {
       return null;
     }

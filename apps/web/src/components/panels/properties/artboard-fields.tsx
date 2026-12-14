@@ -15,7 +15,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
   const fields = useEditorValue((editor, state) => {
     const node = editor.getNode(nodeId);
     const read = (propertyId: string) => {
-      return editor.getSelectionProperty(propertyId, state.selectedNodeIds);
+      return editor.selection.getProperty(propertyId, state.selectedNodeIds);
     };
     const width = read("width");
     const height = read("height");
@@ -48,7 +48,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
           <NumberField
             min={1}
             onValueChange={(nextWidth) => {
-              editor.setSelectionProperty("width", nextWidth);
+              editor.selection.setProperty("width", nextWidth);
             }}
             value={fields.width ?? 0}
           />
@@ -58,7 +58,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
           <NumberField
             min={1}
             onValueChange={(nextHeight) => {
-              editor.setSelectionProperty("height", nextHeight);
+              editor.selection.setProperty("height", nextHeight);
             }}
             value={fields.height ?? 0}
           />
@@ -70,7 +70,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
           <div className="min-w-0 flex-1">
             <ColorField
               onChange={(nextBackground) => {
-                editor.setSelectionProperty("background", nextBackground);
+                editor.selection.setProperty("background", nextBackground);
               }}
               placeholder={getBackgroundPlaceholder(fields)}
               stateKey="artboard-background"
@@ -80,7 +80,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
           <Toggle
             aria-label="Transparent background"
             onPressedChange={(transparent) => {
-              editor.setSelectionProperty(
+              editor.selection.setProperty(
                 "background",
                 transparent ? null : DEFAULT_ARTBOARD_BACKGROUND
               );

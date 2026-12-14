@@ -22,7 +22,7 @@ describe("Editor groups", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
 
     const dump = editor.getDebugDump();
@@ -52,14 +52,14 @@ describe("Editor groups", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
 
-    const groupNodeId = editor.selectedNodeId;
+    const groupNodeId = editor.selection.id;
 
     expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(groupNodeId);
 
-    editor.setFocusedGroup(groupNodeId);
+    editor.selection.setFocusedGroup(groupNodeId);
 
     expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(firstNodeId);
   });
@@ -77,22 +77,22 @@ describe("Editor groups", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
-    const innerGroupNodeId = editor.selectedNodeId;
+    const innerGroupNodeId = editor.selection.id;
     const thirdNodeId = createTextNode(editor, {
       text: "Third",
       x: 1000,
       y: 640,
     });
 
-    editor.setSelectedNodes([innerGroupNodeId, thirdNodeId]);
+    editor.selection.set([innerGroupNodeId, thirdNodeId]);
     editor.groupSelected();
-    const outerGroupNodeId = editor.selectedNodeId;
+    const outerGroupNodeId = editor.selection.id;
 
     expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(outerGroupNodeId);
 
-    editor.setFocusedGroup(outerGroupNodeId);
+    editor.selection.setFocusedGroup(outerGroupNodeId);
 
     expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(firstNodeId);
     expect(editor.getSelectionTargetNodeId(innerGroupNodeId)).toBe(
@@ -114,17 +114,17 @@ describe("Editor groups", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
 
-    const groupNodeId = editor.selectedNodeId;
-    editor.setFocusedGroup(groupNodeId);
-    editor.select(firstNodeId);
+    const groupNodeId = editor.selection.id;
+    editor.selection.setFocusedGroup(groupNodeId);
+    editor.selection.select(firstNodeId);
 
-    editor.exitGroupFocus();
+    editor.selection.exitGroupFocus();
 
-    expect(editor.focusedGroupId).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([groupNodeId]);
+    expect(editor.selection.focusedGroupId).toBeNull();
+    expect(editor.selection.ids).toEqual([groupNodeId]);
   });
 
   test("deleting the last child removes the now-empty group", () => {
@@ -140,14 +140,14 @@ describe("Editor groups", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
 
-    const groupNodeId = editor.selectedNodeId;
-    editor.setFocusedGroup(groupNodeId);
-    editor.select(firstNodeId);
+    const groupNodeId = editor.selection.id;
+    editor.selection.setFocusedGroup(groupNodeId);
+    editor.selection.select(firstNodeId);
     editor.deleteSelected();
-    editor.select(secondNodeId);
+    editor.selection.select(secondNodeId);
     editor.deleteSelected();
 
     expect(editor.getNode(groupNodeId)).toBeNull();
@@ -171,9 +171,9 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };

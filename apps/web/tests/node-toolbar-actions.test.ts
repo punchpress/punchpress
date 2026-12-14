@@ -151,7 +151,7 @@ describe("selection toolbar actions", () => {
       "toggle-path-editing"
     );
 
-    editor.select(shapeNode.id);
+    editor.selection.select(shapeNode.id);
     editor.startPathEditing(shapeNode.id);
 
     const activeShapeActions = resolveSelectionToolbarActions(
@@ -169,7 +169,7 @@ describe("selection toolbar actions", () => {
     const node = createPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints([
       {
@@ -213,7 +213,7 @@ describe("selection toolbar actions", () => {
     const node = createPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -246,7 +246,7 @@ describe("selection toolbar actions", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     const actions = resolveSelectionToolbarActions(
       editor,
@@ -271,6 +271,6 @@ describe("selection toolbar actions", () => {
     const vectorNodes = editor.nodes.filter((node) => node.type === "vector");
 
     expect(vectorNodes).toHaveLength(1);
-    expect(editor.selectedNodeIds).toEqual([vectorNodes[0]?.id]);
+    expect(editor.selection.ids).toEqual([vectorNodes[0]?.id]);
   });
 });

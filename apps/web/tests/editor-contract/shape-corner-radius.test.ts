@@ -77,7 +77,7 @@ describe("shape corner radius", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
     const geometry = editor.getNodeGeometry(node.id);
 
@@ -90,7 +90,7 @@ describe("shape corner radius", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const session = editor.getEditablePathSession(node.id);
@@ -146,7 +146,7 @@ describe("shape corner radius", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -212,7 +212,7 @@ describe("shape corner radius", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const summary = editor.getPathCornerRadiusSummary(node.id);
@@ -230,7 +230,7 @@ describe("shape corner radius", () => {
     const node = createIrregularPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const initialSummary = editor.getPathCornerRadiusSummary(node.id);
@@ -263,7 +263,7 @@ describe("shape corner radius", () => {
     const node = createIrregularPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -303,7 +303,7 @@ describe("shape corner radius", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -342,7 +342,7 @@ describe("shape corner radius", () => {
     const node = createStarShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,

@@ -226,9 +226,9 @@ describe("Editor text tracking", () => {
     });
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
-    void editor.resizeSelectionFromCorner({
+    void editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 1.5,
     });

@@ -27,7 +27,7 @@ describe("empty layers", () => {
     const nodeId = editor.addEmptyLayer();
 
     expect(nodeId).toBeTruthy();
-    expect(editor.selectedNodeIds).toEqual([nodeId]);
+    expect(editor.selection.ids).toEqual([nodeId]);
 
     const node = editor.getNode(nodeId);
 

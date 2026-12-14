@@ -4,7 +4,7 @@ import { gotoEditor, pauseForUi } from "./helpers/editor";
 const getEditedNode = (page) => {
   return page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    return editor.getNode(editor.selectedNodeId);
+    return editor.getNode(editor.selection.id);
   });
 };
 
@@ -21,7 +21,7 @@ const getGlyphOffsets = (page) => {
   return page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     return editor
-      .getNodeGeometry(editor.selectedNodeId)
+      .getNodeGeometry(editor.selection.id)
       .paths.map((path) => path.layoutMatrix);
   });
 };

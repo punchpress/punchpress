@@ -12,7 +12,7 @@ export const handleDeleteShortcutKeyDown = (
   event.preventDefault();
   const pathPointTargetNodeId =
     editor.pathEditingNodeId ||
-    editor.getPathEditingEntryNodeId(editor.selectedNodeId);
+    editor.getPathEditingEntryNodeId(editor.selection.id);
 
   const cornerControl =
     pathPointTargetNodeId &&

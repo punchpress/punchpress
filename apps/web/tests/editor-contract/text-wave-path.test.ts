@@ -121,7 +121,7 @@ describe("Editor text wave path sessions", () => {
       beforeGeometry.bbox,
       amplitudeHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "amplitude",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -129,7 +129,7 @@ describe("Editor text wave path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x,
         y: startPoint.y - 80,
@@ -182,7 +182,7 @@ describe("Editor text wave path sessions", () => {
       beforeGeometry.bbox,
       cyclesHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "cycles",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -190,7 +190,7 @@ describe("Editor text wave path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x - 80,
         y: startPoint.y,
@@ -213,7 +213,7 @@ describe("Editor text wave path sessions", () => {
     const node = createWaveNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
     const geometry = editor.getNodeGeometry(node.id);
     const cyclesHandle = geometry?.guide?.handles.find(
@@ -232,7 +232,7 @@ describe("Editor text wave path sessions", () => {
       geometry.bbox,
       cyclesHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "cycles",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -240,17 +240,17 @@ describe("Editor text wave path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.beginTextPathPositioningInteraction();
+    editor.selection.transform.beginTextPathPositioningInteraction();
 
-    expect(editor.isTextPathPositioning).toBe(true);
+    expect(editor.selection.preview.isTextPathPositioning).toBe(true);
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x - 20,
         y: startPoint.y,
       },
     });
 
-    expect(editor.isTextPathPositioning).toBe(true);
+    expect(editor.selection.preview.isTextPathPositioning).toBe(true);
   });
 });

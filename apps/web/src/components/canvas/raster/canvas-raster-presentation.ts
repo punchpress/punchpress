@@ -21,7 +21,7 @@ interface RasterPresentationFootprintOptions extends Omit<
 
 export const getRasterPresentationNode = (editor: Editor, nodeId: string) => {
   const node = editor.getNode(nodeId);
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
 
   return node && preview?.resize?.nodeUpdate
     ? getPixelGridPreviewNode(node, preview)
@@ -75,7 +75,7 @@ export const getRasterRenderScale = (
   );
 
   const previewScale = getRenderSurfacePreviewScale(
-    editor.selectionDragPreview,
+    editor.selection.preview.drag,
     renderRootNodeId
   );
 
@@ -111,7 +111,7 @@ export const getRasterPresentationFootprint = (
 };
 
 const getRenderSurfacePreviewScale = (
-  preview: Editor["selectionDragPreview"],
+  preview: Editor["selection"]["preview"]["drag"],
   renderRootNodeId: string
 ) => {
   const scale = preview?.resize?.scale;

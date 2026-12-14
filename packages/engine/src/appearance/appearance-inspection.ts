@@ -25,7 +25,7 @@ export const getSelectionAppearance = (
   editor: Editor,
   nodeIds: string[]
 ): SelectionAppearance | null => {
-  const property = editor.getSelectionProperty("appearance", nodeIds);
+  const property = editor.selection.getProperty("appearance", nodeIds);
 
   if (!property) {
     return null;

@@ -33,7 +33,7 @@ export const withoutOrphanClipFlags = <TNode extends object>(
 
 export const toggleClipping = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const targets = getClipTargets(editor, nodeIds);
 
@@ -64,7 +64,7 @@ export const toggleClipping = (
 
 export const getClippingAction = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): "create" | "release" | null => {
   const targets = getClipTargets(editor, nodeIds);
 

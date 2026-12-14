@@ -134,7 +134,7 @@ describe("vector container resize selection", () => {
       },
     ]);
 
-    editor.select("vector-container");
+    editor.selection.select("vector-container");
 
     const beforeContainerFrame = editor.getSelectionTransformFrame([
       "vector-container",
@@ -144,7 +144,7 @@ describe("vector container resize selection", () => {
     expect(beforeContainerFrame).not.toBeNull();
     expect(beforePath?.type).toBe("path");
 
-    const resizedNodeIds = editor.resizeSelectionFromCorner({
+    const resizedNodeIds = editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 1.25,
     });
@@ -194,7 +194,7 @@ describe("vector container resize selection", () => {
       createRectanglePath("inner-path", "vector-container", 320, 240),
     ]);
 
-    editor.select("vector-container");
+    editor.selection.select("vector-container");
 
     const beforeFrame = editor.getSelectionTransformFrame(["vector-container"]);
     const beforeOuterCenter = getNodeWorldCenter(editor, "outer-path");
@@ -204,7 +204,7 @@ describe("vector container resize selection", () => {
     expect(beforeOuterCenter).not.toBeNull();
     expect(beforeInnerCenter).not.toBeNull();
 
-    const resizedNodeIds = editor.resizeSelectionFromCorner({
+    const resizedNodeIds = editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 0.5,
     });

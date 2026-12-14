@@ -96,5 +96,5 @@ export const syncViewportInteraction = (
     editor.getState().setViewport(viewport);
   }
 
-  editor.notifyInteractionPreviewChanged();
+  editor.selection.preview.notifyInteractionChanged();
 };

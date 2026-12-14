@@ -53,7 +53,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   editor.setActiveTool("pointer");
   editor.currentTool.onKeyDown({ event: {}, key: "l" });
   return editor;

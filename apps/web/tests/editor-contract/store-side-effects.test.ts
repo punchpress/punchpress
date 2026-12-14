@@ -54,7 +54,7 @@ describe("store side effects", () => {
       changes.push([...Object.keys(diff.removed), ...Object.keys(diff.updated)])
     );
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.deleteSelected();
 
     expect(editor.store.get(THREAD_ID)).toMatchObject({

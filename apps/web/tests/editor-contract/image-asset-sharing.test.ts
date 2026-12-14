@@ -16,9 +16,9 @@ describe("image asset sharing", () => {
         id: "image",
       },
     ]);
-    editor.select("image");
+    editor.selection.select("image");
     editor.duplicate("image");
-    const copyId = editor.selectedNodeId;
+    const copyId = editor.selection.id;
 
     expect(copyId).not.toBe("image");
     expect(editor.getNode(copyId)?.assetId).toBe(

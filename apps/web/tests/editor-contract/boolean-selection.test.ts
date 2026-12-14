@@ -180,7 +180,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     expect(editor.getSelectionBooleanOperations()).toEqual({
       exclude: true,
@@ -200,7 +200,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createOpenPathNode("open-path"),
       ]);
-    editor.setSelectedNodes(["shape-back", "open-path"]);
+    editor.selection.set(["shape-back", "open-path"]);
 
     expect(editor.getSelectionBooleanOperations().hasAny).toBe(false);
     expect(editor.uniteSelection()).toBe(false);
@@ -215,7 +215,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     expect(editor.uniteSelection()).toBe(true);
 
@@ -231,7 +231,7 @@ describe("boolean selection", () => {
       }),
       type: "path",
     });
-    expect(editor.selectedNodeIds).toEqual([resultVector.id]);
+    expect(editor.selection.ids).toEqual([resultVector.id]);
   });
 
   test("subtract removes the frontmost shape from the backmost shape", () => {
@@ -243,7 +243,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     expect(editor.subtractSelection()).toBe(true);
 
@@ -252,7 +252,7 @@ describe("boolean selection", () => {
 
     expect(resultPaths).toHaveLength(1);
     expect(getFillColor(resultPaths[0])).toBe("#ff3366");
-    expect(editor.selectedNodeIds).toEqual([resultVector.id]);
+    expect(editor.selection.ids).toEqual([resultVector.id]);
   });
 
   test("intersect keeps only the overlapping area", () => {
@@ -264,7 +264,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     expect(editor.intersectSelection()).toBe(true);
 
@@ -284,7 +284,7 @@ describe("boolean selection", () => {
         createShapeNode("shape-back", 180, "#3366FF"),
         createShapeNode("shape-front", 240, "#FF3366"),
       ]);
-    editor.setSelectedNodes(["shape-back", "shape-front"]);
+    editor.selection.set(["shape-back", "shape-front"]);
 
     expect(editor.excludeSelection()).toBe(true);
 
@@ -316,7 +316,7 @@ describe("boolean selection", () => {
           "#FF3366"
         ),
       ]);
-    editor.setSelectedNodes(["vector-back", "vector-front"]);
+    editor.selection.set(["vector-back", "vector-front"]);
 
     expect(editor.uniteSelection()).toBe(true);
 
@@ -328,7 +328,7 @@ describe("boolean selection", () => {
     expect(transformFrame).not.toBeNull();
     expect(transformFrame?.bounds.width).toBeGreaterThan(0);
     expect(transformFrame?.bounds.height).toBeGreaterThan(0);
-    expect(editor.selectedNodeIds).toEqual([resultVector.id]);
+    expect(editor.selection.ids).toEqual([resultVector.id]);
   });
 
   test("subtract uses document front-to-back order rather than selection order", () => {
@@ -350,7 +350,7 @@ describe("boolean selection", () => {
           "#FF3366"
         ),
       ]);
-    editor.setSelectedNodes(["vector-front", "vector-back"]);
+    editor.selection.set(["vector-front", "vector-back"]);
 
     expect(editor.subtractSelection()).toBe(true);
 
@@ -389,7 +389,7 @@ describe("boolean selection", () => {
     expect(transformFrame).not.toBeNull();
     expect(transformFrame?.bounds.width).toBeGreaterThan(0);
     expect(transformFrame?.bounds.height).toBeGreaterThan(0);
-    expect(editor.selectedNodeIds).toEqual(["vector-node"]);
+    expect(editor.selection.ids).toEqual(["vector-node"]);
   });
 
   test("undo and redo restore boolean geometry changes for top-level vectors", () => {
@@ -411,7 +411,7 @@ describe("boolean selection", () => {
           "#FF3366"
         ),
       ]);
-    editor.setSelectedNodes(["vector-back", "vector-front"]);
+    editor.selection.set(["vector-back", "vector-front"]);
 
     expect(editor.uniteSelection()).toBe(true);
     expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
@@ -455,7 +455,7 @@ describe("boolean selection", () => {
           "#FF3366"
         ),
       ]);
-    editor.setSelectedNodes(["vector-back", "vector-front"]);
+    editor.selection.set(["vector-back", "vector-front"]);
 
     expect(editor.uniteSelection()).toBe(true);
     expect(() => editor.serializeDocument()).not.toThrow();
@@ -474,7 +474,7 @@ describe("boolean selection", () => {
           createShapeNode("shape-back", 180, "#3366FF"),
           createShapeNode("shape-front", 240, "#FF3366"),
         ]);
-      editor.setSelectedNodes(["shape-back", "shape-front"]);
+      editor.selection.set(["shape-back", "shape-front"]);
       return editor.uniteSelection();
     };
 

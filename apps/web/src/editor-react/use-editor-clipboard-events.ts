@@ -117,7 +117,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
       if (
         !isEditorTarget(event) ||
         writePixelClipboard(editor, event, "copy", createClipboardHtml) ||
-        editor.selectedNodeIds.length === 0
+        editor.selection.ids.length === 0
       ) {
         return;
       }

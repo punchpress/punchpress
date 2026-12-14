@@ -180,5 +180,5 @@ export const getCanvasDeepLeafNodeIdAtPoint = (
     }
   }
 
-  return editor.getBoundsNodeIdAtPoint(canvasPoint);
+  return editor.selection.getBoundsNodeIdAtPoint(canvasPoint);
 };

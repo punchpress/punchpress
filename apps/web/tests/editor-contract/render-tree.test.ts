@@ -177,7 +177,7 @@ describe("render tree", () => {
 
     const tree = editor.getRenderTree();
 
-    editor.setHoveredNode("a");
+    editor.selection.setHoveredNode("a");
     expect(editor.getRenderTree()).toBe(tree);
 
     // Leaf content edits repaint the leaf without re-placing every shell.
@@ -236,8 +236,8 @@ describe("render tree", () => {
     const tree = editor.getRenderTree();
     const [g1, g2] = tree.items;
 
-    editor.setFocusedGroup("g2");
-    editor.setSelectedNodes(["c", "d"]);
+    editor.selection.setFocusedGroup("g2");
+    editor.selection.set(["c", "d"]);
     editor.groupSelected();
 
     const grouped = editor.getRenderTree();

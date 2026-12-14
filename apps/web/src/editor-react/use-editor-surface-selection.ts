@@ -17,7 +17,8 @@ export const useEditorSurfaceSelection = <Value>(
   const cache = useRef<SelectionCache<Value> | null>(null);
   const subscribe = useCallback(
     (listener: () => void) => {
-      const unsubscribePreview = editor.subscribeInteractionPreview(listener);
+      const unsubscribePreview =
+        editor.selection.preview.subscribeInteraction(listener);
       const unsubscribeStore = editor.sessionStore.subscribe(listener);
 
       return () => {
@@ -29,7 +30,7 @@ export const useEditorSurfaceSelection = <Value>(
   );
   const getSnapshot = () => {
     const state = editor.getState();
-    const revision = editor.getInteractionPreviewRevision();
+    const revision = editor.selection.preview.getInteractionRevision();
     const cached = cache.current;
 
     if (

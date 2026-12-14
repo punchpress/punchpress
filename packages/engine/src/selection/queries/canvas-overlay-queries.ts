@@ -13,7 +13,7 @@ export { getHoveredNodePreview } from "./hover-preview-query";
 
 const getVisibleSelectedNodeIds = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return nodeIds.filter((nodeId) => {
     return (
@@ -119,7 +119,7 @@ export const getCanvasTransformOverlayState = (editor: Editor) => {
   const selectedEditCapabilities = selectedNode?.id
     ? editor.getNodeEditCapabilities(selectedNode.id)
     : null;
-  const selectedBounds = editor.getSelectionBounds(effectiveSelectedNodeIds);
+  const selectedBounds = editor.selection.getBounds(effectiveSelectedNodeIds);
   const hasArtboardSelection = visibleSelectedNodeIds.some((nodeId) => {
     return editor.isArtboardNode(nodeId);
   });

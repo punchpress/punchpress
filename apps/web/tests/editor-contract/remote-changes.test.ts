@@ -4,7 +4,7 @@ import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 const createEditor = () => {
   const editor = new Editor();
   editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
-  editor.select("shape");
+  editor.selection.select("shape");
   return editor;
 };
 
@@ -39,7 +39,7 @@ describe("remote changes", () => {
     });
 
     expect(editor.getNode("shape")).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([]);
+    expect(editor.selection.ids).toEqual([]);
   });
 });
 

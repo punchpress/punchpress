@@ -17,7 +17,7 @@ export const focusNearestGroupAncestor = (editor: Editor, nodeId: string) => {
     }
 
     if (parentNode.type === "group") {
-      editor.setFocusedGroup(parentNode.id);
+      editor.selection.setFocusedGroup(parentNode.id);
       return;
     }
 
@@ -64,7 +64,7 @@ export const createPaperSessionNodeDragController = ({
   };
 
   const startNodeDrag = (nativeEvent: MouseEvent) => {
-    state.nodeDragSession = editor.beginSelectionDrag({
+    state.nodeDragSession = editor.selection.transform.beginDrag({
       nodeId,
     });
     state.dragCanvasPoint = getCanvasPoint(
@@ -79,7 +79,7 @@ export const createPaperSessionNodeDragController = ({
 
     chrome.setHoverCursorMode(null);
     chrome.setActiveCursorMode("body");
-    editor.setHoveredNode(null);
+    editor.selection.setHoveredNode(null);
     chrome.setSelectedPoints([], null);
     return true;
   };
@@ -94,7 +94,7 @@ export const createPaperSessionNodeDragController = ({
       nativeEvent.clientY
     );
 
-    editor.updateSelectionDrag(state.nodeDragSession, {
+    editor.selection.transform.updateDrag(state.nodeDragSession, {
       delta: {
         x: roundDelta(nextCanvasPoint.x - state.dragCanvasPoint.x),
         y: roundDelta(nextCanvasPoint.y - state.dragCanvasPoint.y),
@@ -110,7 +110,7 @@ export const createPaperSessionNodeDragController = ({
       return;
     }
 
-    editor.endSelectionDrag(state.nodeDragSession);
+    editor.selection.transform.endDrag(state.nodeDragSession);
     state.nodeDragSession = null;
     state.dragCanvasPoint = null;
     chrome.setActiveCursorMode(null);

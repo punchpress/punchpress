@@ -32,7 +32,7 @@ export const getMultiSelectionResizePreviewBounds = (
   frame: ReturnType<Editor["getSelectionTransformFrame"]>,
   nodeIds: readonly string[]
 ) => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
 
   if (!(frame?.bounds && resize && hasSameNodeIds(preview.nodeIds, nodeIds))) {
@@ -68,7 +68,7 @@ export const getMultiSelectionRotatePreviewDelta = (
   editor: Editor,
   nodeIds: readonly string[]
 ) => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const rotate = preview?.rotate;
 
   if (!(rotate && hasSameNodeIds(preview.nodeIds, nodeIds))) {
@@ -113,10 +113,11 @@ export const startMultiSelectionDrag = ({
     return;
   }
 
-  let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
+  let dragSession: ReturnType<typeof editor.selection.transform.beginDrag> =
+    null;
   let didMove = false;
   const beginDragSession = () => {
-    dragSession ??= editor.beginSelectionDrag({
+    dragSession ??= editor.selection.transform.beginDrag({
       duplicate: event.altKey,
       nodeIds,
     });
@@ -128,7 +129,7 @@ export const startMultiSelectionDrag = ({
       const nextDragSession = beginDragSession();
 
       if (nextDragSession) {
-        editor.updateSelectionDrag(nextDragSession, {
+        editor.selection.transform.updateDrag(nextDragSession, {
           delta: { x: 0, y: 0 },
         });
       }
@@ -163,7 +164,7 @@ export const startMultiSelectionDrag = ({
       return;
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       lockAxis: moveEvent.shiftKey,
       offset: {
         x: nextCanvasPoint.x - startCanvasPoint.x,
@@ -177,11 +178,13 @@ export const startMultiSelectionDrag = ({
     window.cancelAnimationFrame(prewarmFrameId);
 
     if (dragSession) {
-      editor.endSelectionDrag(dragSession, { cancel: cancel || !didMove });
+      editor.selection.transform.endDrag(dragSession, {
+        cancel: cancel || !didMove,
+      });
     }
 
     if (!(cancel || didMove)) {
-      editor.clickInsideSelection(startCanvasPoint, {
+      editor.selection.clickInside(startCanvasPoint, {
         shiftKey: event.shiftKey,
       });
     }

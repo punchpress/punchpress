@@ -47,7 +47,7 @@ export const getDesktopAppMenuState = (
   selectedNodeIds: string[]
 ): Omit<DesktopAppMenuState, "pixelSelectionCommands"> => {
   const selectionProperties =
-    editor.getSelectionPropertiesSnapshot(selectedNodeIds).selectionProperties;
+    editor.selection.getPropertiesSnapshot(selectedNodeIds).selectionProperties;
   const selectedNode = selectionProperties.selectedNode;
   const fillRule = getChoiceState<DesktopVectorFillRule>(
     selectionProperties.properties.fillRule as
@@ -74,7 +74,7 @@ export const getDesktopAppMenuState = (
 
   return {
     canDelete: selectionProperties.canDelete,
-    canFlip: editor.canFlip(selectedNodeIds),
+    canFlip: editor.selection.transform.canFlip(selectedNodeIds),
     canJoinCurves: editor.canJoinCurves(selectedNodeIds),
     compoundOperation:
       getChoiceState<DesktopVectorCompoundOperation>(compoundOperation),
@@ -86,7 +86,7 @@ export const getDesktopAppMenuState = (
     selectedNodeType:
       (selectedNode?.type as DesktopAppMenuState["selectedNodeType"]) || null,
     selectionKind: selectionProperties.selectionKind,
-    snappingEnabled: editor.snappingEnabled,
+    snappingEnabled: editor.selection.snappingEnabled,
     vectorStyle:
       fillRule || strokeLineCap || strokeLineJoin
         ? {

@@ -53,7 +53,7 @@ describe("continuous zoom", () => {
 
     editor.viewport.beginContinuousZoom("pinch");
     editor.getState().setViewport({ x: 10, y: 10, zoom: 0.5 });
-    editor.setHoveredNode("a");
+    editor.selection.setHoveredNode("a");
 
     expect(editor.viewport.continuousZoom?.owner).toBe("pinch");
 
@@ -71,15 +71,15 @@ describe("continuous zoom", () => {
     expect(editor.viewport.continuousZoom).toBeNull();
 
     editor.viewport.beginContinuousZoom("wheel");
-    editor.setSelectedNodes(["a"]);
+    editor.selection.set(["a"]);
 
-    const session = editor.beginSelectionDrag({ nodeIds: ["a"] });
+    const session = editor.selection.transform.beginDrag({ nodeIds: ["a"] });
 
-    editor.updateSelectionDrag(session, { delta: { x: 4, y: 0 } });
+    editor.selection.transform.updateDrag(session, { delta: { x: 4, y: 0 } });
 
     expect(editor.viewport.continuousZoom).toBeNull();
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
   });
 
   test("a continuous zoom leaves the store camera to its interaction", () => {

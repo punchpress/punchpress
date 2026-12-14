@@ -137,9 +137,9 @@ const beginDrag = (page: Page, nodeIds: string[], duplicate = false) => {
     ({ ids, isDuplicate }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setSelectedNodes(ids);
+      editor?.selection.set(ids);
       (window as never as { dragSession: unknown }).dragSession =
-        editor?.beginSelectionDrag(
+        editor?.selection.transform.beginDrag(
           isDuplicate ? { duplicate: true, nodeId: ids[0] } : { nodeIds: ids }
         );
     },
@@ -149,7 +149,7 @@ const beginDrag = (page: Page, nodeIds: string[], duplicate = false) => {
 
 const moveDrag = (page: Page, delta: { x: number; y: number }) => {
   return page.evaluate((step) => {
-    window.__PUNCHPRESS_EDITOR__?.updateSelectionDrag(
+    window.__PUNCHPRESS_EDITOR__?.selection.transform.updateDrag(
       (window as never as { dragSession: unknown }).dragSession,
       { delta: step }
     );
@@ -168,7 +168,7 @@ const releaseAndTrack = (page: Page, nodeId: string, cancel = false) => {
         return rect ? { x: rect.x, y: rect.y } : null;
       };
 
-      editor?.endSelectionDrag(
+      editor?.selection.transform.endDrag(
         (window as never as { dragSession: unknown }).dragSession,
         isCancel ? { cancel: true } : {}
       );
@@ -327,9 +327,11 @@ test.describe("group presentation drag", () => {
         const editor = window.__PUNCHPRESS_EDITOR__;
         const holder = window as never as { dragSession: unknown };
 
-        editor?.endSelectionDrag(holder.dragSession, {});
-        holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ["wrap"] });
-        editor?.updateSelectionDrag(holder.dragSession, {
+        editor?.selection.transform.endDrag(holder.dragSession, {});
+        holder.dragSession = editor?.selection.transform.beginDrag({
+          nodeIds: ["wrap"],
+        });
+        editor?.selection.transform.updateDrag(holder.dragSession, {
           delta: { x: 0, y: 25 },
         });
       });
@@ -377,7 +379,7 @@ test.describe("group presentation drag", () => {
 
       const copyId = await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const [wrapCopy] = editor?.selectedNodeIds ?? [];
+        const [wrapCopy] = editor?.selection.ids ?? [];
 
         return editor?.getDescendantLeafNodeIds(wrapCopy)[0] ?? null;
       });
@@ -413,16 +415,16 @@ test.describe("group presentation drag", () => {
           const editor = window.__PUNCHPRESS_EDITOR__;
           const holder = window as never as { dragSession: unknown };
 
-          editor?.setSelectedNodes([id]);
-          holder.dragSession = editor?.beginSelectionDrag({
+          editor?.selection.set([id]);
+          holder.dragSession = editor?.selection.transform.beginDrag({
             duplicate: true,
             nodeId: id,
           });
-          editor?.updateSelectionDrag(holder.dragSession, {
+          editor?.selection.transform.updateDrag(holder.dragSession, {
             delta: { x: 0, y: 150 },
           });
 
-          const [copy] = editor?.selectedNodeIds ?? [];
+          const [copy] = editor?.selection.ids ?? [];
 
           return copy === id || !copy
             ? null

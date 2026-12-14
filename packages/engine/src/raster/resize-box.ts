@@ -103,7 +103,7 @@ export const setResizePreview = (editor: Editor, node: ImageNodeDocument) => {
     return;
   }
 
-  editor.setSelectionDragPreview({
+  editor.selection.preview.setDrag({
     effectiveNodeIdSet: new Set([node.id]),
     nodeIdSet: new Set([node.id]),
     nodeIds: [node.id],

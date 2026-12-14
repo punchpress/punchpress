@@ -103,7 +103,7 @@ export const useExactRasterPresentation = ({
     nodes: state.nodes,
     viewport: state.viewport,
   }));
-  useEditorSelectionDragPreviewValue((editor) => editor.selectionDragPreview);
+  useEditorSelectionDragPreviewValue((editor) => editor.selection.preview.drag);
   useSyncExternalStore(
     useCallback(
       (listener) =>

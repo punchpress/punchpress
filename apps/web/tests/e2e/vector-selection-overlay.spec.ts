@@ -990,7 +990,7 @@ test(
     await loadDocument(page, VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("vector-container");
     });
 
     await expectVectorTransformOverlay(page);
@@ -1005,7 +1005,7 @@ test(
     await loadDocument(page, VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("vector-container");
     });
     await expectVectorTransformOverlay(page);
 
@@ -1042,7 +1042,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
+          return window.__PUNCHPRESS_EDITOR__?.selection.ids || [];
         });
       })
       .toEqual(["vector-container"]);
@@ -1073,8 +1073,10 @@ test(
     await loadDocument(page, VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
-      window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 30 });
+      window.__PUNCHPRESS_EDITOR__?.selection.select("vector-container");
+      window.__PUNCHPRESS_EDITOR__?.selection.transform.rotateBy({
+        deltaRotation: 30,
+      });
     });
     await pauseForUi(page);
 
@@ -1101,7 +1103,7 @@ test(
     await loadDocument(page, VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("vector-container");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("vector-container");
     });
 
     const handle = page.locator(
@@ -1181,7 +1183,7 @@ test(
     await loadDocument(page, MULTI_COMPOUND_VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+      window.__PUNCHPRESS_EDITOR__?.selection.set([
         "compound-vector-a",
         "compound-vector-b",
       ]);
@@ -1262,8 +1264,8 @@ test(
     }
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.clearSelection();
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
+      window.__PUNCHPRESS_EDITOR__?.selection.clear();
+      window.__PUNCHPRESS_EDITOR__?.selection.set([
         "compound-vector-a",
         "compound-vector-b",
       ]);
@@ -1295,16 +1297,15 @@ test(
     await loadDocument(page, IRREGULAR_MULTI_COMPOUND_VECTOR_DOCUMENT);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([
-        "compound-a",
-        "compound-b",
-      ]);
-      window.__PUNCHPRESS_EDITOR__?.rotateSelectionBy({ deltaRotation: 28 });
+      window.__PUNCHPRESS_EDITOR__?.selection.set(["compound-a", "compound-b"]);
+      window.__PUNCHPRESS_EDITOR__?.selection.transform.rotateBy({
+        deltaRotation: 28,
+      });
     });
     await pauseForUi(page);
 
     const selectedNodeIds = await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__?.selectedNodeIds || [];
+      return window.__PUNCHPRESS_EDITOR__?.selection.ids || [];
     });
 
     expect(selectedNodeIds).toEqual(["compound-a", "compound-b"]);

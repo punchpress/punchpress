@@ -41,7 +41,7 @@ const isReleasablePathVector = (
 
 const getCompoundablePathSelection = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): PathNodeDocument[] | null => {
   const selectedNodes = nodeIds
     .map((nodeId) => editor.getNode(nodeId))
@@ -91,7 +91,7 @@ const getCompoundablePathSelection = (
 
 const getReleasablePathSelection = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): { pathNodes: PathNodeDocument[]; vectorNode: VectorNodeDocument } | null => {
   const selectedNodes = nodeIds
     .map((nodeId) => editor.getNode(nodeId))
@@ -135,14 +135,14 @@ const getReleasablePathSelection = (
 
 export const canMakeCompoundPath = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return Boolean(getCompoundablePathSelection(editor, nodeIds));
 };
 
 export const makeCompoundPath = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const pathNodes = getCompoundablePathSelection(editor, nodeIds);
 
@@ -192,7 +192,7 @@ export const makeCompoundPath = (
           })),
         ]
       );
-      editor.setSelectedNodes([vectorNode.id]);
+      editor.selection.set([vectorNode.id]);
     });
 
     return true;
@@ -203,14 +203,14 @@ export const makeCompoundPath = (
 
 export const canReleaseCompoundPath = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return Boolean(getReleasablePathSelection(editor, nodeIds));
 };
 
 export const releaseCompoundPath = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const pathSelection = getReleasablePathSelection(editor, nodeIds);
 
@@ -229,7 +229,7 @@ export const releaseCompoundPath = (
           })
         );
 
-        editor.setSelectedNodes(
+        editor.selection.set(
           pathSelection.pathNodes.map((pathNode) => pathNode.id)
         );
         return;

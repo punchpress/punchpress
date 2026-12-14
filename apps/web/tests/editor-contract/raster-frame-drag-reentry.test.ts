@@ -39,27 +39,29 @@ describe("Frame Raster drag re-entry", () => {
     };
 
     editor.getState().loadNodes([frame, raster]);
-    editor.select(raster.id);
+    editor.selection.select(raster.id);
     editor.history.reset();
 
     const originalTransform = editor.getNode(raster.id)?.transform;
-    const dragSession = editor.beginSelectionDrag({ nodeIds: [raster.id] });
+    const dragSession = editor.selection.transform.beginDrag({
+      nodeIds: [raster.id],
+    });
 
     if (!dragSession) {
       throw new Error("Expected Raster drag session");
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: { x: -300, y: 0 },
     });
     expect(editor.getNode(raster.id)?.transform).toEqual(originalTransform);
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: { x: 360, y: 0 },
     });
     expect(editor.getNode(raster.id)?.transform).toEqual(originalTransform);
 
-    expect(editor.endSelectionDrag(dragSession)).toBe(true);
+    expect(editor.selection.transform.endDrag(dragSession)).toBe(true);
     expect(editor.getNode(raster.id)?.transform).toEqual({
       ...originalTransform,
       x: (originalTransform?.x ?? 0) + 60,

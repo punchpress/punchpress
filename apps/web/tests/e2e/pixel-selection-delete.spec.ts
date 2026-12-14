@@ -49,7 +49,7 @@ test(
     await resetViewport(page);
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate(
-      (id) => window.__PUNCHPRESS_EDITOR__?.select(id),
+      (id) => window.__PUNCHPRESS_EDITOR__?.selection.select(id),
       RASTER_ID
     );
 
@@ -145,7 +145,7 @@ test(
         return { at10: at(10), at60: at(60), width: bitmap.width };
       };
 
-      editor.select(id);
+      editor.selection.select(id);
       editor.raster.startCrop(id);
       editor.raster.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
       editor.raster.commitCrop();
@@ -212,7 +212,7 @@ test(
     const alpha = await page.evaluate(async (id) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor.select(id);
+      editor.selection.select(id);
       editor.raster.startCrop(id);
       editor.raster.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
       editor.raster.commitCrop();

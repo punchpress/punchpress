@@ -16,7 +16,7 @@ const focusNearestGroupAncestor = (editor: Editor, nodeId: string) => {
     }
 
     if (parentNode.type === "group") {
-      editor.setFocusedGroup(parentNode.id);
+      editor.selection.setFocusedGroup(parentNode.id);
       return;
     }
 

@@ -42,8 +42,9 @@ const selectArtboard = (editor: Editor, nodeId: string) => {
     return null;
   }
 
-  const previewDelta = editor.selectionDragPreview?.nodeIds?.includes(nodeId)
-    ? (editor.selectionDragPreview.delta ?? { x: 0, y: 0 })
+  const drag = editor.selection.preview.drag;
+  const previewDelta = drag?.nodeIds?.includes(nodeId)
+    ? (drag.delta ?? { x: 0, y: 0 })
     : { x: 0, y: 0 };
 
   return {
@@ -52,7 +53,7 @@ const selectArtboard = (editor: Editor, nodeId: string) => {
     minX: bounds.minX + previewDelta.x,
     minY: bounds.minY + previewDelta.y,
     name: node.name,
-    selected: editor.isSelected(nodeId),
+    selected: editor.selection.isSelected(nodeId),
     width: bounds.width,
   };
 };
@@ -78,24 +79,22 @@ const startArtboardLabelDrag = ({
 
   event.preventDefault();
   event.stopPropagation();
-  const wasSelected = editor.isSelected(nodeId);
+  const wasSelected = editor.selection.isSelected(nodeId);
   const isAdditiveSelection = event.shiftKey;
   const shouldDuplicate = event.altKey;
 
   if (!isAdditiveSelection) {
-    editor.ensureSelected(nodeId);
+    editor.selection.ensure(nodeId);
   }
 
-  const startClientPoint = {
-    x: event.clientX,
-    y: event.clientY,
-  };
+  const startClientPoint = { x: event.clientX, y: event.clientY };
   const startCanvasPoint = getCanvasClientPoint(
     editor,
     event.clientX,
     event.clientY
   );
-  let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
+  let dragSession: ReturnType<typeof editor.selection.transform.beginDrag> =
+    null;
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
     if (isAdditiveSelection) {
@@ -114,7 +113,7 @@ const startArtboardLabelDrag = ({
     }
 
     if (!dragSession) {
-      dragSession = editor.beginSelectionDrag({
+      dragSession = editor.selection.transform.beginDrag({
         duplicate: shouldDuplicate,
         nodeId,
       });
@@ -130,7 +129,7 @@ const startArtboardLabelDrag = ({
       moveEvent.clientY
     );
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       lockAxis: moveEvent.shiftKey,
       offset: {
         x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
@@ -142,7 +141,7 @@ const startArtboardLabelDrag = ({
 
   const handlePointerEnd = (cancel = false) => {
     if (dragSession) {
-      editor.endSelectionDrag(dragSession, { cancel });
+      editor.selection.transform.endDrag(dragSession, { cancel });
       return;
     }
 
@@ -151,12 +150,12 @@ const startArtboardLabelDrag = ({
     }
 
     if (isAdditiveSelection) {
-      editor.toggleSelection(nodeId);
+      editor.selection.toggle(nodeId);
       return;
     }
 
     if (!wasSelected) {
-      editor.select(nodeId);
+      editor.selection.select(nodeId);
     }
   };
 
@@ -264,8 +263,8 @@ const CanvasArtboardLabel = ({
         data-node-id={nodeId}
         data-selected={artboard.selected ? "true" : "false"}
         onContextMenuCapture={() => {
-          if (!editor.isSelected(nodeId)) {
-            editor.select(nodeId);
+          if (!editor.selection.isSelected(nodeId)) {
+            editor.selection.select(nodeId);
           }
         }}
         onPointerDown={(event) =>

@@ -73,7 +73,7 @@ export const startCanvasArtboardBodyPress = (
   event: ReactPointerEvent<HTMLDivElement>,
   nodeId: string
 ) => {
-  const wasSelected = editor.isSelected(nodeId);
+  const wasSelected = editor.selection.isSelected(nodeId);
   const isAdditiveSelection = event.shiftKey;
   const startClientPoint = { x: event.clientX, y: event.clientY };
   let hasDragged = false;
@@ -97,12 +97,12 @@ export const startCanvasArtboardBodyPress = (
     }
 
     if (isAdditiveSelection) {
-      editor.toggleSelection(nodeId);
+      editor.selection.toggle(nodeId);
       return;
     }
 
     if (!wasSelected) {
-      editor.select(nodeId);
+      editor.selection.select(nodeId);
     }
   };
 
@@ -136,7 +136,7 @@ export const logCanvasPointerDownAccepted = ({
 }) => {
   logInteractionCheckpoint("pointer.down.accepted", timingStartedAt, {
     activeTool,
-    selectedNodeCount: editor.selectedNodeIds.length,
+    selectedNodeCount: editor.selection.ids.length,
     target: event.target instanceof Element ? event.target.tagName : null,
   });
 };
@@ -146,10 +146,10 @@ export const logCanvasPointerDownDispatched = (
   timingStartedAt: number
 ) => {
   logInteractionCheckpoint("pointer.down.dispatched", timingStartedAt, {
-    selectedNodeCount: editor.selectedNodeIds.length,
+    selectedNodeCount: editor.selection.ids.length,
   });
   logInteractionNextPaint("pointer.down", timingStartedAt, () => ({
-    selectedNodeCount: editor.selectedNodeIds.length,
+    selectedNodeCount: editor.selection.ids.length,
   }));
 };
 

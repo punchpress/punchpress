@@ -275,7 +275,7 @@ const pressKey = (editor: Editor, key: string, code: string) => {
 };
 
 const getSelectedPathNode = (editor: Editor) => {
-  const node = editor.selectedNode;
+  const node = editor.selection.node;
 
   if (node?.type !== "path") {
     throw new Error("Expected the selected node to be a path.");
@@ -576,7 +576,7 @@ describe("vector pen authoring", () => {
     const editor = new Editor();
 
     editor.loadDocument(createOpenPathDocument());
-    editor.select("open-vector-node");
+    editor.selection.select("open-vector-node");
     editor.startPathEditing("open-vector-node");
     editor.setActiveTool("pen");
 
@@ -761,7 +761,7 @@ describe("vector pen authoring", () => {
     clickPen(editor, { x: 200, y: 160 });
     clickPen(editor, { x: 260, y: 180 });
 
-    const firstPathId = editor.selectedNodeId;
+    const firstPathId = editor.selection.id;
     const firstNodeId = editor.pathEditingNodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
@@ -772,7 +772,7 @@ describe("vector pen authoring", () => {
     clickPen(editor, { x: 360, y: 260 });
 
     expect(getRootPathCount(editor)).toBe(2);
-    expect(editor.selectedNodeId).not.toBe(firstPathId);
+    expect(editor.selection.id).not.toBe(firstPathId);
     expect(editor.pathEditingNodeId).not.toBe(firstNodeId);
     expect(getRootPathIds(editor)).toHaveLength(2);
     expect(editor.pathEditingPoint).toEqual({
@@ -1078,7 +1078,7 @@ describe("vector pen authoring", () => {
 
     editor.loadDocument(createRectanglePathDocument());
 
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
@@ -1117,7 +1117,7 @@ describe("vector pen authoring", () => {
 
     editor.loadDocument(createRectanglePathDocument());
 
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
@@ -1178,7 +1178,7 @@ describe("vector pen authoring", () => {
 
     editor.loadDocument(createRectanglePathDocument());
 
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
@@ -1234,7 +1234,7 @@ describe("vector pen authoring", () => {
 
     editor.loadDocument(createRectanglePathDocument());
 
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
@@ -1341,7 +1341,7 @@ describe("vector pen authoring", () => {
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const firstPathId = editor.selectedNodeId;
+    const firstPathId = editor.selection.id;
     const nodeId = editor.pathEditingNodeId;
 
     clickPen(editor, { x: 120, y: 140 });
@@ -1362,7 +1362,7 @@ describe("vector pen authoring", () => {
     clickPen(editor, { x: 320, y: 240 });
 
     expect(getRootPathCount(editor)).toBe(2);
-    expect(editor.selectedNodeId).not.toBe(firstPathId);
+    expect(editor.selection.id).not.toBe(firstPathId);
     expect(editor.pathEditingNodeId).not.toBe(nodeId);
     expect(getRootPathIds(editor)).toHaveLength(2);
   });

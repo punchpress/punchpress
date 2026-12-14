@@ -64,7 +64,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
   if (!selection.targetCount || selection.isMixed) {
     return null;
   }
-  const id = editor.selectedNodeIds[0];
+  const id = editor.selection.ids[0];
   const geometry = editor.getNodeRenderGeometry(id);
   const node = editor.getNode(id);
   if (!node) {
@@ -78,7 +78,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
   const available = MAX_EFFECTS - selection.effects.length;
   const allowDepth =
     editor.appearance.effects.canExtrude() &&
-    editor.selectedNodeIds.every((selectedId: string) => {
+    editor.selection.ids.every((selectedId: string) => {
       const selectedNode = editor.getNode(selectedId);
       return (
         selectedNode &&

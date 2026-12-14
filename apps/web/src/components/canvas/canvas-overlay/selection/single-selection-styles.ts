@@ -7,7 +7,7 @@ export const getSingleSelectionRotatePreviewDelta = (
   editor: Editor,
   nodeId: string
 ) => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const rotate = preview?.rotate;
 
   if (!(rotate && preview.nodeIds?.includes(nodeId))) {
@@ -24,7 +24,7 @@ export const getSingleSelectionResizePreviewFrame = (
   editor: Editor,
   nodeId: string
 ) => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
 
   if (!(resize?.transformFrame && preview?.nodeIds?.includes(nodeId))) {

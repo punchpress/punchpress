@@ -175,7 +175,7 @@ export class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
       settings: this.settings,
       tool: this.tool,
     });
-    this.tool.editor.notifyInteractionPreviewChanged();
+    this.tool.editor.selection.preview.notifyInteractionChanged();
     this.lastDelegatePoint = clippedStartPoint;
 
     if (

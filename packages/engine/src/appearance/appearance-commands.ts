@@ -33,7 +33,7 @@ export type { AppearanceList } from "./appearance-layer-patch";
 
 export const addFill = (
   editor: Editor,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     if (appearance.fills.length >= MAX_APPEARANCE_LAYERS) {
@@ -54,7 +54,7 @@ export const addFill = (
 
 export const addStroke = (
   editor: Editor,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     if (appearance.strokes.length >= MAX_APPEARANCE_LAYERS) {
@@ -75,7 +75,7 @@ export const updateAppearanceLayer = (
   editor: Editor,
   slot: AppearanceSlot,
   patch: LayerPatch,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     const layer = isAppearanceLayerIndex(
@@ -105,7 +105,7 @@ export const updateAppearanceLayer = (
 export const removeAppearanceLayer = (
   editor: Editor,
   slot: AppearanceSlot,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     if (!isAppearanceLayerIndex(slot.index, appearance[slot.list].length)) {
@@ -125,7 +125,7 @@ export const moveAppearanceLayer = (
   editor: Editor,
   slot: AppearanceSlot,
   toIndex: number,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateAppearances(editor, nodeIds, (appearance) => {
     const length = appearance[slot.list].length;
@@ -152,7 +152,7 @@ export const setPaintKind = (
   editor: Editor,
   slot: AppearanceSlot,
   kind: Paint["kind"],
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   return updateLayers(editor, slot, nodeIds, (layer) => {
     const converted = convertPaint(layer.paint, kind);
@@ -175,7 +175,7 @@ export const setGradientAngle = (
   editor: Editor,
   slot: AppearanceSlot,
   angle: number,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   if (!Number.isFinite(angle)) {
     return false;
@@ -193,7 +193,7 @@ export const setGradientAngle = (
 export const getAppearanceGradientAngle = (
   editor: Editor,
   slot: AppearanceSlot,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
     const layer = getNodeAppearance(editor.getNode(nodeId))[slot.list][
@@ -215,7 +215,7 @@ export const getAppearanceGradientAngle = (
 export const setAppearance = (
   editor: Editor,
   appearance: Appearance,
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   const result = appearanceSchema.safeParse(appearance);
 

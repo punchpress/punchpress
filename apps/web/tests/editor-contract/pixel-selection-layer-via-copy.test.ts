@@ -42,7 +42,7 @@ describe("Pixel Selection layer via copy", () => {
 
     editor.history.undo();
     expect(getFrameChildren(editor)).toEqual(["raster"]);
-    editor.select("raster");
+    editor.selection.select("raster");
     expect(editor.pixelSelection.getMask()?.rect).toEqual(SELECTION);
   });
 

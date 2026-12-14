@@ -10,7 +10,7 @@ import {
 
 export const getDesktopCompoundVectorSelection = (
   editor: Editor,
-  selectedNodeIds = editor.selectedNodeIds
+  selectedNodeIds = editor.selection.ids
 ) => {
   if (selectedNodeIds.length !== 1) {
     return null;
@@ -21,7 +21,7 @@ export const getDesktopCompoundVectorSelection = (
 
 export const getDesktopCompoundOperationState = (
   editor: Editor,
-  selectedNodeIds = editor.selectedNodeIds
+  selectedNodeIds = editor.selection.ids
 ): DesktopMenuChoiceState<DesktopVectorCompoundOperation> | null => {
   const compoundSelection = getDesktopCompoundVectorSelection(
     editor,

@@ -141,7 +141,7 @@ describe("group shadows", () => {
     ]);
     const layer = findLayer(editor.getRenderTree().items, "g");
 
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: { x: 500, y: 0 },
       effectiveNodeIdSet: new Set(["a"]),
       nodeIdSet: new Set(["a"]),
@@ -151,7 +151,7 @@ describe("group shadows", () => {
     const preview = editor.getLayerPreviewEffects("g", layer?.effects ?? null);
 
     expect(preview?.ink.maxX).toBeGreaterThanOrEqual(650);
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
   });
 
   test("a preview widens shadowed ancestors of moved leaves only", () => {
@@ -167,7 +167,7 @@ describe("group shadows", () => {
     const still = findLayer(items, "still")?.effects ?? null;
     const nodeIdSet = new Set(["a"]);
     const drag = (x: number) => {
-      editor.setSelectionDragPreview({
+      editor.selection.preview.setDrag({
         delta: { x, y: 0 },
         effectiveNodeIdSet: nodeIdSet,
         nodeIdSet,
@@ -186,7 +186,7 @@ describe("group shadows", () => {
     expect(editor.getLayerPreviewEffects("outer", outer)?.ink.maxX).toBe(
       (outer?.ink.maxX ?? 0) + 1536
     );
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
   });
 
   test("export applies a group's filter with its opacity, once", async () => {
@@ -208,8 +208,11 @@ describe("group shadows", () => {
       square("b", "g", 300, 100),
     ]);
 
-    editor.setSelectedNodes(["g"]);
-    void editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
+    editor.selection.set(["g"]);
+    void editor.selection.transform.resizeFromCorner({
+      corner: "se",
+      scale: 2,
+    });
 
     expect(editor.getNode("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
     expect(editor.getNode("g")?.effects?.[0]).toMatchObject({
@@ -218,7 +221,7 @@ describe("group shadows", () => {
       y: 16,
     });
 
-    editor.rotateSelectionBy({ deltaRotation: 90 });
+    editor.selection.transform.rotateBy({ deltaRotation: 90 });
 
     const rotated = editor.getNode("g")?.effects?.[0];
 
@@ -291,7 +294,7 @@ describe("group shadows", () => {
     ]);
     const layer = findLayer(editor.getRenderTree().items, "g");
 
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       effectiveNodeIdSet: new Set(["a"]),
       nodeIdSet: new Set(["a", "g"]),
       nodeIds: ["g"],
@@ -301,6 +304,6 @@ describe("group shadows", () => {
     const preview = editor.getLayerPreviewEffects("g", layer?.effects ?? null);
 
     expect(preview?.effects[0]).toMatchObject({ blur: 8, x: 16, y: 16 });
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
   });
 });

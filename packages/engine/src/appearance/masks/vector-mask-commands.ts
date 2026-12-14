@@ -58,7 +58,7 @@ export const addVectorMask = (
       editor.getState().deleteNodeById(source.id);
     }
   });
-  editor.select(node.id);
+  editor.selection.select(node.id);
   editor.getState().setMaskTarget({ nodeId: node.id, part: "vectorMask" });
   return true;
 };
@@ -73,7 +73,7 @@ export const getVectorMaskPlan = (
   const targetId =
     nodeId ??
     (from === "path"
-      ? editor.selectedNodeIds.find((id: string) => !isSource(id))
+      ? editor.selection.ids.find((id: string) => !isSource(id))
       : editor.activeLayerId);
   const node = targetId ? getMaskableNode(editor, targetId) : null;
 
@@ -135,7 +135,7 @@ const getPathSources = (
   editor: Editor,
   nodeId?: string
 ): (PathNodeDocument | VectorNodeDocument)[] =>
-  editor.selectedNodeIds
+  editor.selection.ids
     .map((id: string) => editor.getNode(id))
     .filter(
       (

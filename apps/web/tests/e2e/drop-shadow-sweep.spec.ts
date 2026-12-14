@@ -92,9 +92,11 @@ const expectDraggedShadows = async (page: Page, dpr: number) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const holder = window as never as { dragSession: unknown };
 
-      editor?.setSelectedNodes(ids);
-      holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ids });
-      editor?.updateSelectionDrag(holder.dragSession, { delta });
+      editor?.selection.set(ids);
+      holder.dragSession = editor?.selection.transform.beginDrag({
+        nodeIds: ids,
+      });
+      editor?.selection.transform.updateDrag(holder.dragSession, { delta });
     },
     { delta: DRAG_DELTA, ids: SHADOW_DRAGGED_GROUP_IDS }
   );
@@ -131,11 +133,11 @@ const expectDraggedShadows = async (page: Page, dpr: number) => {
   }
 
   await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.endSelectionDrag(
+    window.__PUNCHPRESS_EDITOR__?.selection.transform.endDrag(
       (window as never as { dragSession: unknown }).dragSession,
       { cancel: true }
     );
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]);
+    window.__PUNCHPRESS_EDITOR__?.selection.set([]);
   });
 };
 

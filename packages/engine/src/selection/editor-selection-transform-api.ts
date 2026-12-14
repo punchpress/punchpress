@@ -39,67 +39,63 @@ import type {
   TextPathEditSession,
 } from "./transform/transform-session-types";
 
-export interface EditorTransformSlice {
-  beginMoveSelection(
-    options?: Parameters<typeof beginEditorMoveSelection>[1]
-  ): MoveSelectionSession | null;
-  beginResizeSelection(
-    options: Parameters<typeof beginEditorResizeSelection>[1]
-  ): ResizeSelectionSession | null;
-  beginRotateSelection(
-    options?: Parameters<typeof beginEditorRotateSelection>[1]
-  ): RotateSelectionSession | null;
-  beginSelectionDrag(
+export interface EditorSelectionTransformApi {
+  beginDrag(
     options?: Parameters<typeof beginEditorSelectionDrag>[1]
   ): SelectionDragSession | null;
-  beginSelectionDragInteraction(): void;
-  beginSelectionRotationInteraction(): void;
+  beginDragInteraction(): void;
+  beginMove(
+    options?: Parameters<typeof beginEditorMoveSelection>[1]
+  ): MoveSelectionSession | null;
+  beginResize(
+    options: Parameters<typeof beginEditorResizeSelection>[1]
+  ): ResizeSelectionSession | null;
+  beginRotate(
+    options?: Parameters<typeof beginEditorRotateSelection>[1]
+  ): RotateSelectionSession | null;
+  beginRotationInteraction(): void;
   beginTextPathEdit(
     options?: Parameters<typeof beginEditorTextPathEdit>[1]
   ): TextPathEditSession | null;
   beginTextPathPositioningInteraction(): void;
   canFlip(nodeIds?: string[]): boolean;
-  commitMoveSelection(
+  commitMove(
     session: Parameters<typeof commitEditorMoveSelection>[1]
   ): string[];
-  commitResizeSelection(
+  commitResize(
     session: Parameters<typeof commitEditorResizeSelection>[1]
   ): string[] | Promise<string[]>;
-  commitRotateSelection(
+  commitRotate(
     session: Parameters<typeof commitEditorRotateSelection>[1]
   ): string[];
-  endSelectionDrag(
+  endDrag(
     session: Parameters<typeof endEditorSelectionDrag>[1],
     options?: Parameters<typeof endEditorSelectionDrag>[2]
   ): boolean;
-  endSelectionDragInteraction(): void;
-  endSelectionRotationInteraction(): void;
+  endDragInteraction(): void;
+  endRotationInteraction(): void;
   endTextPathPositioningInteraction(): void;
   flip(axis: FlipAxis, nodeIds?: string[]): string[];
-  moveSelectionBy(
-    options: Parameters<typeof moveEditorSelectionBy>[1]
-  ): string[];
-  resizeSelectionFromCorner(
+  moveBy(options: Parameters<typeof moveEditorSelectionBy>[1]): string[];
+  resizeFromCorner(
     options?: Parameters<typeof resizeEditorSelectionFromCorner>[1]
   ): string[] | Promise<string[]>;
-  rotateSelectionBy(
-    options: Parameters<typeof rotateEditorSelectionBy>[1]
+  rotateBy(options: Parameters<typeof rotateEditorSelectionBy>[1]): string[];
+  updateDrag(
+    session: Parameters<typeof updateEditorSelectionDrag>[1],
+    options?: Parameters<typeof updateEditorSelectionDrag>[2]
   ): string[];
-  updateMoveSelection(
+  updateMove(
     session: Parameters<typeof updateEditorMoveSelection>[1],
     options?: Parameters<typeof updateEditorMoveSelection>[2]
   ): string[];
-  updateResizeSelection(
+  updateResize(
     session: Parameters<typeof updateEditorResizeSelection>[1],
     options?: Parameters<typeof updateEditorResizeSelection>[2]
   ): string[];
-  updateRotateSelection(
+  updateRotate(
     session: Parameters<typeof updateEditorRotateSelection>[1],
     options?: Parameters<typeof updateEditorRotateSelection>[2]
-  ): string[];
-  updateSelectionDrag(
-    session: Parameters<typeof updateEditorSelectionDrag>[1],
-    options?: Parameters<typeof updateEditorSelectionDrag>[2]
   ): string[];
   updateTextPathEdit(
     session: Parameters<typeof updateEditorTextPathEdit>[1],
@@ -115,109 +111,111 @@ const RESET_TRANSIENT_INTERACTION = {
   isTextPathPositioning: false,
 } as const;
 
-export const editorTransformSlice: EditorTransformSlice & ThisType<Editor> = {
-  moveSelectionBy(options) {
-    return moveEditorSelectionBy(this, options);
+export const createEditorSelectionTransformApi = (
+  editor: Editor
+): EditorSelectionTransformApi => ({
+  moveBy(options) {
+    return moveEditorSelectionBy(editor, options);
   },
 
-  resizeSelectionFromCorner(options) {
-    return resizeEditorSelectionFromCorner(this, options);
+  resizeFromCorner(options) {
+    return resizeEditorSelectionFromCorner(editor, options);
   },
 
-  rotateSelectionBy(options) {
-    return rotateEditorSelectionBy(this, options);
+  rotateBy(options) {
+    return rotateEditorSelectionBy(editor, options);
   },
 
   flip(axis, nodeIds) {
-    return flipEditorSelection(this, axis, nodeIds);
+    return flipEditorSelection(editor, axis, nodeIds);
   },
 
   canFlip(nodeIds) {
-    return canEditorFlip(this, nodeIds);
+    return canEditorFlip(editor, nodeIds);
   },
 
-  beginResizeSelection(options) {
-    return beginEditorResizeSelection(this, options);
+  beginResize(options) {
+    return beginEditorResizeSelection(editor, options);
   },
 
-  updateResizeSelection(session, options) {
-    return updateEditorResizeSelection(this, session, options);
+  updateResize(session, options) {
+    return updateEditorResizeSelection(editor, session, options);
   },
 
-  commitResizeSelection(session) {
-    return commitEditorResizeSelection(this, session);
+  commitResize(session) {
+    return commitEditorResizeSelection(editor, session);
   },
 
-  beginMoveSelection(options) {
-    return beginEditorMoveSelection(this, options);
+  beginMove(options) {
+    return beginEditorMoveSelection(editor, options);
   },
 
-  updateMoveSelection(session, options) {
-    return updateEditorMoveSelection(this, session, options);
+  updateMove(session, options) {
+    return updateEditorMoveSelection(editor, session, options);
   },
 
-  commitMoveSelection(session) {
-    return commitEditorMoveSelection(this, session);
+  commitMove(session) {
+    return commitEditorMoveSelection(editor, session);
   },
 
-  beginSelectionDrag(options) {
-    return beginEditorSelectionDrag(this, options);
+  beginDrag(options) {
+    return beginEditorSelectionDrag(editor, options);
   },
 
-  updateSelectionDrag(session, options) {
-    return updateEditorSelectionDrag(this, session, options);
+  updateDrag(session, options) {
+    return updateEditorSelectionDrag(editor, session, options);
   },
 
-  endSelectionDrag(session, options) {
-    return endEditorSelectionDrag(this, session, options);
+  endDrag(session, options) {
+    return endEditorSelectionDrag(editor, session, options);
   },
 
-  beginRotateSelection(options) {
-    return beginEditorRotateSelection(this, options);
+  beginRotate(options) {
+    return beginEditorRotateSelection(editor, options);
   },
 
-  updateRotateSelection(session, options) {
-    return updateEditorRotateSelection(this, session, options);
+  updateRotate(session, options) {
+    return updateEditorRotateSelection(editor, session, options);
   },
 
-  commitRotateSelection(session) {
-    return commitEditorRotateSelection(this, session);
+  commitRotate(session) {
+    return commitEditorRotateSelection(editor, session);
   },
 
   beginTextPathEdit(options) {
-    return beginEditorTextPathEdit(this, options);
+    return beginEditorTextPathEdit(editor, options);
   },
 
   updateTextPathEdit(session, options) {
-    return updateEditorTextPathEdit(this, session, options);
+    return updateEditorTextPathEdit(editor, session, options);
   },
 
-  beginSelectionDragInteraction() {
-    this.getState().applyInteractionState({
+  beginDragInteraction() {
+    editor.getState().applyInteractionState({
       ...RESET_TRANSIENT_INTERACTION,
       isHoveringSuppressed: true,
       isSelectionDragging: true,
     });
   },
 
-  endSelectionDragInteraction() {
-    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
+  endDragInteraction() {
+    editor.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
 
-  beginSelectionRotationInteraction() {
-    this.getState().applyInteractionState({
+  beginRotationInteraction() {
+    editor.getState().applyInteractionState({
       ...RESET_TRANSIENT_INTERACTION,
       isHoveringSuppressed: true,
       isSelectionRotating: true,
     });
   },
 
-  endSelectionRotationInteraction() {
-    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
+  endRotationInteraction() {
+    editor.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
 
   beginTextPathPositioningInteraction() {
-    this.getState().applyInteractionState({
+    editor.getState().applyInteractionState({
       ...RESET_TRANSIENT_INTERACTION,
       isHoveringSuppressed: true,
       isTextPathPositioning: true,
@@ -225,6 +223,6 @@ export const editorTransformSlice: EditorTransformSlice & ThisType<Editor> = {
   },
 
   endTextPathPositioningInteraction() {
-    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
+    editor.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
-};
+});

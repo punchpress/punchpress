@@ -25,9 +25,7 @@ test(
   async ({ page }) => {
     await gotoEditor(page);
     await loadDocument(page, createPunchFileFromNodes([ARTBOARD] as never));
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
-    );
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
 
     const documentCards = page.locator("[data-document-properties]");
     await expect(documentCards).toBeVisible();
@@ -37,21 +35,21 @@ test(
     await expect(documentCards).toHaveCount(0);
     await expect(page.locator("[data-properties-panel]")).toBeVisible();
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selectedNodeIds)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.ids)
     ).toEqual(["doc-artboard"]);
 
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
-    );
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
     const snap = page
       .locator("[data-document-properties]")
       .getByRole("button", { name: "Snap to objects" });
     const wasOn = await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__?.snappingEnabled
+      () => window.__PUNCHPRESS_EDITOR__?.selection.snappingEnabled
     );
     await snap.click();
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.snappingEnabled)
+      await page.evaluate(
+        () => window.__PUNCHPRESS_EDITOR__?.selection.snappingEnabled
+      )
     ).toBe(!wasOn);
   }
 );

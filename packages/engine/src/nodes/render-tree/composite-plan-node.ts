@@ -175,11 +175,15 @@ const getCompositeContent = (
     isPreview && preview
       ? preview.geometry
       : editor.getNodeRenderGeometry(node.id);
-  const paintNode = isPreview ? node : editor.getPaintNode(node.id) || node;
+  const paintNode = isPreview
+    ? node
+    : editor.selection.colors.getPaintNode(node.id) || node;
 
   if (!geometry?.paths?.length) {
     return { kind: "none" };
   }
 
-  return getSvgContent(paintNode, geometry, (id) => editor.getPaintNode(id));
+  return getSvgContent(paintNode, geometry, (id) =>
+    editor.selection.colors.getPaintNode(id)
+  );
 };

@@ -116,7 +116,7 @@ describe("high-zoom Raster presentation", () => {
     const raster = createRaster(frame.id);
 
     editor.getState().loadNodes([frame, raster]);
-    editor.select(raster.id);
+    editor.selection.select(raster.id);
 
     expect(getPixelGridTarget(editor)).toMatchObject({
       kind: "frame",
@@ -155,7 +155,7 @@ describe("high-zoom Raster presentation", () => {
     const raster = createRaster();
 
     editor.getState().loadNodes([raster]);
-    editor.select(raster.id);
+    editor.selection.select(raster.id);
 
     expect(getPixelGridTarget(editor)).toMatchObject({
       kind: "raster",
@@ -296,7 +296,7 @@ describe("high-zoom Raster presentation", () => {
       y: 1.6,
     });
 
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       nodeIds: [raster.id],
       resize: {
         nodeUpdate: {
@@ -318,14 +318,14 @@ describe("high-zoom Raster presentation", () => {
       x: 2.5,
       y: 1.6,
     });
-    editor.setSelectionDragPreview(null);
-    editor.select(raster.id);
+    editor.selection.preview.setDrag(null);
+    editor.selection.select(raster.id);
 
     expect(editor.activeLayerId).toBe(group.id);
     expect(getPixelGridTarget(editor)).toBeNull();
 
-    editor.setFocusedGroup(group.id);
-    editor.select(raster.id);
+    editor.selection.setFocusedGroup(group.id);
+    editor.selection.select(raster.id);
 
     expect(editor.activeLayerId).toBe(raster.id);
     expect(getPixelGridTarget(editor)).toMatchObject({
@@ -336,7 +336,7 @@ describe("high-zoom Raster presentation", () => {
 
     const groupBounds = editor.getNodeRenderFrame(group.id)?.bounds;
     const session = groupBounds
-      ? editor.beginResizeSelection({
+      ? editor.selection.transform.beginResize({
           anchorCanvas: {
             x: groupBounds.minX,
             y: groupBounds.minY,
@@ -346,16 +346,16 @@ describe("high-zoom Raster presentation", () => {
       : null;
 
     expect(session).not.toBeNull();
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       scale: 3,
     });
-    expect(editor.selectionDragPreview).toMatchObject({
+    expect(editor.selection.preview.drag).toMatchObject({
       nodeIds: [group.id],
       resize: {
         scale: 3,
       },
     });
-    expect(editor.selectionDragPreview?.effectiveNodeIdSet).toEqual(
+    expect(editor.selection.preview.drag?.effectiveNodeIdSet).toEqual(
       new Set([raster.id])
     );
     expect(editor.activeLayerId).toBe(raster.id);

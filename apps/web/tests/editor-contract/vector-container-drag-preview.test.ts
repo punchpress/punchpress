@@ -68,17 +68,17 @@ describe("vector container drag preview", () => {
       },
     ]);
 
-    editor.select("vector-container");
+    editor.selection.select("vector-container");
 
     const before = editor.getSelectionTransformFrame(["vector-container"]);
-    const dragSession = editor.beginSelectionDrag({
+    const dragSession = editor.selection.transform.beginDrag({
       nodeIds: ["vector-container"],
     });
 
     expect(before).not.toBeNull();
     expect(dragSession).not.toBeNull();
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: {
         x: 10,
         y: 15,

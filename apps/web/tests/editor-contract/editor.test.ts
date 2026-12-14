@@ -180,11 +180,11 @@ describe("Editor.loadDocument", () => {
     const editor = new Editor();
 
     editor.loadDocument(createDocument("first-node", "FIRST", AVAILABLE_FONT));
-    editor.select("first-node");
+    editor.selection.select("first-node");
     editor.addTextNode({ x: 320, y: 240 });
 
     expect(editor.nodes).toHaveLength(2);
-    expect(editor.selectedNodeIds.length).toBeGreaterThan(0);
+    expect(editor.selection.ids.length).toBeGreaterThan(0);
 
     editor.loadDocument(
       createDocument("second-node", "SECOND", AVAILABLE_FONT)
@@ -202,8 +202,8 @@ describe("Editor.loadDocument", () => {
       },
     ]);
     expect(editor.getNode("first-node")).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([]);
-    expect(editor.selectedNodeId).toBeNull();
+    expect(editor.selection.ids).toEqual([]);
+    expect(editor.selection.id).toBeNull();
   });
 
   test("failed document validation preserves the active Raster Stroke", () => {
@@ -303,7 +303,7 @@ describe("Editor.getSelectionFrameKey", () => {
     const editor = new Editor();
 
     editor.loadDocument(createDocument("selected-node", "HEYHEYHEYHEY"));
-    editor.select("selected-node");
+    editor.selection.select("selected-node");
 
     const beforeKey = editor.getSelectionFrameKey();
 
@@ -369,7 +369,7 @@ describe("Editor.getSelectionTransformFrame", () => {
       },
     ]);
 
-    editor.select("subtract-vector");
+    editor.selection.select("subtract-vector");
 
     const frame = editor.getSelectionTransformFrame(["subtract-vector"]);
     const frameCenter = frame?.bounds
@@ -378,7 +378,7 @@ describe("Editor.getSelectionTransformFrame", () => {
           y: frame.bounds.minY + frame.bounds.height / 2,
         }
       : null;
-    const childBounds = editor.getSelectionBounds([
+    const childBounds = editor.selection.getBounds([
       "subtract-base",
       "subtract-cutter",
     ]);
@@ -388,7 +388,9 @@ describe("Editor.getSelectionTransformFrame", () => {
           y: childBounds.minY + childBounds.height / 2,
         }
       : null;
-    const session = editor.beginRotateSelection({ nodeId: "subtract-vector" });
+    const session = editor.selection.transform.beginRotate({
+      nodeId: "subtract-vector",
+    });
 
     expect(frameCenter).not.toBeNull();
     expect(childBoundsCenter).not.toBeNull();
@@ -478,8 +480,8 @@ describe("Editor.getSelectionTransformFrame", () => {
       },
     ]);
 
-    editor.select("compound-vector");
-    editor.rotateSelectionBy({ deltaRotation: 30 });
+    editor.selection.select("compound-vector");
+    editor.selection.transform.rotateBy({ deltaRotation: 30 });
 
     const frame = editor.getSelectionTransformFrame(["compound-vector"]);
 
@@ -652,8 +654,8 @@ describe("Editor.getSelectionTransformFrame", () => {
         ),
       ]);
 
-    editor.setSelectedNodes(["compound-vector-a", "compound-vector-b"]);
-    editor.rotateSelectionBy({ deltaRotation: 30 });
+    editor.selection.set(["compound-vector-a", "compound-vector-b"]);
+    editor.selection.transform.rotateBy({ deltaRotation: 30 });
 
     const frame = editor.getSelectionTransformFrame([
       "compound-vector-a",
@@ -1098,8 +1100,8 @@ describe("Editor vector resize behavior", () => {
       },
     ]);
 
-    editor.select("vector-resize-node");
-    void editor.resizeSelectionFromCorner({
+    editor.selection.select("vector-resize-node");
+    void editor.selection.transform.resizeFromCorner({
       corner: "se",
       scale: 1.5,
     });
@@ -1176,7 +1178,7 @@ describe("Editor text editing mode", () => {
 
     editor.addTextNode({ x: 320, y: 240 });
 
-    expect(editor.selectedNode?.warp).toEqual({
+    expect(editor.selection.node?.warp).toEqual({
       kind: "none",
     });
   });
@@ -1191,7 +1193,7 @@ describe("Editor text editing mode", () => {
 
     editor.addTextNode({ x: 320, y: 240 });
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       appearance: createSolidAppearance({ fill: "#000000" }),
       fontSize: 100,
       text: "YOUR TEXT",
@@ -1223,7 +1225,7 @@ describe("Editor text editing mode", () => {
 
     editor.addTextNode({ x: 320, y: 240 });
 
-    expect(editor.selectedNode).toMatchObject({
+    expect(editor.selection.node).toMatchObject({
       appearance: { strokes: [] },
       fontSize: 80,
       type: "text",
@@ -1249,8 +1251,8 @@ describe("Editor text editing mode", () => {
 
     editor.addTextNode(point);
 
-    const frame = editor.selectedNodeId
-      ? editor.getNodeRenderFrame(editor.selectedNodeId)
+    const frame = editor.selection.id
+      ? editor.getNodeRenderFrame(editor.selection.id)
       : null;
     const centerX = frame ? (frame.bounds.minX + frame.bounds.maxX) / 2 : null;
     const centerY = frame ? (frame.bounds.minY + frame.bounds.maxY) / 2 : null;
@@ -1292,8 +1294,8 @@ describe("Editor text editing mode", () => {
     });
     editor.getState().bumpFontRevision();
 
-    const frame = editor.selectedNodeId
-      ? editor.getNodeRenderFrame(editor.selectedNodeId)
+    const frame = editor.selection.id
+      ? editor.getNodeRenderFrame(editor.selection.id)
       : null;
     const centerY = frame ? (frame.bounds.minY + frame.bounds.maxY) / 2 : null;
 
@@ -1314,8 +1316,8 @@ describe("Editor text editing mode", () => {
 
     expect(editor.activeTool).toBe("pointer");
     expect(editor.editingNodeId).not.toBeNull();
-    expect(editor.selectedNodeIds).toEqual([editor.editingNodeId]);
-    expect(editor.selectedNode?.warp).toEqual({
+    expect(editor.selection.ids).toEqual([editor.editingNodeId]);
+    expect(editor.selection.node?.warp).toEqual({
       kind: "none",
     });
   });
@@ -1329,8 +1331,8 @@ describe("Editor text editing mode", () => {
 
     expect(editor.activeTool).toBe("pointer");
     expect(editor.editingNodeId).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([editor.selectedNodeId]);
-    expect(editor.getNode(editor.selectedNodeId)).toMatchObject({
+    expect(editor.selection.ids).toEqual([editor.selection.id]);
+    expect(editor.getNode(editor.selection.id)).toMatchObject({
       shape: "ellipse",
       type: "shape",
     });
@@ -1353,16 +1355,16 @@ describe("Editor text editing mode", () => {
 
     expect(editor.activeTool).toBe("pen");
     expect(editor.editingNodeId).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([editor.selectedNodeId]);
-    expect(editor.getNode(editor.selectedNodeId)).toMatchObject({
+    expect(editor.selection.ids).toEqual([editor.selection.id]);
+    expect(editor.getNode(editor.selection.id)).toMatchObject({
       type: "path",
     });
-    expect(editor.getNode(editor.selectedNodeId)?.parentId).toBe("root");
-    expect(editor.getNode(editor.selectedNodeId)?.transform).toMatchObject({
+    expect(editor.getNode(editor.selection.id)?.parentId).toBe("root");
+    expect(editor.getNode(editor.selection.id)?.transform).toMatchObject({
       x: 420,
       y: 180,
     });
-    expect(editor.pathEditingNodeId).toBe(editor.selectedNodeId);
+    expect(editor.pathEditingNodeId).toBe(editor.selection.id);
   });
 
   test("places a default path with corner anchor points", () => {
@@ -1370,7 +1372,7 @@ describe("Editor text editing mode", () => {
 
     editor.addVectorNode({ x: 420, y: 180 });
 
-    const selectedPath = editor.selectedNode;
+    const selectedPath = editor.selection.node;
 
     expect(selectedPath).toMatchObject({
       fillRule: "evenodd",
@@ -1452,7 +1454,7 @@ describe("Editor text editing mode", () => {
     editor.setNextShapeKind("ellipse");
     editor.addShapeNode({ x: 320, y: 240 });
 
-    const shapeNode = editor.selectedNode;
+    const shapeNode = editor.selection.node;
 
     if (!shapeNode) {
       throw new Error("Expected created shape node");
@@ -1464,9 +1466,9 @@ describe("Editor text editing mode", () => {
       point: { x: 320, y: 240 },
     });
 
-    expect(editor.selectedNode?.type).toBe("text");
-    expect(editor.editingNodeId).toBe(editor.selectedNodeId);
-    expect(editor.selectedNodeId).not.toBe(shapeNode.id);
+    expect(editor.selection.node?.type).toBe("text");
+    expect(editor.editingNodeId).toBe(editor.selection.id);
+    expect(editor.selection.id).not.toBe(shapeNode.id);
   });
 
   test("text tool creates a new text node when clicking an existing path", () => {
@@ -1479,7 +1481,7 @@ describe("Editor text editing mode", () => {
 
     editor.addVectorNode({ x: 420, y: 180 });
 
-    const pathNode = editor.selectedNode;
+    const pathNode = editor.selection.node;
 
     if (!pathNode) {
       throw new Error("Expected created path node");
@@ -1491,9 +1493,9 @@ describe("Editor text editing mode", () => {
       point: { x: 420, y: 180 },
     });
 
-    expect(editor.selectedNode?.type).toBe("text");
-    expect(editor.editingNodeId).toBe(editor.selectedNodeId);
-    expect(editor.selectedNodeId).not.toBe(pathNode.id);
+    expect(editor.selection.node?.type).toBe("text");
+    expect(editor.editingNodeId).toBe(editor.selection.id);
+    expect(editor.selection.id).not.toBe(pathNode.id);
   });
 });
 
@@ -1793,7 +1795,7 @@ describe("Editor.getDebugDump", () => {
       state: "ready",
     });
     editor.loadDocument(createDocument("debug-node", "DEBUG", AVAILABLE_FONT));
-    editor.select("debug-node");
+    editor.selection.select("debug-node");
 
     const dump = editor.getDebugDump();
 

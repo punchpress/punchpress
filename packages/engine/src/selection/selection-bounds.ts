@@ -107,7 +107,7 @@ const withResizePreview = (
   nodeIds: readonly string[],
   bounds: Bounds | null
 ): Bounds | null => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
   const previewNodeIds = preview?.nodeIds;
   const scale = resize?.scale;

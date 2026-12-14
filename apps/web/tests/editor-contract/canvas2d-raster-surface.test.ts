@@ -864,7 +864,7 @@ describe("Editor Raster surface injection", () => {
 
     editor.mount();
     editor.insertNodes([frame]);
-    editor.select(frame.id);
+    editor.selection.select(frame.id);
     editor.setActiveTool("brush");
     await editor
       .dispatchCanvasPointerDown({ point: { x: 40, y: 40 } })
@@ -905,7 +905,7 @@ describe("Editor Raster surface injection", () => {
 
     editor.getState().loadNodes([frame]);
     editor.history.reset();
-    editor.select(frame.id);
+    editor.selection.select(frame.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({
       point: { x: 40, y: 40 },
@@ -940,7 +940,7 @@ describe("Editor Raster surface injection", () => {
 
     editor.getState().loadNodes([frame]);
     editor.history.reset();
-    editor.select(frame.id);
+    editor.selection.select(frame.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({
       point: { x: 40, y: 40 },

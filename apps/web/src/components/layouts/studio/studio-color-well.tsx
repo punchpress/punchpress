@@ -11,7 +11,7 @@ import { useSelectionFillColor } from "./use-selection-fill-color";
 export const StudioColorWell = () => {
   const color = useSelectionFillColor();
   const hasAppearance = useEditorValue((editor, state) => {
-    const inspection = editor.getSelectionInspection(state.selectedNodeIds);
+    const inspection = editor.selection.getInspection(state.selectedNodeIds);
 
     return inspection.hasAppearance;
   });

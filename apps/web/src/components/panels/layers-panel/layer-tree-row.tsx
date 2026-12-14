@@ -39,16 +39,16 @@ const handleLayerDoubleClick = ({
 }) => {
   if (isContainer) {
     if (!(isSelected && selectedCount === 1)) {
-      editor.select(nodeId);
+      editor.selection.select(nodeId);
       return;
     }
 
-    editor.setFocusedGroup(nodeId);
-    editor.clearSelectionPreservingFocus();
+    editor.selection.setFocusedGroup(nodeId);
+    editor.selection.clearPreservingFocus();
     return;
   }
 
-  editor.setFocusedGroup(getFocusParentId(node.parentId));
+  editor.selection.setFocusedGroup(getFocusParentId(node.parentId));
 
   if (
     node.type === "text" &&
@@ -120,10 +120,10 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   }
 
   const handleSelect = (event = { shiftKey: false }) => {
-    editor.setFocusedGroup(focusParentId);
+    editor.selection.setFocusedGroup(focusParentId);
 
     if (event.shiftKey) {
-      editor.toggleSelection(nodeId);
+      editor.selection.toggle(nodeId);
       return;
     }
 
@@ -139,7 +139,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
       return;
     }
 
-    editor.select(nodeId);
+    editor.selection.select(nodeId);
   };
 
   const handleDoubleClick = () => {
@@ -149,7 +149,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
       isSelected: layer.isSelected,
       node: layer.node,
       nodeId,
-      selectedCount: editor.selectedNodeIds.length,
+      selectedCount: editor.selection.ids.length,
     });
   };
 
@@ -178,13 +178,13 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 handleSelect({ shiftKey: false });
               }
             }}
-            onPointerEnter={() => editor.setHoveredNode(nodeId)}
+            onPointerEnter={() => editor.selection.setHoveredNode(nodeId)}
             onPointerLeave={() => {
-              if (editor.hoveredNodeId !== nodeId) {
+              if (editor.selection.hoveredNodeId !== nodeId) {
                 return;
               }
 
-              editor.setHoveredNode(null);
+              editor.selection.setHoveredNode(null);
             }}
           >
             <LayerTreeRowParts.Root

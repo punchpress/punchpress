@@ -37,7 +37,7 @@ const insertRedImage = (page) => {
         width,
       },
     ]);
-    editor.select("red-image");
+    editor.selection.select("red-image");
   }, IMAGE_SIZE);
 };
 

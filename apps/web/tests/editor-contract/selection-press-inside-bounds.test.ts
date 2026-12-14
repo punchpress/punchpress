@@ -97,20 +97,20 @@ describe("presses inside an existing selection", () => {
   test("an off-ink press inside a selected node's bounds drags it", () => {
     const editor = createEditor([createLShapeNode("shape")]);
 
-    editor.select("shape");
+    editor.selection.select("shape");
 
     expect(editor.hitTestNodePoint("shape", L_EMPTY_CENTER)).toBe(false);
-    expect(editor.getSelectionPressIntent(L_EMPTY_CENTER)).toBe("drag");
-    expect(editor.getSelectionPressIntent(L_INK)).toBe("drag");
+    expect(editor.selection.getPressIntent(L_EMPTY_CENTER)).toBe("drag");
+    expect(editor.selection.getPressIntent(L_INK)).toBe("drag");
   });
 
   test("clicking empty space inside the selection bounds keeps the selection", () => {
     const editor = createEditor([createLShapeNode("shape")]);
 
-    editor.select("shape");
-    editor.clickInsideSelection(L_EMPTY_CENTER);
+    editor.selection.select("shape");
+    editor.selection.clickInside(L_EMPTY_CENTER);
 
-    expect(editor.selectedNodeIds).toEqual(["shape"]);
+    expect(editor.selection.ids).toEqual(["shape"]);
   });
 
   test("clicking a smaller unselected object on top selects it", () => {
@@ -119,13 +119,13 @@ describe("presses inside an existing selection", () => {
       createSquareNode("top", 300, 300),
     ]);
 
-    editor.select("shape");
+    editor.selection.select("shape");
     // Dragging from the top object still moves the existing selection.
-    expect(editor.getSelectionPressIntent(L_EMPTY_CENTER)).toBe("drag");
+    expect(editor.selection.getPressIntent(L_EMPTY_CENTER)).toBe("drag");
 
-    editor.clickInsideSelection(L_EMPTY_CENTER);
+    editor.selection.clickInside(L_EMPTY_CENTER);
 
-    expect(editor.selectedNodeIds).toEqual(["top"]);
+    expect(editor.selection.ids).toEqual(["top"]);
   });
 
   test("an object below the selected ink does not steal the click", () => {
@@ -134,10 +134,10 @@ describe("presses inside an existing selection", () => {
       createLShapeNode("shape"),
     ]);
 
-    editor.select("shape");
-    editor.clickInsideSelection(L_INK);
+    editor.selection.select("shape");
+    editor.selection.clickInside(L_INK);
 
-    expect(editor.selectedNodeIds).toEqual(["shape"]);
+    expect(editor.selection.ids).toEqual(["shape"]);
   });
 
   test("artwork clipped away by its frame does not take the click", () => {
@@ -162,10 +162,10 @@ describe("presses inside an existing selection", () => {
       },
     ]);
 
-    editor.select("shape");
-    editor.clickInsideSelection(L_EMPTY_CENTER);
+    editor.selection.select("shape");
+    editor.selection.clickInside(L_EMPTY_CENTER);
 
-    expect(editor.selectedNodeIds).toEqual(["shape"]);
+    expect(editor.selection.ids).toEqual(["shape"]);
   });
 
   test("clicks pass through a boolean cutout to the artwork below", () => {
@@ -188,12 +188,12 @@ describe("presses inside an existing selection", () => {
       scaled(createSquareNode("compound-cutout", 300, 300, "compound"), 1),
     ]);
 
-    editor.select("below");
-    editor.clickInsideSelection({ x: 300, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+    editor.selection.select("below");
+    editor.selection.clickInside({ x: 300, y: 300 });
+    expect(editor.selection.ids).toEqual(["below"]);
 
-    editor.clickInsideSelection({ x: 245, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["compound"]);
+    editor.selection.clickInside({ x: 245, y: 300 });
+    expect(editor.selection.ids).toEqual(["compound"]);
   });
 
   test("clicks pass through an even-odd compound fill hole", () => {
@@ -217,12 +217,12 @@ describe("presses inside an existing selection", () => {
       scaled(createSquareNode("compound-hole", 300, 300, "compound"), 1),
     ]);
 
-    editor.select("below");
-    editor.clickInsideSelection({ x: 300, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+    editor.selection.select("below");
+    editor.selection.clickInside({ x: 300, y: 300 });
+    expect(editor.selection.ids).toEqual(["below"]);
 
-    editor.clickInsideSelection({ x: 245, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["compound"]);
+    editor.selection.clickInside({ x: 245, y: 300 });
+    expect(editor.selection.ids).toEqual(["compound"]);
   });
 
   test.each(["no fills", "a hidden fill", "a 0% fill"])(
@@ -256,13 +256,13 @@ describe("presses inside an existing selection", () => {
         outlined(createSquareNode("outline-b", 320, 300, "outline"), 2),
       ]);
 
-      editor.select("below");
-      editor.clickInsideSelection({ x: 300, y: 300 });
-      expect(editor.selectedNodeIds).toEqual(["below"]);
+      editor.selection.select("below");
+      editor.selection.clickInside({ x: 300, y: 300 });
+      expect(editor.selection.ids).toEqual(["below"]);
 
       // Left edge of the united outline sits at x = 240.
-      editor.clickInsideSelection({ x: 242, y: 300 });
-      expect(editor.selectedNodeIds).toEqual(["outline"]);
+      editor.selection.clickInside({ x: 242, y: 300 });
+      expect(editor.selection.ids).toEqual(["outline"]);
     }
   );
 
@@ -284,17 +284,17 @@ describe("presses inside an existing selection", () => {
       createSquareNode("vector-path", 300, 300, "vector"),
     ]);
 
-    editor.select("below");
-    editor.setFocusedGroup("group");
+    editor.selection.select("below");
+    editor.selection.setFocusedGroup("group");
     const expectedTargetId = editor.getSelectionTargetNodeId("vector-path");
 
     expect(expectedTargetId).not.toBe(
       editor.getSelectionTargetNodeId("vector")
     );
 
-    editor.clickInsideSelection({ x: 300, y: 300 });
+    editor.selection.clickInside({ x: 300, y: 300 });
 
-    expect(editor.selectedNodeIds).toEqual([expectedTargetId]);
+    expect(editor.selection.ids).toEqual([expectedTargetId]);
   });
 
   test("a drilled group does not open cutouts in unrelated vectors", () => {
@@ -319,14 +319,14 @@ describe("presses inside an existing selection", () => {
       scaled(createSquareNode("compound-cutout", 300, 300, "compound"), 1),
     ]);
 
-    editor.setFocusedGroup("group");
-    editor.select("group-child");
-    expect(editor.focusedGroupId).toBe("group");
+    editor.selection.setFocusedGroup("group");
+    editor.selection.select("group-child");
+    expect(editor.selection.focusedGroupId).toBe("group");
 
-    editor.clickInsideSelection({ x: 300, y: 300 });
+    editor.selection.clickInside({ x: 300, y: 300 });
 
-    expect(editor.selectedNodeIds).toEqual(["group-child"]);
-    expect(editor.focusedGroupId).toBe("group");
+    expect(editor.selection.ids).toEqual(["group-child"]);
+    expect(editor.selection.focusedGroupId).toBe("group");
   });
 
   test("an empty boolean result does not take clicks", () => {
@@ -348,10 +348,10 @@ describe("presses inside an existing selection", () => {
       createSquareNode("empty-b", 350, 300, "empty"),
     ]);
 
-    editor.select("below");
-    editor.clickInsideSelection({ x: 250, y: 300 });
+    editor.selection.select("below");
+    editor.selection.clickInside({ x: 250, y: 300 });
 
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+    expect(editor.selection.ids).toEqual(["below"]);
   });
 
   test("click-through follows canonical paint order across frames", () => {
@@ -375,13 +375,13 @@ describe("presses inside an existing selection", () => {
       createSquareNode("top", 300, 300),
     ]);
 
-    editor.select("top");
-    editor.clickInsideSelection(L_INK);
-    expect(editor.selectedNodeIds).toEqual(["shape"]);
+    editor.selection.select("top");
+    editor.selection.clickInside(L_INK);
+    expect(editor.selection.ids).toEqual(["shape"]);
 
-    editor.select("top");
-    editor.clickInsideSelection({ x: 300, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["top"]);
+    editor.selection.select("top");
+    editor.selection.clickInside({ x: 300, y: 300 });
+    expect(editor.selection.ids).toEqual(["top"]);
   });
 
   test("shift-click toggles the clicked object in the selection", () => {
@@ -390,14 +390,14 @@ describe("presses inside an existing selection", () => {
       createSquareNode("top", 300, 300),
     ]);
 
-    editor.select("shape");
-    editor.clickInsideSelection(L_EMPTY_CENTER, { shiftKey: true });
+    editor.selection.select("shape");
+    editor.selection.clickInside(L_EMPTY_CENTER, { shiftKey: true });
 
-    expect(editor.selectedNodeIds).toEqual(["shape", "top"]);
+    expect(editor.selection.ids).toEqual(["shape", "top"]);
 
-    editor.clickInsideSelection(L_INK, { shiftKey: true });
+    editor.selection.clickInside(L_INK, { shiftKey: true });
 
-    expect(editor.selectedNodeIds).toEqual(["top"]);
+    expect(editor.selection.ids).toEqual(["top"]);
   });
 
   test("shift-click on empty space inside the bounds keeps the selection", () => {
@@ -406,11 +406,11 @@ describe("presses inside an existing selection", () => {
       createSquareNode("right", 300, 100),
     ]);
 
-    editor.setSelectedNodes(["left", "right"]);
+    editor.selection.set(["left", "right"]);
     // Between the squares: inside the selection bounds, outside both boxes.
-    editor.clickInsideSelection({ x: 200, y: 100 }, { shiftKey: true });
+    editor.selection.clickInside({ x: 200, y: 100 }, { shiftKey: true });
 
-    expect(editor.selectedNodeIds).toEqual(["left", "right"]);
+    expect(editor.selection.ids).toEqual(["left", "right"]);
   });
 
   test("shift-click off-ink inside a layer's bounds toggles that layer", () => {
@@ -419,10 +419,10 @@ describe("presses inside an existing selection", () => {
       createSquareNode("other", 600, 600),
     ]);
 
-    editor.setSelectedNodes(["shape", "other"]);
-    editor.clickInsideSelection(INSIDE_EMPTY, { shiftKey: true });
+    editor.selection.set(["shape", "other"]);
+    editor.selection.clickInside(INSIDE_EMPTY, { shiftKey: true });
 
-    expect(editor.selectedNodeIds).toEqual(["other"]);
+    expect(editor.selection.ids).toEqual(["other"]);
   });
 
   test("clicking one member of a multi-selection selects only that member", () => {
@@ -431,14 +431,14 @@ describe("presses inside an existing selection", () => {
       createSquareNode("right", 400, 400),
     ]);
 
-    editor.setSelectedNodes(["left", "right"]);
-    expect(editor.getSelectionPressIntent({ x: 250, y: 250 })).toBe("drag");
+    editor.selection.set(["left", "right"]);
+    expect(editor.selection.getPressIntent({ x: 250, y: 250 })).toBe("drag");
 
-    editor.clickInsideSelection({ x: 250, y: 250 });
-    expect(editor.selectedNodeIds).toEqual(["left", "right"]);
+    editor.selection.clickInside({ x: 250, y: 250 });
+    expect(editor.selection.ids).toEqual(["left", "right"]);
 
-    editor.clickInsideSelection({ x: 100, y: 100 });
-    expect(editor.selectedNodeIds).toEqual(["left"]);
+    editor.selection.clickInside({ x: 100, y: 100 });
+    expect(editor.selection.ids).toEqual(["left"]);
   });
 
   test("clicking a selected group's child keeps the group selected", () => {
@@ -448,22 +448,22 @@ describe("presses inside an existing selection", () => {
       createSquareNode("child-b", 400, 400, "group"),
     ]);
 
-    editor.select("group");
-    expect(editor.getSelectionPressIntent({ x: 250, y: 250 })).toBe("drag");
+    editor.selection.select("group");
+    expect(editor.selection.getPressIntent({ x: 250, y: 250 })).toBe("drag");
 
-    editor.clickInsideSelection({ x: 100, y: 100 });
+    editor.selection.clickInside({ x: 100, y: 100 });
 
-    expect(editor.selectedNodeIds).toEqual(["group"]);
+    expect(editor.selection.ids).toEqual(["group"]);
   });
 
   test("path editing keeps ink-only presses and exits on empty space", () => {
     const editor = createEditor([createLShapeNode("shape")]);
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.startPathEditing("shape");
 
-    expect(editor.getSelectionPressIntent(L_INK)).toBe("drag");
-    expect(editor.getSelectionPressIntent(L_EMPTY_CENTER)).toBe(
+    expect(editor.selection.getPressIntent(L_INK)).toBe("drag");
+    expect(editor.selection.getPressIntent(L_EMPTY_CENTER)).toBe(
       "exit-path-editing"
     );
   });
@@ -482,10 +482,10 @@ describe("click-through follows visible appearance", () => {
       { ...createSquareNode("top", 300, 300), appearance, ...topExtra },
     ]);
 
-    editor.select("below");
-    editor.clickInsideSelection(point);
+    editor.selection.select("below");
+    editor.selection.clickInside(point);
 
-    return editor.selectedNodeIds[0];
+    return editor.selection.ids[0];
   };
 
   const CENTER = { x: 300, y: 300 };
@@ -605,12 +605,12 @@ describe("click-through follows visible appearance", () => {
     ]);
 
     // The united result spans x 270..330.
-    editor.select("below");
-    editor.clickInsideSelection({ x: 274, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+    editor.selection.select("below");
+    editor.selection.clickInside({ x: 274, y: 300 });
+    expect(editor.selection.ids).toEqual(["below"]);
 
-    editor.clickInsideSelection({ x: 262, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["outline"]);
+    editor.selection.clickInside({ x: 262, y: 300 });
+    expect(editor.selection.ids).toEqual(["outline"]);
   });
 
   test("a zero-length gradient paints only its last stop", () => {
@@ -657,8 +657,8 @@ describe("click-through follows visible appearance", () => {
       { ...createSquareNode("united-b", 310, 300, "united"), opacity: 0 },
     ]);
 
-    editor.select("below");
-    editor.clickInsideSelection({ x: 300, y: 300 });
-    expect(editor.selectedNodeIds).toEqual(["below"]);
+    editor.selection.select("below");
+    editor.selection.clickInside({ x: 300, y: 300 });
+    expect(editor.selection.ids).toEqual(["below"]);
   });
 });

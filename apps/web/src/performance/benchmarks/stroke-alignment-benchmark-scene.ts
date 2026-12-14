@@ -84,7 +84,7 @@ export const loadStrokeTextScene = async (
 };
 
 export const getFittedViewport = (editor: Editor, nodeIds: string[]) => {
-  const bounds = editor.getSelectionBounds(nodeIds);
+  const bounds = editor.selection.getBounds(nodeIds);
 
   if (!bounds) {
     throw new Error("Stroke scene has no bounds to center on.");

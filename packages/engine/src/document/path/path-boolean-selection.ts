@@ -80,7 +80,7 @@ const getStyleTemplateFromNode = (
 
 export const getBooleanSourceSelection = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): BooleanSourceSelection | null => {
   const selectedNodes = (editor.nodes as NodeDocument[]).filter((node) => {
     return nodeIds.includes(node.id);

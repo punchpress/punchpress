@@ -4,7 +4,7 @@ import { Editor } from "@punchpress/engine";
 const addTextOnArtboard = (background: string) => {
   const editor = new Editor();
   editor.addArtboardNode({ x: 0, y: 0 });
-  const artboardId = editor.selectedNodeId as string;
+  const artboardId = editor.selection.id as string;
   editor.updateNode(artboardId, { background });
   const bounds = editor.getNodeRenderFrame(artboardId)?.bounds;
 
@@ -13,7 +13,7 @@ const addTextOnArtboard = (background: string) => {
     y: (bounds.minY + bounds.maxY) / 2,
   });
 
-  return editor.getNode(editor.selectedNodeId as string);
+  return editor.getNode(editor.selection.id as string);
 };
 
 describe("New text contrast", () => {

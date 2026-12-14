@@ -37,7 +37,7 @@ describe("appearance commands", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createShape("a")] as never);
-    editor.setSelectedNodes(["a"]);
+    editor.selection.set(["a"]);
 
     expect(editor.appearance.addFill()).toBe(true);
     expect(editor.appearance.addStroke()).toBe(true);
@@ -77,7 +77,7 @@ describe("appearance commands", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createShape("a")] as never);
-    editor.setSelectedNodes(["a"]);
+    editor.selection.set(["a"]);
     editor.appearance.addStroke();
 
     const before = getAppearance(editor, "a");
@@ -108,7 +108,7 @@ describe("appearance commands", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createShape("a"), createShape("b")] as never);
-    editor.setSelectedNodes(["a", "b"]);
+    editor.selection.set(["a", "b"]);
     editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { color: "#00ff00" }
@@ -117,7 +117,7 @@ describe("appearance commands", () => {
     expect(getAppearance(editor, "a").fills[0].paint.color).toBe("#00ff00");
     expect(getAppearance(editor, "b").fills[0].paint.color).toBe("#00ff00");
 
-    const snapshot = editor.getSelectionPropertiesSnapshot(["a", "b"]);
+    const snapshot = editor.selection.getPropertiesSnapshot(["a", "b"]);
 
     expect(snapshot.selectionProperties.properties.appearance.isMixed).toBe(
       false
@@ -131,7 +131,7 @@ describe("appearance commands", () => {
     editor.appearance.addStroke(["a"]);
 
     const readMixed = () =>
-      editor.getSelectionPropertiesSnapshot(["a", "b"]).selectionProperties
+      editor.selection.getPropertiesSnapshot(["a", "b"]).selectionProperties
         .properties.appearance.isMixed;
 
     expect(readMixed()).toBe(true);
@@ -163,7 +163,7 @@ describe("appearance commands", () => {
     editor
       .getState()
       .loadNodes([vector, child("p1", 0), child("p2", 200)] as never);
-    editor.setSelectedNodes(["vector"]);
+    editor.selection.set(["vector"]);
     editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       { color: "#123456" }
@@ -187,12 +187,12 @@ describe("appearance commands", () => {
 
     editor.getState().loadNodes([shape, createShape("b", "#00ff00")] as never);
 
-    const colors = editor.getSelectionPropertiesSnapshot(["a", "b"])
+    const colors = editor.selection.getPropertiesSnapshot(["a", "b"])
       .selectionProperties.selectionColors;
     const red = colors.find((color) => color.value === "#ff0000");
 
     expect(red?.usageCount).toBe(2);
-    editor.setSelectionColor(red?.id, "#0000ff", ["a", "b"]);
+    editor.selection.colors.set(red?.id, "#0000ff", ["a", "b"]);
     expect(getAppearance(editor, "a").fills[0].paint.color).toBe("#0000ff");
     expect(getAppearance(editor, "a").strokes[0].paint.color).toBe("#0000ff");
     expect(getAppearance(editor, "b").fills[0].paint.color).toBe("#00ff00");
@@ -202,7 +202,7 @@ describe("appearance commands", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([createShape("a")] as never);
-    editor.setSelectedNodes(["a"]);
+    editor.selection.set(["a"]);
     editor.appearance.addFill();
 
     const before = getAppearance(editor, "a");
@@ -235,7 +235,7 @@ describe("appearance commands", () => {
 
     const before = getAppearance(editor, "a");
 
-    editor.setSelectionProperty("appearance", { ...before, extra: true }, [
+    editor.selection.setProperty("appearance", { ...before, extra: true }, [
       "a",
     ]);
     expect(getAppearance(editor, "a")).toBe(before);
@@ -251,7 +251,7 @@ describe("appearance commands", () => {
 
     editor.getState().loadNodes([translucent, createShape("b")] as never);
 
-    const colors = editor.getSelectionPropertiesSnapshot(["a", "b"])
+    const colors = editor.selection.getPropertiesSnapshot(["a", "b"])
       .selectionProperties.selectionColors;
 
     expect(colors.map((color) => color.value).sort()).toEqual([
@@ -261,7 +261,7 @@ describe("appearance commands", () => {
 
     const half = colors.find((color) => color.value !== "#ff0000");
 
-    editor.setSelectionColor(half?.id, "rgba(0, 0, 255, 0.25)", ["a", "b"]);
+    editor.selection.colors.set(half?.id, "rgba(0, 0, 255, 0.25)", ["a", "b"]);
     expect(getAppearance(editor, "a").fills[0]).toMatchObject({
       opacity: 0.25,
       paint: { color: "#0000ff" },

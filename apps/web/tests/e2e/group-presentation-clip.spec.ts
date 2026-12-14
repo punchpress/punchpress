@@ -116,9 +116,13 @@ const drag = (page: Page, nodeIds: string[], delta) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const holder = window as never as { dragSession: unknown };
 
-      editor?.setSelectedNodes(ids);
-      holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ids });
-      editor?.updateSelectionDrag(holder.dragSession, { delta: step });
+      editor?.selection.set(ids);
+      holder.dragSession = editor?.selection.transform.beginDrag({
+        nodeIds: ids,
+      });
+      editor?.selection.transform.updateDrag(holder.dragSession, {
+        delta: step,
+      });
     },
     { ids: nodeIds, step: delta }
   );
@@ -126,11 +130,11 @@ const drag = (page: Page, nodeIds: string[], delta) => {
 
 const release = async (page: Page, cancel = false) => {
   await page.evaluate((isCancel) => {
-    window.__PUNCHPRESS_EDITOR__?.endSelectionDrag(
+    window.__PUNCHPRESS_EDITOR__?.selection.transform.endDrag(
       (window as never as { dragSession: unknown }).dragSession,
       isCancel ? { cancel: true } : {}
     );
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]);
+    window.__PUNCHPRESS_EDITOR__?.selection.set([]);
   }, cancel);
   await frames(page);
 };

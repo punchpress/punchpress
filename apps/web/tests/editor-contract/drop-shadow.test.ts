@@ -75,7 +75,7 @@ describe("drop shadows", () => {
   test("new shadows are a hard 8/8 black shadow, and the stack caps at four", () => {
     const editor = load([rect()]);
 
-    editor.setSelectedNodes(["rect"]);
+    editor.selection.set(["rect"]);
 
     for (let index = 0; index < 5; index += 1) {
       editor.appearance.effects.add();
@@ -98,7 +98,7 @@ describe("drop shadows", () => {
   test("patches are validated and clamped, and each edit is one undo step", () => {
     const editor = load([rect("rect", { effects: [shadow("s")] })]);
 
-    editor.setSelectedNodes(["rect"]);
+    editor.selection.set(["rect"]);
     editor.appearance.effects.update(0, {
       blur: -4,
       color: "#FF0000",
@@ -123,7 +123,7 @@ describe("drop shadows", () => {
   test("a vector owns the shadow; its child paths never carry effects", () => {
     const editor = load([vector("v"), childPath("p", "v")]);
 
-    editor.setSelectedNodes(["p"]);
+    editor.selection.set(["p"]);
     editor.appearance.effects.add();
 
     expect(editor.getNode("v")?.effects).toHaveLength(1);

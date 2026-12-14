@@ -22,9 +22,9 @@ import {
 
 export const getSelectionPreviewDelta = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): Point | null => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
 
   if (!preview?.delta) {
     return null;
@@ -40,7 +40,7 @@ export const getSelectionPreviewDelta = (
 
 export const getSelectionFrameKey = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const previewDelta = getSelectionPreviewDelta(editor, nodeIds);
 
@@ -158,7 +158,7 @@ const getSelectionFrameNodeIds = (
 
 export const getSelectionTransformFrame = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds,
+  nodeIds: readonly string[] = editor.selection.ids,
   { includePreview = true } = {}
 ): NodeFrame | null => {
   const requestedNodeIds = nodeIds.filter((nodeId) =>

@@ -44,7 +44,7 @@ const appearanceDraggingShadowBenchmark: PerformanceBenchmarkDefinition = {
 
     applyEffects(editor, nodeIds, [blurShadow()]);
     positionViewport(editor, getCenteredViewport(editor, 0.21));
-    editor.setSelectedNodes(nodeIds);
+    editor.selection.set(nodeIds);
     await waitForFrames(4);
   },
 };
@@ -79,7 +79,7 @@ const createShadowScrubBenchmark = (
       applyEffects(editor, nodeIds, [blurShadow()]);
       addScrubStroke(editor, targetId);
       positionViewport(editor, getCenteredViewport(editor, 1));
-      editor.setSelectedNodes([targetId]);
+      editor.selection.set([targetId]);
       await waitForFrames(4);
       await openLayerSettings("Shadow", waitForFrames);
     },
@@ -162,7 +162,7 @@ const createShadowedGroupsDragBenchmark = (
       }
 
       positionViewport(editor, getCenteredViewport(editor, 0.21));
-      editor.setSelectedNodes(
+      editor.selection.set(
         target === "whole" ? rootGroupIds : [children[0].id]
       );
       await waitForFrames(4);
@@ -184,7 +184,7 @@ const appearanceMaxStackBenchmark: PerformanceBenchmarkDefinition = {
   label: "Appearance Max Stack (20, zoom 1–6400%)",
   setup: async ({ editor, options, waitForFrame, waitForFrames }) => {
     await loadMaxStackScene({ editor, options, waitForFrame, waitForFrames });
-    editor.clearSelection();
+    editor.selection.clear();
 
     const host = captureViewportHost(editor);
     const focus = getMaxStackFocus(editor, getMaxStackFocusId(editor));
@@ -235,7 +235,7 @@ const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
   label: "Appearance Max Stack Export",
   setup: async (context) => {
     await loadMaxStackScene(context);
-    context.editor.clearSelection();
+    context.editor.selection.clear();
     await context.waitForFrames(4);
   },
   run: async ({ editor }) => {
@@ -268,7 +268,7 @@ const loadMaxStackScene = async ({
   const nodeIds = children.map((node) => node.id);
 
   applyMaxStack(editor, nodeIds);
-  editor.setSelectedNodes(
+  editor.selection.set(
     nodeIds.filter((nodeId) => editor.getNode(nodeId)?.type === "shape")
   );
 };

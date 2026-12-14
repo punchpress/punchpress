@@ -172,11 +172,11 @@ export class PixelSelectionCore {
 
   setPreview(preview: PixelSelectionPreview | null) {
     this.preview = preview;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   subscribe(listener: () => void) {
-    return this.editor.subscribeInteractionPreview(listener);
+    return this.editor.selection.preview.subscribeInteraction(listener);
   }
 
   set(mask: SelectionMask | null, options: PixelSelectionCommitOptions = {}) {
@@ -232,7 +232,7 @@ export class PixelSelectionCore {
     this.preview = null;
     this.transform.cancel();
     this.quickMask.reset();
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   protected fitsPlane(selection: PixelSelection) {
@@ -270,7 +270,7 @@ export class PixelSelectionCore {
     if (!state.quickMask) {
       this.quickMask.reset();
     }
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   private dropOrphans() {

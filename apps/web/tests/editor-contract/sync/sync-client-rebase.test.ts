@@ -131,7 +131,7 @@ test("a rebase whose own changes no longer apply rolls back and rehydrates from 
   });
 
   editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
-  const localId = editor.selectedNodeId as string;
+  const localId = editor.selection.id as string;
   const remoteRecord = { ...editor.store.get(localId), id: "remote-shape" };
   client.flush().catch(() => undefined);
 

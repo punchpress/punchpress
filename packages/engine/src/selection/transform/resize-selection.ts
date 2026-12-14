@@ -30,7 +30,7 @@ export const resizeSelectionFromCorner = (
   editor: Editor,
   { corner = "se", scale = 1 }: { corner?: ResizeCorner; scale?: number } = {}
 ) => {
-  const requestedSelectedNodeIds = editor.selectedNodeIds.filter(
+  const requestedSelectedNodeIds = editor.selection.ids.filter(
     (nodeId: string) => editor.getNode(nodeId)
   );
   const effectiveSelectedNodeIds = editor.getEffectiveSelectionNodeIds();
@@ -94,8 +94,8 @@ export const resizeSelectionFromCorner = (
   const selectionNodeIds =
     effectiveSelectedNodeIds.length > 0
       ? effectiveSelectedNodeIds
-      : editor.selectedNodeIds;
-  const effectiveSelectionBounds = editor.getSelectionBounds(selectionNodeIds);
+      : editor.selection.ids;
+  const effectiveSelectionBounds = editor.selection.getBounds(selectionNodeIds);
 
   if (!effectiveSelectionBounds) {
     return [];

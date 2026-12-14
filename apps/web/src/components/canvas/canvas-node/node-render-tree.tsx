@@ -75,7 +75,7 @@ export const getGroupNodeRenderTree = (
             ...fallbackText,
             ...editor.appearance.getNodePrimaryPaint(childNode),
             effects: editor.appearance.effects.getLeafPresentation(
-              editor.getPaintNode(childNode.id) || childNode,
+              editor.selection.colors.getPaintNode(childNode.id) || childNode,
               geometry ??
                 ({
                   bbox: editor.getNodeRenderFrame(childNode.id)?.bounds ?? null,
@@ -117,12 +117,12 @@ export const getGroupNodeRenderTree = (
       return [
         {
           effects: editor.appearance.effects.getLeafPresentation(
-            editor.getPaintNode(childNode.id) || childNode,
+            editor.selection.colors.getPaintNode(childNode.id) || childNode,
             geometry
           ),
           key: childNode.id,
           objects: editor.appearance.buildObjects(
-            editor.getPaintNode(childNode.id),
+            editor.selection.colors.getPaintNode(childNode.id),
             geometry
           ),
           opacity: getNodeOpacity(childNode),

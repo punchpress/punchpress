@@ -21,7 +21,7 @@ export const canConvertShapeToPath = (
 
 export const convertShapeToPath = (
   editor: Editor,
-  nodeId: string | null = editor.selectedNodeId
+  nodeId: string | null = editor.selection.id
 ) => {
   if (!(nodeId && canConvertShapeToPath(editor, nodeId))) {
     return false;
@@ -39,7 +39,7 @@ export const convertShapeToPath = (
 
   editor.run(() => {
     editor.getState().replaceNodeBlocks([nodeId], [pathNode]);
-    editor.setSelectedNodes([pathNode.id]);
+    editor.selection.set([pathNode.id]);
   });
 
   return true;

@@ -151,7 +151,7 @@ function createTextDragBenchmark({
           nodes as Parameters<typeof createPunchFileFromNodes>[0]
         )
       );
-      editor.setSelectedNodes(nodes.map((node) => node.id));
+      editor.selection.set(nodes.map((node) => node.id));
       await waitForFrame();
       await waitForGeometryReady(
         editor,
@@ -161,8 +161,8 @@ function createTextDragBenchmark({
       await waitForFrames(2);
     },
     run: async ({ editor, options, waitForFrame }) => {
-      const dragSession = editor.beginSelectionDrag({
-        nodeIds: editor.selectedNodeIds,
+      const dragSession = editor.selection.transform.beginDrag({
+        nodeIds: editor.selection.ids,
       });
 
       if (!dragSession) {
@@ -173,13 +173,13 @@ function createTextDragBenchmark({
         for (let index = 0; index < options.frames; index += 1) {
           await waitForFrame();
 
-          editor.updateSelectionDrag(dragSession, {
+          editor.selection.transform.updateDrag(dragSession, {
             delta: getDragDelta(index, options),
             queueRefresh: true,
           });
         }
       } finally {
-        editor.endSelectionDrag(dragSession);
+        editor.selection.transform.endDrag(dragSession);
       }
     },
     usesScratchDocument: true,

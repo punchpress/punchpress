@@ -110,7 +110,7 @@ describe("vector point delete", () => {
     const node = createPathNode(createRectangleContour());
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -132,7 +132,7 @@ describe("vector point delete", () => {
 
     expect(nextNode.closed).toBe(true);
     expect(nextNode.segments).toHaveLength(3);
-    expect(editor.selectedNodeId).toBe(node.id);
+    expect(editor.selection.id).toBe(node.id);
     expect(editor.pathEditingNodeId).toBe(node.id);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
@@ -145,7 +145,7 @@ describe("vector point delete", () => {
     const node = createPathNode(createOpenLineContour());
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -176,7 +176,7 @@ describe("vector point delete", () => {
     const node = createPathNode(createRectangleContour());
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints(
       [
@@ -203,7 +203,7 @@ describe("vector point delete", () => {
     });
 
     expect(editor.getNode(node.id)).toBeNull();
-    expect(editor.selectedNodeId).toBeNull();
+    expect(editor.selection.id).toBeNull();
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoints).toEqual([]);
     expect(editor.pathEditingPoint).toBeNull();
@@ -224,7 +224,7 @@ describe("vector point delete", () => {
     });
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -234,7 +234,7 @@ describe("vector point delete", () => {
     pressDelete(editor);
 
     expect(editor.getNode(node.id)).toBeNull();
-    expect(editor.selectedNodeId).toBeNull();
+    expect(editor.selection.id).toBeNull();
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoint).toBeNull();
   });

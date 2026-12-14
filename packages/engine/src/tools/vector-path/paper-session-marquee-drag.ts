@@ -106,7 +106,7 @@ export const createPaperSessionMarqueeDragController = ({
       return;
     }
 
-    editor.select(hoveredNodeId);
+    editor.selection.select(hoveredNodeId);
   };
 
   return {

@@ -126,8 +126,8 @@ const readPointerTargets = (page) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     return {
-      hovered: editor?.hoveredNodeId ?? null,
-      selected: editor?.selectedNodeIds ?? [],
+      hovered: editor?.selection.hoveredNodeId ?? null,
+      selected: editor?.selection.ids ?? [],
     };
   });
 };

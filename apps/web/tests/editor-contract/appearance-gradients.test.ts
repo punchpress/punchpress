@@ -183,7 +183,7 @@ describe("linear gradients", () => {
         width: 200,
       },
     ] as never);
-    editor.setSelectedNodes(["s"]);
+    editor.selection.set(["s"]);
     editor.appearance.setPaintKind(
       { index: 0, list: "fills" },
       "linear-gradient"
@@ -259,7 +259,7 @@ describe("linear gradients", () => {
       square("first", 0),
       last,
     ] as never);
-    editor.setSelectedNodes(["last"]);
+    editor.selection.set(["last"]);
     editor.appearance.setGradientAngle({ index: 0, list: "fills" }, 45);
 
     const [object] = getObjects(editor, "vector");
@@ -279,7 +279,7 @@ describe("linear gradients", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([gradientShape("g")] as never);
-    editor.setSelectedNodes(["g"]);
+    editor.selection.set(["g"]);
     editor.appearance.updateLayer(
       { index: 0, list: "fills" },
       {
@@ -350,15 +350,18 @@ describe("linear gradients", () => {
       .getState()
       .loadNodes([gradientShape("a", twoReds), gradientShape("b")] as never);
 
-    const colors = editor.getSelectionPropertiesSnapshot(["a", "b"])
+    const colors = editor.selection.getPropertiesSnapshot(["a", "b"])
       .selectionProperties.selectionColors;
     const opaqueRed = colors.find((color) => color.value === "#ff0000");
-    const session = editor.beginSelectionColorChange(opaqueRed?.id, ["a", "b"]);
+    const session = editor.selection.colors.beginChange(opaqueRed?.id, [
+      "a",
+      "b",
+    ]);
 
-    editor.updateSelectionColorChange(session, "#00ff00");
+    editor.selection.colors.updateChange(session, "#00ff00");
 
     const previewStops =
-      editor.getPaintNode("a").appearance.fills[0].paint.stops;
+      editor.selection.colors.getPaintNode("a").appearance.fills[0].paint.stops;
 
     expect(previewStops.map((stop) => stop.color)).toEqual([
       "#00ff00",
@@ -368,7 +371,7 @@ describe("linear gradients", () => {
       "#ff0000"
     );
 
-    editor.commitSelectionColorChange(session, "#00ff00");
+    editor.selection.colors.commitChange(session, "#00ff00");
     expect(
       editor.getNode("a")?.appearance.fills[0].paint.stops.map((s) => s.color)
     ).toEqual(["#00ff00", "#ff0000"]);

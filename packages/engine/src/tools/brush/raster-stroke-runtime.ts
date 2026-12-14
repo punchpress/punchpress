@@ -86,7 +86,7 @@ export class RasterStrokeRuntime {
 
       const session = makeRasterSessionIdempotent(strokeSession);
       this.activeSession = session;
-      this.editor.notifyInteractionPreviewChanged();
+      this.editor.selection.preview.notifyInteractionChanged();
       return session;
     });
   }
@@ -98,7 +98,7 @@ export class RasterStrokeRuntime {
         session
     ) {
       this.activeSession = null;
-      this.editor.notifyInteractionPreviewChanged();
+      this.editor.selection.preview.notifyInteractionChanged();
     }
   }
 

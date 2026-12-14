@@ -45,7 +45,7 @@ describe("shape convert to path", () => {
     const node = createRoundedPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(editor.canConvertShapeToPath(node.id)).toBe(true);
@@ -73,6 +73,6 @@ describe("shape convert to path", () => {
     expect(pathNode.segments).toHaveLength(8);
     expect(pathNode.segments.some(hasBezierHandle)).toBe(true);
     expect(editor.pathEditingNodeId).toBe(null);
-    expect(editor.selectedNodeIds).toEqual([node.id]);
+    expect(editor.selection.ids).toEqual([node.id]);
   });
 });

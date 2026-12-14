@@ -96,7 +96,7 @@ describe("comment node anchors", () => {
     }));
     expect(pinOf(editor, threadId)).toEqual({ x: 2350, y: 2840 });
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.deleteSelected();
 
     expect(editor.store.get(threadId)).toMatchObject({
@@ -133,7 +133,7 @@ describe("comment node anchors", () => {
       "Shape off centre"
     );
 
-    editor.select("board");
+    editor.selection.select("board");
     editor.deleteSelected();
 
     expect(editor.store.get(boardThread)).toMatchObject({
@@ -227,7 +227,7 @@ describe("comment node anchors", () => {
 
     expect(new Set(drawn.map((point) => point.x)).size).toBe(3);
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.deleteSelected();
 
     expect(

@@ -125,7 +125,7 @@ function SelectPopup({
       window.clearTimeout(popupDismissSuppressionTimeoutRef.current);
     }
 
-    selectionBeforePopupInteractionRef.current = [...editor.selectedNodeIds];
+    selectionBeforePopupInteractionRef.current = [...editor.selection.ids];
 
     const handlePointerInteractionEnd = () => {
       const handleSuppressedClick = (clickEvent: MouseEvent) => {
@@ -146,10 +146,10 @@ function SelectPopup({
       document.addEventListener("click", handleSuppressedClick, true);
       window.setTimeout(() => {
         if (
-          editor.selectedNodeIds.length === 0 &&
+          editor.selection.ids.length === 0 &&
           selectionBeforePopupInteractionRef.current.length > 0
         ) {
-          editor.setSelectedNodes(selectionBeforePopupInteractionRef.current);
+          editor.selection.set(selectionBeforePopupInteractionRef.current);
         }
       }, 0);
       popupDismissSuppressionTimeoutRef.current = window.setTimeout(() => {

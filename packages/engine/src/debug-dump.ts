@@ -39,7 +39,7 @@ export const getEditorDebugDump = (editor: Editor) => {
       pathPoints: state.pathEditingPoints,
       text: state.editingText,
     },
-    hoveredNodeId: editor.hoveredNodeId,
+    hoveredNodeId: editor.selection.hoveredNodeId,
     nodes: editor.nodes.map((node: NodeDocument) => {
       const geometry = editor.getNodeGeometry(node.id);
       const renderFrame = editor.getNodeRenderFrame(node.id);
@@ -158,12 +158,12 @@ export const getEditorDebugDump = (editor: Editor) => {
       };
     }),
     selection: {
-      bounds: toBounds(editor.getSelectionBounds(state.selectedNodeIds)),
+      bounds: toBounds(editor.selection.getBounds(state.selectedNodeIds)),
       frameKey: editor.getSelectionFrameKey(state.selectedNodeIds),
       handleRects: getSelectionHandleRects(editor),
       ids: [...state.selectedNodeIds],
-      previewDelta: editor.selectionDragPreview?.delta || null,
-      primaryId: editor.selectedNodeId,
+      previewDelta: editor.selection.preview.drag?.delta || null,
+      primaryId: editor.selection.id,
     },
     nextShapeKind: state.nextShapeKind,
     tool: state.activeTool,

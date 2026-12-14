@@ -23,7 +23,7 @@ export const getLayerPreviewEffects = (
   layerEffects: EffectPresentation | null
 ): EffectPresentation | null => {
   const effects = withSelectionColorPreview(editor, layerId, layerEffects);
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
 
   if (!(
     effects &&
@@ -53,7 +53,7 @@ export const getLayerPreviewClip = (
   layerId: string,
   clip: Bounds | null
 ): Bounds | null => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
 
   if (
     !(clip && preview?.delta && preview.nodeIdSet?.has(layerId)) ||
@@ -75,7 +75,7 @@ const withSelectionColorPreview = (
   }
 
   const node = editor.getNode(layerId);
-  const paintNode = editor.getPaintNode(layerId);
+  const paintNode = editor.selection.colors.getPaintNode(layerId);
 
   if (!node || paintNode === node) {
     return effects;

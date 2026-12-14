@@ -899,7 +899,7 @@ test(
       ];
 
       editor.insertNodes(nodes);
-      editor.setSelectedNodes(["imported-svg"]);
+      editor.selection.set(["imported-svg"]);
 
       return editor.getDebugDump();
     });
@@ -975,10 +975,12 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const session = editor.beginRotateSelection({ nodeId: "imported-svg" });
+      const session = editor.selection.transform.beginRotate({
+        nodeId: "imported-svg",
+      });
 
       window.__PUNCHPRESS_E2E_ROTATE_SESSION__ = session;
-      editor.updateRotateSelection(session, { deltaRotation: 30 });
+      editor.selection.transform.updateRotate(session, { deltaRotation: 30 });
     });
 
     const activeMetrics = await readPathMetrics();
@@ -1006,7 +1008,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
       const session = window.__PUNCHPRESS_E2E_ROTATE_SESSION__;
 
-      editor.commitRotateSelection(session);
+      editor.selection.transform.commitRotate(session);
       window.__PUNCHPRESS_E2E_ROTATE_SESSION__ = null;
     });
 
@@ -1049,20 +1051,20 @@ test(
     expect(importedGroup).not.toBeNull();
 
     await page.evaluate((nodeId) => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId]);
+      window.__PUNCHPRESS_EDITOR__?.selection.set([nodeId]);
     }, importedGroup?.id);
     await zoomOut(page, 10);
 
     const sessionCreated = await page.evaluate((nodeId) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const session = editor?.beginRotateSelection({ nodeId });
+      const session = editor?.selection.transform.beginRotate({ nodeId });
 
       if (!(editor && session)) {
         return false;
       }
 
-      editor.updateRotateSelection(session, { deltaRotation: 30 });
-      editor.commitRotateSelection(session);
+      editor.selection.transform.updateRotate(session, { deltaRotation: 30 });
+      editor.selection.transform.commitRotate(session);
       return true;
     }, importedGroup?.id);
 
@@ -1181,10 +1183,10 @@ test(
         return;
       }
 
-      editor.setSelectedNodes([nodeId]);
-      const session = editor.beginRotateSelection({ nodeId });
-      editor.updateRotateSelection(session, { deltaRotation: 30 });
-      editor.commitRotateSelection(session);
+      editor.selection.set([nodeId]);
+      const session = editor.selection.transform.beginRotate({ nodeId });
+      editor.selection.transform.updateRotate(session, { deltaRotation: 30 });
+      editor.selection.transform.commitRotate(session);
     }, importedGroup?.id);
     await zoomOut(page, 8);
 
@@ -1192,7 +1194,7 @@ test(
     const beforeRenderedAngle = await getRenderedSelectionTopEdgeAngle(page);
 
     await page.evaluate(() => {
-      void window.__PUNCHPRESS_EDITOR__?.resizeSelectionFromCorner({
+      void window.__PUNCHPRESS_EDITOR__?.selection.transform.resizeFromCorner({
         corner: "se",
         scale: 1.08,
       });

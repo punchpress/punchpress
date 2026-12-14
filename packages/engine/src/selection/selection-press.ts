@@ -40,18 +40,18 @@ export const clickInsideSelection = (
   }
 
   if (shiftKey) {
-    editor.toggleSelection(targetNodeId);
+    editor.selection.toggle(targetNodeId);
     return true;
   }
 
   if (
-    editor.selectedNodeIds.length === 1 &&
-    editor.selectedNodeIds[0] === targetNodeId
+    editor.selection.ids.length === 1 &&
+    editor.selection.ids[0] === targetNodeId
   ) {
     return false;
   }
 
-  editor.select(targetNodeId);
+  editor.selection.select(targetNodeId);
   return true;
 };
 
@@ -201,7 +201,7 @@ const isVisibleChildPaintedAt = (
 };
 
 const isDrilledVector = (editor: Editor, node: NodeDocument) => {
-  const focusedGroupId = editor.focusedGroupId;
+  const focusedGroupId = editor.selection.focusedGroupId;
 
   return (
     node.type === "vector" &&
@@ -225,7 +225,7 @@ const isInsideFrame = (editor: Editor, frameNodeId: string, point: Point) => {
 };
 
 const isSelectionInkHit = (editor: Editor, point: Point) => {
-  return editor.selectedNodeIds.some((nodeId: string) => {
+  return editor.selection.ids.some((nodeId: string) => {
     if (isNodePaintedAt(editor, nodeId, point)) {
       return true;
     }

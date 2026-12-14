@@ -16,7 +16,7 @@ test("a remote delete of the text being edited ends the edit's history step", ()
   expect(editor.history.hasOpenStep).toBe(false);
 
   editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
-  const shapeId = editor.selectedNodeId as string;
+  const shapeId = editor.selection.id as string;
   editor.history.undo();
 
   expect(editor.getNode(shapeId)).toBe(null);

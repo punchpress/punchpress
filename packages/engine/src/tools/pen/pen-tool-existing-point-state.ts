@@ -38,7 +38,7 @@ export const startExistingPointAction = (
     (isPenEditableNode(node) ? node : null) ||
     getExistingPointActionNode(
       tool.editor,
-      tool.editor.pathEditingNodeId || tool.editor.selectedNodeId
+      tool.editor.pathEditingNodeId || tool.editor.selection.id
     );
 
   if (!targetNode) {
@@ -174,6 +174,6 @@ export const completeDeletePointPlacement = (
   }
 
   tool.idleHoverTarget = null;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };

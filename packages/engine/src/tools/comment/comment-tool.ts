@@ -95,7 +95,7 @@ export class CommentTool extends Tool {
 
   private getClickAnchor(point: Point, isPrecise: boolean) {
     const nodeId =
-      this.editor.getNodeIdAtPoint(point) ??
+      this.editor.selection.getNodeIdAtPoint(point) ??
       findFrameAt(this.editor, { ...point, h: 0, w: 0 })?.id;
 
     return nodeId

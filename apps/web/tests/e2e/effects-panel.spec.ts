@@ -93,7 +93,7 @@ const getEffects = (page: Page, nodeId = SHAPE_ID) => {
 
 const select = (page: Page, nodeId: string) => {
   return page.evaluate((id) => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([id]);
+    window.__PUNCHPRESS_EDITOR__?.selection.set([id]);
   }, nodeId);
 };
 
@@ -276,7 +276,7 @@ test(
       .click();
     await page.getByRole("button", { name: "Hard shadow" }).click();
     await page.evaluate((nodeId) => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId, "panel-group"]);
+      window.__PUNCHPRESS_EDITOR__?.selection.set([nodeId, "panel-group"]);
     }, SHAPE_ID);
 
     await page

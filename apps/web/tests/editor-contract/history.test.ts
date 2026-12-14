@@ -34,7 +34,7 @@ describe("Editor history", () => {
 
     createTextNode(editor, { text: "before save", x: 10, y: 10 });
     const checkpoint = editor.createDocumentSaveCheckpoint();
-    editor.moveSelectionBy({ x: 20, y: 0 });
+    editor.selection.transform.moveBy({ x: 20, y: 0 });
 
     editor.markDocumentSaved(checkpoint);
 
@@ -103,7 +103,7 @@ describe("Editor history", () => {
 
     const beforeDump = editor.getDebugDump();
     const beforeNode = getDebugNode(beforeDump, nodeId);
-    const moveSession = editor.beginMoveSelection({ nodeId });
+    const moveSession = editor.selection.transform.beginMove({ nodeId });
 
     if (!(moveSession && beforeNode.frame)) {
       throw new Error("Expected a move session and frame");
@@ -119,15 +119,15 @@ describe("Editor history", () => {
 
     expect(editor.history.hasOpenStep).toBe(true);
 
-    editor.updateMoveSelection(moveSession, {
+    editor.selection.transform.updateMove(moveSession, {
       left: beforeNode.frame.bounds.minX + 70,
       top: beforeNode.frame.bounds.minY + 45,
     });
-    editor.updateMoveSelection(moveSession, {
+    editor.selection.transform.updateMove(moveSession, {
       left: beforeNode.frame.bounds.minX + 140,
       top: beforeNode.frame.bounds.minY + 80,
     });
-    editor.commitMoveSelection(moveSession);
+    editor.selection.transform.commitMove(moveSession);
     editor.history.commit(historyMark);
     expect(editor.history.hasOpenStep).toBe(false);
 
@@ -168,7 +168,7 @@ describe("Editor history", () => {
       throw new Error("Expected a history mark");
     }
 
-    editor.moveSelectionBy({
+    editor.selection.transform.moveBy({
       x: 90,
       y: 55,
     });
@@ -206,11 +206,11 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };
 
 const getDebugNode = (dump, nodeId) => {

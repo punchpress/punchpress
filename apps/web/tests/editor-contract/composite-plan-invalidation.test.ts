@@ -44,7 +44,7 @@ const createEditor = (nodes: unknown[]) => {
 };
 
 const hideAll = (editor: Editor, nodeId: string) => {
-  editor.select(nodeId);
+  editor.selection.select(nodeId);
   editor.appearance.masks.add("hide");
 };
 

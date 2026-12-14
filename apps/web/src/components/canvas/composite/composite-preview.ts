@@ -4,7 +4,7 @@ export const getUnitNodes = (unit: CompositeUnit): CompositeNode[] =>
   unit.kind === "node" ? [unit.node] : [unit.base, ...unit.clipped];
 
 export const getCompositePreview = (editor: Editor, unit: CompositeUnit) => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
 
   if (!preview) {
     return null;
@@ -47,7 +47,7 @@ export const getCompositePreview = (editor: Editor, unit: CompositeUnit) => {
 };
 
 const getPreviewNodeIds = (
-  preview: NonNullable<Editor["selectionDragPreview"]>
+  preview: NonNullable<Editor["selection"]["preview"]["drag"]>
 ): string[] => [
   ...(preview.nodeIds ?? []),
   ...(preview.resize ? (preview.effectiveNodeIdSet ?? []) : []),
@@ -80,7 +80,7 @@ const hasAncestorIn = (
 };
 
 const getPreviewMatrix = (
-  preview: NonNullable<Editor["selectionDragPreview"]>
+  preview: NonNullable<Editor["selection"]["preview"]["drag"]>
 ): DOMMatrix | null => {
   if (preview.resize) {
     const { anchorCanvas: anchor, scale } = preview.resize;

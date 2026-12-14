@@ -24,11 +24,11 @@ const selectDirectNode = (
   }
 
   if (
-    editor.focusedGroupId &&
-    nodeId !== editor.focusedGroupId &&
-    !editor.isDescendantOf(nodeId, editor.focusedGroupId)
+    editor.selection.focusedGroupId &&
+    nodeId !== editor.selection.focusedGroupId &&
+    !editor.isDescendantOf(nodeId, editor.selection.focusedGroupId)
   ) {
-    editor.setFocusedGroup(null);
+    editor.selection.setFocusedGroup(null);
   }
 
   editor.getState().selectNode(nodeId);
@@ -36,7 +36,7 @@ const selectDirectNode = (
 
 export const startPathEditing = (
   editor: Editor,
-  nodeId: string | null = editor.selectedNodeId
+  nodeId: string | null = editor.selection.id
 ) => {
   const targetNodeId = editor.getPathEditingEntryNodeId(nodeId);
 
@@ -47,7 +47,7 @@ export const startPathEditing = (
     return false;
   }
 
-  if (!editor.isSelected(targetNodeId)) {
+  if (!editor.selection.isSelected(targetNodeId)) {
     selectDirectNode(editor, targetNodeId);
   }
 
@@ -66,8 +66,8 @@ export const stopPathEditing = (editor: Editor) => {
   const selectionOwnerNodeId =
     editor.getPathEditingVisualOwnerNodeId(pathEditingNodeId);
   const shouldRestoreSelectionOwner =
-    editor.selectedNodeIds.length === 1 &&
-    editor.selectedNodeId === pathEditingNodeId &&
+    editor.selection.ids.length === 1 &&
+    editor.selection.id === pathEditingNodeId &&
     selectionOwnerNodeId &&
     selectionOwnerNodeId !== pathEditingNodeId;
 
@@ -76,7 +76,7 @@ export const stopPathEditing = (editor: Editor) => {
   applyInteractionState(editor, exitPathEditingInteractionState());
 
   if (shouldRestoreSelectionOwner) {
-    editor.select(selectionOwnerNodeId);
+    editor.selection.select(selectionOwnerNodeId);
   }
 
   return true;

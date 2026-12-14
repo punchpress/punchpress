@@ -46,7 +46,7 @@ const createPhotoEditor = (size = 100) => {
       width: size,
     },
   ] as never);
-  editor.select("photo");
+  editor.selection.select("photo");
   return editor;
 };
 
@@ -310,7 +310,7 @@ test("a shape's first mask stroke allocates its ink plus a 64-unit margin", asyn
     transform: { ...IDENTITY, x: 200, y: 100 },
   };
   editor.getState().loadNodes([shape] as never);
-  editor.select("badge");
+  editor.selection.select("badge");
   editor.appearance.masks.add("hide");
   const bbox = editor.getNodeGeometry("badge").bbox;
   editor.setActiveTool("brush");
@@ -348,7 +348,7 @@ describe("copies keep unsaved mask strokes", () => {
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
 
     editor.duplicate("photo");
-    const [copyId] = editor.selectedNodeIds;
+    const [copyId] = editor.selection.ids;
     editor.appearance.masks.edit("mask", "photo");
     await paint(editor, "#FFFFFF", [{ x: 20, y: 20 }]);
 
@@ -367,7 +367,7 @@ describe("copies keep unsaved mask strokes", () => {
 
     target.pasteClipboardContent(content);
 
-    const [pastedId] = target.selectedNodeIds;
+    const [pastedId] = target.selection.ids;
     expect(maskValueOf(target, pastedId, 50, 50)).toBe(255);
     expect(maskValueOf(target, pastedId, 10, 10)).toBe(0);
   });
@@ -408,7 +408,7 @@ test("a vector drawing child paths takes mask strokes and has thumbnails", async
     triangle("left", 180),
     triangle("right", 380),
   ] as never);
-  editor.select("badge");
+  editor.selection.select("badge");
   editor.appearance.masks.add("hide");
   editor.setActiveTool("brush");
   editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
@@ -493,7 +493,7 @@ describe("images the editor must decode first", () => {
         width: 2,
       },
     ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([255, 0, 255, 0]),
@@ -558,7 +558,7 @@ describe("images the editor must decode first", () => {
         src: `http://localhost:${server.port}/photo.png`,
       },
     ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     try {
       expect(await editor.appearance.masks.add("transparency")).toBe(true);
@@ -600,7 +600,7 @@ describe("images the editor must decode first", () => {
         },
       },
     ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     editor.appearance.masks.set({ linked: true });
 
@@ -645,7 +645,7 @@ describe("linked image masks follow the image's plane", () => {
       .loadNodes([
         { ...createPhotoEditor(10).getNode("photo"), id: "photo" },
       ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([255, 255, 255, 255]),

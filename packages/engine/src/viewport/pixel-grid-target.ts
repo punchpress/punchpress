@@ -18,8 +18,8 @@ export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
     !activeNode ||
     !editor.isNodeEffectivelyVisible(activeNode.id) ||
     editor.raster?.getResizeState?.(activeNode.id) ||
-    (editor.selectionDragPreview?.resize &&
-      editor.selectionDragPreview.nodeIds?.includes(activeNode.id))
+    (editor.selection.preview.drag?.resize &&
+      editor.selection.preview.drag.nodeIds?.includes(activeNode.id))
   ) {
     return null;
   }

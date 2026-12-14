@@ -248,7 +248,7 @@ export const editorNodeQueriesSlice: EditorNodeQueriesSlice & ThisType<Editor> =
     getSelectionTransformFrame(nodeIds, options) {
       return getEditorSelectionTransformFrame(
         this,
-        nodeIds ?? this.selectedNodeIds,
+        nodeIds ?? this.selection.ids,
         options
       );
     },
@@ -256,11 +256,11 @@ export const editorNodeQueriesSlice: EditorNodeQueriesSlice & ThisType<Editor> =
     getSelectionPreviewDelta(nodeIds) {
       return getEditorSelectionPreviewDelta(
         this,
-        nodeIds ?? this.selectedNodeIds
+        nodeIds ?? this.selection.ids
       );
     },
 
     getSelectionFrameKey(nodeIds) {
-      return getEditorSelectionFrameKey(this, nodeIds ?? this.selectedNodeIds);
+      return getEditorSelectionFrameKey(this, nodeIds ?? this.selection.ids);
     },
   };

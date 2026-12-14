@@ -27,7 +27,7 @@ export const LayerContourListRow = ({
   );
 
   const handleSelect = () => {
-    editor.select(nodeId);
+    editor.selection.select(nodeId);
     if (editor.startPathEditing(nodeId)) {
       editor.setActiveTool("node");
     }

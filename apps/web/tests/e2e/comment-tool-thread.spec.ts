@@ -152,7 +152,7 @@ test(
     await page.keyboard.press("Escape");
     await expect(popover).toHaveCount(0);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.selectedNodeIds)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__.selection.ids)
     ).toEqual(["star-node"]);
 
     await pin(page, 1).click();

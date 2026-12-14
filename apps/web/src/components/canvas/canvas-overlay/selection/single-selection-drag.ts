@@ -40,7 +40,7 @@ export const startSingleSelectionDrag = ({
   }
 
   if (
-    editor.getSelectionPressIntent(startCanvasPoint) === "exit-path-editing"
+    editor.selection.getPressIntent(startCanvasPoint) === "exit-path-editing"
   ) {
     event.preventDefault();
     event.stopPropagation();
@@ -73,10 +73,11 @@ export const startSingleSelectionDrag = ({
     x: event.clientX,
     y: event.clientY,
   };
-  let dragSession: ReturnType<typeof editor.beginSelectionDrag> = null;
+  let dragSession: ReturnType<typeof editor.selection.transform.beginDrag> =
+    null;
   let didMove = false;
   const beginDragSession = () => {
-    dragSession ??= editor.beginSelectionDrag({
+    dragSession ??= editor.selection.transform.beginDrag({
       duplicate: event.altKey,
       nodeId,
     });
@@ -88,7 +89,7 @@ export const startSingleSelectionDrag = ({
       const nextDragSession = beginDragSession();
 
       if (nextDragSession) {
-        editor.updateSelectionDrag(nextDragSession, {
+        editor.selection.transform.updateDrag(nextDragSession, {
           delta: { x: 0, y: 0 },
         });
       }
@@ -123,7 +124,7 @@ export const startSingleSelectionDrag = ({
       return;
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       lockAxis: moveEvent.shiftKey,
       offset: {
         x: nextCanvasPoint.x - startCanvasPoint.x,
@@ -137,11 +138,13 @@ export const startSingleSelectionDrag = ({
     window.cancelAnimationFrame(prewarmFrameId);
 
     if (dragSession) {
-      editor.endSelectionDrag(dragSession, { cancel: cancel || !didMove });
+      editor.selection.transform.endDrag(dragSession, {
+        cancel: cancel || !didMove,
+      });
     }
 
     if (!(cancel || didMove)) {
-      editor.clickInsideSelection(startCanvasPoint, {
+      editor.selection.clickInside(startCanvasPoint, {
         shiftKey: event.shiftKey,
       });
     }

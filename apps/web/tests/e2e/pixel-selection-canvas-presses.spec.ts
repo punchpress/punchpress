@@ -48,7 +48,7 @@ const openRasterDocument = async (page: Page) => {
   await resetViewport(page);
   await setViewport(page, { x: 0, y: 0, zoom: 1 });
   await page.evaluate(
-    (id) => window.__PUNCHPRESS_EDITOR__?.select(id),
+    (id) => window.__PUNCHPRESS_EDITOR__?.selection.select(id),
     RASTER_ID
   );
 

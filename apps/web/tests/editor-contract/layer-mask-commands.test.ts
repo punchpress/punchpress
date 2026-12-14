@@ -49,7 +49,7 @@ const clippedIds = (editor: Editor) =>
 describe("layer mask commands", () => {
   test("Hide All saves an unpainted mask and targets it for painting", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     expect(editor.appearance.masks.add("hide")).toBe(true);
 
@@ -72,7 +72,7 @@ describe("layer mask commands", () => {
 
   test("delete is one undo step and redo removes the mask again", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("reveal");
 
     editor.appearance.masks.delete();
@@ -91,7 +91,7 @@ describe("layer mask commands", () => {
 
   test("invert turns Reveal All into Hide All", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("reveal");
 
     editor.appearance.masks.invert();
@@ -105,7 +105,7 @@ describe("layer mask commands", () => {
     const editor = createEditor([
       image("photo", { transform: { ...IDENTITY, x: 100, y: 50 } }),
     ]);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     editor.appearance.masks.add({
       coverage: {
@@ -129,7 +129,7 @@ describe("layer mask commands", () => {
 describe("mask edit target and view", () => {
   test("undo and redo keep the mask targeted and viewed", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
     editor.appearance.masks.view("photo");
     editor.appearance.masks.set({ feather: 4 });
@@ -153,11 +153,11 @@ describe("mask edit target and view", () => {
 
   test("choosing another layer returns the target to content for good", () => {
     const editor = createEditor([image("photo"), image("logo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
 
-    editor.select("logo");
-    editor.select("photo");
+    editor.selection.select("logo");
+    editor.selection.select("photo");
 
     expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
@@ -167,7 +167,7 @@ describe("mask edit target and view", () => {
 
   test("deleting the mask drops the stored target; undo leaves content targeted", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
     editor.appearance.masks.view("photo");
 
@@ -184,7 +184,7 @@ describe("mask edit target and view", () => {
 
   test("editing the content leaves the mask view", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
     editor.appearance.masks.view("photo");
 
@@ -205,7 +205,7 @@ describe("link", () => {
         transform: { rotation: 90, scaleX: 1, scaleY: 1, x: 20, y: 30 },
       }),
     ]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add("hide");
 
     editor.appearance.masks.set({ linked: false });
@@ -228,7 +228,7 @@ describe("link", () => {
 
   test("relinking after the layer moved resamples the pixels where they stayed", () => {
     const editor = createEditor([image("photo")]);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([255]),
@@ -356,7 +356,7 @@ describe("clipping", () => {
 
     editor.duplicate("texture");
 
-    expect(clippedIds(editor)).toEqual(["texture", editor.selectedNodeIds[0]]);
+    expect(clippedIds(editor)).toEqual(["texture", editor.selection.ids[0]]);
   });
 
   test("a clipped layer pasted with nothing below it pastes unclipped", () => {
@@ -364,7 +364,7 @@ describe("clipping", () => {
       image("base"),
       image("texture", { clipped: true }),
     ]);
-    source.select("texture");
+    source.selection.select("texture");
     const target = createEditor([]);
 
     target.pasteClipboardContent(source.copySelection());

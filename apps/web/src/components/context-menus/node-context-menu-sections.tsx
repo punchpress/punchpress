@@ -204,14 +204,22 @@ export const FlipNodeContextMenuItems = ({
 
   return (
     <>
-      <ContextMenuItem onClick={() => editor.flip("horizontal", targetNodeIds)}>
+      <ContextMenuItem
+        onClick={() =>
+          editor.selection.transform.flip("horizontal", targetNodeIds)
+        }
+      >
         <LayerGlyph icon={FlipHorizontalIcon} strokeWidth={1.7} />
         Flip horizontal
         <ContextMenuShortcut>
           {LAYER_SHORTCUTS.flipHorizontal}
         </ContextMenuShortcut>
       </ContextMenuItem>
-      <ContextMenuItem onClick={() => editor.flip("vertical", targetNodeIds)}>
+      <ContextMenuItem
+        onClick={() =>
+          editor.selection.transform.flip("vertical", targetNodeIds)
+        }
+      >
         <LayerGlyph icon={FlipVerticalIcon} strokeWidth={1.7} />
         Flip vertical
         <ContextMenuShortcut>

@@ -40,7 +40,7 @@ export const beginMoveSelection = (
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
       : null) ||
-    editor.selectedNodeIds;
+    editor.selection.ids;
   const resolvedNodeIds: string[] = [
     ...new Set<string>(
       editor
@@ -132,7 +132,7 @@ const setMoveSelectionPreview = (
       return;
     }
 
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: resolvedDelta,
       effectiveNodeIdSet: session.effectiveNodeIdSet,
       nodeIdSet: session.previewNodeIdSet,
@@ -153,7 +153,7 @@ export const commitMoveSelection = (
 
   const previewDelta = session.previewDelta;
 
-  editor.setSelectionDragPreview(null);
+  editor.selection.preview.setDrag(null);
 
   if (!(previewDelta && (previewDelta.x || previewDelta.y))) {
     return [];
@@ -214,11 +214,11 @@ export const updateMoveSelection = (
         ? getAxisLockedOffset(editor, session, offset)
         : offset;
       const snapped =
-        snap && editor.snappingEnabled && !lockAxis
+        snap && editor.selection.snappingEnabled && !lockAxis
           ? getSnappedMoveOffset(editor, session, lockedOffset)
           : { guides: [], offset: lockedOffset };
 
-      editor.setSnapGuides(snapped.guides);
+      editor.selection.setSnapGuides(snapped.guides);
       return setMoveSelectionPreview(editor, session, snapped.offset);
     }
 
@@ -264,7 +264,7 @@ export const moveSelectionBy = (
       return [];
     }
 
-    const maskMove = getMovableMask(editor, editor.selectedNodeIds);
+    const maskMove = getMovableMask(editor, editor.selection.ids);
 
     if (maskMove) {
       editor.run(() => placeMovedMask(editor, maskMove, { x, y }));
@@ -278,7 +278,7 @@ export const moveSelectionBy = (
           y: round(getNodeY(node) + y, 2),
         },
       }));
-      carryMasks(editor, editor.selectedNodeIds, translation(x, y));
+      carryMasks(editor, editor.selection.ids, translation(x, y));
     });
 
     return effectiveSelectedNodeIds;

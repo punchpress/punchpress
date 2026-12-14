@@ -76,7 +76,7 @@ export const useCompositePaint = (
     const repaint = () => request(null);
     const runtime = editor.rasterSurface;
     let hadRelevantDragPreview = hasRelevantDragPreview(
-      editor.selectionDragPreview,
+      editor.selection.preview.drag,
       nodes
     );
     const presentationById = new Map(
@@ -85,9 +85,9 @@ export const useCompositePaint = (
 
     const releases = [
       editor.viewport.subscribePresentation(repaint),
-      editor.subscribeSelectionDragPreview(() => {
+      editor.selection.preview.subscribeDrag(() => {
         const relevant = hasRelevantDragPreview(
-          editor.selectionDragPreview,
+          editor.selection.preview.drag,
           nodes
         );
 

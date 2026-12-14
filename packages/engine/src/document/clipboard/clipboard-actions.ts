@@ -23,14 +23,14 @@ const normalizeClipboardText = (text: unknown) => {
 };
 
 export const copySelection = (editor: Editor) => {
-  if (editor.selectedNodeIds.length === 0) {
+  if (editor.selection.ids.length === 0) {
     return null;
   }
 
   resetPasteSequence(editor);
   const content = createClipboardContentState(
     editor.getState(),
-    editor.selectedNodeIds
+    editor.selection.ids
   );
 
   return (
@@ -66,7 +66,7 @@ export const pasteClipboardContent = (
 
   editor.run(() => {
     editor.getState().pasteClipboardContent(content, offset);
-    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
+    offsetCopiedMasks(editor, editor.selection.ids, offset);
   });
 };
 
@@ -91,8 +91,8 @@ export const duplicateClipboardContent = (
       offset,
       preserveRootParents,
     });
-    copyMaskPixels(editor, content.rootNodeIds, editor.selectedNodeIds);
-    offsetCopiedMasks(editor, editor.selectedNodeIds, offset);
+    copyMaskPixels(editor, content.rootNodeIds, editor.selection.ids);
+    offsetCopiedMasks(editor, editor.selection.ids, offset);
   });
 };
 

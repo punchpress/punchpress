@@ -28,7 +28,7 @@ const CanvasNodeShell = ({
 
       return {
         contextMenuNodeId: targetNodeId,
-        isSelectionTargetSelected: editor.isSelected(targetNodeId),
+        isSelectionTargetSelected: editor.selection.isSelected(targetNodeId),
       };
     }
   );
@@ -76,8 +76,8 @@ const CanvasNodeShell = ({
               cursorClassName
             )}
             onContextMenuCapture={() => {
-              if (!editor.isSelected(contextMenuNodeId)) {
-                editor.select(contextMenuNodeId);
+              if (!editor.selection.isSelected(contextMenuNodeId)) {
+                editor.selection.select(contextMenuNodeId);
               }
             }}
             onDoubleClick={(event) => {
@@ -106,23 +106,23 @@ const CanvasNodeShell = ({
                 return;
               }
 
-              editor.setHoveredNode(
+              editor.selection.setHoveredNode(
                 getCanvasHoverNodeId(editor, event, nodeId)
               );
             }}
             onPointerLeave={() => {
-              if (!editor.hoveredNodeId) {
+              if (!editor.selection.hoveredNodeId) {
                 return;
               }
 
               const hoverTargetNodeId =
                 editor.getSelectionTargetNodeId(nodeId) || nodeId;
 
-              if (editor.hoveredNodeId !== hoverTargetNodeId) {
+              if (editor.selection.hoveredNodeId !== hoverTargetNodeId) {
                 return;
               }
 
-              editor.setHoveredNode(null);
+              editor.selection.setHoveredNode(null);
             }}
             onPointerMove={(event) => {
               const { activeTool, spacePressed } = editor.getState();
@@ -141,11 +141,11 @@ const CanvasNodeShell = ({
                 nodeId
               );
 
-              if (editor.hoveredNodeId === hoverTargetNodeId) {
+              if (editor.selection.hoveredNodeId === hoverTargetNodeId) {
                 return;
               }
 
-              editor.setHoveredNode(hoverTargetNodeId);
+              editor.selection.setHoveredNode(hoverTargetNodeId);
             }}
             style={rasterHitArea || { left: 0, top: 0 }}
             type="button"

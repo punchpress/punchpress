@@ -103,7 +103,7 @@ describe("path editing ownership", () => {
     expect(editor.pathEditingNodeId).toBe("path-2");
     expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-1");
     expect(editor.sharesPathEditingVisualOwner("vector-1")).toBe(true);
-    expect(editor.selectedNodeIds).toEqual(["path-2"]);
+    expect(editor.selection.ids).toEqual(["path-2"]);
   });
 
   test("uses the path itself as both edit owner and visual owner for a standalone path", () => {

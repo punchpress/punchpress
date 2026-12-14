@@ -58,7 +58,7 @@ describe("Brush size controls", () => {
     const editor = new Editor();
     editor.addShapeNode({ x: 0, y: 0 }, "polygon");
     editor.addShapeNode({ x: 400, y: 0 }, "polygon");
-    expect(editor.selectedNodeIds).toHaveLength(1);
+    expect(editor.selection.ids).toHaveLength(1);
     const nodeIds = editor.nodes.map((node) => node.id);
     editor.setActiveTool("eraser");
     editor.setBrushSettings({ size: 24 }, "eraser");

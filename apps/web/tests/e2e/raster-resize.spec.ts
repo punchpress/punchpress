@@ -67,7 +67,7 @@ const setupRaster = async (page, { inArtboard = false, zoom = 8 } = {}) => {
 
   await loadDocument(page, createRasterDocument(src, inArtboard));
   await page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.select("raster-resize");
+    window.__PUNCHPRESS_EDITOR__?.selection.select("raster-resize");
   });
   await setViewport(page, { x: 0, y: 0, zoom });
   await page.evaluate((scale) => {
@@ -167,7 +167,7 @@ test(
       const exported = await editor.exportDocument();
 
       editor.loadDocument(serialized);
-      editor.select("raster-resize");
+      editor.selection.select("raster-resize");
       return {
         exportIncludesCommittedPixels: exported.includes(savedSource),
         naturalHeight: image.naturalHeight,

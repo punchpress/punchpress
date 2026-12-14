@@ -8,8 +8,8 @@ import { ColorField, Section } from "./field-primitives";
 export const SelectionColorsFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const fieldIds = useEditorValue((editor, state) => {
-    return editor
-      .getSelectionColors(state.selectedNodeIds)
+    return editor.selection.colors
+      .list(state.selectedNodeIds)
       .map((selectionColor: { fieldId: string }) => selectionColor.fieldId);
   });
 
@@ -30,8 +30,8 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesRow);
   const editor = useEditor();
   const selectionColor = useEditorValue((editor, state) => {
-    const color = editor
-      .getSelectionColors(state.selectedNodeIds)
+    const color = editor.selection.colors
+      .list(state.selectedNodeIds)
       .find(
         (candidate: { fieldId: string; id?: string; value?: string }) =>
           candidate.fieldId === fieldId
@@ -43,7 +43,7 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
     };
   });
   const previewSessionRef =
-    useRef<ReturnType<typeof editor.beginSelectionColorChange>>(null);
+    useRef<ReturnType<typeof editor.selection.colors.beginChange>>(null);
   const latestValueRef = useRef(selectionColor.value);
 
   const finishPreviewSession = useCallback(() => {
@@ -59,11 +59,11 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
       latestValueRef.current === session.baseValue ||
       !latestValueRef.current
     ) {
-      editor.cancelSelectionColorChange();
+      editor.selection.colors.cancelChange();
       return;
     }
 
-    editor.commitSelectionColorChange(session, latestValueRef.current);
+    editor.selection.colors.commitChange(session, latestValueRef.current);
   }, [editor]);
 
   const rowRef = useCallback(
@@ -85,7 +85,7 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
     }
 
     latestValueRef.current = selectionColor.value;
-    previewSessionRef.current = editor.beginSelectionColorChange(
+    previewSessionRef.current = editor.selection.colors.beginChange(
       selectionColor.id
     );
   }, [editor, selectionColor.id, selectionColor.value]);
@@ -95,7 +95,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
       latestValueRef.current = nextValue;
 
       if (previewSessionRef.current) {
-        editor.updateSelectionColorChange(previewSessionRef.current, nextValue);
+        editor.selection.colors.updateChange(
+          previewSessionRef.current,
+          nextValue
+        );
         return;
       }
 
@@ -103,7 +106,7 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
         return;
       }
 
-      editor.setSelectionColor(selectionColor.id, nextValue);
+      editor.selection.colors.set(selectionColor.id, nextValue);
     },
     [editor, selectionColor.id]
   );

@@ -56,7 +56,7 @@ const loadSelectedRaster = async (page: Page, fill?: string) => {
   await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor.select("clipped-raster");
+    editor.selection.select("clipped-raster");
     editor.pixelSelection.selectRect({ height: 256, width: 100, x: 0, y: 0 });
   });
   return canvas;

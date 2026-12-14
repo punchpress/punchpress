@@ -184,7 +184,7 @@ describe("stroke alignment", () => {
     const slot = { index: 0, list: "strokes" as const };
     const align = () => editor.getNode("rect")?.appearance.strokes[0].align;
 
-    editor.setSelectedNodes(["rect"]);
+    editor.selection.set(["rect"]);
     editor.appearance.updateLayer(slot, { align: "outside" });
     expect(align()).toBe("outside");
     editor.appearance.updateLayer(slot, { align: "sideways" as never });

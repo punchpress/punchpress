@@ -96,7 +96,7 @@ describe("room agent peer", () => {
     await Promise.all([ada.ready, grace.ready]);
 
     ada.editor.addShapeNode({ x: -2000, y: 0 }, "ellipse");
-    const adaNode = ada.editor.selectedNodeId as string;
+    const adaNode = ada.editor.selection.id as string;
     await ada.client.flush();
     await waitForStoreCondition(peer.session.editor.store, () =>
       peer.session.getPersonSelection().includes(adaNode)
