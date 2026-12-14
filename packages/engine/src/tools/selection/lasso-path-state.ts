@@ -248,7 +248,8 @@ export class LassoPathState extends StateNode {
     return Boolean(
       start &&
       this.path.anchors.length >= 2 &&
-      Math.hypot(point.x - start.x, point.y - start.y) * this.editor.zoom <=
+      Math.hypot(point.x - start.x, point.y - start.y) *
+        this.editor.viewport.zoom <=
         CLOSE_RADIUS_PX
     );
   }
@@ -262,7 +263,7 @@ export class LassoPathState extends StateNode {
         last &&
         performance.now() - last.at <= DOUBLE_CLICK_MS &&
         Math.hypot(point.x - last.point.x, point.y - last.point.y) *
-          this.editor.zoom <=
+          this.editor.viewport.zoom <=
           DOUBLE_CLICK_RADIUS_PX
       )
     );

@@ -19,12 +19,12 @@ export const fitFirstAddedNode = (editor: Editor, nodeId: string) => {
       return;
     }
 
-    editor.focusCanvasBounds(bounds, {
+    editor.viewport.focusBounds(bounds, {
       paddingX: bounds.width * 0.1,
       paddingY: bounds.height * 0.1,
     });
     return;
   }
 
-  editor.scheduleViewportFocus([nodeId]);
+  editor.viewport.scheduleFocus([nodeId]);
 };

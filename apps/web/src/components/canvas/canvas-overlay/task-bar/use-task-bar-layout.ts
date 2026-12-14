@@ -60,7 +60,7 @@ const useSelectionScreenRect = (editor: Editor): SelectionScreenRect | null => {
     (listener: () => void) => {
       const unsubscribers = [
         editor.subscribeInteractionPreview(listener),
-        editor.subscribeViewportPresentation(listener),
+        editor.viewport.subscribePresentation(listener),
         editor.sessionStore.subscribe(listener),
       ];
 

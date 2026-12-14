@@ -3,16 +3,16 @@ import { useEditor } from "./use-editor";
 
 export const usePropertyScrubHistory = (name = "edit properties") => {
   const editor = useEditor();
-  const historyMarkRef = useRef<ReturnType<
-    typeof editor.markHistoryStep
-  > | null>(null);
+  const historyMarkRef = useRef<ReturnType<typeof editor.history.mark> | null>(
+    null
+  );
 
   const commitScrubHistory = useCallback(() => {
     const historyMark = historyMarkRef.current;
     historyMarkRef.current = null;
 
     if (historyMark) {
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   }, [editor]);
 
@@ -29,7 +29,7 @@ export const usePropertyScrubHistory = (name = "edit properties") => {
         return;
       }
 
-      historyMarkRef.current = editor.markHistoryStep(name);
+      historyMarkRef.current = editor.history.mark(name);
     },
   };
 };

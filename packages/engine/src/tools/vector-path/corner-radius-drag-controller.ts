@@ -59,7 +59,7 @@ export const createVectorCornerRadiusDragController = ({
       return true;
     }
 
-    historyMark = editor.markHistoryStep("edit vector path");
+    historyMark = editor.history.mark("edit vector path");
 
     if (!historyMark) {
       return false;
@@ -171,17 +171,17 @@ export const createVectorCornerRadiusDragController = ({
     onActiveCursorChange(false);
 
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
       return;
     }
 
     if (didChange && historyMark) {
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
       return;
     }
 
     if (historyMark) {
-      editor.revertToMark(historyMark);
+      editor.history.revertToMark(historyMark);
     }
 
     if (!editor.isPathEditing(nodeId)) {

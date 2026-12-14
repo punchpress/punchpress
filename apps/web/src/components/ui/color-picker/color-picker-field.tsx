@@ -49,7 +49,7 @@ const ColorPickerField = ({
       return;
     }
 
-    historyMarkRef.current = editor.markHistoryStep("change color");
+    historyMarkRef.current = editor.history.mark("change color");
     onInteractionStart?.();
   }, [editor, onInteractionStart]);
 
@@ -59,7 +59,7 @@ const ColorPickerField = ({
     }
 
     onInteractionEnd?.();
-    editor.commitHistoryStep(historyMarkRef.current);
+    editor.history.commit(historyMarkRef.current);
     historyMarkRef.current = null;
   }, [editor, onInteractionEnd]);
 

@@ -61,7 +61,7 @@ const readCanvas = async (
   const view = await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const host = editor?.hostRef?.getBoundingClientRect();
-    const zoom = editor?.zoom ?? 1;
+    const zoom = editor?.viewport.zoom ?? 1;
 
     return {
       x: (host?.left ?? 0) - (editor?.viewerRef?.getScrollLeft() ?? 0) * zoom,

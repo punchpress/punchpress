@@ -141,7 +141,7 @@ describe("svg import: NB3 layering", () => {
     ]);
     expect(editor.selectedNodeIds).toEqual([result?.rootId]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.nodes.map((node) => node.id)).toEqual([artboard.id]);
     expect(getAssetPixelSizes(editor)).toEqual([]);
@@ -163,8 +163,8 @@ describe("svg import: NB3 layering", () => {
 
     expect(getAssetSrcs()).toEqual(["https", "https"]);
 
-    editor.undo();
-    editor.redo();
+    editor.history.undo();
+    editor.history.redo();
 
     expect(getAssetSrcs()).toEqual(["https", "https"]);
   });

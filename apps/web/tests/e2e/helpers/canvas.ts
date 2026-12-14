@@ -62,8 +62,9 @@ const getNodeCenter = async (page, nodeId) => {
 
     const worldPointToScreenPoint = (point) => {
       return {
-        x: rect.left + (point.x - viewer.getScrollLeft()) * editor.zoom,
-        y: rect.top + (point.y - viewer.getScrollTop()) * editor.zoom,
+        x:
+          rect.left + (point.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+        y: rect.top + (point.y - viewer.getScrollTop()) * editor.viewport.zoom,
       };
     };
     const localPointToWorldPoint = (nodeId, point) => {

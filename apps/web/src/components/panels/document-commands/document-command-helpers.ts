@@ -3,7 +3,7 @@ import { normalizeDesktopDocument } from "@/platform/web-document-files";
 import { normalizeDesktopFolder } from "@/platform/web-folder-workspace";
 
 export const getSvgImportTargetCenter = (editor: Editor) => {
-  return editor.getViewportCenter?.() || editor.getDefaultViewportCenter();
+  return editor.viewport.getCenter?.() || editor.viewport.getDefaultCenter();
 };
 
 export const normalizeOpenedDocumentInput = (rawOpenedDocument: unknown) => {

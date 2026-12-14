@@ -32,7 +32,9 @@ const ActivePixelSelectionTransformOverlay = ({
 }) => {
   incrementPerfCounter(PERF_COUNTERS.renderPixelSelectionOverlay);
   const editor = useEditor();
-  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
+  const zoom = useEditorViewportValue(
+    (activeEditor) => activeEditor.viewport.zoom
+  );
 
   const handleSize = HANDLE_PX / zoom;
   const byHandle: Record<string, { x: number; y: number }> = Object.fromEntries(

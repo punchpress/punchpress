@@ -274,8 +274,8 @@ const setUpPainterAndPeer = async ({ fakeTimers = false } = {}) => {
   }
   await peerReady;
   assets.uploads.length = 0;
-  painter.editor.setRasterCheckpoints(true, { idleMs: IDLE_MS });
-  peer.editor.setRasterCheckpoints(true, { idleMs: 10_000 });
+  painter.editor.collaboration.setRasterCheckpoints(true, { idleMs: IDLE_MS });
+  peer.editor.collaboration.setRasterCheckpoints(true, { idleMs: 10_000 });
 
   return {
     assets,
@@ -333,7 +333,7 @@ describe("raster idle checkpoint", () => {
     expect(painterSurface.released).toEqual([]);
     expect(peerSurface.released).toEqual([IMAGE_ID]);
 
-    painter.editor.undo();
+    painter.editor.history.undo();
     expect(painterSurface.version(IMAGE_ID)).toBe(2);
     expect(assetIdOf(painter.editor)).toBe(checkpointAssetId);
 
@@ -402,7 +402,7 @@ describe("raster idle checkpoint", () => {
     await stroke(painter.editor);
     await advanceTimers(IDLE_MS);
     await assets.waitForUploads(1);
-    painter.editor.setRasterCheckpoints(false);
+    painter.editor.collaboration.setRasterCheckpoints(false);
     releaseUpload();
     await advanceTimers(IDLE_MS * 3);
 

@@ -140,11 +140,11 @@ describe("agent edit", () => {
     await call("edit", {
       ops: [{ op: "create", node: { type: "frame", id: "f" } }],
     });
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode(personShapeId)).toBeFalsy();
     expect(editor.getNode("f")).toBeTruthy();
-    editor.redo();
+    editor.history.redo();
     expect(editor.getNode(personShapeId)).toBeTruthy();
   });
 

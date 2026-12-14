@@ -176,7 +176,7 @@ const dispatchPointerEvent = (
 };
 
 const setViewport = (editor: Editor) => {
-  editor.moveViewportTo({
+  editor.viewport.moveTo({
     x: FRAME_WIDTH / 2,
     y: FRAME_HEIGHT / 2,
     zoom: 0.12,

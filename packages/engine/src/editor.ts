@@ -11,9 +11,9 @@ import {
   editorMaskSlice,
 } from "./appearance/editor-mask-slice";
 import {
-  type EditorCollaborationSlice,
-  editorCollaborationSlice,
-} from "./collaboration/editor-collaboration-slice";
+  createEditorCollaborationApi,
+  type EditorCollaborationApi,
+} from "./collaboration/editor-collaboration-api";
 import { getEditorDebugDump } from "./debug-dump";
 import {
   type EditorDocumentSlice,
@@ -54,9 +54,9 @@ import { commitOpenOptionScrub } from "./document/options/set-option";
 import { initializeEditorInstance } from "./editor-init";
 import type { EditorFields, EditorOptions } from "./editor-types";
 import {
-  type EditorHistorySlice,
-  editorHistorySlice,
-} from "./history/editor-history-slice";
+  createEditorHistoryApi,
+  type EditorHistoryApi,
+} from "./history/editor-history-api";
 import type { HistoryMode } from "./history/history-manager";
 import {
   type EditorFontsSlice,
@@ -107,9 +107,9 @@ import {
   editorToolsSlice,
 } from "./tools/editor-tools-slice";
 import {
-  type EditorViewportSlice,
-  editorViewportSlice,
-} from "./viewport/editor-viewport-slice";
+  createEditorViewportApi,
+  type EditorViewportApi,
+} from "./viewport/editor-viewport-api";
 
 const installEditorSlices = (prototype: object, slices: readonly object[]) => {
   for (const slice of slices) {
@@ -127,13 +127,11 @@ export interface Editor
     EditorAppearancePresentationSlice,
     EditorAppearanceSlice,
     EditorMaskSlice,
-    EditorCollaborationSlice,
     EditorDocumentSlice,
     EditorOptionsClipboardSlice,
     EditorPathCommandsSlice,
     EditorPathCornersSlice,
     EditorPathPointsSlice,
-    EditorHistorySlice,
     EditorFontsSlice,
     EditorNodePresentationSlice,
     EditorNodeTreeSlice,
@@ -146,16 +144,21 @@ export interface Editor
     EditorNodeQueriesSlice,
     EditorPathEditingSlice,
     EditorTextEditingSlice,
-    EditorToolsSlice,
-    EditorViewportSlice {
+    EditorToolsSlice {
   id: string;
 }
 
 export class Editor {
+  readonly collaboration: EditorCollaborationApi;
+  readonly history: EditorHistoryApi;
+  readonly viewport: EditorViewportApi;
   private readonly externalContentHandlers =
     createDefaultExternalContentHandlers();
 
   constructor(options: EditorOptions = {}) {
+    this.collaboration = createEditorCollaborationApi(this);
+    this.history = createEditorHistoryApi(this);
+    this.viewport = createEditorViewportApi(this);
     initializeEditorInstance(this, options);
   }
 
@@ -258,7 +261,7 @@ export class Editor {
       commitOpenOptionScrub(this);
     }
 
-    return this.history.run(fn, history);
+    return this.historyManager.run(fn, history);
   }
 }
 
@@ -266,13 +269,11 @@ installEditorSlices(Editor.prototype, [
   editorAppearancePresentationSlice,
   editorAppearanceSlice,
   editorMaskSlice,
-  editorCollaborationSlice,
   editorDocumentSlice,
   editorOptionsClipboardSlice,
   editorPathCommandsSlice,
   editorPathCornersSlice,
   editorPathPointsSlice,
-  editorHistorySlice,
   editorFontsSlice,
   editorNodePresentationSlice,
   editorNodeTreeSlice,
@@ -286,5 +287,4 @@ installEditorSlices(Editor.prototype, [
   editorPathEditingSlice,
   editorTextEditingSlice,
   editorToolsSlice,
-  editorViewportSlice,
 ]);

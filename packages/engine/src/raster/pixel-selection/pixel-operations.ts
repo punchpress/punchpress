@@ -68,7 +68,7 @@ const applyMaskOperation = async (
     return false;
   }
 
-  const mark = editor.markHistoryStep(historyName);
+  const mark = editor.history.mark(historyName);
   const patch = editor.rasterSurface?.applyPlaneMask?.({
     ...layer,
     mask: target.mask,
@@ -76,7 +76,7 @@ const applyMaskOperation = async (
   });
 
   if (!patch) {
-    editor.revertToMark(mark);
+    editor.history.revertToMark(mark);
     return false;
   }
 
@@ -89,7 +89,7 @@ const applyMaskOperation = async (
       )
     : null;
 
-  editor.commitHistoryStep(mark, combinePatches(patch, rebase));
+  editor.history.commit(mark, combinePatches(patch, rebase));
   return true;
 };
 

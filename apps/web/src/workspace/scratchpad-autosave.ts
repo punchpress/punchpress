@@ -6,7 +6,7 @@ import {
 } from "@punchpress/engine";
 
 interface ScratchpadEditor {
-  hasOpenHistoryStep?: boolean;
+  history?: { readonly hasOpenStep: boolean };
   rasterStrokeRuntime?: { hasActiveSession: () => boolean };
   serializeDocumentAsync: () => Promise<string>;
   sessionStore?: { subscribe: (listener: () => void) => () => void };
@@ -18,7 +18,8 @@ const getNow = () =>
 
 const isEditorBusy = (editor: ScratchpadEditor) =>
   Boolean(
-    editor.hasOpenHistoryStep || editor.rasterStrokeRuntime?.hasActiveSession()
+    editor.history?.hasOpenStep ||
+    editor.rasterStrokeRuntime?.hasActiveSession()
   );
 
 export const createScratchpadAutosave = (

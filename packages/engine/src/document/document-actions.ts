@@ -139,7 +139,7 @@ export const loadSvgDocument = async (
   loadDocumentSnapshot(editor, parsed.snapshot);
 
   if (typeof window !== "undefined") {
-    editor.scheduleViewportFocus(
+    editor.viewport.scheduleFocus(
       (editor.nodes as NodeDocument[]).map((node) => node.id)
     );
   }
@@ -178,7 +178,7 @@ export const loadFolderWorkspace = async (
   loadDocumentSnapshot(editor, result.snapshot);
 
   if (typeof window !== "undefined") {
-    editor.scheduleViewportFocus(
+    editor.viewport.scheduleFocus(
       (editor.nodes as NodeDocument[]).map((node) => node.id)
     );
   }
@@ -210,7 +210,7 @@ export const loadMultiFileCanvas = async (
   loadDocumentSnapshot(editor, result.snapshot);
 
   if (typeof window !== "undefined") {
-    editor.scheduleViewportFocus(
+    editor.viewport.scheduleFocus(
       (editor.nodes as NodeDocument[]).map((node) => node.id)
     );
   }
@@ -231,7 +231,7 @@ export const loadDocument = (editor: Editor, contents: string) => {
   loadDocumentSnapshot(editor, parsePunchFile(contents));
 
   if (typeof window !== "undefined") {
-    editor.scheduleViewportFocus(
+    editor.viewport.scheduleFocus(
       (editor.nodes as NodeDocument[]).map((node) => node.id)
     );
   }

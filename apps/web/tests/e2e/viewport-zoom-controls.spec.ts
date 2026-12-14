@@ -110,7 +110,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       return {
-        interacting: editor?.viewportInteracting,
+        interacting: editor?.viewport.isInteracting,
         live: editor?.viewport.zoom,
         store: editor?.getState().viewport.zoom,
       };
@@ -136,7 +136,7 @@ test(
     await page.getByRole("slider", { name: "Canvas zoom" }).click();
     const map = page.getByRole("img", { name: "Canvas overview" });
     const camera = () =>
-      page.evaluate(() => window.__PUNCHPRESS_EDITOR__.viewport);
+      page.evaluate(() => window.__PUNCHPRESS_EDITOR__.viewport.getState());
     await page.getByRole("button", { name: "100%", exact: true }).click();
     const start = await camera();
     await map.click({ position: { x: 25, y: 55 } });

@@ -22,7 +22,7 @@ const getReferenceBounds = (
     ? editor.getNodeWorldBounds(artboard.id)
     : null;
 
-  return artboardBounds || editor.getViewportWorldBounds();
+  return artboardBounds || editor.viewport.getWorldBounds();
 };
 
 const getShapeAspectRatio = (shape: ShapeKindDocument) => {

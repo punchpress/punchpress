@@ -40,7 +40,7 @@ const getTextPathGuideRenderState = (
           node,
           geometry,
           metrics,
-          editor.zoom,
+          editor.viewport.zoom,
           previewDelta
         )
       : null;

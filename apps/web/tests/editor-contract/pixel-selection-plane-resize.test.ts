@@ -34,7 +34,7 @@ describe("Pixel Selection after its plane changes size", () => {
     expect(editor.pixelSelection.previous).toBeNull();
     expect(editor.pixelSelection.reselect()).toBe(false);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 10,

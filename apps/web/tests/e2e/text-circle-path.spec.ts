@@ -137,7 +137,7 @@ const setViewportZoom = async (page, zoom) => {
       y: viewer.getScrollTop?.() || 0,
       zoom: nextZoom,
     });
-    editor.setViewportZoom(nextZoom);
+    editor.viewport.setZoom(nextZoom);
     editor.onViewportChange?.();
 
     return true;
@@ -227,8 +227,8 @@ const getExpectedTextPathGuideScreenPoint = (page, nodeId) => {
     const scrollTop = viewer.getScrollTop?.() || 0;
 
     return {
-      x: hostRect.left + (worldPoint.x - scrollLeft) * editor.zoom,
-      y: hostRect.top + (worldPoint.y - scrollTop) * editor.zoom,
+      x: hostRect.left + (worldPoint.x - scrollLeft) * editor.viewport.zoom,
+      y: hostRect.top + (worldPoint.y - scrollTop) * editor.viewport.zoom,
     };
   }, nodeId);
 };

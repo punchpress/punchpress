@@ -107,7 +107,7 @@ describe("shadow colors in selection colors", () => {
     expect(editor.getNode("b")?.effects?.[0].color).toBe("#0000ff");
     expect(editor.getNode("a")?.effects?.[0].color).toBe(LIME);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("g")?.effects?.[0].color).toBe(MAGENTA);
     expect(editor.getNode("b")?.effects?.[0].color).toBe(MAGENTA);

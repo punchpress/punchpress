@@ -48,13 +48,13 @@ export const paintComposite = ({
   const viewer = editor.viewerRef;
   const context = canvas.getContext("2d");
 
-  if (!(host && viewer && context && editor.zoom > 0)) {
+  if (!(host && viewer && context && editor.viewport.zoom > 0)) {
     return null;
   }
 
   const hostRect = getCachedHostRect(host);
   const devicePixelRatio = window.devicePixelRatio || 1;
-  const scale = editor.zoom * devicePixelRatio;
+  const scale = editor.viewport.zoom * devicePixelRatio;
   const camera = new DOMMatrix()
     .scale(scale)
     .translate(-viewer.getScrollLeft(), -viewer.getScrollTop());

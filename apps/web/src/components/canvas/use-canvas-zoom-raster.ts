@@ -36,7 +36,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
     };
 
     const sync = () => {
-      if (!editor.continuousZoom) {
+      if (!editor.viewport.continuousZoom) {
         release();
         return;
       }
@@ -62,16 +62,16 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
     };
 
     const interrupt = (reason: ContinuousZoomEndReason) => () => {
-      editor.interruptContinuousZoom(reason);
+      editor.viewport.interruptContinuousZoom(reason);
     };
     const interruptOnBlur = interrupt("blur");
     const interruptOnPointerDown = interrupt("pointer-down");
     const interruptWhenHidden = () => {
       if (document.visibilityState === "hidden") {
-        editor.interruptContinuousZoom("hidden");
+        editor.viewport.interruptContinuousZoom("hidden");
       }
     };
-    const unsubscribe = editor.subscribeContinuousZoom(sync);
+    const unsubscribe = editor.viewport.subscribeContinuousZoom(sync);
 
     sync();
     window.addEventListener("blur", interruptOnBlur);
@@ -83,7 +83,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       window.removeEventListener("blur", interruptOnBlur);
       window.removeEventListener("pointerdown", interruptOnPointerDown, true);
       document.removeEventListener("visibilitychange", interruptWhenHidden);
-      editor.interruptContinuousZoom("unmount");
+      editor.viewport.interruptContinuousZoom("unmount");
       release();
     };
   }, [editor, hostElement]);

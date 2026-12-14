@@ -79,13 +79,13 @@ const addMaskFromSelection = (editor: Editor, node: MaskableNode) => {
     return false;
   }
 
-  const mark = editor.markHistoryStep("add mask");
+  const mark = editor.history.mark("add mask");
   const mask = getNewMask(editor, node, { coverage });
 
   editor
     .getState()
     .updateNodeById(node.id, (next: NodeDocument) => ({ ...next, mask }));
-  editor.commitHistoryStep(mark, editor.pixelSelection.deselectInStep());
+  editor.history.commit(mark, editor.pixelSelection.deselectInStep());
   return true;
 };
 
@@ -132,7 +132,7 @@ export const invertMask = (
     return false;
   }
 
-  const mark = editor.markHistoryStep("invert mask");
+  const mark = editor.history.mark("invert mask");
   const invert = () => {
     if (plane) {
       for (let index = 0; index < plane.data.length; index += 1) {
@@ -145,7 +145,7 @@ export const invertMask = (
   invert();
   const nextOutside: 0 | 255 = mask.outside === 255 ? 0 : 255;
   setNodeMask(editor, node.id, { ...mask, outside: nextOutside });
-  editor.commitHistoryStep(mark, plane ? { redo: invert, undo: invert } : null);
+  editor.history.commit(mark, plane ? { redo: invert, undo: invert } : null);
   return true;
 };
 

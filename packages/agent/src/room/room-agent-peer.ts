@@ -102,7 +102,7 @@ const createAgentPresence = (agent: AgentIdentity) => {
 };
 
 const latestPerson = (editor: Editor) =>
-  editor
+  editor.collaboration
     .getCollaborators()
     .filter((presence) => presence.kind === "person")
     .sort(

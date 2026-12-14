@@ -1250,8 +1250,11 @@ const getNodeLocalPointScreenPoint = (page, nodeId, localPoint) => {
 
       return {
         x:
-          hostRect.left + (worldPoint.x - viewer.getScrollLeft()) * editor.zoom,
-        y: hostRect.top + (worldPoint.y - viewer.getScrollTop()) * editor.zoom,
+          hostRect.left +
+          (worldPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+        y:
+          hostRect.top +
+          (worldPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
       };
     },
     {

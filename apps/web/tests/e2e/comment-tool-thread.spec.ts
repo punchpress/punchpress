@@ -65,15 +65,15 @@ test(
 
     const thread = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const [first] = editor.getCommentThreads();
-      editor.postComment(
+      const [first] = editor.collaboration.getCommentThreads();
+      editor.collaboration.postComment(
         { threadId: first.id },
         "Done, the fill is now #d92d20.",
         "agent:cape"
       );
-      editor.setThreadWork(first.id, "fixed", "agent:cape");
-      editor.setThreadWork(
-        editor.getCommentThreads()[1].id,
+      editor.collaboration.setThreadWork(first.id, "fixed", "agent:cape");
+      editor.collaboration.setThreadWork(
+        editor.collaboration.getCommentThreads()[1].id,
         "fixing",
         "agent:cape"
       );
@@ -121,13 +121,16 @@ const postThreadAt = (page: Page, client: { x: number; y: number }) => {
   return page.evaluate(({ x, y }) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const rect = editor.hostRef.getBoundingClientRect();
-    const zoom = editor.zoom;
+    const zoom = editor.viewport.zoom;
     const viewer = editor.viewerRef;
     const world = {
       x: (x - rect.left + viewer.getScrollLeft()) / zoom,
       y: (y - rect.top + viewer.getScrollTop()) / zoom,
     };
-    return editor.postComment({ type: "point", ...world }, "Too dark");
+    return editor.collaboration.postComment(
+      { type: "point", ...world },
+      "Too dark"
+    );
   }, client);
 };
 

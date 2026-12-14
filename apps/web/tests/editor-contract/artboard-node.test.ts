@@ -80,7 +80,7 @@ describe("Editor artboards", () => {
     editor.moveNodeToParent(shapeId, artboardId, null);
 
     const moveSession = editor.beginMoveSelection({ nodeId: shapeId });
-    const historyMark = editor.markHistoryStep("move selection");
+    const historyMark = editor.history.mark("move selection");
 
     if (!(moveSession && historyMark)) {
       throw new Error("Expected a child move session and history mark");
@@ -91,16 +91,16 @@ describe("Editor artboards", () => {
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
 
     editor.commitMoveSelection(moveSession);
-    editor.commitHistoryStep(historyMark);
+    editor.history.commit(historyMark);
 
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selectedNodeId).toBe(shapeId);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selectedNodeId).toBe(shapeId);
 
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selectedNodeId).toBe(shapeId);
   });

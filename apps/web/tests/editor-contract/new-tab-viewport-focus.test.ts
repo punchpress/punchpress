@@ -67,7 +67,7 @@ describe("new-tab viewport focus", () => {
     const raf = installFakeRaf();
     const { editor, nodeId } = createEditorWithArtboard();
 
-    editor.scheduleViewportFocus([nodeId], {
+    editor.viewport.scheduleFocus([nodeId], {
       paddingX: ARTBOARD_WIDTH * 0.1,
       paddingY: ARTBOARD_HEIGHT * 0.1,
     });
@@ -82,7 +82,7 @@ describe("new-tab viewport focus", () => {
     }
 
     // True fit for a 4500x5400 artboard in a 1200x800 host is ~0.123.
-    expect(editor.zoom).toBeLessThan(0.2);
+    expect(editor.viewport.zoom).toBeLessThan(0.2);
   });
 
   test("degenerate selection bounds during mount do not satisfy the focus request", () => {
@@ -114,7 +114,7 @@ describe("new-tab viewport focus", () => {
       return realGetNodeSelectionFrame(frameNodeId);
     };
 
-    editor.scheduleViewportFocus([nodeId], {
+    editor.viewport.scheduleFocus([nodeId], {
       paddingX: ARTBOARD_WIDTH * 0.1,
       paddingY: ARTBOARD_HEIGHT * 0.1,
     });
@@ -127,6 +127,6 @@ describe("new-tab viewport focus", () => {
 
     // The request must hold out for measurable bounds instead of fitting a
     // zero-size rect (which leaves the artboard out of view). True fit ~0.123.
-    expect(editor.zoom).toBeLessThan(0.2);
+    expect(editor.viewport.zoom).toBeLessThan(0.2);
   });
 });

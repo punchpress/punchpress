@@ -163,7 +163,7 @@ const commitLayerEdit = (
     insert?: boolean;
   }
 ) => {
-  const mark = editor.markHistoryStep(historyName);
+  const mark = editor.history.mark(historyName);
   const clearPatch = clear
     ? editor.rasterSurface?.applyPlaneMask?.({
         ...layer,
@@ -173,7 +173,7 @@ const commitLayerEdit = (
     : null;
 
   if (clear && !clearPatch) {
-    editor.revertToMark(mark);
+    editor.history.revertToMark(mark);
     return false;
   }
 
@@ -189,7 +189,7 @@ const commitLayerEdit = (
     ? editor.pixelSelection.deselectInStep()
     : null;
 
-  editor.commitHistoryStep(mark, combinePatches(clearPatch, selectionPatch));
+  editor.history.commit(mark, combinePatches(clearPatch, selectionPatch));
   return true;
 };
 

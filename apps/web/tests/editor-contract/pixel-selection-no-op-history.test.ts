@@ -12,7 +12,7 @@ describe("Pixel Selection no-op changes", () => {
     const { editor } = createPixelScene();
 
     editor.pixelSelection.selectRect(RECT);
-    editor.undo();
+    editor.history.undo();
     const steps = editor.history.getNumUndos();
 
     expect(editor.pixelSelection.set(null)).toBe(false);
@@ -23,7 +23,7 @@ describe("Pixel Selection no-op changes", () => {
       )
     ).toBe(false);
     expect(editor.history.getNumUndos()).toBe(steps);
-    expect(editor.canRedo).toBe(true);
+    expect(editor.history.canRedo).toBe(true);
   });
 
   test("reapplying the same selection adds no undo step", () => {

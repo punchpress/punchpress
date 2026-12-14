@@ -69,15 +69,15 @@ export const finishAuthoringSession = (
   tool.editor.notifyInteractionPreviewChanged();
 
   if (shouldCommit && session.historyMark) {
-    return tool.editor.commitHistoryStep(session.historyMark);
+    return tool.editor.history.commit(session.historyMark);
   }
 
   if (session.historyMark) {
-    return tool.editor.revertToMark(session.historyMark);
+    return tool.editor.history.revertToMark(session.historyMark);
   }
 
   if (getContourSegmentCount(node, session.contourIndex) < 2) {
-    return tool.editor.undo();
+    return tool.editor.history.undo();
   }
 
   return true;
@@ -91,7 +91,7 @@ export const ensureAuthoringHistoryStep = (
     return true;
   }
 
-  session.historyMark = tool.editor.markHistoryStep(session.historyName);
+  session.historyMark = tool.editor.history.mark(session.historyName);
   return Boolean(session.historyMark);
 };
 
@@ -104,7 +104,7 @@ export const commitAuthoringHistoryStep = (
     return true;
   }
 
-  const didCommit = tool.editor.commitHistoryStep(session.historyMark);
+  const didCommit = tool.editor.history.commit(session.historyMark);
 
   session.historyMark = null;
   session.hasAuthoredChange = false;
@@ -119,7 +119,7 @@ export const releaseAuthoringHistoryStep = (
     return true;
   }
 
-  const didRevert = tool.editor.revertToMark(session.historyMark);
+  const didRevert = tool.editor.history.revertToMark(session.historyMark);
 
   session.historyMark = null;
   session.hasAuthoredChange = false;
@@ -176,7 +176,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
 };
 
 export const startAuthoringSession = (tool: PenTool, point: Point) => {
-  const historyMark = tool.editor.markHistoryStep("draw vector path");
+  const historyMark = tool.editor.history.mark("draw vector path");
 
   if (!historyMark) {
     return false;
@@ -204,7 +204,7 @@ export const startAuthoringSession = (tool: PenTool, point: Point) => {
   });
 
   if (!nodeId) {
-    tool.editor.revertToMark(historyMark);
+    tool.editor.history.revertToMark(historyMark);
     return false;
   }
 
@@ -250,7 +250,7 @@ export const startContinuationSession = (
   let continuationTarget = target;
 
   if (target.endpoint === "start") {
-    historyMark = tool.editor.markHistoryStep("continue vector path");
+    historyMark = tool.editor.history.mark("continue vector path");
 
     if (!historyMark) {
       return false;

@@ -23,7 +23,7 @@ export const createPresenceState = (
   let record: InstancePresenceRecord | null = null;
 
   const get = () => {
-    const cursor = editor.pointer;
+    const cursor = editor.collaboration.pointer;
     const selectedNodeIds = editor.selectedNodeIds;
 
     if (
@@ -48,7 +48,7 @@ export const createPresenceState = (
   };
 
   const subscribe = (listener: () => void) => {
-    const unsubscribePointer = editor.subscribePointer(listener);
+    const unsubscribePointer = editor.collaboration.subscribePointer(listener);
     const unsubscribeSelection = editor.sessionStore.subscribe(
       (state: EditorStoreState, previous: EditorStoreState) => {
         if (state.selectedNodeIds !== previous.selectedNodeIds) {

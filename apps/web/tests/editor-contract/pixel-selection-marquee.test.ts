@@ -132,7 +132,7 @@ describe("Pixel Selection marquee", () => {
 
     drag(editor, { x: 10, y: 10 }, { x: 50, y: 40 });
     drag(editor, { x: 60, y: 10 }, { x: 90, y: 40 });
-    editor.undo();
+    editor.history.undo();
 
     expect([
       editor.activeTool,
@@ -141,7 +141,7 @@ describe("Pixel Selection marquee", () => {
       coverage(editor, 70, 20),
     ]).toEqual(["marquee", ["raster"], 255, 0]);
 
-    editor.redo();
+    editor.history.redo();
     expect([editor.activeTool, coverage(editor, 70, 20)]).toEqual([
       "marquee",
       255,
@@ -161,15 +161,15 @@ describe("Pixel Selection marquee", () => {
     shortcut(editor, "d", { shiftKey: true });
     expect(coverage(editor, 20, 20)).toBe(255);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.pixelSelection.current).toBeNull();
-    editor.undo();
+    editor.history.undo();
     expect(coverage(editor, 20, 20)).toBe(255);
-    editor.undo();
+    editor.history.undo();
     expect(editor.pixelSelection.current).toBeNull();
     expect(editor.isDirty).toBe(false);
 
-    editor.redo();
+    editor.history.redo();
     expect(coverage(editor, 20, 20)).toBe(255);
   });
 
@@ -239,8 +239,8 @@ describe("Pixel Selection marquee", () => {
     editor.currentTool.getShortcuts().ArrowRight({ shiftKey: true });
     expect(editor.pixelSelection.getMask()?.rect.x).toBe(25);
 
-    editor.undo();
-    editor.undo();
+    editor.history.undo();
+    editor.history.undo();
     expect(editor.pixelSelection.getMask()?.rect.x).toBe(10);
   });
 

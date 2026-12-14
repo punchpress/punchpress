@@ -150,7 +150,7 @@ describe("Text character adjustments", () => {
     ).find((node) => node.id === NODE_ID);
     expect(savedNode.characterStyles).toEqual([{ baselineShift: 20 }]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
   });
 
@@ -212,7 +212,7 @@ describe("Text character adjustments", () => {
     expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
       5, 5, 5, 5,
     ]);
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
   });
 });

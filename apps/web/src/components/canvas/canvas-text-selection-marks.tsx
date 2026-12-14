@@ -13,7 +13,7 @@ const selectEditingSelection = (editor: Editor) => editor.editingSelection;
 export const CanvasTextSelectionMarks = ({ height }: { height: number }) => {
   const stops = useEditorValue(selectCaretStops);
   const { end, start } = useEditorValue(selectEditingSelection);
-  const zoom = useEditorViewportValue((editor) => editor.zoom);
+  const zoom = useEditorViewportValue((editor) => editor.viewport.zoom);
   const isCaretSettling = useCaretSettling(start, end, stops);
 
   if (!stops) {

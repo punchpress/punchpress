@@ -108,9 +108,9 @@ describe("pending document save", () => {
     expect(reopened.nodes.length).toBe(1);
     expect(reopened.nodes.length).not.toBe(editedCount);
 
-    tab.editor.undo();
+    tab.editor.history.undo();
     expect(tab.editor.isDirty).toBe(false);
-    tab.editor.redo();
+    tab.editor.history.redo();
     expect(tab.editor.isDirty).toBe(true);
   });
 
@@ -140,7 +140,7 @@ describe("pending document save", () => {
     expect(tab.fileHandle).toBe("/tmp/failed.svg");
     expect(updatedTabs).toEqual([]);
 
-    tab.editor.undo();
+    tab.editor.history.undo();
     expect(tab.editor.isDirty).toBe(true);
   });
 

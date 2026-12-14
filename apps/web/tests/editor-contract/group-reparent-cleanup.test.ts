@@ -59,7 +59,7 @@ describe("group reparent cleanup", () => {
     ]);
     expect(editor.getNode("only")?.parentId).toBe("target");
 
-    editor.undo();
+    editor.history.undo();
     expect(getOrder(editor)).toEqual([
       "art",
       "outer",
@@ -81,7 +81,7 @@ describe("group reparent cleanup", () => {
     editor.moveNodeToParent("outer", "outer", undefined);
 
     expect(editor.nodes).toBe(nodesBefore);
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("bringing a group to front moves its subtree as one block", () => {

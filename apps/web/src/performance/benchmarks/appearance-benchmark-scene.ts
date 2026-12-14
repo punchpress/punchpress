@@ -98,7 +98,7 @@ export const loadAppearanceBenchmarkScene = async (
       typeof createPunchFileFromNodes
     >[0])
   );
-  editor.cancelPendingViewportFocus();
+  editor.viewport.cancelPendingFocus();
   await waitForGeometryReady(
     editor,
     children.map((node) => node.id),

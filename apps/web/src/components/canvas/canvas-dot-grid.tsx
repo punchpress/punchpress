@@ -20,7 +20,7 @@ export const CanvasDotGrid = ({
   stageMargin,
 }: CanvasDotGridProps) => {
   const id = useId().replace(/:/g, "_");
-  const zoom = useEditorViewportValue((editor) => editor.zoom);
+  const zoom = useEditorViewportValue((editor) => editor.viewport.zoom);
 
   const activeStepIndex = getCanvasDotGridStepIndex(zoom);
   const activeProgress = getCanvasDotGridBucketProgress(zoom, activeStepIndex);

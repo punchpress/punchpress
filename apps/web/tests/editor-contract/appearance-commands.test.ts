@@ -67,9 +67,9 @@ describe("appearance commands", () => {
     editor.removeAppearanceLayer({ index: 0, list: "strokes" });
     expect(getAppearance(editor, "a").strokes).toEqual([]);
 
-    editor.undo();
+    editor.history.undo();
     expect(getAppearance(editor, "a").strokes).toHaveLength(1);
-    editor.undo();
+    editor.history.undo();
     expect(getAppearance(editor, "a").fills[0].id).toBe("fill-1");
   });
 

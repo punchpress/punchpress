@@ -32,7 +32,7 @@ const setup = () => {
 describe("agent comment tools", () => {
   test("the agent reads the person's thread, works it to fixed, and cannot resolve it", async () => {
     const { call, editor } = setup();
-    const threadId = editor.postComment(
+    const threadId = editor.collaboration.postComment(
       { type: "point", x: 40, y: 60 },
       "Make the title bigger"
     );
@@ -65,7 +65,7 @@ describe("agent comment tools", () => {
     ]);
     expect(editor.history.getNumUndos()).toBe(0);
 
-    editor.resolveThread(threadId);
+    editor.collaboration.resolveThread(threadId);
     expect((await call("read_comments")).value).toEqual([]);
     expect(
       (await call("answer_comment", { number, reply: "One more thing" })).error

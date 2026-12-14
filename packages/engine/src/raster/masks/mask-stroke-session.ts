@@ -60,7 +60,7 @@ export class MaskStrokeSession {
     this.editor = editor;
     this.onEnd = onEnd;
     this.committedNodes = editor.nodes;
-    this.historyMark = editor.markHistoryStep(
+    this.historyMark = editor.history.mark(
       operation === "erase" ? "erase layer mask" : "paint layer mask"
     );
 
@@ -115,9 +115,9 @@ export class MaskStrokeSession {
     const { patch } = this.stroke.commit();
 
     if (patch) {
-      this.editor.commitHistoryStep(this.historyMark, patch);
+      this.editor.history.commit(this.historyMark, patch);
     } else {
-      this.editor.revertToMark(this.historyMark);
+      this.editor.history.revertToMark(this.historyMark);
     }
 
     this.onEnd(this);
@@ -131,7 +131,7 @@ export class MaskStrokeSession {
 
     this.ended = true;
     this.stroke.cancel();
-    this.editor.revertToMark(this.historyMark);
+    this.editor.history.revertToMark(this.historyMark);
     this.onEnd(this);
   }
 

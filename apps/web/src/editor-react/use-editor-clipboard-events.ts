@@ -78,7 +78,7 @@ const pasteClipboardImage = async ({
   isActive: () => boolean;
   showToast: ReturnType<typeof useShowToast>;
 }) => {
-  const targetCenter = editor.getViewportCenter();
+  const targetCenter = editor.viewport.getCenter();
 
   if (!(file && targetCenter)) {
     return;

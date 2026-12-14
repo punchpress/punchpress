@@ -95,7 +95,7 @@ const shadowBlurScrubBenchmark: PerformanceBenchmarkDefinition = {
   id: "appearance-shadow-scrub-blur",
   label: "Shadow Blur Scrub (1 of 200)",
   run: async ({ editor, options, waitForFrame }) => {
-    const historyMark = editor.markHistoryStep("edit shadow blur");
+    const historyMark = editor.history.mark("edit shadow blur");
 
     try {
       for (let index = 0; index < options.frames; index += 1) {
@@ -105,7 +105,7 @@ const shadowBlurScrubBenchmark: PerformanceBenchmarkDefinition = {
         });
       }
     } finally {
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   },
 };
@@ -114,7 +114,7 @@ const scrubSelected = async (
   { editor, options, waitForFrame }: PerformanceBenchmarkContext,
   control: boolean
 ) => {
-  const historyMark = editor.markHistoryStep(
+  const historyMark = editor.history.mark(
     control ? "edit stroke width" : "edit shadow"
   );
 
@@ -134,7 +134,7 @@ const scrubSelected = async (
       }
     }
   } finally {
-    editor.commitHistoryStep(historyMark);
+    editor.history.commit(historyMark);
   }
 };
 
@@ -206,12 +206,12 @@ const appearanceMaxStackBenchmark: PerformanceBenchmarkDefinition = {
     const host = captureViewportHost(editor);
     const focus = getMaxStackFocus(editor, getMaxStackFocusId(editor));
 
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 0; index < options.frames; index += 1) {
         await waitForFrame();
-        editor.moveViewportTo(
+        editor.viewport.moveTo(
           getCameraCenteredOn(
             host,
             focus,
@@ -220,7 +220,7 @@ const appearanceMaxStackBenchmark: PerformanceBenchmarkDefinition = {
         );
       }
     } finally {
-      editor.setViewportInteracting(false);
+      editor.viewport.setInteracting(false);
     }
   },
   usesScratchDocument: true,

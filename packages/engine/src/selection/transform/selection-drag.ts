@@ -58,7 +58,7 @@ export const beginSelectionDrag = (
   return measurePerf(PERF_SPANS.transformDragBegin, () => {
     editor.finishEditingIfNeeded();
 
-    const historyMark = editor.markHistoryStep(
+    const historyMark = editor.history.mark(
       duplicate ? "duplicate selection" : "move selection"
     );
 
@@ -78,7 +78,7 @@ export const beginSelectionDrag = (
     );
 
     if (!moveSession) {
-      editor.revertToMark(historyMark);
+      editor.history.revertToMark(historyMark);
       return null;
     }
 
@@ -147,7 +147,7 @@ export const endSelectionDrag = (
         editor.setHoveringSuppressed(false);
       }
 
-      const didRevert = editor.revertToMark(session.historyMark);
+      const didRevert = editor.history.revertToMark(session.historyMark);
       editor.setSelectedNodes(session.initialSelectedNodeIds);
       return didRevert;
     }
@@ -161,6 +161,6 @@ export const endSelectionDrag = (
       editor.setHoveringSuppressed(false);
     }
 
-    return editor.commitHistoryStep(session.historyMark);
+    return editor.history.commit(session.historyMark);
   });
 };

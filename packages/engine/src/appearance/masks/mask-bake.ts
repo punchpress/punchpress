@@ -131,7 +131,7 @@ const bakeImage = (
   mask: LayerMaskDocument | null,
   name: string
 ) => {
-  const mark = editor.markHistoryStep(name);
+  const mark = editor.history.mark(name);
   let patch: RasterHistoryPatch | null = null;
 
   editor.run(() => {
@@ -141,7 +141,7 @@ const bakeImage = (
       mask,
     }));
   });
-  editor.commitHistoryStep(mark, patch);
+  editor.history.commit(mark, patch);
   return true;
 };
 

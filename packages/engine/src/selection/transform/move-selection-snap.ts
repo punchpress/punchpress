@@ -27,7 +27,7 @@ export const getSnappedMoveOffset = (
       minY: bounds.minY + offset.y,
     },
     session.snapTargets,
-    { threshold: SNAP_SCREEN_PX / editor.zoom }
+    { threshold: SNAP_SCREEN_PX / editor.viewport.zoom }
   );
 
   return {
@@ -45,7 +45,10 @@ export const getAxisLockedOffset = (
   const absY = Math.abs(offset.y);
 
   if (!session.lockedAxis) {
-    if (Math.hypot(offset.x, offset.y) * editor.zoom < AXIS_LOCK_DEAD_ZONE_PX) {
+    if (
+      Math.hypot(offset.x, offset.y) * editor.viewport.zoom <
+      AXIS_LOCK_DEAD_ZONE_PX
+    ) {
       return { x: 0, y: 0 };
     }
     session.lockedAxis = absX >= absY ? "x" : "y";

@@ -187,9 +187,9 @@ describe("option schemas", () => {
     scrub.commit();
 
     expect(editor.getNode("a").opacity).toBe(0.5);
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a").opacity).toBe(1);
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("an abandoned scrub commits before the next command", () => {
@@ -199,10 +199,10 @@ describe("option schemas", () => {
     editor.setOption("selection", "opacity", 0.5);
     editor.flip("horizontal");
 
-    expect(editor.canUndo).toBe(true);
-    editor.undo();
+    expect(editor.history.canUndo).toBe(true);
+    editor.history.undo();
     expect(editor.getNode("a").opacity).toBe(0.5);
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a").opacity).toBe(1);
   });
 
@@ -213,9 +213,9 @@ describe("option schemas", () => {
     editor.setOption("selection", "opacity", 0.5);
     editor.setOption("selection", "width", 40);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a")).toMatchObject({ opacity: 0.5, width: 100 });
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a")).toMatchObject({ opacity: 1, width: 100 });
   });
 
@@ -228,7 +228,7 @@ describe("option schemas", () => {
     scrub.cancel();
 
     expect(editor.getNode("a").opacity).toBe(0.4);
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("selection options are empty while the brush is active", () => {

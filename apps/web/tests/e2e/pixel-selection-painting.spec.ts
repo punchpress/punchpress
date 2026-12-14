@@ -85,7 +85,7 @@ test(
     expect(await sampleAlpha(canvas, { x: 100, y: 128 })).toBe(0);
     expect(await sampleAlpha(canvas, { x: 180, y: 128 })).toBe(0);
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
     expect(await sampleAlpha(canvas, { x: 60, y: 128 })).toBe(0);
   }
 );

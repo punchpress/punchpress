@@ -18,7 +18,7 @@ describe("Pixel Selection delete and fill", () => {
     expect(editor.getNode("raster")).not.toBeNull();
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
 
-    editor.undo();
+    editor.history.undo();
     expect(log.undo).toBe(1);
     expect(editor.pixelSelection.getMask()?.rect).toEqual(SELECTION);
   });
@@ -68,7 +68,7 @@ describe("Pixel Selection delete and fill", () => {
       y: grown.transform.y,
     }).toEqual({ height: 70, width: 100, x: 100, y: 50 });
 
-    editor.undo();
+    editor.history.undo();
     const restored = editor.getNode("raster");
     expect([restored.width, restored.height, restored.transform.x]).toEqual([
       50, 40, 150,

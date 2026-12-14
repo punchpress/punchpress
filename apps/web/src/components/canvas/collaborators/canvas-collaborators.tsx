@@ -43,7 +43,7 @@ const ActiveCanvasCollaborators = ({
   collaborators: ReturnType<typeof useCollaborators>;
 }) => {
   incrementPerfCounter(PERF_COUNTERS.renderCollaboratorsOverlay);
-  const zoom = useEditorViewportValue((editor) => editor.zoom);
+  const zoom = useEditorViewportValue((editor) => editor.viewport.zoom);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">

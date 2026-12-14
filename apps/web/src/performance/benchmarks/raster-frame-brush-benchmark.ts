@@ -247,7 +247,7 @@ const setViewport = (editor: Editor) => {
     zoom: 0.12,
   };
 
-  editor.moveViewportTo(viewport);
+  editor.viewport.moveTo(viewport);
 };
 
 const createFrameDocument = () =>

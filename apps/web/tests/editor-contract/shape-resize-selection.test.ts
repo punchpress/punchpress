@@ -107,9 +107,9 @@ describe("shape box resize", () => {
     expect(resizedNode?.transform.x).toBeCloseTo(720, 2);
     expect(resizedNode?.transform.y).toBeCloseTo(527.5, 2);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(nodeId)).toMatchObject(before);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.getNode(nodeId)).toMatchObject({
       height: 25,
       transform: {

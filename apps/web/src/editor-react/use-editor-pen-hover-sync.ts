@@ -45,7 +45,7 @@ export const useEditorPenHoverSync = ({
       return;
     }
 
-    return editor.subscribeViewportPresentation(() => {
+    return editor.viewport.subscribePresentation(() => {
       handleViewportPresentation();
     });
   }, [activeTool, editor, penDirectSelectionMode, spacePressed]);

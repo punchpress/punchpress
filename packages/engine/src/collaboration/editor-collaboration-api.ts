@@ -18,13 +18,9 @@ import {
   getThreadStatus,
   isAgentAuthorId,
 } from "./comments/comment-store";
-import {
-  type PointerPoint,
-  setPointer as setEditorPointer,
-  subscribePointer as subscribeEditorPointer,
-} from "./pointer";
+import { type PointerPoint, setPointer, subscribePointer } from "./pointer";
 
-export interface EditorCollaborationSlice {
+export interface EditorCollaborationApi {
   closeComments(): void;
   deleteComment(commentId: string): void;
   deleteThread(threadId: string): void;
@@ -59,38 +55,39 @@ export interface EditorCollaborationSlice {
   subscribePointer(listener: () => void): () => void;
 }
 
-export const editorCollaborationSlice: EditorCollaborationSlice &
-  ThisType<Editor> = {
+export const createEditorCollaborationApi = (
+  editor: Editor
+): EditorCollaborationApi => ({
   setRasterCheckpoints(enabled, options) {
-    this.rasterCheckpoints.setEnabled(enabled, options);
+    editor.rasterCheckpoints.setEnabled(enabled, options);
   },
 
   get pointer() {
-    return this.pointerPoint;
+    return editor.pointerPoint;
   },
 
   setPointer(point) {
-    setEditorPointer(this, point);
+    setPointer(editor, point);
   },
 
   subscribePointer(listener) {
-    return subscribeEditorPointer(this, listener);
+    return subscribePointer(editor, listener);
   },
 
   getCollaborators() {
-    return getCollaborators(this);
+    return getCollaborators(editor);
   },
 
   isCursorInViewport(cursor) {
-    return isCursorInViewport(this, cursor);
+    return isCursorInViewport(editor, cursor);
   },
 
   getCommentAnchorPoint(anchor) {
-    return getAnchorPinPoint(this, anchor);
+    return getAnchorPinPoint(editor, anchor);
   },
 
   getCommentAuthorName(comment) {
-    return getCommentAuthorName(this, comment);
+    return getCommentAuthorName(editor, comment);
   },
 
   isAgentAuthorId(authorId) {
@@ -98,79 +95,79 @@ export const editorCollaborationSlice: EditorCollaborationSlice &
   },
 
   getCommentThreads(status) {
-    const threads = getLiveCommentThreads(this);
+    const threads = getLiveCommentThreads(editor);
     return status
       ? threads.filter((thread) => getThreadStatus(thread) === status)
       : threads;
   },
 
   getThreadComments(threadId) {
-    return getThreadComments(this, threadId);
+    return getThreadComments(editor, threadId);
   },
 
   getCommentPins() {
-    return getCommentPins(this);
+    return getCommentPins(editor);
   },
 
   postComment(target, body, authorId) {
-    const resolvedAuthorId = authorId ?? this.commentAuthor.id;
+    const resolvedAuthorId = authorId ?? editor.commentAuthor.id;
     return "threadId" in target
-      ? commentMutations.replyToThread(this, target.threadId, {
+      ? commentMutations.replyToThread(editor, target.threadId, {
           authorId: resolvedAuthorId,
           body,
         })
-      : commentMutations.postThread(this, target, {
+      : commentMutations.postThread(editor, target, {
           authorId: resolvedAuthorId,
           body,
         });
   },
 
   editComment(commentId, body) {
-    commentMutations.editComment(this, commentId, body);
+    commentMutations.editComment(editor, commentId, body);
   },
 
   deleteComment(commentId) {
-    commentMutations.deleteComment(this, commentId);
+    commentMutations.deleteComment(editor, commentId);
   },
 
   deleteThread(threadId) {
-    commentMutations.deleteThread(this, threadId);
+    commentMutations.deleteThread(editor, threadId);
   },
 
   resolveThread(threadId) {
-    commentMutations.resolveThread(this, threadId, this.commentAuthor.id);
+    commentMutations.resolveThread(editor, threadId, editor.commentAuthor.id);
   },
 
   reopenThread(threadId) {
-    commentMutations.reopenThread(this, threadId);
+    commentMutations.reopenThread(editor, threadId);
   },
 
   setThreadWork(threadId, status, by) {
     commentMutations.setThreadWork(
-      this,
+      editor,
       threadId,
       status,
-      by ?? this.commentAuthor.id
+      by ?? editor.commentAuthor.id
     );
   },
 
   moveThread(threadId, anchor) {
-    commentMutations.moveThread(this, threadId, anchor);
+    commentMutations.moveThread(editor, threadId, anchor);
   },
 
   openThread(threadId) {
-    this.getState().setCommentUi({ openThreadId: threadId, pending: null });
+    editor.getState().setCommentUi({ openThreadId: threadId, pending: null });
   },
 
   startComment(anchor) {
-    this.getState().setCommentUi({ openThreadId: null, pending: { anchor } });
+    editor.getState().setCommentUi({ openThreadId: null, pending: { anchor } });
   },
 
   closeComments() {
-    this.getState().setCommentUi({ openThreadId: null, pending: null });
+    editor.getState().setCommentUi({ openThreadId: null, pending: null });
   },
 
   setShowResolvedComments(showResolved) {
-    this.getState().setCommentUi({ showResolved });
+    editor.getState().setCommentUi({ showResolved });
   },
-};
+});

@@ -50,7 +50,7 @@ export const loadDocumentSnapshot = (
   editor.getState().loadNodes(editor.nodes);
   editor.getState().setMaskTarget(null);
   editor.getState().setMaskView(null);
-  editor.resetHistory();
+  editor.history.reset();
   editor.resetPasteSequence();
 };
 
@@ -85,7 +85,7 @@ export const isDocumentDirty = (editor: Editor) => {
   const records = editor.store.getRecords();
   const { effects, records: saved } = editor.savedCheckpoint;
 
-  if (!haveSameEffects(editor.history.getAppliedEffects(), effects)) {
+  if (!haveSameEffects(editor.historyManager.getAppliedEffects(), effects)) {
     return true;
   }
 

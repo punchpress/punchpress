@@ -247,7 +247,7 @@ describe("render tree", () => {
     expect(grouped.items[1]).not.toBe(g2);
     expect(grouped.placedNodeIds).toBe(tree.placedNodeIds);
 
-    editor.undo();
+    editor.history.undo();
 
     const restored = editor.getRenderTree();
 

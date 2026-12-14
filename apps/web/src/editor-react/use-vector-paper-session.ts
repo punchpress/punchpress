@@ -84,10 +84,10 @@ export const useVectorPaperSession = ({
         },
         onHistoryCommit: (historyMark) => {
           if (historyMark) {
-            editor.commitHistoryStep(historyMark);
+            editor.history.commit(historyMark);
           }
         },
-        onHistoryStart: () => editor.markHistoryStep("edit vector path"),
+        onHistoryStart: () => editor.history.mark("edit vector path"),
         syncPathSelection,
       });
 

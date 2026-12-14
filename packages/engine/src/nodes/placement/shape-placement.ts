@@ -130,7 +130,7 @@ export const beginShapePlacement = (
 ): NodePlacementSession | null => {
   editor.finishEditingIfNeeded();
 
-  const historyMark = editor.markHistoryStep("add shape");
+  const historyMark = editor.history.mark("add shape");
   if (!historyMark) {
     return null;
   }
@@ -153,7 +153,7 @@ export const beginShapePlacement = (
     });
 
     if (!nextNodeId) {
-      editor.revertToMark(historyMark);
+      editor.history.revertToMark(historyMark);
       return null;
     }
 
@@ -229,7 +229,7 @@ export const beginShapePlacement = (
     cancel: () => {
       editor.setSelectionDragPreview(null);
       editor.setActiveTool("pointer");
-      return editor.revertToMark(historyMark);
+      return editor.history.revertToMark(historyMark);
     },
     complete: ({
       dragDistancePx = 0,
@@ -247,7 +247,7 @@ export const beginShapePlacement = (
 
       commitPreview();
       editor.setActiveTool("pointer");
-      const didCommit = editor.commitHistoryStep(historyMark);
+      const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit && nodeId && !hasDragged) {
         fitFirstAddedNode(editor, nodeId);

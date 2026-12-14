@@ -21,7 +21,7 @@ export const usePixelHalo = (
     let frame = 0;
     const layout = () => {
       cancelAnimationFrame(frame);
-      const bounds = editor.getViewportWorldBounds();
+      const bounds = editor.viewport.getWorldBounds();
       if (!bounds) return;
       const left = (bounds.minX - x) * zoom;
       const top = (bounds.minY - y) * zoom;
@@ -47,7 +47,7 @@ export const usePixelHalo = (
       tick(performance.now());
     };
     layout();
-    const unsubscribe = editor.subscribeViewportPresentation(layout);
+    const unsubscribe = editor.viewport.subscribePresentation(layout);
     const observer = new ResizeObserver(layout);
     if (editor.hostRef) observer.observe(editor.hostRef);
     return () => {

@@ -84,7 +84,7 @@ export const useCompositePaint = (
     );
 
     const releases = [
-      editor.subscribeViewportPresentation(repaint),
+      editor.viewport.subscribePresentation(repaint),
       editor.subscribeSelectionDragPreview(() => {
         const relevant = hasRelevantDragPreview(
           editor.selectionDragPreview,

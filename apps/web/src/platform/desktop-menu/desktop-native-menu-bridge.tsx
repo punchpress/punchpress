@@ -26,11 +26,11 @@ const handleHistoryCommand = (
   }
 
   if (command.action === "undo") {
-    editor.undo();
+    editor.history.undo();
     return true;
   }
 
-  editor.redo();
+  editor.history.redo();
   return true;
 };
 

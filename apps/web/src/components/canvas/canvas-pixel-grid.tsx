@@ -10,7 +10,7 @@ import {
 export const CanvasPixelGrid = () => {
   const editor = useEditor();
   const state = useEditorSelectionDragSurfaceValue((activeEditor, store) => {
-    const target = activeEditor.getPixelGridTarget();
+    const target = activeEditor.viewport.getPixelGridTarget();
     const frameTarget = target?.kind === "frame" ? target : null;
     const node = frameTarget
       ? getPixelGridPreviewNode(
@@ -38,7 +38,7 @@ export const CanvasPixelGrid = () => {
           sampleWidth: 1,
           scaleX: targetNode.transform.scaleX ?? 1,
           scaleY: targetNode.transform.scaleY ?? 1,
-          zoom: activeEditor.zoom,
+          zoom: activeEditor.viewport.zoom,
         })
       )
     )

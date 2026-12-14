@@ -79,7 +79,7 @@ describe("Selection flip", () => {
     editor.setSelectedNodes([leftId, rightId]);
 
     editor.flip("vertical");
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode(leftId)?.transform.scaleY).toBe(1);
     expect(editor.getNode(rightId)?.transform.scaleY).toBe(1);

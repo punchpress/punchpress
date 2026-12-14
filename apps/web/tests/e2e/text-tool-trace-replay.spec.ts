@@ -176,7 +176,7 @@ const alignViewportToTraceAnchor = async (page) => {
         y: scrollTop,
         zoom,
       });
-      editor.setViewportZoom(zoom);
+      editor.viewport.setZoom(zoom);
       editor.onViewportChange?.();
 
       return true;

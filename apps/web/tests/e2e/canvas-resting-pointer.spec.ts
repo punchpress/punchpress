@@ -56,8 +56,8 @@ test(
         return dispatch(info);
       };
       // A held pan: the store stays put, only the live camera moves.
-      editor.setViewportInteracting(true);
-      editor.moveViewportTo({ x: 40, y: 30, zoom: 1 });
+      editor.viewport.setInteracting(true);
+      editor.viewport.moveTo({ x: 40, y: 30, zoom: 1 });
     });
 
     const points = await page.evaluate(() => {
@@ -65,7 +65,7 @@ test(
         .__penHoverPoints;
     });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setViewportInteracting(false);
+      window.__PUNCHPRESS_EDITOR__?.viewport.setInteracting(false);
     });
 
     // Recorded while the interaction was still held.

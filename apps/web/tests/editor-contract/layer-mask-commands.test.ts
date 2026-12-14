@@ -79,10 +79,10 @@ describe("layer mask commands", () => {
       part: "content",
     });
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("photo").mask.outside).toBe(255);
 
-    editor.redo();
+    editor.history.redo();
     expect(editor.getNode("photo").mask).toBeNull();
   });
 
@@ -94,7 +94,7 @@ describe("layer mask commands", () => {
     editor.invertMask();
 
     expect(editor.getNode("photo").mask.outside).toBe(0);
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("photo").mask.outside).toBe(255);
   });
 
@@ -131,13 +131,13 @@ describe("mask edit target and view", () => {
     editor.viewMask("photo");
     editor.setMask({ feather: 4 });
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("photo").mask.feather).toBe(0);
     expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
     expect(editor.getMaskView()).toBe("photo");
 
-    editor.redo();
+    editor.history.redo();
     expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
     expect(editor.getMaskView()).toBe("photo");
   });
@@ -163,7 +163,7 @@ describe("mask edit target and view", () => {
     editor.viewMask("photo");
 
     editor.deleteMask();
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("photo").mask.outside).toBe(0);
     expect(editor.getMaskTarget()).toEqual({
@@ -286,7 +286,7 @@ describe("clipping", () => {
     editor.deleteNode("base");
 
     expect(clippedIds(editor)).toEqual([]);
-    editor.undo();
+    editor.history.undo();
     expect(clippedIds(editor)).toEqual(["texture"]);
   });
 

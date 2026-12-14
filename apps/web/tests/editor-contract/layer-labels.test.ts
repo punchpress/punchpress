@@ -52,9 +52,9 @@ describe("layer labels", () => {
     editor.deleteNode(secondPath.id);
 
     expect(editor.getLayerRow(secondPath.id)).toBeNull();
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
     expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
   });

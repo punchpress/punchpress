@@ -164,7 +164,7 @@ export interface EditorFields {
   fonts: FontManager;
   geometry: GeometryManager;
   getInitialLocalFontCatalog: EditorLocalFontCatalogLoader | null;
-  history: HistoryManager<PunchRecord>;
+  historyManager: HistoryManager<PunchRecord>;
   hostRef: HTMLElement | null;
   interactionPreviewListeners: Set<() => void>;
   interactionPreviewRevision: number;

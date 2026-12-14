@@ -22,7 +22,7 @@ const getViewportSnapshot = (page) => {
     return {
       x: viewer?.getScrollLeft?.() ?? null,
       y: viewer?.getScrollTop?.() ?? null,
-      zoom: editor?.zoom ?? null,
+      zoom: editor?.viewport.zoom ?? null,
     };
   });
 };
@@ -32,7 +32,8 @@ const getExpectedClickShapeSize = (page) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const host = editor?.hostRef;
     const rect = host?.getBoundingClientRect?.();
-    const worldWidth = rect && editor?.zoom ? rect.width / editor.zoom : 1400;
+    const worldWidth =
+      rect && editor?.viewport.zoom ? rect.width / editor.viewport.zoom : 1400;
     const width = Math.max(10, Math.round((worldWidth * 0.2) / 10) * 10);
 
     return {

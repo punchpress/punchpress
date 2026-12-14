@@ -10,7 +10,7 @@ const mountViewer = (editor: Editor) => {
   const calls: string[] = [];
   const round = (value: number) => Math.round(value * 100) / 100;
   const echo = () => {
-    editor.syncViewportFromViewer();
+    editor.viewport.syncFromViewer();
   };
   const viewer = {
     getScrollLeft: () => camera.x,
@@ -36,7 +36,7 @@ const mountViewer = (editor: Editor) => {
     },
   };
 
-  editor.attachViewport({
+  editor.viewport.attach({
     host: {
       getBoundingClientRect: () => ({
         height: 800,
@@ -55,7 +55,7 @@ const mountViewer = (editor: Editor) => {
 const countPresentations = (editor: Editor) => {
   const counter = { count: 0 };
 
-  editor.subscribeViewportPresentation(() => {
+  editor.viewport.subscribePresentation(() => {
     counter.count += 1;
   });
 
@@ -68,11 +68,11 @@ describe("viewport camera publication", () => {
     mountViewer(editor);
     const presentations = countPresentations(editor);
 
-    editor.moveViewportTo({ x: 120.004, y: -40, zoom: 0.5 });
+    editor.viewport.moveTo({ x: 120.004, y: -40, zoom: 0.5 });
 
     expect(presentations.count).toBe(1);
-    expect(editor.viewportInteracting).toBe(false);
-    expect(editor.viewport).toEqual({ x: 120, y: -40, zoom: 0.5 });
+    expect(editor.viewport.isInteracting).toBe(false);
+    expect(editor.viewport.getState()).toEqual({ x: 120, y: -40, zoom: 0.5 });
     expect(editor.getState().viewport).toEqual({ x: 120, y: -40, zoom: 0.5 });
   });
 
@@ -87,17 +87,17 @@ describe("viewport camera publication", () => {
       }
     });
 
-    editor.setViewportInteracting(true);
-    editor.moveViewportTo({ x: 10, y: 10, zoom: 0.8 });
-    editor.moveViewportTo({ x: 20, y: 10, zoom: 0.8 });
-    editor.moveViewportTo({ x: 20, y: 10, zoom: 0.8 });
+    editor.viewport.setInteracting(true);
+    editor.viewport.moveTo({ x: 10, y: 10, zoom: 0.8 });
+    editor.viewport.moveTo({ x: 20, y: 10, zoom: 0.8 });
+    editor.viewport.moveTo({ x: 20, y: 10, zoom: 0.8 });
 
     expect(calls).toEqual(["setTo", "scrollTo"]);
     expect(presentations.count).toBe(2);
     expect(storeWrites).toBe(0);
-    expect(editor.viewport).toEqual({ x: 20, y: 10, zoom: 0.8 });
+    expect(editor.viewport.getState()).toEqual({ x: 20, y: 10, zoom: 0.8 });
 
-    editor.setViewportInteracting(false);
+    editor.viewport.setInteracting(false);
 
     expect(storeWrites).toBe(1);
     expect(editor.getState().viewport).toEqual({ x: 20, y: 10, zoom: 0.8 });
@@ -110,16 +110,16 @@ describe("viewport camera publication", () => {
 
     viewer.nativeScrollTo(300, 200);
 
-    expect(editor.viewportInteracting).toBe(true);
-    expect(editor.viewport).toEqual({ x: 300, y: 200, zoom: 1 });
+    expect(editor.viewport.isInteracting).toBe(true);
+    expect(editor.viewport.getState()).toEqual({ x: 300, y: 200, zoom: 1 });
     expect(editor.getState().viewport).toEqual({ x: 0, y: 0, zoom: 1 });
 
     // A late echo that leaves the camera in place is not a new gesture.
-    expect(editor.syncViewportFromViewer()).toBe(false);
+    expect(editor.viewport.syncFromViewer()).toBe(false);
 
-    editor.setViewportGestureActive(false);
+    editor.viewport.setGestureActive(false);
 
-    expect(editor.viewportInteracting).toBe(false);
+    expect(editor.viewport.isInteracting).toBe(false);
     expect(editor.getState().viewport).toEqual({ x: 300, y: 200, zoom: 1 });
   });
 
@@ -127,14 +127,14 @@ describe("viewport camera publication", () => {
     const editor = new Editor();
     const { viewer } = mountViewer(editor);
 
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
     viewer.nativeScrollTo(50, 0);
-    editor.setViewportGestureActive(false);
+    editor.viewport.setGestureActive(false);
 
-    expect(editor.viewportInteracting).toBe(true);
+    expect(editor.viewport.isInteracting).toBe(true);
     expect(editor.getState().viewport).toEqual({ x: 0, y: 0, zoom: 1 });
 
-    editor.setViewportInteracting(false);
+    editor.viewport.setInteracting(false);
 
     expect(editor.getState().viewport).toEqual({ x: 50, y: 0, zoom: 1 });
   });
@@ -145,11 +145,11 @@ describe("viewport camera publication", () => {
     viewer.getContainerWidth = () => 1200;
     viewer.getContainerHeight = () => 800;
 
-    editor.moveViewportTo({ x: 100, y: 100, zoom: 1 });
-    editor.zoomTo(2);
+    editor.viewport.moveTo({ x: 100, y: 100, zoom: 1 });
+    editor.viewport.zoomTo(2);
 
     // Center (700, 500) stays put: x = 700 - 600 / 2.
-    expect(editor.viewport).toEqual({ x: 400, y: 300, zoom: 2 });
+    expect(editor.viewport.getState()).toEqual({ x: 400, y: 300, zoom: 2 });
     expect(editor.getState().viewport).toEqual({ x: 400, y: 300, zoom: 2 });
   });
 
@@ -158,9 +158,9 @@ describe("viewport camera publication", () => {
     const { viewer } = mountViewer(editor);
 
     viewer.nativeScrollTo(80, 40);
-    editor.detachViewport(viewer);
+    editor.viewport.detach(viewer);
 
-    expect(editor.viewportInteracting).toBe(false);
+    expect(editor.viewport.isInteracting).toBe(false);
     expect(editor.viewerRef).toBeNull();
     expect(editor.getState().viewport).toEqual({ x: 80, y: 40, zoom: 1 });
   });
@@ -170,16 +170,16 @@ describe("viewport camera publication", () => {
     const { viewer } = mountViewer(editor);
     let overlayRefreshes = 0;
 
-    editor.moveViewportTo({ x: 30, y: 20, zoom: 1 });
+    editor.viewport.moveTo({ x: 30, y: 20, zoom: 1 });
     // Returning to a tab: the canvas detaches, then a viewer already at the
     // stored camera reattaches.
-    editor.detachViewport(viewer);
+    editor.viewport.detach(viewer);
     editor.onViewportChange = () => {
       overlayRefreshes += 1;
     };
     const presentations = countPresentations(editor);
 
-    editor.attachViewport({
+    editor.viewport.attach({
       host: {
         getBoundingClientRect: () => ({
           height: 800,
@@ -191,7 +191,7 @@ describe("viewport camera publication", () => {
       viewer,
     });
 
-    expect(editor.viewport).toEqual({ x: 30, y: 20, zoom: 1 });
+    expect(editor.viewport.getState()).toEqual({ x: 30, y: 20, zoom: 1 });
     expect(presentations.count).toBe(1);
     expect(overlayRefreshes).toBe(1);
   });
@@ -200,12 +200,12 @@ describe("viewport camera publication", () => {
     const editor = new Editor();
     mountViewer(editor);
 
-    editor.setViewportInteracting(true);
-    editor.zoomTo(2);
+    editor.viewport.setInteracting(true);
+    editor.viewport.zoomTo(2);
     editor.handleBlur();
 
-    expect(editor.viewportInteracting).toBe(false);
-    expect(editor.getState().viewport).toEqual(editor.viewport);
+    expect(editor.viewport.isInteracting).toBe(false);
+    expect(editor.getState().viewport).toEqual(editor.viewport.getState());
     expect(editor.getState().viewport.zoom).toBe(2);
   });
 });

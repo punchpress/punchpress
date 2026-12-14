@@ -189,7 +189,7 @@ describe("stroke alignment", () => {
     expect(align()).toBe("outside");
     editor.updateAppearanceLayer(slot, { align: "sideways" as never });
     expect(align()).toBe("outside");
-    editor.undo();
+    editor.history.undo();
     expect(align()).toBe("center");
   });
 

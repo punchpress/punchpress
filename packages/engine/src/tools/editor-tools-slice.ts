@@ -151,7 +151,7 @@ export const editorToolsSlice: EditorToolsSlice & ThisType<Editor> = {
       this.commitCrop();
     }
     if (toolId === "hand" && toolId !== this.activeTool) {
-      this.setViewportInteracting(false);
+      this.viewport.setInteracting(false);
     }
     setEditorActiveTool(this, toolId);
   },

@@ -25,8 +25,8 @@ export const PendingComposer = () => {
         <CommentComposer
           label="Post comment"
           onSubmit={(body) => {
-            editor.postComment(anchor, body);
-            editor.closeComments();
+            editor.collaboration.postComment(anchor, body);
+            editor.collaboration.closeComments();
           }}
           placeholder="Add a comment"
         />

@@ -35,7 +35,7 @@ describe("Pixel Selection Modify", () => {
     expect(row(editor, 30, [14, 15, 44, 45])).toEqual([0, 255, 255, 0]);
     expect(row(editor, 15, [15, 30])).toEqual([0, 255]);
 
-    editor.undo();
+    editor.history.undo();
     expect(row(editor, 30, [15, 20])).toEqual([0, 255]);
   });
 
@@ -76,7 +76,7 @@ describe("Pixel Selection Modify", () => {
     expect(row(editor, 30, [20])[0]).toBeLessThan(255);
     expect(row(editor, 30, [18])[0]).toBeGreaterThan(0);
 
-    editor.undo();
+    editor.history.undo();
     expect(row(editor, 30, [18, 20])).toEqual([0, 255]);
   });
 
@@ -86,7 +86,7 @@ describe("Pixel Selection Modify", () => {
     editor.pixelSelection.feather(0.5);
     expect(row(editor, 30, [18, 19, 20, 30])).toEqual([2, 34, 221, 255]);
 
-    editor.undo();
+    editor.history.undo();
     editor.pixelSelection.feather(0.9);
     expect(row(editor, 30, [18, 19, 20, 30])).toEqual([7, 59, 196, 255]);
   });

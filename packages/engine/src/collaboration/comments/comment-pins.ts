@@ -54,7 +54,7 @@ export const getCommentPins = (editor: Editor): CommentPin[] => {
       number: thread.number,
       status,
       thread,
-      x: point.x - (fanIndex * FAN_OUT_PX) / (editor.zoom || 1),
+      x: point.x - (fanIndex * FAN_OUT_PX) / (editor.viewport.zoom || 1),
       y: point.y,
     });
   }

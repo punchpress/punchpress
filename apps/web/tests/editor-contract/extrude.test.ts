@@ -27,9 +27,9 @@ test("extrusion exports continuous side paths without filters, with undo", async
   expect(svg).not.toContain("<filter");
   expect(svg).not.toContain("<image");
   expect(svg.match(/<path/g)?.length).toBeGreaterThan(1);
-  e.undo();
+  e.history.undo();
   expect(e.getNode("box").effects[0].x).toBe(8);
-  e.undo();
+  e.history.undo();
   expect(e.getNode("box").effects?.length ?? 0).toBe(0);
 });
 

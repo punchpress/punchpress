@@ -24,7 +24,7 @@ export class CommentTool extends Tool {
     const { openThreadId, pending } = editor.getState().comments;
 
     if (openThreadId || pending) {
-      editor.closeComments();
+      editor.collaboration.closeComments();
       return null;
     }
 
@@ -48,7 +48,7 @@ export class CommentTool extends Tool {
           region.h > 0;
 
         editor.getState().setCommentUi({ regionDraft: null });
-        editor.startComment(
+        editor.collaboration.startComment(
           isRegion ? region : this.getClickAnchor(point, altKey)
         );
       },
@@ -77,7 +77,7 @@ export class CommentTool extends Tool {
       const { openThreadId, pending } = this.editor.getState().comments;
 
       if (openThreadId || pending) {
-        this.editor.closeComments();
+        this.editor.collaboration.closeComments();
       } else {
         this.editor.setActiveTool("pointer");
       }

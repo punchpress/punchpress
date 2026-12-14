@@ -34,7 +34,7 @@ describe("image asset sharing", () => {
       editor.getNode("image")?.assetId
     );
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode(copyId)?.src).toBe(ORIGINAL);
   });

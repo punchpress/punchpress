@@ -19,11 +19,11 @@ export const openImage = (
   });
 
   editor.insertNodes([imageNode], { at: { x: width / 2, y: height / 2 } });
-  editor.resetHistory();
+  editor.history.reset();
   editor.markDocumentSaved();
 
   if (artboardId) {
-    editor.scheduleViewportFocus([artboardId], {
+    editor.viewport.scheduleFocus([artboardId], {
       paddingX: width * 0.1,
       paddingY: height * 0.1,
     });

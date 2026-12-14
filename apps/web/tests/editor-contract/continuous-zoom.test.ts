@@ -13,8 +13,8 @@ const load = () => {
 const track = (editor: Editor) => {
   const events: string[] = [];
 
-  editor.subscribeContinuousZoom(() => {
-    events.push(editor.continuousZoom?.owner ?? "ended");
+  editor.viewport.subscribeContinuousZoom(() => {
+    events.push(editor.viewport.continuousZoom?.owner ?? "ended");
   });
 
   return events;
@@ -24,70 +24,72 @@ describe("continuous zoom", () => {
   test("a session ends once and requests one exact render", () => {
     const editor = load();
     const events = track(editor);
-    const revision = editor.getContinuousZoomExactRenderRevision();
-    const session = editor.beginContinuousZoom("pinch");
+    const revision = editor.viewport.getContinuousZoomExactRenderRevision();
+    const session = editor.viewport.beginContinuousZoom("pinch");
 
     // Repeated begins from the same owner continue the session.
-    expect(editor.beginContinuousZoom("pinch")).toBe(session);
-    expect(editor.endContinuousZoom(session, "end")).toBe(true);
-    expect(editor.endContinuousZoom(session, "end")).toBe(false);
-    expect(editor.continuousZoom).toBeNull();
-    expect(editor.getContinuousZoomExactRenderRevision()).toBe(revision + 1);
+    expect(editor.viewport.beginContinuousZoom("pinch")).toBe(session);
+    expect(editor.viewport.endContinuousZoom(session, "end")).toBe(true);
+    expect(editor.viewport.endContinuousZoom(session, "end")).toBe(false);
+    expect(editor.viewport.continuousZoom).toBeNull();
+    expect(editor.viewport.getContinuousZoomExactRenderRevision()).toBe(
+      revision + 1
+    );
     expect(events).toEqual(["pinch", "ended"]);
   });
 
   test("a stale token cannot end a newer session", () => {
     const editor = load();
-    const wheel = editor.beginContinuousZoom("wheel");
-    const scrub = editor.beginContinuousZoom("scrub");
+    const wheel = editor.viewport.beginContinuousZoom("wheel");
+    const scrub = editor.viewport.beginContinuousZoom("scrub");
 
-    expect(editor.continuousZoom).toBe(scrub);
-    expect(editor.endContinuousZoom(wheel, "idle")).toBe(false);
-    expect(editor.continuousZoom).toBe(scrub);
+    expect(editor.viewport.continuousZoom).toBe(scrub);
+    expect(editor.viewport.endContinuousZoom(wheel, "idle")).toBe(false);
+    expect(editor.viewport.continuousZoom).toBe(scrub);
   });
 
   test("discrete zoom, edits, and drags interrupt; camera moves do not", () => {
     const editor = load();
 
-    editor.beginContinuousZoom("pinch");
+    editor.viewport.beginContinuousZoom("pinch");
     editor.getState().setViewport({ x: 10, y: 10, zoom: 0.5 });
     editor.setHoveredNode("a");
 
-    expect(editor.continuousZoom?.owner).toBe("pinch");
+    expect(editor.viewport.continuousZoom?.owner).toBe("pinch");
 
-    editor.zoomTo(2);
+    editor.viewport.zoomTo(2);
 
-    expect(editor.continuousZoom).toBeNull();
+    expect(editor.viewport.continuousZoom).toBeNull();
 
-    editor.beginContinuousZoom("scrub");
-    editor.zoomTo(2, { continuous: true });
+    editor.viewport.beginContinuousZoom("scrub");
+    editor.viewport.zoomTo(2, { continuous: true });
 
-    expect(editor.continuousZoom?.owner).toBe("scrub");
+    expect(editor.viewport.continuousZoom?.owner).toBe("scrub");
 
     editor.updateNode("a", { opacity: 0.5 });
 
-    expect(editor.continuousZoom).toBeNull();
+    expect(editor.viewport.continuousZoom).toBeNull();
 
-    editor.beginContinuousZoom("wheel");
+    editor.viewport.beginContinuousZoom("wheel");
     editor.setSelectedNodes(["a"]);
 
     const session = editor.beginSelectionDrag({ nodeIds: ["a"] });
 
     editor.updateSelectionDrag(session, { delta: { x: 4, y: 0 } });
 
-    expect(editor.continuousZoom).toBeNull();
+    expect(editor.viewport.continuousZoom).toBeNull();
 
     editor.endSelectionDrag(session, { cancel: true });
   });
 
   test("a continuous zoom leaves the store camera to its interaction", () => {
     const editor = load();
-    const session = editor.beginContinuousZoom("pinch");
+    const session = editor.viewport.beginContinuousZoom("pinch");
     const nodes = editor.nodes;
 
-    editor.endContinuousZoom(session, "end");
+    editor.viewport.endContinuousZoom(session, "end");
 
     expect(editor.nodes).toBe(nodes);
-    expect(editor.undo()).toBeFalsy();
+    expect(editor.history.undo()).toBeFalsy();
   });
 });

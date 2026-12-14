@@ -15,7 +15,7 @@ const beginVectorPlacement = (
 ): NodePlacementSession | null => {
   editor.finishEditingIfNeeded();
 
-  const historyMark = editor.markHistoryStep("add vector");
+  const historyMark = editor.history.mark("add vector");
   if (!historyMark) {
     return null;
   }
@@ -24,7 +24,7 @@ const beginVectorPlacement = (
   return {
     cancel: () => {
       editor.setActiveTool("pointer");
-      return editor.revertToMark(historyMark);
+      return editor.history.revertToMark(historyMark);
     },
     complete: () => {
       const nodeId = editor.getState().addVectorNode(point, {
@@ -33,13 +33,13 @@ const beginVectorPlacement = (
       });
 
       if (!nodeId) {
-        editor.revertToMark(historyMark);
+        editor.history.revertToMark(historyMark);
         editor.setActiveTool("pointer");
         return false;
       }
 
       editor.setActiveTool("pointer");
-      const didCommit = editor.commitHistoryStep(historyMark);
+      const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit) {
         fitFirstAddedNode(editor, nodeId);
@@ -57,7 +57,7 @@ const beginArtboardPlacement = (
 ): NodePlacementSession | null => {
   editor.finishEditingIfNeeded();
 
-  const historyMark = editor.markHistoryStep("add artboard");
+  const historyMark = editor.history.mark("add artboard");
   if (!historyMark) {
     return null;
   }
@@ -66,7 +66,7 @@ const beginArtboardPlacement = (
   return {
     cancel: () => {
       editor.setActiveTool("pointer");
-      return editor.revertToMark(historyMark);
+      return editor.history.revertToMark(historyMark);
     },
     complete: () => {
       const nodeId = editor.getState().addArtboardNode(point, {
@@ -74,13 +74,13 @@ const beginArtboardPlacement = (
       });
 
       if (!nodeId) {
-        editor.revertToMark(historyMark);
+        editor.history.revertToMark(historyMark);
         editor.setActiveTool("pointer");
         return false;
       }
 
       editor.setActiveTool("pointer");
-      const didCommit = editor.commitHistoryStep(historyMark);
+      const didCommit = editor.history.commit(historyMark);
 
       if (shouldFit) {
         fitFirstAddedNode(editor, nodeId);

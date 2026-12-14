@@ -32,7 +32,7 @@ const importSvgIntoDocument = (page, source) => {
     }
 
     await editor.putExternalContent({
-      point: editor.getViewportCenter(),
+      point: editor.viewport.getCenter(),
       text: nextSource,
       type: "svg-text",
     });
@@ -212,8 +212,12 @@ const getCanvasPointFromClientPoint = (page, point) => {
     const rect = host.getBoundingClientRect();
 
     return {
-      x: viewer.getScrollLeft() + (clientPoint.x - rect.left) / editor.zoom,
-      y: viewer.getScrollTop() + (clientPoint.y - rect.top) / editor.zoom,
+      x:
+        viewer.getScrollLeft() +
+        (clientPoint.x - rect.left) / editor.viewport.zoom,
+      y:
+        viewer.getScrollTop() +
+        (clientPoint.y - rect.top) / editor.viewport.zoom,
     };
   }, point);
 };
@@ -231,8 +235,12 @@ const getClientPointFromCanvasPoint = (page, point) => {
     const rect = host.getBoundingClientRect();
 
     return {
-      x: rect.left + (canvasPoint.x - viewer.getScrollLeft()) * editor.zoom,
-      y: rect.top + (canvasPoint.y - viewer.getScrollTop()) * editor.zoom,
+      x:
+        rect.left +
+        (canvasPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+      y:
+        rect.top +
+        (canvasPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
     };
   }, point);
 };
@@ -250,7 +258,7 @@ test(
 
     const dump = await importSvgIntoDocument(page, ARCH_WARP_SVG);
     const viewportCenter = await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__?.getViewportCenter() || null;
+      return window.__PUNCHPRESS_EDITOR__?.viewport.getCenter() || null;
     });
     const importedGroup = getImportedGroup(dump);
     const importedCenter = getImportedCenter(dump);

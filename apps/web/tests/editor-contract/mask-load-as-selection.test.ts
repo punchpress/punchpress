@@ -89,7 +89,7 @@ describe("Load layer mask as selection", () => {
       ])
     ).toEqual([0, 255, 128, 0]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(coverageAt(editor, [[32, 15]])).toEqual([255]);
   });
@@ -130,7 +130,7 @@ describe("Add Layer Mask from a selection", () => {
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(editor.canAddMask("selection", "raster")).toBe(false);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("raster").mask).toBeUndefined();
     expect(editor.pixelSelection.getMask()?.rect).toEqual({

@@ -7,8 +7,12 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 export const HistoryButtons = () => {
   const editor = useEditor();
-  const canUndo = useEditorValue((activeEditor) => activeEditor.canUndo);
-  const canRedo = useEditorValue((activeEditor) => activeEditor.canRedo);
+  const canUndo = useEditorValue(
+    (activeEditor) => activeEditor.history.canUndo
+  );
+  const canRedo = useEditorValue(
+    (activeEditor) => activeEditor.history.canRedo
+  );
 
   return (
     <>
@@ -16,7 +20,7 @@ export const HistoryButtons = () => {
         aria-label="Undo"
         disabled={!canUndo}
         onClick={() => {
-          editor.undo();
+          editor.history.undo();
           feedback("clack");
         }}
         size="icon-toolbar"
@@ -29,7 +33,7 @@ export const HistoryButtons = () => {
         aria-label="Redo"
         disabled={!canRedo}
         onClick={() => {
-          editor.redo();
+          editor.history.redo();
           feedback("clack");
         }}
         size="icon-toolbar"

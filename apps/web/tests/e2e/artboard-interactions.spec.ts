@@ -387,8 +387,8 @@ test(
           const hostRect = host.getBoundingClientRect();
 
           return {
-            height: Math.round(hostRect.height / editor.zoom),
-            width: Math.round(hostRect.width / editor.zoom),
+            height: Math.round(hostRect.height / editor.viewport.zoom),
+            width: Math.round(hostRect.width / editor.viewport.zoom),
           };
         });
       })
@@ -669,7 +669,7 @@ test(
         y: 0,
         zoom: 0.12,
       });
-      editor?.setViewportZoom?.(0.12);
+      editor?.viewport.setZoom?.(0.12);
       editor?.onViewportChange?.();
     });
 

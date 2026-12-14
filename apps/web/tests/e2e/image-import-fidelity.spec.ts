@@ -309,7 +309,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setViewportInteracting(false);
+      editor?.viewport.setInteracting(false);
       editor?.getState().setViewport({ x: 120, y: 160, zoom: 0.5 });
     });
     await expect

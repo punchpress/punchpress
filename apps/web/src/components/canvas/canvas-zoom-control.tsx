@@ -10,7 +10,9 @@ const ZOOM_DOUBLE_DISTANCE = 120;
 
 export const CanvasZoomControl = () => {
   const editor = useEditor();
-  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
+  const zoom = useEditorViewportValue(
+    (activeEditor) => activeEditor.viewport.zoom
+  );
   const moved = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
@@ -22,10 +24,10 @@ export const CanvasZoomControl = () => {
   const percent = Math.round(zoom * 100);
 
   const stopScrubbing = () => {
-    editor.endContinuousZoom(dragRef.current?.session ?? null, "end");
+    editor.viewport.endContinuousZoom(dragRef.current?.session ?? null, "end");
     dragRef.current = null;
     setIsScrubbing(false);
-    editor.setViewportInteracting(false);
+    editor.viewport.setInteracting(false);
   };
 
   useTargetEvent(isScrubbing ? window : null, "blur", () => {
@@ -36,8 +38,8 @@ export const CanvasZoomControl = () => {
   return (
     <Button
       aria-label="Canvas zoom"
-      aria-valuemax={editor.maxZoom * 100}
-      aria-valuemin={editor.minZoom * 100}
+      aria-valuemax={editor.viewport.maxZoom * 100}
+      aria-valuemin={editor.viewport.minZoom * 100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
       className="text-muted-foreground min-w-12 !cursor-ew-resize touch-none tabular-nums select-none"
@@ -45,16 +47,16 @@ export const CanvasZoomControl = () => {
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
           event.preventDefault();
-          editor.zoomOut();
+          editor.viewport.zoomOut();
         } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
           event.preventDefault();
-          editor.zoomIn();
+          editor.viewport.zoomIn();
         } else if (event.key === "Home") {
           event.preventDefault();
-          editor.zoomTo(editor.minZoom);
+          editor.viewport.zoomTo(editor.viewport.minZoom);
         } else if (event.key === "End") {
           event.preventDefault();
-          editor.zoomTo(editor.maxZoom);
+          editor.viewport.zoomTo(editor.viewport.maxZoom);
         }
       }}
       onLostPointerCapture={stopScrubbing}
@@ -70,11 +72,11 @@ export const CanvasZoomControl = () => {
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = {
           pointerId: event.pointerId,
-          session: editor.beginContinuousZoom("scrub"),
+          session: editor.viewport.beginContinuousZoom("scrub"),
           startX: event.clientX,
           startZoom: zoom,
         };
-        editor.setViewportInteracting(true);
+        editor.viewport.setInteracting(true);
         setIsScrubbing(true);
       }}
       onPointerMove={(event) => {
@@ -88,7 +90,7 @@ export const CanvasZoomControl = () => {
           return;
         }
         moved.current = true;
-        editor.zoomTo(
+        editor.viewport.zoomTo(
           drag.startZoom *
             2 ** ((event.clientX - drag.startX) / ZOOM_DOUBLE_DISTANCE),
           { continuous: true }

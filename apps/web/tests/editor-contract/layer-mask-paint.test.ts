@@ -155,11 +155,11 @@ describe("layer mask painting", () => {
     editor.addMask("hide");
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getMaskPixels("photo")).toBeNull();
     expect(savedMask(editor).src).toBeUndefined();
 
-    editor.redo();
+    editor.history.redo();
     expect(maskValue(editor, 50, 50)).toBe(255);
     expect(savedAlpha(savedMask(editor).src, 50, 50, 100)).toBe(255);
   });
@@ -215,7 +215,7 @@ describe("layer mask painting", () => {
       seen.add(editor.getMaskPixels("photo"));
     });
 
-    editor.undo();
+    editor.history.undo();
 
     expect([...seen].filter(Boolean)).toEqual([painted]);
     expect(editor.getMaskPixels("photo")).toBeNull();
@@ -252,7 +252,7 @@ describe("layer mask painting", () => {
     editor.setMask({ linked: true });
     expect(maskValue(editor, 20, 50)).toBe(255);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("photo").mask.linked).toBe(false);
     expect(maskValue(editor, 50, 50)).toBe(255);
@@ -267,10 +267,10 @@ describe("layer mask painting", () => {
     const mask = editor.getNode("photo").mask;
     editor.deleteNode("photo");
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getMaskPixels("photo")).toBe(painted);
-    editor.redo();
-    editor.resetHistory();
+    editor.history.redo();
+    editor.history.reset();
 
     expect(editor.maskSurfaces.get("photo", mask)).not.toBe(painted);
     expect(editor.maskSurfaces.get("photo", mask)?.data[50 * 100 + 50]).toBe(0);
@@ -456,7 +456,7 @@ describe("baking masks into image pixels", () => {
     expect(savedAlpha(src, 1, 1, 4)).toBe(255);
     expect(savedAlpha(src, 3, 3, 4)).toBe(0);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("photo").src).toBe(before);
     expect(editor.getNode("photo").mask.outside).toBe(0);
   });
@@ -626,7 +626,7 @@ describe("linked image masks follow the image's plane", () => {
     expect(savedAlpha(mask.src, 50, 50, 100)).toBe(255);
     expect(maskValue(editor, 20, 30)).toBe(255);
 
-    editor.undo();
+    editor.history.undo();
     expect(maskValue(editor, 50, 50)).toBe(255);
   });
 

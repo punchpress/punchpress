@@ -17,7 +17,7 @@ export const useCommentPins = (): HostPin[] => {
   useEditorViewportValue(getCameraKey);
   useEditorSelectionDragPreviewValue(getDragRevision);
 
-  return editor.getCommentPins().flatMap((pin) => {
+  return editor.collaboration.getCommentPins().flatMap((pin) => {
     const host = toHostPoint(editor, pin);
     return host ? [{ ...pin, ...host }] : [];
   });
@@ -30,7 +30,9 @@ export const useAnchorHostPoint = (
 ) => {
   const editor = useEditor();
   useEditorViewportValue(getCameraKey);
-  const point = anchor ? editor.getCommentAnchorPoint(anchor) : null;
+  const point = anchor
+    ? editor.collaboration.getCommentAnchorPoint(anchor)
+    : null;
   return point ? toHostPoint(editor, point) : null;
 };
 
@@ -61,7 +63,7 @@ const selectCommentRevision = (_: Editor, state: EditorState) =>
 
 const getCameraKey = (editor: Editor) => {
   const viewer = editor.viewerRef;
-  return `${editor.zoom}:${viewer?.getScrollLeft?.()}:${viewer?.getScrollTop?.()}`;
+  return `${editor.viewport.zoom}:${viewer?.getScrollLeft?.()}:${viewer?.getScrollTop?.()}`;
 };
 
 const getDragRevision = (editor: Editor) =>

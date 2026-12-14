@@ -301,14 +301,14 @@ describe("SVG and folder layer persistence", () => {
       });
     });
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
 
     const undoState = await getFolderRasterState(editor);
     expect(undoState.rasterEntries).toHaveLength(1);
     expect(undoState.rasterPayload).toBe("current-raster-state");
     expect(undoState.svgContent).toContain(undoState.rasterEntries[0]);
 
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
 
     const redoState = await getFolderRasterState(editor);
     expect(redoState.rasterEntries).toHaveLength(1);

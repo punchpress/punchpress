@@ -50,8 +50,8 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         <Button
           onClick={() =>
             isResolved
-              ? editor.reopenThread(threadId)
-              : editor.resolveThread(threadId)
+              ? editor.collaboration.reopenThread(threadId)
+              : editor.collaboration.resolveThread(threadId)
           }
           variant="ghost"
         >
@@ -61,8 +61,8 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         <Button
           aria-label="Delete thread"
           onClick={() => {
-            editor.deleteThread(threadId);
-            editor.closeComments();
+            editor.collaboration.deleteThread(threadId);
+            editor.collaboration.closeComments();
           }}
           size="icon-chrome"
           title="Delete thread"
@@ -72,7 +72,7 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         </Button>
         <Button
           aria-label="Close"
-          onClick={() => editor.closeComments()}
+          onClick={() => editor.collaboration.closeComments()}
           size="icon-chrome"
           title="Close"
           variant="ghost"
@@ -85,7 +85,9 @@ export const ThreadPopover = ({ pin }: { pin: HostPin }) => {
         <div className="border-t">
           <CommentComposer
             label="Reply"
-            onSubmit={(body) => editor.postComment({ threadId }, body)}
+            onSubmit={(body) =>
+              editor.collaboration.postComment({ threadId }, body)
+            }
             placeholder="Reply"
           />
         </div>

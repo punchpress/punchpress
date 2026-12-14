@@ -56,10 +56,10 @@ const ACTION_COMMANDS = [
   "duplicate",
   "flip",
   "groupSelected",
-  "redo",
+  "history.redo",
+  "history.undo",
   "sendToBack",
   "toggleSnapping",
-  "undo",
   "ungroup",
 ] as const;
 
@@ -67,11 +67,17 @@ const ACTION_COMMANDS = [
 const recordCommands = (editor: Editor) => {
   const calls: string[] = [];
 
-  for (const name of ACTION_COMMANDS) {
-    (editor as unknown as Record<string, unknown>)[name] = (
-      ...args: unknown[]
-    ) => {
-      calls.push([name, ...args.filter((arg) => arg !== undefined)].join(":"));
+  for (const path of ACTION_COMMANDS) {
+    const segments = path.split(".");
+    const methodName = segments.at(-1) ?? path;
+    let target = editor as unknown as Record<string, unknown>;
+
+    for (const segment of segments.slice(0, -1)) {
+      target = target[segment] as Record<string, unknown>;
+    }
+
+    target[methodName] = (...args: unknown[]) => {
+      calls.push([path, ...args.filter((arg) => arg !== undefined)].join(":"));
     };
   }
 
@@ -97,8 +103,8 @@ describe("action and tool shortcuts", () => {
     });
 
     expect(reached).toEqual([
-      ["undo", "undo", "undo"],
-      ["redo", "redo", "redo"],
+      ["undo", "history.undo", "history.undo"],
+      ["redo", "history.redo", "history.redo"],
       ["delete", "deleteSelected", "deleteSelected"],
       ["duplicate", "duplicate", "duplicate"],
       ["group", "groupSelected", "groupSelected"],

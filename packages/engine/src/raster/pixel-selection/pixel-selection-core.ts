@@ -252,10 +252,10 @@ export class PixelSelectionCore {
 
   protected commit(next: PixelSelectionState, historyName: string) {
     const before = this.state;
-    const mark = this.editor.markHistoryStep(historyName);
+    const mark = this.editor.history.mark(historyName);
 
     this.apply(next);
-    this.editor.commitHistoryStep(mark, {
+    this.editor.history.commit(mark, {
       redo: () => this.apply(next),
       session: true,
       undo: () => this.apply(before),

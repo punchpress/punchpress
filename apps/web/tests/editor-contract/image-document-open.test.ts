@@ -50,6 +50,6 @@ describe("Opening an image as a document", () => {
 
     editor.openImage(createImage(800, 600), { name: "photo" });
 
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 });

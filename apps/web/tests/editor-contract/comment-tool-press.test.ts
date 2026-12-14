@@ -58,7 +58,7 @@ const lShape = (id: string) =>
 
 const press = (editor: Editor, point, event = {}) => {
   editor.setActiveTool("comment");
-  editor.closeComments();
+  editor.collaboration.closeComments();
   return editor.dispatchCanvasPointerDown({ event, point });
 };
 

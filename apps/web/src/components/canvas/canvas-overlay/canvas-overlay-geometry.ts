@@ -53,7 +53,7 @@ export const getHostRectFromCanvasBounds = (
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
-  if (!(host && viewer && bounds && editor.zoom > 0)) {
+  if (!(host && viewer && bounds && editor.viewport.zoom > 0)) {
     return null;
   }
 
@@ -65,10 +65,10 @@ export const getHostRectFromCanvasBounds = (
   }
 
   return {
-    height: bounds.height * editor.zoom,
-    left: (bounds.minX - scrollLeft) * editor.zoom,
-    top: (bounds.minY - scrollTop) * editor.zoom,
-    width: bounds.width * editor.zoom,
+    height: bounds.height * editor.viewport.zoom,
+    left: (bounds.minX - scrollLeft) * editor.viewport.zoom,
+    top: (bounds.minY - scrollTop) * editor.viewport.zoom,
+    width: bounds.width * editor.viewport.zoom,
   };
 };
 

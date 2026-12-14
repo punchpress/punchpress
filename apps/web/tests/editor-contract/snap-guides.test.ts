@@ -100,7 +100,7 @@ describe("Snap guides", () => {
 
   test("cancelling a snapped drag clears the guides", () => {
     const { editor, movingId } = createScene();
-    const mark = editor.markHistoryStep("resize");
+    const mark = editor.history.mark("resize");
     const session = editor.beginResizeSelection({
       anchorCanvas: { x: 860, y: 300 },
       handle: "e",
@@ -113,7 +113,7 @@ describe("Snap guides", () => {
       preview: true,
       snap: true,
     });
-    editor.cancelGesture(mark);
+    editor.history.cancelGesture(mark);
 
     expect(editor.snapGuides).toEqual([]);
   });

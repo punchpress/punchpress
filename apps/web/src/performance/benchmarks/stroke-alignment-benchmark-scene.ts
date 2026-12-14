@@ -77,7 +77,7 @@ export const loadStrokeTextScene = async (
   const textNode = { ...node, warp: getTextWarp(warp, node) };
 
   editor.loadDocument(createPunchFileFromNodes([textNode]));
-  editor.cancelPendingViewportFocus();
+  editor.viewport.cancelPendingFocus();
   await waitForGeometryReady(editor, textNode.id, waitForFrame);
 
   return textNode;

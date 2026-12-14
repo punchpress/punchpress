@@ -118,7 +118,7 @@ const loadFreshFrame = async (page: Page) => {
         "brush"
       );
       editor.viewerRef?.setTo?.(viewport);
-      editor.setViewport(viewport);
+      editor.viewport.set(viewport);
       editor.getState().setViewport(viewport);
       editor.onViewportChange?.();
       await new Promise<void>((resolve) =>

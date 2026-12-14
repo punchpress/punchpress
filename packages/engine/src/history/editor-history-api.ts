@@ -2,21 +2,20 @@ import { commitOpenOptionScrub } from "../document";
 import type { Editor } from "../editor";
 import { measurePerf } from "../perf-hooks";
 import { PERF_SPANS } from "../perf-labels";
-import type { HistoryEffect } from "./history-manager";
+import type { HistoryEffect, HistoryMode } from "./history-manager";
 
-export interface EditorHistorySlice {
+export interface EditorHistoryApi {
   cancelGesture(mark: string | null): boolean;
   readonly canRedo: boolean;
   readonly canUndo: boolean;
-  commitHistoryStep(
-    mark: string | null,
-    effect?: HistoryEffect | null
-  ): boolean;
-  readonly hasOpenHistoryStep: boolean;
-  markHistoryStep(name?: string): string;
+  commit(mark: string | null, effect?: HistoryEffect | null): boolean;
+  getNumUndos(): number;
+  readonly hasOpenStep: boolean;
+  mark(name?: string): string;
   redo(): boolean;
-  resetHistory(): void;
+  reset(): void;
   revertToMark(mark: string | null): boolean;
+  run<T>(fn: () => T, options?: { history?: HistoryMode }): T;
   undo(): boolean;
 }
 
@@ -27,7 +26,9 @@ const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
   editor.cancelRasterResize();
   editor.cancelRasterStroke();
   const didReplay =
-    direction === "undo" ? editor.history.undo() : editor.history.redo();
+    direction === "undo"
+      ? editor.historyManager.undo()
+      : editor.historyManager.redo();
 
   if (!didReplay) {
     return false;
@@ -57,56 +58,64 @@ const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
   return true;
 };
 
-export const editorHistorySlice: EditorHistorySlice & ThisType<Editor> = {
+export const createEditorHistoryApi = (editor: Editor): EditorHistoryApi => ({
   get canRedo() {
-    return this.history.canRedo;
+    return editor.historyManager.canRedo;
   },
 
   get canUndo() {
-    return this.history.canUndo;
+    return editor.historyManager.canUndo;
   },
 
-  get hasOpenHistoryStep() {
-    return this.history.hasOpenMark;
+  get hasOpenStep() {
+    return editor.historyManager.hasOpenMark;
   },
 
-  markHistoryStep(name) {
-    commitOpenOptionScrub(this);
-    return this.history.mark(name);
+  getNumUndos() {
+    return editor.historyManager.getNumUndos();
   },
 
-  commitHistoryStep(mark, effect = null) {
-    return this.history.commit(mark, effect);
+  mark(name) {
+    commitOpenOptionScrub(editor);
+    return editor.historyManager.mark(name);
+  },
+
+  commit(mark, effect = null) {
+    return editor.historyManager.commit(mark, effect);
   },
 
   cancelGesture(mark) {
-    this.setSelectionDragPreview(null);
-    this.setSnapGuides([]);
-    return this.history.bailToMark(mark);
+    editor.setSelectionDragPreview(null);
+    editor.setSnapGuides([]);
+    return editor.historyManager.bailToMark(mark);
   },
 
   revertToMark(mark) {
-    return this.history.bailToMark(mark);
+    return editor.historyManager.bailToMark(mark);
+  },
+
+  run(fn, options) {
+    return editor.run(fn, options);
   },
 
   redo() {
-    commitOpenOptionScrub(this);
+    commitOpenOptionScrub(editor);
     return measurePerf(PERF_SPANS.historyRedoApply, () =>
-      replayEditorHistory(this, "redo")
+      replayEditorHistory(editor, "redo")
     );
   },
 
   undo() {
-    commitOpenOptionScrub(this);
+    commitOpenOptionScrub(editor);
     return measurePerf(PERF_SPANS.historyUndoApply, () =>
-      replayEditorHistory(this, "undo")
+      replayEditorHistory(editor, "undo")
     );
   },
 
-  resetHistory() {
-    this.history.clear();
-    this.pixelSelection.reset();
-    this.editingHistoryMark = null;
-    this.markDocumentSaved();
+  reset() {
+    editor.historyManager.clear();
+    editor.pixelSelection.reset();
+    editor.editingHistoryMark = null;
+    editor.markDocumentSaved();
   },
-};
+});

@@ -128,7 +128,7 @@ const loadLargeSvg = (page) => {
           }
         : { x: 550, y: 1000, zoom };
 
-    editor.setViewport(viewport);
+    editor.viewport.set(viewport);
     editor.viewerRef?.setTo?.(viewport);
     editor.onViewportChange?.();
 

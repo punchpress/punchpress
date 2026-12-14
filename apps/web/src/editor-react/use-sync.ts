@@ -54,9 +54,9 @@ export const useSync = ({
     };
     const unsubscribe = socket.onStatusChange(onConnection);
     const client = new SyncClient({
-      isBusy: () => editor.hasOpenHistoryStep && !editor.editingNodeId,
+      isBusy: () => editor.history.hasOpenStep && !editor.editingNodeId,
       onAfterConnect: () => {
-        editor.setRasterCheckpoints(true);
+        editor.collaboration.setRasterCheckpoints(true);
         loaded = true;
         onConnection();
       },
@@ -72,7 +72,7 @@ export const useSync = ({
     });
 
     return () => {
-      editor.setRasterCheckpoints(false);
+      editor.collaboration.setRasterCheckpoints(false);
       unsubscribe();
       client.close();
       socket.close();

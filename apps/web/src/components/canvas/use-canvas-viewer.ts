@@ -21,7 +21,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
     const quiet = zoomQuietRef.current;
     quiet.quietFrames = 0;
 
-    if (quiet.frameId || editor.continuousZoom?.owner !== "wheel") {
+    if (quiet.frameId || editor.viewport.continuousZoom?.owner !== "wheel") {
       return;
     }
 
@@ -31,10 +31,10 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       if (quiet.quietFrames > ZOOM_QUIET_FRAMES) {
         quiet.frameId = 0;
 
-        const session = editor.continuousZoom;
+        const session = editor.viewport.continuousZoom;
 
         if (session?.owner === "wheel") {
-          editor.endContinuousZoom(session, "idle");
+          editor.viewport.endContinuousZoom(session, "idle");
         }
         return;
       }
@@ -46,7 +46,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   }, [editor]);
 
   const markGesture = useCallback(() => {
-    editor.setViewportGestureActive(true);
+    editor.viewport.setGestureActive(true);
 
     if (idleTimeoutRef.current !== null) {
       window.clearTimeout(idleTimeoutRef.current);
@@ -55,7 +55,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
     idleTimeoutRef.current = window.setTimeout(() => {
       idleTimeoutRef.current = null;
       wheelGestureModeRef.current = null;
-      editor.setViewportGestureActive(false);
+      editor.viewport.setGestureActive(false);
     }, GESTURE_IDLE_MS);
   }, [editor]);
 
@@ -66,7 +66,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       return;
     }
 
-    editor.attachViewport({ host: hostElement, viewer });
+    editor.viewport.attach({ host: hostElement, viewer });
 
     return () => {
       if (idleTimeoutRef.current !== null) {
@@ -77,12 +77,12 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       wheelGestureModeRef.current = null;
       window.cancelAnimationFrame(zoomQuietRef.current.frameId);
       zoomQuietRef.current.frameId = 0;
-      editor.detachViewport(viewer);
+      editor.viewport.detach(viewer);
     };
   }, [editor, hostElement]);
 
   const handleScroll = useCallback(() => {
-    if (editor.syncViewportFromViewer()) {
+    if (editor.viewport.syncFromViewer()) {
       markGesture();
     }
   }, [editor, markGesture]);
@@ -115,7 +115,11 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
         event.preventDefault();
         event.stopPropagation();
 
-        const delta = getWheelScrollDelta(event, editor.zoom, editor.minZoom);
+        const delta = getWheelScrollDelta(
+          event,
+          editor.viewport.zoom,
+          editor.viewport.minZoom
+        );
         viewer.scrollBy?.(delta.x, delta.y);
         return;
       }
@@ -128,7 +132,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       }
 
       if (
-        editor.zoomViewportFromWheel({
+        editor.viewport.zoomFromWheel({
           clientX: event.clientX,
           clientY: event.clientY,
           deltaY: event.deltaY,

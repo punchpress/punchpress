@@ -255,8 +255,11 @@ const getCanvasPointClientPoint = async (page, point) => {
     const rect = host.getBoundingClientRect();
 
     return {
-      x: rect.left + (nextPoint.x - viewer.getScrollLeft()) * editor.zoom,
-      y: rect.top + (nextPoint.y - viewer.getScrollTop()) * editor.zoom,
+      x:
+        rect.left +
+        (nextPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+      y:
+        rect.top + (nextPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
     };
   }, point);
 
@@ -306,8 +309,12 @@ const getPathLocalPointClientPoint = async (page, nodeId, localPoint) => {
       const rect = host.getBoundingClientRect();
 
       return {
-        x: rect.left + (worldPoint.x - viewer.getScrollLeft()) * editor.zoom,
-        y: rect.top + (worldPoint.y - viewer.getScrollTop()) * editor.zoom,
+        x:
+          rect.left +
+          (worldPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+        y:
+          rect.top +
+          (worldPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
       };
     },
     { currentNodeId: nodeId, point: localPoint }

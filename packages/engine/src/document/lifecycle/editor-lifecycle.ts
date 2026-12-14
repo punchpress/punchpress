@@ -46,5 +46,5 @@ export const disposeEditor = (editor: Editor) => {
   editor.unsubscribe = null;
   editor.container = null;
 
-  editor.cancelPendingViewportFocus();
+  editor.viewport.cancelPendingFocus();
 };

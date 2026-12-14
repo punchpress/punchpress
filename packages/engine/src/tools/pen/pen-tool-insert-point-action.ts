@@ -34,7 +34,7 @@ const startInsertPointPlacement = (
 ) => {
   const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
   const insertedPoint = target.segments[target.segmentIndex]?.point;
-  const historyMark = tool.editor.markHistoryStep("edit vector path");
+  const historyMark = tool.editor.history.mark("edit vector path");
 
   if (!(bbox && insertedPoint && historyMark)) {
     return null;
@@ -44,14 +44,14 @@ const startInsertPointPlacement = (
   const didInsert = tool.editor.insertVectorPoint(target, node.id);
 
   if (!didInsert) {
-    tool.editor.revertToMark(historyMark);
+    tool.editor.history.revertToMark(historyMark);
     return null;
   }
 
   const insertedNode = tool.editor.getNode(node.id);
 
   if (!isPenEditableNode(insertedNode)) {
-    tool.editor.revertToMark(historyMark);
+    tool.editor.history.revertToMark(historyMark);
     return null;
   }
 
@@ -172,7 +172,7 @@ const cancelInsertPointPlacement = (
   tool: PenTool,
   placement: InsertPointPlacement
 ) => {
-  return tool.editor.revertToMark(placement.historyMark);
+  return tool.editor.history.revertToMark(placement.historyMark);
 };
 
 const completeInsertPointPlacement = (
@@ -185,7 +185,7 @@ const completeInsertPointPlacement = (
     return false;
   }
 
-  return tool.editor.commitHistoryStep(placement.historyMark);
+  return tool.editor.history.commit(placement.historyMark);
 };
 
 export const startInsertPointAction = (

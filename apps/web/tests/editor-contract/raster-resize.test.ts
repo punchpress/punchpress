@@ -80,12 +80,12 @@ describe("Raster resize", () => {
     expect(pixels).toBe("after");
     expect(editor.getRasterResizeState(node.id)).toBeNull();
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 80 });
     expect(pixels).toBe("before");
-    expect(editor.undo()).toBe(false);
+    expect(editor.history.undo()).toBe(false);
 
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.getNode(node.id)).toMatchObject({ height: 77, width: 121 });
     expect(pixels).toBe("after");
   });
@@ -110,7 +110,7 @@ describe("Raster resize", () => {
       width: 80,
     });
     expect(editor.getRasterResizeState(node.id)).toBeNull();
-    expect(editor.undo()).toBe(false);
+    expect(editor.history.undo()).toBe(false);
   });
 
   test("treats an unchanged resize commit as a clean no-op", async () => {
@@ -138,7 +138,7 @@ describe("Raster resize", () => {
     expect(await editor.commitRasterResize(session)).toBe(false);
     expect(editor.selectionDragPreview).toBeNull();
     expect(resampleCount).toBe(0);
-    expect(editor.undo()).toBe(false);
+    expect(editor.history.undo()).toBe(false);
   });
 
   test("bounds resize allocation by the shared finite Raster limits", async () => {
@@ -450,8 +450,8 @@ describe("Raster resize", () => {
     expect(await first).toBe(false);
     expect(await second).toBe(true);
     expect(editor.getNode(node.id)).toMatchObject({ height: 75, width: 100 });
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 80 });
-    expect(editor.undo()).toBe(false);
+    expect(editor.history.undo()).toBe(false);
   });
 });

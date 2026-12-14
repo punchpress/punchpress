@@ -44,7 +44,7 @@ describe("dragging across an artboard edge", () => {
     const ids = editor.nodes.map((node) => node.id);
     expect(ids.indexOf(shapeId)).toBeGreaterThan(ids.indexOf(artboardId));
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
   });
 
@@ -69,7 +69,7 @@ describe("dragging across an artboard edge", () => {
 
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe("root");
   });
 

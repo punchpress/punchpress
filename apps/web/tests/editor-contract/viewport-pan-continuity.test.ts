@@ -5,17 +5,17 @@ describe("viewport pan continuity", () => {
   test("notifies viewport presentations while document state stays buffered", () => {
     const editor = new Editor({ initialZoom: 1 });
     let presentationUpdates = 0;
-    const unsubscribe = editor.subscribeViewportPresentation(() => {
+    const unsubscribe = editor.viewport.subscribePresentation(() => {
       presentationUpdates += 1;
     });
 
-    editor.setViewportInteracting(true);
-    editor.setViewport({ x: 260, y: 180, zoom: 16 });
-    editor.setViewport({ x: 266, y: 184, zoom: 16 });
-    editor.setViewport({ x: 266, y: 184, zoom: 16 });
+    editor.viewport.setInteracting(true);
+    editor.viewport.set({ x: 260, y: 180, zoom: 16 });
+    editor.viewport.set({ x: 266, y: 184, zoom: 16 });
+    editor.viewport.set({ x: 266, y: 184, zoom: 16 });
 
     expect(presentationUpdates).toBe(2);
-    expect(editor.viewport).toEqual({ x: 266, y: 184, zoom: 16 });
+    expect(editor.viewport.getState()).toEqual({ x: 266, y: 184, zoom: 16 });
     expect(editor.getState().viewport).toEqual({ x: 0, y: 0, zoom: 1 });
 
     unsubscribe();
@@ -28,16 +28,16 @@ describe("viewport pan continuity", () => {
 
     try {
       editor.focus();
-      editor.setViewportInteracting(true);
-      editor.setViewport({ x: 260, y: 180, zoom: 16 });
+      editor.viewport.setInteracting(true);
+      editor.viewport.set({ x: 260, y: 180, zoom: 16 });
       editor.handleSpaceDown({
         code: "Space",
         preventDefault: () => undefined,
         target: {},
       });
 
-      editor.setViewportInteracting(true);
-      editor.setViewport({ x: 266, y: 184, zoom: 16 });
+      editor.viewport.setInteracting(true);
+      editor.viewport.set({ x: 266, y: 184, zoom: 16 });
       editor.handleSpaceDown({
         code: "Space",
         preventDefault: () => undefined,
@@ -45,7 +45,7 @@ describe("viewport pan continuity", () => {
         target: {},
       });
 
-      expect(editor.viewport).toEqual({ x: 266, y: 184, zoom: 16 });
+      expect(editor.viewport.getState()).toEqual({ x: 266, y: 184, zoom: 16 });
       expect(editor.getState().viewport).toEqual({
         x: 260,
         y: 180,
@@ -59,15 +59,15 @@ describe("viewport pan continuity", () => {
   test("settles buffered viewport state before explicit Hand mode renders", () => {
     const editor = new Editor({ initialZoom: 1 });
 
-    editor.setViewportInteracting(true);
-    editor.setViewport({ x: 260, y: 180, zoom: 16 });
+    editor.viewport.setInteracting(true);
+    editor.viewport.set({ x: 260, y: 180, zoom: 16 });
     editor.setActiveTool("hand");
-    editor.setViewportInteracting(true);
-    editor.setViewport({ x: 266, y: 184, zoom: 16 });
+    editor.viewport.setInteracting(true);
+    editor.viewport.set({ x: 266, y: 184, zoom: 16 });
     editor.setActiveTool("hand");
 
     expect(editor.activeTool).toBe("hand");
-    expect(editor.viewport).toEqual({ x: 266, y: 184, zoom: 16 });
+    expect(editor.viewport.getState()).toEqual({ x: 266, y: 184, zoom: 16 });
     expect(editor.getState().viewport).toEqual({
       x: 260,
       y: 180,

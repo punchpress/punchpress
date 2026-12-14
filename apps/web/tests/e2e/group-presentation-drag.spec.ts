@@ -307,7 +307,7 @@ test.describe("group presentation drag", () => {
       );
       expect(await readCanvasDom(page)).toEqual(idle);
       expect(
-        await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo())
+        await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo())
       ).toBeFalsy();
     }
   );
@@ -350,7 +350,7 @@ test.describe("group presentation drag", () => {
 
       expectAt(await readRect(page, "a"), committed, "second commit");
 
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
       await frames(page);
       expectAt(
         await readRect(page, "a"),
@@ -358,7 +358,7 @@ test.describe("group presentation drag", () => {
         "undo"
       );
 
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.redo());
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.redo());
       await frames(page);
       expectAt(await readRect(page, "a"), committed, "redo");
       expect((await readCanvasDom(page)).moving).toEqual([]);

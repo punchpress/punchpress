@@ -6,7 +6,7 @@ export const useEditorViewportValue = <Value>(
 ) => {
   const editor = useEditor();
   const subscribe = useCallback(
-    (listener: () => void) => editor.subscribeViewportPresentation(listener),
+    (listener: () => void) => editor.viewport.subscribePresentation(listener),
     [editor]
   );
   const getSnapshot = () => selector(editor);

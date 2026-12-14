@@ -97,7 +97,8 @@ export const resolveContinuationTarget = (
   }
 
   const closeDistance =
-    VECTOR_ANCHOR_INTERACTION_RADIUS_PX / Math.max(editor.zoom || 1, 1);
+    VECTOR_ANCHOR_INTERACTION_RADIUS_PX /
+    Math.max(editor.viewport.zoom || 1, 1);
   let closestTarget: {
     contourIndex: number;
     endpoint: "end" | "start";
@@ -180,7 +181,8 @@ const findClosestAnchorTarget = (
   }
 
   const closeDistance =
-    VECTOR_ANCHOR_INTERACTION_RADIUS_PX / Math.max(editor.zoom || 1, 1);
+    VECTOR_ANCHOR_INTERACTION_RADIUS_PX /
+    Math.max(editor.viewport.zoom || 1, 1);
   let closestTarget: { contourIndex: number; segmentIndex: number } | null =
     null;
   let closestDistance = Number.POSITIVE_INFINITY;
@@ -254,7 +256,7 @@ export const resolveInsertPointTarget = (
     getNodeContours(node),
     localPoint,
     getGestureTolerancePx("vectorSegmentInsertHit") /
-      (Math.max(editor.zoom || 1, 1) * interactionScale)
+      (Math.max(editor.viewport.zoom || 1, 1) * interactionScale)
   );
 
   if (!target) {

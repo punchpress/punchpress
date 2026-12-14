@@ -44,7 +44,7 @@ export const readDocument = (session: AgentSession) => {
     missingFonts: editor
       .getMissingFonts()
       .map((font) => ({ family: font.family, style: font.style })),
-    agentsWorking: editor
+    agentsWorking: editor.collaboration
       .getCollaborators()
       .filter(
         (presence) =>

@@ -29,7 +29,7 @@ export const CanvasRasterCropOverlay = () => {
   });
   const isCropping = Boolean(state.node);
   const zoom = useEditorViewportValue((activeEditor) =>
-    isCropping ? activeEditor.zoom : 1
+    isCropping ? activeEditor.viewport.zoom : 1
   );
   const clipId = `raster-crop-${useId().replaceAll(":", "")}`;
 

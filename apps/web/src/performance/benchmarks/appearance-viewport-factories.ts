@@ -87,20 +87,20 @@ const createPinchBenchmark = (
   },
   run: async ({ editor, options, recordMetric, waitForFrame }) => {
     const host = captureViewportHost(editor);
-    const session = editor.beginContinuousZoom("pinch");
+    const session = editor.viewport.beginContinuousZoom("pinch");
 
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 0; index < options.frames; index += 1) {
         await waitForFrame();
-        editor.moveViewportTo(getPinchCamera(host, index, options.frames));
+        editor.viewport.moveTo(getPinchCamera(host, index, options.frames));
       }
     } finally {
       const endedAt = performance.now();
 
-      editor.endContinuousZoom(session, "end");
-      editor.setViewportInteracting(false);
+      editor.viewport.endContinuousZoom(session, "end");
+      editor.viewport.setInteracting(false);
       await waitForFrame();
       await waitForFrame();
       recordMetric("zoom.settleMs", performance.now() - endedAt);
@@ -138,15 +138,15 @@ const createPanBenchmark = (
   run: async ({ editor, options, waitForFrame }) => {
     const host = captureViewportHost(editor);
 
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 1; index <= options.frames; index += 1) {
         await waitForFrame();
-        editor.moveViewportTo(getPanStep(host, index, options.frames));
+        editor.viewport.moveTo(getPanStep(host, index, options.frames));
       }
     } finally {
-      editor.setViewportInteracting(false);
+      editor.viewport.setInteracting(false);
     }
   },
   usesScratchDocument: true,
@@ -187,7 +187,7 @@ const createZoomStopsBenchmark = (
     for (const zoom of stops) {
       const startedAt = performance.now();
 
-      editor.moveViewportTo(
+      editor.viewport.moveTo(
         getCameraCenteredOn(host, APPEARANCE_ARTBOARD_CENTER, zoom)
       );
       await waitForFrame();

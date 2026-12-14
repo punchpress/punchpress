@@ -106,7 +106,7 @@ describe("history node identity", () => {
     const nodesAfter = getNodes(editor, LEAF_IDS);
 
     expect(nodesAfter).toEqual(nodesBefore);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getChildNodeIds("art")).toEqual(["ga", "gb"]);
     getNodes(editor, LEAF_IDS).forEach((node, index) => {
       expect(node).toBe(nodesBefore[index]);
@@ -115,7 +115,7 @@ describe("history node identity", () => {
       revisionsBefore.slice(2)
     );
 
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.getChildNodeIds("art")).toEqual(["gb", "ga"]);
     getNodes(editor, LEAF_IDS).forEach((node, index) => {
       expect(node).toBe(nodesAfter[index]);
@@ -136,7 +136,7 @@ describe("history node identity", () => {
     expect(moved?.contours).toBe(before?.contours);
     expect(editor.getNode("b1")).toBe(untouched);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a1")).toBe(before);
     expect(editor.getNode("b1")).toBe(untouched);
     expect(editor.selectedNodeIds).toEqual(["a1"]);
@@ -150,7 +150,7 @@ describe("history node identity", () => {
       contours: node.contours.map((entry) => ({ ...entry })),
     }));
 
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("a change nested inside a shared-shape field is recorded", () => {
@@ -161,8 +161,8 @@ describe("history node identity", () => {
       contours: [{ ...node.contours[0], closed: false }, node.contours[1]],
     }));
 
-    expect(editor.canUndo).toBe(true);
-    editor.undo();
+    expect(editor.history.canUndo).toBe(true);
+    editor.history.undo();
     expect(editor.getNode("a1")).toBe(before);
   });
 
@@ -175,13 +175,13 @@ describe("history node identity", () => {
     const groupId = editor.selectedNodeIds[0];
 
     expect(editor.getChildNodeIds("art")).toEqual([groupId]);
-    editor.undo();
+    editor.history.undo();
     expect(editor.getChildNodeIds("art")).toEqual(["ga", "gb"]);
     expect(editor.selectedNodeIds).toEqual([]);
 
     editor.setSelectedNodes(["gb", "ga"]);
     editor.bringToFront("ga");
-    editor.undo();
+    editor.history.undo();
     expect(editor.selectedNodeIds).toEqual(["gb", "ga"]);
   });
 });

@@ -86,7 +86,7 @@ export const zoomViewportFromWheel = (
   const nextViewport = getWheelZoomViewport({
     clientX,
     clientY,
-    currentZoom: editor.zoom,
+    currentZoom: editor.viewport.zoom,
     deltaY,
     rect: getViewportClientRect(editor),
     scrollLeft: viewer.getScrollLeft(),
@@ -97,7 +97,7 @@ export const zoomViewportFromWheel = (
     return false;
   }
 
-  editor.beginContinuousZoom("wheel");
+  editor.viewport.beginContinuousZoom("wheel");
 
   return applyViewport(editor, nextViewport);
 };
