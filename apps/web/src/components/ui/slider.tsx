@@ -125,7 +125,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>(
             {hideFill ? null : (
               <BaseSliderPrimitive.Indicator
                 className={cn(
-                  "h-full rounded-full bg-[var(--canvas-selected)]",
+                  "h-full max-h-full rounded-full bg-[var(--canvas-selected)]",
                   fillClassName
                 )}
                 data-slot="slider-indicator"
