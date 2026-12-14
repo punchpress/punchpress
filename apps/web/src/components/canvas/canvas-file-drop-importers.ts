@@ -1,8 +1,4 @@
-import {
-  type Editor,
-  insertComponentNodes,
-  recipeToComponentNodes,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import {
   PUNCH_SVG_EXTENSION,
   PUNCH_SVG_MIME_TYPE,
@@ -32,16 +28,15 @@ const insertRecipeAsGroup = (
   { editor, file, targetCenter }: CanvasFileDrop,
   embedded: Extract<SvgEmbeddedImportResult, { kind: "document" }>
 ) => {
-  const { nodes, skippedImageCount } = recipeToComponentNodes(
+  const { insertedCount, skippedImageCount } = editor.insertDocumentRecipe(
     embedded.document,
     { targetCenter }
   );
 
-  if (nodes.length === 0) {
+  if (insertedCount === 0) {
     throw new Error(`No importable content found in ${file.name}.`);
   }
 
-  insertComponentNodes(editor, nodes, { targetCenter });
   showEditorToast(editor, {
     message:
       skippedImageCount > 0

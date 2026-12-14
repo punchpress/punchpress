@@ -1,4 +1,4 @@
-import { type Editor, getNodeCssTransform } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { getHostRectFromCanvasBounds } from "../canvas-overlay-geometry";
 
 export interface TextPathBounds {
@@ -253,7 +253,7 @@ export const getTextPathTransformTargetStyle = (
     height: `${hostRect.height}px`,
     left: `${hostRect.left}px`,
     top: `${hostRect.top}px`,
-    transform: getNodeCssTransform(node),
+    transform: editor.getNodeCssTransform(node),
     transformOrigin: `${(renderCenter.x - overlayBounds.minX) * editor.zoom}px ${
       (renderCenter.y - overlayBounds.minY) * editor.zoom
     }px`,

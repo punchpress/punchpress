@@ -1,10 +1,7 @@
-import {
-  type Editor,
-  incrementPerfCounter,
-  PERF_COUNTERS,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { CheckIcon, CloseIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
+import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";

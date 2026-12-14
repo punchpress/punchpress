@@ -1,4 +1,3 @@
-import { getNodeRotation } from "@punchpress/engine";
 import { useMemo } from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../../editor-react/use-editor-preview-value";
@@ -52,7 +51,7 @@ export const useSingleSelectionOverlayState = (
     }
   );
   const overlayRotationDegrees = useEditorValue((activeEditor) => {
-    return getNodeRotation(activeEditor.getNode(nodeId)) || 0;
+    return activeEditor.getNodeRotation(nodeId);
   });
   const pathEditOverlayState = useEditorSurfaceValue((activeEditor) => {
     if (!isPathEditing) {

@@ -1,4 +1,3 @@
-import { isNodeVisible } from "@punchpress/engine";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { getHostRectFromNodeFrame } from "../canvas-overlay-geometry";
@@ -12,7 +11,7 @@ export const CanvasTextEditUnderline = ({
   const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
   const visibleSelectedNodeIds = useEditorValue((editor, state) => {
     return state.selectedNodeIds.filter((nodeId) => {
-      return isNodeVisible(editor.getNode(nodeId));
+      return editor.isNodeVisible(editor.getNode(nodeId));
     });
   });
   const editingFrame = useEditorValue((editor) => editor.editingFrame);

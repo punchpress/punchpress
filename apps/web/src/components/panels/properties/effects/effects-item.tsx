@@ -1,4 +1,3 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { parseColor } from "@punchpress/punch-schema";
 import { DeleteIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
@@ -7,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SortableItem } from "@/components/ui/sortable-list";
 import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
 import { cn } from "@/lib/utils";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { formatColorWithOpacity } from "../appearance/appearance-paint-swatch";

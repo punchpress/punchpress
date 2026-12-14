@@ -1,4 +1,4 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { useViewportChangeRevision } from "../../../editor-react/use-viewport-change-revision";
 import { useComponents } from "../../../embed/components-context";

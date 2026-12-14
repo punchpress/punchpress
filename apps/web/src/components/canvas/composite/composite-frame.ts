@@ -83,6 +83,8 @@ export const paintComposite = ({
   );
   const scene = {
     devicePixelRatio,
+    getRasterSampling: (footprint: { height: number; width: number }) =>
+      editor.getRasterSampling(footprint),
     layers,
     preview: (id: string) =>
       preview?.matrix && preview.ids.has(id) ? preview.matrix : null,

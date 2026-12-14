@@ -1,7 +1,8 @@
-import { canExtrude, type Editor, PERF_COUNTERS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { type EffectDocument, MAX_EFFECTS } from "@punchpress/punch-schema";
 import { Fragment, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
@@ -25,7 +26,7 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
         !(
           isMixed &&
           effects.some((effect: EffectDocument) => effect.kind === "extrude")
-        ) || canExtrude(editor, state.selectedNodeIds),
+        ) || editor.canExtrude(state.selectedNodeIds),
       count: effects.length,
       isMixed,
       scopeKey: state.selectedNodeIds.join("\0"),

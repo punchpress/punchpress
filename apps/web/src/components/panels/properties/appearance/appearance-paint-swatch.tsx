@@ -1,5 +1,6 @@
-import { type Paint, PERF_COUNTERS } from "@punchpress/engine";
+import type { Paint } from "@punchpress/engine";
 import { parseColor, toRgb } from "@punchpress/punch-schema";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { ColorField } from "../field-primitives";
 import {

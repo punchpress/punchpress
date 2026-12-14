@@ -1,6 +1,6 @@
 "use client";
 
-import { clamp, format, toNumber } from "@punchpress/engine";
+import { clamp, format, toNumber } from "@/lib/math";
 import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";

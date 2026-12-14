@@ -1,5 +1,5 @@
-import { PERF_COUNTERS } from "@punchpress/engine";
 import { useCallback, useRef } from "react";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";

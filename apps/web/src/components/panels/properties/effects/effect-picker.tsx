@@ -1,9 +1,4 @@
-import {
-  appendEffectRecipe,
-  canExtrude,
-  EFFECT_RECIPES,
-  type EffectRecipe,
-} from "@punchpress/engine";
+import type { EffectRecipe } from "@punchpress/engine";
 import { MAX_EFFECTS } from "@punchpress/punch-schema";
 import { useState } from "react";
 import { PlusIcon } from "@/components/icons/editing";
@@ -82,7 +77,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
     100;
   const available = MAX_EFFECTS - selection.effects.length;
   const allowDepth =
-    canExtrude(editor) &&
+    editor.canExtrude() &&
     editor.selectedNodeIds.every((selectedId: string) => {
       const selectedNode = editor.getNode(selectedId);
       return (
@@ -103,8 +98,12 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {EFFECT_RECIPES.map((recipe) => {
-          const effects = appendEffectRecipe(selection.effects, recipe, height);
+        {editor.getEffectRecipes().map((recipe) => {
+          const effects = editor.previewEffectRecipe(
+            selection.effects,
+            recipe,
+            height
+          );
           const count = effects.length - selection.effects.length;
           const isDepth = recipe === "extrude" || recipe === "bands";
           if (isDepth && !allowDepth) {
@@ -118,13 +117,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
               disabled={disabled}
               key={recipe}
               onClick={() => {
-                const current = editor.getSelectionEffects();
-                if (
-                  !current.isMixed &&
-                  editor.setEffects(
-                    appendEffectRecipe(current.effects, recipe, height)
-                  )
-                ) {
+                if (editor.applyEffectRecipe(recipe, height)) {
                   close();
                 }
               }}

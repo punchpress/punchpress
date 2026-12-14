@@ -1,8 +1,6 @@
-import {
-  type AppearanceObject,
-  buildAppearanceElements,
-} from "@punchpress/engine";
+import type { AppearanceObject } from "@punchpress/engine";
 import { memo } from "react";
+import { useEditor } from "../../../editor-react/use-editor";
 import { renderSvgElement } from "./svg-element";
 
 export const CanvasAppearanceObjects = memo(function CanvasAppearanceObjects({
@@ -14,7 +12,8 @@ export const CanvasAppearanceObjects = memo(function CanvasAppearanceObjects({
   isEditing?: boolean;
   objects: readonly AppearanceObject[];
 }) {
-  const elements = buildAppearanceElements(
+  const editor = useEditor();
+  const elements = editor.buildAppearanceElements(
     objects,
     createIdAllocator(idPrefix),
     { hidden: isEditing }

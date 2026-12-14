@@ -1,9 +1,4 @@
-import {
-  type CompositeNode,
-  type CompositeUnit,
-  type Editor,
-  getCompositePlan,
-} from "@punchpress/engine";
+import type { CompositeNode, CompositeUnit, Editor } from "@punchpress/engine";
 
 export const getUnitNodes = (unit: CompositeUnit): CompositeNode[] =>
   unit.kind === "node" ? [unit.node] : [unit.base, ...unit.clipped];
@@ -27,7 +22,7 @@ export const getCompositePreview = (editor: Editor, unit: CompositeUnit) => {
   const nodeUpdate = preview.resize?.nodeUpdate;
 
   if (nodeUpdate && preview.nodeIds?.length === 1) {
-    const resized = getCompositePlan(editor, getUnitNodes(unit)[0].id, {
+    const resized = editor.getCompositePlan(getUnitNodes(unit)[0].id, {
       nodeId: preview.nodeIds[0],
       nodeUpdate,
     });

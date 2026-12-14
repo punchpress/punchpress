@@ -1,5 +1,6 @@
-import { buildEffectFilter, type EffectPresentation } from "@punchpress/engine";
+import type { EffectPresentation } from "@punchpress/engine";
 import { memo, type ReactNode } from "react";
+import { useEditor } from "../../../editor-react/use-editor";
 import { renderSvgElement } from "./svg-element";
 
 export const CanvasEffectOwner = memo(function CanvasEffectOwner({
@@ -11,6 +12,8 @@ export const CanvasEffectOwner = memo(function CanvasEffectOwner({
   effects: EffectPresentation | null;
   idPrefix: string;
 }) {
+  const editor = useEditor();
+
   if (!effects) {
     return children;
   }
@@ -19,7 +22,7 @@ export const CanvasEffectOwner = memo(function CanvasEffectOwner({
 
   return (
     <>
-      <defs>{renderSvgElement(buildEffectFilter(effects, id))}</defs>
+      <defs>{renderSvgElement(editor.buildEffectFilter(effects, id))}</defs>
       <g filter={`url(#${id})`}>{children}</g>
     </>
   );

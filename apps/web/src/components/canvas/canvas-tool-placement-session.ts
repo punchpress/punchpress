@@ -1,4 +1,5 @@
-import { type Editor, getPointerDistancePx } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
+import { getPointerDistancePx } from "@/editor-react/pointer-gesture";
 
 interface PlacementSessionUpdate {
   altKey?: boolean;

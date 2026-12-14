@@ -1,4 +1,4 @@
-import { type Editor, isNodeVisible } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { useCallback, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
@@ -21,8 +21,10 @@ const syncEditingSelection = (editor: Editor, input: HTMLInputElement) => {
 
 export const CanvasTextEditor = () => {
   const editor = useEditor();
-  const editingNode = useEditorValue((editor) => {
-    return isNodeVisible(editor.editingNode) ? editor.editingNode : null;
+  const editingNode = useEditorValue((activeEditor) => {
+    return activeEditor.isNodeVisible(activeEditor.editingNode)
+      ? activeEditor.editingNode
+      : null;
   });
   const editingFrame = useEditorValue(
     (editor) => editor.editingRenderFrame || editor.editingFrame

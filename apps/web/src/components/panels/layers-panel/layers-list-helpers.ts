@@ -1,6 +1,5 @@
 import type { Editor } from "@punchpress/engine";
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { getLayerEditableContours } from "./layer-contour-list-row";
 
 const LAYER_ROW_OVERSCAN = 8;
 
@@ -26,10 +25,8 @@ export const getDisplayedChildIds = (
   return [...editor.getChildNodeIds(parentId)].reverse();
 };
 
-export const getEditableContourCount = (
-  node: NodeDocument | null | undefined
-) => {
-  return getLayerEditableContours(node).length;
+export const getEditableContourCount = (editor: Editor, nodeId: string) => {
+  return editor.getEditableContours(nodeId).length;
 };
 
 export const encodeLayerRow = ({
@@ -60,7 +57,7 @@ export const decodeLayerRow = (key: string): LayerRowEntry => {
 const getLayerContourRows = (editor: Editor, nodeId: string, depth: number) => {
   const node = editor.getNode(nodeId);
   const childNodeIds = editor.getChildNodeIds(nodeId);
-  const contourCount = getEditableContourCount(node);
+  const contourCount = getEditableContourCount(editor, nodeId);
 
   if (!(
     isContainerLayerNode(node) &&

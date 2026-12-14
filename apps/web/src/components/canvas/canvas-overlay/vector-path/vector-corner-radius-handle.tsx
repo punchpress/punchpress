@@ -1,18 +1,18 @@
-import { type Editor, isSamePathPoint } from "@punchpress/engine";
-import {
-  createVectorCornerDragSession,
-  createVectorCornerRadiusDragController,
-  getVectorCornerWidgetDisplayGeometry,
-  getVectorCornerWidgetGeometry,
-  getVisibleVectorCornerHandles,
-  shouldAdjustSelectedCornerPoints,
-  type VectorCornerDragScope,
-  type VectorCornerDragSession,
-  type VectorMatrix2D,
-  type VectorPathPoint,
+import type { Editor } from "@punchpress/engine";
+import type {
+  VectorCornerDragScope,
+  VectorCornerDragSession,
+  VectorMatrix2D,
+  VectorPathPoint,
 } from "@punchpress/engine/vector-path";
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import {
+  createVectorCornerDragController,
+  getVectorCornerHandleState,
+  getVisibleVectorCornerHandlesForNode,
+  isSameVectorPathPoint,
+} from "@/editor-react/vector-path-bridge";
 import {
   getActiveVectorPathCursorToken,
   getVectorPathCursorToken,
@@ -65,56 +65,27 @@ export const VectorCornerRadiusHandle = ({
     return null;
   }
 
-  if (!editor.canRoundPathPoint(nodeId, selectedPoint)) {
-    return null;
-  }
-
-  const currentRadius = editor.getPathPointCornerRadius(nodeId, selectedPoint);
-  const baseGeometry = getVectorCornerWidgetGeometry({
+  const handleState = getVectorCornerHandleState({
+    activeDragSession,
     contours,
-    currentRadius,
+    dragScope,
+    editor,
+    hoveredPoint,
     matrix,
-    point: selectedPoint,
+    nodeId,
+    selectedPoint,
+    selectedPoints,
   });
-  const geometry =
-    dragScope === "active" && activeDragSession?.displayGeometry
-      ? getVectorCornerWidgetDisplayGeometry(
-          activeDragSession.displayGeometry,
-          activeDragSession.displayRadius ?? currentRadius,
-          activeDragSession.maxRadius
-        )
-      : baseGeometry;
 
-  if (!geometry) {
+  if (!handleState) {
     return null;
   }
 
+  const { currentRadius, dragSession, geometry, isHovered, pathPoint } =
+    handleState;
   const cursorToken = getVectorPathCursorToken("point");
   const activeCursorToken =
     getActiveVectorPathCursorToken("point") || cursorToken;
-  const pathPoint = {
-    contourIndex: selectedPoint.contourIndex,
-    segmentIndex: selectedPoint.segmentIndex,
-  };
-  const isHovered = isSamePathPoint(hoveredPoint, pathPoint);
-  const adjustsSelectedPoints = shouldAdjustSelectedCornerPoints(
-    dragScope,
-    selectedPoints
-  );
-  const cornerControl = editor.getPathPointCornerControl(nodeId, pathPoint);
-  const adjustedPoints = adjustsSelectedPoints
-    ? getVisibleVectorCornerHandles(contours, selectedPoints, null).points
-    : [pathPoint];
-  const dragSession = createVectorCornerDragSession({
-    adjustedPoints,
-    contours,
-    displayGeometry: baseGeometry,
-    displayRadius: currentRadius,
-    maxRadius: adjustsSelectedPoints
-      ? editor.getPathCornerRadiusStableMax(nodeId)
-      : (cornerControl?.maxRadius ?? 0),
-    point: pathPoint,
-  });
 
   const startHandleInteraction = (
     event: ReactPointerEvent<HTMLButtonElement>
@@ -130,7 +101,7 @@ export const VectorCornerRadiusHandle = ({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
 
-    const controller = createVectorCornerRadiusDragController({
+    const controller = createVectorCornerDragController({
       contours,
       dragScope,
       dragSession,
@@ -179,7 +150,7 @@ export const VectorCornerRadiusHandle = ({
       data-selected={isSelected ? "true" : undefined}
       data-testid="path-corner-radius-handle"
       onBlur={() => {
-        if (isSamePathPoint(hoveredPoint, pathPoint)) {
+        if (isSameVectorPathPoint(hoveredPoint, pathPoint)) {
           onHoverChange?.(null);
         }
       }}
@@ -191,7 +162,7 @@ export const VectorCornerRadiusHandle = ({
         onHoverChange?.(pathPoint);
       }}
       onPointerLeave={() => {
-        if (isSamePathPoint(hoveredPoint, pathPoint)) {
+        if (isSameVectorPathPoint(hoveredPoint, pathPoint)) {
           onHoverChange?.(null);
         }
       }}
@@ -240,7 +211,7 @@ export const VectorCornerRadiusHandles = ({
     return null;
   }
 
-  const visibleHandles = getVisibleVectorCornerHandles(
+  const visibleHandles = getVisibleVectorCornerHandlesForNode(
     contours,
     selectedPoints || [],
     activeDragSession
@@ -253,7 +224,7 @@ export const VectorCornerRadiusHandles = ({
 
   return visibleHandlePoints.map((point) => {
     const isSelected = (selectedPoints || []).some((selectedPoint) => {
-      return isSamePathPoint(selectedPoint, point);
+      return isSameVectorPathPoint(selectedPoint, point);
     });
 
     return (

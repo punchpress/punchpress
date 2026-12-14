@@ -1,6 +1,6 @@
-import { incrementPerfCounter, PERF_COUNTERS } from "@punchpress/engine";
 import { memo, type ReactNode } from "react";
 import shallow from "zustand/shallow";
+import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import { useCollaborators } from "../../../editor-react/use-collaborators";
 import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
 import { CanvasArtboards } from "../canvas-artboards";

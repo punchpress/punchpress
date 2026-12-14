@@ -1,13 +1,4 @@
-import {
-  getNodeCssTransform,
-  getNodeScaleX,
-  getNodeScaleY,
-  getNodeX,
-  getNodeY,
-  getPixelGridTarget,
-  getRasterPixelFootprint,
-  shouldShowPixelGrid,
-} from "@punchpress/engine";
+import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { CanvasPixelGridLines } from "./canvas-pixel-grid-lines";
@@ -17,11 +8,15 @@ import {
 } from "./canvas-pixel-grid-math";
 
 export const CanvasPixelGrid = () => {
-  const state = useEditorSelectionDragSurfaceValue((editor, store) => {
-    const target = getPixelGridTarget(editor);
+  const editor = useEditor();
+  const state = useEditorSelectionDragSurfaceValue((activeEditor, store) => {
+    const target = activeEditor.getPixelGridTarget();
     const frameTarget = target?.kind === "frame" ? target : null;
     const node = frameTarget
-      ? getPixelGridPreviewNode(frameTarget.node, editor.selectionDragPreview)
+      ? getPixelGridPreviewNode(
+          frameTarget.node,
+          activeEditor.selectionDragPreview
+        )
       : null;
 
     return {
@@ -32,18 +27,18 @@ export const CanvasPixelGrid = () => {
     };
   });
   const targetNode = state.target?.node;
-  const showPixelGrid = useEditorViewportValue((editor) =>
+  const showPixelGrid = useEditorViewportValue((activeEditor) =>
     Boolean(
       targetNode &&
-      shouldShowPixelGrid(
-        getRasterPixelFootprint({
+      activeEditor.shouldShowPixelGrid(
+        activeEditor.getRasterPixelFootprint({
           displayedHeight: 1,
           displayedWidth: 1,
           sampleHeight: 1,
           sampleWidth: 1,
-          scaleX: getNodeScaleX(targetNode) ?? 1,
-          scaleY: getNodeScaleY(targetNode) ?? 1,
-          zoom: editor.zoom,
+          scaleX: targetNode.transform.scaleX ?? 1,
+          scaleY: targetNode.transform.scaleY ?? 1,
+          zoom: activeEditor.zoom,
         })
       )
     )
@@ -66,15 +61,15 @@ export const CanvasPixelGrid = () => {
       }`}
       style={{
         height: node.height,
-        left: getNodeX(node),
-        top: getNodeY(node),
+        left: node.transform.x,
+        top: node.transform.y,
         width: node.width,
       }}
     >
       <div
         className="absolute h-full w-full"
         style={{
-          transform: getNodeCssTransform(node),
+          transform: editor.getNodeCssTransform(node),
           transformOrigin: "center center",
         }}
       >

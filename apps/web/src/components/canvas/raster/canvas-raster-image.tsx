@@ -1,4 +1,4 @@
-import { getRasterSampling, type RasterSampling } from "@punchpress/engine";
+import type { RasterSampling } from "@punchpress/engine";
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
@@ -85,7 +85,7 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
   const sampleWidth =
     residentSurface?.canvas.width ?? Math.max(1, Math.round(display.width));
   const sampling = useEditorViewportValue((activeEditor) =>
-    getRasterSampling(
+    activeEditor.getRasterSampling(
       getRasterPresentationFootprint(activeEditor, {
         displayedHeight: display.height,
         displayedWidth: display.width,

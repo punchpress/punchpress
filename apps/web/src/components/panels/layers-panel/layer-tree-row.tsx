@@ -1,4 +1,4 @@
-import { type Editor, PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { type CSSProperties, memo } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
@@ -6,6 +6,7 @@ import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { SortableItem } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
+import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";

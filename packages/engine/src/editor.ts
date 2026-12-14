@@ -1,4 +1,8 @@
 import {
+  type EditorAppearancePresentationSlice,
+  editorAppearancePresentationSlice,
+} from "./appearance/editor-appearance-presentation-slice";
+import {
   type EditorAppearanceSlice,
   editorAppearanceSlice,
 } from "./appearance/editor-appearance-slice";
@@ -59,6 +63,10 @@ import {
   editorFontsSlice,
 } from "./nodes/editor-fonts-slice";
 import {
+  type EditorNodePresentationSlice,
+  editorNodePresentationSlice,
+} from "./nodes/editor-node-presentation-slice";
+import {
   type EditorNodeTreeSlice,
   editorNodeTreeSlice,
 } from "./nodes/editor-node-tree-slice";
@@ -116,6 +124,7 @@ const installEditorSlices = (prototype: object, slices: readonly object[]) => {
 export interface Editor
   extends
     EditorFields,
+    EditorAppearancePresentationSlice,
     EditorAppearanceSlice,
     EditorMaskSlice,
     EditorCollaborationSlice,
@@ -126,6 +135,7 @@ export interface Editor
     EditorPathPointsSlice,
     EditorHistorySlice,
     EditorFontsSlice,
+    EditorNodePresentationSlice,
     EditorNodeTreeSlice,
     EditorNodesSlice,
     EditorRasterSlice,
@@ -253,6 +263,7 @@ export class Editor {
 }
 
 installEditorSlices(Editor.prototype, [
+  editorAppearancePresentationSlice,
   editorAppearanceSlice,
   editorMaskSlice,
   editorCollaborationSlice,
@@ -263,6 +274,7 @@ installEditorSlices(Editor.prototype, [
   editorPathPointsSlice,
   editorHistorySlice,
   editorFontsSlice,
+  editorNodePresentationSlice,
   editorNodeTreeSlice,
   editorNodesSlice,
   editorRasterSlice,

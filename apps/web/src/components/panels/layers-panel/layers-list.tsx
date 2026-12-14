@@ -1,4 +1,3 @@
-import { PERF_COUNTERS, PERF_SPANS } from "@punchpress/engine";
 import {
   type ReactNode,
   useCallback,
@@ -15,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SortableList } from "@/components/ui/sortable-list";
 import { cn } from "@/lib/utils";
+import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { useContainer } from "../../../embed/container-context";

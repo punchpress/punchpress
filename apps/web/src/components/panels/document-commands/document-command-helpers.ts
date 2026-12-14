@@ -1,18 +1,9 @@
-import {
-  ARTBOARD_HEIGHT,
-  ARTBOARD_WIDTH,
-  type Editor,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { normalizeDesktopDocument } from "@/platform/web-document-files";
 import { normalizeDesktopFolder } from "@/platform/web-folder-workspace";
 
 export const getSvgImportTargetCenter = (editor: Editor) => {
-  return (
-    editor.getViewportCenter?.() || {
-      x: ARTBOARD_WIDTH / 2,
-      y: ARTBOARD_HEIGHT / 2,
-    }
-  );
+  return editor.getViewportCenter?.() || editor.getDefaultViewportCenter();
 };
 
 export const normalizeOpenedDocumentInput = (rawOpenedDocument: unknown) => {

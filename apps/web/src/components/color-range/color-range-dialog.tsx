@@ -1,4 +1,3 @@
-import { COLOR_RANGE_FUZZINESS } from "@punchpress/engine";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -88,8 +87,8 @@ export const ColorRangeDialog = () => {
               <span className="text-muted-foreground">Fuzziness</span>
               <ScrubSlider
                 ariaLabel="Fuzziness"
-                max={COLOR_RANGE_FUZZINESS.max}
-                min={COLOR_RANGE_FUZZINESS.min}
+                max={colorRange.fuzzinessRange.max}
+                min={colorRange.fuzzinessRange.min}
                 onValueChange={(fuzziness) => colorRange.update({ fuzziness })}
                 size="field"
                 value={state.fuzziness}

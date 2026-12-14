@@ -1,11 +1,8 @@
-import {
-  type Editor,
-  hasPointerMovedAtLeast,
-  measurePerf,
-  PERF_SPANS,
-  round,
-} from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import { hasPointerMovedAtLeast } from "@/editor-react/pointer-gesture";
+import { round } from "@/lib/math";
+import { measurePerf, PERF_SPANS } from "@/performance/telemetry";
 import { getCanvasClientPoint } from "../canvas-client-point";
 import {
   attachCanvasGestureEvents,

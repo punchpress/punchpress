@@ -1,14 +1,10 @@
-import {
-  type Editor,
-  PERF_SPANS,
-  recordPerfSpan,
-  round,
-  type ToolId,
-} from "@punchpress/engine";
+import type { Editor, ToolId } from "@punchpress/engine";
 import type {
   PointerEvent as ReactPointerEvent,
   ProfilerOnRenderCallback,
 } from "react";
+import { round } from "@/lib/math";
+import { PERF_SPANS, recordPerfSpan } from "@/performance/telemetry";
 import {
   logInteractionCheckpoint,
   logInteractionNextPaint,

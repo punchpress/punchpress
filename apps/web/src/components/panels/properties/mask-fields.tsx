@@ -1,4 +1,4 @@
-import { type Editor, PERF_COUNTERS } from "@punchpress/engine";
+import type { Editor } from "@punchpress/engine";
 import { Button } from "@/components/ui/button";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
@@ -6,6 +6,7 @@ import {
   Toggle as ToggleGroupItem,
 } from "@/components/ui/toggle-group";
 import { usePropertyScrubHistory } from "@/editor-react/use-property-scrub-history";
+import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";

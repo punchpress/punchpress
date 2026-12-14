@@ -45,7 +45,10 @@ import type {
   ExternalVisualEditInfo,
   ParseSvgDocumentOptions,
 } from "./svg-document/parse-svg-document";
-import type { ShadowRecoverySnapshot } from "./svg-document/shadow-recovery";
+import {
+  restoreFromShadowRecoverySnapshot,
+  type ShadowRecoverySnapshot,
+} from "./svg-document/shadow-recovery";
 
 export interface EditorDocumentSlice {
   buildFolderWorkspaceAsync(): Promise<FolderWorkspaceBundle>;
@@ -121,6 +124,13 @@ export interface EditorDocumentSlice {
     imageNode: ImageNodeDocument,
     options: { name: string }
   ): string | null;
+  restoreShadowRecoverySnapshot(
+    recovery: ShadowRecoverySnapshot,
+    strippedSvgSource: string,
+    resolveAssetBytes?: (
+      relativePath: string
+    ) => Promise<Uint8Array | null> | Uint8Array | null
+  ): Promise<void>;
   saveDocumentSvgAsync(): Promise<string>;
   serializeDocument(): string;
   serializeDocumentAsync(): Promise<string>;
@@ -222,6 +232,19 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
 
   getSnapshot() {
     return getDocumentSnapshot(this);
+  },
+
+  async restoreShadowRecoverySnapshot(
+    recovery,
+    strippedSvgSource,
+    resolveAssetBytes
+  ) {
+    const restored = await restoreFromShadowRecoverySnapshot(
+      recovery,
+      strippedSvgSource,
+      resolveAssetBytes
+    );
+    this.loadSnapshot(restored);
   },
 
   loadSnapshot(snapshot) {

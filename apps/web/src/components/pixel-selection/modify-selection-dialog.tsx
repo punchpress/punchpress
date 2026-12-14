@@ -1,10 +1,7 @@
-import {
-  MODIFY_LIMITS,
-  type ModifyCommand,
-  shouldIgnoreGlobalShortcutTarget,
-} from "@punchpress/engine";
+import type { ModifyCommand } from "@punchpress/engine";
 import { useRef } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { shouldIgnoreGlobalShortcutTarget } from "@/platform/shortcut-target";
 import { useWindowEvent } from "@/platform/use-window-event";
 import { NumericDialog, type NumericDialogSpec } from "../numeric-dialog";
 import {
@@ -63,7 +60,7 @@ export const ModifySelectionDialog = () => {
   const spec = command
     ? {
         ...DIALOGS[command],
-        ...MODIFY_LIMITS[command],
+        ...editor.pixelSelection.getModifyLimits(command),
         defaultValue: lastValues.current[command],
       }
     : null;

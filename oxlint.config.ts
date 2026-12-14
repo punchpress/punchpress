@@ -73,6 +73,7 @@ export default defineConfig({
     "punchpress/no-cross-domain-internals": "error",
     "punchpress/no-cross-process-imports": "error",
     "punchpress/no-engine-frame-geometry": "error",
+    "punchpress/no-engine-runtime-in-components": "error",
     "punchpress/no-paper-in-components": "error",
     "punchpress/no-react-in-engine": "error",
     "punchpress/no-use-effect-in-components": "error",
