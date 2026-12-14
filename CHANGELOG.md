@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.18.0 - 2026-12-14
+
+- Select layers and press ⌘E to export them together as one tightly cropped image, even without a frame.
+- Set the width or height in pixels or percent. Save a preset like 1000 px on the longest edge and reuse it on landscape or portrait artwork.
+- Select several frames and use Add size to export each at multiple sizes. Click any filename to preview it before saving the batch to one folder.
+- Check Transparent to leave the frame background out of a PNG or SVG while keeping it on the canvas.
+- Adjust JPG quality and see the estimated file size. Open Advanced to set print resolution, resampling and color profile.
+
 ## v0.17.0 - 2026-12-14
 
 - Ask your connected AI agent to preview a name or phrase in up to 24 fonts side by side. Each sample is labeled, and your canvas stays untouched.
