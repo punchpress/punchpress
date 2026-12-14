@@ -215,27 +215,14 @@ export const useWorkspaceTabOpeners = ({
         editor,
       });
 
-      const artboard = request.artboard;
-      if (artboard) {
+      const { artboards } = request;
+      if (artboards?.length) {
         editor.run(() => {
-          const nodeId = editor.getState().addArtboardNode(
-            {
-              x: 0,
-              y: 0,
-            },
-            {
-              patch: {
-                height: artboard.height,
-                name: artboard.name,
-                width: artboard.width,
-              },
-            }
-          );
-
-          if (nodeId) {
-            editor.viewport.fitDocument();
+          for (const { x, y, ...patch } of artboards) {
+            editor.getState().addArtboardNode({ x, y }, { patch });
           }
         });
+        editor.viewport.fitDocument();
       }
 
       updateTabs((currentTabs) => [...currentTabs, nextTab]);

@@ -28,8 +28,12 @@ fonts only. Open dialogs block conflicting editor commands.
   Scratchpad autosaves locally after a brief quiet pause (waiting for
   active gestures to commit; flushing immediately on tab switch). Excluded from
   Save, Save As, Recent Documents, and unsaved-change prompts.
-- **File-backed tabs:** Opened via New File (preset artboards including Amazon
-  Merch, custom size, or blank), Open, Open Recent, or desktop open-file events.
+- **New File:** The preset dropdown includes print, social and digital formats,
+  Custom Size and Blank Canvas. Preview one to ten artboards, swap width and
+  height, and choose Transparent, White or Black. Create remembers the last
+  setup locally and starts the next file with an empty name. Cancel discards
+  draft changes. Blank Canvas starts a separate file without artboards.
+- **File-backed tabs:** Opened via New File, Open, Open Recent, or desktop open-file events.
   Reopening the same file handle focuses its existing tab. Dirty tabs show a dot
   (clearing only for the checkpoint written; mid-save edits stay dirty) and
   prompt Save / Discard / Cancel on close or quit.

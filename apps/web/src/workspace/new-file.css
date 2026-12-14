@@ -1,0 +1,98 @@
+.new-file-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+.new-file-setup input[type="number"] {
+  appearance: textfield;
+}
+.new-file-setup input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.new-file-preview {
+  position: relative;
+  min-height: 260px;
+  background:
+    radial-gradient(var(--border) 0.8px, transparent 1px) center/15px 15px,
+    var(--muted);
+  border-inline-end: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+.new-file-fit {
+  position: absolute;
+  inset: 18% 24px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+.new-file-bounds {
+  position: relative;
+  outline: 1px solid var(--canvas-selected);
+  min-width: 1px;
+  min-height: 1px;
+}
+.new-file-paper {
+  position: absolute;
+  box-shadow: 0 1px 4px #1112;
+}
+.new-file-paper[data-transparent="true"],
+.new-file-swatch[data-transparent="true"] {
+  background: repeating-conic-gradient(#eeeef0 0 25%, #fff 0 50%) 0 0 / 14px
+    14px;
+}
+.new-file-bounds i {
+  position: absolute;
+  border: 1px solid var(--canvas-selected);
+  border-radius: 1px;
+  background: white;
+  width: 7px;
+  height: 7px;
+}
+.new-file-bounds i:nth-last-child(odd) {
+  left: -4px;
+}
+.new-file-bounds i:nth-last-child(even) {
+  right: -4px;
+}
+.new-file-bounds i:nth-last-child(-n + 2) {
+  top: -4px;
+}
+.new-file-bounds i:nth-last-child(n + 3) {
+  bottom: -4px;
+}
+.new-file-size {
+  position: absolute;
+  bottom: 6%;
+  padding: 3px 7px;
+  font-size: var(--chrome-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: white;
+  background: var(--canvas-selected);
+  border-radius: var(--chrome-radius);
+}
+.new-file-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--chrome-radius);
+  border: 1px solid color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+.new-file-swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 1px var(--popover),
+    0 0 0 2.5px var(--canvas-selected);
+}
+@media (max-width: 570px) {
+  .new-file-setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .new-file-preview {
+    min-height: 185px;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .new-file-fit {
+    inset: 15px 20px 45px;
+  }
+}

@@ -1,23 +1,24 @@
-import { useMemo, useState } from "react";
-import { CheckIcon } from "@/components/icons/editing";
+import { useState } from "react";
+import pages from "@/assets/new-file.webp";
+import { MinusIcon, PlusIcon, SwapIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PresetField } from "./new-file-preset-field";
 import {
-  ARTBOARD_PRESETS,
-  DEFAULT_CUSTOM_ARTBOARD_SIZE,
+  backgrounds,
+  BLANK,
+  CUSTOM,
+  type Background,
+  type FileSetup,
+  layoutArtboards,
+  MAX_COUNT,
+  MAX_SIZE,
+  readFileSetup,
+  rememberFileSetup,
 } from "./new-file-presets";
 import type { NewFileTabRequest } from "./workspace-context";
-
-type ArtboardPreset = (typeof ARTBOARD_PRESETS)[number];
+import "./new-file.css";
 
 interface NewFileDialogProps {
   onCreate: (request: NewFileTabRequest) => void;
@@ -25,199 +26,249 @@ interface NewFileDialogProps {
   open: boolean;
 }
 
-const NO_ARTBOARD_ID = "none";
-const PRESET_CARD_CLASS =
-  "h-auto min-h-12 min-w-0 items-start justify-between whitespace-normal px-2.5 py-2 text-left font-normal aria-pressed:border-primary aria-pressed:bg-primary/8";
-const PRESET_DETAIL_CLASS =
-  "text-(length:--chrome-text-sm) text-muted-foreground";
-const SECTION_TITLE_CLASS =
-  "text-(length:--section-title-text) font-semibold text-(--section-title-color) tracking-(--section-title-tracking) [text-transform:var(--section-title-case)]";
-const CUSTOM_ARTBOARD_ID = "custom";
-
-const clampSize = (value: string, fallback: number) => {
-  const parsedValue = Number.parseInt(value, 10);
-
-  if (!Number.isFinite(parsedValue)) {
-    return fallback;
-  }
-
-  return Math.max(1, parsedValue);
+const Preview = ({
+  artboards,
+  setup,
+}: {
+  artboards: ReturnType<typeof layoutArtboards>;
+  setup: FileSetup;
+}) => {
+  const blank = setup.preset === BLANK;
+  const width = Math.max(1, ...artboards.map((board) => board.x + board.width));
+  const height = Math.max(
+    1,
+    ...artboards.map((board) => board.y + board.height)
+  );
+  const ratio = width / height;
+  return (
+    <div className="new-file-preview">
+      <div className="new-file-fit">
+        {blank && (
+          <span aria-hidden="true" className="text-muted-foreground text-5xl">
+            ∞
+          </span>
+        )}
+        {artboards.length > 0 && (
+          <div
+            className="new-file-bounds"
+            style={{
+              width: "min(100cqw, " + 100 * ratio + "cqh)",
+              height: "min(100cqh, " + 100 / ratio + "cqw)",
+            }}
+          >
+            {artboards.map((board) => (
+              <div
+                key={board.name}
+                className="new-file-paper"
+                data-transparent={board.background === null}
+                style={{
+                  backgroundColor: board.background ?? undefined,
+                  left: (board.x / width) * 100 + "%",
+                  top: (board.y / height) * 100 + "%",
+                  width: (board.width / width) * 100 + "%",
+                  height: (board.height / height) * 100 + "%",
+                }}
+              />
+            ))}
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+      </div>
+      <span className="new-file-size" aria-live="polite">
+        {blank ? (
+          "Blank Canvas"
+        ) : artboards.length ? (
+          <>
+            {setup.count > 1 && setup.count + " × "}
+            {setup.width} × {setup.height} px
+          </>
+        ) : (
+          "Enter valid dimensions"
+        )}
+      </span>
+    </div>
+  );
 };
 
-export const NewFileDialog = ({
+const FileForm = ({
   onCreate,
   onOpenChange,
-  open,
-}: NewFileDialogProps) => {
-  const [selectedId, setSelectedId] = useState("amazon-merch");
-  const [customWidth, setCustomWidth] = useState(
-    String(DEFAULT_CUSTOM_ARTBOARD_SIZE.width)
+}: Omit<NewFileDialogProps, "open">) => {
+  const [setup, change] = useState(readFileSetup);
+  const [name, setName] = useState("");
+  const { width, height, count, background } = setup;
+  const artboards = layoutArtboards(setup);
+  const blank = setup.preset === BLANK;
+  const dimension = (field: "width" | "height", label: string) => (
+    <label className="grid min-w-0 gap-1">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="relative">
+        <Input
+          nativeInput
+          type="number"
+          className="pe-5"
+          aria-label={label}
+          required
+          min={1}
+          max={MAX_SIZE}
+          value={setup[field] || ""}
+          onChange={(event) =>
+            change({
+              ...setup,
+              preset: CUSTOM,
+              [field]: event.currentTarget.valueAsNumber || 0,
+            })
+          }
+        />
+        <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px]">
+          px
+        </span>
+      </span>
+    </label>
   );
-  const [customHeight, setCustomHeight] = useState(
-    String(DEFAULT_CUSTOM_ARTBOARD_SIZE.height)
-  );
-  const presetGroups: Map<string, ArtboardPreset[]> = useMemo(() => {
-    return ARTBOARD_PRESETS.reduce((groups, preset) => {
-      const group = groups.get(preset.group) || [];
-      group.push(preset);
-      groups.set(preset.group, group);
-      return groups;
-    }, new Map<string, ArtboardPreset[]>());
-  }, []);
-
-  const handleCreate = () => {
-    if (selectedId === NO_ARTBOARD_ID) {
-      onCreate({});
-      return;
-    }
-
-    if (selectedId === CUSTOM_ARTBOARD_ID) {
-      const width = clampSize(customWidth, DEFAULT_CUSTOM_ARTBOARD_SIZE.width);
-      const height = clampSize(
-        customHeight,
-        DEFAULT_CUSTOM_ARTBOARD_SIZE.height
-      );
-
-      onCreate({
-        artboard: {
-          height,
-          name: "Custom",
-          width,
-        },
-      });
-      return;
-    }
-
-    const preset = ARTBOARD_PRESETS.find((entry) => entry.id === selectedId);
-
-    if (!preset) {
-      onCreate({});
-      return;
-    }
-
-    onCreate({
-      artboard: {
-        height: preset.height,
-        name: preset.name,
-        width: preset.width,
-      },
-    });
-  };
-
   return (
-    <Dialog modal onOpenChange={onOpenChange} open={open}>
-      <DialogPopup
-        bottomStickOnMobile={false}
-        className="max-w-xl"
-        variant="prompt"
-      >
-        <DialogHeader>
-          <DialogTitle>New File</DialogTitle>
-          <DialogDescription>
-            Start with a production surface or an empty pasteboard.
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogPanel>
-          <div className="grid gap-3">
-            {[...presetGroups.entries()].map(([groupName, presets]) => (
-              <div className="grid gap-(--section-title-gap)" key={groupName}>
-                <div className={SECTION_TITLE_CLASS}>{groupName}</div>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  {presets.map((preset) => (
-                    <Button
-                      aria-pressed={selectedId === preset.id ? "true" : "false"}
-                      className={PRESET_CARD_CLASS}
-                      key={preset.id}
-                      onClick={() => setSelectedId(preset.id)}
-                      type="button"
-                      variant="outline"
-                    >
-                      <span className="grid gap-0.5">
-                        <span className="font-medium">{preset.name}</span>
-                        <span className={PRESET_DETAIL_CLASS}>
-                          {preset.description}
-                        </span>
-                      </span>
-                      {selectedId === preset.id ? <SelectedCheck /> : null}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              <div className="relative">
-                <Button
-                  aria-pressed={selectedId === CUSTOM_ARTBOARD_ID}
-                  className={`${PRESET_CARD_CLASS} w-full pb-9`}
-                  onClick={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
-                  variant="outline"
-                >
-                  <span className="font-medium">Custom Size</span>
-                  {selectedId === CUSTOM_ARTBOARD_ID ? <SelectedCheck /> : null}
-                </Button>
-                <div className="absolute bottom-1.5 left-2.5 flex items-center gap-1.5">
-                  <Input
-                    aria-label="Custom width"
-                    className="w-16"
-                    nativeInput
-                    onChange={(event: { target: { value: string } }) =>
-                      setCustomWidth(event.target.value)
-                    }
-                    onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
-                    size="field"
-                    value={customWidth}
-                  />
-                  <span className={PRESET_DETAIL_CLASS}>×</span>
-                  <Input
-                    aria-label="Custom height"
-                    className="w-16"
-                    nativeInput
-                    onChange={(event: { target: { value: string } }) =>
-                      setCustomHeight(event.target.value)
-                    }
-                    onFocus={() => setSelectedId(CUSTOM_ARTBOARD_ID)}
-                    size="field"
-                    value={customHeight}
-                  />
-                </div>
-              </div>
-
+    <form
+      className="new-file-setup"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!blank && !artboards.length) return;
+        rememberFileSetup(setup);
+        onCreate({ baseName: name.trim(), artboards });
+      }}
+    >
+      <Preview setup={setup} artboards={artboards} />
+      <div className="flex min-w-0 flex-col gap-3 p-(--dialog-pad)">
+        <DialogTitle className="flex items-center gap-2">
+          <img alt="" className="size-6" src={pages} />
+          New File
+        </DialogTitle>
+        <label className="grid gap-1">
+          <span className="text-muted-foreground">File name</span>
+          <Input
+            nativeInput
+            placeholder="Untitled"
+            maxLength={100}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        <PresetField setup={setup} change={change} />
+        {!blank && (
+          <>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-1">
+              {dimension("width", "Width")}
               <Button
-                aria-pressed={selectedId === NO_ARTBOARD_ID ? "true" : "false"}
-                className={PRESET_CARD_CLASS}
-                onClick={() => setSelectedId(NO_ARTBOARD_ID)}
+                aria-label="Swap width and height"
                 type="button"
-                variant="outline"
+                size="icon-field"
+                variant="ghost"
+                onClick={() => {
+                  if (width !== height)
+                    change({
+                      ...setup,
+                      width: height,
+                      height: width,
+                      preset: CUSTOM,
+                    });
+                }}
               >
-                <span className="grid gap-0.5">
-                  <span className="font-medium">No Artboard</span>
-                  <span className={PRESET_DETAIL_CLASS}>Empty pasteboard</span>
-                </span>
-                {selectedId === NO_ARTBOARD_ID ? <SelectedCheck /> : null}
+                <SwapIcon />
               </Button>
+              {dimension("height", "Height")}
             </div>
-          </div>
-        </DialogPanel>
-
-        <DialogFooter>
+            <div className="flex items-center justify-between border-t pt-3">
+              Artboards
+              <div className="flex items-center rounded-(--chrome-radius) border">
+                <Button
+                  aria-label="Remove artboard"
+                  type="button"
+                  variant="ghost"
+                  size="icon-field"
+                  disabled={count <= 1}
+                  onClick={() => change({ ...setup, count: count - 1 })}
+                >
+                  <MinusIcon />
+                </Button>
+                <output className="w-10 text-center tabular-nums">
+                  {count}
+                </output>
+                <Button
+                  aria-label="Add artboard"
+                  type="button"
+                  variant="ghost"
+                  size="icon-field"
+                  disabled={count >= MAX_COUNT}
+                  onClick={() => change({ ...setup, count: count + 1 })}
+                >
+                  <PlusIcon />
+                </Button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              Background
+              <div className="flex items-center gap-1.5">
+                <span className="text-muted-foreground me-1 text-[11px]">
+                  {background}
+                </span>
+                {(Object.keys(backgrounds) as Background[]).map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    title={color}
+                    aria-label={color}
+                    aria-pressed={background === color}
+                    className="new-file-swatch"
+                    data-transparent={color === "Transparent"}
+                    style={{ backgroundColor: backgrounds[color] ?? undefined }}
+                    onClick={() => change({ ...setup, background: color })}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+        <div className="mt-auto flex justify-end gap-2 pt-2">
           <Button
-            onClick={() => onOpenChange(false)}
             size="chrome"
+            type="button"
             variant="outline"
+            onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button onClick={handleCreate} size="chrome">
-            Create
+          <Button
+            size="chrome"
+            type="submit"
+            disabled={!blank && !artboards.length}
+          >
+            Create{" "}
+            <span aria-hidden="true" className="opacity-70">
+              ↵
+            </span>
           </Button>
-        </DialogFooter>
-      </DialogPopup>
-    </Dialog>
+        </div>
+      </div>
+    </form>
   );
 };
 
-const SelectedCheck = () => (
-  <CheckIcon className="text-primary size-(--chrome-icon) shrink-0" />
+export const NewFileDialog = ({
+  open,
+  onCreate,
+  onOpenChange,
+}: NewFileDialogProps) => (
+  <Dialog modal open={open} onOpenChange={onOpenChange}>
+    <DialogPopup
+      className="max-w-[610px] overflow-auto"
+      showCloseButton={false}
+      bottomStickOnMobile={false}
+      viewportClassName="grid-rows-[1fr_auto_1fr] backdrop-blur-[3.5px]"
+      variant="prompt"
+    >
+      <FileForm onCreate={onCreate} onOpenChange={onOpenChange} />
+    </DialogPopup>
+  </Dialog>
 );
