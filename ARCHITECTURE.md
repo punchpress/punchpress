@@ -38,6 +38,20 @@ vertical domains:
 - `collaboration/` — Live sync bindings, presence, comments.
 - `history/` — Structured undo/redo marks, squashing, transactional patches.
 
+Cross-domain imports must target only the peer domain's public barrel
+(`packages/engine/src/<domain>/index.ts`, enforced by
+`punchpress/no-cross-domain-internals`), and runtime imports across the 9
+domains form a cycle-free DAG (enforced by
+`scripts/check-engine-domain-graph.ts`, ordered bottom → top):
+
+```
+appearance → nodes → viewport → raster → selection → document → collaboration → history → tools
+```
+
+Shared zero-domain leaf utilities (`constants.ts`, `math.ts`, `affine-matrix.ts`,
+`headless-paper-compiler.ts`, `perf-hooks.ts`, `perf-labels.ts`) live at the
+`packages/engine/src/` root alongside the thin `editor.ts` coordinator.
+
 ## Core Invariants (Mechanically Enforced)
 
 1. **Strict TypeScript everywhere.** `strict: true` is enforced across all 11
@@ -56,6 +70,11 @@ vertical domains:
    wiring changes.
 5. **Single behavior path.** GUI interactions, contract tests, CLI renderers, and
    AI agents converge on the same `Editor` command and query surface.
+6. **Vertical engine domain boundaries & cycle-free DAG.** Cross-domain imports
+   inside `packages/engine/src/<domain>/**` must go exclusively through the
+   target domain's public barrel (`punchpress/no-cross-domain-internals`), and
+   runtime imports across the 9 domains must stay cycle-free
+   (`scripts/check-engine-domain-graph.ts`).
 
 ## Completed Architecture Overhaul & Unconditional Enforcement
 

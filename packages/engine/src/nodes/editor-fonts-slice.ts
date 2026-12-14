@@ -10,7 +10,7 @@ import {
   type NodeDocument,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
-import type { FontDescriptorInput } from "../document/state/store/editor-store-types";
+import type { FontDescriptorInput } from "../document";
 import type { Editor } from "../editor";
 import type {
   EditorLocalFontCatalogLoader,

@@ -1,6 +1,9 @@
-import { getConvexHull } from "../../nodes/primitives/convex-polygon";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
-import { rotatePointAround } from "../../nodes/primitives/rotation";
+import {
+  type Bounds,
+  getConvexHull,
+  type Point,
+  rotatePointAround,
+} from "../../nodes";
 
 interface OrientedSelectionFrame {
   area: number;

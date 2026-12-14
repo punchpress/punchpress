@@ -1,13 +1,14 @@
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
 import type { Editor } from "../../editor";
-import { isArtboardNode, isContainerNode } from "../../nodes/node-tree";
-import type {
-  Point,
-  ResizeDirection,
-  ResizeHandle,
-} from "../../nodes/primitives/geometry-types";
-import { getNodeWorldCenter } from "../../nodes/primitives/resize-from-center";
+import {
+  getNodeWorldCenter,
+  isArtboardNode,
+  isContainerNode,
+  type Point,
+  type ResizeDirection,
+  type ResizeHandle,
+} from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { getNodeSnapBounds } from "../snapping/snap-targets";
 import {
   getMirroredDirection,

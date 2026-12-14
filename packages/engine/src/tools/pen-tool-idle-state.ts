@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { round } from "../nodes/primitives/math";
+import { round } from "../math";
+import type { Point } from "../nodes";
 import {
   resolveContinuationTarget,
   resolveDeletePointTarget,

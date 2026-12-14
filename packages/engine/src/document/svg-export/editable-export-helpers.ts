@@ -6,7 +6,7 @@ import {
   serializeNodeToPunchAttributes,
   type VectorNodeDocument,
 } from "@punchpress/punch-schema";
-import type { SvgElement } from "../../appearance/appearance-elements";
+import type { SvgElement } from "../../appearance";
 import type { ExportContext } from "./export-context";
 import { computeRenderHashFromSvgElements } from "./render-hash";
 

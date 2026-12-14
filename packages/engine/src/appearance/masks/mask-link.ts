@@ -4,12 +4,12 @@ import {
   type VectorContourDocument,
   type VectorMaskDocument,
 } from "@punchpress/punch-schema";
-import type { Editor } from "../../editor";
 import {
   applyMatrixToPoint,
   invertMatrix,
   multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
+} from "../../affine-matrix";
+import type { Editor } from "../../editor";
 import type { Matrix } from "./mask-plan";
 import { resampleGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";

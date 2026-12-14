@@ -3,8 +3,8 @@ import {
   type NodeDocument,
   parseColor,
 } from "@punchpress/punch-schema";
-import { getNodeAppearance } from "../../appearance/node-appearance";
-import { supportsNodeProperty } from "../../nodes/node-property-support";
+import { getNodeAppearance } from "../../appearance";
+import { supportsNodeProperty } from "../../nodes";
 import {
   formatPaintValue,
   getEffectColorFields,

@@ -2,18 +2,16 @@ import type {
   ArtboardNodeDocument,
   NodeDocument,
 } from "@punchpress/punch-schema";
-import type { NodePatch } from "../../document/state/store/editor-store-types";
+import type { NodePatch } from "../../document";
+import { clamp } from "../../math";
 import {
+  type Bounds,
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
-} from "../../nodes/node-capabilities";
-import type {
-  Bounds,
-  Point,
-  ResizeDirection,
-  ResizeHandle,
-} from "../../nodes/primitives/geometry-types";
-import { clamp } from "../../nodes/primitives/math";
+  type Point,
+  type ResizeDirection,
+  type ResizeHandle,
+} from "../../nodes";
 import type { ResizeSelectionSession } from "./transform-session-types";
 
 const MIN_RESIZE_SCALE = 0.001;

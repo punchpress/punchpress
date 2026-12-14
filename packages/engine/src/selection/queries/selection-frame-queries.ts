@@ -1,13 +1,14 @@
 import type { Editor } from "../../editor";
-import type { NodeFrame } from "../../nodes/node-capabilities-types";
 import {
+  type Bounds,
+  getNodeRotation,
   isArtboardNode,
   isContainerNode,
   isVectorNode,
-} from "../../nodes/node-tree";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
-import { rotatePointAround } from "../../nodes/primitives/rotation";
-import { getNodeRotation } from "../../nodes/text/model";
+  type NodeFrame,
+  type Point,
+  rotatePointAround,
+} from "../../nodes";
 import {
   getNodeSelectionFrame,
   getNodeWorldCorners,

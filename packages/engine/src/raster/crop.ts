@@ -1,12 +1,12 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
-import { shiftMask } from "../appearance/masks/mask-rebase";
+import { shiftMask } from "../appearance";
 import type { Editor } from "../editor";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
+  getImageNodeBounds,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../nodes/primitives/rotation";
-import { getContentRasterTargetState } from "../tools/brush-target";
+} from "../nodes";
+import { getContentRasterTargetState } from "./brush-target";
 
 export const MAX_RASTER_CROP_DIMENSION = 16_384;
 export const MAX_RASTER_CROP_AREA = 100_000_000;

@@ -2,19 +2,20 @@ import type {
   NodeDocument,
   VectorMaskDocument,
 } from "@punchpress/punch-schema";
-import { buildSvgExport } from "../../document/svg-export/svg-export";
-import type { Editor } from "../../editor";
-import type { NodeRenderGeometry } from "../../nodes/node-capabilities-types";
-import { format } from "../../nodes/primitives/math";
-import type { RasterRect } from "../../raster/contracts";
-import { getTransformedRect } from "./mask-plane";
 import {
   getContentGeometry,
   getContentMatrix,
   getContentRegion,
-} from "./mask-space";
-import { getMaskableNode, type MaskPart } from "./mask-target";
-import { getVectorMaskPathData } from "./vector-mask";
+  getMaskableNode,
+  getTransformedRect,
+  getVectorMaskPathData,
+  type MaskPart,
+} from "../appearance";
+import type { Editor } from "../editor";
+import { format } from "../math";
+import type { NodeRenderGeometry } from "../nodes";
+import type { RasterRect } from "../raster";
+import { buildSvgExport } from "./svg-export/svg-export";
 
 const VECTOR_REVEALED = "#ffffff";
 const VECTOR_HIDDEN = "#808080";

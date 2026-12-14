@@ -1,7 +1,9 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { NodeRenderGeometry } from "../../nodes/node-capabilities-types";
-import type { Bounds } from "../../nodes/primitives/geometry-types";
-import { getNodeCssTransform } from "../../nodes/text/model";
+import {
+  type Bounds,
+  getNodeCssTransform,
+  type NodeRenderGeometry,
+} from "../../nodes";
 import type { VectorMatrix2D, VectorPoint2D } from "./types";
 
 export interface VectorPathHostMetrics {

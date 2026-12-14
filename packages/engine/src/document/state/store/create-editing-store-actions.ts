@@ -1,7 +1,7 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { remapCharacterStyles } from "../../../nodes/text/character-styles";
-import { measurePerf } from "../../perf/perf-hooks";
-import { PERF_SPANS } from "../../perf/perf-labels";
+import { remapCharacterStyles } from "../../../nodes";
+import { measurePerf } from "../../../perf-hooks";
+import { PERF_SPANS } from "../../../perf-labels";
 import { commitEditingState, finalizeEditingState } from "./editing-state";
 import type { EditorStoreSet, EditorStoreState } from "./editor-store-types";
 import {

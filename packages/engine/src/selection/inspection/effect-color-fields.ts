@@ -4,7 +4,7 @@ import {
   parseColor,
   toRgb,
 } from "@punchpress/punch-schema";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
+import { getNodeEffects } from "../../appearance";
 
 export interface NodeColorField {
   key: string;

@@ -1,4 +1,4 @@
-import { isSamePathPoint } from "../../document/state/store/path/path-point-selection";
+import { isSamePathPoint } from "../../document";
 import type { Editor } from "../../editor";
 import type { VectorPathPoint } from "./types";
 

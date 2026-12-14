@@ -1,6 +1,6 @@
-import type { Point } from "../nodes/primitives/geometry-types";
-import { getSampledBrushTipAsset } from "../raster/brush-tip-assets";
-import type { RasterDab } from "../raster/contracts";
+import type { Point } from "../nodes";
+import { getSampledBrushTipAsset } from "./brush-tip-assets";
+import type { RasterDab } from "./contracts";
 
 const MIN_SOFT_PEAK_COVERAGE = 0.08;
 const MIN_SOFT_SPACING_MULTIPLIER = 0.25;

@@ -4,8 +4,7 @@ import type {
   NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getNodeSourceKind } from "../nodes/node-capabilities";
-import type { Point } from "../nodes/primitives/geometry-types";
+import { getNodeSourceKind, type Point } from "../nodes";
 import { getOwningFrame } from "./brush-target-bounds";
 import { createBrushImageNode } from "./brush-target-materialize";
 

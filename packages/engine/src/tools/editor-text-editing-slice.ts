@@ -1,18 +1,16 @@
 import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
-import type { TextEditingSelection } from "../document/state/store/editor-store-types";
+import type { TextEditingSelection } from "../document";
 import type { Editor } from "../editor";
-import { DEFAULT_EDITABLE_FONT_FAMILY } from "../nodes/fonts/font-manager";
-import type { OpenTypeFont } from "../nodes/fonts/opentype-types";
 import {
   buildNodeCapabilityGeometry,
+  DEFAULT_EDITABLE_FONT_FAMILY,
   getNodeFrameFromGeometry,
-} from "../nodes/node-capabilities";
-import type {
-  NodeFrame,
-  NodeRenderGeometry,
-} from "../nodes/node-capabilities-types";
-import { getNodeX } from "../nodes/text/model";
-import { getTextCaretStops } from "../nodes/text/text-caret-stops";
+  getNodeX,
+  getTextCaretStops,
+  type NodeFrame,
+  type NodeRenderGeometry,
+  type OpenTypeFont,
+} from "../nodes";
 import {
   getCharacterStyle as getEditorCharacterStyle,
   handleCharacterAdjustmentKeyDown,

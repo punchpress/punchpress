@@ -1,11 +1,11 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { offsetEditablePathPoints as offsetEngineEditablePathPoints } from "../../document/path/editable-path-actions";
 import {
   includesPathPoint,
   isSamePathPoint,
   normalizePathPointSelection,
+  offsetEditablePathPoints as offsetEngineEditablePathPoints,
   toPathPointKey,
-} from "../../document/state/store/path/path-point-selection";
+} from "../../document";
 import { projectPoint } from "./paper-session-styles";
 import type { VectorMatrix2D, VectorPathPoint, VectorPoint2D } from "./types";
 

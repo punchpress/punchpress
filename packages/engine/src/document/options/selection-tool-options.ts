@@ -1,9 +1,9 @@
-import { BRUSH_SIZE_RANGE } from "../../tools/brush-settings";
 import {
+  BRUSH_SIZE_RANGE,
   getSelectionModeSetting,
   type MagneticLassoSettings,
   type SelectionToolSettings,
-} from "../../tools/selection/selection-tool-settings";
+} from "../../raster";
 import type { OptionSpec } from "./option-types";
 import type { ToolOption, ToolOptionsEntry } from "./tool-options";
 

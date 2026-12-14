@@ -1,4 +1,4 @@
-import type { RasterPoint } from "../../raster/contracts";
+import type { RasterPoint } from "../../raster";
 
 export type LassoPath = {
   readonly anchors: readonly number[];

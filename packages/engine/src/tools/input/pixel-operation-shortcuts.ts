@@ -1,6 +1,5 @@
 import type { Editor } from "../../editor";
-import type { FillContents } from "../../raster/pixel-selection/pixel-operations";
-import { resolvePixelTarget } from "../../raster/pixel-selection/pixel-target";
+import { type FillContents, resolvePixelTarget } from "../../raster";
 
 const ERASE_KEYS = new Set(["backspace", "delete"]);
 

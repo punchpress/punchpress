@@ -1,6 +1,6 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { RasterHistoryPatch, RasterRect } from "../raster/contracts";
+import type { RasterHistoryPatch, RasterRect } from "./contracts";
 
 export const extendResidentSurface = (
   editor: Editor,

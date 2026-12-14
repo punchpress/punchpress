@@ -1,5 +1,5 @@
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import type { EffectPresentation } from "../appearance/effects/effect-filter";
+import type { EffectPresentation } from "../appearance";
 import type { Editor } from "../editor";
 import type { EditorSelectionDragPreview } from "../editor-types";
 import { buildNodeCapabilityGeometry } from "./node-capabilities";

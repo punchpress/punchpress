@@ -1,13 +1,5 @@
 import type { Editor } from "../editor";
 import {
-  beginSelectionDragInteraction as beginEditorSelectionDragInteraction,
-  beginSelectionRotationInteraction as beginEditorSelectionRotationInteraction,
-  beginTextPathPositioningInteraction as beginEditorTextPathPositioningInteraction,
-  endSelectionDragInteraction as endEditorSelectionDragInteraction,
-  endSelectionRotationInteraction as endEditorSelectionRotationInteraction,
-  endTextPathPositioningInteraction as endEditorTextPathPositioningInteraction,
-} from "../tools/interaction/interaction-actions";
-import {
   canFlip as canEditorFlip,
   type FlipAxis,
   flipSelection as flipEditorSelection,
@@ -115,6 +107,14 @@ export interface EditorTransformSlice {
   ): string | null;
 }
 
+const RESET_TRANSIENT_INTERACTION = {
+  hoveredNodeId: null,
+  isHoveringSuppressed: false,
+  isSelectionDragging: false,
+  isSelectionRotating: false,
+  isTextPathPositioning: false,
+} as const;
+
 export const editorTransformSlice: EditorTransformSlice & ThisType<Editor> = {
   moveSelectionBy(options) {
     return moveEditorSelectionBy(this, options);
@@ -193,26 +193,38 @@ export const editorTransformSlice: EditorTransformSlice & ThisType<Editor> = {
   },
 
   beginSelectionDragInteraction() {
-    beginEditorSelectionDragInteraction(this);
+    this.getState().applyInteractionState({
+      ...RESET_TRANSIENT_INTERACTION,
+      isHoveringSuppressed: true,
+      isSelectionDragging: true,
+    });
   },
 
   endSelectionDragInteraction() {
-    endEditorSelectionDragInteraction(this);
+    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
 
   beginSelectionRotationInteraction() {
-    beginEditorSelectionRotationInteraction(this);
+    this.getState().applyInteractionState({
+      ...RESET_TRANSIENT_INTERACTION,
+      isHoveringSuppressed: true,
+      isSelectionRotating: true,
+    });
   },
 
   endSelectionRotationInteraction() {
-    endEditorSelectionRotationInteraction(this);
+    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
 
   beginTextPathPositioningInteraction() {
-    beginEditorTextPathPositioningInteraction(this);
+    this.getState().applyInteractionState({
+      ...RESET_TRANSIENT_INTERACTION,
+      isHoveringSuppressed: true,
+      isTextPathPositioning: true,
+    });
   },
 
   endTextPathPositioningInteraction() {
-    endEditorTextPathPositioningInteraction(this);
+    this.getState().applyInteractionState({ ...RESET_TRANSIENT_INTERACTION });
   },
 };

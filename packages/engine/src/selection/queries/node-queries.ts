@@ -4,28 +4,24 @@ import {
   getNodeEditablePathSession as getNodeSurfaceEditablePathSession,
   getNodeEditCapabilities as getNodeSurfaceEditCapabilities,
   getNodeHitBounds as getNodeSurfaceHitBounds,
+  getNodeLocalPoint,
   getNodeResizeMode as getNodeSurfaceResizeMode,
   getNodeRotateMode as getNodeSurfaceRotateMode,
   getNodeSurfaceGeometry,
   getNodeSurfaceLocalBounds,
-} from "../../nodes/node-capabilities";
-import {
+  type HitTestOptions,
   isArtboardNode,
   isContainerNode,
   isEmptyNode,
   isGroupNode,
   isImageNode,
+  isNodeVisible,
   isPathNode,
   isShapeNode,
   isTextNode,
   isVectorNode,
-} from "../../nodes/node-tree";
-import type {
-  HitTestOptions,
-  Point,
-} from "../../nodes/primitives/geometry-types";
-import { getNodeLocalPoint } from "../../nodes/primitives/rotation";
-import { isNodeVisible } from "../../nodes/text/model";
+  type Point,
+} from "../../nodes";
 import { hasNodeTransform } from "./node-frame-queries";
 
 export {

@@ -6,10 +6,12 @@ import {
   type PathNodeDocument,
   type TextNodeDocument,
 } from "@punchpress/punch-schema";
-import type { OpenTypeFont } from "../nodes/fonts/opentype-types";
-import { buildNodeCapabilityGeometry } from "../nodes/node-capabilities";
-import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
-import { buildVectorRenderGeometry } from "../nodes/vector/vector-render-geometry";
+import {
+  buildNodeCapabilityGeometry,
+  buildVectorRenderGeometry,
+  type NodeRenderGeometry,
+  type OpenTypeFont,
+} from "../nodes";
 
 export type LoadExportFont = (
   font: TextNodeDocument["font"]

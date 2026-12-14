@@ -1,9 +1,9 @@
 import {
+  findFrameAt,
   getRegionAnchor,
   getShapeAnchorAt,
-} from "../collaboration/comments/anchor-geometry";
-import { findFrameAt } from "../collaboration/comments/comment-frames";
-import type { Point } from "../nodes/primitives/geometry-types";
+} from "../collaboration";
+import type { Point } from "../nodes";
 import {
   selectToolFromShortcut,
   Tool,

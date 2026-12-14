@@ -15,10 +15,6 @@ import {
   getLayerMaskState as getEditorLayerMaskState,
   type LayerMaskState,
 } from "./masks/layer-mask-state";
-import {
-  getLayerThumbnail as getEditorLayerThumbnail,
-  type LayerThumbnail,
-} from "./masks/layer-thumbnails";
 import { applyMask as applyEditorMask } from "./masks/mask-bake";
 import type { MaskSettingsPatch } from "./masks/mask-link";
 import { moveMask as moveEditorMask } from "./masks/mask-move";
@@ -51,7 +47,6 @@ export interface EditorMaskSlice {
   editMask(part: MaskPart, nodeId?: string | null): boolean;
   getClippingAction(nodeIds?: string[]): "create" | "release" | null;
   getLayerMaskState(nodeId: string): LayerMaskState | null;
-  getLayerThumbnail(nodeId: string, part?: MaskPart): LayerThumbnail | null;
   getMaskPixels(nodeId: string): MaskPlane | null;
   getMaskTarget(): MaskTarget | null;
   getMaskView(): string | null;
@@ -186,9 +181,5 @@ export const editorMaskSlice: EditorMaskSlice & ThisType<Editor> = {
 
   getLayerMaskState(nodeId) {
     return getEditorLayerMaskState(this, nodeId);
-  },
-
-  getLayerThumbnail(nodeId, part = "content") {
-    return getEditorLayerThumbnail(this, nodeId, part);
   },
 };

@@ -1,5 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { getVectorPointCornerControl } from "../../nodes/vector/vector-corner-controls";
+import { getVectorPointCornerControl } from "../../nodes";
 import type {
   VectorCornerDragIdentity,
   VectorCornerDragSession,

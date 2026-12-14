@@ -1,10 +1,5 @@
-import type { NodeDocument } from "@punchpress/punch-schema";
+import type { NodeDocument, PathNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { supportsNodeProperty } from "../nodes/node-property-support";
-import {
-  getVectorAggregatePropertyNodes,
-  isVectorAggregatePropertySelection,
-} from "../selection/inspection/selection-properties";
 import {
   type AppearanceList,
   isAppearanceLayerIndex,
@@ -18,13 +13,35 @@ export interface AppearanceSlot {
   list: AppearanceList;
 }
 
+const getVectorAggregatePathNodes = (
+  editor: Editor,
+  nodeId: string
+): PathNodeDocument[] => {
+  return editor
+    .getChildNodeIds(nodeId)
+    .map((childNodeId) => editor.getNode(childNodeId))
+    .filter((node): node is PathNodeDocument =>
+      Boolean(node && node.type === "path")
+    );
+};
+
+const isVectorAggregateSelection = (editor: Editor, nodeId: string) => {
+  const node = editor.getNode(nodeId);
+
+  return (
+    node?.type === "vector" &&
+    editor.getPathEditingTargetNodeId(nodeId) === nodeId &&
+    getVectorAggregatePathNodes(editor, nodeId).length > 1
+  );
+};
+
 export const getAppearanceTargetNodeIds = (
   editor: Editor,
   nodeIds: readonly string[]
 ) => {
   const targetNodeIds: string[] = nodeIds.flatMap((nodeId) => {
-    if (isVectorAggregatePropertySelection(editor, nodeId)) {
-      return getVectorAggregatePropertyNodes(editor, nodeId).map((node) => {
+    if (isVectorAggregateSelection(editor, nodeId)) {
+      return getVectorAggregatePathNodes(editor, nodeId).map((node) => {
         return node.id;
       });
     }
@@ -33,7 +50,7 @@ export const getAppearanceTargetNodeIds = (
     const targetNode = editor.getNode(targetNodeId);
 
     if (targetNode?.type === "vector") {
-      return getVectorAggregatePropertyNodes(editor, targetNodeId).map(
+      return getVectorAggregatePathNodes(editor, targetNodeId).map(
         (node) => node.id
       );
     }
@@ -42,7 +59,7 @@ export const getAppearanceTargetNodeIds = (
   });
 
   return [...new Set(targetNodeIds)].filter((nodeId) => {
-    return supportsNodeProperty(editor.getNode(nodeId), "appearance");
+    return editor.getNodePropertySupport(nodeId).supports("appearance");
   });
 };
 

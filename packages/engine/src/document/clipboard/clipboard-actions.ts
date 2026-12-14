@@ -1,10 +1,8 @@
 import type { ClipboardContent } from "@punchpress/punch-schema";
-import { offsetCopiedMasks } from "../../appearance/masks/mask-rebase";
-import { withOutputMask } from "../../appearance/masks/mask-surfaces";
+import { offsetCopiedMasks, withOutputMask } from "../../appearance";
 import type { Editor } from "../../editor";
-import { getSubtreeNodeIds } from "../../nodes/node-tree";
-import { pastePixels } from "../../raster/pixel-selection/pixel-layers";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+import { getSubtreeNodeIds } from "../../nodes";
+import { pastePixels } from "../../raster";
 import { createClipboardContentState } from "../state/store/clipboard-state";
 import {
   getClipboardPasteOffset,
@@ -51,7 +49,7 @@ export const pasteClipboardContent = (
     return;
   }
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
 
   if (
     content.pixelPlaneId &&
@@ -131,7 +129,7 @@ export const pasteText = (editor: Editor, text: unknown) => {
     return;
   }
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
 
   const point = getTextPastePoint(editor, `text:${nextText}`);
 

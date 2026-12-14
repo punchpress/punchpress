@@ -1,10 +1,6 @@
-import { measurePerf } from "../document/perf/perf-hooks";
-import { PERF_SPANS } from "../document/perf/perf-labels";
 import type { Editor } from "../editor";
-import {
-  finalizeEditing,
-  finishEditingIfNeeded,
-} from "../tools/editing/editing-actions";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
 
 const getResolvedNodeIds = (
   editor: Editor,
@@ -38,7 +34,7 @@ const getResolvedNodeIds = (
 export const clearSelection = (editor: Editor) => {
   return measurePerf(PERF_SPANS.selectionClearApply, () => {
     measurePerf(PERF_SPANS.selectionClearFinishEditing, () =>
-      finishEditingIfNeeded(editor)
+      editor.finishEditingIfNeeded()
     );
 
     if (editor.focusedGroupId) {
@@ -56,7 +52,7 @@ export const clearSelection = (editor: Editor) => {
 export const clearSelectionPreservingFocus = (editor: Editor) => {
   return measurePerf(PERF_SPANS.selectionClearApply, () => {
     measurePerf(PERF_SPANS.selectionClearFinishEditing, () =>
-      finishEditingIfNeeded(editor)
+      editor.finishEditingIfNeeded()
     );
     measurePerf(PERF_SPANS.selectionClearStore, () =>
       editor.getState().clearSelection()
@@ -76,7 +72,7 @@ export const select = (editor: Editor, nodeId: string | null | undefined) => {
   }
 
   if (editor.editingNodeId && editor.editingNodeId !== resolvedNodeId) {
-    finalizeEditing(editor);
+    editor.finalizeEditing();
   }
 
   editor.getState().selectNode(resolvedNodeId);
@@ -98,7 +94,7 @@ export const setSelectedNodes = (
         resolvedNodeIds[0] !== editor.editingNodeId)
     ) {
       measurePerf(PERF_SPANS.selectionFinalizeEditing, () =>
-        finalizeEditing(editor)
+        editor.finalizeEditing()
       );
     }
 
@@ -122,7 +118,7 @@ export const toggleSelection = (
   }
 
   if (editor.editingNodeId) {
-    finalizeEditing(editor);
+    editor.finalizeEditing();
   }
 
   editor.getState().toggleNodeSelection(resolvedNodeId);

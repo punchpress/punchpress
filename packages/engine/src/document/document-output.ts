@@ -4,12 +4,12 @@ import {
   type PunchSnapshot,
   serializePunchFile,
 } from "@punchpress/punch-schema";
-import { withOutputMask } from "../appearance/masks/mask-surfaces";
+import { withOutputMask } from "../appearance";
 import type { Editor } from "../editor";
-import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
-import { snapshotRasterNode } from "../raster/snapshot-raster-node";
-import { recordPerfSpan } from "./perf/perf-hooks";
-import { PERF_SPANS } from "./perf/perf-labels";
+import { toSerializableDocumentNodes } from "../nodes";
+import { recordPerfSpan } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
+import { snapshotRasterNode } from "../raster";
 import { getSnapshotWithNodes } from "./snapshot";
 
 const getNow = () =>

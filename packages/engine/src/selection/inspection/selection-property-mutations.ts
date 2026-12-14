@@ -1,7 +1,6 @@
 import type { NodeDocument, PathNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { supportsNodeProperty } from "../../nodes/node-property-support";
-import { getShapeCornerRadiusSummary } from "../../nodes/shape/shape-engine";
+import { getShapeCornerRadiusSummary, supportsNodeProperty } from "../../nodes";
 import { getPropertyDescriptor } from "./property-descriptors";
 import { setSelectionColor as setSelectionColorInternal } from "./selection-colors";
 

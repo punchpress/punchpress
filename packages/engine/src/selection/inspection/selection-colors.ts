@@ -1,10 +1,9 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { canOwnEffects } from "../../appearance/effects/effect-model";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
+import { canOwnEffects } from "../../appearance";
 import type { Editor } from "../../editor";
-import { supportsNodeProperty } from "../../nodes/node-property-support";
-import { isContainerNode } from "../../nodes/node-tree";
+import { isContainerNode, supportsNodeProperty } from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { getNodeColorFields } from "./paint-color-fields";
 import type {
   SelectionColorChangeSession,

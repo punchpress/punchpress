@@ -2,17 +2,17 @@ import type {
   ImageNodeDocument,
   TransformDocument,
 } from "@punchpress/punch-schema";
-import type { RasterCropSession } from "../document/state/store/editor-store-types";
+import type { RasterCropSession } from "../document";
 import type { Editor } from "../editor";
 import type { EditorRasterResizeState } from "../editor-types";
-import type { Point, Size } from "../nodes/primitives/geometry-types";
+import type { Point, Size } from "../nodes";
 import {
   getRasterSurfaceBounds as getEditorRasterSurfaceBounds,
   getRasterSurfacePixelSize as getEditorRasterSurfacePixelSize,
   getRasterTargetState as getEditorRasterTargetState,
   getRasterWritableBounds as getEditorRasterWritableBounds,
   type RasterTargetState,
-} from "../tools/brush-target";
+} from "./brush-target";
 import type { RasterRect } from "./contracts";
 import {
   cancelRasterCrop as cancelEditorRasterCrop,

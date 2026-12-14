@@ -1,7 +1,7 @@
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
-import type { EditorViewport } from "../document/state/store/editor-store-types";
+import type { EditorViewport } from "../document";
 import type { Editor } from "../editor";
-import { clamp } from "../nodes/primitives/math";
+import { clamp } from "../math";
 
 export interface ViewportViewerLike {
   getContainer?: () => HTMLElement | null;

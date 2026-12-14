@@ -1,5 +1,5 @@
 import { parseColor, toRgb } from "@punchpress/punch-schema";
-import type { RasterDab, RasterRect } from "../../raster/contracts";
+import type { RasterDab, RasterRect } from "../contracts";
 
 const MIN_SOFT_PEAK_COVERAGE = 0.08;
 

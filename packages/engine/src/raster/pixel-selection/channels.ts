@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createId } from "../../nodes/text/model";
+import { createId } from "../../nodes";
 import type { RasterPlanePixels } from "../contracts";
 import {
   createMask,

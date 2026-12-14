@@ -1,18 +1,13 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
+  type Bounds,
+  type BoundsEdges,
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
-} from "../../nodes/node-capabilities";
-import { isContainerNode } from "../../nodes/node-tree";
-import type {
-  Bounds,
-  BoundsEdges,
-} from "../../nodes/primitives/geometry-types";
-import {
-  getViewportCenter,
-  getViewportWorldBounds,
-} from "../../viewport/viewport-queries";
+  isContainerNode,
+} from "../../nodes";
+import { getViewportCenter, getViewportWorldBounds } from "../../viewport";
 import type { ClipboardContentInput } from "../state/store/editor-store-types";
 
 export const PASTE_STEP = 120;

@@ -4,11 +4,14 @@ import {
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { createDefaultGroupNode } from "../nodes/group/model";
-import { getArtboardParentPatch } from "../nodes/placement/artboard-parent";
-import type { BoundsEdges, Point } from "../nodes/primitives/geometry-types";
-import { createId } from "../nodes/text/model";
-import { getSelectionBounds } from "../selection/selection-bounds";
+import {
+  type BoundsEdges,
+  createDefaultGroupNode,
+  createId,
+  getArtboardParentPatch,
+  type Point,
+} from "../nodes";
+import { getSelectionBounds } from "../selection";
 
 const isArtboardNode = (node: NodeDocument): node is ArtboardNodeDocument =>
   node.type === "artboard";

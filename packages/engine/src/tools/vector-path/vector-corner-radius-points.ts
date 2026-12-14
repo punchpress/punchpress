@@ -2,7 +2,7 @@ import type { VectorContourDocument } from "@punchpress/punch-schema";
 import {
   getStableVectorCornerRadiusMax,
   getVectorPointCornerControl,
-} from "../../nodes/vector/vector-corner-controls";
+} from "../../nodes";
 import type {
   VectorCornerCurveSegment,
   VectorCornerDragScope,

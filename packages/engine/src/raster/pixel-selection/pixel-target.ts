@@ -1,6 +1,6 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getRasterTargetState } from "../../tools/brush-target";
+import { getRasterTargetState } from "../brush-target";
 import type { SelectionMask } from "./mask";
 import type { SelectionPlane } from "./plane";
 

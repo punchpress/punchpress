@@ -1,13 +1,6 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { getNodeWorldPoint } from "../nodes/primitives/rotation";
-import type {
-  RasterPoint,
-  RasterRect,
-  RasterTarget,
-} from "../raster/contracts";
+import { getImageNodeBounds, getNodeWorldPoint, type Point } from "../nodes";
 import {
   getImageLocalPoint,
   getRasterSurfaceBounds,
@@ -16,6 +9,7 @@ import {
   getRasterWritablePolygon,
   type RasterTargetState,
 } from "./brush-target";
+import type { RasterPoint, RasterRect, RasterTarget } from "./contracts";
 import { containsRasterBounds } from "./raster-surface-extension";
 
 export type RasterStrokeRuntimeSession = {

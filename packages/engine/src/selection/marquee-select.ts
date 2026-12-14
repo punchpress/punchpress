@@ -1,11 +1,11 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-types";
 import {
   convexPolygonsOverlap,
   getConvexHull,
-} from "../nodes/primitives/convex-polygon";
-import type { Point } from "../nodes/primitives/geometry-types";
+  type LegacyVectorNodeWithContours,
+  type Point,
+} from "../nodes";
 
 type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 

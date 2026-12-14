@@ -1,4 +1,4 @@
-import { createId } from "../../../nodes/text/model";
+import { createId } from "../../../nodes";
 import { importImage } from "./import-image";
 import { importShape } from "./import-paths";
 import {

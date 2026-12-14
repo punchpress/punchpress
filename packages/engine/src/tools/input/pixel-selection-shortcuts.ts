@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import type { PixelSelectionManager } from "../../raster/pixel-selection/pixel-selection-manager";
+import type { PixelSelectionManager } from "../../raster";
 import { isPixelSelectionTool } from "../selection/selection-gesture";
 
 interface PixelSelectionShortcut {

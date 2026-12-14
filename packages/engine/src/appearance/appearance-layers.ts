@@ -4,7 +4,7 @@ import {
   DEFAULT_VECTOR_STROKE_MITER_LIMIT,
   parseColor,
 } from "@punchpress/punch-schema";
-import { round } from "../nodes/primitives/math";
+import { round } from "../math";
 import type { Appearance, FillLayer, StrokeLayer } from "./appearance-types";
 
 export const EMPTY_APPEARANCE: Appearance = { fills: [], strokes: [] };

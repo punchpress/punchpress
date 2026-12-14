@@ -3,21 +3,17 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type {
-  NodeFrame,
-  NodeRenderGeometry,
-} from "../../nodes/node-capabilities-types";
-import type {
-  Bounds,
-  Point,
-  TransformFrame,
-} from "../../nodes/primitives/geometry-types";
-import { format } from "../../nodes/primitives/math";
+import { format } from "../../math";
 import {
+  type Bounds,
   getNodeWorldTransform,
   getWorldPointFromTransformFrame,
+  type NodeFrame,
+  type NodeRenderGeometry,
+  type Point,
   rotatePointAround,
-} from "../../nodes/primitives/rotation";
+  type TransformFrame,
+} from "../../nodes";
 
 interface FrameWithBounds {
   bounds: Bounds;

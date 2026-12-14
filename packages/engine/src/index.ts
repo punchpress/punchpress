@@ -17,6 +17,7 @@ export {
 export * from "./document";
 export { Editor } from "./editor";
 export type * from "./history";
+export { clamp, format, round, toNumber, toSafeHex } from "./math";
 export * from "./nodes";
 export * from "./raster";
 export * from "./selection";

@@ -4,10 +4,12 @@ import {
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getImageNodeBounds } from "../../nodes/image/image-capabilities";
-import { createDefaultImageNode } from "../../nodes/image/model";
-import { getChildIdsByParent } from "../../nodes/node-tree";
-import { getNodeTransformForPinnedWorldPoint } from "../../nodes/primitives/rotation";
+import {
+  createDefaultImageNode,
+  getChildIdsByParent,
+  getImageNodeBounds,
+  getNodeTransformForPinnedWorldPoint,
+} from "../../nodes";
 import type { RasterHistoryPatch, RasterRect } from "../contracts";
 import { isOnPlane } from "./pixel-target";
 import { planeToWorldPoint, type SelectionPlane } from "./plane";

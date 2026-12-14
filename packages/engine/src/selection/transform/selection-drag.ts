@@ -1,8 +1,6 @@
-import { duplicateForDrag } from "../../document/node-actions";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
 import type { Editor } from "../../editor";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { reparentAcrossArtboardEdges } from "./artboard-reparent";
 import {
   beginMoveSelection,
@@ -58,7 +56,7 @@ export const beginSelectionDrag = (
   } = {}
 ): SelectionDragSession | null => {
   return measurePerf(PERF_SPANS.transformDragBegin, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
 
     const historyMark = editor.markHistoryStep(
       duplicate ? "duplicate selection" : "move selection"
@@ -71,7 +69,7 @@ export const beginSelectionDrag = (
     const initialSelectedNodeIds = [...editor.selectedNodeIds];
 
     if (duplicate) {
-      duplicateForDrag(editor, nodeId);
+      editor.duplicateForDrag(nodeId);
     }
 
     const moveSession = beginMoveSelection(

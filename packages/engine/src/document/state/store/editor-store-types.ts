@@ -1,5 +1,6 @@
 import type {
   ClipboardContent,
+  CommentAnchor,
   LocalFontCatalogState,
   LocalFontDescriptor,
   LocalFontOption,
@@ -8,15 +9,31 @@ import type {
   TransformDocument,
   VectorContourDocument,
 } from "@punchpress/punch-schema";
-import type { MaskTarget } from "../../../appearance/masks/mask-target";
-import type { CommentUiState } from "../../../collaboration/comments/comment-ui-state";
-import type { PathEditingPointRef } from "../../../nodes/node-capabilities-types";
-import type { Point } from "../../../nodes/primitives/geometry-types";
-import type { RasterStrokeSettings } from "../../../raster/contracts";
-import type { SnapGuide } from "../../../selection/snapping/snap-match";
-import type { SelectionToolSettings } from "../../../tools/selection/selection-tool-settings";
+import type { MaskTarget } from "../../../appearance";
+import type { PathEditingPointRef, Point } from "../../../nodes";
+import type {
+  RasterStrokeSettings,
+  SelectionToolSettings,
+} from "../../../raster";
+import type { SnapGuide } from "../../../selection";
 
-export type { SnapGuide } from "../../../selection/snapping/snap-match";
+export type { SnapGuide } from "../../../selection";
+
+export interface CommentUiState {
+  openThreadId: string | null;
+  pending: { anchor: CommentAnchor } | null;
+  regionDraft: { h: number; w: number; x: number; y: number } | null;
+  revision: number;
+  showResolved: boolean;
+}
+
+export const INITIAL_COMMENT_UI: CommentUiState = {
+  openThreadId: null,
+  pending: null,
+  regionDraft: null,
+  revision: 0,
+  showResolved: false,
+};
 
 export interface EditorViewport {
   x: number;

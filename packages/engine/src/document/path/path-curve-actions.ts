@@ -2,15 +2,13 @@ import {
   type PathNodeDocument,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { areAppearancesEqual } from "../../appearance/appearance-layers";
-import { getNodeAppearance } from "../../appearance/node-appearance";
+import { areAppearancesEqual, getNodeAppearance } from "../../appearance";
 import type { Editor } from "../../editor";
 import {
+  createId,
   getPathNodeContours,
   withPathNodeContours,
-} from "../../nodes/path/path-contours";
-import { createId } from "../../nodes/text/model";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+} from "../../nodes";
 import {
   cloneContour,
   getContoursInTargetNodeSpace,
@@ -125,7 +123,7 @@ export const mergeCurves = (
     return false;
   }
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       pathNodes.map((pathNode) => pathNode.id),
@@ -156,7 +154,7 @@ export const separateCurves = (
 
   const contours = getPathNodeContours(pathNode);
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     const separatedPathNodes = contours.map((contour, index) => {
       return {
@@ -190,7 +188,7 @@ export const joinCurves = (
     return false;
   }
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().replaceNodeBlocks(
       selection.pathNodes.map((pathNode) => pathNode.id),

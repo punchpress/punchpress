@@ -1,6 +1,6 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { hasPointerMovedAtLeast } from "../../nodes/primitives/pointer-distance";
+import { hasPointerMovedAtLeast } from "../../nodes";
 import { getVectorCornerRadiusDragContours } from "./corner-radius-drag";
 import { getVectorCornerRadiusFromWidgetDragDelta } from "./corner-widget-geometry";
 import type {

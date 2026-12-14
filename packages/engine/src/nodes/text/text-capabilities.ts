@@ -3,10 +3,7 @@ import type {
   LocalFontOption,
   TextNodeDocument,
 } from "@punchpress/punch-schema";
-import {
-  getPaintHitStyle,
-  getPaintSignature,
-} from "../../appearance/paint-extent";
+import { getPaintHitStyle, getPaintSignature } from "../../appearance";
 import type {
   NodeCapabilities,
   NodeFrameOptions,

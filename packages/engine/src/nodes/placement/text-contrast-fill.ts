@@ -1,5 +1,5 @@
 import { parseColor } from "@punchpress/punch-schema";
-import { createSolidAppearance } from "../../appearance/appearance-layers";
+import { createSolidAppearance } from "../../appearance";
 import type { Editor } from "../../editor";
 import { getTopmostArtboardAtPoint } from "../artboard/artboard-hit-test";
 import type { Point } from "../primitives/geometry-types";

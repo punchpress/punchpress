@@ -3,12 +3,12 @@ import type {
   VectorPointTypeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
-import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
 import {
   deleteVectorPoint as deleteVectorPointOnContours,
+  getShapePathEditResult,
+  type PathEditingPointRef,
   setVectorPointType as setVectorPointTypeOnContours,
-} from "../../nodes/vector/point-edit";
+} from "../../nodes";
 import {
   deleteSelectedPointsFromContours,
   deleteVectorPoint,

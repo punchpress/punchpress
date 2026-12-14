@@ -1,6 +1,5 @@
 import type { ShapeKindDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getViewportWorldBounds } from "../../viewport/viewport-queries";
 import { getTopmostArtboardAtPoint } from "../artboard/artboard-hit-test";
 import type { Point } from "../primitives/geometry-types";
 
@@ -23,7 +22,7 @@ const getReferenceBounds = (
     ? editor.getNodeWorldBounds(artboard.id)
     : null;
 
-  return artboardBounds || getViewportWorldBounds(editor);
+  return artboardBounds || editor.getViewportWorldBounds();
 };
 
 const getShapeAspectRatio = (shape: ShapeKindDocument) => {

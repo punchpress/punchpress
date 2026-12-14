@@ -11,7 +11,7 @@ import {
   toAssetRecordId,
   withoutMaskSrc,
 } from "@punchpress/punch-schema";
-import { normalizePathNodeContours } from "../../nodes/path/path-contours";
+import { normalizePathNodeContours } from "../../nodes";
 import { assignNodeIndices } from "./node-indices";
 import type { NodeProjection } from "./node-projection";
 

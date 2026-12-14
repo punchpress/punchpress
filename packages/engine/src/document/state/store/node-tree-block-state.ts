@@ -5,7 +5,7 @@ import {
   getNodeParentId,
   isArtboardNode,
   isContainerNode,
-} from "../../../nodes/node-tree";
+} from "../../../nodes";
 import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import {
   cleanupEmptyGroups,

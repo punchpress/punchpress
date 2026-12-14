@@ -1,10 +1,10 @@
-import type { RasterPoint } from "../../raster/contracts";
-import type { EdgeMap } from "../../raster/pixel-selection/edge-map";
 import {
+  type EdgeMap,
+  planeToWorldPoint,
+  type RasterPoint,
   snapToEdge,
   traceLiveWire,
-} from "../../raster/pixel-selection/live-wire";
-import { planeToWorldPoint } from "../../raster/pixel-selection/plane";
+} from "../../raster";
 import { StateNode } from "../state-node";
 import {
   constrainTo45,

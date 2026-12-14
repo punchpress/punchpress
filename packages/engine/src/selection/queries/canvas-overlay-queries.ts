@@ -1,12 +1,12 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { NodeEditCapabilities } from "../../nodes/node-capabilities-types";
 import {
+  type Bounds,
   isArtboardNode,
   isContainerNode,
   isGroupNode,
-} from "../../nodes/node-tree";
-import type { Bounds } from "../../nodes/primitives/geometry-types";
+  type NodeEditCapabilities,
+} from "../../nodes";
 import { getSelectionGhostPreview } from "./selection-ghost";
 
 export { getHoveredNodePreview } from "./hover-preview-query";

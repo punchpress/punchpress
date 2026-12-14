@@ -2,10 +2,7 @@ import type {
   ShapeKindDocument,
   ShapeNodeDocument,
 } from "@punchpress/punch-schema";
-import {
-  getPaintHitStyle,
-  getPaintSignature,
-} from "../../appearance/paint-extent";
+import { getPaintHitStyle, getPaintSignature } from "../../appearance";
 import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import {

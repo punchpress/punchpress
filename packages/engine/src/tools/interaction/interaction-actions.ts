@@ -1,14 +1,14 @@
-import type { EditorStorePatch } from "../../document/state/store/editor-store-types";
 import {
   beginSelectionDragInteractionState,
   beginSelectionRotationInteractionState,
   beginTextPathPositioningInteractionState,
+  type EditorStorePatch,
   endSelectionDragInteractionState,
   endSelectionRotationInteractionState,
   endTextPathPositioningInteractionState,
   enterPathEditingInteractionState,
   exitPathEditingInteractionState,
-} from "../../document/state/store/interaction-state";
+} from "../../document";
 import type { Editor } from "../../editor";
 
 const applyInteractionState = (editor: Editor, patch: EditorStorePatch) => {

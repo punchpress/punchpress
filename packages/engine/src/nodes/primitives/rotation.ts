@@ -1,3 +1,4 @@
+import { round } from "../../math";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -12,7 +13,6 @@ import type {
   Point,
   TransformFrame,
 } from "./geometry-types";
-import { round } from "./math";
 
 export const getLocalBoundsCenter = (bbox: BoundsEdges): Point => {
   return {

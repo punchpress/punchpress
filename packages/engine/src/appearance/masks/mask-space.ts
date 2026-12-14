@@ -1,14 +1,13 @@
 import type { LayerMaskDocument, NodeDocument } from "@punchpress/punch-schema";
-import type { Editor } from "../../editor";
-import type { RasterRect } from "../../raster/contracts";
 import {
   applyMatrixToPoint,
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
   invertMatrix,
   multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
-import { getRasterSurfaceBounds } from "../../tools/brush-target";
+} from "../../affine-matrix";
+import type { Editor } from "../../editor";
+import type { RasterRect } from "../../raster";
 import type { Matrix } from "./mask-plan";
 import { getTransformedRect } from "./mask-plane";
 
@@ -90,7 +89,7 @@ export const getContentRegion = (
   node: NodeDocument
 ): RasterRect | null => {
   if (node.type === "image") {
-    return getRasterSurfaceBounds(editor, node);
+    return editor.getRasterSurfaceBounds(node.id);
   }
 
   if (node.type === "group") {

@@ -3,9 +3,12 @@ import type {
   NodeDocument,
   WarpDocument,
 } from "@punchpress/punch-schema";
-import { scaleAppearanceStrokes } from "../../appearance/appearance-layers";
-import { getScaledEffectsUpdate } from "../../appearance/effects/effect-transform";
-import { getNodeAppearance } from "../../appearance/node-appearance";
+import {
+  getNodeAppearance,
+  getScaledEffectsUpdate,
+  scaleAppearanceStrokes,
+} from "../../appearance";
+import { round } from "../../math";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -19,7 +22,6 @@ import type {
   ResizeCorner,
   ResizeDirection,
 } from "./geometry-types";
-import { round } from "./math";
 import {
   getLocalBoundsCenter,
   getNodeRotationCenter,

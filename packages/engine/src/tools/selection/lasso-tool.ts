@@ -1,4 +1,5 @@
 import type { Editor } from "../../editor";
+import { LASSO_KINDS, type LassoKind } from "../../raster";
 import { StateNode } from "../state-node";
 import {
   selectToolFromShortcut,
@@ -20,7 +21,6 @@ import {
   type SelectionGesture,
   type SelectionPointerDown,
 } from "./selection-gesture";
-import { LASSO_KINDS, type LassoKind } from "./selection-tool-settings";
 
 class LassoRootState extends StateNode {
   static override children = () => [

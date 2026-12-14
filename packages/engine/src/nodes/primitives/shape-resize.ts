@@ -1,12 +1,12 @@
 import type { ShapeNodeDocument } from "@punchpress/punch-schema";
-import { getPaintExtent } from "../../appearance/paint-extent";
+import { getPaintExtent } from "../../appearance";
+import { round } from "../../math";
 import type {
   Bounds,
   BoundsEdges,
   Point,
   ResizeHandle,
 } from "./geometry-types";
-import { round } from "./math";
 import { getFromCenterPointer, getNodeWorldCenter } from "./resize-from-center";
 import {
   getNodeLocalPoint,

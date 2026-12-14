@@ -6,7 +6,7 @@ import {
   getTreeOrderedNodes,
   isGroupNode,
   isVectorNode,
-} from "../../../nodes/node-tree";
+} from "../../../nodes";
 
 export const dedupeIds = (nodeIds: readonly string[]): string[] => {
   return [...new Set(nodeIds.filter(Boolean))];

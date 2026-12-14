@@ -2,10 +2,12 @@ import type {
   ArtboardNodeDocument,
   ImageNodeDocument,
 } from "@punchpress/punch-schema";
-import { shiftMask } from "../../appearance/masks/mask-rebase";
+import { shiftMask } from "../../appearance";
 import type { Editor } from "../../editor";
-import { getImageNodeBounds } from "../../nodes/image/image-capabilities";
-import { getNodeTransformForPinnedWorldPoint } from "../../nodes/primitives/rotation";
+import {
+  getImageNodeBounds,
+  getNodeTransformForPinnedWorldPoint,
+} from "../../nodes";
 import type { RasterRect } from "../contracts";
 import { getCroppedImageNode } from "../crop";
 import { translateMask } from "./mask";

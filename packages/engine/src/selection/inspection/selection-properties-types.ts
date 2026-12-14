@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { isGroupNode } from "../../nodes/node-tree";
+import { isGroupNode } from "../../nodes";
 import type { SelectionColorItem } from "./selection-colors";
 
 export interface SelectionPropertyState {

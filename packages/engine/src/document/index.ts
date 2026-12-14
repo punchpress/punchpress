@@ -1,10 +1,24 @@
-export { ACTIONS, type EditorAction } from "./actions/editor-actions";
-export type { PunchAssetStore } from "./assets/asset-manager";
 export {
-  type ExportDocument,
-  type ExportRegion,
+  incrementPerfCounter,
+  measurePerf,
+  type PerfSpanSample,
+  recordPerfSpan,
+  setPerfLogConfig,
+  setPerfSink,
+} from "../perf-hooks";
+export {
+  PERF_COUNTERS,
+  PERF_SPANS,
+  type PerfCounterName,
+  type PerfSpanLabel,
+} from "../perf-labels";
+export { ACTIONS, type EditorAction } from "./actions/editor-actions";
+export type { AssetManager, PunchAssetStore } from "./assets/asset-manager";
+export {
   exportArtboardSvg,
   exportDesignDocument,
+  type ExportDocument,
+  type ExportRegion,
   exportRegionSvg,
   getNodeExportBounds,
   saveDesignDocumentSvg,
@@ -19,12 +33,12 @@ export type {
   SvgImportOptions,
   SvgImportResult,
 } from "./import/svg/svg-import-types";
-export type * from "./options/option-types";
 export {
   isInvalidOptionValue,
   parseOptionValue,
 } from "./options/parse-option-value";
 export { getOptionSpec } from "./options/selection-options";
+export { commitOpenOptionScrub } from "./options/set-option";
 export { offsetEditablePathPoints } from "./path/editable-path-actions";
 export { setVectorPathComposition } from "./path/path-composition-actions";
 export {
@@ -43,23 +57,30 @@ export {
   separateCurves,
 } from "./path/path-curve-actions";
 export {
-  incrementPerfCounter,
-  measurePerf,
-  type PerfSpanSample,
-  recordPerfSpan,
-  setPerfLogConfig,
-  setPerfSink,
-} from "./perf/perf-hooks";
-export {
-  PERF_COUNTERS,
-  PERF_SPANS,
-  type PerfCounterName,
-  type PerfSpanLabel,
-} from "./perf/perf-labels";
-export {
   insertComponentNodes,
   recipeToComponentNodes,
 } from "./recipe-component-nodes";
+export {
+  type CommentUiState,
+  type EditorStorePatch,
+  type EditorStoreState,
+  type EditorViewport,
+  type FontDescriptorInput,
+  INITIAL_COMMENT_UI,
+  type NodePatch,
+  type RasterCropSession,
+  type TextEditingSelection,
+} from "./state/store/editor-store-types";
+export {
+  beginSelectionDragInteractionState,
+  beginSelectionRotationInteractionState,
+  beginTextPathPositioningInteractionState,
+  endSelectionDragInteractionState,
+  endSelectionRotationInteractionState,
+  endTextPathPositioningInteractionState,
+  enterPathEditingInteractionState,
+  exitPathEditingInteractionState,
+} from "./state/store/interaction-state";
 export {
   includesPathPoint,
   isSamePathPoint,
@@ -96,8 +117,8 @@ export {
   type FrameOverride,
   isPunchPressSvg,
   type ParsedSvgDocument,
-  type ParseSvgDocumentOptions,
   parseSvgDocument,
+  type ParseSvgDocumentOptions,
 } from "./svg-document/parse-svg-document";
 export {
   createShadowRecoverySnapshot,
@@ -105,3 +126,4 @@ export {
   type ShadowRecoverySnapshot,
 } from "./svg-document/shadow-recovery";
 export type { BakedNodeVisual } from "./svg-export/export-context";
+export type * from "./options/option-types";

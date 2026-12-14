@@ -1,8 +1,10 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { PathEditingPointRef } from "../nodes/node-capabilities-types";
-import { getVectorPathEditingChildId } from "../nodes/vector/vector-path-composition";
-import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "../selection/inspection/path/path-edit-inspector";
+import {
+  getVectorPathEditingChildId,
+  type PathEditingPointRef,
+} from "../nodes";
+import { getPathEditingInspectorState as getEditorPathEditingInspectorState } from "../selection";
 import {
   startPathEditing as startEditorPathEditing,
   stopPathEditing as stopEditorPathEditing,

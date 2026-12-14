@@ -1,4 +1,4 @@
-import type { PathEditingPointRef } from "../../../../nodes/node-capabilities-types";
+import type { PathEditingPointRef } from "../../../../nodes";
 
 export const toPathPointKey = (point: PathEditingPointRef) => {
   return `${point.contourIndex}:${point.segmentIndex}`;

@@ -3,15 +3,14 @@ import type {
   ShapeKindDocument,
   ShapeNodeDocument,
 } from "@punchpress/punch-schema";
-import type { NodePatch } from "../../document/state/store/editor-store-types";
+import type { NodePatch } from "../../document";
 import type { Editor } from "../../editor";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+import { round } from "../../math";
 import {
   buildNodeCapabilityGeometry,
   getNodeFrameFromGeometry,
 } from "../node-capabilities";
 import type { Point } from "../primitives/geometry-types";
-import { round } from "../primitives/math";
 import { getGestureTolerancePx } from "../primitives/pointer-distance";
 import { getArtboardParentPatch } from "./artboard-parent";
 import { getErgonomicShapePatch } from "./ergonomic-starter-size";
@@ -129,7 +128,7 @@ export const beginShapePlacement = (
   editor: Editor,
   { point, shape }: { point: Point; shape: ShapeKindDocument }
 ): NodePlacementSession | null => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
 
   const historyMark = editor.markHistoryStep("add shape");
   if (!historyMark) {

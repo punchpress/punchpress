@@ -4,16 +4,14 @@ import type {
   VectorContourDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
 import {
   canRoundShapePoint,
+  type PathEditingPointRef,
+  setAllVectorPointCornerRadii,
   setShapeCornerRadius,
   setShapePointCornerRadius as setShapePointCornerRadiusValue,
-} from "../../nodes/shape/shape-engine";
-import {
-  setAllVectorPointCornerRadii,
   setVectorPointCornerRadius,
-} from "../../nodes/vector/vector-corner-controls";
+} from "../../nodes";
 import {
   getContourOwnedNodeContours,
   getScopedCornerPoints,

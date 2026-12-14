@@ -1,4 +1,4 @@
-import { format } from "../../nodes/primitives/math";
+import { format } from "../../math";
 import type { SvgElement } from "../appearance-elements";
 import type { Bounds } from "../appearance-types";
 import {

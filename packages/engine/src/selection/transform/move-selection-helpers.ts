@@ -1,4 +1,4 @@
-import type { Point } from "../../nodes/primitives/geometry-types";
+import type { Point } from "../../nodes";
 import type {
   MoveSelectionSession,
   TransformDragEvent,

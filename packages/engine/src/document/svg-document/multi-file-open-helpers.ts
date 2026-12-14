@@ -6,7 +6,7 @@ import {
   type NodeDocument,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { createId } from "../../nodes/text/model";
+import { createId } from "../../nodes";
 import { sniffImage } from "../import/svg/image-bytes";
 import {
   DEFAULT_SVG_IMPORT_LIMITS,

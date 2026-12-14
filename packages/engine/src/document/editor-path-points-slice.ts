@@ -1,6 +1,5 @@
 import type { Editor } from "../editor";
-import type { PathEditingPointRef } from "../nodes/node-capabilities-types";
-import type { Point } from "../nodes/primitives/geometry-types";
+import type { PathEditingPointRef, Point } from "../nodes";
 import { moveSelectedPathPointsBy as moveEditorSelectedPathPointsBy } from "./path/editable-path-actions";
 import {
   deletePathPoint as deleteEditorPathPoint,

@@ -1,33 +1,29 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
 import {
   incrementPerfCounter,
   measurePerf,
   recordPerfSpan,
-} from "../document/perf/perf-hooks";
-import { PERF_COUNTERS, PERF_SPANS } from "../document/perf/perf-labels";
-import type { Editor } from "../editor";
-import type {
-  RasterHistoryPatch,
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-  RasterSurface,
-  RasterTarget,
-} from "../raster/contracts";
-import { getRasterStrokeReach } from "../raster/settings";
-import { createRasterStroke } from "../raster/stroke";
-import { getNow, requestRasterFrame } from "./brush-runtime";
-import { getImageLocalPoint } from "./brush-target";
+} from "../perf-hooks";
+import { PERF_COUNTERS, PERF_SPANS } from "../perf-labels";
 import {
   composeRasterHistoryPatches,
+  createRasterStroke,
   expandFrameRasterToDirtyRegion,
-} from "./raster-stroke-expansion";
-import {
+  extendResidentSurface,
+  getImageLocalPoint,
+  getRasterStrokeReach,
   getRasterStrokeTarget,
   type ManagedRasterStrokeSession,
+  type RasterHistoryPatch,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
+  type RasterSurface,
+  type RasterTarget,
   unionRasterBounds,
-} from "./raster-stroke-helpers";
-import { extendResidentSurface } from "./raster-surface-extension";
+} from "../raster";
+import { getNow, requestRasterFrame } from "./brush-runtime";
 
 export interface RasterStrokeSessionHost {
   readonly editor: Editor;

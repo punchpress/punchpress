@@ -1,17 +1,15 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import {
-  getBakedEffectContainers,
-  scaleEffects,
-} from "../../appearance/effects/effect-transform";
-import {
   carryMasks,
+  getBakedEffectContainers,
   scaleAbout,
+  scaleEffects,
   scaleResizedMasks,
-} from "../../appearance/masks/mask-rebase";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
+} from "../../appearance";
 import type { Editor } from "../../editor";
-import { getScaledGroupNodeUpdate } from "../../nodes/primitives/group-resize";
+import { getScaledGroupNodeUpdate } from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { isAggregateResizeSession } from "./resize-selection-update";
 import type { ResizeSelectionSession } from "./transform-session-types";
 

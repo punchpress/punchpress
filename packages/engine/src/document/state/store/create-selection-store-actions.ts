@@ -1,5 +1,5 @@
 import type { ShapeKindDocument } from "@punchpress/punch-schema";
-import type { PathEditingPointRef } from "../../../nodes/node-capabilities-types";
+import type { PathEditingPointRef } from "../../../nodes";
 import type {
   EditorStorePatch,
   EditorStoreSet,

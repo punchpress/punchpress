@@ -1,15 +1,16 @@
-import type { HistoryEffect } from "../../history/history-manager";
+import type { MaskPlane, MaskSurfaces } from "../../appearance";
+import type { HistoryEffect } from "../../history";
+import {
+  getBrushDabRenderBounds,
+  getRasterDabCoverageAtPoint,
+} from "../brush-mask";
 import type {
   RasterDab,
   RasterRect,
   RasterStrokeContext,
   RasterSurface,
   RasterSurfaceSession,
-} from "../../raster/contracts";
-import {
-  getBrushDabRenderBounds,
-  getRasterDabCoverageAtPoint,
-} from "../../tools/brush-mask";
+} from "../contracts";
 import {
   getDabKernel,
   getLuminance,
@@ -18,8 +19,6 @@ import {
   unionRect,
   writeRect,
 } from "./mask-paint-kernel";
-import type { MaskPlane } from "./mask-plane";
-import type { MaskSurfaces } from "./mask-surfaces";
 
 const TILE_SIZE = 64;
 

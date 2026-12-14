@@ -1,20 +1,18 @@
-import { canAlignPaths } from "../appearance/appearance-render-plan";
 import {
+  canAlignPaths,
   getVisiblePaintExtent,
   type PaintExtent,
-} from "../appearance/paint-extent";
+} from "../appearance";
 import type { Editor } from "../editor";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { createHeadlessPaperCompiler } from "../nodes/primitives/headless-paper-compiler";
+import { createHeadlessPaperCompiler } from "../headless-paper-compiler";
 import {
   createPaintedHitRegion,
-  withNodeGeometryBehavior,
-} from "../nodes/primitives/node-geometry";
-import type { PaperSegmentLike } from "../nodes/primitives/paper-types";
-import {
   getVectorChildPathNodes,
   getVectorPathComposition,
-} from "../nodes/vector/vector-path-composition";
+  type PaperSegmentLike,
+  type Point,
+  withNodeGeometryBehavior,
+} from "../nodes";
 
 interface FlattenablePaperPath {
   children: FlattenablePaperPath[];

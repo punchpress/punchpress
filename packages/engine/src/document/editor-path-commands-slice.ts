@@ -1,7 +1,6 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "../selection/inspection/selection-boolean-operations";
+import type { Point } from "../nodes";
 import {
   updateEditablePath as updateEditorEditablePath,
   updateVectorContours as updateEditorVectorContours,
@@ -27,6 +26,7 @@ import {
   mergeCurves as mergeEditorCurves,
   separateCurves as separateEditorCurves,
 } from "./path/path-curve-actions";
+import { getSelectionBooleanOperations as getEditorSelectionBooleanOperations } from "./path/selection-boolean-operations";
 import {
   canConvertShapeToPath as canEditorConvertShapeToPath,
   convertShapeToPath as convertEditorShapeToPath,

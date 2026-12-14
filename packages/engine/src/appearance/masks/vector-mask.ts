@@ -1,6 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { format } from "../../nodes/primitives/math";
-import { getVectorCurveControlPoints } from "../../nodes/vector/vector-curve";
+import { format } from "../../math";
 import type { SvgElement } from "../appearance-elements";
 import {
   alphaTransfer,
@@ -86,11 +85,22 @@ const getContourPathData = (contour: VectorContourDocument) => {
     : contour.segments.length - 1;
 
   for (let index = 0; index < curveCount; index += 1) {
-    const curve = getVectorCurveControlPoints(contour, index);
+    const current = contour.segments[index];
+    const nextIndex =
+      index < contour.segments.length - 1 ? index + 1 : contour.closed ? 0 : -1;
+    const next = nextIndex >= 0 ? contour.segments[nextIndex] : null;
 
-    if (curve) {
+    if (current && next) {
+      const p1 = {
+        x: current.point.x + current.handleOut.x,
+        y: current.point.y + current.handleOut.y,
+      };
+      const p2 = {
+        x: next.point.x + next.handleIn.x,
+        y: next.point.y + next.handleIn.y,
+      };
       commands.push(
-        `C ${[curve.p1, curve.p2, curve.p3]
+        `C ${[p1, p2, next.point]
           .map((point) => `${format(point.x)} ${format(point.y)}`)
           .join(" ")}`
       );

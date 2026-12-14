@@ -1,24 +1,22 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { placeNodesInArtboardAt } from "../nodes/placement/artboard-insert";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { isSelected } from "../selection/selection-actions";
-import { getImageLocalClipBounds } from "../tools/brush-target";
-import { finishEditingIfNeeded } from "../tools/editing/editing-actions";
+import { placeNodesInArtboardAt, type Point } from "../nodes";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
+import { getImageLocalClipBounds } from "../raster";
+import { isSelected } from "../selection";
 import { duplicateClipboardContent } from "./clipboard/clipboard-actions";
-import { measurePerf } from "./perf/perf-hooks";
-import { PERF_SPANS } from "./perf/perf-labels";
 import type { NodeUpdater } from "./state/store/editor-store-types";
 
 export const deleteSelected = (editor: Editor) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().deleteSelected();
   });
 };
 
 export const deleteNode = (editor: Editor, nodeId: string) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   if (isSelected(editor, nodeId)) {
     deleteSelected(editor);
     return;
@@ -30,7 +28,7 @@ export const deleteNode = (editor: Editor, nodeId: string) => {
 };
 
 export const duplicate = (editor: Editor, nodeId?: string | null) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   if (!nodeId || isSelected(editor, nodeId)) {
     if (editor.selectedNodeIds.length === 0) {
       return;
@@ -44,7 +42,7 @@ export const duplicate = (editor: Editor, nodeId?: string | null) => {
 };
 
 export const duplicateForDrag = (editor: Editor, nodeId?: string | null) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   if (!nodeId || isSelected(editor, nodeId)) {
     if (editor.selectedNodeIds.length === 0) {
       return;
@@ -63,7 +61,7 @@ export const duplicateForDrag = (editor: Editor, nodeId?: string | null) => {
 
 export const groupSelected = (editor: Editor) => {
   measurePerf(PERF_SPANS.documentGroupApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     if (editor.selectedNodeIds.length < 2) {
       return;
     }
@@ -76,7 +74,7 @@ export const groupSelected = (editor: Editor) => {
 
 export const ungroup = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentUngroupApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     const targetNodeId =
       nodeId && editor.isGroupNode(nodeId) ? nodeId : editor.selectedNodeId;
 
@@ -96,7 +94,7 @@ export const setNodeOrder = (
   parentId?: string
 ) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     editor.run(() => {
       editor.getState().setNodeOrder(nodeIds, parentId);
     });
@@ -110,7 +108,7 @@ export const moveNodeToParent = (
   beforeNodeId?: string | null
 ) => {
   measurePerf(PERF_SPANS.documentReparentApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     editor.run(() => {
       const node = editor.getNode(nodeId);
       const previousFrameBounds =
@@ -181,7 +179,7 @@ export const renameGroup = (editor: Editor, nodeId: string, name: string) => {
 };
 
 export const toggleVisibility = (editor: Editor, nodeId: string) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().toggleNodeVisibilityById(nodeId);
   });
@@ -189,7 +187,7 @@ export const toggleVisibility = (editor: Editor, nodeId: string) => {
 
 export const sendToBack = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     if (
       !nodeId ||
       (isSelected(editor, nodeId) && editor.selectedNodeIds.length > 1)
@@ -215,7 +213,7 @@ export const updateNode = (
   nodeId: string,
   updater: NodeUpdater
 ) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().updateNodeById(nodeId, updater);
   });
@@ -226,14 +224,14 @@ export const updateNodes = (
   nodeIds: readonly string[],
   updater: NodeUpdater
 ) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().updateNodesById(nodeIds, updater);
   });
 };
 
 export const updateSelectedNode = (editor: Editor, updater: NodeUpdater) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.run(() => {
     editor.getState().updateSelectedNode(updater);
   });
@@ -244,7 +242,7 @@ export const insertNodes = (
   nodes: NodeDocument[],
   { at = null }: { at?: Point | null } = {}
 ) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   if (!(Array.isArray(nodes) && nodes.length > 0)) {
     return;
   }
@@ -257,7 +255,7 @@ export const insertNodes = (
 };
 
 export const addEmptyLayer = (editor: Editor) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   let nodeId: string | null = null;
 
   editor.run(() => {
@@ -269,7 +267,7 @@ export const addEmptyLayer = (editor: Editor) => {
 
 export const bringToFront = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentReorderApply, () => {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
     if (
       !nodeId ||
       (isSelected(editor, nodeId) && editor.selectedNodeIds.length > 1)

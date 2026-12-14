@@ -4,9 +4,9 @@ import type {
   PunchStore,
 } from "@punchpress/punch-schema";
 import type { RecordsDiff } from "@punchpress/store";
-import type { AssetManager } from "../document/assets/asset-manager";
-import type { HistoryEffect } from "../history/history-manager";
-import { snapshotRasterNode } from "../raster/snapshot-raster-node";
+import type { AssetManager } from "../document";
+import type { HistoryEffect } from "../history";
+import { snapshotRasterNode } from "../raster";
 import {
   createCheckpointAsset,
   getRepointedRasterIds,

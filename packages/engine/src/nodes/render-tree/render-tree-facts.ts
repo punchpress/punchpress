@@ -1,5 +1,5 @@
 import { type EffectDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
+import { getNodeEffects } from "../../appearance";
 import type { Editor } from "../../editor";
 import { isContainerNode } from "../node-tree";
 import { isCompositedNode } from "./composite-plan";

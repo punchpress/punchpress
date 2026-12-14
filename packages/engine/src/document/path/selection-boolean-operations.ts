@@ -1,5 +1,5 @@
-import { canApplyBooleanOperation } from "../../document/path/path-boolean-actions";
 import type { Editor } from "../../editor";
+import { canApplyBooleanOperation } from "./path-boolean-actions";
 
 const BOOLEAN_OPERATION_ORDER = [
   "unite",

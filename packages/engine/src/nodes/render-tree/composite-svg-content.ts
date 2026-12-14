@@ -1,14 +1,14 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { buildAppearanceElements } from "../../appearance/appearance-elements";
-import { buildAppearanceObjects } from "../../appearance/appearance-render-plan";
 import {
+  buildAppearanceElements,
+  buildAppearanceObjects,
   createPaintIdAllocator,
+  getLeafEffectInk,
   serializeSvgElements,
-} from "../../appearance/appearance-svg";
-import type { Bounds } from "../../appearance/appearance-types";
-import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
+} from "../../appearance";
+import { format } from "../../math";
 import type { NodeRenderGeometry } from "../node-capabilities-types";
-import { format } from "../primitives/math";
+import type { Bounds } from "../primitives/geometry-types";
 
 export interface SvgContent {
   bounds: Bounds;

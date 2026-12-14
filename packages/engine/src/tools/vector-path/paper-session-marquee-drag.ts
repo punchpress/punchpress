@@ -1,6 +1,6 @@
 import type paper from "paper";
 import type { Editor } from "../../editor";
-import { hasPointerMovedAtLeast } from "../../nodes/primitives/pointer-distance";
+import { hasPointerMovedAtLeast } from "../../nodes";
 import type { PaperSessionChromeController } from "./paper-session-chrome";
 import {
   focusNearestGroupAncestor,

@@ -2,7 +2,7 @@ import type {
   PathNodeDocument,
   VectorContourDocument,
 } from "@punchpress/punch-schema";
-import { getPaintSignature } from "../../appearance/paint-extent";
+import { getPaintSignature } from "../../appearance";
 import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import { createDefaultPathNode } from "./model";

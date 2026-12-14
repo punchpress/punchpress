@@ -7,7 +7,7 @@ import {
   type PunchSnapshot,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { createId } from "../../nodes/text/model";
+import { createId } from "../../nodes";
 import { importSvg } from "../import/svg/import-svg";
 import {
   DEFAULT_SVG_IMPORT_LIMITS,

@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { getSteppedBrushSize } from "../brush-settings";
+import { getSteppedBrushSize } from "../../raster";
 import { StateNode } from "../state-node";
 import { selectToolFromShortcut, Tool, type ToolKeyDownInfo } from "../tool";
 import { MarqueeIdleState } from "./marquee-states";

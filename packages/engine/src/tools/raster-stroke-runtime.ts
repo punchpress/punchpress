@@ -1,24 +1,22 @@
-import { MaskStrokeSession } from "../appearance/masks/mask-stroke-session";
-import { measurePerf } from "../document/perf/perf-hooks";
 import type { Editor } from "../editor";
-import type {
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-} from "../raster/contracts";
-import { getRasterTargetState } from "./brush-target";
-import { DeferredRasterStrokeSession } from "./deferred-raster-stroke-session";
+import { measurePerf } from "../perf-hooks";
 import {
-  type ManagedRasterStrokeSession,
+  getRasterTargetState,
   makeRasterSessionIdempotent,
+  type ManagedRasterStrokeSession,
+  MaskStrokeSession,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
   recordRasterDebugEvent,
-} from "./raster-stroke-helpers";
+} from "../raster";
+import { DeferredRasterStrokeSession } from "./deferred-raster-stroke-session";
 
-export { expandFrameRasterToBounds } from "./raster-stroke-expansion";
+export { expandFrameRasterToBounds } from "../raster";
 export {
   ensureResidentRasterSurface,
   type RasterStrokeRuntimeSession,
-} from "./raster-stroke-helpers";
+} from "../raster";
 
 type BeginRasterStrokeInput = {
   operation: RasterOperation;

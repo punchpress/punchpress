@@ -1,8 +1,8 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
-import { getPaintExtent } from "../../appearance/paint-extent";
+import { getPaintExtent } from "../../appearance";
+import { format } from "../../math";
 import type { OpenTypeFont } from "../fonts/opentype-types";
 import type { Bounds, PathContour, Point } from "../primitives/geometry-types";
-import { format } from "../primitives/math";
 import {
   contoursToPath,
   getBounds,

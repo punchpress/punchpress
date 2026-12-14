@@ -1,23 +1,22 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
+  type Bounds,
+  getLocalBoundsCenter,
+  getNodeRotation,
   getNodeSurfaceFrame,
   getNodeSurfaceLocalBounds,
-} from "../../nodes/node-capabilities";
-import type { NodeFrame } from "../../nodes/node-capabilities-types";
-import { isGroupNode, isVectorNode } from "../../nodes/node-tree";
-import type {
-  Bounds,
-  HasTransform,
-  Point,
-} from "../../nodes/primitives/geometry-types";
-import {
-  getLocalBoundsCenter,
   getNodeWorldPoint,
   getNodeWorldTransform,
+  getNodeX,
+  getNodeY,
   getWorldPointFromTransformFrame,
-} from "../../nodes/primitives/rotation";
-import { getNodeRotation, getNodeX, getNodeY } from "../../nodes/text/model";
+  type HasTransform,
+  isGroupNode,
+  isVectorNode,
+  type NodeFrame,
+  type Point,
+} from "../../nodes";
 import { getOverlayWorldFrame } from "./overlay-frame";
 import {
   getOrientedSelectionFrame,

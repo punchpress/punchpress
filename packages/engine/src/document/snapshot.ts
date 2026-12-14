@@ -15,7 +15,7 @@ import {
   MAIN_LANE,
 } from "@punchpress/store";
 import type { Editor } from "../editor";
-import type { HistoryEffect } from "../history/history-manager";
+import type { HistoryEffect } from "../history";
 import { NodeProjection } from "./records/node-projection";
 import { writeNodesToStore } from "./records/write-nodes";
 

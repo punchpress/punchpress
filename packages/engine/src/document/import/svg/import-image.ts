@@ -1,4 +1,4 @@
-import { createId } from "../../../nodes/text/model";
+import { createId } from "../../../nodes";
 import { decodeDataUri, type SniffedImage, sniffImage } from "./image-bytes";
 import {
   getElementName,

@@ -1,8 +1,10 @@
 import type { ShapeKindDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { RASTER_BRUSH_PRESETS } from "../../raster/brush-preset";
-import type { RasterStrokeSettings } from "../../raster/contracts";
-import { BRUSH_SIZE_RANGE } from "../../tools/brush-settings";
+import {
+  BRUSH_SIZE_RANGE,
+  RASTER_BRUSH_PRESETS,
+  type RasterStrokeSettings,
+} from "../../raster";
 import type { FontDescriptorInput } from "../state/store/editor-store-types";
 import type { OptionGroup, OptionSpec } from "./option-types";
 import { SHAPE_KIND_VALUES } from "./option-values";

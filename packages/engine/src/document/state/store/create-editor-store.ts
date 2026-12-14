@@ -5,20 +5,22 @@ import {
   type NodeDocument,
 } from "@punchpress/punch-schema";
 import createStore from "zustand/vanilla";
-import { withoutVectorChildEffects } from "../../../appearance/effects/vector-child-effects";
-import { withoutOrphanClipFlags } from "../../../appearance/masks/clipping";
-import { reconcileMaskSession } from "../../../appearance/masks/mask-target";
-import { INITIAL_COMMENT_UI } from "../../../collaboration/comments/comment-ui-state";
-import { getRasterBrushPreset } from "../../../raster/brush-preset";
+import {
+  reconcileMaskSession,
+  withoutOrphanClipFlags,
+  withoutVectorChildEffects,
+} from "../../../appearance";
 import {
   DEFAULT_BRUSH_SETTINGS,
+  DEFAULT_SELECTION_TOOL_SETTINGS,
+  getRasterBrushPreset,
   normalizeBrushSettings,
-} from "../../../tools/brush-settings";
-import { DEFAULT_SELECTION_TOOL_SETTINGS } from "../../../tools/selection/selection-tool-settings";
+} from "../../../raster";
 import { createDocumentStoreActions } from "./create-document-store-actions";
 import { createEditingStoreActions } from "./create-editing-store-actions";
 import { createFontStoreActions } from "./create-font-store-actions";
 import { createSelectionStoreActions } from "./create-selection-store-actions";
+import { INITIAL_COMMENT_UI } from "./editor-store-types";
 import type {
   EditorStoreBaseActions,
   EditorStorePatch,

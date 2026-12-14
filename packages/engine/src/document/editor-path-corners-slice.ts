@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { PathEditingPointRef } from "../nodes/node-capabilities-types";
+import type { PathEditingPointRef } from "../nodes";
 import {
   canRoundPathPoint as canEditorRoundPathPoint,
   getPathCornerRadiusStableMax as getEditorPathCornerRadiusStableMax,

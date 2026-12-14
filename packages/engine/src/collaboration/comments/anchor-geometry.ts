@@ -1,16 +1,15 @@
 import type { CommentAnchor, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { isGroupNode, isVectorNode } from "../../nodes/node-tree";
-import type {
-  Bounds,
-  TransformFrame,
-} from "../../nodes/primitives/geometry-types";
 import {
+  type Bounds,
   getLocalPointFromTransformFrame,
   getNodeWorldTransform,
   getWorldPointFromTransformFrame,
-} from "../../nodes/primitives/rotation";
-import { getSelectionPreviewDelta } from "../../selection/queries/node-queries";
+  isGroupNode,
+  isVectorNode,
+  type TransformFrame,
+} from "../../nodes";
+import { getSelectionPreviewDelta } from "../../selection";
 
 type Point = { x: number; y: number };
 type ShapeAnchor = Extract<CommentAnchor, { type: "shape" }>;

@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { isInputElement } from "../../nodes/primitives/dom";
+import { isInputElement } from "../../nodes";
 
 export const handlePenDirectSelectionModifierDown = (
   editor: Editor,

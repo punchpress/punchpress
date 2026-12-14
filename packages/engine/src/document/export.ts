@@ -4,11 +4,11 @@ import {
   type PunchRecord,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import type { NodeRenderGeometry } from "../nodes/node-capabilities-types";
 import {
   createOutputInkReader,
   getDocumentInkSource,
-} from "../nodes/render-tree/output-ink";
+  type NodeRenderGeometry,
+} from "../nodes";
 import {
   buildGeometryByIdInternal,
   getMultiArtboardBounds,

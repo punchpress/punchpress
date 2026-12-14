@@ -1,18 +1,16 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { carryMasks, flipAbout } from "../../appearance/masks/mask-rebase";
+import { carryMasks, flipAbout } from "../../appearance";
 import type { Editor } from "../../editor";
-import { isArtboardNode } from "../../nodes/node-tree";
-import type { Point } from "../../nodes/primitives/geometry-types";
-import { round } from "../../nodes/primitives/math";
+import { round } from "../../math";
 import {
   getLocalBoundsCenter,
-  getNodeRotationCenter,
-} from "../../nodes/primitives/rotation";
-import {
   getNodeRotation,
+  getNodeRotationCenter,
   getNodeScaleX,
   getNodeScaleY,
-} from "../../nodes/text/model";
+  isArtboardNode,
+  type Point,
+} from "../../nodes";
 import { getUnionSnapBounds } from "../snapping/snap-targets";
 
 export type FlipAxis = "horizontal" | "vertical";

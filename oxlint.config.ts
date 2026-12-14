@@ -70,6 +70,7 @@ export default defineConfig({
   ],
   rules: {
     "punchpress/no-comments": "error",
+    "punchpress/no-cross-domain-internals": "error",
     "punchpress/no-cross-process-imports": "error",
     "punchpress/no-engine-frame-geometry": "error",
     "punchpress/no-paper-in-components": "error",

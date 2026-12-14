@@ -1,23 +1,21 @@
-import type { Editor } from "../../editor";
+import { invertMatrix, multiplyMatrix } from "../../affine-matrix";
 import {
-  type SelectionMask,
-  trimMask,
-} from "../../raster/pixel-selection/mask";
-import { intersectRect } from "../../raster/pixel-selection/mask-blit";
+  createMaskPlane,
+  cropPlane,
+  getMaskableNode,
+  getMaskMatrix,
+  resampleGrid,
+  type SelectionCoverage,
+} from "../../appearance";
+import type { Editor } from "../../editor";
+import { type SelectionMask, trimMask } from "./mask";
+import { intersectRect } from "./mask-blit";
 import {
   type AffineMatrix,
   getPlaneToWorldMatrix,
   resolveSelectionPlane,
   type SelectionPlane,
-} from "../../raster/pixel-selection/plane";
-import {
-  invertMatrix,
-  multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
-import type { SelectionCoverage } from "./layer-mask-commands";
-import { createMaskPlane, cropPlane, resampleGrid } from "./mask-plane";
-import { getMaskMatrix } from "./mask-space";
-import { getMaskableNode } from "./mask-target";
+} from "./plane";
 
 export const getSelectionCoverage = (
   editor: Editor,

@@ -4,19 +4,17 @@ import type {
   NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import type {
-  Bounds,
-  BoundsEdges,
-  Point,
-  Size,
-} from "../nodes/primitives/geometry-types";
 import {
+  type Bounds,
+  type BoundsEdges,
+  getImageNodeBounds,
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../nodes/primitives/rotation";
-import type { RasterRect } from "../raster/contracts";
+  type Point,
+  type Size,
+} from "../nodes";
+import type { RasterRect } from "./contracts";
 
 export const getImageLocalPoint = (node: ImageNodeDocument, point: Point) => {
   return getNodeLocalPoint(node, getImageNodeBounds(node), point);

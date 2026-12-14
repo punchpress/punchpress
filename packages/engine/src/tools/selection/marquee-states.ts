@@ -1,6 +1,9 @@
-import type { RasterPoint, RasterRect } from "../../raster/contracts";
-import { contoursToSvgPath } from "../../raster/pixel-selection/contour";
-import { getEllipsePoints } from "../../raster/pixel-selection/rasterize";
+import {
+  contoursToSvgPath,
+  getEllipsePoints,
+  type RasterPoint,
+  type RasterRect,
+} from "../../raster";
 import { StateNode } from "../state-node";
 import {
   isSelectionDrag,

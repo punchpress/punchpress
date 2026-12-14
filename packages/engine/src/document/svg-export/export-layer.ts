@@ -4,34 +4,28 @@ import type {
   NodeDocument,
 } from "@punchpress/punch-schema";
 import {
-  buildAppearanceElements,
-  type SvgElement,
-} from "../../appearance/appearance-elements";
-import { buildAppearanceObjects } from "../../appearance/appearance-render-plan";
-import type { Bounds } from "../../appearance/appearance-types";
-import {
-  type EffectPresentation,
-  getEffectPresentation,
-} from "../../appearance/effects/effect-filter";
-import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
-import { getLeafEffectPresentation } from "../../appearance/effects/effect-owner";
-import { wrapMaskElements } from "../../appearance/masks/mask-elements";
-import {
-  getMaskPlan,
-  type Matrix,
-  type PixelMaskPlan,
-  type VectorMaskPlan,
-} from "../../appearance/masks/mask-plan";
-import { format } from "../../nodes/primitives/math";
-import { unionBounds } from "../../nodes/render-tree/output-ink";
-import { getNodeX, getNodeY } from "../../nodes/text/model";
-import {
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
   invertMatrix,
   multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
+} from "../../affine-matrix";
+import {
+  buildAppearanceElements,
+  buildAppearanceObjects,
+  type EffectPresentation,
+  getEffectPresentation,
+  getLeafEffectInk,
+  getLeafEffectPresentation,
+  getMaskPlan,
+  getNodeEffects,
+  type Matrix,
+  type PixelMaskPlan,
+  type SvgElement,
+  type VectorMaskPlan,
+  wrapMaskElements,
+} from "../../appearance";
+import { format } from "../../math";
+import { type Bounds, getNodeX, getNodeY, unionBounds } from "../../nodes";
 import type { ExportContext } from "./export-context";
 import {
   getImageElement,

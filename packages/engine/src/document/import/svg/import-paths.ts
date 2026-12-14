@@ -1,9 +1,9 @@
-import type { Point } from "../../../nodes/primitives/geometry-types";
-import type {
-  PaperPointLike,
-  PaperSegmentLike,
-} from "../../../nodes/primitives/paper-types";
-import { createId } from "../../../nodes/text/model";
+import {
+  createId,
+  type PaperPointLike,
+  type PaperSegmentLike,
+  type Point,
+} from "../../../nodes";
 import { buildAppearance } from "./import-paint";
 import {
   type ImportScope,

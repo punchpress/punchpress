@@ -1,4 +1,4 @@
-import type { EditorStoreState } from "../document/state/store/editor-store-types";
+import type { EditorStoreState } from "../document";
 
 export type ContinuousZoomOwner = "pinch" | "scrub" | "wheel";
 

@@ -1,12 +1,12 @@
 import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { isTextNode } from "../../nodes/node-tree";
 import {
   type CharacterStyle,
   getKerningIndexes,
   getSelectedCharacterIndexes,
+  isTextNode,
   updateCharacterStyles,
-} from "../../nodes/text/character-styles";
+} from "../../nodes";
 
 type CharacterStyleKey = keyof CharacterStyle;
 

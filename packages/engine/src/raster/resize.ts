@@ -2,9 +2,9 @@ import type {
   ImageNodeDocument,
   TransformDocument,
 } from "@punchpress/punch-schema";
-import { scaleMask } from "../appearance/masks/mask-rebase";
+import { scaleMask } from "../appearance";
 import type { Editor } from "../editor";
-import { getScaledImageNodeUpdate } from "../nodes/primitives/group-resize";
+import { getScaledImageNodeUpdate } from "../nodes";
 import { setResizePreview } from "./resize-box";
 import {
   areTransformsEqual,

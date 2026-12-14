@@ -7,7 +7,7 @@ import {
   DEFAULT_PAGE_ID,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createId } from "../../nodes/text/model";
+import { createId } from "../../nodes";
 import {
   getComment,
   getCommentThread,

@@ -4,7 +4,7 @@ import type {
 } from "@punchpress/punch-schema";
 import type paper from "paper";
 import type { Editor } from "../../editor";
-import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
+import type { PathEditingPointRef } from "../../nodes";
 import type { PenHoverState } from "../pen-tool-types";
 
 export interface VectorPoint2D {

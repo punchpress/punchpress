@@ -2,7 +2,7 @@ import type { VectorContourDocument } from "@punchpress/punch-schema";
 import {
   setAllVectorPointCornerRadii,
   setVectorPointCornerRadius,
-} from "../../nodes/vector/vector-corner-controls";
+} from "../../nodes";
 import type { VectorCornerDragScope, VectorPathPoint } from "./types";
 
 export interface VectorCornerRadiusDragContoursOptions {

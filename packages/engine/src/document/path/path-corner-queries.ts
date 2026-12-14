@@ -3,24 +3,20 @@ import type {
   VectorContourDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type {
-  LegacyVectorNodeWithContours,
-  PathEditingPointRef,
-} from "../../nodes/node-capabilities-types";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
 import {
   canRoundShapePoint,
+  canRoundVectorPoint,
+  getEligibleVectorCornerPoints,
+  getPathNodeContours,
   getShapeCornerRadiusSummaryForPoints,
   getShapeEditablePathContours,
   getShapePointCornerControl,
-} from "../../nodes/shape/shape-engine";
-import {
-  canRoundVectorPoint,
-  getEligibleVectorCornerPoints,
   getStableVectorCornerRadiusMax,
   getVectorCornerRadiusSummary,
   getVectorPointCornerControl,
-} from "../../nodes/vector/vector-corner-controls";
+  type LegacyVectorNodeWithContours,
+  type PathEditingPointRef,
+} from "../../nodes";
 
 export const getScopedCornerPoints = (editor: Editor, nodeId: string) => {
   return editor.pathEditingPoints.length > 0 &&

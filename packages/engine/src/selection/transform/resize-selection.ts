@@ -1,15 +1,13 @@
 import type { Editor } from "../../editor";
-import { isContainerNode } from "../../nodes/node-tree";
-import type {
-  ResizeCorner,
-  ResizeDirection,
-} from "../../nodes/primitives/geometry-types";
 import {
   getCornerPointFromBounds,
+  getNodeWorldPoint,
   getResizeAnchorFromBounds,
   getResizeCorner,
-} from "../../nodes/primitives/group-resize";
-import { getNodeWorldPoint } from "../../nodes/primitives/rotation";
+  isContainerNode,
+  type ResizeCorner,
+  type ResizeDirection,
+} from "../../nodes";
 import { beginResizeSelection } from "./resize-selection-begin";
 import {
   commitResizeSelection,

@@ -1,10 +1,10 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import type { Point } from "../nodes/primitives/geometry-types";
 import {
   getNodeLocalPoint,
   getNodeWorldPoint,
-} from "../nodes/primitives/rotation";
-import { setVectorPointHandlesFromAnchorDrag } from "../nodes/vector/point-edit";
+  type Point,
+  setVectorPointHandlesFromAnchorDrag,
+} from "../nodes";
 import type { PenTool } from "./pen-tool";
 import {
   createPlacementSession,

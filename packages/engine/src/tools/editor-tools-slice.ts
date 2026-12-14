@@ -1,9 +1,13 @@
 import type { ShapeKindDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { Point } from "../nodes/primitives/geometry-types";
-import type { RasterStrokeSettings } from "../raster/contracts";
-import type { SelectionMode } from "../raster/pixel-selection/mask";
-import { getSteppedBrushSize } from "./brush-settings";
+import type { Point } from "../nodes";
+import {
+  getSelectionModeSetting,
+  getSteppedBrushSize,
+  type RasterStrokeSettings,
+  type SelectionMode,
+  type SelectionToolSettings,
+} from "../raster";
 import { BrushTool } from "./brush-tool";
 import { setActiveTool as setEditorActiveTool } from "./editing/editing-actions";
 import {
@@ -20,10 +24,6 @@ import {
 } from "./input/keyboard-shortcuts";
 import { PenTool } from "./pen-tool";
 import type { PenHoverState } from "./pen-tool-types";
-import {
-  getSelectionModeSetting,
-  type SelectionToolSettings,
-} from "./selection/selection-tool-settings";
 import type { Tool } from "./tool";
 
 export interface EditorToolsSlice {
