@@ -26,7 +26,9 @@ export const MissingFontsExportDialog = ({
   onOpenChange,
   open,
 }: MissingFontsExportDialogProps) => {
-  const catalogState = useEditorValue((editor) => editor.fontCatalogState);
+  const catalogState = useEditorValue(
+    (editor) => editor.nodes.fonts.catalogState
+  );
 
   return (
     <Dialog modal onOpenChange={onOpenChange} open={open}>

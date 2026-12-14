@@ -54,7 +54,7 @@ export const getPreviewPresentationPlan = (
   preview: PresentationPreview | null
 ): PreviewPresentationPlan => {
   const previewNodeIds = preview?.nodeIds || [];
-  const tree: RenderTree = editor.getRenderTree();
+  const tree: RenderTree = editor.nodes.getRenderTree();
 
   if (!(tree.placedNodeIds.length > 0 && previewNodeIds.length > 0)) {
     return EMPTY_PLAN;
@@ -67,7 +67,7 @@ export const getPreviewPresentationPlan = (
   if (
     cached &&
     cached.tree === tree &&
-    cached.nodes === editor.nodes &&
+    cached.nodes === editor.nodes.all &&
     haveSameIds(cached.previewNodeIds, previewNodeIds) &&
     haveSameIdSet(cached.effectiveNodeIdSet, preview?.effectiveNodeIdSet) &&
     cached.pathEditingNodeId === pathEditingNodeId &&
@@ -85,7 +85,7 @@ export const getPreviewPresentationPlan = (
   cacheByEditor.set(editor, {
     effectiveNodeIdSet: preview?.effectiveNodeIdSet,
     isMove,
-    nodes: editor.nodes,
+    nodes: editor.nodes.all,
     pathEditingNodeId,
     plan,
     previewNodeIds,

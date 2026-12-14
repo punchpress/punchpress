@@ -28,10 +28,8 @@ const insertRecipeAsGroup = (
   { editor, file, targetCenter }: CanvasFileDrop,
   embedded: Extract<SvgEmbeddedImportResult, { kind: "document" }>
 ) => {
-  const { insertedCount, skippedImageCount } = editor.insertDocumentRecipe(
-    embedded.document,
-    { targetCenter }
-  );
+  const { insertedCount, skippedImageCount } =
+    editor.nodes.insertDocumentRecipe(embedded.document, { targetCenter });
 
   if (insertedCount === 0) {
     throw new Error(`No importable content found in ${file.name}.`);
@@ -75,11 +73,11 @@ const importRasterFile = async ({
   targetCenter,
 }: CanvasFileDrop) => {
   const node = await importImageFile({ file, targetCenter });
-  const shouldFocusImportedImage = editor.nodes.every(
+  const shouldFocusImportedImage = editor.nodes.all.every(
     (existing) => existing.type === "empty"
   );
 
-  editor.insertNodes([node], { at: targetCenter });
+  editor.nodes.insert([node], { at: targetCenter });
 
   if (shouldFocusImportedImage) {
     editor.viewport.scheduleFocus([node.id]);

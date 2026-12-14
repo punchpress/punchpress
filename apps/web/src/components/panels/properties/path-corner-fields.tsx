@@ -18,7 +18,7 @@ const formatCornerRadiusDisplay = (value: number) => {
 export const PathCornerFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
-  const scrubSourceNodeRef = useRef<ReturnType<Editor["getNode"]>>(null);
+  const scrubSourceNodeRef = useRef<ReturnType<Editor["nodes"]["get"]>>(null);
   const corner = useEditorValue((editor) => {
     const inspector = editor.getPathEditingInspectorState(nodeId);
     const summary = inspector.pathCornerRadiusSummary;
@@ -61,7 +61,7 @@ export const PathCornerFields = ({ nodeId }: { nodeId: string }) => {
             scrubSourceNodeRef.current = null;
           }}
           onScrubStart={() => {
-            scrubSourceNodeRef.current = editor.getNode(nodeId);
+            scrubSourceNodeRef.current = editor.nodes.get(nodeId);
           }}
           onValueChange={(nextCornerRadius) => {
             editor.setPathCornerRadius(

@@ -90,7 +90,7 @@ test(
     await expect.poll(() => getImageNodeIds(page)).toHaveLength(2);
     const [, liftedId] = await getImageNodeIds(page);
     const lifted = await page.evaluate(
-      (id) => window.__PUNCHPRESS_EDITOR__?.getNode(id),
+      (id) => window.__PUNCHPRESS_EDITOR__?.nodes.get(id),
       liftedId
     );
     expect({
@@ -216,7 +216,7 @@ test(
       editor.raster.startCrop(id);
       editor.raster.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
       editor.raster.commitCrop();
-      const node = editor.getNode(id);
+      const node = editor.nodes.get(id);
       const { bounds } = editor.rasterSurface.getSurfaceGeometry(id, {
         height: node.baseHeight ?? node.height,
         width: node.baseWidth ?? node.width,
@@ -246,7 +246,7 @@ test(
 
 const getImageNodeIds = (page) =>
   page.evaluate(() =>
-    (window.__PUNCHPRESS_EDITOR__?.nodes ?? [])
+    (window.__PUNCHPRESS_EDITOR__?.nodes.all ?? [])
       .filter((node) => node.type === "image")
       .map((node) => node.id)
   );

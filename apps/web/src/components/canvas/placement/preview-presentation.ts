@@ -97,7 +97,7 @@ export const applyPreviewSession = (
   session.isRasterResize = Boolean(
     preview.resize?.frame &&
     session.shells.some(
-      ({ nodeId }) => editor.getNode(nodeId)?.type === "image"
+      ({ nodeId }) => editor.nodes.get(nodeId)?.type === "image"
     )
   );
   const delta = preview.delta || { x: 0, y: 0 };

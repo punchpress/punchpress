@@ -33,7 +33,10 @@ describe("Editor node art revision", () => {
     const { editor, ids } = createScene();
     const before = getRevisions(editor, ids);
 
-    editor.updateNodes([ids.artboard], (node) => ({ ...node, width: 900 }));
+    editor.nodes.updateMany([ids.artboard], (node) => ({
+      ...node,
+      width: 900,
+    }));
 
     const after = getRevisions(editor, ids);
 
@@ -45,14 +48,14 @@ describe("Editor node art revision", () => {
     const { editor, ids } = createScene();
     const beforeReorder = getRevisions(editor, ids);
 
-    editor.bringToFront(ids.groupedShape);
+    editor.nodes.bringToFront(ids.groupedShape);
 
     const afterReorder = getRevisions(editor, ids);
 
     expect(afterReorder.group).not.toBe(beforeReorder.group);
     expect(afterReorder.looseShape).toBe(beforeReorder.looseShape);
 
-    editor.deleteNode(ids.siblingShape);
+    editor.nodes.delete(ids.siblingShape);
 
     const afterDelete = getRevisions(editor, ids);
 
@@ -61,15 +64,15 @@ describe("Editor node art revision", () => {
 
     editor.history.undo();
 
-    expect(editor.getNodeArtRevision(ids.group)).not.toBe(afterDelete.group);
-    expect(editor.getNodeArtRevision(ids.siblingShape)).toBeGreaterThan(0);
+    expect(editor.nodes.getArtRevision(ids.group)).not.toBe(afterDelete.group);
+    expect(editor.nodes.getArtRevision(ids.siblingShape)).toBeGreaterThan(0);
   });
 
   test("reparenting invalidates the old and new parents", () => {
     const { editor, ids } = createScene();
     const before = getRevisions(editor, ids);
 
-    editor.updateNodes([ids.looseShape], (node) => ({
+    editor.nodes.updateMany([ids.looseShape], (node) => ({
       ...node,
       parentId: ids.group,
     }));
@@ -84,12 +87,12 @@ describe("Editor node art revision", () => {
   test("deleted containers release their revisions", () => {
     const { editor, ids } = createScene();
 
-    editor.getNodeArtRevision(ids.group);
-    editor.deleteNode(ids.group);
-    editor.getNodeArtRevision(ids.artboard);
+    editor.nodes.getArtRevision(ids.group);
+    editor.nodes.delete(ids.group);
+    editor.nodes.getArtRevision(ids.artboard);
 
     const { nodeRevisionById, subtreeRevisionById } = editor.nodeTree.revisions;
-    const nodeIds = new Set(editor.nodes.map((node) => node.id));
+    const nodeIds = new Set(editor.nodes.all.map((node) => node.id));
 
     expect(nodeIds.has(ids.group)).toBe(false);
     expect([...nodeRevisionById.keys()].every((id) => nodeIds.has(id))).toBe(
@@ -105,19 +108,21 @@ describe("Editor selection target", () => {
   test("resolves top-level ancestors beneath artboards and focused groups", () => {
     const { editor, ids } = createScene();
 
-    expect(editor.getSelectionTargetNodeId(ids.groupedShape)).toBe(ids.group);
-    expect(editor.getSelectionTargetNodeId(ids.looseShape)).toBe(
+    expect(editor.nodes.getSelectionTargetId(ids.groupedShape)).toBe(ids.group);
+    expect(editor.nodes.getSelectionTargetId(ids.looseShape)).toBe(
       ids.looseShape
     );
-    expect(editor.getSelectionTargetNodeId(ids.artboard)).toBe(ids.artboard);
-    expect(editor.getSelectionTargetNodeId("missing")).toBeNull();
+    expect(editor.nodes.getSelectionTargetId(ids.artboard)).toBe(ids.artboard);
+    expect(editor.nodes.getSelectionTargetId("missing")).toBeNull();
 
     editor.selection.setFocusedGroup(ids.group);
 
-    expect(editor.getSelectionTargetNodeId(ids.groupedShape)).toBe(
+    expect(editor.nodes.getSelectionTargetId(ids.groupedShape)).toBe(
       ids.groupedShape
     );
-    expect(editor.getSelectionTargetNodeId(ids.looseShape)).toBe(ids.artboard);
+    expect(editor.nodes.getSelectionTargetId(ids.looseShape)).toBe(
+      ids.artboard
+    );
   });
 });
 
@@ -163,6 +168,9 @@ const createScene = () => {
 
 const getRevisions = (editor: Editor, ids: Record<string, string>) => {
   return Object.fromEntries(
-    Object.entries(ids).map(([key, id]) => [key, editor.getNodeArtRevision(id)])
+    Object.entries(ids).map(([key, id]) => [
+      key,
+      editor.nodes.getArtRevision(id),
+    ])
   );
 };

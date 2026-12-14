@@ -12,7 +12,7 @@ export const addContentAncestorLayers = (
   carriedLayerIds: ReadonlySet<string>,
   affectedLayerIds: Set<string>
 ) => {
-  let node = editor.getNode(nodeId);
+  let node = editor.nodes.get(nodeId);
 
   while (node) {
     if (
@@ -26,7 +26,7 @@ export const addContentAncestorLayers = (
       affectedLayerIds.add(node.id);
     }
 
-    node = node.parentId ? editor.getNode(node.parentId) : null;
+    node = node.parentId ? editor.nodes.get(node.parentId) : null;
   }
 };
 
@@ -53,7 +53,7 @@ export const getCoveredLayerRoots = (
 
       const isRequested = requestedNodeIdSet.has(item.nodeId);
       const isCandidate =
-        editor.getNode(item.nodeId)?.type === "artboard"
+        editor.nodes.get(item.nodeId)?.type === "artboard"
           ? isRequested
           : isRequested || isUnderRequested;
 
@@ -99,7 +99,7 @@ const createLayerCoverage = (
 
     if (
       pathEditingNodeId &&
-      editor.isDescendantOf(pathEditingNodeId, layer.nodeId)
+      editor.nodes.isDescendantOf(pathEditingNodeId, layer.nodeId)
     ) {
       coverage = "partial";
     } else {

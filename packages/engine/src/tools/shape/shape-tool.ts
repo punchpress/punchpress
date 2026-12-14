@@ -26,7 +26,7 @@ const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
 
 export class ShapeTool extends Tool {
   onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {
-    return this.editor.beginNodePlacement({
+    return this.editor.nodes.beginPlacement({
       point,
       shape: this.editor.nextShapeKind,
       type: "shape",
@@ -41,7 +41,7 @@ export class ShapeTool extends Tool {
         ? getCanvasPoint(this.editor, event.clientX, event.clientY)
         : (inputPoint ?? { x: 0, y: 0 });
 
-    return this.editor.beginNodePlacement({
+    return this.editor.nodes.beginPlacement({
       point: {
         x: round(point.x, 2),
         y: round(point.y, 2),

@@ -93,7 +93,7 @@ describe("Raster targeting", () => {
     });
     const frame = createFrame("frame");
 
-    editor.insertNodes([frame]);
+    editor.nodes.insert([frame]);
     editor.setActiveTool("brush");
     const session = editor.dispatchNodePointerDown({
       node: frame,
@@ -102,9 +102,9 @@ describe("Raster targeting", () => {
 
     await expect(session?.ready).rejects.toThrow("decode failed");
 
-    expect(editor.nodes.filter((node) => node.type === "image")).toHaveLength(
-      0
-    );
+    expect(
+      editor.nodes.all.filter((node) => node.type === "image")
+    ).toHaveLength(0);
     expect(editor.rasterStrokeRuntime.hasActiveSession()).toBe(false);
   });
 
@@ -169,7 +169,7 @@ describe("Raster targeting", () => {
       },
     });
 
-    editor.insertNodes([rasterA, rasterB]);
+    editor.nodes.insert([rasterA, rasterB]);
     editor.selection.select(rasterA.id);
     editor.selection.clear();
     editor.setActiveTool("brush");
@@ -206,7 +206,7 @@ describe("Raster targeting", () => {
     });
     const raster = createImage("raster");
 
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.select(raster.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({
@@ -231,7 +231,7 @@ describe("Raster targeting", () => {
     });
     const raster = createImage("raster");
 
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.select(raster.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({
@@ -260,7 +260,7 @@ describe("Raster targeting", () => {
     });
     const raster = createImage("raster");
 
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.clear();
     editor.history.reset();
     editor.setActiveTool("brush");
@@ -274,7 +274,7 @@ describe("Raster targeting", () => {
     expect(session).not.toBeNull();
     expect(resolveCount).toBe(0);
     expect(recorder.commits).toHaveLength(0);
-    expect(editor.getNode(raster.id)).toEqual(raster);
+    expect(editor.nodes.get(raster.id)).toEqual(raster);
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -295,7 +295,7 @@ describe("Raster targeting", () => {
       id: "other",
     };
 
-    editor.insertNodes([frame, unrelated]);
+    editor.nodes.insert([frame, unrelated]);
     editor.selection.select(frame.id);
     editor.selection.clear();
     editor.history.reset();
@@ -306,18 +306,18 @@ describe("Raster targeting", () => {
 
     session?.update({ point: { x: -100, y: 50 } });
 
-    expect(editor.nodes).toEqual([frame, unrelated]);
+    expect(editor.nodes.all).toEqual([frame, unrelated]);
     expect(resolveCount).toBe(0);
     expect(editor.history.canUndo).toBe(false);
 
     session?.update({ point: { x: 50, y: 50 } });
 
-    const raster = editor.nodes.find((node) => node.type === "image");
+    const raster = editor.nodes.all.find((node) => node.type === "image");
     expect(raster).toMatchObject({
       parentId: frame.id,
       type: "image",
     });
-    expect(editor.activeLayerId).toBe(raster?.id);
+    expect(editor.nodes.activeLayerId).toBe(raster?.id);
     expect(resolveCount).toBe(1);
 
     await session?.complete({ point: { x: 80, y: 50 } });
@@ -326,8 +326,8 @@ describe("Raster targeting", () => {
     expect(editor.currentTool.hasActiveSession()).toBe(false);
     expect(editor.history.canUndo).toBe(true);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.nodes).toEqual([frame, unrelated]);
-    expect(editor.activeLayerId).toBe(frame.id);
+    expect(editor.nodes.all).toEqual([frame, unrelated]);
+    expect(editor.nodes.activeLayerId).toBe(frame.id);
   });
 
   test("a second Frame stroke expands the same Raster beyond its initial content bounds", async () => {
@@ -343,7 +343,7 @@ describe("Raster targeting", () => {
     });
     const frame = createFrame("frame", { height: 300, width: 400 });
 
-    editor.insertNodes([frame]);
+    editor.nodes.insert([frame]);
     editor.selection.select(frame.id);
     editor.setActiveTool("brush");
 
@@ -351,7 +351,7 @@ describe("Raster targeting", () => {
       .dispatchCanvasPointerDown({ point: { x: 40, y: 40 } })
       ?.complete({ point: { x: 50, y: 50 } });
 
-    const raster = editor.nodes.find((node) => node.type === "image");
+    const raster = editor.nodes.all.find((node) => node.type === "image");
 
     expect(raster).toBeDefined();
     expect(raster?.width).toBeLessThan(200);
@@ -371,10 +371,10 @@ describe("Raster targeting", () => {
       .dispatchCanvasPointerDown({ point: { x: 320, y: 240 } })
       ?.complete({ point: { x: 330, y: 250 } });
 
-    expect(editor.nodes.filter((node) => node.type === "image")).toHaveLength(
-      1
-    );
-    expect(editor.activeLayerId).toBe(raster?.id);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "image")
+    ).toHaveLength(1);
+    expect(editor.nodes.activeLayerId).toBe(raster?.id);
     expect(resolvedTargets).toHaveLength(2);
     expect(recorder.commits).toHaveLength(2);
     expect(recorder.commits[1]?.context.target.id).toBe(raster?.id);
@@ -403,7 +403,7 @@ describe("Raster targeting", () => {
       },
     });
 
-    editor.insertNodes([frame, raster]);
+    editor.nodes.insert([frame, raster]);
     editor.selection.select(raster.id);
     editor.setActiveTool("brush");
 
@@ -464,11 +464,11 @@ describe("Raster targeting", () => {
       width: 80,
     });
 
-    editor.insertNodes([frame, raster]);
+    editor.nodes.insert([frame, raster]);
     editor.selection.select(raster.id);
-    editor.moveNodeToParent(raster.id, "root", null);
+    editor.nodes.moveToParent(raster.id, "root", null);
 
-    expect(editor.getNode(raster.id)).toMatchObject({
+    expect(editor.nodes.get(raster.id)).toMatchObject({
       parentId: "root",
       writableHeight: 400,
       writableWidth: 500,
@@ -526,7 +526,7 @@ describe("Raster targeting", () => {
     });
     const raster = createImage("raster");
 
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.select(raster.id);
     editor.setActiveTool("brush");
 
@@ -579,7 +579,7 @@ describe("Raster targeting", () => {
       writableY: 0,
     });
 
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.select(raster.id);
     editor.setActiveTool("brush");
     await editor
@@ -606,7 +606,7 @@ describe("Raster targeting", () => {
       id: "other",
     };
 
-    editor.insertNodes([frame, unrelated]);
+    editor.nodes.insert([frame, unrelated]);
     editor.selection.select(frame.id);
     editor.selection.clear();
     editor.history.reset();
@@ -617,13 +617,13 @@ describe("Raster targeting", () => {
 
     session?.update({ point: { x: 50, y: 50 } });
 
-    expect(editor.nodes.some((node) => node.type === "image")).toBe(true);
+    expect(editor.nodes.all.some((node) => node.type === "image")).toBe(true);
     expect(editor.currentTool.hasActiveSession()).toBe(true);
 
     session?.cancel();
 
-    expect(editor.nodes).toEqual([frame, unrelated]);
-    expect(editor.activeLayerId).toBe(frame.id);
+    expect(editor.nodes.all).toEqual([frame, unrelated]);
+    expect(editor.nodes.activeLayerId).toBe(frame.id);
     expect(editor.currentTool.hasActiveSession()).toBe(false);
     expect(recorder.commits).toHaveLength(0);
     expect(editor.history.canUndo).toBe(false);
@@ -643,7 +643,7 @@ describe("Raster targeting", () => {
       parentId: frame.id,
     };
 
-    editor.insertNodes([frame, empty]);
+    editor.nodes.insert([frame, empty]);
     editor.selection.select(empty.id);
     editor.selection.clear();
     editor.history.reset();
@@ -652,12 +652,12 @@ describe("Raster targeting", () => {
       point: { x: -500, y: 50 },
     });
 
-    expect(editor.getNode(empty.id)?.type).toBe("empty");
+    expect(editor.nodes.get(empty.id)?.type).toBe("empty");
 
     session?.update({ point: { x: 50, y: 50 } });
     await session?.complete({ point: { x: 80, y: 50 } });
 
-    expect(editor.getNode(empty.id)).toMatchObject({
+    expect(editor.nodes.get(empty.id)).toMatchObject({
       id: empty.id,
       parentId: frame.id,
       type: "image",
@@ -666,7 +666,7 @@ describe("Raster targeting", () => {
     expect(editor.currentTool.hasActiveSession()).toBe(false);
     expect(editor.history.canUndo).toBe(true);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(empty.id)).toEqual(empty);
+    expect(editor.nodes.get(empty.id)).toEqual(empty);
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -687,7 +687,7 @@ describe("Raster targeting", () => {
       parentId: frame.id,
     };
 
-    editor.insertNodes([frame, empty, shape]);
+    editor.nodes.insert([frame, empty, shape]);
 
     editor.selection.set([]);
     expect(
@@ -712,7 +712,7 @@ describe("Raster targeting", () => {
     ).toMatchObject({ enabled: true, frameId: frame.id, kind: "create" });
 
     editor.selection.select(empty.id);
-    expect(editor.getNodeFrame(empty.id)).toBeNull();
+    expect(editor.nodes.getFrame(empty.id)).toBeNull();
     expect(
       editor.raster.getTargetState({ point: { x: 50, y: 50 }, tool: "brush" })
     ).toMatchObject({
@@ -758,7 +758,7 @@ describe("Raster targeting", () => {
   test("empty and incompatible active layers keep Brush disabled", () => {
     const editor = new Editor();
 
-    expect(editor.activeLayerId).toBeNull();
+    expect(editor.nodes.activeLayerId).toBeNull();
     expect(
       editor.raster.getTargetState({ point: { x: 50, y: 50 }, tool: "brush" })
     ).toEqual({ enabled: false, kind: "invalid" });
@@ -767,10 +767,10 @@ describe("Raster targeting", () => {
       ...createDefaultShapeNode(),
       id: "shape",
     };
-    editor.insertNodes([shape]);
+    editor.nodes.insert([shape]);
     editor.selection.clear();
 
-    expect(editor.activeLayerId).toBe(shape.id);
+    expect(editor.nodes.activeLayerId).toBe(shape.id);
     expect(
       editor.raster.getTargetState({ point: { x: 50, y: 50 }, tool: "brush" })
     ).toEqual({ enabled: false, kind: "invalid" });
@@ -779,20 +779,20 @@ describe("Raster targeting", () => {
       ...createDefaultNode(),
       id: "text",
     };
-    editor.insertNodes([text]);
+    editor.nodes.insert([text]);
     editor.selection.clear();
 
-    expect(editor.activeLayerId).toBe(text.id);
+    expect(editor.nodes.activeLayerId).toBe(text.id);
     expect(
       editor.raster.getTargetState({ point: { x: 50, y: 50 }, tool: "brush" })
     ).toEqual({ enabled: false, kind: "invalid" });
 
     const raster = createImage("raster");
-    editor.insertNodes([raster]);
+    editor.nodes.insert([raster]);
     editor.selection.clear();
     editor.getState().updateNodeById(raster.id, { visible: false });
 
-    expect(editor.activeLayerId).toBe(raster.id);
+    expect(editor.nodes.activeLayerId).toBe(raster.id);
     expect(
       editor.raster.getTargetState({ point: { x: 120, y: 120 }, tool: "brush" })
     ).toEqual({ enabled: false, kind: "invalid" });
@@ -812,7 +812,7 @@ describe("Raster targeting", () => {
     const writableFrame = createFrame("writable-frame");
     const lockedFrame = createFrame("locked-frame", { locked: true });
 
-    editor.insertNodes([writableFrame, lockedFrame]);
+    editor.nodes.insert([writableFrame, lockedFrame]);
     editor.selection.clear();
 
     expect(
@@ -839,7 +839,7 @@ describe("Raster targeting", () => {
     const frame = createFrame("frame", { locked: true });
     const image = createImage("raster", { parentId: frame.id });
 
-    editor.insertNodes([frame, image]);
+    editor.nodes.insert([frame, image]);
     editor.selection.select(image.id);
 
     expect(
@@ -888,7 +888,7 @@ describe("Raster targeting", () => {
       },
     });
 
-    editor.insertNodes([frame, group, image]);
+    editor.nodes.insert([frame, group, image]);
     editor.selection.setFocusedGroup(group.id);
     editor.selection.select(image.id);
 
@@ -941,7 +941,7 @@ describe("Raster targeting", () => {
       width: 100,
     });
 
-    editor.insertNodes([frame, image]);
+    editor.nodes.insert([frame, image]);
     editor.selection.select(image.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchNodePointerDown({
@@ -987,7 +987,7 @@ describe("Raster targeting", () => {
       y: 0,
     });
 
-    editor.insertNodes([frame, image]);
+    editor.nodes.insert([frame, image]);
     editor.selection.select(image.id);
     editor.setActiveTool("brush");
     await editor
@@ -1006,13 +1006,13 @@ describe("Raster Crop", () => {
       width: 20_000,
     });
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.history.reset();
     editor.selection.select(image.id);
 
     expect(editor.raster.startCrop()).toBe(true);
     expect(editor.raster.commitCrop()).toBe(false);
-    expect(editor.getNode(image.id)).toEqual(image);
+    expect(editor.nodes.get(image.id)).toEqual(image);
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -1034,7 +1034,7 @@ describe("Raster Crop", () => {
       width: 100,
     });
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     const beforePixelAnchor = getNodeWorldPoint(image, getImageBounds(image), {
       x: image.baseX,
@@ -1045,7 +1045,7 @@ describe("Raster Crop", () => {
     editor.raster.updateCrop({ height: 60, width: 70, x: 20, y: 15 });
     expect(editor.raster.commitCrop()).toBe(true);
 
-    const cropped = editor.getNode(image.id);
+    const cropped = editor.nodes.get(image.id);
     expect(cropped).toMatchObject({
       baseHeight: 80,
       baseWidth: 80,
@@ -1072,7 +1072,7 @@ describe("Raster Crop", () => {
     editor.raster.updateCrop({ height: 100, width: 120, x: -30, y: -20 });
     editor.raster.commitCrop();
 
-    expect(editor.getNode(image.id)).toMatchObject({
+    expect(editor.nodes.get(image.id)).toMatchObject({
       baseHeight: 80,
       baseWidth: 80,
       baseX: 20,
@@ -1095,13 +1095,13 @@ describe("Raster Crop", () => {
       writableY: -80,
     });
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     editor.raster.startCrop();
     editor.raster.updateCrop({ height: 70, width: 90, x: -20, y: -10 });
     editor.raster.commitCrop();
 
-    expect(editor.getNode(image.id)).toMatchObject({
+    expect(editor.nodes.get(image.id)).toMatchObject({
       height: 70,
       writableHeight: 70,
       writableWidth: 90,
@@ -1115,7 +1115,7 @@ describe("Raster Crop", () => {
     const editor = new Editor();
     const image = createImage("raster");
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.history.reset();
     editor.selection.select(image.id);
     editor.raster.startCrop();
@@ -1129,30 +1129,30 @@ describe("Raster Crop", () => {
       height: 150,
       width: 160,
     });
-    expect(editor.getNode(image.id)).toEqual(image);
+    expect(editor.nodes.get(image.id)).toEqual(image);
     expect(editor.raster.cancelCrop()).toBe(true);
-    expect(editor.getNode(image.id)).toEqual(image);
+    expect(editor.nodes.get(image.id)).toEqual(image);
     expect(editor.history.canUndo).toBe(false);
 
     editor.raster.startCrop();
     editor.raster.updateCrop({ height: 150, width: 160, x: -30, y: -20 });
     expect(editor.raster.commitCrop()).toBe(true);
-    const committed = structuredClone(editor.getNode(image.id));
+    const committed = structuredClone(editor.nodes.get(image.id));
 
     expect(editor.history.canUndo).toBe(true);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(image.id)).toEqual(image);
+    expect(editor.nodes.get(image.id)).toEqual(image);
     expect(editor.history.canUndo).toBe(false);
     expect(editor.history.canRedo).toBe(true);
     expect(editor.history.redo()).toBe(true);
-    expect(editor.getNode(image.id)).toEqual(committed);
+    expect(editor.nodes.get(image.id)).toEqual(committed);
   });
 
   test("Crop rejects a locked Raster", () => {
     const editor = new Editor();
     const image = createImage("raster", { locked: true });
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
 
     expect(editor.raster.startCrop()).toBe(false);
@@ -1163,7 +1163,7 @@ describe("Raster Crop", () => {
     const editor = new Editor();
     const image = createImage("raster");
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     expect(editor.raster.startCrop()).toBe(true);
 
@@ -1178,7 +1178,7 @@ describe("Raster Crop", () => {
     const image = createImage("raster");
     let prevented = false;
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     editor.raster.startCrop();
 
@@ -1198,7 +1198,7 @@ describe("Raster Crop", () => {
       )
     ).toBe(true);
     expect(prevented).toBe(true);
-    expect(editor.getNode(image.id)).toEqual(image);
+    expect(editor.nodes.get(image.id)).toEqual(image);
     expect(editor.raster.cropSession?.nodeId).toBe(image.id);
   });
 
@@ -1207,7 +1207,7 @@ describe("Raster Crop", () => {
     const image = createImage("raster");
     const other = createImage("other");
 
-    editor.insertNodes([image, other]);
+    editor.nodes.insert([image, other]);
     editor.selection.select(image.id);
     editor.raster.startCrop();
     editor.raster.updateCrop({ height: 80, width: 70, x: 10, y: 15 });
@@ -1216,7 +1216,7 @@ describe("Raster Crop", () => {
 
     expect(editor.raster.cropSession).toBeNull();
     expect(editor.selection.id).toBe(other.id);
-    expect(editor.getNode(image.id)).toMatchObject({
+    expect(editor.nodes.get(image.id)).toMatchObject({
       height: 80,
       width: 70,
     });
@@ -1226,7 +1226,7 @@ describe("Raster Crop", () => {
     const editor = new Editor();
     const image = createImage("raster");
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     editor.raster.startCrop();
     editor.raster.updateCrop({ height: 80, width: 70, x: 10, y: 15 });
@@ -1235,7 +1235,7 @@ describe("Raster Crop", () => {
 
     expect(editor.raster.cropSession).toBeNull();
     expect(editor.activeTool).toBe("brush");
-    expect(editor.getNode(image.id)).toMatchObject({
+    expect(editor.nodes.get(image.id)).toMatchObject({
       height: 80,
       width: 70,
     });
@@ -1245,10 +1245,10 @@ describe("Raster Crop", () => {
     const editor = new Editor();
     const image = createImage("raster");
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
     editor.selection.select(image.id);
     editor.raster.startCrop();
-    editor.deleteNode(image.id);
+    editor.nodes.delete(image.id);
 
     expect(editor.raster.commitCrop()).toBe(false);
     expect(editor.raster.cropSession).toBeNull();
@@ -1265,7 +1265,7 @@ describe("Raster Crop", () => {
       width: 70,
     });
 
-    editor.insertNodes([image]);
+    editor.nodes.insert([image]);
 
     const svg = await editor.exportDocument();
 

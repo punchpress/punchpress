@@ -67,7 +67,7 @@ const getResizePlan = (
   previewId: string,
   nodeUpdate: unknown
 ) => {
-  const node = editor.getNode(previewId);
+  const node = editor.nodes.get(previewId);
   if (!node) {
     return null;
   }
@@ -117,7 +117,7 @@ const buildRootUnit = (
   reader: PlanReader,
   nodeId: string
 ): CompositeUnit | null => {
-  const node = reader.editor.getNode(nodeId);
+  const node = reader.editor.nodes.get(nodeId);
   if (!node) {
     return null;
   }
@@ -134,10 +134,10 @@ const getSiblingUnits = (
   parentId: string
 ): PaintUnitEntry[] => {
   const { editor, preview } = reader;
-  const siblings = editor
-    .getChildNodeIds(parentId)
+  const siblings = editor.nodes
+    .getChildIds(parentId)
     .map((id: string) =>
-      preview && id === preview.node.id ? preview.node : editor.getNode(id)
+      preview && id === preview.node.id ? preview.node : editor.nodes.get(id)
     )
     .filter((node: NodeDocument | null): node is NodeDocument => Boolean(node));
 

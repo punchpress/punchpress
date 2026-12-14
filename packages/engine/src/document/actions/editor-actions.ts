@@ -15,7 +15,7 @@ const hasSelection = (editor: Editor) => editor.selection.ids.length > 0;
 const canGroup = (editor: Editor) => {
   const parentIds = new Set(
     editor.selection.ids.map((nodeId: string) => {
-      return editor.getNode(nodeId)?.parentId || ROOT_PARENT_ID;
+      return editor.nodes.get(nodeId)?.parentId || ROOT_PARENT_ID;
     })
   );
 
@@ -42,44 +42,44 @@ export const ACTIONS: readonly EditorAction[] = [
     isEnabled: hasSelection,
     kbd: "backspace",
     label: "Delete",
-    run: (editor) => editor.deleteSelected(),
+    run: (editor) => editor.nodes.deleteSelected(),
   },
   {
     id: "duplicate",
     isEnabled: hasSelection,
     kbd: "mod+j",
     label: "Duplicate",
-    run: (editor) => editor.duplicate(),
+    run: (editor) => editor.nodes.duplicate(),
   },
   {
     id: "group",
     isEnabled: canGroup,
     kbd: "mod+g",
     label: "Group",
-    run: (editor) => editor.groupSelected(),
+    run: (editor) => editor.nodes.group(),
   },
   {
     id: "ungroup",
     isEnabled: (editor) =>
       editor.selection.ids.length === 1 &&
-      editor.isGroupNode(editor.selection.ids[0]),
+      editor.nodes.isGroup(editor.selection.ids[0]),
     kbd: "mod+shift+g",
     label: "Ungroup",
-    run: (editor) => editor.ungroup(),
+    run: (editor) => editor.nodes.ungroup(),
   },
   {
     id: "bring-to-front",
     isEnabled: hasSelection,
     kbd: "]",
     label: "Bring to front",
-    run: (editor) => editor.bringToFront(),
+    run: (editor) => editor.nodes.bringToFront(),
   },
   {
     id: "send-to-back",
     isEnabled: hasSelection,
     kbd: "[",
     label: "Send to back",
-    run: (editor) => editor.sendToBack(),
+    run: (editor) => editor.nodes.sendToBack(),
   },
   {
     id: "flip-horizontal",

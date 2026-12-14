@@ -32,9 +32,9 @@ export const addVectorMask = (
   const { node, sources } = plan;
   const paths: PathNodeDocument[] = sources.flatMap((source) =>
     source.type === "vector"
-      ? editor
-          .getChildNodeIds(source.id)
-          .map((childId: string) => editor.getNode(childId))
+      ? editor.nodes
+          .getChildIds(source.id)
+          .map((childId: string) => editor.nodes.get(childId))
           .filter(
             (child: NodeDocument | null): child is PathNodeDocument =>
               child?.type === "path"
@@ -74,7 +74,7 @@ export const getVectorMaskPlan = (
     nodeId ??
     (from === "path"
       ? editor.selection.ids.find((id: string) => !isSource(id))
-      : editor.activeLayerId);
+      : editor.nodes.activeLayerId);
   const node = targetId ? getMaskableNode(editor, targetId) : null;
 
   if (
@@ -90,7 +90,7 @@ export const getVectorMaskPlan = (
 
 export const deleteVectorMask = (
   editor: Editor,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -100,7 +100,7 @@ export const deleteVectorMask = (
 export const setVectorMask = (
   editor: Editor,
   patch: MaskSettingsPatch & { invert?: boolean },
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -136,7 +136,7 @@ const getPathSources = (
   nodeId?: string
 ): (PathNodeDocument | VectorNodeDocument)[] =>
   editor.selection.ids
-    .map((id: string) => editor.getNode(id))
+    .map((id: string) => editor.nodes.get(id))
     .filter(
       (
         node: NodeDocument | null

@@ -87,9 +87,9 @@ const elementsFor = (editor: Editor, nodeId: string) => {
   let next = 0;
   const ids = new Map<string, string>();
   const objects = buildAppearanceObjects(
-    editor.getNode(nodeId),
-    editor.getNodeRenderGeometry(nodeId),
-    (id) => editor.getNode(id)
+    editor.nodes.get(nodeId),
+    editor.nodes.getRenderGeometry(nodeId),
+    (id) => editor.nodes.get(id)
   );
 
   return buildAppearanceElements(objects, (key) => {
@@ -182,7 +182,7 @@ describe("stroke alignment", () => {
       rect({ fills: [], strokes: [stroke("s", "center", 4)] }),
     ]);
     const slot = { index: 0, list: "strokes" as const };
-    const align = () => editor.getNode("rect")?.appearance.strokes[0].align;
+    const align = () => editor.nodes.get("rect")?.appearance.strokes[0].align;
 
     editor.selection.set(["rect"]);
     editor.appearance.updateLayer(slot, { align: "outside" });
@@ -359,8 +359,8 @@ describe("stroke alignment", () => {
 
     // Inside the material near the hole: unpainted. Inside the hole near its
     // edge: the outside ring.
-    expect(editor.hitTestNodePoint("ring", { x: 17, y: 50 })).toBe(false);
-    expect(editor.hitTestNodePoint("ring", { x: 33, y: 50 })).toBe(true);
+    expect(editor.nodes.hitTestPoint("ring", { x: 17, y: 50 })).toBe(false);
+    expect(editor.nodes.hitTestPoint("ring", { x: 33, y: 50 })).toBe(true);
   });
 
   test("the selection frame grows by the outside reach only", () => {
@@ -369,7 +369,7 @@ describe("stroke alignment", () => {
         rect({ fills: [], strokes: [stroke("s", align, 10)] }),
       ]);
 
-      return editor.getNodeRenderGeometry("rect")?.bbox.width;
+      return editor.nodes.getRenderGeometry("rect")?.bbox.width;
     };
 
     expect(frameWidth("inside")).toBeCloseTo(200);
@@ -383,7 +383,7 @@ describe("stroke alignment", () => {
         rect({ fills: [], strokes: [stroke("s", align, 10)] }),
       ]);
 
-      return editor.hitTestNodePoint("rect", { x, y: 0 });
+      return editor.nodes.hitTestPoint("rect", { x, y: 0 });
     };
 
     // The right edge is at x = 100; 8 units in or out is past the
@@ -437,7 +437,7 @@ describe("stroke alignment", () => {
       style: "Regular",
     } as const;
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...font, id: "arialmt" }],
       state: "ready",

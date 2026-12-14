@@ -16,6 +16,15 @@ export {
 } from "./constants";
 export * from "./document";
 export { Editor } from "./editor";
+export type {
+  EditorFontsApi,
+  EditorNodeActionsApi,
+  EditorNodePresentationApi,
+  EditorNodeQueriesApi,
+  EditorNodesApi,
+  EditorNodeTreeApi,
+  TextFieldLimits,
+} from "./editor-nodes-api";
 export type * from "./history";
 export { clamp, format, round, toNumber, toSafeHex } from "./math";
 export * from "./nodes";

@@ -119,13 +119,13 @@ test(
 
     await page.evaluate(() => {
       Reflect.set(window, "__b17FontsAllowed", true);
-      return window.__PUNCHPRESS_EDITOR__?.requestLocalFonts();
+      return window.__PUNCHPRESS_EDITOR__?.nodes.fonts.requestLocal();
     });
     await expect
       .poll(() =>
         page.evaluate(
           () =>
-            window.__PUNCHPRESS_EDITOR__?.getNodeRenderGeometry(
+            window.__PUNCHPRESS_EDITOR__?.nodes.getRenderGeometry(
               "font-access-node"
             )?.ready
         )

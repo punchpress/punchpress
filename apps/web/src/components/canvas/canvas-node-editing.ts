@@ -6,10 +6,10 @@ import {
 } from "./canvas-overlay/vector-path/canvas-node-hit-target";
 
 const focusNearestGroupAncestor = (editor: Editor, nodeId: string) => {
-  let currentNode = editor.getNode(nodeId);
+  let currentNode = editor.nodes.get(nodeId);
 
   while (currentNode?.parentId) {
-    const parentNode = editor.getNode(currentNode.parentId);
+    const parentNode = editor.nodes.get(currentNode.parentId);
 
     if (!parentNode) {
       return;
@@ -45,7 +45,7 @@ const getCanvasEditingEntryNodeId = (
     clientPoint.x,
     clientPoint.y
   );
-  const requestedNode = editor.getNode(nodeId);
+  const requestedNode = editor.nodes.get(nodeId);
   const vectorChildHitNodeId =
     requestedNode?.type === "vector"
       ? getCanvasVectorChildPathNodeIdAtPoint(
@@ -62,9 +62,9 @@ const getCanvasEditingEntryNodeId = (
   }
 
   const requestedSelectionTargetNodeId =
-    editor.getSelectionTargetNodeId(nodeId) || nodeId;
+    editor.nodes.getSelectionTargetId(nodeId) || nodeId;
   const hitSelectionTargetNodeId =
-    editor.getSelectionTargetNodeId(targetHitNodeId) || targetHitNodeId;
+    editor.nodes.getSelectionTargetId(targetHitNodeId) || targetHitNodeId;
 
   if (hitSelectionTargetNodeId !== requestedSelectionTargetNodeId) {
     return defaultTargetNodeId;
@@ -87,8 +87,8 @@ export const openCanvasNodeEditingMode = (
     nodeId,
     options.clientPoint
   );
-  const node = editor.getNode(targetNodeId);
-  const nodeEditCapabilities = editor.getNodeEditCapabilities(targetNodeId);
+  const node = editor.nodes.get(targetNodeId);
+  const nodeEditCapabilities = editor.nodes.getEditCapabilities(targetNodeId);
 
   if (!(node && nodeEditCapabilities)) {
     return false;

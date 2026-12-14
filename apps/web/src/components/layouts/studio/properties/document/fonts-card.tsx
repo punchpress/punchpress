@@ -16,7 +16,7 @@ export const FontsCard = () => {
         continue;
       }
       seen.add(id);
-      if (editor.getFontAvailability(node.font) === "missing") {
+      if (editor.nodes.fonts.getAvailability(node.font) === "missing") {
         missing.push(node.font.fullName);
       }
     }

@@ -10,7 +10,7 @@ describe("leaving Pen path editing", () => {
     clickPen(editor, { x: 200, y: 240 });
     clickPen(editor, { x: 120, y: 140 });
     const nodeId = editor.selection.id;
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     expect(node?.type).toBe("path");
     expect(editor.pathEditingNodeId).toBe(nodeId);
 
@@ -19,9 +19,9 @@ describe("leaving Pen path editing", () => {
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoints).toEqual([]);
     expect(editor.selection.id).toBe(nodeId);
-    expect(editor.getNode(nodeId)).toEqual(node);
+    expect(editor.nodes.get(nodeId)).toEqual(node);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(nodeId)).toMatchObject({ closed: false });
+    expect(editor.nodes.get(nodeId)).toMatchObject({ closed: false });
   });
 
   test("leaving an open path commits the drawing and clears point editing", () => {
@@ -35,9 +35,9 @@ describe("leaving Pen path editing", () => {
 
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.selection.id).toBe(nodeId);
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.history.undo()).toBe(true);
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     if (node?.type !== "path") {
       throw new Error("Expected the drawn path after undo");
     }

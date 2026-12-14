@@ -38,7 +38,7 @@ export const CanvasVectorEditor = ({
   const spacePressed = useEditorValue((_, state) => state.spacePressed);
   const overlayState = useEditorPathEditingPreviewSurfaceValue(
     (currentEditor) => {
-      return currentEditor.getVectorPathOverlayState();
+      return currentEditor.nodes.getVectorPathOverlayState();
     }
   );
   const {
@@ -97,12 +97,12 @@ export const CanvasVectorEditor = ({
         return;
       }
 
-      editor.registerNodeTransformElement(nodeId, element);
+      editor.nodes.registerTransformElement(nodeId, element);
       editor.onViewportChange?.();
 
       return () => {
-        if (editor.getNodeTransformElement(nodeId) === element) {
-          editor.registerNodeTransformElement(nodeId, null);
+        if (editor.nodes.getTransformElement(nodeId) === element) {
+          editor.nodes.registerTransformElement(nodeId, null);
           editor.onViewportChange?.();
         }
       };

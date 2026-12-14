@@ -7,7 +7,7 @@ const getCanGroupSelection = (editor: Editor, nodeIds: string[]) => {
     nodeIds.length > 1 &&
     new Set(
       nodeIds
-        .map((nodeId) => editor.getNode(nodeId)?.parentId || ROOT_PARENT_ID)
+        .map((nodeId) => editor.nodes.get(nodeId)?.parentId || ROOT_PARENT_ID)
         .filter(Boolean)
     ).size === 1
   );
@@ -44,12 +44,12 @@ export const getNodeContextMenuState = ({
   const singleTargetNodeId =
     targetNodeIds.length === 1 ? targetNodeIds[0] || null : null;
   const singleTargetLayer = singleTargetNodeId
-    ? editor.getLayerRow(singleTargetNodeId)
+    ? editor.nodes.getLayerRow(singleTargetNodeId)
     : null;
   const areAllTargetsVisible =
     targetNodeIds.length > 0 &&
     targetNodeIds.every((targetNodeId) =>
-      editor.isNodeEffectivelyVisible(targetNodeId)
+      editor.nodes.isEffectivelyVisible(targetNodeId)
     );
   let visibilityLabel = singleTargetLayer?.visibilityLabel || "Hide layer";
 
@@ -71,7 +71,7 @@ export const getNodeContextMenuState = ({
     canJoinCurves: editor.canJoinCurves(targetNodeIds),
     canReleaseCompoundPath: editor.canReleaseCompoundPath(targetNodeIds),
     canUngroup: Boolean(
-      singleTargetNodeId && editor.isGroupNode(singleTargetNodeId)
+      singleTargetNodeId && editor.nodes.isGroup(singleTargetNodeId)
     ),
     compoundOperationTarget:
       singleTargetNodeId === nodeId
@@ -91,7 +91,7 @@ export const applyNodeContextVisibility = (
   nodeIds: string[],
   visible: boolean
 ) => {
-  editor.updateNodes(nodeIds, (node: Record<string, unknown>) => {
+  editor.nodes.updateMany(nodeIds, (node: Record<string, unknown>) => {
     return {
       ...node,
       visible,

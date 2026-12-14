@@ -61,7 +61,7 @@ const getContentThumbnail = (
   }
 
   const subtree = getSubtreeIds(editor, nodeId);
-  const nodes: NodeDocument[] = editor.nodes
+  const nodes: NodeDocument[] = editor.nodes.all
     .filter((node: NodeDocument) => subtree.has(node.id))
     .map((node: NodeDocument) =>
       node.id === nodeId
@@ -94,7 +94,7 @@ const getDocumentFrame = (
   editor: Editor,
   nodeId: string
 ): RasterRect | null => {
-  const bounds = editor.getNodeWorldBounds(nodeId);
+  const bounds = editor.nodes.getWorldBounds(nodeId);
 
   if (bounds) {
     return {
@@ -105,7 +105,7 @@ const getDocumentFrame = (
     };
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const region = node ? getContentRegion(editor, node) : null;
 
   return (
@@ -118,7 +118,7 @@ const getSubtreeIds = (editor: Editor, nodeId: string) => {
   const visit = (id: string) => {
     ids.add(id);
 
-    for (const childId of editor.getChildNodeIds(id)) {
+    for (const childId of editor.nodes.getChildIds(id)) {
       visit(childId);
     }
   };

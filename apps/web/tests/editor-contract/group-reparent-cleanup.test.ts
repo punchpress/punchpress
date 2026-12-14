@@ -40,13 +40,13 @@ const loadScene = () => {
   return editor;
 };
 
-const getOrder = (editor: Editor) => editor.nodes.map((node) => node.id);
+const getOrder = (editor: Editor) => editor.nodes.all.map((node) => node.id);
 
 describe("group reparent cleanup", () => {
   test("moving the only leaf out removes its whole empty group chain", () => {
     const editor = loadScene();
 
-    editor.moveNodeToParent("only", "target", "t1");
+    editor.nodes.moveToParent("only", "target", "t1");
 
     expect(getOrder(editor)).toEqual([
       "art",
@@ -57,7 +57,7 @@ describe("group reparent cleanup", () => {
       "only",
       "t1",
     ]);
-    expect(editor.getNode("only")?.parentId).toBe("target");
+    expect(editor.nodes.get("only")?.parentId).toBe("target");
 
     editor.history.undo();
     expect(getOrder(editor)).toEqual([
@@ -75,21 +75,21 @@ describe("group reparent cleanup", () => {
 
   test("a group never moves into its own descendant", () => {
     const editor = loadScene();
-    const nodesBefore = editor.nodes;
+    const nodesBefore = editor.nodes.all;
 
-    editor.moveNodeToParent("outer", "inner", undefined);
-    editor.moveNodeToParent("outer", "outer", undefined);
+    editor.nodes.moveToParent("outer", "inner", undefined);
+    editor.nodes.moveToParent("outer", "outer", undefined);
 
-    expect(editor.nodes).toBe(nodesBefore);
+    expect(editor.nodes.all).toBe(nodesBefore);
     expect(editor.history.canUndo).toBe(false);
   });
 
   test("bringing a group to front moves its subtree as one block", () => {
     const editor = loadScene();
 
-    editor.bringToFront("outer");
+    editor.nodes.bringToFront("outer");
 
-    expect(editor.getChildNodeIds("art")).toEqual([
+    expect(editor.nodes.getChildIds("art")).toEqual([
       "sibling",
       "target",
       "outer",
@@ -105,7 +105,7 @@ describe("group reparent cleanup", () => {
       "only",
       "kept",
     ]);
-    expect(editor.getLayerRow("outer")?.isFrontmost).toBe(true);
-    expect(editor.getLayerRow("sibling")?.isBackmost).toBe(true);
+    expect(editor.nodes.getLayerRow("outer")?.isFrontmost).toBe(true);
+    expect(editor.nodes.getLayerRow("sibling")?.isBackmost).toBe(true);
   });
 });

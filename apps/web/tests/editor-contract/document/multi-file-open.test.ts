@@ -61,7 +61,7 @@ describe("Multi-file open onto one canvas", () => {
   test("places multiple PunchPress SVGs with warped text, sibling assets/fonts, plain SVG, and PNG side-by-side as Frames", async () => {
     // Author PunchPress SVG #1 (arch-warped text with project font + raster asset)
     const authorA = new Editor();
-    const [fontA] = authorA.setProjectFonts([
+    const [fontA] = authorA.nodes.fonts.setProject([
       {
         bytes: DISPLAY_FONT_BYTES,
         fileName: "PosterDisplay.otf",
@@ -103,7 +103,7 @@ describe("Multi-file open onto one canvas", () => {
 
     // Author PunchPress SVG #2 (wave-warped text + same IDs to verify collision-free remapping)
     const authorB = new Editor();
-    const [fontB] = authorB.setProjectFonts([
+    const [fontB] = authorB.nodes.fonts.setProject([
       {
         bytes: SECONDARY_FONT_BYTES,
         fileName: "BadgeSans.otf",
@@ -138,7 +138,7 @@ describe("Multi-file open onto one canvas", () => {
 
     // Open all 4 files onto ONE fresh Editor with no system fonts installed
     const canvasEditor = new Editor();
-    canvasEditor.applyLocalFontCatalog({
+    canvasEditor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [],
       state: "ready",
@@ -185,7 +185,7 @@ describe("Multi-file open onto one canvas", () => {
     expect(resolution.importedFileCount).toBe(4);
     expect(resolution.missingFonts).toEqual([]);
 
-    const artboards = canvasEditor.nodes.filter(
+    const artboards = canvasEditor.nodes.all.filter(
       (node) => node.type === "artboard"
     );
     expect(artboards).toHaveLength(4);
@@ -232,7 +232,9 @@ describe("Multi-file open onto one canvas", () => {
     });
 
     // Live warped text preserved & remapped to distinct parent frames
-    const textNodes = canvasEditor.nodes.filter((node) => node.type === "text");
+    const textNodes = canvasEditor.nodes.all.filter(
+      (node) => node.type === "text"
+    );
     expect(textNodes).toHaveLength(2);
     expect(textNodes[0]).toMatchObject({
       parentId: artboards[0].id,
@@ -247,7 +249,7 @@ describe("Multi-file open onto one canvas", () => {
     expect(textNodes[0].id).not.toBe(textNodes[1].id);
 
     // Sibling raster asset hydrated inside Frame 1, and PNG hydrated inside Frame 4
-    const imageNodes = canvasEditor.nodes.filter(
+    const imageNodes = canvasEditor.nodes.all.filter(
       (node) => node.type === "image"
     );
     expect(imageNodes).toHaveLength(2);
@@ -263,7 +265,7 @@ describe("Multi-file open onto one canvas", () => {
     });
 
     // Plain SVG vector child attached to Frame 3
-    const frame3Children = canvasEditor.nodes.filter(
+    const frame3Children = canvasEditor.nodes.all.filter(
       (node) => node.parentId === artboards[2].id
     );
     expect(frame3Children.length).toBeGreaterThan(0);
@@ -273,7 +275,7 @@ describe("Multi-file open onto one canvas", () => {
 describe("Frame-scoped Export Target bundle builder", () => {
   test("exports only selected frames with deduplicated assets/ and fonts/ and unique slugs", async () => {
     const editor = new Editor();
-    const [fontA, fontB] = editor.setProjectFonts([
+    const [fontA, fontB] = editor.nodes.fonts.setProject([
       {
         bytes: DISPLAY_FONT_BYTES,
         fileName: "PosterDisplay.otf",

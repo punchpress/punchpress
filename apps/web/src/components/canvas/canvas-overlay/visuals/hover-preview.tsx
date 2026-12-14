@@ -74,7 +74,7 @@ const BoundsHoverPreview = ({
 
 export const CanvasHoverPreview = () => {
   const hoveredNodePreview = useEditorSurfaceValue((editor) => {
-    return editor.getHoveredNodePreview();
+    return editor.nodes.getHoveredPreview();
   });
 
   if (!hoveredNodePreview) {

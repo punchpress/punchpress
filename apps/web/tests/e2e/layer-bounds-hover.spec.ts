@@ -106,7 +106,7 @@ const getLetterGapPoint = (page) => {
     let best = run;
 
     for (let x = rect.left + 1; x < rect.right - 1; x += 1) {
-      const isMiss = !editor.hitTestNodePoint("text-node", {
+      const isMiss = !editor.nodes.hitTestPoint("text-node", {
         x: viewer.getScrollLeft() + (x - host.left) / editor.viewport.zoom,
         y: viewer.getScrollTop() + (y - host.top) / editor.viewport.zoom,
       });

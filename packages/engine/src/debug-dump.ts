@@ -17,16 +17,16 @@ export const getEditorDebugDump = (editor: Editor) => {
   const document = JSON.parse(serializedDocument);
 
   return {
-    activeLayerId: editor.activeLayerId,
+    activeLayerId: editor.nodes.activeLayerId,
     bootstrap: {
-      defaultFont: { ...editor.getDefaultFont() },
-      error: editor.bootstrapError,
-      fontCatalogState: editor.fontCatalogState,
-      state: editor.bootstrapState,
+      defaultFont: { ...editor.nodes.fonts.getDefault() },
+      error: editor.nodes.fonts.bootstrapError,
+      fontCatalogState: editor.nodes.fonts.catalogState,
+      state: editor.nodes.fonts.bootstrapState,
     },
     document: {
       isDirty: editor.isDirty,
-      nodeCount: editor.nodes.length,
+      nodeCount: editor.nodes.all.length,
       serialized: serializedDocument,
       version: document.punchFileFormatVersion,
     },
@@ -40,11 +40,11 @@ export const getEditorDebugDump = (editor: Editor) => {
       text: state.editingText,
     },
     hoveredNodeId: editor.selection.hoveredNodeId,
-    nodes: editor.nodes.map((node: NodeDocument) => {
-      const geometry = editor.getNodeGeometry(node.id);
-      const renderFrame = editor.getNodeRenderFrame(node.id);
-      const frame = editor.getNodeFrame(node.id);
-      const element = editor.getNodeElement(node.id);
+    nodes: editor.nodes.all.map((node: NodeDocument) => {
+      const geometry = editor.nodes.getGeometry(node.id);
+      const renderFrame = editor.nodes.getRenderFrame(node.id);
+      const frame = editor.nodes.getFrame(node.id);
+      const element = editor.nodes.getElement(node.id);
       const nodeDetails = (() => {
         if (node.type === "text") {
           return {
@@ -159,7 +159,7 @@ export const getEditorDebugDump = (editor: Editor) => {
     }),
     selection: {
       bounds: toBounds(editor.selection.getBounds(state.selectedNodeIds)),
-      frameKey: editor.getSelectionFrameKey(state.selectedNodeIds),
+      frameKey: editor.nodes.getSelectionFrameKey(state.selectedNodeIds),
       handleRects: getSelectionHandleRects(editor),
       ids: [...state.selectedNodeIds],
       previewDelta: editor.selection.preview.drag?.delta || null,

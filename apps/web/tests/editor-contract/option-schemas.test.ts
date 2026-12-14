@@ -113,10 +113,10 @@ describe("option schemas", () => {
     ]);
 
     editor.setOption("selection", "background", "rgb(0, 128, 255)");
-    expect(editor.getNode("board").background).toBe("#0080ff");
+    expect(editor.nodes.get("board").background).toBe("#0080ff");
 
     editor.setOption("selection", "background", null);
-    expect(editor.getNode("board").background).toBeNull();
+    expect(editor.nodes.get("board").background).toBeNull();
   });
 
   test("a font set by family and CSS weight resolves to the host's font face", () => {
@@ -130,16 +130,18 @@ describe("option schemas", () => {
 
     editor.setActiveTool("text");
     editor.setOption("tool", "font", { family: "Inter", weight: "700" });
-    expect(editor.getDefaultFont().postscriptName).toBe("Inter-Bold");
-    expect(editor.getFontAvailability(editor.getDefaultFont())).toBe(
-      "available"
-    );
+    expect(editor.nodes.fonts.getDefault().postscriptName).toBe("Inter-Bold");
+    expect(
+      editor.nodes.fonts.getAvailability(editor.nodes.fonts.getDefault())
+    ).toBe("available");
 
     editor.setOption("tool", "font", { family: "Inter", weight: "normal" });
-    expect(editor.getDefaultFont().postscriptName).toBe("Inter-Regular");
-    expect(editor.getFontAvailability(editor.getDefaultFont())).toBe(
-      "available"
+    expect(editor.nodes.fonts.getDefault().postscriptName).toBe(
+      "Inter-Regular"
     );
+    expect(
+      editor.nodes.fonts.getAvailability(editor.nodes.fonts.getDefault())
+    ).toBe("available");
   });
 
   test("remembering a last-used font signals hosts with the new text font", () => {
@@ -154,7 +156,7 @@ describe("option schemas", () => {
 
     editor.setActiveTool("text");
     editor.subscribe(() => seen.push(readToolOption(editor, "font")));
-    editor.setLastUsedFont(arial);
+    editor.nodes.fonts.setLastUsed(arial);
 
     expect(seen.at(-1)).toEqual({ type: "shared", value: arial });
   });
@@ -169,8 +171,8 @@ describe("option schemas", () => {
 
     editor.setOption("selection", "opacity", 0.5);
 
-    expect(editor.getNode("a").opacity).toBe(0.5);
-    expect(editor.getNode("b").opacity).toBe(0.5);
+    expect(editor.nodes.get("a").opacity).toBe(0.5);
+    expect(editor.nodes.get("b").opacity).toBe(0.5);
     expect(readSelectionOption(editor, "opacity")).toEqual({
       type: "shared",
       value: 0.5,
@@ -186,9 +188,9 @@ describe("option schemas", () => {
     }
     scrub.commit();
 
-    expect(editor.getNode("a").opacity).toBe(0.5);
+    expect(editor.nodes.get("a").opacity).toBe(0.5);
     editor.history.undo();
-    expect(editor.getNode("a").opacity).toBe(1);
+    expect(editor.nodes.get("a").opacity).toBe(1);
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -201,9 +203,9 @@ describe("option schemas", () => {
 
     expect(editor.history.canUndo).toBe(true);
     editor.history.undo();
-    expect(editor.getNode("a").opacity).toBe(0.5);
+    expect(editor.nodes.get("a").opacity).toBe(0.5);
     editor.history.undo();
-    expect(editor.getNode("a").opacity).toBe(1);
+    expect(editor.nodes.get("a").opacity).toBe(1);
   });
 
   test("setting another option commits an open scrub first", () => {
@@ -214,9 +216,9 @@ describe("option schemas", () => {
     editor.setOption("selection", "width", 40);
 
     editor.history.undo();
-    expect(editor.getNode("a")).toMatchObject({ opacity: 0.5, width: 100 });
+    expect(editor.nodes.get("a")).toMatchObject({ opacity: 0.5, width: 100 });
     editor.history.undo();
-    expect(editor.getNode("a")).toMatchObject({ opacity: 1, width: 100 });
+    expect(editor.nodes.get("a")).toMatchObject({ opacity: 1, width: 100 });
   });
 
   test("a cancelled scrub restores the original value", () => {
@@ -224,10 +226,10 @@ describe("option schemas", () => {
     const scrub = editor.beginOptionScrub();
 
     editor.setOption("selection", "opacity", 0.9);
-    expect(editor.getNode("a").opacity).toBe(0.9);
+    expect(editor.nodes.get("a").opacity).toBe(0.9);
     scrub.cancel();
 
-    expect(editor.getNode("a").opacity).toBe(0.4);
+    expect(editor.nodes.get("a").opacity).toBe(0.4);
     expect(editor.history.canUndo).toBe(false);
   });
 

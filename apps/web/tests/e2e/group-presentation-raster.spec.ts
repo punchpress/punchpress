@@ -85,7 +85,7 @@ test(
 
     const origin = await page.evaluate((nodeId) => {
       const bounds =
-        window.__PUNCHPRESS_EDITOR__?.getNodeRenderFrame(nodeId)?.bounds;
+        window.__PUNCHPRESS_EDITOR__?.nodes.getRenderFrame(nodeId)?.bounds;
 
       return { x: bounds?.minX ?? 0, y: bounds?.minY ?? 0 };
     }, RASTER_ID);

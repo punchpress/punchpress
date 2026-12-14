@@ -11,9 +11,9 @@ export const CollaboratorWorking = ({
   zoom: number;
 }) => {
   const bounds = useEditorSelectionDragSurfaceValue((editor) => {
-    if (!editor.getNode(nodeId) || !editor.isNodeEffectivelyVisible(nodeId))
+    if (!editor.nodes.get(nodeId) || !editor.nodes.isEffectivelyVisible(nodeId))
       return null;
-    const frame = editor.getNodeWorldBounds(nodeId);
+    const frame = editor.nodes.getWorldBounds(nodeId);
     if (!frame) return null;
     const drag = editor.selection.preview.drag;
     const delta = drag?.nodeIds?.includes(nodeId) ? drag.delta : null;

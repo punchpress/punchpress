@@ -11,7 +11,7 @@ const THREAD_ID = "comment-thread:pin";
 // falls back to a point anchor.
 const createEditorWithPinnedShape = () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   editor.store.put([
     CommentThreadRecordType.create({
       anchor: {
@@ -55,7 +55,7 @@ describe("store side effects", () => {
     );
 
     editor.selection.select("shape");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(editor.store.get(THREAD_ID)).toMatchObject({
       anchor: { type: "point", x: 10, y: 20 },
@@ -65,7 +65,7 @@ describe("store side effects", () => {
 
     editor.history.undo();
 
-    expect(editor.getNode("shape")).not.toBeNull();
+    expect(editor.nodes.get("shape")).not.toBeNull();
     expect((editor.store.get(THREAD_ID) as any).anchor.type).toBe("point");
   });
 
@@ -75,7 +75,7 @@ describe("store side effects", () => {
 
     editor.store.remove(["shape"]);
 
-    expect(editor.getNode("shape")).not.toBeNull();
+    expect(editor.nodes.get("shape")).not.toBeNull();
   });
 
   test("opening a document runs no handlers", () => {
@@ -83,7 +83,7 @@ describe("store side effects", () => {
 
     editor.loadDocument(new Editor().serializeDocument());
 
-    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.nodes.get("shape")).toBeNull();
     expect(completed).toEqual([]);
   });
 });

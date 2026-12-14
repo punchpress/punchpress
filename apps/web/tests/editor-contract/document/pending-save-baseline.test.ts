@@ -8,7 +8,7 @@ import type { DocumentSaveResult } from "../../../src/platform/web-document-file
 
 const createFileTab = (id: string, fileHandle: string | null = null) => {
   const editor = new Editor();
-  editor.addShapeNode({ x: 100, y: 100 });
+  editor.nodes.addShape({ x: 100, y: 100 });
 
   return { baseName: id, editor, fileHandle, id };
 };
@@ -58,7 +58,7 @@ describe("pending document save", () => {
       },
     });
     await serializationStarted;
-    tab.editor.addShapeNode({ x: 200, y: 200 });
+    tab.editor.nodes.addShape({ x: 200, y: 200 });
     releaseSerialization();
     await saving;
 
@@ -88,9 +88,9 @@ describe("pending document save", () => {
     });
 
     await writeStarted;
-    tab.editor.addShapeNode({ x: 200, y: 200 });
-    const editedCount = tab.editor.nodes.length;
-    otherTab.editor.addShapeNode({ x: 300, y: 300 });
+    tab.editor.nodes.addShape({ x: 200, y: 200 });
+    const editedCount = tab.editor.nodes.all.length;
+    otherTab.editor.nodes.addShape({ x: 300, y: 300 });
     write.resolve({
       canceled: false,
       fileHandle: "/tmp/first.svg",
@@ -101,12 +101,12 @@ describe("pending document save", () => {
     expect(updatedTabs).toEqual(["first"]);
     expect(tab.editor.isDirty).toBe(true);
     expect(otherTab.editor.isDirty).toBe(true);
-    expect(tab.editor.nodes.length).toBe(editedCount);
+    expect(tab.editor.nodes.all.length).toBe(editedCount);
 
     const reopened = new Editor();
     await reopened.loadSvgDocument(writtenSvg);
-    expect(reopened.nodes.length).toBe(1);
-    expect(reopened.nodes.length).not.toBe(editedCount);
+    expect(reopened.nodes.all.length).toBe(1);
+    expect(reopened.nodes.all.length).not.toBe(editedCount);
 
     tab.editor.history.undo();
     expect(tab.editor.isDirty).toBe(false);
@@ -132,7 +132,7 @@ describe("pending document save", () => {
     });
 
     await writeStarted;
-    tab.editor.addShapeNode({ x: 200, y: 200 });
+    tab.editor.nodes.addShape({ x: 200, y: 200 });
     write.reject(new Error("write failed"));
 
     await expect(saving).rejects.toThrow("write failed");
@@ -169,7 +169,7 @@ describe("pending document save", () => {
     });
 
     await writeStarted;
-    tab.editor.addShapeNode({ x: 200, y: 200 });
+    tab.editor.nodes.addShape({ x: 200, y: 200 });
     write.resolve({
       canceled: false,
       fileHandle: "/tmp/renamed.svg",
@@ -188,6 +188,6 @@ describe("pending document save", () => {
 
     const reopened = new Editor();
     await reopened.loadSvgDocument(writtenSvg);
-    expect(reopened.nodes.length).toBe(1);
+    expect(reopened.nodes.all.length).toBe(1);
   });
 });

@@ -31,11 +31,11 @@ export const resizeSelectionFromCorner = (
   { corner = "se", scale = 1 }: { corner?: ResizeCorner; scale?: number } = {}
 ) => {
   const requestedSelectedNodeIds = editor.selection.ids.filter(
-    (nodeId: string) => editor.getNode(nodeId)
+    (nodeId: string) => editor.nodes.get(nodeId)
   );
-  const effectiveSelectedNodeIds = editor.getEffectiveSelectionNodeIds();
+  const effectiveSelectedNodeIds = editor.nodes.getEffectiveSelectionIds();
   const includesContainerSelection = requestedSelectedNodeIds.some(
-    (nodeId: string) => isContainerNode(editor.getNode(nodeId))
+    (nodeId: string) => isContainerNode(editor.nodes.get(nodeId))
   );
 
   if (effectiveSelectedNodeIds.length === 0) {
@@ -49,9 +49,9 @@ export const resizeSelectionFromCorner = (
   }
 
   if (effectiveSelectedNodeIds.length === 1 && !includesContainerSelection) {
-    const selectedNode = editor.getNode(effectiveSelectedNodeIds[0]);
+    const selectedNode = editor.nodes.get(effectiveSelectedNodeIds[0]);
     const bbox = selectedNode?.id
-      ? editor.getNodeTransformBounds(selectedNode.id)
+      ? editor.nodes.getTransformBounds(selectedNode.id)
       : null;
 
     if (!(selectedNode && bbox && "transform" in selectedNode)) {

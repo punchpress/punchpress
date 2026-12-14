@@ -51,7 +51,7 @@ describe("shape convert to path", () => {
     expect(editor.canConvertShapeToPath(node.id)).toBe(true);
 
     const didConvert = editor.convertShapeToPath(node.id);
-    const pathNode = editor.getNode(node.id);
+    const pathNode = editor.nodes.get(node.id);
 
     expect(didConvert).toBe(true);
     expect(pathNode?.type).toBe("path");

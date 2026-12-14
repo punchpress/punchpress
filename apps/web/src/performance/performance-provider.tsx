@@ -47,14 +47,14 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
         visibleTextNodeCount: state.nodes.filter(
           (node: { id: string; type: string }) => {
             return (
-              node.type === "text" && editor.isNodeEffectivelyVisible(node.id)
+              node.type === "text" && editor.nodes.isEffectivelyVisible(node.id)
             );
           }
         ).length,
       });
     };
 
-    let previousNodes = editor.nodes;
+    let previousNodes = editor.nodes.all;
     let previousSelectedNodeIds = editor.selection.ids;
     let previousRuntimeActive = controller.isRuntimeActive();
 

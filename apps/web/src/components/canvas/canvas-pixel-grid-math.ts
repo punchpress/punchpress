@@ -28,7 +28,7 @@ export const getPixelGridPlane = (
   originY: node.baseY ?? 0,
 });
 
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 
 export const getPixelGridPreviewNode = <T extends EditorNode>(
   node: T,

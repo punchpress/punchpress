@@ -67,7 +67,7 @@ export const addShapeNode = (
 
 export const addTextNode = (editor: Editor, point?: Point | null) => {
   editor.finishEditingIfNeeded();
-  const font = editor.getDefaultFont();
+  const font = editor.nodes.fonts.getDefault();
   const nodePatch = mergePlacementPatches(
     getArtboardParentPatch(editor, point),
     getErgonomicTextPatch(editor, point),

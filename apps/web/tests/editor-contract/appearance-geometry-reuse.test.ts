@@ -51,24 +51,24 @@ describe("appearance edits and geometry", () => {
 
     editor.getState().loadNodes([shape] as never);
 
-    const geometry = editor.getNodeGeometry("shape");
+    const geometry = editor.nodes.getGeometry("shape");
 
-    editor.updateNode("shape", {
+    editor.nodes.update("shape", {
       appearance: {
         fills: [{ ...fill("#00ff00"), opacity: 0.5 }],
         strokes: [stroke("#123456", 4)],
       },
     });
-    expect(editor.getNodeGeometry("shape")).toBe(geometry);
+    expect(editor.nodes.getGeometry("shape")).toBe(geometry);
 
-    editor.updateNode("shape", {
+    editor.nodes.update("shape", {
       appearance: {
         fills: [fill("#00ff00")],
         strokes: [stroke("#123456", 20)],
       },
     });
 
-    const widened = editor.getNodeGeometry("shape");
+    const widened = editor.nodes.getGeometry("shape");
 
     expect(widened).not.toBe(geometry);
     expect(widened?.bbox.width).toBeCloseTo((geometry?.bbox.width ?? 0) + 16);
@@ -101,13 +101,13 @@ describe("appearance edits and geometry", () => {
         child("b", 50, "#0000ff"),
       ] as never);
 
-    const surface = editor.getNodeRenderGeometry("vector");
+    const surface = editor.nodes.getRenderGeometry("vector");
 
-    editor.updateNode("b", {
+    editor.nodes.update("b", {
       appearance: { fills: [fill("#00ff00")], strokes: [] },
     });
 
-    expect(editor.getNodeRenderGeometry("vector")).toBe(surface);
+    expect(editor.nodes.getRenderGeometry("vector")).toBe(surface);
   });
 });
 
@@ -125,12 +125,12 @@ describe("hit testing without paint", () => {
 
     editor.getState().loadNodes([shape] as never);
 
-    const bounds = editor.getNodeRenderFrame("shape")?.bounds;
+    const bounds = editor.nodes.getRenderFrame("shape")?.bounds;
     const center = {
       x: ((bounds?.minX ?? 0) + (bounds?.maxX ?? 0)) / 2,
       y: ((bounds?.minY ?? 0) + (bounds?.maxY ?? 0)) / 2,
     };
 
-    expect(editor.hitTestNodePoint("shape", center)).toBe(true);
+    expect(editor.nodes.hitTestPoint("shape", center)).toBe(true);
   });
 });

@@ -44,7 +44,7 @@ export class RasterStrokeRuntime {
 
   getCommittedDocumentNodes() {
     return (
-      this.activeSession?.getCommittedDocumentNodes?.() ?? this.editor.nodes
+      this.activeSession?.getCommittedDocumentNodes?.() ?? this.editor.nodes.all
     );
   }
 
@@ -56,7 +56,7 @@ export class RasterStrokeRuntime {
 
       if (!targetState.enabled) {
         recordRasterDebugEvent("target.missing", {
-          activeLayerId: this.editor.activeLayerId,
+          activeLayerId: this.editor.nodes.activeLayerId,
           activeTool: this.editor.activeTool,
         });
         return null;

@@ -83,8 +83,8 @@ const getVectorChildSelectionGhostPreview = ({
   node: PathNodeDocument;
   parentNode: VectorNodeDocument;
 }) => {
-  const parentGeometry = editor.getNodeRenderGeometry(parentNode.id);
-  const frame = editor.getNodeTransformFrame(node.id);
+  const parentGeometry = editor.nodes.getRenderGeometry(parentNode.id);
+  const frame = editor.nodes.getTransformFrame(node.id);
 
   if (!(parentGeometry?.bbox && frame?.bounds)) {
     return null;
@@ -116,14 +116,14 @@ const getVectorChildSelectionGhostPreview = ({
 };
 
 export const getSelectionGhostPreview = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
-  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+  const node = editor.nodes.get(nodeId);
+  const parentNode = node?.parentId ? editor.nodes.get(node.parentId) : null;
 
   if (!(node?.type === "path" && parentNode?.type === "vector")) {
     return null;
   }
 
-  const geometry = editor.getNodeRenderGeometry(nodeId);
+  const geometry = editor.nodes.getRenderGeometry(nodeId);
 
   if (!(geometry?.bbox && geometry.paths?.length)) {
     return null;

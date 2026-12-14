@@ -119,7 +119,7 @@ export const useExactRasterPresentation = ({
     () => 0
   );
   useLayoutEffect(() => {
-    return editor.subscribePlacementSurface(() => {
+    return editor.nodes.subscribePlacementSurface(() => {
       setPlacementRevision((revision) => revision + 1);
     });
   }, [editor]);

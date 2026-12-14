@@ -129,7 +129,7 @@ const getTranslateX = (value: string | undefined) => {
 };
 
 const loadTrackedTextNode = (editor: Editor, text: string) => {
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...FONT, id: "arialmt" }],
     state: "ready",
@@ -148,10 +148,10 @@ describe("node geometry hit testing", () => {
 
     editor.getState().loadNodes([createSquarePathNode()]);
 
-    expect(editor.hitTestNodePoint("square", { x: 377.86, y: 277.92 })).toBe(
+    expect(editor.nodes.hitTestPoint("square", { x: 377.86, y: 277.92 })).toBe(
       true
     );
-    expect(editor.hitTestNodePoint("square", { x: 350, y: 220 })).toBe(false);
+    expect(editor.nodes.hitTestPoint("square", { x: 350, y: 220 })).toBe(false);
   });
 
   test("shape hits use the painted ellipse instead of its bounding box", () => {
@@ -159,8 +159,10 @@ describe("node geometry hit testing", () => {
 
     editor.getState().loadNodes([createEllipseShapeNode()]);
 
-    expect(editor.hitTestNodePoint("ellipse", { x: 500, y: 360 })).toBe(true);
-    expect(editor.hitTestNodePoint("ellipse", { x: 590, y: 320 })).toBe(false);
+    expect(editor.nodes.hitTestPoint("ellipse", { x: 500, y: 360 })).toBe(true);
+    expect(editor.nodes.hitTestPoint("ellipse", { x: 590, y: 320 })).toBe(
+      false
+    );
   });
 
   test("text hits bridge gaps between adjacent letters in a word", () => {
@@ -168,7 +170,7 @@ describe("node geometry hit testing", () => {
 
     loadTrackedTextNode(editor, "AA");
 
-    const geometry = editor.getNodeGeometry("text");
+    const geometry = editor.nodes.getGeometry("text");
     const firstTranslateX = getTranslateX(geometry?.paths[0]?.transform);
     const secondTranslateX = getTranslateX(geometry?.paths[1]?.transform);
 
@@ -189,9 +191,9 @@ describe("node geometry hit testing", () => {
       y: 360 - 30,
     };
 
-    expect(editor.hitTestNodePoint("text", glyphHitPoint)).toBe(true);
-    expect(editor.hitTestNodePoint("text", nearGapHitPoint)).toBe(true);
-    expect(editor.hitTestNodePoint("text", gapHitPoint)).toBe(true);
+    expect(editor.nodes.hitTestPoint("text", glyphHitPoint)).toBe(true);
+    expect(editor.nodes.hitTestPoint("text", nearGapHitPoint)).toBe(true);
+    expect(editor.nodes.hitTestPoint("text", gapHitPoint)).toBe(true);
   });
 
   test("text hits still fall through actual whitespace gaps", () => {
@@ -199,7 +201,7 @@ describe("node geometry hit testing", () => {
 
     loadTrackedTextNode(editor, "A A");
 
-    const geometry = editor.getNodeGeometry("text");
+    const geometry = editor.nodes.getGeometry("text");
     const spaceTranslateX = getTranslateX(geometry?.paths[1]?.transform);
 
     if (!(geometry && spaceTranslateX !== null)) {
@@ -211,6 +213,6 @@ describe("node geometry hit testing", () => {
       y: 360 - 30,
     };
 
-    expect(editor.hitTestNodePoint("text", whitespaceGapPoint)).toBe(false);
+    expect(editor.nodes.hitTestPoint("text", whitespaceGapPoint)).toBe(false);
   });
 });

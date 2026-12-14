@@ -37,11 +37,11 @@ export const CollaboratorSelection = ({
 };
 
 const selectCornerPoints = (nodeId: string) => (editor: Editor) => {
-  if (!editor.getNode(nodeId)) {
+  if (!editor.nodes.get(nodeId)) {
     return null;
   }
 
-  const corners = editor.getNodeWorldCorners(nodeId);
+  const corners = editor.nodes.getWorldCorners(nodeId);
 
   return corners.length > 0
     ? corners

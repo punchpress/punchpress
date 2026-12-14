@@ -9,7 +9,7 @@ export const preparePlaneLayer = async (
   plane: SelectionPlane,
   nodeId: string
 ): Promise<RasterPlaneLayer | null> => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (node?.type !== "image" || editor.rasterResizeOperations.has(nodeId)) {
     return null;
@@ -22,7 +22,7 @@ export const preparePlaneLayer = async (
   if (
     !(bounds && planeToSurface) ||
     editor.rasterResizeOperations.has(nodeId) ||
-    editor.getNode(nodeId) !== node
+    editor.nodes.get(nodeId) !== node
   ) {
     return null;
   }

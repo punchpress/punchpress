@@ -46,7 +46,7 @@ export const renderTools = {
       const { editor } = session;
       const frameId = resolveFrameId(session, args.frame);
       assertNotEditingText(editor);
-      const frame: any = editor.getNode(frameId);
+      const frame: any = editor.nodes.get(frameId);
       const box = args.region ?? {
         height: frame.height,
         width: frame.width,
@@ -96,7 +96,7 @@ export const renderTools = {
       const { editor } = session;
       const frameId = resolveFrameId(session, args.frame);
       assertNotEditingText(editor);
-      const frame: any = editor.getNode(frameId);
+      const frame: any = editor.nodes.get(frameId);
       const scale = args.scale ?? 1;
       const tooBig =
         Math.max(frame.width, frame.height) * scale > MAX_CANVAS_EDGE ||

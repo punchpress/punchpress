@@ -103,7 +103,7 @@ describe("parsePunchFile", () => {
 describe("record integrity on open", () => {
   test("a snapshot whose nodes form a parent cycle is refused, not silently pruned", () => {
     const editor = new Editor();
-    editor.insertNodes([
+    editor.nodes.insert([
       { ...createDefaultGroupNode(), id: "a" },
       { ...createDefaultGroupNode(), id: "b", parentId: "a" },
       { ...createDefaultShapeNode(), id: "leaf", parentId: "b" },

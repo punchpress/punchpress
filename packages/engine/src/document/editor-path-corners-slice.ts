@@ -180,7 +180,7 @@ export const editorPathCornersSlice: EditorPathCornersSlice & ThisType<Editor> =
       }
 
       return canEditorSplitVectorPath(
-        this.getNode(resolvedNodeId),
+        this.nodes.get(resolvedNodeId),
         resolvedPoint
       );
     },
@@ -205,7 +205,7 @@ export const editorPathCornersSlice: EditorPathCornersSlice & ThisType<Editor> =
       }
 
       return canEditorJoinVectorPathEndpoints(
-        this.getNode(resolvedNodeId),
+        this.nodes.get(resolvedNodeId),
         resolvedPoints
       );
     },
@@ -233,7 +233,7 @@ export const editorPathCornersSlice: EditorPathCornersSlice & ThisType<Editor> =
       }
 
       return canEditorCloseVectorPathContour(
-        this.getNode(resolvedNodeId),
+        this.nodes.get(resolvedNodeId),
         point === undefined ? this.pathEditingPoint : point
       );
     },

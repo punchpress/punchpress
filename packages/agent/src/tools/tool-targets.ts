@@ -67,7 +67,7 @@ export const listAgentFonts = (
   const fonts = host.listFonts?.(editor) ?? editor.availableFonts ?? [];
   const byName = new Map<string, AgentFont>();
 
-  for (const font of [editor.getDefaultFont(), ...fonts]) {
+  for (const font of [editor.nodes.fonts.getDefault(), ...fonts]) {
     const descriptor = createLocalFontDescriptor(font);
     byName.set(descriptor.postscriptName, descriptor);
   }

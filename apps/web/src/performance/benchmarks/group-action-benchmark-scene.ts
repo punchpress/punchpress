@@ -50,7 +50,7 @@ export const loadGroupActionScene = async (
   );
   editor.viewport.cancelPendingFocus();
 
-  const sectionIds = editor.getChildNodeIds(sectionParentId);
+  const sectionIds = editor.nodes.getChildIds(sectionParentId);
 
   if (fixture === "shadow" || fixture === "shadows") {
     applySectionShadows(editor, sectionIds, fixture === "shadows" ? 2 : 1);
@@ -94,36 +94,36 @@ export const recordGroupActionStats = (
   editor: Editor,
   affectedNodeIds: string[]
 ) => {
-  const leaves = editor.nodes.filter((node) => node.type === "path");
+  const leaves = editor.nodes.all.filter((node) => node.type === "path");
   const contourCount = leaves.reduce((sum, node) => {
     return sum + (node.contours?.length ?? 0);
   }, 0);
   const affectedLeafIds = new Set(
     affectedNodeIds.flatMap((nodeId) => {
-      return editor.isGroupNode(nodeId)
-        ? editor.getDescendantLeafNodeIds(nodeId)
+      return editor.nodes.isGroup(nodeId)
+        ? editor.nodes.getDescendantLeafIds(nodeId)
         : [nodeId];
     })
   );
-  const filterOwners = editor.nodes.filter((node) => {
+  const filterOwners = editor.nodes.all.filter((node) => {
     return "effects" in node && node.effects?.some((effect) => effect.enabled);
   }).length;
 
   incrementPerfCounter(
     PERF_COUNTERS.groupActionsTotalNodes,
-    editor.nodes.length
+    editor.nodes.all.length
   );
   incrementPerfCounter(PERF_COUNTERS.groupActionsLeafNodes, leaves.length);
   incrementPerfCounter(
     PERF_COUNTERS.groupActionsGroupNodes,
-    editor.nodes.filter((node: { type: string }) => node.type === "group")
+    editor.nodes.all.filter((node: { type: string }) => node.type === "group")
       .length
   );
   incrementPerfCounter(PERF_COUNTERS.groupActionsContours, contourCount);
   incrementPerfCounter(PERF_COUNTERS.groupActionsDepth, getTreeDepth(editor));
   incrementPerfCounter(
     PERF_COUNTERS.groupActionsPlacedSurfaces,
-    editor.getRenderTree().placedNodeIds.length
+    editor.nodes.getRenderTree().placedNodeIds.length
   );
   incrementPerfCounter(PERF_COUNTERS.groupActionsFilterOwners, filterOwners);
   incrementPerfCounter(
@@ -231,7 +231,7 @@ const applySectionShadows = (
 
 const getTreeDepth = (editor: Editor) => {
   const visit = (parentId: string): number => {
-    const childIds = editor.getChildNodeIds(parentId);
+    const childIds = editor.nodes.getChildIds(parentId);
 
     return childIds.length === 0
       ? 0
@@ -239,7 +239,7 @@ const getTreeDepth = (editor: Editor) => {
   };
 
   return visit(
-    editor.nodes.find(
+    editor.nodes.all.find(
       (node: { id: string; type: string }) => node.type === "artboard"
     )?.id ?? ""
   );
@@ -249,12 +249,12 @@ const waitForLeavesReady = async (
   editor: Editor,
   waitForFrame: () => Promise<number>
 ) => {
-  const leafIds: string[] = editor.nodes
+  const leafIds: string[] = editor.nodes.all
     .filter((node: { id: string; type: string }) => node.type === "path")
     .map((node: { id: string }) => node.id);
   const timeoutAt = performance.now() + 20_000;
   const getPendingCount = () =>
-    leafIds.filter((nodeId) => editor.getNodeGeometry(nodeId)?.ready !== true)
+    leafIds.filter((nodeId) => editor.nodes.getGeometry(nodeId)?.ready !== true)
       .length;
 
   while (getPendingCount() > 0) {

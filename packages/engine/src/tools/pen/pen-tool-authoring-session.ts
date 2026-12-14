@@ -26,7 +26,7 @@ export const getActiveAuthoringSession = (tool: PenTool) => {
     return null;
   }
 
-  const node = tool.editor.getNode(session.nodeId);
+  const node = tool.editor.nodes.get(session.nodeId);
   const contour = getNodeContour(node, session.contourIndex);
 
   if (!(isPenEditableNode(node) && contour && !contour.closed)) {
@@ -57,7 +57,7 @@ export const finishAuthoringSession = (
     return false;
   }
 
-  const node = tool.editor.getNode(session.nodeId);
+  const node = tool.editor.nodes.get(session.nodeId);
   const shouldCommit =
     commit &&
     session.hasAuthoredChange &&
@@ -139,7 +139,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
   session.hoverPoint = null;
   session.hoverTarget = null;
 
-  const node = tool.editor.getNode(session.nodeId);
+  const node = tool.editor.nodes.get(session.nodeId);
   const contour = getNodeContour(node, session.contourIndex);
 
   if (!(isPenEditableNode(node) && contour && !contour.closed)) {

@@ -83,7 +83,7 @@ const TEST_FONT_BYTES = buildTestFontBytes("PunchTestSans");
 
 const createEditorWithTestFont = () => {
   const editor = new Editor();
-  const [entry] = editor.setProjectFonts([
+  const [entry] = editor.nodes.fonts.setProject([
     {
       bytes: TEST_FONT_BYTES,
       fileName: "PunchTestSans.otf",
@@ -340,7 +340,7 @@ describe("SVG-first dual-layer format", () => {
     expect(result.rehydratedFromSourceIds).toEqual([]);
     expect(result.externalVisualEdits).toEqual([]);
 
-    expect(reopened.getNode("frame-main")).toMatchObject({
+    expect(reopened.nodes.get("frame-main")).toMatchObject({
       background: "#f8f5ee",
       height: 1600,
       locked: false,
@@ -349,25 +349,25 @@ describe("SVG-first dual-layer format", () => {
       width: 1200,
     });
 
-    expect(reopened.getNode("text-none")).toMatchObject({
+    expect(reopened.nodes.get("text-none")).toMatchObject({
       characterStyles: [{ kerning: 40 }, { baselineShift: 120 }],
       text: "STRAIGHT",
       tracking: 25,
       warp: { kind: "none" },
     });
-    expect(reopened.getNode("text-arch")).toMatchObject({
+    expect(reopened.nodes.get("text-arch")).toMatchObject({
       text: "ARCHED",
       warp: { bend: 0.55, kind: "arch" },
     });
-    expect(reopened.getNode("text-wave")).toMatchObject({
+    expect(reopened.nodes.get("text-wave")).toMatchObject({
       text: "WAVEY",
       warp: { amplitude: 32, cycles: 1.5, kind: "wave" },
     });
-    expect(reopened.getNode("text-slant")).toMatchObject({
+    expect(reopened.nodes.get("text-slant")).toMatchObject({
       text: "SLANTED",
       warp: { kind: "slant", rise: -140 },
     });
-    expect(reopened.getNode("text-circle")).toMatchObject({
+    expect(reopened.nodes.get("text-circle")).toMatchObject({
       text: "CIRCULAR",
       warp: {
         inverted: true,
@@ -377,25 +377,25 @@ describe("SVG-first dual-layer format", () => {
         sweepDeg: 135,
       },
     });
-    expect(reopened.getNode("text-arch")?.effects).toEqual(textArch.effects);
-    expect(reopened.getNode("text-arch")?.appearance).toEqual(
+    expect(reopened.nodes.get("text-arch")?.effects).toEqual(textArch.effects);
+    expect(reopened.nodes.get("text-arch")?.appearance).toEqual(
       textArch.appearance
     );
-    expect(reopened.getNode("vec-bool")).toMatchObject({
+    expect(reopened.nodes.get("vec-bool")).toMatchObject({
       name: "Boolean Badge",
       opacity: 0.9,
       pathComposition: "subtract",
     });
-    expect(reopened.getNode("vec-path-a")).toMatchObject({
+    expect(reopened.nodes.get("vec-path-a")).toMatchObject({
       contours: boolPathA.contours,
       parentId: "vec-bool",
     });
-    expect(reopened.getNode("vec-path-b")).toMatchObject({
+    expect(reopened.nodes.get("vec-path-b")).toMatchObject({
       contours: boolPathB.contours,
       fillRule: "evenodd",
       parentId: "vec-bool",
     });
-    expect(reopened.getNode("img-cropped")).toMatchObject({
+    expect(reopened.nodes.get("img-cropped")).toMatchObject({
       baseHeight: 300,
       baseWidth: 400,
       baseX: -40,
@@ -410,7 +410,7 @@ describe("SVG-first dual-layer format", () => {
       writableX: -40,
       writableY: -30,
     });
-    expect(reopened.getNode("img-cropped")?.mask).toMatchObject({
+    expect(reopened.nodes.get("img-cropped")?.mask).toMatchObject({
       bounds: { height: 2, width: 2, x: 4, y: 6 },
       density: 0.8,
       enabled: true,
@@ -448,7 +448,7 @@ describe("SVG-first dual-layer format", () => {
     const result = await reopened.loadSvgDocument(aiEditedSvg);
 
     expect(result.rehydratedFromSourceIds).toContain("hero-text");
-    expect(reopened.getNode("hero-text")).toMatchObject({
+    expect(reopened.nodes.get("hero-text")).toMatchObject({
       text: "UPDATED",
       warp: { bend: 1.15, kind: "arch" },
     });
@@ -496,7 +496,7 @@ describe("SVG-first dual-layer format", () => {
       { nodeId: "badge-shape", nodeType: "shape" },
     ]);
     // Preserved as an editable vector path rather than crashing or silently reverting.
-    expect(reopened.nodes.some((node) => node.type === "path")).toBe(true);
+    expect(reopened.nodes.all.some((node) => node.type === "path")).toBe(true);
   });
 
   test("permissive hydration: appending a raw <polygon> without punch:* loads alongside live warped text", async () => {
@@ -529,13 +529,13 @@ describe("SVG-first dual-layer format", () => {
 
     expect(result.isPunchPressSvg).toBe(true);
     expect(result.permissiveImportedCount).toBeGreaterThanOrEqual(1);
-    expect(reopened.getNode("warped-title")).toMatchObject({
+    expect(reopened.nodes.get("warped-title")).toMatchObject({
       parentId: "frame-mixed",
       text: "LIVE",
       warp: { bend: 0.6, kind: "arch" },
     });
 
-    const importedPaths = reopened.nodes.filter(
+    const importedPaths = reopened.nodes.all.filter(
       (node) => node.type === "path" && node.parentId === "frame-mixed"
     );
     expect(importedPaths.length).toBe(1);
@@ -566,7 +566,7 @@ describe("SVG-first dual-layer format", () => {
 
     // 2. Open on a machine WITHOUT that font installed.
     const missingFontEditor = new Editor();
-    missingFontEditor.applyLocalFontCatalog({
+    missingFontEditor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [],
       state: "ready",
@@ -575,7 +575,7 @@ describe("SVG-first dual-layer format", () => {
     expect(loadResult.missingFonts.length).toBe(1);
 
     // Edit another shape and press Cmd+S (saveDocumentSvgAsync) -> MUST NOT THROW!
-    missingFontEditor.addShapeNode({ x: 200, y: 200 });
+    missingFontEditor.nodes.addShape({ x: 200, y: 200 });
     const resavedSvg = await missingFontEditor.saveDocumentSvgAsync();
 
     expect(resavedSvg).toContain(originalBakedPath as string);
@@ -643,11 +643,11 @@ describe("SVG-first dual-layer format", () => {
     const recoveredEditor = new Editor();
     recoveredEditor.loadSnapshot(restoredSnapshot);
 
-    expect(recoveredEditor.getNode("live-text")).toMatchObject({
+    expect(recoveredEditor.nodes.get("live-text")).toMatchObject({
       text: "RECOVER ME",
       warp: { amplitude: 20, cycles: 2, kind: "wave" },
     });
-    expect(recoveredEditor.getNode("logo-img")).toMatchObject({
+    expect(recoveredEditor.nodes.get("logo-img")).toMatchObject({
       src: PNG_1X1,
     });
   });

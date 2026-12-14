@@ -53,7 +53,7 @@ const isCanvasNodeHit = (
   nodeId: string,
   canvasPoint: { x: number; y: number }
 ) => {
-  return editor.hitTestNodePoint(nodeId, canvasPoint);
+  return editor.nodes.hitTestPoint(nodeId, canvasPoint);
 };
 
 const isChildPathNodeHit = (
@@ -61,7 +61,7 @@ const isChildPathNodeHit = (
   node: PathNodeDocument,
   canvasPoint: { x: number; y: number }
 ) => {
-  return editor.hitTestNodePoint(node.id, canvasPoint);
+  return editor.nodes.hitTestPoint(node.id, canvasPoint);
 };
 
 const getVectorChildPathNodeIdAtPoint = (
@@ -69,9 +69,9 @@ const getVectorChildPathNodeIdAtPoint = (
   nodeId: string,
   canvasPoint: { x: number; y: number }
 ) => {
-  const childPathNodes = editor
-    .getChildNodeIds(nodeId)
-    .map((childNodeId) => editor.getNode(childNodeId))
+  const childPathNodes = editor.nodes
+    .getChildIds(nodeId)
+    .map((childNodeId) => editor.nodes.get(childNodeId))
     .filter((childNode): childNode is PathNodeDocument => {
       return childNode?.type === "path";
     })
@@ -91,14 +91,14 @@ const getDescendantLeafNodeIdAtPoint = (
   nodeId: string,
   canvasPoint: { x: number; y: number }
 ) => {
-  const descendantLeafNodeIds = editor
-    .getDescendantLeafNodeIds(nodeId)
+  const descendantLeafNodeIds = editor.nodes
+    .getDescendantLeafIds(nodeId)
     .reverse();
 
   for (const descendantNodeId of descendantLeafNodeIds) {
     if (
-      editor.isNodeEffectivelyVisible(descendantNodeId) &&
-      editor.hitTestNodePoint(descendantNodeId, canvasPoint)
+      editor.nodes.isEffectivelyVisible(descendantNodeId) &&
+      editor.nodes.hitTestPoint(descendantNodeId, canvasPoint)
     ) {
       return descendantNodeId;
     }
@@ -157,7 +157,7 @@ export const getCanvasDeepLeafNodeIdAtPoint = (
 
   for (const nodeElement of getCanvasNodeElementsAtPoint(clientX, clientY)) {
     const nodeId = nodeElement.dataset.nodeId;
-    const node = nodeId ? editor.getNode(nodeId) : null;
+    const node = nodeId ? editor.nodes.get(nodeId) : null;
 
     if (nodeId && (node?.type === "group" || node?.type === "vector")) {
       const childPathNodeId = getDescendantLeafNodeIdAtPoint(

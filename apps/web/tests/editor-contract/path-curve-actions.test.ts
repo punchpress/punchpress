@@ -98,11 +98,11 @@ describe("path curve actions", () => {
     const pending = { editor: first, nodeIds: ["red", "blue"] };
 
     expect(confirmMergeCurves(second, pending)).toBe(false);
-    expect(second.nodes).toHaveLength(2);
-    expect(first.nodes).toHaveLength(2);
+    expect(second.nodes.all).toHaveLength(2);
+    expect(first.nodes.all).toHaveLength(2);
     expect(confirmMergeCurves(first, pending)).toBe(true);
-    expect(first.nodes).toHaveLength(1);
-    expect(second.nodes).toHaveLength(2);
+    expect(first.nodes.all).toHaveLength(1);
+    expect(second.nodes.all).toHaveLength(2);
   });
 
   test("mixed styles are disclosed before merging, and merge remains one style through Separate", () => {
@@ -127,17 +127,26 @@ describe("path curve actions", () => {
     editor.selection.set(["red", "blue"]);
 
     expect(editor.hasMixedCurveStyles()).toBe(true);
-    expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#0000ff"]);
+    expect(editor.nodes.all.map(getStrokeColor)).toEqual([
+      "#ff0000",
+      "#0000ff",
+    ]);
 
     expect(editor.mergeCurves()).toBe(true);
-    expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000"]);
+    expect(editor.nodes.all.map(getStrokeColor)).toEqual(["#ff0000"]);
 
     expect(editor.separateCurves()).toBe(true);
-    expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#ff0000"]);
+    expect(editor.nodes.all.map(getStrokeColor)).toEqual([
+      "#ff0000",
+      "#ff0000",
+    ]);
 
     editor.history.undo();
     editor.history.undo();
-    expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#0000ff"]);
+    expect(editor.nodes.all.map(getStrokeColor)).toEqual([
+      "#ff0000",
+      "#0000ff",
+    ]);
   });
 
   test("merge curves combines selected path nodes as one multi-contour path", () => {
@@ -163,9 +172,9 @@ describe("path curve actions", () => {
     expect(editor.hasMixedCurveStyles()).toBe(false);
     expect(editor.mergeCurves()).toBe(true);
 
-    const mergedPath = editor.getNode("left");
+    const mergedPath = editor.nodes.get("left");
 
-    expect(editor.nodes.map((node) => node.id)).toEqual(["left"]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual(["left"]);
     expect(editor.selection.ids).toEqual(["left"]);
     expect(mergedPath?.type).toBe("path");
     expect(mergedPath?.contours).toHaveLength(2);
@@ -188,9 +197,11 @@ describe("path curve actions", () => {
 
     expect(editor.separateCurves()).toBe(true);
 
-    expect(editor.nodes).toHaveLength(2);
-    expect(editor.nodes.map((node) => node.type)).toEqual(["path", "path"]);
-    expect(editor.nodes.map((node) => node.contours.length)).toEqual([1, 1]);
+    expect(editor.nodes.all).toHaveLength(2);
+    expect(editor.nodes.all.map((node) => node.type)).toEqual(["path", "path"]);
+    expect(editor.nodes.all.map((node) => node.contours.length)).toEqual([
+      1, 1,
+    ]);
     expect(editor.selection.ids).toHaveLength(2);
   });
 
@@ -215,9 +226,9 @@ describe("path curve actions", () => {
 
     expect(editor.joinCurves()).toBe(true);
 
-    const joinedPath = editor.getNode("left");
+    const joinedPath = editor.nodes.get("left");
 
-    expect(editor.nodes.map((node) => node.id)).toEqual(["left"]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual(["left"]);
     expect(joinedPath?.contours).toHaveLength(1);
     expect(joinedPath?.contours[0]?.closed).toBe(false);
     expect(
@@ -241,7 +252,7 @@ describe("path curve actions", () => {
     editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
 
     expect(editor.closePathContour()).toBe(true);
-    expect(editor.getNode("path")?.contours[0]?.closed).toBe(true);
+    expect(editor.nodes.get("path")?.contours[0]?.closed).toBe(true);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
       segmentIndex: 0,

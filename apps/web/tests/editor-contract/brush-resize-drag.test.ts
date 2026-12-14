@@ -12,7 +12,7 @@ describe("Brush resize drag", () => {
     const editor = new Editor();
     editor.setActiveTool("eraser");
     editor.setBrushSettings({ size: 24 }, "eraser");
-    const nodeCount = editor.nodes.length;
+    const nodeCount = editor.nodes.all.length;
 
     const session = startResize(editor);
     expect(editor.brushResizeAnchor).toEqual({ x: 100, y: 100 });
@@ -28,7 +28,7 @@ describe("Brush resize drag", () => {
 
     expect(editor.getBrushToolSettings("eraser")?.size).toBe(624);
     expect(editor.brushResizeAnchor).toBeNull();
-    expect(editor.nodes.length).toBe(nodeCount);
+    expect(editor.nodes.all.length).toBe(nodeCount);
   });
 
   test("cancelling a resize drag restores the starting size", () => {

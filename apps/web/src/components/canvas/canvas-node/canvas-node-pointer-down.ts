@@ -82,7 +82,7 @@ export const handleCanvasNodePointerDown = ({
       nodeId,
       event
     );
-    const node = interactionNodeId ? editor.getNode(interactionNodeId) : null;
+    const node = interactionNodeId ? editor.nodes.get(interactionNodeId) : null;
 
     if (!(interactionNodeId && node)) {
       clearSelectionFromUnpaintedNodeHit({
@@ -122,7 +122,7 @@ export const handleCanvasNodePointerDown = ({
     }
 
     const nodeEditCapabilities =
-      editor.getNodeEditCapabilities(interactionNodeId);
+      editor.nodes.getEditCapabilities(interactionNodeId);
     const canDragWithActiveTool =
       activeTool === "pointer" ||
       Boolean(
@@ -131,7 +131,7 @@ export const handleCanvasNodePointerDown = ({
         nodeEditCapabilities?.pathEditingOverlayMode === "keep-transform"
       );
     const interactionSelectionTargetNodeId =
-      editor.getSelectionTargetNodeId(interactionNodeId) || interactionNodeId;
+      editor.nodes.getSelectionTargetId(interactionNodeId) || interactionNodeId;
     const isInteractionSelectionTargetSelected = editor.selection.isSelected(
       interactionSelectionTargetNodeId
     );

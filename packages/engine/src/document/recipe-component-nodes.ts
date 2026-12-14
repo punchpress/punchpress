@@ -148,7 +148,7 @@ const recenterInsertedGroup = (
   targetCenter: Point,
   attempt = 0
 ) => {
-  if (!editor.getNode(groupId)) {
+  if (!editor.nodes.get(groupId)) {
     return;
   }
 
@@ -202,7 +202,7 @@ export const insertComponentNodes = (
     ? { ...groupNode, ...parentPatch }
     : groupNode;
 
-  editor.insertNodes([insertedGroup, ...rest]);
+  editor.nodes.insert([insertedGroup, ...rest]);
 
   if (targetCenter) {
     recenterInsertedGroup(editor, insertedGroup.id, targetCenter);

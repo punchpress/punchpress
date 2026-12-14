@@ -10,8 +10,8 @@ const setupScene = async (page) => {
 
   return page.evaluate((anchorId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const anchor = editor.getNodeSelectionFrame(anchorId).bounds;
-    editor.addShapeNode(
+    const anchor = editor.nodes.getSelectionFrame(anchorId).bounds;
+    editor.nodes.addShape(
       { x: anchor.maxX + 120, y: anchor.maxY + 80 },
       "polygon"
     );
@@ -19,7 +19,7 @@ const setupScene = async (page) => {
 
     return {
       anchor,
-      moving: editor.getNodeSelectionFrame(movingId).bounds,
+      moving: editor.nodes.getSelectionFrame(movingId).bounds,
       movingId,
       zoom: editor.viewport.zoom,
     };
@@ -28,7 +28,7 @@ const setupScene = async (page) => {
 
 const getMinX = (page, nodeId) => {
   return page.evaluate((id) => {
-    return window.__PUNCHPRESS_EDITOR__.getNodeSelectionFrame(id).bounds.minX;
+    return window.__PUNCHPRESS_EDITOR__.nodes.getSelectionFrame(id).bounds.minX;
   }, nodeId);
 };
 

@@ -101,7 +101,7 @@ describe("group shadows", () => {
       square("a", "g", 100, 100),
       square("b", "g", 300, 100, { effects: [shadow({ x: 20, y: 0 })] }),
     ]);
-    const layer = findLayer(editor.getRenderTree().items, "g");
+    const layer = findLayer(editor.nodes.getRenderTree().items, "g");
 
     expect(layer?.effects?.effects).toHaveLength(1);
 
@@ -122,7 +122,7 @@ describe("group shadows", () => {
       group("plain", "root"),
       square("b", "plain", 1000, 100),
     ]);
-    const tree = editor.getRenderTree().items;
+    const tree = editor.nodes.getRenderTree().items;
 
     expect(findLayer(tree, "art")?.clip).toMatchObject({ width: 800 });
     expect(findLayer(tree, "bare")?.clip).toMatchObject({
@@ -139,7 +139,7 @@ describe("group shadows", () => {
       group("g", "root", { effects: [shadow()] }),
       square("a", "g", 100, 100),
     ]);
-    const layer = findLayer(editor.getRenderTree().items, "g");
+    const layer = findLayer(editor.nodes.getRenderTree().items, "g");
 
     editor.selection.preview.setDrag({
       delta: { x: 500, y: 0 },
@@ -148,7 +148,10 @@ describe("group shadows", () => {
       nodeIds: ["a"],
     });
 
-    const preview = editor.getLayerPreviewEffects("g", layer?.effects ?? null);
+    const preview = editor.nodes.getLayerPreviewEffects(
+      "g",
+      layer?.effects ?? null
+    );
 
     expect(preview?.ink.maxX).toBeGreaterThanOrEqual(650);
     editor.selection.preview.setDrag(null);
@@ -162,7 +165,7 @@ describe("group shadows", () => {
       group("still", "root", { effects: [shadow()] }),
       square("b", "still", 400, 100),
     ]);
-    const items = editor.getRenderTree().items;
+    const items = editor.nodes.getRenderTree().items;
     const outer = findLayer(items, "outer")?.effects ?? null;
     const still = findLayer(items, "still")?.effects ?? null;
     const nodeIdSet = new Set(["a"]);
@@ -176,14 +179,14 @@ describe("group shadows", () => {
     };
 
     drag(500);
-    expect(editor.getLayerPreviewEffects("outer", outer)?.ink.maxX).toBe(
+    expect(editor.nodes.getLayerPreviewEffects("outer", outer)?.ink.maxX).toBe(
       (outer?.ink.maxX ?? 0) + 512
     );
-    expect(editor.getLayerPreviewEffects("still", still)).toBe(still);
+    expect(editor.nodes.getLayerPreviewEffects("still", still)).toBe(still);
 
     // Later frames of the same gesture reuse the previewed ancestry.
     drag(1100);
-    expect(editor.getLayerPreviewEffects("outer", outer)?.ink.maxX).toBe(
+    expect(editor.nodes.getLayerPreviewEffects("outer", outer)?.ink.maxX).toBe(
       (outer?.ink.maxX ?? 0) + 1536
     );
     editor.selection.preview.setDrag(null);
@@ -214,8 +217,8 @@ describe("group shadows", () => {
       scale: 2,
     });
 
-    expect(editor.getNode("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
-    expect(editor.getNode("g")?.effects?.[0]).toMatchObject({
+    expect(editor.nodes.get("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
+    expect(editor.nodes.get("g")?.effects?.[0]).toMatchObject({
       blur: 8,
       x: 16,
       y: 16,
@@ -223,12 +226,12 @@ describe("group shadows", () => {
 
     editor.selection.transform.rotateBy({ deltaRotation: 90 });
 
-    const rotated = editor.getNode("g")?.effects?.[0];
+    const rotated = editor.nodes.get("g")?.effects?.[0];
 
     expect(rotated?.x).toBeCloseTo(-16);
     expect(rotated?.y).toBeCloseTo(16);
     // The shape's own shadow is node-local: its rotation carries it.
-    expect(editor.getNode("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
+    expect(editor.nodes.get("a")?.effects?.[0]).toMatchObject({ x: 16, y: 16 });
   });
 
   test("export keeps an outer group's shadow over nested groups", async () => {
@@ -275,11 +278,11 @@ describe("group shadows", () => {
       },
     ]);
 
-    editor.updateNodes(["v"], () => ({ effects: [shadow()] }));
+    editor.nodes.updateMany(["v"], () => ({ effects: [shadow()] }));
 
     const presentation = getLeafEffectPresentation(
-      editor.getNode("v"),
-      editor.getNodeRenderGeometry("v")
+      editor.nodes.get("v"),
+      editor.nodes.getRenderGeometry("v")
     );
 
     // The 100-unit child scaled 3× about its center spans -100..200.
@@ -292,7 +295,7 @@ describe("group shadows", () => {
       group("g", "root", { effects: [shadow({ blur: 4 })] }),
       square("a", "g", 100, 100),
     ]);
-    const layer = findLayer(editor.getRenderTree().items, "g");
+    const layer = findLayer(editor.nodes.getRenderTree().items, "g");
 
     editor.selection.preview.setDrag({
       effectiveNodeIdSet: new Set(["a"]),
@@ -301,7 +304,10 @@ describe("group shadows", () => {
       resize: { anchorCanvas: { x: 50, y: 50 }, scale: 2 },
     });
 
-    const preview = editor.getLayerPreviewEffects("g", layer?.effects ?? null);
+    const preview = editor.nodes.getLayerPreviewEffects(
+      "g",
+      layer?.effects ?? null
+    );
 
     expect(preview?.effects[0]).toMatchObject({ blur: 8, x: 16, y: 16 });
     editor.selection.preview.setDrag(null);

@@ -89,7 +89,7 @@ export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
 export const getFillColorState = (editor: Editor): OptionState | null => {
   const nodeIds = getAppearanceTargetNodeIds(editor, editor.selection.ids);
   const fills = nodeIds.map((nodeId) => {
-    return getNodeAppearance(editor.getNode(nodeId)).fills[0];
+    return getNodeAppearance(editor.nodes.get(nodeId)).fills[0];
   });
 
   if (

@@ -116,7 +116,7 @@ const clickPenNode = (
   nodeId: string,
   point: { x: number; y: number }
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     throw new Error(
@@ -285,7 +285,7 @@ const getSelectedPathNode = (editor: Editor) => {
 };
 
 const getPathNode = (editor: Editor, nodeId = editor.pathEditingNodeId) => {
-  const node = nodeId ? editor.getNode(nodeId) : null;
+  const node = nodeId ? editor.nodes.get(nodeId) : null;
 
   if (node?.type !== "path") {
     throw new Error("Expected a path node.");
@@ -295,13 +295,13 @@ const getPathNode = (editor: Editor, nodeId = editor.pathEditingNodeId) => {
 };
 
 const getRootPathCount = (editor: Editor) => {
-  return editor.nodes.filter((node) => {
+  return editor.nodes.all.filter((node) => {
     return node.type === "path" && node.parentId === "root";
   }).length;
 };
 
 const getRootPathIds = (editor: Editor) => {
-  return editor.nodes
+  return editor.nodes.all
     .filter((node) => node.type === "path" && node.parentId === "root")
     .map((node) => node.id);
 };
@@ -411,7 +411,7 @@ describe("vector pen authoring", () => {
 
     clickPen(editor, { x: 260, y: 180 });
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
@@ -453,7 +453,7 @@ describe("vector pen authoring", () => {
 
     const node = getPathNode(editor, nodeId);
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.activeTool).toBe("pen");
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({
@@ -581,7 +581,7 @@ describe("vector pen authoring", () => {
     editor.setActiveTool("pen");
 
     const node = getPathNode(editor, "open-vector-node");
-    const bbox = editor.getNodeGeometry("open-vector-node")?.bbox;
+    const bbox = editor.nodes.getGeometry("open-vector-node")?.bbox;
 
     if (!bbox) {
       throw new Error("Expected an editable path node for pen point toggle.");
@@ -822,7 +822,7 @@ describe("vector pen authoring", () => {
 
     const continuedNode = getPathNode(editor, nodeId);
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(continuedNode.segments).toHaveLength(3);
     expect(continuedNode.segments[2]?.point).toEqual({
       x: 200,
@@ -856,7 +856,7 @@ describe("vector pen authoring", () => {
 
     const continuedNode = getPathNode(editor, nodeId);
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(continuedNode.segments).toHaveLength(3);
     expect(continuedNode.segments[2]?.point).toEqual({
       x: -40,
@@ -886,7 +886,7 @@ describe("vector pen authoring", () => {
 
     const continuedNode = getPathNode(editor, nodeId);
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
@@ -1041,7 +1041,7 @@ describe("vector pen authoring", () => {
 
     clickPen(editor, { x: 272, y: 140 });
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
@@ -1065,7 +1065,7 @@ describe("vector pen authoring", () => {
 
     const node = getPathNode(editor, nodeId);
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(node.segments).toHaveLength(2);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
@@ -1083,7 +1083,7 @@ describe("vector pen authoring", () => {
     editor.setActiveTool("pen");
 
     const session = editor.dispatchNodePointerDown({
-      node: editor.getNode("vector-node"),
+      node: editor.nodes.get("vector-node"),
       point: { x: 420, y: 220 },
     });
 
@@ -1100,7 +1100,7 @@ describe("vector pen authoring", () => {
       })
     ).toBe(true);
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[1] : null;
 
     expect(node?.type).toBe("path");
@@ -1121,8 +1121,8 @@ describe("vector pen authoring", () => {
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
-    const vectorNode = editor.getNode("vector-node");
-    const bbox = editor.getNodeGeometry("vector-node")?.bbox;
+    const vectorNode = editor.nodes.get("vector-node");
+    const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
 
     if (!(vectorNode?.type === "path" && bbox)) {
       throw new Error("Expected vector geometry for off-center insertion.");
@@ -1144,7 +1144,7 @@ describe("vector pen authoring", () => {
     };
 
     const session = editor.dispatchNodePointerDown({
-      node: editor.getNode("vector-node"),
+      node: editor.nodes.get("vector-node"),
       point: quarterPoint,
     });
 
@@ -1161,7 +1161,7 @@ describe("vector pen authoring", () => {
       })
     ).toBe(true);
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[1] : null;
 
     expect(node?.type).toBe("path");
@@ -1182,8 +1182,8 @@ describe("vector pen authoring", () => {
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
-    const vectorNode = editor.getNode("vector-node");
-    const bbox = editor.getNodeGeometry("vector-node")?.bbox;
+    const vectorNode = editor.nodes.get("vector-node");
+    const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
 
     if (!(vectorNode?.type === "path" && bbox)) {
       throw new Error("Expected vector geometry for insert hover.");
@@ -1238,8 +1238,8 @@ describe("vector pen authoring", () => {
     editor.startPathEditing("vector-node");
     editor.setActiveTool("pen");
 
-    const vectorNode = editor.getNode("vector-node");
-    const bbox = editor.getNodeGeometry("vector-node")?.bbox;
+    const vectorNode = editor.nodes.get("vector-node");
+    const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
 
     if (!(vectorNode?.type === "path" && bbox)) {
       throw new Error("Expected vector geometry for dragged insertion.");
@@ -1265,7 +1265,7 @@ describe("vector pen authoring", () => {
     };
 
     const session = editor.dispatchNodePointerDown({
-      node: editor.getNode("vector-node"),
+      node: editor.nodes.get("vector-node"),
       point: quarterPoint,
     });
 
@@ -1293,7 +1293,7 @@ describe("vector pen authoring", () => {
       })
     ).toBe(true);
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[1] : null;
 
     expect(node?.type).toBe("path");
@@ -1346,7 +1346,7 @@ describe("vector pen authoring", () => {
 
     clickPen(editor, { x: 120, y: 140 });
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
     expect(editor.activeTool).toBe("pen");
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({

@@ -610,7 +610,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          const node = window.__PUNCHPRESS_EDITOR__?.getNode("artboard-node");
+          const node = window.__PUNCHPRESS_EDITOR__?.nodes.get("artboard-node");
 
           return {
             background: node?.background || null,
@@ -638,7 +638,7 @@ test(
     const widthInput = getSection(page, "Frame").getByRole("textbox").nth(0);
     const getWidth = () =>
       page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.getNode("artboard-node")?.width;
+        return window.__PUNCHPRESS_EDITOR__?.nodes.get("artboard-node")?.width;
       });
 
     await expect(widthInput).toHaveValue("340");

@@ -66,7 +66,7 @@ const getContiguityViolations = (nodes: { id: string; parentId: string }[]) => {
   return violations;
 };
 
-const ids = (editor: Editor) => editor.nodes.map((node) => node.id);
+const ids = (editor: Editor) => editor.nodes.all.map((node) => node.id);
 
 describe("group contiguity", () => {
   test("loading interleaved nodes canonicalizes subtree order and keeps sibling order", () => {
@@ -82,7 +82,7 @@ describe("group contiguity", () => {
       ] as never);
 
     expect(ids(editor)).toEqual(["g", "a", "b", "x"]);
-    expect(getContiguityViolations(editor.nodes)).toEqual([]);
+    expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
   });
 
   test("creating a snapshot canonicalizes node order", () => {
@@ -107,10 +107,10 @@ describe("group contiguity", () => {
     editor
       .getState()
       .loadNodes([artboard("art"), shape("a", "art"), shape("x")] as never);
-    editor.insertNodes([shape("b", "art")] as never);
+    editor.nodes.insert([shape("b", "art")] as never);
 
     expect(ids(editor)).toEqual(["art", "a", "b", "x"]);
-    expect(getContiguityViolations(editor.nodes)).toEqual([]);
+    expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
   });
 
   test("reparenting, grouping, ungrouping, and undo keep subtrees contiguous", () => {
@@ -126,17 +126,17 @@ describe("group contiguity", () => {
         shape("y"),
       ] as never);
 
-    editor.moveNodeToParent("y", "art");
-    expect(getContiguityViolations(editor.nodes)).toEqual([]);
+    editor.nodes.moveToParent("y", "art");
+    expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
 
     editor.selection.set(["a", "y"]);
-    editor.groupSelected();
-    expect(getContiguityViolations(editor.nodes)).toEqual([]);
+    editor.nodes.group();
+    expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
 
     const groupId = editor.selection.ids[0];
 
-    editor.ungroup(groupId);
-    expect(getContiguityViolations(editor.nodes)).toEqual([]);
+    editor.nodes.ungroup(groupId);
+    expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
 
     const afterUngroup = ids(editor);
 
@@ -184,7 +184,7 @@ describe("group contiguity", () => {
     }[] = [];
 
     for (let step = 0; step < 300; step += 1) {
-      const nodes = editor.nodes;
+      const nodes = editor.nodes.all;
       const leafIds = nodes
         .filter((node) => node.type === "shape")
         .map((node) => node.id);
@@ -200,42 +200,42 @@ describe("group contiguity", () => {
       switch (Math.floor(random() * 11)) {
         case 0:
           created += 1;
-          editor.insertNodes([
+          editor.nodes.insert([
             shape(`n${created}`, pick(containerIds)),
           ] as never);
           break;
         case 1:
           if (leafIds.length > 0) {
-            editor.moveNodeToParent(pick(leafIds), pick(containerIds));
+            editor.nodes.moveToParent(pick(leafIds), pick(containerIds));
           }
           break;
         case 2:
           if (leafIds.length > 1) {
             editor.selection.set([pick(leafIds), pick(leafIds)]);
-            editor.groupSelected();
+            editor.nodes.group();
           }
           break;
         case 3: {
           const groups = nodes.filter((node) => node.type === "group");
 
           if (groups.length > 0) {
-            editor.ungroup(pick(groups).id);
+            editor.nodes.ungroup(pick(groups).id);
           }
           break;
         }
         case 4:
           if (leafIds.length > 0) {
-            editor.bringToFront(pick(leafIds));
+            editor.nodes.bringToFront(pick(leafIds));
           }
           break;
         case 5:
           if (leafIds.length > 0) {
-            editor.sendToBack(pick(leafIds));
+            editor.nodes.sendToBack(pick(leafIds));
           }
           break;
         case 6:
           if (leafIds.length > 0) {
-            editor.duplicate(pick(leafIds));
+            editor.nodes.duplicate(pick(leafIds));
           }
           break;
         case 7:
@@ -247,7 +247,7 @@ describe("group contiguity", () => {
         case 8:
           if (leafIds.length > 2) {
             editor.selection.set([pick(leafIds)]);
-            editor.deleteSelected();
+            editor.nodes.deleteSelected();
           }
           break;
         case 9: {
@@ -284,9 +284,9 @@ describe("group contiguity", () => {
           editor.history.redo();
       }
 
-      expect(getContiguityViolations(editor.nodes)).toEqual([]);
+      expect(getContiguityViolations(editor.nodes.all)).toEqual([]);
       expect(before.length).toBeGreaterThan(0);
-      expect(new Set(ids(editor)).size).toBe(editor.nodes.length);
+      expect(new Set(ids(editor)).size).toBe(editor.nodes.all.length);
     }
 
     expect(undoRoundTripsVerified).toBeGreaterThan(0);
@@ -300,14 +300,14 @@ describe("group contiguity", () => {
       .getState()
       .loadNodes([group("g"), shape("a", "g"), shape("x")] as never);
 
-    const before = editor.nodes;
+    const before = editor.nodes.all;
 
-    editor.updateNode("x", { opacity: 0.5 });
-    expect(editor.nodes).not.toBe(before);
+    editor.nodes.update("x", { opacity: 0.5 });
+    expect(editor.nodes.all).not.toBe(before);
 
-    const after = editor.nodes;
+    const after = editor.nodes.all;
 
     editor.getState().setFocusedGroupId("g");
-    expect(editor.nodes).toBe(after);
+    expect(editor.nodes.all).toBe(after);
   });
 });

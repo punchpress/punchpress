@@ -12,7 +12,7 @@ import { TextPathHandles } from "./path-guide-handles";
 import type { TextPathGuideData } from "./path-handle-math";
 
 type TextPathOverlayState = NonNullable<
-  ReturnType<Editor["getTextPathOverlayState"]>
+  ReturnType<Editor["nodes"]["getTextPathOverlayState"]>
 >;
 
 const getTextPathGuideRenderState = (
@@ -68,7 +68,7 @@ export const CanvasTextPathGuides = ({
 }) => {
   const editor = useEditor();
   const overlayState = useEditorSurfaceValue((activeEditor) =>
-    activeEditor.getTextPathOverlayState()
+    activeEditor.nodes.getTextPathOverlayState()
   );
   const nodeId = overlayState?.node.id || null;
   const isPathEditing = Boolean(overlayState?.isPathEditing);
@@ -79,12 +79,12 @@ export const CanvasTextPathGuides = ({
         return;
       }
 
-      editor.registerNodeTransformElement(nodeId, element);
+      editor.nodes.registerTransformElement(nodeId, element);
       editor.onViewportChange?.();
 
       return () => {
-        if (editor.getNodeTransformElement(nodeId) === element) {
-          editor.registerNodeTransformElement(nodeId, null);
+        if (editor.nodes.getTransformElement(nodeId) === element) {
+          editor.nodes.registerTransformElement(nodeId, null);
           editor.onViewportChange?.();
         }
       };

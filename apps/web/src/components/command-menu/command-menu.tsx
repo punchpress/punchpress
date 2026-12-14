@@ -159,11 +159,11 @@ export const CommandMenu = () => {
         src: importedAsset.dataUrl,
         targetCenter,
       });
-      const shouldFocusImportedImage = editor.nodes.every(
+      const shouldFocusImportedImage = editor.nodes.all.every(
         (node: { type: string }) => node.type === "empty"
       );
 
-      editor.insertNodes([imageNode], { at: targetCenter });
+      editor.nodes.insert([imageNode], { at: targetCenter });
 
       if (shouldFocusImportedImage) {
         editor.viewport.scheduleFocus([imageNode.id]);

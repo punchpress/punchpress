@@ -101,8 +101,8 @@ const createTextNode = ({ fontSize, id, text, tracking }) => {
 
 const getTranslateXs = (editor: Editor, nodeId: string) => {
   return (
-    editor
-      .getNodeGeometry(nodeId)
+    editor.nodes
+      .getGeometry(nodeId)
       ?.paths.map((path) => {
         const match = path.transform?.match(TRANSLATE_X_PATTERN);
         return match ? Number.parseFloat(match[1]) : null;
@@ -115,7 +115,7 @@ describe("Editor text tracking", () => {
   test("resolves tracking relative to font size instead of raw pixels", () => {
     const editor = new Editor();
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...FONT, id: "arialmt" }],
       state: "ready",
@@ -178,7 +178,7 @@ describe("Editor text tracking", () => {
       tracking: TEXT_TRACKING_RANGE.min,
     });
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...FONT, id: "arialmt" }],
       state: "ready",
@@ -200,7 +200,7 @@ describe("Editor text tracking", () => {
     const centerGaps = centerXs.slice(1).map((centerX, index) => {
       return centerX - (centerXs[index] ?? 0);
     });
-    const geometry = editor.getNodeGeometry(node.id);
+    const geometry = editor.nodes.getGeometry(node.id);
     const centerX = geometry?.bbox
       ? (geometry.bbox.minX + geometry.bbox.maxX) / 2
       : null;
@@ -233,7 +233,7 @@ describe("Editor text tracking", () => {
       scale: 1.5,
     });
 
-    expect(editor.getNode(node.id)?.fontSize).toBeCloseTo(180, 2);
-    expect(editor.getNode(node.id)?.tracking).toBe(250);
+    expect(editor.nodes.get(node.id)?.fontSize).toBeCloseTo(180, 2);
+    expect(editor.nodes.get(node.id)?.tracking).toBe(250);
   });
 });

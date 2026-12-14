@@ -76,7 +76,10 @@ export const connectAgent = async (syncUrl: string, room: string) => {
 };
 
 export const nodeExists = (page: Page, id: string) =>
-  page.evaluate((nodeId) => !!window.__PUNCHPRESS_EDITOR__.getNode(nodeId), id);
+  page.evaluate(
+    (nodeId) => !!window.__PUNCHPRESS_EDITOR__.nodes.get(nodeId),
+    id
+  );
 
 // Wide side padding keeps the nodes clear of the docked panels.
 export const focusNodes = (page: Page, ids: string[]) =>

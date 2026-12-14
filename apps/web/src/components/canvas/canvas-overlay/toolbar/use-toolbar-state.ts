@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 
 type EditorState = ReturnType<Editor["getState"]>;
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 type PathPointSelection = NonNullable<EditorState["pathEditingPoint"]>;
 
 const getPathPointKey = (point: PathPointSelection | null | undefined) => {
@@ -36,8 +36,8 @@ const getSelectedPathPointCornerControlKind = (
 const getVisibleSelectedNodeIds = (editor: Editor, state: EditorState) => {
   return state.selectedNodeIds.filter((nodeId) => {
     return (
-      editor.isNodeEffectivelyVisible(nodeId) &&
-      Boolean(editor.getNodeFrame(nodeId))
+      editor.nodes.isEffectivelyVisible(nodeId) &&
+      Boolean(editor.nodes.getFrame(nodeId))
     );
   });
 };
@@ -53,19 +53,19 @@ const getEditableToolbarNodeState = (
     };
   }
 
-  const selectedNode = editor.getNode(visibleSelectedNodeIds[0]);
+  const selectedNode = editor.nodes.get(visibleSelectedNodeIds[0]);
   const pathEditingTargetNodeId = selectedNode
     ? editor.getPathEditingEntryNodeId(selectedNode.id)
     : null;
   const editableNode =
     pathEditingTargetNodeId && pathEditingTargetNodeId !== selectedNode?.id
-      ? editor.getNode(pathEditingTargetNodeId)
+      ? editor.nodes.get(pathEditingTargetNodeId)
       : selectedNode;
 
   return {
     editableNode,
     selectedEditCapabilities: pathEditingTargetNodeId
-      ? editor.getNodeEditCapabilities(pathEditingTargetNodeId)
+      ? editor.nodes.getEditCapabilities(pathEditingTargetNodeId)
       : null,
   };
 };

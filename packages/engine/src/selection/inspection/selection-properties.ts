@@ -39,7 +39,7 @@ const buildVectorAggregateSelectionProperties = (
   editor: Editor,
   nodeId: string
 ): SelectionPropertiesState => {
-  const selectedNode = editor.getNode(nodeId);
+  const selectedNode = editor.nodes.get(nodeId);
   const selectedNodes = getVectorAggregatePropertyNodes(editor, nodeId);
   const properties = VECTOR_AGGREGATE_PROPERTY_IDS.reduce<
     Record<string, SelectionPropertyState>
@@ -145,7 +145,7 @@ const buildSelectionProperties = (
       selectedNodeIds
     );
     const selectedNodes = propertyTargetNodeIds
-      .map((nodeId) => editor.getNode(nodeId))
+      .map((nodeId) => editor.nodes.get(nodeId))
       .filter((node): node is NodeDocument => Boolean(node));
     const selectionColors = getSelectionColors(editor, selectedNodeIds);
     const selectedNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
@@ -163,7 +163,8 @@ const buildSelectionProperties = (
       return nextProperties;
     }, {});
     const hasPathGuide = Boolean(
-      selectedNode?.id && editor.getNodeEditCapabilities(selectedNode.id)?.guide
+      selectedNode?.id &&
+      editor.nodes.getEditCapabilities(selectedNode.id)?.guide
     );
 
     return {

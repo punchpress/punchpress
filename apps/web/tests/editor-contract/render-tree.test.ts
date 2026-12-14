@@ -57,7 +57,7 @@ describe("render tree", () => {
       },
     ] as never);
 
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
 
     expect(describeItems(tree.items)).toEqual([
       "art@0.8[shell:a,g@0.5[shell:b]]",
@@ -88,7 +88,9 @@ describe("render tree", () => {
         shape("h1", "hidden"),
       ] as never);
 
-    expect(describeItems(editor.getRenderTree().items)).toEqual(["shell:v"]);
+    expect(describeItems(editor.nodes.getRenderTree().items)).toEqual([
+      "shell:v",
+    ]);
   });
 
   test("dense groups collapse to one surface unless focus or editing is inside", () => {
@@ -105,24 +107,24 @@ describe("render tree", () => {
         ...leaves,
       ] as never);
 
-    expect(describeItems(editor.getRenderTree().items)).toEqual([
+    expect(describeItems(editor.nodes.getRenderTree().items)).toEqual([
       "outer@0.5[surface:outer]",
     ]);
 
     // Focus expands only the focused group; a dense ancestor stays one
     // surface. Editing a node expands every group on its path.
     editor.getState().setFocusedGroupId("inner");
-    expect(describeItems(editor.getRenderTree().items)).toEqual([
+    expect(describeItems(editor.nodes.getRenderTree().items)).toEqual([
       "outer@0.5[surface:outer]",
     ]);
 
     editor.getState().setFocusedGroupId("outer");
-    expect(editor.getRenderTree().placedNodeIds).toEqual(["inner"]);
+    expect(editor.nodes.getRenderTree().placedNodeIds).toEqual(["inner"]);
 
     editor.getState().setFocusedGroupId(null);
     editor.startPathEditing("s7");
 
-    const editing = editor.getRenderTree();
+    const editing = editor.nodes.getRenderTree();
 
     expect(editing.placedNodeIds).toHaveLength(301);
     expect(editing.placedNodeIds).not.toContain("outer");
@@ -159,7 +161,7 @@ describe("render tree", () => {
         ...leaves("held", 300),
       ] as never);
 
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
 
     expect(describeItems(tree.items).slice(0, 1)).toEqual([
       "dense@1[surface:dense]",
@@ -175,22 +177,22 @@ describe("render tree", () => {
       .getState()
       .loadNodes([group("g"), shape("a", "g"), shape("b", "g")] as never);
 
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
 
     editor.selection.setHoveredNode("a");
-    expect(editor.getRenderTree()).toBe(tree);
+    expect(editor.nodes.getRenderTree()).toBe(tree);
 
     // Leaf content edits repaint the leaf without re-placing every shell.
-    editor.updateNode("a", { opacity: 0.4 });
-    expect(editor.getRenderTree()).toBe(tree);
+    editor.nodes.update("a", { opacity: 0.4 });
+    expect(editor.nodes.getRenderTree()).toBe(tree);
 
-    editor.updateNode("g", { opacity: 0.5 });
-    const layerOpacityTree = editor.getRenderTree();
+    editor.nodes.update("g", { opacity: 0.5 });
+    const layerOpacityTree = editor.nodes.getRenderTree();
     expect(layerOpacityTree).not.toBe(tree);
 
-    editor.updateNode("b", { visible: false });
-    expect(editor.getRenderTree()).not.toBe(layerOpacityTree);
-    expect(editor.getRenderTree().placedNodeIds).toEqual(["a"]);
+    editor.nodes.update("b", { visible: false });
+    expect(editor.nodes.getRenderTree()).not.toBe(layerOpacityTree);
+    expect(editor.nodes.getRenderTree().placedNodeIds).toEqual(["a"]);
   });
 
   test("a dense group's layer survives an unrelated edit", () => {
@@ -208,12 +210,12 @@ describe("render tree", () => {
         shape("x", "other"),
       ] as never);
 
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
     const [denseLayer] = tree.items;
 
-    editor.updateNode("other", { opacity: 0.5 });
+    editor.nodes.update("other", { opacity: 0.5 });
 
-    const next = editor.getRenderTree();
+    const next = editor.nodes.getRenderTree();
 
     expect(next).not.toBe(tree);
     expect(next.items[0]).toBe(denseLayer);
@@ -233,14 +235,14 @@ describe("render tree", () => {
         shape("d", "g2"),
       ] as never);
 
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
     const [g1, g2] = tree.items;
 
     editor.selection.setFocusedGroup("g2");
     editor.selection.set(["c", "d"]);
-    editor.groupSelected();
+    editor.nodes.group();
 
-    const grouped = editor.getRenderTree();
+    const grouped = editor.nodes.getRenderTree();
 
     expect(grouped).not.toBe(tree);
     expect(grouped.items[0]).toBe(g1);
@@ -249,15 +251,20 @@ describe("render tree", () => {
 
     editor.history.undo();
 
-    const restored = editor.getRenderTree();
+    const restored = editor.nodes.getRenderTree();
 
     expect(restored.items[0]).toBe(g1);
     expect(describeItems(restored.items)).toEqual(describeItems(tree.items));
 
     // Paint order changes replace the placed ids.
-    editor.bringToFront("g1");
-    expect(editor.getRenderTree().placedNodeIds).toEqual(["c", "d", "a", "b"]);
-    expect(editor.getRenderTree().items[1]).toBe(g1);
+    editor.nodes.bringToFront("g1");
+    expect(editor.nodes.getRenderTree().placedNodeIds).toEqual([
+      "c",
+      "d",
+      "a",
+      "b",
+    ]);
+    expect(editor.nodes.getRenderTree().items[1]).toBe(g1);
   });
 
   test("masked nodes and clip groups become composites; their units stay mounted inside", () => {
@@ -290,7 +297,7 @@ describe("render tree", () => {
         shape("masked-leaf", "dense", { mask }),
       ] as never);
 
-    const items = describeItems(editor.getRenderTree().items);
+    const items = describeItems(editor.nodes.getRenderTree().items);
 
     // A clipped bottom child paints unclipped; the dense group keeps its
     // composite instead of collapsing to one surface.
@@ -304,9 +311,9 @@ describe("render tree", () => {
     editor.appearance.masks.set({ enabled: false }, "g");
     editor.appearance.masks.view("masked-leaf");
 
-    expect(describeItems(editor.getRenderTree().items).slice(1, 2)).toEqual([
-      "g@1[shell:inner]",
-    ]);
+    expect(
+      describeItems(editor.nodes.getRenderTree().items).slice(1, 2)
+    ).toEqual(["g@1[shell:inner]"]);
   });
 
   test("viewing a disabled mask inside a dense group composites it", () => {
@@ -331,13 +338,13 @@ describe("render tree", () => {
       }),
     ] as never);
 
-    expect(describeItems(editor.getRenderTree().items)).toEqual([
+    expect(describeItems(editor.nodes.getRenderTree().items)).toEqual([
       "dense@1[surface:dense]",
     ]);
 
     editor.appearance.masks.view("masked-leaf");
 
-    expect(describeItems(editor.getRenderTree().items)[0]).toContain(
+    expect(describeItems(editor.nodes.getRenderTree().items)[0]).toContain(
       "composite:masked-leaf{shell:masked-leaf}"
     );
   });

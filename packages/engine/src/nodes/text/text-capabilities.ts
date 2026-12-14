@@ -162,7 +162,7 @@ export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
   },
 
   getFrame: (editor, nodeId, node, surface, options = {}) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return textNodeCapabilities.getFrameFromGeometry(
       node,
@@ -186,7 +186,7 @@ export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
   },
 
   getLocalBounds: (editor, nodeId, node, surface, options = {}) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     switch (surface) {
       case "render":
@@ -200,17 +200,17 @@ export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   },
 
   getHitBounds: (editor, nodeId, node) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return geometry?.selectionBounds || geometry?.bbox || estimateBounds(node);
   },
 
   getEditCapabilities: (editor, nodeId) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
     const guide = geometry?.guide || null;
 
     return {

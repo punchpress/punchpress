@@ -64,7 +64,7 @@ export const CanvasMultiSelectionForeground = ({
   );
   const selectFrame = useCallback(
     (activeEditor: ReturnType<typeof useEditor>) => {
-      return activeEditor.getSelectionTransformFrame(nodeIds, {
+      return activeEditor.nodes.getSelectionTransformFrame(nodeIds, {
         includePreview: false,
       });
     },
@@ -73,7 +73,7 @@ export const CanvasMultiSelectionForeground = ({
   const frame = useEditorValue(selectFrame);
   const selectionPreview = useEditorSelectionDragPreviewValue((editor) => {
     return {
-      delta: editor.getSelectionPreviewDelta(nodeIds) || { x: 0, y: 0 },
+      delta: editor.nodes.getSelectionPreviewDelta(nodeIds) || { x: 0, y: 0 },
       rotation: getMultiSelectionRotatePreviewDelta(editor, nodeIds),
       resizeBounds: getMultiSelectionResizePreviewBounds(
         editor,

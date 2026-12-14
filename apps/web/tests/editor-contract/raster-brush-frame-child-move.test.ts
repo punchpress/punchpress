@@ -41,11 +41,11 @@ const createScene = () => {
 
   const paint = (x: number, y: number) =>
     editor.currentTool
-      .onNodePointerDown({ node: editor.getNode(raster.id), point: { x, y } })
+      .onNodePointerDown({ node: editor.nodes.get(raster.id), point: { x, y } })
       ?.complete({ point: { x: x + 2, y } });
   const moveTo = (x: number) =>
-    editor.updateNode(raster.id, {
-      transform: { ...editor.getNode(raster.id).transform, x },
+    editor.nodes.update(raster.id, {
+      transform: { ...editor.nodes.get(raster.id).transform, x },
     });
 
   return { browser, decodes, editor, moveTo, paint, raster, runtime };
@@ -57,7 +57,7 @@ test("a stroke after moving a Frame-child Raster lands under the pointer", async
   await paint(50, 50);
   moveTo(60);
   const commit = await paint(150, 50);
-  const node = editor.getNode(raster.id);
+  const node = editor.nodes.get(raster.id);
   const geometry = runtime.getSurfaceGeometry(raster.id, {
     height: node.baseHeight ?? node.height,
     width: node.baseWidth ?? node.width,
@@ -100,7 +100,7 @@ test("Crop keeps painted pixels resident and its undo restores the node exactly"
 
   await paint(50, 50);
   const painted = runtime.getPresentation(raster.id)?.canvas;
-  const beforeCrop = structuredClone(editor.getNode(raster.id));
+  const beforeCrop = structuredClone(editor.nodes.get(raster.id));
 
   editor.setActiveTool("pointer");
   expect(editor.raster.startCrop()).toBe(true);
@@ -110,7 +110,7 @@ test("Crop keeps painted pixels resident and its undo restores the node exactly"
   expect(browser.encodes).toEqual([]);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(painted);
   expect(editor.history.undo()).toBe(true);
-  expect(editor.getNode(raster.id)).toEqual(beforeCrop);
+  expect(editor.nodes.get(raster.id)).toEqual(beforeCrop);
 
   editor.dispose();
 });

@@ -16,7 +16,7 @@ const insertSplitImage = (page) => {
     context.fillRect(200, 0, 200, 200);
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         assetId: `asset-${id}`,
         baseHeight: 200,
@@ -118,7 +118,7 @@ test(
     await pauseForUi(page);
 
     const scaleY = await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__.getNode("shape-node").transform
+      return window.__PUNCHPRESS_EDITOR__.nodes.get("shape-node").transform
         .scaleY;
     });
     expect(scaleY).toBe(-1);

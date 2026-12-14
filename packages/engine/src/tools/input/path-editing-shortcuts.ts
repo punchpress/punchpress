@@ -37,7 +37,7 @@ export const handleDeleteShortcutKeyDown = (
       ? editor.deletePathPoints()
       : editor.deletePathPoint())
   ) {
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
   }
 
   return true;

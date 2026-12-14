@@ -45,44 +45,44 @@ const loadPaths = () => {
 describe("path geometry reuse", () => {
   test("moving and recoloring reuse geometry; width and contours rebuild it", () => {
     const editor = loadPaths();
-    const geometry = editor.getNodeGeometry("moved");
-    const otherGeometry = editor.getNodeGeometry("other");
+    const geometry = editor.nodes.getGeometry("moved");
+    const otherGeometry = editor.nodes.getGeometry("other");
 
-    editor.updateNode("moved", { transform: { x: 50, y: 25 } });
-    expect(editor.getNodeGeometry("moved")).toBe(geometry);
-    expect(editor.getNodeGeometry("other")).toBe(otherGeometry);
+    editor.nodes.update("moved", { transform: { x: 50, y: 25 } });
+    expect(editor.nodes.getGeometry("moved")).toBe(geometry);
+    expect(editor.nodes.getGeometry("other")).toBe(otherGeometry);
 
-    editor.updateNode("moved", (node) => ({
+    editor.nodes.update("moved", (node) => ({
       appearance: {
         ...node.appearance,
         fills: [{ ...node.appearance.fills[0], opacity: 0.5 }],
       },
     }));
-    expect(editor.getNodeGeometry("moved")).toBe(geometry);
+    expect(editor.nodes.getGeometry("moved")).toBe(geometry);
 
-    editor.updateNode("moved", (node) => ({
+    editor.nodes.update("moved", (node) => ({
       appearance: {
         ...node.appearance,
         strokes: [{ ...node.appearance.strokes[0], width: 20 }],
       },
     }));
 
-    const widened = editor.getNodeGeometry("moved");
+    const widened = editor.nodes.getGeometry("moved");
 
     expect(widened).not.toBe(geometry);
 
-    editor.updateNode("moved", { contours: [square(0)] });
-    expect(editor.getNodeGeometry("moved")).not.toBe(widened);
-    expect(editor.getNodeGeometry("other")).toBe(otherGeometry);
+    editor.nodes.update("moved", { contours: [square(0)] });
+    expect(editor.nodes.getGeometry("moved")).not.toBe(widened);
+    expect(editor.nodes.getGeometry("other")).toBe(otherGeometry);
   });
 
   test("a font revision change re-signs every node", () => {
     const editor = loadPaths();
-    const geometry = editor.getNodeGeometry("other");
+    const geometry = editor.nodes.getGeometry("other");
 
     editor.getState().bumpFontRevision();
 
-    const rebuilt = editor.getNodeGeometry("other");
+    const rebuilt = editor.nodes.getGeometry("other");
 
     expect(rebuilt).not.toBe(geometry);
     expect(rebuilt?.bbox).toEqual(geometry?.bbox);

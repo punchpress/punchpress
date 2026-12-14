@@ -100,7 +100,7 @@ describe("document load viewport focus with containers", () => {
       ] as never)
     );
     // Vector child paths render through their container's canvas element.
-    editor.registerNodeElement("vector", {});
+    editor.nodes.registerElement("vector", {});
 
     for (let frame = 0; frame < 5; frame += 1) {
       raf.tick();
@@ -120,7 +120,7 @@ describe("document load viewport focus with containers", () => {
         createPathNode("group-path", "group"),
       ] as never)
     );
-    editor.registerNodeElement("group-path", {});
+    editor.nodes.registerElement("group-path", {});
 
     for (let frame = 0; frame < 5; frame += 1) {
       raf.tick();

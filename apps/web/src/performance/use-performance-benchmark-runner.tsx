@@ -31,7 +31,10 @@ export const usePerformanceBenchmarkRunner = () => {
       return;
     }
 
-    if (benchmark.usesScratchDocument !== false && editor.nodes.length > 0) {
+    if (
+      benchmark.usesScratchDocument !== false &&
+      editor.nodes.all.length > 0
+    ) {
       setPendingBenchmark(benchmark);
       return;
     }

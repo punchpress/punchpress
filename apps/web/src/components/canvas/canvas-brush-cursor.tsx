@@ -63,7 +63,7 @@ const getActiveTargetRevision = (
   let currentId = state.activeLayerId;
 
   while (currentId && currentId !== "root") {
-    const node = editor.getNode(currentId);
+    const node = editor.nodes.get(currentId);
 
     if (!node) {
       break;

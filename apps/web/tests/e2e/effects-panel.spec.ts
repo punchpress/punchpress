@@ -87,7 +87,7 @@ const PANEL_DOCUMENT = createPunchFileFromNodes([
 
 const getEffects = (page: Page, nodeId = SHAPE_ID) => {
   return page.evaluate((id) => {
-    return window.__PUNCHPRESS_EDITOR__?.getNode(id)?.effects ?? [];
+    return window.__PUNCHPRESS_EDITOR__?.nodes.get(id)?.effects ?? [];
   }, nodeId);
 };
 

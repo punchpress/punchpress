@@ -186,7 +186,7 @@ test(
     await expect(tint).toHaveCount(0);
     expect(
       await page.evaluate(() =>
-        window.__PUNCHPRESS_EDITOR__.nodes.map((node) => node.id)
+        window.__PUNCHPRESS_EDITOR__.nodes.all.map((node) => node.id)
       )
     ).toEqual(["clipped-raster"]);
     expect(await sampleAlpha(canvas, { x: 50, y: 128 })).toBe(0);

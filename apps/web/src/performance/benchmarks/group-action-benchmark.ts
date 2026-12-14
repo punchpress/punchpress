@@ -33,7 +33,7 @@ const prepareAction = (
 ): PreparedAction => {
   const sectionIndex = getTargetSectionIndex(scene);
   const sectionId = scene.sectionIds[sectionIndex];
-  const subgroupIds = editor.getChildNodeIds(sectionId);
+  const subgroupIds = editor.nodes.getChildIds(sectionId);
 
   if (name === "group") {
     const groupedIds = subgroupIds.slice(1, 3);
@@ -42,8 +42,8 @@ const prepareAction = (
 
     return {
       affectedNodeIds: groupedIds,
-      probe: () => `${editor.getNode(groupedIds[0])?.parentId}`,
-      run: () => editor.groupSelected(),
+      probe: () => `${editor.nodes.get(groupedIds[0])?.parentId}`,
+      run: () => editor.nodes.group(),
     };
   }
 
@@ -52,27 +52,27 @@ const prepareAction = (
 
     return {
       affectedNodeIds: [sectionId],
-      probe: () => `${Boolean(editor.getNode(sectionId))}`,
-      run: () => editor.ungroup(sectionId),
+      probe: () => `${Boolean(editor.nodes.get(sectionId))}`,
+      run: () => editor.nodes.ungroup(sectionId),
     };
   }
 
   if (name === "reorder") {
     const bottomSectionId = scene.sectionIds[0];
-    const parentId = editor.getNode(bottomSectionId)?.parentId;
+    const parentId = editor.nodes.get(bottomSectionId)?.parentId;
 
     selectWithin(editor, [bottomSectionId]);
 
     return {
       affectedNodeIds: [bottomSectionId],
       probe: () =>
-        `${editor.getChildNodeIds(parentId).indexOf(bottomSectionId)}`,
-      run: () => editor.bringToFront(bottomSectionId),
+        `${editor.nodes.getChildIds(parentId).indexOf(bottomSectionId)}`,
+      run: () => editor.nodes.bringToFront(bottomSectionId),
     };
   }
 
-  const clusterId = editor.getChildNodeIds(subgroupIds[0])[0];
-  const targetParentId = editor.getChildNodeIds(
+  const clusterId = editor.nodes.getChildIds(subgroupIds[0])[0];
+  const targetParentId = editor.nodes.getChildIds(
     scene.sectionIds[sectionIndex + 1]
   )[1];
 
@@ -80,8 +80,8 @@ const prepareAction = (
 
   return {
     affectedNodeIds: [clusterId],
-    probe: () => `${editor.getNode(clusterId)?.parentId}`,
-    run: () => editor.moveNodeToParent(clusterId, targetParentId, undefined),
+    probe: () => `${editor.nodes.get(clusterId)?.parentId}`,
+    run: () => editor.nodes.moveToParent(clusterId, targetParentId, undefined),
   };
 };
 

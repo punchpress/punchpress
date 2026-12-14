@@ -12,9 +12,9 @@ type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   const targetIds = new Set<string>();
 
-  for (const node of editor.nodes) {
-    if (editor.isNodeEffectivelyVisible(node.id)) {
-      const targetId = editor.getSelectionTargetNodeId(node.id);
+  for (const node of editor.nodes.all) {
+    if (editor.nodes.isEffectivelyVisible(node.id)) {
+      const targetId = editor.nodes.getSelectionTargetId(node.id);
 
       if (targetId) {
         targetIds.add(targetId);
@@ -23,7 +23,7 @@ export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   }
 
   return [...targetIds].filter((nodeId) => {
-    const corners = editor.getNodeWorldCorners(nodeId);
+    const corners = editor.nodes.getWorldCorners(nodeId);
 
     return (
       corners.length > 0 &&
@@ -50,13 +50,13 @@ export const getCurveNodeIdsTouchingMarquee = (
     { x: marquee.minX, y: marquee.maxY },
   ];
 
-  return editor.nodes
+  return editor.nodes.all
     .filter((node: NodeDocument) => {
       return (
         isEditableCurveNode(node) &&
-        editor.isNodeEffectivelyVisible(node.id) &&
+        editor.nodes.isEffectivelyVisible(node.id) &&
         convexPolygonsOverlap(
-          getConvexHull(editor.getNodeWorldCorners(node.id)),
+          getConvexHull(editor.nodes.getWorldCorners(node.id)),
           marqueeOutline
         )
       );

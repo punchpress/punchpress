@@ -66,7 +66,7 @@ describe("Editor text wave path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const guide = editor.getNodeGeometry(node.id)?.guide;
+    const guide = editor.nodes.getGeometry(node.id)?.guide;
 
     expect(guide?.kind).toBe("wave");
     expect(editor.canEditNodePath(node.id)).toBe(true);
@@ -77,7 +77,7 @@ describe("Editor text wave path sessions", () => {
       true
     );
 
-    const bbox = editor.getNodeGeometry(node.id)?.bbox;
+    const bbox = editor.nodes.getGeometry(node.id)?.bbox;
     const guideStart = guide?.pathD ? getGuidePathStart(guide.pathD) : null;
 
     expect(bbox).toBeDefined();
@@ -97,8 +97,8 @@ describe("Editor text wave path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const beforeNode = editor.getNode(node.id);
-    const beforeGeometry = editor.getNodeGeometry(node.id);
+    const beforeNode = editor.nodes.get(node.id);
+    const beforeGeometry = editor.nodes.getGeometry(node.id);
     const amplitudeHandle = beforeGeometry?.guide?.handles.find(
       (handle) => handle.role === "amplitude"
     );
@@ -136,8 +136,8 @@ describe("Editor text wave path sessions", () => {
       },
     });
 
-    const afterNode = editor.getNode(node.id);
-    const afterGeometry = editor.getNodeGeometry(node.id);
+    const afterNode = editor.nodes.get(node.id);
+    const afterGeometry = editor.nodes.getGeometry(node.id);
 
     expect(afterNode?.warp.kind).toBe("wave");
     expect(afterGeometry?.bbox).toBeDefined();
@@ -163,8 +163,8 @@ describe("Editor text wave path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const beforeNode = editor.getNode(node.id);
-    const beforeGeometry = editor.getNodeGeometry(node.id);
+    const beforeNode = editor.nodes.get(node.id);
+    const beforeGeometry = editor.nodes.getGeometry(node.id);
     const cyclesHandle = beforeGeometry?.guide?.handles.find(
       (handle) => handle.role === "cycles"
     );
@@ -197,7 +197,7 @@ describe("Editor text wave path sessions", () => {
       },
     });
 
-    const afterNode = editor.getNode(node.id);
+    const afterNode = editor.nodes.get(node.id);
 
     expect(afterNode?.warp.kind).toBe("wave");
 
@@ -215,7 +215,7 @@ describe("Editor text wave path sessions", () => {
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
 
-    const geometry = editor.getNodeGeometry(node.id);
+    const geometry = editor.nodes.getGeometry(node.id);
     const cyclesHandle = geometry?.guide?.handles.find(
       (handle) => handle.role === "cycles"
     );

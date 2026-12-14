@@ -71,7 +71,7 @@ const NodeContextMenuContent = ({
         singleTargetNodeId={contextMenuState.singleTargetNodeId}
       />
 
-      <ContextMenuItem onClick={() => editor.duplicate(nodeId)}>
+      <ContextMenuItem onClick={() => editor.nodes.duplicate(nodeId)}>
         <LayerGlyph icon={DuplicateIcon} strokeWidth={1.7} />
         Duplicate
         <ContextMenuShortcut>{LAYER_SHORTCUTS.duplicate}</ContextMenuShortcut>
@@ -124,7 +124,7 @@ const NodeContextMenuContent = ({
           !contextMenuState.isMultiTarget &&
           Boolean(contextMenuState.singleTargetLayer?.isFrontmost)
         }
-        onClick={() => editor.bringToFront(nodeId)}
+        onClick={() => editor.nodes.bringToFront(nodeId)}
       >
         <LayerGlyph icon={FrontIcon} strokeWidth={1.7} />
         Bring to front
@@ -137,7 +137,7 @@ const NodeContextMenuContent = ({
           !contextMenuState.isMultiTarget &&
           Boolean(contextMenuState.singleTargetLayer?.isBackmost)
         }
-        onClick={() => editor.sendToBack(nodeId)}
+        onClick={() => editor.nodes.sendToBack(nodeId)}
       >
         <LayerGlyph icon={BackIcon} strokeWidth={1.7} />
         Send to back
@@ -148,7 +148,7 @@ const NodeContextMenuContent = ({
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        onClick={() => editor.deleteNode(nodeId)}
+        onClick={() => editor.nodes.delete(nodeId)}
         variant="destructive"
       >
         <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />

@@ -318,7 +318,7 @@ describe("vector point editing", () => {
       ] as never)
     );
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[0] : null;
 
     expect(segment?.pointType).toBe("corner");

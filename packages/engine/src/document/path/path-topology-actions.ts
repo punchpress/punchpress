@@ -43,7 +43,7 @@ export const splitVectorPath = (
   nodeId: string,
   point: PathPoint | null
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const contours = getContourOwnedContours(node);
 
   if (!(
@@ -100,7 +100,7 @@ export const joinVectorPathEndpoints = (
   nodeId: string,
   points: PathPoint[]
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const contours = getContourOwnedContours(node);
 
   if (!(node && contours && (node.type === "path" || node.type === "vector"))) {
@@ -146,7 +146,7 @@ export const closeVectorPathContour = (
   nodeId: string,
   point: PathPoint | null = null
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const contours = getContourOwnedContours(node);
   const result = contours ? getCloseResult(contours, point) : null;
 

@@ -21,7 +21,7 @@ export const resolvePixelTarget = (editor: Editor): PixelTarget | null => {
     return null;
   }
 
-  const node = editor.getNode(target.nodeId);
+  const node = editor.nodes.get(target.nodeId);
 
   return node?.type === "image" && isOnPlane(editor, node, plane.id)
     ? { mask, node, plane, revision: selection.current.revision }
@@ -31,7 +31,7 @@ export const resolvePixelTarget = (editor: Editor): PixelTarget | null => {
 export const isPixelTargetCurrent = (editor: Editor, target: PixelTarget) =>
   editor.pixelSelection.current?.revision === target.revision &&
   editor.pixelSelection.getMask() === target.mask &&
-  editor.getNode(target.node.id) === target.node;
+  editor.nodes.get(target.node.id) === target.node;
 
 export const isOnPlane = (
   editor: Editor,
@@ -47,7 +47,7 @@ export const isOnPlane = (
 
     current =
       current.parentId && current.parentId !== "root"
-        ? editor.getNode(current.parentId)
+        ? editor.nodes.get(current.parentId)
         : null;
   }
 

@@ -257,7 +257,7 @@ export const startCanvasToolPlacementSession = ({
         ("code" in upEvent && upEvent.code === "Space") ||
         upEvent.getModifierState?.("Space"),
     });
-    editor.notifyPlacementSurfaceApplied();
+    editor.nodes.notifyPlacementSurfaceApplied();
   };
 
   window.addEventListener(eventNames.move, handlePointerMove);

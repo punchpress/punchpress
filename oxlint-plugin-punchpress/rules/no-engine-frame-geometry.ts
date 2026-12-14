@@ -2,16 +2,19 @@ import { defineRule } from "@oxlint/plugins";
 import { isEngineFrameGeometryScoped, toRepoRelativePath } from "../paths.ts";
 
 const forbiddenFrameGetters = new Set([
+  "getFrame",
+  "getNodeFrame",
   "getNodeRenderFrame",
   "getNodeSelectionFrame",
   "getNodeTransformFrame",
-  "getNodeFrame",
-  "getSelectionTransformFrame",
   "getRenderFrame",
+  "getSelectionFrame",
+  "getSelectionTransformFrame",
+  "getTransformFrame",
 ]);
 
 const message =
-  "Frames are overlay output; their bounds are unrotated. Use getNodeWorldBounds / getNodeWorldCorners for what a layer covers, or getNodeRenderBounds / getNodeTransformBounds for its local box.";
+  "Frames are overlay output; their bounds are unrotated. Use getWorldBounds / getWorldCorners for what a layer covers, or getRenderBounds / getTransformBounds for its local box.";
 
 const unwrapCallee = (callee: any): any =>
   callee?.type === "ChainExpression" ? callee.expression : callee;

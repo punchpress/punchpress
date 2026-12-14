@@ -7,9 +7,9 @@ type StyledPath = AppearancePath & { styleNodeId?: string };
 export const getRenderedAppearanceObject = (editor: Editor, nodeId: string) => {
   for (const ownerId of getAppearanceOwnerIds(editor, nodeId)) {
     const object = buildAppearanceObjects(
-      editor.getNode(ownerId),
-      editor.getNodeRenderGeometry(ownerId),
-      (id) => editor.getNode(id)
+      editor.nodes.get(ownerId),
+      editor.nodes.getRenderGeometry(ownerId),
+      (id) => editor.nodes.get(id)
     ).find((candidate) => candidate.styleNodeId === nodeId);
 
     if (object) {
@@ -22,8 +22,8 @@ export const getRenderedAppearanceObject = (editor: Editor, nodeId: string) => {
 
 export const getRenderedAppearancePaths = (editor: Editor, nodeId: string) => {
   for (const ownerId of getAppearanceOwnerIds(editor, nodeId)) {
-    const paths: readonly StyledPath[] | undefined = editor.getNode(ownerId)
-      ? editor.getNodeRenderGeometry(ownerId)?.paths
+    const paths: readonly StyledPath[] | undefined = editor.nodes.get(ownerId)
+      ? editor.nodes.getRenderGeometry(ownerId)?.paths
       : undefined;
     const owned = paths?.filter((path) => {
       return (path.styleNodeId ?? ownerId) === nodeId;
@@ -38,8 +38,8 @@ export const getRenderedAppearancePaths = (editor: Editor, nodeId: string) => {
 };
 
 const getAppearanceOwnerIds = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
-  const parent = node ? editor.getNode(node.parentId) : null;
+  const node = editor.nodes.get(nodeId);
+  const parent = node ? editor.nodes.get(node.parentId) : null;
 
   return parent?.type === "vector" ? [parent.id, nodeId] : [nodeId];
 };

@@ -21,9 +21,9 @@ export const loadOpenedDocumentIntoEditor = async (
   openedDocument: PunchOpenedDocumentFile
 ) => {
   if (openedDocument.projectFonts?.length) {
-    editor.setProjectFonts(openedDocument.projectFonts);
+    editor.nodes.fonts.setProject(openedDocument.projectFonts);
   }
-  await editor.initializeLocalFonts().catch(() => undefined);
+  await editor.nodes.fonts.initializeLocal().catch(() => undefined);
 
   if (!openedDocument.contents.trimStart().startsWith("<")) {
     return editor.loadDocument(openedDocument.contents);

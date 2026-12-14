@@ -24,19 +24,19 @@ describe("Editor selection commands", () => {
       id: "second-shape",
     };
 
-    expect(editor.activeLayerId).toBeNull();
+    expect(editor.nodes.activeLayerId).toBeNull();
 
-    editor.insertNodes([firstNode, secondNode]);
+    editor.nodes.insert([firstNode, secondNode]);
 
-    expect(editor.activeLayerId).toBe(secondNode.id);
+    expect(editor.nodes.activeLayerId).toBe(secondNode.id);
 
     editor.getState().loadNodes([firstNode]);
 
-    expect(editor.activeLayerId).toBe(firstNode.id);
+    expect(editor.nodes.activeLayerId).toBe(firstNode.id);
 
     editor.getState().loadNodes([]);
 
-    expect(editor.activeLayerId).toBeNull();
+    expect(editor.nodes.activeLayerId).toBeNull();
   });
 
   test("clears canvas transform selection without clearing the active layer", () => {
@@ -50,14 +50,14 @@ describe("Editor selection commands", () => {
       id: "second-shape",
     };
 
-    editor.insertNodes([firstNode, secondNode]);
+    editor.nodes.insert([firstNode, secondNode]);
     editor.selection.select(firstNode.id);
     editor.selection.clear();
 
     expect(editor.selection.ids).toEqual([]);
-    expect(editor.activeLayerId).toBe(firstNode.id);
+    expect(editor.nodes.activeLayerId).toBe(firstNode.id);
     expect(editor.selection.getBounds()).toBeNull();
-    expect(editor.getLayerRow(firstNode.id)).toMatchObject({
+    expect(editor.nodes.getLayerRow(firstNode.id)).toMatchObject({
       isActive: true,
       isSelected: false,
     });
@@ -96,31 +96,37 @@ describe("Editor selection commands", () => {
       id: "unrelated-shape",
     };
 
-    editor.insertNodes([frame, firstNode, activeNode, nextNode, unrelatedNode]);
+    editor.nodes.insert([
+      frame,
+      firstNode,
+      activeNode,
+      nextNode,
+      unrelatedNode,
+    ]);
     editor.selection.select(activeNode.id);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.activeLayerId).toBe(nextNode.id);
+    expect(editor.nodes.activeLayerId).toBe(nextNode.id);
 
     editor.selection.select(nextNode.id);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.activeLayerId).toBe(firstNode.id);
+    expect(editor.nodes.activeLayerId).toBe(firstNode.id);
 
     editor.selection.select(firstNode.id);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.activeLayerId).toBe(frame.id);
+    expect(editor.nodes.activeLayerId).toBe(frame.id);
 
     editor.selection.select(frame.id);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.activeLayerId).toBe(unrelatedNode.id);
+    expect(editor.nodes.activeLayerId).toBe(unrelatedNode.id);
 
     editor.selection.select(unrelatedNode.id);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.activeLayerId).toBeNull();
+    expect(editor.nodes.activeLayerId).toBeNull();
   });
 
   test("activates the remaining primary when toggling the active layer off", () => {
@@ -134,22 +140,22 @@ describe("Editor selection commands", () => {
       id: "second-shape",
     };
 
-    editor.insertNodes([firstNode, secondNode]);
+    editor.nodes.insert([firstNode, secondNode]);
     editor.selection.set([firstNode.id, secondNode.id]);
 
     expect(editor.selection.id).toBe(secondNode.id);
-    expect(editor.activeLayerId).toBe(secondNode.id);
+    expect(editor.nodes.activeLayerId).toBe(secondNode.id);
 
     editor.selection.toggle(secondNode.id);
 
     expect(editor.selection.ids).toEqual([firstNode.id]);
     expect(editor.selection.id).toBe(firstNode.id);
-    expect(editor.activeLayerId).toBe(firstNode.id);
+    expect(editor.nodes.activeLayerId).toBe(firstNode.id);
 
     editor.selection.toggle(firstNode.id);
 
     expect(editor.selection.ids).toEqual([]);
-    expect(editor.activeLayerId).toBe(firstNode.id);
+    expect(editor.nodes.activeLayerId).toBe(firstNode.id);
   });
 
   test("selects, toggles, deselects, and clears selection through the debug dump", () => {
@@ -203,7 +209,7 @@ describe("Editor selection commands", () => {
       y: 520,
     });
 
-    editor.startEditing(editor.getNode(editingNodeId));
+    editor.startEditing(editor.nodes.get(editingNodeId));
     editor.setEditingText("Edited text");
     editor.selection.select(otherNodeId);
 
@@ -222,7 +228,7 @@ describe("Editor selection commands", () => {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
     state: "ready",
@@ -232,7 +238,7 @@ const createEditor = () => {
 };
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 

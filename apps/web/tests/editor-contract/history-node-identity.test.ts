@@ -58,11 +58,11 @@ const loadScene = () => {
 };
 
 const getNodes = (editor: Editor, nodeIds: string[]) => {
-  return nodeIds.map((nodeId) => editor.getNode(nodeId));
+  return nodeIds.map((nodeId) => editor.nodes.get(nodeId));
 };
 
 const getArtRevisions = (editor: Editor, nodeIds: string[]) => {
-  return nodeIds.map((nodeId) => editor.getNodeArtRevision(nodeId));
+  return nodeIds.map((nodeId) => editor.nodes.getArtRevision(nodeId));
 };
 
 describe("history node identity", () => {
@@ -70,10 +70,10 @@ describe("history node identity", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes([path("p", "root", 0)] as never);
-    const loaded = editor.getNode("p");
+    const loaded = editor.nodes.get("p");
     editor.getState().loadNodes([loaded] as never);
 
-    expect(editor.getNode("p")).toBe(loaded);
+    expect(editor.nodes.get("p")).toBe(loaded);
   });
 
   test("loading still mirrors a legacy segments patch into contours", () => {
@@ -90,7 +90,7 @@ describe("history node identity", () => {
       },
     ] as never);
 
-    expect(editor.getNode("legacy")?.contours).toEqual([
+    expect(editor.nodes.get("legacy")?.contours).toEqual([
       { closed: false, segments },
     ]);
   });
@@ -100,14 +100,14 @@ describe("history node identity", () => {
     const nodesBefore = getNodes(editor, LEAF_IDS);
     const revisionsBefore = getArtRevisions(editor, LEAF_IDS);
 
-    editor.bringToFront("ga");
-    expect(editor.getChildNodeIds("art")).toEqual(["gb", "ga"]);
+    editor.nodes.bringToFront("ga");
+    expect(editor.nodes.getChildIds("art")).toEqual(["gb", "ga"]);
 
     const nodesAfter = getNodes(editor, LEAF_IDS);
 
     expect(nodesAfter).toEqual(nodesBefore);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getChildNodeIds("art")).toEqual(["ga", "gb"]);
+    expect(editor.nodes.getChildIds("art")).toEqual(["ga", "gb"]);
     getNodes(editor, LEAF_IDS).forEach((node, index) => {
       expect(node).toBe(nodesBefore[index]);
     });
@@ -116,7 +116,7 @@ describe("history node identity", () => {
     );
 
     expect(editor.history.redo()).toBe(true);
-    expect(editor.getChildNodeIds("art")).toEqual(["gb", "ga"]);
+    expect(editor.nodes.getChildIds("art")).toEqual(["gb", "ga"]);
     getNodes(editor, LEAF_IDS).forEach((node, index) => {
       expect(node).toBe(nodesAfter[index]);
     });
@@ -130,23 +130,23 @@ describe("history node identity", () => {
     editor.selection.set(["a1"]);
     editor.selection.transform.moveBy({ x: 15, y: 0 });
 
-    const moved = editor.getNode("a1");
+    const moved = editor.nodes.get("a1");
 
     expect(moved?.transform.x).toBe(15);
     expect(moved?.contours).toBe(before?.contours);
-    expect(editor.getNode("b1")).toBe(untouched);
+    expect(editor.nodes.get("b1")).toBe(untouched);
 
     editor.history.undo();
-    expect(editor.getNode("a1")).toBe(before);
-    expect(editor.getNode("b1")).toBe(untouched);
+    expect(editor.nodes.get("a1")).toBe(before);
+    expect(editor.nodes.get("b1")).toBe(untouched);
     expect(editor.selection.ids).toEqual(["a1"]);
   });
 
   test("an update that changes no values records no history step", () => {
     const editor = loadScene();
 
-    editor.updateNodes(LEAF_IDS, () => ({}));
-    editor.updateNode("a1", (node) => ({
+    editor.nodes.updateMany(LEAF_IDS, () => ({}));
+    editor.nodes.update("a1", (node) => ({
       contours: node.contours.map((entry) => ({ ...entry })),
     }));
 
@@ -155,32 +155,32 @@ describe("history node identity", () => {
 
   test("a change nested inside a shared-shape field is recorded", () => {
     const editor = loadScene();
-    const before = editor.getNode("a1");
+    const before = editor.nodes.get("a1");
 
-    editor.updateNode("a1", (node) => ({
+    editor.nodes.update("a1", (node) => ({
       contours: [{ ...node.contours[0], closed: false }, node.contours[1]],
     }));
 
     expect(editor.history.canUndo).toBe(true);
     editor.history.undo();
-    expect(editor.getNode("a1")).toBe(before);
+    expect(editor.nodes.get("a1")).toBe(before);
   });
 
   test("undo restores the surviving part of the selection", () => {
     const editor = loadScene();
 
     editor.selection.set(["ga", "gb"]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupId = editor.selection.ids[0];
 
-    expect(editor.getChildNodeIds("art")).toEqual([groupId]);
+    expect(editor.nodes.getChildIds("art")).toEqual([groupId]);
     editor.history.undo();
-    expect(editor.getChildNodeIds("art")).toEqual(["ga", "gb"]);
+    expect(editor.nodes.getChildIds("art")).toEqual(["ga", "gb"]);
     expect(editor.selection.ids).toEqual([]);
 
     editor.selection.set(["gb", "ga"]);
-    editor.bringToFront("ga");
+    editor.nodes.bringToFront("ga");
     editor.history.undo();
     expect(editor.selection.ids).toEqual(["gb", "ga"]);
   });

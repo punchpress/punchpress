@@ -42,13 +42,13 @@ export const samplePlane = async (
 const getActiveRasterId = (editor: Editor, plane: SelectionPlane) => {
   const node =
     plane.kind === "raster"
-      ? editor.getNode(plane.id)
-      : editor.activeLayerId
-        ? editor.getNode(editor.activeLayerId)
+      ? editor.nodes.get(plane.id)
+      : editor.nodes.activeLayerId
+        ? editor.nodes.get(editor.nodes.activeLayerId)
         : null;
 
   return node?.type === "image" &&
-    editor.isNodeEffectivelyVisible(node.id) &&
+    editor.nodes.isEffectivelyVisible(node.id) &&
     (plane.kind === "raster" || isOnPlane(editor, node, plane.id))
     ? node.id
     : null;
@@ -59,15 +59,15 @@ const getVisibleRasterIds = (
   plane: SelectionPlane
 ): string[] => {
   if (plane.kind === "raster") {
-    return editor.isNodeEffectivelyVisible(plane.id) ? [plane.id] : [];
+    return editor.nodes.isEffectivelyVisible(plane.id) ? [plane.id] : [];
   }
 
-  return editor.nodes
+  return editor.nodes.all
     .filter(
       (node: NodeDocument) =>
         node.type === "image" &&
         isOnPlane(editor, node, plane.id) &&
-        editor.isNodeEffectivelyVisible(node.id)
+        editor.nodes.isEffectivelyVisible(node.id)
     )
     .map((node: NodeDocument) => node.id);
 };
@@ -80,7 +80,7 @@ const isOnPlane = (editor: Editor, node: NodeDocument, planeId: string) => {
       return true;
     }
 
-    parentId = editor.getNode(parentId)?.parentId;
+    parentId = editor.nodes.get(parentId)?.parentId;
   }
 
   return false;

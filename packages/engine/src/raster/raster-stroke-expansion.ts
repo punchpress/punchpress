@@ -78,7 +78,7 @@ export const expandFrameRasterToBounds = (
     return null;
   }
 
-  const beforeNode = editor.getNode(node.id);
+  const beforeNode = editor.nodes.get(node.id);
 
   if (beforeNode?.type !== "image") {
     return null;

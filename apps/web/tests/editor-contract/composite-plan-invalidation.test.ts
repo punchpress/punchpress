@@ -54,11 +54,11 @@ describe("composite plan invalidation", () => {
     hideAll(editor, "masked");
     const plan = getCompositePlan(editor, "masked");
 
-    editor.updateNode("other", { opacity: 0.5 });
+    editor.nodes.update("other", { opacity: 0.5 });
 
     expect(getCompositePlan(editor, "masked")).toBe(plan);
 
-    editor.updateNode("masked", { opacity: 0.5 });
+    editor.nodes.update("masked", { opacity: 0.5 });
 
     const edited = getCompositePlan(editor, "masked");
 
@@ -123,7 +123,7 @@ describe("composite plan invalidation", () => {
 
     expect(markup()).toContain("#ff0000");
 
-    editor.updateNode("child", {
+    editor.nodes.update("child", {
       appearance: {
         ...child.appearance,
         fills: [

@@ -321,20 +321,20 @@ describe("high-zoom Raster presentation", () => {
     editor.selection.preview.setDrag(null);
     editor.selection.select(raster.id);
 
-    expect(editor.activeLayerId).toBe(group.id);
+    expect(editor.nodes.activeLayerId).toBe(group.id);
     expect(getPixelGridTarget(editor)).toBeNull();
 
     editor.selection.setFocusedGroup(group.id);
     editor.selection.select(raster.id);
 
-    expect(editor.activeLayerId).toBe(raster.id);
+    expect(editor.nodes.activeLayerId).toBe(raster.id);
     expect(getPixelGridTarget(editor)).toMatchObject({
       kind: "raster",
       node: { id: raster.id },
       sourceNodeId: raster.id,
     });
 
-    const groupBounds = editor.getNodeRenderFrame(group.id)?.bounds;
+    const groupBounds = editor.nodes.getRenderFrame(group.id)?.bounds;
     const session = groupBounds
       ? editor.selection.transform.beginResize({
           anchorCanvas: {
@@ -358,7 +358,7 @@ describe("high-zoom Raster presentation", () => {
     expect(editor.selection.preview.drag?.effectiveNodeIdSet).toEqual(
       new Set([raster.id])
     );
-    expect(editor.activeLayerId).toBe(raster.id);
+    expect(editor.nodes.activeLayerId).toBe(raster.id);
     expect(getPixelGridTarget(editor)).toMatchObject({
       kind: "raster",
       node: { id: raster.id },

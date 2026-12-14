@@ -1,7 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import { getGroupNodeArtState, getNodeOpacity } from "./node-render-tree";
 
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 type EditorState = ReturnType<Editor["getState"]>;
 
 export const mergeNodeUpdate = <T extends EditorNode>(
@@ -34,7 +34,7 @@ export const getResizePreviewNode = (
   const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
   const nodeUpdate = resize?.nodeUpdate;
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node && nodeUpdate && preview?.nodeIds?.includes(nodeId))) {
     return null;
@@ -50,7 +50,7 @@ export const selectNodeArtState = (
   previewNode: EditorNode | null = null
 ) => {
   const isEditingText = state.editingNodeId === nodeId && !previewNode;
-  const node = previewNode || editor.getNode(nodeId);
+  const node = previewNode || editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -62,7 +62,7 @@ export const selectNodeArtState = (
 
   const geometry = getArtGeometry(editor, nodeId, previewNode, isEditingText);
   const bbox = geometry?.bbox ||
-    editor.getNodeRenderFrame(nodeId)?.bounds || {
+    editor.nodes.getRenderFrame(nodeId)?.bounds || {
       height: 0,
       maxX: 0,
       maxY: 0,
@@ -70,7 +70,10 @@ export const selectNodeArtState = (
       minY: 0,
       width: 0,
     };
-  const fallbackText = editor.getTextFallbackPreview(node, geometry);
+  const fallbackText = editor.nodes.fonts.getTextFallbackPreview(
+    node,
+    geometry
+  );
   const paintNode = previewNode
     ? node
     : editor.selection.colors.getPaintNode(nodeId) || node;
@@ -113,7 +116,7 @@ export const selectNodeArtInputs = (
     editingNodeId: state.editingNodeId,
     editingText: state.editingNodeId === nodeId ? state.editingText : null,
     fontRevision: state.fontRevision,
-    revision: editor.getNodeArtRevision(nodeId),
+    revision: editor.nodes.getArtRevision(nodeId),
   };
 };
 
@@ -135,11 +138,11 @@ const getArtGeometry = (
 ) => {
   if (isEditingText) {
     return (
-      editor.editingPreviewGeometry || editor.getNodeRenderGeometry(nodeId)
+      editor.editingPreviewGeometry || editor.nodes.getRenderGeometry(nodeId)
     );
   }
 
   return previewNode
-    ? editor.buildPreviewNodeGeometry(previewNode)
-    : editor.getNodeRenderGeometry(nodeId);
+    ? editor.nodes.buildPreviewGeometry(previewNode)
+    : editor.nodes.getRenderGeometry(nodeId);
 };

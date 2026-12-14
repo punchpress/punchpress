@@ -184,7 +184,7 @@ describe("vector corner radius", () => {
     expect(
       editor.getPathPointCornerRadius(node.id, editor.pathEditingPoint)
     ).toBeCloseTo(24, 6);
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("path");
     expect(nextNode?.type === "path" ? nextNode.segments : null).toHaveLength(
@@ -203,7 +203,7 @@ describe("vector corner radius", () => {
       nextNode?.type === "path" ? nextNode.segments[1]?.pointType : null
     ).toBe("corner");
     expect(editor.getPathCornerRadiusSummary(node.id)?.max).toBeCloseTo(180, 6);
-    expect(editor.getNodeGeometry(node.id)?.paths[0]?.d).toContain("C");
+    expect(editor.nodes.getGeometry(node.id)?.paths[0]?.d).toContain("C");
   });
 
   test("rejects live corner radius on smooth vector points", () => {
@@ -275,7 +275,7 @@ describe("vector corner radius", () => {
       editor.setPathPointCornerRadius(36, node.id, editor.pathEditingPoint)
     ).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("path");
     expect(
@@ -311,7 +311,7 @@ describe("vector corner radius", () => {
       editor.setPathPointCornerRadius(0, node.id, editor.pathEditingPoint)
     ).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("path");
     expect(nextNode?.type === "path" ? nextNode.segments : null).toHaveLength(
@@ -354,11 +354,13 @@ describe("vector corner radius", () => {
     expect(
       editor.setPathPointCornerRadius(24, openNode.id, editor.pathEditingPoint)
     ).toBe(false);
-    expect(editor.getNodeRenderGeometry(openNode.id)?.paths[0]).toMatchObject({
-      closed: false,
-    });
+    expect(editor.nodes.getRenderGeometry(openNode.id)?.paths[0]).toMatchObject(
+      {
+        closed: false,
+      }
+    );
     expect(
-      editor.getNodeRenderGeometry(openNode.id)?.paths[0]?.d
+      editor.nodes.getRenderGeometry(openNode.id)?.paths[0]?.d
     ).not.toContain("Z");
   });
 
@@ -423,7 +425,7 @@ describe("vector corner radius", () => {
     expect(summary?.value).toBeCloseTo(18, 6);
     expect(summary?.max || 0).toBeGreaterThan(summary?.value || 0);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
     expect(nextNode?.type).toBe("path");
     expect(
       nextNode?.type === "path"
@@ -472,7 +474,7 @@ describe("vector corner radius", () => {
     expect(clampedSummary?.value).toBeCloseTo(90, 2);
     expect(editor.getPathCornerRadiusStableMax(node.id)).toBeCloseTo(90, 2);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("path");
     expect(
@@ -585,7 +587,7 @@ describe("vector corner radius", () => {
 
     expect(editor.setPathCornerRadius(18, node.id)).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
     expect(nextNode?.type).toBe("path");
     expect(nextNode?.type === "path" ? nextNode.segments : null).toHaveLength(
       6
@@ -619,7 +621,7 @@ describe("vector corner radius", () => {
       eligibleCount: 5,
     });
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("path");
     expect(

@@ -276,7 +276,7 @@ export class PixelSelectionCore {
   private dropOrphans() {
     const { current, previous } = this.state;
     const exists = (selection: PixelSelection | null) =>
-      Boolean(selection && this.editor.getNode(selection.planeId));
+      Boolean(selection && this.editor.nodes.get(selection.planeId));
 
     if ((current && !exists(current)) || (previous && !exists(previous))) {
       this.apply({

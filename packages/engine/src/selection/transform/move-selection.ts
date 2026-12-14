@@ -36,20 +36,20 @@ export const beginMoveSelection = (
   }: { nodeId?: string; nodeIds?: readonly string[] } = {}
 ): MoveSelectionSession | null => {
   const requestedNodeIds: string[] =
-    nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
+    nodeIds?.filter((currentNodeId) => editor.nodes.get(currentNodeId)) ||
     (nodeId
-      ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
+      ? [nodeId].filter((currentNodeId) => editor.nodes.get(currentNodeId))
       : null) ||
     editor.selection.ids;
   const resolvedNodeIds: string[] = [
     ...new Set<string>(
-      editor
-        .getEffectiveSelectionNodeIds(requestedNodeIds)
+      editor.nodes
+        .getEffectiveSelectionIds(requestedNodeIds)
         .flatMap((id: string) => {
-          const node = editor.getNode(id);
+          const node = editor.nodes.get(id);
 
           return isArtboardNode(node)
-            ? [id, ...getDescendantLeafNodeIds(editor.nodes, id)]
+            ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
             : [id];
         })
     ),
@@ -77,8 +77,8 @@ export const beginMoveSelection = (
   const baseBBoxes = new Map<string, Bounds>();
   const baseTransforms = new Map<string, Point>();
   for (const currentNodeId of resolvedNodeIds) {
-    const movedNode = editor.getNode(currentNodeId);
-    const bbox = editor.getNodeRenderBounds(currentNodeId);
+    const movedNode = editor.nodes.get(currentNodeId);
+    const bbox = editor.nodes.getRenderBounds(currentNodeId);
     if (!(bbox && movedNode)) {
       continue;
     }
@@ -164,7 +164,7 @@ export const commitMoveSelection = (
   }
 
   editor.run(() => {
-    editor.updateNodes(session.nodeIds, (node: NodeDocument) => {
+    editor.nodes.updateMany(session.nodeIds, (node: NodeDocument) => {
       const baseTransform = session.baseTransforms.get(node.id);
 
       if (!baseTransform) {
@@ -250,11 +250,11 @@ export const moveSelectionBy = (
   return measurePerf(PERF_SPANS.transformMoveBy, () => {
     const effectiveSelectedNodeIds = [
       ...new Set(
-        editor.getEffectiveSelectionNodeIds().flatMap((id: string) => {
-          const node = editor.getNode(id);
+        editor.nodes.getEffectiveSelectionIds().flatMap((id: string) => {
+          const node = editor.nodes.get(id);
 
           return isArtboardNode(node)
-            ? [id, ...getDescendantLeafNodeIds(editor.nodes, id)]
+            ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
             : [id];
         })
       ),
@@ -272,12 +272,15 @@ export const moveSelectionBy = (
     }
 
     editor.run(() => {
-      editor.updateNodes(effectiveSelectedNodeIds, (node: NodeDocument) => ({
-        transform: {
-          x: round(getNodeX(node) + x, 2),
-          y: round(getNodeY(node) + y, 2),
-        },
-      }));
+      editor.nodes.updateMany(
+        effectiveSelectedNodeIds,
+        (node: NodeDocument) => ({
+          transform: {
+            x: round(getNodeX(node) + x, 2),
+            y: round(getNodeY(node) + y, 2),
+          },
+        })
+      );
       carryMasks(editor, editor.selection.ids, translation(x, y));
     });
 

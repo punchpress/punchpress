@@ -114,7 +114,7 @@ function createRasterFrameBrushBenchmark({
       }
       await waitForCommittedRaster(editor, waitForFrame);
 
-      const raster = editor.nodes.find(
+      const raster = editor.nodes.all.find(
         (node: { id: string; parentId?: string; type: string }) =>
           node.parentId === FRAME_ID
       );
@@ -144,8 +144,8 @@ const preExpandFrameRaster = async (editor: Editor) => {
     },
     "brush"
   );
-  const frame = editor.getNode(FRAME_ID);
-  const bounds = editor.getNodeRenderFrame(FRAME_ID)?.bounds;
+  const frame = editor.nodes.get(FRAME_ID);
+  const bounds = editor.nodes.getRenderFrame(FRAME_ID)?.bounds;
   const brush = editor.tools.get("brush");
 
   if (!(frame?.type === "artboard" && bounds && brush)) {
@@ -188,7 +188,7 @@ const waitForCommittedRaster = async (
   waitForFrame: () => Promise<number>
 ) => {
   for (let frame = 0; frame < 120; frame += 1) {
-    const raster = editor.nodes.find(
+    const raster = editor.nodes.all.find(
       (node: { id: string; parentId?: string; type: string }) =>
         node.parentId === FRAME_ID
     );

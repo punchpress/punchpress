@@ -304,7 +304,7 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
 test("non-document session changes (hover, selection, tool switch, viewport) do not schedule autosave", async () => {
   jest.useFakeTimers();
   const editor = new Editor();
-  editor.insertNodes([
+  editor.nodes.insert([
     {
       background: "#ffffff",
       height: 400,
@@ -363,7 +363,7 @@ test("document edits on a real Editor still trigger scratchpad autosave", async 
     15
   );
 
-  editor.addEmptyLayer();
+  editor.nodes.addEmptyLayer();
   await advanceTimers(20);
 
   expect(saved.length).toBe(1);

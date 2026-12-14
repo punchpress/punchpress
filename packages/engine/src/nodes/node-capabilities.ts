@@ -104,7 +104,7 @@ export const getNodeSurfaceFrame = (
   surface: NodeSurface,
   options: NodeFrameOptions = {}
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -120,7 +120,7 @@ export const getNodeSurfaceFrame = (
 };
 
 export const getNodeSurfaceGeometry = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -135,7 +135,7 @@ export const getNodeSurfaceLocalBounds = (
   surface: NodeSurface,
   options: NodeFrameOptions = {}
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -151,7 +151,7 @@ export const getNodeSurfaceLocalBounds = (
 };
 
 export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -161,7 +161,7 @@ export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
 };
 
 export const getNodeEditCapabilities = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -181,7 +181,7 @@ export const getNodeSourceKind = (node: NodeDocument | null | undefined) => {
 };
 
 export const getNodeResizeMode = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return "none";
@@ -193,7 +193,7 @@ export const getNodeResizeMode = (editor: Editor, nodeId: string) => {
 };
 
 export const getNodeRotateMode = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return "none";
@@ -205,7 +205,7 @@ export const getNodeRotateMode = (editor: Editor, nodeId: string) => {
 };
 
 export const getNodeEditablePathSession = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;

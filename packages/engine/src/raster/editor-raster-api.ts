@@ -116,7 +116,7 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
     },
 
     setAspectRatioLocked(nodeId, locked) {
-      if (editor.getNode(nodeId)?.type !== "image") {
+      if (editor.nodes.get(nodeId)?.type !== "image") {
         return false;
       }
 
@@ -161,15 +161,15 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
     },
 
     getWritableBounds(nodeId) {
-      return getEditorRasterWritableBounds(editor, editor.getNode(nodeId));
+      return getEditorRasterWritableBounds(editor, editor.nodes.get(nodeId));
     },
 
     getSurfaceBounds(nodeId) {
-      return getEditorRasterSurfaceBounds(editor, editor.getNode(nodeId));
+      return getEditorRasterSurfaceBounds(editor, editor.nodes.get(nodeId));
     },
 
     getSurfacePixelSize(nodeId) {
-      return getEditorRasterSurfacePixelSize(editor, editor.getNode(nodeId));
+      return getEditorRasterSurfacePixelSize(editor, editor.nodes.get(nodeId));
     },
 
     startCrop(nodeId) {

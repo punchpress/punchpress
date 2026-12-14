@@ -78,11 +78,11 @@ describe("vector layer moves", () => {
 
     editor.selection.setFocusedGroup("source-vector");
     editor.selection.select("source-path");
-    editor.moveNodeToParent("source-path", "target-vector");
+    editor.nodes.moveToParent("source-path", "target-vector");
 
-    expect(editor.getNode("source-path")?.parentId).toBe("target-vector");
-    expect(editor.getNode("source-vector")).toBeNull();
-    expect(editor.getChildNodeIds("target-vector")).toEqual(["source-path"]);
+    expect(editor.nodes.get("source-path")?.parentId).toBe("target-vector");
+    expect(editor.nodes.get("source-vector")).toBeNull();
+    expect(editor.nodes.getChildIds("target-vector")).toEqual(["source-path"]);
     expect(editor.selection.ids).toEqual(["source-path"]);
   });
 });

@@ -25,7 +25,7 @@ export const getExpandedGroupIds = (
   }
 
   for (const nodeId of [inputs.editingNodeId, inputs.pathEditingNodeId]) {
-    let current = nodeId ? editor.getNode(nodeId) : null;
+    let current = nodeId ? editor.nodes.get(nodeId) : null;
 
     while (current) {
       if (current.type === "group") {
@@ -34,7 +34,7 @@ export const getExpandedGroupIds = (
 
       current =
         current.parentId && current.parentId !== ROOT_PARENT_ID
-          ? editor.getNode(current.parentId)
+          ? editor.nodes.get(current.parentId)
           : null;
     }
   }
@@ -55,7 +55,7 @@ export const isDenseGroup = (
     return false;
   }
 
-  const bounds = editor.getNodeWorldBounds(nodeId);
+  const bounds = editor.nodes.getWorldBounds(nodeId);
 
   return (
     (bounds?.width || 0) * (bounds?.height || 0) > LARGE_GROUP_AREA_THRESHOLD
@@ -76,8 +76,8 @@ export const createSubtreeFacts = (editor: Editor, maskView: string | null) => {
     if (count === undefined) {
       count = 0;
 
-      for (const childId of editor.getChildNodeIds(nodeId)) {
-        count += isContainerNode(editor.getNode(childId))
+      for (const childId of editor.nodes.getChildIds(nodeId)) {
+        count += isContainerNode(editor.nodes.get(childId))
           ? getLeafCount(childId)
           : 1;
       }
@@ -93,8 +93,8 @@ export const createSubtreeFacts = (editor: Editor, maskView: string | null) => {
 
     if (shadowed === undefined) {
       shadowed = Boolean(
-        editor.getChildNodeIds(nodeId).some((childId: string) => {
-          const child = editor.getNode(childId);
+        editor.nodes.getChildIds(nodeId).some((childId: string) => {
+          const child = editor.nodes.get(childId);
 
           return (
             child?.type === "group" &&
@@ -114,8 +114,8 @@ export const createSubtreeFacts = (editor: Editor, maskView: string | null) => {
 
     if (found === undefined) {
       found = Boolean(
-        editor.getChildNodeIds(nodeId).some((childId: string) => {
-          const child = editor.getNode(childId);
+        editor.nodes.getChildIds(nodeId).some((childId: string) => {
+          const child = editor.nodes.get(childId);
 
           return (
             Boolean(

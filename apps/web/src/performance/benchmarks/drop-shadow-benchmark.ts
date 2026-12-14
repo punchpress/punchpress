@@ -244,7 +244,7 @@ const appearanceMaxStackExportBenchmark: PerformanceBenchmarkDefinition = {
 };
 
 const getMaxStackFocusId = (editor: Editor) => {
-  const focusId = editor.nodes.find(
+  const focusId = editor.nodes.all.find(
     (node: { id: string; type: string }) => node.type === "shape"
   )?.id;
 
@@ -269,7 +269,7 @@ const loadMaxStackScene = async ({
 
   applyMaxStack(editor, nodeIds);
   editor.selection.set(
-    nodeIds.filter((nodeId) => editor.getNode(nodeId)?.type === "shape")
+    nodeIds.filter((nodeId) => editor.nodes.get(nodeId)?.type === "shape")
   );
 };
 

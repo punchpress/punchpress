@@ -75,9 +75,9 @@ describe("path compound actions", () => {
       throw new Error("Expected a compound vector container.");
     }
 
-    const firstPath = editor.getNode("path-1");
-    const secondPath = editor.getNode("path-2");
-    const geometry = editor.getNodeRenderGeometry(vectorNode.id);
+    const firstPath = editor.nodes.get("path-1");
+    const secondPath = editor.nodes.get("path-2");
+    const geometry = editor.nodes.getRenderGeometry(vectorNode.id);
 
     expect(vectorNode?.type).toBe("vector");
     expect(vectorNode?.pathComposition).toBe("unite");
@@ -103,9 +103,9 @@ describe("path compound actions", () => {
 
     editor.releaseCompoundPath();
 
-    expect(editor.getNode("path-1")?.parentId).toBe("root");
-    expect(editor.getNode("path-2")?.parentId).toBe("root");
-    expect(editor.nodes.some((node) => node.type === "vector")).toBe(false);
+    expect(editor.nodes.get("path-1")?.parentId).toBe("root");
+    expect(editor.nodes.get("path-2")?.parentId).toBe("root");
+    expect(editor.nodes.all.some((node) => node.type === "vector")).toBe(false);
     expect(editor.canReleaseCompoundPath()).toBe(false);
     expect(editor.canMakeCompoundPath(["path-1", "path-2"])).toBe(true);
   });
@@ -139,11 +139,11 @@ describe("path compound actions", () => {
 
     editor.makeCompoundPath();
 
-    const firstPath = editor.getNode("vector-1-path-1");
-    const secondPath = editor.getNode("vector-1-path-2");
-    const geometry = editor.getNodeRenderGeometry("vector-1");
+    const firstPath = editor.nodes.get("vector-1-path-1");
+    const secondPath = editor.nodes.get("vector-1-path-2");
+    const geometry = editor.nodes.getRenderGeometry("vector-1");
 
-    expect(editor.getNode("vector-1")?.pathComposition).toBe("unite");
+    expect(editor.nodes.get("vector-1")?.pathComposition).toBe("unite");
     expect(firstPath?.fillRule).toBe("nonzero");
     expect(secondPath?.fillRule).toBe("nonzero");
     expect(geometry?.paths).toHaveLength(1);
@@ -178,7 +178,7 @@ describe("path compound actions", () => {
 
     expect(editor.canMakeCompoundPath(["vector-1-path-1"])).toBe(false);
     expect(editor.makeCompoundPath(["vector-1-path-1"])).toBe(false);
-    expect(editor.getNode("vector-1")?.pathComposition).toBe("independent");
+    expect(editor.nodes.get("vector-1")?.pathComposition).toBe("independent");
   });
 
   test("releasing a boolean compound on an existing vector keeps the container", () => {
@@ -207,14 +207,14 @@ describe("path compound actions", () => {
     editor.selection.select("vector-1");
     editor.makeCompoundPath();
 
-    expect(editor.getNode("vector-1")?.pathComposition).toBe("unite");
+    expect(editor.nodes.get("vector-1")?.pathComposition).toBe("unite");
 
     editor.releaseCompoundPath();
 
-    expect(editor.getNode("vector-1")?.type).toBe("vector");
-    expect(editor.getNode("vector-1")?.pathComposition).toBe("independent");
-    expect(editor.getNode("vector-1-path-1")?.parentId).toBe("vector-1");
-    expect(editor.getNode("vector-1-path-2")?.parentId).toBe("vector-1");
+    expect(editor.nodes.get("vector-1")?.type).toBe("vector");
+    expect(editor.nodes.get("vector-1")?.pathComposition).toBe("independent");
+    expect(editor.nodes.get("vector-1-path-1")?.parentId).toBe("vector-1");
+    expect(editor.nodes.get("vector-1-path-2")?.parentId).toBe("vector-1");
   });
 
   test("does not treat destructive boolean results with compound-fill render as releasable compounds", () => {

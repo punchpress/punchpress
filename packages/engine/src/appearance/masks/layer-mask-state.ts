@@ -56,11 +56,11 @@ const getClipRole = (
   editor: Editor,
   node: MaskableNode
 ): LayerMaskState["clip"] => {
-  const siblingIds = editor.getChildNodeIds(node.parentId);
+  const siblingIds = editor.nodes.getChildIds(node.parentId);
   const index =
-    editor.nodeTree.getLayerMeta(editor.nodes, node.id)?.siblingIndex ?? -1;
+    editor.nodeTree.getLayerMeta(editor.nodes.all, node.id)?.siblingIndex ?? -1;
   const getSibling = (siblingIndex: number) =>
-    editor.getNode(siblingIds[siblingIndex]);
+    editor.nodes.get(siblingIds[siblingIndex]);
 
   const above = getSibling(index + 1);
   if (!node.clipped) {

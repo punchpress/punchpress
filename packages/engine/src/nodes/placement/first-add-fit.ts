@@ -2,18 +2,18 @@ import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 
 export const shouldFitFirstAddedNode = (editor: Editor) => {
-  return editor.nodes.every((node: NodeDocument) => node.type === "empty");
+  return editor.nodes.all.every((node: NodeDocument) => node.type === "empty");
 };
 
 export const fitFirstAddedNode = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return;
   }
 
   if (node.type === "artboard") {
-    const bounds = editor.getNodeWorldBounds(nodeId);
+    const bounds = editor.nodes.getWorldBounds(nodeId);
 
     if (!bounds) {
       return;

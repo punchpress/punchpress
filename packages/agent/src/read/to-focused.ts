@@ -50,7 +50,7 @@ export const toFocusedNode = (
     )
   );
   const transform = "transform" in record ? record.transform : null;
-  const bounds = editor.getNodeWorldBounds(record.id);
+  const bounds = editor.nodes.getWorldBounds(record.id);
   const ink = readInk?.(record.id);
   const localBox = (box: Bounds) => ({
     x: round(box.minX - originX),

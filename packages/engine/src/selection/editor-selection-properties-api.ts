@@ -51,7 +51,7 @@ export const createEditorSelectionPropertiesApi = (
   editor: Editor
 ): EditorSelectionPropertiesApi => ({
   getNodePropertySupport(nodeId) {
-    return getEditorNodePropertySupport(editor.getNode(nodeId));
+    return getEditorNodePropertySupport(editor.nodes.get(nodeId));
   },
 
   setProperty(propertyId, value, nodeIds) {

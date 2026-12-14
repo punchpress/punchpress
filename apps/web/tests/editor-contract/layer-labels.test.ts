@@ -16,47 +16,47 @@ describe("layer labels", () => {
       id: "path-node",
     };
 
-    editor.insertNodes([path]);
+    editor.nodes.insert([path]);
 
-    expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(path.id)?.label).toBe("Path 1");
 
     const ellipse = {
       ...createDefaultShapeNode("ellipse"),
       id: "ellipse-node",
     };
 
-    editor.insertNodes([ellipse]);
+    editor.nodes.insert([ellipse]);
 
-    expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
-    expect(editor.getLayerRow(ellipse.id)?.label).toBe("Ellipse 1");
+    expect(editor.nodes.getLayerRow(path.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(ellipse.id)?.label).toBe("Ellipse 1");
 
     const secondPath = {
       ...createDefaultPathNode("root"),
       id: "second-path-node",
     };
 
-    editor.insertNodes([secondPath]);
+    editor.nodes.insert([secondPath]);
 
-    expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    expect(editor.nodes.getLayerRow(path.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
 
-    editor.setNodeOrder([secondPath.id, ellipse.id, path.id]);
+    editor.nodes.setOrder([secondPath.id, ellipse.id, path.id]);
 
-    expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    expect(editor.nodes.getLayerRow(path.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
 
-    editor.deleteNode(path.id);
+    editor.nodes.delete(path.id);
 
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
 
-    editor.deleteNode(secondPath.id);
+    editor.nodes.delete(secondPath.id);
 
-    expect(editor.getLayerRow(secondPath.id)).toBeNull();
+    expect(editor.nodes.getLayerRow(secondPath.id)).toBeNull();
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getLayerRow(path.id)?.label).toBe("Path 1");
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    expect(editor.nodes.getLayerRow(path.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
   });
 
   test("keeps a selected generated label stable when brought to front", () => {
@@ -70,16 +70,16 @@ describe("layer labels", () => {
       id: "second-ellipse-node",
     };
 
-    editor.insertNodes([firstEllipse, secondEllipse]);
-    expect(editor.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
-    expect(editor.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
+    editor.nodes.insert([firstEllipse, secondEllipse]);
+    expect(editor.nodes.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
+    expect(editor.nodes.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
 
     editor.selection.select(firstEllipse.id);
-    editor.bringToFront();
+    editor.nodes.bringToFront();
 
     expect(editor.selection.id).toBe(firstEllipse.id);
-    expect(editor.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
-    expect(editor.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
+    expect(editor.nodes.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
+    expect(editor.nodes.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
   });
 
   test("resets generated label allocation when a document is loaded", () => {
@@ -93,19 +93,19 @@ describe("layer labels", () => {
       id: "second-path-node",
     };
 
-    editor.insertNodes([firstPath, secondPath]);
-    expect(editor.getLayerRow(secondPath.id)?.label).toBe("Path 2");
+    editor.nodes.insert([firstPath, secondPath]);
+    expect(editor.nodes.getLayerRow(secondPath.id)?.label).toBe("Path 2");
 
     const replacementEditor = new Editor();
     const loadedPath = {
       ...createDefaultPathNode("root"),
       id: "loaded-path-node",
     };
-    replacementEditor.insertNodes([loadedPath]);
+    replacementEditor.nodes.insert([loadedPath]);
 
     editor.loadDocument(replacementEditor.serializeDocument());
 
-    expect(editor.getLayerRow(loadedPath.id)?.label).toBe("Path 1");
+    expect(editor.nodes.getLayerRow(loadedPath.id)?.label).toBe("Path 1");
   });
 
   test("keeps unnamed container fallback labels stable", () => {
@@ -124,11 +124,11 @@ describe("layer labels", () => {
       name: "",
     };
 
-    editor.insertNodes([group, artboard, vector]);
+    editor.nodes.insert([group, artboard, vector]);
 
-    expect(editor.getLayerRow(group.id)?.label).toBe("Group 1");
-    expect(editor.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
-    expect(editor.getLayerRow(vector.id)?.label).toBe("Vector 1");
+    expect(editor.nodes.getLayerRow(group.id)?.label).toBe("Group 1");
+    expect(editor.nodes.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
+    expect(editor.nodes.getLayerRow(vector.id)?.label).toBe("Vector 1");
 
     const secondGroup = {
       ...createDefaultGroupNode(""),
@@ -144,16 +144,18 @@ describe("layer labels", () => {
       name: "",
     };
 
-    editor.insertNodes([secondGroup, secondArtboard, secondVector]);
+    editor.nodes.insert([secondGroup, secondArtboard, secondVector]);
 
-    expect(editor.getLayerRow(group.id)?.label).toBe("Group 1");
-    expect(editor.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
-    expect(editor.getLayerRow(vector.id)?.label).toBe("Vector 1");
-    expect(editor.getLayerRow(secondGroup.id)?.label).toBe("Group 2");
-    expect(editor.getLayerRow(secondArtboard.id)?.label).toBe("Artboard 2");
-    expect(editor.getLayerRow(secondVector.id)?.label).toBe("Vector 2");
+    expect(editor.nodes.getLayerRow(group.id)?.label).toBe("Group 1");
+    expect(editor.nodes.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
+    expect(editor.nodes.getLayerRow(vector.id)?.label).toBe("Vector 1");
+    expect(editor.nodes.getLayerRow(secondGroup.id)?.label).toBe("Group 2");
+    expect(editor.nodes.getLayerRow(secondArtboard.id)?.label).toBe(
+      "Artboard 2"
+    );
+    expect(editor.nodes.getLayerRow(secondVector.id)?.label).toBe("Vector 2");
 
-    editor.setNodeOrder([
+    editor.nodes.setOrder([
       secondGroup.id,
       secondArtboard.id,
       secondVector.id,
@@ -162,18 +164,20 @@ describe("layer labels", () => {
       group.id,
     ]);
 
-    expect(editor.getLayerRow(group.id)?.label).toBe("Group 1");
-    expect(editor.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
-    expect(editor.getLayerRow(vector.id)?.label).toBe("Vector 1");
-    expect(editor.getLayerRow(secondGroup.id)?.label).toBe("Group 2");
-    expect(editor.getLayerRow(secondArtboard.id)?.label).toBe("Artboard 2");
-    expect(editor.getLayerRow(secondVector.id)?.label).toBe("Vector 2");
+    expect(editor.nodes.getLayerRow(group.id)?.label).toBe("Group 1");
+    expect(editor.nodes.getLayerRow(artboard.id)?.label).toBe("Artboard 1");
+    expect(editor.nodes.getLayerRow(vector.id)?.label).toBe("Vector 1");
+    expect(editor.nodes.getLayerRow(secondGroup.id)?.label).toBe("Group 2");
+    expect(editor.nodes.getLayerRow(secondArtboard.id)?.label).toBe(
+      "Artboard 2"
+    );
+    expect(editor.nodes.getLayerRow(secondVector.id)?.label).toBe("Vector 2");
 
     const namedGroup = {
       ...createDefaultGroupNode("Named Group"),
       id: "named-group-node",
     };
-    editor.insertNodes([namedGroup]);
-    expect(editor.getLayerRow(namedGroup.id)?.label).toBe("Named Group");
+    editor.nodes.insert([namedGroup]);
+    expect(editor.nodes.getLayerRow(namedGroup.id)?.label).toBe("Named Group");
   });
 });

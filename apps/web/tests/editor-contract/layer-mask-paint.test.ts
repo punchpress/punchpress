@@ -72,7 +72,7 @@ const paint = async (
 const stroke = async (editor: Editor, points: { x: number; y: number }[]) => {
   const [first, ...rest] = points;
   const session = editor.currentTool.onNodePointerDown({
-    node: editor.getNode(editor.activeLayerId),
+    node: editor.nodes.get(editor.nodes.activeLayerId),
     point: first,
   });
 
@@ -196,7 +196,7 @@ describe("layer mask painting", () => {
     ]);
 
     expect(editor.appearance.masks.getPixels("photo")).toBeNull();
-    expect(editor.getNode("photo").mask.bounds).toEqual({
+    expect(editor.nodes.get("photo").mask.bounds).toEqual({
       height: 0,
       width: 0,
       x: 0,
@@ -229,7 +229,7 @@ describe("layer mask painting", () => {
     const plane = editor.appearance.masks.getPixels("photo");
     const edits = editor.maskSurfaces.getEditCount(plane);
     const session = editor.currentTool.onNodePointerDown({
-      node: editor.getNode("photo"),
+      node: editor.nodes.get("photo"),
       point: { x: 20, y: 20 },
     });
 
@@ -245,7 +245,7 @@ describe("layer mask painting", () => {
     editor.appearance.masks.add("hide");
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
     editor.appearance.masks.set({ linked: false });
-    editor.updateNode("photo", (node) => ({
+    editor.nodes.update("photo", (node) => ({
       ...node,
       transform: { ...node.transform, x: 30 },
     }));
@@ -254,7 +254,7 @@ describe("layer mask painting", () => {
 
     editor.history.undo();
 
-    expect(editor.getNode("photo").mask.linked).toBe(false);
+    expect(editor.nodes.get("photo").mask.linked).toBe(false);
     expect(maskValue(editor, 50, 50)).toBe(255);
     expect(maskValue(editor, 20, 50)).toBe(0);
   });
@@ -264,8 +264,8 @@ describe("layer mask painting", () => {
     editor.appearance.masks.add("hide");
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
     const painted = editor.appearance.masks.getPixels("photo");
-    const mask = editor.getNode("photo").mask;
-    editor.deleteNode("photo");
+    const mask = editor.nodes.get("photo").mask;
+    editor.nodes.delete("photo");
 
     editor.history.undo();
     expect(editor.appearance.masks.getPixels("photo")).toBe(painted);
@@ -281,7 +281,7 @@ describe("layer mask painting", () => {
     editor.appearance.masks.add("hide");
     editor.setActiveTool("eraser");
     const session = editor.currentTool.onNodePointerDown({
-      node: editor.getNode("photo"),
+      node: editor.nodes.get("photo"),
       point: { x: 30, y: 30 },
     });
     await session.complete({ point: { x: 30, y: 30 } });
@@ -312,12 +312,12 @@ test("a shape's first mask stroke allocates its ink plus a 64-unit margin", asyn
   editor.getState().loadNodes([shape] as never);
   editor.selection.select("badge");
   editor.appearance.masks.add("hide");
-  const bbox = editor.getNodeGeometry("badge").bbox;
+  const bbox = editor.nodes.getGeometry("badge").bbox;
   editor.setActiveTool("brush");
   editor.setBrushSettings({ color: "#FFFFFF", size: 4, smoothing: 0 });
 
   const session = editor.currentTool.onNodePointerDown({
-    node: editor.getNode("badge"),
+    node: editor.nodes.get("badge"),
     point: { x: 200 + bbox.minX + 1, y: 100 + bbox.minY + 1 },
   });
   await session.complete({
@@ -347,7 +347,7 @@ describe("copies keep unsaved mask strokes", () => {
     editor.appearance.masks.add("hide");
     await paint(editor, "#FFFFFF", [{ x: 50, y: 50 }]);
 
-    editor.duplicate("photo");
+    editor.nodes.duplicate("photo");
     const [copyId] = editor.selection.ids;
     editor.appearance.masks.edit("mask", "photo");
     await paint(editor, "#FFFFFF", [{ x: 20, y: 20 }]);
@@ -447,18 +447,18 @@ describe("baking masks into image pixels", () => {
         width: 2,
       },
     });
-    const before = editor.getNode("photo").src;
+    const before = editor.nodes.get("photo").src;
 
     expect(editor.appearance.masks.apply()).toBe(true);
 
-    const { mask, src } = editor.getNode("photo");
+    const { mask, src } = editor.nodes.get("photo");
     expect(mask).toBeNull();
     expect(savedAlpha(src, 1, 1, 4)).toBe(255);
     expect(savedAlpha(src, 3, 3, 4)).toBe(0);
 
     editor.history.undo();
-    expect(editor.getNode("photo").src).toBe(before);
-    expect(editor.getNode("photo").mask.outside).toBe(0);
+    expect(editor.nodes.get("photo").src).toBe(before);
+    expect(editor.nodes.get("photo").mask.outside).toBe(0);
   });
 
   test("From Transparency moves alpha into the mask and keeps hidden color", () => {
@@ -466,7 +466,7 @@ describe("baking masks into image pixels", () => {
 
     expect(editor.appearance.masks.add("transparency")).toBe(true);
 
-    const pixels = decodePngDataUrl(editor.getNode("photo").src);
+    const pixels = decodePngDataUrl(editor.nodes.get("photo").src);
     expect(Array.from(pixels?.data.slice(0, 4) ?? [])).toEqual([
       255, 0, 0, 255,
     ]);
@@ -537,7 +537,7 @@ describe("images the editor must decode first", () => {
       expect(await editor.appearance.masks.apply()).toBe(true);
     });
 
-    const { mask, mimeType, src } = editor.getNode("photo");
+    const { mask, mimeType, src } = editor.nodes.get("photo");
     expect(mask).toBeNull();
     expect(mimeType).toBe("image/png");
     expect(savedAlpha(src, 0, 0, 2)).toBe(255);
@@ -554,7 +554,7 @@ describe("images the editor must decode first", () => {
     const editor = new Editor();
     editor.getState().loadNodes([
       {
-        ...createPhotoEditor(4).getNode("photo"),
+        ...createPhotoEditor(4).nodes.get("photo"),
         src: `http://localhost:${server.port}/photo.png`,
       },
     ] as never);
@@ -566,7 +566,7 @@ describe("images the editor must decode first", () => {
       server.stop();
     }
 
-    const pixels = decodePngDataUrl(editor.getNode("photo").src);
+    const pixels = decodePngDataUrl(editor.nodes.get("photo").src);
     expect(Array.from(pixels?.data.slice(0, 4) ?? [])).toEqual([
       255, 0, 0, 255,
     ]);
@@ -579,14 +579,14 @@ describe("images the editor must decode first", () => {
 
     expect(await editor.appearance.masks.apply()).toBe(false);
 
-    expect(editor.getNode("photo").mask.outside).toBe(0);
+    expect(editor.nodes.get("photo").mask.outside).toBe(0);
   });
 
   test("relinking a mask whose pixels cannot be decoded keeps it in place", () => {
     const editor = new Editor();
     editor.getState().loadNodes([
       {
-        ...createPhotoEditor(10).getNode("photo"),
+        ...createPhotoEditor(10).nodes.get("photo"),
         mask: {
           assetId: null,
           bounds: { height: 4, width: 4, x: 0, y: 0 },
@@ -604,7 +604,7 @@ describe("images the editor must decode first", () => {
 
     editor.appearance.masks.set({ linked: true });
 
-    expect(editor.getNode("photo").mask).toMatchObject({
+    expect(editor.nodes.get("photo").mask).toMatchObject({
       linked: false,
       placement: [1, 0, 0, 1, 5, 5],
     });
@@ -643,7 +643,7 @@ describe("linked image masks follow the image's plane", () => {
     editor
       .getState()
       .loadNodes([
-        { ...createPhotoEditor(10).getNode("photo"), id: "photo" },
+        { ...createPhotoEditor(10).nodes.get("photo"), id: "photo" },
       ] as never);
     editor.selection.select("photo");
     editor.appearance.masks.add({

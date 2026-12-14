@@ -26,8 +26,9 @@ export const getRotateSelectionCenter = (
   requestedNodeIds: readonly string[],
   resolvedNodeIds: readonly string[]
 ) => {
-  // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- the pivot is the frame center, which rotation does not move
-  const selectionFrame = editor.getSelectionTransformFrame(requestedNodeIds);
+  const selectionFrame =
+    // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- the pivot is the frame center, which rotation does not move
+    editor.nodes.getSelectionTransformFrame(requestedNodeIds);
   const frameCenter = getBoundsCenter(selectionFrame?.bounds);
 
   if (frameCenter) {
@@ -59,7 +60,7 @@ export const applyAggregateRotation = (
 ) => {
   const containers = session.effectContainers ?? new Map();
 
-  editor.updateNodes(
+  editor.nodes.updateMany(
     [...session.nodeIds, ...containers.keys()],
     (node: NodeDocument) => {
       const containerEffects = containers.get(node.id);

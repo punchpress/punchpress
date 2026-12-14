@@ -25,7 +25,7 @@ export type LoadSelectionOptions = {
 
 export const getSelectionChannels = (editor: Editor): SelectionChannel[] => {
   const plane = editor.pixelSelection.getPlane();
-  const node = plane ? editor.getNode(plane.id) : null;
+  const node = plane ? editor.nodes.get(plane.id) : null;
 
   return (node && "selectionChannels" in node && node.selectionChannels) || [];
 };
@@ -48,7 +48,7 @@ export const saveSelection = async (editor: Editor, name?: string) => {
   const src = png ? await blobToDataUrl(png) : null;
 
   if (
-    !(plane && src && editor.getNode(plane.id)) ||
+    !(plane && src && editor.nodes.get(plane.id)) ||
     editor.pixelSelection.getMask() !== mask
   ) {
     return null;

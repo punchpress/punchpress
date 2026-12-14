@@ -9,7 +9,7 @@ import {
 // y 2610–2790.
 const createEditorWithShape = () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   return editor;
 };
 
@@ -84,20 +84,20 @@ describe("comment node anchors", () => {
     expect(editor.history.getNumUndos()).toBe(undosBefore);
     expect(pinOf(editor, threadId)).toEqual({ x: 2390, y: 2700 });
 
-    editor.updateNodes(["shape"], (node) => ({
+    editor.nodes.updateMany(["shape"], (node) => ({
       ...node,
       transform: { ...node.transform, x: node.transform.x + 100 },
     }));
     expect(pinOf(editor, threadId)).toEqual({ x: 2490, y: 2700 });
 
-    editor.updateNodes(["shape"], (node) => ({
+    editor.nodes.updateMany(["shape"], (node) => ({
       ...node,
       transform: { ...node.transform, rotation: 90 },
     }));
     expect(pinOf(editor, threadId)).toEqual({ x: 2350, y: 2840 });
 
     editor.selection.select("shape");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(editor.store.get(threadId)).toMatchObject({
       anchor: { type: "point", x: 2350, y: 2840 },
@@ -114,7 +114,7 @@ describe("comment node anchors", () => {
   test("deleting an artboard converts pins on its layers to points", () => {
     const editor = new Editor();
     const artboard = { ...createDefaultArtboardNode(), id: "board" };
-    editor.insertNodes([
+    editor.nodes.insert([
       artboard,
       { ...createDefaultShapeNode(), id: "inner", parentId: "board" },
     ]);
@@ -134,7 +134,7 @@ describe("comment node anchors", () => {
     );
 
     editor.selection.select("board");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(editor.store.get(boardThread)).toMatchObject({
       anchor: { type: "point" },
@@ -228,7 +228,7 @@ describe("comment node anchors", () => {
     expect(new Set(drawn.map((point) => point.x)).size).toBe(3);
 
     editor.selection.select("shape");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(
       threadIds.map((id) => {

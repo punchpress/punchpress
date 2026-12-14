@@ -4,7 +4,7 @@ import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 // A 280×180 shape centred on (2250, 2700).
 const createEditorWithShape = () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   return editor;
 };
 
@@ -63,7 +63,7 @@ describe("open comment UI follows the records", () => {
     });
 
     editor.selection.select("shape");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(editor.getState().comments.pending).toBeNull();
   });
@@ -74,7 +74,7 @@ describe("open comment UI follows the records", () => {
     editor.collaboration.startComment(anchor);
 
     editor.selection.select("shape");
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
     expect(editor.getState().comments.pending).toEqual({ anchor });
   });
@@ -83,7 +83,7 @@ describe("open comment UI follows the records", () => {
     const editor = createEditorWithShape();
     const before = editor.getState().comments.revision;
 
-    editor.updateNodes(["shape"], (node) => ({
+    editor.nodes.updateMany(["shape"], (node) => ({
       ...node,
       transform: { ...node.transform, x: node.transform.x + 10 },
     }));

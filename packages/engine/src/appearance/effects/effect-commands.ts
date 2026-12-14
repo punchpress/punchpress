@@ -26,8 +26,8 @@ const MAX_OFFSET = 10_000;
 
 export const getEffectTargetNodeIds = (editor: Editor, nodeIds: string[]) => {
   const targets = nodeIds.flatMap((nodeId) => {
-    const node = editor.getNode(nodeId);
-    const parent = node ? editor.getNode(node.parentId) : null;
+    const node = editor.nodes.get(nodeId);
+    const parent = node ? editor.nodes.get(node.parentId) : null;
 
     if (node?.type === "path" && parent?.type === "vector") {
       return [parent.id];
@@ -47,7 +47,7 @@ export const canExtrude = (
   return (
     ids.length > 0 &&
     ids.every((id) => {
-      const node = editor.getNode(id);
+      const node = editor.nodes.get(id);
       return Boolean(
         node &&
         (node.type === "text" || node.type === "shape" || node.type === "path")
@@ -150,7 +150,7 @@ const updateEffects = (
   const nextById = new Map<string, readonly Effect[]>();
 
   for (const nodeId of getEffectTargetNodeIds(editor, nodeIds)) {
-    const effects = getNodeEffects(editor.getNode(nodeId));
+    const effects = getNodeEffects(editor.nodes.get(nodeId));
     const next = update(effects);
 
     if (next && next !== effects) {
@@ -162,7 +162,7 @@ const updateEffects = (
     return false;
   }
 
-  editor.updateNodes([...nextById.keys()], (node: NodeDocument) => {
+  editor.nodes.updateMany([...nextById.keys()], (node: NodeDocument) => {
     return { effects: nextById.get(node.id) };
   });
 

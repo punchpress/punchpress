@@ -15,7 +15,7 @@ const insertRedImage = (page) => {
     context.fillRect(0, 0, width, height);
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         assetId: "asset-red",
         baseHeight: height,

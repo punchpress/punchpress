@@ -39,14 +39,14 @@ const getParentWorldMatrix = (
   while (currentParentId && currentParentId !== "root") {
     const baseParent = baseNodes.get(currentParentId);
     const parentNode: NodeDocument | null =
-      baseParent || editor.getNode(currentParentId);
+      baseParent || editor.nodes.get(currentParentId);
 
     if (!parentNode) {
       break;
     }
 
     const parentBounds =
-      baseParent?.bbox || editor.getNodeTransformBounds(parentNode.id);
+      baseParent?.bbox || editor.nodes.getTransformBounds(parentNode.id);
 
     if (!parentBounds) {
       break;

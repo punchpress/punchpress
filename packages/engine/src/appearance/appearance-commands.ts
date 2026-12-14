@@ -196,7 +196,7 @@ export const getAppearanceGradientAngle = (
   nodeIds: string[] = editor.selection.ids
 ) => {
   for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
-    const layer = getNodeAppearance(editor.getNode(nodeId))[slot.list][
+    const layer = getNodeAppearance(editor.nodes.get(nodeId))[slot.list][
       slot.index
     ];
     const box =

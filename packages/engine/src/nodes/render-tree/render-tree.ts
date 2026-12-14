@@ -111,20 +111,20 @@ const buildRenderTree = (
     }
 
     const content = unionBounds(
-      editor.getChildNodeIds(node.id).map(readInk).filter(Boolean) as Bounds[]
+      editor.nodes.getChildIds(node.id).map(readInk).filter(Boolean) as Bounds[]
     );
 
     return getEffectPresentation(effects, content);
   };
   const getLayerClip = (node: NodeDocument) =>
     node.type === "artboard"
-      ? (editor.getNodeWorldBounds(node.id) ?? null)
+      ? (editor.nodes.getWorldBounds(node.id) ?? null)
       : null;
 
   const visit = (parentId: string, inComposite = false): RenderItem[] => {
-    const siblings = editor
-      .getChildNodeIds(parentId)
-      .map((nodeId: string) => editor.getNode(nodeId))
+    const siblings = editor.nodes
+      .getChildIds(parentId)
+      .map((nodeId: string) => editor.nodes.get(nodeId))
       .filter((node: NodeDocument | null): node is NodeDocument =>
         Boolean(node)
       );

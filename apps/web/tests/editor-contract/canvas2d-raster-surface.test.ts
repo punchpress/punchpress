@@ -668,7 +668,7 @@ describe("Editor Raster surface injection", () => {
       id: target.id,
     };
 
-    editor.insertNodes([node]);
+    editor.nodes.insert([node]);
     editor.setBrushSettings({ hardness: 0.5 }, "brush");
     editor.setActiveTool("brush");
     editor.currentTool.onNodePointerDown({
@@ -706,8 +706,8 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.mount();
-    editor.insertNodes([node]);
-    editor.deleteNode(node.id);
+    editor.nodes.insert([node]);
+    editor.nodes.delete(node.id);
     editor.dispose();
 
     expect(retainedTargets).toContainEqual([node.id]);
@@ -727,7 +727,7 @@ describe("Editor Raster surface injection", () => {
       id: target.id,
     };
 
-    editor.insertNodes([node]);
+    editor.nodes.insert([node]);
     const presentation = await runtime.ensureSurface({
       height: 100,
       id: node.id,
@@ -763,7 +763,7 @@ describe("Editor Raster surface injection", () => {
       id: target.id,
     };
 
-    editor.insertNodes([node]);
+    editor.nodes.insert([node]);
     editor.setActiveTool("brush");
     editor.markDocumentSaved();
     const session = editor.currentTool.onNodePointerDown({
@@ -822,7 +822,7 @@ describe("Editor Raster surface injection", () => {
       id: target.id,
     };
 
-    editor.insertNodes([node]);
+    editor.nodes.insert([node]);
     editor.setActiveTool("brush");
     editor.markDocumentSaved();
     const revisionBeforeStroke = editor.history.getNumUndos();
@@ -863,14 +863,14 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.mount();
-    editor.insertNodes([frame]);
+    editor.nodes.insert([frame]);
     editor.selection.select(frame.id);
     editor.setActiveTool("brush");
     await editor
       .dispatchCanvasPointerDown({ point: { x: 40, y: 40 } })
       ?.complete({ point: { x: 60, y: 40 } });
 
-    const raster = editor.nodes.find((node) => node.type === "image");
+    const raster = editor.nodes.all.find((node) => node.type === "image");
     const canvas = raster
       ? runtime.getPresentation(raster.id)?.canvas
       : undefined;
@@ -912,10 +912,10 @@ describe("Editor Raster surface injection", () => {
     });
 
     await session?.ready;
-    expect(editor.nodes.some((node) => node.type === "image")).toBe(true);
+    expect(editor.nodes.all.some((node) => node.type === "image")).toBe(true);
 
     expect(editor.history.undo()).toBe(false);
-    expect(editor.nodes).toEqual([frame]);
+    expect(editor.nodes.all).toEqual([frame]);
 
     editor.dispose();
   });
@@ -947,7 +947,7 @@ describe("Editor Raster surface injection", () => {
     });
 
     await session?.ready;
-    expect(editor.nodes.some((node) => node.type === "image")).toBe(true);
+    expect(editor.nodes.all.some((node) => node.type === "image")).toBe(true);
 
     const contents = await editor.serializeDocumentAsync();
     const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
@@ -987,7 +987,7 @@ describe("Editor Raster surface injection", () => {
       id: target.id,
     };
 
-    editor.insertNodes([node]);
+    editor.nodes.insert([node]);
     editor.setActiveTool("brush");
     const session = editor.currentTool.onNodePointerDown({
       node,
@@ -1002,7 +1002,7 @@ describe("Editor Raster surface injection", () => {
     reopened.loadDocument(contents);
 
     expect(serialized.nodes[0].src).toBe(latestSource);
-    expect(reopened.getNode(target.id)?.src).toBe(latestSource);
+    expect(reopened.nodes.get(target.id)?.src).toBe(latestSource);
     expect(await editor.exportDocument()).toContain(latestSource);
   });
 

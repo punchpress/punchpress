@@ -90,8 +90,8 @@ const paste = (editor: Editor, nodeIds: string[]) => {
 };
 
 const maskPoints = (editor: Editor, nodeId: string) =>
-  editor
-    .getNode(nodeId)
+  editor.nodes
+    .get(nodeId)
     .vectorMask.contours[0].segments.map(({ point }) => [point.x, point.y]);
 
 describe("copies keep their masks over their content", () => {
@@ -102,16 +102,19 @@ describe("copies keep their masks over their content", () => {
     ]);
 
     const [pastedId] = paste(editor, ["art"]);
-    const [childId] = editor.getChildNodeIds(pastedId);
+    const [childId] = editor.nodes.getChildIds(pastedId);
 
-    expect(editor.getNode(childId).transform).toMatchObject({ x: 120, y: 120 });
+    expect(editor.nodes.get(childId).transform).toMatchObject({
+      x: 120,
+      y: 120,
+    });
     expect(maskPoints(editor, pastedId)).toEqual([
       [120, 120],
       [130, 120],
       [130, 130],
       [120, 130],
     ]);
-    expect(editor.getNode(childId).mask.placement).toEqual([
+    expect(editor.nodes.get(childId).mask.placement).toEqual([
       1, 0, 0, 1, 125, 125,
     ]);
     expect(maskPoints(editor, "art")[0]).toEqual([0, 0]);
@@ -122,16 +125,18 @@ describe("copies keep their masks over their content", () => {
       image("photo", "root", { mask: unlinkedMask }),
     ]);
 
-    editor.duplicate("photo");
+    editor.nodes.duplicate("photo");
     const [copyId] = editor.selection.ids;
 
-    expect(editor.getNode(copyId).mask.placement).toEqual([
+    expect(editor.nodes.get(copyId).mask.placement).toEqual([
       1, 0, 0, 1, 125, 125,
     ]);
-    expect(editor.getNode("photo").mask.placement).toEqual([1, 0, 0, 1, 5, 5]);
+    expect(editor.nodes.get("photo").mask.placement).toEqual([
+      1, 0, 0, 1, 5, 5,
+    ]);
 
     editor.history.undo();
-    expect(editor.getNode(copyId)).toBeFalsy();
+    expect(editor.nodes.get(copyId)).toBeFalsy();
   });
 });
 
@@ -148,8 +153,8 @@ describe("pasted clipped layers", () => {
 
     const [pastedId] = paste(editor, ["texture"]);
 
-    expect(editor.getNode(pastedId).clipped).toBeFalsy();
-    expect(editor.getNode("texture").clipped).toBe(true);
+    expect(editor.nodes.get(pastedId).clipped).toBeFalsy();
+    expect(editor.nodes.get("texture").clipped).toBe(true);
   });
 
   test("stay clipped when pasted with their base", () => {
@@ -157,18 +162,18 @@ describe("pasted clipped layers", () => {
 
     const [baseId, textureId] = paste(editor, ["base", "texture"]);
 
-    expect(editor.getNode(baseId).clipped).toBeFalsy();
-    expect(editor.getNode(textureId).clipped).toBe(true);
+    expect(editor.nodes.get(baseId).clipped).toBeFalsy();
+    expect(editor.nodes.get(textureId).clipped).toBe(true);
   });
 
   test("stay clipped when duplicated, landing in the same clip group", () => {
     const editor = clipStack();
 
-    editor.duplicate("texture");
+    editor.nodes.duplicate("texture");
     const [copyId] = editor.selection.ids;
 
-    expect(editor.getNode(copyId).clipped).toBe(true);
-    expect(editor.getChildNodeIds("root")).toEqual([
+    expect(editor.nodes.get(copyId).clipped).toBe(true);
+    expect(editor.nodes.getChildIds("root")).toEqual([
       "base",
       "texture",
       copyId,

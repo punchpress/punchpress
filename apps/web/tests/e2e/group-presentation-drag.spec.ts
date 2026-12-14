@@ -124,8 +124,8 @@ const readCanvasDom = (page: Page) => {
 
 const readRect = (page: Page, nodeId: string) => {
   return page.evaluate((id) => {
-    const rect = window.__PUNCHPRESS_EDITOR__
-      ?.getNodeElement(id)
+    const rect = window.__PUNCHPRESS_EDITOR__?.nodes
+      .getElement(id)
       ?.getBoundingClientRect();
 
     return rect ? { x: rect.x, y: rect.y } : null;
@@ -163,7 +163,7 @@ const releaseAndTrack = (page: Page, nodeId: string, cancel = false) => {
     async ({ id, isCancel }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const read = () => {
-        const rect = editor?.getNodeElement(id)?.getBoundingClientRect();
+        const rect = editor?.nodes.getElement(id)?.getBoundingClientRect();
 
         return rect ? { x: rect.x, y: rect.y } : null;
       };
@@ -273,7 +273,7 @@ test.describe("group presentation drag", () => {
       expect((await readCanvasDom(page)).moving).toEqual([]);
       expect(
         await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getNode("a")?.transform.x;
+          return window.__PUNCHPRESS_EDITOR__?.nodes.get("a")?.transform.x;
         })
       ).toBe(230.5);
     }
@@ -381,7 +381,7 @@ test.describe("group presentation drag", () => {
         const editor = window.__PUNCHPRESS_EDITOR__;
         const [wrapCopy] = editor?.selection.ids ?? [];
 
-        return editor?.getDescendantLeafNodeIds(wrapCopy)[0] ?? null;
+        return editor?.nodes.getDescendantLeafIds(wrapCopy)[0] ?? null;
       });
 
       expect(copyId).not.toBe("a");
@@ -428,7 +428,7 @@ test.describe("group presentation drag", () => {
 
           return copy === id || !copy
             ? null
-            : (editor?.getDescendantLeafNodeIds(copy)[0] ?? copy);
+            : (editor?.nodes.getDescendantLeafIds(copy)[0] ?? copy);
         }, nodeId);
 
         expect(copyId).not.toBeNull();
@@ -438,8 +438,8 @@ test.describe("group presentation drag", () => {
             requestAnimationFrame(() => setTimeout(resolve))
           );
 
-          const rect = window.__PUNCHPRESS_EDITOR__
-            ?.getNodeElement(id)
+          const rect = window.__PUNCHPRESS_EDITOR__?.nodes
+            .getElement(id)
             ?.getBoundingClientRect();
 
           return rect ? { height: rect.height, x: rect.x, y: rect.y } : null;

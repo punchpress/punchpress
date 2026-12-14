@@ -24,12 +24,12 @@ const createKeyEvent = (patch = {}) => {
 describe("empty layers", () => {
   test("new layer starts empty and persists in the document", () => {
     const editor = new Editor();
-    const nodeId = editor.addEmptyLayer();
+    const nodeId = editor.nodes.addEmptyLayer();
 
     expect(nodeId).toBeTruthy();
     expect(editor.selection.ids).toEqual([nodeId]);
 
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     expect(node).toMatchObject({
       name: "Layer 1",
@@ -37,12 +37,12 @@ describe("empty layers", () => {
       type: "empty",
       visible: true,
     });
-    expect(editor.getNodeFrame(nodeId)).toBeNull();
-    expect(editor.getLayerRow(nodeId)).toMatchObject({
+    expect(editor.nodes.getFrame(nodeId)).toBeNull();
+    expect(editor.nodes.getLayerRow(nodeId)).toMatchObject({
       isEmpty: true,
       label: "Layer 1",
     });
-    expect(editor.getLayerRow(nodeId)?.node.type).toBe("empty");
+    expect(editor.nodes.getLayerRow(nodeId)?.node.type).toBe("empty");
     expect(() => editor.getDebugDump()).not.toThrow();
     expect(editor.getDebugDump().nodes[0]).toMatchObject({
       id: nodeId,
@@ -57,7 +57,7 @@ describe("empty layers", () => {
     const loadedEditor = new Editor();
     loadedEditor.loadDocument(serializedDocument);
 
-    expect(loadedEditor.getNode(nodeId)).toMatchObject({
+    expect(loadedEditor.nodes.get(nodeId)).toMatchObject({
       name: "Layer 1",
       type: "empty",
     });
@@ -73,8 +73,8 @@ describe("empty layers", () => {
 
     expect(editor.handleCanvasShortcutKeyDown(event, "n")).toBe(true);
     expect(wasPrevented()).toBe(true);
-    expect(editor.nodes).toHaveLength(1);
-    expect(editor.nodes[0]).toMatchObject({
+    expect(editor.nodes.all).toHaveLength(1);
+    expect(editor.nodes.all[0]).toMatchObject({
       name: "Layer 1",
       type: "empty",
     });

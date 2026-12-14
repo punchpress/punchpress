@@ -30,7 +30,7 @@ const addThread = (editor: Editor) => {
 
 const createEditorWithShape = () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   return editor;
 };
 
@@ -47,11 +47,11 @@ describe("comment lane", () => {
     editor.history.undo();
 
     expect(editor.store.has(THREAD_ID)).toBe(true);
-    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.nodes.get("shape")).toBeNull();
 
     editor.loadSnapshot(drawing);
 
-    expect(editor.getNode("shape")).not.toBeNull();
+    expect(editor.nodes.get("shape")).not.toBeNull();
     expect(editor.store.has(THREAD_ID)).toBe(true);
   });
 
@@ -84,7 +84,7 @@ describe("comment lane", () => {
       },
     });
 
-    expect(reopened.getNode("shape")).not.toBeNull();
+    expect(reopened.nodes.get("shape")).not.toBeNull();
     expect(reopened.store.get(THREAD_ID)).toMatchObject({
       anchor: { type: "page" },
       createdBy: "reviewer",
@@ -100,6 +100,6 @@ describe("new document", () => {
     editor.newDocument();
 
     expect(editor.store.has(THREAD_ID)).toBe(false);
-    expect(editor.nodes).toEqual([]);
+    expect(editor.nodes.all).toEqual([]);
   });
 });

@@ -32,7 +32,7 @@ const startInsertPointPlacement = (
   node: PenEditableNode,
   target: PenInsertTarget
 ) => {
-  const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = tool.editor.nodes.getGeometry(node.id)?.bbox;
   const insertedPoint = target.segments[target.segmentIndex]?.point;
   const historyMark = tool.editor.history.mark("edit vector path");
 
@@ -48,7 +48,7 @@ const startInsertPointPlacement = (
     return null;
   }
 
-  const insertedNode = tool.editor.getNode(node.id);
+  const insertedNode = tool.editor.nodes.get(node.id);
 
   if (!isPenEditableNode(insertedNode)) {
     tool.editor.history.revertToMark(historyMark);
@@ -78,8 +78,8 @@ const getInsertPointPlacementContours = (
   point: Point | null | undefined,
   { dragDistancePx = 0, spaceKey = false }: PenPlacementUpdateOptions = {}
 ) => {
-  const node = tool.editor.getNode(placement.nodeId);
-  const bbox = tool.editor.getNodeGeometry(placement.nodeId)?.bbox;
+  const node = tool.editor.nodes.get(placement.nodeId);
+  const bbox = tool.editor.nodes.getGeometry(placement.nodeId)?.bbox;
 
   if (!(isPenEditableNode(node) && bbox && point)) {
     return placement.baseContours;

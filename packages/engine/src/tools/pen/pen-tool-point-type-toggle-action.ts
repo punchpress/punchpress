@@ -32,7 +32,7 @@ const startPointTypeTogglePlacement = (
   node: PenEditableNode,
   target: PenPointTarget
 ) => {
-  const bbox = tool.editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = tool.editor.nodes.getGeometry(node.id)?.bbox;
   const segment = getNodeContour(node, target.contourIndex)?.segments[
     target.segmentIndex
   ];
@@ -77,8 +77,8 @@ const getPointTypeTogglePlacementContours = (
   point: Point | null | undefined,
   { dragDistancePx = 0 }: PenPlacementUpdateOptions = {}
 ) => {
-  const node = tool.editor.getNode(placement.nodeId);
-  const bbox = tool.editor.getNodeGeometry(placement.nodeId)?.bbox;
+  const node = tool.editor.nodes.get(placement.nodeId);
+  const bbox = tool.editor.nodes.getGeometry(placement.nodeId)?.bbox;
 
   if (!(isPenEditableNode(node) && bbox && point)) {
     return placement.baseContours;
@@ -161,7 +161,7 @@ const completePointTypeTogglePlacement = (
     placement.historyMark = null;
   }
 
-  const node = tool.editor.getNode(placement.nodeId);
+  const node = tool.editor.nodes.get(placement.nodeId);
   const segment = getNodeContour(node, placement.point.contourIndex)?.segments[
     placement.point.segmentIndex
   ];

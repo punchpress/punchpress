@@ -121,7 +121,7 @@ export class PixelSelectionManager extends PixelSelectionOperations {
   }
 
   loadMask(
-    nodeId: string | null = this.editor.activeLayerId,
+    nodeId: string | null = this.editor.nodes.activeLayerId,
     {
       altKey = false,
       mode,

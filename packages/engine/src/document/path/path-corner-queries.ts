@@ -60,7 +60,7 @@ export const canRoundPathPoint = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!point) {
     return false;
@@ -79,7 +79,7 @@ export const getPathPointCornerControl = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!point) {
     return null;
@@ -102,7 +102,7 @@ export const getPathPointCornerRadius = (
 };
 
 export const getPathCornerRadiusSummary = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -135,7 +135,7 @@ export const getPathCornerRadiusStableMax = (
   editor: Editor,
   nodeId: string
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return 0;

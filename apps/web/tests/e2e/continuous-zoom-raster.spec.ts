@@ -393,7 +393,7 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
     "edit",
     (page) =>
       page.evaluate(() =>
-        window.__PUNCHPRESS_EDITOR__?.updateNode("s0", { opacity: 0.5 })
+        window.__PUNCHPRESS_EDITOR__?.nodes.update("s0", { opacity: 0.5 })
       ),
   ],
   [

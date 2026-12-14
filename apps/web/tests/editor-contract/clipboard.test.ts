@@ -99,7 +99,7 @@ describe("Editor clipboard", () => {
     const editor = createEditor();
 
     attachViewport(editor);
-    editor.addShapeNode({ x: 5000, y: 5000 }, "polygon");
+    editor.nodes.addShape({ x: 5000, y: 5000 }, "polygon");
 
     const originalNodeId = editor.selection.id;
 
@@ -129,7 +129,7 @@ describe("Editor clipboard", () => {
       x: 5000,
       y: 5000,
     });
-    editor.addShapeNode({ x: 5300, y: 5000 }, "polygon");
+    editor.nodes.addShape({ x: 5300, y: 5000 }, "polygon");
 
     const shapeNodeId = editor.selection.id;
 
@@ -226,7 +226,7 @@ describe("Editor clipboard", () => {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
     state: "ready",
@@ -250,7 +250,7 @@ const attachViewport = (editor) => {
 };
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 

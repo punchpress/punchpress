@@ -66,7 +66,7 @@ describe("collaborators presence", () => {
   test("an agent edit walks its cursor over the touched nodes, stays off undo, and finish_working clears it", async () => {
     jest.useFakeTimers();
     const { call, editor } = setup();
-    editor.addShapeNode({ x: 0, y: 0 }, "star");
+    editor.nodes.addShape({ x: 0, y: 0 }, "star");
     const personShapeId = editor.selection.id;
 
     await call("edit", frameWithShapes);
@@ -92,8 +92,8 @@ describe("collaborators presence", () => {
     ]);
 
     editor.history.undo();
-    expect(editor.getNode(personShapeId)).toBeFalsy();
-    expect(editor.getNode("ring")).toBeTruthy();
+    expect(editor.nodes.get(personShapeId)).toBeFalsy();
+    expect(editor.nodes.get("ring")).toBeTruthy();
 
     await call("finish_working");
     expect(editor.collaboration.getCollaborators()).toEqual([]);
@@ -104,7 +104,7 @@ describe("collaborators presence", () => {
     const { call, editor } = setup();
 
     await call("edit", frameWithShapes);
-    editor.deleteNode("dot");
+    editor.nodes.delete("dot");
     jest.advanceTimersByTime(350);
     expect(editor.collaboration.getCollaborators()[0]).toMatchObject({
       cursor: { x: 2500, y: 300 },

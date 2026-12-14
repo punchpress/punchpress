@@ -36,7 +36,7 @@ const isFrameWritable = (
   return Boolean(
     frame?.type === "artboard" &&
     !frame.locked &&
-    editor.isNodeEffectivelyVisible(frame.id)
+    editor.nodes.isEffectivelyVisible(frame.id)
   );
 };
 
@@ -53,7 +53,7 @@ const isNodeTreeUnlocked = (
 
     current =
       current.parentId && current.parentId !== "root"
-        ? editor.getNode(current.parentId)
+        ? editor.nodes.get(current.parentId)
         : null;
   }
 
@@ -67,7 +67,7 @@ const isRasterWritable = (
   if (!(
     node &&
     getNodeSourceKind(node) === "raster" &&
-    editor.isNodeEffectivelyVisible(node.id) &&
+    editor.nodes.isEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
     !editor.raster?.getResizeState?.(node.id)
   )) {
@@ -90,7 +90,7 @@ export const getRasterTargetState = (
     maskTarget &&
     maskTarget.part !== "content"
   ) {
-    const node = editor.getNode(maskTarget.nodeId);
+    const node = editor.nodes.get(maskTarget.nodeId);
 
     return maskTarget.part === "mask" && node && isMaskWritable(editor, node)
       ? { enabled: true, kind: "mask", nodeId: node.id }
@@ -108,7 +108,7 @@ const isMaskWritable = (
     node &&
     "mask" in node &&
     node.mask &&
-    editor.isNodeEffectivelyVisible(node.id) &&
+    editor.nodes.isEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
     !editor.raster?.getResizeState?.(node.id)
   );
@@ -121,7 +121,7 @@ export const getContentRasterTargetState = (
     return { enabled: false, kind: "invalid" };
   }
 
-  const activeNode = editor.activeLayer;
+  const activeNode = editor.nodes.activeLayer;
 
   if (isRasterWritable(editor, activeNode)) {
     return {
@@ -139,7 +139,7 @@ export const getContentRasterTargetState = (
     const frame = getOwningFrame(editor, activeNode);
 
     return isFrameWritable(editor, frame) &&
-      editor.isNodeEffectivelyVisible(activeNode.id) &&
+      editor.nodes.isEffectivelyVisible(activeNode.id) &&
       isNodeTreeUnlocked(editor, activeNode)
       ? {
           enabled: true,
@@ -185,15 +185,15 @@ export const resolveBrushTargetState = (
   }
 
   if (state.kind === "existing") {
-    const existingNode = editor.getNode(state.nodeId);
+    const existingNode = editor.nodes.get(state.nodeId);
 
     return existingNode?.type === "image" ? existingNode : null;
   }
 
-  const frame = editor.getNode(state.frameId);
+  const frame = editor.nodes.get(state.frameId);
 
   if (state.kind === "materialize") {
-    const selectedNode = editor.getNode(state.nodeId);
+    const selectedNode = editor.nodes.get(state.nodeId);
 
     if (!(selectedNode?.type === "empty" && isFrameWritable(editor, frame))) {
       return null;

@@ -23,7 +23,7 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const dump = editor.getDebugDump();
     const groupNode = dump.nodes.find((node) => node.type === "group");
@@ -53,15 +53,15 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupNodeId = editor.selection.id;
 
-    expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(groupNodeId);
+    expect(editor.nodes.getSelectionTargetId(firstNodeId)).toBe(groupNodeId);
 
     editor.selection.setFocusedGroup(groupNodeId);
 
-    expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(firstNodeId);
+    expect(editor.nodes.getSelectionTargetId(firstNodeId)).toBe(firstNodeId);
   });
 
   test("focused groups allow direct selection of deeply nested descendants", () => {
@@ -78,7 +78,7 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
     const innerGroupNodeId = editor.selection.id;
     const thirdNodeId = createTextNode(editor, {
       text: "Third",
@@ -87,18 +87,20 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([innerGroupNodeId, thirdNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
     const outerGroupNodeId = editor.selection.id;
 
-    expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(outerGroupNodeId);
+    expect(editor.nodes.getSelectionTargetId(firstNodeId)).toBe(
+      outerGroupNodeId
+    );
 
     editor.selection.setFocusedGroup(outerGroupNodeId);
 
-    expect(editor.getSelectionTargetNodeId(firstNodeId)).toBe(firstNodeId);
-    expect(editor.getSelectionTargetNodeId(innerGroupNodeId)).toBe(
+    expect(editor.nodes.getSelectionTargetId(firstNodeId)).toBe(firstNodeId);
+    expect(editor.nodes.getSelectionTargetId(innerGroupNodeId)).toBe(
       innerGroupNodeId
     );
-    expect(editor.getSelectionTargetNodeId(thirdNodeId)).toBe(thirdNodeId);
+    expect(editor.nodes.getSelectionTargetId(thirdNodeId)).toBe(thirdNodeId);
   });
 
   test("exiting focused group selects the group and clears child selection", () => {
@@ -115,7 +117,7 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupNodeId = editor.selection.id;
     editor.selection.setFocusedGroup(groupNodeId);
@@ -141,23 +143,23 @@ describe("Editor groups", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupNodeId = editor.selection.id;
     editor.selection.setFocusedGroup(groupNodeId);
     editor.selection.select(firstNodeId);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
     editor.selection.select(secondNodeId);
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
 
-    expect(editor.getNode(groupNodeId)).toBeNull();
+    expect(editor.nodes.get(groupNodeId)).toBeNull();
   });
 });
 
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
     state: "ready",
@@ -167,7 +169,7 @@ const createEditor = () => {
 };
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 

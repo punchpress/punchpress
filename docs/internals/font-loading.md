@@ -19,7 +19,7 @@ Fonts cross platform and engine boundaries.
 6. Unresolved fonts block export when output fidelity would change.
 
 The web editor registers the bundled Source Sans Pro descriptor with
-`Editor.setBundledFonts` and supplies its bytes through the font loader before
+`editor.nodes.fonts.setBundled` and supplies its bytes through the font loader before
 it asks the host for local fonts. This gives new text a stable, usable default
 while preserving local descriptors for loaded documents.
 
@@ -30,7 +30,7 @@ while preserving local descriptors for loaded documents.
 checks them before the local font loader. A text font matches a face by one
 key: lower-cased family plus the CSS weight and style parsed from its
 subfamily (`"Bold Italic"` → `700 italic`).
-`getMissingFonts()` lists document fonts that neither the local catalog nor a
+`editor.nodes.fonts.getMissing()` lists document fonts that neither the local catalog nor a
 face provides.
 
 ## Rules

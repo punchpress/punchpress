@@ -49,8 +49,8 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
   const presentationBounds = resizePreviewNode
     ? artState.bbox
     : durablePresentationBounds || artState.bbox;
-  const node = editor.getNode(nodeId);
-  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+  const node = editor.nodes.get(nodeId);
+  const parentNode = node?.parentId ? editor.nodes.get(node.parentId) : null;
 
   return (
     <CanvasNodeArt
@@ -114,7 +114,7 @@ const CanvasVectorNodeArt = ({ nodeId }: { nodeId: string }) => {
 
 export const CanvasNodeArtContent = ({ nodeId }: { nodeId: string }) => {
   const isVectorNode = useEditorValue((editor) => {
-    return editor.getNode(nodeId)?.type === "vector";
+    return editor.nodes.get(nodeId)?.type === "vector";
   });
 
   return isVectorNode ? (

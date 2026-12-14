@@ -99,8 +99,8 @@ describe("Editor text circle path sessions", () => {
       pointerCanvas: rightPoint,
     });
 
-    expect(editor.getNode(node.id)?.warp.pathPosition).toBeCloseTo(0.25, 2);
-    expect(editor.getNode(node.id)?.warp.radius).toBe(900);
+    expect(editor.nodes.get(node.id)?.warp.pathPosition).toBeCloseTo(0.25, 2);
+    expect(editor.nodes.get(node.id)?.warp.radius).toBe(900);
   });
 
   test("holding shift snaps circle text placement to 15 degree increments", () => {
@@ -126,7 +126,7 @@ describe("Editor text circle path sessions", () => {
       shiftKey: true,
     });
 
-    expect(editor.getNode(node.id)?.warp.pathPosition).toBeCloseTo(5 / 24, 4);
+    expect(editor.nodes.get(node.id)?.warp.pathPosition).toBeCloseTo(5 / 24, 4);
   });
 
   test("scales the circle radius with the regular resize flow", () => {
@@ -141,8 +141,8 @@ describe("Editor text circle path sessions", () => {
       scale: 1.5,
     });
 
-    expect(editor.getNode(node.id)?.fontSize).toBeCloseTo(180, 2);
-    expect(editor.getNode(node.id)?.warp.radius).toBeCloseTo(1350, 2);
+    expect(editor.nodes.get(node.id)?.fontSize).toBeCloseTo(180, 2);
+    expect(editor.nodes.get(node.id)?.warp.radius).toBeCloseTo(1350, 2);
   });
 
   test("path editing resize changes the circle radius without scaling the text", () => {
@@ -158,7 +158,7 @@ describe("Editor text circle path sessions", () => {
       scale: 0.5,
     });
 
-    const resizedNode = editor.getNode(node.id);
+    const resizedNode = editor.nodes.get(node.id);
 
     expect(resizedNode?.fontSize).toBe(node.fontSize);
     expect(resizedNode?.appearance).toEqual(node.appearance);
@@ -188,14 +188,14 @@ describe("Editor text circle path sessions", () => {
     });
     editor.selection.select(node.id);
 
-    const defaultFrame = editor.getNodeFrame(node.id);
+    const defaultFrame = editor.nodes.getFrame(node.id);
 
     expect(defaultFrame?.bounds.height).toBeCloseTo(bbox.height ?? 0, 2);
     expect(defaultFrame?.bounds.height).toBeLessThan(selectionBounds.height);
 
-    editor.registerNodeTransformElement(node.id, {});
+    editor.nodes.registerTransformElement(node.id, {});
 
-    const pathEditFrame = editor.getNodeFrame(node.id);
+    const pathEditFrame = editor.nodes.getFrame(node.id);
 
     expect(pathEditFrame?.bounds.height).toBeCloseTo(selectionBounds.height, 2);
   });
@@ -219,7 +219,7 @@ describe("Editor text circle path sessions", () => {
       },
     };
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...FONT, id: "arialmt" }],
       state: "ready",
@@ -231,8 +231,8 @@ describe("Editor text circle path sessions", () => {
     });
     editor.getState().loadNodes([outsideNode, insideNode]);
 
-    const outsideGeometry = editor.getNodeGeometry(outsideNode.id);
-    const insideGeometry = editor.getNodeGeometry(insideNode.id);
+    const outsideGeometry = editor.nodes.getGeometry(outsideNode.id);
+    const insideGeometry = editor.nodes.getGeometry(insideNode.id);
     const outsideFirstX = getTransformTranslateX(
       outsideGeometry?.paths[0]?.transform
     );

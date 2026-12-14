@@ -15,6 +15,12 @@ const invalidCases: Readonly<Record<string, string>> = {
     "export const a = (editor: any, id: string) => editor.getNodeRenderFrame(id)?.bounds;\n",
   "packages/engine/src/tools/optional-member.ts":
     "export const a = (editor: any, id: string) => editor?.getNodeSelectionFrame(id);\n",
+  "packages/engine/src/tools/nodes-facet-frame.ts":
+    "export const a = (editor: any, id: string) => editor.nodes.getFrame(id);\n",
+  "packages/engine/src/tools/nodes-facet-selection-frame.ts":
+    "export const a = (editor: any, id: string) => editor.nodes.getSelectionFrame(id);\n",
+  "packages/engine/src/tools/nodes-facet-transform-frame.ts":
+    "export const a = (editor: any, id: string) => editor.nodes.getTransformFrame(id);\n",
 };
 
 const validCases: Readonly<Record<string, string>> = {

@@ -277,7 +277,7 @@ const getSharedToolbarActions = (
       id: "delete-selection",
       isActive: false,
       label: "Delete",
-      onSelect: () => editor.deleteSelected(),
+      onSelect: () => editor.nodes.deleteSelected(),
       shortcutLabel: "Del",
       title: "Delete (Delete)",
       variant: "ghost" as const,

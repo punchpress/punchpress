@@ -17,8 +17,8 @@ const getVisibleSelectedNodeIds = (
 ) => {
   return nodeIds.filter((nodeId) => {
     return (
-      editor.isNodeEffectivelyVisible(nodeId) &&
-      Boolean(editor.getNodeFrame(nodeId))
+      editor.nodes.isEffectivelyVisible(nodeId) &&
+      Boolean(editor.nodes.getFrame(nodeId))
     );
   });
 };
@@ -109,19 +109,19 @@ export const getCanvasTransformOverlayState = (editor: Editor) => {
   }
 
   const visibleSelectedNodeIds = getVisibleSelectedNodeIds(editor);
-  const effectiveSelectedNodeIds = editor
-    .getEffectiveSelectionNodeIds(state.selectedNodeIds)
-    .filter((nodeId: string) => editor.isNodeEffectivelyVisible(nodeId));
+  const effectiveSelectedNodeIds = editor.nodes
+    .getEffectiveSelectionIds(state.selectedNodeIds)
+    .filter((nodeId: string) => editor.nodes.isEffectivelyVisible(nodeId));
   const selectedNode =
     visibleSelectedNodeIds.length === 1
-      ? editor.getNode(visibleSelectedNodeIds[0])
+      ? editor.nodes.get(visibleSelectedNodeIds[0])
       : null;
   const selectedEditCapabilities = selectedNode?.id
-    ? editor.getNodeEditCapabilities(selectedNode.id)
+    ? editor.nodes.getEditCapabilities(selectedNode.id)
     : null;
   const selectedBounds = editor.selection.getBounds(effectiveSelectedNodeIds);
   const hasArtboardSelection = visibleSelectedNodeIds.some((nodeId) => {
-    return editor.isArtboardNode(nodeId);
+    return editor.nodes.isArtboard(nodeId);
   });
   const hasGroupSelection =
     effectiveSelectedNodeIds.length > 1 ||
@@ -200,13 +200,13 @@ export const getTextPathOverlayState = (editor: Editor) => {
     return null;
   }
 
-  const node = editor.getNode(visibleSelectedNodeIds[0]);
+  const node = editor.nodes.get(visibleSelectedNodeIds[0]);
 
   if (node?.type !== "text") {
     return null;
   }
 
-  const geometry = editor.getNodeGeometry(node.id);
+  const geometry = editor.nodes.getGeometry(node.id);
 
   if (!geometry?.guide) {
     return null;
@@ -219,7 +219,7 @@ export const getTextPathOverlayState = (editor: Editor) => {
     isSelectionRotating: state.isSelectionRotating,
     node,
     previewDelta:
-      editor.getSelectionPreviewDelta(visibleSelectedNodeIds) || null,
+      editor.nodes.getSelectionPreviewDelta(visibleSelectedNodeIds) || null,
   };
 };
 
@@ -230,7 +230,7 @@ export const getVectorPathOverlayState = (editor: Editor) => {
     return null;
   }
 
-  const editablePathSession = editor.getEditablePathSession(
+  const editablePathSession = editor.nodes.getEditablePathSession(
     state.pathEditingNodeId
   );
 
@@ -238,13 +238,13 @@ export const getVectorPathOverlayState = (editor: Editor) => {
     return null;
   }
 
-  const node = editor.getNode(editablePathSession.nodeId);
+  const node = editor.nodes.get(editablePathSession.nodeId);
 
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
+  if (!(node && editor.nodes.isEffectivelyVisible(node.id))) {
     return null;
   }
 
-  const geometry = editor.getNodeGeometry(node.id);
+  const geometry = editor.nodes.getGeometry(node.id);
 
   if (!geometry?.bbox) {
     return null;
@@ -266,6 +266,6 @@ export const getVectorPathOverlayState = (editor: Editor) => {
       penPreview.kind === "segment"
         ? penPreview
         : null,
-    previewDelta: editor.getSelectionPreviewDelta([node.id]) || null,
+    previewDelta: editor.nodes.getSelectionPreviewDelta([node.id]) || null,
   };
 };

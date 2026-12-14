@@ -37,7 +37,7 @@ const createDeferredHost = () => {
 };
 
 const getFrameChildren = (editor) =>
-  editor.nodes.filter((node) => node.parentId === "frame");
+  editor.nodes.all.filter((node) => node.parentId === "frame");
 
 describe("Generative Fill on the Pixel Selection", () => {
   test("applies the masked result as a new Raster over the selection", async () => {

@@ -33,7 +33,7 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
   },
 
   getFrame: (editor, nodeId, node, surface) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return pathNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
@@ -48,15 +48,15 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
   },
 
   getLocalBounds: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId)?.bbox || null;
+    return editor.nodes.getGeometry(nodeId)?.bbox || null;
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   },
 
   getHitBounds: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId)?.bbox || null;
+    return editor.nodes.getGeometry(nodeId)?.bbox || null;
   },
 
   getEditCapabilities: () => ({

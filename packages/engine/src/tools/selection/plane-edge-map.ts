@@ -33,11 +33,11 @@ export const createPlaneEdgeMap = (
 };
 
 const getPlaneRasterIds = (editor: Editor, plane: SelectionPlane): string[] =>
-  editor.nodes
+  editor.nodes.all
     .filter(
       (node: NodeDocument) =>
         node.type === "image" &&
-        editor.isNodeEffectivelyVisible(node.id) &&
+        editor.nodes.isEffectivelyVisible(node.id) &&
         isOnPlane(editor, node, plane)
     )
     .map((node: NodeDocument) => node.id);
@@ -52,7 +52,7 @@ const isOnPlane = (
       return true;
     }
 
-    current = current.parentId ? editor.getNode(current.parentId) : null;
+    current = current.parentId ? editor.nodes.get(current.parentId) : null;
   }
 
   return false;

@@ -68,7 +68,7 @@ describe("preview placement roots", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           nodeIds: ["path-1"],
         })
       )
@@ -169,7 +169,7 @@ describe("preview placement roots", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           nodeIds: ["path-1", "path-2"],
         })
       )
@@ -272,7 +272,7 @@ describe("preview placement roots", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           nodeIds: ["path-1"],
         })
       )
@@ -323,7 +323,7 @@ describe("preview placement roots", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           nodeIds: ["path-1"],
         })
       )
@@ -388,7 +388,7 @@ describe("preview placement roots", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           effectiveNodeIdSet: new Set(["path-1"]),
           nodeIds: ["group-1"],
         })
@@ -397,7 +397,7 @@ describe("preview placement roots", () => {
     // A translation moves the fully covered group as one layer instead.
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           delta: { x: 4, y: 0 },
           effectiveNodeIdSet: new Set(["path-1"]),
           nodeIds: ["group-1"],

@@ -59,13 +59,13 @@ export const getTopmostVisibleArtboardIdAtPoint = (
   editor: Editor,
   point: { x: number; y: number }
 ) =>
-  [...editor.nodes]
+  [...editor.nodes.all]
     .reverse()
     .find(
       (node) =>
         node.type === "artboard" &&
-        editor.isNodeEffectivelyVisible(node.id) &&
-        containsPoint(editor.getNodeRenderFrame(node.id)?.bounds, point)
+        editor.nodes.isEffectivelyVisible(node.id) &&
+        containsPoint(editor.nodes.getRenderFrame(node.id)?.bounds, point)
     )?.id || null;
 
 export const startCanvasArtboardBodyPress = (

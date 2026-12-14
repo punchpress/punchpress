@@ -15,7 +15,7 @@ export const getPathEditingInspectorState = (
 ): PathEditingInspectorState => {
   const inputs = [
     nodeId,
-    nodeId ? editor.getNode(nodeId) : null,
+    nodeId ? editor.nodes.get(nodeId) : null,
     editor.pathEditingNodeId,
     editor.pathEditingPoint,
     editor.pathEditingPoints,

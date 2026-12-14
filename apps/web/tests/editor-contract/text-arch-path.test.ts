@@ -66,13 +66,13 @@ describe("Editor text arch path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const guide = editor.getNodeGeometry(node.id)?.guide;
+    const guide = editor.nodes.getGeometry(node.id)?.guide;
 
     expect(guide?.kind).toBe("arch");
     expect(editor.canEditNodePath(node.id)).toBe(true);
     expect(guide?.handles.some((handle) => handle.role === "bend")).toBe(true);
 
-    const bbox = editor.getNodeGeometry(node.id)?.bbox;
+    const bbox = editor.nodes.getGeometry(node.id)?.bbox;
     const guideStart = guide?.pathD ? getGuidePathStart(guide.pathD) : null;
 
     expect(bbox).toBeDefined();
@@ -92,8 +92,8 @@ describe("Editor text arch path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const beforeNode = editor.getNode(node.id);
-    const beforeGeometry = editor.getNodeGeometry(node.id);
+    const beforeNode = editor.nodes.get(node.id);
+    const beforeGeometry = editor.nodes.getGeometry(node.id);
     const bendHandle = beforeGeometry?.guide?.handles.find(
       (handle) => handle.role === "bend"
     );
@@ -131,8 +131,8 @@ describe("Editor text arch path sessions", () => {
       },
     });
 
-    const afterNode = editor.getNode(node.id);
-    const afterGeometry = editor.getNodeGeometry(node.id);
+    const afterNode = editor.nodes.get(node.id);
+    const afterGeometry = editor.nodes.getGeometry(node.id);
 
     expect(afterNode?.warp.kind).toBe("arch");
     expect(afterGeometry?.bbox).toBeDefined();
@@ -158,8 +158,8 @@ describe("Editor text arch path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const beforeNode = editor.getNode(node.id);
-    const beforeGeometry = editor.getNodeGeometry(node.id);
+    const beforeNode = editor.nodes.get(node.id);
+    const beforeGeometry = editor.nodes.getGeometry(node.id);
     const bendHandle = beforeGeometry?.guide?.handles.find(
       (handle) => handle.role === "bend"
     );
@@ -192,7 +192,7 @@ describe("Editor text arch path sessions", () => {
       },
     });
 
-    const afterNode = editor.getNode(node.id);
+    const afterNode = editor.nodes.get(node.id);
 
     expect(afterNode?.warp.kind).toBe("arch");
 

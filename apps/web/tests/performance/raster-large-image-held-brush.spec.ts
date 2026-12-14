@@ -562,7 +562,7 @@ test("leaving a large Frame keeps its held Raster stroke responsive and stationa
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       });
 
-      const raster = editor.nodes.find(
+      const raster = editor.nodes.all.find(
         (node) => node.type === "image" && node.parentId === "large-frame"
       );
 

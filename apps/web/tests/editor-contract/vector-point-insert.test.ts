@@ -118,7 +118,7 @@ describe("vector point insertion", () => {
       "vector-node"
     );
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[1] : null;
 
     expect(didInsert).toBe(true);
@@ -181,7 +181,7 @@ describe("vector point insertion", () => {
       "vector-node"
     );
 
-    const node = editor.getNode("vector-node");
+    const node = editor.nodes.get("vector-node");
     const segment = node?.type === "path" ? node.segments[1] : null;
 
     expect(node?.type === "path" ? node.segments.length : 0).toBe(5);

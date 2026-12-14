@@ -34,17 +34,17 @@ const getVectorChildPathWorldPoints = (
   editor: Editor,
   nodeId: string
 ): Point[] => {
-  const node = editor.getNode(nodeId);
-  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+  const node = editor.nodes.get(nodeId);
+  const parentNode = node?.parentId ? editor.nodes.get(node.parentId) : null;
 
   if (!(node?.type === "path" && parentNode?.type === "vector")) {
     return [];
   }
 
   const bounds = getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
-    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
   });
-  const parentGeometry = editor.getNodeRenderGeometry(parentNode.id);
+  const parentGeometry = editor.nodes.getRenderGeometry(parentNode.id);
 
   if (!(bounds && parentGeometry?.bbox)) {
     return [];
@@ -70,8 +70,8 @@ const getVectorChildPathWorldFrame = (
   editor: Editor,
   nodeId: string
 ): NodeFrame | null => {
-  const node = editor.getNode(nodeId);
-  const parentNode = node?.parentId ? editor.getNode(node.parentId) : null;
+  const node = editor.nodes.get(nodeId);
+  const parentNode = node?.parentId ? editor.nodes.get(node.parentId) : null;
   const worldPoints = getVectorChildPathWorldPoints(editor, nodeId);
 
   if (worldPoints.length === 0) {
@@ -109,7 +109,7 @@ export const getNodeRenderFrame = (
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   if (!node) {
     return null;
   }
@@ -125,7 +125,7 @@ export const getNodeSelectionFrame = (
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   if (!node) {
     return null;
   }
@@ -138,12 +138,12 @@ export const getNodeSelectionFrame = (
 
   if (editor.isPathEditing(nodeId)) {
     return getNodeSurfaceFrame(editor, nodeId, "selection", {
-      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+      useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
     });
   }
 
   const frame = getNodeSurfaceFrame(editor, nodeId, "selection", {
-    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
   });
 
   if (frame) {
@@ -151,7 +151,7 @@ export const getNodeSelectionFrame = (
   }
 
   const bounds = getNodeSurfaceLocalBounds(editor, nodeId, "selection", {
-    useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+    useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
   });
 
   return bounds && hasNodeTransform(node)
@@ -167,20 +167,20 @@ export const getNodeTransformFrame = (
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const vectorChildFrame = getVectorChildPathWorldFrame(editor, nodeId);
 
   if (vectorChildFrame) {
     return vectorChildFrame;
   }
 
-  const bounds = editor.getNodeTransformBounds(nodeId);
+  const bounds = editor.nodes.getTransformBounds(nodeId);
   const isPathEditing = editor.isPathEditing(nodeId);
-  const geometry = isPathEditing ? editor.getNodeGeometry(nodeId) : null;
+  const geometry = isPathEditing ? editor.nodes.getGeometry(nodeId) : null;
 
   if (!(hasNodeTransform(node) && bounds)) {
     return getNodeSurfaceFrame(editor, nodeId, "transform", {
-      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+      useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
     });
   }
 
@@ -221,7 +221,7 @@ export const getNodeTransformFrame = (
 
   return (
     getNodeSurfaceFrame(editor, nodeId, "transform", {
-      useSelectionBounds: Boolean(editor.getNodeTransformElement(nodeId)),
+      useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
     }) || getOverlayWorldFrame(node, bounds)
   );
 };
@@ -237,7 +237,7 @@ export const getNodeWorldCorners = (
   editor: Editor,
   nodeId: string
 ): Point[] => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return [];
@@ -250,16 +250,16 @@ export const getNodeWorldCorners = (
   }
 
   if (isVectorNode(node)) {
-    return [...(editor.getNodeRenderGeometry(nodeId)?.selectionPoints || [])];
+    return [...(editor.nodes.getRenderGeometry(nodeId)?.selectionPoints || [])];
   }
 
   if (isGroupNode(node)) {
-    return editor
-      .getDescendantLeafNodeIds(nodeId)
+    return editor.nodes
+      .getDescendantLeafIds(nodeId)
       .flatMap((leafId: string) => getNodeWorldCorners(editor, leafId));
   }
 
-  const bounds = editor.getNodeTransformBounds(nodeId);
+  const bounds = editor.nodes.getTransformBounds(nodeId);
 
   if (!(bounds && hasNodeTransform(node))) {
     return [];

@@ -22,7 +22,7 @@ const hasSameParent = (pathNodes: readonly PathNodeDocument[]) => {
 };
 
 const isVectorParent = (editor: Editor, parentId: string) => {
-  return editor.getNode(parentId)?.type === "vector";
+  return editor.nodes.get(parentId)?.type === "vector";
 };
 
 const isClosedPathNode = (pathNode: PathNodeDocument) => {
@@ -44,7 +44,7 @@ const getCompoundablePathSelection = (
   nodeIds: readonly string[] = editor.selection.ids
 ): PathNodeDocument[] | null => {
   const selectedNodes = nodeIds
-    .map((nodeId) => editor.getNode(nodeId))
+    .map((nodeId) => editor.nodes.get(nodeId))
     .filter((node): node is NodeDocument => Boolean(node));
 
   if (selectedNodes.length === 1 && selectedNodes[0]?.type === "vector") {
@@ -79,7 +79,7 @@ const getCompoundablePathSelection = (
     return pathNodes;
   }
 
-  const parentVectorNode = editor.getNode(parentId);
+  const parentVectorNode = editor.nodes.get(parentId);
   const allChildPathNodes = getVectorChildPathNodes(editor, parentId);
 
   return parentVectorNode?.type === "vector" &&
@@ -94,7 +94,7 @@ const getReleasablePathSelection = (
   nodeIds: readonly string[] = editor.selection.ids
 ): { pathNodes: PathNodeDocument[]; vectorNode: VectorNodeDocument } | null => {
   const selectedNodes = nodeIds
-    .map((nodeId) => editor.getNode(nodeId))
+    .map((nodeId) => editor.nodes.get(nodeId))
     .filter((node): node is NodeDocument => Boolean(node));
 
   if (selectedNodes.length === 1 && selectedNodes[0]?.type === "vector") {
@@ -123,7 +123,7 @@ const getReleasablePathSelection = (
     return null;
   }
 
-  const vectorNode = editor.getNode(pathNodes[0].parentId);
+  const vectorNode = editor.nodes.get(pathNodes[0].parentId);
 
   return vectorNode?.type === "vector" && isReleasablePathVector(vectorNode)
     ? {

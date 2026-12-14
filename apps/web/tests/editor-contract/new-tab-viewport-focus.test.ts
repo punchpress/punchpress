@@ -92,13 +92,13 @@ describe("new-tab viewport focus", () => {
     // Simulate the mount race observed in the app: the artboard's geometry
     // reports ready while its selection frame still measures as a zero-size
     // rect at the artboard center for the first few frames.
-    const realGetNodeSelectionFrame = (
-      editor as any
-    ).getNodeSelectionFrame.bind(editor);
+    const realGetSelectionFrame = editor.nodes.getSelectionFrame.bind(
+      editor.nodes
+    );
     const centerX = ARTBOARD_WIDTH / 2;
     const centerY = ARTBOARD_HEIGHT / 2;
     let degenerateFrames = 5;
-    (editor as any).getNodeSelectionFrame = (frameNodeId: string) => {
+    (editor.nodes as any).getSelectionFrame = (frameNodeId: string) => {
       if (degenerateFrames > 0) {
         degenerateFrames -= 1;
         return {
@@ -111,7 +111,7 @@ describe("new-tab viewport focus", () => {
         };
       }
 
-      return realGetNodeSelectionFrame(frameNodeId);
+      return realGetSelectionFrame(frameNodeId);
     };
 
     editor.viewport.scheduleFocus([nodeId], {

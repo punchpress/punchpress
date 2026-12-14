@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 
 const addShape = (editor: Editor, point: { x: number; y: number }) => {
-  editor.addShapeNode(point, "polygon");
+  editor.nodes.addShape(point, "polygon");
   return editor.selection.id as string;
 };
 
@@ -35,11 +35,11 @@ describe("Selection flip", () => {
   test("flipping horizontally mirrors a shape in place", () => {
     const editor = new Editor();
     const nodeId = addShape(editor, { x: 100, y: 50 });
-    editor.updateNode(nodeId, { transform: { rotation: 30 } });
+    editor.nodes.update(nodeId, { transform: { rotation: 30 } });
 
     editor.selection.transform.flip("horizontal");
 
-    expect(editor.getNode(nodeId)?.transform).toMatchObject({
+    expect(editor.nodes.get(nodeId)?.transform).toMatchObject({
       rotation: -30,
       scaleX: -1,
       scaleY: 1,
@@ -50,13 +50,13 @@ describe("Selection flip", () => {
   test("flipping vertically twice restores the original", () => {
     const editor = new Editor();
     const nodeId = addShape(editor, { x: 0, y: 0 });
-    const before = editor.getNode(nodeId)?.transform;
+    const before = editor.nodes.get(nodeId)?.transform;
 
     editor.selection.transform.flip("vertical");
-    expect(editor.getNode(nodeId)?.transform.scaleY).toBe(-1);
+    expect(editor.nodes.get(nodeId)?.transform.scaleY).toBe(-1);
 
     editor.selection.transform.flip("vertical");
-    expect(editor.getNode(nodeId)?.transform).toEqual(before);
+    expect(editor.nodes.get(nodeId)?.transform).toEqual(before);
   });
 
   test("a multi-selection flips across its shared center", () => {
@@ -69,7 +69,7 @@ describe("Selection flip", () => {
 
     expect(getCenter(editor, leftId)).toEqual({ x: 600, y: 0 });
     expect(getCenter(editor, rightId)).toEqual({ x: 0, y: 100 });
-    expect(editor.getNode(leftId)?.transform.scaleX).toBe(-1);
+    expect(editor.nodes.get(leftId)?.transform.scaleX).toBe(-1);
   });
 
   test("flipping is one undo step", () => {
@@ -81,18 +81,18 @@ describe("Selection flip", () => {
     editor.selection.transform.flip("vertical");
     editor.history.undo();
 
-    expect(editor.getNode(leftId)?.transform.scaleY).toBe(1);
-    expect(editor.getNode(rightId)?.transform.scaleY).toBe(1);
+    expect(editor.nodes.get(leftId)?.transform.scaleY).toBe(1);
+    expect(editor.nodes.get(rightId)?.transform.scaleY).toBe(1);
   });
 
   test("artboards are not flippable", () => {
     const editor = new Editor();
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id as string;
 
     expect(editor.selection.transform.canFlip()).toBe(false);
     editor.selection.transform.flip("horizontal");
-    expect(editor.getNode(artboardId)?.transform.scaleX).toBe(1);
+    expect(editor.nodes.get(artboardId)?.transform.scaleX).toBe(1);
   });
 
   test("Shift+H and Shift+V flip the selection", () => {
@@ -102,7 +102,7 @@ describe("Selection flip", () => {
     pressShortcut(editor, "H", "KeyH");
     pressShortcut(editor, "V", "KeyV");
 
-    expect(editor.getNode(nodeId)?.transform).toMatchObject({
+    expect(editor.nodes.get(nodeId)?.transform).toMatchObject({
       scaleX: -1,
       scaleY: -1,
     });
@@ -130,12 +130,12 @@ describe("Selection flip", () => {
       maxX: 240,
       minX: -140,
     });
-    expect(editor.getNode(nodeId)?.transform.scaleX).toBe(-1);
+    expect(editor.nodes.get(nodeId)?.transform.scaleX).toBe(-1);
   });
 
   test("corner-scaling flipped text keeps the on-screen opposite corner fixed", () => {
     const editor = new Editor();
-    editor.addTextNode({ x: 500, y: 500 });
+    editor.nodes.addText({ x: 500, y: 500 });
     editor.finalizeEditing();
     const nodeId = editor.selection.id as string;
     editor.selection.transform.flip("horizontal");

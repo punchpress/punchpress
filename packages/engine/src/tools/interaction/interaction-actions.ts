@@ -26,7 +26,7 @@ const selectDirectNode = (
   if (
     editor.selection.focusedGroupId &&
     nodeId !== editor.selection.focusedGroupId &&
-    !editor.isDescendantOf(nodeId, editor.selection.focusedGroupId)
+    !editor.nodes.isDescendantOf(nodeId, editor.selection.focusedGroupId)
   ) {
     editor.selection.setFocusedGroup(null);
   }

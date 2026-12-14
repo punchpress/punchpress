@@ -176,11 +176,11 @@ export const requestEdit = async (
 };
 
 const getPlaneRasters = (editor: Editor, planeId: string) =>
-  editor.nodes.filter(
+  editor.nodes.all.filter(
     (node: NodeDocument) =>
       node.type === "image" &&
       isOnPlane(editor, node, planeId) &&
-      editor.isNodeEffectivelyVisible(node.id)
+      editor.nodes.isEffectivelyVisible(node.id)
   );
 
 const getResultOrigin = (

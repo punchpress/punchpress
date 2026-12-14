@@ -10,33 +10,33 @@ const getAssetRecords = (editor: Editor) =>
 describe("image asset sharing", () => {
   test("a duplicate shares pixels until one copy is painted", () => {
     const editor = new Editor();
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         ...createDefaultImageNode({ height: 10, src: ORIGINAL, width: 10 }),
         id: "image",
       },
     ]);
     editor.selection.select("image");
-    editor.duplicate("image");
+    editor.nodes.duplicate("image");
     const copyId = editor.selection.id;
 
     expect(copyId).not.toBe("image");
-    expect(editor.getNode(copyId)?.assetId).toBe(
-      editor.getNode("image")?.assetId
+    expect(editor.nodes.get(copyId)?.assetId).toBe(
+      editor.nodes.get("image")?.assetId
     );
     expect(getAssetRecords(editor)).toHaveLength(1);
 
-    editor.updateNode(copyId, (node) => ({ ...node, src: PAINTED }));
+    editor.nodes.update(copyId, (node) => ({ ...node, src: PAINTED }));
 
-    expect(editor.getNode("image")?.src).toBe(ORIGINAL);
-    expect(editor.getNode(copyId)?.src).toBe(PAINTED);
-    expect(editor.getNode(copyId)?.assetId).not.toBe(
-      editor.getNode("image")?.assetId
+    expect(editor.nodes.get("image")?.src).toBe(ORIGINAL);
+    expect(editor.nodes.get(copyId)?.src).toBe(PAINTED);
+    expect(editor.nodes.get(copyId)?.assetId).not.toBe(
+      editor.nodes.get("image")?.assetId
     );
 
     editor.history.undo();
 
-    expect(editor.getNode(copyId)?.src).toBe(ORIGINAL);
+    expect(editor.nodes.get(copyId)?.src).toBe(ORIGINAL);
   });
 });
 
@@ -63,7 +63,7 @@ describe("host asset store", () => {
         typeName: "asset",
       } as any,
     ]);
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         ...createDefaultImageNode({ height: 10, src: ORIGINAL, width: 10 }),
         assetId: "asset:hosted",
@@ -74,7 +74,7 @@ describe("host asset store", () => {
 
     const saved = JSON.parse(editor.serializeDocument());
 
-    expect(editor.getNode("hosted-image")?.src).toBe(
+    expect(editor.nodes.get("hosted-image")?.src).toBe(
       "https://cdn.example/signed/asset:hosted"
     );
     expect(

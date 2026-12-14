@@ -58,7 +58,7 @@ export class DeferredRasterStrokeSession implements ManagedRasterStrokeSession {
 
   getCommittedDocumentNodes() {
     return (
-      this.delegate?.getCommittedDocumentNodes?.() ?? this.tool.editor.nodes
+      this.delegate?.getCommittedDocumentNodes?.() ?? this.tool.editor.nodes.all
     );
   }
 

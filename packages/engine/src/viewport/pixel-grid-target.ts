@@ -12,11 +12,11 @@ export interface PixelGridTarget {
 }
 
 export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
-  const activeNode = editor.activeLayer;
+  const activeNode = editor.nodes.activeLayer;
 
   if (
     !activeNode ||
-    !editor.isNodeEffectivelyVisible(activeNode.id) ||
+    !editor.nodes.isEffectivelyVisible(activeNode.id) ||
     editor.raster?.getResizeState?.(activeNode.id) ||
     (editor.selection.preview.drag?.resize &&
       editor.selection.preview.drag.nodeIds?.includes(activeNode.id))
@@ -62,7 +62,7 @@ const getOwningFrame = (
       return null;
     }
 
-    currentNode = editor.getNode(currentNode.parentId);
+    currentNode = editor.nodes.get(currentNode.parentId);
   }
 
   return null;

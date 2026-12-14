@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 
 const addShape = (editor: Editor, point: { x: number; y: number }) => {
-  editor.addShapeNode(point, "polygon");
+  editor.nodes.addShape(point, "polygon");
   return editor.selection.id as string;
 };
 
@@ -40,7 +40,10 @@ describe("Snap guides", () => {
 
     editor.selection.transform.endDrag(session);
 
-    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 0, y: 150 });
+    expect(editor.nodes.get(movingId)?.transform).toMatchObject({
+      x: 0,
+      y: 150,
+    });
     expect(editor.selection.snapGuides).toEqual([]);
   });
 
@@ -55,7 +58,10 @@ describe("Snap guides", () => {
     );
     editor.selection.transform.endDrag(session);
 
-    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 400, y: 0 });
+    expect(editor.nodes.get(movingId)?.transform).toMatchObject({
+      x: 400,
+      y: 0,
+    });
   });
 
   test("dragging with snapping off moves freely", () => {
@@ -65,7 +71,10 @@ describe("Snap guides", () => {
 
     expect(editor.selection.snapGuides).toEqual([]);
     editor.selection.transform.endDrag(session);
-    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
+    expect(editor.nodes.get(movingId)?.transform).toMatchObject({
+      x: 3,
+      y: 150,
+    });
   });
 
   test("a resize handle snaps to a neighbor's edge", () => {
@@ -91,7 +100,7 @@ describe("Snap guides", () => {
 
     void editor.selection.transform.commitResize(session);
 
-    expect(editor.getNodeTransformFrame(nodeId)?.bounds).toMatchObject({
+    expect(editor.nodes.getTransformFrame(nodeId)?.bounds).toMatchObject({
       maxX: 260,
       minX: -140,
     });
@@ -151,14 +160,17 @@ describe("Snapping toggle", () => {
     );
     editor.selection.transform.endDrag(session);
 
-    expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
+    expect(editor.nodes.get(movingId)?.transform).toMatchObject({
+      x: 3,
+      y: 150,
+    });
   });
 });
 
 describe("Snap guides with a Shift axis lock", () => {
   test("a Shift-locked move follows the pointer exactly instead of snapping", () => {
     const { editor, movingId } = createScene();
-    const before = editor.getNode(movingId)?.transform.x ?? 0;
+    const before = editor.nodes.get(movingId)?.transform.x ?? 0;
 
     // Without the lock this offset snaps the left edges together (-997 → -1000).
     const session = dragBy(
@@ -170,6 +182,6 @@ describe("Snap guides with a Shift axis lock", () => {
     editor.selection.transform.endDrag(session);
 
     expect(editor.selection.snapGuides).toEqual([]);
-    expect((editor.getNode(movingId)?.transform.x ?? 0) - before).toBe(-997);
+    expect((editor.nodes.get(movingId)?.transform.x ?? 0) - before).toBe(-997);
   });
 });

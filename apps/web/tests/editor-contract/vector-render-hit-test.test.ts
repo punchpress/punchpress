@@ -72,14 +72,18 @@ describe("vector render surface hit testing", () => {
 
     editor.loadDocument(createComposedVectorDocument());
 
-    expect(editor.getNodeRenderFrame("vector-a")?.bounds).toMatchObject({
+    expect(editor.nodes.getRenderFrame("vector-a")?.bounds).toMatchObject({
       maxX: 546,
       maxY: 376,
       minX: 294,
       minY: 184,
     });
-    expect(editor.hitTestNodePoint("vector-a", { x: 420, y: 280 })).toBe(true);
-    expect(editor.hitTestNodePoint("vector-a", { x: 600, y: 280 })).toBe(false);
+    expect(editor.nodes.hitTestPoint("vector-a", { x: 420, y: 280 })).toBe(
+      true
+    );
+    expect(editor.nodes.hitTestPoint("vector-a", { x: 600, y: 280 })).toBe(
+      false
+    );
   });
 
   test("single-segment open path computes fallback bounds without throwing", () => {
@@ -118,7 +122,7 @@ describe("vector render surface hit testing", () => {
       ] as never)
     );
 
-    const geometry = editor.getNodeGeometry("single-point-path");
+    const geometry = editor.nodes.getGeometry("single-point-path");
     expect(geometry?.bbox).toMatchObject({
       maxX: 12,
       maxY: 22,

@@ -122,7 +122,7 @@ const getLinkedMaskMatrix = (
   matrix: Matrix
 ) => {
   const committed =
-    reader.preview?.node === node ? reader.editor.getNode(node.id) : null;
+    reader.preview?.node === node ? reader.editor.nodes.get(node.id) : null;
   const scale = committed ? getContentScale(committed, node) : null;
   return scale
     ? multiplyMatrix(matrix, { a: scale.x, b: 0, c: 0, d: scale.y, e: 0, f: 0 })
@@ -174,7 +174,7 @@ const getCompositeContent = (
   const geometry =
     isPreview && preview
       ? preview.geometry
-      : editor.getNodeRenderGeometry(node.id);
+      : editor.nodes.getRenderGeometry(node.id);
   const paintNode = isPreview
     ? node
     : editor.selection.colors.getPaintNode(node.id) || node;

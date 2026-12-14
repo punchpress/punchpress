@@ -14,7 +14,8 @@ export const LayerContourListRow = ({
   const editor = useEditor();
   const { hasSegments, isClosed, isSelected } = useEditorValue(
     (activeEditor, state) => {
-      const contour = activeEditor.getEditableContours(nodeId)[contourIndex];
+      const contour =
+        activeEditor.nodes.getEditableContours(nodeId)[contourIndex];
 
       return {
         hasSegments: contour?.segments.length > 0,

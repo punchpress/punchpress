@@ -36,7 +36,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
     await waitForFrames(2);
   },
   run: async ({ editor, waitForFrames }) => {
-    const frame = editor.getNodeTransformFrame(TARGET_ID);
+    const frame = editor.nodes.getTransformFrame(TARGET_ID);
 
     if (!frame?.bounds) {
       throw new Error("Expected the Raster resize transform frame");

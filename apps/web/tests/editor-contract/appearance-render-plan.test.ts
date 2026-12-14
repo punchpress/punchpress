@@ -56,9 +56,9 @@ const createPath = (id: string, parentId: string, appearance, contour) => {
 
 const getObjects = (editor: Editor, nodeId: string) => {
   return buildAppearanceObjects(
-    editor.getNode(nodeId),
-    editor.getNodeRenderGeometry(nodeId),
-    (id) => editor.getNode(id)
+    editor.nodes.get(nodeId),
+    editor.nodes.getRenderGeometry(nodeId),
+    (id) => editor.nodes.get(id)
   );
 };
 
@@ -240,10 +240,10 @@ describe("appearance render plan", () => {
 
     const before = getObjects(editor, "shape");
 
-    editor.updateNode("other", { opacity: 0.5 });
+    editor.nodes.update("other", { opacity: 0.5 });
     expect(getObjects(editor, "shape")).toBe(before);
 
-    editor.updateNode("shape", {
+    editor.nodes.update("shape", {
       appearance: { fills: [solidFill("f", "#0000ff")], strokes: [] },
     });
     expect(getObjects(editor, "shape")[0].draws[0]).toMatchObject({
@@ -279,7 +279,7 @@ describe("appearance render plan", () => {
         child("b", 50, 0.5),
         child("x", 400),
       ] as never);
-    editor.moveNodeToParent("x", "root");
+    editor.nodes.moveToParent("x", "root");
 
     const body = await editor.exportDocument();
     const groupStart = body.indexOf('<g opacity="0.5"');

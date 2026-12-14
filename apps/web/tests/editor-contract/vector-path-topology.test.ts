@@ -137,7 +137,7 @@ describe("vector path topology", () => {
 
     expect(didSplit).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after closed-path split.");
@@ -176,7 +176,7 @@ describe("vector path topology", () => {
 
     expect(didSplit).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after open-path split.");
@@ -234,7 +234,7 @@ describe("vector path topology", () => {
 
     expect(didJoin).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after contour close.");
@@ -250,7 +250,7 @@ describe("vector path topology", () => {
     ]);
 
     expect(editor.history.undo()).toBe(true);
-    const restoredNode = editor.getNode(node.id);
+    const restoredNode = editor.nodes.get(node.id);
     expect(restoredNode?.type).toBe("path");
     expect(restoredNode?.contours[0]).toEqual(bentContour);
   });
@@ -269,7 +269,7 @@ describe("vector path topology", () => {
       ])
     ).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after endpoint merge.");
     }
@@ -303,7 +303,7 @@ describe("vector path topology", () => {
       ])
     ).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after contour join.");
     }
@@ -314,7 +314,7 @@ describe("vector path topology", () => {
       ...second.segments,
     ]);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(node.id)?.contours).toEqual([first, second]);
+    expect(editor.nodes.get(node.id)?.contours).toEqual([first, second]);
   });
 
   test("join merges coincident cross-contour endpoints without changing their curve handles", () => {
@@ -334,7 +334,7 @@ describe("vector path topology", () => {
       ])
     ).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
     if (nextNode?.type !== "path") {
       throw new Error("Expected path node after contour join.");
     }
@@ -366,7 +366,7 @@ describe("vector path topology", () => {
         { contourIndex: 1, segmentIndex: 0 },
       ])
     ).toBe(true);
-    expect(editor.getNode(node.id)?.contours[0]?.segments[2]).toMatchObject({
+    expect(editor.nodes.get(node.id)?.contours[0]?.segments[2]).toMatchObject({
       handleIn: { x: -30, y: 0 },
       handleOut: { x: 20, y: 0 },
       pointType: "smooth",

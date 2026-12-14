@@ -8,7 +8,7 @@ export const usePropertiesPanelLayout = () => {
     const pathNodeId = selectedNodeId
       ? editor.getPathEditingTargetNodeId(selectedNodeId)
       : null;
-    const pathNodeType = pathNodeId ? editor.getNode(pathNodeId)?.type : null;
+    const pathNodeType = pathNodeId ? editor.nodes.get(pathNodeId)?.type : null;
     const pathInspector = editor.getPathEditingInspectorState(selectedNodeId);
     const showsPathPointCorner = Boolean(
       pathNodeId && pathInspector.showsPathPointCornerRadius
@@ -26,8 +26,8 @@ export const usePropertiesPanelLayout = () => {
       : null;
 
     return {
-      bootstrapError: editor.bootstrapError as string | null,
-      bootstrapState: editor.bootstrapState as string,
+      bootstrapError: editor.nodes.fonts.bootstrapError as string | null,
+      bootstrapState: editor.nodes.fonts.bootstrapState as string,
       canDelete: inspection.canDelete,
       hasAppearance: inspection.hasAppearance || inspection.hasOpacity,
       hasSelectionColors: inspection.hasSelectionColors,

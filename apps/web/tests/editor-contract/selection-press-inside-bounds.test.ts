@@ -99,7 +99,7 @@ describe("presses inside an existing selection", () => {
 
     editor.selection.select("shape");
 
-    expect(editor.hitTestNodePoint("shape", L_EMPTY_CENTER)).toBe(false);
+    expect(editor.nodes.hitTestPoint("shape", L_EMPTY_CENTER)).toBe(false);
     expect(editor.selection.getPressIntent(L_EMPTY_CENTER)).toBe("drag");
     expect(editor.selection.getPressIntent(L_INK)).toBe("drag");
   });
@@ -286,10 +286,10 @@ describe("presses inside an existing selection", () => {
 
     editor.selection.select("below");
     editor.selection.setFocusedGroup("group");
-    const expectedTargetId = editor.getSelectionTargetNodeId("vector-path");
+    const expectedTargetId = editor.nodes.getSelectionTargetId("vector-path");
 
     expect(expectedTargetId).not.toBe(
-      editor.getSelectionTargetNodeId("vector")
+      editor.nodes.getSelectionTargetId("vector")
     );
 
     editor.selection.clickInside({ x: 300, y: 300 });

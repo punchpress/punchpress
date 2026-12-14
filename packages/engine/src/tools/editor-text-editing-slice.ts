@@ -65,7 +65,7 @@ export const editorTextEditingSlice: EditorTextEditingSlice & ThisType<Editor> =
     },
 
     get editingNode() {
-      const node = this.getNode(this.editingNodeId);
+      const node = this.nodes.get(this.editingNodeId);
       return node?.type === "text" ? node : null;
     },
 

@@ -26,15 +26,15 @@ export const getMovableMask = (
     return null;
   }
 
-  return getUnlinkedMask(editor.getNode(target.nodeId), target.part);
+  return getUnlinkedMask(editor.nodes.get(target.nodeId), target.part);
 };
 
 export const moveMask = (
   editor: Editor,
   delta: { x: number; y: number },
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
-  const node = nodeId ? editor.getNode(nodeId) : null;
+  const node = nodeId ? editor.nodes.get(nodeId) : null;
   const target = getMaskTarget(editor);
   const parts: MovableMask["part"][] =
     target?.nodeId === nodeId && target.part !== "content"

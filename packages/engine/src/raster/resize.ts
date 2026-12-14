@@ -41,7 +41,7 @@ export const resizeRaster = async (
     width?: number;
   } = {}
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   if (!(node?.type === "image" && editor.rasterSurface?.resampleSurface)) {
     return false;
   }
@@ -128,7 +128,7 @@ export const resizeRaster = async (
 
     if (
       editor.rasterResizeOperations.get(nodeId) !== operationId ||
-      editor.getNode(nodeId) !== node
+      editor.nodes.get(nodeId) !== node
     ) {
       editor.history.commit(historyMark);
       return false;
@@ -182,7 +182,7 @@ export const beginRasterResize = (
   editor: Editor,
   nodeId: string
 ): RasterResizeSession | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node?.type === "image" && !editor.raster.getResizeState(nodeId))) {
     return null;
@@ -200,7 +200,7 @@ export const updateRasterResize = (
     return null;
   }
 
-  const node = editor.getNode(session.nodeId);
+  const node = editor.nodes.get(session.nodeId);
 
   if (!(node?.type === "image" && node === session.baseNode)) {
     return null;
@@ -228,7 +228,7 @@ export const commitRasterResize = (
   editor: Editor,
   session: RasterResizeSession | null | undefined
 ) => {
-  const node = session ? editor.getNode(session.nodeId) : null;
+  const node = session ? editor.nodes.get(session.nodeId) : null;
   const previewNode = session?.previewNode;
 
   if (!(node?.type === "image" && previewNode?.type === "image")) {

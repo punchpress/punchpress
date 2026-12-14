@@ -124,7 +124,7 @@ describe("programmatic viewport moves", () => {
         },
       ])
     );
-    editor.registerNodeElement("shape", {});
+    editor.nodes.registerElement("shape", {});
 
     raf.tick();
     raf.tick();

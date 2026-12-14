@@ -22,7 +22,7 @@ export interface EditorHistoryApi {
 const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
   const historyTool = editor.currentTool;
   const previousSelectedNodeIds = editor.selection.ids;
-  const previousNodes = editor.nodes;
+  const previousNodes = editor.nodes.all;
   editor.raster.cancelResize();
   editor.raster.cancelStroke();
   const didReplay =
@@ -34,9 +34,9 @@ const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
     return false;
   }
 
-  if (editor.nodes !== previousNodes) {
-    editor.getState().loadNodes(editor.nodes);
-    const restoredNodeIds = new Set(editor.nodes.map((node) => node.id));
+  if (editor.nodes.all !== previousNodes) {
+    editor.getState().loadNodes(editor.nodes.all);
+    const restoredNodeIds = new Set(editor.nodes.all.map((node) => node.id));
     const nextSelectedNodeIds = previousSelectedNodeIds.filter((nodeId) =>
       restoredNodeIds.has(nodeId)
     );

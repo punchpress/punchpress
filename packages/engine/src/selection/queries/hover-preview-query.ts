@@ -17,9 +17,9 @@ export const getHoveredNodePreview = (editor: Editor) => {
     return null;
   }
 
-  const node = editor.getNode(hoveredNodeId);
+  const node = editor.nodes.get(hoveredNodeId);
 
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
+  if (!(node && editor.nodes.isEffectivelyVisible(node.id))) {
     return null;
   }
 
@@ -29,8 +29,9 @@ export const getHoveredNodePreview = (editor: Editor) => {
     }
 
     const frame =
-      editor.getSelectionTransformFrame([node.id], { includePreview: false }) ||
-      editor.getNodeFrame(node.id);
+      editor.nodes.getSelectionTransformFrame([node.id], {
+        includePreview: false,
+      }) || editor.nodes.getFrame(node.id);
 
     if (!frame) {
       return null;
@@ -54,8 +55,8 @@ export const getHoveredNodePreview = (editor: Editor) => {
     return null;
   }
 
-  const geometry = editor.getNodeRenderGeometry(node.id);
-  const frame = editor.getNodeRenderFrame(node.id);
+  const geometry = editor.nodes.getRenderGeometry(node.id);
+  const frame = editor.nodes.getRenderFrame(node.id);
 
   if (!(geometry?.paths?.length && geometry.bbox && frame?.bounds)) {
     return null;

@@ -55,7 +55,7 @@ export const getPenHoverState = (tool: PenTool) => {
   const session = getActiveAuthoringSession(tool);
 
   if (session?.hoverTarget?.type === "start-anchor") {
-    const node = tool.editor.getNode(session.nodeId);
+    const node = tool.editor.nodes.get(session.nodeId);
     const contour = getNodeContour(node, session.contourIndex);
     const point = contour?.segments[session.hoverTarget.segmentIndex]?.point;
 

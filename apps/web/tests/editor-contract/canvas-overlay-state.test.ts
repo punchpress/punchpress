@@ -15,7 +15,7 @@ const FONT = {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...FONT, id: "arialmt" }],
     state: "ready",
@@ -198,7 +198,7 @@ describe("canvas overlay state queries", () => {
     editor.getState().loadNodes([createPathNode("path-1")]);
     editor.selection.select("path-1");
 
-    expect(editor.getCanvasTransformOverlayState()).toMatchObject({
+    expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
       isResizable: true,
       isRotatable: true,
@@ -214,7 +214,7 @@ describe("canvas overlay state queries", () => {
     editor.selection.select("path-1");
     editor.startPathEditing("path-1");
 
-    expect(editor.getCanvasTransformOverlayState()).toBeNull();
+    expect(editor.nodes.getCanvasTransformOverlayState()).toBeNull();
   });
 
   test("keeps text path nodes draggable while path editing", () => {
@@ -227,7 +227,7 @@ describe("canvas overlay state queries", () => {
     expect(editor.startPathEditing(node.id)).toBe(true);
     editor.setActiveTool("node");
 
-    expect(editor.getCanvasTransformOverlayState()).toMatchObject({
+    expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
       isRotatable: false,
       mode: "single",
@@ -246,7 +246,7 @@ describe("canvas overlay state queries", () => {
       ]);
     editor.selection.set(["path-1", "path-2"]);
 
-    expect(editor.getCanvasTransformOverlayState()).toMatchObject({
+    expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
       isResizable: true,
       isRotatable: true,
@@ -266,7 +266,7 @@ describe("canvas overlay state queries", () => {
       ]);
     editor.selection.set(["artboard-1", "path-1"]);
 
-    expect(editor.getCanvasTransformOverlayState()).toMatchObject({
+    expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
       isResizable: true,
       isRotatable: false,
@@ -291,7 +291,7 @@ describe("canvas overlay state queries", () => {
     ]);
     editor.getState().selectNodes(["path-front"]);
 
-    expect(editor.getCanvasTransformOverlayState()).toMatchObject({
+    expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       mode: "single",
       selectedNodeId: "path-front",
       selectionGhost: {
@@ -301,7 +301,8 @@ describe("canvas overlay state queries", () => {
       },
     });
     expect(
-      editor.getCanvasTransformOverlayState()?.selectionGhost?.paths.length
+      editor.nodes.getCanvasTransformOverlayState()?.selectionGhost?.paths
+        .length
     ).toBeGreaterThan(0);
   });
 
@@ -330,8 +331,8 @@ describe("canvas overlay state queries", () => {
     ]);
     editor.getState().selectNodes(["path-front"]);
 
-    const frame = editor.getNodeTransformFrame("path-front");
-    const overlayState = editor.getCanvasTransformOverlayState();
+    const frame = editor.nodes.getTransformFrame("path-front");
+    const overlayState = editor.nodes.getCanvasTransformOverlayState();
 
     expect(frame?.transform).toBe("rotate(30deg)");
     expect(frame?.bounds.width).toBeCloseTo(172.2, 1);
@@ -361,7 +362,7 @@ describe("canvas overlay state queries", () => {
     mockCircleGuideGeometry(editor, node);
     editor.selection.select(node.id);
 
-    const overlayState = editor.getTextPathOverlayState();
+    const overlayState = editor.nodes.getTextPathOverlayState();
 
     expect(overlayState?.node.id).toBe("circle-node");
     expect(overlayState?.isPathEditing).toBe(false);
@@ -375,7 +376,7 @@ describe("canvas overlay state queries", () => {
     editor.getState().loadNodes([createPlainTextNode()]);
     editor.selection.select("text-node");
 
-    expect(editor.getTextPathOverlayState()).toBeNull();
+    expect(editor.nodes.getTextPathOverlayState()).toBeNull();
   });
 
   test("returns vector path overlay state for an active path-edit session", () => {
@@ -385,7 +386,7 @@ describe("canvas overlay state queries", () => {
     editor.selection.select("path-1");
     editor.startPathEditing("path-1");
 
-    const overlayState = editor.getVectorPathOverlayState();
+    const overlayState = editor.nodes.getVectorPathOverlayState();
 
     expect(overlayState?.isPathEditing).toBe(true);
     expect(overlayState?.node.id).toBe("path-1");

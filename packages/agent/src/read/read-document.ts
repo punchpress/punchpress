@@ -41,8 +41,8 @@ export const readDocument = (session: AgentSession) => {
       .map((node) => node.id),
     selection: session.getPersonSelection(),
     fonts: [...fonts.values()],
-    missingFonts: editor
-      .getMissingFonts()
+    missingFonts: editor.nodes.fonts
+      .getMissing()
       .map((font) => ({ family: font.family, style: font.style })),
     agentsWorking: editor.collaboration
       .getCollaborators()

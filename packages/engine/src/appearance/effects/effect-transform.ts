@@ -49,7 +49,7 @@ export const getBakedEffectContainers = (
   const containers = new Map<string, readonly Effect[]>();
 
   const visit = (nodeId: string) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (!(node && (node.type === "group" || node.type === "vector"))) {
       return;
@@ -59,7 +59,7 @@ export const getBakedEffectContainers = (
       containers.set(nodeId, getNodeEffects(node));
     }
 
-    for (const childId of editor.getChildNodeIds(nodeId)) {
+    for (const childId of editor.nodes.getChildIds(nodeId)) {
       visit(childId);
     }
   };

@@ -3,7 +3,7 @@ import { Editor } from "@punchpress/engine";
 
 test("a remote delete of the text being edited ends the edit's history step", () => {
   const editor = new Editor();
-  editor.addTextNode({ x: 320, y: 240 });
+  editor.nodes.addText({ x: 320, y: 240 });
   const textId = editor.editingNodeId as string;
 
   expect(editor.history.hasOpenStep).toBe(true);
@@ -15,9 +15,9 @@ test("a remote delete of the text being edited ends the edit's history step", ()
   expect(editor.editingNodeId).toBe(null);
   expect(editor.history.hasOpenStep).toBe(false);
 
-  editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
+  editor.nodes.addShape({ x: 100, y: 100 }, "ellipse");
   const shapeId = editor.selection.id as string;
   editor.history.undo();
 
-  expect(editor.getNode(shapeId)).toBe(null);
+  expect(editor.nodes.get(shapeId)).toBe(null);
 });

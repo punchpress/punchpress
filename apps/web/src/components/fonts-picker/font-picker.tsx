@@ -62,7 +62,7 @@ export const FontPicker = ({
   value,
 }: FontPickerProps) => {
   const editor = useEditor();
-  useEditorValue((currentEditor) => currentEditor.fontRevision);
+  useEditorValue((currentEditor) => currentEditor.nodes.fonts.revision);
 
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -103,7 +103,7 @@ export const FontPicker = ({
     stateMessage
   );
   const selectedFontIsReady = selectedFont
-    ? editor.getFontPreviewState(selectedFont) === "ready"
+    ? editor.nodes.fonts.getPreviewState(selectedFont) === "ready"
     : false;
 
   return (
@@ -117,7 +117,7 @@ export const FontPicker = ({
           style={
             selectedFont && selectedFontIsReady
               ? {
-                  fontFamily: editor.getFontPreviewFamily(selectedFont),
+                  fontFamily: editor.nodes.fonts.getPreviewFamily(selectedFont),
                 }
               : undefined
           }

@@ -22,7 +22,7 @@ const syncEditingSelection = (editor: Editor, input: HTMLInputElement) => {
 export const CanvasTextEditor = () => {
   const editor = useEditor();
   const editingNode = useEditorValue((activeEditor) => {
-    return activeEditor.isNodeVisible(activeEditor.editingNode)
+    return activeEditor.nodes.isVisible(activeEditor.editingNode)
       ? activeEditor.editingNode
       : null;
   });

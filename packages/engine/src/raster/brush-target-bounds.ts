@@ -25,7 +25,7 @@ export const getOwningFrame = (
   node: NodeDocument | null | undefined
 ): ArtboardNodeDocument | null => {
   let parent: NodeDocument | null = node?.parentId
-    ? editor.getNode(node.parentId)
+    ? editor.nodes.get(node.parentId)
     : null;
 
   while (parent) {
@@ -33,7 +33,7 @@ export const getOwningFrame = (
       return parent;
     }
 
-    parent = parent.parentId ? editor.getNode(parent.parentId) : null;
+    parent = parent.parentId ? editor.nodes.get(parent.parentId) : null;
   }
 
   return null;
@@ -49,7 +49,7 @@ export const getNodeArtboardClipBounds = (
     return null;
   }
 
-  return editor.getNodeWorldBounds(frame.id) || null;
+  return editor.nodes.getWorldBounds(frame.id) || null;
 };
 
 export const getImageLocalClipPolygon = (

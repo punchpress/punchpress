@@ -28,17 +28,19 @@ test("extrusion exports continuous side paths without filters, with undo", async
   expect(svg).not.toContain("<image");
   expect(svg.match(/<path/g)?.length).toBeGreaterThan(1);
   e.history.undo();
-  expect(e.getNode("box").effects[0].x).toBe(8);
+  expect(e.nodes.get("box").effects[0].x).toBe(8);
   e.history.undo();
-  expect(e.getNode("box").effects?.length ?? 0).toBe(0);
+  expect(e.nodes.get("box").effects?.length ?? 0).toBe(0);
 });
 
 test("the shadow covers the whole extrusion, hidden depth leaves original ink", () => {
   const e = setup();
   e.appearance.effects.add();
   const ink = () =>
-    getLeafEffectPresentation(e.getNode("box"), e.getNodeRenderGeometry("box"))
-      ?.ink;
+    getLeafEffectPresentation(
+      e.nodes.get("box"),
+      e.nodes.getRenderGeometry("box")
+    )?.ink;
   const before = ink();
   e.appearance.effects.add("extrude");
   e.appearance.effects.update(1, { x: -50, y: 20 });
@@ -55,5 +57,5 @@ test("SVG save and reopen keeps both bands editable", async () => {
   e.appearance.effects.update(1, { x: -40, y: 15, color: "#109988" });
   const reopened = new Editor();
   await reopened.loadSvgDocument(await e.saveDocumentSvgAsync());
-  expect(reopened.getNode("box").effects).toEqual(e.getNode("box").effects);
+  expect(reopened.nodes.get("box").effects).toEqual(e.nodes.get("box").effects);
 });

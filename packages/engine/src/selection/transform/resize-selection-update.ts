@@ -134,7 +134,7 @@ const updateResizeSelectionMeasured = (
       return setShapeBoxResizePreview(editor, session, nodeUpdate);
     }
 
-    editor.updateNode(session.nodeIds[0], nodeUpdate);
+    editor.nodes.update(session.nodeIds[0], nodeUpdate);
     return session.nodeIds;
   }
 
@@ -186,7 +186,7 @@ const updateResizeSelectionMeasured = (
       return [];
     }
 
-    editor.updateNode(nodeId, nodeUpdate);
+    editor.nodes.update(nodeId, nodeUpdate);
     return [nodeId];
   }
 
@@ -197,7 +197,7 @@ const updateResizeSelectionMeasured = (
 
     const nodeId = session.nodeIds[0];
 
-    editor.updateNode(
+    editor.nodes.update(
       nodeId,
       session.pathEditing
         ? getScaledPathEditingNodeUpdate(

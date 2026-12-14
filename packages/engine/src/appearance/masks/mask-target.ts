@@ -39,14 +39,14 @@ const isMaskableNode = (
   Boolean(
     node &&
     MASKABLE_TYPES.has(node.type) &&
-    editor.getNode(node.parentId)?.type !== "vector"
+    editor.nodes.get(node.parentId)?.type !== "vector"
   );
 
 export const getMaskableNode = (
   editor: Editor,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ): MaskableNode | null => {
-  const node = nodeId ? editor.getNode(nodeId) : null;
+  const node = nodeId ? editor.nodes.get(nodeId) : null;
 
   return isMaskableNode(editor, node) ? node : null;
 };
@@ -64,14 +64,14 @@ const hasPart = (
     Boolean(node && part in node && (node as MaskableNode)[part]));
 
 export const getMaskTarget = (editor: Editor): MaskTarget | null => {
-  const nodeId = editor.activeLayerId;
+  const nodeId = editor.nodes.activeLayerId;
 
   if (!nodeId) {
     return null;
   }
 
   const stored = editor.getState().maskTarget as MaskTarget | null;
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   return stored && stored.nodeId === nodeId && hasPart(node, stored.part)
     ? stored
@@ -81,7 +81,7 @@ export const getMaskTarget = (editor: Editor): MaskTarget | null => {
 export const editMask = (
   editor: Editor,
   part: MaskPart,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -89,7 +89,7 @@ export const editMask = (
     return false;
   }
 
-  if (editor.activeLayerId !== node.id) {
+  if (editor.nodes.activeLayerId !== node.id) {
     editor.selection.select(node.id);
   }
 
@@ -133,13 +133,13 @@ export const reconcileMaskSession = (
 
 export const getMaskView = (editor: Editor): string | null => {
   const nodeId = editor.getState().maskView as string | null;
-  const node = nodeId ? editor.getNode(nodeId) : null;
+  const node = nodeId ? editor.nodes.get(nodeId) : null;
 
   return nodeId && node && "mask" in node && node.mask ? nodeId : null;
 };
 
 export const viewMask = (editor: Editor, nodeId: string | null) => {
-  const node = nodeId !== null ? editor.getNode(nodeId) : null;
+  const node = nodeId !== null ? editor.nodes.get(nodeId) : null;
 
   if (nodeId !== null && !(node && "mask" in node && node.mask)) {
     return false;

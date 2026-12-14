@@ -96,7 +96,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       for (let index = 0; index < 30; index += 1) {
-        editor?.addShapeNode({ x: index * 20, y: 0 }, "polygon");
+        editor?.nodes.addShape({ x: index * 20, y: 0 }, "polygon");
       }
     });
 

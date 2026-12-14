@@ -112,7 +112,7 @@ const getRegionPinPoint = (anchor: RegionAnchor): Point => {
 };
 
 const getNodeBox = (editor: Editor, nodeId: string): NodeBox | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -122,7 +122,7 @@ const getNodeBox = (editor: Editor, nodeId: string): NodeBox | null => {
   const bounds =
     isGroupNode(node) || isVectorNode(node)
       ? null
-      : editor.getNodeTransformBounds(nodeId);
+      : editor.nodes.getTransformBounds(nodeId);
 
   if (bounds && bounds.width > 0 && bounds.height > 0) {
     const frames = getNodeFrames(editor, node, bounds);
@@ -151,7 +151,7 @@ const getNodeBox = (editor: Editor, nodeId: string): NodeBox | null => {
     };
   }
 
-  const world = editor.getNodeWorldBounds(nodeId);
+  const world = editor.nodes.getWorldBounds(nodeId);
 
   if (!world) {
     return null;
@@ -179,9 +179,9 @@ const getNodeFrames = (
   }
 
   const frames: TransformFrame[] = [getNodeWorldTransform(node, bounds)];
-  const parent = editor.getNode(node.parentId);
+  const parent = editor.nodes.get(node.parentId);
   const parentBox = isVectorNode(parent)
-    ? editor.getNodeRenderGeometry(parent.id)?.bbox
+    ? editor.nodes.getRenderGeometry(parent.id)?.bbox
     : null;
 
   if (parent && parentBox && "transform" in parent) {
@@ -201,7 +201,7 @@ const getDragDelta = (editor: Editor, node: NodeDocument): Point => {
       return delta;
     }
 
-    current = editor.getNode(current.parentId);
+    current = editor.nodes.get(current.parentId);
   }
 
   return { x: 0, y: 0 };

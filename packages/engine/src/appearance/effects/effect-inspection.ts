@@ -71,7 +71,7 @@ const buildSelectionEffects = (
   nodeIds: string[]
 ): SelectionEffects => {
   const stacks = getEffectTargetNodeIds(editor, nodeIds).map((nodeId) => {
-    return getNodeEffects(editor.getNode(nodeId));
+    return getNodeEffects(editor.nodes.get(nodeId));
   });
   const [first = []] = stacks;
 

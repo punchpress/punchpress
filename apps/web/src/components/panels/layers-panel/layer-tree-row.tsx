@@ -52,14 +52,14 @@ const handleLayerDoubleClick = ({
 
   if (
     node.type === "text" &&
-    editor.getNodeEditCapabilities(nodeId)?.canEditText
+    editor.nodes.getEditCapabilities(nodeId)?.canEditText
   ) {
     editor.startEditing(node);
     return;
   }
 
   if (
-    editor.getNodeEditCapabilities(nodeId)?.requiresPathEditing &&
+    editor.nodes.getEditCapabilities(nodeId)?.requiresPathEditing &&
     editor.startPathEditing(nodeId)
   ) {
     editor.setActiveTool("node");
@@ -89,12 +89,12 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayerRow);
   const editor = useEditor();
   const layer = useEditorValue(
-    (editor) => editor.getLayerRow(nodeId),
+    (editor) => editor.nodes.getLayerRow(nodeId),
     PERF_SPANS.layerRowSelectorLayer
   );
   const { childCount, isHovered } = useEditorValue((editor, state) => {
     return {
-      childCount: editor.getChildNodeIds(nodeId).length,
+      childCount: editor.nodes.getChildIds(nodeId).length,
       isHovered: state.hoveredNodeId === nodeId,
     };
   }, PERF_SPANS.layerRowSelectorState);
@@ -226,7 +226,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 aria-label={layer.visibilityLabel}
                 onClick={(event) => {
                   event.stopPropagation();
-                  editor.toggleVisibility(nodeId);
+                  editor.nodes.toggleVisibility(nodeId);
                 }}
                 onPointerDown={(event) => event.stopPropagation()}
                 pinned={!layer.isVisible}

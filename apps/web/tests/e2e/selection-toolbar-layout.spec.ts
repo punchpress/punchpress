@@ -10,9 +10,9 @@ test(
     await gotoEditor(page);
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor.addShapeNode({ x: 200, y: 200 }, "polygon");
+      editor.nodes.addShape({ x: 200, y: 200 }, "polygon");
       editor.selection.set(
-        editor.nodes
+        editor.nodes.all
           .filter((node) => node.type === "shape")
           .map((node) => node.id)
       );
@@ -60,9 +60,9 @@ test(
     await gotoEditor(page);
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor.addShapeNode({ x: 200, y: 200 }, "polygon");
+      editor.nodes.addShape({ x: 200, y: 200 }, "polygon");
       editor.selection.set(
-        editor.nodes
+        editor.nodes.all
           .filter((node) => node.type === "shape")
           .map((node) => node.id)
       );

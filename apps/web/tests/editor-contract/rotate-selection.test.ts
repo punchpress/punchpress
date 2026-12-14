@@ -108,7 +108,7 @@ describe("Editor.rotateSelectionBy", () => {
     });
 
     editor.selection.set([firstNodeId, secondNodeId]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupNodeId = editor.selection.id;
     expect(groupNodeId).toBeTruthy();
@@ -148,7 +148,7 @@ describe("Editor.rotateSelectionBy", () => {
     const backgroundPathId = "background-path";
     const nestedPathId = "nested-path";
 
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         id: rootGroupId,
         name: "Imported SVG",
@@ -225,7 +225,7 @@ describe("Editor.rotateSelectionBy", () => {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
     state: "ready",
@@ -235,7 +235,7 @@ const createEditor = () => {
 };
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 
@@ -319,7 +319,7 @@ const getFrameCenter = (node) => {
 };
 
 const getComposedNodeFrameCenter = (editor, nodeId) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const bounds = getNodeLocalBounds(node);
 
   if (!(node && bounds)) {
@@ -360,19 +360,19 @@ const getComposedPoint = (editor, nodeId, point) => {
     parentId?: string | null;
     transform?: { rotation?: number; x?: number; y?: number };
   }> = [];
-  let currentNode = editor.getNode(nodeId);
+  let currentNode = editor.nodes.get(nodeId);
 
   while (currentNode) {
     chain.push(currentNode);
     currentNode = currentNode.parentId
-      ? editor.getNode(currentNode.parentId)
+      ? editor.nodes.get(currentNode.parentId)
       : null;
   }
 
   return chain.reverse().reduce((currentPoint, node) => {
     const transform = node.transform || {};
     const bounds =
-      getNodeLocalBounds(node) || editor.getNodeTransformBounds(node.id);
+      getNodeLocalBounds(node) || editor.nodes.getTransformBounds(node.id);
     const localCenter = bounds
       ? {
           x: (bounds.minX + bounds.maxX) / 2,

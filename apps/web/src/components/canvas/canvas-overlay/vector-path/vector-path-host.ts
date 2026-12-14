@@ -112,7 +112,7 @@ export const createVectorPaperSessionHost = (
     getExternalCanvasNodeId: (nodeId, clientX, clientY) => {
       const visualOwnerNodeId = editor.getPathEditingVisualOwnerNodeId(nodeId);
       const visualOwnerNode = visualOwnerNodeId
-        ? editor.getNode(visualOwnerNodeId)
+        ? editor.nodes.get(visualOwnerNodeId)
         : null;
       const directChildNodeId =
         visualOwnerNode?.type === "vector"

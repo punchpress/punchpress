@@ -20,7 +20,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
     typeof editor.raster.beginResize
   > | null>(null);
   const size = useEditorValue((editor, state) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const width = editor.selection.getProperty("width", state.selectedNodeIds);
     const height = editor.selection.getProperty(
       "height",

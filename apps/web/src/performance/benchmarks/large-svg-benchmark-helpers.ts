@@ -27,10 +27,10 @@ const getLargeSvgSource = () => {
 };
 
 export const recordLargeSvgStats = (editor: Editor) => {
-  const pathNodeCount = editor.nodes.filter(
+  const pathNodeCount = editor.nodes.all.filter(
     (node: { type: string }) => node.type === "path"
   ).length;
-  const groupNodeCount = editor.nodes.filter(
+  const groupNodeCount = editor.nodes.all.filter(
     (node: { type: string }) => node.type === "group"
   ).length;
   const canvasNodeCount =
@@ -52,7 +52,10 @@ export const recordLargeSvgStats = (editor: Editor) => {
       ? 0
       : document.querySelectorAll(".canvas-node-layer svg path").length;
 
-  incrementPerfCounter(PERF_COUNTERS.largeSvgTotalNodes, editor.nodes.length);
+  incrementPerfCounter(
+    PERF_COUNTERS.largeSvgTotalNodes,
+    editor.nodes.all.length
+  );
   incrementPerfCounter(PERF_COUNTERS.largeSvgPathNodes, pathNodeCount);
   incrementPerfCounter(PERF_COUNTERS.largeSvgGroupNodes, groupNodeCount);
   incrementPerfCounter(PERF_COUNTERS.largeSvgCanvasNodes, canvasNodeCount);
@@ -78,7 +81,7 @@ export const loadLargeSvgDocument = async (editor: Editor) => {
 };
 
 export const getLargeSvgRootId = (editor: Editor) => {
-  const rootId = editor.layerNodeIds[0];
+  const rootId = editor.nodes.layerIds[0];
 
   if (!rootId) {
     throw new Error("Large SVG benchmark did not create a root node.");
@@ -118,7 +121,9 @@ export const setupLargeSvgDocument = async (
 
 export const getRootSelectionBounds = (editor: Editor) => {
   const rootId = editor.selection.ids[0];
-  const frame = rootId ? editor.getSelectionTransformFrame([rootId], {}) : null;
+  const frame = rootId
+    ? editor.nodes.getSelectionTransformFrame([rootId], {})
+    : null;
   if (!(rootId && frame?.bounds)) {
     throw new Error("Unable to find large SVG transform bounds.");
   }

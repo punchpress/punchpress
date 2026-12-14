@@ -30,7 +30,7 @@ const row = (page: Page, nodeId: string) =>
 
 const readNode = (page: Page, nodeId: string) =>
   page.evaluate(
-    (id) => window.__PUNCHPRESS_EDITOR__?.getNode(id) ?? null,
+    (id) => window.__PUNCHPRESS_EDITOR__?.nodes.get(id) ?? null,
     nodeId
   );
 

@@ -210,7 +210,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await page.mouse.move(640, 700);
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.toggleVisibility("outer");
+        window.__PUNCHPRESS_EDITOR__?.nodes.toggleVisibility("outer");
       });
       await expect(row("outer")).toHaveAttribute("data-muted", "");
       await expect(row("outer")).toHaveAttribute("data-selected", "");

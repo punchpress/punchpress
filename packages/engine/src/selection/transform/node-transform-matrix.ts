@@ -52,7 +52,7 @@ export const getNodeLocalTransformBounds = (
   }
 
   const baseNode = baseNodes?.get(nodeId);
-  const node = baseNode || editor.getNode(nodeId);
+  const node = baseNode || editor.nodes.get(nodeId);
 
   if (!node) {
     return null;
@@ -61,18 +61,18 @@ export const getNodeLocalTransformBounds = (
   if (!isContainerNode(node)) {
     return (
       baseNode?.bbox ||
-      editor.getNodeTransformBounds(nodeId) ||
-      editor.getNodeRenderGeometry(nodeId)?.bbox ||
+      editor.nodes.getTransformBounds(nodeId) ||
+      editor.nodes.getRenderGeometry(nodeId)?.bbox ||
       null
     );
   }
 
   visitedNodeIds.add(nodeId);
 
-  const bounds = editor
-    .getChildNodeIds(nodeId)
+  const bounds = editor.nodes
+    .getChildIds(nodeId)
     .reduce((currentBounds: Bounds | null, childId: string) => {
-      const childNode = baseNodes?.get(childId) || editor.getNode(childId);
+      const childNode = baseNodes?.get(childId) || editor.nodes.get(childId);
       const childBounds = getNodeLocalTransformBounds(
         editor,
         childId,

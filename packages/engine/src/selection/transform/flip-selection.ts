@@ -28,7 +28,7 @@ export const flipSelection = (
   nodeIds: string[] = editor.selection.ids
 ) => {
   const requestedNodeIds = nodeIds.filter((nodeId) => {
-    return !isArtboardNode(editor.getNode(nodeId));
+    return !isArtboardNode(editor.nodes.get(nodeId));
   });
   const flipNodeIds = getFlipNodeIds(editor, requestedNodeIds);
   const pivotBounds = getUnionSnapBounds(editor, requestedNodeIds);
@@ -49,7 +49,7 @@ export const flipSelection = (
   );
 
   editor.run(() => {
-    editor.updateNodes(flipNodeIds, (node: NodeDocument) => {
+    editor.nodes.updateMany(flipNodeIds, (node: NodeDocument) => {
       const transform = updates.get(node.id);
       return transform ? { transform } : node;
     });
@@ -60,14 +60,14 @@ export const flipSelection = (
 };
 
 const getFlipNodeIds = (editor: Editor, nodeIds: string[]): string[] => {
-  return editor
-    .getEffectiveSelectionNodeIds(
-      nodeIds.filter((nodeId) => !isArtboardNode(editor.getNode(nodeId)))
+  return editor.nodes
+    .getEffectiveSelectionIds(
+      nodeIds.filter((nodeId) => !isArtboardNode(editor.nodes.get(nodeId)))
     )
     .filter((nodeId: string) => {
-      const node = editor.getNode(nodeId);
+      const node = editor.nodes.get(nodeId);
       return Boolean(
-        node && !isArtboardNode(node) && editor.getNodeTransformBounds(nodeId)
+        node && !isArtboardNode(node) && editor.nodes.getTransformBounds(nodeId)
       );
     });
 };
@@ -78,8 +78,8 @@ const getFlippedTransform = (
   axis: FlipAxis,
   pivot: Point
 ) => {
-  const node = editor.getNode(nodeId);
-  const bounds = editor.getNodeTransformBounds(nodeId);
+  const node = editor.nodes.get(nodeId);
+  const bounds = editor.nodes.getTransformBounds(nodeId);
   if (!(node && bounds && "transform" in node)) {
     return null;
   }

@@ -368,7 +368,7 @@ describe("Editor selection properties", () => {
     expect(editor.selection.setProperty("height", 2400)).toBe(true);
     expect(editor.selection.setProperty("background", "#f6d365")).toBe(true);
 
-    expect(editor.getNode("artboard-node")).toMatchObject({
+    expect(editor.nodes.get("artboard-node")).toMatchObject({
       background: "#f6d365",
       height: 2400,
       type: "artboard",
@@ -382,14 +382,14 @@ describe("Editor selection properties", () => {
     loadNodes(editor, [createImageNode("image-node")]);
     editor.selection.select("image-node");
 
-    const beforeNode = editor.getNode("image-node");
+    const beforeNode = editor.nodes.get("image-node");
     if (!beforeNode || beforeNode.type !== "image") {
       throw new Error("Expected image node");
     }
     const beforeCenter = getImageWorldCenter(beforeNode);
 
     expect(editor.selection.setProperty("height", 240)).toBe(true);
-    const afterHeightNode = editor.getNode("image-node");
+    const afterHeightNode = editor.nodes.get("image-node");
     if (!afterHeightNode || afterHeightNode.type !== "image") {
       throw new Error("Expected image node");
     }
@@ -404,7 +404,7 @@ describe("Editor selection properties", () => {
     expect(afterHeightCenter.y).toBeCloseTo(beforeCenter.y, 2);
 
     expect(editor.selection.setProperty("width", 360)).toBe(true);
-    const afterWidthNode = editor.getNode("image-node");
+    const afterWidthNode = editor.nodes.get("image-node");
     if (!afterWidthNode || afterWidthNode.type !== "image") {
       throw new Error("Expected image node");
     }
@@ -482,8 +482,8 @@ describe("Editor selection properties", () => {
     );
 
     expect(didApply).toBe(true);
-    expect(getPaintColors(editor.getNode("text-node")).fill).toBe("#123456");
-    expect(getPaintColors(editor.getNode("shape-node")).fill).toBe("#123456");
+    expect(getPaintColors(editor.nodes.get("text-node")).fill).toBe("#123456");
+    expect(getPaintColors(editor.nodes.get("shape-node")).fill).toBe("#123456");
   });
 
   test("applies a single-node descriptor patch through transform-aware updates", () => {
@@ -495,7 +495,7 @@ describe("Editor selection properties", () => {
     const didApply = editor.selection.setProperty("x", 720);
 
     expect(didApply).toBe(true);
-    expect(editor.getNode("shape-node")?.transform.x).toBe(720);
+    expect(editor.nodes.get("shape-node")?.transform.x).toBe(720);
   });
 
   test("applies polygon corner radius through selection properties", () => {
@@ -507,7 +507,7 @@ describe("Editor selection properties", () => {
     const didApply = editor.selection.setProperty("cornerRadius", 36);
 
     expect(didApply).toBe(true);
-    expect(editor.getNode("shape-node")).toMatchObject({
+    expect(editor.nodes.get("shape-node")).toMatchObject({
       cornerRadius: 36,
       shape: "polygon",
       type: "shape",
@@ -525,7 +525,7 @@ describe("Editor selection properties", () => {
     expect(editor.selection.setProperty("cornerRadius", 999)).toBe(true);
     expect(editor.selection.setProperty("shape", "star")).toBe(true);
 
-    const nextNode = editor.getNode("shape-node");
+    const nextNode = editor.nodes.get("shape-node");
     const nextSummary = editor.getPathCornerRadiusSummary("shape-node");
 
     expect(nextNode?.type).toBe("shape");
@@ -548,7 +548,7 @@ describe("Editor selection properties", () => {
       editor.getPathCornerRadiusSummary("shape-node")?.max || 0;
 
     const didApply = editor.selection.setProperty("cornerRadius", 999);
-    const nextNode = editor.getNode("shape-node");
+    const nextNode = editor.nodes.get("shape-node");
     const selectionProperties = editor.selection.getProperties();
 
     expect(didApply).toBe(true);
@@ -690,11 +690,11 @@ describe("Editor selection properties", () => {
     expect(editor.appearance.updateLayer(strokeSlot, { width: 22 })).toBe(true);
 
     for (const nodeId of ["vector-node-path-1", "vector-node-path-2"]) {
-      expect(editor.getNode(nodeId)?.appearance?.strokes).toMatchObject([
+      expect(editor.nodes.get(nodeId)?.appearance?.strokes).toMatchObject([
         { cap: "square", join: "bevel", miterLimit: 6, width: 22 },
       ]);
     }
-    expect(getPaintColors(editor.getNode("vector-node-path-2")).stroke).toBe(
+    expect(getPaintColors(editor.nodes.get("vector-node-path-2")).stroke).toBe(
       "#f63f3f"
     );
   });
@@ -738,15 +738,15 @@ describe("Editor selection properties", () => {
 
     expect(editor.selection.colors.set(redColorId, "#123456")).toBe(true);
 
-    expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("shape-node"))).toEqual({
       fill: "#123456",
       stroke: "#0aceff",
     });
-    expect(getPaintColors(editor.getNode("text-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("text-node"))).toEqual({
       fill: "#ffffff",
       stroke: "#123456",
     });
-    expect(getPaintColors(editor.getNode("path-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("path-node"))).toEqual({
       fill: "#6842ff",
       stroke: "#123456",
     });
@@ -797,21 +797,21 @@ describe("Editor selection properties", () => {
         "#0aceff"
       )
     ).toBe("#0aceff");
-    expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("shape-node"))).toEqual({
       fill: "#e81d1d",
       stroke: "#0aceff",
     });
-    expect(getPaintColors(editor.getNode("path-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("path-node"))).toEqual({
       fill: "#6842ff",
       stroke: "#e81d1d",
     });
 
     expect(editor.selection.colors.commitChange(session, "#123456")).toBe(true);
-    expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("shape-node"))).toEqual({
       fill: "#123456",
       stroke: "#0aceff",
     });
-    expect(getPaintColors(editor.getNode("path-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("path-node"))).toEqual({
       fill: "#6842ff",
       stroke: "#123456",
     });
@@ -853,10 +853,10 @@ describe("Editor selection properties", () => {
     ]);
 
     expect(editor.selection.colors.set(whiteColorId, "#123456")).toBe(true);
-    expect(editor.getNode("artboard-node")).toMatchObject({
+    expect(editor.nodes.get("artboard-node")).toMatchObject({
       background: "#123456",
     });
-    expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
+    expect(getPaintColors(editor.nodes.get("shape-node"))).toEqual({
       fill: "#123456",
       stroke: "#000000",
     });
@@ -892,13 +892,13 @@ describe("Editor selection properties", () => {
       true
     );
 
-    expect(editor.getNode("first-path")).toMatchObject({
+    expect(editor.nodes.get("first-path")).toMatchObject({
       appearance: {
         strokes: [{ cap: "square", join: "round", miterLimit: 18 }],
       },
       type: "path",
     });
-    expect(editor.getNode("second-path")).toMatchObject({
+    expect(editor.nodes.get("second-path")).toMatchObject({
       appearance: {
         strokes: [{ cap: "round", join: "round", miterLimit: 18 }],
       },

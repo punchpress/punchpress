@@ -20,7 +20,7 @@ const describeThreads = (editor: Editor) =>
 
 test("comments save into the SVG document, reopen equal, and never reuse a number", async () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   editor.markDocumentSaved();
 
   const first = editor.collaboration.postComment(

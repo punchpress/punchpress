@@ -3,7 +3,7 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 export const useSelectionFillColor = () => {
   return useEditorValue((editor, state) => {
     const nodeId = state.selectedNodeIds[0];
-    const node = nodeId ? editor.getNode(nodeId) : null;
+    const node = nodeId ? editor.nodes.get(nodeId) : null;
     const fill =
       node && "appearance" in node
         ? node.appearance.fills.find(

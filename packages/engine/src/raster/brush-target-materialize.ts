@@ -76,7 +76,7 @@ export const materializeBrushTarget = (
   editor: Editor,
   targetNode: ImageNodeDocument
 ) => {
-  const existingNode = editor.getNode(targetNode.id);
+  const existingNode = editor.nodes.get(targetNode.id);
   const activeTool = editor.activeTool;
 
   if (existingNode?.type === "image") {

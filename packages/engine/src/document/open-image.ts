@@ -18,7 +18,7 @@ export const openImage = (
       );
   });
 
-  editor.insertNodes([imageNode], { at: { x: width / 2, y: height / 2 } });
+  editor.nodes.insert([imageNode], { at: { x: width / 2, y: height / 2 } });
   editor.history.reset();
   editor.markDocumentSaved();
 

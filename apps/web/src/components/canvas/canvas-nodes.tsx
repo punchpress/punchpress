@@ -3,7 +3,7 @@ import { CanvasRenderItems } from "./canvas-render-layer";
 import { useCanvasNodePlacement } from "./placement/use-canvas-node-placement";
 
 export const CanvasNodes = () => {
-  const tree = useEditorValue((editor) => editor.getRenderTree());
+  const tree = useEditorValue((editor) => editor.nodes.getRenderTree());
 
   useCanvasNodePlacement(tree.placedNodeIds);
 

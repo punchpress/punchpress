@@ -29,7 +29,10 @@ describe("Color Range dialog", () => {
     await settle();
 
     expect(log.masks).toEqual([]);
-    expect(editor.nodes.map((node) => node.id)).toEqual(["frame", "raster"]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual([
+      "frame",
+      "raster",
+    ]);
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 20,
       width: 20,

@@ -16,7 +16,7 @@ describe("Editor node placement", () => {
       getScrollTop: () => 0,
     };
 
-    editor.addShapeNode({ x: 120, y: 240 }, "polygon");
+    editor.nodes.addShape({ x: 120, y: 240 }, "polygon");
 
     expect(editor.selection.node).toMatchObject({
       height: 130,
@@ -29,8 +29,8 @@ describe("Editor node placement", () => {
   test("click placement uses an ergonomic shape size inside an artboard", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
-    editor.addShapeNode({ x: 120, y: 240 }, "polygon");
+    editor.nodes.addArtboard({ x: 0, y: 0 });
+    editor.nodes.addShape({ x: 120, y: 240 }, "polygon");
 
     expect(editor.selection.node).toMatchObject({
       height: 580,
@@ -64,7 +64,7 @@ describe("Editor node placement", () => {
       },
     ]);
 
-    editor.addShapeNode({ x: 120, y: 240 }, "polygon");
+    editor.nodes.addShape({ x: 120, y: 240 }, "polygon");
 
     expect(editor.selection.node).toMatchObject({
       parentId: "root",
@@ -77,7 +77,7 @@ describe("Editor node placement", () => {
 
     editor.setActiveTool("shape");
 
-    const session = editor.beginNodePlacement({
+    const session = editor.nodes.beginPlacement({
       point: { x: 120, y: 240 },
       shape: "polygon",
       type: "shape",
@@ -108,28 +108,28 @@ describe("Editor node placement", () => {
 
     editor.setActiveTool("shape");
 
-    const session = editor.beginNodePlacement({
+    const session = editor.nodes.beginPlacement({
       point: { x: 150, y: 200 },
       shape: "polygon",
       type: "shape",
     });
 
     expect(session).not.toBeNull();
-    expect(editor.nodes).toHaveLength(0);
+    expect(editor.nodes.all).toHaveLength(0);
 
     session?.update({
       dragDistancePx: 2,
       point: { x: 151, y: 201 },
     });
 
-    expect(editor.nodes).toHaveLength(0);
+    expect(editor.nodes.all).toHaveLength(0);
 
     session?.update({
       dragDistancePx: 120,
       point: { x: 360, y: 420 },
     });
 
-    expect(editor.nodes).toHaveLength(1);
+    expect(editor.nodes.all).toHaveLength(1);
 
     session?.complete({
       dragDistancePx: 120,
@@ -154,7 +154,7 @@ describe("Editor node placement", () => {
 
     editor.setActiveTool("shape");
 
-    const session = editor.beginNodePlacement({
+    const session = editor.nodes.beginPlacement({
       point: { x: 360, y: 420 },
       shape: "ellipse",
       type: "shape",
@@ -188,7 +188,7 @@ describe("Editor node placement", () => {
 
     editor.setActiveTool("shape");
 
-    const session = editor.beginNodePlacement({
+    const session = editor.nodes.beginPlacement({
       point: { x: 150, y: 200 },
       shape: "polygon",
       type: "shape",
@@ -224,13 +224,13 @@ describe("Editor node placement", () => {
 
     editor.setActiveTool("pen");
 
-    const session = editor.beginNodePlacement({
+    const session = editor.nodes.beginPlacement({
       point: { x: 180, y: 260 },
       type: "vector",
     });
 
     expect(session).not.toBeNull();
-    expect(editor.nodes).toHaveLength(0);
+    expect(editor.nodes.all).toHaveLength(0);
 
     session?.complete({
       dragDistancePx: 0,

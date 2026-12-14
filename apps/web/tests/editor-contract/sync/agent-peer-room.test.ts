@@ -95,7 +95,7 @@ describe("room agent peer", () => {
     await peer.ready;
     await Promise.all([ada.ready, grace.ready]);
 
-    ada.editor.addShapeNode({ x: -2000, y: 0 }, "ellipse");
+    ada.editor.nodes.addShape({ x: -2000, y: 0 }, "ellipse");
     const adaNode = ada.editor.selection.id as string;
     await ada.client.flush();
     await waitForStoreCondition(peer.session.editor.store, () =>
@@ -168,17 +168,17 @@ describe("room agent peer", () => {
       [ada, grace].map(({ editor }) =>
         waitForStoreCondition(
           editor.store,
-          () => !!editor.getNode("art") && Boolean(agentOf(editor)?.cursor)
+          () => !!editor.nodes.get("art") && Boolean(agentOf(editor)?.cursor)
         )
       )
     );
 
     for (const { editor } of [ada, grace]) {
-      expect(editor.getNode("title").text).toBe("HELLO");
-      expect(editor.getNode("dot").parentId).toBe("front");
+      expect(editor.nodes.get("title").text).toBe("HELLO");
+      expect(editor.nodes.get("dot").parentId).toBe("front");
       // Pixels uploaded before the commit: no peer ever sees a data URL.
       const asset = editor.store.get<AssetRecord>(
-        editor.getNode("art").assetId
+        editor.nodes.get("art").assetId
       );
       expect(asset.props.src).toBe("https://sync.test/uploads/1");
 
@@ -186,7 +186,7 @@ describe("room agent peer", () => {
       expect(agent.kind).toBe("agent");
       expect(agent.userName).toBe("Claude");
       expect(agent.workingNodeIds).toEqual(["front"]);
-      const bounds = editor.getNodeWorldBounds(agent.selectedNodeIds[0]);
+      const bounds = editor.nodes.getWorldBounds(agent.selectedNodeIds[0]);
       expect(agent.cursor).toEqual({
         x: (bounds.minX + bounds.maxX) / 2,
         y: (bounds.minY + bounds.maxY) / 2,
@@ -196,10 +196,10 @@ describe("room agent peer", () => {
 
     // Ada's undo reverts her own shape, never the agent's frame.
     ada.editor.history.undo();
-    expect(ada.editor.getNode(adaNode)).toBeFalsy();
-    expect(ada.editor.getNode("front")).toBeTruthy();
+    expect(ada.editor.nodes.get(adaNode)).toBeFalsy();
+    expect(ada.editor.nodes.get("front")).toBeTruthy();
     grace.editor.history.undo();
-    expect(grace.editor.getNode("front")).toBeTruthy();
+    expect(grace.editor.nodes.get("front")).toBeTruthy();
     expect(grace.editor.history.canUndo).toBe(false);
   });
 

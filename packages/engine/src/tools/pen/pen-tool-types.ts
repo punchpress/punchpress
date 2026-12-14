@@ -92,7 +92,7 @@ export const isPenSelectionActive = (
   return editor.selection.ids.some((selectedNodeId: string) => {
     return (
       selectedNodeId === node.id ||
-      editor.isDescendantOf(node.id, selectedNodeId)
+      editor.nodes.isDescendantOf(node.id, selectedNodeId)
     );
   });
 };

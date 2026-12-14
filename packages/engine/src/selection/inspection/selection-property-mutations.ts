@@ -13,9 +13,9 @@ export const getVectorAggregatePropertyNodes = (
   editor: Editor,
   nodeId: string
 ): PathNodeDocument[] => {
-  return editor
-    .getChildNodeIds(nodeId)
-    .map((childNodeId: string) => editor.getNode(childNodeId))
+  return editor.nodes
+    .getChildIds(nodeId)
+    .map((childNodeId: string) => editor.nodes.get(childNodeId))
     .filter((node: NodeDocument | null): node is PathNodeDocument =>
       Boolean(node && node.type === "path")
     );
@@ -25,7 +25,7 @@ export const isVectorAggregatePropertySelection = (
   editor: Editor,
   nodeId: string
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   return (
     node?.type === "vector" &&
@@ -69,13 +69,13 @@ export const setSelectionPropertyPerNode = (
     })
     .filter((nodeId, index, values) => values.indexOf(nodeId) === index)
     .filter((nodeId) =>
-      supportsNodeProperty(editor.getNode(nodeId), propertyId)
+      supportsNodeProperty(editor.nodes.get(nodeId), propertyId)
     );
   if (targetNodeIds.length === 0) {
     return false;
   }
 
-  editor.updateNodes(targetNodeIds, (node: NodeDocument) => {
+  editor.nodes.updateMany(targetNodeIds, (node: NodeDocument) => {
     const value = resolveValue(node);
     const nextValue =
       propertyId === "cornerRadius" &&

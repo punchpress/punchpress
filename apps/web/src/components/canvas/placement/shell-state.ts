@@ -19,10 +19,10 @@ export const getNodeShellState = (
   editor: Editor,
   nodeId: string
 ): NodeShellState | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const frame =
     (editor.editingNodeId === nodeId && editor.editingRenderFrame) ||
-    editor.getNodeRenderFrame(nodeId);
+    editor.nodes.getRenderFrame(nodeId);
 
   if (!(frame?.bounds && node)) {
     return null;
@@ -80,7 +80,7 @@ export const getPlacementElements = (
   editor: Editor,
   nodeId: string
 ): PlacementElements | null => {
-  const transformElement = editor.getNodeElement(nodeId);
+  const transformElement = editor.nodes.getElement(nodeId);
 
   if (!transformElement) {
     return null;
@@ -126,7 +126,7 @@ export const applyNodeShellState = (
 };
 
 const hasOwnActiveEffects = (
-  node: NonNullable<ReturnType<Editor["getNode"]>>
+  node: NonNullable<ReturnType<Editor["nodes"]["get"]>>
 ) => {
   return Boolean(
     node.type !== "group" &&

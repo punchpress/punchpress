@@ -304,7 +304,7 @@ test(
           const editor = window.__PUNCHPRESS_EDITOR__;
 
           return [
-            editor?.getNode(nodeId)?.appearance?.strokes[0]?.align,
+            editor?.nodes.get(nodeId)?.appearance?.strokes[0]?.align,
             editor?.selection.ids,
           ];
         }, TEXT_ID);

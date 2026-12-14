@@ -49,46 +49,45 @@ const TEXT_FIELD_LIMITS: TextFieldLimits = {
   waveCyclesMin: WAVE_CYCLES_MIN,
 };
 
-export interface EditorNodePresentationSlice {
+export interface EditorNodePresentationApi {
   getCompositePlan(
     nodeId: string,
     resize?: { nodeId: string; nodeUpdate: unknown }
   ): CompositePlan | null;
+  getCssTransform(node: MaybeTransformNode): string | undefined;
   getDefaultWarp(
     kind: WarpDocument["kind"] | string,
     node?: WarpDefaultNode
   ): WarpDocument;
   getEditableContours(nodeId: string): VectorContourDocument[];
-  getNodeCssTransform(node: MaybeTransformNode): string | undefined;
-  getNodeLocalMatrix(
+  getLocalMatrix(
     node: LocalMatrixNode,
     bounds: Bounds | null | undefined
   ): LocalMatrixResult;
-  getNodeLocalPoint(node: LocalPointNode, bounds: Bounds, point: Point): Point;
-  getNodeRotation(
-    nodeOrId: string | MaybeTransformNode | null | undefined
-  ): number;
-  getNodeSvgMatrixTransform(
+  getLocalPoint(node: LocalPointNode, bounds: Bounds, point: Point): Point;
+  getRotation(nodeOrId: string | MaybeTransformNode | null | undefined): number;
+  getSvgMatrixTransform(
     node: LocalMatrixNode,
     bbox: Bounds | null | undefined
   ): string | null;
-  isNodeVisible(node: { visible?: boolean } | null | undefined): boolean;
   isTransparentArtboardBackground(background: unknown): boolean;
+  isVisible(node: { visible?: boolean } | null | undefined): boolean;
   readonly textFieldLimits: TextFieldLimits;
 }
 
-export const editorNodePresentationSlice: EditorNodePresentationSlice &
-  ThisType<Editor> = {
+export const createEditorNodePresentationApi = (
+  editor: Editor
+): EditorNodePresentationApi => ({
   get textFieldLimits() {
     return TEXT_FIELD_LIMITS;
   },
 
   getCompositePlan(nodeId, resize) {
-    return getCompositePlan(this, nodeId, resize);
+    return getCompositePlan(editor, nodeId, resize);
   },
 
   getEditableContours(nodeId) {
-    const node = this.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     if (node?.type === "path") {
       return getPathNodeContours(node);
     }
@@ -108,27 +107,27 @@ export const editorNodePresentationSlice: EditorNodePresentationSlice &
     return getDefaultWarp(kind, node);
   },
 
-  getNodeCssTransform(node) {
+  getCssTransform(node) {
     return getNodeCssTransform(node);
   },
 
-  getNodeLocalMatrix(node, bounds) {
+  getLocalMatrix(node, bounds) {
     return getNodeLocalMatrix(node, bounds);
   },
 
-  getNodeLocalPoint(node, bounds, point) {
+  getLocalPoint(node, bounds, point) {
     return getNodeLocalPoint(node, bounds, point);
   },
 
-  getNodeRotation(nodeOrId) {
+  getRotation(nodeOrId) {
     const node =
       typeof nodeOrId === "string"
-        ? (this.getNode(nodeOrId) as MaybeTransformNode | null)
+        ? (editor.nodes.get(nodeOrId) as MaybeTransformNode | null)
         : nodeOrId;
     return getNodeRotation(node) || 0;
   },
 
-  getNodeSvgMatrixTransform(node, bbox) {
+  getSvgMatrixTransform(node, bbox) {
     if (!(node && bbox)) {
       return null;
     }
@@ -147,13 +146,13 @@ export const editorNodePresentationSlice: EditorNodePresentationSlice &
     return `matrix(${format(matrix.a)} ${format(matrix.b)} ${format(matrix.c)} ${format(matrix.d)} ${format(matrix.e)} ${format(matrix.f)})`;
   },
 
-  isNodeVisible(node) {
+  isVisible(node) {
     return isNodeVisible(node);
   },
 
   isTransparentArtboardBackground(background) {
     return isTransparentArtboardBackground(background);
   },
-};
+});
 
 export type { NodeDocument };

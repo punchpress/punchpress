@@ -91,7 +91,7 @@ const connectEditor = (room: SocketRoom<any>, sessionId: string) => {
 };
 
 const addShape = (editor: Editor, x: number) => {
-  editor.addShapeNode({ x, y: 300 }, "ellipse");
+  editor.nodes.addShape({ x, y: 300 }, "ellipse");
   return editor.selection.id as string;
 };
 
@@ -109,47 +109,50 @@ describe("sync room convergence", () => {
     const nodeA = addShape(a.editor, 400);
     await waitForStoreCondition(
       b.editor.store,
-      () => !!b.editor.getNode(nodeA)
+      () => !!b.editor.nodes.get(nodeA)
     );
-    expect(b.editor.getNode(nodeA).type).toBe("shape");
+    expect(b.editor.nodes.get(nodeA).type).toBe("shape");
 
     const nodeB = addShape(b.editor, 900);
     await waitForStoreCondition(
       a.editor.store,
-      () => !!a.editor.getNode(nodeB)
+      () => !!a.editor.nodes.get(nodeB)
     );
 
-    a.editor.updateNode(nodeA, { width: 222 });
-    b.editor.updateNode(nodeB, { width: 333 });
+    a.editor.nodes.update(nodeA, { width: 222 });
+    b.editor.nodes.update(nodeB, { width: 333 });
     await Promise.all([
       waitForStoreCondition(
         a.editor.store,
-        () => a.editor.getNode(nodeB)?.width === 333
+        () => a.editor.nodes.get(nodeB)?.width === 333
       ),
       waitForStoreCondition(
         b.editor.store,
-        () => b.editor.getNode(nodeA)?.width === 222
+        () => b.editor.nodes.get(nodeA)?.width === 222
       ),
     ]);
     await Promise.all([a.client.flush(), b.client.flush()]);
 
     for (const editor of [a.editor, b.editor]) {
-      expect(editor.getNode(nodeA).width).toBe(222);
-      expect(editor.getNode(nodeB).width).toBe(333);
+      expect(editor.nodes.get(nodeA).width).toBe(222);
+      expect(editor.nodes.get(nodeB).width).toBe(333);
     }
     expect(roomNode(room, nodeA)?.width).toBe(222);
     expect(roomNode(room, nodeB)?.width).toBe(333);
 
     b.editor.history.undo();
-    expect(b.editor.getNode(nodeB).width).not.toBe(333);
-    expect(b.editor.getNode(nodeA).width).toBe(222);
+    expect(b.editor.nodes.get(nodeB).width).not.toBe(333);
+    expect(b.editor.nodes.get(nodeA).width).toBe(222);
 
     b.editor.history.undo();
-    expect(b.editor.getNode(nodeB)).toBeFalsy();
-    expect(b.editor.getNode(nodeA).width).toBe(222);
+    expect(b.editor.nodes.get(nodeB)).toBeFalsy();
+    expect(b.editor.nodes.get(nodeA).width).toBe(222);
 
-    await waitForStoreCondition(a.editor.store, () => !a.editor.getNode(nodeB));
-    expect(a.editor.getNode(nodeA).width).toBe(222);
+    await waitForStoreCondition(
+      a.editor.store,
+      () => !a.editor.nodes.get(nodeB)
+    );
+    expect(a.editor.nodes.get(nodeA).width).toBe(222);
     expect(roomNode(room, nodeB)).toBeUndefined();
   });
 
@@ -170,20 +173,20 @@ describe("sync room convergence", () => {
     await Promise.all([a.ready, b.ready]);
     const nodeA = addShape(a.editor, 400);
     const nodeB = addShape(b.editor, 900);
-    b.editor.updateNode(nodeB, { width: 333 });
+    b.editor.nodes.update(nodeB, { width: 333 });
     const initialSync = Promise.all([
       a.client.flush(),
       b.client.flush(),
-      waitForStoreCondition(a.editor.store, () => !!a.editor.getNode(nodeB)),
-      waitForStoreCondition(b.editor.store, () => !!b.editor.getNode(nodeA)),
+      waitForStoreCondition(a.editor.store, () => !!a.editor.nodes.get(nodeB)),
+      waitForStoreCondition(b.editor.store, () => !!b.editor.nodes.get(nodeA)),
     ]);
     await advanceTimers(50);
     await advanceTimers(50);
     await initialSync;
 
     await advanceTimers(50);
-    b.editor.updateNode(nodeB, { width: MAX_WIDTH + 1 });
-    a.editor.updateNode(nodeA, { width: 222 });
+    b.editor.nodes.update(nodeB, { width: MAX_WIDTH + 1 });
+    a.editor.nodes.update(nodeA, { width: 222 });
     const aFlush = a.client.flush();
     await advanceTimers(50);
     await advanceTimers(50);
@@ -193,8 +196,8 @@ describe("sync room convergence", () => {
     await advanceTimers(50);
     await bFlush;
 
-    expect(b.editor.getNode(nodeB).width).toBe(333);
-    expect(b.editor.getNode(nodeA).width).toBe(222);
+    expect(b.editor.nodes.get(nodeB).width).toBe(333);
+    expect(b.editor.nodes.get(nodeA).width).toBe(222);
     expect(roomNode(room, nodeB)?.width).toBe(333);
   });
 
@@ -203,7 +206,7 @@ describe("sync room convergence", () => {
     const a = connectEditor(room, "a");
     await a.ready;
     const nodeA = addShape(a.editor, 400);
-    a.editor.updateNode(nodeA, { width: 333 });
+    a.editor.nodes.update(nodeA, { width: 333 });
     await a.client.flush();
 
     await expect(

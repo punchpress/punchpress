@@ -14,7 +14,10 @@ export const reparentAcrossArtboardEdges = (
   nodeIds: string[]
 ) => {
   const paintOrder = new Map<string, number>(
-    editor.nodes.map((node: NodeDocument, index: number) => [node.id, index])
+    editor.nodes.all.map((node: NodeDocument, index: number) => [
+      node.id,
+      index,
+    ])
   );
   const orderedIds = [...nodeIds].sort(
     (a, b) => (paintOrder.get(a) ?? 0) - (paintOrder.get(b) ?? 0)
@@ -22,21 +25,21 @@ export const reparentAcrossArtboardEdges = (
   const movedOutIds = new Set<string>();
 
   for (const nodeId of orderedIds) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (!node || isArtboardNode(node)) {
       continue;
     }
 
-    const parent = editor.getNode(node.parentId);
+    const parent = editor.nodes.get(node.parentId);
     const isOnCanvas = node.parentId === ROOT_PARENT_ID;
 
     if (!(isOnCanvas || isArtboardNode(parent))) {
       continue;
     }
 
-    const outline = getConvexHull(editor.getNodeWorldCorners(nodeId));
-    const bounds = editor.getNodeWorldBounds(nodeId);
+    const outline = getConvexHull(editor.nodes.getWorldCorners(nodeId));
+    const bounds = editor.nodes.getWorldBounds(nodeId);
 
     if (!bounds) {
       continue;
@@ -49,9 +52,9 @@ export const reparentAcrossArtboardEdges = (
     const target = getContainingArtboard(editor, bounds);
 
     if (target && target.id !== node.parentId) {
-      editor.moveNodeToParent(nodeId, target.id, null);
+      editor.nodes.moveToParent(nodeId, target.id, null);
     } else if (!(target || isOnCanvas) && parent) {
-      editor.moveNodeToParent(
+      editor.nodes.moveToParent(
         nodeId,
         ROOT_PARENT_ID,
         getRootIdAbove(editor, parent.id, movedOutIds)
@@ -63,10 +66,10 @@ export const reparentAcrossArtboardEdges = (
 
 const getContainingArtboard = (editor: Editor, bounds: Bounds) => {
   return (
-    [...editor.nodes].reverse().find((candidate: NodeDocument) => {
+    [...editor.nodes.all].reverse().find((candidate: NodeDocument) => {
       return (
         isArtboardNode(candidate) &&
-        editor.isNodeEffectivelyVisible(candidate.id) &&
+        editor.nodes.isEffectivelyVisible(candidate.id) &&
         contains(getBounds(editor, candidate.id), bounds)
       );
     }) || null
@@ -78,7 +81,7 @@ const getRootIdAbove = (
   artboardId: string,
   movedOutIds: Set<string>
 ) => {
-  const rootIds: string[] = editor.getChildNodeIds(ROOT_PARENT_ID);
+  const rootIds: string[] = editor.nodes.getChildIds(ROOT_PARENT_ID);
   return (
     rootIds
       .slice(rootIds.indexOf(artboardId) + 1)
@@ -87,7 +90,7 @@ const getRootIdAbove = (
 };
 
 const getBounds = (editor: Editor, nodeId: string) => {
-  return editor.getNodeWorldBounds(nodeId);
+  return editor.nodes.getWorldBounds(nodeId);
 };
 
 const contains = (

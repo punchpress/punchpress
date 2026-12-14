@@ -51,16 +51,16 @@ const pressKbd = (editor: Editor, kbd: string) => {
 };
 
 const ACTION_COMMANDS = [
-  "bringToFront",
-  "deleteSelected",
-  "duplicate",
-  "groupSelected",
   "history.redo",
   "history.undo",
+  "nodes.bringToFront",
+  "nodes.deleteSelected",
+  "nodes.duplicate",
+  "nodes.group",
+  "nodes.sendToBack",
+  "nodes.ungroup",
   "selection.toggleSnapping",
   "selection.transform.flip",
-  "sendToBack",
-  "ungroup",
 ] as const;
 
 // Records which command each input reaches instead of running it.
@@ -105,12 +105,12 @@ describe("action and tool shortcuts", () => {
     expect(reached).toEqual([
       ["undo", "history.undo", "history.undo"],
       ["redo", "history.redo", "history.redo"],
-      ["delete", "deleteSelected", "deleteSelected"],
-      ["duplicate", "duplicate", "duplicate"],
-      ["group", "groupSelected", "groupSelected"],
-      ["ungroup", "ungroup", "ungroup"],
-      ["bring-to-front", "bringToFront", "bringToFront"],
-      ["send-to-back", "sendToBack", "sendToBack"],
+      ["delete", "nodes.deleteSelected", "nodes.deleteSelected"],
+      ["duplicate", "nodes.duplicate", "nodes.duplicate"],
+      ["group", "nodes.group", "nodes.group"],
+      ["ungroup", "nodes.ungroup", "nodes.ungroup"],
+      ["bring-to-front", "nodes.bringToFront", "nodes.bringToFront"],
+      ["send-to-back", "nodes.sendToBack", "nodes.sendToBack"],
       [
         "flip-horizontal",
         "selection.transform.flip:horizontal",
@@ -169,11 +169,11 @@ describe("action and tool shortcuts", () => {
 
     editor.markDocumentSaved();
     expect(changes).toBe(1);
-    editor.setDefaultFont({ family: "Georgia" });
+    editor.nodes.fonts.setDefault({ family: "Georgia" });
     expect(changes).toBe(2);
 
     unsubscribe();
-    editor.setDefaultFont({ family: "Arial" });
+    editor.nodes.fonts.setDefault({ family: "Arial" });
     expect(changes).toBe(2);
   });
 });

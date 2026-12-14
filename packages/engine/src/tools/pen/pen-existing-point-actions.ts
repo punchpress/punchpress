@@ -23,7 +23,7 @@ export const getSelectedEndpointContinuationTarget = (editor: Editor) => {
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(
     isPenEditableNode(node) &&
@@ -72,7 +72,7 @@ export const getExistingPointActionNode = (
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!isPenSelectionActive(editor, node)) {
     return null;
@@ -90,7 +90,7 @@ export const resolveContinuationTarget = (
     return null;
   }
 
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = editor.nodes.getGeometry(node.id)?.bbox;
 
   if (!bbox) {
     return null;
@@ -174,7 +174,7 @@ const findClosestAnchorTarget = (
     return null;
   }
 
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = editor.nodes.getGeometry(node.id)?.bbox;
 
   if (!bbox) {
     return null;
@@ -240,7 +240,7 @@ export const resolveInsertPointTarget = (
     return null;
   }
 
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = editor.nodes.getGeometry(node.id)?.bbox;
 
   if (!bbox) {
     return null;

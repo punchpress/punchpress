@@ -48,12 +48,12 @@ export const createConfiguredEditor = ({
   const storedLastUsedFont = getStoredLastUsedFont();
 
   if (storedLastUsedFont) {
-    editor.setDefaultFont(storedLastUsedFont);
-    editor.setLastUsedFont(storedLastUsedFont);
+    editor.nodes.fonts.setDefault(storedLastUsedFont);
+    editor.nodes.fonts.setLastUsed(storedLastUsedFont);
   }
 
-  editor.setLastUsedFontPersistence(rememberLastUsedFont);
-  editor.setLocalFontCatalogLoaders({
+  editor.nodes.fonts.setLastUsedPersistence(rememberLastUsedFont);
+  editor.nodes.fonts.setLocalCatalogLoaders({
     getInitialCatalog: getInitialLocalFontCatalog,
     requestCatalog: requestLocalFontCatalog,
   });
@@ -66,11 +66,11 @@ export const applyFontFaces = (
   fontFaces: PunchFontFace[],
   localFonts: boolean
 ) => {
-  editor.setFontFaces(fontFaces);
-  editor.setFontBytesLoader(
+  editor.nodes.fonts.setFaces(fontFaces);
+  editor.nodes.fonts.setBytesLoader(
     localFonts ? readLocalFontBytes : readBundledFontBytes
   );
-  editor.setBundledFonts([
+  editor.nodes.fonts.setBundled([
     DEFAULT_LOCAL_FONT,
     ...fontFaces.map(createFontFaceDescriptor),
   ]);

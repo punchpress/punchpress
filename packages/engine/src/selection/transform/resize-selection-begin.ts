@@ -31,15 +31,17 @@ const getArtboardBoxResizeSession = (
 ): ArtboardBoxResizeSession | null | undefined => {
   if (!(
     requestedNodeIds.length === 1 &&
-    isArtboardNode(editor.getNode(requestedNodeIds[0])) &&
-    editor.getNodeResizeMode(requestedNodeIds[0]) === "bounds" &&
+    isArtboardNode(editor.nodes.get(requestedNodeIds[0])) &&
+    editor.nodes.getResizeMode(requestedNodeIds[0]) === "bounds" &&
     handle
   )) {
     return undefined;
   }
 
-  const artboardNode = editor.getNode(requestedNodeIds[0]);
-  const bbox = artboardNode ? editor.getNodeWorldBounds(artboardNode.id) : null;
+  const artboardNode = editor.nodes.get(requestedNodeIds[0]);
+  const bbox = artboardNode
+    ? editor.nodes.getWorldBounds(artboardNode.id)
+    : null;
 
   if (!(artboardNode?.type === "artboard" && bbox)) {
     return null;
@@ -81,9 +83,9 @@ const getSingleNodeResizeSession = (
   }
 
   const resizedNodeId = nodeIds[0];
-  const resizedNode = editor.getNode(resizedNodeId);
+  const resizedNode = editor.nodes.get(resizedNodeId);
   const bbox = resizedNode
-    ? editor.getNodeTransformBounds(resizedNodeId)
+    ? editor.nodes.getTransformBounds(resizedNodeId)
     : null;
 
   if (!(
@@ -96,7 +98,7 @@ const getSingleNodeResizeSession = (
     return null;
   }
 
-  const resizeMode = editor.getNodeResizeMode(resizedNodeId);
+  const resizeMode = editor.nodes.getResizeMode(resizedNodeId);
   const centerCanvas =
     "transform" in resizedNode
       ? getNodeWorldCenter(resizedNode, bbox)
@@ -183,14 +185,15 @@ const beginResizeSelectionMeasured = (
   } = {}
 ): ResizeSelectionSession | null => {
   const requestedNodeIds: string[] =
-    nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
+    nodeIds?.filter((currentNodeId) => editor.nodes.get(currentNodeId)) ||
     (nodeId
-      ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
+      ? [nodeId].filter((currentNodeId) => editor.nodes.get(currentNodeId))
       : null) ||
     editor.selection.ids;
-  const resolvedNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
+  const resolvedNodeIds =
+    editor.nodes.getEffectiveSelectionIds(requestedNodeIds);
   const includesContainerSelection = requestedNodeIds.some((currentNodeId) => {
-    return isContainerNode(editor.getNode(currentNodeId));
+    return isContainerNode(editor.nodes.get(currentNodeId));
   });
 
   if (!(resolvedNodeIds.length > 0 && anchorCanvas)) {
@@ -223,9 +226,9 @@ const beginResizeSelectionMeasured = (
   const baseNodes = new Map<string, BaseNodeWithBBox>();
 
   for (const resolvedNodeId of resolvedNodeIds) {
-    const baseNode = editor.getNode(resolvedNodeId);
+    const baseNode = editor.nodes.get(resolvedNodeId);
     const bbox = baseNode
-      ? editor.getNodeTransformBounds(resolvedNodeId)
+      ? editor.nodes.getTransformBounds(resolvedNodeId)
       : null;
 
     if (baseNode && bbox) {
@@ -244,7 +247,7 @@ const beginResizeSelectionMeasured = (
       : { ...anchorCanvas },
     mode: "aggregate",
     nodeIds: resolvedNodeIds.filter((resolvedNodeId: string) => {
-      return editor.getNodeTransformBounds(resolvedNodeId);
+      return editor.nodes.getTransformBounds(resolvedNodeId);
     }),
     pivotCanvas: { ...anchorCanvas },
     previewNodeIds: requestedNodeIds,

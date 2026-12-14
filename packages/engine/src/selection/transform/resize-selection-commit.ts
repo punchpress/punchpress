@@ -59,7 +59,7 @@ export const commitResizeSelection = (
       editor.selection.preview.setDrag(null);
       editor.run(() => {
         if (nodeId && nodeUpdate) {
-          editor.updateNode(nodeId, nodeUpdate);
+          editor.nodes.update(nodeId, nodeUpdate);
         }
 
         scaleSessionMasks(editor, session);
@@ -88,7 +88,7 @@ export const commitResizeSelection = (
     );
 
     editor.run(() => {
-      editor.updateNodes(
+      editor.nodes.updateMany(
         [...session.nodeIds, ...containers.keys()],
         (node: NodeDocument) => {
           const containerEffects = containers.get(node.id);

@@ -196,7 +196,7 @@ export const beginShapePlacement = (
       );
     }
 
-    const node: NodeDocument | null = editor.getNode(nodeId);
+    const node: NodeDocument | null = editor.nodes.get(nodeId);
 
     if (node?.type !== "shape") {
       return false;
@@ -221,7 +221,7 @@ export const beginShapePlacement = (
       return;
     }
 
-    editor.updateNode(nodeId, previewNodeUpdate);
+    editor.nodes.update(nodeId, previewNodeUpdate);
     previewNodeUpdate = null;
   };
 

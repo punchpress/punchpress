@@ -96,5 +96,5 @@ export const LASSO_OPTIONS = [
 export const ARTBOARD_ICON = ArtboardIcon;
 
 export const addArtboardToCurrentView = (editor: Editor) => {
-  editor.addArtboardInCurrentView();
+  editor.nodes.addArtboardInCurrentView();
 };
