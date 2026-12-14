@@ -110,6 +110,8 @@ const desktopBridge: PunchPressDesktopBridge = {
     openSvg: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentOpenSvg),
     saveDocument: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSave, payload),
+    saveExportBatch: (files) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSaveExportBatch, files),
     saveFolder: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSaveFolder, payload),
     writeSavedFile: (payload) =>

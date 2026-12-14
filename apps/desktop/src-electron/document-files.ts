@@ -17,6 +17,7 @@ import {
   rememberRecentDocument,
 } from "./recent-documents.js";
 import { registerSaveAsHandlers } from "./save-as-files.js";
+import { registerExportBatchHandler } from "./save-export-batch.js";
 import { handleDesktopInvoke } from "./typed-ipc.js";
 import {
   readWorkspaceFolderAtPath,
@@ -240,6 +241,7 @@ export const registerDocumentFileHandlers = ({
     }
   );
 
+  registerExportBatchHandler(getDialogWindow);
   registerSaveAsHandlers({
     onRecentDocumentsChanged,
     rememberRecentDocument,

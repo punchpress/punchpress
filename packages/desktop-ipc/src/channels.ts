@@ -12,6 +12,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   documentOpenRecent: "document:open-recent",
   documentOpenSvg: "document:open-svg",
   documentSave: "document:save",
+  documentSaveExportBatch: "document:save-export-batch",
   documentSaveFolder: "document:save-folder",
   documentWriteSavedFile: "document:write-saved-file",
   exportTargetsDelete: "export-targets:delete",

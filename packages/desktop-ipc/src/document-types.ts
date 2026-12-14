@@ -1,3 +1,8 @@
+export interface DesktopExportBatchFile {
+  contents: ArrayBuffer;
+  fileName: string;
+}
+
 export type DesktopBinaryData = ArrayBuffer | Uint8Array;
 
 export type DesktopImageMimeType = "image/jpeg" | "image/png";

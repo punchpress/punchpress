@@ -41,6 +41,7 @@ export type {
   DesktopChooseSavePathPayload,
   DesktopChooseSavePathResult,
   DesktopDocumentFileResult,
+  DesktopExportBatchFile,
   DesktopImageMimeType,
   DesktopLocalFont,
   DesktopOpenedFolderResult,

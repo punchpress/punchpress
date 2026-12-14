@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { mockElectronModule } from "./test-electron-mock";
@@ -143,6 +150,7 @@ describe("registerDocumentFileHandlers", () => {
         "document:open-recent",
         "document:open-svg",
         "document:save",
+        "document:save-export-batch",
         "document:save-folder",
         "document:write-saved-file",
       ].sort()
@@ -455,6 +463,84 @@ describe("registerDocumentFileHandlers", () => {
       write?.({}, { contents: bytes, filePath: pickedPath })
     ).rejects.toThrow();
   });
+
+  test("exports a batch to one folder without changing existing entries", async () => {
+    tempDir = await createTempDir();
+    nextOpenDialogResult = { canceled: false, filePaths: [tempDir] };
+    const occupiedFile = path.join(tempDir, "art.png");
+    await writeFile(occupiedFile, "existing");
+    await mkdir(path.join(tempDir, "art (2).png"));
+    await symlink(occupiedFile, path.join(tempDir, "art (3).png"));
+
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers({
+      onRecentDocumentsChanged: recentDocumentsChanged,
+    });
+
+    const result = await handlers.get("document:save-export-batch")?.({}, [
+      {
+        contents: new Uint8Array([137, 80, 78, 71]).buffer,
+        fileName: "art.png",
+      },
+      {
+        contents: new TextEncoder().encode("<svg/>").buffer,
+        fileName: "art.svg",
+      },
+    ]);
+
+    expect(result).toBe(true);
+    expect(showOpenDialogMock).toHaveBeenCalledTimes(1);
+    expect(showOpenDialogMock).toHaveBeenCalledWith(
+      { id: "focused-window" },
+      expect.objectContaining({
+        properties: ["openDirectory", "createDirectory"],
+      })
+    );
+    expect(await readFile(occupiedFile, "utf8")).toBe("existing");
+    expect([...(await readFile(path.join(tempDir, "art (4).png")))]).toEqual([
+      137, 80, 78, 71,
+    ]);
+    expect(await readFile(path.join(tempDir, "art.svg"), "utf8")).toBe(
+      "<svg/>"
+    );
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
+    expect(recentDocumentsChanged).not.toHaveBeenCalled();
+  });
+
+  test("cancelling the export folder picker leaves the folder empty", async () => {
+    tempDir = await createTempDir();
+    nextOpenDialogResult = { canceled: true, filePaths: [tempDir] };
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers();
+
+    const result = await handlers.get("document:save-export-batch")?.({}, [
+      { contents: new ArrayBuffer(0), fileName: "art.png" },
+    ]);
+
+    expect(result).toBe(false);
+    await expect(readFile(path.join(tempDir, "art.png"))).rejects.toThrow();
+  });
+
+  test.each([
+    "../art.png",
+    "..\\art.png",
+    "/art.png",
+    "art.png:alternate",
+    "NUL.png",
+  ])(
+    "rejects unsafe export filename %s before opening the folder picker",
+    async (fileName) => {
+      const { registerDocumentFileHandlers } = await importDocumentFiles();
+      registerDocumentFileHandlers();
+
+      await expect(
+        handlers.get("document:save-export-batch")?.({}, [
+          { contents: new ArrayBuffer(0), fileName },
+        ])
+      ).rejects.toThrow("Invalid export files.");
+      expect(showOpenDialogMock).not.toHaveBeenCalled();
+    }
+  );
 
   test("an .svg written through save as joins recents", async () => {
     tempDir = await createTempDir();

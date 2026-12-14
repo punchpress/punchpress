@@ -22,6 +22,7 @@ import type {
   DesktopChooseSavePathPayload,
   DesktopChooseSavePathResult,
   DesktopDocumentFileResult,
+  DesktopExportBatchFile,
   DesktopLocalFont,
   DesktopOpenedFolderResult,
   DesktopOpenedItem,
@@ -90,6 +91,10 @@ export interface DesktopInvokeContract {
   [DESKTOP_INVOKE_CHANNELS.documentSave]: {
     args: [payload: DesktopSaveDocumentPayload];
     result: DesktopSaveFileResult;
+  };
+  [DESKTOP_INVOKE_CHANNELS.documentSaveExportBatch]: {
+    args: [files: readonly DesktopExportBatchFile[]];
+    result: boolean;
   };
   [DESKTOP_INVOKE_CHANNELS.documentSaveFolder]: {
     args: [payload: DesktopSaveFolderPayload];
@@ -238,6 +243,9 @@ export interface PunchPressDesktopBridge {
     saveDocument: (
       payload: DesktopSaveDocumentPayload
     ) => Promise<DesktopSaveFileResult>;
+    saveExportBatch: (
+      files: readonly DesktopExportBatchFile[]
+    ) => Promise<boolean>;
     saveFolder: (
       payload: DesktopSaveFolderPayload
     ) => Promise<DesktopSaveFolderResult>;
