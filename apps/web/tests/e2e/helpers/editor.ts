@@ -81,6 +81,7 @@ const installLocalFontMocks = (page) => {
 export const gotoEditor = async (page, path = "/") => {
   await installLocalFontMocks(page);
   await page.goto(path);
+  await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
   await page.evaluate(() => {
     return window.__PUNCHPRESS_EDITOR__?.nodes.fonts.requestLocal();
   });

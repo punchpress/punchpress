@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PunchRecentDocument } from "@/platform/web-document-files";
+import { useWorkspace } from "@/workspace/use-workspace";
 import { SettingsDialog } from "../../settings-dialog";
 import type { DocumentCommand } from "../document-commands/document-command-utils";
 import { LayersMainMenu } from "./layers-main-menu";
@@ -16,6 +17,7 @@ interface DocumentMenuProps {
 }
 
 export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
+  const { isHome } = useWorkspace();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const {
     clearRecentDocumentsSafely,
@@ -27,16 +29,17 @@ export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
   return (
     <>
       <LayersMainMenu
+        isHome={isHome}
         onOpenSettings={setIsSettingsOpen}
         runDocumentCommandSafely={runDocumentCommandSafely}
       >
         <RecentDocumentsMenu
           clearRecentDocumentsSafely={clearRecentDocumentsSafely}
           duplicateRecentDocumentNames={getDuplicateRecentDocumentNames(
-            recentDocuments
+            recentDocuments.slice(0, 10)
           )}
           openRecentDocumentSafely={openRecentDocumentSafely}
-          recentDocuments={recentDocuments}
+          recentDocuments={recentDocuments.slice(0, 10)}
         />
       </LayersMainMenu>
       <SettingsDialog onOpenChange={setIsSettingsOpen} open={isSettingsOpen} />

@@ -5,6 +5,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   agentsRemove: "agents:remove",
   documentChooseSavePath: "document:choose-save-path",
   documentClearRecentDocuments: "document:clear-recent-documents",
+  documentGetRecentPreview: "document:get-recent-preview",
   documentGetRecentDocuments: "document:get-recent-documents",
   documentOpen: "document:open",
   documentOpenFolder: "document:open-folder",

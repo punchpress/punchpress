@@ -1,4 +1,5 @@
 import {
+  type RefObject,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -10,7 +11,7 @@ import { useEditor } from "../../editor-react/use-editor";
 const GESTURE_IDLE_MS = 120;
 const ZOOM_QUIET_FRAMES = 2;
 
-export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
+export const useCanvasViewer = (hostRef: RefObject<HTMLDivElement | null>) => {
   const editor = useEditor();
   const viewerRef = useRef<InfiniteViewer | null>(null);
   const idleTimeoutRef = useRef<number | null>(null);
@@ -60,13 +61,18 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
   }, [editor]);
 
   useLayoutEffect(() => {
+    const hostElement = hostRef.current;
     const viewer = viewerRef.current;
 
     if (!(viewer && hostElement)) {
       return;
     }
 
-    editor.viewport.attach({ host: hostElement, viewer });
+    editor.viewport.attach({
+      getFitArea: () => getCanvasFitArea(hostElement),
+      host: hostElement,
+      viewer,
+    });
 
     return () => {
       if (idleTimeoutRef.current !== null) {
@@ -79,7 +85,7 @@ export const useCanvasViewer = (hostElement: HTMLDivElement | null) => {
       zoomQuietRef.current.frameId = 0;
       editor.viewport.detach(viewer);
     };
-  }, [editor, hostElement]);
+  }, [editor, hostRef]);
 
   const handleScroll = useCallback(() => {
     if (editor.viewport.syncFromViewer()) {
@@ -190,5 +196,32 @@ const getWheelScrollDelta = (
   return {
     x: deltaX / normalizedZoom,
     y: deltaY / normalizedZoom,
+  };
+};
+
+const PANEL_GAP = 12;
+const ARTBOARD_LABEL_SPACE = 28;
+
+const getCanvasFitArea = (host: HTMLElement) => {
+  const content = host.closest("[data-designer-content]");
+  const rect = host.getBoundingClientRect();
+  const measure = (selector: string) =>
+    content?.querySelector(selector)?.getBoundingClientRect();
+  const layers = measure('aside[data-side="left"]:not([hidden])');
+  const inspector = measure('aside[data-side="right"]:not([hidden])');
+  const title = measure("[data-titlebar]");
+  const dock = measure(".studio-dock");
+  const left = layers ? layers.right - rect.left + PANEL_GAP : 0;
+  const right = inspector ? rect.right - inspector.left + PANEL_GAP : 0;
+  const top = title ? title.bottom - rect.top + ARTBOARD_LABEL_SPACE : 0;
+  const bottom = dock ? rect.bottom - dock.top + PANEL_GAP : 0;
+  const width = rect.width - left - right;
+  const height = rect.height - top - bottom;
+
+  return {
+    height: height > 0 ? height : rect.height,
+    width: width > 0 ? width : rect.width,
+    x: width > 0 ? left : 0,
+    y: height > 0 ? top : 0,
   };
 };

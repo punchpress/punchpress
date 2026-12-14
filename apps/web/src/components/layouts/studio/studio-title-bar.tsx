@@ -14,11 +14,14 @@ const DESKTOP_DRAG_LEFT_INSET = {
 
 export const StudioTitleBar = ({
   documentCommands,
+  homeControls,
 }: {
+  homeControls?: ReactNode;
   documentCommands: ReturnType<typeof useDocumentCommands>;
 }) => {
   return (
     <StudioHeader
+      controls={homeControls}
       onExport={() => documentCommands.runDocumentCommandSafely("export")}
     >
       <div className="no-drag flex shrink-0 items-center">
@@ -35,8 +38,10 @@ export const StudioTitleBar = ({
 
 export const StudioHeader = ({
   children,
+  controls,
   onExport,
 }: {
+  controls?: ReactNode;
   children: ReactNode;
   onExport: () => void;
 }) => {
@@ -49,41 +54,43 @@ export const StudioHeader = ({
       style={isDesktopShell ? DESKTOP_DRAG_LEFT_INSET : undefined}
     >
       {children}
-      <div className="no-drag flex shrink-0 items-center gap-px">
-        {panels && (
-          <>
-            <Button
-              aria-label="Toggle layers"
-              aria-pressed={panels.layers}
-              onClick={panels.toggleLayers}
-              size="icon-toolbar"
-              title="Layers"
-              variant="ghost"
-            >
-              <PanelLeftIcon />
-            </Button>
-            <Button
-              aria-label="Toggle properties"
-              aria-pressed={panels.inspector}
-              onClick={panels.toggleInspector}
-              size="icon-toolbar"
-              title="Properties"
-              variant="ghost"
-            >
-              <PanelRightIcon />
-            </Button>
-          </>
-        )}
-        <Button
-          className="ms-3 rounded-tr-[8px_10px]"
-          onClick={onExport}
-          size="toolbar"
-          title="Export (⌘E)"
-        >
-          <ExportIcon />
-          Export
-        </Button>
-      </div>
+      {controls ?? (
+        <div className="no-drag flex shrink-0 items-center gap-px">
+          {panels && (
+            <>
+              <Button
+                aria-label="Toggle layers"
+                aria-pressed={panels.layers}
+                onClick={panels.toggleLayers}
+                size="icon-toolbar"
+                title="Layers"
+                variant="ghost"
+              >
+                <PanelLeftIcon />
+              </Button>
+              <Button
+                aria-label="Toggle properties"
+                aria-pressed={panels.inspector}
+                onClick={panels.toggleInspector}
+                size="icon-toolbar"
+                title="Properties"
+                variant="ghost"
+              >
+                <PanelRightIcon />
+              </Button>
+            </>
+          )}
+          <Button
+            className="ms-3 rounded-tr-[8px_10px]"
+            onClick={onExport}
+            size="toolbar"
+            title="Export (⌘E)"
+          >
+            <ExportIcon />
+            Export
+          </Button>
+        </div>
+      )}
     </DesignerTitleBar>
   );
 };

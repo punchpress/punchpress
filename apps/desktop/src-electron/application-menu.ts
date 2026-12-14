@@ -29,7 +29,7 @@ const buildOpenRecentSubmenu = async ({
   InstallApplicationMenuOptions,
   "clearRecentDocumentsFromMenu" | "openRecentDocumentFromMenu"
 >): Promise<MenuItemConstructorOptions[]> => {
-  const recentDocuments = await getRecentDocuments();
+  const recentDocuments = (await getRecentDocuments()).slice(0, 10);
 
   if (recentDocuments.length === 0) {
     return [

@@ -57,6 +57,7 @@ export interface WorkspaceFileIdentityUpdate {
 
 export interface WorkspaceContextValue {
   activeEditor: Editor;
+  isHome: boolean;
   activeTab: WorkspaceActiveTabSummary;
   closeTab: (tabId: string) => void;
   createNewFileTab: (request?: NewFileTabRequest) => void;

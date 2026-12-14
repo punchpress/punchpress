@@ -60,7 +60,7 @@ test.describe("workspace tab bar", () => {
         const layout = await readBarLayout(page);
 
         expect(layout.bar).toEqual({ height: BAR_HEIGHT, top: 0, width: 1280 });
-        expect(layout.tabs).toHaveLength(2);
+        expect(layout.tabs).toHaveLength(3);
         for (const tab of layout.tabs) {
           expect(tab).toEqual({
             height: TAB_PILL_HEIGHT,
@@ -73,7 +73,7 @@ test.describe("workspace tab bar", () => {
   }
 
   test(
-    "the Scratchpad home icon renders at 16px",
+    "the Scratchpad icon renders at 16px",
     { tag: ["@workspace"] },
     async ({ page }) => {
       await gotoEditor(page);
@@ -338,9 +338,12 @@ test.describe("desktop title bar", () => {
       expect(regions.bar).toEqual(["drag"]);
       // app-region does not inherit; the strip just must not opt out of the bar.
       expect(regions.strip).not.toContain("no-drag");
-      // Scratchpad and file tabs opt out; the new-tab wrapper stays draggable.
-      expect(regions.tabGroups.slice(0, 2)).toEqual(["no-drag", "no-drag"]);
-      expect(regions.tabGroups[2]).not.toBe("no-drag");
+      expect(regions.tabGroups.slice(0, 3)).toEqual([
+        "no-drag",
+        "no-drag",
+        "no-drag",
+      ]);
+      expect(regions.tabGroups[3]).not.toBe("no-drag");
       expect(regions.newFile).toEqual(["no-drag"]);
     }
   );

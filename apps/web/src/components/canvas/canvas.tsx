@@ -74,7 +74,7 @@ export const Canvas = () => {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [hostElement, setHostElement] = useState<HTMLDivElement | null>(null);
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
-    useCanvasViewer(hostElement);
+    useCanvasViewer(hostRef);
   useCanvasZoomRaster(hostElement);
   const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({

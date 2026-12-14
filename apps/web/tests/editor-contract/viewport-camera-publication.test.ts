@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { Editor } from "@punchpress/engine";
+import {
+  createDefaultArtboardNode,
+  createDefaultShapeNode,
+  Editor,
+} from "@punchpress/engine";
+import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 
 // Mirrors react-infinite-viewer under the canvas adapter: every viewer move
 // echoes synchronously through the scroll handler, which hands the camera to
@@ -63,6 +68,31 @@ const countPresentations = (editor: Editor) => {
 };
 
 describe("viewport camera publication", () => {
+  test("opening publishes only the fitted camera and returning keeps a manual zoom", () => {
+    const editor = new Editor();
+    const artboard = createDefaultArtboardNode();
+    const clipped = createDefaultShapeNode("ellipse");
+    clipped.parentId = artboard.id;
+    clipped.transform.x = 80_000;
+    const hidden = createDefaultArtboardNode();
+    hidden.visible = false;
+    hidden.transform.x = -80_000;
+
+    editor.document.load(createPunchFileFromNodes([artboard, clipped, hidden]));
+    const presentations = countPresentations(editor);
+    const { viewer } = mountViewer(editor);
+
+    expect(editor.viewport.zoom).toBeCloseTo(800 / (artboard.height + 320), 6);
+    expect(presentations.count).toBe(1);
+    expect(editor.viewport.getState()).toEqual(editor.getState().viewport);
+
+    const manual = { x: 40, y: 30, zoom: 2 };
+    editor.viewport.moveTo(manual);
+    editor.viewport.detach(viewer);
+    mountViewer(editor);
+    expect(editor.viewport.getState()).toEqual(manual);
+  });
+
   test("a discrete move publishes the applied camera once and writes the store", () => {
     const editor = new Editor();
     mountViewer(editor);

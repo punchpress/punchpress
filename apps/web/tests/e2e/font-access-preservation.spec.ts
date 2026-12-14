@@ -54,6 +54,7 @@ test(
     );
 
     await page.goto("/");
+    await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
     await openLayers(page);
     await page.getByRole("button", { name: "Open main menu" }).click();
     const chooserPromise = page.waitForEvent("filechooser");

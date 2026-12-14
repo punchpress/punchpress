@@ -17,10 +17,10 @@ import {
   subscribeContinuousZoom,
 } from "./continuous-zoom";
 import { getPixelGridTarget, type PixelGridTarget } from "./pixel-grid-target";
+import type { FocusViewportOptions } from "./viewport-fit";
 import {
   cancelPendingViewportFocus,
   focusCanvasBoundsInViewport,
-  type FocusViewportOptions,
   scheduleViewportFocus,
   zoomIn,
   zoomOut,
@@ -29,6 +29,8 @@ import {
 import {
   attachViewport,
   detachViewport,
+  focusLoadedDocument,
+  type ViewportAttachment,
   moveViewportTo,
   syncViewportFromViewer,
   type ViewportViewerLike,
@@ -42,10 +44,8 @@ import {
 import { zoomViewportFromWheel } from "./viewport-wheel-zoom";
 
 export interface EditorViewportApi {
-  attach(refs: {
-    host: HTMLElement | null;
-    viewer: ViewportViewerLike | null;
-  }): void;
+  attach(refs: ViewportAttachment): void;
+  fitDocument(): void;
   beginContinuousZoom(owner: ContinuousZoomOwner): ContinuousZoomSession;
   cancelPendingFocus(): void;
   readonly continuousZoom: ContinuousZoomSession | null;
@@ -162,6 +162,9 @@ export const createEditorViewportApi = (editor: Editor): EditorViewportApi => {
       return editor.viewportApplyDepth > 0;
     },
 
+    fitDocument() {
+      focusLoadedDocument(editor);
+    },
     attach(refs) {
       attachViewport(editor, refs);
     },

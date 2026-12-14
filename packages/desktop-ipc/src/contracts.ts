@@ -63,6 +63,10 @@ export interface DesktopInvokeContract {
     args: [];
     result: void;
   };
+  [DESKTOP_INVOKE_CHANNELS.documentGetRecentPreview]: {
+    args: [filePath: string];
+    result: ArrayBuffer | null;
+  };
   [DESKTOP_INVOKE_CHANNELS.documentGetRecentDocuments]: {
     args: [];
     result: DesktopRecentDocument[];
@@ -223,6 +227,7 @@ export interface PunchPressDesktopBridge {
       payload: DesktopChooseSavePathPayload
     ) => Promise<DesktopChooseSavePathResult | null>;
     clearRecentDocuments: () => Promise<void>;
+    getRecentPreview: (filePath: string) => Promise<ArrayBuffer | null>;
     getRecentDocuments: () => Promise<DesktopRecentDocument[]>;
     openDocument: () => Promise<DesktopOpenedItem | null>;
     openFolder: () => Promise<DesktopOpenedFolderResult | null>;

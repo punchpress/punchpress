@@ -26,7 +26,7 @@ Every store update runs every mounted selector (`useEditorValue` compares with o
 
 ## Workspace Tabs & Panels
 
-- **Tabs (`apps/web/src/workspace/`):** Scratchpad is created first in a ref and autosaves on a debounced timer (explicit flushes on tab switch/dispose keep writing until latest edit is saved). File-backed tabs own basename, file handle/key, and configured editor instance; switching tabs mounts the next editor and disposes the previous active one. Dirty badges subscribe to `subscribeDirtyState` so tabs re-render only on dirty flips.
+- **Tabs (`apps/web/src/workspace/`):** Standalone Home keeps document commands mounted but suspends the canvas and its input handlers. The workspace finishes reading the local Scratchpad before mounting the editor and starting debounced autosave (explicit flushes on tab switch/dispose keep writing until latest edit is saved). Room links skip local restoration and autosave. File-backed tabs own basename, file handle/key, and configured editor instance; switching tabs mounts the next editor and disposes the previous active one. Dirty badges subscribe to `subscribeDirtyState` so tabs re-render only on dirty flips.
 - **Panels & commands:** `components/layouts/studio/` composes the sole Studio layout (title bar, tool rail, floating Layers, inspector cards, zoom dock). Panels and document command hooks dispatch editor commands and coordinate modal blocking without owning document policy.
 
 ## Browser & Electron Platform Boundaries

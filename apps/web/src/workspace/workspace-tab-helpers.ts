@@ -13,6 +13,7 @@ import type {
 } from "@/platform/web-document-files";
 import type { WorkspaceStorageKind, WorkspaceTab } from "./workspace-types";
 
+export const HOME_TAB_ID = "home";
 export const SCRATCHPAD_TAB_ID = "scratchpad";
 const LEADING_DOT_SLASH_RE = /^\.\//;
 

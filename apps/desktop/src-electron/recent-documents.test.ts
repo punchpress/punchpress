@@ -96,6 +96,23 @@ describe("desktop recent documents", () => {
     expect(remainingRecentDocuments).toEqual([]);
   });
 
+  test("previews only recent SVGs without reordering history", async () => {
+    userDataPath = await createTempDir();
+    const first = path.join(userDataPath, "first.svg");
+    const second = path.join(userDataPath, "second.svg");
+    await writeFile(first, "<svg/>");
+    await writeFile(second, "<svg/>");
+    const { rememberRecentDocument, readRecentPreview, getRecentDocuments } =
+      await importRecentDocuments();
+    await rememberRecentDocument(first);
+    expect(await readRecentPreview(second)).toBeNull();
+    const saved = await rememberRecentDocument(second);
+    expect(new TextDecoder().decode(await readRecentPreview(first))).toBe(
+      "<svg/>"
+    );
+    expect(await getRecentDocuments()).toEqual(saved);
+  });
+
   test("clears persisted recent documents", async () => {
     userDataPath = await createTempDir();
 

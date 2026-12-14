@@ -12,7 +12,7 @@ import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useEditor } from "../../editor-react/use-editor";
 import { renderFramePng } from "./render-frame-png";
 
-export const DesktopAgentBridge = () => {
+export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
   const editor = useEditor();
   const activeEditor = useRef(editor);
   activeEditor.current = editor;
@@ -40,6 +40,10 @@ export const DesktopAgentBridge = () => {
           return;
         }
 
+        if (isHome)
+          throw new Error(
+            "Open a document or Scratchpad before using design tools."
+          );
         const value = await handleToolCall(
           createDesktopAgentHost(editor, () => activeEditor.current),
           request.agent,

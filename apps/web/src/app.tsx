@@ -1,7 +1,7 @@
 import { AppTopBar } from "./components/editor/app-top-bar";
 import { StudioPanels } from "./components/layouts/studio/studio-panels";
 import { PerformanceHud } from "./components/performance/performance-hud";
-import { PunchPress } from "./embed/punch-press";
+import { StudioSurface } from "./embed/punch-press";
 import { PerformanceProvider } from "./performance/performance-provider";
 import { DesktopAgentBridge } from "./platform/agent/desktop-agent-bridge";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
@@ -30,23 +30,24 @@ export const App = () => {
 };
 
 const StandaloneEditor = () => {
-  const { activeEditor } = useWorkspace();
+  const { activeEditor, isHome } = useWorkspace();
   const themePreference = useThemePreference();
 
   useEditorAutomationHandle(activeEditor);
 
   return (
-    <PunchPress
+    <StudioSurface
+      showCanvas={!isHome}
       colorScheme={themePreference?.theme}
       components={APP_COMPONENTS}
       editor={activeEditor}
     >
       <PerformanceProvider>
-        <DesktopNativeMenuBridge />
-        <DesktopAgentBridge />
-        <PerformanceHud />
+        {!isHome && <DesktopNativeMenuBridge />}
+        <DesktopAgentBridge isHome={isHome} />
+        {!isHome && <PerformanceHud />}
         {roomLink ? <RoomSync link={roomLink} /> : null}
       </PerformanceProvider>
-    </PunchPress>
+    </StudioSurface>
   );
 };

@@ -11,28 +11,38 @@ import { useComponents } from "./components-context";
 
 export const EditorCanvasLayout = ({
   children,
+  showCanvas = true,
   style,
 }: {
   children?: ReactNode;
+  showCanvas?: boolean;
   style?: CSSProperties;
 }) => {
+  return (
+    <Designer style={style}>
+      <DesignerContent>
+        {showCanvas && <CanvasSurface />}
+        {children}
+      </DesignerContent>
+    </Designer>
+  );
+};
+
+const CanvasSurface = () => {
   const { InFrontOfTheCanvas } = useComponents();
 
   useEditorClipboardEvents(useEditor());
 
   return (
-    <Designer style={style}>
-      <DesignerContent>
-        <DesignerCanvas>
-          <Canvas />
-        </DesignerCanvas>
-        {InFrontOfTheCanvas ? (
-          <div className="pointer-events-none absolute inset-0 z-[35] *:pointer-events-auto">
-            <InFrontOfTheCanvas />
-          </div>
-        ) : null}
-        {children}
-      </DesignerContent>
-    </Designer>
+    <>
+      <DesignerCanvas>
+        <Canvas />
+      </DesignerCanvas>
+      {InFrontOfTheCanvas ? (
+        <div className="pointer-events-none absolute inset-0 z-[35] *:pointer-events-auto">
+          <InFrontOfTheCanvas />
+        </div>
+      ) : null}
+    </>
   );
 };

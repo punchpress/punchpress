@@ -1,6 +1,6 @@
 import { get, set } from "idb-keyval";
 
-const MAX_RECENT_DOCUMENTS = 10;
+const MAX_RECENT_DOCUMENTS = 2000;
 const RECENT_DOCUMENTS_KEY = "punchpress:recent-documents";
 
 export interface BrowserRecentDocumentRecord {
@@ -115,22 +115,23 @@ const getReadPermissionState = async (fileHandle: FileSystemFileHandle) => {
 };
 
 const getRetainedRecentDocumentRecords = async () => {
+  const saved = await loadRecentDocumentRecords();
   const normalizedRecentDocuments = await dedupeRecentDocumentRecords(
-    await loadRecentDocumentRecords()
+    saved.slice(0, 10)
   );
   const readPermissionStates = await Promise.all(
     normalizedRecentDocuments.map((recentDocument) => {
       return getReadPermissionState(recentDocument.fileHandle);
     })
   );
-  const retainedRecentDocuments = normalizedRecentDocuments.filter(
-    (_, index) => readPermissionStates[index] !== "denied"
-  );
+  const retainedRecentDocuments = normalizedRecentDocuments
+    .filter((_, index) => readPermissionStates[index] !== "denied")
+    .concat(saved.slice(10));
 
   const shouldPersistNormalizedRecentDocuments =
-    retainedRecentDocuments.length !== normalizedRecentDocuments.length ||
+    retainedRecentDocuments.length !== saved.length ||
     retainedRecentDocuments.some((recentDocument, index) => {
-      return normalizedRecentDocuments[index]?.id !== recentDocument.id;
+      return saved[index]?.id !== recentDocument.id;
     });
 
   if (shouldPersistNormalizedRecentDocuments) {
@@ -147,15 +148,22 @@ export const rememberBrowserRecentDocument = async (
     return [];
   }
 
-  const nextRecentDocuments = await dedupeRecentDocumentRecords([
+  const previous = await loadRecentDocumentRecords();
+  const sameFile = await Promise.all(
+    previous.map((entry, index) => {
+      if (index >= 10 && entry.fileName !== fileHandle.name) return false;
+      return fileHandle.isSameEntry(entry.fileHandle).catch(() => false);
+    })
+  );
+  const nextRecentDocuments = [
     {
       fileHandle,
       fileName: fileHandle.name || "document.svg",
       id: createRecentDocumentId(),
       lastOpenedAt: new Date().toISOString(),
     },
-    ...(await loadRecentDocumentRecords()),
-  ]);
+    ...previous.filter((_, index) => !sameFile[index]),
+  ].slice(0, MAX_RECENT_DOCUMENTS);
 
   await saveRecentDocumentRecords(nextRecentDocuments);
   return nextRecentDocuments;

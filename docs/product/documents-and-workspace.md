@@ -16,8 +16,16 @@ on hover/right-click), bottom-left Undo/Redo, and bottom-right Zoom/Navigator.
 With nothing selected, Canvas shows snapping, artboard switcher/add, and missing
 fonts only. Open dialogs block conflicting editor commands.
 
-- **Scratchpad:** Always first as a compact pinned icon tab; cannot be closed.
-  Internal local storage that autosaves after a brief quiet pause (waiting for
+- **Home:** Studio launches on the Light Table unless opening a room or document.
+  Search recent designs with /, scroll vertically or jump by date on the side
+  ruler. View options adjust thumbnail size and Tidy up aligns the artwork.
+  New File, Open and Scratchpad are available in the floating toolbar.
+  The pinned Home tab returns here without closing files.
+- **Scratchpad:** A separate pinned editor tab that cannot be closed.
+  On first access, the saved artwork opens with visible artboards and loose artwork
+  fitted between the panels before the first canvas paint. An empty Scratchpad
+  opens at 100%. Switching tabs preserves each tab’s pan and zoom.
+  Scratchpad autosaves locally after a brief quiet pause (waiting for
   active gestures to commit; flushing immediately on tab switch). Excluded from
   Save, Save As, Recent Documents, and unsaved-change prompts.
 - **File-backed tabs:** Opened via New File (preset artboards including Amazon
@@ -32,7 +40,11 @@ fonts only. Open dialogs block conflicting editor commands.
   source image (PNG/JPG opens stay out of Recent Documents).
 - **Recent documents:** Track file-backed documents only, deduplicated by file
   identity, routing browser and desktop surfaces through the same active-tab
-  model.
+  model. Home keeps up to 2,000 paths or browser handles with names and dates,
+  ordered by last use. The Open Recent menu shows the first ten. Near-visible
+  previews are generated in memory from readable SVGs up to 32 MiB (the first
+  SVG in a desktop folder). An unavailable preview uses a file placeholder.
+  Clearing recent documents removes the whole history without deleting files.
 
 ## Desktop Shell (Electron)
 

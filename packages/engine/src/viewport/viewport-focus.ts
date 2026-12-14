@@ -8,14 +8,12 @@ import {
   isContentContainerNode,
   isVectorNode,
 } from "../nodes";
+import {
+  getFittedViewport,
+  getHostArea,
+  type FocusViewportOptions,
+} from "./viewport-fit";
 import { applyViewport } from "./viewport-move";
-
-export interface FocusViewportOptions {
-  maxZoom?: number;
-  padding?: number;
-  paddingX?: number;
-  paddingY?: number;
-}
 
 export const zoomIn = (editor: Editor) => {
   const viewer = editor.viewerRef;
@@ -88,6 +86,7 @@ const getViewportSize = (editor: Editor) => {
 };
 
 export const cancelPendingViewportFocus = (editor: Editor) => {
+  editor.pendingDocumentFit = false;
   editor.viewportFocusRequest += 1;
 
   if (
@@ -201,34 +200,12 @@ export const focusCanvasBoundsInViewport = (
   bounds: BoundsEdges | null | undefined,
   options: FocusViewportOptions = {}
 ) => {
-  const viewer = editor.viewerRef;
-  const host = editor.hostRef;
-
-  if (!(viewer && host && bounds)) {
+  if (!(editor.viewerRef && editor.hostRef && bounds)) {
     return;
   }
 
-  const hostRect = host.getBoundingClientRect();
-  const width = Math.max(hostRect.width, 1);
-  const height = Math.max(hostRect.height, 1);
-  const paddingX = options.paddingX ?? options.padding ?? 160;
-  const paddingY = options.paddingY ?? options.padding ?? 160;
-  const maxZoom = options.maxZoom ?? 1;
-  const contentWidth = Math.max(bounds.maxX - bounds.minX, 1);
-  const contentHeight = Math.max(bounds.maxY - bounds.minY, 1);
-  const zoom = clamp(
-    Math.min(
-      width / (contentWidth + paddingX * 2),
-      height / (contentHeight + paddingY * 2),
-      maxZoom
-    ),
-    MIN_ZOOM,
-    MAX_ZOOM
+  applyViewport(
+    editor,
+    getFittedViewport(bounds, getHostArea(editor.hostRef), options)
   );
-  const canvasWidth = width / zoom;
-  const canvasHeight = height / zoom;
-  const x = bounds.minX - (canvasWidth - contentWidth) / 2;
-  const y = bounds.minY - (canvasHeight - contentHeight) / 2;
-
-  applyViewport(editor, { x, y, zoom });
 };

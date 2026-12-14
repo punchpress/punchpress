@@ -38,7 +38,10 @@ import type { RasterStrokeRuntime } from "./tools/brush/raster-stroke-runtime";
 import type { PathEditingPreviewState } from "./tools/interaction/path-editing-preview";
 import type { Tool } from "./tools/tool";
 import type { ContinuousZoomState } from "./viewport/continuous-zoom";
-import type { ViewportViewerLike } from "./viewport/viewport-move";
+import type {
+  ViewportAttachment,
+  ViewportViewerLike,
+} from "./viewport/viewport-move";
 
 export interface EditorRasterPresentation {
   canvas: HTMLCanvasElement;
@@ -164,6 +167,7 @@ export interface EditorFields {
   fonts: FontManager;
   geometry: GeometryManager;
   getInitialLocalFontCatalog: EditorLocalFontCatalogLoader | null;
+  getViewportFitArea: ViewportAttachment["getFitArea"];
   historyManager: HistoryManager<PunchRecord>;
   hostRef: HTMLElement | null;
   interactionPreviewListeners: Set<() => void>;
@@ -181,6 +185,7 @@ export interface EditorFields {
   pathEditingPreviewListeners: Set<() => void>;
   pathEditingPreviewRevision: number;
   pathEditingPreviewState: PathEditingPreviewState | null;
+  pendingDocumentFit: boolean;
   pendingViewportFocusFrame: number | null;
   persistLastUsedFont: EditorPersistLastUsedFont | null;
   pixelSelection: PixelSelectionManager;

@@ -18,6 +18,7 @@ const EMPTY_COMPONENTS = {
 };
 
 export const EditorRoot = ({
+  inputEnabled = true,
   assets,
   autoFocus = true,
   children,
@@ -29,7 +30,7 @@ export const EditorRoot = ({
   localFonts,
   onMount,
   snapshot,
-}: PunchPressEditorProps) => {
+}: PunchPressEditorProps & { inputEnabled?: boolean }) => {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
   const editor = useEditorInstance({
@@ -67,7 +68,11 @@ export const EditorRoot = ({
             <PortalHostContext.Provider value={portalHost}>
               <ColorSchemeContext.Provider value={resolvedColorScheme}>
                 <ComponentsContext.Provider value={mergedComponents}>
-                  <EditorBehaviors autoFocus={autoFocus} onMount={onMount} />
+                  <EditorBehaviors
+                    inputEnabled={inputEnabled}
+                    autoFocus={autoFocus}
+                    onMount={onMount}
+                  />
                   {children}
                 </ComponentsContext.Provider>
               </ColorSchemeContext.Provider>

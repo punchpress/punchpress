@@ -7,11 +7,13 @@ import { useFocusManager } from "./use-focus-manager";
 
 interface EditorBehaviorsProps {
   autoFocus: boolean;
+  inputEnabled: boolean;
   onMount?: PunchPressMountHandler;
 }
 
 export const EditorBehaviors = ({
   autoFocus,
+  inputEnabled,
   onMount,
 }: EditorBehaviorsProps) => {
   const editor = useEditor();
@@ -21,18 +23,18 @@ export const EditorBehaviors = ({
   });
 
   useEffect(() => {
+    if (!inputEnabled) return;
     editor.mount({ container });
     const cleanup = handleMount(editor);
 
     return () => {
       cleanup?.();
-      editor.blur();
       editor.dispose();
     };
-  }, [container, editor]);
+  }, [container, editor, inputEnabled]);
 
   useFocusManager(editor, container, autoFocus);
-  useContainerEvents(editor, container);
+  useContainerEvents(editor, container, inputEnabled);
 
   return null;
 };

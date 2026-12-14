@@ -26,7 +26,12 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
 
 - Convert client coordinates to canvas/world coordinates before engine
   dispatch, reading `editor.zoom` and the viewer at call time.
-- Viewport pan and zoom are session state.
+- Viewport pan and zoom are session state. Document loads fit visible artboards
+  and loose artwork once. Groups and vectors outside artboards contribute
+  their visible geometry. Clipped children and late font loads cannot move
+  the camera. If the viewer is absent, the engine consumes the fit on attachment
+  in the canvas layout effect. The adapter measures the space between the
+  title bar, panels and tool dock. Later attachments restore the tab camera.
 - Every camera change goes through `viewport-move.ts`. Programmatic moves,
   focus, discrete zoom, and wheel pinch call `applyViewport`, which moves the
   viewer (`scrollTo` when zoom is unchanged, nothing when the camera is

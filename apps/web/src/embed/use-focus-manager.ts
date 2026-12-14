@@ -109,6 +109,7 @@ export const useFocusManager = (
     ownerDocument.addEventListener("keyup", handleEscapeToBody);
 
     return () => {
+      editor.blur();
       editors.delete(editor);
       unsubscribe();
       container.removeEventListener("focusin", handleFocusIn);

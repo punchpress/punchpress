@@ -36,12 +36,14 @@ import { useRunExportTarget } from "@/platform/use-run-export-target";
 import type { DocumentCommand } from "../document-commands/document-command-utils";
 
 interface LayersMainMenuProps {
+  isHome?: boolean;
   children?: ReactNode;
   onOpenSettings: (open: boolean) => void;
   runDocumentCommandSafely: (command: DocumentCommand) => void;
 }
 
 export const LayersMainMenu = ({
+  isHome = false,
   children = null,
   onOpenSettings,
   runDocumentCommandSafely,
@@ -79,52 +81,56 @@ export const LayersMainMenu = ({
               <FolderIcon />
               Open Folder...
             </MenuItem>
-            <MenuItem
-              onClick={() => {
-                runDocumentCommandSafely("import-svg");
-              }}
-            >
-              <ImportIcon />
-              Import SVG...
-            </MenuItem>
             {children}
-            <MenuItem
-              onClick={() => {
-                runDocumentCommandSafely("save");
-              }}
-            >
-              <SaveIcon />
-              Save
-              <MenuShortcut>⌘S</MenuShortcut>
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                runDocumentCommandSafely("save-as");
-              }}
-            >
-              <SaveIcon />
-              Save As...
-              <MenuShortcut>⇧⌘S</MenuShortcut>
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                runDocumentCommandSafely("save-folder");
-              }}
-            >
-              <FolderIcon />
-              Save as Folder...
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                runDocumentCommandSafely("export");
-              }}
-            >
-              <DownloadIcon />
-              Export
-              <MenuShortcut>⌘E</MenuShortcut>
-            </MenuItem>
+            {!isHome && (
+              <>
+                <MenuItem
+                  onClick={() => {
+                    runDocumentCommandSafely("import-svg");
+                  }}
+                >
+                  <ImportIcon />
+                  Import SVG...
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    runDocumentCommandSafely("save");
+                  }}
+                >
+                  <SaveIcon />
+                  Save
+                  <MenuShortcut>⌘S</MenuShortcut>
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    runDocumentCommandSafely("save-as");
+                  }}
+                >
+                  <SaveIcon />
+                  Save As...
+                  <MenuShortcut>⇧⌘S</MenuShortcut>
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    runDocumentCommandSafely("save-folder");
+                  }}
+                >
+                  <FolderIcon />
+                  Save as Folder...
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    runDocumentCommandSafely("export");
+                  }}
+                >
+                  <DownloadIcon />
+                  Export
+                  <MenuShortcut>⌘E</MenuShortcut>
+                </MenuItem>
+              </>
+            )}{" "}
           </MenuGroup>
-          <ExportTargetsMainMenuSection />
+          {!isHome && <ExportTargetsMainMenuSection />}
           <MenuSeparator />
           <MenuGroup>
             <MenuItem onClick={() => onOpenSettings(true)}>

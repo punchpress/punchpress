@@ -19,6 +19,7 @@ test(
   { tag: ["@text"] },
   async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
     await expect(page.getByRole("button", { name: "Text (T)" })).toBeVisible();
 
     await page.getByRole("button", { name: "Text (T)" }).click();
@@ -69,6 +70,7 @@ test(
   { tag: ["@text"] },
   async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
     await loadDocument(
       page,
       createPunchFileFromNodes([

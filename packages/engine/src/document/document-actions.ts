@@ -137,12 +137,7 @@ export const loadSvgDocument = async (
   const parsed = await parseSvgDocument(svgSource, options);
   editor.bakedVisualsByNodeId = parsed.bakedVisualsByNodeId;
   loadDocumentSnapshot(editor, parsed.snapshot);
-
-  if (typeof window !== "undefined") {
-    editor.viewport.scheduleFocus(
-      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
-    );
-  }
+  editor.viewport.fitDocument();
 
   return {
     catalogState: editor.nodes.fonts.catalogState,
@@ -176,12 +171,7 @@ export const loadFolderWorkspace = async (
 
   editor.bakedVisualsByNodeId = result.bakedVisualsByNodeId;
   loadDocumentSnapshot(editor, result.snapshot);
-
-  if (typeof window !== "undefined") {
-    editor.viewport.scheduleFocus(
-      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
-    );
-  }
+  editor.viewport.fitDocument();
 
   return {
     catalogState: editor.nodes.fonts.catalogState,
@@ -208,12 +198,7 @@ export const loadMultiFileCanvas = async (
 
   editor.bakedVisualsByNodeId = result.bakedVisualsByNodeId;
   loadDocumentSnapshot(editor, result.snapshot);
-
-  if (typeof window !== "undefined") {
-    editor.viewport.scheduleFocus(
-      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
-    );
-  }
+  editor.viewport.fitDocument();
 
   return {
     catalogState: editor.nodes.fonts.catalogState,
@@ -229,12 +214,7 @@ export const loadMultiFileCanvas = async (
 export const loadDocument = (editor: Editor, contents: string) => {
   editor.bakedVisualsByNodeId = new Map();
   loadDocumentSnapshot(editor, parsePunchFile(contents));
-
-  if (typeof window !== "undefined") {
-    editor.viewport.scheduleFocus(
-      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
-    );
-  }
+  editor.viewport.fitDocument();
 
   return {
     catalogState: editor.nodes.fonts.catalogState,
@@ -253,6 +233,7 @@ export const createDocumentShadowRecoverySnapshotAsync = async (
 export const newDocument = (editor: Editor) => {
   editor.tools.textEditing.finishIfNeeded();
   editor.bakedVisualsByNodeId = new Map();
+  editor.viewport.cancelPendingFocus();
   loadDocumentSnapshot(editor, createSnapshotFromNodes([]));
 };
 

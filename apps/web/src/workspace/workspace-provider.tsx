@@ -19,6 +19,7 @@ import { createFileOpenQueue } from "./workspace-file-identity";
 import {
   createScratchpadTab,
   getTabTitle,
+  HOME_TAB_ID,
   SCRATCHPAD_TAB_ID,
 } from "./workspace-tab-helpers";
 import type {
@@ -36,7 +37,9 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     createScratchpadTab(),
   ]);
   const tabsRef = useRef<WorkspaceTab[]>(tabs);
-  const [activeTabId, setActiveTabId] = useState(SCRATCHPAD_TAB_ID);
+  const [activeTabId, setActiveTabId] = useState(
+    roomLink ? SCRATCHPAD_TAB_ID : HOME_TAB_ID
+  );
   const scratchpadAutosaveRef = useRef<ReturnType<
     typeof createScratchpadAutosave
   > | null>(null);
@@ -62,6 +65,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       return nextTabs;
     }, []);
 
+  const [scratchpadReady, setScratchpadReady] = useState(Boolean(roomLink));
   const scratchpadEditor = tabs[0].editor;
   const activeTab =
     tabs.find((tab: WorkspaceTab) => tab.id === activeTabId) || tabs[0];
@@ -84,19 +88,23 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
         scratchpadEditor.document.load(contents);
         scratchpadEditor.document.markSaved();
-        updateTabs((currentTabs) => [...currentTabs]);
       })
       .catch((error) => {
         console.error(error);
+      })
+      .finally(() => {
+        if (!canceled) {
+          setScratchpadReady(true);
+        }
       });
 
     return () => {
       canceled = true;
     };
-  }, [scratchpadEditor, updateTabs]);
+  }, [scratchpadEditor]);
 
   useEffect(() => {
-    if (roomLink) {
+    if (roomLink || !scratchpadReady) {
       return;
     }
 
@@ -110,7 +118,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       scratchpadAutosaveRef.current = null;
       autosave.dispose().catch(console.error);
     };
-  }, [scratchpadEditor]);
+  }, [scratchpadEditor, scratchpadReady]);
 
   const focusTab = useCallback(
     async (tabId: string) => {
@@ -200,7 +208,10 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
       tab.editor.dispose();
       updateTabs(nextTabs);
-      setActiveTabId(nextActiveTab.id);
+      if (activeTabId === tabId)
+        setActiveTabId(
+          nextTabs.length === 1 && !roomLink ? HOME_TAB_ID : nextActiveTab.id
+        );
     },
     [activeTabId, updateTabs]
   );
@@ -225,6 +236,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo<WorkspaceContextValue>(
     () => ({
       activeEditor,
+      isHome: activeTabId === HOME_TAB_ID,
       activeTab: {
         baseName: activeTab.baseName,
         editor: activeTab.editor,
@@ -249,6 +261,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     }),
     [
       activeEditor,
+      activeTabId,
       activeTab,
       dirtyTabIds,
       closeTab,
@@ -267,7 +280,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <WorkspaceContext.Provider value={value}>
-      {children}
+      {scratchpadReady ? children : null}
     </WorkspaceContext.Provider>
   );
 };

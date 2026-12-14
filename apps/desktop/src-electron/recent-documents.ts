@@ -1,4 +1,12 @@
-import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import {
+  access,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import type {
   DesktopDocumentFileResult,
@@ -12,7 +20,7 @@ import {
   readWorkspaceFolderAtPath,
 } from "./workspace-folders.js";
 
-const MAX_RECENT_DOCUMENTS = 10;
+const MAX_RECENT_DOCUMENTS = 2000;
 const RECENT_DOCUMENTS_FILE_NAME = "recent-documents.json";
 
 let cachedRecentDocuments: DesktopRecentDocument[] | null = null;
@@ -73,7 +81,7 @@ const syncSystemRecentDocuments = (
 ) => {
   app.clearRecentDocuments();
 
-  for (const recentDocument of recentDocuments) {
+  for (const recentDocument of recentDocuments.slice(0, 10)) {
     app.addRecentDocument(recentDocument.filePath);
   }
 };
@@ -128,12 +136,14 @@ const removeUnavailableRecentDocuments = async (
   recentDocuments: DesktopRecentDocument[]
 ) => {
   const availability = await Promise.all(
-    recentDocuments.map((recentDocument) => {
+    recentDocuments.slice(0, 10).map((recentDocument) => {
       return isFileAvailable(recentDocument.filePath);
     })
   );
 
-  return recentDocuments.filter((_, index) => availability[index]);
+  return recentDocuments.filter(
+    (_, index) => index >= 10 || availability[index]
+  );
 };
 
 export const getRecentDocuments = async () => {
@@ -147,6 +157,36 @@ export const getRecentDocuments = async () => {
   }
 
   return availableRecentDocuments;
+};
+
+export const readRecentPreview = async (filePath: string) => {
+  const recent = await loadRecentDocuments();
+  if (!recent.some((entry) => entry.filePath === filePath)) return null;
+  try {
+    let target = filePath;
+    if ((await lstat(target)).isDirectory()) {
+      const entries = await readdir(target, { withFileTypes: true });
+      const first = entries.find(
+        (entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".svg")
+      );
+      if (!first) return null;
+      target = path.join(target, first.name);
+    }
+    const info = await lstat(target);
+    if (
+      !info.isFile() ||
+      !target.toLowerCase().endsWith(".svg") ||
+      info.size > 32 * 1024 * 1024
+    )
+      return null;
+    const data = await readFile(target);
+    return data.buffer.slice(
+      data.byteOffset,
+      data.byteOffset + data.byteLength
+    ) as ArrayBuffer;
+  } catch {
+    return null;
+  }
 };
 
 export const clearRecentDocuments = async () => {

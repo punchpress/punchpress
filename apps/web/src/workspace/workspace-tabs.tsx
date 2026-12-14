@@ -1,9 +1,10 @@
-import { PlusIcon } from "@/components/icons/editing";
+import { EditIcon, PlusIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { HomeIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Tab, TabClose, TabIconTrigger, TabTrigger } from "@/components/ui/tab";
 import { useWorkspace } from "./use-workspace";
+import { HOME_TAB_ID } from "./workspace-tab-helpers";
 
 export const WorkspaceTabs = ({
   onCloseTab,
@@ -20,14 +21,24 @@ export const WorkspaceTabs = ({
 
   return (
     <div className="flex h-full min-w-0 flex-1 gap-0.5" data-workspace-tabs="">
-      {scratchpadTab ? (
+      <div className="no-drag flex shrink-0">
+        <Tab active={workspace.isHome} size="icon">
+          <TabIconTrigger
+            label="Home"
+            onSelect={() => workspace.focusTab(HOME_TAB_ID)}
+          >
+            <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
+          </TabIconTrigger>
+        </Tab>
+      </div>
+      {scratchpadTab && !workspace.isHome ? (
         <div className="no-drag flex shrink-0">
           <Tab active={scratchpadTab.isActive} size="icon">
             <TabIconTrigger
               label={scratchpadTab.title}
               onSelect={() => workspace.focusTab(scratchpadTab.id)}
             >
-              <Icon color="currentColor" icon={HomeIcon} strokeWidth={1.75} />
+              <Icon color="currentColor" icon={EditIcon} strokeWidth={1.75} />
             </TabIconTrigger>
           </Tab>
         </div>
@@ -51,7 +62,7 @@ export const WorkspaceTabs = ({
 
       <div className="flex shrink-0 items-center">
         <Button
-          aria-label="New file"
+          aria-label={workspace.isHome ? "New tab" : "New file"}
           className="no-drag"
           onClick={onNewFile}
           size="icon-chrome"

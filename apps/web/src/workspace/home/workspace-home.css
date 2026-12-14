@@ -1,0 +1,77 @@
+.home-screen header {
+  display: grid;
+  grid-template-columns: auto auto minmax(72px, 1fr) min(320px, 32%) minmax(
+      94px,
+      calc(50% - min(160px, 16%) - 6px + var(--desktop-drag-left-inset) / 2)
+    );
+}
+.home-canvas {
+  position: absolute;
+  inset: var(--desktop-chrome-height) 0 0;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--foreground) 12%, transparent) 0.8px,
+      transparent 1.1px
+    )
+    center top / 18px 18px;
+}
+.home-search,
+.home-actions {
+  display: flex;
+  align-items: center;
+  border-radius: var(--tab-pill-radius);
+  background: var(--card);
+  box-shadow: var(--tab-pill-active-shadow);
+}
+.home-search {
+  height: var(--tab-pill-height);
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.home-search:focus-within {
+  outline: 2px solid var(--canvas-selected);
+}
+.home-search input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  color: var(--foreground);
+}
+.home-search kbd {
+  background: var(--accent);
+  border: 1px solid var(--border);
+  padding: 0 6px;
+  font: inherit;
+  border-radius: 4px;
+}
+.home-actions {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow:
+    var(--tab-pill-active-shadow),
+    0 5px 15px #0001;
+}
+.home-actions button {
+  font-size: 12px;
+  height: 32px;
+  padding-inline: 10px;
+}
+.home-actions button + button::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  height: 16px;
+  width: 1px;
+  background: var(--border);
+}
+.home-actions img {
+  width: 22px;
+  height: 22px;
+}

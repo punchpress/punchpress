@@ -11,6 +11,7 @@ import {
 import {
   clearRecentDocuments,
   getRecentDocuments,
+  readRecentPreview,
   openRecentDocument,
   readDocumentAtPath,
   rememberRecentDocument,
@@ -245,6 +246,10 @@ export const registerDocumentFileHandlers = ({
     showSaveDialog: showSaveDialogForPath,
   });
 
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentGetRecentPreview,
+    (_event, filePath) => readRecentPreview(filePath)
+  );
   handleDesktopInvoke(
     DESKTOP_INVOKE_CHANNELS.documentGetRecentDocuments,
     () => {

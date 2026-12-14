@@ -1,8 +1,13 @@
 import type { Editor } from "@punchpress/engine";
 import { useEffect } from "react";
 
-export const useContainerEvents = (editor: Editor, container: HTMLElement) => {
+export const useContainerEvents = (
+  editor: Editor,
+  container: HTMLElement,
+  enabled: boolean
+) => {
   useEffect(() => {
+    if (!enabled) return;
     const ownerDocument = container.ownerDocument;
     const view = ownerDocument.defaultView;
     const keyDownHandlers = [
@@ -50,5 +55,5 @@ export const useContainerEvents = (editor: Editor, container: HTMLElement) => {
       container.removeEventListener("wheel", preventBrowserPinchZoom, true);
       view?.removeEventListener("blur", editor.tools.handleBlur);
     };
-  }, [container, editor]);
+  }, [container, editor, enabled]);
 };

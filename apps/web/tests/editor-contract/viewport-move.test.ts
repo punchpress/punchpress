@@ -94,6 +94,7 @@ describe("programmatic viewport moves", () => {
         },
       ])
     );
+    editor.viewport.scheduleFocus(["shape"]);
     editor.viewport.moveTo({ x: 0, y: 0, zoom: 1 });
 
     for (let frame = 0; frame < 130; frame += 1) {
@@ -124,11 +125,14 @@ describe("programmatic viewport moves", () => {
         },
       ])
     );
+    expect(editor.viewport.zoom).toBeLessThan(1);
+    const initial = editor.viewport.getState();
     editor.nodes.registerElement("shape", {});
 
     raf.tick();
     raf.tick();
 
+    expect(editor.viewport.getState()).toEqual(initial);
     expect(editor.viewport.zoom).toBeLessThan(1);
     expect(editor.viewport.isInteracting).toBe(false);
     expect(editor.getState().viewport).toEqual(editor.viewport.getState());

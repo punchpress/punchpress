@@ -238,6 +238,7 @@ const registerMocks = () => {
   mock.module("./recent-documents.js", () => ({
     clearRecentDocuments: mock(async () => undefined),
     getRecentDocuments: getRecentDocumentsMock,
+    readRecentPreview: async () => null,
     openDocumentAtPath: openDocumentAtPathMock,
     openRecentDocument: openRecentDocumentMock,
     readDocumentAtPath: openDocumentAtPathMock,

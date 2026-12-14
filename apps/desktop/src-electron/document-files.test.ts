@@ -81,6 +81,7 @@ const registerMocks = () => {
   mock.module("./recent-documents.js", () => ({
     clearRecentDocuments: clearRecentDocumentsMock,
     getRecentDocuments: getRecentDocumentsMock,
+    readRecentPreview: async () => null,
     openDocumentAtPath: readDocumentAtPathMock,
     openRecentDocument: openRecentDocumentMock,
     readDocumentAtPath: readDocumentAtPathMock,
@@ -135,6 +136,7 @@ describe("registerDocumentFileHandlers", () => {
       [
         "document:clear-recent-documents",
         "document:get-recent-documents",
+        "document:get-recent-preview",
         "document:choose-save-path",
         "document:open",
         "document:open-folder",

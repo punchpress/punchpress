@@ -11,11 +11,15 @@ import { EditorCanvasLayout } from "./editor-canvas-layout";
 import { EditorRoot } from "./editor-root";
 import type { PunchPressProps } from "./types";
 
-export const PunchPress = ({
+export const PunchPress = (props: PunchPressProps) => (
+  <StudioSurface {...props} />
+);
+export const StudioSurface = ({
+  showCanvas = true,
   children,
   components,
   ...editorProps
-}: PunchPressProps) => {
+}: PunchPressProps & { showCanvas?: boolean }) => {
   const { canvasSlots, chrome } = useMemo(() => {
     const { CommandMenu, Inspector, ToolRail, TopBar, ...canvas } = {
       ...STUDIO_COMPONENTS,
@@ -34,20 +38,28 @@ export const PunchPress = ({
   } as CSSProperties;
 
   return (
-    <EditorRoot {...editorProps} components={canvasSlots}>
+    <EditorRoot
+      inputEnabled={showCanvas}
+      {...editorProps}
+      components={canvasSlots}
+    >
       <TooltipProvider delay={0}>
         <ToastProvider>
           <EditorToastRegistration />
           <MergeCurvesProvider>
-            <EditorCanvasLayout style={style}>
+            <EditorCanvasLayout showCanvas={showCanvas} style={style}>
               {TopBar ? <TopBar /> : null}
-              {ToolRail ? <ToolRail /> : null}
-              {Inspector ? <Inspector /> : null}
+              {showCanvas && ToolRail ? <ToolRail /> : null}
+              {showCanvas && Inspector ? <Inspector /> : null}
               {children}
-              {CommandMenu ? <CommandMenu /> : null}
-              <ColorRangeDialog />
-              <ModifySelectionDialog />
-              <PixelSelectionDialogHost />
+              {showCanvas && (
+                <>
+                  {CommandMenu ? <CommandMenu /> : null}
+                  <ColorRangeDialog />
+                  <ModifySelectionDialog />
+                  <PixelSelectionDialogHost />
+                </>
+              )}
             </EditorCanvasLayout>
           </MergeCurvesProvider>
         </ToastProvider>

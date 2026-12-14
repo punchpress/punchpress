@@ -32,7 +32,8 @@ import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
 
 export const useDocumentCommands = () => {
   const editor = useEditor();
-  const workspace = useWorkspace() as unknown as DocumentCommandsWorkspace;
+  const context = useWorkspace();
+  const workspace = context as unknown as DocumentCommandsWorkspace;
   const showToast = useShowToast();
   const electronDocumentCommands =
     typeof window === "undefined"
@@ -134,6 +135,7 @@ export const useDocumentCommands = () => {
         return;
       }
 
+      if (context.isHome) return;
       if (command === "import-svg") {
         await importSvgIntoDocument({ editor, showToast, workspace });
         return;
@@ -194,6 +196,10 @@ export const useDocumentCommands = () => {
         const openedDocument =
           await openRecentPunchDocumentFile(recentDocument);
 
+        if (!openedDocument) {
+          await refreshRecentDocuments();
+          return;
+        }
         await finishOpenedDocument(openedDocument);
       } catch (error) {
         handleActionError("open", error);

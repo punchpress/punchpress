@@ -80,6 +80,7 @@ export const initializeEditorInstance = (
   editor.viewerRef = null;
   editor.hostRef = null;
   editor.persistLastUsedFont = null;
+  editor.pendingDocumentFit = false;
   editor.pendingViewportFocusFrame = null;
   editor.requestLocalFontCatalog = null;
   editor.viewportFocusRequest = 0;

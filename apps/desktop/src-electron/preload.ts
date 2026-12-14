@@ -99,6 +99,8 @@ const desktopBridge: PunchPressDesktopBridge = {
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentChooseSavePath, payload),
     clearRecentDocuments: () =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentClearRecentDocuments),
+    getRecentPreview: (filePath) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentGetRecentPreview, filePath),
     getRecentDocuments: () =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentGetRecentDocuments),
     openDocument: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentOpen),
