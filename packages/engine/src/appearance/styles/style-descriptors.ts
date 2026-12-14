@@ -1,5 +1,9 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { FILL_RULE_VALUES } from "../../document/options/option-values";
+
+export const FILL_RULE_VALUES = [
+  { label: "Nonzero", value: "nonzero" },
+  { label: "Even-odd", value: "evenodd" },
+] as const;
 
 export const fillRuleStyleDescriptor = {
   getValue: (node: NodeDocument) =>

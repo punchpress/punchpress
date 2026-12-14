@@ -4,27 +4,39 @@ import {
   type NodeDocument,
   type ShapeKindDocument,
 } from "@punchpress/punch-schema";
-import { areAppearancesEqual } from "../../appearance/appearance-layers";
-import { getNodeAppearance } from "../../appearance/node-appearance";
-import { fillRuleStyleDescriptor } from "../../appearance/styles/style-descriptors";
-import type { OptionSpec } from "../../document/options/option-types";
 import {
-  SHAPE_KIND_VALUES,
-  WARP_KIND_VALUES,
-} from "../../document/options/option-values";
-import { getImageNodeBounds } from "../../nodes/image/image-capabilities";
+  areAppearancesEqual,
+  fillRuleStyleDescriptor,
+  getNodeAppearance,
+} from "../../appearance";
+import type { OptionSpec } from "../../document";
 import {
   areCornerRadiiEquivalent,
   clampCornerRadius,
-} from "../../nodes/primitives/corner-radius";
-import { getScaledImageNodeUpdate } from "../../nodes/primitives/group-resize";
-import {
+  getDefaultWarp,
+  getImageNodeBounds,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../../nodes/primitives/rotation";
-import { getShapeCornerRadiusSummary } from "../../nodes/shape/shape-engine";
-import { getDefaultWarp, getNodeX, getNodeY } from "../../nodes/text/model";
-import { TEXT_TRACKING_RANGE } from "../../nodes/text/tracking";
+  getNodeX,
+  getNodeY,
+  getScaledImageNodeUpdate,
+  getShapeCornerRadiusSummary,
+  TEXT_TRACKING_RANGE,
+} from "../../nodes";
+
+export const SHAPE_KIND_VALUES = [
+  { label: "Poly", value: "polygon" },
+  { label: "Oval", value: "ellipse" },
+  { label: "Star", value: "star" },
+] as const;
+
+export const WARP_KIND_VALUES = [
+  { label: "None", value: "none" },
+  { label: "Arch", value: "arch" },
+  { label: "Wave", value: "wave" },
+  { label: "Circle", value: "circle" },
+  { label: "Slant", value: "slant" },
+] as const;
 
 export interface PropertyDescriptor {
   fromOption?: (value: unknown, node: NodeDocument) => unknown;

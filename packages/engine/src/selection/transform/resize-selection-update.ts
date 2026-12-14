@@ -1,14 +1,14 @@
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
-import type { NodePatch } from "../../document/state/store/editor-store-types";
+import type { NodePatch } from "../../document";
 import type { Editor } from "../../editor";
-import type { Point } from "../../nodes/primitives/geometry-types";
 import {
   getResizedNodeUpdate,
+  getResizedShapeNodeUpdate,
   getScaledPathEditingNodeUpdate,
-} from "../../nodes/primitives/group-resize";
-import { getResizedShapeNodeUpdate } from "../../nodes/primitives/shape-resize";
-import { getRasterBoxResizeUpdate } from "../../raster/resize";
+  type Point,
+} from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
+import { getRasterBoxResizeUpdate } from "../../raster";
 import {
   getPointerResizeScale,
   getResizedArtboardNodeUpdate,

@@ -1,6 +1,5 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { getGestureTolerancePx } from "../nodes/primitives/pointer-distance";
+import { getGestureTolerancePx, type Point } from "../nodes";
 import {
   getExistingPointActionNode,
   resolveContinuationTarget,

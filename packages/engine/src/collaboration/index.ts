@@ -4,7 +4,11 @@ export {
   getCollaboratorState,
   isCursorInViewport,
 } from "./collaborators";
-export { getAnchorPinPoint as getCommentAnchorPoint } from "./comments/anchor-geometry";
+export {
+  getAnchorPinPoint as getCommentAnchorPoint,
+  getRegionAnchor,
+  getShapeAnchorAt,
+} from "./comments/anchor-geometry";
 export {
   answerComment,
   type CommentAgentResult,
@@ -13,6 +17,7 @@ export {
   readComments,
   writeComment,
 } from "./comments/comment-agent";
+export { findFrameAt } from "./comments/comment-frames";
 export type { CommentPin } from "./comments/comment-pins";
 export {
   type CommentAuthor,

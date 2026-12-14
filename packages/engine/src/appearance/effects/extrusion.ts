@@ -1,5 +1,5 @@
-import { createHeadlessPaperCompiler } from "../../nodes/primitives/headless-paper-compiler";
-import { format } from "../../nodes/primitives/math";
+import { createHeadlessPaperCompiler } from "../../headless-paper-compiler";
+import { format } from "../../math";
 import type { SvgElement } from "../appearance-elements";
 import type { AppearanceObject, AppearancePath } from "../appearance-types";
 

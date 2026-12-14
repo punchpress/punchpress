@@ -1,5 +1,5 @@
 import type { Editor } from "../editor";
-import type { Point } from "../nodes/primitives/geometry-types";
+import type { Point } from "../nodes";
 import {
   getPenHoverState,
   getPenPreviewState,

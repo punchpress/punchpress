@@ -4,7 +4,7 @@ import {
   type NodeDocument,
   slugifyFrameFileName,
 } from "@punchpress/punch-schema";
-import { getSubtreeNodeIds } from "../../nodes/node-tree";
+import { getSubtreeNodeIds } from "../../nodes";
 import { buildGeometryByIdSafe } from "../export";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import { buildSvgExport } from "../svg-export/svg-export";

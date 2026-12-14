@@ -1,6 +1,6 @@
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
 import type { Editor } from "../editor";
-import { clamp } from "../nodes/primitives/math";
+import { clamp } from "../math";
 import { applyViewport } from "./viewport-move";
 
 const MAX_WHEEL_ZOOM_STEP = 10;

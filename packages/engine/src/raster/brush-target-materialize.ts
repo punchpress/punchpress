@@ -3,10 +3,11 @@ import type {
   ImageNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { createDefaultImageNode } from "../nodes/image/model";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { round } from "../nodes/primitives/math";
-import { TRANSPARENT_1PX_PNG_DATA_URL } from "./brush-runtime";
+import { round } from "../math";
+import { createDefaultImageNode, type Point } from "../nodes";
+
+export const TRANSPARENT_1PX_PNG_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 const BRUSH_LAYER_PADDING_MULTIPLIER = 2;
 

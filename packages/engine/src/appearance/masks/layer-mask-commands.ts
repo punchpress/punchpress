@@ -1,9 +1,6 @@
 import type { LayerMaskDocument, NodeDocument } from "@punchpress/punch-schema";
+import { invertMatrix, multiplyMatrix } from "../../affine-matrix";
 import type { Editor } from "../../editor";
-import {
-  invertMatrix,
-  multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
 import { addMaskFromTransparency } from "./mask-bake";
 import {
   type MaskSettingsPatch,
@@ -13,7 +10,6 @@ import {
 import type { Matrix } from "./mask-plan";
 import { resampleGrid, trimPlane, type ValueGrid } from "./mask-plane";
 import { encodeMaskPng } from "./mask-png";
-import { getSelectionCoverage } from "./mask-selection";
 import { getContentMatrix } from "./mask-space";
 import { getMaskableNode, type MaskableNode } from "./mask-target";
 
@@ -71,12 +67,13 @@ export const canAddMask = (
   return Boolean(
     node &&
     !node.mask &&
-    (from !== "selection" || getSelectionCoverage(editor, node.id))
+    (from !== "selection" ||
+      editor.pixelSelection.getSelectionCoverage(node.id))
   );
 };
 
 const addMaskFromSelection = (editor: Editor, node: MaskableNode) => {
-  const coverage = getSelectionCoverage(editor, node.id);
+  const coverage = editor.pixelSelection.getSelectionCoverage(node.id);
 
   if (!coverage) {
     return false;

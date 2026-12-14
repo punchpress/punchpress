@@ -3,12 +3,7 @@ import type {
   TransformDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type {
-  Bounds,
-  Point,
-  ResizeHandle,
-  Size,
-} from "../nodes/primitives/geometry-types";
+import type { Bounds, Point, ResizeHandle, Size } from "../nodes";
 import { MAX_RASTER_CROP_AREA, MAX_RASTER_CROP_DIMENSION } from "./crop";
 
 export interface RequestedRasterSize {

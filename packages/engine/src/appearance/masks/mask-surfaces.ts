@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { RasterRect } from "../../raster/contracts";
+import type { RasterRect } from "../../raster";
 import { createMaskPlane, type MaskPlane, resampleGrid } from "./mask-plane";
 import { decodePngDataUrl, encodeMaskPng, getAlphaChannel } from "./mask-png";
 

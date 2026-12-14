@@ -1,9 +1,9 @@
 import type { Editor } from "../../editor";
-import { getPropertyDescriptor } from "../../selection/inspection/property-descriptors";
 import {
+  getPropertyDescriptor,
   setSelectionProperty,
   setSelectionPropertyPerNode,
-} from "../../selection/inspection/selection-properties";
+} from "../../selection";
 import type { OptionScope, OptionScrub } from "./option-types";
 import { isInvalidOptionValue, parseOptionValue } from "./parse-option-value";
 import { getSelectionOptions } from "./selection-options";

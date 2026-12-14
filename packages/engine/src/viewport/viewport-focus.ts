@@ -1,14 +1,13 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import { MAX_ZOOM, MIN_ZOOM } from "../constants";
 import type { Editor } from "../editor";
+import { clamp } from "../math";
 import {
+  type BoundsEdges,
   isArtboardNode,
   isContentContainerNode,
   isVectorNode,
-} from "../nodes/node-tree";
-import type { BoundsEdges } from "../nodes/primitives/geometry-types";
-import { clamp } from "../nodes/primitives/math";
-import { getSelectionBounds } from "../selection/selection-bounds";
+} from "../nodes";
 import { applyViewport } from "./viewport-move";
 
 export interface FocusViewportOptions {
@@ -124,7 +123,7 @@ export const scheduleViewportFocus = (
       return;
     }
 
-    const bounds = getSelectionBounds(editor, visibleNodeIds);
+    const bounds = editor.getSelectionBounds(visibleNodeIds);
     const hasViewport = Boolean(editor.viewerRef && editor.hostRef);
     const hasMeasurableBounds = Boolean(
       bounds && (bounds.maxX - bounds.minX > 1 || bounds.maxY - bounds.minY > 1)

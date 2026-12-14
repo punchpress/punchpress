@@ -1,20 +1,19 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
-import type {
-  RasterHistoryPatch,
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-  RasterSurface,
-  RasterTarget,
-} from "../raster/contracts";
-import type { createRasterStroke } from "../raster/stroke";
-import { getNow } from "./brush-runtime";
-import { getImageLocalPoint, materializeBrushTarget } from "./brush-target";
 import {
+  type createRasterStroke,
   ensureResidentRasterSurface,
+  getImageLocalPoint,
   getRasterStrokeTarget,
   type ManagedRasterStrokeSession,
-} from "./raster-stroke-helpers";
+  materializeBrushTarget,
+  type RasterHistoryPatch,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
+  type RasterSurface,
+  type RasterTarget,
+} from "../raster";
+import { getNow } from "./brush-runtime";
 import {
   buildPresentationViewport,
   commitPreparedRasterStroke,

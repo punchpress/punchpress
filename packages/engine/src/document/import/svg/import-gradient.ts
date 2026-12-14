@@ -1,5 +1,5 @@
 import { parseColor } from "@punchpress/punch-schema";
-import type { Paint } from "../../../appearance/appearance-types";
+import type { Paint } from "../../../appearance";
 import type { ImportScope, ImportSession } from "./import-session";
 import { getChildElements } from "./parse-xml";
 import { parseUnit, readDeclarations } from "./resolve-styles";

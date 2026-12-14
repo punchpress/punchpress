@@ -1,14 +1,14 @@
 import type { Editor } from "../editor";
-import type {
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-} from "../raster/contracts";
+import {
+  DEFAULT_BRUSH_SETTINGS,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
+} from "../raster";
 import {
   isBrushResizeGesture,
   startBrushResizeSession,
 } from "./brush-resize-session";
-import { DEFAULT_BRUSH_SETTINGS } from "./brush-settings";
 import { RasterStrokeRuntime } from "./raster-stroke-runtime";
 import { beginQuickMaskStroke } from "./selection/quick-mask-stroke";
 import {

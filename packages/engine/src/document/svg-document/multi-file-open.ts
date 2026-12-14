@@ -6,7 +6,7 @@ import {
   type PunchSnapshot,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
-import { createId } from "../../nodes/text/model";
+import { createId } from "../../nodes";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import type { OpenedFolderFontFile } from "./folder-workspace";
 import {

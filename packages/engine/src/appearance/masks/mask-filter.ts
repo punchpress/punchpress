@@ -1,7 +1,4 @@
-import {
-  getTransformedBounds,
-  invertMatrix,
-} from "../../selection/transform/node-transform-matrix";
+import { getTransformedBounds, invertMatrix } from "../../affine-matrix";
 import type { SvgElement } from "../appearance-elements";
 import type { Bounds } from "../appearance-types";
 import type { Matrix, PixelMaskPlan, VectorMaskPlan } from "./mask-plan";

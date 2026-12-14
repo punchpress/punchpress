@@ -1,5 +1,5 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { createId } from "../../../nodes/text/model";
+import { createId } from "../../../nodes";
 import { importChildren } from "./import-elements";
 import { buildRecords, toNodeRecords } from "./import-records";
 import {

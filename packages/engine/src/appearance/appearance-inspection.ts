@@ -1,5 +1,4 @@
 import type { Editor } from "../editor";
-import { getSelectionProperty } from "../selection/inspection/selection-inspection";
 import {
   type AppearanceList,
   type AppearanceSlot,
@@ -26,7 +25,7 @@ export const getSelectionAppearance = (
   editor: Editor,
   nodeIds: string[]
 ): SelectionAppearance | null => {
-  const property = getSelectionProperty(editor, "appearance", nodeIds);
+  const property = editor.getSelectionProperty("appearance", nodeIds);
 
   if (!property) {
     return null;

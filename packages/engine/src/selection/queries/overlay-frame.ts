@@ -1,8 +1,8 @@
-import { toTransformedWorldFrame } from "../../nodes/node-frame-utils";
-import type {
-  Bounds,
-  HasTransform,
-} from "../../nodes/primitives/geometry-types";
+import {
+  type Bounds,
+  type HasTransform,
+  toTransformedWorldFrame,
+} from "../../nodes";
 
 export const getOverlayWorldFrame = (
   node: HasTransform,

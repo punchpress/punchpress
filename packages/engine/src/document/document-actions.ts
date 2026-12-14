@@ -5,10 +5,9 @@ import {
   parsePunchFile,
   serializePunchFile,
 } from "@punchpress/punch-schema";
-import { withOutputMask } from "../appearance/masks/mask-surfaces";
+import { withOutputMask } from "../appearance";
 import type { Editor } from "../editor";
-import { toSerializableDocumentNodes } from "../nodes/vector/vector-document-conversion";
-import { finishEditingIfNeeded } from "../tools/editing/editing-actions";
+import { toSerializableDocumentNodes } from "../nodes";
 import { getDocumentAsync } from "./document-output";
 import {
   exportArtboardSvg,
@@ -252,7 +251,7 @@ export const createDocumentShadowRecoverySnapshotAsync = async (
 };
 
 export const newDocument = (editor: Editor) => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.bakedVisualsByNodeId = new Map();
   loadDocumentSnapshot(editor, createSnapshotFromNodes([]));
 };

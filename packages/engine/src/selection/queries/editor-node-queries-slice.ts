@@ -1,6 +1,7 @@
 import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import type {
+  Bounds,
   EditablePathSession,
   NodeEditCapabilities,
   NodeFrame,
@@ -8,9 +9,9 @@ import type {
   NodeRenderGeometry,
   NodeResizeMode,
   NodeRotateMode,
-} from "../../nodes/node-capabilities-types";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
-import type { PenHoverState } from "../../tools/pen-tool-types";
+  Point,
+} from "../../nodes";
+import type { PenHoverState } from "../../tools";
 import {
   getCanvasTransformOverlayState as getEditorCanvasTransformOverlayState,
   getHoveredNodePreview as getEditorHoveredNodePreview,

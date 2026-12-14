@@ -2,6 +2,18 @@ import { dirname } from "node:path";
 import { isUnitTestFile } from "./graph.ts";
 import type { ModuleGraph } from "./types.ts";
 
+export const ENGINE_DOMAIN_BARRELS = new Set([
+  "packages/engine/src/appearance/index.ts",
+  "packages/engine/src/collaboration/index.ts",
+  "packages/engine/src/document/index.ts",
+  "packages/engine/src/history/index.ts",
+  "packages/engine/src/nodes/index.ts",
+  "packages/engine/src/raster/index.ts",
+  "packages/engine/src/selection/index.ts",
+  "packages/engine/src/tools/index.ts",
+  "packages/engine/src/viewport/index.ts",
+]);
+
 export const PACKAGE_BARRELS = new Set([
   "packages/agent/src/index.ts",
   "packages/engine/src/index.ts",
@@ -90,6 +102,10 @@ export const collectNonBarrelClosure = (
       }
       if (PACKAGE_BARRELS.has(edge.source)) {
         hitBarrels.add(edge.source);
+        continue;
+      }
+      if (ENGINE_DOMAIN_BARRELS.has(edge.source)) {
+        hitBarrels.add("packages/engine/src/index.ts");
         continue;
       }
       if (HUB_STOP_FILES.has(edge.source)) {

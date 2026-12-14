@@ -1,5 +1,5 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { getPaintHitStyle } from "../../appearance/paint-extent";
+import { getPaintHitStyle } from "../../appearance";
 import type { Bounds, PathCommand } from "../primitives/geometry-types";
 import {
   createPaintedHitRegion,

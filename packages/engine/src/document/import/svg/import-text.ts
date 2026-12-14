@@ -1,5 +1,5 @@
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
-import { createId } from "../../../nodes/text/model";
+import { createId } from "../../../nodes";
 import { buildAppearance } from "./import-paint";
 import {
   getElementName,

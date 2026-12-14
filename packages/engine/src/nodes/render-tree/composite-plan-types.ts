@@ -1,7 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { Bounds } from "../../appearance/appearance-types";
-import type { DropShadow } from "../../appearance/effects/effect-model";
-import type { MaskPlan, Matrix } from "../../appearance/masks/mask-plan";
+import type { DropShadow, MaskPlan, Matrix } from "../../appearance";
+import type { Bounds } from "../primitives/geometry-types";
 import type { SvgContent } from "./composite-svg-content";
 
 export type CompositeUnit =

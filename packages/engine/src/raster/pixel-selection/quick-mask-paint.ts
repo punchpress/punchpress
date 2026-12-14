@@ -1,8 +1,8 @@
 import {
   getBrushDabRenderBounds,
   getRasterDabCoverageAtPoint,
-} from "../../tools/brush-mask";
-import { getBrushColorRgb } from "../../tools/brush-settings";
+} from "../brush-mask";
+import { getBrushColorRgb } from "../brush-settings";
 import type { RasterDab, RasterRect } from "../contracts";
 import { createMask, type SelectionMask, trimMask } from "./mask";
 import { copyMask, intersectRect, unionRect } from "./mask-blit";

@@ -1,7 +1,7 @@
 import type { PathNodeDocument } from "@punchpress/punch-schema";
-import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
+import { getLeafEffectInk } from "../../appearance";
+import { format } from "../../math";
 import type { Bounds, HasTransform, Point } from "../primitives/geometry-types";
-import { format } from "../primitives/math";
 import { getBounds } from "../primitives/path-geometry";
 import {
   getNodeRotation,

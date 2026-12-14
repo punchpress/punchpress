@@ -1,6 +1,5 @@
-import type { SvgElement } from "../../appearance/appearance-elements";
-import type { Bounds } from "../../appearance/appearance-types";
-import type { InkSource } from "../../nodes/render-tree/output-ink";
+import type { SvgElement } from "../../appearance";
+import type { Bounds, InkSource } from "../../nodes";
 
 export interface BakedNodeVisual {
   markup: string;

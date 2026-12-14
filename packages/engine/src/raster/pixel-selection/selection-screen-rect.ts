@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { getViewportWorldBounds } from "../../viewport/viewport-queries";
+import { getViewportWorldBounds } from "../../viewport";
 import type { RasterPoint } from "../contracts";
 import { planeToWorldPoint } from "./plane";
 

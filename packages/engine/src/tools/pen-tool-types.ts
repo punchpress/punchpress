@@ -4,14 +4,14 @@ import type {
   VectorContourDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { LegacyVectorNodeWithContours } from "../nodes/node-capabilities-types";
-import { getPathNodeContours } from "../nodes/path/path-contours";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { round } from "../nodes/primitives/math";
+import { round } from "../math";
 import {
   getGestureTolerancePx,
+  getPathNodeContours,
   hasPointerMovedWithin,
-} from "../nodes/primitives/pointer-distance";
+  type LegacyVectorNodeWithContours,
+  type Point,
+} from "../nodes";
 
 export type PenEditableNode = LegacyVectorNodeWithContours | PathNodeDocument;
 

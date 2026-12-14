@@ -3,8 +3,10 @@ import type {
   VectorContourDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { LegacyVectorNodeWithContours } from "../../nodes/node-capabilities-types";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
+import {
+  getPathNodeContours,
+  type LegacyVectorNodeWithContours,
+} from "../../nodes";
 import { getPathContourJoinResult } from "./path-topology-join";
 import {
   getCloseResult,

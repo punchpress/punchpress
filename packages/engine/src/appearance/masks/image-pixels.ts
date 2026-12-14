@@ -1,6 +1,6 @@
 import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { RasterHistoryPatch, RasterRect } from "../../raster/contracts";
+import type { RasterHistoryPatch, RasterRect } from "../../raster";
 import {
   decodePngBytes,
   decodePngDataUrl,

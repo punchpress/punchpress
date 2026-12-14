@@ -1,5 +1,5 @@
 import { computePunchHash } from "@punchpress/punch-schema";
-import type { SvgElement } from "../../appearance/appearance-elements";
+import type { SvgElement } from "../../appearance";
 
 const VISUAL_TAGS = new Set([
   "circle",

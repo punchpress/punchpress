@@ -1,7 +1,4 @@
-import {
-  applyMatrixToPoint,
-  invertMatrix,
-} from "../../selection/transform/node-transform-matrix";
+import { applyMatrixToPoint, invertMatrix } from "../../affine-matrix";
 import type { RasterRect } from "../contracts";
 import { createMask, type SelectionMask, trimMask } from "./mask";
 import { intersectRect } from "./mask-blit";

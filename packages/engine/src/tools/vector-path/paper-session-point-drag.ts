@@ -1,9 +1,9 @@
 import type paper from "paper";
-import { offsetEditablePathPoints } from "../../document/path/editable-path-actions";
+import { offsetEditablePathPoints } from "../../document";
 import {
   setVectorPointHandlesFromAnchorDrag,
   updateVectorPointHandle,
-} from "../../nodes/vector/point-edit";
+} from "../../nodes";
 import { finalizeVectorEndpointDrag } from "./endpoint-close";
 import {
   getVectorDraggedEndpointPreviewPoint,

@@ -8,7 +8,7 @@ import {
   type TransformDocument,
   type WarpDocument,
 } from "@punchpress/punch-schema";
-import { createSolidAppearance } from "../../appearance/appearance-layers";
+import { createSolidAppearance } from "../../appearance";
 import type {
   HasTransform,
   MaybeHasTransform,

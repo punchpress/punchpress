@@ -2,10 +2,11 @@ import type {
   LocalFontDescriptor,
   NodeDocument,
 } from "@punchpress/punch-schema";
-import { INITIAL_COMMENT_UI } from "../../../collaboration/comments/comment-ui-state";
-import type { Point } from "../../../nodes/primitives/geometry-types";
-import { toInternalEditorNodes } from "../../../nodes/vector/vector-document-conversion";
-import type { ContourOwnedVectorNode } from "../../../nodes/vector/vector-types";
+import {
+  type ContourOwnedVectorNode,
+  type Point,
+  toInternalEditorNodes,
+} from "../../../nodes";
 import {
   type InsertClipboardContentOptions,
   insertClipboardContentState,
@@ -20,6 +21,7 @@ import {
   reconcilePathEditingState,
   toggleNodeVisibilityState,
 } from "./document-state";
+import { INITIAL_COMMENT_UI } from "./editor-store-types";
 import type {
   ClipboardContentInput,
   EditorStoreSet,

@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import type { Point } from "../../nodes/primitives/geometry-types";
+import type { Point } from "../../nodes";
 import { SNAP_SCREEN_PX, snapPoint } from "../snapping/snap-match";
 import { getSnapTargets } from "../snapping/snap-targets";
 import type { ResizeSelectionSession } from "./transform-session-types";

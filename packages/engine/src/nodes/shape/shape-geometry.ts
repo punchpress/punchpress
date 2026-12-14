@@ -4,7 +4,7 @@ import type {
   VectorHandleDocument,
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
-import { getPaintExtent } from "../../appearance/paint-extent";
+import { getPaintExtent } from "../../appearance";
 import { clampCornerRadius } from "../primitives/corner-radius";
 import type { Bounds, BoundsEdges, Point } from "../primitives/geometry-types";
 import {

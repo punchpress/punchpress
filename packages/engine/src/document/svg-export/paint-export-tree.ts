@@ -1,8 +1,10 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { SvgElement } from "../../appearance/appearance-elements";
-import { buildEffectFilter } from "../../appearance/effects/effect-filter";
-import { getPaintUnits } from "../../appearance/masks/mask-plan";
-import { format } from "../../nodes/primitives/math";
+import {
+  buildEffectFilter,
+  getPaintUnits,
+  type SvgElement,
+} from "../../appearance";
+import { format } from "../../math";
 import {
   buildEditableNodeAttrs,
   createSvgDefs as defs,

@@ -1,25 +1,19 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
 import {
+  type Bounds,
   buildNodeCapabilityGeometry,
-  getNodeFrameFromGeometry,
-} from "../nodes/node-capabilities";
-import type {
-  Bounds,
-  Point,
-  ResizeHandle,
-} from "../nodes/primitives/geometry-types";
-import { getScaledImageNodeUpdate } from "../nodes/primitives/group-resize";
-import {
   getFromCenterPointer,
-  getNodeWorldCenter,
-} from "../nodes/primitives/resize-from-center";
-import {
+  getImageNodeBounds,
   getLocalBoundsCenter,
+  getNodeFrameFromGeometry,
   getNodeLocalPoint,
   getNodeTransformForPinnedWorldPoint,
-} from "../nodes/primitives/rotation";
+  getNodeWorldCenter,
+  getScaledImageNodeUpdate,
+  type Point,
+  type ResizeHandle,
+} from "../nodes";
 import { getOppositeHandlePoint } from "./resize-math";
 
 export const getRasterBoxResizeUpdate = (

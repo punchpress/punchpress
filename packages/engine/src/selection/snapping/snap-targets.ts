@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getAncestorNodeIds, isArtboardNode } from "../../nodes/node-tree";
+import { getAncestorNodeIds, isArtboardNode } from "../../nodes";
 
 export interface SnapBounds {
   maxX: number;

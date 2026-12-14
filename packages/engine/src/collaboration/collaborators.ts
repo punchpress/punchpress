@@ -1,6 +1,6 @@
 import type { InstancePresenceRecord } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import { getViewportWorldBounds } from "../viewport/viewport-queries";
+import { getViewportWorldBounds } from "../viewport";
 
 export const COLLABORATOR_IDLE_TIMEOUT_MS = 3000;
 export const COLLABORATOR_INACTIVE_TIMEOUT_MS = 60_000;

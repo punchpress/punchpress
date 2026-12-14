@@ -1,5 +1,6 @@
 import { definePlugin } from "@oxlint/plugins";
 import noComments from "./rules/no-comments.ts";
+import noCrossDomainInternals from "./rules/no-cross-domain-internals.ts";
 import noCrossProcessImports from "./rules/no-cross-process-imports.ts";
 import noEngineFrameGeometry from "./rules/no-engine-frame-geometry.ts";
 import noPaperInComponents from "./rules/no-paper-in-components.ts";
@@ -11,6 +12,7 @@ export default definePlugin({
   meta: { name: "punchpress" },
   rules: {
     "no-comments": noComments,
+    "no-cross-domain-internals": noCrossDomainInternals,
     "no-cross-process-imports": noCrossProcessImports,
     "no-engine-frame-geometry": noEngineFrameGeometry,
     "no-paper-in-components": noPaperInComponents,

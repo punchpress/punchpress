@@ -1,10 +1,3 @@
-import {
-  canRoundPathPoint as canEditorRoundPathPoint,
-  getPathCornerRadiusStableMax as getEditorPathCornerRadiusStableMax,
-  getPathCornerRadiusSummary as getEditorPathCornerRadiusSummary,
-  getPathPointCornerControl as getEditorPathPointCornerControl,
-  getPathPointCornerRadius as getEditorPathPointCornerRadius,
-} from "../../../document/path/path-corner-actions";
 import type { Editor } from "../../../editor";
 
 type PathEditingInspectorState = ReturnType<typeof buildInspectorState>;
@@ -51,27 +44,27 @@ const buildInspectorState = (editor: Editor, nodeId: string | null) => {
   const showsPathPointCornerRadius = Boolean(
     nodeId &&
     selectedPathPoint &&
-    canEditorRoundPathPoint(editor, nodeId, selectedPathPoint)
+    editor.canRoundPathPoint(nodeId, selectedPathPoint)
   );
   const pathCornerRadiusSummary =
     nodeId && !showsPathPointCornerRadius
-      ? getEditorPathCornerRadiusSummary(editor, nodeId)
+      ? editor.getPathCornerRadiusSummary(nodeId)
       : null;
 
   return {
     pathCornerRadiusSummary,
     pathCornerRadiusStableMax:
       nodeId && !showsPathPointCornerRadius
-        ? getEditorPathCornerRadiusStableMax(editor, nodeId)
+        ? editor.getPathCornerRadiusStableMax(nodeId)
         : 0,
     pathPointCornerMax:
       nodeId && selectedPathPoint
-        ? (getEditorPathPointCornerControl(editor, nodeId, selectedPathPoint)
+        ? (editor.getPathPointCornerControl(nodeId, selectedPathPoint)
             ?.maxRadius ?? 0)
         : 0,
     pathPointCornerRadius:
       nodeId && selectedPathPoint
-        ? getEditorPathPointCornerRadius(editor, nodeId, selectedPathPoint)
+        ? editor.getPathPointCornerRadius(nodeId, selectedPathPoint)
         : 0,
     selectedPathPoint,
     showsPathPointCornerRadius,

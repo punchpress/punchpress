@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { SvgElement } from "../../appearance/appearance-elements";
-import { format } from "../../nodes/primitives/math";
+import type { SvgElement } from "../../appearance";
+import { format } from "../../math";
 import {
   createSvgDefs as defs,
   createSvgGroup as group,

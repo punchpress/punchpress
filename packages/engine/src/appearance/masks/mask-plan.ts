@@ -5,7 +5,7 @@ import type {
   VectorFillRuleDocument,
   VectorMaskDocument,
 } from "@punchpress/punch-schema";
-import { IDENTITY_MATRIX } from "../../selection/transform/node-transform-matrix";
+import { IDENTITY_MATRIX } from "../../affine-matrix";
 import { canBeClipBase } from "./clipping";
 
 export interface Matrix {

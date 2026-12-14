@@ -1,14 +1,12 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import {
   createDefaultGroupNode,
-  getNextGroupName,
-} from "../../../nodes/group/model";
-import {
   createNodeMap,
   getChildIdsByParent,
+  getNextGroupName,
   getNodeParentId,
   isGroupNode,
-} from "../../../nodes/node-tree";
+} from "../../../nodes";
 import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import {
   cloneChildIdsByParent,

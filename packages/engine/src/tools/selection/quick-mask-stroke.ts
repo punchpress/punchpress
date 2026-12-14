@@ -1,18 +1,16 @@
 import type { Editor } from "../../editor";
-import type {
-  RasterDab,
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-} from "../../raster/contracts";
-import { createRasterDabGenerator } from "../../raster/dab-generator";
-import { worldToPlanePoint } from "../../raster/pixel-selection/plane";
 import {
   createQuickMaskBuffer,
+  createRasterDabGenerator,
   finishQuickMaskBuffer,
   getQuickMaskPaintValue,
   paintQuickMaskDabs,
-} from "../../raster/pixel-selection/quick-mask-paint";
+  type RasterDab,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
+  worldToPlanePoint,
+} from "../../raster";
 
 type QuickMaskStrokeInput = {
   operation: RasterOperation;

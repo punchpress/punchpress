@@ -1,23 +1,65 @@
 export { isTransparentArtboardBackground } from "./artboard/artboard-background";
-export { createDefaultArtboardNode } from "./artboard/model";
-export { createDefaultEmptyNode } from "./empty/model";
+export { getTopmostArtboardAtPoint } from "./artboard/artboard-hit-test";
+export {
+  createDefaultArtboardNode,
+  getNextArtboardName,
+} from "./artboard/model";
+export { createDefaultEmptyNode, getNextLayerName } from "./empty/model";
+export { DEFAULT_EDITABLE_FONT_FAMILY } from "./fonts/font-manager";
+export type { OpenTypeFont } from "./fonts/opentype-types";
 export {
   parseProjectFontEntry,
   type ProjectFontEntry,
   type ProjectFontInput,
 } from "./fonts/project-fonts";
-export { createDefaultGroupNode } from "./group/model";
+export { createDefaultGroupNode, getNextGroupName } from "./group/model";
+export { getImageNodeBounds } from "./image/image-capabilities";
 export { createDefaultImageNode } from "./image/model";
-export { getNodeSourceKind } from "./node-capabilities";
 export {
+  buildNodeCapabilityGeometry,
+  canNodePersistPathEditing,
+  getNodeEditablePathSession,
+  getNodeEditCapabilities,
+  getNodeFrameFromGeometry,
+  getNodeHitBounds,
+  getNodeResizeMode,
+  getNodeRotateMode,
+  getNodeSourceKind,
+  getNodeSurfaceFrame,
+  getNodeSurfaceGeometry,
+  getNodeSurfaceLocalBounds,
+} from "./node-capabilities";
+export type {
+  EditablePathSession,
+  LegacyVectorNodeWithContours,
+  NodeEditCapabilities,
+  NodeFrame,
+  NodeGeometryPath,
+  NodeRenderGeometry,
+  NodeResizeMode,
+  NodeRotateMode,
+  PathEditingPointRef,
+  TextPathGuide,
+} from "./node-capabilities-types";
+export { toTransformedWorldFrame } from "./node-frame-utils";
+export {
+  getNodePropertyIds,
+  supportsNodeProperty,
+} from "./node-property-support";
+export {
+  createNodeMap,
   getAncestorNodeIds,
+  getChildIdsByParent,
   getChildNodeIds,
   getChildNodes,
   getDescendantLeafNodeIds,
+  getNodeParentId,
   getSubtreeNodeIds,
+  getTreeOrderedNodes,
   getTreeScopeParentId,
   isArtboardNode,
   isContainerNode,
+  isContentContainerNode,
   isDescendantOf,
   isEmptyNode,
   isGroupNode,
@@ -37,15 +79,64 @@ export {
   normalizePathNodeContours,
   withPathNodeContours,
 } from "./path/path-contours";
+export { buildPathNodeGeometry } from "./path/path-engine";
+export { placeNodesInArtboardAt } from "./placement/artboard-insert";
+export { getArtboardParentPatch } from "./placement/artboard-parent";
+export {
+  getErgonomicShapePatch,
+  getErgonomicTextPatch,
+} from "./placement/ergonomic-starter-size";
+export {
+  fitFirstAddedNode,
+  shouldFitFirstAddedNode,
+} from "./placement/first-add-fit";
+export { beginNodePlacement } from "./placement/node-placement";
+export type { NodePlacementSession } from "./placement/shape-placement";
+export { getContrastTextPatch } from "./placement/text-contrast-fill";
+export {
+  convexPolygonsOverlap,
+  getConvexHull,
+} from "./primitives/convex-polygon";
+export {
+  areCornerRadiiEquivalent,
+  clampCornerRadius,
+} from "./primitives/corner-radius";
 export {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "./primitives/dom";
+export type {
+  Bounds,
+  BoundsEdges,
+  HasTransform,
+  HitTestOptions,
+  Point,
+  ResizeCorner,
+  ResizeDirection,
+  ResizeHandle,
+  Size,
+  TransformFrame,
+} from "./primitives/geometry-types";
 export {
+  getCornerPointFromBounds,
+  getResizeAnchorFromBounds,
   getResizeCorner,
+  getResizedNodeUpdate,
+  getScaledGroupNodeUpdate,
   getScaledImageNodeUpdate,
+  getScaledPathEditingNodeUpdate,
 } from "./primitives/group-resize";
-export { clamp, format, round, toNumber, toSafeHex } from "./primitives/math";
+export {
+  createPaintedHitRegion,
+  withNodeGeometryBehavior,
+} from "./primitives/node-geometry";
+export type {
+  PaperMatrixLike,
+  PaperPathLike,
+  PaperPointLike,
+  PaperScopeLike,
+  PaperSegmentLike,
+} from "./primitives/paper-types";
 export {
   GESTURE_TOLERANCES_PX,
   type GestureTolerance,
@@ -59,10 +150,23 @@ export {
   isPointerDistanceWithin,
 } from "./primitives/pointer-distance";
 export {
+  getFromCenterPointer,
+  getNodeWorldCenter,
+} from "./primitives/resize-from-center";
+export {
+  getLocalBoundsCenter,
+  getLocalPointFromTransformFrame,
   getNodeLocalPoint,
   getNodeRotationCenter,
+  getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
+  getNodeWorldTransform,
+  getRotatedNodeUpdate,
+  getWorldPointFromTransformFrame,
+  rotatePointAround,
+  rotateVector,
 } from "./primitives/rotation";
+export { getResizedShapeNodeUpdate } from "./primitives/shape-resize";
 export {
   type CompositeNode,
   type CompositePlan,
@@ -71,7 +175,10 @@ export {
 } from "./render-tree/composite-plan";
 export {
   createOutputInkReader,
+  getDocumentInkSource,
   getEditorInkSource,
+  type InkSource,
+  unionBounds,
 } from "./render-tree/output-ink";
 export type {
   PreviewPresentationPlan,
@@ -85,6 +192,24 @@ export type {
   RenderTree,
 } from "./render-tree/render-tree";
 export { createDefaultShapeNode } from "./shape/model";
+export {
+  canRoundShapePoint,
+  createPathNodeFromShape,
+  getShapeCornerRadiusSummary,
+  getShapeCornerRadiusSummaryForPoints,
+  getShapeEditablePathContours,
+  getShapePathEditResult,
+  getShapePointCornerControl,
+  setShapeCornerRadius,
+  setShapePointCornerRadius,
+} from "./shape/shape-engine";
+export {
+  type CharacterStyle,
+  getKerningIndexes,
+  getSelectedCharacterIndexes,
+  remapCharacterStyles,
+  updateCharacterStyles,
+} from "./text/character-styles";
 export {
   ARCH_BEND_LIMIT,
   createDefaultNode,
@@ -103,6 +228,16 @@ export {
   WAVE_CYCLES_MIN,
   withNodeTransform,
 } from "./text/model";
+export { getTextCaretStops } from "./text/text-caret-stops";
+export {
+  getArchGuide,
+  getCircleGuide,
+  getCirclePointAngleDeg,
+  getSlantGuide,
+  getWaveGuide,
+  normalizeLoop,
+} from "./text/text-path";
+export { getTextNodePlacementOrigin } from "./text/text-placement";
 export { resolveTrackingPx, TEXT_TRACKING_RANGE } from "./text/tracking";
 export {
   estimateBounds,
@@ -112,6 +247,7 @@ export {
 export { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "./vector/interaction-constants";
 export {
   createDefaultVectorContainerNode,
+  createDefaultVectorContour,
   createDefaultVectorNode,
 } from "./vector/model";
 export {
@@ -119,15 +255,44 @@ export {
   isVectorPathPointRole,
 } from "./vector/path-edit-interaction";
 export {
+  deleteVectorPoint,
   setVectorPointHandlesFromAnchorDrag,
   setVectorPointType,
   updateVectorPointHandle,
 } from "./vector/point-edit";
-export { insertVectorPoint } from "./vector/point-insert";
 export {
+  findVectorPathInsertTarget,
+  insertVectorPoint,
+  splitVectorContourAtParameter,
+} from "./vector/point-insert";
+export {
+  appendVectorContourSegment,
+  closeVectorContour,
+  createOpenVectorContour,
+  replaceVectorContourSegment,
+  reverseVectorContour,
+} from "./vector/vector-contour-operations";
+export {
+  canRoundVectorPoint,
+  getEligibleVectorCornerPoints,
   getStableVectorCornerRadiusMax,
   getUniformVectorCornerRadius,
+  getVectorCornerRadiusSummary,
   getVectorPointCornerControl,
   setAllVectorPointCornerRadii,
   setVectorPointCornerRadius,
 } from "./vector/vector-corner-controls";
+export {
+  toInternalEditorNodes,
+  toSerializableDocumentNodes,
+} from "./vector/vector-document-conversion";
+export { buildVectorNodeGeometry } from "./vector/vector-engine";
+export {
+  getVectorChildPathNodes,
+  getVectorPathComposition,
+  getVectorPathEditingChildId,
+  isBooleanPathComposition,
+  isVectorPathComposition,
+} from "./vector/vector-path-composition";
+export { buildVectorRenderGeometry } from "./vector/vector-render-geometry";
+export type { ContourOwnedVectorNode } from "./vector/vector-types";

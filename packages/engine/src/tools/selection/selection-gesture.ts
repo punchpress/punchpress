@@ -1,24 +1,14 @@
 import type { Editor } from "../../editor";
-import type { RasterPoint } from "../../raster/contracts";
 import {
   getMaskCoverage,
+  type RasterPoint,
   type SelectionMode,
-} from "../../raster/pixel-selection/mask";
-import {
   type SelectionPlane,
   worldToPlanePoint,
-} from "../../raster/pixel-selection/plane";
+} from "../../raster";
 import type { StateNode } from "../state-node";
 
-export const PIXEL_SELECTION_TOOL_IDS = new Set([
-  "marquee",
-  "lasso",
-  "magicWand",
-  "quickSelection",
-]);
-
-export const isPixelSelectionTool = (toolId: string) =>
-  PIXEL_SELECTION_TOOL_IDS.has(toolId);
+export { isPixelSelectionTool, PIXEL_SELECTION_TOOL_IDS } from "../../raster";
 
 export const SELECTION_DRAG_THRESHOLD_PX = 3;
 

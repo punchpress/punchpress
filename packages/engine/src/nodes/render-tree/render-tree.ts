@@ -1,12 +1,12 @@
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import type { Bounds } from "../../appearance/appearance-types";
 import {
   type EffectPresentation,
   getEffectPresentation,
-} from "../../appearance/effects/effect-filter";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
-import { getPaintUnits } from "../../appearance/masks/mask-plan";
+  getNodeEffects,
+  getPaintUnits,
+} from "../../appearance";
 import type { Editor } from "../../editor";
+import type { Bounds } from "../primitives/geometry-types";
 import { isCompositedNode } from "./composite-plan";
 import type { PaintUnitEntry } from "./composite-plan-types";
 import {

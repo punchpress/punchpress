@@ -1,19 +1,18 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
 import {
+  type Bounds,
+  buildNodeCapabilityGeometry,
+  estimateBounds,
+  getArchGuide,
+  getCircleGuide,
   getLocalBoundsCenter,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldTransform,
-} from "../../nodes/primitives/rotation";
-import {
-  getArchGuide,
-  getCircleGuide,
   getSlantGuide,
   getWaveGuide,
-} from "../../nodes/text/text-path";
-import { estimateBounds } from "../../nodes/text/warp-layout";
+  type Point,
+} from "../../nodes";
 import type { EditableTextGuideState } from "./transform-session-types";
 
 const getFallbackEditableGuide = (node: TextNodeDocument, bbox: Bounds) => {

@@ -1,6 +1,5 @@
 import type { ShapeKindDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
 import { getNodePlacementCapabilities } from "../node-placement";
 import type { Point } from "../primitives/geometry-types";
 import { getArtboardParentPatch } from "./artboard-parent";
@@ -14,7 +13,7 @@ const beginVectorPlacement = (
   editor: Editor,
   { point }: { point: Point }
 ): NodePlacementSession | null => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
 
   const historyMark = editor.markHistoryStep("add vector");
   if (!historyMark) {
@@ -56,7 +55,7 @@ const beginArtboardPlacement = (
   editor: Editor,
   { point }: { point: Point }
 ): NodePlacementSession | null => {
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
 
   const historyMark = editor.markHistoryStep("add artboard");
   if (!historyMark) {

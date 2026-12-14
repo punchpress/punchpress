@@ -1,10 +1,10 @@
-import { measurePerf } from "../document/perf/perf-hooks";
-import { PERF_SPANS } from "../document/perf/perf-labels";
 import type { Editor } from "../editor";
 import {
   type EditorSelectionDragPreview,
   shouldNotifyInteractionPreviewForSelectionDragPreview,
 } from "../editor-types";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
 
 export interface EditorPreviewSlice {
   getInteractionPreviewRevision(): number;

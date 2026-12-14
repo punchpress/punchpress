@@ -1,17 +1,17 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import { shiftMask } from "../appearance/masks/mask-rebase";
+import { shiftMask } from "../appearance";
 import type { Editor } from "../editor";
-import { getImageNodeBounds } from "../nodes/image/image-capabilities";
-import type { BoundsEdges } from "../nodes/primitives/geometry-types";
 import {
+  type BoundsEdges,
+  getImageNodeBounds,
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
-} from "../nodes/primitives/rotation";
+} from "../nodes";
 import type {
   RasterDirtyRegion,
   RasterHistoryPatch,
   RasterTarget,
-} from "../raster/contracts";
+} from "./contracts";
 
 export const composeRasterHistoryPatches = (
   candidates: readonly (RasterHistoryPatch | null | undefined)[]

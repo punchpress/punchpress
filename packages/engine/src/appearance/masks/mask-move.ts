@@ -1,6 +1,6 @@
 import type { LayerMaskDocument, NodeDocument } from "@punchpress/punch-schema";
+import { multiplyMatrix } from "../../affine-matrix";
 import type { Editor } from "../../editor";
-import { multiplyMatrix } from "../../selection/transform/node-transform-matrix";
 import { translation } from "./mask-rebase";
 import { fromMatrixArray, toMatrixArray } from "./mask-space";
 import { getMaskTarget, type MaskableNode, type MaskPart } from "./mask-target";

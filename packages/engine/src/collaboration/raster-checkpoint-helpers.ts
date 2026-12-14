@@ -4,7 +4,7 @@ import {
   type PunchRecord,
   type PunchStore,
 } from "@punchpress/punch-schema";
-import type { RasterNodeSnapshot } from "../raster/snapshot-raster-node";
+import type { RasterNodeSnapshot } from "../raster";
 
 export const getRepointedRasterIds = (
   store: PunchStore,

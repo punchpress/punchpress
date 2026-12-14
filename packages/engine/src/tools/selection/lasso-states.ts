@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import type { RasterPoint } from "../../raster/contracts";
+import type { LassoKind, RasterPoint } from "../../raster";
 import { StateNode } from "../state-node";
 import {
   extendLassoPath,
@@ -14,7 +14,6 @@ import {
   type SelectionPointerUpdate,
   toGesturePlanePoint,
 } from "./selection-gesture";
-import type { LassoKind } from "./selection-tool-settings";
 
 export type LassoOwner = SelectionGestureOwner & { kind: LassoKind };
 

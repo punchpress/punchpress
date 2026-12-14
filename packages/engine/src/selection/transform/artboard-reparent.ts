@@ -1,15 +1,13 @@
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { isArtboardNode } from "../../nodes/node-tree";
 import {
+  type Bounds,
+  type BoundsEdges,
   convexPolygonsOverlap,
   getConvexHull,
-} from "../../nodes/primitives/convex-polygon";
-import type {
-  Bounds,
-  BoundsEdges,
-  Point,
-} from "../../nodes/primitives/geometry-types";
+  isArtboardNode,
+  type Point,
+} from "../../nodes";
 
 export const reparentAcrossArtboardEdges = (
   editor: Editor,

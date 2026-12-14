@@ -1,16 +1,19 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
+import {
+  createMaskPlane,
+  getDocumentToMask,
+  getMaskAllocationBounds,
+  type MaskableNode,
+} from "../../appearance";
 import type { Editor } from "../../editor";
 import type {
   RasterOperation,
   RasterPoint,
   RasterRect,
   RasterStrokeSettings,
-} from "../../raster/contracts";
-import { createRasterStroke, type RasterStroke } from "../../raster/stroke";
+} from "../contracts";
+import { createRasterStroke, type RasterStroke } from "../stroke";
 import { createMaskPaintSurface } from "./mask-paint-surface";
-import { createMaskPlane } from "./mask-plane";
-import { getDocumentToMask, getMaskAllocationBounds } from "./mask-space";
-import type { MaskableNode } from "./mask-target";
 
 interface MaskStrokeInput {
   editor: Editor;

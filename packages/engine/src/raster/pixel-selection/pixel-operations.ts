@@ -1,10 +1,10 @@
 import type { Editor } from "../../editor";
-import { expandFrameRasterToBounds } from "../../tools/raster-stroke-runtime";
 import type {
   RasterMatrix,
   RasterPlaneMaskOperation,
   RasterRect,
 } from "../contracts";
+import { expandFrameRasterToBounds } from "../raster-stroke-expansion";
 import { isPixelTargetCurrent, resolvePixelTarget } from "./pixel-target";
 import { preparePlaneLayer } from "./plane-layer";
 import { combinePatches } from "./plane-raster-layer";

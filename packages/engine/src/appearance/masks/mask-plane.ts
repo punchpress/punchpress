@@ -1,8 +1,5 @@
-import type { RasterRect } from "../../raster/contracts";
-import {
-  applyMatrixToPoint,
-  invertMatrix,
-} from "../../selection/transform/node-transform-matrix";
+import { applyMatrixToPoint, invertMatrix } from "../../affine-matrix";
+import type { RasterRect } from "../../raster";
 import type { Matrix } from "./mask-plan";
 
 export interface MaskPlane {

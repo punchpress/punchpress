@@ -1,9 +1,8 @@
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import { measurePerf } from "../document/perf/perf-hooks";
-import { PERF_SPANS } from "../document/perf/perf-labels";
-import type { SnapGuide } from "../document/state/store/editor-store-types";
 import type { Editor } from "../editor";
-import type { Bounds, Point } from "../nodes/primitives/geometry-types";
+import type { Bounds, Point } from "../nodes";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
 import {
   getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
   getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
@@ -28,6 +27,7 @@ import {
   findPaintedNodeIdAtPoint,
   getSelectionPressIntent as getEditorSelectionPressIntent,
 } from "./selection-press";
+import type { SnapGuide } from "./snapping/snap-match";
 
 export interface EditorSelectionSlice {
   clearSelection(): void;

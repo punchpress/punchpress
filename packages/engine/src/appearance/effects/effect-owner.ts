@@ -1,5 +1,5 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { NodeRenderGeometry } from "../../nodes/node-capabilities-types";
+import type { NodeRenderGeometry } from "../../nodes";
 import {
   type EffectPresentation,
   getEffectPresentation,

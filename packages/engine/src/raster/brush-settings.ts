@@ -1,4 +1,4 @@
-import type { RasterStrokeSettings } from "../raster/contracts";
+import type { RasterStrokeSettings } from "./contracts";
 
 export const DEFAULT_BRUSH_SETTINGS: RasterStrokeSettings = {
   angle: 0,

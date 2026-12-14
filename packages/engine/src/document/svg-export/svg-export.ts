@@ -4,16 +4,10 @@ import {
   PUNCH_SVG_FORMAT_VERSION,
   PUNCH_SVG_NAMESPACE,
 } from "@punchpress/punch-schema";
-import {
-  createPaintIdAllocator,
-  serializeSvgElements,
-} from "../../appearance/appearance-svg";
+import { createPaintIdAllocator, serializeSvgElements } from "../../appearance";
 import { ARTBOARD_HEIGHT, ARTBOARD_WIDTH } from "../../constants";
-import { format } from "../../nodes/primitives/math";
-import {
-  createOutputInkReader,
-  getDocumentInkSource,
-} from "../../nodes/render-tree/output-ink";
+import { format } from "../../math";
+import { createOutputInkReader, getDocumentInkSource } from "../../nodes";
 import type { BakedNodeVisual, ExportContext } from "./export-context";
 import { paintChildren } from "./paint-export-tree";
 

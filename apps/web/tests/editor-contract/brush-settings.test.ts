@@ -7,7 +7,7 @@ import {
   getErasedAlphaByte,
   getPaintedAlpha,
   getPaintedAlphaByte,
-} from "../../../../packages/engine/src/tools/brush-mask";
+} from "../../../../packages/engine/src/raster/brush-mask";
 
 describe("brush settings", () => {
   test("selects presets into independent temporary Brush and Eraser copies", () => {

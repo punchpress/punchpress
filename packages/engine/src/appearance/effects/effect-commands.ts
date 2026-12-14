@@ -5,7 +5,7 @@ import {
   parseColor,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { clamp } from "../../nodes/primitives/math";
+import { clamp } from "../../math";
 import {
   canOwnEffects,
   createDropShadow,

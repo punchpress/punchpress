@@ -2,10 +2,9 @@ import type {
   PathNodeDocument,
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
-import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
-import { getPaintExtent } from "../../appearance/paint-extent";
+import { getLeafEffectInk, getPaintExtent } from "../../appearance";
+import { createHeadlessPaperCompiler } from "../../headless-paper-compiler";
 import type { Bounds, Point } from "../primitives/geometry-types";
-import { createHeadlessPaperCompiler } from "../primitives/headless-paper-compiler";
 import type {
   PaperPathLike,
   PaperRectLike,

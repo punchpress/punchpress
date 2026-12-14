@@ -5,20 +5,16 @@ import type {
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type {
-  LegacyVectorNodeWithContours,
-  PathEditingPointRef,
-} from "../../nodes/node-capabilities-types";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
 import {
   deleteVectorPoint as deleteVectorPointOnContours,
-  setVectorPointType as setVectorPointTypeOnContours,
-} from "../../nodes/vector/point-edit";
-import { insertVectorPoint as insertVectorPointOnContours } from "../../nodes/vector/point-insert";
-import {
+  getPathNodeContours,
   getUniformVectorCornerRadius,
+  insertVectorPoint as insertVectorPointOnContours,
+  type LegacyVectorNodeWithContours,
+  type PathEditingPointRef,
   setVectorPointCornerRadius,
-} from "../../nodes/vector/vector-corner-controls";
+  setVectorPointType as setVectorPointTypeOnContours,
+} from "../../nodes";
 
 export interface PathPointInsertTarget {
   contourIndex: number;

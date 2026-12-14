@@ -4,10 +4,12 @@ import {
   PUNCH_CLIPBOARD_MIME_TYPE,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getNextLayerName } from "../../nodes/empty/model";
-import { getImageNodeBounds } from "../../nodes/image/image-capabilities";
-import { getNodeTransformForPinnedWorldPoint } from "../../nodes/primitives/rotation";
-import { createId } from "../../nodes/text/model";
+import {
+  createId,
+  getImageNodeBounds,
+  getNextLayerName,
+  getNodeTransformForPinnedWorldPoint,
+} from "../../nodes";
 import type { RasterPlaneLayer } from "../contracts";
 import {
   isPixelTargetCurrent,

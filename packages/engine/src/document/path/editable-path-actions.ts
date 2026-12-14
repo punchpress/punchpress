@@ -3,17 +3,17 @@ import type {
   VectorContourDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type {
-  LegacyVectorNodeWithContours,
-  PathEditingPointRef,
-} from "../../nodes/node-capabilities-types";
-import { buildPathNodeGeometry } from "../../nodes/path/path-engine";
-import type { Point } from "../../nodes/primitives/geometry-types";
-import { getNodeTransformForPinnedWorldPoint } from "../../nodes/primitives/rotation";
-import { getShapePathEditResult } from "../../nodes/shape/shape-engine";
-import { buildVectorNodeGeometry } from "../../nodes/vector/vector-engine";
-import { measurePerf } from "../perf/perf-hooks";
-import { PERF_SPANS } from "../perf/perf-labels";
+import {
+  buildPathNodeGeometry,
+  buildVectorNodeGeometry,
+  getNodeTransformForPinnedWorldPoint,
+  getShapePathEditResult,
+  type LegacyVectorNodeWithContours,
+  type PathEditingPointRef,
+  type Point,
+} from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { toPathPointKey } from "../state/store/path/path-point-selection";
 
 interface UpdateVectorContoursOptions {

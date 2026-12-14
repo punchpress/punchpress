@@ -1,12 +1,13 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import type { Bounds, Point } from "../nodes/primitives/geometry-types";
-import { round } from "../nodes/primitives/math";
+import { round } from "../math";
 import {
+  type Bounds,
   getNodeLocalPoint,
   getNodeWorldPoint,
-} from "../nodes/primitives/rotation";
-import { VECTOR_ANCHOR_INTERACTION_RADIUS_PX } from "../nodes/vector/interaction-constants";
-import { replaceVectorContourSegment } from "../nodes/vector/vector-contour-operations";
+  type Point,
+  replaceVectorContourSegment,
+  VECTOR_ANCHOR_INTERACTION_RADIUS_PX,
+} from "../nodes";
 import type { PenTool } from "./pen-tool";
 import {
   getNodeContour,

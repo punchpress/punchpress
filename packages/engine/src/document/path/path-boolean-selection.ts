@@ -7,16 +7,14 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createDefaultPathNode } from "../../nodes/path/model";
 import {
-  getPathNodeContours,
-  withPathNodeContours,
-} from "../../nodes/path/path-contours";
-import type { PaperPathLike } from "../../nodes/primitives/paper-types";
-import {
+  createDefaultPathNode,
   createDefaultVectorContainerNode,
   createDefaultVectorNode,
-} from "../../nodes/vector/model";
+  getPathNodeContours,
+  type PaperPathLike,
+  withPathNodeContours,
+} from "../../nodes";
 import {
   BOOLEAN_OPERATIONS,
   type BooleanOperation,

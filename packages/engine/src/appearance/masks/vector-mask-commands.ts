@@ -1,15 +1,12 @@
 import type {
   NodeDocument,
   PathNodeDocument,
+  VectorContourDocument,
   VectorMaskDocument,
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
+import { invertMatrix, multiplyMatrix } from "../../affine-matrix";
 import type { Editor } from "../../editor";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
-import {
-  invertMatrix,
-  multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
 import {
   type MaskSettingsPatch,
   NEW_MASK_SETTINGS,
@@ -151,6 +148,24 @@ const getPathSources = (
         )
     );
 
+const getPathContours = (path: PathNodeDocument): VectorContourDocument[] => {
+  if (Array.isArray(path.contours) && path.contours.length > 0) {
+    return path.contours;
+  }
+
+  const legacy = path as PathNodeDocument & {
+    closed?: boolean;
+    segments?: VectorContourDocument["segments"];
+  };
+
+  return [
+    {
+      closed: Boolean(legacy.closed),
+      segments: legacy.segments || [],
+    },
+  ];
+};
+
 const getContoursInContentSpace = (
   editor: Editor,
   node: MaskableNode,
@@ -164,7 +179,7 @@ const getContoursInContentSpace = (
 
   return paths.flatMap((path) =>
     transformContours(
-      getPathNodeContours(path),
+      getPathContours(path),
       multiplyMatrix(fromDocument, getContentMatrix(editor, path))
     )
   );

@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { round } from "../../nodes/primitives/math";
+import { round } from "../../math";
 import { type Effect, getNodeEffects } from "./effect-model";
 
 export const scaleEffects = <T extends Effect>(

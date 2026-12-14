@@ -1,4 +1,4 @@
-import type { EditorViewport } from "../document/state/store/editor-store-types";
+import type { EditorViewport } from "../document";
 import type { Editor } from "../editor";
 
 const getViewportBounds = (editor: Editor) => {

@@ -1,4 +1,4 @@
-import type { SelectionMode } from "../../raster/pixel-selection/mask";
+import type { SelectionMode } from "./mask";
 
 export type LassoKind = "freehand" | "magnetic" | "polygonal";
 
@@ -59,6 +59,16 @@ const MODE_SETTINGS: Record<
   },
 };
 const SHARED_MODE_SETTING = { key: "mode", modes: ALL_MODES } as const;
+
+export const PIXEL_SELECTION_TOOL_IDS = new Set([
+  "marquee",
+  "lasso",
+  "magicWand",
+  "quickSelection",
+]);
+
+export const isPixelSelectionTool = (toolId: string) =>
+  PIXEL_SELECTION_TOOL_IDS.has(toolId);
 
 export const getSelectionModeSetting = (toolId: string) =>
   MODE_SETTINGS[toolId] ?? SHARED_MODE_SETTING;

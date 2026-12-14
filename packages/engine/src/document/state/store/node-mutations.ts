@@ -2,7 +2,7 @@ import type { NodeDocument } from "@punchpress/punch-schema";
 import {
   normalizePathNodeContours,
   withPathNodeContours,
-} from "../../../nodes/path/path-contours";
+} from "../../../nodes";
 import type {
   EditorStorePatch,
   EditorStoreState,

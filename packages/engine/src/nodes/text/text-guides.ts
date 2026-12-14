@@ -1,5 +1,5 @@
+import { format } from "../../math";
 import type { Bounds, Point } from "../primitives/geometry-types";
-import { format } from "../primitives/math";
 import { WAVE_CYCLES_MIN } from "./model";
 
 const ARCH_GUIDE_SAMPLES = 16;

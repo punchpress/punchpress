@@ -1,7 +1,10 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { canNodePersistPathEditing } from "../../../nodes/node-capabilities";
-import { getSubtreeNodeIds, isDescendantOf } from "../../../nodes/node-tree";
-import { isNodeVisible } from "../../../nodes/text/model";
+import {
+  canNodePersistPathEditing,
+  getSubtreeNodeIds,
+  isDescendantOf,
+  isNodeVisible,
+} from "../../../nodes";
 import { finalizeEditingState } from "./editing-state";
 import type { EditorStorePatch, EditorStoreState } from "./editor-store-types";
 import { exitPathEditingInteractionState } from "./interaction-state";

@@ -1,7 +1,7 @@
 import type { Editor } from "../../editor";
-import { shouldIgnoreGlobalShortcutTarget } from "../../nodes/primitives/dom";
-import { resolvePixelTarget } from "../../raster/pixel-selection/pixel-target";
-import type { FlipAxis } from "../../selection/transform/flip-selection";
+import { shouldIgnoreGlobalShortcutTarget } from "../../nodes";
+import { resolvePixelTarget } from "../../raster";
+import type { FlipAxis } from "../../selection";
 import {
   handleDeleteShortcutKeyDown,
   handlePathEditingEscapeShortcutKeyDown,

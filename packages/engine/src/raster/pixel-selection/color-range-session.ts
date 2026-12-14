@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { ColorRangeSamplerTool } from "../../tools/selection/color-range-sampler-tool";
+import type { Tool } from "../../tools";
 import type { RasterPlanePixels, RasterPoint } from "../contracts";
 import {
   COLOR_RANGE_FUZZINESS,
@@ -37,12 +37,12 @@ export class ColorRangeSession {
   private readonly editor: Editor;
   private pixels: RasterPlanePixels | null = null;
   private request = 0;
-  private readonly sampler: ColorRangeSamplerTool;
+  private readonly sampler: Tool | null;
   private thumbnail: RasterPlanePixels | null = null;
 
-  constructor(editor: Editor) {
+  constructor(editor: Editor, sampler: Tool | null = null) {
     this.editor = editor;
-    this.sampler = new ColorRangeSamplerTool(editor);
+    this.sampler = sampler;
   }
 
   get samplingTool() {

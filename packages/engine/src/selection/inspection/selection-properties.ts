@@ -1,12 +1,12 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
 import type { Editor } from "../../editor";
 import {
   getNodePropertyIds,
+  isGroupNode,
   supportsNodeProperty,
-} from "../../nodes/node-property-support";
-import { isGroupNode } from "../../nodes/node-tree";
+} from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { getPropertyDescriptor } from "./property-descriptors";
 import { getSelectionColors } from "./selection-colors";
 import {

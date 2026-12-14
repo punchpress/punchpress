@@ -1,5 +1,5 @@
+import { format } from "../../math";
 import type { Bounds, PathCommand, PathContour, Point } from "./geometry-types";
-import { format } from "./math";
 
 type PathPoint = Point;
 

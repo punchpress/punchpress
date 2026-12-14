@@ -16,6 +16,10 @@ import {
   editorDocumentSlice,
 } from "./document/editor-document-slice";
 import {
+  type EditorNodesSlice,
+  editorNodesSlice,
+} from "./document/editor-nodes-slice";
+import {
   type EditorOptionsClipboardSlice,
   editorOptionsClipboardSlice,
 } from "./document/editor-options-clipboard-slice";
@@ -58,10 +62,6 @@ import {
   type EditorNodeTreeSlice,
   editorNodeTreeSlice,
 } from "./nodes/editor-node-tree-slice";
-import {
-  type EditorNodesSlice,
-  editorNodesSlice,
-} from "./nodes/editor-nodes-slice";
 import {
   type EditorRasterSlice,
   editorRasterSlice,

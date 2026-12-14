@@ -5,27 +5,19 @@ import type {
   ShapeNodeDocument,
   TextNodeDocument,
 } from "@punchpress/punch-schema";
-import type { Effect } from "../../appearance/effects/effect-model";
-import type { MovableMask } from "../../appearance/masks/mask-move";
-import type { NodePatch } from "../../document/state/store/editor-store-types";
-import type { TextPathGuide } from "../../nodes/node-capabilities-types";
+import type { Effect, MovableMask } from "../../appearance";
+import type { NodePatch } from "../../document";
 import type {
   Bounds,
   Point,
   ResizeDirection,
   ResizeHandle,
+  TextPathGuide,
   TransformFrame,
-} from "../../nodes/primitives/geometry-types";
+} from "../../nodes";
 import type { SnapBounds, SnapTargets } from "../snapping/snap-targets";
 
-export interface AffineMatrix {
-  a: number;
-  b: number;
-  c: number;
-  d: number;
-  e: number;
-  f: number;
-}
+export type { AffineMatrix } from "../../affine-matrix";
 
 export interface TransformDragEvent {
   left: number;

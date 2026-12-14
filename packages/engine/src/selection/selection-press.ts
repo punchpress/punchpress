@@ -4,11 +4,11 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
-import type { Point } from "../nodes/primitives/geometry-types";
 import {
   getVectorChildPathNodes,
   getVectorPathComposition,
-} from "../nodes/vector/vector-path-composition";
+  type Point,
+} from "../nodes";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
 
 type SelectionPressIntent = "drag" | "exit-path-editing";

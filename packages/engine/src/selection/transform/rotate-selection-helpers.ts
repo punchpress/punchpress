@@ -1,7 +1,7 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { rotateEffects } from "../../appearance/effects/effect-transform";
+import { rotateEffects } from "../../appearance";
 import type { Editor } from "../../editor";
-import type { BoundsEdges } from "../../nodes/primitives/geometry-types";
+import type { BoundsEdges } from "../../nodes";
 import {
   getTransformNumber,
   getWorldRotateNodeUpdate,

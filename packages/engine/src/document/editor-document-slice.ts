@@ -6,6 +6,7 @@ import type {
   PunchSnapshot,
 } from "@punchpress/punch-schema";
 import { MAIN_LANE } from "@punchpress/store";
+import type { MaskPart } from "../appearance";
 import type { Editor } from "../editor";
 import {
   buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
@@ -22,6 +23,10 @@ import {
   serializeDocument as serializeEditorDocument,
   serializeDocumentAsync as serializeEditorDocumentAsync,
 } from "./document-actions";
+import {
+  getLayerThumbnail as getEditorLayerThumbnail,
+  type LayerThumbnail,
+} from "./layer-thumbnails";
 import { openImage as openEditorImage } from "./open-image";
 import { writeNodesToStore } from "./records/write-nodes";
 import {
@@ -55,6 +60,7 @@ export interface EditorDocumentSlice {
     nodeId?: string | null,
     options?: { metadata?: boolean; background?: string | null }
   ): Promise<string | null>;
+  getLayerThumbnail(nodeId: string, part?: MaskPart): LayerThumbnail | null;
   getSnapshot(): PunchSnapshot;
   readonly isDirty: boolean;
   loadDocument(contents: string): {
@@ -208,6 +214,10 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
   markDocumentSaved(checkpoint) {
     this.savedCheckpoint = checkpoint ?? this.createDocumentSaveCheckpoint();
     this.notifyDirtyStateChanged();
+  },
+
+  getLayerThumbnail(nodeId, part = "content") {
+    return getEditorLayerThumbnail(this, nodeId, part);
   },
 
   getSnapshot() {

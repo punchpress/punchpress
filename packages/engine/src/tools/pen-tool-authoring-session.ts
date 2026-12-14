@@ -1,10 +1,10 @@
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
-import type { Point } from "../nodes/primitives/geometry-types";
-import { createDefaultVectorContour } from "../nodes/vector/model";
 import {
+  createDefaultVectorContour,
   createOpenVectorContour,
+  type Point,
   reverseVectorContour,
-} from "../nodes/vector/vector-contour-operations";
+} from "../nodes";
 import { getSelectedEndpointContinuationTarget } from "./pen-existing-point-actions";
 import type { PenTool } from "./pen-tool";
 import type {

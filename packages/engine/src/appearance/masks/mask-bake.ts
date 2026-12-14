@@ -3,13 +3,13 @@ import type {
   LayerMaskDocument,
   NodeDocument,
 } from "@punchpress/punch-schema";
-import type { Editor } from "../../editor";
-import type { RasterHistoryPatch } from "../../raster/contracts";
 import {
   applyMatrixToPoint,
   invertMatrix,
   multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
+} from "../../affine-matrix";
+import type { Editor } from "../../editor";
+import type { RasterHistoryPatch } from "../../raster";
 import {
   decodeImagePixels,
   getPixelToLocal,

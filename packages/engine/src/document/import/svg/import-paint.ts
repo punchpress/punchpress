@@ -1,9 +1,5 @@
 import { parseColor } from "@punchpress/punch-schema";
-import type {
-  Appearance,
-  Paint,
-  StrokeLayer,
-} from "../../../appearance/appearance-types";
+import type { Appearance, Paint, StrokeLayer } from "../../../appearance";
 import {
   buildLinearGradient,
   getGradientStops,

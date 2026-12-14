@@ -1,27 +1,10 @@
-import {
-  type CommentAnchor,
-  COMMENTS_LANE,
-  type PunchRecord,
-} from "@punchpress/punch-schema";
+import { COMMENTS_LANE, type PunchRecord } from "@punchpress/punch-schema";
 import type { RecordsDiff } from "@punchpress/store";
+import type { CommentUiState } from "../../document";
 import type { Editor } from "../../editor";
 import { getLiveCommentThreads } from "./comment-store";
 
-export interface CommentUiState {
-  openThreadId: string | null;
-  pending: { anchor: CommentAnchor } | null;
-  regionDraft: { h: number; w: number; x: number; y: number } | null;
-  revision: number;
-  showResolved: boolean;
-}
-
-export const INITIAL_COMMENT_UI: CommentUiState = {
-  openThreadId: null,
-  pending: null,
-  regionDraft: null,
-  revision: 0,
-  showResolved: false,
-};
+export { type CommentUiState, INITIAL_COMMENT_UI } from "../../document";
 
 export const registerCommentUiSync = (editor: Editor) => {
   return editor.store.listen(({ changes }) => {

@@ -1,6 +1,5 @@
 import type paper from "paper";
-import { getGestureTolerancePx } from "../../nodes/primitives/pointer-distance";
-import { isVectorPathPointRole } from "../../nodes/vector/path-edit-interaction";
+import { getGestureTolerancePx, isVectorPathPointRole } from "../../nodes";
 import type { VectorPathPointRole } from "./types";
 
 const HIT_TEST_OPTIONS = {

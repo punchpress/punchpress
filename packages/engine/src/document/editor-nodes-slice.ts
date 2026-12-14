@@ -3,12 +3,19 @@ import {
   type NodeDocument,
   type ShapeKindDocument,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../editor";
+import {
+  beginNodePlacement as beginEditorNodePlacement,
+  type NodePlacementSession,
+  type Point,
+} from "../nodes";
 import {
   addEmptyLayer as addEditorEmptyLayer,
   bringToFront as bringEditorToFront,
   deleteNode as deleteEditorNode,
   deleteSelected as deleteEditorSelected,
   duplicate as duplicateEditorNodes,
+  duplicateForDrag as duplicateEditorNodesForDrag,
   groupSelected as groupEditorSelected,
   insertNodes as insertEditorNodes,
   moveNodeToParent as moveEditorNodeToParent,
@@ -20,21 +27,17 @@ import {
   updateNode as updateEditorNode,
   updateNodes as updateEditorNodes,
   updateSelectedNode as updateEditorSelectedNode,
-} from "../document/node-actions";
-import type {
-  FontDescriptorInput,
-  NodeUpdater,
-} from "../document/state/store/editor-store-types";
-import type { Editor } from "../editor";
+} from "./node-actions";
 import {
   addArtboardNode as addEditorArtboardNode,
   addShapeNode as addEditorShapeNode,
   addTextNode as addEditorTextNode,
   addVectorNode as addEditorVectorNode,
-} from "../tools/editing/editing-actions";
-import { beginNodePlacement as beginEditorNodePlacement } from "./placement/node-placement";
-import type { NodePlacementSession } from "./placement/shape-placement";
-import type { Point } from "./primitives/geometry-types";
+} from "./node-add-actions";
+import type {
+  FontDescriptorInput,
+  NodeUpdater,
+} from "./state/store/editor-store-types";
 
 export interface EditorNodesSlice {
   addArtboardNode(point?: Point): string | null;
@@ -49,6 +52,7 @@ export interface EditorNodesSlice {
   deleteNode(nodeId: string): void;
   deleteSelected(): void;
   duplicate(nodeId?: string): void;
+  duplicateForDrag(nodeId?: string): void;
   groupSelected(): void;
   insertNodes(
     nodes: NodeDocument[],
@@ -110,6 +114,10 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
 
   duplicate(nodeId) {
     duplicateEditorNodes(this, nodeId);
+  },
+
+  duplicateForDrag(nodeId) {
+    duplicateEditorNodesForDrag(this, nodeId);
   },
 
   groupSelected() {

@@ -4,15 +4,16 @@ import {
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import {
+  createDefaultNode,
+  createId,
   createNodeMap,
   getAncestorNodeIds,
   getChildIdsByParent,
   getNodeParentId,
   getSubtreeNodeIds,
   getTreeOrderedNodes,
-} from "../../../nodes/node-tree";
-import type { Point } from "../../../nodes/primitives/geometry-types";
-import { createDefaultNode, createId } from "../../../nodes/text/model";
+  type Point,
+} from "../../../nodes";
 import type {
   ClipboardContentInput,
   EditorStorePatch,

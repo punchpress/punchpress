@@ -1,11 +1,11 @@
 import type { Editor } from "../../editor";
-import type { Point } from "../../nodes/primitives/geometry-types";
 import {
+  estimateBounds,
+  getCirclePointAngleDeg,
   getLocalPointFromTransformFrame,
   getWorldPointFromTransformFrame,
-} from "../../nodes/primitives/rotation";
-import { getCirclePointAngleDeg } from "../../nodes/text/text-path";
-import { estimateBounds } from "../../nodes/text/warp-layout";
+  type Point,
+} from "../../nodes";
 import { getEditableGuideState } from "./text-path-edit-helpers";
 import type {
   EditableTextGuideState,

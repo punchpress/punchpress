@@ -1,7 +1,7 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
 import type { Editor } from "../../editor";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 
 export interface PathEditingPreviewState {
   contours: VectorContourDocument[];

@@ -1,12 +1,12 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { RasterPlaneLayer } from "../../raster/contracts";
 import {
   createEdgeMap,
   type EdgeMap,
-} from "../../raster/pixel-selection/edge-map";
-import type { SelectionPlane } from "../../raster/pixel-selection/plane";
-import { preparePlaneLayer } from "../../raster/pixel-selection/plane-layer";
+  preparePlaneLayer,
+  type RasterPlaneLayer,
+  type SelectionPlane,
+} from "../../raster";
 
 export const createPlaneEdgeMap = (
   editor: Editor,

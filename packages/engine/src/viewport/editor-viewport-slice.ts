@@ -1,6 +1,6 @@
-import type { EditorViewport } from "../document/state/store/editor-store-types";
+import type { EditorViewport } from "../document";
 import type { Editor } from "../editor";
-import type { BoundsEdges, Point } from "../nodes/primitives/geometry-types";
+import type { Bounds, BoundsEdges, Point } from "../nodes";
 import {
   beginContinuousZoom as beginEditorContinuousZoom,
   type ContinuousZoomEndReason,
@@ -28,6 +28,7 @@ import {
 } from "./viewport-move";
 import {
   getViewportCenter as getEditorViewportCenter,
+  getViewportWorldBounds as getEditorViewportWorldBounds,
   setViewport as setEditorViewport,
 } from "./viewport-queries";
 import { zoomViewportFromWheel as zoomEditorViewportFromWheel } from "./viewport-wheel-zoom";
@@ -52,6 +53,7 @@ export interface EditorViewportSlice {
   getContinuousZoomExactRenderRevision(): number;
   getViewportCenter(): Point | null;
   getViewportPresentationRevision(): number;
+  getViewportWorldBounds(): Bounds | null;
   interruptContinuousZoom(reason: ContinuousZoomEndReason): boolean;
   isApplyingViewport(): boolean;
   moveViewportTo(viewport: Partial<EditorViewport>): boolean;
@@ -232,6 +234,10 @@ export const editorViewportSlice: EditorViewportSlice & ThisType<Editor> = {
 
   getViewportCenter() {
     return getEditorViewportCenter(this);
+  },
+
+  getViewportWorldBounds() {
+    return getEditorViewportWorldBounds(this);
   },
 
   zoomViewportFromWheel(options) {

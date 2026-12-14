@@ -1,15 +1,15 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import type { SvgElement } from "../../appearance/appearance-elements";
-import type { Bounds } from "../../appearance/appearance-types";
-import type { HasTransform } from "../../nodes/primitives/geometry-types";
-import { format } from "../../nodes/primitives/math";
+import type { SvgElement } from "../../appearance";
+import { format } from "../../math";
 import {
+  type Bounds,
   getNodeRotation,
   getNodeScaleX,
   getNodeScaleY,
   getNodeX,
   getNodeY,
-} from "../../nodes/text/model";
+  type HasTransform,
+} from "../../nodes";
 import type { ExportContext } from "./export-context";
 
 export const getImageElement = (

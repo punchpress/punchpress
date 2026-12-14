@@ -3,7 +3,7 @@ import {
   type VectorNodeDocument,
   type VectorSegmentDocument,
 } from "@punchpress/punch-schema";
-import { createSolidAppearance } from "../../appearance/appearance-layers";
+import { createSolidAppearance } from "../../appearance";
 import { createId } from "../text/model";
 import type {
   ContourOwnedVectorNode,

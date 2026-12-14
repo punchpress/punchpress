@@ -1,4 +1,3 @@
-import { getLayerMaskSelection } from "../../appearance/masks/mask-selection";
 import type { RasterPoint } from "../contracts";
 import {
   deleteSelectionChannel,
@@ -23,6 +22,10 @@ import {
   requestEdit,
 } from "./generative-edit";
 import type { SelectionMode } from "./mask";
+import {
+  getLayerMaskSelection,
+  getSelectionCoverage as getPixelSelectionCoverage,
+} from "./mask-selection";
 import {
   copyPixels,
   createLayerFromSelection,
@@ -106,6 +109,10 @@ export class PixelSelectionManager extends PixelSelectionOperations {
 
   loadSelection(channelId: string, options?: LoadSelectionOptions) {
     return loadSelection(this.editor, channelId, options);
+  }
+
+  getSelectionCoverage(nodeId: string) {
+    return getPixelSelectionCoverage(this.editor, nodeId);
   }
 
   loadMask(

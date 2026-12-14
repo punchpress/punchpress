@@ -5,18 +5,16 @@ import type {
   VectorSegmentDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { PathEditingPointRef } from "../../nodes/node-capabilities-types";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
-import type {
-  Point,
-  TransformFrame,
-} from "../../nodes/primitives/geometry-types";
 import {
   getLocalPointFromTransformFrame,
   getNodeWorldTransform,
+  getPathNodeContours,
   getWorldPointFromTransformFrame,
+  type PathEditingPointRef,
+  type Point,
   rotateVector,
-} from "../../nodes/primitives/rotation";
+  type TransformFrame,
+} from "../../nodes";
 
 export const cloneHandle = (
   handle: VectorHandleDocument

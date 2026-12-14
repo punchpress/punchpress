@@ -1,5 +1,5 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { getMaskPlan, getPaintUnits } from "../../appearance/masks/mask-plan";
+import { getMaskPlan, getPaintUnits } from "../../appearance";
 import type { Editor } from "../../editor";
 import { buildNodeCapabilityGeometry } from "../node-capabilities";
 import {

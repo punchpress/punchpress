@@ -9,8 +9,7 @@ import {
 } from "@punchpress/punch-schema";
 import { compareIndexKeys, getIndexBetween } from "@punchpress/store";
 import type { Editor } from "../../editor";
-import { getTopmostArtboardAtPoint } from "../../nodes/artboard/artboard-hit-test";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+import { getTopmostArtboardAtPoint } from "../../nodes";
 import { importSvg } from "../import/svg/import-svg";
 import type { SvgImportResult } from "../import/svg/svg-import-types";
 
@@ -38,7 +37,7 @@ export const putSvgText = async (
       .map((asset) => editor.assets.uploadPixels(asset))
   );
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   const parentId =
     (point && getTopmostArtboardAtPoint(editor, point)?.id) || ROOT_PARENT_ID;
   const nodes = result.records.nodes.map((node) =>

@@ -1,7 +1,7 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { ensureResidentRasterSurface } from "../../tools/raster-stroke-runtime";
 import type { RasterPlaneLayer } from "../contracts";
+import { ensureResidentRasterSurface } from "../raster-stroke-helpers";
 import { getPlaneToSurfaceMatrix, type SelectionPlane } from "./plane";
 
 export const preparePlaneLayer = async (

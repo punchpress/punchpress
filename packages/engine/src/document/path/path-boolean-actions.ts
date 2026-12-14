@@ -1,11 +1,7 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createHeadlessPaperCompiler } from "../../nodes/primitives/headless-paper-compiler";
-import type {
-  PaperPathLike,
-  PaperScopeLike,
-} from "../../nodes/primitives/paper-types";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+import { createHeadlessPaperCompiler } from "../../headless-paper-compiler";
+import type { PaperPathLike, PaperScopeLike } from "../../nodes";
 import {
   createPaperItemFromSource,
   performBooleanOperation,
@@ -46,7 +42,7 @@ export const applyBooleanOperation = (
     return false;
   }
 
-  finishEditingIfNeeded(editor);
+  editor.finishEditingIfNeeded();
   editor.stopPathEditing();
 
   const resultNodes = paperCompiler.run((rawScope) => {

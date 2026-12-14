@@ -1,10 +1,14 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import { getAppearanceTargetNodeIds } from "../../appearance/appearance-commands";
-import { getNodeAppearance } from "../../appearance/node-appearance";
+import {
+  getAppearanceTargetNodeIds,
+  getNodeAppearance,
+} from "../../appearance";
 import type { Editor } from "../../editor";
-import { getShapeCornerRadiusSummary } from "../../nodes/shape/shape-engine";
-import { getPropertyDescriptor } from "../../selection/inspection/property-descriptors";
-import { getCachedSelectionPropertiesSnapshot } from "../../selection/inspection/selection-properties";
+import { getShapeCornerRadiusSummary } from "../../nodes";
+import {
+  getCachedSelectionPropertiesSnapshot,
+  getPropertyDescriptor,
+} from "../../selection";
 import type { OptionGroup, OptionSpec, OptionState } from "./option-types";
 
 const SELECTING_TOOLS = new Set(["pointer", "node"]);

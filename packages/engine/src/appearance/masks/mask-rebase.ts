@@ -1,6 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
+import { multiplyMatrix } from "../../affine-matrix";
 import type { Editor } from "../../editor";
-import { multiplyMatrix } from "../../selection/transform/node-transform-matrix";
 import { transformContours } from "./mask-link";
 import { isWholePixelShift, translation } from "./mask-matrices";
 import type { Matrix } from "./mask-plan";

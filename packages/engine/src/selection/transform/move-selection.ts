@@ -1,19 +1,22 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import {
+  carryMasks,
   getMovableMask,
   placeMovedMask,
-} from "../../appearance/masks/mask-move";
-import { carryMasks, translation } from "../../appearance/masks/mask-rebase";
-import { measurePerf } from "../../document/perf/perf-hooks";
-import { PERF_SPANS } from "../../document/perf/perf-labels";
+  translation,
+} from "../../appearance";
 import type { Editor } from "../../editor";
+import { round } from "../../math";
 import {
+  type Bounds,
   getDescendantLeafNodeIds,
+  getNodeX,
+  getNodeY,
   isArtboardNode,
-} from "../../nodes/node-tree";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
-import { round } from "../../nodes/primitives/math";
-import { getNodeX, getNodeY } from "../../nodes/text/model";
+  type Point,
+} from "../../nodes";
+import { measurePerf } from "../../perf-hooks";
+import { PERF_SPANS } from "../../perf-labels";
 import { getUnionSnapBounds } from "../snapping/snap-targets";
 import { getAbsoluteMoveDelta } from "./move-selection-helpers";
 import {

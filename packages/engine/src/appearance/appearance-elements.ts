@@ -1,4 +1,4 @@
-import { format } from "../nodes/primitives/math";
+import { format } from "../math";
 import {
   addClip,
   addMask,

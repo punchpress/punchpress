@@ -1,7 +1,7 @@
-import { commitOpenOptionScrub } from "../document/options/set-option";
-import { measurePerf } from "../document/perf/perf-hooks";
-import { PERF_SPANS } from "../document/perf/perf-labels";
+import { commitOpenOptionScrub } from "../document";
 import type { Editor } from "../editor";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
 import type { HistoryEffect } from "./history-manager";
 
 export interface EditorHistorySlice {

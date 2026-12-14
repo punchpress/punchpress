@@ -1,21 +1,17 @@
 import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { buildNodeCapabilityGeometry } from "../../nodes/node-capabilities";
-import type { Point } from "../../nodes/primitives/geometry-types";
-import { clamp, round } from "../../nodes/primitives/math";
-import {
-  getLocalPointFromTransformFrame,
-  getNodeTransformForPinnedWorldPoint,
-} from "../../nodes/primitives/rotation";
+import { clamp, round } from "../../math";
 import {
   ARCH_BEND_LIMIT,
+  buildNodeCapabilityGeometry,
+  getCirclePointAngleDeg,
+  getLocalPointFromTransformFrame,
+  getNodeTransformForPinnedWorldPoint,
+  normalizeLoop,
+  type Point,
   WAVE_CYCLES_MAX,
   WAVE_CYCLES_MIN,
-} from "../../nodes/text/model";
-import {
-  getCirclePointAngleDeg,
-  normalizeLoop,
-} from "../../nodes/text/text-path";
+} from "../../nodes";
 import {
   getEditableGuideState,
   getPinnedRenderCenterTransform,

@@ -1,8 +1,5 @@
+import { applyMatrixToPoint, multiplyMatrix } from "../../affine-matrix";
 import type { Editor } from "../../editor";
-import {
-  applyMatrixToPoint,
-  multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
 import type { RasterPoint } from "../contracts";
 import {
   type AffineMatrix,

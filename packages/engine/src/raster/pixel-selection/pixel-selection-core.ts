@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { isPixelSelectionTool } from "../../tools/selection/selection-gesture";
+import type { Tool } from "../../tools";
 import type { RasterPoint } from "../contracts";
 import { ColorRangeSession } from "./color-range-session";
 import { contoursToSvgPath, traceMaskContours } from "./contour";
@@ -21,6 +21,7 @@ import {
   resolveSelectionPlaneAtPoint,
   type SelectionPlane,
 } from "./plane";
+import { isPixelSelectionTool } from "./selection-tool-settings";
 
 export class PixelSelectionCore {
   readonly colorRange: ColorRangeSession;
@@ -32,9 +33,9 @@ export class PixelSelectionCore {
   readonly quickMask: PixelSelectionQuickMask;
   readonly transform: PixelSelectionTransform;
 
-  constructor(editor: Editor) {
+  constructor(editor: Editor, colorRangeSampler: Tool | null = null) {
     this.editor = editor;
-    this.colorRange = new ColorRangeSession(editor);
+    this.colorRange = new ColorRangeSession(editor, colorRangeSampler);
     this.quickMask = new PixelSelectionQuickMask(editor);
     this.transform = new PixelSelectionTransform(editor);
     editor.sessionStore.subscribe((next, previous) => {

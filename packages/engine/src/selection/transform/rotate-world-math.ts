@@ -1,12 +1,13 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import type { Bounds, Point } from "../../nodes/primitives/geometry-types";
-import { round } from "../../nodes/primitives/math";
+import { round } from "../../math";
 import {
+  type Bounds,
   getLocalBoundsCenter,
   getRotatedNodeUpdate,
+  type Point,
   rotatePointAround,
-} from "../../nodes/primitives/rotation";
+} from "../../nodes";
 import {
   applyMatrixToPoint,
   getMatrixRotation,

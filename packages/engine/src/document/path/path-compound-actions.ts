@@ -4,14 +4,13 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getPathNodeContours } from "../../nodes/path/path-contours";
-import { createDefaultVectorContainerNode } from "../../nodes/vector/model";
 import {
+  createDefaultVectorContainerNode,
+  getPathNodeContours,
   getVectorChildPathNodes,
   getVectorPathComposition,
   isBooleanPathComposition,
-} from "../../nodes/vector/vector-path-composition";
-import { finishEditingIfNeeded } from "../../tools/editing/editing-actions";
+} from "../../nodes";
 
 const hasSameParent = (pathNodes: readonly PathNodeDocument[]) => {
   const firstParentId = pathNodes[0]?.parentId;
@@ -148,7 +147,7 @@ export const makeCompoundPath = (
   const pathNodes = getCompoundablePathSelection(editor, nodeIds);
 
   if (pathNodes) {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
 
     editor.run(() => {
       if (isVectorParent(editor, pathNodes[0].parentId)) {
@@ -216,7 +215,7 @@ export const releaseCompoundPath = (
   const pathSelection = getReleasablePathSelection(editor, nodeIds);
 
   if (pathSelection) {
-    finishEditingIfNeeded(editor);
+    editor.finishEditingIfNeeded();
 
     editor.run(() => {
       if (pathSelection.vectorNode?.compoundWrapper) {

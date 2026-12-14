@@ -5,17 +5,15 @@ import {
 } from "@punchpress/punch-schema";
 import {
   createDefaultArtboardNode,
-  getNextArtboardName,
-} from "../../../nodes/artboard/model";
-import {
   createDefaultEmptyNode,
+  createDefaultNode,
+  createDefaultPathNode,
+  createDefaultShapeNode,
+  getNextArtboardName,
   getNextLayerName,
-} from "../../../nodes/empty/model";
-import { createDefaultPathNode } from "../../../nodes/path/model";
-import { normalizePathNodeContours } from "../../../nodes/path/path-contours";
-import type { Point } from "../../../nodes/primitives/geometry-types";
-import { createDefaultShapeNode } from "../../../nodes/shape/model";
-import { createDefaultNode } from "../../../nodes/text/model";
+  normalizePathNodeContours,
+  type Point,
+} from "../../../nodes";
 import type {
   AddNodeOptions,
   EditorStoreSet,

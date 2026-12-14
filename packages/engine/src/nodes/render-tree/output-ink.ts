@@ -1,13 +1,14 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
-import type { Bounds } from "../../appearance/appearance-types";
-import { getEffectRegion } from "../../appearance/effects/effect-filter";
-import { getLeafEffectInk } from "../../appearance/effects/effect-ink";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
-import { getLeafEffectPresentation } from "../../appearance/effects/effect-owner";
+import {
+  getEffectRegion,
+  getLeafEffectInk,
+  getLeafEffectPresentation,
+  getNodeEffects,
+} from "../../appearance";
 import type { Editor } from "../../editor";
 import { getNodeFrameFromGeometry } from "../node-capabilities";
 import type { NodeRenderGeometry } from "../node-capabilities-types";
-import type { HasTransform } from "../primitives/geometry-types";
+import type { Bounds, HasTransform } from "../primitives/geometry-types";
 import { getNodeRotation, getNodeScaleX, getNodeScaleY } from "../text/model";
 
 export interface InkSource {

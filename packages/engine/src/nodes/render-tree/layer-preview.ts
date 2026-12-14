@@ -1,8 +1,10 @@
-import type { Bounds } from "../../appearance/appearance-types";
-import type { EffectPresentation } from "../../appearance/effects/effect-filter";
-import { getNodeEffects } from "../../appearance/effects/effect-model";
-import { scaleEffects } from "../../appearance/effects/effect-transform";
+import {
+  type EffectPresentation,
+  getNodeEffects,
+  scaleEffects,
+} from "../../appearance";
 import type { Editor } from "../../editor";
+import type { Bounds } from "../primitives/geometry-types";
 import { unionBounds } from "./output-ink";
 
 interface LayerDragPreview {

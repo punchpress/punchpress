@@ -1,18 +1,14 @@
-import type {
-  RasterOperation,
-  RasterPoint,
-  RasterStrokeSettings,
-} from "../raster/contracts";
-import { getRasterStrokeReach } from "../raster/settings";
-import { clipRasterSegmentToTarget } from "../raster/stroke";
 import {
+  clipRasterSegmentToTarget,
+  getLockedTargetProjection,
+  getRasterStrokeReach,
+  type ManagedRasterStrokeSession,
+  type RasterOperation,
+  type RasterPoint,
+  type RasterStrokeSettings,
   type RasterTargetState,
   resolveBrushTargetState,
-} from "./brush-target";
-import {
-  getLockedTargetProjection,
-  type ManagedRasterStrokeSession,
-} from "./raster-stroke-helpers";
+} from "../raster";
 import type { RasterStrokeSessionHost } from "./stable-raster-stroke-helpers";
 import { StableRasterStrokeSession } from "./stable-raster-stroke-session";
 

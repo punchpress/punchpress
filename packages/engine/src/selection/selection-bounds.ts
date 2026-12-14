@@ -1,7 +1,7 @@
-import { measurePerf } from "../document/perf/perf-hooks";
-import { PERF_SPANS } from "../document/perf/perf-labels";
 import type { Editor } from "../editor";
-import type { Bounds } from "../nodes/primitives/geometry-types";
+import type { Bounds } from "../nodes";
+import { measurePerf } from "../perf-hooks";
+import { PERF_SPANS } from "../perf-labels";
 
 const getSelectionBoundsCache = (editor: Editor): Map<string, Bounds> => {
   if (

@@ -4,22 +4,21 @@ import type {
   VectorMaskDocument,
 } from "@punchpress/punch-schema";
 import {
-  type DropShadow,
-  getNodeEffects,
-} from "../../appearance/effects/effect-model";
-import { getMaskPlan, type Matrix } from "../../appearance/masks/mask-plan";
-import { getContentScale } from "../../appearance/masks/mask-rebase";
-import {
-  getContentMatrix,
-  getMaskMatrix,
-} from "../../appearance/masks/mask-space";
-import { getVectorMaskPathData } from "../../appearance/masks/vector-mask";
-import type { Editor } from "../../editor";
-import {
   getNodeLocalMatrix,
   IDENTITY_MATRIX,
   multiplyMatrix,
-} from "../../selection/transform/node-transform-matrix";
+} from "../../affine-matrix";
+import {
+  type DropShadow,
+  getContentMatrix,
+  getContentScale,
+  getMaskMatrix,
+  getMaskPlan,
+  getNodeEffects,
+  getVectorMaskPathData,
+  type Matrix,
+} from "../../appearance";
+import type { Editor } from "../../editor";
 import type { NodeRenderGeometry } from "../node-capabilities-types";
 import type {
   CompositeContent,

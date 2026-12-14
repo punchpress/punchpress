@@ -35,6 +35,7 @@ import { NodeTool } from "./tools/node-tool";
 import { PenTool } from "./tools/pen-tool";
 import { PointerTool } from "./tools/pointer-tool";
 import { RasterStrokeRuntime } from "./tools/raster-stroke-runtime";
+import { ColorRangeSamplerTool } from "./tools/selection/color-range-sampler-tool";
 import { LassoTool } from "./tools/selection/lasso-tool";
 import { MagicWandTool } from "./tools/selection/magic-wand-tool";
 import { MarqueeTool } from "./tools/selection/marquee-tool";
@@ -132,7 +133,10 @@ export const initializeEditorInstance = (
   editor.rasterResizeOperations = new Map();
   editor.rasterResizeStates = new Map();
   editor.rasterStrokeRuntime = new RasterStrokeRuntime(editor);
-  editor.pixelSelection = new PixelSelectionManager(editor);
+  editor.pixelSelection = new PixelSelectionManager(
+    editor,
+    new ColorRangeSamplerTool(editor)
+  );
   editor.pixelSelectionHost = pixelSelectionHost;
   editor.maskSurfaces = new MaskSurfaces();
   editor.rasterCheckpoints = new RasterCheckpoints(editor);
