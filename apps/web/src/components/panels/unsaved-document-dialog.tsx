@@ -73,10 +73,7 @@ export const UnsavedDocumentDialog = ({
           <DialogTitle>{dialogContent.title}</DialogTitle>
           <DialogDescription>{dialogContent.description}</DialogDescription>
         </DialogHeader>
-        <DialogFooter
-          className="sm:items-center sm:justify-between"
-          variant="bare"
-        >
+        <DialogFooter className="sm:items-center sm:justify-between">
           <Button
             onClick={() => onChoice("cancel")}
             size="chrome"

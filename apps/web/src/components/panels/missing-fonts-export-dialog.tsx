@@ -56,7 +56,7 @@ export const MissingFontsExportDialog = ({
             </AlertDescription>
           </Alert>
         </DialogPanel>
-        <DialogFooter variant="bare">
+        <DialogFooter>
           <Button
             onClick={() => onOpenChange(false)}
             size="chrome"

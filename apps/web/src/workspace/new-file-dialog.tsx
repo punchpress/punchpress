@@ -201,7 +201,7 @@ export const NewFileDialog = ({
           </div>
         </DialogPanel>
 
-        <DialogFooter variant="bare">
+        <DialogFooter>
           <Button
             onClick={() => onOpenChange(false)}
             size="chrome"

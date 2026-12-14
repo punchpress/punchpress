@@ -18,10 +18,6 @@ export type DialogPopupProps = BaseDialogPrimitive.Popup.Props & {
   viewportClassName?: string;
 };
 
-export type DialogFooterProps = ComponentPropsWithoutRef<"div"> & {
-  variant?: "default" | "bare";
-};
-
 export type DialogPromptActionsProps = {
   onCancel: () => void;
   disabled?: boolean;

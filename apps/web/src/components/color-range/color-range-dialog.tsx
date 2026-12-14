@@ -120,7 +120,7 @@ export const ColorRangeDialog = () => {
             </div>
           </DialogPanel>
         ) : null}
-        <DialogFooter variant="bare">
+        <DialogFooter>
           <Button onClick={() => colorRange.close()} variant="outline">
             Cancel
           </Button>

@@ -4,7 +4,6 @@ import { Dialog as BaseDialogPrimitive } from "@base-ui/react/dialog";
 import type { ComponentPropsWithoutRef } from "react";
 import { Button } from "@/components/ui/button";
 import type {
-  DialogFooterProps,
   DialogPanelProps,
   DialogPromptActionsProps,
 } from "@/components/ui/dialog-types";
@@ -29,17 +28,12 @@ export function DialogHeader({
 
 export function DialogFooter({
   className = "",
-  variant = "default",
   ...props
-}: DialogFooterProps) {
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 px-(--dialog-pad) sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--dialog-radius)-1px)]",
-        variant === "default" &&
-          "border-t bg-muted/72 py-[calc(var(--dialog-pad)*0.75)]",
-        variant === "bare" &&
-          "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-[calc(var(--dialog-pad)/2)] pt-(--dialog-pad) pb-(--dialog-pad)",
+        "flex flex-col-reverse gap-2 p-(--dialog-pad) in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-[calc(var(--dialog-pad)/2)] sm:flex-row sm:justify-end",
         className
       )}
       data-slot="dialog-footer"
@@ -54,7 +48,7 @@ export function DialogPromptActions({
   children = null,
 }: DialogPromptActionsProps) {
   return (
-    <DialogFooter className="flex-row flex-wrap justify-end" variant="bare">
+    <DialogFooter className="flex-row flex-wrap justify-end">
       {children}
       <Button onClick={onCancel} type="button" variant="outline">
         Cancel
@@ -107,7 +101,7 @@ export function DialogPanel({
     <ScrollArea scrollFade={scrollFade}>
       <div
         className={cn(
-          "p-(--dialog-pad) in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
+          "p-(--dialog-pad) in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer])]:pb-1",
           className
         )}
         data-slot="dialog-panel"

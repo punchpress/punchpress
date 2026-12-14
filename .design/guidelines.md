@@ -66,7 +66,8 @@ controls, and `--surface-radius` (8px) for floating surfaces.
 - `PopoverContent` pads with `--popover-pad`; `variant="flush"` drops it for
   popups with edge-to-edge sections. `PopoverTitle` is a section header.
 - Tooltips are 20px, 11px text; dialogs use `--dialog-radius`, `--dialog-pad`,
-  a 13px title, and `chrome` footer buttons.
+  a 13px title, and `chrome` footer buttons. `DialogFooter` shares the dialog
+  background and uses spacing alone to separate actions from the content.
 - The selection toolbar (the `Toolbar` primitive) and the Studio tool rail and
   zoom dock (`Rail`) share the `--toolbar-radius` surface, `--toolbar-pad`, and
   28px `icon-toolbar` buttons (`toolbar` for text actions).

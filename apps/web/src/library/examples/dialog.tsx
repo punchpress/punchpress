@@ -20,7 +20,7 @@ export const Example = () => (
           This sample leaves your documents untouched.
         </DialogDescription>
       </DialogHeader>
-      <DialogFooter variant="bare">
+      <DialogFooter>
         <Button render={<DialogClose />} variant="outline">
           Cancel
         </Button>

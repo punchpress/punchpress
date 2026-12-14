@@ -74,7 +74,7 @@ export const MergeCurvesProvider = ({
               appearance.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter variant="bare">
+          <DialogFooter>
             <Button
               onClick={() => setPendingMerge(null)}
               size="chrome"
