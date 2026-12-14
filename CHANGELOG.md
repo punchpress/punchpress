@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.15.1 - 2026-12-14
+
+- Your artwork now reaches the top of the editor. Only the tabs and controls cover the canvas.
+- On Home, recent designs fade into a grain texture as you scroll past the search field.
+- Drag the window from the empty space on either side of Search.
+
 ## v0.15.0 - 2026-12-14
 
 - PunchPress opens on the Light Table. Press / to search recent designs or drag the date ruler on the right to browse older work.
