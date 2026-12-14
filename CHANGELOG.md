@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.14.2 - 2026-12-14
+
+- A rounded blue bar now shows download progress when you check for updates. It fills smoothly unless Reduce Motion is on.
+- The update and What’s new dialogs no longer show a gray strip behind the buttons.
+
 ## v0.14.1 - 2026-12-14
 
 - A halo of colorful squares shows which artboards an agent is working on. The squares stay outside your artwork and disappear when the agent finishes.
