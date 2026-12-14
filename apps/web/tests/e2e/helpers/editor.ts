@@ -11,23 +11,14 @@ const TEST_FONT_PATH = TEST_FONT_PATHS.find((candidate) =>
   existsSync(candidate)
 );
 const TEST_FONT_BYTES = TEST_FONT_PATH ? [...readFileSync(TEST_FONT_PATH)] : [];
-const TEST_FONT_DESCRIPTOR = TEST_FONT_PATH?.toLowerCase().includes("dejavu")
-  ? {
-      family: "DejaVu Sans",
-      fullName: "DejaVu Sans",
-      id: "dejavusans",
-      postscriptName: "DejaVuSans",
-      style: "Book",
-    }
-  : {
-      family: "Arial",
-      fullName: "Arial",
-      id: "arialmt",
-      postscriptName: "ArialMT",
-      style: "Regular",
-    };
 const TEST_FONT_DESCRIPTORS = [
-  TEST_FONT_DESCRIPTOR,
+  {
+    family: "Arial",
+    fullName: "Arial",
+    id: "arialmt",
+    postscriptName: "ArialMT",
+    style: "Regular",
+  },
   {
     family: "PunchPress Sans",
     fullName: "PunchPress Sans",
