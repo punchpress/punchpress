@@ -3,13 +3,13 @@ import { createRuleHarness } from "../test/harness.ts";
 const rule = createRuleHarness("punchpress/no-comments");
 
 rule.invalid(
-  "forbids line comments in new product source files",
+  "forbids line comments in product source files",
   "// explain what this does\nexport const value = 1;\n",
   { filename: "packages/engine/src/new-module.ts" }
 );
 
 rule.invalid(
-  "forbids block comments in new product source files",
+  "forbids block comments in product source files",
   "/* block comment */\nexport const value = 1;\n",
   { filename: "apps/web/src/new-module.ts" }
 );
@@ -42,30 +42,4 @@ rule.valid(
   "allows comments in test files",
   "// arrange the fixture\nexport const value = 1;\n",
   { filename: "packages/engine/src/new-module.test.ts" }
-);
-
-rule.valid(
-  "allows existing comments up to the ratcheted line ceiling",
-  "// line one\n// line two\nexport const value = 1;\n",
-  {
-    filename: "packages/engine/src/legacy.ts",
-    ratchets: {
-      noComments: {
-        "packages/engine/src/legacy.ts": 2,
-      },
-    },
-  }
-);
-
-rule.invalid(
-  "forbids adding comment lines beyond the ratcheted ceiling",
-  "// line one\n// line two\n// line three\nexport const value = 1;\n",
-  {
-    filename: "packages/engine/src/legacy.ts",
-    ratchets: {
-      noComments: {
-        "packages/engine/src/legacy.ts": 2,
-      },
-    },
-  }
 );

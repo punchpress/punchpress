@@ -4,7 +4,6 @@ import {
   isWebComponentFile,
   toRepoRelativePath,
 } from "../paths.ts";
-import { loadRatchets } from "../ratchets.ts";
 
 const unwrapCallee = (callee: any): any =>
   callee?.type === "ChainExpression" ? callee.expression : callee;
@@ -32,23 +31,13 @@ export default defineRule({
       return {};
     }
 
-    const ceiling = loadRatchets().useEffectInComponents[repoPath] ?? 0;
-    const calls: any[] = [];
-
     return {
       CallExpression(node: any) {
         if (isUseEffectCall(node.callee)) {
-          calls.push(node);
-        }
-      },
-      "Program:exit"() {
-        if (calls.length <= ceiling) {
-          return;
-        }
-        for (const callNode of calls.slice(ceiling)) {
           context.report({
-            message: `UI components must not call useEffect (${calls.length} call(s), ceiling ${ceiling}). Move effects into apps/web/src/editor-react/ or apps/web/src/platform/.`,
-            node: callNode.callee,
+            message:
+              "UI components must not call useEffect. Move effects into apps/web/src/editor-react/ or apps/web/src/platform/.",
+            node: node.callee,
           });
         }
       },
