@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.14.1 - 2026-12-14
+
+- A halo of colorful squares shows which artboards an agent is working on. The squares stay outside your artwork and disappear when the agent finishes.
+- Follow an agent’s cursor as it glides between layers and turns to point where it’s going. Other people’s cursors move more smoothly, too.
+- Turn on Reduce Motion in macOS to keep the halo still and skip cursor animations.
+
 ## v0.14.0 - 2026-12-14
 
 - A blue dot on the PunchPress logo replaces the restart prompt. Your tabs and the Export button stay put.
