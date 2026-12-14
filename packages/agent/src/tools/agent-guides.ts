@@ -7,6 +7,7 @@ import {
 
 export const AGENT_INSTRUCTIONS = `Punch Press is a design canvas for print. A document holds frames (artboards, usually 4500x5400 px print files) and nodes inside them: text, shape, group, path, vector and image. Use place_svg for editable illustration, place_image for pixels, and effects for shadows on live text.
 Start with read_document. Write with edit: one call per batch of related changes, ops applied atomically and in order. Node ids are stable; keep them across calls.
+duplicate_frame copies a design and returns an old-to-new idMap.
 Coordinates are frame-local px. A node's x/y is its own origin (images and frames: top-left; text and shapes: center); read_nodes and read_selection take detail "summary" for layout (bounds and conservative inkBounds including effects, before ancestor clipping). Omit detail for complete editable records.
 Look with get_screenshot after a batch and once before finishing. Call finish_working when done. The person may be editing at the same time; your writes never enter their undo history.
 The person leaves feedback as numbered comment threads: read_comments, then answer_comment with status "fixing" while you work and "fixed" when done (the person resolves). write_comment starts a thread for them.
@@ -17,6 +18,8 @@ export const AGENT_GUIDES = {
 Each op is an object in \`ops\`. Omitted parentId = the target frame (\`frame\` argument, else the frame holding the selection, else the only frame).
 
 create frame:  {"op":"create","node":{"type":"frame","name":"Front","width":4500,"height":5400,"background":"#ffffff"}}  (x/y default: right of the last frame)
+duplicate:     {"op":"duplicate_frame","frame":"front","id":"variant","name":"Alternate"}  (source frame defaults to the target; optional canvas x/y default to right of all frames at source y)
+               The edit result lists duplicates in op order: {frameId, idMap} for each copy, including the frame and every descendant. Assets are shared. Use the new frame id in this batch or its mapped layer ids in the next.
 create text:   {"op":"create","node":{"type":"text","id":"title","text":"HELLO","x":2250,"y":900,"fontSize":420,"font":{"family":"Inter","style":"Bold"},"fill":"#111111"}}
                optional: tracking (1/1000 em), rotation, opacity, warp {"kind":"arch","bend":0.4} | {"kind":"wave","amplitude":24,"cycles":1} | {"kind":"slant","rise":-120} | {"kind":"circle",...}, appearance (full fill/stroke stack)
                arch bend moves the middle of the line by bend × half the text height (-2..2): 0.4 is gentle, 1 is a clear arch, negative arches upward. A long one-line title needs ~1 to read as curved.

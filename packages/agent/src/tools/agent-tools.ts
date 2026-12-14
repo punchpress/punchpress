@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { applyAgentEdit } from "../edit/apply-agent-edit";
 import { fetchImageWithGlobalFetch } from "../edit/load-image";
+import { duplicateFrameInput } from "../edit/op-schema";
 import { finishWorking, markWorking } from "../presence/agent-presence";
 import { readDocument, readNodes, readSelection } from "../read/read-document";
 import { AGENT_GUIDES, getOptionsGuide } from "./agent-guides";
@@ -64,34 +65,27 @@ export const agentTools = {
     run: ({ session }: ToolCall, args: { detail?: "summary" | "full" }) =>
       json(readSelection(session, args.detail)),
   },
+  duplicate_frame: {
+    description:
+      "Copy a frame and all its layers with fresh ids and shared assets. Returns frameId and idMap (original to copy) for edits. Also available as a duplicate_frame op inside edit.",
+    input: duplicateFrameInput,
+    run: async (call: ToolCall, args: z.infer<typeof duplicateFrameInput>) => {
+      const result = await runEdit(call, {
+        frame: args.frame,
+        ops: [{ ...args, op: "duplicate_frame" }],
+      });
+      return json(result.duplicates?.[0]);
+    },
+  },
   edit: {
     description:
-      "Apply typed ops atomically: create (frame/text/shape/group), update, delete, move, place_svg (editable paths), place_image. Use effects for native drop shadows and outline for outside strokes. Ops run in order and may reference ids created earlier in the batch. Any failure applies nothing and names the op. Writes never enter the person's undo history. Read the `ops` guide for every field.",
+      "Apply typed ops atomically: create (frame/text/shape/group), duplicate_frame, update, delete, move, place_svg (editable paths), place_image. Use effects for native drop shadows and outline for outside strokes. Ops run in order and may reference ids created earlier in the batch. Any failure applies nothing and names the op. Writes never enter the person's undo history. Read the `ops` guide for every field.",
     input: z.object({
       ...target,
       ops: z.array(z.record(z.string(), z.unknown())).min(1),
     }),
-    run: async (
-      { host, session }: ToolCall,
-      args: { frame?: string; ops: unknown[] }
-    ) => {
-      const { editor } = session;
-      const result = await applyAgentEdit(
-        {
-          fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch,
-          fonts: listAgentFonts(host, editor),
-          isOpen: () => host.isOpen?.(editor) ?? true,
-          session,
-        },
-        {
-          frameId: resolveFrameId(session, args.frame, { optional: true }),
-          ops: args.ops,
-        }
-      );
-      return "error" in result
-        ? error(`Op ${result.opIndex}: ${result.error}`)
-        : json(result);
-    },
+    run: async (call: ToolCall, args: { frame?: string; ops: unknown[] }) =>
+      json(await runEdit(call, args)),
   },
   ...renderTools,
   start_working: {
@@ -146,3 +140,25 @@ export const agentTools = {
 } as const;
 
 export type AgentToolName = keyof typeof agentTools;
+
+const runEdit = async (
+  { host, session }: ToolCall,
+  args: { frame?: string; ops: unknown[] }
+) => {
+  const { editor } = session;
+  const result = await applyAgentEdit(
+    {
+      fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch,
+      fonts: listAgentFonts(host, editor),
+      isOpen: () => host.isOpen?.(editor) ?? true,
+      session,
+    },
+    {
+      frameId: resolveFrameId(session, args.frame, { optional: true }),
+      ops: args.ops,
+    }
+  );
+  return "error" in result
+    ? error(`Op ${result.opIndex}: ${result.error}`)
+    : result;
+};

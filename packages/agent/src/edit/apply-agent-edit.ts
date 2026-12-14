@@ -8,6 +8,7 @@ import {
 import { areRecordsEqual } from "@punchpress/store";
 import type { AgentContext } from "../agent-context";
 import { walkPresence } from "../presence/agent-presence";
+import { copyEditedMasks, type FrameDuplicate } from "./duplicate-frame";
 import { loadImage } from "./load-image";
 import { opHandlers } from "./node-ops";
 import { type AgentOp, agentOpSchema } from "./op-schema";
@@ -15,7 +16,13 @@ import { prepareSvg, type PreparedSvg } from "./place-svg";
 import { AgentOpError, WorkingCopy } from "./working-copy";
 
 export type AgentEditResult =
-  | { ok: true; created: string[]; updated: string[]; deleted: string[] }
+  | {
+      ok: true;
+      created: string[];
+      updated: string[];
+      deleted: string[];
+      duplicates?: FrameDuplicate[];
+    }
   | { ok: false; opIndex: number; error: string };
 
 const IDLE_TIMEOUT_MS = 5000;
@@ -87,12 +94,14 @@ export const applyAgentEdit = async (
 
   const before = editor.store.getRecords();
   const copy = new WorkingCopy(before);
+  const duplicates: FrameDuplicate[] = [];
   const touched = new Set<string>();
 
   for (const [opIndex, op] of ops.entries()) {
     try {
       const ctx = {
         copy,
+        duplicates,
         defaultFont: editor.nodes.fonts.getDefault(),
         defaultParentId: input.frameId ?? "root",
         fonts: context.fonts,
@@ -114,6 +123,7 @@ export const applyAgentEdit = async (
   session.commit(() => {
     editor.store.put(diff.puts);
     editor.store.remove(diff.removed);
+    for (const { idMap } of duplicates) copyEditedMasks(editor, copy, idMap);
   });
 
   for (const record of diff.puts) {
@@ -151,6 +161,7 @@ export const applyAgentEdit = async (
 
   return {
     created,
+    ...(duplicates.length ? { duplicates } : {}),
     deleted: diff.removed.filter((id) => before[id]?.typeName === "node"),
     ok: true,
     updated: diff.puts

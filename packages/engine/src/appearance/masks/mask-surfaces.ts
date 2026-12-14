@@ -117,7 +117,7 @@ export class MaskSurfaces {
       return;
     }
 
-    const copy = { bounds: { ...plane.bounds }, data: plane.data.slice() };
+    const copy = { bounds: { ...targetMask.bounds }, data: plane.data.slice() };
 
     this.edits.set(copy.data, edits);
     this.install(targetId, targetMask, copy);

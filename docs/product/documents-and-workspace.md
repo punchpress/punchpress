@@ -88,6 +88,9 @@ document semantics:
   (up to 4 shadows/extrusions + outline), place inline SVG groups (strict
   rejection of import issues/text/images), and preview alternate screenshot
   backgrounds without mutating document state or history.
+- **Design variations (MCP):** `duplicate_frame` copies an artboard with its layer order, styling and image
+  assets intact. The result maps each original layer ID to its editable copy.
+  Agents can also duplicate frames inside an atomic `edit` batch.
 
 ## Related
 

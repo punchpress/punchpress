@@ -1,5 +1,6 @@
 import {
   createDefaultImageNode,
+  translateFrameChild,
   getScaledImageNodeUpdate,
 } from "@punchpress/engine";
 import { type NodeRecord, ROOT_PARENT_ID } from "@punchpress/punch-schema";
@@ -11,6 +12,7 @@ import {
   withFill,
   withOutline,
 } from "./create-node";
+import { duplicateFrame } from "./duplicate-frame";
 import type { AgentOp } from "./op-schema";
 import { parseOptionFields } from "./option-fields";
 import { placeSvg } from "./place-svg";
@@ -38,6 +40,7 @@ export const opHandlers: {
     ctx: OpContext
   ) => string[];
 } = {
+  duplicate_frame: duplicateFrame,
   create: (op, ctx) => [createNode(op.node, ctx)],
   delete: (op, { copy }) => {
     for (const nodeId of op.ids) {
@@ -212,17 +215,7 @@ const shiftDescendants = (
 ) => {
   if (dx === 0 && dy === 0) return;
   for (const nodeId of copy.descendants(frameId)) {
-    const node = copy.node(nodeId) as any;
-    if (node.transform) {
-      copy.put({
-        ...node,
-        transform: {
-          ...node.transform,
-          x: node.transform.x + dx,
-          y: node.transform.y + dy,
-        },
-      });
-    }
+    copy.put(translateFrameChild(copy.node(nodeId), dx, dy));
   }
 };
 

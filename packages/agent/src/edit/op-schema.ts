@@ -147,7 +147,26 @@ const imageSource = z.union([
   z.object({ assetId: z.string().startsWith("asset:") }),
 ]);
 
+export const duplicateFrameInput = z
+  .object({
+    frame: id
+      .optional()
+      .describe("Source frame. Defaults to the target frame."),
+    id: id.optional().describe("New frame id. Generated when omitted."),
+    name: z.string().optional(),
+    x: z
+      .number()
+      .optional()
+      .describe("Canvas left. Defaults to right of the last frame."),
+    y: z
+      .number()
+      .optional()
+      .describe("Canvas top. Defaults to the source's top."),
+  })
+  .strict();
+
 export const agentOpSchema = z.discriminatedUnion("op", [
+  duplicateFrameInput.extend({ op: z.literal("duplicate_frame") }),
   z.object({ op: z.literal("create"), node: createNode }),
   z
     .object({

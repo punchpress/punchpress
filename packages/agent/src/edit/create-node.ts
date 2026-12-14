@@ -12,6 +12,7 @@ import {
   type NodeRecord,
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
+import type { FrameDuplicate } from "./duplicate-frame";
 import type { CreateNodeInput } from "./op-schema";
 import { parseOptionFields } from "./option-fields";
 import type { PreparedSvg } from "./place-svg";
@@ -20,6 +21,7 @@ import { AgentOpError, type WorkingCopy } from "./working-copy";
 
 export interface OpContext {
   copy: WorkingCopy;
+  duplicates: FrameDuplicate[];
   defaultFont: AgentFont;
   defaultParentId: string;
   fonts: readonly AgentFont[];
@@ -177,7 +179,7 @@ export const withOutline = (
   return { ...appearance, strokes };
 };
 
-const nextFrameX = (copy: WorkingCopy) => {
+export const nextFrameX = (copy: WorkingCopy) => {
   const frames = copy
     .children(ROOT_PARENT_ID)
     .filter((node) => node.type === "artboard") as any[];

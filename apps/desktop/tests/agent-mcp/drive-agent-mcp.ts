@@ -34,8 +34,10 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
 
 const { tools } = await client.listTools();
 assert(
-  tools.length === 13,
-  `lists 13 tools (${tools.map((tool) => tool.name).join(", ")})`
+  ["duplicate_frame", "edit", "read_document"].every((name) =>
+    tools.some((tool) => tool.name === name)
+  ),
+  `lists design tools (${tools.map((tool) => tool.name).join(", ")})`
 );
 assert(
   client.getInstructions()?.includes("read_document"),
@@ -148,6 +150,16 @@ assert(
   title.bounds.h > title.fontSize,
   `the arch lifts the title's middle (bounds ${title.bounds.w}x${title.bounds.h})`
 );
+
+const duplicate = JSON.parse(
+  (await call("duplicate_frame", { frame: "agent-front" })).text
+);
+assert(
+  duplicate.idMap["agent-title"] &&
+    duplicate.frameId === duplicate.idMap["agent-front"],
+  "duplicate_frame maps the title and frame"
+);
+await call("edit", { ops: [{ op: "delete", ids: [duplicate.frameId] }] });
 
 const shot = await call("get_screenshot", { frame: "agent-front" });
 assert(

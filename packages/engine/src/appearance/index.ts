@@ -108,6 +108,7 @@ export {
   getMaskAllocationBounds,
   getMaskMatrix,
 } from "./masks/mask-space";
+export { translateFrameChild } from "./masks/translate-frame-child";
 export { type MaskSurfaces, withOutputMask } from "./masks/mask-surfaces";
 export {
   getMaskableNode,
