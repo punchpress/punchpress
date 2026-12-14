@@ -110,7 +110,7 @@ export class MarqueeDraggingState extends StateNode {
     this.onPointerMove(info);
 
     const { gesture } = this.parent as SelectionGestureOwner;
-    const settings = this.editor.selectionToolSettings;
+    const settings = this.editor.tools.selectionToolSettings;
     const options = {
       antiAlias: settings.antiAlias,
       feather: settings.feather,
@@ -137,7 +137,7 @@ export class MarqueeDraggingState extends StateNode {
   }
 
   private getOutline(rect: RasterRect): RasterPoint[] {
-    if (this.editor.selectionToolSettings.marqueeShape === "ellipse") {
+    if (this.editor.tools.selectionToolSettings.marqueeShape === "ellipse") {
       return getEllipsePoints(rect);
     }
 

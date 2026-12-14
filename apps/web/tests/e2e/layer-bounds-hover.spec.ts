@@ -77,7 +77,7 @@ const UNFILLED_SHAPE = {
 const loadNodes = async (page, nodes) => {
   await page.evaluate(
     (contents) => {
-      window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
+      window.__PUNCHPRESS_EDITOR__?.document.load(contents);
     },
     createPunchFileFromNodes(nodes as never)
   );

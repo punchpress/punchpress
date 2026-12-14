@@ -92,8 +92,8 @@ describe("Pixel sampling races", () => {
   test("a Magic Wand that finishes after a newer selection is dropped", async () => {
     const { editor, gates } = createGatedScene();
 
-    editor.setActiveTool("magicWand");
-    const session = editor.dispatchCanvasPointerDown({
+    editor.tools.setActive("magicWand");
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: { x: 5, y: 5 },
     });
@@ -114,8 +114,8 @@ describe("Pixel sampling races", () => {
   test("a Quick Selection stroke whose plane changed before sampling finished is dropped", async () => {
     const { editor, gates } = createGatedScene();
 
-    editor.setActiveTool("quickSelection");
-    const session = editor.dispatchCanvasPointerDown({
+    editor.tools.setActive("quickSelection");
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: { x: 5, y: 5 },
     });

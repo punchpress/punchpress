@@ -50,7 +50,7 @@ export const resolveFillColor = (editor: Editor, contents: FillContents) => {
   }
 
   return contents === "foreground"
-    ? (editor.getBrushToolSettings("brush")?.color ?? "#000000")
+    ? (editor.tools.getBrushSettings("brush")?.color ?? "#000000")
     : FIXED_FILL_COLORS[contents];
 };
 

@@ -122,7 +122,7 @@ describe("render tree", () => {
     expect(editor.nodes.getRenderTree().placedNodeIds).toEqual(["inner"]);
 
     editor.getState().setFocusedGroupId(null);
-    editor.startPathEditing("s7");
+    editor.tools.pathEditing.start("s7");
 
     const editing = editor.nodes.getRenderTree();
 

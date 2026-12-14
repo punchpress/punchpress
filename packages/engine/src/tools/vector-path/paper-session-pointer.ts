@@ -116,7 +116,7 @@ export const createPaperSessionPointerController = ({
       return false;
     }
 
-    return editor.insertPathPoint(insertion, nodeId);
+    return editor.document.paths.points.insert(insertion, nodeId);
   };
 
   const updateCursor = (

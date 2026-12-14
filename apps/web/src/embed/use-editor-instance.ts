@@ -26,8 +26,8 @@ export const useEditorInstance = ({
     const ownEditor = createConfiguredEditor({ assets, fontFaces, localFonts });
 
     if (snapshot) {
-      ownEditor.loadDocument(snapshot);
-      ownEditor.markDocumentSaved();
+      ownEditor.document.load(snapshot);
+      ownEditor.document.markSaved();
     }
 
     ownEditorRef.current = ownEditor;

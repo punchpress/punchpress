@@ -284,13 +284,13 @@ describe("agent edit", () => {
     await call("edit", {
       ops: [{ op: "create", node: { type: "frame", id: "f" } }],
     });
-    editor.markDocumentSaved(editor.createDocumentSaveCheckpoint());
+    editor.document.markSaved(editor.document.createSaveCheckpoint());
 
     await call("start_working", { nodeIds: ["f"] });
     expect((await call("read_document")).value.agentsWorking).toEqual([
       { name: "Codex", nodeIds: ["f"] },
     ]);
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
 
     await call("finish_working");
     expect((await call("read_document")).value.agentsWorking).toEqual([]);
@@ -401,7 +401,7 @@ describe("agent print artwork", () => {
       ],
     });
     expect(error).toBeUndefined();
-    const svg = (await editor.exportDocument()).split("<metadata>")[0];
+    const svg = (await editor.document.export()).split("<metadata>")[0];
     expect(svg).toContain("<path");
     expect(svg.match(/<feOffset/g)).toHaveLength(1);
     expect(svg).toContain('stdDeviation="5"');

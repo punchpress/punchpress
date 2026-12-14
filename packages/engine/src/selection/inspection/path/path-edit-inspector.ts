@@ -16,9 +16,9 @@ export const getPathEditingInspectorState = (
   const inputs = [
     nodeId,
     nodeId ? editor.nodes.get(nodeId) : null,
-    editor.pathEditingNodeId,
-    editor.pathEditingPoint,
-    editor.pathEditingPoints,
+    editor.tools.pathEditing.nodeId,
+    editor.tools.pathEditing.point,
+    editor.tools.pathEditing.points,
   ];
   const cached = cacheByEditor.get(editor);
 
@@ -36,35 +36,40 @@ export const getPathEditingInspectorState = (
 const buildInspectorState = (editor: Editor, nodeId: string | null) => {
   const selectedPathPoint =
     nodeId &&
-    editor.pathEditingNodeId === nodeId &&
-    editor.pathEditingPoints.length === 1 &&
-    editor.pathEditingPoint
-      ? editor.pathEditingPoint
+    editor.tools.pathEditing.nodeId === nodeId &&
+    editor.tools.pathEditing.points.length === 1 &&
+    editor.tools.pathEditing.point
+      ? editor.tools.pathEditing.point
       : null;
   const showsPathPointCornerRadius = Boolean(
     nodeId &&
     selectedPathPoint &&
-    editor.canRoundPathPoint(nodeId, selectedPathPoint)
+    editor.document.paths.corners.canRoundPoint(nodeId, selectedPathPoint)
   );
   const pathCornerRadiusSummary =
     nodeId && !showsPathPointCornerRadius
-      ? editor.getPathCornerRadiusSummary(nodeId)
+      ? editor.document.paths.corners.getSummary(nodeId)
       : null;
 
   return {
     pathCornerRadiusSummary,
     pathCornerRadiusStableMax:
       nodeId && !showsPathPointCornerRadius
-        ? editor.getPathCornerRadiusStableMax(nodeId)
+        ? editor.document.paths.corners.getStableMax(nodeId)
         : 0,
     pathPointCornerMax:
       nodeId && selectedPathPoint
-        ? (editor.getPathPointCornerControl(nodeId, selectedPathPoint)
-            ?.maxRadius ?? 0)
+        ? (editor.document.paths.corners.getPointControl(
+            nodeId,
+            selectedPathPoint
+          )?.maxRadius ?? 0)
         : 0,
     pathPointCornerRadius:
       nodeId && selectedPathPoint
-        ? editor.getPathPointCornerRadius(nodeId, selectedPathPoint)
+        ? editor.document.paths.corners.getPointRadius(
+            nodeId,
+            selectedPathPoint
+          )
         : 0,
     selectedPathPoint,
     showsPathPointCornerRadius,

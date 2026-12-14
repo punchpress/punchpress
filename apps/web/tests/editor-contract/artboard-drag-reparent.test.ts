@@ -109,7 +109,7 @@ describe("dragging across an artboard edge", () => {
   // of its center, but the bar itself is only 40 wide.
   const loadRotatedBar = (parentId: string, centerX: number) => {
     const editor = new Editor();
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         {
           background: "#ffffff",

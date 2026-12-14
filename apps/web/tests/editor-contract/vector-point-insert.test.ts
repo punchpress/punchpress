@@ -74,11 +74,11 @@ describe("vector point insertion", () => {
   test("inserting a vector point persists the new contour geometry and selects the inserted point", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createPathDocument());
+    editor.document.load(createPathDocument());
 
-    editor.setPathEditingNodeId("vector-node");
+    editor.tools.pathEditing.setNodeId("vector-node");
 
-    const didInsert = editor.insertVectorPoint(
+    const didInsert = editor.document.paths.points.insertVector(
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -128,7 +128,7 @@ describe("vector point insertion", () => {
     expect(segment?.handleIn).toEqual({ x: 0, y: 0 });
     expect(segment?.handleOut).toEqual({ x: 0, y: 0 });
     expect(segment?.pointType).toBe("corner");
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -137,11 +137,11 @@ describe("vector point insertion", () => {
   test("inserting a point on a straight segment does not invent a live corner radius", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createPathDocument());
+    editor.document.load(createPathDocument());
 
-    editor.setPathEditingNodeId("vector-node");
+    editor.tools.pathEditing.setNodeId("vector-node");
 
-    editor.insertVectorPoint(
+    editor.document.paths.points.insertVector(
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -189,7 +189,7 @@ describe("vector point insertion", () => {
       false
     );
     expect(
-      editor.getPathPointCornerRadius("vector-node", {
+      editor.document.paths.corners.getPointRadius("vector-node", {
         contourIndex: 0,
         segmentIndex: 1,
       })

@@ -35,7 +35,7 @@ export const shouldBlockSelectionStart = (target: EventTarget | null) => {
 };
 
 export const shouldDeferSelectionInteraction = (editor: Editor) => {
-  return editor.activeTool === "hand" || editor.getState().spacePressed;
+  return editor.tools.active === "hand" || editor.getState().spacePressed;
 };
 
 export const canStartSelectionInteraction = (

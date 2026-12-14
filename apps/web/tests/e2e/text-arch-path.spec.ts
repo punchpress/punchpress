@@ -58,7 +58,7 @@ const loadArchDocument = async (page) => {
       return false;
     }
 
-    editor.loadDocument(contents);
+    editor.document.load(contents);
     return true;
   }, ARCH_DOCUMENT);
 };

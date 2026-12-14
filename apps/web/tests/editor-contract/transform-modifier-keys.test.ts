@@ -98,7 +98,7 @@ describe("Transform modifier keys", () => {
   test("Option scales text from its center", () => {
     const editor = new Editor();
     editor.nodes.addText({ x: 500, y: 500 });
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
     const nodeId = editor.selection.id as string;
     const before = getBounds(editor, nodeId);
     const center = getCenter(before);

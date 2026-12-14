@@ -90,7 +90,7 @@ export const initializeEditorInstance = (
   ]);
   editor.assets = new AssetManager({
     assetStore: assets,
-    onResolved: () => editor.syncNodesFromStore({ force: true }),
+    onResolved: () => editor.document.syncNodesFromStore({ force: true }),
     store: editor.store,
     writeWithoutHistory: (write) => editor.run(write, { history: "ignore" }),
   });
@@ -101,11 +101,11 @@ export const initializeEditorInstance = (
   editor.sessionStore = createEditorStore({
     initialZoom,
     resolveDefaultFont: () => editor.defaultFont,
-    writeNodes: (nodes) => editor.writeNodes(nodes),
+    writeNodes: (nodes) => editor.document.writeNodes(nodes),
   });
   editor.store.listen(() => {
     if (!editor.isWritingNodes) {
-      editor.syncNodesFromStore();
+      editor.document.syncNodesFromStore();
     }
 
     editor.notifyDirtyStateChanged();
@@ -140,7 +140,7 @@ export const initializeEditorInstance = (
   editor.pixelSelectionHost = pixelSelectionHost;
   editor.maskSurfaces = new MaskSurfaces();
   editor.rasterCheckpoints = new RasterCheckpoints(editor);
-  editor.tools = new Map<string, Tool>([
+  editor.toolRegistry = new Map<string, Tool>([
     ["pointer", new PointerTool(editor)],
     ["brush", new BrushTool(editor, editor.rasterStrokeRuntime, "paint")],
     ["eraser", new BrushTool(editor, editor.rasterStrokeRuntime, "erase")],
@@ -196,19 +196,7 @@ export const initializeEditorInstance = (
       editor.store.schema.getType(record.typeName)?.lane === MAIN_LANE,
     store: editor.store,
   });
-  editor.savedCheckpoint = editor.createDocumentSaveCheckpoint();
-  editor.handleKeyDown = editor.handleKeyDown.bind(editor);
-  editor.handlePenDirectSelectionModifierDown =
-    editor.handlePenDirectSelectionModifierDown.bind(editor);
-  editor.handlePenDirectSelectionModifierUp =
-    editor.handlePenDirectSelectionModifierUp.bind(editor);
-  editor.handlePenPointTypeToggleModifierDown =
-    editor.handlePenPointTypeToggleModifierDown.bind(editor);
-  editor.handlePenPointTypeToggleModifierUp =
-    editor.handlePenPointTypeToggleModifierUp.bind(editor);
-  editor.handleSpaceDown = editor.handleSpaceDown.bind(editor);
-  editor.handleSpaceUp = editor.handleSpaceUp.bind(editor);
-  editor.handleBlur = editor.handleBlur.bind(editor);
+  editor.savedCheckpoint = editor.document.createSaveCheckpoint();
   editor.onViewportChange = null;
   editor.selectionBoundsCache = null;
   editor.selectionPropertiesSnapshotCache = null;

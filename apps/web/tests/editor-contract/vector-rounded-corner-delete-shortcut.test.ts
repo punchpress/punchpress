@@ -59,7 +59,7 @@ const createVectorNode = () => {
 const pressDelete = (editor: Editor) => {
   let prevented = false;
 
-  const handled = editor.handleCanvasShortcutKeyDown(
+  const handled = editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code: "Delete",
@@ -84,12 +84,16 @@ describe("vector rounded-corner delete shortcut", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     const beforeDelete = JSON.stringify(editor.nodes.get(node.id));
     const result = pressDelete(editor);
@@ -99,7 +103,7 @@ describe("vector rounded-corner delete shortcut", () => {
       prevented: true,
     });
     expect(JSON.stringify(editor.nodes.get(node.id))).toBe(beforeDelete);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });

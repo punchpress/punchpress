@@ -387,7 +387,7 @@ describe("linear gradients", () => {
       }),
     ] as never);
 
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
+    const body = (await editor.document.export()).split("<metadata>")[0];
     const ids = [...body.matchAll(/<linearGradient[^>]* id="([^"]+)"/g)].map(
       (match) => match[1]
     );

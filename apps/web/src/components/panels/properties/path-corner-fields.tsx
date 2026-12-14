@@ -20,7 +20,7 @@ export const PathCornerFields = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const scrubSourceNodeRef = useRef<ReturnType<Editor["nodes"]["get"]>>(null);
   const corner = useEditorValue((editor) => {
-    const inspector = editor.getPathEditingInspectorState(nodeId);
+    const inspector = editor.tools.pathEditing.getInspectorState(nodeId);
     const summary = inspector.pathCornerRadiusSummary;
 
     return {
@@ -64,7 +64,7 @@ export const PathCornerFields = ({ nodeId }: { nodeId: string }) => {
             scrubSourceNodeRef.current = editor.nodes.get(nodeId);
           }}
           onValueChange={(nextCornerRadius) => {
-            editor.setPathCornerRadius(
+            editor.document.paths.corners.setRadius(
               nextCornerRadius,
               nodeId,
               scrubSourceNodeRef.current

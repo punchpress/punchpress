@@ -174,7 +174,7 @@ export const executePerformanceBenchmark = async (
   } finally {
     host.stopBenchmarkTimer();
     if (benchmark.usesScratchDocument !== false) {
-      editor.newDocument();
+      editor.document.new();
       await host.waitForFrames(1);
     }
     host.flushStateSnapshot();

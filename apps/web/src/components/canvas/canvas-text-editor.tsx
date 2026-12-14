@@ -13,7 +13,7 @@ const syncEditingSelection = (editor: Editor, input: HTMLInputElement) => {
   const end = input.selectionEnd ?? input.value.length;
   const start = input.selectionStart ?? input.value.length;
 
-  editor.setEditingSelection({
+  editor.tools.textEditing.setSelection({
     end: toCharacterIndex(input.value, end),
     start: toCharacterIndex(input.value, start),
   });
@@ -22,16 +22,19 @@ const syncEditingSelection = (editor: Editor, input: HTMLInputElement) => {
 export const CanvasTextEditor = () => {
   const editor = useEditor();
   const editingNode = useEditorValue((activeEditor) => {
-    return activeEditor.nodes.isVisible(activeEditor.editingNode)
-      ? activeEditor.editingNode
+    return activeEditor.nodes.isVisible(activeEditor.tools.textEditing.node)
+      ? activeEditor.tools.textEditing.node
       : null;
   });
   const editingFrame = useEditorValue(
-    (editor) => editor.editingRenderFrame || editor.editingFrame
+    (editor) =>
+      editor.tools.textEditing.renderFrame || editor.tools.textEditing.frame
   );
   const editingText = useEditorValue((_, state) => state.editingText);
   const editingNodeId = editingNode?.id;
-  const fontFamily = useEditorValue((editor) => editor.editingFontFamily);
+  const fontFamily = useEditorValue(
+    (editor) => editor.tools.textEditing.fontFamily
+  );
   const ignoreInitialBlurRef = useRef(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -62,7 +65,10 @@ export const CanvasTextEditor = () => {
       const caretPosition = input.value.length;
       input.setSelectionRange(caretPosition, caretPosition);
       const caretIndex = toCharacterIndex(input.value, caretPosition);
-      editor.setEditingSelection({ end: caretIndex, start: caretIndex });
+      editor.tools.textEditing.setSelection({
+        end: caretIndex,
+        start: caretIndex,
+      });
 
       const timeoutId = window.setTimeout(() => {
         ignoreInitialBlurRef.current = false;
@@ -122,27 +128,27 @@ export const CanvasTextEditor = () => {
             return;
           }
 
-          editor.finalizeEditing();
+          editor.tools.textEditing.finalize();
         }}
         onChange={(event) => {
-          editor.setEditingText(event.target.value);
+          editor.tools.textEditing.setText(event.target.value);
           updateSelectionRange(event.currentTarget);
         }}
         onKeyDown={(event) => {
           updateSelectionRange(event.currentTarget);
-          if (editor.handleTextEditingKeyDown(event)) {
+          if (editor.tools.textEditing.handleKeyDown(event)) {
             return;
           }
 
           if (event.key === "Enter") {
             event.preventDefault();
-            editor.finalizeEditing();
+            editor.tools.textEditing.finalize();
             return;
           }
 
           if (event.key === "Escape") {
             event.preventDefault();
-            editor.finalizeEditing();
+            editor.tools.textEditing.finalize();
           }
         }}
         onKeyUp={syncSelectionRange}

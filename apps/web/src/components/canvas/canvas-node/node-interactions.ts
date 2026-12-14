@@ -57,7 +57,7 @@ export const shouldStartNodeDrag = ({
   node: EditorNode;
   nodeEditCapabilities?: { hasExpandedHitBounds?: boolean } | null;
 }) => {
-  const pathEditingNodeId = editor.pathEditingNodeId;
+  const pathEditingNodeId = editor.tools.pathEditing.nodeId;
   const shouldDragSelectedPathNode = Boolean(
     isSelectionTargetSelected && nodeEditCapabilities?.hasExpandedHitBounds
   );
@@ -88,17 +88,17 @@ export const shouldDirectEnterPathEditing = ({
   if (
     event.shiftKey ||
     event.altKey ||
-    editor.activeTool !== "pointer" ||
-    !editor.pathEditingNodeId
+    editor.tools.active !== "pointer" ||
+    !editor.tools.pathEditing.nodeId
   ) {
     return false;
   }
 
-  if (editor.sharesPathEditingVisualOwner(nodeId)) {
+  if (editor.tools.pathEditing.sharesVisualOwner(nodeId)) {
     return false;
   }
 
-  return editor.canStartPathEditing(nodeId);
+  return editor.tools.pathEditing.canStart(nodeId);
 };
 
 export const getCanvasInteractionNodeId = (
@@ -118,7 +118,7 @@ export const getCanvasInteractionNodeId = (
     !(
       activeTool === "node" ||
       editor.selection.focusedGroupId ||
-      editor.pathEditingNodeId
+      editor.tools.pathEditing.nodeId
     ) &&
     (node?.type === "group" || node?.type === "vector")
   ) {
@@ -177,7 +177,7 @@ export const shouldIgnoreCanvasNodePointerDown = ({
 export const shouldDeferNodeToolIdleSelection = (
   editor: Editor,
   activeTool: string
-) => activeTool === "node" && !editor.pathEditingNodeId;
+) => activeTool === "node" && !editor.tools.pathEditing.nodeId;
 
 export const handleNodeToolIdlePointerDown = ({
   activeTool,
@@ -196,7 +196,7 @@ export const handleNodeToolIdlePointerDown = ({
     event.detail >= 2 ||
     spacePressed ||
     activeTool !== "node" ||
-    editor.pathEditingNodeId
+    editor.tools.pathEditing.nodeId
   ) {
     return;
   }
@@ -227,11 +227,11 @@ export const handleNodeToolIdlePointerDown = ({
     }
   };
   const handlePointerEnd = (upEvent: GesturePointer) => {
-    if (didMove || editor.pathEditingNodeId) {
+    if (didMove || editor.tools.pathEditing.nodeId) {
       return;
     }
 
-    editor.dispatchNodePointerDown({
+    editor.tools.dispatchNodePointerDown({
       event: upEvent,
       node,
       point: getCanvasPoint(editor, startClientPoint.x, startClientPoint.y),

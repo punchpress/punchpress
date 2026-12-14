@@ -33,7 +33,7 @@ export const rasterCanvas2dBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, waitForFrames }) => {
     const src = createOpaquePixelSource();
 
-    editor.loadDocument(createBenchmarkDocument(src));
+    editor.document.load(createBenchmarkDocument(src));
     await editor.rasterSurface?.ensureSurface?.({
       height: TARGET_HEIGHT,
       id: TARGET_ID,
@@ -76,8 +76,8 @@ export const rasterCanvas2dBenchmark: PerformanceBenchmarkDefinition = {
       start: { x: 12, y: 12 },
       zoom: 0.04,
     });
-    await context.editor.serializeDocumentAsync();
-    await context.editor.exportDocument();
+    await context.editor.document.serializeAsync();
+    await context.editor.document.export();
   },
   usesScratchDocument: true,
 };
@@ -98,7 +98,7 @@ export const rasterCanvas2dExtremeDiagonalBenchmark: PerformanceBenchmarkDefinit
     setup: async ({ editor, waitForFrames }) => {
       const src = createOpaquePixelSource();
 
-      editor.loadDocument(createBenchmarkDocument(src));
+      editor.document.load(createBenchmarkDocument(src));
       await editor.rasterSurface?.ensureSurface?.({
         height: TARGET_HEIGHT,
         id: TARGET_ID,
@@ -136,7 +136,7 @@ export const rasterCanvas2dSquareBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, waitForFrames }) => {
     const src = createOpaquePixelSource();
 
-    editor.loadDocument(createBenchmarkDocument(src, 5000, 5000));
+    editor.document.load(createBenchmarkDocument(src, 5000, 5000));
     await editor.rasterSurface?.ensureSurface?.({
       height: 5000,
       id: TARGET_ID,
@@ -187,8 +187,8 @@ export const rasterCanvas2dSquareBenchmark: PerformanceBenchmarkDefinition = {
       start: { x: 40, y: 40 },
       zoom: 16,
     });
-    await context.editor.serializeDocumentAsync();
-    await context.editor.exportDocument();
+    await context.editor.document.serializeAsync();
+    await context.editor.document.export();
   },
   usesScratchDocument: true,
 };

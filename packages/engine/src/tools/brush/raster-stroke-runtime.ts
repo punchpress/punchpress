@@ -57,7 +57,7 @@ export class RasterStrokeRuntime {
       if (!targetState.enabled) {
         recordRasterDebugEvent("target.missing", {
           activeLayerId: this.editor.nodes.activeLayerId,
-          activeTool: this.editor.activeTool,
+          activeTool: this.editor.tools.active,
         });
         return null;
       }

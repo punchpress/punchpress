@@ -25,7 +25,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, waitForFrames }) => {
     const src = createOpaquePixelSource();
 
-    editor.loadDocument(createBenchmarkDocument(src));
+    editor.document.load(createBenchmarkDocument(src));
     await editor.rasterSurface?.ensureSurface?.({
       height: TARGET_HEIGHT,
       id: TARGET_ID,
@@ -102,7 +102,7 @@ export const rasterLargestSupportedPlaneBenchmark: PerformanceBenchmarkDefinitio
     setup: async ({ editor, waitForFrames }) => {
       const src = createOpaquePixelSource();
 
-      editor.loadDocument(
+      editor.document.load(
         createBenchmarkDocument(
           src,
           EXPLORATORY_PLANE_SIZE,
@@ -127,8 +127,8 @@ export const rasterLargestSupportedPlaneBenchmark: PerformanceBenchmarkDefinitio
         start: { x: 4400, y: 4800 },
         zoom: 0.12,
       });
-      await context.editor.serializeDocumentAsync();
-      await context.editor.exportDocument();
+      await context.editor.document.serializeAsync();
+      await context.editor.document.export();
     },
     usesScratchDocument: true,
   };

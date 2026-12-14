@@ -48,7 +48,7 @@ export const useCanvasPenHover = ({
       }
 
       if (penDirectSelectionMode || spacePressed) {
-        editor.dispatchCanvasPointerLeave({});
+        editor.tools.dispatchCanvasPointerLeave({});
         return;
       }
 
@@ -97,7 +97,7 @@ export const useCanvasPenHover = ({
       return;
     }
 
-    editor.dispatchCanvasPointerLeave({});
+    editor.tools.dispatchCanvasPointerLeave({});
     syncHostPenCursorMode(
       hostRef.current,
       activeTool,
@@ -113,7 +113,7 @@ export const useCanvasPenHover = ({
       }
 
       if (penDirectSelectionMode) {
-        editor.dispatchCanvasPointerLeave({ event });
+        editor.tools.dispatchCanvasPointerLeave({ event });
         syncHostPenCursorMode(
           hostRef.current,
           activeTool,
@@ -130,7 +130,7 @@ export const useCanvasPenHover = ({
         )
       )) {
         lastClientPointRef.current = null;
-        editor.dispatchCanvasPointerLeave({ event });
+        editor.tools.dispatchCanvasPointerLeave({ event });
         return;
       }
 
@@ -165,7 +165,7 @@ export const syncHostPenCursorMode = (
   }
 
   const nextCursorMode = resolveVectorPenHoverAction(
-    editor.getPenHoverState()
+    editor.tools.getPenHoverState()
   )?.cursorMode;
 
   if (nextCursorMode && nextCursorMode !== "default") {
@@ -183,7 +183,7 @@ const dispatchPenHover = (
 ) => {
   const point = getCanvasClientPoint(editor, clientPoint.x, clientPoint.y);
 
-  editor.dispatchCanvasPointerMove({
+  editor.tools.dispatchCanvasPointerMove({
     event,
     point: {
       x: round(point.x, 2),

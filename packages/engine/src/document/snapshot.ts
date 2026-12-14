@@ -20,8 +20,8 @@ import { NodeProjection } from "./records/node-projection";
 import { writeNodesToStore } from "./records/write-nodes";
 
 export const getDocumentSnapshot = (editor: Editor): PunchSnapshot => {
-  if (editor.editingNodeId) {
-    editor.finalizeEditing();
+  if (editor.tools.textEditing.nodeId) {
+    editor.tools.textEditing.finalize();
   }
 
   return editor.store.getStoreSnapshot("document", { lane: MAIN_LANE });
@@ -51,7 +51,7 @@ export const loadDocumentSnapshot = (
   editor.getState().setMaskTarget(null);
   editor.getState().setMaskView(null);
   editor.history.reset();
-  editor.resetPasteSequence();
+  editor.document.clipboard.resetPasteSequence();
 };
 
 export const getSnapshotWithNodes = (

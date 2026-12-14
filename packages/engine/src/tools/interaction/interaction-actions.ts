@@ -38,11 +38,11 @@ export const startPathEditing = (
   editor: Editor,
   nodeId: string | null = editor.selection.id
 ) => {
-  const targetNodeId = editor.getPathEditingEntryNodeId(nodeId);
+  const targetNodeId = editor.tools.pathEditing.getEntryNodeId(nodeId);
 
   if (
-    !(targetNodeId && editor.canStartPathEditing(targetNodeId)) ||
-    editor.editingNodeId
+    !(targetNodeId && editor.tools.pathEditing.canStart(targetNodeId)) ||
+    editor.tools.textEditing.nodeId
   ) {
     return false;
   }
@@ -51,28 +51,28 @@ export const startPathEditing = (
     selectDirectNode(editor, targetNodeId);
   }
 
-  editor.clearPathEditingPreview();
+  editor.tools.pathEditing.clearPreview();
   applyInteractionState(editor, enterPathEditingInteractionState(targetNodeId));
   return true;
 };
 
 export const stopPathEditing = (editor: Editor) => {
-  const pathEditingNodeId = editor.pathEditingNodeId;
+  const pathEditingNodeId = editor.tools.pathEditing.nodeId;
 
   if (!pathEditingNodeId) {
     return false;
   }
 
   const selectionOwnerNodeId =
-    editor.getPathEditingVisualOwnerNodeId(pathEditingNodeId);
+    editor.tools.pathEditing.getVisualOwnerNodeId(pathEditingNodeId);
   const shouldRestoreSelectionOwner =
     editor.selection.ids.length === 1 &&
     editor.selection.id === pathEditingNodeId &&
     selectionOwnerNodeId &&
     selectionOwnerNodeId !== pathEditingNodeId;
 
-  editor.currentTool.onPathEditingStopped?.();
-  editor.clearPathEditingPreview(pathEditingNodeId);
+  editor.tools.current.onPathEditingStopped?.();
+  editor.tools.pathEditing.clearPreview(pathEditingNodeId);
   applyInteractionState(editor, exitPathEditingInteractionState());
 
   if (shouldRestoreSelectionOwner) {

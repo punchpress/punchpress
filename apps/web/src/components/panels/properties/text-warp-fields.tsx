@@ -53,8 +53,8 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
           return;
         }
 
-        if (editor.isPathEditing(node.id)) {
-          editor.stopPathEditing();
+        if (editor.tools.pathEditing.isActive(node.id)) {
+          editor.tools.pathEditing.stop();
         }
       }}
       value={node.warp.kind === "none" ? [] : [node.warp.kind]}

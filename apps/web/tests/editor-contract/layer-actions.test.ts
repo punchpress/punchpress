@@ -327,8 +327,8 @@ const createEditor = () => {
 
 const createTextNode = (editor, { text, x, y }) => {
   editor.nodes.addText({ x, y });
-  editor.setEditingText(text);
-  editor.finalizeEditing();
+  editor.tools.textEditing.setText(text);
+  editor.tools.textEditing.finalize();
 
   if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");

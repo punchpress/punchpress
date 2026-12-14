@@ -13,26 +13,26 @@ describe("brush settings", () => {
   test("selects presets into independent temporary Brush and Eraser copies", () => {
     const editor = new Editor();
 
-    editor.selectBrushPreset("chalk", "brush");
-    editor.setBrushSettings({ flow: 0.2, size: 77 }, "brush");
-    editor.selectBrushPreset("pixel", "eraser");
+    editor.tools.selectBrushPreset("chalk", "brush");
+    editor.tools.setBrushSettings({ flow: 0.2, size: 77 }, "brush");
+    editor.tools.selectBrushPreset("pixel", "eraser");
 
-    expect(editor.getBrushToolPresetId("brush")).toBe("chalk");
-    expect(editor.getBrushToolSettings("brush")).toMatchObject({
+    expect(editor.tools.getBrushPresetId("brush")).toBe("chalk");
+    expect(editor.tools.getBrushSettings("brush")).toMatchObject({
       flow: 0.2,
       size: 77,
       tip: { kind: "sampled", sampleId: "chalk" },
     });
-    expect(editor.getBrushToolPresetId("eraser")).toBe("pixel");
-    expect(editor.getBrushToolSettings("eraser")).toMatchObject({
+    expect(editor.tools.getBrushPresetId("eraser")).toBe("pixel");
+    expect(editor.tools.getBrushSettings("eraser")).toMatchObject({
       flow: 1,
       size: 8,
       tip: { kind: "sampled", sampleId: "pixel" },
     });
 
-    editor.selectBrushPreset("chalk", "brush");
+    editor.tools.selectBrushPreset("chalk", "brush");
 
-    expect(editor.getBrushToolSettings("brush")).toMatchObject({
+    expect(editor.tools.getBrushSettings("brush")).toMatchObject({
       flow: 0.45,
       size: 36,
     });
@@ -41,7 +41,7 @@ describe("brush settings", () => {
   test("updates brush tool settings through the editor facade", () => {
     const editor = new Editor();
 
-    expect(editor.getBrushToolSettings("brush")).toMatchObject({
+    expect(editor.tools.getBrushSettings("brush")).toMatchObject({
       angle: 0,
       angleJitter: 0,
       color: "#111111",
@@ -58,7 +58,7 @@ describe("brush settings", () => {
       tip: { kind: "round" },
     });
 
-    editor.setBrushSettings({
+    editor.tools.setBrushSettings({
       angle: -45,
       angleJitter: 0.25,
       color: "#FF0033",
@@ -74,7 +74,7 @@ describe("brush settings", () => {
       spacing: 1.25,
     });
 
-    expect(editor.getBrushToolSettings("brush")).toEqual({
+    expect(editor.tools.getBrushSettings("brush")).toEqual({
       angle: -45,
       angleJitter: 0.25,
       color: "#FF0033",
@@ -90,7 +90,7 @@ describe("brush settings", () => {
       spacing: 1.25,
       tip: { kind: "round" },
     });
-    expect(editor.getBrushToolSettings("eraser")).toMatchObject({
+    expect(editor.tools.getBrushSettings("eraser")).toMatchObject({
       color: "#111111",
       hardness: 1,
       opacity: 1,
@@ -102,31 +102,31 @@ describe("brush settings", () => {
   test("remembers brush and eraser settings independently", () => {
     const editor = new Editor();
 
-    editor.setBrushSettings({ hardness: 0, size: 40 }, "brush");
-    editor.setBrushSettings({ hardness: 1, size: 80 }, "eraser");
+    editor.tools.setBrushSettings({ hardness: 0, size: 40 }, "brush");
+    editor.tools.setBrushSettings({ hardness: 1, size: 80 }, "eraser");
 
-    expect(editor.getBrushToolSettings("brush")).toMatchObject({
+    expect(editor.tools.getBrushSettings("brush")).toMatchObject({
       hardness: 0,
       size: 40,
     });
-    expect(editor.getBrushToolSettings("eraser")).toMatchObject({
+    expect(editor.tools.getBrushSettings("eraser")).toMatchObject({
       hardness: 1,
       size: 80,
     });
 
-    editor.setActiveTool("brush");
-    editor.setBrushSettings({ spacing: 0.5 });
-    editor.setActiveTool("eraser");
-    editor.setBrushSettings({ spacing: 1.25 });
+    editor.tools.setActive("brush");
+    editor.tools.setBrushSettings({ spacing: 0.5 });
+    editor.tools.setActive("eraser");
+    editor.tools.setBrushSettings({ spacing: 1.25 });
 
-    expect(editor.getBrushToolSettings("brush").spacing).toBe(0.5);
-    expect(editor.getBrushToolSettings("eraser").spacing).toBe(1.25);
+    expect(editor.tools.getBrushSettings("brush").spacing).toBe(0.5);
+    expect(editor.tools.getBrushSettings("eraser").spacing).toBe(1.25);
   });
 
   test("clamps brush settings to raster tool ranges", () => {
     const editor = new Editor();
 
-    editor.setBrushSettings({
+    editor.tools.setBrushSettings({
       angle: 999,
       angleJitter: 10,
       color: "not-a-color",
@@ -142,7 +142,7 @@ describe("brush settings", () => {
       spacing: 100,
     });
 
-    expect(editor.getBrushToolSettings("brush")).toEqual({
+    expect(editor.tools.getBrushSettings("brush")).toEqual({
       angle: 180,
       angleJitter: 1,
       color: "#111111",
@@ -163,9 +163,9 @@ describe("brush settings", () => {
   test("allows zero brush spacing", () => {
     const editor = new Editor();
 
-    editor.setBrushSettings({ spacing: -1 });
+    editor.tools.setBrushSettings({ spacing: -1 });
 
-    expect(editor.getBrushToolSettings("brush").spacing).toBe(0);
+    expect(editor.tools.getBrushSettings("brush").spacing).toBe(0);
   });
 
   test("uses smooth soft brush dab coverage without a hard center", () => {

@@ -116,7 +116,7 @@ const loadVectorEditor = (contours, asPath = false) => {
 
   editor.getState().loadNodes([node]);
   editor.selection.select(node.id);
-  editor.startPathEditing(node.id);
+  editor.tools.pathEditing.start(node.id);
 
   return { editor, node };
 };
@@ -125,12 +125,12 @@ describe("vector path topology", () => {
   test("split opens a closed contour at the selected point", () => {
     const { editor, node } = loadVectorEditor([createRectangleContour()], true);
 
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    const didSplit = editor.splitPath(node.id, {
+    const didSplit = editor.document.paths.split(node.id, {
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -153,7 +153,7 @@ describe("vector path topology", () => {
       x: 120,
       y: -90,
     });
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -164,12 +164,12 @@ describe("vector path topology", () => {
   test("split cuts an open contour into two contours on the same path", () => {
     const { editor, node } = loadVectorEditor([createOpenLineContour()], true);
 
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    const didSplit = editor.splitPath(node.id, {
+    const didSplit = editor.document.paths.split(node.id, {
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -196,8 +196,8 @@ describe("vector path topology", () => {
       { x: 120, y: 0 },
       { x: 240, y: 0 },
     ]);
-    expect(editor.pathEditingNodeId).toBe(node.id);
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.nodeId).toBe(node.id);
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 1,
         segmentIndex: 0,
@@ -213,7 +213,7 @@ describe("vector path topology", () => {
     bentContour.segments[2].handleIn = { x: -30, y: -20 };
     const { editor, node } = loadVectorEditor([bentContour], true);
 
-    editor.setPathEditingPoints(
+    editor.tools.pathEditing.setPoints(
       [
         {
           contourIndex: 0,
@@ -230,7 +230,10 @@ describe("vector path topology", () => {
       }
     );
 
-    const didJoin = editor.joinPathEndpoints(node.id, editor.pathEditingPoints);
+    const didJoin = editor.document.paths.joinEndpoints(
+      node.id,
+      editor.tools.pathEditing.points
+    );
 
     expect(didJoin).toBe(true);
 
@@ -242,7 +245,7 @@ describe("vector path topology", () => {
 
     expect(nextNode.closed).toBe(true);
     expect(nextNode.segments).toEqual(bentContour.segments);
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -263,7 +266,7 @@ describe("vector path topology", () => {
     const { editor, node } = loadVectorEditor([contour], true);
 
     expect(
-      editor.joinPathEndpoints(node.id, [
+      editor.document.paths.joinEndpoints(node.id, [
         { contourIndex: 0, segmentIndex: 0 },
         { contourIndex: 0, segmentIndex: 2 },
       ])
@@ -294,10 +297,10 @@ describe("vector path topology", () => {
     const node = { ...createPathNode(first), contours: [first, second] };
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     expect(
-      editor.joinPathEndpoints(node.id, [
+      editor.document.paths.joinEndpoints(node.id, [
         { contourIndex: 0, segmentIndex: 2 },
         { contourIndex: 1, segmentIndex: 0 },
       ])
@@ -328,7 +331,7 @@ describe("vector path topology", () => {
     editor.getState().loadNodes([node]);
 
     expect(
-      editor.joinPathEndpoints(node.id, [
+      editor.document.paths.joinEndpoints(node.id, [
         { contourIndex: 0, segmentIndex: 2 },
         { contourIndex: 1, segmentIndex: 0 },
       ])
@@ -361,7 +364,7 @@ describe("vector path topology", () => {
     editor.getState().loadNodes([node]);
 
     expect(
-      editor.joinPathEndpoints(node.id, [
+      editor.document.paths.joinEndpoints(node.id, [
         { contourIndex: 0, segmentIndex: 2 },
         { contourIndex: 1, segmentIndex: 0 },
       ])

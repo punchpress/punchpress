@@ -241,7 +241,7 @@ describe("group contiguity", () => {
         case 7:
           if (leafIds.length > 0) {
             editor.selection.set([pick(leafIds)]);
-            editor.pasteClipboardContent(editor.copySelection());
+            editor.document.clipboard.paste(editor.document.clipboard.copy());
           }
           break;
         case 8:

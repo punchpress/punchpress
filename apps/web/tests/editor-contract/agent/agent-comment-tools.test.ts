@@ -90,7 +90,7 @@ describe("agent comment tools", () => {
       body: "Is this the right blue?",
       isAgent: true,
     });
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
     expect(
       (await call("write_comment", { target: { nodeId: "nope" }, text: "x" }))
         .error

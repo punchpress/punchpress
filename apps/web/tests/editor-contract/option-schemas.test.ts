@@ -55,15 +55,15 @@ const editorWithShapes = (nodes: object[]) => {
 };
 
 const readSelectionOption = (editor: Editor, id: string) => {
-  return editor
-    .getSelectionOptions()
+  return editor.document.options
+    .getSelection()
     .flatMap((group) => group.options)
     .find((option) => option.spec.id === id)?.value;
 };
 
 const readToolOption = (editor: Editor, id: string) => {
-  return editor
-    .getToolOptions()
+  return editor.document.options
+    .getTool()
     ?.options.find((option) => option.spec.id === id)?.value;
 };
 
@@ -71,27 +71,27 @@ describe("option schemas", () => {
   test("brush size set past the range clamps to 5000", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("brush");
-    editor.setOption("tool", "size", 9999);
+    editor.tools.setActive("brush");
+    editor.document.options.set("tool", "size", 9999);
 
     expect(readToolOption(editor, "size")).toEqual({
       type: "shared",
       value: 5000,
     });
-    expect(editor.getBrushToolSettings("brush")?.size).toBe(5000);
+    expect(editor.tools.getBrushSettings("brush")?.size).toBe(5000);
   });
 
   test("an unknown brush preset is ignored and a listed one applies", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("brush");
-    editor.setOption("tool", "preset", "not-a-preset");
+    editor.tools.setActive("brush");
+    editor.document.options.set("tool", "preset", "not-a-preset");
     expect(readToolOption(editor, "preset")).toEqual({
       type: "shared",
       value: "hard-round",
     });
 
-    editor.setOption("tool", "preset", "chalk");
+    editor.document.options.set("tool", "preset", "chalk");
     expect(readToolOption(editor, "preset")).toEqual({
       type: "shared",
       value: "chalk",
@@ -101,10 +101,10 @@ describe("option schemas", () => {
   test("a CSS color name sets the brush color as hex", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("brush");
-    editor.setOption("tool", "color", "red");
+    editor.tools.setActive("brush");
+    editor.document.options.set("tool", "color", "red");
 
-    expect(editor.getBrushToolSettings("brush")?.color).toBe("#FF0000");
+    expect(editor.tools.getBrushSettings("brush")?.color).toBe("#FF0000");
   });
 
   test("an artboard background normalizes colors and accepts none", () => {
@@ -112,10 +112,10 @@ describe("option schemas", () => {
       { ...createDefaultArtboardNode(), id: "board" },
     ]);
 
-    editor.setOption("selection", "background", "rgb(0, 128, 255)");
+    editor.document.options.set("selection", "background", "rgb(0, 128, 255)");
     expect(editor.nodes.get("board").background).toBe("#0080ff");
 
-    editor.setOption("selection", "background", null);
+    editor.document.options.set("selection", "background", null);
     expect(editor.nodes.get("board").background).toBeNull();
   });
 
@@ -128,14 +128,20 @@ describe("option schemas", () => {
       localFonts: false,
     });
 
-    editor.setActiveTool("text");
-    editor.setOption("tool", "font", { family: "Inter", weight: "700" });
+    editor.tools.setActive("text");
+    editor.document.options.set("tool", "font", {
+      family: "Inter",
+      weight: "700",
+    });
     expect(editor.nodes.fonts.getDefault().postscriptName).toBe("Inter-Bold");
     expect(
       editor.nodes.fonts.getAvailability(editor.nodes.fonts.getDefault())
     ).toBe("available");
 
-    editor.setOption("tool", "font", { family: "Inter", weight: "normal" });
+    editor.document.options.set("tool", "font", {
+      family: "Inter",
+      weight: "normal",
+    });
     expect(editor.nodes.fonts.getDefault().postscriptName).toBe(
       "Inter-Regular"
     );
@@ -154,7 +160,7 @@ describe("option schemas", () => {
       style: "Regular",
     };
 
-    editor.setActiveTool("text");
+    editor.tools.setActive("text");
     editor.subscribe(() => seen.push(readToolOption(editor, "font")));
     editor.nodes.fonts.setLastUsed(arial);
 
@@ -169,7 +175,7 @@ describe("option schemas", () => {
 
     expect(readSelectionOption(editor, "opacity")).toEqual({ type: "mixed" });
 
-    editor.setOption("selection", "opacity", 0.5);
+    editor.document.options.set("selection", "opacity", 0.5);
 
     expect(editor.nodes.get("a").opacity).toBe(0.5);
     expect(editor.nodes.get("b").opacity).toBe(0.5);
@@ -181,10 +187,10 @@ describe("option schemas", () => {
 
   test("a committed scrub of ten writes is one undo step", () => {
     const editor = editorWithShapes([shape("a", { opacity: 1 })]);
-    const scrub = editor.beginOptionScrub();
+    const scrub = editor.document.options.beginScrub();
 
     for (let step = 1; step <= 10; step += 1) {
-      editor.setOption("selection", "opacity", 1 - step / 20);
+      editor.document.options.set("selection", "opacity", 1 - step / 20);
     }
     scrub.commit();
 
@@ -197,8 +203,8 @@ describe("option schemas", () => {
   test("an abandoned scrub commits before the next command", () => {
     const editor = editorWithShapes([shape("a", { opacity: 1 })]);
 
-    editor.beginOptionScrub("selection", "opacity");
-    editor.setOption("selection", "opacity", 0.5);
+    editor.document.options.beginScrub("selection", "opacity");
+    editor.document.options.set("selection", "opacity", 0.5);
     editor.selection.transform.flip("horizontal");
 
     expect(editor.history.canUndo).toBe(true);
@@ -211,9 +217,9 @@ describe("option schemas", () => {
   test("setting another option commits an open scrub first", () => {
     const editor = editorWithShapes([shape("a", { opacity: 1 })]);
 
-    editor.beginOptionScrub("selection", "opacity");
-    editor.setOption("selection", "opacity", 0.5);
-    editor.setOption("selection", "width", 40);
+    editor.document.options.beginScrub("selection", "opacity");
+    editor.document.options.set("selection", "opacity", 0.5);
+    editor.document.options.set("selection", "width", 40);
 
     editor.history.undo();
     expect(editor.nodes.get("a")).toMatchObject({ opacity: 0.5, width: 100 });
@@ -223,9 +229,9 @@ describe("option schemas", () => {
 
   test("a cancelled scrub restores the original value", () => {
     const editor = editorWithShapes([shape("a", { opacity: 0.4 })]);
-    const scrub = editor.beginOptionScrub();
+    const scrub = editor.document.options.beginScrub();
 
-    editor.setOption("selection", "opacity", 0.9);
+    editor.document.options.set("selection", "opacity", 0.9);
     expect(editor.nodes.get("a").opacity).toBe(0.9);
     scrub.cancel();
 
@@ -236,14 +242,12 @@ describe("option schemas", () => {
   test("selection options are empty while the brush is active", () => {
     const editor = editorWithShapes([shape("a")]);
 
-    expect(editor.getSelectionOptions().map((group) => group.id)).toEqual([
-      "layout",
-      "shape",
-      "appearance",
-    ]);
+    expect(
+      editor.document.options.getSelection().map((group) => group.id)
+    ).toEqual(["layout", "shape", "appearance"]);
 
-    editor.setActiveTool("brush");
-    expect(editor.getSelectionOptions()).toEqual([]);
+    editor.tools.setActive("brush");
+    expect(editor.document.options.getSelection()).toEqual([]);
   });
 
   test("fillColor is absent when a first fill is a gradient", () => {
@@ -265,12 +269,12 @@ describe("option schemas", () => {
 
   test("identical state returns the same option objects", () => {
     const editor = editorWithShapes([shape("a")]);
-    const groups = editor.getSelectionOptions();
+    const groups = editor.document.options.getSelection();
 
     editor.selection.setHoveredNode("a");
-    expect(editor.getSelectionOptions()).toBe(groups);
+    expect(editor.document.options.getSelection()).toBe(groups);
 
-    editor.setOption("selection", "opacity", 0.3);
-    expect(editor.getSelectionOptions()).not.toBe(groups);
+    editor.document.options.set("selection", "opacity", 0.3);
+    expect(editor.document.options.getSelection()).not.toBe(groups);
   });
 });

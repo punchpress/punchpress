@@ -139,7 +139,7 @@ export const completeDraftPlacement = (
         })
       : getNodeContours(node);
 
-    tool.editor.updateVectorContours(
+    tool.editor.document.paths.updateContours(
       node.id,
       closeVectorContour(nextContours, session.contourIndex)
     );
@@ -152,7 +152,7 @@ export const completeDraftPlacement = (
   const nextPointType = draft.dragHandle ? "smooth" : "corner";
 
   session.hasAuthoredChange = true;
-  tool.editor.updateVectorContours(
+  tool.editor.document.paths.updateContours(
     node.id,
     appendVectorContourSegment(getNodeContours(node), {
       contourIndex: session.contourIndex,
@@ -173,7 +173,7 @@ export const completeDraftPlacement = (
       pinnedWorldPoint: draft.anchorCanvasPoint,
     }
   );
-  tool.editor.setPathEditingPoint({
+  tool.editor.tools.pathEditing.setPoint({
     contourIndex: session.contourIndex,
     segmentIndex: contour.segments.length,
   });
@@ -188,7 +188,7 @@ const finishClosedContour = (
 ) => {
   tool.authoringSession = null;
   tool.idleHoverTarget = null;
-  tool.editor.setPathEditingPoint(selectedPoint || null);
+  tool.editor.tools.pathEditing.setPoint(selectedPoint || null);
   tool.editor.selection.preview.notifyInteractionChanged();
 
   return commitAuthoringHistoryStep(tool, session);
@@ -242,7 +242,7 @@ export const updateDraftPlacement = (
 
     draft.dragHandle = nextHandle;
 
-    tool.editor.updateVectorContours(
+    tool.editor.document.paths.updateContours(
       node.id,
       replaceVectorContourSegment(getNodeContours(node), {
         contourIndex: session.contourIndex,

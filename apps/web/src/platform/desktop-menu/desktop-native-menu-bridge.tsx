@@ -87,7 +87,10 @@ const handleCompoundOperationCommand = (
   const compoundSelection = getDesktopCompoundVectorSelection(editor);
 
   if (compoundSelection) {
-    editor.setVectorPathComposition(compoundSelection.nodeId, command.value);
+    editor.document.paths.setComposition(
+      compoundSelection.nodeId,
+      command.value
+    );
   }
 
   return true;
@@ -118,7 +121,7 @@ const handleSelectionCommand = (
   }
 
   if (command.action === "make-compound-path") {
-    editor.makeCompoundPath();
+    editor.document.paths.makeCompound();
     return true;
   }
 
@@ -128,17 +131,17 @@ const handleSelectionCommand = (
   }
 
   if (command.action === "separate-curves") {
-    editor.separateCurves();
+    editor.document.paths.separateCurves();
     return true;
   }
 
   if (command.action === "join-curves") {
-    editor.joinCurves();
+    editor.document.paths.joinCurves();
     return true;
   }
 
   if (command.action === "release-compound-path") {
-    editor.releaseCompoundPath();
+    editor.document.paths.releaseCompound();
     return true;
   }
 

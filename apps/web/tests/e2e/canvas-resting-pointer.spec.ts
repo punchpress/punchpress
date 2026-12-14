@@ -37,7 +37,7 @@ test(
     await loadDocument(page, ARTBOARD_DOCUMENT);
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setActiveTool("pen");
+      window.__PUNCHPRESS_EDITOR__?.tools.setActive("pen");
     });
 
     const center = await getArtboardCenter(page);
@@ -45,13 +45,13 @@ test(
     await page.mouse.move(center.x, center.y);
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const dispatch = editor.dispatchCanvasPointerMove.bind(editor);
+      const dispatch = editor.tools.dispatchCanvasPointerMove.bind(editor);
       const points: { x: number; y: number }[] = [];
 
       (
         window as typeof window & { __penHoverPoints?: typeof points }
       ).__penHoverPoints = points;
-      editor.dispatchCanvasPointerMove = (info) => {
+      editor.tools.dispatchCanvasPointerMove = (info) => {
         points.push(info.point);
         return dispatch(info);
       };
@@ -92,7 +92,7 @@ test(
     await page.mouse.move(center.x, center.y);
     await page.mouse.move(center.x + 1, center.y + 1);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setActiveTool("brush");
+      window.__PUNCHPRESS_EDITOR__?.tools.setActive("brush");
     });
 
     const cursor = page.getByTestId("brush-cursor");
@@ -178,7 +178,7 @@ test(
     ).toBe(true);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setActiveTool("brush");
+      window.__PUNCHPRESS_EDITOR__?.tools.setActive("brush");
     });
 
     await expect(page.getByTestId("brush-cursor")).toBeVisible();

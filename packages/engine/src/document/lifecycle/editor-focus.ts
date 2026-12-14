@@ -19,5 +19,5 @@ export const focusEditor = (
 
 export const blurEditor = (editor: Editor) => {
   editor.getState().setFocused(false);
-  editor.handleBlur();
+  editor.tools.handleBlur();
 };

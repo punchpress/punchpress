@@ -36,7 +36,7 @@ export const renderArtboardImage = async (
     throw new Error("Could not render the artboard.");
   }
 
-  const svg = await editor.exportSelectedArtboardSvg(artboard.id, {
+  const svg = await editor.document.exportSelectedArtboardSvg(artboard.id, {
     metadata: false,
   });
 

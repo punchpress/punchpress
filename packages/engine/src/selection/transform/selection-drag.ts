@@ -56,7 +56,7 @@ export const beginSelectionDrag = (
   } = {}
 ): SelectionDragSession | null => {
   return measurePerf(PERF_SPANS.transformDragBegin, () => {
-    editor.finishEditingIfNeeded();
+    editor.tools.textEditing.finishIfNeeded();
 
     const historyMark = editor.history.mark(
       duplicate ? "duplicate selection" : "move selection"

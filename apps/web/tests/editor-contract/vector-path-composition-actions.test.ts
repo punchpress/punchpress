@@ -82,13 +82,15 @@ describe("vector path composition actions", () => {
     editor.getState().loadNodes(createVectorNodes() as never);
 
     expect(editor.nodes.getRenderGeometry("vector-1")?.paths).toHaveLength(2);
-    expect(editor.setVectorPathComposition("vector-1", "unite")).toBe(true);
+    expect(editor.document.paths.setComposition("vector-1", "unite")).toBe(
+      true
+    );
     expect(editor.nodes.get("vector-1")?.pathComposition).toBe("unite");
     expect(editor.nodes.getRenderGeometry("vector-1")?.paths).toHaveLength(1);
 
-    const serialized = editor.serializeDocument();
+    const serialized = editor.document.serialize();
     const reloadedEditor = new Editor();
-    reloadedEditor.loadDocument(serialized);
+    reloadedEditor.document.load(serialized);
 
     expect(reloadedEditor.nodes.get("vector-1")?.pathComposition).toBe("unite");
     expect(
@@ -100,7 +102,7 @@ describe("vector path composition actions", () => {
     const editor = new Editor();
 
     expect(() =>
-      editor.loadDocument(
+      editor.document.load(
         createPunchFileFromNodes([
           {
             compoundWrapper: true,

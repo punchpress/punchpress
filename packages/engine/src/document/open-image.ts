@@ -20,7 +20,7 @@ export const openImage = (
 
   editor.nodes.insert([imageNode], { at: { x: width / 2, y: height / 2 } });
   editor.history.reset();
-  editor.markDocumentSaved();
+  editor.document.markSaved();
 
   if (artboardId) {
     editor.viewport.scheduleFocus([artboardId], {

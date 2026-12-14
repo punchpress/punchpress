@@ -22,8 +22,8 @@ const hasBrushCursor = (toolId: string) => {
 
 const getBrushCursorSize = (editor: Editor, toolId: ToolId): number | null => {
   return toolId === "quickSelection"
-    ? editor.selectionToolSettings.quickSelectionSize
-    : (editor.getBrushToolSettings(toolId)?.size ?? null);
+    ? editor.tools.selectionToolSettings.quickSelectionSize
+    : (editor.tools.getBrushSettings(toolId)?.size ?? null);
 };
 
 const isBrushCursorTarget = (target: EventTarget | null) => {
@@ -178,7 +178,7 @@ const ActiveBrushCursor = ({
     point &&
     isRasterTool(activeTool) &&
     !resizeAnchor &&
-    !editor.currentTool.hasActiveSession?.() &&
+    !editor.tools.current.hasActiveSession?.() &&
     !editor.raster.canPaintAt(point, activeTool)
   );
   const enabled = Boolean(

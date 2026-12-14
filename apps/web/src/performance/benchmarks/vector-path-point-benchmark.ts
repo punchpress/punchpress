@@ -113,14 +113,14 @@ const setupPathPointDrag = async ({
   point: { contourIndex: number; segmentIndex: number };
   waitForFrames: (count: number) => Promise<void>;
 }) => {
-  editor.setActiveTool("node");
+  editor.tools.setActive("node");
   editor.selection.set([nodeId]);
 
-  if (!editor.startPathEditing(nodeId)) {
+  if (!editor.tools.pathEditing.start(nodeId)) {
     throw new Error(`Unable to start path editing for ${nodeId}.`);
   }
 
-  editor.setPathEditingPoint(point);
+  editor.tools.pathEditing.setPoint(point);
   await waitForFrames(2);
 };
 
@@ -133,7 +133,7 @@ const runPathPointDrag = async ({
   options: ResolvedPerformanceBenchmarkOptions;
   waitForFrame: () => Promise<number>;
 }) => {
-  const nodeId = editor.pathEditingNodeId;
+  const nodeId = editor.tools.pathEditing.nodeId;
 
   if (!nodeId) {
     throw new Error("Path point drag benchmark requires path editing.");
@@ -146,7 +146,7 @@ const runPathPointDrag = async ({
     const nextContours = session?.contours
       ? offsetEditablePathPoints(
           session.contours,
-          editor.pathEditingPoints,
+          editor.tools.pathEditing.points,
           getPointDragDelta(index, options)
         )
       : null;
@@ -155,10 +155,10 @@ const runPathPointDrag = async ({
       throw new Error("Unable to compute path point drag preview contours.");
     }
 
-    editor.setPathEditingPreview(nodeId, nextContours, undefined);
+    editor.tools.pathEditing.setPreview(nodeId, nextContours, undefined);
   }
 
-  editor.commitPathEditingPreview(nodeId);
+  editor.tools.pathEditing.commitPreview(nodeId);
 };
 
 const getLargeSvgPathNodeId = (editor: Editor) => {
@@ -209,7 +209,7 @@ export const simpleVectorPathPointDragBenchmark: PerformanceBenchmarkDefinition 
     setup: async ({ editor, waitForFrames }) => {
       const scene = createSimpleVectorScene();
 
-      editor.loadDocument(createPunchFileFromNodes(scene.nodes));
+      editor.document.load(createPunchFileFromNodes(scene.nodes));
       editor.viewport.moveTo({ x: 1650, y: 2100, zoom: 1 });
       await setupPathPointDrag({
         editor,

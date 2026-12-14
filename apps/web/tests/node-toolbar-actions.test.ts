@@ -83,7 +83,9 @@ const getPathToolbarState = (
 ) => {
   const selectedNode = editor.nodes.get(nodeId);
   const selectedPathPoint =
-    editor.pathEditingPoints.length === 1 ? editor.pathEditingPoint : null;
+    editor.tools.pathEditing.points.length === 1
+      ? editor.tools.pathEditing.point
+      : null;
 
   return {
     canBoolean: false,
@@ -93,10 +95,10 @@ const getPathToolbarState = (
     selectedNode,
     selectedPathPoint,
     selectedPathPointCornerControlKind: selectedPathPoint
-      ? editor.getPathPointCornerControl(nodeId, selectedPathPoint)?.kind ||
-        null
+      ? editor.document.paths.corners.getPointControl(nodeId, selectedPathPoint)
+          ?.kind || null
       : null,
-    selectedPathPoints: editor.pathEditingPoints,
+    selectedPathPoints: editor.tools.pathEditing.points,
     selectionBooleanOperations: {
       exclude: false,
       hasAny: false,
@@ -111,7 +113,7 @@ const getPathToolbarState = (
 
 const getBooleanToolbarState = (editor: Editor, nodeIds: string[]) => {
   const selectionBooleanOperations =
-    editor.getSelectionBooleanOperations(nodeIds);
+    editor.document.paths.getBooleanOperations(nodeIds);
 
   return {
     canBoolean: selectionBooleanOperations.hasAny,
@@ -152,7 +154,7 @@ describe("selection toolbar actions", () => {
     );
 
     editor.selection.select(shapeNode.id);
-    editor.startPathEditing(shapeNode.id);
+    editor.tools.pathEditing.start(shapeNode.id);
 
     const activeShapeActions = resolveSelectionToolbarActions(
       editor,
@@ -170,8 +172,8 @@ describe("selection toolbar actions", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -214,12 +216,16 @@ describe("selection toolbar actions", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     const actions = resolveSelectionToolbarActions(
       editor,
@@ -233,8 +239,8 @@ describe("selection toolbar actions", () => {
 
     actions.find((action) => action.id === "clear-path-selection")?.onSelect();
 
-    expect(editor.pathEditingPoint).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([]);
+    expect(editor.tools.pathEditing.point).toBeNull();
+    expect(editor.tools.pathEditing.points).toEqual([]);
   });
 
   test("multi-selection exposes icon-only boolean actions in the shared action bar", () => {

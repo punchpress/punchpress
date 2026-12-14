@@ -74,7 +74,7 @@ export const loadLargeSvgDocument = async (editor: Editor) => {
   );
 
   measurePerf(PERF_SPANS.documentLoadApply, () => {
-    editor.loadDocument(createPunchFileFromNodes(nodes));
+    editor.document.load(createPunchFileFromNodes(nodes));
   });
 
   return nodes[0]?.id || null;

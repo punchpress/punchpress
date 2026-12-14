@@ -164,7 +164,7 @@ const getSingleNodeResizeSession = (
     direction: [mirroredDirection[0], mirroredDirection[1]],
     mode: "single-scale",
     nodeIds: [resizedNodeId],
-    pathEditing: editor.isPathEditing(resizedNodeId),
+    pathEditing: editor.tools.pathEditing.isActive(resizedNodeId),
   };
 };
 

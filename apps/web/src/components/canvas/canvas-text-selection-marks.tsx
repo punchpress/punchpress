@@ -7,8 +7,10 @@ const CARET_SCREEN_WIDTH_PX = 1.5;
 const CARET_RING_SCREEN_PX = 1;
 const CARET_SETTLE_MS = 450;
 
-const selectCaretStops = (editor: Editor) => editor.editingCaretStops;
-const selectEditingSelection = (editor: Editor) => editor.editingSelection;
+const selectCaretStops = (editor: Editor) =>
+  editor.tools.textEditing.caretStops;
+const selectEditingSelection = (editor: Editor) =>
+  editor.tools.textEditing.selection;
 
 export const CanvasTextSelectionMarks = ({ height }: { height: number }) => {
   const stops = useEditorValue(selectCaretStops);

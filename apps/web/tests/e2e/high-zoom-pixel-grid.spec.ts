@@ -544,7 +544,7 @@ test(
     await expect(gridPlane).toHaveAttribute("height", "120");
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.newDocument();
+      window.__PUNCHPRESS_EDITOR__?.document.new();
     });
 
     await expect(page.locator("[data-pixel-grid-kind]")).toHaveCount(0);
@@ -935,8 +935,8 @@ test(
 
     await page.evaluate(() => {
       window.__PUNCHPRESS_EDITOR__?.raster.cancelCrop();
-      window.__PUNCHPRESS_EDITOR__?.setActiveTool("brush");
-      window.__PUNCHPRESS_EDITOR__?.setBrushSettings(
+      window.__PUNCHPRESS_EDITOR__?.tools.setActive("brush");
+      window.__PUNCHPRESS_EDITOR__?.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -1066,7 +1066,7 @@ test(
         throw new Error("Expected Crop-expanded Raster");
       }
 
-      editor.setBrushSettings({
+      editor.tools.setBrushSettings({
         hardness: 1,
         opacity: 1,
         size: 40,
@@ -1177,8 +1177,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("standalone-raster");
-      editor?.setActiveTool("brush");
-      editor?.setBrushSettings(
+      editor?.tools.setActive("brush");
+      editor?.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -2308,7 +2308,7 @@ test.describe("high-zoom Raster pixel alignment", () => {
         }
 
         runtime.ensureSurface = original;
-        window.__PUNCHPRESS_EDITOR__?.newDocument();
+        window.__PUNCHPRESS_EDITOR__?.document.new();
       });
       await loadDocument(page, createNativeJpegDocument(src));
       await page.evaluate(() => {

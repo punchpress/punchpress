@@ -78,7 +78,7 @@ export const saveWorkspaceDocumentTab = async ({
     type: "success",
   });
   await onRefreshRecentDocuments();
-  return !tab.editor.isDirty;
+  return !tab.editor.document.isDirty;
 };
 
 export const importSvgIntoDocument = async ({
@@ -150,7 +150,7 @@ export const exportCurrentDocument = async ({
         return renderArtboardImage(editor, artboard, format);
       }
 
-      return new Blob([await editor.exportDocument()], {
+      return new Blob([await editor.document.export()], {
         type: "image/svg+xml",
       });
     },

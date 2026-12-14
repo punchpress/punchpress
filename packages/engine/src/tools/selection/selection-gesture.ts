@@ -52,7 +52,7 @@ export const beginSelectionGesture = (
   const mode = getModifierMode(
     shiftAtStart,
     altAtStart,
-    editor.selectionToolSettings.mode
+    editor.tools.selectionToolSettings.mode
   );
   const mask = editor.pixelSelection.getMask();
 

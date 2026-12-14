@@ -250,8 +250,8 @@ export const getVectorPathOverlayState = (editor: Editor) => {
     return null;
   }
 
-  const penPreview = editor.getPenPreviewState();
-  const penHover = editor.getPenHoverState();
+  const penPreview = editor.tools.getPenPreviewState();
+  const penHover = editor.tools.getPenHoverState();
 
   return {
     editablePathSession,

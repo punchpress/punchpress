@@ -50,7 +50,7 @@ const groupsCache = new WeakMap<
 >();
 
 export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
-  const activeTool = editor.activeTool;
+  const activeTool = editor.tools.active;
 
   if (!SELECTING_TOOLS.has(activeTool) || editor.selection.ids.length === 0) {
     return EMPTY_GROUPS;

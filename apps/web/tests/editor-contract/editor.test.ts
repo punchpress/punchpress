@@ -175,18 +175,18 @@ const rotatePointAround = (
 
 const ROTATE_TRANSFORM_REGEX = /rotate\((-?\d+(?:\.\d+)?)deg\)/;
 
-describe("Editor.loadDocument", () => {
+describe("Editor.document.load", () => {
   test("replaces the current document and clears transient selection state", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createDocument("first-node", "FIRST", AVAILABLE_FONT));
+    editor.document.load(createDocument("first-node", "FIRST", AVAILABLE_FONT));
     editor.selection.select("first-node");
     editor.nodes.addText({ x: 320, y: 240 });
 
     expect(editor.nodes.all).toHaveLength(2);
     expect(editor.selection.ids.length).toBeGreaterThan(0);
 
-    editor.loadDocument(
+    editor.document.load(
       createDocument("second-node", "SECOND", AVAILABLE_FONT)
     );
 
@@ -210,18 +210,18 @@ describe("Editor.loadDocument", () => {
     const editor = new Editor();
     let invalidationCount = 0;
 
-    editor.loadDocument(createDocument("first-node", "FIRST", AVAILABLE_FONT));
+    editor.document.load(createDocument("first-node", "FIRST", AVAILABLE_FONT));
     editor.rasterStrokeRuntime.cancelActiveStroke = () => {
       invalidationCount += 1;
     };
 
-    expect(() => editor.loadDocument("{not valid JSON")).toThrow(
+    expect(() => editor.document.load("{not valid JSON")).toThrow(
       "Document is not valid JSON."
     );
     expect(editor.nodes.get("first-node")?.type).toBe("text");
     expect(invalidationCount).toBe(0);
 
-    editor.loadDocument(
+    editor.document.load(
       createDocument("second-node", "SECOND", AVAILABLE_FONT)
     );
 
@@ -237,7 +237,7 @@ describe("Editor.loadDocument", () => {
       state: "ready",
     });
 
-    const resolution = editor.loadDocument(
+    const resolution = editor.document.load(
       createDocument("missing-font-node", "TEST")
     );
 
@@ -249,7 +249,7 @@ describe("Editor.loadDocument", () => {
   test("fills in the default circle path position when a document omits it", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createCircleDocument("circle-node"));
+    editor.document.load(createCircleDocument("circle-node"));
 
     expect(editor.nodes.all[0]?.warp).toEqual({
       kind: "circle",
@@ -261,7 +261,7 @@ describe("Editor.loadDocument", () => {
   });
 });
 
-describe("Editor.exportDocument", () => {
+describe("Editor.document.export", () => {
   test("throws a missing-font error before export when a node uses an unavailable font", async () => {
     const editor = new Editor();
     editor.nodes.fonts.applyLocalCatalog({
@@ -292,7 +292,7 @@ describe("Editor.exportDocument", () => {
       },
     ]);
 
-    await expect(editor.exportDocument()).rejects.toThrow(
+    await expect(editor.document.export()).rejects.toThrow(
       MissingDocumentFontsError
     );
   });
@@ -302,7 +302,7 @@ describe("Editor.getSelectionFrameKey", () => {
   test("updates the selection frame key when selected text geometry changes", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createDocument("selected-node", "HEYHEYHEYHEY"));
+    editor.document.load(createDocument("selected-node", "HEYHEYHEYHEY"));
     editor.selection.select("selected-node");
 
     const beforeKey = editor.nodes.getSelectionFrameKey();
@@ -1317,12 +1317,12 @@ describe("Editor text editing mode", () => {
       state: "ready",
     });
 
-    editor.setActiveTool("text");
+    editor.tools.setActive("text");
     editor.nodes.addText({ x: 320, y: 240 });
 
-    expect(editor.activeTool).toBe("pointer");
-    expect(editor.editingNodeId).not.toBeNull();
-    expect(editor.selection.ids).toEqual([editor.editingNodeId]);
+    expect(editor.tools.active).toBe("pointer");
+    expect(editor.tools.textEditing.nodeId).not.toBeNull();
+    expect(editor.selection.ids).toEqual([editor.tools.textEditing.nodeId]);
     expect(editor.selection.node?.warp).toEqual({
       kind: "none",
     });
@@ -1331,12 +1331,12 @@ describe("Editor text editing mode", () => {
   test("switches back to the pointer tool when placing a shape node", () => {
     const editor = new Editor();
 
-    editor.setNextShapeKind("ellipse");
-    editor.setActiveTool("shape");
+    editor.tools.setNextShapeKind("ellipse");
+    editor.tools.setActive("shape");
     editor.nodes.addShape({ x: 320, y: 240 });
 
-    expect(editor.activeTool).toBe("pointer");
-    expect(editor.editingNodeId).toBeNull();
+    expect(editor.tools.active).toBe("pointer");
+    expect(editor.tools.textEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual([editor.selection.id]);
     expect(editor.nodes.get(editor.selection.id)).toMatchObject({
       shape: "ellipse",
@@ -1347,8 +1347,8 @@ describe("Editor text editing mode", () => {
   test("keeps the pen tool active while starting a path", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
-    const session = editor.dispatchCanvasPointerDown({
+    editor.tools.setActive("pen");
+    const session = editor.tools.dispatchCanvasPointerDown({
       point: { x: 420, y: 180 },
     });
 
@@ -1359,8 +1359,8 @@ describe("Editor text editing mode", () => {
       point: { x: 420, y: 180 },
     });
 
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.editingNodeId).toBeNull();
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.textEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual([editor.selection.id]);
     expect(editor.nodes.get(editor.selection.id)).toMatchObject({
       type: "path",
@@ -1370,7 +1370,7 @@ describe("Editor text editing mode", () => {
       x: 420,
       y: 180,
     });
-    expect(editor.pathEditingNodeId).toBe(editor.selection.id);
+    expect(editor.tools.pathEditing.nodeId).toBe(editor.selection.id);
   });
 
   test("places a default path with corner anchor points", () => {
@@ -1440,13 +1440,15 @@ describe("Editor text editing mode", () => {
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
-    editor.loadDocument(createDocument("editing-node", "EDIT", AVAILABLE_FONT));
-    editor.setActiveTool("text");
+    editor.document.load(
+      createDocument("editing-node", "EDIT", AVAILABLE_FONT)
+    );
+    editor.tools.setActive("text");
 
-    editor.startEditing(editor.nodes.get("editing-node"));
+    editor.tools.textEditing.start(editor.nodes.get("editing-node"));
 
-    expect(editor.activeTool).toBe("pointer");
-    expect(editor.editingNodeId).toBe("editing-node");
+    expect(editor.tools.active).toBe("pointer");
+    expect(editor.tools.textEditing.nodeId).toBe("editing-node");
   });
 
   test("text tool creates a new text node when clicking an existing shape", () => {
@@ -1457,7 +1459,7 @@ describe("Editor text editing mode", () => {
       state: "ready",
     });
 
-    editor.setNextShapeKind("ellipse");
+    editor.tools.setNextShapeKind("ellipse");
     editor.nodes.addShape({ x: 320, y: 240 });
 
     const shapeNode = editor.selection.node;
@@ -1466,14 +1468,14 @@ describe("Editor text editing mode", () => {
       throw new Error("Expected created shape node");
     }
 
-    editor.setActiveTool("text");
-    editor.dispatchNodePointerDown({
+    editor.tools.setActive("text");
+    editor.tools.dispatchNodePointerDown({
       node: shapeNode,
       point: { x: 320, y: 240 },
     });
 
     expect(editor.selection.node?.type).toBe("text");
-    expect(editor.editingNodeId).toBe(editor.selection.id);
+    expect(editor.tools.textEditing.nodeId).toBe(editor.selection.id);
     expect(editor.selection.id).not.toBe(shapeNode.id);
   });
 
@@ -1493,14 +1495,14 @@ describe("Editor text editing mode", () => {
       throw new Error("Expected created path node");
     }
 
-    editor.setActiveTool("text");
-    editor.dispatchNodePointerDown({
+    editor.tools.setActive("text");
+    editor.tools.dispatchNodePointerDown({
       node: pathNode,
       point: { x: 420, y: 180 },
     });
 
     expect(editor.selection.node?.type).toBe("text");
-    expect(editor.editingNodeId).toBe(editor.selection.id);
+    expect(editor.tools.textEditing.nodeId).toBe(editor.selection.id);
     expect(editor.selection.id).not.toBe(pathNode.id);
   });
 });
@@ -1520,10 +1522,10 @@ describe("Editor shape export", () => {
   test("exports visible shape nodes without requiring fonts", async () => {
     const editor = new Editor();
 
-    editor.setNextShapeKind("star");
+    editor.tools.setNextShapeKind("star");
     editor.nodes.addShape({ x: 480, y: 360 });
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain("<path");
     expect(svg).toContain('fill="#000000"');
@@ -1535,7 +1537,7 @@ describe("Editor shape export", () => {
 
     editor.nodes.addVector({ x: 480, y: 360 });
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain("<path");
     expect(svg).toContain('fill="#ffffff"');
@@ -1607,7 +1609,7 @@ describe("Editor shape export", () => {
       },
     ]);
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain('fill="none"');
     expect(svg).toContain('stroke="#000000"');
@@ -1672,7 +1674,7 @@ describe("Editor shape export", () => {
       },
     ] as never);
 
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(svg).toContain('opacity="0.5"');
   });
@@ -1721,7 +1723,7 @@ describe("Editor shape export", () => {
     ] as never);
 
     const geometry = editor.nodes.getRenderGeometry("transparent-path");
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(geometry?.paths[0]?.opacity).toBeUndefined();
     expect(svg).toContain('opacity="0.5"');
@@ -1800,7 +1802,7 @@ describe("Editor.getDebugDump", () => {
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
-    editor.loadDocument(createDocument("debug-node", "DEBUG", AVAILABLE_FONT));
+    editor.document.load(createDocument("debug-node", "DEBUG", AVAILABLE_FONT));
     editor.selection.select("debug-node");
 
     const dump = editor.getDebugDump();
@@ -1847,16 +1849,16 @@ describe("Editor.getDebugDump", () => {
 
   test("does not finalize editing when producing the dump", () => {
     const editor = new Editor();
-    editor.loadDocument(
+    editor.document.load(
       createDocument("editing-node", "ORIGINAL", AVAILABLE_FONT)
     );
 
-    editor.startEditing(editor.nodes.get("editing-node"));
-    editor.setEditingText("WORK IN PROGRESS");
+    editor.tools.textEditing.start(editor.nodes.get("editing-node"));
+    editor.tools.textEditing.setText("WORK IN PROGRESS");
 
     const dump = editor.getDebugDump();
 
-    expect(editor.editingNodeId).toBe("editing-node");
+    expect(editor.tools.textEditing.nodeId).toBe("editing-node");
     expect(dump.editing.nodeId).toBe("editing-node");
     expect(dump.editing.text).toBe("WORK IN PROGRESS");
     expect(

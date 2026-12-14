@@ -25,7 +25,7 @@ const createScene = () => {
 };
 
 const pressQ = (editor: Editor) =>
-  editor.handleCanvasShortcutKeyDown(
+  editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code: "KeyQ",
@@ -39,14 +39,14 @@ const pressQ = (editor: Editor) =>
   );
 
 const dab = (editor: Editor, color: string) => {
-  editor.setBrushSettings(
+  editor.tools.setBrushSettings(
     { color, hardness: 1, size: 10, smoothing: 0 },
     "brush"
   );
-  editor.setActiveTool("brush");
+  editor.tools.setActive("brush");
 
   const point = { x: 50, y: 50 };
-  const session = editor.dispatchCanvasPointerDown({ event: {}, point });
+  const session = editor.tools.dispatchCanvasPointerDown({ event: {}, point });
 
   session.complete({ dragDistancePx: 0, point });
 };
@@ -108,7 +108,7 @@ describe("Quick Mask", () => {
         { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
       ]);
     editor.selection.select("shape");
-    editor.setActiveTool("brush");
+    editor.tools.setActive("brush");
     expect(editor.raster.canPaintAt({ x: 50, y: 50 })).toBe(false);
 
     pressQ(editor);

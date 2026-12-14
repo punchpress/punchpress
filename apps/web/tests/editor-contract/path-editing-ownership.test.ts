@@ -98,11 +98,11 @@ describe("path editing ownership", () => {
     const editor = new Editor();
 
     loadCompoundVector(editor);
-    editor.startPathEditing("vector-1");
+    editor.tools.pathEditing.start("vector-1");
 
-    expect(editor.pathEditingNodeId).toBe("path-2");
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-1");
-    expect(editor.sharesPathEditingVisualOwner("vector-1")).toBe(true);
+    expect(editor.tools.pathEditing.nodeId).toBe("path-2");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe("vector-1");
+    expect(editor.tools.pathEditing.sharesVisualOwner("vector-1")).toBe(true);
     expect(editor.selection.ids).toEqual(["path-2"]);
   });
 
@@ -148,10 +148,10 @@ describe("path editing ownership", () => {
       },
     ]);
 
-    editor.startPathEditing("path-1");
+    editor.tools.pathEditing.start("path-1");
 
-    expect(editor.pathEditingNodeId).toBe("path-1");
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("path-1");
-    expect(editor.sharesPathEditingVisualOwner("path-1")).toBe(true);
+    expect(editor.tools.pathEditing.nodeId).toBe("path-1");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe("path-1");
+    expect(editor.tools.pathEditing.sharesVisualOwner("path-1")).toBe(true);
   });
 });

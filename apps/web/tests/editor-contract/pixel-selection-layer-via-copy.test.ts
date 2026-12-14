@@ -79,7 +79,7 @@ describe("Pixel Selection layer via copy", () => {
     editor.pixelSelection.selectRect(SELECTION);
 
     const content = await editor.pixelSelection.copy();
-    editor.pasteClipboardContent(content);
+    editor.document.clipboard.paste(content);
 
     const [, pastedId] = getFrameChildren(editor);
     expect(content?.pixelPlaneId).toBe("frame");

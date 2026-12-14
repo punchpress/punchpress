@@ -122,8 +122,8 @@ export const CanvasTextPathGuides = ({
     event.preventDefault();
     event.stopPropagation();
 
-    if (editor.startPathEditing(node.id)) {
-      editor.setActiveTool("node");
+    if (editor.tools.pathEditing.start(node.id)) {
+      editor.tools.setActive("node");
     }
   };
 

@@ -152,7 +152,7 @@ export const finishLasso = (
   gesture: SelectionGesture,
   points: readonly RasterPoint[]
 ) => {
-  const { antiAlias, feather } = editor.selectionToolSettings;
+  const { antiAlias, feather } = editor.tools.selectionToolSettings;
 
   editor.pixelSelection.setPreview(null);
 

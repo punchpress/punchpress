@@ -5,7 +5,7 @@ describe("path point selection state", () => {
   test("setPathEditingPoints dedupes points and preserves an explicit primary point", () => {
     const editor = new Editor();
 
-    editor.setPathEditingPoints(
+    editor.tools.pathEditing.setPoints(
       [
         {
           contourIndex: 0,
@@ -22,11 +22,11 @@ describe("path point selection state", () => {
       }
     );
 
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 2,
     });
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -41,7 +41,7 @@ describe("path point selection state", () => {
   test("setPathEditingPoints leaves the primary point empty for multi-selection without an explicit primary", () => {
     const editor = new Editor();
 
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 1,
@@ -52,8 +52,8 @@ describe("path point selection state", () => {
       },
     ]);
 
-    expect(editor.pathEditingPoint).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.point).toBeNull();
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 1,

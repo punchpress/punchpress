@@ -14,6 +14,13 @@ export {
 } from "../perf-labels";
 export { ACTIONS, type EditorAction } from "./actions/editor-actions";
 export type { AssetManager, PunchAssetStore } from "./assets/asset-manager";
+export type { EditorDocumentApi } from "./editor-document-api";
+export type { EditorDocumentClipboardApi } from "./editor-document-clipboard-api";
+export type { EditorDocumentOptionsApi } from "./editor-document-options-api";
+export type { EditorDocumentPathCornersApi } from "./editor-document-path-corners-api";
+export type { EditorDocumentPathPointsApi } from "./editor-document-path-points-api";
+export type { EditorDocumentPathTopologyApi } from "./editor-document-path-topology-api";
+export type { EditorDocumentPathsApi } from "./editor-document-paths-api";
 export {
   exportArtboardSvg,
   exportDesignDocument,

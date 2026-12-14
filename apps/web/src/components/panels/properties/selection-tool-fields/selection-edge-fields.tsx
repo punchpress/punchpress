@@ -18,7 +18,7 @@ export const FeatherField = () => {
         max={250}
         min={0}
         onValueChange={(value) => {
-          editor.setSelectionToolSettings({ feather: value });
+          editor.tools.setSelectionToolSettings({ feather: value });
         }}
         size="field"
         value={feather}
@@ -39,7 +39,7 @@ export const AntiAliasField = () => {
         aria-label="Anti-alias"
         className="w-full"
         onPressedChange={(pressed) => {
-          editor.setSelectionToolSettings({ antiAlias: pressed });
+          editor.tools.setSelectionToolSettings({ antiAlias: pressed });
         }}
         pressed={antiAlias}
         size="field"

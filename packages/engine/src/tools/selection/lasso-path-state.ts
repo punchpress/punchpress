@@ -175,7 +175,7 @@ export class LassoPathState extends StateNode {
             this.edges,
             getLassoEnd(this.path),
             getLassoStart(this.path),
-            this.editor.selectionToolSettings.magnetic
+            this.editor.tools.selectionToolSettings.magnetic
           )
         : [];
 
@@ -210,7 +210,7 @@ export class LassoPathState extends StateNode {
         this.edges,
         end,
         this.snap(point),
-        this.editor.selectionToolSettings.magnetic
+        this.editor.tools.selectionToolSettings.magnetic
       );
     }
 
@@ -222,7 +222,7 @@ export class LassoPathState extends StateNode {
       return 0;
     }
 
-    const { frequency } = this.editor.selectionToolSettings.magnetic;
+    const { frequency } = this.editor.tools.selectionToolSettings.magnetic;
 
     return Math.round(8 + (100 - frequency) * 0.9);
   }
@@ -232,7 +232,7 @@ export class LassoPathState extends StateNode {
       ? snapToEdge(
           this.edges,
           point,
-          this.editor.selectionToolSettings.magnetic
+          this.editor.tools.selectionToolSettings.magnetic
         )
       : point;
   }

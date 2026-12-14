@@ -220,7 +220,7 @@ export const moveSelectedPathPointsBy = (
 ) => {
   return measurePerf(PERF_SPANS.pathPointMove, () => {
     const session = editor.nodes.getEditablePathSession(nodeId);
-    const points = editor.pathEditingPoints;
+    const points = editor.tools.pathEditing.points;
 
     if (!(session?.contours && points.length > 0)) {
       return false;

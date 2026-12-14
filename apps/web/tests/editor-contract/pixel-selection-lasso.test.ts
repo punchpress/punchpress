@@ -54,8 +54,8 @@ const createScene = () => {
 
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setActiveTool("pointer");
-  editor.currentTool.onKeyDown({ event: {}, key: "l" });
+  editor.tools.setActive("pointer");
+  editor.tools.current.onKeyDown({ event: {}, key: "l" });
   return editor;
 };
 
@@ -75,7 +75,7 @@ const drag = (
   points: number[][],
   modifiers: Modifiers = {}
 ) => {
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false, ...modifiers },
     point: world(points[0]),
   });
@@ -88,7 +88,7 @@ const drag = (
 };
 
 const click = (editor: Editor, point: number[], modifiers: Modifiers = {}) => {
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false, ...modifiers },
     point: world(point),
   });
@@ -102,13 +102,13 @@ const click = (editor: Editor, point: number[], modifiers: Modifiers = {}) => {
 };
 
 const hover = (editor: Editor, point: number[], modifiers: Modifiers = {}) =>
-  editor.dispatchCanvasPointerMove({
+  editor.tools.dispatchCanvasPointerMove({
     event: { altKey: false, shiftKey: false, ...modifiers },
     point: world(point),
   });
 
 const press = (editor: Editor, code: string) =>
-  editor.handleCanvasShortcutKeyDown(
+  editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code,
@@ -128,7 +128,7 @@ describe("Pixel Selection lasso", () => {
   test("a freehand drag closes back to its start, and Alt at release continues with straight segments", () => {
     const editor = createScene();
 
-    expect(editor.activeTool).toBe("lasso");
+    expect(editor.tools.active).toBe("lasso");
     drag(editor, [
       [10, 10],
       [60, 10],
@@ -159,11 +159,11 @@ describe("Pixel Selection lasso", () => {
       dragDistancePx: 20,
       point: world([150, 10]),
     });
-    expect(editor.currentTool.hasActiveSession()).toBe(true);
+    expect(editor.tools.current.hasActiveSession()).toBe(true);
 
     click(editor, [150, 40], { altKey: true });
     hover(editor, [150, 40]);
-    expect(editor.currentTool.hasActiveSession()).toBe(false);
+    expect(editor.tools.current.hasActiveSession()).toBe(false);
     expect([
       coverage(editor, 20, 20),
       coverage(editor, 145, 15),
@@ -174,8 +174,8 @@ describe("Pixel Selection lasso", () => {
   test("polygonal clicks add vertices, Backspace drops the last, Shift snaps to 45°, and clicking the start closes", () => {
     const editor = createScene();
 
-    editor.currentTool.onKeyDown({ event: { shiftKey: true }, key: "l" });
-    expect(editor.selectionToolSettings.lassoKind).toBe("polygonal");
+    editor.tools.current.onKeyDown({ event: { shiftKey: true }, key: "l" });
+    expect(editor.tools.selectionToolSettings.lassoKind).toBe("polygonal");
 
     click(editor, [10, 10]);
     click(editor, [60, 10]);
@@ -189,7 +189,7 @@ describe("Pixel Selection lasso", () => {
 
     click(editor, [10, 40]);
     click(editor, [11, 11]);
-    expect(editor.currentTool.hasActiveSession()).toBe(false);
+    expect(editor.tools.current.hasActiveSession()).toBe(false);
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 30,
       width: 50,
@@ -200,7 +200,7 @@ describe("Pixel Selection lasso", () => {
     click(editor, [100, 10]);
     click(editor, [150, 10]);
     press(editor, "Escape");
-    expect(editor.currentTool.hasActiveSession()).toBe(false);
+    expect(editor.tools.current.hasActiveSession()).toBe(false);
     expect(editor.pixelSelection.getOverlay()?.previewPath).toBeNull();
     expect(editor.pixelSelection.getMask()?.rect.x).toBe(10);
   });
@@ -209,7 +209,7 @@ describe("Pixel Selection lasso", () => {
     const editor = createScene();
 
     editor.pixelSelection.selectRect({ height: 20, width: 20, x: 0, y: 0 });
-    editor.setSelectionToolSettings({ lassoKind: "polygonal" });
+    editor.tools.setSelectionToolSettings({ lassoKind: "polygonal" });
     click(editor, [100, 10], { shiftKey: true });
     click(editor, [150, 10]);
     click(editor, [150, 60]);
@@ -224,7 +224,7 @@ describe("Pixel Selection lasso", () => {
   test("magnetic segments snap onto a sharp edge in the plane composite", async () => {
     const editor = createScene();
 
-    editor.setSelectionToolSettings({ lassoKind: "magnetic" });
+    editor.tools.setSelectionToolSettings({ lassoKind: "magnetic" });
     click(editor, [40, 10]);
     for (let index = 0; index < 8; index += 1) {
       await Promise.resolve();
@@ -235,7 +235,7 @@ describe("Pixel Selection lasso", () => {
     click(editor, [96, 90]);
     press(editor, "Enter");
 
-    expect(editor.currentTool.hasActiveSession()).toBe(false);
+    expect(editor.tools.current.hasActiveSession()).toBe(false);
     expect([
       coverage(editor, 97, 50),
       coverage(editor, 98, 50),

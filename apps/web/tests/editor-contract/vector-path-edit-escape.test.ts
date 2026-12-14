@@ -53,7 +53,7 @@ const createPathNode = () => {
 const pressEscape = (editor: Editor) => {
   let prevented = false;
 
-  const handled = editor.handleCanvasShortcutKeyDown(
+  const handled = editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code: "Escape",
@@ -78,27 +78,31 @@ describe("vector path edit escape", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     expect(pressEscape(editor)).toEqual({
       handled: true,
       prevented: true,
     });
-    expect(editor.pathEditingNodeId).toBe(node.id);
-    expect(editor.pathEditingPoint).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([]);
+    expect(editor.tools.pathEditing.nodeId).toBe(node.id);
+    expect(editor.tools.pathEditing.point).toBeNull();
+    expect(editor.tools.pathEditing.points).toEqual([]);
     expect(editor.selection.ids).toEqual([node.id]);
 
     expect(pressEscape(editor)).toEqual({
       handled: true,
       prevented: true,
     });
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual([node.id]);
   });
 });

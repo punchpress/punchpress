@@ -63,13 +63,15 @@ export const getNodeContextMenuState = ({
     canGroupSelection: getCanGroupSelection(editor, targetNodeIds),
     canFlip: editor.selection.transform.canFlip(targetNodeIds),
     canConvertShapeToPath: Boolean(
-      singleTargetNodeId && editor.canConvertShapeToPath(singleTargetNodeId)
+      singleTargetNodeId &&
+      editor.document.paths.canConvertShape(singleTargetNodeId)
     ),
-    canMakeCompoundPath: editor.canMakeCompoundPath(targetNodeIds),
-    canMergeCurves: editor.canMergeCurves(targetNodeIds),
-    canSeparateCurves: editor.canSeparateCurves(targetNodeIds),
-    canJoinCurves: editor.canJoinCurves(targetNodeIds),
-    canReleaseCompoundPath: editor.canReleaseCompoundPath(targetNodeIds),
+    canMakeCompoundPath: editor.document.paths.canMakeCompound(targetNodeIds),
+    canMergeCurves: editor.document.paths.canMergeCurves(targetNodeIds),
+    canSeparateCurves: editor.document.paths.canSeparateCurves(targetNodeIds),
+    canJoinCurves: editor.document.paths.canJoinCurves(targetNodeIds),
+    canReleaseCompoundPath:
+      editor.document.paths.canReleaseCompound(targetNodeIds),
     canUngroup: Boolean(
       singleTargetNodeId && editor.nodes.isGroup(singleTargetNodeId)
     ),

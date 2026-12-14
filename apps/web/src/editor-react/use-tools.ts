@@ -13,14 +13,14 @@ export interface ToolItem {
 
 export const useTools = (): ToolItem[] => {
   const editor = useEditor();
-  const activeTool = useValue((current) => current.activeTool as string);
+  const activeTool = useValue((current) => current.tools.active as string);
 
   return useMemo(
     () =>
       TOOL_DEFINITIONS.map((tool) => ({
         ...tool,
         isActive: tool.id === activeTool,
-        select: () => editor.setActiveTool(tool.id),
+        select: () => editor.tools.setActive(tool.id),
       })),
     [activeTool, editor]
   );

@@ -224,7 +224,7 @@ export const createEditorNodeQueriesApi = (
 
   getEditablePathSession(nodeId) {
     const resolvedNodeId =
-      nodeId === undefined ? editor.pathEditingNodeId : nodeId;
+      nodeId === undefined ? editor.tools.pathEditing.nodeId : nodeId;
     return resolvedNodeId
       ? getEditorEditablePathSession(editor, resolvedNodeId)
       : null;

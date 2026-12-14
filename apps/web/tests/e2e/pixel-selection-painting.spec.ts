@@ -100,7 +100,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       await editor.pixelSelection.feather(8);
-      editor.setBrushSettings(
+      editor.tools.setBrushSettings(
         { color: "#000000", hardness: 1, size: 24 },
         "brush"
       );
@@ -169,7 +169,7 @@ test(
     }
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__.setBrushSettings(
+      window.__PUNCHPRESS_EDITOR__.tools.setBrushSettings(
         { color: "#000000", hardness: 1, size: 20 },
         "brush"
       )

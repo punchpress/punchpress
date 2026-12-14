@@ -67,8 +67,8 @@ export const runRasterStrokeCase = async (
   if (!preserveViewport) {
     editor.viewport.moveTo({ x: 0, y: 0, zoom });
   }
-  editor.setActiveTool(operation);
-  editor.setBrushSettings(
+  editor.tools.setActive(operation);
+  editor.tools.setBrushSettings(
     {
       hardness: 1,
       opacity: 1,
@@ -83,7 +83,7 @@ export const runRasterStrokeCase = async (
   if (!node) {
     throw new Error(`Unable to find target node ${TARGET_ID}`);
   }
-  const session = editor.currentTool.onNodePointerDown({
+  const session = editor.tools.current.onNodePointerDown({
     node,
     point: start,
   }) as {

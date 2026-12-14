@@ -215,7 +215,7 @@ describe("appearance render plan", () => {
 
     editor.getState().loadNodes([path] as never);
 
-    const svg = editor.exportDocument();
+    const svg = editor.document.export();
 
     return svg.then((markup) => {
       const body = markup.split("<metadata>")[0];
@@ -281,7 +281,7 @@ describe("appearance render plan", () => {
       ] as never);
     editor.nodes.moveToParent("x", "root");
 
-    const body = await editor.exportDocument();
+    const body = await editor.document.export();
     const groupStart = body.indexOf('<g opacity="0.5"');
     const groupBody = body.slice(groupStart, body.lastIndexOf("</g>"));
 

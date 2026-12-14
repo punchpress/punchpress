@@ -138,7 +138,8 @@ const getArtGeometry = (
 ) => {
   if (isEditingText) {
     return (
-      editor.editingPreviewGeometry || editor.nodes.getRenderGeometry(nodeId)
+      editor.tools.textEditing.previewGeometry ||
+      editor.nodes.getRenderGeometry(nodeId)
     );
   }
 

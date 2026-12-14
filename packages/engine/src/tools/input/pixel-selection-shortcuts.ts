@@ -52,7 +52,7 @@ export const handlePixelSelectionShortcutKeyDown = (
 
   if (!(
     shortcut &&
-    (isPixelSelectionTool(editor.activeTool) ||
+    (isPixelSelectionTool(editor.tools.active) ||
       shortcut.applies(editor.pixelSelection))
   )) {
     return false;

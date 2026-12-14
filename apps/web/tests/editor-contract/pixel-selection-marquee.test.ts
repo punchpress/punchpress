@@ -32,7 +32,7 @@ const createScene = () => {
 
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setActiveTool("marquee");
+  editor.tools.setActive("marquee");
   return editor;
 };
 
@@ -53,7 +53,7 @@ const drag = (
   to: { x: number; y: number },
   modifiers: Modifiers = {}
 ) => {
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: { altKey: false, shiftKey: false, ...modifiers },
     point: world(from.x, from.y),
   });
@@ -71,7 +71,7 @@ const shortcut = (
   key: string,
   modifiers: { shiftKey?: boolean } = {}
 ) =>
-  editor.handleCanvasShortcutKeyDown(
+  editor.tools.handleCanvasShortcutKeyDown(
     {
       altKey: false,
       code: `Key${key.toUpperCase()}`,
@@ -135,14 +135,14 @@ describe("Pixel Selection marquee", () => {
     editor.history.undo();
 
     expect([
-      editor.activeTool,
+      editor.tools.active,
       editor.selection.ids,
       coverage(editor, 20, 20),
       coverage(editor, 70, 20),
     ]).toEqual(["marquee", ["raster"], 255, 0]);
 
     editor.history.redo();
-    expect([editor.activeTool, coverage(editor, 70, 20)]).toEqual([
+    expect([editor.tools.active, coverage(editor, 70, 20)]).toEqual([
       "marquee",
       255,
     ]);
@@ -151,9 +151,9 @@ describe("Pixel Selection marquee", () => {
   test("deselect, reselect, and undo/redo restore selections without dirtying", () => {
     const editor = createScene();
 
-    editor.markDocumentSaved();
+    editor.document.markSaved();
     drag(editor, { x: 10, y: 10 }, { x: 50, y: 40 });
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
 
     shortcut(editor, "d");
     expect(editor.pixelSelection.current).toBeNull();
@@ -167,7 +167,7 @@ describe("Pixel Selection marquee", () => {
     expect(coverage(editor, 20, 20)).toBe(255);
     editor.history.undo();
     expect(editor.pixelSelection.current).toBeNull();
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
 
     editor.history.redo();
     expect(coverage(editor, 20, 20)).toBe(255);
@@ -190,7 +190,7 @@ describe("Pixel Selection marquee", () => {
       y: 0,
     });
 
-    const cancelled = editor.dispatchCanvasPointerDown({
+    const cancelled = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(150, 150),
     });
@@ -198,7 +198,7 @@ describe("Pixel Selection marquee", () => {
     cancelled.cancel();
     expect(coverage(editor, 199, 99)).toBe(255);
 
-    const click = editor.dispatchCanvasPointerDown({
+    const click = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(300, 300),
     });
@@ -209,7 +209,7 @@ describe("Pixel Selection marquee", () => {
   test("⌘A selects all pixels from any tool while the active layer is on a plane", () => {
     const editor = createScene();
 
-    editor.setActiveTool("pointer");
+    editor.tools.setActive("pointer");
     expect(shortcut(editor, "a")).toBe(true);
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 100,
@@ -236,7 +236,7 @@ describe("Pixel Selection marquee", () => {
       y: 20,
     });
 
-    editor.currentTool.getShortcuts().ArrowRight({ shiftKey: true });
+    editor.tools.current.getShortcuts().ArrowRight({ shiftKey: true });
     expect(editor.pixelSelection.getMask()?.rect.x).toBe(25);
 
     editor.history.undo();
@@ -247,11 +247,11 @@ describe("Pixel Selection marquee", () => {
   test("Shift-drag constrains to a square and M / Shift+M pick the marquee shape", () => {
     const editor = createScene();
 
-    editor.setActiveTool("pointer");
-    editor.currentTool.onKeyDown({ event: {}, key: "m" });
-    expect(editor.activeTool).toBe("marquee");
+    editor.tools.setActive("pointer");
+    editor.tools.current.onKeyDown({ event: {}, key: "m" });
+    expect(editor.tools.active).toBe("marquee");
 
-    const session = editor.dispatchCanvasPointerDown({
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: world(10, 10),
     });
@@ -267,8 +267,8 @@ describe("Pixel Selection marquee", () => {
       y: 10,
     });
 
-    editor.currentTool.onKeyDown({ event: { shiftKey: true }, key: "m" });
-    expect(editor.selectionToolSettings.marqueeShape).toBe("ellipse");
+    editor.tools.current.onKeyDown({ event: { shiftKey: true }, key: "m" });
+    expect(editor.tools.selectionToolSettings.marqueeShape).toBe("ellipse");
 
     drag(editor, { x: 100, y: 0 }, { x: 140, y: 40 });
     expect([coverage(editor, 120, 20), coverage(editor, 101, 1)]).toEqual([

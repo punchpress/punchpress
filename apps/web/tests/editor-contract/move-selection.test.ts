@@ -18,8 +18,8 @@ describe("Editor.moveSelectionBy", () => {
     });
 
     editor.nodes.addText({ x: 600, y: 450 });
-    editor.setEditingText("Move me");
-    editor.finalizeEditing();
+    editor.tools.textEditing.setText("Move me");
+    editor.tools.textEditing.finalize();
 
     const nodeId = editor.selection.id;
     if (!nodeId) {

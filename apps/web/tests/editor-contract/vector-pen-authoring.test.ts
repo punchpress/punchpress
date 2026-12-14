@@ -71,7 +71,7 @@ const createRectanglePathDocument = () => {
 };
 
 const clickPen = (editor: Editor, point: { x: number; y: number }) => {
-  const session = editor.dispatchCanvasPointerDown({ point });
+  const session = editor.tools.dispatchCanvasPointerDown({ point });
 
   if (!session) {
     throw new Error("Expected the pen tool to create a placement session.");
@@ -88,7 +88,7 @@ const clickPen = (editor: Editor, point: { x: number; y: number }) => {
 };
 
 const optionClickPen = (editor: Editor, point: { x: number; y: number }) => {
-  const session = editor.dispatchCanvasPointerDown({
+  const session = editor.tools.dispatchCanvasPointerDown({
     event: {
       altKey: true,
     },
@@ -124,7 +124,7 @@ const clickPenNode = (
     );
   }
 
-  const session = editor.dispatchNodePointerDown({ node, point });
+  const session = editor.tools.dispatchNodePointerDown({ node, point });
 
   if (!session) {
     throw new Error(
@@ -153,7 +153,7 @@ const dragPen = (
     spaceKey = false,
   }: { dragDistancePx?: number; spaceKey?: boolean } = {}
 ) => {
-  const session = editor.dispatchCanvasPointerDown({ point: startPoint });
+  const session = editor.tools.dispatchCanvasPointerDown({ point: startPoint });
 
   if (!session) {
     throw new Error("Expected the pen tool to create a placement session.");
@@ -189,7 +189,7 @@ const dragPenWithUpdates = (
     spaceKey?: boolean;
   }>
 ) => {
-  const session = editor.dispatchCanvasPointerDown({ point: startPoint });
+  const session = editor.tools.dispatchCanvasPointerDown({ point: startPoint });
 
   if (!session) {
     throw new Error("Expected the pen tool to create a placement session.");
@@ -218,8 +218,8 @@ const dragPenAtZoom = (zoom: number, screenDistancePx: number) => {
     y: startPoint.y,
   };
 
-  editor.setActiveTool("pen");
-  const session = editor.dispatchCanvasPointerDown({ point: startPoint });
+  editor.tools.setActive("pen");
+  const session = editor.tools.dispatchCanvasPointerDown({ point: startPoint });
 
   if (!session) {
     throw new Error("Expected the pen tool to create a placement session.");
@@ -243,7 +243,7 @@ const dragPenAtZoom = (zoom: number, screenDistancePx: number) => {
 };
 
 const movePen = (editor: Editor, point: { x: number; y: number }) => {
-  editor.dispatchCanvasPointerMove({ point });
+  editor.tools.dispatchCanvasPointerMove({ point });
 };
 
 const pressKey = (editor: Editor, key: string, code: string) => {
@@ -265,8 +265,8 @@ const pressKey = (editor: Editor, key: string, code: string) => {
   const loweredKey = key.toLowerCase();
 
   if (
-    !editor.handleCanvasShortcutKeyDown(event, loweredKey) &&
-    editor.currentTool.onKeyDown({ event, key: loweredKey })
+    !editor.tools.handleCanvasShortcutKeyDown(event, loweredKey) &&
+    editor.tools.current.onKeyDown({ event, key: loweredKey })
   ) {
     event.preventDefault();
   }
@@ -284,7 +284,10 @@ const getSelectedPathNode = (editor: Editor) => {
   return node;
 };
 
-const getPathNode = (editor: Editor, nodeId = editor.pathEditingNodeId) => {
+const getPathNode = (
+  editor: Editor,
+  nodeId = editor.tools.pathEditing.nodeId
+) => {
   const node = nodeId ? editor.nodes.get(nodeId) : null;
 
   if (node?.type !== "path") {
@@ -369,15 +372,15 @@ describe("vector pen authoring", () => {
   test("starts an open path and keeps the pen tool active", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
 
     const pathNode = getPathNode(editor);
     const selectedPathNode = getSelectedPathNode(editor);
 
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.pathEditingNodeId).toBe(pathNode.id);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.pathEditing.nodeId).toBe(pathNode.id);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -404,16 +407,16 @@ describe("vector pen authoring", () => {
   test("continues the same contour on subsequent pen clicks", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     clickPen(editor, { x: 260, y: 180 });
 
     expect(editor.nodes.all).toHaveLength(1);
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -440,12 +443,12 @@ describe("vector pen authoring", () => {
   test("undo removes only the last authored pen point while keeping the path active", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
     clickPen(editor, { x: 320, y: 220 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(getPathNode(editor, nodeId).segments).toHaveLength(3);
 
@@ -454,9 +457,9 @@ describe("vector pen authoring", () => {
     const node = getPathNode(editor, nodeId);
 
     expect(editor.nodes.all).toHaveLength(1);
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -479,18 +482,18 @@ describe("vector pen authoring", () => {
   test("redo restores a pen-authored point while the pen session remains active", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
     clickPen(editor, { x: 320, y: 220 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(editor.history.undo()).toBe(true);
     expect(editor.history.redo()).toBe(true);
 
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 2,
     });
@@ -517,14 +520,14 @@ describe("vector pen authoring", () => {
   test("tracks a live preview point while hovering before the next placement", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     movePen(editor, { x: 280, y: 200 });
 
-    expect(editor.getPenPreviewState()).toEqual({
+    expect(editor.tools.getPenPreviewState()).toEqual({
       contourIndex: 0,
       kind: "segment",
-      nodeId: editor.pathEditingNodeId,
+      nodeId: editor.tools.pathEditing.nodeId,
       pointer: { x: 80, y: 40 },
       target: null,
     });
@@ -533,7 +536,7 @@ describe("vector pen authoring", () => {
   test("dragging the first point creates a smooth anchor with mirrored handles", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     dragPen(editor, { x: 200, y: 160 }, { x: 250, y: 190 });
 
     const node = getPathNode(editor);
@@ -547,7 +550,7 @@ describe("vector pen authoring", () => {
   test("holding space while dragging a following pen point repositions the anchor without changing its handles", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     dragPenWithUpdates(editor, { x: 260, y: 180 }, [
       {
@@ -575,10 +578,10 @@ describe("vector pen authoring", () => {
   test("option-clicking an existing anchor with pen toggles it between corner and smooth", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createOpenPathDocument());
+    editor.document.load(createOpenPathDocument());
     editor.selection.select("open-vector-node");
-    editor.startPathEditing("open-vector-node");
-    editor.setActiveTool("pen");
+    editor.tools.pathEditing.start("open-vector-node");
+    editor.tools.setActive("pen");
 
     const node = getPathNode(editor, "open-vector-node");
     const bbox = editor.nodes.getGeometry("open-vector-node")?.bbox;
@@ -594,7 +597,7 @@ describe("vector pen authoring", () => {
     let updatedNode = getPathNode(editor, "open-vector-node");
     let segment = updatedNode.segments[1];
 
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -621,7 +624,7 @@ describe("vector pen authoring", () => {
   test("tiny pen drag on the first point still creates a corner point", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     dragPen(editor, { x: 200, y: 160 }, { x: 204, y: 163 });
 
     const node = getPathNode(editor);
@@ -635,7 +638,7 @@ describe("vector pen authoring", () => {
   test("near-click pen drag on the first point still creates a corner point", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     dragPen(editor, { x: 200, y: 160 }, { x: 208, y: 166 });
 
     const node = getPathNode(editor);
@@ -649,7 +652,7 @@ describe("vector pen authoring", () => {
   test("first-point smoothing uses authored handle length instead of raw drag distance", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     dragPen(
       editor,
       { x: 200, y: 160 },
@@ -691,7 +694,7 @@ describe("vector pen authoring", () => {
   test("dragging a following point creates a smooth anchor with incoming and outgoing handles", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     dragPen(editor, { x: 200, y: 160 }, { x: 250, y: 190 });
     dragPen(editor, { x: 320, y: 220 }, { x: 360, y: 250 });
 
@@ -707,7 +710,7 @@ describe("vector pen authoring", () => {
   test("tiny pen drag on a following point still creates a corner point", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     dragPen(editor, { x: 260, y: 180 }, { x: 264, y: 183 });
 
@@ -722,7 +725,7 @@ describe("vector pen authoring", () => {
   test("near-click pen drag on a following point still creates a corner point", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     dragPen(editor, { x: 260, y: 180 }, { x: 268, y: 186 });
 
@@ -737,7 +740,7 @@ describe("vector pen authoring", () => {
   test("follow-up smoothing uses authored handle length instead of raw drag distance", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     dragPen(
       editor,
@@ -757,25 +760,25 @@ describe("vector pen authoring", () => {
   test("escape finishes the current pen path so the next click starts a new path", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     clickPen(editor, { x: 260, y: 180 });
 
     const firstPathId = editor.selection.id;
-    const firstNodeId = editor.pathEditingNodeId;
+    const firstNodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.pathEditingNodeId).toBe(firstNodeId);
-    expect(editor.pathEditingPoint).toBeNull();
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.pathEditing.nodeId).toBe(firstNodeId);
+    expect(editor.tools.pathEditing.point).toBeNull();
 
     clickPen(editor, { x: 360, y: 260 });
 
     expect(getRootPathCount(editor)).toBe(2);
     expect(editor.selection.id).not.toBe(firstPathId);
-    expect(editor.pathEditingNodeId).not.toBe(firstNodeId);
+    expect(editor.tools.pathEditing.nodeId).not.toBe(firstNodeId);
     expect(getRootPathIds(editor)).toHaveLength(2);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -784,26 +787,26 @@ describe("vector pen authoring", () => {
   test("E is not a path editing shortcut while authoring with the pen", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 200, y: 160 });
     clickPen(editor, { x: 260, y: 160 });
     clickPen(editor, { x: 260, y: 220 });
 
-    const firstNodeId = editor.pathEditingNodeId;
+    const firstNodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "E", "KeyE")).toBe(false);
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.pathEditingNodeId).toBe(firstNodeId);
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.pathEditing.nodeId).toBe(firstNodeId);
   });
 
   test("continues an open path from its trailing endpoint with the pen tool", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
@@ -812,8 +815,8 @@ describe("vector pen authoring", () => {
     const resumedNode = getPathNode(editor, nodeId);
 
     expect(resumedNode.segments).toHaveLength(2);
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -833,11 +836,11 @@ describe("vector pen authoring", () => {
   test("continues an open path from its leading endpoint with the pen tool", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
@@ -846,8 +849,8 @@ describe("vector pen authoring", () => {
     const resumedNode = getPathNode(editor, nodeId);
 
     expect(resumedNode.segments).toHaveLength(2);
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -867,28 +870,28 @@ describe("vector pen authoring", () => {
   test("switching to the pen tool continues from the selected open endpoint", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
-    editor.setActiveTool("pointer");
-    editor.setPathEditingPoint({
+    editor.tools.setActive("pointer");
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 320, y: 220 });
 
     const continuedNode = getPathNode(editor, nodeId);
 
     expect(editor.nodes.all).toHaveLength(1);
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 2,
     });
@@ -902,24 +905,24 @@ describe("vector pen authoring", () => {
   test("switching to the pen tool from a selected endpoint reactivates the preview path", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
-    editor.setActiveTool("pointer");
-    editor.setPathEditingPoint({
+    editor.tools.setActive("pointer");
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 1,
     });
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     movePen(editor, { x: 320, y: 220 });
 
-    expect(editor.getPenPreviewState()).toEqual({
+    expect(editor.tools.getPenPreviewState()).toEqual({
       contourIndex: 0,
       kind: "segment",
       nodeId,
@@ -931,18 +934,18 @@ describe("vector pen authoring", () => {
   test("pen hover keeps endpoint continuation and deletes only interior anchors", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 200, y: 200 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
     movePen(editor, { x: 260, y: 140 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "continue",
       nodeId,
@@ -953,7 +956,7 @@ describe("vector pen authoring", () => {
 
     movePen(editor, { x: 200, y: 200 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "delete",
       nodeId,
@@ -968,7 +971,7 @@ describe("vector pen authoring", () => {
 
     expect(node.closed).toBe(false);
     expect(node.segments).toHaveLength(2);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -977,18 +980,18 @@ describe("vector pen authoring", () => {
   test("pen hover accepts slightly off-center hits within the visible anchor halo", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 200, y: 200 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
     movePen(editor, { x: 272, y: 140 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "continue",
       nodeId,
@@ -998,7 +1001,7 @@ describe("vector pen authoring", () => {
 
     movePen(editor, { x: 212, y: 200 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "delete",
       nodeId,
@@ -1008,7 +1011,7 @@ describe("vector pen authoring", () => {
 
     movePen(editor, { x: 276, y: 140 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "continue",
       nodeId,
@@ -1018,7 +1021,7 @@ describe("vector pen authoring", () => {
 
     movePen(editor, { x: 216, y: 200 });
 
-    expect(editor.getPenHoverState()).toMatchObject({
+    expect(editor.tools.getPenHoverState()).toMatchObject({
       contourIndex: 0,
       intent: "delete",
       nodeId,
@@ -1030,20 +1033,20 @@ describe("vector pen authoring", () => {
   test("off-center pen clicks still resolve nearby endpoint continuation", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 200, y: 200 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
     clickPen(editor, { x: 272, y: 140 });
 
     expect(editor.nodes.all).toHaveLength(1);
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 2,
     });
@@ -1052,12 +1055,12 @@ describe("vector pen authoring", () => {
   test("off-center pen clicks still resolve nearby interior delete", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 200, y: 200 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     expect(pressKey(editor, "Escape", "Escape")).toBe(true);
 
@@ -1067,7 +1070,7 @@ describe("vector pen authoring", () => {
 
     expect(editor.nodes.all).toHaveLength(1);
     expect(node.segments).toHaveLength(2);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -1076,13 +1079,13 @@ describe("vector pen authoring", () => {
   test("pen clicking a segment inserts a point instead of requiring the pointer tool", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createRectanglePathDocument());
+    editor.document.load(createRectanglePathDocument());
 
     editor.selection.select("vector-node");
-    editor.startPathEditing("vector-node");
-    editor.setActiveTool("pen");
+    editor.tools.pathEditing.start("vector-node");
+    editor.tools.setActive("pen");
 
-    const session = editor.dispatchNodePointerDown({
+    const session = editor.tools.dispatchNodePointerDown({
       node: editor.nodes.get("vector-node"),
       point: { x: 420, y: 220 },
     });
@@ -1106,7 +1109,7 @@ describe("vector pen authoring", () => {
     expect(node?.type).toBe("path");
     expect(node?.type === "path" ? node.segments.length : 0).toBe(5);
     expect(segment?.point).toEqual({ x: 100, y: 0 });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -1115,11 +1118,11 @@ describe("vector pen authoring", () => {
   test("pen clicking an off-center spot on a segment inserts the point at that hovered location", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createRectanglePathDocument());
+    editor.document.load(createRectanglePathDocument());
 
     editor.selection.select("vector-node");
-    editor.startPathEditing("vector-node");
-    editor.setActiveTool("pen");
+    editor.tools.pathEditing.start("vector-node");
+    editor.tools.setActive("pen");
 
     const vectorNode = editor.nodes.get("vector-node");
     const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
@@ -1143,7 +1146,7 @@ describe("vector pen authoring", () => {
       y: firstWorldPoint.y + (secondWorldPoint.y - firstWorldPoint.y) * 0.25,
     };
 
-    const session = editor.dispatchNodePointerDown({
+    const session = editor.tools.dispatchNodePointerDown({
       node: editor.nodes.get("vector-node"),
       point: quarterPoint,
     });
@@ -1167,7 +1170,7 @@ describe("vector pen authoring", () => {
     expect(node?.type).toBe("path");
     expect(node?.type === "path" ? node.segments.length : 0).toBe(5);
     expect(segment?.point).toEqual({ x: 50, y: 0 });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -1176,11 +1179,11 @@ describe("vector pen authoring", () => {
   test("pen hover updates the add-point target while moving along the same segment", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createRectanglePathDocument());
+    editor.document.load(createRectanglePathDocument());
 
     editor.selection.select("vector-node");
-    editor.startPathEditing("vector-node");
-    editor.setActiveTool("pen");
+    editor.tools.pathEditing.start("vector-node");
+    editor.tools.setActive("pen");
 
     const vectorNode = editor.nodes.get("vector-node");
     const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
@@ -1205,7 +1208,7 @@ describe("vector pen authoring", () => {
       y: firstWorldPoint.y,
     });
 
-    expect(editor.getPenHoverState()).toEqual({
+    expect(editor.tools.getPenHoverState()).toEqual({
       contourIndex: 0,
       intent: "add",
       nodeId: "vector-node",
@@ -1219,7 +1222,7 @@ describe("vector pen authoring", () => {
       y: firstWorldPoint.y,
     });
 
-    expect(editor.getPenHoverState()).toEqual({
+    expect(editor.tools.getPenHoverState()).toEqual({
       contourIndex: 0,
       intent: "add",
       nodeId: "vector-node",
@@ -1232,11 +1235,11 @@ describe("vector pen authoring", () => {
   test("dragging on a segment with the pen inserts a smooth point and authors handles", () => {
     const editor = new Editor();
 
-    editor.loadDocument(createRectanglePathDocument());
+    editor.document.load(createRectanglePathDocument());
 
     editor.selection.select("vector-node");
-    editor.startPathEditing("vector-node");
-    editor.setActiveTool("pen");
+    editor.tools.pathEditing.start("vector-node");
+    editor.tools.setActive("pen");
 
     const vectorNode = editor.nodes.get("vector-node");
     const bbox = editor.nodes.getGeometry("vector-node")?.bbox;
@@ -1264,7 +1267,7 @@ describe("vector pen authoring", () => {
       y: quarterPoint.y - 30,
     };
 
-    const session = editor.dispatchNodePointerDown({
+    const session = editor.tools.dispatchNodePointerDown({
       node: editor.nodes.get("vector-node"),
       point: quarterPoint,
     });
@@ -1302,7 +1305,7 @@ describe("vector pen authoring", () => {
     expect(segment?.pointType).toBe("smooth");
     expect(segment?.handleIn).toEqual({ x: -40, y: 30 });
     expect(segment?.handleOut).toEqual({ x: 40, y: -30 });
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 1,
     });
@@ -1311,11 +1314,11 @@ describe("vector pen authoring", () => {
   test("dragging onto the starting anchor closes the contour with a smooth incoming handle", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     dragPen(editor, { x: 120, y: 140 }, { x: 80, y: 100 });
 
@@ -1327,8 +1330,8 @@ describe("vector pen authoring", () => {
       handleIn: { x: 40, y: 40 },
       pointType: "smooth",
     });
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -1337,19 +1340,19 @@ describe("vector pen authoring", () => {
   test("clicking the starting anchor closes the active contour and the next disconnected click starts a new path", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
 
     const firstPathId = editor.selection.id;
-    const nodeId = editor.pathEditingNodeId;
+    const nodeId = editor.tools.pathEditing.nodeId;
 
     clickPen(editor, { x: 120, y: 140 });
 
     expect(editor.nodes.all).toHaveLength(1);
-    expect(editor.activeTool).toBe("pen");
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.active).toBe("pen");
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });
@@ -1363,7 +1366,7 @@ describe("vector pen authoring", () => {
 
     expect(getRootPathCount(editor)).toBe(2);
     expect(editor.selection.id).not.toBe(firstPathId);
-    expect(editor.pathEditingNodeId).not.toBe(nodeId);
+    expect(editor.tools.pathEditing.nodeId).not.toBe(nodeId);
     expect(getRootPathIds(editor)).toHaveLength(2);
   });
 });

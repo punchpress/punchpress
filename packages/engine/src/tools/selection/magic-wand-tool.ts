@@ -95,7 +95,7 @@ export class MagicWandTool extends Tool {
   }
 
   override cycleVariant() {
-    this.editor.setActiveTool("quickSelection");
+    this.editor.tools.setActive("quickSelection");
     return true;
   }
 
@@ -105,7 +105,7 @@ export class MagicWandTool extends Tool {
 
   override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

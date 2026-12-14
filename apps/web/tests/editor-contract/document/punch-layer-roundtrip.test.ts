@@ -195,7 +195,7 @@ const createHistoryRasterNode = (src: string) => ({
 });
 
 const getFolderRasterState = async (editor: Editor) => {
-  const bundle = await editor.buildFolderWorkspaceAsync();
+  const bundle = await editor.document.buildFolderWorkspaceAsync();
   const rasterEntries = [...bundle.assets.keys()];
   const firstEntry = rasterEntries[0];
 
@@ -220,10 +220,10 @@ describe("SVG and folder layer persistence", () => {
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
     const beforeNodes = [...editor.nodes.all];
-    const svg = await editor.saveDocumentSvgAsync();
+    const svg = await editor.document.saveSvgAsync();
     const reloadedEditor = new Editor();
 
-    await reloadedEditor.loadSvgDocument(svg);
+    await reloadedEditor.document.loadSvg(svg);
 
     expect(getLayerSignature(reloadedEditor.nodes.all)).toEqual(
       getLayerSignature(beforeNodes)
@@ -234,7 +234,7 @@ describe("SVG and folder layer persistence", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
-    const bundle = await editor.buildFolderWorkspaceAsync();
+    const bundle = await editor.document.buildFolderWorkspaceAsync();
     const allSvgs = [
       ...bundle.frameSvgs.values(),
       ...(bundle.pasteboardSvg ? [bundle.pasteboardSvg] : []),
@@ -269,9 +269,9 @@ describe("SVG and folder layer persistence", () => {
         width: 160,
       },
     ]);
-    const svg = await editor.saveDocumentSvgAsync();
+    const svg = await editor.document.saveSvgAsync();
     const reloaded = new Editor();
-    await reloaded.loadSvgDocument(svg);
+    await reloaded.document.loadSvg(svg);
     const restored = reloaded.nodes.get("image-layer");
 
     expect(restored).toMatchObject({

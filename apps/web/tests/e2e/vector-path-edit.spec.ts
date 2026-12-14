@@ -26,7 +26,7 @@ const loadSerializedNodes = async (page, nodes: unknown[]) => {
       return false;
     }
 
-    editor.loadDocument(nextContents);
+    editor.document.load(nextContents);
     return true;
   }, contents);
 };
@@ -863,7 +863,8 @@ const getCanvasNodeBounds = (page, nodeId) => {
   return page.evaluate((currentNodeId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const canvasNodeId =
-      editor?.getPathEditingVisualOwnerNodeId?.(currentNodeId) || currentNodeId;
+      editor?.tools.pathEditing.getVisualOwnerNodeId?.(currentNodeId) ||
+      currentNodeId;
     const node = document.querySelector(
       `.canvas-node[data-node-id="${canvasNodeId}"]`
     );
@@ -1017,7 +1018,7 @@ const getVectorPointCornerRadius = (
       }
 
       return (
-        editor.getPathPointCornerRadius(currentNodeId, {
+        editor.document.paths.corners.getPointRadius(currentNodeId, {
           contourIndex: currentContourIndex,
           segmentIndex: currentSegmentIndex,
         }) || 0
@@ -1349,10 +1350,13 @@ const getVectorCornerWidgetScreenPoint = (
     .evaluate(
       ({ currentContourIndex, currentNodeId, currentSegmentIndex }) => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const control = editor?.getPathPointCornerControl?.(currentNodeId, {
-          contourIndex: currentContourIndex,
-          segmentIndex: currentSegmentIndex,
-        });
+        const control = editor?.document.paths.corners.getPointControl?.(
+          currentNodeId,
+          {
+            contourIndex: currentContourIndex,
+            segmentIndex: currentSegmentIndex,
+          }
+        );
 
         if (!control) {
           return null;
@@ -1464,7 +1468,7 @@ const getEditablePathCornerWidgetScreenPoint = (
         const session = editor?.nodes.getEditablePathSession?.(currentNodeId);
         const contour = session?.contours?.[currentContourIndex];
         const segment = contour?.segments?.[currentSegmentIndex];
-        const currentRadius = editor?.getPathPointCornerRadius?.(
+        const currentRadius = editor?.document.paths.corners.getPointRadius?.(
           currentNodeId,
           {
             contourIndex: currentContourIndex,
@@ -1828,7 +1832,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -1976,7 +1982,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -2041,7 +2049,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -2169,7 +2179,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -2194,7 +2206,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -2219,7 +2233,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -2518,7 +2534,9 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -3597,7 +3615,7 @@ test(
         const editor = window.__PUNCHPRESS_EDITOR__;
         const node = editor?.nodes.get("polygon-shape-node");
         const summary =
-          editor?.getPathCornerRadiusSummary("polygon-shape-node");
+          editor?.document.paths.corners.getSummary("polygon-shape-node");
 
         return {
           cornerRadius: node?.type === "shape" ? node.cornerRadius : null,
@@ -3673,7 +3691,8 @@ test(
       return page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
         const node = editor?.nodes.get("star-shape-node");
-        const summary = editor?.getPathCornerRadiusSummary("star-shape-node");
+        const summary =
+          editor?.document.paths.corners.getSummary("star-shape-node");
 
         return {
           cornerRadius: node?.type === "shape" ? node.cornerRadius : null,
@@ -3741,7 +3760,7 @@ test(
         const editor = window.__PUNCHPRESS_EDITOR__;
         const node = editor?.nodes.get("polygon-shape-node");
         const summary =
-          editor?.getPathCornerRadiusSummary("polygon-shape-node");
+          editor?.document.paths.corners.getSummary("polygon-shape-node");
 
         return {
           max: summary?.max ?? null,
@@ -3814,7 +3833,7 @@ test(
       .poll(() => {
         return page.evaluate(() => {
           const editor = window.__PUNCHPRESS_EDITOR__;
-          const summary = editor?.getPathCornerRadiusSummary(
+          const summary = editor?.document.paths.corners.getSummary(
             "irregular-vector-node"
           );
 
@@ -3851,8 +3870,10 @@ test(
     const getPathCornerState = () => {
       return page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const summary = editor?.getPathCornerRadiusSummary("vector-node");
-        const stableMax = editor?.getPathCornerRadiusStableMax("vector-node");
+        const summary =
+          editor?.document.paths.corners.getSummary("vector-node");
+        const stableMax =
+          editor?.document.paths.corners.getStableMax("vector-node");
 
         return {
           stableMax: stableMax ?? null,
@@ -3954,23 +3975,23 @@ test(
         return;
       }
 
-      editor.setPathEditingPoint({
+      editor.tools.pathEditing.setPoint({
         contourIndex: 0,
         segmentIndex: 0,
       });
-      editor.setPathPointCornerRadius(12, "vector-node", {
+      editor.document.paths.corners.setPointRadius(12, "vector-node", {
         contourIndex: 0,
         segmentIndex: 0,
       });
-      editor.setPathEditingPoint({
+      editor.tools.pathEditing.setPoint({
         contourIndex: 0,
         segmentIndex: 2,
       });
-      editor.setPathPointCornerRadius(30, "vector-node", {
+      editor.document.paths.corners.setPointRadius(30, "vector-node", {
         contourIndex: 0,
         segmentIndex: 2,
       });
-      editor.setPathEditingPoint(null);
+      editor.tools.pathEditing.setPoint(null);
     });
     await pauseForUi(page);
 
@@ -4015,23 +4036,23 @@ test(
         return;
       }
 
-      editor.setPathEditingPoint({
+      editor.tools.pathEditing.setPoint({
         contourIndex: 0,
         segmentIndex: 0,
       });
-      editor.setPathPointCornerRadius(12, "vector-node", {
+      editor.document.paths.corners.setPointRadius(12, "vector-node", {
         contourIndex: 0,
         segmentIndex: 0,
       });
-      editor.setPathEditingPoint({
+      editor.tools.pathEditing.setPoint({
         contourIndex: 0,
         segmentIndex: 2,
       });
-      editor.setPathPointCornerRadius(30, "vector-node", {
+      editor.document.paths.corners.setPointRadius(30, "vector-node", {
         contourIndex: 0,
         segmentIndex: 2,
       });
-      editor.setPathEditingPoints([
+      editor.tools.pathEditing.setPoints([
         {
           contourIndex: 0,
           segmentIndex: 0,
@@ -4523,7 +4544,7 @@ test(
     await pauseForUi(page);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setPathPointCornerRadius?.(
+      window.__PUNCHPRESS_EDITOR__?.document.paths.corners.setPointRadius?.(
         24,
         "vector-node",
         {
@@ -4836,7 +4857,9 @@ test(
       .poll(async () => {
         const dump = await getDebugDump(page);
         const preview = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+          );
         });
 
         return {
@@ -4866,7 +4889,7 @@ test(
 
     const finalState = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const pathNodeId = editor?.pathEditingNodeId || null;
+      const pathNodeId = editor?.tools.pathEditing.nodeId || null;
 
       return {
         pathNodeId,
@@ -4883,7 +4906,7 @@ test(
     });
 
     expect(finalState.pathNodeId).not.toBe("open-vector-node");
-    expect(finalState.selection.id).toBe(finalState.pathNodeId);
+    expect(finalState.selectedNodeId).toBe(finalState.pathNodeId);
     expect(finalState.targetNodeIds).toEqual([finalState.pathNodeId]);
     expect(finalState.transformTargetCount).toBe(1);
     expect(finalState.vectorPaperCount).toBe(1);
@@ -4906,7 +4929,9 @@ test(
 
     await expect(
       await page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+        return (
+          window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+        );
       })
     ).toMatchObject({
       contourIndex: 0,
@@ -4990,7 +5015,9 @@ test(
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -5009,14 +5036,18 @@ test(
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+          );
         });
       })
       .toBeNull();
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toBeNull();
@@ -5028,7 +5059,9 @@ test(
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenPreviewState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenPreviewState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -5076,7 +5109,9 @@ test(
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toMatchObject({
@@ -5102,7 +5137,9 @@ test(
     await expect
       .poll(async () => {
         return await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getPenHoverState?.() || null;
+          return (
+            window.__PUNCHPRESS_EDITOR__?.tools.getPenHoverState?.() || null
+          );
         });
       })
       .toBeNull();
@@ -5667,9 +5704,9 @@ test(
       }
 
       editor.selection.select("compound-vector");
-      editor.startPathEditing("compound-vector");
+      editor.tools.pathEditing.start("compound-vector");
       editor.selection.select("compound-vector:path:2");
-      editor.setPathEditingNodeId("compound-vector:path:2");
+      editor.tools.pathEditing.setNodeId("compound-vector:path:2");
 
       window.__TEST_COMPOUND_DRAG_SESSION__ =
         editor.selection.transform.beginDrag({

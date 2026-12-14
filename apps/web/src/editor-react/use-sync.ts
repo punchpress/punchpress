@@ -54,7 +54,8 @@ export const useSync = ({
     };
     const unsubscribe = socket.onStatusChange(onConnection);
     const client = new SyncClient({
-      isBusy: () => editor.history.hasOpenStep && !editor.editingNodeId,
+      isBusy: () =>
+        editor.history.hasOpenStep && !editor.tools.textEditing.nodeId,
       onAfterConnect: () => {
         editor.collaboration.setRasterCheckpoints(true);
         loaded = true;

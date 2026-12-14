@@ -400,9 +400,9 @@ describe("Editor interaction mode boundaries", () => {
     editor.selection.transform.beginRotationInteraction();
     editor.selection.transform.beginTextPathPositioningInteraction();
 
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
-    expect(editor.pathEditingNodeId).toBe(node.id);
+    expect(editor.tools.pathEditing.nodeId).toBe(node.id);
     expect(editor.selection.hoveredNodeId).toBeNull();
     expect(editor.selection.isHoveringSuppressed).toBe(false);
     expect(editor.selection.preview.isDragging).toBe(false);
@@ -417,12 +417,14 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
 
-    expect(editor.canEditNodePath("vector-container")).toBe(true);
-    expect(editor.canStartPathEditing("vector-container")).toBe(true);
-    expect(editor.startPathEditing("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.canEdit("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.canStart("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.start("vector-container")).toBe(true);
     expect(editor.selection.ids).toEqual(["vector-path"]);
-    expect(editor.pathEditingNodeId).toBe("vector-path");
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-container");
+    expect(editor.tools.pathEditing.nodeId).toBe("vector-path");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe(
+      "vector-container"
+    );
   });
 
   test("vector container path editing exposes the selected child path session", () => {
@@ -432,8 +434,8 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
-    editor.startPathEditing("vector-container");
-    editor.setPathEditingPoints(
+    editor.tools.pathEditing.start("vector-container");
+    editor.tools.pathEditing.setPoints(
       [
         {
           contourIndex: 0,
@@ -488,12 +490,14 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
 
-    expect(editor.canEditNodePath("vector-container")).toBe(true);
-    expect(editor.canStartPathEditing("vector-container")).toBe(true);
-    expect(editor.startPathEditing("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.canEdit("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.canStart("vector-container")).toBe(true);
+    expect(editor.tools.pathEditing.start("vector-container")).toBe(true);
     expect(editor.selection.ids).toEqual(["vector-path-2"]);
-    expect(editor.pathEditingNodeId).toBe("vector-path-2");
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-container");
+    expect(editor.tools.pathEditing.nodeId).toBe("vector-path-2");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe(
+      "vector-container"
+    );
   });
 
   test("child path ids can become the active edit owner while preserving the vector visual owner", () => {
@@ -501,10 +505,12 @@ describe("Editor interaction mode boundaries", () => {
     const nodes = createVectorContainerWithPaths();
 
     editor.getState().loadNodes([...nodes]);
-    expect(editor.startPathEditing("vector-path-2")).toBe(true);
+    expect(editor.tools.pathEditing.start("vector-path-2")).toBe(true);
     expect(editor.selection.ids).toEqual(["vector-path-2"]);
-    expect(editor.pathEditingNodeId).toBe("vector-path-2");
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-container");
+    expect(editor.tools.pathEditing.nodeId).toBe("vector-path-2");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe(
+      "vector-container"
+    );
   });
 
   test("selecting a vector while path editing exits the child path session", () => {
@@ -513,13 +519,13 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
-    editor.startPathEditing("vector-container");
+    editor.tools.pathEditing.start("vector-container");
 
     editor.selection.select("vector-container");
 
     expect(editor.selection.ids).toEqual(["vector-container"]);
-    expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBeNull();
   });
 
   test("text guide path editing does not expose a vector path session", () => {
@@ -529,7 +535,7 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     mockCircleGuideGeometry(editor, node);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     expect(editor.nodes.getEditablePathSession(node.id)).toBeNull();
   });
@@ -540,7 +546,7 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
-    editor.startPathEditing("vector-container");
+    editor.tools.pathEditing.start("vector-container");
 
     editor.nodes.update("vector-container", {
       transform: {
@@ -549,9 +555,11 @@ describe("Editor interaction mode boundaries", () => {
       },
     });
 
-    expect(editor.pathEditingNodeId).toBe("vector-path");
-    expect(editor.isPathEditing("vector-path")).toBe(true);
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-container");
+    expect(editor.tools.pathEditing.nodeId).toBe("vector-path");
+    expect(editor.tools.pathEditing.isActive("vector-path")).toBe(true);
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe(
+      "vector-container"
+    );
   });
 
   test("updateEditablePath updates the active child path through the shared path interface", () => {
@@ -579,10 +587,12 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
 
-    expect(editor.updateEditablePath("vector-container", nextContours)).toBe(
-      false
-    );
-    expect(editor.updateEditablePath("vector-path", nextContours)).toBe(true);
+    expect(
+      editor.document.paths.updateEditable("vector-container", nextContours)
+    ).toBe(false);
+    expect(
+      editor.document.paths.updateEditable("vector-path", nextContours)
+    ).toBe(true);
     expect(editor.nodes.get("vector-path")).toMatchObject({
       closed: nextContours[0]?.closed,
       segments: nextContours[0]?.segments,
@@ -609,8 +619,8 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     mockCircleGuideGeometry(editor, node);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -618,13 +628,13 @@ describe("Editor interaction mode boundaries", () => {
     ]);
     editor.selection.transform.beginTextPathPositioningInteraction();
 
-    editor.stopPathEditing();
+    editor.tools.pathEditing.stop();
 
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.isHoveringSuppressed).toBe(false);
     expect(editor.selection.preview.isTextPathPositioning).toBe(false);
     expect(editor.selection.hoveredNodeId).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([]);
+    expect(editor.tools.pathEditing.points).toEqual([]);
   });
 
   test("stopping vector path editing restores parent vector selection", () => {
@@ -633,11 +643,11 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
-    editor.startPathEditing("vector-container");
+    editor.tools.pathEditing.start("vector-container");
 
-    editor.stopPathEditing();
+    editor.tools.pathEditing.stop();
 
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual(["vector-container"]);
   });
 
@@ -648,15 +658,17 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.select("vector-container");
-    editor.setActiveTool("node");
+    editor.tools.setActive("node");
 
-    expect(editor.activeTool).toBe("node");
-    expect(editor.pathEditingNodeId).toBe("vector-path");
+    expect(editor.tools.active).toBe("node");
+    expect(editor.tools.pathEditing.nodeId).toBe("vector-path");
     expect(editor.selection.ids).toEqual(["vector-path"]);
-    expect(editor.getPathEditingVisualOwnerNodeId()).toBe("vector-container");
+    expect(editor.tools.pathEditing.getVisualOwnerNodeId()).toBe(
+      "vector-container"
+    );
 
     expect(
-      editor.handleCanvasShortcutKeyDown(
+      editor.tools.handleCanvasShortcutKeyDown(
         {
           altKey: false,
           code: "Escape",
@@ -670,8 +682,8 @@ describe("Editor interaction mode boundaries", () => {
       )
     ).toBe(true);
     expect(prevented).toBe(true);
-    expect(editor.activeTool).toBe("pointer");
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.active).toBe("pointer");
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual(["vector-container"]);
   });
 
@@ -774,10 +786,10 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
     editor.selection.set(["path-a", "path-b"]);
-    editor.setActiveTool("node");
+    editor.tools.setActive("node");
 
-    expect(editor.activeTool).toBe("node");
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.active).toBe("node");
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.ids).toEqual(["path-a", "path-b"]);
   });
 
@@ -816,7 +828,7 @@ describe("Editor interaction mode boundaries", () => {
       pathEditingOverlayMode: "keep-transform",
       requiresPathEditing: false,
     });
-    expect(editor.canStartPathEditing(groupNodeId)).toBe(false);
+    expect(editor.tools.pathEditing.canStart(groupNodeId)).toBe(false);
   });
 
   test("startEditing clears path editing and transient interaction state", () => {
@@ -829,10 +841,10 @@ describe("Editor interaction mode boundaries", () => {
     editor.selection.transform.beginRotationInteraction();
     editor.selection.setHoveredNode(node.id);
 
-    editor.startEditing(node);
+    editor.tools.textEditing.start(node);
 
-    expect(editor.editingNodeId).toBe(node.id);
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.textEditing.nodeId).toBe(node.id);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.hoveredNodeId).toBeNull();
     expect(editor.selection.isHoveringSuppressed).toBe(true);
     expect(editor.selection.preview.isDragging).toBe(false);
@@ -847,10 +859,10 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
 
-    expect(editor.canEditNodePath(node.id)).toBe(true);
-    expect(editor.canStartPathEditing(node.id)).toBe(false);
-    expect(editor.startPathEditing(node.id)).toBe(false);
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.canEdit(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.canStart(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.start(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
   });
 
   test("startPathEditing is unavailable for inline wave warp controls", () => {
@@ -860,10 +872,10 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
 
-    expect(editor.canEditNodePath(node.id)).toBe(true);
-    expect(editor.canStartPathEditing(node.id)).toBe(false);
-    expect(editor.startPathEditing(node.id)).toBe(false);
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.canEdit(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.canStart(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.start(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
   });
 
   test("startPathEditing is unavailable for inline slant warp controls", () => {
@@ -873,10 +885,10 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
 
-    expect(editor.canEditNodePath(node.id)).toBe(true);
-    expect(editor.canStartPathEditing(node.id)).toBe(false);
-    expect(editor.startPathEditing(node.id)).toBe(false);
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.canEdit(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.canStart(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.start(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
   });
 
   test("clearing a circle warp exits path editing", () => {
@@ -886,8 +898,8 @@ describe("Editor interaction mode boundaries", () => {
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
 
-    expect(editor.startPathEditing(node.id)).toBe(true);
-    expect(editor.isPathEditing(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.start(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.isActive(node.id)).toBe(true);
 
     editor.nodes.updateSelected({
       warp: {
@@ -895,7 +907,7 @@ describe("Editor interaction mode boundaries", () => {
       },
     });
 
-    expect(editor.isPathEditing(node.id)).toBe(false);
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.isActive(node.id)).toBe(false);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
   });
 });

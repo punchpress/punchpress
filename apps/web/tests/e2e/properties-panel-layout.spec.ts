@@ -43,7 +43,7 @@ const loadTallSelection = (page: Page, warp: object = ARCH_WARP) => {
     ([nodeId, nextContents]) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.loadDocument(nextContents);
+      editor?.document.load(nextContents);
       editor?.selection.set([nodeId]);
       editor?.appearance.addStroke();
       editor?.appearance.effects.add("drop-shadow");
@@ -400,7 +400,7 @@ test(
     await page.evaluate((contents) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.loadDocument(contents);
+      editor?.document.load(contents);
       editor?.selection.set(["font-artboard"]);
     }, fontArtboardDocument);
 

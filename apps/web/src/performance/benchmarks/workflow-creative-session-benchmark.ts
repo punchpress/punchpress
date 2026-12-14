@@ -27,7 +27,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
     id: "workflow-creative-session",
     label: "Workflow — Real Creative Session",
     setup: async ({ editor, options, waitForFrames }) => {
-      editor.loadDocument(createSessionDocument(options.nodeCount));
+      editor.document.load(createSessionDocument(options.nodeCount));
       editor.selection.select(FRAME_ID);
       editor.viewport.moveTo({
         x: FRAME_WIDTH / 2,
@@ -55,8 +55,8 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
         },
       ]);
       editor.selection.select(EMPTY_LAYER_ID);
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         { hardness: 0.8, opacity: 1, size: 32, smoothing: 0.1, spacing: 0 },
         "brush"
       );
@@ -82,7 +82,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       recordMetric("session.newLayerBrushMs", performance.now() - brushStart);
 
       const snapStart = performance.now();
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       editor.selection.select(UNRELATED_SHAPE_ID);
       const dragSession = editor.selection.transform.beginDrag({
         nodeIds: [UNRELATED_SHAPE_ID],
@@ -103,8 +103,8 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       editor.selection.select(MASKED_SHAPE_ID);
       void editor.appearance.masks.add("reveal", MASKED_SHAPE_ID);
       editor.appearance.masks.edit("mask", MASKED_SHAPE_ID);
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           color: "#000000",
           hardness: 0.5,

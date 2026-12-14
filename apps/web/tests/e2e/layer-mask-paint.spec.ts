@@ -99,7 +99,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.appearance.masks.add("hide");
-      editor?.setBrushSettings({ color: "#FFFFFF", size: 20 }, "brush");
+      editor?.tools.setBrushSettings({ color: "#FFFFFF", size: 20 }, "brush");
     });
     await page.keyboard.press("b");
     await page.mouse.move(box.x + 80, box.y + 80);
@@ -112,7 +112,7 @@ test(
     expect(await readPixel(page, 100, 80)).toEqual(RED);
 
     const contents = await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__?.serializeDocumentAsync() ?? ""
+      () => window.__PUNCHPRESS_EDITOR__?.document.serializeAsync() ?? ""
     );
 
     await loadDocument(page, contents);

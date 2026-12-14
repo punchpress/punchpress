@@ -37,10 +37,10 @@ const createScene = () => {
   editor.mount();
   editor.getState().loadNodes([frame, raster]);
   editor.selection.select(raster.id);
-  editor.setActiveTool("brush");
+  editor.tools.setActive("brush");
 
   const paint = (x: number, y: number) =>
-    editor.currentTool
+    editor.tools.current
       .onNodePointerDown({ node: editor.nodes.get(raster.id), point: { x, y } })
       ?.complete({ point: { x: x + 2, y } });
   const moveTo = (x: number) =>
@@ -102,7 +102,7 @@ test("Crop keeps painted pixels resident and its undo restores the node exactly"
   const painted = runtime.getPresentation(raster.id)?.canvas;
   const beforeCrop = structuredClone(editor.nodes.get(raster.id));
 
-  editor.setActiveTool("pointer");
+  editor.tools.setActive("pointer");
   expect(editor.raster.startCrop()).toBe(true);
   editor.raster.updateCrop({ height: 60, width: 70, x: 10, y: 20 });
   expect(editor.raster.commitCrop()).toBe(true);

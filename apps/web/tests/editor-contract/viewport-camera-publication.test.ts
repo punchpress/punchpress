@@ -202,7 +202,7 @@ describe("viewport camera publication", () => {
 
     editor.viewport.setInteracting(true);
     editor.viewport.zoomTo(2);
-    editor.handleBlur();
+    editor.tools.handleBlur();
 
     expect(editor.viewport.isInteracting).toBe(false);
     expect(editor.getState().viewport).toEqual(editor.viewport.getState());

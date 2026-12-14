@@ -71,7 +71,7 @@ describe("path curve actions", () => {
     ]);
     editor.selection.set(["opaque", "faded"]);
 
-    expect(editor.hasMixedCurveStyles()).toBe(true);
+    expect(editor.document.paths.hasMixedCurveStyles()).toBe(true);
   });
 
   test("a pending merge cannot run in another editor with matching node IDs", () => {
@@ -126,16 +126,16 @@ describe("path curve actions", () => {
     ]);
     editor.selection.set(["red", "blue"]);
 
-    expect(editor.hasMixedCurveStyles()).toBe(true);
+    expect(editor.document.paths.hasMixedCurveStyles()).toBe(true);
     expect(editor.nodes.all.map(getStrokeColor)).toEqual([
       "#ff0000",
       "#0000ff",
     ]);
 
-    expect(editor.mergeCurves()).toBe(true);
+    expect(editor.document.paths.mergeCurves()).toBe(true);
     expect(editor.nodes.all.map(getStrokeColor)).toEqual(["#ff0000"]);
 
-    expect(editor.separateCurves()).toBe(true);
+    expect(editor.document.paths.separateCurves()).toBe(true);
     expect(editor.nodes.all.map(getStrokeColor)).toEqual([
       "#ff0000",
       "#ff0000",
@@ -169,8 +169,8 @@ describe("path curve actions", () => {
     ]);
     editor.selection.set(["left", "right"]);
 
-    expect(editor.hasMixedCurveStyles()).toBe(false);
-    expect(editor.mergeCurves()).toBe(true);
+    expect(editor.document.paths.hasMixedCurveStyles()).toBe(false);
+    expect(editor.document.paths.mergeCurves()).toBe(true);
 
     const mergedPath = editor.nodes.get("left");
 
@@ -195,7 +195,7 @@ describe("path curve actions", () => {
     ]);
     editor.selection.set(["path"]);
 
-    expect(editor.separateCurves()).toBe(true);
+    expect(editor.document.paths.separateCurves()).toBe(true);
 
     expect(editor.nodes.all).toHaveLength(2);
     expect(editor.nodes.all.map((node) => node.type)).toEqual(["path", "path"]);
@@ -224,7 +224,7 @@ describe("path curve actions", () => {
     ]);
     editor.selection.set(["left", "right"]);
 
-    expect(editor.joinCurves()).toBe(true);
+    expect(editor.document.paths.joinCurves()).toBe(true);
 
     const joinedPath = editor.nodes.get("left");
 
@@ -248,12 +248,12 @@ describe("path curve actions", () => {
       }),
     ]);
     editor.selection.select("path");
-    editor.startPathEditing("path");
-    editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
+    editor.tools.pathEditing.start("path");
+    editor.tools.pathEditing.setPoint({ contourIndex: 0, segmentIndex: 1 });
 
-    expect(editor.closePathContour()).toBe(true);
+    expect(editor.document.paths.closeContour()).toBe(true);
     expect(editor.nodes.get("path")?.contours[0]?.closed).toBe(true);
-    expect(editor.pathEditingPoint).toEqual({
+    expect(editor.tools.pathEditing.point).toEqual({
       contourIndex: 0,
       segmentIndex: 0,
     });

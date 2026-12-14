@@ -67,9 +67,9 @@ export class MarqueeTool extends Tool {
   }
 
   override cycleVariant() {
-    const { marqueeShape } = this.editor.selectionToolSettings;
+    const { marqueeShape } = this.editor.tools.selectionToolSettings;
 
-    this.editor.setSelectionToolSettings({
+    this.editor.tools.setSelectionToolSettings({
       marqueeShape: marqueeShape === "rect" ? "ellipse" : "rect",
     });
     return true;
@@ -81,7 +81,7 @@ export class MarqueeTool extends Tool {
 
   override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

@@ -14,7 +14,9 @@ export const CanvasTextEditUnderline = ({
       return editor.nodes.isVisible(editor.nodes.get(nodeId));
     });
   });
-  const editingFrame = useEditorValue((editor) => editor.editingFrame);
+  const editingFrame = useEditorValue(
+    (editor) => editor.tools.textEditing.frame
+  );
 
   const editingSelectionRect =
     editingNodeId && visibleSelectedNodeIds.length === 1

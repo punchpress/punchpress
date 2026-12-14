@@ -18,8 +18,8 @@ describe("Editor node render contract", () => {
     });
 
     editor.nodes.addText({ x: 600, y: 450 });
-    editor.setEditingText("Preview me");
-    editor.finalizeEditing();
+    editor.tools.textEditing.setText("Preview me");
+    editor.tools.textEditing.finalize();
 
     const nodeId = editor.selection.id;
     if (!nodeId) {

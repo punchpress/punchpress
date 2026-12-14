@@ -20,7 +20,10 @@ export interface OptionControlGroup extends Omit<OptionGroup, "options"> {
 
 export const useToolOptions = (): OptionControlGroup | null => {
   const editor = useEditor();
-  const group = useValue((current) => current.getToolOptions(), Object.is);
+  const group = useValue(
+    (current) => current.document.options.getTool(),
+    Object.is
+  );
 
   return useMemo(
     () => (group ? withControls(editor, "tool", group) : null),
@@ -31,7 +34,7 @@ export const useToolOptions = (): OptionControlGroup | null => {
 export const useSelectionOptions = (): OptionControlGroup[] => {
   const editor = useEditor();
   const groups = useValue(
-    (current) => current.getSelectionOptions(),
+    (current) => current.document.options.getSelection(),
     Object.is
   );
 
@@ -49,7 +52,8 @@ const withControls = (
   ...group,
   options: group.options.map((option) => ({
     ...option,
-    beginScrub: () => editor.beginOptionScrub(scope, option.spec.id),
-    set: (value: unknown) => editor.setOption(scope, option.spec.id, value),
+    beginScrub: () => editor.document.options.beginScrub(scope, option.spec.id),
+    set: (value: unknown) =>
+      editor.document.options.set(scope, option.spec.id, value),
   })),
 });

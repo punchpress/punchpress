@@ -22,22 +22,22 @@ export const setActiveTool = (editor: Editor, toolId: string) => {
     return;
   }
 
-  const previousToolId = editor.activeTool;
+  const previousToolId = editor.tools.active;
 
-  if (toolId !== editor.activeTool) {
-    editor.currentTool.onDeactivate?.({
+  if (toolId !== editor.tools.active) {
+    editor.tools.current.onDeactivate?.({
       nextToolId: toolId,
     });
   }
 
-  if (toolId !== "text" && editor.editingNodeId) {
+  if (toolId !== "text" && editor.tools.textEditing.nodeId) {
     finalizeEditing(editor);
   }
 
   editor.getState().setActiveTool(toolId);
 
   if (toolId !== previousToolId) {
-    editor.currentTool.onActivate?.({
+    editor.tools.current.onActivate?.({
       previousToolId,
     });
   }
@@ -48,7 +48,10 @@ export const setEditingText = (editor: Editor, value: string) => {
 };
 
 export const startEditing = (editor: Editor, node: TextNodeDocument) => {
-  if (editor.editingNodeId && editor.editingNodeId !== node.id) {
+  if (
+    editor.tools.textEditing.nodeId &&
+    editor.tools.textEditing.nodeId !== node.id
+  ) {
     finalizeEditing(editor);
   }
 
@@ -60,7 +63,7 @@ export const startEditing = (editor: Editor, node: TextNodeDocument) => {
 };
 
 export const finishEditingIfNeeded = (editor: Editor) => {
-  if (!editor.editingNodeId) {
+  if (!editor.tools.textEditing.nodeId) {
     return;
   }
 

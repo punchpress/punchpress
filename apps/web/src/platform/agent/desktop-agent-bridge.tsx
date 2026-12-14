@@ -73,7 +73,7 @@ const createDesktopAgentHost = (
     const frame = editor.nodes.get(frameId);
     let bytes: Uint8Array;
     if (format === "svg") {
-      const svg = await editor.exportSelectedArtboardSvg(frameId);
+      const svg = await editor.document.exportSelectedArtboardSvg(frameId);
       if (!svg) {
         throw new Error(`Could not export frame ${frameId}.`);
       }

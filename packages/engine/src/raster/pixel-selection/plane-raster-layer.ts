@@ -80,7 +80,7 @@ export const insertLayerAbove = (
   node: NodeDocument,
   { anchorId, parentId }: { anchorId: string | null; parentId: string }
 ) => {
-  const tool = editor.activeTool;
+  const tool = editor.tools.active;
   const state = editor.getState();
 
   state.insertNodes([{ ...node, parentId }]);

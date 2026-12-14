@@ -72,7 +72,7 @@ const CLIP_DOCUMENT = createPunchFileFromNodes([
 
 const loadClipDocument = (page) => {
   return page.evaluate((contents) => {
-    window.__PUNCHPRESS_EDITOR__?.loadDocument(contents);
+    window.__PUNCHPRESS_EDITOR__?.document.load(contents);
     return true;
   }, CLIP_DOCUMENT);
 };

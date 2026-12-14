@@ -460,7 +460,7 @@ describe("presses inside an existing selection", () => {
     const editor = createEditor([createLShapeNode("shape")]);
 
     editor.selection.select("shape");
-    editor.startPathEditing("shape");
+    editor.tools.pathEditing.start("shape");
 
     expect(editor.selection.getPressIntent(L_INK)).toBe("drag");
     expect(editor.selection.getPressIntent(L_EMPTY_CENTER)).toBe(

@@ -112,7 +112,7 @@ describe("vector compound path rendering", () => {
     editor.getState().loadNodes(createCompoundVectorNodes() as never);
 
     const geometry = editor.nodes.getRenderGeometry("vector-node");
-    const svg = await editor.exportDocument();
+    const svg = await editor.document.export();
 
     expect(geometry?.paths).toHaveLength(1);
     // Geometry names the child whose stack paints the compiled result; the

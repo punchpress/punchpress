@@ -19,7 +19,7 @@ export const PathPointFields = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const scrubSourceNodeRef = useRef<ReturnType<Editor["nodes"]["get"]>>(null);
   const corner = useEditorValue((editor) => {
-    const inspector = editor.getPathEditingInspectorState(nodeId);
+    const inspector = editor.tools.pathEditing.getInspectorState(nodeId);
 
     return {
       max: inspector.pathPointCornerMax,
@@ -48,7 +48,7 @@ export const PathPointFields = ({ nodeId }: { nodeId: string }) => {
             scrubSourceNodeRef.current = editor.nodes.get(nodeId);
           }}
           onValueChange={(nextCornerRadius) => {
-            editor.setPathPointCornerRadius(
+            editor.document.paths.corners.setPointRadius(
               nextCornerRadius,
               nodeId,
               corner.point,

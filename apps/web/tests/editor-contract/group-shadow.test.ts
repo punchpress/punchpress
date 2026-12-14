@@ -197,7 +197,7 @@ describe("group shadows", () => {
       group("g", "root", { effects: [shadow()], opacity: 0.5 }),
       square("a", "g", 100, 100),
     ]);
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
+    const body = (await editor.document.export()).split("<metadata>")[0];
     const groupTag = body.match(GROUP_FILTER_TAG);
 
     expect(groupTag).not.toBe(null);
@@ -240,7 +240,7 @@ describe("group shadows", () => {
       group("inner", "outer"),
       square("a", "inner", 100, 100),
     ]);
-    const body = (await editor.exportDocument()).split("<metadata>")[0];
+    const body = (await editor.document.export()).split("<metadata>")[0];
 
     expect(body.match(FILTER_TAG)).toHaveLength(1);
   });

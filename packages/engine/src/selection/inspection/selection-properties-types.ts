@@ -51,7 +51,7 @@ export const getPropertyTargetNodeIds = (
   nodeIds: readonly string[]
 ) => {
   return nodeIds
-    .map((nodeId) => editor.getPathEditingTargetNodeId(nodeId) || nodeId)
+    .map((nodeId) => editor.tools.pathEditing.getTargetNodeId(nodeId) || nodeId)
     .filter(Boolean)
     .filter((nodeId, index, values) => values.indexOf(nodeId) === index);
 };

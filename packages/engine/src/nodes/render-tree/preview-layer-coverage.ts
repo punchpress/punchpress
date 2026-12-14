@@ -86,7 +86,7 @@ const createLayerCoverage = (
   committedNodeIdSet: ReadonlySet<string>
 ) => {
   const coverageByLayer = new Map<RenderLayer, LayerCoverage>();
-  const pathEditingNodeId = editor.pathEditingNodeId ?? null;
+  const pathEditingNodeId = editor.tools.pathEditing.nodeId ?? null;
 
   const getCoverage = (layer: RenderLayer): LayerCoverage => {
     const cached = coverageByLayer.get(layer);

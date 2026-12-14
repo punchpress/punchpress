@@ -60,7 +60,7 @@ const createEditingEditor = (text = "ABCD") => {
       warp: { kind: "none" },
     },
   ]);
-  editor.startEditing(editor.nodes.get(NODE_ID));
+  editor.tools.textEditing.start(editor.nodes.get(NODE_ID));
 
   return editor;
 };
@@ -86,7 +86,7 @@ const press = (
   key: string,
   modifiers: { metaKey?: boolean; shiftKey?: boolean } = {}
 ) => {
-  return editor.handleTextEditingKeyDown({
+  return editor.tools.textEditing.handleKeyDown({
     altKey: true,
     ctrlKey: false,
     key,
@@ -99,7 +99,7 @@ const press = (
 describe("Text character adjustments", () => {
   test("Option+Right at the caret widens only the gap at the caret", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 2, start: 2 });
+    editor.tools.textEditing.setSelection({ end: 2, start: 2 });
     expect(getGaps(editor)).toEqual([50, 50, 50]);
 
     expect(press(editor, "ArrowRight")).toBe(true);
@@ -111,7 +111,7 @@ describe("Text character adjustments", () => {
 
   test("Option+Left on a selection tightens the space after each selected glyph", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 3, start: 0 });
+    editor.tools.textEditing.setSelection({ end: 3, start: 0 });
 
     press(editor, "ArrowLeft");
 
@@ -120,7 +120,7 @@ describe("Text character adjustments", () => {
 
   test("Option+Shift+Down lowers only the selected glyph", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 2, start: 1 });
+    editor.tools.textEditing.setSelection({ end: 2, start: 1 });
 
     press(editor, "ArrowDown", { shiftKey: true });
 
@@ -131,22 +131,22 @@ describe("Text character adjustments", () => {
 
   test("typing keeps adjustments on the characters they were made on", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 2, start: 2 });
+    editor.tools.textEditing.setSelection({ end: 2, start: 2 });
     press(editor, "ArrowRight");
 
-    editor.setEditingText("XABCD");
+    editor.tools.textEditing.setText("XABCD");
 
     expect(getGaps(editor)).toEqual([50, 50, 52, 50]);
   });
 
   test("adjustments save with the document and undo with the edit", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 1, start: 0 });
+    editor.tools.textEditing.setSelection({ end: 1, start: 0 });
     press(editor, "ArrowUp", { shiftKey: true });
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
 
     const savedNode = getSnapshotNodes(
-      parsePunchFile(editor.serializeDocument())
+      parsePunchFile(editor.document.serialize())
     ).find((node) => node.id === NODE_ID);
     expect(savedNode.characterStyles).toEqual([{ baselineShift: 20 }]);
 
@@ -159,7 +159,7 @@ describe("Text character adjustments", () => {
 
     expect(press(editor, "a")).toBe(false);
     expect(
-      editor.handleTextEditingKeyDown({
+      editor.tools.textEditing.handleKeyDown({
         altKey: false,
         key: "ArrowLeft",
         preventDefault: () => undefined,
@@ -170,44 +170,50 @@ describe("Text character adjustments", () => {
   test("caret stops follow kerned glyphs, measured from the edit frame", () => {
     const editor = createEditingEditor();
     // Glyphs are 40px boxes on a 50px advance: gaps sit between them.
-    expect(editor.editingCaretStops).toEqual([0, 45, 95, 145, 190]);
+    expect(editor.tools.textEditing.caretStops).toEqual([0, 45, 95, 145, 190]);
 
-    editor.setEditingSelection({ end: 3, start: 3 });
+    editor.tools.textEditing.setSelection({ end: 3, start: 3 });
     press(editor, "ArrowLeft", { metaKey: true });
 
     // The C|D gap closes by 10px; the caret moves into the tightened gap.
-    expect(editor.editingCaretStops).toEqual([0, 45, 95, 140, 180]);
+    expect(editor.tools.textEditing.caretStops).toEqual([0, 45, 95, 140, 180]);
   });
 
   test("panel values read and set the caret gap or the selected glyphs", () => {
     const editor = createEditingEditor();
-    editor.setEditingSelection({ end: 2, start: 2 });
+    editor.tools.textEditing.setSelection({ end: 2, start: 2 });
 
-    expect(editor.getCharacterStyle("kerning")).toEqual({
+    expect(editor.tools.textEditing.getCharacterStyle("kerning")).toEqual({
       enabled: true,
       value: 0,
     });
-    editor.setCharacterStyle("kerning", -75);
-    expect(editor.getCharacterStyle("kerning").value).toBe(-75);
+    editor.tools.textEditing.setCharacterStyle("kerning", -75);
+    expect(editor.tools.textEditing.getCharacterStyle("kerning").value).toBe(
+      -75
+    );
     expect(getGaps(editor)).toEqual([50, 42.5, 50]);
 
     // A collapsed caret has no glyphs to shift.
-    expect(editor.getCharacterStyle("baselineShift").enabled).toBe(false);
-    editor.setEditingSelection({ end: 4, start: 2 });
-    editor.setCharacterStyle("baselineShift", 100);
+    expect(
+      editor.tools.textEditing.getCharacterStyle("baselineShift").enabled
+    ).toBe(false);
+    editor.tools.textEditing.setSelection({ end: 4, start: 2 });
+    editor.tools.textEditing.setCharacterStyle("baselineShift", 100);
     expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
       0, 0, -10, -10,
     ]);
-    expect(editor.editingNodeId).toBe(NODE_ID);
+    expect(editor.tools.textEditing.nodeId).toBe(NODE_ID);
   });
 
   test("outside edit mode baseline shift applies to the whole layer", () => {
     const editor = createEditingEditor();
-    editor.finalizeEditing();
+    editor.tools.textEditing.finalize();
     editor.selection.select(NODE_ID);
 
-    expect(editor.getCharacterStyle("kerning").enabled).toBe(false);
-    editor.setCharacterStyle("baselineShift", -50);
+    expect(editor.tools.textEditing.getCharacterStyle("kerning").enabled).toBe(
+      false
+    );
+    editor.tools.textEditing.setCharacterStyle("baselineShift", -50);
 
     expect(getGlyphOffsets(editor).map((offset) => offset.y)).toEqual([
       5, 5, 5, 5,

@@ -6,15 +6,15 @@ export const useContainerEvents = (editor: Editor, container: HTMLElement) => {
     const ownerDocument = container.ownerDocument;
     const view = ownerDocument.defaultView;
     const keyDownHandlers = [
-      editor.handleKeyDown,
-      editor.handlePenDirectSelectionModifierDown,
-      editor.handlePenPointTypeToggleModifierDown,
-      editor.handleSpaceDown,
+      editor.tools.handleKeyDown,
+      editor.tools.handlePenDirectSelectionModifierDown,
+      editor.tools.handlePenPointTypeToggleModifierDown,
+      editor.tools.handleSpaceDown,
     ];
     const keyUpHandlers = [
-      editor.handlePenDirectSelectionModifierUp,
-      editor.handlePenPointTypeToggleModifierUp,
-      editor.handleSpaceUp,
+      editor.tools.handlePenDirectSelectionModifierUp,
+      editor.tools.handlePenPointTypeToggleModifierUp,
+      editor.tools.handleSpaceUp,
     ];
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!editor.getIsFocused()) {
@@ -42,13 +42,13 @@ export const useContainerEvents = (editor: Editor, container: HTMLElement) => {
       capture: true,
       passive: false,
     });
-    view?.addEventListener("blur", editor.handleBlur);
+    view?.addEventListener("blur", editor.tools.handleBlur);
 
     return () => {
       ownerDocument.removeEventListener("keydown", handleKeyDown);
       ownerDocument.removeEventListener("keyup", handleKeyUp);
       container.removeEventListener("wheel", preventBrowserPinchZoom, true);
-      view?.removeEventListener("blur", editor.handleBlur);
+      view?.removeEventListener("blur", editor.tools.handleBlur);
     };
   }, [container, editor]);
 };

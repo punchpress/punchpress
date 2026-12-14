@@ -93,7 +93,7 @@ export const loadAppearanceBenchmarkScene = async (
     groups = nestInGroups(artboard.id, children, 1, 1);
   }
 
-  editor.loadDocument(
+  editor.document.load(
     createPunchFileFromNodes([artboard, ...groups, ...children] as Parameters<
       typeof createPunchFileFromNodes
     >[0])

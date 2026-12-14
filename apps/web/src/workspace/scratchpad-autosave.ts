@@ -6,9 +6,9 @@ import {
 } from "@punchpress/engine";
 
 interface ScratchpadEditor {
+  document: { serializeAsync: () => Promise<string> };
   history?: { readonly hasOpenStep: boolean };
   rasterStrokeRuntime?: { hasActiveSession: () => boolean };
-  serializeDocumentAsync: () => Promise<string>;
   sessionStore?: { subscribe: (listener: () => void) => () => void };
   subscribeDocumentChange?: (listener: () => void) => () => void;
 }
@@ -53,7 +53,7 @@ export const createScratchpadAutosave = (
 
           const startedAt = getNow();
           incrementPerfCounter(PERF_COUNTERS.autosaveSerializeCount);
-          const contents = await editor.serializeDocumentAsync();
+          const contents = await editor.document.serializeAsync();
           const endedAt = getNow();
 
           recordPerfSpan({

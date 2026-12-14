@@ -4,7 +4,7 @@ import { Editor } from "@punchpress/engine";
 describe("leaving Pen path editing", () => {
   test("Pointer restores object selection after closing a drawn path", () => {
     const editor = new Editor();
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
     clickPen(editor, { x: 200, y: 240 });
@@ -12,12 +12,12 @@ describe("leaving Pen path editing", () => {
     const nodeId = editor.selection.id;
     const node = editor.nodes.get(nodeId);
     expect(node?.type).toBe("path");
-    expect(editor.pathEditingNodeId).toBe(nodeId);
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
 
-    editor.setActiveTool("pointer");
+    editor.tools.setActive("pointer");
 
-    expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.pathEditingPoints).toEqual([]);
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
+    expect(editor.tools.pathEditing.points).toEqual([]);
     expect(editor.selection.id).toBe(nodeId);
     expect(editor.nodes.get(nodeId)).toEqual(node);
     expect(editor.history.undo()).toBe(true);
@@ -26,14 +26,14 @@ describe("leaving Pen path editing", () => {
 
   test("leaving an open path commits the drawing and clears point editing", () => {
     const editor = new Editor();
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
     const nodeId = editor.selection.id;
 
-    editor.setActiveTool("shape");
+    editor.tools.setActive("shape");
 
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
     expect(editor.selection.id).toBe(nodeId);
     expect(editor.nodes.all).toHaveLength(1);
     expect(editor.history.undo()).toBe(true);
@@ -46,22 +46,22 @@ describe("leaving Pen path editing", () => {
 
   test("Node retains direct editing when taking over from Pen", () => {
     const editor = new Editor();
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
     const nodeId = editor.selection.id;
 
-    editor.setActiveTool("node");
+    editor.tools.setActive("node");
 
-    expect(editor.pathEditingNodeId).toBe(nodeId);
-    expect(editor.getPenPreviewState()).toBeNull();
-    editor.setActiveTool("pointer");
-    expect(editor.pathEditingNodeId).toBeNull();
+    expect(editor.tools.pathEditing.nodeId).toBe(nodeId);
+    expect(editor.tools.getPenPreviewState()).toBeNull();
+    editor.tools.setActive("pointer");
+    expect(editor.tools.pathEditing.nodeId).toBeNull();
   });
 });
 
 const clickPen = (editor: Editor, point: { x: number; y: number }) => {
-  const session = editor.dispatchCanvasPointerDown({ point });
+  const session = editor.tools.dispatchCanvasPointerDown({ point });
   if (!session) {
     throw new Error("Expected a Pen placement session");
   }

@@ -168,7 +168,7 @@ export const getNodeRenderBounds = (editor: Editor, nodeId: string) => {
 };
 
 export const getNodeTransformBounds = (editor: Editor, nodeId: string) => {
-  const isPathEditing = editor.isPathEditing(nodeId);
+  const isPathEditing = editor.tools.pathEditing.isActive(nodeId);
 
   return getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
     useGuideBounds: isPathEditing,

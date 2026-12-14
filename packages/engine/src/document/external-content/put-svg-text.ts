@@ -37,7 +37,7 @@ export const putSvgText = async (
       .map((asset) => editor.assets.uploadPixels(asset))
   );
 
-  editor.finishEditingIfNeeded();
+  editor.tools.textEditing.finishIfNeeded();
   const parentId =
     (point && getTopmostArtboardAtPoint(editor, point)?.id) || ROOT_PARENT_ID;
   const nodes = result.records.nodes.map((node) =>

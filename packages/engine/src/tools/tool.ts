@@ -96,23 +96,23 @@ export const selectToolFromShortcut = (
 
   const nextShapeKind = SHAPE_SHORTCUTS[key];
   if (nextShapeKind) {
-    editor.setNextShapeKind(nextShapeKind);
-    editor.setActiveTool("shape");
+    editor.tools.setNextShapeKind(nextShapeKind);
+    editor.tools.setActive("shape");
     return true;
   }
 
-  const nextTool = TOOL_FAMILIES[key]?.includes(editor.activeTool)
-    ? editor.activeTool
+  const nextTool = TOOL_FAMILIES[key]?.includes(editor.tools.active)
+    ? editor.tools.active
     : TOOL_SHORTCUTS[key];
   if (!nextTool) {
     return false;
   }
 
-  if (event?.shiftKey && editor.activeTool === nextTool) {
-    return editor.currentTool.cycleVariant();
+  if (event?.shiftKey && editor.tools.active === nextTool) {
+    return editor.tools.current.cycleVariant();
   }
 
-  editor.setActiveTool(nextTool);
+  editor.tools.setActive(nextTool);
   return true;
 };
 

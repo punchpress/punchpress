@@ -61,7 +61,7 @@ const nestedClipGroups = () => {
 const exportBody = async (nodes: unknown[]) => {
   const editor = new Editor();
   editor.getState().loadNodes(nodes as never);
-  return (await editor.exportDocument()).split("<metadata>")[0];
+  return (await editor.document.export()).split("<metadata>")[0];
 };
 
 describe("clip group export", () => {

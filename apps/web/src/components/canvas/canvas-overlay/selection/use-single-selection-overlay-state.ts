@@ -35,7 +35,8 @@ export const useSingleSelectionOverlayState = (
   const resizeEnabled = isResizable && !rasterResizePending;
   const isPathEditing = useEditorValue((activeEditor, state) => {
     return (
-      state.pathEditingNodeId === nodeId && activeEditor.isPathEditing(nodeId)
+      state.pathEditingNodeId === nodeId &&
+      activeEditor.tools.pathEditing.isActive(nodeId)
     );
   });
   const frame = useEditorValue((activeEditor) => {

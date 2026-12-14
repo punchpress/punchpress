@@ -29,12 +29,12 @@ export const LayerContourListRow = ({
 
   const handleSelect = () => {
     editor.selection.select(nodeId);
-    if (editor.startPathEditing(nodeId)) {
-      editor.setActiveTool("node");
+    if (editor.tools.pathEditing.start(nodeId)) {
+      editor.tools.setActive("node");
     }
 
     if (hasSegments) {
-      editor.setPathEditingPoint({
+      editor.tools.pathEditing.setPoint({
         contourIndex,
         segmentIndex: 0,
       });

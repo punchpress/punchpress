@@ -28,7 +28,7 @@ export class ShapeTool extends Tool {
   onCanvasPointerDown({ point }: ToolCanvasPointerDownInfo) {
     return this.editor.nodes.beginPlacement({
       point,
-      shape: this.editor.nextShapeKind,
+      shape: this.editor.tools.nextShapeKind,
       type: "shape",
     });
   }
@@ -46,14 +46,14 @@ export class ShapeTool extends Tool {
         x: round(point.x, 2),
         y: round(point.y, 2),
       },
-      shape: this.editor.nextShapeKind,
+      shape: this.editor.tools.nextShapeKind,
       type: "shape",
     });
   }
 
   onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

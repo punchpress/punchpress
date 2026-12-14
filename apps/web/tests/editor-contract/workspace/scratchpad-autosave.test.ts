@@ -23,7 +23,9 @@ const createEditor = () => {
 
   return {
     editor: {
-      serializeDocumentAsync: async () => contents,
+      document: {
+        serializeAsync: async () => contents,
+      },
       sessionStore: {
         subscribe: (listener: () => void) => {
           listeners.add(listener);
@@ -75,8 +77,8 @@ test("flush waits for async serialization and saves edits made during it", async
     serializationStarted = resolve;
   });
   let serializations = 0;
-  const serialize = editor.serializeDocumentAsync;
-  editor.serializeDocumentAsync = async () => {
+  const serialize = editor.document.serializeAsync;
+  editor.document.serializeAsync = async () => {
     serializations += 1;
     const snapshot = await serialize();
     if (serializations === 1) {
@@ -257,16 +259,18 @@ test("a timed write waits for an open gesture to commit", async () => {
 test("a timed write queued behind a slow save waits for a gesture that opened meanwhile", async () => {
   jest.useFakeTimers();
   const { editor, edit } = createEditor();
-  const serialize = editor.serializeDocumentAsync;
+  const serialize = editor.document.serializeAsync;
   const serialized: string[] = [];
   const gestureEditor = {
     ...editor,
-    history: { hasOpenStep: false },
-    serializeDocumentAsync: async () => {
-      const contents = await serialize();
-      serialized.push(contents);
-      return contents;
+    document: {
+      serializeAsync: async () => {
+        const contents = await serialize();
+        serialized.push(contents);
+        return contents;
+      },
     },
+    history: { hasOpenStep: false },
   };
   const saved: string[] = [];
   const firstSaveStarted = Promise.withResolvers<void>();
@@ -320,8 +324,8 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
   ]);
 
   let serializeCount = 0;
-  const originalSerialize = editor.serializeDocumentAsync.bind(editor);
-  editor.serializeDocumentAsync = () => {
+  const originalSerialize = editor.document.serializeAsync.bind(editor);
+  editor.document.serializeAsync = () => {
     serializeCount += 1;
     return originalSerialize();
   };
@@ -338,7 +342,7 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
 
   editor.selection.setHoveredNode("frame-1");
   editor.selection.select("frame-1");
-  editor.setActiveTool("brush");
+  editor.tools.setActive("brush");
   editor.selection.setSnapGuides([{ axis: "x", from: 0, to: 100, value: 50 }]);
   editor.viewport.set({ x: 120, y: 80, zoom: 1.5 });
   editor.selection.setHoveredNode(null);

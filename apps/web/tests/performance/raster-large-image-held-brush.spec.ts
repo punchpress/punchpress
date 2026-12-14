@@ -70,8 +70,8 @@ test("a sustained Hard Round stroke stays responsive on a 5000px Raster", async 
       }
 
       editor.selection.select("large-raster");
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -285,8 +285,8 @@ test("touching the Raster edge does not permanently slow the held stroke", async
       }
 
       editor.selection.select("large-raster");
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -397,8 +397,8 @@ test("a long edge-crossing update does bounded work on a 5000px Raster", async (
       }
 
       editor.selection.select("large-raster");
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           color: "#ff0000",
           hardness: 1,
@@ -524,8 +524,8 @@ test("leaving a large Frame keeps its held Raster stroke responsive and stationa
       }
 
       editor.selection.select("large-frame");
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,

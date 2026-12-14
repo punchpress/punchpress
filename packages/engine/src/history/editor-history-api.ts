@@ -20,7 +20,7 @@ export interface EditorHistoryApi {
 }
 
 const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
-  const historyTool = editor.currentTool;
+  const historyTool = editor.tools.current;
   const previousSelectedNodeIds = editor.selection.ids;
   const previousNodes = editor.nodes.all;
   editor.raster.cancelResize();
@@ -116,6 +116,6 @@ export const createEditorHistoryApi = (editor: Editor): EditorHistoryApi => ({
     editor.historyManager.clear();
     editor.pixelSelection.reset();
     editor.editingHistoryMark = null;
-    editor.markDocumentSaved();
+    editor.document.markSaved();
   },
 });

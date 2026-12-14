@@ -26,7 +26,7 @@ export const startSingleSelectionDrag = ({
     return;
   }
 
-  if (isArtboardNode && editor.activeTool === "pointer") {
+  if (isArtboardNode && editor.tools.active === "pointer") {
     return;
   }
 
@@ -45,12 +45,12 @@ export const startSingleSelectionDrag = ({
     event.preventDefault();
     event.stopPropagation();
 
-    if (editor.activeTool === "node") {
-      editor.setActiveTool("pointer");
+    if (editor.tools.active === "node") {
+      editor.tools.setActive("pointer");
       return;
     }
 
-    editor.stopPathEditing();
+    editor.tools.pathEditing.stop();
     return;
   }
 

@@ -98,7 +98,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.selection.select("photo");
       editor?.appearance.masks.add("hide");
-      editor?.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
+      editor?.tools.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
     });
     await page.keyboard.press("b");
     const origin = await page.evaluate(() => {
@@ -242,7 +242,9 @@ const getExportDifference = async (
   const exported = await page.evaluate(
     async ({ height, width }) => {
       const svg =
-        await window.__PUNCHPRESS_EDITOR__?.exportSelectedArtboardSvg("board");
+        await window.__PUNCHPRESS_EDITOR__?.document.exportSelectedArtboardSvg(
+          "board"
+        );
       const image = new Image();
 
       image.src = URL.createObjectURL(

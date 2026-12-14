@@ -103,8 +103,8 @@ export const startCanvasToolPlacementSession = ({
     y: event.clientY,
   };
   const shouldCancelOnEscape =
-    editor.activeTool === "shape" ||
-    editor.activeTool === "comment" ||
+    editor.tools.active === "shape" ||
+    editor.tools.active === "comment" ||
     Boolean(session.cancelOnEscape);
   let pendingUpdates: PlacementSessionUpdate[] = [];
   let updateFrameId = 0;

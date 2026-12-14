@@ -155,7 +155,7 @@ describe("Editor.getHoveredNodePreview", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
-    editor.startPathEditing("vector-1");
+    editor.tools.pathEditing.start("vector-1");
     editor.selection.setHoveredNode("vector-1");
 
     expect(editor.nodes.getHoveredPreview()).toBeNull();
@@ -165,7 +165,7 @@ describe("Editor.getHoveredNodePreview", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
-    editor.startPathEditing("vector-1");
+    editor.tools.pathEditing.start("vector-1");
     editor.selection.setHoveredNode("path-1");
 
     expect(editor.nodes.getHoveredPreview()).toMatchObject({

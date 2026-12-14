@@ -30,7 +30,7 @@ const isVectorAggregateSelection = (editor: Editor, nodeId: string) => {
 
   return (
     node?.type === "vector" &&
-    editor.getPathEditingTargetNodeId(nodeId) === nodeId &&
+    editor.tools.pathEditing.getTargetNodeId(nodeId) === nodeId &&
     getVectorAggregatePathNodes(editor, nodeId).length > 1
   );
 };
@@ -46,7 +46,8 @@ export const getAppearanceTargetNodeIds = (
       });
     }
 
-    const targetNodeId = editor.getPathEditingTargetNodeId(nodeId) || nodeId;
+    const targetNodeId =
+      editor.tools.pathEditing.getTargetNodeId(nodeId) || nodeId;
     const targetNode = editor.nodes.get(targetNodeId);
 
     if (targetNode?.type === "vector") {

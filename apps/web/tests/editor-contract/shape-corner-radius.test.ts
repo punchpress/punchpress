@@ -91,7 +91,7 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const session = editor.nodes.getEditablePathSession(node.id);
 
@@ -147,23 +147,36 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    expect(editor.canRoundPathPoint(node.id, editor.pathEditingPoint)).toBe(
-      true
-    );
     expect(
-      editor.getPathPointCornerRadius(node.id, editor.pathEditingPoint)
-    ).toBe(24);
-    expect(
-      editor.setPathPointCornerRadius(36, node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.canRoundPoint(
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBe(true);
     expect(
-      editor.getPathPointCornerRadius(node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.getPointRadius(
+        node.id,
+        editor.tools.pathEditing.point
+      )
+    ).toBe(24);
+    expect(
+      editor.document.paths.corners.setPointRadius(
+        36,
+        node.id,
+        editor.tools.pathEditing.point
+      )
+    ).toBe(true);
+    expect(
+      editor.document.paths.corners.getPointRadius(
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBe(36);
 
     const nextNode = editor.nodes.get(node.id);
@@ -192,15 +205,15 @@ describe("shape corner radius", () => {
       },
     });
     expect(
-      editor.getPathPointCornerRadius(node.id, {
+      editor.document.paths.corners.getPointRadius(node.id, {
         contourIndex: 0,
         segmentIndex: 1,
       })
     ).toBe(24);
 
-    editor.clearPathEditingSelection();
+    editor.tools.pathEditing.clearSelection();
 
-    expect(editor.getPathCornerRadiusSummary(node.id)).toMatchObject({
+    expect(editor.document.paths.corners.getSummary(node.id)).toMatchObject({
       eligibleCount: 4,
       isMixed: true,
       value: null,
@@ -213,9 +226,9 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
-    const summary = editor.getPathCornerRadiusSummary(node.id);
+    const summary = editor.document.paths.corners.getSummary(node.id);
 
     expect(summary).toMatchObject({
       eligibleCount: 4,
@@ -231,9 +244,9 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
-    const initialSummary = editor.getPathCornerRadiusSummary(node.id);
+    const initialSummary = editor.document.paths.corners.getSummary(node.id);
 
     expect(initialSummary).toMatchObject({
       eligibleCount: 5,
@@ -242,9 +255,9 @@ describe("shape corner radius", () => {
     });
     expect(initialSummary?.max).toBeGreaterThan(0);
 
-    expect(editor.setPathCornerRadius(999, node.id)).toBe(true);
+    expect(editor.document.paths.corners.setRadius(999, node.id)).toBe(true);
 
-    const nextSummary = editor.getPathCornerRadiusSummary(node.id);
+    const nextSummary = editor.document.paths.corners.getSummary(node.id);
     const nextNode = editor.nodes.get(node.id);
 
     expect(nextNode?.type).toBe("shape");
@@ -264,24 +277,28 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    const pointControl = editor.getPathPointCornerControl(
+    const pointControl = editor.document.paths.corners.getPointControl(
       node.id,
-      editor.pathEditingPoint
+      editor.tools.pathEditing.point
     );
 
     expect(pointControl?.maxRadius).toBeGreaterThan(0);
     expect(
-      editor.setPathPointCornerRadius(999, node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.setPointRadius(
+        999,
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBe(true);
 
     const nextNode = editor.nodes.get(node.id);
-    const summary = editor.getPathCornerRadiusSummary(node.id);
+    const summary = editor.document.paths.corners.getSummary(node.id);
 
     expect(nextNode?.type).toBe("shape");
     expect(nextNode?.type === "shape" ? nextNode.cornerRadius : null).toBe(0);
@@ -291,9 +308,9 @@ describe("shape corner radius", () => {
     expect(summary?.isMixed).toBe(false);
     expect(summary?.value).toBeCloseTo(pointControl?.maxRadius || 0, 6);
 
-    editor.clearPathEditingSelection();
+    editor.tools.pathEditing.clearSelection();
 
-    const bulkSummary = editor.getPathCornerRadiusSummary(node.id);
+    const bulkSummary = editor.document.paths.corners.getSummary(node.id);
     expect(bulkSummary?.isMixed).toBe(true);
     expect(bulkSummary?.value).toBeNull();
   });
@@ -304,18 +321,22 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
     expect(
-      editor.setPathPointCornerRadius(36, node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.setPointRadius(
+        36,
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBe(true);
 
-    editor.clearPathEditingSelection();
-    expect(editor.setPathCornerRadius(12, node.id)).toBe(true);
+    editor.tools.pathEditing.clearSelection();
+    expect(editor.document.paths.corners.setRadius(12, node.id)).toBe(true);
 
     const nextNode = editor.nodes.get(node.id);
     expect(nextNode?.type).toBe("shape");
@@ -324,13 +345,13 @@ describe("shape corner radius", () => {
       nextNode?.type === "shape" ? nextNode.cornerRadii : null
     ).toBeUndefined();
     expect(
-      editor.getPathPointCornerRadius(node.id, {
+      editor.document.paths.corners.getPointRadius(node.id, {
         contourIndex: 0,
         segmentIndex: 0,
       })
     ).toBe(12);
     expect(
-      editor.getPathPointCornerRadius(node.id, {
+      editor.document.paths.corners.getPointRadius(node.id, {
         contourIndex: 0,
         segmentIndex: 1,
       })
@@ -343,34 +364,44 @@ describe("shape corner radius", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
 
-    expect(editor.canRoundPathPoint(node.id, editor.pathEditingPoint)).toBe(
-      true
-    );
-    const initialSummary = editor.getPathCornerRadiusSummary(node.id);
+    expect(
+      editor.document.paths.corners.canRoundPoint(
+        node.id,
+        editor.tools.pathEditing.point
+      )
+    ).toBe(true);
+    const initialSummary = editor.document.paths.corners.getSummary(node.id);
 
     expect(
-      editor.getPathPointCornerRadius(node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.getPointRadius(
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBeCloseTo(initialSummary?.value || 0, 6);
-    const pointControl = editor.getPathPointCornerControl(
+    const pointControl = editor.document.paths.corners.getPointControl(
       node.id,
-      editor.pathEditingPoint
+      editor.tools.pathEditing.point
     );
 
     const initialGeometry = editor.nodes.getGeometry(node.id);
     expect(initialGeometry?.paths[0]?.d).toContain("C");
 
     expect(
-      editor.setPathPointCornerRadius(26, node.id, editor.pathEditingPoint)
+      editor.document.paths.corners.setPointRadius(
+        26,
+        node.id,
+        editor.tools.pathEditing.point
+      )
     ).toBe(true);
 
     const nextNode = editor.nodes.get(node.id);
-    const nextSummary = editor.getPathCornerRadiusSummary(node.id);
+    const nextSummary = editor.document.paths.corners.getSummary(node.id);
     const nextGeometry = editor.nodes.getGeometry(node.id);
 
     expect(nextNode?.type).toBe("shape");

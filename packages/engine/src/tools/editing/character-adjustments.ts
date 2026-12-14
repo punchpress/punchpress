@@ -27,9 +27,9 @@ export const shiftBaseline = (editor: Editor, amount: number) => {
 };
 
 export const getCharacterStyle = (editor: Editor, key: CharacterStyleKey) => {
-  if (editor.editingNodeId) {
+  if (editor.tools.textEditing.nodeId) {
     const indexes = getEditingIndexes(editor, key);
-    const node = editor.editingNode;
+    const node = editor.tools.textEditing.node;
 
     return {
       enabled: indexes.length > 0,
@@ -56,7 +56,7 @@ export const setCharacterStyle = (
     return false;
   }
 
-  if (editor.editingNodeId) {
+  if (editor.tools.textEditing.nodeId) {
     return updateEditingCharacters(editor, key, () => value);
   }
 
@@ -99,7 +99,7 @@ export const handleCharacterAdjustmentKeyDown = (
   editor: Editor,
   event: CharacterAdjustmentKeyEvent
 ) => {
-  if (!(editor.editingNodeId && event.altKey)) {
+  if (!(editor.tools.textEditing.nodeId && event.altKey)) {
     return false;
   }
 
@@ -134,7 +134,10 @@ const getEditingIndexes = (editor: Editor, key: CharacterStyleKey) => {
   const getIndexes =
     key === "kerning" ? getKerningIndexes : getSelectedCharacterIndexes;
 
-  return getIndexes(editor.editingText, editor.editingSelection);
+  return getIndexes(
+    editor.tools.textEditing.text,
+    editor.tools.textEditing.selection
+  );
 };
 
 const getSelectedTextNodes = (editor: Editor): TextNodeDocument[] => {
@@ -150,7 +153,7 @@ const updateEditingCharacters = (
   key: CharacterStyleKey,
   update: (value: number) => number
 ) => {
-  const node = editor.editingNode;
+  const node = editor.tools.textEditing.node;
   const indexes = getEditingIndexes(editor, key);
 
   if (!node || indexes.length === 0) {
@@ -159,7 +162,7 @@ const updateEditingCharacters = (
 
   editor.getState().updateNodeById(node.id, {
     characterStyles: updateCharacterStyles(
-      { ...node, text: editor.editingText },
+      { ...node, text: editor.tools.textEditing.text },
       indexes,
       key,
       update

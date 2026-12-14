@@ -22,7 +22,7 @@ test("extrusion exports continuous side paths without filters, with undo", async
   const e = setup();
   expect(e.appearance.effects.add("extrude")).toBe(true);
   e.appearance.effects.update(0, { x: 450, y: -40, color: "#880044" });
-  const svg = (await e.exportDocument()).split("<metadata>")[0];
+  const svg = (await e.document.export()).split("<metadata>")[0];
   expect(svg).toContain("#880044");
   expect(svg).not.toContain("<filter");
   expect(svg).not.toContain("<image");
@@ -56,6 +56,6 @@ test("SVG save and reopen keeps both bands editable", async () => {
   e.appearance.effects.add("extrude");
   e.appearance.effects.update(1, { x: -40, y: 15, color: "#109988" });
   const reopened = new Editor();
-  await reopened.loadSvgDocument(await e.saveDocumentSvgAsync());
+  await reopened.document.loadSvg(await e.document.saveSvgAsync());
   expect(reopened.nodes.get("box").effects).toEqual(e.nodes.get("box").effects);
 });

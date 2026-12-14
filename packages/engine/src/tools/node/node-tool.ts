@@ -32,49 +32,51 @@ const focusNearestGroupAncestor = (editor: Editor, node: NodeDocument) => {
 export class NodeTool extends Tool {
   onActivate() {
     if (
-      this.editor.pathEditingNodeId ||
+      this.editor.tools.pathEditing.nodeId ||
       this.editor.selection.ids.length !== 1
     ) {
       return false;
     }
 
-    const targetNodeId = this.editor.getPathEditingEntryNodeId(
+    const targetNodeId = this.editor.tools.pathEditing.getEntryNodeId(
       this.editor.selection.id
     );
 
-    if (!this.editor.canStartPathEditing(targetNodeId)) {
+    if (!this.editor.tools.pathEditing.canStart(targetNodeId)) {
       return false;
     }
 
-    return this.editor.startPathEditing(targetNodeId);
+    return this.editor.tools.pathEditing.start(targetNodeId);
   }
 
   onDeactivate({ nextToolId = undefined }: ToolDeactivateOptions = {}) {
-    if (nextToolId === "pen" || !this.editor.pathEditingNodeId) {
+    if (nextToolId === "pen" || !this.editor.tools.pathEditing.nodeId) {
       return false;
     }
 
-    return this.editor.stopPathEditing();
+    return this.editor.tools.pathEditing.stop();
   }
 
   onNodePointerDown({ event, node }: ToolNodePointerDownInfo) {
-    const targetNodeId = this.editor.getPathEditingEntryNodeId(node.id);
+    const targetNodeId = this.editor.tools.pathEditing.getEntryNodeId(node.id);
     const targetNode = this.editor.nodes.get(targetNodeId);
 
-    if (!(targetNode && this.editor.canStartPathEditing(targetNode.id))) {
+    if (!(
+      targetNode && this.editor.tools.pathEditing.canStart(targetNode.id)
+    )) {
       return null;
     }
 
     event?.preventDefault?.();
     event?.stopPropagation?.();
     focusNearestGroupAncestor(this.editor, targetNode);
-    this.editor.startPathEditing(targetNode.id);
+    this.editor.tools.pathEditing.start(targetNode.id);
     return null;
   }
 
   onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

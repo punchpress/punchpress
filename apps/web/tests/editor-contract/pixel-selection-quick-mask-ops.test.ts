@@ -42,13 +42,16 @@ describe("Quick Mask pixel operations", () => {
     const { editor } = createPixelScene();
     editor.pixelSelection.selectRect(SELECTION);
     pressKey(editor, "q");
-    editor.setBrushSettings(
+    editor.tools.setBrushSettings(
       { color: "#000000", hardness: 1, size: 10, smoothing: 0 },
       "brush"
     );
-    editor.setActiveTool("brush");
+    editor.tools.setActive("brush");
     const point = { x: 125, y: 90 };
-    const session = editor.dispatchCanvasPointerDown({ event: {}, point });
+    const session = editor.tools.dispatchCanvasPointerDown({
+      event: {},
+      point,
+    });
 
     pressKey(editor, "q");
     const steps = editor.history.getNumUndos();

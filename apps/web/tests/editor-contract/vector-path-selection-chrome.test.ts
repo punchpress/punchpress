@@ -213,7 +213,7 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     expect(getVisibleVectorCornerHandles(getEditableContours(node))).toEqual({
       dragScope: "all",
@@ -244,13 +244,17 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
-    editor.setPathEditingPoints([
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -268,7 +272,7 @@ describe("vector path selection chrome", () => {
     expect(
       getVisibleVectorCornerHandles(
         getEditableContours(editor.nodes.get(node.id)),
-        editor.pathEditingPoints
+        editor.tools.pathEditing.points
       )
     ).toEqual({
       dragScope: "selected",
@@ -291,7 +295,7 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
       contourIndex: 0,
@@ -321,7 +325,7 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
       contourIndex: 0,
@@ -331,7 +335,7 @@ describe("vector path selection chrome", () => {
     expect(activeDragSession?.identity.anchor).toEqual({ x: -120, y: -90 });
 
     expect(
-      editor.setPathPointCornerRadius(24, node.id, {
+      editor.document.paths.corners.setPointRadius(24, node.id, {
         contourIndex: 0,
         segmentIndex: 0,
       })
@@ -352,7 +356,7 @@ describe("vector path selection chrome", () => {
     });
 
     expect(
-      editor.setPathPointCornerRadius(0, node.id, {
+      editor.document.paths.corners.setPointRadius(0, node.id, {
         contourIndex: 0,
         segmentIndex: 0,
       })
@@ -379,7 +383,7 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
       contourIndex: 0,
@@ -388,7 +392,7 @@ describe("vector path selection chrome", () => {
 
     expect(activeDragSession?.identity.anchor).toEqual({ x: 120, y: 90 });
     expect(
-      editor.setPathPointCornerRadius(24, node.id, {
+      editor.document.paths.corners.setPointRadius(24, node.id, {
         contourIndex: 0,
         segmentIndex: 2,
       })
@@ -415,7 +419,7 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
 
     const activeDragSession = getActiveDragSession(getEditableContours(node), {
       contourIndex: 0,
@@ -423,7 +427,7 @@ describe("vector path selection chrome", () => {
     });
 
     expect(activeDragSession?.identity.anchor).toEqual({ x: 0, y: 120 });
-    expect(editor.setPathCornerRadius(24, node.id)).toBe(true);
+    expect(editor.document.paths.corners.setRadius(24, node.id)).toBe(true);
 
     const nextContours = getEditableContours(editor.nodes.get(node.id));
     const renderedHandles = VectorCornerRadiusHandles({
@@ -442,7 +446,7 @@ describe("vector path selection chrome", () => {
     expect(renderedHandles).toHaveLength(1);
 
     const activeHandlePoint = renderedHandles?.[0]?.props?.selectedPoint;
-    const activeHandleCorner = editor.getPathPointCornerControl(
+    const activeHandleCorner = editor.document.paths.corners.getPointControl(
       node.id,
       activeHandlePoint
     );
@@ -461,12 +465,16 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     const nextContours = getEditableContours(editor.nodes.get(node.id));
 
@@ -498,9 +506,9 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
+    editor.tools.pathEditing.start(node.id);
     expect(
-      editor.setPathPointCornerRadius(24, node.id, {
+      editor.document.paths.corners.setPointRadius(24, node.id, {
         contourIndex: 0,
         segmentIndex: 0,
       })
@@ -538,12 +546,16 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     expect(
       shouldShowBezierHandlesForPoint(
@@ -621,12 +633,16 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     expect(
       shouldShowBezierHandlesForPoint(
@@ -650,26 +666,30 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointType("smooth", node.id, editor.pathEditingPoint);
+    editor.document.paths.points.setType(
+      "smooth",
+      node.id,
+      editor.tools.pathEditing.point
+    );
 
     expect(
       shouldShowBezierHandlesForPoint(
         editor,
         node.id,
-        editor.pathEditingPoint,
-        editor.pathEditingPoint
+        editor.tools.pathEditing.point,
+        editor.tools.pathEditing.point
       )
     ).toBe(true);
     expect(
       shouldShowBezierHandlesForPoint(
         editor,
         node.id,
-        editor.pathEditingPoint,
+        editor.tools.pathEditing.point,
         {
           contourIndex: 0,
           segmentIndex: 1,
@@ -684,8 +704,8 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -697,11 +717,14 @@ describe("vector path selection chrome", () => {
     ]);
 
     expect(
-      shouldAdjustSelectedCornerPoints("selected", editor.pathEditingPoints)
+      shouldAdjustSelectedCornerPoints(
+        "selected",
+        editor.tools.pathEditing.points
+      )
     ).toBe(true);
     expect(shouldAdjustSelectedCornerPoints("all", [])).toBe(true);
     expect(
-      shouldAdjustSelectedCornerPoints(null, editor.pathEditingPoints)
+      shouldAdjustSelectedCornerPoints(null, editor.tools.pathEditing.points)
     ).toBe(false);
   });
 
@@ -711,12 +734,16 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    editor.setPathEditingPoint({
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoint({
       contourIndex: 0,
       segmentIndex: 0,
     });
-    editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
+    editor.document.paths.corners.setPointRadius(
+      24,
+      node.id,
+      editor.tools.pathEditing.point
+    );
     const nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(
@@ -743,8 +770,8 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    expect(editor.setPathCornerRadius(200, node.id)).toBe(true);
+    editor.tools.pathEditing.start(node.id);
+    expect(editor.document.paths.corners.setRadius(200, node.id)).toBe(true);
 
     const contours = getEditableContours(editor.nodes.get(node.id));
 
@@ -778,8 +805,8 @@ describe("vector path selection chrome", () => {
 
     editor.getState().loadNodes([node]);
     editor.selection.select(node.id);
-    editor.startPathEditing(node.id);
-    expect(editor.setPathCornerRadius(35, node.id)).toBe(true);
+    editor.tools.pathEditing.start(node.id);
+    expect(editor.document.paths.corners.setRadius(35, node.id)).toBe(true);
 
     const contours = getEditableContours(editor.nodes.get(node.id));
 

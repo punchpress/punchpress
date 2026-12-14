@@ -4,13 +4,14 @@ export const getHoveredNodePreview = (editor: Editor) => {
   const state = editor.getState();
   const hoveredNodeId = state.hoveredNodeId;
   const canShowHoverPreview =
-    editor.activeTool === "pointer" ||
-    (editor.activeTool === "node" && Boolean(editor.pathEditingNodeId));
+    editor.tools.active === "pointer" ||
+    (editor.tools.active === "node" &&
+      Boolean(editor.tools.pathEditing.nodeId));
 
   if (
     state.spacePressed ||
     !canShowHoverPreview ||
-    editor.editingNodeId ||
+    editor.tools.textEditing.nodeId ||
     state.isHoveringSuppressed ||
     !hoveredNodeId
   ) {
@@ -23,7 +24,7 @@ export const getHoveredNodePreview = (editor: Editor) => {
     return null;
   }
 
-  if (!editor.pathEditingNodeId) {
+  if (!editor.tools.pathEditing.nodeId) {
     if (editor.selection.ids.includes(hoveredNodeId)) {
       return null;
     }
@@ -44,12 +45,12 @@ export const getHoveredNodePreview = (editor: Editor) => {
     };
   }
 
-  const visualOwnerNodeId = editor.getPathEditingVisualOwnerNodeId(
-    editor.pathEditingNodeId
+  const visualOwnerNodeId = editor.tools.pathEditing.getVisualOwnerNodeId(
+    editor.tools.pathEditing.nodeId
   );
 
   if (
-    hoveredNodeId === editor.pathEditingNodeId ||
+    hoveredNodeId === editor.tools.pathEditing.nodeId ||
     hoveredNodeId === visualOwnerNodeId
   ) {
     return null;

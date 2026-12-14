@@ -19,9 +19,10 @@ import {
 } from "../../nodes";
 
 export const getScopedCornerPoints = (editor: Editor, nodeId: string) => {
-  return editor.pathEditingPoints.length > 0 &&
-    (!editor.pathEditingNodeId || editor.pathEditingNodeId === nodeId)
-    ? editor.pathEditingPoints
+  return editor.tools.pathEditing.points.length > 0 &&
+    (!editor.tools.pathEditing.nodeId ||
+      editor.tools.pathEditing.nodeId === nodeId)
+    ? editor.tools.pathEditing.points
     : null;
 };
 

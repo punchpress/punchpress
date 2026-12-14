@@ -14,9 +14,9 @@ const createEditorWithShape = () => {
 };
 
 const clickWithCommentTool = (editor: Editor, point, altKey = false) => {
-  editor.setActiveTool("comment");
+  editor.tools.setActive("comment");
   editor.collaboration.closeComments();
-  const session = editor.dispatchCanvasPointerDown({ event: {}, point });
+  const session = editor.tools.dispatchCanvasPointerDown({ event: {}, point });
   session.complete({ altKey, dragDistancePx: 0, point });
   return editor.getState().comments.pending?.anchor;
 };
@@ -154,7 +154,7 @@ describe("comment node anchors", () => {
     });
 
     editor.collaboration.closeComments();
-    const session = editor.dispatchCanvasPointerDown({
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: { x: 300, y: 200 },
     });

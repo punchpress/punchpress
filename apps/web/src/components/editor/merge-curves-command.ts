@@ -13,5 +13,5 @@ export const confirmMergeCurves = (
     return false;
   }
 
-  return editor.mergeCurves(pending.nodeIds);
+  return editor.document.paths.mergeCurves(pending.nodeIds);
 };

@@ -87,13 +87,13 @@ describe("masks in SVG and folder documents", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createMaskedNodes() as never);
 
-    const bundle = await editor.buildFolderWorkspaceAsync();
+    const bundle = await editor.document.buildFolderWorkspaceAsync();
     const maskAssetBytes = Buffer.from(MASK_SRC.split(",")[1], "base64");
     const matchingAsset = [...bundle.assets.entries()].find(([, bytes]) =>
       Buffer.from(bytes).equals(maskAssetBytes)
     );
     const reloaded = new Editor();
-    await reloaded.loadFolderWorkspace({
+    await reloaded.document.loadFolderWorkspace({
       assets: Object.fromEntries(bundle.assets),
       commentsJson: bundle.commentsJson,
       folderName: "mask-test",

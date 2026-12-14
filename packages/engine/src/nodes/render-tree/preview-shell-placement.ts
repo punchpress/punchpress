@@ -55,7 +55,7 @@ export const isCommittedPlacement = (
   }
 
   if (
-    editor.pathEditingNodeId ||
+    editor.tools.pathEditing.nodeId ||
     !isContainerNode(editor.nodes.get(placedNodeId))
   ) {
     return false;
@@ -132,7 +132,7 @@ const canMapPreviewToPlacedNode = (
   placedNodeId: string,
   previewNodeIdSet: ReadonlySet<string>
 ) => {
-  if (editor.pathEditingNodeId) {
+  if (editor.tools.pathEditing.nodeId) {
     return false;
   }
 

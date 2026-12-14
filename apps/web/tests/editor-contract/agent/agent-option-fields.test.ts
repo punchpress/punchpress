@@ -81,7 +81,7 @@ test("screenshot backgrounds apply to just one render and preserve the original 
   const snapshots: string[] = [];
   host.renderFrame = async (e, { frameId, background }) => {
     snapshots.push(
-      await e.exportSelectedArtboardSvg(frameId, {
+      await e.document.exportSelectedArtboardSvg(frameId, {
         metadata: false,
         background,
       })

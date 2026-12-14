@@ -234,8 +234,8 @@ const insertImage = (editor: Editor) => {
 
 const stroke = async (editor: Editor, x = 50) => {
   editor.selection.select(IMAGE_ID);
-  editor.setActiveTool("brush");
-  await editor
+  editor.tools.setActive("brush");
+  await editor.tools
     .dispatchCanvasPointerDown({ point: { x, y: 50 } })
     ?.complete({ point: { x: x + 5, y: 55 } });
 };

@@ -177,7 +177,7 @@ const wasRolledBack = (
 const waitForIdle = async (editor: Editor, ops: AgentOp[]) => {
   const deadline = Date.now() + IDLE_TIMEOUT_MS;
   const isBusy = () => {
-    const editingNodeId = editor.editingNodeId;
+    const editingNodeId = editor.tools.textEditing.nodeId;
     return (
       editor.history.hasOpenStep ||
       (editingNodeId !== null &&

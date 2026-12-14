@@ -41,7 +41,10 @@ const startInsertPointPlacement = (
   }
 
   const anchorCanvasPoint = getNodeWorldPoint(node, bbox, insertedPoint);
-  const didInsert = tool.editor.insertVectorPoint(target, node.id);
+  const didInsert = tool.editor.document.paths.points.insertVector(
+    target,
+    node.id
+  );
 
   if (!didInsert) {
     tool.editor.history.revertToMark(historyMark);
@@ -162,10 +165,14 @@ const updateInsertPointPlacement = (
     options
   );
 
-  return tool.editor.updateVectorContours(placement.nodeId, nextContours, {
-    pinnedLocalPoint: placement.anchorLocalPoint,
-    pinnedWorldPoint: placement.anchorCanvasPoint,
-  });
+  return tool.editor.document.paths.updateContours(
+    placement.nodeId,
+    nextContours,
+    {
+      pinnedLocalPoint: placement.anchorLocalPoint,
+      pinnedWorldPoint: placement.anchorCanvasPoint,
+    }
+  );
 };
 
 const cancelInsertPointPlacement = (

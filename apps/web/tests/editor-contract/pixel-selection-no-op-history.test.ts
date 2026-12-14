@@ -40,10 +40,10 @@ describe("Pixel Selection no-op changes", () => {
   test("a Quick Selection stroke that selects nothing stays in New mode", async () => {
     const { editor } = createPixelScene();
 
-    editor.setActiveTool("quickSelection");
-    editor.setSelectionToolSettings({ quickSelectionMode: "replace" });
+    editor.tools.setActive("quickSelection");
+    editor.tools.setSelectionToolSettings({ quickSelectionMode: "replace" });
     const outside = { x: FRAME_ORIGIN.x - 80, y: FRAME_ORIGIN.y - 40 };
-    const session = editor.dispatchCanvasPointerDown({
+    const session = editor.tools.dispatchCanvasPointerDown({
       event: {},
       point: outside,
     });
@@ -52,6 +52,8 @@ describe("Pixel Selection no-op changes", () => {
     await settle();
 
     expect(editor.pixelSelection.current).toBeNull();
-    expect(editor.selectionToolSettings.quickSelectionMode).toBe("replace");
+    expect(editor.tools.selectionToolSettings.quickSelectionMode).toBe(
+      "replace"
+    );
   });
 });

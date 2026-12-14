@@ -21,13 +21,13 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
     id: "raster-new-layer-brush-cold",
     label: "Raster New Layer → Brush (Cold Startup)",
     setup: async ({ editor, waitForFrames }) => {
-      editor.loadDocument(createFrameDocument());
+      editor.document.load(createFrameDocument());
       editor.selection.select(FRAME_ID);
       setViewport(editor);
       await waitForFrames(2);
 
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,
@@ -51,9 +51,9 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       firstSession?.update({ point: { x: 3900, y: 4800 } });
       await firstSession?.complete({ point: { x: 3900, y: 4800 } });
 
-      await editor.serializeDocumentAsync();
+      await editor.document.serializeAsync();
 
-      editor.setActiveTool("pointer");
+      editor.tools.setActive("pointer");
       await waitForFrames(2);
     },
     run: async ({
@@ -77,8 +77,8 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
       ]);
       editor.selection.select(EMPTY_LAYER_ID);
       editor.selection.setHoveredNode(FRAME_ID);
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           hardness: 1,
           opacity: 1,

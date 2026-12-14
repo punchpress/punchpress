@@ -134,7 +134,7 @@ for (const dpr of [2, 1]) {
         await expectStrokedText(page, "loaded");
 
         const saved = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+          return window.__PUNCHPRESS_EDITOR__?.document.serialize();
         });
 
         await loadDocument(page, saved);
@@ -160,7 +160,7 @@ for (const dpr of [2, 1]) {
         await loadDocument(page, ALIGNMENT_DOCUMENT);
 
         const saved = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+          return window.__PUNCHPRESS_EDITOR__?.document.serialize();
         });
 
         await loadDocument(page, saved);

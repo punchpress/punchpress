@@ -48,7 +48,7 @@ class LassoRootState extends StateNode {
     }
 
     this.gesture = gesture;
-    this.kind = this.editor.selectionToolSettings.lassoKind;
+    this.kind = this.editor.tools.selectionToolSettings.lassoKind;
 
     if (this.kind === "freehand" || gesture.startsInsideSelection) {
       this.transition("pointing", info);
@@ -101,11 +101,11 @@ export class LassoTool extends Tool {
   }
 
   override cycleVariant() {
-    const { lassoKind } = this.editor.selectionToolSettings;
+    const { lassoKind } = this.editor.tools.selectionToolSettings;
     const next = LASSO_KINDS.indexOf(lassoKind) + 1;
 
     this.onDeactivate();
-    this.editor.setSelectionToolSettings({
+    this.editor.tools.setSelectionToolSettings({
       lassoKind: LASSO_KINDS[next % LASSO_KINDS.length],
     });
     return true;
@@ -126,7 +126,7 @@ export class LassoTool extends Tool {
 
   override onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      this.editor.setActiveTool("pointer");
+      this.editor.tools.setActive("pointer");
       return true;
     }
 

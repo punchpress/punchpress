@@ -102,8 +102,8 @@ test(
       editor?.viewport.setInteracting(true);
       editor?.viewport.moveTo({ x: 200, y: 120, zoom: 0.5 });
       // Unrelated store updates re-render the canvas mid-interaction.
-      editor?.setActiveTool("shape");
-      editor?.setActiveTool("pointer");
+      editor?.tools.setActive("shape");
+      editor?.tools.setActive("pointer");
     });
     await nextFrame(page);
     await nextFrame(page);

@@ -20,7 +20,7 @@ afterAll(() => {
 const pressKey = (editor: Editor, key: string, code: string) => {
   let prevented = false;
 
-  editor.handleKeyDown({
+  editor.tools.handleKeyDown({
     altKey: false,
     code,
     ctrlKey: false,
@@ -47,8 +47,8 @@ describe("focused editor shortcuts", () => {
     pressKey(editorA, "t", "KeyT");
     pressKey(editorB, "t", "KeyT");
 
-    expect(editorA.activeTool).toBe("text");
-    expect(editorB.activeTool).toBe("pointer");
+    expect(editorA.tools.active).toBe("text");
+    expect(editorB.tools.active).toBe("pointer");
   });
 
   test("an editor ignores keydowns until focused and again after blur", () => {
@@ -56,24 +56,24 @@ describe("focused editor shortcuts", () => {
 
     expect(editor.getIsFocused()).toBe(false);
     pressKey(editor, "t", "KeyT");
-    expect(editor.activeTool).toBe("pointer");
+    expect(editor.tools.active).toBe("pointer");
 
     editor.focus();
     expect(editor.getIsFocused()).toBe(true);
     pressKey(editor, "t", "KeyT");
-    expect(editor.activeTool).toBe("text");
+    expect(editor.tools.active).toBe("text");
 
     editor.blur();
     expect(editor.getIsFocused()).toBe(false);
     pressKey(editor, "p", "KeyP");
-    expect(editor.activeTool).toBe("text");
+    expect(editor.tools.active).toBe("text");
   });
 
   test("blur releases a held space-pan", () => {
     const editor = new Editor();
 
     editor.focus();
-    editor.handleSpaceDown({
+    editor.tools.handleSpaceDown({
       code: "Space",
       preventDefault: () => undefined,
       target: null,

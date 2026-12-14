@@ -135,16 +135,20 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
     return {
       backend: "vector-path",
       cornerCurveSegments: getShapeCornerCurveSegments(node),
-      contours: editor.getPathEditingPreviewContours(nodeId) || contours,
+      contours: editor.tools.pathEditing.getPreviewContours(nodeId) || contours,
       interactionPolicy: {
         canInsertPoint: true,
       },
       nodeId,
       nodeType: node.type,
       selectedPoints:
-        editor.pathEditingNodeId === nodeId ? editor.pathEditingPoints : [],
+        editor.tools.pathEditing.nodeId === nodeId
+          ? editor.tools.pathEditing.points
+          : [],
       selectedPoint:
-        editor.pathEditingNodeId === nodeId ? editor.pathEditingPoint : null,
+        editor.tools.pathEditing.nodeId === nodeId
+          ? editor.tools.pathEditing.point
+          : null,
     };
   },
 

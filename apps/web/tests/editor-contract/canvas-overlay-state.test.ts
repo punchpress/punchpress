@@ -212,7 +212,7 @@ describe("canvas overlay state queries", () => {
 
     editor.getState().loadNodes([createPathNode("path-1")]);
     editor.selection.select("path-1");
-    editor.startPathEditing("path-1");
+    editor.tools.pathEditing.start("path-1");
 
     expect(editor.nodes.getCanvasTransformOverlayState()).toBeNull();
   });
@@ -224,8 +224,8 @@ describe("canvas overlay state queries", () => {
     editor.getState().loadNodes([node]);
     mockCircleGuideGeometry(editor, node);
     editor.selection.select(node.id);
-    expect(editor.startPathEditing(node.id)).toBe(true);
-    editor.setActiveTool("node");
+    expect(editor.tools.pathEditing.start(node.id)).toBe(true);
+    editor.tools.setActive("node");
 
     expect(editor.nodes.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
@@ -384,7 +384,7 @@ describe("canvas overlay state queries", () => {
 
     editor.getState().loadNodes([createPathNode("path-1")]);
     editor.selection.select("path-1");
-    editor.startPathEditing("path-1");
+    editor.tools.pathEditing.start("path-1");
 
     const overlayState = editor.nodes.getVectorPathOverlayState();
 

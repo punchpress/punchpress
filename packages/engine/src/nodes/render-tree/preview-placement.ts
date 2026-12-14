@@ -61,7 +61,7 @@ export const getPreviewPresentationPlan = (
   }
 
   const isMove = Boolean(preview?.delta && !preview.resize && !preview.rotate);
-  const pathEditingNodeId = editor.pathEditingNodeId ?? null;
+  const pathEditingNodeId = editor.tools.pathEditing.nodeId ?? null;
   const cached = cacheByEditor.get(editor);
 
   if (

@@ -27,7 +27,7 @@ export const createImageDocumentEditor = async (openedImage: OpenedImage) => {
   });
   const editor = createConfiguredEditor();
 
-  editor.openImage(imageNode, { name: baseName });
+  editor.document.openImage(imageNode, { name: baseName });
 
   return { baseName, editor };
 };

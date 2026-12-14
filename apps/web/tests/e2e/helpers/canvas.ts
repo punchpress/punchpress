@@ -45,7 +45,7 @@ const getNodeCenter = async (page, nodeId) => {
   const candidateNodeIds = await page.evaluate((requestedNodeId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const visualOwnerNodeId =
-      editor?.getPathEditingVisualOwnerNodeId?.(requestedNodeId) ||
+      editor?.tools.pathEditing.getVisualOwnerNodeId?.(requestedNodeId) ||
       requestedNodeId;
 
     return [...new Set([requestedNodeId, visualOwnerNodeId].filter(Boolean))];

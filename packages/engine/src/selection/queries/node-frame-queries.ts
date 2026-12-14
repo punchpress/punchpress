@@ -136,7 +136,7 @@ export const getNodeSelectionFrame = (
     return vectorChildFrame;
   }
 
-  if (editor.isPathEditing(nodeId)) {
+  if (editor.tools.pathEditing.isActive(nodeId)) {
     return getNodeSurfaceFrame(editor, nodeId, "selection", {
       useSelectionBounds: Boolean(editor.nodes.getTransformElement(nodeId)),
     });
@@ -175,7 +175,7 @@ export const getNodeTransformFrame = (
   }
 
   const bounds = editor.nodes.getTransformBounds(nodeId);
-  const isPathEditing = editor.isPathEditing(nodeId);
+  const isPathEditing = editor.tools.pathEditing.isActive(nodeId);
   const geometry = isPathEditing ? editor.nodes.getGeometry(nodeId) : null;
 
   if (!(hasNodeTransform(node) && bounds)) {

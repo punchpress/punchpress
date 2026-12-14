@@ -75,7 +75,7 @@ describe("Editor node placement", () => {
   test("click placement keeps the default shape size", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("shape");
+    editor.tools.setActive("shape");
 
     const session = editor.nodes.beginPlacement({
       point: { x: 120, y: 240 },
@@ -90,7 +90,7 @@ describe("Editor node placement", () => {
       point: { x: 120, y: 240 },
     });
 
-    expect(editor.activeTool).toBe("pointer");
+    expect(editor.tools.active).toBe("pointer");
     expect(editor.selection.node).toMatchObject({
       height: 180,
       shape: "polygon",
@@ -106,7 +106,7 @@ describe("Editor node placement", () => {
   test("drag placement sizes the shape from the dragged box", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("shape");
+    editor.tools.setActive("shape");
 
     const session = editor.nodes.beginPlacement({
       point: { x: 150, y: 200 },
@@ -136,7 +136,7 @@ describe("Editor node placement", () => {
       point: { x: 360, y: 420 },
     });
 
-    expect(editor.activeTool).toBe("pointer");
+    expect(editor.tools.active).toBe("pointer");
     expect(editor.selection.node).toMatchObject({
       height: 220,
       shape: "polygon",
@@ -152,7 +152,7 @@ describe("Editor node placement", () => {
   test("drag placement keeps the placed shape centered inside the dragged box", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("shape");
+    editor.tools.setActive("shape");
 
     const session = editor.nodes.beginPlacement({
       point: { x: 360, y: 420 },
@@ -186,7 +186,7 @@ describe("Editor node placement", () => {
   test("holding shift during drag placement locks the shape to a square", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("shape");
+    editor.tools.setActive("shape");
 
     const session = editor.nodes.beginPlacement({
       point: { x: 150, y: 200 },
@@ -222,7 +222,7 @@ describe("Editor node placement", () => {
   test("click placement creates and selects a standalone path node", () => {
     const editor = new Editor();
 
-    editor.setActiveTool("pen");
+    editor.tools.setActive("pen");
 
     const session = editor.nodes.beginPlacement({
       point: { x: 180, y: 260 },
@@ -237,7 +237,7 @@ describe("Editor node placement", () => {
       point: { x: 180, y: 260 },
     });
 
-    expect(editor.activeTool).toBe("pointer");
+    expect(editor.tools.active).toBe("pointer");
     expect(editor.selection.node).toMatchObject({
       type: "path",
     });

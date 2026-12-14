@@ -27,8 +27,8 @@ export const convertShapeToPath = (
     return false;
   }
 
-  editor.finishEditingIfNeeded();
-  editor.stopPathEditing();
+  editor.tools.textEditing.finishIfNeeded();
+  editor.tools.pathEditing.stop();
 
   const node = getConvertibleShapeNode(editor, nodeId);
   const pathNode = node ? createPathNodeFromShape(node) : null;

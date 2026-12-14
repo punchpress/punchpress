@@ -81,7 +81,7 @@ const isRasterWritable = (
 
 export const getRasterTargetState = (
   editor: Editor,
-  { tool = editor.activeTool }: { point?: Point | null; tool?: string } = {}
+  { tool = editor.tools.active }: { point?: Point | null; tool?: string } = {}
 ): RasterTargetState => {
   const maskTarget = editor.appearance.masks.getTarget();
 
@@ -115,7 +115,7 @@ const isMaskWritable = (
 
 export const getContentRasterTargetState = (
   editor: Editor,
-  { tool = editor.activeTool }: { tool?: string } = {}
+  { tool = editor.tools.active }: { tool?: string } = {}
 ): RasterTargetState => {
   if (!(tool === "brush" || tool === "eraser")) {
     return { enabled: false, kind: "invalid" };
@@ -167,7 +167,7 @@ export const resolveBrushTarget = (
   editor: Editor,
   point: Point,
   settings: { size: number },
-  tool = editor.activeTool
+  tool = editor.tools.active
 ) => {
   const state = getRasterTargetState(editor, { point, tool });
 

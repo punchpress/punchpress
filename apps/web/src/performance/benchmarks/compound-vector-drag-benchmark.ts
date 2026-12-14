@@ -156,7 +156,7 @@ export const compoundVectorDragBenchmark: PerformanceBenchmarkDefinition = {
   setup: async ({ editor, options, waitForFrame, waitForFrames }) => {
     const scene = createCompoundVectorScene(options.nodeCount);
 
-    editor.loadDocument(createPunchFileFromNodes(scene.nodes));
+    editor.document.load(createPunchFileFromNodes(scene.nodes));
     editor.selection.set(scene.vectorIds);
     await waitForFrame();
     await waitForFrames(2);

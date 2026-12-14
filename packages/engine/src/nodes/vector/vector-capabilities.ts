@@ -158,7 +158,7 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
     return {
       backend: "vector-path",
       contours: [
-        ...(editor.getPathEditingPreviewContours(nodeId) ||
+        ...(editor.tools.pathEditing.getPreviewContours(nodeId) ||
           node.contours ||
           []),
       ],
@@ -168,9 +168,13 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
       nodeId,
       nodeType: node.type,
       selectedPoints:
-        editor.pathEditingNodeId === nodeId ? editor.pathEditingPoints : [],
+        editor.tools.pathEditing.nodeId === nodeId
+          ? editor.tools.pathEditing.points
+          : [],
       selectedPoint:
-        editor.pathEditingNodeId === nodeId ? editor.pathEditingPoint : null,
+        editor.tools.pathEditing.nodeId === nodeId
+          ? editor.tools.pathEditing.point
+          : null,
     };
   },
 

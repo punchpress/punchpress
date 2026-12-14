@@ -14,7 +14,7 @@ export const MarqueeFields = () => {
     <>
       <ToolVariantField
         onChange={(key) => {
-          editor.setSelectionToolSettings({
+          editor.tools.setSelectionToolSettings({
             marqueeShape: key as typeof marqueeShape,
           });
         }}

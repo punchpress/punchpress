@@ -8,25 +8,9 @@ import {
 } from "./collaboration/editor-collaboration-api";
 import { getEditorDebugDump } from "./debug-dump";
 import {
-  type EditorDocumentSlice,
-  editorDocumentSlice,
-} from "./document/editor-document-slice";
-import {
-  type EditorOptionsClipboardSlice,
-  editorOptionsClipboardSlice,
-} from "./document/editor-options-clipboard-slice";
-import {
-  type EditorPathCommandsSlice,
-  editorPathCommandsSlice,
-} from "./document/editor-path-commands-slice";
-import {
-  type EditorPathCornersSlice,
-  editorPathCornersSlice,
-} from "./document/editor-path-corners-slice";
-import {
-  type EditorPathPointsSlice,
-  editorPathPointsSlice,
-} from "./document/editor-path-points-slice";
+  createEditorDocumentApi,
+  type EditorDocumentApi,
+} from "./document/editor-document-api";
 import {
   createDefaultExternalContentHandlers,
   type ExternalContent,
@@ -56,53 +40,27 @@ import {
   type EditorSelectionApi,
 } from "./selection/editor-selection-api";
 import {
-  type EditorPathEditingSlice,
-  editorPathEditingSlice,
-} from "./tools/editor-path-editing-slice";
-import {
-  type EditorTextEditingSlice,
-  editorTextEditingSlice,
-} from "./tools/editor-text-editing-slice";
-import {
-  type EditorToolsSlice,
-  editorToolsSlice,
-} from "./tools/editor-tools-slice";
+  createEditorToolsApi,
+  type EditorToolsApi,
+} from "./tools/editor-tools-api";
 import {
   createEditorViewportApi,
   type EditorViewportApi,
 } from "./viewport/editor-viewport-api";
 
-const installEditorSlices = (prototype: object, slices: readonly object[]) => {
-  for (const slice of slices) {
-    const descriptors = Object.getOwnPropertyDescriptors(slice);
-    for (const descriptor of Object.values(descriptors)) {
-      descriptor.enumerable = false;
-    }
-    Object.defineProperties(prototype, descriptors);
-  }
-};
-
-export interface Editor
-  extends
-    EditorFields,
-    EditorDocumentSlice,
-    EditorOptionsClipboardSlice,
-    EditorPathCommandsSlice,
-    EditorPathCornersSlice,
-    EditorPathPointsSlice,
-    EditorPathEditingSlice,
-    EditorTextEditingSlice,
-    EditorToolsSlice {
+export interface Editor extends EditorFields {
   id: string;
 }
 
 export class Editor {
   readonly appearance: EditorAppearanceApi;
   readonly collaboration: EditorCollaborationApi;
+  readonly document: EditorDocumentApi;
   readonly history: EditorHistoryApi;
   readonly nodes: EditorNodesApi;
   readonly raster: EditorRasterApi;
   readonly selection: EditorSelectionApi;
+  readonly tools: EditorToolsApi;
   readonly viewport: EditorViewportApi;
   private readonly externalContentHandlers =
     createDefaultExternalContentHandlers();
@@ -110,10 +68,12 @@ export class Editor {
   constructor(options: EditorOptions = {}) {
     this.appearance = createEditorAppearanceApi(this);
     this.collaboration = createEditorCollaborationApi(this);
+    this.document = createEditorDocumentApi(this);
     this.history = createEditorHistoryApi(this);
     this.nodes = createEditorNodesApi(this);
     this.raster = createEditorRasterApi(this);
     this.selection = createEditorSelectionApi(this);
+    this.tools = createEditorToolsApi(this);
     this.viewport = createEditorViewportApi(this);
     initializeEditorInstance(this, options);
   }
@@ -220,14 +180,3 @@ export class Editor {
     return this.historyManager.run(fn, history);
   }
 }
-
-installEditorSlices(Editor.prototype, [
-  editorDocumentSlice,
-  editorOptionsClipboardSlice,
-  editorPathCommandsSlice,
-  editorPathCornersSlice,
-  editorPathPointsSlice,
-  editorPathEditingSlice,
-  editorTextEditingSlice,
-  editorToolsSlice,
-]);

@@ -59,7 +59,7 @@ export const showDocumentOpenNotices = ({
       actionProps: {
         children: "Recover",
         onClick: () => {
-          recoveryEditor
+          recoveryEditor.document
             .restoreShadowRecoverySnapshot(
               shadowRecovery,
               resolution.strippedSvgSource || "",

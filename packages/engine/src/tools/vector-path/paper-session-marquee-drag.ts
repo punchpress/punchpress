@@ -100,9 +100,9 @@ export const createPaperSessionMarqueeDragController = ({
       return;
     }
 
-    if (editor.canStartPathEditing(hoveredNodeId)) {
+    if (editor.tools.pathEditing.canStart(hoveredNodeId)) {
       focusNearestGroupAncestor(editor, hoveredNodeId);
-      editor.startPathEditing(hoveredNodeId);
+      editor.tools.pathEditing.start(hoveredNodeId);
       return;
     }
 

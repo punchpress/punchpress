@@ -69,7 +69,7 @@ describe("Editor text wave path sessions", () => {
     const guide = editor.nodes.getGeometry(node.id)?.guide;
 
     expect(guide?.kind).toBe("wave");
-    expect(editor.canEditNodePath(node.id)).toBe(true);
+    expect(editor.tools.pathEditing.canEdit(node.id)).toBe(true);
     expect(guide?.handles.some((handle) => handle.role === "amplitude")).toBe(
       true
     );

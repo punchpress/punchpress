@@ -30,8 +30,8 @@ const MODES: Record<
 };
 
 const selectModeOptions = (editor: Editor) => ({
-  mode: editor.selectionMode,
-  modes: editor.selectionModes as SelectionMode[],
+  mode: editor.tools.selectionMode,
+  modes: editor.tools.selectionModes as SelectionMode[],
 });
 
 export const SelectionModeField = () => {
@@ -46,7 +46,7 @@ export const SelectionModeField = () => {
           const next = values[0] as SelectionMode | undefined;
 
           if (next) {
-            editor.setSelectionMode(next);
+            editor.tools.setSelectionMode(next);
           }
         }}
         value={[mode]}

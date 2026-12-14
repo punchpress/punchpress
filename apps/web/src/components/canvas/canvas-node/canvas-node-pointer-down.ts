@@ -117,7 +117,7 @@ export const handleCanvasNodePointerDown = ({
     ) {
       event.preventDefault();
       event.stopPropagation();
-      editor.startPathEditing(interactionNodeId);
+      editor.tools.pathEditing.start(interactionNodeId);
       return;
     }
 
@@ -127,7 +127,7 @@ export const handleCanvasNodePointerDown = ({
       activeTool === "pointer" ||
       Boolean(
         activeTool === "node" &&
-        editor.isPathEditing(interactionNodeId) &&
+        editor.tools.pathEditing.isActive(interactionNodeId) &&
         nodeEditCapabilities?.pathEditingOverlayMode === "keep-transform"
       );
     const interactionSelectionTargetNodeId =
@@ -143,7 +143,7 @@ export const handleCanvasNodePointerDown = ({
       nodeEditCapabilities,
     });
 
-    const placementSession = editor.dispatchNodePointerDown({
+    const placementSession = editor.tools.dispatchNodePointerDown({
       event,
       node,
       point: getCanvasPoint(editor, event.clientX, event.clientY),

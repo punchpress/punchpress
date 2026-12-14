@@ -669,15 +669,15 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.nodes.insert([node]);
-    editor.setBrushSettings({ hardness: 0.5 }, "brush");
-    editor.setActiveTool("brush");
-    editor.currentTool.onNodePointerDown({
+    editor.tools.setBrushSettings({ hardness: 0.5 }, "brush");
+    editor.tools.setActive("brush");
+    editor.tools.current.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
     });
 
-    editor.setBrushSettings({ hardness: 1, opacity: 0.5 }, "brush");
-    const session = editor.currentTool.onNodePointerDown({
+    editor.tools.setBrushSettings({ hardness: 1, opacity: 0.5 }, "brush");
+    const session = editor.tools.current.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
     });
@@ -764,9 +764,9 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.nodes.insert([node]);
-    editor.setActiveTool("brush");
-    editor.markDocumentSaved();
-    const session = editor.currentTool.onNodePointerDown({
+    editor.tools.setActive("brush");
+    editor.document.markSaved();
+    const session = editor.tools.current.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
     });
@@ -823,10 +823,10 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.nodes.insert([node]);
-    editor.setActiveTool("brush");
-    editor.markDocumentSaved();
+    editor.tools.setActive("brush");
+    editor.document.markSaved();
     const revisionBeforeStroke = editor.history.getNumUndos();
-    const session = editor.currentTool.onNodePointerDown({
+    const session = editor.tools.current.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
     });
@@ -834,13 +834,13 @@ describe("Editor Raster surface injection", () => {
     await session?.complete({ point: { x: 2285, y: 2730 } });
 
     expect(editor.history.getNumUndos()).toBe(revisionBeforeStroke + 1);
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
     expect(patchActions).toEqual([]);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.isDirty).toBe(false);
+    expect(editor.document.isDirty).toBe(false);
     expect(patchActions).toEqual(["undo"]);
     expect(editor.history.redo()).toBe(true);
-    expect(editor.isDirty).toBe(true);
+    expect(editor.document.isDirty).toBe(true);
     expect(patchActions).toEqual(["undo", "redo"]);
   });
 
@@ -865,8 +865,8 @@ describe("Editor Raster surface injection", () => {
     editor.mount();
     editor.nodes.insert([frame]);
     editor.selection.select(frame.id);
-    editor.setActiveTool("brush");
-    await editor
+    editor.tools.setActive("brush");
+    await editor.tools
       .dispatchCanvasPointerDown({ point: { x: 40, y: 40 } })
       ?.complete({ point: { x: 60, y: 40 } });
 
@@ -906,8 +906,8 @@ describe("Editor Raster surface injection", () => {
     editor.getState().loadNodes([frame]);
     editor.history.reset();
     editor.selection.select(frame.id);
-    editor.setActiveTool("brush");
-    const session = editor.dispatchCanvasPointerDown({
+    editor.tools.setActive("brush");
+    const session = editor.tools.dispatchCanvasPointerDown({
       point: { x: 40, y: 40 },
     });
 
@@ -941,15 +941,15 @@ describe("Editor Raster surface injection", () => {
     editor.getState().loadNodes([frame]);
     editor.history.reset();
     editor.selection.select(frame.id);
-    editor.setActiveTool("brush");
-    const session = editor.dispatchCanvasPointerDown({
+    editor.tools.setActive("brush");
+    const session = editor.tools.dispatchCanvasPointerDown({
       point: { x: 40, y: 40 },
     });
 
     await session?.ready;
     expect(editor.nodes.all.some((node) => node.type === "image")).toBe(true);
 
-    const contents = await editor.serializeDocumentAsync();
+    const contents = await editor.document.serializeAsync();
     const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
 
     expect(serialized.nodes).toEqual([frame]);
@@ -988,22 +988,22 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.nodes.insert([node]);
-    editor.setActiveTool("brush");
-    const session = editor.currentTool.onNodePointerDown({
+    editor.tools.setActive("brush");
+    const session = editor.tools.current.onNodePointerDown({
       node,
       point: { x: 2275, y: 2730 },
     });
     await session?.complete({ point: { x: 2285, y: 2730 } });
 
-    const contents = await editor.serializeDocumentAsync();
+    const contents = await editor.document.serializeAsync();
     const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
     const reopened = new Editor();
 
-    reopened.loadDocument(contents);
+    reopened.document.load(contents);
 
     expect(serialized.nodes[0].src).toBe(latestSource);
     expect(reopened.nodes.get(target.id)?.src).toBe(latestSource);
-    expect(await editor.exportDocument()).toContain(latestSource);
+    expect(await editor.document.export()).toContain(latestSource);
   });
 
   test("durable serialization preserves the retained Canvas behind Crop", async () => {
@@ -1045,7 +1045,7 @@ describe("Editor Raster surface injection", () => {
 
     editor.getState().loadNodes([cropped]);
 
-    const contents = await editor.serializeDocumentAsync();
+    const contents = await editor.document.serializeAsync();
     const serialized = { nodes: getSnapshotNodes(parsePunchFile(contents)) };
 
     expect(snapshotRegions).toEqual([{ height: 100, width: 100, x: 0, y: 0 }]);

@@ -85,7 +85,7 @@ const createEditor = (nodes: unknown[]) => {
 
 const paste = (editor: Editor, nodeIds: string[]) => {
   editor.selection.set(nodeIds);
-  editor.pasteClipboardContent(editor.copySelection());
+  editor.document.clipboard.paste(editor.document.clipboard.copy());
   return editor.selection.ids;
 };
 

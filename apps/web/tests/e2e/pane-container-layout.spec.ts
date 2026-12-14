@@ -29,7 +29,7 @@ test(
     await page.evaluate((contents) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.loadDocument(contents);
+      editor?.document.load(contents);
       editor?.selection.set(["pane-artboard"]);
     }, paneDocument);
     await expect(page.locator("[data-properties-panel]")).toBeVisible();

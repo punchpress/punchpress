@@ -82,7 +82,7 @@ test(
     await pauseForUi(page);
     await page.keyboard.press("e");
     await page.evaluate((size) => {
-      window.__PUNCHPRESS_EDITOR__.setBrushSettings({ size }, "eraser");
+      window.__PUNCHPRESS_EDITOR__.tools.setBrushSettings({ size }, "eraser");
     }, ERASER_SIZE);
 
     const box = await page.locator('[data-node-id="red-image"]').boundingBox();

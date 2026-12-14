@@ -21,7 +21,7 @@ export const handlePixelOperationShortcutKeyDown = (
     return false;
   }
 
-  if (editor.pathEditingNodeId) {
+  if (editor.tools.pathEditing.nodeId) {
     return false;
   }
 

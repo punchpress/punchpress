@@ -87,7 +87,7 @@ const pressCanvasKey = (
   };
 
   return {
-    handled: editor.handleCanvasShortcutKeyDown(event, key.toLowerCase()),
+    handled: editor.tools.handleCanvasShortcutKeyDown(event, key.toLowerCase()),
     prevented,
   };
 };
@@ -99,8 +99,8 @@ describe("path point move selection", () => {
 
     editor.getState().loadNodes([containerNode, pathNode]);
     editor.selection.select(containerNode.id);
-    editor.startPathEditing(containerNode.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(containerNode.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -111,7 +111,9 @@ describe("path point move selection", () => {
       },
     ]);
 
-    expect(editor.moveSelectedPathPointsBy({ x: 24, y: 18 })).toBe(true);
+    expect(editor.document.paths.points.moveSelectedBy({ x: 24, y: 18 })).toBe(
+      true
+    );
 
     const nextNode = editor.nodes.get(pathNode.id);
 
@@ -131,7 +133,7 @@ describe("path point move selection", () => {
       x: 120,
       y: 90,
     });
-    expect(editor.pathEditingPoints).toEqual([
+    expect(editor.tools.pathEditing.points).toEqual([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -149,8 +151,8 @@ describe("path point move selection", () => {
 
     editor.getState().loadNodes([containerNode, pathNode]);
     editor.selection.select(containerNode.id);
-    editor.startPathEditing(containerNode.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(containerNode.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 0,
@@ -192,8 +194,8 @@ describe("path point move selection", () => {
 
     editor.getState().loadNodes([containerNode, pathNode]);
     editor.selection.select(containerNode.id);
-    editor.startPathEditing(containerNode.id);
-    editor.setPathEditingPoints([
+    editor.tools.pathEditing.start(containerNode.id);
+    editor.tools.pathEditing.setPoints([
       {
         contourIndex: 0,
         segmentIndex: 2,

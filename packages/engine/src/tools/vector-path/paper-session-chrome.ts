@@ -211,7 +211,7 @@ export const createPaperSessionChromeController = ({
     }
 
     if (syncPathSelection) {
-      editor.setPathEditingPoints(nextPoints, nextPrimaryPoint);
+      editor.tools.pathEditing.setPoints(nextPoints, nextPrimaryPoint);
     }
     scope.view.update();
   };

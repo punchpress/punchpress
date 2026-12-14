@@ -125,7 +125,7 @@ export const applyDraftSpaceDrag = (
   draft.currentCanvasPoint = nextCanvasPoint;
 
   if (draft.kind === "first-point") {
-    tool.editor.updateVectorContours(
+    tool.editor.document.paths.updateContours(
       node.id,
       replaceVectorContourSegment(getNodeContours(node), {
         contourIndex: session.contourIndex,

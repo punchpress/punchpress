@@ -163,7 +163,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
         looseStar,
       ] as any);
 
-    const bundle = await editor.buildFolderWorkspaceAsync();
+    const bundle = await editor.document.buildFolderWorkspaceAsync();
     const expectedAssetHash = await sha256Hex(decodeDataUrl(PNG_1X1).bytes);
     const expectedFontHash = await sha256Hex(CUSTOM_FONT_BYTES);
 
@@ -224,7 +224,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
       state: "ready",
     });
 
-    const loadResult = await reopened.loadFolderWorkspace(
+    const loadResult = await reopened.document.loadFolderWorkspace(
       bundleToOpenedFolder(bundle)
     );
 
@@ -286,7 +286,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
     };
     editor.getState().loadNodes([frame, text] as any);
 
-    const bundle = await editor.buildFolderWorkspaceAsync();
+    const bundle = await editor.document.buildFolderWorkspaceAsync();
     expect(bundle.manifest.pasteboard).toBeUndefined();
     expect(bundle.pasteboardSvg).toBeNull();
     // Giant macOS .ttc collections are NEVER copied into fonts/.
@@ -302,7 +302,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect x="20" y="20" width="100" height="80" fill="#10b981"/></svg>';
     const pngBytes = decodeDataUrl(PNG_2X2).bytes;
 
-    const result = await editor.loadFolderWorkspace({
+    const result = await editor.document.loadFolderWorkspace({
       assets: {},
       folderName: "raw-artwork",
       fonts: [],
@@ -348,7 +348,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
 
   test("Three-tier Open Folder: Tier 3 returns empty non-destructively for folders with no visual files", async () => {
     const editor = new Editor();
-    const result = await editor.loadFolderWorkspace({
+    const result = await editor.document.loadFolderWorkspace({
       assets: {},
       folderName: "empty-folder",
       fonts: [],

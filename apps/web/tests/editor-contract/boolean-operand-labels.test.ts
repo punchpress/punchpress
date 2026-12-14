@@ -38,7 +38,7 @@ const createVector = (id, name) => {
 };
 
 const loadNodes = (editor: Editor, nodes) => {
-  editor.loadDocument(createPunchFileFromNodes(nodes as never));
+  editor.document.load(createPunchFileFromNodes(nodes as never));
 };
 
 const getChildLabels = (editor: Editor, parentId: string) => {
@@ -58,7 +58,9 @@ describe("boolean operand labels", () => {
     ]);
     expect(getChildLabels(editor, "vector")).toEqual(["Path 1", "Path 2"]);
 
-    expect(editor.subtractSelection(["path-back", "path-front"])).toBe(true);
+    expect(editor.document.paths.subtract(["path-back", "path-front"])).toBe(
+      true
+    );
 
     const resultIds = editor.nodes.getChildIds("vector");
 
@@ -81,7 +83,9 @@ describe("boolean operand labels", () => {
       createRectPath("vector-front:path", "vector-front", 80, 40),
     ]);
 
-    expect(editor.uniteSelection(["vector-back", "vector-front"])).toBe(true);
+    expect(editor.document.paths.unite(["vector-back", "vector-front"])).toBe(
+      true
+    );
 
     const [resultId] = editor.nodes.getChildIds("root");
 

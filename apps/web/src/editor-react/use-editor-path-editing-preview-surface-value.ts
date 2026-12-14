@@ -10,8 +10,9 @@ export const useEditorPathEditingPreviewSurfaceValue = <Value>(
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener: () => void) => editor.subscribePathEditingPreview(listener),
-    () => editor.getPathEditingPreviewRevision(),
+    (listener: () => void) =>
+      editor.tools.pathEditing.subscribePreview(listener),
+    () => editor.tools.pathEditing.getPreviewRevision(),
     () => 0
   );
 

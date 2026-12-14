@@ -103,7 +103,7 @@ export class PenTool extends Tool {
     const didFinish = finishAuthoringSession(this, { commit: true });
     const didClearIdleHover = clearIdleHoverTarget(this);
     const didStopEditing =
-      nextToolId !== "node" && this.editor.stopPathEditing();
+      nextToolId !== "node" && this.editor.tools.pathEditing.stop();
 
     return didFinish || didClearIdleHover || didStopEditing;
   }
@@ -124,7 +124,7 @@ export class PenTool extends Tool {
       }
 
       if (key === "escape") {
-        this.editor.setActiveTool("pointer");
+        this.editor.tools.setActive("pointer");
         return true;
       }
     }

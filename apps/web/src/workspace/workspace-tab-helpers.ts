@@ -26,7 +26,7 @@ export const loadOpenedDocumentIntoEditor = async (
   await editor.nodes.fonts.initializeLocal().catch(() => undefined);
 
   if (!openedDocument.contents.trimStart().startsWith("<")) {
-    return editor.loadDocument(openedDocument.contents);
+    return editor.document.load(openedDocument.contents);
   }
 
   const resolveAssetBytes = openedDocument.assets
@@ -35,7 +35,7 @@ export const loadOpenedDocumentIntoEditor = async (
           relativePath.replace(LEADING_DOT_SLASH_RE, "")
         ] ?? null
     : undefined;
-  const resolution = await editor.loadSvgDocument(openedDocument.contents, {
+  const resolution = await editor.document.loadSvg(openedDocument.contents, {
     resolveAssetBytes,
   });
 

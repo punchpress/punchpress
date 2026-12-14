@@ -31,16 +31,16 @@ export const MergeCurvesProvider = ({
     pendingMerge?.editor === editor ? pendingMerge : null;
 
   const mergeCurves = (nodeIds = editor.selection.ids) => {
-    if (!editor.canMergeCurves(nodeIds)) {
+    if (!editor.document.paths.canMergeCurves(nodeIds)) {
       return;
     }
 
-    if (editor.hasMixedCurveStyles(nodeIds)) {
+    if (editor.document.paths.hasMixedCurveStyles(nodeIds)) {
       setPendingMerge({ editor, nodeIds: [...nodeIds] });
       return;
     }
 
-    editor.mergeCurves(nodeIds);
+    editor.document.paths.mergeCurves(nodeIds);
   };
 
   const confirmMerge = () => {

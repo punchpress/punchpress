@@ -104,8 +104,8 @@ const loadFreshFrame = async (page: Page) => {
       };
 
       editor.selection.select(frameId);
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         {
           color: "#111111",
           flow: 1,

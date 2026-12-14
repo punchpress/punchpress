@@ -9,7 +9,7 @@ type BooleanSetting = "antiAlias" | "contiguous" | "sampleAllLayers";
 export const PixelSamplingFields = () => {
   const editor = useEditor();
   const { settings, tool } = useEditorValue((editor, state) => ({
-    settings: editor.selectionToolSettings,
+    settings: editor.tools.selectionToolSettings,
     tool: state.activeTool as string,
   }));
 
@@ -22,7 +22,7 @@ export const PixelSamplingFields = () => {
             max={255}
             min={0}
             onValueChange={(tolerance) => {
-              editor.setSelectionToolSettings({ tolerance });
+              editor.tools.setSelectionToolSettings({ tolerance });
             }}
             size="field"
             value={settings.tolerance}
@@ -35,7 +35,7 @@ export const PixelSamplingFields = () => {
             max={editor.raster.brushSizeRange.max}
             min={editor.raster.brushSizeRange.min}
             onValueChange={(quickSelectionSize) => {
-              editor.setSelectionToolSettings({ quickSelectionSize });
+              editor.tools.setSelectionToolSettings({ quickSelectionSize });
             }}
             scale="log"
             size="field"
@@ -61,7 +61,7 @@ const SettingToggle = ({
 }) => {
   const editor = useEditor();
   const pressed = useEditorValue(
-    (editor) => editor.selectionToolSettings[setting]
+    (editor) => editor.tools.selectionToolSettings[setting]
   );
 
   return (
@@ -69,7 +69,7 @@ const SettingToggle = ({
       <Toggle
         aria-label={label}
         onPressedChange={(next) => {
-          editor.setSelectionToolSettings({ [setting]: next });
+          editor.tools.setSelectionToolSettings({ [setting]: next });
         }}
         pressed={pressed}
         size="field"

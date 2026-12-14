@@ -133,7 +133,7 @@ describe("Snapping toggle", () => {
     const { editor, movingId } = createScene();
     let prevented = false;
 
-    editor.handleCanvasShortcutKeyDown(
+    editor.tools.handleCanvasShortcutKeyDown(
       {
         altKey: false,
         code: "Semicolon",

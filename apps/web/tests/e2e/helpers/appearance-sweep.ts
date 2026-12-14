@@ -92,7 +92,9 @@ export const readExportPixels = (
   return page.evaluate(
     async ({ artboardId: id, points: samples, scale: factor }) => {
       const svg =
-        await window.__PUNCHPRESS_EDITOR__?.exportSelectedArtboardSvg(id);
+        await window.__PUNCHPRESS_EDITOR__?.document.exportSelectedArtboardSvg(
+          id
+        );
 
       if (!svg) {
         throw new Error("Expected artboard export");

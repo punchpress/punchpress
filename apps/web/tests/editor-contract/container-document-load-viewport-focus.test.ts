@@ -93,7 +93,7 @@ describe("document load viewport focus with containers", () => {
     const editor = new Editor();
 
     mountFakeViewport(editor);
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         createContainerNode("vector", "vector"),
         createPathNode("vector-path", "vector"),
@@ -114,7 +114,7 @@ describe("document load viewport focus with containers", () => {
     const editor = new Editor();
 
     mountFakeViewport(editor);
-    editor.loadDocument(
+    editor.document.load(
       createPunchFileFromNodes([
         createContainerNode("group", "group"),
         createPathNode("group-path", "group"),

@@ -11,12 +11,12 @@ export interface PathEditingPreviewState {
 
 export const getPathEditingPreview = (
   editor: Editor,
-  nodeId: string | null = editor.pathEditingNodeId
+  nodeId: string | null = editor.tools.pathEditing.nodeId
 ): PathEditingPreviewState | null => {
   if (!(
     nodeId &&
     editor.pathEditingPreviewState?.nodeId === nodeId &&
-    editor.pathEditingNodeId === nodeId
+    editor.tools.pathEditing.nodeId === nodeId
   )) {
     return null;
   }
@@ -26,7 +26,7 @@ export const getPathEditingPreview = (
 
 export const getPathEditingPreviewContours = (
   editor: Editor,
-  nodeId: string | null = editor.pathEditingNodeId
+  nodeId: string | null = editor.tools.pathEditing.nodeId
 ) => {
   return getPathEditingPreview(editor, nodeId)?.contours || null;
 };
@@ -37,7 +37,7 @@ export const setPathEditingPreview = (
   contours: VectorContourDocument[] | null | undefined,
   options?: Record<string, unknown> | null
 ) => {
-  if (!(nodeId && contours && editor.pathEditingNodeId === nodeId)) {
+  if (!(nodeId && contours && editor.tools.pathEditing.nodeId === nodeId)) {
     return false;
   }
 
@@ -47,7 +47,7 @@ export const setPathEditingPreview = (
       nodeId,
       options: options || null,
     };
-    editor.notifyPathEditingPreviewChanged();
+    editor.tools.pathEditing.notifyPreviewChanged();
   });
 
   return true;
@@ -55,7 +55,7 @@ export const setPathEditingPreview = (
 
 export const clearPathEditingPreview = (
   editor: Editor,
-  nodeId: string | null = editor.pathEditingNodeId
+  nodeId: string | null = editor.tools.pathEditing.nodeId
 ) => {
   if (
     !editor.pathEditingPreviewState ||
@@ -65,13 +65,13 @@ export const clearPathEditingPreview = (
   }
 
   editor.pathEditingPreviewState = null;
-  editor.notifyPathEditingPreviewChanged();
+  editor.tools.pathEditing.notifyPreviewChanged();
   return true;
 };
 
 export const commitPathEditingPreview = (
   editor: Editor,
-  nodeId: string | null = editor.pathEditingNodeId
+  nodeId: string | null = editor.tools.pathEditing.nodeId
 ) => {
   const preview = getPathEditingPreview(editor, nodeId);
 
@@ -79,7 +79,7 @@ export const commitPathEditingPreview = (
     return false;
   }
 
-  const didUpdate = editor.updateEditablePath(
+  const didUpdate = editor.document.paths.updateEditable(
     preview.nodeId,
     preview.contours,
     preview.options || undefined

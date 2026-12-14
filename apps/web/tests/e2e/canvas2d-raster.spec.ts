@@ -198,8 +198,8 @@ test(
       }
 
       editor.selection.select("canvas2d-raster");
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         { hardness: 1, opacity: 1, size: 24, spacing: 0 },
         "brush"
       );
@@ -216,7 +216,7 @@ test(
       const liveAlpha =
         presentation?.canvas.getContext("2d")?.getImageData(80, 80, 1, 1)
           .data[3] || 0;
-      const { records } = JSON.parse(await editor.serializeDocumentAsync());
+      const { records } = JSON.parse(await editor.document.serializeAsync());
       const assetId = records.find(
         (record) => record.id === "canvas2d-raster"
       )?.assetId;
@@ -472,8 +472,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("crop-render");
-      editor?.setActiveTool("brush");
-      editor?.setBrushSettings(
+      editor?.tools.setActive("brush");
+      editor?.tools.setBrushSettings(
         {
           color: "#000000",
           hardness: 1,
@@ -596,7 +596,7 @@ test(
       editor?.raster.startCrop("crop-render");
       editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
       editor?.raster.commitCrop();
-      const serialized = await editor?.serializeDocumentAsync();
+      const serialized = await editor?.document.serializeAsync();
 
       if (!serialized) {
         throw new Error("Expected serialized Crop document");
@@ -618,7 +618,7 @@ test(
       context?.drawImage(image, 0, 0);
       const retained = context?.getImageData(50, 75, 1, 1).data;
 
-      editor.loadDocument(serialized);
+      editor.document.load(serialized);
       return {
         baseHeight: node.baseHeight,
         baseWidth: node.baseWidth,
@@ -1003,8 +1003,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.selection.select("live-frame-raster");
-      editor?.setActiveTool("brush");
-      editor?.setBrushSettings(
+      editor?.tools.setActive("brush");
+      editor?.tools.setBrushSettings(
         {
           color: "#000000",
           hardness: 1,
@@ -1159,7 +1159,7 @@ test(
 
     const persistedResize = await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const serialized = await editor?.serializeDocumentAsync();
+      const serialized = await editor?.document.serializeAsync();
 
       if (!serialized) {
         throw new Error("Expected serialized resized Raster document");
@@ -1172,7 +1172,7 @@ test(
         (record) => record.id === node.assetId
       ).props.src;
       await image.decode();
-      editor.loadDocument(serialized);
+      editor.document.load(serialized);
       editor.selection.select("canvas2d-raster");
       return {
         naturalHeight: image.naturalHeight,
@@ -1313,7 +1313,7 @@ const placeAndStroke = async (
         throw new Error("Expected editor");
       }
 
-      editor.newDocument();
+      editor.document.new();
       const node = {
         assetId: "asset-placed-raster",
         height: 64,
@@ -1351,8 +1351,8 @@ const placeAndStroke = async (
         editor.selection.select(node.id);
       }
 
-      editor.setActiveTool("brush");
-      editor.setBrushSettings(
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
         { hardness: 1, opacity: 1, size: 24, spacing: 0 },
         "brush"
       );
@@ -1375,11 +1375,11 @@ const placeAndStroke = async (
 
       const session =
         placementMode === "reselected"
-          ? editor.currentTool.onNodePointerDown({
+          ? editor.tools.current.onNodePointerDown({
               node,
               point: startPoint,
             })
-          : editor.currentTool.onCanvasPointerDown({
+          : editor.tools.current.onCanvasPointerDown({
               point: startPoint,
             });
 

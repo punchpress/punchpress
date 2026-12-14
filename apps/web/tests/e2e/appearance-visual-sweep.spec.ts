@@ -174,7 +174,7 @@ for (const dpr of [2, 1]) {
         await loadDocument(page, SWEEP_DOCUMENT);
 
         const saved = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+          return window.__PUNCHPRESS_EDITOR__?.document.serialize();
         });
 
         await loadDocument(page, saved);
@@ -345,7 +345,7 @@ for (const dpr of [2, 1]) {
         await loadDocument(page, GRADIENT_DOCUMENT);
 
         const saved = await page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.serializeDocument();
+          return window.__PUNCHPRESS_EDITOR__?.document.serialize();
         });
 
         await loadDocument(page, saved);

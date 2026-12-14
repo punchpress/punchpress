@@ -154,7 +154,7 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
     },
 
     canPaintAt(point, tool) {
-      const resolvedTool = tool ?? editor.activeTool;
+      const resolvedTool = tool ?? editor.tools.active;
       return editor.pixelSelection.isQuickMask
         ? Boolean(editor.pixelSelection.getGesturePlane(point))
         : api.getTargetState({ point, tool: resolvedTool }).enabled;

@@ -72,8 +72,8 @@ const getCommentRecords = (snapshot: PunchSnapshot): PunchRecord[] => {
 };
 
 export const getDocumentAsync = async (editor: Editor) => {
-  if (editor.editingNodeId) {
-    editor.finalizeEditing();
+  if (editor.tools.textEditing.nodeId) {
+    editor.tools.textEditing.finalize();
   }
 
   await editor.rasterCheckpoints.flush();

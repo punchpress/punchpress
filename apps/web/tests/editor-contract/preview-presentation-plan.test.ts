@@ -293,7 +293,7 @@ describe("preview presentation plan", () => {
       )
     ).toEqual([]);
 
-    editor.startPathEditing("v");
+    editor.tools.pathEditing.start("v");
 
     expect(
       describeTargets(

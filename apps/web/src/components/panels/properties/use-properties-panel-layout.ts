@@ -6,10 +6,11 @@ export const usePropertiesPanelLayout = () => {
     const selectedNodeId =
       state.selectedNodeIds.length === 1 ? state.selectedNodeIds[0] : null;
     const pathNodeId = selectedNodeId
-      ? editor.getPathEditingTargetNodeId(selectedNodeId)
+      ? editor.tools.pathEditing.getTargetNodeId(selectedNodeId)
       : null;
     const pathNodeType = pathNodeId ? editor.nodes.get(pathNodeId)?.type : null;
-    const pathInspector = editor.getPathEditingInspectorState(selectedNodeId);
+    const pathInspector =
+      editor.tools.pathEditing.getInspectorState(selectedNodeId);
     const showsPathPointCorner = Boolean(
       pathNodeId && pathInspector.showsPathPointCornerRadius
     );
@@ -18,7 +19,7 @@ export const usePropertiesPanelLayout = () => {
       !showsPathPointCorner &&
       pathInspector.pathCornerRadiusSummary
     );
-    const rasterTool = editor.getBrushToolSettings(state.activeTool)
+    const rasterTool = editor.tools.getBrushSettings(state.activeTool)
       ? (state.activeTool as string)
       : null;
     const selectionTool = editor.raster.isPixelSelectionTool(state.activeTool)
