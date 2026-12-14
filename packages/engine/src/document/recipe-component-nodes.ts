@@ -165,11 +165,11 @@ const recenterInsertedGroup = (
 
     if (Math.abs(delta.x) > 0.5 || Math.abs(delta.y) > 0.5) {
       const isGroupStillSelected =
-        editor.selectedNodeIds.length === 1 &&
-        editor.selectedNodeIds[0] === groupId;
+        editor.selection.ids.length === 1 &&
+        editor.selection.ids[0] === groupId;
 
       if (isGroupStillSelected) {
-        editor.moveSelectionBy(delta);
+        editor.selection.transform.moveBy(delta);
       }
     }
 

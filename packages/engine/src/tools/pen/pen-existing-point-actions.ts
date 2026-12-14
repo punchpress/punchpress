@@ -27,7 +27,7 @@ export const getSelectedEndpointContinuationTarget = (editor: Editor) => {
 
   if (!(
     isPenEditableNode(node) &&
-    editor.selectedNodeIds.length === 1 &&
+    editor.selection.ids.length === 1 &&
     isPenSelectionActive(editor, node)
   )) {
     return null;

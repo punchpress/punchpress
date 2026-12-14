@@ -63,7 +63,7 @@ const createGatedScene = () => {
     raster("a", 1),
     raster("b", 0.5),
   ]);
-  editor.select("a");
+  editor.selection.select("a");
   return { editor, gates };
 };
 
@@ -79,7 +79,7 @@ const waitForColorRangeReady = (editor: Editor) => {
   }
 
   const deferred = Promise.withResolvers<void>();
-  const unsubscribe = editor.subscribeInteractionPreview(() => {
+  const unsubscribe = editor.selection.preview.subscribeInteraction(() => {
     if (editor.pixelSelection.colorRange.state?.status === "ready") {
       unsubscribe();
       deferred.resolve();

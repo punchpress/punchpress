@@ -101,10 +101,10 @@ export const CanvasSelectionMarquee = () => {
     [container]
   );
   const suppressHover = () => {
-    editor.setHoveringSuppressed(true);
+    editor.selection.setHoveringSuppressed(true);
   };
   const restoreHover = () => {
-    editor.setHoveringSuppressed(false);
+    editor.selection.setHoveringSuppressed(false);
   };
   const clearDragRect = () => {
     dragStartClientPointRef.current = null;
@@ -248,7 +248,7 @@ export const CanvasSelectionMarquee = () => {
               .selectNodes(
                 getUniqueNodeIds(
                   shiftKey
-                    ? [...editor.selectedNodeIds, ...nextSelectedNodeIds]
+                    ? [...editor.selection.ids, ...nextSelectedNodeIds]
                     : nextSelectedNodeIds
                 )
               );
@@ -256,14 +256,14 @@ export const CanvasSelectionMarquee = () => {
           }
 
           if (shiftKey) {
-            editor.setSelectedNodes([
-              ...editor.selectedNodeIds,
+            editor.selection.set([
+              ...editor.selection.ids,
               ...nextSelectedNodeIds,
             ]);
             return;
           }
 
-          editor.setSelectedNodes(nextSelectedNodeIds);
+          editor.selection.set(nextSelectedNodeIds);
         }}
         preventClickEventOnDrag
         preventClickEventOnDragStart

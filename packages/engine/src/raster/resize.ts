@@ -78,7 +78,7 @@ export const resizeRaster = async (
     targetSize.width === node.width &&
     areTransformsEqual(nextTransform, node.transform)
   ) {
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
     return false;
   }
 
@@ -116,7 +116,7 @@ export const resizeRaster = async (
     targetWidth: targetSize.width,
   });
   setResizePreview(editor, nextNode);
-  editor.notifyInteractionPreviewChanged();
+  editor.selection.preview.notifyInteractionChanged();
 
   try {
     const effect = await editor.rasterSurface.resampleSurface({
@@ -152,8 +152,8 @@ export const resizeRaster = async (
     if (editor.rasterResizeOperations.get(nodeId) === operationId) {
       editor.rasterResizeOperations.delete(nodeId);
       editor.rasterResizeStates.delete(nodeId);
-      editor.setSelectionDragPreview(null);
-      editor.notifyInteractionPreviewChanged();
+      editor.selection.preview.setDrag(null);
+      editor.selection.preview.notifyInteractionChanged();
     }
   }
 };
@@ -173,8 +173,8 @@ export const cancelRasterResize = (
   }
 
   if (targetIds.length > 0) {
-    editor.setSelectionDragPreview(null);
-    editor.notifyInteractionPreviewChanged();
+    editor.selection.preview.setDrag(null);
+    editor.selection.preview.notifyInteractionChanged();
   }
 };
 
@@ -232,7 +232,7 @@ export const commitRasterResize = (
   const previewNode = session?.previewNode;
 
   if (!(node?.type === "image" && previewNode?.type === "image")) {
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
     return Promise.resolve(false);
   }
 

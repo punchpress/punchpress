@@ -21,7 +21,7 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
     getResizePreviewNode(editor, nodeId)
   );
   const paintPreview = useEditorSurfaceSelection((editor) =>
-    editor.getSelectionColorPreviewForNode(nodeId)
+    editor.selection.colors.getPreviewForNode(nodeId)
   );
   const editor = useEditor();
   const artState = useMemo(
@@ -81,10 +81,10 @@ const CanvasVectorNodeArt = ({ nodeId }: { nodeId: string }) => {
     selectNodeArtInputs(editor, state, nodeId)
   );
   const previewRevision = useEditorSurfaceValue((editor) => {
-    return editor.getInteractionPreviewRevision();
+    return editor.selection.preview.getInteractionRevision();
   });
   const paintPreview = useEditorSurfaceValue((editor) =>
-    editor.getSelectionColorPreviewForNode(nodeId)
+    editor.selection.colors.getPreviewForNode(nodeId)
   );
   const editor = useEditor();
   const artState = useMemo(

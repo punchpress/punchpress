@@ -102,7 +102,7 @@ export const editorNodeTreeSlice: EditorNodeTreeSlice & ThisType<Editor> = {
   getEffectiveSelectionNodeIds(nodeIds) {
     return this.nodeTree.getEffectiveSelectionNodeIds(
       this.nodes,
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
@@ -114,7 +114,7 @@ export const editorNodeTreeSlice: EditorNodeTreeSlice & ThisType<Editor> = {
     return this.nodeTree.getSelectionTargetNodeId(
       this.nodes,
       nodeId,
-      this.focusedGroupId
+      this.selection.focusedGroupId
     );
   },
 
@@ -162,7 +162,7 @@ export const editorNodeTreeSlice: EditorNodeTreeSlice & ThisType<Editor> = {
   getPreviewPresentationPlan(preview) {
     return getEditorPreviewPresentationPlan(
       this,
-      preview === undefined ? this.selectionDragPreview : preview
+      preview === undefined ? this.selection.preview.drag : preview
     );
   },
 
@@ -187,7 +187,7 @@ export const editorNodeTreeSlice: EditorNodeTreeSlice & ThisType<Editor> = {
       this.nodeTransformElements.delete(nodeId);
     }
 
-    this.notifyInteractionPreviewChanged();
+    this.selection.preview.notifyInteractionChanged();
   },
 
   getNodeElement(nodeId) {

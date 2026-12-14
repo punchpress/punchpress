@@ -67,4 +67,4 @@ const getCameraKey = (editor: Editor) => {
 };
 
 const getDragRevision = (editor: Editor) =>
-  editor.getSelectionDragPreviewRevision();
+  editor.selection.preview.getDragRevision();

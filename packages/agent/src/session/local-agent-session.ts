@@ -29,7 +29,7 @@ export const createLocalAgentSession = (
   const session: AgentSession = {
     commit,
     editor,
-    getPersonSelection: () => editor.selectedNodeIds,
+    getPersonSelection: () => editor.selection.ids,
     setPresence: (presence) => {
       if (!presence) {
         if (editor.store.has(presenceId)) {

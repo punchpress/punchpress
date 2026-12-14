@@ -111,8 +111,8 @@ describe("Editor.getSelectionTransformFrame", () => {
       ]),
     ]);
 
-    editor.setSelectedNodes(["compound-a", "compound-b"]);
-    editor.rotateSelectionBy({ deltaRotation: 28 });
+    editor.selection.set(["compound-a", "compound-b"]);
+    editor.selection.transform.rotateBy({ deltaRotation: 28 });
 
     const frame = editor.getSelectionTransformFrame([
       "compound-a",

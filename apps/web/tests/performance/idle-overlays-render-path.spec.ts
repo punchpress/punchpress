@@ -92,7 +92,7 @@ test("dragging an unrelated layer does not repaint a masked composite layer", as
 
     editor.loadDocument(contents);
     editor.viewport.moveTo({ x: 500, y: 400, zoom: 0.7 });
-    editor.select("idle-gate-masked");
+    editor.selection.select("idle-gate-masked");
     editor.appearance.masks.add("reveal", "idle-gate-masked");
 
     const waitFrame = () =>
@@ -107,16 +107,18 @@ test("dragging an unrelated layer does not repaint a masked composite layer", as
     const beforePaints = beforeCounters["render.compositePaint.count"] ?? 0;
 
     // Drag the unrelated shape for 12 frames.
-    editor.select("idle-gate-other");
-    const session = editor.beginSelectionDrag({ nodeIds: ["idle-gate-other"] });
+    editor.selection.select("idle-gate-other");
+    const session = editor.selection.transform.beginDrag({
+      nodeIds: ["idle-gate-other"],
+    });
     for (let index = 1; index <= 12; index += 1) {
-      editor.updateSelectionDrag(session, {
+      editor.selection.transform.updateDrag(session, {
         offset: { x: index * 12, y: index * 6 },
         snap: false,
       });
       await waitFrame();
     }
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
     await waitFrame();
     await waitFrame();
 

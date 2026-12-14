@@ -27,7 +27,7 @@ describe("Editor layer actions", () => {
       y: 420,
     });
 
-    editor.setSelectedNodes([backNodeId, middleNodeId]);
+    editor.selection.set([backNodeId, middleNodeId]);
     editor.bringToFront();
 
     expect(editor.getDebugDump().nodes.map((node) => node.id)).toEqual([
@@ -59,7 +59,7 @@ describe("Editor layer actions", () => {
       y: 420,
     });
 
-    editor.setSelectedNodes([backNodeId, middleNodeId]);
+    editor.selection.set([backNodeId, middleNodeId]);
     editor.bringToFront();
 
     const beforeDump = editor.getDebugDump();
@@ -117,16 +117,16 @@ describe("Editor layer actions", () => {
       y: 260,
     });
 
-    editor.setSelectedNodes([firstChildId, secondChildId]);
+    editor.selection.set([firstChildId, secondChildId]);
     editor.groupSelected();
 
-    const groupId = editor.selectedNodeId;
+    const groupId = editor.selection.id;
     if (!groupId) {
       throw new Error("Expected a selected group after grouping");
     }
 
-    editor.setFocusedGroup(groupId);
-    editor.select(firstChildId);
+    editor.selection.setFocusedGroup(groupId);
+    editor.selection.select(firstChildId);
 
     const originalChild = editor.getNode(firstChildId);
     if (!originalChild) {
@@ -135,7 +135,7 @@ describe("Editor layer actions", () => {
 
     editor.duplicate();
 
-    const duplicateId = editor.selectedNodeId;
+    const duplicateId = editor.selection.id;
     if (!duplicateId) {
       throw new Error("Expected a selected duplicate");
     }
@@ -175,7 +175,7 @@ describe("Editor layer actions", () => {
       y: 420,
     });
 
-    editor.setSelectedNodes([backNodeId, middleNodeId]);
+    editor.selection.set([backNodeId, middleNodeId]);
 
     const beforeBack = editor.getNode(backNodeId);
     const beforeMiddle = editor.getNode(middleNodeId);
@@ -183,18 +183,20 @@ describe("Editor layer actions", () => {
       throw new Error("Expected selected nodes to exist");
     }
 
-    const dragSession = editor.beginSelectionDrag({ duplicate: true });
+    const dragSession = editor.selection.transform.beginDrag({
+      duplicate: true,
+    });
 
     if (!dragSession) {
       throw new Error("Expected a drag session for multiselection duplicate");
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: { x: 110, y: 70 },
     });
-    editor.endSelectionDrag(dragSession);
+    editor.selection.transform.endDrag(dragSession);
 
-    const duplicateIds = editor.selectedNodeIds;
+    const duplicateIds = editor.selection.ids;
     const backDuplicate = editor.getNode(duplicateIds[0]);
     const middleDuplicate = editor.getNode(duplicateIds[1]);
     const backAfter = editor.getNode(backNodeId);
@@ -237,38 +239,40 @@ describe("Editor layer actions", () => {
       y: 260,
     });
 
-    editor.setSelectedNodes([firstChildId, secondChildId]);
+    editor.selection.set([firstChildId, secondChildId]);
     editor.groupSelected();
 
-    const groupId = editor.selectedNodeId;
+    const groupId = editor.selection.id;
     if (!groupId) {
       throw new Error("Expected a selected group after grouping");
     }
 
-    editor.setFocusedGroup(groupId);
-    editor.select(firstChildId);
+    editor.selection.setFocusedGroup(groupId);
+    editor.selection.select(firstChildId);
 
     const originalChild = editor.getNode(firstChildId);
     if (!originalChild) {
       throw new Error("Expected grouped child to exist");
     }
 
-    const dragSession = editor.beginSelectionDrag({ duplicate: true });
+    const dragSession = editor.selection.transform.beginDrag({
+      duplicate: true,
+    });
 
     if (!dragSession) {
       throw new Error("Expected a drag session for focused child duplicate");
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: { x: 80, y: 50 },
     });
-    editor.endSelectionDrag(dragSession);
+    editor.selection.transform.endDrag(dragSession);
 
-    const duplicateId = editor.selectedNodeId;
+    const duplicateId = editor.selection.id;
     const duplicate = duplicateId ? editor.getNode(duplicateId) : null;
     const originalAfter = editor.getNode(firstChildId);
 
-    expect(editor.focusedGroupId).toBe(groupId);
+    expect(editor.selection.focusedGroupId).toBe(groupId);
     expect(duplicate?.parentId).toBe(groupId);
     expect(originalAfter?.transform.x).toBeCloseTo(
       originalChild.transform.x,
@@ -326,11 +330,11 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };
 
 const getDebugNode = (dump, nodeId) => {

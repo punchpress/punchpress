@@ -1,3 +1,8 @@
+export type { EditorSelectionApi } from "./editor-selection-api";
+export type { EditorSelectionColorsApi } from "./editor-selection-colors-api";
+export type { EditorSelectionPreviewApi } from "./editor-selection-preview-api";
+export type { EditorSelectionPropertiesApi } from "./editor-selection-properties-api";
+export type { EditorSelectionTransformApi } from "./editor-selection-transform-api";
 export { getPathEditingInspectorState } from "./inspection/path/path-edit-inspector";
 export {
   getPropertyDescriptor,

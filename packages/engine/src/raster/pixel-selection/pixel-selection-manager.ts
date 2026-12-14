@@ -56,12 +56,12 @@ export class PixelSelectionManager extends PixelSelectionOperations {
 
   openDialog(dialog: PixelSelectionDialogId) {
     this.dialog = dialog;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   closeDialog() {
     this.dialog = null;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   get canEditPixels() {

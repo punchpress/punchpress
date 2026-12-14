@@ -3,11 +3,11 @@ import { Editor } from "@punchpress/engine";
 
 const addShape = (editor: Editor, point: { x: number; y: number }) => {
   editor.addShapeNode(point, "polygon");
-  return editor.selectedNodeId as string;
+  return editor.selection.id as string;
 };
 
 const getCenter = (editor: Editor, nodeId: string) => {
-  const bounds = editor.getSelectionBounds([nodeId]);
+  const bounds = editor.selection.getBounds([nodeId]);
   // Rounded: a rotated outline's corners carry floating-point noise.
   return {
     x: Math.round(((bounds.minX + bounds.maxX) / 2) * 1000) / 1000,
@@ -37,7 +37,7 @@ describe("Selection flip", () => {
     const nodeId = addShape(editor, { x: 100, y: 50 });
     editor.updateNode(nodeId, { transform: { rotation: 30 } });
 
-    editor.flip("horizontal");
+    editor.selection.transform.flip("horizontal");
 
     expect(editor.getNode(nodeId)?.transform).toMatchObject({
       rotation: -30,
@@ -52,10 +52,10 @@ describe("Selection flip", () => {
     const nodeId = addShape(editor, { x: 0, y: 0 });
     const before = editor.getNode(nodeId)?.transform;
 
-    editor.flip("vertical");
+    editor.selection.transform.flip("vertical");
     expect(editor.getNode(nodeId)?.transform.scaleY).toBe(-1);
 
-    editor.flip("vertical");
+    editor.selection.transform.flip("vertical");
     expect(editor.getNode(nodeId)?.transform).toEqual(before);
   });
 
@@ -63,9 +63,9 @@ describe("Selection flip", () => {
     const editor = new Editor();
     const leftId = addShape(editor, { x: 0, y: 0 });
     const rightId = addShape(editor, { x: 600, y: 100 });
-    editor.setSelectedNodes([leftId, rightId]);
+    editor.selection.set([leftId, rightId]);
 
-    editor.flip("horizontal");
+    editor.selection.transform.flip("horizontal");
 
     expect(getCenter(editor, leftId)).toEqual({ x: 600, y: 0 });
     expect(getCenter(editor, rightId)).toEqual({ x: 0, y: 100 });
@@ -76,9 +76,9 @@ describe("Selection flip", () => {
     const editor = new Editor();
     const leftId = addShape(editor, { x: 0, y: 0 });
     const rightId = addShape(editor, { x: 600, y: 0 });
-    editor.setSelectedNodes([leftId, rightId]);
+    editor.selection.set([leftId, rightId]);
 
-    editor.flip("vertical");
+    editor.selection.transform.flip("vertical");
     editor.history.undo();
 
     expect(editor.getNode(leftId)?.transform.scaleY).toBe(1);
@@ -88,10 +88,10 @@ describe("Selection flip", () => {
   test("artboards are not flippable", () => {
     const editor = new Editor();
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId as string;
+    const artboardId = editor.selection.id as string;
 
-    expect(editor.canFlip()).toBe(false);
-    editor.flip("horizontal");
+    expect(editor.selection.transform.canFlip()).toBe(false);
+    editor.selection.transform.flip("horizontal");
     expect(editor.getNode(artboardId)?.transform.scaleX).toBe(1);
   });
 
@@ -112,21 +112,21 @@ describe("Selection flip", () => {
   test("the on-screen east handle still grows a flipped shape to the right", () => {
     const editor = new Editor();
     const nodeId = addShape(editor, { x: 0, y: 0 });
-    editor.flip("horizontal");
-    const session = editor.beginResizeSelection({
+    editor.selection.transform.flip("horizontal");
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: -140, y: 0 },
       handle: "e",
       nodeId,
       pointerCanvas: { x: 140, y: 0 },
     });
 
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: { x: 240, y: 0 },
       preview: true,
     });
-    void editor.commitResizeSelection(session);
+    void editor.selection.transform.commitResize(session);
 
-    expect(editor.getSelectionBounds([nodeId])).toMatchObject({
+    expect(editor.selection.getBounds([nodeId])).toMatchObject({
       maxX: 240,
       minX: -140,
     });
@@ -137,25 +137,25 @@ describe("Selection flip", () => {
     const editor = new Editor();
     editor.addTextNode({ x: 500, y: 500 });
     editor.finalizeEditing();
-    const nodeId = editor.selectedNodeId as string;
-    editor.flip("horizontal");
-    const before = editor.getSelectionBounds([nodeId]);
-    const session = editor.beginResizeSelection({
+    const nodeId = editor.selection.id as string;
+    editor.selection.transform.flip("horizontal");
+    const before = editor.selection.getBounds([nodeId]);
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: before.minX, y: before.minY },
       direction: [1, 1],
       nodeId,
       pointerCanvas: { x: before.maxX, y: before.maxY },
     });
 
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: {
         x: before.minX + before.width * 2,
         y: before.minY + before.height * 2,
       },
     });
-    void editor.commitResizeSelection(session);
+    void editor.selection.transform.commitResize(session);
 
-    const after = editor.getSelectionBounds([nodeId]);
+    const after = editor.selection.getBounds([nodeId]);
     expect(after.minX).toBeCloseTo(before.minX, 0);
     expect(after.minY).toBeCloseTo(before.minY, 0);
     expect(after.width).toBeCloseTo(before.width * 2, 0);

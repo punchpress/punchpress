@@ -80,14 +80,14 @@ const getJoinablePathSelection = (
 
 export const canMergeCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return Boolean(getMergeablePathSelection(editor, nodeIds));
 };
 
 export const hasMixedCurveStyles = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const pathNodes = getMergeablePathSelection(editor, nodeIds);
 
@@ -108,7 +108,7 @@ export const hasMixedCurveStyles = (
 
 export const mergeCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const pathNodes = getMergeablePathSelection(editor, nodeIds);
 
@@ -129,7 +129,7 @@ export const mergeCurves = (
       pathNodes.map((pathNode) => pathNode.id),
       [withPathNodeContours(targetNode, contours)]
     );
-    editor.setSelectedNodes([targetNode.id]);
+    editor.selection.set([targetNode.id]);
   });
 
   return true;
@@ -137,14 +137,14 @@ export const mergeCurves = (
 
 export const canSeparateCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return Boolean(getSeparatablePathSelection(editor, nodeIds));
 };
 
 export const separateCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const pathNode = getSeparatablePathSelection(editor, nodeIds);
 
@@ -165,7 +165,7 @@ export const separateCurves = (
     });
 
     editor.getState().replaceNodeBlocks([pathNode.id], separatedPathNodes);
-    editor.setSelectedNodes(separatedPathNodes.map((node) => node.id));
+    editor.selection.set(separatedPathNodes.map((node) => node.id));
   });
 
   return true;
@@ -173,14 +173,14 @@ export const separateCurves = (
 
 export const canJoinCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return Boolean(getJoinablePathSelection(editor, nodeIds));
 };
 
 export const joinCurves = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const selection = getJoinablePathSelection(editor, nodeIds);
 
@@ -194,7 +194,7 @@ export const joinCurves = (
       selection.pathNodes.map((pathNode) => pathNode.id),
       [withPathNodeContours(selection.targetNode, selection.result.contours)]
     );
-    editor.setSelectedNodes([selection.targetNode.id]);
+    editor.selection.set([selection.targetNode.id]);
   });
 
   return true;

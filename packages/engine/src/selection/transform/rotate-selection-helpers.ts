@@ -34,7 +34,7 @@ export const getRotateSelectionCenter = (
     return frameCenter;
   }
 
-  return getBoundsCenter(editor.getSelectionBounds(resolvedNodeIds));
+  return getBoundsCenter(editor.selection.getBounds(resolvedNodeIds));
 };
 
 export const getSnappedDeltaRotation = (

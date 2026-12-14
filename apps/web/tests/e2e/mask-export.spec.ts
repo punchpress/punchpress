@@ -42,9 +42,7 @@ test(
       page,
       createPunchFileFromNodes(MASK_SCENE_NODES as never)
     );
-    await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([])
-    );
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
 
     const pixel = await exportPng(page);
 

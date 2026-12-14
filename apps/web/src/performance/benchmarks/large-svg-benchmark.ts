@@ -42,9 +42,9 @@ export const largeSvgSelectBenchmark: PerformanceBenchmarkDefinition = {
     const rootId = getLargeSvgRootId(editor);
 
     for (let index = 0; index < options.frames; index += 1) {
-      editor.setSelectedNodes([]);
-      editor.setSelectedNodes([rootId]);
-      editor.getSelectionProperties();
+      editor.selection.set([]);
+      editor.selection.set([rootId]);
+      editor.selection.getProperties();
       await waitForFrame();
     }
   },
@@ -73,9 +73,9 @@ export const largeSvgHoverBenchmark: PerformanceBenchmarkDefinition = {
     const rootId = getLargeSvgRootId(editor);
 
     for (let index = 0; index < options.frames; index += 1) {
-      editor.setHoveredNode(rootId);
+      editor.selection.setHoveredNode(rootId);
       editor.getHoveredNodePreview();
-      editor.setHoveredNode(null);
+      editor.selection.setHoveredNode(null);
       editor.getHoveredNodePreview();
       await waitForFrame();
     }
@@ -106,9 +106,9 @@ export const largeSvgDeselectBenchmark: PerformanceBenchmarkDefinition = {
     const rootId = getLargeSvgRootId(editor);
 
     for (let index = 0; index < options.frames; index += 1) {
-      editor.clearSelection();
-      editor.getSelectionProperties();
-      editor.setSelectedNodes([rootId]);
+      editor.selection.clear();
+      editor.selection.getProperties();
+      editor.selection.set([rootId]);
       await waitForFrame();
     }
   },
@@ -199,7 +199,7 @@ export const largeSvgPointerDeselectBenchmark: PerformanceBenchmarkDefinition =
       };
 
       for (let index = 0; index < options.frames; index += 1) {
-        editor.setSelectedNodes([rootId]);
+        editor.selection.set([rootId]);
         await waitForFrame();
 
         dispatchPointerEvent("pointerdown");
@@ -244,11 +244,11 @@ export const largeSvgTextDeselectBenchmark: PerformanceBenchmarkDefinition = {
     }
 
     for (let index = 0; index < options.frames; index += 1) {
-      editor.setSelectedNodes([textNode.id]);
+      editor.selection.set([textNode.id]);
       await waitForFrame();
 
-      editor.clearSelection();
-      editor.getSelectionProperties();
+      editor.selection.clear();
+      editor.selection.getProperties();
       await waitForFrame();
     }
   },

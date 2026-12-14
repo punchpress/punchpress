@@ -2,7 +2,7 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 
 export const usePropertiesPanelLayout = () => {
   return useEditorValue((editor, state) => {
-    const inspection = editor.getSelectionInspection(state.selectedNodeIds);
+    const inspection = editor.selection.getInspection(state.selectedNodeIds);
     const selectedNodeId =
       state.selectedNodeIds.length === 1 ? state.selectedNodeIds[0] : null;
     const pathNodeId = selectedNodeId

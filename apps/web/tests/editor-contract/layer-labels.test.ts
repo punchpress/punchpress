@@ -74,10 +74,10 @@ describe("layer labels", () => {
     expect(editor.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
     expect(editor.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
 
-    editor.select(firstEllipse.id);
+    editor.selection.select(firstEllipse.id);
     editor.bringToFront();
 
-    expect(editor.selectedNodeId).toBe(firstEllipse.id);
+    expect(editor.selection.id).toBe(firstEllipse.id);
     expect(editor.getLayerRow(firstEllipse.id)?.label).toBe("Ellipse 1");
     expect(editor.getLayerRow(secondEllipse.id)?.label).toBe("Ellipse 2");
   });

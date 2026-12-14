@@ -107,8 +107,8 @@ describe("layer bounds hits", () => {
     const gap = getWordGapPoint(editor);
 
     expect(editor.hitTestNodePoint("text", gap)).toBe(false);
-    expect(editor.getBoundsNodeIdAtPoint(gap)).toBe("text");
-    expect(editor.getBoundsNodeIdAtPoint({ x: 0, y: 0 })).toBeNull();
+    expect(editor.selection.getBoundsNodeIdAtPoint(gap)).toBe("text");
+    expect(editor.selection.getBoundsNodeIdAtPoint({ x: 0, y: 0 })).toBeNull();
   });
 
   test("inside an unfilled shape hits its bounds when nothing is in front", () => {
@@ -119,7 +119,9 @@ describe("layer bounds hits", () => {
     const insideSquare = { x: 500, y: 600 };
 
     expect(editor.hitTestNodePoint("square", insideSquare)).toBe(false);
-    expect(editor.getBoundsNodeIdAtPoint(insideSquare)).toBe("square");
+    expect(editor.selection.getBoundsNodeIdAtPoint(insideSquare)).toBe(
+      "square"
+    );
   });
 
   test("a click in a letter gap selects the text over unpainted space", () => {
@@ -129,10 +131,10 @@ describe("layer bounds hits", () => {
     ]);
     const gap = getWordGapPoint(editor);
 
-    editor.select("square");
+    editor.selection.select("square");
 
-    expect(editor.clickInsideSelection(gap)).toBe(true);
-    expect(editor.selectedNodeIds).toEqual(["text"]);
+    expect(editor.selection.clickInside(gap)).toBe(true);
+    expect(editor.selection.ids).toEqual(["text"]);
   });
 
   test("a click in a letter gap goes to painted artwork behind the text", () => {
@@ -142,9 +144,9 @@ describe("layer bounds hits", () => {
     ]);
     const gap = getWordGapPoint(editor);
 
-    editor.select("text");
+    editor.selection.select("text");
 
-    expect(editor.clickInsideSelection(gap)).toBe(true);
-    expect(editor.selectedNodeIds).toEqual(["square"]);
+    expect(editor.selection.clickInside(gap)).toBe(true);
+    expect(editor.selection.ids).toEqual(["square"]);
   });
 });

@@ -168,7 +168,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -211,7 +211,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -232,7 +232,7 @@ describe("vector corner radius", () => {
     const node = createImportedRoundedCornerPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -264,7 +264,7 @@ describe("vector corner radius", () => {
     const node = createImportedRoundedCornerPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -300,7 +300,7 @@ describe("vector corner radius", () => {
     const node = createImportedRoundedCornerPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -341,7 +341,7 @@ describe("vector corner radius", () => {
     };
 
     editor.getState().loadNodes([openNode]);
-    editor.select(openNode.id);
+    editor.selection.select(openNode.id);
     editor.startPathEditing(openNode.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -367,7 +367,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const initialSummary = editor.getPathCornerRadiusSummary(node.id);
@@ -410,7 +410,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(editor.setPathCornerRadius(18, node.id)).toBe(true);
@@ -439,7 +439,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(editor.setPathCornerRadius(40, node.id)).toBe(true);
@@ -492,7 +492,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -534,7 +534,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -570,7 +570,7 @@ describe("vector corner radius", () => {
     const node = createRectanglePathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoints([
       {
@@ -604,7 +604,7 @@ describe("vector corner radius", () => {
     const node = createIrregularPolygonPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     for (const radius of [
@@ -639,7 +639,7 @@ describe("vector corner radius", () => {
     const node = createIrregularPolygonPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(editor.setPathCornerRadius(20, node.id)).toBe(true);

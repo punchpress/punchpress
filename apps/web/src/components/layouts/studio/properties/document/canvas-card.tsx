@@ -15,7 +15,7 @@ export const CanvasCard = () => {
       </h2>
       <Toggle
         className="w-full justify-start gap-1.5 px-2"
-        onPressedChange={(next) => editor.setSnapping(next)}
+        onPressedChange={(next) => editor.selection.setSnapping(next)}
         pressed={snappingEnabled}
         size="field"
       >

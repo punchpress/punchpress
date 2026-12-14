@@ -55,7 +55,7 @@ export const CanvasRasterPixelGrid = ({
 }: CanvasRasterPixelGridProps) => {
   const editor = useEditor();
   const preview = useEditorSelectionDragPreviewValue(
-    (editor) => editor.selectionDragPreview
+    (editor) => editor.selection.preview.drag
   );
   const state = useEditorSelectionDragSurfaceValue((activeEditor, store) => {
     const target = activeEditor.viewport.getPixelGridTarget();

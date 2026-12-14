@@ -62,7 +62,7 @@ describe("open comment UI follows the records", () => {
       y: 0,
     });
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.deleteSelected();
 
     expect(editor.getState().comments.pending).toBeNull();
@@ -73,7 +73,7 @@ describe("open comment UI follows the records", () => {
     const anchor = { type: "point" as const, x: 5, y: 5 };
     editor.collaboration.startComment(anchor);
 
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.deleteSelected();
 
     expect(editor.getState().comments.pending).toEqual({ anchor });

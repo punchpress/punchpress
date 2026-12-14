@@ -10,8 +10,9 @@ export const useEditorSurfaceValue = <Value>(
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener: () => void) => editor.subscribeInteractionPreview(listener),
-    () => editor.getInteractionPreviewRevision(),
+    (listener: () => void) =>
+      editor.selection.preview.subscribeInteraction(listener),
+    () => editor.selection.preview.getInteractionRevision(),
     () => 0
   );
 

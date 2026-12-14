@@ -36,7 +36,7 @@ const createScene = () => {
 
   editor.mount();
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   editor.setActiveTool("brush");
 
   const paint = (x: number, y: number) =>

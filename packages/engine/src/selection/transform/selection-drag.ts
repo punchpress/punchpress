@@ -66,7 +66,7 @@ export const beginSelectionDrag = (
       return null;
     }
 
-    const initialSelectedNodeIds = [...editor.selectedNodeIds];
+    const initialSelectedNodeIds = [...editor.selection.ids];
 
     if (duplicate) {
       editor.duplicateForDrag(nodeId);
@@ -82,7 +82,7 @@ export const beginSelectionDrag = (
       return null;
     }
 
-    editor.setHoveringSuppressed(true);
+    editor.selection.setHoveringSuppressed(true);
 
     return {
       changed: duplicate,
@@ -113,7 +113,7 @@ export const updateSelectionDrag = (
       session.changed = true;
 
       if (!session.isActive) {
-        editor.beginSelectionDragInteraction();
+        editor.selection.transform.beginDragInteraction();
         session.isActive = true;
       }
     }
@@ -136,19 +136,19 @@ export const endSelectionDrag = (
       updateSelectionDrag(editor, session, options);
     }
 
-    editor.setSnapGuides([]);
+    editor.selection.setSnapGuides([]);
 
     if (options.cancel || !session.changed) {
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
 
       if (session.isActive) {
-        editor.endSelectionDragInteraction();
+        editor.selection.transform.endDragInteraction();
       } else {
-        editor.setHoveringSuppressed(false);
+        editor.selection.setHoveringSuppressed(false);
       }
 
       const didRevert = editor.history.revertToMark(session.historyMark);
-      editor.setSelectedNodes(session.initialSelectedNodeIds);
+      editor.selection.set(session.initialSelectedNodeIds);
       return didRevert;
     }
 
@@ -156,9 +156,9 @@ export const endSelectionDrag = (
     reparentAcrossArtboardEdges(editor, session.moveSession.previewNodeIds);
 
     if (session.isActive) {
-      editor.endSelectionDragInteraction();
+      editor.selection.transform.endDragInteraction();
     } else {
-      editor.setHoveringSuppressed(false);
+      editor.selection.setHoveringSuppressed(false);
     }
 
     return editor.history.commit(session.historyMark);

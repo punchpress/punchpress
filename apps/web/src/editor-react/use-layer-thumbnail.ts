@@ -101,7 +101,7 @@ export const useLayerThumbnail = (
       ? subscribePixels(editor, nodeId, part, schedule)
       : null;
     const unsubscribeStrokeEnd = drawsPixels
-      ? editor.subscribeInteractionPreview(() => {
+      ? editor.selection.preview.subscribeInteraction(() => {
           if (pendingAfterStroke && !isStrokeActive()) {
             pendingAfterStroke = false;
             schedule();

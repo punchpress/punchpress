@@ -17,7 +17,7 @@ describe("Pixel Selection saved channels", () => {
     const svg = await editor.saveDocumentSvgAsync();
     const reopened = createPixelScene().editor;
     await reopened.loadSvgDocument(svg);
-    reopened.select("raster");
+    reopened.selection.select("raster");
 
     const [channel] = reopened.pixelSelection.getChannels();
     expect(channel).toEqual(saved);

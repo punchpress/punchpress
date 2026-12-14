@@ -336,12 +336,12 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
     15
   );
 
-  editor.setHoveredNode("frame-1");
-  editor.select("frame-1");
+  editor.selection.setHoveredNode("frame-1");
+  editor.selection.select("frame-1");
   editor.setActiveTool("brush");
-  editor.setSnapGuides([{ axis: "x", from: 0, to: 100, value: 50 }]);
+  editor.selection.setSnapGuides([{ axis: "x", from: 0, to: 100, value: 50 }]);
   editor.viewport.set({ x: 120, y: 80, zoom: 1.5 });
-  editor.setHoveredNode(null);
+  editor.selection.setHoveredNode(null);
 
   await advanceTimers(50);
 

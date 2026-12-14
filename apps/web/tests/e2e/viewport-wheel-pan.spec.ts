@@ -124,7 +124,7 @@ test(
     await resetViewport(page);
     await setViewport(page, { x: 260, y: 180, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("artboard-1");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("artboard-1");
     });
 
     const overlay = page.locator(".canvas-single-selection");
@@ -171,7 +171,7 @@ test(
     await resetViewport(page);
     await setViewport(page, { x: 260, y: 180, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("artboard-1");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("artboard-1");
     });
 
     const overlay = page.locator(".canvas-single-selection");
@@ -407,7 +407,7 @@ test(
     );
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("space-pan-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("space-pan-raster");
     });
 
     const rasterButton = page.locator(

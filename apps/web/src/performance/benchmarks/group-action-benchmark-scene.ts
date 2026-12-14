@@ -67,7 +67,7 @@ export const loadGroupActionScene = async (
 };
 
 export const showWholeArtboard = (editor: Editor, artboardId: string) => {
-  const bounds = editor.getSelectionBounds([artboardId]);
+  const bounds = editor.selection.getBounds([artboardId]);
   const rect = editor.hostRef?.getBoundingClientRect();
   const width = rect?.width ?? 1280;
   const height = rect?.height ?? 800;

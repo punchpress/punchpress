@@ -20,7 +20,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame]);
-  editor.select(frame.id);
+  editor.selection.select(frame.id);
   return editor;
 };
 
@@ -107,7 +107,7 @@ describe("Quick Mask", () => {
         ...editor.nodes,
         { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
       ]);
-    editor.select("shape");
+    editor.selection.select("shape");
     editor.setActiveTool("brush");
     expect(editor.raster.canPaintAt({ x: 50, y: 50 })).toBe(false);
 

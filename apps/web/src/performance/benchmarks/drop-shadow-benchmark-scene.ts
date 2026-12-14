@@ -104,7 +104,7 @@ export const getMaxStackZoom = (index: number, frames: number) => {
 };
 
 export const getMaxStackFocus = (editor: Editor, nodeId: string) => {
-  const bounds = editor.getSelectionBounds([nodeId]);
+  const bounds = editor.selection.getBounds([nodeId]);
 
   if (!bounds) {
     throw new Error(`Max-stack focus node ${nodeId} has no bounds.`);

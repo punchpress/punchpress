@@ -81,7 +81,7 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
   getSelectionBooleanOperations(nodeIds) {
     return getEditorSelectionBooleanOperations(
       this,
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
@@ -89,37 +89,37 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
     return canEditorApplyBooleanOperation(
       this,
       operation,
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
   canMakeCompoundPath(nodeIds) {
-    return canEditorMakeCompoundPath(this, nodeIds ?? this.selectedNodeIds);
+    return canEditorMakeCompoundPath(this, nodeIds ?? this.selection.ids);
   },
 
   canReleaseCompoundPath(nodeIds) {
-    return canEditorReleaseCompoundPath(this, nodeIds ?? this.selectedNodeIds);
+    return canEditorReleaseCompoundPath(this, nodeIds ?? this.selection.ids);
   },
 
   makeCompoundPath(nodeIds) {
-    return makeEditorCompoundPath(this, nodeIds ?? this.selectedNodeIds);
+    return makeEditorCompoundPath(this, nodeIds ?? this.selection.ids);
   },
 
   releaseCompoundPath(nodeIds) {
-    return releaseEditorCompoundPath(this, nodeIds ?? this.selectedNodeIds);
+    return releaseEditorCompoundPath(this, nodeIds ?? this.selection.ids);
   },
 
   canConvertShapeToPath(nodeId) {
     return canEditorConvertShapeToPath(
       this,
-      nodeId === undefined ? this.selectedNodeId : nodeId
+      nodeId === undefined ? this.selection.id : nodeId
     );
   },
 
   convertShapeToPath(nodeId) {
     return convertEditorShapeToPath(
       this,
-      nodeId === undefined ? this.selectedNodeId : nodeId
+      nodeId === undefined ? this.selection.id : nodeId
     );
   },
 
@@ -128,38 +128,38 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
   },
 
   canMergeCurves(nodeIds) {
-    return canEditorMergeCurves(this, nodeIds ?? this.selectedNodeIds);
+    return canEditorMergeCurves(this, nodeIds ?? this.selection.ids);
   },
 
   hasMixedCurveStyles(nodeIds) {
-    return editorHasMixedCurveStyles(this, nodeIds ?? this.selectedNodeIds);
+    return editorHasMixedCurveStyles(this, nodeIds ?? this.selection.ids);
   },
 
   mergeCurves(nodeIds) {
-    return mergeEditorCurves(this, nodeIds ?? this.selectedNodeIds);
+    return mergeEditorCurves(this, nodeIds ?? this.selection.ids);
   },
 
   canSeparateCurves(nodeIds) {
-    return canEditorSeparateCurves(this, nodeIds ?? this.selectedNodeIds);
+    return canEditorSeparateCurves(this, nodeIds ?? this.selection.ids);
   },
 
   separateCurves(nodeIds) {
-    return separateEditorCurves(this, nodeIds ?? this.selectedNodeIds);
+    return separateEditorCurves(this, nodeIds ?? this.selection.ids);
   },
 
   canJoinCurves(nodeIds) {
-    return canEditorJoinCurves(this, nodeIds ?? this.selectedNodeIds);
+    return canEditorJoinCurves(this, nodeIds ?? this.selection.ids);
   },
 
   joinCurves(nodeIds) {
-    return joinEditorCurves(this, nodeIds ?? this.selectedNodeIds);
+    return joinEditorCurves(this, nodeIds ?? this.selection.ids);
   },
 
   uniteSelection(nodeIds) {
     return applyEditorBooleanOperation(
       this,
       "unite",
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
@@ -167,7 +167,7 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
     return applyEditorBooleanOperation(
       this,
       "subtract",
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
@@ -175,7 +175,7 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
     return applyEditorBooleanOperation(
       this,
       "intersect",
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 
@@ -183,7 +183,7 @@ export const editorPathCommandsSlice: EditorPathCommandsSlice &
     return applyEditorBooleanOperation(
       this,
       "exclude",
-      nodeIds ?? this.selectedNodeIds
+      nodeIds ?? this.selection.ids
     );
   },
 

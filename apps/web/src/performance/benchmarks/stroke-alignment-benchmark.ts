@@ -48,7 +48,7 @@ const createSceneScrubBenchmark = (
 
       applyStrokePair(editor, nodeIds, aligned);
       editor.viewport.moveTo(getCenteredViewport(editor, 1));
-      editor.setSelectedNodes(
+      editor.selection.set(
         scope === "one" ? [getCenterNodeId(editor, nodeIds)] : nodeIds
       );
       await waitForFrames(4);
@@ -83,7 +83,7 @@ const createTextTypingBenchmark = (
     label: `Stroke Text Typing (500-glyph warped, ${aligned ? "aligned" : "center"})`,
     setup: (context) => setupStrokeText(context, "warped", aligned),
     run: async ({ editor, options, waitForFrame }) => {
-      const nodeId = editor.selectedNodeIds[0];
+      const nodeId = editor.selection.ids[0];
       const node = editor.getNode(nodeId);
       const text = node?.type === "text" ? node.text : "";
       const historyMark = editor.history.mark("type text");
@@ -109,7 +109,7 @@ const createTextTypingBenchmark = (
 const scrubSelectedStrokeWidths = async (
   { editor, options, waitForFrame }: PerformanceBenchmarkContext,
   strokeIndexes: readonly number[] = [0, 1],
-  nodeIds: string[] = editor.selectedNodeIds
+  nodeIds: string[] = editor.selection.ids
 ) => {
   const historyMark = editor.history.mark("edit stroke width");
 
@@ -153,7 +153,7 @@ const unselectedStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
       (node: { appearance?: { strokes?: unknown[] }; id: string }) => {
         return (
           node.appearance?.strokes?.length === 2 &&
-          !editor.selectedNodeIds.includes(node.id)
+          !editor.selection.ids.includes(node.id)
         );
       }
     );
@@ -174,7 +174,7 @@ const setupStrokeText = async (
   const node = await loadStrokeTextScene(editor, warp, waitForFrame);
 
   applyStrokePair(editor, [node.id], aligned);
-  editor.setSelectedNodes([node.id]);
+  editor.selection.set([node.id]);
   editor.viewport.moveTo(getFittedViewport(editor, [node.id]));
   await waitForFrames(4);
 };

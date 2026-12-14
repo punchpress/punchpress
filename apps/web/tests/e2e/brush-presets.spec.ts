@@ -145,7 +145,7 @@ test(
     await resetViewport(page);
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("large-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("large-raster");
     });
     await page.keyboard.press("b");
 

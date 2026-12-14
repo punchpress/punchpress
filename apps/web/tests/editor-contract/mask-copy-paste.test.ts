@@ -84,9 +84,9 @@ const createEditor = (nodes: unknown[]) => {
 };
 
 const paste = (editor: Editor, nodeIds: string[]) => {
-  editor.setSelectedNodes(nodeIds);
+  editor.selection.set(nodeIds);
   editor.pasteClipboardContent(editor.copySelection());
-  return editor.selectedNodeIds;
+  return editor.selection.ids;
 };
 
 const maskPoints = (editor: Editor, nodeId: string) =>
@@ -123,7 +123,7 @@ describe("copies keep their masks over their content", () => {
     ]);
 
     editor.duplicate("photo");
-    const [copyId] = editor.selectedNodeIds;
+    const [copyId] = editor.selection.ids;
 
     expect(editor.getNode(copyId).mask.placement).toEqual([
       1, 0, 0, 1, 125, 125,
@@ -165,7 +165,7 @@ describe("pasted clipped layers", () => {
     const editor = clipStack();
 
     editor.duplicate("texture");
-    const [copyId] = editor.selectedNodeIds;
+    const [copyId] = editor.selection.ids;
 
     expect(editor.getNode(copyId).clipped).toBe(true);
     expect(editor.getChildNodeIds("root")).toEqual([

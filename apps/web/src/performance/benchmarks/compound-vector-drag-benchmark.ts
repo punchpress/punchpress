@@ -157,13 +157,13 @@ export const compoundVectorDragBenchmark: PerformanceBenchmarkDefinition = {
     const scene = createCompoundVectorScene(options.nodeCount);
 
     editor.loadDocument(createPunchFileFromNodes(scene.nodes));
-    editor.setSelectedNodes(scene.vectorIds);
+    editor.selection.set(scene.vectorIds);
     await waitForFrame();
     await waitForFrames(2);
   },
   run: async ({ editor, options, waitForFrame }) => {
-    const dragSession = editor.beginSelectionDrag({
-      nodeIds: editor.selectedNodeIds,
+    const dragSession = editor.selection.transform.beginDrag({
+      nodeIds: editor.selection.ids,
     });
 
     if (!dragSession) {
@@ -174,13 +174,13 @@ export const compoundVectorDragBenchmark: PerformanceBenchmarkDefinition = {
       for (let index = 0; index < options.frames; index += 1) {
         await waitForFrame();
 
-        editor.updateSelectionDrag(dragSession, {
+        editor.selection.transform.updateDrag(dragSession, {
           delta: getDragDelta(index, options),
           queueRefresh: true,
         });
       }
     } finally {
-      editor.endSelectionDrag(dragSession);
+      editor.selection.transform.endDrag(dragSession);
     }
   },
   usesScratchDocument: true,

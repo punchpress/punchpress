@@ -73,7 +73,7 @@ export const setHoverPoint = (
     y: round(nextHoverPoint.y, 2),
   };
   session.hoverTarget = nextHoverTarget;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -147,6 +147,6 @@ export const applyDraftSpaceDrag = (
     contour
   );
 
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };

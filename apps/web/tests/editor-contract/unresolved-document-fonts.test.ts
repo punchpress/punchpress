@@ -103,8 +103,8 @@ describe("unresolved document fonts", () => {
     });
     editor.loadDocument(documentContents);
 
-    editor.select("font-fixture");
-    editor.setSelectionProperty("font", REPLACEMENT_FONT);
+    editor.selection.select("font-fixture");
+    editor.selection.setProperty("font", REPLACEMENT_FONT);
 
     expect(
       getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font

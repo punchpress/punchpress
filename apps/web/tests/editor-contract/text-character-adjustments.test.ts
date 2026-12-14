@@ -204,7 +204,7 @@ describe("Text character adjustments", () => {
   test("outside edit mode baseline shift applies to the whole layer", () => {
     const editor = createEditingEditor();
     editor.finalizeEditing();
-    editor.select(NODE_ID);
+    editor.selection.select(NODE_ID);
 
     expect(editor.getCharacterStyle("kerning").enabled).toBe(false);
     editor.setCharacterStyle("baselineShift", -50);

@@ -83,7 +83,7 @@ describe("vector rounded-corner delete shortcut", () => {
     const node = createVectorNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,

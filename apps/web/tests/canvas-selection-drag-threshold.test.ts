@@ -28,23 +28,29 @@ const createDragHarness = () => {
   });
 
   const editor = {
-    beginSelectionDrag: () => ({ id: "drag-session" }),
-    endSelectionDrag: (_session, options) => {
-      endings.push(options || {});
-    },
     getSelectionTargetNodeId: () => null,
     hostRef: {
       getBoundingClientRect: () => ({ left: 0, top: 0 }),
     },
-    updateSelectionDrag: (_session, options) => {
-      updates.push(options);
+    selection: {
+      ids: ["node"],
+      transform: {
+        beginDrag: () => ({ id: "drag-session" }),
+        endDrag: (_session, options) => {
+          endings.push(options || {});
+        },
+        updateDrag: (_session, options) => {
+          updates.push(options);
+        },
+      },
     },
-    selectedNodeIds: ["node"],
     viewerRef: {
       getScrollLeft: () => 0,
       getScrollTop: () => 0,
     },
-    zoom: 1,
+    viewport: {
+      zoom: 1,
+    },
   };
 
   return {

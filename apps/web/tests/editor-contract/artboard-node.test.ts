@@ -7,7 +7,7 @@ describe("Editor artboards", () => {
 
     editor.addArtboardNode({ x: 100, y: 200 });
 
-    const artboard = editor.selectedNode;
+    const artboard = editor.selection.node;
     const frame = artboard ? editor.getNodeRenderFrame(artboard.id) : null;
 
     expect(artboard?.type).toBe("artboard");
@@ -23,9 +23,9 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
     editor.addShapeNode({ x: 300, y: 300 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
 
     editor.moveNodeToParent(shapeId, artboardId, null);
 
@@ -36,14 +36,14 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
 
     editor.addTextNode({ x: 300, y: 300 });
-    const textNode = editor.selectedNode;
+    const textNode = editor.selection.node;
 
     expect(textNode?.type).toBe("text");
     expect(textNode?.parentId).toBe(artboardId);
-    expect(editor.selectedNodeId).toBe(textNode?.id);
+    expect(editor.selection.id).toBe(textNode?.id);
     expect(editor.editingNodeId).toBe(textNode?.id);
   });
 
@@ -51,14 +51,14 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
     editor.addShapeNode({ x: 300, y: 300 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
     editor.moveNodeToParent(shapeId, artboardId, null);
 
     const beforeShape = editor.getNode(shapeId);
-    editor.select(artboardId);
-    const movedNodeIds = editor.moveSelectionBy({ x: 50, y: 70 });
+    editor.selection.select(artboardId);
+    const movedNodeIds = editor.selection.transform.moveBy({ x: 50, y: 70 });
     const afterArtboard = editor.getNode(artboardId);
     const afterShape = editor.getNode(shapeId);
 
@@ -74,35 +74,39 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
     editor.addShapeNode({ x: 300, y: 300 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
     editor.moveNodeToParent(shapeId, artboardId, null);
 
-    const moveSession = editor.beginMoveSelection({ nodeId: shapeId });
+    const moveSession = editor.selection.transform.beginMove({
+      nodeId: shapeId,
+    });
     const historyMark = editor.history.mark("move selection");
 
     if (!(moveSession && historyMark)) {
       throw new Error("Expected a child move session and history mark");
     }
 
-    editor.updateMoveSelection(moveSession, { delta: { x: 6000, y: 6000 } });
+    editor.selection.transform.updateMove(moveSession, {
+      delta: { x: 6000, y: 6000 },
+    });
 
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
 
-    editor.commitMoveSelection(moveSession);
+    editor.selection.transform.commitMove(moveSession);
     editor.history.commit(historyMark);
 
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
-    expect(editor.selectedNodeId).toBe(shapeId);
+    expect(editor.selection.id).toBe(shapeId);
 
     expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
-    expect(editor.selectedNodeId).toBe(shapeId);
+    expect(editor.selection.id).toBe(shapeId);
 
     expect(editor.history.redo()).toBe(true);
     expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
-    expect(editor.selectedNodeId).toBe(shapeId);
+    expect(editor.selection.id).toBe(shapeId);
   });
 
   test("moving a root node across an artboard preserves its root membership", () => {
@@ -110,9 +114,9 @@ describe("Editor artboards", () => {
 
     editor.addArtboardNode({ x: 0, y: 0 });
     editor.addShapeNode({ x: 6000, y: 6000 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
 
-    editor.moveSelectionBy({ x: -5750, y: -5750 });
+    editor.selection.transform.moveBy({ x: -5750, y: -5750 });
 
     expect(editor.getNode(shapeId)?.parentId).toBe("root");
   });
@@ -121,20 +125,20 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
     editor.addShapeNode({ x: 300, y: 300 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
     editor.moveNodeToParent(shapeId, artboardId, null);
-    editor.select(artboardId);
+    editor.selection.select(artboardId);
 
     const beforeShape = editor.getNode(shapeId);
-    const resizeSession = editor.beginResizeSelection({
+    const resizeSession = editor.selection.transform.beginResize({
       anchorCanvas: { x: 0, y: 0 },
       handle: "se",
       nodeId: artboardId,
     });
 
-    editor.updateResizeSelection(resizeSession, {
+    editor.selection.transform.updateResize(resizeSession, {
       pointCanvas: { x: 1200, y: 900 },
     });
 
@@ -151,13 +155,15 @@ describe("Editor artboards", () => {
     const editor = new Editor();
 
     editor.addArtboardNode({ x: 0, y: 0 });
-    const artboardId = editor.selectedNodeId;
+    const artboardId = editor.selection.id;
     editor.addShapeNode({ x: 6000, y: 0 }, "polygon");
-    const shapeId = editor.selectedNodeId;
+    const shapeId = editor.selection.id;
 
-    editor.setSelectedNodes([artboardId, shapeId]);
+    editor.selection.set([artboardId, shapeId]);
 
-    const rotatedNodeIds = editor.rotateSelectionBy({ deltaRotation: 15 });
+    const rotatedNodeIds = editor.selection.transform.rotateBy({
+      deltaRotation: 15,
+    });
 
     expect(rotatedNodeIds).toEqual([]);
     expect(editor.getNode(artboardId)?.transform.rotation).toBe(0);

@@ -26,7 +26,7 @@ test(
 
     await loadDocument(page, createRasterDocument(src));
     await page.evaluate((nodeId) => {
-      window.__PUNCHPRESS_EDITOR__?.select(nodeId);
+      window.__PUNCHPRESS_EDITOR__?.selection.select(nodeId);
     }, RASTER_ID);
     await setViewport(
       page,

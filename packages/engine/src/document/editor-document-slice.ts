@@ -166,7 +166,7 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
   async exportSelectedArtboardSvg(nodeId, options = {}) {
     return await exportEditorSelectedArtboardSvg(
       this,
-      nodeId === undefined ? this.selectedNodeId : nodeId,
+      nodeId === undefined ? this.selection.id : nodeId,
       options
     );
   },

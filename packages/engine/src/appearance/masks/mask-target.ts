@@ -90,7 +90,7 @@ export const editMask = (
   }
 
   if (editor.activeLayerId !== node.id) {
-    editor.select(node.id);
+    editor.selection.select(node.id);
   }
 
   editor.getState().setMaskTarget({ nodeId: node.id, part });

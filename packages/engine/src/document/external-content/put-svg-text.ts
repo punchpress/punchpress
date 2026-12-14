@@ -48,7 +48,7 @@ export const putSvgText = async (
   editor.run(() => {
     editor.store.put([...assets, ...nodes]);
   });
-  editor.select(result.rootId);
+  editor.selection.select(result.rootId);
 
   const uploaded = new Map(assets.map((asset) => [asset.id, asset]));
 

@@ -11,7 +11,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor.addShapeNode({ x: 200, y: 200 }, "polygon");
-      editor.setSelectedNodes(
+      editor.selection.set(
         editor.nodes
           .filter((node) => node.type === "shape")
           .map((node) => node.id)
@@ -61,7 +61,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor.addShapeNode({ x: 200, y: 200 }, "polygon");
-      editor.setSelectedNodes(
+      editor.selection.set(
         editor.nodes
           .filter((node) => node.type === "shape")
           .map((node) => node.id)

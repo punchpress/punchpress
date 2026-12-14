@@ -401,7 +401,7 @@ test(
     await loadDocument(page, createFrameDocument(src));
     await resetViewport(page);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("frame-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("frame-raster");
     });
     const belowGridZoom = 4.999;
     const aboveGridZoom = 5.001;
@@ -472,14 +472,16 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const session = editor?.beginSelectionDrag({ nodeId: "frame" });
+      const session = editor?.selection.transform.beginDrag({
+        nodeId: "frame",
+      });
 
       if (!session) {
         throw new Error("Expected Frame drag session");
       }
 
       window.__HIGH_ZOOM_DRAG_SESSION__ = session;
-      editor.updateSelectionDrag(session, {
+      editor.selection.transform.updateDrag(session, {
         delta: { x: 12.5, y: 8.25 },
       });
     });
@@ -518,7 +520,7 @@ test(
       const session = window.__HIGH_ZOOM_DRAG_SESSION__;
 
       if (editor && session) {
-        editor.endSelectionDrag(session);
+        editor.selection.transform.endDrag(session);
       }
     });
 
@@ -559,7 +561,7 @@ test(
     await loadDocument(page, createFrameDocument(src));
     await resetViewport(page);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("frame-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("frame-raster");
     });
     await setConvergedViewport(page, {
       x: 180,
@@ -689,7 +691,7 @@ test(
     await loadDocument(page, createSolidFrameDocument(src));
     await resetViewport(page);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("solid-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("solid-raster");
     });
     await setConvergedViewport(page, {
       x: 310,
@@ -765,7 +767,7 @@ test(
     await loadDocument(page, createStandaloneRasterDocument(src));
     await resetViewport(page);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("standalone-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("standalone-raster");
     });
 
     const resident = page.locator(
@@ -811,7 +813,7 @@ test(
 
     await loadDocument(page, createStandaloneRasterDocument(src));
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("standalone-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("standalone-raster");
     });
 
     const selectionHandle = page
@@ -1174,7 +1176,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("standalone-raster");
+      editor?.selection.select("standalone-raster");
       editor?.setActiveTool("brush");
       editor?.setBrushSettings(
         {
@@ -1268,8 +1270,8 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
       await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
 
-        editor?.setFocusedGroup("fractional-group");
-        editor?.select("fractional-raster");
+        editor?.selection.setFocusedGroup("fractional-group");
+        editor?.selection.select("fractional-raster");
       });
       const grid = page.locator(
         '[data-pixel-grid-node-id="fractional-raster"]'
@@ -1323,7 +1325,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
       const getEditorPreviewSnapshot = () =>
         page.evaluate(() => {
           const editor = window.__PUNCHPRESS_EDITOR__;
-          const preview = editor?.selectionDragPreview;
+          const preview = editor?.selection.preview.drag;
           const root = document.querySelector(
             '[data-node-id="fractional-render-root"] [data-testid="raster-resident-canvas"]'
           );
@@ -1381,7 +1383,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
             componentHostPresent: Boolean(
               canvas?.closest("[data-raster-canvas-host]")
             ),
-            focusedGroupId: editor?.focusedGroupId || null,
+            focusedGroupId: editor?.selection.focusedGroupId || null,
             gridCount: document.querySelectorAll(
               '[data-pixel-grid-node-id="fractional-raster"]'
             ).length,
@@ -1392,7 +1394,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
               nodeIds: preview?.nodeIds || [],
               scale: preview?.resize?.scale ?? null,
             },
-            selectedNodeIds: editor?.selectedNodeIds || [],
+            selectedNodeIds: editor?.selection.ids || [],
           };
         });
       const activeRasterSnapshot = await getEditorPreviewSnapshot();
@@ -1424,7 +1426,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
           "fractional-render-root"
         )?.bounds;
         const session = bounds
-          ? editor?.beginResizeSelection({
+          ? editor?.selection.transform.beginResize({
               anchorCanvas: { x: bounds.minX, y: bounds.minY },
               nodeIds: ["fractional-render-root"],
             })
@@ -1434,7 +1436,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
           throw new Error("Expected aggregate Raster resize session");
         }
 
-        editor.updateResizeSelection(session, {
+        editor.selection.transform.updateResize(session, {
           scale: 4,
         });
       });
@@ -1481,7 +1483,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
       );
       expect(await getMinSourcePixelFootprint()).toBeGreaterThan(5);
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview(null);
+        window.__PUNCHPRESS_EDITOR__?.selection.preview.setDrag(null);
       });
       await expect(grid).toHaveCount(0);
       await expect(rasterPresentation).toHaveAttribute(
@@ -1799,7 +1801,7 @@ test.describe("high-zoom Raster pixel alignment", () => {
       await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
 
-        editor?.select("native-jpeg");
+        editor?.selection.select("native-jpeg");
       });
       await setConvergedViewport(page, {
         x: 300,
@@ -2310,7 +2312,7 @@ test.describe("high-zoom Raster pixel alignment", () => {
       });
       await loadDocument(page, createNativeJpegDocument(src));
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.select("native-jpeg");
+        window.__PUNCHPRESS_EDITOR__?.selection.select("native-jpeg");
       });
       await setConvergedViewport(page, {
         x: 300,
@@ -2535,7 +2537,7 @@ test.describe("high-zoom Raster pixel alignment", () => {
         ] as never)
       );
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.select("zoom-phase");
+        window.__PUNCHPRESS_EDITOR__?.selection.select("zoom-phase");
       });
 
       const grid = page.locator('[data-pixel-grid-node-id="zoom-phase"]');
@@ -2779,7 +2781,7 @@ test(
       ] as never)
     );
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.select("active-pan-raster");
+      window.__PUNCHPRESS_EDITOR__?.selection.select("active-pan-raster");
     });
     await setConvergedViewport(page, {
       x: 300,
@@ -2932,7 +2934,9 @@ test.describe("resident exact Raster viewport coverage", () => {
         ] as never)
       );
       await page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__?.select("fractional-viewport-coverage");
+        window.__PUNCHPRESS_EDITOR__?.selection.select(
+          "fractional-viewport-coverage"
+        );
       });
       await setConvergedViewport(page, {
         x: 235.83,

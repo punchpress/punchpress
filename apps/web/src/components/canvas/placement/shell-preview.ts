@@ -1,7 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import type { NodeShellState, PlacementElements } from "./shell-state";
 
-type SelectionDragPreview = NonNullable<Editor["selectionDragPreview"]>;
+type SelectionDragPreview = NonNullable<Editor["selection"]["preview"]["drag"]>;
 
 export const applyShellPreview = (
   { shellElement, transformElement }: PlacementElements,

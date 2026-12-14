@@ -1211,7 +1211,7 @@ test(
     await waitForNodeReady(page, "circle-node");
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setHoveredNode("circle-node");
+      window.__PUNCHPRESS_EDITOR__?.selection.setHoveredNode("circle-node");
     });
     await pauseForUi(page);
 

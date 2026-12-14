@@ -68,7 +68,7 @@ export const startMultiSelectionResize = ({
 
   const pointerCanvas =
     getSelectionCanvasPoint(editor, pointer.x, pointer.y) ?? undefined;
-  const resizeSession = editor.beginResizeSelection({
+  const resizeSession = editor.selection.transform.beginResize({
     anchorCanvas,
     nodeIds,
     pointerCanvas,
@@ -79,7 +79,7 @@ export const startMultiSelectionResize = ({
   }
 
   setActiveResizeCorner(corner);
-  editor.setHoveringSuppressed(true);
+  editor.selection.setHoveringSuppressed(true);
   const historyMark = editor.history.mark("resize selection");
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
@@ -93,7 +93,7 @@ export const startMultiSelectionResize = ({
       return;
     }
 
-    editor.updateResizeSelection(resizeSession, {
+    editor.selection.transform.updateResize(resizeSession, {
       fromCenter: moveEvent.altKey,
       pointCanvas,
     });
@@ -101,11 +101,11 @@ export const startMultiSelectionResize = ({
 
   const finishResize = (cancel: boolean) => {
     setActiveResizeCorner(null);
-    editor.setHoveringSuppressed(false);
+    editor.selection.setHoveringSuppressed(false);
     if (cancel) {
       editor.history.cancelGesture(historyMark);
     } else {
-      void editor.commitResizeSelection(resizeSession);
+      void editor.selection.transform.commitResize(resizeSession);
       editor.history.commit(historyMark);
     }
   };
@@ -149,7 +149,7 @@ export const startMultiSelectionRotate = ({
     y: overlayRect.top + overlayRect.height / 2,
   };
   const startPoint = getSelectionClientPoint(event);
-  const rotateSession = editor.beginRotateSelection({ nodeIds });
+  const rotateSession = editor.selection.transform.beginRotate({ nodeIds });
 
   if (!(startPoint && rotateSession)) {
     return;
@@ -159,8 +159,8 @@ export const startMultiSelectionRotate = ({
   setActiveRotateCursor(
     getRotateCursorForCorner(corner, overlayRotationDegrees)
   );
-  editor.setHoveringSuppressed(true);
-  editor.beginSelectionRotationInteraction();
+  editor.selection.setHoveringSuppressed(true);
+  editor.selection.transform.beginRotationInteraction();
 
   let previousAngle = getAngleFromCenter(center, startPoint);
   let totalRotation = 0;
@@ -179,20 +179,20 @@ export const startMultiSelectionRotate = ({
       getRotateCursorForCorner(corner, overlayRotationDegrees + totalRotation)
     );
 
-    editor.updateRotateSelection(rotateSession, {
+    editor.selection.transform.updateRotate(rotateSession, {
       deltaRotation: totalRotation,
       snapAngle: moveEvent.shiftKey,
     });
   };
 
   const finishRotation = (cancel: boolean) => {
-    editor.endSelectionRotationInteraction();
+    editor.selection.transform.endRotationInteraction();
     setActiveRotateCursor(null);
-    editor.setHoveringSuppressed(false);
+    editor.selection.setHoveringSuppressed(false);
     if (cancel) {
       editor.history.cancelGesture(historyMark);
     } else {
-      editor.commitRotateSelection(rotateSession);
+      editor.selection.transform.commitRotate(rotateSession);
       editor.history.commit(historyMark);
     }
   };

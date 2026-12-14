@@ -121,7 +121,7 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
       }
 
       editor.rasterAspectRatioLocks.set(nodeId, Boolean(locked));
-      editor.notifyInteractionPreviewChanged();
+      editor.selection.preview.notifyInteractionChanged();
       return true;
     },
 
@@ -175,7 +175,7 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
     startCrop(nodeId) {
       return startEditorRasterCrop(
         editor,
-        nodeId === undefined ? editor.selectedNodeId : nodeId
+        nodeId === undefined ? editor.selection.id : nodeId
       );
     },
 

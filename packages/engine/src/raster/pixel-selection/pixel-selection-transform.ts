@@ -187,6 +187,6 @@ export class PixelSelectionTransform {
 
   private update(session: SelectionTransformSession | null) {
     this.current = session;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 }

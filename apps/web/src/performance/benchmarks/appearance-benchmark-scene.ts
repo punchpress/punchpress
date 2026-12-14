@@ -167,7 +167,7 @@ export const getCenterNodeId = (editor: Editor, nodeIds: string[]) => {
   let bestDistance = Number.POSITIVE_INFINITY;
 
   for (const nodeId of nodeIds) {
-    const bounds = editor.getSelectionBounds([nodeId]);
+    const bounds = editor.selection.getBounds([nodeId]);
 
     if (!bounds) {
       continue;

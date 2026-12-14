@@ -30,7 +30,7 @@ export const MergeCurvesProvider = ({
   const activePendingMerge =
     pendingMerge?.editor === editor ? pendingMerge : null;
 
-  const mergeCurves = (nodeIds = editor.selectedNodeIds) => {
+  const mergeCurves = (nodeIds = editor.selection.ids) => {
     if (!editor.canMergeCurves(nodeIds)) {
       return;
     }

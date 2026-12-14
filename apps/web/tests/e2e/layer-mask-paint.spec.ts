@@ -49,7 +49,9 @@ const openPhoto = async (page: Page, src: string, mask: unknown = null) => {
   );
 
   await expect(canvas).toBeVisible();
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("photo"));
+  await page.evaluate(() =>
+    window.__PUNCHPRESS_EDITOR__?.selection.select("photo")
+  );
   return canvas;
 };
 

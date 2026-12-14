@@ -56,7 +56,7 @@ const startInsertPointPlacement = (
   }
 
   tool.idleHoverTarget = null;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
 
   return {
     anchorCanvasPoint,

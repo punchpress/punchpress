@@ -24,7 +24,7 @@ export const getHoveredNodePreview = (editor: Editor) => {
   }
 
   if (!editor.pathEditingNodeId) {
-    if (editor.selectedNodeIds.includes(hoveredNodeId)) {
+    if (editor.selection.ids.includes(hoveredNodeId)) {
       return null;
     }
 

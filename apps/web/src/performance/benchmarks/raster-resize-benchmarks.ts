@@ -32,7 +32,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
       src,
       width: TARGET_WIDTH,
     });
-    editor.select(TARGET_ID);
+    editor.selection.select(TARGET_ID);
     await waitForFrames(2);
   },
   run: async ({ editor, waitForFrames }) => {
@@ -42,7 +42,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
       throw new Error("Expected the Raster resize transform frame");
     }
 
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: {
         x: frame.bounds.minX,
         y: frame.bounds.minY,
@@ -51,7 +51,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
       nodeId: TARGET_ID,
     });
 
-    editor.updateResizeSelection(session, { scale: 0.8 });
+    editor.selection.transform.updateResize(session, { scale: 0.8 });
     incrementPerfCounter(
       PERF_COUNTERS.rasterResizeResidentBytes,
       TARGET_WIDTH * TARGET_HEIGHT * 4
@@ -61,7 +61,7 @@ export const rasterResizeBenchmark: PerformanceBenchmarkDefinition = {
       3600 * 4320 * 4
     );
     const pointerReleaseStartedAt = performance.now();
-    const completion = editor.commitResizeSelection(session);
+    const completion = editor.selection.transform.commitResize(session);
     const pointerReleaseDurationMs =
       performance.now() - pointerReleaseStartedAt;
 
@@ -115,7 +115,7 @@ export const rasterLargestSupportedPlaneBenchmark: PerformanceBenchmarkDefinitio
         src,
         width: EXPLORATORY_PLANE_SIZE,
       });
-      editor.select(TARGET_ID);
+      editor.selection.select(TARGET_ID);
       await waitForFrames(2);
     },
     run: async (context) => {

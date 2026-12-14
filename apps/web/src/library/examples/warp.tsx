@@ -3,7 +3,7 @@ import { TextWarpFields } from "@/components/panels/properties/text-warp-fields"
 import { useEditor } from "@/editor-react/use-editor";
 
 export const Example = () => {
-  const nodeId = useEditor().selectedNodeIds[0];
+  const nodeId = useEditor().selection.ids[0];
   return (
     <div className="min-h-44">
       <div

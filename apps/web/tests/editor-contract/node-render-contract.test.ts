@@ -21,20 +21,22 @@ describe("Editor node render contract", () => {
     editor.setEditingText("Preview me");
     editor.finalizeEditing();
 
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
     if (!nodeId) {
       throw new Error("Expected a selected node after creating text");
     }
 
     const beforeDump = editor.getDebugDump();
     const beforeNode = getDebugNode(beforeDump, nodeId);
-    const dragSession = editor.beginSelectionDrag({ nodeIds: [nodeId] });
+    const dragSession = editor.selection.transform.beginDrag({
+      nodeIds: [nodeId],
+    });
 
     if (!dragSession) {
       throw new Error("Expected a drag session");
     }
 
-    editor.updateSelectionDrag(dragSession, {
+    editor.selection.transform.updateDrag(dragSession, {
       delta: {
         x: 120,
         y: 70,
@@ -64,7 +66,7 @@ describe("Editor node render contract", () => {
       6
     );
 
-    editor.endSelectionDrag(dragSession);
+    editor.selection.transform.endDrag(dragSession);
 
     const afterDump = editor.getDebugDump();
     const afterNode = getDebugNode(afterDump, nodeId);

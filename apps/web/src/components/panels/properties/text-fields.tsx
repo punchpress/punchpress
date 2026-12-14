@@ -66,7 +66,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
           aria-label="Text"
           nativeInput
           onChange={(event) =>
-            editor.setSelectionProperty("text", event.target.value)
+            editor.selection.setProperty("text", event.target.value)
           }
           size="field"
           value={text.text}
@@ -84,7 +84,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             }}
             onValueChange={(font) => {
               editor.setLastUsedFont(font);
-              editor.setSelectionProperty(
+              editor.selection.setProperty(
                 "font",
                 createLocalFontDescriptor(font)
               );
@@ -108,7 +108,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             max={FONT_SIZE_RANGE.max}
             min={FONT_SIZE_RANGE.min}
             onValueChange={(nextFontSize) => {
-              editor.setSelectionProperty("fontSize", nextFontSize);
+              editor.selection.setProperty("fontSize", nextFontSize);
             }}
             size="field"
             value={text.fontSize ?? 0}
@@ -121,7 +121,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             max={editor.textFieldLimits.trackingRange.max}
             min={editor.textFieldLimits.trackingRange.min}
             onValueChange={(nextTracking) => {
-              editor.setSelectionProperty("tracking", nextTracking);
+              editor.selection.setProperty("tracking", nextTracking);
             }}
             scrubMax={TRACKING_SCRUB_RANGE.max}
             scrubMin={TRACKING_SCRUB_RANGE.min}

@@ -85,8 +85,8 @@ const loadShadowedGroup = () => {
 };
 
 const findColor = (editor: Editor, value: string) => {
-  return editor
-    .getSelectionPropertiesSnapshot(["g"])
+  return editor.selection
+    .getPropertiesSnapshot(["g"])
     .selectionProperties.selectionColors.find((color) => color.value === value);
 };
 
@@ -102,7 +102,9 @@ describe("shadow colors in selection colors", () => {
     const editor = loadShadowedGroup();
     const magenta = findColor(editor, MAGENTA);
 
-    expect(editor.setSelectionColor(magenta?.id, "#0000ff", ["g"])).toBe(true);
+    expect(editor.selection.colors.set(magenta?.id, "#0000ff", ["g"])).toBe(
+      true
+    );
     expect(editor.getNode("g")?.effects?.[0].color).toBe("#0000ff");
     expect(editor.getNode("b")?.effects?.[0].color).toBe("#0000ff");
     expect(editor.getNode("a")?.effects?.[0].color).toBe(LIME);
@@ -117,7 +119,7 @@ describe("shadow colors in selection colors", () => {
     const editor = loadShadowedGroup();
     const lime = findColor(editor, "rgba(0, 255, 0, 0.5)");
 
-    editor.setSelectionColor(lime?.id, "rgba(255, 0, 0, 0.25)", ["g"]);
+    editor.selection.colors.set(lime?.id, "rgba(255, 0, 0, 0.25)", ["g"]);
 
     expect(editor.getNode("a")?.effects?.[0]).toMatchObject({
       color: "#ff0000",
@@ -138,14 +140,16 @@ describe("shadow colors in selection colors", () => {
 
   test("a live preview recolors leaf and group shadows without writing", () => {
     const editor = loadShadowedGroup();
-    const session = editor.beginSelectionColorChange(
+    const session = editor.selection.colors.beginChange(
       findColor(editor, MAGENTA)?.id,
       ["g"]
     );
 
-    editor.updateSelectionColorChange(session, "#0000ff");
+    editor.selection.colors.updateChange(session, "#0000ff");
 
-    expect(editor.getPaintNode("b")?.effects?.[0].color).toBe("#0000ff");
+    expect(editor.selection.colors.getPaintNode("b")?.effects?.[0].color).toBe(
+      "#0000ff"
+    );
     expect(editor.getNode("b")?.effects?.[0].color).toBe(MAGENTA);
 
     const layer = findLayer(editor.getRenderTree().items, "g");
@@ -157,7 +161,7 @@ describe("shadow colors in selection colors", () => {
     expect(previewed?.effects[0].color).toBe("#0000ff");
     expect(previewed?.ink).toBe(layer?.effects?.ink);
 
-    editor.cancelSelectionColorChange();
+    editor.selection.colors.cancelChange();
 
     expect(
       editor.getLayerPreviewEffects("g", layer?.effects ?? null)?.effects[0]

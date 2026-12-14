@@ -51,12 +51,12 @@ describe("Editor selection commands", () => {
     };
 
     editor.insertNodes([firstNode, secondNode]);
-    editor.select(firstNode.id);
-    editor.clearSelection();
+    editor.selection.select(firstNode.id);
+    editor.selection.clear();
 
-    expect(editor.selectedNodeIds).toEqual([]);
+    expect(editor.selection.ids).toEqual([]);
     expect(editor.activeLayerId).toBe(firstNode.id);
-    expect(editor.getSelectionBounds()).toBeNull();
+    expect(editor.selection.getBounds()).toBeNull();
     expect(editor.getLayerRow(firstNode.id)).toMatchObject({
       isActive: true,
       isSelected: false,
@@ -97,27 +97,27 @@ describe("Editor selection commands", () => {
     };
 
     editor.insertNodes([frame, firstNode, activeNode, nextNode, unrelatedNode]);
-    editor.select(activeNode.id);
+    editor.selection.select(activeNode.id);
     editor.deleteSelected();
 
     expect(editor.activeLayerId).toBe(nextNode.id);
 
-    editor.select(nextNode.id);
+    editor.selection.select(nextNode.id);
     editor.deleteSelected();
 
     expect(editor.activeLayerId).toBe(firstNode.id);
 
-    editor.select(firstNode.id);
+    editor.selection.select(firstNode.id);
     editor.deleteSelected();
 
     expect(editor.activeLayerId).toBe(frame.id);
 
-    editor.select(frame.id);
+    editor.selection.select(frame.id);
     editor.deleteSelected();
 
     expect(editor.activeLayerId).toBe(unrelatedNode.id);
 
-    editor.select(unrelatedNode.id);
+    editor.selection.select(unrelatedNode.id);
     editor.deleteSelected();
 
     expect(editor.activeLayerId).toBeNull();
@@ -135,20 +135,20 @@ describe("Editor selection commands", () => {
     };
 
     editor.insertNodes([firstNode, secondNode]);
-    editor.setSelectedNodes([firstNode.id, secondNode.id]);
+    editor.selection.set([firstNode.id, secondNode.id]);
 
-    expect(editor.selectedNodeId).toBe(secondNode.id);
+    expect(editor.selection.id).toBe(secondNode.id);
     expect(editor.activeLayerId).toBe(secondNode.id);
 
-    editor.toggleSelection(secondNode.id);
+    editor.selection.toggle(secondNode.id);
 
-    expect(editor.selectedNodeIds).toEqual([firstNode.id]);
-    expect(editor.selectedNodeId).toBe(firstNode.id);
+    expect(editor.selection.ids).toEqual([firstNode.id]);
+    expect(editor.selection.id).toBe(firstNode.id);
     expect(editor.activeLayerId).toBe(firstNode.id);
 
-    editor.toggleSelection(firstNode.id);
+    editor.selection.toggle(firstNode.id);
 
-    expect(editor.selectedNodeIds).toEqual([]);
+    expect(editor.selection.ids).toEqual([]);
     expect(editor.activeLayerId).toBe(firstNode.id);
   });
 
@@ -165,25 +165,25 @@ describe("Editor selection commands", () => {
       y: 520,
     });
 
-    editor.select(firstNodeId);
+    editor.selection.select(firstNodeId);
     expect(editor.getDebugDump().selection).toMatchObject({
       ids: [firstNodeId],
       primaryId: firstNodeId,
     });
 
-    editor.toggleSelection(secondNodeId);
+    editor.selection.toggle(secondNodeId);
     expect(editor.getDebugDump().selection).toMatchObject({
       ids: [firstNodeId, secondNodeId],
       primaryId: secondNodeId,
     });
 
-    editor.deselect(firstNodeId);
+    editor.selection.deselect(firstNodeId);
     expect(editor.getDebugDump().selection).toMatchObject({
       ids: [secondNodeId],
       primaryId: secondNodeId,
     });
 
-    editor.clearSelection();
+    editor.selection.clear();
     expect(editor.getDebugDump().selection).toMatchObject({
       ids: [],
       primaryId: null,
@@ -205,7 +205,7 @@ describe("Editor selection commands", () => {
 
     editor.startEditing(editor.getNode(editingNodeId));
     editor.setEditingText("Edited text");
-    editor.select(otherNodeId);
+    editor.selection.select(otherNodeId);
 
     const dump = editor.getDebugDump();
     const editingNode = dump.nodes.find((node) => node.id === editingNodeId);
@@ -236,9 +236,9 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };

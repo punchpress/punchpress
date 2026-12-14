@@ -126,7 +126,7 @@ export const setIdleHoverTarget = (
   point: Point,
   event: ToolPointerEventLike | null | undefined = null
 ) => {
-  const nodeId = tool.editor.pathEditingNodeId || tool.editor.selectedNodeId;
+  const nodeId = tool.editor.pathEditingNodeId || tool.editor.selection.id;
   const node = nodeId ? tool.editor.getNode(nodeId) : null;
   const nextIdleHoverTarget = resolveIdlePenHoverState(
     tool,
@@ -149,7 +149,7 @@ export const setIdleHoverTarget = (
   }
 
   tool.idleHoverTarget = nextIdleHoverTarget;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -159,7 +159,7 @@ export const clearIdleHoverTarget = (tool: PenTool) => {
   }
 
   tool.idleHoverTarget = null;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -183,7 +183,7 @@ export const handlePenCanvasPointerLeave = (tool: PenTool) => {
   }
 
   if (didChange) {
-    tool.editor.notifyInteractionPreviewChanged();
+    tool.editor.selection.preview.notifyInteractionChanged();
   }
 
   return didChange;

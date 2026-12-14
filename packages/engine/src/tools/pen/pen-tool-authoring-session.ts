@@ -66,7 +66,7 @@ export const finishAuthoringSession = (
   tool.authoringSession = null;
   tool.idleHoverTarget = null;
   tool.editor.setPathEditingPoint(null);
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
 
   if (shouldCommit && session.historyMark) {
     return tool.editor.history.commit(session.historyMark);
@@ -148,7 +148,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
     tool.editor.getState().setActiveTool("pen");
     tool.editor.setPathEditingNodeId(null);
     tool.editor.setPathEditingPoint(null);
-    tool.editor.notifyInteractionPreviewChanged();
+    tool.editor.selection.preview.notifyInteractionChanged();
     return true;
   }
 
@@ -160,7 +160,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
     tool.editor.getState().setActiveTool("pen");
     tool.editor.setPathEditingNodeId(null);
     tool.editor.setPathEditingPoint(null);
-    tool.editor.notifyInteractionPreviewChanged();
+    tool.editor.selection.preview.notifyInteractionChanged();
     return true;
   }
 
@@ -171,7 +171,7 @@ export const syncAuthoringSessionAfterHistoryChange = (tool: PenTool) => {
     contourIndex: session.contourIndex,
     segmentIndex: lastSegmentIndex,
   });
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -226,7 +226,7 @@ export const startAuthoringSession = (tool: PenTool, point: Point) => {
     hoverTarget: null,
     nodeId,
   };
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -285,6 +285,6 @@ export const startContinuationSession = (
     hoverTarget: null,
     nodeId: node.id,
   };
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };

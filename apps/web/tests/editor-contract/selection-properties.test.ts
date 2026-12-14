@@ -311,9 +311,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createShapeNode("shape-node")]);
-    editor.select("shape-node");
+    editor.selection.select("shape-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.selectionKind).toBe("single");
     expect(Object.keys(selectionProperties.properties).sort()).toEqual([
@@ -339,9 +339,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createArtboardNode("artboard-node")]);
-    editor.select("artboard-node");
+    editor.selection.select("artboard-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.selectionKind).toBe("single");
     expect(Object.keys(selectionProperties.properties).sort()).toEqual([
@@ -362,11 +362,11 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createArtboardNode("artboard-node")]);
-    editor.select("artboard-node");
+    editor.selection.select("artboard-node");
 
-    expect(editor.setSelectionProperty("width", 3200)).toBe(true);
-    expect(editor.setSelectionProperty("height", 2400)).toBe(true);
-    expect(editor.setSelectionProperty("background", "#f6d365")).toBe(true);
+    expect(editor.selection.setProperty("width", 3200)).toBe(true);
+    expect(editor.selection.setProperty("height", 2400)).toBe(true);
+    expect(editor.selection.setProperty("background", "#f6d365")).toBe(true);
 
     expect(editor.getNode("artboard-node")).toMatchObject({
       background: "#f6d365",
@@ -380,7 +380,7 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createImageNode("image-node")]);
-    editor.select("image-node");
+    editor.selection.select("image-node");
 
     const beforeNode = editor.getNode("image-node");
     if (!beforeNode || beforeNode.type !== "image") {
@@ -388,7 +388,7 @@ describe("Editor selection properties", () => {
     }
     const beforeCenter = getImageWorldCenter(beforeNode);
 
-    expect(editor.setSelectionProperty("height", 240)).toBe(true);
+    expect(editor.selection.setProperty("height", 240)).toBe(true);
     const afterHeightNode = editor.getNode("image-node");
     if (!afterHeightNode || afterHeightNode.type !== "image") {
       throw new Error("Expected image node");
@@ -403,7 +403,7 @@ describe("Editor selection properties", () => {
     expect(afterHeightCenter.x).toBeCloseTo(beforeCenter.x, 2);
     expect(afterHeightCenter.y).toBeCloseTo(beforeCenter.y, 2);
 
-    expect(editor.setSelectionProperty("width", 360)).toBe(true);
+    expect(editor.selection.setProperty("width", 360)).toBe(true);
     const afterWidthNode = editor.getNode("image-node");
     if (!afterWidthNode || afterWidthNode.type !== "image") {
       throw new Error("Expected image node");
@@ -423,9 +423,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createEllipseShapeNode("ellipse-node")]);
-    editor.select("ellipse-node");
+    editor.selection.select("ellipse-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.properties.cornerRadius).toBeUndefined();
   });
@@ -434,9 +434,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createStarShapeNode("star-node")]);
-    editor.select("star-node");
+    editor.selection.select("star-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.properties.cornerRadius?.value).toBe(18);
     expect(selectionProperties.properties.shape?.value).toBe("star");
@@ -449,9 +449,9 @@ describe("Editor selection properties", () => {
       createTextNode("text-node"),
       createShapeNode("shape-node"),
     ]);
-    editor.setSelectedNodes(["text-node", "shape-node"]);
+    editor.selection.set(["text-node", "shape-node"]);
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.selectionKind).toBe("multi");
     expect(Object.keys(selectionProperties.properties).sort()).toEqual([
@@ -474,7 +474,7 @@ describe("Editor selection properties", () => {
       createTextNode("text-node"),
       createShapeNode("shape-node"),
     ]);
-    editor.setSelectedNodes(["text-node", "shape-node"]);
+    editor.selection.set(["text-node", "shape-node"]);
 
     const didApply = editor.appearance.updateLayer(
       { index: 0, list: "fills" },
@@ -490,9 +490,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createShapeNode("shape-node")]);
-    editor.select("shape-node");
+    editor.selection.select("shape-node");
 
-    const didApply = editor.setSelectionProperty("x", 720);
+    const didApply = editor.selection.setProperty("x", 720);
 
     expect(didApply).toBe(true);
     expect(editor.getNode("shape-node")?.transform.x).toBe(720);
@@ -502,9 +502,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createShapeNode("shape-node")]);
-    editor.select("shape-node");
+    editor.selection.select("shape-node");
 
-    const didApply = editor.setSelectionProperty("cornerRadius", 36);
+    const didApply = editor.selection.setProperty("cornerRadius", 36);
 
     expect(didApply).toBe(true);
     expect(editor.getNode("shape-node")).toMatchObject({
@@ -518,12 +518,12 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createShapeNode("shape-node")]);
-    editor.select("shape-node");
+    editor.selection.select("shape-node");
     const polygonMax =
       editor.getPathCornerRadiusSummary("shape-node")?.max || 0;
 
-    expect(editor.setSelectionProperty("cornerRadius", 999)).toBe(true);
-    expect(editor.setSelectionProperty("shape", "star")).toBe(true);
+    expect(editor.selection.setProperty("cornerRadius", 999)).toBe(true);
+    expect(editor.selection.setProperty("shape", "star")).toBe(true);
 
     const nextNode = editor.getNode("shape-node");
     const nextSummary = editor.getPathCornerRadiusSummary("shape-node");
@@ -543,13 +543,13 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createIrregularShapeNode("shape-node")]);
-    editor.select("shape-node");
+    editor.selection.select("shape-node");
     const maxCornerRadius =
       editor.getPathCornerRadiusSummary("shape-node")?.max || 0;
 
-    const didApply = editor.setSelectionProperty("cornerRadius", 999);
+    const didApply = editor.selection.setProperty("cornerRadius", 999);
     const nextNode = editor.getNode("shape-node");
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(didApply).toBe(true);
     expect(nextNode?.type).toBe("shape");
@@ -567,9 +567,9 @@ describe("Editor selection properties", () => {
     const editor = new Editor();
 
     loadNodes(editor, [createPathNode("path-node")]);
-    editor.select("path-node");
+    editor.selection.select("path-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(Object.keys(selectionProperties.properties).sort()).toEqual([
       "appearance",
@@ -615,9 +615,9 @@ describe("Editor selection properties", () => {
         }
       )
     );
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
 
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.selectionKind).toBe("group");
     expect(Object.keys(selectionProperties.properties).sort()).toEqual([
@@ -677,7 +677,7 @@ describe("Editor selection properties", () => {
         }
       )
     );
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
 
     const strokeSlot = { index: 0, list: "strokes" } as const;
 
@@ -732,11 +732,11 @@ describe("Editor selection properties", () => {
         }
       )
     );
-    editor.select("group-node");
+    editor.selection.select("group-node");
 
     const redColorId = JSON.stringify("#e81d1d");
 
-    expect(editor.setSelectionColor(redColorId, "#123456")).toBe(true);
+    expect(editor.selection.colors.set(redColorId, "#123456")).toBe(true);
 
     expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
       fill: "#123456",
@@ -776,22 +776,22 @@ describe("Editor selection properties", () => {
         }
       )
     );
-    editor.select("group-node");
+    editor.selection.select("group-node");
 
     const redColorId = JSON.stringify("#e81d1d");
-    const session = editor.beginSelectionColorChange(redColorId);
+    const session = editor.selection.colors.beginChange(redColorId);
 
     expect(session).not.toBeNull();
-    expect(editor.updateSelectionColorChange(session, "#123456")).toBe(true);
+    expect(editor.selection.colors.updateChange(session, "#123456")).toBe(true);
     expect(
-      editor.getSelectionColorPreviewValue(
+      editor.selection.colors.getPreviewValue(
         "shape-node",
         "fills.fill-1",
         "#e81d1d"
       )
     ).toBe("#123456");
     expect(
-      editor.getSelectionColorPreviewValue(
+      editor.selection.colors.getPreviewValue(
         "shape-node",
         "strokes.stroke-1",
         "#0aceff"
@@ -806,7 +806,7 @@ describe("Editor selection properties", () => {
       stroke: "#e81d1d",
     });
 
-    expect(editor.commitSelectionColorChange(session, "#123456")).toBe(true);
+    expect(editor.selection.colors.commitChange(session, "#123456")).toBe(true);
     expect(getPaintColors(editor.getNode("shape-node"))).toEqual({
       fill: "#123456",
       stroke: "#0aceff",
@@ -832,10 +832,10 @@ describe("Editor selection properties", () => {
         parentId: "artboard-node",
       },
     ]);
-    editor.select("artboard-node");
+    editor.selection.select("artboard-node");
 
     const whiteColorId = JSON.stringify("#ffffff");
-    const selectionProperties = editor.getSelectionProperties();
+    const selectionProperties = editor.selection.getProperties();
 
     expect(selectionProperties.selectionColors).toEqual([
       {
@@ -852,7 +852,7 @@ describe("Editor selection properties", () => {
       },
     ]);
 
-    expect(editor.setSelectionColor(whiteColorId, "#123456")).toBe(true);
+    expect(editor.selection.colors.set(whiteColorId, "#123456")).toBe(true);
     expect(editor.getNode("artboard-node")).toMatchObject({
       background: "#123456",
     });
@@ -875,9 +875,9 @@ describe("Editor selection properties", () => {
         }),
       }),
     ]);
-    editor.setSelectedNodes(["first-path", "second-path"]);
+    editor.selection.set(["first-path", "second-path"]);
 
-    expect(editor.getSelectionProperties().properties.appearance).toEqual({
+    expect(editor.selection.getProperties().properties.appearance).toEqual({
       id: "appearance",
       isMixed: true,
       value: null,

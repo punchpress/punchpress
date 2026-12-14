@@ -26,7 +26,7 @@ describe("Editor clipboard", () => {
       y: 340,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
 
     const content = editor.copySelection();
     editor.pasteClipboardContent(content);
@@ -72,7 +72,7 @@ describe("Editor clipboard", () => {
       y: 260,
     });
 
-    editor.setSelectedNodes([originalNodeId]);
+    editor.selection.set([originalNodeId]);
 
     const content = editor.copySelection();
     editor.pasteClipboardContent(content);
@@ -101,7 +101,7 @@ describe("Editor clipboard", () => {
     attachViewport(editor);
     editor.addShapeNode({ x: 5000, y: 5000 }, "polygon");
 
-    const originalNodeId = editor.selectedNodeId;
+    const originalNodeId = editor.selection.id;
 
     if (!originalNodeId) {
       throw new Error("Expected a selected shape node");
@@ -131,13 +131,13 @@ describe("Editor clipboard", () => {
     });
     editor.addShapeNode({ x: 5300, y: 5000 }, "polygon");
 
-    const shapeNodeId = editor.selectedNodeId;
+    const shapeNodeId = editor.selection.id;
 
     if (!shapeNodeId) {
       throw new Error("Expected a selected shape node");
     }
 
-    editor.setSelectedNodes([textNodeId, shapeNodeId]);
+    editor.selection.set([textNodeId, shapeNodeId]);
 
     const content = editor.copySelection();
     editor.pasteClipboardContent(content);
@@ -165,7 +165,7 @@ describe("Editor clipboard", () => {
       y: 260,
     });
 
-    editor.setSelectedNodes([originalNodeId]);
+    editor.selection.set([originalNodeId]);
 
     const firstContent = editor.copySelection();
     editor.pasteClipboardContent(firstContent);
@@ -175,7 +175,7 @@ describe("Editor clipboard", () => {
       editor.getDebugDump().selection.primaryId
     );
 
-    editor.setSelectedNodes([originalNodeId]);
+    editor.selection.set([originalNodeId]);
 
     const secondContent = editor.copySelection();
     editor.pasteClipboardContent(secondContent);
@@ -254,11 +254,11 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };
 
 const getDebugNode = (dump, nodeId) => {

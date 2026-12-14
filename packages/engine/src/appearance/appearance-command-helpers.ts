@@ -59,7 +59,9 @@ export const getAppearanceTargetNodeIds = (
   });
 
   return [...new Set(targetNodeIds)].filter((nodeId) => {
-    return editor.getNodePropertySupport(nodeId).supports("appearance");
+    return editor.selection
+      .getNodePropertySupport(nodeId)
+      .supports("appearance");
   });
 };
 

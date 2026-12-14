@@ -67,21 +67,9 @@ import {
   type EditorRasterApi,
 } from "./raster/editor-raster-api";
 import {
-  type EditorInspectionSlice,
-  editorInspectionSlice,
-} from "./selection/editor-inspection-slice";
-import {
-  type EditorPreviewSlice,
-  editorPreviewSlice,
-} from "./selection/editor-preview-slice";
-import {
-  type EditorSelectionSlice,
-  editorSelectionSlice,
-} from "./selection/editor-selection-slice";
-import {
-  type EditorTransformSlice,
-  editorTransformSlice,
-} from "./selection/editor-transform-slice";
+  createEditorSelectionApi,
+  type EditorSelectionApi,
+} from "./selection/editor-selection-api";
 import {
   type EditorNodeQueriesSlice,
   editorNodeQueriesSlice,
@@ -125,10 +113,6 @@ export interface Editor
     EditorNodePresentationSlice,
     EditorNodeTreeSlice,
     EditorNodesSlice,
-    EditorInspectionSlice,
-    EditorPreviewSlice,
-    EditorSelectionSlice,
-    EditorTransformSlice,
     EditorNodeQueriesSlice,
     EditorPathEditingSlice,
     EditorTextEditingSlice,
@@ -141,6 +125,7 @@ export class Editor {
   readonly collaboration: EditorCollaborationApi;
   readonly history: EditorHistoryApi;
   readonly raster: EditorRasterApi;
+  readonly selection: EditorSelectionApi;
   readonly viewport: EditorViewportApi;
   private readonly externalContentHandlers =
     createDefaultExternalContentHandlers();
@@ -150,6 +135,7 @@ export class Editor {
     this.collaboration = createEditorCollaborationApi(this);
     this.history = createEditorHistoryApi(this);
     this.raster = createEditorRasterApi(this);
+    this.selection = createEditorSelectionApi(this);
     this.viewport = createEditorViewportApi(this);
     initializeEditorInstance(this, options);
   }
@@ -267,10 +253,6 @@ installEditorSlices(Editor.prototype, [
   editorNodePresentationSlice,
   editorNodeTreeSlice,
   editorNodesSlice,
-  editorInspectionSlice,
-  editorPreviewSlice,
-  editorSelectionSlice,
-  editorTransformSlice,
   editorNodeQueriesSlice,
   editorPathEditingSlice,
   editorTextEditingSlice,

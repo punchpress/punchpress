@@ -81,7 +81,7 @@ test(
     await page.getByRole("button", { name: "FONT", exact: true }).click();
     await expect
       .poll(() =>
-        page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selectedNodeId)
+        page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.id)
       )
       .toBe("font-access-node");
     await expect(

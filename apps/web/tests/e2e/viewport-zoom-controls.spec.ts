@@ -131,7 +131,7 @@ test(
     await page.evaluate(() => {
       const e = window.__PUNCHPRESS_EDITOR__;
       e.addShapeNode({ x: 300, y: 300 }, "rectangle");
-      e.setSelectedNodes([]);
+      e.selection.set([]);
     });
     await page.getByRole("slider", { name: "Canvas zoom" }).click();
     const map = page.getByRole("img", { name: "Canvas overview" });

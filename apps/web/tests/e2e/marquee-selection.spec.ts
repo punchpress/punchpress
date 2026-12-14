@@ -900,8 +900,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor.addVectorNode({ x: 320, y: 260 });
-      const nodeId = editor.selectedNodeIds[0];
-      editor.clearSelection();
+      const nodeId = editor.selection.ids[0];
+      editor.selection.clear();
 
       return nodeId;
     });

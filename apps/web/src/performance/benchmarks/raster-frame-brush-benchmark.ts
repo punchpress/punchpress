@@ -46,7 +46,7 @@ function createRasterFrameBrushBenchmark({
     label,
     setup: async ({ editor, waitForFrames }) => {
       editor.loadDocument(createFrameDocument());
-      editor.select(FRAME_ID);
+      editor.selection.select(FRAME_ID);
       setViewport(editor);
       await waitForFrames(2);
 

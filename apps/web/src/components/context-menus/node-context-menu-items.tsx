@@ -56,7 +56,7 @@ const NodeContextMenuContent = ({
   const contextMenuState = useEditorValue((nextEditor, state) => {
     return getNodeContextMenuState({
       editor: nextEditor,
-      isSelected: nextEditor.isSelected(nodeId),
+      isSelected: nextEditor.selection.isSelected(nodeId),
       nodeId,
       selectedNodeIds: state.selectedNodeIds,
     });

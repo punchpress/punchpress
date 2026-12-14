@@ -94,7 +94,7 @@ export const exportDocument = async (editor: Editor) => {
 
 export const exportSelectedArtboardSvg = async (
   editor: Editor,
-  artboardId: string | null = editor.selectedNodeId,
+  artboardId: string | null = editor.selection.id,
   options: { metadata?: boolean; background?: string | null } = {}
 ) => {
   if (!artboardId) {

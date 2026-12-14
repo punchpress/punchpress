@@ -17,7 +17,7 @@ const JPEG_FALLBACK_BACKGROUND = "#ffffff";
 export const getImageExportArtboard = (
   editor: Editor
 ): ExportableArtboard | null => {
-  const selected = editor.selectedNode;
+  const selected = editor.selection.node;
 
   if (selected?.type === "artboard") {
     return selected;

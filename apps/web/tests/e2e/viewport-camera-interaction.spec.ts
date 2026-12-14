@@ -91,7 +91,7 @@ test(
     await loadDocument(page, ARTBOARD_DOCUMENT);
     await setViewport(page, { x: 0, y: 0, zoom: 1 });
     await page.evaluate((artboardId) => {
-      window.__PUNCHPRESS_EDITOR__?.select(artboardId);
+      window.__PUNCHPRESS_EDITOR__?.selection.select(artboardId);
     }, ARTBOARD.id);
     await nextFrame(page);
     const before = await readCamera(page);

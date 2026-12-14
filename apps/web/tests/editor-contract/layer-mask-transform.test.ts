@@ -76,7 +76,7 @@ const createGroupEditor = (groupExtra = {}, childExtra = {}) => {
     image("left", "art", 0, childExtra),
     image("right", "art", 20),
   ] as never);
-  editor.select("art");
+  editor.selection.select("art");
   return editor;
 };
 
@@ -99,7 +99,7 @@ describe("group masks follow the group", () => {
       },
     });
 
-    editor.moveSelectionBy({ x: 10, y: 5 });
+    editor.selection.transform.moveBy({ x: 10, y: 5 });
 
     expect(points(editor, "art")).toEqual([
       [10, 5],
@@ -128,10 +128,10 @@ describe("group masks follow the group", () => {
       { vectorMask: vectorMask(square, { linked: false, placement }) },
       { vectorMask: vectorMask(square, { linked: false, placement }) }
     );
-    const drag = editor.beginSelectionDrag({ nodeIds: ["art"] });
+    const drag = editor.selection.transform.beginDrag({ nodeIds: ["art"] });
 
-    editor.updateSelectionDrag(drag, { offset: { x: 7, y: 0 } });
-    editor.endSelectionDrag(drag);
+    editor.selection.transform.updateDrag(drag, { offset: { x: 7, y: 0 } });
+    editor.selection.transform.endDrag(drag);
 
     expect(editor.getNode("art").vectorMask.placement).toEqual(placement);
     expect(editor.getNode("left").vectorMask.placement).toEqual([
@@ -143,7 +143,7 @@ describe("group masks follow the group", () => {
   test("rotating a group turns its linked mask about the selection center", () => {
     const editor = createGroupEditor({ vectorMask: vectorMask(square) });
 
-    editor.rotateSelectionBy({ deltaRotation: 90 });
+    editor.selection.transform.rotateBy({ deltaRotation: 90 });
 
     // 90° about (15, 5).
     expect(points(editor, "art")).toEqual([
@@ -157,7 +157,7 @@ describe("group masks follow the group", () => {
   test("flipping a group mirrors its linked mask across the selection center", () => {
     const editor = createGroupEditor({ vectorMask: vectorMask(square) });
 
-    editor.flip("horizontal");
+    editor.selection.transform.flip("horizontal");
 
     expect(points(editor, "art")).toEqual([
       [30, 0],
@@ -170,7 +170,7 @@ describe("group masks follow the group", () => {
   test("resizing a group scales its linked mask about the anchor", () => {
     const editor = createGroupEditor({ vectorMask: vectorMask(square) });
 
-    editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
+    editor.selection.transform.resizeFromCorner({ corner: "se", scale: 2 });
 
     expect(points(editor, "art")).toEqual([
       [0, 0],
@@ -198,9 +198,9 @@ describe("resizes scale linked masks with the content", () => {
         width: 40,
       },
     ] as never);
-    editor.select("badge");
+    editor.selection.select("badge");
 
-    editor.resizeSelectionFromCorner({ corner: "se", scale: 1.5 });
+    editor.selection.transform.resizeFromCorner({ corner: "se", scale: 1.5 });
 
     expect(editor.getNode("badge").width).toBe(60);
     expect(points(editor, "badge")).toEqual([
@@ -226,21 +226,21 @@ describe("resizes scale linked masks with the content", () => {
         width: 40,
       },
     ] as never);
-    editor.select("badge");
-    const session = editor.beginResizeSelection({
+    editor.selection.select("badge");
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: -20, y: -20 },
       handle: "se",
       nodeId: "badge",
       pointerCanvas: { x: 20, y: 20 },
     });
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: { x: 60, y: 20 },
       preview: true,
     });
 
     const plan = getCompositePlan(editor, "badge", {
       nodeId: "badge",
-      nodeUpdate: editor.selectionDragPreview?.resize?.nodeUpdate,
+      nodeUpdate: editor.selection.preview.drag?.resize?.nodeUpdate,
     });
     const node = plan?.unit.kind === "node" ? plan.unit.node : null;
     const matrix = node?.vectorMaskMatrix;
@@ -265,9 +265,9 @@ describe("resizes scale linked masks with the content", () => {
       },
       "left"
     );
-    editor.select("art");
+    editor.selection.select("art");
 
-    editor.resizeSelectionFromCorner({ corner: "se", scale: 2 });
+    editor.selection.transform.resizeFromCorner({ corner: "se", scale: 2 });
 
     expect(editor.getNode("left").baseWidth).toBe(20);
     expect(editor.appearance.masks.getPixels("left")?.bounds).toEqual({
@@ -285,7 +285,7 @@ describe("resizes scale linked masks with the content", () => {
       .loadNodes([
         image("photo", "root", 0, { vectorMask: vectorMask(square) }),
       ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     editor.raster.startCrop("photo");
     editor.raster.updateCrop({ height: 6, width: 6, x: 3, y: 2 });
@@ -303,7 +303,7 @@ describe("resizes scale linked masks with the content", () => {
       .loadNodes([
         image("photo", "root", 0, { vectorMask: vectorMask(square) }),
       ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
 
     editor.pixelSelection.selectRect({ height: 6, width: 6, x: 3, y: 2 });
     editor.pixelSelection.crop();
@@ -323,17 +323,17 @@ describe("moving an unlinked mask alone", () => {
         }),
       }),
     ] as never);
-    editor.select("photo");
+    editor.selection.select("photo");
     editor.appearance.masks.edit("vectorMask");
     return editor;
   };
 
   test("dragging with the mask targeted moves the mask, not the layer", () => {
     const editor = createUnlinkedEditor();
-    const drag = editor.beginSelectionDrag({ nodeIds: ["photo"] });
+    const drag = editor.selection.transform.beginDrag({ nodeIds: ["photo"] });
 
-    editor.updateSelectionDrag(drag, { offset: { x: 4, y: 6 } });
-    editor.endSelectionDrag(drag);
+    editor.selection.transform.updateDrag(drag, { offset: { x: 4, y: 6 } });
+    editor.selection.transform.endDrag(drag);
 
     expect(editor.getNode("photo").transform.x).toBe(0);
     expect(editor.getNode("photo").vectorMask.placement).toEqual([
@@ -349,7 +349,7 @@ describe("moving an unlinked mask alone", () => {
   test("nudging with the mask targeted moves the mask", () => {
     const editor = createUnlinkedEditor();
 
-    editor.moveSelectionBy({ x: 1, y: 0 });
+    editor.selection.transform.moveBy({ x: 1, y: 0 });
 
     expect(editor.getNode("photo").transform.x).toBe(0);
     expect(editor.getNode("photo").vectorMask.placement).toEqual([

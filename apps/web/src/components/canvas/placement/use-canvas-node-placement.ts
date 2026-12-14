@@ -79,7 +79,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
         return;
       }
 
-      const preview = editor.selectionDragPreview;
+      const preview = editor.selection.preview.drag;
       const plan = hasTransform(preview)
         ? editor.getPreviewPresentationPlan(preview)
         : null;
@@ -143,7 +143,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
       }
     );
     const unsubscribePreview =
-      editor.subscribeSelectionDragPreview(syncPreviewPlacement);
+      editor.selection.preview.subscribeDrag(syncPreviewPlacement);
 
     return () => {
       handOff();
@@ -177,8 +177,8 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
 };
 
 const hasTransform = (
-  preview: Editor["selectionDragPreview"]
-): preview is NonNullable<Editor["selectionDragPreview"]> => {
+  preview: Editor["selection"]["preview"]["drag"]
+): preview is NonNullable<Editor["selection"]["preview"]["drag"]> => {
   return Boolean(
     preview?.nodeIds?.length &&
     (preview.delta || preview.resize || preview.rotate)

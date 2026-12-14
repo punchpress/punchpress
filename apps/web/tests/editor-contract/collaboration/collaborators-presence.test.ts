@@ -67,7 +67,7 @@ describe("collaborators presence", () => {
     jest.useFakeTimers();
     const { call, editor } = setup();
     editor.addShapeNode({ x: 0, y: 0 }, "star");
-    const personShapeId = editor.selectedNodeId;
+    const personShapeId = editor.selection.id;
 
     await call("edit", frameWithShapes);
     expect(editor.collaboration.getCollaborators()).toMatchObject([

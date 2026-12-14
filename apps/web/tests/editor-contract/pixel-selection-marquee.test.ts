@@ -31,7 +31,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   editor.setActiveTool("marquee");
   return editor;
 };
@@ -136,7 +136,7 @@ describe("Pixel Selection marquee", () => {
 
     expect([
       editor.activeTool,
-      editor.selectedNodeIds,
+      editor.selection.ids,
       coverage(editor, 20, 20),
       coverage(editor, 70, 20),
     ]).toEqual(["marquee", ["raster"], 255, 0]);

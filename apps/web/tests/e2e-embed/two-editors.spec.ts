@@ -119,7 +119,7 @@ test(
     await page.keyboard.press("r");
     await dragOnCanvas(page, "a");
     await page.keyboard.press("Escape");
-    await page.evaluate(() => window.__EMBED__.a?.setSelectedNodes([]));
+    await page.evaluate(() => window.__EMBED__.a?.selection.set([]));
     const box = await page.locator(editorCanvas("a")).boundingBox();
 
     if (!box) {
@@ -133,8 +133,8 @@ test(
 
     expect(
       await page.evaluate(() => ({
-        a: window.__EMBED__.a?.selectedNodeIds,
-        b: window.__EMBED__.b?.selectedNodeIds,
+        a: window.__EMBED__.a?.selection.ids,
+        b: window.__EMBED__.b?.selection.ids,
       }))
     ).toEqual({ a: [], b: [] });
   }
@@ -387,7 +387,7 @@ const readActiveTools = (page: Page) =>
 const readOpacity = (page: Page, id: "a" | "b") =>
   page.evaluate((editorId) => {
     const editor = window.__EMBED__[editorId];
-    return editor?.getNode(editor.selectedNodeIds[0])?.opacity;
+    return editor?.getNode(editor.selection.ids[0])?.opacity;
   }, id);
 
 // Fixture: brushes paint into an artboard, so give A one under the canvas.
@@ -400,5 +400,5 @@ const addArtboardInView = (page: Page, id: "a" | "b") =>
       y: center.y - 2000,
     });
 
-    editor?.select(nodeId);
+    editor?.selection.select(nodeId);
   }, id);

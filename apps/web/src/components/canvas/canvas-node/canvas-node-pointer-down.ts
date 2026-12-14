@@ -95,14 +95,14 @@ export const handleCanvasNodePointerDown = ({
         timingStartedAt,
         {
           nodeId,
-          selectedNodeCount: editor.selectedNodeIds.length,
+          selectedNodeCount: editor.selection.ids.length,
         }
       );
       logInteractionNextPaint(
         "canvas.nodePointerDown.unpaintedClear",
         timingStartedAt,
         () => ({
-          selectedNodeCount: editor.selectedNodeIds.length,
+          selectedNodeCount: editor.selection.ids.length,
         })
       );
       return;
@@ -132,7 +132,7 @@ export const handleCanvasNodePointerDown = ({
       );
     const interactionSelectionTargetNodeId =
       editor.getSelectionTargetNodeId(interactionNodeId) || interactionNodeId;
-    const isInteractionSelectionTargetSelected = editor.isSelected(
+    const isInteractionSelectionTargetSelected = editor.selection.isSelected(
       interactionSelectionTargetNodeId
     );
     const shouldStartDragging = shouldStartNodeDrag({

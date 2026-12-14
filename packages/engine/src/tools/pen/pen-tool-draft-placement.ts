@@ -71,7 +71,7 @@ export const beginDraftPlacement = (
   };
   session.hoverPoint = null;
   session.hoverTarget = null;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
 };
 
 export const cancelDraftPlacement = (tool: PenTool) => {
@@ -91,7 +91,7 @@ export const cancelDraftPlacement = (tool: PenTool) => {
   }
 
   releaseAuthoringHistoryStep(tool, session);
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };
 
@@ -121,7 +121,7 @@ export const completeDraftPlacement = (
 
   if (draft.kind === "first-point") {
     session.hasPlacedInitialPoint = true;
-    tool.editor.notifyInteractionPreviewChanged();
+    tool.editor.selection.preview.notifyInteractionChanged();
     return commitAuthoringHistoryStep(tool, session);
   }
 
@@ -177,7 +177,7 @@ export const completeDraftPlacement = (
     contourIndex: session.contourIndex,
     segmentIndex: contour.segments.length,
   });
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return commitAuthoringHistoryStep(tool, session);
 };
 
@@ -189,7 +189,7 @@ const finishClosedContour = (
   tool.authoringSession = null;
   tool.idleHoverTarget = null;
   tool.editor.setPathEditingPoint(selectedPoint || null);
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
 
   return commitAuthoringHistoryStep(tool, session);
 };
@@ -258,7 +258,7 @@ export const updateDraftPlacement = (
       })
     );
     draft.currentCanvasPoint = nextCanvasPoint;
-    tool.editor.notifyInteractionPreviewChanged();
+    tool.editor.selection.preview.notifyInteractionChanged();
     return true;
   }
 
@@ -275,6 +275,6 @@ export const updateDraftPlacement = (
     contour
   );
   draft.currentCanvasPoint = nextCanvasPoint;
-  tool.editor.notifyInteractionPreviewChanged();
+  tool.editor.selection.preview.notifyInteractionChanged();
   return true;
 };

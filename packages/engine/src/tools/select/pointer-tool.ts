@@ -7,27 +7,27 @@ import {
 
 export class PointerTool extends Tool {
   onCanvasPointerDown() {
-    this.editor.clearSelection();
+    this.editor.selection.clear();
   }
 
   onNodePointerDown({ event, node }: ToolNodePointerDownInfo) {
     if (event?.shiftKey) {
-      this.editor.toggleSelection(node.id);
+      this.editor.selection.toggle(node.id);
       return;
     }
 
-    this.editor.ensureSelected(node.id);
+    this.editor.selection.ensure(node.id);
   }
 
   onKeyDown({ event, key }: ToolKeyDownInfo) {
     if (key === "escape") {
-      if (this.editor.focusedGroupId) {
-        this.editor.exitGroupFocus();
+      if (this.editor.selection.focusedGroupId) {
+        this.editor.selection.exitGroupFocus();
         return true;
       }
 
-      if (this.editor.selectedNodeIds.length > 0) {
-        this.editor.clearSelection();
+      if (this.editor.selection.ids.length > 0) {
+        this.editor.selection.clear();
         return true;
       }
 

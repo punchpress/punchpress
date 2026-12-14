@@ -42,7 +42,7 @@ const beginRotateSelectionMeasured = (
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
       : null) ||
-    editor.selectedNodeIds;
+    editor.selection.ids;
   const resolvedNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
   const includesContainerSelection = requestedNodeIds.some((currentNodeId) => {
     return isContainerNode(editor.getNode(currentNodeId));
@@ -146,7 +146,7 @@ export const updateRotateSelection = (
       const previewNodeIds = session.previewNodeIds || session.nodeIds;
 
       applyAggregateRotation(editor, session, deltaRotation);
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
 
       return previewNodeIds;
     }
@@ -176,7 +176,7 @@ export const commitRotateSelection = (
 ) => {
   return measurePerf(PERF_SPANS.transformRotateCommit, () => {
     if (!session) {
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
       return [];
     }
 
@@ -185,7 +185,7 @@ export const commitRotateSelection = (
     }
 
     const deltaRotation = session.previewDeltaRotation || 0;
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
 
     if (!Number.isFinite(deltaRotation) || deltaRotation === 0) {
       return [];
@@ -211,7 +211,7 @@ export const rotateSelectionBy = (
     queueRefresh = true,
   }: { deltaRotation?: number; queueRefresh?: boolean } = {}
 ) => {
-  const selectedNodeIds = editor.selectedNodeIds.filter((nodeId: string) => {
+  const selectedNodeIds = editor.selection.ids.filter((nodeId: string) => {
     return editor.getNode(nodeId);
   });
   const effectiveSelectedNodeIds =

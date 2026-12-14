@@ -5,7 +5,7 @@ type SelectionKind = "group" | "multi" | "none" | "single";
 
 export const getSelectionInspection = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const {
     canDelete,
@@ -29,7 +29,7 @@ export const getSelectionInspection = (
 export const getSelectionProperty = (
   editor: Editor,
   propertyId: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return (
     getSelectionPropertiesState(editor, nodeIds).properties[propertyId] ?? null
@@ -38,7 +38,7 @@ export const getSelectionProperty = (
 
 export const getSelectionColorList = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return getSelectionPropertiesState(editor, nodeIds).selectionColors;
 };

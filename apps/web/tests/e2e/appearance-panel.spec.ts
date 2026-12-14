@@ -39,7 +39,7 @@ const getAppearance = (page: Page) => {
 
 const selectShape = (page: Page) => {
   return page.evaluate((nodeId) => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([nodeId]);
+    window.__PUNCHPRESS_EDITOR__?.selection.set([nodeId]);
   }, SHAPE_ID);
 };
 
@@ -208,7 +208,7 @@ test(
           transform: { ...node.transform, x: 900 },
         },
       ]);
-      editor?.setSelectedNodes([nodeId]);
+      editor?.selection.set([nodeId]);
     }, SHAPE_ID);
 
     const getSecondWidth = () => {
@@ -235,7 +235,7 @@ test(
     }
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(["panel-shape-2"]);
+      window.__PUNCHPRESS_EDITOR__?.selection.set(["panel-shape-2"]);
     });
 
     for (let step = 4; step <= 6; step += 1) {
@@ -277,7 +277,7 @@ test(
           transform: { ...node.transform, x: 900 },
         },
       ]);
-      editor?.setSelectedNodes([nodeId, "panel-shape-2"]);
+      editor?.selection.set([nodeId, "panel-shape-2"]);
     }, SHAPE_ID);
 
     await page.getByRole("button", { name: "Use first" }).click();

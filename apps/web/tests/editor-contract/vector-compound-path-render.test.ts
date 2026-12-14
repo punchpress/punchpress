@@ -134,7 +134,7 @@ describe("vector compound path rendering", () => {
 
     const beforeGeometry = editor.getNodeRenderGeometry("vector-node");
 
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: { x: 80, y: 40 },
       nodeIds: ["vector-node-path-2"],
     });
@@ -217,7 +217,7 @@ describe("vector compound path rendering", () => {
     };
 
     editor.getNodeRenderGeometry("vector-node");
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: { x: 40, y: 20 },
       nodeIds: ["vector-node-path-1", "vector-node-path-2"],
     });
@@ -258,13 +258,13 @@ describe("vector compound path rendering", () => {
     };
 
     editor.getNodeRenderGeometry("vector-node");
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: { x: 40, y: 20 },
       nodeIds: ["vector-node-path-2"],
     });
     editor.getNodeRenderGeometry("vector-node");
     editor.getNodeRenderGeometry("vector-node");
-    editor.setSelectionDragPreview({
+    editor.selection.preview.setDrag({
       delta: { x: 44, y: 24 },
       nodeIds: ["vector-node-path-2"],
     });

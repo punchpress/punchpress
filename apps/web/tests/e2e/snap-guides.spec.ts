@@ -15,7 +15,7 @@ const setupScene = async (page) => {
       { x: anchor.maxX + 120, y: anchor.maxY + 80 },
       "polygon"
     );
-    const movingId = editor.selectedNodeId;
+    const movingId = editor.selection.id;
 
     return {
       anchor,

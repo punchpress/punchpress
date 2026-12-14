@@ -36,7 +36,7 @@ const MultiVectorPathCanvas = ({
     [editor]
   );
   const handleExitPathEditing = useCallback(() => {
-    editor.clearSelection();
+    editor.selection.clear();
   }, [editor]);
   const canvasRef = useVectorPaperSession({
     createHost,

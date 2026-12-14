@@ -20,7 +20,8 @@ export const useLayers = (): LayerTreeItem[] => {
 };
 
 const readLayerTree = (editor: Editor) => {
-  const { activeLayerId, nodes, selectedNodeIds } = editor;
+  const { activeLayerId, nodes } = editor;
+  const selectedNodeIds = editor.selection.ids;
   const cached = treeCache.get(editor);
 
   if (

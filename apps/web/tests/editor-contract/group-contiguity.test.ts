@@ -129,11 +129,11 @@ describe("group contiguity", () => {
     editor.moveNodeToParent("y", "art");
     expect(getContiguityViolations(editor.nodes)).toEqual([]);
 
-    editor.setSelectedNodes(["a", "y"]);
+    editor.selection.set(["a", "y"]);
     editor.groupSelected();
     expect(getContiguityViolations(editor.nodes)).toEqual([]);
 
-    const groupId = editor.selectedNodeIds[0];
+    const groupId = editor.selection.ids[0];
 
     editor.ungroup(groupId);
     expect(getContiguityViolations(editor.nodes)).toEqual([]);
@@ -211,7 +211,7 @@ describe("group contiguity", () => {
           break;
         case 2:
           if (leafIds.length > 1) {
-            editor.setSelectedNodes([pick(leafIds), pick(leafIds)]);
+            editor.selection.set([pick(leafIds), pick(leafIds)]);
             editor.groupSelected();
           }
           break;
@@ -240,13 +240,13 @@ describe("group contiguity", () => {
           break;
         case 7:
           if (leafIds.length > 0) {
-            editor.setSelectedNodes([pick(leafIds)]);
+            editor.selection.set([pick(leafIds)]);
             editor.pasteClipboardContent(editor.copySelection());
           }
           break;
         case 8:
           if (leafIds.length > 2) {
-            editor.setSelectedNodes([pick(leafIds)]);
+            editor.selection.set([pick(leafIds)]);
             editor.deleteSelected();
           }
           break;

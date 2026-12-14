@@ -136,7 +136,7 @@ describe("Raster resize", () => {
     const session = editor.raster.beginResize(node.id);
 
     expect(await editor.raster.commitResize(session)).toBe(false);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(resampleCount).toBe(0);
     expect(editor.history.undo()).toBe(false);
   });
@@ -239,9 +239,9 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     const frame = editor.getNodeTransformFrame(node.id);
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: {
         x: frame?.bounds.minX ?? 0,
         y: frame?.bounds.minY ?? 0,
@@ -250,18 +250,20 @@ describe("Raster resize", () => {
       nodeId: node.id,
     });
 
-    expect(editor.updateResizeSelection(session, { scale: 1.5 })).toEqual([
-      node.id,
-    ]);
+    expect(
+      editor.selection.transform.updateResize(session, { scale: 1.5 })
+    ).toEqual([node.id]);
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 80 });
     expect(
-      editor.selectionDragPreview?.resize?.transformFrame.bounds
+      editor.selection.preview.drag?.resize?.transformFrame.bounds
     ).toMatchObject({
       height: 90,
       width: 120,
     });
 
-    expect(await editor.commitResizeSelection(session)).toEqual([node.id]);
+    expect(await editor.selection.transform.commitResize(session)).toEqual([
+      node.id,
+    ]);
     expect(requests).toHaveLength(1);
     expect(editor.getNode(node.id)).toMatchObject({
       height: 90,
@@ -291,9 +293,9 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     const frame = editor.getNodeTransformFrame(node.id);
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: {
         x: frame?.bounds.minX ?? 0,
         y: frame?.bounds.minY ?? 0,
@@ -303,10 +305,10 @@ describe("Raster resize", () => {
     });
 
     expect(getPixelGridTarget(editor)?.sourceNodeId).toBe(node.id);
-    editor.updateResizeSelection(session, { scale: 1.5 });
+    editor.selection.transform.updateResize(session, { scale: 1.5 });
     expect(getPixelGridTarget(editor)).toBeNull();
 
-    const completion = editor.commitResizeSelection(session);
+    const completion = editor.selection.transform.commitResize(session);
     expect(getPixelGridTarget(editor)).toBeNull();
     releaseResample();
     await completion;
@@ -336,10 +338,10 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.raster.setAspectRatioLocked(node.id, false);
     const frame = editor.getNodeTransformFrame(node.id);
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: {
         x: frame?.bounds.minX ?? 0,
         y: (frame?.bounds.minY ?? 0) + (frame?.bounds.height ?? 0) / 2,
@@ -349,7 +351,7 @@ describe("Raster resize", () => {
     });
 
     expect(session).not.toBeNull();
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: {
         x: (frame?.bounds.maxX ?? 0) + 40,
         y: (frame?.bounds.minY ?? 0) + (frame?.bounds.height ?? 0) / 2,
@@ -357,13 +359,15 @@ describe("Raster resize", () => {
       preview: true,
     });
     expect(
-      editor.selectionDragPreview?.resize?.transformFrame.bounds
+      editor.selection.preview.drag?.resize?.transformFrame.bounds
     ).toMatchObject({
       height: 60,
       width: 120,
     });
 
-    expect(await editor.commitResizeSelection(session)).toEqual([node.id]);
+    expect(await editor.selection.transform.commitResize(session)).toEqual([
+      node.id,
+    ]);
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 120 });
   });
 
@@ -390,10 +394,10 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.raster.setAspectRatioLocked(node.id, false);
     const frame = editor.getNodeTransformFrame(node.id);
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: {
         x: frame?.bounds.minX ?? 0,
         y: frame?.bounds.minY ?? 0,
@@ -403,7 +407,7 @@ describe("Raster resize", () => {
     });
 
     expect(session).not.toBeNull();
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: {
         x: (frame?.bounds.maxX ?? 0) + 40,
         y: (frame?.bounds.maxY ?? 0) + 10,
@@ -412,13 +416,15 @@ describe("Raster resize", () => {
       preview: true,
     });
     expect(
-      editor.selectionDragPreview?.resize?.transformFrame.bounds
+      editor.selection.preview.drag?.resize?.transformFrame.bounds
     ).toMatchObject({
       height: 90,
       width: 120,
     });
 
-    expect(await editor.commitResizeSelection(session)).toEqual([node.id]);
+    expect(await editor.selection.transform.commitResize(session)).toEqual([
+      node.id,
+    ]);
     expect(editor.getNode(node.id)).toMatchObject({ height: 90, width: 120 });
   });
 

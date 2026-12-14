@@ -100,11 +100,11 @@ const move = (nodeIds: string[], committed: string[], extra = {}) => ({
 });
 
 const dragSelection = (editor: Editor, nodeIds: string[]) => {
-  editor.setSelectedNodes(nodeIds);
+  editor.selection.set(nodeIds);
 
-  const session = editor.beginSelectionDrag({ nodeIds });
+  const session = editor.selection.transform.beginDrag({ nodeIds });
 
-  editor.updateSelectionDrag(session, { delta: { x: 10, y: 5 } });
+  editor.selection.transform.updateDrag(session, { delta: { x: 10, y: 5 } });
 
   return session;
 };
@@ -138,7 +138,7 @@ describe("preview presentation plan", () => {
     expect([...plan.movedPlacedNodeIds].sort()).toEqual(["a", "b", "c"]);
     expect([...plan.affectedLayerIds]).toEqual(["art"]);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
   });
 
   test("a requested group inside another requested group is not a second root", () => {
@@ -171,7 +171,7 @@ describe("preview presentation plan", () => {
       "g",
     ]);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
   });
 
   test("partial coverage keeps the highest fully committed group or falls back to shells", () => {
@@ -205,7 +205,7 @@ describe("preview presentation plan", () => {
       "shell:b",
     ]);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
   });
 
   test("hidden content does not block a group root", () => {
@@ -219,7 +219,7 @@ describe("preview presentation plan", () => {
       "layer:s0",
     ]);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
   });
 
   test("an artboard moves as a layer only when it is dragged itself", () => {
@@ -230,7 +230,7 @@ describe("preview presentation plan", () => {
       "layer:art",
     ]);
 
-    editor.endSelectionDrag(artboardDrag, { cancel: true });
+    editor.selection.transform.endDrag(artboardDrag, { cancel: true });
 
     const contentsDrag = dragSelection(editor, ["s0", "s1", "f"]);
 
@@ -240,7 +240,7 @@ describe("preview presentation plan", () => {
       "shell:f",
     ]);
 
-    editor.endSelectionDrag(contentsDrag, { cancel: true });
+    editor.selection.transform.endDrag(contentsDrag, { cancel: true });
   });
 
   test("resize and rotation previews keep per-shell targets", () => {
@@ -353,12 +353,12 @@ describe("preview presentation plan", () => {
     const session = dragSelection(editor, ["s0", "s1"]);
     const first = editor.getPreviewPresentationPlan();
 
-    editor.updateSelectionDrag(session, { delta: { x: 1, y: 0 } });
+    editor.selection.transform.updateDrag(session, { delta: { x: 1, y: 0 } });
 
     expect(editor.getPreviewPresentationPlan()).toBe(first);
     expect(editor.getRenderTree()).toBe(tree);
 
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.endDrag(session, { cancel: true });
 
     const preview = move(["s0"], ["a", "b", "c"]);
     const warmed = editor.getPreviewPresentationPlan(preview);
@@ -392,7 +392,7 @@ describe("preview presentation plan", () => {
     const s01 = findLayer(items, "s0-1")?.effects ?? null;
     const preview = move(["s0"], ["a", "b", "c"]);
 
-    editor.setSelectionDragPreview(preview);
+    editor.selection.preview.setDrag(preview);
 
     expect(editor.getLayerPreviewEffects("s0", s0)).toBe(s0);
     expect(editor.getLayerPreviewEffects("s0-1", s01)).toBe(s01);
@@ -400,18 +400,18 @@ describe("preview presentation plan", () => {
     // Moving only `a` leaves s0 and s0-1 stationary with moving content.
     const leafMove = move(["a"], ["a"]);
 
-    editor.setSelectionDragPreview(leafMove);
+    editor.selection.preview.setDrag(leafMove);
 
     const widened = editor.getLayerPreviewEffects("s0", s0);
 
     expect(widened).not.toBe(s0);
     expect(widened?.ink.maxX).toBe((s0?.ink.maxX ?? 0) + 512);
 
-    editor.setSelectionDragPreview({ ...leafMove, delta: { x: 20, y: 5 } });
+    editor.selection.preview.setDrag({ ...leafMove, delta: { x: 20, y: 5 } });
 
     expect(editor.getLayerPreviewEffects("s0", s0)).toBe(widened);
 
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
 
     expect(editor.getLayerPreviewEffects("s0", s0)).toBe(s0);
   });
@@ -421,11 +421,13 @@ describe("preview presentation plan", () => {
     const nodesBefore = editor.nodes;
     const cancelled = dragSelection(editor, ["s0"]);
 
-    editor.updateSelectionDrag(cancelled, { delta: { x: 30, y: 0 } });
+    editor.selection.transform.updateDrag(cancelled, {
+      delta: { x: 30, y: 0 },
+    });
 
     expect(editor.nodes).toBe(nodesBefore);
 
-    editor.endSelectionDrag(cancelled, { cancel: true });
+    editor.selection.transform.endDrag(cancelled, { cancel: true });
 
     expect(editor.nodes).toEqual(nodesBefore);
     expect(editor.history.undo()).toBeFalsy();
@@ -433,13 +435,15 @@ describe("preview presentation plan", () => {
     const nodesBeforeCommit = editor.nodes;
     const committed = dragSelection(editor, ["s0"]);
 
-    editor.updateSelectionDrag(committed, { delta: { x: 30, y: 0 } });
+    editor.selection.transform.updateDrag(committed, {
+      delta: { x: 30, y: 0 },
+    });
 
     expect(editor.nodes).toBe(nodesBeforeCommit);
 
-    editor.endSelectionDrag(committed);
+    editor.selection.transform.endDrag(committed);
 
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(
       ["a", "b", "c", "d"].map((nodeId) => editor.getNode(nodeId)?.transform.x)
     ).toEqual([140, 240, 340, 100]);
@@ -471,13 +475,13 @@ describe("preview presentation plan", () => {
     // ...but the group's filter input still changes.
     expect([...plan.affectedLayerIds]).toEqual(["g"]);
 
-    editor.setSelectionDragPreview(preview);
+    editor.selection.preview.setDrag(preview);
 
     expect(
       editor.getLayerPreviewEffects("g", layer)?.ink.maxX
     ).toBeGreaterThanOrEqual((layer?.ink.maxX ?? 0) + 900);
 
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
   });
 
   test("resize ticks with rebuilt membership collections reuse one plan", () => {

@@ -96,7 +96,7 @@ export const createPixelScene = ({
   };
 
   editor.getState().loadNodes([frame, raster]);
-  editor.select(raster.id);
+  editor.selection.select(raster.id);
   return { editor, log };
 };
 

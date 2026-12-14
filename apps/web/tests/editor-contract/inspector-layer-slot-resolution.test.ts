@@ -89,7 +89,7 @@ const load = (nodes: unknown[], selectedNodeIds: string[]) => {
   const editor = new Editor();
 
   editor.getState().loadNodes(nodes as never);
-  editor.setSelectedNodes(selectedNodeIds);
+  editor.selection.set(selectedNodeIds);
 
   return editor;
 };
@@ -168,7 +168,7 @@ describe("inspector layer slot resolution", () => {
     expect(editor.getNode("p2")?.appearance.strokes[0].width).toBe(7);
 
     // A selected child path routes effects to its vector owner.
-    editor.setSelectedNodes(["p1"]);
+    editor.selection.set(["p1"]);
     expect(editor.appearance.effects.get("v-shadow")?.index).toBe(0);
   });
 
@@ -238,14 +238,14 @@ describe("inspector layer slot resolution", () => {
 describe("inspector structure", () => {
   test("value edits leave the inspection structure and layer ids unchanged", () => {
     const editor = load([shape("a", [stroke("s1")])], ["a"]);
-    const before = editor.getSelectionInspection();
+    const before = editor.selection.getInspection();
     const idsBefore = editor.appearance.getLayerIds("strokes");
 
     editor.appearance.updateLayer({ index: 0, list: "strokes" }, { width: 12 });
 
-    expect(editor.getSelectionInspection()).toEqual(before);
+    expect(editor.selection.getInspection()).toEqual(before);
     expect(editor.appearance.getLayerIds("strokes")).toEqual(idsBefore);
-    expect(editor.getSelectionProperty("appearance")?.isMixed).toBe(false);
+    expect(editor.selection.getProperty("appearance")?.isMixed).toBe(false);
   });
 
   test("effects reads share one result until the document changes", () => {

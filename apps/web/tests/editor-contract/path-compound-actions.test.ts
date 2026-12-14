@@ -62,14 +62,14 @@ describe("path compound actions", () => {
     const editor = new Editor();
 
     editor.getState().loadNodes(createPathNodes() as never);
-    editor.setSelectedNodes(["path-1", "path-2"]);
+    editor.selection.set(["path-1", "path-2"]);
 
     expect(editor.canMakeCompoundPath()).toBe(true);
     expect(editor.canReleaseCompoundPath()).toBe(false);
 
     editor.makeCompoundPath();
 
-    const vectorNode = editor.selectedNode;
+    const vectorNode = editor.selection.node;
 
     if (vectorNode?.type !== "vector") {
       throw new Error("Expected a compound vector container.");
@@ -95,7 +95,7 @@ describe("path compound actions", () => {
   test("releases a compound path by unwrapping the container", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createPathNodes() as never);
-    editor.setSelectedNodes(["path-1", "path-2"]);
+    editor.selection.set(["path-1", "path-2"]);
     editor.makeCompoundPath();
 
     expect(editor.canMakeCompoundPath()).toBe(false);
@@ -133,7 +133,7 @@ describe("path compound actions", () => {
     ];
 
     editor.getState().loadNodes(nodes as never);
-    editor.select("vector-1");
+    editor.selection.select("vector-1");
 
     expect(editor.canMakeCompoundPath()).toBe(true);
 
@@ -174,7 +174,7 @@ describe("path compound actions", () => {
     ];
 
     editor.getState().loadNodes(nodes as never);
-    editor.setSelectedNodes(["vector-1-path-1"]);
+    editor.selection.set(["vector-1-path-1"]);
 
     expect(editor.canMakeCompoundPath(["vector-1-path-1"])).toBe(false);
     expect(editor.makeCompoundPath(["vector-1-path-1"])).toBe(false);
@@ -204,7 +204,7 @@ describe("path compound actions", () => {
     ];
 
     editor.getState().loadNodes(nodes as never);
-    editor.select("vector-1");
+    editor.selection.select("vector-1");
     editor.makeCompoundPath();
 
     expect(editor.getNode("vector-1")?.pathComposition).toBe("unite");
@@ -226,10 +226,10 @@ describe("path compound actions", () => {
         createPathNode("path-1", "root", 200),
         createPathNode("path-2", "root", 420),
       ] as never);
-    editor.setSelectedNodes(["path-1", "path-2"]);
+    editor.selection.set(["path-1", "path-2"]);
     editor.uniteSelection();
 
-    const vectorNode = editor.selectedNode;
+    const vectorNode = editor.selection.node;
 
     if (vectorNode?.type !== "vector") {
       throw new Error("Expected a boolean result vector.");

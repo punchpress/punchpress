@@ -27,7 +27,7 @@ export const largeSvgResizeBenchmark: PerformanceBenchmarkDefinition = {
     recordLargeSvgStats(editor);
 
     const { bounds, rootId } = getRootSelectionBounds(editor);
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: bounds.minX, y: bounds.minY },
       direction: [1, 1],
       nodeIds: [rootId],
@@ -44,10 +44,10 @@ export const largeSvgResizeBenchmark: PerformanceBenchmarkDefinition = {
       const wave = Math.sin(progress * Math.PI * 2);
       const scale = 1 + wave * 0.08;
 
-      editor.updateResizeSelection(session, { scale });
+      editor.selection.transform.updateResize(session, { scale });
     }
 
-    void editor.commitResizeSelection(session);
+    void editor.selection.transform.commitResize(session);
   },
   usesScratchDocument: true,
 };
@@ -73,7 +73,7 @@ export const largeSvgRotateBenchmark: PerformanceBenchmarkDefinition = {
     recordLargeSvgStats(editor);
 
     const { rootId } = getRootSelectionBounds(editor);
-    const session = editor.beginRotateSelection({
+    const session = editor.selection.transform.beginRotate({
       nodeIds: [rootId],
     });
 
@@ -87,10 +87,12 @@ export const largeSvgRotateBenchmark: PerformanceBenchmarkDefinition = {
       const progress = index / Math.max(1, options.frames - 1);
       const wave = Math.sin(progress * Math.PI * 2);
 
-      editor.updateRotateSelection(session, { deltaRotation: wave * 28 });
+      editor.selection.transform.updateRotate(session, {
+        deltaRotation: wave * 28,
+      });
     }
 
-    editor.commitRotateSelection(session);
+    editor.selection.transform.commitRotate(session);
   },
   usesScratchDocument: true,
 };
@@ -117,7 +119,7 @@ export const largeSvgSelectionColorBenchmark: PerformanceBenchmarkDefinition = {
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
     const selectionColor = getBenchmarkSelectionColor(editor);
-    const session = editor.beginSelectionColorChange(selectionColor.id);
+    const session = editor.selection.colors.beginChange(selectionColor.id);
 
     if (!session) {
       throw new Error("Unable to begin large SVG selection color session.");
@@ -131,11 +133,11 @@ export const largeSvgSelectionColorBenchmark: PerformanceBenchmarkDefinition = {
         .padStart(2, "0");
       nextColor = `#${red}99b8`;
 
-      editor.updateSelectionColorChange(session, nextColor);
+      editor.selection.colors.updateChange(session, nextColor);
       await waitForFrame();
     }
 
-    editor.commitSelectionColorChange(session, nextColor);
+    editor.selection.colors.commitChange(session, nextColor);
   },
   usesScratchDocument: true,
 };

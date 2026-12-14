@@ -109,7 +109,7 @@ export const setupLargeSvgDocument = async (
   }
 
   if (selectRoot) {
-    editor.setSelectedNodes([rootId]);
+    editor.selection.set([rootId]);
   }
 
   positionViewport(editor, viewport);
@@ -117,7 +117,7 @@ export const setupLargeSvgDocument = async (
 };
 
 export const getRootSelectionBounds = (editor: Editor) => {
-  const rootId = editor.selectedNodeIds[0];
+  const rootId = editor.selection.ids[0];
   const frame = rootId ? editor.getSelectionTransformFrame([rootId], {}) : null;
   if (!(rootId && frame?.bounds)) {
     throw new Error("Unable to find large SVG transform bounds.");
@@ -126,7 +126,7 @@ export const getRootSelectionBounds = (editor: Editor) => {
 };
 
 export const getBenchmarkSelectionColor = (editor: Editor) => {
-  const selectionColor = editor.getSelectionProperties().selectionColors[0];
+  const selectionColor = editor.selection.getProperties().selectionColors[0];
 
   if (!selectionColor) {
     throw new Error("Large SVG benchmark did not expose selection colors.");

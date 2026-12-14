@@ -30,11 +30,11 @@ export const deleteNode = (editor: Editor, nodeId: string) => {
 export const duplicate = (editor: Editor, nodeId?: string | null) => {
   editor.finishEditingIfNeeded();
   if (!nodeId || isSelected(editor, nodeId)) {
-    if (editor.selectedNodeIds.length === 0) {
+    if (editor.selection.ids.length === 0) {
       return;
     }
 
-    duplicateClipboardContent(editor, editor.selectedNodeIds);
+    duplicateClipboardContent(editor, editor.selection.ids);
     return;
   }
 
@@ -44,11 +44,11 @@ export const duplicate = (editor: Editor, nodeId?: string | null) => {
 export const duplicateForDrag = (editor: Editor, nodeId?: string | null) => {
   editor.finishEditingIfNeeded();
   if (!nodeId || isSelected(editor, nodeId)) {
-    if (editor.selectedNodeIds.length === 0) {
+    if (editor.selection.ids.length === 0) {
       return;
     }
 
-    duplicateClipboardContent(editor, editor.selectedNodeIds, {
+    duplicateClipboardContent(editor, editor.selection.ids, {
       offset: { x: 0, y: 0 },
     });
     return;
@@ -62,7 +62,7 @@ export const duplicateForDrag = (editor: Editor, nodeId?: string | null) => {
 export const groupSelected = (editor: Editor) => {
   measurePerf(PERF_SPANS.documentGroupApply, () => {
     editor.finishEditingIfNeeded();
-    if (editor.selectedNodeIds.length < 2) {
+    if (editor.selection.ids.length < 2) {
       return;
     }
 
@@ -76,7 +76,7 @@ export const ungroup = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentUngroupApply, () => {
     editor.finishEditingIfNeeded();
     const targetNodeId =
-      nodeId && editor.isGroupNode(nodeId) ? nodeId : editor.selectedNodeId;
+      nodeId && editor.isGroupNode(nodeId) ? nodeId : editor.selection.id;
 
     if (!(targetNodeId && editor.isGroupNode(targetNodeId))) {
       return;
@@ -190,9 +190,9 @@ export const sendToBack = (editor: Editor, nodeId?: string | null) => {
     editor.finishEditingIfNeeded();
     if (
       !nodeId ||
-      (isSelected(editor, nodeId) && editor.selectedNodeIds.length > 1)
+      (isSelected(editor, nodeId) && editor.selection.ids.length > 1)
     ) {
-      if (editor.selectedNodeIds.length === 0) {
+      if (editor.selection.ids.length === 0) {
         return;
       }
 
@@ -270,9 +270,9 @@ export const bringToFront = (editor: Editor, nodeId?: string | null) => {
     editor.finishEditingIfNeeded();
     if (
       !nodeId ||
-      (isSelected(editor, nodeId) && editor.selectedNodeIds.length > 1)
+      (isSelected(editor, nodeId) && editor.selection.ids.length > 1)
     ) {
-      if (editor.selectedNodeIds.length === 0) {
+      if (editor.selection.ids.length === 0) {
         return;
       }
 

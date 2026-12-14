@@ -21,7 +21,9 @@ describe("Editor.rotateSelectionBy", () => {
     const beforeNode = getDebugNode(beforeDump, nodeId);
     const beforeCenter = getFrameCenter(beforeNode);
 
-    const rotatedNodeIds = editor.rotateSelectionBy({ deltaRotation: 30 });
+    const rotatedNodeIds = editor.selection.transform.rotateBy({
+      deltaRotation: 30,
+    });
 
     const afterDump = editor.getDebugDump();
     const afterNode = getDebugNode(afterDump, nodeId);
@@ -49,14 +51,16 @@ describe("Editor.rotateSelectionBy", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
 
     const beforeDump = editor.getDebugDump();
     const beforeFirst = getDebugNode(beforeDump, firstNodeId);
     const beforeSecond = getDebugNode(beforeDump, secondNodeId);
     const selectionCenter = getCombinedCenter(beforeFirst, beforeSecond);
 
-    const rotatedNodeIds = editor.rotateSelectionBy({ deltaRotation: 30 });
+    const rotatedNodeIds = editor.selection.transform.rotateBy({
+      deltaRotation: 30,
+    });
 
     const afterDump = editor.getDebugDump();
     const afterFirst = getDebugNode(afterDump, firstNodeId);
@@ -103,33 +107,35 @@ describe("Editor.rotateSelectionBy", () => {
       y: 520,
     });
 
-    editor.setSelectedNodes([firstNodeId, secondNodeId]);
+    editor.selection.set([firstNodeId, secondNodeId]);
     editor.groupSelected();
 
-    const groupNodeId = editor.selectedNodeId;
+    const groupNodeId = editor.selection.id;
     expect(groupNodeId).toBeTruthy();
 
     const beforeFirst = getDebugNode(editor.getDebugDump(), firstNodeId);
-    const session = editor.beginRotateSelection({ nodeId: groupNodeId });
+    const session = editor.selection.transform.beginRotate({
+      nodeId: groupNodeId,
+    });
 
     expect(session).toBeTruthy();
 
-    const previewNodeIds = editor.updateRotateSelection(session, {
+    const previewNodeIds = editor.selection.transform.updateRotate(session, {
       deltaRotation: 24,
     });
     const duringFirst = getDebugNode(editor.getDebugDump(), firstNodeId);
 
     expect(previewNodeIds).toEqual([groupNodeId]);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(
       duringFirst.transform.rotation - beforeFirst.transform.rotation
     ).toBeCloseTo(24, 6);
 
-    const committedNodeIds = editor.commitRotateSelection(session);
+    const committedNodeIds = editor.selection.transform.commitRotate(session);
     const afterFirst = getDebugNode(editor.getDebugDump(), firstNodeId);
 
     expect(committedNodeIds).toEqual([firstNodeId, secondNodeId]);
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(
       afterFirst.transform.rotation - duringFirst.transform.rotation
     ).toBeCloseTo(0, 6);
@@ -174,10 +180,12 @@ describe("Editor.rotateSelectionBy", () => {
         bounds: { maxX: 80, maxY: 40, minX: -80, minY: -40 },
       }),
     ]);
-    editor.setSelectedNodes([rootGroupId]);
+    editor.selection.set([rootGroupId]);
 
     const deltaRotation = 30;
-    const session = editor.beginRotateSelection({ nodeId: rootGroupId });
+    const session = editor.selection.transform.beginRotate({
+      nodeId: rootGroupId,
+    });
 
     expect(session).toBeTruthy();
 
@@ -198,8 +206,8 @@ describe("Editor.rotateSelectionBy", () => {
       deltaRotation
     );
 
-    editor.updateRotateSelection(session, { deltaRotation });
-    editor.commitRotateSelection(session);
+    editor.selection.transform.updateRotate(session, { deltaRotation });
+    editor.selection.transform.commitRotate(session);
 
     const afterBackgroundCenter = getComposedNodeFrameCenter(
       editor,
@@ -231,11 +239,11 @@ const createTextNode = (editor, { text, x, y }) => {
   editor.setEditingText(text);
   editor.finalizeEditing();
 
-  if (!editor.selectedNodeId) {
+  if (!editor.selection.id) {
     throw new Error("Expected a selected node after creating text");
   }
 
-  return editor.selectedNodeId;
+  return editor.selection.id;
 };
 
 const createPathNode = ({ bounds, fill, id, parentId, transform }) => {

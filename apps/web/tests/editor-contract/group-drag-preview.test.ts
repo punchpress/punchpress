@@ -70,18 +70,18 @@ describe("group drag preview", () => {
     const editor = loadStackScene();
     const nodesBefore = editor.nodes;
 
-    editor.setSelectedNodes(["s0", "f"]);
+    editor.selection.set(["s0", "f"]);
 
-    const session = editor.beginSelectionDrag({
-      nodeIds: editor.selectedNodeIds,
+    const session = editor.selection.transform.beginDrag({
+      nodeIds: editor.selection.ids,
     });
 
-    editor.updateSelectionDrag(session, { delta: { x: 40, y: 40 } });
-    editor.endSelectionDrag(session, { cancel: true });
+    editor.selection.transform.updateDrag(session, { delta: { x: 40, y: 40 } });
+    editor.selection.transform.endDrag(session, { cancel: true });
 
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(editor.nodes).toEqual(nodesBefore);
-    expect(editor.selectedNodeIds).toEqual(["s0", "f"]);
+    expect(editor.selection.ids).toEqual(["s0", "f"]);
     expect(editor.history.undo()).toBeFalsy();
   });
 
@@ -91,20 +91,22 @@ describe("group drag preview", () => {
     const before = getPositions(editor, leafIds);
     const nodesBefore = editor.nodes;
 
-    editor.setSelectedNodes(["s0", "s1", "f"]);
+    editor.selection.set(["s0", "s1", "f"]);
 
-    const session = editor.beginSelectionDrag({
-      nodeIds: editor.selectedNodeIds,
+    const session = editor.selection.transform.beginDrag({
+      nodeIds: editor.selection.ids,
     });
 
-    editor.updateSelectionDrag(session, { delta: { x: 10, y: 0 } });
-    editor.updateSelectionDrag(session, { delta: { x: 15, y: -20 } });
+    editor.selection.transform.updateDrag(session, { delta: { x: 10, y: 0 } });
+    editor.selection.transform.updateDrag(session, {
+      delta: { x: 15, y: -20 },
+    });
 
     expect(editor.nodes).toBe(nodesBefore);
 
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
 
-    expect(editor.selectionDragPreview).toBeNull();
+    expect(editor.selection.preview.drag).toBeNull();
     expect(getPositions(editor, leafIds)).toEqual(
       before.map(([nodeId, x, y]) => [
         nodeId,
@@ -113,7 +115,7 @@ describe("group drag preview", () => {
       ])
     );
     expect(editor.getNode("g")?.transform.x).toBe(3000);
-    expect(editor.selectedNodeIds).toEqual(["s0", "s1", "f"]);
+    expect(editor.selection.ids).toEqual(["s0", "s1", "f"]);
 
     editor.history.undo();
 

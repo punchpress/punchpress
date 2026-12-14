@@ -52,7 +52,7 @@ const groupsCache = new WeakMap<
 export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
   const activeTool = editor.activeTool;
 
-  if (!SELECTING_TOOLS.has(activeTool) || editor.selectedNodeIds.length === 0) {
+  if (!SELECTING_TOOLS.has(activeTool) || editor.selection.ids.length === 0) {
     return EMPTY_GROUPS;
   }
 
@@ -87,7 +87,7 @@ export const getSelectionOptions = (editor: Editor): OptionGroup[] => {
 };
 
 export const getFillColorState = (editor: Editor): OptionState | null => {
-  const nodeIds = getAppearanceTargetNodeIds(editor, editor.selectedNodeIds);
+  const nodeIds = getAppearanceTargetNodeIds(editor, editor.selection.ids);
   const fills = nodeIds.map((nodeId) => {
     return getNodeAppearance(editor.getNode(nodeId)).fills[0];
   });
@@ -140,7 +140,7 @@ const getPropertyOptionState = (
 };
 
 const getCornerRadiusMax = (editor: Editor) => {
-  const maxes = editor.selectedNodes
+  const maxes = editor.selection.nodes
     .map((node: NodeDocument) => getShapeCornerRadiusSummary(node)?.max)
     .filter(
       (max: number | undefined): max is number => typeof max === "number"

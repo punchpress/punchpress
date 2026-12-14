@@ -194,7 +194,7 @@ test(
     );
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.select("compound");
+      editor?.selection.select("compound");
       editor?.appearance.masks.add("reveal");
       editor?.appearance.masks.view("compound");
     });

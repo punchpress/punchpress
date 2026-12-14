@@ -98,7 +98,7 @@ describe("path point move selection", () => {
     const [containerNode, pathNode] = createVectorNodes();
 
     editor.getState().loadNodes([containerNode, pathNode]);
-    editor.select(containerNode.id);
+    editor.selection.select(containerNode.id);
     editor.startPathEditing(containerNode.id);
     editor.setPathEditingPoints([
       {
@@ -148,7 +148,7 @@ describe("path point move selection", () => {
     const [containerNode, pathNode] = createVectorNodes();
 
     editor.getState().loadNodes([containerNode, pathNode]);
-    editor.select(containerNode.id);
+    editor.selection.select(containerNode.id);
     editor.startPathEditing(containerNode.id);
     editor.setPathEditingPoints([
       {
@@ -191,7 +191,7 @@ describe("path point move selection", () => {
     const [containerNode, pathNode] = createVectorNodes();
 
     editor.getState().loadNodes([containerNode, pathNode]);
-    editor.select(containerNode.id);
+    editor.selection.select(containerNode.id);
     editor.startPathEditing(containerNode.id);
     editor.setPathEditingPoints([
       {

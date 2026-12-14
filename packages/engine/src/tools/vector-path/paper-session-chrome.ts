@@ -96,7 +96,7 @@ export const createPaperSessionChromeController = ({
 
   const setActiveCursorCompanionLabel = (text: string | null) => {
     host.setActiveCursorCompanionLabel(text);
-    editor.notifyInteractionPreviewChanged();
+    editor.selection.preview.notifyInteractionChanged();
   };
 
   const getLocalPoint = (point: paper.Point) => {

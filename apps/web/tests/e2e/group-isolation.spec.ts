@@ -141,9 +141,13 @@ for (const [label, fillerCount] of [
         const editor = window.__PUNCHPRESS_EDITOR__;
         const holder = window as never as { dragSession: unknown };
 
-        editor?.setSelectedNodes(["g"]);
-        holder.dragSession = editor?.beginSelectionDrag({ nodeIds: ["g"] });
-        editor?.updateSelectionDrag(holder.dragSession, { delta: step });
+        editor?.selection.set(["g"]);
+        holder.dragSession = editor?.selection.transform.beginDrag({
+          nodeIds: ["g"],
+        });
+        editor?.selection.transform.updateDrag(holder.dragSession, {
+          delta: step,
+        });
       }, delta);
 
       const [movedLeft, movedOverlap, movedRight] = await sampleCanvas(

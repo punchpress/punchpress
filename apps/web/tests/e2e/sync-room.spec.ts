@@ -41,7 +41,7 @@ const runRoomScenario = async (
   const adaNode = await ada.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     editor.addShapeNode({ x: -500, y: 400 }, "star");
-    return editor.selectedNodeId as string;
+    return editor.selection.id as string;
   });
   await expect.poll(() => nodeExists(grace, adaNode)).toBe(true);
   await Promise.all([ada, grace].map((page) => focusNodes(page, [adaNode])));
@@ -162,7 +162,7 @@ const paintAcross = (page: Page, nodeId: string) =>
     const editor = window.__PUNCHPRESS_EDITOR__;
     const bounds = editor.getNodeWorldBounds(id);
     const y = (bounds.minY + bounds.maxY) / 2;
-    editor.select(id);
+    editor.selection.select(id);
     editor.setActiveTool("brush");
     editor.setBrushSettings(
       { hardness: 1, opacity: 1, size: 40, spacing: 0 },

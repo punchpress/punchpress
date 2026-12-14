@@ -120,7 +120,7 @@ export const selectNodeTool = async (page) => {
 /** For specs asserting exact drag distances that snapping would adjust. */
 export const disableSnapping = (page) => {
   return page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.setSnapping(false);
+    window.__PUNCHPRESS_EDITOR__?.selection.setSnapping(false);
   });
 };
 

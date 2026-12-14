@@ -46,12 +46,12 @@ export const QuickActionsCard = () => {
     {
       icon: FlipHorizontalIcon,
       label: "Flip horizontal",
-      run: () => editor.flip("horizontal"),
+      run: () => editor.selection.transform.flip("horizontal"),
     },
     {
       icon: FlipVerticalIcon,
       label: "Flip vertical",
-      run: () => editor.flip("vertical"),
+      run: () => editor.selection.transform.flip("vertical"),
     },
   ].filter((action): action is NonNullable<typeof action> => action !== null);
 

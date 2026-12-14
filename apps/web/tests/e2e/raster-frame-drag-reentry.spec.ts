@@ -74,7 +74,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.select("frame");
+      editor?.selection.select("frame");
       editor?.setActiveTool("brush");
       editor?.setBrushSettings(
         {
@@ -136,7 +136,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.setActiveTool("pointer");
-      editor?.select(nodeId);
+      editor?.selection.select(nodeId);
       return new Promise<void>((resolve) =>
         requestAnimationFrame(() => resolve())
       );
@@ -261,7 +261,9 @@ test(
       ] as never)
     );
     await resetViewport(page);
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("raster"));
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.selection.select("raster")
+    );
 
     const rasterCanvas = page.locator(
       '[data-node-id="raster"] [data-testid="raster-resident-canvas"] canvas'
@@ -406,7 +408,9 @@ test(
       ] as never)
     );
     await resetViewport(page);
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.select("raster"));
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.selection.select("raster")
+    );
 
     const moveable = page.locator(".canvas-single-selection");
     const rasterCanvas = page.locator(

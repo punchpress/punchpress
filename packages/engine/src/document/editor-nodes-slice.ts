@@ -145,7 +145,7 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
   },
 
   deleteSelected() {
-    for (const nodeId of this.selectedNodeIds) {
+    for (const nodeId of this.selection.ids) {
       this.raster.cancelResize(nodeId);
     }
     deleteEditorSelected(this);
@@ -173,23 +173,23 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
   },
 
   setSelectedText(text) {
-    if (!this.selectedNode) {
+    if (!this.selection.node) {
       return null;
     }
 
     updateEditorSelectedNode(this, { text });
-    return this.selectedNodeId;
+    return this.selection.id;
   },
 
   setSelectedFont(font) {
-    if (!this.selectedNode) {
+    if (!this.selection.node) {
       return null;
     }
 
     updateEditorSelectedNode(this, {
       font: createLocalFontDescriptor(font),
     });
-    return this.selectedNodeId;
+    return this.selection.id;
   },
 
   setNodeOrder(nodeIds, parentId) {

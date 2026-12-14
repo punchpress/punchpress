@@ -15,7 +15,7 @@ export const useSelectionScreenBounds = (): ScreenBounds | null => {
   const subscribe = useCallback(
     (listener: () => void) => {
       const unsubscribeChange = editor.subscribe(listener);
-      const unsubscribeDrag = editor.subscribeSelectionDragPreview(listener);
+      const unsubscribeDrag = editor.selection.preview.subscribeDrag(listener);
 
       return () => {
         unsubscribeChange();
@@ -35,8 +35,8 @@ export const useSelectionScreenBounds = (): ScreenBounds | null => {
 
 const readSelectionScreenBounds = (editor: Editor): ScreenBounds | null => {
   const bounds =
-    editor.selectedNodeIds.length > 0
-      ? editor.getSelectionPreviewBounds()
+    editor.selection.ids.length > 0
+      ? editor.selection.getPreviewBounds()
       : null;
   const host = editor.hostRef;
   const container = editor.getContainer();

@@ -115,7 +115,7 @@ const loadVectorEditor = (contours, asPath = false) => {
     : createVectorNode(contours);
 
   editor.getState().loadNodes([node]);
-  editor.select(node.id);
+  editor.selection.select(node.id);
   editor.startPathEditing(node.id);
 
   return { editor, node };
@@ -293,7 +293,7 @@ describe("vector path topology", () => {
     const editor = new Editor();
     const node = { ...createPathNode(first), contours: [first, second] };
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     expect(

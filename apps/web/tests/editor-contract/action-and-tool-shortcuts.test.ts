@@ -54,12 +54,12 @@ const ACTION_COMMANDS = [
   "bringToFront",
   "deleteSelected",
   "duplicate",
-  "flip",
   "groupSelected",
   "history.redo",
   "history.undo",
+  "selection.toggleSnapping",
+  "selection.transform.flip",
   "sendToBack",
-  "toggleSnapping",
   "ungroup",
 ] as const;
 
@@ -92,7 +92,7 @@ describe("action and tool shortcuts", () => {
       { ...createDefaultShapeNode("polygon"), height: 50, id: "a", width: 50 },
       { ...createDefaultShapeNode("polygon"), height: 50, id: "b", width: 50 },
     ] as never);
-    editor.setSelectedNodes(["a", "b"]);
+    editor.selection.set(["a", "b"]);
     editor.focus();
     const calls = recordCommands(editor);
     const reached = ACTIONS.map((action) => {
@@ -111,9 +111,21 @@ describe("action and tool shortcuts", () => {
       ["ungroup", "ungroup", "ungroup"],
       ["bring-to-front", "bringToFront", "bringToFront"],
       ["send-to-back", "sendToBack", "sendToBack"],
-      ["flip-horizontal", "flip:horizontal", "flip:horizontal"],
-      ["flip-vertical", "flip:vertical", "flip:vertical"],
-      ["toggle-snapping", "toggleSnapping", "toggleSnapping"],
+      [
+        "flip-horizontal",
+        "selection.transform.flip:horizontal",
+        "selection.transform.flip:horizontal",
+      ],
+      [
+        "flip-vertical",
+        "selection.transform.flip:vertical",
+        "selection.transform.flip:vertical",
+      ],
+      [
+        "toggle-snapping",
+        "selection.toggleSnapping",
+        "selection.toggleSnapping",
+      ],
     ]);
   });
 

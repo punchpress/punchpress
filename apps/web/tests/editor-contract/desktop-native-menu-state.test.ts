@@ -32,7 +32,7 @@ describe("desktop native menu state", () => {
     const shapeNode = createShapeNode("shape-node");
 
     editor.getState().loadNodes([shapeNode]);
-    editor.select(shapeNode.id);
+    editor.selection.select(shapeNode.id);
 
     expect(getDesktopAppMenuState(editor, [shapeNode.id])).toEqual({
       canDelete: true,
@@ -183,7 +183,7 @@ describe("desktop native menu state", () => {
       },
     ] as never);
 
-    editor.select("vector-node");
+    editor.selection.select("vector-node");
 
     expect(getDesktopAppMenuState(editor, ["vector-node"])).toMatchObject({
       compoundOperation: null,
@@ -217,9 +217,7 @@ describe("desktop native menu state", () => {
 
     editor.startPathEditing("vector-node");
 
-    expect(
-      getDesktopAppMenuState(editor, editor.selectedNodeIds)
-    ).toMatchObject({
+    expect(getDesktopAppMenuState(editor, editor.selection.ids)).toMatchObject({
       compoundOperation: {
         enabled: true,
         isMixed: false,

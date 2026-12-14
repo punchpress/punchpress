@@ -31,7 +31,7 @@ export const getResizePreviewNode = (
   editor: Editor,
   nodeId: string
 ): EditorNode | null => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
   const nodeUpdate = resize?.nodeUpdate;
   const node = editor.getNode(nodeId);
@@ -71,7 +71,9 @@ export const selectNodeArtState = (
       width: 0,
     };
   const fallbackText = editor.getTextFallbackPreview(node, geometry);
-  const paintNode = previewNode ? node : editor.getPaintNode(nodeId) || node;
+  const paintNode = previewNode
+    ? node
+    : editor.selection.colors.getPaintNode(nodeId) || node;
 
   return {
     bbox,

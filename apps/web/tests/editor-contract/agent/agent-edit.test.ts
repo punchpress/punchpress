@@ -135,7 +135,7 @@ describe("agent edit", () => {
   test("agent writes stay off the person's undo history", async () => {
     const { call, editor } = setup();
     editor.addShapeNode({ x: 0, y: 0 }, "star");
-    const personShapeId = editor.selectedNodeId;
+    const personShapeId = editor.selection.id;
 
     await call("edit", {
       ops: [{ op: "create", node: { type: "frame", id: "f" } }],

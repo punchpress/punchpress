@@ -27,7 +27,7 @@ const loadScene = async (
     sceneOptions
   );
 
-  editor.clearSelection();
+  editor.selection.clear();
   return scene;
 };
 

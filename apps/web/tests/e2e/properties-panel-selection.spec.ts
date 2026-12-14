@@ -15,7 +15,7 @@ const MAX_TEXT_PREFIX_REGEX = /^Max/;
 
 const selectNodes = (page, nodeIds) => {
   return page.evaluate((nextNodeIds) => {
-    window.__PUNCHPRESS_EDITOR__?.setSelectedNodes(nextNodeIds);
+    window.__PUNCHPRESS_EDITOR__?.selection.set(nextNodeIds);
   }, nodeIds);
 };
 

@@ -117,7 +117,7 @@ export const getCanvasInteractionNodeId = (
   if (
     !(
       activeTool === "node" ||
-      editor.focusedGroupId ||
+      editor.selection.focusedGroupId ||
       editor.pathEditingNodeId
     ) &&
     (node?.type === "group" || node?.type === "vector")
@@ -159,7 +159,7 @@ export const clearSelectionFromUnpaintedNodeHit = ({
 
   event.preventDefault();
   event.stopPropagation();
-  editor.clearSelection();
+  editor.selection.clear();
 
   return true;
 };

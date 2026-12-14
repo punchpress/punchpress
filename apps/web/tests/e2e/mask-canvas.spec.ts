@@ -41,7 +41,7 @@ const image = (
 const open = async (page: Page, nodes: unknown[]) => {
   await gotoEditor(page);
   await loadDocument(page, createPunchFileFromNodes(nodes as never));
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.setSelectedNodes([]));
+  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
   await setViewport(page, { x: -260, y: -200, zoom: 1 });
 };
 
@@ -96,7 +96,7 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.select("photo");
+      editor?.selection.select("photo");
       editor?.appearance.masks.add("hide");
       editor?.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
     });
@@ -421,7 +421,7 @@ test(
     const [background] = await readCanvas(page, [[300, 300]]);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
+      window.__PUNCHPRESS_EDITOR__?.selection.preview.setDrag({
         delta: { x: 30, y: 0 },
         effectiveNodeIdSet: new Set(["photo"]),
         nodeIdSet: new Set(["photo"]),
@@ -476,7 +476,7 @@ test(
     const [background] = await readCanvas(page, [[300, 300]]);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setSelectionDragPreview({
+      window.__PUNCHPRESS_EDITOR__?.selection.preview.setDrag({
         effectiveNodeIdSet: new Set(["photo"]),
         nodeIdSet: new Set(["art", "photo"]),
         nodeIds: ["art"],
@@ -588,7 +588,7 @@ test(
     await page.evaluate(() => {
       window.__PUNCHPRESS_PERF__?.setHudOpen(true);
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.select("group");
+      editor?.selection.select("group");
       editor?.appearance.masks.add("hide");
       editor?.appearance.masks.set({ density: 0.5 }, "group");
     });

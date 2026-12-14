@@ -114,7 +114,7 @@ const setupPathPointDrag = async ({
   waitForFrames: (count: number) => Promise<void>;
 }) => {
   editor.setActiveTool("node");
-  editor.setSelectedNodes([nodeId]);
+  editor.selection.set([nodeId]);
 
   if (!editor.startPathEditing(nodeId)) {
     throw new Error(`Unable to start path editing for ${nodeId}.`);

@@ -196,7 +196,7 @@ describe("canvas overlay state queries", () => {
     const editor = createEditor();
 
     editor.getState().loadNodes([createPathNode("path-1")]);
-    editor.select("path-1");
+    editor.selection.select("path-1");
 
     expect(editor.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
@@ -211,7 +211,7 @@ describe("canvas overlay state queries", () => {
     const editor = createEditor();
 
     editor.getState().loadNodes([createPathNode("path-1")]);
-    editor.select("path-1");
+    editor.selection.select("path-1");
     editor.startPathEditing("path-1");
 
     expect(editor.getCanvasTransformOverlayState()).toBeNull();
@@ -223,7 +223,7 @@ describe("canvas overlay state queries", () => {
 
     editor.getState().loadNodes([node]);
     mockCircleGuideGeometry(editor, node);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     expect(editor.startPathEditing(node.id)).toBe(true);
     editor.setActiveTool("node");
 
@@ -244,7 +244,7 @@ describe("canvas overlay state queries", () => {
         createPathNode("path-1", 200, 160),
         createPathNode("path-2", 420, 200),
       ]);
-    editor.setSelectedNodes(["path-1", "path-2"]);
+    editor.selection.set(["path-1", "path-2"]);
 
     expect(editor.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
@@ -264,7 +264,7 @@ describe("canvas overlay state queries", () => {
         createArtboardNode("artboard-1", 0, 0),
         createPathNode("path-1", 420, 200),
       ]);
-    editor.setSelectedNodes(["artboard-1", "path-1"]);
+    editor.selection.set(["artboard-1", "path-1"]);
 
     expect(editor.getCanvasTransformOverlayState()).toMatchObject({
       isDraggable: true,
@@ -359,7 +359,7 @@ describe("canvas overlay state queries", () => {
 
     editor.getState().loadNodes([node]);
     mockCircleGuideGeometry(editor, node);
-    editor.select(node.id);
+    editor.selection.select(node.id);
 
     const overlayState = editor.getTextPathOverlayState();
 
@@ -373,7 +373,7 @@ describe("canvas overlay state queries", () => {
     const editor = createEditor();
 
     editor.getState().loadNodes([createPlainTextNode()]);
-    editor.select("text-node");
+    editor.selection.select("text-node");
 
     expect(editor.getTextPathOverlayState()).toBeNull();
   });
@@ -382,7 +382,7 @@ describe("canvas overlay state queries", () => {
     const editor = createEditor();
 
     editor.getState().loadNodes([createPathNode("path-1")]);
-    editor.select("path-1");
+    editor.selection.select("path-1");
     editor.startPathEditing("path-1");
 
     const overlayState = editor.getVectorPathOverlayState();

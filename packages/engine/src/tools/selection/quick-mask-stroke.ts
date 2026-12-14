@@ -49,7 +49,7 @@ export const beginQuickMaskStroke = (
   const paint = (dabs: readonly RasterDab[]) => {
     if (dabs.length > 0) {
       paintQuickMaskDabs(stroke.buffer, dabs, value);
-      editor.notifyInteractionPreviewChanged();
+      editor.selection.preview.notifyInteractionChanged();
     }
   };
   let active = true;

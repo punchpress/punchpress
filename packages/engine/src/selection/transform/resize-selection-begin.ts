@@ -187,7 +187,7 @@ const beginResizeSelectionMeasured = (
     (nodeId
       ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
       : null) ||
-    editor.selectedNodeIds;
+    editor.selection.ids;
   const resolvedNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
   const includesContainerSelection = requestedNodeIds.some((currentNodeId) => {
     return isContainerNode(editor.getNode(currentNodeId));
@@ -219,7 +219,7 @@ const beginResizeSelectionMeasured = (
     return singleNodeSession;
   }
 
-  const selectionBounds = editor.getSelectionBounds(requestedNodeIds);
+  const selectionBounds = editor.selection.getBounds(requestedNodeIds);
   const baseNodes = new Map<string, BaseNodeWithBBox>();
 
   for (const resolvedNodeId of resolvedNodeIds) {

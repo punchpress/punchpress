@@ -42,7 +42,7 @@ const getVectorRenderPreview = (
   editor: Editor,
   childPathNodes: readonly PathNodeDocument[]
 ): VectorRenderPreview | null => {
-  const preview = editor.selectionDragPreview;
+  const preview = editor.selection.preview.drag;
   const previewNodeIds = preview?.nodeIds;
 
   if (!(preview?.delta && previewNodeIds && previewNodeIds.length > 0)) {

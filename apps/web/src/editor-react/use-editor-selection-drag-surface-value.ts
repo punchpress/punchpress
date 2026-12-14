@@ -10,8 +10,8 @@ export const useEditorSelectionDragSurfaceValue = <Value>(
   const editor = useEditor();
 
   useSyncExternalStore(
-    (listener: () => void) => editor.subscribeSelectionDragPreview(listener),
-    () => editor.getSelectionDragPreviewRevision(),
+    (listener: () => void) => editor.selection.preview.subscribeDrag(listener),
+    () => editor.selection.preview.getDragRevision(),
     () => 0
   );
 

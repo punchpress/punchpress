@@ -35,7 +35,7 @@ describe("Pixel Selection delete and fill", () => {
         visible: true,
       },
     ]);
-    editor.select("empty");
+    editor.selection.select("empty");
     editor.pixelSelection.selectRect(SELECTION);
 
     pressKey(editor, "Delete");

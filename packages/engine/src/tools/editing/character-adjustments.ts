@@ -138,7 +138,7 @@ const getEditingIndexes = (editor: Editor, key: CharacterStyleKey) => {
 };
 
 const getSelectedTextNodes = (editor: Editor): TextNodeDocument[] => {
-  return editor.selectedNodeIds
+  return editor.selection.ids
     .map((nodeId: string) => editor.getNode(nodeId))
     .filter((node: NodeDocument | null): node is TextNodeDocument =>
       isTextNode(node)

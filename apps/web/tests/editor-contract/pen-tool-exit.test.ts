@@ -9,7 +9,7 @@ describe("leaving Pen path editing", () => {
     clickPen(editor, { x: 260, y: 140 });
     clickPen(editor, { x: 200, y: 240 });
     clickPen(editor, { x: 120, y: 140 });
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
     const node = editor.getNode(nodeId);
     expect(node?.type).toBe("path");
     expect(editor.pathEditingNodeId).toBe(nodeId);
@@ -18,7 +18,7 @@ describe("leaving Pen path editing", () => {
 
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoints).toEqual([]);
-    expect(editor.selectedNodeId).toBe(nodeId);
+    expect(editor.selection.id).toBe(nodeId);
     expect(editor.getNode(nodeId)).toEqual(node);
     expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(nodeId)).toMatchObject({ closed: false });
@@ -29,12 +29,12 @@ describe("leaving Pen path editing", () => {
     editor.setActiveTool("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
 
     editor.setActiveTool("shape");
 
     expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.selectedNodeId).toBe(nodeId);
+    expect(editor.selection.id).toBe(nodeId);
     expect(editor.nodes).toHaveLength(1);
     expect(editor.history.undo()).toBe(true);
     const node = editor.getNode(nodeId);
@@ -49,7 +49,7 @@ describe("leaving Pen path editing", () => {
     editor.setActiveTool("pen");
     clickPen(editor, { x: 120, y: 140 });
     clickPen(editor, { x: 260, y: 140 });
-    const nodeId = editor.selectedNodeId;
+    const nodeId = editor.selection.id;
 
     editor.setActiveTool("node");
 

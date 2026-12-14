@@ -62,11 +62,11 @@ test("the room refuses a delete that would orphan a peer's child node", async ()
   await Promise.all([a.ready, b.ready]);
 
   editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
-  const first = editor.selectedNodeId as string;
+  const first = editor.selection.id as string;
   editor.addShapeNode({ x: 300, y: 100 }, "ellipse");
-  editor.setSelectedNodes([first, editor.selectedNodeId as string]);
+  editor.selection.set([first, editor.selection.id as string]);
   editor.groupSelected();
-  const groupId = editor.selectedNodeId as string;
+  const groupId = editor.selection.id as string;
   await a.client.flush();
   await waitForStoreCondition(bStore, () => !!bStore.get(groupId as any));
 

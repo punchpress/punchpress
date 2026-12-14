@@ -60,7 +60,7 @@ const handleViewCommand = (editor: Editor, command: DesktopEditorCommand) => {
     return false;
   }
 
-  editor.toggleSnapping();
+  editor.selection.toggleSnapping();
   return true;
 };
 
@@ -108,12 +108,12 @@ const handleSelectionCommand = (
   }
 
   if (command.action === "flip-horizontal") {
-    editor.flip("horizontal");
+    editor.selection.transform.flip("horizontal");
     return true;
   }
 
   if (command.action === "flip-vertical") {
-    editor.flip("vertical");
+    editor.selection.transform.flip("vertical");
     return true;
   }
 
@@ -203,7 +203,7 @@ export const DesktopNativeMenuBridge = () => {
         return;
       }
 
-      editor.setSelectionProperty(command.propertyId, command.value);
+      editor.selection.setProperty(command.propertyId, command.value);
     }
   );
 

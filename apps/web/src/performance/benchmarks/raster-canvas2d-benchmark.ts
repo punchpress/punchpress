@@ -40,7 +40,7 @@ export const rasterCanvas2dBenchmark: PerformanceBenchmarkDefinition = {
       src,
       width: TARGET_WIDTH,
     });
-    editor.select(TARGET_ID);
+    editor.selection.select(TARGET_ID);
     await waitForFrames(2);
   },
   run: async (context) => {
@@ -105,7 +105,7 @@ export const rasterCanvas2dExtremeDiagonalBenchmark: PerformanceBenchmarkDefinit
         src,
         width: TARGET_WIDTH,
       });
-      editor.select(TARGET_ID);
+      editor.selection.select(TARGET_ID);
       await waitForFrames(2);
     },
     run: async (context) => {
@@ -143,7 +143,7 @@ export const rasterCanvas2dSquareBenchmark: PerformanceBenchmarkDefinition = {
       src,
       width: 5000,
     });
-    editor.select(TARGET_ID);
+    editor.selection.select(TARGET_ID);
     await waitForFrames(2);
   },
   run: async (context) => {

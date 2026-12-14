@@ -32,7 +32,7 @@ type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
 
 export const getPixelGridPreviewNode = <T extends EditorNode>(
   node: T,
-  preview: Editor["selectionDragPreview"]
+  preview: Editor["selection"]["preview"]["drag"]
 ): T => {
   if (!preview?.nodeIds?.includes(node.id)) {
     return node;

@@ -195,18 +195,18 @@ export const getNodePropertySupport = (
 
 export const getSelectionProperties = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => buildSelectionProperties(editor, nodeIds);
 
 export const getSelectionPropertiesKey = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) =>
   getSelectionPropertiesKeyFromState(buildSelectionProperties(editor, nodeIds));
 
 export const getSelectionPropertiesSnapshot = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const selectionProperties = buildSelectionProperties(editor, nodeIds);
   let key: string | null = null;
@@ -222,7 +222,7 @@ export const getSelectionPropertiesSnapshot = (
 
 export const getCachedSelectionPropertiesSnapshot = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   const state = editor.getState();
   const cachedSnapshot = editor.selectionPropertiesSnapshotCache;

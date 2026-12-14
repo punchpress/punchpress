@@ -3,7 +3,7 @@ import { Editor } from "@punchpress/engine";
 
 const addShape = (editor: Editor, point: { x: number; y: number }) => {
   editor.addShapeNode(point, "polygon");
-  return editor.selectedNodeId as string;
+  return editor.selection.id as string;
 };
 
 // Default polygon shapes are 280 x 180, centered on the insertion point.
@@ -15,8 +15,8 @@ const createScene = () => {
 };
 
 const dragBy = (editor: Editor, nodeId: string, offset, options = {}) => {
-  const session = editor.beginSelectionDrag({ nodeId });
-  editor.updateSelectionDrag(session, { offset, ...options });
+  const session = editor.selection.transform.beginDrag({ nodeId });
+  editor.selection.transform.updateDrag(session, { offset, ...options });
   return session;
 };
 
@@ -32,16 +32,16 @@ describe("Snap guides", () => {
     );
 
     // Equal widths align left edges, centers, and right edges together.
-    expect(editor.snapGuides).toEqual([
+    expect(editor.selection.snapGuides).toEqual([
       { axis: "x", end: 240, position: -140, start: -90 },
       { axis: "x", end: 240, position: 0, start: -90 },
       { axis: "x", end: 240, position: 140, start: -90 },
     ]);
 
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
 
     expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 0, y: 150 });
-    expect(editor.snapGuides).toEqual([]);
+    expect(editor.selection.snapGuides).toEqual([]);
   });
 
   test("snapping matches centers as well as edges", () => {
@@ -53,7 +53,7 @@ describe("Snap guides", () => {
       { x: -600, y: -296 },
       { snap: true }
     );
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
 
     expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 400, y: 0 });
   });
@@ -63,8 +63,8 @@ describe("Snap guides", () => {
 
     const session = dragBy(editor, movingId, { x: -997, y: -150 });
 
-    expect(editor.snapGuides).toEqual([]);
-    editor.endSelectionDrag(session);
+    expect(editor.selection.snapGuides).toEqual([]);
+    editor.selection.transform.endDrag(session);
     expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
   });
 
@@ -72,50 +72,50 @@ describe("Snap guides", () => {
     const editor = new Editor();
     addShape(editor, { x: 400, y: 0 });
     const nodeId = addShape(editor, { x: 0, y: 500 });
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: -140, y: 500 },
       handle: "e",
       nodeId,
       pointerCanvas: { x: 140, y: 500 },
     });
 
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: { x: 263, y: 520 },
       preview: true,
       snap: true,
     });
 
-    expect(editor.snapGuides).toEqual([
+    expect(editor.selection.snapGuides).toEqual([
       { axis: "x", end: 590, position: 260, start: -90 },
     ]);
 
-    void editor.commitResizeSelection(session);
+    void editor.selection.transform.commitResize(session);
 
     expect(editor.getNodeTransformFrame(nodeId)?.bounds).toMatchObject({
       maxX: 260,
       minX: -140,
     });
-    expect(editor.snapGuides).toEqual([]);
+    expect(editor.selection.snapGuides).toEqual([]);
   });
 
   test("cancelling a snapped drag clears the guides", () => {
     const { editor, movingId } = createScene();
     const mark = editor.history.mark("resize");
-    const session = editor.beginResizeSelection({
+    const session = editor.selection.transform.beginResize({
       anchorCanvas: { x: 860, y: 300 },
       handle: "e",
       nodeId: movingId,
       pointerCanvas: { x: 1140, y: 300 },
     });
 
-    editor.updateResizeSelection(session, {
+    editor.selection.transform.updateResize(session, {
       pointCanvas: { x: 1141, y: 300 },
       preview: true,
       snap: true,
     });
     editor.history.cancelGesture(mark);
 
-    expect(editor.snapGuides).toEqual([]);
+    expect(editor.selection.snapGuides).toEqual([]);
   });
 });
 
@@ -141,7 +141,7 @@ describe("Snapping toggle", () => {
     );
 
     expect(prevented).toBe(true);
-    expect(editor.snappingEnabled).toBe(false);
+    expect(editor.selection.snappingEnabled).toBe(false);
 
     const session = dragBy(
       editor,
@@ -149,7 +149,7 @@ describe("Snapping toggle", () => {
       { x: -997, y: -150 },
       { snap: true }
     );
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
 
     expect(editor.getNode(movingId)?.transform).toMatchObject({ x: 3, y: 150 });
   });
@@ -167,9 +167,9 @@ describe("Snap guides with a Shift axis lock", () => {
       { x: -997, y: 0 },
       { lockAxis: true, snap: true }
     );
-    editor.endSelectionDrag(session);
+    editor.selection.transform.endDrag(session);
 
-    expect(editor.snapGuides).toEqual([]);
+    expect(editor.selection.snapGuides).toEqual([]);
     expect((editor.getNode(movingId)?.transform.x ?? 0) - before).toBe(-997);
   });
 });

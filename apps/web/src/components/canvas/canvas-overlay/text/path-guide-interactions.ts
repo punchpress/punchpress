@@ -48,9 +48,9 @@ export const startTextPathHandleInteraction = ({
   event.preventDefault();
   event.stopPropagation();
 
-  const session = editor.beginTextPathEdit({
+  const session = editor.selection.transform.beginTextPathEdit({
     mode: handle.role as NonNullable<
-      Parameters<Editor["beginTextPathEdit"]>[0]
+      Parameters<Editor["selection"]["transform"]["beginTextPathEdit"]>[0]
     >["mode"],
     nodeId,
     pointerCanvas: getTextPathCanvasPoint(editor, event.clientX, event.clientY),
@@ -68,14 +68,14 @@ export const startTextPathHandleInteraction = ({
       : "adjust text warp"
   );
 
-  editor.beginTextPathPositioningInteraction();
+  editor.selection.transform.beginTextPathPositioningInteraction();
   setActiveCanvasCursorToken(
     editor.hostRef,
     getActiveTextPathHandleCursorToken(handle.role) || cursorToken
   );
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: getTextPathCanvasPoint(
         editor,
         moveEvent.clientX,
@@ -114,7 +114,7 @@ export const startTextPathHandleInteraction = ({
   };
 
   const finishEdit = (cancel: boolean) => {
-    editor.endTextPathPositioningInteraction();
+    editor.selection.transform.endTextPathPositioningInteraction();
     setActiveCanvasCursorToken(editor.hostRef, null);
     if (cancel) {
       editor.history.cancelGesture(historyMark);

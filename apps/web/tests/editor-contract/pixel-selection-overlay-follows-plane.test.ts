@@ -15,7 +15,7 @@ const createScene = () => {
   });
 
   editor.getState().loadNodes([frameAt("a", 0), frameAt("b", 400)]);
-  editor.select("a");
+  editor.selection.select("a");
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 10, y: 10 });
   return editor;
 };
@@ -53,18 +53,18 @@ describe("Pixel Selection overlays follow the plane", () => {
     const editor = createScene();
 
     editor.pixelSelection.transform.begin();
-    editor.select("b");
+    editor.selection.select("b");
 
     expect(editor.pixelSelection.getOverlay()).toBeNull();
     expect(editor.pixelSelection.transform.getOverlay()).toBeNull();
 
-    editor.select("a");
+    editor.selection.select("a");
     expect(editor.pixelSelection.getOverlay()?.antsPath).toBe(
       "M10 10L30 10L30 30L10 30Z"
     );
 
     editor.pixelSelection.toggleQuickMask();
-    editor.select("b");
+    editor.selection.select("b");
     const tint = editor.pixelSelection.quickMask.getOverlay();
     // Plane b has no selection, so its whole Quick Mask tint shows.
     expect([tint?.planeId, tint?.mask]).toEqual(["b", null]);

@@ -4870,7 +4870,7 @@ test(
 
       return {
         pathNodeId,
-        selectedNodeId: editor?.selectedNodeId || null,
+        selectedNodeId: editor?.selection.id || null,
         targetNodeIds: Array.from(
           document.querySelectorAll(".canvas-vector-path-target")
         ).map((element) => element.getAttribute("data-node-id")),
@@ -4883,7 +4883,7 @@ test(
     });
 
     expect(finalState.pathNodeId).not.toBe("open-vector-node");
-    expect(finalState.selectedNodeId).toBe(finalState.pathNodeId);
+    expect(finalState.selection.id).toBe(finalState.pathNodeId);
     expect(finalState.targetNodeIds).toEqual([finalState.pathNodeId]);
     expect(finalState.transformTargetCount).toBe(1);
     expect(finalState.vectorPaperCount).toBe(1);
@@ -5666,14 +5666,15 @@ test(
         return false;
       }
 
-      editor.select("compound-vector");
+      editor.selection.select("compound-vector");
       editor.startPathEditing("compound-vector");
-      editor.select("compound-vector:path:2");
+      editor.selection.select("compound-vector:path:2");
       editor.setPathEditingNodeId("compound-vector:path:2");
 
-      window.__TEST_COMPOUND_DRAG_SESSION__ = editor.beginSelectionDrag({
-        nodeId: "compound-vector:path:2",
-      });
+      window.__TEST_COMPOUND_DRAG_SESSION__ =
+        editor.selection.transform.beginDrag({
+          nodeId: "compound-vector:path:2",
+        });
 
       return true;
     });
@@ -5704,7 +5705,7 @@ test(
         return false;
       }
 
-      editor.updateSelectionDrag(session, { delta: nextDelta });
+      editor.selection.transform.updateDrag(session, { delta: nextDelta });
       return true;
     }, dragDelta);
 
@@ -5720,7 +5721,7 @@ test(
         return false;
       }
 
-      editor.endSelectionDrag(session);
+      editor.selection.transform.endDrag(session);
       window.__TEST_COMPOUND_DRAG_SESSION__ = null;
       return true;
     });

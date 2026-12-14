@@ -77,7 +77,7 @@ describe("vector path edit escape", () => {
     const node = createPathNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -92,13 +92,13 @@ describe("vector path edit escape", () => {
     expect(editor.pathEditingNodeId).toBe(node.id);
     expect(editor.pathEditingPoint).toBeNull();
     expect(editor.pathEditingPoints).toEqual([]);
-    expect(editor.selectedNodeIds).toEqual([node.id]);
+    expect(editor.selection.ids).toEqual([node.id]);
 
     expect(pressEscape(editor)).toEqual({
       handled: true,
       prevented: true,
     });
     expect(editor.pathEditingNodeId).toBeNull();
-    expect(editor.selectedNodeIds).toEqual([node.id]);
+    expect(editor.selection.ids).toEqual([node.id]);
   });
 });

@@ -68,7 +68,7 @@ describe("shape point topology", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const didInsert = editor.insertPathPoint(
@@ -142,7 +142,7 @@ describe("shape point topology", () => {
     ]);
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -182,7 +182,7 @@ describe("shape point topology", () => {
     ]);
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -215,7 +215,7 @@ describe("shape point topology", () => {
     const node = createStarShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
     const session = editor.getEditablePathSession(node.id);
@@ -262,7 +262,7 @@ describe("shape point topology", () => {
     const node = createEllipseShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -287,7 +287,7 @@ describe("shape point topology", () => {
     const node = createPolygonShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,
@@ -319,7 +319,7 @@ describe("shape point topology", () => {
     const node = createStarShapeNode();
 
     editor.getState().loadNodes([node]);
-    editor.select(node.id);
+    editor.selection.select(node.id);
     editor.startPathEditing(node.id);
     editor.setPathEditingPoint({
       contourIndex: 0,

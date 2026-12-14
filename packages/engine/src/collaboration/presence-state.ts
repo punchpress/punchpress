@@ -24,7 +24,7 @@ export const createPresenceState = (
 
   const get = () => {
     const cursor = editor.collaboration.pointer;
-    const selectedNodeIds = editor.selectedNodeIds;
+    const selectedNodeIds = editor.selection.ids;
 
     if (
       record &&

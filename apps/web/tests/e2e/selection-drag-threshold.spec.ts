@@ -133,8 +133,8 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.select("text-node");
-      editor?.toggleSelection("shape-node");
+      editor?.selection.select("text-node");
+      editor?.selection.toggle("shape-node");
       editor?.history.reset();
     });
     await expect(page.locator(".canvas-multi-selection")).toBeVisible();
@@ -167,8 +167,8 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.select("text-node");
-      editor?.toggleSelection("shape-node");
+      editor?.selection.select("text-node");
+      editor?.selection.toggle("shape-node");
       editor?.history.reset();
     });
     const beforeDragText = await getNodeSnapshot(page, "text-node");

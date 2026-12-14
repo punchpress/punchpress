@@ -52,12 +52,12 @@ export const Preview = ({
 
 const seed = (editor: Editor, fixture: string) => {
   editor.addArtboardNode({ x: 0, y: 0 });
-  const board = editor.selectedNodeId;
+  const board = editor.selection.id;
   editor.addShapeNode({ x: 100, y: 100 }, "star");
   paintShape(editor, "#ff7053");
   editor.addShapeNode({ x: 450, y: 320 }, "polygon");
   paintShape(editor, "#17a27f");
-  const shape = editor.selectedNodeId;
+  const shape = editor.selection.id;
   if (fixture === "text" || fixture === "document" || fixture === "character") {
     editor.addTextNode({ x: 160, y: 240 });
     editor.setEditingText("Peachy");
@@ -68,11 +68,11 @@ const seed = (editor: Editor, fixture: string) => {
     editor.finalizeEditing();
   }
   if (fixture === "document") {
-    editor.setSelectedNodes([]);
+    editor.selection.set([]);
   } else if (fixture === "artboard" && board) {
-    editor.select(board);
+    editor.selection.select(board);
   } else if (fixture !== "text" && shape) {
-    editor.select(shape);
+    editor.selection.select(shape);
   }
   if (fixture === "image") {
     seedImage(editor);
@@ -110,7 +110,7 @@ const seedImage = (editor: Editor) => {
       },
     ])
   );
-  editor.select("sample-image");
+  editor.selection.select("sample-image");
 };
 const configureSelection = (
   editor: Editor,
@@ -118,7 +118,7 @@ const configureSelection = (
   shape: string | null
 ) => {
   if (fixture === "colors") {
-    editor.setSelectedNodes(
+    editor.selection.set(
       editor.nodes
         .filter((n: { id: string; type: string }) => n.type === "shape")
         .map((n: { id: string }) => n.id)
@@ -130,7 +130,7 @@ const configureSelection = (
   if (fixture === "path" || fixture === "point") {
     editor.convertShapeToPath();
     if (fixture === "point") {
-      editor.startPathEditing(editor.selectedNodeId);
+      editor.startPathEditing(editor.selection.id);
       editor.setPathEditingPoint({ contourIndex: 0, segmentIndex: 1 });
     }
   }
@@ -153,8 +153,8 @@ const configureSelection = (
 };
 
 const paintShape = (editor: Editor, color: string) => {
-  const [fill] = editor.getSelectionColors(editor.selectedNodeIds);
+  const [fill] = editor.selection.colors.list(editor.selection.ids);
   if (fill) {
-    editor.setSelectionColor(fill.fieldId, color);
+    editor.selection.colors.set(fill.fieldId, color);
   }
 };

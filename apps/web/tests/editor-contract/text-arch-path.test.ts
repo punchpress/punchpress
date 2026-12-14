@@ -116,7 +116,7 @@ describe("Editor text arch path sessions", () => {
       beforeGeometry.bbox,
       bendHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "bend",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -124,7 +124,7 @@ describe("Editor text arch path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x,
         y: startPoint.y - 80,
@@ -177,7 +177,7 @@ describe("Editor text arch path sessions", () => {
       beforeGeometry.bbox,
       bendHandle.point
     );
-    const session = editor.beginTextPathEdit({
+    const session = editor.selection.transform.beginTextPathEdit({
       mode: "bend",
       nodeId: node.id,
       pointerCanvas: startPoint,
@@ -185,7 +185,7 @@ describe("Editor text arch path sessions", () => {
 
     expect(session).not.toBeNull();
 
-    editor.updateTextPathEdit(session, {
+    editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: {
         x: startPoint.x,
         y: startPoint.y + 400,

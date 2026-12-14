@@ -152,7 +152,7 @@ const resolveSelectionColorTargetFields = (
 
 export const getSelectionColors = (
   editor: Editor,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): SelectionColorItem[] => {
   return measurePerf(PERF_SPANS.selectionAppearanceAggregate, () => {
     if (!shouldExposeSelectionColors(editor, nodeIds)) {
@@ -203,7 +203,7 @@ export const getSelectionColors = (
 export const beginSelectionColorChange = (
   editor: Editor,
   selectionColorId: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ): SelectionColorChangeSession | null => {
   return measurePerf(PERF_SPANS.selectionAppearanceChangeBegin, () => {
     const selectionColor = measurePerf(
@@ -279,7 +279,7 @@ export const setSelectionColor = (
   editor: Editor,
   selectionColorId: string,
   value: string,
-  nodeIds: readonly string[] = editor.selectedNodeIds
+  nodeIds: readonly string[] = editor.selection.ids
 ) => {
   return measurePerf(PERF_SPANS.selectionAppearanceSet, () => {
     const session = beginSelectionColorChange(

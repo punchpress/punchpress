@@ -28,14 +28,14 @@ export const commitResizeSelection = (
   session: ResizeSelectionSession | null | undefined
 ) => {
   return measurePerf(PERF_SPANS.transformResizeCommit, () => {
-    editor.setSnapGuides([]);
+    editor.selection.setSnapGuides([]);
 
     if (session?.mode === "raster-scale" || session?.mode === "raster-box") {
       const nodeId = session.nodeIds[0];
       const nodeUpdate = session.previewNodeUpdate;
 
       if (!(nodeId && nodeUpdate)) {
-        editor.setSelectionDragPreview(null);
+        editor.selection.preview.setDrag(null);
         return [];
       }
 
@@ -56,7 +56,7 @@ export const commitResizeSelection = (
       const nodeId = session.nodeIds[0];
       const nodeUpdate = session.previewNodeUpdate;
 
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
       editor.run(() => {
         if (nodeId && nodeUpdate) {
           editor.updateNode(nodeId, nodeUpdate);
@@ -68,14 +68,14 @@ export const commitResizeSelection = (
     }
 
     if (!isAggregateResizeSession(session)) {
-      editor.setSelectionDragPreview(null);
+      editor.selection.preview.setDrag(null);
 
       editor.run(() => scaleSessionMasks(editor, session));
       return [];
     }
 
     const scale = session.previewScale;
-    editor.setSelectionDragPreview(null);
+    editor.selection.preview.setDrag(null);
 
     if (!Number.isFinite(scale) || scale === 1) {
       return [];
@@ -83,7 +83,7 @@ export const commitResizeSelection = (
 
     const containers = getBakedEffectContainers(
       editor,
-      editor.selectedNodeIds,
+      editor.selection.ids,
       session.nodeIds
     );
 

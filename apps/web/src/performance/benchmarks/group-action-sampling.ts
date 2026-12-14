@@ -16,12 +16,12 @@ export const getTargetSectionIndex = (scene: GroupActionScene) => {
 export const selectWithin = (editor: Editor, nodeIds: string[]) => {
   const parentId = editor.getNode(nodeIds[0])?.parentId;
 
-  editor.setFocusedGroup(
+  editor.selection.setFocusedGroup(
     parentId && editor.isGroupNode(parentId) ? parentId : null
   );
-  editor.setSelectedNodes(nodeIds);
+  editor.selection.set(nodeIds);
 
-  if (editor.selectedNodeIds.join() !== nodeIds.join()) {
+  if (editor.selection.ids.join() !== nodeIds.join()) {
     throw new Error(`Unable to select ${nodeIds.join(", ")}.`);
   }
 };
@@ -65,7 +65,7 @@ export const setupGroupActionScene = async (
 
   sceneByEditor.set(editor, scene);
   showWholeArtboard(editor, scene.artboardId);
-  editor.clearSelection();
+  editor.selection.clear();
   await waitForFrames(4);
 
   return scene;

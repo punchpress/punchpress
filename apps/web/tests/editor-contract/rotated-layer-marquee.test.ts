@@ -37,17 +37,17 @@ describe("marquee selection of rotated layers", () => {
   test("a marquee around the rotated outline selects the layer", () => {
     const editor = loadBar();
 
-    expect(editor.getNodeIdsInMarquee(marquee(900, 400, 1100, 1600))).toEqual([
-      "bar",
-    ]);
+    expect(
+      editor.selection.getNodeIdsInMarquee(marquee(900, 400, 1100, 1600))
+    ).toEqual(["bar"]);
   });
 
   test("a marquee around only the unrotated box does not select it", () => {
     const editor = loadBar();
 
-    expect(editor.getNodeIdsInMarquee(marquee(400, 900, 1600, 1100))).toEqual(
-      []
-    );
+    expect(
+      editor.selection.getNodeIdsInMarquee(marquee(400, 900, 1600, 1100))
+    ).toEqual([]);
   });
 
   test("the Node tool marquee touches only the rotated outline", () => {
@@ -55,11 +55,15 @@ describe("marquee selection of rotated layers", () => {
 
     // Crosses the unrotated box but misses the upright bar.
     expect(
-      editor.getCurveNodeIdsTouchingMarquee(marquee(1200, 990, 1400, 1010))
+      editor.selection.getCurveNodeIdsTouchingMarquee(
+        marquee(1200, 990, 1400, 1010)
+      )
     ).toEqual([]);
     // Crosses the bar itself.
     expect(
-      editor.getCurveNodeIdsTouchingMarquee(marquee(900, 1200, 1100, 1300))
+      editor.selection.getCurveNodeIdsTouchingMarquee(
+        marquee(900, 1200, 1100, 1300)
+      )
     ).toEqual(["bar"]);
   });
 
@@ -76,7 +80,7 @@ describe("marquee selection of rotated layers", () => {
       { ...BAR, parentId: "group" },
     ]);
 
-    expect(editor.getSelectionBounds(["group"])).toMatchObject({
+    expect(editor.selection.getBounds(["group"])).toMatchObject({
       maxY: 1500,
       minY: 500,
     });

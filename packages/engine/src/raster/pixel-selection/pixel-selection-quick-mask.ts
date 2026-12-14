@@ -19,7 +19,7 @@ export class PixelSelectionQuickMask {
 
   setStroke(stroke: QuickMaskStroke | null) {
     this.stroke = stroke;
-    this.editor.notifyInteractionPreviewChanged();
+    this.editor.selection.preview.notifyInteractionChanged();
   }
 
   getOverlay() {

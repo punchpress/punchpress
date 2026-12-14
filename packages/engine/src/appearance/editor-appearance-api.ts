@@ -140,11 +140,11 @@ export const createEditorAppearanceApi = (
     masks,
 
     addFill(nodeIds) {
-      return addEditorFill(editor, nodeIds ?? editor.selectedNodeIds);
+      return addEditorFill(editor, nodeIds ?? editor.selection.ids);
     },
 
     addStroke(nodeIds) {
-      return addEditorStroke(editor, nodeIds ?? editor.selectedNodeIds);
+      return addEditorStroke(editor, nodeIds ?? editor.selection.ids);
     },
 
     updateLayer(slot, patch, nodeIds) {
@@ -152,7 +152,7 @@ export const createEditorAppearanceApi = (
         editor,
         slot,
         patch,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -160,7 +160,7 @@ export const createEditorAppearanceApi = (
       return removeEditorAppearanceLayer(
         editor,
         slot,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -169,14 +169,14 @@ export const createEditorAppearanceApi = (
         editor,
         slot,
         toIndex,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
     getPrimaryStrokeStyle(nodeIds) {
       return getEditorPrimaryStrokeStyle(
         editor,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -185,7 +185,7 @@ export const createEditorAppearanceApi = (
         editor,
         slot,
         kind,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -194,7 +194,7 @@ export const createEditorAppearanceApi = (
         editor,
         slot,
         angle,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -202,18 +202,18 @@ export const createEditorAppearanceApi = (
       return getEditorAppearanceGradientAngle(
         editor,
         slot,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
     canAlignStrokes(nodeIds) {
-      return canEditorAlignStrokes(editor, nodeIds ?? editor.selectedNodeIds);
+      return canEditorAlignStrokes(editor, nodeIds ?? editor.selection.ids);
     },
 
     getSelection(nodeIds) {
       return getEditorSelectionAppearance(
         editor,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -221,7 +221,7 @@ export const createEditorAppearanceApi = (
       return getEditorAppearanceLayerIds(
         editor,
         list,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -230,7 +230,7 @@ export const createEditorAppearanceApi = (
         editor,
         list,
         layerId,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -238,7 +238,7 @@ export const createEditorAppearanceApi = (
       return setEditorAppearance(
         editor,
         appearance,
-        nodeIds ?? editor.selectedNodeIds
+        nodeIds ?? editor.selection.ids
       );
     },
 
@@ -248,7 +248,7 @@ export const createEditorAppearanceApi = (
 
     buildObjects(node, geometry) {
       return buildAppearanceObjects(node, geometry, (id) =>
-        editor.getPaintNode(id)
+        editor.selection.colors.getPaintNode(id)
       );
     },
 

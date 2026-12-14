@@ -435,11 +435,14 @@ const loadTransformedSubtractCompoundDocument = async (page) => {
   await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.setSelectedNodes(["compound-square", "compound-triangle"]);
+    editor?.selection.set(["compound-square", "compound-triangle"]);
     editor?.makeCompoundPath();
-    editor?.setVectorPathComposition(editor.selectedNodeId, "subtract");
-    editor?.rotateSelectionBy({ deltaRotation: 32 });
-    void editor?.resizeSelectionFromCorner({ corner: "se", scale: 1.35 });
+    editor?.setVectorPathComposition(editor.selection.id, "subtract");
+    editor?.selection.transform.rotateBy({ deltaRotation: 32 });
+    void editor?.selection.transform.resizeFromCorner({
+      corner: "se",
+      scale: 1.35,
+    });
   });
 
   await expect(
@@ -588,7 +591,7 @@ test(
     }
 
     await page.evaluate((nodeId) => {
-      window.__PUNCHPRESS_EDITOR__?.select(nodeId);
+      window.__PUNCHPRESS_EDITOR__?.selection.select(nodeId);
     }, compoundNodeId);
 
     const transformedSquarePoint = await getPathLocalPointClientPoint(

@@ -21,7 +21,7 @@ export interface EditorHistoryApi {
 
 const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
   const historyTool = editor.currentTool;
-  const previousSelectedNodeIds = editor.selectedNodeIds;
+  const previousSelectedNodeIds = editor.selection.ids;
   const previousNodes = editor.nodes;
   editor.raster.cancelResize();
   editor.raster.cancelStroke();
@@ -85,8 +85,8 @@ export const createEditorHistoryApi = (editor: Editor): EditorHistoryApi => ({
   },
 
   cancelGesture(mark) {
-    editor.setSelectionDragPreview(null);
-    editor.setSnapGuides([]);
+    editor.selection.preview.setDrag(null);
+    editor.selection.setSnapGuides([]);
     return editor.historyManager.bailToMark(mark);
   },
 

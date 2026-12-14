@@ -145,7 +145,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
           visible: true,
         },
       ]);
-      editor.select("empty-1");
+      editor.selection.select("empty-1");
       editor.setActiveTool("brush");
 
       const session = editor.dispatchNodePointerDown({
@@ -175,7 +175,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       const frame = createFrameNode();
 
       editor.insertNodes([frame]);
-      editor.select(frame.id);
+      editor.selection.select(frame.id);
       editor.setActiveTool("brush");
 
       const session = editor.dispatchNodePointerDown({
@@ -204,7 +204,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       const frame = createFrameNode();
 
       editor.insertNodes([frame]);
-      editor.select(frame.id);
+      editor.selection.select(frame.id);
       editor.setActiveTool("brush");
 
       const firstStroke = editor.dispatchNodePointerDown({
@@ -234,7 +234,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       if (!rasterNode) {
         return;
       }
-      editor.select(rasterNode.id);
+      editor.selection.select(rasterNode.id);
       const secondStroke = editor.dispatchNodePointerDown({
         node: rasterNode,
         point: { x: 200, y: 200 },

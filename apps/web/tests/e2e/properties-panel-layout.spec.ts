@@ -44,7 +44,7 @@ const loadTallSelection = (page: Page, warp: object = ARCH_WARP) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.loadDocument(nextContents);
-      editor?.setSelectedNodes([nodeId]);
+      editor?.selection.set([nodeId]);
       editor?.appearance.addStroke();
       editor?.appearance.effects.add("drop-shadow");
     },
@@ -305,7 +305,7 @@ test(
 
           return [
             editor?.getNode(nodeId)?.appearance?.strokes[0]?.align,
-            editor?.selectedNodeIds,
+            editor?.selection.ids,
           ];
         }, TEXT_ID);
       })
@@ -317,7 +317,7 @@ test(
     await dialog.getByText("Stroke", { exact: true }).click();
     await expect(dialog).toBeVisible();
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selectedNodeIds)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.ids)
     ).toEqual([TEXT_ID]);
   }
 );
@@ -401,7 +401,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.loadDocument(contents);
-      editor?.setSelectedNodes(["font-artboard"]);
+      editor?.selection.set(["font-artboard"]);
     }, fontArtboardDocument);
 
     // Frame W/H are field Inputs; scrub sliders cover the other numeric fields.

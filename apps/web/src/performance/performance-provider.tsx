@@ -55,7 +55,7 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
     };
 
     let previousNodes = editor.nodes;
-    let previousSelectedNodeIds = editor.selectedNodeIds;
+    let previousSelectedNodeIds = editor.selection.ids;
     let previousRuntimeActive = controller.isRuntimeActive();
 
     const unsubscribeController = controller.subscribe(() => {

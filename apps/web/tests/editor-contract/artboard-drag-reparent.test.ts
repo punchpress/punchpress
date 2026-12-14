@@ -7,12 +7,12 @@ const setup = ({ inArtboard }: { inArtboard: boolean }) => {
   const editor = new Editor();
 
   editor.addArtboardNode({ x: 0, y: 0 });
-  const artboardId = editor.selectedNodeId;
+  const artboardId = editor.selection.id;
   editor.addShapeNode(
     inArtboard ? { x: 300, y: 300 } : { x: 6000, y: 300 },
     "polygon"
   );
-  const shapeId = editor.selectedNodeId;
+  const shapeId = editor.selection.id;
 
   if (inArtboard) {
     editor.moveNodeToParent(shapeId, artboardId, null);
@@ -26,9 +26,9 @@ const drag = (
   nodeId: string,
   delta: { x: number; y: number }
 ) => {
-  const session = editor.beginSelectionDrag({ nodeIds: [nodeId] });
-  editor.updateSelectionDrag(session, { delta });
-  editor.endSelectionDrag(session);
+  const session = editor.selection.transform.beginDrag({ nodeIds: [nodeId] });
+  editor.selection.transform.updateDrag(session, { delta });
+  editor.selection.transform.endDrag(session);
 };
 
 describe("dragging across an artboard edge", () => {
@@ -38,7 +38,7 @@ describe("dragging across an artboard edge", () => {
     drag(editor, shapeId, { x: 6000, y: 0 });
 
     expect(editor.getNode(shapeId)?.parentId).toBe("root");
-    expect(editor.selectedNodeId).toBe(shapeId);
+    expect(editor.selection.id).toBe(shapeId);
 
     // It lands just above the artboard it left, so it stays on top visually.
     const ids = editor.nodes.map((node) => node.id);
@@ -89,12 +89,16 @@ describe("dragging across an artboard edge", () => {
   test("layers dragged out together keep their stacking order", () => {
     const { artboardId, editor, shapeId } = setup({ inArtboard: true });
     editor.addShapeNode({ x: 600, y: 300 }, "polygon");
-    const upperId = editor.selectedNodeId;
+    const upperId = editor.selection.id;
     editor.moveNodeToParent(upperId, artboardId, null);
 
-    const session = editor.beginSelectionDrag({ nodeIds: [upperId, shapeId] });
-    editor.updateSelectionDrag(session, { delta: { x: 6000, y: 0 } });
-    editor.endSelectionDrag(session);
+    const session = editor.selection.transform.beginDrag({
+      nodeIds: [upperId, shapeId],
+    });
+    editor.selection.transform.updateDrag(session, {
+      delta: { x: 6000, y: 0 },
+    });
+    editor.selection.transform.endDrag(session);
 
     const ids = editor.nodes.map((node) => node.id);
     expect(editor.getNode(upperId)?.parentId).toBe("root");

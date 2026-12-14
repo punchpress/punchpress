@@ -103,7 +103,7 @@ const loadFreshFrame = async (page: Page) => {
         zoom,
       };
 
-      editor.select(frameId);
+      editor.selection.select(frameId);
       editor.setActiveTool("brush");
       editor.setBrushSettings(
         {

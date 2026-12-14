@@ -19,7 +19,7 @@ const createScene = () => {
   };
 
   editor.getState().loadNodes([frame]);
-  editor.select(frame.id);
+  editor.selection.select(frame.id);
   editor.setActiveTool("marquee");
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 10, y: 10 });
   return editor;
@@ -175,10 +175,10 @@ describe("Transform Selection", () => {
     };
 
     editor.getState().insertNodes([other]);
-    editor.select("frame");
+    editor.selection.select("frame");
     editor.pixelSelection.transform.begin();
     drag(editor, { x: 30, y: 30 }, { x: 50, y: 50 });
-    editor.select(other.id);
+    editor.selection.select(other.id);
     editor.pixelSelection.setPreview({
       kind: "outline",
       path: "M0 0H10V10H0Z",

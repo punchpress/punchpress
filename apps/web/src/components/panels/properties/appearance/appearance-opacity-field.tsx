@@ -19,7 +19,7 @@ export const AppearanceOpacityField = () => {
     return state.selectedNodeIds.join("\0");
   });
   const property = useEditorValue((editor, state) => {
-    const opacity = editor.getSelectionProperty(
+    const opacity = editor.selection.getProperty(
       "opacity",
       state.selectedNodeIds
     );
@@ -38,7 +38,7 @@ export const AppearanceOpacityField = () => {
   }
 
   const setOpacity = (percent: number) => {
-    editor.setSelectionProperty("opacity", percent / 100);
+    editor.selection.setProperty("opacity", percent / 100);
   };
 
   return (
