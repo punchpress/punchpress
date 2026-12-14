@@ -60,7 +60,7 @@ export const isCursorInViewport = (
     return true;
   }
 
-  const { zoom } = editor;
+  const { zoom } = editor.viewport;
 
   return !(
     cursor.x < viewport.minX - 12 / zoom ||

@@ -48,7 +48,7 @@ export const editorPreviewSlice: EditorPreviewSlice & ThisType<Editor> = {
 
   setSelectionDragPreview(selectionDragPreview) {
     if (selectionDragPreview) {
-      this.interruptContinuousZoom("edit");
+      this.viewport.interruptContinuousZoom("edit");
     }
 
     const previousPreview = this.selectionDragPreviewState;

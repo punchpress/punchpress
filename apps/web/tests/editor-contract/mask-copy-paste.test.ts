@@ -130,7 +130,7 @@ describe("copies keep their masks over their content", () => {
     ]);
     expect(editor.getNode("photo").mask.placement).toEqual([1, 0, 0, 1, 5, 5]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode(copyId)).toBeFalsy();
   });
 });

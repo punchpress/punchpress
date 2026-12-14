@@ -11,7 +11,7 @@ export const CollaboratorCursor = ({
 }) => {
   const { cursor } = presence;
   const isVisible = useEditorViewportValue((editor) =>
-    cursor ? editor.isCursorInViewport(cursor) : false
+    cursor ? editor.collaboration.isCursorInViewport(cursor) : false
   );
 
   return cursor && isVisible ? (

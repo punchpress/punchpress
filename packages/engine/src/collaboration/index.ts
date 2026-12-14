@@ -25,4 +25,5 @@ export {
   getCommentAuthorName,
   isAgentAuthorId,
 } from "./comments/comment-store";
+export type { EditorCollaborationApi } from "./editor-collaboration-api";
 export { createPresenceState, type PresenceUser } from "./presence-state";

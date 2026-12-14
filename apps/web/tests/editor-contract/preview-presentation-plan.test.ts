@@ -379,7 +379,7 @@ describe("preview presentation plan", () => {
       ["shell:a", "shell:b"]
     );
 
-    editor.undo();
+    editor.history.undo();
     editor.getState().setFocusedGroupId("s0");
 
     expect(editor.getPreviewPresentationPlan(preview)).not.toBe(hidden);
@@ -428,7 +428,7 @@ describe("preview presentation plan", () => {
     editor.endSelectionDrag(cancelled, { cancel: true });
 
     expect(editor.nodes).toEqual(nodesBefore);
-    expect(editor.undo()).toBeFalsy();
+    expect(editor.history.undo()).toBeFalsy();
 
     const nodesBeforeCommit = editor.nodes;
     const committed = dragSelection(editor, ["s0"]);
@@ -444,10 +444,10 @@ describe("preview presentation plan", () => {
       ["a", "b", "c", "d"].map((nodeId) => editor.getNode(nodeId)?.transform.x)
     ).toEqual([140, 240, 340, 100]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("a")?.transform.x).toBe(100);
-    expect(editor.undo()).toBeFalsy();
+    expect(editor.history.undo()).toBeFalsy();
   });
 
   test("a vector child drag re-filters its stationary shadowed group", () => {

@@ -168,14 +168,14 @@ describe("Editor.resizeSelectionFromCorner", () => {
       height: 120,
       width: 160,
     });
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(imageNode.id)).toMatchObject({
       baseHeight: 60,
       baseWidth: 80,
       height: 60,
       width: 80,
     });
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.getNode(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,
@@ -194,7 +194,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
       height: 90,
       width: 120,
     });
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,

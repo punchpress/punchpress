@@ -59,7 +59,7 @@ export const getAnchorPinPoint = (
   const origin = box.toWorld({ x: 0, y: 0 });
   const xAxis = unit(subtract(box.toWorld({ x: 1, y: 0 }), origin));
   const yAxis = unit(subtract(box.toWorld({ x: 0, y: 1 }), origin));
-  const inset = IMPRECISE_PIN_INSET_PX / (editor.zoom || 1);
+  const inset = IMPRECISE_PIN_INSET_PX / (editor.viewport.zoom || 1);
 
   return {
     x: point.x - xAxis.x * inset + yAxis.x * inset,

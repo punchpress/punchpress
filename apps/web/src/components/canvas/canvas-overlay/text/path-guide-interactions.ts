@@ -62,7 +62,7 @@ export const startTextPathHandleInteraction = ({
 
   const startClientX = event.clientX;
   const startClientY = event.clientY;
-  const historyMark = editor.markHistoryStep(
+  const historyMark = editor.history.mark(
     guide.kind === "circle" && handle.role === "position"
       ? "move text on path"
       : "adjust text warp"
@@ -117,9 +117,9 @@ export const startTextPathHandleInteraction = ({
     editor.endTextPathPositioningInteraction();
     setActiveCanvasCursorToken(editor.hostRef, null);
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
     } else {
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
     setSpringState(null);
   };

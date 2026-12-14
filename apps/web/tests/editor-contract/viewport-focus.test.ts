@@ -46,7 +46,7 @@ afterEach(() => {
   globalWithWindow.window = originalWindow;
 });
 
-describe("Editor.scheduleViewportFocus", () => {
+describe("Editor.viewport.scheduleFocus", () => {
   test("fits an artboard as soon as the canvas viewport exists", () => {
     const animationFrames = installAnimationFrameWindow();
     const editor = new Editor();
@@ -61,7 +61,7 @@ describe("Editor.scheduleViewportFocus", () => {
       throw new Error("Expected artboard to be created");
     }
 
-    editor.scheduleViewportFocus([artboardId]);
+    editor.viewport.scheduleFocus([artboardId]);
     animationFrames.flushNextFrame();
     expect(nextViewport).toBeNull();
 
@@ -112,7 +112,7 @@ describe("Editor.scheduleViewportFocus", () => {
       }),
     };
 
-    editor.scheduleViewportFocus([artboardId], {
+    editor.viewport.scheduleFocus([artboardId], {
       paddingX: 450,
       paddingY: 540,
     });

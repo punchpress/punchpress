@@ -166,15 +166,15 @@ export const largeSvgViewportBenchmark: PerformanceBenchmarkDefinition = {
   },
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 0; index < options.frames; index += 1) {
         await waitForFrame();
-        editor.moveViewportTo(getLargeSvgViewportCamera(index, options));
+        editor.viewport.moveTo(getLargeSvgViewportCamera(index, options));
       }
     } finally {
-      editor.setViewportInteracting(false);
+      editor.viewport.setInteracting(false);
     }
   },
   usesScratchDocument: true,
@@ -207,17 +207,17 @@ export const largeSvgPanBenchmark: PerformanceBenchmarkDefinition = {
 
     const host = captureViewportHost(editor);
 
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 1; index <= options.frames; index += 1) {
         await waitForFrame();
-        editor.moveViewportTo(
+        editor.viewport.moveTo(
           getLargeSvgPanCamera(host, index, options.frames)
         );
       }
     } finally {
-      editor.setViewportInteracting(false);
+      editor.viewport.setInteracting(false);
     }
   },
 };

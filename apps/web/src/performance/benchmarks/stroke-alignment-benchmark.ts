@@ -47,7 +47,7 @@ const createSceneScrubBenchmark = (
       const nodeIds = children.map((node) => node.id);
 
       applyStrokePair(editor, nodeIds, aligned);
-      editor.moveViewportTo(getCenteredViewport(editor, 1));
+      editor.viewport.moveTo(getCenteredViewport(editor, 1));
       editor.setSelectedNodes(
         scope === "one" ? [getCenterNodeId(editor, nodeIds)] : nodeIds
       );
@@ -86,7 +86,7 @@ const createTextTypingBenchmark = (
       const nodeId = editor.selectedNodeIds[0];
       const node = editor.getNode(nodeId);
       const text = node?.type === "text" ? node.text : "";
-      const historyMark = editor.markHistoryStep("type text");
+      const historyMark = editor.history.mark("type text");
 
       try {
         for (let index = 0; index < options.frames; index += 1) {
@@ -99,7 +99,7 @@ const createTextTypingBenchmark = (
           });
         }
       } finally {
-        editor.commitHistoryStep(historyMark);
+        editor.history.commit(historyMark);
       }
     },
     usesScratchDocument: true,
@@ -111,7 +111,7 @@ const scrubSelectedStrokeWidths = async (
   strokeIndexes: readonly number[] = [0, 1],
   nodeIds: string[] = editor.selectedNodeIds
 ) => {
-  const historyMark = editor.markHistoryStep("edit stroke width");
+  const historyMark = editor.history.mark("edit stroke width");
 
   try {
     for (let index = 0; index < options.frames; index += 1) {
@@ -128,7 +128,7 @@ const scrubSelectedStrokeWidths = async (
       }
     }
   } finally {
-    editor.commitHistoryStep(historyMark);
+    editor.history.commit(historyMark);
   }
 };
 
@@ -175,7 +175,7 @@ const setupStrokeText = async (
 
   applyStrokePair(editor, [node.id], aligned);
   editor.setSelectedNodes([node.id]);
-  editor.moveViewportTo(getFittedViewport(editor, [node.id]));
+  editor.viewport.moveTo(getFittedViewport(editor, [node.id]));
   await waitForFrames(4);
 };
 

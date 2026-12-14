@@ -25,8 +25,12 @@ const getClientPoint = async (page, point) => {
     const rect = host.getBoundingClientRect();
 
     return {
-      x: rect.left + (canvasPoint.x - viewer.getScrollLeft()) * editor.zoom,
-      y: rect.top + (canvasPoint.y - viewer.getScrollTop()) * editor.zoom,
+      x:
+        rect.left +
+        (canvasPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+      y:
+        rect.top +
+        (canvasPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
     };
   }, point);
 

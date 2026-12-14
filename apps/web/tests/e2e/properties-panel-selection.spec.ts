@@ -964,7 +964,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return Boolean(window.__PUNCHPRESS_EDITOR__?.canUndo);
+          return Boolean(window.__PUNCHPRESS_EDITOR__?.history.canUndo);
         });
       })
       .toBe(false);
@@ -996,7 +996,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return Boolean(window.__PUNCHPRESS_EDITOR__?.canUndo);
+          return Boolean(window.__PUNCHPRESS_EDITOR__?.history.canUndo);
         });
       })
       .toBe(true);
@@ -1018,7 +1018,7 @@ test(
       .not.toEqual(originalPathStyles);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.undo();
+      window.__PUNCHPRESS_EDITOR__?.history.undo();
     });
 
     await expect

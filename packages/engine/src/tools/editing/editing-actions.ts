@@ -53,7 +53,7 @@ export const startEditing = (editor: Editor, node: TextNodeDocument) => {
   }
 
   if (!editor.editingHistoryMark) {
-    editor.editingHistoryMark = editor.markHistoryStep("edit text");
+    editor.editingHistoryMark = editor.history.mark("edit text");
   }
 
   editor.getState().startEditing(node);
@@ -72,6 +72,6 @@ const commitEditingHistoryStep = (editor: Editor) => {
     return;
   }
 
-  editor.commitHistoryStep(editor.editingHistoryMark);
+  editor.history.commit(editor.editingHistoryMark);
   editor.editingHistoryMark = null;
 };

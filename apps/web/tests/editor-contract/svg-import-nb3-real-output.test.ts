@@ -152,7 +152,7 @@ describe("svg import: real NB3 svg_layering output", () => {
       },
     ]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.nodes.map((node) => node.id)).toEqual([artboard.id]);
   });

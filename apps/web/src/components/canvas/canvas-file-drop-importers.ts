@@ -82,7 +82,7 @@ const importRasterFile = async ({
   editor.insertNodes([node], { at: targetCenter });
 
   if (shouldFocusImportedImage) {
-    editor.scheduleViewportFocus([node.id]);
+    editor.viewport.scheduleFocus([node.id]);
   }
 
   showEditorToast(editor, {

@@ -142,7 +142,7 @@ test(
     expect(await readPixel(page, 50, 50)).toEqual(RED);
     expect(await readPixel(page, 200, 200)).toEqual([0, 0, 0, 0]);
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
 
     expect(await readPixel(page, 200, 200)).toEqual(RED);
     expect(

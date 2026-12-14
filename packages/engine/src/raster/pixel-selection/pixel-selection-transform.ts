@@ -182,7 +182,7 @@ export class PixelSelectionTransform {
       ? Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
       : 1;
 
-    return HANDLE_HIT_PX / ((this.editor.zoom || 1) * (scale || 1));
+    return HANDLE_HIT_PX / ((this.editor.viewport.zoom || 1) * (scale || 1));
   }
 
   private update(session: SelectionTransformSession | null) {

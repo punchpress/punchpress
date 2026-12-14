@@ -155,8 +155,8 @@ export const TextPathHandles = ({
     x: 1,
     y: 0,
   });
-  const handleVisualScale = getTextPathHandleVisualScale(editor.zoom);
-  const handleOffsetScale = getTextPathHandleOffsetScale(editor.zoom);
+  const handleVisualScale = getTextPathHandleVisualScale(editor.viewport.zoom);
+  const handleOffsetScale = getTextPathHandleOffsetScale(editor.viewport.zoom);
   const localXAxisUnit = getProjectedUnitVector(matrix, { x: 1, y: 0 });
   const localYAxisUnit = getProjectedUnitVector(matrix, { x: 0, y: 1 });
 

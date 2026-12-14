@@ -13,7 +13,7 @@ export const useCollaborators = () => {
   );
   useSyncExternalStore(subscribe, () => editor.store.getRecords());
   const [, setTick] = useState(0);
-  const collaborators = editor.getCollaborators();
+  const collaborators = editor.collaboration.getCollaborators();
   const hasCollaborators = collaborators.length > 0;
 
   useEffect(() => {

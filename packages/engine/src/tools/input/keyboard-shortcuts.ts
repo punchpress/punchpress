@@ -37,17 +37,17 @@ export const handleEditingShortcutKeyDown = (
     event.preventDefault();
 
     if (event.shiftKey) {
-      editor.redo();
+      editor.history.redo();
       return true;
     }
 
-    editor.undo();
+    editor.history.undo();
     return true;
   }
 
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "y") {
     event.preventDefault();
-    editor.redo();
+    editor.history.redo();
     return true;
   }
 

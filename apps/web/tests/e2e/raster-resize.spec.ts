@@ -73,7 +73,7 @@ const setupRaster = async (page, { inArtboard = false, zoom = 8 } = {}) => {
   await page.evaluate((scale) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.setViewportInteracting(false);
+    editor?.viewport.setInteracting(false);
     editor?.getState().setViewport({ x: 0, y: 0, zoom: scale });
   }, zoom);
   await expect
@@ -242,7 +242,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setViewportInteracting(false);
+      editor?.viewport.setInteracting(false);
       editor?.getState().setViewport({ x: 0, y: 0, zoom: 4 });
     });
     await expect
@@ -371,7 +371,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setViewportInteracting(false);
+      editor?.viewport.setInteracting(false);
       editor?.getState().setViewport({ x: 0, y: 0, zoom: 2 });
       editor?.updateNode("raster-resize", {
         transform: { rotation: 35 },

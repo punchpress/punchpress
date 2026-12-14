@@ -245,7 +245,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       expect(counts.encodeCanvas).toBe(2);
 
       // Undo mutates the canvas pixels back, invalidating the cache again.
-      editor.undo();
+      editor.history.undo();
       await editor.serializeDocumentAsync();
       expect(counts.encodeCanvas).toBe(3);
 
@@ -254,7 +254,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       expect(counts.encodeCanvas).toBe(3);
 
       // Concurrent serializations on a newly mutated surface must coalesce to ONE encode.
-      editor.redo();
+      editor.history.redo();
       await Promise.all([
         editor.serializeDocumentAsync(),
         editor.serializeDocumentAsync(),

@@ -231,7 +231,7 @@ export const useWorkspaceTabOpeners = ({
           );
 
           if (nodeId) {
-            editor.scheduleViewportFocus([nodeId], {
+            editor.viewport.scheduleFocus([nodeId], {
               paddingX: artboard.width * 0.1,
               paddingY: artboard.height * 0.1,
             });

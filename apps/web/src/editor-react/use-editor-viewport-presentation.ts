@@ -4,12 +4,12 @@ import { useCallback, useSyncExternalStore } from "react";
 export const useLiveViewportPresentation = (editor: Editor) => {
   useSyncExternalStore(
     useCallback(
-      (listener: () => void) => editor.subscribeViewportPresentation(listener),
+      (listener: () => void) => editor.viewport.subscribePresentation(listener),
       [editor]
     ),
-    useCallback(() => editor.getViewportPresentationRevision(), [editor]),
+    useCallback(() => editor.viewport.getPresentationRevision(), [editor]),
     () => 0
   );
 
-  return editor.viewport;
+  return editor.viewport.getState();
 };

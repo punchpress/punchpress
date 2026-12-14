@@ -40,7 +40,7 @@ describe("Pixel Selection layer via copy", () => {
     expect(log.masks).toEqual([]);
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
 
-    editor.undo();
+    editor.history.undo();
     expect(getFrameChildren(editor)).toEqual(["raster"]);
     editor.select("raster");
     expect(editor.pixelSelection.getMask()?.rect).toEqual(SELECTION);
@@ -60,7 +60,7 @@ describe("Pixel Selection layer via copy", () => {
     expect(getFrameChildren(editor)).toHaveLength(2);
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
 
-    editor.undo();
+    editor.history.undo();
     expect(log.undo).toBe(1);
     expect(getFrameChildren(editor)).toEqual(["raster"]);
   });
@@ -124,7 +124,7 @@ describe("Image > Crop to the Pixel Selection", () => {
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
 
-    editor.undo();
+    editor.history.undo();
     const restored = editor.getNode("frame");
     expect([restored.width, restored.height]).toEqual([200, 100]);
     expect(editor.pixelSelection.getMask()?.rect).toEqual(SELECTION);

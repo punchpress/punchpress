@@ -135,8 +135,8 @@ describe("path curve actions", () => {
     expect(editor.separateCurves()).toBe(true);
     expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#ff0000"]);
 
-    editor.undo();
-    editor.undo();
+    editor.history.undo();
+    editor.history.undo();
     expect(editor.nodes.map(getStrokeColor)).toEqual(["#ff0000", "#0000ff"]);
   });
 

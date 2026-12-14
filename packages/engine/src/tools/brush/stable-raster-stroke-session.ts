@@ -69,7 +69,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     this.pendingPoints = [point];
     this.settings = settings;
     this.tool = tool;
-    this.historyMark = tool.editor.markHistoryStep(
+    this.historyMark = tool.editor.history.mark(
       operation === "erase" ? "erase brush stroke" : "paint brush stroke"
     );
 
@@ -198,7 +198,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private revert() {
     this.discardSurfaceExtension();
     if (this.historyMark) {
-      this.tool.editor.revertToMark(this.historyMark);
+      this.tool.editor.history.revertToMark(this.historyMark);
     }
   }
 

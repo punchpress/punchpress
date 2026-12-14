@@ -85,7 +85,7 @@ test(
         };
 
         editor.viewerRef.setTo?.(viewport);
-        editor.setViewport(viewport);
+        editor.viewport.set(viewport);
         editor.getState().setViewport(viewport);
         editor.onViewportChange?.();
       },

@@ -1295,7 +1295,9 @@ test(
     // Keep the zoomed-out curves on open canvas, clear of the layers panel.
     await setViewport(page, { x: -1800, y: -1000, zoom: 0.25 });
     await expect
-      .poll(() => page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.zoom))
+      .poll(() =>
+        page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.viewport.zoom)
+      )
       .toBe(0.25);
     await selectNodeTool(page);
 

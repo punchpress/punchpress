@@ -87,9 +87,9 @@ test("a stroke after a move that resizes the surface keeps unsaved pixels", asyn
   expect(extended).not.toBe(painted);
   expect(browser.contexts.get(extended)?.drawImageCalls[0]?.[0]).toBe(painted);
 
-  expect(editor.undo()).toBe(true);
+  expect(editor.history.undo()).toBe(true);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(painted);
-  expect(editor.redo()).toBe(true);
+  expect(editor.history.redo()).toBe(true);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(extended);
 
   editor.dispose();
@@ -109,7 +109,7 @@ test("Crop keeps painted pixels resident and its undo restores the node exactly"
 
   expect(browser.encodes).toEqual([]);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(painted);
-  expect(editor.undo()).toBe(true);
+  expect(editor.history.undo()).toBe(true);
   expect(editor.getNode(raster.id)).toEqual(beforeCrop);
 
   editor.dispose();

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Editor, MAX_ZOOM } from "@punchpress/engine";
 
-describe("Editor.zoomViewportFromWheel", () => {
+describe("Editor.viewport.zoomFromWheel", () => {
   test("clamps oversized wheel zoom and keeps the cursor anchored to the same page point", () => {
     const editor = new Editor({ initialZoom: 1 });
     const viewerRect = {
@@ -40,7 +40,7 @@ describe("Editor.zoomViewportFromWheel", () => {
       }),
     };
 
-    const didZoom = editor.zoomViewportFromWheel({
+    const didZoom = editor.viewport.zoomFromWheel({
       clientX: 360,
       clientY: 210,
       deltaY: -2000,
@@ -61,7 +61,7 @@ describe("Editor.zoomViewportFromWheel", () => {
     expect(nextViewport.zoom).toBeCloseTo(1.1, 6);
     expect(editor.viewport.x).toBeCloseTo(nextViewport.x, 6);
     expect(editor.viewport.y).toBeCloseTo(nextViewport.y, 6);
-    expect(editor.zoom).toBeCloseTo(1.1, 6);
+    expect(editor.viewport.zoom).toBeCloseTo(1.1, 6);
     expect(afterAnchorX).toBeCloseTo(beforeAnchorX, 6);
     expect(afterAnchorY).toBeCloseTo(beforeAnchorY, 6);
   });
@@ -86,7 +86,7 @@ describe("Editor.zoomViewportFromWheel", () => {
       },
     };
 
-    const didZoom = editor.zoomViewportFromWheel({
+    const didZoom = editor.viewport.zoomFromWheel({
       clientX: 200,
       clientY: 150,
       deltaY: 2000,
@@ -94,7 +94,7 @@ describe("Editor.zoomViewportFromWheel", () => {
 
     expect(didZoom).toBe(true);
     expect(nextViewport?.zoom).toBe(0.01);
-    expect(editor.zoom).toBe(0.01);
+    expect(editor.viewport.zoom).toBe(0.01);
   });
 
   test("clamps at 12,800 percent without moving the pointer anchor", () => {
@@ -117,7 +117,7 @@ describe("Editor.zoomViewportFromWheel", () => {
       },
     };
 
-    const didZoom = editor.zoomViewportFromWheel({
+    const didZoom = editor.viewport.zoomFromWheel({
       clientX: 713.25,
       clientY: 427.75,
       deltaY: -2000,

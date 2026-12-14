@@ -210,7 +210,7 @@ export const simpleVectorPathPointDragBenchmark: PerformanceBenchmarkDefinition 
       const scene = createSimpleVectorScene();
 
       editor.loadDocument(createPunchFileFromNodes(scene.nodes));
-      editor.moveViewportTo({ x: 1650, y: 2100, zoom: 1 });
+      editor.viewport.moveTo({ x: 1650, y: 2100, zoom: 1 });
       await setupPathPointDrag({
         editor,
         nodeId: scene.vectorNodeId,
@@ -240,7 +240,7 @@ export const largeSvgPathPointDragBenchmark: PerformanceBenchmarkDefinition = {
 
     const pathNodeId = getLargeSvgPathNodeId(editor);
 
-    editor.moveViewportTo({ x: 550, y: 1000, zoom: 0.35 });
+    editor.viewport.moveTo({ x: 550, y: 1000, zoom: 0.35 });
     await setupPathPointDrag({
       editor,
       nodeId: pathNodeId,

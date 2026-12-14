@@ -20,7 +20,7 @@ describe("leaving Pen path editing", () => {
     expect(editor.pathEditingPoints).toEqual([]);
     expect(editor.selectedNodeId).toBe(nodeId);
     expect(editor.getNode(nodeId)).toEqual(node);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(nodeId)).toMatchObject({ closed: false });
   });
 
@@ -36,7 +36,7 @@ describe("leaving Pen path editing", () => {
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.selectedNodeId).toBe(nodeId);
     expect(editor.nodes).toHaveLength(1);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     const node = editor.getNode(nodeId);
     if (node?.type !== "path") {
       throw new Error("Expected the drawn path after undo");

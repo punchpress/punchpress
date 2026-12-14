@@ -9,11 +9,11 @@ const createEditorWithShape = () => {
 };
 
 const openNewThread = (editor: Editor) => {
-  const threadId = editor.postComment(
+  const threadId = editor.collaboration.postComment(
     { type: "point", x: 10, y: 20 },
     "Too dark"
   );
-  editor.openThread(threadId);
+  editor.collaboration.openThread(threadId);
   return threadId;
 };
 
@@ -21,21 +21,21 @@ describe("open comment UI follows the records", () => {
   test("deleting the open thread closes it and drops its comments from reads", () => {
     const editor = new Editor();
     const threadId = openNewThread(editor);
-    editor.postComment({ threadId }, "Agreed");
+    editor.collaboration.postComment({ threadId }, "Agreed");
 
-    editor.deleteThread(threadId);
+    editor.collaboration.deleteThread(threadId);
 
     expect(editor.getState().comments.openThreadId).toBeNull();
-    expect(editor.getThreadComments(threadId)).toEqual([]);
-    expect(editor.getCommentThreads()).toEqual([]);
+    expect(editor.collaboration.getThreadComments(threadId)).toEqual([]);
+    expect(editor.collaboration.getCommentThreads()).toEqual([]);
   });
 
   test("deleting the open thread's last comment closes it", () => {
     const editor = new Editor();
     const threadId = openNewThread(editor);
-    const [comment] = editor.getThreadComments(threadId);
+    const [comment] = editor.collaboration.getThreadComments(threadId);
 
-    editor.deleteComment(comment.id);
+    editor.collaboration.deleteComment(comment.id);
 
     expect(editor.getState().comments.openThreadId).toBeNull();
   });
@@ -54,7 +54,7 @@ describe("open comment UI follows the records", () => {
 
   test("deleting a pending composer's layer drops the composer", () => {
     const editor = createEditorWithShape();
-    editor.startComment({
+    editor.collaboration.startComment({
       isPrecise: false,
       shapeId: "shape",
       type: "shape",
@@ -71,7 +71,7 @@ describe("open comment UI follows the records", () => {
   test("a composer on open canvas survives unrelated layer edits", () => {
     const editor = createEditorWithShape();
     const anchor = { type: "point" as const, x: 5, y: 5 };
-    editor.startComment(anchor);
+    editor.collaboration.startComment(anchor);
 
     editor.select("shape");
     editor.deleteSelected();
@@ -90,7 +90,7 @@ describe("open comment UI follows the records", () => {
 
     expect(editor.getState().comments.revision).toBe(before);
 
-    editor.postComment({ type: "point", x: 0, y: 0 }, "Hello");
+    editor.collaboration.postComment({ type: "point", x: 0, y: 0 }, "Hello");
 
     expect(editor.getState().comments.revision).toBe(before + 1);
   });

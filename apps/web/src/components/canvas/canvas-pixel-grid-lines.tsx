@@ -50,7 +50,7 @@ export const CanvasPixelGridLines = ({
 }: CanvasPixelGridLinesProps) => {
   const editor = useEditor();
   const viewportInteracting = useEditorPreviewValue(
-    (currentEditor) => currentEditor.viewportInteracting
+    (currentEditor) => currentEditor.viewport.isInteracting
   );
   const container = useContainer();
   const sourceRef = useRef<SVGGElement | null>(null);

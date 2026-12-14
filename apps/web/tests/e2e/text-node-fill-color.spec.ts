@@ -86,7 +86,7 @@ test(
 
     await expect.poll(() => getSelectedNodeFill(page, nodeId)).toBe("#123456");
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
     await expect.poll(() => getSelectedNodeFill(page, nodeId)).toBe("#ffffff");
   }
 );

@@ -179,7 +179,7 @@ const waitForIdle = async (editor: Editor, ops: AgentOp[]) => {
   const isBusy = () => {
     const editingNodeId = editor.editingNodeId;
     return (
-      editor.hasOpenHistoryStep ||
+      editor.history.hasOpenStep ||
       (editingNodeId !== null &&
         ops.some((op) => touchesNode(op, editingNodeId)))
     );

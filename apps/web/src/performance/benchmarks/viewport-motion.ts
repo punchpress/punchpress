@@ -81,7 +81,7 @@ export const getLadderZoom = (ladder: number[], progress: number) => {
 };
 
 export const positionViewport = (editor: Editor, camera: Camera) => {
-  editor.moveViewportTo(camera);
+  editor.viewport.moveTo(camera);
   assertViewportCamera(editor, camera);
 };
 
@@ -90,17 +90,17 @@ export const probeViewportTrajectory = (
   getCamera: (index: number) => Camera,
   indices: number[]
 ) => {
-  editor.setViewportInteracting(true);
+  editor.viewport.setInteracting(true);
 
   try {
     for (const index of indices) {
       const camera = getCamera(index);
 
-      editor.moveViewportTo(camera);
+      editor.viewport.moveTo(camera);
       assertViewportCamera(editor, camera);
     }
   } finally {
-    editor.setViewportInteracting(false);
+    editor.viewport.setInteracting(false);
   }
 
   positionViewport(editor, getCamera(0));
@@ -118,7 +118,7 @@ const assertViewportCamera = (editor: Editor, expected: Camera) => {
   const actual = {
     x: viewer.getScrollLeft(),
     y: viewer.getScrollTop(),
-    zoom: viewer.getZoom?.() ?? editor.zoom,
+    zoom: viewer.getZoom?.() ?? editor.viewport.zoom,
   };
   const tolerance = 1 / expected.zoom;
 
@@ -132,7 +132,7 @@ const assertViewportCamera = (editor: Editor, expected: Camera) => {
     );
   }
 
-  const engine = editor.viewport;
+  const engine = editor.viewport.getState();
 
   if (
     engine.zoom !== actual.zoom ||

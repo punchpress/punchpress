@@ -108,12 +108,12 @@ export const useExactRasterPresentation = ({
     useCallback(
       (listener) =>
         enabled
-          ? editor.subscribeViewportPresentation(listener)
+          ? editor.viewport.subscribePresentation(listener)
           : () => undefined,
       [editor, enabled]
     ),
     useCallback(
-      () => (enabled ? editor.getViewportPresentationRevision() : 0),
+      () => (enabled ? editor.viewport.getPresentationRevision() : 0),
       [editor, enabled]
     ),
     () => 0

@@ -96,7 +96,7 @@ const setConvergedViewport = async (
   await page.evaluate((nextViewport) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    editor?.setViewportInteracting(false);
+    editor?.viewport.setInteracting(false);
     editor?.getState().setViewport(nextViewport);
   }, viewport);
   await expect
@@ -663,7 +663,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       return Boolean(
-        editor && !editor.viewportInteracting && !editor.continuousZoom
+        editor &&
+        !editor.viewport.isInteracting &&
+        !editor.viewport.continuousZoom
       );
     });
 
@@ -1235,7 +1237,7 @@ test(
 
         return {
           cursorWidth: cursor.getBoundingClientRect().width,
-          liveZoom: editor.zoom,
+          liveZoom: editor.viewport.zoom,
           pixelWidth: Math.hypot(end.x - start.x, end.y - start.y),
           storedZoom: editor.getState().viewport.zoom,
         };
@@ -2806,7 +2808,7 @@ test(
         throw new Error("Expected active editor viewport");
       }
 
-      editor.setViewportInteracting(true);
+      editor.viewport.setInteracting(true);
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => resolve());
@@ -2822,7 +2824,7 @@ test(
       }
 
       editor.viewerRef.setTo?.(viewport);
-      editor.setViewport(viewport);
+      editor.viewport.set(viewport);
       editor.onViewportChange?.();
     });
     const activePanPresentation = await page.evaluate(async () => {
@@ -2868,7 +2870,7 @@ test(
     expect(activePanPresentation.sample).toEqual([192, 38, 211, 255]);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setViewportInteracting(false);
+      window.__PUNCHPRESS_EDITOR__?.viewport.setInteracting(false);
     });
   }
 );

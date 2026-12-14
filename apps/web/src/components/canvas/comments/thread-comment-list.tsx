@@ -4,7 +4,7 @@ import { useCommentRevision } from "./use-comment-pins";
 export const ThreadCommentList = ({ threadId }: { threadId: string }) => {
   const editor = useEditor();
   useCommentRevision();
-  const comments = editor.getThreadComments(threadId);
+  const comments = editor.collaboration.getThreadComments(threadId);
 
   return (
     <ol
@@ -15,9 +15,9 @@ export const ThreadCommentList = ({ threadId }: { threadId: string }) => {
         <li className="flex flex-col gap-0.5" key={comment.id}>
           <div className="flex items-center gap-1.5">
             <span className="font-semibold">
-              {editor.getCommentAuthorName(comment)}
+              {editor.collaboration.getCommentAuthorName(comment)}
             </span>
-            {editor.isAgentAuthorId(comment.authorId) ? (
+            {editor.collaboration.isAgentAuthorId(comment.authorId) ? (
               <span className="rounded-(--chrome-radius) bg-(--info)/14 px-1 text-[10px] font-medium tracking-wide text-(--info-foreground) uppercase">
                 Agent
               </span>

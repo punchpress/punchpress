@@ -17,7 +17,7 @@ const createReviewedEditor = () => {
     { ...createDefaultArtboardNode(), id: "board", name: "Front" },
     { ...createDefaultShapeNode(), id: "shape", parentId: "board" },
   ]);
-  const threadId = editor.postComment(
+  const threadId = editor.collaboration.postComment(
     { isPrecise: false, shapeId: "shape", type: "shape", x: 0.5, y: 0.5 },
     "Make the star red"
   );
@@ -35,7 +35,7 @@ describe("agent comment answers", () => {
     ).toMatchObject({ ok: true, thread: { number: 1, status: "fixing" } });
 
     // Still on it: a person's follow-up keeps the claim.
-    editor.postComment({ threadId }, "Darker red please");
+    editor.collaboration.postComment({ threadId }, "Darker red please");
     expect(readComments(editor)[0].status).toBe("fixing");
 
     const fixed = answerComment(editor, {
@@ -69,7 +69,7 @@ describe("agent comment answers", () => {
       { authorName: AGENT, body: "Done, set fill to #b00020.", isAgent: true },
     ]);
 
-    editor.postComment({ threadId }, "Still looks orange");
+    editor.collaboration.postComment({ threadId }, "Still looks orange");
     expect(readComments(editor)[0].status).toBe("open");
   });
 
@@ -95,14 +95,14 @@ describe("agent comment answers", () => {
       refusal: "invalid_status",
     });
 
-    editor.resolveThread(threadId);
+    editor.collaboration.resolveThread(threadId);
     expect(answer({ number: 1, reply: "Fixed" })).toEqual({
       ok: false,
       refusal: "thread_resolved",
     });
 
-    editor.reopenThread(threadId);
-    editor.deleteThread(threadId);
+    editor.collaboration.reopenThread(threadId);
+    editor.collaboration.deleteThread(threadId);
     expect(answer({ number: 1, reply: "Fixed" })).toEqual({
       ok: false,
       refusal: "thread_deleted",
@@ -129,7 +129,7 @@ describe("agent comment answers", () => {
       }
     );
 
-    const threads = editor.getCommentThreads();
+    const threads = editor.collaboration.getCommentThreads();
     expect(threads[1].anchor).toEqual({ type: "point", x: 1020, y: 530 });
     expect(threads[2].anchor).toEqual({
       h: 50,

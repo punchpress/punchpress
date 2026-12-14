@@ -93,7 +93,7 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
         renderRootNodeId: props.renderRootNodeId ?? props.nodeId,
         sampleHeight,
         sampleWidth,
-        zoom: activeEditor.zoom,
+        zoom: activeEditor.viewport.zoom,
       })
     )
   );

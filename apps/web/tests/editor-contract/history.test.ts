@@ -22,10 +22,10 @@ describe("Editor history", () => {
     expect(editor.isDirty).toBe(true);
     expect(editor.serializeDocument()).not.toBe(savedSnapshot);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.isDirty).toBe(false);
 
-    editor.redo();
+    editor.history.redo();
     expect(editor.isDirty).toBe(true);
   });
 
@@ -39,7 +39,7 @@ describe("Editor history", () => {
     editor.markDocumentSaved(checkpoint);
 
     expect(editor.isDirty).toBe(true);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.isDirty).toBe(false);
   });
 
@@ -56,10 +56,10 @@ describe("Editor history", () => {
       "UNDO REDO",
     ]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getDebugDump().nodes).toHaveLength(0);
 
-    editor.redo();
+    editor.history.redo();
     expect(editor.getDebugDump().nodes.map((node) => node.text)).toEqual([
       "UNDO REDO",
     ]);
@@ -81,10 +81,10 @@ describe("Editor history", () => {
       },
     ]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getDebugDump().nodes).toHaveLength(0);
 
-    editor.redo();
+    editor.history.redo();
     expect(editor.getDebugDump().nodes).toMatchObject([
       {
         shape: "ellipse",
@@ -109,15 +109,15 @@ describe("Editor history", () => {
       throw new Error("Expected a move session and frame");
     }
 
-    expect(editor.hasOpenHistoryStep).toBe(false);
+    expect(editor.history.hasOpenStep).toBe(false);
 
-    const historyMark = editor.markHistoryStep("move selection");
+    const historyMark = editor.history.mark("move selection");
 
     if (!historyMark) {
       throw new Error("Expected a history mark");
     }
 
-    expect(editor.hasOpenHistoryStep).toBe(true);
+    expect(editor.history.hasOpenStep).toBe(true);
 
     editor.updateMoveSelection(moveSession, {
       left: beforeNode.frame.bounds.minX + 70,
@@ -128,22 +128,22 @@ describe("Editor history", () => {
       top: beforeNode.frame.bounds.minY + 80,
     });
     editor.commitMoveSelection(moveSession);
-    editor.commitHistoryStep(historyMark);
-    expect(editor.hasOpenHistoryStep).toBe(false);
+    editor.history.commit(historyMark);
+    expect(editor.history.hasOpenStep).toBe(false);
 
     const afterDrag = getDebugNode(editor.getDebugDump(), nodeId);
 
     expect(afterDrag.transform.x - beforeNode.transform.x).toBeCloseTo(140, 6);
     expect(afterDrag.transform.y - beforeNode.transform.y).toBeCloseTo(80, 6);
 
-    editor.undo();
+    editor.history.undo();
 
     const afterUndo = getDebugNode(editor.getDebugDump(), nodeId);
 
     expect(afterUndo.transform.x).toBeCloseTo(beforeNode.transform.x, 6);
     expect(afterUndo.transform.y).toBeCloseTo(beforeNode.transform.y, 6);
 
-    editor.redo();
+    editor.history.redo();
 
     const afterRedo = getDebugNode(editor.getDebugDump(), nodeId);
 
@@ -159,10 +159,10 @@ describe("Editor history", () => {
       y: 180,
     });
 
-    editor.resetHistory();
+    editor.history.reset();
 
     const beforeNode = getDebugNode(editor.getDebugDump(), nodeId);
-    const historyMark = editor.markHistoryStep("move selection");
+    const historyMark = editor.history.mark("move selection");
 
     if (!historyMark) {
       throw new Error("Expected a history mark");
@@ -178,14 +178,14 @@ describe("Editor history", () => {
     expect(movedNode.transform.x).toBeCloseTo(beforeNode.transform.x + 90, 6);
     expect(movedNode.transform.y).toBeCloseTo(beforeNode.transform.y + 55, 6);
 
-    editor.revertToMark(historyMark);
+    editor.history.revertToMark(historyMark);
 
     const revertedNode = getDebugNode(editor.getDebugDump(), nodeId);
 
     expect(revertedNode.transform.x).toBeCloseTo(beforeNode.transform.x, 6);
     expect(revertedNode.transform.y).toBeCloseTo(beforeNode.transform.y, 6);
-    expect(editor.canUndo).toBe(false);
-    expect(editor.canRedo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
+    expect(editor.history.canRedo).toBe(false);
   });
 });
 

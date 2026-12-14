@@ -55,7 +55,7 @@ test(
       const viewport = { x: 0, y: 0, zoom: 0.16 };
 
       editor?.viewerRef?.setTo?.(viewport);
-      editor?.setViewport(viewport);
+      editor?.viewport.set(viewport);
       editor?.getState().setViewport(viewport);
       editor?.onViewportChange?.();
       await new Promise<void>((resolve) =>
@@ -335,7 +335,7 @@ test(
     );
 
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo())
     ).toBe(true);
     await waitForPaint(page);
     expect(await getRasterTransform(page, "raster")).toEqual(originalTransform);
@@ -346,7 +346,7 @@ test(
     );
 
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.redo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.redo())
     ).toBe(true);
     await waitForPaint(page);
     expect(await getRasterTransform(page, "raster")).toEqual(

@@ -81,7 +81,7 @@ export const nodeExists = (page: Page, id: string) =>
 // Wide side padding keeps the nodes clear of the docked panels.
 export const focusNodes = (page: Page, ids: string[]) =>
   page.evaluate((nodeIds) => {
-    window.__PUNCHPRESS_EDITOR__.scheduleViewportFocus(nodeIds, {
+    window.__PUNCHPRESS_EDITOR__.viewport.scheduleFocus(nodeIds, {
       paddingX: 900,
       paddingY: 300,
     });

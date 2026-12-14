@@ -140,11 +140,11 @@ describe("sync room convergence", () => {
     expect(roomNode(room, nodeA)?.width).toBe(222);
     expect(roomNode(room, nodeB)?.width).toBe(333);
 
-    b.editor.undo();
+    b.editor.history.undo();
     expect(b.editor.getNode(nodeB).width).not.toBe(333);
     expect(b.editor.getNode(nodeA).width).toBe(222);
 
-    b.editor.undo();
+    b.editor.history.undo();
     expect(b.editor.getNode(nodeB)).toBeFalsy();
     expect(b.editor.getNode(nodeA).width).toBe(222);
 

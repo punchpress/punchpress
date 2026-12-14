@@ -140,14 +140,14 @@ describe("group contiguity", () => {
 
     const afterUngroup = ids(editor);
 
-    editor.undo();
-    editor.undo();
-    editor.undo();
+    editor.history.undo();
+    editor.history.undo();
+    editor.history.undo();
     expect(ids(editor)).toEqual(["art", "a", "b", "x", "y"]);
 
-    editor.redo();
-    editor.redo();
-    editor.redo();
+    editor.history.redo();
+    editor.history.redo();
+    editor.history.redo();
     expect(ids(editor)).toEqual(afterUngroup);
   });
 
@@ -253,10 +253,10 @@ describe("group contiguity", () => {
         case 9: {
           const afterEdit = ids(editor);
 
-          if (editor.undo()) {
+          if (editor.history.undo()) {
             const undone = ids(editor);
 
-            editor.redo();
+            editor.history.redo();
             const redone = ids(editor);
             if (redone.join(",") !== afterEdit.join(",")) {
               undoRoundTripMismatches.push({
@@ -266,7 +266,7 @@ describe("group contiguity", () => {
                 step,
               });
             }
-            editor.undo();
+            editor.history.undo();
             const reundone = ids(editor);
             if (reundone.join(",") !== undone.join(",")) {
               undoRoundTripMismatches.push({
@@ -281,7 +281,7 @@ describe("group contiguity", () => {
           break;
         }
         default:
-          editor.redo();
+          editor.history.redo();
       }
 
       expect(getContiguityViolations(editor.nodes)).toEqual([]);

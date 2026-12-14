@@ -65,9 +65,9 @@ describe("boolean operand labels", () => {
     expect(resultIds).not.toContain("path-back");
     expect(getChildLabels(editor, "vector")).toEqual(["Path 1", "Path 2"]);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(getChildLabels(editor, "vector")).toEqual(["Path 1", "Path 2"]);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(getChildLabels(editor, "vector")).toEqual(["Path 1", "Path 2"]);
   });
 

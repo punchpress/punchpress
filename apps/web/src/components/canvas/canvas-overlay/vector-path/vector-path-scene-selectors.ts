@@ -21,7 +21,7 @@ const getVectorPathHostMetrics = (
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
-  if (!(host && viewer && editor.zoom > 0)) {
+  if (!(host && viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
@@ -153,7 +153,7 @@ export const getVectorPathOverlayRenderState = ({
     metrics,
     node,
     previewDelta,
-    zoom: editor.zoom,
+    zoom: editor.viewport.zoom,
   });
   const scene = getVectorPathOverlayScene({
     activeDragSession,

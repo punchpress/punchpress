@@ -12,7 +12,7 @@ export const NavigatorPanel = () => {
   const ids = useEditorValue((e) =>
     e.getChildNodeIds().filter((id: string) => e.isNodeEffectivelyVisible(id))
   ) as string[];
-  const zoom = useEditorViewportValue((e) => e.zoom);
+  const zoom = useEditorViewportValue((e) => e.viewport.zoom);
   return (
     <>
       <div className="flex items-center justify-between">
@@ -25,7 +25,7 @@ export const NavigatorPanel = () => {
       <div className="flex items-center gap-1">
         <Button
           aria-label="Zoom out"
-          onClick={() => editor.zoomOut()}
+          onClick={() => editor.viewport.zoomOut()}
           size="icon-toolbar"
           variant="ghost"
         >
@@ -34,7 +34,7 @@ export const NavigatorPanel = () => {
         <Button
           className="flex-1"
           disabled={!ids.length}
-          onClick={() => editor.scheduleViewportFocus(ids)}
+          onClick={() => editor.viewport.scheduleFocus(ids)}
           size="toolbar"
           variant="outline"
         >
@@ -42,7 +42,7 @@ export const NavigatorPanel = () => {
         </Button>
         <Button
           className="flex-1"
-          onClick={() => editor.zoomTo(1)}
+          onClick={() => editor.viewport.zoomTo(1)}
           size="toolbar"
           variant="outline"
         >
@@ -50,7 +50,7 @@ export const NavigatorPanel = () => {
         </Button>
         <Button
           aria-label="Zoom in"
-          onClick={() => editor.zoomIn()}
+          onClick={() => editor.viewport.zoomIn()}
           size="icon-toolbar"
           variant="ghost"
         >
@@ -67,7 +67,7 @@ const Overview = ({ ids }: { ids: string[] }) => {
   const host = editor.hostRef;
   const size = useElementSize(host);
   useEditorValue((_, state) => state.nodes);
-  const { x, y, zoom } = useEditorViewportValue((e) => e.viewport);
+  const { x, y, zoom } = useEditorViewportValue((e) => e.viewport.getState());
   const bounds = editor.getSelectionBounds(ids);
   if (!bounds) {
     return null;
@@ -82,7 +82,7 @@ const Overview = ({ ids }: { ids: string[] }) => {
   const height = size.height / zoom;
   const pan = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    editor.moveViewportTo({
+    editor.viewport.moveTo({
       x:
         (((event.clientX - rect.left) * WIDTH) / rect.width - left) / scale -
         width / 2,

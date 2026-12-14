@@ -103,7 +103,7 @@ export const beginOptionScrub = (
   commitOpenOptionScrub(editor);
   const scrub: OpenScrub = {
     isWriting: false,
-    mark: editor.markHistoryStep("option-scrub"),
+    mark: editor.history.mark("option-scrub"),
     optionId,
   };
   openScrubs.set(editor, scrub);
@@ -118,8 +118,8 @@ export const beginOptionScrub = (
   };
 
   return {
-    cancel: () => finish((mark) => editor.revertToMark(mark)),
-    commit: () => finish((mark) => editor.commitHistoryStep(mark)),
+    cancel: () => finish((mark) => editor.history.revertToMark(mark)),
+    commit: () => finish((mark) => editor.history.commit(mark)),
   };
 };
 
@@ -128,6 +128,6 @@ export const commitOpenOptionScrub = (editor: Editor) => {
 
   if (scrub && !scrub.isWriting) {
     openScrubs.delete(editor);
-    editor.commitHistoryStep(scrub.mark);
+    editor.history.commit(scrub.mark);
   }
 };

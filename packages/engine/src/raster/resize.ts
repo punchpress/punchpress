@@ -106,7 +106,7 @@ export const resizeRaster = async (
     editor.rasterSurface.getSurfaceGeometry?.(nodeId, sourceBounds)?.bounds ??
     sourceBounds;
 
-  const historyMark = editor.markHistoryStep("resize raster");
+  const historyMark = editor.history.mark("resize raster");
   const operationId = Symbol(nodeId);
 
   editor.rasterResizeOperations.set(nodeId, operationId);
@@ -130,7 +130,7 @@ export const resizeRaster = async (
       editor.rasterResizeOperations.get(nodeId) !== operationId ||
       editor.getNode(nodeId) !== node
     ) {
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
       return false;
     }
 
@@ -139,14 +139,14 @@ export const resizeRaster = async (
       ...nextNode,
       ...scaleMask(editor, node, scaleX, scaleY),
     });
-    editor.commitHistoryStep(
+    editor.history.commit(
       historyMark,
       effect && editor.rasterCheckpoints.track(nodeId, effect)
     );
     editor.rasterCheckpoints.markChanged(nodeId);
     return true;
   } catch {
-    editor.commitHistoryStep(historyMark);
+    editor.history.commit(historyMark);
     return false;
   } finally {
     if (editor.rasterResizeOperations.get(nodeId) === operationId) {

@@ -117,11 +117,11 @@ const runDiscreteSamples = async (
       throw new Error(`${name} did not change the document (${before}).`);
     }
 
-    await runSettled(context, "undo", () => editor.undo());
+    await runSettled(context, "undo", () => editor.history.undo());
     expectProbe(`undo ${name}`, action.probe(), before);
-    await runSettled(context, "redo", () => editor.redo());
+    await runSettled(context, "redo", () => editor.history.redo());
     expectProbe(`redo ${name}`, action.probe(), after);
-    await runSettled(context, "undo", () => editor.undo());
+    await runSettled(context, "undo", () => editor.history.undo());
     expectProbe(`reset ${name}`, action.probe(), before);
   }
 };

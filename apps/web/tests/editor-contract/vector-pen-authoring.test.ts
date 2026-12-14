@@ -449,7 +449,7 @@ describe("vector pen authoring", () => {
 
     expect(getPathNode(editor, nodeId).segments).toHaveLength(3);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
 
     const node = getPathNode(editor, nodeId);
 
@@ -486,8 +486,8 @@ describe("vector pen authoring", () => {
 
     const nodeId = editor.pathEditingNodeId;
 
-    expect(editor.undo()).toBe(true);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
 
     expect(editor.pathEditingNodeId).toBe(nodeId);
     expect(editor.pathEditingPoint).toEqual({

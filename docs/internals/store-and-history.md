@@ -63,11 +63,11 @@ entries bound undo steps, and undo/redo replay reversed diffs.
   `ignore`. An outer `ignore` wins.
 - Only writes inside `run` or an open mark are recorded. Remote changes and
   undo/redo replays are never recorded.
-- Gestures use `markHistoryStep` → `commitHistoryStep(mark, effect?)`, or
-  `cancelGesture`/`revertToMark` (tldraw `bailToMark`, not redoable). A mark
-  that recorded nothing leaves no step. `hasOpenHistoryStep` is true while a
-  mark is open; deferred whole-document work such as scratchpad autosave waits
-  for it.
+- Gestures use `editor.history.mark` → `editor.history.commit(mark, effect?)`,
+  or `editor.history.cancelGesture`/`editor.history.revertToMark` (tldraw
+  `bailToMark`, not redoable). A mark that recorded nothing leaves no step.
+  `editor.history.hasOpenStep` is true while a mark is open; deferred
+  whole-document work such as scratchpad autosave waits for it.
 - Raster pixels live outside records. A stroke or resize commits an
   `effect` entry `{ undo, redo }` with its mark; replay interleaves effects and
   diffs in order.

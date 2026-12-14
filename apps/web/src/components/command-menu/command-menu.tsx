@@ -130,7 +130,7 @@ export const CommandMenu = () => {
 
   const addAsset = useCallback(
     async (asset: Asset, importedAsset: ImportedAsset) => {
-      const center = editor.getViewportCenter();
+      const center = editor.viewport.getCenter();
       if (!center) {
         return;
       }
@@ -166,7 +166,7 @@ export const CommandMenu = () => {
       editor.insertNodes([imageNode], { at: targetCenter });
 
       if (shouldFocusImportedImage) {
-        editor.scheduleViewportFocus([imageNode.id]);
+        editor.viewport.scheduleFocus([imageNode.id]);
       }
     },
     [editor]

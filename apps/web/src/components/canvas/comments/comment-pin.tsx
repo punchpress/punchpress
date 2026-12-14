@@ -37,7 +37,9 @@ export const CommentPin = ({
       )}
       data-comment-pin={pin.number}
       data-status={pin.status}
-      onClick={() => editor.openThread(isOpen ? null : pin.thread.id)}
+      onClick={() =>
+        editor.collaboration.openThread(isOpen ? null : pin.thread.id)
+      }
       style={{ left: pin.left, top: pin.top - 24 }}
       type="button"
     >

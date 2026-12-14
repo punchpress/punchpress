@@ -48,7 +48,7 @@ export const loadGroupActionScene = async (
   editor.loadDocument(
     createPunchFileFromNodes([artboard, ...nodes] as NodeDocument[])
   );
-  editor.cancelPendingViewportFocus();
+  editor.viewport.cancelPendingFocus();
 
   const sectionIds = editor.getChildNodeIds(sectionParentId);
 
@@ -56,7 +56,7 @@ export const loadGroupActionScene = async (
     applySectionShadows(editor, sectionIds, fixture === "shadows" ? 2 : 1);
   }
 
-  editor.resetHistory();
+  editor.history.reset();
   await waitForLeavesReady(editor, waitForFrame);
 
   return {
@@ -83,7 +83,7 @@ export const showWholeArtboard = (editor: Editor, artboardId: string) => {
   const centerX = (bounds.minX + bounds.maxX) / 2;
   const centerY = (bounds.minY + bounds.maxY) / 2;
 
-  editor.moveViewportTo({
+  editor.viewport.moveTo({
     x: centerX - width / zoom / 2,
     y: centerY - height / zoom / 2,
     zoom: zoom * 0.9,

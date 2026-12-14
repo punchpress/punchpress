@@ -123,7 +123,7 @@ const readReuse = (page: Page) => {
         )
         .sort(),
       mode: editor?.hostRef?.dataset.zoomRasterMode ?? null,
-      owner: editor?.continuousZoom?.owner ?? null,
+      owner: editor?.viewport.continuousZoom?.owner ?? null,
     };
   });
 };
@@ -133,10 +133,10 @@ const pinchTo = (page: Page, zooms: number[]) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const holder = window as never as { zoomSession: unknown };
 
-    holder.zoomSession = editor?.beginContinuousZoom("pinch");
+    holder.zoomSession = editor?.viewport.beginContinuousZoom("pinch");
 
     for (const zoom of steps) {
-      editor?.moveViewportTo({ x: -100, y: -60, zoom });
+      editor?.viewport.moveTo({ x: -100, y: -60, zoom });
       await new Promise((resolve) => requestAnimationFrame(resolve));
     }
   }, zooms);
@@ -144,7 +144,7 @@ const pinchTo = (page: Page, zooms: number[]) => {
 
 const endPinch = (page: Page) => {
   return page.evaluate(() => {
-    window.__PUNCHPRESS_EDITOR__?.endContinuousZoom(
+    window.__PUNCHPRESS_EDITOR__?.viewport.endContinuousZoom(
       (window as never as { zoomSession: never }).zoomSession,
       "end"
     );
@@ -308,7 +308,7 @@ test(
               deltaY: -8,
             })
           );
-          owner ??= editor?.continuousZoom?.owner ?? null;
+          owner ??= editor?.viewport.continuousZoom?.owner ?? null;
           await nextFrame();
           await nextFrame();
         }
@@ -316,7 +316,7 @@ test(
         for (let frame = 1; frame <= 30; frame += 1) {
           await nextFrame();
 
-          if (!editor?.continuousZoom) {
+          if (!editor?.viewport.continuousZoom) {
             return { framesToSettle: frame, ownerDuringWheel: owner };
           }
         }
@@ -376,7 +376,7 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
     "tab hide",
     (page) =>
       page.evaluate(() =>
-        window.__PUNCHPRESS_EDITOR__?.interruptContinuousZoom("hidden")
+        window.__PUNCHPRESS_EDITOR__?.viewport.interruptContinuousZoom("hidden")
       ),
   ],
   [
@@ -398,7 +398,8 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
   ],
   [
     "discrete zoom",
-    (page) => page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.zoomIn()),
+    (page) =>
+      page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.viewport.zoomIn()),
   ],
   [
     "unmount",
@@ -406,7 +407,7 @@ const INTERRUPTIONS: [string, (page: Page) => Promise<unknown>][] = [
       page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
 
-        editor?.detachViewport(editor.viewerRef);
+        editor?.viewport.detach(editor.viewerRef);
       }),
   ],
 ];

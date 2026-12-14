@@ -45,8 +45,8 @@ export const toScreen = (page: Page, world: Point) => {
     }
 
     return {
-      x: host.left + (point.x - viewer.getScrollLeft()) * editor.zoom,
-      y: host.top + (point.y - viewer.getScrollTop()) * editor.zoom,
+      x: host.left + (point.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+      y: host.top + (point.y - viewer.getScrollTop()) * editor.viewport.zoom,
     };
   }, world);
 };

@@ -51,8 +51,8 @@ const readCamera = (page) => {
         top: bodyRect.top - containerRect.top,
         width: bodyRect.width,
       },
-      engine: editor.viewport,
-      interacting: editor.viewportInteracting,
+      engine: editor.viewport.getState(),
+      interacting: editor.viewport.isInteracting,
       labelHeight: label.getBoundingClientRect().height,
       selection: selectionRect
         ? {
@@ -99,8 +99,8 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.setViewportInteracting(true);
-      editor?.moveViewportTo({ x: 200, y: 120, zoom: 0.5 });
+      editor?.viewport.setInteracting(true);
+      editor?.viewport.moveTo({ x: 200, y: 120, zoom: 0.5 });
       // Unrelated store updates re-render the canvas mid-interaction.
       editor?.setActiveTool("shape");
       editor?.setActiveTool("pointer");
@@ -124,7 +124,7 @@ test(
     expect(held.selection?.width).toBeCloseTo(held.body.width, -1);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.setViewportInteracting(false);
+      window.__PUNCHPRESS_EDITOR__?.viewport.setInteracting(false);
     });
     await nextFrame(page);
 

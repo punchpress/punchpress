@@ -11,7 +11,7 @@ export const setBenchmarkViewport = (
   editor: PerformanceBenchmarkContext["editor"],
   viewport: { x: number; y: number; zoom: number }
 ) => {
-  editor.moveViewportTo(viewport);
+  editor.viewport.moveTo(viewport);
 };
 
 export const assertHighZoomPresentation = (
@@ -33,7 +33,7 @@ export const assertHighZoomPresentation = (
         `raster=${Boolean(raster)}`,
         `preview=${Boolean(preview)}`,
         `sampling=${document.querySelector(`[data-node-id="${TARGET_ID}"] [data-raster-sampling]`)?.getAttribute("data-raster-sampling") || "missing"}`,
-        `editorZoom=${editor.zoom}`,
+        `editorZoom=${editor.viewport.zoom}`,
         `storeZoom=${editor.getState().viewport.zoom}`,
       ].join(" ")
     );
@@ -65,7 +65,7 @@ export const runRasterStrokeCase = async (
   }
 ) => {
   if (!preserveViewport) {
-    editor.moveViewportTo({ x: 0, y: 0, zoom });
+    editor.viewport.moveTo({ x: 0, y: 0, zoom });
   }
   editor.setActiveTool(operation);
   editor.setBrushSettings(
@@ -124,7 +124,7 @@ export const getExactVisibleSourceBounds = () => {
     const debugEditor = window.__PUNCHPRESS_EDITOR__;
 
     throw new Error(
-      `Expected exact Raster canvas: node=${Boolean(node)} sampling=${node?.querySelector("[data-raster-sampling]")?.getAttribute("data-raster-sampling") || "missing"} resident=${Boolean(node?.querySelector("[data-raster-source-canvas]"))} zoom=${debugEditor?.zoom} storeZoom=${debugEditor?.getState().viewport.zoom}`
+      `Expected exact Raster canvas: node=${Boolean(node)} sampling=${node?.querySelector("[data-raster-sampling]")?.getAttribute("data-raster-sampling") || "missing"} resident=${Boolean(node?.querySelector("[data-raster-source-canvas]"))} zoom=${debugEditor?.viewport.zoom} storeZoom=${debugEditor?.getState().viewport.zoom}`
     );
   }
 

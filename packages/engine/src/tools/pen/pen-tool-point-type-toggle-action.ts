@@ -60,7 +60,7 @@ const ensurePointTypeTogglePlacementHistory = (
     return true;
   }
 
-  const historyMark = tool.editor.markHistoryStep("edit vector path");
+  const historyMark = tool.editor.history.mark("edit vector path");
 
   if (!historyMark) {
     return false;
@@ -138,7 +138,7 @@ const cancelPointTypeTogglePlacement = (
     return false;
   }
 
-  return tool.editor.revertToMark(placement.historyMark);
+  return tool.editor.history.revertToMark(placement.historyMark);
 };
 
 const completePointTypeTogglePlacement = (
@@ -153,11 +153,11 @@ const completePointTypeTogglePlacement = (
       : false;
 
   if (didAuthorHandles && placement.historyMark) {
-    return tool.editor.commitHistoryStep(placement.historyMark);
+    return tool.editor.history.commit(placement.historyMark);
   }
 
   if (placement.historyMark) {
-    tool.editor.revertToMark(placement.historyMark);
+    tool.editor.history.revertToMark(placement.historyMark);
     placement.historyMark = null;
   }
 

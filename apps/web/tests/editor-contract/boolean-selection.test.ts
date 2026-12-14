@@ -419,7 +419,7 @@ describe("boolean selection", () => {
     );
     expect(editor.nodes.filter((node) => node.type === "path")).toHaveLength(1);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
       2
     );
@@ -429,7 +429,7 @@ describe("boolean selection", () => {
     expect(editor.getNode("path-back")?.type).toBe("path");
     expect(editor.getNode("path-front")?.type).toBe("path");
 
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
       1
     );
@@ -460,8 +460,8 @@ describe("boolean selection", () => {
     expect(editor.uniteSelection()).toBe(true);
     expect(() => editor.serializeDocument()).not.toThrow();
 
-    expect(editor.undo()).toBe(true);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(() => editor.serializeDocument()).not.toThrow();
   });
 

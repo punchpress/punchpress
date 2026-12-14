@@ -118,7 +118,7 @@ export const initializeEditorInstance = (
       editor.continuousZoomState.active &&
       isEditingStoreChange(state, previousState)
     ) {
-      editor.interruptContinuousZoom("edit");
+      editor.viewport.interruptContinuousZoom("edit");
     }
   });
   editor.fonts = new FontManager({
@@ -179,7 +179,7 @@ export const initializeEditorInstance = (
   editor.viewportPresentationListeners = new Set();
   editor.viewportPresentationRevision = 0;
   editor.documentHistoryListeners = new Set();
-  editor.history = new HistoryManager<PunchRecord>({
+  editor.historyManager = new HistoryManager<PunchRecord>({
     onChange: () => {
       for (const listener of editor.documentHistoryListeners) {
         listener();
@@ -188,7 +188,7 @@ export const initializeEditorInstance = (
       editor.maskSurfaces.retain(() =>
         getReachableMasks([
           ...Object.values(editor.store.getRecords()),
-          ...editor.history.getRecordedRecords(),
+          ...editor.historyManager.getRecordedRecords(),
         ])
       );
     },

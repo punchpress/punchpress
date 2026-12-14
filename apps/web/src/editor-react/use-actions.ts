@@ -35,6 +35,8 @@ export const useActions = (): ActionItem[] => {
   );
 };
 
-export const useCanUndo = () => useValue((editor) => Boolean(editor.canUndo));
+export const useCanUndo = () =>
+  useValue((editor) => Boolean(editor.history.canUndo));
 
-export const useCanRedo = () => useValue((editor) => Boolean(editor.canRedo));
+export const useCanRedo = () =>
+  useValue((editor) => Boolean(editor.history.canRedo));

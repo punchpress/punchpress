@@ -75,7 +75,7 @@ export const handleSpaceDown = (editor: Editor, event: KeyboardEvent) => {
     return;
   }
 
-  editor.setViewportInteracting(false);
+  editor.viewport.setInteracting(false);
   editor.getState().setSpacePressed(true);
 };
 
@@ -88,7 +88,7 @@ export const handleSpaceUp = (editor: Editor, event: KeyboardEvent) => {
 };
 
 export const handleBlur = (editor: Editor) => {
-  editor.setViewportInteracting(false);
+  editor.viewport.setInteracting(false);
   editor.getState().setPenDirectSelectionModifierPressed(false);
   editor.getState().setPenPointTypeToggleModifierPressed(false);
   editor.getState().setSpacePressed(false);

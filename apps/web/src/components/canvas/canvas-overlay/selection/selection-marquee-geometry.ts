@@ -60,15 +60,16 @@ const getCanvasPoint = (editor: Editor, clientX: number, clientY: number) => {
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
-  if (!(host && viewer && editor.zoom > 0)) {
+  if (!(host && viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
   const hostRect = host.getBoundingClientRect();
 
   return {
-    x: viewer.getScrollLeft() + (clientX - hostRect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - hostRect.top) / editor.zoom,
+    x:
+      viewer.getScrollLeft() + (clientX - hostRect.left) / editor.viewport.zoom,
+    y: viewer.getScrollTop() + (clientY - hostRect.top) / editor.viewport.zoom,
   };
 };
 

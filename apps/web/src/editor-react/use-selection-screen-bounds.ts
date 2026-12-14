@@ -42,7 +42,7 @@ const readSelectionScreenBounds = (editor: Editor): ScreenBounds | null => {
   const container = editor.getContainer();
   const viewer = editor.viewerRef;
 
-  if (!(bounds && host && container && viewer && editor.zoom > 0)) {
+  if (!(bounds && host && container && viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
@@ -57,16 +57,16 @@ const readSelectionScreenBounds = (editor: Editor): ScreenBounds | null => {
   const containerRect = container.getBoundingClientRect();
 
   return {
-    height: bounds.height * editor.zoom,
+    height: bounds.height * editor.viewport.zoom,
     left:
       hostRect.left -
       containerRect.left +
-      (bounds.minX - scrollLeft) * editor.zoom,
+      (bounds.minX - scrollLeft) * editor.viewport.zoom,
     top:
       hostRect.top -
       containerRect.top +
-      (bounds.minY - scrollTop) * editor.zoom,
-    width: bounds.width * editor.zoom,
+      (bounds.minY - scrollTop) * editor.viewport.zoom,
+    width: bounds.width * editor.viewport.zoom,
   };
 };
 

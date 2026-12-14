@@ -73,7 +73,7 @@ describe("Transform Selection", () => {
       y: 10,
     });
 
-    editor.undo();
+    editor.history.undo();
     expect(
       coverage(editor, [
         [25, 25],
@@ -121,7 +121,7 @@ describe("Transform Selection", () => {
       x: 10,
       y: 10,
     });
-    editor.undo();
+    editor.history.undo();
     expect(editor.pixelSelection.getMask()).toBeNull();
   });
 

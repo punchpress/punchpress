@@ -32,15 +32,12 @@ export const cropToSelection = (editor: Editor) => {
     return false;
   }
 
-  const mark = editor.markHistoryStep("crop");
+  const mark = editor.history.mark("crop");
   const { height, width, x, y } = mask.rect;
   const reselect = translateMask(mask, -x, -y, { height, width });
 
   editor.getState().updateNodeById(node.id, () => cropped);
-  editor.commitHistoryStep(
-    mark,
-    editor.pixelSelection.deselectInStep(reselect)
-  );
+  editor.history.commit(mark, editor.pixelSelection.deselectInStep(reselect));
   return true;
 };
 

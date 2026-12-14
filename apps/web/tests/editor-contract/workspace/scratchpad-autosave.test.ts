@@ -233,7 +233,7 @@ test("continuous edits after a timed write wait for the next quiet period", asyn
 test("a timed write waits for an open gesture to commit", async () => {
   jest.useFakeTimers();
   const { editor, edit } = createEditor();
-  const gestureEditor = { ...editor, hasOpenHistoryStep: true };
+  const gestureEditor = { ...editor, history: { hasOpenStep: true } };
   const saved: string[] = [];
   const autosave = createScratchpadAutosave(
     gestureEditor,
@@ -248,7 +248,7 @@ test("a timed write waits for an open gesture to commit", async () => {
   await advanceTimers(40);
   expect(saved).toEqual([]);
 
-  gestureEditor.hasOpenHistoryStep = false;
+  gestureEditor.history.hasOpenStep = false;
   await advanceTimers(20);
   expect(saved).toEqual(["during gesture"]);
   await autosave.dispose();
@@ -261,7 +261,7 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
   const serialized: string[] = [];
   const gestureEditor = {
     ...editor,
-    hasOpenHistoryStep: false,
+    history: { hasOpenStep: false },
     serializeDocumentAsync: async () => {
       const contents = await serialize();
       serialized.push(contents);
@@ -289,12 +289,12 @@ test("a timed write queued behind a slow save waits for a gesture that opened me
   edit("second");
   await advanceTimers(10);
 
-  gestureEditor.hasOpenHistoryStep = true;
+  gestureEditor.history.hasOpenStep = true;
   firstSaveBlocked.resolve();
   await advanceTimers(40);
   expect(serialized).toEqual(["first"]);
 
-  gestureEditor.hasOpenHistoryStep = false;
+  gestureEditor.history.hasOpenStep = false;
   await advanceTimers(20);
   expect(serialized).toEqual(["first", "second"]);
   expect(saved).toEqual(["first", "second"]);
@@ -340,7 +340,7 @@ test("non-document session changes (hover, selection, tool switch, viewport) do 
   editor.select("frame-1");
   editor.setActiveTool("brush");
   editor.setSnapGuides([{ axis: "x", from: 0, to: 100, value: 50 }]);
-  editor.setViewport({ x: 120, y: 80, zoom: 1.5 });
+  editor.viewport.set({ x: 120, y: 80, zoom: 1.5 });
   editor.setHoveredNode(null);
 
   await advanceTimers(50);

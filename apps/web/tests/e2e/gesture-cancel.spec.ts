@@ -10,7 +10,7 @@ const prepareMove = async (page, testInfo) => {
   await gotoEditor(page);
   await loadDocumentFixture(page, "shape-node-transform.svg");
   await page.locator('[data-node-id="shape-node"]').click();
-  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.resetHistory());
+  await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.reset());
   const before = await waitForNodeReady(page, "shape-node");
   if (!before?.elementRect) {
     throw new Error("Expected a rendered shape");
@@ -50,9 +50,9 @@ const expectMoveRolledBack = async (page, before, testInfo) => {
   expect(after?.y).toBe(before.y);
   expect(after?.elementRect?.x).toBeCloseTo(before.elementRect.x, 1);
   expect(after?.elementRect?.y).toBeCloseTo(before.elementRect.y, 1);
-  expect(await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)).toBe(
-    false
-  );
+  expect(
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
+  ).toBe(false);
 };
 
 test(
@@ -99,15 +99,15 @@ test(
     expect(after?.x).toBeCloseTo(before.x + 120, 1);
     expect(after?.y).toBeCloseTo(before.y + 80, 1);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(true);
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
     const undone = await getNodeSnapshot(page, "shape-node");
     expect(undone?.x).toBe(before.x);
     expect(undone?.y).toBe(before.y);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(false);
   }
 );

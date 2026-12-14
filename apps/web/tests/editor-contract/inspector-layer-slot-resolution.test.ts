@@ -186,10 +186,10 @@ describe("inspector layer slot resolution", () => {
     expect(editor.getAppearanceLayer("strokes", "s3")).toBeNull();
     expect(editor.getAppearanceLayer("strokes", "s1")?.slot.index).toBe(1);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getAppearanceLayer("strokes", "s3")?.slot.index).toBe(1);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getAppearanceLayer("strokes", "s1")?.slot.index).toBe(0);
   });
 
@@ -213,17 +213,17 @@ describe("inspector layer slot resolution", () => {
       [shape("a", [stroke("s1", 2)], { effects: [shadow("e1")] })],
       ["a"]
     );
-    const mark = editor.markHistoryStep("edit stroke width");
+    const mark = editor.history.mark("edit stroke width");
 
     for (const width of [4, 8, 16]) {
       editor.updateAppearanceLayer(strokeSlot(editor, "s1"), { width });
       editor.updateEffect(effectIndex(editor, "e1"), { blur: width });
     }
 
-    editor.commitHistoryStep(mark);
+    editor.history.commit(mark);
     expect(editor.getNode("a")?.appearance.strokes[0].width).toBe(16);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("a")?.appearance.strokes[0].width).toBe(2);
     expect(editor.getNode("a")?.effects[0].blur).toBe(0);
   });

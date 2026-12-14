@@ -61,7 +61,7 @@ test.describe("shape placement cancellation", () => {
           nodes: [],
         });
       expect(
-        await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+        await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
       ).toBe(false);
 
       await page.keyboard.press("r");

@@ -15,14 +15,16 @@ const createEditorWithShape = () => {
 
 const clickWithCommentTool = (editor: Editor, point, altKey = false) => {
   editor.setActiveTool("comment");
-  editor.closeComments();
+  editor.collaboration.closeComments();
   const session = editor.dispatchCanvasPointerDown({ event: {}, point });
   session.complete({ altKey, dragDistancePx: 0, point });
   return editor.getState().comments.pending?.anchor;
 };
 
 const pinOf = (editor: Editor, threadId: string) => {
-  const pin = editor.getCommentPins().find((p) => p.thread.id === threadId);
+  const pin = editor.collaboration
+    .getCommentPins()
+    .find((p) => p.thread.id === threadId);
   return pin ? { x: Math.round(pin.x), y: Math.round(pin.y) } : null;
 };
 
@@ -73,8 +75,11 @@ describe("comment node anchors", () => {
     });
 
     const undosBefore = editor.history.getNumUndos();
-    const threadId = editor.postComment(anchor, "Tighten this edge");
-    editor.closeComments();
+    const threadId = editor.collaboration.postComment(
+      anchor,
+      "Tighten this edge"
+    );
+    editor.collaboration.closeComments();
 
     expect(editor.history.getNumUndos()).toBe(undosBefore);
     expect(pinOf(editor, threadId)).toEqual({ x: 2390, y: 2700 });
@@ -98,7 +103,7 @@ describe("comment node anchors", () => {
       anchor: { type: "point", x: 2350, y: 2840 },
     });
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.store.get(threadId)).toMatchObject({
       anchor: { shapeId: "shape", type: "shape", x: 1, y: 0.5 },
@@ -119,8 +124,14 @@ describe("comment node anchors", () => {
     expect(onBoard).toMatchObject({ shapeId: "board", type: "shape" });
     expect(onInner).toMatchObject({ shapeId: "inner", type: "shape" });
 
-    const boardThread = editor.postComment(onBoard, "Background too bright");
-    const innerThread = editor.postComment(onInner, "Shape off centre");
+    const boardThread = editor.collaboration.postComment(
+      onBoard,
+      "Background too bright"
+    );
+    const innerThread = editor.collaboration.postComment(
+      onInner,
+      "Shape off centre"
+    );
 
     editor.select("board");
     editor.deleteSelected();
@@ -142,7 +153,7 @@ describe("comment node anchors", () => {
       y: -60,
     });
 
-    editor.closeComments();
+    editor.collaboration.closeComments();
     const session = editor.dispatchCanvasPointerDown({
       event: {},
       point: { x: 300, y: 200 },
@@ -190,11 +201,13 @@ describe("comment node anchors", () => {
       vectorSquare("vector-path", "vector"),
     ]);
 
-    const threadId = editor.postComment(
+    const threadId = editor.collaboration.postComment(
       { isPrecise: true, shapeId: "vector-path", type: "shape", x: 1, y: 0.5 },
       "Round this corner"
     );
-    const pin = editor.getCommentPins().find((p) => p.thread.id === threadId);
+    const pin = editor.collaboration
+      .getCommentPins()
+      .find((p) => p.thread.id === threadId);
 
     expect({ x: Math.round(pin.x), y: Math.round(pin.y) }).toEqual({
       x: 340,
@@ -206,9 +219,9 @@ describe("comment node anchors", () => {
     const editor = createEditorWithShape();
     const threadIds = [1, 2, 3].map(() => {
       const anchor = clickWithCommentTool(editor, { x: 2250, y: 2700 });
-      return editor.postComment(anchor, "Fix");
+      return editor.collaboration.postComment(anchor, "Fix");
     });
-    const drawn = editor
+    const drawn = editor.collaboration
       .getCommentPins()
       .map((pin) => ({ x: pin.x, y: pin.y }));
 

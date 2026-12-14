@@ -56,7 +56,7 @@ describe("Editor node art revision", () => {
     expect(afterDelete.group).not.toBe(afterReorder.group);
     expect(afterDelete.looseShape).toBe(afterReorder.looseShape);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNodeArtRevision(ids.group)).not.toBe(afterDelete.group);
     expect(editor.getNodeArtRevision(ids.siblingShape)).toBeGreaterThan(0);

@@ -156,7 +156,7 @@ export const getNodeHostMatrix = (
 ): Matrix2D | null => {
   const viewer = editor.viewerRef;
 
-  if (!(viewer && editor.zoom > 0)) {
+  if (!(viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
@@ -165,12 +165,12 @@ export const getNodeHostMatrix = (
   const scrollTop = viewer.getScrollTop();
 
   return {
-    a: canvasMatrix.a * editor.zoom,
-    b: canvasMatrix.b * editor.zoom,
-    c: canvasMatrix.c * editor.zoom,
-    d: canvasMatrix.d * editor.zoom,
-    e: (canvasMatrix.e - scrollLeft) * editor.zoom,
-    f: (canvasMatrix.f - scrollTop) * editor.zoom,
+    a: canvasMatrix.a * editor.viewport.zoom,
+    b: canvasMatrix.b * editor.viewport.zoom,
+    c: canvasMatrix.c * editor.viewport.zoom,
+    d: canvasMatrix.d * editor.viewport.zoom,
+    e: (canvasMatrix.e - scrollLeft) * editor.viewport.zoom,
+    f: (canvasMatrix.f - scrollTop) * editor.viewport.zoom,
   };
 };
 

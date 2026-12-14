@@ -51,14 +51,14 @@ export const getCanvasClientPoint = (
   const viewer = editor.viewerRef;
   const host = editor.hostRef;
 
-  if (!(viewer && host && editor.zoom > 0)) {
+  if (!(viewer && host && editor.viewport.zoom > 0)) {
     return { x: 0, y: 0 };
   }
 
   const rect = getCachedHostRect(host);
 
   return {
-    x: viewer.getScrollLeft() + (clientX - rect.left) / editor.zoom,
-    y: viewer.getScrollTop() + (clientY - rect.top) / editor.zoom,
+    x: viewer.getScrollLeft() + (clientX - rect.left) / editor.viewport.zoom,
+    y: viewer.getScrollTop() + (clientY - rect.top) / editor.viewport.zoom,
   };
 };

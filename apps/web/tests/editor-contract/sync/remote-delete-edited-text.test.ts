@@ -6,18 +6,18 @@ test("a remote delete of the text being edited ends the edit's history step", ()
   editor.addTextNode({ x: 320, y: 240 });
   const textId = editor.editingNodeId as string;
 
-  expect(editor.hasOpenHistoryStep).toBe(true);
+  expect(editor.history.hasOpenStep).toBe(true);
 
   editor.store.mergeRemoteChanges(() => {
     editor.store.remove([textId]);
   });
 
   expect(editor.editingNodeId).toBe(null);
-  expect(editor.hasOpenHistoryStep).toBe(false);
+  expect(editor.history.hasOpenStep).toBe(false);
 
   editor.addShapeNode({ x: 100, y: 100 }, "ellipse");
   const shapeId = editor.selectedNodeId as string;
-  editor.undo();
+  editor.history.undo();
 
   expect(editor.getNode(shapeId)).toBe(null);
 });

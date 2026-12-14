@@ -35,7 +35,7 @@ export const getSnappedResizePoint = (
       y: handle.startsWith("n") || handle.startsWith("s"),
     },
     span: session.baseSnapBounds,
-    threshold: SNAP_SCREEN_PX / editor.zoom,
+    threshold: SNAP_SCREEN_PX / editor.viewport.zoom,
   });
 
   editor.setSnapGuides(result.guides);

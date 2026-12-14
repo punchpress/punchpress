@@ -303,7 +303,9 @@ test(
       a: { focused: false, nodes: 0 },
       b: { focused: true, nodes: 1 },
     });
-    expect(await page.evaluate(() => window.__EMBED__.a?.canUndo)).toBe(false);
+    expect(await page.evaluate(() => window.__EMBED__.a?.history.canUndo)).toBe(
+      false
+    );
   }
 );
 
@@ -392,7 +394,7 @@ const readOpacity = (page: Page, id: "a" | "b") =>
 const addArtboardInView = (page: Page, id: "a" | "b") =>
   page.evaluate((editorId) => {
     const editor = window.__EMBED__[editorId];
-    const center = editor?.getViewportCenter() ?? { x: 0, y: 0 };
+    const center = editor?.viewport.getCenter() ?? { x: 0, y: 0 };
     const nodeId = editor?.addArtboardNode({
       x: center.x - 2000,
       y: center.y - 2000,

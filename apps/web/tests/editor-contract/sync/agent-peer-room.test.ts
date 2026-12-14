@@ -69,7 +69,9 @@ const waitForStoreCondition = (
 };
 
 const agentOf = (editor: Editor) =>
-  editor.getCollaborators().find((presence) => presence.userId === claude.id);
+  editor.collaboration
+    .getCollaborators()
+    .find((presence) => presence.userId === claude.id);
 
 describe("room agent peer", () => {
   test("an agent's MCP edit reaches every person through the room, off their undo stacks", async () => {
@@ -193,12 +195,12 @@ describe("room agent peer", () => {
     expect(uploads).toEqual(["upload"]);
 
     // Ada's undo reverts her own shape, never the agent's frame.
-    ada.editor.undo();
+    ada.editor.history.undo();
     expect(ada.editor.getNode(adaNode)).toBeFalsy();
     expect(ada.editor.getNode("front")).toBeTruthy();
-    grace.editor.undo();
+    grace.editor.history.undo();
     expect(grace.editor.getNode("front")).toBeTruthy();
-    expect(grace.editor.canUndo).toBe(false);
+    expect(grace.editor.history.canUndo).toBe(false);
   });
 
   test("closing the peer drops the agent's presence from every person", async () => {
@@ -218,7 +220,7 @@ describe("room agent peer", () => {
 
     peer.close();
     await waitForStoreCondition(ada.editor.store, () => !agentOf(ada.editor));
-    expect(ada.editor.getCollaborators()).toEqual([]);
+    expect(ada.editor.collaboration.getCollaborators()).toEqual([]);
   });
 
   test("an edit the room discards reports an error even with nothing created", async () => {

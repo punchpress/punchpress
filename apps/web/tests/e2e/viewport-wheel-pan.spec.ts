@@ -54,7 +54,7 @@ const waitForViewportSettle = (page) => {
   return expect
     .poll(() =>
       page.evaluate(() => {
-        return Boolean(window.__PUNCHPRESS_EDITOR__?.viewportInteracting);
+        return Boolean(window.__PUNCHPRESS_EDITOR__?.viewport.isInteracting);
       })
     )
     .toBe(false);
@@ -617,7 +617,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       return Boolean(
-        editor && !editor.viewportInteracting && !editor.continuousZoom
+        editor &&
+        !editor.viewport.isInteracting &&
+        !editor.viewport.continuousZoom
       );
     });
 

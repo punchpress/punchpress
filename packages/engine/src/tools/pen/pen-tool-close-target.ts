@@ -86,7 +86,8 @@ export const shouldCloseContour = (
 ) => {
   const startWorldPoint = getNodeWorldPoint(node, bbox, startPoint);
   const closeDistance =
-    VECTOR_ANCHOR_INTERACTION_RADIUS_PX / Math.max(tool.editor.zoom || 1, 1);
+    VECTOR_ANCHOR_INTERACTION_RADIUS_PX /
+    Math.max(tool.editor.viewport.zoom || 1, 1);
 
   return (
     Math.hypot(point.x - startWorldPoint.x, point.y - startWorldPoint.y) <=

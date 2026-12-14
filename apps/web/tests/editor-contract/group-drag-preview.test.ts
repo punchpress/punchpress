@@ -82,7 +82,7 @@ describe("group drag preview", () => {
     expect(editor.selectionDragPreview).toBeNull();
     expect(editor.nodes).toEqual(nodesBefore);
     expect(editor.selectedNodeIds).toEqual(["s0", "f"]);
-    expect(editor.undo()).toBeFalsy();
+    expect(editor.history.undo()).toBeFalsy();
   });
 
   test("preview leaves the document untouched; commit moves every leaf once and undoes in one step", () => {
@@ -115,7 +115,7 @@ describe("group drag preview", () => {
     expect(editor.getNode("g")?.transform.x).toBe(3000);
     expect(editor.selectedNodeIds).toEqual(["s0", "s1", "f"]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(getPositions(editor, leafIds)).toEqual(before);
   });
@@ -165,12 +165,12 @@ describe("editor tree queries", () => {
     expect(editor.isDescendantOf("f", "s1")).toBe(true);
     expect(editor.getEffectiveSelectionNodeIds(["s1"])).toContain("f");
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.isDescendantOf("f", "s1")).toBe(false);
     expect(editor.getEffectiveSelectionNodeIds(["s1"])).toEqual(["d", "e"]);
 
-    editor.redo();
+    editor.history.redo();
 
     expect(editor.isDescendantOf("f", "s1")).toBe(true);
 

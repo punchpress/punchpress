@@ -14,7 +14,9 @@ export const ShowResolvedCommentsToggle = () => {
   return (
     <Toggle
       aria-label="Show resolved comments"
-      onPressedChange={(pressed) => editor.setShowResolvedComments(pressed)}
+      onPressedChange={(pressed) =>
+        editor.collaboration.setShowResolvedComments(pressed)
+      }
       pressed={showResolved}
       size="icon-toolbar"
       title="Show resolved comments"

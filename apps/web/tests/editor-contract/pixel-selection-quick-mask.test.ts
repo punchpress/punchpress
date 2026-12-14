@@ -78,9 +78,9 @@ describe("Quick Mask", () => {
     ).toEqual([0, 255, 255, 0]);
     expect(editor.nodes.map((node) => node.type)).toEqual(["artboard"]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.pixelSelection.isQuickMask).toBe(true);
-    editor.undo();
+    editor.history.undo();
     expect(coverage(editor, [[50, 50]])).toEqual([255]);
   });
 

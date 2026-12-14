@@ -29,7 +29,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
     setup: async ({ editor, options, waitForFrames }) => {
       editor.loadDocument(createSessionDocument(options.nodeCount));
       editor.select(FRAME_ID);
-      editor.moveViewportTo({
+      editor.viewport.moveTo({
         x: FRAME_WIDTH / 2,
         y: FRAME_HEIGHT / 2,
         zoom: 0.45,
@@ -151,7 +151,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
 
       const commentsStart = performance.now();
       for (let i = 0; i < 16; i += 1) {
-        editor.postComment(
+        editor.collaboration.postComment(
           {
             type: "point",
             x: 150 + (i % 4) * 320,
@@ -162,7 +162,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       }
       await waitForFrame();
       for (let i = 1; i <= options.frames; i += 1) {
-        editor.moveViewportTo({
+        editor.viewport.moveTo({
           x: FRAME_WIDTH / 2 + i * 24,
           y: FRAME_HEIGHT / 2 + i * 12,
           zoom: 0.45 + i * 0.02,
@@ -172,11 +172,11 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       recordMetric("session.commentsPanMs", performance.now() - commentsStart);
 
       const undoStart = performance.now();
-      editor.undo();
+      editor.history.undo();
       await waitForFrame();
-      editor.undo();
+      editor.history.undo();
       await waitForFrame();
-      editor.redo();
+      editor.history.redo();
       await waitForFrames(2);
       recordMetric("session.undoRedoMs", performance.now() - undoStart);
     },

@@ -1023,8 +1023,10 @@ test(
       return {
         x:
           hostRect.left +
-          (canvasPoint.x - viewer.getScrollLeft()) * editor.zoom,
-        y: hostRect.top + (canvasPoint.y - viewer.getScrollTop()) * editor.zoom,
+          (canvasPoint.x - viewer.getScrollLeft()) * editor.viewport.zoom,
+        y:
+          hostRect.top +
+          (canvasPoint.y - viewer.getScrollTop()) * editor.viewport.zoom,
       };
     });
 

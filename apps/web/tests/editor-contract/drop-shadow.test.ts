@@ -109,7 +109,7 @@ describe("drop shadows", () => {
     });
     expect(editor.updateEffect(0, { color: "not a color" })).toBe(false);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("rect")?.effects?.[0].x).toBe(8);
   });
 

@@ -80,7 +80,7 @@ export const startMultiSelectionResize = ({
 
   setActiveResizeCorner(corner);
   editor.setHoveringSuppressed(true);
-  const historyMark = editor.markHistoryStep("resize selection");
+  const historyMark = editor.history.mark("resize selection");
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
     const pointCanvas = getSelectionCanvasPoint(
@@ -103,10 +103,10 @@ export const startMultiSelectionResize = ({
     setActiveResizeCorner(null);
     editor.setHoveringSuppressed(false);
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
     } else {
       void editor.commitResizeSelection(resizeSession);
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   };
 
@@ -155,7 +155,7 @@ export const startMultiSelectionRotate = ({
     return;
   }
 
-  const historyMark = editor.markHistoryStep("rotate selection");
+  const historyMark = editor.history.mark("rotate selection");
   setActiveRotateCursor(
     getRotateCursorForCorner(corner, overlayRotationDegrees)
   );
@@ -190,10 +190,10 @@ export const startMultiSelectionRotate = ({
     setActiveRotateCursor(null);
     editor.setHoveringSuppressed(false);
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
     } else {
       editor.commitRotateSelection(rotateSession);
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   };
 

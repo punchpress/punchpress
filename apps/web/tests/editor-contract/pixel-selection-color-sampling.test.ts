@@ -205,7 +205,7 @@ describe("Magic Wand", () => {
     expect(coverage(editor, 130, 40)).toBe(255);
     expect(coverage(editor, 70, 40)).toBe(85);
 
-    editor.undo();
+    editor.history.undo();
     expect(coverage(editor, 65, 30)).toBe(0);
   });
 

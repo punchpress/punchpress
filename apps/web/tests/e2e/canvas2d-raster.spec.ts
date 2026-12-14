@@ -114,11 +114,11 @@ test(
     const paintedAlpha = await sampleAlpha(canvas, { x: 80, y: 80 });
 
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo())
     ).toBe(true);
     expect(await sampleAlpha(canvas, { x: 80, y: 80 })).toBe(0);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.redo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.redo())
     ).toBe(true);
     expect(await sampleAlpha(canvas, { x: 80, y: 80 })).toBe(paintedAlpha);
     await resetCanvasCalls(page);
@@ -131,11 +131,11 @@ test(
     expect(await getCanvasCalls(page)).toEqual(zeroCanvasCalls);
     await expect.poll(() => sampleAlpha(canvas, { x: 80, y: 80 })).toBe(0);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.undo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo())
     ).toBe(true);
     expect(await sampleAlpha(canvas, { x: 80, y: 80 })).toBe(paintedAlpha);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.redo())
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.redo())
     ).toBe(true);
     expect(await sampleAlpha(canvas, { x: 80, y: 80 })).toBe(0);
 
@@ -567,9 +567,9 @@ test(
     const cropHistoryRoundTrip = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      const undone = editor?.undo() ?? false;
+      const undone = editor?.history.undo() ?? false;
       const undoNode = editor?.getNode("crop-render");
-      const redone = editor?.redo() ?? false;
+      const redone = editor?.history.redo() ?? false;
       const redoNode = editor?.getNode("crop-render");
 
       return {

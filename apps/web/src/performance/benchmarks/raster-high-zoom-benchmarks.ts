@@ -52,7 +52,7 @@ export const rasterHighZoomBenchmark: PerformanceBenchmarkDefinition = {
     });
     await waitForFrames(2);
     assertHighZoomPresentation(editor);
-    editor.setViewportInteracting(true);
+    editor.viewport.setInteracting(true);
 
     try {
       for (let index = 0; index < options.frames; index += 1) {
@@ -67,7 +67,7 @@ export const rasterHighZoomBenchmark: PerformanceBenchmarkDefinition = {
         await waitForFrame();
       }
     } finally {
-      editor.setViewportInteracting(false);
+      editor.viewport.setInteracting(false);
     }
 
     assertHighZoomPresentation(editor);

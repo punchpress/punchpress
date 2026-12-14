@@ -17,7 +17,7 @@ mapping: `pp-sync.md` in the canvas program handoff folder.
   `InMemorySocketPair` (a client wired straight to a room, no network).
 - `apps/web/src/editor-react/use-sync.ts`: tldraw `useSync` over an existing
   editor. Pushes `createPresenceState(editor, user)` and holds remote patches
-  while `editor.hasOpenHistoryStep && !editor.editingNodeId` (a text edit
+  while `editor.history.hasOpenStep && !editor.editingNodeId` (a text edit
   keeps a step open for its whole session, so it does not hold). Turns raster
   checkpoints on while connected.
 - `apps/web/src/platform/sync/`: room links (`?room=&sync=&name=`), the

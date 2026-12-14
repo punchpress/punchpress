@@ -44,7 +44,7 @@ describe("comment lane", () => {
     expect(editor.store.has(THREAD_ID)).toBe(true);
     expect(editor.getSnapshot()).toEqual(drawing);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.store.has(THREAD_ID)).toBe(true);
     expect(editor.getNode("shape")).toBeNull();

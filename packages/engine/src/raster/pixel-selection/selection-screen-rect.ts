@@ -29,8 +29,8 @@ export const getSelectionScreenRect = (editor: Editor): ScreenRect | null => {
     .map((point) => planeToWorldPoint(editor, plane, point))
     .filter((point): point is RasterPoint => Boolean(point))
     .map((point) => ({
-      x: (point.x - viewport.minX) * editor.zoom,
-      y: (point.y - viewport.minY) * editor.zoom,
+      x: (point.x - viewport.minX) * editor.viewport.zoom,
+      y: (point.y - viewport.minY) * editor.viewport.zoom,
     }));
 
   if (corners.length === 0) {

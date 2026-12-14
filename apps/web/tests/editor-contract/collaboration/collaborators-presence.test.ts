@@ -70,12 +70,12 @@ describe("collaborators presence", () => {
     const personShapeId = editor.selectedNodeId;
 
     await call("edit", frameWithShapes);
-    expect(editor.getCollaborators()).toMatchObject([
+    expect(editor.collaboration.getCollaborators()).toMatchObject([
       { cursor: { x: 2000, y: 500 }, selectedNodeIds: ["front"] },
     ]);
 
     jest.advanceTimersByTime(600);
-    expect(editor.getCollaborators()).toEqual([
+    expect(editor.collaboration.getCollaborators()).toEqual([
       {
         color: "#7B66DC",
         cursor: { x: 2500, y: 300 },
@@ -91,12 +91,12 @@ describe("collaborators presence", () => {
       },
     ]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode(personShapeId)).toBeFalsy();
     expect(editor.getNode("ring")).toBeTruthy();
 
     await call("finish_working");
-    expect(editor.getCollaborators()).toEqual([]);
+    expect(editor.collaboration.getCollaborators()).toEqual([]);
   });
 
   test("the walk skips nodes deleted before their stop, and a newer batch cancels it", async () => {
@@ -106,7 +106,7 @@ describe("collaborators presence", () => {
     await call("edit", frameWithShapes);
     editor.deleteNode("dot");
     jest.advanceTimersByTime(350);
-    expect(editor.getCollaborators()[0]).toMatchObject({
+    expect(editor.collaboration.getCollaborators()[0]).toMatchObject({
       cursor: { x: 2500, y: 300 },
       selectedNodeIds: ["ring"],
     });
@@ -116,7 +116,7 @@ describe("collaborators presence", () => {
     });
     await call("edit", { ops: [{ op: "update", id: "ring", x: 1000 }] });
     jest.advanceTimersByTime(350);
-    expect(editor.getCollaborators()[0]).toMatchObject({
+    expect(editor.collaboration.getCollaborators()[0]).toMatchObject({
       cursor: { x: 2000, y: 300 },
       selectedNodeIds: ["ring"],
     });

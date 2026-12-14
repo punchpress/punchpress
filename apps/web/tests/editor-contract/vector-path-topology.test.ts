@@ -249,7 +249,7 @@ describe("vector path topology", () => {
       },
     ]);
 
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     const restoredNode = editor.getNode(node.id);
     expect(restoredNode?.type).toBe("path");
     expect(restoredNode?.contours[0]).toEqual(bentContour);
@@ -313,7 +313,7 @@ describe("vector path topology", () => {
       ...first.segments,
       ...second.segments,
     ]);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(node.id)?.contours).toEqual([first, second]);
   });
 

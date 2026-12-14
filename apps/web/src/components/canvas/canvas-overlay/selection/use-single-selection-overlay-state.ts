@@ -64,7 +64,7 @@ export const useSingleSelectionOverlayState = (
     };
   });
   const cameraRevision = useEditorViewportValue((activeEditor) =>
-    activeEditor.getViewportPresentationRevision()
+    activeEditor.viewport.getPresentationRevision()
   );
 
   const overlayRect = useMemo(() => {
@@ -111,8 +111,8 @@ export const useSingleSelectionOverlayState = (
 
     return {
       ...hostRect,
-      left: hostRect.left + selectionPreview.delta.x * editor.zoom,
-      top: hostRect.top + selectionPreview.delta.y * editor.zoom,
+      left: hostRect.left + selectionPreview.delta.x * editor.viewport.zoom,
+      top: hostRect.top + selectionPreview.delta.y * editor.viewport.zoom,
       transform: previewTransform,
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- the camera moves the projected rect

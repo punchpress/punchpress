@@ -22,10 +22,10 @@ test("dirty-state listeners observe edits, saves, undo, and redo", () => {
   editor.markDocumentSaved();
   expect(lastObserved()).toBe(false);
 
-  editor.undo();
+  editor.history.undo();
   expect(lastObserved()).toBe(true);
 
-  editor.redo();
+  editor.history.redo();
   expect(lastObserved()).toBe(false);
 
   unsubscribe();
@@ -40,13 +40,13 @@ test("uncommitted gesture edits read as dirty until reverted", () => {
   editor.loadDocument(createPunchFileFromNodes([shape]));
   editor.markDocumentSaved();
 
-  const mark = editor.markHistoryStep("scrub");
+  const mark = editor.history.mark("scrub");
   editor.updateNodes([shape.id], (node) => ({ ...node, width: 321 }));
   expect(editor.isDirty).toBe(true);
 
   editor.updateNodes([shape.id], (node) => ({ ...node, width: shape.width }));
   expect(editor.isDirty).toBe(false);
 
-  editor.commitHistoryStep(mark);
+  editor.history.commit(mark);
   expect(editor.isDirty).toBe(false);
 });

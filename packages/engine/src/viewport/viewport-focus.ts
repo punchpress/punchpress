@@ -23,7 +23,10 @@ export const zoomIn = (editor: Editor) => {
     return;
   }
 
-  applyDiscreteZoom(editor, clamp(editor.zoom * 1.18, MIN_ZOOM, MAX_ZOOM));
+  applyDiscreteZoom(
+    editor,
+    clamp(editor.viewport.zoom * 1.18, MIN_ZOOM, MAX_ZOOM)
+  );
 };
 
 export const zoomOut = (editor: Editor) => {
@@ -32,7 +35,10 @@ export const zoomOut = (editor: Editor) => {
     return;
   }
 
-  applyDiscreteZoom(editor, clamp(editor.zoom / 1.18, MIN_ZOOM, MAX_ZOOM));
+  applyDiscreteZoom(
+    editor,
+    clamp(editor.viewport.zoom / 1.18, MIN_ZOOM, MAX_ZOOM)
+  );
 };
 
 export const zoomTo = (editor: Editor, zoom: number) => {
@@ -46,7 +52,7 @@ export const zoomTo = (editor: Editor, zoom: number) => {
 
 const applyDiscreteZoom = (editor: Editor, zoom: number) => {
   const size = getViewportSize(editor);
-  const { x, y, zoom: currentZoom } = editor.viewport;
+  const { x, y, zoom: currentZoom } = editor.viewport.getState();
 
   if (!size) {
     applyViewport(editor, { zoom });

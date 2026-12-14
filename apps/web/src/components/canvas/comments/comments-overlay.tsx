@@ -56,7 +56,7 @@ const selectHasActiveComments = (editor: Editor, state: EditorState) =>
     state.comments.openThreadId ||
     state.comments.pending ||
     state.comments.regionDraft ||
-    editor.getCommentThreads().length > 0
+    editor.collaboration.getCommentThreads().length > 0
   );
 
 const selectCommentUi = (_: Editor, state: EditorState) => state.comments;

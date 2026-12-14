@@ -180,8 +180,8 @@ test(
         )
       )
       .toBe("ready");
-    const viewportBefore = await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__?.viewport
+    const viewportBefore = await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.viewport.getState()
     );
 
     await page.mouse.move(at(100, 100).x, at(100, 100).y);
@@ -195,7 +195,7 @@ test(
 
         return {
           colors: editor?.pixelSelection.colorRange.state?.colors.length,
-          viewport: editor?.viewport,
+          viewport: editor?.viewport.getState(),
         };
       })
     ).toEqual({ colors: 1, viewport: viewportBefore });

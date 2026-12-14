@@ -25,10 +25,10 @@ describe("remote changes", () => {
     expect(editor.getNode("shape")?.opacity).toBe(0.4);
     expect(sources).toEqual(["remote"]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("shape")).toBeNull();
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("a remote delete drops the node from the selection", () => {
@@ -51,7 +51,7 @@ describe("editor.run history modes", () => {
       editor.store.put([{ ...getShapeRecord(editor), opacity: 0.5 }]);
       editor.store.put([{ ...getShapeRecord(editor), visible: false }]);
     });
-    editor.undo();
+    editor.history.undo();
 
     expect(getShapeRecord(editor)).toMatchObject({ opacity: 1, visible: true });
   });
@@ -67,7 +67,7 @@ describe("editor.run history modes", () => {
     editor.run(() => editor.store.put([{ ...other, opacity: 0.25 }]), {
       history: "ignore",
     });
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("shape")?.visible).toBe(true);
     expect(editor.getNode("other")?.opacity).toBe(0.25);
@@ -85,9 +85,9 @@ describe("rolled-back runs", () => {
         throw new Error("boom");
       })
     ).toThrow("boom");
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("shape")).toBeNull();
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 });

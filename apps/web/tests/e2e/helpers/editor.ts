@@ -263,7 +263,7 @@ export const resetViewport = (page) => {
 
 export const setViewport = (page, viewport) => {
   return page.evaluate((nextViewport) => {
-    return window.__PUNCHPRESS_EDITOR__?.moveViewportTo(nextViewport) ?? false;
+    return window.__PUNCHPRESS_EDITOR__?.viewport.moveTo(nextViewport) ?? false;
   }, viewport);
 };
 

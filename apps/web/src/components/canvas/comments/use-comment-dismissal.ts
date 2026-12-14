@@ -19,7 +19,7 @@ export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
         return;
       }
 
-      editor.closeComments();
+      editor.collaboration.closeComments();
     },
     true
   );
@@ -33,7 +33,7 @@ export const useCommentDismissal = (ref: RefObject<HTMLElement | null>) => {
 
       event.preventDefault();
       event.stopPropagation();
-      editor.closeComments();
+      editor.collaboration.closeComments();
     },
     true
   );

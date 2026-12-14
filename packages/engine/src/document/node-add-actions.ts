@@ -84,7 +84,7 @@ export const addTextNode = (editor: Editor, point?: Point | null) => {
       )
     : point;
 
-  editor.editingHistoryMark = editor.markHistoryStep("add text");
+  editor.editingHistoryMark = editor.history.mark("add text");
   const nodeId = editor.getState().addTextNode(placementOrigin, font, {
     patch: nodePatch,
   });

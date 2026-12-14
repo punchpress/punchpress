@@ -199,7 +199,7 @@ describe("Canvas2D Raster surface", () => {
       x: -20,
       y: -10,
     });
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(runtime.getPresentation(node.id)).toBe(reduced);
   });
 
@@ -836,10 +836,10 @@ describe("Editor Raster surface injection", () => {
     expect(editor.history.getNumUndos()).toBe(revisionBeforeStroke + 1);
     expect(editor.isDirty).toBe(true);
     expect(patchActions).toEqual([]);
-    expect(editor.undo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
     expect(editor.isDirty).toBe(false);
     expect(patchActions).toEqual(["undo"]);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(editor.isDirty).toBe(true);
     expect(patchActions).toEqual(["undo", "redo"]);
   });
@@ -876,8 +876,8 @@ describe("Editor Raster surface injection", () => {
       : undefined;
 
     expect(canvas).toBeDefined();
-    expect(editor.undo()).toBe(true);
-    expect(editor.redo()).toBe(true);
+    expect(editor.history.undo()).toBe(true);
+    expect(editor.history.redo()).toBe(true);
     expect(runtime.getPresentation(raster?.id || "missing")?.canvas).toBe(
       canvas
     );
@@ -904,7 +904,7 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.getState().loadNodes([frame]);
-    editor.resetHistory();
+    editor.history.reset();
     editor.select(frame.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({
@@ -914,7 +914,7 @@ describe("Editor Raster surface injection", () => {
     await session?.ready;
     expect(editor.nodes.some((node) => node.type === "image")).toBe(true);
 
-    expect(editor.undo()).toBe(false);
+    expect(editor.history.undo()).toBe(false);
     expect(editor.nodes).toEqual([frame]);
 
     editor.dispose();
@@ -939,7 +939,7 @@ describe("Editor Raster surface injection", () => {
     };
 
     editor.getState().loadNodes([frame]);
-    editor.resetHistory();
+    editor.history.reset();
     editor.select(frame.id);
     editor.setActiveTool("brush");
     const session = editor.dispatchCanvasPointerDown({

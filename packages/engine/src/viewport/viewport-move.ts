@@ -18,7 +18,7 @@ export const moveViewportTo = (
   editor: Editor,
   viewport: Partial<EditorViewport>
 ) => {
-  editor.cancelPendingViewportFocus();
+  editor.viewport.cancelPendingFocus();
 
   return applyViewport(editor, viewport);
 };
@@ -33,7 +33,7 @@ export const applyViewport = (
     return false;
   }
 
-  const current = readViewerCamera(editor, editor.viewport);
+  const current = readViewerCamera(editor, editor.viewport.getState());
   const next = {
     x: viewport.x ?? current.x,
     y: viewport.y ?? current.y,
@@ -59,17 +59,17 @@ export const applyViewport = (
 };
 
 export const syncViewportFromViewer = (editor: Editor) => {
-  if (!editor.viewerRef || editor.isApplyingViewport()) {
+  if (!editor.viewerRef || editor.viewport.isApplying()) {
     return false;
   }
 
-  const camera = readViewerCamera(editor, editor.viewport);
+  const camera = readViewerCamera(editor, editor.viewport.getState());
 
-  if (isSameCamera(camera, editor.viewport)) {
+  if (isSameCamera(camera, editor.viewport.getState())) {
     return false;
   }
 
-  editor.setViewportGestureActive(true);
+  editor.viewport.setGestureActive(true);
   publishCamera(editor, camera);
   return true;
 };
@@ -83,8 +83,8 @@ export const attachViewport = (
 ) => {
   editor.viewerRef = viewer;
   editor.hostRef = host;
-  applyViewport(editor, editor.viewport);
-  editor.notifyViewportPresentationChanged();
+  applyViewport(editor, editor.viewport.getState());
+  editor.viewport.notifyPresentationChanged();
   editor.onViewportChange?.();
 };
 
@@ -96,13 +96,13 @@ export const detachViewport = (
     return;
   }
 
-  editor.setViewportInteracting(false);
+  editor.viewport.setInteracting(false);
   editor.viewerRef = null;
   editor.hostRef = null;
 };
 
 const publishCamera = (editor: Editor, camera: EditorViewport) => {
-  if (editor.setViewport(camera)) {
+  if (editor.viewport.set(camera)) {
     editor.onViewportChange?.();
   }
 };

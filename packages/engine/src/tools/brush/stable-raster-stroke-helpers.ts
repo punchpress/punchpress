@@ -259,7 +259,7 @@ export const commitPreparedRasterStroke = ({
   const checkpoints = editor.rasterCheckpoints;
 
   if (historyMark) {
-    editor.commitHistoryStep(
+    editor.history.commit(
       historyMark,
       patch ? checkpoints.track(node.id, patch) : undefined
     );

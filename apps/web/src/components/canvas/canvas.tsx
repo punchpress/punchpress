@@ -223,12 +223,12 @@ export const Canvas = () => {
         onPointerDownCapture={handleCanvasPointerDown}
         onPointerLeave={() => {
           penHover.handlePointerLeave();
-          editor.setPointer(null);
+          editor.collaboration.setPointer(null);
         }}
         onPointerMoveCapture={(event) => {
           penHover.handlePointerMove(event);
           trackLasso(event);
-          editor.setPointer(
+          editor.collaboration.setPointer(
             getCanvasClientPoint(editor, event.clientX, event.clientY)
           );
         }}
@@ -247,7 +247,7 @@ export const Canvas = () => {
           useMouseDrag={spacePressed || activeTool === "hand"}
           useWheelPinch={false}
           useWheelScroll
-          zoomRange={[editor.minZoom, editor.maxZoom]}
+          zoomRange={[editor.viewport.minZoom, editor.viewport.maxZoom]}
         >
           <div
             className="relative h-full w-full overflow-visible border-0 bg-transparent shadow-none"

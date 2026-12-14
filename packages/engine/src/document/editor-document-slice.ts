@@ -216,7 +216,7 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
 
   createDocumentSaveCheckpoint() {
     return {
-      effects: this.history.getAppliedEffects(),
+      effects: this.historyManager.getAppliedEffects(),
       records: this.store.getRecords(),
     };
   },
@@ -257,7 +257,7 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
     this.getState().receiveNodes(nodes);
 
     if (wasEditing && !this.editingNodeId && this.editingHistoryMark) {
-      this.commitHistoryStep(this.editingHistoryMark);
+      this.history.commit(this.editingHistoryMark);
       this.editingHistoryMark = null;
     }
   },

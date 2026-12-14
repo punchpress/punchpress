@@ -58,7 +58,7 @@ export const CanvasRasterPixelGrid = ({
     (editor) => editor.selectionDragPreview
   );
   const state = useEditorSelectionDragSurfaceValue((activeEditor, store) => {
-    const target = activeEditor.getPixelGridTarget();
+    const target = activeEditor.viewport.getPixelGridTarget();
     const cropRect =
       store.rasterCropSession?.nodeId === nodeId
         ? store.rasterCropSession.rect
@@ -107,7 +107,7 @@ export const CanvasRasterPixelGrid = ({
             renderRootNodeId,
             sampleHeight: sampleSize.height,
             sampleWidth: sampleSize.width,
-            zoom: activeEditor.zoom,
+            zoom: activeEditor.viewport.zoom,
           })
         )
       : false

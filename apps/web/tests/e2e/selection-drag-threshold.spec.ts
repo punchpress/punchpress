@@ -45,9 +45,9 @@ const expectNoMove = async (page, nodeId, before) => {
 
   expect(after?.x).toBeCloseTo(before.x, 1);
   expect(after?.y).toBeCloseTo(before.y, 1);
-  expect(await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)).toBe(
-    false
-  );
+  expect(
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
+  ).toBe(false);
 };
 
 test(
@@ -60,7 +60,7 @@ test(
 
     await page.locator(`.canvas-node[data-node-id="${nodeId}"]`).click();
     await expect(page.locator(".canvas-single-selection")).toBeVisible();
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.resetHistory());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.reset());
 
     const before = await waitForNodeReady(page, nodeId);
     await page.screenshot({
@@ -77,7 +77,7 @@ test(
       path: testInfo.outputPath("single-after-sub-threshold.png"),
     });
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.resetHistory());
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.reset());
     const beforeDrag = await getNodeSnapshot(page, nodeId);
 
     await dragAfterPrewarm(page, page.locator(".canvas-single-selection"), {
@@ -88,7 +88,7 @@ test(
     const afterDrag = await getNodeSnapshot(page, nodeId);
     expect(afterDrag?.x).toBeCloseTo((beforeDrag?.x || 0) + 4, 1);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(true);
     await page.screenshot({
       path: testInfo.outputPath("single-after-qualifying-drag.png"),
@@ -96,8 +96,8 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.undo();
-      editor?.resetHistory();
+      editor?.history.undo();
+      editor?.history.reset();
     });
     const beforeReturn = await getNodeSnapshot(page, nodeId);
 
@@ -116,7 +116,7 @@ test(
     expect(afterReturn?.x).toBeCloseTo(beforeReturn?.x || 0, 1);
     expect(afterReturn?.y).toBeCloseTo(beforeReturn?.y || 0, 1);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(false);
     await page.screenshot({
       path: testInfo.outputPath("single-after-return-to-origin.png"),
@@ -135,7 +135,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("text-node");
       editor?.toggleSelection("shape-node");
-      editor?.resetHistory();
+      editor?.history.reset();
     });
     await expect(page.locator(".canvas-multi-selection")).toBeVisible();
 
@@ -169,7 +169,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("text-node");
       editor?.toggleSelection("shape-node");
-      editor?.resetHistory();
+      editor?.history.reset();
     });
     const beforeDragText = await getNodeSnapshot(page, "text-node");
     const beforeDragShape = await getNodeSnapshot(page, "shape-node");
@@ -181,7 +181,7 @@ test(
     expect(afterDragText?.x).toBeCloseTo((beforeDragText?.x || 0) + 4, 1);
     expect(afterDragShape?.x).toBeCloseTo((beforeDragShape?.x || 0) + 4, 1);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(true);
     await page.screenshot({
       path: testInfo.outputPath("multi-after-qualifying-drag.png"),
@@ -189,8 +189,8 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.undo();
-      editor?.resetHistory();
+      editor?.history.undo();
+      editor?.history.reset();
     });
     const beforeReturnText = await getNodeSnapshot(page, "text-node");
     const beforeReturnShape = await getNodeSnapshot(page, "shape-node");
@@ -211,7 +211,7 @@ test(
     expect(afterReturnText?.x).toBeCloseTo(beforeReturnText?.x || 0, 1);
     expect(afterReturnShape?.x).toBeCloseTo(beforeReturnShape?.x || 0, 1);
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.canUndo)
+      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
     ).toBe(false);
     await page.screenshot({
       path: testInfo.outputPath("multi-after-return-to-origin.png"),

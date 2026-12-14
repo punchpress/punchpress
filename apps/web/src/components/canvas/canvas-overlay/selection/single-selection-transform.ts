@@ -127,7 +127,7 @@ export const startSingleSelectionResize = ({
 
   setActiveResizeCorner(isResizeCorner(handle) ? handle : null);
   editor.setHoveringSuppressed(true);
-  const historyMark = editor.markHistoryStep("resize selection");
+  const historyMark = editor.history.mark("resize selection");
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
     const pointCanvas = getSelectionCanvasPoint(
@@ -153,10 +153,10 @@ export const startSingleSelectionResize = ({
     setActiveResizeCorner(null);
     editor.setHoveringSuppressed(false);
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
     } else {
       void editor.commitResizeSelection(resizeSession);
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   };
 
@@ -205,7 +205,7 @@ export const startSingleSelectionRotate = ({
     return;
   }
 
-  const historyMark = editor.markHistoryStep("rotate selection");
+  const historyMark = editor.history.mark("rotate selection");
   setActiveRotateCursor(
     getRotateCursorForCorner(corner, overlayRotationDegrees)
   );
@@ -240,10 +240,10 @@ export const startSingleSelectionRotate = ({
     setActiveRotateCursor(null);
     editor.setHoveringSuppressed(false);
     if (cancel) {
-      editor.cancelGesture(historyMark);
+      editor.history.cancelGesture(historyMark);
     } else {
       editor.commitRotateSelection(rotateSession);
-      editor.commitHistoryStep(historyMark);
+      editor.history.commit(historyMark);
     }
   };
 

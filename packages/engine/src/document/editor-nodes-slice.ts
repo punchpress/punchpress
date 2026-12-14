@@ -88,7 +88,7 @@ export interface EditorNodesSlice {
 export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
   addArtboardInCurrentView() {
     const shouldFitArtboard = this.nodes.every((node) => node.type === "empty");
-    const viewportCenter = this.getViewportCenter() || {
+    const viewportCenter = this.viewport.getCenter() || {
       x: ARTBOARD_WIDTH / 2,
       y: ARTBOARD_HEIGHT / 2,
     };
@@ -98,7 +98,7 @@ export const editorNodesSlice: EditorNodesSlice & ThisType<Editor> = {
     });
 
     if (nodeId && shouldFitArtboard) {
-      this.scheduleViewportFocus([nodeId], {
+      this.viewport.scheduleFocus([nodeId], {
         paddingX: ARTBOARD_WIDTH * 0.1,
         paddingY: ARTBOARD_HEIGHT * 0.1,
       });

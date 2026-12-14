@@ -35,7 +35,7 @@ const installFakeRaf = () => {
 const mountEchoingViewport = (editor: Editor) => {
   let current = { x: 0, y: 0, zoom: 1 };
   const echo = () => {
-    editor.syncViewportFromViewer();
+    editor.viewport.syncFromViewer();
   };
 
   (editor as any).viewerRef = {
@@ -66,10 +66,10 @@ describe("programmatic viewport moves", () => {
     const editor = new Editor();
 
     mountEchoingViewport(editor);
-    editor.moveViewportTo({ x: 120, y: -40, zoom: 0.5 });
+    editor.viewport.moveTo({ x: 120, y: -40, zoom: 0.5 });
 
-    expect(editor.viewportInteracting).toBe(false);
-    expect(editor.viewport).toEqual({ x: 120, y: -40, zoom: 0.5 });
+    expect(editor.viewport.isInteracting).toBe(false);
+    expect(editor.viewport.getState()).toEqual({ x: 120, y: -40, zoom: 0.5 });
     expect(editor.getState().viewport).toEqual({ x: 120, y: -40, zoom: 0.5 });
   });
 
@@ -94,7 +94,7 @@ describe("programmatic viewport moves", () => {
         },
       ])
     );
-    editor.moveViewportTo({ x: 0, y: 0, zoom: 1 });
+    editor.viewport.moveTo({ x: 0, y: 0, zoom: 1 });
 
     for (let frame = 0; frame < 130; frame += 1) {
       raf.tick();
@@ -129,8 +129,8 @@ describe("programmatic viewport moves", () => {
     raf.tick();
     raf.tick();
 
-    expect(editor.zoom).toBeLessThan(1);
-    expect(editor.viewportInteracting).toBe(false);
-    expect(editor.getState().viewport).toEqual(editor.viewport);
+    expect(editor.viewport.zoom).toBeLessThan(1);
+    expect(editor.viewport.isInteracting).toBe(false);
+    expect(editor.getState().viewport).toEqual(editor.viewport.getState());
   });
 });

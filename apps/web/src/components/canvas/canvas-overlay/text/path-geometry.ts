@@ -64,7 +64,7 @@ export const getTextPathHostMetrics = (
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
-  if (!(host && viewer && editor.zoom > 0)) {
+  if (!(host && viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
@@ -219,13 +219,13 @@ export const getTextPathTransformTargetStyle = (
         renderCenter.y +
         (offset.x * Math.sin(rotation) + offset.y * Math.cos(rotation)),
     };
-    const width = guideBounds.width * Math.abs(scaleX) * editor.zoom;
-    const height = guideBounds.height * Math.abs(scaleY) * editor.zoom;
+    const width = guideBounds.width * Math.abs(scaleX) * editor.viewport.zoom;
+    const height = guideBounds.height * Math.abs(scaleY) * editor.viewport.zoom;
 
     return {
       height: `${height}px`,
-      left: `${(worldGuideCenter.x - metrics.scrollLeft) * editor.zoom - width / 2}px`,
-      top: `${(worldGuideCenter.y - metrics.scrollTop) * editor.zoom - height / 2}px`,
+      left: `${(worldGuideCenter.x - metrics.scrollLeft) * editor.viewport.zoom - width / 2}px`,
+      top: `${(worldGuideCenter.y - metrics.scrollTop) * editor.viewport.zoom - height / 2}px`,
       width: `${width}px`,
     };
   }
@@ -254,8 +254,8 @@ export const getTextPathTransformTargetStyle = (
     left: `${hostRect.left}px`,
     top: `${hostRect.top}px`,
     transform: editor.getNodeCssTransform(node),
-    transformOrigin: `${(renderCenter.x - overlayBounds.minX) * editor.zoom}px ${
-      (renderCenter.y - overlayBounds.minY) * editor.zoom
+    transformOrigin: `${(renderCenter.x - overlayBounds.minX) * editor.viewport.zoom}px ${
+      (renderCenter.y - overlayBounds.minY) * editor.viewport.zoom
     }px`,
     width: `${hostRect.width}px`,
   };

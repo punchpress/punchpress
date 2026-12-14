@@ -224,7 +224,9 @@ const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
 };
 
 const CanvasArtboardCheckerboard = () => {
-  const zoom = useEditorViewportValue((activeEditor) => activeEditor.zoom);
+  const zoom = useEditorViewportValue(
+    (activeEditor) => activeEditor.viewport.zoom
+  );
 
   return (
     <div
@@ -246,7 +248,7 @@ const CanvasArtboardLabel = ({
   const editor = useEditor();
   const artboard = useArtboard(nodeId);
   const zoom = useEditorViewportValue((activeEditor) =>
-    Math.max(activeEditor.zoom, MIN_LABEL_ZOOM)
+    Math.max(activeEditor.viewport.zoom, MIN_LABEL_ZOOM)
   );
 
   if (!artboard) {

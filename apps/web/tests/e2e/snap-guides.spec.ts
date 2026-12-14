@@ -21,7 +21,7 @@ const setupScene = async (page) => {
       anchor,
       moving: editor.getNodeSelectionFrame(movingId).bounds,
       movingId,
-      zoom: editor.zoom,
+      zoom: editor.viewport.zoom,
     };
   }, ANCHOR_ID);
 };

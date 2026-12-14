@@ -91,7 +91,7 @@ test("dragging an unrelated layer does not repaint a masked composite layer", as
     }
 
     editor.loadDocument(contents);
-    editor.moveViewportTo({ x: 500, y: 400, zoom: 0.7 });
+    editor.viewport.moveTo({ x: 500, y: 400, zoom: 0.7 });
     editor.select("idle-gate-masked");
     editor.addMask("reveal", "idle-gate-masked");
 

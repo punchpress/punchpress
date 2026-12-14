@@ -25,17 +25,17 @@ const canGroup = (editor: Editor) => {
 export const ACTIONS: readonly EditorAction[] = [
   {
     id: "undo",
-    isEnabled: (editor) => editor.canUndo,
+    isEnabled: (editor) => editor.history.canUndo,
     kbd: "mod+z",
     label: "Undo",
-    run: (editor) => editor.undo(),
+    run: (editor) => editor.history.undo(),
   },
   {
     id: "redo",
-    isEnabled: (editor) => editor.canRedo,
+    isEnabled: (editor) => editor.history.canRedo,
     kbd: "mod+shift+z",
     label: "Redo",
-    run: (editor) => editor.redo(),
+    run: (editor) => editor.history.redo(),
   },
   {
     id: "delete",

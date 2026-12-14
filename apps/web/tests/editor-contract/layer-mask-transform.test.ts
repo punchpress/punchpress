@@ -112,7 +112,7 @@ describe("group masks follow the group", () => {
       data: new Uint8ClampedArray([255]),
     });
 
-    editor.undo();
+    editor.history.undo();
     expect(points(editor, "art")[0]).toEqual([0, 0]);
     expect(editor.getMaskPixels("art")?.bounds).toEqual({
       height: 1,
@@ -340,7 +340,7 @@ describe("moving an unlinked mask alone", () => {
       1, 0, 0, 1, 4, 6,
     ]);
 
-    editor.undo();
+    editor.history.undo();
     expect(editor.getNode("photo").vectorMask.placement).toEqual([
       1, 0, 0, 1, 0, 0,
     ]);

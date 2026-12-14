@@ -1501,7 +1501,7 @@ describe("Editor shape export", () => {
   test("persists pan-only viewport updates to editor state", () => {
     const editor = new Editor();
 
-    editor.setViewport({ x: 120, y: -80, zoom: editor.zoom });
+    editor.viewport.set({ x: 120, y: -80, zoom: editor.viewport.zoom });
 
     expect(editor.viewport.x).toBe(120);
     expect(editor.viewport.y).toBe(-80);

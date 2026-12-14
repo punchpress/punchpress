@@ -12,7 +12,7 @@ const makeShape = () => {
   if (!nodeId) {
     throw new Error("Expected a selected shape");
   }
-  editor.resetHistory();
+  editor.history.reset();
   return { editor, nodeId };
 };
 
@@ -29,30 +29,30 @@ describe("canceled gestures", () => {
       direction: [1, 1],
       nodeId,
     });
-    const mark = editor.markHistoryStep("resize selection");
+    const mark = editor.history.mark("resize selection");
     editor.updateResizeSelection(session, { scale: 1.5 });
     expect(editor.getNode(nodeId)).not.toEqual(before);
 
-    editor.cancelGesture(mark);
+    editor.history.cancelGesture(mark);
 
     expect(editor.getNode(nodeId)).toEqual(before);
     expect(editor.selectionDragPreview).toBeNull();
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("rotation restores live geometry and consumes no undo step", () => {
     const { editor, nodeId } = makeShape();
     const before = editor.getNode(nodeId);
     const session = editor.beginRotateSelection({ nodeId });
-    const mark = editor.markHistoryStep("rotate selection");
+    const mark = editor.history.mark("rotate selection");
     editor.updateRotateSelection(session, { deltaRotation: 30 });
     expect(editor.getNode(nodeId)).not.toEqual(before);
 
-    editor.cancelGesture(mark);
+    editor.history.cancelGesture(mark);
 
     expect(editor.getNode(nodeId)).toEqual(before);
     expect(editor.selectionDragPreview).toBeNull();
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("duplicate move removes the duplicate on cancellation", () => {
@@ -70,7 +70,7 @@ describe("canceled gestures", () => {
     );
     expect(editor.selectedNodeIds).toEqual(beforeSelection);
     expect(editor.selectionDragPreview).toBeNull();
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 
   test("text guide edit restores the starting warp without an undo step", () => {
@@ -94,7 +94,7 @@ describe("canceled gestures", () => {
       warp: { amplitude: 180, cycles: 2, kind: "wave" },
     } as const;
     editor.getState().loadNodes([node]);
-    editor.resetHistory();
+    editor.history.reset();
     const before = editor.getNode(node.id);
     const geometry = editor.getNodeGeometry(node.id);
     const handle = geometry?.guide?.handles.find(
@@ -109,15 +109,15 @@ describe("canceled gestures", () => {
       nodeId: node.id,
       pointerCanvas: start,
     });
-    const mark = editor.markHistoryStep("adjust text warp");
+    const mark = editor.history.mark("adjust text warp");
     editor.updateTextPathEdit(session, {
       pointerCanvas: { x: start.x, y: start.y - 80 },
     });
     expect(editor.getNode(node.id)).not.toEqual(before);
 
-    editor.cancelGesture(mark);
+    editor.history.cancelGesture(mark);
 
     expect(editor.getNode(node.id)).toEqual(before);
-    expect(editor.canUndo).toBe(false);
+    expect(editor.history.canUndo).toBe(false);
   });
 });

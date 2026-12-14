@@ -5,21 +5,22 @@ const getViewportBounds = (editor: Editor) => {
   const host = editor.hostRef;
   const viewer = editor.viewerRef;
 
-  if (!(host && viewer && editor.zoom > 0)) {
+  if (!(host && viewer && editor.viewport.zoom > 0)) {
     return null;
   }
 
   const rect = host.getBoundingClientRect();
   const scrollLeft = viewer.getScrollLeft();
   const scrollTop = viewer.getScrollTop();
+  const zoom = editor.viewport.zoom;
 
   return {
     minX: scrollLeft,
     minY: scrollTop,
-    maxX: scrollLeft + rect.width / editor.zoom,
-    maxY: scrollTop + rect.height / editor.zoom,
-    width: rect.width / editor.zoom,
-    height: rect.height / editor.zoom,
+    maxX: scrollLeft + rect.width / zoom,
+    maxY: scrollTop + rect.height / zoom,
+    width: rect.width / zoom,
+    height: rect.height / zoom,
   };
 };
 
@@ -56,13 +57,13 @@ export const setViewport = (
   editor.viewportState = nextViewport;
 
   if (didChange) {
-    editor.notifyViewportPresentationChanged();
+    editor.viewport.notifyPresentationChanged();
   }
 
   const storeViewport = editor.getState().viewport;
 
   if (
-    !editor.viewportInteracting &&
+    !editor.viewport.isInteracting &&
     (nextViewport.x !== storeViewport.x ||
       nextViewport.y !== storeViewport.y ||
       nextViewport.zoom !== storeViewport.zoom)
@@ -71,4 +72,29 @@ export const setViewport = (
   }
 
   return didChange;
+};
+
+export const syncViewportInteraction = (
+  editor: Editor,
+  wasInteracting: boolean
+) => {
+  const isInteracting = editor.viewportHeld || editor.viewportGestureActive;
+
+  if (wasInteracting === isInteracting) {
+    return;
+  }
+
+  const storeViewport = editor.getState().viewport;
+  const viewport = editor.viewportState;
+
+  if (
+    !isInteracting &&
+    (storeViewport.x !== viewport.x ||
+      storeViewport.y !== viewport.y ||
+      storeViewport.zoom !== viewport.zoom)
+  ) {
+    editor.getState().setViewport(viewport);
+  }
+
+  editor.notifyInteractionPreviewChanged();
 };

@@ -63,7 +63,7 @@ describe("store side effects", () => {
     expect(changes).toEqual([["shape", THREAD_ID]]);
     expect(completed).toEqual(["user"]);
 
-    editor.undo();
+    editor.history.undo();
 
     expect(editor.getNode("shape")).not.toBeNull();
     expect((editor.store.get(THREAD_ID) as any).anchor.type).toBe("point");
