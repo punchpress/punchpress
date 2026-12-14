@@ -69,7 +69,7 @@ export const createEditorAppearanceMasksApi = (
     return addEditorMask(
       editor,
       from,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -77,21 +77,21 @@ export const createEditorAppearanceMasksApi = (
     return canAddEditorMask(
       editor,
       from,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
   delete(nodeId) {
     return deleteEditorMask(
       editor,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
   apply(nodeId) {
     return applyEditorMask(
       editor,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -99,14 +99,14 @@ export const createEditorAppearanceMasksApi = (
     return setEditorMask(
       editor,
       patch,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
   invert(nodeId) {
     return invertEditorMask(
       editor,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -121,7 +121,7 @@ export const createEditorAppearanceMasksApi = (
   deleteVector(nodeId) {
     return deleteEditorVectorMask(
       editor,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -129,7 +129,7 @@ export const createEditorAppearanceMasksApi = (
     return setEditorVectorMask(
       editor,
       patch,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -145,7 +145,7 @@ export const createEditorAppearanceMasksApi = (
     return moveEditorMask(
       editor,
       delta,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -153,7 +153,7 @@ export const createEditorAppearanceMasksApi = (
     return editEditorMask(
       editor,
       part,
-      nodeId === undefined ? editor.activeLayerId : nodeId
+      nodeId === undefined ? editor.nodes.activeLayerId : nodeId
     );
   },
 
@@ -170,7 +170,7 @@ export const createEditorAppearanceMasksApi = (
   },
 
   getPixels(nodeId) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     return editor.maskSurfaces.get(
       nodeId,
       node && "mask" in node ? node.mask : null

@@ -11,13 +11,13 @@ const ARIAL_FONT = {
 describe("Editor node render contract", () => {
   test("keeps the render frame stable during drag preview and commits it on drag end", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addTextNode({ x: 600, y: 450 });
+    editor.nodes.addText({ x: 600, y: 450 });
     editor.setEditingText("Preview me");
     editor.finalizeEditing();
 

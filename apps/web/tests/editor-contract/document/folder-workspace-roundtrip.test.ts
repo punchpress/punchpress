@@ -84,7 +84,7 @@ const bundleToOpenedFolder = (
 describe("Plain-folder workspace format & project-local fonts", () => {
   test("round-trips multi-frame workspace, pasteboard.svg, SHA-256 deduplicated assets/, and ./fonts/ local fonts", async () => {
     const editor = new Editor();
-    const [projectFont] = editor.setProjectFonts([
+    const [projectFont] = editor.nodes.fonts.setProject([
       {
         bytes: CUSTOM_FONT_BYTES,
         fileName: "StudioDisplay.otf",
@@ -218,7 +218,11 @@ describe("Plain-folder workspace format & project-local fonts", () => {
 
     // Reopen into a completely fresh Editor with NO system fonts installed!
     const reopened = new Editor();
-    reopened.applyLocalFontCatalog({ error: "", fonts: [], state: "ready" });
+    reopened.nodes.fonts.applyLocalCatalog({
+      error: "",
+      fonts: [],
+      state: "ready",
+    });
 
     const loadResult = await reopened.loadFolderWorkspace(
       bundleToOpenedFolder(bundle)
@@ -232,27 +236,27 @@ describe("Plain-folder workspace format & project-local fonts", () => {
     expect(loadResult.tier).toBe(1);
     // Project-local font from ./fonts/ was registered before fallback -> zero missing fonts!
     expect(loadResult.missingFonts).toEqual([]);
-    expect(reopened.getNode("frame-front")).toMatchObject({
+    expect(reopened.nodes.get("frame-front")).toMatchObject({
       name: "Front Print",
       transform: { x: 0, y: 0 },
     });
-    expect(reopened.getNode("frame-back")).toMatchObject({
+    expect(reopened.nodes.get("frame-back")).toMatchObject({
       background: null,
       locked: true,
       name: "Back Print",
       transform: { x: 1400, y: 100 },
     });
-    expect(reopened.getNode("front-title")).toMatchObject({
+    expect(reopened.nodes.get("front-title")).toMatchObject({
       parentId: "frame-front",
       text: "PUNCH",
       warp: { bend: 0.45, kind: "arch" },
     });
-    expect(reopened.getNode("img-b")).toMatchObject({
+    expect(reopened.nodes.get("img-b")).toMatchObject({
       parentId: "frame-back",
       src: PNG_1X1,
       transform: { x: 1600, y: 300 },
     });
-    expect(reopened.getNode("loose-star")).toMatchObject({
+    expect(reopened.nodes.get("loose-star")).toMatchObject({
       parentId: "root",
       shape: "star",
       transform: { x: -400, y: 200 },
@@ -267,7 +271,7 @@ describe("Plain-folder workspace format & project-local fonts", () => {
     expect(detectStandaloneFontExtension(CUSTOM_FONT_BYTES)).toBe("otf");
 
     const editor = new Editor();
-    editor.setFontBytesLoader(async () => ttcBytes.buffer);
+    editor.nodes.fonts.setBytesLoader(async () => ttcBytes.buffer);
     const frame = createDefaultArtboardNode("Only Frame");
     const text = {
       ...createDefaultNode({
@@ -323,7 +327,9 @@ describe("Plain-folder workspace format & project-local fonts", () => {
     expect(result.tier).toBe(2);
     expect(result.importedFileCount).toBe(2);
 
-    const artboards = editor.nodes.filter((node) => node.type === "artboard");
+    const artboards = editor.nodes.all.filter(
+      (node) => node.type === "artboard"
+    );
     expect(artboards).toHaveLength(2);
     expect(artboards[0]).toMatchObject({
       height: 300,
@@ -356,6 +362,6 @@ describe("Plain-folder workspace format & project-local fonts", () => {
       folderName: "empty-folder",
       tier: 3,
     });
-    expect(editor.nodes).toEqual([]);
+    expect(editor.nodes.all).toEqual([]);
   });
 });

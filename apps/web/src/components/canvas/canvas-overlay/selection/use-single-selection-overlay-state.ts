@@ -20,13 +20,13 @@ export const useSingleSelectionOverlayState = (
 ) => {
   const editor = useEditor();
   const isShapeNode = useEditorValue((activeEditor) => {
-    return activeEditor.getNode(nodeId)?.type === "shape";
+    return activeEditor.nodes.get(nodeId)?.type === "shape";
   });
   const isArtboardNode = useEditorValue((activeEditor) => {
-    return activeEditor.getNode(nodeId)?.type === "artboard";
+    return activeEditor.nodes.get(nodeId)?.type === "artboard";
   });
   const isImageNode = useEditorValue((activeEditor) => {
-    return activeEditor.getNode(nodeId)?.type === "image";
+    return activeEditor.nodes.get(nodeId)?.type === "image";
   });
   const usesBoxResize = isShapeNode || isArtboardNode || isImageNode;
   const rasterResizePending = useEditorPreviewValue((activeEditor) => {
@@ -39,19 +39,21 @@ export const useSingleSelectionOverlayState = (
     );
   });
   const frame = useEditorValue((activeEditor) => {
-    return activeEditor.getNodeTransformFrame(nodeId);
+    return activeEditor.nodes.getTransformFrame(nodeId);
   });
   const selectionPreview = useEditorSelectionDragPreviewValue(
     (activeEditor) => {
       return {
-        delta: activeEditor.getSelectionPreviewDelta([nodeId]) || EMPTY_PREVIEW,
+        delta:
+          activeEditor.nodes.getSelectionPreviewDelta([nodeId]) ||
+          EMPTY_PREVIEW,
         resizeFrame: getSingleSelectionResizePreviewFrame(activeEditor, nodeId),
         rotation: getSingleSelectionRotatePreviewDelta(activeEditor, nodeId),
       };
     }
   );
   const overlayRotationDegrees = useEditorValue((activeEditor) => {
-    return activeEditor.getNodeRotation(nodeId);
+    return activeEditor.nodes.getRotation(nodeId);
   });
   const pathEditOverlayState = useEditorSurfaceValue((activeEditor) => {
     if (!isPathEditing) {
@@ -59,8 +61,8 @@ export const useSingleSelectionOverlayState = (
     }
 
     return {
-      geometry: activeEditor.getNodeGeometry(nodeId),
-      node: activeEditor.getNode(nodeId),
+      geometry: activeEditor.nodes.getGeometry(nodeId),
+      node: activeEditor.nodes.get(nodeId),
     };
   });
   const cameraRevision = useEditorViewportValue((activeEditor) =>

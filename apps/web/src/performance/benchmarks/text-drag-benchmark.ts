@@ -47,7 +47,7 @@ const waitForGeometryReady = async (
 
   while (true) {
     const allReady = nodeIds.every((nodeId) => {
-      return Boolean(editor.getNodeGeometry(nodeId)?.ready);
+      return Boolean(editor.nodes.getGeometry(nodeId)?.ready);
     });
 
     if (allReady) {

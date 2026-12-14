@@ -76,7 +76,7 @@ describe("Quick Mask", () => {
         [10, 10],
       ])
     ).toEqual([0, 255, 255, 0]);
-    expect(editor.nodes.map((node) => node.type)).toEqual(["artboard"]);
+    expect(editor.nodes.all.map((node) => node.type)).toEqual(["artboard"]);
 
     editor.history.undo();
     expect(editor.pixelSelection.isQuickMask).toBe(true);
@@ -104,7 +104,7 @@ describe("Quick Mask", () => {
     editor
       .getState()
       .loadNodes([
-        ...editor.nodes,
+        ...editor.nodes.all,
         { ...createDefaultShapeNode(), id: "shape", parentId: "frame" },
       ]);
     editor.selection.select("shape");
@@ -129,6 +129,6 @@ describe("Quick Mask", () => {
         [60, 50],
       ])
     ).toEqual([255, 255, 0]);
-    expect(editor.nodes.map((node) => node.type)).toEqual(["artboard"]);
+    expect(editor.nodes.all.map((node) => node.type)).toEqual(["artboard"]);
   });
 });

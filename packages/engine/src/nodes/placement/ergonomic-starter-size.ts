@@ -19,7 +19,7 @@ const getReferenceBounds = (
 ) => {
   const artboard = point ? getTopmostArtboardAtPoint(editor, point) : null;
   const artboardBounds = artboard
-    ? editor.getNodeWorldBounds(artboard.id)
+    ? editor.nodes.getWorldBounds(artboard.id)
     : null;
 
   return artboardBounds || editor.viewport.getWorldBounds();

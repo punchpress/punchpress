@@ -20,7 +20,7 @@ interface RasterPresentationFootprintOptions extends Omit<
 }
 
 export const getRasterPresentationNode = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const preview = editor.selection.preview.drag;
 
   return node && preview?.resize?.nodeUpdate
@@ -33,7 +33,7 @@ export const getRasterRenderScale = (
   nodeId: string,
   renderRootNodeId = nodeId
 ) => {
-  let node = editor.getNode(nodeId);
+  let node = editor.nodes.get(nodeId);
   const presentationNode = node
     ? getRasterPresentationNode(editor, node.id)
     : null;
@@ -47,7 +47,7 @@ export const getRasterRenderScale = (
   while (node && node.id !== renderRootNodeId) {
     const parent =
       node.parentId && node.parentId !== "root"
-        ? editor.getNode(node.parentId)
+        ? editor.nodes.get(node.parentId)
         : null;
 
     if (parent?.type !== "group") {
@@ -69,7 +69,7 @@ export const getRasterRenderScale = (
     (currentMatrix, renderNode) =>
       multiplyMatrix2D(
         currentMatrix,
-        editor.getNodeLocalMatrix(renderNode, LOCAL_BOUNDS)
+        editor.nodes.getLocalMatrix(renderNode, LOCAL_BOUNDS)
       ),
     { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
   );

@@ -99,8 +99,8 @@ const buildShapeRecipeNode = (
   height = 200
 ) => {
   const scratch = new Editor();
-  scratch.addShapeNode({ x, y });
-  const shape = scratch.nodes.find((node) => node.type === "shape");
+  scratch.nodes.addShape({ x, y });
+  const shape = scratch.nodes.all.find((node) => node.type === "shape");
 
   return {
     ...(shape as Record<string, unknown>),
@@ -218,9 +218,9 @@ describe("recipeToComponentNodes", () => {
 
   test("end-to-end: real exporter document converts and inserts via editor.insertNodes", async () => {
     const editor = new Editor();
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     editor.setNextShapeKind("star");
-    editor.addShapeNode({ x: 500, y: 500 });
+    editor.nodes.addShape({ x: 500, y: 500 });
 
     const svg = await editor.exportDocument();
     const parsed = await parseSvgDocument(svg);
@@ -229,10 +229,10 @@ describe("recipeToComponentNodes", () => {
 
     const recovered = { nodes: parsed.nodes };
 
-    const originalArtboardCount = editor.nodes.filter(
+    const originalArtboardCount = editor.nodes.all.filter(
       (node) => node.type === "artboard"
     ).length;
-    const nodeCountBefore = editor.nodes.length;
+    const nodeCountBefore = editor.nodes.all.length;
     const { nodes, skippedImageCount } = recipeToComponentNodes(recovered, {
       targetCenter: { x: 2000, y: 2000 },
     });
@@ -241,15 +241,15 @@ describe("recipeToComponentNodes", () => {
     expect(nodes.length).toBeGreaterThan(0);
     expect(nodes.some((node) => node.type === "artboard")).toBe(false);
 
-    editor.insertNodes(nodes);
+    editor.nodes.insert(nodes);
 
-    expect(editor.nodes.length).toBe(nodeCountBefore + nodes.length);
+    expect(editor.nodes.all.length).toBe(nodeCountBefore + nodes.length);
     // No new artboard was added by the drop-insert path.
-    expect(editor.nodes.filter((node) => node.type === "artboard").length).toBe(
-      originalArtboardCount
-    );
+    expect(
+      editor.nodes.all.filter((node) => node.type === "artboard").length
+    ).toBe(originalArtboardCount);
 
-    const insertedShape = editor.nodes.find(
+    const insertedShape = editor.nodes.all.find(
       (node) => node.type === "shape" && nodes.some((n) => n.id === node.id)
     );
     expect(insertedShape).toBeDefined();
@@ -268,7 +268,7 @@ describe("recipeToComponentNodes", () => {
           { patch: { height: 1000, name: "Target", width: 1000 } }
         );
     });
-    const artboard = editor.nodes.find((node) => node.type === "artboard");
+    const artboard = editor.nodes.all.find((node) => node.type === "artboard");
     expect(artboard).toBeDefined();
 
     const recipe = {
@@ -280,7 +280,7 @@ describe("recipeToComponentNodes", () => {
 
     insertComponentNodes(editor, nodes, { targetCenter: { x: 500, y: 500 } });
 
-    const insertedGroup = editor.getNode(nodes[0].id);
+    const insertedGroup = editor.nodes.get(nodes[0].id);
     expect(insertedGroup).toBeDefined();
     // Drop point is inside the artboard, so the group nests into it.
     expect(insertedGroup?.parentId).toBe(artboard?.id);
@@ -292,7 +292,7 @@ describe("recipeToComponentNodes", () => {
     insertComponentNodes(editor, outsideNodes, {
       targetCenter: { x: 5000, y: 5000 },
     });
-    expect(editor.getNode(outsideNodes[0].id)?.parentId).toBe("root");
+    expect(editor.nodes.get(outsideNodes[0].id)?.parentId).toBe("root");
   });
 
   test("insertComponentNodes recenters content on measured bounds", () => {
@@ -307,7 +307,7 @@ describe("recipeToComponentNodes", () => {
 
     insertComponentNodes(editor, nodes, { targetCenter: target });
 
-    const bounds = editor.getNodeSelectionFrame(nodes[0].id)?.bounds ?? null;
+    const bounds = editor.nodes.getSelectionFrame(nodes[0].id)?.bounds ?? null;
     expect(bounds).not.toBeNull();
     if (!bounds) {
       return;

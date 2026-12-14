@@ -29,7 +29,7 @@ export const useCompositePaint = (
 ) => {
   const editor = useEditor();
   const plan = useEditorValue((activeEditor) =>
-    activeEditor.getCompositePlan(nodeId)
+    activeEditor.nodes.getCompositePlan(nodeId)
   ) as CompositePlan | null;
 
   useLayoutEffect(() => {

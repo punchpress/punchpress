@@ -18,7 +18,7 @@ export const selectSubject = async (
   { planeId, signal }: { planeId?: string; signal?: AbortSignal } = {}
 ) => {
   const plane = resolveSamplingPlane(editor, planeId);
-  const nodes = editor.nodes;
+  const nodes = editor.nodes.all;
   const selection = editor.pixelSelection.current;
   const pixels = plane
     ? await samplePlane(editor, plane, { sampleAllLayers: true })
@@ -39,7 +39,7 @@ export const selectSubject = async (
   if (
     !mask ||
     signal?.aborted ||
-    editor.nodes !== nodes ||
+    editor.nodes.all !== nodes ||
     editor.pixelSelection.current !== selection
   ) {
     return false;

@@ -151,18 +151,18 @@ const FontPickerOptionRow = ({
 }: FontPickerOptionRowProps) => {
   const editor = useEditor();
 
-  useEditorValue((currentEditor) => currentEditor.fontRevision);
+  useEditorValue((currentEditor) => currentEditor.nodes.fonts.revision);
 
   const rowRef = useCallback(
     (node: HTMLButtonElement | null) => {
       if (node) {
-        editor.preloadFontOptions([font]);
+        editor.nodes.fonts.preloadOptions([font]);
       }
     },
     [editor, font]
   );
 
-  const previewState = editor.getFontPreviewState(font);
+  const previewState = editor.nodes.fonts.getPreviewState(font);
   const isLoading = previewState === "idle" || previewState === "loading";
 
   return (
@@ -191,7 +191,7 @@ const FontPickerOptionRow = ({
         <span
           className="truncate"
           style={{
-            fontFamily: editor.getFontPreviewFamily(font),
+            fontFamily: editor.nodes.fonts.getPreviewFamily(font),
             fontSize: 22,
             lineHeight: 1,
           }}

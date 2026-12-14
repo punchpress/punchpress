@@ -22,12 +22,12 @@ export interface InkSource {
 }
 
 export const getEditorInkSource = (editor: Editor): InkSource => ({
-  getChildNodeIds: (nodeId) => editor.getChildNodeIds(nodeId),
-  getNode: (nodeId) => editor.getNode(nodeId),
+  getChildNodeIds: (nodeId) => editor.nodes.getChildIds(nodeId),
+  getNode: (nodeId) => editor.nodes.get(nodeId),
   // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- ink rotates the unrotated box itself
-  getRenderFrame: (nodeId) => editor.getNodeRenderFrame(nodeId),
-  getRenderGeometry: (nodeId) => editor.getNodeRenderGeometry(nodeId),
-  isVisible: (nodeId) => editor.isNodeEffectivelyVisible(nodeId),
+  getRenderFrame: (nodeId) => editor.nodes.getRenderFrame(nodeId),
+  getRenderGeometry: (nodeId) => editor.nodes.getRenderGeometry(nodeId),
+  isVisible: (nodeId) => editor.nodes.isEffectivelyVisible(nodeId),
 });
 
 export const getDocumentInkSource = (

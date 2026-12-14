@@ -61,7 +61,7 @@ const getSelectableNodeIdAtPoint = (editor: Editor, point: Point) => {
     findBoundsNodeIdAtPoint(editor, point);
 
   return hitNodeId
-    ? editor.getSelectionTargetNodeId(hitNodeId) || hitNodeId
+    ? editor.nodes.getSelectionTargetId(hitNodeId) || hitNodeId
     : null;
 };
 
@@ -69,7 +69,7 @@ export const findPaintedNodeIdAtPoint = (
   editor: Editor,
   point: Point
 ): string | null => {
-  const nodes = editor.nodes;
+  const nodes = editor.nodes.all;
 
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
     const node = nodes[index];
@@ -77,8 +77,8 @@ export const findPaintedNodeIdAtPoint = (
     if (
       node.type === "group" ||
       node.type === "artboard" ||
-      editor.getNode(node.parentId)?.type === "vector" ||
-      !editor.isNodeEffectivelyVisible(node.id) ||
+      editor.nodes.get(node.parentId)?.type === "vector" ||
+      !editor.nodes.isEffectivelyVisible(node.id) ||
       isComposedTransparent(editor, node) ||
       isClippedByFrame(editor, node, point)
     ) {
@@ -117,25 +117,25 @@ export const findBoundsNodeIdAtPoint = (
   editor: Editor,
   point: Point
 ): string | null => {
-  const nodes = editor.nodes;
+  const nodes = editor.nodes.all;
 
   for (let index = nodes.length - 1; index >= 0; index -= 1) {
     const node = nodes[index];
-    const parentNode = editor.getNode(node.parentId);
+    const parentNode = editor.nodes.get(node.parentId);
 
     if (
       node.type === "group" ||
       node.type === "artboard" ||
       (parentNode?.type === "vector" && !isDrilledVector(editor, parentNode)) ||
       (node.type === "vector" && isDrilledVector(editor, node)) ||
-      !editor.isNodeEffectivelyVisible(node.id) ||
+      !editor.nodes.isEffectivelyVisible(node.id) ||
       isComposedTransparent(editor, node) ||
       isClippedByFrame(editor, node, point)
     ) {
       continue;
     }
 
-    if (editor.hitTestNodePoint(node.id, point, { box: true })) {
+    if (editor.nodes.hitTestPoint(node.id, point, { box: true })) {
       return node.id;
     }
   }
@@ -151,14 +151,14 @@ const isComposedTransparent = (editor: Editor, node: NodeDocument) => {
       return true;
     }
 
-    current = editor.getNode(current.parentId);
+    current = editor.nodes.get(current.parentId);
   }
 
   return false;
 };
 
 const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
-  let parentNode = editor.getNode(node.parentId);
+  let parentNode = editor.nodes.get(node.parentId);
 
   while (parentNode) {
     if (
@@ -168,7 +168,7 @@ const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
       return true;
     }
 
-    parentNode = editor.getNode(parentNode.parentId);
+    parentNode = editor.nodes.get(parentNode.parentId);
   }
 
   return false;
@@ -194,7 +194,7 @@ const isVisibleChildPaintedAt = (
   point: Point
 ) => {
   return (
-    editor.isNodeEffectivelyVisible(pathNode.id) &&
+    editor.nodes.isEffectivelyVisible(pathNode.id) &&
     !(typeof pathNode.opacity === "number" && pathNode.opacity <= 0) &&
     isNodePaintedAt(editor, pathNode.id, point)
   );
@@ -207,13 +207,13 @@ const isDrilledVector = (editor: Editor, node: NodeDocument) => {
     node.type === "vector" &&
     Boolean(focusedGroupId) &&
     (focusedGroupId === node.id ||
-      editor.isDescendantOf(node.id, focusedGroupId) ||
-      editor.isDescendantOf(focusedGroupId, node.id))
+      editor.nodes.isDescendantOf(node.id, focusedGroupId) ||
+      editor.nodes.isDescendantOf(focusedGroupId, node.id))
   );
 };
 
 const isInsideFrame = (editor: Editor, frameNodeId: string, point: Point) => {
-  const bounds = editor.getNodeWorldBounds(frameNodeId);
+  const bounds = editor.nodes.getWorldBounds(frameNodeId);
 
   return (
     !bounds ||
@@ -230,11 +230,11 @@ const isSelectionInkHit = (editor: Editor, point: Point) => {
       return true;
     }
 
-    return editor
-      .getDescendantLeafNodeIds(nodeId)
+    return editor.nodes
+      .getDescendantLeafIds(nodeId)
       .some((leafNodeId: string) => {
         return (
-          editor.isNodeEffectivelyVisible(leafNodeId) &&
+          editor.nodes.isEffectivelyVisible(leafNodeId) &&
           isNodePaintedAt(editor, leafNodeId, point)
         );
       });

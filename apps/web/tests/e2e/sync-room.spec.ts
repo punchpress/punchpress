@@ -40,7 +40,7 @@ const runRoomScenario = async (
 
   const adaNode = await ada.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    editor.addShapeNode({ x: -500, y: 400 }, "star");
+    editor.nodes.addShape({ x: -500, y: 400 }, "star");
     return editor.selection.id as string;
   });
   await expect.poll(() => nodeExists(grace, adaNode)).toBe(true);
@@ -116,7 +116,7 @@ const runRoomScenario = async (
     await expect
       .poll(() =>
         page.evaluate(
-          () => window.__PUNCHPRESS_EDITOR__.getNode("badge").transform.x
+          () => window.__PUNCHPRESS_EDITOR__.nodes.get("badge").transform.x
         )
       )
       .toBe(800);
@@ -154,13 +154,13 @@ const sampleHalo = (page: Page) =>
 const assetSrcOf = (page: Page, nodeId: string) =>
   page.evaluate((id) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    return editor.store.get(editor.getNode(id)?.assetId)?.props.src ?? null;
+    return editor.store.get(editor.nodes.get(id)?.assetId)?.props.src ?? null;
   }, nodeId);
 
 const paintAcross = (page: Page, nodeId: string) =>
   page.evaluate(async (id) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const bounds = editor.getNodeWorldBounds(id);
+    const bounds = editor.nodes.getWorldBounds(id);
     const y = (bounds.minY + bounds.maxY) / 2;
     editor.selection.select(id);
     editor.setActiveTool("brush");

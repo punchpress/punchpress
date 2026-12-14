@@ -44,7 +44,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
           sessionRef.current
         );
       });
-      editor.notifyPlacementSurfaceApplied();
+      editor.nodes.notifyPlacementSurfaceApplied();
     };
 
     const handOff = () => {
@@ -71,7 +71,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
         );
         endPreviewSession(session);
       });
-      editor.notifyPlacementSurfaceApplied();
+      editor.nodes.notifyPlacementSurfaceApplied();
     };
 
     const syncPreviewPlacement = () => {
@@ -81,7 +81,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
 
       const preview = editor.selection.preview.drag;
       const plan = hasTransform(preview)
-        ? editor.getPreviewPresentationPlan(preview)
+        ? editor.nodes.getPreviewPresentationPlan(preview)
         : null;
 
       if (!plan?.targets.length) {
@@ -121,7 +121,7 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
       );
 
       if (didApply) {
-        editor.notifyPlacementSurfaceApplied();
+        editor.nodes.notifyPlacementSurfaceApplied();
       }
     };
 

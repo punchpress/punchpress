@@ -22,12 +22,12 @@ export const useLayerThumbnail = (
 ) => {
   const editor = useEditor();
   const { fontRevision, source } = useEditorValue((nextEditor, state) => {
-    const node = nextEditor.getNode(nodeId);
+    const node = nextEditor.nodes.get(nodeId);
 
     return {
       fontRevision: state.fontRevision,
       source:
-        part === "content" && nextEditor.getChildNodeIds(nodeId).length > 0
+        part === "content" && nextEditor.nodes.getChildIds(nodeId).length > 0
           ? state.nodes
           : node,
     };

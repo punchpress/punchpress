@@ -48,8 +48,8 @@ test("Delete on a moved Frame-child Raster keeps its painted Canvas and maps thr
     ?.complete({ point: { x: 52, y: 50 } });
   const painted = runtime.getPresentation(raster.id)?.canvas;
 
-  editor.updateNode(raster.id, {
-    transform: { ...editor.getNode(raster.id).transform, x: 150 },
+  editor.nodes.update(raster.id, {
+    transform: { ...editor.nodes.get(raster.id).transform, x: 150 },
   });
   editor.setActiveTool("marquee");
   editor.pixelSelection.selectRect({ height: 20, width: 20, x: 160, y: 10 });

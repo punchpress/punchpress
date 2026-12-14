@@ -32,7 +32,7 @@ export const isNodePaintedAt = (
   nodeId: string,
   point: Point
 ): boolean => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!node) {
     return false;
@@ -42,7 +42,7 @@ export const isNodePaintedAt = (
     return getVectorPathComposition(node) === "independent"
       ? getVectorChildPathNodes(editor, node.id).some((pathNode) => {
           return (
-            editor.isNodeEffectivelyVisible(pathNode.id) &&
+            editor.nodes.isEffectivelyVisible(pathNode.id) &&
             isNodePaintedAt(editor, pathNode.id, point)
           );
         })
@@ -50,17 +50,17 @@ export const isNodePaintedAt = (
   }
 
   if (!PAINT_NODE_TYPES.has(node.type)) {
-    return editor.hitTestNodePoint(nodeId, point);
+    return editor.nodes.hitTestPoint(nodeId, point);
   }
 
-  const paths = editor.getNodeRenderGeometry(nodeId)?.paths || [];
+  const paths = editor.nodes.getRenderGeometry(nodeId)?.paths || [];
   const paint = getVisiblePaintExtent(node, canAlignPaths(paths));
 
   if (!hasPaint(paint)) {
     return false;
   }
 
-  return editor.hitTestNodePoint(nodeId, point, { paint });
+  return editor.nodes.hitTestPoint(nodeId, point, { paint });
 };
 
 export const isComposedVectorPaintedAt = (
@@ -68,7 +68,7 @@ export const isComposedVectorPaintedAt = (
   vectorNodeId: string,
   point: Point
 ): boolean => {
-  const geometry = editor.getNodeRenderGeometry(vectorNodeId);
+  const geometry = editor.nodes.getRenderGeometry(vectorNodeId);
   const entries = (geometry?.paths || []).filter((entry) => entry.d);
 
   if (!(geometry?.bbox && entries.length > 0)) {
@@ -77,7 +77,7 @@ export const isComposedVectorPaintedAt = (
 
   return entries.some((entry) => {
     const styleNode = entry.styleNodeId
-      ? editor.getNode(entry.styleNodeId)
+      ? editor.nodes.get(entry.styleNodeId)
       : null;
     const paint = getVisiblePaintExtent(
       styleNode,

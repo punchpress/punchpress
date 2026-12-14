@@ -118,7 +118,7 @@ describe("Editor.getHoveredNodePreview", () => {
     editor.getState().loadNodes(COMPOUND_VECTOR_NODES);
     editor.selection.setHoveredNode("vector-1");
 
-    expect(editor.getHoveredNodePreview()).toMatchObject({
+    expect(editor.nodes.getHoveredPreview()).toMatchObject({
       bounds: expect.any(Object),
       kind: "bounds",
     });
@@ -127,7 +127,7 @@ describe("Editor.getHoveredNodePreview", () => {
   test("uses an oriented bounds preview for a hovered rotated group", () => {
     const editor = new Editor();
 
-    editor.insertNodes([
+    editor.nodes.insert([
       {
         id: "group-1",
         name: "Imported SVG",
@@ -145,7 +145,7 @@ describe("Editor.getHoveredNodePreview", () => {
     editor.selection.set([]);
     editor.selection.setHoveredNode("group-1");
 
-    expect(editor.getHoveredNodePreview()).toMatchObject({
+    expect(editor.nodes.getHoveredPreview()).toMatchObject({
       kind: "bounds",
       transform: "rotate(28deg)",
     });
@@ -158,7 +158,7 @@ describe("Editor.getHoveredNodePreview", () => {
     editor.startPathEditing("vector-1");
     editor.selection.setHoveredNode("vector-1");
 
-    expect(editor.getHoveredNodePreview()).toBeNull();
+    expect(editor.nodes.getHoveredPreview()).toBeNull();
   });
 
   test("previews a sibling path while editing another contour in the same vector", () => {
@@ -168,7 +168,7 @@ describe("Editor.getHoveredNodePreview", () => {
     editor.startPathEditing("vector-1");
     editor.selection.setHoveredNode("path-1");
 
-    expect(editor.getHoveredNodePreview()).toMatchObject({
+    expect(editor.nodes.getHoveredPreview()).toMatchObject({
       kind: "path",
       paths: expect.any(Array),
     });

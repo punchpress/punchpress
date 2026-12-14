@@ -59,7 +59,7 @@ const loadStackScene = () => {
 
 const getPositions = (editor: Editor, nodeIds: string[]) => {
   return nodeIds.map((nodeId) => {
-    const transform = editor.getNode(nodeId)?.transform;
+    const transform = editor.nodes.get(nodeId)?.transform;
 
     return [nodeId, transform?.x, transform?.y];
   });
@@ -68,7 +68,7 @@ const getPositions = (editor: Editor, nodeIds: string[]) => {
 describe("group drag preview", () => {
   test("cancel restores the document without an undo step", () => {
     const editor = loadStackScene();
-    const nodesBefore = editor.nodes;
+    const nodesBefore = editor.nodes.all;
 
     editor.selection.set(["s0", "f"]);
 
@@ -80,7 +80,7 @@ describe("group drag preview", () => {
     editor.selection.transform.endDrag(session, { cancel: true });
 
     expect(editor.selection.preview.drag).toBeNull();
-    expect(editor.nodes).toEqual(nodesBefore);
+    expect(editor.nodes.all).toEqual(nodesBefore);
     expect(editor.selection.ids).toEqual(["s0", "f"]);
     expect(editor.history.undo()).toBeFalsy();
   });
@@ -89,7 +89,7 @@ describe("group drag preview", () => {
     const editor = loadStackScene();
     const leafIds = ["a", "b", "c", "d", "e", "f"];
     const before = getPositions(editor, leafIds);
-    const nodesBefore = editor.nodes;
+    const nodesBefore = editor.nodes.all;
 
     editor.selection.set(["s0", "s1", "f"]);
 
@@ -102,7 +102,7 @@ describe("group drag preview", () => {
       delta: { x: 15, y: -20 },
     });
 
-    expect(editor.nodes).toBe(nodesBefore);
+    expect(editor.nodes.all).toBe(nodesBefore);
 
     editor.selection.transform.endDrag(session);
 
@@ -114,7 +114,7 @@ describe("group drag preview", () => {
         (y as number) - 20,
       ])
     );
-    expect(editor.getNode("g")?.transform.x).toBe(3000);
+    expect(editor.nodes.get("g")?.transform.x).toBe(3000);
     expect(editor.selection.ids).toEqual(["s0", "s1", "f"]);
 
     editor.history.undo();
@@ -127,23 +127,23 @@ describe("editor tree queries", () => {
   test("isDescendantOf walks real ancestors only", () => {
     const editor = loadStackScene();
 
-    expect(editor.isDescendantOf("a", "s0")).toBe(true);
-    expect(editor.isDescendantOf("a", "art")).toBe(true);
-    expect(editor.isDescendantOf("a", "s1")).toBe(false);
-    expect(editor.isDescendantOf("s0", "a")).toBe(false);
-    expect(editor.isDescendantOf("a", "a")).toBe(true);
-    expect(editor.isDescendantOf("a", "missing")).toBe(false);
-    expect(editor.isDescendantOf("g", "root")).toBe(false);
-    expect(editor.isDescendantOf(null, "s0")).toBe(false);
+    expect(editor.nodes.isDescendantOf("a", "s0")).toBe(true);
+    expect(editor.nodes.isDescendantOf("a", "art")).toBe(true);
+    expect(editor.nodes.isDescendantOf("a", "s1")).toBe(false);
+    expect(editor.nodes.isDescendantOf("s0", "a")).toBe(false);
+    expect(editor.nodes.isDescendantOf("a", "a")).toBe(true);
+    expect(editor.nodes.isDescendantOf("a", "missing")).toBe(false);
+    expect(editor.nodes.isDescendantOf("g", "root")).toBe(false);
+    expect(editor.nodes.isDescendantOf(null, "s0")).toBe(false);
   });
 
   test("effective selection expands groups to leaves and keeps the rest", () => {
     const editor = loadStackScene();
 
     expect(
-      editor.getEffectiveSelectionNodeIds(["s0", "f", "a", "art"])
+      editor.nodes.getEffectiveSelectionIds(["s0", "f", "a", "art"])
     ).toEqual(["a", "b", "c", "f", "art"]);
-    expect(editor.getEffectiveSelectionNodeIds(["missing", "s1-1"])).toEqual([
+    expect(editor.nodes.getEffectiveSelectionIds(["missing", "s1-1"])).toEqual([
       "d",
     ]);
   });
@@ -152,40 +152,40 @@ describe("editor tree queries", () => {
     const editor = loadStackScene();
 
     expect(
-      editor.getEffectiveSelectionNodeIds(["s0", "s0-2", "a", "a"])
+      editor.nodes.getEffectiveSelectionIds(["s0", "s0-2", "a", "a"])
     ).toEqual(["a", "b", "c"]);
   });
 
   test("tree queries follow reparent, delete, undo, and redo", () => {
     const editor = loadStackScene();
 
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).toEqual(["d", "e"]);
-    expect(editor.isDescendantOf("f", "s1")).toBe(false);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).toEqual(["d", "e"]);
+    expect(editor.nodes.isDescendantOf("f", "s1")).toBe(false);
 
-    editor.moveNodeToParent("f", "s1-1");
+    editor.nodes.moveToParent("f", "s1-1");
 
-    expect(editor.isDescendantOf("f", "s1")).toBe(true);
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).toContain("f");
+    expect(editor.nodes.isDescendantOf("f", "s1")).toBe(true);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).toContain("f");
 
     editor.history.undo();
 
-    expect(editor.isDescendantOf("f", "s1")).toBe(false);
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).toEqual(["d", "e"]);
+    expect(editor.nodes.isDescendantOf("f", "s1")).toBe(false);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).toEqual(["d", "e"]);
 
     editor.history.redo();
 
-    expect(editor.isDescendantOf("f", "s1")).toBe(true);
+    expect(editor.nodes.isDescendantOf("f", "s1")).toBe(true);
 
-    editor.deleteNode("d");
+    editor.nodes.delete("d");
 
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).not.toContain("d");
-    expect(editor.isDescendantOf("d", "s1")).toBe(false);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).not.toContain("d");
+    expect(editor.nodes.isDescendantOf("d", "s1")).toBe(false);
   });
 
   test("tree queries follow document edits", () => {
     const editor = loadStackScene();
 
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).toEqual(["d", "e"]);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).toEqual(["d", "e"]);
 
     editor
       .getState()
@@ -195,7 +195,7 @@ describe("editor tree queries", () => {
         shape("d", "root"),
       ] as never);
 
-    expect(editor.getEffectiveSelectionNodeIds(["s1"])).toEqual(["e"]);
-    expect(editor.isDescendantOf("d", "s1")).toBe(false);
+    expect(editor.nodes.getEffectiveSelectionIds(["s1"])).toEqual(["e"]);
+    expect(editor.nodes.isDescendantOf("d", "s1")).toBe(false);
   });
 });

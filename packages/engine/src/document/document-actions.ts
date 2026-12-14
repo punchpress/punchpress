@@ -81,7 +81,7 @@ export const buildFrameExportBundleAsync = async (
 };
 
 export const exportDocument = async (editor: Editor) => {
-  const missingFonts = editor.getMissingFonts();
+  const missingFonts = editor.nodes.fonts.getMissing();
 
   if (missingFonts.length > 0) {
     throw new MissingDocumentFontsError(missingFonts);
@@ -101,13 +101,13 @@ export const exportSelectedArtboardSvg = async (
     return null;
   }
 
-  const node = editor.getNode(artboardId);
+  const node = editor.nodes.get(artboardId);
 
   if (node?.type !== "artboard") {
     return null;
   }
 
-  const missingFonts = editor.getMissingFonts();
+  const missingFonts = editor.nodes.fonts.getMissing();
 
   if (missingFonts.length > 0) {
     throw new MissingDocumentFontsError(missingFonts);
@@ -140,16 +140,16 @@ export const loadSvgDocument = async (
 
   if (typeof window !== "undefined") {
     editor.viewport.scheduleFocus(
-      (editor.nodes as NodeDocument[]).map((node) => node.id)
+      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
     );
   }
 
   return {
-    catalogState: editor.fontCatalogState,
+    catalogState: editor.nodes.fonts.catalogState,
     externalVisualEdits: parsed.externalVisualEdits,
     fontFiles: parsed.fontFiles,
     isPunchPressSvg: parsed.isPunchPressSvg,
-    missingFonts: editor.getMissingFonts(),
+    missingFonts: editor.nodes.fonts.getMissing(),
     permissiveImportedCount: parsed.permissiveImportedCount,
     rehydratedFromSourceIds: parsed.rehydratedFromSourceIds,
     replacementFont: null,
@@ -161,7 +161,7 @@ export const loadFolderWorkspace = async (
   folder: OpenedFolderContents
 ) => {
   if (folder.fonts.length > 0) {
-    editor.setProjectFonts(folder.fonts);
+    editor.nodes.fonts.setProject(folder.fonts);
   }
 
   const result = await parseFolderWorkspace(folder);
@@ -179,17 +179,17 @@ export const loadFolderWorkspace = async (
 
   if (typeof window !== "undefined") {
     editor.viewport.scheduleFocus(
-      (editor.nodes as NodeDocument[]).map((node) => node.id)
+      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
     );
   }
 
   return {
-    catalogState: editor.fontCatalogState,
+    catalogState: editor.nodes.fonts.catalogState,
     empty: false as const,
     externalVisualEdits: result.externalVisualEdits,
     folderName: result.folderName,
     importedFileCount: result.importedFileCount,
-    missingFonts: editor.getMissingFonts(),
+    missingFonts: editor.nodes.fonts.getMissing(),
     rehydratedFromSourceIds: result.rehydratedFromSourceIds,
     replacementFont: null,
     tier: result.tier,
@@ -203,7 +203,7 @@ export const loadMultiFileCanvas = async (
   const result = await parseMultiFileCanvas(input);
 
   if (result.fonts.length > 0) {
-    editor.setProjectFonts(result.fonts);
+    editor.nodes.fonts.setProject(result.fonts);
   }
 
   editor.bakedVisualsByNodeId = result.bakedVisualsByNodeId;
@@ -211,15 +211,15 @@ export const loadMultiFileCanvas = async (
 
   if (typeof window !== "undefined") {
     editor.viewport.scheduleFocus(
-      (editor.nodes as NodeDocument[]).map((node) => node.id)
+      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
     );
   }
 
   return {
-    catalogState: editor.fontCatalogState,
+    catalogState: editor.nodes.fonts.catalogState,
     externalVisualEdits: result.externalVisualEdits,
     importedFileCount: result.importedFileCount,
-    missingFonts: editor.getMissingFonts(),
+    missingFonts: editor.nodes.fonts.getMissing(),
     rehydratedFromSourceIds: result.rehydratedFromSourceIds,
     replacementFont: null,
     title: result.title,
@@ -232,13 +232,13 @@ export const loadDocument = (editor: Editor, contents: string) => {
 
   if (typeof window !== "undefined") {
     editor.viewport.scheduleFocus(
-      (editor.nodes as NodeDocument[]).map((node) => node.id)
+      (editor.nodes.all as NodeDocument[]).map((node) => node.id)
     );
   }
 
   return {
-    catalogState: editor.fontCatalogState,
-    missingFonts: editor.getMissingFonts(),
+    catalogState: editor.nodes.fonts.catalogState,
+    missingFonts: editor.nodes.fonts.getMissing(),
     replacementFont: null,
   };
 };
@@ -261,7 +261,7 @@ export const serializeDocument = (editor: Editor) => {
     getSnapshotWithNodes(
       editor,
       toSerializableDocumentNodes(
-        (editor.nodes as NodeDocument[]).map((node) =>
+        (editor.nodes.all as NodeDocument[]).map((node) =>
           withOutputMask(editor, node)
         )
       )

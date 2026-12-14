@@ -5,7 +5,7 @@ const getConvertibleShapeNode = (
   editor: Editor,
   nodeId: string | null | undefined
 ) => {
-  const node = nodeId ? editor.getNode(nodeId) : null;
+  const node = nodeId ? editor.nodes.get(nodeId) : null;
 
   return node?.type === "shape" ? node : null;
 };

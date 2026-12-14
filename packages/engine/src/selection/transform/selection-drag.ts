@@ -69,7 +69,7 @@ export const beginSelectionDrag = (
     const initialSelectedNodeIds = [...editor.selection.ids];
 
     if (duplicate) {
-      editor.duplicateForDrag(nodeId);
+      editor.nodes.duplicateForDrag(nodeId);
     }
 
     const moveSession = beginMoveSelection(

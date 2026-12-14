@@ -43,13 +43,13 @@ export const getEditableGuideState = (
     return null;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (node?.type !== "text") {
     return null;
   }
 
-  const geometry = editor.getNodeGeometry(nodeId);
+  const geometry = editor.nodes.getGeometry(nodeId);
   const bbox = geometry?.bbox || estimateBounds(node);
   const guide = geometry?.guide || getFallbackEditableGuide(node, bbox);
 

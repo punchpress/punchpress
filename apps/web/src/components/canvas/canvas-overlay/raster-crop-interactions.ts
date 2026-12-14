@@ -131,7 +131,7 @@ export const startCropDrag = ({
   event.preventDefault();
   event.stopPropagation();
   const startWorld = getCanvasClientPoint(editor, event.clientX, event.clientY);
-  const startLocal = editor.getNodeLocalPoint(
+  const startLocal = editor.nodes.getLocalPoint(
     node,
     getImageBounds(node),
     startWorld
@@ -143,7 +143,7 @@ export const startCropDrag = ({
       moveEvent.clientX,
       moveEvent.clientY
     );
-    const local = editor.getNodeLocalPoint(node, getImageBounds(node), world);
+    const local = editor.nodes.getLocalPoint(node, getImageBounds(node), world);
 
     editor.raster.updateCrop(
       getCropRectForDrag(rect, handle, {
@@ -175,5 +175,5 @@ export const getCropPreviewFrame = (
     minY: node.transform.y,
     width: node.width,
   },
-  transform: editor.getNodeCssTransform(node),
+  transform: editor.nodes.getCssTransform(node),
 });

@@ -119,7 +119,7 @@ test(
       .poll(async () => {
         rasterId = await page.evaluate(
           () =>
-            window.__PUNCHPRESS_EDITOR__?.nodes.find(
+            window.__PUNCHPRESS_EDITOR__?.nodes.all.find(
               (node) => node.type === "image" && node.parentId === "frame"
             )?.id ?? null
         );
@@ -445,7 +445,7 @@ test(
 
     expect(
       await page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getNode("raster")?.parentId
+        () => window.__PUNCHPRESS_EDITOR__?.nodes.get("raster")?.parentId
       )
     ).toBe("frame");
     await expect(rasterLayerRow).toHaveAttribute("data-layer-depth", "1");
@@ -466,7 +466,7 @@ test(
 
     expect(
       await page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getNode("raster")?.parentId
+        () => window.__PUNCHPRESS_EDITOR__?.nodes.get("raster")?.parentId
       )
     ).toBe("frame");
     await expect(rasterLayerRow).toHaveAttribute("data-layer-depth", "1");
@@ -572,14 +572,14 @@ test(
 
 const getRasterTransform = (page, rasterId: string) =>
   page.evaluate((nodeId) => {
-    const node = window.__PUNCHPRESS_EDITOR__?.getNode(nodeId);
+    const node = window.__PUNCHPRESS_EDITOR__?.nodes.get(nodeId);
 
     return node?.type === "image" ? node.transform : null;
   }, rasterId);
 
 const getRasterParentId = (page, rasterId: string) =>
   page.evaluate(
-    (nodeId) => window.__PUNCHPRESS_EDITOR__?.getNode(nodeId)?.parentId,
+    (nodeId) => window.__PUNCHPRESS_EDITOR__?.nodes.get(nodeId)?.parentId,
     rasterId
   );
 

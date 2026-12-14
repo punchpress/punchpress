@@ -146,7 +146,7 @@ const importGeneratedJpeg = async (
     .poll(() =>
       page.evaluate(
         () =>
-          window.__PUNCHPRESS_EDITOR__?.nodes.find(
+          window.__PUNCHPRESS_EDITOR__?.nodes.all.find(
             (candidate) => candidate.type === "image"
           )?.id ?? null
       )
@@ -163,7 +163,7 @@ test(
 
     const imported = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.nodes.find(
+      const node = editor?.nodes.all.find(
         (candidate) => candidate.type === "image"
       );
       const presentation = node
@@ -202,7 +202,7 @@ test(
 
     expect(
       await page.evaluate(() => {
-        const node = window.__PUNCHPRESS_EDITOR__?.nodes.find(
+        const node = window.__PUNCHPRESS_EDITOR__?.nodes.all.find(
           (candidate) => candidate.type === "image"
         );
 
@@ -230,7 +230,7 @@ test(
     expect(
       await page.evaluate(
         () =>
-          window.__PUNCHPRESS_EDITOR__?.nodes.filter(
+          window.__PUNCHPRESS_EDITOR__?.nodes.all.filter(
             (candidate) => candidate.type === "image"
           ).length ?? 0
       )
@@ -249,7 +249,7 @@ test(
       .poll(() =>
         page.evaluate(() => {
           const editor = window.__PUNCHPRESS_EDITOR__;
-          const node = editor?.nodes.find(
+          const node = editor?.nodes.all.find(
             (candidate) => candidate.type === "image"
           );
           const presentation = node
@@ -340,7 +340,7 @@ test(
 
     const fidelity = await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.nodes.find(
+      const node = editor?.nodes.all.find(
         (candidate) => candidate.type === "image"
       );
 

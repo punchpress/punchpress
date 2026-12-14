@@ -74,9 +74,9 @@ export const largeSvgHoverBenchmark: PerformanceBenchmarkDefinition = {
 
     for (let index = 0; index < options.frames; index += 1) {
       editor.selection.setHoveredNode(rootId);
-      editor.getHoveredNodePreview();
+      editor.nodes.getHoveredPreview();
       editor.selection.setHoveredNode(null);
-      editor.getHoveredNodePreview();
+      editor.nodes.getHoveredPreview();
       await waitForFrame();
     }
   },
@@ -228,14 +228,14 @@ export const largeSvgTextDeselectBenchmark: PerformanceBenchmarkDefinition = {
       viewport: { x: 550, y: 1000, zoom: 0.18 },
       warmupFrames: 0,
     });
-    editor.addTextNode({ x: 900, y: 900 });
+    editor.nodes.addText({ x: 900, y: 900 });
     editor.finalizeEditing();
     await waitForFrames(12);
   },
   run: async ({ editor, options, waitForFrame }) => {
     recordLargeSvgStats(editor);
 
-    const textNode = editor.nodes.find(
+    const textNode = editor.nodes.all.find(
       (node: { id: string; type: string }) => node.type === "text"
     );
 

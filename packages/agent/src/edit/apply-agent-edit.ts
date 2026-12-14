@@ -93,7 +93,7 @@ export const applyAgentEdit = async (
     try {
       const ctx = {
         copy,
-        defaultFont: editor.getDefaultFont(),
+        defaultFont: editor.nodes.fonts.getDefault(),
         defaultParentId: input.frameId ?? "root",
         fonts: context.fonts,
         images,

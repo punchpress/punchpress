@@ -22,16 +22,16 @@ export const getTopmostArtboardAtPoint = (
   excludedNodeIds: ReadonlySet<string> = new Set()
 ) => {
   return (
-    [...editor.nodes].reverse().find((node) => {
+    [...editor.nodes.all].reverse().find((node) => {
       if (
         !isArtboardNode(node) ||
         excludedNodeIds.has(node.id) ||
-        !editor.isNodeEffectivelyVisible(node.id)
+        !editor.nodes.isEffectivelyVisible(node.id)
       ) {
         return false;
       }
 
-      return containsPoint(editor.getNodeWorldBounds(node.id), point);
+      return containsPoint(editor.nodes.getWorldBounds(node.id), point);
     }) || null
   );
 };

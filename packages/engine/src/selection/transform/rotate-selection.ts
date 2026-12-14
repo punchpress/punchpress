@@ -38,20 +38,21 @@ const beginRotateSelectionMeasured = (
   }: { nodeId?: string; nodeIds?: readonly string[] } = {}
 ): RotateSelectionSession | null => {
   const requestedNodeIds: string[] =
-    nodeIds?.filter((currentNodeId) => editor.getNode(currentNodeId)) ||
+    nodeIds?.filter((currentNodeId) => editor.nodes.get(currentNodeId)) ||
     (nodeId
-      ? [nodeId].filter((currentNodeId) => editor.getNode(currentNodeId))
+      ? [nodeId].filter((currentNodeId) => editor.nodes.get(currentNodeId))
       : null) ||
     editor.selection.ids;
-  const resolvedNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
+  const resolvedNodeIds =
+    editor.nodes.getEffectiveSelectionIds(requestedNodeIds);
   const includesContainerSelection = requestedNodeIds.some((currentNodeId) => {
-    return isContainerNode(editor.getNode(currentNodeId));
+    return isContainerNode(editor.nodes.get(currentNodeId));
   });
 
   if (
     resolvedNodeIds.length === 0 ||
     requestedNodeIds.some(
-      (currentNodeId) => editor.getNodeRotateMode(currentNodeId) === "none"
+      (currentNodeId) => editor.nodes.getRotateMode(currentNodeId) === "none"
     )
   ) {
     return null;
@@ -60,11 +61,11 @@ const beginRotateSelectionMeasured = (
   const baseNodes = new Map<string, BaseNodeWithBBox>();
 
   for (const currentNodeId of resolvedNodeIds) {
-    const rotatedNode = editor.getNode(currentNodeId);
+    const rotatedNode = editor.nodes.get(currentNodeId);
     const bbox = rotatedNode
-      ? editor.getNodeTransformBounds(currentNodeId) ||
+      ? editor.nodes.getTransformBounds(currentNodeId) ||
         // oxlint-disable-next-line punchpress/no-engine-frame-geometry -- rotation math wants the unrotated box
-        editor.getNodeFrame(currentNodeId)?.bounds
+        editor.nodes.getFrame(currentNodeId)?.bounds
       : null;
 
     if (!(rotatedNode && bbox)) {
@@ -94,7 +95,7 @@ const beginRotateSelectionMeasured = (
   if (
     requestedNodeIds.length === 1 &&
     !includesContainerSelection &&
-    editor.getNodeRotateMode(requestedNodeIds[0]) === "self"
+    editor.nodes.getRotateMode(requestedNodeIds[0]) === "self"
   ) {
     return {
       baseNodes,
@@ -151,7 +152,7 @@ export const updateRotateSelection = (
       return previewNodeIds;
     }
 
-    editor.updateNodes(session.nodeIds, (node: NodeDocument) => {
+    editor.nodes.updateMany(session.nodeIds, (node: NodeDocument) => {
       const baseNode = session.baseNodes.get(node.id);
 
       if (!baseNode) {
@@ -212,10 +213,10 @@ export const rotateSelectionBy = (
   }: { deltaRotation?: number; queueRefresh?: boolean } = {}
 ) => {
   const selectedNodeIds = editor.selection.ids.filter((nodeId: string) => {
-    return editor.getNode(nodeId);
+    return editor.nodes.get(nodeId);
   });
   const effectiveSelectedNodeIds =
-    editor.getEffectiveSelectionNodeIds(selectedNodeIds);
+    editor.nodes.getEffectiveSelectionIds(selectedNodeIds);
 
   if (!(
     effectiveSelectedNodeIds.length > 0 && Number.isFinite(deltaRotation)

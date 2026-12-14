@@ -84,7 +84,7 @@ const createTextTypingBenchmark = (
     setup: (context) => setupStrokeText(context, "warped", aligned),
     run: async ({ editor, options, waitForFrame }) => {
       const nodeId = editor.selection.ids[0];
-      const node = editor.getNode(nodeId);
+      const node = editor.nodes.get(nodeId);
       const text = node?.type === "text" ? node.text : "";
       const historyMark = editor.history.mark("type text");
 
@@ -94,7 +94,7 @@ const createTextTypingBenchmark = (
 
           const typed = index % 16 < 8 ? (index % 8) + 1 : 8 - (index % 8) - 1;
 
-          editor.updateNode(nodeId, {
+          editor.nodes.update(nodeId, {
             text: text + "Tees!!!!".slice(0, typed),
           });
         }
@@ -149,7 +149,7 @@ const unselectedStrokeScrubBenchmark: PerformanceBenchmarkDefinition = {
   label: "Stroke Width Scrub (unselected node)",
   run: (context) => {
     const { editor } = context;
-    const target = editor.nodes.find(
+    const target = editor.nodes.all.find(
       (node: { appearance?: { strokes?: unknown[] }; id: string }) => {
         return (
           node.appearance?.strokes?.length === 2 &&

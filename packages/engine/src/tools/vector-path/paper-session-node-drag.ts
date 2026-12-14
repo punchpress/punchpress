@@ -7,10 +7,10 @@ import type { VectorPaperSessionHost } from "./types";
 const roundDelta = (value: number) => Math.round(value * 100) / 100;
 
 export const focusNearestGroupAncestor = (editor: Editor, nodeId: string) => {
-  let currentNode = editor.getNode(nodeId);
+  let currentNode = editor.nodes.get(nodeId);
 
   while (currentNode && currentNode.parentId !== ROOT_PARENT_ID) {
-    const parentNode = editor.getNode(currentNode.parentId);
+    const parentNode = editor.nodes.get(currentNode.parentId);
 
     if (!parentNode) {
       return;

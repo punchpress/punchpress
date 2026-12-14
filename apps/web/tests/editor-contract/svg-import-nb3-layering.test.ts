@@ -13,7 +13,7 @@ const NB3_LAYERING = readFileSync(
 // The layer tree as a user sees it: names, kinds, order, and what each leaf
 // holds.
 const getLayerTree = (editor: Editor, parentId: string) =>
-  editor.nodes
+  editor.nodes.all
     .filter((node) => node.parentId === parentId)
     .map((node) => {
       if (node.type === "group") {
@@ -43,7 +43,7 @@ describe("svg import: NB3 layering", () => {
   test("lands as editable layers on the artboard under the point, undone in one step", async () => {
     const editor = new Editor();
     const artboard = createDefaultArtboardNode("Print");
-    editor.insertNodes([artboard]);
+    editor.nodes.insert([artboard]);
 
     const result = await editor.putExternalContent({
       point: { x: 2250, y: 2700 },
@@ -143,7 +143,7 @@ describe("svg import: NB3 layering", () => {
 
     editor.history.undo();
 
-    expect(editor.nodes.map((node) => node.id)).toEqual([artboard.id]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual([artboard.id]);
     expect(getAssetPixelSizes(editor)).toEqual([]);
   });
 

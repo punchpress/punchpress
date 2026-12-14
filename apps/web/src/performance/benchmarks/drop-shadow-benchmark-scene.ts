@@ -50,7 +50,7 @@ export const applyEffects = (
 };
 
 export const addScrubStroke = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const fills = node && "appearance" in node ? node.appearance.fills : [];
   const strokes = [createStrokeLayer(0, "center", 10)];
 

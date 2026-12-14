@@ -51,7 +51,7 @@ describe("Editor text slant path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const guide = editor.getNodeGeometry(node.id)?.guide;
+    const guide = editor.nodes.getGeometry(node.id)?.guide;
 
     expect(guide?.kind).toBe("slant");
     expect(editor.canEditNodePath(node.id)).toBe(true);
@@ -64,8 +64,8 @@ describe("Editor text slant path sessions", () => {
 
     editor.getState().loadNodes([node]);
 
-    const beforeNode = editor.getNode(node.id);
-    const beforeGeometry = editor.getNodeGeometry(node.id);
+    const beforeNode = editor.nodes.get(node.id);
+    const beforeGeometry = editor.nodes.getGeometry(node.id);
     const slantHandle = beforeGeometry?.guide?.handles.find(
       (handle) => handle.role === "slant"
     );
@@ -103,8 +103,8 @@ describe("Editor text slant path sessions", () => {
       },
     });
 
-    const afterNode = editor.getNode(node.id);
-    const afterGeometry = editor.getNodeGeometry(node.id);
+    const afterNode = editor.nodes.get(node.id);
+    const afterGeometry = editor.nodes.getGeometry(node.id);
 
     expect(afterNode?.warp.kind).toBe("slant");
     expect(afterGeometry?.bbox).toBeDefined();

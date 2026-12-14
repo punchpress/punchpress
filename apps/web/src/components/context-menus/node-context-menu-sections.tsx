@@ -47,7 +47,7 @@ export const GroupNodeContextMenuItems = ({
   return (
     <>
       {canGroupSelection && (
-        <ContextMenuItem onClick={() => editor.groupSelected()}>
+        <ContextMenuItem onClick={() => editor.nodes.group()}>
           <LayerGlyph icon={GroupIcon} strokeWidth={1.7} />
           Group selection
           <ContextMenuShortcut>{LAYER_SHORTCUTS.group}</ContextMenuShortcut>
@@ -60,7 +60,9 @@ export const GroupNodeContextMenuItems = ({
         </ContextMenuItem>
       ) : null}
       {canUngroup && singleTargetNodeId ? (
-        <ContextMenuItem onClick={() => editor.ungroup(singleTargetNodeId)}>
+        <ContextMenuItem
+          onClick={() => editor.nodes.ungroup(singleTargetNodeId)}
+        >
           <LayerGlyph icon={UngroupIcon} strokeWidth={1.7} />
           Ungroup
           <ContextMenuShortcut>{LAYER_SHORTCUTS.ungroup}</ContextMenuShortcut>

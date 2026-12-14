@@ -20,7 +20,7 @@ export const createPlaneImageNode = (
   { rect, src }: { rect: RasterRect; src: string },
   name: string
 ): ImageNodeDocument => {
-  const planeNode = editor.getNode(plane.id);
+  const planeNode = editor.nodes.get(plane.id);
   const planeTransform =
     planeNode && "transform" in planeNode ? planeNode.transform : null;
   const base = createDefaultImageNode({
@@ -57,7 +57,7 @@ export const createPlaneImageNode = (
 };
 
 export const getPlaneInsertion = (editor: Editor, plane: SelectionPlane) => {
-  const active = editor.activeLayer;
+  const active = editor.nodes.activeLayer;
 
   if (active && active.id !== plane.id && isOnPlane(editor, active, plane.id)) {
     return { anchorId: active.id, parentId: active.parentId };
@@ -67,7 +67,7 @@ export const getPlaneInsertion = (editor: Editor, plane: SelectionPlane) => {
     return { anchorId: null, parentId: plane.id };
   }
 
-  const planeNode = editor.getNode(plane.id);
+  const planeNode = editor.nodes.get(plane.id);
 
   return {
     anchorId: plane.id,
@@ -86,7 +86,7 @@ export const insertLayerAbove = (
   state.insertNodes([{ ...node, parentId }]);
 
   const siblings = (
-    getChildIdsByParent(editor.nodes).get(parentId) ?? []
+    getChildIdsByParent(editor.nodes.all).get(parentId) ?? []
   ).filter((id) => id !== node.id);
   const anchorIndex = anchorId ? siblings.indexOf(anchorId) : -1;
 

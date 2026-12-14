@@ -251,7 +251,8 @@ const getMaskMenuState = (
     ),
     clipping: editor.appearance.masks.getClippingAction(targetNodeIds),
     isImage: Boolean(
-      singleTargetNodeId && editor.getNode(singleTargetNodeId)?.type === "image"
+      singleTargetNodeId &&
+      editor.nodes.get(singleTargetNodeId)?.type === "image"
     ),
     masks: singleTargetNodeId
       ? editor.appearance.masks.getLayerState(singleTargetNodeId)

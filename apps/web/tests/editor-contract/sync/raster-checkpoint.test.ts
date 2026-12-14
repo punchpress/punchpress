@@ -219,7 +219,7 @@ const connectEditor = (
 };
 
 const insertImage = (editor: Editor) => {
-  editor.insertNodes([
+  editor.nodes.insert([
     {
       ...createDefaultImageNode({
         height: 100,
@@ -240,7 +240,7 @@ const stroke = async (editor: Editor, x = 50) => {
     ?.complete({ point: { x: x + 5, y: 55 } });
 };
 
-const assetIdOf = (editor: Editor) => editor.getNode(IMAGE_ID)?.assetId;
+const assetIdOf = (editor: Editor) => editor.nodes.get(IMAGE_ID)?.assetId;
 
 const roomAssetSrc = (room: SocketRoom<any>, assetId: string) =>
   room.getCurrentSnapshot().documents.find((doc) => doc.state.id === assetId)
@@ -264,10 +264,10 @@ const setUpPainterAndPeer = async ({ fakeTimers = false } = {}) => {
   insertImage(painter.editor);
   await assets.waitForUploads(1);
   await waitForStoreCondition(painter.editor.store, () =>
-    Boolean(painter.editor.getNode(IMAGE_ID)?.src?.startsWith("https://"))
+    Boolean(painter.editor.nodes.get(IMAGE_ID)?.src?.startsWith("https://"))
   );
   const peerReady = waitForStoreCondition(peer.editor.store, () =>
-    Boolean(peer.editor.getNode(IMAGE_ID))
+    Boolean(peer.editor.nodes.get(IMAGE_ID))
   );
   if (fakeTimers) {
     await flushSyncUnderFakeTimers(painter.client);
@@ -323,7 +323,7 @@ describe("raster idle checkpoint", () => {
     expect(checkpointAssetId).not.toBe(initialAssetId);
     expect(assets.uploads).toEqual([`${checkpointAssetId}:${IMAGE_ID}@v3`]);
     expect(assetIdOf(peer.editor)).toBe(checkpointAssetId);
-    expect(peer.editor.getNode(IMAGE_ID).src).toBe(
+    expect(peer.editor.nodes.get(IMAGE_ID).src).toBe(
       `https://assets.test/${checkpointAssetId}.png`
     );
     expect(roomAssetSrc(room, checkpointAssetId)).toBe(
@@ -427,7 +427,7 @@ describe("raster idle checkpoint", () => {
   test("a peer deleting the image releases its resident surface", async () => {
     const { painter, peerSurface } = await setUpPainterAndPeer();
 
-    painter.editor.deleteNode(IMAGE_ID);
+    painter.editor.nodes.delete(IMAGE_ID);
     await peerSurface.waitForRelease(IMAGE_ID);
   });
 

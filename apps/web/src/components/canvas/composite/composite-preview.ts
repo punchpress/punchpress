@@ -22,7 +22,7 @@ export const getCompositePreview = (editor: Editor, unit: CompositeUnit) => {
   const nodeUpdate = preview.resize?.nodeUpdate;
 
   if (nodeUpdate && preview.nodeIds?.length === 1) {
-    const resized = editor.getCompositePlan(getUnitNodes(unit)[0].id, {
+    const resized = editor.nodes.getCompositePlan(getUnitNodes(unit)[0].id, {
       nodeId: preview.nodeIds[0],
       nodeUpdate,
     });
@@ -67,9 +67,9 @@ const hasAncestorIn = (
   ids: ReadonlySet<string>
 ) => {
   for (
-    let parentId = editor.getNode(nodeId)?.parentId;
+    let parentId = editor.nodes.get(nodeId)?.parentId;
     parentId;
-    parentId = editor.getNode(parentId)?.parentId
+    parentId = editor.nodes.get(parentId)?.parentId
   ) {
     if (ids.has(parentId)) {
       return true;

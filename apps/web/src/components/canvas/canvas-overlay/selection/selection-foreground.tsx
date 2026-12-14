@@ -9,7 +9,7 @@ export const CanvasSelectionForeground = ({
   viewportRevision: number;
 }) => {
   const overlayState = useEditorValue((editor) => {
-    return editor.getCanvasTransformOverlayState();
+    return editor.nodes.getCanvasTransformOverlayState();
   });
 
   if (overlayState?.mode === "single" && overlayState.selectedNodeId) {

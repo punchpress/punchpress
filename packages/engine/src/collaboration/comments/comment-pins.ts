@@ -32,7 +32,7 @@ export const getCommentPins = (editor: Editor): CommentPin[] => {
 
     if (
       anchor.type === "shape" &&
-      !editor.isNodeEffectivelyVisible(anchor.shapeId)
+      !editor.nodes.isEffectivelyVisible(anchor.shapeId)
     ) {
       continue;
     }

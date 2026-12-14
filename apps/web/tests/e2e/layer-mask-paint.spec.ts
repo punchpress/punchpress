@@ -152,7 +152,7 @@ test(
     expect(await readPixel(page, 200, 200)).toEqual(RED);
     expect(
       await page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getNode("photo").mask.outside
+        () => window.__PUNCHPRESS_EDITOR__?.nodes.get("photo").mask.outside
       )
     ).toBe(0);
   }

@@ -76,9 +76,9 @@ export const ungroup = (editor: Editor, nodeId?: string | null) => {
   measurePerf(PERF_SPANS.documentUngroupApply, () => {
     editor.finishEditingIfNeeded();
     const targetNodeId =
-      nodeId && editor.isGroupNode(nodeId) ? nodeId : editor.selection.id;
+      nodeId && editor.nodes.isGroup(nodeId) ? nodeId : editor.selection.id;
 
-    if (!(targetNodeId && editor.isGroupNode(targetNodeId))) {
+    if (!(targetNodeId && editor.nodes.isGroup(targetNodeId))) {
       return;
     }
 
@@ -110,13 +110,13 @@ export const moveNodeToParent = (
   measurePerf(PERF_SPANS.documentReparentApply, () => {
     editor.finishEditingIfNeeded();
     editor.run(() => {
-      const node = editor.getNode(nodeId);
+      const node = editor.nodes.get(nodeId);
       const previousFrameBounds =
         node?.type === "image" ? getImageLocalClipBounds(editor, node) : null;
 
       editor.getState().moveNodeToParent(nodeId, parentId, beforeNodeId);
 
-      const movedNode = editor.getNode(nodeId);
+      const movedNode = editor.nodes.get(nodeId);
       const remainsFrameOwned =
         movedNode?.type === "image"
           ? getImageLocalClipBounds(editor, movedNode)
@@ -149,7 +149,7 @@ export const moveNodeToParent = (
 
 export const renameGroup = (editor: Editor, nodeId: string, name: string) => {
   const nextName = typeof name === "string" ? name.trim() : "";
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(
     (node?.type === "artboard" ||

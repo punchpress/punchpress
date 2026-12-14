@@ -41,7 +41,7 @@ const getVectorPathHostMetrics = (
 };
 
 export type VectorPathOverlayState = ReturnType<
-  Editor["getVectorPathOverlayState"]
+  Editor["nodes"]["getVectorPathOverlayState"]
 >;
 
 export interface MultiVectorPathOverlayEntry {
@@ -69,7 +69,7 @@ const getVectorPathOverlayScene = ({
 }: {
   activeDragSession: VectorCornerDragSession | null;
   editablePathSession: NonNullable<
-    ReturnType<Editor["getEditablePathSession"]>
+    ReturnType<Editor["nodes"]["getEditablePathSession"]>
   > | null;
   hoveredCornerHandlePoint: VectorPathPoint | null;
   isPanning: boolean;
@@ -191,19 +191,19 @@ export const getNodeMultiPathScene = ({
   nodeId: string;
   spacePressed: boolean;
 }): MultiVectorPathOverlayEntry | null => {
-  const editablePathSession = editor.getEditablePathSession(nodeId);
+  const editablePathSession = editor.nodes.getEditablePathSession(nodeId);
 
   if (editablePathSession?.backend !== "vector-path") {
     return null;
   }
 
-  const node = editor.getNode(editablePathSession.nodeId);
+  const node = editor.nodes.get(editablePathSession.nodeId);
 
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
+  if (!(node && editor.nodes.isEffectivelyVisible(node.id))) {
     return null;
   }
 
-  const geometry = editor.getNodeGeometry(node.id);
+  const geometry = editor.nodes.getGeometry(node.id);
 
   if (!geometry?.bbox) {
     return null;
@@ -229,7 +229,7 @@ export const getNodeMultiPathScene = ({
   }
 
   return {
-    bounds: editor.getNodeRenderFrame(node.id)?.bounds || geometry.bbox,
+    bounds: editor.nodes.getRenderFrame(node.id)?.bounds || geometry.bbox,
     node,
     scene,
   };
@@ -263,7 +263,7 @@ export const getActiveMultiPathNodeId = (
   return (
     [...overlayStates].reverse().find((overlayState) => {
       return (
-        editor.hitTestNodePoint(overlayState.node.id, canvasPoint) ||
+        editor.nodes.hitTestPoint(overlayState.node.id, canvasPoint) ||
         isPointInBounds(overlayState.bounds, canvasPoint)
       );
     })?.node.id || null

@@ -11,13 +11,13 @@ const ARIAL_FONT = {
 describe("Editor.moveSelectionBy", () => {
   test("moves a selected text node and its frame by the requested delta", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addTextNode({ x: 600, y: 450 });
+    editor.nodes.addText({ x: 600, y: 450 });
     editor.setEditingText("Move me");
     editor.finalizeEditing();
 

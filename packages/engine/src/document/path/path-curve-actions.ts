@@ -21,7 +21,7 @@ const getSelectedPathNodes = (
   nodeIds: readonly string[]
 ): PathNodeDocument[] => {
   return nodeIds
-    .map((nodeId) => editor.getNode(nodeId))
+    .map((nodeId) => editor.nodes.get(nodeId))
     .filter((node): node is PathNodeDocument => node?.type === "path");
 };
 
@@ -52,7 +52,7 @@ const getSeparatablePathSelection = (
     return null;
   }
 
-  const pathNode = editor.getNode(nodeIds[0]);
+  const pathNode = editor.nodes.get(nodeIds[0]);
 
   return pathNode?.type === "path" && getPathNodeContours(pathNode).length > 1
     ? pathNode

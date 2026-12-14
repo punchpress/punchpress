@@ -81,7 +81,7 @@ const getPathToolbarState = (
   nodeId: string,
   isPathEditing = true
 ) => {
-  const selectedNode = editor.getNode(nodeId);
+  const selectedNode = editor.nodes.get(nodeId);
   const selectedPathPoint =
     editor.pathEditingPoints.length === 1 ? editor.pathEditingPoint : null;
 
@@ -196,7 +196,7 @@ describe("selection toolbar actions", () => {
 
     actions.find((action) => action.id === "set-point-smooth")?.onSelect();
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error(
@@ -268,7 +268,9 @@ describe("selection toolbar actions", () => {
 
     actions.find((action) => action.id === "unite-selection")?.onSelect();
 
-    const vectorNodes = editor.nodes.filter((node) => node.type === "vector");
+    const vectorNodes = editor.nodes.all.filter(
+      (node) => node.type === "vector"
+    );
 
     expect(vectorNodes).toHaveLength(1);
     expect(editor.selection.ids).toEqual([vectorNodes[0]?.id]);

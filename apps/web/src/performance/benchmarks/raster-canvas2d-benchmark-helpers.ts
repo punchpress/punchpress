@@ -79,7 +79,7 @@ export const runRasterStrokeCase = async (
   );
   await waitForFrames(2);
 
-  const node = editor.getNode(TARGET_ID);
+  const node = editor.nodes.get(TARGET_ID);
   if (!node) {
     throw new Error(`Unable to find target node ${TARGET_ID}`);
   }

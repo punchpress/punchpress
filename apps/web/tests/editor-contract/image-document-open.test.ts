@@ -28,7 +28,7 @@ describe("Opening an image as a document", () => {
 
     editor.openImage(createImage(4500, 5400), { name: "proud-aunt" });
 
-    const artboard = editor.nodes.find((node) => node.type === "artboard");
+    const artboard = editor.nodes.all.find((node) => node.type === "artboard");
 
     expect(artboard).toMatchObject({
       background: null,
@@ -37,7 +37,7 @@ describe("Opening an image as a document", () => {
       transform: { x: 0, y: 0 },
       width: 4500,
     });
-    expect(editor.getNode("img")).toMatchObject({
+    expect(editor.nodes.get("img")).toMatchObject({
       height: 5400,
       parentId: artboard?.id,
       transform: { x: 0, y: 0 },

@@ -35,7 +35,7 @@ const createFixedWidthFont = () => ({
 
 const createEditingEditor = (text = "ABCD") => {
   const editor = new Editor();
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...FONT, id: "arialmt" }],
     state: "ready",
@@ -60,14 +60,14 @@ const createEditingEditor = (text = "ABCD") => {
       warp: { kind: "none" },
     },
   ]);
-  editor.startEditing(editor.getNode(NODE_ID));
+  editor.startEditing(editor.nodes.get(NODE_ID));
 
   return editor;
 };
 
 const getGlyphOffsets = (editor: Editor) => {
   return (
-    editor.getNodeGeometry(NODE_ID)?.paths.map((path) => {
+    editor.nodes.getGeometry(NODE_ID)?.paths.map((path) => {
       const match = path.transform?.match(TRANSLATE_PATTERN);
       return { x: Number(match?.[1]), y: Number(match?.[2]) };
     }) ?? []
@@ -151,7 +151,7 @@ describe("Text character adjustments", () => {
     expect(savedNode.characterStyles).toEqual([{ baselineShift: 20 }]);
 
     editor.history.undo();
-    expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
+    expect(editor.nodes.get(NODE_ID)?.characterStyles).toBeUndefined();
   });
 
   test("plain arrows and Option without arrows are left to the text field", () => {
@@ -213,6 +213,6 @@ describe("Text character adjustments", () => {
       5, 5, 5, 5,
     ]);
     editor.history.undo();
-    expect(editor.getNode(NODE_ID)?.characterStyles).toBeUndefined();
+    expect(editor.nodes.get(NODE_ID)?.characterStyles).toBeUndefined();
   });
 });

@@ -29,7 +29,7 @@ const hasSameNodeIds = (
 
 export const getMultiSelectionResizePreviewBounds = (
   editor: Editor,
-  frame: ReturnType<Editor["getSelectionTransformFrame"]>,
+  frame: ReturnType<Editor["nodes"]["getSelectionTransformFrame"]>,
   nodeIds: readonly string[]
 ) => {
   const preview = editor.selection.preview.drag;
@@ -222,7 +222,8 @@ export const handleMultiSelectionDoubleClick = ({
     getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY);
 
   if (!(
-    targetNodeId && editor.isDescendantOf(targetNodeId, selectedGroupNodeId)
+    targetNodeId &&
+    editor.nodes.isDescendantOf(targetNodeId, selectedGroupNodeId)
   )) {
     return;
   }

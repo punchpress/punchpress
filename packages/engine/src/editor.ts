@@ -12,10 +12,6 @@ import {
   editorDocumentSlice,
 } from "./document/editor-document-slice";
 import {
-  type EditorNodesSlice,
-  editorNodesSlice,
-} from "./document/editor-nodes-slice";
-import {
   type EditorOptionsClipboardSlice,
   editorOptionsClipboardSlice,
 } from "./document/editor-options-clipboard-slice";
@@ -44,24 +40,13 @@ import {
 } from "./document/lifecycle/editor-lifecycle";
 import { commitOpenOptionScrub } from "./document/options/set-option";
 import { initializeEditorInstance } from "./editor-init";
+import { createEditorNodesApi, type EditorNodesApi } from "./editor-nodes-api";
 import type { EditorFields, EditorOptions } from "./editor-types";
 import {
   createEditorHistoryApi,
   type EditorHistoryApi,
 } from "./history/editor-history-api";
 import type { HistoryMode } from "./history/history-manager";
-import {
-  type EditorFontsSlice,
-  editorFontsSlice,
-} from "./nodes/editor-fonts-slice";
-import {
-  type EditorNodePresentationSlice,
-  editorNodePresentationSlice,
-} from "./nodes/editor-node-presentation-slice";
-import {
-  type EditorNodeTreeSlice,
-  editorNodeTreeSlice,
-} from "./nodes/editor-node-tree-slice";
 import {
   createEditorRasterApi,
   type EditorRasterApi,
@@ -70,10 +55,6 @@ import {
   createEditorSelectionApi,
   type EditorSelectionApi,
 } from "./selection/editor-selection-api";
-import {
-  type EditorNodeQueriesSlice,
-  editorNodeQueriesSlice,
-} from "./selection/queries/editor-node-queries-slice";
 import {
   type EditorPathEditingSlice,
   editorPathEditingSlice,
@@ -109,11 +90,6 @@ export interface Editor
     EditorPathCommandsSlice,
     EditorPathCornersSlice,
     EditorPathPointsSlice,
-    EditorFontsSlice,
-    EditorNodePresentationSlice,
-    EditorNodeTreeSlice,
-    EditorNodesSlice,
-    EditorNodeQueriesSlice,
     EditorPathEditingSlice,
     EditorTextEditingSlice,
     EditorToolsSlice {
@@ -124,6 +100,7 @@ export class Editor {
   readonly appearance: EditorAppearanceApi;
   readonly collaboration: EditorCollaborationApi;
   readonly history: EditorHistoryApi;
+  readonly nodes: EditorNodesApi;
   readonly raster: EditorRasterApi;
   readonly selection: EditorSelectionApi;
   readonly viewport: EditorViewportApi;
@@ -134,6 +111,7 @@ export class Editor {
     this.appearance = createEditorAppearanceApi(this);
     this.collaboration = createEditorCollaborationApi(this);
     this.history = createEditorHistoryApi(this);
+    this.nodes = createEditorNodesApi(this);
     this.raster = createEditorRasterApi(this);
     this.selection = createEditorSelectionApi(this);
     this.viewport = createEditorViewportApi(this);
@@ -249,11 +227,6 @@ installEditorSlices(Editor.prototype, [
   editorPathCommandsSlice,
   editorPathCornersSlice,
   editorPathPointsSlice,
-  editorFontsSlice,
-  editorNodePresentationSlice,
-  editorNodeTreeSlice,
-  editorNodesSlice,
-  editorNodeQueriesSlice,
   editorPathEditingSlice,
   editorTextEditingSlice,
   editorToolsSlice,

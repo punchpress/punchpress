@@ -66,8 +66,8 @@ const getStyleTemplateFromNode = (
   }
 
   if (node?.type === "vector") {
-    const childPathNodes = (editor.getChildNodeIds(node.id) as string[])
-      .map((nodeId: string) => editor.getNode(nodeId) as NodeDocument | null)
+    const childPathNodes = (editor.nodes.getChildIds(node.id) as string[])
+      .map((nodeId: string) => editor.nodes.get(nodeId) as NodeDocument | null)
       .filter(
         (childNode): childNode is PathNodeDocument => childNode?.type === "path"
       );
@@ -82,7 +82,7 @@ export const getBooleanSourceSelection = (
   editor: Editor,
   nodeIds: readonly string[] = editor.selection.ids
 ): BooleanSourceSelection | null => {
-  const selectedNodes = (editor.nodes as NodeDocument[]).filter((node) => {
+  const selectedNodes = (editor.nodes.all as NodeDocument[]).filter((node) => {
     return nodeIds.includes(node.id);
   });
 
@@ -123,8 +123,8 @@ export const getBooleanSourceSelection = (
       continue;
     }
 
-    const pathNodes = (editor.getChildNodeIds(node.id) as string[])
-      .map((nodeId: string) => editor.getNode(nodeId) as NodeDocument | null)
+    const pathNodes = (editor.nodes.getChildIds(node.id) as string[])
+      .map((nodeId: string) => editor.nodes.get(nodeId) as NodeDocument | null)
       .filter(
         (childNode): childNode is PathNodeDocument => childNode?.type === "path"
       );
@@ -165,7 +165,7 @@ export const createBooleanResultNodes = (
     return [];
   }
 
-  const parentNode = parentId ? editor.getNode(parentId) : null;
+  const parentNode = parentId ? editor.nodes.get(parentId) : null;
   const resultVectorId =
     parentNode?.type === "vector"
       ? parentNode.id

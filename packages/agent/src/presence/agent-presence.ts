@@ -91,7 +91,7 @@ const update = (
     ...patch,
     workingNodeIds: (
       patch.workingNodeIds ?? state.presence.workingNodeIds
-    ).filter((nodeId) => session.editor.getNode(nodeId)),
+    ).filter((nodeId) => session.editor.nodes.get(nodeId)),
   };
   session.setPresence(state.presence);
 };
@@ -104,8 +104,8 @@ const cancelWalk = (state: PresenceState) => {
 };
 
 const centerOf = (session: AgentSession, nodeId: string) => {
-  const bounds = session.editor.getNode(nodeId)
-    ? session.editor.getNodeWorldBounds(nodeId)
+  const bounds = session.editor.nodes.get(nodeId)
+    ? session.editor.nodes.getWorldBounds(nodeId)
     : null;
 
   return bounds

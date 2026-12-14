@@ -85,7 +85,7 @@ test(
   async ({ page }) => {
     await selectShape(page);
     await page.evaluate((id) => {
-      window.__PUNCHPRESS_EDITOR__.updateNode(id, {
+      window.__PUNCHPRESS_EDITOR__.nodes.update(id, {
         transform: { rotation: 45 },
       });
     }, NODE_ID);

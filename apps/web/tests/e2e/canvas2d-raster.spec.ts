@@ -158,7 +158,7 @@ test(
       const residentCanvas = document.querySelector(
         '[data-testid="raster-resident-canvas"] canvas'
       );
-      const node = window.__PUNCHPRESS_EDITOR__?.getNode("canvas2d-raster");
+      const node = window.__PUNCHPRESS_EDITOR__?.nodes.get("canvas2d-raster");
 
       return {
         sourceStillSinglePayload: node?.type === "image" ? node.src : null,
@@ -403,7 +403,7 @@ test(
     });
     const cropStateBeforePreview = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode("crop-render");
+      const node = editor?.nodes.get("crop-render");
       const residentCanvas = document.querySelector(
         '[data-node-id="crop-render"] [data-raster-source-canvas="true"]'
       );
@@ -450,7 +450,7 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.raster.cancelCrop();
-      const node = editor?.getNode("crop-render");
+      const node = editor?.nodes.get("crop-render");
 
       return {
         cropActive: Boolean(editor?.raster.cropSession),
@@ -530,7 +530,7 @@ test(
     });
     const cropStateBeforeDone = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode("crop-render");
+      const node = editor?.nodes.get("crop-render");
 
       return {
         historyRevision: editor?.history.getNumUndos(),
@@ -554,7 +554,7 @@ test(
     });
     const cropHistory = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode("crop-render");
+      const node = editor?.nodes.get("crop-render");
 
       return {
         historyRevision: editor?.history.getNumUndos(),
@@ -568,9 +568,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       const undone = editor?.history.undo() ?? false;
-      const undoNode = editor?.getNode("crop-render");
+      const undoNode = editor?.nodes.get("crop-render");
       const redone = editor?.history.redo() ?? false;
-      const redoNode = editor?.getNode("crop-render");
+      const redoNode = editor?.nodes.get("crop-render");
 
       return {
         redoNode: redoNode ? structuredClone(redoNode) : null,
@@ -912,7 +912,7 @@ test(
     await expect(page.getByTestId("raster-crop-overlay")).toHaveCount(0);
     expect(
       await page.evaluate(() => {
-        const node = window.__PUNCHPRESS_EDITOR__?.getNode("standalone-crop");
+        const node = window.__PUNCHPRESS_EDITOR__?.nodes.get("standalone-crop");
 
         return node?.type === "image"
           ? { height: node.height, width: node.width }
@@ -1044,7 +1044,8 @@ test(
     });
     expect(
       await page.evaluate(
-        () => window.__PUNCHPRESS_EDITOR__?.getNode("live-frame-raster")?.width
+        () =>
+          window.__PUNCHPRESS_EDITOR__?.nodes.get("live-frame-raster")?.width
       )
     ).toBe(40);
 
@@ -1334,7 +1335,7 @@ const placeAndStroke = async (
         width: 64,
       };
 
-      editor.insertNodes([node]);
+      editor.nodes.insert([node]);
 
       if (placementMode !== "decoding") {
         await editor.rasterSurface.ensureSurface({
@@ -1391,7 +1392,7 @@ const placeAndStroke = async (
 
       await session.complete({ point: endPoint });
 
-      const result = editor.getNode("placed-raster");
+      const result = editor.nodes.get("placed-raster");
 
       if (result?.type !== "image") {
         throw new Error("Expected committed Raster");

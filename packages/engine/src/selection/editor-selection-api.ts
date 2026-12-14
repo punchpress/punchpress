@@ -118,12 +118,12 @@ export const createEditorSelectionApi = (
     },
 
     get node() {
-      return editor.getNode(api.id);
+      return editor.nodes.get(api.id);
     },
 
     get nodes() {
       return api.ids
-        .map((nodeId) => editor.getNode(nodeId))
+        .map((nodeId) => editor.nodes.get(nodeId))
         .filter((node): node is NodeDocument => Boolean(node));
     },
 
@@ -262,7 +262,7 @@ export const createEditorSelectionApi = (
       }
 
       const currentFocusedGroupId = api.focusedGroupId;
-      const focusedGroup = editor.getNode(currentFocusedGroupId);
+      const focusedGroup = editor.nodes.get(currentFocusedGroupId);
       const nextFocusedGroupId =
         focusedGroup?.parentId && focusedGroup.parentId !== ROOT_PARENT_ID
           ? focusedGroup.parentId

@@ -70,7 +70,9 @@ describe("vector container drag preview", () => {
 
     editor.selection.select("vector-container");
 
-    const before = editor.getSelectionTransformFrame(["vector-container"]);
+    const before = editor.nodes.getSelectionTransformFrame([
+      "vector-container",
+    ]);
     const dragSession = editor.selection.transform.beginDrag({
       nodeIds: ["vector-container"],
     });
@@ -85,7 +87,7 @@ describe("vector container drag preview", () => {
       },
     });
 
-    const after = editor.getSelectionTransformFrame(["vector-container"]);
+    const after = editor.nodes.getSelectionTransformFrame(["vector-container"]);
 
     expect(after).not.toBeNull();
     expect(after?.bounds.minX).toBe((before?.bounds.minX || 0) + 10);

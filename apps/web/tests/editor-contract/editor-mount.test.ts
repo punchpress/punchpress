@@ -22,8 +22,8 @@ afterEach(() => {
 const createMountableEditor = () => {
   const editor = new Editor();
 
-  editor.preloadFonts = () => undefined;
-  editor.initializeLocalFonts = () => Promise.resolve();
+  editor.nodes.fonts.preload = () => undefined;
+  editor.nodes.fonts.initializeLocal = () => Promise.resolve();
   return editor;
 };
 

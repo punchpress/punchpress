@@ -6,16 +6,16 @@ import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 const setup = ({ inArtboard }: { inArtboard: boolean }) => {
   const editor = new Editor();
 
-  editor.addArtboardNode({ x: 0, y: 0 });
+  editor.nodes.addArtboard({ x: 0, y: 0 });
   const artboardId = editor.selection.id;
-  editor.addShapeNode(
+  editor.nodes.addShape(
     inArtboard ? { x: 300, y: 300 } : { x: 6000, y: 300 },
     "polygon"
   );
   const shapeId = editor.selection.id;
 
   if (inArtboard) {
-    editor.moveNodeToParent(shapeId, artboardId, null);
+    editor.nodes.moveToParent(shapeId, artboardId, null);
   }
 
   return { artboardId, editor, shapeId };
@@ -37,20 +37,20 @@ describe("dragging across an artboard edge", () => {
 
     drag(editor, shapeId, { x: 6000, y: 0 });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe("root");
+    expect(editor.nodes.get(shapeId)?.parentId).toBe("root");
     expect(editor.selection.id).toBe(shapeId);
 
     // It lands just above the artboard it left, so it stays on top visually.
-    const ids = editor.nodes.map((node) => node.id);
+    const ids = editor.nodes.all.map((node) => node.id);
     expect(ids.indexOf(shapeId)).toBeGreaterThan(ids.indexOf(artboardId));
 
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
   });
 
   test("a layer dragged partly outside its artboard stays in it", () => {
     const { artboardId, editor, shapeId } = setup({ inArtboard: true });
-    const bounds = editor.getNodeRenderFrame(shapeId)?.bounds;
+    const bounds = editor.nodes.getRenderFrame(shapeId)?.bounds;
 
     if (!bounds) {
       throw new Error("Expected shape bounds");
@@ -59,7 +59,7 @@ describe("dragging across an artboard edge", () => {
     // Straddle the right edge.
     drag(editor, shapeId, { x: 4500 - bounds.minX - bounds.width / 2, y: 0 });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
   });
 
   test("a canvas layer dragged fully inside an artboard joins it", () => {
@@ -67,15 +67,15 @@ describe("dragging across an artboard edge", () => {
 
     drag(editor, shapeId, { x: -5000, y: 0 });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
 
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(shapeId)?.parentId).toBe("root");
+    expect(editor.nodes.get(shapeId)?.parentId).toBe("root");
   });
 
   test("a canvas layer dragged partly onto an artboard stays on the canvas", () => {
     const { editor, shapeId } = setup({ inArtboard: false });
-    const bounds = editor.getNodeRenderFrame(shapeId)?.bounds;
+    const bounds = editor.nodes.getRenderFrame(shapeId)?.bounds;
 
     if (!bounds) {
       throw new Error("Expected shape bounds");
@@ -83,14 +83,14 @@ describe("dragging across an artboard edge", () => {
 
     drag(editor, shapeId, { x: 4500 - bounds.minX - bounds.width / 2, y: 0 });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe("root");
+    expect(editor.nodes.get(shapeId)?.parentId).toBe("root");
   });
 
   test("layers dragged out together keep their stacking order", () => {
     const { artboardId, editor, shapeId } = setup({ inArtboard: true });
-    editor.addShapeNode({ x: 600, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 600, y: 300 }, "polygon");
     const upperId = editor.selection.id;
-    editor.moveNodeToParent(upperId, artboardId, null);
+    editor.nodes.moveToParent(upperId, artboardId, null);
 
     const session = editor.selection.transform.beginDrag({
       nodeIds: [upperId, shapeId],
@@ -100,8 +100,8 @@ describe("dragging across an artboard edge", () => {
     });
     editor.selection.transform.endDrag(session);
 
-    const ids = editor.nodes.map((node) => node.id);
-    expect(editor.getNode(upperId)?.parentId).toBe("root");
+    const ids = editor.nodes.all.map((node) => node.id);
+    expect(editor.nodes.get(upperId)?.parentId).toBe("root");
     expect(ids.indexOf(upperId)).toBeGreaterThan(ids.indexOf(shapeId));
   });
 
@@ -150,21 +150,21 @@ describe("dragging across an artboard edge", () => {
 
   test("a rotated layer leaves its artboard once its rotated outline is out", () => {
     const editor = loadRotatedBar("artboard", 1000);
-    const left = editor.getNodeWorldBounds("bar")?.minX ?? 0;
+    const left = editor.nodes.getWorldBounds("bar")?.minX ?? 0;
 
     // Just past the edge by the rotated outline, though the unrotated box
     // would still reach far into the artboard.
     drag(editor, "bar", { x: 2000 - left + 5, y: 0 });
 
-    expect(editor.getNode("bar")?.parentId).toBe("root");
+    expect(editor.nodes.get("bar")?.parentId).toBe("root");
   });
 
   test("a rotated canvas layer joins an artboard once its rotated outline is in", () => {
     const editor = loadRotatedBar("root", 3000);
-    const right = editor.getNodeWorldBounds("bar")?.maxX ?? 0;
+    const right = editor.nodes.getWorldBounds("bar")?.maxX ?? 0;
 
     drag(editor, "bar", { x: 2000 - right - 5, y: 0 });
 
-    expect(editor.getNode("bar")?.parentId).toBe("artboard");
+    expect(editor.nodes.get("bar")?.parentId).toBe("artboard");
   });
 });

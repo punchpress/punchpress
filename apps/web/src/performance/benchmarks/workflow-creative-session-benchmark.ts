@@ -44,7 +44,7 @@ export const workflowCreativeSessionBenchmark: PerformanceBenchmarkDefinition =
       waitForFrames,
     }) => {
       const brushStart = performance.now();
-      editor.insertNodes([
+      editor.nodes.insert([
         {
           id: EMPTY_LAYER_ID,
           name: "Sketch",

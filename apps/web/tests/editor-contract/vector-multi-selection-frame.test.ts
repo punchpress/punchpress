@@ -114,7 +114,7 @@ describe("Editor.getSelectionTransformFrame", () => {
     editor.selection.set(["compound-a", "compound-b"]);
     editor.selection.transform.rotateBy({ deltaRotation: 28 });
 
-    const frame = editor.getSelectionTransformFrame([
+    const frame = editor.nodes.getSelectionTransformFrame([
       "compound-a",
       "compound-b",
     ]);
@@ -135,8 +135,8 @@ describe("Editor.getSelectionTransformFrame", () => {
       y: frameBounds.minY + frameBounds.height / 2,
     };
     const renderedPoints = [
-      ...(editor.getNodeRenderGeometry("compound-a")?.selectionPoints || []),
-      ...(editor.getNodeRenderGeometry("compound-b")?.selectionPoints || []),
+      ...(editor.nodes.getRenderGeometry("compound-a")?.selectionPoints || []),
+      ...(editor.nodes.getRenderGeometry("compound-b")?.selectionPoints || []),
     ];
     const unrotatedRenderedPoints = renderedPoints.map((point) => {
       return rotatePointAround(point, frameCenter, -frameRotation);

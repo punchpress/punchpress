@@ -72,7 +72,7 @@ describe("Shape path editing", () => {
     expect(editor.canEditNodePath(node.id)).toBe(true);
     expect(editor.canStartPathEditing(node.id)).toBe(true);
     expect(editor.startPathEditing(node.id)).toBe(true);
-    const session = editor.getEditablePathSession(node.id);
+    const session = editor.nodes.getEditablePathSession(node.id);
 
     expect(session).toMatchObject({
       backend: "vector-path",
@@ -158,7 +158,7 @@ describe("Shape path editing", () => {
     editor.startPathEditing(node.id);
 
     expect(editor.updateEditablePath(node.id, nextContours)).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       height: 200,
       points: [
         { x: -130, y: -80 },
@@ -180,7 +180,7 @@ describe("Shape path editing", () => {
     editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
-    const session = editor.getEditablePathSession(node.id);
+    const session = editor.nodes.getEditablePathSession(node.id);
     const nextContours =
       session && "contours" in session
         ? session.contours.map((contour) => ({
@@ -201,8 +201,8 @@ describe("Shape path editing", () => {
     nextContours[0].segments[0].point.x += 18;
 
     expect(editor.updateEditablePath(node.id, nextContours)).toBe(true);
-    const nextNode = editor.getNode(node.id);
-    const nextSession = editor.getEditablePathSession(node.id);
+    const nextNode = editor.nodes.get(node.id);
+    const nextSession = editor.nodes.getEditablePathSession(node.id);
 
     expect(nextNode).toMatchObject({
       points: expect.any(Array),
@@ -226,7 +226,7 @@ describe("Shape path editing", () => {
     editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
-    const session = editor.getEditablePathSession(node.id);
+    const session = editor.nodes.getEditablePathSession(node.id);
     const nextContours =
       session && "contours" in session
         ? session.contours.map((contour) => ({
@@ -247,7 +247,7 @@ describe("Shape path editing", () => {
     nextContours[0].segments[0].point.y -= 20;
 
     expect(editor.updateEditablePath(node.id, nextContours)).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       contours: nextContours,
       fillRule: "nonzero",
       type: "vector",

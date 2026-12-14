@@ -33,7 +33,7 @@ const getVectorSurfaceGeometry = (
   node: NodeDocument
 ): NodeRenderGeometry | null => {
   if (supportsEditableContours(node)) {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   }
 
   return editor.vectorRenderSurfaces.getById(editor, nodeId);
@@ -95,7 +95,7 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
   },
 
   getLocalBounds: (editor, nodeId) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     return node
       ? getVectorSurfaceGeometry(editor, nodeId, node)?.bbox || null
@@ -103,7 +103,7 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     return node?.type === "vector"
       ? getVectorSurfaceGeometry(editor, nodeId, node)
@@ -111,7 +111,7 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
   },
 
   getHitBounds: (editor, nodeId) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     return node
       ? getVectorSurfaceGeometry(editor, nodeId, node)?.bbox || null

@@ -41,9 +41,9 @@ const gradientShape = (id: string, paint = gradient(), extra = {}) => ({
 
 const getObjects = (editor: Editor, nodeId: string) => {
   return buildAppearanceObjects(
-    editor.getNode(nodeId),
-    editor.getNodeRenderGeometry(nodeId),
-    (id) => editor.getNode(id)
+    editor.nodes.get(nodeId),
+    editor.nodes.getRenderGeometry(nodeId),
+    (id) => editor.nodes.get(id)
   );
 };
 
@@ -154,7 +154,7 @@ describe("linear gradients", () => {
       ],
     };
     const [object] = buildAppearanceObjects(
-      editor.getNode("t"),
+      editor.nodes.get("t"),
       fakeGeometry,
       () => null
     );
@@ -189,7 +189,7 @@ describe("linear gradients", () => {
       "linear-gradient"
     );
 
-    const fill = () => editor.getNode("s")?.appearance.fills[0];
+    const fill = () => editor.nodes.get("s")?.appearance.fills[0];
 
     expect(fill().paint).toMatchObject({
       kind: "linear-gradient",
@@ -263,7 +263,7 @@ describe("linear gradients", () => {
     editor.appearance.setGradientAngle({ index: 0, list: "fills" }, 45);
 
     const [object] = getObjects(editor, "vector");
-    const { paint } = editor.getNode("last").appearance.fills[0];
+    const { paint } = editor.nodes.get("last").appearance.fills[0];
     const box = object.paintBox;
     const dx = (paint.end.x - paint.start.x) * box.width;
     const dy = (paint.end.y - paint.start.y) * box.height;
@@ -292,7 +292,7 @@ describe("linear gradients", () => {
       }
     );
 
-    expect(editor.getNode("g")?.appearance.fills[0].paint.stops).toEqual([
+    expect(editor.nodes.get("g")?.appearance.fills[0].paint.stops).toEqual([
       { color: "#000000", id: "stop-2", offset: 0, opacity: 1 },
       { color: "#ffffff", id: "s2", offset: 1, opacity: 1 },
     ]);
@@ -367,13 +367,13 @@ describe("linear gradients", () => {
       "#00ff00",
       "#ff0000",
     ]);
-    expect(editor.getNode("a")?.appearance.fills[0].paint.stops[0].color).toBe(
-      "#ff0000"
-    );
+    expect(
+      editor.nodes.get("a")?.appearance.fills[0].paint.stops[0].color
+    ).toBe("#ff0000");
 
     editor.selection.colors.commitChange(session, "#00ff00");
     expect(
-      editor.getNode("a")?.appearance.fills[0].paint.stops.map((s) => s.color)
+      editor.nodes.get("a")?.appearance.fills[0].paint.stops.map((s) => s.color)
     ).toEqual(["#00ff00", "#ff0000"]);
   });
 

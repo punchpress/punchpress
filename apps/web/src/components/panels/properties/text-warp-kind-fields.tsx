@@ -43,14 +43,14 @@ export const TextWarpKindFields = ({
 }) => {
   const editor = useEditor();
   const { archBendLimit, waveCyclesMax, waveCyclesMin } =
-    editor.textFieldLimits;
+    editor.nodes.textFieldLimits;
   const archBendRange = { max: archBendLimit, min: -archBendLimit };
   const waveCyclesRange = { max: waveCyclesMax, min: waveCyclesMin };
   const isPathEditing = useEditorValue((editor) =>
     editor.isPathEditing(node.id)
   );
   const update = (warpPatch: Record<string, unknown>) => {
-    editor.updateSelectedNode({
+    editor.nodes.updateSelected({
       warp: {
         ...node.warp,
         ...warpPatch,

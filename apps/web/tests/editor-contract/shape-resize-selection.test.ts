@@ -5,11 +5,11 @@ describe("shape box resize", () => {
   test("resizes a shape from the east edge without changing its height", () => {
     const editor = new Editor();
 
-    editor.addShapeNode({ x: 400, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 400, y: 300 }, "polygon");
 
     const nodeId = editor.selection.id;
-    const node = nodeId ? editor.getNode(nodeId) : null;
-    const bounds = nodeId ? editor.getNodeTransformBounds(nodeId) : null;
+    const node = nodeId ? editor.nodes.get(nodeId) : null;
+    const bounds = nodeId ? editor.nodes.getTransformBounds(nodeId) : null;
 
     if (!(nodeId && node && bounds)) {
       throw new Error("Expected a selected shape node");
@@ -45,7 +45,7 @@ describe("shape box resize", () => {
         },
       }
     );
-    const resizedNode = editor.getNode(nodeId);
+    const resizedNode = editor.nodes.get(nodeId);
 
     expect(resizedNodeIds).toEqual([nodeId]);
     expect(resizedNode?.type).toBe("shape");
@@ -58,20 +58,20 @@ describe("shape box resize", () => {
   test("continues resizing when a corner crosses its opposite anchor", () => {
     const editor = new Editor();
 
-    editor.addShapeNode({ x: 797.5, y: 580 }, "ellipse");
+    editor.nodes.addShape({ x: 797.5, y: 580 }, "ellipse");
     const nodeId = editor.selection.id;
 
     if (!nodeId) {
       throw new Error("Expected a selected shape node");
     }
 
-    editor.updateNode(nodeId, {
+    editor.nodes.update(nodeId, {
       height: 80,
       width: 115,
     });
 
-    const node = editor.getNode(nodeId);
-    const bounds = editor.getNodeTransformBounds(nodeId);
+    const node = editor.nodes.get(nodeId);
+    const bounds = editor.nodes.getTransformBounds(nodeId);
 
     if (!(node?.type === "shape" && bounds)) {
       throw new Error("Expected a selected shape node");
@@ -101,11 +101,11 @@ describe("shape box resize", () => {
     );
 
     expect(previewedNodeIds).toEqual([nodeId]);
-    expect(editor.getNode(nodeId)).toMatchObject(before);
+    expect(editor.nodes.get(nodeId)).toMatchObject(before);
 
     const committedNodeIds =
       editor.selection.transform.commitResize(resizeSession);
-    const resizedNode = editor.getNode(nodeId);
+    const resizedNode = editor.nodes.get(nodeId);
 
     expect(committedNodeIds).toEqual([nodeId]);
     expect(resizedNode?.type).toBe("shape");
@@ -115,9 +115,9 @@ describe("shape box resize", () => {
     expect(resizedNode?.transform.y).toBeCloseTo(527.5, 2);
 
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(nodeId)).toMatchObject(before);
+    expect(editor.nodes.get(nodeId)).toMatchObject(before);
     expect(editor.history.redo()).toBe(true);
-    expect(editor.getNode(nodeId)).toMatchObject({
+    expect(editor.nodes.get(nodeId)).toMatchObject({
       height: 25,
       transform: {
         x: 720,
@@ -130,21 +130,21 @@ describe("shape box resize", () => {
   test("keeps a rotated shape anchored while its corner crosses", () => {
     const editor = new Editor();
 
-    editor.addShapeNode({ x: 797.5, y: 580 }, "ellipse");
+    editor.nodes.addShape({ x: 797.5, y: 580 }, "ellipse");
     const nodeId = editor.selection.id;
 
     if (!nodeId) {
       throw new Error("Expected a selected shape node");
     }
 
-    editor.updateNode(nodeId, {
+    editor.nodes.update(nodeId, {
       height: 80,
       transform: { rotation: 30 },
       width: 115,
     });
 
-    const node = editor.getNode(nodeId);
-    const bounds = editor.getNodeTransformBounds(nodeId);
+    const node = editor.nodes.get(nodeId);
+    const bounds = editor.nodes.getTransformBounds(nodeId);
 
     if (!(node?.type === "shape" && bounds)) {
       throw new Error("Expected a selected shape node");
@@ -171,8 +171,8 @@ describe("shape box resize", () => {
     });
     void editor.selection.transform.commitResize(resizeSession);
 
-    const resizedNode = editor.getNode(nodeId);
-    const resizedBounds = editor.getNodeTransformBounds(nodeId);
+    const resizedNode = editor.nodes.get(nodeId);
+    const resizedBounds = editor.nodes.getTransformBounds(nodeId);
 
     if (!(resizedNode?.type === "shape" && resizedBounds)) {
       throw new Error("Expected a resized shape node");

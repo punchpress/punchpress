@@ -13,7 +13,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const fields = useEditorValue((editor, state) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const read = (propertyId: string) => {
       return editor.selection.getProperty(propertyId, state.selectedNodeIds);
     };
@@ -32,7 +32,7 @@ export const ArtboardFields = ({ nodeId }: { nodeId: string }) => {
       isBackgroundMixed: Boolean(background?.isMixed),
       isTransparent:
         !background?.isMixed &&
-        editor.isTransparentArtboardBackground(background?.value),
+        editor.nodes.isTransparentArtboardBackground(background?.value),
       width: (width?.value as number | undefined) ?? artboard?.width,
     };
   });

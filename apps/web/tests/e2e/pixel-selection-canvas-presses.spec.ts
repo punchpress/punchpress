@@ -152,7 +152,7 @@ test(
 
         return {
           colors: editor?.pixelSelection.colorRange.state?.colors.length,
-          x: editor?.getNode(id)?.transform.x,
+          x: editor?.nodes.get(id)?.transform.x,
         };
       }, RASTER_ID)
     ).toEqual({ colors: 1, x: ORIGIN.x });

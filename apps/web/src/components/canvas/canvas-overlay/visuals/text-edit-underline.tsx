@@ -11,7 +11,7 @@ export const CanvasTextEditUnderline = ({
   const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
   const visibleSelectedNodeIds = useEditorValue((editor, state) => {
     return state.selectedNodeIds.filter((nodeId) => {
-      return editor.isNodeVisible(editor.getNode(nodeId));
+      return editor.nodes.isVisible(editor.nodes.get(nodeId));
     });
   });
   const editingFrame = useEditorValue((editor) => editor.editingFrame);

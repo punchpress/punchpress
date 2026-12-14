@@ -44,7 +44,7 @@ const savedNode = (editor: Editor, nodeId: string) =>
   ) as any;
 
 const clippedIds = (editor: Editor) =>
-  editor.nodes.filter((node) => node.clipped).map((node) => node.id);
+  editor.nodes.all.filter((node) => node.clipped).map((node) => node.id);
 
 describe("layer mask commands", () => {
   test("Hide All saves an unpainted mask and targets it for painting", () => {
@@ -76,17 +76,17 @@ describe("layer mask commands", () => {
     editor.appearance.masks.add("reveal");
 
     editor.appearance.masks.delete();
-    expect(editor.getNode("photo").mask).toBeNull();
+    expect(editor.nodes.get("photo").mask).toBeNull();
     expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
     });
 
     editor.history.undo();
-    expect(editor.getNode("photo").mask.outside).toBe(255);
+    expect(editor.nodes.get("photo").mask.outside).toBe(255);
 
     editor.history.redo();
-    expect(editor.getNode("photo").mask).toBeNull();
+    expect(editor.nodes.get("photo").mask).toBeNull();
   });
 
   test("invert turns Reveal All into Hide All", () => {
@@ -96,9 +96,9 @@ describe("layer mask commands", () => {
 
     editor.appearance.masks.invert();
 
-    expect(editor.getNode("photo").mask.outside).toBe(0);
+    expect(editor.nodes.get("photo").mask.outside).toBe(0);
     editor.history.undo();
-    expect(editor.getNode("photo").mask.outside).toBe(255);
+    expect(editor.nodes.get("photo").mask.outside).toBe(255);
   });
 
   test("a selection's coverage becomes the mask's pixels in layer space", () => {
@@ -136,7 +136,7 @@ describe("mask edit target and view", () => {
 
     editor.history.undo();
 
-    expect(editor.getNode("photo").mask.feather).toBe(0);
+    expect(editor.nodes.get("photo").mask.feather).toBe(0);
     expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "mask",
@@ -174,7 +174,7 @@ describe("mask edit target and view", () => {
     editor.appearance.masks.delete();
     editor.history.undo();
 
-    expect(editor.getNode("photo").mask.outside).toBe(0);
+    expect(editor.nodes.get("photo").mask.outside).toBe(0);
     expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
@@ -210,7 +210,7 @@ describe("link", () => {
 
     editor.appearance.masks.set({ linked: false });
 
-    const { linked, placement } = editor.getNode("photo").mask;
+    const { linked, placement } = editor.nodes.get("photo").mask;
 
     // 90° about the 10 × 10 box's center (5, 5), then (20, 30).
     expect(linked).toBe(false);
@@ -220,7 +220,7 @@ describe("link", () => {
 
     editor.appearance.masks.set({ linked: true });
 
-    expect(editor.getNode("photo").mask).toMatchObject({
+    expect(editor.nodes.get("photo").mask).toMatchObject({
       linked: true,
       placement: null,
     });
@@ -238,7 +238,7 @@ describe("link", () => {
       },
     });
     editor.appearance.masks.set({ linked: false });
-    editor.updateNode("photo", (node) => ({
+    editor.nodes.update("photo", (node) => ({
       ...node,
       transform: { ...node.transform, x: 3 },
     }));
@@ -292,7 +292,7 @@ describe("clipping", () => {
       image("texture", { clipped: true }),
     ]);
 
-    editor.deleteNode("base");
+    editor.nodes.delete("base");
 
     expect(clippedIds(editor)).toEqual([]);
     editor.history.undo();
@@ -323,7 +323,7 @@ describe("clipping", () => {
       image("texture", { clipped: true }),
     ]);
 
-    editor.deleteNode("base");
+    editor.nodes.delete("base");
 
     expect(clippedIds(editor)).toEqual(["texture"]);
   });
@@ -335,7 +335,7 @@ describe("clipping", () => {
       image("texture", { clipped: true }),
     ]);
 
-    editor.deleteNode("base");
+    editor.nodes.delete("base");
 
     expect(clippedIds(editor)).toEqual([]);
   });
@@ -354,7 +354,7 @@ describe("clipping", () => {
       image("texture", { clipped: true }),
     ]);
 
-    editor.duplicate("texture");
+    editor.nodes.duplicate("texture");
 
     expect(clippedIds(editor)).toEqual(["texture", editor.selection.ids[0]]);
   });
@@ -369,6 +369,8 @@ describe("clipping", () => {
 
     target.pasteClipboardContent(source.copySelection());
 
-    expect(target.nodes.map((node) => node.clipped ?? false)).toEqual([false]);
+    expect(target.nodes.all.map((node) => node.clipped ?? false)).toEqual([
+      false,
+    ]);
   });
 });

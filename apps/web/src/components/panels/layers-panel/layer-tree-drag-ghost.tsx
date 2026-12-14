@@ -5,7 +5,7 @@ import { LayerNodeIcon } from "./layer-node-icon";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
 export const LayerTreeDragGhost = ({ nodeId }: { nodeId: string }) => {
-  const layer = useEditorValue((editor) => editor.getLayerRow(nodeId));
+  const layer = useEditorValue((editor) => editor.nodes.getLayerRow(nodeId));
 
   if (!layer) {
     return null;

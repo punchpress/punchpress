@@ -253,7 +253,7 @@ export const getTextPathTransformTargetStyle = (
     height: `${hostRect.height}px`,
     left: `${hostRect.left}px`,
     top: `${hostRect.top}px`,
-    transform: editor.getNodeCssTransform(node),
+    transform: editor.nodes.getCssTransform(node),
     transformOrigin: `${(renderCenter.x - overlayBounds.minX) * editor.viewport.zoom}px ${
       (renderCenter.y - overlayBounds.minY) * editor.viewport.zoom
     }px`,

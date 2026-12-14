@@ -44,8 +44,11 @@ export const useLayerComposite = (layer: RenderLayer): LayerComposite => {
       return cached.value;
     }
 
-    const effects = editor.getLayerPreviewEffects(layer.nodeId, layer.effects);
-    const clip = editor.getLayerPreviewClip(layer.nodeId, layer.clip);
+    const effects = editor.nodes.getLayerPreviewEffects(
+      layer.nodeId,
+      layer.effects
+    );
+    const clip = editor.nodes.getLayerPreviewClip(layer.nodeId, layer.clip);
     const value =
       cached && cached.value.effects === effects && cached.value.clip === clip
         ? cached.value

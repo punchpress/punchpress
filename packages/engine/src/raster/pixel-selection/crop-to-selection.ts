@@ -16,7 +16,7 @@ import { planeToWorldPoint, type SelectionPlane } from "./plane";
 export const cropToSelection = (editor: Editor) => {
   const plane = editor.pixelSelection.getPlane();
   const mask = editor.pixelSelection.getMask();
-  const node = plane ? editor.getNode(plane.id) : null;
+  const node = plane ? editor.nodes.get(plane.id) : null;
 
   if (!(plane && mask && node) || editor.pixelSelection.isQuickMask) {
     return false;

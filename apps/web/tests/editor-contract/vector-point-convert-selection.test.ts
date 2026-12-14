@@ -71,7 +71,7 @@ describe("vector point convert selection", () => {
 
     expect(editor.setPathPointType("smooth", node.id)).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after conversion.");
@@ -113,7 +113,7 @@ describe("vector point convert selection", () => {
 
     expect(editor.setPathPointType("corner", node.id)).toBe(true);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after conversion.");

@@ -43,7 +43,7 @@ const getPathTransformFrame = (
   editor: Editor,
   node: PathNodeDocument
 ): TransformFrame | null => {
-  const bbox = editor.getNodeGeometry(node.id)?.bbox;
+  const bbox = editor.nodes.getGeometry(node.id)?.bbox;
 
   return bbox ? getNodeWorldTransform(node, bbox) : null;
 };

@@ -142,7 +142,7 @@ const runPathPointDrag = async ({
   for (let index = 0; index < options.frames; index += 1) {
     await waitForFrame();
 
-    const session = editor.getEditablePathSession(nodeId);
+    const session = editor.nodes.getEditablePathSession(nodeId);
     const nextContours = session?.contours
       ? offsetEditablePathPoints(
           session.contours,
@@ -162,7 +162,7 @@ const runPathPointDrag = async ({
 };
 
 const getLargeSvgPathNodeId = (editor: Editor) => {
-  const pathNodes = editor.nodes.filter(
+  const pathNodes = editor.nodes.all.filter(
     (node: {
       id: string;
       segments?: unknown[];

@@ -33,15 +33,21 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const availableFonts = useEditorValue((editor) => editor.availableFonts);
-  const fontCatalogState = useEditorValue((editor) => editor.fontCatalogState);
-  const fontCatalogError = useEditorValue((editor) => editor.bootstrapError);
+  const fontCatalogState = useEditorValue(
+    (editor) => editor.nodes.fonts.catalogState
+  );
+  const fontCatalogError = useEditorValue(
+    (editor) => editor.nodes.fonts.bootstrapError
+  );
   const text = useEditorValue((editor) => {
-    const rawNode = editor.getNode(nodeId);
+    const rawNode = editor.nodes.get(nodeId);
     const node = rawNode?.type === "text" ? rawNode : null;
 
     return {
       font: node?.font ?? null,
-      fontAvailability: node ? editor.getFontAvailability(node.font) : null,
+      fontAvailability: node
+        ? editor.nodes.fonts.getAvailability(node.font)
+        : null,
       fontSize: node?.fontSize,
       text: node?.text,
       tracking: node?.tracking,
@@ -78,12 +84,12 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
           <FontPicker
             fonts={availableFonts}
             onRequestFonts={() => {
-              editor.requestLocalFonts().catch((error) => {
+              editor.nodes.fonts.requestLocal().catch((error) => {
                 console.error("[fonts] failed to request local fonts", error);
               });
             }}
             onValueChange={(font) => {
-              editor.setLastUsedFont(font);
+              editor.nodes.fonts.setLastUsed(font);
               editor.selection.setProperty(
                 "font",
                 createLocalFontDescriptor(font)
@@ -118,8 +124,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
         <FieldRow label="Tracking">
           <ScrubSlider
             ariaLabel="Tracking"
-            max={editor.textFieldLimits.trackingRange.max}
-            min={editor.textFieldLimits.trackingRange.min}
+            max={editor.nodes.textFieldLimits.trackingRange.max}
+            min={editor.nodes.textFieldLimits.trackingRange.min}
             onValueChange={(nextTracking) => {
               editor.selection.setProperty("tracking", nextTracking);
             }}

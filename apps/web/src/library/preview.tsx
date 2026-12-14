@@ -33,7 +33,7 @@ export const Preview = ({
       className="sample-editor"
       colorScheme={dark ? "dark" : "light"}
       onMount={(editor) => {
-        if (!editor.nodes.length) {
+        if (!editor.nodes.all.length) {
           seed(editor, fixture);
         }
         setReady(true);
@@ -51,15 +51,15 @@ export const Preview = ({
 };
 
 const seed = (editor: Editor, fixture: string) => {
-  editor.addArtboardNode({ x: 0, y: 0 });
+  editor.nodes.addArtboard({ x: 0, y: 0 });
   const board = editor.selection.id;
-  editor.addShapeNode({ x: 100, y: 100 }, "star");
+  editor.nodes.addShape({ x: 100, y: 100 }, "star");
   paintShape(editor, "#ff7053");
-  editor.addShapeNode({ x: 450, y: 320 }, "polygon");
+  editor.nodes.addShape({ x: 450, y: 320 }, "polygon");
   paintShape(editor, "#17a27f");
   const shape = editor.selection.id;
   if (fixture === "text" || fixture === "document" || fixture === "character") {
-    editor.addTextNode({ x: 160, y: 240 });
+    editor.nodes.addText({ x: 160, y: 240 });
     editor.setEditingText("Peachy");
     if (fixture === "character") {
       editor.setEditingSelection({ start: 1, end: 3 });
@@ -119,7 +119,7 @@ const configureSelection = (
 ) => {
   if (fixture === "colors") {
     editor.selection.set(
-      editor.nodes
+      editor.nodes.all
         .filter((n: { id: string; type: string }) => n.type === "shape")
         .map((n: { id: string }) => n.id)
     );

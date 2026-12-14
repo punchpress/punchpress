@@ -87,7 +87,7 @@ const getVectorRenderSurfaceSignature = (
 ) => {
   return JSON.stringify({
     childPaths: childPathNodes.map((pathNode) => ({
-      geometry: getNodeGeometrySignature(pathNode, editor.fontRevision),
+      geometry: getNodeGeometrySignature(pathNode, editor.nodes.fonts.revision),
       id: pathNode.id,
       transform: pathNode.transform,
       visible: pathNode.visible !== false,
@@ -147,9 +147,9 @@ export class VectorRenderSurfaceManager {
   }
 
   getById(editor: Editor, nodeId: string): NodeRenderGeometry | null {
-    this.syncNodes(editor.nodes);
+    this.syncNodes(editor.nodes.all);
 
-    const vectorNode = editor.getNode(nodeId);
+    const vectorNode = editor.nodes.get(nodeId);
 
     if (vectorNode?.type !== "vector") {
       this.durableCache.delete(nodeId);
@@ -185,7 +185,7 @@ export class VectorRenderSurfaceManager {
     const geometry = this.buildSurface(
       vectorNode,
       previewAdjustedChildPathNodes,
-      (pathNode) => editor.getNodeGeometry(pathNode.id)
+      (pathNode) => editor.nodes.getGeometry(pathNode.id)
     );
 
     cache.set(nodeId, {

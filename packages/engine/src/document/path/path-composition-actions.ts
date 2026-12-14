@@ -11,7 +11,7 @@ export const setVectorPathComposition = (
     return false;
   }
 
-  const vectorNode = editor.getNode(nodeId);
+  const vectorNode = editor.nodes.get(nodeId);
 
   if (vectorNode?.type !== "vector") {
     return false;

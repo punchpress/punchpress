@@ -121,7 +121,7 @@ export const scheduleViewportFocus = (
     }
 
     const visibleNodeIds = nodeIds.filter((nodeId) => {
-      return editor.isNodeEffectivelyVisible(nodeId);
+      return editor.nodes.isEffectivelyVisible(nodeId);
     });
 
     if (visibleNodeIds.length === 0) {
@@ -159,10 +159,10 @@ export const scheduleViewportFocus = (
 };
 
 const isNodeReadyForFocus = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (isArtboardNode(node)) {
-    return Boolean(editor.getNodeGeometry(nodeId)?.ready);
+    return Boolean(editor.nodes.getGeometry(nodeId)?.ready);
   }
 
   if (isContentContainerNode(node)) {
@@ -170,7 +170,7 @@ const isNodeReadyForFocus = (editor: Editor, nodeId: string) => {
   }
 
   return Boolean(
-    editor.getNodeGeometry(nodeId)?.ready && hasRenderedElement(editor, node)
+    editor.nodes.getGeometry(nodeId)?.ready && hasRenderedElement(editor, node)
   );
 };
 
@@ -182,14 +182,14 @@ const hasRenderedElement = (
 
   while (currentNode) {
     if (
-      editor.getNodeTransformElement(currentNode.id) ||
-      editor.getNodeElement(currentNode.id)
+      editor.nodes.getTransformElement(currentNode.id) ||
+      editor.nodes.getElement(currentNode.id)
     ) {
       return true;
     }
 
-    currentNode = isVectorNode(editor.getNode(currentNode.parentId))
-      ? editor.getNode(currentNode.parentId)
+    currentNode = isVectorNode(editor.nodes.get(currentNode.parentId))
+      ? editor.nodes.get(currentNode.parentId)
       : null;
   }
 

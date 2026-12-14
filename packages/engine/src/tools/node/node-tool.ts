@@ -12,7 +12,7 @@ const focusNearestGroupAncestor = (editor: Editor, node: NodeDocument) => {
   let currentNode: NodeDocument | null = node;
 
   while (currentNode && currentNode.parentId !== ROOT_PARENT_ID) {
-    const parentNode: NodeDocument | null = editor.getNode(
+    const parentNode: NodeDocument | null = editor.nodes.get(
       currentNode.parentId
     );
 
@@ -59,7 +59,7 @@ export class NodeTool extends Tool {
 
   onNodePointerDown({ event, node }: ToolNodePointerDownInfo) {
     const targetNodeId = this.editor.getPathEditingEntryNodeId(node.id);
-    const targetNode = this.editor.getNode(targetNodeId);
+    const targetNode = this.editor.nodes.get(targetNodeId);
 
     if (!(targetNode && this.editor.canStartPathEditing(targetNode.id))) {
       return null;

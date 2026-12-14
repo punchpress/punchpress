@@ -8,10 +8,10 @@ export const mountEditor = (
 ) => {
   editor.container = container;
   editor.rasterSurface?.retainTargets?.(
-    editor.nodes.map((node: NodeDocument) => node.id)
+    editor.nodes.all.map((node: NodeDocument) => node.id)
   );
-  editor.preloadFonts();
-  editor.initializeLocalFonts().catch((error: unknown) => {
+  editor.nodes.fonts.preload();
+  editor.nodes.fonts.initializeLocal().catch((error: unknown) => {
     editor
       .getState()
       .setFontCatalogState(
@@ -23,7 +23,7 @@ export const mountEditor = (
   });
 
   if (!editor.unsubscribe) {
-    let previousNodes = editor.nodes;
+    let previousNodes = editor.nodes.all;
 
     editor.unsubscribe = editor.sessionStore.subscribe(
       (state: EditorStoreState) => {
@@ -35,7 +35,7 @@ export const mountEditor = (
         editor.rasterSurface?.retainTargets?.(
           state.nodes.map((node: NodeDocument) => node.id)
         );
-        editor.preloadFonts(state.nodes);
+        editor.nodes.fonts.preload(state.nodes);
       }
     );
   }

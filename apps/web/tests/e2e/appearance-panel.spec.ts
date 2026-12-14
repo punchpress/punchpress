@@ -33,7 +33,7 @@ const PANEL_DOCUMENT = createPunchFileFromNodes([
 
 const getAppearance = (page: Page) => {
   return page.evaluate((nodeId) => {
-    return window.__PUNCHPRESS_EDITOR__?.getNode(nodeId)?.appearance;
+    return window.__PUNCHPRESS_EDITOR__?.nodes.get(nodeId)?.appearance;
   }, SHAPE_ID);
 };
 
@@ -199,9 +199,9 @@ test(
     // A second node whose stroke reuses the first node's layer id.
     await page.evaluate((nodeId) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode(nodeId);
+      const node = editor?.nodes.get(nodeId);
 
-      editor?.insertNodes([
+      editor?.nodes.insert([
         {
           ...node,
           id: "panel-shape-2",
@@ -213,7 +213,7 @@ test(
 
     const getSecondWidth = () => {
       return page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.getNode("panel-shape-2")
+        return window.__PUNCHPRESS_EDITOR__?.nodes.get("panel-shape-2")
           ?.appearance.strokes[0].width;
       });
     };
@@ -267,9 +267,9 @@ test(
     await loadDocument(page, PANEL_DOCUMENT);
     await page.evaluate((nodeId) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode(nodeId);
+      const node = editor?.nodes.get(nodeId);
 
-      editor?.insertNodes([
+      editor?.nodes.insert([
         {
           ...node,
           appearance: { fills: [], strokes: [] },
@@ -284,7 +284,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          return window.__PUNCHPRESS_EDITOR__?.getNode("panel-shape-2")
+          return window.__PUNCHPRESS_EDITOR__?.nodes.get("panel-shape-2")
             ?.appearance.fills[0]?.paint.color;
         });
       })

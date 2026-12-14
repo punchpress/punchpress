@@ -23,7 +23,7 @@ export const getExportTargetFrameIds = (
 ): string[] => {
   const sourceIds: readonly string[] = candidateNodeIds ?? editor.selection.ids;
   const selectedArtboards = sourceIds.filter(
-    (nodeId) => editor.getNode(nodeId)?.type === "artboard"
+    (nodeId) => editor.nodes.get(nodeId)?.type === "artboard"
   );
 
   if (selectedArtboards.length > 0) {
@@ -34,7 +34,7 @@ export const getExportTargetFrameIds = (
     return [];
   }
 
-  const allArtboards = editor.nodes.filter(
+  const allArtboards = editor.nodes.all.filter(
     (node: { id: string; type: string }) => node.type === "artboard"
   );
   return allArtboards.length === 1 ? [allArtboards[0].id] : [];
@@ -69,7 +69,7 @@ export const runExportTargetForFrames = async ({
   }
 
   const artboards = [...new Set(frameIds)]
-    .map((id) => editor.getNode(id))
+    .map((id) => editor.nodes.get(id))
     .filter((node) => node?.type === "artboard");
 
   if (artboards.length === 0) {
@@ -78,11 +78,11 @@ export const runExportTargetForFrames = async ({
 
   const exportedNodeIds = new Set<string>();
   for (const artboard of artboards) {
-    for (const id of getSubtreeNodeIds(editor.nodes, artboard.id)) {
+    for (const id of getSubtreeNodeIds(editor.nodes.all, artboard.id)) {
       exportedNodeIds.add(id);
     }
   }
-  const exportedNodes = editor.nodes.filter((node: { id: string }) =>
+  const exportedNodes = editor.nodes.all.filter((node: { id: string }) =>
     exportedNodeIds.has(node.id)
   );
   const missingFonts = getMissingDocumentFonts(
@@ -114,7 +114,7 @@ export const runExportTargetForFrames = async ({
     }
 
     if (target.includePng) {
-      const artboardNode = editor.getNode(frameEntry.frameId);
+      const artboardNode = editor.nodes.get(frameEntry.frameId);
       if (artboardNode?.type === "artboard") {
         const pngBlob = await renderArtboardImage(editor, artboardNode, "png");
         files.push({

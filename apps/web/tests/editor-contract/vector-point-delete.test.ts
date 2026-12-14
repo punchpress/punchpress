@@ -124,7 +124,7 @@ describe("vector point delete", () => {
       prevented: true,
     });
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after point delete.");
@@ -154,7 +154,7 @@ describe("vector point delete", () => {
 
     pressDelete(editor);
 
-    const nextNode = editor.getNode(node.id);
+    const nextNode = editor.nodes.get(node.id);
 
     if (nextNode?.type !== "path") {
       throw new Error(
@@ -202,7 +202,7 @@ describe("vector point delete", () => {
       prevented: true,
     });
 
-    expect(editor.getNode(node.id)).toBeNull();
+    expect(editor.nodes.get(node.id)).toBeNull();
     expect(editor.selection.id).toBeNull();
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoints).toEqual([]);
@@ -233,7 +233,7 @@ describe("vector point delete", () => {
 
     pressDelete(editor);
 
-    expect(editor.getNode(node.id)).toBeNull();
+    expect(editor.nodes.get(node.id)).toBeNull();
     expect(editor.selection.id).toBeNull();
     expect(editor.pathEditingNodeId).toBeNull();
     expect(editor.pathEditingPoint).toBeNull();

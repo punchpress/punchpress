@@ -38,6 +38,9 @@ describe("Select commands while another edit holds the canvas", () => {
 
     pressKey(editor, "j", { metaKey: true, shiftKey: true });
 
-    expect(editor.nodes.map((node) => node.id)).toEqual(["frame", "raster"]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual([
+      "frame",
+      "raster",
+    ]);
   });
 });

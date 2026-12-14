@@ -19,7 +19,7 @@ type ImageNodeRecord = Extract<NodeRecord, { type: "image" }>;
 
 interface CheckpointEditor {
   assets: AssetManager;
-  getNode: (id: string) => any;
+  nodes: { get: (id: string) => any };
   raster: { cropSession: unknown };
   rasterResizeOperations: Map<string, symbol>;
   rasterStrokeRuntime: {
@@ -151,7 +151,7 @@ export class RasterCheckpoints {
   }
 
   private async publishNode(nodeId: string, revision: number) {
-    const node = this.editor.getNode(nodeId);
+    const node = this.editor.nodes.get(nodeId);
     const snapshot =
       node?.type === "image"
         ? await snapshotRasterNode(this.editor, node)

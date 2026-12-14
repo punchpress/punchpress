@@ -28,7 +28,9 @@ export const getLayerPreviewEffects = (
   if (!(
     effects &&
     preview &&
-    editor.getPreviewPresentationPlan(preview).affectedLayerIds.has(layerId)
+    editor.nodes
+      .getPreviewPresentationPlan(preview)
+      .affectedLayerIds.has(layerId)
   )) {
     return effects;
   }
@@ -57,7 +59,9 @@ export const getLayerPreviewClip = (
 
   if (
     !(clip && preview?.delta && preview.nodeIdSet?.has(layerId)) ||
-    editor.getPreviewPresentationPlan(preview).carriedLayerIds.has(layerId)
+    editor.nodes
+      .getPreviewPresentationPlan(preview)
+      .carriedLayerIds.has(layerId)
   ) {
     return clip;
   }
@@ -74,7 +78,7 @@ const withSelectionColorPreview = (
     return effects;
   }
 
-  const node = editor.getNode(layerId);
+  const node = editor.nodes.get(layerId);
   const paintNode = editor.selection.colors.getPaintNode(layerId);
 
   if (!node || paintNode === node) {

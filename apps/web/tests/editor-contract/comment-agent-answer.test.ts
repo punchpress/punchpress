@@ -13,7 +13,7 @@ const AGENT = "cape";
 // An artboard at (0, 0) holding a shape; the person pins comment 1 on it.
 const createReviewedEditor = () => {
   const editor = new Editor();
-  editor.insertNodes([
+  editor.nodes.insert([
     { ...createDefaultArtboardNode(), id: "board", name: "Front" },
     { ...createDefaultShapeNode(), id: "shape", parentId: "board" },
   ]);
@@ -111,7 +111,7 @@ describe("agent comment answers", () => {
 
   test("agents write threads in frame-local coordinates", () => {
     const { editor } = createReviewedEditor();
-    editor.updateNodes(["board"], (node) => ({
+    editor.nodes.updateMany(["board"], (node) => ({
       ...node,
       transform: { ...node.transform, x: 1000, y: 500 },
     }));

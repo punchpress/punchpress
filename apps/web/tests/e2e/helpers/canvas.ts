@@ -68,8 +68,8 @@ const getNodeCenter = async (page, nodeId) => {
       };
     };
     const localPointToWorldPoint = (nodeId, point) => {
-      const node = editor.getNode?.(nodeId);
-      const bbox = editor.getNodeGeometry?.(nodeId)?.bbox;
+      const node = editor.nodes.get?.(nodeId);
+      const bbox = editor.nodes.getGeometry?.(nodeId)?.bbox;
 
       if (!(node && bbox)) {
         return null;
@@ -110,7 +110,7 @@ const getNodeCenter = async (page, nodeId) => {
         y: bounds.minY + bounds.height / 2,
       };
 
-      if (editor.hitTestNodePoint(nodeId, center)) {
+      if (editor.nodes.hitTestPoint(nodeId, center)) {
         return center;
       }
 
@@ -121,7 +121,7 @@ const getNodeCenter = async (page, nodeId) => {
             y: bounds.minY + (bounds.height * row) / 8,
           };
 
-          if (editor.hitTestNodePoint(nodeId, point)) {
+          if (editor.nodes.hitTestPoint(nodeId, point)) {
             return point;
           }
         }
@@ -130,18 +130,18 @@ const getNodeCenter = async (page, nodeId) => {
       return null;
     };
     const getPaintedDescendantFramePoint = (nodeId) => {
-      const node = editor.getNode?.(nodeId);
+      const node = editor.nodes.get?.(nodeId);
 
       if (!(node?.type === "group" || node?.type === "vector")) {
         return null;
       }
 
       const descendantNodeIds = [
-        ...(editor.getDescendantLeafNodeIds?.(nodeId) || []),
+        ...(editor.nodes.getDescendantLeafIds?.(nodeId) || []),
       ].reverse();
 
       for (const descendantNodeId of descendantNodeIds) {
-        const bounds = editor.getNodeRenderFrame?.(descendantNodeId)?.bounds;
+        const bounds = editor.nodes.getRenderFrame?.(descendantNodeId)?.bounds;
 
         if (!bounds) {
           continue;
@@ -158,7 +158,7 @@ const getNodeCenter = async (page, nodeId) => {
     };
     const getSelectionFallbackPoint = (nodeId) => {
       const selectionPoint =
-        editor.getNodeRenderGeometry?.(nodeId)?.selectionPoints?.[0];
+        editor.nodes.getRenderGeometry?.(nodeId)?.selectionPoints?.[0];
 
       if (!selectionPoint) {
         return null;
@@ -168,7 +168,7 @@ const getNodeCenter = async (page, nodeId) => {
     };
 
     for (const candidateNodeId of nodeIds) {
-      const bounds = editor.getNodeRenderFrame?.(candidateNodeId)?.bounds;
+      const bounds = editor.nodes.getRenderFrame?.(candidateNodeId)?.bounds;
 
       if (!bounds) {
         continue;

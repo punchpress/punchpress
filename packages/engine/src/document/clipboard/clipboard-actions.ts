@@ -102,23 +102,25 @@ const copyMaskPixels = (
   copyRootIds: readonly string[]
 ) => {
   sourceRootIds.forEach((sourceRootId, index) => {
-    const copyIds = getSubtreeNodeIds(editor.nodes, copyRootIds[index]);
+    const copyIds = getSubtreeNodeIds(editor.nodes.all, copyRootIds[index]);
 
-    getSubtreeNodeIds(editor.nodes, sourceRootId).forEach((sourceId, at) => {
-      const source = editor.getNode(sourceId);
-      const copy = editor.getNode(copyIds[at]);
+    getSubtreeNodeIds(editor.nodes.all, sourceRootId).forEach(
+      (sourceId, at) => {
+        const source = editor.nodes.get(sourceId);
+        const copy = editor.nodes.get(copyIds[at]);
 
-      if (
-        source &&
-        copy &&
-        "mask" in source &&
-        source.mask &&
-        "mask" in copy &&
-        copy.mask
-      ) {
-        editor.maskSurfaces.copy(source.id, source.mask, copy.id, copy.mask);
+        if (
+          source &&
+          copy &&
+          "mask" in source &&
+          source.mask &&
+          "mask" in copy &&
+          copy.mask
+        ) {
+          editor.maskSurfaces.copy(source.id, source.mask, copy.id, copy.mask);
+        }
       }
-    });
+    );
   });
 };
 
@@ -134,6 +136,8 @@ export const pasteText = (editor: Editor, text: unknown) => {
   const point = getTextPastePoint(editor, `text:${nextText}`);
 
   editor.run(() => {
-    editor.getState().pasteText(nextText, editor.getDefaultFont(), point);
+    editor
+      .getState()
+      .pasteText(nextText, editor.nodes.fonts.getDefault(), point);
   });
 };

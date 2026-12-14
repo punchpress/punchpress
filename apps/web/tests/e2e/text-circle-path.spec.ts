@@ -176,8 +176,8 @@ const getRectCenter = (rect) => {
 const getExpectedTextPathGuideScreenPoint = (page, nodeId) => {
   return page.evaluate((targetNodeId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const node = editor?.getNode(targetNodeId);
-    const geometry = editor?.getNodeGeometry(targetNodeId);
+    const node = editor?.nodes.get(targetNodeId);
+    const geometry = editor?.nodes.getGeometry(targetNodeId);
     const host = editor?.hostRef;
     const viewer = editor?.viewerRef;
 
@@ -239,8 +239,8 @@ const getActualTextPathGuideScreenPoint = (page) => {
       '[data-testid="text-path-guide"] g'
     );
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const node = editor?.getNode("circle-node");
-    const geometry = editor?.getNodeGeometry("circle-node");
+    const node = editor?.nodes.get("circle-node");
+    const geometry = editor?.nodes.getGeometry("circle-node");
 
     if (!(guideGroup instanceof SVGGElement && geometry?.guide && node)) {
       return null;

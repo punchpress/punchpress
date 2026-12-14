@@ -5,8 +5,8 @@ import { PERF_SPANS } from "../perf-labels";
 
 const getSelectionBoundsCache = (editor: Editor): Map<string, Bounds> => {
   if (
-    editor.selectionBoundsCache?.nodes === editor.nodes &&
-    editor.selectionBoundsCache?.fontRevision === editor.fontRevision
+    editor.selectionBoundsCache?.nodes === editor.nodes.all &&
+    editor.selectionBoundsCache?.fontRevision === editor.nodes.fonts.revision
   ) {
     return editor.selectionBoundsCache.entries;
   }
@@ -15,8 +15,8 @@ const getSelectionBoundsCache = (editor: Editor): Map<string, Bounds> => {
 
   editor.selectionBoundsCache = {
     entries,
-    fontRevision: editor.fontRevision,
-    nodes: editor.nodes,
+    fontRevision: editor.nodes.fonts.revision,
+    nodes: editor.nodes.all,
   };
 
   return entries;
@@ -46,7 +46,7 @@ const getMovedSelectionBounds = (
   editor: Editor,
   nodeIds: readonly string[]
 ): Bounds | null => {
-  const previewDelta = editor.getSelectionPreviewDelta(nodeIds);
+  const previewDelta = editor.nodes.getSelectionPreviewDelta(nodeIds);
   const cacheKey = nodeIds.join("\0");
   const cache = cacheKey ? getSelectionBoundsCache(editor) : null;
   const cachedBounds = cacheKey ? cache?.get(cacheKey) : null;
@@ -66,7 +66,7 @@ const getMovedSelectionBounds = (
   }
 
   const bounds = nodeIds
-    .map((nodeId) => editor.getNodeWorldBounds(nodeId))
+    .map((nodeId) => editor.nodes.getWorldBounds(nodeId))
     .filter((bbox): bbox is Bounds => Boolean(bbox));
 
   if (bounds.length === 0) {

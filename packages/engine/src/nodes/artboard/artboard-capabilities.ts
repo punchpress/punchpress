@@ -77,7 +77,7 @@ export const artboardNodeCapabilities: NodeCapabilities<ArtboardNodeDocument> & 
   },
 
   getFrame: (editor, nodeId, node, surface) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return artboardNodeCapabilities.getFrameFromGeometry(
       node,
@@ -108,7 +108,7 @@ export const artboardNodeCapabilities: NodeCapabilities<ArtboardNodeDocument> & 
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   },
 
   getHitBounds: (_, __, node) => {

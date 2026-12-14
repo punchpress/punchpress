@@ -26,21 +26,21 @@ export const QuickActionsCard = () => {
       ? {
           icon: DuplicateIcon,
           label: "Duplicate",
-          run: () => editor.duplicate(nodeId),
+          run: () => editor.nodes.duplicate(nodeId),
         }
       : null,
     nodeId
       ? {
           icon: FrontIcon,
           label: "To front",
-          run: () => editor.bringToFront(nodeId),
+          run: () => editor.nodes.bringToFront(nodeId),
         }
       : null,
     nodeId
       ? {
           icon: BackIcon,
           label: "To back",
-          run: () => editor.sendToBack(nodeId),
+          run: () => editor.nodes.sendToBack(nodeId),
         }
       : null,
     {
@@ -72,7 +72,7 @@ export const QuickActionsCard = () => {
         ))}
         <Button
           aria-label="Delete"
-          onClick={() => editor.deleteSelected()}
+          onClick={() => editor.nodes.deleteSelected()}
           size="icon-toolbar"
           title="Delete"
           variant="destructive-outline"

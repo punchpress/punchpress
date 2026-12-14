@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { Editor } from "@punchpress/engine";
 
 const addShape = (editor: Editor, point = { x: 0, y: 0 }) => {
-  editor.addShapeNode(point, "polygon");
+  editor.nodes.addShape(point, "polygon");
   return editor.selection.id as string;
 };
 
 const getBounds = (editor: Editor, nodeId: string) => {
-  return editor.getNodeTransformFrame(nodeId)?.bounds;
+  return editor.nodes.getTransformFrame(nodeId)?.bounds;
 };
 
 const getCenter = (bounds) => ({
@@ -97,7 +97,7 @@ describe("Transform modifier keys", () => {
 
   test("Option scales text from its center", () => {
     const editor = new Editor();
-    editor.addTextNode({ x: 500, y: 500 });
+    editor.nodes.addText({ x: 500, y: 500 });
     editor.finalizeEditing();
     const nodeId = editor.selection.id as string;
     const before = getBounds(editor, nodeId);
@@ -119,7 +119,7 @@ describe("Transform modifier keys", () => {
     void editor.selection.transform.commitResize(session);
 
     const after = getBounds(editor, nodeId);
-    expect(editor.getNode(nodeId)).toMatchObject({ fontSize: 200 });
+    expect(editor.nodes.get(nodeId)).toMatchObject({ fontSize: 200 });
     expect(after.width).toBeCloseTo(before.width * 2, 0);
     expect(getCenter(after).x).toBeCloseTo(center.x, 0);
     expect(getCenter(after).y).toBeCloseTo(center.y, 0);
@@ -156,31 +156,31 @@ describe("Transform modifier keys", () => {
   test("Shift snaps rotation to 15 degree steps", () => {
     const editor = new Editor();
     const nodeId = addShape(editor);
-    editor.updateNode(nodeId, { transform: { rotation: 10 } });
+    editor.nodes.update(nodeId, { transform: { rotation: 10 } });
     const session = editor.selection.transform.beginRotate({ nodeId });
 
     editor.selection.transform.updateRotate(session, {
       deltaRotation: 37,
       snapAngle: true,
     });
-    expect(editor.getNode(nodeId)?.transform.rotation).toBe(45);
+    expect(editor.nodes.get(nodeId)?.transform.rotation).toBe(45);
 
     editor.selection.transform.updateRotate(session, { deltaRotation: 37 });
-    expect(editor.getNode(nodeId)?.transform.rotation).toBe(47);
+    expect(editor.nodes.get(nodeId)?.transform.rotation).toBe(47);
   });
 
   test("Shift locks a drag to whichever screen axis it moves along most", () => {
     const dragBy = (offset, rotation = 0) => {
       const editor = new Editor();
       const nodeId = addShape(editor);
-      editor.updateNode(nodeId, { transform: { rotation } });
+      editor.nodes.update(nodeId, { transform: { rotation } });
       const session = editor.selection.transform.beginDrag({ nodeId });
       editor.selection.transform.updateDrag(session, {
         lockAxis: true,
         offset,
       });
       editor.selection.transform.endDrag(session);
-      const { x, y } = editor.getNode(nodeId)?.transform ?? {};
+      const { x, y } = editor.nodes.get(nodeId)?.transform ?? {};
       return { x, y };
     };
 

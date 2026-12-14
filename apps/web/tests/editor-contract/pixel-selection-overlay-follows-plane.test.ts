@@ -28,7 +28,7 @@ describe("Pixel Selection overlays follow the plane", () => {
     const editor = createScene();
 
     editor.pixelSelection.transform.begin();
-    editor.updateNode("a", (node) => ({
+    editor.nodes.update("a", (node) => ({
       ...node,
       transform: { ...node.transform, x: 50, y: 30 },
     }));

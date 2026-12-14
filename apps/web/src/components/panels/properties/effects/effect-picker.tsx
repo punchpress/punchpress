@@ -65,21 +65,21 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
     return null;
   }
   const id = editor.selection.ids[0];
-  const geometry = editor.getNodeRenderGeometry(id);
-  const node = editor.getNode(id);
+  const geometry = editor.nodes.getRenderGeometry(id);
+  const node = editor.nodes.get(id);
   if (!node) {
     return null;
   }
   const height =
     geometry?.paintBox?.height ??
     geometry?.bbox?.height ??
-    editor.getNodeWorldBounds(id)?.height ??
+    editor.nodes.getWorldBounds(id)?.height ??
     100;
   const available = MAX_EFFECTS - selection.effects.length;
   const allowDepth =
     editor.appearance.effects.canExtrude() &&
     editor.selection.ids.every((selectedId: string) => {
-      const selectedNode = editor.getNode(selectedId);
+      const selectedNode = editor.nodes.get(selectedId);
       return (
         selectedNode &&
         "appearance" in selectedNode &&

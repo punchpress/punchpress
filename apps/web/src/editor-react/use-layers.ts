@@ -2,7 +2,7 @@ import type { Editor } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { useValue } from "./use-value";
 
-type LayerRow = NonNullable<ReturnType<Editor["getLayerRow"]>>;
+type LayerRow = NonNullable<ReturnType<Editor["nodes"]["getLayerRow"]>>;
 
 export type LayerTreeItem = LayerRow & { children: LayerTreeItem[] };
 
@@ -20,7 +20,7 @@ export const useLayers = (): LayerTreeItem[] => {
 };
 
 const readLayerTree = (editor: Editor) => {
-  const { activeLayerId, nodes } = editor;
+  const { activeLayerId, all: nodes } = editor.nodes;
   const selectedNodeIds = editor.selection.ids;
   const cached = treeCache.get(editor);
 
@@ -39,10 +39,10 @@ const readLayerTree = (editor: Editor) => {
 };
 
 const getLayerTree = (editor: Editor, parentId: string): LayerTreeItem[] => {
-  return [...editor.getChildNodeIds(parentId)]
+  return [...editor.nodes.getChildIds(parentId)]
     .reverse()
     .map((nodeId) => {
-      const row = editor.getLayerRow(nodeId);
+      const row = editor.nodes.getLayerRow(nodeId);
 
       return row ? { ...row, children: getLayerTree(editor, nodeId) } : null;
     })

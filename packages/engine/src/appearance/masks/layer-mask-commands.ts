@@ -29,7 +29,7 @@ const UNPAINTED_BOUNDS = { height: 0, width: 0, x: 0, y: 0 };
 export const addMask = (
   editor: Editor,
   from: MaskSource,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -60,7 +60,7 @@ export const addMask = (
 export const canAddMask = (
   editor: Editor,
   from: MaskSource,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -91,7 +91,7 @@ const addMaskFromSelection = (editor: Editor, node: MaskableNode) => {
 
 export const deleteMask = (
   editor: Editor,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -101,7 +101,7 @@ export const deleteMask = (
 export const setMask = (
   editor: Editor,
   patch: MaskSettingsPatch,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -117,7 +117,7 @@ export const setMask = (
 
 export const invertMask = (
   editor: Editor,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
   const mask = node?.mask;

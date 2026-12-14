@@ -12,11 +12,11 @@ describe("Editor history", () => {
   test("a completed save marks its serialized snapshot through undo and redo", () => {
     const editor = createEditor();
 
-    editor.addShapeNode({ x: 100, y: 100 });
+    editor.nodes.addShape({ x: 100, y: 100 });
     const savedSnapshot = editor.serializeDocument();
     const checkpoint = editor.createDocumentSaveCheckpoint();
 
-    editor.addShapeNode({ x: 200, y: 200 });
+    editor.nodes.addShape({ x: 200, y: 200 });
     editor.markDocumentSaved(checkpoint);
 
     expect(editor.isDirty).toBe(true);
@@ -69,7 +69,7 @@ describe("Editor history", () => {
     const editor = createEditor();
 
     editor.setNextShapeKind("ellipse");
-    editor.addShapeNode({
+    editor.nodes.addShape({
       x: 320,
       y: 240,
     });
@@ -192,7 +192,7 @@ describe("Editor history", () => {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
     state: "ready",
@@ -202,7 +202,7 @@ const createEditor = () => {
 };
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 

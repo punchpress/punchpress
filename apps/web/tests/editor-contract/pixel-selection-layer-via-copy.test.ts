@@ -4,7 +4,7 @@ import { createPixelScene, pressKey, settle } from "./pixel-selection-scene";
 const SELECTION = { height: 40, width: 30, x: 10, y: 20 };
 
 const getFrameChildren = (editor) =>
-  editor.nodes
+  editor.nodes.all
     .filter((node) => node.parentId === "frame")
     .map((node) => node.id);
 
@@ -27,15 +27,15 @@ describe("Pixel Selection layer via copy", () => {
 
     const [, copyId] = getFrameChildren(editor);
     expect(getFrameChildren(editor)).toEqual(["raster", copyId]);
-    expect(getPlacement(editor.getNode(copyId))).toEqual({
+    expect(getPlacement(editor.nodes.get(copyId))).toEqual({
       height: 40,
       parentId: "frame",
       width: 30,
       x: 110,
       y: 70,
     });
-    expect(editor.getNode(copyId).src).toBe("data:image/png;base64,cGl4ZWxz");
-    expect(editor.activeLayerId).toBe(copyId);
+    expect(editor.nodes.get(copyId).src).toBe("data:image/png;base64,cGl4ZWxz");
+    expect(editor.nodes.activeLayerId).toBe(copyId);
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(log.masks).toEqual([]);
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
@@ -71,7 +71,7 @@ describe("Pixel Selection layer via copy", () => {
     pressKey(editor, "j", { metaKey: true });
 
     expect(getFrameChildren(editor)).toHaveLength(2);
-    expect(editor.getNode(getFrameChildren(editor)[1]).width).toBe(200);
+    expect(editor.nodes.get(getFrameChildren(editor)[1]).width).toBe(200);
   });
 
   test("copied pixels paste in place on their plane as a new Raster", async () => {
@@ -83,7 +83,7 @@ describe("Pixel Selection layer via copy", () => {
 
     const [, pastedId] = getFrameChildren(editor);
     expect(content?.pixelPlaneId).toBe("frame");
-    expect(getPlacement(editor.getNode(pastedId))).toEqual({
+    expect(getPlacement(editor.nodes.get(pastedId))).toEqual({
       height: 40,
       parentId: "frame",
       width: 30,
@@ -117,15 +117,18 @@ describe("Image > Crop to the Pixel Selection", () => {
 
     expect(editor.pixelSelection.run("crop")).toBe(true);
 
-    const frame = editor.getNode("frame");
+    const frame = editor.nodes.get("frame");
     expect([frame.width, frame.height]).toEqual([30, 40]);
     expect([frame.transform.x, frame.transform.y]).toEqual([110, 70]);
-    expect(editor.getNode("raster").transform).toMatchObject({ x: 100, y: 50 });
+    expect(editor.nodes.get("raster").transform).toMatchObject({
+      x: 100,
+      y: 50,
+    });
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(editor.history.getNumUndos()).toBe(stepsBefore + 1);
 
     editor.history.undo();
-    const restored = editor.getNode("frame");
+    const restored = editor.nodes.get("frame");
     expect([restored.width, restored.height]).toEqual([200, 100]);
     expect(editor.pixelSelection.getMask()?.rect).toEqual(SELECTION);
   });

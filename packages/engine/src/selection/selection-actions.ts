@@ -14,12 +14,12 @@ const getResolvedNodeIds = (
         editor.selection.focusedGroupId &&
         nodeId &&
         nodeId !== editor.selection.focusedGroupId &&
-        !editor.isDescendantOf(nodeId, editor.selection.focusedGroupId)
+        !editor.nodes.isDescendantOf(nodeId, editor.selection.focusedGroupId)
       ) {
         shouldExitFocusedGroup = true;
       }
 
-      return nodeId ? editor.getSelectionTargetNodeId(nodeId) : null;
+      return nodeId ? editor.nodes.getSelectionTargetId(nodeId) : null;
     })
     .filter((nodeId): nodeId is string => Boolean(nodeId))
     .filter((nodeId, index, values) => values.indexOf(nodeId) === index);

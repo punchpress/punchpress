@@ -45,19 +45,21 @@ describe("text font fallback", () => {
       style: "Regular",
     });
 
-    expect(new Editor().getDefaultFont()).toEqual(DEFAULT_LOCAL_FONT);
+    expect(new Editor().nodes.fonts.getDefault()).toEqual(DEFAULT_LOCAL_FONT);
   });
 
   test("keeps the bundled font available when local access is denied", () => {
     const editor = new Editor();
-    editor.setBundledFonts([DEFAULT_LOCAL_FONT]);
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.setBundled([DEFAULT_LOCAL_FONT]);
+    editor.nodes.fonts.applyLocalCatalog({
       error: "Local font access was denied.",
       fonts: [],
       state: "permission-denied",
     });
 
-    expect(editor.getFontAvailability(DEFAULT_LOCAL_FONT)).toBe("available");
+    expect(editor.nodes.fonts.getAvailability(DEFAULT_LOCAL_FONT)).toBe(
+      "available"
+    );
     expect(editor.availableFonts.map((font) => getLocalFontId(font))).toEqual([
       getLocalFontId(DEFAULT_LOCAL_FONT),
     ]);
@@ -65,16 +67,16 @@ describe("text font fallback", () => {
 
   test("does not let an unavailable legacy last-used font override the bundled default", () => {
     const editor = new Editor();
-    editor.setLastUsedFont({
+    editor.nodes.fonts.setLastUsed({
       family: "System UI",
       fullName: "System UI",
       postscriptName: "system-ui",
       style: "Regular",
     });
 
-    editor.setBundledFonts([DEFAULT_LOCAL_FONT]);
+    editor.nodes.fonts.setBundled([DEFAULT_LOCAL_FONT]);
 
-    expect(editor.getDefaultFont()).toEqual(DEFAULT_LOCAL_FONT);
+    expect(editor.nodes.fonts.getDefault()).toEqual(DEFAULT_LOCAL_FONT);
   });
 
   test("keeps unresolved fallback geometry ready for an explicit unavailable state", () => {
@@ -83,13 +85,15 @@ describe("text font fallback", () => {
 
     editor.getState().loadNodes([node]);
 
-    const geometry = editor.getNodeGeometry(node.id);
+    const geometry = editor.nodes.getGeometry(node.id);
 
     expect(geometry?.ready).toBe(false);
     expect(geometry?.guide?.kind).toBe("arch");
     expect(geometry?.bbox?.minY).toBe(-0.9 * node.fontSize);
     expect(geometry?.bbox?.maxY).toBe(0.1 * node.fontSize);
-    expect(editor.getTextFallbackPreview(node, geometry)).toMatchObject({
+    expect(
+      editor.nodes.fonts.getTextFallbackPreview(node, geometry)
+    ).toMatchObject({
       baselineOffset: -0.18 * node.fontSize,
       fontSize: node.fontSize,
       text: node.text,

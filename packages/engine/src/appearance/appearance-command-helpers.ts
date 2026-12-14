@@ -17,16 +17,16 @@ const getVectorAggregatePathNodes = (
   editor: Editor,
   nodeId: string
 ): PathNodeDocument[] => {
-  return editor
-    .getChildNodeIds(nodeId)
-    .map((childNodeId) => editor.getNode(childNodeId))
+  return editor.nodes
+    .getChildIds(nodeId)
+    .map((childNodeId) => editor.nodes.get(childNodeId))
     .filter((node): node is PathNodeDocument =>
       Boolean(node && node.type === "path")
     );
 };
 
 const isVectorAggregateSelection = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   return (
     node?.type === "vector" &&
@@ -47,7 +47,7 @@ export const getAppearanceTargetNodeIds = (
     }
 
     const targetNodeId = editor.getPathEditingTargetNodeId(nodeId) || nodeId;
-    const targetNode = editor.getNode(targetNodeId);
+    const targetNode = editor.nodes.get(targetNodeId);
 
     if (targetNode?.type === "vector") {
       return getVectorAggregatePathNodes(editor, targetNodeId).map(
@@ -77,7 +77,7 @@ export const updateLayers = (
   const nextById = new Map<string, Appearance>();
 
   for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
-    const appearance = getNodeAppearance(editor.getNode(nodeId));
+    const appearance = getNodeAppearance(editor.nodes.get(nodeId));
     const layers = appearance[slot.list];
 
     if (!isAppearanceLayerIndex(slot.index, layers.length)) {
@@ -107,7 +107,7 @@ export const updateAppearances = (
   const nextById = new Map<string, Appearance>();
 
   for (const nodeId of getAppearanceTargetNodeIds(editor, nodeIds)) {
-    const appearance = getNodeAppearance(editor.getNode(nodeId));
+    const appearance = getNodeAppearance(editor.nodes.get(nodeId));
     const next = update(appearance);
 
     if (next && next !== appearance) {
@@ -126,7 +126,7 @@ export const applyAppearances = (
     return false;
   }
 
-  editor.updateNodes([...nextById.keys()], (node: NodeDocument) => {
+  editor.nodes.updateMany([...nextById.keys()], (node: NodeDocument) => {
     return { appearance: nextById.get(node.id) };
   });
 
@@ -136,7 +136,7 @@ export const applyAppearances = (
 export const getRenderedPaintBox = (editor: Editor, nodeId: string) => {
   return (
     getRenderedAppearanceObject(editor, nodeId)?.paintBox ??
-    editor.getNodeRenderGeometry(nodeId)?.paintBox ??
+    editor.nodes.getRenderGeometry(nodeId)?.paintBox ??
     null
   );
 };

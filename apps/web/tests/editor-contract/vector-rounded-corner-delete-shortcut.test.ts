@@ -91,14 +91,14 @@ describe("vector rounded-corner delete shortcut", () => {
     });
     editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
 
-    const beforeDelete = JSON.stringify(editor.getNode(node.id));
+    const beforeDelete = JSON.stringify(editor.nodes.get(node.id));
     const result = pressDelete(editor);
 
     expect(result).toEqual({
       handled: true,
       prevented: true,
     });
-    expect(JSON.stringify(editor.getNode(node.id))).toBe(beforeDelete);
+    expect(JSON.stringify(editor.nodes.get(node.id))).toBe(beforeDelete);
     expect(editor.pathEditingPoint).toEqual({
       contourIndex: 0,
       segmentIndex: 0,

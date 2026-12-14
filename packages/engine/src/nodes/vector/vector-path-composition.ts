@@ -68,9 +68,9 @@ export const getVectorChildPathNodes = (
   editor: Editor,
   nodeId: string
 ): PathNodeDocument[] => {
-  return editor
-    .getChildNodeIds(nodeId)
-    .map((childNodeId: string) => editor.getNode(childNodeId))
+  return editor.nodes
+    .getChildIds(nodeId)
+    .map((childNodeId: string) => editor.nodes.get(childNodeId))
     .filter(
       (childNode: NodeDocument | null): childNode is PathNodeDocument =>
         childNode?.type === "path"

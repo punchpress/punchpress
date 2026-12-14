@@ -121,7 +121,8 @@ for (const [label, fillerCount] of [
       await loadDocument(page, createDocument(fillerCount));
 
       const placed = await page.evaluate(() => {
-        return window.__PUNCHPRESS_EDITOR__?.getRenderTree().placedNodeIds;
+        return window.__PUNCHPRESS_EDITOR__?.nodes.getRenderTree()
+          .placedNodeIds;
       });
 
       expect(placed?.includes("g")).toBe(fillerCount > 0);

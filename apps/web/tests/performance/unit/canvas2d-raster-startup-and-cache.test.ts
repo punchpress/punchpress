@@ -133,7 +133,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       const editor = new Editor({ rasterSurface });
       const frame = createFrameNode();
 
-      editor.insertNodes([
+      editor.nodes.insert([
         frame,
         {
           id: "empty-1",
@@ -174,7 +174,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       const editor = new Editor({ rasterSurface });
       const frame = createFrameNode();
 
-      editor.insertNodes([frame]);
+      editor.nodes.insert([frame]);
       editor.selection.select(frame.id);
       editor.setActiveTool("brush");
 
@@ -183,7 +183,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
         point: { x: 150, y: 150 },
       });
 
-      const imageNode = editor.nodes.find((node) => node.type === "image");
+      const imageNode = editor.nodes.all.find((node) => node.type === "image");
       expect(imageNode).toBeDefined();
       expect(counters[PERF_COUNTERS.rasterStrokeDabs] ?? 0).toBeGreaterThan(0);
       expect(counts.decodeImage).toBe(0);
@@ -203,7 +203,7 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       const editor = new Editor({ rasterSurface });
       const frame = createFrameNode();
 
-      editor.insertNodes([frame]);
+      editor.nodes.insert([frame]);
       editor.selection.select(frame.id);
       editor.setActiveTool("brush");
 
@@ -224,12 +224,12 @@ describe("Canvas2D raster cold-start and snapshot caching", () => {
       expect(counters[PERF_COUNTERS.rasterSurfaceEncodeCount]).toBe(1);
 
       // Adding a new empty layer does not mutate the painted layer's pixels.
-      editor.addEmptyLayer();
+      editor.nodes.addEmptyLayer();
       await editor.serializeDocumentAsync();
       expect(counts.encodeCanvas).toBe(1);
 
       // Painting another stroke on the raster layer invalidates the cache.
-      const rasterNode = editor.nodes.find((node) => node.type === "image");
+      const rasterNode = editor.nodes.all.find((node) => node.type === "image");
       expect(rasterNode).toBeDefined();
       if (!rasterNode) {
         return;

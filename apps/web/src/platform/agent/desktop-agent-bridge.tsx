@@ -70,7 +70,7 @@ const createDesktopAgentHost = (
     if (!agentTools) {
       throw new Error("Desktop agent tools are unavailable.");
     }
-    const frame = editor.getNode(frameId);
+    const frame = editor.nodes.get(frameId);
     let bytes: Uint8Array;
     if (format === "svg") {
       const svg = await editor.exportSelectedArtboardSvg(frameId);

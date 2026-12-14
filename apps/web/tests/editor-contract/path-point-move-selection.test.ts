@@ -113,7 +113,7 @@ describe("path point move selection", () => {
 
     expect(editor.moveSelectedPathPointsBy({ x: 24, y: 18 })).toBe(true);
 
-    const nextNode = editor.getNode(pathNode.id);
+    const nextNode = editor.nodes.get(pathNode.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after moving points.");
@@ -170,7 +170,7 @@ describe("path point move selection", () => {
       prevented: true,
     });
 
-    const nextNode = editor.getNode(pathNode.id);
+    const nextNode = editor.nodes.get(pathNode.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after nudging.");
@@ -214,7 +214,7 @@ describe("path point move selection", () => {
       prevented: true,
     });
 
-    const nextNode = editor.getNode(pathNode.id);
+    const nextNode = editor.nodes.get(pathNode.id);
 
     if (nextNode?.type !== "path") {
       throw new Error("Expected the path node to remain after nudging.");

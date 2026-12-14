@@ -121,7 +121,7 @@ describe("Pixel sampling races", () => {
     });
 
     session.complete({ dragDistancePx: 0, point: { x: 5, y: 5 } });
-    editor.updateNode("frame", (node) => ({ ...node, height: 30 }));
+    editor.nodes.update("frame", (node) => ({ ...node, height: 30 }));
     gates.get("a")?.open();
     await flushMicrotasks();
 

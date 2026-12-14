@@ -29,8 +29,8 @@ const vectorMask = (points: [number, number][], extra = {}) => ({
 });
 
 const points = (editor: Editor, nodeId: string) =>
-  editor
-    .getNode(nodeId)
+  editor.nodes
+    .get(nodeId)
     .vectorMask.contours[0].segments.map(({ point }) => [
       Math.round(point.x * 1000) / 1000,
       Math.round(point.y * 1000) / 1000,
@@ -133,11 +133,11 @@ describe("group masks follow the group", () => {
     editor.selection.transform.updateDrag(drag, { offset: { x: 7, y: 0 } });
     editor.selection.transform.endDrag(drag);
 
-    expect(editor.getNode("art").vectorMask.placement).toEqual(placement);
-    expect(editor.getNode("left").vectorMask.placement).toEqual([
+    expect(editor.nodes.get("art").vectorMask.placement).toEqual(placement);
+    expect(editor.nodes.get("left").vectorMask.placement).toEqual([
       1, 0, 0, 1, 7, 0,
     ]);
-    expect(editor.getNode("left").transform.x).toBe(7);
+    expect(editor.nodes.get("left").transform.x).toBe(7);
   });
 
   test("rotating a group turns its linked mask about the selection center", () => {
@@ -202,7 +202,7 @@ describe("resizes scale linked masks with the content", () => {
 
     editor.selection.transform.resizeFromCorner({ corner: "se", scale: 1.5 });
 
-    expect(editor.getNode("badge").width).toBe(60);
+    expect(editor.nodes.get("badge").width).toBe(60);
     expect(points(editor, "badge")).toEqual([
       [-30, -30],
       [30, -30],
@@ -269,7 +269,7 @@ describe("resizes scale linked masks with the content", () => {
 
     editor.selection.transform.resizeFromCorner({ corner: "se", scale: 2 });
 
-    expect(editor.getNode("left").baseWidth).toBe(20);
+    expect(editor.nodes.get("left").baseWidth).toBe(20);
     expect(editor.appearance.masks.getPixels("left")?.bounds).toEqual({
       height: 4,
       width: 4,
@@ -335,13 +335,13 @@ describe("moving an unlinked mask alone", () => {
     editor.selection.transform.updateDrag(drag, { offset: { x: 4, y: 6 } });
     editor.selection.transform.endDrag(drag);
 
-    expect(editor.getNode("photo").transform.x).toBe(0);
-    expect(editor.getNode("photo").vectorMask.placement).toEqual([
+    expect(editor.nodes.get("photo").transform.x).toBe(0);
+    expect(editor.nodes.get("photo").vectorMask.placement).toEqual([
       1, 0, 0, 1, 4, 6,
     ]);
 
     editor.history.undo();
-    expect(editor.getNode("photo").vectorMask.placement).toEqual([
+    expect(editor.nodes.get("photo").vectorMask.placement).toEqual([
       1, 0, 0, 1, 0, 0,
     ]);
   });
@@ -351,8 +351,8 @@ describe("moving an unlinked mask alone", () => {
 
     editor.selection.transform.moveBy({ x: 1, y: 0 });
 
-    expect(editor.getNode("photo").transform.x).toBe(0);
-    expect(editor.getNode("photo").vectorMask.placement).toEqual([
+    expect(editor.nodes.get("photo").transform.x).toBe(0);
+    expect(editor.nodes.get("photo").vectorMask.placement).toEqual([
       1, 0, 0, 1, 1, 0,
     ]);
   });

@@ -10,7 +10,9 @@ import { useElementSize } from "@/platform/use-element-size";
 export const NavigatorPanel = () => {
   const editor = useEditor();
   const ids = useEditorValue((e) =>
-    e.getChildNodeIds().filter((id: string) => e.isNodeEffectivelyVisible(id))
+    e.nodes
+      .getChildIds()
+      .filter((id: string) => e.nodes.isEffectivelyVisible(id))
   ) as string[];
   const zoom = useEditorViewportValue((e) => e.viewport.zoom);
   return (
@@ -110,8 +112,8 @@ const Overview = ({ ids }: { ids: string[] }) => {
       style={{ width: WIDTH, height: HEIGHT }}
     >
       {ids.map((id) => {
-        const node = editor.getNode(id);
-        const box = editor.getNodeWorldBounds(id);
+        const node = editor.nodes.get(id);
+        const box = editor.nodes.getWorldBounds(id);
         if (!box) {
           return null;
         }

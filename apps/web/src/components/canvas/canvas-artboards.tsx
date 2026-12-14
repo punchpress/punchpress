@@ -20,13 +20,13 @@ const MIN_LABEL_ZOOM = 0.01;
 const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
 
 const selectArtboardIds = (editor: Editor): string[] => {
-  const nodes = editor.nodes;
+  const nodes = editor.nodes.all;
   let artboardIds = artboardIdsByNodes.get(nodes);
 
   if (!artboardIds) {
     artboardIds = nodes
       .filter((node) => node.type === "artboard")
-      .filter((node) => editor.isNodeEffectivelyVisible(node.id))
+      .filter((node) => editor.nodes.isEffectivelyVisible(node.id))
       .map((node) => node.id);
     artboardIdsByNodes.set(nodes, artboardIds);
   }
@@ -35,8 +35,8 @@ const selectArtboardIds = (editor: Editor): string[] => {
 };
 
 const selectArtboard = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
-  const bounds = editor.getNodeRenderFrame(nodeId)?.bounds;
+  const node = editor.nodes.get(nodeId);
+  const bounds = editor.nodes.getRenderFrame(nodeId)?.bounds;
 
   if (!(node?.type === "artboard" && bounds)) {
     return null;
@@ -199,7 +199,7 @@ const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
     return null;
   }
 
-  const isTransparent = editor.isTransparentArtboardBackground(
+  const isTransparent = editor.nodes.isTransparentArtboardBackground(
     artboard.background
   );
 

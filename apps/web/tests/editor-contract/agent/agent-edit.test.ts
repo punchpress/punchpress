@@ -81,11 +81,11 @@ describe("agent edit", () => {
     });
 
     expect(value.created.sort()).toEqual(["art", "dot", "front", "title"]);
-    expect(editor.getNode("title").transform.x).toBe(3250);
-    expect(editor.getNode("title").appearance.fills[0].paint.color).toBe(
+    expect(editor.nodes.get("title").transform.x).toBe(3250);
+    expect(editor.nodes.get("title").appearance.fills[0].paint.color).toBe(
       "#ff0000"
     );
-    expect(editor.getNode("art").src.startsWith("data:image/png")).toBe(true);
+    expect(editor.nodes.get("art").src.startsWith("data:image/png")).toBe(true);
 
     const [frame] = (await call("read_nodes", { frame: "front" })).value;
     expect(frame.type).toBe("frame");
@@ -124,7 +124,7 @@ describe("agent edit", () => {
       ],
     });
 
-    expect(editor.getNode("art")).toMatchObject({
+    expect(editor.nodes.get("art")).toMatchObject({
       baseWidth: 1000,
       height: 200,
       pixelWidth: 2,
@@ -134,7 +134,7 @@ describe("agent edit", () => {
 
   test("agent writes stay off the person's undo history", async () => {
     const { call, editor } = setup();
-    editor.addShapeNode({ x: 0, y: 0 }, "star");
+    editor.nodes.addShape({ x: 0, y: 0 }, "star");
     const personShapeId = editor.selection.id;
 
     await call("edit", {
@@ -142,10 +142,10 @@ describe("agent edit", () => {
     });
     editor.history.undo();
 
-    expect(editor.getNode(personShapeId)).toBeFalsy();
-    expect(editor.getNode("f")).toBeTruthy();
+    expect(editor.nodes.get(personShapeId)).toBeFalsy();
+    expect(editor.nodes.get("f")).toBeTruthy();
     editor.history.redo();
-    expect(editor.getNode(personShapeId)).toBeTruthy();
+    expect(editor.nodes.get(personShapeId)).toBeTruthy();
   });
 
   test("a failing op applies nothing and names its index", async () => {
@@ -234,7 +234,7 @@ describe("agent edit", () => {
       ops: [{ op: "move", ids: ["b"], index: 0 }],
     });
     expect(moved.error).toBeUndefined();
-    expect(editor.getNode("b").parentId).toBe("grp");
+    expect(editor.nodes.get("b").parentId).toBe("grp");
 
     const deleted = await call("edit", {
       ops: [{ op: "delete", ids: ["f", "a"] }],
@@ -265,10 +265,10 @@ describe("agent edit", () => {
     });
 
     await call("edit", { ops: [{ op: "update", id: "a", x: 500 }] });
-    expect(editor.getNode("s").transform.x).toBe(600);
+    expect(editor.nodes.get("s").transform.x).toBe(600);
 
     await call("edit", { ops: [{ op: "move", ids: ["s"], parentId: "b" }] });
-    expect(editor.getNode("s")).toMatchObject({
+    expect(editor.nodes.get("s")).toMatchObject({
       parentId: "b",
       transform: { x: 600, y: 100 },
     });
@@ -321,7 +321,7 @@ describe("agent print artwork", () => {
       ],
     });
     expect(error).toBeUndefined();
-    expect(editor.getNode("title")).toMatchObject({
+    expect(editor.nodes.get("title")).toMatchObject({
       text: "Kaliki",
       effects: [
         { ...effects[0], blur: 0, enabled: true, opacity: 1 },
@@ -332,7 +332,7 @@ describe("agent print artwork", () => {
     await call("edit", {
       ops: [{ op: "update", id: "title", outline: null, effects: [] }],
     });
-    expect(editor.getNode("title")).toMatchObject({
+    expect(editor.nodes.get("title")).toMatchObject({
       effects: [],
       appearance: { strokes: [] },
     });
@@ -355,12 +355,12 @@ describe("agent print artwork", () => {
       ],
     });
     expect(error).toBeUndefined();
-    expect(editor.getNode("leaf")).toMatchObject({
+    expect(editor.nodes.get("leaf")).toMatchObject({
       type: "group",
       name: "Palm",
       parentId: "shirt",
     });
-    expect(editor.getNodeWorldBounds("leaf")).toMatchObject({
+    expect(editor.nodes.getWorldBounds("leaf")).toMatchObject({
       minX: 5050,
       minY: 160,
       maxX: 5150,
@@ -374,7 +374,7 @@ describe("agent print artwork", () => {
     await call("edit", {
       ops: [{ op: "update", id: path.id, fill: "#112233" }],
     });
-    expect(editor.getNode(path.id).appearance.fills[0].paint.color).toBe(
+    expect(editor.nodes.get(path.id).appearance.fills[0].paint.color).toBe(
       "#112233"
     );
   });
@@ -425,7 +425,7 @@ describe("agent print artwork", () => {
         ops: [{ op: "create", node: { type: "frame", id: "f" } }, op],
       });
       expect(error).toContain("Op 1");
-      expect(editor.getNode("f")).toBeFalsy();
+      expect(editor.nodes.get("f")).toBeFalsy();
     }
   });
 });

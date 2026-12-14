@@ -16,7 +16,10 @@ describe("Quick Mask pixel operations", () => {
     await settle();
 
     expect(log.masks).toEqual([]);
-    expect(editor.nodes.map((node) => node.id)).toEqual(["frame", "raster"]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual([
+      "frame",
+      "raster",
+    ]);
     expect(editor.pixelSelection.canRun("crop")).toBe(false);
     expect(editor.pixelSelection.crop()).toBe(false);
     expect(editor.pixelSelection.canRun("fill")).toBe(false);
@@ -32,7 +35,7 @@ describe("Quick Mask pixel operations", () => {
     pressKey(editor, "Delete");
     await settle();
 
-    expect(editor.getNode("raster")?.type).toBe("image");
+    expect(editor.nodes.get("raster")?.type).toBe("image");
   });
 
   test("leaving Quick Mask mid-stroke drops the stroke", () => {

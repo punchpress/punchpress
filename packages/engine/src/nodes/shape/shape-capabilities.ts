@@ -68,7 +68,7 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
   },
 
   getFrame: (editor, nodeId, node, surface) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return shapeNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
@@ -95,15 +95,15 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
       return null;
     }
 
-    return editor.getNodeGeometry(nodeId)?.bbox || getShapeNodeBounds(node);
+    return editor.nodes.getGeometry(nodeId)?.bbox || getShapeNodeBounds(node);
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   },
 
   getHitBounds: (editor, nodeId, node) => {
-    return editor.getNodeGeometry(nodeId)?.bbox || getShapeNodeBounds(node);
+    return editor.nodes.getGeometry(nodeId)?.bbox || getShapeNodeBounds(node);
   },
 
   getEditCapabilities: (_, __, node) => ({

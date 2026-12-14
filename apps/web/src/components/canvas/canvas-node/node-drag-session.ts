@@ -22,7 +22,7 @@ export const startCanvasNodeDragSession = ({
 }) => {
   event.preventDefault();
   event.stopPropagation();
-  const dragNodeId = editor.getSelectionTargetNodeId(nodeId) || nodeId;
+  const dragNodeId = editor.nodes.getSelectionTargetId(nodeId) || nodeId;
   const dragNodeIds =
     isSelectionTargetSelected && editor.selection.ids.length > 1
       ? [...editor.selection.ids]

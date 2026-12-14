@@ -358,7 +358,7 @@ test(
     );
     const importedGroup = getImportedGroup(dump);
     const translucentNode = await page.evaluate(() => {
-      return window.__PUNCHPRESS_EDITOR__?.nodes?.find((node) => {
+      return window.__PUNCHPRESS_EDITOR__?.nodes.all?.find((node) => {
         return node.opacity === 0.3;
       });
     });
@@ -368,7 +368,7 @@ test(
 
     await page.evaluate((nodeId) => {
       if (nodeId) {
-        window.__PUNCHPRESS_EDITOR__?.updateNode(nodeId, { opacity: 0.4 });
+        window.__PUNCHPRESS_EDITOR__?.nodes.update(nodeId, { opacity: 0.4 });
       }
     }, importedGroup?.id);
 
@@ -764,7 +764,7 @@ test(
     expect(hiddenPath).toBeTruthy();
 
     await page.evaluate((nodeId) => {
-      window.__PUNCHPRESS_EDITOR__?.toggleVisibility(nodeId);
+      window.__PUNCHPRESS_EDITOR__?.nodes.toggleVisibility(nodeId);
     }, hiddenPath?.id);
 
     await expect
@@ -898,7 +898,7 @@ test(
         ...fillerNodes,
       ];
 
-      editor.insertNodes(nodes);
+      editor.nodes.insert(nodes);
       editor.selection.set(["imported-svg"]);
 
       return editor.getDebugDump();
@@ -1157,7 +1157,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate((nodeId) => {
-          return window.__PUNCHPRESS_EDITOR__?.getNode(nodeId)?.transform
+          return window.__PUNCHPRESS_EDITOR__?.nodes.get(nodeId)?.transform
             ?.scaleX;
         }, firstPath.id);
       })
@@ -1500,7 +1500,7 @@ test(
   async ({ page }) => {
     await gotoEditor(page);
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.addVectorNode({
+      window.__PUNCHPRESS_EDITOR__?.nodes.addVector({
         x: 120,
         y: 120,
       });

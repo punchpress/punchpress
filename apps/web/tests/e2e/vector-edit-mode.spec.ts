@@ -276,8 +276,8 @@ const getPathLocalPointClientPoint = async (page, nodeId, localPoint) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const host = editor?.hostRef;
       const viewer = editor?.viewerRef;
-      const node = editor?.getNode(currentNodeId);
-      const bbox = editor?.getNodeRenderGeometry(currentNodeId)?.bbox;
+      const node = editor?.nodes.get(currentNodeId);
+      const bbox = editor?.nodes.getRenderGeometry(currentNodeId)?.bbox;
 
       if (!(editor && host && viewer && node && bbox && point)) {
         return null;

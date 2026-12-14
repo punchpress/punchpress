@@ -71,7 +71,7 @@ export const handleEditingShortcutKeyDown = (
     }
 
     event.preventDefault();
-    editor.duplicate();
+    editor.nodes.duplicate();
     return true;
   }
 
@@ -146,11 +146,11 @@ export const handleCanvasShortcutKeyDown = (
     event.preventDefault();
 
     if (event.shiftKey) {
-      editor.ungroup();
+      editor.nodes.ungroup();
       return true;
     }
 
-    editor.groupSelected();
+    editor.nodes.group();
     return true;
   }
 
@@ -166,7 +166,7 @@ export const handleCanvasShortcutKeyDown = (
 
   if ((event.metaKey || event.ctrlKey) && event.shiftKey && key === "n") {
     event.preventDefault();
-    editor.addEmptyLayer();
+    editor.nodes.addEmptyLayer();
     return true;
   }
 
@@ -202,7 +202,7 @@ export const handleCanvasShortcutKeyDown = (
     }
 
     event.preventDefault();
-    editor.sendToBack();
+    editor.nodes.sendToBack();
     return true;
   }
 
@@ -212,7 +212,7 @@ export const handleCanvasShortcutKeyDown = (
     }
 
     event.preventDefault();
-    editor.bringToFront();
+    editor.nodes.bringToFront();
     return true;
   }
 

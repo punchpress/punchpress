@@ -19,7 +19,7 @@ describe("SVG dual-layer recipe round-trip", () => {
   test("exportDocument emits top-of-file comment and inline punch:* attrs without legacy metadata blob", async () => {
     const editor = new Editor();
     editor.setNextShapeKind("star");
-    editor.addShapeNode({ x: 480, y: 360 });
+    editor.nodes.addShape({ x: 480, y: 360 });
 
     const svg = await editor.exportDocument();
 
@@ -39,15 +39,15 @@ describe("SVG dual-layer recipe round-trip", () => {
   test("text node with special XML characters and newlines round-trips without corruption", async () => {
     const editor = new Editor();
     const originalText = 'Hello & <world> "quoted"\nSecond line\tTabbed';
-    editor.addTextNode({ x: 300, y: 200 });
-    const textNodeId = editor.nodes[0].id;
-    editor.updateNode(textNodeId, { text: originalText });
+    editor.nodes.addText({ x: 300, y: 200 });
+    const textNodeId = editor.nodes.all[0].id;
+    editor.nodes.update(textNodeId, { text: originalText });
 
     const svg = await editor.saveDocumentSvgAsync();
     const reopened = new Editor();
     await reopened.loadSvgDocument(svg);
 
-    const restored = reopened.getNode(textNodeId);
+    const restored = reopened.nodes.get(textNodeId);
     expect(restored?.type).toBe("text");
     expect(restored?.type === "text" ? restored.text : null).toBe(originalText);
   });

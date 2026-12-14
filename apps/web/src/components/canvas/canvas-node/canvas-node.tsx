@@ -24,7 +24,7 @@ const CanvasNodeShell = ({
   const editor = useEditor();
   const { contextMenuNodeId, isSelectionTargetSelected } = useEditorValue(
     (editor) => {
-      const targetNodeId = editor.getSelectionTargetNodeId(nodeId) || nodeId;
+      const targetNodeId = editor.nodes.getSelectionTargetId(nodeId) || nodeId;
 
       return {
         contextMenuNodeId: targetNodeId,
@@ -33,7 +33,7 @@ const CanvasNodeShell = ({
     }
   );
   const rasterHitArea = useEditorValue((editor) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const writableBounds = editor.raster.getWritableBounds(nodeId);
 
     if (!(node?.type === "image" && writableBounds)) {
@@ -62,7 +62,7 @@ const CanvasNodeShell = ({
         data-node-id={nodeId}
         data-selected={isSelectionTargetSelected ? "true" : "false"}
         ref={(element) => {
-          editor.registerNodeElement(nodeId, element);
+          editor.nodes.registerElement(nodeId, element);
         }}
         style={{
           transformOrigin: "center center",
@@ -116,7 +116,7 @@ const CanvasNodeShell = ({
               }
 
               const hoverTargetNodeId =
-                editor.getSelectionTargetNodeId(nodeId) || nodeId;
+                editor.nodes.getSelectionTargetId(nodeId) || nodeId;
 
               if (editor.selection.hoveredNodeId !== hoverTargetNodeId) {
                 return;
@@ -158,7 +158,7 @@ const CanvasNodeShell = ({
 
 const CanvasNodeComponent = ({ nodeId }: { nodeId: string }) => {
   const nodeExists = useEditorValue((editor) => {
-    return Boolean(editor.getNode(nodeId));
+    return Boolean(editor.nodes.get(nodeId));
   });
 
   if (!nodeExists) {

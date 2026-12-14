@@ -19,17 +19,17 @@ export const findFrameAt = (
   const center = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
 
   return (
-    [...editor.nodes]
+    [...editor.nodes.all]
       .reverse()
       .find((node: NodeDocument): node is ArtboardNodeDocument => {
         if (
           node.type !== "artboard" ||
-          !editor.isNodeEffectivelyVisible(node.id)
+          !editor.nodes.isEffectivelyVisible(node.id)
         ) {
           return false;
         }
 
-        const bounds = editor.getNodeWorldBounds(node.id);
+        const bounds = editor.nodes.getWorldBounds(node.id);
         return Boolean(
           bounds &&
           center.x >= bounds.minX &&
@@ -46,22 +46,22 @@ export const fromFrameLocal = (editor: Editor, frameId: string | undefined) => {
     return { x: 0, y: 0 };
   }
 
-  const frame = editor.getNode(frameId);
+  const frame = editor.nodes.get(frameId);
   const bounds =
-    frame?.type === "artboard" ? editor.getNodeWorldBounds(frameId) : null;
+    frame?.type === "artboard" ? editor.nodes.getWorldBounds(frameId) : null;
 
   return bounds ? { x: bounds.minX, y: bounds.minY } : null;
 };
 
 export const toFrameSummary = (editor: Editor, frame: { id: string }) => {
-  const bounds = editor.getNodeWorldBounds(frame.id);
+  const bounds = editor.nodes.getWorldBounds(frame.id);
 
   return {
     bounds: bounds
       ? { h: bounds.height, w: bounds.width, x: bounds.minX, y: bounds.minY }
       : null,
     id: frame.id,
-    name: editor.getLayerRow(frame.id)?.label ?? frame.id,
+    name: editor.nodes.getLayerRow(frame.id)?.label ?? frame.id,
   };
 };
 

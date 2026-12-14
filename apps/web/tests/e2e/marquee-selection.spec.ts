@@ -899,7 +899,7 @@ test(
     const vectorId = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor.addVectorNode({ x: 320, y: 260 });
+      editor.nodes.addVector({ x: 320, y: 260 });
       const nodeId = editor.selection.ids[0];
       editor.selection.clear();
 
@@ -1061,7 +1061,7 @@ test(
     await expect
       .poll(() => {
         return page.evaluate(() => {
-          const node = window.__PUNCHPRESS_EDITOR__?.getNode("nested-path-a");
+          const node = window.__PUNCHPRESS_EDITOR__?.nodes.get("nested-path-a");
           const contour = node?.contours?.[0];
 
           return contour?.segments?.[0]?.point || null;

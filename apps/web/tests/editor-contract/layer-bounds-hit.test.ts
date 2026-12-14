@@ -74,7 +74,7 @@ const createSquareBehind = ({ filled }: { filled: boolean }) => ({
 const loadScene = (nodes: unknown[]) => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...FONT, id: "arialmt" }],
     state: "ready",
@@ -91,7 +91,7 @@ const loadScene = (nodes: unknown[]) => {
 
 // The middle of the space between the two letters.
 const getWordGapPoint = (editor: Editor) => {
-  const transform = editor.getNodeGeometry("text")?.paths[1]?.transform;
+  const transform = editor.nodes.getGeometry("text")?.paths[1]?.transform;
   const spaceX = Number.parseFloat(transform?.match(TRANSLATE_X_REGEX)?.[1]);
 
   if (Number.isNaN(spaceX)) {
@@ -106,7 +106,7 @@ describe("layer bounds hits", () => {
     const editor = loadScene([createTextNode()]);
     const gap = getWordGapPoint(editor);
 
-    expect(editor.hitTestNodePoint("text", gap)).toBe(false);
+    expect(editor.nodes.hitTestPoint("text", gap)).toBe(false);
     expect(editor.selection.getBoundsNodeIdAtPoint(gap)).toBe("text");
     expect(editor.selection.getBoundsNodeIdAtPoint({ x: 0, y: 0 })).toBeNull();
   });
@@ -118,7 +118,7 @@ describe("layer bounds hits", () => {
     ]);
     const insideSquare = { x: 500, y: 600 };
 
-    expect(editor.hitTestNodePoint("square", insideSquare)).toBe(false);
+    expect(editor.nodes.hitTestPoint("square", insideSquare)).toBe(false);
     expect(editor.selection.getBoundsNodeIdAtPoint(insideSquare)).toBe(
       "square"
     );

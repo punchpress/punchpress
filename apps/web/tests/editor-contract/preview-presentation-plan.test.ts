@@ -131,7 +131,7 @@ describe("preview presentation plan", () => {
   test("a whole-group drag moves one layer and carries everything beneath it", () => {
     const editor = loadStackScene();
     const session = dragSelection(editor, ["s0"]);
-    const plan = editor.getPreviewPresentationPlan();
+    const plan = editor.nodes.getPreviewPresentationPlan();
 
     expect(describeTargets(plan)).toEqual(["layer:s0"]);
     expect([...plan.carriedLayerIds].sort()).toEqual(["s0", "s0-1", "s0-2"]);
@@ -143,7 +143,7 @@ describe("preview presentation plan", () => {
 
   test("a requested group inside another requested group is not a second root", () => {
     const editor = loadStackScene();
-    const plan = editor.getPreviewPresentationPlan(
+    const plan = editor.nodes.getPreviewPresentationPlan(
       move(["s0", "s0-2"], ["a", "b", "c"])
     );
 
@@ -153,7 +153,7 @@ describe("preview presentation plan", () => {
   test("mixed group and leaf roots resolve to disjoint targets in paint order", () => {
     const editor = loadStackScene();
     const session = dragSelection(editor, ["g", "f", "s0", "s1"]);
-    const plan = editor.getPreviewPresentationPlan();
+    const plan = editor.nodes.getPreviewPresentationPlan();
 
     expect(describeTargets(plan)).toEqual([
       "layer:s0",
@@ -179,11 +179,13 @@ describe("preview presentation plan", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["s0"], ["a", "b"]))
+        editor.nodes.getPreviewPresentationPlan(move(["s0"], ["a", "b"]))
       )
     ).toEqual(["layer:s0-2"]);
 
-    const leafOnly = editor.getPreviewPresentationPlan(move(["s0"], ["a"]));
+    const leafOnly = editor.nodes.getPreviewPresentationPlan(
+      move(["s0"], ["a"])
+    );
 
     expect(describeTargets(leafOnly)).toEqual(["shell:a"]);
     // Every stationary ancestor of the moving shell re-filters.
@@ -200,7 +202,7 @@ describe("preview presentation plan", () => {
     const editor = loadStackScene();
     const session = dragSelection(editor, ["a", "b"]);
 
-    expect(describeTargets(editor.getPreviewPresentationPlan())).toEqual([
+    expect(describeTargets(editor.nodes.getPreviewPresentationPlan())).toEqual([
       "shell:a",
       "shell:b",
     ]);
@@ -211,11 +213,11 @@ describe("preview presentation plan", () => {
   test("hidden content does not block a group root", () => {
     const editor = loadStackScene();
 
-    editor.updateNode("b", { visible: false });
+    editor.nodes.update("b", { visible: false });
 
     const session = dragSelection(editor, ["s0"]);
 
-    expect(describeTargets(editor.getPreviewPresentationPlan())).toEqual([
+    expect(describeTargets(editor.nodes.getPreviewPresentationPlan())).toEqual([
       "layer:s0",
     ]);
 
@@ -226,7 +228,7 @@ describe("preview presentation plan", () => {
     const editor = loadStackScene();
     const artboardDrag = dragSelection(editor, ["art"]);
 
-    expect(describeTargets(editor.getPreviewPresentationPlan())).toEqual([
+    expect(describeTargets(editor.nodes.getPreviewPresentationPlan())).toEqual([
       "layer:art",
     ]);
 
@@ -234,7 +236,7 @@ describe("preview presentation plan", () => {
 
     const contentsDrag = dragSelection(editor, ["s0", "s1", "f"]);
 
-    expect(describeTargets(editor.getPreviewPresentationPlan())).toEqual([
+    expect(describeTargets(editor.nodes.getPreviewPresentationPlan())).toEqual([
       "layer:s0",
       "layer:s1",
       "shell:f",
@@ -249,7 +251,7 @@ describe("preview presentation plan", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           ...membership,
           resize: { anchorCanvas: { x: 0, y: 0 }, scale: 2 },
         })
@@ -257,7 +259,7 @@ describe("preview presentation plan", () => {
     ).toEqual(["shell:a", "shell:b", "shell:c"]);
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan({
+        editor.nodes.getPreviewPresentationPlan({
           ...membership,
           rotate: { centerCanvas: { x: 0, y: 0 }, deltaRotation: 30 },
         })
@@ -281,19 +283,21 @@ describe("preview presentation plan", () => {
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["g"], ["p1", "p2", "x"]))
+        editor.nodes.getPreviewPresentationPlan(move(["g"], ["p1", "p2", "x"]))
       )
     ).toEqual(["layer:g"]);
     // A partial child selection does not stand in for the whole vector.
     expect(
-      describeTargets(editor.getPreviewPresentationPlan(move(["p1"], ["p1"])))
+      describeTargets(
+        editor.nodes.getPreviewPresentationPlan(move(["p1"], ["p1"]))
+      )
     ).toEqual([]);
 
     editor.startPathEditing("v");
 
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["g"], ["p1", "p2", "x"]))
+        editor.nodes.getPreviewPresentationPlan(move(["g"], ["p1", "p2", "x"]))
       )
     ).toEqual(["shell:x"]);
   });
@@ -317,10 +321,10 @@ describe("preview presentation plan", () => {
     const leafIds = leaves.map((leaf) => leaf.id);
 
     // Unfocused, `outer` is one dense surface; its layer carries it.
-    expect(editor.getRenderTree().placedNodeIds).toEqual(["outer", "y"]);
+    expect(editor.nodes.getRenderTree().placedNodeIds).toEqual(["outer", "y"]);
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(
+        editor.nodes.getPreviewPresentationPlan(
           move(["outer", "y"], [...leafIds, "x", "y"])
         )
       )
@@ -328,129 +332,139 @@ describe("preview presentation plan", () => {
     // Selections inside a collapsed surface never move the whole surface.
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["inner"], leafIds))
+        editor.nodes.getPreviewPresentationPlan(move(["inner"], leafIds))
       )
     ).toEqual([]);
 
     editor.getState().setFocusedGroupId("outer");
 
-    expect(editor.getRenderTree().placedNodeIds).toEqual(["inner", "x", "y"]);
+    expect(editor.nodes.getRenderTree().placedNodeIds).toEqual([
+      "inner",
+      "x",
+      "y",
+    ]);
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["outer"], [...leafIds, "x"]))
+        editor.nodes.getPreviewPresentationPlan(
+          move(["outer"], [...leafIds, "x"])
+        )
       )
     ).toEqual(["layer:outer"]);
     expect(
       describeTargets(
-        editor.getPreviewPresentationPlan(move(["outer"], ["l0", "x"]))
+        editor.nodes.getPreviewPresentationPlan(move(["outer"], ["l0", "x"]))
       )
     ).toEqual(["shell:x"]);
   });
 
   test("delta-only updates reuse one plan; representation and membership changes rebuild it", () => {
     const editor = loadStackScene();
-    const tree = editor.getRenderTree();
+    const tree = editor.nodes.getRenderTree();
     const session = dragSelection(editor, ["s0", "s1"]);
-    const first = editor.getPreviewPresentationPlan();
+    const first = editor.nodes.getPreviewPresentationPlan();
 
     editor.selection.transform.updateDrag(session, { delta: { x: 1, y: 0 } });
 
-    expect(editor.getPreviewPresentationPlan()).toBe(first);
-    expect(editor.getRenderTree()).toBe(tree);
+    expect(editor.nodes.getPreviewPresentationPlan()).toBe(first);
+    expect(editor.nodes.getRenderTree()).toBe(tree);
 
     editor.selection.transform.endDrag(session, { cancel: true });
 
     const preview = move(["s0"], ["a", "b", "c"]);
-    const warmed = editor.getPreviewPresentationPlan(preview);
+    const warmed = editor.nodes.getPreviewPresentationPlan(preview);
 
-    expect(editor.getPreviewPresentationPlan({ ...preview })).toBe(warmed);
+    expect(editor.nodes.getPreviewPresentationPlan({ ...preview })).toBe(
+      warmed
+    );
 
-    editor.updateNode("c", { visible: false });
+    editor.nodes.update("c", { visible: false });
 
-    const hidden = editor.getPreviewPresentationPlan(preview);
+    const hidden = editor.nodes.getPreviewPresentationPlan(preview);
 
     expect(hidden).not.toBe(warmed);
     expect([...hidden.movedPlacedNodeIds].sort()).toEqual(["a", "b"]);
 
     // `f` joins s0-2 uncommitted, so s0-2 can no longer move as a layer.
-    editor.moveNodeToParent("f", "s0-2");
+    editor.nodes.moveToParent("f", "s0-2");
 
-    expect(describeTargets(editor.getPreviewPresentationPlan(preview))).toEqual(
-      ["shell:a", "shell:b"]
-    );
+    expect(
+      describeTargets(editor.nodes.getPreviewPresentationPlan(preview))
+    ).toEqual(["shell:a", "shell:b"]);
 
     editor.history.undo();
     editor.getState().setFocusedGroupId("s0");
 
-    expect(editor.getPreviewPresentationPlan(preview)).not.toBe(hidden);
+    expect(editor.nodes.getPreviewPresentationPlan(preview)).not.toBe(hidden);
   });
 
   test("carried effects keep their identity; stationary ancestors widen once per step", () => {
     const editor = loadStackScene();
-    const items = editor.getRenderTree().items;
+    const items = editor.nodes.getRenderTree().items;
     const s0 = findLayer(items, "s0")?.effects ?? null;
     const s01 = findLayer(items, "s0-1")?.effects ?? null;
     const preview = move(["s0"], ["a", "b", "c"]);
 
     editor.selection.preview.setDrag(preview);
 
-    expect(editor.getLayerPreviewEffects("s0", s0)).toBe(s0);
-    expect(editor.getLayerPreviewEffects("s0-1", s01)).toBe(s01);
+    expect(editor.nodes.getLayerPreviewEffects("s0", s0)).toBe(s0);
+    expect(editor.nodes.getLayerPreviewEffects("s0-1", s01)).toBe(s01);
 
     // Moving only `a` leaves s0 and s0-1 stationary with moving content.
     const leafMove = move(["a"], ["a"]);
 
     editor.selection.preview.setDrag(leafMove);
 
-    const widened = editor.getLayerPreviewEffects("s0", s0);
+    const widened = editor.nodes.getLayerPreviewEffects("s0", s0);
 
     expect(widened).not.toBe(s0);
     expect(widened?.ink.maxX).toBe((s0?.ink.maxX ?? 0) + 512);
 
     editor.selection.preview.setDrag({ ...leafMove, delta: { x: 20, y: 5 } });
 
-    expect(editor.getLayerPreviewEffects("s0", s0)).toBe(widened);
+    expect(editor.nodes.getLayerPreviewEffects("s0", s0)).toBe(widened);
 
     editor.selection.preview.setDrag(null);
 
-    expect(editor.getLayerPreviewEffects("s0", s0)).toBe(s0);
+    expect(editor.nodes.getLayerPreviewEffects("s0", s0)).toBe(s0);
   });
 
   test("commit moves every leaf once in one undo step; cancel leaves no step", () => {
     const editor = loadStackScene();
-    const nodesBefore = editor.nodes;
+    const nodesBefore = editor.nodes.all;
     const cancelled = dragSelection(editor, ["s0"]);
 
     editor.selection.transform.updateDrag(cancelled, {
       delta: { x: 30, y: 0 },
     });
 
-    expect(editor.nodes).toBe(nodesBefore);
+    expect(editor.nodes.all).toBe(nodesBefore);
 
     editor.selection.transform.endDrag(cancelled, { cancel: true });
 
-    expect(editor.nodes).toEqual(nodesBefore);
+    expect(editor.nodes.all).toEqual(nodesBefore);
     expect(editor.history.undo()).toBeFalsy();
 
-    const nodesBeforeCommit = editor.nodes;
+    const nodesBeforeCommit = editor.nodes.all;
     const committed = dragSelection(editor, ["s0"]);
 
     editor.selection.transform.updateDrag(committed, {
       delta: { x: 30, y: 0 },
     });
 
-    expect(editor.nodes).toBe(nodesBeforeCommit);
+    expect(editor.nodes.all).toBe(nodesBeforeCommit);
 
     editor.selection.transform.endDrag(committed);
 
     expect(editor.selection.preview.drag).toBeNull();
     expect(
-      ["a", "b", "c", "d"].map((nodeId) => editor.getNode(nodeId)?.transform.x)
+      ["a", "b", "c", "d"].map(
+        (nodeId) => editor.nodes.get(nodeId)?.transform.x
+      )
     ).toEqual([140, 240, 340, 100]);
 
     editor.history.undo();
 
-    expect(editor.getNode("a")?.transform.x).toBe(100);
+    expect(editor.nodes.get("a")?.transform.x).toBe(100);
     expect(editor.history.undo()).toBeFalsy();
   });
 
@@ -466,9 +480,10 @@ describe("preview presentation plan", () => {
         { ...createDefaultPathNode("v"), id: "p2" },
       ] as never);
 
-    const layer = findLayer(editor.getRenderTree().items, "g")?.effects ?? null;
+    const layer =
+      findLayer(editor.nodes.getRenderTree().items, "g")?.effects ?? null;
     const preview = { ...move(["p1"], ["p1"]), delta: { x: 900, y: 0 } };
-    const plan = editor.getPreviewPresentationPlan(preview);
+    const plan = editor.nodes.getPreviewPresentationPlan(preview);
 
     // The contour moves inside the vector shell, so nothing is placed...
     expect(plan.targets).toEqual([]);
@@ -478,7 +493,7 @@ describe("preview presentation plan", () => {
     editor.selection.preview.setDrag(preview);
 
     expect(
-      editor.getLayerPreviewEffects("g", layer)?.ink.maxX
+      editor.nodes.getLayerPreviewEffects("g", layer)?.ink.maxX
     ).toBeGreaterThanOrEqual((layer?.ink.maxX ?? 0) + 900);
 
     editor.selection.preview.setDrag(null);
@@ -487,7 +502,7 @@ describe("preview presentation plan", () => {
   test("resize ticks with rebuilt membership collections reuse one plan", () => {
     const editor = loadStackScene();
     const tick = (scale: number) => {
-      return editor.getPreviewPresentationPlan({
+      return editor.nodes.getPreviewPresentationPlan({
         effectiveNodeIdSet: new Set(["a", "b", "c"]),
         nodeIdSet: new Set(["s0", "a", "b", "c"]),
         nodeIds: ["s0"],
@@ -499,7 +514,7 @@ describe("preview presentation plan", () => {
     expect(tick(1.2)).toBe(first);
     expect(tick(1.3)).toBe(first);
     expect(
-      editor.getPreviewPresentationPlan({
+      editor.nodes.getPreviewPresentationPlan({
         effectiveNodeIdSet: new Set(["a", "b"]),
         nodeIds: ["s0"],
         resize: { anchorCanvas: { x: 0, y: 0 }, scale: 1.3 },

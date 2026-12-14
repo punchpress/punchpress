@@ -47,7 +47,7 @@ export const createVectorCornerRadiusDragController = ({
   pathPoint,
   selectedPoints,
 }: CreateVectorCornerRadiusDragControllerOptions) => {
-  const dragStartSession = editor.getEditablePathSession(nodeId);
+  const dragStartSession = editor.nodes.getEditablePathSession(nodeId);
   const dragStartContours = dragStartSession?.contours || contours;
   let didChange = false;
   let didStartDrag = false;
@@ -109,7 +109,7 @@ export const createVectorCornerRadiusDragController = ({
       return;
     }
 
-    if (editor.getNode(nodeId)?.type === "shape") {
+    if (editor.nodes.get(nodeId)?.type === "shape") {
       if (editor.setPathCornerRadius(nextCornerRadius, nodeId)) {
         didChange = true;
       }
@@ -141,7 +141,7 @@ export const createVectorCornerRadiusDragController = ({
     clientPoint: VectorPoint2D,
     canvasPoint: VectorPoint2D
   ) => {
-    const nextSession = editor.getEditablePathSession(nodeId);
+    const nextSession = editor.nodes.getEditablePathSession(nodeId);
 
     if (nextSession?.backend !== "vector-path") {
       return;

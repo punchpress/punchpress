@@ -194,7 +194,9 @@ const waitForGeometryReady = async (
 ) => {
   const timeoutAt = performance.now() + 8000;
   const getPendingIds = () =>
-    nodeIds.filter((nodeId) => editor.getNodeGeometry(nodeId)?.ready !== true);
+    nodeIds.filter(
+      (nodeId) => editor.nodes.getGeometry(nodeId)?.ready !== true
+    );
 
   while (getPendingIds().length > 0) {
     const now = await waitForFrame();

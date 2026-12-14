@@ -103,7 +103,7 @@ const handleSelectionCommand = (
   }
 
   if (command.action === "delete-selected") {
-    editor.deleteSelected();
+    editor.nodes.deleteSelected();
     return true;
   }
 

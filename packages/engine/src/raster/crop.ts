@@ -22,7 +22,7 @@ export const startRasterCrop = (
   editor: Editor,
   nodeId: string | null = editor.selection.id
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const target = getContentRasterTargetState(editor, { tool: "brush" });
 
   if (!(
@@ -63,7 +63,7 @@ export const updateRasterCrop = (editor: Editor, rect: RasterCropRect) => {
 
 export const commitRasterCrop = (editor: Editor) => {
   const session = editor.getState().rasterCropSession;
-  const node = session ? editor.getNode(session.nodeId) : null;
+  const node = session ? editor.nodes.get(session.nodeId) : null;
 
   if (!session) {
     return false;
@@ -113,7 +113,7 @@ export const cancelRasterCrop = (editor: Editor) => {
 
 export const getRasterCropPreviewNode = (editor: Editor) => {
   const session = editor.getState().rasterCropSession;
-  const node = session ? editor.getNode(session.nodeId) : null;
+  const node = session ? editor.nodes.get(session.nodeId) : null;
 
   return session && node?.type === "image"
     ? getCroppedImageNode(node, session.rect)

@@ -92,7 +92,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
       const targetNodeId = this.getPathEditingEntryNodeId(
         nodeId === undefined ? this.selection.id : nodeId
       );
-      return Boolean(this.getNodeEditCapabilities(targetNodeId)?.canEditPath);
+      return Boolean(this.nodes.getEditCapabilities(targetNodeId)?.canEditPath);
     },
 
     canStartPathEditing(nodeId) {
@@ -100,7 +100,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
         nodeId === undefined ? this.selection.id : nodeId
       );
       return Boolean(
-        this.getNodeEditCapabilities(targetNodeId)?.requiresPathEditing
+        this.nodes.getEditCapabilities(targetNodeId)?.requiresPathEditing
       );
     },
 
@@ -113,7 +113,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
     },
 
     getPathEditingTargetNodeId(nodeId) {
-      const node = this.getNode(
+      const node = this.nodes.get(
         nodeId === undefined ? this.selection.id : nodeId
       );
 
@@ -130,7 +130,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
 
     getPathEditingEntryNodeId(nodeId) {
       const resolvedNodeId = nodeId === undefined ? this.selection.id : nodeId;
-      const node = this.getNode(resolvedNodeId);
+      const node = this.nodes.get(resolvedNodeId);
 
       if (node?.type === "vector") {
         return getVectorPathEditingChildId(this, node.id) || node.id;
@@ -146,7 +146,7 @@ export const editorPathEditingSlice: EditorPathEditingSlice & ThisType<Editor> =
         return null;
       }
 
-      return this.getSelectionTargetNodeId(resolvedNodeId) || resolvedNodeId;
+      return this.nodes.getSelectionTargetId(resolvedNodeId) || resolvedNodeId;
     },
 
     sharesPathEditingVisualOwner(nodeId, otherNodeId) {

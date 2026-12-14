@@ -47,8 +47,8 @@ export const getNode = (
   }
 
   return (
-    editor.nodeTree?.getNode(editor.nodes, nodeId) ||
-    editor.nodes.find((node: NodeDocument) => node.id === nodeId) ||
+    editor.nodeTree?.getNode(editor.nodes.all, nodeId) ||
+    editor.nodes.all.find((node: NodeDocument) => node.id === nodeId) ||
     null
   );
 };
@@ -65,18 +65,19 @@ const isNodeEffectivelyVisible = (
     return true;
   }
 
-  return isNodeEffectivelyVisible(editor, editor.getNode(node.parentId));
+  return isNodeEffectivelyVisible(editor, editor.nodes.get(node.parentId));
 };
 
 const getGeneratedLayerLabelIndex = (editor: Editor, node: NodeDocument) => {
   return (
-    editor.nodeTree?.getGeneratedLayerLabelIndex(editor.nodes, node.id) || 1
+    editor.nodeTree?.getGeneratedLayerLabelIndex(editor.nodes.all, node.id) || 1
   );
 };
 
 export const getLayerRow = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
-  const layerMeta = editor.nodeTree?.getLayerMeta(editor.nodes, nodeId) || null;
+  const node = editor.nodes.get(nodeId);
+  const layerMeta =
+    editor.nodeTree?.getLayerMeta(editor.nodes.all, nodeId) || null;
 
   if (!(node && layerMeta)) {
     return null;
@@ -114,7 +115,7 @@ export const getLayerRow = (editor: Editor, nodeId: string) => {
     isFrontmost: layerMeta.isFrontmost,
     isEmpty: isEmptyNode(node),
     isGroup: isGroupNode(node),
-    isActive: editor.activeLayerId === node.id,
+    isActive: editor.nodes.activeLayerId === node.id,
     isSelected: editor.selection.isSelected(node.id),
     isVector: isVectorNode(node),
     isVisible,
@@ -132,7 +133,11 @@ export const getNodeGeometry = (
     return null;
   }
 
-  return editor.geometry.getById(editor.nodes, editor.fontRevision, nodeId);
+  return editor.geometry.getById(
+    editor.nodes.all,
+    editor.nodes.fonts.revision,
+    nodeId
+  );
 };
 
 export const getNodeRenderGeometry = (editor: Editor, nodeId: string) => {
@@ -145,8 +150,8 @@ export const hitTestNodePoint = (
   point: Point,
   options: HitTestOptions = {}
 ) => {
-  const node = editor.getNode(nodeId);
-  const geometry = editor.getNodeRenderGeometry(nodeId);
+  const node = editor.nodes.get(nodeId);
+  const geometry = editor.nodes.getRenderGeometry(nodeId);
 
   if (!(hasNodeTransform(node) && geometry?.bbox && geometry.hitTestPoint)) {
     return false;
@@ -168,7 +173,7 @@ export const getNodeTransformBounds = (editor: Editor, nodeId: string) => {
   return getNodeSurfaceLocalBounds(editor, nodeId, "transform", {
     useGuideBounds: isPathEditing,
     useSelectionBounds:
-      !isPathEditing && Boolean(editor.getNodeTransformElement(nodeId)),
+      !isPathEditing && Boolean(editor.nodes.getTransformElement(nodeId)),
   });
 };
 

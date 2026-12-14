@@ -15,7 +15,7 @@ const FONT = {
 const createEditor = () => {
   const editor = new Editor();
 
-  editor.applyLocalFontCatalog({
+  editor.nodes.fonts.applyLocalCatalog({
     error: "",
     fonts: [{ ...FONT, id: "arialmt" }],
     state: "ready",
@@ -450,8 +450,8 @@ describe("Editor interaction mode boundaries", () => {
       }
     );
 
-    expect(editor.getEditablePathSession("vector-container")).toBeNull();
-    expect(editor.getEditablePathSession("vector-path")).toMatchObject({
+    expect(editor.nodes.getEditablePathSession("vector-container")).toBeNull();
+    expect(editor.nodes.getEditablePathSession("vector-path")).toMatchObject({
       backend: "vector-path",
       contours: [
         {
@@ -531,7 +531,7 @@ describe("Editor interaction mode boundaries", () => {
     editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
-    expect(editor.getEditablePathSession(node.id)).toBeNull();
+    expect(editor.nodes.getEditablePathSession(node.id)).toBeNull();
   });
 
   test("vector path editing persists across vector node updates", () => {
@@ -542,7 +542,7 @@ describe("Editor interaction mode boundaries", () => {
     editor.selection.select("vector-container");
     editor.startPathEditing("vector-container");
 
-    editor.updateNode("vector-container", {
+    editor.nodes.update("vector-container", {
       transform: {
         x: 40,
         y: 20,
@@ -583,7 +583,7 @@ describe("Editor interaction mode boundaries", () => {
       false
     );
     expect(editor.updateEditablePath("vector-path", nextContours)).toBe(true);
-    expect(editor.getNode("vector-path")).toMatchObject({
+    expect(editor.nodes.get("vector-path")).toMatchObject({
       closed: nextContours[0]?.closed,
       segments: nextContours[0]?.segments,
     });
@@ -595,7 +595,7 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([...nodes]);
 
-    expect(editor.getNodeEditCapabilities("vector-container")).toMatchObject({
+    expect(editor.nodes.getEditCapabilities("vector-container")).toMatchObject({
       canEditPath: false,
       pathEditingOverlayMode: "keep-transform",
       requiresPathEditing: false,
@@ -802,7 +802,7 @@ describe("Editor interaction mode boundaries", () => {
 
     editor.getState().loadNodes([firstNode, secondNode]);
     editor.selection.set([firstNode.id, secondNode.id]);
-    editor.groupSelected();
+    editor.nodes.group();
 
     const groupNodeId = editor.selection.id;
 
@@ -810,8 +810,8 @@ describe("Editor interaction mode boundaries", () => {
       throw new Error("Expected grouped selection to produce a selected group");
     }
 
-    expect(editor.getNode(groupNodeId)?.type).toBe("group");
-    expect(editor.getNodeEditCapabilities(groupNodeId)).toMatchObject({
+    expect(editor.nodes.get(groupNodeId)?.type).toBe("group");
+    expect(editor.nodes.getEditCapabilities(groupNodeId)).toMatchObject({
       canEditPath: false,
       pathEditingOverlayMode: "keep-transform",
       requiresPathEditing: false,
@@ -889,7 +889,7 @@ describe("Editor interaction mode boundaries", () => {
     expect(editor.startPathEditing(node.id)).toBe(true);
     expect(editor.isPathEditing(node.id)).toBe(true);
 
-    editor.updateSelectedNode({
+    editor.nodes.updateSelected({
       warp: {
         kind: "none",
       },

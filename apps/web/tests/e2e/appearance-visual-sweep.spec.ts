@@ -109,7 +109,7 @@ const SAMPLES = [
 const getEdgeWorld = (page: Page) => {
   return page.evaluate((nodeId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const bounds = editor?.getNodeRenderFrame(nodeId)?.bounds;
+    const bounds = editor?.nodes.getRenderFrame(nodeId)?.bounds;
 
     if (!bounds) {
       throw new Error("Expected sweep node frame");

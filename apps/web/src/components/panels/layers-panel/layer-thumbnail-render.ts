@@ -15,7 +15,7 @@ export const renderLayerThumbnail = (
     return renderMaskThumbnail(editor, nodeId);
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (part === "content" && node?.type === "image") {
     return renderImageThumbnail(editor, node);
@@ -30,7 +30,7 @@ export const renderLayerThumbnail = (
 
 const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   const thumbnail = editor.getLayerThumbnail(nodeId, "mask");
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const mask = node && "mask" in node ? node.mask : null;
 
   if (!(thumbnail && mask)) {

@@ -67,7 +67,7 @@ const getSharedSelectionRotation = (
   nodeIds: readonly string[]
 ) => {
   const rotations = nodeIds
-    .map((nodeId) => editor.getNode(nodeId))
+    .map((nodeId) => editor.nodes.get(nodeId))
     .filter(hasNodeTransform)
     .map((node) => getNodeRotation(node) || 0);
 
@@ -88,7 +88,7 @@ const hasMeaningfulSelectionRotation = (
   nodeIds: readonly string[]
 ) => {
   return nodeIds.some((nodeId) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     return (
       hasNodeTransform(node) &&
@@ -102,7 +102,7 @@ const getSelectionFrameBounds = (
   nodeIds: readonly string[]
 ): Bounds | null => {
   const bounds = nodeIds
-    .map((nodeId) => editor.getNodeSelectionFrame(nodeId)?.bounds)
+    .map((nodeId) => editor.nodes.getSelectionFrame(nodeId)?.bounds)
     .filter((bbox): bbox is Bounds => Boolean(bbox));
 
   if (bounds.length === 0) {
@@ -131,7 +131,7 @@ const getSelectionFrameNodeIds = (
   const selectionFrameNodeIds: string[] = [];
 
   for (const nodeId of requestedNodeIds) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (!node) {
       continue;
@@ -144,13 +144,13 @@ const getSelectionFrameNodeIds = (
 
     if (
       isVectorNode(node) &&
-      editor.getNodeRenderGeometry(nodeId)?.selectionPoints?.length
+      editor.nodes.getRenderGeometry(nodeId)?.selectionPoints?.length
     ) {
       selectionFrameNodeIds.push(nodeId);
       continue;
     }
 
-    selectionFrameNodeIds.push(...editor.getDescendantLeafNodeIds(nodeId));
+    selectionFrameNodeIds.push(...editor.nodes.getDescendantLeafIds(nodeId));
   }
 
   return [...new Set(selectionFrameNodeIds)];
@@ -162,14 +162,15 @@ export const getSelectionTransformFrame = (
   { includePreview = true } = {}
 ): NodeFrame | null => {
   const requestedNodeIds = nodeIds.filter((nodeId) =>
-    Boolean(editor.getNode(nodeId))
+    Boolean(editor.nodes.get(nodeId))
   );
 
   if (requestedNodeIds.length === 0) {
     return null;
   }
 
-  const previewNodeIds = editor.getEffectiveSelectionNodeIds(requestedNodeIds);
+  const previewNodeIds =
+    editor.nodes.getEffectiveSelectionIds(requestedNodeIds);
   const selectionFrameNodeIds = getSelectionFrameNodeIds(
     editor,
     requestedNodeIds
@@ -180,10 +181,10 @@ export const getSelectionTransformFrame = (
 
   if (
     requestedNodeIds.length === 1 &&
-    !isContainerNode(editor.getNode(requestedNodeIds[0]))
+    !isContainerNode(editor.nodes.get(requestedNodeIds[0]))
   ) {
-    const selectedNode = editor.getNode(requestedNodeIds[0]);
-    const frame = editor.getNodeTransformFrame(requestedNodeIds[0]);
+    const selectedNode = editor.nodes.get(requestedNodeIds[0]);
+    const frame = editor.nodes.getTransformFrame(requestedNodeIds[0]);
 
     if (!(selectedNode && frame)) {
       return null;

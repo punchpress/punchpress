@@ -181,9 +181,9 @@ describe("Editor.loadDocument", () => {
 
     editor.loadDocument(createDocument("first-node", "FIRST", AVAILABLE_FONT));
     editor.selection.select("first-node");
-    editor.addTextNode({ x: 320, y: 240 });
+    editor.nodes.addText({ x: 320, y: 240 });
 
-    expect(editor.nodes).toHaveLength(2);
+    expect(editor.nodes.all).toHaveLength(2);
     expect(editor.selection.ids.length).toBeGreaterThan(0);
 
     editor.loadDocument(
@@ -191,7 +191,7 @@ describe("Editor.loadDocument", () => {
     );
 
     expect(
-      editor.nodes.map((node) => ({
+      editor.nodes.all.map((node) => ({
         id: node.id,
         text: node.text,
       }))
@@ -201,7 +201,7 @@ describe("Editor.loadDocument", () => {
         text: "SECOND",
       },
     ]);
-    expect(editor.getNode("first-node")).toBeNull();
+    expect(editor.nodes.get("first-node")).toBeNull();
     expect(editor.selection.ids).toEqual([]);
     expect(editor.selection.id).toBeNull();
   });
@@ -218,20 +218,20 @@ describe("Editor.loadDocument", () => {
     expect(() => editor.loadDocument("{not valid JSON")).toThrow(
       "Document is not valid JSON."
     );
-    expect(editor.getNode("first-node")?.type).toBe("text");
+    expect(editor.nodes.get("first-node")?.type).toBe("text");
     expect(invalidationCount).toBe(0);
 
     editor.loadDocument(
       createDocument("second-node", "SECOND", AVAILABLE_FONT)
     );
 
-    expect(editor.getNode("second-node")?.type).toBe("text");
+    expect(editor.nodes.get("second-node")?.type).toBe("text");
     expect(invalidationCount).toBe(1);
   });
 
   test("keeps a missing font descriptor when a ready catalog lacks it", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
@@ -243,7 +243,7 @@ describe("Editor.loadDocument", () => {
 
     expect(resolution.missingFonts).toEqual([MISSING_FONT]);
     expect(resolution.replacementFont).toBeNull();
-    expect(editor.nodes[0]?.font).toEqual(MISSING_FONT);
+    expect(editor.nodes.all[0]?.font).toEqual(MISSING_FONT);
   });
 
   test("fills in the default circle path position when a document omits it", () => {
@@ -251,7 +251,7 @@ describe("Editor.loadDocument", () => {
 
     editor.loadDocument(createCircleDocument("circle-node"));
 
-    expect(editor.nodes[0]?.warp).toEqual({
+    expect(editor.nodes.all[0]?.warp).toEqual({
       kind: "circle",
       inverted: false,
       pathPosition: 0,
@@ -264,7 +264,7 @@ describe("Editor.loadDocument", () => {
 describe("Editor.exportDocument", () => {
   test("throws a missing-font error before export when a node uses an unavailable font", async () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
@@ -305,11 +305,11 @@ describe("Editor.getSelectionFrameKey", () => {
     editor.loadDocument(createDocument("selected-node", "HEYHEYHEYHEY"));
     editor.selection.select("selected-node");
 
-    const beforeKey = editor.getSelectionFrameKey();
+    const beforeKey = editor.nodes.getSelectionFrameKey();
 
-    editor.updateSelectedNode({ text: "HEY" });
+    editor.nodes.updateSelected({ text: "HEY" });
 
-    expect(editor.getSelectionFrameKey()).not.toBe(beforeKey);
+    expect(editor.nodes.getSelectionFrameKey()).not.toBe(beforeKey);
   });
 });
 
@@ -371,7 +371,7 @@ describe("Editor.getSelectionTransformFrame", () => {
 
     editor.selection.select("subtract-vector");
 
-    const frame = editor.getSelectionTransformFrame(["subtract-vector"]);
+    const frame = editor.nodes.getSelectionTransformFrame(["subtract-vector"]);
     const frameCenter = frame?.bounds
       ? {
           x: frame.bounds.minX + frame.bounds.width / 2,
@@ -483,7 +483,7 @@ describe("Editor.getSelectionTransformFrame", () => {
     editor.selection.select("compound-vector");
     editor.selection.transform.rotateBy({ deltaRotation: 30 });
 
-    const frame = editor.getSelectionTransformFrame(["compound-vector"]);
+    const frame = editor.nodes.getSelectionTransformFrame(["compound-vector"]);
 
     expect(frame?.transform).toBe("rotate(30deg)");
 
@@ -499,8 +499,8 @@ describe("Editor.getSelectionTransformFrame", () => {
     expect(frameCenter).not.toBeNull();
 
     for (const nodeId of ["compound-path-1", "compound-path-2"]) {
-      const node = editor.getNode(nodeId);
-      const bounds = editor.getNodeTransformBounds(nodeId);
+      const node = editor.nodes.get(nodeId);
+      const bounds = editor.nodes.getTransformBounds(nodeId);
 
       expect(node).not.toBeNull();
       expect(bounds).not.toBeNull();
@@ -657,7 +657,7 @@ describe("Editor.getSelectionTransformFrame", () => {
     editor.selection.set(["compound-vector-a", "compound-vector-b"]);
     editor.selection.transform.rotateBy({ deltaRotation: 30 });
 
-    const frame = editor.getSelectionTransformFrame([
+    const frame = editor.nodes.getSelectionTransformFrame([
       "compound-vector-a",
       "compound-vector-b",
     ]);
@@ -681,8 +681,8 @@ describe("Editor.getSelectionTransformFrame", () => {
       "compound-b-path-1",
       "compound-b-path-2",
     ]) {
-      const node = editor.getNode(nodeId);
-      const bounds = editor.getNodeTransformBounds(nodeId);
+      const node = editor.nodes.get(nodeId);
+      const bounds = editor.nodes.getTransformBounds(nodeId);
 
       expect(node).not.toBeNull();
       expect(bounds).not.toBeNull();
@@ -839,7 +839,7 @@ describe("Editor.getSelectionTransformFrame", () => {
         ),
       ]);
 
-    const frame = editor.getSelectionTransformFrame([
+    const frame = editor.nodes.getSelectionTransformFrame([
       "compound-vector-a",
       "compound-vector-b",
     ]);
@@ -866,8 +866,8 @@ describe("Editor.getSelectionTransformFrame", () => {
       "compound-b-path-1",
       "compound-b-path-2",
     ]) {
-      const node = editor.getNode(nodeId);
-      const bounds = editor.getNodeTransformBounds(nodeId);
+      const node = editor.nodes.get(nodeId);
+      const bounds = editor.nodes.getTransformBounds(nodeId);
 
       expect(node).not.toBeNull();
       expect(bounds).not.toBeNull();
@@ -952,7 +952,7 @@ describe("Editor.getNodeTransformFrame", () => {
       },
     ]);
 
-    expect(editor.getNodeTransformFrame("scaled-vector-node")).toEqual({
+    expect(editor.nodes.getTransformFrame("scaled-vector-node")).toEqual({
       bounds: {
         height: 120,
         maxX: 200,
@@ -992,7 +992,7 @@ describe("Editor.getNodeTransformFrame", () => {
       },
     ]);
 
-    const frame = editor.getNodeTransformFrame("scaled-text-node");
+    const frame = editor.nodes.getTransformFrame("scaled-text-node");
 
     expect(frame?.transform).toBe("rotate(20deg)");
   });
@@ -1045,7 +1045,7 @@ describe("Editor.getNodeTransformFrame", () => {
       },
     ]);
 
-    expect(editor.getNodeTransformFrame("scaled-path-node")).toEqual({
+    expect(editor.nodes.getTransformFrame("scaled-path-node")).toEqual({
       bounds: {
         height: 60,
         maxX: 300,
@@ -1106,14 +1106,14 @@ describe("Editor vector resize behavior", () => {
       scale: 1.5,
     });
 
-    expect(editor.getNode("vector-resize-node")).toMatchObject({
+    expect(editor.nodes.get("vector-resize-node")).toMatchObject({
       transform: {
         scaleX: 1,
         scaleY: 1,
       },
       type: "vector",
     });
-    expect(editor.getNode("vector-resize-path")).toMatchObject({
+    expect(editor.nodes.get("vector-resize-path")).toMatchObject({
       appearance: { strokes: [{ width: 12 }] },
       transform: {
         scaleX: 1.5,
@@ -1170,13 +1170,13 @@ describe("Editor text editing mode", () => {
 
   test("creates new text nodes without a default warp", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addTextNode({ x: 320, y: 240 });
+    editor.nodes.addText({ x: 320, y: 240 });
 
     expect(editor.selection.node?.warp).toEqual({
       kind: "none",
@@ -1185,13 +1185,13 @@ describe("Editor text editing mode", () => {
 
   test("creates new text nodes with a balanced starter style", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addTextNode({ x: 320, y: 240 });
+    editor.nodes.addText({ x: 320, y: 240 });
 
     expect(editor.selection.node).toMatchObject({
       appearance: createSolidAppearance({ fill: "#000000" }),
@@ -1217,13 +1217,13 @@ describe("Editor text editing mode", () => {
       getScrollLeft: () => 0,
       getScrollTop: () => 0,
     };
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addTextNode({ x: 320, y: 240 });
+    editor.nodes.addText({ x: 320, y: 240 });
 
     expect(editor.selection.node).toMatchObject({
       appearance: { strokes: [] },
@@ -1234,13 +1234,15 @@ describe("Editor text editing mode", () => {
 
   test("centers new text nodes on the requested point", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    const defaultFont = createLocalFontDescriptor(editor.getDefaultFont());
+    const defaultFont = createLocalFontDescriptor(
+      editor.nodes.fonts.getDefault()
+    );
     editor.fonts.cache.set(getLocalFontId(defaultFont), {
       descriptor: defaultFont,
       font: createFakeLoadedFont(),
@@ -1249,10 +1251,10 @@ describe("Editor text editing mode", () => {
 
     const point = { x: 320, y: 240 };
 
-    editor.addTextNode(point);
+    editor.nodes.addText(point);
 
     const frame = editor.selection.id
-      ? editor.getNodeRenderFrame(editor.selection.id)
+      ? editor.nodes.getRenderFrame(editor.selection.id)
       : null;
     const centerX = frame ? (frame.bounds.minX + frame.bounds.maxX) / 2 : null;
     const centerY = frame ? (frame.bounds.minY + frame.bounds.maxY) / 2 : null;
@@ -1265,18 +1267,20 @@ describe("Editor text editing mode", () => {
   test("preloads the default font when local fonts are ready", () => {
     const editor = new Editor();
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    expect(editor.fonts.getLoadState(editor.getDefaultFont())).toBe("loading");
+    expect(editor.fonts.getLoadState(editor.nodes.fonts.getDefault())).toBe(
+      "loading"
+    );
   });
 
   test("keeps new text nodes centered on the placement click after the font loads", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
@@ -1284,9 +1288,11 @@ describe("Editor text editing mode", () => {
 
     const point = { x: 320, y: 240 };
 
-    editor.addTextNode(point);
+    editor.nodes.addText(point);
 
-    const defaultFont = createLocalFontDescriptor(editor.getDefaultFont());
+    const defaultFont = createLocalFontDescriptor(
+      editor.nodes.fonts.getDefault()
+    );
     editor.fonts.cache.set(getLocalFontId(defaultFont), {
       descriptor: defaultFont,
       font: createPlacementFallbackLoadedFont(),
@@ -1295,7 +1301,7 @@ describe("Editor text editing mode", () => {
     editor.getState().bumpFontRevision();
 
     const frame = editor.selection.id
-      ? editor.getNodeRenderFrame(editor.selection.id)
+      ? editor.nodes.getRenderFrame(editor.selection.id)
       : null;
     const centerY = frame ? (frame.bounds.minY + frame.bounds.maxY) / 2 : null;
 
@@ -1305,14 +1311,14 @@ describe("Editor text editing mode", () => {
 
   test("switches back to the pointer tool when placing a text node", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
     editor.setActiveTool("text");
-    editor.addTextNode({ x: 320, y: 240 });
+    editor.nodes.addText({ x: 320, y: 240 });
 
     expect(editor.activeTool).toBe("pointer");
     expect(editor.editingNodeId).not.toBeNull();
@@ -1327,12 +1333,12 @@ describe("Editor text editing mode", () => {
 
     editor.setNextShapeKind("ellipse");
     editor.setActiveTool("shape");
-    editor.addShapeNode({ x: 320, y: 240 });
+    editor.nodes.addShape({ x: 320, y: 240 });
 
     expect(editor.activeTool).toBe("pointer");
     expect(editor.editingNodeId).toBeNull();
     expect(editor.selection.ids).toEqual([editor.selection.id]);
-    expect(editor.getNode(editor.selection.id)).toMatchObject({
+    expect(editor.nodes.get(editor.selection.id)).toMatchObject({
       shape: "ellipse",
       type: "shape",
     });
@@ -1356,11 +1362,11 @@ describe("Editor text editing mode", () => {
     expect(editor.activeTool).toBe("pen");
     expect(editor.editingNodeId).toBeNull();
     expect(editor.selection.ids).toEqual([editor.selection.id]);
-    expect(editor.getNode(editor.selection.id)).toMatchObject({
+    expect(editor.nodes.get(editor.selection.id)).toMatchObject({
       type: "path",
     });
-    expect(editor.getNode(editor.selection.id)?.parentId).toBe("root");
-    expect(editor.getNode(editor.selection.id)?.transform).toMatchObject({
+    expect(editor.nodes.get(editor.selection.id)?.parentId).toBe("root");
+    expect(editor.nodes.get(editor.selection.id)?.transform).toMatchObject({
       x: 420,
       y: 180,
     });
@@ -1370,7 +1376,7 @@ describe("Editor text editing mode", () => {
   test("places a default path with corner anchor points", () => {
     const editor = new Editor();
 
-    editor.addVectorNode({ x: 420, y: 180 });
+    editor.nodes.addVector({ x: 420, y: 180 });
 
     const selectedPath = editor.selection.node;
 
@@ -1414,7 +1420,7 @@ describe("Editor text editing mode", () => {
       },
     ]);
 
-    expect(editor.getNodeRenderFrame("stroke-path")).toEqual({
+    expect(editor.nodes.getRenderFrame("stroke-path")).toEqual({
       bounds: {
         height: 174,
         maxX: 447,
@@ -1429,7 +1435,7 @@ describe("Editor text editing mode", () => {
 
   test("keeps the pointer tool active when opening an existing text node for editing", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
@@ -1437,7 +1443,7 @@ describe("Editor text editing mode", () => {
     editor.loadDocument(createDocument("editing-node", "EDIT", AVAILABLE_FONT));
     editor.setActiveTool("text");
 
-    editor.startEditing(editor.getNode("editing-node"));
+    editor.startEditing(editor.nodes.get("editing-node"));
 
     expect(editor.activeTool).toBe("pointer");
     expect(editor.editingNodeId).toBe("editing-node");
@@ -1445,14 +1451,14 @@ describe("Editor text editing mode", () => {
 
   test("text tool creates a new text node when clicking an existing shape", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
     editor.setNextShapeKind("ellipse");
-    editor.addShapeNode({ x: 320, y: 240 });
+    editor.nodes.addShape({ x: 320, y: 240 });
 
     const shapeNode = editor.selection.node;
 
@@ -1473,13 +1479,13 @@ describe("Editor text editing mode", () => {
 
   test("text tool creates a new text node when clicking an existing path", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
     });
 
-    editor.addVectorNode({ x: 420, y: 180 });
+    editor.nodes.addVector({ x: 420, y: 180 });
 
     const pathNode = editor.selection.node;
 
@@ -1515,7 +1521,7 @@ describe("Editor shape export", () => {
     const editor = new Editor();
 
     editor.setNextShapeKind("star");
-    editor.addShapeNode({ x: 480, y: 360 });
+    editor.nodes.addShape({ x: 480, y: 360 });
 
     const svg = await editor.exportDocument();
 
@@ -1527,7 +1533,7 @@ describe("Editor shape export", () => {
   test("exports visible paths without requiring fonts", async () => {
     const editor = new Editor();
 
-    editor.addVectorNode({ x: 480, y: 360 });
+    editor.nodes.addVector({ x: 480, y: 360 });
 
     const svg = await editor.exportDocument();
 
@@ -1714,7 +1720,7 @@ describe("Editor shape export", () => {
       },
     ] as never);
 
-    const geometry = editor.getNodeRenderGeometry("transparent-path");
+    const geometry = editor.nodes.getRenderGeometry("transparent-path");
     const svg = await editor.exportDocument();
 
     expect(geometry?.paths[0]?.opacity).toBeUndefined();
@@ -1780,7 +1786,7 @@ describe("Editor shape export", () => {
       },
     ] as never);
 
-    const geometry = editor.getNodeRenderGeometry("vector-opacity");
+    const geometry = editor.nodes.getRenderGeometry("vector-opacity");
 
     expect(geometry?.paths[0]?.opacity).toBeUndefined();
   });
@@ -1789,7 +1795,7 @@ describe("Editor shape export", () => {
 describe("Editor.getDebugDump", () => {
   test("returns a normalized snapshot of document, node, and selection state", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...AVAILABLE_FONT, id: "arialmt" }],
       state: "ready",
@@ -1845,7 +1851,7 @@ describe("Editor.getDebugDump", () => {
       createDocument("editing-node", "ORIGINAL", AVAILABLE_FONT)
     );
 
-    editor.startEditing(editor.getNode("editing-node"));
+    editor.startEditing(editor.nodes.get("editing-node"));
     editor.setEditingText("WORK IN PROGRESS");
 
     const dump = editor.getDebugDump();

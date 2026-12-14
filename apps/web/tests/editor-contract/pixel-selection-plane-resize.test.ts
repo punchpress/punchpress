@@ -27,7 +27,7 @@ describe("Pixel Selection after its plane changes size", () => {
     editor.pixelSelection.deselect();
     editor.pixelSelection.selectRect({ height: 10, width: 10, x: 0, y: 0 });
 
-    editor.updateNode("frame", { width: 150 });
+    editor.nodes.update("frame", { width: 150 });
 
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(editor.pixelSelection.isActive).toBe(false);

@@ -32,7 +32,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       if (hostElement) {
         delete hostElement.dataset.zoomRasterMode;
       }
-      editor.notifyPlacementSurfaceApplied();
+      editor.nodes.notifyPlacementSurfaceApplied();
     };
 
     const sync = () => {
@@ -90,7 +90,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
 };
 
 const getArtRoots = (editor: Editor): HTMLElement[] => {
-  return editor.getRenderTree().items.flatMap((item) => {
+  return editor.nodes.getRenderTree().items.flatMap((item) => {
     if (item.kind === "composite") {
       return [];
     }

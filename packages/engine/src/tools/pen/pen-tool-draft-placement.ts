@@ -35,8 +35,8 @@ export const beginDraftPlacement = (
   session: PenAuthoringSession,
   point: Point
 ) => {
-  const node = tool.editor.getNode(session.nodeId);
-  const bbox = tool.editor.getNodeGeometry(session.nodeId)?.bbox;
+  const node = tool.editor.nodes.get(session.nodeId);
+  const bbox = tool.editor.nodes.getGeometry(session.nodeId)?.bbox;
   const contour = getNodeContour(node, session.contourIndex);
 
   if (!(isPenEditableNode(node) && bbox && contour)) {
@@ -106,8 +106,8 @@ export const completeDraftPlacement = (
     return false;
   }
 
-  const node = tool.editor.getNode(session.nodeId);
-  const bbox = tool.editor.getNodeGeometry(session.nodeId)?.bbox;
+  const node = tool.editor.nodes.get(session.nodeId);
+  const bbox = tool.editor.nodes.getGeometry(session.nodeId)?.bbox;
   const contour = getNodeContour(node, session.contourIndex);
 
   if (!(isPenEditableNode(node) && bbox && contour)) {
@@ -205,8 +205,8 @@ export const updateDraftPlacement = (
     return false;
   }
 
-  const node = tool.editor.getNode(session.nodeId);
-  const bbox = tool.editor.getNodeGeometry(session.nodeId)?.bbox;
+  const node = tool.editor.nodes.get(session.nodeId);
+  const bbox = tool.editor.nodes.getGeometry(session.nodeId)?.bbox;
   const contour = getNodeContour(node, session.contourIndex);
 
   if (!(isPenEditableNode(node) && bbox && contour)) {

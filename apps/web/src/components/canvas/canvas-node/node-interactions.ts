@@ -10,7 +10,7 @@ import { getCanvasDeepLeafNodeIdAtPoint } from "../canvas-overlay/vector-path/ca
 
 export { startCanvasNodeDragSession } from "./node-drag-session";
 
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 
 export const getCanvasPoint = (
   editor: Editor,
@@ -107,7 +107,7 @@ export const getCanvasInteractionNodeId = (
   nodeId: string,
   event: { clientX: number; clientY: number }
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const deepNodeId = getCanvasDeepLeafNodeIdAtPoint(
     editor,
     event.clientX,
@@ -140,7 +140,7 @@ export const getCanvasHoverNodeId = (
   );
 
   return deepNodeId
-    ? editor.getSelectionTargetNodeId(deepNodeId) || deepNodeId
+    ? editor.nodes.getSelectionTargetId(deepNodeId) || deepNodeId
     : null;
 };
 
@@ -208,7 +208,7 @@ export const handleNodeToolIdlePointerDown = ({
     nodeId,
     event
   );
-  const node = interactionNodeId ? editor.getNode(interactionNodeId) : null;
+  const node = interactionNodeId ? editor.nodes.get(interactionNodeId) : null;
 
   if (!node) {
     return;

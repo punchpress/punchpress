@@ -92,12 +92,12 @@ const hasClipBase = (
   node: MaskableNode,
   targetIds: ReadonlySet<string>
 ) => {
-  const siblingIds = editor.getChildNodeIds(node.parentId);
+  const siblingIds = editor.nodes.getChildIds(node.parentId);
 
   for (const nodeId of siblingIds
     .slice(0, siblingIds.indexOf(node.id))
     .reverse()) {
-    const sibling = editor.getNode(nodeId);
+    const sibling = editor.nodes.get(nodeId);
 
     if (!(
       (sibling && "clipped" in sibling && sibling.clipped) ||
@@ -116,11 +116,11 @@ const withoutClipped = <TNode extends ClipFields>(node: TNode) =>
   ) as TNode;
 
 const getClippedAbove = (editor: Editor, node: MaskableNode) => {
-  const siblingIds = editor.getChildNodeIds(node.parentId);
+  const siblingIds = editor.nodes.getChildIds(node.parentId);
   const above: string[] = [];
 
   for (const nodeId of siblingIds.slice(siblingIds.indexOf(node.id) + 1)) {
-    const sibling = editor.getNode(nodeId);
+    const sibling = editor.nodes.get(nodeId);
 
     if (!(sibling && "clipped" in sibling && sibling.clipped)) {
       break;

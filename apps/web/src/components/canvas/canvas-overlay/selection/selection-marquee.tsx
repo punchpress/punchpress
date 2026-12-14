@@ -82,13 +82,13 @@ export const CanvasSelectionMarquee = () => {
       !state.pathEditingNodeId
   );
   const selectedTargets = useEditorValue((activeEditor, state) =>
-    activeEditor
-      .getEffectiveSelectionNodeIds(state.selectedNodeIds)
-      .filter((nodeId) => activeEditor.isNodeEffectivelyVisible(nodeId))
+    activeEditor.nodes
+      .getEffectiveSelectionIds(state.selectedNodeIds)
+      .filter((nodeId) => activeEditor.nodes.isEffectivelyVisible(nodeId))
       .map(
         (nodeId) =>
-          activeEditor.getNodeTransformElement(nodeId) ||
-          activeEditor.getNodeElement(nodeId)
+          activeEditor.nodes.getTransformElement(nodeId) ||
+          activeEditor.nodes.getElement(nodeId)
       )
       .filter((element): element is HTMLElement => Boolean(element))
   );

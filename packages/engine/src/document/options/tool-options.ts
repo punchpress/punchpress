@@ -141,9 +141,9 @@ export const TOOL_OPTIONS: Readonly<Record<string, ToolOptionsEntry>> = {
     label: "Text",
     options: [
       {
-        get: (editor) => editor.getDefaultFont(),
+        get: (editor) => editor.nodes.fonts.getDefault(),
         set: (editor, value) =>
-          editor.setDefaultFont(value as FontDescriptorInput),
+          editor.nodes.fonts.setDefault(value as FontDescriptorInput),
         spec: { id: "font", kind: "font", label: "Font" },
       },
     ],

@@ -11,7 +11,7 @@ export const placeNodesInArtboardAt = <TNode extends NodeDocument>(
   point: Point | null | undefined
 ): TNode[] => {
   const artboard = point ? getTopmostArtboardAtPoint(editor, point) : null;
-  const bounds = artboard ? editor.getNodeWorldBounds(artboard.id) : null;
+  const bounds = artboard ? editor.nodes.getWorldBounds(artboard.id) : null;
 
   if (!(artboard && bounds)) {
     return [...nodes];

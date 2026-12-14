@@ -152,7 +152,7 @@ const getFillColor = (node) => {
 };
 
 const getSingleResultVector = (editor: Editor) => {
-  const vectorNodes = editor.nodes.filter((node) => node.type === "vector");
+  const vectorNodes = editor.nodes.all.filter((node) => node.type === "vector");
 
   if (vectorNodes.length !== 1) {
     throw new Error(
@@ -164,9 +164,9 @@ const getSingleResultVector = (editor: Editor) => {
 };
 
 const getResultPathNodes = (editor: Editor, vectorId: string) => {
-  return editor
-    .getChildNodeIds(vectorId)
-    .map((nodeId) => editor.getNode(nodeId))
+  return editor.nodes
+    .getChildIds(vectorId)
+    .map((nodeId) => editor.nodes.get(nodeId))
     .filter((node) => node?.type === "path");
 };
 
@@ -322,7 +322,9 @@ describe("boolean selection", () => {
 
     const resultVector = getSingleResultVector(editor);
     const resultPaths = getResultPathNodes(editor, resultVector.id);
-    const transformFrame = editor.getSelectionTransformFrame([resultVector.id]);
+    const transformFrame = editor.nodes.getSelectionTransformFrame([
+      resultVector.id,
+    ]);
 
     expect(resultPaths).toHaveLength(1);
     expect(transformFrame).not.toBeNull();
@@ -375,9 +377,13 @@ describe("boolean selection", () => {
 
     expect(editor.uniteSelection(["path-back", "path-front"])).toBe(true);
 
-    const vectorNodes = editor.nodes.filter((node) => node.type === "vector");
+    const vectorNodes = editor.nodes.all.filter(
+      (node) => node.type === "vector"
+    );
     const resultPaths = getResultPathNodes(editor, "vector-node");
-    const transformFrame = editor.getSelectionTransformFrame(["vector-node"]);
+    const transformFrame = editor.nodes.getSelectionTransformFrame([
+      "vector-node",
+    ]);
 
     expect(vectorNodes).toHaveLength(1);
     expect(resultPaths).toHaveLength(1);
@@ -414,26 +420,32 @@ describe("boolean selection", () => {
     editor.selection.set(["vector-back", "vector-front"]);
 
     expect(editor.uniteSelection()).toBe(true);
-    expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
-      1
-    );
-    expect(editor.nodes.filter((node) => node.type === "path")).toHaveLength(1);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "vector")
+    ).toHaveLength(1);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "path")
+    ).toHaveLength(1);
 
     expect(editor.history.undo()).toBe(true);
-    expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
-      2
-    );
-    expect(editor.nodes.filter((node) => node.type === "path")).toHaveLength(2);
-    expect(editor.getNode("vector-back")?.type).toBe("vector");
-    expect(editor.getNode("vector-front")?.type).toBe("vector");
-    expect(editor.getNode("path-back")?.type).toBe("path");
-    expect(editor.getNode("path-front")?.type).toBe("path");
+    expect(
+      editor.nodes.all.filter((node) => node.type === "vector")
+    ).toHaveLength(2);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "path")
+    ).toHaveLength(2);
+    expect(editor.nodes.get("vector-back")?.type).toBe("vector");
+    expect(editor.nodes.get("vector-front")?.type).toBe("vector");
+    expect(editor.nodes.get("path-back")?.type).toBe("path");
+    expect(editor.nodes.get("path-front")?.type).toBe("path");
 
     expect(editor.history.redo()).toBe(true);
-    expect(editor.nodes.filter((node) => node.type === "vector")).toHaveLength(
-      1
-    );
-    expect(editor.nodes.filter((node) => node.type === "path")).toHaveLength(1);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "vector")
+    ).toHaveLength(1);
+    expect(
+      editor.nodes.all.filter((node) => node.type === "path")
+    ).toHaveLength(1);
   });
 
   test("top-level boolean results stay serializable across redo", () => {

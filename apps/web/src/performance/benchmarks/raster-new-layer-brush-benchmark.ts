@@ -65,7 +65,7 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
     }) => {
       setViewport(editor);
 
-      editor.insertNodes([
+      editor.nodes.insert([
         {
           id: EMPTY_LAYER_ID,
           name: "New Sketch Layer",
@@ -142,7 +142,7 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
 
       await waitForFrames(2);
 
-      const materialized = editor.getNode(EMPTY_LAYER_ID);
+      const materialized = editor.nodes.get(EMPTY_LAYER_ID);
       if (!(
         materialized?.type === "image" &&
         editor.rasterSurface?.getPresentation?.(EMPTY_LAYER_ID)

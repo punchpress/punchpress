@@ -7,7 +7,7 @@ import {
 
 const makeShape = () => {
   const editor = new Editor();
-  editor.addShapeNode({ x: 400, y: 300 }, "polygon");
+  editor.nodes.addShape({ x: 400, y: 300 }, "polygon");
   const nodeId = editor.selection.id;
   if (!nodeId) {
     throw new Error("Expected a selected shape");
@@ -19,8 +19,8 @@ const makeShape = () => {
 describe("canceled gestures", () => {
   test("resize restores live geometry and consumes no undo step", () => {
     const { editor, nodeId } = makeShape();
-    const before = editor.getNode(nodeId);
-    const bounds = editor.getNodeTransformBounds(nodeId);
+    const before = editor.nodes.get(nodeId);
+    const bounds = editor.nodes.getTransformBounds(nodeId);
     if (!bounds) {
       throw new Error("Expected shape bounds");
     }
@@ -31,26 +31,26 @@ describe("canceled gestures", () => {
     });
     const mark = editor.history.mark("resize selection");
     editor.selection.transform.updateResize(session, { scale: 1.5 });
-    expect(editor.getNode(nodeId)).not.toEqual(before);
+    expect(editor.nodes.get(nodeId)).not.toEqual(before);
 
     editor.history.cancelGesture(mark);
 
-    expect(editor.getNode(nodeId)).toEqual(before);
+    expect(editor.nodes.get(nodeId)).toEqual(before);
     expect(editor.selection.preview.drag).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 
   test("rotation restores live geometry and consumes no undo step", () => {
     const { editor, nodeId } = makeShape();
-    const before = editor.getNode(nodeId);
+    const before = editor.nodes.get(nodeId);
     const session = editor.selection.transform.beginRotate({ nodeId });
     const mark = editor.history.mark("rotate selection");
     editor.selection.transform.updateRotate(session, { deltaRotation: 30 });
-    expect(editor.getNode(nodeId)).not.toEqual(before);
+    expect(editor.nodes.get(nodeId)).not.toEqual(before);
 
     editor.history.cancelGesture(mark);
 
-    expect(editor.getNode(nodeId)).toEqual(before);
+    expect(editor.nodes.get(nodeId)).toEqual(before);
     expect(editor.selection.preview.drag).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
@@ -95,8 +95,8 @@ describe("canceled gestures", () => {
     } as const;
     editor.getState().loadNodes([node]);
     editor.history.reset();
-    const before = editor.getNode(node.id);
-    const geometry = editor.getNodeGeometry(node.id);
+    const before = editor.nodes.get(node.id);
+    const geometry = editor.nodes.getGeometry(node.id);
     const handle = geometry?.guide?.handles.find(
       (item) => item.role === "amplitude"
     );
@@ -113,11 +113,11 @@ describe("canceled gestures", () => {
     editor.selection.transform.updateTextPathEdit(session, {
       pointerCanvas: { x: start.x, y: start.y - 80 },
     });
-    expect(editor.getNode(node.id)).not.toEqual(before);
+    expect(editor.nodes.get(node.id)).not.toEqual(before);
 
     editor.history.cancelGesture(mark);
 
-    expect(editor.getNode(node.id)).toEqual(before);
+    expect(editor.nodes.get(node.id)).toEqual(before);
     expect(editor.history.canUndo).toBe(false);
   });
 });

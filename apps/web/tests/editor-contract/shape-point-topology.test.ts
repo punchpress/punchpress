@@ -112,7 +112,7 @@ describe("shape point topology", () => {
     );
 
     expect(didInsert).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       height: 120,
       points: [
         { x: -100, y: -60 },
@@ -155,7 +155,7 @@ describe("shape point topology", () => {
     });
 
     expect(didDelete).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       height: 120,
       points: [
         { x: -100, y: -60 },
@@ -195,7 +195,7 @@ describe("shape point topology", () => {
     });
 
     expect(didDelete).toBe(false);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       points: [
         { x: -100, y: 60 },
         { x: 0, y: -60 },
@@ -218,7 +218,7 @@ describe("shape point topology", () => {
     editor.selection.select(node.id);
     editor.startPathEditing(node.id);
 
-    const session = editor.getEditablePathSession(node.id);
+    const session = editor.nodes.getEditablePathSession(node.id);
     const contours = session && "contours" in session ? session.contours : null;
 
     if (!contours) {
@@ -250,7 +250,7 @@ describe("shape point topology", () => {
     );
 
     expect(didInsert).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       contours: expect.any(Array),
       fillRule: "nonzero",
       type: "vector",
@@ -275,7 +275,7 @@ describe("shape point topology", () => {
     });
 
     expect(didDelete).toBe(true);
-    expect(editor.getNode(node.id)).toMatchObject({
+    expect(editor.nodes.get(node.id)).toMatchObject({
       contours: expect.any(Array),
       fillRule: "nonzero",
       type: "vector",
@@ -300,8 +300,8 @@ describe("shape point topology", () => {
     });
 
     expect(didConvert).toBe(true);
-    const nextNode = editor.getNode(node.id);
-    const nextSession = editor.getEditablePathSession(node.id);
+    const nextNode = editor.nodes.get(node.id);
+    const nextSession = editor.nodes.getEditablePathSession(node.id);
 
     expect(nextNode).toMatchObject({
       contours: expect.any(Array),
@@ -332,8 +332,8 @@ describe("shape point topology", () => {
     });
 
     expect(didConvert).toBe(true);
-    const nextNode = editor.getNode(node.id);
-    const nextSession = editor.getEditablePathSession(node.id);
+    const nextNode = editor.nodes.get(node.id);
+    const nextSession = editor.nodes.getEditablePathSession(node.id);
 
     expect(nextNode).toMatchObject({
       contours: expect.any(Array),

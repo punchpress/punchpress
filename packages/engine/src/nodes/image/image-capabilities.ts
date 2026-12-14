@@ -75,7 +75,7 @@ export const imageNodeCapabilities: NodeCapabilities<ImageNodeDocument> & {
   },
 
   getFrame: (editor, nodeId, node, surface) => {
-    const geometry = editor.getNodeGeometry(nodeId);
+    const geometry = editor.nodes.getGeometry(nodeId);
 
     return imageNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
@@ -102,7 +102,7 @@ export const imageNodeCapabilities: NodeCapabilities<ImageNodeDocument> & {
   },
 
   getSurfaceGeometry: (editor, nodeId) => {
-    return editor.getNodeGeometry(nodeId);
+    return editor.nodes.getGeometry(nodeId);
   },
 
   getHitBounds: (_, __, node) => {

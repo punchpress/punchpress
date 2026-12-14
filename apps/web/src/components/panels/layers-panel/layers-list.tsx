@@ -68,7 +68,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     () => new Set<string>()
   );
   const layerNodeIds = useEditorValue(
-    (editor) => editor.layerNodeIds,
+    (editor) => editor.nodes.layerIds,
     PERF_SPANS.layersSelectorNodeIds
   );
   const isCanvasSelectionDragging = useEditorValue((_, state) => {
@@ -226,7 +226,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
         </h2>
         <Button
           aria-label="New layer"
-          onClick={() => editor.addEmptyLayer()}
+          onClick={() => editor.nodes.addEmptyLayer()}
           size="icon-field"
           title="New layer"
           type="button"

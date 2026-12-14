@@ -156,7 +156,7 @@ const runRecordedGesture = async (page: Page, edgeExcursion: boolean) => {
     .poll(() =>
       page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const raster = editor?.nodes.find(
+        const raster = editor?.nodes.all.find(
           (node) =>
             node.type === "image" && node.parentId === "edge-input-frame"
         );
@@ -170,7 +170,7 @@ const runRecordedGesture = async (page: Page, edgeExcursion: boolean) => {
     .toBeGreaterThan(0);
   await page.evaluate((probeKey) => {
     const probe = Reflect.get(window, probeKey);
-    const raster = probe?.editor.nodes.find(
+    const raster = probe?.editor.nodes.all.find(
       (node) => node.type === "image" && node.parentId === "edge-input-frame"
     );
 
@@ -242,7 +242,7 @@ const getRecordedPath = async (page: Page, edgeExcursion: boolean) =>
   page.evaluate(
     ({ edgeExcursion: shouldCrossEdge, frameId }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const frameBounds = editor?.getNodeRenderFrame(frameId)?.bounds;
+      const frameBounds = editor?.nodes.getRenderFrame(frameId)?.bounds;
       const frameElement = document.querySelector(
         `[data-artboard-body="${frameId}"]`
       );
@@ -361,7 +361,7 @@ const waitForVisibilityProbe = (page: Page) =>
 
 const getActivePreviewBounds = (page: Page) =>
   page.evaluate(() => {
-    const raster = window.__PUNCHPRESS_EDITOR__?.nodes.find(
+    const raster = window.__PUNCHPRESS_EDITOR__?.nodes.all.find(
       (node) => node.type === "image" && node.parentId === "edge-input-frame"
     );
 
@@ -379,7 +379,7 @@ const installInputProbe = async (
     ({ edgeExcursion: shouldCrossEdge, frameId, probeKey, startPoint }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const brush = editor?.tools.get("brush");
-      const frameBounds = editor?.getNodeRenderFrame(frameId)?.bounds;
+      const frameBounds = editor?.nodes.getRenderFrame(frameId)?.bounds;
       const frameElement = document.querySelector(
         `[data-artboard-body="${frameId}"]`
       );
@@ -420,7 +420,7 @@ const installInputProbe = async (
         const activeRasterId = Reflect.get(window, probeKey)?.rasterId;
         const presentation =
           editor.rasterSurface?.getPresentation?.(activeRasterId);
-        const raster = editor.getNode(activeRasterId);
+        const raster = editor.nodes.get(activeRasterId);
 
         if (!(presentation && raster?.type === "image")) {
           return 0;

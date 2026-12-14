@@ -30,10 +30,10 @@ export type SelectionPlane = {
 
 export const resolveSelectionPlane = (
   editor: Editor,
-  nodeId: string | null = editor.activeLayerId
+  nodeId: string | null = editor.nodes.activeLayerId
 ): SelectionPlane | null => {
   let node: NodeDocument | null | undefined = nodeId
-    ? editor.getNode(nodeId)
+    ? editor.nodes.get(nodeId)
     : null;
   const layer = node;
 
@@ -42,7 +42,7 @@ export const resolveSelectionPlane = (
       return toPlane(node, "frame");
     }
 
-    node = node.parentId ? editor.getNode(node.parentId) : null;
+    node = node.parentId ? editor.nodes.get(node.parentId) : null;
   }
 
   return layer?.type === "image" ? toPlane(layer, "raster") : null;
@@ -52,9 +52,9 @@ export const resolveSelectionPlaneAtPoint = (
   editor: Editor,
   point: RasterPoint
 ): SelectionPlane | null => {
-  const frames = editor.nodes.filter(
+  const frames = editor.nodes.all.filter(
     (node: NodeDocument): node is ArtboardNodeDocument =>
-      node.type === "artboard" && editor.isNodeEffectivelyVisible(node.id)
+      node.type === "artboard" && editor.nodes.isEffectivelyVisible(node.id)
   );
 
   for (let index = frames.length - 1; index >= 0; index -= 1) {
@@ -79,7 +79,7 @@ export const getPlaneToWorldMatrix = (
   editor: Editor,
   plane: SelectionPlane
 ): AffineMatrix | null => {
-  const node = editor.getNode(plane.id);
+  const node = editor.nodes.get(plane.id);
 
   return node && (node.type === "artboard" || node.type === "image")
     ? getNodeLocalMatrix(node, getLocalBox(node))
@@ -112,7 +112,7 @@ export const getPlaneToSurfaceMatrix = (
   plane: SelectionPlane,
   imageNodeId: string
 ): AffineMatrix | null => {
-  const image = editor.getNode(imageNodeId);
+  const image = editor.nodes.get(imageNodeId);
   const planeToWorld = getPlaneToWorldMatrix(editor, plane);
   const worldToImage =
     image?.type === "image"

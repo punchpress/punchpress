@@ -69,7 +69,7 @@ export const CanvasPixelGrid = () => {
       <div
         className="absolute h-full w-full"
         style={{
-          transform: editor.getNodeCssTransform(node),
+          transform: editor.nodes.getCssTransform(node),
           transformOrigin: "center center",
         }}
       >

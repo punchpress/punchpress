@@ -3,7 +3,7 @@ import { createDefaultShapeNode, Editor } from "@punchpress/engine";
 
 const createEditor = () => {
   const editor = new Editor();
-  editor.insertNodes([{ ...createDefaultShapeNode(), id: "shape" }]);
+  editor.nodes.insert([{ ...createDefaultShapeNode(), id: "shape" }]);
   editor.selection.select("shape");
   return editor;
 };
@@ -22,12 +22,12 @@ describe("remote changes", () => {
       editor.store.put([{ ...getShapeRecord(editor), opacity: 0.4 }]);
     });
 
-    expect(editor.getNode("shape")?.opacity).toBe(0.4);
+    expect(editor.nodes.get("shape")?.opacity).toBe(0.4);
     expect(sources).toEqual(["remote"]);
 
     editor.history.undo();
 
-    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.nodes.get("shape")).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 
@@ -38,7 +38,7 @@ describe("remote changes", () => {
       editor.store.remove(["shape"]);
     });
 
-    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.nodes.get("shape")).toBeNull();
     expect(editor.selection.ids).toEqual([]);
   });
 });
@@ -58,7 +58,7 @@ describe("editor.run history modes", () => {
 
   test("an ignored run changes the document but not undo", () => {
     const editor = createEditor();
-    editor.insertNodes([{ ...createDefaultShapeNode(), id: "other" }]);
+    editor.nodes.insert([{ ...createDefaultShapeNode(), id: "other" }]);
     const other = editor.store.get("other") as any;
 
     editor.run(() =>
@@ -69,8 +69,8 @@ describe("editor.run history modes", () => {
     });
     editor.history.undo();
 
-    expect(editor.getNode("shape")?.visible).toBe(true);
-    expect(editor.getNode("other")?.opacity).toBe(0.25);
+    expect(editor.nodes.get("shape")?.visible).toBe(true);
+    expect(editor.nodes.get("other")?.opacity).toBe(0.25);
   });
 });
 
@@ -87,7 +87,7 @@ describe("rolled-back runs", () => {
     ).toThrow("boom");
     editor.history.undo();
 
-    expect(editor.getNode("shape")).toBeNull();
+    expect(editor.nodes.get("shape")).toBeNull();
     expect(editor.history.canUndo).toBe(false);
   });
 });

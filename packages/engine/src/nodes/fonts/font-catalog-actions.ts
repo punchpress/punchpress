@@ -14,7 +14,7 @@ import { resolveDefaultFont } from "./resolve-default-font";
 
 export const preloadFonts = (
   editor: Editor,
-  nodes: readonly NodeDocument[] = editor.nodes
+  nodes: readonly NodeDocument[] = editor.nodes.all
 ) => {
   editor.fonts.preload(nodes);
 };
@@ -24,7 +24,7 @@ const preloadDefaultFont = (editor: Editor) => {
     return;
   }
 
-  editor.fonts.preloadFont(editor.getDefaultFont());
+  editor.fonts.preloadFont(editor.nodes.fonts.getDefault());
 };
 
 type FontInput = LocalFontDescriptor | LocalFontOption;
@@ -81,7 +81,7 @@ export const getFontAvailability = (editor: Editor, font: FontInput) => {
       : "available";
   }
 
-  const state = editor.fontCatalogState;
+  const state = editor.nodes.fonts.catalogState;
 
   if (state !== "ready") {
     return state;
@@ -125,7 +125,7 @@ export const initializeLocalFonts = async (editor: Editor) => {
     return null;
   }
 
-  return await editor.loadLocalFontCatalog(() => loader(), undefined);
+  return await editor.nodes.fonts.loadLocalCatalog(() => loader(), undefined);
 };
 
 export const requestLocalFonts = async (editor: Editor) => {
@@ -136,7 +136,7 @@ export const requestLocalFonts = async (editor: Editor) => {
   }
 
   editor.getState().setFontCatalogState("loading");
-  return await editor.loadLocalFontCatalog(() => loader(), {
+  return await editor.nodes.fonts.loadLocalCatalog(() => loader(), {
     force: true,
   });
 };
@@ -145,7 +145,7 @@ export const setLastUsedFont = (editor: Editor, font: FontInput) => {
   const descriptor = createLocalFontDescriptor(font);
   editor.lastUsedFont = descriptor;
   editor.persistLastUsedFont?.(descriptor);
-  editor.setDefaultFont(descriptor);
+  editor.nodes.fonts.setDefault(descriptor);
 };
 
 export const setBundledFonts = (
@@ -206,7 +206,7 @@ export const loadLocalFontCatalog = (
 
   editor.localFontCatalogPromise = loadCatalog()
     .then((catalog: LocalFontCatalogResult) => {
-      editor.applyLocalFontCatalog(catalog);
+      editor.nodes.fonts.applyLocalCatalog(catalog);
       return catalog;
     })
     .catch((error: unknown) => {

@@ -3,17 +3,17 @@ import { Editor } from "@punchpress/engine";
 
 const addTextOnArtboard = (background: string) => {
   const editor = new Editor();
-  editor.addArtboardNode({ x: 0, y: 0 });
+  editor.nodes.addArtboard({ x: 0, y: 0 });
   const artboardId = editor.selection.id as string;
-  editor.updateNode(artboardId, { background });
-  const bounds = editor.getNodeRenderFrame(artboardId)?.bounds;
+  editor.nodes.update(artboardId, { background });
+  const bounds = editor.nodes.getRenderFrame(artboardId)?.bounds;
 
-  editor.addTextNode({
+  editor.nodes.addText({
     x: (bounds.minX + bounds.maxX) / 2,
     y: (bounds.minY + bounds.maxY) / 2,
   });
 
-  return editor.getNode(editor.selection.id as string);
+  return editor.nodes.get(editor.selection.id as string);
 };
 
 describe("New text contrast", () => {

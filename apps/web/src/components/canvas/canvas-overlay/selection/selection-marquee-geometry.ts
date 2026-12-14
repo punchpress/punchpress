@@ -165,16 +165,16 @@ export const getNodeToolMarqueeNodeIds = (
 
   const selectedNodeIds = getNodeIdsFromSelectedTargets(event.selected);
   const candidateNodeIds = selectedNodeIds.flatMap((nodeId) => {
-    if (editor.isEditableCurveNode(nodeId)) {
+    if (editor.nodes.isEditableCurve(nodeId)) {
       return [nodeId];
     }
 
-    return editor
-      .getDescendantLeafNodeIds(nodeId)
+    return editor.nodes
+      .getDescendantLeafIds(nodeId)
       .filter((descendantNodeId) => {
         return (
-          editor.isNodeEffectivelyVisible(descendantNodeId) &&
-          editor.isEditableCurveNode(descendantNodeId)
+          editor.nodes.isEffectivelyVisible(descendantNodeId) &&
+          editor.nodes.isEditableCurve(descendantNodeId)
         );
       });
   });
@@ -192,7 +192,7 @@ export const getPointerToolMarqueeNodeIds = (
   if (!marqueeBounds) {
     return getUniqueNodeIds(
       getNodeIdsFromSelectedTargets(event.selected).map((target) =>
-        editor.getSelectionTargetNodeId(target)
+        editor.nodes.getSelectionTargetId(target)
       )
     );
   }
@@ -204,9 +204,9 @@ export const getMarqueeCandidatePreview = (
   editor: Editor,
   nodeId: string
 ): MarqueeCandidatePreviewData | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
+  if (!(node && editor.nodes.isEffectivelyVisible(node.id))) {
     return null;
   }
 
@@ -216,8 +216,9 @@ export const getMarqueeCandidatePreview = (
   }
 
   const frame =
-    editor.getSelectionTransformFrame([node.id], { includePreview: false }) ||
-    editor.getNodeFrame(node.id);
+    editor.nodes.getSelectionTransformFrame([node.id], {
+      includePreview: false,
+    }) || editor.nodes.getFrame(node.id);
 
   if (!frame) {
     return null;
@@ -243,7 +244,7 @@ export const isSelectedArtboardMoveableTarget = (
     return false;
   }
 
-  return editor.getNode(editor.selection.ids[0])?.type === "artboard";
+  return editor.nodes.get(editor.selection.ids[0])?.type === "artboard";
 };
 
 export const startsOutsideEditor = (

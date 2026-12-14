@@ -109,7 +109,7 @@ const loadLargeSvg = (page) => {
     });
     const rootId = result?.rootId || null;
     const rootBounds = rootId
-      ? editor.getNodeRenderFrame(rootId)?.bounds
+      ? editor.nodes.getRenderFrame(rootId)?.bounds
       : null;
     const hostRect = editor.hostRef?.getBoundingClientRect?.();
     const zoom = 0.12;
@@ -134,7 +134,7 @@ const loadLargeSvg = (page) => {
 
     return {
       rootId,
-      totalNodes: editor.nodes.length,
+      totalNodes: editor.nodes.all.length,
     };
   });
 };

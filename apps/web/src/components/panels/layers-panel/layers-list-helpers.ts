@@ -22,11 +22,11 @@ export const getDisplayedChildIds = (
   editor: Editor,
   parentId: string = ROOT_PARENT_ID
 ) => {
-  return [...editor.getChildNodeIds(parentId)].reverse();
+  return [...editor.nodes.getChildIds(parentId)].reverse();
 };
 
 export const getEditableContourCount = (editor: Editor, nodeId: string) => {
-  return editor.getEditableContours(nodeId).length;
+  return editor.nodes.getEditableContours(nodeId).length;
 };
 
 export const encodeLayerRow = ({
@@ -55,8 +55,8 @@ export const decodeLayerRow = (key: string): LayerRowEntry => {
 };
 
 const getLayerContourRows = (editor: Editor, nodeId: string, depth: number) => {
-  const node = editor.getNode(nodeId);
-  const childNodeIds = editor.getChildNodeIds(nodeId);
+  const node = editor.nodes.get(nodeId);
+  const childNodeIds = editor.nodes.getChildIds(nodeId);
   const contourCount = getEditableContourCount(editor, nodeId);
 
   if (!(
@@ -80,8 +80,8 @@ export const getVisibleLayerRowKeys = (
   depth = 0
 ): string[] => {
   return getDisplayedChildIds(editor, parentId).flatMap((nodeId) => {
-    const node = editor.getNode(nodeId);
-    const childNodeIds = editor.getChildNodeIds(nodeId);
+    const node = editor.nodes.get(nodeId);
+    const childNodeIds = editor.nodes.getChildIds(nodeId);
     const isDenseContainer = childNodeIds.length > 300;
 
     if (!(
@@ -138,7 +138,7 @@ const setDisplayedNodeOrder = (
   parentId: string = ROOT_PARENT_ID
 ) => {
   const orderedNodeIds = [...displayedNodeIds].reverse();
-  editor.setNodeOrder(orderedNodeIds, parentId);
+  editor.nodes.setOrder(orderedNodeIds, parentId);
 };
 
 const movePathLayerNode = (
@@ -147,13 +147,13 @@ const movePathLayerNode = (
   overNode: NodeDocument
 ) => {
   if (overNode.type === "vector") {
-    editor.moveNodeToParent(activeId, overNode.id, null);
+    editor.nodes.moveToParent(activeId, overNode.id, null);
     return true;
   }
 
   const targetParentId = overNode.parentId || ROOT_PARENT_ID;
   const targetParentNode =
-    targetParentId === ROOT_PARENT_ID ? null : editor.getNode(targetParentId);
+    targetParentId === ROOT_PARENT_ID ? null : editor.nodes.get(targetParentId);
 
   if (targetParentNode?.type !== "vector") {
     return false;
@@ -172,7 +172,7 @@ const movePathLayerNode = (
   const beforeNodeId =
     overIndex > 0 ? displayedTargetChildIds[overIndex - 1] : null;
 
-  editor.moveNodeToParent(activeId, targetParentId, beforeNodeId);
+  editor.nodes.moveToParent(activeId, targetParentId, beforeNodeId);
 
   return true;
 };
@@ -207,14 +207,14 @@ export const moveLayerNode = (
   activeId: string,
   overId: string
 ) => {
-  const activeNode = editor.getNode(activeId);
-  const overNode = editor.getNode(overId);
+  const activeNode = editor.nodes.get(activeId);
+  const overNode = editor.nodes.get(overId);
 
   if (!(activeNode && overNode) || activeId === overId) {
     return;
   }
 
-  if (editor.isDescendantOf(overId, activeId)) {
+  if (editor.nodes.isDescendantOf(overId, activeId)) {
     return;
   }
 
@@ -226,7 +226,7 @@ export const moveLayerNode = (
   }
 
   if (overNode.type === "artboard" && activeNode.type !== "artboard") {
-    editor.moveNodeToParent(activeId, overNode.id, null);
+    editor.nodes.moveToParent(activeId, overNode.id, null);
     return;
   }
 

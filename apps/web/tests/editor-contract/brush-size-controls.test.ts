@@ -56,10 +56,10 @@ describe("Brush size controls", () => {
 
   test("bracket keys resize the active brush instead of reordering layers", () => {
     const editor = new Editor();
-    editor.addShapeNode({ x: 0, y: 0 }, "polygon");
-    editor.addShapeNode({ x: 400, y: 0 }, "polygon");
+    editor.nodes.addShape({ x: 0, y: 0 }, "polygon");
+    editor.nodes.addShape({ x: 400, y: 0 }, "polygon");
     expect(editor.selection.ids).toHaveLength(1);
-    const nodeIds = editor.nodes.map((node) => node.id);
+    const nodeIds = editor.nodes.all.map((node) => node.id);
     editor.setActiveTool("eraser");
     editor.setBrushSettings({ size: 24 }, "eraser");
 
@@ -73,6 +73,6 @@ describe("Brush size controls", () => {
       "["
     );
     expect(editor.getBrushToolSettings("eraser")?.size).toBe(20);
-    expect(editor.nodes.map((node) => node.id)).toEqual(nodeIds);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual(nodeIds);
   });
 });

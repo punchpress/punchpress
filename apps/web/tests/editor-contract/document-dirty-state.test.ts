@@ -16,7 +16,7 @@ test("dirty-state listeners observe edits, saves, undo, and redo", () => {
   });
   const lastObserved = () => observed.at(-1);
 
-  editor.updateNodes([shape.id], (node) => ({ ...node, width: 321 }));
+  editor.nodes.updateMany([shape.id], (node) => ({ ...node, width: 321 }));
   expect(lastObserved()).toBe(true);
 
   editor.markDocumentSaved();
@@ -30,7 +30,7 @@ test("dirty-state listeners observe edits, saves, undo, and redo", () => {
 
   unsubscribe();
   const count = observed.length;
-  editor.updateNodes([shape.id], (node) => ({ ...node, width: 123 }));
+  editor.nodes.updateMany([shape.id], (node) => ({ ...node, width: 123 }));
   expect(observed.length).toBe(count);
 });
 
@@ -41,10 +41,13 @@ test("uncommitted gesture edits read as dirty until reverted", () => {
   editor.markDocumentSaved();
 
   const mark = editor.history.mark("scrub");
-  editor.updateNodes([shape.id], (node) => ({ ...node, width: 321 }));
+  editor.nodes.updateMany([shape.id], (node) => ({ ...node, width: 321 }));
   expect(editor.isDirty).toBe(true);
 
-  editor.updateNodes([shape.id], (node) => ({ ...node, width: shape.width }));
+  editor.nodes.updateMany([shape.id], (node) => ({
+    ...node,
+    width: shape.width,
+  }));
   expect(editor.isDirty).toBe(false);
 
   editor.history.commit(mark);

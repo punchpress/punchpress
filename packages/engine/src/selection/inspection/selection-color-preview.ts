@@ -105,7 +105,7 @@ export const isSelectionColorPreviewAffectingNode = (
   }
 
   for (const targetNodeId of preview.targetFieldKeysByNodeId.keys()) {
-    if (editor.isDescendantOf(targetNodeId, nodeId)) {
+    if (editor.nodes.isDescendantOf(targetNodeId, nodeId)) {
       return true;
     }
   }

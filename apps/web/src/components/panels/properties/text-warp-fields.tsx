@@ -20,15 +20,15 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const isCard = useSectionLook() === "card";
   const { warp, warpAvailable } = useEditorValue((editor) => {
-    const rawNode = editor.getNode(nodeId);
+    const rawNode = editor.nodes.get(nodeId);
     const textNode = rawNode?.type === "text" ? rawNode : null;
 
     return {
       warp: textNode?.warp ?? null,
       warpAvailable: Boolean(
         textNode &&
-        editor.getFontAvailability(textNode.font) === "available" &&
-        editor.getFontPreviewState(textNode.font) === "ready"
+        editor.nodes.fonts.getAvailability(textNode.font) === "available" &&
+        editor.nodes.fonts.getPreviewState(textNode.font) === "ready"
       ),
     };
   });
@@ -44,8 +44,8 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
       disabled={!warpAvailable}
       onValueChange={(values) => {
         const nextKind = values[0] ?? "none";
-        editor.updateSelectedNode({
-          warp: editor.getDefaultWarp(nextKind, editor.getNode(nodeId)),
+        editor.nodes.updateSelected({
+          warp: editor.nodes.getDefaultWarp(nextKind, editor.nodes.get(nodeId)),
         });
 
         if (nextKind === "circle") {
@@ -97,8 +97,8 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
         <Button
           className="w-full"
           onClick={() =>
-            editor.updateSelectedNode({
-              warp: editor.getDefaultWarp("none", node),
+            editor.nodes.updateSelected({
+              warp: editor.nodes.getDefaultWarp("none", node),
             })
           }
           size="field"

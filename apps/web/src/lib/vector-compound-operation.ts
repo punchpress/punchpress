@@ -41,7 +41,7 @@ export const getCompoundVectorOperationTarget = (
   }
 
   let ownerNodeId: string | null = null;
-  let currentNode = editor.getNode(nodeId);
+  let currentNode = editor.nodes.get(nodeId);
 
   while (currentNode) {
     if (currentNode.type === "vector") {
@@ -53,14 +53,14 @@ export const getCompoundVectorOperationTarget = (
       break;
     }
 
-    currentNode = editor.getNode(currentNode.parentId);
+    currentNode = editor.nodes.get(currentNode.parentId);
   }
 
   if (!ownerNodeId) {
     return null;
   }
 
-  const ownerNode = editor.getNode(ownerNodeId);
+  const ownerNode = editor.nodes.get(ownerNodeId);
 
   if (!ownerNode || ownerNode.type !== "vector") {
     return null;
@@ -74,8 +74,8 @@ export const getCompoundVectorOperationTarget = (
 
   let childPathCount = 0;
 
-  for (const childNodeId of editor.getChildNodeIds(ownerNodeId)) {
-    if (editor.getNode(childNodeId)?.type !== "path") {
+  for (const childNodeId of editor.nodes.getChildIds(ownerNodeId)) {
+    if (editor.nodes.get(childNodeId)?.type !== "path") {
       continue;
     }
 

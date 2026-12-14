@@ -71,7 +71,7 @@ export const applyBooleanOperation = (
   editor.run(() => {
     if (
       selection.parentId &&
-      editor.getNode(selection.parentId)?.type === "vector"
+      editor.nodes.get(selection.parentId)?.type === "vector"
     ) {
       editor
         .getState()
@@ -90,14 +90,14 @@ export const applyBooleanOperation = (
     }
 
     editor.nodeTree.inheritGeneratedLayerLabels(
-      editor.nodes,
+      editor.nodes.all,
       getOperandLabelReplacements(selection, resultNodes)
     );
     editor.getState().replaceNodeBlocks([...nodeIds], resultNodes);
 
     if (
       selection.parentId &&
-      editor.getNode(selection.parentId)?.type === "vector"
+      editor.nodes.get(selection.parentId)?.type === "vector"
     ) {
       editor.selection.set([selection.parentId]);
     }

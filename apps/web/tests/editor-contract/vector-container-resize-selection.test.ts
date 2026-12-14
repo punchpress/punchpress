@@ -54,8 +54,8 @@ const createRectanglePath = (
 });
 
 const getNodeWorldCenter = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
-  const bounds = editor.getNodeTransformBounds(nodeId);
+  const node = editor.nodes.get(nodeId);
+  const bounds = editor.nodes.getTransformBounds(nodeId);
 
   if (!(node && bounds)) {
     return null;
@@ -136,10 +136,10 @@ describe("vector container resize selection", () => {
 
     editor.selection.select("vector-container");
 
-    const beforeContainerFrame = editor.getSelectionTransformFrame([
+    const beforeContainerFrame = editor.nodes.getSelectionTransformFrame([
       "vector-container",
     ]);
-    const beforePath = editor.getNode("vector-path");
+    const beforePath = editor.nodes.get("vector-path");
 
     expect(beforeContainerFrame).not.toBeNull();
     expect(beforePath?.type).toBe("path");
@@ -149,10 +149,10 @@ describe("vector container resize selection", () => {
       scale: 1.25,
     });
 
-    const afterContainerFrame = editor.getSelectionTransformFrame([
+    const afterContainerFrame = editor.nodes.getSelectionTransformFrame([
       "vector-container",
     ]);
-    const afterPath = editor.getNode("vector-path");
+    const afterPath = editor.nodes.get("vector-path");
 
     expect(resizedNodeIds).toEqual(["vector-path"]);
     expect(afterContainerFrame).not.toBeNull();
@@ -196,7 +196,9 @@ describe("vector container resize selection", () => {
 
     editor.selection.select("vector-container");
 
-    const beforeFrame = editor.getSelectionTransformFrame(["vector-container"]);
+    const beforeFrame = editor.nodes.getSelectionTransformFrame([
+      "vector-container",
+    ]);
     const beforeOuterCenter = getNodeWorldCenter(editor, "outer-path");
     const beforeInnerCenter = getNodeWorldCenter(editor, "inner-path");
 
@@ -209,7 +211,9 @@ describe("vector container resize selection", () => {
       scale: 0.5,
     });
 
-    const afterFrame = editor.getSelectionTransformFrame(["vector-container"]);
+    const afterFrame = editor.nodes.getSelectionTransformFrame([
+      "vector-container",
+    ]);
     const afterOuterCenter = getNodeWorldCenter(editor, "outer-path");
     const afterInnerCenter = getNodeWorldCenter(editor, "inner-path");
     const strokeWidth = 2;

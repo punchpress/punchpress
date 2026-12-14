@@ -187,7 +187,7 @@ test(
 
     const state = await getStateSnapshot(page);
     const image = await page.evaluate(
-      () => window.__PUNCHPRESS_EDITOR__.nodes[0]
+      () => window.__PUNCHPRESS_EDITOR__.nodes.all[0]
     );
     expect(image).toMatchObject({ height: 8, type: "image", width: 12 });
     expect(image.assetId).toBeTruthy();

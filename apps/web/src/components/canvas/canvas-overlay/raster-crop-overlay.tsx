@@ -16,7 +16,7 @@ export const CanvasRasterCropOverlay = () => {
   const editor = useEditor();
   const state = useEditorValue((editor, store) => {
     const session = store.rasterCropSession;
-    const node = session ? editor.getNode(session.nodeId) : null;
+    const node = session ? editor.nodes.get(session.nodeId) : null;
     const previewNode = session ? editor.raster.getCropPreviewNode?.() : null;
     const frame = previewNode ? getCropPreviewFrame(editor, previewNode) : null;
 

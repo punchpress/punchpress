@@ -123,7 +123,7 @@ export const useWorkspaceTabOpeners = ({
         }
 
         const editor = createConfiguredEditor();
-        await editor.initializeLocalFonts().catch(() => undefined);
+        await editor.nodes.fonts.initializeLocal().catch(() => undefined);
         const normalizedFolder =
           typeof openedFolder.folderHandle === "string"
             ? normalizeDesktopFolder(openedFolder as DesktopOpenedFolderResult)
@@ -186,7 +186,7 @@ export const useWorkspaceTabOpeners = ({
           openedMultiFile as DesktopOpenedMultiFileResult
         );
         const editor = createConfiguredEditor();
-        await editor.initializeLocalFonts().catch(() => undefined);
+        await editor.nodes.fonts.initializeLocal().catch(() => undefined);
         const resolution = await editor.loadMultiFileCanvas(normalized);
 
         editor.markDocumentSaved();

@@ -56,12 +56,12 @@ export const isCommittedPlacement = (
 
   if (
     editor.pathEditingNodeId ||
-    !isContainerNode(editor.getNode(placedNodeId))
+    !isContainerNode(editor.nodes.get(placedNodeId))
   ) {
     return false;
   }
 
-  const leafNodeIds = editor.getDescendantLeafNodeIds(placedNodeId);
+  const leafNodeIds = editor.nodes.getDescendantLeafIds(placedNodeId);
 
   return (
     leafNodeIds.length > 0 &&
@@ -78,7 +78,7 @@ const getCoveredDescendantsByPreviewRoot = (
   const descendantsByRoot = new Map<string, string[]>();
 
   for (const placedNodeId of placedNodeIds) {
-    let currentNode = editor.getNode(placedNodeId);
+    let currentNode = editor.nodes.get(placedNodeId);
     let isCovered: boolean | null = null;
 
     while (currentNode) {
@@ -111,7 +111,7 @@ const getPlacedPreviewAncestorId = (
   placedNodeIdSet: ReadonlySet<string>,
   previewNodeIdSet: ReadonlySet<string>
 ) => {
-  let currentNode = editor.getNode(previewNodeId);
+  let currentNode = editor.nodes.get(previewNodeId);
 
   while (currentNode) {
     if (
@@ -140,16 +140,16 @@ const canMapPreviewToPlacedNode = (
     return true;
   }
 
-  if (editor.getNode(placedNodeId)?.type !== "vector") {
+  if (editor.nodes.get(placedNodeId)?.type !== "vector") {
     return false;
   }
 
-  const renderedChildPathIds = editor
-    .getChildNodeIds(placedNodeId)
+  const renderedChildPathIds = editor.nodes
+    .getChildIds(placedNodeId)
     .filter((childNodeId: string) => {
       return (
-        editor.isNodeEffectivelyVisible(childNodeId) &&
-        editor.getNode(childNodeId)?.type === "path"
+        editor.nodes.isEffectivelyVisible(childNodeId) &&
+        editor.nodes.get(childNodeId)?.type === "path"
       );
     });
 
@@ -163,6 +163,6 @@ const canMapPreviewToPlacedNode = (
 
 const getParentNode = (editor: Editor, node: NodeDocument) => {
   return node.parentId && node.parentId !== ROOT_PARENT_ID
-    ? editor.getNode(node.parentId)
+    ? editor.nodes.get(node.parentId)
     : null;
 };

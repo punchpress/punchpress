@@ -13,7 +13,7 @@ export class TextTool extends Tool {
       return;
     }
 
-    this.editor.addTextNode(point);
+    this.editor.nodes.addText(point);
   }
 
   onNodePointerDown({ node, ...info }: ToolNodePointerDownInfo) {

@@ -22,9 +22,9 @@ describe("Editor.resizeSelectionFromCorner", () => {
   test("resizes a selected shape through the public corner resize command", () => {
     const editor = new Editor();
 
-    editor.addShapeNode({ x: 400, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 400, y: 300 }, "polygon");
     const nodeId = editor.selection.id;
-    const beforeNode = nodeId ? editor.getNode(nodeId) : null;
+    const beforeNode = nodeId ? editor.nodes.get(nodeId) : null;
 
     if (!(nodeId && beforeNode?.type === "shape")) {
       throw new Error("Expected a selected shape node");
@@ -34,7 +34,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
       corner: "se",
       scale: 1.5,
     });
-    const afterNode = editor.getNode(nodeId);
+    const afterNode = editor.nodes.get(nodeId);
 
     expect(resizedNodeIds).toEqual([nodeId]);
     expect(afterNode?.type).toBe("shape");
@@ -64,8 +64,8 @@ describe("Editor.resizeSelectionFromCorner", () => {
     editor.getState().loadNodes([imageNode]);
     editor.selection.select("image-node");
 
-    const beforeNode = editor.getNode("image-node");
-    const beforeFrame = editor.getNodeTransformFrame("image-node");
+    const beforeNode = editor.nodes.get("image-node");
+    const beforeFrame = editor.nodes.getTransformFrame("image-node");
     const fixedCornerBefore = beforeFrame
       ? { x: beforeFrame.bounds.minX, y: beforeFrame.bounds.minY }
       : null;
@@ -73,8 +73,8 @@ describe("Editor.resizeSelectionFromCorner", () => {
       corner: "se",
       scale: 1.5,
     });
-    const afterNode = editor.getNode("image-node");
-    const afterFrame = editor.getNodeTransformFrame("image-node");
+    const afterNode = editor.nodes.get("image-node");
+    const afterFrame = editor.nodes.getTransformFrame("image-node");
 
     expect(resizedNodeIds).toEqual(["image-node"]);
     expect(afterNode?.type).toBe("image");
@@ -118,7 +118,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
       scale: 0.5,
     });
 
-    const resized = editor.getNode(imageNode.id);
+    const resized = editor.nodes.get(imageNode.id);
     expect(resized).toMatchObject({
       baseHeight: 90,
       baseWidth: 120,
@@ -132,7 +132,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
     editor.raster.updateCrop({ height: 60, width: 80, x: 20, y: 10 });
     expect(editor.raster.commitCrop()).toBe(true);
 
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 90,
       baseWidth: 120,
       baseX: -20,
@@ -168,21 +168,21 @@ describe("Editor.resizeSelectionFromCorner", () => {
       scale: 2,
     });
 
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,
       height: 120,
       width: 160,
     });
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 60,
       baseWidth: 80,
       height: 60,
       width: 80,
     });
     expect(editor.history.redo()).toBe(true);
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,
       height: 120,
@@ -192,7 +192,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
     expect(editor.raster.startCrop()).toBe(true);
     editor.raster.updateCrop({ height: 90, width: 120, x: 20, y: 10 });
     expect(editor.raster.commitCrop()).toBe(true);
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,
       baseX: -20,
@@ -201,7 +201,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
       width: 120,
     });
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(imageNode.id)).toMatchObject({
+    expect(editor.nodes.get(imageNode.id)).toMatchObject({
       baseHeight: 120,
       baseWidth: 160,
       baseX: 0,
@@ -214,10 +214,10 @@ describe("Editor.resizeSelectionFromCorner", () => {
   test("previews shape box resize without rewriting width and height until commit", () => {
     const editor = new Editor();
 
-    editor.addShapeNode({ x: 400, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 400, y: 300 }, "polygon");
     const nodeId = editor.selection.id;
-    const beforeNode = nodeId ? editor.getNode(nodeId) : null;
-    const beforeFrame = nodeId ? editor.getNodeTransformFrame(nodeId) : null;
+    const beforeNode = nodeId ? editor.nodes.get(nodeId) : null;
+    const beforeFrame = nodeId ? editor.nodes.getTransformFrame(nodeId) : null;
 
     if (!(nodeId && beforeNode?.type === "shape" && beforeFrame)) {
       throw new Error("Expected a selected shape node");
@@ -242,7 +242,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
         preview: true,
       }
     );
-    const previewNode = editor.getNode(nodeId);
+    const previewNode = editor.nodes.get(nodeId);
 
     expect(previewedNodeIds).toEqual([nodeId]);
     expect(previewNode?.width).toBe(beforeNode.width);
@@ -253,7 +253,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
 
     const committedNodeIds =
       editor.selection.transform.commitResize(resizeSession);
-    const committedNode = editor.getNode(nodeId);
+    const committedNode = editor.nodes.get(nodeId);
 
     expect(committedNodeIds).toEqual([nodeId]);
     expect(editor.selection.preview.drag).toBeNull();
@@ -263,7 +263,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
 
   test("keeps the opposite corner anchored for a loaded scaled node", async () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
       state: "ready",
@@ -301,7 +301,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
 
   test("keeps the opposite group anchor fixed when resizing from the lower-left corner", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...ARIAL_FONT, id: "arialmt" }],
       state: "ready",
@@ -355,12 +355,12 @@ describe("Editor.resizeSelectionFromCorner", () => {
     ]);
     editor.selection.select("group");
 
-    expect(editor.getNodeResizeMode("group")).toBe("children");
-    expect(editor.getNodeResizeMode("first-path")).toBe("scale");
+    expect(editor.nodes.getResizeMode("group")).toBe("children");
+    expect(editor.nodes.getResizeMode("first-path")).toBe("scale");
 
-    const beforeFrame = editor.getSelectionTransformFrame(["group"]);
-    const beforeFirstPath = editor.getNode("first-path");
-    const beforeSecondPath = editor.getNode("second-path");
+    const beforeFrame = editor.nodes.getSelectionTransformFrame(["group"]);
+    const beforeFirstPath = editor.nodes.get("first-path");
+    const beforeSecondPath = editor.nodes.get("second-path");
 
     expect(beforeFrame).not.toBeNull();
 
@@ -378,8 +378,8 @@ describe("Editor.resizeSelectionFromCorner", () => {
         scale: 1.4,
       }
     );
-    const previewFirstPath = editor.getNode("first-path");
-    const previewSecondPath = editor.getNode("second-path");
+    const previewFirstPath = editor.nodes.get("first-path");
+    const previewSecondPath = editor.nodes.get("second-path");
 
     expect(previewedNodeIds).toEqual(["group"]);
     expect(previewFirstPath?.transform.scaleX).toBe(
@@ -392,8 +392,8 @@ describe("Editor.resizeSelectionFromCorner", () => {
 
     const committedNodeIds =
       editor.selection.transform.commitResize(resizeSession);
-    const committedFirstPath = editor.getNode("first-path");
-    const committedSecondPath = editor.getNode("second-path");
+    const committedFirstPath = editor.nodes.get("first-path");
+    const committedSecondPath = editor.nodes.get("second-path");
 
     expect(committedNodeIds).toEqual(["first-path", "second-path"]);
     expect(editor.selection.preview.drag).toBeNull();
@@ -427,7 +427,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
     });
     editor.selection.transform.commitRotate(rotateSession);
 
-    const beforeFrame = editor.getSelectionTransformFrame(["group"]);
+    const beforeFrame = editor.nodes.getSelectionTransformFrame(["group"]);
 
     expect(beforeFrame?.transform).toBe("rotate(30deg)");
 
@@ -435,7 +435,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
       corner: "se",
       scale: 1.25,
     });
-    const afterFrame = editor.getSelectionTransformFrame(["group"]);
+    const afterFrame = editor.nodes.getSelectionTransformFrame(["group"]);
 
     expect(resizedNodeIds).toEqual(["first-path", "second-path"]);
     expect(afterFrame?.transform).toBe("rotate(30deg)");
@@ -443,7 +443,7 @@ describe("Editor.resizeSelectionFromCorner", () => {
 });
 
 const createTextNode = (editor, { text, x, y }) => {
-  editor.addTextNode({ x, y });
+  editor.nodes.addText({ x, y });
   editor.setEditingText(text);
   editor.finalizeEditing();
 

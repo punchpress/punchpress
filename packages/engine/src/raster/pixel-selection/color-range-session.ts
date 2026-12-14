@@ -157,7 +157,7 @@ export class ColorRangeSession {
 
     this.close();
 
-    if (!(pixels && state && this.editor.getNode(state.planeId))) {
+    if (!(pixels && state && this.editor.nodes.get(state.planeId))) {
       return false;
     }
 

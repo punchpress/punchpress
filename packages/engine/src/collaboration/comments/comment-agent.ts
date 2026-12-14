@@ -156,7 +156,8 @@ export const writeComment = (
 
 const describeThread = (editor: Editor, thread: CommentThreadRecord) => {
   const anchor = thread.anchor;
-  const node = anchor.type === "shape" ? editor.getNode(anchor.shapeId) : null;
+  const node =
+    anchor.type === "shape" ? editor.nodes.get(anchor.shapeId) : null;
   const frame = getThreadFrame(editor, anchor);
 
   return {
@@ -173,7 +174,7 @@ const describeThread = (editor: Editor, thread: CommentThreadRecord) => {
     node: node
       ? {
           id: node.id,
-          name: editor.getLayerRow(node.id)?.label ?? node.id,
+          name: editor.nodes.getLayerRow(node.id)?.label ?? node.id,
           type: node.type,
         }
       : null,
@@ -188,7 +189,7 @@ const toStoredAnchor = (
   target: CommentTarget
 ): CommentAnchor | CommentRefusal => {
   if ("nodeId" in target) {
-    return editor.getNode(target.nodeId)
+    return editor.nodes.get(target.nodeId)
       ? {
           isPrecise: false,
           shapeId: target.nodeId,
@@ -228,10 +229,12 @@ const toStoredAnchor = (
 
 const getThreadFrame = (editor: Editor, anchor: CommentAnchor) => {
   if (anchor.type === "shape") {
-    let node: NodeDocument | null | undefined = editor.getNode(anchor.shapeId);
+    let node: NodeDocument | null | undefined = editor.nodes.get(
+      anchor.shapeId
+    );
 
     while (node && node.type !== "artboard") {
-      node = editor.getNode(node.parentId);
+      node = editor.nodes.get(node.parentId);
     }
 
     return node ?? null;

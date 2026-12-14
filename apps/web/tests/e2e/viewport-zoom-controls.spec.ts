@@ -130,7 +130,7 @@ test(
     await gotoEditor(page);
     await page.evaluate(() => {
       const e = window.__PUNCHPRESS_EDITOR__;
-      e.addShapeNode({ x: 300, y: 300 }, "rectangle");
+      e.nodes.addShape({ x: 300, y: 300 }, "rectangle");
       e.selection.set([]);
     });
     await page.getByRole("slider", { name: "Canvas zoom" }).click();

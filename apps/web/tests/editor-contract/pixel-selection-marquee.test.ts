@@ -284,7 +284,7 @@ describe("Pixel Selection marquee", () => {
       "M10 10L50 10L50 40L10 40Z"
     );
 
-    editor.deleteNode("frame");
+    editor.nodes.delete("frame");
     expect(editor.pixelSelection.current).toBeNull();
   });
 });

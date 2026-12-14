@@ -97,12 +97,12 @@ export const resolveSamplingPlane = (
     : editor.pixelSelection.getPlane();
 
 export const captureSamplingBasis = (editor: Editor, planeId: string) => {
-  const node = editor.getNode(planeId);
+  const node = editor.nodes.get(planeId);
   const selection = editor.pixelSelection.current;
 
   return () =>
     Boolean(node) &&
-    editor.getNode(planeId) === node &&
+    editor.nodes.get(planeId) === node &&
     editor.pixelSelection.current === selection;
 };
 

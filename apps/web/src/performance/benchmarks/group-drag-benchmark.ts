@@ -39,9 +39,9 @@ const runDrags = async (
 ) => {
   const { editor, options, recordMetric, waitForFrame } = context;
   const heldFrames = Math.max(2, Math.floor(options.frames / DRAG_COUNT));
-  const probeLeafId = editor.getDescendantLeafNodeIds(targetIds[0])[0];
+  const probeLeafId = editor.nodes.getDescendantLeafIds(targetIds[0])[0];
   const getProbeX = () => {
-    const node = editor.getNode(probeLeafId);
+    const node = editor.nodes.get(probeLeafId);
     return node && "transform" in node ? node.transform.x : 0;
   };
 

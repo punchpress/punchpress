@@ -144,7 +144,7 @@ export const getLockedTargetProjection = (
   }
 
   if (targetState.kind === "existing") {
-    const node = editor.getNode(targetState.nodeId);
+    const node = editor.nodes.get(targetState.nodeId);
 
     if (node?.type !== "image") {
       return null;
@@ -159,8 +159,8 @@ export const getLockedTargetProjection = (
     };
   }
 
-  const frame = editor.getNode(targetState.frameId);
-  const bounds = frame ? editor.getNodeWorldBounds(frame.id) : null;
+  const frame = editor.nodes.get(targetState.frameId);
+  const bounds = frame ? editor.nodes.getWorldBounds(frame.id) : null;
 
   if (!(frame?.type === "artboard" && bounds)) {
     return null;

@@ -33,7 +33,7 @@ const NB3_BADGE_ARCS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102
 </svg>`;
 
 const getLayerTree = (editor: Editor, parentId: string) =>
-  editor.nodes
+  editor.nodes.all
     .filter((node) => node.parentId === parentId)
     .map((node) => {
       if (node.type === "group") {
@@ -58,7 +58,7 @@ describe("svg import: real NB3 svg_layering output", () => {
   test("keeps the arched headline, the subhead, and the raster illustration as layers", async () => {
     const editor = new Editor();
     const artboard = createDefaultArtboardNode("Print");
-    editor.insertNodes([artboard]);
+    editor.nodes.insert([artboard]);
 
     const result = await editor.putExternalContent({
       point: { x: 2250, y: 2700 },
@@ -154,7 +154,7 @@ describe("svg import: real NB3 svg_layering output", () => {
 
     editor.history.undo();
 
-    expect(editor.nodes.map((node) => node.id)).toEqual([artboard.id]);
+    expect(editor.nodes.all.map((node) => node.id)).toEqual([artboard.id]);
   });
 
   test("keeps badge text on its circles, reading along the inside at the bottom", async () => {

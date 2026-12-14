@@ -5,10 +5,10 @@ import { useEditorValue } from "@/editor-react/use-editor-value";
 
 export const Example = () => {
   const editor = useEditor();
-  const count = useEditorValue((e) => e.nodes.length);
+  const count = useEditorValue((e) => e.nodes.all.length);
   return (
     <>
-      <Button onClick={() => editor.addShapeNode({ x: 200, y: 200 }, "star")}>
+      <Button onClick={() => editor.nodes.addShape({ x: 200, y: 200 }, "star")}>
         Add star
       </Button>
       <HistoryButtons />

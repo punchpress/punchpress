@@ -23,16 +23,18 @@ export interface SnapTargets {
 export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
   const excluded = new Set(movingNodeIds);
   const movingAncestors = new Set(
-    movingNodeIds.flatMap((nodeId) => getAncestorNodeIds(editor.nodes, nodeId))
+    movingNodeIds.flatMap((nodeId) =>
+      getAncestorNodeIds(editor.nodes.all, nodeId)
+    )
   );
   const targets: SnapTargets = { x: [], y: [] };
 
-  for (const node of editor.nodes) {
+  for (const node of editor.nodes.all) {
     if (
       excluded.has(node.id) ||
       (movingAncestors.has(node.id) && !isArtboardNode(node)) ||
       !isSnapCandidate(editor, node) ||
-      !editor.isNodeEffectivelyVisible(node.id)
+      !editor.nodes.isEffectivelyVisible(node.id)
     ) {
       continue;
     }
@@ -51,7 +53,7 @@ export const getNodeSnapBounds = (
   editor: Editor,
   nodeId: string
 ): SnapBounds | null => {
-  return editor.getNodeWorldBounds(nodeId);
+  return editor.nodes.getWorldBounds(nodeId);
 };
 
 export const getUnionSnapBounds = (editor: Editor, nodeIds: string[]) => {
@@ -83,7 +85,7 @@ const isSnapCandidate = (editor: Editor, node: NodeDocument) => {
   }
 
   const parent =
-    node.parentId === "root" ? null : editor.getNode(node.parentId);
+    node.parentId === "root" ? null : editor.nodes.get(node.parentId);
 
   return node.parentId === "root" || isArtboardNode(parent);
 };

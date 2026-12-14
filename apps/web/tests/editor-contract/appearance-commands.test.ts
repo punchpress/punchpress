@@ -29,7 +29,7 @@ const square = (x: number) => ({
 });
 
 const getAppearance = (editor: Editor, nodeId: string) => {
-  return editor.getNode(nodeId)?.appearance;
+  return editor.nodes.get(nodeId)?.appearance;
 };
 
 describe("appearance commands", () => {

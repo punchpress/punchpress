@@ -66,7 +66,7 @@ export const setCharacterStyle = (
     return false;
   }
 
-  editor.updateNodes(
+  editor.nodes.updateMany(
     nodes.map((node) => node.id),
     (node: NodeDocument) => {
       if (!isTextNode(node)) {
@@ -139,7 +139,7 @@ const getEditingIndexes = (editor: Editor, key: CharacterStyleKey) => {
 
 const getSelectedTextNodes = (editor: Editor): TextNodeDocument[] => {
   return editor.selection.ids
-    .map((nodeId: string) => editor.getNode(nodeId))
+    .map((nodeId: string) => editor.nodes.get(nodeId))
     .filter((node: NodeDocument | null): node is TextNodeDocument =>
       isTextNode(node)
     );

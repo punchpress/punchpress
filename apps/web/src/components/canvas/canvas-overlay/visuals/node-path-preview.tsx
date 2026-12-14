@@ -39,7 +39,7 @@ export interface NodePathHostPreview {
   rect: HostRect;
 }
 
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 
 const IDENTITY_MATRIX: Matrix2D = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
@@ -94,8 +94,8 @@ const getNodeMatrixBounds = (
 ) => {
   return (
     localBounds ||
-    editor.getNodeTransformBounds(nodeId) ||
-    (node ? editor.getNodeRenderGeometry(node.id)?.bbox : null) ||
+    editor.nodes.getTransformBounds(nodeId) ||
+    (node ? editor.nodes.getRenderGeometry(node.id)?.bbox : null) ||
     null
   );
 };
@@ -120,7 +120,7 @@ const getNodeCanvasMatrix = (
       node: currentNode,
     });
     currentNode = currentNode.parentId
-      ? editor.getNode(currentNode.parentId)
+      ? editor.nodes.get(currentNode.parentId)
       : null;
     currentBounds = null;
   }
@@ -144,7 +144,7 @@ const getNodeCanvasMatrix = (
 
     return multiplyMatrix(
       matrix,
-      editor.getNodeLocalMatrix(entry.node, entry.bounds)
+      editor.nodes.getLocalMatrix(entry.node, entry.bounds)
     );
   }, IDENTITY_MATRIX);
 };
@@ -190,13 +190,13 @@ export const getNodePathHostPreview = (
   editor: Editor,
   nodeId: string
 ): NodePathHostPreview | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
-  if (!(node && editor.isNodeEffectivelyVisible(node.id))) {
+  if (!(node && editor.nodes.isEffectivelyVisible(node.id))) {
     return null;
   }
 
-  const geometry = editor.getNodeRenderGeometry(node.id);
+  const geometry = editor.nodes.getRenderGeometry(node.id);
 
   if (!(geometry?.paths?.length && geometry.bbox)) {
     return null;

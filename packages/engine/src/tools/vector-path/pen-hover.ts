@@ -66,7 +66,7 @@ export const getVectorPenHoverCursorCompanion = (
     return null;
   }
 
-  const editablePathSession = editor.getEditablePathSession(hover.nodeId);
+  const editablePathSession = editor.nodes.getEditablePathSession(hover.nodeId);
 
   if (editablePathSession?.backend !== "vector-path") {
     return null;

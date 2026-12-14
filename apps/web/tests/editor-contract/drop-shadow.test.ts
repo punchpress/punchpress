@@ -81,7 +81,7 @@ describe("drop shadows", () => {
       editor.appearance.effects.add();
     }
 
-    const effects = editor.getNode("rect")?.effects;
+    const effects = editor.nodes.get("rect")?.effects;
 
     expect(effects).toHaveLength(4);
     expect(effects?.[0]).toMatchObject({
@@ -106,7 +106,7 @@ describe("drop shadows", () => {
       x: 12,
     });
 
-    expect(editor.getNode("rect")?.effects?.[0]).toMatchObject({
+    expect(editor.nodes.get("rect")?.effects?.[0]).toMatchObject({
       blur: 0,
       color: "#ff0000",
       opacity: 1,
@@ -117,7 +117,7 @@ describe("drop shadows", () => {
     );
 
     editor.history.undo();
-    expect(editor.getNode("rect")?.effects?.[0].x).toBe(8);
+    expect(editor.nodes.get("rect")?.effects?.[0].x).toBe(8);
   });
 
   test("a vector owns the shadow; its child paths never carry effects", () => {
@@ -126,15 +126,15 @@ describe("drop shadows", () => {
     editor.selection.set(["p"]);
     editor.appearance.effects.add();
 
-    expect(editor.getNode("v")?.effects).toHaveLength(1);
-    expect(editor.getNode("p")?.effects).toBe(undefined);
+    expect(editor.nodes.get("v")?.effects).toHaveLength(1);
+    expect(editor.nodes.get("p")?.effects).toBe(undefined);
 
     // Moving a path with effects into a vector drops them.
     const loose = childPath("loose", "root", { effects: [shadow("s")] });
 
-    editor.insertNodes([loose] as never);
-    editor.updateNodes(["loose"], () => ({ parentId: "v" }));
-    expect(editor.getNode("loose")?.effects).toBe(undefined);
+    editor.nodes.insert([loose] as never);
+    editor.nodes.updateMany(["loose"], () => ({ parentId: "v" }));
+    expect(editor.nodes.get("loose")?.effects).toBe(undefined);
   });
 
   test("snapshots reject effects on vector children", () => {
@@ -156,10 +156,10 @@ describe("drop shadows", () => {
         ],
       }),
     ]);
-    const node = editor.getNode("rect");
+    const node = editor.nodes.get("rect");
     const presentation = getLeafEffectPresentation(
       node,
-      editor.getNodeRenderGeometry("rect")
+      editor.nodes.getRenderGeometry("rect")
     );
 
     expect(presentation?.effects.map((effect) => effect.id)).toEqual([
@@ -210,8 +210,8 @@ describe("drop shadows", () => {
 
     expect(
       getLeafEffectPresentation(
-        editor.getNode("rect"),
-        editor.getNodeRenderGeometry("rect")
+        editor.nodes.get("rect"),
+        editor.nodes.getRenderGeometry("rect")
       )
     ).toBe(null);
   });

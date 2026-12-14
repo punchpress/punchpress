@@ -143,7 +143,7 @@ export class CompositeSources {
 
   private evictMasks() {
     for (const nodeId of this.masks.keys()) {
-      const node = this.editor.getNode(nodeId);
+      const node = this.editor.nodes.get(nodeId);
       const bounds = node && "mask" in node ? node.mask?.bounds : undefined;
 
       if (!(bounds?.width && bounds.height)) {

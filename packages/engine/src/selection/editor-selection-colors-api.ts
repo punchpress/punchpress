@@ -110,6 +110,6 @@ export const createEditorSelectionColorsApi = (
   },
 
   getPaintNode(nodeId) {
-    return getEditorSelectionColorPreviewNode(editor, editor.getNode(nodeId));
+    return getEditorSelectionColorPreviewNode(editor, editor.nodes.get(nodeId));
   },
 });

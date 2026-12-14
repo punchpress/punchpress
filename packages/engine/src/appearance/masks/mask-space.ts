@@ -27,7 +27,7 @@ export const getContentMatrix = (
 };
 
 export const getContentGeometry = (editor: Editor, nodeId: string) =>
-  editor.getNodeGeometry(nodeId) ?? editor.getNodeRenderGeometry(nodeId);
+  editor.nodes.getGeometry(nodeId) ?? editor.nodes.getRenderGeometry(nodeId);
 
 type MaskPlacementInput =
   | NonNullable<LayerMaskDocument["placement"]>
@@ -93,7 +93,7 @@ export const getContentRegion = (
   }
 
   if (node.type === "group") {
-    const bounds = editor.getNodeWorldBounds(node.id);
+    const bounds = editor.nodes.getWorldBounds(node.id);
 
     return bounds
       ? {

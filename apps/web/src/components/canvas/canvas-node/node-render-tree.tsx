@@ -5,7 +5,7 @@ import { CanvasEffectOwner } from "./canvas-effect-owner";
 import { CanvasFallbackText } from "./canvas-fallback-text";
 import type { RenderTreeItem } from "./node-render-tree-types";
 
-type EditorNode = NonNullable<ReturnType<Editor["getNode"]>>;
+type EditorNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 type EditorState = ReturnType<Editor["getState"]>;
 
 export const getNodeOpacity = (
@@ -15,7 +15,7 @@ export const getNodeOpacity = (
 };
 
 const getSvgNodeTransformBounds = (editor: Editor, node: EditorNode) => {
-  return editor.getNodeLocalTransformBounds(node.id);
+  return editor.nodes.getLocalTransformBounds(node.id);
 };
 
 const getSvgNodeTransform = (
@@ -33,7 +33,7 @@ const getSvgNodeTransform = (
     | null
     | undefined
 ) => {
-  return editor.getNodeSvgMatrixTransform(node, bbox);
+  return editor.nodes.getSvgMatrixTransform(node, bbox);
 };
 
 export const getGroupNodeRenderTree = (
@@ -41,12 +41,12 @@ export const getGroupNodeRenderTree = (
   rootNodeId: string,
   parentNodeId = rootNodeId
 ): RenderTreeItem[] => {
-  return editor
-    .getChildNodeIds(parentNodeId)
+  return editor.nodes
+    .getChildIds(parentNodeId)
     .flatMap((childNodeId): RenderTreeItem[] => {
-      const childNode = editor.getNode(childNodeId);
+      const childNode = editor.nodes.get(childNodeId);
 
-      if (!(childNode && editor.isNodeEffectivelyVisible(childNodeId))) {
+      if (!(childNode && editor.nodes.isEffectivelyVisible(childNodeId))) {
         return [];
       }
 
@@ -66,9 +66,12 @@ export const getGroupNodeRenderTree = (
         ];
       }
 
-      const geometry = editor.getNodeRenderGeometry(childNode.id);
+      const geometry = editor.nodes.getRenderGeometry(childNode.id);
 
-      const fallbackText = editor.getTextFallbackPreview(childNode, geometry);
+      const fallbackText = editor.nodes.fonts.getTextFallbackPreview(
+        childNode,
+        geometry
+      );
       if (fallbackText) {
         return [
           {
@@ -78,7 +81,8 @@ export const getGroupNodeRenderTree = (
               editor.selection.colors.getPaintNode(childNode.id) || childNode,
               geometry ??
                 ({
-                  bbox: editor.getNodeRenderFrame(childNode.id)?.bounds ?? null,
+                  bbox:
+                    editor.nodes.getRenderFrame(childNode.id)?.bounds ?? null,
                   paths: [],
                   ready: false,
                 } as NonNullable<typeof geometry>)
@@ -138,8 +142,8 @@ export const getGroupNodeArtState = (
   state: EditorState,
   nodeId: string
 ) => {
-  const frame = editor.getNodeRenderFrame(nodeId);
-  const node = editor.getNode(nodeId);
+  const frame = editor.nodes.getRenderFrame(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(frame?.bounds && node)) {
     return null;

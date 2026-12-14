@@ -54,16 +54,16 @@ describe("unresolved document fonts", () => {
     "preserves the intended font while the catalog is %s",
     (state, expectedAvailability) => {
       const editor = new Editor();
-      editor.applyLocalFontCatalog(catalog(state));
+      editor.nodes.fonts.applyLocalCatalog(catalog(state));
 
       const resolution = editor.loadDocument(documentContents);
 
       expect(resolution.missingFonts).toEqual([INTENDED_FONT]);
       expect(resolution.replacementFont).toBeNull();
-      expect(editor.getFontAvailability(INTENDED_FONT)).toBe(
+      expect(editor.nodes.fonts.getAvailability(INTENDED_FONT)).toBe(
         expectedAvailability
       );
-      expect(editor.nodes[0]?.font).toEqual(INTENDED_FONT);
+      expect(editor.nodes.all[0]?.font).toEqual(INTENDED_FONT);
       expect(
         getSnapshotNodes(parsePunchFile(editor.serializeDocument()))[0].font
       ).toEqual(INTENDED_FONT);
@@ -72,11 +72,11 @@ describe("unresolved document fonts", () => {
 
   test("later availability restores the intended font without changing saved data", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog(catalog("action-required"));
+    editor.nodes.fonts.applyLocalCatalog(catalog("action-required"));
     editor.loadDocument(documentContents);
     const saved = editor.serializeDocument();
 
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...INTENDED_FONT, id: "fixtureserif-regular" }],
       state: "ready",
@@ -85,18 +85,18 @@ describe("unresolved document fonts", () => {
     expect(editor.availableFonts[0]?.postscriptName).toBe(
       INTENDED_FONT.postscriptName
     );
-    expect(editor.getFontAvailability(INTENDED_FONT)).toBe("available");
+    expect(editor.nodes.fonts.getAvailability(INTENDED_FONT)).toBe("available");
     expect(editor.serializeDocument()).toBe(saved);
 
     const reopened = new Editor();
-    reopened.applyLocalFontCatalog(catalog("permission-denied"));
+    reopened.nodes.fonts.applyLocalCatalog(catalog("permission-denied"));
     reopened.loadDocument(saved);
-    expect(reopened.nodes[0]?.font).toEqual(INTENDED_FONT);
+    expect(reopened.nodes.all[0]?.font).toEqual(INTENDED_FONT);
   });
 
   test("only an explicit font selection changes the document", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...REPLACEMENT_FONT, id: "fixturesans-regular" }],
       state: "ready",
@@ -113,7 +113,7 @@ describe("unresolved document fonts", () => {
 
   test("does not reuse old glyphs when the same node loads an unresolved font", () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog({
+    editor.nodes.fonts.applyLocalCatalog({
       error: "",
       fonts: [{ ...INTENDED_FONT, id: getLocalFontId(INTENDED_FONT) }],
       state: "ready",
@@ -140,22 +140,22 @@ describe("unresolved document fonts", () => {
       status: "ready",
     });
     editor.getState().bumpFontRevision();
-    expect(editor.getNodeRenderGeometry("font-fixture")?.ready).toBe(true);
+    expect(editor.nodes.getRenderGeometry("font-fixture")?.ready).toBe(true);
 
     editor.loadDocument(
       createPunchFileFromNodes([createFontFixtureNode(REPLACEMENT_FONT)])
     );
 
-    const geometry = editor.getNodeRenderGeometry("font-fixture");
+    const geometry = editor.nodes.getRenderGeometry("font-fixture");
     expect(geometry?.ready).toBe(false);
     expect(
-      editor.getTextFallbackPreview(editor.nodes[0], geometry)
+      editor.nodes.fonts.getTextFallbackPreview(editor.nodes.all[0], geometry)
     ).not.toBeNull();
   });
 
   test("export remains blocked until the intended font becomes available", async () => {
     const editor = new Editor();
-    editor.applyLocalFontCatalog(catalog("action-required"));
+    editor.nodes.fonts.applyLocalCatalog(catalog("action-required"));
     editor.loadDocument(documentContents);
 
     await expect(editor.exportDocument()).rejects.toThrow(
@@ -176,7 +176,7 @@ describe("host font faces", () => {
         },
       ],
     });
-    editor.applyLocalFontCatalog(catalog("ready"));
+    editor.nodes.fonts.applyLocalCatalog(catalog("ready"));
 
     expect(editor.loadDocument(documentContents).missingFonts).toEqual([]);
   });

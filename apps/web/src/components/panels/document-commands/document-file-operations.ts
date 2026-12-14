@@ -133,7 +133,7 @@ export const exportCurrentDocument = async ({
   workspace: DocumentCommandsWorkspace;
 }) => {
   const missingFonts = getMissingDocumentFonts(
-    editor.nodes,
+    editor.nodes.all,
     editor.availableFonts
   );
 

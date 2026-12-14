@@ -56,6 +56,6 @@ describe("Pixel Selection saved channels", () => {
     });
 
     expect(editor.pixelSelection.deleteChannel(saved?.id ?? "")).toBe(true);
-    expect(editor.getNode("frame").selectionChannels).toBeUndefined();
+    expect(editor.nodes.get("frame").selectionChannels).toBeUndefined();
   });
 });

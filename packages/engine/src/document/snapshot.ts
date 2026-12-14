@@ -47,7 +47,7 @@ export const loadDocumentSnapshot = (
   editor.run(() => editor.store.loadStoreSnapshot(migrated, options), {
     history: "ignore",
   });
-  editor.getState().loadNodes(editor.nodes);
+  editor.getState().loadNodes(editor.nodes.all);
   editor.getState().setMaskTarget(null);
   editor.getState().setMaskView(null);
   editor.history.reset();

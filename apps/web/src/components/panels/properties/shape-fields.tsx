@@ -128,7 +128,7 @@ export const ShapeFields = ({ nodeId }: { nodeId: string }) => {
 
 const useShapeFieldValues = (nodeId: string) => {
   return useEditorValue((editor, state) => {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const read = (propertyId: string) => {
       return editor.selection.getProperty(propertyId, state.selectedNodeIds);
     };

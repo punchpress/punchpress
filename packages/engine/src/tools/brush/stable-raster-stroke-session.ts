@@ -63,7 +63,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   }: StableRasterStrokeSessionInput) {
     this.startedAt = getNow();
     this.isNewBlankTarget = isNewBlankTarget;
-    this.committedDocumentNodes = tool.editor.nodes;
+    this.committedDocumentNodes = tool.editor.nodes.all;
     this.node = node;
     this.operation = operation;
     this.pendingPoints = [point];
@@ -76,7 +76,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     tool.editor.run(() => {
       materializeBrushTarget(tool.editor, node);
     });
-    const materialized = tool.editor.getNode(node.id);
+    const materialized = tool.editor.nodes.get(node.id);
     this.node = materialized?.type === "image" ? materialized : node;
     this.target = getRasterStrokeTarget(tool.editor, this.node);
     this.includePresentationPoint(point);

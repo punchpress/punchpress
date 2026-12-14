@@ -38,7 +38,7 @@ export const applyStrokePair = (
   const strokes = createStrokePair(aligned);
 
   for (const nodeId of nodeIds) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const fills = node && "appearance" in node ? node.appearance.fills : [];
 
     if (!editor.appearance.set({ fills, strokes }, [nodeId])) {
@@ -163,7 +163,7 @@ const waitForGeometryReady = async (
 ) => {
   const timeoutAt = performance.now() + 8000;
 
-  while (editor.getNodeGeometry(nodeId)?.ready !== true) {
+  while (editor.nodes.getGeometry(nodeId)?.ready !== true) {
     const now = await waitForFrame();
 
     if (now >= timeoutAt) {

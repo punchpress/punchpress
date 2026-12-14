@@ -135,7 +135,7 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
 };
 
 const getMaskFieldValues = (editor: Editor, nodeId: string) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const state = editor.appearance.masks.getLayerState(nodeId);
 
   if (!(node && state && (state.mask || state.vectorMask))) {

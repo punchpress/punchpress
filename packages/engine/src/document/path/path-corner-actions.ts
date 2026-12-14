@@ -34,7 +34,7 @@ const resolvePathCornerSourceNode = (
     return sourceNode;
   }
 
-  return editor.getNode(nodeId);
+  return editor.nodes.get(nodeId);
 };
 
 const commitContoursUpdate = (

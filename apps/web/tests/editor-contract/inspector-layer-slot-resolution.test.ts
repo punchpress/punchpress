@@ -133,8 +133,8 @@ describe("inspector layer slot resolution", () => {
 
     editor.appearance.updateLayer(strokeSlot(editor, "a-s2"), { width: 9 });
 
-    expect(editor.getNode("a")?.appearance.strokes[1].width).toBe(9);
-    expect(editor.getNode("b")?.appearance.strokes[1].width).toBe(9);
+    expect(editor.nodes.get("a")?.appearance.strokes[1].width).toBe(9);
+    expect(editor.nodes.get("b")?.appearance.strokes[1].width).toBe(9);
   });
 
   test("a genuinely mixed selection lists no layers and offers the first stack", () => {
@@ -153,7 +153,7 @@ describe("inspector layer slot resolution", () => {
     // "Use first" copies the offered stack onto the whole selection.
     expect(first && editor.appearance.set(first)).toBe(true);
     expect(editor.appearance.getSelection()?.isMixed).toBe(false);
-    expect(editor.getNode("b")?.appearance.strokes[0].width).toBe(2);
+    expect(editor.nodes.get("b")?.appearance.strokes[0].width).toBe(2);
   });
 
   test("a multi-path vector inspects its child stacks; its effects stay on the vector", () => {
@@ -164,8 +164,8 @@ describe("inspector layer slot resolution", () => {
 
     editor.appearance.updateLayer(strokeSlot(editor, "p1-s1"), { width: 7 });
 
-    expect(editor.getNode("p1")?.appearance.strokes[0].width).toBe(7);
-    expect(editor.getNode("p2")?.appearance.strokes[0].width).toBe(7);
+    expect(editor.nodes.get("p1")?.appearance.strokes[0].width).toBe(7);
+    expect(editor.nodes.get("p2")?.appearance.strokes[0].width).toBe(7);
 
     // A selected child path routes effects to its vector owner.
     editor.selection.set(["p1"]);
@@ -227,11 +227,11 @@ describe("inspector layer slot resolution", () => {
     }
 
     editor.history.commit(mark);
-    expect(editor.getNode("a")?.appearance.strokes[0].width).toBe(16);
+    expect(editor.nodes.get("a")?.appearance.strokes[0].width).toBe(16);
 
     editor.history.undo();
-    expect(editor.getNode("a")?.appearance.strokes[0].width).toBe(2);
-    expect(editor.getNode("a")?.effects[0].blur).toBe(0);
+    expect(editor.nodes.get("a")?.appearance.strokes[0].width).toBe(2);
+    expect(editor.nodes.get("a")?.effects[0].blur).toBe(0);
   });
 });
 
@@ -283,7 +283,7 @@ describe("inspector structure", () => {
 
     expect(editor.getPathEditingInspectorState("a")).toBe(first);
 
-    editor.updateNodes(["a"], (node) => ({ ...node, width: 300 }));
+    editor.nodes.updateMany(["a"], (node) => ({ ...node, width: 300 }));
     expect(editor.getPathEditingInspectorState("a")).not.toBe(first);
   });
 });

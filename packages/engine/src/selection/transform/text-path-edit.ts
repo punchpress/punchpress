@@ -33,7 +33,7 @@ const applyPinnedWarpPatch = (
   pinnedRenderCenterWorld: Point | null | undefined,
   resolveWarp: (node: TextNodeDocument) => TextNodeDocument["warp"] | null
 ) => {
-  editor.updateNode(nodeId, (node: NodeDocument) => {
+  editor.nodes.update(nodeId, (node: NodeDocument) => {
     if (node.type !== "text") {
       return node;
     }
@@ -107,7 +107,7 @@ export const updateTextPathEdit = (
       : nextAngleDeg;
     const pathPosition = round(normalizeLoop(pathAngleDeg / 360), 4);
 
-    editor.updateNode(session.nodeId, (node: NodeDocument) => {
+    editor.nodes.update(session.nodeId, (node: NodeDocument) => {
       if (!(node.type === "text" && node.warp.kind === "circle")) {
         return node;
       }

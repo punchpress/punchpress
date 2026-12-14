@@ -63,7 +63,7 @@ export const addMaskFromTransparency = (editor: Editor, node: NodeDocument) => {
 
 export const applyMask = (
   editor: Editor,
-  nodeId: string | null | undefined = editor.activeLayerId
+  nodeId: string | null | undefined = editor.nodes.activeLayerId
 ) => {
   const node = getMaskableNode(editor, nodeId);
 
@@ -120,7 +120,7 @@ const withImagePixels = (
   }
 
   return decodeImagePixels(node).then((decoded) =>
-    decoded && editor.getNode(node.id) === node ? bake(decoded) : false
+    decoded && editor.nodes.get(node.id) === node ? bake(decoded) : false
   );
 };
 

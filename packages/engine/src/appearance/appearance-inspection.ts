@@ -39,7 +39,7 @@ export const getSelectionAppearance = (
 
   return {
     appearance: firstNodeId
-      ? getNodeAppearance(editor.getNode(firstNodeId))
+      ? getNodeAppearance(editor.nodes.get(firstNodeId))
       : null,
     isMixed: true,
   };
@@ -74,7 +74,7 @@ export const getPrimaryStrokeStyle = (
   nodeIds: string[]
 ): PrimaryStrokeStyle | null => {
   const strokes = getAppearanceTargetNodeIds(editor, nodeIds).map((nodeId) => {
-    return getNodeAppearance(editor.getNode(nodeId)).strokes[0] ?? null;
+    return getNodeAppearance(editor.nodes.get(nodeId)).strokes[0] ?? null;
   });
 
   if (strokes.length === 0 || strokes.some((stroke) => !stroke)) {

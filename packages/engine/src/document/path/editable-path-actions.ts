@@ -47,7 +47,7 @@ const updateVectorContoursImpl = (
     pinnedWorldPoint = null,
   }: UpdateVectorContoursOptions = {}
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node && contours)) {
     return false;
@@ -141,7 +141,7 @@ export const updateEditablePath = (
   contours: VectorContourDocument[],
   options?: UpdateVectorContoursOptions
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session && contours)) {
     return false;
@@ -150,7 +150,7 @@ export const updateEditablePath = (
   switch (session.backend) {
     case "vector-path":
       if (session.nodeType === "shape") {
-        const node = editor.getNode(nodeId);
+        const node = editor.nodes.get(nodeId);
         const shapeEditResult =
           node?.type === "shape"
             ? getShapePathEditResult(node, contours, "replace")
@@ -219,7 +219,7 @@ export const moveSelectedPathPointsBy = (
   delta: Partial<Point>
 ) => {
   return measurePerf(PERF_SPANS.pathPointMove, () => {
-    const session = editor.getEditablePathSession(nodeId);
+    const session = editor.nodes.getEditablePathSession(nodeId);
     const points = editor.pathEditingPoints;
 
     if (!(session?.contours && points.length > 0)) {

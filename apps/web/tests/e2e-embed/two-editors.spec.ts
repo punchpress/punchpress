@@ -159,7 +159,7 @@ test(
       .poll(() =>
         page.evaluate(() =>
           ["a", "b"].map((id) =>
-            window.__EMBED__[id as "a" | "b"]?.getFontAvailability({
+            window.__EMBED__[id as "a" | "b"]?.nodes.fonts.getAvailability({
               family: "Host Sans",
               fullName: "Host Sans Bold",
               postscriptName: "HostSans-Bold",
@@ -221,7 +221,9 @@ test(
     await dragOnCanvas(page, "a");
     await page.keyboard.press("ControlOrMeta+z");
     await page.keyboard.press("ControlOrMeta+Shift+z");
-    expect(await page.evaluate(() => window.__EMBED__.a?.nodes.length)).toBe(1);
+    expect(
+      await page.evaluate(() => window.__EMBED__.a?.nodes.all.length)
+    ).toBe(1);
   }
 );
 
@@ -320,8 +322,8 @@ const mountEditors = async (page: Page) => {
   await page.getByRole("button", { name: "Mount editors" }).click();
   await page.waitForFunction(
     () =>
-      window.__EMBED__?.a?.bootstrapState === "ready" &&
-      window.__EMBED__?.b?.bootstrapState === "ready"
+      window.__EMBED__?.a?.nodes.fonts.bootstrapState === "ready" &&
+      window.__EMBED__?.b?.nodes.fonts.bootstrapState === "ready"
   );
 };
 
@@ -342,7 +344,7 @@ const readEditors = (page: Page) =>
   page.evaluate(() => {
     const read = (editor) => ({
       focused: editor.getIsFocused(),
-      nodes: editor.nodes.length,
+      nodes: editor.nodes.all.length,
     });
 
     return { a: read(window.__EMBED__.a), b: read(window.__EMBED__.b) };
@@ -387,7 +389,7 @@ const readActiveTools = (page: Page) =>
 const readOpacity = (page: Page, id: "a" | "b") =>
   page.evaluate((editorId) => {
     const editor = window.__EMBED__[editorId];
-    return editor?.getNode(editor.selection.ids[0])?.opacity;
+    return editor?.nodes.get(editor.selection.ids[0])?.opacity;
   }, id);
 
 // Fixture: brushes paint into an artboard, so give A one under the canvas.
@@ -395,7 +397,7 @@ const addArtboardInView = (page: Page, id: "a" | "b") =>
   page.evaluate((editorId) => {
     const editor = window.__EMBED__[editorId];
     const center = editor?.viewport.getCenter() ?? { x: 0, y: 0 };
-    const nodeId = editor?.addArtboardNode({
+    const nodeId = editor?.nodes.addArtboard({
       x: center.x - 2000,
       y: center.y - 2000,
     });

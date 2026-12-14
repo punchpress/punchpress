@@ -55,6 +55,6 @@ const isThreadShown = (editor: Editor, threadId: string) => {
     anchor &&
     (anchor.type !== "shape" ||
       !editor.store.has(anchor.shapeId) ||
-      editor.isNodeEffectivelyVisible(anchor.shapeId))
+      editor.nodes.isEffectivelyVisible(anchor.shapeId))
   );
 };

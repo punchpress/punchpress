@@ -107,7 +107,7 @@ export const setVectorPointType = (
   point: PathEditingPointRef | null | undefined,
   pointType: VectorPointTypeDocument
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node && point && (node.type === "path" || node.type === "vector"))) {
     return false;
@@ -142,7 +142,7 @@ export const setVectorPointTypes = (
   points: readonly PathEditingPointRef[] | null | undefined,
   pointType: VectorPointTypeDocument
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(
     node &&
@@ -186,7 +186,7 @@ export const insertVectorPoint = (
   nodeId: string,
   target: PathPointInsertTarget | null | undefined
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node && target && (node.type === "path" || node.type === "vector"))) {
     return false;
@@ -221,7 +221,7 @@ export const deleteVectorPoint = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ) => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const contours = getContourOwnedContours(node);
 
   if (!(
@@ -266,7 +266,7 @@ export const getVectorPointType = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ): VectorPointTypeDocument | null => {
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
   const contours = getContourOwnedContours(node);
 
   if (!(contours && point)) {

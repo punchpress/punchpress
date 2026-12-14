@@ -126,13 +126,13 @@ describe("Add Layer Mask from a selection", () => {
       bounds: { height: 2, width: 3, x: 10, y: 10 },
       data: new Uint8ClampedArray(6).fill(255),
     });
-    expect(editor.getNode("raster").mask.outside).toBe(0);
+    expect(editor.nodes.get("raster").mask.outside).toBe(0);
     expect(editor.pixelSelection.getMask()).toBeNull();
     expect(editor.appearance.masks.canAdd("selection", "raster")).toBe(false);
 
     editor.history.undo();
 
-    expect(editor.getNode("raster").mask).toBeUndefined();
+    expect(editor.nodes.get("raster").mask).toBeUndefined();
     expect(editor.pixelSelection.getMask()?.rect).toEqual({
       height: 2,
       width: 3,

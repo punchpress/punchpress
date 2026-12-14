@@ -212,7 +212,7 @@ describe("Magic Wand", () => {
   test("a hidden active Raster is not sampled", async () => {
     const { editor, reads } = createScene();
 
-    editor.toggleVisibility("raster");
+    editor.nodes.toggleVisibility("raster");
     editor.setActiveTool("magicWand");
     await click(editor, 30, 30, {}, { expectSelectionChange: false });
 

@@ -36,7 +36,7 @@ export class MaskStrokeSession {
   private ended = false;
 
   static begin(input: MaskStrokeInput) {
-    const node = input.editor.getNode(input.nodeId) as MaskableNode | null;
+    const node = input.editor.nodes.get(input.nodeId) as MaskableNode | null;
     const mask = node?.mask;
 
     if (
@@ -59,12 +59,12 @@ export class MaskStrokeSession {
   ) {
     this.editor = editor;
     this.onEnd = onEnd;
-    this.committedNodes = editor.nodes;
+    this.committedNodes = editor.nodes.all;
     this.historyMark = editor.history.mark(
       operation === "erase" ? "erase layer mask" : "paint layer mask"
     );
 
-    const node = editor.getNode(nodeId) as MaskableNode;
+    const node = editor.nodes.get(nodeId) as MaskableNode;
     this.toMask = getDocumentToMask(editor, node, node.mask!);
     this.stroke = createRasterStroke({
       operation,
@@ -145,7 +145,7 @@ export class MaskStrokeSession {
 }
 
 const resolvePlane = (editor: Editor, nodeId: string, bounds: RasterRect) => {
-  const existingNode = editor.getNode(nodeId) as MaskableNode | null;
+  const existingNode = editor.nodes.get(nodeId) as MaskableNode | null;
   const resident = editor.maskSurfaces.get(nodeId, existingNode?.mask);
 
   if (resident) {
@@ -159,7 +159,7 @@ const resolvePlane = (editor: Editor, nodeId: string, bounds: RasterRect) => {
       mask: maskable.mask ? { ...maskable.mask, bounds } : maskable.mask,
     };
   });
-  const mask = (editor.getNode(nodeId) as MaskableNode).mask!;
+  const mask = (editor.nodes.get(nodeId) as MaskableNode).mask!;
   const plane = createMaskPlane(bounds, mask.outside);
 
   editor.maskSurfaces.install(nodeId, mask, plane);

@@ -219,13 +219,13 @@ describe("SVG and folder layer persistence", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createLayerRoundTripNodes());
 
-    const beforeNodes = [...editor.nodes];
+    const beforeNodes = [...editor.nodes.all];
     const svg = await editor.saveDocumentSvgAsync();
     const reloadedEditor = new Editor();
 
     await reloadedEditor.loadSvgDocument(svg);
 
-    expect(getLayerSignature(reloadedEditor.nodes)).toEqual(
+    expect(getLayerSignature(reloadedEditor.nodes.all)).toEqual(
       getLayerSignature(beforeNodes)
     );
   });
@@ -272,7 +272,7 @@ describe("SVG and folder layer persistence", () => {
     const svg = await editor.saveDocumentSvgAsync();
     const reloaded = new Editor();
     await reloaded.loadSvgDocument(svg);
-    const restored = reloaded.getNode("image-layer");
+    const restored = reloaded.nodes.get("image-layer");
 
     expect(restored).toMatchObject({
       baseHeight: 120,

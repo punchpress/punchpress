@@ -118,7 +118,7 @@ test(
 
     const committed = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const node = editor?.getNode("raster-resize");
+      const node = editor?.nodes.get("raster-resize");
       const presentation =
         editor?.rasterSurface?.getPresentation?.("raster-resize");
 
@@ -282,7 +282,7 @@ test(
       .poll(() =>
         page.evaluate(() => {
           const editor = window.__PUNCHPRESS_EDITOR__;
-          const node = editor?.getNode("raster-resize");
+          const node = editor?.nodes.get("raster-resize");
           const canvas =
             editor?.rasterSurface?.getPresentation?.("raster-resize")?.canvas;
 
@@ -373,7 +373,7 @@ test(
 
       editor?.viewport.setInteracting(false);
       editor?.getState().setViewport({ x: 0, y: 0, zoom: 2 });
-      editor?.updateNode("raster-resize", {
+      editor?.nodes.update("raster-resize", {
         transform: { rotation: 35 },
       });
     });

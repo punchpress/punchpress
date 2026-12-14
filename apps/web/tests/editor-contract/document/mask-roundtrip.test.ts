@@ -109,12 +109,12 @@ describe("masks in SVG and folder documents", () => {
     });
 
     expect(matchingAsset?.[0]).toMatch(SHA256_PNG_ASSET_RE);
-    expect(reloaded.getNode("photo")?.mask).toEqual({
+    expect(reloaded.nodes.get("photo")?.mask).toEqual({
       ...layerMask,
       assetId: "asset:photo-mask",
     });
-    expect(reloaded.getNode("texture")?.vectorMask).toEqual(vectorMask);
-    expect(reloaded.getNode("texture")?.clipped).toBe(true);
+    expect(reloaded.nodes.get("texture")?.vectorMask).toEqual(vectorMask);
+    expect(reloaded.nodes.get("texture")?.clipped).toBe(true);
   });
 
   test("records keep the mask asset id and never the mask pixels", () => {

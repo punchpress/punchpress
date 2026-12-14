@@ -42,9 +42,9 @@ const loadNodes = (editor: Editor, nodes) => {
 };
 
 const getChildLabels = (editor: Editor, parentId: string) => {
-  return editor
-    .getChildNodeIds(parentId)
-    .map((nodeId) => editor.getLayerRow(nodeId)?.label);
+  return editor.nodes
+    .getChildIds(parentId)
+    .map((nodeId) => editor.nodes.getLayerRow(nodeId)?.label);
 };
 
 describe("boolean operand labels", () => {
@@ -60,7 +60,7 @@ describe("boolean operand labels", () => {
 
     expect(editor.subtractSelection(["path-back", "path-front"])).toBe(true);
 
-    const resultIds = editor.getChildNodeIds("vector");
+    const resultIds = editor.nodes.getChildIds("vector");
 
     expect(resultIds).not.toContain("path-back");
     expect(getChildLabels(editor, "vector")).toEqual(["Path 1", "Path 2"]);
@@ -83,8 +83,8 @@ describe("boolean operand labels", () => {
 
     expect(editor.uniteSelection(["vector-back", "vector-front"])).toBe(true);
 
-    const [resultId] = editor.getChildNodeIds("root");
+    const [resultId] = editor.nodes.getChildIds("root");
 
-    expect(editor.getLayerRow(resultId)?.label).toBe("Back Vector");
+    expect(editor.nodes.getLayerRow(resultId)?.label).toBe("Back Vector");
   });
 });

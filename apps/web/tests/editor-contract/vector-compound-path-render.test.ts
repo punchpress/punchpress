@@ -111,7 +111,7 @@ describe("vector compound path rendering", () => {
 
     editor.getState().loadNodes(createCompoundVectorNodes() as never);
 
-    const geometry = editor.getNodeRenderGeometry("vector-node");
+    const geometry = editor.nodes.getRenderGeometry("vector-node");
     const svg = await editor.exportDocument();
 
     expect(geometry?.paths).toHaveLength(1);
@@ -132,14 +132,14 @@ describe("vector compound path rendering", () => {
 
     editor.getState().loadNodes(createCompoundVectorNodes() as never);
 
-    const beforeGeometry = editor.getNodeRenderGeometry("vector-node");
+    const beforeGeometry = editor.nodes.getRenderGeometry("vector-node");
 
     editor.selection.preview.setDrag({
       delta: { x: 80, y: 40 },
       nodeIds: ["vector-node-path-2"],
     });
 
-    const previewGeometry = editor.getNodeRenderGeometry("vector-node");
+    const previewGeometry = editor.nodes.getRenderGeometry("vector-node");
 
     expect(beforeGeometry?.paths).toHaveLength(1);
     expect(previewGeometry?.paths).toHaveLength(1);
@@ -178,9 +178,9 @@ describe("vector compound path rendering", () => {
       };
     };
 
-    editor.getNodeRenderGeometry("vector-node");
-    editor.getNodeRenderGeometry("vector-node");
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
 
     expect(compileCount).toBe(1);
   });
@@ -216,12 +216,12 @@ describe("vector compound path rendering", () => {
       };
     };
 
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
     editor.selection.preview.setDrag({
       delta: { x: 40, y: 20 },
       nodeIds: ["vector-node-path-1", "vector-node-path-2"],
     });
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
 
     expect(compileCount).toBe(1);
   });
@@ -257,18 +257,18 @@ describe("vector compound path rendering", () => {
       };
     };
 
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
     editor.selection.preview.setDrag({
       delta: { x: 40, y: 20 },
       nodeIds: ["vector-node-path-2"],
     });
-    editor.getNodeRenderGeometry("vector-node");
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
     editor.selection.preview.setDrag({
       delta: { x: 44, y: 24 },
       nodeIds: ["vector-node-path-2"],
     });
-    editor.getNodeRenderGeometry("vector-node");
+    editor.nodes.getRenderGeometry("vector-node");
 
     expect(compileCount).toBe(3);
   });

@@ -106,7 +106,7 @@ export const scaleResizedMasks = (
   const patches = new Map<string, Record<string, unknown>>();
 
   for (const base of baseNodes) {
-    const node = editor.getNode(base.id);
+    const node = editor.nodes.get(base.id);
     const scale = node ? getContentScale(base, node) : null;
 
     if (node && scale) {
@@ -140,7 +140,7 @@ const getCarriedMasks = (
   const patches = new Map<string, Record<string, unknown>>();
   const nested = new Set<string>();
   const collectNested = (nodeId: string) => {
-    for (const childId of editor.getChildNodeIds(nodeId)) {
+    for (const childId of editor.nodes.getChildIds(nodeId)) {
       nested.add(childId);
       collectNested(childId);
     }
@@ -150,7 +150,7 @@ const getCarriedMasks = (
       return;
     }
 
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     patches.set(
       nodeId,
       node
@@ -163,7 +163,7 @@ const getCarriedMasks = (
         : {}
     );
 
-    for (const childId of editor.getChildNodeIds(nodeId)) {
+    for (const childId of editor.nodes.getChildIds(nodeId)) {
       visit(childId);
     }
   };
@@ -211,7 +211,7 @@ const getCarriedNodeMasks = (
 
 const hasDocumentContentSpace = (editor: Editor, node: NodeDocument) =>
   node.type === "group" ||
-  (node.type === "vector" && !editor.getNodeGeometry(node.id));
+  (node.type === "vector" && !editor.nodes.getGeometry(node.id));
 
 const transformLinkedMasks = (
   editor: Editor,

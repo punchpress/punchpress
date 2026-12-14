@@ -5,10 +5,10 @@ describe("Editor artboards", () => {
   test("creates a durable root-level artboard with a fixed frame", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 100, y: 200 });
+    editor.nodes.addArtboard({ x: 100, y: 200 });
 
     const artboard = editor.selection.node;
-    const frame = artboard ? editor.getNodeRenderFrame(artboard.id) : null;
+    const frame = artboard ? editor.nodes.getRenderFrame(artboard.id) : null;
 
     expect(artboard?.type).toBe("artboard");
     expect(artboard?.parentId).toBe("root");
@@ -22,23 +22,23 @@ describe("Editor artboards", () => {
   test("selecting content inside an artboard targets the content, not the artboard", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
-    editor.addShapeNode({ x: 300, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 300, y: 300 }, "polygon");
     const shapeId = editor.selection.id;
 
-    editor.moveNodeToParent(shapeId, artboardId, null);
+    editor.nodes.moveToParent(shapeId, artboardId, null);
 
-    expect(editor.getSelectionTargetNodeId(shapeId)).toBe(shapeId);
+    expect(editor.nodes.getSelectionTargetId(shapeId)).toBe(shapeId);
   });
 
   test("placing text inside an artboard makes the text artboard content and selects it", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
 
-    editor.addTextNode({ x: 300, y: 300 });
+    editor.nodes.addText({ x: 300, y: 300 });
     const textNode = editor.selection.node;
 
     expect(textNode?.type).toBe("text");
@@ -50,17 +50,17 @@ describe("Editor artboards", () => {
   test("moving an artboard moves its child content with it", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
-    editor.addShapeNode({ x: 300, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 300, y: 300 }, "polygon");
     const shapeId = editor.selection.id;
-    editor.moveNodeToParent(shapeId, artboardId, null);
+    editor.nodes.moveToParent(shapeId, artboardId, null);
 
-    const beforeShape = editor.getNode(shapeId);
+    const beforeShape = editor.nodes.get(shapeId);
     editor.selection.select(artboardId);
     const movedNodeIds = editor.selection.transform.moveBy({ x: 50, y: 70 });
-    const afterArtboard = editor.getNode(artboardId);
-    const afterShape = editor.getNode(shapeId);
+    const afterArtboard = editor.nodes.get(artboardId);
+    const afterShape = editor.nodes.get(shapeId);
 
     expect(movedNodeIds).toEqual([artboardId, shapeId]);
     expect(afterArtboard?.transform.x).toBe(50);
@@ -73,11 +73,11 @@ describe("Editor artboards", () => {
   test("canvas movement preserves a child Frame membership through Undo and Redo", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
-    editor.addShapeNode({ x: 300, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 300, y: 300 }, "polygon");
     const shapeId = editor.selection.id;
-    editor.moveNodeToParent(shapeId, artboardId, null);
+    editor.nodes.moveToParent(shapeId, artboardId, null);
 
     const moveSession = editor.selection.transform.beginMove({
       nodeId: shapeId,
@@ -92,46 +92,46 @@ describe("Editor artboards", () => {
       delta: { x: 6000, y: 6000 },
     });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
 
     editor.selection.transform.commitMove(moveSession);
     editor.history.commit(historyMark);
 
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selection.id).toBe(shapeId);
 
     expect(editor.history.undo()).toBe(true);
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selection.id).toBe(shapeId);
 
     expect(editor.history.redo()).toBe(true);
-    expect(editor.getNode(shapeId)?.parentId).toBe(artboardId);
+    expect(editor.nodes.get(shapeId)?.parentId).toBe(artboardId);
     expect(editor.selection.id).toBe(shapeId);
   });
 
   test("moving a root node across an artboard preserves its root membership", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
-    editor.addShapeNode({ x: 6000, y: 6000 }, "polygon");
+    editor.nodes.addArtboard({ x: 0, y: 0 });
+    editor.nodes.addShape({ x: 6000, y: 6000 }, "polygon");
     const shapeId = editor.selection.id;
 
     editor.selection.transform.moveBy({ x: -5750, y: -5750 });
 
-    expect(editor.getNode(shapeId)?.parentId).toBe("root");
+    expect(editor.nodes.get(shapeId)?.parentId).toBe("root");
   });
 
   test("resizing an artboard changes its surface without scaling child content", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
-    editor.addShapeNode({ x: 300, y: 300 }, "polygon");
+    editor.nodes.addShape({ x: 300, y: 300 }, "polygon");
     const shapeId = editor.selection.id;
-    editor.moveNodeToParent(shapeId, artboardId, null);
+    editor.nodes.moveToParent(shapeId, artboardId, null);
     editor.selection.select(artboardId);
 
-    const beforeShape = editor.getNode(shapeId);
+    const beforeShape = editor.nodes.get(shapeId);
     const resizeSession = editor.selection.transform.beginResize({
       anchorCanvas: { x: 0, y: 0 },
       handle: "se",
@@ -142,8 +142,8 @@ describe("Editor artboards", () => {
       pointCanvas: { x: 1200, y: 900 },
     });
 
-    const artboard = editor.getNode(artboardId);
-    const afterShape = editor.getNode(shapeId);
+    const artboard = editor.nodes.get(artboardId);
+    const afterShape = editor.nodes.get(shapeId);
 
     expect(artboard?.width).toBe(1200);
     expect(artboard?.height).toBe(900);
@@ -154,9 +154,9 @@ describe("Editor artboards", () => {
   test("does not rotate a mixed selection that includes an artboard", () => {
     const editor = new Editor();
 
-    editor.addArtboardNode({ x: 0, y: 0 });
+    editor.nodes.addArtboard({ x: 0, y: 0 });
     const artboardId = editor.selection.id;
-    editor.addShapeNode({ x: 6000, y: 0 }, "polygon");
+    editor.nodes.addShape({ x: 6000, y: 0 }, "polygon");
     const shapeId = editor.selection.id;
 
     editor.selection.set([artboardId, shapeId]);
@@ -166,7 +166,7 @@ describe("Editor artboards", () => {
     });
 
     expect(rotatedNodeIds).toEqual([]);
-    expect(editor.getNode(artboardId)?.transform.rotation).toBe(0);
-    expect(editor.getNode(shapeId)?.transform.rotation).toBe(0);
+    expect(editor.nodes.get(artboardId)?.transform.rotation).toBe(0);
+    expect(editor.nodes.get(shapeId)?.transform.rotation).toBe(0);
   });
 });

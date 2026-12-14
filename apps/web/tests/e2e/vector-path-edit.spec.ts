@@ -1214,8 +1214,8 @@ const getNodeLocalPointScreenPoint = (page, nodeId, localPoint) => {
   return page.evaluate(
     ({ currentLocalPoint, currentNodeId }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      const bbox = editor?.getNodeGeometry?.(currentNodeId)?.bbox;
-      const node = editor?.getNode?.(currentNodeId);
+      const bbox = editor?.nodes.getGeometry?.(currentNodeId)?.bbox;
+      const node = editor?.nodes.get?.(currentNodeId);
       const viewer = editor?.viewerRef;
       const host = editor?.hostRef;
       const hostRect = host?.getBoundingClientRect?.();
@@ -1274,7 +1274,7 @@ const getVectorSegmentScreenPoint = (
     .evaluate(
       ({ currentContourIndex, currentNodeId, currentSegmentIndex }) => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const session = editor?.getEditablePathSession?.(currentNodeId);
+        const session = editor?.nodes.getEditablePathSession?.(currentNodeId);
         return session?.backend === "vector-path"
           ? session.contours?.[currentContourIndex]?.segments?.[
               currentSegmentIndex
@@ -1308,7 +1308,7 @@ const getVectorHandleScreenPoint = (
         currentSegmentIndex,
       }) => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const session = editor?.getEditablePathSession?.(currentNodeId);
+        const session = editor?.nodes.getEditablePathSession?.(currentNodeId);
         const segment =
           session?.contours?.[currentContourIndex]?.segments?.[
             currentSegmentIndex
@@ -1433,7 +1433,7 @@ const getEditablePathPointScreenPoint = (
     .evaluate(
       ({ currentContourIndex, currentNodeId, currentSegmentIndex }) => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const session = editor?.getEditablePathSession?.(currentNodeId);
+        const session = editor?.nodes.getEditablePathSession?.(currentNodeId);
         return (
           session?.contours?.[currentContourIndex]?.segments?.[
             currentSegmentIndex
@@ -1461,7 +1461,7 @@ const getEditablePathCornerWidgetScreenPoint = (
     .evaluate(
       ({ currentContourIndex, currentNodeId, currentSegmentIndex }) => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const session = editor?.getEditablePathSession?.(currentNodeId);
+        const session = editor?.nodes.getEditablePathSession?.(currentNodeId);
         const contour = session?.contours?.[currentContourIndex];
         const segment = contour?.segments?.[currentSegmentIndex];
         const currentRadius = editor?.getPathPointCornerRadius?.(
@@ -3020,7 +3020,7 @@ test(
           firstCornerRadius: await getVectorPointCornerRadius(page, 0),
           segmentCount: await page.evaluate(() => {
             return (
-              window.__PUNCHPRESS_EDITOR__?.getEditablePathSession?.(
+              window.__PUNCHPRESS_EDITOR__?.nodes.getEditablePathSession?.(
                 "vector-node"
               )?.contours?.[0]?.segments?.length || 0
             );
@@ -3098,7 +3098,7 @@ test(
           firstCornerRadius: await getVectorPointCornerRadius(page, 0),
           segmentCount: await page.evaluate(() => {
             return (
-              window.__PUNCHPRESS_EDITOR__?.getEditablePathSession?.(
+              window.__PUNCHPRESS_EDITOR__?.nodes.getEditablePathSession?.(
                 "vector-node"
               )?.contours?.[0]?.segments?.length || 0
             );
@@ -3595,7 +3595,7 @@ test(
     const getPolygonCornerState = () => {
       return page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.getNode("polygon-shape-node");
+        const node = editor?.nodes.get("polygon-shape-node");
         const summary =
           editor?.getPathCornerRadiusSummary("polygon-shape-node");
 
@@ -3672,7 +3672,7 @@ test(
     const getStarCornerState = () => {
       return page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.getNode("star-shape-node");
+        const node = editor?.nodes.get("star-shape-node");
         const summary = editor?.getPathCornerRadiusSummary("star-shape-node");
 
         return {
@@ -3739,7 +3739,7 @@ test(
     const getCornerState = () => {
       return page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.getNode("polygon-shape-node");
+        const node = editor?.nodes.get("polygon-shape-node");
         const summary =
           editor?.getPathCornerRadiusSummary("polygon-shape-node");
 
@@ -5683,7 +5683,7 @@ test(
     const getCompoundRenderPathData = () => {
       return page.evaluate(() => {
         const geometry =
-          window.__PUNCHPRESS_EDITOR__?.getNodeRenderGeometry?.(
+          window.__PUNCHPRESS_EDITOR__?.nodes.getRenderGeometry?.(
             "compound-vector"
           );
 

@@ -38,7 +38,7 @@ const getSelectionColorTargetNodeIds = (
   const targetNodeIds: string[] = [];
 
   for (const nodeId of nodeIds) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (!node) {
       continue;
@@ -54,7 +54,7 @@ const getSelectionColorTargetNodeIds = (
     }
 
     const targetNodeId = editor.getPathEditingTargetNodeId(node.id) || node.id;
-    const targetNode = editor.getNode(targetNodeId);
+    const targetNode = editor.nodes.get(targetNodeId);
 
     if (!targetNode) {
       continue;
@@ -81,14 +81,14 @@ const supportsSelectionColor = (editor: Editor, node: NodeDocument) => {
   return (
     supportsNodeProperty(node, "background") ||
     supportsNodeProperty(node, "appearance") ||
-    canOwnEffects(node, editor.getNode(node.parentId))
+    canOwnEffects(node, editor.nodes.get(node.parentId))
   );
 };
 
 const getDescendantNodeIds = (editor: Editor, nodeId: string) => {
   const descendantNodeIds: string[] = [];
   const visit = (parentId: string) => {
-    for (const childNodeId of editor.getChildNodeIds(parentId)) {
+    for (const childNodeId of editor.nodes.getChildIds(parentId)) {
       descendantNodeIds.push(childNodeId);
       visit(childNodeId);
     }
@@ -111,7 +111,7 @@ const shouldExposeSelectionColors = (
     return false;
   }
 
-  return isContainerNode(editor.getNode(nodeIds[0]));
+  return isContainerNode(editor.nodes.get(nodeIds[0]));
 };
 
 const resolveSelectionColor = (
@@ -132,7 +132,7 @@ const resolveSelectionColorTargetFields = (
   const targetFieldKeysByNodeId = new Map<string, string[]>();
 
   for (const nodeId of getSelectionColorTargetNodeIds(editor, nodeIds)) {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (!node) {
       continue;
@@ -165,7 +165,7 @@ export const getSelectionColors = (
       PERF_SPANS.selectionAppearanceTargets,
       () => getSelectionColorTargetNodeIds(editor, nodeIds)
     )) {
-      const node = editor.getNode(nodeId);
+      const node = editor.nodes.get(nodeId);
 
       if (!node) {
         continue;
@@ -249,7 +249,7 @@ export const commitSelectionColorChange = (
   }
 
   measurePerf(PERF_SPANS.selectionAppearanceChangeCommit, () => {
-    editor.updateNodes(targetNodeIds, (node: NodeDocument) => {
+    editor.nodes.updateMany(targetNodeIds, (node: NodeDocument) => {
       const fieldKeys = session.targetFieldKeysByNodeId.get(node.id) || [];
       let nextNode: NodeDocument = node;
       let patch: Record<string, unknown> = {};

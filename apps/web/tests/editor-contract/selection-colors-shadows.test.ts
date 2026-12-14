@@ -105,14 +105,14 @@ describe("shadow colors in selection colors", () => {
     expect(editor.selection.colors.set(magenta?.id, "#0000ff", ["g"])).toBe(
       true
     );
-    expect(editor.getNode("g")?.effects?.[0].color).toBe("#0000ff");
-    expect(editor.getNode("b")?.effects?.[0].color).toBe("#0000ff");
-    expect(editor.getNode("a")?.effects?.[0].color).toBe(LIME);
+    expect(editor.nodes.get("g")?.effects?.[0].color).toBe("#0000ff");
+    expect(editor.nodes.get("b")?.effects?.[0].color).toBe("#0000ff");
+    expect(editor.nodes.get("a")?.effects?.[0].color).toBe(LIME);
 
     editor.history.undo();
 
-    expect(editor.getNode("g")?.effects?.[0].color).toBe(MAGENTA);
-    expect(editor.getNode("b")?.effects?.[0].color).toBe(MAGENTA);
+    expect(editor.nodes.get("g")?.effects?.[0].color).toBe(MAGENTA);
+    expect(editor.nodes.get("b")?.effects?.[0].color).toBe(MAGENTA);
   });
 
   test("a swatch's alpha writes the shadow opacity", () => {
@@ -121,7 +121,7 @@ describe("shadow colors in selection colors", () => {
 
     editor.selection.colors.set(lime?.id, "rgba(255, 0, 0, 0.25)", ["g"]);
 
-    expect(editor.getNode("a")?.effects?.[0]).toMatchObject({
+    expect(editor.nodes.get("a")?.effects?.[0]).toMatchObject({
       color: "#ff0000",
       opacity: 0.25,
     });
@@ -150,10 +150,10 @@ describe("shadow colors in selection colors", () => {
     expect(editor.selection.colors.getPaintNode("b")?.effects?.[0].color).toBe(
       "#0000ff"
     );
-    expect(editor.getNode("b")?.effects?.[0].color).toBe(MAGENTA);
+    expect(editor.nodes.get("b")?.effects?.[0].color).toBe(MAGENTA);
 
-    const layer = findLayer(editor.getRenderTree().items, "g");
-    const previewed = editor.getLayerPreviewEffects(
+    const layer = findLayer(editor.nodes.getRenderTree().items, "g");
+    const previewed = editor.nodes.getLayerPreviewEffects(
       "g",
       layer?.effects ?? null
     );
@@ -164,8 +164,8 @@ describe("shadow colors in selection colors", () => {
     editor.selection.colors.cancelChange();
 
     expect(
-      editor.getLayerPreviewEffects("g", layer?.effects ?? null)?.effects[0]
-        .color
+      editor.nodes.getLayerPreviewEffects("g", layer?.effects ?? null)
+        ?.effects[0].color
     ).toBe(MAGENTA);
   });
 });

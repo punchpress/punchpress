@@ -66,7 +66,7 @@ describe("continuous zoom", () => {
 
     expect(editor.viewport.continuousZoom?.owner).toBe("scrub");
 
-    editor.updateNode("a", { opacity: 0.5 });
+    editor.nodes.update("a", { opacity: 0.5 });
 
     expect(editor.viewport.continuousZoom).toBeNull();
 
@@ -85,11 +85,11 @@ describe("continuous zoom", () => {
   test("a continuous zoom leaves the store camera to its interaction", () => {
     const editor = load();
     const session = editor.viewport.beginContinuousZoom("pinch");
-    const nodes = editor.nodes;
+    const nodes = editor.nodes.all;
 
     editor.viewport.endContinuousZoom(session, "end");
 
-    expect(editor.nodes).toBe(nodes);
+    expect(editor.nodes.all).toBe(nodes);
     expect(editor.history.undo()).toBeFalsy();
   });
 });

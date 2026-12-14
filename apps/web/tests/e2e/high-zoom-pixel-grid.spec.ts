@@ -1040,7 +1040,7 @@ test(
     await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const brush = editor?.tools.get("brush");
-      const currentNode = editor?.getNode("standalone-raster");
+      const currentNode = editor?.nodes.get("standalone-raster");
 
       if (!(editor && brush && currentNode?.type === "image")) {
         throw new Error("Expected standalone Raster Brush target");
@@ -1060,7 +1060,7 @@ test(
         },
         width: 120,
       }));
-      const node = editor.getNode("standalone-raster");
+      const node = editor.nodes.get("standalone-raster");
 
       if (node?.type !== "image") {
         throw new Error("Expected Crop-expanded Raster");
@@ -1097,7 +1097,7 @@ test(
       .poll(() => {
         return page.evaluate(() => {
           const editor = window.__PUNCHPRESS_EDITOR__;
-          const node = editor?.getNode("standalone-raster");
+          const node = editor?.nodes.get("standalone-raster");
           const presentation =
             editor?.rasterSurface?.getPresentation?.("standalone-raster");
           const grid = document.querySelector(
@@ -1368,8 +1368,8 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
               : null;
 
           return {
-            activeLayerId: editor?.activeLayerId || null,
-            activeLayerType: editor?.activeLayer?.type || null,
+            activeLayerId: editor?.nodes.activeLayerId || null,
+            activeLayerType: editor?.nodes.activeLayer?.type || null,
             actualSourcePixelFootprint: {
               height:
                 exactFootprint?.height ??
@@ -1422,7 +1422,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
       expect(await getMinSourcePixelFootprint()).toBeLessThan(2);
       await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const bounds = editor?.getNodeRenderFrame(
+        const bounds = editor?.nodes.getRenderFrame(
           "fractional-render-root"
         )?.bounds;
         const session = bounds
@@ -1544,7 +1544,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
 
       const geometry = await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const node = editor?.getNode("fractional-raster");
+        const node = editor?.nodes.get("fractional-raster");
         const gridElement = document.querySelector<SVGGElement>(
           '[data-pixel-grid-node-id="fractional-raster"]'
         );
@@ -1749,7 +1749,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
 
       await page.evaluate(() => {
         const editor = window.__PUNCHPRESS_EDITOR__;
-        const raster = editor?.getNode("fractional-raster");
+        const raster = editor?.nodes.get("fractional-raster");
 
         if (!(editor && raster?.type === "image")) {
           throw new Error("Expected fractional render-tree Raster");

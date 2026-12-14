@@ -53,14 +53,14 @@ export const insertPathPoint = (
   nodeId: string,
   target: PathPointInsertTarget | null | undefined
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session && target)) {
     return false;
   }
 
   if (session.nodeType === "shape") {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
     const nextContour = {
       closed: session.contours[target.contourIndex]?.closed ?? true,
       segments: target.segments,
@@ -89,14 +89,14 @@ export const deletePathPoint = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session && point)) {
     return false;
   }
 
   if (session.nodeType === "shape") {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (node?.type !== "shape") {
       return false;
@@ -128,14 +128,14 @@ export const deletePathPoints = (
   nodeId: string,
   points: readonly PathEditingPointRef[] | null | undefined
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session && points && points.length > 0)) {
     return false;
   }
 
   if (session.nodeType === "shape") {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (node?.type !== "shape") {
       return false;
@@ -154,7 +154,7 @@ export const deletePathPoints = (
     return true;
   }
 
-  const node = editor.getNode(nodeId);
+  const node = editor.nodes.get(nodeId);
 
   if (!(node?.type === "path" || node?.type === "vector")) {
     return false;
@@ -193,7 +193,7 @@ export const getPathPointType = (
   nodeId: string,
   point: PathEditingPointRef | null | undefined
 ): VectorPointTypeDocument | null => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!point) {
     return null;
@@ -211,14 +211,14 @@ export const setPathPointType = (
   point: PathEditingPointRef | null | undefined,
   pointType: VectorPointTypeDocument
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session?.contours && point)) {
     return false;
   }
 
   if (session.nodeType === "shape") {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (node?.type !== "shape") {
       return false;
@@ -252,14 +252,14 @@ export const setPathPointTypes = (
   points: readonly PathEditingPointRef[] | null | undefined,
   pointType: VectorPointTypeDocument
 ) => {
-  const session = editor.getEditablePathSession(nodeId);
+  const session = editor.nodes.getEditablePathSession(nodeId);
 
   if (!(session?.contours && points && points.length > 0)) {
     return false;
   }
 
   if (session.nodeType === "shape") {
-    const node = editor.getNode(nodeId);
+    const node = editor.nodes.get(nodeId);
 
     if (node?.type !== "shape") {
       return false;

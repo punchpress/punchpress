@@ -51,7 +51,7 @@ describe("agent option fields", () => {
       ],
     });
 
-    const shape = editor.getNode("s");
+    const shape = editor.nodes.get("s");
     expect([shape.opacity, shape.cornerRadius]).toEqual([1, 0]);
     expect(shape.appearance.fills[0].paint.color).toBe("#ff0000");
 

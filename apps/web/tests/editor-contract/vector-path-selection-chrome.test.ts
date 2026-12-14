@@ -267,7 +267,7 @@ describe("vector path selection chrome", () => {
 
     expect(
       getVisibleVectorCornerHandles(
-        getEditableContours(editor.getNode(node.id)),
+        getEditableContours(editor.nodes.get(node.id)),
         editor.pathEditingPoints
       )
     ).toEqual({
@@ -337,7 +337,7 @@ describe("vector path selection chrome", () => {
       })
     ).toBe(true);
 
-    let nextContours = getEditableContours(editor.getNode(node.id));
+    let nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(
       getVisibleVectorCornerHandles(nextContours, [], activeDragSession)
@@ -358,7 +358,7 @@ describe("vector path selection chrome", () => {
       })
     ).toBe(true);
 
-    nextContours = getEditableContours(editor.getNode(node.id));
+    nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(
       getVisibleVectorCornerHandles(nextContours, [], activeDragSession)
@@ -394,7 +394,7 @@ describe("vector path selection chrome", () => {
       })
     ).toBe(true);
 
-    const nextContours = getEditableContours(editor.getNode(node.id));
+    const nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(
       getVisibleVectorCornerHandles(nextContours, [], activeDragSession)
@@ -425,7 +425,7 @@ describe("vector path selection chrome", () => {
     expect(activeDragSession?.identity.anchor).toEqual({ x: 0, y: 120 });
     expect(editor.setPathCornerRadius(24, node.id)).toBe(true);
 
-    const nextContours = getEditableContours(editor.getNode(node.id));
+    const nextContours = getEditableContours(editor.nodes.get(node.id));
     const renderedHandles = VectorCornerRadiusHandles({
       activeDragSession,
       contours: nextContours,
@@ -468,7 +468,7 @@ describe("vector path selection chrome", () => {
     });
     editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
 
-    const nextContours = getEditableContours(editor.getNode(node.id));
+    const nextContours = getEditableContours(editor.nodes.get(node.id));
 
     const renderedHandles = VectorCornerRadiusHandles({
       activeDragSession: null,
@@ -506,7 +506,7 @@ describe("vector path selection chrome", () => {
       })
     ).toBe(true);
 
-    const nextContours = getEditableContours(editor.getNode(node.id));
+    const nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(getMaxedVectorCornerCurveSegments(nextContours)).toEqual([]);
     expect(
@@ -717,7 +717,7 @@ describe("vector path selection chrome", () => {
       segmentIndex: 0,
     });
     editor.setPathPointCornerRadius(24, node.id, editor.pathEditingPoint);
-    const nextContours = getEditableContours(editor.getNode(node.id));
+    const nextContours = getEditableContours(editor.nodes.get(node.id));
 
     expect(
       getHoveredVectorCornerCurveSegment(nextContours, {
@@ -746,7 +746,7 @@ describe("vector path selection chrome", () => {
     editor.startPathEditing(node.id);
     expect(editor.setPathCornerRadius(200, node.id)).toBe(true);
 
-    const contours = getEditableContours(editor.getNode(node.id));
+    const contours = getEditableContours(editor.nodes.get(node.id));
 
     expect(getMaxedVectorCornerCurveSegments(contours)).toEqual([
       {
@@ -781,7 +781,7 @@ describe("vector path selection chrome", () => {
     editor.startPathEditing(node.id);
     expect(editor.setPathCornerRadius(35, node.id)).toBe(true);
 
-    const contours = getEditableContours(editor.getNode(node.id));
+    const contours = getEditableContours(editor.nodes.get(node.id));
 
     expect(getMaxedVectorCornerCurveSegments(contours)).toEqual([]);
   });

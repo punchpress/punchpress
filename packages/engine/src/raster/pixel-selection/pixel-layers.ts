@@ -142,7 +142,7 @@ const extractSelection = async (
       editor,
       target.plane,
       pixels,
-      getNextLayerName(editor.nodes)
+      getNextLayerName(editor.nodes.all)
     ),
     target,
   };
@@ -209,7 +209,7 @@ const centerOnPlane = (
   node: ImageNodeDocument,
   plane: SelectionPlane
 ): ImageNodeDocument => {
-  const planeNode = editor.getNode(plane.id);
+  const planeNode = editor.nodes.get(plane.id);
   const center = planeToWorldPoint(editor, plane, {
     x: plane.width / 2,
     y: plane.height / 2,
