@@ -1,6 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
 import { isProductSourceFile, toRepoRelativePath } from "../paths.ts";
-import { loadRatchets } from "../ratchets.ts";
 
 const isAllowedComment = (comment: {
   type: string;
@@ -25,16 +24,6 @@ const isAllowedComment = (comment: {
   return false;
 };
 
-const commentLineCount = (comment: {
-  loc?: { end: { line: number }; start: { line: number } };
-  value: string;
-}): number => {
-  if (comment.loc) {
-    return comment.loc.end.line - comment.loc.start.line + 1;
-  }
-  return comment.value.split("\n").length;
-};
-
 export default defineRule({
   create(context) {
     const repoPath = toRepoRelativePath(context.filename);
@@ -42,35 +31,17 @@ export default defineRule({
       return {};
     }
 
-    const ceiling = loadRatchets().noComments[repoPath] ?? 0;
-
     return {
       Program() {
-        const disallowed: Array<{ comment: any; lines: number }> = [];
-        let totalLines = 0;
-
         for (const comment of context.sourceCode.getAllComments()) {
           if (isAllowedComment(comment)) {
             continue;
           }
-          const lines = commentLineCount(comment);
-          totalLines += lines;
-          disallowed.push({ comment, lines });
-        }
-
-        if (totalLines <= ceiling) {
-          return;
-        }
-
-        let seen = 0;
-        for (const item of disallowed) {
-          seen += item.lines;
-          if (seen > ceiling) {
-            context.report({
-              message: `Code comments are forbidden in product files (${totalLines} comment line(s), ceiling ${ceiling}). Express intent through clear names, types, and small functions.`,
-              node: item.comment,
-            });
-          }
+          context.report({
+            message:
+              "Code comments are forbidden in product files. Express intent through clear names, types, and small functions.",
+            node: comment,
+          });
         }
       },
     };

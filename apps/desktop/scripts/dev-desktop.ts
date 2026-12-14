@@ -72,7 +72,7 @@ const waitForHttp = async (url: string) => {
   throw new Error(`Timed out waiting for ${url}`);
 };
 
-const killProcess = (child?: ReturnType<typeof spawn>) => {
+const killProcess = (child?: ReturnType<typeof spawn> | null) => {
   if (child && !child.killed) {
     child.kill("SIGTERM");
   }
@@ -99,8 +99,7 @@ const run = async () => {
     }
   );
 
-  // oxlint-disable-next-line prefer-const -- forward-declared for shutdown handler captured before spawn
-  let electronProcess: ReturnType<typeof spawn> | undefined;
+  let electronProcess: ReturnType<typeof spawn> | null = null;
 
   const shutdown = (code = 0) => {
     killProcess(viteProcess);

@@ -2,14 +2,6 @@ import landminesRecommended from "@interfere/landmines/configs/recommended.json"
 import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";
 import react from "ultracite/oxlint/react";
-import landminesRatchets from "./oxlint-plugin-punchpress/landmines-ratchets.json" with { type: "json" };
-
-const landminesRatchetRules = Object.fromEntries(
-  Object.entries(landminesRatchets.allow).map(([rule, allow]) => [
-    `landmines/${rule}`,
-    ["error", { allow }],
-  ])
-);
 
 export default defineConfig({
   env: core.env,
@@ -36,12 +28,6 @@ export default defineConfig({
     typeAware: true,
   },
   overrides: [
-    {
-      files: landminesRatchets.noTestDoublesLegacyFiles,
-      rules: {
-        "landmines/no-test-doubles": "off",
-      },
-    },
     {
       files: [
         "apps/web/src/components/panels/document-commands/use-document-command-triggers.ts",
@@ -83,7 +69,6 @@ export default defineConfig({
     },
   ],
   rules: {
-    ...landminesRatchetRules,
     "punchpress/no-comments": "error",
     "punchpress/no-cross-process-imports": "error",
     "punchpress/no-engine-frame-geometry": "error",

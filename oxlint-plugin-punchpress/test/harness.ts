@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { RatchetConfig } from "../ratchets.ts";
 
 const pluginRoot = join(import.meta.dir, "..");
 const pluginEntry = join(pluginRoot, "index.ts");
@@ -12,7 +11,6 @@ const oxlintBin = join(process.cwd(), "node_modules/oxlint/bin/oxlint");
 export interface RuleHarnessOptions {
   readonly filename?: string;
   readonly files?: Readonly<Record<string, string>>;
-  readonly ratchets?: Partial<RatchetConfig>;
 }
 
 const lintSource = (
@@ -36,16 +34,6 @@ const lintSource = (
       writeFileSync(fullPath, contents);
     }
 
-    const ratchetsPath = join(directory, "ratchets.json");
-    writeFileSync(
-      ratchetsPath,
-      JSON.stringify({
-        noComments: options.ratchets?.noComments ?? {},
-        paperInComponents: options.ratchets?.paperInComponents ?? {},
-        useEffectInComponents: options.ratchets?.useEffectInComponents ?? {},
-      })
-    );
-
     const configPath = join(directory, "oxlint.config.json");
     writeFileSync(
       configPath,
@@ -66,10 +54,6 @@ const lintSource = (
       {
         cwd: directory,
         encoding: "utf8",
-        env: {
-          ...process.env,
-          PUNCHPRESS_RATCHETS_PATH: ratchetsPath,
-        },
       }
     );
 

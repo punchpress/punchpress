@@ -4,7 +4,6 @@ import {
   isWebComponentFile,
   toRepoRelativePath,
 } from "../paths.ts";
-import { loadRatchets } from "../ratchets.ts";
 
 const isPaperSpecifier = (value: string): boolean =>
   value === "paper" || value.startsWith("paper/");
@@ -16,42 +15,32 @@ export default defineRule({
       return {};
     }
 
-    const ceiling = loadRatchets().paperInComponents[repoPath] ?? 0;
-    const sources: any[] = [];
-
-    const collectSource = (source: any) => {
+    const reportPaperSource = (source: any) => {
       if (
         source?.type === "Literal" &&
         typeof source.value === "string" &&
         isPaperSpecifier(source.value)
       ) {
-        sources.push(source);
+        context.report({
+          message:
+            'UI components must not import "paper". Move Paper.js geometry and sessions into packages/engine.',
+          node: source,
+        });
       }
     };
 
     return {
       ExportAllDeclaration(node: any) {
-        collectSource(node.source);
+        reportPaperSource(node.source);
       },
       ExportNamedDeclaration(node: any) {
-        collectSource(node.source);
+        reportPaperSource(node.source);
       },
       ImportDeclaration(node: any) {
-        collectSource(node.source);
+        reportPaperSource(node.source);
       },
       ImportExpression(node: any) {
-        collectSource(node.source);
-      },
-      "Program:exit"() {
-        if (sources.length <= ceiling) {
-          return;
-        }
-        for (const source of sources.slice(ceiling)) {
-          context.report({
-            message: `UI components must not import "paper" (${sources.length} import(s), ceiling ${ceiling}). Move Paper.js geometry and sessions into packages/engine.`,
-            node: source,
-          });
-        }
+        reportPaperSource(node.source);
       },
     };
   },

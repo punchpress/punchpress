@@ -15,7 +15,5 @@
     "apps/sync-server/src/**/*.{ts,tsx}",
     "scripts/**/*.{ts,tsx}"
   ],
-  "legacyCeilings": {},
-  "lineLimit": 300,
-  "namedExceptions": {}
+  "lineLimit": 300
 }

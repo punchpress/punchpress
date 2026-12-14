@@ -41,16 +41,15 @@ export const createRooms = (dataDir: string): Rooms => {
 
   const open = (roomId: string) => {
     const file = join(dataDir, `${roomId}.json`);
-    // oxlint-disable-next-line prefer-const -- forward-declared for closure captured before initialization
-    let persist: Persister;
+    let persist: Persister | null = null;
     const room = new SocketRoom<PunchRecord>({
       initialSnapshot: existsSync(file)
         ? (JSON.parse(readFileSync(file, "utf8")) as RoomSnapshot)
         : createEmptyDocument(),
-      onDataChange: () => persist.schedule(),
+      onDataChange: () => persist?.schedule(),
       onSessionRemoved: (_room, { numSessionsRemaining }) => {
         if (numSessionsRemaining === 0) {
-          persist.flush();
+          persist?.flush();
           room.close();
           rooms.delete(roomId);
         }

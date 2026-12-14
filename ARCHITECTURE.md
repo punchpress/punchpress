@@ -57,18 +57,16 @@ vertical domains:
 5. **Single behavior path.** GUI interactions, contract tests, CLI renderers, and
    AI agents converge on the same `Editor` command and query surface.
 
-## Active Migration Debt (Phases 1–3 Ratchets)
+## Completed Architecture Overhaul & Unconditional Enforcement
 
-All Phases 1–3 architecture overhaul targets are complete:
+All Phases 1–3 architecture overhaul targets are complete and enforced unconditionally with no ratchet files or per-file exception allowlists:
 
-- **TypeScript strictness:** **11 of 11 workspaces `strict: true` (DONE!)** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) enforce `strict: true` and are wired into root `bun run typecheck`.
-- **Typed Electron IPC boundary (`@punchpress/desktop-ipc`):** **DONE!** — `packages/desktop-ipc` owns the single shared typed IPC contract between `apps/desktop/src-electron` and `apps/web/src/platform`.
-- **Horizontal engine folders:** **DONE (9 vertical domains)** — collapsed the 34 top-level folders in `packages/engine/src/` into `nodes/`, `tools/`, `document/`, `selection/`, `appearance/`, `raster/`, `viewport/`, `collaboration/`, and `history/`.
-- **Monolithic `Editor`:** **DONE!** — `packages/engine/src/editor.ts` is a thin root coordinator (≤ 300 LoC) delegating across typed vertical domain slices in all 9 domains, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
-- **Paper.js in UI layer (`paperInComponents`):** **0 (DONE!)** — the Paper.js vector-path editing subsystem lives in `packages/engine/src/tools/vector-path/`, with `apps/web/src/components/canvas/canvas-overlay/vector-path/` reduced to thin declarative React overlays.
-- **Scattered React effects (`useEffectInComponents`):** **0 in `components/` (DONE!)** — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`, with 0 `useEffect` calls remaining in `apps/web/src/components/`.
-- **Source size policy (`legacyCeilings`):** **0 (DONE!)** — every product source file across the repository fits within the 300-line cap in `scripts/source-size-policy.json` (`legacyCeilings: {}`, `namedExceptions: {}`).
-- **Product code comments (`noComments`):** **0 (DONE!)** — all ordinary comments in product source files are burned down to 0 in `oxlint-plugin-punchpress/ratchets.json` (`noComments: {}`, `paperInComponents: {}`, `useEffectInComponents: {}`).
-- **Landmines ratchets (`oxlint-plugin-punchpress/landmines-ratchets.json`):** **0 (DONE!)** — all `@interfere/landmines` allowlist and legacy test-double ratchets across the entire repository are burned down to 0 (`allow: {}`, `noTestDoublesLegacyFiles: []`).
-
-There is currently **0 remaining tracked ratchet debt** across the repository.
+- **TypeScript strictness:** **11 of 11 workspaces `strict: true`** — all 11 workspaces (`packages/store`, `packages/sync-core`, `packages/punch-schema`, `packages/desktop-ipc`, `packages/engine`, `packages/render`, `packages/agent`, `packages/react`, `apps/web`, `apps/desktop`, `apps/sync-server`) enforce `strict: true` and are wired into root `bun run typecheck`.
+- **Typed Electron IPC boundary (`@punchpress/desktop-ipc`):** `packages/desktop-ipc` owns the single shared typed IPC contract between `apps/desktop/src-electron` and `apps/web/src/platform`.
+- **Vertical engine domains:** `packages/engine/src/` is organized into 9 vertical domains (`nodes/`, `tools/`, `document/`, `selection/`, `appearance/`, `raster/`, `viewport/`, `collaboration/`, `history/`).
+- **Thin `Editor` root:** `packages/engine/src/editor.ts` is a thin root coordinator (≤ 300 LoC) delegating across typed vertical domain slices in all 9 domains, and `packages/engine/src/index.ts` is a slim barrel (≤ 300 LoC) re-exporting from the 9 domain `index.ts` entrypoints.
+- **Paper.js in UI layer (`punchpress/no-paper-in-components`):** unconditionally forbidden across `apps/web/src/components/` — the Paper.js vector-path editing subsystem lives in `packages/engine/src/tools/vector-path/`.
+- **Scattered React effects (`punchpress/no-use-effect-in-components`):** unconditionally forbidden across `apps/web/src/components/` — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`.
+- **Source size policy (`scripts/check-source-size.ts`):** unconditionally enforces the flat 300-line cap in `scripts/source-size-policy.json` across all product source files with no per-file ceilings or named exceptions.
+- **Product code comments (`punchpress/no-comments`):** unconditionally forbids ordinary comments in product source files.
+- **Landmines (`@interfere/landmines`):** unconditionally enforced across the repository with no allowlist or legacy test-double overrides.
