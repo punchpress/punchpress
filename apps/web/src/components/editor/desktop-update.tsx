@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MenuItem } from "@/components/ui/menu";
+import { Progress } from "@/components/ui/progress";
 import { useShowToast } from "@/components/ui/toast";
 import type { DesktopUpdate } from "@/hooks/use-desktop-update-status";
 
@@ -114,10 +115,9 @@ export const DesktopUpdateDialog = ({ update }: { update: DesktopUpdate }) => {
           </div>
         </DialogHeader>
         {status.phase === "downloading" && (
-          <progress
+          <Progress
             aria-label="Downloading update"
-            className="accent-info mx-(--dialog-pad) h-1 w-auto"
-            max={100}
+            className="mx-(--dialog-pad)"
             value={status.percent}
           />
         )}

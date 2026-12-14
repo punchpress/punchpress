@@ -49,7 +49,8 @@ document semantics:
   it with the downloaded version. Open it to read that release’s notes. **Later**
   clears the badge and leaves the update in the menu for installation on quit.
   **Restart now** follows the usual save prompts. The native **Check for Updates**
-  command opens the same dialog for progress, results and retry. Background
+  command opens the same dialog for progress, results and retry. During a
+  download, the bar and percentage follow the reported progress. Background
   updates never open a dialog or move tabs or Export.
 - **Settings › Agents (MCP):** Connects local coding agents (Claude Code, Codex,
   Cursor, OpenCode, Antigravity, Copilot CLI, VS Code) to the desktop local MCP

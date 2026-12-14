@@ -62,6 +62,14 @@ export const workspaceCatalog = [
     fixture: "shape",
   },
   {
+    slug: "progress",
+    title: "Progress",
+    description: "Change the percentage to preview an update download.",
+    group: "Feedback",
+    path: "ui/progress",
+    fixture: "shape",
+  },
+  {
     slug: "toast",
     title: "Toast",
     description: "Trigger a transient notification in each status color.",

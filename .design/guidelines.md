@@ -68,6 +68,9 @@ controls, and `--surface-radius` (8px) for floating surfaces.
 - Tooltips are 20px, 11px text; dialogs use `--dialog-radius`, `--dialog-pad`,
   a 13px title, and `chrome` footer buttons. `DialogFooter` shares the dialog
   background and uses spacing alone to separate actions from the content.
+- Use `Progress` for tasks with a known percentage. Pass a value from 0 to 100
+  and an accessible label. The rounded bar uses the information color and
+  skips its fill transition when reduced motion is enabled.
 - The selection toolbar (the `Toolbar` primitive) and the Studio tool rail and
   zoom dock (`Rail`) share the `--toolbar-radius` surface, `--toolbar-pad`, and
   28px `icon-toolbar` buttons (`toolbar` for text actions).

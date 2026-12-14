@@ -117,13 +117,22 @@ test(
       percent: 32,
       version: "0.13.6",
     });
-    await expect(dialog.getByRole("progressbar")).toHaveAttribute(
-      "value",
-      "32"
-    );
+    const progress = dialog.getByRole("progressbar", {
+      name: "Downloading update",
+    });
+    await expect(progress).toHaveAttribute("aria-valuenow", "32");
+    await sendStatus(page, {
+      phase: "downloading",
+      initiation: "manual",
+      percent: 78,
+      version: "0.13.6",
+    });
+    await expect(progress).toHaveAttribute("aria-valuenow", "78");
+    await expect(dialog).toContainText("Downloading… 78%");
     await expect(dialog).toContainText("PunchPress 0.13.6");
     await expect(dialog).not.toContainText("Resized images");
     await sendStatus(page, { phase: "error" });
+    await expect(progress).toHaveCount(0);
     await dialog.getByRole("button", { name: "Try again" }).click();
     await expect(dialog).toContainText("You’re up to date.");
   }
