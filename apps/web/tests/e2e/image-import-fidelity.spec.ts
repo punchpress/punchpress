@@ -374,7 +374,7 @@ test(
       referenceContext.imageSmoothingQuality = "high";
       referenceContext.drawImage(startingCanvas, 0, 0, 1297, 1297);
 
-      await editor.resizeRaster(node.id, { width: 1297 });
+      await editor.raster.resize(node.id, { width: 1297 });
       const resident = editor.rasterSurface?.getPresentation?.(node.id)?.canvas;
 
       if (!resident) {

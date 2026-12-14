@@ -62,7 +62,7 @@ export class PixelSelectionCore {
   toggleQuickMask() {
     const quickMask = !this.state.quickMask;
 
-    this.editor.cancelRasterStroke();
+    this.editor.raster.cancelStroke();
     this.transform.commit();
     return this.commit(
       { ...this.state, quickMask },
@@ -90,7 +90,7 @@ export class PixelSelectionCore {
 
   get isModal() {
     return Boolean(
-      this.editor.rasterCropSession ||
+      this.editor.raster.cropSession ||
       this.colorRange.state ||
       this.transform.session
     );

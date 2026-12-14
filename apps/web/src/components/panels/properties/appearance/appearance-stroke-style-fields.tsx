@@ -83,7 +83,7 @@ export const StrokeJoinField = ({ layerId }: { layerId: string }) => {
 
 const StrokeAlignHint = () => {
   const canAlign = useEditorValue((editor, state) => {
-    return editor.canAlignStrokes(state.selectedNodeIds);
+    return editor.appearance.canAlignStrokes(state.selectedNodeIds);
   });
 
   return canAlign ? null : (

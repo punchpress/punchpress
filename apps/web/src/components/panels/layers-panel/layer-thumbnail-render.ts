@@ -38,7 +38,7 @@ const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   }
 
   const { frame } = thumbnail;
-  const plane = editor.getMaskPixels(nodeId);
+  const plane = editor.appearance.masks.getPixels(nodeId);
   const size = fitThumbnail(frame.width, frame.height);
   const image = new ImageData(size.width, size.height);
 

@@ -103,9 +103,9 @@ test("Crop keeps painted pixels resident and its undo restores the node exactly"
   const beforeCrop = structuredClone(editor.getNode(raster.id));
 
   editor.setActiveTool("pointer");
-  expect(editor.startCrop()).toBe(true);
-  editor.updateCrop({ height: 60, width: 70, x: 10, y: 20 });
-  expect(editor.commitCrop()).toBe(true);
+  expect(editor.raster.startCrop()).toBe(true);
+  editor.raster.updateCrop({ height: 60, width: 70, x: 10, y: 20 });
+  expect(editor.raster.commitCrop()).toBe(true);
 
   expect(browser.encodes).toEqual([]);
   expect(runtime.getPresentation(raster.id)?.canvas).toBe(painted);

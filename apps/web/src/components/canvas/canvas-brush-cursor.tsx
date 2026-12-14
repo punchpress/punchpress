@@ -179,7 +179,7 @@ const ActiveBrushCursor = ({
     isRasterTool(activeTool) &&
     !resizeAnchor &&
     !editor.currentTool.hasActiveSession?.() &&
-    !editor.canPaintAt(point, activeTool)
+    !editor.raster.canPaintAt(point, activeTool)
   );
   const enabled = Boolean(
     position && brushSize && hasBrushCursor(activeTool) && !disabled

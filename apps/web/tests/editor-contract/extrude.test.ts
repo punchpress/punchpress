@@ -20,8 +20,8 @@ const setup = () => {
 
 test("extrusion exports continuous side paths without filters, with undo", async () => {
   const e = setup();
-  expect(e.addEffect("extrude")).toBe(true);
-  e.updateEffect(0, { x: 450, y: -40, color: "#880044" });
+  expect(e.appearance.effects.add("extrude")).toBe(true);
+  e.appearance.effects.update(0, { x: 450, y: -40, color: "#880044" });
   const svg = (await e.exportDocument()).split("<metadata>")[0];
   expect(svg).toContain("#880044");
   expect(svg).not.toContain("<filter");
@@ -35,24 +35,24 @@ test("extrusion exports continuous side paths without filters, with undo", async
 
 test("the shadow covers the whole extrusion, hidden depth leaves original ink", () => {
   const e = setup();
-  e.addEffect();
+  e.appearance.effects.add();
   const ink = () =>
     getLeafEffectPresentation(e.getNode("box"), e.getNodeRenderGeometry("box"))
       ?.ink;
   const before = ink();
-  e.addEffect("extrude");
-  e.updateEffect(1, { x: -50, y: 20 });
+  e.appearance.effects.add("extrude");
+  e.appearance.effects.update(1, { x: -50, y: 20 });
   expect(ink()?.minX).toBe(before.minX - 50);
   expect(ink()?.maxY).toBe(before.maxY + 20);
-  e.updateEffect(1, { enabled: false });
+  e.appearance.effects.update(1, { enabled: false });
   expect(ink()).toEqual(before);
 });
 
 test("SVG save and reopen keeps both bands editable", async () => {
   const e = setup();
-  e.addEffect("extrude");
-  e.addEffect("extrude");
-  e.updateEffect(1, { x: -40, y: 15, color: "#109988" });
+  e.appearance.effects.add("extrude");
+  e.appearance.effects.add("extrude");
+  e.appearance.effects.update(1, { x: -40, y: 15, color: "#109988" });
   const reopened = new Editor();
   await reopened.loadSvgDocument(await e.saveDocumentSvgAsync());
   expect(reopened.getNode("box").effects).toEqual(e.getNode("box").effects);

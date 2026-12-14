@@ -22,7 +22,9 @@ export const CanvasEffectOwner = memo(function CanvasEffectOwner({
 
   return (
     <>
-      <defs>{renderSvgElement(editor.buildEffectFilter(effects, id))}</defs>
+      <defs>
+        {renderSvgElement(editor.appearance.effects.buildFilter(effects, id))}
+      </defs>
       <g filter={`url(#${id})`}>{children}</g>
     </>
   );

@@ -51,7 +51,7 @@ export const getRasterBoxResizeUpdate = (
     height = Math.max(1, pointer.y);
   }
 
-  if (preserveAspectRatio || editor.isRasterAspectRatioLocked(node.id)) {
+  if (preserveAspectRatio || editor.raster.isAspectRatioLocked(node.id)) {
     const horizontalScale = width / node.width;
     const verticalScale = height / node.height;
     const scale =

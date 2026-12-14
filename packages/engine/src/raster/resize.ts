@@ -184,7 +184,7 @@ export const beginRasterResize = (
 ): RasterResizeSession | null => {
   const node = editor.getNode(nodeId);
 
-  if (!(node?.type === "image" && !editor.getRasterResizeState(nodeId))) {
+  if (!(node?.type === "image" && !editor.raster.getResizeState(nodeId))) {
     return null;
   }
 

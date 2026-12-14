@@ -37,7 +37,11 @@ export const getCompositePlan = (
   }
 
   const state = editor.getState();
-  const inputs = [state.nodes, state.fontRevision, editor.getMaskView()];
+  const inputs = [
+    state.nodes,
+    state.fontRevision,
+    editor.appearance.masks.getView(),
+  ];
   let byId = cacheByEditor.get(editor);
   if (!byId) {
     byId = new Map();

@@ -6,7 +6,9 @@ import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
 
-type LayerMaskState = ReturnType<Editor["getLayerMaskState"]>;
+type LayerMaskState = ReturnType<
+  Editor["appearance"]["masks"]["getLayerState"]
+>;
 
 const RowContext = createContext<{
   nodeId: string;
@@ -75,7 +77,7 @@ const Content = ({
         onSelect(event);
 
         if (!event.shiftKey) {
-          editor.editMask("content", nodeId);
+          editor.appearance.masks.edit("content", nodeId);
         }
       }}
       onDoubleClick={onDoubleClick}
@@ -137,14 +139,14 @@ const MaskThumbnail = () => {
         }
 
         if (event.shiftKey) {
-          editor.setMask({ enabled: disabled }, nodeId);
+          editor.appearance.masks.set({ enabled: disabled }, nodeId);
           return;
         }
 
-        editor.editMask("mask", nodeId);
+        editor.appearance.masks.edit("mask", nodeId);
 
         if (event.altKey) {
-          editor.viewMask(viewed ? null : nodeId);
+          editor.appearance.masks.view(viewed ? null : nodeId);
         }
       }}
       target={state?.editPart === "mask"}
@@ -170,11 +172,11 @@ const VectorMaskThumbnail = () => {
         event.stopPropagation();
 
         if (event.shiftKey) {
-          editor.setVectorMask({ enabled: disabled }, nodeId);
+          editor.appearance.masks.setVector({ enabled: disabled }, nodeId);
           return;
         }
 
-        editor.editMask("vectorMask", nodeId);
+        editor.appearance.masks.edit("vectorMask", nodeId);
       }}
       target={state?.editPart === "vectorMask"}
     >
@@ -206,9 +208,9 @@ const Chain = ({
         const patch = { linked: !linked };
 
         if (part === "mask") {
-          editor.setMask(patch, nodeId);
+          editor.appearance.masks.set(patch, nodeId);
         } else {
-          editor.setVectorMask(patch, nodeId);
+          editor.appearance.masks.setVector(patch, nodeId);
         }
       }}
       tabIndex={-1}

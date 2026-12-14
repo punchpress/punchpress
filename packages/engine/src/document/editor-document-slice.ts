@@ -172,25 +172,25 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
   },
 
   loadDocument(contents) {
-    this.cancelRasterResize();
+    this.raster.cancelResize();
     this.rasterAspectRatioLocks.clear();
     return loadEditorDocument(this, contents);
   },
 
   async loadSvgDocument(svgSource, options) {
-    this.cancelRasterResize();
+    this.raster.cancelResize();
     this.rasterAspectRatioLocks.clear();
     return await loadEditorSvgDocument(this, svgSource, options);
   },
 
   async loadFolderWorkspace(folder) {
-    this.cancelRasterResize();
+    this.raster.cancelResize();
     this.rasterAspectRatioLocks.clear();
     return await loadEditorFolderWorkspace(this, folder);
   },
 
   async loadMultiFileCanvas(input) {
-    this.cancelRasterResize();
+    this.raster.cancelResize();
     this.rasterAspectRatioLocks.clear();
     return await loadEditorMultiFileCanvas(this, input);
   },
@@ -200,9 +200,9 @@ export const editorDocumentSlice: EditorDocumentSlice & ThisType<Editor> = {
   },
 
   newDocument() {
-    this.cancelRasterResize();
+    this.raster.cancelResize();
     this.rasterAspectRatioLocks.clear();
-    this.cancelRasterStroke();
+    this.raster.cancelStroke();
     createNewEditorDocument(this);
   },
 

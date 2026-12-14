@@ -301,8 +301,8 @@ describe("render tree", () => {
     ]);
     expect(items[3]).toContain("composite:masked-leaf{shell:masked-leaf}");
 
-    editor.setMask({ enabled: false }, "g");
-    editor.viewMask("masked-leaf");
+    editor.appearance.masks.set({ enabled: false }, "g");
+    editor.appearance.masks.view("masked-leaf");
 
     expect(describeItems(editor.getRenderTree().items).slice(1, 2)).toEqual([
       "g@1[shell:inner]",
@@ -335,7 +335,7 @@ describe("render tree", () => {
       "dense@1[surface:dense]",
     ]);
 
-    editor.viewMask("masked-leaf");
+    editor.appearance.masks.view("masked-leaf");
 
     expect(describeItems(editor.getRenderTree().items)[0]).toContain(
       "composite:masked-leaf{shell:masked-leaf}"

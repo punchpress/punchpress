@@ -53,7 +53,9 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
           width={0}
         >
           <defs>
-            {renderSvgElement(editor.buildEffectFilter(effects, filterId))}
+            {renderSvgElement(
+              editor.appearance.effects.buildFilter(effects, filterId)
+            )}
           </defs>
         </svg>
       ) : null}

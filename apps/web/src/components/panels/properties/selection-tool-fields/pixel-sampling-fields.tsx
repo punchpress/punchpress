@@ -32,8 +32,8 @@ export const PixelSamplingFields = () => {
         <FieldRow label="Size">
           <ScrubSlider
             ariaLabel="Quick Selection size"
-            max={editor.brushSizeRange.max}
-            min={editor.brushSizeRange.min}
+            max={editor.raster.brushSizeRange.max}
+            min={editor.raster.brushSizeRange.min}
             onValueChange={(quickSelectionSize) => {
               editor.setSelectionToolSettings({ quickSelectionSize });
             }}

@@ -15,7 +15,10 @@ describe("Editor node art revision", () => {
 
     editor.setFocusedGroup(ids.group);
     editor.setSelectedNodes([ids.groupedShape]);
-    editor.updateAppearanceLayer({ index: 0, list: "fills" }, { opacity: 0.5 });
+    editor.appearance.updateLayer(
+      { index: 0, list: "fills" },
+      { opacity: 0.5 }
+    );
 
     const after = getRevisions(editor, ids);
 

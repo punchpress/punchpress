@@ -97,7 +97,7 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("photo");
-      editor?.addMask("hide");
+      editor?.appearance.masks.add("hide");
       editor?.setBrushSettings({ color: "#FFFFFF", size: 30 }, "brush");
     });
     await page.keyboard.press("b");
@@ -123,7 +123,10 @@ test(
     ).toEqual([RED, background, background]);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.setMask({ enabled: false }, "photo")
+      window.__PUNCHPRESS_EDITOR__?.appearance.masks.set(
+        { enabled: false },
+        "photo"
+      )
     );
 
     expect(
@@ -136,8 +139,8 @@ test(
 
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
-      editor?.setMask({ enabled: true }, "photo");
-      editor?.viewMask("photo");
+      editor?.appearance.masks.set({ enabled: true }, "photo");
+      editor?.appearance.masks.view("photo");
     });
 
     // Mask view: the mask alone, white where revealed, black where hidden.
@@ -188,7 +191,7 @@ test(
     ).toEqual([RED, background, background]);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.toggleClipping(["texture"])
+      window.__PUNCHPRESS_EDITOR__?.appearance.masks.toggleClipping(["texture"])
     );
 
     expect(
@@ -526,7 +529,7 @@ test(
       ),
     ]);
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.viewMask("texture")
+      window.__PUNCHPRESS_EDITOR__?.appearance.masks.view("texture")
     );
 
     expect(
@@ -586,8 +589,8 @@ test(
       window.__PUNCHPRESS_PERF__?.setHudOpen(true);
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("group");
-      editor?.addMask("hide");
-      editor?.setMask({ density: 0.5 }, "group");
+      editor?.appearance.masks.add("hide");
+      editor?.appearance.masks.set({ density: 0.5 }, "group");
     });
 
     const getCompositePaintCount = () =>

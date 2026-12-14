@@ -69,7 +69,7 @@ export const buildCompositeNode = (
     maskOutside: mask?.outside ?? null,
     matrix,
     opacity: typeof node.opacity === "number" ? node.opacity : 1,
-    showMask: editor.getMaskView() === node.id,
+    showMask: editor.appearance.masks.getView() === node.id,
     vectorMaskLinked: vectorMask ? isLinked(vectorMask) : true,
     vectorMaskMatrix: vectorMask ? getMatrix(vectorMask) : null,
     vectorMaskPath: vectorMask

@@ -24,7 +24,7 @@ export const AppearanceListSection = ({
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const layerIds = useEditorValue((editor, state) => {
-    return editor.getAppearanceLayerIds(list, state.selectedNodeIds);
+    return editor.appearance.getLayerIds(list, state.selectedNodeIds);
   });
   const displayIds = useMemo(() => [...layerIds].reverse(), [layerIds]);
   const context = useMemo(() => ({ list }), [list]);
@@ -39,9 +39,9 @@ export const AppearanceListSection = ({
             disabled={layerIds.length >= MAX_APPEARANCE_LAYERS}
             onClick={() => {
               if (list === "fills") {
-                editor.addFill();
+                editor.appearance.addFill();
               } else {
-                editor.addStroke();
+                editor.appearance.addStroke();
               }
             }}
             size="icon-field"
@@ -57,11 +57,11 @@ export const AppearanceListSection = ({
           <SortableList
             items={displayIds}
             onMove={({ activeId, overId }) => {
-              const slot = editor.getAppearanceLayer(list, activeId)?.slot;
-              const target = editor.getAppearanceLayer(list, overId)?.slot;
+              const slot = editor.appearance.getLayer(list, activeId)?.slot;
+              const target = editor.appearance.getLayer(list, overId)?.slot;
 
               if (slot && target) {
-                editor.moveAppearanceLayer(slot, target.index);
+                editor.appearance.moveLayer(slot, target.index);
               }
             }}
           >

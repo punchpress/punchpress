@@ -71,7 +71,7 @@ export const getRenderTree = (editor: Editor): RenderTree => {
     editingNodeId: state.editingNodeId ?? null,
     focusedGroupId: state.focusedGroupId ?? null,
     fontRevision: state.fontRevision ?? 0,
-    maskView: editor.getMaskView(),
+    maskView: editor.appearance.masks.getView(),
     nodes: state.nodes,
     pathEditingNodeId: state.pathEditingNodeId ?? null,
   };

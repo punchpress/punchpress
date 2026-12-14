@@ -83,7 +83,7 @@ export const EffectsItem = ({
                 const index = resolveIndex();
 
                 if (index !== null) {
-                  editor.removeEffect(index);
+                  editor.appearance.effects.remove(index);
                 }
               }}
               render={undefined}

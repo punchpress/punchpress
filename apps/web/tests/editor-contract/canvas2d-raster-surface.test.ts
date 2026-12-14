@@ -181,7 +181,7 @@ describe("Canvas2D Raster surface", () => {
       width: 120,
     });
 
-    expect(await editor.resizeRaster(node.id, { width: 40 })).toBe(true);
+    expect(await editor.raster.resize(node.id, { width: 40 })).toBe(true);
     const reduced = runtime.getPresentation(node.id);
     expect(reduced).toMatchObject({
       canvas: { height: 50, width: 60 },
@@ -191,7 +191,7 @@ describe("Canvas2D Raster surface", () => {
       x: -10,
       y: -5,
     });
-    expect(await editor.resizeRaster(node.id, { width: 80 })).toBe(true);
+    expect(await editor.raster.resize(node.id, { width: 80 })).toBe(true);
     expect(runtime.getPresentation(node.id)).toMatchObject({
       canvas: { height: 100, width: 120 },
       height: 100,

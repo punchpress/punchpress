@@ -69,7 +69,7 @@ const isRasterWritable = (
     getNodeSourceKind(node) === "raster" &&
     editor.isNodeEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
-    !editor.getRasterResizeState?.(node.id)
+    !editor.raster?.getResizeState?.(node.id)
   )) {
     return false;
   }
@@ -83,7 +83,7 @@ export const getRasterTargetState = (
   editor: Editor,
   { tool = editor.activeTool }: { point?: Point | null; tool?: string } = {}
 ): RasterTargetState => {
-  const maskTarget = editor.getMaskTarget();
+  const maskTarget = editor.appearance.masks.getTarget();
 
   if (
     (tool === "brush" || tool === "eraser") &&
@@ -110,7 +110,7 @@ const isMaskWritable = (
     node.mask &&
     editor.isNodeEffectivelyVisible(node.id) &&
     isNodeTreeUnlocked(editor, node) &&
-    !editor.getRasterResizeState?.(node.id)
+    !editor.raster?.getResizeState?.(node.id)
   );
 
 export const getContentRasterTargetState = (

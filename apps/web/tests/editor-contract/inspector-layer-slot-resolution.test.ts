@@ -96,7 +96,7 @@ const load = (nodes: unknown[], selectedNodeIds: string[]) => {
 
 // Resolves a stroke id the way a mounted control does at dispatch.
 const strokeSlot = (editor: Editor, layerId: string) => {
-  const resolved = editor.getAppearanceLayer("strokes", layerId);
+  const resolved = editor.appearance.getLayer("strokes", layerId);
 
   if (!resolved) {
     throw new Error(`Stroke ${layerId} is not in the shared stack.`);
@@ -106,7 +106,7 @@ const strokeSlot = (editor: Editor, layerId: string) => {
 };
 
 const effectIndex = (editor: Editor, effectId: string) => {
-  const resolved = editor.getEffect(effectId);
+  const resolved = editor.appearance.effects.get(effectId);
 
   if (!resolved) {
     throw new Error(`Effect ${effectId} is not in the shared stack.`);
@@ -125,13 +125,13 @@ describe("inspector layer slot resolution", () => {
       ["a", "b"]
     );
 
-    expect(editor.getSelectionAppearance()?.isMixed).toBe(false);
-    expect(editor.getAppearanceLayerIds("strokes")).toEqual(["a-s1", "a-s2"]);
+    expect(editor.appearance.getSelection()?.isMixed).toBe(false);
+    expect(editor.appearance.getLayerIds("strokes")).toEqual(["a-s1", "a-s2"]);
 
     expect(strokeSlot(editor, "a-s2")).toEqual({ index: 1, list: "strokes" });
-    expect(editor.getAppearanceLayer("strokes", "b-s2")).toBeNull();
+    expect(editor.appearance.getLayer("strokes", "b-s2")).toBeNull();
 
-    editor.updateAppearanceLayer(strokeSlot(editor, "a-s2"), { width: 9 });
+    editor.appearance.updateLayer(strokeSlot(editor, "a-s2"), { width: 9 });
 
     expect(editor.getNode("a")?.appearance.strokes[1].width).toBe(9);
     expect(editor.getNode("b")?.appearance.strokes[1].width).toBe(9);
@@ -142,34 +142,34 @@ describe("inspector layer slot resolution", () => {
       [shape("a", [stroke("a-s1", 2)]), shape("b", [stroke("b-s1", 5)])],
       ["a", "b"]
     );
-    const selection = editor.getSelectionAppearance();
+    const selection = editor.appearance.getSelection();
     const first = selection?.appearance;
 
     expect(selection?.isMixed).toBe(true);
     expect(first?.strokes[0].id).toBe("a-s1");
-    expect(editor.getAppearanceLayerIds("strokes")).toEqual([]);
-    expect(editor.getAppearanceLayer("strokes", "a-s1")).toBeNull();
+    expect(editor.appearance.getLayerIds("strokes")).toEqual([]);
+    expect(editor.appearance.getLayer("strokes", "a-s1")).toBeNull();
 
     // "Use first" copies the offered stack onto the whole selection.
-    expect(first && editor.setAppearance(first)).toBe(true);
-    expect(editor.getSelectionAppearance()?.isMixed).toBe(false);
+    expect(first && editor.appearance.set(first)).toBe(true);
+    expect(editor.appearance.getSelection()?.isMixed).toBe(false);
     expect(editor.getNode("b")?.appearance.strokes[0].width).toBe(2);
   });
 
   test("a multi-path vector inspects its child stacks; its effects stay on the vector", () => {
     const editor = load(vectorWithChildren(), ["vector"]);
 
-    expect(editor.getAppearanceLayerIds("strokes")).toEqual(["p1-s1"]);
-    expect(editor.getEffectIds()).toEqual(["v-shadow"]);
+    expect(editor.appearance.getLayerIds("strokes")).toEqual(["p1-s1"]);
+    expect(editor.appearance.effects.getIds()).toEqual(["v-shadow"]);
 
-    editor.updateAppearanceLayer(strokeSlot(editor, "p1-s1"), { width: 7 });
+    editor.appearance.updateLayer(strokeSlot(editor, "p1-s1"), { width: 7 });
 
     expect(editor.getNode("p1")?.appearance.strokes[0].width).toBe(7);
     expect(editor.getNode("p2")?.appearance.strokes[0].width).toBe(7);
 
     // A selected child path routes effects to its vector owner.
     editor.setSelectedNodes(["p1"]);
-    expect(editor.getEffect("v-shadow")?.index).toBe(0);
+    expect(editor.appearance.effects.get("v-shadow")?.index).toBe(0);
   });
 
   test("ids re-resolve after reorder, removal, and undo", () => {
@@ -178,19 +178,23 @@ describe("inspector layer slot resolution", () => {
       ["a"]
     );
 
-    editor.moveAppearanceLayer({ index: 0, list: "strokes" }, 2);
-    expect(editor.getAppearanceLayerIds("strokes")).toEqual(["s2", "s3", "s1"]);
-    expect(editor.getAppearanceLayer("strokes", "s1")?.slot.index).toBe(2);
+    editor.appearance.moveLayer({ index: 0, list: "strokes" }, 2);
+    expect(editor.appearance.getLayerIds("strokes")).toEqual([
+      "s2",
+      "s3",
+      "s1",
+    ]);
+    expect(editor.appearance.getLayer("strokes", "s1")?.slot.index).toBe(2);
 
-    editor.removeAppearanceLayer(strokeSlot(editor, "s3"));
-    expect(editor.getAppearanceLayer("strokes", "s3")).toBeNull();
-    expect(editor.getAppearanceLayer("strokes", "s1")?.slot.index).toBe(1);
+    editor.appearance.removeLayer(strokeSlot(editor, "s3"));
+    expect(editor.appearance.getLayer("strokes", "s3")).toBeNull();
+    expect(editor.appearance.getLayer("strokes", "s1")?.slot.index).toBe(1);
 
     editor.history.undo();
-    expect(editor.getAppearanceLayer("strokes", "s3")?.slot.index).toBe(1);
+    expect(editor.appearance.getLayer("strokes", "s3")?.slot.index).toBe(1);
 
     editor.history.undo();
-    expect(editor.getAppearanceLayer("strokes", "s1")?.slot.index).toBe(0);
+    expect(editor.appearance.getLayer("strokes", "s1")?.slot.index).toBe(0);
   });
 
   test("effect ids re-resolve after reorder and removal", () => {
@@ -199,13 +203,13 @@ describe("inspector layer slot resolution", () => {
       ["a"]
     );
 
-    editor.moveEffect(0, 1);
-    expect(editor.getEffectIds()).toEqual(["e2", "e1"]);
-    expect(editor.getEffect("e1")?.index).toBe(1);
+    editor.appearance.effects.move(0, 1);
+    expect(editor.appearance.effects.getIds()).toEqual(["e2", "e1"]);
+    expect(editor.appearance.effects.get("e1")?.index).toBe(1);
 
-    editor.removeEffect(effectIndex(editor, "e2"));
-    expect(editor.getEffect("e2")).toBeNull();
-    expect(editor.getEffect("e1")?.index).toBe(0);
+    editor.appearance.effects.remove(effectIndex(editor, "e2"));
+    expect(editor.appearance.effects.get("e2")).toBeNull();
+    expect(editor.appearance.effects.get("e1")?.index).toBe(0);
   });
 
   test("a scrub on one marked gesture undoes in one step", () => {
@@ -216,8 +220,10 @@ describe("inspector layer slot resolution", () => {
     const mark = editor.history.mark("edit stroke width");
 
     for (const width of [4, 8, 16]) {
-      editor.updateAppearanceLayer(strokeSlot(editor, "s1"), { width });
-      editor.updateEffect(effectIndex(editor, "e1"), { blur: width });
+      editor.appearance.updateLayer(strokeSlot(editor, "s1"), { width });
+      editor.appearance.effects.update(effectIndex(editor, "e1"), {
+        blur: width,
+      });
     }
 
     editor.history.commit(mark);
@@ -233,24 +239,24 @@ describe("inspector structure", () => {
   test("value edits leave the inspection structure and layer ids unchanged", () => {
     const editor = load([shape("a", [stroke("s1")])], ["a"]);
     const before = editor.getSelectionInspection();
-    const idsBefore = editor.getAppearanceLayerIds("strokes");
+    const idsBefore = editor.appearance.getLayerIds("strokes");
 
-    editor.updateAppearanceLayer({ index: 0, list: "strokes" }, { width: 12 });
+    editor.appearance.updateLayer({ index: 0, list: "strokes" }, { width: 12 });
 
     expect(editor.getSelectionInspection()).toEqual(before);
-    expect(editor.getAppearanceLayerIds("strokes")).toEqual(idsBefore);
+    expect(editor.appearance.getLayerIds("strokes")).toEqual(idsBefore);
     expect(editor.getSelectionProperty("appearance")?.isMixed).toBe(false);
   });
 
   test("effects reads share one result until the document changes", () => {
     const editor = load([shape("a", [], { effects: [shadow("e1")] })], ["a"]);
-    const first = editor.getSelectionEffects();
+    const first = editor.appearance.effects.getSelection();
 
-    expect(editor.getSelectionEffects()).toBe(first);
+    expect(editor.appearance.effects.getSelection()).toBe(first);
 
-    editor.updateEffect(0, { blur: 3 });
+    editor.appearance.effects.update(0, { blur: 3 });
 
-    const next = editor.getSelectionEffects();
+    const next = editor.appearance.effects.getSelection();
 
     expect(next).not.toBe(first);
     expect(next.effects[0].blur).toBe(3);
@@ -266,9 +272,9 @@ describe("inspector structure", () => {
     });
     const editor = load([path("closed", true), path("open", false)], []);
 
-    expect(editor.canAlignStrokes(["closed"])).toBe(true);
-    expect(editor.canAlignStrokes(["open"])).toBe(false);
-    expect(editor.canAlignStrokes(["closed", "open"])).toBe(false);
+    expect(editor.appearance.canAlignStrokes(["closed"])).toBe(true);
+    expect(editor.appearance.canAlignStrokes(["open"])).toBe(false);
+    expect(editor.appearance.canAlignStrokes(["closed", "open"])).toBe(false);
   });
 
   test("corner inspection is reused until the inspected node changes", () => {

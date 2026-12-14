@@ -51,7 +51,7 @@ describe("layer mask commands", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
 
-    expect(editor.addMask("hide")).toBe(true);
+    expect(editor.appearance.masks.add("hide")).toBe(true);
 
     expect(savedNode(editor, "photo").mask).toEqual({
       assetId: null,
@@ -63,18 +63,21 @@ describe("layer mask commands", () => {
       outside: 0,
       placement: null,
     });
-    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
-    expect(editor.addMask("reveal")).toBe(false);
+    expect(editor.appearance.masks.getTarget()).toEqual({
+      nodeId: "photo",
+      part: "mask",
+    });
+    expect(editor.appearance.masks.add("reveal")).toBe(false);
   });
 
   test("delete is one undo step and redo removes the mask again", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("reveal");
+    editor.appearance.masks.add("reveal");
 
-    editor.deleteMask();
+    editor.appearance.masks.delete();
     expect(editor.getNode("photo").mask).toBeNull();
-    expect(editor.getMaskTarget()).toEqual({
+    expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
     });
@@ -89,9 +92,9 @@ describe("layer mask commands", () => {
   test("invert turns Reveal All into Hide All", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("reveal");
+    editor.appearance.masks.add("reveal");
 
-    editor.invertMask();
+    editor.appearance.masks.invert();
 
     expect(editor.getNode("photo").mask.outside).toBe(0);
     editor.history.undo();
@@ -104,7 +107,7 @@ describe("layer mask commands", () => {
     ]);
     editor.select("photo");
 
-    editor.addMask({
+    editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([0, 255, 255, 0]),
         height: 1,
@@ -113,7 +116,7 @@ describe("layer mask commands", () => {
       },
     });
 
-    expect(editor.getMaskPixels("photo")).toEqual({
+    expect(editor.appearance.masks.getPixels("photo")).toEqual({
       bounds: { height: 1, width: 2, x: 3, y: 3 },
       data: new Uint8ClampedArray([255, 255]),
     });
@@ -127,30 +130,36 @@ describe("mask edit target and view", () => {
   test("undo and redo keep the mask targeted and viewed", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("hide");
-    editor.viewMask("photo");
-    editor.setMask({ feather: 4 });
+    editor.appearance.masks.add("hide");
+    editor.appearance.masks.view("photo");
+    editor.appearance.masks.set({ feather: 4 });
 
     editor.history.undo();
 
     expect(editor.getNode("photo").mask.feather).toBe(0);
-    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
-    expect(editor.getMaskView()).toBe("photo");
+    expect(editor.appearance.masks.getTarget()).toEqual({
+      nodeId: "photo",
+      part: "mask",
+    });
+    expect(editor.appearance.masks.getView()).toBe("photo");
 
     editor.history.redo();
-    expect(editor.getMaskTarget()).toEqual({ nodeId: "photo", part: "mask" });
-    expect(editor.getMaskView()).toBe("photo");
+    expect(editor.appearance.masks.getTarget()).toEqual({
+      nodeId: "photo",
+      part: "mask",
+    });
+    expect(editor.appearance.masks.getView()).toBe("photo");
   });
 
   test("choosing another layer returns the target to content for good", () => {
     const editor = createEditor([image("photo"), image("logo")]);
     editor.select("photo");
-    editor.addMask("hide");
+    editor.appearance.masks.add("hide");
 
     editor.select("logo");
     editor.select("photo");
 
-    expect(editor.getMaskTarget()).toEqual({
+    expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
     });
@@ -159,30 +168,30 @@ describe("mask edit target and view", () => {
   test("deleting the mask drops the stored target; undo leaves content targeted", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("hide");
-    editor.viewMask("photo");
+    editor.appearance.masks.add("hide");
+    editor.appearance.masks.view("photo");
 
-    editor.deleteMask();
+    editor.appearance.masks.delete();
     editor.history.undo();
 
     expect(editor.getNode("photo").mask.outside).toBe(0);
-    expect(editor.getMaskTarget()).toEqual({
+    expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
     });
-    expect(editor.getMaskView()).toBeNull();
+    expect(editor.appearance.masks.getView()).toBeNull();
   });
 
   test("editing the content leaves the mask view", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask("hide");
-    editor.viewMask("photo");
+    editor.appearance.masks.add("hide");
+    editor.appearance.masks.view("photo");
 
-    expect(editor.editMask("content")).toBe(true);
+    expect(editor.appearance.masks.edit("content")).toBe(true);
 
-    expect(editor.getMaskView()).toBeNull();
-    expect(editor.getMaskTarget()).toEqual({
+    expect(editor.appearance.masks.getView()).toBeNull();
+    expect(editor.appearance.masks.getTarget()).toEqual({
       nodeId: "photo",
       part: "content",
     });
@@ -197,9 +206,9 @@ describe("link", () => {
       }),
     ]);
     editor.select("photo");
-    editor.addMask("hide");
+    editor.appearance.masks.add("hide");
 
-    editor.setMask({ linked: false });
+    editor.appearance.masks.set({ linked: false });
 
     const { linked, placement } = editor.getNode("photo").mask;
 
@@ -209,7 +218,7 @@ describe("link", () => {
       placement.map((value: number) => Math.round(value * 1e6) / 1e6)
     ).toEqual([0, 1, -1, 0, 30, 30]);
 
-    editor.setMask({ linked: true });
+    editor.appearance.masks.set({ linked: true });
 
     expect(editor.getNode("photo").mask).toMatchObject({
       linked: true,
@@ -220,7 +229,7 @@ describe("link", () => {
   test("relinking after the layer moved resamples the pixels where they stayed", () => {
     const editor = createEditor([image("photo")]);
     editor.select("photo");
-    editor.addMask({
+    editor.appearance.masks.add({
       coverage: {
         data: new Uint8ClampedArray([255]),
         height: 1,
@@ -228,15 +237,15 @@ describe("link", () => {
         width: 1,
       },
     });
-    editor.setMask({ linked: false });
+    editor.appearance.masks.set({ linked: false });
     editor.updateNode("photo", (node) => ({
       ...node,
       transform: { ...node.transform, x: 3 },
     }));
 
-    editor.setMask({ linked: true });
+    editor.appearance.masks.set({ linked: true });
 
-    expect(editor.getMaskPixels("photo")?.bounds).toEqual({
+    expect(editor.appearance.masks.getPixels("photo")?.bounds).toEqual({
       height: 1,
       width: 1,
       x: 1,
@@ -250,17 +259,17 @@ describe("clipping", () => {
   test("clips to the layer below and releases when every target is clipped", () => {
     const editor = createEditor([image("base"), image("texture")]);
 
-    expect(editor.toggleClipping(["texture"])).toBe(true);
+    expect(editor.appearance.masks.toggleClipping(["texture"])).toBe(true);
     expect(clippedIds(editor)).toEqual(["texture"]);
 
-    expect(editor.toggleClipping(["texture"])).toBe(true);
+    expect(editor.appearance.masks.toggleClipping(["texture"])).toBe(true);
     expect(clippedIds(editor)).toEqual([]);
   });
 
   test("the bottom layer of a parent cannot be clipped", () => {
     const editor = createEditor([image("base"), image("texture")]);
 
-    expect(editor.toggleClipping(["base"])).toBe(false);
+    expect(editor.appearance.masks.toggleClipping(["base"])).toBe(false);
     expect(clippedIds(editor)).toEqual([]);
   });
 
@@ -272,7 +281,7 @@ describe("clipping", () => {
       image("c", { clipped: true }),
     ]);
 
-    editor.toggleClipping(["b"]);
+    editor.appearance.masks.toggleClipping(["b"]);
 
     expect(clippedIds(editor)).toEqual(["a"]);
   });
@@ -293,8 +302,8 @@ describe("clipping", () => {
   test("an artboard is no clip base: the layer above it cannot clip", () => {
     const editor = createEditor([artboard("board"), image("texture")]);
 
-    expect(editor.getClippingAction(["texture"])).toBeNull();
-    expect(editor.toggleClipping(["texture"])).toBe(false);
+    expect(editor.appearance.masks.getClippingAction(["texture"])).toBeNull();
+    expect(editor.appearance.masks.toggleClipping(["texture"])).toBe(false);
     expect(clippedIds(editor)).toEqual([]);
   });
 
@@ -334,7 +343,7 @@ describe("clipping", () => {
   test("clipping two layers at once clips both to the base below them", () => {
     const editor = createEditor([image("base"), image("a"), image("b")]);
 
-    expect(editor.toggleClipping(["a", "b"])).toBe(true);
+    expect(editor.appearance.masks.toggleClipping(["a", "b"])).toBe(true);
 
     expect(clippedIds(editor)).toEqual(["a", "b"]);
   });

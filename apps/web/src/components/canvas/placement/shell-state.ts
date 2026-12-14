@@ -28,7 +28,7 @@ export const getNodeShellState = (
     return null;
   }
 
-  const writableBounds = editor.getRasterWritableBounds(nodeId);
+  const writableBounds = editor.raster.getWritableBounds(nodeId);
   const nodeTransformX = "transform" in node ? (node.transform?.x ?? 0) : 0;
   const nodeTransformY = "transform" in node ? (node.transform?.y ?? 0) : 0;
   const nodeWidth =

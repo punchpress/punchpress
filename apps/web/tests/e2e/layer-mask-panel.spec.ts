@@ -77,7 +77,9 @@ test(
     await maskThumbnail.click({ modifiers: ["Alt"] });
     await expect(maskThumbnail).toHaveAttribute("data-mask-viewed", "");
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.getMaskView())
+      await page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__?.appearance.masks.getView()
+      )
     ).toBe("top");
 
     await page.keyboard.press("ControlOrMeta+Alt+KeyG");
@@ -126,7 +128,7 @@ test(
       .toBeCloseTo(0.4);
 
     await page.evaluate(() =>
-      window.__PUNCHPRESS_EDITOR__?.addVectorMask("reveal", "top")
+      window.__PUNCHPRESS_EDITOR__?.appearance.masks.addVector("reveal", "top")
     );
     await row(page, "top").locator('[data-layer-thumbnail="content"]').click();
     await expect(maskThumbnail).toHaveAttribute("aria-pressed", "false");
@@ -193,8 +195,8 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       editor?.select("compound");
-      editor?.addMask("reveal");
-      editor?.viewMask("compound");
+      editor?.appearance.masks.add("reveal");
+      editor?.appearance.masks.view("compound");
     });
 
     const maskThumbnail = row(page, "compound").locator(
@@ -211,7 +213,9 @@ test(
     await expect(maskThumbnail).toHaveAttribute("aria-pressed", "false");
     await expect(maskThumbnail).not.toHaveAttribute("data-mask-viewed");
     expect(
-      await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.getMaskTarget())
+      await page.evaluate(() =>
+        window.__PUNCHPRESS_EDITOR__?.appearance.masks.getTarget()
+      )
     ).toEqual({ nodeId: "compound", part: "content" });
   }
 );

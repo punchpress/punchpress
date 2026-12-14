@@ -125,7 +125,7 @@ const configureSelection = (
     );
   }
   if (fixture === "mask" && shape) {
-    editor.addVectorMask("reveal", shape);
+    editor.appearance.masks.addVector("reveal", shape);
   }
   if (fixture === "path" || fixture === "point") {
     editor.convertShapeToPath();
@@ -135,10 +135,10 @@ const configureSelection = (
     }
   }
   if (fixture === "depth") {
-    editor.setEffects(appendEffectRecipe([], "bands", 120));
+    editor.appearance.effects.set(appendEffectRecipe([], "bands", 120));
   }
   if (fixture === "text") {
-    editor.addEffect();
+    editor.appearance.effects.add();
   }
   if (
     fixture === "eraser" ||

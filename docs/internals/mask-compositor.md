@@ -36,7 +36,8 @@ DOM layers cannot express layer masks over a resident raster, clipping
   group, base opacity applies to the whole group. `mask-canvas.spec.ts`
   holds every mask case to within 2/255 of PNG export at 100%.
 - No PNG encode on the paint path. Mask strokes report dirty plane rects
-  through `subscribeMaskPixels`; the compositor uploads only those rects and
+  through `appearance.masks.subscribePixels`; the compositor uploads only those
+  rects and
   repaints only the device rect they reach (feather and shadow reach
   included).
 - Pan and zoom repaint on the next frame. Until then the canvas keeps its

@@ -837,8 +837,8 @@ test(
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.startCrop("standalone-raster");
-      editor?.updateCrop({
+      editor?.raster.startCrop("standalone-raster");
+      editor?.raster.updateCrop({
         height: 44,
         width: 72,
         x: -8,
@@ -932,7 +932,7 @@ test(
     expect(cropHandleBox?.width).toBeLessThanOrEqual(28);
 
     await page.evaluate(() => {
-      window.__PUNCHPRESS_EDITOR__?.cancelCrop();
+      window.__PUNCHPRESS_EDITOR__?.raster.cancelCrop();
       window.__PUNCHPRESS_EDITOR__?.setActiveTool("brush");
       window.__PUNCHPRESS_EDITOR__?.setBrushSettings(
         {

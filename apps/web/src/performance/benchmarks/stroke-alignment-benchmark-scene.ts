@@ -41,7 +41,7 @@ export const applyStrokePair = (
     const node = editor.getNode(nodeId);
     const fills = node && "appearance" in node ? node.appearance.fills : [];
 
-    if (!editor.setAppearance({ fills, strokes }, [nodeId])) {
+    if (!editor.appearance.set({ fills, strokes }, [nodeId])) {
       throw new Error(`Unable to set the stroke pair on ${nodeId}.`);
     }
   }

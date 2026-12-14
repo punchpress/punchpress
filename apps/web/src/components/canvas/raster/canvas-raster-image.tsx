@@ -85,7 +85,7 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
   const sampleWidth =
     residentSurface?.canvas.width ?? Math.max(1, Math.round(display.width));
   const sampling = useEditorViewportValue((activeEditor) =>
-    activeEditor.getRasterSampling(
+    activeEditor.raster.getSampling(
       getRasterPresentationFootprint(activeEditor, {
         displayedHeight: display.height,
         displayedWidth: display.width,

@@ -147,8 +147,8 @@ export const editorToolsSlice: EditorToolsSlice & ThisType<Editor> = {
   },
 
   setActiveTool(toolId) {
-    if (this.rasterCropSession && toolId !== this.activeTool) {
-      this.commitCrop();
+    if (this.raster.cropSession && toolId !== this.activeTool) {
+      this.raster.commitCrop();
     }
     if (toolId === "hand" && toolId !== this.activeTool) {
       this.viewport.setInteracting(false);

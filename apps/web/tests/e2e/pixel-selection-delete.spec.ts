@@ -146,9 +146,9 @@ test(
       };
 
       editor.select(id);
-      editor.startCrop(id);
-      editor.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
-      editor.commitCrop();
+      editor.raster.startCrop(id);
+      editor.raster.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
+      editor.raster.commitCrop();
       editor.pixelSelection.selectRect({ height: 256, width: 20, x: 0, y: 0 });
       const cropped = await readPlane();
 
@@ -213,9 +213,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor.select(id);
-      editor.startCrop(id);
-      editor.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
-      editor.commitCrop();
+      editor.raster.startCrop(id);
+      editor.raster.updateCrop({ height: 256, width: 128, x: 128, y: 0 });
+      editor.raster.commitCrop();
       const node = editor.getNode(id);
       const { bounds } = editor.rasterSurface.getSurfaceGeometry(id, {
         height: node.baseHeight ?? node.height,

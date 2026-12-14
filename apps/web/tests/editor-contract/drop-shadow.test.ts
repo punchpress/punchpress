@@ -78,7 +78,7 @@ describe("drop shadows", () => {
     editor.setSelectedNodes(["rect"]);
 
     for (let index = 0; index < 5; index += 1) {
-      editor.addEffect();
+      editor.appearance.effects.add();
     }
 
     const effects = editor.getNode("rect")?.effects;
@@ -99,7 +99,12 @@ describe("drop shadows", () => {
     const editor = load([rect("rect", { effects: [shadow("s")] })]);
 
     editor.setSelectedNodes(["rect"]);
-    editor.updateEffect(0, { blur: -4, color: "#FF0000", opacity: 3, x: 12 });
+    editor.appearance.effects.update(0, {
+      blur: -4,
+      color: "#FF0000",
+      opacity: 3,
+      x: 12,
+    });
 
     expect(editor.getNode("rect")?.effects?.[0]).toMatchObject({
       blur: 0,
@@ -107,7 +112,9 @@ describe("drop shadows", () => {
       opacity: 1,
       x: 12,
     });
-    expect(editor.updateEffect(0, { color: "not a color" })).toBe(false);
+    expect(editor.appearance.effects.update(0, { color: "not a color" })).toBe(
+      false
+    );
 
     editor.history.undo();
     expect(editor.getNode("rect")?.effects?.[0].x).toBe(8);
@@ -117,7 +124,7 @@ describe("drop shadows", () => {
     const editor = load([vector("v"), childPath("p", "v")]);
 
     editor.setSelectedNodes(["p"]);
-    editor.addEffect();
+    editor.appearance.effects.add();
 
     expect(editor.getNode("v")?.effects).toHaveLength(1);
     expect(editor.getNode("p")?.effects).toBe(undefined);

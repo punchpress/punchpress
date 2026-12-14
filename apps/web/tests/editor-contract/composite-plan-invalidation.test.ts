@@ -45,7 +45,7 @@ const createEditor = (nodes: unknown[]) => {
 
 const hideAll = (editor: Editor, nodeId: string) => {
   editor.select(nodeId);
-  editor.addMask("hide");
+  editor.appearance.masks.add("hide");
 };
 
 describe("composite plan invalidation", () => {
@@ -72,7 +72,7 @@ describe("composite plan invalidation", () => {
     hideAll(editor, "viewed");
     const plan = getCompositePlan(editor, "masked");
 
-    editor.viewMask("viewed");
+    editor.appearance.masks.view("viewed");
 
     expect(getCompositePlan(editor, "viewed")?.ink).toBeNull();
     expect(getCompositePlan(editor, "masked")).toBe(plan);

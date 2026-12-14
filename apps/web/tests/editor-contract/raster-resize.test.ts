@@ -17,10 +17,10 @@ describe("Raster resize", () => {
 
     editor.getState().loadNodes([node]);
 
-    expect(editor.isRasterAspectRatioLocked(node.id)).toBe(true);
-    expect(editor.setRasterAspectRatioLocked(node.id, false)).toBe(true);
-    expect(editor.isRasterAspectRatioLocked(node.id)).toBe(false);
-    expect(editor.setRasterAspectRatioLocked("missing", false)).toBe(false);
+    expect(editor.raster.isAspectRatioLocked(node.id)).toBe(true);
+    expect(editor.raster.setAspectRatioLocked(node.id, false)).toBe(true);
+    expect(editor.raster.isAspectRatioLocked(node.id)).toBe(false);
+    expect(editor.raster.setAspectRatioLocked("missing", false)).toBe(false);
   });
 
   test("publishes integer geometry and pixels as one asynchronous history step", async () => {
@@ -54,14 +54,14 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.setRasterAspectRatioLocked(node.id, false);
-    const completion = editor.resizeRaster(node.id, {
+    editor.raster.setAspectRatioLocked(node.id, false);
+    const completion = editor.raster.resize(node.id, {
       height: 76.6,
       width: 120.7,
     });
 
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 80 });
-    expect(editor.getRasterResizeState(node.id)).toEqual({
+    expect(editor.raster.getResizeState(node.id)).toEqual({
       phase: "resampling",
       targetHeight: 77,
       targetWidth: 121,
@@ -78,7 +78,7 @@ describe("Raster resize", () => {
       width: 121,
     });
     expect(pixels).toBe("after");
-    expect(editor.getRasterResizeState(node.id)).toBeNull();
+    expect(editor.raster.getResizeState(node.id)).toBeNull();
 
     expect(editor.history.undo()).toBe(true);
     expect(editor.getNode(node.id)).toMatchObject({ height: 60, width: 80 });
@@ -104,12 +104,12 @@ describe("Raster resize", () => {
 
     editor.getState().loadNodes([node]);
 
-    expect(await editor.resizeRaster(node.id, { width: 120 })).toBe(false);
+    expect(await editor.raster.resize(node.id, { width: 120 })).toBe(false);
     expect(editor.getNode(node.id)).toMatchObject({
       height: 60,
       width: 80,
     });
-    expect(editor.getRasterResizeState(node.id)).toBeNull();
+    expect(editor.raster.getResizeState(node.id)).toBeNull();
     expect(editor.history.undo()).toBe(false);
   });
 
@@ -133,9 +133,9 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    const session = editor.beginRasterResize(node.id);
+    const session = editor.raster.beginResize(node.id);
 
-    expect(await editor.commitRasterResize(session)).toBe(false);
+    expect(await editor.raster.commitResize(session)).toBe(false);
     expect(editor.selectionDragPreview).toBeNull();
     expect(resampleCount).toBe(0);
     expect(editor.history.undo()).toBe(false);
@@ -162,10 +162,10 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.setRasterAspectRatioLocked(node.id, false);
+    editor.raster.setAspectRatioLocked(node.id, false);
 
     expect(
-      await editor.resizeRaster(node.id, {
+      await editor.raster.resize(node.id, {
         height: MAX_RASTER_CROP_DIMENSION,
         width: MAX_RASTER_CROP_DIMENSION,
       })
@@ -204,8 +204,8 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    editor.setRasterAspectRatioLocked(node.id, false);
-    await editor.resizeRaster(node.id, { height: 13_318, width: 11_535 });
+    editor.raster.setAspectRatioLocked(node.id, false);
+    await editor.raster.resize(node.id, { height: 13_318, width: 11_535 });
 
     expect(
       (requests[0]?.pixelSize.width ?? 0) * (requests[0]?.pixelSize.height ?? 0)
@@ -337,7 +337,7 @@ describe("Raster resize", () => {
 
     editor.getState().loadNodes([node]);
     editor.select(node.id);
-    editor.setRasterAspectRatioLocked(node.id, false);
+    editor.raster.setAspectRatioLocked(node.id, false);
     const frame = editor.getNodeTransformFrame(node.id);
     const session = editor.beginResizeSelection({
       anchorCanvas: {
@@ -391,7 +391,7 @@ describe("Raster resize", () => {
 
     editor.getState().loadNodes([node]);
     editor.select(node.id);
-    editor.setRasterAspectRatioLocked(node.id, false);
+    editor.raster.setAspectRatioLocked(node.id, false);
     const frame = editor.getNodeTransformFrame(node.id);
     const session = editor.beginResizeSelection({
       anchorCanvas: {
@@ -441,8 +441,8 @@ describe("Raster resize", () => {
     };
 
     editor.getState().loadNodes([node]);
-    const first = editor.resizeRaster(node.id, { width: 120 });
-    const second = editor.resizeRaster(node.id, { width: 100 });
+    const first = editor.raster.resize(node.id, { width: 120 });
+    const second = editor.raster.resize(node.id, { width: 100 });
 
     expect(cancelled).toEqual([node.id]);
     releases[0]?.();

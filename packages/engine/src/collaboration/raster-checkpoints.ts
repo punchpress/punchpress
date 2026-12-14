@@ -20,7 +20,7 @@ type ImageNodeRecord = Extract<NodeRecord, { type: "image" }>;
 interface CheckpointEditor {
   assets: AssetManager;
   getNode: (id: string) => any;
-  rasterCropSession: unknown;
+  raster: { cropSession: unknown };
   rasterResizeOperations: Map<string, symbol>;
   rasterStrokeRuntime: {
     getActivePresentationViewport: (nodeId: string) => unknown;
@@ -215,7 +215,7 @@ export class RasterCheckpoints {
   private isEditingRaster() {
     return Boolean(
       this.editor.rasterStrokeRuntime.hasActiveSession() ||
-      this.editor.rasterCropSession ||
+      this.editor.raster.cropSession ||
       this.editor.rasterResizeOperations.size > 0
     );
   }

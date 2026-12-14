@@ -34,7 +34,7 @@ const CanvasNodeShell = ({
   );
   const rasterHitArea = useEditorValue((editor) => {
     const node = editor.getNode(nodeId);
-    const writableBounds = editor.getRasterWritableBounds(nodeId);
+    const writableBounds = editor.raster.getWritableBounds(nodeId);
 
     if (!(node?.type === "image" && writableBounds)) {
       return null;

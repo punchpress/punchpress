@@ -224,7 +224,7 @@ const applySectionShadows = (
     });
   });
 
-  if (!editor.setEffects(effects, sectionIds)) {
+  if (!editor.appearance.effects.set(effects, sectionIds)) {
     throw new Error("Unable to shadow the group action sections.");
   }
 };

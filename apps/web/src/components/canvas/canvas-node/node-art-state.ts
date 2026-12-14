@@ -78,7 +78,7 @@ export const selectNodeArtState = (
     effects:
       node.type === "image"
         ? null
-        : editor.getLeafEffectPresentation(
+        : editor.appearance.effects.getLeafPresentation(
             paintNode,
             geometry ??
               ({
@@ -87,13 +87,15 @@ export const selectNodeArtState = (
                 ready: false,
               } as NonNullable<typeof geometry>)
           ),
-    fallbackPaint: fallbackText ? editor.getNodePrimaryPaint(paintNode) : null,
+    fallbackPaint: fallbackText
+      ? editor.appearance.getNodePrimaryPaint(paintNode)
+      : null,
     fallbackText,
     image: node.type === "image" ? node : null,
     isEditing: state.editingNodeId === nodeId && !isEditingText,
     isEditingText,
     isInteractionProxy: false,
-    objects: editor.buildAppearanceObjects(paintNode, geometry),
+    objects: editor.appearance.buildObjects(paintNode, geometry),
     opacity: getNodeOpacity(node),
     ready: Boolean(geometry?.ready),
     renderTree: null,

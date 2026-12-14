@@ -39,8 +39,8 @@ export const commitResizeSelection = (
         return [];
       }
 
-      return editor
-        .resizeRaster(nodeId, {
+      return editor.raster
+        .resize(nodeId, {
           height:
             typeof nodeUpdate.height === "number"
               ? nodeUpdate.height

@@ -80,7 +80,7 @@ export const AppearanceItem = ({
                 const slot = resolveSlot();
 
                 if (slot) {
-                  editor.removeAppearanceLayer(slot);
+                  editor.appearance.removeLayer(slot);
                 }
               }}
               size="icon-field"

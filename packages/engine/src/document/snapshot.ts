@@ -39,7 +39,7 @@ export const loadDocumentSnapshot = (
     throw new Error(`Invalid document: ${issues.join("; ")}`);
   }
 
-  editor.cancelRasterStroke();
+  editor.raster.cancelStroke();
   editor.rasterSurface?.resetSurfaces?.();
   editor.maskSurfaces.reset();
   editor.nodeTree.resetGeneratedLayerLabels();

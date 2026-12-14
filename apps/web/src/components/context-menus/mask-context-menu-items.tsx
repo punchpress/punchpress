@@ -80,20 +80,26 @@ const LayerMaskItems = ({
         <ContextMenuSubPopup>
           {menu.canRevealSelection ? (
             <ContextMenuItem
-              onClick={() => editor.addMask("selection", target)}
+              onClick={() => editor.appearance.masks.add("selection", target)}
             >
               Reveal Selection
             </ContextMenuItem>
           ) : null}
-          <ContextMenuItem onClick={() => editor.addMask("reveal", target)}>
+          <ContextMenuItem
+            onClick={() => editor.appearance.masks.add("reveal", target)}
+          >
             Reveal All
           </ContextMenuItem>
-          <ContextMenuItem onClick={() => editor.addMask("hide", target)}>
+          <ContextMenuItem
+            onClick={() => editor.appearance.masks.add("hide", target)}
+          >
             Hide All
           </ContextMenuItem>
           {menu.isImage ? (
             <ContextMenuItem
-              onClick={() => editor.addMask("transparency", target)}
+              onClick={() =>
+                editor.appearance.masks.add("transparency", target)
+              }
             >
               From Transparency
             </ContextMenuItem>
@@ -108,13 +114,15 @@ const LayerMaskItems = ({
   return (
     <>
       {menu.isImage ? (
-        <ContextMenuItem onClick={() => editor.applyMask(target)}>
+        <ContextMenuItem onClick={() => editor.appearance.masks.apply(target)}>
           <LayerGlyph icon={ImageDoneIcon} strokeWidth={1.7} />
           Apply Layer Mask
         </ContextMenuItem>
       ) : null}
       <ContextMenuItem
-        onClick={() => editor.setMask({ enabled: !enabled }, target)}
+        onClick={() =>
+          editor.appearance.masks.set({ enabled: !enabled }, target)
+        }
       >
         <LayerGlyph
           icon={enabled ? HiddenIcon : VisibleIcon}
@@ -123,7 +131,9 @@ const LayerMaskItems = ({
         {enabled ? "Disable Layer Mask" : "Enable Layer Mask"}
       </ContextMenuItem>
       <ContextMenuItem
-        onClick={() => editor.setMask({ linked: !masks.maskLinked }, target)}
+        onClick={() =>
+          editor.appearance.masks.set({ linked: !masks.maskLinked }, target)
+        }
       >
         <LayerGlyph
           icon={masks.maskLinked ? UnlinkIcon : LinkIcon}
@@ -131,12 +141,12 @@ const LayerMaskItems = ({
         />
         {masks.maskLinked ? "Unlink Layer Mask" : "Link Layer Mask"}
       </ContextMenuItem>
-      <ContextMenuItem onClick={() => editor.invertMask(target)}>
+      <ContextMenuItem onClick={() => editor.appearance.masks.invert(target)}>
         <LayerGlyph icon={SwapIcon} strokeWidth={1.7} />
         Invert Layer Mask
       </ContextMenuItem>
       <ContextMenuItem
-        onClick={() => editor.deleteMask(target)}
+        onClick={() => editor.appearance.masks.delete(target)}
         variant="destructive"
       >
         <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />
@@ -160,7 +170,7 @@ const VectorMaskItems = ({
   if (menu.masks?.vectorMask) {
     return (
       <ContextMenuItem
-        onClick={() => editor.deleteVectorMask(target)}
+        onClick={() => editor.appearance.masks.deleteVector(target)}
         variant="destructive"
       >
         <LayerGlyph icon={DeleteIcon} strokeWidth={1.7} />
@@ -183,19 +193,23 @@ const VectorMaskItems = ({
         {canAddEmpty ? (
           <>
             <ContextMenuItem
-              onClick={() => editor.addVectorMask("reveal", target)}
+              onClick={() =>
+                editor.appearance.masks.addVector("reveal", target)
+              }
             >
               Reveal All
             </ContextMenuItem>
             <ContextMenuItem
-              onClick={() => editor.addVectorMask("hide", target)}
+              onClick={() => editor.appearance.masks.addVector("hide", target)}
             >
               Hide All
             </ContextMenuItem>
           </>
         ) : null}
         {menu.canAddFromPath ? (
-          <ContextMenuItem onClick={() => editor.addVectorMask("path")}>
+          <ContextMenuItem
+            onClick={() => editor.appearance.masks.addVector("path")}
+          >
             Current Path
           </ContextMenuItem>
         ) : null}
@@ -214,7 +228,9 @@ const ClippingItem = ({
   const editor = useEditor();
 
   return (
-    <ContextMenuItem onClick={() => editor.toggleClipping(nodeIds)}>
+    <ContextMenuItem
+      onClick={() => editor.appearance.masks.toggleClipping(nodeIds)}
+    >
       <LayerGlyph icon={TurnDownIcon} strokeWidth={1.7} />
       {action === "create" ? "Create Clipping Mask" : "Release Clipping Mask"}
       <ContextMenuShortcut>{LAYER_SHORTCUTS.clip}</ContextMenuShortcut>
@@ -228,16 +244,17 @@ const getMaskMenuState = (
   targetNodeIds: string[]
 ) => {
   return {
-    canAddFromPath: editor.canAddVectorMask("path"),
+    canAddFromPath: editor.appearance.masks.canAddVector("path"),
     canRevealSelection: Boolean(
-      singleTargetNodeId && editor.canAddMask("selection", singleTargetNodeId)
+      singleTargetNodeId &&
+      editor.appearance.masks.canAdd("selection", singleTargetNodeId)
     ),
-    clipping: editor.getClippingAction(targetNodeIds),
+    clipping: editor.appearance.masks.getClippingAction(targetNodeIds),
     isImage: Boolean(
       singleTargetNodeId && editor.getNode(singleTargetNodeId)?.type === "image"
     ),
     masks: singleTargetNodeId
-      ? editor.getLayerMaskState(singleTargetNodeId)
+      ? editor.appearance.masks.getLayerState(singleTargetNodeId)
       : null,
   };
 };

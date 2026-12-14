@@ -267,7 +267,7 @@ const getSharedToolbarActions = (
             id: "crop-raster",
             isActive: false,
             label: "Crop",
-            onSelect: () => editor.startCrop(selectedNode.id),
+            onSelect: () => editor.raster.startCrop(selectedNode.id),
             title: "Crop Raster",
             variant: "ghost" as const,
           },

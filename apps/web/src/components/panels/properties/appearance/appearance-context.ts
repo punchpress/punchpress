@@ -32,7 +32,7 @@ export const useAppearanceLayerValue = <T>(
   const list = useAppearanceList();
 
   return useEditorValue((editor, state) => {
-    const resolved = editor.getAppearanceLayer(
+    const resolved = editor.appearance.getLayer(
       list,
       layerId,
       state.selectedNodeIds
@@ -47,7 +47,7 @@ export const useAppearanceLayerSlot = (layerId: string) => {
   const list = useAppearanceList();
 
   return useCallback((): AppearanceSlot | null => {
-    return editor.getAppearanceLayer(list, layerId)?.slot ?? null;
+    return editor.appearance.getLayer(list, layerId)?.slot ?? null;
   }, [editor, layerId, list]);
 };
 
@@ -56,11 +56,11 @@ export const useUpdateAppearanceLayer = (layerId: string) => {
   const resolveSlot = useAppearanceLayerSlot(layerId);
 
   return useCallback(
-    (patch: Parameters<typeof editor.updateAppearanceLayer>[1]) => {
+    (patch: Parameters<typeof editor.appearance.updateLayer>[1]) => {
       const slot = resolveSlot();
 
       if (slot) {
-        editor.updateAppearanceLayer(slot, patch);
+        editor.appearance.updateLayer(slot, patch);
       }
     },
     [editor, resolveSlot]

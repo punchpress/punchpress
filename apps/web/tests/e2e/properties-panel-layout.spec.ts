@@ -45,8 +45,8 @@ const loadTallSelection = (page: Page, warp: object = ARCH_WARP) => {
 
       editor?.loadDocument(nextContents);
       editor?.setSelectedNodes([nodeId]);
-      editor?.addStroke();
-      editor?.addEffect("drop-shadow");
+      editor?.appearance.addStroke();
+      editor?.appearance.effects.add("drop-shadow");
     },
     [TEXT_ID, contents] as const
   );

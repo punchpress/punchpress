@@ -385,9 +385,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("crop-render");
-      editor?.startCrop("crop-render");
-      editor?.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
-      editor?.commitCrop();
+      editor?.raster.startCrop("crop-render");
+      editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
+      editor?.raster.commitCrop();
       editor?.clearSelection();
     });
 
@@ -421,8 +421,8 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("crop-render");
-      editor?.startCrop("crop-render");
-      editor?.updateCrop({ height: 200, width: 200, x: 0, y: 0 });
+      editor?.raster.startCrop("crop-render");
+      editor?.raster.updateCrop({ height: 200, width: 200, x: 0, y: 0 });
     });
     await expect(page.getByTestId("raster-crop-overlay")).toBeVisible();
     const activeCropRetainedPoint = await getRasterCropScreenPoint(page, {
@@ -449,11 +449,11 @@ test(
     const cropStateAfterCancel = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
-      editor?.cancelCrop();
+      editor?.raster.cancelCrop();
       const node = editor?.getNode("crop-render");
 
       return {
-        cropActive: Boolean(editor?.rasterCropSession),
+        cropActive: Boolean(editor?.raster.cropSession),
         historyRevision: editor?.history.getNumUndos(),
         node: node ? structuredClone(node) : null,
       };
@@ -541,9 +541,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("crop-render");
-      editor?.startCrop("crop-render");
-      editor?.updateCrop({ height: 100, width: 100, x: 0, y: 0 });
-      editor?.commitCrop();
+      editor?.raster.startCrop("crop-render");
+      editor?.raster.updateCrop({ height: 100, width: 100, x: 0, y: 0 });
+      editor?.raster.commitCrop();
       editor?.clearSelection();
     });
 
@@ -593,9 +593,9 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("crop-render");
-      editor?.startCrop("crop-render");
-      editor?.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
-      editor?.commitCrop();
+      editor?.raster.startCrop("crop-render");
+      editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
+      editor?.raster.commitCrop();
       const serialized = await editor?.serializeDocumentAsync();
 
       if (!serialized) {
@@ -663,14 +663,14 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor.select("crop-render");
-      const started = editor.startCrop("crop-render");
-      const updated = editor.updateCrop({
+      const started = editor.raster.startCrop("crop-render");
+      const updated = editor.raster.updateCrop({
         height: 100,
         width: 100,
         x: 0,
         y: 0,
       });
-      const committed = editor.commitCrop();
+      const committed = editor.raster.commitCrop();
       editor.clearSelection();
 
       if (!(started && updated && committed)) {
@@ -713,7 +713,7 @@ test(
 
       editor?.select("canvas2d-raster");
 
-      if (!editor?.startCrop("canvas2d-raster")) {
+      if (!editor?.raster.startCrop("canvas2d-raster")) {
         throw new Error("Expected Crop to start for the selected Raster");
       }
     });
@@ -774,7 +774,9 @@ test(
     ).toHaveAttribute("height", "240");
     await page.mouse.up();
 
-    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.cancelCrop());
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__?.raster.cancelCrop()
+    );
   }
 );
 
@@ -839,16 +841,16 @@ test(
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("standalone-crop");
-      editor?.startCrop("standalone-crop");
-      editor?.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
-      editor?.commitCrop();
+      editor?.raster.startCrop("standalone-crop");
+      editor?.raster.updateCrop({ height: 50, width: 100, x: 0, y: 0 });
+      editor?.raster.commitCrop();
       editor?.clearSelection();
     });
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
       editor?.select("standalone-crop");
-      editor?.startCrop("standalone-crop");
+      editor?.raster.startCrop("standalone-crop");
     });
     await expect(page.getByTestId("raster-crop-overlay")).toBeVisible();
     const southHandle = page.locator(
@@ -901,7 +903,7 @@ test(
     });
     expect(
       await page.evaluate(() =>
-        Boolean(window.__PUNCHPRESS_EDITOR__?.rasterCropSession)
+        Boolean(window.__PUNCHPRESS_EDITOR__?.raster.cropSession)
       )
     ).toBe(true);
 
@@ -1133,7 +1135,7 @@ test(
       .poll(() =>
         page.evaluate(
           () =>
-            window.__PUNCHPRESS_EDITOR__?.getRasterResizeState(
+            window.__PUNCHPRESS_EDITOR__?.raster.getResizeState(
               "canvas2d-raster"
             ) ?? null
         )
