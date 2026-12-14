@@ -84,7 +84,9 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
         : null;
 
       if (!plan?.targets.length) {
-        if (sessionRef.current) {
+        if (sessionRef.current?.isRasterResize) {
+          handOff();
+        } else if (sessionRef.current) {
           handoffFrameId ||= window.requestAnimationFrame(handOff);
         } else {
           syncDurablePlacement();

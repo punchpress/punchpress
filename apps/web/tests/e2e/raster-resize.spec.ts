@@ -1,9 +1,30 @@
 import { expect, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
+import {
+  disableSnapping,
+  gotoEditor,
+  loadDocument,
+  setViewport,
+} from "./helpers/editor";
 
-const createRasterDocument = (src: string) =>
+const createRasterDocument = (src: string, inArtboard: boolean) =>
   createPunchFileFromNodes([
+    ...(inArtboard
+      ? [
+          {
+            background: "#ffffff",
+            height: 60,
+            id: "frame",
+            locked: false,
+            name: "Frame",
+            parentId: "root",
+            transform: { rotation: 0, scaleX: 1, scaleY: 1, x: 120, y: 100 },
+            type: "artboard",
+            visible: true,
+            width: 80,
+          },
+        ]
+      : []),
     {
       assetId: "asset-raster-resize",
       baseHeight: 60,
@@ -15,7 +36,7 @@ const createRasterDocument = (src: string) =>
       mimeType: "image/png",
       name: "Resizable Raster",
       opacity: 1,
-      parentId: "root",
+      parentId: inArtboard ? "frame" : "root",
       pixelHeight: 60,
       pixelWidth: 80,
       src,
@@ -32,7 +53,7 @@ const createRasterDocument = (src: string) =>
     },
   ] as never);
 
-const setupRaster = async (page) => {
+const setupRaster = async (page, { inArtboard = false, zoom = 8 } = {}) => {
   await gotoEditor(page);
   const src = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -44,24 +65,24 @@ const setupRaster = async (page) => {
     return canvas.toDataURL("image/png");
   });
 
-  await loadDocument(page, createRasterDocument(src));
+  await loadDocument(page, createRasterDocument(src, inArtboard));
   await page.evaluate(() => {
     window.__PUNCHPRESS_EDITOR__?.select("raster-resize");
   });
-  await setViewport(page, { x: 0, y: 0, zoom: 8 });
-  await page.evaluate(() => {
+  await setViewport(page, { x: 0, y: 0, zoom });
+  await page.evaluate((scale) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
     editor?.setViewportInteracting(false);
-    editor?.getState().setViewport({ x: 0, y: 0, zoom: 8 });
-  });
+    editor?.getState().setViewport({ x: 0, y: 0, zoom: scale });
+  }, zoom);
   await expect
     .poll(() =>
       page.evaluate(
         () => window.__PUNCHPRESS_EDITOR__?.getState().viewport.zoom
       )
     )
-    .toBe(8);
+    .toBe(zoom);
   await expect(
     page.locator('[data-testid="raster-resident-canvas"] canvas')
   ).toBeVisible();
@@ -281,6 +302,63 @@ test(
         height: 90,
         width: 120,
       });
+  }
+);
+
+test(
+  "Shift+Option keeps the artwork at its preview size on release inside an artboard",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await setupRaster(page, { inArtboard: true, zoom: 1.5 });
+    await disableSnapping(page);
+    const handle = page.locator(
+      ".canvas-moveable .moveable-control.moveable-se"
+    );
+    const artwork = page.getByTestId("raster-resident-canvas");
+    const box = await handle.boundingBox();
+    const initial = await artwork.boundingBox();
+    if (!(box && initial)) {
+      throw new Error("Expected a selected image and resize handle");
+    }
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.keyboard.down("Shift");
+    await page.keyboard.down("Alt");
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 24, y - 18, { steps: 6 });
+    const preview = await artwork.boundingBox();
+    expect(preview?.width).toBeCloseTo(initial.width - 48, 0);
+    expect(preview?.height).toBeCloseTo(initial.height - 36, 0);
+    expect(preview?.x).toBeCloseTo(initial.x + 24, 0);
+    expect(preview?.y).toBeCloseTo(initial.y + 18, 0);
+    const release = await artwork.evaluateHandle((element) => {
+      const widths: number[] = [];
+      const sample = () => {
+        const canvas = element.querySelector(
+          "canvas[data-raster-source-canvas]"
+        );
+        widths.push(canvas?.getBoundingClientRect().width ?? 0);
+        frame = requestAnimationFrame(sample);
+      };
+      let frame = requestAnimationFrame(sample);
+      return () => {
+        cancelAnimationFrame(frame);
+        return widths;
+      };
+    });
+    await page.mouse.up();
+    await page.keyboard.up("Alt");
+    await page.keyboard.up("Shift");
+    await expect(
+      artwork.locator("canvas[data-raster-source-canvas]")
+    ).toHaveAttribute("width", "48");
+    const widths = await release.evaluate(async (stop) => {
+      await new Promise(requestAnimationFrame);
+      return stop();
+    });
+    expect([...new Set(widths)]).toEqual([preview?.width]);
+    expect(await artwork.boundingBox()).toEqual(preview);
   }
 );
 

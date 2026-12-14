@@ -22,6 +22,7 @@ interface ShellEntry {
 }
 
 export interface PreviewSession {
+  isRasterResize: boolean;
   lastKey: string | null;
   layers: HTMLElement[];
   pending: PreviewTarget[];
@@ -39,6 +40,7 @@ export const beginPreviewSession = (
   );
 
   return {
+    isRasterResize: false,
     lastKey: null,
     layers: [],
     pending: [...plan.targets],
@@ -93,6 +95,12 @@ export const applyPreviewSession = (
     return false;
   }
 
+  session.isRasterResize = Boolean(
+    preview.resize?.frame &&
+    session.shells.some(
+      ({ nodeId }) => editor.getNode(nodeId)?.type === "image"
+    )
+  );
   const delta = preview.delta || { x: 0, y: 0 };
   const translate = `translate(${delta.x || 0}px, ${delta.y || 0}px)`;
 

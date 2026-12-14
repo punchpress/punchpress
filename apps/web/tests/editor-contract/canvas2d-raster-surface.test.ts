@@ -160,6 +160,49 @@ describe("Canvas2D Raster surface", () => {
     );
   });
 
+  test("repeated artboard resizes scale the retained pixels and their offset together", async () => {
+    const runtime = createCanvas2dRasterRuntime(
+      createFakeCanvasBrowser().capabilities
+    );
+    const editor = new Editor({ rasterSurface: runtime });
+    const frame = { ...createDefaultArtboardNode(), height: 100, width: 120 };
+    const node = {
+      ...createDefaultImageNode({ height: 60, width: 80 }),
+      parentId: frame.id,
+      transform: { ...frame.transform, x: 20, y: 10 },
+    };
+    editor.getState().loadNodes([frame, node]);
+    await runtime.ensureSurface({
+      bounds: { height: 100, width: 120, x: -20, y: -10 },
+      height: 100,
+      id: node.id,
+      sourceBounds: { height: 60, width: 80, x: 0, y: 0 },
+      src: node.src,
+      width: 120,
+    });
+
+    expect(await editor.resizeRaster(node.id, { width: 40 })).toBe(true);
+    const reduced = runtime.getPresentation(node.id);
+    expect(reduced).toMatchObject({
+      canvas: { height: 50, width: 60 },
+      height: 50,
+      sourceBounds: { height: 30, width: 40, x: 0, y: 0 },
+      width: 60,
+      x: -10,
+      y: -5,
+    });
+    expect(await editor.resizeRaster(node.id, { width: 80 })).toBe(true);
+    expect(runtime.getPresentation(node.id)).toMatchObject({
+      canvas: { height: 100, width: 120 },
+      height: 100,
+      width: 120,
+      x: -20,
+      y: -10,
+    });
+    expect(editor.undo()).toBe(true);
+    expect(runtime.getPresentation(node.id)).toBe(reduced);
+  });
+
   test("atomically publishes one high-quality resampled Canvas with reversible identity", async () => {
     const browser = createFakeCanvasBrowser();
     const runtime = createCanvas2dRasterRuntime(browser.capabilities);

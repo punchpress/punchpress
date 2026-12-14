@@ -58,7 +58,11 @@ off-plane distance; outside-only gestures allocate nothing):
   step.
 - **Resize:** Previews via transformed geometry, then resamples the full
   retained plane once into an integer-size detached Canvas and publishes
-  geometry + surface swap atomically as one history step. Only one resize may
+  geometry + surface swap atomically as one history step. The committed Canvas
+  keeps the preview's scaled size and offset, including any transparent padding.
+  The canvas restores the writable Frame shell as soon as the resize preview
+  ends, so the new SVG viewBox and shell dimensions appear in the same paint.
+  Only one resize may
   target a Raster (new resize, load/reset, delete, Undo/Redo cancels pending
   publication; Brush/Eraser reject pending targets).
 - **Crop:** Offsets the visible/writable window without introducing resize scale.

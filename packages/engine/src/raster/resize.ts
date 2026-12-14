@@ -5,10 +5,6 @@ import type {
 import { scaleMask } from "../appearance/masks/mask-rebase";
 import type { Editor } from "../editor";
 import { getScaledImageNodeUpdate } from "../nodes/primitives/group-resize";
-import {
-  getRasterSurfaceBounds,
-  getRasterSurfacePixelSize,
-} from "../tools/brush-target";
 import { setResizePreview } from "./resize-box";
 import {
   areTransformsEqual,
@@ -24,6 +20,13 @@ export interface RasterResizeSession {
   nodeId: string;
   previewNode: ImageNodeDocument;
 }
+
+const getSourceBounds = (node: ImageNodeDocument) => ({
+  height: node.baseHeight ?? node.height,
+  width: node.baseWidth ?? node.width,
+  x: node.baseX ?? 0,
+  y: node.baseY ?? 0,
+});
 
 export const resizeRaster = async (
   editor: Editor,
@@ -45,13 +48,20 @@ export const resizeRaster = async (
   if (editor.rasterResizeOperations.has(nodeId)) {
     cancelRasterResize(editor, nodeId);
   }
-  const currentPixelSize = getRasterSurfacePixelSize(editor, node);
   const requested: RequestedRasterSize = { height, width };
   const requestedTargetSize = getTargetRasterSize(editor, node, requested);
-  if (!(currentPixelSize && requestedTargetSize)) {
+  if (!requestedTargetSize) {
     return false;
   }
 
+  const currentSource = getSourceBounds(node);
+  const currentPixelSize = editor.rasterSurface.getSurfaceGeometry?.(
+    nodeId,
+    currentSource
+  )?.pixelSize ?? {
+    height: node.pixelHeight ?? currentSource.height,
+    width: node.pixelWidth ?? currentSource.width,
+  };
   const targetSize = constrainRasterTargetSize(
     editor,
     node,
@@ -91,17 +101,10 @@ export const resizeRaster = async (
     pixelHeight: pixelSize.height,
     pixelWidth: pixelSize.width,
   };
-  const sourceBounds = {
-    height: nextNode.baseHeight ?? nextNode.height,
-    width: nextNode.baseWidth ?? nextNode.width,
-    x: nextNode.baseX ?? 0,
-    y: nextNode.baseY ?? 0,
-  };
-  const bounds = getRasterSurfaceBounds(editor, nextNode);
-
-  if (!bounds) {
-    return false;
-  }
+  const sourceBounds = getSourceBounds(nextNode);
+  const bounds =
+    editor.rasterSurface.getSurfaceGeometry?.(nodeId, sourceBounds)?.bounds ??
+    sourceBounds;
 
   const historyMark = editor.markHistoryStep("resize raster");
   const operationId = Symbol(nodeId);
