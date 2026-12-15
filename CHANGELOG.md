@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.18.1 - 2026-12-14
+
+- Press ⌘E and click Export right away without waiting for size estimates to finish. The save or folder picker opens immediately while your files finish encoding in the background.
+- Changing Resolution, switching between Pixels and Percent, editing a Suffix, or toggling frames in batch export keeps already-rendered images ready instead of re-rendering from scratch.
+- Batch exports preview the selected frame and size first and fill in each filename’s size estimate as soon as it is ready.
+
 ## v0.18.0 - 2026-12-14
 
 - Select layers and press ⌘E to export them together as one tightly cropped image, even without a frame.

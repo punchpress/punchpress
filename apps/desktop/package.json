@@ -1,6 +1,6 @@
 {
   "name": "@punchpress/desktop",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "private": true,
   "description": "The Electron desktop app for PunchPress.",
   "type": "module",
