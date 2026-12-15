@@ -52,6 +52,7 @@ export type RasterPixelSize = {
 };
 
 export type RasterTarget = {
+  alphaLocked?: boolean;
   bounds: RasterRect;
   id: string;
   pixelSize: RasterPixelSize;
@@ -102,6 +103,15 @@ export type RasterSurface = {
 };
 
 export type RasterSurfaceResolver = RasterPlanePixelAccess & {
+  onLayerError?: (message: string) => void;
+  renderLayers?: (input: {
+    svg: string;
+    rect: RasterRect;
+    matrix?: RasterMatrix;
+    mask?: RasterPlaneMask;
+    alpha?: boolean;
+  }) => Promise<{ src: string; data?: Uint8ClampedArray }>;
+  copyMerged?: (src: Promise<string>) => Promise<void>;
   hasOriginalPixels?: (id: string, src: string) => boolean;
   adoptSnapshot?: (
     targetId: string,

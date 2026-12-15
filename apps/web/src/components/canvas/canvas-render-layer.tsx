@@ -67,6 +67,10 @@ const CanvasRenderLayer = memo(function CanvasRenderLayer({
       className="pointer-events-none absolute top-0 left-0 h-0 w-0 origin-top-left"
       data-presentation-node-id={layer.nodeId}
       ref={presentationRef}
+      style={{
+        mixBlendMode: layer.blendMode,
+        isolation: layer.clip ? "isolate" : undefined,
+      }}
     >
       {clip ? (
         <ArtboardClip clip={clip}>{effectLayer}</ArtboardClip>

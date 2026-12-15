@@ -8,6 +8,7 @@ import {
   DEFAULT_LOCAL_FONT,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
+import { showEditorToast } from "@/components/ui/editor-toasts";
 import { getPixelSelectionHost } from "../platform/ai/pixel-selection-host";
 import {
   getInitialLocalFontCatalog,
@@ -31,12 +32,15 @@ export const createConfiguredEditor = ({
   localFonts = true,
   pixelSelectionHost = getPixelSelectionHost(),
 }: ConfiguredEditorOptions = {}) => {
+  const rasterSurface = createCanvas2dRasterRuntime();
   const editor = new Editor({
     assets,
     fontFaces,
     pixelSelectionHost,
-    rasterSurface: createCanvas2dRasterRuntime(),
+    rasterSurface,
   });
+  rasterSurface.onLayerError = (message) =>
+    showEditorToast(editor, { message, type: "error", priority: "high" });
 
   applyFontFaces(editor, fontFaces, localFonts);
 

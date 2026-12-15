@@ -66,6 +66,9 @@ export const parseMaskAndEffectAttrs = (
   offsetY: number,
   maskHref?: string | null
 ) => {
+  const blendMode = attrs["punch:blend"] as
+    | import("./mask-schema").BlendMode
+    | undefined;
   const clipped = parseBoolean(attrs["punch:clipped"], false)
     ? true
     : undefined;
@@ -96,6 +99,8 @@ export const parseMaskAndEffectAttrs = (
     : undefined;
 
   return {
+    ...(blendMode ? { blendMode } : {}),
+    ...(attrs["punch:alpha-locked"] === "true" ? { alphaLocked: true } : {}),
     ...(clipped !== undefined ? { clipped } : {}),
     ...(effects !== undefined ? { effects } : {}),
     ...(mask !== undefined ? { mask } : {}),

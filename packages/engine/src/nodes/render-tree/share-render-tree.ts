@@ -39,7 +39,8 @@ const shareItem = (
   const sameLayer =
     previous.kind !== "layer" ||
     next.kind !== "layer" ||
-    (previous.opacity === next.opacity &&
+    (previous.blendMode === next.blendMode &&
+      previous.opacity === next.opacity &&
       haveSameValue(previous.clip, next.clip) &&
       haveSameValue(previous.effects, next.effects));
 

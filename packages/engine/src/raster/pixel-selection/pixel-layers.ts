@@ -51,6 +51,7 @@ export type PixelCut = {
 };
 
 export const cutPixels = async (editor: Editor): Promise<PixelCut | null> => {
+  if (resolvePixelTarget(editor)?.node.alphaLocked) return null;
   const extracted = await extractSelection(editor);
 
   return extracted
@@ -163,6 +164,7 @@ const commitLayerEdit = (
     insert?: boolean;
   }
 ) => {
+  if (clear && target.node.alphaLocked) return false;
   const mark = editor.history.mark(historyName);
   const clearPatch = clear
     ? editor.rasterSurface?.applyPlaneMask?.({

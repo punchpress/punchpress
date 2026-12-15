@@ -57,6 +57,7 @@ export const buildCompositeNode = (
         );
 
   return {
+    blendMode: "blendMode" in node ? node.blendMode : undefined,
     content: getCompositeContent(reader, node, buildUnits),
     effects: getNodeEffects(node).filter(
       (effect): effect is DropShadow =>

@@ -39,6 +39,8 @@ export const serializeTransformAttrs = (
 export const serializeMaskAndEffectAttrs = (
   attrs: PunchSvgNodeAttributes,
   node: {
+    alphaLocked?: boolean;
+    blendMode?: string;
     clipped?: boolean;
     effects?: readonly EffectDocument[];
     mask?: LayerMaskDocument | null;
@@ -48,6 +50,8 @@ export const serializeMaskAndEffectAttrs = (
   offsetY: number,
   maskHref?: string | null
 ) => {
+  if (node.alphaLocked) attrs["punch:alpha-locked"] = "true";
+  if (node.blendMode) attrs["punch:blend"] = node.blendMode;
   if (node.clipped) {
     attrs["punch:clipped"] = "true";
   }

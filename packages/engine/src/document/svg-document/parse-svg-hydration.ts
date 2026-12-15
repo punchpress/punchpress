@@ -62,7 +62,11 @@ export const walkPunchChildren = async (
 
     const role = child.getAttribute("punch:role");
 
-    if (role === "background" || role === "vector-children") {
+    if (
+      role === "background" ||
+      role === "vector-children" ||
+      role === "clip-backdrop"
+    ) {
       continue;
     }
 

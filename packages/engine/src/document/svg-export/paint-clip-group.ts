@@ -77,7 +77,21 @@ export const paintClipGroup = (
       : compositeLayer(layer, context);
   }
 
-  const stack = clipped.flatMap((node) => paintNode(node, context));
+  const stack = clipped.flatMap((node) => {
+    const rendered = paintNode(node, context);
+    const mode = "blendMode" in node ? node.blendMode : undefined;
+    if (!mode || !rendered.length) return rendered;
+    if (context.editable) {
+      rendered[0].attributes = {
+        ...rendered[0].attributes,
+        style: "mix-blend-mode:" + mode,
+      };
+      return rendered;
+    }
+    return [
+      group(node.id + "-blend", { style: "mix-blend-mode:" + mode }, rendered),
+    ];
+  });
 
   if (stack.length === 0) {
     return context.editable
@@ -145,8 +159,46 @@ export const paintClipGroup = (
       ),
     ]
   );
+  const definitions = [baseCopy, atop];
+  if (
+    clipped.some(
+      (node) => "blendMode" in node && node.blendMode && node.visible
+    )
+  ) {
+    const opaqueId = context.makeId(JSON.stringify(["opaque", base.id]));
+    definitions.push({
+      tag: "filter",
+      key: opaqueId,
+      attributes: { id: opaqueId, "color-interpolation-filters": "sRGB" },
+      children: [
+        {
+          tag: "feComponentTransfer",
+          key: "opaque",
+          attributes: {},
+          children: [
+            {
+              tag: "feFuncA",
+              key: "alpha",
+              attributes: { type: "linear", slope: "0", intercept: "1" },
+            },
+          ],
+        },
+      ],
+    });
+    stack.unshift(
+      group(
+        base.id + "-backdrop",
+        {
+          transform: "translate(" + x + " " + y + ")",
+          filter: "url(#" + opaqueId + ")",
+          ...(context.editable ? { "punch:role": "clip-backdrop" } : {}),
+        },
+        [reference(baseId)]
+      )
+    );
+  }
   const elements = [
-    defs(`${atopId}-defs`, [baseCopy, atop]),
+    defs(atopId + "-defs", definitions),
     ...shadows,
     group(
       `${atopId}-stack`,

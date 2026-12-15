@@ -36,6 +36,7 @@ describe("layer mask row state", () => {
     );
 
     expect(roles).toEqual(["base", "clipped", "clipped", null]);
+    expect(editor.appearance.masks.getLayerState("b")?.clipBaseId).toBe("base");
     expect(editor.appearance.masks.getClippingAction(["a", "b"])).toBe(
       "release"
     );

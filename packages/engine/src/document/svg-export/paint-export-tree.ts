@@ -30,14 +30,24 @@ export const paintChildren = (
   context: ExportContext
 ): SvgElement[] => {
   return (getPaintUnits(siblings) as PaintUnitEntry[]).flatMap((unit) => {
-    return unit.kind === "clip"
-      ? paintClipGroup(unit.base, unit.clipped, context, {
-          compositeLayer,
-          frame,
-          paintEditableNode,
-          paintNode,
-        })
-      : paintNode(unit.node, context);
+    const elements =
+      unit.kind === "clip"
+        ? paintClipGroup(unit.base, unit.clipped, context, {
+            compositeLayer,
+            frame,
+            paintEditableNode,
+            paintNode,
+          })
+        : paintNode(unit.node, context);
+    const node = unit.kind === "clip" ? unit.base : unit.node;
+    const mode = "blendMode" in node ? node.blendMode : undefined;
+    if (!mode || !elements.length) return elements;
+    const style = "mix-blend-mode:" + mode;
+    if (elements.length === 1 && elements[0].tag === "g") {
+      elements[0].attributes = { ...elements[0].attributes, style };
+      return elements;
+    }
+    return [group(node.id + "-blend", { style }, elements)];
   });
 };
 

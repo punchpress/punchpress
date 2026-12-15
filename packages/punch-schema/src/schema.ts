@@ -188,6 +188,7 @@ export const shapeNodeSchema = baseNodeSchema
 
 export const imageNodeSchema = baseNodeSchema
   .extend({
+    alphaLocked: z.boolean().optional(),
     ...maskFields,
     assetId: z.string().min(1),
     baseHeight: finiteNumber.optional(),

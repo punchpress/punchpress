@@ -56,7 +56,7 @@ export const resolveFillColor = (editor: Editor, contents: FillContents) => {
 
 const applyMaskOperation = async (
   editor: Editor,
-  operation: RasterPlaneMaskOperation,
+  requested: RasterPlaneMaskOperation,
   historyName: string
 ) => {
   const target = resolvePixelTarget(editor);
@@ -68,6 +68,11 @@ const applyMaskOperation = async (
     return false;
   }
 
+  let operation = requested;
+  if (target.node.alphaLocked) {
+    if (operation === "clear") return false;
+    operation = { ...operation, preserveTransparency: true };
+  }
   const mark = editor.history.mark(historyName);
   const patch = editor.rasterSurface?.applyPlaneMask?.({
     ...layer,

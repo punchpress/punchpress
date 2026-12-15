@@ -123,3 +123,21 @@ describe("clip group export", () => {
     expect(body.length).toBeLessThan(8000);
   });
 });
+
+test("a blended clipped image reopens as one editable alpha-locked layer above its base", async () => {
+  const editor = new Editor();
+  editor
+    .getState()
+    .loadNodes([
+      image("base"),
+      image("ink", { alphaLocked: true, blendMode: "multiply", clipped: true }),
+    ] as never);
+  const reopened = new Editor();
+  await reopened.document.loadSvg(await editor.document.saveSvgAsync());
+  expect(reopened.nodes.all.map((n) => n.id)).toEqual(["base", "ink"]);
+  expect(reopened.nodes.get("ink")).toMatchObject({
+    alphaLocked: true,
+    blendMode: "multiply",
+    clipped: true,
+  });
+});

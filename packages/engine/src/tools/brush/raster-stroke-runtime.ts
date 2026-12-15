@@ -62,6 +62,10 @@ export class RasterStrokeRuntime {
         return null;
       }
 
+      if (operation === "erase" && targetState.kind === "existing") {
+        const image = this.editor.nodes.get(targetState.nodeId);
+        if (image?.type === "image" && image.alphaLocked) return null;
+      }
       const strokeSession =
         targetState.kind === "mask"
           ? MaskStrokeSession.begin({

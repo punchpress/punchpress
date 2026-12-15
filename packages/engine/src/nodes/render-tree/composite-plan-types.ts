@@ -14,6 +14,7 @@ export type CompositeContent =
   | { kind: "none" };
 
 export interface CompositeNode {
+  blendMode?: import("@punchpress/punch-schema").BlendMode;
   content: CompositeContent;
   effects: readonly DropShadow[];
   id: string;

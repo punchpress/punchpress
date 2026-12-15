@@ -50,6 +50,16 @@ export const paintUnit = (
   if (!unit.base.showMask && clipped.length > 0) {
     const stack = scene.layers.acquire();
 
+    if (clipped.some((node) => node.blendMode && node.blendMode !== "normal")) {
+      const backdrop = base.context.getImageData(
+        0,
+        0,
+        scene.layers.width,
+        scene.layers.height
+      );
+      for (let i = 3; i < backdrop.data.length; i += 4) backdrop.data[i] = 255;
+      stack.context.putImageData(backdrop, 0, 0);
+    }
     for (const node of clipped) {
       paintNode(stack.context, node, scene, carry);
     }
@@ -166,6 +176,19 @@ const paintContent = (
 };
 
 const composite = (
+  target: Context2d,
+  layer: CompositeLayer,
+  node: CompositeNode,
+  scene: CompositeScene,
+  carry: DOMMatrix
+) => {
+  target.save();
+  if (node.blendMode && node.blendMode !== "normal" && !node.showMask)
+    target.globalCompositeOperation = node.blendMode;
+  drawLayer(target, layer, node, scene, carry);
+  target.restore();
+};
+const drawLayer = (
   target: Context2d,
   layer: CompositeLayer,
   node: CompositeNode,

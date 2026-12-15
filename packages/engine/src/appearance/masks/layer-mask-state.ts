@@ -11,6 +11,7 @@ type MaskStatus = "disabled" | "enabled" | null;
 
 export interface LayerMaskState {
   clip: "base" | "clipped" | null;
+  clipBaseId?: string;
   editPart: MaskPart | null;
   mask: MaskStatus;
   maskLinked: boolean;
@@ -32,7 +33,7 @@ export const getLayerMaskState = (
   const target = getMaskTarget(editor);
 
   return {
-    clip: getClipRole(editor, node),
+    ...getClipRole(editor, node),
     editPart: target?.nodeId === node.id ? target.part : null,
     mask: getStatus(node.mask),
     maskLinked: Boolean(node.mask?.linked),
@@ -55,7 +56,7 @@ const getStatus = (
 const getClipRole = (
   editor: Editor,
   node: MaskableNode
-): LayerMaskState["clip"] => {
+): Pick<LayerMaskState, "clip" | "clipBaseId"> => {
   const siblingIds = editor.nodes.getChildIds(node.parentId);
   const index =
     editor.nodeTree.getLayerMeta(editor.nodes.all, node.id)?.siblingIndex ?? -1;
@@ -64,16 +65,20 @@ const getClipRole = (
 
   const above = getSibling(index + 1);
   if (!node.clipped) {
-    return above && "clipped" in above && above.clipped ? "base" : null;
+    return {
+      clip: above && "clipped" in above && above.clipped ? "base" : null,
+    };
   }
 
   for (let below = index - 1; below >= 0; below -= 1) {
     const sibling = getSibling(below);
 
     if (!(sibling && "clipped" in sibling && sibling.clipped)) {
-      return sibling && sibling.type !== "artboard" ? "clipped" : null;
+      return sibling && sibling.type !== "artboard"
+        ? { clip: "clipped", clipBaseId: sibling.id }
+        : { clip: null };
     }
   }
 
-  return null;
+  return { clip: null };
 };

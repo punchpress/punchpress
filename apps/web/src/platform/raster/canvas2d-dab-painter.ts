@@ -43,6 +43,8 @@ export const paintDabs = (
   strokeContext: Readonly<RasterStrokeContext>,
   brushTipCache: Canvas2dBrushTipCache
 ) => {
+  if (strokeContext.target.alphaLocked && strokeContext.operation === "erase")
+    return;
   const scaleX =
     strokeContext.target.pixelSize.width / strokeContext.target.bounds.width;
   const scaleY =
@@ -62,7 +64,11 @@ export const paintDabs = (
     context.clip();
   }
   context.globalCompositeOperation =
-    strokeContext.operation === "erase" ? "destination-out" : "source-over";
+    strokeContext.operation === "erase"
+      ? "destination-out"
+      : strokeContext.target.alphaLocked
+        ? "source-atop"
+        : "source-over";
 
   if (canUseNativeRoundPath(strokeContext, scaleX, scaleY)) {
     paintNativeRoundPath(context, dabs, strokeContext.target, scaleX);

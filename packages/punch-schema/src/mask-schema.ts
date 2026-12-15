@@ -65,7 +65,27 @@ export const vectorMaskSchema = z
   })
   .strict();
 
+export const BLEND_MODES = [
+  "normal",
+  "darken",
+  "multiply",
+  "color-burn",
+  "lighten",
+  "screen",
+  "color-dodge",
+  "overlay",
+  "soft-light",
+  "hard-light",
+  "difference",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity",
+] as const;
+export type BlendMode = (typeof BLEND_MODES)[number];
 export const maskFields = {
+  blendMode: z.enum(BLEND_MODES).optional(),
   clipped: z.boolean().optional(),
   mask: layerMaskSchema.nullable().optional(),
   vectorMask: vectorMaskSchema.nullable().optional(),

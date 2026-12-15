@@ -45,11 +45,9 @@ export const resolveImmediateRasterSurface = ({
   surfaceExtension: RasterHistoryPatch | null;
   target: RasterTarget;
 } => {
-  const surfaceExtension = extendResidentSurface(
-    editor,
-    node,
-    target.writableBounds
-  );
+  const surfaceExtension = node.alphaLocked
+    ? null
+    : extendResidentSurface(editor, node, target.writableBounds);
   let nextTarget = target;
 
   if (surfaceExtension) {
@@ -186,7 +184,7 @@ export const startPreparedRasterStroke = ({
       selection: editor.pixelSelection.getStrokeSelection(node.id) ?? undefined,
       settings,
       surface,
-      target,
+      target: node.alphaLocked ? { ...target, alphaLocked: true } : target,
     })
   );
 
@@ -248,7 +246,7 @@ export const commitPreparedRasterStroke = ({
   }
 
   const rebase =
-    operation === "paint"
+    operation === "paint" && !node.alphaLocked
       ? expandFrameRasterToDirtyRegion(editor, node, target, commit.dirtyRegion)
       : null;
   const patch = composeRasterHistoryPatches([

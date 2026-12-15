@@ -166,3 +166,13 @@ export {
   createRasterStroke,
   type RasterStroke,
 } from "./stroke";
+
+export {
+  createMask as createLayerSelection,
+  trimMask as trimLayerSelection,
+} from "./pixel-selection/mask";
+export {
+  getPlaneToWorldMatrix,
+  resolveSelectionPlane,
+} from "./pixel-selection/plane";
+export { insertLayerAbove } from "./pixel-selection/plane-raster-layer";

@@ -28,6 +28,7 @@ import {
   type MaskTarget,
   viewMask as viewEditorMask,
 } from "./masks/mask-target";
+import { transferMask } from "./masks/transfer-mask";
 import {
   addVectorMask as addEditorVectorMask,
   deleteVectorMask as deleteEditorVectorMask,
@@ -35,8 +36,13 @@ import {
   setVectorMask as setEditorVectorMask,
   type VectorMaskSource,
 } from "./masks/vector-mask-commands";
-
 export interface EditorAppearanceMasksApi {
+  transfer(
+    from: string,
+    to: string,
+    part: "mask" | "vectorMask",
+    copy: boolean
+  ): boolean;
   add(from: MaskSource, nodeId?: string | null): boolean | Promise<boolean>;
   addVector(from: VectorMaskSource, nodeId?: string): boolean;
   apply(nodeId?: string | null): boolean | Promise<boolean>;
@@ -65,6 +71,8 @@ export interface EditorAppearanceMasksApi {
 export const createEditorAppearanceMasksApi = (
   editor: Editor
 ): EditorAppearanceMasksApi => ({
+  transfer: (from, to, part, copy) =>
+    transferMask(editor, { from, to, part, copy }),
   add(from, nodeId) {
     return addEditorMask(
       editor,

@@ -120,7 +120,8 @@ export const createSubtreeFacts = (editor: Editor, maskView: string | null) => {
           return (
             Boolean(
               child &&
-              (("clipped" in child && child.clipped) ||
+              (("blendMode" in child && child.blendMode) ||
+                ("clipped" in child && child.clipped) ||
                 isCompositedNode(child, maskView))
             ) ||
             (isContainerNode(child) && hasComposite(childId))

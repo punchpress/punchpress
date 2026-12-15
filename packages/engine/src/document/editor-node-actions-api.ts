@@ -10,6 +10,7 @@ import {
   type NodePlacementSession,
   type Point,
 } from "../nodes";
+import { createLayerActions } from "./layer-actions";
 import {
   addEmptyLayer as addEditorEmptyLayer,
   bringToFront as bringEditorToFront,
@@ -43,8 +44,9 @@ import type {
   FontDescriptorInput,
   NodeUpdater,
 } from "./state/store/editor-store-types";
-
-export interface EditorNodeActionsApi {
+export interface EditorNodeActionsApi extends ReturnType<
+  typeof createLayerActions
+> {
   addArtboard(point?: Point): string | null;
   addArtboardInCurrentView(): string | null;
   addEmptyLayer(): string | null;
@@ -89,6 +91,7 @@ export const createEditorNodeActionsApi = (
   editor: Editor
 ): EditorNodeActionsApi => {
   const api: EditorNodeActionsApi = {
+    ...createLayerActions(editor),
     addArtboardInCurrentView() {
       const shouldFitArtboard = editor.nodes.all.every(
         (node) => node.type === "empty"

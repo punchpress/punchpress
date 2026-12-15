@@ -198,6 +198,7 @@ export {
   vectorStrokeLineJoinSchema,
   warpSchema,
 } from "./schema";
+export { BLEND_MODES, type BlendMode } from "./mask-schema";
 export type { LayerMaskDocument, VectorMaskDocument } from "./mask-schema";
 export { createMaskAssetRecord, withoutMaskSrc } from "./mask-assets";
 export {

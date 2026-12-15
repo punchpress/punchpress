@@ -25,6 +25,7 @@ import { isContainerItem, shareRenderTree } from "./share-render-tree";
 export { isContainerItem };
 
 export interface RenderLayer {
+  blendMode?: import("@punchpress/punch-schema").BlendMode;
   children: RenderItem[];
   clip: Bounds | null;
   effects: EffectPresentation | null;
@@ -129,7 +130,7 @@ const buildRenderTree = (
         Boolean(node)
       );
 
-    return (getPaintUnits(siblings) as PaintUnitEntry[]).flatMap((unit) => {
+    const visitUnit = (unit: PaintUnitEntry): RenderItem[] => {
       if (unit.kind === "node") {
         if (
           inComposite ||
@@ -155,7 +156,34 @@ const buildRenderTree = (
       );
 
       return plain ? children : [composite(unit.base.id, children)];
-    });
+    };
+    return (getPaintUnits(siblings) as PaintUnitEntry[]).flatMap(
+      (unit): RenderItem[] => {
+        const items = visitUnit(unit);
+        const node = unit.kind === "node" ? unit.node : unit.base;
+        if (
+          inComposite ||
+          !("blendMode" in node) ||
+          !node.blendMode ||
+          !items.length
+        )
+          return items;
+        const first = items[0];
+        return first.kind === "layer"
+          ? [{ ...first, blendMode: node.blendMode }]
+          : [
+              {
+                kind: "layer",
+                nodeId: node.id,
+                blendMode: node.blendMode,
+                children: items,
+                opacity: 1,
+                effects: null,
+                clip: null,
+              },
+            ];
+      }
+    );
   };
 
   const visitNode = (

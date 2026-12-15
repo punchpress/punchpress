@@ -19,6 +19,7 @@ import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
 import { getSurfaceKey, prepareSurface } from "./canvas2d-surface-lifecycle";
 import { createCanvas2dSurfaceMutations } from "./canvas2d-surface-mutations";
 import { snapshotSurfaceRecordAsync } from "./canvas2d-surface-snapshot";
+import { renderLayers, copyMerged } from "./render-layers";
 
 export type { Canvas2dRasterRuntime } from "./canvas2d-raster-runtime-types";
 
@@ -105,6 +106,8 @@ export const createCanvas2dRasterRuntime = (
   });
 
   return {
+    renderLayers,
+    copyMerged,
     ...createCanvas2dPlanePixels({
       capabilities,
       getRecord: (targetId) => records.get(targetId),

@@ -45,7 +45,11 @@ const collectIncludedIds = (
 export const exportLayers = async (
   editor: Editor,
   ids: readonly string[],
-  { transparent = false }: { transparent?: boolean } = {}
+  {
+    transparent = false,
+    raw = false,
+    integer = false,
+  }: { transparent?: boolean; raw?: boolean; integer?: boolean } = {}
 ) => {
   if (editor.tools.textEditing.nodeId) editor.tools.textEditing.finalize();
   await editor.rasterCheckpoints.flush();
@@ -54,13 +58,24 @@ export const exportLayers = async (
   const all = editor.nodes.all;
   const included = collectIncludedIds(all, ids);
   const outputNodes = await getOutputNodes(editor, included, {
-    skipHiddenAssets: true,
+    skipHiddenAssets: !raw,
   });
-  const nodes = transparent
-    ? outputNodes.map((node) =>
-        node.type === "artboard" ? { ...node, background: null } : node
-      )
-    : outputNodes;
+  const nodes = raw
+    ? outputNodes.map((node) => ({ ...node }))
+    : transparent
+      ? outputNodes.map((node) =>
+          node.type === "artboard" ? { ...node, background: null } : node
+        )
+      : outputNodes;
+  if (raw)
+    for (const node of nodes) {
+      if (!ids.includes(node.id)) continue;
+      node.visible = true;
+      node.opacity = 1;
+      if ("mask" in node) delete node.mask;
+      if ("vectorMask" in node) delete node.vectorMask;
+      if ("effects" in node) delete node.effects;
+    }
   const roots = nodes.filter(
     (node) => !included.has(node.parentId) && node.visible !== false
   );
@@ -86,7 +101,10 @@ export const exportLayers = async (
   );
   if (!bounds || !bounds.width || !bounds.height)
     throw new Error("Select at least one visible layer to export.");
-  const { width, height, minX: offsetX, minY: offsetY } = bounds;
+  const offsetX = integer ? Math.floor(bounds.minX) : bounds.minX;
+  const offsetY = integer ? Math.floor(bounds.minY) : bounds.minY;
+  const width = integer ? Math.ceil(bounds.maxX) - offsetX : bounds.width;
+  const height = integer ? Math.ceil(bounds.maxY) - offsetY : bounds.height;
   const svg = buildSvgExport(nodes, geometry, {
     width,
     height,
@@ -97,7 +115,7 @@ export const exportLayers = async (
     background: null,
     editable: false,
   });
-  return { svg, width, height };
+  return { svg, width, height, x: offsetX, y: offsetY };
 };
 
 const frameBounds = ({
