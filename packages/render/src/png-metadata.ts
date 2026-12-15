@@ -1,6 +1,10 @@
 const PNG_SIGNATURE_LENGTH = 8;
 const IHDR_CHUNK_LENGTH = 8 + 13 + 4;
 const METERS_PER_INCH = 0.0254;
+const CHUNK_IDAT = 0x49_44_41_54;
+const CHUNK_ICCP = 0x69_43_43_50;
+const CHUNK_SRGB = 0x73_52_47_42;
+const CHUNK_PHYS = 0x70_48_59_73;
 
 export const addPngMetadata = (
   png: Uint8Array,
@@ -15,67 +19,75 @@ export const addPngMetadata = (
   physView.setUint32(4, pixelsPerMeter);
   phys[8] = 1;
 
-  const chunks = [createChunk("pHYs", phys)];
+  const { hasIccProfile, hasSrgb, physRanges } = scanHeaderChunks(png);
 
-  const hasIccProfile = hasChunk(png, "iCCP");
   if (colorSpace === "display-p3" && !hasIccProfile) {
     throw new Error("The PNG encoder did not embed a Display P3 profile.");
   }
-  if (!hasIccProfile && !hasChunk(png, "sRGB")) {
-    chunks.push(createChunk("sRGB", new Uint8Array([0])));
+
+  const inserted = [createChunk("pHYs", phys)];
+  if (!hasIccProfile && !hasSrgb) {
+    inserted.push(createChunk("sRGB", new Uint8Array([0])));
   }
 
-  const kept = withoutChunk(png, "pHYs");
+  const parts: Uint8Array[] = [png.subarray(0, insertAt), ...inserted];
+  let cursor = insertAt;
 
-  return concat([
-    kept.subarray(0, insertAt),
-    ...chunks,
-    kept.subarray(insertAt),
-  ]);
+  for (const range of physRanges) {
+    if (range.start > cursor) {
+      parts.push(png.subarray(cursor, range.start));
+    }
+    cursor = Math.max(cursor, range.end);
+  }
+
+  if (cursor < png.length) {
+    parts.push(png.subarray(cursor));
+  }
+
+  return concat(parts);
 };
 
 const createChunk = (type: string, data: Uint8Array) => {
   const chunk = new Uint8Array(12 + data.length);
   const view = new DataView(chunk.buffer);
   view.setUint32(0, data.length);
-  chunk.set(new TextEncoder().encode(type), 4);
+  chunk[4] = type.charCodeAt(0);
+  chunk[5] = type.charCodeAt(1);
+  chunk[6] = type.charCodeAt(2);
+  chunk[7] = type.charCodeAt(3);
   chunk.set(data, 8);
   view.setUint32(8 + data.length, crc32(chunk.subarray(4, 8 + data.length)));
   return chunk;
 };
 
-const readChunks = (png: Uint8Array) => {
+const scanHeaderChunks = (png: Uint8Array) => {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
-  const chunks: Array<{ end: number; start: number; type: string }> = [];
+  const physRanges: Array<{ end: number; start: number }> = [];
+  let hasIccProfile = false;
+  let hasSrgb = false;
   let offset = PNG_SIGNATURE_LENGTH;
 
-  while (offset < png.length) {
+  while (offset + 12 <= png.length) {
     const length = view.getUint32(offset);
-    const type = String.fromCharCode(...png.subarray(offset + 4, offset + 8));
-    chunks.push({ end: offset + 12 + length, start: offset, type });
-    offset += 12 + length;
+    const type = view.getUint32(offset + 4);
+    const end = offset + 12 + length;
+
+    if (type === CHUNK_IDAT) {
+      break;
+    }
+
+    if (type === CHUNK_ICCP) {
+      hasIccProfile = true;
+    } else if (type === CHUNK_SRGB) {
+      hasSrgb = true;
+    } else if (type === CHUNK_PHYS) {
+      physRanges.push({ end, start: offset });
+    }
+
+    offset = end;
   }
 
-  return chunks;
-};
-
-const hasChunk = (png: Uint8Array, type: string) => {
-  return readChunks(png).some((chunk) => chunk.type === type);
-};
-
-const withoutChunk = (png: Uint8Array, type: string) => {
-  const chunks = readChunks(png);
-
-  if (!chunks.some((chunk) => chunk.type === type)) {
-    return png;
-  }
-
-  return concat([
-    png.subarray(0, PNG_SIGNATURE_LENGTH),
-    ...chunks
-      .filter((chunk) => chunk.type !== type)
-      .map((chunk) => png.subarray(chunk.start, chunk.end)),
-  ]);
+  return { hasIccProfile, hasSrgb, physRanges };
 };
 
 const concat = (parts: Uint8Array[]) => {

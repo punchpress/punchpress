@@ -144,14 +144,15 @@ describe("registerDocumentFileHandlers", () => {
         "document:clear-recent-documents",
         "document:get-recent-documents",
         "document:get-recent-preview",
+        "document:choose-export-directory",
         "document:choose-save-path",
         "document:open",
         "document:open-folder",
         "document:open-recent",
         "document:open-svg",
         "document:save",
-        "document:save-export-batch",
         "document:save-folder",
+        "document:write-export-batch",
         "document:write-saved-file",
       ].sort()
     );
@@ -477,16 +478,28 @@ describe("registerDocumentFileHandlers", () => {
       onRecentDocumentsChanged: recentDocumentsChanged,
     });
 
-    const result = await handlers.get("document:save-export-batch")?.({}, [
+    const directory = await handlers.get("document:choose-export-directory")?.(
+      {},
+      ["art.png", "art.svg"]
+    );
+    expect(directory).toBe(tempDir);
+
+    const result = await handlers.get("document:write-export-batch")?.(
+      {},
       {
-        contents: new Uint8Array([137, 80, 78, 71]).buffer,
-        fileName: "art.png",
-      },
-      {
-        contents: new TextEncoder().encode("<svg/>").buffer,
-        fileName: "art.svg",
-      },
-    ]);
+        directory,
+        files: [
+          {
+            contents: new Uint8Array([137, 80, 78, 71]).buffer,
+            fileName: "art.png",
+          },
+          {
+            contents: new TextEncoder().encode("<svg/>").buffer,
+            fileName: "art.svg",
+          },
+        ],
+      }
+    );
 
     expect(result).toBe(true);
     expect(showOpenDialogMock).toHaveBeenCalledTimes(1);
@@ -513,11 +526,12 @@ describe("registerDocumentFileHandlers", () => {
     const { registerDocumentFileHandlers } = await importDocumentFiles();
     registerDocumentFileHandlers();
 
-    const result = await handlers.get("document:save-export-batch")?.({}, [
-      { contents: new ArrayBuffer(0), fileName: "art.png" },
-    ]);
+    const result = await handlers.get("document:choose-export-directory")?.(
+      {},
+      ["art.png"]
+    );
 
-    expect(result).toBe(false);
+    expect(result).toBeNull();
     await expect(readFile(path.join(tempDir, "art.png"))).rejects.toThrow();
   });
 
@@ -534,9 +548,7 @@ describe("registerDocumentFileHandlers", () => {
       registerDocumentFileHandlers();
 
       await expect(
-        handlers.get("document:save-export-batch")?.({}, [
-          { contents: new ArrayBuffer(0), fileName },
-        ])
+        handlers.get("document:choose-export-directory")?.({}, [fileName])
       ).rejects.toThrow("Invalid export files.");
       expect(showOpenDialogMock).not.toHaveBeenCalled();
     }

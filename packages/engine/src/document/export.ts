@@ -11,6 +11,8 @@ import {
 } from "../nodes";
 import {
   buildGeometryByIdInternal,
+  type BuildGeometryOptions,
+  type CachedGeometryReader,
   getMultiArtboardBounds,
   type LoadExportFont,
 } from "./export-geometry";
@@ -33,6 +35,7 @@ export interface ExportRegion {
 interface SvgExportOptions {
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
   fontFilesByFontId?: ReadonlyMap<string, string>;
+  getCachedGeometry?: CachedGeometryReader;
   metadata?: boolean;
   region?: ExportRegion;
   resolveAssetHref?: (src: string, mimeType?: string) => string;
@@ -40,13 +43,15 @@ interface SvgExportOptions {
 
 const buildGeometryById = (
   document: ExportDocument,
-  loadFont: LoadExportFont
-) => buildGeometryByIdInternal(document.nodes, loadFont, false);
+  loadFont: LoadExportFont,
+  options?: BuildGeometryOptions
+) => buildGeometryByIdInternal(document.nodes, loadFont, false, options);
 
 export const buildGeometryByIdSafe = (
   nodes: readonly NodeDocument[],
-  loadFont: LoadExportFont
-) => buildGeometryByIdInternal(nodes, loadFont, true);
+  loadFont: LoadExportFont,
+  options?: BuildGeometryOptions
+) => buildGeometryByIdInternal(nodes, loadFont, true, options);
 
 const buildWholeDocumentSvg = (
   document: ExportDocument,
@@ -117,7 +122,10 @@ export const exportDesignDocument = async (
   loadFont: LoadExportFont,
   options: SvgExportOptions = {}
 ) => {
-  const geometryById = await buildGeometryById(document, loadFont);
+  const geometryById = await buildGeometryById(document, loadFont, {
+    getCachedGeometry: options.getCachedGeometry,
+    skipHidden: options.metadata === false,
+  });
   return buildWholeDocumentSvg(document, geometryById, options);
 };
 
@@ -126,7 +134,9 @@ export const saveDesignDocumentSvg = async (
   loadFont: LoadExportFont,
   options: SvgExportOptions = {}
 ) => {
-  const geometryById = await buildGeometryByIdSafe(document.nodes, loadFont);
+  const geometryById = await buildGeometryByIdSafe(document.nodes, loadFont, {
+    getCachedGeometry: options.getCachedGeometry,
+  });
   return buildWholeDocumentSvg(document, geometryById, {
     ...options,
     metadata: true,
@@ -151,8 +161,11 @@ export const exportArtboardSvg = async (
     x: 0,
     y: 0,
   };
-  const geometryById = await buildGeometryById(document, loadFont);
   const editable = options.metadata !== false && !options.region;
+  const geometryById = await buildGeometryById(document, loadFont, {
+    getCachedGeometry: options.getCachedGeometry,
+    skipHidden: !editable,
+  });
 
   return buildSvgExport(document.nodes, geometryById, {
     background: artboard.background,

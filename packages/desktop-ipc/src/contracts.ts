@@ -22,7 +22,6 @@ import type {
   DesktopChooseSavePathPayload,
   DesktopChooseSavePathResult,
   DesktopDocumentFileResult,
-  DesktopExportBatchFile,
   DesktopLocalFont,
   DesktopOpenedFolderResult,
   DesktopOpenedItem,
@@ -31,6 +30,7 @@ import type {
   DesktopSaveFileResult,
   DesktopSaveFolderPayload,
   DesktopSaveFolderResult,
+  DesktopWriteExportBatchPayload,
   DesktopWriteSavedFilePayload,
 } from "./document-types";
 import type {
@@ -55,6 +55,10 @@ export interface DesktopInvokeContract {
   [DESKTOP_INVOKE_CHANNELS.agentsRemove]: {
     args: [agentId: DesktopAgentId];
     result: DesktopAgentEditResult;
+  };
+  [DESKTOP_INVOKE_CHANNELS.documentChooseExportDirectory]: {
+    args: [fileNames: readonly string[]];
+    result: string | null;
   };
   [DESKTOP_INVOKE_CHANNELS.documentChooseSavePath]: {
     args: [payload: DesktopChooseSavePathPayload];
@@ -92,13 +96,13 @@ export interface DesktopInvokeContract {
     args: [payload: DesktopSaveDocumentPayload];
     result: DesktopSaveFileResult;
   };
-  [DESKTOP_INVOKE_CHANNELS.documentSaveExportBatch]: {
-    args: [files: readonly DesktopExportBatchFile[]];
-    result: boolean;
-  };
   [DESKTOP_INVOKE_CHANNELS.documentSaveFolder]: {
     args: [payload: DesktopSaveFolderPayload];
     result: DesktopSaveFolderResult;
+  };
+  [DESKTOP_INVOKE_CHANNELS.documentWriteExportBatch]: {
+    args: [payload: DesktopWriteExportBatchPayload];
+    result: boolean;
   };
   [DESKTOP_INVOKE_CHANNELS.documentWriteSavedFile]: {
     args: [payload: DesktopWriteSavedFilePayload];
@@ -228,6 +232,9 @@ export interface PunchPressDesktopBridge {
     respondBeforeClose: (requestId: number, shouldClose: boolean) => void;
   };
   documentFiles: {
+    chooseExportDirectory: (
+      fileNames: readonly string[]
+    ) => Promise<string | null>;
     chooseSavePath: (
       payload: DesktopChooseSavePathPayload
     ) => Promise<DesktopChooseSavePathResult | null>;
@@ -243,12 +250,12 @@ export interface PunchPressDesktopBridge {
     saveDocument: (
       payload: DesktopSaveDocumentPayload
     ) => Promise<DesktopSaveFileResult>;
-    saveExportBatch: (
-      files: readonly DesktopExportBatchFile[]
-    ) => Promise<boolean>;
     saveFolder: (
       payload: DesktopSaveFolderPayload
     ) => Promise<DesktopSaveFolderResult>;
+    writeExportBatch: (
+      payload: DesktopWriteExportBatchPayload
+    ) => Promise<boolean>;
     writeSavedFile: (payload: DesktopWriteSavedFilePayload) => Promise<void>;
   };
   editorCommands: {

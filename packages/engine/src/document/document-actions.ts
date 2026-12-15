@@ -7,13 +7,18 @@ import {
 } from "@punchpress/punch-schema";
 import { withOutputMask } from "../appearance";
 import type { Editor } from "../editor";
-import { toSerializableDocumentNodes } from "../nodes";
-import { getDocumentAsync } from "./document-output";
+import { getSubtreeNodeIds, toSerializableDocumentNodes } from "../nodes";
+import {
+  getDocumentAsync,
+  getExportDocumentAsync,
+  getOutputNodes,
+} from "./document-output";
 import {
   exportArtboardSvg,
   exportDesignDocument,
   saveDesignDocumentSvg,
 } from "./export";
+import { createEditorGeometryCacheReader } from "./export-geometry";
 import { getSnapshotWithNodes, loadDocumentSnapshot } from "./snapshot";
 import {
   buildFolderWorkspaceBundle,
@@ -38,13 +43,14 @@ import { createShadowRecoverySnapshot } from "./svg-document/shadow-recovery";
 export { getDocumentAsync } from "./document-output";
 
 export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
-  const doc = await getDocumentAsync(editor);
+  const doc = await getExportDocumentAsync(editor);
 
   return saveDesignDocumentSvg(
     doc,
     (font) => editor.fonts.loadFontForExport(font),
     {
       fallbackVisuals: editor.bakedVisualsByNodeId,
+      getCachedGeometry: createEditorGeometryCacheReader(editor),
     }
   );
 };
@@ -52,7 +58,7 @@ export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
 export const buildFolderWorkspaceAsync = async (
   editor: Editor
 ): Promise<FolderWorkspaceBundle> => {
-  const doc = await getDocumentAsync(editor);
+  const doc = await getExportDocumentAsync(editor);
 
   return buildFolderWorkspaceBundle({
     commentRecords: doc.commentRecords,
@@ -68,7 +74,7 @@ export const buildFrameExportBundleAsync = async (
   frameIds: readonly string[],
   options: { includeSvg?: boolean } = {}
 ): Promise<FrameExportBundle> => {
-  const doc = await getDocumentAsync(editor);
+  const doc = await getExportDocumentAsync(editor);
 
   return buildFrameExportBundle({
     fallbackVisuals: editor.bakedVisualsByNodeId,
@@ -87,8 +93,12 @@ export const exportDocument = async (editor: Editor) => {
     throw new MissingDocumentFontsError(missingFonts);
   }
 
-  return exportDesignDocument(await getDocumentAsync(editor), (font) =>
-    editor.fonts.loadFontForExport(font)
+  return exportDesignDocument(
+    await getExportDocumentAsync(editor),
+    (font) => editor.fonts.loadFontForExport(font),
+    {
+      getCachedGeometry: createEditorGeometryCacheReader(editor),
+    }
   );
 };
 
@@ -113,19 +123,32 @@ export const exportSelectedArtboardSvg = async (
     throw new MissingDocumentFontsError(missingFonts);
   }
 
-  const document = await getDocumentAsync(editor);
-  if (options.background !== undefined) {
-    document.nodes = document.nodes.map((item) =>
-      item.id === artboardId && item.type === "artboard"
-        ? { ...item, background: options.background ?? null }
-        : item
-    );
+  if (editor.tools.textEditing.nodeId) {
+    editor.tools.textEditing.finalize();
   }
+
+  await editor.rasterCheckpoints.flush();
+  const subtreeIds = new Set(getSubtreeNodeIds(editor.nodes.all, node.id));
+  const rawNodes = await getOutputNodes(editor, subtreeIds, {
+    skipHiddenAssets: options.metadata === false,
+  });
+  const nodes =
+    options.background === undefined
+      ? rawNodes
+      : rawNodes.map((item) =>
+          item.id === artboardId && item.type === "artboard"
+            ? { ...item, background: options.background ?? null }
+            : item
+        );
+
   return exportArtboardSvg(
-    document,
+    { contents: "", nodes },
     node.id,
     (font) => editor.fonts.loadFontForExport(font),
-    options
+    {
+      ...options,
+      getCachedGeometry: createEditorGeometryCacheReader(editor),
+    }
   );
 };
 
@@ -226,7 +249,7 @@ export const loadDocument = (editor: Editor, contents: string) => {
 export const createDocumentShadowRecoverySnapshotAsync = async (
   editor: Editor
 ) => {
-  const { snapshot } = await getDocumentAsync(editor);
+  const { snapshot } = await getExportDocumentAsync(editor);
   return createShadowRecoverySnapshot(snapshot);
 };
 

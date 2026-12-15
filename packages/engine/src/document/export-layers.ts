@@ -5,14 +5,42 @@ import {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import {
-  getSubtreeNodeIds,
+  getChildIdsByParent,
   createOutputInkReader,
   getDocumentInkSource,
   unionBounds,
 } from "../nodes";
 import { getOutputNodes } from "./document-output";
-import { buildGeometryByIdInternal } from "./export-geometry";
+import {
+  buildGeometryByIdInternal,
+  createEditorGeometryCacheReader,
+} from "./export-geometry";
 import { buildSvgExport } from "./svg-export/svg-export";
+
+const collectIncludedIds = (
+  nodes: readonly NodeDocument[],
+  rootIds: readonly string[]
+) => {
+  const childIdsByParent = getChildIdsByParent(nodes);
+  const included = new Set<string>();
+
+  const visit = (nodeId: string) => {
+    if (included.has(nodeId)) {
+      return;
+    }
+
+    included.add(nodeId);
+    for (const childId of childIdsByParent.get(nodeId) ?? []) {
+      visit(childId);
+    }
+  };
+
+  for (const id of rootIds) {
+    visit(id);
+  }
+
+  return included;
+};
 
 export const exportLayers = async (
   editor: Editor,
@@ -21,22 +49,29 @@ export const exportLayers = async (
 ) => {
   if (editor.tools.textEditing.nodeId) editor.tools.textEditing.finalize();
   await editor.rasterCheckpoints.flush();
-  const all = editor.nodes.all;
-  const included = new Set(ids.flatMap((id) => getSubtreeNodeIds(all, id)));
-  const nodes = (await getOutputNodes(editor, included)).map((node) => {
-    if (transparent && node.type === "artboard")
-      return { ...node, background: null };
-    return node;
-  });
   const missing = editor.nodes.fonts.getMissing(ids);
   if (missing.length) throw new MissingDocumentFontsError(missing);
+  const all = editor.nodes.all;
+  const included = collectIncludedIds(all, ids);
+  const outputNodes = await getOutputNodes(editor, included, {
+    skipHiddenAssets: true,
+  });
+  const nodes = transparent
+    ? outputNodes.map((node) =>
+        node.type === "artboard" ? { ...node, background: null } : node
+      )
+    : outputNodes;
   const roots = nodes.filter(
     (node) => !included.has(node.parentId) && node.visible !== false
   );
   const geometry = await buildGeometryByIdInternal(
     nodes,
     (font) => editor.fonts.loadFontForExport(font),
-    false
+    false,
+    {
+      getCachedGeometry: createEditorGeometryCacheReader(editor),
+      skipHidden: true,
+    }
   );
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const readInk = createOutputInkReader(

@@ -49,9 +49,38 @@ const writeExportFile = async (
 export const registerExportBatchHandler = (
   getDialogWindow: () => BrowserWindow
 ) => {
+  const approvedDirectories = new Set<string>();
+
   handleDesktopInvoke(
-    DESKTOP_INVOKE_CHANNELS.documentSaveExportBatch,
-    async (_event, files) => {
+    DESKTOP_INVOKE_CHANNELS.documentChooseExportDirectory,
+    async (_event, fileNames) => {
+      if (
+        !Array.isArray(fileNames) ||
+        fileNames.length === 0 ||
+        fileNames.some((fileName) => !isSafeFileName(fileName))
+      ) {
+        throw new Error("Invalid export files.");
+      }
+
+      const result = await dialog.showOpenDialog(getDialogWindow(), {
+        buttonLabel: "Export",
+        properties: ["openDirectory", "createDirectory"],
+        title: "Choose Export Folder",
+      });
+      const [directory] = result.filePaths;
+      if (result.canceled || !directory) {
+        return null;
+      }
+
+      approvedDirectories.add(directory);
+      return directory;
+    }
+  );
+
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.documentWriteExportBatch,
+    async (_event, payload) => {
+      const files = payload?.files;
       if (
         !Array.isArray(files) ||
         files.length === 0 ||
@@ -64,19 +93,13 @@ export const registerExportBatchHandler = (
         throw new Error("Invalid export files.");
       }
 
-      const result = await dialog.showOpenDialog(getDialogWindow(), {
-        buttonLabel: "Export",
-        properties: ["openDirectory", "createDirectory"],
-        title: "Choose Export Folder",
-      });
-      const [directory] = result.filePaths;
-      if (result.canceled || !directory) {
-        return false;
+      if (!approvedDirectories.delete(payload.directory)) {
+        throw new Error("Choose an export folder before writing.");
       }
 
-      for (const file of files) {
-        await writeExportFile(directory, file);
-      }
+      await Promise.all(
+        files.map((file) => writeExportFile(payload.directory, file))
+      );
       return true;
     }
   );

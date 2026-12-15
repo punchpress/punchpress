@@ -19,11 +19,7 @@ import {
   type ExportJob,
   type ExportSettings,
 } from "@/platform/export-plan";
-import {
-  savePreparedFiles,
-  useExportFiles,
-  type ExportFiles,
-} from "@/platform/use-export-files";
+import { useExportFiles, type ExportFiles } from "@/platform/use-export-files";
 import { useExportSources } from "@/platform/use-export-sources";
 import { AdvancedSettings, ExportFileSettings } from "./export-file-settings";
 import { ExportPreview } from "./export-preview";
@@ -31,7 +27,7 @@ import { ExportSizeField } from "./export-size-field";
 
 const FileList = ({
   jobs,
-  files,
+  blobs,
   preview,
   active,
 }: ExportFiles & {
@@ -50,7 +46,7 @@ const FileList = ({
       >
         <span className="truncate">{job.fileName}</span>
         <span className="text-muted-foreground shrink-0 tabular-nums">
-          {files ? formatBytes(files[index].blob.size) : "…"}
+          {blobs?.[index] ? formatBytes(blobs[index].size) : "…"}
         </span>
       </button>
     ))}
@@ -75,13 +71,17 @@ export const ExportDialog = ({
     setSettings({ ...settings, ...patch });
     setFailure("");
   };
-  const result = useExportFiles(sources, settings, rows);
-  const { jobs, files, size, issue } = result;
   const raster = settings.format !== "svg";
   const row = (raster && rows.find((item) => item.id === focus)) || rows[0];
-  const active = jobs?.find(
-    (job) => job.source === sources.active && (!raster || job.rowId === row.id)
-  );
+  const result = useExportFiles(sources, settings, rows, row.id);
+  const {
+    activeJob: active,
+    jobs,
+    files,
+    size,
+    issue,
+    save: saveExports,
+  } = result;
   const count = raster ? rows.length : 1;
   const total = count * sources.targets.length;
   const warning =
@@ -91,6 +91,7 @@ export const ExportDialog = ({
       : size && !jobs
         ? "Use whole pixel sizes from 1 to 16,384 or a valid percentage."
         : failure);
+  const canExport = Boolean(jobs?.length && !warning && !saving);
   const title = sources.batch
     ? "Export frames"
     : sources.key === "selection"
@@ -109,11 +110,11 @@ export const ExportDialog = ({
         ? dimensionLabel(jobs[0])
         : "";
   const save = async () => {
-    if (!files || saving) return;
+    if (!canExport) return;
     setSaving(true);
     setFailure("");
     try {
-      const message = await savePreparedFiles(files, settings.format);
+      const message = await saveExports();
       if (message) {
         showToast({ message, type: "success" });
         onClose();
@@ -228,7 +229,7 @@ export const ExportDialog = ({
           <Button variant="ghost" disabled={saving} onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={!files || saving} onClick={save}>
+          <Button disabled={!canExport} onClick={save}>
             {saving
               ? "Exporting…"
               : total > 1

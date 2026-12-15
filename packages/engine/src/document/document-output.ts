@@ -15,43 +15,85 @@ import { getSnapshotWithNodes } from "./snapshot";
 const getNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
 
+export interface GetOutputNodesOptions {
+  skipHiddenAssets?: boolean;
+}
+
+const getHiddenNodeIds = (nodes: readonly NodeDocument[]) => {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const hidden = new Map<string, boolean>();
+
+  const isHidden = (nodeId: string): boolean => {
+    const cached = hidden.get(nodeId);
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const node = byId.get(nodeId);
+    if (!node) {
+      return false;
+    }
+
+    const result =
+      node.visible === false ||
+      (node.parentId !== undefined && isHidden(node.parentId));
+    hidden.set(nodeId, result);
+    return result;
+  };
+
+  for (const node of nodes) {
+    isHidden(node.id);
+  }
+
+  return hidden;
+};
+
 export const getOutputNodes = async (
   editor: Editor,
-  ids?: ReadonlySet<string>
+  ids?: ReadonlySet<string>,
+  options: GetOutputNodesOptions = {}
 ): Promise<NodeDocument[]> => {
   const startedAt = getNow();
-  const nodes: NodeDocument[] = [];
   const committedDocumentNodes =
     editor.rasterStrokeRuntime.getCommittedDocumentNodes() as NodeDocument[];
+  const selectedNodes = ids
+    ? committedDocumentNodes.filter((node) => ids.has(node.id))
+    : committedDocumentNodes;
+  const hiddenById = options.skipHiddenAssets
+    ? getHiddenNodeIds(selectedNodes)
+    : null;
 
-  for (const committedNode of committedDocumentNodes) {
-    if (ids && !ids.has(committedNode.id)) continue;
-    const node = withOutputMask(editor, committedNode) as NodeDocument;
+  const nodes = await Promise.all(
+    selectedNodes.map(async (committedNode) => {
+      if (hiddenById?.get(committedNode.id)) {
+        return committedNode;
+      }
 
-    if (node.type !== "image") {
-      nodes.push(node);
-      continue;
-    }
+      const node = withOutputMask(editor, committedNode) as NodeDocument;
 
-    const snapshot = await snapshotRasterNode(editor, node);
+      if (node.type !== "image") {
+        return node;
+      }
 
-    if (!snapshot) {
-      nodes.push(node);
-      continue;
-    }
+      const snapshot = await snapshotRasterNode(editor, node);
 
-    nodes.push({
-      ...node,
-      baseHeight: snapshot.bounds.height,
-      baseWidth: snapshot.bounds.width,
-      baseX: snapshot.bounds.x,
-      baseY: snapshot.bounds.y,
-      mimeType: "image/png",
-      pixelHeight: snapshot.pixelHeight,
-      pixelWidth: snapshot.pixelWidth,
-      src: snapshot.src,
-    });
-  }
+      if (!snapshot) {
+        return node;
+      }
+
+      return {
+        ...node,
+        baseHeight: snapshot.bounds.height,
+        baseWidth: snapshot.bounds.width,
+        baseX: snapshot.bounds.x,
+        baseY: snapshot.bounds.y,
+        mimeType: "image/png" as const,
+        pixelHeight: snapshot.pixelHeight,
+        pixelWidth: snapshot.pixelWidth,
+        src: snapshot.src,
+      };
+    })
+  );
   const endedAt = getNow();
 
   recordPerfSpan({
@@ -75,7 +117,7 @@ const getCommentRecords = (snapshot: PunchSnapshot): PunchRecord[] => {
   );
 };
 
-export const getDocumentAsync = async (editor: Editor) => {
+export const getExportDocumentAsync = async (editor: Editor) => {
   if (editor.tools.textEditing.nodeId) {
     editor.tools.textEditing.finalize();
   }
@@ -86,8 +128,17 @@ export const getDocumentAsync = async (editor: Editor) => {
 
   return {
     commentRecords: getCommentRecords(snapshot),
-    contents: serializePunchFile(snapshot),
+    contents: "",
     nodes,
     snapshot,
+  };
+};
+
+export const getDocumentAsync = async (editor: Editor) => {
+  const doc = await getExportDocumentAsync(editor);
+
+  return {
+    ...doc,
+    contents: serializePunchFile(doc.snapshot),
   };
 };

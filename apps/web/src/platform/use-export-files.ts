@@ -1,141 +1,285 @@
-import type { Editor } from "@punchpress/engine";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditor } from "@/editor-react/use-editor";
-import { encodeImage } from "./artboard-image-export";
+import { getJobBlobKey, getRawJobKey } from "./export-cache-utils";
 import {
   type ExportJob,
-  type ExportSettings,
   type ExportRow,
+  type ExportSettings,
+  type ExportSource,
   planExports,
   validDpi,
 } from "./export-plan";
-import { saveExportBatch } from "./save-export-batch";
-import { saveFileAs } from "./save-file-as";
-import { useExportPreview } from "./use-export-preview";
+import {
+  CONTINUOUS_DEBOUNCE_MS,
+  type ExportPlanSignature,
+  getPrepareDelayKind,
+  isSourceTransparent,
+  prepareBatchThumbnails,
+  runProgressiveExport,
+  saveExportJobs,
+} from "./export-scheduler";
+import {
+  createExportSession,
+  type PrepareJobRetention,
+} from "./export-session";
 import type { ExportSources } from "./use-export-sources";
 
-interface PreparedFile extends ExportJob {
+export interface PreparedFile extends ExportJob {
   blob: Blob;
 }
-
-type Artwork = { svg: string; width: number; height: number };
-interface Request {
-  jobs: ExportJob[];
-  image: Artwork;
-  settings: ExportSettings;
-  transparent: boolean;
-}
-const encodeFiles = async (
-  editor: Editor,
-  request: Request,
-  signal: AbortSignal
-) => {
-  const { jobs, image, settings, transparent } = request;
-  let artwork = image;
-  let source = jobs[0].source;
-  const files: PreparedFile[] = [];
-  for (const job of jobs) {
-    signal.throwIfAborted();
-    if (source !== job.source) {
-      source = job.source;
-      artwork = await editor.document.exportLayers(source.ids, { transparent });
-      signal.throwIfAborted();
-    }
-    const blob =
-      settings.format === "svg"
-        ? new Blob([artwork.svg], { type: "image/svg+xml" })
-        : await encodeImage(artwork.svg, settings.format, job, {
-            ...settings,
-            dpi: Number(settings.dpi),
-          });
-    files.push({ ...job, blob });
-  }
-  return files;
-};
-
-const usePreparedFiles = (request: Request | null) => {
-  const editor = useEditor();
-  const [state, setState] = useState<{
-    request: Request;
-    files?: PreparedFile[];
-    error?: string;
-  }>();
-  useEffect(() => {
-    if (!request) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      encodeFiles(editor, request, controller.signal)
-        .then((files) => {
-          if (!controller.signal.aborted) setState({ request, files });
-        })
-        .catch((error) => {
-          if (!controller.signal.aborted)
-            setState({
-              request,
-              error:
-                error instanceof Error
-                  ? error.message
-                  : "Could not prepare export.",
-            });
-        });
-    }, 220);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [editor, request]);
-  return state?.request === request ? state : undefined;
-};
 
 export const useExportFiles = (
   sources: ExportSources,
   settings: ExportSettings,
-  rows: ExportRow[]
+  rows: ExportRow[],
+  activeRowId: number
 ) => {
-  const { targets, reference, hasBackground } = sources;
+  const editor = useEditor();
+  const session = useMemo(() => createExportSession(editor), [editor]);
+  const [, setTick] = useState(0);
+  const [artworkError, setArtworkError] = useState<string>();
+  const [prepareError, setPrepareError] = useState<{
+    key: string;
+    message: string;
+  }>();
+  const prevPlanRef = useRef<ExportPlanSignature | null>(null);
+  const bump = useCallback(() => setTick((n) => n + 1), []);
+
+  useEffect(() => () => session.clear(), [session]);
+
+  const { active, batch, hasBackground, reference, targets } = sources;
   const transparent =
     settings.transparent && settings.format !== "jpg" && hasBackground;
-  const { image, error, sourceSize } = useExportPreview(
-    reference.ids,
-    transparent
-  );
-  const size = reference.size ?? sourceSize;
+  const activeTransparent = isSourceTransparent(active, transparent);
+  const referenceTransparent = isSourceTransparent(reference, transparent);
+
+  const activeArtwork = session.getCachedArtwork(active, activeTransparent);
+  const referenceArtwork =
+    session.getCachedArtwork(reference, referenceTransparent) ??
+    session.getCachedArtwork(reference, !referenceTransparent);
+
+  useEffect(() => {
+    let disposed = false;
+    setArtworkError(undefined);
+    const loads: Promise<unknown>[] = [
+      session.getArtwork(active, activeTransparent),
+    ];
+    if (reference !== active && !reference.size) {
+      loads.push(session.getArtwork(reference, referenceTransparent));
+    }
+    Promise.all(loads)
+      .then(() => {
+        if (!disposed) bump();
+      })
+      .catch((error) => {
+        if (!disposed) {
+          setArtworkError(
+            error instanceof Error
+              ? error.message
+              : "Could not prepare the export."
+          );
+        }
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [
+    active,
+    activeTransparent,
+    bump,
+    reference,
+    referenceTransparent,
+    session,
+  ]);
+
+  const size = reference.size ?? referenceArtwork;
   const jobs = useMemo(
     () => (size ? planExports(targets, size, rows, settings.format) : null),
     [targets, size, rows, settings.format]
   );
-  const request = useMemo(
+
+  const raster = settings.format !== "svg";
+  const activeJob = useMemo(
     () =>
-      image &&
-      jobs?.length &&
-      (settings.format === "svg" || validDpi(settings.dpi))
-        ? { image, jobs, settings, transparent }
-        : null,
-    [image, jobs, settings, transparent]
+      jobs?.find(
+        (job) => job.source === active && (!raster || job.rowId === activeRowId)
+      ),
+    [active, activeRowId, jobs, raster]
   );
-  const prepared = usePreparedFiles(request);
+
+  const retention = useMemo<PrepareJobRetention>(() => {
+    const blobKeys = new Set<string>();
+    const rawKeys = new Set<string>();
+    if (jobs) {
+      for (const job of jobs) {
+        const t = isSourceTransparent(job.source, transparent);
+        blobKeys.add(getJobBlobKey(job, settings, t));
+        rawKeys.add(getRawJobKey(job, settings, t));
+      }
+    }
+    return { blobKeys, rawKeys };
+  }, [jobs, settings, transparent]);
+
+  const canPrepare = Boolean(
+    jobs?.length && (!raster || validDpi(settings.dpi))
+  );
+  const requestKey =
+    canPrepare && jobs
+      ? jobs
+          .map((job) =>
+            getJobBlobKey(
+              job,
+              settings,
+              isSourceTransparent(job.source, transparent)
+            )
+          )
+          .join("\n")
+      : "";
+
+  const blobs =
+    jobs && canPrepare
+      ? jobs.map((job) =>
+          session.getCachedBlob(
+            job,
+            settings,
+            isSourceTransparent(job.source, transparent)
+          )
+        )
+      : undefined;
+
+  const files: PreparedFile[] | undefined =
+    jobs && blobs && blobs.every((blob): blob is Blob => Boolean(blob))
+      ? jobs.map((job, index) => ({ ...job, blob: blobs[index] }))
+      : undefined;
+
+  useEffect(() => {
+    if (!(canPrepare && jobs?.length)) return;
+
+    const missing = jobs.filter(
+      (job) =>
+        !session.getCachedBlob(
+          job,
+          settings,
+          isSourceTransparent(job.source, transparent)
+        )
+    );
+    const currentPlan: ExportPlanSignature = {
+      colorSpace: settings.colorSpace,
+      format: settings.format,
+      resampling: settings.resampling,
+      rowCount: rows.length,
+      targetsKey: targets.map((item) => item.ids.join(",")).join("|"),
+      transparent,
+    };
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    if (missing.length === 0) {
+      prevPlanRef.current = currentPlan;
+      if (batch) {
+        void prepareBatchThumbnails(
+          session,
+          targets,
+          transparent,
+          signal,
+          bump
+        );
+      }
+      return () => controller.abort();
+    }
+
+    const allHaveRaw = missing.every((job) =>
+      session.hasRawEncoded(
+        job,
+        settings,
+        isSourceTransparent(job.source, transparent)
+      )
+    );
+    const delayKind = getPrepareDelayKind(
+      prevPlanRef.current,
+      currentPlan,
+      allHaveRaw,
+      settings.format
+    );
+    prevPlanRef.current = currentPlan;
+
+    const run = () => {
+      runProgressiveExport({
+        activeJob,
+        batch,
+        delayKind,
+        missing,
+        onProgress: bump,
+        retention,
+        session,
+        settings,
+        signal,
+        targets,
+        transparent,
+      }).catch((error) => {
+        if (!signal.aborted) {
+          setPrepareError({
+            key: requestKey,
+            message:
+              error instanceof Error
+                ? error.message
+                : "Could not prepare export.",
+          });
+        }
+      });
+    };
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (delayKind === "debounce") {
+      timer = setTimeout(run, CONTINUOUS_DEBOUNCE_MS);
+    } else {
+      run();
+    }
+
+    return () => {
+      if (timer !== undefined) clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    activeJob,
+    batch,
+    bump,
+    canPrepare,
+    jobs,
+    requestKey,
+    retention,
+    rows.length,
+    session,
+    settings,
+    targets,
+    transparent,
+  ]);
+
+  const activeError =
+    prepareError?.key === requestKey ? prepareError.message : undefined;
   const issue = !targets.length
     ? "Choose at least one frame."
-    : (error ?? prepared?.error);
-  return { size, image, jobs, issue, files: prepared?.files };
+    : (artworkError ?? activeError);
+
+  const getThumbnailUrl = (frame: ExportSource) =>
+    session.getCachedThumbnail(frame, isSourceTransparent(frame, transparent));
+
+  const save = () =>
+    jobs && canPrepare
+      ? saveExportJobs({ jobs, retention, session, settings, transparent })
+      : Promise.resolve(null);
+
+  return {
+    activeJob,
+    blobs,
+    files,
+    getThumbnailUrl,
+    image: activeArtwork,
+    issue,
+    jobs,
+    save,
+    size,
+  };
 };
 export type ExportFiles = ReturnType<typeof useExportFiles>;
-
-export const savePreparedFiles = async (
-  files: PreparedFile[],
-  format: ExportSettings["format"]
-) => {
-  if (files.length > 1) {
-    const result = await saveExportBatch(files);
-    if (result === "downloads")
-      return "Requested " + files.length + " downloads";
-    return result ? "Exported " + files.length + " files" : null;
-  }
-  const file = files[0];
-  const result = await saveFileAs({
-    baseName: file.fileName.slice(0, -format.length - 1),
-    formats: [format],
-    encode: () => Promise.resolve(file.blob),
-  });
-  return result ? "Exported " + result.fileName : null;
-};

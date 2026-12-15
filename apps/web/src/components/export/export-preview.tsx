@@ -7,22 +7,25 @@ import type { ExportFiles } from "@/platform/use-export-files";
 import { useBlobUrl } from "@/platform/use-export-preview";
 import type { ExportSources } from "@/platform/use-export-sources";
 
-const Thumbnail = ({ frame, blob }: { frame: ExportSource; blob?: Blob }) => {
-  const url = useBlobUrl(blob);
-  return (
-    <span className="flex h-8 w-10 shrink-0 items-center justify-center">
-      {url ? (
-        <img
-          alt=""
-          src={url}
-          className="max-h-full max-w-full rounded-sm object-contain"
-        />
-      ) : (
-        <ThumbnailImage nodeId={frame.ids[0]} part="content" />
-      )}
-    </span>
-  );
-};
+const Thumbnail = ({
+  frame,
+  thumbnailUrl,
+}: {
+  frame: ExportSource;
+  thumbnailUrl?: string;
+}) => (
+  <span className="flex h-8 w-10 shrink-0 items-center justify-center">
+    {thumbnailUrl ? (
+      <img
+        alt=""
+        src={thumbnailUrl}
+        className="max-h-full max-w-full rounded-sm object-contain"
+      />
+    ) : (
+      <ThumbnailImage nodeId={frame.ids[0]} part="content" />
+    )}
+  </span>
+);
 
 export const ExportPreview = ({
   sources,
@@ -37,13 +40,12 @@ export const ExportPreview = ({
   format: SaveFormat;
   count: number;
 }) => {
-  const { files, image, issue } = result;
+  const { blobs, getThumbnailUrl, image, issue, jobs } = result;
   const { active } = sources;
-  const file = files?.find(
-    (item) => item.source === active && item.rowId === activeJob?.rowId
-  );
-  const url = useBlobUrl(file?.blob);
-  const src = url ?? (active === sources.reference ? image?.url : undefined);
+  const activeIndex = activeJob && jobs ? jobs.indexOf(activeJob) : -1;
+  const activeBlob = activeIndex >= 0 ? blobs?.[activeIndex] : undefined;
+  const url = useBlobUrl(activeBlob);
+  const src = url ?? image?.previewUrl;
   const size = activeJob ?? active.size ?? image;
   const ratio = size ? size.width / size.height : 1;
   return (
@@ -99,7 +101,7 @@ export const ExportPreview = ({
                 >
                   <Thumbnail
                     frame={frame}
-                    blob={files?.find((item) => item.source === frame)?.blob}
+                    thumbnailUrl={getThumbnailUrl(frame)}
                   />
                   <span className="truncate">{frame.name}</span>
                   {checked && (

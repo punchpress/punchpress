@@ -147,6 +147,18 @@ export class VectorRenderSurfaceManager {
   }
 
   getById(editor: Editor, nodeId: string): NodeRenderGeometry | null {
+    return this.resolveById(editor, nodeId, true);
+  }
+
+  getDurableById(editor: Editor, nodeId: string): NodeRenderGeometry | null {
+    return this.resolveById(editor, nodeId, false);
+  }
+
+  private resolveById(
+    editor: Editor,
+    nodeId: string,
+    includePreview: boolean
+  ): NodeRenderGeometry | null {
     this.syncNodes(editor.nodes.all);
 
     const vectorNode = editor.nodes.get(nodeId);
@@ -165,10 +177,14 @@ export class VectorRenderSurfaceManager {
       return null;
     }
 
-    const preview = getVectorRenderPreview(editor, childPathNodes);
-    const previewAdjustedChildPathNodes = childPathNodes.map((pathNode) => {
-      return getPreviewAdjustedPathNode(pathNode, preview);
-    });
+    const preview = includePreview
+      ? getVectorRenderPreview(editor, childPathNodes)
+      : null;
+    const previewAdjustedChildPathNodes = preview
+      ? childPathNodes.map((pathNode) => {
+          return getPreviewAdjustedPathNode(pathNode, preview);
+        })
+      : childPathNodes;
     const signature = getVectorRenderSurfaceSignature(
       editor,
       vectorNode,
@@ -193,7 +209,7 @@ export class VectorRenderSurfaceManager {
       signature,
     });
 
-    if (!preview) {
+    if (!preview && includePreview) {
       this.previewCache.delete(nodeId);
     }
 

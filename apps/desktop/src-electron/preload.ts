@@ -95,6 +95,11 @@ const desktopBridge: PunchPressDesktopBridge = {
     },
   },
   documentFiles: {
+    chooseExportDirectory: (fileNames) =>
+      invokeDesktop(
+        DESKTOP_INVOKE_CHANNELS.documentChooseExportDirectory,
+        fileNames
+      ),
     chooseSavePath: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentChooseSavePath, payload),
     clearRecentDocuments: () =>
@@ -110,10 +115,10 @@ const desktopBridge: PunchPressDesktopBridge = {
     openSvg: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentOpenSvg),
     saveDocument: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSave, payload),
-    saveExportBatch: (files) =>
-      invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSaveExportBatch, files),
     saveFolder: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentSaveFolder, payload),
+    writeExportBatch: (payload) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentWriteExportBatch, payload),
     writeSavedFile: (payload) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.documentWriteSavedFile, payload),
   },

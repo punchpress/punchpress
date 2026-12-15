@@ -41,6 +41,8 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
   };
 
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  let outputCanvas: HTMLCanvasElement | null = null;
+  let nativeCanvas: HTMLCanvasElement | null = null;
 
   try {
     const image = new Image();
@@ -48,6 +50,7 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
     await image.decode();
 
     const context = createContext(width, height);
+    outputCanvas = context.canvas;
 
     if (fill) {
       context.fillStyle = fill;
@@ -64,6 +67,7 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
       (sourceWidth !== width || sourceHeight !== height)
     ) {
       const native = createContext(sourceWidth, sourceHeight);
+      nativeCanvas = native.canvas;
       native.drawImage(image, 0, 0, sourceWidth, sourceHeight);
       source = native.canvas;
     }
@@ -71,6 +75,12 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
     context.imageSmoothingEnabled = resampling !== "pixelated";
     context.imageSmoothingQuality = "high";
     context.drawImage(source, 0, 0, width, height);
+
+    if (nativeCanvas) {
+      nativeCanvas.width = 0;
+      nativeCanvas.height = 0;
+      nativeCanvas = null;
+    }
 
     return await new Promise<Blob>((resolve, reject) => {
       context.canvas.toBlob(
@@ -87,6 +97,14 @@ export const rasterizeSvg = async (options: RasterizeSvgOptions) => {
       );
     });
   } finally {
+    if (nativeCanvas) {
+      nativeCanvas.width = 0;
+      nativeCanvas.height = 0;
+    }
+    if (outputCanvas) {
+      outputCanvas.width = 0;
+      outputCanvas.height = 0;
+    }
     URL.revokeObjectURL(url);
   }
 };

@@ -3,6 +3,11 @@ export interface DesktopExportBatchFile {
   fileName: string;
 }
 
+export interface DesktopWriteExportBatchPayload {
+  directory: string;
+  files: readonly DesktopExportBatchFile[];
+}
+
 export type DesktopBinaryData = ArrayBuffer | Uint8Array;
 
 export type DesktopImageMimeType = "image/jpeg" | "image/png";

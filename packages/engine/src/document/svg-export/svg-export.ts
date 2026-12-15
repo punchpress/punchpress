@@ -28,7 +28,13 @@ export interface BuildSvgExportOptions {
   width?: number;
 }
 
+const XML_ATTR_ESCAPE_RE = /[&"<>\r\n\t]/;
+
 const escapeAttr = (value: string) => {
+  if (!XML_ATTR_ESCAPE_RE.test(value)) {
+    return value;
+  }
+
   return value
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")

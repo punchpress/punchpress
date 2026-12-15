@@ -58,6 +58,7 @@ export type {
   DesktopSaveFolderResult,
   DesktopSaveFormat,
   DesktopWorkspaceWriteFileEntry,
+  DesktopWriteExportBatchPayload,
   DesktopWriteSavedFilePayload,
 } from "./document-types";
 export type {

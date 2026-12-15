@@ -36,7 +36,13 @@ const serializeElement = (element: SvgElement): string => {
   return `<${element.tag}${attributes}>${children.map(serializeElement).join("")}</${element.tag}>`;
 };
 
+const XML_ATTR_ESCAPE_RE = /[&"<>\r\n\t]/;
+
 const escapeAttribute = (value: string) => {
+  if (!XML_ATTR_ESCAPE_RE.test(value)) {
+    return value;
+  }
+
   return value
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")

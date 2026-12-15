@@ -1,7 +1,9 @@
-interface ExportFile {
-  blob: Blob;
-  fileName: string;
-}
+export type ExportFile =
+  | { blob: Blob; fileName: string }
+  | { fileName: string; getBlob: () => Promise<Blob> };
+
+const resolveBlob = (file: ExportFile) =>
+  "blob" in file ? Promise.resolve(file.blob) : file.getBlob();
 
 const getUnusedExportName = async (
   directory: FileSystemDirectoryHandle,
@@ -33,15 +35,28 @@ const writeBrowserExports = async (
   directory: FileSystemDirectoryHandle,
   files: readonly ExportFile[]
 ) => {
-  for (const { blob, fileName } of files) {
-    const name = await getUnusedExportName(directory, fileName);
+  const targets: Array<{ file: ExportFile; handle: FileSystemFileHandle }> = [];
+  for (const file of files) {
+    const name = await getUnusedExportName(directory, file.fileName);
     const handle = await directory.getFileHandle(name, { create: true });
-    await blob.stream().pipeTo(await handle.createWritable());
+    targets.push({ file, handle });
   }
+  await Promise.all(
+    targets.map(async ({ file, handle }) => {
+      const blob = await resolveBlob(file);
+      await blob.stream().pipeTo(await handle.createWritable());
+    })
+  );
 };
 
-const downloadExports = (files: readonly ExportFile[]) => {
-  for (const { blob, fileName } of files) {
+const downloadExports = async (files: readonly ExportFile[]) => {
+  const resolved = await Promise.all(
+    files.map(async (file) => ({
+      blob: await resolveBlob(file),
+      fileName: file.fileName,
+    }))
+  );
+  for (const { blob, fileName } of resolved) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -56,18 +71,26 @@ export const saveExportBatch = async (
 ): Promise<boolean | "downloads"> => {
   const desktopFiles = window.electron?.documentFiles;
   if (desktopFiles) {
-    return desktopFiles.saveExportBatch(
-      await Promise.all(
-        files.map(async ({ blob, fileName }) => ({
-          contents: await blob.arrayBuffer(),
-          fileName,
-        }))
-      )
+    const directory = await desktopFiles.chooseExportDirectory(
+      files.map(({ fileName }) => fileName)
     );
+    if (!directory) {
+      return false;
+    }
+
+    return desktopFiles.writeExportBatch({
+      directory,
+      files: await Promise.all(
+        files.map(async (file) => ({
+          contents: await (await resolveBlob(file)).arrayBuffer(),
+          fileName: file.fileName,
+        }))
+      ),
+    });
   }
 
   if (typeof window.showDirectoryPicker !== "function") {
-    downloadExports(files);
+    await downloadExports(files);
     return "downloads";
   }
 

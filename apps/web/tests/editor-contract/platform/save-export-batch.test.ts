@@ -20,18 +20,47 @@ const files = [
   { blob: new Blob(["<svg/>"]), fileName: "art.svg" },
 ];
 
-test("forwards each browser blob to the desktop batch picker as bytes", async () => {
-  const saveDesktopBatch = mock(async () => false);
+test("chooses the desktop export folder before resolving lazy blobs and writes bytes", async () => {
+  const chooseExportDirectory = mock(async () => "/exports");
+  const writeExportBatch = mock(async () => true);
+  const getBlob = mock(async () => new Blob(["lazy"]));
   stubWindow({
-    electron: { documentFiles: { saveExportBatch: saveDesktopBatch } },
+    electron: {
+      documentFiles: { chooseExportDirectory, writeExportBatch },
+    },
   });
 
-  expect(await saveExportBatch(files)).toBe(false);
-  expect(saveDesktopBatch).toHaveBeenCalledOnce();
-  expect(saveDesktopBatch).toHaveBeenCalledWith([
-    { contents: await files[0].blob.arrayBuffer(), fileName: "art.png" },
-    { contents: await files[1].blob.arrayBuffer(), fileName: "art.svg" },
-  ]);
+  expect(
+    await saveExportBatch([
+      { fileName: "art.png", getBlob },
+      { blob: files[1].blob, fileName: "art.svg" },
+    ])
+  ).toBe(true);
+  expect(chooseExportDirectory).toHaveBeenCalledWith(["art.png", "art.svg"]);
+  expect(getBlob).toHaveBeenCalledOnce();
+  expect(writeExportBatch).toHaveBeenCalledWith({
+    directory: "/exports",
+    files: [
+      { contents: await new Blob(["lazy"]).arrayBuffer(), fileName: "art.png" },
+      { contents: await files[1].blob.arrayBuffer(), fileName: "art.svg" },
+    ],
+  });
+});
+
+test("cancelling the desktop export folder picker skips resolving lazy blobs", async () => {
+  const chooseExportDirectory = mock(async () => null);
+  const writeExportBatch = mock(async () => true);
+  const getBlob = mock(async () => new Blob(["never"]));
+  stubWindow({
+    electron: {
+      documentFiles: { chooseExportDirectory, writeExportBatch },
+    },
+  });
+
+  expect(await saveExportBatch([{ fileName: "art.png", getBlob }])).toBe(false);
+  expect(chooseExportDirectory).toHaveBeenCalledWith(["art.png"]);
+  expect(getBlob).not.toHaveBeenCalled();
+  expect(writeExportBatch).not.toHaveBeenCalled();
 });
 
 test("cancelling the browser folder picker returns false", async () => {
