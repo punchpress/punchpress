@@ -29,7 +29,7 @@ stacks together; vector child effects route to the parent vector).
 - **Multi-selection:** Matching stacks edit together; mismatched stacks show
   **Mixed** with **Use first**. Each panel edit or scrub commits one undo step.
 - **Intentionally missing:** Radial gradients, on-canvas gradient handles,
-  Offset Path / Outline Stroke, blend modes, dashes, per-character styling.
+  Offset Path / Outline Stroke, dashes, per-character styling.
 
 ## Masks & Clipping
 
@@ -73,3 +73,12 @@ vector). Every mask/clipping command is one undo step.
 - [Appearance stack decision](../decisions/appearance-stack.md)
 - [Mask compositor internals](../internals/mask-compositor.md)
 - [Layers & nodes](layers-and-nodes.md)
+
+## Layer operations
+
+- Layers offers 16 blend modes. Shift with plus or minus cycles them. Shift+Option with M, S, O or N sets Multiply, Screen, Overlay or Normal.
+- On images, slash toggles Lock Alpha. Brush and fills color existing pixels while preserving transparency. Erasing and clearing leave alpha intact.
+- Cmd/Ctrl-click a layer thumbnail to select its content. Add Shift to extend, Alt to subtract or both to intersect. Option-click an eye to isolate and repeat to restore.
+- Drag a mask thumbnail onto another layer to move it. Option-drag copies it. An existing mask of the same kind blocks replacement.
+- Cmd/Ctrl+E merges down or merges selected siblings. Shift+Cmd/Ctrl+E merges visible layers in the active frame. Add Alt to stamp a copy above the originals. Shift+Cmd/Ctrl+C copies the visible composite as PNG, cropped by any pixel selection.
+- Rasterize on the layer menu converts a layer or group to pixels. Export uses Cmd/Ctrl+Alt+Shift+S.

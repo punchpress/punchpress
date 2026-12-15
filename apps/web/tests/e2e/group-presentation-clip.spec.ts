@@ -6,7 +6,7 @@ import {
   readPixel,
   toScreen,
 } from "./helpers/appearance-sweep";
-import { gotoEditor, loadDocument } from "./helpers/editor";
+import { closeLayers, gotoEditor, loadDocument } from "./helpers/editor";
 
 // Artboard clips stay stationary while a group's presentation root moves
 // beneath them, and move with an artboard drag. Content outside an artboard
@@ -154,6 +154,7 @@ for (const dpr of [1, 2]) {
       async ({ page }) => {
         await gotoEditor(page);
         await loadDocument(page, DOCUMENT);
+        await closeLayers(page);
         await centerOn(page, { x: 0, y: 0 }, 1);
 
         const outsideBackground = await pixelAt(page, { x: 600, y: 0 });

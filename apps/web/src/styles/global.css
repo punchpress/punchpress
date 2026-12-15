@@ -804,7 +804,9 @@ textarea,
   --dialog-radius: 12px;
   --dialog-pad: 16px;
   --dialog-title-text: 13px;
-  --layer-row-height: 24px;
+  --layer-row-height: 46px;
+  --layer-preview-width: 28px;
+  --layer-preview-height: 35px;
   --layer-indent: 12px;
   --layer-icon: 14px;
   --toolbar-button: 28px;
@@ -840,6 +842,37 @@ textarea,
   --tab-pill-active-shadow:
     0 0 0 1px --alpha(var(--color-black) / 7%),
     0 1px 2px --alpha(var(--color-black) / 6%);
+}
+
+@container layer (width < 148px) {
+  :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
+    --layer-preview-width: 24px;
+    --layer-preview-height: 30px;
+  }
+}
+
+@container layer (width < 120px) {
+  :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
+    --layer-preview-width: 20px;
+    --layer-preview-height: 25px;
+  }
+}
+
+[data-clipped-layer] + [data-clipped-layer] [data-clip-branch]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0 50%;
+  inset-inline-start: calc(var(--layer-preview-width) / 2);
+  border-inline-start: 1px solid var(--clip-line);
+}
+
+.layer-transparency {
+  background-color: var(--background);
+  background-image: repeating-conic-gradient(
+    --alpha(var(--foreground) / 9%) 0 25%,
+    transparent 0 50%
+  );
+  background-size: 8px 8px;
 }
 
 .export-checkerboard {

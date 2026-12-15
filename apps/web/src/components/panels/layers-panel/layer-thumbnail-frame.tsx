@@ -16,17 +16,26 @@ export const ThumbnailImage = ({
     return null;
   }
 
-  return typeof thumbnail === "string" ? (
-    <img
-      alt=""
-      className="pointer-events-none max-h-full max-w-full object-contain"
-      draggable={false}
-      height={18}
-      src={thumbnail}
-      width={18}
-    />
-  ) : (
-    <ThumbnailCanvas source={thumbnail} />
+  return (
+    <span
+      className={cn(
+        "inline-flex size-full",
+        part === "content" && "layer-transparency"
+      )}
+    >
+      {typeof thumbnail === "string" ? (
+        <img
+          alt=""
+          className="pointer-events-none size-full object-contain"
+          draggable={false}
+          height={35}
+          src={thumbnail}
+          width={28}
+        />
+      ) : (
+        <ThumbnailCanvas source={thumbnail} />
+      )}
+    </span>
   );
 };
 
@@ -46,12 +55,10 @@ const ThumbnailCanvas = ({ source }: { source: HTMLCanvasElement }) => {
 
   return (
     <canvas
-      className="pointer-events-none max-h-full max-w-full object-contain"
+      className="pointer-events-none size-full object-contain"
       ref={ref}
       style={{
         aspectRatio: `${source.width} / ${source.height}`,
-        width: source.width >= source.height ? 18 : "auto",
-        height: source.height > source.width ? 18 : "auto",
       }}
     />
   );
@@ -66,7 +73,8 @@ export const Frame = ({
   return (
     <button
       className={cn(
-        "bg-foreground/8 relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-[2px] border-0 p-0 outline-none",
+        "bg-foreground/8 after:border-foreground/10 relative inline-flex h-(--layer-preview-height) w-(--layer-preview-width) shrink-0 items-center justify-center overflow-hidden rounded-(--chrome-radius) border-0 p-0 outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border",
+        target && "ring-info ring-offset-background ring-2 ring-offset-1",
         className
       )}
       data-edit-target={target ? "" : undefined}
@@ -75,25 +83,9 @@ export const Frame = ({
       {...props}
     >
       {children}
-      {target ? <TargetBrackets /> : null}
     </button>
   );
 };
-
-const TargetBrackets = () => (
-  <svg
-    aria-hidden="true"
-    className="text-foreground pointer-events-none absolute -inset-[3px] size-6"
-    fill="none"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="M1 7V1h6M17 1h6v6M23 17v6h-6M7 23H1v-6"
-      stroke="currentColor"
-      strokeWidth={1.5}
-    />
-  </svg>
-);
 
 export const DisabledCross = () => (
   <svg

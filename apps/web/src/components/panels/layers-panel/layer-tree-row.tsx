@@ -12,8 +12,10 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { toggleClippingAtRowBoundary } from "./clip-boundary-click";
 import { LayerGlyph } from "./layer-glyph";
+import { LayerInspector } from "./layer-inspector";
 import { LayerRowPrimary } from "./layer-row-primary";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
+import { maskDrop } from "./mask-drag";
 import { useLayerRename } from "./use-layer-rename";
 
 const DENSE_LAYER_CHILD_COUNT = 300;
@@ -71,6 +73,8 @@ interface LayerTreeRowProps {
   depth?: number;
   expandedDenseGroupIds: ReadonlySet<string>;
   nodeId: string;
+  inspectorOpen: boolean;
+  onInspect: (nodeId: string | null) => void;
   onToggleCollapse: (
     nodeId: string,
     options?: { defaultCollapsed?: boolean }
@@ -83,6 +87,8 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   depth = 0,
   expandedDenseGroupIds,
   nodeId,
+  inspectorOpen,
+  onInspect,
   onToggleCollapse,
   sortable = true,
 }: LayerTreeRowProps) {
@@ -98,6 +104,9 @@ export const LayerTreeRow = memo(function LayerTreeRow({
       isHovered: state.hoveredNodeId === nodeId,
     };
   }, PERF_SPANS.layerRowSelectorState);
+  const maskState = useEditorValue((e) =>
+    e.appearance.masks.getLayerState(nodeId)
+  );
   const rename = useLayerRename(nodeId, layer?.label);
 
   if (!layer) {
@@ -167,6 +176,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     return (
       <div
         className={cn("w-full", isDragging && "z-20 opacity-35")}
+        data-clipped-layer={maskState?.clip === "clipped" ? "" : undefined}
         ref={setItemRef}
         style={itemStyle}
       >
@@ -190,6 +200,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
             <LayerTreeRowParts.Root
               data-active-layer={layer.isActive ? "true" : undefined}
               data-layer-row-id={nodeId}
+              {...maskDrop(editor, nodeId)}
               depth={depth}
               muted={!layer.isVisible}
               onClickCapture={(event) => {
@@ -217,19 +228,40 @@ export const LayerTreeRow = memo(function LayerTreeRow({
 
               <LayerRowPrimary
                 layer={layer}
+                maskState={maskState}
                 onDoubleClick={handleDoubleClick}
+                onInspect={() => onInspect(nodeId)}
                 onSelect={handleSelect}
                 rename={rename}
               />
 
+              {maskState ? (
+                <LayerInspector
+                  nodeId={nodeId}
+                  label={layer.label}
+                  selected={isHighlighted}
+                  open={inspectorOpen}
+                  onOpenChange={(next) => {
+                    if (next && !layer.isActive) handleSelect();
+                    onInspect(next ? nodeId : null);
+                  }}
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="w-(--field-icon-button) shrink-0"
+                />
+              )}
               <LayerTreeRowParts.Action
+                title="Option-click to isolate or restore visibility"
                 aria-label={layer.visibilityLabel}
                 onClick={(event) => {
                   event.stopPropagation();
-                  editor.nodes.toggleVisibility(nodeId);
+                  if (event.altKey) editor.nodes.solo(nodeId);
+                  else editor.nodes.toggleVisibility(nodeId);
                 }}
                 onPointerDown={(event) => event.stopPropagation()}
-                pinned={!layer.isVisible}
+                pinned
               >
                 <LayerGlyph icon={VisibilityIcon} strokeWidth={1.8} />
               </LayerTreeRowParts.Action>

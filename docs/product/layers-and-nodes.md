@@ -49,17 +49,27 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
   visibility toggle, delete, expand/collapse for containers, and context menus.
 - Vector parent rows expand to show editable child paths; compound vectors show
   their compound menu on the thumbnail slot (clicking the name targets content).
+- Content and mask previews share a portrait frame. The eye at the right edge
+  toggles visibility. A connector joins each clipped layer to its base, and
+  the clipped row names the base when there is space.
+- **Layer controls** open beside the row when you click its sliders button
+  or a mask thumbnail. The popover follows that row as you scroll and closes
+  when the row leaves view, you click outside, or you press Escape. The blue
+  outline marks the editing target. Choose Pixels (Content on other layers)
+  for opacity, or a mask for density, inversion and visibility. Image layers
+  also offer Alpha lock on Pixels. The Alpha locked label below the layer name shows
+  which layers have locked transparency and lets you unlock them directly.
 - **Mask & clipping gestures** (thumbnails redraw when idle so painting never
   stalls):
 
-| Gesture                         | Action                                                        |
-| ------------------------------- | ------------------------------------------------------------- |
-| Click content thumbnail         | Select layer and target content                               |
-| Click mask thumbnail            | Target mask for editing (corner brackets show active target)  |
-| Shift-click mask thumbnail      | Disable or enable mask (red X when disabled)                  |
-| Alt-click layer mask thumbnail  | Toggle mask-only grayscale view                               |
-| Click chain icon                | Link or unlink mask                                           |
-| Alt-click boundary between rows | Clip or release upper row (clip arrow + underlined base name) |
+| Gesture                         | Action                                                  |
+| ------------------------------- | ------------------------------------------------------- |
+| Click content thumbnail         | Select layer and target content                         |
+| Click mask thumbnail            | Target the mask and open its controls beside the row    |
+| Shift-click mask thumbnail      | Disable or enable mask (red X when disabled)            |
+| Alt-click layer mask thumbnail  | Toggle mask-only grayscale view                         |
+| Click chain in layer controls   | Link or unlink mask                                     |
+| Alt-click boundary between rows | Clip or release upper row (nested above its named base) |
 
 ## Related
 

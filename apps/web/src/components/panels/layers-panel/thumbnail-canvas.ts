@@ -1,4 +1,5 @@
-const THUMBNAIL_PX = 36;
+const PREVIEW_WIDTH_PX = 56;
+const PREVIEW_HEIGHT_PX = 70;
 
 export interface ThumbnailSize {
   height: number;
@@ -6,7 +7,10 @@ export interface ThumbnailSize {
 }
 
 export const fitThumbnail = (width: number, height: number): ThumbnailSize => {
-  const scale = THUMBNAIL_PX / Math.max(width, height, 1);
+  const scale = Math.min(
+    PREVIEW_WIDTH_PX / Math.max(1, width),
+    PREVIEW_HEIGHT_PX / Math.max(1, height)
+  );
 
   return {
     height: Math.max(1, Math.round(height * scale)),

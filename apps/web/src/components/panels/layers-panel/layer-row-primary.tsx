@@ -4,13 +4,17 @@ import { getCompoundVectorOperationTarget } from "@/lib/vector-compound-operatio
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { LayerCompoundOperationMenu } from "./layer-compound-operation-menu";
+import { AlphaLockIndicator } from "./layer-inspector";
 import { LayerNodeIcon } from "./layer-node-icon";
-import { LayerRowThumbnails } from "./layer-row-thumbnails";
+import {
+  LayerRowThumbnails,
+  type LayerMaskState,
+} from "./layer-row-thumbnails";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 import type { useLayerRename } from "./use-layer-rename";
 
 const PRIMARY_CLASS_NAME =
-  "flex h-full min-w-0 flex-1 items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit outline-none";
+  "flex h-full min-w-0 flex-1 items-center gap-2 border-0 bg-transparent p-0 text-left text-inherit outline-none";
 
 interface LayerRowPrimaryProps {
   layer: {
@@ -19,16 +23,20 @@ interface LayerRowPrimaryProps {
     isGroup: boolean;
     isSelected: boolean;
     label: string;
-    node: { id: string; type: string };
+    node: { id: string; type: string; alphaLocked?: boolean };
   };
+  maskState: LayerMaskState;
   onDoubleClick: () => void;
+  onInspect: () => void;
   onSelect: (event?: { shiftKey: boolean }) => void;
   rename: ReturnType<typeof useLayerRename>;
 }
 
 export const LayerRowPrimary = ({
   layer,
+  maskState,
   onDoubleClick,
+  onInspect,
   onSelect,
   rename,
 }: LayerRowPrimaryProps) => {
@@ -37,8 +45,9 @@ export const LayerRowPrimary = ({
   const hasCompoundMenu = useEditorValue((editor) => {
     return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
   });
-  const maskState = useEditorValue((editor) =>
-    editor.appearance.masks.getLayerState(nodeId)
+  const baseId = maskState?.clipBaseId;
+  const baseLabel = useEditorValue((e) =>
+    baseId ? e.nodes.getLayerRow(baseId)?.label : null
   );
   const clip = maskState?.clip ?? null;
   const icon = (
@@ -77,20 +86,54 @@ export const LayerRowPrimary = ({
   }
 
   const label = (
-    <button className={PRIMARY_CLASS_NAME} type="button" {...selectButtonProps}>
-      <LayerTreeRowParts.Label
-        className={cn(clip === "base" && "underline underline-offset-2")}
-        data-clip-base={clip === "base" ? "" : undefined}
+    <div className="@container/name flex h-full min-w-0 flex-1 flex-col items-start justify-center">
+      <button
+        className={cn(
+          PRIMARY_CLASS_NAME,
+          layer.node.alphaLocked && "h-auto flex-none",
+          "w-full flex-col items-start justify-center gap-0 leading-4"
+        )}
+        type="button"
+        {...selectButtonProps}
       >
-        {layer.label}
-      </LayerTreeRowParts.Label>
-    </button>
+        <LayerTreeRowParts.Label
+          className="max-w-full"
+          data-clip-base={clip === "base" ? "" : undefined}
+        >
+          {layer.label}
+        </LayerTreeRowParts.Label>
+        {baseLabel && !layer.node.alphaLocked && (
+          <span
+            className="text-foreground/70 max-w-full truncate text-(length:--chrome-text-sm) @max-[38px]/name:hidden"
+            title={`Clipped to ${baseLabel}`}
+          >
+            Clipped
+            <span className="@max-[78px]/name:sr-only"> to {baseLabel}</span>
+          </span>
+        )}
+      </button>
+      {layer.node.alphaLocked && <AlphaLockIndicator nodeId={nodeId} />}
+    </div>
   );
 
   return (
     <LayerRowThumbnails.Root nodeId={nodeId} state={maskState}>
-      <div className={PRIMARY_CLASS_NAME}>
-        <LayerRowThumbnails.ClipArrow />
+      <div
+        className={cn(
+          PRIMARY_CLASS_NAME,
+          "@container/layer",
+          maskState?.mask && maskState.vectorMask && "gap-1.5",
+          clip === "base" && "relative"
+        )}
+      >
+        {clip === "base" && (
+          <span
+            aria-hidden="true"
+            data-clip-stem=""
+            className="bg-foreground/32 absolute start-[calc(var(--layer-preview-width)/2)] top-0 h-[calc((var(--layer-row-height)-var(--layer-preview-height))/2)] w-px"
+          />
+        )}
+        <LayerRowThumbnails.ClipBranch />
         {hasCompoundMenu ? (
           <LayerTreeRowParts.Icon aria-hidden={undefined}>
             <LayerCompoundOperationMenu
@@ -109,8 +152,8 @@ export const LayerRowPrimary = ({
             {showsIcon ? icon : undefined}
           </LayerRowThumbnails.Content>
         )}
-        <LayerRowThumbnails.Masks />
         {label}
+        <LayerRowThumbnails.Masks onInspect={onInspect} />
       </div>
     </LayerRowThumbnails.Root>
   );

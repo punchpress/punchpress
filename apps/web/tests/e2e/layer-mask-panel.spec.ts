@@ -70,6 +70,24 @@ test(
       .toEqual([0, 0, 0, 255]);
     expect((await readNode(page, "top"))?.mask?.outside).toBe(0);
 
+    await maskThumbnail.click();
+    const controls = page.getByRole("dialog", { name: /Layer controls for/ });
+    await expect(
+      controls.getByRole("button", { name: "Mask", exact: true })
+    ).toHaveAttribute("aria-pressed", "true");
+    await controls.getByRole("button", { name: "Unlink layer mask" }).click();
+    expect((await readNode(page, "top"))?.mask?.linked).toBe(false);
+    await controls.getByRole("button", { name: "Content" }).click();
+    await expect(maskThumbnail).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await expect(controls).toBeHidden();
+    await row(page, "top")
+      .getByRole("button", { name: "Layer controls", exact: true })
+      .click();
+    await expect(controls).toBeVisible();
+    await page.mouse.click(650, 400);
+    await expect(controls).toBeHidden();
+
     await maskThumbnail.click({ modifiers: ["Shift"] });
     await expect(maskThumbnail).toHaveAttribute("data-mask-disabled", "");
     expect((await readNode(page, "top"))?.mask?.enabled).toBe(false);
@@ -85,7 +103,7 @@ test(
     await page.keyboard.press("ControlOrMeta+Alt+KeyG");
     expect((await readNode(page, "top"))?.clipped).toBe(true);
     await expect(
-      row(page, "top").locator("[data-layer-clip-arrow]")
+      row(page, "top").getByTitle("Clipped to Polygon 1")
     ).toBeVisible();
     await expect(row(page, "base").locator("[data-clip-base]")).toBeVisible();
 

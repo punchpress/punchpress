@@ -22,7 +22,9 @@ const LayerTreeRowRoot = ({
   return (
     <div
       className={cn(
-        "group/layer-row box-border flex h-(--layer-row-height) w-full min-w-0 items-center gap-1 overflow-hidden rounded-(--chrome-radius) pe-[calc((var(--layer-row-height)-var(--field-icon-button))/2)] text-(length:--chrome-text-sm)",
+        "group/layer-row box-border flex h-(--layer-row-height) w-full min-w-0 items-center gap-1 overflow-hidden rounded-[6px] pe-1 text-(length:--chrome-text)",
+        depth > 0 &&
+          "before:bg-foreground/12 relative before:pointer-events-none before:absolute before:inset-y-0 before:start-[calc(var(--field-gap)+var(--layer-indent)/2)] before:w-px",
         state === "selected" &&
           "bg-(--pane-selected) text-(--pane-selected-foreground) hover:bg-(--pane-selected-hover)",
         state === "hovered" && "bg-(--pane-hover)",
@@ -90,7 +92,7 @@ const LayerTreeRowLabel = ({
   return (
     <span
       className={cn(
-        "group-data-muted/layer-row:text-foreground/55 min-w-0 truncate font-[450] whitespace-nowrap",
+        "group-data-muted/layer-row:text-foreground/55 min-w-0 truncate font-[450] whitespace-nowrap group-data-selected/layer-row:font-semibold",
         className
       )}
       {...props}
@@ -106,7 +108,7 @@ const LayerTreeRowAction = ({
   return (
     <Button
       className={cn(
-        "text-foreground/42 hover:text-foreground ms-auto",
+        "text-foreground/65 hover:text-foreground ms-auto [&_svg]:size-4",
         !pinned &&
           "opacity-0 group-hover/layer-row:opacity-100 focus-visible:opacity-100",
         className

@@ -60,7 +60,7 @@
 }
 
 .pp-container {
-  --layers-width: 204px;
+  --layers-width: clamp(212px, 18cqw, 260px);
 }
 
 .studio-inspector {
@@ -122,7 +122,6 @@
 }
 @container pp-studio (width < 960px) {
   [data-designer-content] {
-    --layers-width: 175px;
     --pane-width: 226px;
     --pane-inset: 7px;
   }

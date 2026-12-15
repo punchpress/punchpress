@@ -1,12 +1,11 @@
 import type { Editor } from "@punchpress/engine";
 import { createContext, useContext } from "react";
-import { LinkIcon } from "@/components/icons/editing";
-import { IndentIcon } from "@/components/icons/navigation";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
+import { maskDrag } from "./mask-drag";
 
-type LayerMaskState = ReturnType<
+export type LayerMaskState = ReturnType<
   Editor["appearance"]["masks"]["getLayerState"]
 >;
 
@@ -31,20 +30,15 @@ const Root = ({
   </RowContext.Provider>
 );
 
-const ClipArrow = () => {
-  const clip = useRow().state?.clip;
-
-  if (clip !== "clipped") {
-    return null;
-  }
-
+const ClipBranch = () => {
+  if (useRow().state?.clip !== "clipped") return null;
   return (
     <span
       aria-hidden="true"
-      className="text-foreground/50 inline-flex w-(--layer-indent) shrink-0 items-center justify-center"
-      data-layer-clip-arrow=""
+      data-clip-branch=""
+      className="relative h-full w-6 shrink-0 [--clip-line:color-mix(in_srgb,var(--foreground)_32%,transparent)] @max-[148px]/layer:w-5"
     >
-      <IndentIcon className="size-3" strokeWidth={1.8} />
+      <span className="absolute start-[calc(var(--layer-preview-width)/2)] end-0 top-1/2 bottom-0 rounded-ss-[6px] border-s border-t border-(--clip-line)" />
     </span>
   );
 };
@@ -69,11 +63,16 @@ const Content = ({
       aria-label="Layer content"
       className={cn(
         children &&
-          "text-foreground/58 group-data-muted/layer-row:text-foreground/34 bg-transparent"
+          "text-foreground/58 group-data-muted/layer-row:text-foreground/34 bg-transparent after:hidden"
       )}
+      title="Cmd/Ctrl-click to select transparency · Shift adds · Option subtracts"
       data-layer-thumbnail="content"
       onClick={(event) => {
         event.stopPropagation();
+        if (event.metaKey || event.ctrlKey) {
+          void editor.nodes.loadTransparency(nodeId, event);
+          return;
+        }
         onSelect(event);
 
         if (!event.shiftKey) {
@@ -88,32 +87,16 @@ const Content = ({
   );
 };
 
-const Masks = () => {
+const Masks = ({ onInspect }: { onInspect: () => void }) => {
   const { state } = useRow();
-
-  if (!(state?.mask || state?.vectorMask)) {
-    return null;
-  }
-
   return (
     <>
-      {state.mask ? (
-        <>
-          <Chain linked={state.maskLinked} part="mask" />
-          <MaskThumbnail />
-        </>
-      ) : null}
-      {state.vectorMask ? (
-        <>
-          <Chain linked={state.vectorMaskLinked} part="vectorMask" />
-          <VectorMaskThumbnail />
-        </>
-      ) : null}
+      {state?.mask && <MaskThumbnail onInspect={onInspect} />}
+      {state?.vectorMask && <VectorMaskThumbnail onInspect={onInspect} />}
     </>
   );
 };
-
-const MaskThumbnail = () => {
+const MaskThumbnail = ({ onInspect }: { onInspect: () => void }) => {
   const editor = useEditor();
   const { nodeId, state } = useRow();
   const disabled = state?.mask === "disabled";
@@ -124,6 +107,7 @@ const MaskThumbnail = () => {
       aria-label={disabled ? "Layer mask (disabled)" : "Layer mask"}
       aria-pressed={state?.editPart === "mask"}
       className={cn(viewed && "ring-foreground/70 ring-1")}
+      {...maskDrag(nodeId, "mask")}
       data-layer-thumbnail="mask"
       data-mask-disabled={disabled ? "" : undefined}
       data-mask-viewed={viewed ? "" : undefined}
@@ -147,6 +131,8 @@ const MaskThumbnail = () => {
 
         if (event.altKey) {
           editor.appearance.masks.view(viewed ? null : nodeId);
+        } else {
+          onInspect();
         }
       }}
       target={state?.editPart === "mask"}
@@ -157,7 +143,7 @@ const MaskThumbnail = () => {
   );
 };
 
-const VectorMaskThumbnail = () => {
+const VectorMaskThumbnail = ({ onInspect }: { onInspect: () => void }) => {
   const editor = useEditor();
   const { nodeId, state } = useRow();
   const disabled = state?.vectorMask === "disabled";
@@ -166,6 +152,7 @@ const VectorMaskThumbnail = () => {
     <Frame
       aria-label={disabled ? "Vector mask (disabled)" : "Vector mask"}
       aria-pressed={state?.editPart === "vectorMask"}
+      {...maskDrag(nodeId, "vectorMask")}
       data-layer-thumbnail="vector-mask"
       data-mask-disabled={disabled ? "" : undefined}
       onClick={(event) => {
@@ -177,6 +164,7 @@ const VectorMaskThumbnail = () => {
         }
 
         editor.appearance.masks.edit("vectorMask", nodeId);
+        if (!(event.metaKey || event.ctrlKey || event.altKey)) onInspect();
       }}
       target={state?.editPart === "vectorMask"}
     >
@@ -186,46 +174,8 @@ const VectorMaskThumbnail = () => {
   );
 };
 
-const Chain = ({
-  linked,
-  part,
-}: {
-  linked: boolean;
-  part: "mask" | "vectorMask";
-}) => {
-  const editor = useEditor();
-  const { nodeId } = useRow();
-  const noun = part === "mask" ? "layer mask" : "vector mask";
-
-  return (
-    <button
-      aria-label={linked ? `Unlink ${noun}` : `Link ${noun}`}
-      aria-pressed={linked}
-      className="text-foreground/55 inline-flex h-full w-2.5 shrink-0 items-center justify-center outline-none"
-      data-mask-link={part}
-      onClick={(event) => {
-        event.stopPropagation();
-        const patch = { linked: !linked };
-
-        if (part === "mask") {
-          editor.appearance.masks.set(patch, nodeId);
-        } else {
-          editor.appearance.masks.setVector(patch, nodeId);
-        }
-      }}
-      tabIndex={-1}
-      type="button"
-    >
-      <LinkIcon
-        className={cn("size-2.5 -rotate-45", !linked && "opacity-0")}
-        strokeWidth={2}
-      />
-    </button>
-  );
-};
-
 export const LayerRowThumbnails = {
-  ClipArrow,
+  ClipBranch,
   Root,
   Content,
   Masks,

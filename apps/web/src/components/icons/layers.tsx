@@ -1,4 +1,10 @@
 import { glyph } from "./icon";
+export const LayerOpacityIcon = glyph(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z" />
+  </>
+);
 export const LayersIcon = glyph(
   <path d="M3 8q-2-1 0-2l8-4q1-.5 2 0l8 4q2 1 0 2l-8 4q-1 .5-2 0ZM3 12l8 4q1 .5 2 0l8-4M3 16l8 4q1 .5 2 0l8-4" />
 );

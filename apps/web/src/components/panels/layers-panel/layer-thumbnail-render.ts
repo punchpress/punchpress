@@ -42,16 +42,29 @@ const renderMaskThumbnail = (editor: Editor, nodeId: string) => {
   const size = fitThumbnail(frame.width, frame.height);
   const image = new ImageData(size.width, size.height);
 
-  for (let row = 0; row < size.height; row += 1) {
-    const y = Math.floor(frame.y + ((row + 0.5) * frame.height) / size.height);
-
-    for (let column = 0; column < size.width; column += 1) {
-      const x = Math.floor(
-        frame.x + ((column + 0.5) * frame.width) / size.width
+  const pixelWidth = frame.width / size.width;
+  const pixelHeight = frame.height / size.height;
+  const samplesX = Math.min(4, Math.max(1, Math.ceil(pixelWidth)));
+  const samplesY = Math.min(4, Math.max(1, Math.ceil(pixelHeight)));
+  const readPixel = (column: number, row: number) => {
+    if (!plane) return mask.outside;
+    let total = 0;
+    for (let dy = 0; dy < samplesY; dy++) {
+      const y = Math.floor(
+        frame.y + (row + (dy + 0.5) / samplesY) * pixelHeight
       );
-      const value = plane
-        ? samplePlane(plane, x, y, mask.outside)
-        : mask.outside;
+      for (let dx = 0; dx < samplesX; dx++) {
+        const x = Math.floor(
+          frame.x + (column + (dx + 0.5) / samplesX) * pixelWidth
+        );
+        total += samplePlane(plane, x, y, mask.outside);
+      }
+    }
+    return total / (samplesX * samplesY);
+  };
+  for (let row = 0; row < size.height; row++) {
+    for (let column = 0; column < size.width; column++) {
+      const value = readPixel(column, row);
       const offset = (row * size.width + column) * 4;
 
       image.data[offset] = value;

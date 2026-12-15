@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const Popover = BasePopoverPrimitive.Root;
 const PopoverTrigger = BasePopoverPrimitive.Trigger;
+const PopoverArrow = BasePopoverPrimitive.Arrow;
 
 type PopoverContentProps = BasePopoverPrimitive.Popup.Props &
   Pick<
@@ -70,4 +71,4 @@ function PopoverTitle({
   );
 }
 
-export { Popover, PopoverContent, PopoverTitle, PopoverTrigger };
+export { Popover, PopoverArrow, PopoverContent, PopoverTitle, PopoverTrigger };
