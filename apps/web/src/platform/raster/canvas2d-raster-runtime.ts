@@ -10,10 +10,12 @@ import {
   type Canvas2dRasterPresentation,
   getCanvas2dRasterDisplay,
 } from "./canvas2d-raster-display";
+import { unionRects } from "./canvas2d-raster-patches";
 import type {
   Canvas2dRasterRuntime,
   CreateSurfaceRecordInput,
   SurfaceRecord,
+  RasterBox,
 } from "./canvas2d-raster-runtime-types";
 import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
 import { getSurfaceKey, prepareSurface } from "./canvas2d-surface-lifecycle";
@@ -50,13 +52,15 @@ export const createCanvas2dRasterRuntime = (
       listener();
     }
   };
-  const markPixelsMutated = (targetId: string) => {
+  const markPixelsMutated = (targetId: string, region: RasterBox) => {
     const record = records.get(targetId);
 
     if (!record) {
       return;
     }
 
+    if (record.contentPixels)
+      record.contentPixels = unionRects(record.contentPixels, region);
     record.pixelVersion += 1;
     record.cachedSnapshot = null;
     record.pendingSnapshot = null;
@@ -67,7 +71,7 @@ export const createCanvas2dRasterRuntime = (
       capabilities,
       () => notifyPresentation(targetId),
       brushTipCache,
-      () => markPixelsMutated(targetId)
+      (region) => markPixelsMutated(targetId, region)
     );
   const publishRecord = (targetId: string, record: SurfaceRecord) => {
     records.set(targetId, record);
@@ -168,7 +172,7 @@ export const createCanvas2dRasterRuntime = (
         capabilities,
         brushTipCache,
         () => notifyPresentation(input.id),
-        () => markPixelsMutated(input.id)
+        (region) => markPixelsMutated(input.id, region)
       ).then((record) => {
         if (pending.get(input.id)?.key === key) {
           records.set(input.id, record);
@@ -249,7 +253,7 @@ export const createCanvas2dRasterRuntime = (
 
       return record.surface;
     },
-    snapshotSurfaceAsync: async (targetId, region, sourceBounds) => {
+    snapshotSurfaceAsync: async (targetId, region, sourceBounds, purpose) => {
       const record = records.get(targetId);
 
       if (!record) {
@@ -257,6 +261,7 @@ export const createCanvas2dRasterRuntime = (
       }
 
       return await snapshotSurfaceRecordAsync({
+        pixels: purpose === "document" ? record.contentPixels : undefined,
         capabilities,
         record,
         region,

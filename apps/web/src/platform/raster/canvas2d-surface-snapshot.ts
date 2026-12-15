@@ -9,7 +9,7 @@ import {
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
 import { getCanvas2dRasterDisplay } from "./canvas2d-raster-display";
-import type { SurfaceRecord } from "./canvas2d-raster-runtime-types";
+import type { RasterBox, SurfaceRecord } from "./canvas2d-raster-runtime-types";
 
 export const getPerfNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
@@ -25,9 +25,9 @@ const restoreCommittedPixels = ({
   height: number;
   patches: readonly {
     canvas: HTMLCanvasElement;
-    region: { height: number; width: number; x: number; y: number };
+    region: RasterBox;
   }[];
-  source: { height: number; width: number; x: number; y: number };
+  source: RasterBox;
   width: number;
 }) => {
   const scaleX = width / source.width;
@@ -77,22 +77,33 @@ const restoreCommittedPixels = ({
 export const snapshotSurfaceRecordAsync = async ({
   capabilities,
   record,
-  region,
+  pixels,
+  region: requested,
   sourceBounds,
 }: {
   capabilities: Canvas2dRasterCapabilities;
   record: SurfaceRecord;
-  region: { height: number; width: number; x: number; y: number };
-  sourceBounds?: { height: number; width: number; x: number; y: number };
+  pixels?: RasterBox;
+  region: RasterBox;
+  sourceBounds?: RasterBox;
 }) => {
   const presentation = record.presentation;
   const display = getCanvas2dRasterDisplay(presentation, sourceBounds);
   const scaleX = presentation.canvas.width / display.width;
   const scaleY = presentation.canvas.height / display.height;
-  const width = Math.max(1, Math.ceil(region.width * scaleX));
-  const height = Math.max(1, Math.ceil(region.height * scaleY));
-  const sourceX = (region.x - display.x) * scaleX;
-  const sourceY = (region.y - display.y) * scaleY;
+  const region = pixels
+    ? {
+        x: display.x + pixels.x / scaleX,
+        y: display.y + pixels.y / scaleY,
+        width: pixels.width / scaleX,
+        height: pixels.height / scaleY,
+      }
+    : requested;
+  const width = pixels?.width ?? Math.max(1, Math.ceil(region.width * scaleX));
+  const height =
+    pixels?.height ?? Math.max(1, Math.ceil(region.height * scaleY));
+  const sourceX = pixels?.x ?? (region.x - display.x) * scaleX;
+  const sourceY = pixels?.y ?? (region.y - display.y) * scaleY;
   const isFullSurface =
     sourceX === 0 &&
     sourceY === 0 &&
@@ -100,7 +111,7 @@ export const snapshotSurfaceRecordAsync = async ({
     height === presentation.canvas.height;
   const uncommittedPatches = record.surface.getUncommittedPatches();
   const pixelVersionAtStart = record.pixelVersion;
-  const cacheKey = `${pixelVersionAtStart}:${sourceX}:${sourceY}:${width}:${height}:${region.width}:${region.height}`;
+  const cacheKey = `${pixelVersionAtStart}:${sourceX}:${sourceY}:${width}:${height}:${region.x}:${region.y}:${region.width}:${region.height}:${Boolean(pixels)}`;
 
   if (uncommittedPatches.length === 0) {
     if (record.cachedSnapshot?.key === cacheKey) {
@@ -155,6 +166,7 @@ export const snapshotSurfaceRecordAsync = async ({
     });
 
     const result = {
+      ...(pixels ? { bounds: region } : {}),
       height: region.height,
       pixelHeight: height,
       pixelWidth: width,

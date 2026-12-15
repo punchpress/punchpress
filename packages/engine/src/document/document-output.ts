@@ -16,7 +16,6 @@ const getNow = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();
 
 export interface GetOutputNodesOptions {
-  preserveOriginalImages?: boolean;
   skipHiddenAssets?: boolean;
 }
 
@@ -77,12 +76,11 @@ export const getOutputNodes = async (
       }
 
       if (
-        options.preserveOriginalImages &&
         node.src?.startsWith("data:") &&
         editor.rasterSurface?.hasOriginalPixels?.(node.id, node.src)
       )
         return node;
-      const snapshot = await snapshotRasterNode(editor, node);
+      const snapshot = await snapshotRasterNode(editor, node, "document");
 
       if (!snapshot) {
         return node;
@@ -124,16 +122,13 @@ const getCommentRecords = (snapshot: PunchSnapshot): PunchRecord[] => {
   );
 };
 
-export const getExportDocumentAsync = async (
-  editor: Editor,
-  options: GetOutputNodesOptions = {}
-) => {
+export const getExportDocumentAsync = async (editor: Editor) => {
   if (editor.tools.textEditing.nodeId) {
     editor.tools.textEditing.finalize();
   }
 
   await editor.rasterCheckpoints.flush();
-  const nodes = await getOutputNodes(editor, undefined, options);
+  const nodes = await getOutputNodes(editor);
   const snapshot = getSnapshotWithNodes(editor, nodes);
 
   return {

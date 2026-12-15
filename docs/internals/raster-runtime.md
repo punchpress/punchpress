@@ -37,7 +37,11 @@ off-plane distance; outside-only gestures allocate nothing):
 | Eraser without a writable Raster                | Disabled no-op (never creates or expands content).                                   |
 
 - Imported PNG/JPEG assets decode at orientation-corrected natural integer
-  dimensions; edited payloads save as one alpha-capable PNG.
+  dimensions. Display allocates the source plane first. Brush expands the
+  surface to the writable frame when needed, retaining off-frame pixels.
+  File output tracks the source and committed dirty rectangles in pixel
+  coordinates to omit unused editing space without reading back the canvas.
+  Collaboration checkpoints keep the full surface for in-place adoption.
 - A Frame child derives its writable plane and clip polygon from the owning
   Frame even when visible content bounds are tight; imported Frame children
   also retain source pixels outside the Frame so live transforms can reveal

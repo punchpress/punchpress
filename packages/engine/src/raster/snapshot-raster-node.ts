@@ -1,5 +1,5 @@
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
-import type { RasterRect } from "./contracts";
+import type { RasterRect, RasterSurfaceResolver } from "./contracts";
 
 export interface RasterNodeSnapshot {
   bounds: RasterRect;
@@ -10,23 +10,13 @@ export interface RasterNodeSnapshot {
 
 export const snapshotRasterNode = async (
   editor: {
-    rasterSurface?: {
-      getSurfaceGeometry?: (
-        nodeId: string,
-        sourceBounds: RasterRect
-      ) => { bounds?: RasterRect } | null | undefined;
-      snapshotSurfaceAsync?: (
-        nodeId: string,
-        bounds: RasterRect,
-        sourceBounds: RasterRect
-      ) => Promise<{
-        pixelHeight: number;
-        pixelWidth: number;
-        src: string;
-      } | null>;
-    } | null;
+    rasterSurface?: Pick<
+      RasterSurfaceResolver,
+      "getSurfaceGeometry" | "snapshotSurfaceAsync"
+    > | null;
   },
-  node: ImageNodeDocument
+  node: ImageNodeDocument,
+  purpose: "document" | "checkpoint"
 ): Promise<RasterNodeSnapshot | null> => {
   const sourceBounds = {
     height: node.baseHeight ?? node.height,
@@ -40,12 +30,13 @@ export const snapshotRasterNode = async (
   const snapshot = await editor.rasterSurface?.snapshotSurfaceAsync?.(
     node.id,
     bounds,
-    sourceBounds
+    sourceBounds,
+    purpose
   );
 
   return snapshot
     ? {
-        bounds,
+        bounds: snapshot.bounds ?? bounds,
         pixelHeight: snapshot.pixelHeight,
         pixelWidth: snapshot.pixelWidth,
         src: snapshot.src,

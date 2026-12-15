@@ -1,4 +1,5 @@
 import { PERF_SPANS, recordPerfSpan } from "@punchpress/engine";
+import { getPixelRegion, getSurfaceToPixels } from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
@@ -111,6 +112,9 @@ export const createCanvas2dSurfaceMutations = ({
       sourceBounds,
       targetId,
     });
+    afterRecord.contentPixels =
+      getPixelRegion(getSurfaceToPixels(canvas, bounds), display, canvas) ??
+      undefined;
     const patch = createSwapPatch(targetId, beforeRecord, afterRecord);
 
     patch.redo();
@@ -215,6 +219,7 @@ export const createCanvas2dSurfaceMutations = ({
 
     const patch = createSwapPatch(targetId, beforeRecord, {
       ...beforeRecord,
+      contentPixels: undefined,
       cachedSnapshot: null,
       pendingSnapshot: null,
       pixelVersion: beforeRecord.pixelVersion + 1,

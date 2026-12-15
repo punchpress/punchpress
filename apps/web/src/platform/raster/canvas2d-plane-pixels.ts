@@ -1,6 +1,7 @@
 import {
   invertMatrix,
   multiplyMatrix,
+  type RasterDirtyRegion,
   type RasterMatrix,
   type RasterPlaneMask,
   type RasterSurfaceResolver,
@@ -38,7 +39,7 @@ export const createCanvas2dPlanePixels = ({
   capabilities: Canvas2dRasterCapabilities;
   getRecord: (targetId: string) => ResidentRecord | undefined;
   notifyPresentation: (targetId: string) => void;
-  onPixelsMutated?: (targetId: string) => void;
+  onPixelsMutated?: (targetId: string, region: RasterDirtyRegion) => void;
 }): PlanePixelAccess => {
   const getIdleRecord = (targetId: string) => {
     const record = getRecord(targetId);
@@ -152,11 +153,11 @@ export const createCanvas2dPlanePixels = ({
       });
       const apply = (patch: ReturnType<typeof captureRasterPatch>) => {
         applyRasterPatches(context, [patch]);
-        onPixelsMutated?.(targetId);
+        onPixelsMutated?.(targetId, region);
         notifyPresentation(targetId);
       };
 
-      onPixelsMutated?.(targetId);
+      onPixelsMutated?.(targetId, region);
       notifyPresentation(targetId);
       return { redo: () => apply(after), undo: () => apply(before) };
     },

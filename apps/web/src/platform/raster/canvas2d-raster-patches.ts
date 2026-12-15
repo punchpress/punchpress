@@ -16,16 +16,16 @@ export const createStrokePatch = (
     before,
   }: { after: Canvas2dRasterPatch; before: Canvas2dRasterPatch },
   notifyPresentationChanged: () => void,
-  onPixelsMutated: () => void
+  onPixelsMutated: (region: RasterDirtyRegion) => void
 ) => ({
   redo: () => {
     applyRasterPatches(context, [after]);
-    onPixelsMutated();
+    onPixelsMutated(after.region);
     notifyPresentationChanged();
   },
   undo: () => {
     applyRasterPatches(context, [before]);
-    onPixelsMutated();
+    onPixelsMutated(after.region);
     notifyPresentationChanged();
   },
 });

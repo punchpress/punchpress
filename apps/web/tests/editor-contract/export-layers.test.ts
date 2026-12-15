@@ -137,16 +137,9 @@ test("exportLayers skips snapshotting hidden raster layers while preserving hidd
   } as never;
 
   const result = await editor.document.exportLayers(["f"]);
-  expect(snapshotSurfaceAsync).toHaveBeenCalledWith(
-    "visible-img",
-    expect.anything(),
-    expect.anything()
-  );
-  expect(snapshotSurfaceAsync).not.toHaveBeenCalledWith(
-    "hidden-img",
-    expect.anything(),
-    expect.anything()
-  );
+  const sampled = snapshotSurfaceAsync.mock.calls.map(([id]) => id);
+  expect(sampled).toContain("visible-img");
+  expect(sampled).not.toContain("hidden-img");
   expect(result.svg).toContain("snap-visible-img");
   expect(result.svg).not.toContain("base64,hidden");
   expect(result.svg).not.toContain("snap-clipped-img");

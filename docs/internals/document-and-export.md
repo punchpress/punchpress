@@ -26,6 +26,11 @@ read_when:
 6. Save captures a history checkpoint before async serialization (including resident raster pixels) and marks that checkpoint saved only on success for the same editor; edits made mid-save remain dirty.
 7. `editor.getSnapshot()` / `loadSnapshot()` cover the `main` lane only (leaving comments untouched).
 
+Editable saves and exports reuse the original embedded JPEG or PNG while
+its pixels are unchanged. A painted layer encodes as PNG with its retained
+source and edited regions positioned in layer coordinates. Moving a layer
+does not require a new encoding.
+
 ## Clipboard Ownership
 
 - Browser/React captures clipboard events while focused outside text inputs; engine clipboard actions interpret payloads (PunchPress-owned editable payloads beat generic representations), mint fresh node ids on every paste, and step repeated same-document paste offsets into visible canvas space.

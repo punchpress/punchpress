@@ -50,7 +50,7 @@ export const createCanvas2dRasterSurface = (
   brushTipCache: Canvas2dBrushTipCache = createCanvas2dBrushTipCache(
     capabilities
   ),
-  onPixelsMutated: () => void = () => undefined
+  onPixelsMutated: (region: RasterDirtyRegion) => void = () => undefined
 ): Canvas2dRasterSurface => {
   let uncommittedPatches: readonly Canvas2dRasterPatch[] = [];
 
@@ -81,7 +81,7 @@ const createCanvas2dRasterSurfaceSession = (
   notifyPresentationChanged: () => void,
   brushTipCache: Canvas2dBrushTipCache,
   setUncommittedPatches: (patches: readonly Canvas2dRasterPatch[]) => void,
-  onPixelsMutated: () => void
+  onPixelsMutated: (region: RasterDirtyRegion) => void
 ): RasterSurfaceSession => {
   const context = requireCanvas2dContext(canvas);
   let dirtyRegion: RasterDirtyRegion | null = null;
@@ -189,7 +189,7 @@ const createCanvas2dRasterSurfaceSession = (
             PERF_COUNTERS.rasterStrokeDirtyAreaPixels,
             dirtyRegion.width * dirtyRegion.height
           );
-          onPixelsMutated();
+          onPixelsMutated(dirtyRegion);
         }
 
         const afterPatch = dirtyRegion

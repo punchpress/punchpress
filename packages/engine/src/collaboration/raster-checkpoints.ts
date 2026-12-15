@@ -154,7 +154,7 @@ export class RasterCheckpoints {
     const node = this.editor.nodes.get(nodeId);
     const snapshot =
       node?.type === "image"
-        ? await snapshotRasterNode(this.editor, node)
+        ? await snapshotRasterNode(this.editor, node, "checkpoint")
         : null;
 
     if (!snapshot) {

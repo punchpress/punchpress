@@ -5,12 +5,14 @@ import {
   recordPerfSpan,
 } from "@punchpress/engine";
 import type { Canvas2dBrushTipCache } from "./brush-tip-cache";
+import { getPixelRegion, getSurfaceToPixels } from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
 import type {
   EnsureCanvas2dRasterSurfaceInput,
+  RasterBox,
   SurfaceRecord,
 } from "./canvas2d-raster-runtime-types";
 import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
@@ -85,7 +87,7 @@ export const prepareSurface = async (
   capabilities: Canvas2dRasterCapabilities,
   brushTipCache: Canvas2dBrushTipCache,
   notifyPresentationChanged: () => void,
-  onPixelsMutated: () => void
+  onPixelsMutated: (region: RasterBox) => void
 ): Promise<SurfaceRecord> => {
   const canvas = capabilities.createCanvas(input.width, input.height);
   const context = requireCanvas2dContext(canvas);
@@ -132,6 +134,12 @@ export const prepareSurface = async (
   return {
     cachedSnapshot: null,
     decodedFromSource: Boolean(src),
+    contentPixels:
+      getPixelRegion(
+        getSurfaceToPixels(canvas, bounds),
+        sourceBounds,
+        canvas
+      ) ?? undefined,
     key: getSurfaceKey(input),
     pendingSnapshot: null,
     pixelVersion: 0,

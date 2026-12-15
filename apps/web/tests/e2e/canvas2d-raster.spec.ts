@@ -355,6 +355,8 @@ test(
           id: "crop-render",
           mimeType: "image/png",
           name: "Crop Render",
+          pixelWidth: 100,
+          pixelHeight: 100,
           opacity: 1,
           parentId: "crop-frame",
           src,
@@ -622,6 +624,7 @@ test(
       return {
         baseHeight: node.baseHeight,
         baseWidth: node.baseWidth,
+        source: image.src,
         naturalHeight: image.naturalHeight,
         naturalWidth: image.naturalWidth,
         pixelHeight: node.pixelHeight,
@@ -633,12 +636,13 @@ test(
     });
 
     expect(persistedCrop).toEqual({
-      baseHeight: 200,
-      baseWidth: 200,
-      naturalHeight: 200,
-      naturalWidth: 200,
-      pixelHeight: 200,
-      pixelWidth: 200,
+      source: src,
+      baseHeight: 100,
+      baseWidth: 100,
+      naturalHeight: 100,
+      naturalWidth: 100,
+      pixelHeight: 100,
+      pixelWidth: 100,
       retained: { blue: 51, green: 0, red: 255 },
     });
     await expect(residentCanvas).toHaveCount(1);
@@ -658,7 +662,7 @@ test(
             : null;
         })
       )
-      .toEqual({ height: 200, width: 200 });
+      .toEqual({ height: 100, width: 100 });
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
@@ -996,9 +1000,8 @@ test(
     );
 
     await expect(residentCanvas).toBeVisible();
-    await residentCanvas.evaluate((canvas) => {
-      canvas.dataset.surfaceIdentity = "live-frame-stable-canvas";
-    });
+    await expect(residentCanvas).toHaveAttribute("width", "40");
+    await expect(residentCanvas).toHaveAttribute("height", "40");
     await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
 
@@ -1031,6 +1034,10 @@ test(
 
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
+    await expect(residentCanvas).toHaveAttribute("width", "200");
+    await residentCanvas.evaluate((canvas) => {
+      canvas.dataset.surfaceIdentity = "live-frame-stable-canvas";
+    });
     await page.mouse.move(end.x, end.y, { steps: 12 });
     await page.evaluate(
       () =>
@@ -1059,6 +1066,35 @@ test(
     expect(
       await residentCanvas.evaluate((canvas) => canvas.dataset.surfaceIdentity)
     ).toBe("live-frame-stable-canvas");
+    const saved = await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      if (!editor) throw new Error("Expected an editor");
+      const data = await editor.document.design.save("Painted");
+      await editor.document.design.load(data);
+      const layer = editor.nodes.get("live-frame-raster");
+      if (layer?.type !== "image") throw new Error("Expected painted layer");
+      const image = new Image();
+      image.src = layer.src;
+      await image.decode();
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    });
+    expect(saved.width).toBeGreaterThan(100);
+    expect(saved.width).toBeLessThan(120);
+    expect(saved.height).toBe(40);
+    await expect(residentCanvas).toHaveAttribute("width", String(saved.width));
+    const colors = await residentCanvas.evaluate(
+      (canvas: HTMLCanvasElement) => {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Missing canvas");
+        return [5, 90].map((x) =>
+          Array.from(ctx.getImageData(x, 20, 1, 1).data)
+        );
+      }
+    );
+    expect(colors).toEqual([
+      [0, 102, 255, 255],
+      [0, 0, 0, 255],
+    ]);
   }
 );
 

@@ -41,8 +41,10 @@ export interface Canvas2dRasterRuntime extends Omit<
   snapshotSurfaceAsync: (
     targetId: string,
     region: RasterBox,
-    sourceBounds?: RasterBox
+    sourceBounds?: RasterBox,
+    purpose?: "document" | "checkpoint"
   ) => Promise<{
+    bounds?: RasterBox;
     height: number;
     pixelHeight: number;
     pixelWidth: number;
@@ -56,6 +58,7 @@ export interface Canvas2dRasterRuntime extends Omit<
 export interface CachedSurfaceSnapshot {
   key: string;
   result: {
+    bounds?: RasterBox;
     height: number;
     pixelHeight: number;
     pixelWidth: number;
@@ -70,6 +73,7 @@ export interface PendingSurfaceSnapshot {
 }
 
 export interface SurfaceRecord {
+  contentPixels?: RasterBox;
   decodedFromSource?: boolean;
   cachedSnapshot: CachedSurfaceSnapshot | null;
   key: string;

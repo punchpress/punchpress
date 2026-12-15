@@ -144,9 +144,11 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
   snapshotSurfaceAsync?: (
     targetId: string,
     region: RasterRect,
-    sourceBounds?: RasterRect
+    sourceBounds?: RasterRect,
+    purpose?: "document" | "checkpoint"
   ) => Promise<
     | (RasterPixelSize & {
+        bounds?: RasterRect;
         pixelHeight: number;
         pixelWidth: number;
         src: string;
