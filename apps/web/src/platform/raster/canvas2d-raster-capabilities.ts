@@ -17,7 +17,13 @@ export const browserCanvas2dCapabilities: Canvas2dRasterCapabilities = {
     const image = new Image();
     image.crossOrigin = "anonymous";
     image.src = src;
-    await image.decode();
+    try {
+      await image.decode();
+    } catch (error) {
+      if (!image.complete || !image.naturalWidth || !image.naturalHeight)
+        throw error;
+      return createImageBitmap(image);
+    }
     return image;
   },
   encodeCanvas: (canvas) =>

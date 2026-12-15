@@ -63,7 +63,7 @@ export const saveWorkspaceDocumentTab = async ({
     saved.fileName ||
     (mode === "folder" || tab.storageKind === "folder"
       ? tab.baseName
-      : `${tab.baseName}.svg`);
+      : `${tab.baseName}.${tab.storageKind}`);
   showToast({
     message: saved.copy ? `Saved a copy as ${fileName}` : `Saved ${fileName}`,
     type: "success",

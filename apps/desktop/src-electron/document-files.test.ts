@@ -164,8 +164,8 @@ describe("registerDocumentFileHandlers", () => {
       expect.objectContaining({
         filters: [
           {
-            extensions: ["svg", "png", "jpg", "jpeg"],
-            name: "SVG documents and images",
+            extensions: ["design", "svg", "png", "jpg", "jpeg"],
+            name: "Designs, SVG documents and images",
           },
         ],
         properties: ["openFile", "multiSelections"],
@@ -357,6 +357,19 @@ describe("registerDocumentFileHandlers", () => {
 
     expect(clearRecentDocumentsMock).toHaveBeenCalledTimes(1);
     expect(recentDocumentsChanged).toHaveBeenCalledTimes(1);
+  });
+
+  test("a failed design write preserves the last saved file", async () => {
+    tempDir = await createTempDir();
+    const fileHandle = path.join(tempDir, "draft.design");
+    const { registerDocumentFileHandlers } = await importDocumentFiles();
+    registerDocumentFileHandlers();
+    await writeFile(fileHandle, new Uint8Array([80, 75, 3, 4]));
+    await expect(
+      handlers.get("document:save")?.({}, { fileHandle, contents: "<svg/>" })
+    ).rejects.toThrow("binary design");
+    expect([...(await readFile(fileHandle))]).toEqual([80, 75, 3, 4]);
+    expect(rememberRecentDocumentMock).not.toHaveBeenCalled();
   });
 
   test("uses the current document directory for save as prompts", async () => {
@@ -554,28 +567,32 @@ describe("registerDocumentFileHandlers", () => {
     }
   );
 
-  test("an .svg written through save as joins recents", async () => {
-    tempDir = await createTempDir();
-    const pickedPath = path.join(tempDir, "design.svg");
-    nextSaveDialogResult = {
-      canceled: false,
-      filePath: pickedPath,
-    };
-    const { registerDocumentFileHandlers } = await importDocumentFiles();
-    registerDocumentFileHandlers({
-      onRecentDocumentsChanged: recentDocumentsChanged,
-    });
+  test.each(["svg", "design"])(
+    "a .%s written through Save As joins recents",
+    async (format) => {
+      tempDir = await createTempDir();
+      const pickedPath = path.join(tempDir, "design." + format);
+      nextSaveDialogResult = {
+        canceled: false,
+        filePath: pickedPath,
+      };
+      const { registerDocumentFileHandlers } = await importDocumentFiles();
+      registerDocumentFileHandlers({
+        onRecentDocumentsChanged: recentDocumentsChanged,
+      });
 
-    await handlers.get("document:choose-save-path")?.(
-      {},
-      { defaultBaseName: "design", formats: ["svg", "png"] }
-    );
-    await handlers.get("document:write-saved-file")?.(
-      {},
-      { contents: new Uint8Array([1, 2]).buffer, filePath: pickedPath }
-    );
+      await handlers.get("document:choose-save-path")?.(
+        {},
+        { defaultBaseName: "design", formats: [format, "png"] }
+      );
+      await handlers.get("document:write-saved-file")?.(
+        {},
+        { contents: new Uint8Array([1, 2]).buffer, filePath: pickedPath }
+      );
 
-    expect(rememberRecentDocumentMock).toHaveBeenCalledWith(pickedPath);
-    expect(recentDocumentsChanged).toHaveBeenCalled();
-  });
+      expect([...(await readFile(pickedPath))]).toEqual([1, 2]);
+      expect(rememberRecentDocumentMock).toHaveBeenCalledWith(pickedPath);
+      expect(recentDocumentsChanged).toHaveBeenCalled();
+    }
+  );
 });

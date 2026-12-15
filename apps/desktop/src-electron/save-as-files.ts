@@ -1,12 +1,13 @@
-import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   DESKTOP_INVOKE_CHANNELS,
   type DesktopSaveFormat,
 } from "@punchpress/desktop-ipc";
 import { handleDesktopInvoke } from "./typed-ipc.js";
+import { writeDocument } from "./write-document.js";
 
 const SAVE_FORMATS = {
+  design: { extensions: ["design"], name: "Design document" },
   jpg: { extensions: ["jpg", "jpeg"], name: "JPEG image" },
   png: { extensions: ["png"], name: "PNG image" },
   svg: { extensions: ["svg"], name: "PunchPress SVG" },
@@ -70,7 +71,7 @@ export const registerSaveAsHandlers = ({
         throw new Error("Choose where to save before writing.");
       }
 
-      await writeFile(
+      await writeDocument(
         payload.filePath,
         typeof payload.contents === "string"
           ? payload.contents
@@ -83,7 +84,8 @@ export const registerSaveAsHandlers = ({
             : Buffer.from(payload.contents)
       );
 
-      if (getFormat(payload.filePath) === "svg") {
+      const format = getFormat(payload.filePath);
+      if (format === "svg" || format === "design") {
         await rememberRecentDocument(payload.filePath);
         onRecentDocumentsChanged?.();
       }

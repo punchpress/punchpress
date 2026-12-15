@@ -144,6 +144,53 @@ describe("pending document save", () => {
     expect(tab.editor.document.isDirty).toBe(true);
   });
 
+  test("canceling a native Save As keeps the old handle and dirty state", async () => {
+    const tab = createFileTab("original", "/tmp/original.svg");
+    const result = await saveDocumentTabAs({
+      tab,
+      saveFile: async ({ formats }) => {
+        expect(formats[0]).toBe("design");
+        return null;
+      },
+      updateIdentity: () => {
+        throw new Error("Unexpected identity update");
+      },
+    });
+    expect(result).toBeNull();
+    expect(tab.editor.document.isDirty).toBe(true);
+  });
+
+  test("native Save As adopts the new path and leaves edits made during the write dirty", async () => {
+    const tab = createFileTab("original", "/tmp/original.svg");
+    const identities: unknown[] = [];
+    const reopened = new Editor();
+    await saveDocumentTabAs({
+      tab,
+      saveFile: async ({ encode }) => {
+        const bytes = await (
+          await encode("design", "Saved.design")
+        ).arrayBuffer();
+        tab.editor.nodes.addShape({ x: 300, y: 240 });
+        await reopened.document.design.load(new Uint8Array(bytes));
+        return {
+          fileHandle: "/tmp/Saved.design",
+          fileName: "Saved.design",
+          format: "design",
+        };
+      },
+      updateIdentity: (_id, identity) => identities.push(identity),
+    });
+    expect(identities).toEqual([
+      {
+        fileHandle: "/tmp/Saved.design",
+        baseName: "Saved",
+        storageKind: "design",
+      },
+    ]);
+    expect(tab.editor.document.isDirty).toBe(true);
+    expect(reopened.nodes.all).toHaveLength(1);
+  });
+
   test("save as updates identity but leaves a later edit dirty", async () => {
     const tab = createFileTab("original", "/tmp/original.svg");
     const write = deferredWrite();

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { DESKTOP_INVOKE_CHANNELS } from "@punchpress/desktop-ipc";
 import { app, BrowserWindow, dialog } from "electron";
@@ -23,6 +23,7 @@ import {
   readWorkspaceFolderAtPath,
   writeWorkspaceFolderAtPath,
 } from "./workspace-folders.js";
+import { writeDocument } from "./write-document.js";
 
 const getDialogWindow = () => {
   return BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
@@ -68,7 +69,7 @@ export const registerDocumentFileHandlers = ({
       filters: [
         {
           extensions: OPEN_DIALOG_EXTENSIONS,
-          name: "SVG documents and images",
+          name: "Designs, SVG documents and images",
         },
       ],
       properties: ["openFile", "multiSelections"],
@@ -176,7 +177,7 @@ export const registerDocumentFileHandlers = ({
         };
       }
 
-      await writeFile(
+      await writeDocument(
         targetPath,
         typeof payload.contents === "string"
           ? payload.contents

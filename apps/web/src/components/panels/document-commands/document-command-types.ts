@@ -12,7 +12,7 @@ export interface DocumentTabSummary {
   isClosable?: boolean;
   isDirty: boolean;
   kind: "file" | "scratchpad";
-  storageKind: "folder" | "svg";
+  storageKind: "design" | "folder" | "svg";
   title: string;
 }
 
@@ -38,7 +38,7 @@ export type UpdateTabIdentity = (
   identity: {
     baseName: string | null;
     fileHandle: PunchDocumentHandle;
-    storageKind?: "folder" | "svg";
+    storageKind?: "design" | "folder" | "svg";
   }
 ) => void;
 

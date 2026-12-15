@@ -73,7 +73,10 @@ export const useWorkspaceTabOpeners = ({
         const resolution = await loadOpenedDocumentIntoEditor(
           editor,
           openedDocument
-        );
+        ).catch((error) => {
+          editor.dispose();
+          throw error;
+        });
 
         editor.document.markSaved();
 
@@ -84,7 +87,8 @@ export const useWorkspaceTabOpeners = ({
           fileKey: getFileKey(openedDocument.fileHandle),
           id: createTabId(),
           kind: "file",
-          storageKind: "svg",
+          storageKind:
+            typeof openedDocument.contents === "string" ? "svg" : "design",
         };
 
         updateTabs([...tabsRef.current, nextTab]);

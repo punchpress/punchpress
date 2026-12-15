@@ -189,6 +189,14 @@ export const createCanvas2dRasterRuntime = (
         }
       }
     },
+    hasOriginalPixels: (id, src) => {
+      const record = records.get(id);
+      return Boolean(
+        record?.decodedFromSource &&
+        record.pixelVersion === 0 &&
+        record.source === src
+      );
+    },
     getPresentation: (targetId) => records.get(targetId)?.presentation || null,
     getSurfaceGeometry: (targetId, sourceBounds) => {
       const presentation = records.get(targetId)?.presentation;

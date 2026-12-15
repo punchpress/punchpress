@@ -18,7 +18,7 @@ const IMAGE_MIME_TYPES: Record<string, DesktopImageMimeType> = {
   ".png": "image/png",
 };
 
-export const OPEN_DIALOG_EXTENSIONS = ["svg", "png", "jpg", "jpeg"];
+export const OPEN_DIALOG_EXTENSIONS = ["design", "svg", "png", "jpg", "jpeg"];
 
 export type OpenableFileKind = "document" | "image";
 
@@ -27,7 +27,7 @@ export const getOpenableFileKind = (
 ): OpenableFileKind | null => {
   const extension = path.extname(filePath).toLowerCase();
 
-  if (extension === ".svg") {
+  if (extension === ".design" || extension === ".svg") {
     return "document";
   }
 
@@ -84,6 +84,8 @@ export const readImageAtPath = async (
 export const readMultiFileAtPaths = async (
   filePaths: readonly string[]
 ): Promise<DesktopOpenedMultiFileResult> => {
+  if (filePaths.some((file) => file.toLowerCase().endsWith(".design")))
+    throw new Error("Open each .design document separately.");
   const siblingAssetsByDir = new Map<string, Record<string, ArrayBuffer>>();
   const siblingFontsByDir = new Map<string, DesktopProjectFontFile[]>();
   const files: DesktopOpenedMultiFileItem[] = [];

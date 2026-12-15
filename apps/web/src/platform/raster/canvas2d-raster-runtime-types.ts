@@ -70,6 +70,7 @@ export interface PendingSurfaceSnapshot {
 }
 
 export interface SurfaceRecord {
+  decodedFromSource?: boolean;
   cachedSnapshot: CachedSurfaceSnapshot | null;
   key: string;
   pendingSnapshot: PendingSurfaceSnapshot | null;

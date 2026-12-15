@@ -18,7 +18,7 @@ export type PunchDocumentHandle =
 
 export interface PunchOpenedDocumentFile {
   assets?: Record<string, Uint8Array>;
-  contents: string;
+  contents: string | ArrayBuffer;
   fileHandle: PunchDocumentHandle;
   fileName: string;
   kind?: "document";

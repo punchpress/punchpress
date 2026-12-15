@@ -51,7 +51,7 @@ describe("saveFileAs on desktop", () => {
       directoryPath: "/tmp/designs/proud-aunt.svg",
       formats: ["svg", "png", "jpg"],
     });
-    expect(encode).toHaveBeenCalledWith("jpg");
+    expect(encode).toHaveBeenCalledWith("jpg", "proud-aunt.jpg");
     expect(writeSavedFile).toHaveBeenCalledWith({
       contents: expect.any(ArrayBuffer),
       filePath: "/tmp/designs/proud-aunt.jpg",

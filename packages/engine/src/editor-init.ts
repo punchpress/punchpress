@@ -112,7 +112,10 @@ export const initializeEditorInstance = (
     editor.notifyDirtyStateChanged();
   });
   editor.viewportState = { ...editor.getState().viewport };
-  editor.sessionStore.subscribe(() => editor.notifyChange());
+  editor.sessionStore.subscribe((state, previous) => {
+    if (state.nodes !== previous.nodes) editor.document.design.syncCover();
+    editor.notifyChange();
+  });
   editor.continuousZoomState = createContinuousZoomState();
   editor.sessionStore.subscribe((state, previousState) => {
     if (

@@ -3,7 +3,7 @@ import { fileSave } from "browser-fs-access";
 import { rememberBrowserRecentDocument } from "./browser-recent-documents";
 import type { PunchDocumentHandle } from "./web-document-files";
 
-export type SaveFormat = "jpg" | "png" | "svg";
+export type SaveFormat = "design" | "jpg" | "png" | "svg";
 
 export interface SaveFileAsResult {
   fileHandle: PunchDocumentHandle;
@@ -14,7 +14,7 @@ export interface SaveFileAsResult {
 interface SaveFileAsOptions {
   baseName: string;
   directoryPath?: string | null;
-  encode: (format: SaveFormat) => Promise<Blob>;
+  encode: (format: SaveFormat, fileName?: string) => Promise<Blob>;
   formats: SaveFormat[];
 }
 
@@ -22,6 +22,11 @@ const SAVE_FORMATS: Record<
   SaveFormat,
   { description: string; extensions: string[]; mimeType: string }
 > = {
+  design: {
+    description: "Design document",
+    extensions: [".design"],
+    mimeType: "application/zip",
+  },
   jpg: {
     description: "JPEG image",
     extensions: [".jpg", ".jpeg"],
@@ -63,7 +68,7 @@ export const saveFileAs = async (
       return null;
     }
 
-    const blob = await options.encode(target.format);
+    const blob = await options.encode(target.format, target.fileName);
     await desktopDocumentFiles.writeSavedFile({
       contents: await blob.arrayBuffer(),
       filePath: target.filePath,
@@ -105,12 +110,12 @@ const saveWithPicker = async ({
     })),
   });
   const format = getFormatFromName(handle.name, formats);
-  const blob = await encode(format);
+  const blob = await encode(format, handle.name);
   const writable = await handle.createWritable();
   await writable.write(blob);
   await writable.close();
 
-  if (format === "svg") {
+  if (format === "svg" || format === "design") {
     await rememberBrowserRecentDocument(handle);
   }
 
@@ -126,7 +131,7 @@ const saveWithDownload = async ({
   const { description, extensions, mimeType } = SAVE_FORMATS[format];
   const fileName = `${baseName}${extensions[0]}`;
 
-  await fileSave(encode(format), {
+  await fileSave(encode(format, fileName), {
     description,
     extensions,
     fileName,
@@ -139,11 +144,11 @@ const saveWithDownload = async ({
 const getFormatFromName = (fileName: string, formats: SaveFormat[]) => {
   const name = fileName.toLowerCase();
 
-  return (
-    formats.find((format) =>
-      SAVE_FORMATS[format].extensions.some((extension) =>
-        name.endsWith(extension)
-      )
-    ) ?? formats[0]
+  const match = formats.find((format) =>
+    SAVE_FORMATS[format].extensions.some((extension) =>
+      name.endsWith(extension)
+    )
   );
+  if (!match) throw new Error("Choose a supported file extension.");
+  return match;
 };

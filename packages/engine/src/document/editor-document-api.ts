@@ -6,6 +6,7 @@ import type {
 import { MAIN_LANE } from "@punchpress/store";
 import type { MaskPart } from "../appearance";
 import type { Editor } from "../editor";
+import { createDesignApi } from "./design/design-api";
 import {
   buildFolderWorkspaceAsync as buildEditorFolderWorkspaceAsync,
   buildFrameExportBundleAsync as buildEditorFrameExportBundleAsync,
@@ -60,6 +61,7 @@ import {
 } from "./svg-document/shadow-recovery";
 
 export interface EditorDocumentApi {
+  readonly design: ReturnType<typeof createDesignApi>;
   buildFolderWorkspaceAsync(): Promise<FolderWorkspaceBundle>;
   buildFrameExportBundleAsync(
     frameIds: readonly string[],
@@ -124,6 +126,7 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
 
   const api: EditorDocumentApi = {
     clipboard,
+    design: createDesignApi(editor),
     options: optionsApi,
     paths,
 
@@ -207,6 +210,7 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
 
     createSaveCheckpoint() {
       return {
+        coverFrameId: api.design.coverFrameId,
         effects: editor.historyManager.getAppliedEffects(),
         records: editor.store.getRecords(),
       };

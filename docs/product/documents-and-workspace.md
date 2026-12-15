@@ -1,5 +1,5 @@
 ---
-summary: Defines Studio workspace layout, workspace tabs, Scratchpad autosave, file-backed editable SVG/folder documents, recent documents, and Electron desktop shell UX including auto-updates and MCP agent setup.
+summary: Defines Studio workspace layout, workspace tabs, Scratchpad autosave, native designs, SVG and folder documents, recent documents, and Electron desktop shell UX including auto-updates and MCP agent setup.
 read_when:
   - changing workspace layout, tabs, Scratchpad autosave, New/Open/Save/Close prompts, recent documents, or desktop shell features
   - changing desktop auto-update UI, `punchpress://open` links, or Settings › Agents MCP setup
@@ -47,7 +47,13 @@ full bar drags the desktop window, including both sides of Search.
   Reopening the same file handle focuses its existing tab. Dirty tabs show a dot
   (clearing only for the checkpoint written; mid-save edits stay dirty) and
   prompt Save / Discard / Cancel on close or quit.
-- **Documents:** Persist as dual-layer editable `.svg` files or plain-folder
+- **Documents:** New files save as a portable `.design` document. Save As can
+  convert an existing document. Open, drag and drop, and Open Recent restore
+  the canvas including loose artwork. The first frame becomes the cover and
+  keeps that role across reordering. Choose **Set as Thumbnail** on a frame to
+  change it. Deleting the cover selects the first remaining frame. Blank
+  canvases can be saved without a cover. Save preserves the existing format
+  for dual-layer editable `.svg` files or plain-folder
   workspaces (`punchpress.json`, `<frame>.svg`, `assets/`, `fonts/`). Opening a
   PNG/JPG creates an untitled transparent artboard sized to the image with no
   undo history; saving writes an editable document without overwriting the
@@ -56,7 +62,7 @@ full bar drags the desktop window, including both sides of Search.
   identity, routing browser and desktop surfaces through the same active-tab
   model. Home keeps up to 2,000 paths or browser handles with names and dates,
   ordered by last use. The Open Recent menu shows the first ten. Near-visible
-  previews are generated in memory from readable SVGs up to 32 MiB (the first
+  previews use the embedded cover PNG for designs and are generated in memory from readable SVGs up to 32 MiB (the first
   SVG in a desktop folder). An unavailable preview uses a file placeholder.
   Clearing recent documents removes the whole history without deleting files.
 

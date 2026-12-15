@@ -26,9 +26,10 @@ export const importImage = (
   element: Element,
   scope: ImportScope
 ) => {
-  const href =
+  const source =
     element.getAttribute("href") || element.getAttribute("xlink:href") || "";
 
+  const href = session.options.resolveImage?.(source) ?? source;
   if (!DATA_URI.test(href)) {
     if (href) {
       session.report.add({

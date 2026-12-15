@@ -14,6 +14,7 @@ import {
   parseSvgXml,
 } from "../import/svg/parse-xml";
 import type { BakedNodeVisual } from "../svg-export/export-context";
+import { shiftNodesBy } from "./multi-file-open-helpers";
 import {
   isPunchRootElement,
   parseCommentRecords,
@@ -43,6 +44,7 @@ export interface FrameOverride {
 
 export interface ParseSvgDocumentOptions {
   frameOverride?: FrameOverride;
+  resolveImage?: (path: string) => string | undefined;
   resolveAssetBytes?: (
     relativePath: string
   ) => Promise<Uint8Array | null> | Uint8Array | null;
@@ -108,7 +110,9 @@ export const parseSvgDocument = async (
   const fontFiles = new Set<string>();
 
   if (!isPunchRootElement(root)) {
-    const imported = await importSvg(svgSource);
+    const imported = await importSvg(svgSource, {
+      resolveImage: options.resolveImage,
+    });
     const assetsById = new Map(
       imported.records.assets.map((asset) => [asset.id, asset])
     );
@@ -136,8 +140,25 @@ export const parseSvgDocument = async (
       }
     );
 
+    const frame = options.frameOverride
+      ? await parseRootFrameNode(root, options)
+      : null;
+    const placed = frame
+      ? [
+          frame,
+          ...shiftNodesBy(
+            importedNodes,
+            frame.transform.x,
+            frame.transform.y
+          ).map((node) =>
+            node.parentId === ROOT_PARENT_ID
+              ? { ...node, parentId: frame.id }
+              : node
+          ),
+        ]
+      : importedNodes;
     const normalized = normalizeNodesForSchema(
-      importedNodes as any[]
+      placed as any[]
     ) as NodeDocument[];
 
     return {

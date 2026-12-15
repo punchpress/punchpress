@@ -8,7 +8,13 @@ read_when:
 
 # Punch Format
 
-PunchPress persists designs as **dual-layer editable SVGs** (standard SVG visuals
+New canvases save as [Design v1](https://github.com/punchpress/design-format).
+The ZIP contains `design.json`, editable SVGs under `frames/`, shared
+`assets/` and `fonts/`, and an optional `preview.png` for the cover frame.
+Loose layers use the manifest pasteboard. PunchPress carries comments on that
+SVG using `punch:comments`. Archive paths are resolved within the document.
+
+PunchPress also reads and writes **dual-layer editable SVGs** (standard SVG visuals
 with inline `punch:*` attributes in the `https://punchpress.app/ns/1` namespace)
 and **plain-folder workspaces** (`punchpress.json`, `<frame>.svg`, optional
 `pasteboard.svg`, SHA-256 deduplicated `assets/` and `fonts/`, and optional

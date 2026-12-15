@@ -26,6 +26,8 @@ export const loadOpenedDocumentIntoEditor = async (
   }
   await editor.nodes.fonts.initializeLocal().catch(() => undefined);
 
+  if (typeof openedDocument.contents !== "string")
+    return editor.document.design.load(new Uint8Array(openedDocument.contents));
   if (!openedDocument.contents.trimStart().startsWith("<")) {
     return editor.document.load(openedDocument.contents);
   }
@@ -109,7 +111,7 @@ export const createScratchpadTab = (): WorkspaceTab =>
 export const createFileTab = ({
   baseName = DEFAULT_DOCUMENT_BASE_NAME,
   editor,
-  storageKind = "svg",
+  storageKind = "design",
 }: {
   baseName?: string;
   editor: Editor;

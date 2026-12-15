@@ -49,6 +49,10 @@ export const createDocumentOpeningActions = ({
       return;
     }
 
+    if (filePaths.some((file) => file.toLowerCase().endsWith(".design"))) {
+      for (const file of filePaths) await openDocumentFromPath(file);
+      return;
+    }
     if (filePaths.length === 1) {
       await openDocumentFromPath(filePaths[0]);
       return;

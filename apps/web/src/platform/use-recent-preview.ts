@@ -1,3 +1,4 @@
+import { readDesignPreview } from "@punchpress/desktop-ipc/design-preview";
 import { useState, useEffect } from "react";
 import { renderSvgPreview } from "./svg-preview";
 import type { PunchRecentDocument } from "./web-document-files-types";
@@ -11,6 +12,8 @@ const readPreview = async ({ filePath, fileHandle }: PunchRecentDocument) => {
   )
     return null;
   const file = await fileHandle.getFile();
+  if (file.name.toLowerCase().endsWith(".design"))
+    return readDesignPreview(file);
   if (file.size > 32 * 1024 * 1024 || !file.name.toLowerCase().endsWith(".svg"))
     return null;
   return file.arrayBuffer();
@@ -19,7 +22,13 @@ const readPreview = async ({ filePath, fileHandle }: PunchRecentDocument) => {
 const thumbnail = async (entry: PunchRecentDocument) => {
   const bytes = await readPreview(entry);
   if (!bytes) return null;
-  return renderSvgPreview(bytes, 460);
+  return renderSvgPreview(
+    bytes,
+    460,
+    entry.fileName.toLowerCase().endsWith(".design")
+      ? "image/png"
+      : "image/svg+xml"
+  );
 };
 
 const queue: (() => Promise<void>)[] = [];

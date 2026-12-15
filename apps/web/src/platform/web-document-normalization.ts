@@ -103,7 +103,9 @@ export const normalizeDesktopDocument = (
   }
 
   const documentFile = openedDocument as RawOpenedDocumentFile;
-  const contents = decodeText(documentFile.contents);
+  const contents = documentFile.fileName.toLowerCase().endsWith(".design")
+    ? documentFile.contents
+    : decodeText(documentFile.contents);
 
   const assets = normalizeAssetsMap(documentFile.assets);
   const projectFonts = normalizeProjectFonts(documentFile.projectFonts);

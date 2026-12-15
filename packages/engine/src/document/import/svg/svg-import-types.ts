@@ -11,6 +11,7 @@ export interface SvgImportLimits {
 }
 
 export interface SvgImportOptions {
+  resolveImage?: (path: string) => string | undefined;
   limits?: Partial<SvgImportLimits>;
   name?: string;
   resolveFont?: (font: LocalFontDescriptor) => LocalFontDescriptor | null;

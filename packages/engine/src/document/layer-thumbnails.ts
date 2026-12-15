@@ -35,13 +35,16 @@ export const getDocumentThumbnail = (
     (node: NodeDocument) =>
       node.parentId === ROOT_PARENT_ID && node.visible !== false
   );
-  const board = roots.find(
-    (node: NodeDocument) =>
-      node.type === "artboard" &&
-      editor.nodes
-        .getChildIds(node.id)
-        .some((id: string) => editor.nodes.isEffectivelyVisible(id))
-  );
+  const populated = (node: NodeDocument) =>
+    node.type === "artboard" &&
+    editor.nodes
+      .getChildIds(node.id)
+      .some((id: string) => editor.nodes.isEffectivelyVisible(id));
+  const board =
+    roots.find(
+      (node) =>
+        node.id === editor.document.design.coverFrameId && populated(node)
+    ) ?? roots.find(populated);
   const targets = board
     ? [board]
     : roots.filter((node: NodeDocument) => node.type !== "artboard");

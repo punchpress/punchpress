@@ -58,7 +58,9 @@ export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
 export const buildFolderWorkspaceAsync = async (
   editor: Editor
 ): Promise<FolderWorkspaceBundle> => {
-  const doc = await getExportDocumentAsync(editor);
+  const doc = await getExportDocumentAsync(editor, {
+    preserveOriginalImages: true,
+  });
 
   return buildFolderWorkspaceBundle({
     commentRecords: doc.commentRecords,

@@ -1,9 +1,10 @@
-import { ExportIcon } from "@/components/icons/documents";
+import { ExportIcon, ImageIcon } from "@/components/icons/documents";
 import { SendIcon } from "@/components/icons/status";
 import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
+import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useContainer } from "@/embed/container-context";
 import {
@@ -21,6 +22,10 @@ interface FrameExportContextMenuItemsProps {
 export const FrameExportContextMenuItems = ({
   targetNodeIds,
 }: FrameExportContextMenuItemsProps) => {
+  const editor = useEditor();
+  const cover = useEditorValue(
+    (current) => current.document.design.coverFrameId
+  );
   const container = useContainer();
   const { targets } = useExportTargets();
   const runExportTarget = useRunExportTarget();
@@ -35,6 +40,15 @@ export const FrameExportContextMenuItems = ({
   return (
     <>
       <ContextMenuSeparator />
+      {targetNodeIds.length === 1 && targetFrameIds[0] === targetNodeIds[0] && (
+        <ContextMenuItem
+          disabled={cover === targetNodeIds[0]}
+          onClick={() => editor.document.design.setCover(targetNodeIds[0])}
+        >
+          <ImageIcon />
+          Set as Thumbnail
+        </ContextMenuItem>
+      )}
       <ContextMenuItem
         onClick={() => requestLayerExport(container, targetNodeIds)}
       >

@@ -39,6 +39,7 @@ export const loadDocumentSnapshot = (
     throw new Error(`Invalid document: ${issues.join("; ")}`);
   }
 
+  editor.document.design.reset();
   editor.raster.cancelStroke();
   editor.rasterSurface?.resetSurfaces?.();
   editor.maskSurfaces.reset();
@@ -77,12 +78,17 @@ export const getSnapshotWithNodes = (
 };
 
 export interface DocumentSaveCheckpoint {
+  coverFrameId?: string;
   effects: readonly HistoryEffect[];
   records: Readonly<Record<string, PunchRecord>>;
 }
 
 export const isDocumentDirty = (editor: Editor) => {
   const records = editor.store.getRecords();
+  if (
+    editor.savedCheckpoint.coverFrameId !== editor.document.design.coverFrameId
+  )
+    return true;
   const { effects, records: saved } = editor.savedCheckpoint;
 
   if (!haveSameEffects(editor.historyManager.getAppliedEffects(), effects)) {

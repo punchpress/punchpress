@@ -1,5 +1,5 @@
 ---
-summary: Explains dual-layer SVG and plain-folder workspace load/save, clipboard ownership, and the SVG/PNG production export pipeline including masks and clip groups.
+summary: Explains native .design documents, dual-layer SVG and plain-folder workspace load/save, clipboard ownership, and the SVG/PNG production export pipeline including masks and clip groups.
 read_when:
   - changing document load, save, SVG hydration, folder workspaces, shadow recovery, clipboard actions, or `packages/engine/src/document/export.ts`
   - debugging dirty state, file identity, exported bounds, artboard crop, masks, clip groups, or paste offsets
@@ -9,10 +9,16 @@ read_when:
 
 ## Editable File Formats & Save Flow
 
+- **Native designs:** `editor.document.design` maps the workspace to the versioned
+  `@punchpress/design-format` archive. Validate the complete binary before
+  hydration. Each frame has one SVG and shared images and fonts are stored
+  once. Carry original sources and revisions across edits. Preserve renders
+  and print outputs only while their artwork is unchanged. The selected cover
+  is part of the save checkpoint. The platform renders its optional PNG.
 - **Standalone editable `.svg`:** Dual-layer SVG (`xmlns:punch="https://punchpress.app/ns/1"`) with baked standard SVG visuals plus inline `punch:*` attributes, `punch:source-hash`, and `punch:render-hash`. Inline rasters and masks are stored once in `<image href="data:...">` / `<feImage href="data:...">`.
 - **Plain-folder workspace:** Directory with `punchpress.json` (`schema: "punchpress/workspace@1"`), one `<frame-slug>.svg` per Frame, optional `pasteboard.svg` and `comments.json`, content-addressed `assets/<sha256>.png|jpg`, and project-local `fonts/<sha256>.otf|ttf`.
 
-1. Platform opens/saves `.svg` text or folder entries (`web-document-files.ts`, `web-folder-workspace.ts`, Electron `document-files.ts`, `workspace-folders.ts`).
+1. Platform opens/saves `.design` bytes, `.svg` text or folder entries (`web-document-files.ts`, `web-folder-workspace.ts`, Electron `document-files.ts`, `workspace-folders.ts`).
 2. Sibling `./fonts/*.{otf,ttf}` files register via `editor.setProjectFonts(...)` before system fonts.
 3. Engine hydrates `punch:*` nodes (re-baking if `punch:source-hash` changed, preserving external vector edits if `punch:render-hash` changed), permissively imports plain SVG elements, and loads into `editor.store` without an undo step.
 4. Saving (`saveDocumentSvgAsync` / `buildFolderWorkspaceAsync`) never throws `MissingDocumentFontsError`: unresolved text preserves previously baked `<path>` visuals and all `punch:*` attributes.

@@ -98,10 +98,15 @@ describe("openDocumentFile", () => {
 
     expect(recorder.calls).toEqual([
       {
-        description: "SVG documents and images",
+        description: "Designs, SVG documents and images",
         excludeAcceptAllOption: true,
-        extensions: [".svg", ".png", ".jpg", ".jpeg"],
-        mimeTypes: ["image/svg+xml", "image/png", "image/jpeg"],
+        extensions: [".design", ".svg", ".png", ".jpg", ".jpeg"],
+        mimeTypes: [
+          "application/zip",
+          "image/svg+xml",
+          "image/png",
+          "image/jpeg",
+        ],
         multiple: true,
       },
     ]);

@@ -10,8 +10,8 @@ const isLightInk = (pixels: Uint8ClampedArray) => {
   return ink > 0 && brightness / ink > 3 * 180;
 };
 
-export const renderSvgPreview = async (svg: BlobPart, maxSize: number) => {
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+const previewCanvas = async (svg: BlobPart, maxSize: number, type: string) => {
+  const url = URL.createObjectURL(new Blob([svg], { type }));
   try {
     const image = new Image();
     image.src = url;
@@ -23,12 +23,34 @@ export const renderSvgPreview = async (svg: BlobPart, maxSize: number) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    return {
-      dark: isLightInk(pixels),
-      src: canvas.toDataURL("image/webp", 0.9),
-    };
+    return { canvas, ctx };
   } finally {
     URL.revokeObjectURL(url);
   }
+};
+
+export const renderSvgPreview = async (
+  svg: BlobPart,
+  maxSize: number,
+  type = "image/svg+xml"
+) => {
+  const result = await previewCanvas(svg, maxSize, type);
+  if (!result) return null;
+  const { ctx, canvas } = result;
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  return {
+    dark: isLightInk(pixels),
+    src: canvas.toDataURL("image/webp", 0.9),
+  };
+};
+
+export const renderDesignPreview = async (svg: string) => {
+  const result = await previewCanvas(svg, 512, "image/svg+xml").catch(
+    () => null
+  );
+  if (!result) return null;
+  const blob = await new Promise<Blob | null>((resolve) =>
+    result.canvas.toBlob(resolve, "image/png")
+  );
+  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
 };

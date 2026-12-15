@@ -131,6 +131,7 @@ export const prepareSurface = async (
 
   return {
     cachedSnapshot: null,
+    decodedFromSource: Boolean(src),
     key: getSurfaceKey(input),
     pendingSnapshot: null,
     pixelVersion: 0,

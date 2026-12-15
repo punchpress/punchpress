@@ -13,7 +13,7 @@ import type { OpenedImage } from "./create-image-document-editor";
 import type { NewFileTabRequest } from "./workspace-context";
 
 export type WorkspaceTabKind = "file" | "room" | "scratchpad";
-export type WorkspaceStorageKind = "folder" | "svg";
+export type WorkspaceStorageKind = "design" | "folder" | "svg";
 
 export interface WorkspaceTab {
   baseName: string;

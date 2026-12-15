@@ -12,7 +12,7 @@ export type DesktopBinaryData = ArrayBuffer | Uint8Array;
 
 export type DesktopImageMimeType = "image/jpeg" | "image/png";
 
-export type DesktopSaveFormat = "jpg" | "png" | "svg";
+export type DesktopSaveFormat = "design" | "jpg" | "png" | "svg";
 
 export interface DesktopProjectFontFile {
   bytes: DesktopBinaryData;

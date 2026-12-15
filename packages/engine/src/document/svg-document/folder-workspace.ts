@@ -1,5 +1,7 @@
 import {
   createSnapshotFromNodes,
+  encodeDataUrl,
+  getMimeTypeForRasterPath,
   type NodeDocument,
   normalizeNodesForSchema,
   parseWorkspaceManifest,
@@ -78,6 +80,12 @@ export const parseFolderWorkspace = async (
     return folder.assets[normalized] ?? null;
   };
 
+  const resolveImage = (path: string) => {
+    const bytes = resolveAssetBytes(path);
+    return bytes instanceof Uint8Array
+      ? encodeDataUrl(bytes, getMimeTypeForRasterPath(path))
+      : undefined;
+  };
   if (folder.manifestJson !== null) {
     const manifest = parseWorkspaceManifest(folder.manifestJson);
     const allNodes: NodeDocument[] = [];
@@ -112,6 +120,7 @@ export const parseFolderWorkspace = async (
 
       const parsed = await parseSvgDocument(svgText, {
         frameOverride: frame,
+        resolveImage,
         resolveAssetBytes,
       });
 
@@ -125,11 +134,13 @@ export const parseFolderWorkspace = async (
       rehydratedFromSourceIds.push(...parsed.rehydratedFromSourceIds);
     }
 
+    let commentRecords: PunchRecord[] = [];
     if (manifest.pasteboard && folder.svgFilesByName[manifest.pasteboard]) {
       const parsedPasteboard = await parseSvgDocument(
         folder.svgFilesByName[manifest.pasteboard],
-        { resolveAssetBytes }
+        { resolveAssetBytes, resolveImage }
       );
+      commentRecords = parsedPasteboard.commentRecords;
       for (const node of parsedPasteboard.nodes) {
         allNodes.push(node);
       }
@@ -140,7 +151,6 @@ export const parseFolderWorkspace = async (
       rehydratedFromSourceIds.push(...parsedPasteboard.rehydratedFromSourceIds);
     }
 
-    let commentRecords: PunchRecord[] = [];
     if (folder.commentsJson) {
       try {
         const parsedComments = JSON.parse(folder.commentsJson) as {

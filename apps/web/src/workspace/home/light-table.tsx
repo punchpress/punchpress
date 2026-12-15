@@ -6,7 +6,7 @@ import type { PunchRecentDocument } from "@/platform/web-document-files";
 import "./light-table.css";
 
 const turns = [-3, 2, -2, 3, -2, 2, -2, 1.5, -2.5, -3, 2, -2];
-const extension = /\.svg$/i;
+const extension = /\.(?:design|svg)$/i;
 const month = new Intl.DateTimeFormat(undefined, { month: "short" });
 const monthAndYear = new Intl.DateTimeFormat(undefined, {
   month: "short",

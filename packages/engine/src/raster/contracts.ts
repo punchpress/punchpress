@@ -102,6 +102,7 @@ export type RasterSurface = {
 };
 
 export type RasterSurfaceResolver = RasterPlanePixelAccess & {
+  hasOriginalPixels?: (id: string, src: string) => boolean;
   adoptSnapshot?: (
     targetId: string,
     snapshot: { bounds: RasterRect; src: string }

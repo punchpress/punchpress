@@ -51,8 +51,12 @@ export const getDocumentBaseName = (value?: string) => {
   const normalized = (value || DEFAULT_DOCUMENT_BASE_NAME).trim();
 
   return (
-    stripExtension(normalized, PUNCH_SVG_EXTENSION).trim() ||
-    DEFAULT_DOCUMENT_BASE_NAME
+    stripExtension(
+      normalized,
+      normalized.toLowerCase().endsWith(".design")
+        ? ".design"
+        : PUNCH_SVG_EXTENSION
+    ).trim() || DEFAULT_DOCUMENT_BASE_NAME
   );
 };
 
@@ -101,10 +105,18 @@ export const openDocumentFile = async (
 
   try {
     const selected = await openBrowserFile({
-      description: "SVG documents and images",
+      description: "Designs, SVG documents and images",
       excludeAcceptAllOption: true,
-      extensions: [PUNCH_SVG_EXTENSION, ...OPENABLE_IMAGE_EXTENSIONS],
-      mimeTypes: [PUNCH_SVG_MIME_TYPE, ...OPENABLE_IMAGE_MIME_TYPES],
+      extensions: [
+        ".design",
+        PUNCH_SVG_EXTENSION,
+        ...OPENABLE_IMAGE_EXTENSIONS,
+      ],
+      mimeTypes: [
+        "application/zip",
+        PUNCH_SVG_MIME_TYPE,
+        ...OPENABLE_IMAGE_MIME_TYPES,
+      ],
       multiple: true,
     });
     const fileList = Array.isArray(selected) ? selected : [selected];
@@ -114,6 +126,8 @@ export const openDocumentFile = async (
     }
 
     if (fileList.length > 1) {
+      if (fileList.some((file) => file.name.toLowerCase().endsWith(".design")))
+        throw new Error("Open each .design document separately.");
       const items: OpenedMultiFileItem[] = [];
 
       for (const file of fileList) {
@@ -153,7 +167,9 @@ export const openDocumentFile = async (
     }
 
     const openedDocument: PunchOpenedDocumentFile = {
-      contents: await file.text(),
+      contents: file.name.toLowerCase().endsWith(".design")
+        ? await file.arrayBuffer()
+        : await file.text(),
       fileHandle: file.handle || null,
       fileName: file.name,
     };

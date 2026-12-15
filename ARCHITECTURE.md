@@ -30,7 +30,7 @@ vertical domains:
 
 - `nodes/` — Typed `NodeUtil` / `NodeCapabilities` implementations (`artboard`, `group`, `text`, `shape`, `path`, `vector`, `image`).
 - `tools/` — Hierarchical `StateNode` tool state machines (`select`, `hand`, `pen`, `node`, `text`, `shape`, `brush`, `eraser`, `crop`, pixel selection).
-- `document/` — `punch:*` SVG serialization/hydration, workspace manifest, SVG/image import, SVG/PNG export, clipboard.
+- `document/` — native `.design` archive mapping, `punch:*` SVG serialization/hydration, workspace manifest, SVG/image import, SVG/PNG export, clipboard.
 - `selection/` — Selection state, hit testing, spatial queries, snapping, transform sessions.
 - `appearance/` — Ordered fills/strokes/drop-shadows, blend modes, effects, masks, clip groups.
 - `raster/` — Finite resident Canvas2D raster runtime, brush/eraser execution, pixel-selection masks, patch history.

@@ -1,3 +1,4 @@
+import { openAsBlob } from "node:fs";
 import {
   access,
   lstat,
@@ -13,6 +14,7 @@ import type {
   DesktopOpenedFolderResult,
   DesktopRecentDocument,
 } from "@punchpress/desktop-ipc";
+import { readDesignPreview } from "@punchpress/desktop-ipc/design-preview";
 import { app } from "electron";
 import {
   readSiblingAssets,
@@ -173,6 +175,8 @@ export const readRecentPreview = async (filePath: string) => {
       target = path.join(target, first.name);
     }
     const info = await lstat(target);
+    if (info.isFile() && target.toLowerCase().endsWith(".design"))
+      return await readDesignPreview(await openAsBlob(target));
     if (
       !info.isFile() ||
       !target.toLowerCase().endsWith(".svg") ||
@@ -204,6 +208,12 @@ export const readDocumentAtPath = async (
   }
 
   const contents = await readFile(filePath);
+  if (filePath.toLowerCase().endsWith(".design"))
+    return {
+      contents: new Uint8Array(contents).buffer,
+      fileHandle: filePath,
+      fileName: path.basename(filePath),
+    };
   const directory = path.dirname(filePath);
   const [assets, projectFonts] = await Promise.all([
     readSiblingAssets(directory),

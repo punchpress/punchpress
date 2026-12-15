@@ -59,6 +59,56 @@ export const useDocumentCommandTriggers = ({
   refreshRecentDocuments,
   runDocumentCommandSafely,
 }: UseDocumentCommandTriggersProps) => {
+  const openDropped = useEffectEvent(
+    async (file: File, handle?: Promise<FileSystemHandle | null>) => {
+      try {
+        const target = await handle?.catch(() => null);
+        await finishOpenedDocument({
+          contents: await file.arrayBuffer(),
+          fileName: file.name,
+          fileHandle: target?.kind === "file" ? target : null,
+        });
+      } catch (error) {
+        handleActionError("open", error);
+      }
+    }
+  );
+  useEffect(() => {
+    const drag = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    const drop = (event: DragEvent) => {
+      const files = Array.from(event.dataTransfer?.files ?? []);
+      if (!files.some((file) => file.name.toLowerCase().endsWith(".design")))
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (files.some((file) => !file.name.toLowerCase().endsWith(".design"))) {
+        handleDocumentError(
+          "open",
+          new Error("Drop .design documents separately from other artwork.")
+        );
+        return;
+      }
+      for (const [index, file] of files.entries())
+        void openDropped(
+          file,
+          (
+            event.dataTransfer?.items[index] as
+              | (DataTransferItem & {
+                  getAsFileSystemHandle?: () => Promise<FileSystemHandle | null>;
+                })
+              | undefined
+          )?.getAsFileSystemHandle?.()
+        );
+    };
+    window.addEventListener("dragover", drag, true);
+    window.addEventListener("drop", drop, true);
+    return () => {
+      window.removeEventListener("dragover", drag, true);
+      window.removeEventListener("drop", drop, true);
+    };
+  }, []);
   const handleDocumentError = useEffectEvent(handleActionError);
   const handleRefreshRecentDocuments = useEffectEvent(refreshRecentDocuments);
   const handleIsDocumentDirty = useEffectEvent(isDocumentDirty);

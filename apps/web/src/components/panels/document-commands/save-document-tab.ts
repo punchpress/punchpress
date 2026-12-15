@@ -3,6 +3,7 @@ import {
   getImageExportArtboard,
   renderArtboardImage,
 } from "@/platform/artboard-image-export";
+import { encodeDesign, writeDesignFile } from "@/platform/design-files";
 import {
   encodeSvgDocument,
   type SaveFormat,
@@ -27,7 +28,7 @@ interface FileTab {
   editor: Editor;
   fileHandle: PunchDocumentHandle;
   id: string;
-  storageKind?: "folder" | "svg";
+  storageKind?: "design" | "folder" | "svg";
 }
 
 type UpdateIdentity = (
@@ -35,7 +36,7 @@ type UpdateIdentity = (
   identity: {
     baseName: string | null;
     fileHandle: PunchDocumentHandle;
-    storageKind?: "folder" | "svg";
+    storageKind?: "design" | "folder" | "svg";
   }
 ) => void;
 
@@ -67,6 +68,19 @@ export const saveDocumentTab = async ({
   writeFolder = saveFolderWorkspace,
 }: SaveDocumentTabOptions) => {
   const checkpoint = tab.editor.document.createSaveCheckpoint();
+
+  if (tab.storageKind === "design") {
+    if (!tab.fileHandle)
+      return saveDocumentTabAs({ tab, updateIdentity, designOnly: true });
+    const saved = await writeDesignFile(
+      tab.editor,
+      tab.baseName,
+      tab.fileHandle
+    );
+    if (saved.canceled) return null;
+    tab.editor.document.markSaved(checkpoint);
+    return { copy: false, fileName: saved.fileName };
+  }
 
   if (tab.storageKind === "folder") {
     const bundle = await tab.editor.document.buildFolderWorkspaceAsync();
@@ -148,21 +162,32 @@ export const saveDocumentTabAsFolder = async ({
 };
 
 export const saveDocumentTabAs = async ({
+  designOnly = false,
   saveFile = saveFileAs,
   tab,
   updateIdentity,
 }: {
+  designOnly?: boolean;
   saveFile?: typeof saveFileAs;
   tab: FileTab;
   updateIdentity: UpdateIdentity;
 }) => {
   const checkpoint = tab.editor.document.createSaveCheckpoint();
   const artboard = getImageExportArtboard(tab.editor);
-  const formats: SaveFormat[] = artboard ? ["svg", "png", "jpg"] : ["svg"];
+  const formats: SaveFormat[] = designOnly
+    ? ["design"]
+    : artboard
+      ? ["design", "svg", "png", "jpg"]
+      : ["design", "svg"];
   const result = await saveFile({
     baseName: tab.baseName,
     directoryPath: typeof tab.fileHandle === "string" ? tab.fileHandle : null,
-    encode: async (format) => {
+    encode: async (format, fileName) => {
+      if (format === "design")
+        return encodeDesign(
+          tab.editor,
+          fileName ? getDocumentBaseName(fileName) : tab.baseName
+        );
       if (format === "png" || format === "jpg") {
         return renderArtboardImage(tab.editor, artboard, format);
       }
@@ -176,18 +201,19 @@ export const saveDocumentTabAs = async ({
     return null;
   }
 
-  if (result.format !== "svg") {
+  if (result.format !== "svg" && result.format !== "design") {
     return { copy: true, fileName: result.fileName };
   }
 
-  const savedHandle = result.fileHandle || tab.fileHandle;
+  const savedHandle = result.fileHandle;
   updateIdentity(tab.id, {
     baseName: getDocumentBaseName(result.fileName),
     fileHandle: savedHandle,
-    storageKind: "svg",
+    storageKind: result.format,
   });
   tab.editor.document.markSaved(checkpoint);
-  await persistShadowRecovery(tab.editor, savedHandle, result.fileName);
+  if (result.format === "svg")
+    await persistShadowRecovery(tab.editor, savedHandle, result.fileName);
 
   return { copy: false, fileName: result.fileName };
 };
