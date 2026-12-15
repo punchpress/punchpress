@@ -41,7 +41,22 @@ mac:
   icon: build_resources/logo.icns
   extendInfo:
     CFBundleIconName: Icon
+    CFBundleDocumentTypes:
+      - CFBundleTypeName: Design document
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Owner
+        CFBundleTypeIconFile: design.icns
+        LSItemContentTypes: [build.punchpress.design]
+    UTExportedTypeDeclarations:
+      - UTTypeIdentifier: build.punchpress.design
+        UTTypeDescription: Design document
+        UTTypeConformsTo: [public.zip-archive]
+        UTTypeIconFile: design.icns
+        UTTypeTagSpecification:
+          public.filename-extension: [design]
   extraResources:
+    - from: build_resources/design.icns
+      to: design.icns
     - from: build_resources/Assets.car
       to: Assets.car
   hardenedRuntime: true
@@ -63,4 +78,5 @@ publish:
     acl: null
     path: mac
 
+afterPack: scripts/build-quick-look.mjs
 afterSign: scripts/notarize.mjs
