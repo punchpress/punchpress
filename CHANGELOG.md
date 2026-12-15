@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.19.0 - 2026-12-15
+
+- New canvases save as .design files. Keep frames, editable layers, loose artwork, images and fonts together in one file.
+- Open an existing SVG or project folder and choose Save As to make a .design copy.
+- Right-click a frame and choose Set as Thumbnail to change the artwork shown on Home and in Finder. The first frame is the default.
+- On Mac, double-click a .design file to open it in PunchPress or press the space bar in Finder to preview its cover.
+
 ## v0.18.1 - 2026-12-14
 
 - Press ⌘E and click Export right away without waiting for size estimates to finish. The save or folder picker opens immediately while your files finish encoding in the background.
