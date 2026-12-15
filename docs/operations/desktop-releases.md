@@ -12,6 +12,11 @@ PunchPress desktop releases are packaged with Electron Builder, signed with a
 local Apple `Developer ID Application` certificate, notarized by Apple, and
 published to S3 for auto-updates.
 
+The `.design` document icons in `apps/desktop/build_resources/` come from
+[design-format](https://github.com/punchpress/design-format/tree/main/icons).
+Electron Builder uses `design.icns` for Finder and `design.ico` for the Windows
+NSIS file association. The release workflow publishes only macOS builds.
+
 ## Environment
 
 Create a repo-level `.env` file:

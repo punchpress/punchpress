@@ -36,6 +36,13 @@ fileAssociations:
     rank: Alternate
     role: Viewer
 
+win:
+  fileAssociations:
+    - ext: design
+      name: PunchPress.Design
+      description: Design document
+      icon: design.ico
+
 mac:
   category: public.app-category.graphics-design
   icon: build_resources/logo.icns
