@@ -43,7 +43,7 @@ const stubSavePicker = (page, fileName: string) => {
 
 const exportAs = async (page, fileName: string) => {
   await stubSavePicker(page, fileName);
-  await page.keyboard.press("ControlOrMeta+e");
+  await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
   if (!fileName.endsWith(".svg")) {
     const dialog = page.getByRole("dialog");
     const format = fileName.endsWith(".jpg") ? "JPG" : "PNG";
@@ -117,7 +117,7 @@ test(
     );
     await stubSavePicker(page, "Poster.png");
     const dialog = page.getByRole("dialog");
-    await page.keyboard.press("ControlOrMeta+e");
+    await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
     const presets = page.getByRole("button", { name: "Presets", exact: true });
     const menu = page.getByRole("dialog", { name: "Size presets" });
     const option = (name: string) =>
@@ -132,7 +132,7 @@ test(
     await option("Save 1250 px longest edge").click();
     await option("1250 px longest edge").click();
     await dialog.getByRole("button", { name: "Cancel" }).click();
-    await page.keyboard.press("ControlOrMeta+e");
+    await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
     await presets.click();
     await option("1250 px longest edge").click();
     await expect(dialog.getByText("1250 × 1000 px")).toBeVisible();
@@ -208,7 +208,7 @@ test(
       ] as never)
     );
     await stubSavePicker(page, "Poster.png");
-    await page.keyboard.press("ControlOrMeta+e");
+    await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
     const dialog = page.getByRole("dialog");
     const width = dialog.getByRole("textbox", { name: "Width", exact: true });
     const height = dialog.getByRole("textbox", { name: "Height", exact: true });

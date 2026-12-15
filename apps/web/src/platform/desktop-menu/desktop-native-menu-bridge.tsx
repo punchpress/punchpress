@@ -145,6 +145,20 @@ const handleSelectionCommand = (
     return true;
   }
 
+  if (command.action === "alpha-lock") {
+    editor.nodes.toggleAlphaLock();
+    return true;
+  }
+  if (
+    command.action === "merge" ||
+    command.action === "merge-visible" ||
+    command.action === "stamp-visible" ||
+    command.action === "copy-merged" ||
+    command.action === "rasterize"
+  ) {
+    void editor.nodes.composite(command.action);
+    return true;
+  }
   if (command.action === "toggle-clipping") {
     editor.appearance.masks.toggleClipping();
     return true;

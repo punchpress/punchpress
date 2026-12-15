@@ -54,6 +54,51 @@ export const buildObjectSubmenu = (
     },
     { type: "separator" },
     {
+      label: "Layer operations",
+      submenu: [
+        {
+          label: "Merge Down / Merge Layers",
+          accelerator: "CmdOrCtrl+E",
+          registerAccelerator: false,
+          click: () =>
+            sendEditorCommand({ action: "merge", type: "selection" }),
+        },
+        {
+          label: "Merge Visible",
+          accelerator: "CmdOrCtrl+Shift+E",
+          registerAccelerator: false,
+          click: () =>
+            sendEditorCommand({ action: "merge-visible", type: "selection" }),
+        },
+        {
+          label: "Stamp Visible",
+          accelerator: "CmdOrCtrl+Alt+Shift+E",
+          registerAccelerator: false,
+          click: () =>
+            sendEditorCommand({ action: "stamp-visible", type: "selection" }),
+        },
+        {
+          label: "Copy Merged",
+          accelerator: "CmdOrCtrl+Shift+C",
+          registerAccelerator: false,
+          click: () =>
+            sendEditorCommand({ action: "copy-merged", type: "selection" }),
+        },
+        {
+          label: "Rasterize",
+          click: () =>
+            sendEditorCommand({ action: "rasterize", type: "selection" }),
+        },
+        {
+          label: "Lock Transparent Pixels",
+          accelerator: "/",
+          registerAccelerator: false,
+          click: () =>
+            sendEditorCommand({ action: "alpha-lock", type: "selection" }),
+        },
+      ],
+    },
+    {
       accelerator: "Alt+CmdOrCtrl+G",
       click: () =>
         sendEditorCommand({ action: "toggle-clipping", type: "selection" }),

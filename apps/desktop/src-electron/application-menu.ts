@@ -139,7 +139,7 @@ export const installApplicationMenu = async ({
           label: "Save as Folder...",
         },
         {
-          accelerator: "CmdOrCtrl+E",
+          accelerator: "CmdOrCtrl+Alt+Shift+S",
           click: () => sendDocumentCommand("export"),
           label: "Export...",
         },

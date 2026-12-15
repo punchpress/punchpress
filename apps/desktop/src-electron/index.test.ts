@@ -426,7 +426,7 @@ describe("desktop index bootstrap", () => {
       ?.submenu?.find((item) => item.label?.startsWith("Export"));
 
     expect(exportItem).toMatchObject({
-      accelerator: "CmdOrCtrl+E",
+      accelerator: "CmdOrCtrl+Alt+Shift+S",
       label: "Export...",
     });
   });
@@ -530,6 +530,7 @@ describe("desktop index bootstrap", () => {
       "Flip Horizontal",
       "Flip Vertical",
       "---",
+      "Layer operations",
       "Create Clipping Mask",
       "---",
       "Merge Curves",

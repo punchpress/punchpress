@@ -91,7 +91,7 @@ export const StudioHeader = ({
             className="no-drag ms-3 rounded-tr-[8px_10px]"
             onClick={onExport}
             size="toolbar"
-            title="Export (⌘E)"
+            title="Export (⌥⇧⌘S)"
           >
             <ExportIcon />
             Export

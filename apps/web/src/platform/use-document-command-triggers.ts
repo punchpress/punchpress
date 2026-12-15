@@ -11,6 +11,13 @@ type ElectronDocumentCommands = NonNullable<
 const getDocumentCommandFromKeyEvent = (
   event: KeyboardEvent
 ): DesktopDocumentCommand | null => {
+  if (
+    (event.metaKey || event.ctrlKey) &&
+    event.altKey &&
+    event.shiftKey &&
+    event.code === "KeyS"
+  )
+    return "export";
   if (!(event.metaKey || event.ctrlKey) || event.altKey) {
     return null;
   }
@@ -23,10 +30,6 @@ const getDocumentCommandFromKeyEvent = (
 
   if (key === "n") {
     return "new";
-  }
-
-  if (key === "e") {
-    return "export";
   }
 
   if (key === "s" && event.shiftKey) {

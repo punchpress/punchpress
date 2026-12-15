@@ -2,6 +2,7 @@ import type { Editor } from "../../editor";
 import { shouldIgnoreGlobalShortcutTarget } from "../../nodes";
 import { resolvePixelTarget } from "../../raster";
 import type { FlipAxis } from "../../selection";
+import { layerShortcut } from "./layer-shortcuts";
 import {
   handleDeleteShortcutKeyDown,
   handlePathEditingEscapeShortcutKeyDown,
@@ -33,6 +34,7 @@ export const handleEditingShortcutKeyDown = (
     return true;
   }
 
+  if (layerShortcut(editor, event)) return true;
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
     event.preventDefault();
 

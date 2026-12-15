@@ -178,3 +178,33 @@ test(
     expect(await readMaskValue(page, 200, 10)).toBe(255);
   }
 );
+
+test(
+  "alpha lock recolors a translucent edge without filling adjacent clear pixels",
+  { tag: ["@layers", "@raster"] },
+  async ({ page }) => {
+    const canvas = await openPhoto(
+      page,
+      encodePngDataUrl(SIZE, SIZE, (x) =>
+        x < 120 ? [255, 0, 0, 128] : CLEAR_RED
+      )
+    );
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Expected an image canvas");
+    await page.keyboard.press("Slash");
+    await page.evaluate(() => {
+      window.__PUNCHPRESS_EDITOR__?.tools.setBrushSettings(
+        { color: "#FFFFFF", size: 48, hardness: 1 },
+        "brush"
+      );
+    });
+    await page.keyboard.press("b");
+    await page.mouse.click(box.x + 120, box.y + 80);
+    await expect
+      .poll(() => readPixel(page, 114, 80))
+      .toEqual([255, 255, 255, 128]);
+    expect((await readPixel(page, 126, 80))[3]).toBe(0);
+    await page.keyboard.press("ControlOrMeta+KeyZ");
+    expect(await readPixel(page, 114, 80)).toEqual([255, 0, 0, 128]);
+  }
+);

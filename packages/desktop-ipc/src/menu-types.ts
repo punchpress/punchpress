@@ -91,7 +91,13 @@ export type DesktopEditorCommand =
         | "merge-curves"
         | "release-compound-path"
         | "separate-curves"
-        | "toggle-clipping";
+        | "toggle-clipping"
+        | "merge"
+        | "merge-visible"
+        | "stamp-visible"
+        | "copy-merged"
+        | "rasterize"
+        | "alpha-lock";
       type: "selection";
     }
   | {

@@ -19,7 +19,7 @@ const exportPng = async (page) => {
         name: "Masks.png",
       });
   });
-  await page.keyboard.press("ControlOrMeta+e");
+  await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
   await page.getByRole("button", { name: "Export PNG" }).click();
   await expect
     .poll(() => page.evaluate(() => window.__SAVE_PICKER__.bytes.length))

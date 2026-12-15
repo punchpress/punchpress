@@ -60,7 +60,7 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 
 ## Export
 
-- Select an artboard or layers and click Export (⌘E), or choose Export frame
+- Select an artboard or layers and click Export (⌥⇧⌘S), or choose Export frame
   or Export selection from the context menu. The dialog previews the result
   at the top of the left column and stays the same size when sections
   open or close. Scroll inside it

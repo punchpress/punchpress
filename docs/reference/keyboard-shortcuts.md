@@ -28,13 +28,29 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
 ## Document
 
-| Shortcut           | Action  |
-| ------------------ | ------- |
-| `Cmd/Ctrl+N`       | New     |
-| `Cmd/Ctrl+O`       | Open    |
-| `Cmd/Ctrl+S`       | Save    |
-| `Cmd/Ctrl+Shift+S` | Save As |
-| `Cmd/Ctrl+E`       | Export  |
+| Shortcut               | Action  |
+| ---------------------- | ------- |
+| `Cmd/Ctrl+N`           | New     |
+| `Cmd/Ctrl+O`           | Open    |
+| `Cmd/Ctrl+S`           | Save    |
+| `Cmd/Ctrl+Shift+S`     | Save As |
+| `Cmd/Ctrl+Alt+Shift+S` | Export  |
+
+## Layers
+
+| Shortcut                                 | Action                                                                            |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Cmd/Ctrl+E                               | Merge Down or Merge Layers                                                        |
+| Cmd/Ctrl+Shift+E                         | Merge Visible                                                                     |
+| Cmd/Ctrl+Alt+Shift+E                     | Stamp Visible                                                                     |
+| Cmd/Ctrl+Shift+C                         | Copy Merged                                                                       |
+| /                                        | Lock transparent pixels                                                           |
+| Shift + plus or minus                    | Next or previous blend mode                                                       |
+| Shift+Alt + N/K/M/B/G/S/D/O              | Normal, Darken, Multiply, Color Burn, Lighten, Screen, Color Dodge, Overlay       |
+| Shift+Alt + F/H/E/X/U/T/C/Y              | Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Color, Luminosity |
+| Alt-click visibility                     | Isolate or restore                                                                |
+| Cmd/Ctrl-click content or mask thumbnail | Load selection. Shift adds, Alt subtracts, both intersect.                        |
+| Drag or Alt-drag mask thumbnail          | Move or copy mask                                                                 |
 
 ## Editing
 
@@ -64,14 +80,14 @@ commands, dirty file-backed tabs prompt before close, and Scratchpad is
 excluded from file-save prompts. Browser controls and Electron native menus
 route through the same app command path.
 
-| Command      | Shortcut           | Scope                                                           |
-| ------------ | ------------------ | --------------------------------------------------------------- |
-| `new`        | `Cmd/Ctrl+N`       | Create a file-backed tab via New File dialog.                   |
-| `open`       | `Cmd/Ctrl+O`       | Open or focus an editable SVG or folder-backed tab.             |
-| `save`       | `Cmd/Ctrl+S`       | Save active file-backed tab.                                    |
-| `save-as`    | `Cmd/Ctrl+Shift+S` | Save active file-backed tab to a chosen path.                   |
-| `export`     | `Cmd/Ctrl+E`       | Export selected Frame as PNG; otherwise active document as SVG. |
-| `import-svg` | menu               | Import SVG into active tab.                                     |
+| Command      | Shortcut               | Scope                                                           |
+| ------------ | ---------------------- | --------------------------------------------------------------- |
+| `new`        | `Cmd/Ctrl+N`           | Create a file-backed tab via New File dialog.                   |
+| `open`       | `Cmd/Ctrl+O`           | Open or focus an editable SVG or folder-backed tab.             |
+| `save`       | `Cmd/Ctrl+S`           | Save active file-backed tab.                                    |
+| `save-as`    | `Cmd/Ctrl+Shift+S`     | Save active file-backed tab to a chosen path.                   |
+| `export`     | `Cmd/Ctrl+Alt+Shift+S` | Export selected Frame as PNG; otherwise active document as SVG. |
+| `import-svg` | menu                   | Import SVG into active tab.                                     |
 
 ### Electron Editor Command Bridge
 

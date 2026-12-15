@@ -76,7 +76,7 @@ for (const viewport of [
         createPunchFileFromNodes([artboard("Poster", 0)] as never)
       );
       await selection(page, ["Poster"]);
-      await page.keyboard.press("ControlOrMeta+e");
+      await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
 
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("button", { name: "Add size" }).waitFor();
@@ -150,7 +150,7 @@ test(
     );
     await selection(page, ["Front", "Back"]);
     await installDirectoryPicker(page);
-    await page.keyboard.press("ControlOrMeta+e");
+    await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
 
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Add size", exact: true }).click();
@@ -215,7 +215,7 @@ test(
         }),
       });
     });
-    await page.keyboard.press("ControlOrMeta+e");
+    await page.keyboard.press("ControlOrMeta+Alt+Shift+KeyS");
     const dialog = page.getByRole("dialog");
     const click = (name: string) =>
       dialog.getByRole("button", { name, exact: true }).click();

@@ -115,6 +115,33 @@ const NodeContextMenuContent = ({
       contextMenuState.compoundOperationTarget ? null : (
         <ContextMenuSeparator />
       )}
+      {(
+        [
+          [
+            "merge",
+            contextMenuState.targetNodeIds.length > 1
+              ? "Merge Layers"
+              : "Merge Down",
+            "⌘E",
+          ],
+          ["merge-visible", "Merge Visible", "⇧⌘E"],
+          ["stamp-visible", "Stamp Visible", "⌥⇧⌘E"],
+          ["copy-merged", "Copy Merged", "⇧⌘C"],
+          ["rasterize", "Rasterize", ""],
+        ] as const
+      ).map(([action, label, shortcut]) =>
+        editor.nodes.canComposite(action, contextMenuState.targetNodeIds) ? (
+          <ContextMenuItem
+            key={action}
+            onClick={() =>
+              editor.nodes.composite(action, contextMenuState.targetNodeIds)
+            }
+          >
+            {label}
+            <ContextMenuShortcut>{shortcut}</ContextMenuShortcut>
+          </ContextMenuItem>
+        ) : null
+      )}
       <MaskContextMenuItems
         singleTargetNodeId={contextMenuState.singleTargetNodeId}
         targetNodeIds={contextMenuState.targetNodeIds}

@@ -128,7 +128,7 @@ export const LayersMainMenu = ({
                 >
                   <DownloadIcon />
                   Export
-                  <MenuShortcut>⌘E</MenuShortcut>
+                  <MenuShortcut>⌥⇧⌘S</MenuShortcut>
                 </MenuItem>
               </>
             )}{" "}
