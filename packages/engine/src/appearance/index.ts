@@ -67,6 +67,7 @@ export {
 export { withoutVectorChildEffects } from "./effects/vector-child-effects";
 export { withoutOrphanClipFlags } from "./masks/clipping";
 export type { SelectionCoverage } from "./masks/layer-mask-commands";
+export { isMaskVisibleAt } from "./masks/mask-coverage";
 export { wrapMaskElements } from "./masks/mask-elements";
 export {
   getMovableMask,
@@ -88,6 +89,7 @@ export {
   type MaskPlane,
   resampleGrid,
 } from "./masks/mask-plane";
+export { decodePngDataUrl, getAlphaChannel } from "./masks/mask-png";
 export {
   carryMasks,
   flipAbout,

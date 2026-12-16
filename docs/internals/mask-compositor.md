@@ -52,7 +52,10 @@ DOM layers cannot express layer masks over a resident raster, clipping
   uploaded in bands and freed when the mask or its layer goes away.
 - Feather and shadow reach is capped at 2048 device pixels per side, so a
   feather wider than about a third of that darkens near the paint edge.
-- Hit testing still uses the layer outline, masked areas included.
+- Canvas picking checks mask coverage and clipping bases in document space
+  for both painted hits and bounds fallback. Feathered edges use a three-sigma
+  approximation, so a faint edge can be selectable where an 8-bit preview
+  rounds its opacity to zero. Mask view keeps the mask itself accessible.
 
 ## Caching
 

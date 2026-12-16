@@ -64,9 +64,12 @@ vector). Every mask/clipping command is one undo step.
   hides clipped stack; base shadow stays unclipped). Releasing a base releases
   its clipped stack.
 - **Canvas & UI:** Masks, clipping, density, and feather render live identically
-  to export. Mask view renders the layer mask alone in grayscale. Hits still use
-  the layer's full outline. Commands live in layer/canvas context menus and the
-  Properties Masks section.
+  to export. Mask view renders the layer mask alone in grayscale. Commands
+  live in layer/canvas context menus and the Properties Masks section.
+- **Canvas selection:** Ordinary clicks pass through fully masked areas and
+  areas outside a clipping base, including when its base is hidden. Partially
+  visible artwork remains selectable. Select the layer or its mask thumbnail
+  in Layers to edit hidden content directly.
 
 ## Related
 

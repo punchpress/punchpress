@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createDefaultShapeNode, PERF_COUNTERS } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
+import { clickNodeCenter } from "./helpers/canvas";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 import { decodePng, encodePngDataUrl } from "./helpers/png";
 import { MASK_SCENE_NODES } from "./mask-scene";
@@ -42,7 +43,7 @@ const open = async (page: Page, nodes: unknown[]) => {
   await gotoEditor(page);
   await loadDocument(page, createPunchFileFromNodes(nodes as never));
   await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.selection.set([]));
-  await setViewport(page, { x: -260, y: -200, zoom: 1 });
+  await setViewport(page, { x: -360, y: -200, zoom: 1 });
 };
 
 const settle = (page: Page) =>
@@ -293,7 +294,7 @@ test(
         node.id === "board" ? { ...node, background: "#ffffff" } : node
       )
     );
-    await setViewport(page, { x: -260, y: -140, zoom: 1 });
+    await setViewport(page, { x: -360, y: -140, zoom: 1 });
 
     expect(
       await getExportDifference(page, { height: 100, width: 340 })
@@ -331,7 +332,7 @@ test(
         transform: at(60, 10),
       }),
     ]);
-    await setViewport(page, { x: -260, y: -140, zoom: 1 });
+    await setViewport(page, { x: -360, y: -140, zoom: 1 });
 
     expect(
       await readCanvas(page, [
@@ -646,5 +647,45 @@ test(
     }, PERF_COUNTERS.renderCompositePaint);
 
     expect(idlePaints).toBe(0);
+  }
+);
+
+test(
+  "a click passes through a hidden photo but its Layers thumbnail still edits the mask",
+  { tag: ["@layers", "@selection"] },
+  async ({ page }) => {
+    await open(page, [
+      image("back", 100, 160, GREEN_FILL),
+      image(
+        "front",
+        100,
+        160,
+        encodePngDataUrl(40, 40, () => [255, 0, 0, 255])
+      ),
+    ]);
+    await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor?.selection.select("front");
+      await editor?.appearance.masks.add("hide");
+      editor?.selection.clear();
+    });
+
+    expect(await readCanvas(page, [[180, 80]])).toEqual([[0, 255, 0]]);
+    await clickNodeCenter(page, "back");
+    await expect(page.locator('[data-layer-node-id="back"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    await page
+      .locator('[data-layer-row-id="front"] [data-layer-thumbnail="mask"]')
+      .click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.__PUNCHPRESS_EDITOR__?.appearance.masks.getTarget()
+        )
+      )
+      .toEqual({ nodeId: "front", part: "mask" });
   }
 );

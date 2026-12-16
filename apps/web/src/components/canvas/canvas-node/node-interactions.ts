@@ -125,7 +125,12 @@ export const getCanvasInteractionNodeId = (
     return deepNodeId;
   }
 
-  return deepNodeId || nodeId;
+  if (deepNodeId) return deepNodeId;
+  if (activeTool !== "pointer" || editor.tools.pathEditing.nodeId)
+    return nodeId;
+
+  const point = getCanvasPoint(editor, event.clientX, event.clientY);
+  return editor.selection.canPickAt(nodeId, point) ? nodeId : null;
 };
 
 export const getCanvasHoverNodeId = (

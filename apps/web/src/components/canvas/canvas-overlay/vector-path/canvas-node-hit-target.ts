@@ -53,7 +53,10 @@ const isCanvasNodeHit = (
   nodeId: string,
   canvasPoint: { x: number; y: number }
 ) => {
-  return editor.nodes.hitTestPoint(nodeId, canvasPoint);
+  return (
+    editor.nodes.hitTestPoint(nodeId, canvasPoint) &&
+    editor.selection.canPickAt(nodeId, canvasPoint)
+  );
 };
 
 const isChildPathNodeHit = (
@@ -61,7 +64,7 @@ const isChildPathNodeHit = (
   node: PathNodeDocument,
   canvasPoint: { x: number; y: number }
 ) => {
-  return editor.nodes.hitTestPoint(node.id, canvasPoint);
+  return isCanvasNodeHit(editor, node.id, canvasPoint);
 };
 
 const getVectorChildPathNodeIdAtPoint = (
@@ -96,10 +99,7 @@ const getDescendantLeafNodeIdAtPoint = (
     .reverse();
 
   for (const descendantNodeId of descendantLeafNodeIds) {
-    if (
-      editor.nodes.isEffectivelyVisible(descendantNodeId) &&
-      editor.nodes.hitTestPoint(descendantNodeId, canvasPoint)
-    ) {
+    if (isCanvasNodeHit(editor, descendantNodeId, canvasPoint)) {
       return descendantNodeId;
     }
   }

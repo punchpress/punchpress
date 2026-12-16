@@ -10,6 +10,7 @@ import {
   type Point,
 } from "../nodes";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
+import { canPickNodeAtPoint } from "./pick-visibility";
 
 type SelectionPressIntent = "drag" | "exit-path-editing";
 
@@ -78,10 +79,7 @@ export const findPaintedNodeIdAtPoint = (
       node.type === "group" ||
       node.type === "artboard" ||
       editor.nodes.get(node.parentId)?.type === "vector" ||
-      editor.nodes.isLocked(node.id) ||
-      !editor.nodes.isEffectivelyVisible(node.id) ||
-      isComposedTransparent(editor, node) ||
-      isClippedByFrame(editor, node, point)
+      !canPickNodeAtPoint(editor, node.id, point)
     ) {
       continue;
     }
@@ -129,10 +127,7 @@ export const findBoundsNodeIdAtPoint = (
       node.type === "artboard" ||
       (parentNode?.type === "vector" && !isDrilledVector(editor, parentNode)) ||
       (node.type === "vector" && isDrilledVector(editor, node)) ||
-      editor.nodes.isLocked(node.id) ||
-      !editor.nodes.isEffectivelyVisible(node.id) ||
-      isComposedTransparent(editor, node) ||
-      isClippedByFrame(editor, node, point)
+      !canPickNodeAtPoint(editor, node.id, point)
     ) {
       continue;
     }
@@ -143,37 +138,6 @@ export const findBoundsNodeIdAtPoint = (
   }
 
   return null;
-};
-
-const isComposedTransparent = (editor: Editor, node: NodeDocument) => {
-  let current: NodeDocument | null | undefined = node;
-
-  while (current) {
-    if (typeof current.opacity === "number" && current.opacity <= 0) {
-      return true;
-    }
-
-    current = editor.nodes.get(current.parentId);
-  }
-
-  return false;
-};
-
-const isClippedByFrame = (editor: Editor, node: NodeDocument, point: Point) => {
-  let parentNode = editor.nodes.get(node.parentId);
-
-  while (parentNode) {
-    if (
-      parentNode.type === "artboard" &&
-      !isInsideFrame(editor, parentNode.id, point)
-    ) {
-      return true;
-    }
-
-    parentNode = editor.nodes.get(parentNode.parentId);
-  }
-
-  return false;
 };
 
 const isUndrilledVectorHit = (
@@ -212,18 +176,6 @@ const isDrilledVector = (editor: Editor, node: NodeDocument) => {
     (focusedGroupId === node.id ||
       editor.nodes.isDescendantOf(node.id, focusedGroupId) ||
       editor.nodes.isDescendantOf(focusedGroupId, node.id))
-  );
-};
-
-const isInsideFrame = (editor: Editor, frameNodeId: string, point: Point) => {
-  const bounds = editor.nodes.getWorldBounds(frameNodeId);
-
-  return (
-    !bounds ||
-    (point.x >= bounds.minX &&
-      point.x <= bounds.maxX &&
-      point.y >= bounds.minY &&
-      point.y <= bounds.maxY)
   );
 };
 

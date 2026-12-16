@@ -23,6 +23,7 @@ import {
   getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
   getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
 } from "./marquee-select";
+import { canPickNodeAtPoint } from "./pick-visibility";
 import {
   clearSelection as clearEditorSelection,
   clearSelectionPreservingFocus as clearEditorSelectionPreservingFocus,
@@ -46,6 +47,7 @@ import {
 import type { SnapGuide } from "./snapping/snap-match";
 
 export interface EditorSelectionApi extends EditorSelectionPropertiesApi {
+  canPickAt(nodeId: string, point: Point): boolean;
   clear(): void;
   clearPreservingFocus(): void;
   clickInside(
@@ -217,6 +219,10 @@ export const createEditorSelectionApi = (
 
     clickInside(point, options) {
       return clickEditorInsideSelection(editor, point, options);
+    },
+
+    canPickAt(nodeId, point) {
+      return canPickNodeAtPoint(editor, nodeId, point);
     },
 
     getBoundsNodeIdAtPoint(point) {
