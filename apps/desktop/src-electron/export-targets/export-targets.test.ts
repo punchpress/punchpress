@@ -338,3 +338,37 @@ process.exit(2);
     expect(await pathExists(failedBundleDir)).toBe(false);
   });
 });
+
+test("folder destinations store one design without overwriting earlier deliveries", async () => {
+  tempDir = await mkdtemp(path.join(os.tmpdir(), "send-design-"));
+  const store = createExportTargetsStore(() =>
+    path.join(tempDir, "targets.json")
+  );
+  await store.save({
+    id: "library",
+    folder: tempDir,
+    name: "Library",
+    command: "",
+    output: "design",
+    includeSvg: false,
+    includePng: false,
+  });
+  const target = (await store.list())[0];
+  expect(target.output).toBe("design");
+  expect(target.folder).toBe(tempDir);
+  await writeFile(path.join(tempDir, "Birthday.design"), "original");
+  const deliver = (relativePath: string) =>
+    runExportTarget({
+      target,
+      frameCount: 20,
+      files: [{ relativePath, bytes: new Uint8Array([7, 8, 9]) }],
+    });
+  expect((await deliver("Birthday.design")).ok).toBe(true);
+  expect(await readFile(path.join(tempDir, "Birthday.design"), "utf8")).toBe(
+    "original"
+  );
+  expect([
+    ...(await readFile(path.join(tempDir, "Birthday (2).design"))),
+  ]).toEqual([7, 8, 9]);
+  expect((await deliver("../escape.design")).ok).toBe(false);
+});

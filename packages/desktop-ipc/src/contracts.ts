@@ -5,6 +5,7 @@ import type {
   DesktopAgentSetupSnapshot,
   DesktopAgentToolReply,
   DesktopAgentWriteExportPayload,
+  DesktopExportTargetsBridge,
   DesktopExportTarget,
   DesktopExportTargetInput,
   DesktopExportTargetRunPayload,
@@ -111,6 +112,14 @@ export interface DesktopInvokeContract {
   [DESKTOP_INVOKE_CHANNELS.exportTargetsDelete]: {
     args: [targetId: string];
     result: DesktopExportTarget[];
+  };
+  [DESKTOP_INVOKE_CHANNELS.exportTargetsChooseFolder]: {
+    args: [];
+    result: string | null;
+  };
+  [DESKTOP_INVOKE_CHANNELS.exportTargetsReveal]: {
+    args: [targetId: string];
+    result: boolean;
   };
   [DESKTOP_INVOKE_CHANNELS.exportTargetsList]: {
     args: [];
@@ -263,16 +272,7 @@ export interface PunchPressDesktopBridge {
       callback: (command: DesktopEditorCommand) => void
     ) => DesktopUnsubscribe;
   };
-  exportTargets: {
-    delete: (targetId: string) => Promise<DesktopExportTarget[]>;
-    list: () => Promise<DesktopExportTarget[]>;
-    onChange: (callback: () => void) => DesktopUnsubscribe;
-    openUrl: (url: string) => Promise<boolean>;
-    run: (
-      payload: DesktopExportTargetRunPayload
-    ) => Promise<DesktopExportTargetRunResult>;
-    save: (target: DesktopExportTargetInput) => Promise<DesktopExportTarget[]>;
-  };
+  exportTargets: DesktopExportTargetsBridge;
   localFonts: {
     listFonts: () => Promise<DesktopLocalFont[]>;
     readFont: (fontId: string) => Promise<DesktopBinaryData | null>;

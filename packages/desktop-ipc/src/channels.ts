@@ -17,6 +17,8 @@ export const DESKTOP_INVOKE_CHANNELS = {
   documentWriteExportBatch: "document:write-export-batch",
   documentWriteSavedFile: "document:write-saved-file",
   exportTargetsDelete: "export-targets:delete",
+  exportTargetsChooseFolder: "export-targets:choose-folder",
+  exportTargetsReveal: "export-targets:reveal",
   exportTargetsList: "export-targets:list",
   exportTargetsOpenUrl: "export-targets:open-url",
   exportTargetsRun: "export-targets:run",

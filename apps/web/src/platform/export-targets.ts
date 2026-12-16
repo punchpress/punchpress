@@ -7,7 +7,9 @@ import {
   getMissingDocumentFonts,
   MissingDocumentFontsError,
 } from "@punchpress/punch-schema";
-import { renderArtboardImage } from "./artboard-image-export";
+import { encodeImage, renderArtboardImage } from "./artboard-image-export";
+import { exportDimensions } from "./export-size";
+import { renderDesignPreview } from "./svg-preview";
 
 const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
   return bytes.buffer.slice(
@@ -53,10 +55,12 @@ export const formatSendToTargetLabel = (
 
 export const runExportTargetForFrames = async ({
   editor,
+  documentName = "Untitled",
   frameIds,
   target,
 }: {
   editor: Editor;
+  documentName?: string;
   frameIds: readonly string[];
   target: DesktopExportTarget;
 }): Promise<DesktopExportTargetRunResult> => {
@@ -94,6 +98,34 @@ export const runExportTargetForFrames = async ({
     throw new MissingDocumentFontsError(missingFonts);
   }
 
+  if (artboards.length !== new Set(frameIds).size)
+    throw new Error("A selected frame no longer exists.");
+  if (target.output === "design") {
+    if (editor.tools.textEditing.nodeId) editor.tools.textEditing.finalize();
+    await editor.rasterCheckpoints.flush();
+    const name =
+      documentName
+        .replace(/[\\/:"*?<>|]/g, "-")
+        .trim()
+        .slice(0, 160) || "Untitled";
+    const bytes = await editor.document.design.save(name, renderDesignPreview, {
+      frameIds: artboards.map((frame) => frame.id),
+      render: async (frame) => {
+        const node = editor.nodes.get(frame.id);
+        if (node?.type !== "artboard")
+          throw new Error("A selected frame no longer exists.");
+        return new Uint8Array(
+          await (await renderArtboardImage(editor, node, "png")).arrayBuffer()
+        );
+      },
+    });
+    return desktopExportTargets.run({
+      targetId: target.id,
+      frameCount: artboards.length,
+      files: [{ relativePath: name + ".design", bytes: toArrayBuffer(bytes) }],
+    });
+  }
+
   const bundle = await editor.document.buildFrameExportBundleAsync(
     artboards.map((artboard) => artboard.id),
     { includeSvg: target.includeSvg }
@@ -106,6 +138,29 @@ export const runExportTargetForFrames = async ({
   }> = [];
 
   for (const frameEntry of bundle.frames) {
+    if (target.output) {
+      const frame = editor.nodes.get(frameEntry.frameId);
+      if (frame?.type !== "artboard")
+        throw new Error("A selected frame no longer exists.");
+      const svg = await editor.document.exportSelectedArtboardSvg(frame.id, {
+        metadata: false,
+        ...(target.output === "print" ? { background: null } : {}),
+      });
+      if (!svg) throw new Error("Cannot render frame.");
+      if (target.output === "vector") {
+        files.push({ relativePath: frameEntry.svgFileName, text: svg });
+      } else {
+        const proof = target.output === "proof";
+        const format = proof ? "jpg" : "png";
+        const size = exportDimensions(frame, proof ? 1000 : undefined);
+        const image = await encodeImage(svg, format, size, { quality: 90 });
+        files.push({
+          relativePath: frameEntry.slug + "." + format,
+          bytes: await image.arrayBuffer(),
+        });
+      }
+      continue;
+    }
     if (target.includeSvg && frameEntry.svg) {
       files.push({
         relativePath: frameEntry.svgFileName,

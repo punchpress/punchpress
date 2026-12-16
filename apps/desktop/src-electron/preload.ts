@@ -127,6 +127,10 @@ const desktopBridge: PunchPressDesktopBridge = {
       onDesktopEvent(DESKTOP_EVENT_CHANNELS.editorCommand, callback),
   },
   exportTargets: {
+    chooseFolder: () =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.exportTargetsChooseFolder),
+    reveal: (id) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.exportTargetsReveal, id),
     delete: (targetId) =>
       invokeDesktop(DESKTOP_INVOKE_CHANNELS.exportTargetsDelete, targetId),
     list: () => invokeDesktop(DESKTOP_INVOKE_CHANNELS.exportTargetsList),

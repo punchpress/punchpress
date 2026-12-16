@@ -106,3 +106,15 @@ document semantics:
 - [Punch format](../reference/punch-format.md)
 - [Document, clipboard & export internals](../internals/document-and-export.md)
 - [React bindings, workspace & platform internals](../internals/react-and-platform.md)
+
+## Send To
+
+In the desktop app, open Settings → Send To and add a folder or command.
+Right-click one or more frames and pick a destination under Send To.
+
+- **Design file** sends the whole editable canvas, including unselected frames,
+  loose artwork, images and fonts. Only selected frames have publishable artwork.
+  Use this option only with destinations trusted to receive the full source.
+- **Export preset** sends only the selected frames as separate files.
+  Customer proof makes a 1,000 px longest-edge JPG at 90% quality.
+  Print artwork makes a transparent native-size PNG. Vector artwork makes an SVG.

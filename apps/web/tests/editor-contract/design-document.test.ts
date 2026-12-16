@@ -125,3 +125,34 @@ test("renaming a layer preserves imported image bytes even with a padded editing
   );
   expect(reopened.nodes.get(node.id)).toMatchObject({ name: "Renamed", src });
 });
+
+test("sending a smaller selection strips earlier renders only in the delivery copy", async () => {
+  const editor = new Editor();
+  for (const x of [0, 5000]) {
+    editor.nodes.addArtboard({ x, y: 0 });
+    editor.nodes.update(editor.selection.id!, { width: 1, height: 1 });
+  }
+  const frameIds = editor.nodes.all.map((node) => node.id);
+  const deliver = (ids: string[], rendered: string[]) =>
+    editor.document.design.save("Batch", undefined, {
+      frameIds: ids,
+      render: async (frame) => {
+        rendered.push(frame.id);
+        return png;
+      },
+    });
+  const rendered: string[] = [];
+  const all = await deliver(frameIds, rendered);
+  expect(rendered).toEqual(frameIds);
+  await editor.document.design.load(all);
+  const reused: string[] = [];
+  const one = await deliver([frameIds[1]], reused);
+  await deliver(frameIds, reused);
+  expect(reused).toEqual([]);
+  expect(editor.document.isDirty).toBe(false);
+  await editor.document.design.load(one);
+  const missing: string[] = [];
+  await deliver(frameIds, missing);
+  expect(missing).toEqual([frameIds[0]]);
+  expect(editor.nodes.all).toHaveLength(2);
+});

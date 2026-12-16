@@ -13,6 +13,12 @@ const getDefaultStoragePath = () => {
   return path.join(app.getPath("userData"), EXPORT_TARGETS_FILE_NAME);
 };
 
+const validOutput = (output: unknown) =>
+  output === undefined ||
+  output === "design" ||
+  output === "proof" ||
+  output === "print" ||
+  output === "vector";
 const isExportTargetRecord = (value: unknown): value is DesktopExportTarget => {
   if (!(value && typeof value === "object")) {
     return false;
@@ -25,7 +31,12 @@ const isExportTargetRecord = (value: unknown): value is DesktopExportTarget => {
     typeof candidate.name === "string" &&
     candidate.name.trim().length > 0 &&
     typeof candidate.command === "string" &&
-    candidate.command.trim().length > 0 &&
+    validOutput(candidate.output) &&
+    (candidate.folder === undefined
+      ? candidate.command.trim().length > 0
+      : typeof candidate.folder === "string" &&
+        path.isAbsolute(candidate.folder) &&
+        Boolean(candidate.output)) &&
     typeof candidate.includePng === "boolean" &&
     typeof candidate.includeSvg === "boolean"
   );
@@ -51,6 +62,8 @@ const normalizeStoredTargets = (value: unknown): DesktopExportTarget[] => {
     seenIds.add(id);
 
     targets.push({
+      ...(entry.output ? { output: entry.output } : {}),
+      ...(entry.folder ? { folder: entry.folder } : {}),
       command: entry.command.trim(),
       id,
       includePng: entry.includePng,
@@ -75,11 +88,17 @@ const normalizeTargetInput = (
     throw new Error("Export target name is required.");
   }
 
-  if (command.length === 0) {
+  if (!validOutput(input.output)) throw new Error("Choose an output.");
+  if (
+    input.folder !== undefined &&
+    (!input.output || !path.isAbsolute(input.folder))
+  )
+    throw new Error("Choose a destination folder.");
+  if (!input.folder && command.length === 0) {
     throw new Error("Export target command is required.");
   }
 
-  if (!(includePng || includeSvg)) {
+  if (!(input.output || includePng || includeSvg)) {
     throw new Error("Select at least one output format (PNG or SVG).");
   }
 
@@ -89,7 +108,9 @@ const normalizeTargetInput = (
       : crypto.randomUUID();
 
   return {
-    command,
+    ...(input.output ? { output: input.output } : {}),
+    ...(input.folder ? { folder: input.folder } : {}),
+    command: input.folder ? "" : command,
     id,
     includePng: Boolean(includePng),
     includeSvg: Boolean(includeSvg),

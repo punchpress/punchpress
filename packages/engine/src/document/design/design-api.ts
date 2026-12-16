@@ -86,7 +86,18 @@ export const createDesignApi = (editor: Editor) => {
       editor.document.markSaved();
       return result;
     },
-    async save(name: string, renderPreview?: RenderPreview) {
+    async save(
+      name: string,
+      renderPreview?: RenderPreview,
+      publish?: {
+        frameIds: readonly string[];
+        render: (frame: Frame) => Promise<Uint8Array>;
+      }
+    ) {
+      const selected = publish ? new Set(publish.frameIds) : null;
+      const initial = publish ? editor.nodes.all : undefined;
+      const designId = id;
+      const history = editor.historyManager.getAppliedEffects();
       const cover = coverFrameId;
       const bundle = await editor.document.buildFolderWorkspaceAsync();
       const files = new Map<string, Uint8Array>();
@@ -105,9 +116,17 @@ export const createDesignApi = (editor: Editor) => {
           if (previous && source?.unchanged(frame.id)) {
             for (const image of previous.images ?? []) retain(image);
             for (const font of previous.fonts ?? []) retain(font);
+            files.set(path, source.document.files.get(previous.source)!);
+            if (selected && !selected.has(frame.id)) {
+              return {
+                ...previous,
+                source: path,
+                render: undefined,
+                outputs: undefined,
+              };
+            }
             retain(previous.render);
             for (const output of previous.outputs ?? []) retain(output.file);
-            files.set(path, source.document.files.get(previous.source)!);
             return { ...previous, source: path };
           }
           const surface = writeSurface(
@@ -125,6 +144,19 @@ export const createDesignApi = (editor: Editor) => {
           };
         }
       );
+      if (publish && selected) {
+        if (
+          !selected.size ||
+          frames.filter((frame) => selected.has(frame.id)).length !==
+            selected.size
+        )
+          throw new Error("Choose existing top-level frames to send.");
+        for (const frame of frames) {
+          if (!selected.has(frame.id) || frame.render) continue;
+          frame.render = "renders/frame-" + frame.id + ".png";
+          files.set(frame.render, await publish.render(frame));
+        }
+      }
       const pasteboardSvg = pasteboardWithComments(bundle);
       const pasteboard: Surface | undefined = pasteboardSvg
         ? writeSurface(files, bundle, "frames/pasteboard.svg", pasteboardSvg)
@@ -146,6 +178,19 @@ export const createDesignApi = (editor: Editor) => {
               source.unchanged(cover)
             ? source.document.preview
             : undefined;
+      if (initial) {
+        const current = editor.nodes.all;
+        const effects = editor.historyManager.getAppliedEffects();
+        if (
+          id !== designId ||
+          cover !== coverFrameId ||
+          initial.length !== current.length ||
+          initial.some((node, index) => node !== current[index]) ||
+          history.length !== effects.length ||
+          history.some((effect, index) => effect !== effects[index])
+        )
+          throw new Error("The design changed during export. Send it again.");
+      }
       return writeDesign({
         design: {
           id,

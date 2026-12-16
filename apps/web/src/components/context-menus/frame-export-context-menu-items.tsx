@@ -1,16 +1,16 @@
 import { ExportIcon, ImageIcon } from "@/components/icons/documents";
 import { SendIcon } from "@/components/icons/status";
 import {
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubPopup,
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useContainer } from "@/embed/container-context";
-import {
-  formatSendToTargetLabel,
-  getExportTargetFrameIds,
-} from "@/platform/export-targets";
+import { getExportTargetFrameIds } from "@/platform/export-targets";
 import { requestLayerExport } from "@/platform/use-export-request";
 import { useExportTargets } from "@/platform/use-export-targets";
 import { useRunExportTarget } from "@/platform/use-run-export-target";
@@ -57,16 +57,35 @@ export const FrameExportContextMenuItems = ({
           ? "Export frame…"
           : "Export selection…"}
       </ContextMenuItem>
-      {targetFrameIds.length > 0 &&
-        targets.map((target) => (
-          <ContextMenuItem
-            key={target.id}
-            onClick={() => runExportTarget(target, targetFrameIds)}
-          >
+      {targetFrameIds.length > 0 && targets.length > 0 && (
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
             <SendIcon />
-            {formatSendToTargetLabel(target.name, targetFrameIds.length)}
-          </ContextMenuItem>
-        ))}
+            Send To
+          </ContextMenuSubTrigger>
+          <ContextMenuSubPopup>
+            {targets.map((target) => (
+              <ContextMenuItem
+                key={target.id}
+                onClick={() => runExportTarget(target, targetFrameIds)}
+              >
+                {target.name}
+                <span className="text-muted-foreground ms-auto ps-5 text-xs">
+                  {target.output === "design"
+                    ? "Full .design"
+                    : target.output === "proof"
+                      ? "JPG"
+                      : target.output === "print"
+                        ? "PNG"
+                        : target.output === "vector"
+                          ? "SVG"
+                          : ""}
+                </span>
+              </ContextMenuItem>
+            ))}
+          </ContextMenuSubPopup>
+        </ContextMenuSub>
+      )}
     </>
   );
 };

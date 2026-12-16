@@ -3,15 +3,17 @@ import { MissingDocumentFontsError } from "@punchpress/punch-schema";
 import { useCallback } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useEditor } from "@/editor-react/use-editor";
+import { useWorkspace } from "@/workspace/use-workspace";
 import { runExportTargetForFrames } from "./export-targets";
 
 export const useRunExportTarget = () => {
+  const documentName = useWorkspace().activeTab.baseName;
   const editor = useEditor();
   const showToast = useShowToast();
 
   return useCallback(
     (target: DesktopExportTarget, frameIds: readonly string[]) => {
-      runExportTargetForFrames({ editor, frameIds, target })
+      runExportTargetForFrames({ documentName, editor, frameIds, target })
         .then((result) => {
           if (!result.ok) {
             showToast({
@@ -35,7 +37,18 @@ export const useRunExportTarget = () => {
                     },
                   },
                 }
-              : {}),
+              : target.folder
+                ? {
+                    actionProps: {
+                      children: "Open folder",
+                      onClick: () => {
+                        window.electron?.exportTargets
+                          .reveal(target.id)
+                          .catch((error) => console.error(error));
+                      },
+                    },
+                  }
+                : {}),
             message: result.message,
             type: "success",
           });
@@ -60,6 +73,6 @@ export const useRunExportTarget = () => {
           });
         });
     },
-    [editor, showToast]
+    [documentName, editor, showToast]
   );
 };

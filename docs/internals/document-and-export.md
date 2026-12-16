@@ -45,3 +45,16 @@ does not require a new encoding.
   - Layer masks emit an alpha `<mask>` via one filter (`feImage` at mask bounds, `outside` fill, Gaussian blur `σ = feather / 2`, density); unpainted masks use uniform alpha.
   - Hard vector masks (`density: 1`, `feather: 0`, non-inverted) emit `<clipPath>`; otherwise an alpha `<mask>`.
   - Clip groups composite the clipped stack `atop` the base using one filter whose `feImage` references the base's masked content by id (shifted back by subregion origin to match Chromium's element `feImage` placement). Base shadows paint underneath unclipped.
+
+## Desktop Send To
+
+A Design destination writes one native document for the entire editable canvas.
+The delivery copy includes a native-size PNG render for each selected top-level
+frame. Keep valid print outputs for those frames. Omit renders and print outputs
+for all other frames, even if an earlier delivery had them. The cover and preview
+never select artwork. A delivery does not change the working file or its saved
+state. If the canvas changes while rendering, cancel the delivery.
+
+Commands receive a temporary directory via `{dir}` or a final argument.
+A folder receives the files directly with numbered names on collision.
+Existing SVG and PNG bundle commands keep their output until reconfigured.

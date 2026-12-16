@@ -47,7 +47,7 @@ const NAV_SECTIONS: SettingsNavSection[] = [
       },
       {
         id: "export-targets",
-        label: "Export Targets",
+        label: "Send To",
         icon: SendIcon,
         isAvailable: () => Boolean(window.electron?.exportTargets),
       },

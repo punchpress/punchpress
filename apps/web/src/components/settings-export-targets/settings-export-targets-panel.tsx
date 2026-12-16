@@ -13,6 +13,13 @@ type PanelView =
   | { kind: "edit"; targetId: string };
 
 const formatIncludedOutputs = (target: DesktopExportTarget) => {
+  if (target.output)
+    return {
+      design: "Full .design",
+      proof: "JPG · 1,000 px",
+      print: "PNG · Transparent",
+      vector: "SVG",
+    }[target.output];
   const parts: string[] = [];
   if (target.includeSvg) {
     parts.push("SVG");
@@ -64,15 +71,15 @@ export const SettingsExportTargetsPanel = () => {
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
-            Export Targets
+            Send To
           </h2>
           <p className="text-muted-foreground text-(length:--chrome-text)">
-            Send selected frames to local scripts or CLI tools.
+            Send frames to a folder or command from the frame menu.
           </p>
         </div>
         <Button onClick={() => setView({ kind: "create" })} size="chrome">
           <PlusIcon />
-          Add Target
+          Add destination
         </Button>
       </div>
 
@@ -82,11 +89,11 @@ export const SettingsExportTargetsPanel = () => {
             <div className="text-foreground flex items-center gap-2">
               <TerminalIcon className="size-4 opacity-70" />
               <span className="text-(length:--chrome-text) font-medium">
-                No export targets yet
+                No destinations yet
               </span>
             </div>
             <p className="text-muted-foreground text-(length:--chrome-text-sm)">
-              Configure a CLI command such as{" "}
+              Choose a folder or enter a command such as{" "}
               <code className="text-foreground font-mono">
                 {'my-tool publish "{dir}"'}
               </code>{" "}
@@ -97,9 +104,7 @@ export const SettingsExportTargetsPanel = () => {
         </SettingsGroup.Root>
       ) : (
         <div className="space-y-2">
-          <SettingsGroup.SectionTitle>
-            Configured Targets
-          </SettingsGroup.SectionTitle>
+          <SettingsGroup.SectionTitle>Destinations</SettingsGroup.SectionTitle>
           <SettingsGroup.Root>
             {targets.map((target) => (
               <SettingsGroup.Row key={target.id}>
@@ -107,7 +112,7 @@ export const SettingsExportTargetsPanel = () => {
                   detail={
                     <span className="flex min-w-0 items-center gap-2">
                       <code className="truncate font-mono">
-                        {target.command}
+                        {target.folder ?? target.command}
                       </code>
                       <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
                         {formatIncludedOutputs(target)}

@@ -3,7 +3,7 @@ import {
   type DesktopExportTargetRunPayload,
   type DesktopExportTargetRunResult,
 } from "@punchpress/desktop-ipc";
-import { shell } from "electron";
+import { dialog, shell } from "electron";
 import { isAllowedExternalUrl } from "../helpers/external-links.js";
 import { handleDesktopInvoke } from "../typed-ipc.js";
 import { runExportTarget } from "./export-target-runner.js";
@@ -17,6 +17,24 @@ export const registerExportTargetHandlers = ({
   onExportTargetsChanged?: () => void;
 } = {}) => {
   const store = createExportTargetsStore();
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsChooseFolder,
+    async () => {
+      const choice = await dialog.showOpenDialog({
+        properties: ["openDirectory", "createDirectory"],
+      });
+      return choice.canceled ? null : (choice.filePaths[0] ?? null);
+    }
+  );
+  handleDesktopInvoke(
+    DESKTOP_INVOKE_CHANNELS.exportTargetsReveal,
+    async (_event, id) => {
+      const target = await store.findById(id);
+      return Boolean(
+        target?.folder && (await shell.openPath(target.folder)) === ""
+      );
+    }
+  );
 
   handleDesktopInvoke(DESKTOP_INVOKE_CHANNELS.exportTargetsList, async () => {
     return store.list();

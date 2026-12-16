@@ -66,7 +66,12 @@ export interface DesktopAgentWriteExportPayload {
   folder?: string;
 }
 
-export interface DesktopExportTarget {
+interface SendOptions {
+  folder?: string;
+  output?: "design" | "proof" | "print" | "vector";
+}
+
+export interface DesktopExportTarget extends SendOptions {
   command: string;
   id: string;
   includePng: boolean;
@@ -74,7 +79,7 @@ export interface DesktopExportTarget {
   name: string;
 }
 
-export interface DesktopExportTargetInput {
+export interface DesktopExportTargetInput extends SendOptions {
   command: string;
   id?: string;
   includePng: boolean;
@@ -112,4 +117,17 @@ export interface DesktopRuntimeVersions {
   chrome: string;
   electron: string;
   node: string;
+}
+
+export interface DesktopExportTargetsBridge {
+  chooseFolder: () => Promise<string | null>;
+  reveal: (targetId: string) => Promise<boolean>;
+  delete: (targetId: string) => Promise<DesktopExportTarget[]>;
+  list: () => Promise<DesktopExportTarget[]>;
+  onChange: (callback: () => void) => () => void;
+  openUrl: (url: string) => Promise<boolean>;
+  run: (
+    payload: DesktopExportTargetRunPayload
+  ) => Promise<DesktopExportTargetRunResult>;
+  save: (target: DesktopExportTargetInput) => Promise<DesktopExportTarget[]>;
 }

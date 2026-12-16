@@ -3,13 +3,20 @@ import type {
   DesktopExportTargetInput,
 } from "@punchpress/desktop-ipc";
 import { type FormEvent, useState } from "react";
+import { FolderIcon } from "@/components/icons/documents";
 import { DeleteIcon } from "@/components/icons/editing";
 import { ChevronLeftIcon } from "@/components/icons/navigation";
-import { SettingsGroup } from "@/components/settings-agents/settings-group";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectTrigger,
+  SelectItem,
+  SelectValue,
+  SelectPopup,
+} from "@/components/ui/select";
+import { SendFormat } from "./send-format";
 
 interface ExportTargetFormProps {
   initialTarget: DesktopExportTarget | null;
@@ -26,12 +33,14 @@ export const ExportTargetForm = ({
 }: ExportTargetFormProps) => {
   const [name, setName] = useState(initialTarget?.name ?? "");
   const [command, setCommand] = useState(initialTarget?.command ?? "");
-  const [includeSvg, setIncludeSvg] = useState(
-    initialTarget?.includeSvg ?? true
+  const [via, setVia] = useState(
+    initialTarget && !initialTarget.folder ? "Command" : "Folder"
   );
-  const [includePng, setIncludePng] = useState(
-    initialTarget?.includePng ?? true
+  const [folder, setFolder] = useState(initialTarget?.folder ?? "");
+  const [output, setOutput] = useState<DesktopExportTarget["output"]>(
+    initialTarget ? initialTarget.output : "design"
   );
+  const legacy = Boolean(initialTarget && !initialTarget.output);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -45,27 +54,29 @@ export const ExportTargetForm = ({
     const trimmedCommand = command.trim();
 
     if (trimmedName.length === 0) {
-      setError("Enter a name for this export target.");
+      setError("Enter a destination name.");
       return;
     }
 
-    if (trimmedCommand.length === 0) {
+    if (via === "Command" && trimmedCommand.length === 0) {
       setError("Enter a CLI command to run.");
       return;
     }
 
-    if (!(includeSvg || includePng)) {
-      setError("Include at least one output format (SVG or PNG).");
+    if (via === "Folder" && !folder) {
+      setError("Choose a destination folder.");
       return;
     }
 
     setIsSubmitting(true);
     try {
       await onSave({
-        command: trimmedCommand,
+        command: via === "Command" ? trimmedCommand : "",
+        ...(via === "Folder" ? { folder } : {}),
+        ...(output ? { output } : {}),
         ...(initialTarget ? { id: initialTarget.id } : {}),
-        includePng,
-        includeSvg,
+        includePng: output ? false : (initialTarget?.includePng ?? false),
+        includeSvg: output ? false : (initialTarget?.includeSvg ?? false),
         name: trimmedName,
       });
       onBack();
@@ -105,7 +116,8 @@ export const ExportTargetForm = ({
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
       <div className="-ms-1.5 flex items-center gap-1">
         <Button
-          aria-label="Back to export targets"
+          aria-label="Back to destinations"
+          type="button"
           onClick={onBack}
           size="icon-chrome"
           title="Back"
@@ -114,93 +126,83 @@ export const ExportTargetForm = ({
           <ChevronLeftIcon />
         </Button>
         <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
-          {isEditing ? "Edit Export Target" : "New Export Target"}
+          {isEditing ? "Edit destination" : "New destination"}
         </h2>
       </div>
 
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label
-            className="text-(length:--chrome-text) font-medium"
-            htmlFor="export-target-name"
-          >
-            Name
-          </Label>
-          <Input
-            autoFocus
-            id="export-target-name"
-            onChange={(event) => setName(event.target.value)}
-            placeholder="My Library"
-            value={name}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label
-            className="text-(length:--chrome-text) font-medium"
-            htmlFor="export-target-command"
-          >
-            Command
-          </Label>
-          <Input
-            className="font-mono"
-            id="export-target-command"
-            onChange={(event) => setCommand(event.target.value)}
-            placeholder='my-tool publish "{dir}"'
-            value={command}
-          />
-          <p className="text-muted-foreground text-(length:--chrome-text-sm)">
-            Use <code className="text-foreground font-mono">{"{dir}"}</code>{" "}
-            where the temporary export folder path should go, or omit it to
-            append the folder path as the final argument.
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <SettingsGroup.SectionTitle>Bundle Contents</SettingsGroup.SectionTitle>
-        <SettingsGroup.Root>
-          <SettingsGroup.Row>
-            <Checkbox
-              checked={includeSvg}
-              id="export-target-include-svg"
-              onCheckedChange={(checked: boolean) =>
-                setIncludeSvg(Boolean(checked))
-              }
+      <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center gap-3 text-(length:--chrome-text)">
+        <Label htmlFor="export-target-name">Name</Label>
+        <Input
+          autoFocus
+          id="export-target-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Destination name"
+        />
+        <span>Send via</span>
+        <Select
+          value={via}
+          onValueChange={(value) => {
+            if (!value) return;
+            setVia(value);
+            if (value === "Folder" && !output) setOutput("proof");
+          }}
+        >
+          <SelectTrigger aria-label="Send via">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            <SelectItem value="Folder">Folder</SelectItem>
+            <SelectItem value="Command">Command</SelectItem>
+          </SelectPopup>
+        </Select>
+        {via === "Command" ? (
+          <>
+            <Label htmlFor="export-target-command">Command</Label>
+            <Input
+              id="export-target-command"
+              className="font-mono"
+              value={command}
+              placeholder='my-tool publish "{dir}"'
+              onChange={(event) => setCommand(event.target.value)}
             />
-            <label
-              className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"
-              htmlFor="export-target-include-svg"
-            >
-              <span className="text-foreground text-(length:--chrome-text)">
-                Editable SVG
+            <p className="text-muted-foreground col-start-2 text-(length:--chrome-text-sm)">
+              <code>{"{dir}"}</code> is the temporary folder containing the
+              exported files.
+            </p>
+          </>
+        ) : (
+          <>
+            <span>Save to</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <FolderIcon className="size-4 shrink-0" />
+              <span className="flex-1 truncate" title={folder}>
+                {folder || "Choose a folder"}
               </span>
-              <span className="text-muted-foreground text-(length:--chrome-text-sm)">
-                Export frame SVG files alongside deduplicated assets/ and fonts/
-              </span>
-            </label>
-          </SettingsGroup.Row>
-          <SettingsGroup.Row>
-            <Checkbox
-              checked={includePng}
-              id="export-target-include-png"
-              onCheckedChange={(checked: boolean) =>
-                setIncludePng(Boolean(checked))
-              }
-            />
-            <label
-              className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5"
-              htmlFor="export-target-include-png"
-            >
-              <span className="text-foreground text-(length:--chrome-text)">
-                Full-resolution PNG
-              </span>
-              <span className="text-muted-foreground text-(length:--chrome-text-sm)">
-                Export a 1x rendered PNG for each selected frame
-              </span>
-            </label>
-          </SettingsGroup.Row>
-        </SettingsGroup.Root>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    const path =
+                      await window.electron?.exportTargets.chooseFolder();
+                    if (path) setFolder(path);
+                  } catch {
+                    setError("Could not open the folder picker.");
+                  }
+                }}
+              >
+                Choose…
+              </Button>
+            </div>
+          </>
+        )}
+        <div className="col-span-2 my-1 border-t" />
+        <SendFormat
+          output={output}
+          setOutput={setOutput}
+          legacy={legacy && via === "Command"}
+        />
       </div>
 
       {error ? (
@@ -213,6 +215,7 @@ export const ExportTargetForm = ({
         {isEditing && onDelete ? (
           <Button
             disabled={isSubmitting}
+            type="button"
             onClick={handleDelete}
             size="chrome"
             variant="destructive-soft"
@@ -226,6 +229,7 @@ export const ExportTargetForm = ({
         <div className="flex items-center gap-2">
           <Button
             disabled={isSubmitting}
+            type="button"
             onClick={onBack}
             size="chrome"
             variant="outline"
@@ -233,7 +237,7 @@ export const ExportTargetForm = ({
             Cancel
           </Button>
           <Button disabled={isSubmitting} size="chrome" type="submit">
-            {isEditing ? "Save Changes" : "Add Target"}
+            Save
           </Button>
         </div>
       </div>

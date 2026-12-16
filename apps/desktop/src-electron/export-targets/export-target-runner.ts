@@ -137,6 +137,20 @@ const execExportCommand = (
       executable,
       args,
       {
+        env:
+          process.platform === "darwin"
+            ? {
+                ...process.env,
+                PATH: [
+                  process.env.PATH,
+                  path.join(os.homedir(), ".local", "bin"),
+                  "/opt/homebrew/bin",
+                  "/usr/local/bin",
+                ]
+                  .filter(Boolean)
+                  .join(path.delimiter),
+              }
+            : process.env,
         maxBuffer: MAX_OUTPUT_BUFFER_BYTES,
         timeout: timeoutMs,
         windowsHide: true,
@@ -186,11 +200,42 @@ export const runExportTarget = async ({
   frameCount,
   target,
   tempBaseDir,
-  timeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+  timeoutMs = DEFAULT_COMMAND_TIMEOUT_MS + Math.max(0, frameCount - 1) * 15_000,
 }: RunExportTargetOptions): Promise<DesktopExportTargetRunResult> => {
   let bundleDir: string | null = null;
 
   try {
+    if (target.folder) {
+      for (const file of files) {
+        if (
+          !file.relativePath ||
+          file.relativePath !== path.basename(file.relativePath) ||
+          /[\\/:]/.test(file.relativePath) ||
+          !/\.(design|jpg|png|svg)$/i.test(file.relativePath)
+        )
+          throw new Error("Invalid destination filename.");
+        const { name, ext } = path.parse(file.relativePath);
+        for (let number = 1; ; number++) {
+          const filename =
+            number === 1 ? file.relativePath : name + " (" + number + ")" + ext;
+          try {
+            await writeFile(
+              resolveSafeBundleChildPath(target.folder, filename),
+              file.text ?? new Uint8Array(file.bytes!),
+              { flag: "wx" }
+            );
+            break;
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+          }
+        }
+      }
+      return {
+        ok: true,
+        exitCode: 0,
+        message: formatDefaultSuccessMessage(target.name, frameCount),
+      };
+    }
     bundleDir = await writeExportBundleDirectory(files, tempBaseDir);
     const { args, executable } = buildExportCommandInvocation(
       target.command,
