@@ -187,16 +187,31 @@ export default defineConfig(({ mode }) => {
         plugins: [scopeCssToContainer()],
       },
     },
+    optimizeDeps: {
+      entries: [
+        "./index.html",
+        "./src/embed/studio-workspace.tsx",
+        "./src/components/export/export-dialog.tsx",
+        "./src/components/settings-dialog.tsx",
+      ],
+    },
     plugins: [react(), tailwindcss(), magnificAssetsPlugin(apiKey)],
     resolve: {
       alias: {
         "@": path.resolve(import.meta.dirname, "./src"),
+        "@xmldom/xmldom": path.resolve(
+          import.meta.dirname,
+          "./src/platform/browser-xmldom-shim.ts"
+        ),
       },
     },
     server: {
       host: "127.0.0.1",
       port: 5273,
       strictPort: true,
+      warmup: {
+        clientFiles: ["./src/embed/studio-workspace.tsx"],
+      },
     },
   };
 });

@@ -1,7 +1,19 @@
-import { readDesignPreview } from "@punchpress/desktop-ipc/design-preview";
 import { useEffect, useState } from "react";
 import { renderSvgPreview } from "./svg-preview";
 import type { PunchRecentDocument } from "./web-document-files-types";
+
+let designPreviewModulePromise: Promise<
+  typeof import("@punchpress/desktop-ipc/design-preview")
+> | null = null;
+
+const loadDesignPreview = () => {
+  designPreviewModulePromise ??=
+    import("@punchpress/desktop-ipc/design-preview").catch((error) => {
+      designPreviewModulePromise = null;
+      throw error;
+    });
+  return designPreviewModulePromise;
+};
 
 type RecentPreview = Awaited<ReturnType<typeof renderSvgPreview>>;
 
@@ -52,6 +64,7 @@ const readPreview = async ({ filePath, fileHandle }: PunchRecentDocument) => {
   }
   const file = await fileHandle.getFile();
   if (file.name.toLowerCase().endsWith(".design")) {
+    const { readDesignPreview } = await loadDesignPreview();
     return readDesignPreview(file);
   }
   if (

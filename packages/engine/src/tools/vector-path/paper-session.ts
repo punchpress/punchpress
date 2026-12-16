@@ -1,4 +1,5 @@
-import paper from "paper";
+import type paper from "paper";
+import paperCore from "paper/dist/paper-core.js";
 import { createPaperSessionChromeController } from "./paper-session-chrome";
 import { createPaperSessionSceneController } from "./paper-session-scene";
 import { createVectorPaperSessionState } from "./paper-session-state";
@@ -7,6 +8,8 @@ import type {
   VectorPaperSessionHandle,
   VectorPaperSessionOptions,
 } from "./types";
+
+const paperRuntime = paperCore as unknown as typeof paper;
 
 export const createVectorPaperSession = ({
   canvas,
@@ -19,7 +22,7 @@ export const createVectorPaperSession = ({
   onHistoryStart,
   syncPathSelection = true,
 }: VectorPaperSessionOptions): VectorPaperSessionHandle => {
-  const scope = new paper.PaperScope();
+  const scope = new paperRuntime.PaperScope();
   scope.setup(canvas);
 
   const state = createVectorPaperSessionState(scope, host.resolveThemeTokens);

@@ -1,13 +1,14 @@
+import { lazy, Suspense } from "react";
 import { AppTopBar } from "./components/editor/app-top-bar";
 import { StudioPanels } from "./components/layouts/studio/studio-panels";
-import { PerformanceHud } from "./components/performance/performance-hud";
+import { PerformanceHudHost } from "./components/performance/performance-hud-host";
 import { StudioSurface } from "./embed/punch-press";
 import { PerformanceProvider } from "./performance/performance-provider";
 import { DesktopAgentBridge } from "./platform/agent/desktop-agent-bridge";
 import { DesktopNativeMenuBridge } from "./platform/desktop-menu/desktop-native-menu-bridge";
 import { useEditorAutomationHandle } from "./platform/editor-automation-handle";
+import { useIdlePrefetch } from "./platform/idle-prefetch";
 import { roomLink } from "./platform/sync/room-link";
-import { RoomSync } from "./platform/sync/room-sync";
 import {
   ThemePreferenceProvider,
   useThemePreference,
@@ -16,6 +17,11 @@ import { useWorkspace } from "./workspace/use-workspace";
 import { WorkspaceProvider } from "./workspace/workspace-provider";
 
 const APP_COMPONENTS = { TopBar: AppTopBar };
+const LazyRoomSync = lazy(() =>
+  import("./platform/sync/room-sync").then((module) => ({
+    default: module.RoomSync,
+  }))
+);
 
 export const App = () => {
   return (
@@ -34,6 +40,7 @@ const StandaloneEditor = () => {
   const themePreference = useThemePreference();
 
   useEditorAutomationHandle(activeEditor);
+  useIdlePrefetch(activeEditor);
 
   return (
     <StudioSurface
@@ -46,8 +53,12 @@ const StandaloneEditor = () => {
       <PerformanceProvider>
         {!isHome && <DesktopNativeMenuBridge />}
         <DesktopAgentBridge isHome={isHome} />
-        {!isHome && <PerformanceHud />}
-        {roomLink ? <RoomSync link={roomLink} /> : null}
+        {!isHome && <PerformanceHudHost />}
+        {roomLink ? (
+          <Suspense fallback={null}>
+            <LazyRoomSync link={roomLink} />
+          </Suspense>
+        ) : null}
       </PerformanceProvider>
     </StudioSurface>
   );

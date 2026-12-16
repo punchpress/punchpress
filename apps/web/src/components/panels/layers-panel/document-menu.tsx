@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { EditIcon } from "@/components/icons/editing";
 import { HomeIcon } from "@/components/icons/navigation";
 import { MenuGroup, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { loadSettingsDialog } from "@/platform/idle-prefetch";
 import { useWindowEvent } from "@/platform/use-window-event";
 import type { PunchRecentDocument } from "@/platform/web-document-files";
 import { useWorkspace } from "@/workspace/use-workspace";
@@ -9,11 +10,14 @@ import {
   HOME_TAB_ID,
   SCRATCHPAD_TAB_ID,
 } from "@/workspace/workspace-tab-helpers";
-import { SettingsDialog } from "../../settings-dialog";
 import type { DocumentCommand } from "../document-commands/document-command-utils";
 import { LayersMainMenu } from "./layers-main-menu";
 import { getDuplicateRecentDocumentNames } from "./recent-documents";
 import { RecentDocumentsMenu } from "./recent-documents-menu";
+
+const LazySettingsDialog = lazy(() =>
+  loadSettingsDialog().then((module) => ({ default: module.SettingsDialog }))
+);
 
 interface DocumentMenuProps {
   documentCommands: {
@@ -86,7 +90,14 @@ export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
           recentDocuments={recentDocuments.slice(0, 10)}
         />
       </LayersMainMenu>
-      <SettingsDialog onOpenChange={setIsSettingsOpen} open={isSettingsOpen} />
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <LazySettingsDialog
+            onOpenChange={setIsSettingsOpen}
+            open={isSettingsOpen}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

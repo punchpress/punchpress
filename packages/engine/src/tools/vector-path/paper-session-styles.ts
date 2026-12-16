@@ -1,9 +1,12 @@
-import paper from "paper";
+import type paper from "paper";
+import paperCore from "paper/dist/paper-core.js";
 import type {
   VectorMatrix2D,
   VectorPaperThemeTokens,
   VectorPoint2D,
 } from "./types";
+
+const paperRuntime = paperCore as unknown as typeof paper;
 
 const ANCHOR_SELECTED_STROKE_WIDTH_FALLBACK_PX = 1.5;
 const ANCHOR_STROKE_WIDTH_FALLBACK_PX = 2;
@@ -76,7 +79,7 @@ export const projectPoint = (
   matrix: VectorMatrix2D,
   point: VectorPoint2D
 ): paper.Point => {
-  return new paper.Point(
+  return new paperRuntime.Point(
     point.x * matrix.a + point.y * matrix.c + matrix.e,
     point.x * matrix.b + point.y * matrix.d + matrix.f
   );
@@ -86,10 +89,10 @@ export const projectVector = (
   matrix: VectorMatrix2D,
   point: VectorPoint2D
 ): paper.Point => {
-  return new paper.Point(
+  return new paperRuntime.Point(
     point.x * matrix.a + point.y * matrix.c,
     point.x * matrix.b + point.y * matrix.d
   );
 };
 
-export const getZeroPoint = (): paper.Point => new paper.Point(0, 0);
+export const getZeroPoint = (): paper.Point => new paperRuntime.Point(0, 0);

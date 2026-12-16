@@ -8,15 +8,25 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useEditor } from "../editor-react/use-editor";
 import { useFocusedEditorKeyDown } from "../embed/use-focused-editor-key-down";
 import type { PerformanceBenchmarkOptions } from "./performance-benchmark-types";
-import {
-  findPerformanceBenchmark,
-  performanceBenchmarks,
-} from "./performance-benchmarks";
 import { PerformanceContext } from "./performance-context";
 import { PerformanceController } from "./performance-controller";
 import { getPerfTimingLogConfig } from "./performance-url-flags";
 
 const HUD_SHORTCUT_KEY = "p";
+
+let benchmarksModulePromise: Promise<
+  typeof import("./performance-benchmarks")
+> | null = null;
+
+const loadPerformanceBenchmarks = () => {
+  benchmarksModulePromise ??= import("./performance-benchmarks").catch(
+    (error) => {
+      benchmarksModulePromise = null;
+      throw error;
+    }
+  );
+  return benchmarksModulePromise;
+};
 
 export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
   const editor = useEditor();
@@ -24,10 +34,6 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     setPerfLogConfig(getPerfTimingLogConfig());
-
-    if (!controller.getSnapshot().selectedBenchmarkId) {
-      controller.setSelectedBenchmarkId(performanceBenchmarks[0]?.id || "");
-    }
 
     return () => {
       setPerfLogConfig(null);
@@ -112,7 +118,9 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
           PerformanceController["getLiveFramesSnapshot"]
         >;
         getSnapshot: () => ReturnType<PerformanceController["getSnapshot"]>;
-        listBenchmarks: () => typeof performanceBenchmarks;
+        listBenchmarks: () => Promise<
+          (typeof import("./performance-benchmarks"))["performanceBenchmarks"]
+        >;
         setTimingLogEnabled: (enabled: boolean) => void;
         setHudOpen: (open: boolean) => void;
         runBenchmark: (
@@ -126,7 +134,10 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
     win.__PUNCHPRESS_PERF__ = {
       getLiveFramesSnapshot: controller.getLiveFramesSnapshot,
       getSnapshot: controller.getSnapshot,
-      listBenchmarks: () => performanceBenchmarks,
+      listBenchmarks: () =>
+        loadPerformanceBenchmarks().then(
+          (module) => module.performanceBenchmarks
+        ),
       setTimingLogEnabled: (enabled: boolean) => {
         setPerfLogConfig(
           enabled
@@ -147,17 +158,18 @@ export const PerformanceProvider = ({ children }: { children: ReactNode }) => {
         );
       },
       setHudOpen: controller.setHudOpen,
-      runBenchmark: (
+      runBenchmark: async (
         benchmarkId: string,
         options?: PerformanceBenchmarkOptions
       ) => {
+        const { findPerformanceBenchmark } = await loadPerformanceBenchmarks();
         const benchmark = findPerformanceBenchmark(benchmarkId);
 
         if (!benchmark) {
           throw new Error(`Unknown benchmark: ${benchmarkId}`);
         }
 
-        return controller.runBenchmark(editor, benchmark, options);
+        return await controller.runBenchmark(editor, benchmark, options);
       },
       toggleHud: controller.toggleHud,
     };

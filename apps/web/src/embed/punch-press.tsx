@@ -1,19 +1,21 @@
-import { type CSSProperties, useMemo, useState } from "react";
-import { ColorRangeDialog } from "../components/color-range/color-range-dialog";
+import { type CSSProperties, lazy, Suspense, useState } from "react";
+import { Designer, DesignerContent } from "../components/designer/designer";
 import { MergeCurvesProvider } from "../components/editor/merge-curves-confirmation";
-import { ModifySelectionDialog } from "../components/pixel-selection/modify-selection-dialog";
-import { PixelSelectionDialogHost } from "../components/pixel-selection/pixel-selection-dialog-host";
 import { EditorToastRegistration } from "../components/ui/editor-toasts";
 import { ToastProvider } from "../components/ui/toast";
 import { TooltipProvider } from "../components/ui/tooltip";
-import { STUDIO_COMPONENTS } from "./default-components";
-import { EditorCanvasLayout } from "./editor-canvas-layout";
+import { loadStudioWorkspace } from "../platform/idle-prefetch";
 import { EditorRoot } from "./editor-root";
 import type { PunchPressProps } from "./types";
+
+const LazyStudioWorkspace = lazy(() =>
+  loadStudioWorkspace().then((module) => ({ default: module.StudioWorkspace }))
+);
 
 export const PunchPress = (props: PunchPressProps) => (
   <StudioSurface {...props} />
 );
+
 export const StudioSurface = ({
   showCanvas = true,
   children,
@@ -25,57 +27,32 @@ export const StudioSurface = ({
     setHasMountedCanvas(true);
   }
 
-  const { canvasSlots, chrome } = useMemo(() => {
-    const { CommandMenu, Inspector, ToolRail, TopBar, ...canvas } = {
-      ...STUDIO_COMPONENTS,
-      ...components,
-    };
-
-    return {
-      canvasSlots: canvas,
-      chrome: { CommandMenu, Inspector, ToolRail, TopBar },
-    };
-  }, [components]);
-  const { CommandMenu, Inspector, ToolRail, TopBar } = chrome;
+  const TopBar = components?.TopBar ?? null;
   const style = {
     "--desktop-chrome-height": TopBar ? "48px" : "0px",
     "--desktop-drag-left-inset": "0px",
   } as CSSProperties;
 
-  const studioChrome = hasMountedCanvas ? (
-    <>
-      {ToolRail ? <ToolRail /> : null}
-      {Inspector ? <Inspector /> : null}
-    </>
-  ) : null;
-
   return (
-    <EditorRoot
-      inputEnabled={showCanvas}
-      {...editorProps}
-      components={canvasSlots}
-    >
+    <EditorRoot inputEnabled={showCanvas} {...editorProps}>
       <TooltipProvider delay={0}>
         <ToastProvider>
           <EditorToastRegistration />
           <MergeCurvesProvider>
-            <EditorCanvasLayout
-              mountCanvas={hasMountedCanvas}
-              showCanvas={showCanvas}
-              studioChrome={studioChrome}
-              style={style}
-            >
-              {TopBar ? <TopBar /> : null}
-              {children}
-              {showCanvas && (
-                <>
-                  {CommandMenu ? <CommandMenu /> : null}
-                  <ColorRangeDialog />
-                  <ModifySelectionDialog />
-                  <PixelSelectionDialogHost />
-                </>
-              )}
-            </EditorCanvasLayout>
+            <Designer style={style}>
+              <DesignerContent>
+                {hasMountedCanvas && (
+                  <Suspense fallback={null}>
+                    <LazyStudioWorkspace
+                      components={components}
+                      showCanvas={showCanvas}
+                    />
+                  </Suspense>
+                )}
+                {TopBar ? <TopBar /> : null}
+                {children}
+              </DesignerContent>
+            </Designer>
           </MergeCurvesProvider>
         </ToastProvider>
       </TooltipProvider>

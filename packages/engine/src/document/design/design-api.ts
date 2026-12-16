@@ -1,10 +1,4 @@
-import {
-  readDesign,
-  writeDesign,
-  type DesignDocument,
-  type Frame,
-  type Surface,
-} from "@punchpress/design-format";
+import type { DesignDocument, Frame, Surface } from "@punchpress/design-format";
 import { ROOT_PARENT_ID, type NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { createId } from "../../nodes";
@@ -15,6 +9,18 @@ import {
   previewSource,
   writeSurface,
 } from "./design-workspace";
+
+let designFormatPromise: Promise<
+  typeof import("@punchpress/design-format")
+> | null = null;
+
+const loadDesignFormat = () => {
+  designFormatPromise ??= import("@punchpress/design-format").catch((error) => {
+    designFormatPromise = null;
+    throw error;
+  });
+  return designFormatPromise;
+};
 
 type RenderPreview = (svg: string) => Promise<Uint8Array | null>;
 
@@ -85,7 +91,13 @@ export const createDesignApi = (editor: Editor) => {
       editor.notifyDirtyStateChanged();
       for (const listener of editor.documentHistoryListeners) listener();
     },
+    warm() {
+      void loadDesignFormat().catch((error: unknown) => {
+        console.warn("[design-format] background prefetch failed", error);
+      });
+    },
     async load(bytes: Uint8Array) {
+      const { readDesign } = await loadDesignFormat();
       const document = await readDesign(bytes);
       const result = await editor.document.loadFolderWorkspace(
         openDesignWorkspace(document)
@@ -239,6 +251,7 @@ export const createDesignApi = (editor: Editor) => {
         files,
         preview,
       };
+      const { writeDesign } = await loadDesignFormat();
       const encoded = await writeDesign(nextDocument);
       if (!publish && unchangedDuringSave) {
         source = rememberSource(nextDocument, current, effects);
