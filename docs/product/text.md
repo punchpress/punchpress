@@ -27,6 +27,8 @@ source text.
   whole-number size, balanced contrast on dark artboards, no warp) and enters
   edit mode immediately; font loading after placement preserves the intended
   center. Clicking outside exits back to pointer behavior.
+- Ending an edit with the original text and formatting preserves Undo and
+  Redo. Canceling an edit restores the original character adjustments.
 - Edit mode shows a thin bottom underline instead of a selection box, a
   zoom-constant caret visible on light and dark artwork, and opaque highlight
   only when text is selected.

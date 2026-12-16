@@ -3,7 +3,8 @@ import type { Editor } from "../../editor";
 
 export const cancelEditing = (editor: Editor) => {
   editor.getState().cancelEditing();
-  commitEditingHistoryStep(editor);
+  editor.history.revertToMark(editor.editingHistoryMark);
+  editor.editingHistoryMark = null;
   editor.getState().setActiveTool("pointer");
 };
 

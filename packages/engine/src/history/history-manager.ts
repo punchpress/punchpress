@@ -1,4 +1,5 @@
 import {
+  areRecordsEqual,
   type ChangeSource,
   createEmptyRecordsDiff,
   filterRecordsDiff,
@@ -35,6 +36,7 @@ export class HistoryManager<R extends UnknownRecord> {
   private readonly onChange: () => void;
   private readonly openMarks = new Set<string>();
   private pending = createEmptyRecordsDiff<R>();
+  private pendingClearsRedo = false;
   private redos: HistoryEntry<R>[] = [];
   private readonly shouldRecord: (record: R) => boolean;
   private readonly store: Store<R>;
@@ -61,7 +63,10 @@ export class HistoryManager<R extends UnknownRecord> {
   }
 
   get canRedo() {
-    return this.redos.some((entry) => entry.type !== "stop");
+    return (
+      !this.pendingClearsRedo &&
+      this.redos.some((entry) => entry.type !== "stop")
+    );
   }
 
   getAppliedEffects() {
@@ -196,6 +201,7 @@ export class HistoryManager<R extends UnknownRecord> {
 
   clear() {
     this.openMarks.clear();
+    this.pendingClearsRedo = false;
     this.pending = createEmptyRecordsDiff<R>();
     this.redos = [];
     this.undos = [];
@@ -221,17 +227,31 @@ export class HistoryManager<R extends UnknownRecord> {
     squashRecordDiffsMutable(this.pending, [recorded]);
 
     if (this.mode === "record" && this.redos.length > 0) {
-      this.redos = [];
+      this.pendingClearsRedo = true;
     }
   }
 
+  private takePending(commit: boolean) {
+    const pending = this.pending;
+    for (const id in pending.updated) {
+      const [from, to] = pending.updated[id];
+      if (areRecordsEqual(from, to)) delete pending.updated[id];
+    }
+    if (commit && this.pendingClearsRedo && !isRecordsDiffEmpty(pending)) {
+      this.redos = [];
+    }
+    this.pendingClearsRedo = false;
+    this.pending = createEmptyRecordsDiff<R>();
+    return pending;
+  }
+
   private flushPending() {
-    if (isRecordsDiffEmpty(this.pending)) {
+    const pending = this.takePending(true);
+    if (isRecordsDiffEmpty(pending)) {
       return;
     }
 
-    this.undos.push({ diff: this.pending, type: "diff" });
-    this.pending = createEmptyRecordsDiff<R>();
+    this.undos.push({ diff: pending, type: "diff" });
   }
 
   private replay(
@@ -244,8 +264,7 @@ export class HistoryManager<R extends UnknownRecord> {
 
     try {
       if (direction === "undo") {
-        const pending = this.pending;
-        this.pending = createEmptyRecordsDiff<R>();
+        const pending = this.takePending(pushToRedo);
         replayUndoEntries({
           openMarks: this.openMarks,
           pending,
