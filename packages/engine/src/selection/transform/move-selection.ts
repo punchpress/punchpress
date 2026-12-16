@@ -13,6 +13,7 @@ import {
   getNodeX,
   getNodeY,
   isArtboardNode,
+  isEmptyNode,
   type Point,
 } from "../../nodes";
 import { measurePerf } from "../../perf-hooks";
@@ -41,19 +42,7 @@ export const beginMoveSelection = (
       ? [nodeId].filter((currentNodeId) => editor.nodes.get(currentNodeId))
       : null) ||
     editor.selection.ids;
-  const resolvedNodeIds: string[] = [
-    ...new Set<string>(
-      editor.nodes
-        .getEffectiveSelectionIds(requestedNodeIds)
-        .flatMap((id: string) => {
-          const node = editor.nodes.get(id);
-
-          return isArtboardNode(node)
-            ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
-            : [id];
-        })
-    ),
-  ];
+  const resolvedNodeIds = movableIds(editor, requestedNodeIds);
 
   if (resolvedNodeIds.length === 0) {
     return null;
@@ -248,17 +237,7 @@ export const moveSelectionBy = (
   { x = 0, y = 0 }: { x?: number; y?: number } = {}
 ) => {
   return measurePerf(PERF_SPANS.transformMoveBy, () => {
-    const effectiveSelectedNodeIds = [
-      ...new Set(
-        editor.nodes.getEffectiveSelectionIds().flatMap((id: string) => {
-          const node = editor.nodes.get(id);
-
-          return isArtboardNode(node)
-            ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
-            : [id];
-        })
-      ),
-    ];
+    const effectiveSelectedNodeIds = movableIds(editor, editor.selection.ids);
 
     if (effectiveSelectedNodeIds.length === 0) {
       return [];
@@ -286,4 +265,17 @@ export const moveSelectionBy = (
 
     return effectiveSelectedNodeIds;
   });
+};
+
+const movableIds = (editor: Editor, ids: string[]) => {
+  const expanded = editor.nodes
+    .getEffectiveSelectionIds(ids)
+    .flatMap((id: string) =>
+      isArtboardNode(editor.nodes.get(id))
+        ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
+        : [id]
+    );
+  return [...new Set(expanded)].filter(
+    (id) => !isEmptyNode(editor.nodes.get(id))
+  );
 };

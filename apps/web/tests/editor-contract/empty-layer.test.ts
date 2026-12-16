@@ -22,6 +22,25 @@ const createKeyEvent = (patch = {}) => {
 };
 
 describe("empty layers", () => {
+  test("nudging an empty layer or its group keeps the document saveable", () => {
+    const editor = new Editor();
+    editor.nodes.addShape({ x: 100, y: 100 }, "star");
+    const shape = editor.selection.id;
+    const empty = editor.nodes.addEmptyLayer();
+    const original = editor.document.serialize();
+    editor.selection.transform.moveBy({ x: 1 });
+    expect(editor.document.serialize()).toEqual(original);
+
+    editor.selection.set([shape, empty]);
+    editor.nodes.group();
+    const grouped = editor.document.serialize();
+    editor.selection.transform.moveBy({ x: 10 });
+    expect(editor.nodes.get(shape)).toMatchObject({ transform: { x: 110 } });
+    parsePunchFile(editor.document.serialize());
+    editor.history.undo();
+    expect(editor.document.serialize()).toEqual(grouped);
+  });
+
   test("new layer starts empty and persists in the document", () => {
     const editor = new Editor();
     const nodeId = editor.nodes.addEmptyLayer();

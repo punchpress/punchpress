@@ -15,6 +15,7 @@ Use the simplest test layer that can prove the behavior.
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Targeted loop    | Fast unit + E2E lookup for one or more changed files (or current `git diff` via `--git`).                                                                                  | `bun run test:for <path...> --run`                          |
 | Editor contract  | Durable editor behavior, document state, geometry invariants, selection, transforms, export, plain TypeScript modules.                                                     | `bun run test:editor`                                       |
+| Editor fuzz      | Bounded seeded action sequences across public `Editor` tools, node trees, transforms, history, and save/reopen roundtrips; replay failures from saved actions.             | `bun run fuzz -- --seeds 100 --steps 100`                   |
 | Web unit         | Standalone web controls and interaction helpers in apps/web/tests/*.test.ts                                                                                                | `bun run test:web`                                          |
 | Render / Desktop | Headless SVG/PNG rendering (`packages/render`) and Electron main/preload handlers (`apps/desktop/src-electron`).                                                           | `bun run test:render`, `bun run test:desktop`               |
 | Playwright smoke | Fast cross-subsystem live browser verification across 15 deterministic core journeys (also runs in CI as the parallel `Smoke E2E` job in `.github/workflows/quality.yml`). | `bun run test:smoke`                                        |
@@ -70,6 +71,7 @@ bun test apps/web/tests/editor-contract/<file>.test.ts
 bun run verify
 bun run test:editor
 bun run test:editor:watch
+bun run fuzz -- --seed-start 1 --seeds 10 --steps 50
 bun run test:render
 bun run test:desktop
 bun run playwright:install

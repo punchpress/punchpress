@@ -39,6 +39,7 @@
     "test:render": "bun test packages/render",
     "test:web": "bun test apps/web/tests/*.test.ts",
     "test:editor": "bun test apps/web/tests/editor-contract",
+    "fuzz": "bun scripts/fuzz/cli.ts",
     "test:editor:watch": "bun test --watch apps/web/tests/editor-contract",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
