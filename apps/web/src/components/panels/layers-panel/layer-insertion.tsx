@@ -2,19 +2,18 @@ import type { LayerRowEntry } from "./layers-list-helpers";
 export const LayerInsertion = ({
   rows,
   offsets,
-  overId,
+  overIndex,
   position,
 }: {
   rows: LayerRowEntry[];
   offsets: number[];
-  overId: string;
+  overIndex: number;
   position: string;
 }) => {
-  if (position === "inside") return null;
-  const index = rows.findIndex((row) => row.nodeId === overId);
-  if (index < 0) return null;
-  const depth = rows[index].depth;
-  let boundary = index;
+  if (position === "inside" || overIndex < 0 || overIndex >= rows.length)
+    return null;
+  const depth = rows[overIndex].depth;
+  let boundary = overIndex;
   if (position === "below") {
     boundary++;
     while (boundary < rows.length && rows[boundary].depth > depth) boundary++;

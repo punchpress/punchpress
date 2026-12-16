@@ -29,42 +29,14 @@ export const useLayerTree = (
   layerViewportHeight: number
 ) => {
   const editor = useEditor();
-  const active = useEditorValue((e) => e.nodes.activeLayerId);
   const [expanded, setExpanded] = useState(() => new Map<string, boolean>());
-  const [pending, setPending] = useState<string | null>(null);
+  const pendingRevealRef = useRef<string | null>(null);
   const visibleRowsCacheRef = useRef<{
     expanded: ReadonlyMap<string, boolean>;
     keys: string[];
     nodes: unknown;
     query: LayerQuery | null;
   } | null>(null);
-  const reveal = useCallback(
-    (nodeId = active) => {
-      if (!nodeId) return;
-      setPending(nodeId);
-      const ancestors = new Set<string>();
-      let node = editor.nodes.get(nodeId);
-      while (node) {
-        node = editor.nodes.get(node.parentId);
-        if (node) ancestors.add(node.id);
-      }
-      if (!ancestors.size) return;
-      setExpanded((current) => {
-        const hidden = [...ancestors].filter(
-          (id) =>
-            !isLayerExpanded(current, id, editor.nodes.getChildIds(id).length)
-        );
-        if (!hidden.length) return current;
-        const next = new Map(current);
-        for (const id of hidden) next.set(id, true);
-        return next;
-      });
-    },
-    [active, editor]
-  );
-  useLayoutEffect(() => {
-    if (open) reveal();
-  }, [open, reveal]);
   const visibleLayerRowKeys = useEditorValue((activeEditor, state) => {
     if (!open) {
       return EMPTY_ROW_KEYS;
@@ -95,36 +67,145 @@ export const useLayerTree = (
     () => visibleLayerRowKeys.map(decodeLayerRow),
     [visibleLayerRowKeys]
   );
+  const rowIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let index = 0; index < visibleLayerRows.length; index += 1) {
+      const row = visibleLayerRows[index];
+      if (row.kind === "node") {
+        map.set(row.nodeId, index);
+      }
+    }
+    return map;
+  }, [visibleLayerRows]);
   const { offsets, height, style } = useMemo(
     () => layerLayout(visibleLayerRows, density),
     [visibleLayerRows, density]
   );
+
+  const layoutStateRef = useRef({
+    expanded,
+    layerViewportHeight,
+    offsets,
+    open,
+    query,
+    rowIndexById,
+  });
+  layoutStateRef.current = {
+    expanded,
+    layerViewportHeight,
+    offsets,
+    open,
+    query,
+    rowIndexById,
+  };
+
+  const scrollRowIntoView = useCallback(
+    (nodeId: string) => {
+      const {
+        layerViewportHeight: vpHeight,
+        offsets: curOffsets,
+        open: isOpen,
+        query: curQuery,
+        rowIndexById: indexMap,
+      } = layoutStateRef.current;
+      const viewport = scrollViewportRef.current;
+      if (!isOpen || !viewport || !vpHeight || curQuery) return false;
+      const index = indexMap.get(nodeId);
+      if (index === undefined) return false;
+      if (curOffsets[index] < viewport.scrollTop) {
+        viewport.scrollTop = curOffsets[index];
+      } else if (curOffsets[index + 1] > viewport.scrollTop + vpHeight) {
+        viewport.scrollTop = curOffsets[index + 1] - vpHeight;
+      }
+      return true;
+    },
+    [scrollViewportRef]
+  );
+
+  const reveal = useCallback(
+    (nodeId = editor.nodes.activeLayerId) => {
+      if (!nodeId) return;
+      const ancestors: string[] = [];
+      let node = editor.nodes.get(nodeId);
+      while (node) {
+        node = editor.nodes.get(node.parentId);
+        if (node) ancestors.push(node.id);
+      }
+
+      const hidden = ancestors.filter(
+        (id) =>
+          !isLayerExpanded(
+            layoutStateRef.current.expanded,
+            id,
+            editor.nodes.getChildIds(id).length
+          )
+      );
+
+      if (hidden.length > 0) {
+        pendingRevealRef.current = nodeId;
+        setExpanded((current) => {
+          const next = new Map(current);
+          for (const id of hidden) next.set(id, true);
+          return next;
+        });
+        return;
+      }
+
+      if (!scrollRowIntoView(nodeId)) {
+        pendingRevealRef.current = nodeId;
+      } else {
+        pendingRevealRef.current = null;
+      }
+    },
+    [editor, scrollRowIntoView]
+  );
+
   useLayoutEffect(() => {
     if (!open) return;
+    let lastActiveId = editor.nodes.activeLayerId;
+    if (lastActiveId) {
+      reveal(lastActiveId);
+    }
+
+    return editor.sessionStore.subscribe(() => {
+      const nextActiveId = editor.nodes.activeLayerId;
+      if (nextActiveId === lastActiveId) return;
+      lastActiveId = nextActiveId;
+      if (nextActiveId) {
+        reveal(nextActiveId);
+      }
+    });
+  }, [editor, open, reveal]);
+
+  useLayoutEffect(() => {
+    const pending = pendingRevealRef.current;
     const viewport = scrollViewportRef.current;
-    if (!viewport || !pending || !layerViewportHeight || query) return;
-    const i = visibleLayerRows.findIndex((row) => row.nodeId === pending);
-    if (i < 0) return;
-    setPending(null);
-    if (offsets[i] < viewport.scrollTop) viewport.scrollTop = offsets[i];
-    else if (offsets[i + 1] > viewport.scrollTop + layerViewportHeight)
-      viewport.scrollTop = offsets[i + 1] - layerViewportHeight;
+    if (!(pending && open && viewport && layerViewportHeight) || query) return;
+    const index = rowIndexById.get(pending);
+    if (index === undefined) return;
+    pendingRevealRef.current = null;
+    if (offsets[index] < viewport.scrollTop) {
+      viewport.scrollTop = offsets[index];
+    } else if (offsets[index + 1] > viewport.scrollTop + layerViewportHeight) {
+      viewport.scrollTop = offsets[index + 1] - layerViewportHeight;
+    }
   }, [
-    visibleLayerRows,
     offsets,
-    pending,
-    query,
+    rowIndexById,
     layerViewportHeight,
     open,
+    query,
     scrollViewportRef,
   ]);
+
   useLayoutEffect(() => {
     if (query && scrollViewportRef.current)
       scrollViewportRef.current.scrollTop = 0;
   }, [query, scrollViewportRef]);
+
   const setDisclosure = useCallback(
     (scope: DisclosureScope, openGroup: boolean, nodeId?: string) => {
-      setPending(null);
+      pendingRevealRef.current = null;
       const targets = disclosureTargets(editor, scope, nodeId);
       setExpanded((current) => {
         const next =
@@ -135,14 +216,21 @@ export const useLayerTree = (
     },
     [editor]
   );
+
+  const collapse = useCallback(
+    () => setDisclosure("all", false),
+    [setDisclosure]
+  );
+
   return {
+    collapse,
     expanded,
-    collapse: () => setDisclosure("all", false),
-    onDisclosure: setDisclosure,
-    visibleLayerRows,
-    offsets,
     height,
-    style,
+    offsets,
+    onDisclosure: setDisclosure,
     reveal,
+    rowIndexById,
+    style,
+    visibleLayerRows,
   };
 };

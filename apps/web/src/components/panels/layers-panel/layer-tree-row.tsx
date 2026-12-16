@@ -1,8 +1,6 @@
-import { type CSSProperties, memo } from "react";
-import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
+import { memo } from "react";
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
-import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
-import { SortableItem } from "@/components/ui/sortable-list";
+import { isLayerListScrolling } from "@/editor-react/layer-scroll-activity";
 import { cn } from "@/lib/utils";
 import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -12,8 +10,9 @@ import { toggleClippingAtRowBoundary } from "./clip-boundary-click";
 import { getFocusParentId, handleLayerDoubleClick } from "./layer-activation";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerInspector } from "./layer-inspector";
-import { LayerLock, LayerMenuOptions } from "./layer-options";
+import { LayerLock } from "./layer-options";
 import { LayerRowPrimary } from "./layer-row-primary";
+import type { LayerPreviewHoverHandler } from "./layer-row-thumbnails";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 import { type DisclosureScope, isLayerExpanded } from "./layers-list-helpers";
 import { maskDrop } from "./mask-drag";
@@ -24,58 +23,111 @@ import type {
 import { useLayerRename } from "./use-layer-rename";
 
 interface LayerTreeRowProps {
-  navigation: ReturnType<typeof useLayerNavigation>;
-  expanded: ReadonlyMap<string, boolean>;
   depth: number;
   dropPosition?: string;
+  expanded: ReadonlyMap<string, boolean>;
   filtering: boolean;
   hasVisibleChildren: boolean;
-
-  nodeId: string;
   inspectorOpen: boolean;
-  onInspect: (nodeId: string | null) => void;
+  isDragging?: boolean;
+  navigation: ReturnType<typeof useLayerNavigation>;
+  nodeId: string;
   onDisclosure: (scope: DisclosureScope, open: boolean, nodeId: string) => void;
+  onInspect: (nodeId: string | null) => void;
+  onPreviewHover?: LayerPreviewHoverHandler;
+  onPreviewLeave?: (nodeId: string) => void;
+  onRenamingChange?: (nodeId: string | null) => void;
   overlay?: boolean;
-  sortable?: boolean;
+  renaming?: boolean;
 }
 
+const ROW_CONTAIN_STYLE = { contain: "layout style" } as const;
+
 export const LayerTreeRow = memo(function LayerTreeRow({
-  expanded,
-  navigation,
   depth,
   dropPosition,
+  expanded,
   filtering,
   hasVisibleChildren,
-
-  nodeId,
   inspectorOpen,
-  onInspect,
+  isDragging = false,
+  navigation,
+  nodeId,
   onDisclosure,
+  onInspect,
+  onPreviewHover,
+  onPreviewLeave,
+  onRenamingChange,
   overlay = false,
-  sortable = true,
+  renaming = false,
 }: LayerTreeRowProps) {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayerRow);
   const editor = useEditor();
-  const layer = useEditorValue(
-    (editor) => editor.nodes.getLayerRow(nodeId),
-    PERF_SPANS.layerRowSelectorLayer
-  );
-  const { childCount, isHovered, locked } = useEditorValue((editor, state) => {
-    return {
-      locked: editor.nodes.isLocked(nodeId),
-      childCount: editor.nodes.getChildIds(nodeId).length,
-      isHovered: state.hoveredNodeId === nodeId,
-    };
-  }, PERF_SPANS.layerRowSelectorState);
-  const maskState = useEditorValue((e) =>
-    e.appearance.masks.getLayerState(nodeId)
-  );
-  const rename = useLayerRename(nodeId, layer?.label);
+  const rowData = useEditorValue((activeEditor, state) => {
+    const layer = activeEditor.nodes.getLayerRow(nodeId);
+    if (!layer) {
+      return null;
+    }
 
-  if (!layer) {
+    const maskState = activeEditor.appearance.masks.getLayerState(nodeId);
+
+    return {
+      childCount: activeEditor.nodes.getChildIds(nodeId).length,
+      clip: maskState?.clip ?? null,
+      clipBaseId: maskState?.clipBaseId,
+      editPart: maskState?.editPart ?? null,
+      hasMaskState: maskState !== null,
+      isActive: layer.isActive,
+      isContainer: layer.isContainer,
+      isGroup: layer.isGroup,
+      isHovered: !overlay && state.hoveredNodeId === nodeId,
+      isSelected: layer.isSelected,
+      isVisible: layer.isVisible,
+      label: layer.label,
+      locked: activeEditor.nodes.isLocked(nodeId),
+      mask: maskState?.mask ?? null,
+      maskLinked: maskState?.maskLinked ?? false,
+      maskViewed: maskState?.maskViewed ?? false,
+      node: layer.node,
+      vectorMask: maskState?.vectorMask ?? null,
+      vectorMaskLinked: maskState?.vectorMaskLinked ?? false,
+      visibilityLabel: layer.visibilityLabel,
+    };
+  }, PERF_SPANS.layerRowSelectorLayer);
+  const rename = useLayerRename(
+    nodeId,
+    rowData?.label,
+    renaming,
+    onRenamingChange
+  );
+
+  if (!rowData) {
     return null;
   }
 
+  const { childCount, isHovered, locked } = rowData;
+  const layer = {
+    isActive: rowData.isActive,
+    isContainer: rowData.isContainer,
+    isGroup: rowData.isGroup,
+    isSelected: rowData.isSelected,
+    isVisible: rowData.isVisible,
+    label: rowData.label,
+    node: rowData.node,
+    visibilityLabel: rowData.visibilityLabel,
+  };
+  const maskState = rowData.hasMaskState
+    ? {
+        clip: rowData.clip,
+        clipBaseId: rowData.clipBaseId,
+        editPart: rowData.editPart,
+        mask: rowData.mask,
+        maskLinked: rowData.maskLinked,
+        maskViewed: rowData.maskViewed,
+        vectorMask: rowData.vectorMask,
+        vectorMaskLinked: rowData.vectorMaskLinked,
+      }
+    : null;
   const isExpanded = isLayerExpanded(expanded, nodeId, childCount);
   const VisibilityIcon = layer.isVisible ? VisibleIcon : HiddenIcon;
   const focusParentId = getFocusParentId(layer.node.parentId);
@@ -120,160 +172,129 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     });
   };
 
-  const renderRow = ({
-    dragHandleProps = {},
-    isDragging = false,
-    itemStyle,
-    setItemRef,
-  }: {
-    dragHandleProps?: Record<string, unknown>;
-    isDragging?: boolean;
-    itemStyle?: CSSProperties;
-    setItemRef?: (node: HTMLElement | null) => void;
-  } = {}) => {
-    return (
-      <div
-        className={cn(
-          "w-full",
-          isDragging && !layer.isSelected && "opacity-35"
-        )}
-        data-clipped-layer={maskState?.clip === "clipped" ? "" : undefined}
-        ref={setItemRef}
-        style={itemStyle}
-      >
-        <ContextMenu>
-          <ContextMenuTrigger
-            className="block w-full"
-            onContextMenuCapture={() => {
-              if (!layer.isSelected) {
-                handleSelect({ shiftKey: false });
-              }
-            }}
-            onPointerEnter={() => editor.selection.setHoveredNode(nodeId)}
-            onPointerLeave={() => {
-              if (editor.selection.hoveredNodeId !== nodeId) {
-                return;
-              }
-
-              editor.selection.setHoveredNode(null);
-            }}
-          >
-            <LayerTreeRowParts.Root
-              data-drop-position={dropPosition}
-              data-group={layer.isGroup ? "" : undefined}
-              data-active-layer={layer.isActive ? "true" : undefined}
-              data-layer-row-id={nodeId}
-              {...(locked ? {} : maskDrop(editor, nodeId))}
-              data-locked={locked ? "" : undefined}
-              depth={depth}
-              muted={!layer.isVisible}
-              onClick={(event) => {
-                if (event.target === event.currentTarget && !rename.isRenaming)
-                  handleSelect(event);
-              }}
-              onClickCapture={(event) => {
-                if (toggleClippingAtRowBoundary(editor, nodeId, event)) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                }
-              }}
-              state={rowState}
-              {...(locked || rename.isRenaming ? {} : dragHandleProps)}
-            >
-              {!filtering &&
-              layer.isContainer &&
-              (hasVisibleChildren || !isExpanded) ? (
-                <LayerTreeRowParts.Disclosure
-                  data-layer-alt-action=""
-                  title="⌘/Ctrl-click for top-level folders · Option/Alt-click for this branch · Combine both for all levels"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  expanded={isExpanded}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    const acrossDocument = event.metaKey || event.ctrlKey;
-                    const scope = acrossDocument
-                      ? event.altKey
-                        ? "all"
-                        : "roots"
-                      : event.altKey
-                        ? "branch"
-                        : "single";
-                    onDisclosure(
-                      scope,
-                      scope === "roots" && depth > 0 ? false : !isExpanded,
-                      nodeId
-                    );
-                  }}
-                />
-              ) : (
-                <LayerTreeRowParts.Spacer />
-              )}
-
-              <LayerRowPrimary
-                receiving={dropPosition === "inside"}
-                locked={locked}
-                layer={layer}
-                maskState={maskState}
-                onDoubleClick={handleDoubleClick}
-                onInspect={() => onInspect(nodeId)}
-                onNavigate={navigation.onKeyDown}
-                onSelect={handleSelect}
-                rename={rename}
-              />
-
-              <LayerLock node={layer.node} locked={locked} />
-              {!locked && maskState ? (
-                <LayerInspector
-                  nodeId={nodeId}
-                  label={layer.label}
-                  selected={isHighlighted}
-                  open={inspectorOpen}
-                  onOpenChange={(next) => {
-                    if (next && !layer.isActive) handleSelect();
-                    onInspect(next ? nodeId : null);
-                  }}
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="w-(--field-icon-button) shrink-0"
-                />
-              )}
-              <LayerTreeRowParts.Action
-                data-layer-alt-action=""
-                title="Option/Alt-click to isolate or restore visibility"
-                data-layer-eye={nodeId}
-                aria-label={layer.visibilityLabel}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (event.altKey) editor.nodes.solo(nodeId);
-                  else if (event.detail === 0)
-                    editor.nodes.toggleVisibility(nodeId);
-                }}
-                onPointerDown={(event) => event.stopPropagation()}
-                pinned
-              >
-                <LayerGlyph icon={VisibilityIcon} strokeWidth={1.8} />
-              </LayerTreeRowParts.Action>
-            </LayerTreeRowParts.Root>
-          </ContextMenuTrigger>
-
-          {!locked && (
-            <NodeContextMenuItems
-              options={<LayerMenuOptions node={layer.node} />}
-              nodeId={nodeId}
-              onStartRenaming={rename.start}
-            />
-          )}
-        </ContextMenu>
-      </div>
-    );
-  };
-
-  if (overlay) return renderRow();
   return (
-    <SortableItem stationary disabled={!sortable} id={nodeId}>
-      {renderRow}
-    </SortableItem>
+    <div
+      className={cn("w-full", isDragging && !layer.isSelected && "opacity-35")}
+      data-clipped-layer={maskState?.clip === "clipped" ? "" : undefined}
+      onPointerEnter={
+        overlay
+          ? undefined
+          : () => {
+              if (!isLayerListScrolling()) {
+                editor.selection.setHoveredNode(nodeId);
+              }
+            }
+      }
+      onPointerLeave={
+        overlay
+          ? undefined
+          : () => {
+              if (editor.selection.hoveredNodeId === nodeId) {
+                editor.selection.setHoveredNode(null);
+              }
+            }
+      }
+      style={overlay ? undefined : ROW_CONTAIN_STYLE}
+    >
+      <LayerTreeRowParts.Root
+        data-active-layer={layer.isActive ? "true" : undefined}
+        data-drop-position={dropPosition}
+        data-group={layer.isGroup ? "" : undefined}
+        data-layer-row-id={nodeId}
+        data-locked={locked ? "" : undefined}
+        data-renaming={rename.isRenaming ? "" : undefined}
+        depth={depth}
+        muted={!layer.isVisible}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !rename.isRenaming)
+            handleSelect(event);
+        }}
+        onClickCapture={(event) => {
+          if (toggleClippingAtRowBoundary(editor, nodeId, event)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        state={rowState}
+        {...(locked || overlay ? {} : maskDrop(editor, nodeId))}
+      >
+        {!filtering &&
+        layer.isContainer &&
+        (hasVisibleChildren || !isExpanded) ? (
+          <LayerTreeRowParts.Disclosure
+            data-layer-alt-action=""
+            expanded={isExpanded}
+            onClick={(event) => {
+              event.stopPropagation();
+              const acrossDocument = event.metaKey || event.ctrlKey;
+              const scope = acrossDocument
+                ? event.altKey
+                  ? "all"
+                  : "roots"
+                : event.altKey
+                  ? "branch"
+                  : "single";
+              onDisclosure(
+                scope,
+                scope === "roots" && depth > 0 ? false : !isExpanded,
+                nodeId
+              );
+            }}
+            onPointerDown={(event) => event.stopPropagation()}
+            title="⌘/Ctrl-click for top-level folders · Option/Alt-click for this branch · Combine both for all levels"
+          />
+        ) : (
+          <LayerTreeRowParts.Spacer />
+        )}
+
+        <LayerRowPrimary
+          layer={layer}
+          locked={locked}
+          maskState={maskState}
+          onDoubleClick={handleDoubleClick}
+          onInspect={() => onInspect(nodeId)}
+          onNavigate={navigation.onKeyDown}
+          onPreviewHover={overlay ? undefined : onPreviewHover}
+          onPreviewLeave={overlay ? undefined : onPreviewLeave}
+          onSelect={handleSelect}
+          receiving={dropPosition === "inside"}
+          rename={rename}
+        />
+
+        <LayerLock locked={locked} node={layer.node} />
+        {!locked && maskState ? (
+          <LayerInspector
+            label={layer.label}
+            nodeId={nodeId}
+            onOpenChange={(next) => {
+              if (next && !layer.isActive) handleSelect();
+              onInspect(next ? nodeId : null);
+            }}
+            open={inspectorOpen}
+            selected={isHighlighted}
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="w-(--field-icon-button) shrink-0"
+          />
+        )}
+        <LayerTreeRowParts.Action
+          aria-label={layer.visibilityLabel}
+          data-layer-alt-action=""
+          data-layer-eye={nodeId}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.altKey) editor.nodes.solo(nodeId);
+            else if (event.detail === 0) editor.nodes.toggleVisibility(nodeId);
+          }}
+          onPointerDown={(event) => event.stopPropagation()}
+          pinned
+          title="Option/Alt-click to isolate or restore visibility"
+        >
+          <LayerGlyph icon={VisibilityIcon} strokeWidth={1.8} />
+        </LayerTreeRowParts.Action>
+      </LayerTreeRowParts.Root>
+    </div>
   );
 });

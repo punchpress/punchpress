@@ -9,8 +9,9 @@ import { AlphaLockIndicator } from "./layer-inspector";
 import { LayerNodeIcon } from "./layer-node-icon";
 import { layerDetails } from "./layer-options";
 import {
-  LayerRowThumbnails,
   type LayerMaskState,
+  type LayerPreviewHoverHandler,
+  LayerRowThumbnails,
 } from "./layer-row-thumbnails";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 import type { SelectionModifiers } from "./use-layer-navigation";
@@ -34,6 +35,8 @@ interface LayerRowPrimaryProps {
   onDoubleClick: () => void;
   onInspect: () => void;
   onNavigate: (event: React.KeyboardEvent) => void;
+  onPreviewHover?: LayerPreviewHoverHandler;
+  onPreviewLeave?: (nodeId: string) => void;
   onSelect: (event?: SelectionModifiers) => void;
   rename: ReturnType<typeof useLayerRename>;
 }
@@ -46,18 +49,24 @@ export const LayerRowPrimary = ({
   onDoubleClick,
   onInspect,
   onNavigate,
+  onPreviewHover,
+  onPreviewLeave,
   onSelect,
   rename,
 }: LayerRowPrimaryProps) => {
   const editor = useEditor();
   const nodeId = layer.node.id;
-  const hasCompoundMenu = useEditorValue((editor) => {
-    return getCompoundVectorOperationTarget(editor, nodeId)?.nodeId === nodeId;
-  });
-  const baseId = maskState?.clipBaseId;
-  const baseLabel = useEditorValue((e) =>
-    baseId ? e.nodes.getLayerRow(baseId)?.label : null
-  );
+  const isVector = layer.node.type === "vector";
+  const baseId = maskState?.clipBaseId ?? null;
+  const { baseLabel, hasCompoundMenu } = useEditorValue((activeEditor) => ({
+    baseLabel: baseId
+      ? (activeEditor.nodes.getLayerRow(baseId)?.label ?? null)
+      : null,
+    hasCompoundMenu: isVector
+      ? getCompoundVectorOperationTarget(activeEditor, nodeId)?.nodeId ===
+        nodeId
+      : false,
+  }));
   const clip = maskState?.clip ?? null;
   const icon = (
     <LayerNodeIcon
@@ -159,7 +168,12 @@ export const LayerRowPrimary = ({
   );
 
   return (
-    <LayerRowThumbnails.Root nodeId={nodeId} state={maskState}>
+    <LayerRowThumbnails.Root
+      nodeId={nodeId}
+      onPreviewHover={onPreviewHover}
+      onPreviewLeave={onPreviewLeave}
+      state={maskState}
+    >
       <div
         data-masked={maskState?.mask || maskState?.vectorMask ? "" : undefined}
         inert={locked}

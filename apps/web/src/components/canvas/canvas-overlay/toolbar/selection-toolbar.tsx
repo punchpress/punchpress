@@ -1,4 +1,3 @@
-import type { Editor } from "@punchpress/engine";
 import { Fragment, memo } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
@@ -20,33 +19,6 @@ import {
 } from "./use-toolbar-presence";
 import { useSelectionToolbarState } from "./use-toolbar-state";
 
-const getSelectionToolbarStyle = (editor: Editor) => {
-  const host = editor.hostRef;
-  const bottomToolbar = host
-    ?.closest("[data-designer-content]")
-    ?.querySelector(".canvas-bottom-toolbar");
-
-  if (!host) {
-    return null;
-  }
-
-  const hostRect = host.getBoundingClientRect();
-  const anchorRect =
-    bottomToolbar instanceof HTMLElement
-      ? bottomToolbar.getBoundingClientRect()
-      : null;
-
-  if (!anchorRect) {
-    return null;
-  }
-
-  return {
-    left: `${anchorRect.left - hostRect.left + anchorRect.width / 2}px`,
-    top: `${Math.max(16, anchorRect.top - hostRect.top - 12)}px`,
-    transform: "translate(-50%, -100%)",
-  };
-};
-
 export const getRenderedSelectionToolbarActions = (
   actions: SelectionToolbarAction[],
   presenceState: SelectionToolbarPresenceState<SelectionToolbarAction> | null
@@ -60,7 +32,6 @@ export const getRenderedSelectionToolbarActions = (
 
 export const CanvasSelectionToolbar = memo(function CanvasSelectionToolbar() {
   const editor = useEditor();
-  useToolbarAnchorLayout(editor);
   const toolbarState = useSelectionToolbarState();
   const actions = resolveSelectionToolbarActions(editor, toolbarState);
   const presenceKey = `${toolbarState?.selectionKey || "hidden"}:${actions
@@ -73,7 +44,10 @@ export const CanvasSelectionToolbar = memo(function CanvasSelectionToolbar() {
     actions,
     presenceState
   );
-  const style = getSelectionToolbarStyle(editor);
+  const hasVisibleToolbar = Boolean(
+    presenceState && renderedActions.length > 0
+  );
+  const style = useToolbarAnchorLayout(editor, hasVisibleToolbar);
 
   if (!(presenceState && style && renderedActions.length > 0)) {
     return null;

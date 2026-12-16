@@ -1,6 +1,5 @@
 import type { Editor } from "@punchpress/engine";
-import { createContext, useContext, useRef } from "react";
-import { Tooltip, TooltipTrigger, TooltipPopup } from "@/components/ui/tooltip";
+import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
@@ -10,8 +9,15 @@ export type LayerMaskState = ReturnType<
   Editor["appearance"]["masks"]["getLayerState"]
 >;
 
+export type LayerPreviewHoverHandler = (
+  nodeId: string,
+  anchor: HTMLElement | null
+) => void;
+
 const RowContext = createContext<{
   nodeId: string;
+  onPreviewHover?: LayerPreviewHoverHandler;
+  onPreviewLeave?: (nodeId: string) => void;
   state: LayerMaskState;
 }>({ nodeId: "", state: null });
 
@@ -20,13 +26,19 @@ const useRow = () => useContext(RowContext);
 const Root = ({
   children,
   nodeId,
+  onPreviewHover,
+  onPreviewLeave,
   state,
 }: {
   children: React.ReactNode;
   nodeId: string;
+  onPreviewHover?: LayerPreviewHoverHandler;
+  onPreviewLeave?: (nodeId: string) => void;
   state: LayerMaskState;
 }) => (
-  <RowContext.Provider value={{ nodeId, state }}>
+  <RowContext.Provider
+    value={{ nodeId, onPreviewHover, onPreviewLeave, state }}
+  >
     {children}
   </RowContext.Provider>
 );
@@ -54,20 +66,18 @@ const Content = ({
   onSelect: (event?: { shiftKey: boolean }) => void;
 }) => {
   const editor = useEditor();
-  const { nodeId, state } = useRow();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const { nodeId, onPreviewHover, onPreviewLeave, state } = useRow();
   const showsTarget = Boolean(
     state && (state.mask || state.vectorMask) && state.editPart === "content"
   );
 
-  const frame = (
+  return (
     <Frame
       aria-label="Layer content"
       className={cn(
         children &&
           "text-foreground/58 group-data-muted/layer-row:text-foreground/34 bg-transparent after:hidden"
       )}
-
       data-layer-thumbnail="content"
       onClick={(event) => {
         event.stopPropagation();
@@ -82,26 +92,23 @@ const Content = ({
         }
       }}
       onDoubleClick={onDoubleClick}
+      onPointerEnter={
+        children || !onPreviewHover
+          ? undefined
+          : (event) => {
+              onPreviewHover(
+                nodeId,
+                event.currentTarget.closest<HTMLElement>("[data-layer-row-id]")
+              );
+            }
+      }
+      onPointerLeave={
+        children || !onPreviewLeave ? undefined : () => onPreviewLeave(nodeId)
+      }
       target={showsTarget}
     >
       {children ?? <ThumbnailImage nodeId={nodeId} part="content" />}
     </Frame>
-  );
-  if (children) return frame;
-  return (
-    <Tooltip disableHoverablePopup>
-      <TooltipTrigger ref={trigger} delay={550} render={frame} />
-      <TooltipPopup
-        anchor={() => trigger.current?.closest("[data-layer-row-id]") ?? null}
-        side="right"
-        sideOffset={12}
-        variant="preview"
-      >
-        <div className="flex aspect-[4/5] w-24">
-          <ThumbnailImage nodeId={nodeId} part="content" />
-        </div>
-      </TooltipPopup>
-    </Tooltip>
   );
 };
 

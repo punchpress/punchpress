@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   CloseIcon,
   LinkIcon,
@@ -51,26 +52,60 @@ export const LayerInspector = ({
   selected,
   open,
   onOpenChange,
-}: Props) => (
-  <Popover open={open} onOpenChange={onOpenChange}>
-    <PopoverTrigger
-      render={<Button variant="ghost" size="icon-field" />}
-      aria-label="Layer controls"
-      aria-description={label}
-      title="Layer controls"
-      className={cn(
-        "text-muted-foreground hover:bg-foreground/5 ms-1 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center rounded-(--chrome-radius) focus-visible:opacity-100",
-        open && "bg-(--layer-selected-hover) text-(--selection-accent)",
-        !selected && "opacity-0 group-hover/layer-row:opacity-100"
-      )}
-      onPointerDown={(event) => event.stopPropagation()}
+}: Props) => {
+  const openedByKeyboardRef = useRef(false);
+  const triggerClassName = cn(
+    "text-muted-foreground hover:bg-foreground/5 ms-1 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center rounded-(--chrome-radius) focus-visible:opacity-100",
+    open && "bg-(--layer-selected-hover) text-(--selection-accent)",
+    !selected && "opacity-0 group-hover/layer-row:opacity-100"
+  );
+
+  if (!open) {
+    return (
+      <Button
+        aria-description={label}
+        aria-label="Layer controls"
+        className={triggerClassName}
+        data-layer-alt-action=""
+        onClick={(event) => {
+          event.stopPropagation();
+          openedByKeyboardRef.current = event.detail === 0;
+          onOpenChange(true);
+        }}
+        onPointerDown={(event) => event.stopPropagation()}
+        size="icon-field"
+        title="Layer controls"
+        variant="ghost"
+      >
+        <SettingsIcon size={15} strokeWidth={1.7} />
+      </Button>
+    );
+  }
+
+  return (
+    <Popover
+      open
+      onOpenChange={(next) => {
+        if (!next) openedByKeyboardRef.current = false;
+        onOpenChange(next);
+      }}
     >
-      <SettingsIcon size={15} strokeWidth={1.7} />
-    </PopoverTrigger>
-    {open && (
+      <PopoverTrigger
+        render={<Button variant="ghost" size="icon-field" />}
+        aria-label="Layer controls"
+        aria-description={label}
+        data-layer-alt-action=""
+        title="Layer controls"
+        className={triggerClassName}
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        <SettingsIcon size={15} strokeWidth={1.7} />
+      </PopoverTrigger>
       <PopoverContent
         side="right"
-        initialFocus={(type) => type === "keyboard"}
+        initialFocus={(type) =>
+          type === "keyboard" || openedByKeyboardRef.current
+        }
         sideOffset={46}
         className="flex w-[264px] flex-col gap-2.5 p-3"
         onPointerDown={(e) => e.stopPropagation()}
@@ -85,16 +120,19 @@ export const LayerInspector = ({
             size="icon-field"
             variant="ghost"
             aria-label="Close layer controls"
-            onClick={() => onOpenChange(false)}
+            onClick={() => {
+              openedByKeyboardRef.current = false;
+              onOpenChange(false);
+            }}
           >
             <CloseIcon />
           </Button>
         </div>
         <InspectorFields nodeId={nodeId} />
       </PopoverContent>
-    )}
-  </Popover>
-);
+    </Popover>
+  );
+};
 
 type Part = "content" | "mask" | "vectorMask";
 

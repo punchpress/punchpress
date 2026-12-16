@@ -1,40 +1,33 @@
 import type { Editor } from "@punchpress/engine";
 import { useEffect, useState } from "react";
+import {
+  enqueueThumbnailJob,
+  type LayerThumbnail,
+  readCachedThumbnail,
+  type ThumbnailJob,
+  writeCachedThumbnail,
+} from "./layer-thumbnail-queue";
 import { useEditor } from "./use-editor";
 import { useEditorValue } from "./use-editor-value";
 
 export type LayerThumbnailPart = "content" | "mask" | "vectorMask";
-export type LayerThumbnail = string | HTMLCanvasElement;
+export type { LayerThumbnail };
 export type RenderLayerThumbnail = (
   editor: Editor,
   nodeId: string,
   part: LayerThumbnailPart
 ) => LayerThumbnail | null | Promise<LayerThumbnail | null>;
 
-const IDLE_TIMEOUT_MS = 400;
-
-const cacheByEditor = new WeakMap<
-  object,
-  Map<string, { key: string; value: LayerThumbnail | null }>
->();
-
-const getEditorThumbnailCache = (editor: object) => {
-  let entries = cacheByEditor.get(editor);
-
-  if (!entries) {
-    entries = new Map();
-    cacheByEditor.set(editor, entries);
-  }
-
-  return entries;
-};
-
 const getThumbnailRevisionKey = (
   editor: Editor,
   nodeId: string,
   part: LayerThumbnailPart,
   fontRevision: number
-): { drawsPixels: boolean; key: string } | null => {
+): {
+  drawsPixels: boolean;
+  hasLivePresentation: boolean;
+  key: string;
+} | null => {
   const node = editor.nodes.get(nodeId);
 
   if (!node) {
@@ -43,10 +36,13 @@ const getThumbnailRevisionKey = (
 
   if (part === "mask") {
     const mask = "mask" in node ? node.mask : null;
+    const plane = editor.appearance.masks.getPixels(nodeId);
+    const editCount = plane ? editor.maskSurfaces.getEditCount(plane) : 0;
 
     return {
       drawsPixels: true,
-      key: `mask:${mask?.assetId ?? ""}:${mask?.outside ?? 0}:${mask?.enabled !== false ? 1 : 0}:${mask?.bounds.x ?? 0}:${mask?.bounds.y ?? 0}:${mask?.bounds.width ?? 0}:${mask?.bounds.height ?? 0}`,
+      hasLivePresentation: false,
+      key: `mask:${mask?.assetId ?? ""}:${mask?.outside ?? 0}:${mask?.enabled !== false ? 1 : 0}:${mask?.bounds.x ?? 0}:${mask?.bounds.y ?? 0}:${mask?.bounds.width ?? 0}:${mask?.bounds.height ?? 0}:${editCount}`,
     };
   }
 
@@ -55,6 +51,7 @@ const getThumbnailRevisionKey = (
 
     return {
       drawsPixels: false,
+      hasLivePresentation: false,
       key: `vectorMask:${vectorMask ? JSON.stringify(vectorMask) : ""}`,
     };
   }
@@ -62,6 +59,8 @@ const getThumbnailRevisionKey = (
   const artRevision = editor.nodes.getArtRevision(nodeId);
   const hasChildren = editor.nodes.getChildIds(nodeId).length > 0;
   const drawsPixels = !hasChildren && node.type === "image";
+  const hasLivePresentation =
+    drawsPixels && Boolean(editor.rasterSurface?.getPresentation?.(nodeId));
   const scopedFontRevision = hasChildren
     ? fontRevision
     : node.type === "text"
@@ -70,6 +69,7 @@ const getThumbnailRevisionKey = (
 
   return {
     drawsPixels,
+    hasLivePresentation,
     key: `content:${scopedFontRevision}:${artRevision}`,
   };
 };
@@ -80,8 +80,8 @@ export const useLayerThumbnail = (
   renderThumbnail: RenderLayerThumbnail
 ) => {
   const editor = useEditor();
-  const { drawsPixels, isTransforming, revisionKey } = useEditorValue(
-    (nextEditor, state) => {
+  const { drawsPixels, hasLivePresentation, isTransforming, revisionKey } =
+    useEditorValue((nextEditor, state) => {
       const info = getThumbnailRevisionKey(
         nextEditor,
         nodeId,
@@ -91,20 +91,19 @@ export const useLayerThumbnail = (
 
       return {
         drawsPixels: info?.drawsPixels ?? false,
+        hasLivePresentation: info?.hasLivePresentation ?? false,
         isTransforming: state.isSelectionDragging || state.isSelectionRotating,
         revisionKey: info?.key ?? null,
       };
-    }
-  );
+    });
   const slotKey = `${nodeId}:${part}`;
   const [src, setSrc] = useState<LayerThumbnail | null>(() => {
     if (!revisionKey) {
       return null;
     }
 
-    const cached = getEditorThumbnailCache(editor).get(slotKey);
-
-    return cached?.key === revisionKey ? cached.value : null;
+    const cached = readCachedThumbnail(editor, slotKey, revisionKey);
+    return cached.hit ? cached.value : null;
   });
 
   useEffect(() => {
@@ -117,13 +116,13 @@ export const useLayerThumbnail = (
       return;
     }
 
-    let handle: number | null = null;
+    let activeJob: ThumbnailJob | null = null;
     let latest = 0;
     let pendingAfterStroke = false;
     const isStrokeActive = () =>
       Boolean(editor.rasterStrokeRuntime?.hasActiveSession?.());
     const render = () => {
-      handle = null;
+      activeJob = null;
       if (isStrokeActive()) {
         pendingAfterStroke = true;
         return;
@@ -137,10 +136,7 @@ export const useLayerThumbnail = (
             return;
           }
 
-          getEditorThumbnailCache(editor).set(slotKey, {
-            key: revisionKey,
-            value: next,
-          });
+          writeCachedThumbnail(editor, slotKey, revisionKey, next);
           setSrc(next);
         }
       );
@@ -151,18 +147,17 @@ export const useLayerThumbnail = (
         return;
       }
 
-      if (handle === null) {
-        handle = whenIdle(render);
+      if (!activeJob) {
+        activeJob = enqueueThumbnailJob(render);
       }
     };
-    const cached = getEditorThumbnailCache(editor).get(slotKey);
-    const hasFreshCache = cached?.key === revisionKey;
+    const cached = readCachedThumbnail(editor, slotKey, revisionKey);
 
-    if (hasFreshCache) {
+    if (cached.hit) {
       setSrc(cached.value);
     }
 
-    if (drawsPixels || !hasFreshCache) {
+    if (hasLivePresentation || !cached.hit) {
       schedule();
     }
 
@@ -183,13 +178,15 @@ export const useLayerThumbnail = (
       unsubscribe?.();
       unsubscribeStrokeEnd?.();
 
-      if (handle !== null) {
-        cancelIdle(handle);
+      if (activeJob) {
+        activeJob.canceled = true;
+        activeJob = null;
       }
     };
   }, [
     drawsPixels,
     editor,
+    hasLivePresentation,
     isTransforming,
     nodeId,
     part,
@@ -199,19 +196,6 @@ export const useLayerThumbnail = (
   ]);
 
   return src;
-};
-
-const whenIdle = (callback: () => void) =>
-  typeof requestIdleCallback === "function"
-    ? requestIdleCallback(callback, { timeout: IDLE_TIMEOUT_MS })
-    : window.setTimeout(callback, IDLE_TIMEOUT_MS / 4);
-
-const cancelIdle = (handle: number) => {
-  if (typeof cancelIdleCallback === "function") {
-    cancelIdleCallback(handle);
-  } else {
-    window.clearTimeout(handle);
-  }
 };
 
 const subscribePixels = (

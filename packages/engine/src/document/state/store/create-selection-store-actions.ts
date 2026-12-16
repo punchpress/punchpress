@@ -31,42 +31,72 @@ export const createSelectionStoreActions = (set: EditorStoreSet) => {
 
     setHoveredNodeId: (nodeId: string | null) => {
       set((state) => {
-        const hoveredNodeId =
-          state.isHoveringSuppressed ||
-          !state.nodes.some((node) => node.id === nodeId)
-            ? null
-            : nodeId;
+        if (state.isHoveringSuppressed || !nodeId) {
+          return state.hoveredNodeId === null ? state : { hoveredNodeId: null };
+        }
 
-        if (hoveredNodeId === state.hoveredNodeId) {
+        if (nodeId === state.hoveredNodeId) {
           return state;
         }
 
-        return { hoveredNodeId };
+        if (!state.nodes.some((node) => node.id === nodeId)) {
+          return state.hoveredNodeId === null ? state : { hoveredNodeId: null };
+        }
+
+        return { hoveredNodeId: nodeId };
       });
     },
 
     setFocusedGroupId: (focusedGroupId: string | null) => {
-      set((state) => ({
-        focusedGroupId:
-          focusedGroupId &&
-          state.nodes.some((node) => node.id === focusedGroupId)
-            ? focusedGroupId
-            : null,
-      }));
+      set((state) => {
+        if (!focusedGroupId) {
+          return state.focusedGroupId === null
+            ? state
+            : { focusedGroupId: null };
+        }
+
+        if (focusedGroupId === state.focusedGroupId) {
+          return state;
+        }
+
+        const nextFocusedGroupId = state.nodes.some(
+          (node) => node.id === focusedGroupId
+        )
+          ? focusedGroupId
+          : null;
+
+        if (nextFocusedGroupId === state.focusedGroupId) {
+          return state;
+        }
+
+        return { focusedGroupId: nextFocusedGroupId };
+      });
     },
 
     setNextShapeKind: (nextShapeKind: ShapeKindDocument) => {
-      set(() => ({
-        nextShapeKind,
-      }));
+      set((state) =>
+        state.nextShapeKind === nextShapeKind ? state : { nextShapeKind }
+      );
     },
 
     setPathEditingNodeId: (nodeId: string | null) => {
-      set(() => ({
-        pathEditingNodeId: nodeId || null,
-        pathEditingPoint: null,
-        pathEditingPoints: [],
-      }));
+      const nextNodeId = nodeId ? nodeId : null;
+
+      set((state) => {
+        if (
+          state.pathEditingNodeId === nextNodeId &&
+          state.pathEditingPoint === null &&
+          state.pathEditingPoints.length === 0
+        ) {
+          return state;
+        }
+
+        return {
+          pathEditingNodeId: nextNodeId,
+          pathEditingPoint: null,
+          pathEditingPoints: [],
+        };
+      });
     },
 
     setPathEditingPoint: (point: PathEditingPointRef | null) => {
@@ -89,54 +119,75 @@ export const createSelectionStoreActions = (set: EditorStoreSet) => {
     setPenDirectSelectionModifierPressed: (
       penDirectSelectionModifierPressed: boolean
     ) => {
-      set(() => ({
-        penDirectSelectionModifierPressed,
-      }));
+      set((state) =>
+        state.penDirectSelectionModifierPressed ===
+        penDirectSelectionModifierPressed
+          ? state
+          : { penDirectSelectionModifierPressed }
+      );
     },
 
     setPenPointTypeToggleModifierPressed: (
       penPointTypeToggleModifierPressed: boolean
     ) => {
-      set(() => ({
-        penPointTypeToggleModifierPressed,
-      }));
+      set((state) =>
+        state.penPointTypeToggleModifierPressed ===
+        penPointTypeToggleModifierPressed
+          ? state
+          : { penPointTypeToggleModifierPressed }
+      );
     },
 
     setHoveringSuppressed: (isHoveringSuppressed: boolean) => {
-      set((state) => ({
-        hoveredNodeId: isHoveringSuppressed ? null : state.hoveredNodeId,
-        isHoveringSuppressed,
-      }));
+      set((state) => {
+        const hoveredNodeId = isHoveringSuppressed ? null : state.hoveredNodeId;
+
+        if (
+          state.isHoveringSuppressed === isHoveringSuppressed &&
+          state.hoveredNodeId === hoveredNodeId
+        ) {
+          return state;
+        }
+
+        return {
+          hoveredNodeId,
+          isHoveringSuppressed,
+        };
+      });
     },
 
     setSelectionDragging: (isSelectionDragging: boolean) => {
-      set(() => ({
-        isSelectionDragging,
-      }));
+      set((state) =>
+        state.isSelectionDragging === isSelectionDragging
+          ? state
+          : { isSelectionDragging }
+      );
     },
 
     setSelectionRotating: (isSelectionRotating: boolean) => {
-      set(() => ({
-        isSelectionRotating,
-      }));
+      set((state) =>
+        state.isSelectionRotating === isSelectionRotating
+          ? state
+          : { isSelectionRotating }
+      );
     },
 
     setTextPathPositioning: (isTextPathPositioning: boolean) => {
-      set(() => ({
-        isTextPathPositioning,
-      }));
+      set((state) =>
+        state.isTextPathPositioning === isTextPathPositioning
+          ? state
+          : { isTextPathPositioning }
+      );
     },
 
     setFocused: (isFocused: boolean) => {
-      set(() => ({
-        isFocused,
-      }));
+      set((state) => (state.isFocused === isFocused ? state : { isFocused }));
     },
 
     setSpacePressed: (spacePressed: boolean) => {
-      set(() => ({
-        spacePressed,
-      }));
+      set((state) =>
+        state.spacePressed === spacePressed ? state : { spacePressed }
+      );
     },
 
     setViewportZoom: (zoom: number) => {

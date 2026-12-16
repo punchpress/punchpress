@@ -10,17 +10,39 @@ interface LayerMove {
 const selectedRoots = (editor: Editor, ids: readonly string[]) => {
   if (ids.length < 2) return [...ids];
   const selected = new Set(ids);
-  return editor.nodes.all
-    .filter((node) => {
-      if (!selected.has(node.id)) return false;
-      let parent = editor.nodes.get(node.parentId);
-      while (parent) {
-        if (selected.has(parent.id)) return false;
-        parent = editor.nodes.get(parent.parentId);
+  const roots: string[] = [];
+
+  for (const id of selected) {
+    const node = editor.nodes.get(id);
+    if (!node) continue;
+    let parent = editor.nodes.get(node.parentId);
+    let nested = false;
+    while (parent) {
+      if (selected.has(parent.id)) {
+        nested = true;
+        break;
       }
-      return true;
-    })
-    .map((node) => node.id);
+      parent = editor.nodes.get(parent.parentId);
+    }
+    if (!nested) roots.push(id);
+  }
+
+  if (roots.length < 2) return roots;
+  const order = new Map<string, number>();
+  const all = editor.nodes.all;
+  let remaining = roots.length;
+  const rootSet = new Set(roots);
+
+  for (let index = 0; index < all.length && remaining > 0; index += 1) {
+    const id = all[index].id;
+    if (rootSet.has(id)) {
+      order.set(id, index);
+      remaining -= 1;
+    }
+  }
+
+  roots.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+  return roots;
 };
 
 const planDrop = (
