@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.20.0 - 2026-12-16
+
+- ⌘E now merges selected layers or merges the active layer down. Use ⌥⇧⌘S to export.
+- Open Font to compare your lettering across typefaces. Arrow through the previews on the canvas, save favorites in collections, or open Glyphs to try alternate letterforms.
+- Choose from 16 blend modes in Layers. Press / to lock transparent pixels, or Option-drag a mask to copy it to another layer.
+- Select part of an image and press ⌘T to move, resize, rotate or distort it. Use Levels to adjust just the selected area.
+- Select several frames and use Send To to share them together in one editable .design file.
+
 ## v0.19.0 - 2026-12-15
 
 - New canvases save as .design files. Keep frames, editable layers, loose artwork, images and fonts together in one file.
