@@ -63,6 +63,43 @@ export const createCoverageCanvas = (
   return canvas;
 };
 
+export const hasSelectionCoverage = (
+  mask: RasterPlaneMask,
+  pixelsToPlane: RasterMatrix,
+  region: RasterDirtyRegion
+) => {
+  const { data, rect } = mask;
+  const { a, b, c, d, e, f } = pixelsToPlane;
+  const aligned =
+    a === 1 &&
+    b === 0 &&
+    c === 0 &&
+    d === 1 &&
+    Number.isInteger(e) &&
+    Number.isInteger(f);
+  const area = mapRect(pixelsToPlane, region);
+  const source = intersect(
+    rect,
+    aligned
+      ? area
+      : {
+          x: area.x - 1,
+          y: area.y - 1,
+          width: area.width + 2,
+          height: area.height + 2,
+        }
+  );
+  if (!source) return false;
+
+  for (let row = source.y; row < source.y + source.height; row += 1) {
+    const start = (row - rect.y) * rect.width + source.x - rect.x;
+    for (let index = start; index < start + source.width; index += 1) {
+      if (data[index] > 0) return true;
+    }
+  }
+  return false;
+};
+
 const fullySelected = new WeakMap<RasterPlaneMask, Map<string, boolean>>();
 
 export const isCanvasFullySelected = (

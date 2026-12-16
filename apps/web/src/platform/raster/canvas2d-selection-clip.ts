@@ -15,6 +15,7 @@ import {
 } from "./canvas2d-raster-capabilities";
 import {
   createCoverageCanvas,
+  hasSelectionCoverage,
   isCanvasFullySelected,
 } from "./canvas2d-selection-coverage";
 
@@ -23,7 +24,7 @@ export interface Canvas2dSelectionClip {
     region: RasterDirtyRegion,
     painter: (context: CanvasRenderingContext2D) => void
   ) => void;
-  region: RasterDirtyRegion | null;
+  clipRegion: (region: RasterDirtyRegion) => RasterDirtyRegion | null;
   release: () => void;
 }
 
@@ -61,7 +62,11 @@ export const createCanvas2dSelectionClip = ({
     : null;
 
   if (!(roi && pixelsToPlane)) {
-    return { paint: () => undefined, region: null, release: () => undefined };
+    return {
+      clipRegion: () => null,
+      paint: () => undefined,
+      release: () => undefined,
+    };
   }
 
   if (isCanvasFullySelected(selection.mask, pixelsToPlane, canvas)) {
@@ -162,13 +167,13 @@ export const createCanvas2dSelectionClip = ({
   };
 
   return {
-    paint: (region, painter) => {
+    clipRegion: (region) => {
       const area = intersect(region, roi);
-
-      if (!area) {
-        return;
-      }
-
+      return area && hasSelectionCoverage(selection.mask, pixelsToPlane, area)
+        ? area
+        : null;
+    },
+    paint: (area, painter) => {
       for (const cell of getTileCells(area)) {
         const rect = intersect(cell.rect, roi) as RasterDirtyRegion;
         let tile = tiles.get(cell.key);
@@ -187,7 +192,7 @@ export const createCanvas2dSelectionClip = ({
         compose(tile, intersect(area, rect) as RasterDirtyRegion);
       }
     },
-    region: roi,
+
     release: () => {
       for (const tile of tiles.values()) {
         for (const tileCanvas of [tile.coverage, tile.kept, tile.layer]) {

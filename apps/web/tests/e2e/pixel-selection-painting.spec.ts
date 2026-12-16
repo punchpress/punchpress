@@ -91,6 +91,49 @@ test(
 );
 
 test(
+  "Brush and Eraser inside a selection gap keep the document clean and preserve redo",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page, "#ff0000");
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Raster missing");
+
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor.pixelSelection.selectRect(
+        { height: 256, width: 56, x: 200, y: 0 },
+        { mode: "add" }
+      );
+      editor.pixelSelection.invert();
+      editor.history.undo();
+      editor.tools.setBrushSettings({ size: 12 }, "brush");
+      editor.tools.setBrushSettings({ size: 12 }, "eraser");
+    });
+
+    const history = () =>
+      page.evaluate(() => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        return {
+          dirty: editor.document.isDirty,
+          redo: editor.history.canRedo,
+          steps: editor.history.getNumUndos(),
+        };
+      });
+    const before = await history();
+    expect(before).toMatchObject({ dirty: false, redo: true });
+
+    for (const key of ["b", "e"]) {
+      await page.keyboard.press(key);
+      await page.mouse.move(box.x + 150, box.y + 80);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 150, box.y + 160, { steps: 6 });
+      await page.mouse.up();
+      expect(await history()).toEqual(before);
+    }
+  }
+);
+
+test(
   "a long brush stroke across a feathered edge keeps unselected pixels and blends the feather",
   { tag: ["@raster"] },
   async ({ page }) => {

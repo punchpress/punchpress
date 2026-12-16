@@ -17,7 +17,6 @@ import {
   getDabsDirtyRegion,
   paintDabs,
 } from "./canvas2d-dab-painter";
-import { intersect } from "./canvas2d-pixel-rect";
 import {
   type Canvas2dRasterCapabilities,
   requireCanvas2dContext,
@@ -125,7 +124,7 @@ const createCanvas2dRasterSurfaceSession = (
       const dabsRegion = getDabsDirtyRegion(dabs, strokeContext.target);
       const nextDirtyRegion =
         dabsRegion && selectionClip
-          ? selectionClip.region && intersect(dabsRegion, selectionClip.region)
+          ? selectionClip.clipRegion(dabsRegion)
           : dabsRegion;
 
       if (!nextDirtyRegion) {
