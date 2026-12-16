@@ -93,18 +93,81 @@ export const FontSample = ({
   );
 };
 
+const sampleByObservedElement = new WeakMap<Element, Set<HTMLSpanElement>>();
+let sharedSpecimenObserver: ResizeObserver | null = null;
+
+const getSharedSpecimenObserver = () => {
+  if (sharedSpecimenObserver || typeof ResizeObserver === "undefined") {
+    return sharedSpecimenObserver;
+  }
+
+  sharedSpecimenObserver = new ResizeObserver((entries) => {
+    const samples = new Set<HTMLSpanElement>();
+    for (const entry of entries) {
+      const registered = sampleByObservedElement.get(entry.target);
+      if (!registered) continue;
+      for (const sample of registered) {
+        samples.add(sample);
+      }
+    }
+
+    const updates: Array<{ sample: HTMLSpanElement; scale: string }> = [];
+    for (const sample of samples) {
+      const container = sample.parentElement;
+      if (!container) continue;
+      const scale = Math.min(
+        1,
+        container.clientWidth / Math.max(1, sample.offsetWidth)
+      );
+      updates.push({ sample, scale: String(scale) });
+    }
+
+    for (const { sample, scale } of updates) {
+      if (sample.style.scale !== scale) {
+        sample.style.scale = scale;
+      }
+    }
+  });
+
+  return sharedSpecimenObserver;
+};
+
+const registerObservedSample = (element: Element, sample: HTMLSpanElement) => {
+  let set = sampleByObservedElement.get(element);
+  if (!set) {
+    set = new Set();
+    sampleByObservedElement.set(element, set);
+  }
+  const wasEmpty = set.size === 0;
+  set.add(sample);
+  if (wasEmpty) {
+    getSharedSpecimenObserver()?.observe(element);
+  }
+};
+
+const unregisterObservedSample = (
+  element: Element,
+  sample: HTMLSpanElement
+) => {
+  const set = sampleByObservedElement.get(element);
+  if (!set) return;
+  set.delete(sample);
+  if (set.size === 0) {
+    sampleByObservedElement.delete(element);
+    sharedSpecimenObserver?.unobserve(element);
+  }
+};
+
 const fitSpecimen = (sample: HTMLSpanElement | null) => {
   if (!sample) return;
   const container = sample.parentElement;
   if (!container) return;
-  const observer = new ResizeObserver(() => {
-    const scale = Math.min(
-      1,
-      container.clientWidth / Math.max(1, sample.offsetWidth)
-    );
-    sample.style.scale = String(scale);
-  });
-  observer.observe(container);
-  observer.observe(sample);
-  return () => observer.disconnect();
+
+  registerObservedSample(container, sample);
+  registerObservedSample(sample, sample);
+
+  return () => {
+    unregisterObservedSample(container, sample);
+    unregisterObservedSample(sample, sample);
+  };
 };

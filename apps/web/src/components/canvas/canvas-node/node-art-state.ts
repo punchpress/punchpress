@@ -124,10 +124,14 @@ export const selectNodeArtInputs = (
   state: EditorState,
   nodeId: string
 ) => {
+  const node = editor.nodes.get(nodeId);
+  const nodeFontRevision =
+    node?.type === "text" ? editor.nodes.fonts.getFontRevision(node.font) : 0;
+
   return {
     editingNodeId: state.editingNodeId,
     editingText: state.editingNodeId === nodeId ? state.editingText : null,
-    fontRevision: state.fontRevision,
+    fontRevision: nodeFontRevision,
     revision: editor.nodes.getArtRevision(nodeId),
   };
 };

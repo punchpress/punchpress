@@ -80,9 +80,8 @@ export const imageNodeCapabilities: NodeCapabilities<ImageNodeDocument> & {
     return imageNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
 
-  getGeometrySignature: (node, fontRevision) => {
+  getGeometrySignature: (node) => {
     return JSON.stringify({
-      fontRevision,
       height: node.height,
       src: node.src,
       width: node.width,

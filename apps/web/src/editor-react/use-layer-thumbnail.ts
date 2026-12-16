@@ -62,10 +62,15 @@ const getThumbnailRevisionKey = (
   const artRevision = editor.nodes.getArtRevision(nodeId);
   const hasChildren = editor.nodes.getChildIds(nodeId).length > 0;
   const drawsPixels = !hasChildren && node.type === "image";
+  const scopedFontRevision = hasChildren
+    ? fontRevision
+    : node.type === "text"
+      ? editor.nodes.fonts.getFontRevision(node.font)
+      : 0;
 
   return {
     drawsPixels,
-    key: `content:${fontRevision}:${artRevision}`,
+    key: `content:${scopedFontRevision}:${artRevision}`,
   };
 };
 

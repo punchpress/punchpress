@@ -13,8 +13,8 @@ export const emptyNodeCapabilities: NodeCapabilities<EmptyNodeDocument> & {
 
   getFrame: () => null,
 
-  getGeometrySignature: (node, fontRevision) => {
-    return `${fontRevision}:${node.id}:${node.type}`;
+  getGeometrySignature: (node) => {
+    return `${node.id}:${node.type}`;
   },
 
   getLocalBounds: () => null,

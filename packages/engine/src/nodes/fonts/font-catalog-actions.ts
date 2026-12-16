@@ -68,12 +68,33 @@ export const getDefaultFont = (editor: Editor) => {
   return createLocalFontDescriptor(editor.defaultFont);
 };
 
+const fontOptionIdSets = new WeakMap<
+  readonly LocalFontOption[],
+  ReadonlySet<string>
+>();
+
+const getFontOptionIdSet = (
+  fonts: readonly LocalFontOption[] | null | undefined
+): ReadonlySet<string> | null => {
+  if (!fonts || fonts.length === 0) {
+    return null;
+  }
+
+  let ids = fontOptionIdSets.get(fonts);
+  if (!ids) {
+    ids = new Set(fonts.map((option) => option.id));
+    fontOptionIdSets.set(fonts, ids);
+  }
+
+  return ids;
+};
+
 export const getFontAvailability = (editor: Editor, font: FontInput) => {
   const fontId = getLocalFontId(font);
-  const isBundledOrProjectFont = [
-    ...(editor.projectFonts || []),
-    ...(editor.bundledFonts || []),
-  ].some((bundledFont) => bundledFont.id === fontId);
+  const isBundledOrProjectFont = Boolean(
+    getFontOptionIdSet(editor.projectFonts)?.has(fontId) ||
+    getFontOptionIdSet(editor.bundledFonts)?.has(fontId)
+  );
 
   if (isBundledOrProjectFont) {
     return editor.fonts.getLoadState(font) === "error"
@@ -87,11 +108,7 @@ export const getFontAvailability = (editor: Editor, font: FontInput) => {
     return state;
   }
 
-  if (
-    !editor.availableFonts.some(
-      (availableFont: LocalFontOption) => availableFont.id === fontId
-    )
-  ) {
+  if (!getFontOptionIdSet(editor.availableFonts)?.has(fontId)) {
     return "missing";
   }
 

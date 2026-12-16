@@ -86,10 +86,9 @@ export const artboardNodeCapabilities: NodeCapabilities<ArtboardNodeDocument> & 
     );
   },
 
-  getGeometrySignature: (node, fontRevision) => {
+  getGeometrySignature: (node) => {
     return JSON.stringify({
       background: node.background,
-      fontRevision,
       height: node.height,
       width: node.width,
     });

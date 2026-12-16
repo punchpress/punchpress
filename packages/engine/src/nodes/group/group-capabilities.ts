@@ -30,8 +30,8 @@ export const groupNodeCapabilities: NodeCapabilities<GroupNodeDocument> & {
     };
   },
 
-  getGeometrySignature: (node, fontRevision) => {
-    return `${fontRevision}:${node.id}:${node.type}`;
+  getGeometrySignature: (node) => {
+    return `${node.id}:${node.type}`;
   },
 
   getLocalBounds: () => null,

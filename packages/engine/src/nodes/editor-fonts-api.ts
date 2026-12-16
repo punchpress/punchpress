@@ -56,6 +56,7 @@ export interface EditorFontsApi extends ReturnType<typeof createFontDiscovery> {
     font: LocalFontDescriptor | LocalFontOption
   ): FontAvailability;
   getDefault(): LocalFontDescriptor;
+  getFontRevision(font: FontDescriptorInput): number;
   getMissing(ids?: readonly string[]): LocalFontDescriptor[];
   getPreviewFamily(font: LocalFontDescriptor | LocalFontOption): string;
   getPreviewState(
@@ -95,6 +96,10 @@ export interface EditorFontsApi extends ReturnType<typeof createFontDiscovery> {
     requestCatalog?: EditorLocalFontCatalogLoader | null;
   }): void;
   setProject(fonts: readonly ProjectFontInput[]): ProjectFontEntry[];
+  subscribeFontState(
+    font: FontDescriptorInput,
+    listener: () => void
+  ): () => void;
 }
 
 export const createEditorFontsApi = (editor: Editor): EditorFontsApi => ({
@@ -135,6 +140,14 @@ export const createEditorFontsApi = (editor: Editor): EditorFontsApi => ({
 
   getPreviewState(font) {
     return getEditorFontPreviewState(editor, font);
+  },
+
+  getFontRevision(font) {
+    return editor.fonts.getFontRevision(font);
+  },
+
+  subscribeFontState(font, listener) {
+    return editor.fonts.subscribeFontState(font, listener);
   },
 
   getPreviewFamily(font) {
@@ -184,7 +197,7 @@ export const createEditorFontsApi = (editor: Editor): EditorFontsApi => ({
 
   setFaces(fontFaces) {
     editor.fonts.fontFaces = fontFaces;
-    editor.fonts.cache.clear();
+    editor.fonts.clearCache();
     editor.sessionStore.getState().bumpFontRevision();
   },
 

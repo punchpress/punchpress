@@ -76,15 +76,14 @@ describe("path geometry reuse", () => {
     expect(editor.nodes.getGeometry("other")).toBe(otherGeometry);
   });
 
-  test("a font revision change re-signs every node", () => {
+  test("a font revision change preserves path node geometry", () => {
     const editor = loadPaths();
     const geometry = editor.nodes.getGeometry("other");
 
     editor.getState().bumpFontRevision();
 
-    const rebuilt = editor.nodes.getGeometry("other");
+    const reused = editor.nodes.getGeometry("other");
 
-    expect(rebuilt).not.toBe(geometry);
-    expect(rebuilt?.bbox).toEqual(geometry?.bbox);
+    expect(reused).toBe(geometry);
   });
 });

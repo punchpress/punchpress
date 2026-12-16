@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useEditorValue } from "@/editor-react/use-editor-value";
+import { useFontPreviewState } from "@/editor-react/use-font-preview-state";
 import { FilterButton } from "./font-filters";
 import { FontSearch } from "./font-search";
 import { FontTools } from "./font-tools";
@@ -23,9 +23,7 @@ export const BrowserControls = ({
 const ReplaceControls = () => {
   const b = useBrowser();
   const target = b.target;
-  const status = useEditorValue(
-    (e) => target && e.nodes.fonts.getPreviewState(target)
-  );
+  const status = useFontPreviewState(target);
   const count = b.sourceEntry?.count ?? 0;
   return (
     <div className="flex flex-col gap-1.5">

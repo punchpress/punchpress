@@ -4,11 +4,11 @@ import {
   DEFAULT_LOCAL_FONT,
   findFontFace,
   getLocalFontId,
-  type LocalFontDescriptor,
   type NodeDocument,
   type PunchFontFace,
 } from "@punchpress/punch-schema";
 import type { FontDescriptorInput } from "../../document";
+import { FontLoadQueue } from "./font-load-queue";
 import {
   ensureEditableFontFamilyLoaded,
   fetchFontFaceBytes,
@@ -16,6 +16,11 @@ import {
   getEditableFamilyName,
   loadFont,
 } from "./font-loader";
+import {
+  type FontCacheEntry,
+  FontStateRegistry,
+  touchFontCacheEntry,
+} from "./font-state-registry";
 import type { OpenTypeFont } from "./opentype-types";
 import {
   parseProjectFontEntry,
@@ -25,42 +30,65 @@ import {
 
 export const DEFAULT_EDITABLE_FONT_FAMILY = "system-ui, sans-serif";
 export const IDLE_FONT_STATUS = "idle";
-
-export type FontCacheEntry =
-  | {
-      descriptor: LocalFontDescriptor;
-      status: "error" | "loading";
-    }
-  | {
-      descriptor: LocalFontDescriptor;
-      editableFamily: string;
-      font: OpenTypeFont;
-      status: "ready";
-    };
-
-export interface FontManager {
-  cache: Map<string, FontCacheEntry>;
-  fontFaces: readonly PunchFontFace[];
-  loadFontBytes: FontBytesLoader | null;
-  onChange: () => void;
-  projectFonts: Map<string, ProjectFontEntry>;
-  projectFontsByPath: Map<string, ProjectFontEntry>;
-}
+export type { FontCacheEntry } from "./font-state-registry";
 
 export class FontManager {
+  cache = new Map<string, FontCacheEntry>();
+  fontFaces: readonly PunchFontFace[];
+  getProtectedFontIds?: () => ReadonlySet<string>;
+  loadFontBytes: FontBytesLoader | null = null;
+  onChange: (changedFontId?: string) => void;
+  projectFonts = new Map<string, ProjectFontEntry>();
+  projectFontsByPath = new Map<string, ProjectFontEntry>();
+  private readonly loadQueue = new FontLoadQueue();
+  private readonly stateRegistry = new FontStateRegistry();
+
   constructor({
     fontFaces = [],
+    getProtectedFontIds,
     onChange,
   }: {
     fontFaces?: readonly PunchFontFace[];
-    onChange: () => void;
+    getProtectedFontIds?: () => ReadonlySet<string>;
+    onChange: (changedFontId?: string) => void;
   }) {
-    this.cache = new Map();
     this.fontFaces = fontFaces;
-    this.loadFontBytes = null;
+    this.getProtectedFontIds = getProtectedFontIds;
     this.onChange = onChange;
-    this.projectFonts = new Map();
-    this.projectFontsByPath = new Map();
+  }
+
+  private notifyFontChanged(fontId: string) {
+    this.stateRegistry.bump(fontId);
+    this.onChange(fontId);
+  }
+
+  private touchCacheEntry(fontId: string, entry: FontCacheEntry) {
+    touchFontCacheEntry(
+      this.cache,
+      fontId,
+      entry,
+      this.projectFonts,
+      this.getProtectedFontIds
+    );
+  }
+
+  clearCache() {
+    this.loadQueue.clear();
+    this.cache.clear();
+    this.stateRegistry.clearAll();
+  }
+
+  getFontRevision(font: FontDescriptorInput): number {
+    const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
+    return this.stateRegistry.getRevision(getLocalFontId(descriptor));
+  }
+
+  subscribeFontState(
+    font: FontDescriptorInput,
+    listener: () => void
+  ): () => void {
+    const descriptor = createLocalFontDescriptor(font || DEFAULT_LOCAL_FONT);
+    return this.stateRegistry.subscribe(getLocalFontId(descriptor), listener);
   }
 
   setFontBytesLoader(loadFontBytes: FontBytesLoader | null) {
@@ -87,6 +115,7 @@ export class FontManager {
 
       if (this.cache.get(entry.id)?.status === "error") {
         this.cache.delete(entry.id);
+        this.notifyFontChanged(entry.id);
       }
 
       parsed.push(entry);
@@ -163,17 +192,29 @@ export class FontManager {
     const fontId = getLocalFontId(descriptor);
     const cacheEntry = this.cache.get(fontId);
 
-    if (cacheEntry?.status === "ready" || cacheEntry?.status === "loading") {
+    if (cacheEntry?.status === "ready") {
+      this.touchCacheEntry(fontId, cacheEntry);
       return;
     }
 
-    this.cache.set(fontId, {
+    if (cacheEntry?.status === "loading") {
+      this.loadQueue.enqueue(fontId, () => this.loadIntoCache(descriptor));
+      return;
+    }
+
+    this.touchCacheEntry(fontId, {
       descriptor,
       status: "loading",
     });
-    this.loadIntoCache(descriptor).catch((error) => {
-      console.error("[fonts] unexpected error loading font into cache", error);
-    });
+    this.stateRegistry.emit(fontId);
+    this.loadQueue.enqueue(fontId, () =>
+      this.loadIntoCache(descriptor).catch((error) => {
+        console.error(
+          "[fonts] unexpected error loading font into cache",
+          error
+        );
+      })
+    );
   }
 
   getLoadedFont(font: FontDescriptorInput): OpenTypeFont | null {
@@ -206,19 +247,19 @@ export class FontManager {
         this.projectFonts
       );
       await ensureEditableFontFamilyLoaded(descriptor, bytes);
-      this.cache.set(fontId, {
+      this.touchCacheEntry(fontId, {
         descriptor,
         editableFamily: getEditableFamilyName(descriptor),
         font: loadedFont,
         status: "ready",
       });
-      this.onChange();
+      this.notifyFontChanged(fontId);
     } catch {
-      this.cache.set(fontId, {
+      this.touchCacheEntry(fontId, {
         descriptor,
         status: "error",
       });
-      this.onChange();
+      this.notifyFontChanged(fontId);
     }
   }
 
@@ -243,7 +284,7 @@ export class FontManager {
       () => undefined
     );
 
-    this.cache.set(getLocalFontId(descriptor), {
+    this.touchCacheEntry(getLocalFontId(descriptor), {
       descriptor,
       editableFamily: getEditableFamilyName(descriptor),
       font: loadedFont,

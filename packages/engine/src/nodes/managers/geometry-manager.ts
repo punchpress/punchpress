@@ -48,22 +48,26 @@ export class GeometryManager {
 
     for (const node of nodes) {
       const cached = this.cache.get(node.id);
+      const isTextNode = "font" in node;
+      const nodeFontRevision = isTextNode
+        ? this.fontManager.getFontRevision(node.font)
+        : 0;
 
-      if (cached?.node === node && cached.fontRevision === fontRevision) {
+      if (cached?.node === node && cached.fontRevision === nodeFontRevision) {
         nextCache.set(node.id, cached);
         geometryById.set(node.id, cached.geometry);
         continue;
       }
 
-      const signature = getNodeGeometrySignature(node, fontRevision);
+      const signature = getNodeGeometrySignature(node, nodeFontRevision);
       const paintSignature = getNodePaintSignature(node);
-      const fontId = "font" in node ? getLocalFontId(node.font) : null;
+      const fontId = isTextNode ? getLocalFontId(node.font) : null;
 
       if (!signature) {
         nextCache.set(node.id, {
           baseGeometry: null,
           fontId,
-          fontRevision,
+          fontRevision: nodeFontRevision,
           geometry: null,
           node,
           paintSignature,
@@ -75,7 +79,11 @@ export class GeometryManager {
 
       if (cached?.signature === signature) {
         if (cached.paintSignature === paintSignature) {
-          nextCache.set(node.id, { ...cached, fontRevision, node });
+          nextCache.set(node.id, {
+            ...cached,
+            fontRevision: nodeFontRevision,
+            node,
+          });
           geometryById.set(node.id, cached.geometry);
           continue;
         }
@@ -87,7 +95,7 @@ export class GeometryManager {
 
         nextCache.set(node.id, {
           ...cached,
-          fontRevision,
+          fontRevision: nodeFontRevision,
           geometry: decoratedGeometry,
           node,
           paintSignature,
@@ -96,15 +104,16 @@ export class GeometryManager {
         continue;
       }
 
-      const font =
-        "font" in node ? this.fontManager.getLoadedFont(node.font) : null;
+      const font = isTextNode
+        ? this.fontManager.getLoadedFont(node.font)
+        : null;
       const baseGeometry = buildBaseNodeCapabilityGeometry(node, font);
 
       if (!baseGeometry) {
         nextCache.set(node.id, {
           baseGeometry: null,
           fontId,
-          fontRevision,
+          fontRevision: nodeFontRevision,
           geometry: null,
           node,
           paintSignature,
@@ -129,7 +138,7 @@ export class GeometryManager {
       nextCache.set(node.id, {
         baseGeometry,
         fontId,
-        fontRevision,
+        fontRevision: nodeFontRevision,
         geometry: decoratedGeometry,
         node,
         paintSignature,

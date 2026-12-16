@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
-  ChevronLeftIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
 } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,9 +17,10 @@ import { FontPickerOptionList } from "./font-picker-option-list";
 import { GlyphBrowser } from "./glyph-browser";
 import { sheetWidth } from "./specimen-layout";
 import {
+  ActiveFontContext,
   BrowserContext,
-  useBrowserState,
   type PickerProps,
+  useBrowserState,
 } from "./use-font-browser";
 
 export const FontPicker = (props: PickerProps) => {
@@ -27,6 +28,7 @@ export const FontPicker = (props: PickerProps) => {
   const id = useEditorValue((e) => e.selection.id);
   const [initial, setInitial] = useState(id);
   const input = useRef<HTMLInputElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   if (initial !== id) {
     setInitial(id);
     setOpen(false);
@@ -42,9 +44,7 @@ export const FontPicker = (props: PickerProps) => {
         </span>
         <ChevronDownIcon className="size-3.5 opacity-80" />
       </PopoverTrigger>
-      {open && (
-        <Browser props={props} close={() => setOpen(false)} input={input} />
-      )}
+      {open && <Browser props={props} close={close} input={input} />}
     </Popover>
   );
 };
@@ -58,94 +58,105 @@ const Browser = ({
   close: () => void;
   input: React.RefObject<HTMLInputElement | null>;
 }) => {
-  const state = useBrowserState(props, close, () => input.current?.focus());
+  const focusSearch = useCallback(() => input.current?.focus(), [input]);
+  const { activeState, browser: state } = useBrowserState(
+    props,
+    close,
+    focusSearch
+  );
   return (
     <BrowserContext.Provider value={state}>
-      <PopoverContent
-        aria-label="Fonts"
-        align="end"
-        className="max-w-[calc(100vw-16px)] overflow-hidden"
-        style={{ width: state.quick ? 222 : sheetWidth }}
-        initialFocus={input}
-        variant="flush"
-        onKeyDownCapture={(event) => {
-          if (
-            event.key === "Escape" &&
-            state.family &&
-            !state.filing &&
-            !state.panel
-          ) {
-            event.preventDefault();
+      <ActiveFontContext.Provider value={activeState}>
+        <PopoverContent
+          aria-label="Fonts"
+          align="end"
+          className="max-w-[calc(100vw-16px)] overflow-hidden"
+          style={{ width: state.quick ? 222 : sheetWidth }}
+          initialFocus={input}
+          variant="flush"
+          onKeyDownCapture={(event) => {
+            if (
+              event.key === "Escape" &&
+              state.family &&
+              !state.filing &&
+              !state.panel
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              state.openFamily("");
+              return;
+            }
+            if (event.key === "Escape" && (state.filing || state.panel)) {
+              event.preventDefault();
+              event.stopPropagation();
+              state.setFiling(null);
+              state.setPanel(null);
+              state.setActive(null);
+              input.current?.focus();
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.defaultPrevented) close();
             event.stopPropagation();
-            state.openFamily("");
-            return;
-          }
-          if (event.key === "Escape" && (state.filing || state.panel)) {
-            event.preventDefault();
-            event.stopPropagation();
-            state.setFiling(null);
-            state.setPanel(null);
-            state.setActive(null);
-            input.current?.focus();
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !event.defaultPrevented) close();
-          event.stopPropagation();
-        }}
-        onKeyUp={(event) => {
-          if (event.key === " ") state.setOriginal(false);
-        }}
-        onBlur={() => state.setOriginal(false)}
-      >
-        <div
-          className="flex max-h-[min(580px,calc(100dvh-206px),var(--available-height))] flex-col gap-1.5 p-2"
-          style={{ height: state.family || state.panel ? undefined : 580 }}
+          }}
+          onKeyUp={(event) => {
+            if (event.key === " ") state.setOriginal(false);
+          }}
+          onBlur={() => state.setOriginal(false)}
         >
-          {state.page !== "Browse" && (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => state.changePage("Browse")}
-              >
-                <ChevronLeftIcon />
-                Fonts
-              </Button>
-              <span className="font-medium">{state.page}</span>
-            </div>
-          )}
-          {state.page === "Glyphs" ? (
-            <GlyphBrowser />
-          ) : (
-            <>
-              <BrowserControls input={input} />
-              {state.panel ? <FontFilters /> : <FontPickerOptionList />}
-            </>
-          )}
-          {state.pending && <output>Loading {state.pending.fullName}…</output>}
-          {state.failed && (
-            <output>Library changes could not be saved on this device.</output>
-          )}
-          {props.state !== "ready" && (
-            <div className="text-muted-foreground flex items-center justify-between gap-2 text-(length:--chrome-text-sm)">
-              <span>{props.stateMessage || accessMessage[props.state]}</span>
-              {props.onRequestFonts &&
-                props.state !== "unsupported" &&
-                props.state !== "loading" && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={props.onRequestFonts}
-                  >
-                    {props.state === "action-required"
-                      ? "Enable local fonts"
-                      : "Retry local fonts"}
-                  </Button>
-                )}
-            </div>
-          )}
-        </div>
-      </PopoverContent>
+          <div
+            className="flex max-h-[min(580px,calc(100dvh-206px),var(--available-height))] flex-col gap-1.5 p-2"
+            style={{ height: state.family || state.panel ? undefined : 580 }}
+          >
+            {state.page !== "Browse" && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => state.changePage("Browse")}
+                >
+                  <ChevronLeftIcon />
+                  Fonts
+                </Button>
+                <span className="font-medium">{state.page}</span>
+              </div>
+            )}
+            {state.page === "Glyphs" ? (
+              <GlyphBrowser />
+            ) : (
+              <>
+                <BrowserControls input={input} />
+                {state.panel ? <FontFilters /> : <FontPickerOptionList />}
+              </>
+            )}
+            {state.pending && (
+              <output>Loading {state.pending.fullName}…</output>
+            )}
+            {state.failed && (
+              <output>
+                Library changes could not be saved on this device.
+              </output>
+            )}
+            {props.state !== "ready" && (
+              <div className="text-muted-foreground flex items-center justify-between gap-2 text-(length:--chrome-text-sm)">
+                <span>{props.stateMessage || accessMessage[props.state]}</span>
+                {props.onRequestFonts &&
+                  props.state !== "unsupported" &&
+                  props.state !== "loading" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={props.onRequestFonts}
+                    >
+                      {props.state === "action-required"
+                        ? "Enable local fonts"
+                        : "Retry local fonts"}
+                    </Button>
+                  )}
+              </div>
+            )}
+          </div>
+        </PopoverContent>
+      </ActiveFontContext.Provider>
     </BrowserContext.Provider>
   );
 };

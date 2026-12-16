@@ -1,7 +1,7 @@
 import type { LocalFontOption } from "@punchpress/punch-schema";
 import { useState } from "react";
 import { CheckIcon } from "@/components/icons/editing";
-import { useEditorValue } from "@/editor-react/use-editor-value";
+import { useFontPreviewState } from "@/editor-react/use-font-preview-state";
 import { useSampleFamily } from "@/editor-react/use-sample-family";
 import { cn } from "@/lib/utils";
 import type { FontLibrary } from "@/platform/font-library";
@@ -128,9 +128,7 @@ export const NewCollectionCard = ({ font }: { font: LocalFontOption }) => {
 const Letter = ({ font }: { font: LocalFontOption }) => {
   const { copy } = useBrowser();
   const letter = copy.match(/\p{L}|\p{N}/u)?.[0] || "A";
-  const ready = useEditorValue(
-    (e) => e.nodes.fonts.getPreviewState(font) === "ready"
-  );
+  const ready = useFontPreviewState(font) === "ready";
   const style = useSampleFamily(font, ready, false);
   return <span style={style}>{letter}</span>;
 };

@@ -64,11 +64,10 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
     return pathNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
 
-  getGeometrySignature: (node, fontRevision) => {
+  getGeometrySignature: (node) => {
     return [
       getContoursSignature(getPathNodeContours(node)),
       node.fillRule,
-      fontRevision,
     ].join("|");
   },
 

@@ -1,12 +1,13 @@
-import { useCallback, useState, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CollectionShelf } from "./collection-shelf";
 import { FontRow } from "./font-row";
-import { useBrowser } from "./use-font-browser";
+import { useActiveFont, useBrowser } from "./use-font-browser";
 
 export const FontPickerOptionList = () => {
   const b = useBrowser();
-  const [scroll, setScroll] = useState(0);
+  const { active, keyboard } = useActiveFont();
+  const [firstRow, setFirstRow] = useState(0);
   const { columns } = b;
   const rowHeight = b.quick
     ? 29.5
@@ -23,13 +24,17 @@ export const FontPickerOptionList = () => {
     const y = Math.floor(i / columns) * rowHeight;
     return y < shelfTop ? y : y + shelfHeight;
   };
-  const start =
-    Math.max(0, Math.floor((scroll - shelfHeight) / rowHeight) - 2) * columns;
+  const toFirstRow = useCallback(
+    (scrollTop: number) =>
+      Math.max(0, Math.floor((scrollTop - shelfHeight) / rowHeight) - 2),
+    [rowHeight, shelfHeight]
+  );
+  const start = firstRow * columns;
   const end =
     start + (Math.ceil((560 + shelfHeight) / rowHeight) + 4) * columns;
   const index =
-    b.keyboard && b.active
-      ? b.rows.findIndex((row) => row.font.id === b.active?.id)
+    keyboard && active
+      ? b.rows.findIndex((row) => row.font.id === active.id)
       : -1;
   const anchor = useRef(0);
   const filter = JSON.stringify([
@@ -54,27 +59,32 @@ export const FontPickerOptionList = () => {
           saved.columns === columns && saved.rowHeight === rowHeight
             ? position
             : Math.floor(anchor.current / columns) * rowHeight;
-        setScroll(list.scrollTop);
+        setFirstRow(toFirstRow(list.scrollTop));
       } else if (
         previous.columns !== columns ||
         previous.rowHeight !== rowHeight
       ) {
         list.scrollTop = Math.floor(anchor.current / columns) * rowHeight;
-        setScroll(list.scrollTop);
+        setFirstRow(toFirstRow(list.scrollTop));
       }
       if (index < 0) return;
       const y = Math.floor(index / columns) * rowHeight;
       const top = y < shelfTop ? y : y + shelfHeight;
-      if (top < list.scrollTop) list.scrollTop = top;
-      else if (top + rowHeight > list.scrollTop + list.clientHeight)
-        list.scrollTop = top + rowHeight - list.clientHeight;
+      if (top < list.scrollTop) {
+        list.scrollTop = top;
+        setFirstRow(toFirstRow(top));
+      } else if (top + rowHeight > list.scrollTop + list.clientHeight) {
+        const nextTop = top + rowHeight - list.clientHeight;
+        list.scrollTop = nextTop;
+        setFirstRow(toFirstRow(nextTop));
+      }
     },
-    [index, rowHeight, columns, filter, shelfTop, shelfHeight]
+    [index, rowHeight, columns, filter, shelfTop, shelfHeight, toFirstRow]
   );
   const [previous, setPrevious] = useState(filter);
   if (previous !== filter) {
     setPrevious(filter);
-    setScroll(0);
+    setFirstRow(0);
   }
   if (!count)
     return (
@@ -89,10 +99,10 @@ export const FontPickerOptionList = () => {
         </Button>
       </div>
     );
+  const activeId = active?.id ?? null;
   return (
     <div
       className="min-h-0 overflow-y-auto overscroll-contain"
-      key={filter}
       ref={listRef}
       onScroll={(event) => {
         const top = event.currentTarget.scrollTop;
@@ -101,10 +111,13 @@ export const FontPickerOptionList = () => {
         anchor.current = Math.floor(position / rowHeight) * columns;
         if (!b.family)
           browse.current = { filter, position, columns, rowHeight };
-        setScroll(top);
+        const nextRow = toFirstRow(top);
+        if (nextRow !== firstRow) {
+          setFirstRow(nextRow);
+        }
       }}
       onPointerLeave={() => {
-        if (!b.keyboard) b.setActive(null);
+        if (!keyboard) b.setActive(null);
       }}
     >
       <div
@@ -124,7 +137,11 @@ export const FontPickerOptionList = () => {
                 height: rowHeight,
               }}
             >
-              <FontRow font={font} styles={family.length} />
+              <FontRow
+                font={font}
+                isActive={activeId === font.id}
+                styles={family.length}
+              />
             </div>
           );
         })}

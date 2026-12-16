@@ -6,7 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEditor } from "@/editor-react/use-editor";
-import { useEditorValue } from "@/editor-react/use-editor-value";
+import { useFontPreviewState } from "@/editor-react/use-font-preview-state";
 import { cn } from "@/lib/utils";
 import { useBrowser } from "./use-font-browser";
 
@@ -24,9 +24,7 @@ const codeLabel = (code: number) =>
 export const GlyphBrowser = () => {
   const { node } = useBrowser();
   const fonts = useEditor().nodes.fonts;
-  const status = useEditorValue(
-    (e) => node && e.nodes.fonts.getPreviewState(node.font)
-  );
+  const status = useFontPreviewState(node?.font);
   const [index, setIndex] = useState(0);
   const [group, setGroup] = useState("All");
   const [query, setQuery] = useState("");

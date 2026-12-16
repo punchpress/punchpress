@@ -85,3 +85,74 @@ test("a real OpenType numeral changes the warped outline, survives save and foll
     characterStyles: [{ alternate: alt?.key }],
   });
 });
+
+test("loading a non-document audition font does not bump global fontRevision or invalidate unrelated node geometry", async () => {
+  const editor = await setup();
+  editor.nodes.addShape({ x: 300, y: 300 });
+  const shapeId = editor.selection.id!;
+  editor.selection.select("first");
+
+  const initialRevision = editor.nodes.fonts.revision;
+  const shapeGeomBefore = editor.nodes.getGeometry(shapeId);
+  const textGeomBefore = editor.nodes.getGeometry("first");
+  expect(shapeGeomBefore).not.toBeNull();
+  expect(textGeomBefore).not.toBeNull();
+
+  const auditionFont = {
+    ...DEFAULT_LOCAL_FONT,
+    family: "AuditionOnlyFont",
+    fullName: "AuditionOnlyFont Regular",
+    postscriptName: "AuditionOnlyFont-Regular",
+  };
+
+  let fontStateEvents = 0;
+  const unsubscribeFont = editor.nodes.fonts.subscribeFontState(
+    auditionFont,
+    () => {
+      fontStateEvents += 1;
+    }
+  );
+  let interactionEvents = 0;
+  const unsubscribeInteraction = editor.selection.preview.subscribeInteraction(
+    () => {
+      interactionEvents += 1;
+    }
+  );
+
+  editor.nodes.fonts.audition(auditionFont);
+  await editor.fonts.loadIntoCache(auditionFont);
+
+  unsubscribeFont();
+  unsubscribeInteraction();
+
+  expect(editor.nodes.fonts.revision).toBe(initialRevision);
+  expect(fontStateEvents).toBeGreaterThanOrEqual(1);
+  expect(interactionEvents).toBeGreaterThanOrEqual(1);
+  expect(editor.nodes.getGeometry(shapeId)).toBe(shapeGeomBefore);
+  expect(editor.nodes.getGeometry("first")).toBe(textGeomBefore);
+});
+
+test("non-text and other-font text nodes preserve geometry identity when a document font loads", async () => {
+  const editor = await setup();
+  editor.nodes.addShape({ x: 300, y: 300 });
+  const shapeId = editor.selection.id!;
+
+  const secondFont = {
+    ...DEFAULT_LOCAL_FONT,
+    family: "SecondDocFont",
+    fullName: "SecondDocFont Regular",
+    postscriptName: "SecondDocFont-Regular",
+  };
+  editor.nodes.update("second", { font: secondFont, visible: true });
+
+  const shapeGeomBefore = editor.nodes.getGeometry(shapeId);
+  const firstTextGeomBefore = editor.nodes.getGeometry("first");
+  const revisionBefore = editor.nodes.fonts.revision;
+
+  await editor.fonts.loadIntoCache(secondFont);
+
+  expect(editor.nodes.fonts.revision).toBe(revisionBefore + 1);
+  expect(editor.nodes.getGeometry(shapeId)).toBe(shapeGeomBefore);
+  expect(editor.nodes.getGeometry("first")).toBe(firstTextGeomBefore);
+  expect(editor.nodes.getGeometry("second")?.ready).toBe(true);
+});

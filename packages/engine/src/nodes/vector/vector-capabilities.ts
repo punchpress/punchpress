@@ -85,10 +85,9 @@ export const vectorNodeCapabilities: NodeCapabilities<VectorNodeDocument> & {
     return vectorNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
 
-  getGeometrySignature: (node, fontRevision) => {
+  getGeometrySignature: (node) => {
     return JSON.stringify({
       contours: (node as LegacyVectorNodeWithContours).contours,
-      fontRevision,
       id: node.id,
       type: node.type,
     });

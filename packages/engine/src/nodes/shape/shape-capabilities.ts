@@ -96,11 +96,10 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
     return shapeNodeCapabilities.getFrameFromGeometry(node, geometry, surface);
   },
 
-  getGeometrySignature: (node, fontRevision) => {
+  getGeometrySignature: (node) => {
     return JSON.stringify({
       cornerRadii: node.cornerRadii,
       cornerRadius: node.cornerRadius ?? 0,
-      fontRevision,
       height: node.height,
       points: node.points,
       shape: node.shape,

@@ -5,6 +5,7 @@ import {
   DEFAULT_PAGE_ID,
   DOCUMENT_RECORD_ID,
   DocumentRecordType,
+  getLocalFontId,
   PageRecordType,
   type PunchRecord,
 } from "@punchpress/punch-schema";
@@ -128,7 +129,32 @@ export const initializeEditorInstance = (
   });
   editor.fonts = new FontManager({
     fontFaces,
-    onChange: () => editor.sessionStore.getState().bumpFontRevision(),
+    getProtectedFontIds: () => {
+      const ids = new Set<string>();
+      for (const node of editor.nodes.all) {
+        if (node.type === "text") {
+          ids.add(getLocalFontId(node.font));
+        }
+      }
+      return ids;
+    },
+    onChange: (changedFontId) => {
+      if (
+        !changedFontId ||
+        editor.nodes.all.some(
+          (node) =>
+            node.type === "text" && getLocalFontId(node.font) === changedFontId
+        )
+      ) {
+        editor.sessionStore.getState().bumpFontRevision();
+      }
+      if (
+        changedFontId &&
+        editor.nodes.fonts.isAuditioningFont(changedFontId)
+      ) {
+        editor.selection.preview.notifyInteractionChanged();
+      }
+    },
   });
   editor.geometry = new GeometryManager(editor.fonts);
   editor.nodeTree = new NodeTreeManager();

@@ -20,7 +20,6 @@ interface VectorRenderPreview {
 
 interface VectorRenderSurfaceCacheEntry {
   childPathNodes: readonly PathNodeDocument[];
-  fontRevision: number;
   geometry: NodeRenderGeometry | null;
   signature: string;
   vectorNode: VectorNodeDocument;
@@ -215,13 +214,11 @@ export class VectorRenderSurfaceManager {
       : null;
     const cache = preview ? this.previewCache : this.durableCache;
     const cached = cache.get(nodeId);
-    const fontRevision = editor.nodes.fonts.revision;
 
     if (
       !preview &&
       cached &&
       cached.vectorNode === vectorNode &&
-      cached.fontRevision === fontRevision &&
       haveSamePathNodes(cached.childPathNodes, childPathNodes)
     ) {
       if (includePreview) {
@@ -246,7 +243,6 @@ export class VectorRenderSurfaceManager {
     if (cached?.signature === signature) {
       cache.set(nodeId, {
         childPathNodes,
-        fontRevision,
         geometry: cached.geometry,
         signature,
         vectorNode,
@@ -267,7 +263,6 @@ export class VectorRenderSurfaceManager {
 
     cache.set(nodeId, {
       childPathNodes,
-      fontRevision,
       geometry,
       signature,
       vectorNode,

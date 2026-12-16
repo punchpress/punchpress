@@ -2,9 +2,9 @@ import type {
   LocalFontOption,
   TextNodeDocument,
 } from "@punchpress/punch-schema";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useEditor } from "./use-editor";
-import { useEditorValue } from "./use-editor-value";
+import { useFontPreviewState } from "./use-font-preview-state";
 
 export const useFontAudition = (
   nodeId: string | undefined,
@@ -40,9 +40,7 @@ export const usePendingChoice = (
     source: TextNodeDocument;
     page: string;
   } | null>(null);
-  const status = useEditorValue(
-    (e) => choice && e.nodes.fonts.getPreviewState(choice.font)
-  );
+  const status = useFontPreviewState(choice?.font);
   if (
     choice &&
     (choice.source !== node || choice.page !== page || status === "error")
@@ -62,13 +60,16 @@ export const usePendingChoice = (
       commit(pending);
     }
   }, [commit, editor, node, pending, status]);
-  const request = (font: LocalFontOption) => {
-    if (!node || editor.nodes.fonts.getPreviewState(font) === "ready") {
-      commit(font);
-      return;
-    }
-    editor.nodes.fonts.preloadOptions([font]);
-    setChoice({ font, source: node, page });
-  };
+  const request = useCallback(
+    (font: LocalFontOption) => {
+      if (!node || editor.nodes.fonts.getPreviewState(font) === "ready") {
+        commit(font);
+        return;
+      }
+      editor.nodes.fonts.preloadOptions([font]);
+      setChoice({ font, source: node, page });
+    },
+    [commit, editor, node, page]
+  );
   return { pending, request };
 };

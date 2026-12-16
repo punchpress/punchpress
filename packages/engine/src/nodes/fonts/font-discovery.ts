@@ -8,6 +8,28 @@ import {
 import type { Editor } from "../../editor";
 import { normalizeCharacterStyles } from "../text/character-styles";
 import { getAlternates } from "./open-type-alternates";
+import type { OpenTypeFont } from "./opentype-types";
+
+interface InspectedGlyph {
+  offset: number;
+  path: string;
+}
+
+interface RenderedAlternate {
+  key: string;
+  path: string;
+  tag: string;
+  viewBox: string;
+}
+
+const inspectedGlyphCache = new WeakMap<
+  OpenTypeFont,
+  Map<string, InspectedGlyph | null>
+>();
+const renderedAlternatesCache = new WeakMap<
+  OpenTypeFont,
+  Map<string, RenderedAlternate[]>
+>();
 
 export const createFontDiscovery = (editor: Editor) => {
   let browsingId: string | null = null;
@@ -24,16 +46,27 @@ export const createFontDiscovery = (editor: Editor) => {
     const font = node && editor.fonts.getLoadedFont(node.font);
     const character = node && [...node.text][index];
     if (!font || !character) return [];
-    return getAlternates(font, character).map(({ key, tag, glyph }) => {
-      const path = glyph.getPath(0, 0, 100);
-      const { x1, y1, x2, y2 } = path.getBoundingBox();
-      return {
-        key,
-        tag,
-        path: path.toPathData(2),
-        viewBox: [x1 - 4, y1 - 4, x2 - x1 + 8, y2 - y1 + 8].join(" "),
-      };
-    });
+    let byChar = renderedAlternatesCache.get(font);
+    const cached = byChar?.get(character);
+    if (cached) return cached;
+    const computed = getAlternates(font, character).map(
+      ({ key, tag, glyph }) => {
+        const path = glyph.getPath(0, 0, 100);
+        const { x1, y1, x2, y2 } = path.getBoundingBox();
+        return {
+          key,
+          tag,
+          path: path.toPathData(2),
+          viewBox: [x1 - 4, y1 - 4, x2 - x1 + 8, y2 - y1 + 8].join(" "),
+        };
+      }
+    );
+    if (!byChar) {
+      byChar = new Map();
+      renderedAlternatesCache.set(font, byChar);
+    }
+    byChar.set(character, computed);
+    return computed;
   };
   return {
     browse() {
@@ -48,6 +81,13 @@ export const createFontDiscovery = (editor: Editor) => {
     },
     isBrowsing() {
       return Boolean(browsingId && editor.selection.id === browsingId);
+    },
+    isAuditioningFont(fontId: string) {
+      return Boolean(
+        preview &&
+        selected() === source &&
+        getLocalFontId(preview.font) === fontId
+      );
     },
     audition(font: LocalFontDescriptor | null) {
       const node = selected();
@@ -102,11 +142,26 @@ export const createFontDiscovery = (editor: Editor) => {
     inspect(font: LocalFontDescriptor, character: string) {
       const face = editor.fonts.getLoadedFont(font);
       if (!face || !character) return null;
+      let byChar = inspectedGlyphCache.get(face);
+      if (byChar?.has(character)) {
+        return byChar.get(character) ?? null;
+      }
       const glyph = face.charToGlyph(character);
-      if (!glyph.index) return null;
-      const path = glyph.getPath(0, 0, 68);
-      const bounds = path.getBoundingBox();
-      return { path: path.toPathData(2), offset: -(bounds.x1 + bounds.x2) / 2 };
+      let result: InspectedGlyph | null = null;
+      if (glyph.index) {
+        const path = glyph.getPath(0, 0, 68);
+        const bounds = path.getBoundingBox();
+        result = {
+          path: path.toPathData(2),
+          offset: -(bounds.x1 + bounds.x2) / 2,
+        };
+      }
+      if (!byChar) {
+        byChar = new Map();
+        inspectedGlyphCache.set(face, byChar);
+      }
+      byChar.set(character, result);
+      return result;
     },
     glyphs() {
       const node = selected();

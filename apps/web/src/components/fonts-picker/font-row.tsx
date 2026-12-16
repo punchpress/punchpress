@@ -1,29 +1,31 @@
 import type { LocalFontOption } from "@punchpress/punch-schema";
+import { memo } from "react";
 import { FolderIcon } from "@/components/icons/documents";
 import { CheckIcon } from "@/components/icons/editing";
 import { ChevronRightIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
-import { useEditorValue } from "@/editor-react/use-editor-value";
+import { useFontPreviewState } from "@/editor-react/use-font-preview-state";
 import { cn } from "@/lib/utils";
 import { matchesFamily } from "./catalog";
 import { FontSample } from "./font-sample";
 import { Star } from "./font-search";
-import { useBrowser, toggleId } from "./use-font-browser";
+import { toggleId, useBrowser } from "./use-font-browser";
 
-export const FontRow = ({
+export const FontRow = memo(function FontRow({
   font,
+  isActive,
   styles,
 }: {
   font: LocalFontOption;
+  isActive: boolean;
   styles: number;
-}) => {
+}) {
   const b = useBrowser();
 
-  const status = useEditorValue((e) => e.nodes.fonts.getPreviewState(font));
+  const status = useFontPreviewState(font);
 
   const selected =
     (b.page === "Replace" ? b.target : b.props.value)?.id === font.id;
-  const active = b.active?.id === font.id;
 
   const group =
     b.page === "Browse" &&
@@ -39,7 +41,7 @@ export const FontRow = ({
       ? font.family
       : font.fullName;
   const open = b.filing?.id === font.id;
-  const included = b.library.collections.some((c) => c.ids.includes(font.id));
+  const included = b.collectionFontIds.has(font.id);
   const hasStyles = group && styles > 1;
   return (
     <div
@@ -49,11 +51,11 @@ export const FontRow = ({
           ? "rounded-b-none bg-(--control-surface)"
           : selected
             ? "bg-(--control-surface-active)"
-            : active && "bg-accent",
+            : isActive && "bg-accent",
         b.quick ? "px-1" : "flex-col justify-center px-0.5"
       )}
       onPointerMove={() => {
-        if (!active && b.page !== "Replace") {
+        if (!isActive && b.page !== "Replace") {
           b.setKeyboard(false);
           b.setActive(font);
         }
@@ -158,11 +160,11 @@ export const FontRow = ({
       )}
     </div>
   );
-};
+});
 
 const Favorite = ({ id }: { id: string }) => {
   const b = useBrowser();
-  const star = b.library.favorites.includes(id);
+  const star = b.favoriteIds.has(id);
   return (
     <Button
       aria-label="Favorite"

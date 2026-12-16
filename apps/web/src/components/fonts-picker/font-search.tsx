@@ -4,7 +4,7 @@ import { SearchIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FontLayout } from "./font-layout";
-import { useBrowser } from "./use-font-browser";
+import { useActiveFont, useBrowser } from "./use-font-browser";
 
 export const Star = glyph(
   <path d="m12 2 3 6.4 7 1-5.1 5 1.2 7L12 18l-6.1 3.4 1.2-7L2 9.4l7-1Z" />
@@ -21,6 +21,7 @@ export const FontSearch = ({
   input: RefObject<HTMLInputElement | null>;
 }) => {
   const b = useBrowser();
+  const { active, keyboard } = useActiveFont();
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (
       event.nativeEvent.isComposing ||
@@ -30,13 +31,13 @@ export const FontSearch = ({
     )
       return;
     if (b.panel) return;
-    if (event.key === " " && b.active && b.page === "Browse") {
+    if (event.key === " " && active && b.page === "Browse") {
       event.preventDefault();
       b.setOriginal(true);
       return;
     }
     if (event.key === "Enter") {
-      const font = b.active ?? b.rows[0]?.font;
+      const font = active ?? b.rows[0]?.font;
       if (font) {
         event.preventDefault();
         b.choose(font);
@@ -44,11 +45,11 @@ export const FontSearch = ({
       return;
     }
     const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
-    if (horizontal && (!b.active || b.quick || !b.keyboard)) return;
+    if (horizontal && (!active || b.quick || !keyboard)) return;
     if (!horizontal && event.key !== "ArrowUp" && event.key !== "ArrowDown")
       return;
     event.preventDefault();
-    const at = b.rows.findIndex((row) => row.font.id === b.active?.id);
+    const at = b.rows.findIndex((row) => row.font.id === active?.id);
     const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
     const step = horizontal ? 1 : b.columns;
     const index =
