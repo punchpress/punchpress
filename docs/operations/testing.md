@@ -62,6 +62,10 @@ Use Playwright only when the real browser path is part of the contract.
 
 Keep timing tests (frame aggregation, slow-frame diagnostics, benchmark runners, span-budget helpers) in the performance layer even when they are fast Bun unit tests. For full commands and trace workflows, see [Performance](performance.md).
 
+## On-demand cross-tool verification
+
+Use [Editor fuzzing](editor-fuzzing.md) to explore headless state transitions and [Recorded scenarios](recorded-scenarios.md) to verify interactions in the browser. Both run outside the regular verification gate.
+
 ## Commands
 
 ```bash
