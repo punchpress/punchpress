@@ -3,6 +3,7 @@ import { shouldIgnoreGlobalShortcutTarget } from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
+import { prewarmLocalFontCatalog } from "./local-fonts";
 
 type ElectronDocumentCommands = NonNullable<
   Window["electron"]
@@ -172,6 +173,7 @@ export const useDocumentCommandTriggers = ({
   }, [electronDocumentCommands]);
 
   useEffect(() => {
+    prewarmLocalFontCatalog();
     handleRefreshRecentDocuments().catch((error) => {
       handleDocumentError("open", error);
     });

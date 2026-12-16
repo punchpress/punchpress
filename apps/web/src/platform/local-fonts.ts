@@ -61,9 +61,16 @@ const isPermissionError = (error: unknown) => {
     : false;
 };
 
-const listDesktopFonts = async (): Promise<LocalFontCatalogResult> => {
+const desktopFontCatalogCache = new WeakMap<
+  object,
+  Promise<LocalFontCatalogResult>
+>();
+
+const fetchDesktopFonts = async (
+  localFonts: NonNullable<NonNullable<Window["electron"]>["localFonts"]>
+): Promise<LocalFontCatalogResult> => {
   try {
-    const fonts = await window.electron?.localFonts?.listFonts();
+    const fonts = await localFonts.listFonts();
 
     return {
       error: "",
@@ -71,12 +78,38 @@ const listDesktopFonts = async (): Promise<LocalFontCatalogResult> => {
       state: "ready",
     };
   } catch (error) {
+    desktopFontCatalogCache.delete(localFonts);
     return {
       error: getPermissionErrorMessage(error),
       fonts: [],
       state: "error",
     };
   }
+};
+
+const listDesktopFonts = (
+  options: { force?: boolean } = {}
+): Promise<LocalFontCatalogResult> => {
+  const localFonts = window.electron?.localFonts;
+
+  if (!localFonts) {
+    return Promise.resolve({
+      error: "",
+      fonts: [],
+      state: "ready",
+    });
+  }
+
+  if (!options.force) {
+    const cached = desktopFontCatalogCache.get(localFonts);
+    if (cached) {
+      return cached;
+    }
+  }
+
+  const pending = fetchDesktopFonts(localFonts);
+  desktopFontCatalogCache.set(localFonts, pending);
+  return pending;
 };
 
 const listBrowserFonts = async (): Promise<LocalFontCatalogResult> => {
@@ -126,9 +159,15 @@ export const getInitialLocalFontCatalog =
     });
   };
 
+export const prewarmLocalFontCatalog = () => {
+  if (typeof window !== "undefined" && window.electron?.localFonts) {
+    void listDesktopFonts();
+  }
+};
+
 export const requestLocalFontCatalog = (): Promise<LocalFontCatalogResult> => {
   if (window.electron?.localFonts) {
-    return listDesktopFonts();
+    return listDesktopFonts({ force: true });
   }
 
   return listBrowserFonts();

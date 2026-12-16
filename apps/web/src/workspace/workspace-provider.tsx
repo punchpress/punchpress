@@ -123,7 +123,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const focusTab = useCallback(
     async (tabId: string) => {
       const requestId = ++tabSwitchRequestRef.current;
-      if (activeTab.kind === "scratchpad" && tabId !== SCRATCHPAD_TAB_ID) {
+      if (activeTabId === SCRATCHPAD_TAB_ID && tabId !== SCRATCHPAD_TAB_ID) {
         try {
           await scratchpadAutosaveRef.current?.flush();
         } catch (error) {
@@ -136,7 +136,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
         setActiveTabId(tabId);
       }
     },
-    [activeTab.kind]
+    [activeTabId]
   );
 
   const {

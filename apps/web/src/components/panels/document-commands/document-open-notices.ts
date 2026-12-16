@@ -141,7 +141,9 @@ export const finishOpenedDocumentFlow = async ({
         showToast,
       });
     } finally {
-      await onRefreshRecentDocuments();
+      void onRefreshRecentDocuments().catch((error) => {
+        console.error(error);
+      });
     }
     return;
   }
@@ -155,6 +157,8 @@ export const finishOpenedDocumentFlow = async ({
       showToast,
     });
   } finally {
-    await onRefreshRecentDocuments();
+    void onRefreshRecentDocuments().catch((error) => {
+      console.error(error);
+    });
   }
 };

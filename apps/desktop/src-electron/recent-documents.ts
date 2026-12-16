@@ -198,6 +198,11 @@ export const clearRecentDocuments = async () => {
   return [];
 };
 
+const isMissingFileError = (error: unknown) => {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  return code === "ENOENT" || code === "ENOTDIR";
+};
+
 export const readDocumentAtPath = async (
   filePath: string
 ): Promise<DesktopDocumentFileResult | DesktopOpenedFolderResult> => {
@@ -208,12 +213,19 @@ export const readDocumentAtPath = async (
   }
 
   const contents = await readFile(filePath);
-  if (filePath.toLowerCase().endsWith(".design"))
+  const arrayBuffer = contents.buffer.slice(
+    contents.byteOffset,
+    contents.byteOffset + contents.byteLength
+  ) as ArrayBuffer;
+
+  if (filePath.toLowerCase().endsWith(".design")) {
     return {
-      contents: new Uint8Array(contents).buffer,
+      contents: arrayBuffer,
       fileHandle: filePath,
       fileName: path.basename(filePath),
     };
+  }
+
   const directory = path.dirname(filePath);
   const [assets, projectFonts] = await Promise.all([
     readSiblingAssets(directory),
@@ -222,10 +234,7 @@ export const readDocumentAtPath = async (
 
   return {
     ...(Object.keys(assets).length > 0 ? { assets } : {}),
-    contents: contents.buffer.slice(
-      contents.byteOffset,
-      contents.byteOffset + contents.byteLength
-    ) as ArrayBuffer,
+    contents: arrayBuffer,
     fileHandle: filePath,
     fileName: path.basename(filePath),
     ...(projectFonts.length > 0 ? { projectFonts } : {}),
@@ -234,7 +243,7 @@ export const readDocumentAtPath = async (
 
 export const rememberRecentDocument = async (filePath: string) => {
   const resolvedFilePath = path.resolve(filePath);
-  const recentDocuments = await getRecentDocuments();
+  const recentDocuments = await loadRecentDocuments();
   const nextRecentDocuments = [
     {
       fileName: path.basename(resolvedFilePath),
@@ -251,25 +260,35 @@ export const rememberRecentDocument = async (filePath: string) => {
 export const openDocumentAtPath = async (filePath: string) => {
   const resolvedFilePath = path.resolve(filePath);
 
-  if (!(await isFileAvailable(resolvedFilePath))) {
-    return null;
-  }
+  try {
+    const openedDocument = await readDocumentAtPath(resolvedFilePath);
+    await rememberRecentDocument(resolvedFilePath);
+    return openedDocument;
+  } catch (error) {
+    if (isMissingFileError(error)) {
+      return null;
+    }
 
-  const openedDocument = await readDocumentAtPath(resolvedFilePath);
-  await rememberRecentDocument(resolvedFilePath);
-  return openedDocument;
+    throw error;
+  }
 };
 
 export const openRecentDocument = async (filePath: string) => {
   const resolvedFilePath = path.resolve(filePath);
 
-  if (!(await isFileAvailable(resolvedFilePath))) {
-    const recentDocuments = await getRecentDocuments();
-    await writeRecentDocuments(
-      recentDocuments.filter((entry) => entry.filePath !== resolvedFilePath)
-    );
-    return null;
-  }
+  try {
+    const openedDocument = await readDocumentAtPath(resolvedFilePath);
+    await rememberRecentDocument(resolvedFilePath);
+    return openedDocument;
+  } catch (error) {
+    if (isMissingFileError(error)) {
+      const recentDocuments = await loadRecentDocuments();
+      await writeRecentDocuments(
+        recentDocuments.filter((entry) => entry.filePath !== resolvedFilePath)
+      );
+      return null;
+    }
 
-  return openDocumentAtPath(resolvedFilePath);
+    throw error;
+  }
 };

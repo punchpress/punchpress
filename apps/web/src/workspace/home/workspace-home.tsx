@@ -130,6 +130,7 @@ export const WorkspaceHome = ({
         {files.length ? (
           <LightTable
             entries={files}
+            openingId={commands.openingRecentDocumentId}
             width={sizes[size]}
             tidy={tidy}
             key={[query, size, tidy].join(":")}

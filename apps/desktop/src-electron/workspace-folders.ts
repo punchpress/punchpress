@@ -25,27 +25,22 @@ export const readSiblingProjectFonts = async (
 
   try {
     const entries = await readdir(fontsDir, { withFileTypes: true });
-    const fonts: DesktopProjectFontFile[] = [];
+    const fontEntries = entries.filter(
+      (entry) =>
+        entry.isFile() &&
+        FONT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())
+    );
 
-    for (const entry of entries) {
-      if (!entry.isFile()) {
-        continue;
-      }
-
-      const extension = path.extname(entry.name).toLowerCase();
-      if (!FONT_EXTENSIONS.has(extension)) {
-        continue;
-      }
-
-      const bytes = await readFile(path.join(fontsDir, entry.name));
-      fonts.push({
-        bytes: toArrayBuffer(bytes),
-        fileName: entry.name,
-        relativePath: `fonts/${entry.name}`,
-      });
-    }
-
-    return fonts;
+    return await Promise.all(
+      fontEntries.map(async (entry) => {
+        const bytes = await readFile(path.join(fontsDir, entry.name));
+        return {
+          bytes: toArrayBuffer(bytes),
+          fileName: entry.name,
+          relativePath: `fonts/${entry.name}`,
+        };
+      })
+    );
   } catch {
     return [];
   }
@@ -59,14 +54,16 @@ export const readSiblingAssets = async (
 
   try {
     const entries = await readdir(assetsDir, { withFileTypes: true });
+    const fileEntries = entries.filter((entry) => entry.isFile());
+    const loaded = await Promise.all(
+      fileEntries.map(async (entry) => {
+        const bytes = await readFile(path.join(assetsDir, entry.name));
+        return [`assets/${entry.name}`, toArrayBuffer(bytes)] as const;
+      })
+    );
 
-    for (const entry of entries) {
-      if (!entry.isFile()) {
-        continue;
-      }
-
-      const bytes = await readFile(path.join(assetsDir, entry.name));
-      assets[`assets/${entry.name}`] = toArrayBuffer(bytes);
+    for (const [key, buffer] of loaded) {
+      assets[key] = buffer;
     }
   } catch {
     return assets;
@@ -79,64 +76,93 @@ export const readWorkspaceFolderAtPath = async (
   folderPath: string
 ): Promise<DesktopOpenedFolderResult> => {
   const resolvedFolder = path.resolve(folderPath);
-  const entries = await readdir(resolvedFolder, { withFileTypes: true });
+  const [entries, assets, fonts] = await Promise.all([
+    readdir(resolvedFolder, { withFileTypes: true }),
+    readSiblingAssets(resolvedFolder),
+    readSiblingProjectFonts(resolvedFolder),
+  ]);
 
   let manifestJson: string | null = null;
   let commentsJson: string | null = null;
   const svgFilesByName: Record<string, string> = {};
+  const fileEntries = entries.filter((entry) => entry.isFile());
+
+  const loadedEntries = await Promise.all(
+    fileEntries.map(async (entry) => {
+      const lower = entry.name.toLowerCase();
+      const fullPath = path.join(resolvedFolder, entry.name);
+
+      if (lower === WORKSPACE_MANIFEST_FILE) {
+        return {
+          kind: "manifest" as const,
+          text: await readFile(fullPath, "utf8"),
+        };
+      }
+
+      if (lower === WORKSPACE_COMMENTS_FILE) {
+        return {
+          kind: "comments" as const,
+          text: await readFile(fullPath, "utf8"),
+        };
+      }
+
+      if (lower.endsWith(".svg")) {
+        return {
+          kind: "svg" as const,
+          name: entry.name,
+          text: await readFile(fullPath, "utf8"),
+        };
+      }
+
+      if (lower.endsWith(".png")) {
+        const bytes = await readFile(fullPath);
+        return {
+          bytes: toArrayBuffer(bytes),
+          kind: "image" as const,
+          mimeType: "image/png" as const,
+          name: entry.name,
+        };
+      }
+
+      if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+        const bytes = await readFile(fullPath);
+        return {
+          bytes: toArrayBuffer(bytes),
+          kind: "image" as const,
+          mimeType: "image/jpeg" as const,
+          name: entry.name,
+        };
+      }
+
+      return null;
+    })
+  );
+
   const rootVisualFiles: DesktopOpenedFolderResult["rootVisualFiles"] = [];
 
-  for (const entry of entries) {
-    if (!entry.isFile()) {
+  for (const loaded of loadedEntries) {
+    if (!loaded) {
       continue;
     }
 
-    const lower = entry.name.toLowerCase();
-    const fullPath = path.join(resolvedFolder, entry.name);
-
-    if (lower === WORKSPACE_MANIFEST_FILE) {
-      manifestJson = await readFile(fullPath, "utf8");
+    if (loaded.kind === "manifest") {
+      manifestJson = loaded.text;
       continue;
     }
 
-    if (lower === WORKSPACE_COMMENTS_FILE) {
-      commentsJson = await readFile(fullPath, "utf8");
+    if (loaded.kind === "comments") {
+      commentsJson = loaded.text;
       continue;
     }
 
-    if (lower.endsWith(".svg")) {
-      const text = await readFile(fullPath, "utf8");
-      svgFilesByName[entry.name] = text;
-      rootVisualFiles.push({ kind: "svg", name: entry.name, text });
+    if (loaded.kind === "svg") {
+      svgFilesByName[loaded.name] = loaded.text;
+      rootVisualFiles.push(loaded);
       continue;
     }
 
-    if (lower.endsWith(".png")) {
-      const bytes = await readFile(fullPath);
-      rootVisualFiles.push({
-        bytes: toArrayBuffer(bytes),
-        kind: "image",
-        mimeType: "image/png",
-        name: entry.name,
-      });
-      continue;
-    }
-
-    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
-      const bytes = await readFile(fullPath);
-      rootVisualFiles.push({
-        bytes: toArrayBuffer(bytes),
-        kind: "image",
-        mimeType: "image/jpeg",
-        name: entry.name,
-      });
-    }
+    rootVisualFiles.push(loaded);
   }
-
-  const [assets, fonts] = await Promise.all([
-    readSiblingAssets(resolvedFolder),
-    readSiblingProjectFonts(resolvedFolder),
-  ]);
 
   return {
     assets,

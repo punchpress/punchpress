@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react";
+import { type CSSProperties, useMemo, useRef, useState } from "react";
 import { ImageIcon } from "@/components/icons/documents";
 import { useElementSize } from "@/platform/use-element-size";
 import { useRecentPreview } from "@/platform/use-recent-preview";
@@ -27,32 +27,53 @@ const dateLabel = (value: string) => {
   ).format(date);
 };
 
+const DRAG_THRESHOLD_PX = 6;
+
 const Preview = ({
   entry,
   height,
   index,
+  isDimmed,
+  isOpening,
   tidy,
   onOpen,
 }: {
   entry: PunchRecentDocument;
   height: number;
   index: number;
+  isDimmed: boolean;
+  isOpening: boolean;
   tidy: boolean;
   onOpen: (entry: PunchRecentDocument) => void;
 }) => {
   const { ref, preview } = useRecentPreview(entry);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
   const drag = useRef({ x: 0, y: 0, moved: false });
   const title = entry.fileName.replace(extension, "");
   const turn = tidy ? 0 : turns[index % turns.length];
+  const updatedLabel = dateLabel(entry.lastOpenedAt);
+  const isLocked = isOpening || isDimmed;
+
   return (
     <button
       type="button"
       ref={ref}
       className="home-print"
+      aria-busy={isOpening || undefined}
+      aria-disabled={isLocked || undefined}
+      data-dimmed={isDimmed ? "true" : undefined}
+      data-dragging={isDragging ? "true" : undefined}
+      data-opening={isOpening ? "true" : undefined}
       title={entry.filePath ?? entry.fileName}
-      style={{ rotate: `${turn}deg`, translate: `${offset.x}px ${offset.y}px` }}
+      style={
+        {
+          "--home-turn": `${turn}deg`,
+          translate: `${offset.x}px ${offset.y}px`,
+        } as CSSProperties
+      }
       onPointerDown={(event) => {
+        if (isLocked) return;
         drag.current = {
           x: event.clientX - offset.x,
           y: event.clientY - offset.y,
@@ -63,50 +84,92 @@ const Preview = ({
       }}
       onPointerMove={(event) => {
         if (
+          isLocked ||
           !event.currentTarget.hasPointerCapture(event.pointerId) ||
           event.pointerType !== "mouse"
         )
           return;
         const x = event.clientX - drag.current.x;
         const y = event.clientY - drag.current.y;
-        if (Math.hypot(x - offset.x, y - offset.y) < 4 && !drag.current.moved)
+        if (
+          Math.hypot(x - offset.x, y - offset.y) < DRAG_THRESHOLD_PX &&
+          !drag.current.moved
+        )
           return;
         drag.current.moved = true;
+        setIsDragging(true);
         setOffset({
           x: Math.max(-22, Math.min(22, x)),
           y: Math.max(-18, Math.min(18, y)),
         });
       }}
+      onPointerUp={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        setIsDragging(false);
+      }}
+      onPointerCancel={() => {
+        drag.current.moved = false;
+        setIsDragging(false);
+      }}
       onClick={(event) => {
+        if (isLocked) return;
         if (!event.detail || !drag.current.moved) onOpen(entry);
       }}
     >
-      {preview ? (
-        <img
-          alt=""
-          style={{ maxHeight: height }}
-          data-dark={preview.dark}
-          src={preview.src}
-          draggable={false}
-        />
-      ) : (
-        <span className="home-proof" style={{ maxHeight: height }}>
-          {preview === null && <ImageIcon className="size-7" />}
+      <span className="home-sheet">
+        {preview ? (
+          <img
+            alt=""
+            style={{ maxHeight: height }}
+            data-dark={preview.dark}
+            src={preview.src}
+            draggable={false}
+          />
+        ) : (
+          <span
+            className="home-proof"
+            data-loading={preview === undefined ? "true" : undefined}
+            style={{ maxHeight: height }}
+          >
+            {preview === null && <ImageIcon className="size-7" />}
+          </span>
+        )}
+        {isOpening && (
+          <span className="home-opening-overlay" role="status">
+            <span className="home-opening-badge">
+              <span aria-hidden="true" className="home-spinner" />
+              Opening…
+            </span>
+          </span>
+        )}
+      </span>
+      <span className="home-meta">
+        <span className="home-caption">{title}</span>
+        <span className="home-date">
+          {isOpening ? "Opening…" : updatedLabel}
         </span>
-      )}
-      <span className="home-caption">{title}</span>
+      </span>
     </button>
   );
 };
 
 interface Props {
   entries: PunchRecentDocument[];
+  openingId?: string | null;
   width: number;
   tidy: boolean;
   onOpen: (entry: PunchRecentDocument) => void;
 }
 
-export const LightTable = ({ entries, width, tidy, onOpen }: Props) => {
+export const LightTable = ({
+  entries,
+  openingId = null,
+  width,
+  tidy,
+  onOpen,
+}: Props) => {
   const [viewport, ref] = useState<HTMLDivElement | null>(null);
   const size = useElementSize(viewport?.parentElement ?? null);
   const [scroll, setScroll] = useState(0);
@@ -172,6 +235,8 @@ export const LightTable = ({ entries, width, tidy, onOpen }: Props) => {
                   entry={entry}
                   height={Math.round(row * 0.72)}
                   index={first * columns + index}
+                  isDimmed={Boolean(openingId) && openingId !== entry.id}
+                  isOpening={openingId === entry.id}
                   key={entry.id}
                   tidy={tidy}
                   onOpen={onOpen}

@@ -4,13 +4,7 @@ import { useEffectEvent, useState } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useDocumentCommandTriggers } from "@/platform/use-document-command-triggers";
 import { useExportRequest } from "@/platform/use-export-request";
-import {
-  clearRecentPunchDocumentFiles,
-  getRecentPunchDocumentFiles,
-  openDocumentFile,
-  openRecentPunchDocumentFile,
-  type PunchRecentDocument,
-} from "@/platform/web-document-files";
+import { openDocumentFile } from "@/platform/web-document-files";
 import { openFolderWorkspace } from "@/platform/web-folder-workspace";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -26,8 +20,8 @@ import {
   importSvgIntoDocument,
   saveWorkspaceDocumentTab,
 } from "./document-file-operations";
-import { finishOpenedDocumentFlow } from "./document-open-notices";
 import { useEditorModalBlocking } from "./use-editor-modal-blocking";
+import { useRecentDocuments } from "./use-recent-documents";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
 
 export const useDocumentCommands = () => {
@@ -45,13 +39,6 @@ export const useDocumentCommands = () => {
   const [missingFontsForExport, setMissingFontsForExport] = useState<
     LocalFontDescriptor[]
   >([]);
-  const [recentDocuments, setRecentDocuments] = useState<PunchRecentDocument[]>(
-    []
-  );
-
-  const refreshRecentDocuments = useEffectEvent(async () => {
-    setRecentDocuments(await getRecentPunchDocumentFiles());
-  });
 
   const handleActionError = useEffectEvent(
     (command: DocumentCommand, error: unknown) => {
@@ -78,17 +65,20 @@ export const useDocumentCommands = () => {
     handleActionError("export", error)
   );
 
-  const finishOpenedDocument = useEffectEvent(
-    async (rawOpenedDocument: unknown) => {
-      await finishOpenedDocumentFlow({
-        handleActionError,
-        onRefreshRecentDocuments: refreshRecentDocuments,
-        rawOpenedDocument,
-        showToast,
-        workspace,
-      });
-    }
-  );
+  const {
+    clearRecentDocumentsSafely,
+    finishOpenedDocument,
+    openingRecentDocumentId,
+    openRecentDocumentSafely,
+    recentDocuments,
+    refreshRecentDocuments,
+  } = useRecentDocuments({
+    focusTab: context.focusTab,
+    handleActionError,
+    showToast,
+    tabs: context.tabs,
+    workspace,
+  });
 
   const saveDocumentTab = useEffectEvent(
     async (
@@ -194,33 +184,6 @@ export const useDocumentCommands = () => {
     }
   });
 
-  const openRecentDocumentSafely = useEffectEvent(
-    async (recentDocument: PunchRecentDocument) => {
-      try {
-        const openedDocument =
-          await openRecentPunchDocumentFile(recentDocument);
-
-        if (!openedDocument) {
-          await refreshRecentDocuments();
-          return;
-        }
-        await finishOpenedDocument(openedDocument);
-      } catch (error) {
-        handleActionError("open", error);
-      }
-    }
-  );
-
-  const clearRecentDocumentsSafely = useEffectEvent(() => {
-    clearRecentPunchDocumentFiles()
-      .then(() => {
-        setRecentDocuments([]);
-      })
-      .catch((error) => {
-        handleActionError("open", error);
-      });
-  });
-
   const confirmQuittingAllDirtyTabs = useEffectEvent(async () => {
     const dirtyTabs = workspace.tabs.filter(
       (tab) => tab.kind === "file" && tab.isDirty
@@ -271,6 +234,7 @@ export const useDocumentCommands = () => {
       onOpenChange: setIsNewFileDialogOpen,
       open: isNewFileDialogOpen,
     },
+    openingRecentDocumentId,
     openRecentDocumentSafely,
     recentDocuments,
     runDocumentCommandSafely,

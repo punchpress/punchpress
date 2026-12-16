@@ -79,6 +79,39 @@ describe("local font catalog availability", () => {
       state: "error",
     });
   });
+
+  test("desktop initial catalog caches across tabs and refreshes on explicit request", async () => {
+    let listCalls = 0;
+    const localFonts = {
+      listFonts: () => {
+        listCalls += 1;
+        return Promise.resolve([
+          {
+            family: "Inter",
+            fullName: "Inter Regular",
+            id: "inter-regular",
+            postscriptName: "Inter-Regular",
+            style: "Regular",
+          },
+        ]);
+      },
+    };
+
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { electron: { localFonts } },
+    });
+
+    const first = await getInitialLocalFontCatalog();
+    const second = await getInitialLocalFontCatalog();
+
+    expect(first.state).toBe("ready");
+    expect(second.fonts).toEqual(first.fonts);
+    expect(listCalls).toBe(1);
+
+    await requestLocalFontCatalog();
+    expect(listCalls).toBe(2);
+  });
 });
 
 describe("readLocalFontBytes", () => {

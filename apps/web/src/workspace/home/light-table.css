@@ -29,26 +29,81 @@
   max-width: 81%;
   max-height: 84%;
   cursor: pointer;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
   position: relative;
   user-select: none;
-  transition: scale 140ms ease;
+  outline: none;
+  rotate: var(--home-turn, 0deg);
+  transform: translateY(0);
+  transition:
+    scale 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
 }
 .home-print:hover,
 .home-print:focus-visible {
-  scale: 1.04;
-  z-index: 1;
+  scale: 1.045;
+  rotate: 0deg;
+  transform: translateY(-4px);
+  z-index: 2;
+}
+.home-print:active:not([data-dragging="true"]):not([data-dimmed="true"]) {
+  scale: 0.985;
+  transform: translateY(-1px);
+  transition-duration: 60ms;
+}
+.home-print[data-opening="true"] {
+  scale: 1.03;
+  rotate: 0deg;
+  transform: translateY(-3px);
+  cursor: progress;
+  z-index: 3;
+}
+.home-print[data-dimmed="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.home-sheet {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 2px 4px #0001,
+    0 8px 16px #0001;
+  transition:
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms ease;
+}
+.home-print:hover .home-sheet {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--canvas-selected) 75%, transparent),
+    0 6px 14px color-mix(in srgb, #000 12%, transparent),
+    0 16px 32px color-mix(in srgb, #000 10%, transparent);
+}
+.home-print:focus-visible .home-sheet,
+.home-print[data-opening="true"] .home-sheet {
+  box-shadow:
+    0 0 0 2px var(--canvas-selected),
+    0 8px 18px color-mix(in srgb, var(--canvas-selected) 18%, transparent),
+    0 16px 32px color-mix(in srgb, #000 12%, transparent);
+}
+.home-print:active:not([data-dragging="true"]):not([data-dimmed="true"])
+  .home-sheet {
+  box-shadow:
+    0 0 0 2px var(--canvas-selected),
+    0 2px 6px color-mix(in srgb, #000 12%, transparent);
 }
 .home-print img,
 .home-proof {
+  display: block;
   max-width: 100%;
   width: auto;
   height: auto;
-  box-shadow:
-    0 0 0 1px #0001,
-    0 2px 3px #0001,
-    0 8px 16px #0001;
 }
 .home-print img {
   --paper: #fff;
@@ -68,9 +123,76 @@
   display: grid;
   place-items: center;
 }
-.home-caption {
+.home-proof[data-loading="true"] {
+  background: linear-gradient(
+      110deg,
+      transparent 30%,
+      color-mix(in srgb, var(--foreground) 6%, transparent) 50%,
+      transparent 70%
+    )
+    var(--card);
+  background-size: 220% 100%;
+  animation: home-shimmer 1.2s ease-in-out infinite;
+}
+.home-opening-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--card) 34%, transparent);
+  backdrop-filter: blur(2px);
+}
+.home-opening-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--canvas-selected) 16%, white) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  animation: home-shimmer 1.05s linear infinite;
+}
+.home-opening-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pane-surface) 94%, transparent);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--canvas-selected) 45%, transparent),
+    0 4px 12px color-mix(in srgb, #000 16%, transparent);
+}
+.home-spinner {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1.5px solid
+    color-mix(in srgb, var(--canvas-selected) 28%, transparent);
+  border-top-color: var(--canvas-selected);
+  animation: home-spin 650ms linear infinite;
+  flex-shrink: 0;
+}
+.home-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   width: 0;
   min-width: 100%;
+  flex-shrink: 0;
+}
+.home-caption {
+  flex: 1;
+  min-width: 0;
   text-align: left;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -78,7 +200,58 @@
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 16px;
+  transition: color 140ms ease;
+}
+.home-date {
   flex-shrink: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease;
+}
+.home-print:hover .home-caption,
+.home-print:focus-visible .home-caption,
+.home-print[data-opening="true"] .home-caption {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.home-print:hover .home-date,
+.home-print:focus-visible .home-date,
+.home-print[data-opening="true"] .home-date {
+  opacity: 1;
+}
+.home-print[data-opening="true"] .home-date {
+  color: var(--canvas-selected);
+  font-weight: 500;
+}
+@keyframes home-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes home-shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-print,
+  .home-sheet,
+  .home-caption,
+  .home-date {
+    transition: none;
+  }
+  .home-proof[data-loading="true"],
+  .home-opening-overlay::before,
+  .home-spinner {
+    animation: none;
+  }
 }
 .home-timeline {
   position: absolute;

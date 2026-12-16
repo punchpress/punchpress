@@ -93,45 +93,58 @@ export const parseFolderWorkspace = async (
     const externalVisualEdits: ExternalVisualEditInfo[] = [];
     const rehydratedFromSourceIds: string[] = [];
 
-    for (const frame of manifest.frames) {
-      const svgText = folder.svgFilesByName[frame.file];
-      if (!svgText) {
-        allNodes.push({
-          background: frame.background,
-          height: frame.height,
-          id: frame.id,
-          locked: frame.locked,
-          name: frame.name,
-          opacity: 1,
-          parentId: ROOT_PARENT_ID,
-          transform: {
-            rotation: 0,
-            scaleX: 1,
-            scaleY: 1,
-            x: frame.x,
-            y: frame.y,
-          },
-          type: "artboard",
-          visible: true,
-          width: frame.width,
+    const parsedFrames = await Promise.all(
+      manifest.frames.map(async (frame) => {
+        const svgText = folder.svgFilesByName[frame.file];
+        if (!svgText) {
+          return {
+            frameNode: {
+              background: frame.background,
+              height: frame.height,
+              id: frame.id,
+              locked: frame.locked,
+              name: frame.name,
+              opacity: 1,
+              parentId: ROOT_PARENT_ID,
+              transform: {
+                rotation: 0,
+                scaleX: 1,
+                scaleY: 1,
+                x: frame.x,
+                y: frame.y,
+              },
+              type: "artboard" as const,
+              visible: true,
+              width: frame.width,
+            },
+            kind: "empty" as const,
+          };
+        }
+
+        const parsed = await parseSvgDocument(svgText, {
+          frameOverride: frame,
+          resolveImage,
+          resolveAssetBytes,
         });
+
+        return { kind: "parsed" as const, parsed };
+      })
+    );
+
+    for (const entry of parsedFrames) {
+      if (entry.kind === "empty") {
+        allNodes.push(entry.frameNode);
         continue;
       }
 
-      const parsed = await parseSvgDocument(svgText, {
-        frameOverride: frame,
-        resolveImage,
-        resolveAssetBytes,
-      });
-
-      for (const node of parsed.nodes) {
+      for (const node of entry.parsed.nodes) {
         allNodes.push(node);
       }
-      for (const [id, visual] of parsed.bakedVisualsByNodeId) {
+      for (const [id, visual] of entry.parsed.bakedVisualsByNodeId) {
         bakedVisualsByNodeId.set(id, visual);
       }
-      externalVisualEdits.push(...parsed.externalVisualEdits);
-      rehydratedFromSourceIds.push(...parsed.rehydratedFromSourceIds);
+      externalVisualEdits.push(...entry.parsed.externalVisualEdits);
+      rehydratedFromSourceIds.push(...entry.parsed.rehydratedFromSourceIds);
     }
 
     let commentRecords: PunchRecord[] = [];
