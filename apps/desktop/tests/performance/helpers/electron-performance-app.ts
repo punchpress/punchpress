@@ -65,8 +65,16 @@ export const launchDesktopPerformanceApp = async (): Promise<{
   });
   const page = await electronApp.firstWindow();
 
-  await page.waitForLoadState("domcontentloaded");
-  await expect(page.getByRole("button", { name: "Text (T)" })).toBeVisible();
+  await page.waitForLoadState("load");
+  const scratchpadButton = page.getByRole("button", {
+    exact: true,
+    name: "Scratchpad",
+  });
+  await scratchpadButton.waitFor({ state: "visible", timeout: 30_000 });
+  await scratchpadButton.click();
+  await expect(page.getByRole("button", { name: "Text (T)" })).toBeVisible({
+    timeout: 15_000,
+  });
 
   return {
     electronApp,
