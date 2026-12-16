@@ -24,21 +24,21 @@ export const ServerStatusCard = () => {
 
   return (
     <SettingsGroup.Root>
-      <SettingsGroup.Row className="py-2.5">
+      <SettingsGroup.Row className="flex-wrap gap-y-1">
         <AgentTile icon={ServerIcon} />
-        <SettingsGroup.Text
-          detail={formatConnectedCount(countConnectedAgents(snapshot))}
-          title="The MCP server is running"
-        />
+        <span data-setting-label="">MCP server running</span>
+        <span className="text-muted-foreground text-(length:--chrome-text-sm)">
+          {formatConnectedCount(countConnectedAgents(snapshot))}
+        </span>
+        <AddressRow url={snapshot.url} />
       </SettingsGroup.Row>
-      <AddressRow url={snapshot.url} />
     </SettingsGroup.Root>
   );
 };
 
 const formatConnectedCount = (count: number) => {
   if (count === 0) {
-    return "No agent connected";
+    return "No agents connected";
   }
 
   return count === 1 ? "1 agent connected" : `${count} agents connected`;

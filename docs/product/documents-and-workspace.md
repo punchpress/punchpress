@@ -101,6 +101,38 @@ document semantics:
   assets intact. The result maps each original layer ID to its editable copy.
   Agents can also duplicate frames inside an atomic `edit` batch.
 
+## Settings
+
+Open Settings from the main menu or press Cmd+, on macOS or Ctrl+, on
+Windows and Linux. The two-pane preferences window keeps a fixed size when
+switching sections. Close returns to Home or the same editor selection and
+zoom. Settings reopens the last available section on this device. On narrow
+windows it fills the window and uses a section picker.
+
+- Press / to search sections and settings. Cmd/Ctrl+F focuses the tool filter in Shortcuts
+  or the sidebar search elsewhere. Arrow keys navigate matches and Enter
+  opens the section or focuses the control and briefly highlights its label. Escape clears a
+  focused search before closing.
+- Appearance previews the open document thumbnail, or a sample on Home
+  and empty canvases. Hover or keyboard-focus a swatch to preview a
+  selection color. Click to apply it. Theme, selection color and interface
+  volume apply immediately on this device. Reset individual changes or
+  restore System, Blue and muted sounds with Reset to defaults.
+- Shortcuts lists canvas tools by group. Search by tool name or key,
+  or choose Press keys and type a combination to find exact matches.
+- Size presets manages the same longest edge, dimensions and percentage
+  presets available when exporting a frame or selection. Add or edit a
+  preset in the same pane. Deletion requires confirmation.
+- Send To and Agents are desktop sections. Choose Edit, Manage or Set up
+  to open the item in the same pane. Back and Escape return to the list.
+  Save keeps destination edits and Cancel abandons them. Navigating away
+  from unsaved changes prompts before discarding them.
+  Connected agents show current connections and configuration in place of
+  setup instructions.
+- Diagnostics copies a report with app, font and display details. Include document
+  contents adds the complete editor dump, including artwork and text, until
+  you uncheck it or leave Diagnostics. View JSON previews the exact report and exposes Refresh.
+
 ## Related
 
 - [Punch format](../reference/punch-format.md)

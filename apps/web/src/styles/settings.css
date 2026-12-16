@@ -1,0 +1,191 @@
+.settings-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--dialog-pad);
+}
+.settings-surface[data-slot] {
+  max-width: 864px;
+  height: min(560px, 100%);
+  overflow: hidden;
+  border-color: var(--pane-border);
+  background: var(--pane-surface);
+  box-shadow:
+    0 20px 64px #0002,
+    0 4px 14px #0001;
+}
+.settings-surface[data-nested-dialog-open] {
+  opacity: 1;
+  scale: 1;
+  filter: brightness(0.88);
+}
+.settings-page {
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 68%,
+    var(--pane-surface)
+  );
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  color: var(--foreground);
+}
+.settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: color-mix(in srgb, var(--pane-surface), var(--foreground) 3.6%);
+  border-inline-end: 1px solid var(--pane-border);
+}
+.settings-title[data-slot],
+.settings-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: var(--dialog-pad);
+  border-bottom: 1px solid var(--pane-border);
+}
+.settings-header {
+  gap: 8px;
+  padding-inline-end: 46px;
+  justify-content: space-between;
+}
+.settings-header h2 {
+  font-size: var(--dialog-title-text);
+  font-weight: 600;
+}
+.settings-search {
+  position: relative;
+  margin: 12px 10px 0;
+  display: flex;
+  align-items: center;
+}
+.settings-search [data-slot="input-control"] {
+  background: var(--pane-surface);
+  border-color: var(--pane-border);
+  gap: 6px;
+  padding-inline-end: 22px;
+}
+.settings-search [data-slot="input-leading"] {
+  padding-inline-start: 7px;
+}
+.settings-search kbd,
+.settings-search button {
+  position: absolute;
+  inset-inline-end: 3px;
+  color: var(--muted-foreground);
+}
+.settings-search kbd {
+  background: transparent;
+}
+.settings-search:focus-within kbd {
+  visibility: hidden;
+}
+.settings-page [data-slot="input-control"]:focus-within {
+  border-color: var(--canvas-selected);
+}
+.settings-sidebar nav {
+  padding: 0 8px var(--dialog-pad);
+  overflow-y: auto;
+}
+.settings-label,
+.settings-content h3 {
+  color: var(--section-title-color);
+  font-size: var(--section-title-text);
+  text-transform: var(--section-title-case);
+  font-weight: 600;
+  letter-spacing: var(--section-title-tracking);
+}
+[data-setting] h3,
+[data-setting-label] {
+  width: fit-content;
+  border-radius: var(--chrome-radius);
+}
+.settings-label {
+  margin: 18px 8px 5px;
+}
+.settings-link button {
+  gap: 9px;
+  font-weight: 400;
+}
+.settings-link button[aria-current] {
+  background: var(--pane-selected);
+  color: var(--pane-selected-foreground);
+  font-weight: 500;
+}
+.settings-link button[aria-current]:hover {
+  background: var(--pane-selected-hover);
+}
+.settings-page button:focus-visible {
+  outline: 1px solid var(--canvas-selected);
+  outline-offset: -1px;
+}
+.settings-body,
+.settings-content {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.settings-content {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.settings-content > .settings-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--pane-surface);
+}
+.settings-content label {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.settings-list {
+  border: 1px solid var(--pane-border);
+  border-radius: var(--chrome-radius);
+}
+.settings-list > * + * {
+  border-top: 1px solid var(--pane-divider);
+}
+.settings-compact {
+  display: none;
+}
+@media (max-width: 760px) {
+  .settings-viewport {
+    padding: 0;
+  }
+  .settings-surface[data-slot] {
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+  .settings-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settings-sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--pane-border);
+    border-inline-end: 0;
+  }
+  .settings-title[data-slot] {
+    padding-inline-end: 0;
+    border: 0;
+  }
+  .settings-compact {
+    display: block;
+    width: min(42vw, 176px);
+  }
+  .settings-sidebar nav,
+  .settings-search {
+    display: none;
+  }
+  .settings-header {
+    padding-inline-end: var(--dialog-pad);
+  }
+}

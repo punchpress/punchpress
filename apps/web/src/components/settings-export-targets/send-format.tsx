@@ -1,6 +1,9 @@
 import type { DesktopExportTarget } from "@punchpress/desktop-ipc";
 import { ImageIcon, NewFileIcon } from "@/components/icons/documents";
-import { Button } from "@/components/ui/button";
+import {
+  IconSegmentedControl,
+  IconSegmentedControlItem,
+} from "@/components/ui/icon-segmented-control";
 import {
   Select,
   SelectTrigger,
@@ -48,28 +51,24 @@ export const SendFormat = ({
   return (
     <>
       <span>Send as</span>
-      <div className="bg-muted grid grid-cols-2 gap-1 rounded-md p-1">
-        <Button
-          type="button"
-          aria-pressed={output === "design"}
-          onClick={() => setOutput("design")}
-          variant={output === "design" ? "outline" : "ghost"}
-        >
+      <IconSegmentedControl
+        className="settings-segments grid-cols-2"
+        aria-label="Send as"
+        value={[output === "design" ? "design" : "export"]}
+        onValueChange={([value]) => {
+          if (value === "design") setOutput("design");
+          if (value === "export" && output === "design") setOutput("proof");
+        }}
+      >
+        <IconSegmentedControlItem value="design">
           <NewFileIcon />
           Design file
-        </Button>
-        <Button
-          type="button"
-          aria-pressed={output !== "design"}
-          onClick={() => {
-            if (output === "design") setOutput("proof");
-          }}
-          variant={output === "design" ? "ghost" : "outline"}
-        >
+        </IconSegmentedControlItem>
+        <IconSegmentedControlItem value="export">
           <ImageIcon />
           Export preset
-        </Button>
-      </div>
+        </IconSegmentedControlItem>
+      </IconSegmentedControl>
       {output !== "design" && (
         <>
           <span>Preset</span>
@@ -80,7 +79,7 @@ export const SendFormat = ({
               if (value) setOutput(value === "bundle" ? undefined : value);
             }}
           >
-            <SelectTrigger aria-label="Preset">
+            <SelectTrigger size="field" aria-label="Preset">
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>
@@ -93,23 +92,11 @@ export const SendFormat = ({
           </Select>
         </>
       )}
-      <div className="bg-muted col-span-2 flex items-center gap-3 rounded-lg p-3">
-        {output === "design" ? (
-          <NewFileIcon className="size-5 shrink-0" />
-        ) : (
-          <ImageIcon className="size-5 shrink-0" />
-        )}
-        <div>
-          <div className="font-medium">
-            {output === "design" ? "One shared .design file" : preset?.label}
-          </div>
-          <p className="text-muted-foreground text-(length:--chrome-text-sm)">
-            {output === "design"
-              ? "Sends the entire editable canvas, including unselected frames. Only selected frames get full-size artwork."
-              : preset?.description}
-          </p>
-        </div>
-      </div>
+      <p className="text-muted-foreground text-(length:--chrome-text-sm) sm:col-start-2">
+        {output === "design"
+          ? "One .design file includes the entire editable canvas. Only selected frames get full-size artwork."
+          : preset?.description}
+      </p>
     </>
   );
 };

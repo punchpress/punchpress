@@ -5,18 +5,16 @@ import type {
 import { type FormEvent, useState } from "react";
 import { FolderIcon } from "@/components/icons/documents";
 import { DeleteIcon } from "@/components/icons/editing";
-import { ChevronLeftIcon } from "@/components/icons/navigation";
+import { TerminalIcon } from "@/components/icons/system";
 import { Button } from "@/components/ui/button";
+import {
+  IconSegmentedControl,
+  IconSegmentedControlItem,
+} from "@/components/ui/icon-segmented-control";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectTrigger,
-  SelectItem,
-  SelectValue,
-  SelectPopup,
-} from "@/components/ui/select";
 import { chooseExportFolder } from "@/platform/use-export-targets";
+import { useSettingsNavigation } from "../settings/settings-navigation";
 import { SendFormat } from "./send-format";
 
 interface ExportTargetFormProps {
@@ -32,6 +30,7 @@ export const ExportTargetForm = ({
   onDelete,
   onSave,
 }: ExportTargetFormProps) => {
+  const { confirm } = useSettingsNavigation();
   const [name, setName] = useState(initialTarget?.name ?? "");
   const [command, setCommand] = useState(initialTarget?.command ?? "");
   const [via, setVia] = useState(
@@ -46,6 +45,12 @@ export const ExportTargetForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEditing = Boolean(initialTarget);
+  const dirty =
+    name !== (initialTarget?.name ?? "") ||
+    command !== (initialTarget?.command ?? "") ||
+    folder !== (initialTarget?.folder ?? "") ||
+    (via === "Command") !== Boolean(initialTarget && !initialTarget.folder) ||
+    output !== (initialTarget ? initialTarget.output : "design");
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -80,7 +85,6 @@ export const ExportTargetForm = ({
         includeSvg: output ? false : (initialTarget?.includeSvg ?? false),
         name: trimmedName,
       });
-      onBack();
     } catch (saveError) {
       setError(
         saveError instanceof Error
@@ -101,7 +105,6 @@ export const ExportTargetForm = ({
     setError(null);
     try {
       await onDelete(initialTarget.id);
-      onBack();
     } catch (deleteError) {
       setError(
         deleteError instanceof Error
@@ -114,26 +117,18 @@ export const ExportTargetForm = ({
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div className="-ms-1.5 flex items-center gap-1">
-        <Button
-          aria-label="Back to destinations"
-          type="button"
-          onClick={onBack}
-          size="icon-chrome"
-          title="Back"
-          variant="ghost"
-        >
-          <ChevronLeftIcon />
-        </Button>
-        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
-          {isEditing ? "Edit destination" : "New destination"}
-        </h2>
-      </div>
+    <form
+      data-settings-busy={isSubmitting ? "" : undefined}
+      data-settings-dirty={dirty ? "" : undefined}
+      className="flex min-w-0 flex-1 flex-col gap-4 p-(--dialog-pad)"
+      onSubmit={handleSubmit}
+    >
+      <h3>Destination</h3>
 
-      <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center gap-3 text-(length:--chrome-text)">
+      <div className="grid grid-cols-1 items-center gap-x-5 gap-y-2 text-(length:--chrome-text) sm:grid-cols-[104px_minmax(0,1fr)] sm:gap-y-3">
         <Label htmlFor="export-target-name">Name</Label>
         <Input
+          size="field"
           autoFocus
           id="export-target-name"
           value={name}
@@ -141,33 +136,37 @@ export const ExportTargetForm = ({
           placeholder="Destination name"
         />
         <span>Send via</span>
-        <Select
-          value={via}
-          onValueChange={(value) => {
+        <IconSegmentedControl
+          className="settings-segments grid-cols-2"
+          aria-label="Send via"
+          value={[via]}
+          onValueChange={([value]) => {
             if (!value) return;
             setVia(value);
             if (value === "Folder" && !output) setOutput("proof");
           }}
         >
-          <SelectTrigger aria-label="Send via">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value="Folder">Folder</SelectItem>
-            <SelectItem value="Command">Command</SelectItem>
-          </SelectPopup>
-        </Select>
+          <IconSegmentedControlItem value="Folder">
+            <FolderIcon />
+            Folder
+          </IconSegmentedControlItem>
+          <IconSegmentedControlItem value="Command">
+            <TerminalIcon />
+            Command
+          </IconSegmentedControlItem>
+        </IconSegmentedControl>
         {via === "Command" ? (
           <>
             <Label htmlFor="export-target-command">Command</Label>
             <Input
+              size="field"
               id="export-target-command"
               className="font-mono"
               value={command}
               placeholder='my-tool publish "{dir}"'
               onChange={(event) => setCommand(event.target.value)}
             />
-            <p className="text-muted-foreground col-start-2 text-(length:--chrome-text-sm)">
+            <p className="text-muted-foreground text-(length:--chrome-text-sm) sm:col-start-2">
               <code>{"{dir}"}</code> is the temporary folder containing the
               exported files.
             </p>
@@ -197,7 +196,7 @@ export const ExportTargetForm = ({
             </div>
           </>
         )}
-        <div className="col-span-2 my-1 border-t" />
+        <h3 className="mt-2 border-t pt-4 sm:col-span-2">Output</h3>
         <SendFormat
           output={output}
           setOutput={setOutput}
@@ -211,14 +210,23 @@ export const ExportTargetForm = ({
         </p>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
         {isEditing && onDelete ? (
           <Button
             disabled={isSubmitting}
             type="button"
-            onClick={handleDelete}
+            onClick={() =>
+              confirm({
+                label: "Delete",
+                title: "Delete " + initialTarget?.name + "?",
+                description:
+                  "This removes the destination from Send To. Previously exported files will stay where they are.",
+                proceed: handleDelete,
+              })
+            }
             size="chrome"
-            variant="destructive-soft"
+            variant="ghost"
+            className="text-destructive"
           >
             <DeleteIcon />
             Delete
@@ -236,7 +244,12 @@ export const ExportTargetForm = ({
           >
             Cancel
           </Button>
-          <Button disabled={isSubmitting} size="chrome" type="submit">
+          <Button
+            disabled={isSubmitting || !dirty}
+            className="min-w-16"
+            size="chrome"
+            type="submit"
+          >
             Save
           </Button>
         </div>

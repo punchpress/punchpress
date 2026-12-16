@@ -39,6 +39,7 @@ const StandaloneEditor = () => {
     <StudioSurface
       showCanvas={!isHome}
       colorScheme={themePreference?.theme}
+      className={"pp-selection-" + themePreference?.selectionColor}
       components={APP_COMPONENTS}
       editor={activeEditor}
     >

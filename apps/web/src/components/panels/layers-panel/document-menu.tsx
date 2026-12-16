@@ -2,6 +2,7 @@ import { useState } from "react";
 import { EditIcon } from "@/components/icons/editing";
 import { HomeIcon } from "@/components/icons/navigation";
 import { MenuGroup, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { useWindowEvent } from "@/platform/use-window-event";
 import type { PunchRecentDocument } from "@/platform/web-document-files";
 import { useWorkspace } from "@/workspace/use-workspace";
 import {
@@ -26,6 +27,23 @@ interface DocumentMenuProps {
 export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
   const { isHome, focusTab, roomEditor } = useWorkspace();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  useWindowEvent("keydown", (event) => {
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key === "," &&
+      !event.defaultPrevented
+    ) {
+      if (
+        !isSettingsOpen &&
+        document.querySelector('[role="dialog"],[role="alertdialog"]')
+      )
+        return;
+      event.preventDefault();
+      setIsSettingsOpen(true);
+    }
+  });
   const {
     clearRecentDocumentsSafely,
     openRecentDocumentSafely,

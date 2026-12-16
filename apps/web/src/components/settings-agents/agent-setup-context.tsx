@@ -1,25 +1,12 @@
-import type { DesktopAgentId } from "@punchpress/desktop-ipc";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { useAgentSetup } from "@/platform/agent/use-agent-setup";
 
-export type AgentsView =
-  | { kind: "list" }
-  | { kind: "agent"; agentId: DesktopAgentId }
-  | { kind: "other" };
-
-const useAgentsPanelState = () => {
-  const agentSetup = useAgentSetup();
-  const [view, setView] = useState<AgentsView>({ kind: "list" });
-
-  return { ...agentSetup, setView, view };
-};
-
 const AgentSetupContext = createContext<ReturnType<
-  typeof useAgentsPanelState
+  typeof useAgentSetup
 > | null>(null);
 
 export const AgentSetupProvider = ({ children }: { children: ReactNode }) => {
-  const panelState = useAgentsPanelState();
+  const panelState = useAgentSetup();
 
   return (
     <AgentSetupContext.Provider value={panelState}>

@@ -1,106 +1,121 @@
+import { useState } from "react";
+import { CheckIcon } from "@/components/icons/editing";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons/system";
-import { cn } from "@/lib/utils";
-import { SoundSettings } from "@/sound/sound-settings";
+import { Button } from "@/components/ui/button";
 import {
-  type ThemePreference,
-  useThemePreference,
-} from "@/theme/theme-provider";
+  IconSegmentedControl,
+  IconSegmentedControlItem,
+} from "@/components/ui/icon-segmented-control";
+import { ToggleGroup, Toggle } from "@/components/ui/toggle-group";
+import { setVolume, useVolume } from "@/sound/interface-audio";
+import { SoundSettings } from "@/sound/sound-settings";
+import { selectionColors, useThemePreference } from "@/theme/theme-provider";
+import { PreferenceLabel } from "./settings/preference-label";
+import { SettingsHeader } from "./settings/settings-header";
+import { ThemePreview } from "./settings/theme-preview";
 
-const THEME_OPTIONS: {
-  value: ThemePreference;
-  label: string;
-  description: string;
-  icon: typeof SunIcon;
-}[] = [
-  {
-    value: "light",
-    label: "Light",
-    description: "Clean and bright",
-    icon: SunIcon,
-  },
-  {
-    value: "dark",
-    label: "Dark",
-    description: "Easy on the eyes",
-    icon: MoonIcon,
-  },
-  {
-    value: "system",
-    label: "System",
-    description: "Match your OS",
-    icon: MonitorIcon,
-  },
-];
-
+const themes = [
+  ["system", "System", MonitorIcon],
+  ["light", "Light", SunIcon],
+  ["dark", "Dark", MoonIcon],
+] as const;
 export const SettingsDialogAppearancePanel = () => {
-  const themePreference = useThemePreference();
-
-  if (!themePreference) {
-    return null;
-  }
-
-  const { theme, setTheme } = themePreference;
-
+  const [preview, setPreview] = useState<
+    (typeof selectionColors)[number] | null
+  >(null);
+  const volume = useVolume();
+  const preferences = useThemePreference();
+  if (!preferences) return null;
+  const { theme, setTheme, selectionColor, setSelectionColor } = preferences;
   return (
     <>
-      <div className="space-y-1">
-        <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
-          Appearance
-        </h2>
-        <p className="text-muted-foreground text-(length:--chrome-text)">
-          Choose how PunchPress follows your preferred color theme.
-        </p>
-      </div>
-
-      <div className="space-y-(--section-title-gap)">
-        <h3 className="text-(length:--section-title-text) font-semibold tracking-(--section-title-tracking) text-(--section-title-color) [text-transform:var(--section-title-case)]">
-          Theme
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          {THEME_OPTIONS.map((option) => {
-            const isActive = theme === option.value;
-
-            return (
-              <button
-                className={cn(
-                  "group relative flex flex-col items-center gap-2 rounded-(--surface-radius) border px-3 py-3 text-center",
-                  isActive
-                    ? "border-primary bg-primary/5 dark:border-primary/50 dark:bg-primary/10 shadow-sm"
-                    : "bg-muted/50 hover:bg-muted dark:bg-muted/30 dark:hover:bg-muted/50 border-transparent"
-                )}
-                key={option.value}
-                onClick={() => setTheme(option.value)}
-                type="button"
-              >
-                <div
-                  className={cn(
-                    "flex size-7 items-center justify-center rounded-(--chrome-radius)",
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted-foreground/10 text-muted-foreground group-hover:bg-muted-foreground/15"
-                  )}
-                >
-                  <option.icon className="size-(--chrome-icon)" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span
-                    className={cn(
-                      "text-(length:--chrome-text) font-medium",
-                      isActive ? "text-primary" : "text-foreground"
-                    )}
-                  >
-                    {option.label}
-                  </span>
-                  <span className="text-muted-foreground text-(length:--chrome-text-sm)">
-                    {option.description}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+      <SettingsHeader
+        title="Appearance"
+        action={
+          (theme !== "system" || selectionColor !== "Blue" || volume !== 0) && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPreview(null);
+                setTheme("system");
+                setSelectionColor("Blue");
+                setVolume(0);
+              }}
+            >
+              Reset to defaults
+            </Button>
+          )
+        }
+      />
+      <div className="settings-appearance">
+        <ThemePreview color={preview ?? selectionColor} />
+        <div className="settings-row" data-setting="theme">
+          <PreferenceLabel
+            name="Theme"
+            changed={theme !== "system"}
+            reset={() => setTheme("system")}
+          />
+          <IconSegmentedControl
+            className="settings-segments grid-cols-3"
+            aria-label="Theme"
+            value={[theme]}
+            onValueChange={([value]) => {
+              const next = themes.find(([id]) => id === value);
+              if (next) setTheme(next[0]);
+            }}
+          >
+            {themes.map(([value, label, Icon]) => (
+              <IconSegmentedControlItem key={value} value={value}>
+                <Icon />
+                {label}
+              </IconSegmentedControlItem>
+            ))}
+          </IconSegmentedControl>
         </div>
+        <div className="settings-row" data-setting="selection">
+          <PreferenceLabel
+            name="Selection color"
+            changed={selectionColor !== "Blue"}
+            reset={() => setSelectionColor("Blue")}
+          />
+          <ToggleGroup
+            aria-label="Selection color"
+            value={[selectionColor]}
+            className="justify-between px-1"
+            onValueChange={([value]) => {
+              const next = selectionColors.find((color) => color === value);
+              if (next) setSelectionColor(next);
+            }}
+          >
+            {selectionColors.map((color) => (
+              <Toggle
+                size="icon-field"
+                value={color}
+                className={"settings-color pp-selection-" + color}
+
+                key={color}
+                aria-label={color}
+                title={color}
+
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setPreview(color);
+                }}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible"))
+                    setPreview(color);
+                }}
+                onBlur={() => setPreview(null)}
+              >
+                {selectionColor === color && (
+                  <CheckIcon strokeWidth={3} className="size-3.5" />
+                )}
+              </Toggle>
+            ))}
+          </ToggleGroup>
+        </div>
+        <SoundSettings />
       </div>
-      <SoundSettings />
     </>
   );
 };

@@ -10,7 +10,7 @@ const FIRST_PROMPTS = [
 
 export const FirstPromptStep = () => {
   return (
-    <SetupStep isDone={false} number={3} title="Run your first prompt">
+    <SetupStep isDone={false} number={2} title="Try a prompt">
       <SettingsGroup.Root>
         {FIRST_PROMPTS.map((prompt) => (
           <SettingsGroup.Row key={prompt}>

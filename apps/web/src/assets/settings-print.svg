@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+  <defs>
+    <clipPath id="disc"><circle cx="70" cy="70" r="68"/></clipPath>
+    <path id="fir" d="m0 0 5 13-2-1 4 9-3-1 5 10h-18l5-10-3 1 4-9-2 1Z"/>
+    <pattern id="ink" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><circle r=".45" fill="#451325" opacity=".28"/></pattern>
+  </defs>
+  <g clip-path="url(#disc)">
+    <path fill="#ffcb67" d="M0 0h140v140H0z"/>
+    <path fill="#ffa854" d="M0 29h140v80H0z"/>
+    <path fill="#ff784e" d="M0 41h140v70H0z"/>
+    <path fill="#f54951" d="M0 53h140v70H0z"/>
+    <circle cx="82" cy="42" r="22" fill="#fff6cf"/>
+    <path fill="#c93961" d="M0 66 35 41l16 15 8-5 22 17 28-23 31 24v71H0z"/>
+    <path fill="#763068" d="M0 47 29 62l6-6 14 12 11-4 18 11 33-17 6 4 23-18v96H0z"/>
+    <path fill="#372657" d="m0 57 57 22 31 2 52-20v79H0z"/>
+    <path fill="#ff8661" d="M17 81h105l-13 6 13 8-42 45H51z"/>
+    <path fill="#ffd27b" d="M54 82h49l-30 2 20 1-29 1 18-3zm-6 7h36l-16 2zm15 5h31l-30 2zm-10 4h27l-21 2zm11 6h23l-15 2z"/>
+    <g fill="#251e44">
+      <path d="M0 66q32 8 50 21l-20 2 41 22-11 3 80-34v60H0Z"/>
+      <use href="#fir" transform="translate(22 39) scale(1.9)"/>
+      <use href="#fir" transform="translate(39 62)"/>
+      <use href="#fir" transform="translate(49 74) scale(.76)"/>
+      <use href="#fir" transform="translate(116 45) scale(1.8)"/>
+      <use href="#fir" transform="translate(98 68) scale(1.1)"/>
+      <use href="#fir" transform="translate(86 83) scale(.68)"/>
+      <use href="#fir" transform="translate(129 53) scale(1.8)"/>
+    </g>
+    <path fill="none" stroke="#342142" stroke-width="1.6" stroke-linecap="round" d="M34 27q6 0 8 4 2-5 8-6m-4-6q4-1 6 2 1-3 5-4m-5 16q3-1 5 2 2-4 5-4"/>
+    <path fill="url(#ink)" d="M0 0h140v140H0z"/>
+  </g>
+</svg>

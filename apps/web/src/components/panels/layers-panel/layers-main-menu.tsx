@@ -139,6 +139,7 @@ export const LayersMainMenu = ({
             <MenuItem onClick={() => onOpenSettings(true)}>
               <SettingsIcon />
               Settings
+              <MenuShortcut>⌘,</MenuShortcut>
             </MenuItem>
             {update && <DesktopUpdateMenuItem update={update} />}
           </MenuGroup>

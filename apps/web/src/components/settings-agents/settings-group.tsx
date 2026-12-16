@@ -9,14 +9,7 @@ const Root = ({
   className?: string;
 }) => {
   return (
-    <div
-      className={cn(
-        "bg-muted/50 dark:bg-muted/30 rounded-(--surface-radius) px-3",
-        className
-      )}
-    >
-      {children}
-    </div>
+    <div className={cn("settings-list px-2.5", className)}>{children}</div>
   );
 };
 
@@ -30,7 +23,7 @@ const Row = ({
   return (
     <div
       className={cn(
-        "border-border/70 flex min-h-11 items-center gap-3 border-t py-2 first:border-t-0",
+        "border-border/70 flex min-h-9 items-center gap-3 border-t py-1.5 first:border-t-0",
         className
       )}
     >
@@ -46,7 +39,7 @@ const Text = ({ title, detail }: { title: ReactNode; detail?: ReactNode }) => {
         {title}
       </span>
       {detail ? (
-        <span className="text-muted-foreground text-(length:--chrome-text-sm)">
+        <span className="text-muted-foreground text-(length:--chrome-text-sm) wrap-anywhere">
           {detail}
         </span>
       ) : null}

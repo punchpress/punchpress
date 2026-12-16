@@ -1,14 +1,16 @@
 import type { DesktopExportTarget } from "@punchpress/desktop-ipc";
 import { useState } from "react";
-import { DeleteIcon, EditIcon, PlusIcon } from "@/components/icons/editing";
+import { FolderIcon } from "@/components/icons/documents";
+import { PlusIcon } from "@/components/icons/editing";
 import { TerminalIcon } from "@/components/icons/system";
-import { SettingsGroup } from "@/components/settings-agents/settings-group";
+import { SettingsActionRow } from "@/components/settings/settings-action-row";
+import { SettingsHeader } from "@/components/settings/settings-header";
 import { Button } from "@/components/ui/button";
 import { useExportTargets } from "@/platform/use-export-targets";
 import { ExportTargetForm } from "./export-target-form";
 
 type PanelView =
-  | { kind: "list" }
+  | { kind: "list"; focusId?: string | null }
   | { kind: "create" }
   | { kind: "edit"; targetId: string };
 
@@ -21,137 +23,87 @@ const formatIncludedOutputs = (target: DesktopExportTarget) => {
       vector: "SVG",
     }[target.output];
   const parts: string[] = [];
-  if (target.includeSvg) {
-    parts.push("SVG");
-  }
-  if (target.includePng) {
-    parts.push("PNG");
-  }
+  if (target.includeSvg) parts.push("SVG");
+  if (target.includePng) parts.push("PNG");
   return parts.join(" + ");
 };
 
 export const SettingsExportTargetsPanel = () => {
-  const { deleteTarget, saveTarget, targets } = useExportTargets();
+  const { deleteTarget, saveTarget, targets, isLoaded } = useExportTargets();
   const [view, setView] = useState<PanelView>({ kind: "list" });
-
-  if (view.kind === "create") {
+  const target =
+    view.kind === "edit"
+      ? targets.find((item) => item.id === view.targetId)
+      : null;
+  const close = (focusId: string | null = null) =>
+    setView({ kind: "list", focusId });
+  if (view.kind !== "list" && target !== undefined) {
+    const onBack = () => close(target?.id);
     return (
-      <ExportTargetForm
-        initialTarget={null}
-        onBack={() => setView({ kind: "list" })}
-        onSave={async (input) => {
-          await saveTarget(input);
-        }}
-      />
-    );
-  }
-
-  if (view.kind === "edit") {
-    const editingTarget =
-      targets.find((candidate) => candidate.id === view.targetId) ?? null;
-
-    if (editingTarget) {
-      return (
+      <>
+        <SettingsHeader
+          title={target ? "Edit " + target.name : "New destination"}
+          back={{ section: "Send To", onBack }}
+        />
         <ExportTargetForm
-          initialTarget={editingTarget}
-          onBack={() => setView({ kind: "list" })}
-          onDelete={async (targetId) => {
-            await deleteTarget(targetId);
+          initialTarget={target}
+          onBack={onBack}
+          onDelete={async (id) => {
+            await deleteTarget(id);
+            close();
           }}
           onSave={async (input) => {
-            await saveTarget(input);
+            const saved = await saveTarget(input);
+            close(
+              input.id ??
+                saved.find((item) => !targets.some((old) => old.id === item.id))
+                  ?.id
+            );
           }}
         />
-      );
-    }
+      </>
+    );
   }
-
+  const focusId = view.kind === "list" ? view.focusId : null;
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-foreground text-(length:--dialog-title-text) font-semibold">
-            Send To
-          </h2>
-          <p className="text-muted-foreground text-(length:--chrome-text)">
-            Send frames to a folder or command from the frame menu.
-          </p>
+      <SettingsHeader title="Send To" />
+      <div className="space-y-3 p-(--dialog-pad)">
+        <p className="text-muted-foreground">
+          Destinations appear in the Send To menu when you right-click a frame.
+        </p>
+        <div
+          data-setting="destinations"
+          className="flex items-center justify-between"
+        >
+          <h3>Destinations</h3>
+          <Button
+            autoFocus={focusId === null}
+            variant="outline"
+            onClick={() => setView({ kind: "create" })}
+          >
+            <PlusIcon /> Add destination
+          </Button>
         </div>
-        <Button onClick={() => setView({ kind: "create" })} size="chrome">
-          <PlusIcon />
-          Add destination
-        </Button>
-      </div>
-
-      {targets.length === 0 ? (
-        <SettingsGroup.Root>
-          <SettingsGroup.Row className="flex-col items-start gap-2 py-4">
-            <div className="text-foreground flex items-center gap-2">
-              <TerminalIcon className="size-4 opacity-70" />
-              <span className="text-(length:--chrome-text) font-medium">
-                No destinations yet
-              </span>
-            </div>
-            <p className="text-muted-foreground text-(length:--chrome-text-sm)">
-              Choose a folder or enter a command such as{" "}
-              <code className="text-foreground font-mono">
-                {'my-tool publish "{dir}"'}
-              </code>{" "}
-              to publish selected frames directly from the Frame context menu or
-              Export menu.
-            </p>
-          </SettingsGroup.Row>
-        </SettingsGroup.Root>
-      ) : (
-        <div className="space-y-2">
-          <SettingsGroup.SectionTitle>Destinations</SettingsGroup.SectionTitle>
-          <SettingsGroup.Root>
-            {targets.map((target) => (
-              <SettingsGroup.Row key={target.id}>
-                <SettingsGroup.Text
-                  detail={
-                    <span className="flex min-w-0 items-center gap-2">
-                      <code className="truncate font-mono">
-                        {target.folder ?? target.command}
-                      </code>
-                      <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
-                        {formatIncludedOutputs(target)}
-                      </span>
-                    </span>
-                  }
-                  title={target.name}
-                />
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    aria-label={`Edit ${target.name}`}
-                    onClick={() =>
-                      setView({ kind: "edit", targetId: target.id })
-                    }
-                    size="icon-chrome"
-                    title="Edit target"
-                    variant="ghost"
-                  >
-                    <EditIcon />
-                  </Button>
-                  <Button
-                    aria-label={`Delete ${target.name}`}
-                    onClick={() => {
-                      deleteTarget(target.id).catch((error) =>
-                        console.error(error)
-                      );
-                    }}
-                    size="icon-chrome"
-                    title="Delete target"
-                    variant="ghost"
-                  >
-                    <DeleteIcon />
-                  </Button>
-                </div>
-              </SettingsGroup.Row>
+        {isLoaded && (
+          <div className="settings-list">
+            {targets.length === 0 && (
+              <p className="text-muted-foreground p-3">No destinations yet.</p>
+            )}
+            {targets.map((item) => (
+              <SettingsActionRow
+                key={item.id}
+                icon={item.folder ? FolderIcon : TerminalIcon}
+                name={item.name}
+                summary={formatIncludedOutputs(item)}
+                autoFocus={focusId === item.id}
+                action="Edit"
+                onAction={() => setView({ kind: "edit", targetId: item.id })}
+              />
             ))}
-          </SettingsGroup.Root>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </>
   );
 };
