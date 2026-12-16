@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.23.1 - 2026-12-16
+
+- Drag a layer by its thumbnail or name and it stays under your pointer. The drop line shows where it will land, even below an open folder.
+- Selected layers now have a soft gray highlight. Double-click a name to edit it in place without shifting the rows around it.
+- Switch tabs, browse fonts and save large designs faster. Saving a .design file now reuses unchanged artwork.
+
 ## v0.23.0 - 2026-12-16
 
 - Resize the Layers panel and choose Compact, Standard or Gallery previews. Search inside closed folders and filter by layer type, visibility, lock, effects or masks.
