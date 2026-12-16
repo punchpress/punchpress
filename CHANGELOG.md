@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.21.0 - 2026-12-16
+
+- Press ⌘, to open Settings. Search for a preference to jump straight to it. Settings remembers your last section.
+- Preview selection colors on your artwork in Appearance. Reset one preference or restore all appearance defaults.
+- Choose Press keys in Shortcuts and type a shortcut to see which tool uses it.
+- Edit saved export sizes in Size presets. In Send To, choose a folder or command and what to send.
+- Copy a report from Diagnostics. Your artwork and text stay out of the report unless you choose Include document contents.
+
 ## v0.20.0 - 2026-12-16
 
 - ⌘E now merges selected layers or merges the active layer down. Use ⌥⇧⌘S to export.
