@@ -10,6 +10,9 @@ const getDesktopExportTargets = () => {
     : window.electron?.exportTargets;
 };
 
+export const chooseExportFolder = () =>
+  getDesktopExportTargets()?.chooseFolder();
+
 export const useExportTargets = () => {
   const [targets, setTargets] = useState<DesktopExportTarget[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);

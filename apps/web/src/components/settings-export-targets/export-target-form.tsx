@@ -16,6 +16,7 @@ import {
   SelectValue,
   SelectPopup,
 } from "@/components/ui/select";
+import { chooseExportFolder } from "@/platform/use-export-targets";
 import { SendFormat } from "./send-format";
 
 interface ExportTargetFormProps {
@@ -184,8 +185,7 @@ export const ExportTargetForm = ({
                 variant="outline"
                 onClick={async () => {
                   try {
-                    const path =
-                      await window.electron?.exportTargets.chooseFolder();
+                    const path = await chooseExportFolder();
                     if (path) setFolder(path);
                   } catch {
                     setError("Could not open the folder picker.");

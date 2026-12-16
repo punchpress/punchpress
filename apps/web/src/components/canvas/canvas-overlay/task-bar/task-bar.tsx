@@ -3,6 +3,7 @@ import { EffectsIcon } from "@/components/icons/color";
 import { TransformIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
+import { freeTransformShortcut } from "@/platform/free-transform-shortcut";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
 import {
@@ -67,11 +68,7 @@ const ActivePixelSelectionTaskBar = () => {
               <Button
                 variant="ghost"
                 size="toolbar"
-                title={
-                  window.electron?.versions
-                    ? "Free Transform (Cmd/Ctrl+T)"
-                    : "Free Transform (Cmd/Ctrl+Alt+T)"
-                }
+                title={freeTransformShortcut.title}
                 onClick={() => pixelSelection.edit.begin()}
               >
                 <TransformIcon /> Free Transform

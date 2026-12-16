@@ -6,6 +6,7 @@ import {
   closeEditorToast,
   showEditorToast,
 } from "@/components/ui/editor-toasts";
+import { freeTransformShortcut } from "@/platform/free-transform-shortcut";
 import { openModifySelectionDialog } from "./modify-selection-dialog-store";
 
 const hasPlane = (editor: Editor) => Boolean(editor.pixelSelection.getPlane());
@@ -41,8 +42,7 @@ export const SELECT_COMMANDS = [
     keywords: ["pixels", "resize", "rotate", "distort", "perspective"],
     label: "Free Transform",
     run: (editor: Editor) => editor.pixelSelection.edit.begin(),
-    shortcut:
-      typeof window !== "undefined" && window.electron?.versions ? "⌘T" : "⌥⌘T",
+    shortcut: freeTransformShortcut.keys,
   },
   {
     canRun: (editor: Editor) => editor.pixelSelection.edit.canAdjust,
