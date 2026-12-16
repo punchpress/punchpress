@@ -65,17 +65,6 @@ export type PathCommand =
   | { type: "Q"; x: number; x1: number; y: number; y1: number }
   | { type: "Z" };
 
-export interface HitRegionContourInput {
-  closed: boolean;
-  points?: readonly Point[];
-  segments?: readonly {
-    handleIn?: Point;
-    handleOut?: Point;
-    point: Point;
-    pointType?: string;
-  }[];
-}
-
 export interface PaintedHitRegion {
   contours: PathContour[];
   filled: boolean;

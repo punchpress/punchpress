@@ -83,31 +83,11 @@ const getTextFallbackHitRegions = (node: TextNodeDocument, bbox: Bounds) => {
       contours: [
         {
           closed: true,
-          segments: [
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: bbox.minX, y: bbox.minY },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: bbox.maxX, y: bbox.minY },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: bbox.maxX, y: bbox.maxY },
-              pointType: "corner",
-            },
-            {
-              handleIn: { x: 0, y: 0 },
-              handleOut: { x: 0, y: 0 },
-              point: { x: bbox.minX, y: bbox.maxY },
-              pointType: "corner",
-            },
+          points: [
+            { x: bbox.minX, y: bbox.minY },
+            { x: bbox.maxX, y: bbox.minY },
+            { x: bbox.maxX, y: bbox.maxY },
+            { x: bbox.minX, y: bbox.maxY },
           ],
         },
       ],

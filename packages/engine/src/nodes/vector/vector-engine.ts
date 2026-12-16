@@ -1,6 +1,6 @@
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance";
-import type { Bounds, PathCommand } from "../primitives/geometry-types";
+import type { PathCommand } from "../primitives/geometry-types";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
@@ -11,6 +11,8 @@ import type {
   LegacyVectorNodeInput,
   VectorContourWithStyle,
 } from "./vector-types";
+
+const VECTOR_FLATNESS = 1.5;
 
 const formatCoordinate = (value: number) => {
   const roundedValue = Math.round(value * 1000) / 1000;
@@ -81,7 +83,7 @@ export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
   });
 
   const flattenedContours = paths.flatMap((path) => {
-    return commandsToContours(path.commands, 1.5);
+    return commandsToContours(path.commands, VECTOR_FLATNESS);
   });
   const strokeInset = visibleContours.reduce((maxStrokeInset, contour) => {
     return Math.max(maxStrokeInset, getContourStyle(contour).outsideReach);
@@ -111,7 +113,7 @@ export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
   };
   const hitRegions = paths.map((path) =>
     createPaintedHitRegion({
-      contours: commandsToContours(path.commands, 1.5),
+      contours: commandsToContours(path.commands, VECTOR_FLATNESS),
       fill: path.fill,
       fillRule: path.fillRule,
       insideReach: path.insideReach,
@@ -140,12 +142,5 @@ export const buildVectorNodeGeometry = (node: LegacyVectorNodeInput) => {
   });
 };
 
-export const getContoursPaintBox = (
-  contours: readonly VectorContourDocument[]
-): Bounds | null => {
-  const points = contours.flatMap((contour) => {
-    return commandsToContours(getVectorContourCommands(contour), 1.5);
-  });
-
-  return points.length > 0 ? getBounds(points) : null;
-};
+export const flattenVectorContour = (contour: VectorContourDocument) =>
+  commandsToContours(getVectorContourCommands(contour), VECTOR_FLATNESS);

@@ -17,13 +17,14 @@ import {
   applyPaintStyleToHitRegions,
   inflateGeometryBounds,
 } from "../primitives/paint-geometry";
-import { getContoursPaintBox } from "../vector/vector-engine";
+import { flattenVectorContour } from "../vector/vector-engine";
 import { createDefaultShapeNode } from "./model";
 import {
   buildShapeNodePath,
   getShapeCornerCurveSegments,
   getShapeEditablePathContours,
   getShapeNodeBounds,
+  getShapeRenderedPathContours,
   supportsShapeEditablePath,
 } from "./shape-engine";
 
@@ -47,12 +48,14 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
 
   buildGeometry: (node) => {
     const bbox = getShapeNodeBounds(node, 0);
-    const contours = getShapeEditablePathContours(node) || [];
+    const contours = (getShapeRenderedPathContours(node) ?? []).flatMap(
+      flattenVectorContour
+    );
 
     return withNodeGeometryBehavior({
       bbox,
       guide: null,
-      paintBox: getContoursPaintBox(contours),
+      paintBox: bbox,
       hitRegions: [
         createPaintedHitRegion({
           contours,

@@ -11,6 +11,9 @@ Shape nodes are live parametric vector objects (`polygon`, `ellipse`, `star`)
 that keep high-level controls until a topology or bezier edit requires freeform
 path artwork. Rectangles are 4-corner polygons.
 
+When shapes overlap, clicks follow the painted curve of an ellipse or rounded
+corner. Clicking through a cutaway corner selects the visible artwork behind it.
+
 ## Shape Tool Placement
 
 - Click placement creates ergonomic whole-number starter dimensions; drag

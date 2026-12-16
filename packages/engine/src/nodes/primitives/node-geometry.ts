@@ -1,6 +1,5 @@
 import type {
   BoundsEdges,
-  HitRegionContourInput,
   HitTestableGeometryBase,
   HitTestOptions,
   PaintedHitRegion,
@@ -21,7 +20,7 @@ export const createPaintedHitRegion = ({
   stroke = null,
   strokeWidth = 0,
 }: {
-  contours: readonly HitRegionContourInput[] | null | undefined;
+  contours: readonly PathContour[];
   fill?: string | null;
   fillRule?: string;
   insideReach?: number | null;
@@ -34,11 +33,9 @@ export const createPaintedHitRegion = ({
   const strokeOutsideReach = outsideReach ?? strokeWidth / 2;
 
   return {
-    contours: (contours || []).map((contour) => ({
+    contours: contours.map((contour) => ({
       closed: contour.closed,
-      points: contour.points
-        ? [...contour.points]
-        : contour.segments?.map((segment) => segment.point) || [],
+      points: [...contour.points],
     })),
     filled: Boolean(fill && fill !== "none"),
     fillRule,
