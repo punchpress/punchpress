@@ -3,33 +3,42 @@ interface Rect {
   width: number;
   x: number;
   y: number;
+  planeTop: number;
+  planeBottom: number;
 }
 interface Size {
   height: number;
   width: number;
 }
 
-const GAP = 8;
-const MARGIN = 8;
-
 export const getTaskBarPosition = (rect: Rect, host: Size, bar: Size) => {
-  const below = rect.y + rect.height + GAP;
-  const above = rect.y - GAP - bar.height;
-  const fitsBelow = below + bar.height + MARGIN <= host.height;
-
+  const top = 56,
+    bottom = host.height - 78 - bar.height;
+  const left = Math.min(278, host.width * 0.23),
+    right = host.width - Math.min(264, host.width * 0.25) - bar.width;
+  const gap = rect.planeBottom - rect.planeTop < 64 ? 36 : 14;
+  const below = rect.y + rect.height + gap;
+  const above = rect.y - gap - bar.height;
+  const candidates = [
+    Math.max(Math.min(rect.planeBottom + gap, bottom), below),
+    Math.min(Math.max(rect.planeTop - gap - bar.height, top), above),
+  ].filter(
+    (y) =>
+      y >= top &&
+      y <= bottom &&
+      (y >= rect.planeBottom - gap || y + bar.height <= rect.planeTop + gap)
+  );
+  const distance = (y: number) =>
+    Math.min(Math.abs(y - below), Math.abs(y - above));
+  const nearest = candidates.sort((a, b) => distance(a) - distance(b))[0];
+  const y = nearest ?? (below <= bottom || above < top ? below : above);
   return {
-    left: clamp(
-      rect.x + rect.width / 2 - bar.width / 2,
-      MARGIN,
-      host.width - MARGIN - bar.width
-    ),
-    top: clamp(
-      fitsBelow || above < MARGIN ? below : above,
-      MARGIN,
-      host.height - MARGIN - bar.height
-    ),
+    left:
+      right < left
+        ? (host.width - bar.width) / 2
+        : clamp(rect.x + (rect.width - bar.width) / 2, left, right),
+    top: clamp(y, top, bottom),
   };
 };
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, value));
+const clamp = (n: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, n));

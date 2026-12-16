@@ -8,6 +8,7 @@ export const TOOL_DEFINITIONS = [
   { id: "pen", kbd: "p", label: "Pen" },
   { id: "shape", kbd: "r", label: "Shape" },
   { id: "text", kbd: "t", label: "Text" },
+  { id: "bucket", kbd: "g", label: "Paint Bucket" },
   { id: "brush", kbd: "b", label: "Brush" },
   { id: "eraser", kbd: "e", label: "Eraser" },
   { id: "comment", kbd: "c", label: "Comment" },

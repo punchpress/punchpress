@@ -4,6 +4,7 @@ import type { RasterPoint } from "../contracts";
 import { ColorRangeSession } from "./color-range-session";
 import { contoursToSvgPath, traceMaskContours } from "./contour";
 import { combineMasks, masksEqual, type SelectionMask } from "./mask";
+import { PixelEdit } from "./pixel-edit";
 import { PixelSelectionQuickMask } from "./pixel-selection-quick-mask";
 import {
   EMPTY_PIXEL_SELECTION_STATE,
@@ -24,6 +25,7 @@ import {
 import { isPixelSelectionTool } from "./selection-tool-settings";
 
 export class PixelSelectionCore {
+  readonly edit: PixelEdit;
   readonly colorRange: ColorRangeSession;
   private readonly contourPaths = new WeakMap<PixelSelection, string>();
   protected readonly editor: Editor;
@@ -35,10 +37,12 @@ export class PixelSelectionCore {
 
   constructor(editor: Editor, colorRangeSampler: Tool | null = null) {
     this.editor = editor;
+    this.edit = new PixelEdit(editor);
     this.colorRange = new ColorRangeSession(editor, colorRangeSampler);
     this.quickMask = new PixelSelectionQuickMask(editor);
     this.transform = new PixelSelectionTransform(editor);
     editor.sessionStore.subscribe((next, previous) => {
+      this.edit.sync();
       if (next.nodes !== previous.nodes) {
         this.dropOrphans();
       }
@@ -82,6 +86,8 @@ export class PixelSelectionCore {
 
   get capturesCanvasPresses() {
     return Boolean(
+      this.edit.active ||
+      this.editor.tools.active === "bucket" ||
       this.transform.session ||
       this.colorRange.state ||
       isPixelSelectionTool(this.editor.tools.active)
@@ -90,6 +96,7 @@ export class PixelSelectionCore {
 
   get isModal() {
     return Boolean(
+      this.edit.active ||
       this.editor.raster.cropSession ||
       this.colorRange.state ||
       this.transform.session
@@ -127,6 +134,9 @@ export class PixelSelectionCore {
   }
 
   getContourPath(): string | null {
+    const edit = this.edit.session;
+    if (edit?.quad)
+      return edit.mask ? contoursToSvgPath(traceMaskContours(edit.mask)) : null;
     const current = this.getMask() ? this.state.current : null;
 
     if (!current) {
@@ -212,21 +222,8 @@ export class PixelSelectionCore {
     );
   }
 
-  deselectInStep(reselect?: SelectionMask | null) {
-    const before = this.state;
-    const previous =
-      before.current && reselect !== undefined
-        ? reselect && this.toSelection(before.current.planeId, reselect)
-        : before.current;
-    const after = before.current
-      ? { ...before, current: null, previous }
-      : before;
-
-    this.apply(after);
-    return { redo: () => this.apply(after), undo: () => this.apply(before) };
-  }
-
   reset() {
+    this.edit.cancel();
     this.colorRange.close();
     this.state = EMPTY_PIXEL_SELECTION_STATE;
     this.preview = null;
@@ -266,6 +263,7 @@ export class PixelSelectionCore {
   protected apply(state: PixelSelectionState) {
     this.state = state;
     this.transform.sync();
+    this.edit.sync();
 
     if (!state.quickMask) {
       this.quickMask.reset();

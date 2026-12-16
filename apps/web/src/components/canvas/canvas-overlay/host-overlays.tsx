@@ -1,3 +1,4 @@
+import { useEditorSurfaceValue } from "@/editor-react/use-editor-surface-value";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { useViewportChangeRevision } from "../../../editor-react/use-viewport-change-revision";
@@ -21,17 +22,23 @@ export const CanvasHostOverlays = () => {
   );
   const viewportRevision = useViewportChangeRevision();
 
+  const pixels = useEditorSurfaceValue(
+    (editor) =>
+      editor.pixelSelection.isActive || editor.pixelSelection.edit.active
+  );
   return (
     <>
       {isRasterCropping ? null : (
         <>
           <CanvasSelectionMarquee />
-          {SelectionToolbar ? <SelectionToolbar /> : null}
+          {!pixels && SelectionToolbar ? <SelectionToolbar /> : null}
           <PixelSelectionTaskBar />
           <CanvasTextPathGuides viewportRevision={viewportRevision} />
           <CanvasMultiVectorEditor viewportRevision={viewportRevision} />
           <CanvasVectorEditor viewportRevision={viewportRevision} />
-          <CanvasSelectionForeground viewportRevision={viewportRevision} />
+          {!pixels && (
+            <CanvasSelectionForeground viewportRevision={viewportRevision} />
+          )}
         </>
       )}
       <CommentsOverlay />

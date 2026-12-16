@@ -34,6 +34,46 @@ const modify = <Id extends string>(
 
 export const SELECT_COMMANDS = [
   {
+    canRun: (editor: Editor) => editor.pixelSelection.edit.canTransform,
+    group: "Edit",
+    icon: CropIcon,
+    id: "edit.transform",
+    keywords: ["pixels", "resize", "rotate", "distort", "perspective"],
+    label: "Free Transform",
+    run: (editor: Editor) => editor.pixelSelection.edit.begin(),
+    shortcut:
+      typeof window !== "undefined" && window.electron?.versions ? "⌘T" : "⌥⌘T",
+  },
+  {
+    canRun: (editor: Editor) => editor.pixelSelection.edit.canAdjust,
+    group: "Image",
+    icon: PipetteIcon,
+    id: "image.brightness",
+    keywords: ["adjust", "pixels", "color"],
+    label: "Brightness / Contrast…",
+    run: (editor: Editor) =>
+      editor.pixelSelection.edit.begin("Brightness / Contrast"),
+  },
+  {
+    canRun: (editor: Editor) => editor.pixelSelection.edit.canAdjust,
+    group: "Image",
+    icon: PipetteIcon,
+    id: "image.hue",
+    keywords: ["adjust", "pixels", "color"],
+    label: "Hue / Saturation…",
+    run: (editor: Editor) =>
+      editor.pixelSelection.edit.begin("Hue / Saturation"),
+  },
+  {
+    canRun: (editor: Editor) => editor.pixelSelection.edit.canAdjust,
+    group: "Image",
+    icon: PipetteIcon,
+    id: "image.levels",
+    keywords: ["adjust", "pixels", "color"],
+    label: "Levels…",
+    run: (editor: Editor) => editor.pixelSelection.edit.begin("Levels"),
+  },
+  {
     canRun: hasPlane,
     id: "select.all",
     keywords: ["select", "all", "pixels"],

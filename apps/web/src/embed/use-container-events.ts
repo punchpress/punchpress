@@ -31,6 +31,7 @@ export const useContainerEvents = (
       }
     };
     const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Alt") editor.pixelSelection.paint.setSampling(false);
       for (const handler of keyUpHandlers) {
         handler(event);
       }

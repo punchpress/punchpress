@@ -2,6 +2,11 @@ import type { RasterSurfaceResolver } from "@punchpress/engine";
 import type { Canvas2dRasterPresentation } from "./canvas2d-raster-display";
 import type { Canvas2dRasterSurface } from "./canvas2d-raster-surface";
 
+export interface PendingSurface {
+  authoritative: boolean;
+  key: string;
+  promise: Promise<Canvas2dRasterPresentation>;
+}
 export interface RasterBox {
   height: number;
   width: number;

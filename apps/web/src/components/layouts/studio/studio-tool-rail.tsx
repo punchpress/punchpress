@@ -47,6 +47,7 @@ export const ToolDock = () => {
       <RailToolGroup items={shapes} />
       <RailToolGroup items={tools("brush")} />
       <RailToolGroup items={tools("eraser")} />
+      <RailToolGroup items={tools("bucket")} />
       <Button
         aria-label="Add artboard"
         onClick={() => addArtboardToCurrentView(editor)}

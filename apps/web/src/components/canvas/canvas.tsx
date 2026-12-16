@@ -51,6 +51,7 @@ import {
 } from "./use-canvas-pen-hover";
 import { useCanvasViewer } from "./use-canvas-viewer";
 import { useCanvasZoomRaster } from "./use-canvas-zoom-raster";
+import { usePixelCursor } from "./use-pixel-cursor";
 
 const CANVAS_STAGE_MARGIN = 80_000;
 
@@ -76,6 +77,7 @@ export const Canvas = () => {
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
     useCanvasViewer(hostRef);
   useCanvasZoomRaster(hostElement);
+  const pixelCursor = usePixelCursor(hostElement);
   const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({
     activeTool,
@@ -210,6 +212,7 @@ export const Canvas = () => {
           spacePressed || activeTool === "hand" ? "true" : undefined
         }
         data-tool={activeTool}
+        data-pixel-cursor={pixelCursor ? "true" : undefined}
         onDoubleClickCapture={(event) => {
           if (
             activeTool === "comment" ||
@@ -234,7 +237,10 @@ export const Canvas = () => {
         }}
         onWheelCapture={handleWheel}
         ref={handleHostRef}
-        style={getCanvasCursorStyle()}
+        style={{
+          ...getCanvasCursorStyle(),
+          ...{ "--pixel-cursor": pixelCursor },
+        }}
       >
         <InfiniteViewer
           className="canvas-surface relative z-[1] h-full w-full"

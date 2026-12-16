@@ -52,6 +52,10 @@ describe("desktop native menu state", () => {
 
     expect(getPixelSelectionCommandState(editor)).toEqual({
       "edit.fill": false,
+      "edit.transform": false,
+      "image.brightness": false,
+      "image.hue": false,
+      "image.levels": false,
       "image.crop": false,
       "select.all": false,
       "select.color-range": false,

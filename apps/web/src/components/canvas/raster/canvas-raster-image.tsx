@@ -57,8 +57,12 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
   const editor = useEditor();
   const activeClipId = useId();
   const residentSurface = useResidentRasterSurface(props);
-  const activePresentationViewport = useEditorSurfaceValue((activeEditor) =>
-    activeEditor.rasterStrokeRuntime.getActivePresentationViewport(props.nodeId)
+  const activePresentationViewport = useEditorSurfaceValue(
+    (activeEditor) =>
+      activeEditor.pixelSelection.edit.viewport(props.nodeId) ??
+      activeEditor.rasterStrokeRuntime.getActivePresentationViewport(
+        props.nodeId
+      )
   );
   const committedVisibleBounds = {
     height: props.height,

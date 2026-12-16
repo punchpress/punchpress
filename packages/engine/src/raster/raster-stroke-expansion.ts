@@ -86,6 +86,8 @@ export const expandFrameRasterToBounds = (
 
   const nextNode: ImageNodeDocument = {
     ...beforeNode,
+    baseHeight: beforeNode.baseHeight ?? beforeNode.height,
+    baseWidth: beforeNode.baseWidth ?? beforeNode.width,
     height: maxY - minY,
     width: maxX - minX,
   };

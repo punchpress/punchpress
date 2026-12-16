@@ -8,6 +8,7 @@ import { Menu, type MenuItemConstructorOptions } from "electron";
 import { buildObjectSubmenu } from "./object-menu.js";
 import {
   buildFillMenuItem,
+  buildPixelSelectionItem,
   buildImageSubmenu,
   buildSelectSubmenu,
 } from "./pixel-selection-menus.js";
@@ -180,6 +181,11 @@ export const installApplicationMenu = async ({
         },
         { type: "separator" },
         buildFillMenuItem(appMenuState, sendEditorCommand),
+        buildPixelSelectionItem(
+          ["edit.transform", "Free Transform", "CmdOrCtrl+T"],
+          appMenuState,
+          sendEditorCommand
+        ),
       ],
     },
     {

@@ -1,5 +1,6 @@
 import { measurePerf, PERF_SPANS } from "@punchpress/engine";
 import { createCanvas2dBrushTipCache } from "./brush-tip-cache";
+import { pixelPreview } from "./canvas2d-pixel-preview";
 import { createCanvas2dPlanePixels } from "./canvas2d-plane-pixels";
 import { createCanvas2dPngCodec } from "./canvas2d-png-codec";
 import {
@@ -16,6 +17,7 @@ import type {
   CreateSurfaceRecordInput,
   SurfaceRecord,
   RasterBox,
+  PendingSurface,
 } from "./canvas2d-raster-runtime-types";
 import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
 import { getSurfaceKey, prepareSurface } from "./canvas2d-surface-lifecycle";
@@ -29,15 +31,9 @@ export const createCanvas2dRasterRuntime = (
   capabilities: Canvas2dRasterCapabilities = browserCanvas2dCapabilities
 ): Canvas2dRasterRuntime => {
   const brushTipCache = createCanvas2dBrushTipCache(capabilities);
+  const previews = new Map<string, Canvas2dRasterPresentation>();
   const records = new Map<string, SurfaceRecord>();
-  const pending = new Map<
-    string,
-    {
-      authoritative: boolean;
-      key: string;
-      promise: Promise<Canvas2dRasterPresentation>;
-    }
-  >();
+  const pending = new Map<string, PendingSurface>();
   const listeners = new Set<() => void>();
   const presentationListeners = new Map<string, Set<() => void>>();
   const resampleVersions = new Map<string, number>();
@@ -204,7 +200,15 @@ export const createCanvas2dRasterRuntime = (
         record.source === src
       );
     },
-    getPresentation: (targetId) => records.get(targetId)?.presentation || null,
+    getPresentation: (targetId) =>
+      previews.get(targetId) ?? records.get(targetId)?.presentation ?? null,
+    previewSurfacePixels: pixelPreview({
+      records,
+      previews,
+      capabilities,
+      notify,
+      notifyPresentation,
+    }),
     getSurfaceGeometry: (targetId, sourceBounds) => {
       const presentation = records.get(targetId)?.presentation;
 
@@ -235,6 +239,7 @@ export const createCanvas2dRasterRuntime = (
       }
     },
     resetSurfaces: () => {
+      previews.clear();
       records.clear();
       pending.clear();
       resampleVersions.clear();

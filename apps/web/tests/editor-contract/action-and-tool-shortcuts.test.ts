@@ -153,6 +153,7 @@ describe("action and tool shortcuts", () => {
       ["pen", "pen"],
       ["shape", "shape"],
       ["text", "text"],
+      ["bucket", "bucket"],
       ["brush", "brush"],
       ["eraser", "eraser"],
       ["comment", "comment"],

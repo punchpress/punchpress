@@ -110,6 +110,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
     let active = true;
 
     const isEditorTarget = (event: ClipboardEvent) =>
+      !editor.pixelSelection.edit.active &&
       editor.getIsFocused() &&
       !(
         editor.tools.textEditing.nodeId ||
@@ -150,6 +151,7 @@ export const useEditorClipboardEvents = (editor: Editor) => {
 
     const handlePaste = (event: ClipboardEvent) => {
       if (
+        editor.pixelSelection.edit.active ||
         !editor.getIsFocused() ||
         editor.tools.textEditing.nodeId ||
         shouldIgnoreGlobalShortcutTarget(event.target) ||

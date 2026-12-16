@@ -28,6 +28,29 @@ export class PixelSelectionOperations extends PixelSelectionCore {
     return this.selectShape(rasterizePolygon, points, options);
   }
 
+  replaceInStep(planeId: string, mask: SelectionMask | null) {
+    const before = this.state;
+    const after = {
+      ...before,
+      current: mask ? this.toSelection(planeId, mask) : null,
+    };
+    this.apply(after);
+    return { redo: () => this.apply(after), undo: () => this.apply(before) };
+  }
+  deselectInStep(reselect?: SelectionMask | null) {
+    const before = this.state;
+    const previous =
+      before.current && reselect !== undefined
+        ? reselect && this.toSelection(before.current.planeId, reselect)
+        : before.current;
+    const after = before.current
+      ? { ...before, current: null, previous }
+      : before;
+
+    this.apply(after);
+    return { redo: () => this.apply(after), undo: () => this.apply(before) };
+  }
+
   selectAll() {
     const plane = this.getPlane();
 

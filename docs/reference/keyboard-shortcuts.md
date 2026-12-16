@@ -26,6 +26,23 @@ read_when:
 
 Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
+## Pixels and painting
+
+| Shortcut                  | Action                                                               |
+| ------------------------- | -------------------------------------------------------------------- |
+| V, drag inside selection  | Move selected pixels. Hold Option/Alt to duplicate onto a new layer. |
+| Cmd/Ctrl+T                | Free Transform on selected pixels in the desktop app                 |
+| Cmd/Ctrl+Option/Alt+T     | Free Transform in browsers that reserve Cmd/Ctrl+T for tabs          |
+| Shift / Option or Alt     | Toggle proportional corner scaling / scale around the origin         |
+| Cmd/Ctrl + corner         | Distort. Add Shift and Option/Alt for perspective.                   |
+| Drag outside / Shift      | Rotate / snap to 15°                                                 |
+| Enter / Escape            | Apply / cancel a transform or adjustment outside a field             |
+| Cmd/Ctrl+C, X, V          | Copy, cut and paste a selection as transparent PNG                   |
+| Shift+click               | Draw from the previous Brush or Eraser endpoint                      |
+| Hold Option/Alt and click | Sample color with Brush, Eraser or Paint Bucket                      |
+| X / D                     | Swap foreground and background / reset to black and white            |
+| G                         | Paint Bucket                                                         |
+
 ## Document
 
 | Shortcut               | Action  |

@@ -1,5 +1,6 @@
 import type { Editor, ToolId } from "@punchpress/engine";
 import { useLayoutEffect, useRef } from "react";
+import { useEditorSurfaceValue } from "@/editor-react/use-editor-surface-value";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useLiveViewportPresentation } from "../../editor-react/use-editor-viewport-presentation";
@@ -94,8 +95,11 @@ export const CanvasBrushCursor = ({
 }: {
   hostElement: HTMLDivElement | null;
 }) => {
-  const isActive = useEditorValue((_, state) =>
-    hasBrushCursor(state.activeTool)
+  const isActive = useEditorSurfaceValue(
+    (e, state) =>
+      !e.pixelSelection.paint.sampling &&
+      !e.pixelSelection.edit.active &&
+      hasBrushCursor(state.activeTool)
   );
   const restingPointerRef = useRef<RestingPointer | null>(null);
 

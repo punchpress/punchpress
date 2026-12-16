@@ -10,11 +10,14 @@ import {
 import {
   BoltIcon,
   BucketIcon,
+  ContrastIcon,
+  LevelsIcon,
   EffectsIcon,
   PaletteIcon,
   SwatchesIcon,
 } from "@/components/icons/color";
 import { ImageIcon } from "@/components/icons/documents";
+import { TransformIcon } from "@/components/icons/editing";
 import { LayersIcon, MaskIcon } from "@/components/icons/layers";
 import { AnchorIcon, CurveIcon, ShapesIcon } from "@/components/icons/paths";
 import { TextCircleIcon } from "@/components/icons/type";
@@ -40,6 +43,11 @@ export const SectionLookProvider = ({
 export const useSectionLook = () => useContext(SectionLookContext);
 
 export const SECTION_ICONS = {
+  "Brightness / Contrast": ContrastIcon,
+  "Hue / Saturation": PaletteIcon,
+  Levels: LevelsIcon,
+  "Paint Bucket": BucketIcon,
+  "Free Transform": TransformIcon,
   Appearance: PaletteIcon,
   Brush: BrushIcon,
   Dynamics: BoltIcon,

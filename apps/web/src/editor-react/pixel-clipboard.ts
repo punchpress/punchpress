@@ -19,12 +19,7 @@ export const writePixelClipboard = (
 
   const cut = kind === "cut" ? editor.pixelSelection.cut() : null;
   const content = Promise.resolve(
-    cut
-      ? cut.then(
-          (result: { commit: () => void; content: unknown } | null) =>
-            result?.content
-        )
-      : editor.pixelSelection.copy()
+    cut ? cut.then((result) => result?.content) : editor.pixelSelection.copy()
   ).then((payload) => {
     if (!payload) {
       throw new Error("Nothing to copy.");
@@ -33,6 +28,9 @@ export const writePixelClipboard = (
     return payload;
   });
   const item = new ClipboardItem({
+    "image/png": content.then(async (payload) =>
+      (await fetch(payload.nodes[0].src)).blob()
+    ),
     "text/html": content.then(
       (payload) => new Blob([toHtml(payload)], { type: "text/html" })
     ),
@@ -41,11 +39,7 @@ export const writePixelClipboard = (
 
   navigator.clipboard
     .write([item])
-    .then(() =>
-      cut?.then((result: { commit: () => void; content: unknown } | null) =>
-        result?.commit()
-      )
-    )
+    .then(() => cut?.then((result) => result?.commit()))
     .catch((error) => {
       console.error(error);
       showEditorToast(editor, {

@@ -163,12 +163,22 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
     targetId: string;
   }) => Promise<RasterHistoryPatch | null>;
   resolveSurface: (target: Readonly<RasterTarget>) => RasterSurface | null;
+  previewSurfacePixels?: (
+    id: string,
+    data: Uint8ClampedArray | null,
+    extension?: {
+      bounds: RasterRect;
+      sourceBounds: RasterRect;
+      pixelSize: RasterPixelSize;
+    }
+  ) => void;
   readSurfacePixels?: (
     targetId: string
   ) => { data: Uint8ClampedArray; height: number; width: number } | null;
   writeSurfacePixels?: (
     targetId: string,
-    data: Uint8ClampedArray
+    data: Uint8ClampedArray,
+    destination?: { matrix: RasterMatrix; rect: RasterRect }
   ) => RasterHistoryPatch | null;
 };
 

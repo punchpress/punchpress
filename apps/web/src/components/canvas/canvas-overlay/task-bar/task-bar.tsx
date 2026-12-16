@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { EffectsIcon } from "@/components/icons/color";
+import { TransformIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { Toolbar, ToolbarSeparator } from "@/components/ui/toolbar";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -9,6 +10,7 @@ import {
   runSelectCommand,
 } from "../../../pixel-selection/select-commands";
 import { GenerativeFillPrompt } from "./generative-fill-prompt";
+import { TransformBar } from "./transform-bar";
 import { useGenerativeFill } from "./use-generative-fill";
 import { useTaskBarLayout } from "./use-task-bar-layout";
 
@@ -25,11 +27,25 @@ const ActivePixelSelectionTaskBar = () => {
   const { barRef, isMeasured, position } = useTaskBarLayout();
   const generativeFill = useGenerativeFill();
 
+  const mode = useEditorSurfaceValue(
+    (e) => e.pixelSelection.edit.session?.mode
+  );
   if (!position) {
     return null;
   }
 
   const { pixelSelection } = editor;
+  if (mode === "Free Transform")
+    return (
+      <div
+        className="pointer-events-auto absolute z-30"
+        data-pixel-selection-transform-controls=""
+        ref={barRef}
+        style={{ ...position, visibility: isMeasured ? undefined : "hidden" }}
+      >
+        <TransformBar />
+      </div>
+    );
   const canSelectSubject = canRunSelectCommand(editor, "select.subject");
 
   return (
@@ -47,6 +63,20 @@ const ActivePixelSelectionTaskBar = () => {
       <Toolbar>
         {generativeFill.state.phase === "closed" ? (
           <>
+            {pixelSelection.edit.canTransform && (
+              <Button
+                variant="ghost"
+                size="toolbar"
+                title={
+                  window.electron?.versions
+                    ? "Free Transform (Cmd/Ctrl+T)"
+                    : "Free Transform (Cmd/Ctrl+Alt+T)"
+                }
+                onClick={() => pixelSelection.edit.begin()}
+              >
+                <TransformIcon /> Free Transform
+              </Button>
+            )}
             {canSelectSubject ? (
               <TaskBarButton
                 onClick={() => runSelectCommand(editor, "select.subject")}

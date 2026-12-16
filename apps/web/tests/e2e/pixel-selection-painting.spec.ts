@@ -193,6 +193,91 @@ test(
   }
 );
 
+test(
+  "Free Transform keeps an elliptical cutout live through preview, apply, undo and reopen",
+  { tag: ["@raster", "@selection"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page, "#dd4422");
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("Raster missing");
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__.pixelSelection.selectEllipse({
+        x: 16,
+        y: 24,
+        width: 80,
+        height: 80,
+      })
+    );
+    await page
+      .getByRole("button", { name: "Free Transform", exact: true })
+      .click();
+    await expect(page.getByTestId("free-transform")).toBeVisible();
+    const start = { x: box.x + 36, y: box.y + 64 };
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 120, start.y, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(() => sampleAlpha(canvas, { x: 56, y: 64 })).toBe(0);
+    expect(await sampleAlpha(canvas, { x: 17, y: 25 })).toBe(255);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => sampleAlpha(canvas, { x: 56, y: 64 })).toBe(255);
+    await page.keyboard.press("Control+Alt+t");
+    await expect(page.getByTestId("free-transform")).toBeVisible();
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 120, start.y, { steps: 6 });
+    await page.mouse.up();
+    await page.keyboard.press("Enter");
+    const selectionX = () =>
+      page.evaluate(
+        () => window.__PUNCHPRESS_EDITOR__.pixelSelection.getMask()?.rect.x
+      );
+    await expect.poll(selectionX).toBe(136);
+    await page.keyboard.press("Control+z");
+    expect(await selectionX()).toBe(16);
+    expect(await sampleAlpha(canvas, { x: 56, y: 64 })).toBe(255);
+    await page.keyboard.press("Control+Shift+z");
+    expect(await selectionX()).toBe(136);
+    const saved = await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__.document.serializeAsync()
+    );
+    await loadDocument(page, saved);
+    await expect.poll(() => sampleAlpha(canvas, { x: 56, y: 64 })).toBe(0);
+    expect(await sampleAlpha(canvas, { x: 17, y: 25 })).toBe(255);
+  }
+);
+
+test(
+  "Hue preview preserves selection edges, reset and cancellation restore the original",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    const canvas = await loadSelectedRaster(page, "#ff0000");
+    const sample = (x: number) =>
+      canvas.evaluate(
+        (c: HTMLCanvasElement, x) =>
+          Array.from(c.getContext("2d")?.getImageData(x, 110, 1, 1).data ?? []),
+        x
+      );
+    await page.getByRole("button", { name: "Adjustments" }).click();
+    await page.getByRole("menuitem", { name: "Hue / Saturation" }).click();
+    const hue = page.locator('input[aria-label="Hue"]');
+    await hue.fill("120");
+    await expect.poll(() => sample(60)).toEqual([0, 255, 0, 255]);
+    expect(await sample(120)).toEqual([255, 0, 0, 255]);
+    const compare = page.getByRole("button", { name: "Show original" });
+    await compare.click();
+    await expect.poll(() => sample(60)).toEqual([255, 0, 0, 255]);
+    await compare.click();
+    await expect.poll(() => sample(60)).toEqual([0, 255, 0, 255]);
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect.poll(() => sample(60)).toEqual([255, 0, 0, 255]);
+    await hue.fill("-120");
+    await expect.poll(() => sample(60)).toEqual([0, 0, 255, 255]);
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    expect(await sample(60)).toEqual([255, 0, 0, 255]);
+  }
+);
+
 const readPixels = (canvas: Locator) =>
   canvas.evaluate((element: HTMLCanvasElement) => [
     ...(element

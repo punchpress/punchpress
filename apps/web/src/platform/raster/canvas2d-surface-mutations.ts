@@ -5,6 +5,7 @@ import {
   requireCanvas2dContext,
 } from "./canvas2d-raster-capabilities";
 import { getCanvas2dRasterDisplay } from "./canvas2d-raster-display";
+import { unionRects } from "./canvas2d-raster-patches";
 import type {
   Canvas2dRasterRuntime,
   CreateSurfaceRecordInput,
@@ -201,7 +202,7 @@ export const createCanvas2dSurfaceMutations = ({
     presentation.y += y;
     notify();
   },
-  writeSurfacePixels: (targetId, data) => {
+  writeSurfacePixels: (targetId, data, destination) => {
     const beforeRecord = records.get(targetId);
 
     if (!beforeRecord) {
@@ -217,9 +218,16 @@ export const createCanvas2dSurfaceMutations = ({
       0
     );
 
+    const region =
+      destination &&
+      getPixelRegion(destination.matrix, destination.rect, canvas);
+    const { contentPixels } = beforeRecord;
     const patch = createSwapPatch(targetId, beforeRecord, {
       ...beforeRecord,
-      contentPixels: undefined,
+      contentPixels:
+        contentPixels && region
+          ? unionRects(contentPixels, region)
+          : contentPixels,
       cachedSnapshot: null,
       pendingSnapshot: null,
       pixelVersion: beforeRecord.pixelVersion + 1,

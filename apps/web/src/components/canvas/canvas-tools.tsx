@@ -20,8 +20,14 @@ import {
   TextIcon,
   WandIcon,
 } from "@/components/canvas/tool-glyphs";
-
+import { BucketIcon } from "@/components/icons/color";
 export const CANVAS_TOOLS = {
+  bucket: {
+    icon: BucketIcon,
+    id: "bucket",
+    label: "Paint Bucket",
+    shortcut: "G",
+  },
   brush: { icon: BrushIcon, id: "brush", label: "Brush", shortcut: "B" },
   comment: {
     icon: CommentIcon,

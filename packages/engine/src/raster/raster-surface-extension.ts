@@ -7,6 +7,17 @@ export const extendResidentSurface = (
   node: ImageNodeDocument,
   writableBounds: RasterRect | undefined
 ): RasterHistoryPatch | null => {
+  const request = planExtension(editor, node, writableBounds);
+  return request
+    ? (editor.rasterSurface?.extendSurface?.(request) ?? null)
+    : null;
+};
+
+export const planExtension = (
+  editor: Editor,
+  node: ImageNodeDocument,
+  writableBounds?: RasterRect
+) => {
   const runtime = editor.rasterSurface;
   const sourceBounds = {
     height: node.baseHeight ?? node.height,
@@ -43,7 +54,7 @@ export const extendResidentSurface = (
   const width = pixelSize.width + left + right;
   const height = pixelSize.height + top + bottom;
 
-  return runtime.extendSurface({
+  return {
     bounds: {
       height: height / scaleY,
       width: width / scaleX,
@@ -53,7 +64,7 @@ export const extendResidentSurface = (
     pixelSize: { height, width },
     sourceBounds,
     targetId: node.id,
-  });
+  };
 };
 
 export const containsRasterBounds = (outer: RasterRect, inner: RasterRect) =>

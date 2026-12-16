@@ -570,6 +570,81 @@ test(
   }
 );
 
+test(
+  "moving a cutout beyond a rotated layer in a Frame preserves its scale after reopening",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    const saved = await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      const transform = { x: 400, y: 150, rotation: 0, scaleX: 1, scaleY: 1 };
+      const canvas = document.createElement("canvas");
+      canvas.width = 100;
+      canvas.height = 80;
+      canvas.getContext("2d")?.fillRect(0, 0, 100, 80);
+      editor.getState().loadNodes([
+        {
+          type: "artboard",
+          id: "frame",
+          name: "Frame",
+          background: "#ffffff",
+          parentId: "root",
+          height: 400,
+          width: 400,
+          locked: false,
+          visible: true,
+          transform,
+        },
+        {
+          type: "image",
+          id: "tilt",
+          name: "Tilt",
+          assetId: "asset-tilt",
+          src: canvas.toDataURL(),
+          mimeType: "image/png",
+          width: 100,
+          height: 80,
+          parentId: "frame",
+          opacity: 1,
+          visible: true,
+          transform: {
+            ...transform,
+            x: 450,
+            y: 210,
+            rotation: 90,
+            scaleX: 1.2,
+            scaleY: 0.9,
+          },
+        },
+      ]);
+      editor.selection.select("tilt");
+      const { pixelSelection } = editor;
+      pixelSelection.selectRect({ x: 80, y: 80, width: 40, height: 40 });
+      await pixelSelection.edit.begin();
+      pixelSelection.edit.setValue("x", 230);
+      await pixelSelection.edit.commit();
+      return editor.document.serializeAsync();
+    });
+    await loadDocument(page, saved);
+    const alpha = await page.evaluate(async () => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor.selection.select("tilt");
+      const png = await editor.pixelSelection.exportPlaneImage();
+      if (!png) throw new Error("Missing frame pixels");
+      const image = await createImageBitmap(png);
+      const context = new OffscreenCanvas(image.width, image.height).getContext(
+        "2d"
+      );
+      context?.drawImage(image, 0, 0);
+      return [75, 100, 160, 230].map(
+        (x) => context?.getImageData(x, 100, 1, 1).data[3]
+      );
+    });
+    // Undisturbed source, cutout, gap and destination in Frame coordinates.
+    expect(alpha).toEqual([255, 0, 0, 255]);
+  }
+);
+
 const getRasterTransform = (page, rasterId: string) =>
   page.evaluate((nodeId) => {
     const node = window.__PUNCHPRESS_EDITOR__?.nodes.get(nodeId);

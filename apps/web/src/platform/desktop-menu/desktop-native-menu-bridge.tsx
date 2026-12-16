@@ -72,7 +72,8 @@ const handlePixelSelectionCommand = (
     return false;
   }
 
-  runSelectCommand(editor, command.command);
+  if (!shouldIgnoreGlobalShortcutTarget(document.activeElement))
+    runSelectCommand(editor, command.command);
   return true;
 };
 

@@ -8,6 +8,7 @@ import {
   handlePathEditingEscapeShortcutKeyDown,
   handlePathPointNudgeShortcutKeyDown,
 } from "./path-editing-shortcuts";
+import { pixelEditShortcut } from "./pixel-edit-shortcuts";
 import { handlePixelOperationShortcutKeyDown } from "./pixel-operation-shortcuts";
 import {
   handlePixelSelectionModalKeyDown,
@@ -34,6 +35,7 @@ export const handleEditingShortcutKeyDown = (
     return true;
   }
 
+  if (pixelEditShortcut(editor, event, key)) return true;
   if (layerShortcut(editor, event)) return true;
   if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
     event.preventDefault();

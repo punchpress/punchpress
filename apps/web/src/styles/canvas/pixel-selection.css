@@ -1,3 +1,7 @@
+.canvas-host[data-pixel-cursor="true"] .canvas-surface,
+.canvas-host[data-pixel-cursor="true"] .canvas-surface * {
+  cursor: var(--pixel-cursor) !important;
+}
 @layer components {
   .canvas-pixel-selection-ants {
     fill: none;

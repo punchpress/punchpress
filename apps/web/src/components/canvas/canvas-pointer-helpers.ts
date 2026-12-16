@@ -209,9 +209,14 @@ export const shouldIgnoreCanvasPointerTarget = (
 
 export const isPixelSelectionPress = (
   editor: Editor,
-  event: { target: EventTarget | null }
+  event: { target: EventTarget | null; clientX: number; clientY: number }
 ) =>
-  editor.pixelSelection.capturesCanvasPresses &&
+  (editor.pixelSelection.capturesCanvasPresses ||
+    (editor.tools.active === "pointer" &&
+      editor.pixelSelection.isActive &&
+      editor.pixelSelection.edit.hit(
+        getCanvasClientPoint(editor, event.clientX, event.clientY)
+      ) === 9)) &&
   event.target instanceof Element &&
   Boolean(event.target.closest(".canvas-surface, .canvas-moveable")) &&
   !event.target.closest(

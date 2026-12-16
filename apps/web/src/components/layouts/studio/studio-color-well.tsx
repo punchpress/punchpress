@@ -5,10 +5,18 @@ import {
 } from "@/components/ui/popover";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { AppearancePanel } from "../../panels/properties/appearance/appearance";
+import { PaintWell } from "./paint-well";
 import { StudioPopoverBody } from "./studio-popover-body";
 import { useSelectionFillColor } from "./use-selection-fill-color";
 
 export const StudioColorWell = () => {
+  const painting = useEditorValue((e) =>
+    ["brush", "eraser", "bucket"].includes(e.tools.active)
+  );
+  return painting ? <PaintWell /> : <AppearanceWell />;
+};
+
+const AppearanceWell = () => {
   const color = useSelectionFillColor();
   const hasAppearance = useEditorValue((editor, state) => {
     const inspection = editor.selection.getInspection(state.selectedNodeIds);

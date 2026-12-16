@@ -25,6 +25,10 @@ export type DesktopVectorStrokeLineCap = "butt" | "round" | "square";
 export type DesktopVectorStrokeLineJoin = "bevel" | "miter" | "round";
 
 export type DesktopPixelSelectionCommand =
+  | "edit.transform"
+  | "image.brightness"
+  | "image.hue"
+  | "image.levels"
   | "edit.fill"
   | "image.crop"
   | "select.all"

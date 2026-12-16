@@ -8,6 +8,7 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../editor-react/use-editor-preview-value";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { PixelActions } from "./adjustment-picker";
 import { FieldPair, FieldRow, Section } from "./field-primitives";
 
 const IMAGE_SIZE_RANGE = { min: 1, max: 16_384 };
@@ -113,7 +114,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
     : "Lock image aspect ratio";
 
   return (
-    <Section title="Image">
+    <Section title="Image" actions={<PixelActions />}>
       <fieldset
         aria-label="Image dimensions"
         className="m-0 min-w-0 border-0 p-0"

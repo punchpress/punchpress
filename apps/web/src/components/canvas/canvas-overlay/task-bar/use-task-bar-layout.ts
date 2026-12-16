@@ -5,6 +5,8 @@ import { useToolbarAnchorLayout } from "../toolbar/use-toolbar-anchor-layout";
 import { getTaskBarPosition } from "./task-bar-position";
 
 interface SelectionScreenRect {
+  planeTop: number;
+  planeBottom: number;
   height: number;
   width: number;
   x: number;
@@ -51,7 +53,6 @@ export const useTaskBarLayout = () => {
           barSize
         )
       : null;
-
   return { barRef, isMeasured: barSize.width > 0, position };
 };
 
@@ -84,6 +85,8 @@ const useSelectionScreenRect = (editor: Editor): SelectionScreenRect | null => {
 const toRectKey = (rect: SelectionScreenRect | null) =>
   rect
     ? JSON.stringify({
+        planeTop: Math.round(rect.planeTop),
+        planeBottom: Math.round(rect.planeBottom),
         height: Math.round(rect.height),
         width: Math.round(rect.width),
         x: Math.round(rect.x),

@@ -7,6 +7,7 @@ const TOOL_SHORTCUTS: Record<string, string> = {
   b: "brush",
   c: "comment",
   e: "eraser",
+  g: "bucket",
   h: "hand",
   l: "lasso",
   m: "marquee",

@@ -3,6 +3,7 @@ import { getPointerDistancePx } from "@/editor-react/pointer-gesture";
 
 interface PlacementSessionUpdate {
   altKey?: boolean;
+  ctrlKey?: boolean;
   dragDistancePx: number;
   metaKey?: boolean;
   point: { x: number; y: number };
@@ -23,6 +24,7 @@ interface PlacementSessionLike {
 
 interface PlacementPointerEventLike {
   altKey?: boolean;
+  ctrlKey?: boolean;
   clientX: number;
   clientY: number;
   currentTarget?: EventTarget | null;
@@ -191,6 +193,7 @@ export const startCanvasToolPlacementSession = ({
     moveEvent: MouseEvent | PointerEvent
   ): PlacementSessionUpdate => ({
     altKey: moveEvent.altKey,
+    ctrlKey: moveEvent.ctrlKey,
     dragDistancePx: getDragDistancePx(moveEvent),
     metaKey: moveEvent.metaKey,
     point: getCanvasPoint(moveEvent.clientX, moveEvent.clientY),
@@ -248,6 +251,7 @@ export const startCanvasToolPlacementSession = ({
     cleanup();
     session.complete({
       altKey: upEvent.altKey,
+      ctrlKey: upEvent.ctrlKey,
       dragDistancePx: getDragDistancePx(upEvent),
       metaKey: upEvent.metaKey,
       point: getCanvasPoint(upEvent.clientX, upEvent.clientY),

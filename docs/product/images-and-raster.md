@@ -71,7 +71,7 @@ selection without deleting it; resizing the plane hides it until Undo.
   as `Alpha N` channels in SVG/folder documents).
 - **Pixel commands** (act on visible unlocked active Raster, weighted by
   coverage; one undo step each): `Delete`/`Backspace` clear (no-op on non-Raster
-  layers), `Option+Backspace` foreground fill, `Cmd+Backspace` white fill,
+  layers), `Option+Backspace` foreground fill, `Cmd+Backspace` background fill,
   `Shift+Backspace`/`Shift+F5` Fill dialog, `Cmd+C/X/V` copy/cut/paste pixels,
   `Cmd+J`/`Cmd+Shift+J` Layer via Copy/Cut, `Image > Crop` trims plane to
   selection bounds, and **Generative Fill** (in Contextual Task Bar when AI
@@ -81,6 +81,41 @@ selection without deleting it; resizing the plane hides it until Undo.
   disabled while Quick Mask is active.
 - **History & ants:** Selection edits are undoable without dirtying the document
   (saved channels do dirty it); marching ants draw at 50% coverage (1 px dash).
+
+## Editing selected pixels
+
+With Pointer (V), drag within the selection to move the pixels and outline.
+Option/Alt-drag places a copy on a new layer. Selection tools still move just
+the outline. Copy and Cut write transparent PNG and PunchPress placement data
+to the system clipboard. Cut only clears pixels after the write succeeds.
+
+Choose Free Transform on the selection bar or in Edit. Drag inside to move,
+drag the crosshair to relocate the origin or drag outside to rotate. Shift
+snaps rotation to 15°. Corners keep proportions by default. Shift reverses
+the link setting. The selection bar offers nine origin points and quarter turns.
+Option/Alt scales about the origin. Cmd/Ctrl-drag a corner to distort it or
+add Shift and Option/Alt for perspective. Properties lets you choose Scale,
+Distort or Perspective without holding keys and enter center X/Y, width,
+height and angle. Enter applies one edit, Escape cancels.
+Transform Selection still changes only the outline. Lock Alpha prevents
+moving or transforming pixels on the source.
+
+## Painting and adjustments
+
+Shift-click joins Brush or Eraser endpoints. Hold Option/Alt and click to
+sample a color, or click the pipette for one sample. The color well on the
+tool rail offers colors from the active image. Click a swatch for foreground
+or Option/Alt-click for background. X swaps
+them and D restores black and white. Paint Bucket (G) matches the clicked
+color on the active image within Tolerance. Choose All to include
+disconnected matches. Selection coverage and Lock Alpha limit the fill.
+
+Image → Adjustments in Properties offers Brightness / Contrast,
+Hue / Saturation and Levels. The histogram counts selected, visible source
+pixels by luminance. Drag the stops under the histogram or double-click
+a value to type it. Toggle the eye to compare with the original. Reset restores
+the starting preview. Cancel discards the edit. Apply writes one undo step
+with the original alpha intact.
 
 ## Related
 

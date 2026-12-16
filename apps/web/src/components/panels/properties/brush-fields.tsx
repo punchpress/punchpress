@@ -12,7 +12,8 @@ import {
   useToolOptions,
 } from "../../../editor-react/use-options";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
-import { ColorField, FieldRow, Section } from "./field-primitives";
+import { FieldRow, Section } from "./field-primitives";
+import { PaintColors, PaintActions } from "./paint-fields";
 
 export const BrushFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
@@ -28,7 +29,16 @@ export const BrushFields = () => {
 
   return (
     <>
-      <Section title={group.label}>
+      <Section
+        title={group.label}
+        actions={
+          <PaintActions
+            samplerOnly={
+              !group.options.some((option) => option.spec.kind === "color")
+            }
+          />
+        }
+      >
         {group.options.filter((option) => !option.spec.advanced).map(renderRow)}
       </Section>
 
@@ -65,15 +75,7 @@ const BrushOptionRow = ({ option }: { option: OptionControl }) => {
   }
 
   if (spec.kind === "color") {
-    return (
-      <FieldRow label={spec.label}>
-        <ColorField
-          onChange={option.set}
-          stateKey="brush-color"
-          value={current as string}
-        />
-      </FieldRow>
-    );
+    return <PaintColors />;
   }
 
   if (!(spec.kind === "range" || spec.kind === "number")) {

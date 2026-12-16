@@ -54,6 +54,9 @@ export const createEditorToolsInputApi = (
   editor: Editor
 ): EditorToolsInputApi => ({
   dispatchCanvasPointerDown(info) {
+    const { edit } = editor.pixelSelection;
+    if (edit.active || edit.hit(info.point) === 9)
+      return edit.press(info.point, info.event?.altKey);
     if (editor.pixelSelection.transform.session) {
       return editor.pixelSelection.transform.onPointerDown(info);
     }
@@ -69,6 +72,12 @@ export const createEditorToolsInputApi = (
   },
 
   dispatchNodePointerDown(info) {
+    if (
+      info.point &&
+      (editor.pixelSelection.edit.active ||
+        editor.pixelSelection.edit.hit(info.point) === 9)
+    )
+      return editor.pixelSelection.edit.press(info.point, info.event?.altKey);
     if (editor.pixelSelection.transform.session && info.point) {
       return editor.pixelSelection.transform.onPointerDown({
         point: info.point,
@@ -114,6 +123,7 @@ export const createEditorToolsInputApi = (
   },
 
   handleBlur() {
+    editor.pixelSelection.paint.setSampling(false);
     handleEditorBlur(editor);
   },
 });

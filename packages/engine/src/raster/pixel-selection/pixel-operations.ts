@@ -1,3 +1,4 @@
+import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import type {
   RasterMatrix,
@@ -5,7 +6,10 @@ import type {
   RasterRect,
 } from "../contracts";
 import { expandFrameRasterToBounds } from "../raster-stroke-expansion";
+import { planExtension } from "../raster-surface-extension";
+import type { SelectionMask } from "./mask";
 import { isPixelTargetCurrent, resolvePixelTarget } from "./pixel-target";
+import type { SelectionPlane } from "./plane";
 import { preparePlaneLayer } from "./plane-layer";
 import { combinePatches } from "./plane-raster-layer";
 
@@ -24,7 +28,6 @@ export type FillOptions = {
 };
 
 const FIXED_FILL_COLORS = {
-  background: "#ffffff",
   black: "#000000",
   gray: "#808080",
   white: "#ffffff",
@@ -49,6 +52,7 @@ export const resolveFillColor = (editor: Editor, contents: FillContents) => {
     return contents.color;
   }
 
+  if (contents === "background") return editor.pixelSelection.paint.background;
   return contents === "foreground"
     ? (editor.tools.getBrushSettings("brush")?.color ?? "#000000")
     : FIXED_FILL_COLORS[contents];
@@ -68,37 +72,81 @@ const applyMaskOperation = async (
     return false;
   }
 
+  return applyOperation(editor, target, layer, requested, historyName);
+};
+
+export const fillRegion = async (
+  editor: Editor,
+  node: ImageNodeDocument,
+  plane: SelectionPlane,
+  mask: SelectionMask
+) => {
+  const layer = await preparePlaneLayer(editor, plane, node.id);
+  if (!layer || editor.nodes.activeLayer !== node) return false;
+  return applyOperation(
+    editor,
+    { node, mask },
+    layer,
+    {
+      fill: editor.pixelSelection.paint.foreground,
+      opacity: 1,
+      preserveTransparency: !!node.alphaLocked,
+    },
+    "paint bucket"
+  );
+};
+const applyOperation = (
+  editor: Editor,
+  target: { node: ImageNodeDocument; mask: SelectionMask },
+  layer: NonNullable<Awaited<ReturnType<typeof preparePlaneLayer>>>,
+  requested: RasterPlaneMaskOperation,
+  historyName: string
+) => {
   let operation = requested;
   if (target.node.alphaLocked) {
     if (operation === "clear") return false;
     operation = { ...operation, preserveTransparency: true };
   }
+  const grows = operation !== "clear" && !operation.preserveTransparency;
+  const bounds = getMappedBounds(layer.planeToSurface, target.mask.rect);
+  const extension =
+    grows && target.node.parentId !== "root"
+      ? planExtension(editor, target.node, {
+          x: bounds.minX,
+          y: bounds.minY,
+          width: bounds.maxX - bounds.minX,
+          height: bounds.maxY - bounds.minY,
+        })
+      : null;
   const mark = editor.history.mark(historyName);
+  const resize = extension
+    ? editor.rasterSurface?.extendSurface?.(extension)
+    : null;
   const patch = editor.rasterSurface?.applyPlaneMask?.({
     ...layer,
+    bounds: resize && extension ? extension.bounds : layer.bounds,
     mask: target.mask,
     operation,
   });
 
   if (!patch) {
+    resize?.undo();
     editor.history.revertToMark(mark);
     return false;
   }
 
-  const grows = operation !== "clear" && !operation.preserveTransparency;
   const rebase = grows
-    ? expandFrameRasterToBounds(
-        editor,
-        target.node,
-        getMappedBounds(layer.planeToSurface, target.mask.rect)
-      )
+    ? expandFrameRasterToBounds(editor, target.node, bounds)
     : null;
 
-  editor.history.commit(mark, combinePatches(patch, rebase));
+  editor.history.commit(mark, combinePatches(resize, patch, rebase));
   return true;
 };
 
-const getMappedBounds = (matrix: RasterMatrix, rect: Readonly<RasterRect>) => {
+export const getMappedBounds = (
+  matrix: RasterMatrix,
+  rect: Readonly<RasterRect>
+) => {
   const points = [
     [rect.x, rect.y],
     [rect.x + rect.width, rect.y],

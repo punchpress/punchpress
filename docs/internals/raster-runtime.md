@@ -89,6 +89,16 @@ off-plane distance; outside-only gestures allocate nothing):
   on save/export. Display reads `editor.appearance.masks.getPixels` /
   `editor.appearance.masks.subscribePixels`.
 
+## Pixel previews
+
+Free Transform and adjustments read an immutable resident RGBA snapshot.
+The display resolver supplies a separate preview canvas to normal and
+composited layers. Save and export continue reading committed pixels.
+A transform maps the selection plane through an inverse homography and
+samples premultiplied colors from the original. Apply uses cubic filtering
+and groups the surface swap, any frame expansion and the selection change
+into one history step. Cancel drops the preview.
+
 ## Related
 
 - [Images & raster](../product/images-and-raster.md)

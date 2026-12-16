@@ -69,6 +69,22 @@ export const buildImageSubmenu = (
   sendEditorCommand: SendEditorCommand
 ): MenuItemConstructorOptions[] => [
   buildPixelSelectionItem(
+    ["image.brightness", "Brightness / Contrast…"],
+    appMenuState,
+    sendEditorCommand
+  ),
+  buildPixelSelectionItem(
+    ["image.hue", "Hue / Saturation…"],
+    appMenuState,
+    sendEditorCommand
+  ),
+  buildPixelSelectionItem(
+    ["image.levels", "Levels…"],
+    appMenuState,
+    sendEditorCommand
+  ),
+  { type: "separator" },
+  buildPixelSelectionItem(
     ["image.crop", "Crop"],
     appMenuState,
     sendEditorCommand
@@ -85,7 +101,7 @@ export const buildFillMenuItem = (
     sendEditorCommand
   );
 
-const buildPixelSelectionItem = (
+export const buildPixelSelectionItem = (
   [command, label, accelerator]: PixelSelectionMenuEntry,
   appMenuState: DesktopAppMenuState | null,
   sendEditorCommand: SendEditorCommand

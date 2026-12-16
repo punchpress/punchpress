@@ -27,6 +27,7 @@ import {
   getSelectionCoverage as getPixelSelectionCoverage,
 } from "./mask-selection";
 import { MODIFY_LIMITS, type ModifyCommand } from "./modify";
+import { Paint } from "./paint";
 import {
   copyPixels,
   createLayerFromSelection,
@@ -44,6 +45,7 @@ import { selectSubject } from "./select-subject";
 import { getSelectionScreenRect } from "./selection-screen-rect";
 
 export class PixelSelectionManager extends PixelSelectionOperations {
+  readonly paint = new Paint(this.editor);
   dialog: PixelSelectionDialogId | null = null;
 
   canRun(id: PixelSelectionCommandId) {
@@ -176,7 +178,8 @@ export class PixelSelectionManager extends PixelSelectionOperations {
   }
 
   getTaskBarRect() {
-    return this.preview ||
+    return (this.edit.active && this.edit.session?.mode !== "Free Transform") ||
+      this.preview ||
       this.state.quickMask ||
       this.editor.rasterStrokeRuntime.hasActiveSession()
       ? null

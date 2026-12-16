@@ -1,5 +1,6 @@
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { FreeTransform } from "./free-transform";
 import { CanvasPixelSelectionOverlay } from "./pixel-selection-overlay";
 import { CanvasPixelSelectionTransformOverlay } from "./pixel-selection-transform-overlay";
 import { CanvasQuickMaskOverlay } from "./quick-mask-overlay";
@@ -17,6 +18,7 @@ export const CanvasStageOverlays = () => {
       <CanvasSnapGuides />
       <CanvasQuickMaskOverlay />
       <CanvasPixelSelectionOverlay />
+      <FreeTransform />
       <CanvasPixelSelectionTransformOverlay />
     </>
   );

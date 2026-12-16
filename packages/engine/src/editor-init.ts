@@ -29,6 +29,7 @@ import { NodeTreeManager } from "./nodes/managers/node-tree-manager";
 import { VectorRenderSurfaceManager } from "./nodes/managers/vector-render-surface-manager";
 import { PixelSelectionManager } from "./raster/pixel-selection/pixel-selection-manager";
 import { BrushTool } from "./tools/brush/brush-tool";
+import { BucketTool } from "./tools/brush/bucket-tool";
 import { RasterStrokeRuntime } from "./tools/brush/raster-stroke-runtime";
 import { CommentTool } from "./tools/comment/comment-tool";
 import { HandTool } from "./tools/hand/hand-tool";
@@ -146,6 +147,7 @@ export const initializeEditorInstance = (
   editor.rasterCheckpoints = new RasterCheckpoints(editor);
   editor.toolRegistry = new Map<string, Tool>([
     ["pointer", new PointerTool(editor)],
+    ["bucket", new BucketTool(editor)],
     ["brush", new BrushTool(editor, editor.rasterStrokeRuntime, "paint")],
     ["eraser", new BrushTool(editor, editor.rasterStrokeRuntime, "erase")],
     ["node", new NodeTool(editor)],

@@ -132,6 +132,10 @@ export const createEditorToolsApi = (editor: Editor): EditorToolsApi => {
     },
 
     setActive(toolId) {
+      if (toolId !== api.active) {
+        editor.pixelSelection.edit.cancel();
+        editor.pixelSelection.paint.setSampling(false);
+      }
       if (editor.raster.cropSession && toolId !== api.active) {
         editor.raster.commitCrop();
       }

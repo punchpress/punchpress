@@ -1,4 +1,22 @@
 import { glyph } from "./icon";
+export const TransformIcon = glyph(
+  <path d="M7 5h10M7 19h10M5 7v10m14-10v10M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z" />
+);
+export const ScaleIcon = glyph(
+  <path d="M3 10V6q0-2 2-2h4m6 16h4q2 0 2-2v-4M3 14v6h6M15 4h6v6M20 5 4 19" />
+);
+export const DistortIcon = glyph(
+  <path d="M6 5 20 9v10H4L5 7M3 3h4v4H3ZM13 7v12M5 12l15 2" />
+);
+export const PerspectiveIcon = glyph(
+  <path d="M7 5h10l5 14H2ZM12 5v14M5 11h14" />
+);
+export const OriginIcon = glyph(
+  <path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 2v5m0 10v5M2 12h5m10 0h5M12 12v.1" />
+);
+export const QuarterTurnIcon = glyph(
+  <path d="M5 9a8 8 0 0 1 14-3l2 3m0-6v6h-6M3 13h9v8H3zM17 20q4-2 4-7" />
+);
 export const PlusIcon = glyph(<path d="M4 12h16M12 4v16" />);
 export const MinusIcon = glyph(<path d="M4 12h16" />);
 export const CloseIcon = glyph(<path d="M5 5l14 14M5 19 19 5" />);

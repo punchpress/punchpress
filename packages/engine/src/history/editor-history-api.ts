@@ -20,6 +20,10 @@ export interface EditorHistoryApi {
 }
 
 const replayEditorHistory = (editor: Editor, direction: "redo" | "undo") => {
+  if (editor.pixelSelection.edit.active) {
+    editor.pixelSelection.edit.cancel();
+    return true;
+  }
   const historyTool = editor.tools.current;
   const previousSelectedNodeIds = editor.selection.ids;
   const previousNodes = editor.nodes.all;

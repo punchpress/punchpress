@@ -1,4 +1,7 @@
 import { SettingsIcon } from "@/components/icons/editing";
+import { BucketFields } from "@/components/panels/properties/paint-fields";
+import { PixelFields } from "@/components/panels/properties/pixel-fields";
+import { useEditorSurfaceValue } from "@/editor-react/use-editor-surface-value";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { usePerformanceRenderCounter } from "../../../../performance/use-performance-render-counter";
 import { AppearancePanel } from "../../../panels/properties/appearance/appearance";
@@ -17,6 +20,10 @@ import { QuickActionsCard } from "./quick-actions";
 
 export const CardProperties = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelProperties);
+  const mode = useEditorSurfaceValue(
+    (e) => e.pixelSelection.edit.session?.mode
+  );
+  const bucket = useEditorSurfaceValue((e) => e.tools.active === "bucket");
   const layout = usePropertiesPanelLayout();
   const { nodeId, nodeType, pathNodeId } = layout;
 
@@ -30,26 +37,34 @@ export const CardProperties = () => {
         Properties
       </h2>
       <SectionLookProvider look="card">
-        {layout.rasterTool ? <BrushFields /> : null}
-        {layout.selectionTool ? (
-          <SelectionToolFields tool={layout.selectionTool} />
-        ) : null}
-        {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
-        {nodeId ? <MaskFields nodeId={nodeId} /> : null}
-        {pathNodeId && layout.showsPathPointCorner ? (
-          <PathPointFields nodeId={pathNodeId} />
-        ) : null}
-        {pathNodeId && layout.showsPathCorners ? (
-          <PathCornerFields nodeId={pathNodeId} />
-        ) : null}
-        {nodeId && nodeType === "text" ? (
-          <TextWarpFields nodeId={nodeId} />
-        ) : null}
-        {layout.hasAppearance ? <AppearancePanel /> : null}
-        {layout.hasSelectionColors ? <SelectionColorsFields /> : null}
-        {layout.selectionKind === "none" ? null : <EffectsPanel />}
+        {mode && mode !== "Move" && mode !== "Duplicate" ? (
+          <PixelFields />
+        ) : (
+          <>
+            {bucket ? <BucketFields /> : null}
+            {layout.rasterTool ? <BrushFields /> : null}
+            {layout.selectionTool ? (
+              <SelectionToolFields tool={layout.selectionTool} />
+            ) : null}
+            {nodeId ? <NodeFields nodeId={nodeId} nodeType={nodeType} /> : null}
+
+            {nodeId ? <MaskFields nodeId={nodeId} /> : null}
+            {pathNodeId && layout.showsPathPointCorner ? (
+              <PathPointFields nodeId={pathNodeId} />
+            ) : null}
+            {pathNodeId && layout.showsPathCorners ? (
+              <PathCornerFields nodeId={pathNodeId} />
+            ) : null}
+            {nodeId && nodeType === "text" ? (
+              <TextWarpFields nodeId={nodeId} />
+            ) : null}
+            {layout.hasAppearance ? <AppearancePanel /> : null}
+            {layout.hasSelectionColors ? <SelectionColorsFields /> : null}
+            {layout.selectionKind === "none" ? null : <EffectsPanel />}
+            <QuickActionsCard />
+          </>
+        )}
       </SectionLookProvider>
-      <QuickActionsCard />
     </div>
   );
 };

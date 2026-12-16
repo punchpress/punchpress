@@ -19,11 +19,21 @@ import {
 import { RasterStrokeRuntime } from "./raster-stroke-runtime";
 
 type BrushPointerInput = {
-  event?: { altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean };
+  event?: {
+    altKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    shiftKey?: boolean;
+  };
   point?: RasterPoint;
 };
 
 export class BrushTool extends Tool {
+  private last: {
+    id: string | null;
+    point: RasterPoint;
+    target: string;
+  } | null = null;
   readonly operation: RasterOperation;
   readonly runtime: RasterStrokeRuntime;
 
@@ -76,7 +86,36 @@ export class BrushTool extends Tool {
       return startBrushResizeSession(this.editor, this.toolId, point);
     }
 
-    return this.beginStroke({ point });
+    const { paint } = this.editor.pixelSelection;
+    if (event?.altKey || paint.sampling) {
+      if (!event?.altKey) paint.setSampling(false);
+      void paint.click(point, true);
+      return null;
+    }
+    const id = this.editor.nodes.activeLayerId;
+    const target = this.editor.pixelSelection.isQuickMask
+      ? "quick"
+      : (this.editor.appearance.masks.getTarget()?.part ?? "content");
+    const start =
+      event?.shiftKey &&
+      this.last &&
+      this.last.id === id &&
+      this.last.target === target
+        ? this.last.point
+        : point;
+    const session = this.beginStroke({ point: start });
+    if (!session) return null;
+    if (start !== point) session.update({ point });
+    const complete = session.complete.bind(session);
+    session.complete = (input: { point: RasterPoint }) => {
+      this.last = {
+        point: input.point,
+        id: this.editor.nodes.activeLayerId,
+        target,
+      };
+      return complete(input);
+    };
+    return session;
   }
 
   beginStroke({ point }: { point: RasterPoint }) {

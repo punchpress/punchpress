@@ -444,9 +444,9 @@ test(
     expect(stablePresentationBelowGrid).toMatchObject({
       imageRendering: "auto",
       renderedSource: {
-        height: 120,
+        height: 32,
         kind: "resident-canvas",
-        width: 160,
+        width: 48,
       },
       sampling: "exact",
     });
@@ -1398,8 +1398,8 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
           };
         });
       const activeRasterSnapshot = await getEditorPreviewSnapshot();
-      const belowGridZoom = 1.75;
-      const aboveGridZoom = 1.95;
+      const belowGridZoom = 1.575;
+      const aboveGridZoom = 1.755;
 
       expect(activeRasterSnapshot).toMatchObject({
         activeLayerId: "fractional-raster",
@@ -1673,7 +1673,7 @@ test.describe("transformed fractional exact Raster pixel grid", () => {
 
       expect(geometry?.gridIsScreenOverlay, geometryDiagnostics).toBe(true);
       expect(geometry?.residentSamples, geometryDiagnostics).toEqual({
-        height: 5,
+        height: 4,
         width: 8,
       });
       const physicalError = (actual?: number, expected?: number) => {
