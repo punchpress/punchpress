@@ -60,8 +60,11 @@ const cloneSegment = (
   point: cloneHandle(segment.point),
 });
 
-export const getShapeNodeBounds = (node: ShapeNodeDocument): Bounds => {
-  const strokeInset = getStrokeInset(node);
+export const getShapeNodeBounds = (
+  node: ShapeNodeDocument,
+  strokeInsetOverride?: number
+): Bounds => {
+  const strokeInset = strokeInsetOverride ?? getStrokeInset(node);
   if (
     (node.shape === "polygon" || node.shape === "star") &&
     node.points?.length

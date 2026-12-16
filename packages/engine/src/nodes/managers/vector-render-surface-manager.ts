@@ -4,7 +4,10 @@ import type {
   VectorNodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { getNodeGeometrySignature } from "../node-capabilities";
+import {
+  getNodeGeometrySignature,
+  getNodePaintSignature,
+} from "../node-capabilities";
 import type { NodeRenderGeometry } from "../node-capabilities-types";
 import type { Point } from "../primitives/geometry-types";
 import { getVectorChildPathNodes } from "../vector/vector-path-composition";
@@ -109,6 +112,7 @@ const getVectorRenderSurfaceSignature = (
     childPaths: childPathNodes.map((pathNode) => ({
       geometry: getNodeGeometrySignature(pathNode, editor.nodes.fonts.revision),
       id: pathNode.id,
+      paint: getNodePaintSignature(pathNode),
       transform: pathNode.transform,
       visible: pathNode.visible !== false,
     })),

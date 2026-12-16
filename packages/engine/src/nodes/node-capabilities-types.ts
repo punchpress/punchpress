@@ -140,6 +140,10 @@ export interface EditablePathSession {
 }
 
 export interface NodeCapabilities<TNode extends NodeDocument = NodeDocument> {
+  applyPaintToGeometry?: (
+    node: TNode,
+    baseGeometry: NodeRenderGeometry
+  ) => NodeRenderGeometry;
   buildGeometry: (
     node: TNode,
     font?: OpenTypeFont | null
@@ -169,6 +173,7 @@ export interface NodeCapabilities<TNode extends NodeDocument = NodeDocument> {
     options?: NodeFrameOptions
   ) => NodeFrame | null;
   getGeometrySignature: (node: TNode, fontRevision: number) => string;
+  getPaintSignature?: (node: TNode) => string;
   getHitBounds: (editor: Editor, nodeId: string, node: TNode) => Bounds | null;
   getLocalBounds: (
     editor: Editor,

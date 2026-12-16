@@ -1,16 +1,20 @@
 import { getLocalFontId, type NodeDocument } from "@punchpress/punch-schema";
 import type { FontManager } from "../fonts/font-manager";
 import {
-  buildNodeCapabilityGeometry,
+  applyNodePaintToGeometry,
+  buildBaseNodeCapabilityGeometry,
   getNodeGeometrySignature,
+  getNodePaintSignature,
 } from "../node-capabilities";
 import type { NodeRenderGeometry } from "../node-capabilities-types";
 
 interface GeometryCacheEntry {
+  baseGeometry: NodeRenderGeometry | null;
   fontId: string | null;
   fontRevision: number;
   geometry: NodeRenderGeometry | null;
   node: NodeDocument | null;
+  paintSignature: string;
   signature: string;
 }
 
@@ -52,14 +56,17 @@ export class GeometryManager {
       }
 
       const signature = getNodeGeometrySignature(node, fontRevision);
+      const paintSignature = getNodePaintSignature(node);
       const fontId = "font" in node ? getLocalFontId(node.font) : null;
 
       if (!signature) {
         nextCache.set(node.id, {
+          baseGeometry: null,
           fontId,
           fontRevision,
           geometry: null,
           node,
+          paintSignature,
           signature,
         });
         geometryById.set(node.id, null);
@@ -67,21 +74,40 @@ export class GeometryManager {
       }
 
       if (cached?.signature === signature) {
-        nextCache.set(node.id, { ...cached, fontRevision, node });
-        geometryById.set(node.id, cached.geometry);
+        if (cached.paintSignature === paintSignature) {
+          nextCache.set(node.id, { ...cached, fontRevision, node });
+          geometryById.set(node.id, cached.geometry);
+          continue;
+        }
+
+        const decoratedGeometry = applyNodePaintToGeometry(
+          node,
+          cached.baseGeometry
+        );
+
+        nextCache.set(node.id, {
+          ...cached,
+          fontRevision,
+          geometry: decoratedGeometry,
+          node,
+          paintSignature,
+        });
+        geometryById.set(node.id, decoratedGeometry);
         continue;
       }
 
       const font =
         "font" in node ? this.fontManager.getLoadedFont(node.font) : null;
-      const builtGeometry = buildNodeCapabilityGeometry(node, font);
+      const baseGeometry = buildBaseNodeCapabilityGeometry(node, font);
 
-      if (!builtGeometry) {
+      if (!baseGeometry) {
         nextCache.set(node.id, {
+          baseGeometry: null,
           fontId,
           fontRevision,
           geometry: null,
           node,
+          paintSignature,
           signature,
         });
         geometryById.set(node.id, null);
@@ -89,7 +115,7 @@ export class GeometryManager {
       }
 
       if (
-        !builtGeometry.ready &&
+        !baseGeometry.ready &&
         cached?.geometry?.ready &&
         cached.fontId === fontId
       ) {
@@ -98,14 +124,18 @@ export class GeometryManager {
         continue;
       }
 
+      const decoratedGeometry = applyNodePaintToGeometry(node, baseGeometry);
+
       nextCache.set(node.id, {
+        baseGeometry,
         fontId,
         fontRevision,
-        geometry: builtGeometry,
+        geometry: decoratedGeometry,
         node,
+        paintSignature,
         signature,
       });
-      geometryById.set(node.id, builtGeometry);
+      geometryById.set(node.id, decoratedGeometry);
     }
 
     this.cache = nextCache;

@@ -21,7 +21,11 @@ export const StudioInspector = () => {
         data-side="right"
         hidden={panels?.inspector === false}
       >
-        {hasProperties ? <CardProperties /> : <DocumentProperties />}
+        {hasProperties ? (
+          <CardProperties layout={layout} />
+        ) : (
+          <DocumentProperties />
+        )}
       </aside>
     </>
   );

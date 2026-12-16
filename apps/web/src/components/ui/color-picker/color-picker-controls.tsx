@@ -18,22 +18,36 @@ export function SaturationSquare({
   v: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    frameId: number;
+    pending: { s: number; v: number } | null;
+    rect: DOMRect;
+  } | null>(null);
   const [focused, setFocused] = useState(false);
 
-  const updateFromPointer = useCallback(
-    (clientX: number, clientY: number) => {
-      const rect = ref.current?.getBoundingClientRect();
-      if (!rect) {
-        return;
-      }
+  const flushDrag = useCallback(() => {
+    const active = dragRef.current;
 
-      onChange(
-        clamp01((clientX - rect.left) / rect.width),
-        1 - clamp01((clientY - rect.top) / rect.height)
-      );
-    },
-    [onChange]
-  );
+    if (!active) {
+      return;
+    }
+
+    if (active.frameId) {
+      window.cancelAnimationFrame(active.frameId);
+      active.frameId = 0;
+    }
+
+    if (active.pending) {
+      const next = active.pending;
+      active.pending = null;
+      onChange(next.s, next.v);
+    }
+  }, [onChange]);
+
+  const computeSv = (rect: DOMRect, clientX: number, clientY: number) => ({
+    s: clamp01((clientX - rect.left) / rect.width),
+    v: 1 - clamp01((clientY - rect.top) / rect.height),
+  });
 
   const { r, g, b } = hsvToRgb(h, s, v);
 
@@ -68,16 +82,40 @@ export function SaturationSquare({
           onChange(s, clamp01(v - step));
         }
       }}
+      onPointerCancel={() => {
+        flushDrag();
+        dragRef.current = null;
+      }}
       onPointerDown={(event) => {
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
-        updateFromPointer(event.clientX, event.clientY);
+        const rect = event.currentTarget.getBoundingClientRect();
+        dragRef.current = { frameId: 0, pending: null, rect };
+        const next = computeSv(rect, event.clientX, event.clientY);
+        onChange(next.s, next.v);
       }}
       onPointerMove={(event) => {
         if (event.buttons !== 1) {
           return;
         }
-        updateFromPointer(event.clientX, event.clientY);
+        const active = dragRef.current;
+        const rect = active?.rect ?? ref.current?.getBoundingClientRect();
+        if (!rect) {
+          return;
+        }
+        const next = computeSv(rect, event.clientX, event.clientY);
+        if (!active) {
+          onChange(next.s, next.v);
+          return;
+        }
+        active.pending = next;
+        if (!active.frameId) {
+          active.frameId = window.requestAnimationFrame(flushDrag);
+        }
+      }}
+      onPointerUp={() => {
+        flushDrag();
+        dragRef.current = null;
       }}
       ref={ref}
       role="slider"

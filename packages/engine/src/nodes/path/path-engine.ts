@@ -4,10 +4,21 @@ import { withNodeGeometryBehavior } from "../primitives/node-geometry";
 import { buildVectorNodeGeometry } from "../vector/vector-engine";
 import { getPathNodeContours } from "./path-contours";
 
-export const buildPathNodeGeometry = (node: PathNodeDocument) => {
+export const buildPathNodeGeometry = (
+  node: PathNodeDocument,
+  inflateForStroke = true
+) => {
   const contours = getPathNodeContours(node);
   const hasClosedContour = contours.some((contour) => contour.closed);
-  const paintHitStyle = getPaintHitStyle(node, hasClosedContour);
+  const paintHitStyle = inflateForStroke
+    ? getPaintHitStyle(node, hasClosedContour)
+    : {
+        fill: "paint",
+        insideReach: 0,
+        outsideReach: 0,
+        paints: true,
+        stroke: null,
+      };
   const geometry = buildVectorNodeGeometry({
     ...node,
     contours: contours.map((contour) => {
@@ -19,7 +30,11 @@ export const buildPathNodeGeometry = (node: PathNodeDocument) => {
     }),
   });
 
-  if (!(geometry && geometry.paths.length > 1)) {
+  if (!geometry) {
+    return null;
+  }
+
+  if (geometry.paths.length <= 1) {
     return geometry;
   }
 

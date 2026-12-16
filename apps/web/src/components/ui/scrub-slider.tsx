@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useRatchet } from "@/sound/interface-audio";
+import { createScrubCoalescer, type ScrubCoalescer } from "./scrub-coalescer";
 import type { ScrubScale } from "./scrub-scale";
 import {
   beginScrubSliderEditing,
@@ -91,6 +92,8 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
     valueBadge = null,
   } = props;
   const containerRef = useRef<HTMLDivElement>(null);
+  const coalescerRef = useRef<ScrubCoalescer | null>(null);
+  coalescerRef.current ??= createScrubCoalescer();
   const dragStateRef = useRef<ScrubDragState | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [draftValue, setDraftValue] = useState("");
@@ -139,6 +142,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
 
   const stopDragging = () => {
     const wasDragging = dragStateRef.current !== null;
+    coalescerRef.current?.flush();
     dragStateRef.current = null;
     setIsDragging(false);
 
@@ -215,21 +219,25 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
         });
 
         if (dragStateRef.current) {
+          coalescerRef.current?.reset(value);
           ratchet.reset();
           onScrubStart?.();
         }
       }}
       onPointerMove={(event) => {
+        const clientX = event.clientX;
         handleScrubSliderPointerMove({
           dragState: dragStateRef.current,
           event,
           hardMax: max,
           hardMin: min,
           onValueChange: (next) => {
-            if (next !== value) {
-              ratchet.move(next - value, event.clientX);
-            }
-            onValueChange(next);
+            coalescerRef.current?.schedule(next, (emitted) => {
+              if (emitted !== value) {
+                ratchet.move(emitted - value, clientX);
+              }
+              onValueChange(emitted);
+            });
           },
           scale,
           step,

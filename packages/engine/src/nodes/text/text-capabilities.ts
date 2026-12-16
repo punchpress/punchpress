@@ -3,7 +3,11 @@ import type {
   LocalFontOption,
   TextNodeDocument,
 } from "@punchpress/punch-schema";
-import { getPaintHitStyle, getPaintSignature } from "../../appearance";
+import {
+  getPaintExtent,
+  getPaintHitStyle,
+  getPaintSignature,
+} from "../../appearance";
 import type {
   NodeCapabilities,
   NodeFrameOptions,
@@ -15,6 +19,10 @@ import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../primitives/node-geometry";
+import {
+  applyPaintStyleToHitRegions,
+  inflateGeometryBounds,
+} from "../primitives/paint-geometry";
 import { createDefaultNode } from "./model";
 import {
   getArchGuide,
@@ -111,6 +119,29 @@ const getTextFallbackHitRegions = (node: TextNodeDocument, bbox: Bounds) => {
 export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
   createDefaultNode: typeof createDefaultNode;
 } = {
+  applyPaintToGeometry: (node, baseGeometry) => {
+    const paintStyle = getPaintHitStyle(node);
+    const outsideReach = getPaintExtent(node).outsideReach;
+    const shouldInflate = baseGeometry.ready;
+    const bbox = shouldInflate
+      ? inflateGeometryBounds(baseGeometry.bbox, outsideReach)
+      : baseGeometry.bbox;
+    const selectionBounds =
+      shouldInflate && baseGeometry.selectionBounds
+        ? inflateGeometryBounds(baseGeometry.selectionBounds, outsideReach)
+        : baseGeometry.selectionBounds;
+
+    return withNodeGeometryBehavior({
+      ...baseGeometry,
+      bbox,
+      hitRegions: applyPaintStyleToHitRegions(
+        baseGeometry.hitRegions,
+        paintStyle
+      ),
+      selectionBounds,
+    });
+  },
+
   buildGeometry: (node, font) => {
     if (!font) {
       const bbox = getEstimatedPlacementBounds(node);
@@ -126,7 +157,7 @@ export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
       });
     }
 
-    const geometry = buildWarpTextGeometry(node, font);
+    const geometry = buildWarpTextGeometry(node, font, false);
 
     return withNodeGeometryBehavior({
       bbox: geometry.bbox,
@@ -178,11 +209,14 @@ export const textNodeCapabilities: NodeCapabilities<TextNodeDocument> & {
       fontRevision,
       font: node.font,
       fontSize: node.fontSize,
-      paint: getPaintSignature(node),
       text: node.text,
       tracking: node.tracking,
       warp: node.warp,
     });
+  },
+
+  getPaintSignature: (node) => {
+    return getPaintSignature(node);
   },
 
   getLocalBounds: (editor, nodeId, node, surface, options = {}) => {

@@ -16,8 +16,70 @@ const haveSameIds = (previous: string[], next: string[]) =>
   previous.length === next.length &&
   next.every((nodeId, position) => nodeId === previous[position]);
 
-const haveSameValue = (previous: unknown, next: unknown) =>
-  previous === next || JSON.stringify(previous) === JSON.stringify(next);
+const haveSameBounds = (
+  previous: RenderLayer["clip"],
+  next: RenderLayer["clip"]
+) => {
+  if (previous === next) {
+    return true;
+  }
+
+  if (!(previous && next)) {
+    return false;
+  }
+
+  return (
+    previous.minX === next.minX &&
+    previous.minY === next.minY &&
+    previous.maxX === next.maxX &&
+    previous.maxY === next.maxY
+  );
+};
+
+const haveSameEffects = (
+  previous: RenderLayer["effects"],
+  next: RenderLayer["effects"]
+) => {
+  if (previous === next) {
+    return true;
+  }
+
+  if (!(previous && next)) {
+    return false;
+  }
+
+  if (!haveSameBounds(previous.ink, next.ink)) {
+    return false;
+  }
+
+  if (previous.effects === next.effects) {
+    return true;
+  }
+
+  if (previous.effects.length !== next.effects.length) {
+    return false;
+  }
+
+  for (let index = 0; index < previous.effects.length; index += 1) {
+    const left = previous.effects[index];
+    const right = next.effects[index];
+
+    if (
+      left !== right &&
+      (left.id !== right.id ||
+        left.enabled !== right.enabled ||
+        left.color !== right.color ||
+        left.opacity !== right.opacity ||
+        left.x !== right.x ||
+        left.y !== right.y ||
+        left.blur !== right.blur)
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+};
 
 const shareItem = (
   previous: RenderItem | undefined,
@@ -41,8 +103,8 @@ const shareItem = (
     next.kind !== "layer" ||
     (previous.blendMode === next.blendMode &&
       previous.opacity === next.opacity &&
-      haveSameValue(previous.clip, next.clip) &&
-      haveSameValue(previous.effects, next.effects));
+      haveSameBounds(previous.clip, next.clip) &&
+      haveSameEffects(previous.effects, next.effects));
 
   return children === previous.children && sameLayer
     ? previous

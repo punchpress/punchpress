@@ -2,7 +2,7 @@ import type { TextNodeDocument } from "@punchpress/punch-schema";
 import { getPaintExtent } from "../../appearance";
 import { format } from "../../math";
 import type { OpenTypeFont } from "../fonts/opentype-types";
-import type { Bounds, PathContour, Point } from "../primitives/geometry-types";
+import type { Bounds, PathContour } from "../primitives/geometry-types";
 import {
   contoursToPath,
   getBounds,
@@ -13,14 +13,11 @@ import {
   buildWordBridgeContours,
   createTextHitRegions,
   getBoundsContours,
+  getCircleBridgePointMapper,
 } from "./text-hit-regions";
 import {
   buildCircleTextGeometry,
   getArchGuide,
-  getCircleCenterAngleDeg,
-  getCircleGuide,
-  getCirclePoint,
-  getCircleTrackingSpanDeg,
   getSlantGuide,
   getWaveGuide,
 } from "./text-path";
@@ -43,8 +40,13 @@ export { applyArchWarp, applySlantWarp, applyWaveWarp };
 
 const getStrokeInflatedBounds = (
   node: TextNodeDocument,
-  bbox: Bounds
+  bbox: Bounds,
+  inflateForStroke = true
 ): Bounds => {
+  if (!inflateForStroke) {
+    return bbox;
+  }
+
   const strokeInset = getPaintExtent(node).outsideReach;
   return strokeInset === 0 ? bbox : inflateBounds(bbox, strokeInset);
 };
@@ -61,44 +63,15 @@ const getMergedGlyphContours = (layout: TextGlyphLayout): PathContour[] => {
   return contours;
 };
 
-const getCircleBridgePointMapper = (
-  layout: TextGlyphLayout,
-  node: CircleTextNode
+const buildFallbackGeometry = (
+  node: TextNodeDocument,
+  inflateForStroke = true
 ) => {
-  const guide = getCircleGuide(node.warp);
-  const isInverted = node.warp.inverted === true;
-  const baseCenters =
-    layout.naturalGlyphCenters ||
-    layout.glyphs.map((glyph) => glyph.baseX + glyph.centerX);
-  const baseCenterOrigin =
-    baseCenters.length > 0
-      ? ((baseCenters[0] ?? 0) + (baseCenters.at(-1) ?? 0)) / 2
-      : 0;
-  const baseSpanWidth =
-    baseCenters.length > 1
-      ? Math.max((baseCenters.at(-1) ?? 0) - (baseCenters[0] ?? 0), 1)
-      : 1;
-  const spanDeg = getCircleTrackingSpanDeg(node, layout.glyphs.length);
-  const signedSpanDeg = isInverted ? -spanDeg : spanDeg;
-  const centerAngleDeg = getCircleCenterAngleDeg(node.warp);
-
-  return (point: Point): Point => {
-    const angleDeg =
-      centerAngleDeg +
-      ((point.x - baseCenterOrigin) / baseSpanWidth) * signedSpanDeg;
-    const basePoint = getCirclePoint(guide.radius, angleDeg);
-    const rotationDeg = angleDeg + (isInverted ? 180 : 0);
-    const rotationRad = (rotationDeg * Math.PI) / 180;
-
-    return {
-      x: basePoint.x - point.y * Math.sin(rotationRad),
-      y: basePoint.y + point.y * Math.cos(rotationRad),
-    };
-  };
-};
-
-const buildFallbackGeometry = (node: TextNodeDocument) => {
-  const bbox = getStrokeInflatedBounds(node, estimateBounds(node));
+  const bbox = getStrokeInflatedBounds(
+    node,
+    estimateBounds(node),
+    inflateForStroke
+  );
 
   return {
     hitRegions: createTextHitRegions(node, getBoundsContours(bbox)),
@@ -114,7 +87,8 @@ const buildWarpedContourGeometry = <G>(
   layout: TextGlyphLayout,
   node: TextNodeDocument,
   warpContours: (contours: PathContour[]) => PathContour[],
-  buildGuide: (flatBounds: Bounds, warpedBounds: Bounds) => G
+  buildGuide: (flatBounds: Bounds, warpedBounds: Bounds) => G,
+  inflateForStroke = true
 ) => {
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
@@ -137,47 +111,18 @@ const buildWarpedContourGeometry = <G>(
         key: "shape-0",
       },
     ],
-    bbox: getStrokeInflatedBounds(node, warpedBounds),
+    bbox: getStrokeInflatedBounds(node, warpedBounds, inflateForStroke),
     paintBox: warpedBounds,
     ready: true,
     selectionBounds: null,
   };
 };
 
-const buildArchGeometry = (layout: TextGlyphLayout, node: ArchTextNode) =>
-  buildWarpedContourGeometry(
-    layout,
-    node,
-    (contours) => applyArchWarp(contours, node.warp.bend),
-    (flatBounds, warpedBounds) =>
-      getArchGuide(flatBounds, node.warp.bend, warpedBounds)
-  );
-
-const buildWaveGeometry = (layout: TextGlyphLayout, node: WaveTextNode) =>
-  buildWarpedContourGeometry(
-    layout,
-    node,
-    (contours) =>
-      applyWaveWarp(contours, node.warp.amplitude, node.warp.cycles),
-    (flatBounds, warpedBounds) =>
-      getWaveGuide(
-        flatBounds,
-        node.warp.amplitude,
-        node.warp.cycles,
-        warpedBounds
-      )
-  );
-
-const buildSlantGeometry = (layout: TextGlyphLayout, node: SlantTextNode) =>
-  buildWarpedContourGeometry(
-    layout,
-    node,
-    (contours) => applySlantWarp(contours, node.warp.rise),
-    (flatBounds, warpedBounds) =>
-      getSlantGuide(flatBounds, node.warp.rise, warpedBounds)
-  );
-
-const buildCircleGeometry = (layout: TextGlyphLayout, node: CircleTextNode) => {
+const buildCircleGeometry = (
+  layout: TextGlyphLayout,
+  node: CircleTextNode,
+  inflateForStroke = true
+) => {
   const geometry = buildCircleTextGeometry(layout, node);
   const bridgeContours = mapContours(
     buildWordBridgeContours(layout, node),
@@ -188,14 +133,22 @@ const buildCircleGeometry = (layout: TextGlyphLayout, node: CircleTextNode) => {
     guide: geometry.guide,
     hitRegions: createTextHitRegions(node, geometry.contours, bridgeContours),
     paths: geometry.paths,
-    bbox: getStrokeInflatedBounds(node, geometry.bbox),
+    bbox: getStrokeInflatedBounds(node, geometry.bbox, inflateForStroke),
     paintBox: geometry.bbox,
     ready: true,
-    selectionBounds: getStrokeInflatedBounds(node, geometry.selectionBounds),
+    selectionBounds: getStrokeInflatedBounds(
+      node,
+      geometry.selectionBounds,
+      inflateForStroke
+    ),
   };
 };
 
-const buildFlatGeometry = (layout: TextGlyphLayout, node: TextNodeDocument) => {
+const buildFlatGeometry = (
+  layout: TextGlyphLayout,
+  node: TextNodeDocument,
+  inflateForStroke = true
+) => {
   const paths: TextGeometryPath[] = [];
   const mergedContours = getMergedGlyphContours(layout);
   const bridgeContours = buildWordBridgeContours(layout, node);
@@ -219,29 +172,36 @@ const buildFlatGeometry = (layout: TextGlyphLayout, node: TextNodeDocument) => {
     guide: null,
     hitRegions: createTextHitRegions(node, mergedContours, bridgeContours),
     paths,
-    bbox: getStrokeInflatedBounds(node, paintBox),
+    bbox: getStrokeInflatedBounds(node, paintBox, inflateForStroke),
     paintBox,
     ready: true,
     selectionBounds: null,
   };
 };
 
+const EMPTY_TEXT_BOUNDS: Bounds = {
+  height: 40,
+  maxX: 20,
+  maxY: 20,
+  minX: -20,
+  minY: -20,
+  width: 40,
+};
+
 export const buildNodeGeometry = (
   node: TextNodeDocument,
-  font: OpenTypeFont
+  font: OpenTypeFont,
+  inflateForStroke = true
 ) => {
   try {
     const layout = layoutGlyphs(node, font);
 
     if (layout.glyphs.length === 0) {
-      const bbox = getStrokeInflatedBounds(node, {
-        minX: -20,
-        minY: -20,
-        maxX: 20,
-        maxY: 20,
-        width: 40,
-        height: 40,
-      });
+      const bbox = getStrokeInflatedBounds(
+        node,
+        EMPTY_TEXT_BOUNDS,
+        inflateForStroke
+      );
 
       return {
         hitRegions: createTextHitRegions(node, getBoundsContours(bbox)),
@@ -254,23 +214,62 @@ export const buildNodeGeometry = (
     }
 
     if (node.warp.kind === "arch") {
-      return buildArchGeometry(layout, node as ArchTextNode);
+      const archNode = node as ArchTextNode;
+
+      return buildWarpedContourGeometry(
+        layout,
+        archNode,
+        (contours) => applyArchWarp(contours, archNode.warp.bend),
+        (flat, warped) => getArchGuide(flat, archNode.warp.bend, warped),
+        inflateForStroke
+      );
     }
 
     if (node.warp.kind === "wave") {
-      return buildWaveGeometry(layout, node as WaveTextNode);
+      const waveNode = node as WaveTextNode;
+
+      return buildWarpedContourGeometry(
+        layout,
+        waveNode,
+        (contours) =>
+          applyWaveWarp(
+            contours,
+            waveNode.warp.amplitude,
+            waveNode.warp.cycles
+          ),
+        (flat, warped) =>
+          getWaveGuide(
+            flat,
+            waveNode.warp.amplitude,
+            waveNode.warp.cycles,
+            warped
+          ),
+        inflateForStroke
+      );
     }
 
     if (node.warp.kind === "circle") {
-      return buildCircleGeometry(layout, node as CircleTextNode);
+      return buildCircleGeometry(
+        layout,
+        node as CircleTextNode,
+        inflateForStroke
+      );
     }
 
     if (node.warp.kind === "slant") {
-      return buildSlantGeometry(layout, node as SlantTextNode);
+      const slantNode = node as SlantTextNode;
+
+      return buildWarpedContourGeometry(
+        layout,
+        slantNode,
+        (contours) => applySlantWarp(contours, slantNode.warp.rise),
+        (flat, warped) => getSlantGuide(flat, slantNode.warp.rise, warped),
+        inflateForStroke
+      );
     }
 
-    return buildFlatGeometry(layout, node);
+    return buildFlatGeometry(layout, node, inflateForStroke);
   } catch {
-    return buildFallbackGeometry(node);
+    return buildFallbackGeometry(node, inflateForStroke);
   }
 };

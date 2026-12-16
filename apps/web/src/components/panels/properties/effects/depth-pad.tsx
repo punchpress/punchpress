@@ -7,28 +7,69 @@ export const DepthPad = ({ effectId }: { effectId: string }) => {
   const update = useUpdateEffect(effectId);
   const history = usePropertyScrubHistory("adjust extrusion");
   const grid = useId();
-  const drag = useRef(0);
+  const drag = useRef<{
+    box: DOMRect;
+    frameId: number;
+    pending: { x: number; y: number } | null;
+    scale: number;
+  } | null>(null);
   if (!effect) {
     return null;
   }
   const { x, y, color } = effect;
   const scale =
-    drag.current ||
+    drag.current?.scale ||
     Math.max(0.5, Math.abs(x) / 86, Math.abs(y) / 33, Math.hypot(x, y) / 36);
-  const move = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) {
+  const flush = () => {
+    const active = drag.current;
+
+    if (!active) {
       return;
     }
-    const box = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - box.left) / box.width - 0.5;
-    const py = (event.clientY - box.top) / box.height - 0.5;
-    update({
-      x: Math.round(px * 232 * drag.current),
-      y: Math.round(py * 96 * drag.current),
-    });
+
+    if (active.frameId) {
+      window.cancelAnimationFrame(active.frameId);
+      active.frameId = 0;
+    }
+
+    if (active.pending) {
+      const next = active.pending;
+      active.pending = null;
+      update(next);
+    }
+  };
+  const computeDepth = (clientX: number, clientY: number) => {
+    const active = drag.current;
+
+    if (!active) {
+      return null;
+    }
+
+    const { box, scale: dragScale } = active;
+    const px = (clientX - box.left) / box.width - 0.5;
+    const py = (clientY - box.top) / box.height - 0.5;
+
+    return {
+      x: Math.round(px * 232 * dragScale),
+      y: Math.round(py * 96 * dragScale),
+    };
+  };
+  const move = (event: React.PointerEvent<HTMLDivElement>) => {
+    const active = drag.current;
+
+    if (!active) {
+      return;
+    }
+
+    active.pending = computeDepth(event.clientX, event.clientY);
+
+    if (!active.frameId) {
+      active.frameId = window.requestAnimationFrame(flush);
+    }
   };
   const finish = () => {
-    drag.current = 0;
+    flush();
+    drag.current = null;
     history.onScrubEnd();
   };
   return (
@@ -43,8 +84,16 @@ export const DepthPad = ({ effectId }: { effectId: string }) => {
           }
           event.currentTarget.setPointerCapture(event.pointerId);
           history.onScrubStart();
-          drag.current = scale;
-          move(event);
+          drag.current = {
+            box: event.currentTarget.getBoundingClientRect(),
+            frameId: 0,
+            pending: null,
+            scale,
+          };
+          const initial = computeDepth(event.clientX, event.clientY);
+          if (initial) {
+            update(initial);
+          }
         }}
         onPointerMove={move}
         onPointerUp={finish}

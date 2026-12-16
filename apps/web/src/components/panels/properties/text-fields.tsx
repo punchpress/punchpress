@@ -8,6 +8,7 @@ import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
+import { usePropertyScrubHistory } from "../../../editor-react/use-property-scrub-history";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { FieldLabelsProvider } from "./field-layout";
 import { FieldPair, FieldRow, Section } from "./field-primitives";
@@ -33,6 +34,8 @@ const FONT_STATUS_MESSAGES = {
 export const TextFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
+  const fontSizeScrub = usePropertyScrubHistory("change font size");
+  const trackingScrub = usePropertyScrubHistory("change tracking");
   const availableFonts = useEditorValue((editor) => editor.availableFonts);
   const fontCatalogState = useEditorValue(
     (editor) => editor.nodes.fonts.catalogState
@@ -118,6 +121,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             ariaLabel="Font size"
             max={FONT_SIZE_RANGE.max}
             min={FONT_SIZE_RANGE.min}
+            onScrubEnd={fontSizeScrub.onScrubEnd}
+            onScrubStart={fontSizeScrub.onScrubStart}
             onValueChange={(nextFontSize) => {
               editor.selection.setProperty("fontSize", nextFontSize);
             }}
@@ -131,6 +136,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
             ariaLabel="Tracking"
             max={editor.nodes.textFieldLimits.trackingRange.max}
             min={editor.nodes.textFieldLimits.trackingRange.min}
+            onScrubEnd={trackingScrub.onScrubEnd}
+            onScrubStart={trackingScrub.onScrubStart}
             onValueChange={(nextTracking) => {
               editor.selection.setProperty("tracking", nextTracking);
             }}

@@ -1,3 +1,9 @@
+import {
+  type CachedStyleSnapshot,
+  getActiveExtrusions,
+  haveSamePaintBox,
+  haveSameStyleSnapshots,
+} from "./appearance-style-cache";
 import type {
   Appearance,
   AppearanceDraw,
@@ -5,7 +11,6 @@ import type {
   AppearancePass,
   AppearancePath,
 } from "./appearance-types";
-import { getNodeEffects } from "./effects/effect-model";
 import { getNodeAppearance } from "./node-appearance";
 import { getPaintPrimaryColor } from "./paint";
 
@@ -20,7 +25,8 @@ interface PaintGeometry {
 
 interface CachedObjects {
   objects: readonly AppearanceObject[];
-  styleNodes: readonly unknown[];
+  paintBox: AppearanceObject["paintBox"];
+  styles: readonly (CachedStyleSnapshot | null)[];
 }
 
 const objectsByPaths = new WeakMap<readonly GeometryPath[], CachedObjects>();
@@ -53,26 +59,50 @@ export const buildAppearanceObjects = (
   }
 
   const styleNodeIds = getStyleNodeIds(node.id, paths);
-  const styleNodes = styleNodeIds.map((styleNodeId) => {
-    return styleNodeId === node.id ? node : getNode(styleNodeId);
-  });
+  const paintBox = geometry?.paintBox ?? null;
+  const styles: (CachedStyleSnapshot | null)[] = styleNodeIds.map(
+    (styleNodeId) => {
+      const styleNode = (
+        styleNodeId === node.id ? node : getNode(styleNodeId)
+      ) as { opacity?: number } | undefined;
+
+      if (!styleNode) {
+        return null;
+      }
+
+      return {
+        appearance: getNodeAppearance(styleNode),
+        extrusions: getActiveExtrusions(styleNode),
+        opacity:
+          styleNodeId === node.id
+            ? 1
+            : typeof styleNode.opacity === "number"
+              ? styleNode.opacity
+              : 1,
+      };
+    }
+  );
   const cached = objectsByPaths.get(paths);
 
-  if (cached && haveSameNodes(cached.styleNodes, styleNodes)) {
+  if (
+    cached &&
+    haveSamePaintBox(cached.paintBox, paintBox) &&
+    haveSameStyleSnapshots(cached.styles, styles)
+  ) {
     return cached.objects;
   }
 
   const pathsByStyleNodeId = groupPathsByStyleNode(node.id, paths);
   const objects = styleNodeIds.flatMap((styleNodeId, index) => {
-    const styleNode = styleNodes[index] as { opacity?: number } | undefined;
+    const style = styles[index];
 
-    if (!styleNode) {
+    if (!style) {
       return [];
     }
 
     const objectPaths = pathsByStyleNodeId.get(styleNodeId) ?? [];
     const draws = getAppearanceDraws(
-      getNodeAppearance(styleNode),
+      style.appearance,
       canAlignPaths(objectPaths)
     );
     const childPaintBox = objectPaths.find((path) => path.paintBox)?.paintBox;
@@ -80,17 +110,10 @@ export const buildAppearanceObjects = (
     return [
       {
         draws,
-        extrusions: getNodeEffects(styleNode)
-          .filter((effect) => effect.kind === "extrude")
-          .filter((effect) => effect.enabled && effect.opacity > 0),
+        extrusions: style.extrusions,
         key: `${node.id}:${styleNodeId}`,
-        opacity:
-          styleNodeId === node.id
-            ? 1
-            : typeof styleNode.opacity === "number"
-              ? styleNode.opacity
-              : 1,
-        paintBox: childPaintBox ?? geometry?.paintBox ?? null,
+        opacity: style.opacity,
+        paintBox: childPaintBox ?? paintBox,
         paintSpace: childPaintBox ? ("path" as const) : ("node" as const),
         passes: getAppearancePasses(draws, objectPaths.length === 1),
         paths: objectPaths,
@@ -99,7 +122,7 @@ export const buildAppearanceObjects = (
     ];
   });
 
-  objectsByPaths.set(paths, { objects, styleNodes });
+  objectsByPaths.set(paths, { objects, paintBox, styles });
 
   return objects;
 };
@@ -246,8 +269,4 @@ const groupPathsByStyleNode = (
   }
 
   return buckets;
-};
-
-const haveSameNodes = (a: readonly unknown[], b: readonly unknown[]) => {
-  return a.length === b.length && a.every((node, index) => node === b[index]);
 };

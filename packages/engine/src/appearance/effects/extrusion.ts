@@ -88,12 +88,53 @@ const sweep = (curve: Cubic, v: Point) => {
   return result + strip(rest, v);
 };
 
+const MAX_CACHED_EXTRUSION_OFFSETS = 8;
+const sidesByPaths = new WeakMap<
+  readonly AppearancePath[],
+  Map<string, string>
+>();
+
+const getExtrusionSidesPath = (
+  paths: readonly AppearancePath[],
+  faces: readonly AppearancePath[],
+  depth: Depth
+) => {
+  let byOffset = sidesByPaths.get(paths);
+
+  if (!byOffset) {
+    byOffset = new Map();
+    sidesByPaths.set(paths, byOffset);
+  }
+
+  const key = `${depth.x}:${depth.y}`;
+  const cached = byOffset.get(key);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const curves = faces.flatMap(readCurves);
+  const sides = curves.map((curve) => sweep(curve, depth)).join("");
+
+  if (byOffset.size >= MAX_CACHED_EXTRUSION_OFFSETS) {
+    const oldestKey = byOffset.keys().next().value;
+
+    if (oldestKey !== undefined) {
+      byOffset.delete(oldestKey);
+    }
+  }
+
+  byOffset.set(key, sides);
+
+  return sides;
+};
+
 export const buildExtrusions = (
   paths: readonly AppearancePath[],
   depths: readonly Depth[]
 ): SvgElement[] => {
   const faces = paths.filter((path) => path.d.trim());
-  const curves = faces.flatMap(readCurves);
+
   return depths.map((depth): SvgElement => {
     const backFaces: SvgElement[] = faces.map((path) => {
       const attributes: Record<string, string> = {
@@ -120,7 +161,7 @@ export const buildExtrusions = (
       },
       {
         attributes: {
-          d: curves.map((curve) => sweep(curve, depth)).join(""),
+          d: getExtrusionSidesPath(paths, faces, depth),
           "fill-rule": "nonzero",
         },
         key: "sides",

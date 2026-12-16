@@ -1,5 +1,7 @@
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 
+export type PropertiesPanelLayout = ReturnType<typeof usePropertiesPanelLayout>;
+
 export const usePropertiesPanelLayout = () => {
   return useEditorValue((editor, state) => {
     const inspection = editor.selection.getInspection(state.selectedNodeIds);

@@ -2,13 +2,21 @@ import type {
   ShapeKindDocument,
   ShapeNodeDocument,
 } from "@punchpress/punch-schema";
-import { getPaintHitStyle, getPaintSignature } from "../../appearance";
+import {
+  getPaintExtent,
+  getPaintHitStyle,
+  getPaintSignature,
+} from "../../appearance";
 import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
 import {
   createPaintedHitRegion,
   withNodeGeometryBehavior,
 } from "../primitives/node-geometry";
+import {
+  applyPaintStyleToHitRegions,
+  inflateGeometryBounds,
+} from "../primitives/paint-geometry";
 import { getContoursPaintBox } from "../vector/vector-engine";
 import { createDefaultShapeNode } from "./model";
 import {
@@ -22,8 +30,23 @@ import {
 export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
   createDefaultNode: typeof createDefaultShapeNode;
 } = {
+  applyPaintToGeometry: (node, baseGeometry) => {
+    const outsideReach = getPaintExtent(node).outsideReach;
+    const bbox = inflateGeometryBounds(baseGeometry.bbox, outsideReach);
+
+    return withNodeGeometryBehavior({
+      ...baseGeometry,
+      bbox,
+      hitRegions: applyPaintStyleToHitRegions(
+        baseGeometry.hitRegions,
+        getPaintHitStyle(node)
+      ),
+      selectionBounds: bbox,
+    });
+  },
+
   buildGeometry: (node) => {
-    const bbox = getShapeNodeBounds(node);
+    const bbox = getShapeNodeBounds(node, 0);
     const contours = getShapeEditablePathContours(node) || [];
 
     return withNodeGeometryBehavior({
@@ -79,11 +102,14 @@ export const shapeNodeCapabilities: NodeCapabilities<ShapeNodeDocument> & {
       cornerRadius: node.cornerRadius ?? 0,
       fontRevision,
       height: node.height,
-      paint: getPaintSignature(node),
       points: node.points,
       shape: node.shape,
       width: node.width,
     });
+  },
+
+  getPaintSignature: (node) => {
+    return getPaintSignature(node);
   },
 
   getLocalBounds: (editor, nodeId, node, surface) => {

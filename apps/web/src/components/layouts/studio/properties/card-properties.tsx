@@ -15,16 +15,19 @@ import { SectionLookProvider } from "../../../panels/properties/section-look";
 import { SelectionColorsFields } from "../../../panels/properties/selection-colors-fields";
 import { SelectionToolFields } from "../../../panels/properties/selection-tool-fields/selection-tool-fields";
 import { TextWarpFields } from "../../../panels/properties/text-warp-fields";
-import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
+import type { PropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { QuickActionsCard } from "./quick-actions";
 
-export const CardProperties = () => {
+export const CardProperties = ({
+  layout,
+}: {
+  layout: PropertiesPanelLayout;
+}) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelProperties);
   const mode = useEditorSurfaceValue(
     (e) => e.pixelSelection.edit.session?.mode
   );
   const bucket = useEditorSurfaceValue((e) => e.tools.active === "bucket");
-  const layout = usePropertiesPanelLayout();
   const { nodeId, nodeType, pathNodeId } = layout;
 
   return (
@@ -61,7 +64,7 @@ export const CardProperties = () => {
             {layout.hasAppearance ? <AppearancePanel /> : null}
             {layout.hasSelectionColors ? <SelectionColorsFields /> : null}
             {layout.selectionKind === "none" ? null : <EffectsPanel />}
-            <QuickActionsCard />
+            <QuickActionsCard canDelete={layout.canDelete} nodeId={nodeId} />
           </>
         )}
       </SectionLookProvider>

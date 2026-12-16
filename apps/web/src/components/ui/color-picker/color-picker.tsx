@@ -81,12 +81,22 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const [hsv, setHsv] = useState(() =>
       parsedToHsv(currentValue, defaultValue)
     );
+    const hsvRef = useRef(hsv);
+    hsvRef.current = hsv;
+    const lastEmittedValueRef = useRef<string | null>(null);
     const oklchHueRef = useRef<number | null>(null);
 
     useEffect(() => {
-      if (isValueControlled) {
-        setHsv(parsedToHsv(currentValue, defaultValue));
+      if (!isValueControlled) {
+        return;
       }
+
+      if (currentValue === lastEmittedValueRef.current) {
+        lastEmittedValueRef.current = null;
+        return;
+      }
+
+      setHsv(parsedToHsv(currentValue, defaultValue));
     }, [currentValue, defaultValue, isValueControlled]);
 
     const parsed = useMemo(
@@ -104,7 +114,9 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         );
         const formatted = formatValueByFormat(nextParsed, nextFormat);
 
-        if (!isValueControlled) {
+        if (isValueControlled) {
+          lastEmittedValueRef.current = formatted;
+        } else {
           setInternalValue(formatted);
         }
 
@@ -115,16 +127,16 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
     const updateHsv = useCallback(
       (changes: Partial<typeof hsv>) => {
-        setHsv((previous) => {
-          const next = {
-            a: clamp01(changes.a ?? previous.a),
-            h: normalizeHue(changes.h ?? previous.h),
-            s: clamp01(changes.s ?? previous.s),
-            v: clamp01(changes.v ?? previous.v),
-          };
-          emit(next);
-          return next;
-        });
+        const previous = hsvRef.current;
+        const next = {
+          a: clamp01(changes.a ?? previous.a),
+          h: normalizeHue(changes.h ?? previous.h),
+          s: clamp01(changes.s ?? previous.s),
+          v: clamp01(changes.v ?? previous.v),
+        };
+        hsvRef.current = next;
+        setHsv(next);
+        emit(next);
       },
       [emit]
     );

@@ -9,15 +9,18 @@ import {
 } from "@/components/icons/layers";
 import { Button } from "@/components/ui/button";
 import { useEditor } from "../../../../editor-react/use-editor";
-import { usePropertiesPanelLayout } from "../../../panels/properties/use-properties-panel-layout";
 import { StudioCard } from "./studio-card";
 
-export const QuickActionsCard = () => {
+export const QuickActionsCard = ({
+  canDelete,
+  nodeId,
+}: {
+  canDelete: boolean;
+  nodeId: string | null;
+}) => {
   const editor = useEditor();
-  const layout = usePropertiesPanelLayout();
-  const { nodeId } = layout;
 
-  if (!layout.canDelete) {
+  if (!canDelete) {
     return null;
   }
 

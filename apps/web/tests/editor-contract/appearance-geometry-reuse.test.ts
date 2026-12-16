@@ -71,7 +71,90 @@ describe("appearance edits and geometry", () => {
     const widened = editor.nodes.getGeometry("shape");
 
     expect(widened).not.toBe(geometry);
+    expect(widened?.paths).toBe(geometry?.paths);
     expect(widened?.bbox.width).toBeCloseTo((geometry?.bbox.width ?? 0) + 16);
+  });
+
+  test("stroke width edits on path nodes inflate bounds while reusing base paths", () => {
+    const editor = new Editor();
+    const pathNode = {
+      ...withPathNodeContours({ ...createDefaultPathNode("root"), id: "p" }, [
+        square(0),
+      ]),
+      appearance: { fills: [fill("#ff0000")], strokes: [stroke("#000000", 4)] },
+    };
+
+    editor.getState().loadNodes([pathNode] as never);
+
+    const before = editor.nodes.getGeometry("p");
+
+    editor.nodes.update("p", {
+      appearance: {
+        fills: [fill("#ff0000")],
+        strokes: [stroke("#000000", 24)],
+      },
+    });
+
+    const after = editor.nodes.getGeometry("p");
+
+    expect(after).not.toBe(before);
+    expect(after?.paths).toBe(before?.paths);
+    expect(after?.bbox.width).toBeCloseTo((before?.bbox.width ?? 0) + 20);
+  });
+
+  test("drop-shadow scrubs reuse cached appearance objects", () => {
+    const editor = new Editor();
+    const shape = {
+      ...createDefaultShapeNode("polygon"),
+      appearance: { fills: [fill("#ff0000")], strokes: [] },
+      effects: [
+        {
+          blur: 4,
+          color: "#000000",
+          enabled: true,
+          id: "shadow-1",
+          kind: "drop-shadow" as const,
+          opacity: 0.5,
+          x: 4,
+          y: 4,
+        },
+      ],
+      id: "shadow-shape",
+    };
+
+    editor.getState().loadNodes([shape] as never);
+
+    const beforeNode = editor.nodes.get("shadow-shape");
+    const beforeGeometry = editor.nodes.getGeometry("shadow-shape");
+    const beforeObjects = editor.appearance.buildObjects(
+      beforeNode,
+      beforeGeometry
+    );
+
+    editor.nodes.update("shadow-shape", {
+      effects: [
+        {
+          blur: 24,
+          color: "#000000",
+          enabled: true,
+          id: "shadow-1",
+          kind: "drop-shadow" as const,
+          opacity: 0.5,
+          x: 4,
+          y: 4,
+        },
+      ],
+    });
+
+    const afterNode = editor.nodes.get("shadow-shape");
+    const afterGeometry = editor.nodes.getGeometry("shadow-shape");
+    const afterObjects = editor.appearance.buildObjects(
+      afterNode,
+      afterGeometry
+    );
+
+    expect(afterGeometry).toBe(beforeGeometry);
+    expect(afterObjects).toBe(beforeObjects);
   });
 
   test("recoloring a vector child keeps the compiled vector surface", () => {

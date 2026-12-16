@@ -1,8 +1,18 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
 import { getPaintHitStyle } from "../../appearance";
-import type { BoundsEdges, PathContour } from "../primitives/geometry-types";
+import type {
+  BoundsEdges,
+  PathContour,
+  Point,
+} from "../primitives/geometry-types";
 import { createPaintedHitRegion } from "../primitives/node-geometry";
-import type { TextGlyphLayout } from "./text-types";
+import {
+  getCircleCenterAngleDeg,
+  getCircleGuide,
+  getCirclePoint,
+  getCircleTrackingSpanDeg,
+} from "./text-path";
+import type { CircleTextNode, TextGlyphLayout } from "./text-types";
 
 const isWhitespaceGlyph = (char: string) => {
   return char.trim().length === 0;
@@ -127,4 +137,40 @@ export const createTextHitRegions = (
   }
 
   return hitRegions;
+};
+
+export const getCircleBridgePointMapper = (
+  layout: TextGlyphLayout,
+  node: CircleTextNode
+) => {
+  const guide = getCircleGuide(node.warp);
+  const isInverted = node.warp.inverted === true;
+  const baseCenters =
+    layout.naturalGlyphCenters ||
+    layout.glyphs.map((glyph) => glyph.baseX + glyph.centerX);
+  const baseCenterOrigin =
+    baseCenters.length > 0
+      ? ((baseCenters[0] ?? 0) + (baseCenters.at(-1) ?? 0)) / 2
+      : 0;
+  const baseSpanWidth =
+    baseCenters.length > 1
+      ? Math.max((baseCenters.at(-1) ?? 0) - (baseCenters[0] ?? 0), 1)
+      : 1;
+  const spanDeg = getCircleTrackingSpanDeg(node, layout.glyphs.length);
+  const signedSpanDeg = isInverted ? -spanDeg : spanDeg;
+  const centerAngleDeg = getCircleCenterAngleDeg(node.warp);
+
+  return (point: Point): Point => {
+    const angleDeg =
+      centerAngleDeg +
+      ((point.x - baseCenterOrigin) / baseSpanWidth) * signedSpanDeg;
+    const basePoint = getCirclePoint(guide.radius, angleDeg);
+    const rotationDeg = angleDeg + (isInverted ? 180 : 0);
+    const rotationRad = (rotationDeg * Math.PI) / 180;
+
+    return {
+      x: basePoint.x - point.y * Math.sin(rotationRad),
+      y: basePoint.y + point.y * Math.cos(rotationRad),
+    };
+  };
 };

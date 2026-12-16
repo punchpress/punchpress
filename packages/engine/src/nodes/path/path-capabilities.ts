@@ -2,9 +2,18 @@ import type {
   PathNodeDocument,
   VectorContourDocument,
 } from "@punchpress/punch-schema";
-import { getPaintSignature } from "../../appearance";
+import {
+  getPaintExtent,
+  getPaintHitStyle,
+  getPaintSignature,
+} from "../../appearance";
 import type { NodeCapabilities } from "../node-capabilities-types";
 import { toTransformedWorldFrame, toWorldFrame } from "../node-frame-utils";
+import { withNodeGeometryBehavior } from "../primitives/node-geometry";
+import {
+  applyPaintStyleToHitRegions,
+  inflateGeometryBounds,
+} from "../primitives/paint-geometry";
 import { createDefaultPathNode } from "./model";
 import { getPathNodeContours } from "./path-contours";
 import { buildPathNodeGeometry } from "./path-engine";
@@ -12,8 +21,25 @@ import { buildPathNodeGeometry } from "./path-engine";
 export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
   createDefaultNode: typeof createDefaultPathNode;
 } = {
+  applyPaintToGeometry: (node, baseGeometry) => {
+    const hasClosedContour = getPathNodeContours(node).some(
+      (contour) => contour.closed
+    );
+    const outsideReach = getPaintExtent(node, hasClosedContour).outsideReach;
+    const bbox = inflateGeometryBounds(baseGeometry.bbox, outsideReach);
+
+    return withNodeGeometryBehavior({
+      ...baseGeometry,
+      bbox,
+      hitRegions: applyPaintStyleToHitRegions(
+        baseGeometry.hitRegions,
+        getPaintHitStyle(node, hasClosedContour)
+      ),
+    });
+  },
+
   buildGeometry: (node) => {
-    return buildPathNodeGeometry(node);
+    return buildPathNodeGeometry(node, false);
   },
 
   createDefaultNode: (parentId: string) => {
@@ -43,8 +69,15 @@ export const pathNodeCapabilities: NodeCapabilities<PathNodeDocument> & {
       getContoursSignature(getPathNodeContours(node)),
       node.fillRule,
       fontRevision,
-      getPaintSignature(node),
     ].join("|");
+  },
+
+  getPaintSignature: (node) => {
+    const hasClosedContour = getPathNodeContours(node).some(
+      (contour) => contour.closed
+    );
+
+    return getPaintSignature(node, hasClosedContour);
   },
 
   getLocalBounds: (editor, nodeId) => {

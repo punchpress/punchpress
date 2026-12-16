@@ -76,7 +76,7 @@ export const getNodeFrameFromGeometry = (
   );
 };
 
-export const buildNodeCapabilityGeometry = (
+export const buildBaseNodeCapabilityGeometry = (
   node: NodeDocument | null | undefined,
   font?: OpenTypeFont | null
 ) => {
@@ -85,6 +85,31 @@ export const buildNodeCapabilityGeometry = (
   }
 
   return getNodeCapabilities(node)?.buildGeometry(node, font) || null;
+};
+
+export const applyNodePaintToGeometry = (
+  node: NodeDocument | null | undefined,
+  baseGeometry: NodeRenderGeometry | null
+) => {
+  if (!(node && baseGeometry)) {
+    return baseGeometry;
+  }
+
+  const capabilities = getNodeCapabilities(node);
+
+  return capabilities?.applyPaintToGeometry
+    ? capabilities.applyPaintToGeometry(node, baseGeometry)
+    : baseGeometry;
+};
+
+export const buildNodeCapabilityGeometry = (
+  node: NodeDocument | null | undefined,
+  font?: OpenTypeFont | null
+) => {
+  return applyNodePaintToGeometry(
+    node,
+    buildBaseNodeCapabilityGeometry(node, font)
+  );
 };
 
 export const getNodeGeometrySignature = (
@@ -96,6 +121,16 @@ export const getNodeGeometrySignature = (
   }
 
   return getNodeCapabilities(node)?.getGeometrySignature(node, fontRevision);
+};
+
+export const getNodePaintSignature = (
+  node: NodeDocument | null | undefined
+) => {
+  if (!node) {
+    return "";
+  }
+
+  return getNodeCapabilities(node)?.getPaintSignature?.(node) || "";
 };
 
 export const getNodeSurfaceFrame = (
