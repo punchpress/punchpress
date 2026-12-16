@@ -14,12 +14,7 @@ export const groupNodeCapabilities: NodeCapabilities<GroupNodeDocument> & {
   getFrameFromGeometry: () => null,
 
   getFrame: (editor, nodeId) => {
-    const descendantLeafNodeIds = editor.nodes.getDescendantLeafIds(nodeId);
-    if (descendantLeafNodeIds.length === 0) {
-      return null;
-    }
-
-    const bounds = editor.selection.getBounds(descendantLeafNodeIds);
+    const bounds = editor.selection.getBounds([nodeId]);
     if (!bounds) {
       return null;
     }

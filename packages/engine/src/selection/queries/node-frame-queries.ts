@@ -226,11 +226,13 @@ export const getNodeTransformFrame = (
   );
 };
 
-export const getNodeFrame = (
-  editor: Editor,
-  nodeId: string | null | undefined
-) => {
-  return getNodeSelectionFrame(editor, nodeId);
+export const getNodeFrame = getNodeSelectionFrame;
+
+export const getFrameLeafIds = (editor: Editor, nodeId: string) => {
+  const leaves = editor.nodes.getDescendantLeafIds(nodeId);
+  if (!editor.nodes.isGroup(nodeId)) return leaves;
+  const visible = leaves.filter(editor.nodes.isEffectivelyVisible);
+  return visible.length ? visible : leaves;
 };
 
 export const getNodeWorldCorners = (
@@ -254,9 +256,9 @@ export const getNodeWorldCorners = (
   }
 
   if (isGroupNode(node)) {
-    return editor.nodes
-      .getDescendantLeafIds(nodeId)
-      .flatMap((leafId: string) => getNodeWorldCorners(editor, leafId));
+    return getFrameLeafIds(editor, nodeId).flatMap((leafId) =>
+      getNodeWorldCorners(editor, leafId)
+    );
   }
 
   const bounds = editor.nodes.getTransformBounds(nodeId);

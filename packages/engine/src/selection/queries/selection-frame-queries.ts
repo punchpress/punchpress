@@ -10,6 +10,7 @@ import {
   rotatePointAround,
 } from "../../nodes";
 import {
+  getFrameLeafIds,
   getNodeSelectionFrame,
   getNodeWorldCorners,
   hasNodeTransform,
@@ -170,7 +171,7 @@ const getSelectionFrameNodeIds = (
       continue;
     }
 
-    selectionFrameNodeIds.push(...editor.nodes.getDescendantLeafIds(nodeId));
+    selectionFrameNodeIds.push(...getFrameLeafIds(editor, nodeId));
   }
 
   return [...new Set(selectionFrameNodeIds)];
@@ -191,10 +192,7 @@ export const getSelectionTransformFrame = (
 
   const previewNodeIds =
     editor.nodes.getEffectiveSelectionIds(requestedNodeIds);
-  const selectionFrameNodeIds = getSelectionFrameNodeIds(
-    editor,
-    requestedNodeIds
-  );
+  const frameIds = getSelectionFrameNodeIds(editor, requestedNodeIds);
   const previewDelta = includePreview
     ? getSelectionPreviewDelta(editor, previewNodeIds)
     : null;
@@ -216,26 +214,24 @@ export const getSelectionTransformFrame = (
     };
   }
 
-  const selectionBounds = getSelectionFrameBounds(
-    editor,
-    selectionFrameNodeIds
-  );
+  const selectionBounds = getSelectionFrameBounds(editor, frameIds);
 
   if (!selectionBounds) {
     return null;
   }
 
-  const sharedRotation = getSharedSelectionRotation(editor, previewNodeIds);
+  const rotationIds = editor.nodes.getEffectiveSelectionIds(frameIds);
+  const sharedRotation = getSharedSelectionRotation(editor, rotationIds);
 
   if (sharedRotation === 0) {
-    if (!hasMeaningfulSelectionRotation(editor, previewNodeIds)) {
+    if (!hasMeaningfulSelectionRotation(editor, rotationIds)) {
       return {
         bounds: applyPreviewDeltaToBounds(selectionBounds, previewDelta),
         transform: undefined,
       };
     }
 
-    const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
+    const worldCorners = frameIds.flatMap((nodeId) => {
       return getNodeWorldCorners(editor, nodeId);
     });
     const orientedFrame = getOrientedSelectionFrame(worldCorners);
@@ -253,7 +249,7 @@ export const getSelectionTransformFrame = (
     };
   }
 
-  const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
+  const worldCorners = frameIds.flatMap((nodeId) => {
     return getNodeWorldCorners(editor, nodeId);
   });
 
