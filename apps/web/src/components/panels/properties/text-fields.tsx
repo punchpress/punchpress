@@ -36,22 +36,18 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const fontSizeScrub = usePropertyScrubHistory("change font size");
   const trackingScrub = usePropertyScrubHistory("change tracking");
-  const availableFonts = useEditorValue((editor) => editor.availableFonts);
-  const fontCatalogState = useEditorValue(
-    (editor) => editor.nodes.fonts.catalogState
-  );
-  const fontCatalogError = useEditorValue(
-    (editor) => editor.nodes.fonts.bootstrapError
-  );
   const text = useEditorValue((editor) => {
     const rawNode = editor.nodes.get(nodeId);
     const node = rawNode?.type === "text" ? rawNode : null;
 
     return {
+      availableFonts: editor.availableFonts,
       font: node?.font ?? null,
       fontAvailability: node
         ? editor.nodes.fonts.getAvailability(node.font)
         : null,
+      fontCatalogError: editor.nodes.fonts.bootstrapError,
+      fontCatalogState: editor.nodes.fonts.catalogState,
       fontSize: node?.fontSize,
       text: node?.text,
       tracking: node?.tracking,
@@ -90,7 +86,7 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
         >
           <div className="min-w-0">
             <FontPicker
-              fonts={availableFonts}
+              fonts={text.availableFonts}
               onRequestFonts={() => {
                 editor.nodes.fonts.requestLocal().catch((error) => {
                   console.error("[fonts] failed to request local fonts", error);
@@ -103,8 +99,8 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
                   createLocalFontDescriptor(font)
                 );
               }}
-              state={fontCatalogState}
-              stateMessage={fontCatalogError}
+              state={text.fontCatalogState}
+              stateMessage={text.fontCatalogError}
               value={createLocalFontOption(text.font)}
             />
             {fontStatus ? (

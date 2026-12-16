@@ -8,20 +8,28 @@ import { FieldPair, FieldRow } from "./field-primitives";
 const CHARACTER_RANGE = { max: 1000, min: -1000 };
 const CHARACTER_SCRUB_RANGE = { max: 300, min: -300 };
 
-const selectKerning = (editor: Editor) =>
-  editor.tools.textEditing.getCharacterStyle("kerning");
-const selectBaselineShift = (editor: Editor) =>
-  editor.tools.textEditing.getCharacterStyle("baselineShift");
-const selectIsEditing = (_: Editor, state: { editingNodeId: string | null }) =>
-  Boolean(state.editingNodeId);
+const selectCharacterFields = (
+  editor: Editor,
+  state: { editingNodeId: string | null }
+) => {
+  const kerning = editor.tools.textEditing.getCharacterStyle("kerning");
+  const baselineShift =
+    editor.tools.textEditing.getCharacterStyle("baselineShift");
+
+  return {
+    baselineShiftEnabled: baselineShift.enabled,
+    baselineShiftValue: baselineShift.value,
+    isEditing: Boolean(state.editingNodeId),
+    kerningEnabled: kerning.enabled,
+    kerningValue: kerning.value,
+  };
+};
 
 export const TextCharacterFields = () => {
   const editor = useEditor();
-  const kerning = useEditorValue(selectKerning);
-  const baselineShift = useEditorValue(selectBaselineShift);
-  const isEditing = useEditorValue(selectIsEditing);
+  const fields = useEditorValue(selectCharacterFields);
   const history = usePropertyScrubHistory("edit baseline shift");
-  const scrubHistory = isEditing ? {} : history;
+  const scrubHistory = fields.isEditing ? {} : history;
 
   return (
     <div data-keeps-text-editing="">
@@ -29,7 +37,7 @@ export const TextCharacterFields = () => {
         <FieldRow label="Kerning">
           <ScrubSlider
             ariaLabel="Kerning"
-            disabled={!kerning.enabled}
+            disabled={!fields.kerningEnabled}
             max={CHARACTER_RANGE.max}
             min={CHARACTER_RANGE.min}
             onValueChange={(value) => {
@@ -38,14 +46,14 @@ export const TextCharacterFields = () => {
             scrubMax={CHARACTER_SCRUB_RANGE.max}
             scrubMin={CHARACTER_SCRUB_RANGE.min}
             size="field"
-            value={kerning.value}
+            value={fields.kerningValue}
           />
         </FieldRow>
 
         <FieldRow label="Baseline">
           <ScrubSlider
             ariaLabel="Baseline shift"
-            disabled={!baselineShift.enabled}
+            disabled={!fields.baselineShiftEnabled}
             max={CHARACTER_RANGE.max}
             min={CHARACTER_RANGE.min}
             onValueChange={(value) => {
@@ -57,7 +65,7 @@ export const TextCharacterFields = () => {
             scrubMax={CHARACTER_SCRUB_RANGE.max}
             scrubMin={CHARACTER_SCRUB_RANGE.min}
             size="field"
-            value={baselineShift.value}
+            value={fields.baselineShiftValue}
             {...scrubHistory}
           />
         </FieldRow>

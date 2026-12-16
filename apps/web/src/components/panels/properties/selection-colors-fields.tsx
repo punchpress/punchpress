@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { memo, useCallback, useRef } from "react";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -7,44 +7,44 @@ import { ColorField, Section } from "./field-primitives";
 
 export const SelectionColorsFields = () => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
-  const fieldIds = useEditorValue((editor, state) => {
-    return editor.selection.colors
-      .list(state.selectedNodeIds)
-      .map((selectionColor: { fieldId: string }) => selectionColor.fieldId);
+  const selectionColors = useEditorValue((editor, state) => {
+    return editor.selection.colors.list(state.selectedNodeIds);
   });
 
-  if (fieldIds.length === 0) {
+  if (selectionColors.length === 0) {
     return null;
   }
 
   return (
     <Section title="Selection colors">
-      {fieldIds.map((fieldId: string) => {
-        return <SelectionColorRow fieldId={fieldId} key={fieldId} />;
+      {selectionColors.map((selectionColor, index) => {
+        return (
+          <SelectionColorRow
+            colorId={selectionColor.id}
+            fieldId={selectionColor.fieldId}
+            key={index}
+            value={selectionColor.value}
+          />
+        );
       })}
     </Section>
   );
 };
 
-const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
+const SelectionColorRowComponent = ({
+  colorId,
+  fieldId,
+  value,
+}: {
+  colorId: string;
+  fieldId: string;
+  value: string;
+}) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesRow);
   const editor = useEditor();
-  const selectionColor = useEditorValue((editor, state) => {
-    const color = editor.selection.colors
-      .list(state.selectedNodeIds)
-      .find(
-        (candidate: { fieldId: string; id?: string; value?: string }) =>
-          candidate.fieldId === fieldId
-      );
-
-    return {
-      id: (color?.id as string | undefined) ?? null,
-      value: (color?.value as string | undefined) ?? null,
-    };
-  });
   const previewSessionRef =
     useRef<ReturnType<typeof editor.selection.colors.beginChange>>(null);
-  const latestValueRef = useRef(selectionColor.value);
+  const latestValueRef = useRef<string | null>(value);
 
   const finishPreviewSession = useCallback(() => {
     const session = previewSessionRef.current;
@@ -80,15 +80,9 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
   );
 
   const handleInteractionStart = useCallback(() => {
-    if (!selectionColor.id) {
-      return;
-    }
-
-    latestValueRef.current = selectionColor.value;
-    previewSessionRef.current = editor.selection.colors.beginChange(
-      selectionColor.id
-    );
-  }, [editor, selectionColor.id, selectionColor.value]);
+    latestValueRef.current = value;
+    previewSessionRef.current = editor.selection.colors.beginChange(colorId);
+  }, [colorId, editor, value]);
 
   const handleChange = useCallback(
     (nextValue: string) => {
@@ -102,18 +96,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
         return;
       }
 
-      if (!selectionColor.id) {
-        return;
-      }
-
-      editor.selection.colors.set(selectionColor.id, nextValue);
+      editor.selection.colors.set(colorId, nextValue);
     },
-    [editor, selectionColor.id]
+    [colorId, editor]
   );
-
-  if (!selectionColor.id) {
-    return null;
-  }
 
   return (
     <div className="min-w-0" ref={rowRef}>
@@ -122,8 +108,10 @@ const SelectionColorRow = ({ fieldId }: { fieldId: string }) => {
         onInteractionEnd={finishPreviewSession}
         onInteractionStart={handleInteractionStart}
         stateKey={`selection-color:${fieldId}`}
-        value={selectionColor.value}
+        value={value}
       />
     </div>
   );
 };
+
+const SelectionColorRow = memo(SelectionColorRowComponent);

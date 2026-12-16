@@ -44,7 +44,7 @@ export const EffectsRoot = ({ children }: { children: ReactNode }) => {
       actions={
         <EffectPicker
           disabled={selection.isMixed || selection.count >= MAX_EFFECTS}
-          key={selection.scopeKey}
+          scopeKey={selection.scopeKey}
         />
       }
       data-testid="effects"

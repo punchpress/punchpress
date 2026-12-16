@@ -1,9 +1,11 @@
 "use client";
 
-import { Popover } from "@base-ui/react/popover";
 import type {
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
+  Ref,
 } from "react";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
@@ -17,33 +19,40 @@ import {
   TRIGGER_SIZE_CLASSES,
   trimHashPrefix,
 } from "./color-picker-field-format";
-import { useBlurOnOutsidePress } from "./use-blur-on-outside-press";
+import { registerBlurOnOutsidePress } from "./use-blur-on-outside-press";
 
 export interface ColorValueTriggerProps {
   hexDraftValue: string;
   onChange: (value: string) => void;
+  onToggleOpen: () => void;
   opacityDraftValue: string;
+  open: boolean;
   placeholder?: string;
   setHexDraftValue: (value: string) => void;
   setOpacityDraftValue: (value: string) => void;
   size: "field";
+  triggerRef?: Ref<HTMLDivElement>;
   value?: string | null;
 }
+
+const handleInputFocus = (event: ReactFocusEvent<HTMLInputElement>) => {
+  registerBlurOnOutsidePress(event.currentTarget);
+  selectInputText(event);
+};
 
 export const ColorValueTrigger = ({
   hexDraftValue,
   onChange,
+  onToggleOpen,
   opacityDraftValue,
+  open,
   placeholder,
   setHexDraftValue,
   setOpacityDraftValue,
   size,
+  triggerRef,
   value,
 }: ColorValueTriggerProps) => {
-  const hexInputRef = useRef<HTMLInputElement>(null);
-  const opacityInputRef = useRef<HTMLInputElement>(null);
-  useBlurOnOutsidePress(hexInputRef);
-  useBlurOnOutsidePress(opacityInputRef);
   const discardDraftOnBlurRef = useRef(false);
 
   const shouldDiscardDraftOnBlur = () => {
@@ -88,15 +97,32 @@ export const ColorValueTrigger = ({
     event.stopPropagation();
   };
 
+  const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onToggleOpen();
+    }
+  };
+
   return (
-    <Popover.Trigger
+    <div
+      aria-expanded={open}
+      aria-haspopup="dialog"
       className={cn(
         "relative inline-flex min-w-0 flex-1 cursor-pointer items-center border border-[var(--control-border)] bg-[var(--control-surface)] text-foreground outline-none hover:border-[var(--control-border-hover)] hover:bg-[var(--control-surface-hover)] focus-visible:border-[var(--control-border-focus)] data-popup-open:border-[var(--control-border-focus)]",
         TRIGGER_SIZE_CLASSES[size]
       )}
+      data-popup-open={open ? "" : undefined}
       data-slot="color-picker-trigger"
-      nativeButton={false}
-      render={<div />}
+      onClick={onToggleOpen}
+      onKeyDown={handleTriggerKeyDown}
+      ref={triggerRef}
+      role="button"
+      tabIndex={0}
     >
       <span
         className={cn(
@@ -125,7 +151,7 @@ export const ColorValueTrigger = ({
           setHexDraftValue(nextHex);
         }}
         onClick={handleTextInputClick}
-        onFocus={selectInputText}
+        onFocus={handleInputFocus}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             event.currentTarget.blur();
@@ -137,7 +163,6 @@ export const ColorValueTrigger = ({
         }}
         onPointerDown={handleTextInputPointerDown}
         placeholder={placeholder}
-        ref={hexInputRef}
         spellCheck={false}
         value={hexDraftValue}
       />
@@ -168,7 +193,7 @@ export const ColorValueTrigger = ({
             }
           }}
           onClick={handleTextInputClick}
-          onFocus={selectInputText}
+          onFocus={handleInputFocus}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.currentTarget.blur();
@@ -179,11 +204,10 @@ export const ColorValueTrigger = ({
             }
           }}
           onPointerDown={handleTextInputPointerDown}
-          ref={opacityInputRef}
           value={opacityDraftValue}
         />
         <span className="select-none text-muted-foreground">%</span>
       </span>
-    </Popover.Trigger>
+    </div>
   );
 };

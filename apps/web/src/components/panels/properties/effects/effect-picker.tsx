@@ -1,6 +1,6 @@
 import type { EffectRecipe } from "@punchpress/engine";
 import { MAX_EFFECTS } from "@punchpress/punch-schema";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PlusIcon } from "@/components/icons/editing";
 import {
   BandedDepthIcon,
@@ -40,11 +40,58 @@ const recipeIcons = {
   bands: BandedDepthIcon,
 };
 
-export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
+export const EffectPicker = ({
+  disabled,
+  scopeKey,
+}: {
+  disabled: boolean;
+  scopeKey?: string;
+}) => {
   const { anchor, setTrigger } = usePanelAnchor();
   const [open, setOpen] = useState(false);
+  const openedByKeyboardRef = useRef(false);
+  const [prevScopeKey, setPrevScopeKey] = useState(scopeKey);
+
+  if (prevScopeKey !== scopeKey) {
+    setPrevScopeKey(scopeKey);
+    if (open) {
+      openedByKeyboardRef.current = false;
+      setOpen(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <Button
+        aria-expanded={false}
+        aria-haspopup="dialog"
+        aria-label="Add effect"
+        className="shrink-0"
+        disabled={disabled}
+        onClick={(event) => {
+          openedByKeyboardRef.current = event.detail === 0;
+          setOpen(true);
+        }}
+        ref={setTrigger}
+        render={undefined}
+        size="icon-field"
+        variant="ghost"
+      >
+        <Icon icon={PlusIcon} size={14} strokeWidth={1.8} />
+      </Button>
+    );
+  }
+
   return (
-    <Popover onOpenChange={setOpen} open={open}>
+    <Popover
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          openedByKeyboardRef.current = false;
+        }
+        setOpen(nextOpen);
+      }}
+      open
+    >
       <PopoverTrigger
         disabled={disabled}
         ref={setTrigger}
@@ -66,10 +113,18 @@ export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
         alignOffset={0}
         anchor={anchor}
         className="max-h-(--available-height) w-80 overflow-y-auto p-3"
+        initialFocus={(type) =>
+          type === "keyboard" || openedByKeyboardRef.current
+        }
         side="left"
         sideOffset={8}
       >
-        <RecipeGrid close={() => setOpen(false)} />
+        <RecipeGrid
+          close={() => {
+            openedByKeyboardRef.current = false;
+            setOpen(false);
+          }}
+        />
       </PopoverContent>
     </Popover>
   );

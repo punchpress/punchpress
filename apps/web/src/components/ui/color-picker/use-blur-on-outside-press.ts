@@ -1,30 +1,25 @@
-import { type RefObject, useEffect } from "react";
+const registeredInputs = new WeakSet<HTMLInputElement>();
+let outsidePressListenerAttached = false;
 
-// Surfaces such as the canvas prevent default on pointerdown, which stops the
-// browser from moving focus. Blur the focused field ourselves so its normal
-// blur commit runs before the outside press is handled.
-export const useBlurOnOutsidePress = (
-  ref: RefObject<HTMLInputElement | null>
-) => {
-  useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
-      const element = ref.current;
+const handleOutsidePointerDown = (event: PointerEvent) => {
+  const activeElement = document.activeElement;
 
-      if (
-        !element ||
-        element !== document.activeElement ||
-        (event.target instanceof Node && element.contains(event.target))
-      ) {
-        return;
-      }
+  if (
+    !(activeElement instanceof HTMLInputElement) ||
+    !registeredInputs.has(activeElement) ||
+    (event.target instanceof Node && activeElement.contains(event.target))
+  ) {
+    return;
+  }
 
-      element.blur();
-    };
+  activeElement.blur();
+};
 
-    document.addEventListener("pointerdown", handlePointerDown, true);
+export const registerBlurOnOutsidePress = (input: HTMLInputElement) => {
+  registeredInputs.add(input);
 
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown, true);
-    };
-  }, [ref]);
+  if (!outsidePressListenerAttached && typeof document !== "undefined") {
+    outsidePressListenerAttached = true;
+    document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+  }
 };

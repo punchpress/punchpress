@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { GripIcon, SettingsIcon } from "@/components/icons/editing";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
@@ -48,25 +48,34 @@ const LayerRowFields = ({ children }: { children?: React.ReactNode }) => {
 };
 
 export const usePanelAnchor = () => {
-  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
-  const anchor = useMemo(() => {
-    return trigger
-      ? {
-          getBoundingClientRect: () => {
-            const row = trigger.getBoundingClientRect();
-            const panel = trigger
-              .closest("[data-properties-panel]")
-              ?.getBoundingClientRect();
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const anchor = useMemo(
+    () => ({
+      getBoundingClientRect: () => {
+        const trigger = triggerRef.current;
 
-            return panel
-              ? new DOMRect(panel.left, row.top, panel.width, row.height)
-              : row;
-          },
+        if (!trigger) {
+          return new DOMRect(0, 0, 0, 0);
         }
-      : undefined;
-  }, [trigger]);
+
+        const row = trigger.getBoundingClientRect();
+        const panel = trigger
+          .closest("[data-properties-panel]")
+          ?.getBoundingClientRect();
+
+        return panel
+          ? new DOMRect(panel.left, row.top, panel.width, row.height)
+          : row;
+      },
+    }),
+    []
+  );
+  const setTrigger = useCallback((element: HTMLElement | null) => {
+    triggerRef.current = element;
+  }, []);
   return { anchor, setTrigger };
 };
+
 const LayerRowSettings = ({
   children,
   title,
@@ -76,21 +85,54 @@ const LayerRowSettings = ({
   children: React.ReactNode;
   title: string;
 }) => {
+  const [open, setOpen] = useState(false);
+  const openedByKeyboardRef = useRef(false);
   const { anchor, setTrigger } = usePanelAnchor();
+  const triggerClassName = summary
+    ? "min-w-0 flex-1 justify-between gap-1 px-1 text-(length:--field-text)"
+    : undefined;
+  const triggerSize = summary ? "field" : "icon-field";
+
+  if (!open) {
+    return (
+      <Button
+        aria-expanded={false}
+        aria-haspopup="dialog"
+        aria-label={`${title} settings`}
+        className={triggerClassName}
+        onClick={(event) => {
+          openedByKeyboardRef.current = event.detail === 0;
+          setOpen(true);
+        }}
+        ref={setTrigger}
+        render={undefined}
+        size={triggerSize}
+        variant="ghost"
+      >
+        {summary}
+        <Icon icon={SettingsIcon} size={14} strokeWidth={1.8} />
+      </Button>
+    );
+  }
+
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          openedByKeyboardRef.current = false;
+        }
+        setOpen(nextOpen);
+      }}
+      open
+    >
       <PopoverTrigger
         ref={setTrigger}
         render={
           <Button
             aria-label={`${title} settings`}
-            className={
-              summary
-                ? "min-w-0 flex-1 justify-between gap-1 px-1 text-(length:--field-text)"
-                : undefined
-            }
+            className={triggerClassName}
             render={undefined}
-            size={summary ? "field" : "icon-field"}
+            size={triggerSize}
             variant="ghost"
           />
         }
@@ -103,6 +145,9 @@ const LayerRowSettings = ({
         alignOffset={0}
         anchor={anchor}
         className="max-h-(--available-height) w-64 overflow-y-auto [--field-label-width:56px]"
+        initialFocus={(type) =>
+          type === "keyboard" || openedByKeyboardRef.current
+        }
         side="left"
         sideOffset={8}
       >
