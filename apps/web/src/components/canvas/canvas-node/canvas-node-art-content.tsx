@@ -17,6 +17,9 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
   const artInputs = useEditorValue((editor, state) =>
     selectNodeArtInputs(editor, state, nodeId)
   );
+  const audition = useEditorSurfaceSelection((editor) =>
+    editor.nodes.fonts.getAudition(nodeId)
+  );
   const resizePreviewNode = useEditorSurfaceSelection((editor) =>
     getResizePreviewNode(editor, nodeId)
   );
@@ -26,9 +29,15 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
   const editor = useEditor();
   const artState = useMemo(
     () =>
-      getMemoizedNodeArtState(editor, nodeId, artInputs, 0, resizePreviewNode),
+      getMemoizedNodeArtState(
+        editor,
+        nodeId,
+        artInputs,
+        0,
+        audition ?? resizePreviewNode
+      ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- paintPreview re-derives paint from live preview state
-    [artInputs, editor, nodeId, paintPreview, resizePreviewNode]
+    [artInputs, editor, nodeId, paintPreview, resizePreviewNode, audition]
   );
 
   if (!artState) {
@@ -48,7 +57,9 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
     : null;
   const presentationBounds = resizePreviewNode
     ? artState.bbox
-    : durablePresentationBounds || artState.bbox;
+    : (audition && editor.nodes.getRenderGeometry(nodeId)?.bbox) ||
+      durablePresentationBounds ||
+      artState.bbox;
   const node = editor.nodes.get(nodeId);
   const parentNode = node?.parentId ? editor.nodes.get(node.parentId) : null;
 
@@ -63,7 +74,7 @@ const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
       fallbackText={artState.fallbackText}
       height={Math.max(1, presentationBounds.height)}
       image={artState.image}
-      isEditing={artState.isEditing}
+      isEditing={!audition && artState.isEditing}
       isEditingText={artState.isEditingText}
       isInteractionProxy={artState.isInteractionProxy}
       objects={artState.objects}

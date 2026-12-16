@@ -19,7 +19,9 @@ test(
 
     await page.getByRole("button", { name: currentFont }).click();
     await page.getByPlaceholder("Search fonts").fill("PunchPress Sans");
-    await page.getByRole("button", { name: "PunchPress Sans" }).click();
+    await page
+      .getByRole("button", { name: "PunchPress Sans", exact: true })
+      .click();
 
     await expect
       .poll(async () => {

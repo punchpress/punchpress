@@ -100,7 +100,7 @@ test(
     }
 
     await page.getByRole("button", { name: "Open main menu" }).click();
-    await page.getByRole("menuitem", { name: "Export Command E" }).click();
+    await page.getByRole("menuitem", { name: /^Export\b/ }).click();
     await expect(
       page.getByRole("heading", {
         name: "Can't export while fonts are unavailable",
@@ -150,7 +150,9 @@ test(
 
     await page.getByRole("button", { name: "Arial" }).click();
     await page.getByPlaceholder("Search fonts").fill("Fixture Sans");
-    await page.getByRole("button", { name: "Fixture Sans" }).click();
+    await page
+      .getByRole("button", { name: "Fixture Sans", exact: true })
+      .click();
     await expect.poll(savedFont).toEqual(REPLACEMENT_FONT);
 
     if (demoDirectory) {

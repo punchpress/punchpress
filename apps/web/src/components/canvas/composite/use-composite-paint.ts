@@ -3,7 +3,8 @@ import type {
   CompositePlan,
   CompositeUnit,
 } from "@punchpress/engine";
-import { type RefObject, useLayoutEffect } from "react";
+import { type RefObject, useLayoutEffect, useMemo } from "react";
+import { useEditorSurfaceSelection } from "@/editor-react/use-editor-surface-selection";
 import {
   incrementPerfCounter,
   measurePerf,
@@ -28,10 +29,23 @@ export const useCompositePaint = (
   canvasRef: RefObject<HTMLCanvasElement | null>
 ) => {
   const editor = useEditor();
-  const plan = useEditorValue((activeEditor) =>
+  const committed = useEditorValue((activeEditor) =>
     activeEditor.nodes.getCompositePlan(nodeId)
   ) as CompositePlan | null;
 
+  const audition = useEditorSurfaceSelection((e) =>
+    e.nodes.fonts.getAudition(e.selection.id ?? "")
+  );
+  const plan = useMemo(
+    () =>
+      audition && committed && collectNodes(committed.unit).has(audition.id)
+        ? editor.nodes.getCompositePlan(nodeId, {
+            nodeId: audition.id,
+            nodeUpdate: audition,
+          })
+        : committed,
+    [editor, nodeId, audition, committed]
+  );
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
 

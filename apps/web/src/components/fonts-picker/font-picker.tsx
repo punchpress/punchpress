@@ -1,193 +1,143 @@
+import { useRef, useState } from "react";
 import {
-  areLocalFontsEqual,
-  createLocalFontOption,
-  getLocalFontLabel,
-  getLocalFontSearchText,
-  type LocalFontCatalogState,
-  type LocalFontOption,
-} from "@punchpress/punch-schema";
-import { useCallback, useDeferredValue, useMemo, useState } from "react";
-import { ChevronDownIcon, SearchIcon } from "@/components/icons/navigation";
+  ChevronLeftIcon,
+  ChevronDownIcon,
+} from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { selectTriggerVariants } from "@/components/ui/select";
-import { useEditor } from "../../editor-react/use-editor";
-import { useEditorValue } from "../../editor-react/use-editor-value";
+import { useEditorValue } from "@/editor-react/use-editor-value";
+import { BrowserControls } from "./browser-controls";
+import { FontFilters } from "./font-filters";
 import { FontPickerOptionList } from "./font-picker-option-list";
+import { GlyphBrowser } from "./glyph-browser";
+import {
+  BrowserContext,
+  useBrowserState,
+  type PickerProps,
+} from "./use-font-browser";
 
-interface FontPickerProps {
-  fonts: LocalFontOption[];
-  onRequestFonts?: () => void;
-  onValueChange: (font: LocalFontOption) => void;
-  state: LocalFontCatalogState;
-  stateMessage?: string;
-  value: LocalFontOption | null;
-}
-
-const getEmptyStateCopy = (state: LocalFontCatalogState, stateMessage = "") => {
-  if (state === "loading") {
-    return "Loading local fonts…";
+export const FontPicker = (props: PickerProps) => {
+  const [open, setOpen] = useState(false);
+  const id = useEditorValue((e) => e.selection.id);
+  const [initial, setInitial] = useState(id);
+  const input = useRef<HTMLInputElement>(null);
+  if (initial !== id) {
+    setInitial(id);
+    setOpen(false);
   }
-
-  if (state === "action-required") {
-    return "Enable local font access to browse installed fonts.";
-  }
-
-  if (state === "permission-denied") {
-    return stateMessage || "Local font access was denied.";
-  }
-
-  if (state === "unsupported") {
-    return stateMessage || "Local font access is not supported here.";
-  }
-
-  if (state === "error") {
-    return stateMessage || "Unable to load local fonts.";
-  }
-
-  return "No fonts matched your search.";
-};
-
-export const FontPicker = ({
-  fonts,
-  onRequestFonts,
-  onValueChange,
-  state,
-  stateMessage = "",
-  value,
-}: FontPickerProps) => {
-  const editor = useEditor();
-  useEditorValue((currentEditor) => currentEditor.nodes.fonts.revision);
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    setIsOpen(nextOpen);
-    if (!nextOpen) {
-      setQuery("");
-    }
-  };
-
-  const searchInputRef = useCallback((node: HTMLInputElement | null) => {
-    node?.focus();
-  }, []);
-
-  const filteredFonts = useMemo(() => {
-    return fonts.filter((font) => {
-      return deferredQuery.length === 0
-        ? true
-        : getLocalFontSearchText(font).includes(deferredQuery);
-    });
-  }, [deferredQuery, fonts]);
-  const selectedFont = useMemo(() => {
-    return (
-      fonts.find((font) => areLocalFontsEqual(font, value)) ||
-      (value ? createLocalFontOption(value) : null)
-    );
-  }, [fonts, value]);
-
-  const showActionButton =
-    (state === "action-required" ||
-      state === "permission-denied" ||
-      state === "error") &&
-    typeof onRequestFonts === "function";
-  const emptyStateCopy = getEmptyStateCopy(
-    filteredFonts.length === 0 ? state : "ready",
-    stateMessage
-  );
-  const selectedFontIsReady = selectedFont
-    ? editor.nodes.fonts.getPreviewState(selectedFont) === "ready"
-    : false;
-
   return (
-    <Popover onOpenChange={handleOpenChange} open={isOpen}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={selectTriggerVariants({ size: "field" })}
         type="button"
       >
-        <span
-          className="flex-1 truncate"
-          style={
-            selectedFont && selectedFontIsReady
-              ? {
-                  fontFamily: editor.nodes.fonts.getPreviewFamily(selectedFont),
-                }
-              : undefined
-          }
-        >
-          {selectedFont ? getLocalFontLabel(selectedFont) : "Choose a font"}
+        <span className="flex-1 truncate">
+          {props.value?.fullName ?? "Choose a font"}
         </span>
         <ChevronDownIcon className="size-3.5 opacity-80" />
       </PopoverTrigger>
-
-      {isOpen ? (
-        <PopoverContent
-          align="end"
-          className="w-[22rem] max-w-[min(22rem,calc(100vw-2rem))] overflow-hidden"
-          initialFocus={false}
-          sideOffset={4}
-          variant="flush"
-        >
-          <div className="border-border border-b px-2 py-2">
-            <div className="relative block">
-              <SearchIcon className="text-muted-foreground/80 pointer-events-none absolute start-(--menu-item-px) top-1/2 z-10 size-(--chrome-icon) -translate-y-1/2" />
-              <Input
-                aria-label="Search fonts"
-                className="[&_input]:ps-[calc(var(--menu-item-px)+var(--chrome-icon)+--spacing(1.5))]"
-                nativeInput
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    handleOpenChange(false);
-                    return;
-                  }
-
-                  event.stopPropagation();
-                }}
-                placeholder="Search fonts"
-                ref={searchInputRef}
-                value={query}
-              />
-            </div>
-          </div>
-
-          <FontPickerOptionList
-            emptyStateCopy={emptyStateCopy}
-            fonts={filteredFonts}
-            isOpen={isOpen}
-            onSelect={(font) => {
-              onValueChange(font);
-              handleOpenChange(false);
-            }}
-            selectedFont={selectedFont}
-          />
-
-          {showActionButton ? (
-            <div className="border-border border-t p-2">
-              <Button
-                onClick={() => {
-                  onRequestFonts();
-                }}
-                size="chrome"
-                type="button"
-                variant="outline"
-              >
-                {state === "action-required"
-                  ? "Enable local fonts"
-                  : "Retry local fonts"}
-              </Button>
-            </div>
-          ) : null}
-        </PopoverContent>
-      ) : null}
+      {open && (
+        <Browser props={props} close={() => setOpen(false)} input={input} />
+      )}
     </Popover>
   );
+};
+
+const Browser = ({
+  props,
+  close,
+  input,
+}: {
+  props: PickerProps;
+  close: () => void;
+  input: React.RefObject<HTMLInputElement | null>;
+}) => {
+  const state = useBrowserState(props, close, () => input.current?.focus());
+  return (
+    <BrowserContext.Provider value={state}>
+      <PopoverContent
+        aria-label="Fonts"
+        align="end"
+        className="h-[min(580px,calc(100dvh-206px),var(--available-height))] max-w-[calc(100vw-16px)] overflow-hidden"
+        style={{ width: state.quick ? 222 : 352 }}
+        initialFocus={input}
+        variant="flush"
+        onKeyDownCapture={(event) => {
+          if (event.key === "Escape" && (state.filing || state.panel)) {
+            event.preventDefault();
+            event.stopPropagation();
+            state.setFiling(null);
+            state.setPanel(null);
+            state.setActive(null);
+            input.current?.focus();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !event.defaultPrevented) close();
+          event.stopPropagation();
+        }}
+        onKeyUp={(event) => {
+          if (event.key === " ") state.setOriginal(false);
+        }}
+        onBlur={() => state.setOriginal(false)}
+      >
+        <div className="flex h-full flex-col gap-1.5 p-2">
+          {state.page !== "Browse" && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => state.changePage("Browse")}
+              >
+                <ChevronLeftIcon />
+                Fonts
+              </Button>
+              <span className="font-medium">{state.page}</span>
+            </div>
+          )}
+          {state.page === "Glyphs" ? (
+            <GlyphBrowser />
+          ) : (
+            <>
+              <BrowserControls input={input} />
+              {state.panel ? <FontFilters /> : <FontPickerOptionList />}
+            </>
+          )}
+          {state.pending && <output>Loading {state.pending.fullName}…</output>}
+          {state.failed && (
+            <output>Library changes could not be saved on this device.</output>
+          )}
+          {props.state !== "ready" && (
+            <div className="text-muted-foreground flex items-center justify-between gap-2 text-(length:--chrome-text-sm)">
+              <span>{props.stateMessage || accessMessage[props.state]}</span>
+              {props.onRequestFonts &&
+                props.state !== "unsupported" &&
+                props.state !== "loading" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={props.onRequestFonts}
+                  >
+                    {props.state === "action-required"
+                      ? "Enable local fonts"
+                      : "Retry local fonts"}
+                  </Button>
+                )}
+            </div>
+          )}
+        </div>
+      </PopoverContent>
+    </BrowserContext.Provider>
+  );
+};
+const accessMessage = {
+  "action-required": "Browse installed fonts",
+  "permission-denied": "Local font access was denied.",
+  unsupported: "Local fonts are unavailable in this browser.",
+  error: "Couldn’t read installed fonts.",
+  loading: "Loading installed fonts…",
 };

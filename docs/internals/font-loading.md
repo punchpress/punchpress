@@ -33,6 +33,12 @@ subfamily (`"Bold Italic"` → `700 italic`).
 `editor.nodes.fonts.getMissing()` lists document fonts that neither the local catalog nor a
 face provides.
 
+## Discovery
+
+The virtualized list uses browser font faces for visible specimens. Audition loads the chosen outline font and publishes a transient text node on the interaction channel. The canvas builds preview geometry against the original placement. Serialization, sync, undo, exports and the inspector continue to use committed nodes. A late load can only display the current candidate for the same selected source node.
+
+The glyph grid reads the font’s Unicode cmap. Single and alternate GSUB lookups supply per-character choices, including stylistic sets and figure variants where provided. Layout resolves the saved choice against the original character on every render, including warped output. Changing faces clears face-specific choices and retains spacing adjustments. Contextual shaping and multi-character ligatures are outside this picker.
+
 ## Rules
 
 - Text remains editable even when a font is missing.

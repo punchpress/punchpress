@@ -23,6 +23,14 @@ fonts across web and desktop.
   Desktop scans produce `ready` on success or unknown availability on failure.
 - Font bytes load lazily when geometry, preview, or export requires them.
 
+## Finding a face
+
+- Open **Font** on a text layer. The specimen sheet shows the selected words side by side. Switch to the narrow quick picker to see family names in their own typefaces. The view is remembered on this device. Use the style count to see individual faces, or search across family, style and PostScript names. Style filters use the installed names and reported subfamily. They do not infer visual genres.
+- In the sheet’s **Font options**, type a sample or scrub its pixel size without editing the artwork. Clear the sample to return to the selected words. Hover or use the arrow keys in search to audition on the canvas with the layer’s warp, tracking and effects. Hold Space during an audition to see the original, then release to resume. Escape or dismissal cancels. A click or Enter applies the loaded face in one undo step.
+- Star faces or use the folder on a face to open its collections directly below the row. Create a collection, click a stack to toggle membership or drag a specimen onto a stack to add it. Stacks show the first letter or number of the sample in up to three saved faces. Browse collections in **Font options → Font library**. Escape closes the open controls first. Favorites, collections and the 32 most recently chosen faces live on this device. Filter to Favorites to compare starred faces. Under **Font options**, use **Inspect letters** to see outlines at a common size and baseline. The same menu opens **Glyphs** and **Replace**.
+- **Replace** lists exact faces and layer counts. Choose a source and a replacement, then confirm the count to change every matching text layer, including hidden and nested layers, in one undo step.
+- **Glyphs** uses the current face. Select a character to see its available OpenType forms. Choose a form to apply it, or choose Default to reset it. Browse encoded glyphs by group, character or Unicode code and insert before the selected character or at End. Each change is immediately undoable.
+
 ## Missing Fonts & Export Safety
 
 - Opening and saving a document preserve every font descriptor untouched, even

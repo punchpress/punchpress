@@ -68,7 +68,9 @@ export const CanvasTextPathGuides = ({
 }) => {
   const editor = useEditor();
   const overlayState = useEditorSurfaceValue((activeEditor) =>
-    activeEditor.nodes.getTextPathOverlayState()
+    activeEditor.nodes.fonts.isBrowsing()
+      ? null
+      : activeEditor.nodes.getTextPathOverlayState()
   );
   const nodeId = overlayState?.node.id || null;
   const isPathEditing = Boolean(overlayState?.isPathEditing);

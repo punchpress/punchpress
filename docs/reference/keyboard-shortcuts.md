@@ -69,6 +69,16 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | Cmd/Ctrl-click content or mask thumbnail | Load selection. Shift adds, Alt subtracts, both intersect.                        |
 | Drag or Alt-drag mask thumbnail          | Move or copy mask                                                                 |
 
+## Font search
+
+| Shortcut   | Action                                           |
+| ---------- | ------------------------------------------------ |
+| ↑ / ↓      | Audition the previous or next row                |
+| ← / →      | Move across a row during keyboard audition       |
+| Hold Space | Check the original during an audition            |
+| Enter      | Apply the face, or select the target in Replace  |
+| Esc        | Close inline controls first, then cancel preview |
+
 ## Editing
 
 | Shortcut                           | Action                                                                                   |

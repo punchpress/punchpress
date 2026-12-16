@@ -1,4 +1,5 @@
 import type { Editor } from "@punchpress/engine";
+import { useEditorSurfaceSelection } from "@/editor-react/use-editor-surface-selection";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { useSettlingFlag } from "../../platform/use-settling-flag";
@@ -18,7 +19,10 @@ export const CanvasTextSelectionMarks = ({ height }: { height: number }) => {
   const zoom = useEditorViewportValue((editor) => editor.viewport.zoom);
   const isCaretSettling = useCaretSettling(start, end, stops);
 
-  if (!stops) {
+  const browsing = useEditorSurfaceSelection((editor) =>
+    editor.nodes.fonts.isBrowsing()
+  );
+  if (browsing || !stops) {
     return null;
   }
 

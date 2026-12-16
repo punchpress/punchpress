@@ -15,3 +15,6 @@
 - Text and Font stopped short of the full-width field grid below them.
 - In Layers, the highlight ran across the tree guide, the eye sat inside another highlight and the divider under the blend controls broke up the stack.
 - Brush bars looked unfinished at 100%. Inline X and D hints and a separate “Sample color / Hold Option” row felt out of place.
+
+- Stacked font names and samples left only six full previews visible. A separate Compare tab and shortlist made checking two faces too involved.
+- Opening Collections over the specimen sheet hid the faces being organized and forced a second menu inside the font picker.

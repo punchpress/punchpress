@@ -1,3 +1,4 @@
+import { useEditorSurfaceSelection } from "@/editor-react/use-editor-surface-selection";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { CanvasTextEditUnderline } from "../visuals/text-edit-underline";
 import { CanvasMultiSelectionForeground } from "./multi-selection-foreground";
@@ -12,6 +13,10 @@ export const CanvasSelectionForeground = ({
     return editor.nodes.getCanvasTransformOverlayState();
   });
 
+  const auditioning = useEditorSurfaceSelection((editor) =>
+    editor.nodes.fonts.isBrowsing()
+  );
+  if (auditioning) return null;
   if (overlayState?.mode === "single" && overlayState.selectedNodeId) {
     return (
       <>
