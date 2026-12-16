@@ -1,42 +1,34 @@
-import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
-import { useEditorValue } from "../../../editor-react/use-editor-value";
-import { LayerGlyph } from "./layer-glyph";
-import { LayerNodeIcon } from "./layer-node-icon";
-import { LayerTreeRowParts } from "./layer-tree-row-parts";
+import type { CSSProperties, ReactNode, Ref } from "react";
+import { useEditorValue } from "@/editor-react/use-editor-value";
 
-export const LayerTreeDragGhost = ({ nodeId }: { nodeId: string }) => {
-  const layer = useEditorValue((editor) => editor.nodes.getLayerRow(nodeId));
-
+export const LayerTreeDragGhost = ({
+  nodeId,
+  children,
+  ref,
+  style,
+}: {
+  nodeId: string;
+  children: ReactNode;
+  ref: Ref<HTMLDivElement>;
+  style: CSSProperties;
+}) => {
   const count = useEditorValue((e) =>
     e.selection.isSelected(nodeId) ? e.selection.ids.length : 1
   );
-  if (!layer) {
-    return null;
-  }
-
-  const VisibilityIcon = layer.isVisible ? VisibleIcon : HiddenIcon;
-
   return (
-    <LayerTreeRowParts.Root
-      className="cursor-grabbing border border-(--pane-border) bg-(--pane-surface) opacity-90 shadow-md"
-      muted={!layer.isVisible}
+    <div
+      ref={ref}
+      style={style}
+      inert
+      data-layer-drag={nodeId}
+      className="pointer-events-none relative rounded-(--chrome-radius) bg-(--pane-surface)"
     >
-      <LayerTreeRowParts.Spacer />
-      <span className="flex min-w-0 flex-1 items-center gap-1.5">
-        <LayerTreeRowParts.Icon>
-          <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
-        </LayerTreeRowParts.Icon>
-        <LayerTreeRowParts.Label>
-          {count > 1 ? `${count} layers` : layer.label}
-        </LayerTreeRowParts.Label>
-      </span>
-      <span className="text-foreground/42 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center">
-        <LayerGlyph
-          className="size-(--chrome-icon)"
-          icon={VisibilityIcon}
-          strokeWidth={1.8}
-        />
-      </span>
-    </LayerTreeRowParts.Root>
+      {children}
+      {count > 1 && (
+        <span className="text-background absolute end-2 top-1/2 -translate-y-1/2 rounded-full bg-(--selection-accent) px-1.5 text-(length:--chrome-text-sm) font-semibold tabular-nums">
+          {count}
+        </span>
+      )}
+    </div>
   );
 };

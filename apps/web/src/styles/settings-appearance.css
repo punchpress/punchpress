@@ -1,6 +1,7 @@
 .pp-container.pp-selection-Blue,
 .pp-selection-Blue {
   --pp-canvas-selected: var(--canvas-selected-base);
+  --selection-accent: light-dark(#245dde, #91b8ff);
 }
 .pp-container.pp-selection-Violet,
 .pp-selection-Violet {

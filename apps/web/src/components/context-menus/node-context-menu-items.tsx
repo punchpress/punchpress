@@ -1,10 +1,13 @@
+import { ImagesIcon } from "@/components/icons/documents";
 import { DeleteIcon, DuplicateIcon } from "@/components/icons/editing";
 import {
   BackIcon,
+  LayersIcon,
   FrontIcon,
   HiddenIcon,
   VisibleIcon,
 } from "@/components/icons/layers";
+import { ArrowDownIcon, GridIcon } from "@/components/icons/navigation";
 import {
   ContextMenuItem,
   ContextMenuPopup,
@@ -128,13 +131,14 @@ const NodeContextMenuContent = ({
               ? "Merge Layers"
               : "Merge Down",
             "⌘E",
+            ArrowDownIcon,
           ],
-          ["merge-visible", "Merge Visible", "⇧⌘E"],
-          ["stamp-visible", "Stamp Visible", "⌥⇧⌘E"],
-          ["copy-merged", "Copy Merged", "⇧⌘C"],
-          ["rasterize", "Rasterize", ""],
+          ["merge-visible", "Merge Visible", "⇧⌘E", LayersIcon],
+          ["stamp-visible", "Stamp Visible", "⌥⇧⌘E", ImagesIcon],
+          ["copy-merged", "Copy Merged", "⇧⌘C", DuplicateIcon],
+          ["rasterize", "Rasterize", "", GridIcon],
         ] as const
-      ).map(([action, label, shortcut]) =>
+      ).map(([action, label, shortcut, icon]) =>
         editor.nodes.canComposite(action, contextMenuState.targetNodeIds) ? (
           <ContextMenuItem
             key={action}
@@ -142,6 +146,7 @@ const NodeContextMenuContent = ({
               editor.nodes.composite(action, contextMenuState.targetNodeIds)
             }
           >
+            <LayerGlyph icon={icon} strokeWidth={1.7} />
             {label}
             <ContextMenuShortcut>{shortcut}</ContextMenuShortcut>
           </ContextMenuItem>

@@ -20,6 +20,7 @@ export function TooltipPopup({
   className,
   align = "center",
   sideOffset = 4,
+  variant = "default",
   side = "top",
   anchor,
   children,
@@ -31,6 +32,7 @@ export function TooltipPopup({
   className?: string;
   side?: "bottom" | "left" | "right" | "top";
   sideOffset?: number;
+  variant?: "default" | "preview";
 } & Omit<
   React.ComponentProps<typeof TooltipPrimitive.Popup>,
   "children" | "className"
@@ -47,14 +49,20 @@ export function TooltipPopup({
       >
         <TooltipPrimitive.Popup
           className={cn(
-            "text-(length:--chrome-text-sm) **:data-[slot=kbd]:text-(length:--chrome-text-sm) relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) text-balance rounded-(--chrome-radius) border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-md/5 transition-[width,height,scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--chrome-radius)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0 **:data-[slot=kbd]:h-auto **:data-[slot=kbd]:min-w-0 **:data-[slot=kbd]:bg-transparent **:data-[slot=kbd]:px-0 **:data-[slot=kbd]:text-muted-foreground dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            "bg-popover text-popover-foreground **:data-[slot=kbd]:text-muted-foreground relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-(--chrome-radius) border text-(length:--chrome-text-sm) text-balance shadow-md/5 transition-[width,height,scale,opacity] not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--chrome-radius)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:scale-98 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-98 data-starting-style:opacity-0 **:data-[slot=kbd]:h-auto **:data-[slot=kbd]:min-w-0 **:data-[slot=kbd]:bg-transparent **:data-[slot=kbd]:px-0 **:data-[slot=kbd]:text-(length:--chrome-text-sm) dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            variant === "preview" &&
+              "pointer-events-none overflow-hidden rounded-(--chrome-radius) border-0 shadow-md before:hidden",
             className
           )}
           data-slot="tooltip-popup"
           {...props}
         >
           <TooltipPrimitive.Viewport
-            className="relative size-full overflow-clip px-(--viewport-inline-padding) py-0 leading-[calc(var(--tooltip-height)-2px)] [--viewport-inline-padding:var(--tooltip-px)] data-instant:transition-none **:data-current:data-ending-style:opacity-0 **:data-current:data-starting-style:opacity-0 **:data-previous:data-ending-style:opacity-0 **:data-previous:data-starting-style:opacity-0 **:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)] **:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)] **:data-previous:truncate **:data-current:opacity-100 **:data-previous:opacity-100 **:data-current:transition-opacity **:data-previous:transition-opacity"
+            className={
+              variant === "preview"
+                ? "size-full"
+                : "relative size-full overflow-clip px-(--viewport-inline-padding) py-0 leading-[calc(var(--tooltip-height)-2px)] [--viewport-inline-padding:var(--tooltip-px)] **:data-current:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)] **:data-current:opacity-100 **:data-current:transition-opacity **:data-current:data-ending-style:opacity-0 data-instant:transition-none **:data-previous:w-[calc(var(--popup-width)-2*var(--viewport-inline-padding)-2px)] **:data-previous:truncate **:data-previous:opacity-100 **:data-previous:transition-opacity **:data-previous:data-ending-style:opacity-0 **:data-current:data-starting-style:opacity-0 **:data-previous:data-starting-style:opacity-0"
+            }
             data-slot="tooltip-viewport"
           >
             {children}

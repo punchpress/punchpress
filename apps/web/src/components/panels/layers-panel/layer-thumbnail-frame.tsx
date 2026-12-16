@@ -75,7 +75,8 @@ export const Frame = ({
     <button
       className={cn(
         "bg-foreground/8 after:border-foreground/10 relative inline-flex h-(--layer-preview-height) w-(--layer-preview-width) shrink-0 items-center justify-center overflow-hidden rounded-(--chrome-radius) border-0 p-0 outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border",
-        target && "ring-info ring-offset-background ring-2 ring-offset-1",
+        target &&
+          "ring-offset-background ring-2 ring-(--selection-accent) ring-offset-1",
         className
       )}
       data-edit-target={target ? "" : undefined}

@@ -17,7 +17,7 @@ export const useLayerRename = (nodeId: string, label: string | undefined) => {
       return;
     }
 
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     inputRef.current?.select();
   }, [isRenaming, label]);
 
@@ -37,6 +37,8 @@ export const useLayerRename = (nodeId: string, label: string | undefined) => {
       onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
         setValue(event.target.value),
       onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.nativeEvent.isComposing) return;
+        event.stopPropagation();
         if (event.key === "Enter") {
           commit();
         }

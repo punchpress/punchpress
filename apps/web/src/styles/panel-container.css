@@ -15,12 +15,12 @@
      selection itself stays saturated. */
   --pane-selected: color-mix(
     in srgb,
-    var(--foreground) 12%,
+    var(--foreground) 11%,
     var(--pane-surface)
   );
   --pane-selected-hover: color-mix(
     in srgb,
-    var(--foreground) 17%,
+    var(--foreground) 16%,
     var(--pane-surface)
   );
   --pane-selected-foreground: var(--foreground);
@@ -100,7 +100,7 @@
 }
 .canvas-bottom-toolbar [data-slot="toggle"][data-pressed] {
   --tool-glyph-wash: color-mix(in srgb, currentColor 14%, transparent);
-  color: var(--tool-accent, light-dark(#245dde, #91b8ff));
+  color: var(--tool-accent, var(--selection-accent));
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .canvas-bottom-toolbar

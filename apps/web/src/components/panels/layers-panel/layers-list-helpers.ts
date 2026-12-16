@@ -35,7 +35,7 @@ export const disclosureTargets = (
 export interface LayerRowEntry {
   group: boolean;
   contourIndex: number;
-  branches: string;
+  depth: number;
   kind: "contour" | "node";
   nodeId: string;
 }
@@ -62,36 +62,32 @@ export const getEditableContourCount = (editor: Editor, nodeId: string) => {
 export const encodeLayerRow = ({
   group = false,
   contourIndex = -1,
-  branches,
+  depth,
   kind,
   nodeId,
 }: {
   group?: boolean;
   contourIndex?: number;
-  branches: string;
+  depth: number;
   kind: "contour" | "node";
   nodeId: string;
 }) => {
-  return `${group ? "group" : kind}|${branches}|${contourIndex}|${nodeId}`;
+  return `${group ? "group" : kind}|${depth}|${contourIndex}|${nodeId}`;
 };
 
 export const decodeLayerRow = (key: string): LayerRowEntry => {
-  const [kind, branches, contourIndex, ...nodeIdParts] = key.split("|");
+  const [kind, depth, contourIndex, ...nodeIdParts] = key.split("|");
 
   return {
     group: kind === "group",
     contourIndex: Number(contourIndex),
-    branches,
+    depth: Number(depth),
     kind: kind === "contour" ? "contour" : "node",
     nodeId: nodeIdParts.join("|"),
   };
 };
 
-const getLayerContourRows = (
-  editor: Editor,
-  nodeId: string,
-  branches: string
-) => {
+const getLayerContourRows = (editor: Editor, nodeId: string, depth: number) => {
   const node = editor.nodes.get(nodeId);
   const childNodeIds = editor.nodes.getChildIds(nodeId);
   const contourCount = getEditableContourCount(editor, nodeId);
@@ -107,7 +103,7 @@ const getLayerContourRows = (
   return Array.from({ length: contourCount }, (_, index) =>
     encodeLayerRow({
       contourIndex: index,
-      branches: branches + (index === contourCount - 1 ? "└" : "├"),
+      depth: depth + 1,
       kind: "contour",
       nodeId,
     })
@@ -119,38 +115,32 @@ export const getVisibleLayerRowKeys = (
   expanded: ReadonlyMap<string, boolean>,
   query: LayerQuery | null,
   parentId: string = ROOT_PARENT_ID,
-  parentBranches = ""
+  depth = 0
 ): string[] => {
-  return getDisplayedChildIds(editor, parentId).flatMap(
-    (nodeId, index, siblings) => {
-      const branches =
-        parentId === ROOT_PARENT_ID
-          ? ""
-          : parentBranches + (index === siblings.length - 1 ? "└" : "├");
-      const node = editor.nodes.get(nodeId);
-      const group = node?.type === "group";
-      if (query) {
-        return [
-          ...(node && matchesLayer(editor, node, query)
-            ? [encodeLayerRow({ branches: "", kind: "node", nodeId, group })]
-            : []),
-          ...getVisibleLayerRowKeys(editor, expanded, query, nodeId),
-        ];
-      }
-      const childNodeIds = editor.nodes.getChildIds(nodeId);
-
-      if (!(
-        isContainerLayerNode(node) &&
-        isLayerExpanded(expanded, nodeId, childNodeIds.length)
-      )) {
-        return [encodeLayerRow({ branches, kind: "node", nodeId, group })];
-      }
-
+  return getDisplayedChildIds(editor, parentId).flatMap((nodeId) => {
+    const node = editor.nodes.get(nodeId);
+    const group = node?.type === "group";
+    if (query) {
       return [
-        encodeLayerRow({ branches, kind: "node", nodeId, group }),
-        ...getLayerContourRows(editor, nodeId, branches),
-        ...getVisibleLayerRowKeys(editor, expanded, query, nodeId, branches),
+        ...(node && matchesLayer(editor, node, query)
+          ? [encodeLayerRow({ depth: 0, kind: "node", nodeId, group })]
+          : []),
+        ...getVisibleLayerRowKeys(editor, expanded, query, nodeId),
       ];
     }
-  );
+    const childNodeIds = editor.nodes.getChildIds(nodeId);
+
+    if (!(
+      isContainerLayerNode(node) &&
+      isLayerExpanded(expanded, nodeId, childNodeIds.length)
+    )) {
+      return [encodeLayerRow({ depth, kind: "node", nodeId, group })];
+    }
+
+    return [
+      encodeLayerRow({ depth, kind: "node", nodeId, group }),
+      ...getLayerContourRows(editor, nodeId, depth),
+      ...getVisibleLayerRowKeys(editor, expanded, query, nodeId, depth + 1),
+    ];
+  });
 };

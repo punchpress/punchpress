@@ -57,14 +57,14 @@ const planDrop = (
       return null;
   }
   const position = inside ? "inside" : fraction < 0.5 ? "above" : "below";
-  const moving = new Set(ids);
-  const siblings = editor.nodes
-    .getChildIds(parentId)
-    .filter((id) => !moving.has(id));
-  const beforeId = inside
-    ? null
-    : (siblings[siblings.indexOf(overId) + (position === "above" ? 1 : 0)] ??
-      null);
+  let beforeId: string | null = inside ? null : overId;
+  if (position === "above") {
+    const siblings = editor.nodes.getChildIds(parentId);
+    let index = siblings.indexOf(overId) + 1;
+    const moving = new Set(ids);
+    while (index < siblings.length && moving.has(siblings[index])) index++;
+    beforeId = siblings[index] ?? null;
+  }
   return { ids, activeId, overId, position, parentId, beforeId };
 };
 

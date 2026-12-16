@@ -7,7 +7,12 @@ import {
   SwapIcon,
   UnlinkIcon,
 } from "@/components/icons/editing";
-import { HiddenIcon, MaskIcon, VisibleIcon } from "@/components/icons/layers";
+import {
+  LayerOpacityIcon,
+  HiddenIcon,
+  MaskIcon,
+  VisibleIcon,
+} from "@/components/icons/layers";
 import { TurnDownIcon } from "@/components/icons/navigation";
 import {
   ContextMenuItem,
@@ -82,17 +87,20 @@ const LayerMaskItems = ({
             <ContextMenuItem
               onClick={() => editor.appearance.masks.add("selection", target)}
             >
+              <LayerGlyph icon={MaskIcon} strokeWidth={1.7} />
               Reveal Selection
             </ContextMenuItem>
           ) : null}
           <ContextMenuItem
             onClick={() => editor.appearance.masks.add("reveal", target)}
           >
+            <LayerGlyph icon={VisibleIcon} strokeWidth={1.7} />
             Reveal All
           </ContextMenuItem>
           <ContextMenuItem
             onClick={() => editor.appearance.masks.add("hide", target)}
           >
+            <LayerGlyph icon={HiddenIcon} strokeWidth={1.7} />
             Hide All
           </ContextMenuItem>
           {menu.isImage ? (
@@ -101,6 +109,7 @@ const LayerMaskItems = ({
                 editor.appearance.masks.add("transparency", target)
               }
             >
+              <LayerGlyph icon={LayerOpacityIcon} strokeWidth={1.7} />
               From Transparency
             </ContextMenuItem>
           ) : null}
@@ -197,11 +206,13 @@ const VectorMaskItems = ({
                 editor.appearance.masks.addVector("reveal", target)
               }
             >
+              <LayerGlyph icon={VisibleIcon} strokeWidth={1.7} />
               Reveal All
             </ContextMenuItem>
             <ContextMenuItem
               onClick={() => editor.appearance.masks.addVector("hide", target)}
             >
+              <LayerGlyph icon={HiddenIcon} strokeWidth={1.7} />
               Hide All
             </ContextMenuItem>
           </>
@@ -210,6 +221,7 @@ const VectorMaskItems = ({
           <ContextMenuItem
             onClick={() => editor.appearance.masks.addVector("path")}
           >
+            <LayerGlyph icon={PenIcon} strokeWidth={1.7} />
             Current Path
           </ContextMenuItem>
         ) : null}

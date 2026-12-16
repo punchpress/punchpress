@@ -15,15 +15,10 @@ export const LayerControls = () => {
   const isVectorChild = useEditorValue((e) =>
     node ? e.nodes.get(node.parentId)?.type === "vector" : false
   );
-  if (
-    isVectorChild ||
-    !node ||
-    node.type === "empty" ||
-    node.type === "artboard"
-  ) {
-    return null;
-  }
-
+  const target =
+    !isVectorChild && node && node.type !== "empty" && node.type !== "artboard"
+      ? node
+      : null;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(78px,34%)] items-center gap-1.5 px-2.5 pt-1 pb-2">
       <div className="relative flex min-w-0">
@@ -35,7 +30,8 @@ export const LayerControls = () => {
             className:
               "h-7 appearance-none truncate ps-2 pe-6 text-(length:--chrome-text)",
           })}
-          value={node.blendMode ?? "normal"}
+          disabled={!target}
+          value={target?.blendMode ?? "normal"}
           onChange={(event) => {
             editor.nodes.setBlend(event.currentTarget.value as BlendMode);
             event.currentTarget.blur();
@@ -56,14 +52,17 @@ export const LayerControls = () => {
         label="Opacity"
         compact
         ariaLabel="Layers panel opacity"
-        value={node.opacity ?? 1}
-        onChange={(value) =>
+        disabled={!target}
+        value={target?.opacity ?? 1}
+        onChange={(value) => {
+          if (!target) return;
+          const ids = editor.selection.ids;
           editor.selection.setProperty(
             "opacity",
             value,
-            editor.selection.ids.length ? editor.selection.ids : [node.id]
-          )
-        }
+            ids.length ? ids : [target.id]
+          );
+        }}
       />
     </div>
   );

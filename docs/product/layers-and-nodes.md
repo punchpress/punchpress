@@ -45,9 +45,10 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - Reflects canonical paint order (top row paints in front) and stays synced with
   canvas selection and the persistent `activeLayerId` (clearing canvas selection
   hides transform chrome while keeping the active layer highlighted).
-- Hover and selection span the row at every depth. Clicking a node’s branch
-  gutter selects it. Guides connect expanded containers to their last child,
-  with the nearest five levels shown to leave room for names and controls.
+- Hover and selection span the row at every depth. Selected rows use the
+  neutral pane highlight. Drop targets use the selection accent. Clicking a row’s gutter
+  selects it. Indentation stops at five levels to leave room for names and
+  controls. Folder arrows show which branches are open.
 - Supports rename, reorder/reparent (respecting artboard/group/vector rules),
   visibility toggle, delete, expand/collapse for containers, and context menus.
 - Vector parent rows expand to show editable child paths; compound vectors show
@@ -61,16 +62,23 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - Shift-click a name to select a range of visible rows. Command/Ctrl-click a
   name to toggle individual rows. Combine both modifiers to add a range.
   Drag selected rows together to preserve stacking order and nested children.
-  Pause over a collapsed folder during a drag to open it.
+  Pause over a collapsed folder during a drag to open it. The drag preview
+  tracks the exact grab point on both axes and keeps the row’s indentation,
+  artwork and label. A line shows the insertion
+  depth, and a highlighted folder accepts children. Dropping below an open
+  folder places the selection after its descendants. Rows stay in place
+  while aiming and slide into position on release. Escape cancels the move.
+  Reduced motion skips pickup and landing animations.
 - With a name focused, Up/Down select adjacent rows, Home/End jump to the
   first/last selectable row and Shift extends a range. Left collapses or
   moves to the parent. Right expands or enters a folder. Enter starts rename.
 - Right-click selected rows to zoom to the selection, change their color
   label, lock them or change visibility. Drag down or up the eye column
   to apply the first toggle across rows in one undo step.
-- Double-click the name to rename any layer without editing its artwork.
+- Double-click the name to rename in place. The thumbnail and details stay
+  visible. Blend and opacity controls stay in place, disabled when unavailable.
   Double-click the thumbnail to edit content or enter a group. Hover over
-  artwork for a larger preview. Color labels are available in the row context menu and search.
+  artwork for an image-only preview. Color labels are available in the row context menu and search.
 - A layer lock excludes that node and descendants from direct selection,
   editing and dragging. Visibility remains available. Alpha lock separately
   preserves transparent pixels. Drop lines indicate sibling insertion and

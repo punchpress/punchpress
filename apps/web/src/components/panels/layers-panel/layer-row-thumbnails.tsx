@@ -1,5 +1,5 @@
 import type { Editor } from "@punchpress/engine";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef } from "react";
 import { Tooltip, TooltipTrigger, TooltipPopup } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -55,6 +55,7 @@ const Content = ({
 }) => {
   const editor = useEditor();
   const { nodeId, state } = useRow();
+  const trigger = useRef<HTMLButtonElement>(null);
   const showsTarget = Boolean(
     state && (state.mask || state.vectorMask) && state.editPart === "content"
   );
@@ -89,17 +90,15 @@ const Content = ({
   if (children) return frame;
   return (
     <Tooltip disableHoverablePopup>
-      <TooltipTrigger delay={550} render={frame} />
+      <TooltipTrigger ref={trigger} delay={550} render={frame} />
       <TooltipPopup
+        anchor={() => trigger.current?.closest("[data-layer-row-id]") ?? null}
         side="right"
         sideOffset={12}
-        className="pointer-events-none"
+        variant="preview"
       >
-        <div className="my-1.5 size-28 overflow-hidden rounded-(--chrome-radius)">
+        <div className="flex aspect-[4/5] w-24">
           <ThumbnailImage nodeId={nodeId} part="content" />
-        </div>
-        <div className="text-muted-foreground pb-1">
-          ⌘ click · Load transparency
         </div>
       </TooltipPopup>
     </Tooltip>

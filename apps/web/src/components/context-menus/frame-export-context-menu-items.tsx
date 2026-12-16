@@ -69,7 +69,7 @@ export const FrameExportContextMenuItems = ({
                 key={target.id}
                 onClick={() => runExportTarget(target, targetFrameIds)}
               >
-                {target.name}
+                <SendIcon /> {target.name}
                 <span className="text-muted-foreground ms-auto ps-5 text-xs">
                   {target.output === "design"
                     ? "Full .design"

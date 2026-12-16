@@ -8,7 +8,6 @@ import { LockIcon, HiddenIcon, VisibleIcon } from "@/components/icons/layers";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
-  PopoverArrow,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
@@ -55,12 +54,13 @@ export const LayerInspector = ({
 }: Props) => (
   <Popover open={open} onOpenChange={onOpenChange}>
     <PopoverTrigger
+      render={<Button variant="ghost" size="icon-field" />}
       aria-label="Layer controls"
       aria-description={label}
       title="Layer controls"
       className={cn(
         "text-muted-foreground hover:bg-foreground/5 ms-1 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center rounded-(--chrome-radius) focus-visible:opacity-100",
-        open && "bg-info/10 text-info-foreground",
+        open && "bg-(--layer-selected-hover) text-(--selection-accent)",
         !selected && "opacity-0 group-hover/layer-row:opacity-100"
       )}
       onPointerDown={(event) => event.stopPropagation()}
@@ -70,12 +70,12 @@ export const LayerInspector = ({
     {open && (
       <PopoverContent
         side="right"
+        initialFocus={(type) => type === "keyboard"}
         sideOffset={46}
         className="flex w-[264px] flex-col gap-2.5 p-3"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <PopoverArrow className="bg-popover size-2.5 rotate-45 data-[side=left]:-right-1.5 data-[side=left]:border-t data-[side=left]:border-r data-[side=right]:-left-1.5 data-[side=right]:border-b data-[side=right]:border-l" />
         <div className="flex items-center justify-between gap-2">
           <PopoverTitle className="text-foreground truncate text-(length:--chrome-text) normal-case">
             <span className="sr-only">Layer controls for </span>
@@ -112,7 +112,7 @@ const InspectorFields = ({ nodeId }: { nodeId: string }) => {
       type="button"
       aria-pressed={part === key}
       className={cn(
-        "bg-foreground/5 hover:bg-foreground/10 aria-pressed:bg-info/5 aria-pressed:text-info-foreground aria-pressed:ring-info flex min-w-0 flex-1 items-center justify-center gap-2 rounded-(--surface-radius) py-1.5 text-(length:--chrome-text) font-medium aria-pressed:ring-2",
+        "bg-foreground/5 hover:bg-foreground/10 flex min-w-0 flex-1 items-center justify-center gap-2 rounded-(--surface-radius) py-1.5 text-(length:--chrome-text) font-medium aria-pressed:bg-(--layer-selected) aria-pressed:text-(--selection-accent) aria-pressed:ring-2 aria-pressed:ring-(--selection-accent)",
         raster && vector && "flex-col"
       )}
       onClick={() => editor.appearance.masks.edit(key, nodeId)}
@@ -217,7 +217,7 @@ const InspectorFields = ({ nodeId }: { nodeId: string }) => {
             <Button
               variant="secondary"
               size="field"
-              className="aria-pressed:bg-info/10 aria-pressed:text-info-foreground h-7 justify-start"
+              className="h-7 justify-start aria-pressed:bg-(--layer-selected) aria-pressed:text-(--selection-accent)"
               aria-pressed={!!node.alphaLocked}
               title="Lock transparent pixels (/)"
               onClick={() => editor.nodes.toggleAlphaLock([nodeId])}

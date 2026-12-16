@@ -26,7 +26,7 @@ import { useLayerRename } from "./use-layer-rename";
 interface LayerTreeRowProps {
   navigation: ReturnType<typeof useLayerNavigation>;
   expanded: ReadonlyMap<string, boolean>;
-  branches: string;
+  depth: number;
   dropPosition?: string;
   filtering: boolean;
   hasVisibleChildren: boolean;
@@ -35,13 +35,14 @@ interface LayerTreeRowProps {
   inspectorOpen: boolean;
   onInspect: (nodeId: string | null) => void;
   onDisclosure: (scope: DisclosureScope, open: boolean, nodeId: string) => void;
+  overlay?: boolean;
   sortable?: boolean;
 }
 
 export const LayerTreeRow = memo(function LayerTreeRow({
   expanded,
   navigation,
-  branches,
+  depth,
   dropPosition,
   filtering,
   hasVisibleChildren,
@@ -50,6 +51,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   inspectorOpen,
   onInspect,
   onDisclosure,
+  overlay = false,
   sortable = true,
 }: LayerTreeRowProps) {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayerRow);
@@ -131,7 +133,10 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   } = {}) => {
     return (
       <div
-        className={cn("w-full", isDragging && "z-20 opacity-35")}
+        className={cn(
+          "w-full",
+          isDragging && !layer.isSelected && "opacity-35"
+        )}
         data-clipped-layer={maskState?.clip === "clipped" ? "" : undefined}
         ref={setItemRef}
         style={itemStyle}
@@ -160,7 +165,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
               data-layer-row-id={nodeId}
               {...(locked ? {} : maskDrop(editor, nodeId))}
               data-locked={locked ? "" : undefined}
-              branches={branches}
+              depth={depth}
               muted={!layer.isVisible}
               onClick={(event) => {
                 if (event.target === event.currentTarget && !rename.isRenaming)
@@ -195,9 +200,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                         : "single";
                     onDisclosure(
                       scope,
-                      scope === "roots" && branches.length > 0
-                        ? false
-                        : !isExpanded,
+                      scope === "roots" && depth > 0 ? false : !isExpanded,
                       nodeId
                     );
                   }}
@@ -207,6 +210,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
               )}
 
               <LayerRowPrimary
+                receiving={dropPosition === "inside"}
                 locked={locked}
                 layer={layer}
                 maskState={maskState}
@@ -266,11 +270,10 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     );
   };
 
+  if (overlay) return renderRow();
   return (
-    <SortableItem disabled={!sortable} id={nodeId}>
-      {({ dragHandleProps, isDragging, itemStyle, setItemRef }) =>
-        renderRow({ dragHandleProps, isDragging, itemStyle, setItemRef })
-      }
+    <SortableItem stationary disabled={!sortable} id={nodeId}>
+      {renderRow}
     </SortableItem>
   );
 });

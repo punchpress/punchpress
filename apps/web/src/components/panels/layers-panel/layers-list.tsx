@@ -13,6 +13,7 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { LayerContourListRow } from "./layer-contour-list-row";
 import { LayerControls } from "./layer-controls";
+import { LayerInsertion } from "./layer-insertion";
 import { readDensity, virtualRange } from "./layer-layout";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
@@ -33,7 +34,7 @@ interface LayersListProps {
 export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayers);
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
-  const [isLayerPointerInside, setIsLayerPointerInside] = useState(false);
+
   const [inspectorId, setInspectorId] = useState<string | null>(null);
   useWindowEvent(
     "pointerdown",
@@ -80,16 +81,15 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   const visibility = useLayerVisibility(visibleLayerRows);
   const {
     active: isLayerReorderActive,
+    movingSelection,
+    ghost,
     drop,
     handlers,
-  } = useLayerDrop(expanded, onDisclosure, reveal);
+  } = useLayerDrop(scrollViewportRef, expanded, onDisclosure, reveal);
   const isCanvasSelectionDragging = useEditorValue((_, state) => {
     return state.isSelectionDragging;
   }, PERF_SPANS.layersSelectorDragging);
-  const isLayerSortingEnabled =
-    !query &&
-    !isCanvasSelectionDragging &&
-    (isLayerPointerInside || isLayerReorderActive || inspectorId !== null);
+  const isLayerSortingEnabled = !query && !isCanvasSelectionDragging;
   const { endIndex, startIndex } = virtualRange(
     offsets,
     layerScrollTop,
@@ -120,12 +120,14 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     if (!open || index < 0 || center < 0 || center > layerViewportHeight)
       setInspectorId(null);
   }
-  const layerRows = renderedLayerRows.map((row, index) => {
+  const renderRow = (index: number, overlay = false) => {
+    const row = visibleLayerRows[index];
+    if (!row) return null;
     if (row.kind === "contour") {
       return (
         <LayerContourListRow
           contourIndex={row.contourIndex}
-          branches={row.branches}
+          depth={row.depth}
           key={`${row.nodeId}:contour:${row.contourIndex}`}
           nodeId={row.nodeId}
         />
@@ -138,21 +140,24 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
         navigation={navigation}
         filtering={Boolean(query)}
         hasVisibleChildren={
-          (visibleLayerRows[startIndex + index + 1]?.branches.length ?? 0) >
-          row.branches.length
+          (visibleLayerRows[index + 1]?.depth ?? 0) > row.depth
         }
         expanded={expanded}
-        branches={row.branches}
+        depth={row.depth}
 
         key={row.nodeId}
         nodeId={row.nodeId}
-        inspectorOpen={inspectorId === row.nodeId}
+        inspectorOpen={!overlay && inspectorId === row.nodeId}
         onInspect={setInspectorId}
         onDisclosure={onDisclosure}
+        overlay={overlay}
         sortable={isRenderedLayerSortingEnabled}
       />
     );
-  });
+  };
+  const layerRows = renderedLayerRows.map((_, index) =>
+    renderRow(startIndex + index)
+  );
 
   useLayoutEffect(() => {
     const viewportElement = scrollViewportRef.current;
@@ -186,7 +191,14 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
         disabled={!isRenderedLayerSortingEnabled}
         items={renderedLayerNodeIds}
         {...handlers}
-        renderDragOverlay={(nodeId) => <LayerTreeDragGhost nodeId={nodeId} />}
+        renderDragOverlay={(nodeId) => (
+          <LayerTreeDragGhost ref={ghost} style={style} nodeId={nodeId}>
+            {renderRow(
+              visibleLayerRows.findIndex((row) => row.nodeId === nodeId),
+              true
+            )}
+          </LayerTreeDragGhost>
+        )}
       >
         {layerRows}
       </SortableList>
@@ -220,16 +232,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
       {open && <LayerControls />}
       {open ? (
         <ScrollArea
-          className="min-h-0 [&_[data-slot=scroll-area-scrollbar]]:me-0.5 [&_[data-slot=scroll-area-scrollbar]]:w-1"
-          onPointerEnter={() => setIsLayerPointerInside(true)}
-          onPointerLeave={() => {
-            if (
-              !scrollViewportRef.current?.querySelector(
-                "input:focus,[data-layer-node-id]:focus"
-              )
-            )
-              setIsLayerPointerInside(false);
-          }}
+          className="min-h-0 has-[[data-reordering]]:cursor-grabbing [&_[data-slot=scroll-area-scrollbar]]:me-0.5 [&_[data-slot=scroll-area-scrollbar]]:w-1"
           onViewportScroll={(event) => {
             setLayerScrollTop(event.currentTarget.scrollTop);
           }}
@@ -244,7 +247,9 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
           viewportRef={scrollViewportRef}
         >
           <div
-            className="flex flex-col px-1 pb-1"
+            className="relative flex flex-col px-1 pb-1 [overflow-anchor:none] data-reordering:pointer-events-none"
+            data-moving-selection={movingSelection ? "" : undefined}
+            data-reordering={isLayerReorderActive ? "" : undefined}
             data-testid="layers-list"
             role="group"
             aria-label="Layer rows"
@@ -256,6 +261,14 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
               <div style={{ height: offsets[startIndex] }} />
             ) : null}
             {layerListContent}
+            {drop && (
+              <LayerInsertion
+                rows={visibleLayerRows}
+                offsets={offsets}
+                overId={drop.overId}
+                position={drop.position}
+              />
+            )}
             {virtualBottomRowCount > 0 ? (
               <div
                 style={{

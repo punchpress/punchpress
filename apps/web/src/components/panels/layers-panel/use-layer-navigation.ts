@@ -74,65 +74,69 @@ export const useLayerNavigation = (
     button.focus({ preventScroll: true });
     setFocus(null);
   }, [focus, viewport, rendered]);
-  const onKeyDown = (event: KeyboardEvent) => {
-    const target = event.target;
-    if (
-      !(target instanceof HTMLElement) ||
-      !target.dataset.layerNodeId ||
-      event.altKey ||
-      event.metaKey ||
-      event.ctrlKey
-    )
-      return;
-    const id = target.dataset.layerNodeId;
-    const key = event.key;
-    if (
-      ![
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowRight",
-        "ArrowLeft",
-        "Home",
-        "End",
-      ].includes(key)
-    )
-      return;
-    event.preventDefault();
-    event.stopPropagation();
-    const i = ids.indexOf(id);
-    if (i < 0) return;
-    let index = i;
-    const step = key === "ArrowUp" || key === "End" ? -1 : 1;
-    if (key === "ArrowLeft" || key === "ArrowRight") {
-      const arrow = target
-        .closest("[data-layer-row-id]")
-        ?.querySelector("button[aria-expanded]:not([aria-haspopup])");
-      const right = key === "ArrowRight";
-      if (arrow && arrow.getAttribute("aria-expanded") !== String(right)) {
-        onDisclosure("single", right, id);
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.dataset.layerNodeId ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey
+      )
         return;
+      const id = target.dataset.layerNodeId;
+      const key = event.key;
+      if (
+        ![
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowRight",
+          "ArrowLeft",
+          "Home",
+          "End",
+        ].includes(key)
+      )
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      const i = ids.indexOf(id);
+      if (i < 0) return;
+      let index = i;
+      const step = key === "ArrowUp" || key === "End" ? -1 : 1;
+      if (key === "ArrowLeft" || key === "ArrowRight") {
+        const arrow = target
+          .closest("[data-layer-row-id]")
+          ?.querySelector("button[aria-expanded]:not([aria-haspopup])");
+        const right = key === "ArrowRight";
+        if (arrow && arrow.getAttribute("aria-expanded") !== String(right)) {
+          onDisclosure("single", right, id);
+          return;
+        }
+        if (right) {
+          if (!arrow || editor.nodes.get(ids[i + 1])?.parentId !== id) return;
+          index++;
+        } else index = ids.indexOf(editor.nodes.get(id)?.parentId ?? "");
+      } else {
+        index = key === "Home" ? 0 : key === "End" ? ids.length - 1 : i + step;
+        while (ids[index] && editor.nodes.isLocked(ids[index])) index += step;
       }
-      if (right) {
-        if (!arrow || editor.nodes.get(ids[i + 1])?.parentId !== id) return;
-        index++;
-      } else index = ids.indexOf(editor.nodes.get(id)?.parentId ?? "");
-    } else {
-      index = key === "Home" ? 0 : key === "End" ? ids.length - 1 : i + step;
-      while (ids[index] && editor.nodes.isLocked(ids[index])) index += step;
-    }
-    const next = ids[index];
-    const node = editor.nodes.get(next);
-    if (!node || editor.nodes.isLocked(next)) return;
-    editor.selection.setFocusedGroup(getFocusParentId(node.parentId));
-    if (!select(next, event)) editor.nodes.selectLayerRows([next]);
-    const scroller = viewport.current;
-    const row = rows.findIndex((entry) => entry.nodeId === next);
-    if (scroller && row >= 0) {
-      if (offsets[row] < scroller.scrollTop) scroller.scrollTop = offsets[row];
-      else if (offsets[row + 1] > scroller.scrollTop + scroller.clientHeight)
-        scroller.scrollTop = offsets[row + 1] - scroller.clientHeight;
-    }
-    setFocus(next);
-  };
-  return { select, onKeyDown };
+      const next = ids[index];
+      const node = editor.nodes.get(next);
+      if (!node || editor.nodes.isLocked(next)) return;
+      editor.selection.setFocusedGroup(getFocusParentId(node.parentId));
+      if (!select(next, event)) editor.nodes.selectLayerRows([next]);
+      const scroller = viewport.current;
+      const row = rows.findIndex((entry) => entry.nodeId === next);
+      if (scroller && row >= 0) {
+        if (offsets[row] < scroller.scrollTop)
+          scroller.scrollTop = offsets[row];
+        else if (offsets[row + 1] > scroller.scrollTop + scroller.clientHeight)
+          scroller.scrollTop = offsets[row + 1] - scroller.clientHeight;
+      }
+      setFocus(next);
+    },
+    [ids, editor, select, onDisclosure, viewport, rows, offsets]
+  );
+  return useMemo(() => ({ select, onKeyDown }), [select, onKeyDown]);
 };

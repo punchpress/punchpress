@@ -21,6 +21,7 @@ const PRIMARY_CLASS_NAME =
 
 interface LayerRowPrimaryProps {
   locked: boolean;
+  receiving: boolean;
   layer: {
     isActive: boolean;
     isContainer: boolean;
@@ -39,6 +40,7 @@ interface LayerRowPrimaryProps {
 
 export const LayerRowPrimary = ({
   locked,
+  receiving,
   layer,
   maskState,
   onDoubleClick,
@@ -58,7 +60,11 @@ export const LayerRowPrimary = ({
   );
   const clip = maskState?.clip ?? null;
   const icon = (
-    <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
+    <LayerNodeIcon
+      receiving={receiving}
+      isGroup={layer.isGroup}
+      nodeType={layer.node.type}
+    />
   );
   const showsIcon = ["group", "artboard", "empty", "text"].includes(
     layer.node.type
@@ -90,54 +96,64 @@ export const LayerRowPrimary = ({
     onDoubleClick: rename.start,
   };
 
-  if (rename.isRenaming) {
-    return (
-      <div className={PRIMARY_CLASS_NAME}>
-        <LayerTreeRowParts.Icon>{icon}</LayerTreeRowParts.Icon>
-        <Input
-          className="min-w-0 flex-1"
-          aria-label="Rename layer"
-          nativeInput
-          size="field"
-          {...rename.inputProps}
-        />
-      </div>
-    );
-  }
-
-  const label = (
-    <div className="@container/name flex h-full min-w-0 flex-1 flex-col items-start justify-center">
-      <button
-        className={cn(
-          PRIMARY_CLASS_NAME,
-          alphaLocked && "h-auto flex-none",
-          "w-full flex-col items-start justify-center gap-0 leading-4"
-        )}
-        type="button"
-        {...selectButtonProps}
-      >
-        <LayerTreeRowParts.Label
-          className={cn("max-w-full", layer.isContainer && "font-semibold")}
-          title={layer.label}
-          data-clip-base={clip === "base" ? "" : undefined}
+  const nameClass = cn(
+    "max-w-full font-medium group-data-selected/layer-row:font-semibold",
+    layer.isContainer && "font-semibold"
+  );
+  const metadata = (
+    <>
+      {!baseLabel && !alphaLocked && details && (
+        <span className="text-muted-foreground max-w-full truncate text-(length:--chrome-text-sm) capitalize">
+          {details}
+        </span>
+      )}
+      {baseLabel && !alphaLocked && (
+        <span
+          className="text-foreground/70 max-w-full truncate text-(length:--chrome-text-sm) @max-[38px]/name:hidden"
+          title={`Clipped to ${baseLabel}`}
         >
-          {layer.label}
-        </LayerTreeRowParts.Label>
-        {!baseLabel && !alphaLocked && details && (
-          <span className="text-muted-foreground max-w-full truncate text-(length:--chrome-text-sm) capitalize">
-            {details}
-          </span>
-        )}
-        {baseLabel && !alphaLocked && (
-          <span
-            className="text-foreground/70 max-w-full truncate text-(length:--chrome-text-sm) @max-[38px]/name:hidden"
-            title={`Clipped to ${baseLabel}`}
+          Clipped
+          <span className="@max-[78px]/name:sr-only"> to {baseLabel}</span>
+        </span>
+      )}
+    </>
+  );
+  const label = (
+    <div className="@container/name flex h-full min-w-0 flex-1 flex-col items-start justify-center leading-4">
+      {rename.isRenaming ? (
+        <>
+          <Input
+            unstyled
+            nativeInput
+            aria-label="Rename layer"
+            className={cn(
+              nameClass,
+              "w-full leading-4 [&_input]:h-4 [&_input]:rounded-none [&_input]:bg-transparent [&_input]:p-0 [&_input]:leading-4 [&_input]:selection:bg-(--layer-text-selection)"
+            )}
+            {...rename.inputProps}
+          />
+          {metadata}
+        </>
+      ) : (
+        <button
+          className={cn(
+            PRIMARY_CLASS_NAME,
+            alphaLocked && "h-auto flex-none",
+            "w-full flex-col items-start justify-center gap-0 leading-4"
+          )}
+          type="button"
+          {...selectButtonProps}
+        >
+          <LayerTreeRowParts.Label
+            className={nameClass}
+            title={layer.label}
+            data-clip-base={clip === "base" ? "" : undefined}
           >
-            Clipped
-            <span className="@max-[78px]/name:sr-only"> to {baseLabel}</span>
-          </span>
-        )}
-      </button>
+            {layer.label}
+          </LayerTreeRowParts.Label>
+          {metadata}
+        </button>
+      )}
       {alphaLocked && <AlphaLockIndicator nodeId={nodeId} />}
     </div>
   );

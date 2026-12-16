@@ -1,5 +1,7 @@
 import { layerColorSchema, type NodeDocument } from "@punchpress/punch-schema";
+import { SwatchesIcon } from "@/components/icons/color";
 import { LockIcon, UnlockIcon } from "@/components/icons/layers";
+import { FitIcon } from "@/components/icons/navigation";
 import {
   ContextMenuItem,
   ContextMenuSub,
@@ -10,6 +12,7 @@ import {
 } from "@/components/ui/context-menu";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
+import { LayerGlyph } from "./layer-glyph";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
 export const LayerLock = ({
@@ -73,13 +76,18 @@ export const LayerMenuOptions = ({ node }: { node: NodeDocument }) => {
           editor.viewport.scheduleFocus(ids, { padding: 64, maxZoom: 8 })
         }
       >
+        <LayerGlyph icon={FitIcon} strokeWidth={1.7} />
         {multiple ? "Zoom to selection" : "Zoom to layer"}
       </ContextMenuItem>
       <ContextMenuItem onClick={() => editor.nodes.lockLayers(ids)}>
+        <LayerGlyph icon={LockIcon} strokeWidth={1.7} />
         {multiple ? "Lock selected" : "Lock layer"}
       </ContextMenuItem>
       <ContextMenuSub>
-        <ContextMenuSubTrigger>Color label</ContextMenuSubTrigger>
+        <ContextMenuSubTrigger>
+          <LayerGlyph icon={SwatchesIcon} strokeWidth={1.7} />
+          Color label
+        </ContextMenuSubTrigger>
         <ContextMenuSubPopup>
           <ContextMenuRadioGroup
             value={color}

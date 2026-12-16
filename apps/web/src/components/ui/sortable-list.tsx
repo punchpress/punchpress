@@ -1,6 +1,7 @@
 import type { UniqueIdentifier } from "@dnd-kit/core";
 import {
   closestCenter,
+  type CollisionDetection,
   pointerWithin,
   type DragMoveEvent,
   DndContext,
@@ -18,7 +19,18 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties, ReactNode } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { usePortalContainer } from "@/embed/container-context";
+
+const rowUnderPointer: CollisionDetection = (args) => {
+  const pointer = args.pointerCoordinates;
+  if (!pointer) return [];
+  return pointerWithin(args).map(({ id, data }) => ({
+    id,
+    data: { ...data, pointerY: pointer.y },
+  }));
+};
 
 type SortableListProps<T extends UniqueIdentifier = string> = {
   activationDistance?: number;
@@ -59,6 +71,7 @@ export const SortableList = <T extends UniqueIdentifier = string>({
   const destination = ({
     active,
     over,
+    collisions,
     activatorEvent,
     delta,
   }: DragMoveEvent) => {
@@ -67,20 +80,37 @@ export const SortableList = <T extends UniqueIdentifier = string>({
       activatorEvent instanceof PointerEvent
         ? activatorEvent.clientY
         : over.rect.top;
+    const pointerY = collisions?.find((hit) => hit.id === over.id)?.data
+      ?.pointerY;
+    const y = typeof pointerY === "number" ? pointerY : start + delta.y;
     return {
       activeId: active.id as T,
       overId: over.id as T,
-      fraction: (start + delta.y - over.rect.top) / over.rect.height,
+      fraction: (y - over.rect.top) / over.rect.height,
     };
   };
+  const host = usePortalContainer();
+  const overlay = (
+    <DragOverlay
+      dropAnimation={onDropPreview ? null : undefined}
+      style={onDropPreview ? { pointerEvents: "none" } : undefined}
+    >
+      {activeId && renderDragOverlay ? renderDragOverlay(activeId) : null}
+    </DragOverlay>
+  );
   return (
     <DndContext
-      collisionDetection={onDropPreview ? pointerWithin : closestCenter}
+      autoScroll={
+        onDropPreview
+          ? { threshold: { x: 0.05, y: 0.05 }, acceleration: 6 }
+          : undefined
+      }
+      collisionDetection={onDropPreview ? rowUnderPointer : closestCenter}
       onDragMove={(event) => onDropPreview?.(destination(event))}
       onDragOver={(event) => onDropPreview?.(destination(event))}
       onDragCancel={() => {
         setActiveId(null);
-        onReorderEnd?.();
+        onReorderEnd?.(activeId ?? undefined);
       }}
       onDragEnd={(event) => {
         const { active, over } = event;
@@ -114,9 +144,7 @@ export const SortableList = <T extends UniqueIdentifier = string>({
       >
         {children}
       </SortableContext>
-      <DragOverlay>
-        {activeId && renderDragOverlay ? renderDragOverlay(activeId) : null}
-      </DragOverlay>
+      {onDropPreview && host ? createPortal(overlay, host) : overlay}
     </DndContext>
   );
 };
@@ -131,32 +159,41 @@ type SortableItemRenderProps = {
 const EMPTY_DRAG_HANDLE_PROPS: Record<string, never> = {};
 const EMPTY_ITEM_STYLE: CSSProperties = {};
 
+const neverAnimate = () => false;
 export const SortableItem = ({
+  stationary = false,
   children,
   disabled = false,
   id,
 }: {
+  stationary?: boolean;
   children: (props: SortableItemRenderProps) => ReactNode;
   disabled?: boolean;
   id: UniqueIdentifier;
 }) => {
   const { listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ disabled, id });
+    useSortable({
+      disabled,
+      id,
+      animateLayoutChanges: stationary ? neverAnimate : undefined,
+    });
 
-  return children({
-    dragHandleProps: disabled
-      ? EMPTY_DRAG_HANDLE_PROPS
-      : {
+  const translate = disabled || stationary ? undefined : CSS.Translate.toString(transform);
+  const motion = disabled || stationary ? undefined : transition;
+  return useMemo(
+    () =>
+      children({
+        dragHandleProps: disabled ? EMPTY_DRAG_HANDLE_PROPS : {
           ...listeners,
         },
-    isDragging: disabled ? false : isDragging,
-    itemStyle: disabled
-      ? EMPTY_ITEM_STYLE
-      : {
-          transform: CSS.Translate.toString(transform),
-          transition,
+        isDragging: !disabled && isDragging,
+        itemStyle: disabled || stationary ? EMPTY_ITEM_STYLE : {
+          transform: translate,
+          transition: motion,
           zIndex: isDragging ? 20 : undefined,
         },
-    setItemRef: setNodeRef,
-  });
+        setItemRef: setNodeRef,
+      }),
+    [children, disabled, stationary, listeners, isDragging, translate, motion, setNodeRef]
+  );
 };

@@ -6,12 +6,14 @@ export const LayerPercentage = ({
   label,
   ariaLabel,
   compact = false,
+  disabled = false,
   value,
   onChange,
 }: {
   label: string;
   ariaLabel: string;
   compact?: boolean;
+  disabled?: boolean;
   value: number;
   onChange: (value: number) => void;
 }) => {
@@ -20,6 +22,7 @@ export const LayerPercentage = ({
     <div className="text-foreground/70 relative flex min-w-0 flex-1 items-center gap-2 text-(length:--chrome-text-sm)">
       {compact ? null : label}
       <ScrubSlider
+        disabled={disabled}
         size="field"
         className={
           compact ? "h-7 ps-6 pe-2 text-(length:--chrome-text)" : "h-6"

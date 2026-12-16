@@ -9,51 +9,36 @@ type LayerRowState = "hovered" | "idle" | "selected";
 
 const LayerTreeRowRoot = ({
   className,
-  branches = "",
+  depth = 0,
   children,
   muted = false,
   state = "idle",
   ...props
 }: React.ComponentProps<"div"> & {
-  branches?: string;
+  depth?: number;
   muted?: boolean;
   state?: LayerRowState;
 }) => {
   return (
     <div
       className={cn(
-        "group/layer-row has-[:focus-visible]:ring-ring relative box-border flex h-(--layer-row-height) min-w-0 items-center gap-0 rounded-(--chrome-radius) px-1 text-(length:--chrome-text) has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset",
+        "group/layer-row has-[[data-layer-node-id]:focus-visible]:ring-ring relative box-border flex h-(--layer-row-height) min-w-0 items-center gap-0 rounded-(--chrome-radius) px-1 text-(length:--chrome-text) has-[[data-layer-node-id]:focus-visible]:ring-1 has-[[data-layer-node-id]:focus-visible]:ring-inset",
         state === "selected" &&
-          "bg-(--layer-selected) text-(--pane-selected-foreground) hover:bg-(--layer-selected-hover)",
+          "bg-(--pane-selected) text-(--pane-selected-foreground) hover:bg-(--pane-selected-hover)",
         state === "hovered" && "bg-(--pane-hover)",
         className
       )}
-      data-layer-depth={branches.length}
+      data-layer-depth={depth}
       data-muted={muted ? "" : undefined}
       data-selected={state === "selected" ? "" : undefined}
       {...props}
     >
-      {branches && (
+      {depth > 0 && (
         <span
           aria-hidden="true"
-          className="text-foreground/20 pointer-events-none flex h-full shrink-0"
-        >
-          {[...branches.slice(-5)].map((branch, level, path) => (
-            <span
-              key={path.length - level}
-              className={cn(
-                "relative w-(--layer-indent) translate-x-1",
-                branch === "├" &&
-                  "before:absolute before:inset-y-0 before:start-1/2 before:border-s before:border-current",
-                level === path.length - 1 &&
-                  "after:absolute after:start-1/2 after:top-0 after:h-1/2 after:w-1/2 after:border-b after:border-current group-data-selected/layer-row:after:border-(--canvas-selected-muted)",
-                level === path.length - 1 &&
-                  branch === "└" &&
-                  "after:rounded-es-(--chrome-radius) after:border-s"
-              )}
-            />
-          ))}
-        </span>
+          className="pointer-events-none shrink-0"
+          style={{ width: `calc(var(--layer-indent) * ${Math.min(depth, 5)})` }}
+        />
       )}
       {children}
     </div>
@@ -74,11 +59,7 @@ const LayerTreeRowDisclosure = ({
       variant="ghost"
       aria-expanded={expanded}
       aria-label={expanded ? "Collapse container" : "Expand container"}
-      className={cn(
-        "text-muted-foreground hover:text-foreground relative w-5 shrink-0 border-0 [&_svg]:size-3",
-        expanded &&
-          "after:border-foreground/20 after:pointer-events-none after:absolute after:start-1/2 after:top-full after:h-[calc((var(--layer-row-height)-var(--field-icon-button))/2)] after:border-s"
-      )}
+      className="text-muted-foreground hover:text-foreground relative w-5 shrink-0 border-0 [&_svg]:size-3"
       type="button"
       {...props}
     >

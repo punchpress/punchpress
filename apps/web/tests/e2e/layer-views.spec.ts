@@ -117,6 +117,15 @@ test(
     await expect(star.getByRole("button", { name: "Polaris" })).toBeVisible();
     await star.locator('[data-layer-thumbnail="content"]').hover();
     await expect(page.locator('[data-slot="tooltip-popup"] img')).toBeVisible();
+    const preview = page.locator('[data-slot="tooltip-popup"]');
+    await expect(preview).toHaveText("");
+    await expect(preview).toHaveCSS("border-top-width", "0px");
+    await expect(preview).toHaveCSS("width", "96px");
+    await expect(preview).toHaveCSS("height", "120px");
+    const panelBox = await panel.boundingBox();
+    const popupBox = await preview.boundingBox();
+    if (!panelBox || !popupBox) throw new Error("Missing panel or preview");
+    expect(popupBox.x).toBeGreaterThanOrEqual(panelBox.x + panelBox.width);
     const parent = panel.locator('[data-layer-row-id="Starlight"]');
     await parent.hover();
     await parent
@@ -151,6 +160,25 @@ test(
     await expect(moon).toBeVisible();
     const parent = panel.locator('[data-layer-row-id="Starlight"]');
     await moon.hover();
+    const measureRow = (el: Element) => {
+      const row = el.getBoundingClientRect();
+      const thumb = el
+        .querySelector("[data-layer-thumbnail]")!
+        .getBoundingClientRect();
+      const label = el
+        .querySelector("[data-layer-node-id]")!
+        .getBoundingClientRect();
+      return [
+        row.width,
+        row.height,
+        thumb.x - row.x,
+        thumb.width,
+        thumb.height,
+        label.x - row.x,
+      ];
+    };
+    const original = await moon.evaluate(measureRow);
+
     const target = await parent.boundingBox();
     if (!target) throw new Error("Group is missing");
     await page.mouse.down();
@@ -160,8 +188,12 @@ test(
       { steps: 14 }
     );
     await expect(parent).toHaveAttribute("data-drop-position", "inside");
+    const ghost = page.locator("[data-layer-drag] [data-layer-row-id]");
+    await expect(ghost.locator("img")).toBeVisible();
+    expect(await ghost.evaluate(measureRow)).toEqual(original);
     await expect(panel.locator('[data-layer-row-id="Halo"]')).toBeVisible();
     await page.mouse.up();
+    await expect(page.locator("[data-layer-drag]")).toHaveCount(0);
     await expect(moon).toHaveAttribute("data-layer-depth", "2");
   }
 );
@@ -333,5 +365,219 @@ test(
       .click();
     await expect(page.locator("[data-layer-row-id]")).toHaveCount(1);
     await expect(eye("Sky")).toBeVisible();
+  }
+);
+
+test(
+  "selecting a frame and renaming nested rows preserves geometry",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([
+        {
+          ...group("Print"),
+          type: "artboard",
+          locked: false,
+          width: 600,
+          height: 720,
+          background: "#ffffff",
+        },
+        group("Boat", "Print"),
+        { ...art("Sail", "Boat", "#ff7360"), opacity: 0.7 },
+      ] as never)
+    );
+    const row = (id: string) => page.locator(`[data-layer-row-id="${id}"]`);
+    const label = (id: string) => row(id).locator("[data-layer-node-id]");
+    const geometry = () =>
+      page
+        .locator("[data-layer-row-id]")
+        .evaluateAll((rows) =>
+          rows.map((row) => row.getBoundingClientRect().y)
+        );
+    const positions = await geometry();
+    for (const name of ["Print", "Boat", "Sail"]) {
+      await label(name).click();
+      expect(await geometry()).toEqual(positions);
+      const measure = (el: Element) => {
+        const { x, y, height } = el.getBoundingClientRect();
+        const { fontSize, fontWeight } = getComputedStyle(el);
+        return { x, y, height, fontSize, fontWeight };
+      };
+      const before = await label(name)
+        .locator("span")
+        .first()
+        .evaluate(measure);
+      const thumb = row(name).locator("[data-layer-thumbnail]");
+      const rect = await thumb.boundingBox();
+      await label(name).dblclick();
+      const field = row(name).getByRole("textbox");
+      await expect(field).toBeFocused();
+      expect(await field.evaluate(measure)).toEqual(before);
+      expect(await thumb.boundingBox()).toEqual(rect);
+      expect(await geometry()).toEqual(positions);
+      await field.press("Escape");
+      await expect(label(name)).toBeVisible();
+    }
+  }
+);
+
+test(
+  "layer controls respect input method and row actions have icons",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const row = page.locator('[data-layer-row-id="Moon"]');
+    const label = row.locator("[data-layer-node-id]");
+    await label.click();
+    const trigger = row.getByRole("button", {
+      name: "Layer controls",
+      exact: true,
+    });
+    const close = page.getByRole("button", { name: "Close layer controls" });
+    await trigger.click();
+    await expect(close).toBeVisible();
+    await expect(close).not.toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(close).toHaveCount(0);
+    await trigger.press("Enter");
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(close).toHaveCount(0);
+    await label.click({ button: "right" });
+    await expect(
+      page.getByText("Zoom to layer", { exact: true })
+    ).toBeVisible();
+    expect(
+      await page
+        .getByRole("menuitem")
+        .evaluateAll((items) =>
+          items.filter((i) => !i.querySelector("svg")).map((i) => i.textContent)
+        )
+    ).toEqual([]);
+  }
+);
+test(
+  "scrolling during a drag keeps the insertion line under the pointer",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes(
+        Array.from({ length: 40 }, (_, i) =>
+          art("Lake " + i, "root", "#235879")
+        ) as never
+      )
+    );
+    const scroll = page.locator(
+      '[data-layers-panel] [data-slot="scroll-area-viewport"]'
+    );
+    const source = page.locator('[data-layer-node-id="Lake 38"]');
+    await source.hover();
+    const box = await scroll.boundingBox();
+    if (!box) throw new Error("Missing scroll area");
+    await page.mouse.down();
+    await page.mouse.move(box.x + 100, box.y + box.height - 3, { steps: 12 });
+    await expect
+      .poll(() => scroll.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(65);
+    await page.mouse.move(box.x + 100, box.y + box.height / 2);
+    const target = page.locator('[data-layer-row-id="Lake 32"]');
+    const rect = await target.boundingBox();
+    if (!rect) throw new Error("Missing destination");
+    await page.mouse.move(rect.x + 100, rect.y + 5, { steps: 5 });
+    await expect(target).toHaveAttribute("data-drop-position", "above");
+    await page.mouse.up();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const ids = window.__PUNCHPRESS_EDITOR__?.nodes.getChildIds() ?? [];
+          return ids[ids.indexOf("Lake 32") + 1];
+        })
+      )
+      .toBe("Lake 38");
+  }
+);
+
+test(
+  "drop below an open group follows its last child and Escape leaves the tree intact",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const panel = page.locator("[data-layers-panel]");
+    const row = (id: string) => panel.locator(`[data-layer-row-id="${id}"]`);
+    const order = () =>
+      panel
+        .locator("[data-layer-row-id]")
+        .evaluateAll((rows) =>
+          rows.map((r) => r.getAttribute("data-layer-row-id"))
+        );
+    const before = await order();
+    await row("Shadow").hover();
+    const folder = await row("Starlight").boundingBox();
+    const last = await row("Sparkle").boundingBox();
+    if (!folder || !last) throw new Error("No open group");
+    await page.mouse.down();
+    await page.mouse.move(folder.x + 70, folder.y + folder.height - 3, {
+      steps: 12,
+    });
+    const marker = page.locator("[data-layer-insertion]");
+    await expect(marker).toBeVisible();
+    expect((await marker.boundingBox())?.y).toBeCloseTo(
+      last.y + last.height - 1,
+      0
+    );
+    await expect(page.locator("[data-layer-drag]")).toHaveCSS(
+      "animation-name",
+      "none"
+    );
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(marker).toHaveCount(0);
+    await expect(page.locator("[data-layer-drag]")).toHaveCount(0);
+    expect(await order()).toEqual(before);
+  }
+);
+
+test(
+  "dragging a layer keeps the grabbed point under the pointer",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const row = page.locator('[data-layers-panel] [data-layer-row-id="Halo"]');
+    const preview = page.locator("[data-layer-drag] [data-layer-row-id]");
+    for (const selector of ["[data-layer-thumbnail]", "[data-layer-node-id]"]) {
+      await row.hover();
+      const source = await row.boundingBox();
+      const handle = await row.locator(selector).first().boundingBox();
+      if (!source || !handle) throw new Error("Missing drag handle");
+      const x = Math.round(handle.x + handle.width * 0.8);
+      const y = Math.round(handle.y + handle.height * 0.35);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (const [dx, dy] of [
+        [14, 19],
+        [-21, 55],
+        [0, -24],
+      ]) {
+        await page.mouse.move(x + dx, y + dy, { steps: 5 });
+        await expect
+          .poll(async () => {
+            const box = await preview.boundingBox();
+            if (!box) return null;
+            return [Math.round(box.x - source.x), Math.round(box.y - source.y)];
+          })
+          .toEqual([dx, dy]);
+      }
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await expect(preview).toHaveCount(0);
+    }
   }
 );
