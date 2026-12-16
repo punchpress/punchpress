@@ -167,14 +167,27 @@ export const useLayerTree = (
       reveal(lastActiveId);
     }
 
-    return editor.sessionStore.subscribe(() => {
-      const nextActiveId = editor.nodes.activeLayerId;
-      if (nextActiveId === lastActiveId) return;
-      lastActiveId = nextActiveId;
-      if (nextActiveId) {
-        reveal(nextActiveId);
-      }
+    let cancelled = false;
+    let revealQueued = false;
+    const unsubscribe = editor.sessionStore.subscribe(() => {
+      if (revealQueued) return;
+      revealQueued = true;
+      queueMicrotask(() => {
+        revealQueued = false;
+        if (cancelled) return;
+        const nextActiveId = editor.nodes.activeLayerId;
+        if (nextActiveId === lastActiveId) return;
+        lastActiveId = nextActiveId;
+        if (nextActiveId) {
+          reveal(nextActiveId);
+        }
+      });
     });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [editor, open, reveal]);
 
   useLayoutEffect(() => {
