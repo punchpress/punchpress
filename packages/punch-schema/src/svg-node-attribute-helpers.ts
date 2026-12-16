@@ -28,9 +28,9 @@ export interface HydratedPunchNodeResult {
   sourceHashMatches: boolean;
 }
 
-const FNV_OFFSET_BASIS = 0xcbf2_9ce4_8422_2325n;
-const FNV_PRIME = 0x0000_0100_0000_01b3n;
-const FNV_MASK = 0xffff_ffff_ffff_ffffn;
+const FNV_OFFSET_HI = 0xcbf2_9ce4;
+const FNV_OFFSET_LO = 0x8422_2325;
+const FNV_PRIME_LO = 0x01b3;
 
 export const DEFAULT_APPEARANCE: AppearanceDocument = {
   fills: [
@@ -45,30 +45,58 @@ export const DEFAULT_APPEARANCE: AppearanceDocument = {
 };
 
 export const computePunchHash = (value: string): string => {
-  let hash = FNV_OFFSET_BASIS;
+  let hi = FNV_OFFSET_HI;
+  let lo = FNV_OFFSET_LO;
 
   for (let index = 0; index < value.length; index += 1) {
-    hash ^= BigInt(value.charCodeAt(index));
-    hash = (hash * FNV_PRIME) & FNV_MASK;
+    lo = (lo ^ value.charCodeAt(index)) >>> 0;
+    const lo0 = lo & 0xff_ff;
+    const lo1 = lo >>> 16;
+    const a0 = lo0 * FNV_PRIME_LO;
+    const a1 = lo1 * FNV_PRIME_LO + (a0 >>> 16);
+    hi = (Math.imul(hi, FNV_PRIME_LO) + ((lo << 8) >>> 0) + (a1 >>> 16)) >>> 0;
+    lo = (((a1 & 0xff_ff) << 16) | (a0 & 0xff_ff)) >>> 0;
   }
 
-  return hash.toString(16).padStart(16, "0");
+  return (
+    (hi >>> 0).toString(16).padStart(8, "0") +
+    (lo >>> 0).toString(16).padStart(8, "0")
+  );
+};
+
+const sortKeysIfNeeded = (keys: string[]) => {
+  for (let index = 1; index < keys.length; index += 1) {
+    if (keys[index - 1] > keys[index]) {
+      keys.sort();
+      return;
+    }
+  }
 };
 
 export const computeNodeSourceHash = (
   attrs: Readonly<Record<string, string>>
 ): string => {
-  const entries = Object.entries(attrs)
-    .filter(
-      ([key]) =>
-        key.startsWith("punch:") &&
-        key !== "punch:source-hash" &&
-        key !== "punch:render-hash" &&
-        key !== "punch:role"
-    )
-    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+  const keys: string[] = [];
 
-  return computePunchHash(JSON.stringify(entries));
+  for (const key in attrs) {
+    if (
+      key.startsWith("punch:") &&
+      key !== "punch:source-hash" &&
+      key !== "punch:render-hash" &&
+      key !== "punch:role"
+    ) {
+      keys.push(key);
+    }
+  }
+
+  sortKeysIfNeeded(keys);
+
+  const parts: string[] = [];
+  for (const key of keys) {
+    parts.push(`[${JSON.stringify(key)},${JSON.stringify(attrs[key])}]`);
+  }
+
+  return computePunchHash(`[${parts.join(",")}]`);
 };
 
 export const formatNum = (value: number | undefined): string => {
@@ -109,23 +137,54 @@ export const shiftPlacement = (
 };
 
 export const stableJsonStringify = (value: unknown): string => {
-  if (value === null || typeof value !== "object") {
+  if (value === null) {
+    return "null";
+  }
+
+  const valueType = typeof value;
+
+  if (valueType === "number") {
+    return Number.isFinite(value) ? String(value) : "null";
+  }
+
+  if (valueType === "boolean") {
+    return value ? "true" : "false";
+  }
+
+  if (valueType !== "object") {
     return JSON.stringify(value);
   }
 
   if (Array.isArray(value)) {
-    return `[${value.map((item) => stableJsonStringify(item)).join(",")}]`;
+    if (value.length === 0) {
+      return "[]";
+    }
+
+    const parts = new Array<string>(value.length);
+    for (let index = 0; index < value.length; index += 1) {
+      parts[index] = stableJsonStringify(value[index]);
+    }
+    return `[${parts.join(",")}]`;
   }
 
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, entryValue]) => entryValue !== undefined)
-    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-    .map(
-      ([key, entryValue]) =>
-        `${JSON.stringify(key)}:${stableJsonStringify(entryValue)}`
-    );
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
 
-  return `{${entries.join(",")}}`;
+  if (keys.length === 0) {
+    return "{}";
+  }
+
+  sortKeysIfNeeded(keys);
+
+  const parts: string[] = [];
+  for (const key of keys) {
+    const entryValue = record[key];
+    if (entryValue !== undefined) {
+      parts.push(`${JSON.stringify(key)}:${stableJsonStringify(entryValue)}`);
+    }
+  }
+
+  return `{${parts.join(",")}}`;
 };
 
 export const parseNumber = (

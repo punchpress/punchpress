@@ -1,14 +1,17 @@
 import type { DesignDocument, Surface } from "@punchpress/design-format";
 import {
-  PUNCH_WORKSPACE_SCHEMA,
-  PUNCH_SVG_NAMESPACE,
   encodeDataUrl,
   getMimeTypeForRasterPath,
+  type NodeDocument,
+  PUNCH_SVG_NAMESPACE,
+  PUNCH_WORKSPACE_SCHEMA,
 } from "@punchpress/punch-schema";
+import type { Editor } from "../../editor";
 import type {
-  OpenedFolderContents,
   FolderWorkspaceBundle,
+  OpenedFolderContents,
 } from "../svg-document/folder-workspace";
+import { bucketNodesByTopLevelRoot } from "../svg-document/frame-node-buckets";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -135,3 +138,76 @@ export const previewSource = (svg: string, assets: Map<string, Uint8Array>) =>
       ? 'href="' + encodeDataUrl(bytes, getMimeTypeForRasterPath(path)) + '"'
       : match;
   });
+
+export interface SavedArchiveSnapshot {
+  encoded: Uint8Array;
+  fontRevision: number;
+  hasPreview: boolean;
+  name: string;
+  records: Record<string, unknown>;
+}
+
+const sameRecords = (
+  left: Record<string, unknown>,
+  right: Record<string, unknown>
+) => {
+  if (left === right) return true;
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) return false;
+  for (const key of rightKeys) {
+    if (left[key] !== right[key]) return false;
+  }
+  return true;
+};
+
+export const rememberDesignSource = (
+  document: DesignDocument,
+  nodes: readonly NodeDocument[],
+  effects: readonly unknown[],
+  saved?: SavedArchiveSnapshot
+) => {
+  const beforeByFrameId = bucketNodesByTopLevelRoot(nodes).nodesByRootId;
+  let cachedAfterNodes: readonly NodeDocument[] | null = null;
+  let cachedAfterByFrameId: Map<string, NodeDocument[]> | null = null;
+
+  const getAfterByFrameId = (currentNodes: readonly NodeDocument[]) => {
+    if (cachedAfterNodes !== currentNodes || !cachedAfterByFrameId) {
+      cachedAfterNodes = currentNodes;
+      cachedAfterByFrameId =
+        bucketNodesByTopLevelRoot(currentNodes).nodesByRootId;
+    }
+    return cachedAfterByFrameId;
+  };
+
+  return {
+    document,
+    matchesSaved: (
+      records: Record<string, unknown>,
+      currentEffects: readonly unknown[],
+      fontRevision: number
+    ) =>
+      Boolean(
+        saved &&
+        saved.fontRevision === fontRevision &&
+        currentEffects.length === effects.length &&
+        !currentEffects.some((effect, i) => effect !== effects[i]) &&
+        sameRecords(saved.records, records)
+      ),
+    saved,
+    unchanged: (id: string, editor: Editor) => {
+      const current = editor.historyManager.getAppliedEffects();
+      if (
+        current.length !== effects.length ||
+        current.some((effect, i) => effect !== effects[i])
+      )
+        return false;
+      const before = beforeByFrameId.get(id) ?? [];
+      const after = getAfterByFrameId(editor.nodes.all).get(id) ?? [];
+      return (
+        before.length === after.length &&
+        before.every((node, i) => node === after[i])
+      );
+    },
+  };
+};

@@ -58,18 +58,21 @@ export const ROOT_STYLE: SvgStyle = {
   xmlSpace: "default",
 };
 
-const RESET_PROPERTIES = {
-  alignmentBaseline: "auto",
-  clipPath: null,
-  display: "inline",
-  filter: null,
-  mask: null,
-  mixBlendMode: "normal",
-  opacity: 1,
-} satisfies Partial<SvgStyle>;
-
 type Declarations = Map<string, string>;
-type Resolver = (value: string, style: SvgStyle) => Partial<SvgStyle>;
+type PropertyApplier = (style: SvgStyle, value: string) => void;
+type StringStyleKey = {
+  [K in keyof SvgStyle]: SvgStyle[K] extends string ? K : never;
+}[keyof SvgStyle];
+type NumberStyleKey = {
+  [K in keyof SvgStyle]: SvgStyle[K] extends number ? K : never;
+}[keyof SvgStyle];
+type NullableStyleKey = {
+  [K in keyof SvgStyle]: SvgStyle[K] extends string | null
+    ? null extends SvgStyle[K]
+      ? K
+      : never
+    : never;
+}[keyof SvgStyle];
 
 export const parseUnit = (value: string) => {
   const amount = value.endsWith("%")
@@ -80,33 +83,43 @@ export const parseUnit = (value: string) => {
 };
 
 const keyword =
-  (key: keyof SvgStyle): Resolver =>
-  (value) => ({ [key]: value });
+  (key: StringStyleKey): PropertyApplier =>
+  (style, value) => {
+    style[key] = value;
+  };
 
 const lowercase =
-  (key: keyof SvgStyle): Resolver =>
-  (value) => ({ [key]: value.toLowerCase() });
+  (key: StringStyleKey): PropertyApplier =>
+  (style, value) => {
+    style[key] = value.toLowerCase();
+  };
 
 const unit =
-  (key: keyof SvgStyle): Resolver =>
-  (value) => {
+  (key: NumberStyleKey): PropertyApplier =>
+  (style, value) => {
     const amount = parseUnit(value);
-    return amount === null ? {} : { [key]: amount };
+    if (amount !== null) {
+      style[key] = amount;
+    }
   };
 
 const reference =
-  (key: keyof SvgStyle): Resolver =>
-  (value) => ({ [key]: value === "none" ? null : value });
+  (key: NullableStyleKey): PropertyApplier =>
+  (style, value) => {
+    style[key] = value === "none" ? null : value;
+  };
 
-const PROPERTIES: [string, Resolver][] = [
+const PROPERTY_APPLIERS = new Map<string, PropertyApplier>([
   [
     "font-size",
-    (value, style) => {
+    (style, value) => {
       const size = parseLength(value, {
         fontSize: style.fontSize,
         percentOf: style.fontSize,
       });
-      return size && size > 0 ? { fontSize: size } : {};
+      if (size && size > 0) {
+        style.fontSize = size;
+      }
     },
   ],
   ["alignment-baseline", lowercase("alignmentBaseline")],
@@ -123,12 +136,12 @@ const PROPERTIES: [string, Resolver][] = [
   ["font-weight", lowercase("fontWeight")],
   [
     "letter-spacing",
-    (value, style) => ({
-      letterSpacing:
+    (style, value) => {
+      style.letterSpacing =
         value === "normal"
           ? 0
-          : (parseLength(value, style) ?? style.letterSpacing),
-    }),
+          : (parseLength(value, style) ?? style.letterSpacing);
+    },
   ],
   ["mask", reference("mask")],
   ["mix-blend-mode", keyword("mixBlendMode")],
@@ -138,36 +151,126 @@ const PROPERTIES: [string, Resolver][] = [
   ["stroke-linejoin", keyword("strokeLinejoin")],
   [
     "stroke-miterlimit",
-    (value) => {
+    (style, value) => {
       const limit = Number.parseFloat(value);
-      return Number.isFinite(limit) ? { strokeMiterlimit: limit } : {};
+      if (Number.isFinite(limit)) {
+        style.strokeMiterlimit = limit;
+      }
     },
   ],
   ["stroke-opacity", unit("strokeOpacity")],
   [
     "stroke-width",
-    (value, style) => {
+    (style, value) => {
       const width = parseLength(value, style);
-      return width === null ? {} : { strokeWidth: Math.max(0, width) };
+      if (width !== null) {
+        style.strokeWidth = Math.max(0, width);
+      }
     },
   ],
   ["text-anchor", lowercase("textAnchor")],
   ["visibility", lowercase("visibility")],
   ["xml:space", keyword("xmlSpace")],
-];
+]);
 
-const PROPERTY_NAMES = PROPERTIES.map(([name]) => name);
+const createBaseStyle = (parent: SvgStyle): SvgStyle => ({
+  ...parent,
+  alignmentBaseline: "auto",
+  clipPath: null,
+  display: "inline",
+  filter: null,
+  mask: null,
+  mixBlendMode: "normal",
+  opacity: 1,
+});
+
+const parseInlineStyle = (inlineStyle: string, target: Map<string, string>) => {
+  for (const entry of inlineStyle.split(";")) {
+    const separator = entry.indexOf(":");
+    if (separator <= 0) {
+      continue;
+    }
+
+    const key = entry.slice(0, separator).trim().toLowerCase();
+    const rawValue = entry
+      .slice(separator + 1)
+      .replace("!important", "")
+      .trim();
+    target.set(key, rawValue);
+  }
+};
 
 export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
-  const declarations = readDeclarations(element, PROPERTY_NAMES);
-  let style: SvgStyle = { ...parent, ...RESET_PROPERTIES };
+  const style = createBaseStyle(parent);
+  const inlineStyleAttr = element.getAttribute("style");
 
-  for (const [name, resolve] of PROPERTIES) {
-    const value = declarations.get(name);
+  if (inlineStyleAttr) {
+    const merged = new Map<string, string>();
+    const attributes = element.attributes;
 
-    if (value && value !== "inherit") {
-      style = { ...style, ...resolve(value, style) };
+    if (attributes) {
+      for (let index = 0; index < attributes.length; index += 1) {
+        const attr = attributes[index];
+        if (PROPERTY_APPLIERS.has(attr.name)) {
+          const trimmed = attr.value.trim();
+          if (trimmed) {
+            merged.set(attr.name, trimmed);
+          }
+        }
+      }
     }
+
+    parseInlineStyle(inlineStyleAttr, merged);
+
+    const fontSize = merged.get("font-size");
+    if (fontSize && fontSize !== "inherit") {
+      PROPERTY_APPLIERS.get("font-size")?.(style, fontSize);
+    }
+
+    for (const [key, value] of merged) {
+      if (key === "font-size" || !value || value === "inherit") {
+        continue;
+      }
+
+      PROPERTY_APPLIERS.get(key)?.(style, value);
+    }
+
+    return style;
+  }
+
+  let deferredLetterSpacing: string | null = null;
+  let deferredStrokeWidth: string | null = null;
+  const attributes = element.attributes;
+
+  if (attributes) {
+    for (let index = 0; index < attributes.length; index += 1) {
+      const attr = attributes[index];
+      const applier = PROPERTY_APPLIERS.get(attr.name);
+
+      if (!applier) {
+        continue;
+      }
+
+      const trimmed = attr.value.trim();
+      if (!trimmed || trimmed === "inherit") {
+        continue;
+      }
+
+      if (attr.name === "letter-spacing") {
+        deferredLetterSpacing = trimmed;
+      } else if (attr.name === "stroke-width") {
+        deferredStrokeWidth = trimmed;
+      } else {
+        applier(style, trimmed);
+      }
+    }
+  }
+
+  if (deferredLetterSpacing !== null) {
+    PROPERTY_APPLIERS.get("letter-spacing")?.(style, deferredLetterSpacing);
+  }
+  if (deferredStrokeWidth !== null) {
+    PROPERTY_APPLIERS.get("stroke-width")?.(style, deferredStrokeWidth);
   }
 
   return style;
@@ -181,24 +284,14 @@ export const readDeclarations = (
 
   for (const name of names) {
     const value = element.getAttribute(name);
-
     if (value) {
       declarations.set(name, value.trim());
     }
   }
 
-  for (const entry of (element.getAttribute("style") ?? "").split(";")) {
-    const separator = entry.indexOf(":");
-
-    if (separator > 0) {
-      declarations.set(
-        entry.slice(0, separator).trim().toLowerCase(),
-        entry
-          .slice(separator + 1)
-          .replace("!important", "")
-          .trim()
-      );
-    }
+  const inlineStyle = element.getAttribute("style");
+  if (inlineStyle) {
+    parseInlineStyle(inlineStyle, declarations);
   }
 
   return declarations;

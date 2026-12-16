@@ -13,6 +13,39 @@ export type ReadFontBytes = (
   font: LocalFontDescriptor
 ) => Promise<ArrayBuffer | null>;
 
+interface CachedEncodedAsset {
+  bytes: Uint8Array;
+  relativePath: string;
+}
+
+const MAX_ENCODED_ASSET_CACHE_ENTRIES = 64;
+const encodedAssetCache = new Map<string, CachedEncodedAsset>();
+
+const getCachedEncodedAsset = (src: string) => {
+  const cached = encodedAssetCache.get(src);
+  if (!cached) {
+    return null;
+  }
+
+  encodedAssetCache.delete(src);
+  encodedAssetCache.set(src, cached);
+  return cached;
+};
+
+const setCachedEncodedAsset = (src: string, entry: CachedEncodedAsset) => {
+  if (encodedAssetCache.has(src)) {
+    encodedAssetCache.delete(src);
+  }
+  encodedAssetCache.set(src, entry);
+
+  if (encodedAssetCache.size > MAX_ENCODED_ASSET_CACHE_ENTRIES) {
+    const oldestKey = encodedAssetCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      encodedAssetCache.delete(oldestKey);
+    }
+  }
+};
+
 export const collectContentAddressedAssets = async (
   nodes: readonly NodeDocument[]
 ): Promise<{
@@ -55,13 +88,19 @@ export const collectContentAddressedAssets = async (
 
   const encoded = await Promise.all(
     uniqueSources.map(async (src) => {
+      const cached = getCachedEncodedAsset(src);
+      if (cached) {
+        return { ...cached, src };
+      }
+
       const { bytes, mimeType } = decodeDataUrl(src);
       const digest = await sha256Hex(bytes);
-      return {
+      const entry: CachedEncodedAsset = {
         bytes,
         relativePath: formatAssetRelativePath(digest, mimeType),
-        src,
       };
+      setCachedEncodedAsset(src, entry);
+      return { ...entry, src };
     })
   );
 

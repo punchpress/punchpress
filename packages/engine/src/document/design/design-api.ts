@@ -1,12 +1,12 @@
 import type { DesignDocument, Frame, Surface } from "@punchpress/design-format";
-import { ROOT_PARENT_ID, type NodeDocument } from "@punchpress/punch-schema";
+import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { createId } from "../../nodes";
-import { bucketNodesByTopLevelRoot } from "../svg-document/frame-node-buckets";
 import {
   openDesignWorkspace,
   pasteboardWithComments,
   previewSource,
+  rememberDesignSource,
   writeSurface,
 } from "./design-workspace";
 
@@ -24,47 +24,10 @@ const loadDesignFormat = () => {
 
 type RenderPreview = (svg: string) => Promise<Uint8Array | null>;
 
-const rememberSource = (
-  document: DesignDocument,
-  nodes: readonly NodeDocument[],
-  effects: readonly unknown[]
-) => {
-  const beforeByFrameId = bucketNodesByTopLevelRoot(nodes).nodesByRootId;
-  let cachedAfterNodes: readonly NodeDocument[] | null = null;
-  let cachedAfterByFrameId: Map<string, NodeDocument[]> | null = null;
-
-  const getAfterByFrameId = (currentNodes: readonly NodeDocument[]) => {
-    if (cachedAfterNodes !== currentNodes || !cachedAfterByFrameId) {
-      cachedAfterNodes = currentNodes;
-      cachedAfterByFrameId =
-        bucketNodesByTopLevelRoot(currentNodes).nodesByRootId;
-    }
-    return cachedAfterByFrameId;
-  };
-
-  return {
-    document,
-    unchanged: (id: string, editor: Editor) => {
-      const current = editor.historyManager.getAppliedEffects();
-      if (
-        current.length !== effects.length ||
-        current.some((effect, i) => effect !== effects[i])
-      )
-        return false;
-      const before = beforeByFrameId.get(id) ?? [];
-      const after = getAfterByFrameId(editor.nodes.all).get(id) ?? [];
-      return (
-        before.length === after.length &&
-        before.every((node, i) => node === after[i])
-      );
-    },
-  };
-};
-
 export const createDesignApi = (editor: Editor) => {
   let id = createId();
   let coverFrameId: string | undefined;
-  let source: ReturnType<typeof rememberSource> | undefined;
+  let source: ReturnType<typeof rememberDesignSource> | undefined;
   const isFrame = (node: NodeDocument) =>
     node.type === "artboard" && node.parentId === ROOT_PARENT_ID;
   return {
@@ -105,7 +68,7 @@ export const createDesignApi = (editor: Editor) => {
       if (result.empty) throw new Error("Missing design manifest.");
       id = document.design.id;
       coverFrameId = document.design.coverFrameId;
-      source = rememberSource(
+      source = rememberDesignSource(
         document,
         editor.nodes.all,
         editor.historyManager.getAppliedEffects()
@@ -126,6 +89,21 @@ export const createDesignApi = (editor: Editor) => {
       const designId = id;
       const history = editor.historyManager.getAppliedEffects();
       const cover = coverFrameId;
+      if (
+        !publish &&
+        source?.saved &&
+        source.saved.name === name &&
+        source.document.design.id === designId &&
+        source.document.design.coverFrameId === cover &&
+        (!renderPreview || source.saved.hasPreview || !cover) &&
+        source.matchesSaved(
+          editor.store.getRecords(),
+          history,
+          editor.getState().fontRevision
+        )
+      ) {
+        return source.saved.encoded.slice();
+      }
       const previousDocument = source?.document;
       const previousFrameById = new Map(
         previousDocument?.design.frames.map((entry) => [entry.id, entry])
@@ -250,7 +228,13 @@ export const createDesignApi = (editor: Editor) => {
       const { writeDesign } = await loadDesignFormat();
       const encoded = await writeDesign(nextDocument);
       if (!publish && unchangedDuringSave) {
-        source = rememberSource(nextDocument, current, effects);
+        source = rememberDesignSource(nextDocument, current, effects, {
+          encoded,
+          fontRevision: editor.getState().fontRevision,
+          hasPreview: Boolean(preview),
+          name,
+          records: editor.store.getRecords(),
+        });
       }
       return encoded;
     },

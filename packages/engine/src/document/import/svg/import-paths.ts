@@ -11,7 +11,23 @@ import {
   isHidden,
 } from "./import-session";
 import { SHAPE_PATH_DATA } from "./shape-path-data";
+import type { Matrix } from "./svg-matrix";
 import { roundValue } from "./svg-values";
+
+const isIdentityMatrix = (matrix: Matrix) => {
+  return (
+    matrix[0] === 1 &&
+    matrix[1] === 0 &&
+    matrix[2] === 0 &&
+    matrix[3] === 1 &&
+    matrix[4] === 0 &&
+    matrix[5] === 0
+  );
+};
+
+const usesPaintServer = (value: string) => {
+  return value.startsWith("url(");
+};
 
 export const importShape = (
   session: ImportSession,
@@ -27,18 +43,25 @@ export const importShape = (
   }
 
   try {
-    const userBox = toBox(item.bounds);
-    item.transform(new session.paper.Matrix(...scope.matrix));
-    const worldBox = toBox(item.bounds);
+    const identity = isIdentityMatrix(scope.matrix);
+    const needsUserBox =
+      !identity &&
+      (usesPaintServer(scope.style.fill) ||
+        usesPaintServer(scope.style.stroke));
+    const userBox = needsUserBox ? toBox(item.bounds) : null;
+
+    if (!identity) {
+      item.transform(new session.paper.Matrix(...scope.matrix));
+    }
+
+    const worldBounds = item.bounds;
+    const worldBox = toBox(worldBounds);
     const paths = item.className === "CompoundPath" ? item.children : [item];
-    const center = item.bounds.center;
-    const contours = paths
-      .filter((path) => path.segments.length > 1)
-      .map((path) => toContour(path, center));
+    const hasValidContour = paths.some((path) => path.segments.length > 1);
 
     if (
-      contours.length === 0 ||
-      (item.bounds.width === 0 && item.bounds.height === 0)
+      !hasValidContour ||
+      (worldBounds.width === 0 && worldBounds.height === 0)
     ) {
       session.report.count({ kind: "empty-geometry", path: scope.path });
       return;
@@ -47,7 +70,7 @@ export const importShape = (
     const appearance = buildAppearance(
       session,
       scope,
-      { matrix: scope.matrix, userBox, worldBox },
+      { matrix: scope.matrix, userBox: userBox ?? worldBox, worldBox },
       { fill: element.localName !== "line" }
     );
 
@@ -56,6 +79,27 @@ export const importShape = (
     }
 
     const id = createId();
+
+    if (session.measureOnly) {
+      session.addNode({
+        id,
+        parentId: scope.parentId,
+        type: "path",
+      });
+      session.coverPoints(id, [
+        { x: worldBox.minX, y: worldBox.minY },
+        { x: worldBox.maxX, y: worldBox.maxY },
+      ]);
+      return;
+    }
+
+    const center = worldBounds.center;
+    const contours = [];
+    for (const path of paths) {
+      if (path.segments.length > 1) {
+        contours.push(toContour(path, center));
+      }
+    }
 
     session.addNode({
       appearance,
@@ -121,14 +165,37 @@ const toBox = ({ x, y, width, height }: ImportedPaperBounds) => ({
   minY: y,
 });
 
-const toContour = (path: ImportedPaperPathItem, center: PaperPointLike) => ({
-  closed: Boolean(path.closed),
-  segments: path.segments.map((segment: PaperSegmentLike) => ({
-    handleIn: toPoint(segment.handleIn),
-    handleOut: toPoint(segment.handleOut),
-    point: toPoint(segment.point.subtract(center)),
-    pointType: segment.isSmooth() ? "smooth" : "corner",
-  })),
-});
+const toContour = (path: ImportedPaperPathItem, center: PaperPointLike) => {
+  const centerX = center.x;
+  const centerY = center.y;
+  const segments = path.segments;
+  const result = new Array(segments.length);
+
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index];
+    const handleIn = segment.handleIn;
+    const handleOut = segment.handleOut;
+    const hasHandles =
+      handleIn.x !== 0 ||
+      handleIn.y !== 0 ||
+      handleOut.x !== 0 ||
+      handleOut.y !== 0;
+
+    result[index] = {
+      handleIn: toPoint(handleIn),
+      handleOut: toPoint(handleOut),
+      point: {
+        x: roundValue(segment.point.x - centerX),
+        y: roundValue(segment.point.y - centerY),
+      },
+      pointType: hasHandles && segment.isSmooth() ? "smooth" : "corner",
+    };
+  }
+
+  return {
+    closed: Boolean(path.closed),
+    segments: result,
+  };
+};
 
 const toPoint = ({ x, y }: Point) => ({ x: roundValue(x), y: roundValue(y) });

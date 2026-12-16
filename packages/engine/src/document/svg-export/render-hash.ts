@@ -58,9 +58,18 @@ const VISUAL_ATTRS = [
   "y2",
 ] as const;
 
+const VISUAL_ATTR_ORDER = new Map<string, number>(
+  VISUAL_ATTRS.map((name, index) => [name, index])
+);
+
+const NEEDS_WHITESPACE_NORMALIZE = /^\s|\s$|\s{2}|[\t\r\n\f\v]/;
 const WHITESPACE = /\s+/g;
 
 const normalizeAttrValue = (value: string): string => {
+  if (!NEEDS_WHITESPACE_NORMALIZE.test(value)) {
+    return value;
+  }
+
   return value.trim().replace(WHITESPACE, " ");
 };
 
@@ -86,10 +95,41 @@ const canonicalizeSvgElements = (
     }
 
     const attrs: Array<[string, string]> = [];
-    for (const key of VISUAL_ATTRS) {
-      const value = element.attributes[key];
-      if (value !== undefined && value !== "") {
-        attrs.push([key, normalizeAttrValue(value)]);
+    const attrKeys = Object.keys(element.attributes);
+
+    if (attrKeys.length <= 8) {
+      let prevOrder = -1;
+      let needsSort = false;
+
+      for (const key of attrKeys) {
+        const order = VISUAL_ATTR_ORDER.get(key);
+        if (order === undefined) {
+          continue;
+        }
+
+        const value = element.attributes[key];
+        if (value !== undefined && value !== "") {
+          if (order < prevOrder) {
+            needsSort = true;
+          }
+          prevOrder = order;
+          attrs.push([key, normalizeAttrValue(value)]);
+        }
+      }
+
+      if (needsSort) {
+        attrs.sort(
+          ([left], [right]) =>
+            (VISUAL_ATTR_ORDER.get(left) ?? 0) -
+            (VISUAL_ATTR_ORDER.get(right) ?? 0)
+        );
+      }
+    } else {
+      for (const key of VISUAL_ATTRS) {
+        const value = element.attributes[key];
+        if (value !== undefined && value !== "") {
+          attrs.push([key, normalizeAttrValue(value)]);
+        }
       }
     }
 

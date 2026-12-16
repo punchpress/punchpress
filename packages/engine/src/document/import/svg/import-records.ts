@@ -23,7 +23,9 @@ export const buildRecords = async (
 
   if (place) {
     place(nodes);
-    nodes = keepValid(session, nodes, assetIds);
+    if (hasNonFiniteTransform(nodes)) {
+      nodes = keepValid(session, nodes, assetIds);
+    }
   }
 
   nodes = pruneEmptyGroups(nodes);
@@ -33,6 +35,27 @@ export const buildRecords = async (
     assets: assets.filter((asset) => usedAssetIds.has(asset.id)),
     nodes,
   };
+};
+
+const hasNonFiniteTransform = (nodes: readonly NodeDraft[]) => {
+  for (const node of nodes) {
+    if (node.type === "group") {
+      continue;
+    }
+
+    const transform = node.transform as { x?: number; y?: number } | undefined;
+    if (!(
+      transform &&
+      typeof transform.x === "number" &&
+      Number.isFinite(transform.x) &&
+      typeof transform.y === "number" &&
+      Number.isFinite(transform.y)
+    )) {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 export const toNodeRecords = (nodes: NodeDraft[]) => {
@@ -112,18 +135,26 @@ const createAssets = async (session: ImportSession) => {
 };
 
 const pruneEmptyGroups = (drafts: NodeDraft[]) => {
-  let nodes = drafts;
+  const keptNonEmpty = new Set<string>();
+  const parentById = new Map<string, string>();
 
-  for (;;) {
-    const parents = new Set(nodes.map((node) => node.parentId));
-    const kept = nodes.filter(
-      (node) => node.type !== "group" || parents.has(node.id)
-    );
+  for (const node of drafts) {
+    parentById.set(node.id, node.parentId);
+  }
 
-    if (kept.length === nodes.length) {
-      return nodes;
+  for (const node of drafts) {
+    if (node.type === "group") {
+      continue;
     }
 
-    nodes = kept;
+    let currentParentId: string | undefined = node.parentId;
+    while (currentParentId && !keptNonEmpty.has(currentParentId)) {
+      keptNonEmpty.add(currentParentId);
+      currentParentId = parentById.get(currentParentId);
+    }
   }
+
+  return drafts.filter(
+    (node) => node.type !== "group" || keptNonEmpty.has(node.id)
+  );
 };

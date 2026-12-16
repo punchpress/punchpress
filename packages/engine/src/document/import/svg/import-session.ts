@@ -29,15 +29,64 @@ interface ImageDraft {
   src: string;
 }
 
-export const createImportSession = (
-  root: Element,
-  options: SvgImportOptions,
-  limits: SvgImportLimits
-) => {
+interface SharedPaperContext {
+  project: { activeLayer: { removeChildren(): void }; activate(): void };
+  scope: { activate(): void } & Record<string, any>;
+}
+
+let sharedPaperContext: SharedPaperContext | null = null;
+let sharedPaperInUse = false;
+
+const acquirePaperContext = () => {
   const previousScope = getActivePaperScope();
+
+  if (!sharedPaperInUse) {
+    if (!sharedPaperContext) {
+      const scope = new (paper as any).PaperScope();
+      const project = new scope.Project(new scope.Size(1, 1));
+      project.view.remove();
+      sharedPaperContext = { project, scope };
+    }
+
+    sharedPaperInUse = true;
+    sharedPaperContext.scope.activate();
+    sharedPaperContext.project.activate();
+    const currentContext = sharedPaperContext;
+
+    return {
+      dispose: () => {
+        currentContext.project.activeLayer.removeChildren();
+        sharedPaperInUse = false;
+        previousScope.activate();
+      },
+      scope: currentContext.scope,
+    };
+  }
+
   const scope = new (paper as any).PaperScope();
   const project = new scope.Project(new scope.Size(1, 1));
   project.view.remove();
+
+  return {
+    dispose: () => {
+      project.remove();
+      scope.remove();
+      previousScope.activate();
+    },
+    scope,
+  };
+};
+
+export const createImportSession = (
+  root: Element,
+  options: SvgImportOptions,
+  limits: SvgImportLimits,
+  precomputed?: {
+    elementsById?: Map<string, Element>;
+    measureOnly?: boolean;
+  }
+) => {
+  const paperContext = acquirePaperContext();
   const nodes: NodeDraft[] = [];
   const images: ImageDraft[] = [];
   const fonts = new Map<string, LocalFontDescriptor>();
@@ -63,36 +112,40 @@ export const createImportSession = (
     coverPoints: (nodeId: string, points: readonly Point[]) => {
       extents.set(nodeId, points);
     },
-    dispose: () => {
-      project.remove();
-      scope.remove();
-      previousScope.activate();
-    },
-    elementsById: indexElementsById(root),
-    measure: (nodes: readonly NodeDraft[]) => {
-      const box = {
-        maxX: Number.NEGATIVE_INFINITY,
-        maxY: Number.NEGATIVE_INFINITY,
-        minX: Number.POSITIVE_INFINITY,
-        minY: Number.POSITIVE_INFINITY,
-      };
+    dispose: paperContext.dispose,
+    elementsById: precomputed?.elementsById ?? indexElementsById(root),
+    measure: (targetNodes: readonly NodeDraft[]) => {
+      let maxX = Number.NEGATIVE_INFINITY;
+      let maxY = Number.NEGATIVE_INFINITY;
+      let minX = Number.POSITIVE_INFINITY;
+      let minY = Number.POSITIVE_INFINITY;
 
-      for (const node of nodes) {
-        for (const { x, y } of extents.get(node.id) ?? []) {
-          box.minX = Math.min(box.minX, x);
-          box.minY = Math.min(box.minY, y);
-          box.maxX = Math.max(box.maxX, x);
-          box.maxY = Math.max(box.maxY, y);
+      for (const node of targetNodes) {
+        const points = extents.get(node.id);
+        if (!points) {
+          continue;
+        }
+        for (const { x, y } of points) {
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
         }
       }
 
-      return Object.values(box).every(Number.isFinite) ? box : null;
+      return Number.isFinite(minX) &&
+        Number.isFinite(minY) &&
+        Number.isFinite(maxX) &&
+        Number.isFinite(maxY)
+        ? { maxX, maxY, minX, minY }
+        : null;
     },
+    measureOnly: Boolean(precomputed?.measureOnly),
     fonts,
     images,
     nodes,
     options,
-    paper: scope,
+    paper: paperContext.scope,
     report,
     spendElement: () => {
       remainingElements -= 1;
@@ -112,10 +165,7 @@ export const createImportSession = (
 export type ImportSession = ReturnType<typeof createImportSession>;
 
 const getActivePaperScope = () => {
-  const probe = new (paper as any).Tool();
-  const active = probe._scope;
-  probe.remove();
-  return active;
+  return (paper as any)._scope ?? paper;
 };
 
 const indexElementsById = (root: Element) => {

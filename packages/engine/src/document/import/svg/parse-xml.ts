@@ -11,10 +11,16 @@ export const DEFAULT_SVG_IMPORT_LIMITS: SvgImportLimits = {
 
 const ENTITY_DECLARATION = /<!ENTITY/i;
 
+export interface ParsedSvgTree {
+  elementsById: Map<string, Element>;
+  root: Element;
+  styleElements: Element[];
+}
+
 export const parseSvgXml = (
   source: string,
   limits: SvgImportLimits
-): { error: string } | { root: Element } => {
+): { error: string } | ParsedSvgTree => {
   if (source.length > limits.maxBytes) {
     return { error: `SVG is larger than ${limits.maxBytes} bytes.` };
   }
@@ -39,13 +45,16 @@ export const parseSvgXml = (
     return { error: fatal ? `Invalid SVG: ${fatal}` : "Invalid SVG document." };
   }
 
-  const sizeError = checkTreeSize(root, limits);
-
-  return sizeError ? { error: sizeError } : { root };
+  return indexAndCheckTree(root, limits);
 };
 
-const checkTreeSize = (root: Element, limits: SvgImportLimits) => {
+const indexAndCheckTree = (
+  root: Element,
+  limits: SvgImportLimits
+): { error: string } | ParsedSvgTree => {
   let elements = 0;
+  const elementsById = new Map<string, Element>();
+  const styleElements: Element[] = [];
   const stack: [Element, number][] = [[root, 1]];
 
   while (stack.length > 0) {
@@ -53,19 +62,30 @@ const checkTreeSize = (root: Element, limits: SvgImportLimits) => {
     elements += 1;
 
     if (elements > limits.maxElements) {
-      return `SVG has more than ${limits.maxElements} elements.`;
+      return { error: `SVG has more than ${limits.maxElements} elements.` };
     }
 
     if (depth > limits.maxDepth) {
-      return `SVG nests deeper than ${limits.maxDepth} levels.`;
+      return { error: `SVG nests deeper than ${limits.maxDepth} levels.` };
     }
 
-    for (const child of getChildElements(element)) {
-      stack.push([child, depth + 1]);
+    const id = element.getAttribute("id");
+    if (id && !elementsById.has(id)) {
+      elementsById.set(id, element);
+    }
+
+    if (element.localName === "style") {
+      styleElements.push(element);
+    }
+
+    for (let node = element.lastChild; node; node = node.previousSibling) {
+      if (node.nodeType === 1) {
+        stack.push([node as Element, depth + 1]);
+      }
     }
   }
 
-  return null;
+  return { elementsById, root, styleElements };
 };
 
 export const getChildElements = (element: Element) => {

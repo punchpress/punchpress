@@ -9,7 +9,11 @@ import {
   isHidden,
   type NodeDraft,
 } from "./import-session";
-import { DEFAULT_SVG_IMPORT_LIMITS, parseSvgXml } from "./parse-xml";
+import {
+  DEFAULT_SVG_IMPORT_LIMITS,
+  type ParsedSvgTree,
+  parseSvgXml,
+} from "./parse-xml";
 import { ROOT_STYLE, resolveStyle } from "./resolve-styles";
 import type {
   SvgImportIssue,
@@ -51,9 +55,15 @@ export const importSvg = async (
   const { target } = options;
   const content =
     target?.kind === "frame" && !hasIntrinsicSize(parsed.root)
-      ? measureContent(parsed.root, options, limits)
+      ? measureContent(parsed, options, limits)
       : null;
-  const { rootId, session } = runImport(parsed.root, options, limits, content);
+  const { rootId, session } = runImport(
+    parsed,
+    options,
+    limits,
+    content,
+    false
+  );
   const { assets, nodes } = await buildRecords(
     session,
     target?.kind === "point"
@@ -80,30 +90,38 @@ export const importSvg = async (
 };
 
 const runImport = (
-  root: Element,
+  parsed: ParsedSvgTree,
   options: SvgImportOptions,
   limits: SvgImportLimits,
-  content: Box | null
+  content: Box | null,
+  measureOnly: boolean
 ) => {
-  const session = createImportSession(root, options, limits);
+  const session = createImportSession(parsed.root, options, limits, {
+    elementsById: parsed.elementsById,
+    measureOnly,
+  });
 
   try {
-    return { rootId: importRoot(session, root, content), session };
+    return {
+      rootId: importRoot(session, parsed, content),
+      session,
+    };
   } finally {
     session.dispose();
   }
 };
 
 const measureContent = (
-  root: Element,
+  parsed: ParsedSvgTree,
   options: SvgImportOptions,
   limits: SvgImportLimits
 ): Box | null => {
   const { session } = runImport(
-    root,
+    parsed,
     { ...options, target: undefined },
     limits,
-    null
+    null,
+    true
   );
   const bounds = session.measure(session.nodes);
 
@@ -119,9 +137,10 @@ const measureContent = (
 
 const importRoot = (
   session: ImportSession,
-  root: Element,
+  parsed: ParsedSvgTree,
   content: Box | null
 ) => {
+  const { root, styleElements } = parsed;
   const { target } = session.options;
   const style = resolveStyle(root, ROOT_STYLE);
   const viewport = getViewport(root, readViewBox(root) ?? DEFAULT_VIEWPORT);
@@ -144,16 +163,19 @@ const importRoot = (
     type: "group",
     visible: !isHidden(style),
   });
-  for (const sheet of Array.from(root.getElementsByTagName("style"))) {
-    if (declaresOnlyFonts(sheet.textContent ?? "")) {
-      continue;
-    }
 
-    session.report.count({
-      element: "style",
-      kind: "unsupported-element",
-      path: getContainerPath(sheet),
-    });
+  if (!session.measureOnly) {
+    for (const sheet of styleElements) {
+      if (declaresOnlyFonts(sheet.textContent ?? "")) {
+        continue;
+      }
+
+      session.report.count({
+        element: "style",
+        kind: "unsupported-element",
+        path: getContainerPath(sheet),
+      });
+    }
   }
 
   importChildren(session, root, {
