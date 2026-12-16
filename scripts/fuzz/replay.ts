@@ -40,7 +40,10 @@ export const readLedger = (path: string): SweepLedger => {
 
 export const triageSweep = (ledger: SweepLedger, options: TriageOptions) => {
   const results: ReplayCaseResult[] = [];
-  const failedCases = ledger.cases.filter((entry) => entry.failure);
+  const failedCases = ledger.cases
+    .filter((entry) => entry.failure)
+    .sort((a, b) => a.actions.length - b.actions.length);
+  const minimized = new Set<string>();
   const repeat = Math.max(1, Math.floor(options.repeat));
 
   for (const entry of failedCases) {
@@ -48,17 +51,18 @@ export const triageSweep = (ledger: SweepLedger, options: TriageOptions) => {
       replayCase(entry, entry.actions)
     );
     const status = classify(entry, repetitions);
-    let minimalActions = entry.actions;
+    const key = entry.failure?.phase + ":" + entry.failure?.signature;
+    let minimalActions: FuzzAction[] | undefined = options.minimize
+      ? undefined
+      : entry.actions;
     if (
       options.minimize &&
+      !minimized.has(key) &&
       status === "reproduced" &&
       entry.failure?.classification === "product-error"
     ) {
-      minimalActions = minimizeActions(
-        entry.seed,
-        entry.actions,
-        entry.failure
-      );
+      minimized.add(key);
+      minimalActions = minimizeActions(entry, entry.actions, entry.failure);
     }
     results.push({
       caseSeed: entry.seed,
@@ -88,7 +92,7 @@ export const triageSweep = (ledger: SweepLedger, options: TriageOptions) => {
 };
 
 const replayCase = (entry: CaseTrace, actions: FuzzAction[]): ReplayAttempt => {
-  let editor = createSeededEditor(entry.seed);
+  let editor = createSeededEditor(entry.seed, entry.scene);
   try {
     for (let step = 0; step < actions.length; step += 1) {
       const action = actions[step];
@@ -165,7 +169,7 @@ const classify = (
 };
 
 const minimizeActions = (
-  seed: number,
+  entry: CaseTrace,
   actions: FuzzAction[],
   target: FailureTrace
 ) => {
@@ -178,7 +182,8 @@ const minimizeActions = (
       {
         actions: candidate,
         final: { documentHash: "", nodeCount: 0, sessionHash: "" },
-        seed,
+        seed: entry.seed,
+        scene: entry.scene,
         status: "failed",
         steps: [],
       },

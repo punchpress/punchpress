@@ -30,6 +30,7 @@ export const makeResizeAction = (
   index: number
 ): FuzzAction => ({
   op: "resize",
+  pointer: true,
   index,
   scale: random.pick([0.5, 0.75, 1.25, 1.5, 2]),
   fromCenter: random.bool(0.35),

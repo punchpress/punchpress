@@ -15,6 +15,7 @@ Operations docs are maintainer runbooks. Keep commands synchronized with
 | --------------------------------------------------------------------- | ------------------------------------------- |
 | Local setup, common commands, and development loops                   | [Development](development.md)               |
 | Editor-contract, Playwright, render, desktop, and performance testing | [Testing](testing.md)                       |
+| Seeded editor and browser campaigns, coverage and failure replay      | [Editor fuzzing](editor-fuzzing.md)         |
 | On-demand native stress recordings and cross-tool evidence            | [Recorded scenarios](recorded-scenarios.md) |
 | Performance benchmarks, traces, and slow-frame diagnosis              | [Performance](performance.md)               |
 | Version, changelog, tags, GitHub releases, and publish order          | [Releases](releases.md)                     |

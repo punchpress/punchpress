@@ -5,6 +5,7 @@ import {
   makeResizeAction,
   validReparents,
 } from "./generate-actions";
+import { makeSelectionAction } from "./generate-selection";
 import { RandomSource } from "./random";
 import { nodeIndexes } from "./scene";
 import type { FuzzAction } from "./types";
@@ -60,6 +61,10 @@ export const generateAction = (
 
   if (!editor.nodes.all.length)
     return { op: "add-artboard", point: random.point() };
+  if (random.bool(0.38)) {
+    const action = makeSelectionAction(editor, random);
+    if (action) return action;
+  }
   const pairs = sameParentLeafPairs(editor);
   const curves = nodeIndexes(
     editor,
@@ -155,7 +160,11 @@ export const generateAction = (
     factories.push(() =>
       makePathEditAction(editor, random, random.pick(curves))
     );
-    factories.push(() => ({ op: "node-press", index: random.pick(curves) }));
+    factories.push(() => ({
+      op: "node-press",
+      tool: "node",
+      index: random.pick(curves),
+    }));
   }
   if (texts.length > 0) {
     factories.push(() => ({

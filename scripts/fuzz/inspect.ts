@@ -56,6 +56,7 @@ export const sessionHash = (editor: Editor) => {
 
 export const assertInvariants = (editor: Editor) => {
   assertTree(editor.nodes.all);
+  checkLayerOrder(editor.nodes.all);
   assertFinite(editor.nodes.all, "nodes");
   assertSelection(editor);
   assertTool(editor);
@@ -183,6 +184,10 @@ const assertTree = (nodes: readonly NodeDocument[]) => {
 
 const assertSelection = (editor: Editor) => {
   const ids = new Set(editor.nodes.all.map((node) => node.id));
+  const active = editor.nodes.activeLayerId;
+  if (active ? !ids.has(active) : ids.size > 0) {
+    fail("Active layer is missing from the document.");
+  }
   for (const id of editor.selection.ids) {
     if (!ids.has(id)) {
       fail(`Selection points at missing node: ${id}`);
@@ -190,8 +195,8 @@ const assertSelection = (editor: Editor) => {
   }
   if (editor.selection.focusedGroupId) {
     const group = editor.nodes.get(editor.selection.focusedGroupId);
-    if (group?.type !== "group") {
-      fail(`Focused group is not a group: ${editor.selection.focusedGroupId}`);
+    if (!group || !["group", "artboard", "vector"].includes(group.type)) {
+      fail(`Invalid focused container: ${editor.selection.focusedGroupId}`);
     }
   }
   if (
@@ -259,4 +264,17 @@ const assertFinite = (value: unknown, path: string) => {
 
 const fail = (message: string): never => {
   throw new FuzzError("product-error", "invariant", message);
+};
+
+const checkLayerOrder = (nodes: readonly NodeDocument[]) => {
+  const ancestors = [ROOT_PARENT_ID];
+  for (const { id, parentId } of nodes) {
+    while (ancestors.length && ancestors.at(-1) !== parentId) ancestors.pop();
+    if (!ancestors.length) {
+      fail(
+        "Layer paint order split a subtree or placed a child before its parent."
+      );
+    }
+    ancestors.push(id);
+  }
 };

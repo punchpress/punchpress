@@ -35,6 +35,8 @@ export const writeTriageArtifacts = (
     `${JSON.stringify(
       findings.map((finding) => ({
         id: finding.id,
+        seed: finding.caseSeeds[0],
+        scene: ledger.cases.find((c) => c.seed === finding.caseSeeds[0])?.scene,
         actions: finding.minimalActions,
       })),
       null,
@@ -148,7 +150,7 @@ const findingDetails = (finding: Finding) => {
     `- Baseline seeds: ${finding.caseSeeds.join(", ")}`,
     `- Duplicate cases: ${finding.duplicates}`,
     "",
-    "Minimal saved actions:",
+    `Representative saved actions (seed ${finding.caseSeeds[0]}):`,
     "",
     "```json",
     JSON.stringify(finding.minimalActions, null, 2),

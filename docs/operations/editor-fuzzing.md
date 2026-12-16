@@ -1,63 +1,35 @@
 ---
-summary: Defines the seeded headless Editor fuzz workflow, artifact contract, replay process, and maintenance rules.
+summary: Run and replay seeded editor checks and verify candidate failures in the real UI.
 read_when:
-  - validating long sequences of editor actions across tools, nodes, history, and document persistence
-  - triaging a failure from the seeded Editor fuzz harness
-  - extending or pruning the Editor fuzz action generator
+  - testing interactions across selection, transforms, tools, history or document persistence
+  - triaging saved editor traces or deciding whether to keep a new check
 ---
 
 # Editor fuzzing
 
-The editor fuzz harness explores finite, context-aware action sequences against the public headless `Editor`. Each case is reproducible from its seed and its saved action list. The harness records semantic document/session hashes, serialized snapshot checks, tree and geometry invariants, action coverage, mutations, raw traces, and failure stacks.
+Use the public headless Editor to explore many action sequences cheaply. Use [recorded scenarios](recorded-scenarios.md) or Playwright to verify what a user sees. Both run on demand.
 
-## What it catches
+## Pilot and replay
 
-Fuzzing is useful for bugs that need an unusual sequence or a boundary between subsystems:
-
-- tool transitions, node/vector selection, path-point edits, text editing, shape placement, and hit testing;
-- artboard placement and edge reparenting, groups, ungrouping, ordering, visibility, and valid parent hierarchies;
-- move/resize/rotate modifiers, duplicate drags, interrupted or canceled drags, undo/redo, and history restoration;
-- save/reopen semantic roundtrips after mutations, invalid tree state, missing selections, open history marks, and non-finite geometry.
-
-It does not prove browser pointer wiring, visual pixels, asynchronous asset loading, raster paint correctness, collaboration convergence, or performance budgets. Those remain the responsibility of editor-contract, Playwright, render, sync, and performance tests.
-
-## Why this is a separate layer
-
-`bun run test:editor` proves known contracts with small focused cases. Playwright proves the browser path and visible interaction. Fuzzing searches a bounded state space for combinations that were not named in advance, then turns a saved action trace into a focused regression candidate. A fuzz pass is evidence for triage, not a replacement for a durable test or a product fix.
-
-## Commands
-
-Use the repository's `fuzz` script for normal work:
-
-```bash
-bun run fuzz -- --run-id first-sweep --seed-start 20261216 --seeds 100 --steps 100
-bun run fuzz -- --replay .sync-data/editor-fuzz/first-sweep/ledger.json --repeat 3 --minimize
-bun run fuzz -- --run-id fresh-sweep --seed-start 20271216 --seeds 100 --steps 100
+```sh
+bun run fuzz -- --run-id pilot --seed-start 20261216 --seeds 25 --steps 80
+bun run fuzz -- --replay .sync-data/editor-fuzz/pilot/ledger.json --repeat 3 --minimize
 ```
 
-Use a new run ID for each batch. Start with 50,000 actions, review results, then try 100,000 and 250,000 on fresh seeds only if the previous round is stable. Treat those as ceilings. The runner pauses after three distinct phase and error signatures for review. Group by demonstrated cause, judge severity and likelihood from reproductions, and stop exploration at three unresolved P0/P1 issues. Fix and replay before resuming from the first unused seed. A repeated signature alone does not establish a shared cause.
+Choose a new run ID and seed range each time. Keep the original ledger, JSONL traces and revision. Read the report before replay. The runner stops each sequence at its first failure and pauses a batch at three distinct error signatures. A nonzero exit during discovery or replay calls for review.
 
-The default batch is 100 seeds × 100 actions. Use a small pilot after harness changes, freeze the first real sweep under a new run id, report that baseline, and only then replay, minimize, or start fresh seeds. Artifacts are volatile and belong under ignored `.sync-data/editor-fuzz/<run-id>/`.
+- Compare attempts, document and session changes, and successful checks. A canceled drag should leave the artwork untouched. Resizes that never change geometry indicate a coverage gap.
+- Read the triage report and replay the representative actions in their original scene. Minimization starts with the shortest reproduced trace per signature. Check the causes before counting duplicates. Investigate divergent hashes and invalid inputs separately.
+- Once the pilot exercises the intended behavior, try up to 50,000 steps on fresh seeds. Stop at three unresolved high-severity findings. Scale further only when more steps are likely to reach new states.
 
-## Reading results
+## What the checks cover
 
-`report.md` is the human entry point. `ledger.json` is the complete machine-readable case ledger; it retains every action, successful per-step hash, failure action, classification, phase, and stack. `raw-traces.jsonl` contains one complete case per line for streaming inspection. A nonzero sweep exit means at least one case stopped; it is not yet a product verdict.
+Every completed step checks hierarchy and paint order, selection, finite geometry, closed history steps and serialization. Targeted checks include multi-step drags, modifier changes, duplication, cancellation, layer drops, overlap hits, path editing, undo/redo and save/reopen. Activating a tool alone says nothing about its editing behavior.
 
-Replay writes `triage/triaged-ledger.json`, `triage/minimal-actions.json`, and `triage/report.md`. Each baseline failure is reconciled as a reproduced product failure, duplicate, harness error, intermittent result, uncertain divergence, or not reproduced. The report groups reproduced failures for review. The reviewer assigns severity based on demonstrated user harm and likelihood. Inspect the actual minimized actions and hashes before deciding whether a finding is a product bug.
+## Verify through the UI
 
-## Maintenance
+For a feature-specific investigation, keep the script and evidence under ignored `.sync-data/`. Reuse the [browser helpers](../../apps/web/tests/e2e/helpers/editor.ts), [pixel decoder](../../apps/web/tests/e2e/helpers/png.ts) and [scenario observations](../../scripts/scenario/actions.ts). Use real input, predict the result independently and change one condition to confirm the check can fail.
 
-- Keep actions public-API calls and make operands from the current editor state; indexes are resolved at execution time and are intentionally saved in traces.
-- Keep geometry finite and choose only valid node types, parents, and point references. A generator exception is a harness error and must be fixed before trusting a sweep.
-- Add a focused editor-contract test for a confirmed product finding. Do not encode a product workaround in the generator.
-- Extend the generator only when a missing behavior or coverage gap is demonstrated. Run a pilot, inspect action counts and document/session mutations, then run a fresh bounded batch.
-- Prune an action only when another action still exercises the same boundary and the ledger shows no unique coverage; preserve old ledgers as evidence.
-- Keep raw run output ignored and reproducible. Do not hand-edit a ledger or report; rerun with a new run id when the harness changes.
+For example, drag a layer row and compare the visible row order, overlap pixel and canvas click target. Then reorder from the canvas and verify the panel follows. Include undo, cancellation and both selection orders when relevant. Report the smallest reproduction and what remained untested.
 
-Copyable agent prompt:
-
-```text
-Run the PunchPress headless Editor fuzz workflow with Bun 1.4.4: first run 100 seeds × 100 steps from a new seed range, preserve the raw ledger and JSONL traces, and report the frozen baseline before any replay. Replay every failure three times from saved actions, minimize reproducible product failures, and reconcile every baseline case as product, duplicate, harness, intermittent, uncertain, or not reproduced. Success requires a human report, complete machine ledger, action/mutation coverage, exact seed plus minimized replay for each distinct finding, and no unreviewed failures; include the artifact paths and observed counts as evidence.
-```
-
-The workflow follows the evidence-first and reproducibility principles in [Cursor's prove-it-works guidance](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-prove-it-works/SKILL.md), [Anthropic's agent-eval guidance](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), [Anthropic's harness guidance](https://www.anthropic.com/engineering/harness-design-long-running-apps), and [OpenAI's harness-engineering guidance](https://openai.com/index/harness-engineering/). Its seeded action-trace shape is informed by [tldraw's fuzz test support](https://github.com/tldraw/tldraw/tree/main/packages/sync-core/src/test) and [editor test helpers](https://github.com/tldraw/tldraw/tree/main/packages/tldraw/src/test).
+Keep a new generator or check when it covers a recurring class of interactions. Prefer one narrow [behavioral regression](testing.md) for a confirmed fix. Leave one-off campaigns, historical comparisons and raw evidence out of the permanent suite.

@@ -10,6 +10,9 @@ export type ActionOp =
   | "duplicate"
   | "edit-path"
   | "edit-text"
+  | "gesture"
+  | "layer-drop"
+  | "probe-hit"
   | "group"
   | "history-roundtrip"
   | "hit-test"
@@ -63,6 +66,7 @@ export interface StepTrace {
 }
 
 export interface CaseTrace {
+  scene?: "varied" | "cross-parent";
   actions: FuzzAction[];
   failure?: FailureTrace;
   final: {

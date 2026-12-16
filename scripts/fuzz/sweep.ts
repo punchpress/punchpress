@@ -68,7 +68,7 @@ const runCase = (
   stepsPerSeed: number,
   coverage: CoverageSummary
 ): CaseTrace => {
-  let editor = createSeededEditor(seed);
+  let editor = createSeededEditor(seed, "varied");
   const random = new RandomSource(seed ^ 0x9e37_79b9);
   const actions: FuzzAction[] = [];
   const steps: StepTrace[] = [];
@@ -102,7 +102,9 @@ const runCase = (
 
       let phase: "action" | "invariant" = "action";
       try {
-        const nextEditor = applyAction(editor, action);
+        const nextEditor = applyAction(editor, action, (check) =>
+          increment(coverage.checks, check)
+        );
         if (nextEditor !== editor) {
           editor.dispose();
           editor = nextEditor;
@@ -153,6 +155,7 @@ const runCase = (
 
   return {
     actions,
+    scene: "varied",
     ...(failure
       ? { failure, status: "failed" as const }
       : { status: "passed" as const }),

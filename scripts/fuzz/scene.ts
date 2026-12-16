@@ -48,9 +48,27 @@ export const seedEditor = (editor: Editor, seed: number) => {
   editor.history.reset();
 };
 
-export const createSeededEditor = (seed: number) => {
+export const createSeededEditor = (
+  seed: number,
+  scene?: "varied" | "cross-parent"
+) => {
   const editor = createEditor();
-  seedEditor(editor, seed);
+  const variant = scene === "cross-parent" ? 3 : seed % 4;
+  if (!scene || variant === 0) seedEditor(editor, seed);
+  else {
+    if (variant === 2) seedEditor(editor, seed);
+    const x = -2000 - (seed % 1000);
+    for (const dx of [0, 0, 540, 1100])
+      editor.nodes.addShape({ x: x + dx, y: -3000 }, "ellipse");
+    const ids = editor.nodes.getChildIds().slice(-4);
+    if (variant === 3) {
+      editor.selection.set(ids.slice(-2));
+      editor.nodes.group();
+      editor.selection.set([ids[1], ...editor.selection.ids]);
+      editor.nodes.group();
+    } else editor.selection.set(ids.slice(0, 2));
+    editor.history.reset();
+  }
   return editor;
 };
 

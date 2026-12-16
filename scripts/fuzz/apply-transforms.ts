@@ -2,6 +2,7 @@ import type {
   NodePlacementSession,
   Editor,
 } from "../../packages/engine/src/index";
+import { getNodeWorldPoint } from "../../packages/engine/src/nodes";
 import type { NodeDocument } from "../../packages/punch-schema/src/index";
 import {
   actionPoint,
@@ -60,9 +61,18 @@ export const resize = (editor: Editor, action: FuzzAction) => {
       `Missing resize bounds: ${target.id}`
     );
   }
+  const scale = number(action, "scale");
+  const fraction = action.fromCenter ? (1 + scale) / 2 : scale;
+  const corner = (ratio: number) =>
+    getNodeWorldPoint(target, bounds, {
+      x: bounds.minX + bounds.width * ratio,
+      y: bounds.minY + bounds.height * ratio,
+    });
   editor.selection.set([target.id]);
   const session = editor.selection.transform.beginResize({
-    anchorCanvas: { x: bounds.minX, y: bounds.minY },
+    anchorCanvas: action.pointer
+      ? corner(0)
+      : { x: bounds.minX, y: bounds.minY },
     handle: "se",
     nodeId: target.id,
   });
@@ -73,7 +83,8 @@ export const resize = (editor: Editor, action: FuzzAction) => {
     fromCenter: bool(action, "fromCenter"),
     preserveAspectRatio: bool(action, "preserveAspectRatio"),
     preview: true,
-    scale: number(action, "scale"),
+    scale,
+    ...(action.pointer ? { pointCanvas: corner(fraction), snap: false } : {}),
   });
   void editor.selection.transform.commitResize(session);
 };
@@ -223,7 +234,6 @@ export const pressNode = (
   const point = bounds
     ? { x: bounds.minX + bounds.width / 2, y: bounds.minY + bounds.height / 2 }
     : { x: 0, y: 0 };
-  editor.tools.setActive("pointer");
   editor.tools.dispatchNodePointerDown({
     event: {
       preventDefault: () => undefined,

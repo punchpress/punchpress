@@ -19,11 +19,28 @@ import {
   rotate,
   saveReopen,
 } from "./apply-transforms";
+import { verify as assertOutcome } from "./checks";
+import { runGesture } from "./gesture";
+import { checkArrangement } from "./hierarchy";
+import { dropLayers, probeHit } from "./layer-checks";
 import { resolveNodeIndex } from "./scene";
 import type { FuzzAction } from "./types";
 
-export const applyAction = (editor: Editor, action: FuzzAction): Editor => {
+export const applyAction = (
+  editor: Editor,
+  action: FuzzAction,
+  checked: (key: string) => void = () => undefined
+): Editor => {
   switch (action.op) {
+    case "gesture":
+      runGesture(editor, action, checked);
+      return editor;
+    case "layer-drop":
+      dropLayers(editor, action, checked);
+      return editor;
+    case "probe-hit":
+      probeHit(editor, action, checked);
+      return editor;
     case "add-artboard":
       editor.nodes.addArtboard(point(action, "point"));
       return editor;
@@ -62,30 +79,45 @@ export const applyAction = (editor: Editor, action: FuzzAction): Editor => {
       editor.selection.toggle(node(editor, action).id);
       return editor;
     case "pointer-press":
+      editor.tools.setActive("pointer");
       pressNode(editor, node(editor, action), bool(action, "shift"));
       return editor;
-    case "node-press":
+    case "node-press": {
       editor.tools.setActive("node");
-      pressNode(editor, node(editor, action), false);
-      editor.tools.setActive("pointer");
+      const target = node(editor, action);
+      if (action.tool === undefined) {
+        editor.tools.setActive("pointer");
+        pressNode(editor, target, false);
+        return editor;
+      }
+      pressNode(editor, target, false);
+      verifyNodePress(editor, target.id, checked);
       return editor;
+    }
     case "group":
       editor.selection.set(
         indexes(editor, action).map(
           (index) => resolveNodeIndex(editor, index).id
         )
       );
-      editor.nodes.group();
+      checkArrangement(editor, () => editor.nodes.group());
+      checked("hierarchy-geometry");
       return editor;
     case "ungroup":
-      editor.nodes.ungroup(node(editor, action).id);
+      checkArrangement(editor, () =>
+        editor.nodes.ungroup(node(editor, action).id)
+      );
+      checked("hierarchy-geometry");
       return editor;
     case "reparent": {
       const child = node(editor, action);
       const parentIndex = integer(action, "parentIndex");
       const parentId =
         parentIndex < 0 ? "root" : resolveNodeIndex(editor, parentIndex).id;
-      editor.nodes.moveToParent(child.id, parentId);
+      checkArrangement(editor, () =>
+        editor.nodes.moveToParent(child.id, parentId)
+      );
+      checked("hierarchy-geometry");
       return editor;
     }
     case "reorder": {
@@ -170,4 +202,19 @@ const indexes = (editor: Editor, action: FuzzAction) => {
     resolveNodeIndex(editor, value);
     return value;
   });
+};
+
+const verifyNodePress = (
+  editor: Editor,
+  id: string,
+  checked: (key: string) => void
+) => {
+  const editing = editor.tools.pathEditing;
+  if (editing.canStart(id) && !editor.tools.textEditing.nodeId) {
+    assertOutcome(
+      editing.nodeId === id,
+      "Node tool did not enter editing on the pressed curve."
+    );
+    checked("node-edit-target");
+  }
 };
