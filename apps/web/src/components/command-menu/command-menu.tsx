@@ -30,6 +30,7 @@ import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { round } from "@/lib/math";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
+import { shouldIgnoreGlobalShortcutTarget } from "@/platform/shortcut-target";
 import {
   type CommandGroupModel,
   type CommandItemModel,
@@ -80,7 +81,18 @@ export const CommandMenu = () => {
   );
 
   useFocusedEditorKeyDown((event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") {
+    if (
+      event.defaultPrevented ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.metaKey || event.ctrlKey) ||
+      event.key.toLowerCase() !== "k" ||
+      (shouldIgnoreGlobalShortcutTarget(event.target) &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest("[data-slot='command-dialog-popup']")
+        ))
+    ) {
       return;
     }
 

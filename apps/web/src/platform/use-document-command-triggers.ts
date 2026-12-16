@@ -25,11 +25,11 @@ const getDocumentCommandFromKeyEvent = (
 
   const key = event.key.toLowerCase();
 
-  if (key === "o") {
+  if (key === "o" && !event.shiftKey) {
     return "open";
   }
 
-  if (key === "n") {
+  if (key === "n" && !event.shiftKey) {
     return "new";
   }
 

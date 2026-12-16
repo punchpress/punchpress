@@ -1,5 +1,5 @@
 import type { Editor } from "../../editor";
-import { isInputElement } from "../../nodes";
+import { shouldIgnoreGlobalShortcutTarget } from "../../nodes";
 
 export const handlePenDirectSelectionModifierDown = (
   editor: Editor,
@@ -7,7 +7,7 @@ export const handlePenDirectSelectionModifierDown = (
 ) => {
   if (
     !editor.getIsFocused() ||
-    isInputElement(event.target) ||
+    shouldIgnoreGlobalShortcutTarget(event.target) ||
     (event.code !== "MetaLeft" && event.code !== "MetaRight")
   ) {
     return;
@@ -37,7 +37,7 @@ export const handlePenPointTypeToggleModifierDown = (
 ) => {
   if (
     !editor.getIsFocused() ||
-    isInputElement(event.target) ||
+    shouldIgnoreGlobalShortcutTarget(event.target) ||
     (event.code !== "AltLeft" && event.code !== "AltRight")
   ) {
     return;
@@ -65,7 +65,7 @@ export const handleSpaceDown = (editor: Editor, event: KeyboardEvent) => {
   if (
     !editor.getIsFocused() ||
     event.code !== "Space" ||
-    isInputElement(event.target)
+    shouldIgnoreGlobalShortcutTarget(event.target)
   ) {
     return;
   }

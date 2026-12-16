@@ -13,6 +13,8 @@ export const isInputElement = (target: unknown) => {
 };
 
 const GLOBAL_SHORTCUT_BLOCKING_SELECTOR = [
+  "[role='dialog']",
+  "[role='alertdialog']",
   "[data-slot='dialog-backdrop']",
   "[data-slot='dialog-popup']",
   "[data-slot='menu-popup']",
@@ -20,6 +22,7 @@ const GLOBAL_SHORTCUT_BLOCKING_SELECTOR = [
 ].join(",");
 
 const getElementFromTarget = (target: unknown) => {
+  if (typeof Element === "undefined") return null;
   if (target instanceof Element) {
     return target;
   }

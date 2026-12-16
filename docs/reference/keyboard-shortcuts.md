@@ -82,6 +82,12 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
 ## Editing
 
+In text fields, including Home search and inline canvas text, Select All,
+Undo and Redo act on text. Artwork commands such as Flip, Merge and Snap
+stay inactive while a field, menu or dialog has focus. Cmd/Ctrl+K opens the
+command menu from the editor and closes it when open. Space activates
+dialog buttons without starting a canvas pan.
+
 | Shortcut                           | Action                                                                                   |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
 | `Cmd/Ctrl+Z`                       | Undo                                                                                     |

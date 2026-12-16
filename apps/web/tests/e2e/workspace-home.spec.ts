@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+const firstDesignName = /^Design 0 /;
+
 const goHome = async (page: Page) => {
   await page.getByRole("button", { name: "Open main menu" }).click();
   await page.getByRole("menuitem", { name: "Home", exact: true }).click();
@@ -18,7 +20,9 @@ test(
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByTestId("canvas-stage")).toBeVisible();
     await goHome(page);
-    await expect(page.getByTestId("canvas-stage")).toHaveCount(0);
+    await expect(page.getByTestId("canvas-stage")).toBeHidden();
+    await page.keyboard.press("/");
+    await expect(page.getByLabel("Search designs")).toBeFocused();
     await expect(
       page.getByRole("button", { name: "Scratchpad", exact: true })
     ).toBeVisible();
@@ -64,7 +68,7 @@ test(
     await page.goto("/");
     const last = page.getByRole("button", { name: "Design 1999" });
     await expect(
-      page.getByRole("button", { name: "Design 0", exact: true }).locator("img")
+      page.getByRole("button", { name: firstDesignName }).locator("img")
     ).toBeVisible();
     await expect(last).toHaveCount(0);
     const viewport = page.locator(".home-viewport");
@@ -89,7 +93,7 @@ test(
     await expect(page.getByRole("slider")).toHaveCount(0);
     await search.press("Escape");
     await expect(page.getByRole("slider")).toBeVisible();
-    await page.getByRole("button", { name: "Design 0", exact: true }).click();
+    await page.getByRole("button", { name: firstDesignName }).click();
     await expect(page.getByTestId("canvas-stage")).toBeVisible();
     await goHome(page);
     await expect(search).toBeVisible();

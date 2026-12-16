@@ -34,25 +34,19 @@ const handleHistoryCommand = (
   return true;
 };
 
-const handleEditCommand = (editor: Editor, command: DesktopEditorCommand) => {
-  if (command.type !== "edit") {
-    return false;
+const handleFieldCommand = (field: Element, command: DesktopEditorCommand) => {
+  if (command.type === "history") {
+    document.execCommand(command.action);
+  } else if (command.type === "edit") {
+    if (
+      field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement
+    ) {
+      field.select();
+    } else if (field instanceof HTMLElement && field.isContentEditable) {
+      window.getSelection()?.selectAllChildren(field);
+    }
   }
-
-  const field = document.activeElement;
-
-  if (
-    field instanceof HTMLInputElement ||
-    field instanceof HTMLTextAreaElement
-  ) {
-    field.select();
-  } else if (isInputElement(field)) {
-    window.getSelection()?.selectAllChildren(field as HTMLElement);
-  } else if (!shouldIgnoreGlobalShortcutTarget(field)) {
-    runSelectCommand(editor, "select.all");
-  }
-
-  return true;
 };
 
 const handleViewCommand = (editor: Editor, command: DesktopEditorCommand) => {
@@ -72,8 +66,7 @@ const handlePixelSelectionCommand = (
     return false;
   }
 
-  if (!shouldIgnoreGlobalShortcutTarget(document.activeElement))
-    runSelectCommand(editor, command.command);
+  runSelectCommand(editor, command.command);
   return true;
 };
 
@@ -170,17 +163,17 @@ const handleSelectionCommand = (
 
 const PRIMARY_STROKE = { index: 0, list: "strokes" } as const;
 
-export const DesktopNativeMenuBridge = () => {
+export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
   const editor = useEditor();
   const mergeCurves = useMergeCurves();
   const menuStateJson = useEditorValue((editor, state) =>
-    window.electron?.appMenu
+    !isHome && window.electron?.appMenu
       ? JSON.stringify(getDesktopAppMenuState(editor, state.selectedNodeIds))
       : null
   );
 
   const pixelCommandsJson = useEditorSurfaceValue((activeEditor) =>
-    window.electron?.appMenu
+    !isHome && window.electron?.appMenu
       ? JSON.stringify(getPixelSelectionCommandState(activeEditor))
       : null
   );
@@ -196,9 +189,18 @@ export const DesktopNativeMenuBridge = () => {
 
   const handleEditorCommand = useEffectEvent(
     (command: DesktopEditorCommand) => {
+      const field = document.activeElement;
+      if (field && isInputElement(field)) {
+        handleFieldCommand(field, command);
+        return;
+      }
+      if (isHome || shouldIgnoreGlobalShortcutTarget(field)) return;
+      if (command.type === "edit") {
+        runSelectCommand(editor, "select.all");
+        return;
+      }
       if (
         handleHistoryCommand(editor, command) ||
-        handleEditCommand(editor, command) ||
         handleViewCommand(editor, command) ||
         handlePixelSelectionCommand(editor, command) ||
         handleCompoundOperationCommand(editor, command) ||
