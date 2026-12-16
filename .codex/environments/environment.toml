@@ -3,5 +3,5 @@ name = "punchpress"
 
 [setup]
 script = '''
-bun install --frozen-lockfile
+bunx --package bun@1.4.4 bun install --frozen-lockfile
 '''
