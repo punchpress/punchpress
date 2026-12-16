@@ -22,12 +22,12 @@ interface BoundsLike {
 export const recordCanvasReactRender: ProfilerOnRenderCallback = (
   _id,
   _phase,
-  _actualDuration,
+  actualDuration,
   _baseDuration,
   startTime,
   commitTime
 ) => {
-  const durationMs = Math.max(0, commitTime - startTime);
+  const durationMs = Math.max(0, actualDuration);
 
   if (!(durationMs > 0)) {
     return;

@@ -1,6 +1,7 @@
 import {
   type EffectPresentation,
   getNodeEffects,
+  rotateEffects,
   scaleEffects,
 } from "../../appearance";
 import type { Editor } from "../../editor";
@@ -14,6 +15,11 @@ interface LayerDragPreview {
     anchorCanvas?: { x: number; y: number } | null;
     frame?: { bounds?: Bounds | null } | null;
     scale?: number;
+  } | null;
+  rotate?: {
+    center?: { x: number; y: number } | null;
+    centerCanvas?: { x: number; y: number } | null;
+    deltaRotation?: number;
   } | null;
 }
 
@@ -37,15 +43,26 @@ export const getLayerPreviewEffects = (
 
   const moved = getPreviewedBounds(preview, effects.ink);
   const scale = preview.resize?.scale;
-  const scaled =
+  const deltaRotation = preview.rotate?.deltaRotation;
+  let transformedEffects = effects.effects;
+
+  if (
     typeof scale === "number" &&
     Number.isFinite(scale) &&
     preview.nodeIdSet?.has(layerId)
-      ? scaleEffects(effects.effects, scale)
-      : effects.effects;
+  ) {
+    transformedEffects = scaleEffects(transformedEffects, scale);
+  } else if (
+    typeof deltaRotation === "number" &&
+    Number.isFinite(deltaRotation) &&
+    deltaRotation !== 0 &&
+    preview.nodeIdSet?.has(layerId)
+  ) {
+    transformedEffects = rotateEffects(transformedEffects, deltaRotation);
+  }
 
   return keepIdentity(editor, layerId, {
-    effects: scaled,
+    effects: transformedEffects,
     ink: moved ? widenInSteps(effects.ink, moved) : effects.ink,
   });
 };
@@ -175,7 +192,66 @@ const getPreviewedBounds = (
     };
   }
 
-  return resize?.frame?.bounds ?? null;
+  if (resize?.frame?.bounds) {
+    return resize.frame.bounds;
+  }
+
+  const rotate = preview.rotate;
+  const center = rotate?.centerCanvas ?? rotate?.center;
+  const deltaRotation = rotate?.deltaRotation;
+
+  if (
+    center &&
+    typeof deltaRotation === "number" &&
+    Number.isFinite(deltaRotation) &&
+    deltaRotation !== 0
+  ) {
+    return rotateBounds(ink, center, deltaRotation);
+  }
+
+  return null;
+};
+
+const rotateBounds = (
+  bounds: Bounds,
+  center: { x: number; y: number },
+  deltaRotation: number
+): Bounds => {
+  const radians = (deltaRotation * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const corners = [
+    { x: bounds.minX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.maxY },
+    { x: bounds.minX, y: bounds.maxY },
+  ];
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const corner of corners) {
+    const dx = corner.x - center.x;
+    const dy = corner.y - center.y;
+    const rx = center.x + dx * cos - dy * sin;
+    const ry = center.y + dx * sin + dy * cos;
+
+    if (rx < minX) {
+      minX = rx;
+    }
+    if (ry < minY) {
+      minY = ry;
+    }
+    if (rx > maxX) {
+      maxX = rx;
+    }
+    if (ry > maxY) {
+      maxY = ry;
+    }
+  }
+
+  return { height: maxY - minY, maxX, maxY, minX, minY, width: maxX - minX };
 };
 
 const translate = (bounds: Bounds, dx: number, dy: number): Bounds => ({

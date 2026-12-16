@@ -32,11 +32,23 @@ export const getResizePreviewNode = (
   nodeId: string
 ): EditorNode | null => {
   const preview = editor.selection.preview.drag;
-  const resize = preview?.resize;
-  const nodeUpdate = resize?.nodeUpdate;
+  const nodeUpdate = preview?.resize?.nodeUpdate;
+
+  if (!nodeUpdate) {
+    return null;
+  }
+
+  const isTargeted = preview.nodeIdSet
+    ? preview.nodeIdSet.has(nodeId)
+    : Boolean(preview.nodeIds?.includes(nodeId));
+
+  if (!isTargeted) {
+    return null;
+  }
+
   const node = editor.nodes.get(nodeId);
 
-  if (!(node && nodeUpdate && preview?.nodeIds?.includes(nodeId))) {
+  if (!node) {
     return null;
   }
 

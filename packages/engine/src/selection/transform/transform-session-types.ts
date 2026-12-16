@@ -74,9 +74,11 @@ export type RotateSelectionSession =
   | {
       baseNodes: Map<string, BaseNodeWithBBox>;
       effectContainers: Map<string, readonly Effect[]>;
+      effectiveNodeIdSet: Set<string>;
       mode: "aggregate";
       nodeIds: string[];
       previewDeltaRotation: number;
+      previewNodeIdSet: Set<string>;
       previewNodeIds: string[];
       selectionCenter: Point;
     };

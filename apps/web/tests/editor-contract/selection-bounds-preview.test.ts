@@ -67,4 +67,52 @@ describe("selection bounds during transform previews", () => {
       width: before?.height,
     });
   });
+
+  test("an aggregate multi-selection rotation updates preview bounds without interaction broadcasts", () => {
+    const editor = editorWithTwoShapes();
+    const before = round(editor.selection.getBounds());
+    const session = editor.selection.transform.beginRotate({
+      nodeIds: ["a", "b"],
+    });
+    const interactionRevisionBefore =
+      editor.selection.preview.getInteractionRevision();
+
+    editor.selection.transform.updateRotate(session, { deltaRotation: 90 });
+
+    expect(editor.selection.preview.getInteractionRevision()).toBe(
+      interactionRevisionBefore
+    );
+    expect(round(editor.selection.getPreviewBounds())).toEqual({
+      height: before?.width,
+      minX: (before?.minX ?? 0) + 200,
+      minY: (before?.minY ?? 0) - 200,
+      width: before?.height,
+    });
+
+    editor.selection.transform.commitRotate(session);
+
+    expect(editor.selection.preview.drag).toBeNull();
+  });
+
+  test("a pure move drag does not broadcast interaction preview revisions", () => {
+    const editor = editorWithTwoShapes();
+    const session = editor.selection.transform.beginDrag({
+      nodeIds: ["a", "b"],
+    });
+    const interactionRevisionBefore =
+      editor.selection.preview.getInteractionRevision();
+
+    editor.selection.transform.updateDrag(session, { delta: { x: 40, y: 20 } });
+    editor.selection.transform.updateDrag(session, { delta: { x: 80, y: 40 } });
+
+    expect(editor.selection.preview.getInteractionRevision()).toBe(
+      interactionRevisionBefore
+    );
+
+    editor.selection.transform.endDrag(session, { cancel: true });
+
+    expect(editor.selection.preview.getInteractionRevision()).toBe(
+      interactionRevisionBefore
+    );
+  });
 });

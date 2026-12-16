@@ -10,11 +10,30 @@ export interface SelectionColorItem {
 }
 
 export interface SelectionColorChangeSession {
+  affectedNodeIds?: ReadonlySet<string>;
   baseValue: string;
   nodeIds: string[];
   selectionColorId: string;
   targetFieldKeysByNodeId: Map<string, string[]>;
 }
+
+const getAffectedNodeIds = (
+  editor: Editor,
+  targetFieldKeysByNodeId: ReadonlyMap<string, string[]>
+): ReadonlySet<string> => {
+  const affectedNodeIds = new Set<string>();
+
+  for (const targetNodeId of targetFieldKeysByNodeId.keys()) {
+    let currentNodeId: string | null | undefined = targetNodeId;
+
+    while (currentNodeId && !affectedNodeIds.has(currentNodeId)) {
+      affectedNodeIds.add(currentNodeId);
+      currentNodeId = editor.nodes.get(currentNodeId)?.parentId;
+    }
+  }
+
+  return affectedNodeIds;
+};
 
 export const getSelectionColorPreviewNode = <
   TNode extends NodeDocument | null | undefined,
@@ -52,7 +71,13 @@ export const updateSelectionColorChange = (
     return false;
   }
 
+  const affectedNodeIds =
+    session.affectedNodeIds ??
+    getAffectedNodeIds(editor, session.targetFieldKeysByNodeId);
+  session.affectedNodeIds = affectedNodeIds;
+
   editor.selectionColorPreviewState = {
+    affectedNodeIds,
     baseValue: session.baseValue,
     targetFieldKeysByNodeId: session.targetFieldKeysByNodeId,
     value,
@@ -94,23 +119,9 @@ export const isSelectionColorPreviewAffectingNode = (
   editor: Editor,
   nodeId: string
 ) => {
-  const preview = editor.selectionColorPreviewState;
-
-  if (!preview) {
-    return false;
-  }
-
-  if (preview.targetFieldKeysByNodeId.has(nodeId)) {
-    return true;
-  }
-
-  for (const targetNodeId of preview.targetFieldKeysByNodeId.keys()) {
-    if (editor.nodes.isDescendantOf(targetNodeId, nodeId)) {
-      return true;
-    }
-  }
-
-  return false;
+  return Boolean(
+    editor.selectionColorPreviewState?.affectedNodeIds.has(nodeId)
+  );
 };
 
 export const getSelectionColorPreviewForNode = (

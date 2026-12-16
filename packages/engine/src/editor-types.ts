@@ -114,11 +114,13 @@ export interface EditorSelectionDragPreview {
   } | null;
   rotate?: {
     center?: Point;
+    centerCanvas?: Point;
     deltaRotation?: number;
   } | null;
 }
 
 export interface EditorSelectionColorPreviewState {
+  affectedNodeIds: ReadonlySet<string>;
   baseValue: string;
   targetFieldKeysByNodeId: Map<string, string[]>;
   value: string;
@@ -228,15 +230,5 @@ export const shouldNotifyInteractionPreviewForSelectionDragPreview = (
   previousPreview: EditorSelectionDragPreview | null | undefined,
   nextPreview: EditorSelectionDragPreview | null | undefined
 ) => {
-  const previousDelta = previousPreview?.delta;
-  const nextDelta = nextPreview?.delta;
-
-  return Boolean(
-    previousPreview?.resize ||
-    previousPreview?.rotate ||
-    nextPreview?.resize ||
-    nextPreview?.rotate ||
-    previousDelta?.x !== nextDelta?.x ||
-    previousDelta?.y !== nextDelta?.y
-  );
+  return Boolean(previousPreview?.resize || nextPreview?.resize);
 };

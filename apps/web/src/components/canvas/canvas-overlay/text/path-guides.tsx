@@ -1,7 +1,8 @@
 import type { Editor } from "@punchpress/engine";
 import { type PointerEvent as ReactPointerEvent, useCallback } from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
-import { useEditorSurfaceValue } from "../../../../editor-react/use-editor-surface-value";
+import { useEditorSelectionDragSurfaceValue } from "../../../../editor-react/use-editor-selection-drag-surface-value";
+import { useEditorSurfaceSelection } from "../../../../editor-react/use-editor-surface-selection";
 import { CanvasGuide } from "../visuals/guide";
 import {
   getTextPathGuideMatrix,
@@ -67,10 +68,11 @@ export const CanvasTextPathGuides = ({
   viewportRevision: number;
 }) => {
   const editor = useEditor();
-  const overlayState = useEditorSurfaceValue((activeEditor) =>
+  const isBrowsingFonts = useEditorSurfaceSelection((activeEditor) =>
     activeEditor.nodes.fonts.isBrowsing()
-      ? null
-      : activeEditor.nodes.getTextPathOverlayState()
+  );
+  const overlayState = useEditorSelectionDragSurfaceValue((activeEditor) =>
+    isBrowsingFonts ? null : activeEditor.nodes.getTextPathOverlayState()
   );
   const nodeId = overlayState?.node.id || null;
   const isPathEditing = Boolean(overlayState?.isPathEditing);

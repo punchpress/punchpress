@@ -112,9 +112,11 @@ const beginRotateSelectionMeasured = (
       requestedNodeIds,
       resolvedNodeIds
     ),
+    effectiveNodeIdSet: new Set(resolvedNodeIds),
     mode: "aggregate",
     nodeIds: [...resolvedNodeIds],
     previewDeltaRotation: 0,
+    previewNodeIdSet: new Set([...resolvedNodeIds, ...requestedNodeIds]),
     previewNodeIds: requestedNodeIds,
     selectionCenter,
   };
@@ -146,8 +148,16 @@ export const updateRotateSelection = (
       session.previewDeltaRotation = deltaRotation;
       const previewNodeIds = session.previewNodeIds || session.nodeIds;
 
-      applyAggregateRotation(editor, session, deltaRotation);
-      editor.selection.preview.setDrag(null);
+      editor.selection.preview.setDrag({
+        effectiveNodeIdSet: session.effectiveNodeIdSet,
+        nodeIdSet: session.previewNodeIdSet,
+        nodeIds: previewNodeIds,
+        rotate: {
+          center: session.selectionCenter,
+          centerCanvas: session.selectionCenter,
+          deltaRotation,
+        },
+      });
 
       return previewNodeIds;
     }

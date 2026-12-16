@@ -16,9 +16,29 @@ interface VectorRenderPreview {
 }
 
 interface VectorRenderSurfaceCacheEntry {
+  childPathNodes: readonly PathNodeDocument[];
+  fontRevision: number;
   geometry: NodeRenderGeometry | null;
   signature: string;
+  vectorNode: VectorNodeDocument;
 }
+
+const haveSamePathNodes = (
+  left: readonly PathNodeDocument[],
+  right: readonly PathNodeDocument[]
+) => {
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) {
+      return false;
+    }
+  }
+
+  return true;
+};
 
 const getPreviewAdjustedPathNode = (
   pathNode: PathNodeDocument,
@@ -137,13 +157,22 @@ export class VectorRenderSurfaceManager {
       return;
     }
 
-    const liveVectorNodeIds = new Set(
-      nodes.filter((node) => node.type === "vector").map((node) => node.id)
-    );
+    this.lastNodes = nodes;
+
+    if (this.durableCache.size === 0 && this.previewCache.size === 0) {
+      return;
+    }
+
+    const liveVectorNodeIds = new Set<string>();
+
+    for (const node of nodes) {
+      if (node.type === "vector") {
+        liveVectorNodeIds.add(node.id);
+      }
+    }
 
     pruneCache(this.durableCache, liveVectorNodeIds);
     pruneCache(this.previewCache, liveVectorNodeIds);
-    this.lastNodes = nodes;
   }
 
   getById(editor: Editor, nodeId: string): NodeRenderGeometry | null {
@@ -180,6 +209,24 @@ export class VectorRenderSurfaceManager {
     const preview = includePreview
       ? getVectorRenderPreview(editor, childPathNodes)
       : null;
+    const cache = preview ? this.previewCache : this.durableCache;
+    const cached = cache.get(nodeId);
+    const fontRevision = editor.nodes.fonts.revision;
+
+    if (
+      !preview &&
+      cached &&
+      cached.vectorNode === vectorNode &&
+      cached.fontRevision === fontRevision &&
+      haveSamePathNodes(cached.childPathNodes, childPathNodes)
+    ) {
+      if (includePreview) {
+        this.previewCache.delete(nodeId);
+      }
+
+      return cached.geometry;
+    }
+
     const previewAdjustedChildPathNodes = preview
       ? childPathNodes.map((pathNode) => {
           return getPreviewAdjustedPathNode(pathNode, preview);
@@ -191,10 +238,20 @@ export class VectorRenderSurfaceManager {
       previewAdjustedChildPathNodes,
       preview
     );
-    const cache = preview ? this.previewCache : this.durableCache;
-    const cached = cache.get(nodeId);
 
     if (cached?.signature === signature) {
+      cache.set(nodeId, {
+        childPathNodes,
+        fontRevision,
+        geometry: cached.geometry,
+        signature,
+        vectorNode,
+      });
+
+      if (!preview && includePreview) {
+        this.previewCache.delete(nodeId);
+      }
+
       return cached.geometry;
     }
 
@@ -205,8 +262,11 @@ export class VectorRenderSurfaceManager {
     );
 
     cache.set(nodeId, {
+      childPathNodes,
+      fontRevision,
       geometry,
       signature,
+      vectorNode,
     });
 
     if (!preview && includePreview) {

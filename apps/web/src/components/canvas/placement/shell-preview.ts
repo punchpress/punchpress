@@ -8,13 +8,26 @@ export const applyShellPreview = (
   shellState: NodeShellState,
   preview: SelectionDragPreview
 ) => {
-  const delta = preview.delta || { x: 0, y: 0 };
+  const delta = preview.delta;
+
+  if (!(preview.resize || preview.rotate)) {
+    const minX = shellState.x + (delta?.x || 0);
+    const minY = shellState.y + (delta?.y || 0);
+
+    if (shellElement.style.transformOrigin) {
+      shellElement.style.transformOrigin = "";
+    }
+
+    shellElement.style.transform = `translate3d(${minX}px, ${minY}px, 0)`;
+    return;
+  }
+
   const resizeBounds = getResizePreviewBounds(shellState, preview);
   const resizeFrame = preview.resize?.frame || null;
   const previewBounds = resizeBounds || {
     height: shellState.height,
-    minX: shellState.x + (delta.x || 0),
-    minY: shellState.y + (delta.y || 0),
+    minX: shellState.x + (delta?.x || 0),
+    minY: shellState.y + (delta?.y || 0),
     width: shellState.width,
   };
   const rotate = getRotatePreviewTransform(previewBounds, preview);

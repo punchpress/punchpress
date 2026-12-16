@@ -35,11 +35,10 @@ export const getSelectionPreviewBounds = (
   editor: Editor,
   nodeIds: readonly string[]
 ): Bounds | null => {
-  return withResizePreview(
-    editor,
-    nodeIds,
-    getSelectionBounds(editor, nodeIds)
-  );
+  const moved = getSelectionBounds(editor, nodeIds);
+  const resized = withResizePreview(editor, nodeIds, moved);
+
+  return withRotatePreview(editor, nodeIds, resized);
 };
 
 const getMovedSelectionBounds = (
@@ -65,18 +64,38 @@ const getMovedSelectionBounds = (
     return cachedBounds;
   }
 
-  const bounds = nodeIds
-    .map((nodeId) => editor.nodes.getWorldBounds(nodeId))
-    .filter((bbox): bbox is Bounds => Boolean(bbox));
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let found = false;
 
-  if (bounds.length === 0) {
-    return null;
+  for (const nodeId of nodeIds) {
+    const bbox = editor.nodes.getWorldBounds(nodeId);
+
+    if (!bbox) {
+      continue;
+    }
+
+    found = true;
+
+    if (bbox.minX < minX) {
+      minX = bbox.minX;
+    }
+    if (bbox.minY < minY) {
+      minY = bbox.minY;
+    }
+    if (bbox.maxX > maxX) {
+      maxX = bbox.maxX;
+    }
+    if (bbox.maxY > maxY) {
+      maxY = bbox.maxY;
+    }
   }
 
-  const minX = Math.min(...bounds.map((bbox) => bbox.minX));
-  const minY = Math.min(...bounds.map((bbox) => bbox.minY));
-  const maxX = Math.max(...bounds.map((bbox) => bbox.maxX));
-  const maxY = Math.max(...bounds.map((bbox) => bbox.maxY));
+  if (!found) {
+    return null;
+  }
 
   const selectionBounds: Bounds = {
     height: maxY - minY,
@@ -102,6 +121,27 @@ const getMovedSelectionBounds = (
   };
 };
 
+const matchesPreviewNodeIds = (
+  previewNodeIds: readonly string[] | undefined,
+  nodeIds: readonly string[]
+) => {
+  if (!previewNodeIds || previewNodeIds.length !== nodeIds.length) {
+    return false;
+  }
+
+  if (previewNodeIds === nodeIds) {
+    return true;
+  }
+
+  if (nodeIds.length <= 4) {
+    return nodeIds.every((nodeId) => previewNodeIds.includes(nodeId));
+  }
+
+  const previewNodeIdSet = new Set(previewNodeIds);
+
+  return nodeIds.every((nodeId) => previewNodeIdSet.has(nodeId));
+};
+
 const withResizePreview = (
   editor: Editor,
   nodeIds: readonly string[],
@@ -109,7 +149,6 @@ const withResizePreview = (
 ): Bounds | null => {
   const preview = editor.selection.preview.drag;
   const resize = preview?.resize;
-  const previewNodeIds = preview?.nodeIds;
   const scale = resize?.scale;
 
   if (!(
@@ -117,9 +156,7 @@ const withResizePreview = (
     resize?.anchorCanvas &&
     typeof scale === "number" &&
     Number.isFinite(scale) &&
-    previewNodeIds &&
-    previewNodeIds.length === nodeIds.length &&
-    nodeIds.every((nodeId) => previewNodeIds.includes(nodeId))
+    matchesPreviewNodeIds(preview?.nodeIds, nodeIds)
   )) {
     return bounds;
   }
@@ -137,5 +174,70 @@ const withResizePreview = (
     minX,
     minY,
     width,
+  };
+};
+
+const withRotatePreview = (
+  editor: Editor,
+  nodeIds: readonly string[],
+  bounds: Bounds | null
+): Bounds | null => {
+  const preview = editor.selection.preview.drag;
+  const rotate = preview?.rotate;
+  const center = rotate?.centerCanvas ?? rotate?.center;
+  const deltaRotation = rotate?.deltaRotation;
+
+  if (!(
+    bounds &&
+    center &&
+    typeof deltaRotation === "number" &&
+    Number.isFinite(deltaRotation) &&
+    deltaRotation !== 0 &&
+    matchesPreviewNodeIds(preview?.nodeIds, nodeIds)
+  )) {
+    return bounds;
+  }
+
+  const radians = (deltaRotation * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const corners = [
+    { x: bounds.minX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.minY },
+    { x: bounds.maxX, y: bounds.maxY },
+    { x: bounds.minX, y: bounds.maxY },
+  ];
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const corner of corners) {
+    const dx = corner.x - center.x;
+    const dy = corner.y - center.y;
+    const rx = center.x + dx * cos - dy * sin;
+    const ry = center.y + dx * sin + dy * cos;
+
+    if (rx < minX) {
+      minX = rx;
+    }
+    if (ry < minY) {
+      minY = ry;
+    }
+    if (rx > maxX) {
+      maxX = rx;
+    }
+    if (ry > maxY) {
+      maxY = ry;
+    }
+  }
+
+  return {
+    height: maxY - minY,
+    maxX,
+    maxY,
+    minX,
+    minY,
+    width: maxX - minX,
   };
 };

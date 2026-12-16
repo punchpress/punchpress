@@ -19,7 +19,10 @@ export const scaleEffects = <T extends Effect>(
   }));
 };
 
-export const rotateEffects = (effects: readonly Effect[], degrees: number) => {
+export const rotateEffects = <T extends Effect>(
+  effects: readonly T[],
+  degrees: number
+): T[] => {
   const radians = (degrees * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);

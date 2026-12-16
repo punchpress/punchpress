@@ -194,17 +194,23 @@ export const getTextPathOverlayState = (editor: Editor) => {
     return null;
   }
 
-  const visibleSelectedNodeIds = getVisibleSelectedNodeIds(editor);
+  const selectedIds = editor.selection.ids;
 
-  if (visibleSelectedNodeIds.length !== 1) {
+  if (selectedIds.length !== 1) {
     return null;
   }
 
-  const node = editor.nodes.get(visibleSelectedNodeIds[0]);
+  const node = editor.nodes.get(selectedIds[0]);
 
-  if (node?.type !== "text") {
+  if (
+    node?.type !== "text" ||
+    !editor.nodes.isEffectivelyVisible(node.id) ||
+    !editor.nodes.getFrame(node.id)
+  ) {
     return null;
   }
+
+  const visibleSelectedNodeIds = selectedIds;
 
   const geometry = editor.nodes.getGeometry(node.id);
 

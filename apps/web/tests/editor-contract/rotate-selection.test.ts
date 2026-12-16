@@ -94,7 +94,7 @@ describe("Editor.rotateSelectionBy", () => {
     expect(afterSecondCenter.y).toBeCloseTo(expectedSecondCenter.y, 2);
   });
 
-  test("updates selected group rotation live and commits descendants once", () => {
+  test("previews selected group rotation and commits descendants once", () => {
     const editor = createEditor();
     const firstNodeId = createTextNode(editor, {
       text: "Rotate first",
@@ -126,10 +126,8 @@ describe("Editor.rotateSelectionBy", () => {
     const duringFirst = getDebugNode(editor.getDebugDump(), firstNodeId);
 
     expect(previewNodeIds).toEqual([groupNodeId]);
-    expect(editor.selection.preview.drag).toBeNull();
-    expect(
-      duringFirst.transform.rotation - beforeFirst.transform.rotation
-    ).toBeCloseTo(24, 6);
+    expect(editor.selection.preview.drag?.rotate?.deltaRotation).toBe(24);
+    expect(duringFirst.transform.rotation).toBe(beforeFirst.transform.rotation);
 
     const committedNodeIds = editor.selection.transform.commitRotate(session);
     const afterFirst = getDebugNode(editor.getDebugDump(), firstNodeId);
@@ -137,8 +135,8 @@ describe("Editor.rotateSelectionBy", () => {
     expect(committedNodeIds).toEqual([firstNodeId, secondNodeId]);
     expect(editor.selection.preview.drag).toBeNull();
     expect(
-      afterFirst.transform.rotation - duringFirst.transform.rotation
-    ).toBeCloseTo(0, 6);
+      afterFirst.transform.rotation - beforeFirst.transform.rotation
+    ).toBeCloseTo(24, 6);
   });
 
   test("commits nested group rotation in parent-local coordinates", () => {

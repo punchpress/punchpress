@@ -21,10 +21,21 @@ const hasSameNodeIds = (
   left: readonly string[] = [],
   right: readonly string[] = []
 ) => {
-  return (
-    left.length === right.length &&
-    left.every((nodeId) => right.includes(nodeId))
-  );
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  if (left === right) {
+    return true;
+  }
+
+  if (left.length <= 4) {
+    return left.every((nodeId) => right.includes(nodeId));
+  }
+
+  const rightSet = new Set(right);
+
+  return left.every((nodeId) => rightSet.has(nodeId));
 };
 
 export const getMultiSelectionResizePreviewBounds = (

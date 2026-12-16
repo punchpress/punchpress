@@ -1,4 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Selecto from "react-selecto";
 import { useCanvasHostElement } from "../../../../editor-react/use-canvas-host-element";
 import { useEditor } from "../../../../editor-react/use-editor";
@@ -17,6 +24,8 @@ import {
   type MarqueeClientRect,
   startsOutsideEditor,
 } from "./selection-marquee-geometry";
+
+const TOGGLE_CONTINUE_SELECT_KEYS = ["shift"];
 
 const MarqueeCandidatePreview = ({
   preview,
@@ -62,7 +71,7 @@ const MarqueeCandidatePreviews = ({ nodeIds }: { nodeIds: string[] }) => {
   ));
 };
 
-export const CanvasSelectionMarquee = () => {
+export const CanvasSelectionMarquee = memo(function CanvasSelectionMarquee() {
   const editor = useEditor();
   const selectoRef = useRef<Selecto | null>(null);
   const dragStartClientPointRef = useRef<{ x: number; y: number } | null>(null);
@@ -99,6 +108,10 @@ export const CanvasSelectionMarquee = () => {
   const getSelectableNodes = useCallback(
     () => [...container.querySelectorAll<HTMLElement>(".canvas-node")],
     [container]
+  );
+  const selectableTargets = useMemo(
+    () => [getSelectableNodes],
+    [getSelectableNodes]
   );
   const suppressHover = () => {
     editor.selection.setHoveringSuppressed(true);
@@ -269,12 +282,12 @@ export const CanvasSelectionMarquee = () => {
         preventClickEventOnDragStart
         ref={selectoRef}
         rootContainer={hostElement}
-        selectableTargets={[getSelectableNodes]}
+        selectableTargets={selectableTargets}
         selectByClick={false}
         selectFromInside={canSelectFromInside}
-        toggleContinueSelectWithoutDeselect={["shift"]}
+        toggleContinueSelectWithoutDeselect={TOGGLE_CONTINUE_SELECT_KEYS}
       />
       <MarqueeCandidatePreviews nodeIds={candidateNodeIds} />
     </>
   );
-};
+});

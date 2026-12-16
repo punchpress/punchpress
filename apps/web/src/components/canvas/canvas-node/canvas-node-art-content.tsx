@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
+import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorSurfaceSelection } from "../../../editor-react/use-editor-surface-selection";
-import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { CanvasNodeArt } from "./canvas-node-art";
@@ -11,6 +11,52 @@ import {
   getResizePreviewNode,
   selectNodeArtInputs,
 } from "./node-art-state";
+
+const getVectorPartialDragPreviewKey = (
+  editor: ReturnType<typeof useEditor>,
+  nodeId: string
+): string | null => {
+  const preview = editor.selection.preview.drag;
+  const previewNodeIds = preview?.nodeIds;
+
+  if (!(preview?.delta && previewNodeIds && previewNodeIds.length > 0)) {
+    return null;
+  }
+
+  const childIds = editor.nodes.getChildIds(nodeId);
+
+  if (childIds.length === 0) {
+    return null;
+  }
+
+  const previewSet =
+    preview.nodeIdSet ??
+    (previewNodeIds.length > 4 ? new Set(previewNodeIds) : null);
+  let visibleCount = 0;
+  let draggedCount = 0;
+
+  for (const childId of childIds) {
+    const child = editor.nodes.get(childId);
+
+    if (child?.type !== "path" || child.visible === false) {
+      continue;
+    }
+
+    visibleCount += 1;
+
+    if (
+      previewSet ? previewSet.has(childId) : previewNodeIds.includes(childId)
+    ) {
+      draggedCount += 1;
+    }
+  }
+
+  if (draggedCount === 0 || draggedCount === visibleCount) {
+    return null;
+  }
+
+  return `${preview.delta.x}:${preview.delta.y}`;
+};
 
 const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasNodeArt);
@@ -91,17 +137,17 @@ const CanvasVectorNodeArt = ({ nodeId }: { nodeId: string }) => {
   const artInputs = useEditorValue((editor, state) =>
     selectNodeArtInputs(editor, state, nodeId)
   );
-  const previewRevision = useEditorSurfaceValue((editor) => {
-    return editor.selection.preview.getInteractionRevision();
-  });
-  const paintPreview = useEditorSurfaceValue((editor) =>
+  const partialDragPreviewKey = useEditorSelectionDragPreviewValue((editor) =>
+    getVectorPartialDragPreviewKey(editor, nodeId)
+  );
+  const paintPreview = useEditorSurfaceSelection((editor) =>
     editor.selection.colors.getPreviewForNode(nodeId)
   );
   const editor = useEditor();
   const artState = useMemo(
-    () => getMemoizedNodeArtState(editor, nodeId, artInputs, previewRevision),
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- paintPreview re-derives paint from live preview state
-    [artInputs, editor, nodeId, paintPreview, previewRevision]
+    () => getMemoizedNodeArtState(editor, nodeId, artInputs),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- paintPreview and partialDragPreviewKey re-derive live preview state
+    [artInputs, editor, nodeId, paintPreview, partialDragPreviewKey]
   );
 
   return artState ? (
