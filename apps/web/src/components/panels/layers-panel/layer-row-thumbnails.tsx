@@ -1,5 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { createContext, useContext } from "react";
+import { Tooltip, TooltipTrigger, TooltipPopup } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useEditor } from "../../../editor-react/use-editor";
 import { DisabledCross, Frame, ThumbnailImage } from "./layer-thumbnail-frame";
@@ -58,14 +59,14 @@ const Content = ({
     state && (state.mask || state.vectorMask) && state.editPart === "content"
   );
 
-  return (
+  const frame = (
     <Frame
       aria-label="Layer content"
       className={cn(
         children &&
           "text-foreground/58 group-data-muted/layer-row:text-foreground/34 bg-transparent after:hidden"
       )}
-      title="Cmd/Ctrl-click to select transparency · Shift adds · Option subtracts"
+
       data-layer-thumbnail="content"
       onClick={(event) => {
         event.stopPropagation();
@@ -84,6 +85,24 @@ const Content = ({
     >
       {children ?? <ThumbnailImage nodeId={nodeId} part="content" />}
     </Frame>
+  );
+  if (children) return frame;
+  return (
+    <Tooltip>
+      <TooltipTrigger delay={550} render={frame} />
+      <TooltipPopup
+        side="right"
+        sideOffset={12}
+        className="pointer-events-none"
+      >
+        <div className="my-1.5 size-28 overflow-hidden rounded-(--chrome-radius)">
+          <ThumbnailImage nodeId={nodeId} part="content" />
+        </div>
+        <div className="text-muted-foreground pb-1">
+          ⌘ click · Load transparency
+        </div>
+      </TooltipPopup>
+    </Tooltip>
   );
 };
 

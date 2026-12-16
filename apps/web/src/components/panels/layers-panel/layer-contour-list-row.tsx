@@ -4,11 +4,11 @@ import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
 export const LayerContourListRow = ({
   contourIndex,
-  depth,
+  branches,
   nodeId,
 }: {
   contourIndex: number;
-  depth: number;
+  branches: string;
   nodeId: string;
 }) => {
   const editor = useEditor();
@@ -44,7 +44,7 @@ export const LayerContourListRow = ({
   return (
     <LayerTreeRowParts.Root
       className={isSelected ? undefined : "hover:bg-(--pane-hover)"}
-      depth={depth}
+      branches={branches}
       state={isSelected ? "selected" : "idle"}
     >
       <LayerTreeRowParts.Spacer />

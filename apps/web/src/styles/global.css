@@ -806,11 +806,22 @@ textarea,
   --dialog-radius: 12px;
   --dialog-pad: 16px;
   --dialog-title-text: 13px;
-  --layer-row-height: 46px;
-  --layer-preview-width: 28px;
+  --layer-row-height: 44px;
+  --layer-selected: color-mix(
+    in srgb,
+    var(--canvas-selected) 15%,
+    var(--pane-surface)
+  );
+  --layer-selected-hover: color-mix(
+    in srgb,
+    var(--canvas-selected) 22%,
+    var(--pane-surface)
+  );
+  --layer-preview-size: 28px;
+  --layer-preview-width: var(--layer-preview-size);
   --layer-preview-height: 35px;
   --layer-indent: 12px;
-  --layer-icon: 14px;
+  --layer-icon: 16px;
   --toolbar-button: 28px;
   --toolbar-icon: 16px;
   --toolbar-pad: 3px;
@@ -846,20 +857,64 @@ textarea,
     0 1px 2px --alpha(var(--color-black) / 6%);
 }
 
-@container layer (width < 148px) {
-  :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
-    --layer-preview-width: 24px;
-    --layer-preview-height: 30px;
+[data-layer-row-id][data-drop-position]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 2px solid var(--canvas-selected);
+}
+[data-drop-position="above"]::after {
+  top: 0;
+}
+[data-drop-position="below"]::after {
+  bottom: 0;
+}
+[data-layer-row-id][data-drop-position="inside"]::after {
+  inset: 0;
+  border: 2px solid var(--canvas-selected);
+  border-radius: inherit;
+}
+[data-layer-row-id][data-group] {
+  --layer-preview-width: min(34px, var(--layer-preview-size));
+  --layer-row-height: var(--layer-group-height);
+}
+@container layer (width < 185px) {
+  [data-masked]
+    > :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
+    --layer-preview-width: min(24px, var(--layer-preview-size));
   }
 }
-
-@container layer (width < 120px) {
-  :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
-    --layer-preview-width: 20px;
-    --layer-preview-height: 25px;
+@container layer (width < 124px) {
+  [data-masked]
+    > :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
+    --layer-preview-width: min(
+      var(--layer-preview-size),
+      clamp(12px, 15cqw, 18px)
+    );
+  }
+  [data-clip-branch] {
+    width: 12px;
   }
 }
-
+@container layer (width < 100px) {
+  :is([data-layer-thumbnail], [data-clip-branch], [data-clip-stem]) {
+    --layer-preview-width: min(24px, var(--layer-preview-size));
+  }
+}
+[data-layer-thumbnail],
+[data-clip-stem] {
+  --layer-preview-height: min(
+    calc(var(--layer-preview-width) * 1.25),
+    calc(var(--layer-row-height) - 6px)
+  );
+}
+[data-layer-row-id][data-muted] [data-layer-thumbnail] {
+  opacity: 0.52;
+}
+[data-layer-row-id][data-locked] [data-layer-node-id] {
+  color: var(--muted-foreground);
+}
 [data-clipped-layer] + [data-clipped-layer] [data-clip-branch]::before {
   content: "";
   position: absolute;
@@ -871,7 +926,7 @@ textarea,
 .layer-transparency {
   background-color: var(--background);
   background-image: repeating-conic-gradient(
-    --alpha(var(--foreground) / 9%) 0 25%,
+    --alpha(var(--foreground) / 6%) 0 25%,
     transparent 0 50%
   );
   background-size: 8px 8px;

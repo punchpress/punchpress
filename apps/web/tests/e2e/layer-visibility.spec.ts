@@ -20,7 +20,11 @@ test(
     const nodeId = "hide-single-node";
 
     await waitForNodeReady(page, nodeId);
-    await page.getByRole("button", { name: "Hide me" }).first().dblclick();
+    await page
+      .locator(
+        `[data-layer-row-id="${nodeId}"] [data-layer-thumbnail="content"]`
+      )
+      .dblclick();
 
     await page.getByRole("button", { name: "Hide layer" }).click();
     await pauseForUi(page);

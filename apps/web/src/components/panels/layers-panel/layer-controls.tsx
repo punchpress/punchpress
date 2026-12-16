@@ -7,7 +7,11 @@ import { LayerPercentage } from "./layer-percentage";
 
 export const LayerControls = () => {
   const editor = useEditor();
-  const node = useEditorValue((e) => e.nodes.activeLayer);
+  const node = useEditorValue((e) =>
+    e.nodes.activeLayerId && e.nodes.isLocked(e.nodes.activeLayerId)
+      ? null
+      : e.nodes.activeLayer
+  );
   const isVectorChild = useEditorValue((e) =>
     node ? e.nodes.get(node.parentId)?.type === "vector" : false
   );

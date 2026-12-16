@@ -130,6 +130,8 @@ export const buildSvgExport = (
     if (options.frameNode) {
       const frameNode = options.frameNode;
       rootAttrs["punch:frame-id"] = frameNode.id;
+      if (frameNode.layerColor)
+        rootAttrs["punch:layer-color"] = frameNode.layerColor;
       rootAttrs["punch:frame-name"] = frameNode.name;
       rootAttrs["punch:frame-x"] = format(frameNode.transform.x);
       rootAttrs["punch:frame-y"] = format(frameNode.transform.y);

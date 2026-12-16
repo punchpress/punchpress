@@ -30,17 +30,20 @@ import {
 } from "./node-context-menu-state";
 
 interface NodeContextMenuItemsProps {
+  options?: React.ReactNode;
   nodeId: string;
   onStartRenaming?: (() => void) | null;
 }
 
 export const NodeContextMenuItems = ({
   nodeId,
+  options,
   onStartRenaming = null,
 }: NodeContextMenuItemsProps) => {
   return (
     <ContextMenuPopup>
       <NodeContextMenuContent
+        options={options}
         nodeId={nodeId}
         onStartRenaming={onStartRenaming}
       />
@@ -50,6 +53,7 @@ export const NodeContextMenuItems = ({
 
 const NodeContextMenuContent = ({
   nodeId,
+  options,
   onStartRenaming,
 }: NodeContextMenuItemsProps) => {
   const editor = useEditor();
@@ -91,6 +95,7 @@ const NodeContextMenuContent = ({
         />
         {contextMenuState.visibilityLabel}
       </ContextMenuItem>
+      {options}
       <FlipNodeContextMenuItems
         canFlip={contextMenuState.canFlip}
         targetNodeIds={contextMenuState.targetNodeIds}

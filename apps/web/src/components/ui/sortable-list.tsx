@@ -1,13 +1,15 @@
-import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
 import type { UniqueIdentifier } from "@dnd-kit/core";
 import {
   closestCenter,
+  pointerWithin,
+  type DragMoveEvent,
   DndContext,
   DragOverlay,
   PointerSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import type { SyntheticListenerMap } from "@dnd-kit/core/dist/hooks/utilities";
 import {
   arrayMove,
   SortableContext,
@@ -22,7 +24,10 @@ type SortableListProps<T extends UniqueIdentifier = string> = {
   activationDistance?: number;
   children: ReactNode;
   items: T[];
-  onMove?: (move: { activeId: T; overId: T }) => void;
+  onMove?: (move: { activeId: T; overId: T; fraction: number }) => void;
+  onDropPreview?: (
+    move: { activeId: T; overId: T; fraction: number } | null
+  ) => void;
   onReorder?: (items: T[]) => void;
   onReorderEnd?: (activeId?: T) => void;
   onReorderStart?: (activeId: T) => void;
@@ -34,6 +39,7 @@ export const SortableList = <T extends UniqueIdentifier = string>({
   children,
   items,
   onMove,
+  onDropPreview,
   onReorder,
   onReorderEnd,
   onReorderStart,
@@ -48,20 +54,38 @@ export const SortableList = <T extends UniqueIdentifier = string>({
     })
   );
 
+  const destination = ({
+    active,
+    over,
+    activatorEvent,
+    delta,
+  }: DragMoveEvent) => {
+    if (!over || active.id === over.id) return null;
+    const start =
+      activatorEvent instanceof PointerEvent
+        ? activatorEvent.clientY
+        : over.rect.top;
+    return {
+      activeId: active.id as T,
+      overId: over.id as T,
+      fraction: (start + delta.y - over.rect.top) / over.rect.height,
+    };
+  };
   return (
     <DndContext
-      collisionDetection={closestCenter}
+      collisionDetection={onDropPreview ? pointerWithin : closestCenter}
+      onDragMove={(event) => onDropPreview?.(destination(event))}
+      onDragOver={(event) => onDropPreview?.(destination(event))}
       onDragCancel={() => {
         setActiveId(null);
         onReorderEnd?.();
       }}
-      onDragEnd={({ active, over }) => {
+      onDragEnd={(event) => {
+        const { active, over } = event;
         if (over && active.id !== over.id) {
           if (onMove) {
-            onMove({
-              activeId: active.id as T,
-              overId: over.id as T,
-            });
+            const move = destination(event);
+            if (move) onMove(move);
           } else {
             const oldIndex = items.indexOf(active.id as T);
             const newIndex = items.indexOf(over.id as T);
@@ -81,7 +105,10 @@ export const SortableList = <T extends UniqueIdentifier = string>({
       }}
       sensors={sensors}
     >
-      <SortableContext items={items} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={items}
+        strategy={onDropPreview ? () => null : verticalListSortingStrategy}
+      >
         {children}
       </SortableContext>
       <DragOverlay>

@@ -139,7 +139,9 @@ export const createEditingStoreActions = (set: EditorStoreSet) => {
         }
 
         return {
-          activeLayerId: nextSelectedNodeIds[0] || state.activeLayerId,
+          activeLayerId: state.nodes.some((node) => node.id === nodeId)
+            ? nodeId
+            : state.activeLayerId,
           ...(preservesPathEditing ? {} : exitPathEditingInteractionState()),
           pathEditingNodeId: preservesPathEditing
             ? state.pathEditingNodeId

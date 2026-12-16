@@ -64,6 +64,9 @@ const measureLayerRows = (page: Page) => {
 
     return {
       indent: Number.parseFloat(rootStyle.getPropertyValue("--layer-indent")),
+      groupHeight: Number.parseFloat(
+        rootStyle.getPropertyValue("--layer-group-height")
+      ),
       rowHeight: Number.parseFloat(
         rootStyle.getPropertyValue("--layer-row-height")
       ),
@@ -76,6 +79,8 @@ const measureLayerRows = (page: Page) => {
 
         return {
           height: rect.height,
+          left: rect.left,
+          right: rect.right,
           iconLeft: icon?.left ?? Number.NaN,
           id: row.getAttribute("data-layer-row-id"),
           labelTruncated: label ? label.scrollWidth > label.clientWidth : null,
@@ -100,14 +105,20 @@ test(
     await loadDocument(page, createNestedDocument());
     await expect(page.getByRole("button", { name: LONG_TEXT })).toBeVisible();
 
-    const { indent, rowHeight, rows } = await measureLayerRows(page);
+    const { indent, groupHeight, rowHeight, rows } =
+      await measureLayerRows(page);
     const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
 
     expect(rowHeight).toBeGreaterThan(0);
     expect(rows.map((row) => row.id)).toEqual(["outer", "inner", "long-text"]);
 
     for (const row of rows) {
-      expect(row.height, `${row.id} height`).toBeCloseTo(rowHeight, 1);
+      expect(row.left).toBe(byId.outer.left);
+      expect(row.right).toBe(byId.outer.right);
+      expect(row.height, `${row.id} height`).toBeCloseTo(
+        row.id === "long-text" ? rowHeight : groupHeight,
+        1
+      );
       expect(row.overflow, `${row.id} overflow`).toBeLessThanOrEqual(0.5);
       expect(row.scrollOverflow, `${row.id} scroll overflow`).toBe(0);
     }
@@ -256,3 +267,20 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   );
 }
+
+test(
+  "nested gutters select the row and disclosure preserves selection",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, createNestedDocument());
+    const leaf = page.locator('[data-layer-row-id="long-text"]');
+    const group = page.locator('[data-layer-row-id="inner"]');
+    await leaf.click({ position: { x: 8, y: 20 } });
+    await expect(leaf).toHaveAttribute("data-selected", "");
+    await group.getByRole("button", { name: "Collapse container" }).click();
+    await expect(leaf).toHaveCount(0);
+    await group.getByRole("button", { name: "Expand container" }).click();
+    await expect(leaf).toHaveAttribute("data-selected", "");
+  }
+);

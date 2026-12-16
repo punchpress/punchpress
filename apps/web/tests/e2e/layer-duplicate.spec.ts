@@ -49,8 +49,9 @@ test(
 
     await waitForNodeReady(page, originalNodeId);
     await page
-      .getByRole("button", { name: "Duplicate while editing" })
-      .first()
+      .locator(
+        `[data-layer-row-id="${originalNodeId}"] [data-layer-thumbnail="content"]`
+      )
       .dblclick();
     await page
       .getByRole("button", { name: "Duplicate while editing" })

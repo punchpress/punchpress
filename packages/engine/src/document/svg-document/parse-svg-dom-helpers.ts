@@ -1,5 +1,6 @@
 import {
   type ArtboardNodeDocument,
+  layerColorSchema,
   encodeDataUrl,
   getMimeTypeForRasterPath,
   PUNCH_SVG_NAMESPACE,
@@ -267,7 +268,11 @@ export const parseRootFrameNode = async (
     }
   }
 
+  const color = layerColorSchema.safeParse(
+    root.getAttribute("punch:layer-color")
+  );
   return {
+    ...(color.success ? { layerColor: color.data } : {}),
     background,
     height,
     id: frameId,

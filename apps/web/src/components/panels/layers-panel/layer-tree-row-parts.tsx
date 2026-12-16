@@ -9,57 +9,81 @@ type LayerRowState = "hovered" | "idle" | "selected";
 
 const LayerTreeRowRoot = ({
   className,
-  depth = 0,
+  branches = "",
+  children,
   muted = false,
   state = "idle",
-  style,
   ...props
 }: React.ComponentProps<"div"> & {
-  depth?: number;
+  branches?: string;
   muted?: boolean;
   state?: LayerRowState;
 }) => {
   return (
     <div
       className={cn(
-        "group/layer-row relative box-border flex h-(--layer-row-height) min-w-0 items-center gap-1 rounded-[6px] pe-1 text-(length:--chrome-text)",
-        depth > 0 &&
-          "before:bg-foreground/14 before:pointer-events-none before:absolute before:inset-y-0 before:start-[calc(var(--layer-indent)/-2)] before:w-px",
+        "group/layer-row has-[:focus-visible]:ring-ring relative box-border flex h-(--layer-row-height) min-w-0 items-center gap-0 rounded-(--chrome-radius) px-1 text-(length:--chrome-text) has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-inset",
         state === "selected" &&
-          "bg-(--pane-selected) text-(--pane-selected-foreground) hover:bg-(--pane-selected-hover)",
+          "bg-(--layer-selected) text-(--pane-selected-foreground) hover:bg-(--layer-selected-hover)",
         state === "hovered" && "bg-(--pane-hover)",
         className
       )}
-      data-layer-depth={depth}
+      data-layer-depth={branches.length}
       data-muted={muted ? "" : undefined}
       data-selected={state === "selected" ? "" : undefined}
-      style={{
-        marginInlineStart: depth
-          ? `calc(var(--field-gap) + ${depth} * var(--layer-indent))`
-          : undefined,
-        paddingInlineStart: depth ? 0 : "var(--field-gap)",
-        ...style,
-      }}
       {...props}
-    />
+    >
+      {branches && (
+        <span
+          aria-hidden="true"
+          className="text-foreground/20 pointer-events-none flex h-full shrink-0"
+        >
+          {[...branches.slice(-5)].map((branch, level, path) => (
+            <span
+              key={path.length - level}
+              className={cn(
+                "relative w-(--layer-indent) translate-x-1",
+                branch === "├" &&
+                  "before:absolute before:inset-y-0 before:start-1/2 before:border-s before:border-current",
+                level === path.length - 1 &&
+                  "after:absolute after:start-1/2 after:top-0 after:h-1/2 after:w-1/2 after:border-b after:border-current group-data-selected/layer-row:after:border-(--canvas-selected-muted)",
+                level === path.length - 1 &&
+                  branch === "└" &&
+                  "after:rounded-es-(--chrome-radius) after:border-s"
+              )}
+            />
+          ))}
+        </span>
+      )}
+      {children}
+    </div>
   );
 };
 
 const LayerTreeRowDisclosure = ({
   expanded,
   ...props
-}: React.ComponentProps<"button"> & { expanded: boolean }) => {
+}: React.ComponentProps<"button"> & {
+  expanded: boolean;
+}) => {
   const Chevron = expanded ? ChevronDown : ChevronRight;
 
   return (
-    <button
+    <Button
+      size="icon-field"
+      variant="ghost"
+      aria-expanded={expanded}
       aria-label={expanded ? "Collapse container" : "Expand container"}
-      className="text-muted-foreground inline-flex h-full w-(--layer-indent) shrink-0 items-center justify-center outline-none"
+      className={cn(
+        "text-muted-foreground hover:text-foreground relative w-5 shrink-0 border-0 [&_svg]:size-3",
+        expanded &&
+          "after:border-foreground/20 after:pointer-events-none after:absolute after:start-1/2 after:top-full after:h-[calc((var(--layer-row-height)-var(--field-icon-button))/2)] after:border-s"
+      )}
       type="button"
       {...props}
     >
       <Chevron className="size-3" strokeWidth={2} />
-    </button>
+    </Button>
   );
 };
 
@@ -67,7 +91,7 @@ const LayerTreeRowSpacer = ({ className }: { className?: string }) => {
   return (
     <span
       aria-hidden="true"
-      className={cn("w-(--layer-indent) shrink-0", className)}
+      className={cn("pointer-events-none w-5 shrink-0", className)}
     />
   );
 };
@@ -95,7 +119,7 @@ const LayerTreeRowLabel = ({
   return (
     <span
       className={cn(
-        "group-data-muted/layer-row:text-foreground/55 min-w-0 truncate font-[450] whitespace-nowrap group-data-selected/layer-row:font-semibold",
+        "group-data-muted/layer-row:text-foreground/55 min-w-0 truncate font-medium whitespace-nowrap group-data-selected/layer-row:font-semibold",
         className
       )}
       {...props}
@@ -118,7 +142,7 @@ const LayerTreeRowAction = ({
           "opacity-0 group-hover/layer-row:opacity-100 focus-visible:opacity-100",
         className
       )}
-      size="icon-field"
+      size="icon-chrome"
       tabIndex={-1}
       type="button"
       variant="ghost"

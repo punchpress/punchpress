@@ -163,7 +163,7 @@ export const getNodeHitBounds = (editor: Editor, nodeId: string) => {
 export const getNodeEditCapabilities = (editor: Editor, nodeId: string) => {
   const node = editor.nodes.get(nodeId);
 
-  if (!node) {
+  if (!node || editor.nodes.isLocked(nodeId)) {
     return null;
   }
 

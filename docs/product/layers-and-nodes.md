@@ -45,11 +45,28 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - Reflects canonical paint order (top row paints in front) and stays synced with
   canvas selection and the persistent `activeLayerId` (clearing canvas selection
   hides transform chrome while keeping the active layer highlighted).
+- Hover and selection span the row at every depth. Clicking a node’s branch
+  gutter selects it. Guides connect expanded containers to their last child,
+  with the nearest five levels shown to leave room for names and controls.
 - Supports rename, reorder/reparent (respecting artboard/group/vector rules),
   visibility toggle, delete, expand/collapse for containers, and context menus.
 - Vector parent rows expand to show editable child paths; compound vectors show
   their compound menu on the thumbnail slot (clicking the name targets content).
-- Content and mask previews share a portrait frame. The eye at the right edge
+- Drag the right edge to resize the panel. Double-click the edge to reset it.
+  View options switch between Compact, Standard and Gallery, collapse the
+  tree or reveal the active layer. The panel remembers width and density.
+- Search matches names, types, color labels, hidden and locked layers across
+  collapsed groups. Results are flat and reordering resumes when cleared.
+  Selecting on the canvas reveals the active row in the unfiltered tree.
+- Double-click the name to rename any layer without editing its artwork.
+  Double-click the thumbnail to edit content or enter a group. Hover over
+  artwork for a larger preview. Color labels are available in the row context menu and search.
+- A layer lock excludes that node and descendants from direct selection,
+  editing and dragging. Visibility remains available. Alpha lock separately
+  preserves transparent pixels. Drop lines indicate sibling insertion and
+  an outline indicates moving inside a container.
+- Artwork and mask previews use 4:5 tiles. Standard uses 28 × 35 px previews,
+  44 px artwork rows and 34 px folder rows. The eye at the right edge
   toggles visibility. A connector joins each clipped layer to its base, and
   the clipped row names the base when there is space.
 - **Layer controls** open beside the row when you click its sliders button

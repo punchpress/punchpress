@@ -45,7 +45,11 @@ test(
     await waitForNodeReady(page, editingNodeId);
     await waitForNodeReady(page, otherNodeId);
 
-    await page.getByRole("button", { name: "Editing node" }).first().dblclick();
+    await page
+      .locator(
+        `[data-layer-row-id="${editingNodeId}"] [data-layer-thumbnail="content"]`
+      )
+      .dblclick();
 
     await expect(page.getByTestId("canvas-text-input")).toBeVisible();
 

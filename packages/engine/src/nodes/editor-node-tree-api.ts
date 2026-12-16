@@ -48,6 +48,7 @@ export interface EditorNodeTreeApi {
     nodeId: string | null | undefined,
     ancestorId: string | null | undefined
   ): boolean;
+  isLocked(nodeId: string): boolean;
   isEffectivelyVisible(nodeId: string | null | undefined): boolean;
   isGroup(nodeId: string | null | undefined): boolean;
   readonly layerIds: string[];
@@ -133,6 +134,14 @@ export const createEditorNodeTreeApi = (editor: Editor): EditorNodeTreeApi => {
       return Boolean(nodeId && api.activeLayerId === nodeId);
     },
 
+    isLocked(nodeId) {
+      let node = api.get(nodeId);
+      while (node) {
+        if (node.locked) return true;
+        node = api.get(node.parentId);
+      }
+      return false;
+    },
     isEffectivelyVisible(nodeId) {
       const node = api.get(nodeId);
       if (!node || node.visible === false) {

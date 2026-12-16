@@ -1,5 +1,5 @@
-const PREVIEW_WIDTH_PX = 56;
-const PREVIEW_HEIGHT_PX = 70;
+const PREVIEW_WIDTH_PX = 104;
+const PREVIEW_HEIGHT_PX = 104;
 
 export interface ThumbnailSize {
   height: number;

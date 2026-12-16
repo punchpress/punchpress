@@ -28,6 +28,7 @@ import {
   parseOptionalNumber,
 } from "./svg-node-attribute-helpers";
 import {
+  parseLayerAttrs,
   parseMaskAndEffectAttrs,
   parseTransformAttrs,
   parseWarpAttrs,
@@ -46,6 +47,7 @@ export const hydrateNodeFromPunchAttributes = (
     id,
     opacity: Math.min(1, Math.max(0, parseNumber(attrs["punch:opacity"], 1))),
     parentId: options.parentId,
+    ...parseLayerAttrs(attrs),
     visible: parseBoolean(attrs["punch:visible"], true),
   };
 

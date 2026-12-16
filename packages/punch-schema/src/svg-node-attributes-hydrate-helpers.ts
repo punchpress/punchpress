@@ -1,6 +1,10 @@
 import type { EffectDocument } from "./effects-schema";
 import type { LayerMaskDocument, VectorMaskDocument } from "./mask-schema";
-import type { TransformDocument, WarpDocument } from "./schema";
+import {
+  layerColorSchema,
+  type TransformDocument,
+  type WarpDocument,
+} from "./schema";
 import {
   parseBoolean,
   parseJson,
@@ -107,3 +111,11 @@ export const parseMaskAndEffectAttrs = (
     ...(vectorMask !== undefined ? { vectorMask } : {}),
   };
 };
+
+export const parseLayerAttrs = (attrs: Readonly<Record<string, string>>) => ({
+  ...(attrs["punch:name"] ? { name: attrs["punch:name"] } : {}),
+  ...(attrs["punch:locked"] === "true" ? { locked: true } : {}),
+  ...(attrs["punch:layer-color"]
+    ? { layerColor: layerColorSchema.parse(attrs["punch:layer-color"]) }
+    : {}),
+});

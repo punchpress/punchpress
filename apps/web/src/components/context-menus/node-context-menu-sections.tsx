@@ -40,7 +40,11 @@ export const GroupNodeContextMenuItems = ({
 }) => {
   const editor = useEditor();
 
-  if (!(canGroupSelection || canUngroup)) {
+  if (!(
+    canGroupSelection ||
+    canUngroup ||
+    (onStartRenaming && singleTargetNodeId)
+  )) {
     return null;
   }
 
@@ -53,10 +57,10 @@ export const GroupNodeContextMenuItems = ({
           <ContextMenuShortcut>{LAYER_SHORTCUTS.group}</ContextMenuShortcut>
         </ContextMenuItem>
       )}
-      {canUngroup && onStartRenaming ? (
+      {singleTargetNodeId && onStartRenaming ? (
         <ContextMenuItem onClick={onStartRenaming}>
           <LayerGlyph icon={EditIcon} strokeWidth={1.7} />
-          Rename group…
+          {canUngroup ? "Rename group…" : "Rename layer…"}
         </ContextMenuItem>
       ) : null}
       {canUngroup && singleTargetNodeId ? (

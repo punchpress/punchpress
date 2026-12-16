@@ -34,12 +34,23 @@ const opacityNumber = z.number().refine(
 const parentIdSchema = z.string().min(1);
 export const imageMimeTypeSchema = z.enum(["image/jpeg", "image/png"]);
 
+export const layerColorSchema = z.enum([
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+]);
 const baseNodeSchema = z
   .object({
     id: z.string().min(1),
     opacity: opacityNumber,
     parentId: parentIdSchema,
     visible: z.boolean(),
+    name: z.string().min(1).optional(),
+    locked: z.boolean().optional(),
+    layerColor: layerColorSchema.optional(),
   })
   .strict();
 

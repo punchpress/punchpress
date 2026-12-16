@@ -20,6 +20,12 @@ and **plain-folder workspaces** (`punchpress.json`, `<frame>.svg`, optional
 `pasteboard.svg`, SHA-256 deduplicated `assets/` and `fonts/`, and optional
 `comments.json`).
 
+Layer names, locks and color labels travel with node records as `name`,
+`locked` and `layerColor`. Editable SVG uses `punch:name`, `punch:locked`
+and `punch:layer-color`. Frame roots keep their frame name and lock attributes.
+Color labels are optional and accept red, orange, yellow, green, blue or purple.
+An unnamed text, path or shape retains its automatic display label.
+
 In memory, scratchpad storage, sync rooms, clipboard, and headless benchmarks
 use a canonical serialized record store (`PunchSnapshot` / `PunchFile`, modeled
 on tldraw's store snapshots). Store schema versioning is in

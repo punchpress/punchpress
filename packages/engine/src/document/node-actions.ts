@@ -17,6 +17,7 @@ export const deleteSelected = (editor: Editor) => {
 
 export const deleteNode = (editor: Editor, nodeId: string) => {
   editor.tools.textEditing.finishIfNeeded();
+  if (editor.nodes.isLocked(nodeId)) return;
   if (isSelected(editor, nodeId)) {
     deleteSelected(editor);
     return;
@@ -107,6 +108,7 @@ export const moveNodeToParent = (
   parentId: string,
   beforeNodeId?: string | null
 ) => {
+  if (editor.nodes.isLocked(nodeId) || editor.nodes.isLocked(parentId)) return;
   measurePerf(PERF_SPANS.documentReparentApply, () => {
     editor.tools.textEditing.finishIfNeeded();
     editor.run(() => {
@@ -147,34 +149,25 @@ export const moveNodeToParent = (
   });
 };
 
-export const renameGroup = (editor: Editor, nodeId: string, name: string) => {
-  const nextName = typeof name === "string" ? name.trim() : "";
-  const node = editor.nodes.get(nodeId);
+export const renameLayer = (editor: Editor, nodeId: string, name: string) => {
+  const nextName = name.trim();
+  if (nextName && !editor.nodes.isLocked(nodeId))
+    updateNode(editor, nodeId, { name: nextName });
+};
 
-  if (!(
-    (node?.type === "artboard" ||
-      node?.type === "group" ||
-      node?.type === "vector") &&
-    nextName.length > 0
-  )) {
-    return;
-  }
-
+export const toggleLayerLock = (editor: Editor, nodeId: string) => {
+  const layer = editor.nodes.get(nodeId);
+  if (!layer || editor.nodes.isLocked(layer.parentId)) return;
+  editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
-      if (!(
-        currentNode.type === "artboard" ||
-        currentNode.type === "group" ||
-        currentNode.type === "vector"
-      )) {
-        return currentNode;
-      }
-
-      return {
-        ...currentNode,
-        name: nextName,
-      };
-    });
+    editor.getState().updateNodeById(nodeId, (node: NodeDocument) => ({
+      ...node,
+      locked: !node.locked,
+    }));
+    if (!layer.locked)
+      editor.selection.set(
+        editor.selection.ids.filter((id) => !editor.nodes.isLocked(id))
+      );
   });
 };
 
@@ -215,7 +208,12 @@ export const updateNode = (
 ) => {
   editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
-    editor.getState().updateNodeById(nodeId, updater);
+    const unlock =
+      typeof updater !== "function" &&
+      updater.locked === false &&
+      Object.keys(updater).length === 1;
+    if (unlock || !editor.nodes.isLocked(nodeId))
+      editor.getState().updateNodeById(nodeId, updater);
   });
 };
 
@@ -226,7 +224,10 @@ export const updateNodes = (
 ) => {
   editor.tools.textEditing.finishIfNeeded();
   editor.run(() => {
-    editor.getState().updateNodesById(nodeIds, updater);
+    editor.getState().updateNodesById(
+      nodeIds.filter((id) => !editor.nodes.isLocked(id)),
+      updater
+    );
   });
 };
 

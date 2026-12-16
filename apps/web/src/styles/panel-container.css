@@ -60,7 +60,7 @@
 }
 
 .pp-container {
-  --layers-width: clamp(212px, 18cqw, 260px);
+  --layers-width: 272px;
 }
 
 .studio-inspector {

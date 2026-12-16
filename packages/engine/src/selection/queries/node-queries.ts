@@ -119,7 +119,7 @@ export const getLayerRow = (editor: Editor, nodeId: string) => {
     isSelected: editor.selection.isSelected(node.id),
     isVector: isVectorNode(node),
     isVisible,
-    label,
+    label: node.name || label,
     node,
     visibilityLabel: isVisible ? "Hide layer" : "Show layer",
   };

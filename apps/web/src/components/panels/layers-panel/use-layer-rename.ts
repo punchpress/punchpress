@@ -22,7 +22,7 @@ export const useLayerRename = (nodeId: string, label: string | undefined) => {
   }, [isRenaming, label]);
 
   const commit = () => {
-    editor.nodes.renameGroup(nodeId, value);
+    editor.nodes.renameLayer(nodeId, value);
     setIsRenaming(false);
   };
 

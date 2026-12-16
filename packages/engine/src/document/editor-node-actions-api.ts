@@ -21,7 +21,8 @@ import {
   groupSelected as groupEditorSelected,
   insertNodes as insertEditorNodes,
   moveNodeToParent as moveEditorNodeToParent,
-  renameGroup as renameEditorGroup,
+  renameLayer as renameEditorLayer,
+  toggleLayerLock,
   sendToBack as sendEditorToBack,
   setNodeOrder as setEditorNodeOrder,
   toggleVisibility as toggleEditorVisibility,
@@ -75,11 +76,12 @@ export interface EditorNodeActionsApi extends ReturnType<
     parentId: string,
     beforeNodeId?: string | null
   ): void;
-  renameGroup(nodeId: string, name: string): void;
+  renameLayer(nodeId: string, name: string): void;
   sendToBack(nodeId?: string): void;
   setOrder(nodeIds: readonly string[], parentId?: string): void;
   setSelectedFont(font: FontDescriptorInput): string | null;
   setSelectedText(text: string): string | null;
+  toggleLock(nodeId: string): void;
   toggleVisibility(nodeId: string): void;
   ungroup(nodeId?: string): void;
   update(nodeId: string, updater: NodeUpdater): void;
@@ -208,10 +210,13 @@ export const createEditorNodeActionsApi = (
       moveEditorNodeToParent(editor, nodeId, parentId, beforeNodeId);
     },
 
-    renameGroup(nodeId, name) {
-      renameEditorGroup(editor, nodeId, name);
+    renameLayer(nodeId, name) {
+      renameEditorLayer(editor, nodeId, name);
     },
 
+    toggleLock(nodeId) {
+      toggleLayerLock(editor, nodeId);
+    },
     toggleVisibility(nodeId) {
       toggleEditorVisibility(editor, nodeId);
     },

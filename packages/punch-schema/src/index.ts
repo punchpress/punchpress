@@ -187,6 +187,7 @@ export {
   imageMimeTypeSchema,
   imageNodeSchema,
   localFontSchema,
+  layerColorSchema,
   nodeSchema,
   pathNodeSchema,
   shapeKindSchema,

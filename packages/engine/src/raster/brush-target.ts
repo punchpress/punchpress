@@ -40,26 +40,6 @@ const isFrameWritable = (
   );
 };
 
-const isNodeTreeUnlocked = (
-  editor: Editor,
-  node: NodeDocument | null | undefined
-) => {
-  let current: NodeDocument | null | undefined = node;
-
-  while (current) {
-    if ("locked" in current && current.locked === true) {
-      return false;
-    }
-
-    current =
-      current.parentId && current.parentId !== "root"
-        ? editor.nodes.get(current.parentId)
-        : null;
-  }
-
-  return true;
-};
-
 const isRasterWritable = (
   editor: Editor,
   node: NodeDocument | null | undefined
@@ -68,7 +48,7 @@ const isRasterWritable = (
     node &&
     getNodeSourceKind(node) === "raster" &&
     editor.nodes.isEffectivelyVisible(node.id) &&
-    isNodeTreeUnlocked(editor, node) &&
+    !editor.nodes.isLocked(node.id) &&
     !editor.raster?.getResizeState?.(node.id)
   )) {
     return false;
@@ -109,7 +89,7 @@ const isMaskWritable = (
     "mask" in node &&
     node.mask &&
     editor.nodes.isEffectivelyVisible(node.id) &&
-    isNodeTreeUnlocked(editor, node) &&
+    !editor.nodes.isLocked(node.id) &&
     !editor.raster?.getResizeState?.(node.id)
   );
 
@@ -140,7 +120,7 @@ export const getContentRasterTargetState = (
 
     return isFrameWritable(editor, frame) &&
       editor.nodes.isEffectivelyVisible(activeNode.id) &&
-      isNodeTreeUnlocked(editor, activeNode)
+      !editor.nodes.isLocked(activeNode.id)
       ? {
           enabled: true,
           frameId: frame.id,

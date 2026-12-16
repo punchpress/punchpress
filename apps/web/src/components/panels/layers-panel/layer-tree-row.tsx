@@ -1,5 +1,3 @@
-import type { Editor } from "@punchpress/engine";
-import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { type CSSProperties, memo } from "react";
 import { NodeContextMenuItems } from "@/components/context-menus/node-context-menu-items";
 import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
@@ -11,66 +9,22 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { toggleClippingAtRowBoundary } from "./clip-boundary-click";
+import { getFocusParentId, handleLayerDoubleClick } from "./layer-activation";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerInspector } from "./layer-inspector";
+import { LayerLock, LayerColorMenu } from "./layer-options";
 import { LayerRowPrimary } from "./layer-row-primary";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
+import { DENSE_LAYER_CHILD_COUNT } from "./layers-list-helpers";
 import { maskDrop } from "./mask-drag";
 import { useLayerRename } from "./use-layer-rename";
 
-const DENSE_LAYER_CHILD_COUNT = 300;
-
-const getFocusParentId = (parentId: string | null | undefined) => {
-  return parentId && parentId !== ROOT_PARENT_ID ? parentId : null;
-};
-
-const handleLayerDoubleClick = ({
-  editor,
-  isContainer,
-  isSelected,
-  node,
-  nodeId,
-  selectedCount,
-}: {
-  editor: Editor;
-  isContainer: boolean;
-  isSelected: boolean;
-  node: NodeDocument;
-  nodeId: string;
-  selectedCount: number;
-}) => {
-  if (isContainer) {
-    if (!(isSelected && selectedCount === 1)) {
-      editor.selection.select(nodeId);
-      return;
-    }
-
-    editor.selection.setFocusedGroup(nodeId);
-    editor.selection.clearPreservingFocus();
-    return;
-  }
-
-  editor.selection.setFocusedGroup(getFocusParentId(node.parentId));
-
-  if (
-    node.type === "text" &&
-    editor.nodes.getEditCapabilities(nodeId)?.canEditText
-  ) {
-    editor.tools.textEditing.start(node);
-    return;
-  }
-
-  if (
-    editor.nodes.getEditCapabilities(nodeId)?.requiresPathEditing &&
-    editor.tools.pathEditing.start(nodeId)
-  ) {
-    editor.tools.setActive("node");
-  }
-};
-
 interface LayerTreeRowProps {
   collapsedGroupIds: ReadonlySet<string>;
-  depth?: number;
+  branches: string;
+  dropPosition?: string;
+  filtering: boolean;
+  hasVisibleChildren: boolean;
   expandedDenseGroupIds: ReadonlySet<string>;
   nodeId: string;
   inspectorOpen: boolean;
@@ -84,7 +38,10 @@ interface LayerTreeRowProps {
 
 export const LayerTreeRow = memo(function LayerTreeRow({
   collapsedGroupIds,
-  depth = 0,
+  branches,
+  dropPosition,
+  filtering,
+  hasVisibleChildren,
   expandedDenseGroupIds,
   nodeId,
   inspectorOpen,
@@ -98,8 +55,9 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     (editor) => editor.nodes.getLayerRow(nodeId),
     PERF_SPANS.layerRowSelectorLayer
   );
-  const { childCount, isHovered } = useEditorValue((editor, state) => {
+  const { childCount, isHovered, locked } = useEditorValue((editor, state) => {
     return {
+      locked: editor.nodes.isLocked(nodeId),
       childCount: editor.nodes.getChildIds(nodeId).length,
       isHovered: state.hoveredNodeId === nodeId,
     };
@@ -129,6 +87,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
   }
 
   const handleSelect = (event = { shiftKey: false }) => {
+    if (locked) return;
     editor.selection.setFocusedGroup(focusParentId);
 
     if (event.shiftKey) {
@@ -198,11 +157,18 @@ export const LayerTreeRow = memo(function LayerTreeRow({
             }}
           >
             <LayerTreeRowParts.Root
+              data-drop-position={dropPosition}
+              data-group={layer.isGroup ? "" : undefined}
               data-active-layer={layer.isActive ? "true" : undefined}
               data-layer-row-id={nodeId}
-              {...maskDrop(editor, nodeId)}
-              depth={depth}
+              {...(locked ? {} : maskDrop(editor, nodeId))}
+              data-locked={locked ? "" : undefined}
+              branches={branches}
               muted={!layer.isVisible}
+              onClick={(event) => {
+                if (event.target === event.currentTarget && !rename.isRenaming)
+                  handleSelect(event);
+              }}
               onClickCapture={(event) => {
                 if (toggleClippingAtRowBoundary(editor, nodeId, event)) {
                   event.preventDefault();
@@ -210,9 +176,11 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 }
               }}
               state={rowState}
-              {...(rename.isRenaming ? {} : dragHandleProps)}
+              {...(locked || rename.isRenaming ? {} : dragHandleProps)}
             >
-              {layer.isContainer ? (
+              {!filtering &&
+              layer.isContainer &&
+              (hasVisibleChildren || !isExpanded) ? (
                 <LayerTreeRowParts.Disclosure
                   expanded={isExpanded}
                   onClick={(event) => {
@@ -227,6 +195,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
               )}
 
               <LayerRowPrimary
+                locked={locked}
                 layer={layer}
                 maskState={maskState}
                 onDoubleClick={handleDoubleClick}
@@ -235,7 +204,8 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 rename={rename}
               />
 
-              {maskState ? (
+              <LayerLock node={layer.node} locked={locked} />
+              {!locked && maskState ? (
                 <LayerInspector
                   nodeId={nodeId}
                   label={layer.label}
@@ -268,10 +238,13 @@ export const LayerTreeRow = memo(function LayerTreeRow({
             </LayerTreeRowParts.Root>
           </ContextMenuTrigger>
 
-          <NodeContextMenuItems
-            nodeId={nodeId}
-            onStartRenaming={rename.start}
-          />
+          {!locked && (
+            <NodeContextMenuItems
+              options={<LayerColorMenu node={layer.node} />}
+              nodeId={nodeId}
+              onStartRenaming={rename.start}
+            />
+          )}
         </ContextMenu>
       </div>
     );

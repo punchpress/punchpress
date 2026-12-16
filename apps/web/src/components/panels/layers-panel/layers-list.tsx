@@ -1,52 +1,22 @@
-import {
-  type ReactNode,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { PlusIcon } from "@/components/icons/editing";
-import { Icon } from "@/components/icons/icon";
-import { LayersIcon } from "@/components/icons/layers";
-import { ChevronDownIcon } from "@/components/icons/navigation";
-import { Button } from "@/components/ui/button";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SortableList } from "@/components/ui/sortable-list";
-import { cn } from "@/lib/utils";
 import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useWindowEvent } from "@/platform/use-window-event";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
-import { useContainer } from "../../../embed/container-context";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { LayerContourListRow } from "./layer-contour-list-row";
 import { LayerControls } from "./layer-controls";
+import { readDensity, virtualRange } from "./layer-layout";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
-import {
-  decodeLayerRow,
-  getVirtualLayerRange,
-  getVisibleLayerRowKeys,
-  moveLayerNode,
-} from "./layers-list-helpers";
+import { LayersHeading } from "./layers-heading";
+import { getLayerDrop } from "./layers-list-helpers";
+import { useLayerTree } from "./use-layer-tree";
 
 const LAYERS_PANEL_CHROME_HEIGHT = 84;
 const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
-
-const readLayerRowHeight = (container: HTMLElement) => {
-  return Number.parseFloat(
-    getComputedStyle(container).getPropertyValue("--layer-row-height")
-  );
-};
-
-const getLayerRowsHeight = (rowCount: number) => {
-  return `calc(${rowCount} * var(--layer-row-height))`;
-};
-
-const getLayerListHeight = (visibleLayerCount: number) => {
-  return `calc(${getLayerRowsHeight(Math.max(1, visibleLayerCount))} + var(--spacing))`;
-};
 
 interface LayersListProps {
   onOpenChange: (open: boolean) => void;
@@ -59,6 +29,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const [isLayerPointerInside, setIsLayerPointerInside] = useState(false);
   const [isLayerReorderActive, setIsLayerReorderActive] = useState(false);
+  const [drop, setDrop] = useState<ReturnType<typeof getLayerDrop>>(null);
   const [inspectorId, setInspectorId] = useState<string | null>(null);
   useWindowEvent(
     "pointerdown",
@@ -75,75 +46,38 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   );
   const [layerScrollTop, setLayerScrollTop] = useState(0);
   const [layerViewportHeight, setLayerViewportHeight] = useState(0);
-  const container = useContainer();
-  const [layerRowHeight] = useState(() => readLayerRowHeight(container));
-  const [collapsedGroupIds, setCollapsedGroupIds] = useState(
-    () => new Set<string>()
-  );
-  const [expandedDenseGroupIds, setExpandedDenseGroupIds] = useState(
-    () => new Set<string>()
-  );
-  const layerNodeIds = useEditorValue(
-    (editor) => editor.nodes.layerIds,
-    PERF_SPANS.layersSelectorNodeIds
+  const [density, setDensity] = useState(readDensity);
+  const [search, setSearch] = useState<string | null>(null);
+  const query = search?.trim().toLowerCase() ?? "";
+  const {
+    collapsedGroupIds,
+    expandedDenseGroupIds,
+    collapse,
+    toggleCollapsedGroup,
+    visibleLayerRows,
+    offsets,
+    height,
+    style,
+    reveal,
+  } = useLayerTree(
+    scrollViewportRef,
+    open,
+    query,
+    density,
+    layerViewportHeight
   );
   const isCanvasSelectionDragging = useEditorValue((_, state) => {
     return state.isSelectionDragging;
   }, PERF_SPANS.layersSelectorDragging);
-  const visibleLayerRowKeys = useEditorValue((editor) => {
-    return getVisibleLayerRowKeys(
-      editor,
-      collapsedGroupIds,
-      expandedDenseGroupIds
-    );
-  }, PERF_SPANS.layersSelectorVisibleNodeIds);
-  const visibleLayerRows = useMemo(
-    () => visibleLayerRowKeys.map(decodeLayerRow),
-    [visibleLayerRowKeys]
-  );
-  const layerListHeight = getLayerListHeight(
-    layerNodeIds.length > 0 ? visibleLayerRows.length : 1
-  );
   const isLayerSortingEnabled =
+    !query &&
     !isCanvasSelectionDragging &&
     (isLayerPointerInside || isLayerReorderActive || inspectorId !== null);
-  const toggleCollapsedGroup = useCallback(
-    (nodeId: string, options?: { defaultCollapsed?: boolean }) => {
-      if (options?.defaultCollapsed) {
-        setExpandedDenseGroupIds((currentExpandedGroupIds) => {
-          const nextExpandedGroupIds = new Set(currentExpandedGroupIds);
-
-          if (nextExpandedGroupIds.has(nodeId)) {
-            nextExpandedGroupIds.delete(nodeId);
-          } else {
-            nextExpandedGroupIds.add(nodeId);
-          }
-
-          return nextExpandedGroupIds;
-        });
-        return;
-      }
-
-      setCollapsedGroupIds((currentCollapsedGroupIds) => {
-        const nextCollapsedGroupIds = new Set(currentCollapsedGroupIds);
-
-        if (nextCollapsedGroupIds.has(nodeId)) {
-          nextCollapsedGroupIds.delete(nodeId);
-        } else {
-          nextCollapsedGroupIds.add(nodeId);
-        }
-
-        return nextCollapsedGroupIds;
-      });
-    },
-    []
+  const { endIndex, startIndex } = virtualRange(
+    offsets,
+    layerScrollTop,
+    layerViewportHeight
   );
-  const { endIndex, startIndex } = getVirtualLayerRange({
-    rowCount: visibleLayerRows.length,
-    rowHeight: layerRowHeight,
-    scrollTop: layerScrollTop,
-    viewportHeight: layerViewportHeight,
-  });
   const renderedLayerRows = visibleLayerRows.slice(startIndex, endIndex);
   const isRenderedLayerSortingEnabled =
     isLayerSortingEnabled &&
@@ -156,16 +90,18 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     const index = renderedLayerRows.findIndex(
       (row) => row.kind === "node" && row.nodeId === inspectorId
     );
-    const center = (startIndex + index + 0.5) * layerRowHeight - layerScrollTop;
+    const center =
+      (offsets[startIndex + index] + offsets[startIndex + index + 1]) / 2 -
+      layerScrollTop;
     if (!open || index < 0 || center < 0 || center > layerViewportHeight)
       setInspectorId(null);
   }
-  const layerRows = renderedLayerRows.map((row) => {
+  const layerRows = renderedLayerRows.map((row, index) => {
     if (row.kind === "contour") {
       return (
         <LayerContourListRow
           contourIndex={row.contourIndex}
-          depth={row.depth}
+          branches={row.branches}
           key={`${row.nodeId}:contour:${row.contourIndex}`}
           nodeId={row.nodeId}
         />
@@ -174,8 +110,14 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
 
     return (
       <LayerTreeRow
+        dropPosition={drop?.overId === row.nodeId ? drop.position : undefined}
+        filtering={Boolean(query)}
+        hasVisibleChildren={
+          (visibleLayerRows[startIndex + index + 1]?.branches.length ?? 0) >
+          row.branches.length
+        }
         collapsedGroupIds={collapsedGroupIds}
-        depth={row.depth}
+        branches={row.branches}
         expandedDenseGroupIds={expandedDenseGroupIds}
         key={row.nodeId}
         nodeId={row.nodeId}
@@ -190,7 +132,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   useLayoutEffect(() => {
     const viewportElement = scrollViewportRef.current;
 
-    if (!viewportElement) {
+    if (!open || !viewportElement) {
       return;
     }
 
@@ -206,21 +148,38 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     return () => {
       resizeObserver.disconnect();
     };
-  }, []);
+  }, [open]);
   let layerListContent: ReactNode = (
     <div className="text-muted-foreground flex h-(--layer-row-height) items-center px-(--menu-item-px) text-(length:--chrome-text-sm)">
-      No layers yet.
+      {query ? "No matching layers" : "No layers yet."}
     </div>
   );
 
-  if (layerNodeIds.length > 0) {
+  if (visibleLayerRows.length > 0) {
     layerListContent = isRenderedLayerSortingEnabled ? (
       <SortableList
         items={renderedLayerNodeIds}
-        onMove={({ activeId, overId }) =>
-          moveLayerNode(editor, activeId, overId)
+        onDropPreview={(move) =>
+          setDrop(move ? getLayerDrop(editor, move) : null)
         }
-        onReorderEnd={() => setIsLayerReorderActive(false)}
+        onMove={(move) => {
+          const target = getLayerDrop(editor, move);
+          if (!target) return;
+          editor.nodes.moveToParent(
+            target.activeId,
+            target.parentId,
+            target.beforeId
+          );
+          if (
+            target.position === "inside" &&
+            editor.nodes.get(target.activeId)?.parentId === target.parentId
+          )
+            reveal(target.activeId);
+        }}
+        onReorderEnd={() => {
+          setDrop(null);
+          setIsLayerReorderActive(false);
+        }}
         onReorderStart={() => setIsLayerReorderActive(true)}
         renderDragOverlay={(nodeId) => <LayerTreeDragGhost nodeId={nodeId} />}
       >
@@ -233,59 +192,59 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
 
   return (
     <>
-      <div className="flex h-9 shrink-0 items-center justify-between ps-2.5 pe-2">
-        <h2>
-          <button
-            aria-expanded={open}
-            className="flex items-center gap-1.5 text-(length:--chrome-text) font-semibold"
-            onClick={() => onOpenChange(!open)}
-            type="button"
-          >
-            <Icon icon={LayersIcon} size={15} strokeWidth={1.7} /> Layers
-            <Icon
-              className={cn("opacity-60", !open && "-rotate-90")}
-              icon={ChevronDownIcon}
-              size={12}
-              strokeWidth={2}
-            />
-          </button>
-        </h2>
-        <Button
-          aria-label="New layer"
-          onClick={() => editor.nodes.addEmptyLayer()}
-          size="icon-field"
-          title="New layer"
-          type="button"
-          variant="ghost"
-        >
-          <PlusIcon strokeWidth={2} />
-        </Button>
-      </div>
-
+      <LayersHeading
+        open={open}
+        onOpenChange={onOpenChange}
+        search={search}
+        setSearch={setSearch}
+        density={density}
+        setDensity={setDensity}
+        collapse={() => {
+          setSearch(null);
+          collapse();
+        }}
+        reveal={() => {
+          setSearch(null);
+          reveal();
+        }}
+      />
       {open && <LayerControls />}
       {open ? (
         <ScrollArea
           className="min-h-0 [&_[data-slot=scroll-area-scrollbar]]:me-0.5 [&_[data-slot=scroll-area-scrollbar]]:w-1"
           onPointerEnter={() => setIsLayerPointerInside(true)}
-          onPointerLeave={() => setIsLayerPointerInside(false)}
+          onPointerLeave={() => {
+            if (!scrollViewportRef.current?.querySelector("input:focus"))
+              setIsLayerPointerInside(false);
+          }}
           onViewportScroll={(event) => {
             setLayerScrollTop(event.currentTarget.scrollTop);
           }}
           scrollFade
           style={{
-            height: layerListHeight,
-            maxHeight: LAYERS_PANEL_LIST_MAX_HEIGHT,
+            height,
+            maxHeight:
+              search === null
+                ? LAYERS_PANEL_LIST_MAX_HEIGHT
+                : `calc(${LAYERS_PANEL_LIST_MAX_HEIGHT} - 30px)`,
           }}
           viewportRef={scrollViewportRef}
         >
-          <div className="flex flex-col px-1 pb-1" data-testid="layers-list">
+          <div
+            className="flex flex-col px-1 pb-1"
+            data-testid="layers-list"
+            style={style}
+            data-density={density}
+          >
             {startIndex > 0 ? (
-              <div style={{ height: getLayerRowsHeight(startIndex) }} />
+              <div style={{ height: offsets[startIndex] }} />
             ) : null}
             {layerListContent}
             {virtualBottomRowCount > 0 ? (
               <div
-                style={{ height: getLayerRowsHeight(virtualBottomRowCount) }}
+                style={{
+                  height: offsets[visibleLayerRows.length] - offsets[endIndex],
+                }}
               />
             ) : null}
           </div>

@@ -23,6 +23,9 @@ export const serializeNodeToPunchAttributes = (
     "punch:type": node.type,
   };
 
+  if (node.name) attrs["punch:name"] = node.name;
+  if (node.locked) attrs["punch:locked"] = "true";
+  if (node.layerColor) attrs["punch:layer-color"] = node.layerColor;
   if (node.visible === false) {
     attrs["punch:visible"] = "false";
   }
@@ -130,7 +133,6 @@ export const serializeNodeToPunchAttributes = (
 
     case "vector": {
       serializeTransformAttrs(attrs, node.transform, 0, 0);
-      attrs["punch:name"] = node.name;
 
       if (node.pathComposition !== undefined) {
         attrs["punch:path-composition"] = node.pathComposition;
@@ -157,7 +159,7 @@ export const serializeNodeToPunchAttributes = (
         transformOffsetX,
         transformOffsetY
       );
-      attrs["punch:name"] = node.name;
+
       attrs["punch:asset-id"] = node.assetId;
       attrs["punch:width"] = formatNum(node.width);
       attrs["punch:height"] = formatNum(node.height);
@@ -223,7 +225,7 @@ export const serializeNodeToPunchAttributes = (
 
     case "group": {
       serializeTransformAttrs(attrs, node.transform, 0, 0);
-      attrs["punch:name"] = node.name;
+
       serializeMaskAndEffectAttrs(
         attrs,
         node,
@@ -235,20 +237,15 @@ export const serializeNodeToPunchAttributes = (
     }
 
     case "empty": {
-      attrs["punch:name"] = node.name;
       break;
     }
 
     case "artboard": {
       serializeTransformAttrs(attrs, node.transform, offsetX, offsetY);
-      attrs["punch:name"] = node.name;
+
       attrs["punch:width"] = formatNum(node.width);
       attrs["punch:height"] = formatNum(node.height);
       attrs["punch:background"] = node.background ?? "none";
-
-      if (node.locked) {
-        attrs["punch:locked"] = "true";
-      }
 
       const channels = options.selectionChannels ?? node.selectionChannels;
       if (channels && channels.length > 0) {

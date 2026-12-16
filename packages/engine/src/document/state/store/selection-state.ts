@@ -9,11 +9,20 @@ export const getSelectedNodeIds = (
     return [];
   }
 
-  const availableNodeIds = new Set(state.nodes.map((node) => node.id));
+  const nodes = new Map(state.nodes.map((node) => [node.id, node]));
+  const selectable = (id: string) => {
+    let node = nodes.get(id);
+    if (!node) return false;
+    while (node) {
+      if (node.locked) return false;
+      node = nodes.get(node.parentId);
+    }
+    return true;
+  };
   const selectedNodeIds = new Set<string>();
 
   for (const nodeId of nodeIds) {
-    if (nodeId && availableNodeIds.has(nodeId)) {
+    if (nodeId && selectable(nodeId)) {
       selectedNodeIds.add(nodeId);
     }
   }

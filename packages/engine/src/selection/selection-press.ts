@@ -78,6 +78,7 @@ export const findPaintedNodeIdAtPoint = (
       node.type === "group" ||
       node.type === "artboard" ||
       editor.nodes.get(node.parentId)?.type === "vector" ||
+      editor.nodes.isLocked(node.id) ||
       !editor.nodes.isEffectivelyVisible(node.id) ||
       isComposedTransparent(editor, node) ||
       isClippedByFrame(editor, node, point)
@@ -128,6 +129,7 @@ export const findBoundsNodeIdAtPoint = (
       node.type === "artboard" ||
       (parentNode?.type === "vector" && !isDrilledVector(editor, parentNode)) ||
       (node.type === "vector" && isDrilledVector(editor, node)) ||
+      editor.nodes.isLocked(node.id) ||
       !editor.nodes.isEffectivelyVisible(node.id) ||
       isComposedTransparent(editor, node) ||
       isClippedByFrame(editor, node, point)
@@ -194,6 +196,7 @@ const isVisibleChildPaintedAt = (
   point: Point
 ) => {
   return (
+    !editor.nodes.isLocked(pathNode.id) &&
     editor.nodes.isEffectivelyVisible(pathNode.id) &&
     !(typeof pathNode.opacity === "number" && pathNode.opacity <= 0) &&
     isNodePaintedAt(editor, pathNode.id, point)

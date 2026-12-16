@@ -181,3 +181,46 @@ describe("layer labels", () => {
     expect(editor.nodes.getLayerRow(namedGroup.id)?.label).toBe("Named Group");
   });
 });
+
+test("locking a group excludes its descendants from editing until unlocked", () => {
+  const editor = new Editor();
+  const group = createDefaultGroupNode();
+  const child = { ...createDefaultShapeNode("ellipse"), parentId: group.id };
+  editor.nodes.insert([group, child]);
+  editor.selection.select(child.id);
+  editor.nodes.toggleLock(group.id);
+  expect(editor.selection.ids).toEqual([]);
+  editor.selection.set([child.id, group.id]);
+  expect(editor.selection.ids).toEqual([]);
+  editor.nodes.renameLayer(child.id, "Hidden edit");
+  editor.nodes.delete(child.id);
+  expect(editor.nodes.get(child.id)?.name).toBeUndefined();
+  expect(editor.nodes.isLocked(child.id)).toBe(true);
+  editor.nodes.toggleLock(group.id);
+  editor.nodes.renameLayer(child.id, "Moon");
+  expect(editor.nodes.getLayerRow(child.id)?.label).toBe("Moon");
+  expect(editor.history.undo()).toBe(true);
+  expect(editor.nodes.getLayerRow(child.id)?.label).toBe("Ellipse 1");
+});
+
+test("native designs restore custom layer names, colors and locks", async () => {
+  const editor = new Editor();
+  editor.nodes.addArtboard({ x: 0, y: 0 });
+  const board = editor.nodes.all[0];
+  const child = { ...createDefaultShapeNode("star"), parentId: board.id };
+  editor.nodes.insert([child]);
+  editor.nodes.renameLayer(child.id, "Polaris");
+  editor.nodes.update(child.id, { layerColor: "orange" });
+  editor.nodes.update(board.id, { layerColor: "blue" });
+  editor.nodes.toggleLock(child.id);
+  const reopened = new Editor();
+  await reopened.document.design.load(
+    await editor.document.design.save("Night")
+  );
+  expect(reopened.nodes.get(child.id)).toMatchObject({
+    name: "Polaris",
+    layerColor: "orange",
+    locked: true,
+  });
+  expect(reopened.nodes.get(board.id)?.layerColor).toBe("blue");
+});
