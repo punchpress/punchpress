@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.23.0 - 2026-12-16
+
+- Resize the Layers panel and choose Compact, Standard or Gallery previews. Search inside closed folders and filter by layer type, visibility, lock, effects or masks.
+- Shift-click layer names to select a range or ⌘-click to pick individual layers. Drag them together, lock them or give them a color label.
+- Drag down the eye column to hide or show several layers in one stroke. Option-click an eye to isolate a layer or folder, then repeat to restore the previous view.
+- Hold ⌘ and Option while clicking a folder arrow to expand or collapse every folder. Use the arrow keys to navigate and press Return to rename a layer.
+- Recent files open faster. Nudging a group that contains an empty layer no longer prevents you from saving.
+
 ## v0.22.0 - 2026-12-16
 
 - Open Font and choose one, two or three columns beside search. The sheet starts with two and remembers your choice, even when you change the text or preview size.
