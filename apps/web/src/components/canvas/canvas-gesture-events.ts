@@ -26,6 +26,7 @@ export const attachCanvasGestureEvents = ({
   let lastPointer: GesturePointer | null = null;
 
   const cleanup = () => {
+    window.removeEventListener("blur", cancel);
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", handlePointerUp);
     window.removeEventListener("pointercancel", handlePointerCancel);
@@ -44,10 +45,13 @@ export const attachCanvasGestureEvents = ({
       onFinish(event);
     }
   };
+  const cancel = () => {
+    cleanup();
+    onCancel?.();
+  };
   const handlePointerCancel = (event: PointerEvent) => {
     if (event.pointerId === pointerId) {
-      cleanup();
-      onCancel?.();
+      cancel();
     }
   };
   const handleModifierChange = (event: KeyboardEvent) => {
@@ -70,14 +74,14 @@ export const attachCanvasGestureEvents = ({
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      cleanup();
-      onCancel?.();
+      cancel();
       return;
     }
 
     handleModifierChange(event);
   };
 
+  window.addEventListener("blur", cancel);
   window.addEventListener("pointermove", handlePointerMove);
   window.addEventListener("pointerup", handlePointerUp);
   window.addEventListener("pointercancel", handlePointerCancel);

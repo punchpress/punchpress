@@ -127,6 +127,7 @@ export const useLayerDrop = ({
           window.cancelAnimationFrame(autoScrollRaf);
           autoScrollRaf = 0;
         }
+        window.removeEventListener("blur", cancel);
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("pointercancel", onPointerCancel);
@@ -237,16 +238,18 @@ export const useLayerDrop = ({
       const onPointerUp = (upEvent: PointerEvent) => {
         if (upEvent.pointerId === session.pointerId) finish(true);
       };
+      const cancel = () => finish(false);
       const onPointerCancel = (cancelEvent: PointerEvent) => {
-        if (cancelEvent.pointerId === session.pointerId) finish(false);
+        if (cancelEvent.pointerId === session.pointerId) cancel();
       };
       const onKeyDown = (keyEvent: KeyboardEvent) => {
         if (keyEvent.key !== "Escape" || !session.activated) return;
         keyEvent.preventDefault();
         keyEvent.stopPropagation();
-        finish(false);
+        cancel();
       };
 
+      window.addEventListener("blur", cancel);
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
       window.addEventListener("pointercancel", onPointerCancel);

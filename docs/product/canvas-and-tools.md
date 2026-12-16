@@ -47,6 +47,7 @@ read_when:
   All pointer gestures preview live and commit once on release; `Esc`/cancel
   restores pre-gesture geometry with no undo step. Canceling a move or duplicate
   drag restores the exact selected layers, including children of different groups.
+  Losing window focus during a move, resize or rotation cancels the gesture.
 - Corner handles resize (crossing opposite corner flips axis from fixed anchor);
   corner perimeter rotates; artboards resize but do not rotate. Containers
   preview as one root surface and commit descendants once.

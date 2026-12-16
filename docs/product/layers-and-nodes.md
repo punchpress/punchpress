@@ -67,7 +67,8 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
   artwork and label. A line shows the insertion
   depth, and a highlighted folder accepts children. Dropping below an open
   folder places the selection after its descendants. Rows stay in place
-  while aiming and slide into position on release. Escape cancels the move.
+  while aiming and slide into position on release. Escape or switching away
+  from the editor window cancels the move.
   Reduced motion skips pickup and landing animations.
 - With a name focused, Up/Down select adjacent rows, Home/End jump to the
   first/last selectable row and Shift extends a range. Left collapses or
