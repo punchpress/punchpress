@@ -1,5 +1,5 @@
 ---
-summary: Run and replay seeded editor checks and verify candidate failures in the real UI.
+summary: Design targeted campaigns, run and replay general editor sweeps, and verify candidate failures in the real UI.
 read_when:
   - testing interactions across selection, transforms, tools, history or document persistence
   - triaging saved editor traces or deciding whether to keep a new check
@@ -7,9 +7,29 @@ read_when:
 
 # Editor fuzzing
 
-Use the public headless Editor to explore many action sequences cheaply. Use [recorded scenarios](recorded-scenarios.md) or Playwright to verify what a user sees. Both run on demand.
+Use the [testing workflow](testing.md) to choose a campaign. Both approaches
+use the same public editor commands and queries as the app.
 
-## Pilot and replay
+## Targeted campaign
+
+1. Pick an interaction and a concrete failure the user would notice. Build a
+   small starting scene that makes the failure possible. Vary one condition
+   at a time before combining them.
+2. Predict the outcome from the starting scene and actions. For example,
+   derive the top visible layer from the intended reorder, then compare it
+   with the actual click target. Asking the hit tester for both answers
+   would hide a picking bug.
+3. Exercise the boundary at risk. Use the headless `Editor` for geometry and
+   history, real browser input for focus and pointer routing, and native
+   `.design` save and load for persistence. A synchronous serialization
+   round trip cannot exercise edits made while a save is in progress.
+4. Prove the check can fail. Replay a known defect or deliberately change
+   one observation in a local copy, then confirm the clean case passes.
+5. Save the revision, seeds or action sequence, replay command, expected
+   and actual results, and relevant traces under ignored `.sync-data/`.
+   Count the behaviors actually checked, including any skipped cases.
+
+## General sweep and replay
 
 ```sh
 bun run fuzz -- --run-id pilot --seed-start 20261216 --seeds 25 --steps 80
@@ -22,14 +42,17 @@ Choose a new run ID and seed range each time. Keep the original ledger, JSONL tr
 - Read the triage report and replay the representative actions in their original scene. Minimization starts with the shortest reproduced trace per signature. Check the causes before counting duplicates. Investigate divergent hashes and invalid inputs separately.
 - Once the pilot exercises the intended behavior, try up to 50,000 steps on fresh seeds. Stop at three unresolved high-severity findings. Scale further only when more steps are likely to reach new states.
 
-## What the checks cover
+### What the general sweep checks
 
-Every completed step checks hierarchy and paint order, selection, finite geometry, closed history steps and serialization. Targeted checks include multi-step drags, modifier changes, duplication, cancellation, layer drops, overlap hits, path editing, undo/redo and save/reopen. Activating a tool alone says nothing about its editing behavior.
+Every completed step checks hierarchy and paint order, selection, finite geometry, closed history steps and serialization. Additional checks cover multi-step drags, modifier changes, duplication, cancellation, layer drops, overlap hits, path editing, undo/redo and synchronous save/reopen. Activating a tool alone says nothing about its editing behavior.
 
 ## Verify through the UI
 
-For a feature-specific investigation, keep the script and evidence under ignored `.sync-data/`. Reuse the [browser helpers](../../apps/web/tests/e2e/helpers/editor.ts), [pixel decoder](../../apps/web/tests/e2e/helpers/png.ts) and [scenario observations](../../scripts/scenario/actions.ts). Use real input, predict the result independently and change one condition to confirm the check can fail.
+Drive the app with real input through the [browser helpers](../../apps/web/tests/e2e/helpers/editor.ts) or [recorded scenarios](recorded-scenarios.md).
+Use the [pixel decoder](../../apps/web/tests/e2e/helpers/png.ts) and
+[scenario observations](../../scripts/scenario/actions.ts) to compare what
+the user sees with the editor state.
 
 For example, drag a layer row and compare the visible row order, overlap pixel and canvas click target. Then reorder from the canvas and verify the panel follows. Include undo, cancellation and both selection orders when relevant. Report the smallest reproduction and what remained untested.
 
-Keep a new generator or check when it covers a recurring class of interactions. Prefer one narrow [behavioral regression](testing.md) for a confirmed fix. Leave one-off campaigns, historical comparisons and raw evidence out of the permanent suite.
+See [what belongs in the repo](../decisions/editor-verification.md) before promoting a campaign helper into the general fuzzer.

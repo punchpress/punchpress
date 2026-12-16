@@ -1,7 +1,7 @@
 ---
 summary: Routes accepted PunchPress architecture decisions and separates durable tradeoffs from obsolete plans.
 read_when:
-  - checking why an interaction, rendering, vector, cursor, or ownership boundary exists
+  - checking why an interaction, rendering, vector, cursor, ownership, or verification boundary exists
   - adding a new architecture decision or retiring a superseded one
   - deciding whether an old planning note still contains a durable rule
 ---
@@ -13,6 +13,7 @@ plans, task lists, or implementation diaries.
 
 | Area               | Decision                                                              |
 | ------------------ | --------------------------------------------------------------------- |
+| Verification       | [Editor verification](editor-verification.md)                         |
 | Canvas interaction | [Canvas cursor behavior](canvas-cursor-behavior.md)                   |
 | Canvas interaction | [Transform interaction model](transform-interaction-model.md)         |
 | Canvas interaction | [Interaction ownership boundary](interaction-ownership-boundary.md)   |

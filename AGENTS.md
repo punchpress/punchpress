@@ -10,6 +10,10 @@ route yourself to the owning product, internals, reference, or ADR doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
+Follow the [testing workflow](docs/operations/testing.md). For editor bug
+discovery, favor targeted campaigns built around the behavior at risk. Keep
+one-off probes local and commit focused regressions for confirmed bugs.
+
 ```bash
 # 1. Identify & run targeted unit tests (or pass --git / --json)
 bun run test:for <path...> --run

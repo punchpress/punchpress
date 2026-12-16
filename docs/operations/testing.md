@@ -1,13 +1,51 @@
 ---
-summary: Explains PunchPress test-layer selection across test:for targeting, editor-contract, domain-tagged Playwright E2E, smoke, render, desktop, and performance suites.
+summary: Defines the PunchPress verification workflow, when to run targeted fuzz campaigns, and how to choose a test layer.
 read_when:
-  - deciding how to verify an editor behavior change
+  - implementing or reviewing an editor behavior change
+  - choosing between existing tests, a targeted campaign, and a general fuzz sweep
   - targeting unit and browser E2E tests for a changed source file
   - choosing between direct Editor tests, browser interaction tests, and performance benchmarks
   - updating test strategy after architecture or package-script changes
 ---
 
 # Testing
+
+## Editor verification workflow
+
+Start with the behavior a user should see. Run the relevant existing checks.
+When exploring how features interact or how an action can fail, also design
+a targeted campaign around that risk.
+
+```mermaid
+flowchart TD
+    A[Agent implements or reviews a feature] --> B[Run relevant existing checks]
+    A --> C[Design targeted fuzz campaign]
+    B --> D[Verify behavior]
+    C --> D
+    D --> E{Bug discovered?}
+    E -->|Yes| F[Reproduce, fix and add regression]
+    F --> D
+    E -->|No| G[Record evidence and finish]
+```
+
+- **Targeted campaigns** are the default for editor bug discovery. Predict
+  the result independently, vary the conditions, and check the real outcome.
+  For example, start a layer drag, change window focus, then release. Check
+  the row order, artwork position, Undo history and the next drag.
+- **General sweeps** explore unexpected action sequences and shared editor
+  invariants. Use them when a change affects many tools or you want broad
+  exploration. Both kinds of fuzzing run on demand, outside `bun run verify`.
+- **Close the loop** by reducing each failure to a reproducible case. Write a
+  failing regression first when practical, fix the bug, then rerun the case
+  and nearby variations. Report what ran, what it proved and what remains
+  untested. Run the verification gate below before finishing.
+
+See [Editor fuzzing](editor-fuzzing.md) for campaign setup and replay,
+[Recorded scenarios](recorded-scenarios.md) for browser evidence, and
+[the verification decision](../decisions/editor-verification.md) for why
+the general fuzzer stays small.
+
+## Choose a test layer
 
 Use the simplest test layer that can prove the behavior.
 
@@ -61,10 +99,6 @@ Use Playwright only when the real browser path is part of the contract.
 ## Performance Tests
 
 Keep timing tests (frame aggregation, slow-frame diagnostics, benchmark runners, span-budget helpers) in the performance layer even when they are fast Bun unit tests. For full commands and trace workflows, see [Performance](performance.md).
-
-## On-demand cross-tool verification
-
-Use [Editor fuzzing](editor-fuzzing.md) to explore headless state transitions and [Recorded scenarios](recorded-scenarios.md) to verify interactions in the browser. Both run outside the regular verification gate.
 
 ## Commands
 
